@@ -1,0 +1,39 @@
+{
+  "$schema": "https://claude.ai/schemas/settings.json",
+  "outputStyle": "Explanatory",
+  "commands": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(make *)",
+      "Bash(git *)",
+      "Read",
+      "Write",
+      "Edit",
+      "Glob",
+      "Grep"
+    ],
+    "deny": [
+      "rm -rf",
+      "curl"
+    ]
+  },
+  "files": {
+    "deny": [
+      ".env",
+      "secrets/**"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/scripts/post-edit-check.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

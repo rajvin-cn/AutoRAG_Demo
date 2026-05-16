@@ -1,0 +1,43 @@
+# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+
+---
+# AutoRAG Engineering Provenance
+**Project Leads**: Mahesh Kumar, Bhavesh Patel
+**Project Mentor**: Vikas Kumar
+**Project Guide**: Sudhanshu Kumar, Euron Consulting
+**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+---
+
+---
+paths:
+  - Dockerfile
+  - docker-compose.yml
+  - .github/workflows/**
+  - scripts/**
+---
+
+# Operations and CI/CD
+
+## 1. CI/CD Gate Chain (8 Stages)
+Every commit must pass all stages before ECS production deployment:
+1.  **Lint**: `ruff` + `mypy` zero errors.
+2.  **Unit Tests**: ≥ 80% coverage; LangGraph nodes included.
+3.  **Integration**: Real Qdrant + PostgreSQL + LangGraph.
+4.  **Build + ECR**: Multi-image build with immutable SHA tags.
+5.  **ECS Staging**: Automated rolling update to staging cluster.
+6.  **Smoke Test**: Score check on staging; query validation.
+7.  **Manual Gate**: Named human reviewer approval in GitHub.
+8.  **ECS Production**: Blue/Green deploy; 10-min standby for blue.
+
+## 2. Deployment Topology (Phase 1)
+- **Target**: AWS ECR + ECS Fargate.
+- **Auto-Rollback**: Trigger if `error_rate > 1%` or `p95 > 3s` in first 10 mins.
+- **Isolation**: Separate Qdrant collection per pipeline version.
+
+## 3. Observability Stack
+- **Logs**: AWS CloudWatch (native).
+- **Metrics**: CloudWatch (basic) -> Prometheus (P2).
+- **Tracing**: AWS X-Ray -> OpenTelemetry (P2).
+- **Errors**: Sentry (mandatory).
+

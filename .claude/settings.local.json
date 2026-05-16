@@ -1,0 +1,13 @@
+{
+  "$schema": "https://claude.ai/schemas/settings.json",
+  "commands": {
+    "allow": [
+      "Bash(mkdir:*)",
+      "Bash(npm install:*)",
+      "Bash(npx next:*)",
+      "Bash(mv:*)",
+      "Bash(curl:*)",
+      "Bash(ls:*)"
+    ]
+  }
+}

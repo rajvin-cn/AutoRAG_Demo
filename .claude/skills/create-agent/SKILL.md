@@ -1,0 +1,35 @@
+# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+
+---
+# AutoRAG Engineering Provenance
+**Project Leads**: Mahesh Kumar, Bhavesh Patel
+**Project Mentor**: Vikas Kumar
+**Project Guide**: Sudhanshu Kumar, Euron Consulting
+**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+---
+
+---
+name: create-agent
+description: Create or modify a LangGraph agent node for AutoRAG (e.g. Query Rewriter, Diagnoser)
+---
+
+# Create Agent Skill
+
+## Goal
+Build an AutoRAG agent as a formal LangGraph node with state persistence and conditional edges.
+
+## Steps
+1. Ask for: agent purpose (one of the 9 AutoRAG agents), inputs, outputs, and sync vs async requirement.
+2. Define the LangGraph node logic in `backend/app/rag/` or `backend/app/ai/`.
+3. Define the explicit conditional edges that route traffic to the next agent.
+4. Ensure the state object matches the global LangGraph state schema (must be PII-stripped before checkpointing).
+5. If calling an LLM, implement the failover chain: Claude -> GPT-4o -> Local Ollama.
+6. Add structured logging via AWS CloudWatch integration.
+7. Add LangGraph traversal tests (mocking the LLM) to reach 90% edge coverage.
+
+## Quality rules
+- Agents are stateful through LangGraph, but stateless in memory.
+- LLM upgrades must trigger a Mandatory Approval Gate.
+- Never expose raw model output without passing through the Context Compressor or JSON schema validation.
+
