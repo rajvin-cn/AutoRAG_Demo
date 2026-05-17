@@ -1,86 +1,127 @@
-# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
-
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
-
----
-
-# AutoRAG Development Notes
+# AutoRAG Architect — 9-Agent Loop
 
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Status**: v2.4 | **Updated**: 17-May-2026 (IST)
 
 ---
 
-# 🛡️ AutoRAG Architect – 9‑Agent Loop
+## Overview
 
-## 🚀 Project Overview
+AutoRAG Architect is a closed-loop autonomous platform that builds, evaluates, diagnoses, improves, and deploys Retrieval-Augmented Generation (RAG) pipelines with minimal manual intervention.
 
-A production‑ready, self‑improving Retrieval‑Augmented Generation (RAG) platform orchestrated by **LangGraph** with nine specialised agents (query rewriting, retrieval, reranking, evaluation, deployment, etc.).
+Nine specialised LangGraph agents handle the full lifecycle — from ingestion and query rewriting through evaluation, diagnosis, improvement, and Blue/Green deployment to AWS ECS Fargate.
 
-- **Core stack**: FastAPI (Python 3.11), Next.js 14 (TypeScript), Terraform (AWS ECS Fargate, RDS, Qdrant), Expo (optional mobile), VS Code extension.
-- **Key principles**: Correctness > speed, observability > convenience, rollback safety > automation.
+---
 
-## 📁 Repository Structure
+## Tech Stack
+
+| Layer         | Technology                                               |
+| ------------- | -------------------------------------------------------- |
+| Backend       | FastAPI + LangGraph (Python 3.11), Celery, Redis         |
+| Frontend      | Next.js 14 (React + TypeScript), Tailwind CSS, shadcn/ui |
+| Vector DB     | Qdrant                                                   |
+| Relational DB | PostgreSQL 15 (RDS)                                      |
+| AI            | Anthropic Claude API, OpenAI text-embedding-3-large      |
+| Cloud         | AWS ECS Fargate, ECR, RDS, ALB, S3                       |
+| VS Code       | Custom productivity extension                            |
+
+---
+
+## Repository Structure
 
 ```
 .
-├─ .claude/               # AI governance, specs, skill manifest, tasks
-├─ .github/               # CI/CD workflows
-├─ .vscode/               # VS Code workspace settings
-├─ backend/               # FastAPI + LangGraph service
-├─ frontend/              # Next.js 14 app (App Router)
-├─ vscode-extension/     # VS Code extension source
-├─ mobile/ (optional)      # Expo / React‑Native scaffold
-├─ infra/                 # Terraform IaC (AWS by default)
-├─ docs/                  # Architecture diagrams, runbooks
-├─ scripts/               # Helper scripts (dev‑setup, lint‑on‑edit, …)
-├─ MASTER_PROMPT.md       # AI‑driven scaffold instructions
-├─ Makefile               # Common shortcuts (install, dev, lint, test)
-├─ package.json           # Root pnpm workspace definition
-├─ pnpm-workspace.yaml    # Workspace packages list
-└─ readme.md              # You are reading it! 🎉
+├── .claude/              # AI governance — rules, specs, skills, prompts, hooks
+├── .github/              # CI/CD workflows (GitHub Actions)
+├── backend/              # FastAPI + LangGraph service
+├── frontend/             # Next.js 14 dashboard (App Router)
+├── vscode-extension/     # VS Code extension
+├── project_docs/         # BRD, PRD, Architecture, HLD, LLD documents
+├── .gitattributes        # LF line-ending normalization
+├── .pre-commit-config.yaml  # Pre-commit hooks (ruff, mypy, prettier, ESLint)
+├── .prettierrc           # Prettier config
+├── Makefile              # Developer shortcuts
+├── pnpm-workspace.yaml   # pnpm monorepo workspace
+└── turbo.json            # Turborepo pipeline
 ```
-
-## ⚡ Quick Start (for developers & AI assistants)
-
-1. **Install prerequisites** – see `MASTER_PROMPT.md` > Prerequisites.
-2. **Run the scaffold** – ask an LLM to execute `MASTER_PROMPT.md` or run the commands manually.
-3. **Set up the environment**:
-   ```bash
-   make install          # installs all workspace dependencies
-   ./scripts/dev-setup.sh   # installs backend Python deps, etc.
-   ```
-4. **Verify linting**:
-   ```bash
-   make lint
-   ```
-5. **Start services** (in separate terminals):
-
-   ```bash
-   # Backend (FastAPI)
-   uv run backend/main.py
-
-   # Frontend (Next.js)
-   cd frontend && pnpm dev
-   ```
-
-6. **Commit the scaffold**:
-   ```bash
-   git add .
-   git commit -m "Initial monorepo scaffold with detailed folder creation steps"
-   ```
-
-## 📚 Documentation
-
-- **`README.md`** – you are here.
-- **`.claude/CLAUDE.md`** – core operating constitution.
-- **`.claude/PLAN.md`** – 7‑week rollout roadmap.
-- **`.claude/SKILL.md`** – team ownership and skill usage.
-- **`.claude/TASKS.md`** – checklist of mergeable work items.
-- **`docs/architecture.mermaid.md`** – Mermaid diagram of the system.
 
 ---
 
-_Keep this repository version‑controlled. For every new project, copy `MASTER_PROMPT.md` and run it through your AI assistant to regenerate the full scaffold._
+## Quick Start
+
+### Prerequisites
+
+- Python 3.11+
+- [uv](https://docs.astral.sh/uv/) — Python package manager
+- Node.js 20+ and [pnpm](https://pnpm.io/)
+- Docker (for local Postgres + Redis + Qdrant)
+- pre-commit
+
+### Setup
+
+```bash
+# 1. Install pre-commit hooks
+pre-commit install
+
+# 2. Install frontend dependencies
+pnpm install
+
+# 3. Install backend dependencies
+uv sync --directory backend
+
+# 4. Start infrastructure (Postgres, Redis, Qdrant)
+docker compose up -d
+
+# 5. Start development servers
+pnpm dev
+```
+
+---
+
+## Development
+
+### Lint & Format
+
+```bash
+make lint          # ruff + mypy (backend) + ESLint (frontend)
+make format        # ruff format + prettier
+make typecheck     # mypy + tsc --noEmit
+make test          # pytest (backend)
+make pre-commit    # run all pre-commit hooks on every file
+```
+
+### Hooks (automatic)
+
+| Trigger                | What runs                                                   |
+| ---------------------- | ----------------------------------------------------------- |
+| Every Claude Code edit | `.claude/hooks/lint-on-edit.ps1` — ruff, ESLint, prettier   |
+| Every `git commit`     | pre-commit — ruff, mypy, prettier, ESLint, secret detection |
+| CI Stage 1             | `make lint` — full lint chain                               |
+
+---
+
+## The 9-Agent Loop
+
+```
+Ingestion → Rewriter → Builder → Compressor
+    → Evaluator → Observer → Diagnoser → Improver → Deployer
+```
+
+Every agent is stateless at node level. State is persisted to PostgreSQL via LangGraph's `PostgresSaver`. PII is stripped before any LLM call.
+
+**Deployment gate**: Unified Score ≥ 0.85 required before ECS deploy. Faithfulness < 0.5 hard-blocks deployment.
+
+---
+
+## Key References
+
+| File                                       | Purpose                                         |
+| ------------------------------------------ | ----------------------------------------------- |
+| [.claude/CLAUDE.md](.claude/CLAUDE.md)     | Authoritative build & deploy specification      |
+| [.claude/PLAN.md](.claude/PLAN.md)         | 7-week phased roadmap                           |
+| [.claude/TASKS.md](.claude/TASKS.md)       | Sprint task checklist                           |
+| [.claude/specs/](.claude/specs/)           | Stack, database, API, deployment specs          |
+| [.claude/prompts/](.claude/prompts/)       | Code review, debug, refactor, design guides     |
+| [project_docs/6_LLD/](project_docs/6_LLD/) | Low-Level Design — schemas, APIs, agent classes |

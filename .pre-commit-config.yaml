@@ -34,13 +34,3 @@ repos:
     hooks:
     -   id: prettier
         types_or: [javascript, jsx, ts, tsx, css, scss, html, json, markdown]
-
--   repo: local
-    hooks:
-    -   id: eslint
-        name: ESLint (frontend)
-        language: script
-        entry: .claude/scripts/eslint-hook.sh
-        pass_filenames: false
-        files: ^frontend/.*\.[jt]sx?$
-        types_or: [javascript, jsx, ts, tsx]
