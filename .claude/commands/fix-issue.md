@@ -1,12 +1,16 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 # Fix Issue Command
@@ -14,6 +18,7 @@
 Analyzes and resolves bugs in the AutoRAG platform.
 
 ## Instructions
+
 1. **Root Cause Analysis**:
    - For RAG issues, identify the specific agent failure (using the 5-part taxonomy).
    - For Infra issues, check the ECS Fargate logs or RDS migration state.
@@ -23,4 +28,3 @@ Analyzes and resolves bugs in the AutoRAG platform.
 3. **Verification**:
    - Implement unit tests for the specific node failure.
    - Confirm the **Unified Score** does not regress after the fix.
-

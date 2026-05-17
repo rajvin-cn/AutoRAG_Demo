@@ -1,25 +1,33 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 ---
+
 name: create-webhook-handler
 description: Build a secure inbound webhook handler for external service events
+
 ---
 
 # Create Webhook Handler Skill
 
 ## Goal
+
 Build a production-grade inbound webhook handler for processing external events.
 
 ## Steps
+
 1. Ask for: source service, event types, signature validation method, and processing requirements.
 2. Create the webhook handler:
    - `webhooks/{source}/handler.py` — endpoint that receives and validates events
@@ -35,6 +43,7 @@ Build a production-grade inbound webhook handler for processing external events.
 9. Summarize the webhook endpoint and supported events.
 
 ## Quality rules
+
 - Validate signatures before any processing — fail fast on invalid payloads.
 - Process events idempotently — handle duplicate deliveries gracefully.
 - Return 200 quickly, process heavy work async (Celery/Kafka).
@@ -42,4 +51,3 @@ Build a production-grade inbound webhook handler for processing external events.
 - Use dead-letter queues for events that fail repeatedly.
 - Never expose internal errors in webhook responses.
 - Mock external payloads in tests — use real provider payload examples.
-

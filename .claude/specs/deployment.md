@@ -1,3 +1,18 @@
+# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
+## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+
+---
+
+# AutoRAG Development Notes
+
+**Project Leads**: Mahesh Kumar, Bhavesh Patel
+**Project Mentor**: Vikas Kumar
+**Project Guide**: Sudhanshu Kumar, Euron Consulting
+**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
+---
+
 # Deployment & Operations Guide - AutoRAG Architect
 
 This document details the CI/CD deployment pipeline, operational constraints, and rollback automation rules for AutoRAG Architect.
@@ -30,13 +45,14 @@ Every commit pushed to the repository undergoes a rigorous, 8-stage quality chai
 ## 2. Deployment Gates (CRITICAL RULES)
 
 ### The 0.85 Unified Score Barrier
+
 Any model or prompt configuration upgrade is strictly blocked from entering production unless it passes the **Unified Score Gate**:
 
 $$\text{Unified Score} \ge 0.85$$
 
-* **Evaluation Target**: The Evaluator Agent runs 10 unanswerable adversarial questions and 50 standard compliance test queries.
-* **Failure Condition**: Any hallucinations or adversarial fabrications (giving an answer when the source contains no evidence) sets the score to `0` and blocks the deploy.
-* **Overrides**: Deployment bypass is physically blocked by AWS ECS task definition deployment filters.
+- **Evaluation Target**: The Evaluator Agent runs 10 unanswerable adversarial questions and 50 standard compliance test queries.
+- **Failure Condition**: Any hallucinations or adversarial fabrications (giving an answer when the source contains no evidence) sets the score to `0` and blocks the deploy.
+- **Overrides**: Deployment bypass is physically blocked by AWS ECS task definition deployment filters.
 
 ---
 
@@ -44,5 +60,5 @@ $$\text{Unified Score} \ge 0.85$$
 
 To achieve zero-downtime, rollback-safe pipelines, the platform uses an **Active/Passive Blue-Green deployment model** orchestrated via **AWS ALB routing rules**:
 
-* **Target Swapping**: The Deployer Agent deploys the new pipeline to the inactive target group (Green). Once health checks pass and the manual gate clears, the ALB listener rule swaps target weights instantly (100% traffic to Green).
-* **Rollback Trigger**: If Sentry logs an error spike (> 1% of queries failing) or latency climbs past p95 (500ms), the Observer Agent signals the Deployer to swap ALB routes back to the active group (Blue) instantly.
+- **Target Swapping**: The Deployer Agent deploys the new pipeline to the inactive target group (Green). Once health checks pass and the manual gate clears, the ALB listener rule swaps target weights instantly (100% traffic to Green).
+- **Rollback Trigger**: If Sentry logs an error spike (> 1% of queries failing) or latency climbs past p95 (500ms), the Observer Agent signals the Deployer to swap ALB routes back to the active group (Blue) instantly.

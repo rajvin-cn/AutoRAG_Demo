@@ -1,25 +1,33 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 ---
+
 name: debug-realtime
 description: Debug real-time issues in WebSocket connections, Kafka streams, or async workers
+
 ---
 
 # Debug Real-Time Skill
 
 ## Goal
+
 Diagnose and fix issues in real-time components (WebSockets, Kafka, Celery workers).
 
 ## Steps
+
 1. Ask for: symptom description, affected component, and any error logs.
 2. Diagnose by component type:
    - **WebSocket**: Check connection lifecycle, auth, heartbeat, state management, rate limiting.
@@ -37,9 +45,9 @@ Diagnose and fix issues in real-time components (WebSockets, Kafka, Celery worke
 7. Summarize the root cause, fix, and prevention measures.
 
 ## Quality rules
+
 - Never mask symptoms — find and fix root causes.
 - Add correlation ID tracing to diagnose cross-service issues.
 - Check for event loop blocking before assuming network issues.
 - Verify connection cleanup on disconnect/error paths.
 - Add backpressure handling if missing.
-

@@ -1,25 +1,33 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 ---
+
 name: create-integration
 description: Add a new third-party integration (CRM, helpdesk, messaging, payment, ERP)
+
 ---
 
 # Create Integration Skill
 
 ## Goal
+
 Add a new third-party integration using the adapter/gateway pattern.
 
 ## Steps
+
 1. Ask for: integration name, provider, API docs reference, sync direction (inbound/outbound/bidirectional), key data entities.
 2. Create the integration module:
    - `integrations/{name}/adapter.py` — implements the common integration interface
@@ -35,6 +43,7 @@ Add a new third-party integration using the adapter/gateway pattern.
 8. Summarize the integration capabilities and configuration.
 
 ## Quality rules
+
 - Use adapter pattern — never leak external API models into core services.
 - Never hardcode API endpoints or credentials.
 - Keep credentials in secrets manager references.
@@ -44,4 +53,3 @@ Add a new third-party integration using the adapter/gateway pattern.
 - Process webhook events idempotently.
 - Use dead-letter queues for failed webhook processing.
 - Mock all external APIs in tests — never call real services in CI.
-

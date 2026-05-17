@@ -1,25 +1,33 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 ---
+
 name: create-migration
 description: Create an Alembic database migration for schema changes
+
 ---
 
 # Create Migration Skill
 
 ## Goal
+
 Create a safe, production-ready Alembic migration for database schema changes.
 
 ## Steps
+
 1. Ask for: what changed (new table, new column, index, constraint, etc.) and the target model.
 2. Review the current SQLAlchemy model and existing migrations.
 3. Generate the Alembic migration with both `upgrade()` and `downgrade()` functions.
@@ -36,10 +44,10 @@ Create a safe, production-ready Alembic migration for database schema changes.
 6. Summarize the migration and any risks.
 
 ## Quality rules
+
 - Always include both upgrade and downgrade.
 - Never drop columns or tables without explicit user confirmation.
 - Use `op.create_index` with meaningful index names.
 - Add `server_default` for new non-nullable columns on existing tables.
 - Keep migration descriptions clear and specific.
 - Test the migration runs without errors before marking complete.
-

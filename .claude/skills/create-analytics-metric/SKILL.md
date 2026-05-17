@@ -1,25 +1,33 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 ---
+
 name: create-analytics-metric
 description: Add a new analytics metric, dashboard widget, or reporting endpoint
+
 ---
 
 # Create Analytics Metric Skill
 
 ## Goal
+
 Add a new metric, dashboard component, or analytics endpoint to the reporting system.
 
 ## Steps
+
 1. Ask for: metric name, definition, data source, aggregation method, and visualization type.
 2. Define the metric:
    - Source events/tables and aggregation logic.
@@ -38,6 +46,7 @@ Add a new metric, dashboard component, or analytics endpoint to the reporting sy
 7. Summarize the metric definition and access patterns.
 
 ## Quality rules
+
 - Never compute metrics in request handlers — use background workers.
 - Use materialized views or pre-computed tables for dashboard queries.
 - Support time-range filtering on all analytics endpoints.
@@ -45,4 +54,3 @@ Add a new metric, dashboard component, or analytics endpoint to the reporting sy
 - Apply PII masking in all analytics pipelines.
 - Keep metric definitions documented and versioned.
 - Never expose individual customer data in aggregate views.
-

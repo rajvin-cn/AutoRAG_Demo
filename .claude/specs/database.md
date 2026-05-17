@@ -1,3 +1,18 @@
+# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
+## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+
+---
+
+# AutoRAG Development Notes
+
+**Project Leads**: Mahesh Kumar, Bhavesh Patel
+**Project Mentor**: Vikas Kumar
+**Project Guide**: Sudhanshu Kumar, Euron Consulting
+**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
+---
+
 # Database Schema & Models - AutoRAG Architect
 
 This document specifies the schema definitions and vector indexing conventions for both **PostgreSQL** (Operational System of Record) and **Qdrant** (Vector Database).
@@ -19,7 +34,9 @@ erDiagram
 ### Critical Tables Overview
 
 #### `pipelines`
+
 Tracks the global configurations, chunking parameters, and embedding providers.
+
 ```sql
 CREATE TABLE pipelines (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -32,7 +49,9 @@ CREATE TABLE pipelines (
 ```
 
 #### `pipeline_runs`
+
 Tracks individual agent loop execution instances.
+
 ```sql
 CREATE TABLE pipeline_runs (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -44,7 +63,9 @@ CREATE TABLE pipeline_runs (
 ```
 
 #### `evaluations`
+
 Stores the results of the 3-Layer Evaluation system (Unified Score, RAGAS, Adversarial).
+
 ```sql
 CREATE TABLE evaluations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -58,8 +79,11 @@ CREATE TABLE evaluations (
 ```
 
 #### `audit_log` (CRITICAL RULE)
+
 Tracks operational, security, and lifecycle mutations.
-* **RULE**: **INSERT ONLY**. This table is immutable. No updates or deletions are permitted under any condition.
+
+- **RULE**: **INSERT ONLY**. This table is immutable. No updates or deletions are permitted under any condition.
+
 ```sql
 CREATE TABLE audit_log (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -78,12 +102,15 @@ CREATE TABLE audit_log (
 Every pipeline run requires robust vector isolation to support clean rollbacks and safe deployments.
 
 ### Collection Naming Convention
+
 Every pipeline version has its own dedicated collection named:
+
 ```
 autorag_{pipeline_id}_{version}
 ```
 
 ### Embedding Standards
-* **Primary Vector Config**: OpenAI `text-embedding-3-large` (1536 dimensions).
-* **Fallback Vector Config**: Local `MiniLM-L6-v2` (384 dimensions).
-* **RULE**: If a pipeline's embedding dimensions change, a new collection MUST be initialized. Mutating dimensions in an existing collection is strictly forbidden.
+
+- **Primary Vector Config**: OpenAI `text-embedding-3-large` (1536 dimensions).
+- **Fallback Vector Config**: Local `MiniLM-L6-v2` (384 dimensions).
+- **RULE**: If a pipeline's embedding dimensions change, a new collection MUST be initialized. Mutating dimensions in an existing collection is strictly forbidden.

@@ -1,3 +1,18 @@
+# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
+## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+
+---
+
+# AutoRAG Development Notes
+
+**Project Leads**: Mahesh Kumar, Bhavesh Patel
+**Project Mentor**: Vikas Kumar
+**Project Guide**: Sudhanshu Kumar, Euron Consulting
+**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
+---
+
 # 🛡️ AutoRAG Architect - Development Specification
 
 This document is the **authoritative build-and-deploy specification** for **AutoRAG Architect** when using AI Coding Assistants for autonomous development.
@@ -44,6 +59,15 @@ Refer to the modular specification files in the `.claude/specs/` directory:
 - **[Third-Party Integrations](.claude/specs/integrations.md)**
 - **[Deployment & Operations Guide](.claude/specs/deployment.md)**
 - **[Frontend Application (Next.js)](.claude/specs/frontend.md)**
+
+## Development Workflow Prompts
+
+Use these prompts during development for consistent AI-assisted workflows:
+
+- **[Code Review](.claude/prompts/review-code.md)** — Run before every PR merge; enforces v2.4 safety gates
+- **[Refactor Guide](.claude/prompts/refactor-messy-code.md)** — Behavior-preserving cleanup; preserves AutoRAG safety invariants
+- **[Debug Guide](.claude/prompts/debug-any-bug.md)** — Systematic bug fixing with AutoRAG-specific hints
+- **[Frontend Design Guide](.claude/prompts/frontend-design-guide.md)** — UI/UX standards, colour system, component patterns
 
 ---
 

@@ -8,8 +8,8 @@ This document is the **authoritative build-and-deploy specification** for **Auto
 
 ### 1.1 Application name, purpose, and value proposition
 
-- **Name:** AutoRAG Architect  
-- **Purpose:** A closed-loop autonomous platform that builds, evaluates, observes, diagnoses, improves, and deploys Retrieval-Augmented Generation (RAG) pipelines with minimal manual intervention—utilizing **deterministic LangGraph orchestration**, **human-in-the-loop approvals**, and an **AI Control Tower** for governance.  
+- **Name:** AutoRAG Architect
+- **Purpose:** A closed-loop autonomous platform that builds, evaluates, observes, diagnoses, improves, and deploys Retrieval-Augmented Generation (RAG) pipelines with minimal manual intervention—utilizing **deterministic LangGraph orchestration**, **human-in-the-loop approvals**, and an **AI Control Tower** for governance.
 - **Core value proposition:** Elevate RAG retrieval quality from basic vector searches to production-grade self-improving search pipelines safely. Optimizes retrieval performance using a weight-based **Unified Score** gate, saving weeks of manual hyperparameter tuning.
 
 ### 1.2 Target users and use cases
@@ -205,8 +205,8 @@ flowchart TB
 
 When implementing or modifying this codebase, agents should:
 
-1. **Treat this file as scope + non-functional requirements**: prefer AWS-native services listed here unless a PR explicitly justifies divergence.  
-2. **Keep multi-tenant isolation correct**: every new query must include workspace scoping + RLS tests.  
-3. **Never log secrets or raw LLM prompts containing credentials**; scrub stack traces from customer uploads.  
-4. **Ship vertical slices**: API + worker + UI + migration + tests in the same change when adding a feature.  
+1. **Treat this file as scope + non-functional requirements**: prefer AWS-native services listed here unless a PR explicitly justifies divergence.
+2. **Keep multi-tenant isolation correct**: every new query must include workspace scoping + RLS tests.
+3. **Never log secrets or raw LLM prompts containing credentials**; scrub stack traces from customer uploads.
+4. **Ship vertical slices**: API + worker + UI + migration + tests in the same change when adding a feature.
 5. **Update OpenAPI + runbooks** when behavior or ops procedures change.

@@ -1,25 +1,33 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 ---
+
 name: review-security
 description: Perform a security review on a file, endpoint, or feature
+
 ---
 
 # Review Security Skill
 
 ## Goal
+
 Perform a focused security review and identify vulnerabilities or compliance gaps.
 
 ## Steps
+
 1. Ask for: target file/feature/endpoint to review, and context (public-facing, handles PII, auth-related, etc.).
 2. Review for OWASP Top 10 vulnerabilities:
    - Injection (SQL, command, template)
@@ -44,9 +52,9 @@ Perform a focused security review and identify vulnerabilities or compliance gap
 6. Implement fixes for critical and high severity issues.
 
 ## Quality rules
+
 - Check every input path — form data, query params, headers, file uploads, webhook payloads.
 - Verify auth and RBAC on every endpoint.
 - Confirm PII is masked in logs and analytics.
 - Verify secrets are in config/secrets manager, not in code.
 - Flag any change that impacts auth, payments, or PII.
-

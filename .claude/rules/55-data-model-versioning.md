@@ -1,12 +1,16 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 ## Data & Model Versioning
@@ -21,7 +25,7 @@
 ### Model Checkpoint Management
 
 - Save checkpoints with metadata: base model, dataset version, hyperparameters, timestamp, commit hash.
-- Use consistent naming: {model}_{technique}_{dataset_version}_{step/epoch}.
+- Use consistent naming: {model}_{technique}_{dataset*version}*{step/epoch}.
 - Store checkpoint metadata alongside weights (JSON sidecar or W&B artifact).
 - Never overwrite a checkpoint — always create new versioned saves.
 
@@ -45,4 +49,3 @@
 - Delete or overwrite checkpoints from successful runs.
 - Ship a model without documenting which dataset and config produced it.
 - Mix training and evaluation data.
-

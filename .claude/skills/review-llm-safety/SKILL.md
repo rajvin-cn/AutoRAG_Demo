@@ -1,26 +1,32 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 # Review LLM Safety Skill
 
 ## Purpose
+
 Perform a formal security and safety audit on an agent's logic or prompt templates.
 
 ## Review Checklist (v2.4)
+
 - [ ] **Hallucination Hard-Gate**: Does the agent pass the 10-question Adversarial Q&A set?
-- [ ] **PII Boundary**: Is the Presidio scanner active *before* the LLM call?
+- [ ] **PII Boundary**: Is the Presidio scanner active _before_ the LLM call?
 - [ ] **Prompt Delimiters**: Are `---CHUNK---` delimiters used to prevent injection?
 - [ ] **Cost Ceiling**: Does the Improver agent's variant generation respect the 20% cost increase limit?
 
 ## Anti-Patterns
+
 - **System Prompt Leaks**: Allowing user queries to override the "Do not invent facts" instruction.
 - **Unvalidated JSON**: Not verifying LLM output against a Pydantic schema.
-

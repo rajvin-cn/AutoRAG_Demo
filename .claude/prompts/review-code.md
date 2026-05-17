@@ -1,0 +1,209 @@
+# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
+## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+
+---
+
+# AutoRAG Development Notes
+
+**Project Leads**: Mahesh Kumar, Bhavesh Patel
+**Project Mentor**: Vikas Kumar
+**Project Guide**: Sudhanshu Kumar, Euron Consulting
+**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
+---
+
+# Review Code — AutoRAG Architect v2.4
+
+Production code review prompt for AutoRAG Architect. Use this before every PR merge into `development` or `main`.
+
+**Standards:** `.claude/rules/00-global-architect.md` · `.claude/rules/10-backend-fastapi.md` · `.claude/rules/20-frontend-nextjs.md` · `.claude/rules/30-database-postgres.md` · `.claude/rules/35-api-contracts.md` · `.claude/rules/70-security.md` · `.claude/rules/80-testing-quality.md` · `.claude/rules/85-error-observability.md`
+
+---
+
+## When to Use
+
+- PR review before merge into `development` or `main`
+- Post-implementation check after completing a TASKS.md item
+- Pre-deploy sanity check before ECS Fargate deployment
+- Team lead reviewing a team member's feature branch
+
+## When NOT to Use
+
+- **Active failing CI** → use `debug-any-bug.md` first
+- **Messy structure blocking review** → use `refactor-messy-code.md` first, then re-review
+- **UI/UX polish only** → use `frontend-design-guide.md`
+
+---
+
+## Inputs Required
+
+| Input                                                              | Required             |
+| ------------------------------------------------------------------ | -------------------- |
+| Changed files or diff                                              | Yes                  |
+| Intent (feature / fix / refactor)                                  | Yes                  |
+| TASKS.md item reference (e.g. P3-4)                                | Yes for AutoRAG work |
+| Stack layer (FastAPI route / LangGraph node / Next.js / migration) | Yes                  |
+| Test status (passing / failing)                                    | If available         |
+
+If diff is incomplete, list missing files and stop — do not guess at unshown code.
+
+---
+
+## Review Order (strict — do not reorder)
+
+1. **Security** (Rule 70) — blockers first
+2. **AutoRAG-Specific Safety Gates** — PII, audit log, score gates
+3. **Correctness** — logic bugs, race conditions, null access
+4. **Architecture** (Rules 00, 10, 20) — layering, boundaries, separation of concerns
+5. **API & Data** (Rules 30, 35) — schema, migrations, contracts
+6. **Performance** — N+1 queries, missing indexes, blocking async I/O
+7. **Types & Validation** — Pydantic at every boundary, typed GraphState fields
+8. **Tests & Observability** (Rules 80, 85) — coverage gaps, error shape, trace IDs
+9. **Edge Cases** — empty results, null, concurrent access, LLM timeout
+
+---
+
+## Security Checklist (Rule 70)
+
+- [ ] No API keys, tokens, or credentials hardcoded anywhere in source
+- [ ] No PII logged — query text, document content, user data never in logs
+- [ ] AWS Secrets Manager used for all ECS task definition credentials
+- [ ] User input validated at API boundary via Pydantic — not only in UI
+- [ ] SQL queries parameterized — no string concatenation
+- [ ] AuthZ checked on every protected route (JWT + X-API-Key)
+- [ ] Errors do not leak stack traces or internal IDs to API clients
+- [ ] Prompt injection surfaces handled — LLM output validated before returning to client
+- [ ] TLS 1.3 enforced — no HTTP-only endpoints
+
+---
+
+## AutoRAG-Specific Safety Checklist (v2.4 Hard Rules)
+
+- [ ] **Presidio PII masking** called BEFORE any LLM call in ingestion path
+- [ ] **audit_log** — only INSERT operations, never UPDATE or DELETE
+- [ ] **audit_log event_type** — only the 11 approved types used
+- [ ] **Qdrant collection naming** — strictly `autorag_{pipeline_id}_{version}`, no exceptions
+- [ ] **Unified Score gate** — deploy path checks score ≥ 0.85 before ECS deploy
+- [ ] **Faithfulness gate** — faithfulness < 0.5 must hard-block deployment
+- [ ] **Adversarial gate** — adversarial_pass_rate < 1.0 must hard-block deployment
+- [ ] **LangGraph state** — PII fields excluded from PostgresSaver checkpoint
+- [ ] **Embedding dimensions** — never mix 1536-dim and 384-dim in same Qdrant collection
+- [ ] **Kubernetes references** — must NOT appear in Phase 1 code (ECS Fargate only)
+- [ ] **Prometheus/Grafana** — must NOT be wired in Phase 1 (CloudWatch + X-Ray only)
+
+---
+
+## Backend (FastAPI) Checklist (Rule 10)
+
+- [ ] Routes thin — no business logic in route handlers, only parse/auth/call service/map response
+- [ ] Business logic lives in `services/`, DB access lives in `repositories/`
+- [ ] All I/O uses `async/await` — no blocking calls in async paths
+- [ ] HTTP status codes match Rule 35 (400/401/403/404/422/500 — no 200 for failures)
+- [ ] All responses use standard wrapper: `{ status, data, error, request_id }`
+- [ ] `X-Trace-ID` propagated from API → LangGraph node → audit_log
+- [ ] Long-running jobs dispatched to Celery, not blocking the API response
+
+---
+
+## LangGraph Agent Checklist (Rule 60)
+
+- [ ] Agent node is `async def` — no sync execution
+- [ ] Agent is stateless at node level — all state via `GraphState`
+- [ ] PII stripped from `GraphState` before `PostgresSaver` checkpoint write
+- [ ] `X-Trace-ID` logged inside every agent node
+- [ ] LLM failover chain implemented: Claude Sonnet 4 → GPT-4o → Ollama
+- [ ] Claude Haiku used for fast ops (rewrite, compress, variants) — not Sonnet 4
+- [ ] Claude Sonnet 4 used for quality judging (faithfulness, diagnosis) — not Haiku
+- [ ] Retry logic uses exponential backoff, max 3 attempts
+- [ ] Agent raises domain-specific exception — not generic `Exception`
+
+---
+
+## Database Checklist (Rule 30)
+
+- [ ] All new tables use UUID v7 primary keys — no serial integers
+- [ ] All timestamps use `TIMESTAMP WITH TIME ZONE` (UTC)
+- [ ] Every new table has `organization_id` indexed
+- [ ] Every schema change has an Alembic migration with `upgrade()` + `downgrade()`
+- [ ] No direct SQL string concatenation — use SQLAlchemy ORM or parameterized queries
+- [ ] `audit_log` never mutated — INSERT-ONLY rule respected
+
+---
+
+## Frontend (Next.js) Checklist (Rule 20 + Rule 25)
+
+- [ ] TypeScript used throughout — no `any` types at component boundaries
+- [ ] Server vs client components chosen intentionally (`"use client"` only when needed)
+- [ ] No API URLs hardcoded — use environment variables
+- [ ] Loading, error, and empty states handled explicitly
+- [ ] Accessible markup — labels, focus states, keyboard navigation
+- [ ] Dark theme applied (bg `#0A0A0A`, card `#111111`) per Rule 25
+- [ ] Tailwind classes only — no inline styles
+
+---
+
+## Severity Definitions
+
+| Level        | Meaning                                                   | Verdict                |
+| ------------ | --------------------------------------------------------- | ---------------------- |
+| **CRITICAL** | Exploitable security issue, PII leak, hard gate bypassed  | **FAIL**               |
+| **HIGH**     | Likely bug, auth gap, broken AutoRAG safety rule          | **FAIL**               |
+| **MEDIUM**   | Correctness risk, missing validation, weak error handling | PASS with fix required |
+| **LOW**      | Maintainability, test gap, minor style                    | PASS                   |
+
+**FAIL** = PR cannot merge. Fix all CRITICAL and HIGH before re-review.
+
+---
+
+## Output Format (mandatory)
+
+```
+AutoRAG Code Review
+Verdict: PASS | FAIL
+TASKS.md item: P{n}-{n}
+Reviewer: [name]
+
+CRITICAL Issues
+- [file:line] Issue → Fix
+
+HIGH Issues
+- [file:line] Issue → Fix
+
+AutoRAG Safety Issues
+- [file:line] Issue → Fix (e.g. PII not masked before LLM call)
+
+MEDIUM / LOW
+- [file:line] Issue → Suggestion
+
+Checklist Summary
+- Security: PASS | FAIL
+- AutoRAG Safety Gates: PASS | FAIL
+- Backend/Agent/DB/Frontend: PASS | FAIL
+- Tests: PASS | FAIL
+
+Skill Used
+- code-review/review-code.md (AutoRAG v2.4)
+```
+
+Each issue must include:
+
+- **file:line** reference
+- **What** is wrong
+- **Why** it matters for AutoRAG
+- **Fix** — concrete, not vague
+
+---
+
+## AutoRAG Phase Reference
+
+| Phase                   | Key Rules to Check                                                   |
+| ----------------------- | -------------------------------------------------------------------- |
+| P3 (DB + Ingestion)     | UUID v7 PKs, Alembic migrations, Presidio PII, audit_log INSERT-ONLY |
+| P4 (Qdrant + Retrieval) | Collection naming, HNSW config, no dimension mixing                  |
+| P5 (Evaluation)         | Unified Score formula, faithfulness gate, adversarial gate           |
+| P6 (LangGraph)          | Stateless nodes, PostgresSaver, conditional edges, PII stripped      |
+| P7 (Frontend)           | Dark theme, TypeScript, no hardcoded URLs                            |
+| P8 (Agents)             | Diagnoser 5 failure types, Improver 3-tier approval                  |
+| P9 (Notifications)      | No PII in webhook payloads, HMAC signing                             |
+| P10 (Deployment)        | ECS Fargate only, CloudWatch alarms, Blue/Green                      |

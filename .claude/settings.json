@@ -12,16 +12,10 @@
       "Glob",
       "Grep"
     ],
-    "deny": [
-      "rm -rf",
-      "curl"
-    ]
+    "deny": ["rm -rf", "curl"]
   },
   "files": {
-    "deny": [
-      ".env",
-      "secrets/**"
-    ]
+    "deny": [".env", "secrets/**"]
   },
   "hooks": {
     "PostToolUse": [

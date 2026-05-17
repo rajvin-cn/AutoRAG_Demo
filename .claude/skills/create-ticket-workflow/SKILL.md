@@ -1,25 +1,33 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 ---
+
 name: create-ticket-workflow
 description: Create or extend a ticket automation workflow (routing, escalation, SLA, auto-close)
+
 ---
 
 # Create Ticket Workflow Skill
 
 ## Goal
+
 Build or extend a ticket automation workflow within the smart ticketing system.
 
 ## Steps
+
 1. Ask for: workflow type (routing rule, escalation trigger, SLA policy, auto-close rule, categorization), trigger conditions, and actions.
 2. Define the workflow as a declarative configuration:
    - Trigger conditions (ticket created, SLA approaching, sentiment drop, etc.)
@@ -33,6 +41,7 @@ Build or extend a ticket automation workflow within the smart ticketing system.
 7. Summarize the workflow behavior and configuration options.
 
 ## Quality rules
+
 - Use declarative workflow definitions — avoid hardcoded if/else chains.
 - All AI-assigned values (category, priority, routing) must be overridable by agents.
 - SLA calculations must respect business hours and timezone.
@@ -40,4 +49,3 @@ Build or extend a ticket automation workflow within the smart ticketing system.
 - Log every state transition with timestamp, actor, and reason.
 - Make all thresholds and rules configurable without code changes.
 - Deduplicate alerts — never spam the same notification repeatedly.
-

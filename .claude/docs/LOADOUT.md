@@ -1,12 +1,16 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 # LOADOUT.md — Project Manifest Template
@@ -21,13 +25,17 @@ Copy this into your project root as `LOADOUT.md`:
 # Project Name
 
 ## Status
+
 <!-- active | paused | archived -->
+
 active
 
 ## One-Liner
+
 <!-- What this project does in one sentence -->
 
 ## Stack
+
 - Frontend:
 - Backend:
 - Database:
@@ -36,43 +44,52 @@ active
 - Deployment:
 
 ## Key Files
-| File | Purpose |
-|------|---------|
-| `src/main.py` | Entry point |
-| `config/` | Configuration |
+
+| File           | Purpose           |
+| -------------- | ----------------- |
+| `src/main.py`  | Entry point       |
+| `config/`      | Configuration     |
 | `.env.example` | Required env vars |
 
 ## Architecture
+
 <!-- 3-5 bullet points on how the system is structured -->
 
 ## Current State
+
 <!-- What's built, what's not, what's broken -->
+
 - [x] Auth working
 - [x] Database schema
 - [ ] RAG pipeline
 - [ ] Deployment
 
 ## Commands
-| Command | What it does |
-|---------|-------------|
-| `npm run dev` | Start frontend |
-| `uvicorn main:app --reload` | Start backend |
-| `docker compose up` | Start all services |
-| `pytest` | Run tests |
+
+| Command                     | What it does       |
+| --------------------------- | ------------------ |
+| `npm run dev`               | Start frontend     |
+| `uvicorn main:app --reload` | Start backend      |
+| `docker compose up`         | Start all services |
+| `pytest`                    | Run tests          |
 
 ## Context
+
 <!-- Links to related docs, PRDs, designs -->
+
 - PRD: `docs/PRD.md`
 - Architecture: `docs/ARCHITECTURE.md`
 - API Spec: `docs/API_SPEC.md`
 
 ## Last Updated
+
 <!-- YYYY-MM-DD -->
 ```
 
 ## Why Use LOADOUTs
 
 Without a LOADOUT, AI tools waste time asking:
+
 - "What framework are you using?"
 - "Where's the entry point?"
 - "Is this deployed?"
@@ -106,4 +123,3 @@ workspace/
 └── project-c/
     └── LOADOUT.md
 ```
-

@@ -1,25 +1,33 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 ---
+
 name: create-realtime-handler
 description: Build a WebSocket handler or Kafka consumer/producer for real-time features
+
 ---
 
 # Create Real-Time Handler Skill
 
 ## Goal
+
 Build a real-time component (WebSocket handler, Kafka producer/consumer, or event processor).
 
 ## Steps
+
 1. Ask for: component type (WebSocket handler / Kafka producer / Kafka consumer), event types, and data flow.
 2. For **WebSocket handler**:
    - Create the handler with authentication on handshake.
@@ -40,6 +48,7 @@ Build a real-time component (WebSocket handler, Kafka producer/consumer, or even
 7. Summarize the component behavior and event schema.
 
 ## Quality rules
+
 - Never block the event loop in real-time handlers.
 - Keep WebSocket handlers stateless — use Redis for state.
 - Authenticate WebSocket connections on handshake, not after.
@@ -48,4 +57,3 @@ Build a real-time component (WebSocket handler, Kafka producer/consumer, or even
 - Use dead-letter topics/queues for failed processing.
 - Target sub-100ms latency for message delivery.
 - Handle backpressure: slow consumers must not crash producers.
-

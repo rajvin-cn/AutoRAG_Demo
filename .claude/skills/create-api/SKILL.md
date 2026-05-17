@@ -1,25 +1,33 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 ---
+
 name: create-api
 description: Create a production-grade FastAPI endpoint using this repository's architecture
+
 ---
 
 # Create API Skill
 
 ## Goal
+
 Create a new FastAPI endpoint that follows the AutoRAG 9-agent architecture.
 
 ## Steps
+
 1. Ask for: endpoint purpose, HTTP method, request/response shape, and which service domain it belongs to.
 2. Create or update Pydantic request/response schemas in `schemas/`.
 3. Create or update repository methods in `repositories/` for data access.
@@ -31,6 +39,7 @@ Create a new FastAPI endpoint that follows the AutoRAG 9-agent architecture.
 9. Summarize all changes.
 
 ## Quality rules
+
 - Keep routes thin — delegate to services.
 - Put business logic in services, data access in repositories.
 - Use Pydantic for all request/response validation.
@@ -40,4 +49,3 @@ Create a new FastAPI endpoint that follows the AutoRAG 9-agent architecture.
 - Add clear error handling with consistent error response format.
 - Never hardcode secrets or URLs.
 - Do not skip tests.
-

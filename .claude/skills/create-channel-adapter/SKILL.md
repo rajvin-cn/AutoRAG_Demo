@@ -1,25 +1,33 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 ---
+
 name: create-channel-adapter
 description: Add a new communication channel adapter (WhatsApp, SMS, Slack, email, etc.)
+
 ---
 
 # Create Channel Adapter Skill
 
 ## Goal
+
 Add a new omni-channel adapter that integrates with the unified conversation system.
 
 ## Steps
+
 1. Ask for: channel name, provider API docs/reference, message types supported.
 2. Create the adapter implementing the common channel interface:
    - `channels/{name}/adapter.py` — implements `ChannelAdapter` interface
@@ -34,6 +42,7 @@ Add a new omni-channel adapter that integrates with the unified conversation sys
 8. Summarize changes.
 
 ## Quality rules
+
 - Implement the common `ChannelAdapter` interface — no channel-specific logic in core services.
 - Normalize all messages to the internal unified schema.
 - Add retry logic with exponential backoff for outbound delivery.
@@ -42,4 +51,3 @@ Add a new omni-channel adapter that integrates with the unified conversation sys
 - Queue messages when the channel is temporarily unavailable.
 - Never hardcode API keys or endpoints — use config.
 - Log all delivery attempts with status and latency.
-

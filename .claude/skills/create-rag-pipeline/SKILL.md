@@ -1,25 +1,33 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 ---
+
 name: create-rag-pipeline
 description: Build or extend an AutoRAG pipeline component (ingestion, advanced chunking, embedding, hybrid retrieval, generation)
+
 ---
 
 # Create RAG Pipeline Skill
 
 ## Goal
+
 Build or extend an AutoRAG pipeline component following the v1.1 separation of concerns.
 
 ## Steps
+
 1. Ask for: which pipeline stage (Ingestion, Builder, Evaluator, Query Rewriter, Context Compressor).
 2. For **ingestion**: implement Advanced Chunking (Semantic, Hierarchical, or Late Chunking based on document type).
 3. For **embedding**: use OpenAI (1536-dim) or MiniLM (384-dim) depending on YAML config.
@@ -29,8 +37,8 @@ Build or extend an AutoRAG pipeline component following the v1.1 separation of c
 7. Add unit tests: minimum 80% coverage.
 
 ## Quality rules
+
 - Enforce `Faithfulness < 0.5` blocks deployment.
 - Store embeddings in Qdrant with `chunk_strategy` in payload.
 - All in-flight state goes into the LangGraph checkpoint store in PostgreSQL.
 - Keep prompt templates in `/prompts` folder, not inline.
-

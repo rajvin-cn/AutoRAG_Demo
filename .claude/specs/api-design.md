@@ -1,3 +1,18 @@
+# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
+## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+
+---
+
+# AutoRAG Development Notes
+
+**Project Leads**: Mahesh Kumar, Bhavesh Patel
+**Project Mentor**: Vikas Kumar
+**Project Guide**: Sudhanshu Kumar, Euron Consulting
+**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
+---
+
 # API Design Specification - AutoRAG Architect
 
 This document details the REST API specifications for the AutoRAG Architect backend services. All endpoints are built using **FastAPI** and enforce strict input validation via **Pydantic**.
@@ -6,18 +21,21 @@ This document details the REST API specifications for the AutoRAG Architect back
 
 ## 1. Global API Standards
 
-* **Base URL**: `http://localhost:8000/api/v1`
-* **Response Content Type**: `application/json`
-* **CORS Allowed Origins**: `http://localhost:3000` (Next.js Dashboard)
-* **Auth**: Bearer Token (AWS Cognito / Cognito-based JWT validation in production).
+- **Base URL**: `http://localhost:8000/api/v1`
+- **Response Content Type**: `application/json`
+- **CORS Allowed Origins**: `http://localhost:3000` (Next.js Dashboard)
+- **Auth**: Bearer Token (AWS Cognito / Cognito-based JWT validation in production).
 
 ---
 
 ## 2. Core API Endpoints
 
 ### 1. Ingest Documents (`POST /ingest`)
+
 Triggers the Ingestion Agent to Chunk, PII Scan, and index uploaded documents.
-* **Payload**:
+
+- **Payload**:
+
 ```json
 {
   "pipeline_id": "uuid",
@@ -26,7 +44,9 @@ Triggers the Ingestion Agent to Chunk, PII Scan, and index uploaded documents.
   "pii_scan_level": "strict"
 }
 ```
-* **Response (202 Accepted)**:
+
+- **Response (202 Accepted)**:
+
 ```json
 {
   "job_id": "uuid",
@@ -36,8 +56,11 @@ Triggers the Ingestion Agent to Chunk, PII Scan, and index uploaded documents.
 ```
 
 ### 2. Query Agent Loop (`POST /query`)
+
 Executes the Query Rewriter, Retrieval, Compression, and generation pipeline.
-* **Payload**:
+
+- **Payload**:
+
 ```json
 {
   "pipeline_id": "uuid",
@@ -45,7 +68,9 @@ Executes the Query Rewriter, Retrieval, Compression, and generation pipeline.
   "stream": false
 }
 ```
-* **Response (200 OK)**:
+
+- **Response (200 OK)**:
+
 ```json
 {
   "response": "According to the Q2 compliance files...",
@@ -61,15 +86,20 @@ Executes the Query Rewriter, Retrieval, Compression, and generation pipeline.
 ```
 
 ### 3. Evaluate Pipeline (`POST /evaluate`)
+
 Executes the 3-Layer Evaluation gate (Unified Score, RAGAS, and Adversarial).
-* **Payload**:
+
+- **Payload**:
+
 ```json
 {
   "run_id": "uuid",
   "test_suite_id": "uuid"
 }
 ```
-* **Response (200 OK)**:
+
+- **Response (200 OK)**:
+
 ```json
 {
   "run_id": "uuid",
@@ -85,8 +115,11 @@ Executes the 3-Layer Evaluation gate (Unified Score, RAGAS, and Adversarial).
 ```
 
 ### 4. Observe Metrics (`GET /observe/{pipeline_id}`)
+
 Retrieves observability trends, latency logs, and degradation parameters.
-* **Response (200 OK)**:
+
+- **Response (200 OK)**:
+
 ```json
 {
   "pipeline_id": "uuid",
@@ -100,15 +133,20 @@ Retrieves observability trends, latency logs, and degradation parameters.
 ```
 
 ### 5. Deploy Pipeline (`POST /deploy`)
+
 Deploys an evaluated pipeline to staging or production after passing deployment gates.
-* **Payload**:
+
+- **Payload**:
+
 ```json
 {
   "pipeline_id": "uuid",
   "target_environment": "production"
 }
 ```
-* **Response (200 OK)**:
+
+- **Response (200 OK)**:
+
 ```json
 {
   "pipeline_id": "uuid",
@@ -117,7 +155,9 @@ Deploys an evaluated pipeline to staging or production after passing deployment 
   "message": "Successfully routed traffic to pipeline version v2.4."
 }
 ```
-* **Error (400 Bad Request - Gate Blocked)**:
+
+- **Error (400 Bad Request - Gate Blocked)**:
+
 ```json
 {
   "error": "DEPLOYMENT_BLOCKED",

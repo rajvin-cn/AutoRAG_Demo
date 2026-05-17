@@ -1,20 +1,24 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 # Rule 25 — Frontend UI Design System
 
 > **Scope:** All frontend projects built with EmkayFoundry.
-> Applies on top of Rule 20 (Frontend Next.js architecture). Rule 20 covers *structure*. This rule covers *visual design standards*.
+> Applies on top of Rule 20 (Frontend Next.js architecture). Rule 20 covers _structure_. This rule covers _visual design standards_.
 >
-> *Adapted from production frontend patterns. Original reference: STUNNING FRONTEND GUIDE by Dhruv Tomar.*
+> _Adapted from production frontend patterns. Original reference: STUNNING FRONTEND GUIDE by Dhruv Tomar._
 
 ---
 
@@ -41,14 +45,14 @@ npx shadcn@latest add button card input dialog sheet sidebar
 
 ### Colour Psychology — Pick Based on Product Type
 
-| Colour | Emotion | Use For |
-|--------|---------|---------|
-| Blue `#0A66C2` | Trust, professionalism | SaaS, enterprise, finance |
-| Purple `#7C3AED` | Innovation, creativity | AI products, tech startups |
-| Green `#10B981` | Growth, success | FinTech, health, eco |
-| Orange `#F97316` | Energy, urgency | CTA buttons, sales pages |
-| Black + White | Elegance, minimalism | Portfolios, luxury brands |
-| Dark `#0A0A0A` bg | Modern, developer-friendly | Dev tools, AI interfaces |
+| Colour            | Emotion                    | Use For                    |
+| ----------------- | -------------------------- | -------------------------- |
+| Blue `#0A66C2`    | Trust, professionalism     | SaaS, enterprise, finance  |
+| Purple `#7C3AED`  | Innovation, creativity     | AI products, tech startups |
+| Green `#10B981`   | Growth, success            | FinTech, health, eco       |
+| Orange `#F97316`  | Energy, urgency            | CTA buttons, sales pages   |
+| Black + White     | Elegance, minimalism       | Portfolios, luxury brands  |
+| Dark `#0A0A0A` bg | Modern, developer-friendly | Dev tools, AI interfaces   |
 
 ### The 60-30-10 Rule
 
@@ -60,21 +64,21 @@ npx shadcn@latest add button card input dialog sheet sidebar
 
 ### Dark Mode Colour Palette
 
-| Element | Light | Dark |
-|---------|-------|------|
-| Background | `white` | `#0A0A0A` |
-| Card bg | `#F9FAFB` | `#111111` |
-| Border | `#E5E7EB` | `#1F1F1F` |
-| Primary text | `#111827` | `#F9FAFB` |
+| Element        | Light     | Dark      |
+| -------------- | --------- | --------- |
+| Background     | `white`   | `#0A0A0A` |
+| Card bg        | `#F9FAFB` | `#111111` |
+| Border         | `#E5E7EB` | `#1F1F1F` |
+| Primary text   | `#111827` | `#F9FAFB` |
 | Secondary text | `#6B7280` | `#9CA3AF` |
-| Accent | `#7C3AED` | `#A78BFA` |
+| Accent         | `#7C3AED` | `#A78BFA` |
 
 **Tailwind dark mode setup:**
 
 ```js
 // tailwind.config.js
 module.exports = {
-  darkMode: "class", // use "media" for system preference
+  darkMode: 'class', // use "media" for system preference
 };
 ```
 
@@ -94,26 +98,26 @@ module.exports = {
 ### Type Scale
 
 ```css
---text-xs:   0.75rem;   /* 12px — captions */
---text-sm:   0.875rem;  /* 14px — secondary text */
---text-base: 1rem;      /* 16px — body text */
---text-lg:   1.125rem;  /* 18px — large body */
---text-xl:   1.25rem;   /* 20px — section headers */
---text-2xl:  1.5rem;    /* 24px — card titles */
---text-3xl:  1.875rem;  /* 30px — page headers */
---text-4xl:  2.25rem;   /* 36px — hero title */
---text-5xl:  3rem;      /* 48px — landing hero */
---text-6xl:  3.75rem;   /* 60px — big statement */
+--text-xs: 0.75rem; /* 12px — captions */
+--text-sm: 0.875rem; /* 14px — secondary text */
+--text-base: 1rem; /* 16px — body text */
+--text-lg: 1.125rem; /* 18px — large body */
+--text-xl: 1.25rem; /* 20px — section headers */
+--text-2xl: 1.5rem; /* 24px — card titles */
+--text-3xl: 1.875rem; /* 30px — page headers */
+--text-4xl: 2.25rem; /* 36px — hero title */
+--text-5xl: 3rem; /* 48px — landing hero */
+--text-6xl: 3.75rem; /* 60px — big statement */
 ```
 
 ### Font Combinations
 
-| Combination | Best For |
-|-------------|----------|
-| Inter (body) + Cal Sans (headings) | Modern SaaS |
-| Geist (body) + Geist Mono (code) | Developer tools |
-| Plus Jakarta Sans | Friendly, rounded |
-| DM Sans | Clean, geometric |
+| Combination                        | Best For          |
+| ---------------------------------- | ----------------- |
+| Inter (body) + Cal Sans (headings) | Modern SaaS       |
+| Geist (body) + Geist Mono (code)   | Developer tools   |
+| Plus Jakarta Sans                  | Friendly, rounded |
+| DM Sans                            | Clean, geometric  |
 
 ---
 
@@ -175,8 +179,8 @@ xl:  1280px — Desktops
 ### Fade-In on Scroll (No Library Needed)
 
 ```tsx
-"use client";
-import { useEffect, useRef, useState } from "react";
+'use client';
+import { useEffect, useRef, useState } from 'react';
 
 function useFadeIn() {
   const ref = useRef(null);
@@ -194,7 +198,7 @@ function useFadeIn() {
   return {
     ref,
     className: `transition-all duration-700 ${
-      visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+      visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
     }`,
   };
 }
@@ -202,7 +206,11 @@ function useFadeIn() {
 // Usage:
 function MySection() {
   const fadeIn = useFadeIn();
-  return <div ref={fadeIn.ref} className={fadeIn.className}>Fades in on scroll</div>;
+  return (
+    <div ref={fadeIn.ref} className={fadeIn.className}>
+      Fades in on scroll
+    </div>
+  );
 }
 ```
 
@@ -256,13 +264,12 @@ When building any frontend in this framework, the AI must follow these rules:
 
 ## 9. Recommended Tools
 
-| Tool | Use |
-|------|-----|
-| shadcn/ui | Copy-paste component library |
-| Lucide React | Icon set |
-| Framer Motion | Advanced animations |
-| Swiper.js | Carousels/sliders |
-| v0.dev | AI UI generation |
-| Coolors.co | Colour palette generator |
-| Google Fonts / next/font | Typography |
-
+| Tool                     | Use                          |
+| ------------------------ | ---------------------------- |
+| shadcn/ui                | Copy-paste component library |
+| Lucide React             | Icon set                     |
+| Framer Motion            | Advanced animations          |
+| Swiper.js                | Carousels/sliders            |
+| v0.dev                   | AI UI generation             |
+| Coolors.co               | Colour palette generator     |
+| Google Fonts / next/font | Typography                   |

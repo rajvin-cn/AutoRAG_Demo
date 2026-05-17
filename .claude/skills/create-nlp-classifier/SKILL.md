@@ -1,25 +1,33 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 ---
+
 name: create-nlp-classifier
 description: Build a new NLP classifier (intent, sentiment, urgency, escalation, language detection)
+
 ---
 
 # Create NLP Classifier Skill
 
 ## Goal
+
 Build a new NLP classification module that fits into the platform's composable NLP pipeline.
 
 ## Steps
+
 1. Ask for: classifier type (intent/sentiment/urgency/escalation/topic/language), model backend, confidence threshold requirements.
 2. Create the classifier module:
    - `nlp/{name}/classifier.py` — implements the common classifier interface
@@ -35,6 +43,7 @@ Build a new NLP classification module that fits into the platform's composable N
 8. Summarize classifier capabilities and configuration.
 
 ## Quality rules
+
 - Use explicit confidence thresholds — never silently drop low-confidence results.
 - Return confidence scores alongside all predictions.
 - Make thresholds configurable per use case.
@@ -42,4 +51,3 @@ Build a new NLP classification module that fits into the platform's composable N
 - Support swappable model backends via adapter pattern.
 - Never couple NLP logic directly to route handlers.
 - Never log raw customer text — use anonymized or hashed data.
-

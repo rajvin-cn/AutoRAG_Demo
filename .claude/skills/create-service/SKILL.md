@@ -1,25 +1,33 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 ---
+
 name: create-service
 description: Scaffold a new backend microservice module with routes, services, repositories, and schemas
+
 ---
 
 # Create Service Skill
 
 ## Goal
+
 Scaffold a new service module following the platform's layered architecture.
 
 ## Steps
+
 1. Ask for: service name, domain responsibility, key entities, and initial endpoints needed.
 2. Create the module directory structure:
    - `services/{name}/routes.py` — thin route handlers
@@ -36,6 +44,7 @@ Scaffold a new service module following the platform's layered architecture.
 7. Summarize the scaffolded structure.
 
 ## Quality rules
+
 - Follow single-responsibility: one service, one domain.
 - Use dependency injection via `Depends()`.
 - Use type hints on all function signatures.
@@ -43,4 +52,3 @@ Scaffold a new service module following the platform's layered architecture.
 - Add indexes on columns used in common queries.
 - Use soft deletes for customer-facing data.
 - Do not skip the migration step.
-

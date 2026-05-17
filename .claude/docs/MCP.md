@@ -1,12 +1,16 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 # MCP Servers
@@ -33,15 +37,15 @@ Add servers to `.claude/mcp_servers.json` in your project:
 
 ## Common MCP Servers
 
-| Server | What it does | Transport |
-|--------|-------------|-----------|
-| Filesystem | Read/write files outside project | stdio |
-| Database | Query PostgreSQL/MongoDB/Supabase | stdio |
-| Browser | Web scraping, automation | stdio |
-| Gmail | Read/send emails | stdio |
-| Vercel | Deploy, manage projects | cloud |
-| n8n | Trigger workflows | stdio |
-| CRM | Manage contacts, deals | stdio |
+| Server     | What it does                      | Transport |
+| ---------- | --------------------------------- | --------- |
+| Filesystem | Read/write files outside project  | stdio     |
+| Database   | Query PostgreSQL/MongoDB/Supabase | stdio     |
+| Browser    | Web scraping, automation          | stdio     |
+| Gmail      | Read/send emails                  | stdio     |
+| Vercel     | Deploy, manage projects           | cloud     |
+| n8n        | Trigger workflows                 | stdio     |
+| CRM        | Manage contacts, deals            | stdio     |
 
 ## Template
 
@@ -85,7 +89,7 @@ Add to your **`CLAUDE.md`** at the repo root:
 
 ```markdown
 ## MCP Servers
+
 Available MCP tools are listed in `.claude/mcp_servers.json`.
 Use MCP tools for external integrations instead of raw API calls.
 ```
-

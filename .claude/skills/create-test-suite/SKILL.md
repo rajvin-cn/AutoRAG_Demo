@@ -1,25 +1,33 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 ---
+
 name: create-test-suite
 description: Generate a comprehensive test suite for a service, endpoint, or feature
+
 ---
 
 # Create Test Suite Skill
 
 ## Goal
+
 Generate a thorough test suite covering unit, API, integration, and real-time tests.
 
 ## Steps
+
 1. Ask for: target module/feature, critical paths to test, and any known edge cases.
 2. Analyze the target code to identify testable units and integration points.
 3. Create tests by layer:
@@ -35,6 +43,7 @@ Generate a thorough test suite covering unit, API, integration, and real-time te
 8. Summarize test coverage and any gaps.
 
 ## Quality rules
+
 - Test behavior, not implementation details.
 - Use fixture-based assertions for AI outputs — never exact string match.
 - Mock all external APIs — never call real services in tests.
@@ -42,4 +51,3 @@ Generate a thorough test suite covering unit, API, integration, and real-time te
 - Keep tests independent — no shared mutable state between tests.
 - Use async test runners for async code.
 - Name tests descriptively: `test_{action}_{condition}_{expected_result}`.
-

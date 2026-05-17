@@ -1,20 +1,26 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 # Deployment Guide — AutoRAG v1.1
 
 ## Production Target
+
 **AWS ECS Fargate** (Serverless Container Execution).
 
 ## Infrastructure Stack
+
 - **Registry**: AWS ECR (Immutable SHA tags).
 - **Compute**: ECS Service (2+ tasks for API/Worker).
 - **Database**: AWS RDS PostgreSQL 15 (Multi-AZ).
@@ -22,7 +28,9 @@
 - **Storage**: Amazon S3 (for chunks and docs).
 
 ## CI/CD Pipeline (8 Stages)
+
 All code must pass through:
+
 1.  **Lint**: `ruff` check.
 2.  **Unit**: `pytest` (80%+ coverage).
 3.  **Integ**: Real container boundaries.
@@ -33,13 +41,15 @@ All code must pass through:
 8.  **Prod**: Blue/Green traffic switch.
 
 ## Rollback Policy
+
 Auto-rollback triggers in first 10 minutes if:
+
 - `error_rate > 1%`
 - `p95 latency > 3s`
 - `Unified Score drop > 0.10`
 
 ## Runbook
+
 - **Deploy**: `POST /api/v1/deploy/{run_id}`
 - **Rollback**: `POST /api/v1/deploy/rollback`
 - **Health**: `GET /api/v1/health`
-

@@ -1,26 +1,32 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
 ## 🚀 v2.4 ENGINEERING SYSTEM 🚀
 
 ---
+
 # AutoRAG Engineering Provenance
+
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+
 ---
 
 # Debug LangGraph Skill
 
 ## Purpose
+
 Troubleshoot issues in the 9-agent state machine and persistence layer.
 
 ## Troubleshooting Steps
+
 1. **State Inspection**: Use `graph.get_state(config)` to verify the payload at the failing node.
 2. **Checkpoint Check**: Verify the `checkpoints` table in PostgreSQL has a record for the current `thread_id`.
 3. **Edge Validation**: Confirm the conditional edge logic is receiving the expected `Unified Score` or `failure_type`.
 4. **PII Leakage**: Check logs for unmasked PII that should have been stripped at the node boundary.
 
 ## Tools
+
 - **LangGraph SDK**: `get_state`, `get_state_history`.
 - **PostgreSQL**: `SELECT * FROM checkpoints WHERE thread_id = ...`
-
