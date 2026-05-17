@@ -1,137 +1,337 @@
-# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
-
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
-
----
-
-# AutoRAG Development Notes
-
-**Project Leads**: Mahesh Kumar, Bhavesh Patel
-**Project Mentor**: Vikas Kumar
-**Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
-
----
-
 # PLAN.md — AutoRAG Architect
 
-High-level execution plan aligned with **`AutoRAG_PRD_v2_4.docx` (v2.4)** and **`CLAUDE.md`**. Detailed operational rosters and phase details live below.
+**Version**: v2.4 | **Status**: SOT Aligned | **Updated**: 17-May-2026 (IST)
+**Project Leads**: Mahesh Kumar, Bhavesh Patel
+**Project Mentor**: Vikas Kumar | **Project Guide**: Sudhanshu Kumar, Euron Consulting
+**Rollout Start**: 18-May-2026 | **Target Launch**: 05-Jul-2026
 
-**Project Rollout Start Date: 18-May-2026**
+> Canonical execution roadmap aligned with `AutoRAG_PRD_v2_4.docx` and [CLAUDE.md](CLAUDE.md).
+> Coding rules → [rules/](rules/) | Architecture decisions → [adr/](adr/) | Operational learnings → [MEMORY.md](MEMORY.md)
 
 ---
 
 ## 1. North Star
 
-Deliver a **governed**, **highly observable**, **self-improving** platform where developers get **trustworthy, optimized** RAG retrieval pipelines optimized automatically via a closed-loop evaluation system (Unified Score $\ge 0.85$), with administrators retaining performance, cost, and safety control.
+Deliver a **governed**, **observable**, **self-improving** RAG platform where developers get trustworthy, optimized retrieval pipelines built automatically via a closed-loop evaluation system, with administrators retaining performance, cost, and safety control.
 
-**Primary measurable wedge:** Time from raw document ingestion and hyperparameter comparison to optimized, production-deployed vector retrieval pipelines with zero hallucination regressions.
+**Primary measurable wedge:** Time from raw document ingestion to optimized, production-deployed vector retrieval pipeline — with zero hallucination deployment regressions, automated via `Unified Score >= 0.85` gate.
 
 ---
 
 ## 2. Strategic Pillars
 
-| Pillar             | Outcome                                                                                                     |
-| ------------------ | ----------------------------------------------------------------------------------------------------------- |
-| **Trust & Safety** | Microsoft Presidio PII scanning, adversarial unanswerable test suites, zero-hallucination deployment gates. |
-| **Correctness**    | Grounding evaluations, hybrid dense/keyword retrieval calibration, MRR and context precision tracking.      |
-| **Operability**    | AWS-native ECS Fargate dashboards, Sentry triggers, automated target group weights rollback.                |
-| **Reach**          | Interactive Next.js 14 Dashboard & Configurator panel, customized VS Code Productivity Extension.           |
+| Pillar | Outcome |
+|---|---|
+| **Trust & Safety** | Microsoft Presidio PII scanning; adversarial unanswerable test suites; `Faithfulness < 0.5` hard block |
+| **Correctness** | Hybrid dense/keyword retrieval; RAGAS metrics; MRR and context precision tracking |
+| **Operability** | ECS Fargate dashboards; Sentry triggers; automated ALB target group rollback |
+| **Reach** | Next.js 14 Dashboard & Configurator; VS Code Productivity Extension |
 
 ---
 
-## 3. Workstreams & Team Allocations (29 People / 10 Teams)
+## 3. Workstreams & Team Allocations
 
-Detailed workstreams mapped to our **10 specialist developer teams** starting **18-May-2026**:
+**29 engineers across 10 specialist teams — starting 18-May-2026**
 
-1. **VPC Infrastructure & Compute** — Ashish Singh (Lead) / Team 1. Focuses on AWS ECS Fargate cluster setup, IAM execution roles, and SQS/Celery worker orchestration.
-2. **Advanced Agents & Graph State** — Dandothkar Manik Prabhu (Lead) / Team 4. Focuses on LangGraph state machine orchestration, typed state transitions, and Postgres checkpointing.
-3. **Ingestion & Processing** — Vikash Kumar (Lead) / Team 5 & Santosh V (Lead) / Team 7. Focuses on Microsoft Presidio masking and document parsing (Unstructured/Docling).
-4. **Vector Collections** — Sohail Sheikh (Lead) / Team 6 & Gopinadh Bapatla (Lead) / Team 8. Focuses on Qdrant collection isolation, parent/child hierarchical chunking, and Cohere reranker.
-5. **Dashboard UI** — Saurabh Kumar (Lead) / Team 9. Focuses on Next.js 14 configurator interface, real-time agent mapping, and latency/cost charts.
-6. **Platform Coordination** — Mahesh Kumar (Lead) / Team 10. Focuses on deployment quality gates and immutable audit log execution.
+| Team | Lead | Focus Area |
+|---|---|---|
+| Team 1 | Ashish Singh | VPC infrastructure, ECS Fargate cluster, IAM execution roles, SQS/Celery worker orchestration |
+| Team 2 | TBD | 3-Layer Evaluator (Unified Score, RAGAS, Adversarial) |
+| Team 3 | TBD | Query Rewriter, Improver support |
+| Team 4 | Dandothkar Manik Prabhu | LangGraph state machine, typed state transitions, PostgreSQL checkpointing |
+| Team 5 | Vikash Kumar | Document ingestion pipeline, Builder agent |
+| Team 6 | Sohail Sheikh | Qdrant collection isolation, hybrid retrieval |
+| Team 7 | Santosh V | Microsoft Presidio masking, document parsing (Unstructured/Docling) |
+| Team 8 | Gopinadh Bapatla | Hierarchical chunking, Cohere reranker, Compressor agent |
+| Team 9 | Saurabh Kumar | Next.js 14 Dashboard & Configurator UI, real-time agent maps, latency charts |
+| Team 10 | Mahesh Kumar | Platform coordination, deployment quality gates, immutable audit log |
 
 ---
 
-## 4. 7-Week Operational Phase Mapping
+## 4. Master Timeline
+
+| Phase | Weeks | Dates | Theme |
+|---|---|---|---|
+| **Phase A** | 1–3 | 18-May → 07-Jun | Core MVP & Evaluation Runtime |
+| **Phase B** | 4–5 | 08-Jun → 21-Jun | LangGraph Orchestration & Config |
+| **Phase C** | 6–7 | 22-Jun → 05-Jul | Hardening & ECS Production Launch |
 
 ```
-[Phase A: Weeks 1-3] ➡️ [Phase B: Weeks 4-5] ➡️ [Phase C: Weeks 6-7]
+[Phase A: Weeks 1-3] ──► [Phase B: Weeks 4-5] ──► [Phase C: Weeks 6-7]
  Foundation & Runtime      Orchestration & Config      Hardening & Launch
 ```
 
-### Phase A — Foundation & RAG Runtime (Weeks 1-3: 18-May to 07-Jun)
+---
 
-_Goal: 9 agent skeletons running as Python nodes; chunking configurations and 3-layer evaluation active._
+## 5. Detailed Phase Execution
 
-- **Deliverables**: FastAPI backend setup, Presidio scanning active, semantic/parent-child chunking, Cohere reranking, RAGAS metrics + adversarial Q&A golden set.
-- **Exit Gate**: `/evaluate` endpoint successfully returns Unified Score + RAGAS + Adversarial pass results.
+### Phase A — Core MVP & Evaluation Runtime (Weeks 1–3: 18-May to 07-Jun)
 
-### Phase B — LangGraph Orchestration & Config (Weeks 4-5: 08-Jun to 21-Jun)
-
-_Goal: Migrate Celery task chains to LangGraph state machine with PostgreSQL checkpointing._
-
-- **Deliverables**: Define graph nodes and conditional transitions, build the Next.js Configurator panel, implement Diagnoser failure classification and Improver hyperparameter tuning.
-- **Exit Gate**: System auto-improves pipeline scores on golden datasets in a fully observable graph loop.
-
-### Phase C — Production Hardening & Launch (Weeks 6-7: 22-Jun to 05-Jul)
-
-_Goal: Golden dataset calibration, ECS Blue/Green target weight swaps, 99.9% SLO validation._
-
-- **Deliverables**: 150 query calibration runs, AWS ECS production load testing, zero-downtime ALB rollback rule validations, launch AutoRAG v1.0.0.
-- **Exit Gate**: AutoRAG live in AWS production with strict $\ge 0.85$ Unified Score barriers.
+**Goal:** Backend API shell operational; Presidio PII scanning active; semantic/hierarchical chunking and Cohere reranking working; 3-Layer Evaluator returning `Unified Score >= 0.85` deploy gate.
 
 ---
 
-## 5. Dependencies & Sequencing Rules
+#### A1 — Monorepo & Environment Setup (Week 1)
 
-1. **Ingestion & PII scanning** must be operational before repository indexing occurs.
-2. **Qdrant collection isolation** (`autorag_{pipeline_id}_{version}`) must be verified before building hyperparameter variants.
-3. **Unified Score evaluation** must pass ($\ge 0.85$) before ECS production deployment.
-4. **ALB listener weight swaps** must be configured before enabling automated rollbacks.
+- [ ] Monorepo scaffold: `backend/`, `frontend/`, `vscode-extension/`, `infra/` (Terraform) directories
+- [ ] Python 3.11 with `uv`; pre-commit hooks (`ruff` + `mypy` + `prettier`) installed and green
+- [ ] VS Code workspace configured: `.vscode/extensions.json`, `settings.json`
+- [ ] Empty CI lint pipeline running in GitHub Actions (`lint.yml`)
+- [ ] `docker-compose.yml` verified: PostgreSQL, Qdrant, Redis containers healthy
 
----
-
-## 6. Risk Register (Engineering-Facing)
-
-| Risk                            | Mitigation                                                                  |
-| ------------------------------- | --------------------------------------------------------------------------- |
-| Synthetic evaluation bias       | Sample and index production-like query suites.                              |
-| Out-of-bounds LLM cost growth   | Enforce per-workspace budgets, token limits, and local embedding fallbacks. |
-| Agent retry state corruption    | Enforce strict typed Graph States using Pydantic validation models.         |
-| Dimension collection mismatches | Mandate new Qdrant collection generation for any embedding modifications.   |
+**Exit Gate:** FastAPI backend, Next.js UI, and VS Code extension scaffolded; CI checks green on all linters.
 
 ---
 
-## 7. Definition of "MVP Done"
+#### A2 — API Shell & PostgreSQL Schema (Weeks 1–2)
 
-- Ingestion pipeline successfully parses PDFs, masks PII, and indexes chunks.
-- The 9-agent LangGraph orchestration executes queries and outputs real-time streams.
-- The 3-layer Evaluator returns a weight-based Unified Score and blocks deploys below 0.85.
-- Next.js Dashboard displays live agent statuses, latency metrics, and configuration controls.
-- Deployment rules dynamically swap target weights or execute rollbacks based on Sentry triggers.
+- [ ] PostgreSQL 15 DDL: `pipelines`, `pipeline_runs`, `evaluations`, `deployments`, `audit_log` tables
+- [ ] `audit_log` configured as **INSERT ONLY** — no UPDATE, DELETE, or TRUNCATE permitted at DB level
+- [ ] UUID v7 primary keys on all tables
+- [ ] FastAPI skeleton with all 14 endpoints (see [specs/api-design.md](specs/api-design.md))
+- [ ] Standard response wrapper: `{ status, data, error, request_id }` enforced on all routes
+- [ ] CORS middleware configured to allow Next.js dashboard origin
+- [ ] `X-Trace-ID` propagation from route → service → LangGraph → audit log
 
----
-
-## 8. 9-Agent Ownership Matrix
-
-| Agent              | Primary Team Owner | Secondary Support |
-| ------------------ | ------------------ | ----------------- |
-| **Configurator**   | Team 9             | Team 10           |
-| **Ingestion**      | Team 7             | Team 5            |
-| **Query Rewriter** | Team 3             | Team 4            |
-| **Builder**        | Team 5             | Team 6            |
-| **Compressor**     | Team 8             | Team 3            |
-| **Evaluator**      | Team 2             | Team 10           |
-| **Observer**       | Team 10            | Team 1            |
-| **Diagnoser**      | Team 4             | Team 2            |
-| **Improver**       | Team 4             | Team 3            |
-| **Deployer**       | Team 1             | Team 10           |
+**Exit Gate:** `GET /health` returns `200 OK`; core PostgreSQL tables provisioned and Alembic migrations applied.
 
 ---
 
-## Changelog
+#### A3 — Document Ingestion & Presidio Security — F1 (Week 2)
 
-| Date       | Note                                                            |
-| ---------- | --------------------------------------------------------------- |
-| 2026-05-16 | Initial PLAN.md restructured to align with PRD v2.4 + CLAUDE.md |
+- [ ] PDF and document parser integration: Unstructured / Docling
+- [ ] Microsoft Presidio PII scanning active — masks SSN, credit cards, API keys
+- [ ] Ingestion fail-safe: auto-pause if unmasked PII detected post-scan
+- [ ] Raw docs stored in S3 bucket: `autorag-{env}-ingestion-docs`
+- [ ] Presidio scrub confirmed before any data reaches Qdrant or LangGraph state
+
+**Exit Gate:** Raw PDF → Presidio masking → S3 storage pipeline verified end-to-end.
+
+---
+
+#### A4 — Retrieval Indexing & Rerankers — F2 (Weeks 2–3)
+
+- [ ] Chunking strategies implemented: Semantic, Hierarchical (1024 parent / 128 child), Late chunking
+- [ ] Qdrant collection isolation: `autorag_{pipeline_id}_{version}` — one collection per pipeline version
+- [ ] OpenAI text-embedding-3-large (1536d) embeddings; batch size 64
+- [ ] HNSW index config: `m=16, ef_construct=200, ef_search=128`, Cosine metric
+- [ ] Qdrant payload fields: `chunk_id`, `source_doc_id`, `page_number`, `chunk_strategy`, `source_uri`
+- [ ] Dense vector retrieval + BM25 keyword hybrid search implemented
+- [ ] Cohere Rerank API integration (fallback: local BGE-Reranker); top_k: 20
+
+**Exit Gate:** Documents chunked, indexed in isolated Qdrant collections, retrieved with hybrid reranking active.
+
+---
+
+#### A5 — 3-Layer Evaluator Gate — F3 (Week 3)
+
+- [ ] **Layer 1 — Unified Score:** `(0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness) − (0.10 × Latency) − (0.05 × Cost)`
+- [ ] **Layer 2 — RAGAS:** Context Precision, Context Recall, Faithfulness, Answer Relevancy
+- [ ] **Layer 3 — Adversarial:** 10 unanswerable compliance questions — any fabricated answer = immediate hard block
+- [ ] **Scoring Gate:** `>= 0.85` → auto deploy eligible; `0.70–0.84` → manual approval via SendGrid + Twilio; `< 0.70` → hard block
+- [ ] **Faithfulness Hard Block:** `Faithfulness < 0.5` blocks deployment regardless of total score — non-bypassable
+- [ ] Score written to `evaluations` table with full RAGAS breakdown per run
+
+**Exit Gate:** `POST /api/v1/evaluate` returns Unified Score + RAGAS metrics + Adversarial pass/fail result.
+
+---
+
+### Phase B — LangGraph Orchestration & Config (Weeks 4–5: 08-Jun to 21-Jun)
+
+**Goal:** Migrate Celery task chains to LangGraph deterministic state machine with PostgreSQL checkpoint persistence; Next.js Configurator wizard live; Diagnoser/Improver self-improvement loop operational.
+
+---
+
+#### B1 — LangGraph Orchestration (Week 4)
+
+- [ ] Convert sequential Celery task chains into LangGraph state nodes (one file per agent in `app/graph/nodes/`)
+- [ ] `GraphState` Pydantic model typed and versioned — all 9 agents read/write only via `GraphState`
+- [ ] Conditional graph edges defined explicitly in `app/graph/workflow.py` — no implicit next-step logic in nodes
+- [ ] Explicit retry transitions modeled as graph edges — no inline retry loops inside node functions
+- [ ] PostgreSQL-backed checkpointing via `PostgresSaver` for resumable execution and partial replays
+- [ ] PII stripped from `GraphState` before any checkpoint write
+
+**Exit Gate:** Query routing executes as an observable, resumable LangGraph state machine; mid-run resume verified.
+
+---
+
+#### B2 — Next.js Configurator UI (Weeks 4–5)
+
+- [ ] 6-step configurator wizard wired to `POST /api/v1/configurator`
+- [ ] Slider controls for Unified Score weight adjustment (admin only)
+- [ ] Ingestion config interface: chunk sizes, overlap tokens, embedding model selector
+- [ ] Real-time LangGraph node status map: idle / running / done / error states
+- [ ] Live latency histogram and Unified Score trend sparklines
+- [ ] Approval queue UI: Auto / HITL / Mandatory Gate decision display
+
+**Exit Gate:** Admin can visualize agent loop progress and configure hyperparameters from the Next.js Dashboard.
+
+---
+
+#### B3 — Diagnoser & Improver Closed-Loop (Week 5)
+
+- [ ] **Diagnoser Agent:** Classifies failures into 5 types — `Retrieval Miss`, `Context Overflow`, `Hallucination`, `Answer Incompleteness`, `Latency Spike`
+- [ ] **Improver Agent:** Generates pipeline variants by tuning chunk size, overlap, k-value, or prompt templates
+- [ ] MLflow telemetry: logs each variant's hyperparameters and Unified Score per run
+- [ ] Score delta visible in `GET /api/v1/experiments` response and Experiments dashboard page
+
+**Exit Gate:** System auto-identifies failure type, generates improvement variant, and logs MLflow experiment run.
+
+---
+
+### Phase C — Hardening & ECS Production (Weeks 6–7: 22-Jun to 05-Jul)
+
+**Goal:** Calibrate golden datasets; run production load tests; configure AWS ALB Blue/Green deployment; launch AutoRAG v1.0.0.
+
+---
+
+#### C1 — Calibration & Testing (Week 6)
+
+- [ ] Golden dataset calibrated: 11 compliance documents across 11 domains, 150 test queries
+- [ ] Unified Score correlation with human judgment `>= 0.85` verified
+- [ ] Load test: 1,000 concurrent workflows on ECS Fargate — `p95 < 3s`, `error_rate < 1%`
+- [ ] Playwright E2E suite covering all 14 API endpoints
+- [ ] Sentry custom scrubbing rules: raw prompts with secrets or PII redacted from error traces
+- [ ] Pre-launch adversarial benchmark: no fabricated answers on approved 10-question set
+
+**Exit Gate:** All evaluation KPIs met; load tests pass; E2E suite green; no PII in Sentry traces.
+
+---
+
+#### C2 — AWS ECS Production Promotion (Weeks 6–7)
+
+- [ ] Terraform final apply: VPC, RDS PostgreSQL, Qdrant NLB, ECS Fargate clusters, ALB, ECR
+- [ ] AWS Secrets Manager keys wired to ECS task environment — no secrets in task definition YAML
+- [ ] ECR images tagged with immutable SHA — no `latest` tags in any task definition
+- [ ] ALB target groups: Blue/Green active/passive listener routing rules configured
+- [ ] Deployer Agent: automated rollback if `error_rate > 1%` or `p95 > 3s` within 10-minute canary window
+- [ ] CloudWatch dashboards: ECS task health, PostgreSQL pool, Qdrant memory, cost metrics
+- [ ] AutoRAG v1.0.0 tagged in git and deployed to production ECS cluster
+
+**Exit Gate:** AutoRAG live in AWS production; zero-downtime Blue/Green promotion validated; `Unified Score >= 0.85` confirmed on production golden dataset.
+
+---
+
+## 6. Dependencies & Sequencing Rules
+
+```
+A1 (Monorepo) ──► A2 (API + Schema) ──► A3 (Ingestion + PII) ──► A4 (Retrieval) ──► A5 (Evaluator)
+                                                                                            │
+                                        B1 (LangGraph) ◄────────────────────────────────────┘
+                                              │
+                              B2 (UI) ◄───────┤
+                              B3 (Diagnose/Improve) ◄─────────┘
+                                              │
+                              C1 (Calibration) ◄──────────────┘
+                                              │
+                              C2 (ECS Production) ◄───────────┘
+```
+
+**Hard sequencing constraints:**
+
+1. Presidio ingestion + S3 storage (A3) must be operational before Qdrant indexing (A4) begins.
+2. Qdrant collection isolation `autorag_{pipeline_id}_{version}` must be verified before building hyperparameter variants (B3).
+3. `Unified Score >= 0.85` (A5) must pass before any ECS production deployment (C2).
+4. ALB listener weight rules (C2) must be configured before enabling automated rollbacks.
+5. LangGraph `GraphState` schema (B1) must be locked before Diagnoser/Improver agents are implemented (B3).
+
+---
+
+## 7. Risk Register
+
+| Risk | Severity | Mitigation |
+|---|---|---|
+| Synthetic evaluation bias — golden dataset not representative | High | Sample production-like query suites; calibrate Unified Score correlation against human judgment `>= 0.85` |
+| Out-of-bounds LLM cost growth | Medium | Per-workspace token budgets; local Ollama fallback as last resort |
+| Agent retry state corruption in LangGraph | High | Strict typed `GraphState` via Pydantic; retries as explicit graph edges — never inline |
+| Qdrant collection dimension mismatch on embedding update | High | Mandate new versioned collection for any embedding model change; never mutate in production |
+| PII leakage into LangGraph checkpoints or Sentry traces | Critical | Presidio scan before state write; Sentry custom scrubbing rules active in C1 |
+| ECS rollback failure during canary window | High | Validate ALB weight swap automation in staging before production promotion |
+| Adversarial benchmark gaming by model updates | Medium | Benchmark set is sealed and human-reviewed; not auto-generated |
+
+---
+
+## 8. Definition of MVP Done
+
+A feature is MVP-complete when ALL of the following are true:
+
+- [ ] Ingestion pipeline parses PDFs, masks PII via Presidio, and indexes chunks into Qdrant
+- [ ] 9-agent LangGraph orchestration executes queries and outputs real-time streams to the Dashboard
+- [ ] 3-Layer Evaluator returns `Unified Score >= 0.85` and blocks deploys below threshold
+- [ ] Next.js Dashboard displays live agent statuses, latency metrics, score trends, and configuration controls
+- [ ] Deployer Agent dynamically swaps ALB target group weights or executes rollback on Sentry triggers
+- [ ] Audit log is immutable (INSERT ONLY); all events traceable via `X-Trace-ID`
+- [ ] Zero PII in Sentry traces, LangGraph checkpoints, or CloudWatch logs
+
+---
+
+## 9. 9-Agent Ownership Matrix
+
+| Agent | Primary Team | Secondary Support | Notes |
+|---|---|---|---|
+| **Ingestion** | Team 7 | Team 5 | F1 — Presidio + Unstructured/Docling |
+| **Query Rewriter** | Team 3 | Team 4 | LangGraph node |
+| **Builder** | Team 5 | Team 6 | Qdrant collection setup + embedding |
+| **Compressor** | Team 8 | Team 3 | Context compression to token budget |
+| **Evaluator** | Team 2 | Team 10 | F3 — Unified Score + RAGAS + Adversarial |
+| **Observer** | Team 10 | Team 1 | Production drift monitoring |
+| **Diagnoser** | Team 4 | Team 2 | 5-type failure classification |
+| **Improver** | Team 4 | Team 3 | Hyperparameter variant generation |
+| **Deployer** | Team 1 | Team 10 | Blue/Green ECS + auto-rollback |
+| **Configurator UI** | Team 9 | Team 10 | 6-step wizard — NOT a LangGraph agent |
+
+---
+
+## 10. Operational Governance Notes
+
+**Governance hierarchy for AI agents and engineers:**
+
+| Document | Purpose | When to Consult |
+|---|---|---|
+| [CLAUDE.md](CLAUDE.md) | Engineering constitution — 17 rules, deployment gates, security | Before any implementation |
+| [adr/](adr/) | Architecture decisions with rationale | Before choosing technology or changing stack |
+| [rules/coding-standards.md](rules/coding-standards.md) | Full 17-rule enforcement spec | Before writing any new module |
+| [specs/](specs/) | Deep technical SoT per layer | Before building a feature |
+| [MEMORY.md](MEMORY.md) | Operational learnings, anti-patterns, known good defaults | When debugging or designing |
+| [docs/engineering-workflow.md](docs/engineering-workflow.md) | Branch strategy, commit workflow, PR process, release flow | Daily development |
+| This file | Phase execution, team ownership, exit gates | Daily planning |
+
+---
+
+## 11. Out of Scope (Phase 1)
+
+The following are explicitly deferred to future phases. Do not implement or design for these in Weeks 1–7:
+
+- Multi-region AWS deployment (single-region ap-south-1 for Phase 1)
+- Kubernetes / EKS migration (ECS Fargate only — see [adr/003-fargate.md](adr/003-fargate.md))
+- Fine-tuned or custom embedding models (OpenAI text-embedding-3-large only)
+- Multi-cloud failover (AWS-native only in Phase 1)
+- Real-time collaborative pipeline editing (single-user configurator)
+- Autonomous IAM policy mutation by agents
+
+---
+
+## 12. Success Metrics
+
+| Metric | Target | Gate |
+|---|---|---|
+| Unified Score | `>= 0.85` | Hard deployment block below threshold |
+| Faithfulness | `>= 0.80` | `< 0.5` = non-bypassable hard block |
+| Retrieval Recall@5 | `>= 0.85` | Required for deploy eligibility |
+| P95 Query Latency | `< 300ms` | Rollback if `p95 > 3s` in canary |
+| First Streamed Token | `< 200ms` | PRD target |
+| ECS Availability | `>= 99.5%` | Phase 1 SLO |
+| Deployment Rollback Rate | `< 2%` | Measured over rolling 30 days |
+| Adversarial Pass Rate | No fabrications on approved benchmark set | Hard block on any failure |
+| Pipeline Build Time | `< 5 min` for 1,000 docs | PRD performance target |
+
+---
+
+## 13. Changelog
+
+| Date | Note |
+|---|---|
+| 2026-05-16 | Initial PLAN.md created — aligned with PRD v2.4 + CLAUDE.md |
+| 2026-05-16 | Initial PLAN_PHASE.md created — detailed phase checklists and exit gates |
+| 2026-05-17 | Merged PLAN.md + PLAN_PHASE.md into single canonical document |
+| 2026-05-17 | Added Out of Scope section, Success Metrics table, normalized threshold formatting to inline code, fixed TBD team leads, moved workflow detail to docs/engineering-workflow.md, PLAN_PHASE.md retired |

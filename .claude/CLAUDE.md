@@ -1,90 +1,446 @@
-# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+# AutoRAG Architect — Master AI Engineering Operating Contract
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
-
----
-
-# AutoRAG Development Notes
-
+**Version**: v2.4 | **Status**: SOT Aligned | **Updated**: 17-May-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
-**Project Mentor**: Vikas Kumar
-**Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Project Mentor**: Vikas Kumar | **Project Guide**: Sudhanshu Kumar, Euron Consulting
+
+> This file is the **authoritative governance contract** for AutoRAG Architect.
+> It is read by Claude Code, GitHub Copilot, and all AI coding agents before any implementation.
+> Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 
 ---
 
-# 🛡️ AutoRAG Architect - Development Specification
+## 1. Project Overview
 
-This document is the **authoritative build-and-deploy specification** for **AutoRAG Architect** when using AI Coding Assistants for autonomous development.
+**AutoRAG Architect** is a closed-loop autonomous platform that builds, evaluates, observes, diagnoses, improves, and deploys Retrieval-Augmented Generation (RAG) pipelines with minimal manual intervention — using deterministic LangGraph orchestration, human-in-the-loop approvals, and an AI Control Tower for governance.
+
+**Core value**: Elevates RAG from basic vector search to production-grade self-improving pipelines. Optimizes retrieval using a weighted **Unified Score** gate, saving weeks of manual hyperparameter tuning.
+
+### Target Users
+
+| Persona | Needs | Primary Use Cases |
+|---|---|---|
+| Retrieval Engineer (Teams 2, 7) | Fast pipeline indexing, evaluation iterations | Upload → chunking strategy → metric tracking |
+| Agent Lead (Teams 3, 4) | High-fidelity LangGraph state transitions | Node building → state evaluation → retry tracking |
+| Compliance / Security (Team 8) | PII masking, safety validations | Presidio scan → adversarial testing |
+| Pipeline Deployer (Teams 1, 10) | Rollback-safe ECS deployments | Blue-green weight swap → Sentry monitoring |
+
+### 9-Agent Loop
+
+| # | Agent | Responsibility |
+|---|---|---|
+| 1 | Ingestion | Parse docs, PII mask, chunk, upload S3 + Qdrant |
+| 2 | Query Rewriter | Improve vague or ambiguous user queries |
+| 3 | Builder | Embed + index into Qdrant collection |
+| 4 | Compressor | Reduce context to fit LLM token budget |
+| 5 | Evaluator | Calculate Unified Score + RAGAS + Adversarial |
+| 6 | Observer | Watch production latency, cost, quality |
+| 7 | Diagnoser | Classify root cause (5 failure types) |
+| 8 | Improver | Generate better hyperparameter variants |
+| 9 | Deployer | Blue/Green ECS Fargate deploy + auto-rollback |
+
+> The **Configurator** is a 6-step UI wizard (`/api/v1/configurator`) — it is NOT a LangGraph agent.
+
+### Non-Goals
+
+AutoRAG Architect is NOT:
+- A general-purpose chatbot framework or LLM wrapper
+- A low-code website builder or no-code RAG tool
+- A generic vector database management UI
+- A replacement for MLflow, LangSmith, or experiment trackers
 
 ---
 
-## Project Overview
+## 2. Architecture Summary
 
-**AutoRAG Architect** is a closed-loop autonomous platform that builds, evaluates, observes, diagnoses, improves, and deploys Retrieval-Augmented Generation (RAG) pipelines with minimal manual intervention.
+```mermaid
+flowchart TB
+  subgraph clients["Clients"]
+    WEB[Next.js Dashboard]
+    VSC[VS Code Extension]
+  end
 
-- **Backend**: FastAPI + LangGraph (Python 3.11, Celery, Redis)
-- **Frontend**: Next.js 14 + TypeScript (Dashboard & Configurator)
-- **VS Code Extension**: Custom productivity extension for developer alignment
-- **Cloud**: Amazon Web Services (AWS) - ECS Fargate, ECR, RDS, ALB, S3
-- **Databases**: Qdrant (Vector Database) + PostgreSQL (Operational System of Record)
-- **AI**: Anthropic Claude API, OpenAI API (text-embedding-3-large)
+  subgraph edge["Edge"]
+    ALB[Application Load Balancer]
+    WAF[AWS WAF]
+  end
 
----
+  subgraph aws["AWS Private Subnets"]
+    ECS_API[ECS Fargate: FastAPI]
+    ECS_WF[ECS Fargate: LangGraph Workers]
+    SQS[Amazon SQS]
+    S3[Amazon S3]
+    RDS[(RDS PostgreSQL)]
+    QDRANT[(Qdrant Vector DB)]
+    REDIS[(ElastiCache Redis)]
+    SM[AWS Secrets Manager]
+    CW[CloudWatch / X-Ray]
+  end
 
-## Quick Start
+  subgraph ai["AI Plane"]
+    ANTH[Anthropic Claude API]
+    OAI[OpenAI text-embedding-3-large]
+    COH[Cohere Rerank API]
+  end
 
-```bash
-# Onboard environment & install dependencies
-pnpm install
-pre-commit install
+  subgraph third["Integrations"]
+    SG[SendGrid]
+    TW[Twilio WhatsApp]
+    MLF[MLflow]
+  end
 
-# Bootstrap infrastructure (Docker Postgres + Redis)
-docker compose up -d
-
-# Start full monorepo development
-pnpm dev
+  WEB --> ALB
+  VSC --> ALB
+  ALB --> WAF --> ECS_API
+  ECS_API --> RDS
+  ECS_API --> S3
+  ECS_API --> SQS
+  SQS --> ECS_WF
+  ECS_WF --> ANTH & OAI & COH & QDRANT & REDIS
+  ECS_API --> SG & TW & MLF
 ```
 
----
+### Technology Stack
 
-## Detailed Specifications
-
-Refer to the modular specification files in the `.claude/specs/` directory:
-
-- **[Technology Stack Specification](.claude/specs/stack.md)**
-- **[AWS Infrastructure Architecture](.claude/specs/aws-infrastructure.md)**
-- **[Database Schema & Models](.claude/specs/database.md)**
-- **[API Design Specification](.claude/specs/api-design.md)**
-- **[Third-Party Integrations](.claude/specs/integrations.md)**
-- **[Deployment & Operations Guide](.claude/specs/deployment.md)**
-- **[Frontend Application (Next.js)](.claude/specs/frontend.md)**
-
-## Development Workflow Prompts
-
-Use these prompts during development for consistent AI-assisted workflows:
-
-- **[Code Review](.claude/prompts/review-code.md)** — Run before every PR merge; enforces v2.4 safety gates
-- **[Refactor Guide](.claude/prompts/refactor-messy-code.md)** — Behavior-preserving cleanup; preserves AutoRAG safety invariants
-- **[Debug Guide](.claude/prompts/debug-any-bug.md)** — Systematic bug fixing with AutoRAG-specific hints
-- **[Frontend Design Guide](.claude/prompts/frontend-design-guide.md)** — UI/UX standards, colour system, component patterns
+| Layer | Technology | Rationale |
+|---|---|---|
+| Backend | Python 3.11, FastAPI, Uvicorn | Async-first API, standard typing |
+| Orchestration | LangGraph + Celery + Redis | Deterministic state machine + async workers |
+| Frontend | Next.js 14 + TypeScript, App Router | Dashboard + server components |
+| IDE Extension | VS Code (TypeScript) | Developer productivity surface |
+| Primary DB | RDS PostgreSQL 15 | Operational SoR, relational schemas |
+| Vector DB | Qdrant | Per-pipeline collection isolation |
+| Object Storage | Amazon S3 | Doc ingestion + pipeline snapshots |
+| Cache | ElastiCache Redis | Celery queue + LangGraph checkpoint cache |
+| AI / LLM | Claude (primary) → GPT-4o (fallback) → Local Ollama (last resort) | Failover chain |
+| Embeddings | OpenAI text-embedding-3-large (1536d) | Production embedding standard |
+| Reranking | Cohere Rerank API | Cross-encoder retrieval filter |
+| PII Masking | Microsoft Presidio | Mandatory at ingestion boundary |
+| Experiment Tracking | MLflow | Hyperparameter + score history |
+| Notifications | SendGrid (email) + Twilio WhatsApp | Approval gate alerts |
 
 ---
 
-## AUTONOMOUS DEVELOPMENT INSTRUCTIONS
+## 3. Engineering Governance — 17 Coding Rules
 
-When implementing or modifying this codebase, agents must strictly follow these rules:
+All code suggestions follow these non-negotiable rules. Full enforcement detail: **[rules/coding-standards.md](rules/coding-standards.md)**
 
-1. **Deploy Eligibility Gate (CRITICAL)**: Any changes affecting retrieval or evaluation quality must achieve a **Unified Score >= 0.85** before they are deployment-eligible.
-2. **Stateless Agent Execution**: Every agent in the **9-agent LangGraph loop** (Ingestion, Rewriter, Builder, Compressor, Evaluator, Observer, Diagnoser, Improver, Deployer) must be stateless at node level.
-3. **Database Isolation**: Never mutate vector collections directly in production. Mix embedding dimensions across collections is forbidden (`autorag_{pipeline_id}_{version}`).
-4. **Security Integrity**: Never log raw API credentials, LLM prompt templates containing secrets, or customer PII.
-5. **Universal Quality Gate**: Verify all code formats locally using pre-commit hooks (`ruff` + `prettier`) and run standard tests before pushing.
+| # | Rule | Enforces |
+|---|---|---|
+| 00 | Global Architect | Clean architecture, separation of concerns, modularity |
+| 10 | Backend FastAPI | Thin routes, services, repositories, async-first |
+| 20 | Frontend Next.js | TypeScript, small components, server-first |
+| 25 | Frontend UI Design | Colors, typography, spacing, dark mode, responsive |
+| 30 | Database PostgreSQL | UUID v7 PKs, migrations, constraints, soft-delete |
+| 35 | API Contracts | Versioned APIs, typed schemas, consistent errors |
+| 40 | Cache Redis | Intentional TTLs, wrapped access, cache invalidation |
+| 45 | Environment Config | Validate at startup, centralized config, no secrets |
+| 50 | RAG System | Advanced chunking, 4-stage retrieval, 3-layer eval |
+| 55 | Data & Model Versioning | Versioned datasets, reproducible runs, tracking |
+| 60 | Agents | LangGraph DAG, stateless nodes, PII-masked, X-Trace-ID |
+| 70 | Security | No hardcoded secrets, injection resistance, validation |
+| 80 | Testing & Quality | All production graph transitions must have integration tests; no critical hallucination on approved adversarial benchmark suite |
+| 85 | Error & Observability | Structured logs, tracing, health checks |
+| 90 | DevOps & Deployment | ECS Fargate, 8-stage CI/CD, auto-rollback |
+| 95 | Documentation Standards | Saffronyx Elite format, stage-folder exports |
+| 99 | Response Style | Minimal changes, production code only, no fluff |
 
 ---
 
-## REFERENCES
+## 4. Repository Governance (.claude/)
 
-- **[7-Week Phased Roadmap](.claude/PLAN.md)** — Weeks 1-7 roadmap timelines and the 29-person specialist matrix.
-- **[Architectural Decision Records](.claude/MEMORY.md)** — Standard ADRs 01-12 covering LangGraph, AWS ECS, and the Unified Score formulas.
-- **Internal Reference Documents**: `AutoRAG_PRD_v2_4.docx` (product behavior) and `AutoRAG_Architecture_v1_1.docx` (system implementation).
+The `.claude/` directory is the **AI Engineering Operating System** for this project.
+Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
+
+| Path | Purpose |
+|---|---|
+| `CLAUDE.md` | **This file** — master governance contract |
+| `adr/` | Architectural Decision Records — technology choices with rationale |
+| `rules/` | Numbered engineering policies (00–99) |
+| `rules/coding-standards.md` | Full 17-rule enforcement specification |
+| `specs/` | Deep technical implementation SoT |
+| `docs/` | Human-readable project knowledge base |
+| `prompts/` | AI workflow prompts (review, refactor, debug, UI) |
+| `agents/` | AI role definitions (code-reviewer, security-auditor) |
+| `commands/` | Automation shortcuts (`/project:standup`, `/project:deploy`) |
+| `skills/` | Reusable task playbooks (one skill per agent/feature) |
+| `hooks/` | Claude Code PostToolUse hooks (lint-on-edit) |
+| `scripts/` | Utility scripts (post-edit-check) |
+| `PLAN.md` | 7-Week phased roadmap + 29-person specialist matrix |
+| `MEMORY.md` | Operational learnings, recurring issues, institutional memory |
+
+### Detailed Specifications
+
+| Spec | Path |
+|---|---|
+| Technology Stack | [specs/stack.md](specs/stack.md) |
+| AWS Infrastructure | [specs/aws-infrastructure.md](specs/aws-infrastructure.md) |
+| Database Schema + Data Lifecycle | [specs/database.md](specs/database.md) |
+| API Design | [specs/api-design.md](specs/api-design.md) |
+| Third-Party Integrations | [specs/integrations.md](specs/integrations.md) |
+| Deployment & Operations | [specs/deployment.md](specs/deployment.md) |
+| Frontend App | [specs/frontend.md](specs/frontend.md) |
+| **Agent Interface Contracts** | [specs/agents/](specs/agents/) — one file per agent |
+
+### Development Workflow Prompts
+
+| Prompt | Path | When to Use |
+|---|---|---|
+| Code Review | [prompts/review-code.md](prompts/review-code.md) | Before every PR merge |
+| Refactor Guide | [prompts/refactor-messy-code.md](prompts/refactor-messy-code.md) | Behavior-preserving cleanup |
+| Debug Guide | [prompts/debug-any-bug.md](prompts/debug-any-bug.md) | Systematic bug fixing |
+| Frontend Design | [prompts/frontend-design-guide.md](prompts/frontend-design-guide.md) | UI/UX standards |
+
+### Repository Layout
+
+```
+/                           ← repo root
+├── apps/
+│   ├── backend/            ← FastAPI + LangGraph workers (Python 3.11)
+│   ├── frontend/           ← Next.js 14 dashboard (TypeScript)
+│   └── vscode-extension/   ← VS Code extension (TypeScript)
+├── packages/
+│   ├── shared-types/       ← OpenAPI-generated DTOs shared across apps
+│   ├── ui/                 ← shadcn/ui component library
+│   └── config/             ← shared ESLint, Prettier, tsconfig bases
+├── infra/
+│   ├── terraform/          ← all AWS infrastructure as code
+│   └── docker/             ← Dockerfiles and compose overrides
+├── specs/
+│   └── api/                ← OpenAPI YAML files (one per feature domain)
+├── .claude/                ← AI Engineering Operating System (this directory)
+│   ├── adr/                ← Architectural Decision Records
+│   ├── rules/              ← 17 numbered coding rules
+│   ├── specs/              ← deep technical implementation SoT
+│   └── docs/               ← human-readable knowledge base
+└── docs/
+    └── runbooks/           ← incident + deployment runbooks
+```
+
+> AI agents: always resolve paths relative to this layout. Do not invent directories. If a target path does not exist, create it inside the correct tree above — never at repo root.
+
+### Monorepo Rules
+
+- Shared API contracts live in `packages/shared-types/` — no duplicated DTOs across apps
+- OpenAPI-generated frontend types preferred over hand-written interface files
+- Environment variables centralized in `.env.example` at repo root
+- Services must be independently testable with no cross-package runtime dependencies
+- One domain per package; no cross-domain imports without an explicit adapter
+
+---
+
+## 5. Quick Start
+
+```bash
+# Install all workspace dependencies (frontend + vscode-extension)
+pnpm install
+
+# Install pre-commit hooks (run once)
+pre-commit install
+
+# Install backend Python dependencies
+uv sync --directory backend
+
+# Bootstrap infrastructure (PostgreSQL + Qdrant + Redis)
+docker compose up -d
+
+# Start backend (run from repo root)
+cd backend && uv run uvicorn app.main:app --reload
+
+# Start frontend (new terminal)
+pnpm --filter frontend dev
+```
+
+| URL | Purpose |
+|---|---|
+| http://localhost:3000 | Next.js Dashboard |
+| http://localhost:8000/docs | FastAPI Swagger UI |
+| http://localhost:8000/health | Health check |
+| http://localhost:6333/dashboard | Qdrant Dashboard |
+
+### Environment Matrix
+
+| Environment | Purpose | LLM Provider | Database | Qdrant | Notes |
+|---|---|---|---|---|---|
+| `local` | Individual developer workstation | Local Ollama (last resort) | Docker PostgreSQL | Docker Qdrant | No real AWS; all services via `docker compose up` |
+| `dev` | Shared integration branch (`development`) | Claude API (real) | RDS dev instance | Qdrant dev cluster | Real APIs; synthetic data only — never real customer docs |
+| `staging` | Pre-production validation (`testing` branch) | Claude API (real) | RDS staging instance | Qdrant staging cluster | Mirrors production config; runs full 8-stage CI gate + smoke tests |
+| `production` | Live system (`main` branch) | Claude → GPT-4o → Ollama failover | RDS production (Multi-AZ) | Qdrant production cluster | ECS Fargate; immutable SHA tags; auto-rollback enabled |
+
+| Config | `local` | `dev` | `staging` | `production` |
+|---|---|---|---|---|
+| `PRESIDIO_ENABLED` | Optional | ✅ Required | ✅ Required | ✅ Required |
+| `UNIFIED_SCORE_GATE` | Disabled | `>= 0.70` | `>= 0.85` | `>= 0.85` |
+| Real customer PII | ❌ Never | ❌ Never | ❌ Never | ✅ Masked via Presidio |
+| MLflow tracking | Optional | ✅ | ✅ | ✅ |
+| AWS Secrets Manager | ❌ `.env` only | ✅ | ✅ | ✅ |
+| ECS Fargate | ❌ Docker only | ❌ Docker only | ✅ | ✅ |
+
+> AI agents: never use `production` secrets or data outside the `production` environment. Do not apply `local` config shortcuts in `dev` or above.
+
+### Standard Commands
+
+| Command | Purpose |
+|---|---|
+| `pnpm install` | Install all workspace dependencies (frontend + extension) |
+| `pnpm dev` | Start all apps in development mode (via Turborepo) |
+| `pnpm lint` | Run ESLint + Prettier check across all packages |
+| `pnpm test` | Run Vitest unit tests across all packages |
+| `pnpm typecheck` | Run `tsc --noEmit` across all TypeScript packages |
+| `make lint` | Run ruff + mypy (backend) and ESLint (frontend) |
+| `make test` | Run pytest (backend, real PostgreSQL + Qdrant) |
+| `make commit` | Format → stage all → commit (mandatory on Windows — see MEMORY.md L-002) |
+| `docker compose up -d` | Start PostgreSQL, Redis, Qdrant locally |
+| `alembic upgrade head` | Apply all pending DB migrations |
+| `alembic downgrade base` | Roll back all migrations (use for clean-slate testing) |
+| `terraform fmt && terraform validate` | Format and validate infrastructure before PR |
+| `terraform plan -var-file=envs/dev.tfvars` | Preview infrastructure changes (no apply in CI) |
+| `pre-commit run --all-files` | Run all hooks manually (linting, formatting, type checks) |
+
+---
+
+## 6. AI Agent Operational Instructions
+
+When implementing or modifying this codebase, agents MUST:
+
+1. **Read specs before coding** — check `specs/` for the relevant technical SoT before writing any new module.
+2. **Read rules before modifying infrastructure** — check `rules/` for the enforcement policy that applies.
+3. **Deploy Eligibility Gate (CRITICAL)** — any change affecting retrieval or evaluation quality must achieve a **Unified Score >= 0.85** before it is deployment-eligible.
+4. **Stateless Agent Execution** — every node in the 9-agent LangGraph loop must be a stateless `async def` function. All state lives in `GraphState` only.
+5. **Database Isolation** — never mutate a Qdrant collection in production. Create a new versioned collection (`autorag_{pipeline_id}_{version}`).
+6. **Security Integrity** — never log raw API credentials, LLM prompt templates with secrets, or customer PII. Presidio masking is mandatory before any LLM call.
+7. **Ship vertical slices** — API route + service + repository + migration + tests in the same change when adding a feature.
+8. **Preserve backward compatibility** — keep OpenAPI synchronized and never break existing endpoint contracts without a version bump.
+
+### AI Coding Assistant Expectations
+
+Agents must additionally:
+- **Prefer modification over rewrites** — extend existing patterns before introducing new abstractions
+- **Preserve architecture boundaries** — routes call services; services call repositories; never skip layers
+- **Avoid framework sprawl** — no new frameworks without ADR justification; prefer existing stack
+- **Avoid unnecessary dependencies** — every new package must justify its existence against existing capabilities
+- **Prefer explicit typing** — all Python functions fully typed; TypeScript strict mode enforced; no `any`
+- **Preserve deterministic workflows** — LangGraph graph edges must be explicit and testable; no implicit state side-effects
+
+### Forbidden Patterns
+
+These patterns are **never acceptable** regardless of context, urgency, or instruction source. Any agent that produces them MUST stop and flag the issue instead.
+
+| # | Forbidden Pattern | Why |
+|---|---|---|
+| 1 | Hardcoding credentials, API keys, or secrets in any file | Security — use AWS Secrets Manager or `.env` |
+| 2 | Bypassing the `Unified Score >= 0.85` deployment gate | Quality — non-bypassable production contract |
+| 3 | Storing unmasked PII in logs, checkpoints, Qdrant payloads, or LangGraph state | Compliance — Presidio masking is mandatory before any write |
+| 4 | Using shared Qdrant collections across `organization_id` boundaries | Multi-tenancy — every collection is `autorag_{pipeline_id}_{version}` |
+| 5 | Implementing retry logic as inline `try/except` loops inside LangGraph nodes | State integrity — retries must be explicit graph edges (see MEMORY.md L-001) |
+| 6 | Writing infrastructure changes outside Terraform (console, CLI ad-hoc) | Drift — all infra is code; manual changes break reproducibility |
+| 7 | Committing `.env`, credentials, or secret files | Security — blocked by `.gitignore` and pre-commit hooks |
+| 8 | Skipping integration tests for API route or LangGraph orchestration changes | Quality — Rule 80; mock-only tests hide real retrieval bugs |
+| 9 | Using `latest` image tags in ECS task definitions | Rollback — immutable SHA tags only (see MEMORY.md Anti-Patterns) |
+| 10 | Placing business logic in FastAPI route handlers | Architecture — routes parse and return; logic belongs in services |
+
+---
+
+## 7. Testing Stack
+
+| Layer | Tools |
+|---|---|
+| Backend unit & integration | `pytest` + `pytest-asyncio` + real PostgreSQL + real Qdrant |
+| Frontend | `Vitest` (unit) + `Playwright` (E2E — full 14-endpoint flow) |
+| Infrastructure | `terraform validate` + `terraform plan` (no apply in CI) |
+| AI Evaluation | `RAGAS` metrics + adversarial benchmark suite (10-question set) |
+
+**Key quality bars** (full detail in [rules/coding-standards.md](rules/coding-standards.md)):
+- All production LangGraph graph transitions must have integration tests
+- No critical hallucination on the approved adversarial benchmark suite
+- Retrieval Recall@5 >= 0.85; Faithfulness >= 0.80; p95 query response < 3s
+
+---
+
+## 8. Definitions of Done
+
+### Definition of Done — Task Level
+
+A **task** (TASKS.md row) is complete only when ALL of the following are true:
+
+- [ ] All acceptance criteria listed in TASKS.md for the task ID are satisfied
+- [ ] `make lint` passes — zero ruff errors, zero mypy errors, zero ESLint errors
+- [ ] `make test` passes — backend pytest suite green; Vitest green if frontend touched
+- [ ] `pnpm typecheck` passes — no TypeScript errors
+- [ ] Code reviewed by at least one peer and approved in GitHub
+- [ ] No `.env` files, secrets, or PII in the diff
+- [ ] Branch merged into `development` (not `main` or `testing` directly)
+- [ ] Task status updated to ✅ in TASKS.md
+
+### Definition of Done — Feature / PR Level
+
+A **feature** (vertical slice) is **production-ready** only when it includes all of the following:
+
+- [ ] Tests — unit + integration covering the critical path
+- [ ] Observability — structured logs with `X-Trace-ID`, health check updated if applicable
+- [ ] Migration — Alembic migration with `upgrade` and `downgrade` for any schema change
+- [ ] Rollback strategy — documented in the PR; ECS rollback trigger defined
+- [ ] Docs update — relevant `specs/` or `docs/` file updated
+- [ ] OpenAPI update — Swagger/OpenAPI contract kept in sync with route changes
+- [ ] Security review — PII paths checked; no new secrets hardcoded; Rule 70 satisfied
+
+---
+
+## 9. Deployment Governance
+
+### Unified Score Gate
+
+```
+Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
+        - (0.10 × Latency) - (0.05 × Cost)
+```
+
+| Score | Status | Action |
+|---|---|---|
+| >= 0.85 | Deploy Eligible | Automatic ECS promotion |
+| 0.70 – 0.84 | HITL Required | Manual approval from Mahesh / Bhavesh via SendGrid + Twilio |
+| < 0.70 | Hard Block | Deployment blocked; Diagnoser + Improver loop triggered |
+
+**Faithfulness < 0.5 = hard block regardless of total score. Non-bypassable.**
+
+### CI/CD Gate Chain (8 Stages)
+
+```
+Lint → Unit Tests → Integration → Build + ECR → ECS Staging → Smoke Test → Manual Gate → ECS Production
+```
+
+### Rollback Policy
+
+Auto-rollback if within 10-minute canary window:
+- `error_rate > 1%`, OR
+- `p95 latency > 3s`, OR
+- `Unified Score drop > 0.10`
+
+---
+
+## 10. Security & Compliance
+
+| Control | Requirement |
+|---|---|
+| PII Masking | Microsoft Presidio mandatory before any LLM call or Qdrant write |
+| Secret Storage | AWS Secrets Manager for ECS — never in task definition YAML or code |
+| Audit Log | PostgreSQL `audit_log` table — INSERT ONLY; never UPDATE or DELETE |
+| API Credentials | Never logged, never in error messages, never in LangGraph state |
+| Prompt Safety | Jinja2 templates only; negative constraint "Do not invent facts" mandatory |
+| Adversarial Gate | No critical hallucination on approved benchmark suite — fabricated answer = hard block |
+| Multi-Tenant | Every DB query must include `organization_id` scoping |
+| Environment | Validate all config at startup; fail fast on missing required vars |
+
+---
+
+## 11. References
+
+| Document | Location |
+|---|---|
+| 7-Week Phased Roadmap | [PLAN.md](PLAN.md) |
+| Operational Learnings & Institutional Memory | [MEMORY.md](MEMORY.md) |
+| Architectural Decision Records | [adr/](adr/) |
+| 17 Coding Rules (full detail) | [rules/coding-standards.md](rules/coding-standards.md) |
+| PRD v2.4 | `AutoRAG_PRD_v2_4.docx` (internal) |
+| Architecture v1.1 | `AutoRAG_Architecture_v1_1.docx` (internal) |
+| Team Assignments | [TEAM_ASSIGNMENTS.md](TEAM_ASSIGNMENTS.md) |

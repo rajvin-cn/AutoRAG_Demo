@@ -9,26 +9,43 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Status**: v2.4 SOT Aligned | **Updated**: 17-May-2026 (IST)
 
 ---
 
 # MEMORY.md — AutoRAG Architect
 
-**Purpose:** Durable, project-level facts and decisions agents and humans should **reuse without re-deriving**. Update intentionally when architecture or product contracts change.
+**Purpose:** Operational learnings, recurring issues, retrospective notes, and institutional memory. Things the team discovered that are NOT obvious from reading the code or specs — gotchas, war stories, hard-won lessons.
+
+**Not stored here:** Technology decisions → see [`adr/`](adr/) | Product requirements → see `AutoRAG_PRD_v2_4.docx` | Engineering governance → see [`CLAUDE.md`](CLAUDE.md)
 
 **Authoritative pair:** `AutoRAG_PRD_v2_4.docx` (product _what_) + `CLAUDE.md` (engineering _how_).
 
 ---
 
+## Memory Entry Format
+
+All operational learning entries (`L-NNN`) must follow this structure:
+
+```
+### L-NNN: Short Title (DD-Mon-YYYY)
+
+**Context:** What were we working on when this was discovered?
+**Problem:** What went wrong or what non-obvious thing was found?
+**Resolution:** What fixed it or what decision was made?
+**Prevention:** Rule, pattern, or default to avoid recurrence.
+```
+
+---
+
 ## 1. Product Identity
 
-| Field              | Value                                                                                                                                                                               |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Product**        | AutoRAG Architect                                                                                                                                                                   |
-| **Elevator pitch** | Closed-loop autonomous platform that builds, evaluates, observes, diagnoses, improves, and deploys Retrieval-Augmented Generation (RAG) pipelines with minimal manual intervention. |
-| **Wedge use case** | Self-improving RAG pipeline orchestration: document chunking ➡️ evaluation execution ➡️ optimization recommendations ➡️ safe deployments.                                           |
-| **MVP Stack**      | **Python 3.11** (backend), **Next.js 14** (frontend), **TypeScript** (VS Code).                                                                                                     |
+| Field | Value |
+|---|---|
+| **Product** | AutoRAG Architect |
+| **Elevator pitch** | Closed-loop autonomous platform that builds, evaluates, observes, diagnoses, improves, and deploys RAG pipelines with minimal manual intervention. |
+| **Wedge use case** | Self-improving RAG pipeline orchestration: document chunking → evaluation → optimization recommendations → safe deployments. |
+| **MVP Stack** | Python 3.11 (backend), Next.js 14 (frontend), TypeScript (VS Code). |
 
 ---
 
@@ -50,50 +67,55 @@ Nine core agents coordinated via **LangGraph**:
 
 ## 3. Feature IDs (PRD §8)
 
-| ID     | Name                              | MVP? |
-| ------ | --------------------------------- | ---- |
-| **F1** | Ingestion & Chunking              | Yes  |
-| **F2** | Multi-Route Retrieval             | Yes  |
-| **F3** | 3-Layer Evaluation                | Yes  |
-| **F4** | Closed-Loop Diagnoser & Improver  | Yes  |
-| **F5** | Automated Configurator & Deployer | Yes  |
+| ID | Name | MVP? |
+|---|---|---|
+| **F1** | Ingestion & Chunking | Yes |
+| **F2** | Multi-Route Retrieval | Yes |
+| **F3** | 3-Layer Evaluation | Yes |
+| **F4** | Closed-Loop Diagnoser & Improver | Yes |
+| **F5** | Automated Configurator & Deployer | Yes |
 
 ---
 
-## 4. Non-functional targets (memory, not debate)
+## 4. Non-functional Targets
 
-- **Latency (PRD):** P95 query routing path **< 300ms**; first useful streamed chunk **< 200ms**.
-- **Quality (PRD):** Hard deployment gate: **Unified Score $\ge 0.85$**; compile success **$\ge 95\%$**; test pass **$\ge 85\%$**.
-- **Uptime (PRD):** **99.5%** Phase 1; **99.9%** post-GA trajectory.
-- **Tenant model:** Isolated Qdrant collections named `autorag_{pipeline_id}_{version}` to ensure strict deployment isolation.
+- **Latency (PRD):** P95 query routing path < 300ms; first useful streamed chunk < 200ms.
+- **Quality (PRD):** Hard deployment gate: Unified Score >= 0.85; test pass >= 85%.
+- **Uptime (PRD):** 99.5% Phase 1; 99.9% post-GA trajectory.
+- **Tenant model:** Isolated Qdrant collections: `autorag_{pipeline_id}_{version}`.
 
 ---
 
-## 5. Stack decisions (engineering)
+## 5. Approved Technology Stack
 
-| Concern           | Decision                                                                         |
-| ----------------- | -------------------------------------------------------------------------------- |
-| **Cloud**         | Amazon Web Services (AWS)                                                        |
-| **API**           | FastAPI (Python 3.11)                                                            |
-| **Orchestration** | LangGraph + Celery + ElastiCache Redis                                           |
-| **Primary DB**    | RDS PostgreSQL (System of Record)                                                |
-| **Vector DB**     | Qdrant Cluster (Private NLB)                                                     |
-| **LLM**           | Anthropic Claude Sonnet (reasoning) + OpenAI (text-embedding-3-large embeddings) |
-| **Web UI**        | Next.js 14 App Router (Dashboard & Configurator)                                 |
-| **IDE**           | VS Code Extension (TypeScript)                                                   |
-| **Auth**          | AWS Cognito-based JWT validation                                                 |
-| **Telemetry**     | MLflow                                                                           |
-| **Email**         | SendGrid                                                                         |
-| **WhatsApp**      | Twilio WhatsApp Business API                                                     |
+| Concern | Decision |
+|---|---|
+| **Cloud** | Amazon Web Services (AWS) |
+| **API** | FastAPI (Python 3.11) |
+| **Orchestration** | LangGraph + Celery + ElastiCache Redis |
+| **Primary DB** | RDS PostgreSQL 15 (System of Record) |
+| **Vector DB** | Qdrant Cluster (Private NLB) |
+| **LLM** | Claude (primary) → GPT-4o (fallback) → Local Ollama (last resort) |
+| **Embeddings** | OpenAI text-embedding-3-large (1536d) |
+| **Reranking** | Cohere Rerank API |
+| **Web UI** | Next.js 14 App Router (Dashboard & Configurator) |
+| **IDE** | VS Code Extension (TypeScript) |
+| **Auth** | AWS Cognito-based JWT validation |
+| **Telemetry** | MLflow |
+| **Email** | SendGrid |
+| **WhatsApp** | Twilio WhatsApp Business API |
+| **PII Masking** | Microsoft Presidio |
+
+> Rationale for each decision: see [`adr/`](adr/)
 
 ---
 
 ## 6. Risk Tiers (approvals)
 
-- **Low**: Auto-eligible (UI visual styling, README updates, documentation).
-- **Medium**: Configurator parameters adjustments (e.g. Unified Score $\ge 0.85$ is automatically approved; scores between $0.70$ and $0.84$ require manual signature).
-- **High**: Architect approval required (PostgreSQL DDL schema mutations, IAM execution policies, model provider integrations).
-- **Human-only**: Never autonomous (production database deletion, AWS VPC subnet restructuring, AWS billing account modifications).
+- **Low:** Auto-eligible (UI styling, README updates, documentation).
+- **Medium:** Configurator parameter adjustments — Score >= 0.85 auto-approved; 0.70–0.84 requires manual approval from Mahesh or Bhavesh.
+- **High:** Architect approval required (PostgreSQL DDL mutations, IAM policies, new model provider integrations).
+- **Human-only:** Never autonomous (production DB deletion, VPC restructuring, AWS billing changes).
 
 ---
 
@@ -103,48 +125,125 @@ Nine core agents coordinated via **LangGraph**:
 - `workflow.requires_approval` — Pipeline evaluation falls in the medium risk tier.
 - `workflow.completed` — Pipeline successfully deployed to production.
 - `cost.threshold_exceeded` — LLM query spend exceeds budget rules.
-- `agent.health_degraded` — Sentry exception triggers or p95 latency spike detected.
+- `agent.health_degraded` — Sentry exception or p95 latency spike detected.
 
 ---
 
 ## 8. Guardrails Layers (6 Layers)
 
-1. **Ingestion**: PII Presidio scan.
-2. **Input**: Prompt injection filtering.
-3. **Retrieval**: Dense collection isolation.
-4. **Tool Execution**: Celery container sandbox bounds.
-5. **Output**: JSON schema validation.
-6. **Monitoring**: Continuous CloudWatch/Sentry error checks.
+1. **Ingestion:** PII Presidio scan.
+2. **Input:** Prompt injection filtering.
+3. **Retrieval:** Dense collection isolation.
+4. **Tool Execution:** Celery container sandbox bounds.
+5. **Output:** JSON schema validation.
+6. **Monitoring:** Continuous CloudWatch/Sentry error checks.
 
 ---
 
-## 9. Detailed Architectural Decision Records & Learnings
+## 9. ADR Index
 
-### ADR 01: LangGraph Orchestration
+Technology decisions and their rationale live in dedicated ADR files:
 
-- CENTRALIZED STATE: All transitions must use the typed Pydantic Graph State.
-- RETRY ROUTING: Implicit retries inside graph nodes created inconsistent states. Retries must be modeled as explicit graph transitions or Celery task retry configurations.
+| ADR | Decision |
+|---|---|
+| [001-langgraph.md](adr/001-langgraph.md) | LangGraph over raw Celery chains for orchestration |
+| [002-qdrant.md](adr/002-qdrant.md) | Qdrant self-hosted over managed vector services |
+| [003-fargate.md](adr/003-fargate.md) | ECS Fargate over Kubernetes for Phase 1 |
+| [004-unified-score.md](adr/004-unified-score.md) | Weighted Unified Score formula as deployment gate |
 
-### ADR 02: ECS Fargate Over Kubernetes
+Add new ADRs to `adr/` when making significant technology or architecture changes.
 
-- Reduced operational overhead for Phase 1. Scalability limits will trigger EKS migration only if compute/memory saturation occurs.
+---
 
-### ADR 03: Qdrant Isolation
+## 10. Frozen Contracts
 
-- Mutating active collections in production is forbidden. Every version must spin up an isolated, standalone collection (`autorag_{pipeline_id}_{version}`) to guarantee safe rollbacks.
+The following must not change without explicit Architect approval (High risk tier):
 
-### ADR 04: Immutable Security Audit Log
+| Contract | Frozen Value |
+|---|---|
+| Agent names | Ingestion, Query Rewriter, Builder, Context Compressor, Evaluator, Observer, Diagnoser, Improver, Deployer |
+| Feature IDs | F1 (Ingestion), F2 (Retrieval), F3 (Evaluation), F4 (Diagnose/Improve), F5 (Configure/Deploy) |
+| Unified Score weights | 0.25 Recall + 0.35 Quality + 0.25 Faithfulness − 0.10 Latency − 0.05 Cost |
+| Webhook event names | `repository.indexed`, `workflow.requires_approval`, `workflow.completed`, `cost.threshold_exceeded`, `agent.health_degraded` |
+| Collection naming scheme | `autorag_{pipeline_id}_{version}` — never deviate |
+| Audit log table | INSERT ONLY — no UPDATE, DELETE, or TRUNCATE ever |
+| Faithfulness hard block | < 0.5 blocks deployment regardless of total score |
 
-- **RULE**: The `audit_log` PostgreSQL table is **INSERT ONLY**. Deletes, truncations, and updates are strictly disabled at the database level.
+---
 
-### ADR 05: Chunking & Reranking
+## 11. Known Good Defaults
 
-- Semantic, Hierarchical (1024 parent / 128 child), and Late chunking preferred over fixed-size. Reranking (Cohere Rerank) is mandatory.
+Validated defaults to use unless a specific experiment overrides:
+
+| Parameter | Default | Notes |
+|---|---|---|
+| Parent chunk size | 1024 tokens | Hierarchical chunking parent |
+| Child chunk size | 128 tokens | Hierarchical chunking child |
+| Cohere rerank top_k | 20 | Input candidates to reranker |
+| OpenAI embedding batch size | 64 | Balances throughput vs. rate limits |
+| HNSW m | 16 | Qdrant index graph degree |
+| HNSW ef_construct | 200 | Build-time accuracy vs. speed |
+| HNSW ef_search | 128 | Query-time accuracy |
+| Redis default TTL | 3600s | Override per key family with documented rationale |
+| LangGraph checkpoint interval | Every node | Use `PostgresSaver` — never skip |
+
+---
+
+## 12. Anti-Patterns
+
+Patterns discovered to cause failures — do not repeat:
+
+- **Do not mutate GraphState inside helper utilities.** Only node return values update state. Mutating state in a shared utility creates race conditions on parallel graph branches.
+- **Do not mix chunking strategies inside the same Qdrant collection.** A collection may contain only one `chunk_strategy` value. Mixed strategies corrupt Recall@5 baselines.
+- **Do not retry failed embedding writes inline.** Inline retries in async handlers block the event loop. Offload to Celery with exponential backoff + dead-letter queue.
+- **Do not use `latest` image tags in ECS task definitions.** `latest` makes rollbacks impossible. Always use immutable SHA tags from ECR.
+- **Do not put business logic in FastAPI route handlers.** Routes parse and return. Business logic belongs in services. Violations discovered in code review require a refactor before merge.
+- **Do not hardcode prompt templates in Python files.** All prompts must be Jinja2 templates in `app/prompts/`. Hardcoded prompts bypass versioning and PII controls.
+
+---
+
+## 13. Operational Learnings
+
+### L-001: LangGraph Retry Routing (16-May-2026)
+
+**Context:** Adding retry logic to the Evaluator node during Week 1 development.
+**Problem:** Implicit retries inside graph nodes created inconsistent `GraphState` — the node had partially updated state fields before failing, so a retry saw stale intermediate data.
+**Resolution:** Model retries as explicit graph transitions with a clean state reset edge. Do not rely on LangGraph's built-in `retry` without resetting affected state fields first.
+**Prevention:** Rule 60 — all retries must be explicit graph edges, never inline try/except loops that re-call the same node.
+
+---
+
+### L-002: LF/CRLF and Pre-commit on Windows (17-May-2026)
+
+**Context:** Setting up pre-commit hooks on Windows developer machines.
+**Problem:** Git on Windows with `core.autocrlf=true` converts files to CRLF on checkout. Prettier writes LF. Every commit, Prettier re-converted files, triggering pre-commit's "unstaged files" block — making all VS Code commits fail.
+**Resolution:** Added `.gitattributes` with `* text=auto eol=lf` and ran `git add --renormalize .`. All files now normalized to LF in the repo.
+**Prevention:** Always use `make commit` on Windows — never raw `git commit`. `make commit` runs `pre-commit run --all-files` first, staging all auto-fixes before committing.
+
+---
+
+## 14. Incident Learnings
+
+> Record production incidents here. Use this template:
+
+```
+### INC-NNN: Short Title (DD-Mon-YYYY)
+
+**Severity:** P0 / P1 / P2
+**Duration:** HH:MM
+**Impact:** What broke, how many users/pipelines affected
+**Root Cause:** What caused it
+**Resolution:** How it was fixed
+**Follow-up Actions:** ADR or rule changes, monitoring added
+```
+
+*(No incidents recorded yet — system not yet in production.)*
 
 ---
 
 ## Changelog
 
-| Date       | Note                                                              |
-| ---------- | ----------------------------------------------------------------- |
+| Date | Note |
+|---|---|
 | 2026-05-16 | Initial MEMORY.md restructured to align with PRD v2.4 + CLAUDE.md |
+| 2026-05-17 | Separated ADRs into `adr/` folder; restructured as operational memory system; added Frozen Contracts, Known Good Defaults, Anti-Patterns, Incident Learnings template |
