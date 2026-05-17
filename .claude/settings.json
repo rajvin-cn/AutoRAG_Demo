@@ -26,11 +26,11 @@
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Edit|Write",
+        "matcher": "Write|Edit",
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/scripts/post-edit-check.sh"
+            "command": "pwsh -NoProfile -File .claude/hooks/lint-on-edit.ps1"
           }
         ]
       }

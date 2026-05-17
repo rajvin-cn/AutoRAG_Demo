@@ -1,0 +1,212 @@
+# CLAUDE.md — AutoRAG Architect
+
+This document is the **authoritative build-and-deploy specification** for **AutoRAG Architect** when using AI Coding Assistants (and similar agents) for autonomous development. It is derived from the internal **Product Requirements Document (PRD) v2.4** and extended with **Amazon Web Services (AWS)** architecture, **mandatory third-party integrations**, and **Next.js App Router + VS Code extension** delivery requirements.
+
+---
+
+## 1. PROJECT OVERVIEW
+
+### 1.1 Application name, purpose, and value proposition
+
+- **Name:** AutoRAG Architect  
+- **Purpose:** A closed-loop autonomous platform that builds, evaluates, observes, diagnoses, improves, and deploys Retrieval-Augmented Generation (RAG) pipelines with minimal manual intervention—utilizing **deterministic LangGraph orchestration**, **human-in-the-loop approvals**, and an **AI Control Tower** for governance.  
+- **Core value proposition:** Elevate RAG retrieval quality from basic vector searches to production-grade self-improving search pipelines safely. Optimizes retrieval performance using a weight-based **Unified Score** gate, saving weeks of manual hyperparameter tuning.
+
+### 1.2 Target users and use cases
+
+| Persona | Needs | Primary use cases |
+|--------|--------|-------------------|
+| Retrieval Engineer (Teams 2, 7) | Fast pipeline indexing, evaluation iterations | Document upload ➡️ chunking strategy comparisons ➡️ retrieval metric tracking |
+| Agent Lead (Teams 3, 4) | High-fidelity LangGraph state transitions | Core node building ➡️ state evaluation ➡️ retry tracking |
+| Compliance / Security (Team 8) | PII masking, safety validations | Presidio scan monitoring ➡️ adversarial testing |
+| Pipeline Deployer (Teams 1, 10) | Rollback-safe ECS deployments | Blue-green target weight swaps ➡️ automatic Sentry monitoring |
+
+### 1.3 High-level architecture overview
+
+```mermaid
+flowchart TB
+  subgraph clients["Clients"]
+    WEB[Next.js Dashboard App]
+    VSC[VS Code Extension]
+  end
+
+  subgraph edge["Edge"]
+    ALB[Application Load Balancer]
+    WAF[AWS WAF]
+  end
+
+  subgraph aws["AWS Private Subnets"]
+    ECS_API[ECS Fargate: FastAPI Service]
+    ECS_WF[ECS Fargate: LangGraph Worker tasks]
+    SQS[Amazon SQS Queue]
+    S3[Amazon S3 Buckets]
+    RDS[(RDS PostgreSQL)]
+    QDRANT[(Qdrant Vector DB Cluster)]
+    REDIS[(ElastiCache Redis)]
+    SM[AWS Secrets Manager]
+    CW[CloudWatch Logs / X-Ray]
+  end
+
+  subgraph ai["AI Plane"]
+    ANTH[Anthropic Claude API]
+    OAI[OpenAI text-embedding-3-large]
+    COH[Cohere Rerank API]
+  end
+
+  subgraph third["Mandatory integrations"]
+    SG[SendGrid]
+    TW[Twilio WhatsApp]
+    MLF[MLflow Experiment Tracking]
+  end
+
+  WEB --> ALB
+  VSC --> ALB
+  ALB --> WAF --> ECS_API
+  ECS_API --> RDS
+  ECS_API --> S3
+  ECS_API --> SQS
+  SQS --> ECS_WF
+  ECS_WF --> ANTH
+  ECS_WF --> OAI
+  ECS_WF --> COH
+  ECS_WF --> QDRANT
+  ECS_WF --> REDIS
+  ECS_API --> SG
+  ECS_API --> TW
+  ECS_API --> MLF
+```
+
+**Orchestration model (PRD-aligned):** Nine agents—**Ingestion, Rewriter, Builder, Compressor, Evaluator, Observer, Diagnoser, Improver, Deployer**—coordinated via **LangGraph** (deterministic state machine, checkpoints, retries).
+
+**Human-in-the-loop:** Approvals for deployment triggered automatically if a pipeline's **Unified Score is between 0.70 and 0.84**, requiring physical approval from Mahesh or Bhavesh before ECS promotion.
+
+---
+
+## 2. TECHNOLOGY STACK
+
+| Layer | Choice | Rationale |
+|-------|--------|-----------|
+| **Backend** | **Python 3.11**, **FastAPI**, **Uvicorn** | Highly performant async API, standard typing. |
+| **Orchestration** | **LangGraph** + **Celery** + **Redis** | Native state-machine orchestration and async processing. |
+| **Frontend (web)** | **Next.js 14 + TypeScript**, App Router | Premium dashboard visualization, React Server Components. |
+| **IDE** | **VS Code Extension** (TypeScript) | Primary IC developer productivity surface. |
+| **Primary database** | **RDS PostgreSQL** | Operational system of record, relational schemas. |
+| **Vector search** | **Qdrant Vector Database** | Managed vector indexing, robust schema isolation per pipeline. |
+| **Object storage** | **Amazon S3** | Ingestion document repository and pipeline state snapshots. |
+| **Cache / ephemeral state** | **ElastiCache Redis** | Queue management (Celery) and LangGraph checkpoint state caching. |
+| **AI/ML** | **Anthropic Claude API** (Opus/Sonnet reasoning), **OpenAI API** (embeddings v3), **Cohere Rerank API** (retrieval filter) | Unified model router with model abstractions to avoid SDK tight-coupling. |
+| **Security Scanning** | **Microsoft Presidio** | Mandatory PII masking during document ingestion. |
+| **Telemetry** | **MLflow** | Experiment tracking for chunk size, overlaps, and embedding versions. |
+| **Email** | **SendGrid** v3 API | Transactional notifications for approval gates. |
+| **WhatsApp** | **Twilio** WhatsApp Business API | High-priority mobile notifications for deployment approvals. |
+
+---
+
+## 3. AWS INFRASTRUCTURE ARCHITECTURE
+
+### 3.1 Compute
+* **FastAPI Web Service**: ECS Fargate container running in Private Subnet, scaled behind an external ALB.
+* **LangGraph Agent Workers**: Dedicated ECS Fargate tasks triggered asynchronously via SQS.
+
+### 3.2 Storage
+* `autorag-{env}-ingestion-docs`: Raw PDFs, DOCX, and text source files.
+* `autorag-{env}-pipeline-snapshots`: Dumped states and backup matrices.
+* `autorag-{env}-audit-logs`: Long-retention S3 target for PostgreSQL immutable logs.
+
+### 3.3 Datastores
+* **RDS PostgreSQL**: Operational database holding pipeline configs, run states, and audit trails.
+* **Qdrant Cluster**: Dedicated EC2 instance cluster running Qdrant in a Private Subnet behind NLB.
+* **ElastiCache Redis**: Hot-checkpoint store and Celery queue cache.
+
+---
+
+## 4. DIRECTORY STRUCTURE
+
+```text
+.
+├── backend/                      # Python FastAPI & LangGraph service
+│   ├── app/                      # App router, middleware
+│   │   ├── agents/               # 9-agent LangGraph node configurations
+│   │   ├── models/               # Pydantic & SQLAlchemy DDL models
+│   │   ├── services/             # Presidio, SendGrid, Twilio, Qdrant
+│   │   └── observability/        # CloudWatch logging, MLflow telemetry
+│   ├── tests/                    # Pytest test suite
+│   ├── Dockerfile
+│   └── pyproject.toml            # Poetry/uv package config
+├── frontend/                     # Next.js 14 Dashboard
+│   ├── app/                      # Next.js App Router (configurator, dashboard)
+│   ├── components/               # Custom glassmorphic charts and cards
+│   ├── lib/                      # REST API client configurations
+│   ├── Dockerfile
+│   └── package.json
+├── vscode-extension/             # TypeScript custom developer tools
+├── infra/                        # Terraform Infrastructure
+│   ├── modules/                  # VPC, ECS, ECR, RDS, ALB, S3, IAM
+│   └── bootstrap/                # Main TF bootstrapper
+├── project_docs/                 # Team onboarding documents
+├── .claude/                      # AI operating instructions
+│   ├── PLAN.md                   # 7-Week Roadmap
+│   ├── MEMORY.md                 # Project Memory (ADRs)
+│   ├── SKILL.md                  # Team Capability Matrix
+│   └── specs/                    # Modular specs (stack, database, etc.)
+└── Makefile                      # Universal build/deploy runner
+```
+
+---
+
+## 5. CORE FEATURES & MODULES (FROM PRD)
+
+### 5.1 Ingestion & Chunking (F1)
+* MS Presidio PII scan ➡️ Chunk strategies (Semantic, Hierarchical Parent/Child, Late) ➡️ text-embedding-3-large (1536d) ➡️ Qdrant index.
+
+### 5.2 Retrieval Stack (F2)
+* Query Rewriter ➡️ Dense Vector Retrieval ➡️ BM25 Hybrid ➡️ Cohere Reranker (top-K) ➡️ Context Compressor.
+
+### 5.3 3-Layer Evaluation (F3)
+* **Layer 1**: Weight-based Unified Score ($\ge 0.85$).
+* **Layer 2**: RAGAS metrics (Faithfulness, Answer Relevancy, Recall, Precision).
+* **Layer 3**: Adversarial testing with unanswerable questions.
+
+### 5.4 API endpoints (baseline from §9.1)
+* `POST /api/v1/ingest`
+* `POST /api/v1/query`
+* `POST /api/v1/evaluate`
+* `GET /api/v1/observe/{id}`
+* `POST /api/v1/deploy`
+
+---
+
+## 6. THIRD-PARTY INTEGRATIONS
+
+### 6.A SendGrid (email)
+* Dispatches `approval_requested.html` containing deep links to the Next.js configurator when a pipeline score falls inside the manual approval band (`0.70 - 0.84`).
+
+### 6.B Twilio (WhatsApp)
+* Direct delivery of critical alerts to Mahesh and Bhavesh's phone numbers for quick approvals and instant rollback triggers on p95 latency anomalies.
+
+### 6.C MLflow
+* Standard telemetry runner capturing all retrieval iterations. If any hyperparameter experiment hits a Unified Score $\ge 0.85$, it is automatically flagged as "deploy-eligible" in the database ledger.
+
+---
+
+## 7. MONITORING & OPERATIONS
+
+### 7.1 Dashboards
+* CloudWatch custom dashboards tracking ECS task health, PostgreSQL connection pools, and Qdrant CPU/Memory index sizes.
+* MLflow UI tracking run logs and parameter calibrations.
+
+### 7.2 Alerting
+* **P0 Alert**: API Gateway p95 latency $> 500\text{ms}$ or `/health` endpoint returning non-200. Automatically triggers an ALB target traffic rollback to the last stable "Blue" ECS container.
+* **P1 Alert**: Ingestion scan halts due to unmasked raw PII leak detection.
+
+---
+
+## 8. AUTONOMOUS DEVELOPMENT INSTRUCTIONS (FOR CLAUDE CODE CLI)
+
+When implementing or modifying this codebase, agents should:
+
+1. **Treat this file as scope + non-functional requirements**: prefer AWS-native services listed here unless a PR explicitly justifies divergence.  
+2. **Keep multi-tenant isolation correct**: every new query must include workspace scoping + RLS tests.  
+3. **Never log secrets or raw LLM prompts containing credentials**; scrub stack traces from customer uploads.  
+4. **Ship vertical slices**: API + worker + UI + migration + tests in the same change when adding a feature.  
+5. **Update OpenAPI + runbooks** when behavior or ops procedures change.

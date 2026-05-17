@@ -27,12 +27,12 @@ AutoRAG is a closed-loop platform designed to build, evaluate, and optimize Retr
 - [`00-Introduction/`](00-Introduction/): Vision decks and architecture diagrams.
 - [`03-PRD/`](03-PRD/): Official Product Requirements (v2.4).
 - [`04-Architecture/`](04-Architecture/): System Design Reference (v1.1).
-- [`Memory.md`](Memory.md): Architectural Decision Records (ADRs).
-- [`plan.md`](plan.md): 7-Week Phased Roadmap.
+- [`Memory.md`](.claude/MEMORY.md): Architectural Decision Records (ADRs).
+- [`plan.md`](.claude/PLAN.md): 7-Week Phased Roadmap.
 
 ## 🛠️ Quick Start
 For AI assistants (Claude Code/Antigravity):
-1. Read [`CLAUDE.md`](CLAUDE.md) for core operating instructions.
-2. Check [`.claude/skills.md`](.claude/skills.md) for team ownership.
+1. Read [`CLAUDE.md`](.claude/CLAUDE.md) for core operating instructions.
+2. Check [`.claude/SKILL.md`](.claude/SKILL.md) for team ownership.
 3. Use the `/project:standup` command to see current progress.
 
