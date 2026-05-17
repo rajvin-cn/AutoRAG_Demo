@@ -1,0 +1,22 @@
+# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+# BACKEND GITIGNORE v2.4
+
+# Secrets
+.env
+.env.*
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+venv/
+env/
+
+# Data & Database
+*.db
+*.sqlite3
+qdrant_storage/
+logs/

@@ -1,0 +1,21 @@
+# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+# FRONTEND DOCKERIGNORE v2.4
+
+# Git
+.git
+.gitignore
+
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS
+.DS_Store

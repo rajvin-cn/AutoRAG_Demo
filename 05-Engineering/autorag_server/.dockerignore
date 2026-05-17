@@ -1,0 +1,19 @@
+# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+# BACKEND DOCKERIGNORE v2.4
+
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Local data
+.env
+logs/
+qdrant_storage/
