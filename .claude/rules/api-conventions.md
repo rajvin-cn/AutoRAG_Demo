@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Status**: v2.4 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
 
 ---
 
@@ -27,7 +27,7 @@ paths:
 
 | Method | Path                      | Purpose                          |
 | ------ | ------------------------- | -------------------------------- |
-| POST   | `/api/v1/configurator`    | 5-question wizard -> YAML        |
+| POST   | `/api/v1/configurator`    | 6-step wizard -> YAML            |
 | POST   | `/api/v1/ingest`          | Upload + OCR + PII scan          |
 | POST   | `/api/v1/pipelines`       | Create/Version pipeline          |
 | POST   | `/api/v1/evaluate`        | Start 3-layer eval loop          |

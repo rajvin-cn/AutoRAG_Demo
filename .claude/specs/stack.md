@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Status**: v2.4 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
 
 ---
 
@@ -24,8 +24,8 @@ This document defines the **authoritative tech stack, library versions, and codi
 | Component              | Technology | Version / Range | Purpose                           |
 | ---------------------- | ---------- | --------------- | --------------------------------- |
 | **Backend Runtime**    | Python     | `^3.11`         | Core processing engine            |
-| **Frontend Runtime**   | Node.js    | `^20.0.0`       | Next.js and pnpm environments     |
-| **Package Manager**    | pnpm       | `^8.15.0`       | Monorepo package orchestrator     |
+| **Frontend Runtime**   | Node.js    | `^20.0.0`       | Next.js and npm environments      |
+| **Package Manager**    | npm        | `^10.0.0`       | Monorepo package orchestrator     |
 | **Monorepo Build**     | Turborepo  | `^1.12.0`       | High-speed build/test caching     |
 | **Backend Framework**  | FastAPI    | `^0.100.0`      | High-performance, typed REST APIs |
 | **Agent Orchestrator** | LangGraph  | `^0.1.0`        | State-machine node orchestration  |
@@ -35,18 +35,19 @@ This document defines the **authoritative tech stack, library versions, and codi
 
 ## 2. Monorepo Organization
 
-The project uses **pnpm workspaces** to orchestrate independent packages:
+The project uses **npm workspaces** to orchestrate independent packages:
 
 ```
 PROJECT-6-AutoRAG-Architect/
-├── package.json               # Monorepo root configuration
-├── pnpm-workspace.yaml        # Defines frontend, backend, vscode-extension
+├── package.json               # Monorepo root (npm workspaces config)
 ├── turbo.json                 # Turbo caching & pipelines configuration
 ├── backend/                   # Python FastAPI & LangGraph service
-│   ├── pyproject.toml         # Python package management (uv-compatible)
+│   ├── pyproject.toml         # ruff, mypy, pytest config (not a package manager)
+│   ├── requirements.txt       # Runtime Python dependencies
+│   ├── requirements-dev.txt   # Dev + test dependencies
 │   └── main.py                # FastAPI entrypoint
 ├── frontend/                  # Next.js 14 Dashboard
-│   └── package.json           # Node.js configurations
+│   └── package.json           # Frontend workspace package
 └── vscode-extension/          # Custom developer helper tools
 ```
 

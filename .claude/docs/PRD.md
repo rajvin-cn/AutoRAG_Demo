@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Status**: v2.4 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
 
 ---
 
@@ -32,7 +32,7 @@ RAG systems suffer from manual, iterative tuning across 5 independent technical 
 
 ## Core Modules
 
-- **Pipeline Configurator**: 5-question wizard.
+- **Pipeline Configurator**: 6-step wizard.
 - **9-Agent LangGraph Loop**: Autonomous building and improvement.
 - **3-Layer Evaluation**: Unified Score + RAGAS + Adversarial.
 - **ECS Fargate Infrastructure**: Serverless production deployment.

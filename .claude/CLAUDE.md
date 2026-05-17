@@ -442,4 +442,4 @@ Auto-rollback if within 10-minute canary window:
 | 17 Coding Rules (full detail)                | [rules/coding-standards.md](rules/coding-standards.md) |
 | PRD v2.4                                     | `AutoRAG_PRD_v2_4.docx` (internal)                     |
 | Architecture v1.1                            | `AutoRAG_Architecture_v1_1.docx` (internal)            |
-| Team Assignments                             | [TEAM_ASSIGNMENTS.md](TEAM_ASSIGNMENTS.md)             |
+| Team Assignments                             | `project_docs/Project_Team_Allocation-1.pdf` (internal) |

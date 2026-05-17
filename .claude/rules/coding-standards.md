@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Status**: v2.4 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
 
 ---
 
@@ -156,7 +156,7 @@ text-amber-500    →  #F59E0B  (use this on dark backgrounds)
 - Unbolded or light-weight text
 - Lowercase names without capitalization
 
-> **Full component library:** [`toolkit/prompts/coding/frontend-design-guide.md`](../prompts/coding/frontend-design-guide.md) — Hero, Pricing, Chat, Sidebar, Testimonials, animations, dark mode palette.
+> **Full component library:** [`prompts/frontend-design-guide.md`](../prompts/frontend-design-guide.md) — Hero, Pricing, Chat, Sidebar, Testimonials, animations, dark mode palette.
 
 ---
 

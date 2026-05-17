@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Status**: v2.4 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
 
 ---
 
@@ -27,7 +27,7 @@ Base URL: `/api/v1`
 
 ### 1. Ingestion & Building
 
-- `POST /api/v1/configurator` — Run 5-question wizard -> YAML
+- `POST /api/v1/configurator` — Run 6-step wizard -> YAML
 - `POST /api/v1/ingest` — Upload + classify + chunk + PII scan + MinIO
 - `POST /api/v1/pipelines` — Create pipeline from YAML or Configurator
 
