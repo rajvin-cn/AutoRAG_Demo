@@ -50,34 +50,34 @@ class DiagnoserOutput(BaseModel):
 
 ## Failure Type Definitions
 
-| Type | Primary Signal | Secondary Signal |
-|---|---|---|
-| `Retrieval Miss` | `recall_at_5 < 0.70` | Low context precision in RAGAS |
-| `Context Overflow` | `tokens_used >= token_budget` | Answer truncated or incomplete |
-| `Hallucination` | `faithfulness < 0.5` OR adversarial failure | Fabricated answer detected |
-| `Answer Incompleteness` | `answer_relevancy < 0.60` | Answer relevancy low despite good retrieval |
-| `Latency Spike` | `latency_p95_ms > 3000` | Cost spike correlating with slow LLM |
+| Type                    | Primary Signal                              | Secondary Signal                            |
+| ----------------------- | ------------------------------------------- | ------------------------------------------- |
+| `Retrieval Miss`        | `recall_at_5 < 0.70`                        | Low context precision in RAGAS              |
+| `Context Overflow`      | `tokens_used >= token_budget`               | Answer truncated or incomplete              |
+| `Hallucination`         | `faithfulness < 0.5` OR adversarial failure | Fabricated answer detected                  |
+| `Answer Incompleteness` | `answer_relevancy < 0.60`                   | Answer relevancy low despite good retrieval |
+| `Latency Spike`         | `latency_p95_ms > 3000`                     | Cost spike correlating with slow LLM        |
 
 ---
 
 ## Failure Modes
 
-| Failure | Classification | Retry Policy |
-|---|---|---|
-| Classifier LLM unavailable | Transient | Retry with GPT-4o fallback |
-| Insufficient metrics for classification | Soft failure | Default to `Retrieval Miss` (most common); flag low confidence |
-| `confidence < 0.50` | Soft failure | Emit result with low confidence flag; do not block Improver |
+| Failure                                 | Classification | Retry Policy                                                   |
+| --------------------------------------- | -------------- | -------------------------------------------------------------- |
+| Classifier LLM unavailable              | Transient      | Retry with GPT-4o fallback                                     |
+| Insufficient metrics for classification | Soft failure   | Default to `Retrieval Miss` (most common); flag low confidence |
+| `confidence < 0.50`                     | Soft failure   | Emit result with low confidence flag; do not block Improver    |
 
 ---
 
 ## Telemetry Emitted
 
-| Event | When | Fields |
-|---|---|---|
-| Structured log (INFO) | Classification complete | `failure_type`, `confidence`, `x_trace_id` |
-| Structured log (WARN) | Low confidence classification | `failure_type`, `confidence`, `fallback_reason`, `x_trace_id` |
-| MLflow tag | Every run | `failure_type`, `confidence` |
-| PostgreSQL write | Every run | `pipeline_runs.failure_type`, `pipeline_runs.diagnosis_confidence` |
+| Event                 | When                          | Fields                                                             |
+| --------------------- | ----------------------------- | ------------------------------------------------------------------ |
+| Structured log (INFO) | Classification complete       | `failure_type`, `confidence`, `x_trace_id`                         |
+| Structured log (WARN) | Low confidence classification | `failure_type`, `confidence`, `fallback_reason`, `x_trace_id`      |
+| MLflow tag            | Every run                     | `failure_type`, `confidence`                                       |
+| PostgreSQL write      | Every run                     | `pipeline_runs.failure_type`, `pipeline_runs.diagnosis_confidence` |
 
 ---
 

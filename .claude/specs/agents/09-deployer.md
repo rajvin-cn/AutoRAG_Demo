@@ -67,35 +67,35 @@ class CanaryMetrics(BaseModel):
 
 ## Auto-Rollback Triggers (Canary Window)
 
-| Metric | Threshold | Action |
-|---|---|---|
-| `error_rate_pct` | `> 1%` | Immediate rollback to Blue |
-| `latency_p95_ms` | `> 3000ms` | Immediate rollback to Blue |
+| Metric                | Threshold     | Action                     |
+| --------------------- | ------------- | -------------------------- |
+| `error_rate_pct`      | `> 1%`        | Immediate rollback to Blue |
+| `latency_p95_ms`      | `> 3000ms`    | Immediate rollback to Blue |
 | `unified_score_delta` | Drop `> 0.10` | Immediate rollback to Blue |
 
 ---
 
 ## Failure Modes
 
-| Failure | Classification | Retry Policy |
-|---|---|---|
-| ECS task definition registration failure | Transient | Retry once; if fails, halt and alert |
-| ALB target group registration failure | Transient | Retry once; rollback to Blue |
-| Canary threshold breach | Expected | Automatic rollback — not a failure, expected path |
-| Rollback failure | Critical | Emit `agent.health_degraded`; page Mahesh / Bhavesh immediately |
-| Missing `ecr_image_uri` SHA tag | Validation | Hard block — never deploy without immutable tag |
+| Failure                                  | Classification | Retry Policy                                                    |
+| ---------------------------------------- | -------------- | --------------------------------------------------------------- |
+| ECS task definition registration failure | Transient      | Retry once; if fails, halt and alert                            |
+| ALB target group registration failure    | Transient      | Retry once; rollback to Blue                                    |
+| Canary threshold breach                  | Expected       | Automatic rollback — not a failure, expected path               |
+| Rollback failure                         | Critical       | Emit `agent.health_degraded`; page Mahesh / Bhavesh immediately |
+| Missing `ecr_image_uri` SHA tag          | Validation     | Hard block — never deploy without immutable tag                 |
 
 ---
 
 ## Telemetry Emitted
 
-| Event | When | Fields |
-|---|---|---|
-| `workflow.completed` webhook | Successful full deployment | `pipeline_id`, `run_id`, `ecs_task_arn`, `x_trace_id` |
-| `agent.health_degraded` webhook | Rollback triggered | `pipeline_id`, `rollback_reason`, `canary_metrics`, `x_trace_id` |
-| Structured log (INFO) | Each ALB weight shift | `blue_weight`, `green_weight`, `x_trace_id` |
-| Structured log (WARN) | Canary threshold breach | `metric`, `value`, `threshold`, `x_trace_id` |
-| `audit_log` INSERT | Every weight shift + final outcome | `action`, `actor`, `payload`, `timestamp` |
+| Event                           | When                               | Fields                                                           |
+| ------------------------------- | ---------------------------------- | ---------------------------------------------------------------- |
+| `workflow.completed` webhook    | Successful full deployment         | `pipeline_id`, `run_id`, `ecs_task_arn`, `x_trace_id`            |
+| `agent.health_degraded` webhook | Rollback triggered                 | `pipeline_id`, `rollback_reason`, `canary_metrics`, `x_trace_id` |
+| Structured log (INFO)           | Each ALB weight shift              | `blue_weight`, `green_weight`, `x_trace_id`                      |
+| Structured log (WARN)           | Canary threshold breach            | `metric`, `value`, `threshold`, `x_trace_id`                     |
+| `audit_log` INSERT              | Every weight shift + final outcome | `action`, `actor`, `payload`, `timestamp`                        |
 
 ---
 

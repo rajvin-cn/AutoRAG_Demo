@@ -2,21 +2,22 @@
 
 Each file in this directory is the authoritative interface contract for one LangGraph agent.
 
-| File | Agent | Phase | Team |
-|---|---|---|---|
-| [01-ingestion.md](01-ingestion.md) | Ingestion | P3-5, P3-6 | Team 5 + Team 7 |
-| [02-query-rewriter.md](02-query-rewriter.md) | Query Rewriter | P6 | Team 3 |
-| [03-builder.md](03-builder.md) | Builder | P4-3 | Team 5 |
-| [04-context-compressor.md](04-context-compressor.md) | Context Compressor | P4-5, P6 | Team 8 |
-| [05-evaluator.md](05-evaluator.md) | Evaluator | P5 | Team 2 |
-| [06-observer.md](06-observer.md) | Observer | P10-4 | Team 10 |
-| [07-diagnoser.md](07-diagnoser.md) | Diagnoser | P8-1 | Team 4 |
-| [08-improver.md](08-improver.md) | Improver | P8-2 | Team 4 + Team 3 |
-| [09-deployer.md](09-deployer.md) | Deployer | P10-2 | Team 1 + Team 10 |
+| File                                                 | Agent              | Phase      | Team             |
+| ---------------------------------------------------- | ------------------ | ---------- | ---------------- |
+| [01-ingestion.md](01-ingestion.md)                   | Ingestion          | P3-5, P3-6 | Team 5 + Team 7  |
+| [02-query-rewriter.md](02-query-rewriter.md)         | Query Rewriter     | P6         | Team 3           |
+| [03-builder.md](03-builder.md)                       | Builder            | P4-3       | Team 5           |
+| [04-context-compressor.md](04-context-compressor.md) | Context Compressor | P4-5, P6   | Team 8           |
+| [05-evaluator.md](05-evaluator.md)                   | Evaluator          | P5         | Team 2           |
+| [06-observer.md](06-observer.md)                     | Observer           | P10-4      | Team 10          |
+| [07-diagnoser.md](07-diagnoser.md)                   | Diagnoser          | P8-1       | Team 4           |
+| [08-improver.md](08-improver.md)                     | Improver           | P8-2       | Team 4 + Team 3  |
+| [09-deployer.md](09-deployer.md)                     | Deployer           | P10-2      | Team 1 + Team 10 |
 
 ## Spec Structure (per agent)
 
 Each file contains:
+
 - **Responsibility** — what the agent does and what it does NOT do
 - **Input Schema** — Pydantic model with all fields and types
 - **Output Schema** — Pydantic model with all return fields

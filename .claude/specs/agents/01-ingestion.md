@@ -43,14 +43,14 @@ class IngestionOutput(BaseModel):
 
 ## Failure Modes
 
-| Failure | Classification | Retry Policy |
-|---|---|---|
-| S3 read timeout | Transient | Retry via explicit graph edge — max 3 attempts, 5s backoff |
-| Presidio scan error | Transient | Retry once; if fails, halt and emit `agent.health_degraded` webhook |
-| PII detected post-mask | Hard block | Do not proceed — emit `repository.indexed` with `status: pii_block` |
-| Qdrant write failure | Transient | Offload to Celery dead-letter queue; do not inline retry |
-| Unsupported file type | Validation | Return error immediately — no retry |
-| Chunk size exceeds limit | Validation | Return error immediately — no retry |
+| Failure                  | Classification | Retry Policy                                                        |
+| ------------------------ | -------------- | ------------------------------------------------------------------- |
+| S3 read timeout          | Transient      | Retry via explicit graph edge — max 3 attempts, 5s backoff          |
+| Presidio scan error      | Transient      | Retry once; if fails, halt and emit `agent.health_degraded` webhook |
+| PII detected post-mask   | Hard block     | Do not proceed — emit `repository.indexed` with `status: pii_block` |
+| Qdrant write failure     | Transient      | Offload to Celery dead-letter queue; do not inline retry            |
+| Unsupported file type    | Validation     | Return error immediately — no retry                                 |
+| Chunk size exceeds limit | Validation     | Return error immediately — no retry                                 |
 
 ---
 
@@ -62,12 +62,12 @@ All retries modeled as explicit LangGraph graph edges — no inline `try/except`
 
 ## Telemetry Emitted
 
-| Event | When | Fields |
-|---|---|---|
-| `repository.indexed` | Successful completion | `pipeline_id`, `chunks_indexed`, `collection_name`, `duration_ms` |
-| `agent.health_degraded` | Presidio failure or Qdrant write failure | `pipeline_id`, `error_type`, `x_trace_id` |
-| Structured log (INFO) | Each chunk batch written | `batch_size`, `collection_name`, `x_trace_id` |
-| Structured log (ERROR) | Any failure | `error_type`, `error_message`, `x_trace_id` |
+| Event                   | When                                     | Fields                                                            |
+| ----------------------- | ---------------------------------------- | ----------------------------------------------------------------- |
+| `repository.indexed`    | Successful completion                    | `pipeline_id`, `chunks_indexed`, `collection_name`, `duration_ms` |
+| `agent.health_degraded` | Presidio failure or Qdrant write failure | `pipeline_id`, `error_type`, `x_trace_id`                         |
+| Structured log (INFO)   | Each chunk batch written                 | `batch_size`, `collection_name`, `x_trace_id`                     |
+| Structured log (ERROR)  | Any failure                              | `error_type`, `error_message`, `x_trace_id`                       |
 
 ---
 

@@ -65,35 +65,35 @@ class PipelineVariant(BaseModel):
 
 ## Variant Generation Strategy by Failure Type
 
-| Failure Type | Hyperparameters to Tune |
-|---|---|
-| `Retrieval Miss` | Increase `k_value`; switch `chunk_strategy` to `hierarchical`; reduce `chunk_size` |
-| `Context Overflow` | Reduce `k_value`; increase `rerank_top_k` selectivity; reduce `token_budget` |
-| `Hallucination` | Switch prompt template version; add stricter negative constraints; reduce `chunk_size` |
-| `Answer Incompleteness` | Increase `chunk_size`; increase `overlap`; increase `k_value` |
-| `Latency Spike` | Reduce `rerank_top_k`; switch to faster embedding model variant; reduce `k_value` |
+| Failure Type            | Hyperparameters to Tune                                                                |
+| ----------------------- | -------------------------------------------------------------------------------------- |
+| `Retrieval Miss`        | Increase `k_value`; switch `chunk_strategy` to `hierarchical`; reduce `chunk_size`     |
+| `Context Overflow`      | Reduce `k_value`; increase `rerank_top_k` selectivity; reduce `token_budget`           |
+| `Hallucination`         | Switch prompt template version; add stricter negative constraints; reduce `chunk_size` |
+| `Answer Incompleteness` | Increase `chunk_size`; increase `overlap`; increase `k_value`                          |
+| `Latency Spike`         | Reduce `rerank_top_k`; switch to faster embedding model variant; reduce `k_value`      |
 
 ---
 
 ## Failure Modes
 
-| Failure | Classification | Retry Policy |
-|---|---|---|
-| Evaluator returns error for a variant | Transient | Skip variant; log and continue with remaining |
-| All variants score below current config | Soft failure | Return output with `best_variant = None`; recommend manual review |
-| MLflow logging failure | Transient | Retry once; do not block variant generation |
-| LLM variant suggestion unavailable | Transient | Fall back to rule-based variant generation (deterministic grid search) |
+| Failure                                 | Classification | Retry Policy                                                           |
+| --------------------------------------- | -------------- | ---------------------------------------------------------------------- |
+| Evaluator returns error for a variant   | Transient      | Skip variant; log and continue with remaining                          |
+| All variants score below current config | Soft failure   | Return output with `best_variant = None`; recommend manual review      |
+| MLflow logging failure                  | Transient      | Retry once; do not block variant generation                            |
+| LLM variant suggestion unavailable      | Transient      | Fall back to rule-based variant generation (deterministic grid search) |
 
 ---
 
 ## Telemetry Emitted
 
-| Event | When | Fields |
-|---|---|---|
-| Structured log (INFO) | Each variant scored | `variant_id`, `unified_score`, `score_delta`, `x_trace_id` |
-| Structured log (INFO) | Improvement complete | `variants_generated`, `best_variant.unified_score`, `x_trace_id` |
-| MLflow experiment run | Each variant | Full `PipelineConfig` + all score components |
-| PostgreSQL write | Best variant | `pipeline_runs.best_variant_id`, `pipeline_runs.best_variant_score` |
+| Event                 | When                 | Fields                                                              |
+| --------------------- | -------------------- | ------------------------------------------------------------------- |
+| Structured log (INFO) | Each variant scored  | `variant_id`, `unified_score`, `score_delta`, `x_trace_id`          |
+| Structured log (INFO) | Improvement complete | `variants_generated`, `best_variant.unified_score`, `x_trace_id`    |
+| MLflow experiment run | Each variant         | Full `PipelineConfig` + all score components                        |
+| PostgreSQL write      | Best variant         | `pipeline_runs.best_variant_id`, `pipeline_runs.best_variant_score` |
 
 ---
 

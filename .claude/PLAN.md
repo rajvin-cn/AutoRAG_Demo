@@ -20,12 +20,12 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 ## 2. Strategic Pillars
 
-| Pillar | Outcome |
-|---|---|
+| Pillar             | Outcome                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------ |
 | **Trust & Safety** | Microsoft Presidio PII scanning; adversarial unanswerable test suites; `Faithfulness < 0.5` hard block |
-| **Correctness** | Hybrid dense/keyword retrieval; RAGAS metrics; MRR and context precision tracking |
-| **Operability** | ECS Fargate dashboards; Sentry triggers; automated ALB target group rollback |
-| **Reach** | Next.js 14 Dashboard & Configurator; VS Code Productivity Extension |
+| **Correctness**    | Hybrid dense/keyword retrieval; RAGAS metrics; MRR and context precision tracking                      |
+| **Operability**    | ECS Fargate dashboards; Sentry triggers; automated ALB target group rollback                           |
+| **Reach**          | Next.js 14 Dashboard & Configurator; VS Code Productivity Extension                                    |
 
 ---
 
@@ -33,28 +33,28 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 **29 engineers across 10 specialist teams — starting 18-May-2026**
 
-| Team | Lead | Focus Area |
-|---|---|---|
-| Team 1 | Ashish Singh | VPC infrastructure, ECS Fargate cluster, IAM execution roles, SQS/Celery worker orchestration |
-| Team 2 | TBD | 3-Layer Evaluator (Unified Score, RAGAS, Adversarial) |
-| Team 3 | TBD | Query Rewriter, Improver support |
-| Team 4 | Dandothkar Manik Prabhu | LangGraph state machine, typed state transitions, PostgreSQL checkpointing |
-| Team 5 | Vikash Kumar | Document ingestion pipeline, Builder agent |
-| Team 6 | Sohail Sheikh | Qdrant collection isolation, hybrid retrieval |
-| Team 7 | Santosh V | Microsoft Presidio masking, document parsing (Unstructured/Docling) |
-| Team 8 | Gopinadh Bapatla | Hierarchical chunking, Cohere reranker, Compressor agent |
-| Team 9 | Saurabh Kumar | Next.js 14 Dashboard & Configurator UI, real-time agent maps, latency charts |
-| Team 10 | Mahesh Kumar | Platform coordination, deployment quality gates, immutable audit log |
+| Team    | Lead                    | Focus Area                                                                                    |
+| ------- | ----------------------- | --------------------------------------------------------------------------------------------- |
+| Team 1  | Ashish Singh            | VPC infrastructure, ECS Fargate cluster, IAM execution roles, SQS/Celery worker orchestration |
+| Team 2  | TBD                     | 3-Layer Evaluator (Unified Score, RAGAS, Adversarial)                                         |
+| Team 3  | TBD                     | Query Rewriter, Improver support                                                              |
+| Team 4  | Dandothkar Manik Prabhu | LangGraph state machine, typed state transitions, PostgreSQL checkpointing                    |
+| Team 5  | Vikash Kumar            | Document ingestion pipeline, Builder agent                                                    |
+| Team 6  | Sohail Sheikh           | Qdrant collection isolation, hybrid retrieval                                                 |
+| Team 7  | Santosh V               | Microsoft Presidio masking, document parsing (Unstructured/Docling)                           |
+| Team 8  | Gopinadh Bapatla        | Hierarchical chunking, Cohere reranker, Compressor agent                                      |
+| Team 9  | Saurabh Kumar           | Next.js 14 Dashboard & Configurator UI, real-time agent maps, latency charts                  |
+| Team 10 | Mahesh Kumar            | Platform coordination, deployment quality gates, immutable audit log                          |
 
 ---
 
 ## 4. Master Timeline
 
-| Phase | Weeks | Dates | Theme |
-|---|---|---|---|
-| **Phase A** | 1–3 | 18-May → 07-Jun | Core MVP & Evaluation Runtime |
-| **Phase B** | 4–5 | 08-Jun → 21-Jun | LangGraph Orchestration & Config |
-| **Phase C** | 6–7 | 22-Jun → 05-Jul | Hardening & ECS Production Launch |
+| Phase       | Weeks | Dates           | Theme                             |
+| ----------- | ----- | --------------- | --------------------------------- |
+| **Phase A** | 1–3   | 18-May → 07-Jun | Core MVP & Evaluation Runtime     |
+| **Phase B** | 4–5   | 08-Jun → 21-Jun | LangGraph Orchestration & Config  |
+| **Phase C** | 6–7   | 22-Jun → 05-Jul | Hardening & ECS Production Launch |
 
 ```
 [Phase A: Weeks 1-3] ──► [Phase B: Weeks 4-5] ──► [Phase C: Weeks 6-7]
@@ -239,15 +239,15 @@ A1 (Monorepo) ──► A2 (API + Schema) ──► A3 (Ingestion + PII) ──�
 
 ## 7. Risk Register
 
-| Risk | Severity | Mitigation |
-|---|---|---|
-| Synthetic evaluation bias — golden dataset not representative | High | Sample production-like query suites; calibrate Unified Score correlation against human judgment `>= 0.85` |
-| Out-of-bounds LLM cost growth | Medium | Per-workspace token budgets; local Ollama fallback as last resort |
-| Agent retry state corruption in LangGraph | High | Strict typed `GraphState` via Pydantic; retries as explicit graph edges — never inline |
-| Qdrant collection dimension mismatch on embedding update | High | Mandate new versioned collection for any embedding model change; never mutate in production |
-| PII leakage into LangGraph checkpoints or Sentry traces | Critical | Presidio scan before state write; Sentry custom scrubbing rules active in C1 |
-| ECS rollback failure during canary window | High | Validate ALB weight swap automation in staging before production promotion |
-| Adversarial benchmark gaming by model updates | Medium | Benchmark set is sealed and human-reviewed; not auto-generated |
+| Risk                                                          | Severity | Mitigation                                                                                                |
+| ------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------- |
+| Synthetic evaluation bias — golden dataset not representative | High     | Sample production-like query suites; calibrate Unified Score correlation against human judgment `>= 0.85` |
+| Out-of-bounds LLM cost growth                                 | Medium   | Per-workspace token budgets; local Ollama fallback as last resort                                         |
+| Agent retry state corruption in LangGraph                     | High     | Strict typed `GraphState` via Pydantic; retries as explicit graph edges — never inline                    |
+| Qdrant collection dimension mismatch on embedding update      | High     | Mandate new versioned collection for any embedding model change; never mutate in production               |
+| PII leakage into LangGraph checkpoints or Sentry traces       | Critical | Presidio scan before state write; Sentry custom scrubbing rules active in C1                              |
+| ECS rollback failure during canary window                     | High     | Validate ALB weight swap automation in staging before production promotion                                |
+| Adversarial benchmark gaming by model updates                 | Medium   | Benchmark set is sealed and human-reviewed; not auto-generated                                            |
 
 ---
 
@@ -267,18 +267,18 @@ A feature is MVP-complete when ALL of the following are true:
 
 ## 9. 9-Agent Ownership Matrix
 
-| Agent | Primary Team | Secondary Support | Notes |
-|---|---|---|---|
-| **Ingestion** | Team 7 | Team 5 | F1 — Presidio + Unstructured/Docling |
-| **Query Rewriter** | Team 3 | Team 4 | LangGraph node |
-| **Builder** | Team 5 | Team 6 | Qdrant collection setup + embedding |
-| **Compressor** | Team 8 | Team 3 | Context compression to token budget |
-| **Evaluator** | Team 2 | Team 10 | F3 — Unified Score + RAGAS + Adversarial |
-| **Observer** | Team 10 | Team 1 | Production drift monitoring |
-| **Diagnoser** | Team 4 | Team 2 | 5-type failure classification |
-| **Improver** | Team 4 | Team 3 | Hyperparameter variant generation |
-| **Deployer** | Team 1 | Team 10 | Blue/Green ECS + auto-rollback |
-| **Configurator UI** | Team 9 | Team 10 | 6-step wizard — NOT a LangGraph agent |
+| Agent               | Primary Team | Secondary Support | Notes                                    |
+| ------------------- | ------------ | ----------------- | ---------------------------------------- |
+| **Ingestion**       | Team 7       | Team 5            | F1 — Presidio + Unstructured/Docling     |
+| **Query Rewriter**  | Team 3       | Team 4            | LangGraph node                           |
+| **Builder**         | Team 5       | Team 6            | Qdrant collection setup + embedding      |
+| **Compressor**      | Team 8       | Team 3            | Context compression to token budget      |
+| **Evaluator**       | Team 2       | Team 10           | F3 — Unified Score + RAGAS + Adversarial |
+| **Observer**        | Team 10      | Team 1            | Production drift monitoring              |
+| **Diagnoser**       | Team 4       | Team 2            | 5-type failure classification            |
+| **Improver**        | Team 4       | Team 3            | Hyperparameter variant generation        |
+| **Deployer**        | Team 1       | Team 10           | Blue/Green ECS + auto-rollback           |
+| **Configurator UI** | Team 9       | Team 10           | 6-step wizard — NOT a LangGraph agent    |
 
 ---
 
@@ -286,15 +286,15 @@ A feature is MVP-complete when ALL of the following are true:
 
 **Governance hierarchy for AI agents and engineers:**
 
-| Document | Purpose | When to Consult |
-|---|---|---|
-| [CLAUDE.md](CLAUDE.md) | Engineering constitution — 17 rules, deployment gates, security | Before any implementation |
-| [adr/](adr/) | Architecture decisions with rationale | Before choosing technology or changing stack |
-| [rules/coding-standards.md](rules/coding-standards.md) | Full 17-rule enforcement spec | Before writing any new module |
-| [specs/](specs/) | Deep technical SoT per layer | Before building a feature |
-| [MEMORY.md](MEMORY.md) | Operational learnings, anti-patterns, known good defaults | When debugging or designing |
-| [docs/engineering-workflow.md](docs/engineering-workflow.md) | Branch strategy, commit workflow, PR process, release flow | Daily development |
-| This file | Phase execution, team ownership, exit gates | Daily planning |
+| Document                                                     | Purpose                                                         | When to Consult                              |
+| ------------------------------------------------------------ | --------------------------------------------------------------- | -------------------------------------------- |
+| [CLAUDE.md](CLAUDE.md)                                       | Engineering constitution — 17 rules, deployment gates, security | Before any implementation                    |
+| [adr/](adr/)                                                 | Architecture decisions with rationale                           | Before choosing technology or changing stack |
+| [rules/coding-standards.md](rules/coding-standards.md)       | Full 17-rule enforcement spec                                   | Before writing any new module                |
+| [specs/](specs/)                                             | Deep technical SoT per layer                                    | Before building a feature                    |
+| [MEMORY.md](MEMORY.md)                                       | Operational learnings, anti-patterns, known good defaults       | When debugging or designing                  |
+| [docs/engineering-workflow.md](docs/engineering-workflow.md) | Branch strategy, commit workflow, PR process, release flow      | Daily development                            |
+| This file                                                    | Phase execution, team ownership, exit gates                     | Daily planning                               |
 
 ---
 
@@ -313,25 +313,25 @@ The following are explicitly deferred to future phases. Do not implement or desi
 
 ## 12. Success Metrics
 
-| Metric | Target | Gate |
-|---|---|---|
-| Unified Score | `>= 0.85` | Hard deployment block below threshold |
-| Faithfulness | `>= 0.80` | `< 0.5` = non-bypassable hard block |
-| Retrieval Recall@5 | `>= 0.85` | Required for deploy eligibility |
-| P95 Query Latency | `< 300ms` | Rollback if `p95 > 3s` in canary |
-| First Streamed Token | `< 200ms` | PRD target |
-| ECS Availability | `>= 99.5%` | Phase 1 SLO |
-| Deployment Rollback Rate | `< 2%` | Measured over rolling 30 days |
-| Adversarial Pass Rate | No fabrications on approved benchmark set | Hard block on any failure |
-| Pipeline Build Time | `< 5 min` for 1,000 docs | PRD performance target |
+| Metric                   | Target                                    | Gate                                  |
+| ------------------------ | ----------------------------------------- | ------------------------------------- |
+| Unified Score            | `>= 0.85`                                 | Hard deployment block below threshold |
+| Faithfulness             | `>= 0.80`                                 | `< 0.5` = non-bypassable hard block   |
+| Retrieval Recall@5       | `>= 0.85`                                 | Required for deploy eligibility       |
+| P95 Query Latency        | `< 300ms`                                 | Rollback if `p95 > 3s` in canary      |
+| First Streamed Token     | `< 200ms`                                 | PRD target                            |
+| ECS Availability         | `>= 99.5%`                                | Phase 1 SLO                           |
+| Deployment Rollback Rate | `< 2%`                                    | Measured over rolling 30 days         |
+| Adversarial Pass Rate    | No fabrications on approved benchmark set | Hard block on any failure             |
+| Pipeline Build Time      | `< 5 min` for 1,000 docs                  | PRD performance target                |
 
 ---
 
 ## 13. Changelog
 
-| Date | Note |
-|---|---|
-| 2026-05-16 | Initial PLAN.md created — aligned with PRD v2.4 + CLAUDE.md |
-| 2026-05-16 | Initial PLAN_PHASE.md created — detailed phase checklists and exit gates |
-| 2026-05-17 | Merged PLAN.md + PLAN_PHASE.md into single canonical document |
+| Date       | Note                                                                                                                                                                                                  |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-05-16 | Initial PLAN.md created — aligned with PRD v2.4 + CLAUDE.md                                                                                                                                           |
+| 2026-05-16 | Initial PLAN_PHASE.md created — detailed phase checklists and exit gates                                                                                                                              |
+| 2026-05-17 | Merged PLAN.md + PLAN_PHASE.md into single canonical document                                                                                                                                         |
 | 2026-05-17 | Added Out of Scope section, Success Metrics table, normalized threshold formatting to inline code, fixed TBD team leads, moved workflow detail to docs/engineering-workflow.md, PLAN_PHASE.md retired |

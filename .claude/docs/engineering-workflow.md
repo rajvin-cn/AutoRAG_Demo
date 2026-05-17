@@ -54,8 +54,9 @@ git checkout -b feature/team-N-your-description
 
 # 3. Write code...
 
-# 4. Commit using make (never raw git commit on Windows — see Section 3)
-make commit
+# 4. Stage and commit
+git add -A
+git commit -m "feat(team-N): short description"
 
 # 5. Push and open PR targeting development
 git push -u origin feature/team-N-your-description
@@ -70,45 +71,7 @@ git fetch --prune
 
 ---
 
-## 3. Commit Workflow
-
-### Always Use `make commit` on Windows
-
-Raw `git commit` on Windows can trigger a "unstaged files detected" error from pre-commit
-because LF/CRLF normalization runs during the hook and modifies files before they are staged.
-
-`make commit` prevents this:
-
-```bash
-make commit
-# What it does:
-# 1. Runs pre-commit --all-files (ruff + mypy + prettier auto-fix)
-# 2. Stages all auto-fixed files (git add -A)
-# 3. Commits with your message
-```
-
-### Pre-commit Hooks That Run on Every Commit
-
-| Hook | Tool | Files |
-|---|---|---|
-| Python linting + format | `ruff` | `*.py` |
-| Python type checking | `mypy` | `backend/**/*.py` |
-| Code formatting | `prettier` | `*.json`, `*.md`, `*.css`, `*.ts`, `*.tsx` |
-| End-of-line normalization | `pre-commit-hooks` | All text files |
-
-### If Pre-commit Blocks Your Commit
-
-```bash
-# Run hooks manually to see what fails
-pre-commit run --all-files
-
-# Fix reported issues, then re-stage and commit
-make commit
-```
-
----
-
-## 4. PR Checklist
+## 3. PR Checklist
 
 Before requesting review, verify:
 
@@ -123,23 +86,23 @@ Before requesting review, verify:
 
 ---
 
-## 5. Automation Shortcuts
+## 4. Automation Shortcuts
 
 These Claude Code commands automate common workflows:
 
-| Command | What It Does |
-|---|---|
-| `/project:standup` | Reports your daily progress against PLAN.md phase |
-| `/project:review` | Runs AI code audit against the 17 coding rules |
-| `/project:fix-issue` | Helps debug a specific error with AutoRAG context |
-| `/project:commit` | Prepares a v2.4-compliant commit message |
-| `/project:deploy` | Triggers ECS Fargate deployment (requires `Unified Score >= 0.85`) |
+| Command              | What It Does                                                       |
+| -------------------- | ------------------------------------------------------------------ |
+| `/project:standup`   | Reports your daily progress against PLAN.md phase                  |
+| `/project:review`    | Runs AI code audit against the 17 coding rules                     |
+| `/project:fix-issue` | Helps debug a specific error with AutoRAG context                  |
+| `/project:commit`    | Prepares a v2.4-compliant commit message                           |
+| `/project:deploy`    | Triggers ECS Fargate deployment (requires `Unified Score >= 0.85`) |
 
 Full command details: [commands/](../commands/)
 
 ---
 
-## 6. Release Flow
+## 5. Release Flow
 
 ```
 feature/* ──► development (daily PRs)
@@ -157,29 +120,26 @@ feature/* ──► development (daily PRs)
 
 ### Phase Exit Gates Required Before `testing` Promotion
 
-| Phase | Gate |
-|---|---|
-| Phase A complete | `/api/v1/evaluate` returns Unified Score + RAGAS + Adversarial |
-| Phase B complete | LangGraph graph loop observable and resumable; Configurator UI live |
+| Phase            | Gate                                                                  |
+| ---------------- | --------------------------------------------------------------------- |
+| Phase A complete | `/api/v1/evaluate` returns Unified Score + RAGAS + Adversarial        |
+| Phase B complete | LangGraph graph loop observable and resumable; Configurator UI live   |
 | Phase C complete | Load tests pass; `Unified Score >= 0.85` on production golden dataset |
 
 See [PLAN.md](../PLAN.md) for detailed exit gate checklists per phase task.
 
 ---
 
-## 7. Makefile Quick Reference
+## 6. Makefile Quick Reference
 
-| Command | Purpose |
-|---|---|
-| `make commit` | Format all → stage all → commit (recommended on Windows) |
-| `make lint` | Run ruff + mypy (backend) and ESLint (frontend) |
-| `make lint-backend` | ruff + mypy only |
-| `make lint-frontend` | ESLint only |
-| `make format` | Run ruff format + prettier on all files |
-| `make typecheck` | mypy (backend) + tsc (frontend) |
-| `make test` | Run pytest (backend) |
-| `make pre-commit` | Run all pre-commit hooks manually |
-| `make install-hooks` | Install pre-commit hooks (run once after clone) |
+| Command              | Purpose                                         |
+| -------------------- | ----------------------------------------------- |
+| `make lint`          | Run ruff + mypy (backend) and ESLint (frontend) |
+| `make lint-backend`  | ruff + mypy only                                |
+| `make lint-frontend` | ESLint only                                     |
+| `make format`        | Run ruff format (backend) + prettier (frontend) |
+| `make typecheck`     | mypy (backend) + tsc (frontend)                 |
+| `make test`          | Run pytest (backend)                            |
 
 ---
 
@@ -187,5 +147,4 @@ See [PLAN.md](../PLAN.md) for detailed exit gate checklists per phase task.
 
 - [CLAUDE.md](../CLAUDE.md) — engineering constitution and 17 coding rules
 - [rules/coding-standards.md](../rules/coding-standards.md) — full enforcement spec
-- [MEMORY.md](../MEMORY.md) — L-002 for the LF/CRLF Windows fix history
 - [PLAN.md](../PLAN.md) — phase execution and team ownership

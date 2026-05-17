@@ -47,13 +47,13 @@ class BuilderOutput(BaseModel):
 
 ## Failure Modes
 
-| Failure | Classification | Retry Policy |
-|---|---|---|
-| OpenAI rate limit | Transient | Explicit graph edge retry with exponential backoff; offload batch to Celery |
-| OpenAI API down | Transient | Retry 3× via Celery; dead-letter queue if all fail |
-| Qdrant write failure | Transient | Celery dead-letter queue — do not inline retry |
-| Dimension mismatch on existing collection | Hard block | New collection required — never mutate dimensions |
-| S3 chunks not found | Validation | Halt; Ingestion agent must complete first |
+| Failure                                   | Classification | Retry Policy                                                                |
+| ----------------------------------------- | -------------- | --------------------------------------------------------------------------- |
+| OpenAI rate limit                         | Transient      | Explicit graph edge retry with exponential backoff; offload batch to Celery |
+| OpenAI API down                           | Transient      | Retry 3× via Celery; dead-letter queue if all fail                          |
+| Qdrant write failure                      | Transient      | Celery dead-letter queue — do not inline retry                              |
+| Dimension mismatch on existing collection | Hard block     | New collection required — never mutate dimensions                           |
+| S3 chunks not found                       | Validation     | Halt; Ingestion agent must complete first                                   |
 
 ---
 
@@ -65,12 +65,12 @@ Embedding batch failures offloaded to Celery with exponential backoff. Never blo
 
 ## Telemetry Emitted
 
-| Event | When | Fields |
-|---|---|---|
-| Structured log (INFO) | Each batch written | `batch_index`, `vectors_in_batch`, `collection_name`, `x_trace_id` |
-| Structured log (INFO) | Build complete | `vectors_written`, `cost_usd`, `duration_ms`, `x_trace_id` |
-| Structured log (ERROR) | Batch failure | `batch_index`, `error_type`, `x_trace_id` |
-| MLflow metric | Build complete | `embedding_cost_usd`, `vectors_written`, `build_duration_ms` |
+| Event                  | When               | Fields                                                             |
+| ---------------------- | ------------------ | ------------------------------------------------------------------ |
+| Structured log (INFO)  | Each batch written | `batch_index`, `vectors_in_batch`, `collection_name`, `x_trace_id` |
+| Structured log (INFO)  | Build complete     | `vectors_written`, `cost_usd`, `duration_ms`, `x_trace_id`         |
+| Structured log (ERROR) | Batch failure      | `batch_index`, `error_type`, `x_trace_id`                          |
+| MLflow metric          | Build complete     | `embedding_cost_usd`, `vectors_written`, `build_duration_ms`       |
 
 ---
 

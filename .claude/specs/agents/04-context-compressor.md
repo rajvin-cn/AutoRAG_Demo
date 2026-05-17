@@ -53,13 +53,13 @@ class ContextCompressorOutput(BaseModel):
 
 ## Failure Modes
 
-| Failure | Classification | Retry Policy |
-|---|---|---|
-| Cohere API unavailable | Transient | Graph edge → BGE-Reranker local fallback |
-| BGE-Reranker unavailable | Hard block | Halt; emit `agent.health_degraded` |
-| Token budget exceeded after compression | Validation | Truncate to budget; log warning — do not fail |
-| All chunks below relevance threshold | Soft block | Pass top-1 chunk; log warning for Diagnoser |
-| Empty retrieved_chunks input | Validation | Return empty context; trigger Diagnoser (Retrieval Miss) |
+| Failure                                 | Classification | Retry Policy                                             |
+| --------------------------------------- | -------------- | -------------------------------------------------------- |
+| Cohere API unavailable                  | Transient      | Graph edge → BGE-Reranker local fallback                 |
+| BGE-Reranker unavailable                | Hard block     | Halt; emit `agent.health_degraded`                       |
+| Token budget exceeded after compression | Validation     | Truncate to budget; log warning — do not fail            |
+| All chunks below relevance threshold    | Soft block     | Pass top-1 chunk; log warning for Diagnoser              |
+| Empty retrieved_chunks input            | Validation     | Return empty context; trigger Diagnoser (Retrieval Miss) |
 
 ---
 
@@ -71,11 +71,11 @@ Cohere fallback to BGE-Reranker is an explicit conditional graph edge. If both a
 
 ## Telemetry Emitted
 
-| Event | When | Fields |
-|---|---|---|
-| Structured log (INFO) | Compression complete | `chunks_before`, `chunks_after`, `tokens_used`, `reranker_provider`, `x_trace_id` |
-| Structured log (WARN) | Cohere fallback activated | `fallback_reason`, `x_trace_id` |
-| Structured log (WARN) | Token budget truncation | `tokens_truncated`, `x_trace_id` |
+| Event                 | When                      | Fields                                                                            |
+| --------------------- | ------------------------- | --------------------------------------------------------------------------------- |
+| Structured log (INFO) | Compression complete      | `chunks_before`, `chunks_after`, `tokens_used`, `reranker_provider`, `x_trace_id` |
+| Structured log (WARN) | Cohere fallback activated | `fallback_reason`, `x_trace_id`                                                   |
+| Structured log (WARN) | Token budget truncation   | `tokens_truncated`, `x_trace_id`                                                  |
 
 ---
 

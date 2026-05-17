@@ -33,17 +33,15 @@ Nine specialised LangGraph agents handle the full lifecycle — from ingestion a
 
 ```
 .
-├── .claude/              # AI governance — rules, specs, skills, prompts, hooks
+├── .claude/              # AI governance — rules, specs, skills, prompts
 ├── .github/              # CI/CD workflows (GitHub Actions)
 ├── backend/              # FastAPI + LangGraph service
 ├── frontend/             # Next.js 14 dashboard (App Router)
 ├── vscode-extension/     # VS Code extension
 ├── project_docs/         # BRD, PRD, Architecture, HLD, LLD documents
 ├── .gitattributes        # LF line-ending normalization
-├── .pre-commit-config.yaml  # Pre-commit hooks (ruff, mypy, prettier, ESLint)
 ├── .prettierrc           # Prettier config
 ├── Makefile              # Developer shortcuts
-├── pnpm-workspace.yaml   # pnpm monorepo workspace
 └── turbo.json            # Turborepo pipeline
 ```
 
@@ -54,28 +52,23 @@ Nine specialised LangGraph agents handle the full lifecycle — from ingestion a
 ### Prerequisites
 
 - Python 3.11+
-- [uv](https://docs.astral.sh/uv/) — Python package manager
-- Node.js 20+ and [pnpm](https://pnpm.io/)
+- Node.js 20+ and npm
 - Docker (for local Postgres + Redis + Qdrant)
-- pre-commit
 
 ### Setup
 
 ```bash
-# 1. Install pre-commit hooks
-pre-commit install
+# 1. Install frontend dependencies
+npm install
 
-# 2. Install frontend dependencies
-pnpm install
+# 2. Install backend dependencies
+pip install -r backend/requirements-dev.txt
 
-# 3. Install backend dependencies
-uv sync --directory backend
-
-# 4. Start infrastructure (Postgres, Redis, Qdrant)
+# 3. Start infrastructure (Postgres, Redis, Qdrant)
 docker compose up -d
 
-# 5. Start development servers
-pnpm dev
+# 4. Start development servers
+npm run dev
 ```
 
 ---
@@ -86,19 +79,10 @@ pnpm dev
 
 ```bash
 make lint          # ruff + mypy (backend) + ESLint (frontend)
-make format        # ruff format + prettier
+make format        # ruff format (backend) + prettier (frontend)
 make typecheck     # mypy + tsc --noEmit
 make test          # pytest (backend)
-make pre-commit    # run all pre-commit hooks on every file
 ```
-
-### Hooks (automatic)
-
-| Trigger                | What runs                                                   |
-| ---------------------- | ----------------------------------------------------------- |
-| Every Claude Code edit | `.claude/hooks/lint-on-edit.ps1` — ruff, ESLint, prettier   |
-| Every `git commit`     | pre-commit — ruff, mypy, prettier, ESLint, secret detection |
-| CI Stage 1             | `make lint` — full lint chain                               |
 
 ---
 

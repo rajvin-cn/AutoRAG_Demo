@@ -41,13 +41,13 @@ class QueryRewriterOutput(BaseModel):
 
 ## Failure Modes
 
-| Failure | Classification | Retry Policy |
-|---|---|---|
-| Claude API timeout | Transient | Graph edge → GPT-4o fallback |
-| GPT-4o timeout | Transient | Graph edge → Local Ollama fallback |
-| Ollama unavailable | Hard block | Halt; emit `agent.health_degraded` |
-| Rewritten query is empty | Validation | Return `original_query` unchanged; log warning |
-| PII detected in query | Hard block | Presidio mask must run upstream — Rewriter refuses unmasked input |
+| Failure                  | Classification | Retry Policy                                                      |
+| ------------------------ | -------------- | ----------------------------------------------------------------- |
+| Claude API timeout       | Transient      | Graph edge → GPT-4o fallback                                      |
+| GPT-4o timeout           | Transient      | Graph edge → Local Ollama fallback                                |
+| Ollama unavailable       | Hard block     | Halt; emit `agent.health_degraded`                                |
+| Rewritten query is empty | Validation     | Return `original_query` unchanged; log warning                    |
+| PII detected in query    | Hard block     | Presidio mask must run upstream — Rewriter refuses unmasked input |
 
 ---
 
@@ -59,11 +59,11 @@ LLM failover modeled as explicit graph edges: `claude_node` → `gpt4o_node` →
 
 ## Telemetry Emitted
 
-| Event | When | Fields |
-|---|---|---|
-| Structured log (INFO) | Rewrite complete | `rewrite_mode`, `llm_provider_used`, `duration_ms`, `x_trace_id` |
-| Structured log (WARN) | Fallback activated | `failed_provider`, `fallback_provider`, `x_trace_id` |
-| Structured log (ERROR) | All providers failed | `error_type`, `x_trace_id` |
+| Event                  | When                 | Fields                                                           |
+| ---------------------- | -------------------- | ---------------------------------------------------------------- |
+| Structured log (INFO)  | Rewrite complete     | `rewrite_mode`, `llm_provider_used`, `duration_ms`, `x_trace_id` |
+| Structured log (WARN)  | Fallback activated   | `failed_provider`, `fallback_provider`, `x_trace_id`             |
+| Structured log (ERROR) | All providers failed | `error_type`, `x_trace_id`                                       |
 
 ---
 

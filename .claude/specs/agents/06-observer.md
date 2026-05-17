@@ -49,34 +49,34 @@ class MetricsSnapshot(BaseModel):
 
 ## Thresholds That Trigger Alerts
 
-| Metric | Threshold | Alert |
-|---|---|---|
-| `unified_score_trend` | Drop `> 0.10` vs. previous window | `agent.health_degraded` webhook |
-| `latency_p95_ms` | `> 3000ms` | `agent.health_degraded` webhook |
-| `error_rate_pct` | `> 1%` | `agent.health_degraded` webhook + ECS auto-rollback trigger |
-| `cost_per_query_usd` | Exceeds configured ceiling | `cost.threshold_exceeded` webhook |
-| `recall_at_5` | `< 0.80` (below production target) | `agent.health_degraded` webhook |
+| Metric                | Threshold                          | Alert                                                       |
+| --------------------- | ---------------------------------- | ----------------------------------------------------------- |
+| `unified_score_trend` | Drop `> 0.10` vs. previous window  | `agent.health_degraded` webhook                             |
+| `latency_p95_ms`      | `> 3000ms`                         | `agent.health_degraded` webhook                             |
+| `error_rate_pct`      | `> 1%`                             | `agent.health_degraded` webhook + ECS auto-rollback trigger |
+| `cost_per_query_usd`  | Exceeds configured ceiling         | `cost.threshold_exceeded` webhook                           |
+| `recall_at_5`         | `< 0.80` (below production target) | `agent.health_degraded` webhook                             |
 
 ---
 
 ## Failure Modes
 
-| Failure | Classification | Retry Policy |
-|---|---|---|
-| CloudWatch metrics unavailable | Transient | Retry once; log warning if still unavailable |
-| MLflow metrics unavailable | Transient | Degrade gracefully — use CloudWatch only |
-| Threshold config missing | Hard block | Halt Observer; emit `agent.health_degraded` |
+| Failure                        | Classification | Retry Policy                                 |
+| ------------------------------ | -------------- | -------------------------------------------- |
+| CloudWatch metrics unavailable | Transient      | Retry once; log warning if still unavailable |
+| MLflow metrics unavailable     | Transient      | Degrade gracefully — use CloudWatch only     |
+| Threshold config missing       | Hard block     | Halt Observer; emit `agent.health_degraded`  |
 
 ---
 
 ## Telemetry Emitted
 
-| Event | When | Fields |
-|---|---|---|
-| `agent.health_degraded` webhook | Any threshold breach | `pipeline_id`, `metric`, `value`, `threshold`, `x_trace_id` |
-| `cost.threshold_exceeded` webhook | Cost ceiling breach | `pipeline_id`, `cost_usd`, `ceiling_usd`, `x_trace_id` |
-| Structured log (INFO) | Observation cycle complete | `health_status`, `metrics_snapshot`, `x_trace_id` |
-| CloudWatch metric | Every cycle | `unified_score_p50`, `latency_p95`, `error_rate` |
+| Event                             | When                       | Fields                                                      |
+| --------------------------------- | -------------------------- | ----------------------------------------------------------- |
+| `agent.health_degraded` webhook   | Any threshold breach       | `pipeline_id`, `metric`, `value`, `threshold`, `x_trace_id` |
+| `cost.threshold_exceeded` webhook | Cost ceiling breach        | `pipeline_id`, `cost_usd`, `ceiling_usd`, `x_trace_id`      |
+| Structured log (INFO)             | Observation cycle complete | `health_status`, `metrics_snapshot`, `x_trace_id`           |
+| CloudWatch metric                 | Every cycle                | `unified_score_p50`, `latency_p95`, `error_rate`            |
 
 ---
 

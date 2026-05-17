@@ -7,8 +7,8 @@ on:
     branches: [main, development]
 
 jobs:
-  pre-commit:
-    name: Run Pre-Commit Quality Gates
+  lint:
+    name: Run Quality Gates
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,12 +23,14 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v3
-        with:
-          version: 8.15.0
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements-dev.txt
 
-      - name: Run pre-commit hooks
-        uses: pre-commit/action@v3.0.1
-        with:
-          extra_args: --all-files
+      - name: Install frontend dependencies
+        run: npm install
+
+      - name: Lint backend (ruff + mypy)
+        run: make lint-backend
+
+      - name: Lint frontend (ESLint)
+        run: make lint-frontend

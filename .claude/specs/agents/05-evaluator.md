@@ -65,14 +65,14 @@ class AdversarialResult(BaseModel):
 
 ## Failure Modes
 
-| Failure | Classification | Retry Policy |
-|---|---|---|
-| RAGAS computation error | Transient | Retry once via graph edge; if fails, mark `ragas_scores` as null and proceed with Unified Score only |
-| Adversarial test dataset missing | Hard block | Halt entire evaluation — dataset is mandatory |
-| Any adversarial fabrication detected | Hard block | `gate_decision = "hard_block"` — non-bypassable |
-| `faithfulness < 0.5` | Hard block | `gate_decision = "hard_block"` — non-bypassable regardless of total score |
-| LLM judge unavailable (for quality scoring) | Transient | Retry with GPT-4o fallback |
-| DB write failure on `evaluations` | Transient | Retry 3× via Celery |
+| Failure                                     | Classification | Retry Policy                                                                                         |
+| ------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------- |
+| RAGAS computation error                     | Transient      | Retry once via graph edge; if fails, mark `ragas_scores` as null and proceed with Unified Score only |
+| Adversarial test dataset missing            | Hard block     | Halt entire evaluation — dataset is mandatory                                                        |
+| Any adversarial fabrication detected        | Hard block     | `gate_decision = "hard_block"` — non-bypassable                                                      |
+| `faithfulness < 0.5`                        | Hard block     | `gate_decision = "hard_block"` — non-bypassable regardless of total score                            |
+| LLM judge unavailable (for quality scoring) | Transient      | Retry with GPT-4o fallback                                                                           |
+| DB write failure on `evaluations`           | Transient      | Retry 3× via Celery                                                                                  |
 
 ---
 
@@ -95,12 +95,12 @@ else:
 
 ## Telemetry Emitted
 
-| Event | When | Fields |
-|---|---|---|
-| `workflow.requires_approval` webhook | `gate_decision = "hitl_required"` | `pipeline_id`, `run_id`, `unified_score`, `gate_reason` |
-| Structured log (INFO) | Evaluation complete | `unified_score`, `gate_decision`, `faithfulness`, `x_trace_id` |
-| Structured log (ERROR) | Hard block triggered | `block_reason`, `x_trace_id` |
-| MLflow metrics | Every run | All score components, `gate_decision` |
+| Event                                | When                              | Fields                                                         |
+| ------------------------------------ | --------------------------------- | -------------------------------------------------------------- |
+| `workflow.requires_approval` webhook | `gate_decision = "hitl_required"` | `pipeline_id`, `run_id`, `unified_score`, `gate_reason`        |
+| Structured log (INFO)                | Evaluation complete               | `unified_score`, `gate_decision`, `faithfulness`, `x_trace_id` |
+| Structured log (ERROR)               | Hard block triggered              | `block_reason`, `x_trace_id`                                   |
+| MLflow metrics                       | Every run                         | All score components, `gate_decision`                          |
 
 ---
 
