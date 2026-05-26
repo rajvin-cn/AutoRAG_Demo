@@ -1,9 +1,0 @@
-﻿The platform experience is designed for operational simplicity. The Pipeline Configurator generates enterprise-ready YAML configurations through a guided six-question workflow.
-
-<break time="1.0s"/>
-
-Live ingestion dashboards show document processing in real time. Evaluation consoles expose every trust metric and adversarial result. Governance dashboards display approval workflows, deployment history, and immutable audit trails.
-
-<break time="1.0s"/>
-
-From initial document ingestion to fully governed production deployment, the platform operationalises enterprise AI at scale.
