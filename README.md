@@ -1,14 +1,14 @@
-# 🤖 AutoRAG Architect — 9-Agent Autonomous RAG Loop
+# 🤖 AutoRAG Architect — Self-Improving AI Document Search Platform
 
-**Project Leads**: Mahesh Kumar, Bhavesh Patel
+**Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Mentor**: Vikas Kumar | **Guide**: Sudhanshu Kumar, Euron Consulting
-**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 25-May-2026 (infra complete)
+**Version**: v3.0 | **Status**: Active | **Last Updated**: 26-May-2026
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green?logo=fastapi)
 ![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)
 ![LangGraph](https://img.shields.io/badge/LangGraph-0.1+-orange)
-![Supabase](https://img.shields.io/badge/Supabase-Vector%20%2B%20DB%20%2B%20Storage-3ECF8E?logo=supabase)
+![Supabase](https://img.shields.io/badge/Supabase-Database%20%2B%20Vector%20%2B%20Storage-3ECF8E?logo=supabase)
 ![AWS ECS](https://img.shields.io/badge/AWS-ECS_Fargate-yellow?logo=amazon-aws)
 ![GitHub Actions](https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF?logo=github-actions)
 
@@ -17,264 +17,474 @@
 ## 📋 Table of Contents
 
 1. [What Is This Project?](#1-what-is-this-project)
-2. [How It Works — The 9-Agent Loop](#2-how-it-works--the-9-agent-loop)
-3. [Tech Stack](#3-tech-stack)
-4. [Folder Structure](#4-folder-structure)
-5. [Before You Start — Prerequisites](#5-before-you-start--prerequisites)
-6. [Step-by-Step Setup Guide](#6-step-by-step-setup-guide)
-7. [Running the Project](#7-running-the-project)
-8. [Verify Everything Works](#8-verify-everything-works)
-9. [Daily Developer Commands](#9-daily-developer-commands)
-10. [API Endpoints](#10-api-endpoints)
-11. [Deployment & Quality Gates](#11-deployment--quality-gates)
-12. [CI/CD Pipeline](#12-cicd-pipeline)
-13. [Environment Guide](#13-environment-guide)
-14. [Automation Wired In This Project](#14-automation-wired-in-this-project)
-15. [Key Governance Files](#15-key-governance-files)
-16. [Troubleshooting](#16-troubleshooting)
+2. [System Workflow — At a Glance](#2-system-workflow--at-a-glance)
+3. [Team Responsibilities](#3-team-responsibilities)
+4. [How It Works — The 9-Agent Loop](#4-how-it-works--the-9-agent-loop)
+5. [Technology Stack](#5-technology-stack)
+6. [Folder Structure — Where Everything Lives](#6-folder-structure--where-everything-lives)
+7. [Before You Start — What You Need](#7-before-you-start--what-you-need)
+8. [Step-by-Step Setup Guide](#8-step-by-step-setup-guide)
+9. [Starting the Project](#9-starting-the-project)
+10. [Verify Everything Is Working](#10-verify-everything-is-working)
+11. [Daily Developer Commands](#11-daily-developer-commands)
+12. [API Endpoints — The 14 URLs](#12-api-endpoints--the-14-urls)
+13. [Deployment & Quality Gates](#13-deployment--quality-gates)
+14. [CI/CD Pipeline — Automated Quality Control](#14-cicd-pipeline--automated-quality-control)
+15. [Environments — Local vs Dev vs Production](#15-environments--local-vs-dev-vs-production)
+16. [What Runs Automatically](#16-what-runs-automatically)
+17. [Key Project Files & Governance](#17-key-project-files--governance)
+18. [Troubleshooting Common Problems](#18-troubleshooting-common-problems)
 
 ---
 
 ## 1. What Is This Project?
 
-**AutoRAG Architect** is a platform that automatically builds, tests, fixes, and deploys AI-powered document search systems (called RAG pipelines).
+### The Simple Explanation
 
-### The Problem It Solves
+**AutoRAG Architect** is a platform that automatically builds, tests, fixes, and deploys AI-powered document search systems — with minimal human effort.
 
-When you build a RAG system (a system that lets AI answer questions from your documents), you normally spend weeks manually tweaking settings to make it accurate. AutoRAG Architect **automates that entire process** using 9 AI agents that work in a loop.
+Imagine you have thousands of company documents (PDFs, reports, manuals). You want an AI that can answer questions from those documents accurately. Building that AI system normally takes weeks of manual work. **AutoRAG Architect automates the entire process.**
 
-### In Plain English
+> 💡 **RAG** stands for **Retrieval-Augmented Generation** — it means the AI reads your documents first, then answers questions based on what it found. This makes it far more accurate than a generic AI that just guesses.
 
-> You upload documents → the system builds a search pipeline → tests how good it is → finds what's wrong → improves it → deploys it automatically. No manual tuning required.
+### The Business Value
 
-### What It Is NOT
+| Without AutoRAG | With AutoRAG |
+|----------------|-------------|
+| Engineers spend weeks manually tuning AI settings | System tunes itself automatically using 9 AI agents |
+| No visibility into why the AI gives wrong answers | Full audit trail + 5-category failure diagnosis |
+| Manual deployment with high risk of errors | Automated deployment with instant rollback safety |
+| No quality gate before going live | Hard score threshold — below 0.85 = blocked automatically |
+
+### What This System Is NOT
 
 | ❌ Not This | ✅ It Is This |
 |------------|--------------|
-| A general chatbot | An autonomous RAG pipeline builder |
-| A no-code tool | A production engineering platform |
-| A vector database UI | A self-improving AI evaluation system |
-| A replacement for MLflow | A system that uses MLflow for experiment tracking |
+| A general chatbot like ChatGPT | An autonomous RAG pipeline builder |
+| A no-code drag-and-drop tool | A production-grade engineering platform |
+| A replacement for Google or search engines | A question-answering system trained on YOUR documents |
+| A replacement for MLflow *(experiment tracking tool)* | A system that uses MLflow for experiment tracking |
 
 ---
 
-## 2. How It Works — The 9-Agent Loop
+## 2. System Workflow — At a Glance
 
-The system has **9 specialised AI agents** that run in sequence, forming a closed improvement loop:
+> 💡 This diagram shows the **end-to-end journey** — from uploading a document to a live AI system running in production. Each box is one stage; arrows show what happens next.
 
+```mermaid
+flowchart TD
+    A([👤 User uploads documents]) --> B[⚙️ Configurator\n6-step setup wizard]
+    B --> C[📥 Ingest Agent\nParse · Mask PII · Chunk · Index]
+    C --> D[🔍 Query Rewriter\nClarify vague questions]
+    D --> E[🏗️ Builder Agent\nEmbed text into vectors\nStore in Supabase Vector]
+    E --> F[✂️ Compressor Agent\nTrim content to fit AI memory]
+    F --> G[📊 Evaluator Agent\nScore: Recall + Quality + Faithfulness]
+
+    G --> H{Unified Score ≥ 0.85?}
+
+    H -- No --> I[🔬 Observer Agent\nWatch live quality & cost]
+    I --> J[🩺 Diagnoser Agent\nClassify root cause\n5 failure types]
+    J --> K[🛠️ Improver Agent\nGenerate better settings]
+    K --> C
+
+    H -- Yes --> L{Score 0.70–0.84?}
+    L -- Yes --> M([📧 Human Approval\nSendGrid + WhatsApp alert\nMahesh / Bhavesh])
+    M -- Approved --> N
+    M -- Rejected --> K
+    L -- No, ≥ 0.85 --> N[🚀 Deployer Agent\nBlue/Green deploy\nto AWS ECS Fargate]
+
+    N --> O([✅ Live in Production\n10-min canary window])
+    O --> P{Auto-rollback trigger?}
+    P -- Error > 1% or Latency > 3s --> Q([⏪ Instant Rollback\nPrevious version restored])
+    P -- All clear --> I
+
+    style A fill:#7C3AED,color:#fff
+    style O fill:#10B981,color:#fff
+    style Q fill:#EF4444,color:#fff
+    style H fill:#F97316,color:#fff
+    style L fill:#F97316,color:#fff
+    style M fill:#0A66C2,color:#fff
 ```
-  📄 Documents In
-       ↓
-  ┌─────────────┐    ┌───────────────┐    ┌─────────┐    ┌──────────────────┐
-  │ 1. Ingest   │ →  │ 2. Rewriter   │ →  │3. Build │ →  │ 4. Compressor    │
-  │ Upload docs │    │ Fix queries   │    │ Embed + │    │ Trim to fit LLM  │
-  │ Mask PII    │    │ for clarity   │    │ Index   │    │ token budget     │
-  └─────────────┘    └───────────────┘    └─────────┘    └──────────────────┘
-                                                                   ↓
-  ┌─────────┐    ┌──────────┐    ┌───────────┐    ┌──────────┐  ┌───────────┐
-  │9. Deploy│ ←  │8. Improve│ ←  │7. Diagnose│ ←  │6. Observe│← │5. Evaluate│
-  │Blue/Green   │ Tune      │    │ Find root │    │ Monitor  │  │ Score the │
-  │ECS deploy│  │ settings  │    │ cause     │    │ quality  │  │ pipeline  │
-  └─────────┘    └──────────┘    └───────────┘    └──────────┘  └───────────┘
-                                                                  ✅ if Score ≥ 0.85
-```
-
-**The loop never stops.** After deployment, the Observer keeps watching. If quality drops, Diagnoser + Improver kick in automatically.
 
 ---
 
-## 3. Tech Stack
+## 3. Team Responsibilities
+
+> 💡 29 engineers across 10 specialist teams. This diagram shows **who owns what** at a high level. Each team works on a specific layer of the system.
+
+```mermaid
+flowchart LR
+    subgraph Lead["🎯 Project Leadership"]
+        direction TB
+        L1["Mahesh Kumar\nProject Lead · Team 10\nPlatform · Deployment\nAudit Log"]
+        L2["Bhavesh Patel\nProject Co-Lead\nSprint Planning\nTask Coordination"]
+        L3["Vikas Kumar\nMentor\nTechnical Guidance"]
+    end
+
+    subgraph Infra["☁️ Infrastructure & Platform"]
+        direction TB
+        T1["Team 1 · Ashish Singh\nVPC · ECS Fargate\nIAM · Redis Orchestration"]
+    end
+
+    subgraph Agents["🤖 AI Agent Layer"]
+        direction TB
+        T4["Team 4 · Dandothkar\nLangGraph State Machine\nAgent Orchestration\nDB Checkpointing"]
+        T3["Team 3\nQuery Rewriter\nImprover Agent"]
+        T2["Team 2\n3-Layer Evaluator\nUnified Score · RAGAS\nAdversarial Testing"]
+    end
+
+    subgraph Data["📦 Data & Ingestion"]
+        direction TB
+        T5["Team 5 · Vikash Kumar\nDocument Ingestion\nBuilder Agent"]
+        T6["Team 6 · Sohail Sheikh\nSupabase Vector Tables\nHybrid Search Pipeline"]
+        T7["Team 7 · Santosh V\nPII Detection & Masking\nDocument Parsing"]
+        T8["Team 8 · Gopinadh\nChunking Strategies\nCohere Reranker\nCompressor Agent"]
+    end
+
+    subgraph Frontend["🖥️ Frontend & UX"]
+        direction TB
+        T9["Team 9 · Saurabh Kumar\nNext.js 14 Dashboard\nConfigurator UI\nReal-time Agent Maps"]
+    end
+
+    Lead --> Infra
+    Lead --> Agents
+    Lead --> Data
+    Lead --> Frontend
+    Infra --> Agents
+    Data --> Agents
+    Agents --> Frontend
+```
+
+---
+
+### Team Ownership at a Glance
+
+| Team | Lead | Owns |
+|------|------|------|
+| **Team 1** | Ashish Singh | VPC network, ECS containers, IAM permissions, Redis queue |
+| **Team 2** | TBD | Evaluator agent — Unified Score, RAGAS metrics, adversarial hallucination tests |
+| **Team 3** | TBD | Query Rewriter agent, Improver agent (generates better settings) |
+| **Team 4** | Dandothkar Manik Prabhu | LangGraph state machine, agent orchestration, database checkpointing |
+| **Team 5** | Vikash Kumar | Document ingestion pipeline, Builder agent (indexes documents) |
+| **Team 6** | Sohail Sheikh | Supabase Vector tables, hybrid search (dense + keyword), retrieval pipeline |
+| **Team 7** | Santosh V | PII detection & masking, document parsing (PDF, Word, HTML) |
+| **Team 8** | Gopinadh Bapatla | Chunking strategies, Cohere reranker, Compressor agent |
+| **Team 9** | Saurabh Kumar | Next.js dashboard, Configurator UI wizard, real-time charts |
+| **Team 10** | Mahesh Kumar | Platform coordination, deployment quality gates, immutable audit log |
+
+---
+
+### Project Timeline
+
+```mermaid
+gantt
+    title AutoRAG Architect — 7-Week Delivery Plan
+    dateFormat  YYYY-MM-DD
+    section Phase A · Foundation
+        Monorepo & Environment Setup     :done, a1, 2026-05-18, 7d
+        DB Schema & ORM Models           :done, a2, 2026-05-18, 10d
+        Backend API Shell & Routes       :active, a3, 2026-05-22, 10d
+        PII Masking & Document Parsing   :a4, 2026-05-25, 10d
+        Chunking & Embedding Pipeline    :a5, 2026-05-25, 14d
+    section Phase B · Orchestration
+        LangGraph State Machine          :b1, 2026-06-08, 7d
+        3-Layer Evaluator Agent          :b2, 2026-06-08, 10d
+        Hybrid Retrieval Pipeline        :b3, 2026-06-10, 7d
+        Configurator UI (6-step wizard)  :b4, 2026-06-08, 14d
+        Next.js Dashboard                :b5, 2026-06-10, 12d
+    section Phase C · Launch
+        ECS Fargate Production Deploy    :c1, 2026-06-22, 7d
+        Observability & Alerts           :c2, 2026-06-22, 7d
+        Security Hardening              :c3, 2026-06-25, 5d
+        End-to-End Testing & Launch      :c4, 2026-06-29, 7d
+```
+
+---
+
+## 4. How It Works — The 9-Agent Loop
+
+The system uses **9 specialised AI agents** — think of them as 9 expert workers, each responsible for one job, passing their work to the next. They form a closed loop that keeps improving over time.
+
+```
+  📄 Your Documents Come In
+         ↓
+  ┌──────────────┐     ┌─────────────────┐     ┌──────────────┐     ┌──────────────────┐
+  │  1. Ingest   │ →   │  2. Rewriter    │ →   │  3. Builder  │ →   │  4. Compressor   │
+  │              │     │                 │     │              │     │                  │
+  │ Upload docs  │     │ Rewrites vague  │     │ Converts     │     │ Trims content    │
+  │ Hide private │     │ user questions  │     │ docs to      │     │ to fit the AI's  │
+  │ information  │     │ to be clearer   │     │ searchable   │     │ memory limit     │
+  │ Split into   │     │ before search   │     │ format       │     │                  │
+  │ chunks*      │     │                 │     │ (embeddings*)│     │                  │
+  └──────────────┘     └─────────────────┘     └──────────────┘     └──────────────────┘
+                                                                              ↓
+  ┌──────────┐    ┌───────────┐    ┌────────────┐    ┌────────────┐    ┌────────────┐
+  │ 9. Deploy│ ←  │ 8. Improve│ ←  │7. Diagnose │ ←  │6. Observe  │ ←  │5. Evaluate │
+  │          │    │           │    │            │    │            │    │            │
+  │ Blue/    │    │ Generates │    │ Finds the  │    │ Watches    │    │ Scores the │
+  │ Green*   │    │ better    │    │ root cause │    │ live speed │    │ pipeline   │
+  │ deploy   │    │ settings  │    │ of failure │    │ cost and   │    │ for quality│
+  │ to AWS   │    │ to try    │    │ (5 types)  │    │ quality    │    │ accuracy   │
+  └──────────┘    └───────────┘    └────────────┘    └────────────┘    └────────────┘
+                                                                        ✅ Score ≥ 0.85
+                                                                        → proceeds to deploy
+                                                                        🚫 Score < 0.85
+                                                                        → loop continues
+```
+
+> 📖 **Glossary for this diagram:**
+> - **Chunks** — Large documents are split into smaller pieces (like paragraphs) so the AI can search them more precisely
+> - **Embeddings** — Text converted into numbers that capture its meaning. Similar sentences get similar numbers, enabling smart search
+> - **Blue/Green deploy** — Running two versions of the app simultaneously; traffic switches to the new one only after it passes quality checks. If something goes wrong, traffic instantly switches back
+
+**The loop never stops.** After a pipeline is deployed, Agent 6 (Observer) keeps watching it live. If quality drops, Agents 7 and 8 kick in automatically to diagnose and fix it.
+
+### The Configurator (Not an Agent)
+
+Before the loop begins, a user goes through a **6-step setup wizard** (called the Configurator) to tell the system what documents to use and what settings to start with. This is a web form — not an AI agent.
+
+---
+
+## 5. Technology Stack
+
+> 💡 **Why does the tech stack matter to a business manager?** The choices below determine reliability, cost, speed, and vendor lock-in. Each choice was made deliberately — see the [Architecture Decision Records](.claude/adr/) for the reasoning.
 
 ### Core Platform
 
-| What | Technology | Why |
-|------|-----------|-----|
-| **Backend API** | Python 3.11 + FastAPI + Uvicorn | Fast async API, full type safety |
-| **Agent Brain** | LangGraph + Redis | State-machine agents + async task queue |
-| **Frontend** | Next.js 14 + TypeScript + Tailwind CSS | Dark-mode dashboard, server components |
-| **IDE Extension** | VS Code Extension (TypeScript) | Developer productivity tool |
+| What It Does | Technology Used | Plain-English Explanation |
+|-------------|----------------|--------------------------|
+| **Backend API** | Python 3.11 + FastAPI | The engine that runs all 9 agents and exposes the 14 web endpoints |
+| **Agent Orchestration** | LangGraph + Redis | LangGraph = the flowchart that controls agent order and decisions. Redis = fast in-memory queue between agents |
+| **Frontend Dashboard** | Next.js 14 + TypeScript + Tailwind CSS | The web interface your team uses to monitor pipelines, scores, and deployments |
+| **Developer Tool** | VS Code Extension | Optional tool that lets engineers query the system from their code editor |
 
-### Data & Storage (All-in-One via Supabase)
+### Data & Storage — All via Supabase
 
-| What | Technology | Replaces |
-|------|-----------|---------|
-| **Relational DB** | Supabase PostgreSQL | AWS RDS |
-| **Vector Search** | Supabase Vector (pgvector) | Qdrant |
-| **File Storage** | Supabase Storage | Amazon S3 |
+> 💡 **Supabase** is a managed cloud platform that provides three services in one: a relational database, a vector search engine, and file storage. Using one platform instead of three AWS services reduces cost, complexity, and maintenance.
 
-> **Why Supabase?** One platform, one connection, one SDK. Eliminates three separate AWS services. See [ADR-005](.claude/adr/005-supabase.md).
+| What It Stores | Technology | What It Replaced |
+|---------------|-----------|-----------------|
+| **Pipeline configs, scores, audit logs** | Supabase PostgreSQL *(a structured database)* | AWS RDS *(separate managed database service)* |
+| **Document search index** | Supabase Vector / pgvector *(a vector search engine)* | Qdrant *(separate vector database service)* |
+| **Raw documents and files** | Supabase Storage *(cloud file storage)* | Amazon S3 *(separate file storage service)* |
 
 ### AI Models
 
-| What | Technology | Notes |
-|------|-----------|-------|
-| **Primary LLM** | Gemini Flash 3.5 | Main reasoning engine |
-| **LLM Fallback 1** | KiMi K2.6 | Auto-switches if Gemini fails |
-| **LLM Fallback 2** | Gemini 3.5 | Last resort |
-| **Embeddings** | Gemini Embedding 2 | Converts text to vectors |
-| **Reranking** | Cohere Rerank v3 → BGE-Reranker | Improves search results |
-| **PII Masking** | Custom PII Functions | Strips personal data before any LLM call |
+| Role | Technology | What Happens If It Fails |
+|------|-----------|--------------------------|
+| **Primary AI (answers questions)** | Gemini Flash 3.5 by Google | Automatically switches to KiMi K2.6 |
+| **Fallback AI #1** | KiMi K2.6 | Automatically switches to Gemini 3.5 |
+| **Fallback AI #2** | Gemini 3.5 | Last resort — alerts team |
+| **Text-to-numbers converter** | Gemini Embedding 2 | Only approved model — changing it requires a new database |
+| **Search result re-sorter** | Cohere Rerank v3 → BGE-Reranker | Improves accuracy of which document chunks are returned |
+| **Private data protector** | Custom PII Masking Functions | Strips names, emails, phone numbers before any AI sees the content |
 
-### Infrastructure & Ops
+> 💡 **PII** = Personally Identifiable Information. Examples: someone's name, email address, phone number, national ID. Our custom masking functions automatically detect and hide this before any document reaches an AI model.
 
-| What | Technology |
-|------|-----------|
-| Cloud | AWS ECS Fargate, ECR, ALB, WAF, Secrets Manager |
-| Infrastructure as Code | Terraform |
-| Monitoring | Prometheus + Grafana |
-| Experiment Tracking | MLflow |
-| Notifications | SendGrid + WhatsApp (Wati/Twilio) |
-| API Testing | Postman |
-| CI/CD | GitHub Actions (8-stage pipeline) |
+### Infrastructure & Operations
 
-### Dev Tooling
+| What | Technology | Plain-English Explanation |
+|------|-----------|--------------------------|
+| **Cloud hosting** | AWS ECS Fargate | Runs our application in containers on Amazon's cloud — no servers to manage |
+| **Container storage** | AWS ECR | Stores packaged versions of our application (like zip files for servers) |
+| **Traffic manager** | AWS ALB + WAF | Routes web requests to the right service; blocks malicious traffic |
+| **Secret storage** | AWS Secrets Manager | Stores API keys and passwords securely — never in code |
+| **Infrastructure as code** | Terraform | Describes all AWS resources in text files so the entire infrastructure can be rebuilt identically |
+| **Monitoring** | Prometheus + Grafana | Collects performance numbers + displays them as live dashboards |
+| **Experiment tracking** | MLflow | Records every AI experiment — what settings were tried, what scores resulted |
+| **Notifications** | SendGrid + WhatsApp (Wati/Twilio) | Sends email + WhatsApp alerts when human approval is needed |
+| **API testing** | Postman | Tool to manually test the 14 API endpoints |
+| **Automated pipeline** | GitHub Actions (8 stages) | Runs quality checks automatically on every code change |
 
-| Tool | Used For | What It Does |
+### Developer Quality Tools
+
+| Tool | Language | What It Does |
 |------|---------|-------------|
-| **Ruff** | Python | Lints + formats Python code (replaces Black + Flake8 + isort) |
-| **mypy** | Python | Checks Python types are correct — strict mode |
-| **pytest** | Python | Runs backend unit + integration tests |
-| **ESLint** | TypeScript | Lints frontend TypeScript/TSX code |
-| **Prettier** | TS + JSON + MD | Formats frontend files consistently |
-| **TypeScript** | Frontend | Strict type checking — no `any` types allowed |
-| **Turborepo** | Monorepo | Runs builds/lints across workspaces in parallel |
-| **Alembic** | Database | Manages PostgreSQL schema migrations |
-| **Playwright** | E2E Tests | Tests the full 14-endpoint API flow |
-| **pre-commit** | Git | Runs lint + drift check before every `git commit` |
+| **Ruff** | Python | Automatically finds and fixes code style issues |
+| **mypy** | Python | Checks that all data types are used correctly — catches bugs before runtime |
+| **pytest** | Python | Runs automated tests against the backend |
+| **ESLint** | TypeScript | Finds code quality issues in the frontend |
+| **Prettier** | TypeScript / JSON / Markdown | Automatically formats files consistently |
+| **Turborepo** | Monorepo | Runs build and lint tasks across frontend + extension in parallel |
+| **Alembic** | Database | Manages database schema changes safely *(like version control for table structures)* |
+| **Playwright** | End-to-End tests | Simulates a real user going through all 14 API endpoints |
+| **pre-commit** | Git | Runs quality checks automatically before any code is committed |
 
 ---
 
-## 4. Folder Structure
+## 6. Folder Structure — Where Everything Lives
+
+> 💡 This is the map of the project. Every file has a home — nothing is placed at random.
 
 ```
-PROJECT-6-AutoRAG-Architect/        ← repo root
+PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │
-├── 📁 .claude/                     ← AI ENGINEERING OPERATING SYSTEM
-│   ├── CLAUDE.md                   ← Master rules (AI agents read this first)
-│   ├── PLAN.md                     ← 7-week roadmap + 29-person team plan
-│   ├── TASKS.md                    ← Sprint tasks with acceptance criteria
-│   ├── MEMORY.md                   ← Frozen contracts + lessons learned
-│   ├── adr/                        ← Why we made key technology decisions
-│   ├── rules/                      ← 17 numbered coding standards
-│   ├── specs/                      ← Deep technical specifications
-│   │   └── agents/                 ← Interface contracts for each of the 9 agents
-│   ├── prompts/                    ← Prompts for code review, debug, refactor
-│   ├── hooks/                      ← Auto-lint + auto-memory after every edit
-│   └── skills/                     ← Reusable task playbooks
+├── 📁 .claude/                        ← AI ENGINEERING OPERATING SYSTEM
+│   │                                    (AI coding assistants read this before writing any code)
+│   ├── CLAUDE.md                      ← Master rules — 17 coding standards, forbidden patterns
+│   ├── PLAN.md                        ← 7-week roadmap + 29-person team assignments
+│   ├── TASKS.md                       ← Sprint task board — task IDs + acceptance criteria
+│   ├── MEMORY.md                      ← Frozen contracts, lessons learned, anti-patterns
+│   ├── adr/                           ← Architecture Decision Records — WHY we chose each technology
+│   ├── rules/                         ← 17 numbered coding policies (one file each)
+│   ├── specs/                         ← Deep technical specifications (database, API, agents)
+│   │   └── agents/                    ← Interface contracts for each of the 9 agents
+│   ├── prompts/                       ← AI prompts for code review, debugging, refactoring
+│   ├── hooks/                         ← Scripts that run automatically after every file edit
+│   └── skills/                        ← Reusable task playbooks for common engineering tasks
 │
 ├── 📁 .github/
 │   └── workflows/
-│       ├── lint.yml                ← Stage 1–3: ruff + mypy + ESLint (every push/PR)
-│       ├── test.yml                ← Stage 2–3: pytest backend + Vitest frontend
-│       ├── security.yml            ← gitleaks + bandit SAST + pip-audit + npm audit (daily + every push)
-│       ├── deploy.yml              ← Stages 4–8: Docker → ECR → ECS staging → smoke → prod
-│       └── infra.yml               ← Terraform fmt + validate + plan (infra/** changes only)
+│       ├── lint.yml                   ← Stage 1: Code style check (runs on every push)
+│       ├── test.yml                   ← Stage 2–3: Automated tests (backend + frontend)
+│       ├── security.yml               ← Security scan for secrets + vulnerabilities (daily)
+│       ├── deploy.yml                 ← Stages 4–8: Build → test → deploy to AWS
+│       └── infra.yml                  ← Infrastructure validation (only when infra/ changes)
 │
-├── 📁 backend/                     ← PYTHON FASTAPI + LANGGRAPH
+├── 📁 backend/                        ← PYTHON BACKEND (FastAPI + LangGraph)
 │   ├── app/
-│   │   ├── main.py                 ← FastAPI entry point
-│   │   ├── routes/                 ← 14 API endpoint handlers (thin — no logic here)
-│   │   ├── services/               ← All business logic lives here
-│   │   ├── repositories/           ← All database access lives here
-│   │   └── agents/                 ← 9 LangGraph agent node functions
+│   │   ├── main.py                    ← Entry point — starts the FastAPI application
+│   │   ├── core/                      ← Config, security, shared utilities
+│   │   ├── routes/                    ← The 14 API endpoints (receive requests only — no logic)
+│   │   ├── services/                  ← All business logic lives here
+│   │   ├── repositories/              ← All database read/write operations live here
+│   │   ├── models/                    ← Database table definitions (9 tables)
+│   │   ├── db/                        ← Database connection and session management
+│   │   ├── graph/                     ← LangGraph agent node functions (the 9 agents)
+│   │   ├── chunkers/                  ← Document splitting strategies (semantic, hierarchical, late)
+│   │   ├── retrieval/                 ← Search pipeline (dense → hybrid → rerank → HyDE)
+│   │   ├── guardrails/                ← Safety checks (PII, injection, hallucination detection)
+│   │   └── schemas/                   ← Request/response data shapes (Pydantic models)
+│   ├── migrations/                    ← Alembic database migration files
+│   │   └── versions/                  ← 0001_base → 0002_schema → 0003_indexes → 0004_trigger
 │   ├── tests/
+│   │   ├── unit/                      ← Fast tests with no database required
+│   │   ├── integration/               ← Real database + real API tests
 │   │   └── fixtures/
-│   │       └── adversarial_qa.json ← 10-question hallucination benchmark (sealed)
-│   ├── requirements.txt            ← Runtime Python packages
-│   ├── requirements-dev.txt        ← Dev + test packages (ruff, mypy, pytest)
-│   └── pyproject.toml              ← Config for ruff, mypy, pytest
+│   │       └── adversarial_qa.json    ← 10 unanswerable questions — hallucination benchmark (sealed)
+│   ├── alembic.ini                    ← Database migration configuration
+│   ├── pyproject.toml                 ← Python project config (ruff, mypy, pytest settings)
+│   └── .env.example                   ← Template showing every required environment variable
 │
-├── 📁 frontend/                    ← NEXT.JS 14 DASHBOARD
-│   ├── app/                        ← App Router pages
-│   ├── components/                 ← Reusable UI components (shadcn/ui)
-│   ├── features/                   ← Feature modules (pipeline, eval, deploy)
-│   ├── hooks/                      ← Custom React hooks
-│   ├── services/                   ← API client functions
-│   └── package.json
+├── 📁 frontend/                       ← WEB DASHBOARD (Next.js 14)
+│   ├── app/                           ← Pages (pipelines, evaluate, experiments, audit log, settings)
+│   ├── components/                    ← Reusable UI pieces (cards, charts, tables, navigation)
+│   ├── features/                      ← Feature modules (pipeline, evaluation, deployment)
+│   ├── hooks/                         ← React hooks for fetching data and managing state
+│   ├── services/                      ← API client functions (how frontend talks to backend)
+│   ├── types/                         ← TypeScript type definitions
+│   └── tests/                         ← Frontend unit and component tests
 │
-├── 📁 infra/                       ← TERRAFORM (AWS INFRASTRUCTURE)
-│   ├── bootstrap/                  ← One-time setup: Secrets Manager + provider versions
-│   ├── environments/               ← dev.tfvars.example + staging.tfvars.example
-│   ├── ci/                         ← Blue/Green ECS deploy reference config
-│   └── modules/                    ← VPC · ECS Fargate · ECR · ALB · IAM Core
-│                                      rds/ and s3_buckets/ are legacy stubs (replaced by Supabase)
+├── 📁 vscode-extension/               ← DEVELOPER TOOL (VS Code Extension)
+│   │                                    Lets engineers query pipelines from their code editor
+│   └── src/                           ← Extension source code (TypeScript)
 │
-├── 📁 architecture/                ← HUMAN-READABLE ARCHITECTURE ENTRY POINT (links into .claude/)
-│   ├── README.md                   ← Navigation index for leads + reviewers
-│   └── adr-index.md                ← All 5 ADRs summarized with decision + rationale
+├── 📁 infra/                          ← AWS INFRASTRUCTURE AS CODE (Terraform)
+│   ├── bootstrap/                     ← One-time setup: AWS Secrets Manager + provider config
+│   ├── modules/
+│   │   ├── vpc/                       ← Virtual Private Cloud — isolated network on AWS
+│   │   ├── ecr/                       ← Container image registry (stores packaged app versions)
+│   │   ├── alb/                       ← Load balancer — distributes web traffic
+│   │   ├── iam_core/                  ← Permissions — what the app is allowed to do on AWS
+│   │   ├── ecs_fargate/               ← Serverless container hosting — runs the application
+│   │   ├── rds/                       ← ⚠️ Legacy stub — replaced by Supabase PostgreSQL
+│   │   └── s3_buckets/                ← ⚠️ Legacy stub — replaced by Supabase Storage
+│   ├── environments/
+│   │   ├── dev.tfvars.example         ← Dev environment configuration template
+│   │   └── staging.tfvars.example     ← Staging environment configuration template
+│   └── ci/                            ← Blue/Green ECS deployment reference configuration
 │
-├── 📁 security/                    ← SECURITY SCANNING CONFIGS
-│   ├── README.md                   ← Tool guide + local run commands
-│   ├── .gitleaks.toml              ← Secret scanning (Supabase keys, AWS creds, private keys)
-│   ├── bandit.yaml                 ← Python SAST (eval, exec, SQL injection, hardcoded passwords)
-│   └── dependency-policy.md        ← Package addition rules (CVE thresholds, approved licenses)
+├── 📁 observability/                  ← MONITORING & ALERTING
+│   ├── prometheus/                    ← Collects performance numbers from the application
+│   ├── grafana/dashboards/            ← Visual dashboards (error rates, latency, scores)
+│   ├── alerts/                        ← Alert rules (fires when error rate > 1%, latency > 3s)
+│   └── slo/                           ← Service Level Objectives — target uptime and performance
 │
-├── 📁 vscode-extension/            ← VS CODE DEVELOPER EXTENSION
-├── 📁 scripts/                     ← Setup + utility scripts
-│   ├── dev-setup.sh                ← First-time setup (Mac/Linux)
-│   ├── dev-setup.ps1               ← First-time setup (Windows)
-│   ├── check-stack-sync.sh         ← Drift checker — finds stale tech refs
-│   └── check-stack-sync.ps1        ← Same for Windows
-├── 📁 project_docs/                ← PRD, Architecture, HLD, LLD documents
-├── 📁 mydocs/                      ← Team onboarding guides + presentations
+├── 📁 security/                       ← SECURITY SCANNING CONFIGURATION
+│   ├── README.md                      ← Security tool guide + local run instructions
+│   ├── .gitleaks.toml                 ← Scans for accidentally committed passwords and API keys
+│   ├── bandit.yaml                    ← Python code security scanner (SQL injection, eval() usage)
+│   ├── dependency-policy.md           ← Rules for adding new packages (CVE thresholds, licenses)
+│   └── guardrails/                    ← AI safety governance (policies + test datasets)
+│       ├── policies/                  ← PII policy, hallucination policy, compliance policy
+│       └── test-datasets/             ← Adversarial questions + jailbreak prompt test sets
 │
-├── 📄 README.md                    ← You are here
-├── 📄 PROJECT_TREE.md              ← Full annotated file tree
-├── 📄 docker-compose.yml           ← Local: PostgreSQL + Redis
-├── 📄 Makefile                     ← Shortcuts: make lint / test / format
-├── 📄 package.json                 ← npm workspace root
-├── 📄 turbo.json                   ← Turborepo pipeline config
-├── 📄 .prettierrc                  ← Prettier formatting rules
-├── 📄 .gitignore                   ← Blocks .env, node_modules, __pycache__
-├── 📄 .gitattributes               ← Line-ending normalization
-└── 📄 .pre-commit-config.yaml      ← Git pre-commit hooks (lint + drift check)
+├── 📁 architecture/                   ← HUMAN-READABLE ARCHITECTURE DOCS
+│   ├── README.md                      ← Navigation index for leads and reviewers
+│   └── adr-index.md                   ← All 5 technology decisions summarised
+│
+├── 📁 scripts/                        ← UTILITY SCRIPTS
+│   ├── dev-setup.sh                   ← First-time setup script (Mac/Linux)
+│   ├── dev-setup.ps1                  ← First-time setup script (Windows)
+│   ├── check-stack-sync.sh            ← Detects stale/wrong technology references in code
+│   └── check-stack-sync.ps1           ← Same for Windows
+│
+├── 📁 project_docs/                   ← FORMAL PROJECT DOCUMENTS
+│   │                                    BRD, PRD, Architecture docs, team briefings
+│   └── TEAM_BRIEFING.md               ← Summary doc for new team members
+│
+├── 📄 README.md                       ← You are here
+├── 📄 ONBOARDING.md                   ← New team member start here (Day 1 reading order)
+├── 📄 PROJECT_TREE.md                 ← Full annotated file tree with descriptions
+├── 📄 docker-compose.yml              ← Starts local PostgreSQL + Redis for development
+├── 📄 Makefile                        ← Shortcut commands: make lint / make test / make format
+├── 📄 package.json                    ← Node.js workspace root (manages frontend + extension)
+├── 📄 turbo.json                      ← Turborepo config — runs tasks in parallel across workspaces
+├── 📄 .prettierrc                     ← Code formatting rules for TypeScript/JSON/Markdown
+├── 📄 .gitignore                      ← Files Git will never commit (.env, node_modules, __pycache__)
+├── 📄 .gitattributes                  ← Ensures consistent line endings across Windows/Mac/Linux
+└── 📄 .pre-commit-config.yaml         ← Hooks that run automatically before every git commit
 ```
 
 ---
 
-## 5. Before You Start — Prerequisites
+## 7. Before You Start — What You Need
 
-You need these tools installed on your machine **before** setting up the project.
+You need these tools installed **before** running any setup commands.
+
+> 💡 **What is a terminal?** On Mac: search for "Terminal" in Spotlight. On Windows: search for "PowerShell" in the Start menu.
 
 ### Required Tools
 
-| Tool | Minimum Version | Check Command | Download |
-|------|----------------|---------------|---------|
-| **Python** | 3.11+ | `python --version` | [python.org](https://python.org) |
-| **uv** | latest | `uv --version` | [docs.astral.sh/uv](https://docs.astral.sh/uv) |
-| **Node.js** | 20+ | `node --version` | [nodejs.org](https://nodejs.org) |
-| **npm** | 10+ | `npm --version` | Comes with Node.js |
-| **Docker Desktop** | latest | `docker --version` | [docker.com](https://docker.com) |
-| **Git** | 2.40+ | `git --version` | [git-scm.com](https://git-scm.com) |
+| Tool | Minimum Version | How to Check | Where to Download |
+|------|----------------|-------------|------------------|
+| **Python** *(programming language)* | 3.11 or higher | `python --version` | [python.org](https://python.org) |
+| **uv** *(Python package installer)* | Latest | `uv --version` | [astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/) |
+| **Node.js** *(JavaScript runtime)* | 20 or higher | `node --version` | [nodejs.org](https://nodejs.org/en/download) |
+| **npm** *(Node package manager)* | 10 or higher | `npm --version` | Installed automatically with Node.js |
+| **Docker Desktop** *(container engine)* | Latest | `docker --version` | [docker.com/get-started](https://www.docker.com/get-started/) |
+| **Git** *(version control)* | 2.40 or higher | `git --version` | [git-scm.com](https://git-scm.com/downloads) |
 
-### You Also Need Accounts At
+### Online Accounts You Need
 
-| Service | What For | Cost |
-|---------|---------|------|
-| [Supabase](https://supabase.com) | Database + Vector + File Storage | Free tier available |
-| [Google AI Studio](https://aistudio.google.com) | Gemini API key | Free tier available |
-| [Cohere](https://cohere.com) | Reranking API key | Free trial available |
+| Service | What It Provides | Cost |
+|---------|----------------|------|
+| [Supabase](https://supabase.com) | Database + vector search + file storage | Free tier available |
+| [Google AI Studio](https://aistudio.google.com) | Gemini API key (the AI model) | Free tier available |
+| [Cohere](https://cohere.com) | Reranking API key (improves search accuracy) | Free trial available |
 
 ### Verify Your Setup
 
-Run these in your terminal to confirm everything is installed:
+Paste these into your terminal — each should print a version number, not an error:
 
 ```bash
-python --version    # should say: Python 3.11.x
-uv --version        # should say: uv 0.x.x
-node --version      # should say: v20.x.x or higher
-npm --version       # should say: 10.x.x or higher
-docker --version    # should say: Docker version 24.x or higher
-git --version       # should say: git version 2.40.x or higher
+python --version    # Expected: Python 3.11.x
+uv --version        # Expected: uv 0.x.x
+node --version      # Expected: v20.x.x or higher
+npm --version       # Expected: 10.x.x or higher
+docker --version    # Expected: Docker version 24.x or higher
+git --version       # Expected: git version 2.40.x or higher
 ```
 
-> ⚠️ If any command fails, install that tool first before continuing.
+> ⚠️ If any command says "command not found", install that tool first before continuing.
 
 ---
 
-## 6. Step-by-Step Setup Guide
+## 8. Step-by-Step Setup Guide
 
-Follow these steps **in order**. Don't skip any.
+Follow these steps **in order**. Do not skip any step.
+
+---
 
 ### Step 1 — Get the Code
 
@@ -283,11 +493,14 @@ git clone https://github.com/your-org/autorag-architect.git
 cd autorag-architect
 ```
 
-> 💡 If you're a team member who already has access, you may be cloning from the internal repo URL shared by your team lead.
+> 💡 `git clone` downloads a full copy of the project to your machine. `cd` moves your terminal into that folder.
+> If you're an internal team member, use the repo URL shared by your lead instead.
 
 ---
 
 ### Step 2 — Create Your Environment File
+
+> 💡 An **environment file** (`.env`) is a private text file that holds secret values like API keys. It is never committed to Git — it stays only on your machine.
 
 ```bash
 # Mac / Linux
@@ -297,31 +510,36 @@ cp .env.example .env
 Copy-Item .env.example .env
 ```
 
-Now open the `.env` file in your editor and fill in the values:
+Open the new `.env` file in any text editor and fill in the values:
 
 ```env
-# ── AI Providers ─────────────────────────────────────────────
-GEMINI_API_KEY=your-gemini-api-key-here
-KIMI_API_KEY=your-kimi-api-key-here
-COHERE_API_KEY=your-cohere-api-key-here
+# ── AI Model Keys ───────────────────────────────────────────────
+# Get your Gemini key from: https://aistudio.google.com/apikey
+GEMINI_API_KEY=paste-your-gemini-key-here
 
-# ── Supabase (Database + Vector Search + File Storage) ───────
-# Get these from: https://supabase.com → your project → Settings → API
+# Get your KiMi key from: https://platform.moonshot.cn
+KIMI_API_KEY=paste-your-kimi-key-here
+
+# Get your Cohere key from: https://dashboard.cohere.com/api-keys
+COHERE_API_KEY=paste-your-cohere-key-here
+
+# ── Supabase (Database + Search + Storage) ──────────────────────
+# Get these from: supabase.com → your project → Settings → API
 SUPABASE_URL=https://your-project-id.supabase.co
-SUPABASE_KEY=your-anon-or-service-role-key
+SUPABASE_KEY=your-anon-public-key-here
 SUPABASE_DB_URL=postgresql://postgres:your-password@db.your-project-id.supabase.co:5432/postgres
 
-# ── Local Database (Docker — only for local development) ─────
+# ── Local Database (only for your laptop — uses Docker) ─────────
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/autorag
 
-# ── Cache & Task Queue ────────────────────────────────────────
+# ── Cache & Task Queue ───────────────────────────────────────────
 REDIS_URL=redis://localhost:6379
 
-# ── Safety Flags ─────────────────────────────────────────────
-PII_MASKING_ENABLED=false       # Keep false for local dev
-UNIFIED_SCORE_GATE=0.70         # 0.85 required for staging/production
+# ── Safety Settings ──────────────────────────────────────────────
+PII_MASKING_ENABLED=false       # Set to true in staging and production
+UNIFIED_SCORE_GATE=0.70         # Must be 0.85 in staging and production
 
-# ── Optional (not needed for local dev) ──────────────────────
+# ── Optional (leave blank for local development) ─────────────────
 SENDGRID_API_KEY=
 TWILIO_ACCOUNT_SID=
 TWILIO_AUTH_TOKEN=
@@ -329,30 +547,33 @@ WATI_API_KEY=
 MLFLOW_TRACKING_URI=http://localhost:5000
 ```
 
-> 🔑 **Where do I get the Supabase values?**
-> 1. Go to [supabase.com](https://supabase.com) and create a free project
-> 2. Go to **Project Settings → API**
-> 3. Copy the **Project URL** (that's your `SUPABASE_URL`)
-> 4. Copy the **`anon` public key** (that's your `SUPABASE_KEY`)
-> 5. Go to **Project Settings → Database** → copy the connection string (that's `SUPABASE_DB_URL`)
+> 🔑 **How to get your Supabase values:**
+> 1. Go to [supabase.com](https://supabase.com) and sign in (or create a free account)
+> 2. Create a new project
+> 3. Go to **Project Settings → API**
+> 4. Copy **Project URL** → paste as `SUPABASE_URL`
+> 5. Copy **anon / public** key → paste as `SUPABASE_KEY`
+> 6. Go to **Project Settings → Database** → copy the connection string → paste as `SUPABASE_DB_URL`
 
 ---
 
 ### Step 3 — Start Local Infrastructure
 
-This starts PostgreSQL and Redis on your machine using Docker:
+> 💡 **Infrastructure** here means a local database (PostgreSQL) and a local message queue (Redis) running on your machine via Docker. These are used only for development — not connected to production.
 
 ```bash
 docker compose up -d
 ```
 
-Check they started successfully:
+> The `-d` flag means "run in the background" so your terminal stays free.
+
+Verify they started successfully:
 
 ```bash
 docker compose ps
 ```
 
-You should see something like:
+You should see:
 
 ```
 NAME              STATUS
@@ -360,80 +581,89 @@ autorag-postgres  running (healthy)
 autorag-redis     running (healthy)
 ```
 
-> ⚠️ If you see errors, make sure Docker Desktop is **running** on your machine first.
+> ⚠️ If you see an error like "Cannot connect to the Docker daemon", open **Docker Desktop** on your machine first, wait for it to fully start, then retry.
 
 ---
 
-### Step 4 — Install Backend Dependencies (Python)
+### Step 4 — Install Backend Dependencies
+
+> 💡 **Dependencies** are the external code libraries the project needs. `uv` is our Python package manager — it installs everything listed in `pyproject.toml` and creates an isolated virtual environment automatically.
 
 ```bash
 uv sync --all-groups
 ```
 
-This uses **uv** (the project's Python package manager) to install FastAPI, LangGraph, Supabase SDK, ruff, mypy, pytest, and all other backend packages into an auto-managed virtual environment.
+This installs FastAPI, LangGraph, the Supabase SDK, testing tools, linters, and everything else the backend needs.
 
-> 💡 **uv** handles the virtual environment for you — no `python -m venv` needed.
-> If you don't have uv yet:
+> 💡 **Don't have uv yet?** Install it first:
 > ```bash
 > # Mac / Linux
 > curl -LsSf https://astral.sh/uv/install.sh | sh
 >
-> # Windows (PowerShell)
+> # Windows (PowerShell — run as Administrator)
 > powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 > ```
 
 ---
 
-### Step 5 — Install Frontend Dependencies (Node.js)
+### Step 5 — Install Frontend Dependencies
 
-Run this from the **repo root** (not inside `frontend/`):
+> 💡 Run this from the **repo root folder** — not inside `frontend/`. The `npm install` command at root level installs packages for both the frontend dashboard and the VS Code extension at once.
 
 ```bash
 npm install
 ```
 
-This installs all packages for **both** the frontend dashboard and VS Code extension at once (npm workspaces handles this).
-
 ---
 
-### Step 6 — Run Database Migrations
+### Step 6 — Apply Database Migrations
 
-This creates all the database tables in your local PostgreSQL:
+> 💡 **Migrations** are versioned scripts that create or update database tables. Running `alembic upgrade head` applies all migrations in order — creating all 9 tables the system needs. Think of it like installing the database schema.
 
 ```bash
-cd backend && alembic upgrade head
+cd backend
+uv run alembic upgrade head
 ```
 
-> You should see output like: `Running upgrade ... -> abc123, create pipelines table`
+You should see output like:
+
+```
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, Enable pgcrypto and pgvector extensions
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, Create all 9 core tables
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, Create all secondary indexes
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, Create audit_log INSERT ONLY trigger
+```
 
 ---
 
-### Step 7 — Install Pre-commit Hooks (Optional but Recommended)
+### Step 7 — Install Git Commit Hooks *(Recommended)*
 
-This makes your git commits automatically check for code quality issues:
+> 💡 **Pre-commit hooks** are scripts that run automatically every time you type `git commit`. They catch common mistakes (style issues, stale references, accidentally committed secrets) before the code is saved. One-time setup per developer.
 
 ```bash
 uv run pre-commit install
 ```
 
 After this, every `git commit` will automatically:
-- Run ruff (Python linting)
-- Check for stale technology references
-- Check for merge conflicts and private keys
+- Lint your Python code with Ruff
+- Check for stale technology references (old tool names that shouldn't be in the codebase)
+- Check for merge conflict markers and accidentally committed secrets
 
 ---
 
-## 7. Running the Project
+## 9. Starting the Project
 
-Open **3 separate terminal windows** and run one command in each:
+Open **3 separate terminal windows** and run one command in each.
 
-### Terminal 1 — Local Infrastructure
+---
+
+### Terminal 1 — Local Database & Cache
 
 ```bash
 docker compose up -d
 ```
 
-> Run this once. Keep Docker running in the background.
+> Run once. Keeps PostgreSQL + Redis running in the background.
 
 ---
 
@@ -443,6 +673,8 @@ docker compose up -d
 cd backend
 uv run uvicorn app.main:app --reload
 ```
+
+> `--reload` means the server automatically restarts when you save a file — no manual restart needed during development.
 
 You should see:
 
@@ -463,128 +695,135 @@ You should see:
 
 ```
 ▲ Next.js 14.x.x
-- Local: http://localhost:3000
-- Ready in 2.1s
+  ✓ Ready in 2.1s
+  - Local: http://localhost:3000
 ```
 
 ---
 
-## 8. Verify Everything Works
+## 10. Verify Everything Is Working
 
 Once all three terminals are running, open these URLs in your browser:
 
-| URL | What You Should See | Status |
-|-----|---------------------|--------|
-| [http://localhost:3000](http://localhost:3000) | AutoRAG dashboard UI | ✅ Frontend working |
-| [http://localhost:8000/health](http://localhost:8000/health) | `{"status": "ok"}` | ✅ Backend working |
-| [http://localhost:8000/docs](http://localhost:8000/docs) | Swagger API documentation | ✅ API docs working |
-| [https://app.supabase.com](https://app.supabase.com) | Your project dashboard | ✅ Supabase connected |
+| URL | What You Should See | What It Confirms |
+|-----|--------------------|--------------------|
+| [http://localhost:3000](http://localhost:3000) | AutoRAG dashboard (dark theme) | ✅ Frontend is working |
+| [http://localhost:8000/health](http://localhost:8000/health) | `{"status": "ok", "version": "3.0"}` | ✅ Backend is working |
+| [http://localhost:8000/docs](http://localhost:8000/docs) | Interactive Swagger API documentation | ✅ API docs are live |
+| [https://app.supabase.com](https://app.supabase.com) | Your Supabase project dashboard | ✅ Database is connected |
 
-> 🎉 If all four open correctly, your setup is complete!
+> 🎉 All four working? Your setup is complete. You're ready to start development.
 
 ---
 
-## 9. Daily Developer Commands
+## 11. Daily Developer Commands
 
-These are the commands you'll use every day while working on this project.
+These are the commands you'll use regularly while working on the project.
 
-### Code Quality
+### Code Quality Checks
 
 ```bash
-make lint          # Check Python + TypeScript for errors
-make format        # Auto-fix formatting in Python + TypeScript
-make typecheck     # Check Python types (mypy) + TypeScript types (tsc)
-make sync-check    # Check for stale tech references (Qdrant, Presidio, etc.)
+make lint          # Check Python + TypeScript for errors and style issues
+make format        # Auto-fix formatting across Python + TypeScript
+make typecheck     # Verify all data types are used correctly (catches bugs early)
+make sync-check    # Scan for stale technology references (old tool names)
 ```
 
-### Testing
+### Running Tests
 
 ```bash
 make test          # Run all backend tests (pytest)
 ```
 
-### Working with Individual Parts
+### Working With Individual Parts
 
 ```bash
-# ── Backend (Python) ─────────────────────────────
-uv run ruff check backend/app       # lint only
-uv run ruff format backend/         # format only
-uv run mypy backend/app             # type check only
-uv run pytest -q                    # run tests
+# ── Backend (Python) ──────────────────────────────────────────────────
+uv run ruff check backend/app          # Check Python code style
+uv run ruff format backend/            # Auto-fix Python formatting
+uv run mypy backend/app                # Check Python types
+uv run pytest -q                       # Run backend tests (quiet output)
+uv run pytest -v tests/unit/           # Run only unit tests (verbose)
+uv run pytest -v tests/integration/   # Run only integration tests
 
-# ── Frontend (TypeScript) ────────────────────────
-npm run lint --workspace=frontend       # ESLint
-npm run format --workspace=frontend     # Prettier
-npm run typecheck --workspace=frontend  # tsc
-npm run build --workspace=frontend      # production build
+# ── Frontend (TypeScript) ─────────────────────────────────────────────
+npm run lint --workspace=frontend       # Check TypeScript/TSX code
+npm run format --workspace=frontend     # Auto-format frontend files
+npm run typecheck --workspace=frontend  # TypeScript type check
+npm run build --workspace=frontend      # Build for production (checks for errors)
 
-# ── Database Migrations ──────────────────────────
-cd backend && alembic upgrade head      # apply new migrations
-cd backend && alembic downgrade base    # roll back all (careful!)
-cd backend && alembic revision --autogenerate -m "your change"  # create new migration
+# ── Database ──────────────────────────────────────────────────────────
+cd backend
+uv run alembic upgrade head            # Apply any new database migrations
+uv run alembic downgrade base          # ⚠️ Roll back ALL migrations (destroys all tables)
+uv run alembic revision --autogenerate -m "describe your change"  # Create a new migration
 
-# ── Infrastructure ───────────────────────────────
-docker compose up -d        # start PostgreSQL + Redis
-docker compose down         # stop everything
-docker compose ps           # check status
-docker compose logs -f      # see logs
+# ── Local Infrastructure ──────────────────────────────────────────────
+docker compose up -d                   # Start PostgreSQL + Redis
+docker compose down                    # Stop PostgreSQL + Redis
+docker compose ps                      # Check status of local services
+docker compose logs -f                 # Watch live logs from local services
 ```
 
-### Git Workflow
+### Git Workflow — How to Submit Code
 
 ```bash
-git checkout -b feature/your-feature-name   # create a feature branch
-git add .
-git commit -m "feat: describe your change"  # pre-commit hooks run automatically
-git push origin feature/your-feature-name
-# then open a Pull Request to 'development' branch (NOT main)
+git checkout -b feature/your-feature-name     # Create a new branch for your work
+# ... make your changes ...
+git add .                                     # Stage your changes
+git commit -m "feat: describe what you did"   # Commit (pre-commit hooks run automatically)
+git push origin feature/your-feature-name     # Push to GitHub
+# Then open a Pull Request targeting the 'development' branch in GitHub
 ```
 
-> ⚠️ **Never push directly to `main`**. All code goes through `development` first.
+> ⚠️ **Never push directly to `main`**. All code must go through `development` first, then `testing`, then `main`. This ensures every change passes the full quality gate.
 
 ---
 
-## 10. API Endpoints
+## 12. API Endpoints — The 14 URLs
 
-The backend exposes **14 core REST endpoints**. All responses use this standard format:
+> 💡 An **API endpoint** is a URL that the frontend (or any other system) calls to make something happen. The backend exposes 14 of them, all starting with `/api/v1/`.
+
+All responses follow this standard format — every single endpoint, every time:
 
 ```json
 {
   "status": "success",
-  "data": { ... },
+  "data": { "...the actual result goes here..." },
   "error": null,
-  "request_id": "uuid-here"
+  "request_id": "a unique ID for this specific request"
 }
 ```
 
-All requests must include the header: `X-Trace-ID: your-trace-id`
+All requests must include this header: `X-Trace-ID: your-trace-id`
+> 💡 **X-Trace-ID** is a unique tag attached to every request so it can be tracked through all 9 agents end-to-end. Like a tracking number for a parcel.
 
 | # | Method | Endpoint | What It Does |
 |---|--------|----------|-------------|
-| 1 | `POST` | `/api/v1/configurator` | 6-step wizard → creates pipeline YAML config |
-| 2 | `POST` | `/api/v1/ingest` | Upload docs → OCR → PII mask → chunk → index |
-| 3 | `POST` | `/api/v1/pipelines` | Create or version a RAG pipeline |
-| 4 | `POST` | `/api/v1/evaluate` | Run 3-layer evaluation (Unified + RAGAS + Adversarial) |
-| 5 | `GET` | `/api/v1/score/{run_id}` | Get evaluation results + failure breakdown |
-| 6 | `POST` | `/api/v1/diagnose` | Classify failure into one of 5 root-cause types |
-| 7 | `POST` | `/api/v1/improve` | Generate 3+ better hyperparameter variants |
-| 8 | `POST` | `/api/v1/approve` | Submit approval decision (auto or human) |
-| 9 | `POST` | `/api/v1/deploy/{run_id}` | Blue/Green deploy to AWS ECS Fargate |
-| 10 | `POST` | `/api/v1/rollback` | Revert to previous ECS task version |
-| 11 | `GET` | `/api/v1/query` | Query the live RAG pipeline |
-| 12 | `GET` | `/api/v1/experiments` | List all runs + score history |
-| 13 | `GET` | `/api/v1/audit-log` | Read-only audit trail (INSERT-only — never modified) |
-| 14 | `GET` | `/api/v1/jobs/{job_id}` | Poll status of a long-running LangGraph job |
+| 1 | `POST` | `/api/v1/configurator` | 6-step setup wizard — collects settings and generates a pipeline configuration |
+| 2 | `POST` | `/api/v1/ingest` | Upload documents → extract text → hide private data → split into chunks → index for search |
+| 3 | `POST` | `/api/v1/pipelines` | Create a new pipeline or create a new version of an existing one |
+| 4 | `POST` | `/api/v1/evaluate` | Run the 3-layer quality check (Unified Score + RAGAS metrics + hallucination test) |
+| 5 | `GET` | `/api/v1/score/{run_id}` | Get the evaluation results and a breakdown of what failed and why |
+| 6 | `POST` | `/api/v1/diagnose` | Classify the failure into one of 5 root-cause categories |
+| 7 | `POST` | `/api/v1/improve` | Generate 3+ alternative pipeline configurations with different settings to try |
+| 8 | `POST` | `/api/v1/approve` | Submit a deployment decision — automatic (score passed) or manual (human reviewed) |
+| 9 | `POST` | `/api/v1/deploy/{run_id}` | Deploy the approved pipeline to AWS using Blue/Green strategy |
+| 10 | `POST` | `/api/v1/rollback` | Instantly revert to the previous deployment |
+| 11 | `GET` | `/api/v1/query` | Ask a question to the live deployed pipeline — returns an AI-generated answer |
+| 12 | `GET` | `/api/v1/experiments` | List all pipeline variants tried, with their scores and score improvements |
+| 13 | `GET` | `/api/v1/audit-log` | Read the immutable audit trail — every action ever taken, permanently recorded |
+| 14 | `GET` | `/api/v1/jobs/{job_id}` | Check the progress of a long-running background job (agent loops take time) |
 
-> 📬 **Postman collections** for all 14 endpoints are in `project_docs/` — import them to test the API interactively.
+> 📬 **Postman collections** for all 14 endpoints are in [`project_docs/`](project_docs/) — import them to test the API interactively without writing code.
 
 ---
 
-## 11. Deployment & Quality Gates
+## 13. Deployment & Quality Gates
 
 ### The Unified Score — How Deployment Decisions Are Made
 
-Before any pipeline can be deployed, it must pass a quality gate:
+> 💡 The **Unified Score** is a single number between 0 and 1 that summarises how well a pipeline performs. It is calculated by combining five measurements with different weights. A pipeline must score ≥ 0.85 to be deployed automatically.
 
 ```
 Unified Score = (0.25 × Recall@5)
@@ -594,249 +833,307 @@ Unified Score = (0.25 × Recall@5)
               − (0.05 × Cost Penalty)
 ```
 
-| Score | Decision | What Happens |
-|-------|---------|-------------|
-| **≥ 0.85** | ✅ Auto-deploy | Pipeline automatically promoted to production |
-| **0.70 – 0.84** | ⏳ Human approval needed | Mahesh / Bhavesh notified via SendGrid + WhatsApp to approve or reject |
-| **< 0.70** | 🚫 Hard block | Deployment blocked — Diagnoser + Improver loop triggered |
+> 📖 **What each component means:**
+> - **Recall@5** — Out of the top 5 document chunks retrieved, how many were actually relevant? Higher = better
+> - **Answer Quality** — Is the AI's answer clear, complete, and useful? Measured automatically
+> - **Faithfulness** — Does the answer stick strictly to what the documents say? Low faithfulness = the AI is making things up
+> - **Latency Penalty** — Is the response slow? Slow responses reduce the score
+> - **Cost Penalty** — Is each query expensive to run? High cost reduces the score
 
-> 🔴 **Hard rule**: If `Faithfulness < 0.5`, deployment is **always blocked** regardless of the total score. This prevents hallucinations from reaching production.
+| Score | What Happens |
+|-------|-------------|
+| **≥ 0.85** | ✅ **Auto-deploy** — Pipeline is automatically promoted to production |
+| **0.70 – 0.84** | ⏳ **Human approval required** — Mahesh / Bhavesh receive a notification via email + WhatsApp and must approve or reject |
+| **< 0.70** | 🚫 **Hard block** — Deployment is stopped; the Diagnoser + Improver loop runs automatically |
 
-### What Happens After Deployment
+> 🔴 **Non-negotiable safety rule:** If the **Faithfulness** score is below 0.5 — meaning the AI is hallucinating (making up information not in the documents) — deployment is **permanently blocked regardless of the total score**. This cannot be overridden by anyone.
 
-The system monitors the live pipeline for 10 minutes. If any of these thresholds are breached, it **automatically rolls back**:
+### After Deployment — Automatic Rollback
 
-- Error rate > 1%
-- 95th percentile response time > 3 seconds
-- Unified Score drops > 0.10
+The system monitors the live pipeline for **10 minutes** after every deployment (this is called the **canary window**). If any of these problems appear, it **automatically switches back to the previous version** with zero manual action:
+
+| Trigger | Threshold |
+|---------|----------|
+| Error rate | More than 1% of requests failing |
+| Response time | 95th percentile slower than 3 seconds |
+| Score drop | Unified Score drops more than 0.10 from baseline |
 
 ---
 
-## 12. CI/CD Pipeline
+## 14. CI/CD Pipeline — Automated Quality Control
 
-Every `git push` triggers an 8-stage automated pipeline:
+> 💡 **CI/CD** = Continuous Integration / Continuous Deployment. Every time code is pushed to GitHub, an automated pipeline runs 8 checks in sequence. Code cannot reach production without passing all of them.
 
 ```
-Push to GitHub
-      ↓
-Stage 1: Lint          → ruff + mypy + ESLint + Prettier + TypeScript check
-      ↓ (must pass)
-Stage 2: Unit Tests    → pytest (backend) + Vitest (frontend)
-      ↓ (must pass)
-Stage 3: Integration   → Real Supabase DB + Vector + Redis tests
-      ↓ (must pass, push only)
-Stage 4: Docker Build  → Build backend + frontend images → push to AWS ECR
-      ↓ (testing/main branch only)
-Stage 5: ECS Staging   → Deploy to staging environment
-      ↓
-Stage 6: Smoke Test    → /health check + API endpoint check on staging
-      ↓ (must pass)
-Stage 7: Approval Gate → Named reviewer must approve in GitHub
-      ↓ (main branch only)
-Stage 8: Production    → Blue/Green deploy to live ECS environment
+You push code to GitHub
+        ↓
+┌─────────────────────────────────────────────────────────────────────┐
+│ Stage 1: Lint                                                        │
+│   Ruff (Python) + mypy (Python types) + ESLint (TypeScript)         │
+│   + Prettier (formatting) + TypeScript check                         │
+│   → Must have zero errors to proceed                                 │
+└─────────────────────────────────────────────────────────────────────┘
+        ↓ (must pass)
+┌─────────────────────────────────────────────────────────────────────┐
+│ Stage 2: Unit Tests                                                  │
+│   pytest (backend) + Vitest (frontend)                               │
+│   → Tests individual functions in isolation                          │
+└─────────────────────────────────────────────────────────────────────┘
+        ↓ (must pass)
+┌─────────────────────────────────────────────────────────────────────┐
+│ Stage 3: Integration Tests                                           │
+│   Tests using real Supabase database + real vector search + Redis    │
+│   → Confirms the system works end-to-end, not just in isolation      │
+└─────────────────────────────────────────────────────────────────────┘
+        ↓ (must pass — push to testing/main only)
+┌─────────────────────────────────────────────────────────────────────┐
+│ Stage 4: Docker Build + ECR Push                                     │
+│   Builds backend + frontend Docker images → pushes to AWS ECR        │
+│   → Creates the deployable packaged version of the application       │
+└─────────────────────────────────────────────────────────────────────┘
+        ↓ (testing/main branch only)
+┌─────────────────────────────────────────────────────────────────────┐
+│ Stage 5: Deploy to Staging                                           │
+│   Automated deployment to the staging environment on AWS             │
+└─────────────────────────────────────────────────────────────────────┘
+        ↓
+┌─────────────────────────────────────────────────────────────────────┐
+│ Stage 6: Smoke Test                                                  │
+│   Hits /health endpoint + verifies all 14 API endpoints respond      │
+│   → Confirms staging deployment actually works                       │
+└─────────────────────────────────────────────────────────────────────┘
+        ↓ (must pass)
+┌─────────────────────────────────────────────────────────────────────┐
+│ Stage 7: Manual Approval Gate                                        │
+│   A named reviewer must click "Approve" in GitHub                    │
+│   → Human sign-off before anything reaches production                │
+└─────────────────────────────────────────────────────────────────────┘
+        ↓ (main branch only)
+┌─────────────────────────────────────────────────────────────────────┐
+│ Stage 8: Production Deploy                                           │
+│   Blue/Green deployment to live AWS ECS environment                  │
+│   → 10-minute canary window with auto-rollback watching              │
+└─────────────────────────────────────────────────────────────────────┘
 ```
 
-> 💡 **Which branch goes where?**
-> - `development` → runs Stages 1–3 (lint + test only)
-> - `testing` → runs Stages 1–6 (includes staging deploy + smoke test)
-> - `main` → runs all 8 stages including production deploy
+**Which branch triggers which stages:**
+
+| Branch | Stages That Run |
+|--------|----------------|
+| `development` | Stages 1–3 (lint + unit tests + integration) |
+| `testing` | Stages 1–6 (includes staging deploy + smoke test) |
+| `main` | All 8 stages including production deploy |
 
 ---
 
-## 13. Environment Guide
+## 15. Environments — Local vs Dev vs Production
 
-| Environment | When to Use | Database | LLM | PII Masking |
-|-------------|------------|---------|-----|------------|
-| **local** | Your laptop, daily dev | PostgreSQL (Docker) | Gemini 3.5 | Optional |
-| **dev** | Shared team integration | Supabase PostgreSQL (dev) | Gemini API (real) | Required |
-| **staging** | Pre-production testing | Supabase PostgreSQL (staging) | Gemini API (real) | Required |
-| **production** | Live system | Supabase PostgreSQL (production) | Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 | Required |
+> 💡 An **environment** is a separate copy of the system with its own database, settings, and level of strictness. This prevents development work from accidentally affecting real users.
 
-> 🔒 **Important rules:**
-> - Never use real customer data in `local` or `dev`
-> - Never commit `.env` files
-> - Production secrets live in AWS Secrets Manager — never in code
+| Environment | Who Uses It | Database | AI Model | PII Masking | Score Gate |
+|-------------|------------|---------|----------|-------------|-----------|
+| **local** | Individual developer on their laptop | PostgreSQL in Docker | Gemini 3.5 (last resort) | Optional | 0.70 |
+| **dev** | Shared team integration branch | Supabase (dev project) | Gemini API (real) | Required | 0.70 |
+| **staging** | Pre-production validation | Supabase (staging project) | Gemini API (real) | Required | 0.85 |
+| **production** | Live system used by real users | Supabase (production project) | Gemini Flash 3.5 → KiMi → Gemini 3.5 | Required | 0.85 |
+
+> 🔒 **Three rules that are never broken, regardless of urgency:**
+> 1. Real customer data is **never** used in `local` or `dev` environments
+> 2. `.env` files are **never** committed to Git
+> 3. Secrets (API keys, passwords) live **only** in AWS Secrets Manager in staging/production — never in code
 
 ---
 
-## 14. Automation Wired In This Project
+## 16. What Runs Automatically
 
-Here's what runs **automatically** without you doing anything:
+Here's everything the system does **without you having to do anything:**
 
-| Trigger | What Fires | What It Does |
-|---------|-----------|-------------|
-| You edit a file in Claude Code | `lint-on-edit.ps1` | Auto-lints and formats the changed file |
-| You edit a file in Claude Code | `auto-memory-log.ps1` | Logs the change to `.claude/SESSION_LOG.md` |
-| You run `git commit` | `check-stack-sync.sh` | Blocks commit if stale tech refs found (Qdrant, Presidio, etc.) |
-| You run `git commit` | `ruff` pre-commit hook | Auto-fixes Python lint errors |
-| You run `git commit` | `pre-commit-hooks` | Checks YAML, JSON, merge conflicts, private keys |
-| You push to GitHub | GitHub Actions (8 stages) | Full lint → test → build → deploy gate |
+| When | What Fires | What It Does |
+|------|-----------|-------------|
+| You save a file in Claude Code | `lint-on-edit.ps1` hook | Auto-lints and formats the changed file instantly |
+| You save a file in Claude Code | `auto-memory-log.ps1` hook | Logs the change to `.claude/SESSION_LOG.md` |
+| You type `git commit` | `check-stack-sync` pre-commit | Blocks the commit if banned/stale technology names are found in code |
+| You type `git commit` | `ruff` pre-commit | Auto-fixes Python code style issues |
+| You type `git commit` | `pre-commit-hooks` | Checks YAML syntax, JSON validity, merge conflict markers, private key patterns |
+| You push to GitHub | GitHub Actions (8 stages) | Runs the full lint → test → build → deploy quality gate automatically |
+| Every day at midnight | `security.yml` GitHub Action | Scans all dependencies for known security vulnerabilities |
 
-### To Activate Pre-commit Hooks (One-Time Per Developer)
+### One-Time Setup to Activate Commit Hooks
 
 ```bash
 uv run pre-commit install
 ```
 
-After this, every `git commit` automatically runs code quality checks.
+### Run the Drift Check Manually
 
-### To Run the Stack Drift Check Manually
+> 💡 The **drift check** scans all files for banned old-technology references — names of tools that were replaced in v3.0. If found in real code (not historical docs), it warns you. Prevents the wrong technology name sneaking back in.
 
 ```bash
 make sync-check
-# or:
-bash scripts/check-stack-sync.sh
-```
-
-This scans all files for banned old-stack terms (`Qdrant`, `Presidio`, `GPT-4o`, `pnpm`, etc.) and reports any found outside of the intentionally preserved historical documents.
-
----
-
-## 15. Key Governance Files
-
-This project uses a `.claude/` folder as an **AI Engineering Operating System**. AI coding agents (Claude Code, GitHub Copilot) read these files before generating any code.
-
-| File | What It Is | When to Read It |
-|------|-----------|----------------|
-| [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master rules — 17 coding standards, forbidden patterns, definitions of done | **Before writing any code** |
-| [.claude/PLAN.md](.claude/PLAN.md) | 7-week roadmap, team assignments, phase goals | At start of each week |
-| [.claude/TASKS.md](.claude/TASKS.md) | Sprint task board — your task IDs, acceptance criteria, status | Every day |
-| [.claude/MEMORY.md](.claude/MEMORY.md) | Frozen contracts, lessons learned, anti-patterns | When something feels unclear |
-| [.claude/specs/stack.md](.claude/specs/stack.md) | Complete tech stack with exact versions | When adding dependencies |
-| [.claude/specs/database.md](.claude/specs/database.md) | Database schema, table names, naming conventions | Before any DB work |
-| [.claude/specs/agents/](.claude/specs/agents/) | Interface contracts for each of the 9 agents | When building agent nodes |
-| [.claude/adr/](.claude/adr/) | Why major technology decisions were made | When you wonder "why are we using X?" |
-| [.claude/rules/coding-standards.md](.claude/rules/coding-standards.md) | Full 17-rule enforcement detail | Code review reference |
-| [architecture/README.md](architecture/README.md) | Human-readable architecture index (links into .claude/specs/) | Reviewing system design |
-| [security/README.md](security/README.md) | Security scanning tools + local run commands | Before any security work |
-
-### Source of Truth Hierarchy
-
-When files conflict, this order wins:
-
-```
-CLAUDE.md  >  adr/  >  rules/  >  specs/  >  docs/  >  PRD docs
+# or directly:
+bash scripts/check-stack-sync.sh    # Mac/Linux
+./scripts/check-stack-sync.ps1      # Windows
 ```
 
 ---
 
-## 16. Troubleshooting
+## 17. Key Project Files & Governance
 
-### 🔴 `docker compose up -d` fails
+> 💡 This project uses a `.claude/` folder as an **AI Engineering Operating System**. AI coding assistants (Claude Code, GitHub Copilot) are configured to read these files before generating any code — ensuring they follow project rules automatically.
 
-**Cause**: Docker Desktop is not running.
-**Fix**: Open Docker Desktop app on your machine, wait for it to start, then retry.
+| File or Folder | What It Is | When You Should Read It |
+|---------------|-----------|------------------------|
+| [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract — 17 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
+| [.claude/PLAN.md](.claude/PLAN.md) | 7-week roadmap, phase goals, 29-person team assignments | At the start of each week |
+| [.claude/TASKS.md](.claude/TASKS.md) | Sprint task board — your task ID, acceptance criteria, current status | Every day |
+| [.claude/MEMORY.md](.claude/MEMORY.md) | Frozen technical contracts, lessons learned, anti-patterns to avoid | When something feels unclear |
+| [.claude/specs/stack.md](.claude/specs/stack.md) | Complete technology stack with exact versions and rationale | Before adding any new dependency |
+| [.claude/specs/database.md](.claude/specs/database.md) | All 9 database table definitions, naming rules, index strategy | Before any database work |
+| [.claude/specs/agents/](.claude/specs/agents/) | Interface contracts for each of the 9 AI agents | When building or modifying agent nodes |
+| [.claude/adr/](.claude/adr/) | Architecture Decision Records — why each major technology was chosen | When you wonder "why are we using X?" |
+| [.claude/rules/coding-standards.md](.claude/rules/coding-standards.md) | Full 17-rule enforcement detail — the complete reference | During code reviews |
+| [architecture/README.md](architecture/README.md) | Human-readable architecture index (links into specs/) | When reviewing the overall system design |
+| [security/README.md](security/README.md) | Security scanning tools + how to run them locally | Before any security-sensitive work |
+| [ONBOARDING.md](ONBOARDING.md) | New joiner guide — Day 1 reading order and account setup checklist | Your first day on the project |
+
+### When Files Conflict — This Order Wins
+
+```
+CLAUDE.md  →  adr/  →  rules/  →  specs/  →  docs/  →  PRD documents
+(highest)                                                  (lowest)
+```
 
 ---
 
-### 🔴 `npm install` fails with "No workspaces found"
+## 18. Troubleshooting Common Problems
 
-**Cause**: Running `npm install` from inside `frontend/` instead of repo root.
-**Fix**: Go back to the repo root and run `npm install` there.
+### 🔴 `docker compose up -d` fails immediately
 
+**Most likely cause:** Docker Desktop is not running.
+**Fix:** Open the Docker Desktop application on your machine. Wait until the whale icon in your system tray stops animating (fully started). Then retry.
+
+---
+
+### 🔴 `npm install` fails with "No workspaces found" or package errors
+
+**Most likely cause:** Running `npm install` from inside the `frontend/` subfolder instead of the project root.
+**Fix:**
 ```bash
-cd ..  # go up until you're at PROJECT-6-AutoRAG-Architect/
+cd ..    # Go up one level until you're at PROJECT-6-AutoRAG-Architect/
 npm install
 ```
 
 ---
 
-### ✅ I see a `node_modules/` folder at the repo root — is that normal?
+### ✅ There's a `node_modules/` folder at the project root — is that normal?
 
-**Yes — this is correct and expected.** When you run `npm install` from the repo root, npm creates **one shared `node_modules/` folder** that serves both the `frontend/` and `vscode-extension/` workspaces. This is how npm workspaces hoisting works — it avoids duplicate packages. It is blocked by `.gitignore` and will never be committed to git.
+**Yes, completely normal.** When `npm install` runs at the repo root, npm creates one shared `node_modules/` folder that serves both `frontend/` and `vscode-extension/` at once. This is called **workspace hoisting** — it avoids duplicating packages. It is blocked by `.gitignore` and will never be committed to Git.
 
 ---
 
 ### 🔴 `uvicorn: command not found`
 
-**Cause**: Python packages not installed, or uv not used to run the command.
-**Fix**:
+**Cause:** Either Python packages aren't installed, or you're running `uvicorn` directly instead of through `uv run`.
+**Fix:**
 ```bash
-uv sync --all-groups
-# Then retry:
-cd backend && uv run uvicorn app.main:app --reload
+uv sync --all-groups    # Install all Python packages first
+cd backend
+uv run uvicorn app.main:app --reload    # Always use "uv run" prefix
 ```
 
 ---
 
-### 🔴 Backend starts but crashes with "SUPABASE_URL not set"
+### 🔴 Backend starts but immediately crashes with "SUPABASE_URL not set"
 
-**Cause**: `.env` file is missing or has placeholder values.
-**Fix**: Open `.env` and make sure `SUPABASE_URL`, `SUPABASE_KEY`, and `SUPABASE_DB_URL` have real values from your Supabase project.
+**Cause:** Your `.env` file is missing, or the Supabase values are still the placeholder template text.
+**Fix:** Open `.env` and replace `paste-your-gemini-key-here` and similar placeholders with real values from your Supabase project dashboard.
 
 ---
 
-### 🔴 `alembic upgrade head` fails
+### 🔴 `uv run alembic upgrade head` fails
 
-**Cause**: Docker PostgreSQL is not running, or `DATABASE_URL` in `.env` is wrong.
-**Fix**:
+**Cause 1:** Docker PostgreSQL is not running.
+**Cause 2:** `DATABASE_URL` in `.env` is wrong.
+**Fix:**
 ```bash
-docker compose ps          # check postgres is "running (healthy)"
-docker compose up -d       # start it if not running
+docker compose ps           # Check — is postgres showing "running (healthy)"?
+docker compose up -d        # Start it if not running
+cd backend
+uv run alembic upgrade head # Try again
 ```
 
 ---
 
 ### 🔴 `make lint` fails with mypy or ruff errors
 
-**Cause**: Your code has type errors or style issues.
-**Fix**: Run `make format` first (auto-fixes most issues), then run `make lint` again. Fix any remaining errors manually.
+**Cause:** Your code has type errors or style issues that can't be auto-fixed.
+**Fix:**
+```bash
+make format     # Auto-fixes most style issues
+make lint       # Run again — fewer errors now
+# Fix any remaining errors manually (the error message tells you the exact line)
+```
 
 ---
 
-### 🔴 Pre-commit hook blocks your commit
+### 🔴 `git commit` is blocked by the pre-commit hook
 
-**Cause**: `check-stack-sync.sh` found a banned term (Qdrant, Presidio, GPT-4o, pnpm, etc.)
-**Fix**: Replace the stale term with the v3.0 equivalent, then commit again.
+**Cause:** `check-stack-sync` found a banned technology name from the old stack (v2.4) in your code.
 
-| Old Term | Replace With |
-|---------|-------------|
+**Fix:** Replace the old term with the correct v3.0 equivalent and commit again:
+
+| If you see this old term | Replace it with |
+|-------------------------|----------------|
 | `Qdrant` | `Supabase Vector (pgvector)` |
 | `Presidio` | `Custom PII Detection & Masking Functions` |
-| `GPT-4o` | `KiMi K2.6` |
+| `GPT-4o` or `Claude` (as LLM) | `KiMi K2.6` or `Gemini Flash 3.5` |
 | `Ollama` | `Gemini 3.5` |
 | `pnpm` | `npm` |
+| `RDS` or `PostgreSQL on RDS` | `Supabase PostgreSQL` |
+| `S3` or `MinIO` | `Supabase Storage` |
 
 ---
 
 ## 📞 Getting Help
 
-| Who | For What |
-|-----|---------|
-| **Mahesh Kumar** (Project Lead) | Architecture decisions, deployment approvals |
-| **Bhavesh Patel** (Project Lead) | Task assignments, sprint planning |
-| **Vikas Kumar** (Mentor) | Technical guidance, code review |
-| **Team Slack / WhatsApp** | Day-to-day questions |
-| [.claude/CLAUDE.md](.claude/CLAUDE.md) | Rules, patterns, governance |
-| [.claude/TASKS.md](.claude/TASKS.md) | Your current task and acceptance criteria |
-
----
+| Contact | For What |
+|---------|---------|
+| **Mahesh Kumar** — Project Lead | Architecture decisions, deployment approvals, blocker escalation |
+| **Bhavesh Patel** — Project Lead | Task assignments, sprint planning, capacity questions |
+| **Vikas Kumar** — Mentor | Technical guidance, design reviews, complex debugging |
+| **Team Slack / WhatsApp** | Day-to-day questions, quick clarifications |
+| [.claude/CLAUDE.md](.claude/CLAUDE.md) | Rules, patterns, forbidden practices, definitions of done |
+| [.claude/TASKS.md](.claude/TASKS.md) | Your current task, acceptance criteria, status |
+| [.claude/MEMORY.md](.claude/MEMORY.md) | Lessons learned, known issues, frozen decisions |
 
 ---
 
 ## 🏗️ Infrastructure Status
 
-| Module | Status | Purpose |
-|--------|--------|---------|
-| `infra/bootstrap/` | ✅ Complete | AWS Secrets Manager for Supabase + AI API keys |
-| `infra/modules/vpc/` | ✅ Complete | VPC, subnets, NAT gateway, route tables |
-| `infra/modules/ecr/` | ✅ Complete | ECR image repositories (backend + worker) |
-| `infra/modules/alb/` | ✅ Complete | Application Load Balancer + HTTPS support |
-| `infra/modules/iam_core/` | ✅ Complete | ECS task execution + task IAM roles |
-| `infra/modules/ecs_fargate/` | ✅ Complete | ECS cluster, task definitions, Fargate services |
-| `infra/modules/rds/` | ⚠️ Legacy stub | Replaced by Supabase PostgreSQL (see ADR-005) |
-| `infra/modules/s3_buckets/` | ⚠️ Legacy stub | Replaced by Supabase Storage (see ADR-005) |
-| `infra/environments/` | ✅ Complete | `dev.tfvars.example` + `staging.tfvars.example` |
+| Module | Status | What It Does |
+|--------|--------|-------------|
+| [`infra/bootstrap/`](infra/bootstrap/) | ✅ Complete | AWS Secrets Manager — stores all API keys and passwords securely |
+| [`infra/modules/vpc/`](infra/modules/vpc/) | ✅ Complete | Virtual Private Cloud — isolated network so the app isn't exposed publicly |
+| [`infra/modules/ecr/`](infra/modules/ecr/) | ✅ Complete | Container registry — stores packaged versions of the backend and worker |
+| [`infra/modules/alb/`](infra/modules/alb/) | ✅ Complete | Load balancer — distributes traffic and handles HTTPS |
+| [`infra/modules/iam_core/`](infra/modules/iam_core/) | ✅ Complete | Permissions — defines exactly what the application is allowed to do on AWS |
+| [`infra/modules/ecs_fargate/`](infra/modules/ecs_fargate/) | ✅ Complete | Serverless containers — runs the application without managing servers |
+| [`infra/modules/rds/`](infra/modules/rds/) | ⚠️ Legacy stub | Replaced by Supabase PostgreSQL — see [ADR-005](.claude/adr/005-supabase.md) |
+| [`infra/modules/s3_buckets/`](infra/modules/s3_buckets/) | ⚠️ Legacy stub | Replaced by Supabase Storage — see [ADR-005](.claude/adr/005-supabase.md) |
+| [`infra/environments/`](infra/environments/) | ✅ Complete | Configuration templates for dev and staging environments |
 
-**To provision the dev environment:**
+**To provision the dev AWS environment for the first time:**
+
 ```bash
 cd infra/bootstrap
-cp terraform.tfvars.example terraform.tfvars   # fill in real values
+cp terraform.tfvars.example terraform.tfvars   # Fill in real AWS values — never commit this file
 terraform init
-terraform plan -var-file=../environments/dev.tfvars
-terraform apply -var-file=../environments/dev.tfvars
+terraform plan -var-file=../environments/dev.tfvars    # Preview what will be created
+terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 ```
 
 ---
 
-*This README is the first file any new team member should read. It is kept up to date with every project change. Last updated: 26-May-2026.*
+*This README is the first file any new team member reads. It is kept up to date with every project change.*
+*For a full annotated file tree see [PROJECT_TREE.md](PROJECT_TREE.md). For new joiner setup see [ONBOARDING.md](ONBOARDING.md).*
+*Last updated: 26-May-2026*
