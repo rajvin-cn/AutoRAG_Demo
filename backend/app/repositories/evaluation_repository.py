@@ -1,9 +1,239 @@
-"""All DB access for evaluation_runs table. No business logic here."""
-# TODO (Team 5): implement using Supabase Python SDK
-# Spec: .claude/specs/database.md § evaluation_runs table
+"""Repository — evaluation_runs table.
+
+All DB access for the evaluation_runs table.
+No business logic — pure persistence operations only.
+
+Critical rules:
+  - faithfulness < 0.5 is a hard block — enforced in is_deploy_eligible property
+    on the ORM model; the repository just stores and retrieves the value.
+  - All queries MUST include organization_id scoping (multi-tenancy — Rule 30).
+  - run_id is the correlation ID shared with LangGraph — always UNIQUE.
+
+Team 5 owns this file.
+Spec: .claude/specs/database.md § evaluation_runs table
+"""
+from __future__ import annotations
+
+import uuid
+from datetime import datetime, timezone
+from typing import Sequence
+
+from sqlalchemy import select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.evaluation_run import EvaluationRun
+
 
 class EvaluationRepository:
-    async def create(self, data: dict) -> dict: ...
-    async def get_by_run_id(self, run_id: str, organization_id: str) -> dict | None: ...
-    async def list_by_pipeline(self, pipeline_id: str, limit: int, offset: int) -> list[dict]: ...
-    async def update_score(self, run_id: str, score: float, metrics: dict) -> None: ...
+    """Data-access layer for evaluation_runs table.
+
+    Constructor injection: pass an AsyncSession from get_db() FastAPI dependency.
+    """
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    # ── Write operations ──────────────────────────────────────────────────────
+
+    async def create(
+        self,
+        *,
+        pipeline_id: uuid.UUID,
+        organization_id: uuid.UUID,
+        run_id: uuid.UUID,
+        dataset_version: str | None = None,
+        **kwargs,
+    ) -> EvaluationRun:
+        """Insert a new evaluation_run row and return the ORM instance.
+
+        Args:
+            pipeline_id: The pipeline being evaluated.
+            organization_id: Tenant scoping — mandatory.
+            run_id: Correlation ID from LangGraph — must be unique.
+            dataset_version: Eval dataset version string (e.g. "v1.2.0").
+            **kwargs: Optional column overrides.
+
+        Returns:
+            Persisted EvaluationRun ORM instance with server-generated id.
+        """
+        run = EvaluationRun(
+            pipeline_id=pipeline_id,
+            organization_id=organization_id,
+            run_id=run_id,
+            dataset_version=dataset_version,
+            **kwargs,
+        )
+        self._session.add(run)
+        await self._session.flush()
+        await self._session.refresh(run)
+        return run
+
+    async def update_score(
+        self,
+        *,
+        run_id: uuid.UUID,
+        organization_id: uuid.UUID,
+        unified_score: float | None,
+        recall: float | None = None,
+        quality: float | None = None,
+        faithfulness: float | None = None,
+        latency_p95_ms: int | None = None,
+        cost_usd: float | None = None,
+        ragas_metrics: dict | None = None,
+        failure_taxonomy: dict | None = None,
+        adversarial_passed: bool | None = None,
+        status: str | None = None,
+    ) -> None:
+        """Update score components on an evaluation_run.
+
+        Called by the Evaluator agent after the 3-layer evaluation completes.
+        The repository does NOT enforce the faithfulness gate — the service
+        layer checks is_deploy_eligible on the ORM model before proceeding.
+
+        Args:
+            run_id: Correlation ID (UNIQUE on evaluation_runs table).
+            organization_id: Access control — prevents cross-tenant writes.
+            unified_score: Weighted composite score.
+            faithfulness: If < 0.5 → is_deploy_eligible returns False (hard block).
+        """
+        values: dict = {
+            "updated_at": datetime.now(timezone.utc),
+        }
+        if unified_score is not None:
+            values["unified_score"] = unified_score
+        if recall is not None:
+            values["recall"] = recall
+        if quality is not None:
+            values["quality"] = quality
+        if faithfulness is not None:
+            values["faithfulness"] = faithfulness
+        if latency_p95_ms is not None:
+            values["latency_p95_ms"] = latency_p95_ms
+        if cost_usd is not None:
+            values["cost_usd"] = cost_usd
+        if ragas_metrics is not None:
+            values["ragas_metrics"] = ragas_metrics
+        if failure_taxonomy is not None:
+            values["failure_taxonomy"] = failure_taxonomy
+        if adversarial_passed is not None:
+            values["adversarial_passed"] = adversarial_passed
+        if status is not None:
+            values["status"] = status
+
+        stmt = (
+            update(EvaluationRun)
+            .where(
+                EvaluationRun.run_id == run_id,
+                EvaluationRun.organization_id == organization_id,
+            )
+            .values(**values)
+        )
+        result = await self._session.execute(stmt)
+        if result.rowcount == 0:
+            raise ValueError(
+                f"EvaluationRun run_id={run_id} not found in org {organization_id}."
+            )
+
+    async def update_status(
+        self,
+        *,
+        run_id: uuid.UUID,
+        organization_id: uuid.UUID,
+        status: str,
+    ) -> None:
+        """Fast-path status update (pending → running → completed/blocked)."""
+        stmt = (
+            update(EvaluationRun)
+            .where(
+                EvaluationRun.run_id == run_id,
+                EvaluationRun.organization_id == organization_id,
+            )
+            .values(status=status, updated_at=datetime.now(timezone.utc))
+        )
+        await self._session.execute(stmt)
+
+    # ── Read operations ───────────────────────────────────────────────────────
+
+    async def get_by_run_id(
+        self,
+        *,
+        run_id: uuid.UUID,
+        organization_id: uuid.UUID,
+    ) -> EvaluationRun | None:
+        """Fetch a single evaluation_run by its LangGraph correlation run_id.
+
+        Returns:
+            EvaluationRun ORM instance or None if not found.
+        """
+        stmt = select(EvaluationRun).where(
+            EvaluationRun.run_id == run_id,
+            EvaluationRun.organization_id == organization_id,
+        )
+        result = await self._session.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def get_by_id(
+        self,
+        *,
+        evaluation_run_id: uuid.UUID,
+        organization_id: uuid.UUID,
+    ) -> EvaluationRun | None:
+        """Fetch a single evaluation_run by primary key, org-scoped."""
+        stmt = select(EvaluationRun).where(
+            EvaluationRun.id == evaluation_run_id,
+            EvaluationRun.organization_id == organization_id,
+        )
+        result = await self._session.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def list_by_pipeline(
+        self,
+        *,
+        pipeline_id: uuid.UUID,
+        organization_id: uuid.UUID,
+        status: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> Sequence[EvaluationRun]:
+        """List evaluation_runs for a pipeline, newest first.
+
+        Args:
+            pipeline_id: Filter to runs for this specific pipeline.
+            organization_id: Tenant filter — mandatory.
+            status: Optional status filter.
+            limit: Page size.
+            offset: Pagination offset.
+        """
+        stmt = (
+            select(EvaluationRun)
+            .where(
+                EvaluationRun.pipeline_id == pipeline_id,
+                EvaluationRun.organization_id == organization_id,
+            )
+            .order_by(EvaluationRun.created_at.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+        if status is not None:
+            stmt = stmt.where(EvaluationRun.status == status)
+
+        result = await self._session.execute(stmt)
+        return result.scalars().all()
+
+    async def list_by_org(
+        self,
+        *,
+        organization_id: uuid.UUID,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> Sequence[EvaluationRun]:
+        """List all evaluation_runs for an org across all pipelines, newest first."""
+        stmt = (
+            select(EvaluationRun)
+            .where(EvaluationRun.organization_id == organization_id)
+            .order_by(EvaluationRun.created_at.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+        result = await self._session.execute(stmt)
+        return result.scalars().all()
