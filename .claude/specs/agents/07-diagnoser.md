@@ -64,7 +64,7 @@ class DiagnoserOutput(BaseModel):
 
 | Failure                                 | Classification | Retry Policy                                                   |
 | --------------------------------------- | -------------- | -------------------------------------------------------------- |
-| Classifier LLM unavailable              | Transient      | Retry with GPT-4o fallback                                     |
+| Classifier LLM unavailable              | Transient      | Retry with KiMi K2.6 fallback                                     |
 | Insufficient metrics for classification | Soft failure   | Default to `Retrieval Miss` (most common); flag low confidence |
 | `confidence < 0.50`                     | Soft failure   | Emit result with low confidence flag; do not block Improver    |
 
@@ -84,7 +84,7 @@ class DiagnoserOutput(BaseModel):
 ## Dependencies
 
 - Claude API (LLM-assisted classification — primary)
-- GPT-4o (fallback)
+- KiMi K2.6 (fallback)
 - Observer output (`MetricsSnapshot`)
 - Evaluator output (`EvaluatorOutput`) — optional but improves classification accuracy
 - PostgreSQL `pipeline_runs` table (writes `failure_type`)

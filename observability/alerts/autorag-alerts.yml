@@ -1,0 +1,46 @@
+# autorag-alerts.yml — AutoRAG Architect Alert Rules
+# Deployed to Prometheus Alertmanager.
+# Critical alerts map to auto-rollback triggers in the Deployer Agent.
+
+groups:
+  - name: autorag.slo
+    rules:
+      - alert: HighP95Latency
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 3
+        for: 2m
+        labels:
+          severity: critical
+          team: devops
+        annotations:
+          summary: "p95 latency > 3s — rollback trigger"
+          description: "p95 latency is {{ $value }}s. Auto-rollback threshold breached."
+
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m]) > 0.01
+        for: 2m
+        labels:
+          severity: critical
+          team: devops
+        annotations:
+          summary: "Error rate > 1% — rollback trigger"
+          description: "Error rate is {{ $value | humanizePercentage }}. Auto-rollback threshold breached."
+
+      - alert: UnifiedScoreDrop
+        expr: autorag_unified_score < 0.75
+        for: 5m
+        labels:
+          severity: warning
+          team: ml-platform
+        annotations:
+          summary: "Unified Score dropped below 0.75"
+          description: "Current score: {{ $value }}. Diagnoser + Improver loop may be needed."
+
+      - alert: RedisQueueDepthHigh
+        expr: redis_list_length{key="autorag:task:queue"} > 500
+        for: 5m
+        labels:
+          severity: warning
+          team: devops
+        annotations:
+          summary: "Redis task queue depth > 500"
+          description: "Queue depth: {{ $value }}. LangGraph workers may be undersized."

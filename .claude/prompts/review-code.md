@@ -1,6 +1,6 @@
-# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+﻿# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
 
 ---
 
@@ -78,19 +78,19 @@ If diff is incomplete, list missing files and stop — do not guess at unshown c
 
 ---
 
-## AutoRAG-Specific Safety Checklist (v2.4 Hard Rules)
+## AutoRAG-Specific Safety Checklist (v3.0 Hard Rules)
 
-- [ ] **Presidio PII masking** called BEFORE any LLM call in ingestion path
+- [ ] **Custom PII masking** called BEFORE any LLM call in ingestion path
 - [ ] **audit_log** — only INSERT operations, never UPDATE or DELETE
 - [ ] **audit_log event_type** — only the 11 approved types used
-- [ ] **Qdrant collection naming** — strictly `autorag_{pipeline_id}_{version}`, no exceptions
+- [ ] **Supabase Vector table naming** — strictly `autorag_{pipeline_id}_{version}`, no exceptions
 - [ ] **Unified Score gate** — deploy path checks score ≥ 0.85 before ECS deploy
 - [ ] **Faithfulness gate** — faithfulness < 0.5 must hard-block deployment
 - [ ] **Adversarial gate** — adversarial_pass_rate < 1.0 must hard-block deployment
 - [ ] **LangGraph state** — PII fields excluded from PostgresSaver checkpoint
-- [ ] **Embedding dimensions** — never mix 1536-dim and 384-dim in same Qdrant collection
+- [ ] **Embedding dimensions** — never mix different embedding dimensions in same Supabase Vector table
 - [ ] **Kubernetes references** — must NOT appear in Phase 1 code (ECS Fargate only)
-- [ ] **Prometheus/Grafana** — must NOT be wired in Phase 1 (CloudWatch + X-Ray only)
+- [ ] **Prometheus/Grafana** — must NOT be wired in Phase 1 (Prometheus + Grafana only)
 
 ---
 
@@ -102,7 +102,7 @@ If diff is incomplete, list missing files and stop — do not guess at unshown c
 - [ ] HTTP status codes match Rule 35 (400/401/403/404/422/500 — no 200 for failures)
 - [ ] All responses use standard wrapper: `{ status, data, error, request_id }`
 - [ ] `X-Trace-ID` propagated from API → LangGraph node → audit_log
-- [ ] Long-running jobs dispatched to Celery, not blocking the API response
+- [ ] Long-running jobs dispatched to LangGraph workers via Redis, not blocking the API response
 
 ---
 
@@ -112,9 +112,9 @@ If diff is incomplete, list missing files and stop — do not guess at unshown c
 - [ ] Agent is stateless at node level — all state via `GraphState`
 - [ ] PII stripped from `GraphState` before `PostgresSaver` checkpoint write
 - [ ] `X-Trace-ID` logged inside every agent node
-- [ ] LLM failover chain implemented: Claude Sonnet 4 → GPT-4o → Ollama
-- [ ] Claude Haiku used for fast ops (rewrite, compress, variants) — not Sonnet 4
-- [ ] Claude Sonnet 4 used for quality judging (faithfulness, diagnosis) — not Haiku
+- [ ] LLM failover chain implemented: Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5
+- [ ] Gemini Flash 3.5 used for fast ops (rewrite, compress, variants)
+- [ ] Gemini Flash 3.5 used for quality judging (faithfulness, diagnosis)
 - [ ] Retry logic uses exponential backoff, max 3 attempts
 - [ ] Agent raises domain-specific exception — not generic `Exception`
 
@@ -183,7 +183,7 @@ Checklist Summary
 - Tests: PASS | FAIL
 
 Skill Used
-- code-review/review-code.md (AutoRAG v2.4)
+- code-review/review-code.md (AutoRAG v3.0)
 ```
 
 Each issue must include:
@@ -199,11 +199,11 @@ Each issue must include:
 
 | Phase                   | Key Rules to Check                                                   |
 | ----------------------- | -------------------------------------------------------------------- |
-| P3 (DB + Ingestion)     | UUID v7 PKs, Alembic migrations, Presidio PII, audit_log INSERT-ONLY |
-| P4 (Qdrant + Retrieval) | Collection naming, HNSW config, no dimension mixing                  |
+| P3 (DB + Ingestion)     | UUID v7 PKs, Alembic migrations, Custom PII, audit_log INSERT-ONLY |
+| P4 (Supabase Vector (pgvector) + Retrieval) | Collection naming, HNSW config, no dimension mixing                  |
 | P5 (Evaluation)         | Unified Score formula, faithfulness gate, adversarial gate           |
 | P6 (LangGraph)          | Stateless nodes, PostgresSaver, conditional edges, PII stripped      |
 | P7 (Frontend)           | Dark theme, TypeScript, no hardcoded URLs                            |
 | P8 (Agents)             | Diagnoser 5 failure types, Improver 3-tier approval                  |
 | P9 (Notifications)      | No PII in webhook payloads, HMAC signing                             |
-| P10 (Deployment)        | ECS Fargate only, CloudWatch alarms, Blue/Green                      |
+| P10 (Deployment)        | ECS Fargate only, Prometheus/Grafana alerts, Blue/Green                      |

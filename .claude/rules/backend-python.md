@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
 
 ---
 
@@ -51,7 +51,7 @@ Apply these rules when editing Python backend files.
 
 - Never use blocking I/O in async handlers.
 - Use `asyncio.gather()` for concurrent independent operations.
-- Offload heavy processing (embeddings, transcription) to Celery workers.
+- Offload heavy processing (embeddings, transcription) to LangGraph background workers via Redis task queue.
 - Use Redis for caching hot paths (customer context, knowledge base lookups).
 
 ## Agent Logic (9-Agent LangGraph Loop)

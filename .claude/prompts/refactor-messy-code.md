@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
 
 ---
 
@@ -125,7 +125,7 @@ frontend/
 
 ## Step-by-Step Execution
 
-1. **Baseline** — run `pytest` + `pnpm test`; document any pre-existing failures
+1. **Baseline** — run `uv run pytest` + `npm test`; document any pre-existing failures
 2. **Add tests** — cover the code being moved if tests are missing
 3. **Extract** — move one function/class at a time; run tests after each move
 4. **Rename** — only after extraction is stable and imports are clean
@@ -139,14 +139,14 @@ frontend/
 
 These must work identically before and after any refactor:
 
-- Presidio PII masking called before every LLM dispatch
+- Custom PII masking called before every LLM dispatch
 - `audit_log` only ever receives INSERT — no UPDATE or DELETE
 - `audit_log` event_type is one of the 11 approved types
 - Unified Score gate (≥ 0.85) still enforced before ECS deploy
 - Faithfulness gate (< 0.5 = block) still enforced in EvaluationService
 - Adversarial gate (pass_rate < 1.0 = block) still enforced
-- Qdrant collection naming `autorag_{pipeline_id}_{version}` unchanged
-- LLM failover chain: Claude Sonnet 4 → GPT-4o → Ollama still intact
+- Supabase Vector table naming `autorag_{pipeline_id}_{version}` unchanged
+- LLM failover chain: Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 still intact
 
 ---
 
@@ -186,7 +186,7 @@ Risks
 - <what could break and why>
 
 Skill Used
-- .claude/prompts/refactor-messy-code.md (AutoRAG v2.4)
+- .claude/prompts/refactor-messy-code.md (AutoRAG v3.0)
 ```
 
 After implementation, append:

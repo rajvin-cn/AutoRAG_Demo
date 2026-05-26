@@ -31,8 +31,8 @@ Each file contains:
 1. Input and output Pydantic models in these specs are the authoritative contract — implement exactly
 2. All retries are explicit LangGraph graph edges — no `try/except` retry loops inside node functions
 3. `x_trace_id` is mandatory on every input and output — propagate without modification
-4. `organization_id` is mandatory — scopes all database and Qdrant operations
-5. No agent reads from or writes to another agent's Qdrant collection
-6. PII must be masked (Presidio) before reaching any agent's input
+4. `organization_id` is mandatory — scopes all Supabase PostgreSQL and Vector table operations
+5. No agent reads from or writes to another agent's Supabase Vector table
+6. PII must be masked (Custom PII Detection & Masking Functions) before reaching any agent's input
 
 > Full orchestration: [CLAUDE.md §1 9-Agent Loop](../../CLAUDE.md) | LangGraph state: [specs/agents/ + P6 tasks in TASKS.md](../../TASKS.md)

@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
 
 ---
 
@@ -21,7 +21,7 @@ Build the retrieval logic for the Builder and serving endpoints.
 
 ## The 4-Stage Stack (v1.1)
 
-1. **Dense**: Qdrant HNSW cosine similarity.
+1. **Dense**: Supabase Vector (pgvector) HNSW cosine similarity.
 2. **BM25**: Keyword search for precise term matching.
 3. **Cross-encoder**: Reranking top-20 candidates down to top-5 (Cohere/BGE).
 4. **HyDE**: Hypothetical Answer Embedding for abstract queries.

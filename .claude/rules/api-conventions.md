@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
 
 ---
 
@@ -45,5 +45,5 @@ paths:
 ## 2. Distributed Standards
 
 - **Correlation**: `X-Trace-ID` mandatory for span propagation.
-- **Failover**: API must handle provider fallover (Claude -> GPT -> Local).
+- **Failover**: API must handle provider failover (Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5).
 - **Responses**: Always wrap in `{status, data, error, request_id}`.

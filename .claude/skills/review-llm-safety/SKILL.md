@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
 
 ---
 
@@ -19,10 +19,10 @@
 
 Perform a formal security and safety audit on an agent's logic or prompt templates.
 
-## Review Checklist (v2.4)
+## Review Checklist (v3.0)
 
 - [ ] **Hallucination Hard-Gate**: Does the agent pass the 10-question Adversarial Q&A set?
-- [ ] **PII Boundary**: Is the Presidio scanner active _before_ the LLM call?
+- [ ] **PII Boundary**: Is the Custom PII scanner active _before_ the LLM call?
 - [ ] **Prompt Delimiters**: Are `---CHUNK---` delimiters used to prevent injection?
 - [ ] **Cost Ceiling**: Does the Improver agent's variant generation respect the 20% cost increase limit?
 

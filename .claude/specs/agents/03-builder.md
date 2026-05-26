@@ -6,7 +6,7 @@
 
 ## Responsibility
 
-Embed document chunks using OpenAI `text-embedding-3-large`, write vectors to the versioned Qdrant collection, and configure HNSW index parameters. The Builder does NOT ingest documents — it consumes pre-chunked artifacts from S3 produced by the Ingestion agent.
+Embed document chunks using Gemini Embedding 2 (`gemini-embedding-2`), write vectors to the versioned Supabase Vector (pgvector) table, and configure HNSW index parameters. The Builder does NOT ingest documents — it consumes pre-chunked artifacts from Supabase Storage produced by the Ingestion agent.
 
 ---
 
@@ -18,8 +18,8 @@ class BuilderInput(BaseModel):
     organization_id: UUID
     collection_name: str         # autorag_{pipeline_id}_{version}
     s3_chunks_uri: str           # s3://bucket/chunks/{pipeline_id}/{version}/
-    embedding_model: str = "text-embedding-3-large"
-    batch_size: int = 64         # OpenAI embedding batch size
+    embedding_model: str = "gemini-embedding-2"
+    batch_size: int = 64         # Gemini Embedding batch size
     hnsw_m: int = 16
     hnsw_ef_construct: int = 200
     hnsw_ef_search: int = 128
@@ -37,9 +37,9 @@ class BuilderOutput(BaseModel):
     collection_name: str
     vectors_written: int
     embedding_model: str
-    embedding_dimensions: int    # 1536 for text-embedding-3-large
+    embedding_dimensions: int    # 1536 for gemini-embedding-2
     duration_ms: float
-    cost_usd: float              # estimated OpenAI embedding cost for this run
+    cost_usd: float              # estimated Gemini embedding cost for this run
     x_trace_id: str
 ```
 
@@ -49,9 +49,9 @@ class BuilderOutput(BaseModel):
 
 | Failure                                   | Classification | Retry Policy                                                                |
 | ----------------------------------------- | -------------- | --------------------------------------------------------------------------- |
-| OpenAI rate limit                         | Transient      | Explicit graph edge retry with exponential backoff; offload batch to Celery |
-| OpenAI API down                           | Transient      | Retry 3× via Celery; dead-letter queue if all fail                          |
-| Qdrant write failure                      | Transient      | Celery dead-letter queue — do not inline retry                              |
+| Gemini API rate limit                         | Transient      | Explicit graph edge retry with exponential backoff                          |
+| LLM provider down                         | Transient      | Retry 3× via explicit graph edge; push to Redis dead-letter key if all fail |
+| Supabase Vector write failure                      | Transient      | Retry via explicit graph edge; Redis dead-letter key — do not inline retry  |
 | Dimension mismatch on existing collection | Hard block     | New collection required — never mutate dimensions                           |
 | S3 chunks not found                       | Validation     | Halt; Ingestion agent must complete first                                   |
 
@@ -59,7 +59,7 @@ class BuilderOutput(BaseModel):
 
 ## Retry Policy
 
-Embedding batch failures offloaded to Celery with exponential backoff. Never block the async event loop with inline retries. See MEMORY.md Anti-Patterns.
+Embedding batch failures are retried via explicit LangGraph graph edges with exponential backoff. Persistent failures are pushed to a Redis dead-letter key for manual inspection. Never block the async event loop with inline retries. See MEMORY.md Anti-Patterns.
 
 ---
 
@@ -76,8 +76,8 @@ Embedding batch failures offloaded to Celery with exponential backoff. Never blo
 
 ## Dependencies
 
-- OpenAI Embeddings API (`text-embedding-3-large`)
-- Qdrant client (collection must already exist — created by Ingestion agent)
+- Gemini Embedding 2 API
+- Supabase Vector client (pgvector)
 - AWS S3 (reads chunk artifacts)
-- Celery + Redis (async batch processing)
-- `organization_id` scopes all Qdrant collection operations
+- Redis (async batch dispatch to LangGraph workers)
+- `organization_id` scopes all Supabase Vector table operations

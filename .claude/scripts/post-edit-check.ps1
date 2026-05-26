@@ -1,6 +1,6 @@
-# AutoRAG v2.4 — Post-Edit Project Checks (PowerShell)
+# AutoRAG v3.0 — Post-Edit Project Checks (PowerShell)
 # Used by CI on Windows runners and optionally invoked manually.
-# Uses UV for Python, pnpm for frontend.
+# Uses UV for Python, npm for frontend.
 
 $ErrorActionPreference = "Continue"
 $root = $PSScriptRoot | Split-Path -Parent | Split-Path -Parent
@@ -29,21 +29,21 @@ if (Test-Path "$root\backend") {
     }
 }
 
-# ── Frontend: ESLint + type-check via pnpm ───────────────────────────────────
+# ── Frontend: ESLint + type-check via npm workspaces ─────────────────────────
 if (Test-Path "$root\frontend\package.json") {
     Write-Host "Frontend checks..." -ForegroundColor Yellow
 
-    $pnpmAvailable = Get-Command pnpm -ErrorAction SilentlyContinue
-    if ($pnpmAvailable) {
+    $npmAvailable = Get-Command npm -ErrorAction SilentlyContinue
+    if ($npmAvailable) {
         Write-Host "  ESLint..." -ForegroundColor Gray
-        pnpm --filter frontend lint
+        npm run lint --workspace=frontend
         if ($LASTEXITCODE -ne 0) { Write-Host "  ESLint: FAILED" -ForegroundColor Red }
 
         Write-Host "  TypeScript type check..." -ForegroundColor Gray
-        pnpm --filter frontend exec tsc --noEmit
+        npm run typecheck --workspace=frontend
         if ($LASTEXITCODE -ne 0) { Write-Host "  tsc: FAILED" -ForegroundColor Red }
     } else {
-        Write-Host "  pnpm not found — skipping frontend checks" -ForegroundColor Gray
+        Write-Host "  npm not found — skipping frontend checks" -ForegroundColor Gray
     }
 }
 

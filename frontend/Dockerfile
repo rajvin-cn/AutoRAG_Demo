@@ -1,5 +1,5 @@
-# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
-# FRONTEND DOCKERFILE v2.4
+﻿# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+# FRONTEND DOCKERFILE v3.0
 
 # Stage 1: Build
 FROM node:18-alpine AS builder

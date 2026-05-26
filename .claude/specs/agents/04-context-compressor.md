@@ -84,4 +84,4 @@ Cohere fallback to BGE-Reranker is an explicit conditional graph edge. If both a
 - Cohere Rerank API (primary reranker)
 - BGE-Reranker (local fallback — must be available in ECS container)
 - Retrieval output from hybrid search (Dense + BM25 fusion)
-- `token_budget` is set per LLM provider — Claude, GPT-4o, and Ollama have different context windows
+- `token_budget` is set per LLM provider — Gemini Flash 3.5, KiMi K2.6, and Gemini 3.5 have different context windows

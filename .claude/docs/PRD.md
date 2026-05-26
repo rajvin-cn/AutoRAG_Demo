@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,11 +9,11 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
 
 ---
 
-# Product Requirements Document — AutoRAG v2.4
+# Product Requirements Document — AutoRAG v3.0
 
 ## Product Name
 

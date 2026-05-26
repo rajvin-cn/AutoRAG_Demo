@@ -32,7 +32,7 @@ class QueryRewriterOutput(BaseModel):
     original_query: str
     rewritten_query: str         # optimized query for retrieval
     rewrite_mode: str
-    llm_provider_used: str       # "claude" | "gpt-4o" | "ollama"
+    llm_provider_used: str       # "gemini-flash-3.5" | "kimi-k2.6" | "gemini-3.5"
     duration_ms: float
     x_trace_id: str
 ```
@@ -43,17 +43,17 @@ class QueryRewriterOutput(BaseModel):
 
 | Failure                  | Classification | Retry Policy                                                      |
 | ------------------------ | -------------- | ----------------------------------------------------------------- |
-| Claude API timeout       | Transient      | Graph edge → GPT-4o fallback                                      |
-| GPT-4o timeout           | Transient      | Graph edge → Local Ollama fallback                                |
-| Ollama unavailable       | Hard block     | Halt; emit `agent.health_degraded`                                |
+| Gemini API timeout       | Transient      | Graph edge → KiMi K2.6 fallback                                   |
+| KiMi K2.6 timeout           | Transient      | Graph edge → Gemini 3.5 fallback                                |
+| Gemini 3.5 unavailable       | Hard block     | Halt; emit `agent.health_degraded`                                |
 | Rewritten query is empty | Validation     | Return `original_query` unchanged; log warning                    |
-| PII detected in query    | Hard block     | Presidio mask must run upstream — Rewriter refuses unmasked input |
+| PII detected in query    | Hard block     | Custom PII masking must run upstream — Rewriter refuses unmasked input |
 
 ---
 
 ## Retry Policy
 
-LLM failover modeled as explicit graph edges: `claude_node` → `gpt4o_node` → `ollama_node`. No inline fallback inside a single node function.
+LLM failover modeled as explicit graph edges: `gemini_flash_node` → `kimi_k2_6_node` → `gemini_3_5_node`. No inline fallback inside a single node function.
 
 ---
 
@@ -69,7 +69,7 @@ LLM failover modeled as explicit graph edges: `claude_node` → `gpt4o_node` →
 
 ## Dependencies
 
-- Anthropic Claude API (primary)
-- OpenAI GPT-4o (fallback)
-- Local Ollama (last resort)
-- Presidio masking must be applied to `original_query` before this node receives it
+- Google Gemini Flash 3.5 API (primary)
+- KiMi K2.6 (fallback)
+- Gemini 3.5 (last resort)
+- Custom PII masking must be applied to `original_query` before this node receives it

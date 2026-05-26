@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
 
 ---
 
@@ -20,7 +20,7 @@
 1.  **Graph Coverage**: Minimum **90% coverage** of all LangGraph conditional edges.
 2.  **Hallucination Gate**: **100% pass rate** on the 10-question Adversarial Q&A set.
 3.  **KPIs**: Unified Score >= 0.85; Retrieval Recall@5 >= 0.85.
-4.  **Integration**: Mandatory tests using a real Qdrant collection and PostgreSQL.
+4.  **Integration**: Mandatory tests using a real Supabase Vector (pgvector) table and Supabase PostgreSQL.
 5.  **Failover**: Test verification of the LLM fallback chain.
 
 ## Anti-Patterns:

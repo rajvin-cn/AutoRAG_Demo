@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
 
 ---
 
@@ -26,7 +26,7 @@ Systematic debugging prompt for AutoRAG. Use when CI fails, an agent node errors
 - Failing unit, integration, or CI test
 - LangGraph agent node raising an exception
 - Unified Score or RAGAS metric returning unexpected value
-- Qdrant collection not found or embedding dimension mismatch
+- Supabase Vector table not found or embedding dimension mismatch
 - LLM failover chain not activating correctly
 - ECS Fargate deployment or rollback failing
 - "Works locally but fails in CI" reports
@@ -69,10 +69,10 @@ Systematic debugging prompt for AutoRAG. Use when CI fails, an agent node errors
 | Type            | AutoRAG Examples                                              |
 | --------------- | ------------------------------------------------------------- |
 | **Logic**       | Wrong Unified Score formula, wrong failure type classified    |
-| **Data**        | Wrong Qdrant collection name, UUID v7 not used                |
+| **Data**        | Wrong Supabase Vector table name, UUID v7 not used                |
 | **Config**      | Missing env var, wrong LLM model string                       |
-| **Timing**      | Async LLM call not awaited, Celery task race                  |
-| **External**    | Cohere API down, OpenAI rate limit, Qdrant connection refused |
+| **Timing**      | Async LLM call not awaited, LangGraph node race condition     |
+| **External**    | Cohere API down, Gemini API rate limit, Supabase connection refused |
 | **Safety gate** | Faithfulness gate not firing, audit_log receiving UPDATE      |
 
 ### 3. Hypothesize
@@ -142,7 +142,7 @@ Common causes:
 - Adversarial Q&A injecting questions into wrong context window
 - RAGAS metric returning `NaN` — check empty retrieved chunks list
 
-### Qdrant Errors
+### Supabase Vector Errors
 
 ```bash
 # Check collection exists
@@ -156,7 +156,7 @@ Common causes:
 
 - Collection name not matching `autorag_{pipeline_id}_{version}` pattern
 - Embedding dimension mismatch (1536 vs 384 in same collection)
-- `ef_search` not set — defaults to Qdrant default, not 128
+- `ef_search` not set � defaults to pgvector default, not 128
 - Empty search results — check `score_threshold` not too high
 
 ### LLM Failover Not Working
@@ -195,8 +195,8 @@ Common causes:
 
 - ECR image tag not immutable SHA — check `{service}:{git_sha}:{pipeline_id}` format
 - ALB target group health check failing — check `/health` endpoint returns 200
-- ECS task stopped immediately — check CloudWatch logs `/autorag/api` for startup error
-- Auto-rollback triggered — check CloudWatch alarm `error_rate > 1%` or `p95 > 3s`
+- ECS task stopped immediately � check CloudWatch ECS logs `/autorag/api` for startup error
+- Auto-rollback triggered � check Prometheus alert / Grafana dashboard `error_rate > 1%` or `p95 > 3s`
 
 ### Frontend / API Errors
 
@@ -260,7 +260,7 @@ AutoRAG Safety Check
 - Did fix touch score/faithfulness/adversarial gates? Yes | No → confirm gates still fire
 
 Skill Used
-- .claude/prompts/debug-any-bug.md (AutoRAG v2.4)
+- .claude/prompts/debug-any-bug.md (AutoRAG v3.0)
 
 Follow-up
 - Run review-code.md if security-sensitive path was touched

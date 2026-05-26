@@ -1,13 +1,13 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned
+**Status**: v3.0 SOT Aligned
 
 ---
 
@@ -48,8 +48,8 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 | Task ID | Team | Lead | Task | Deliverables | Depends On | Status |
 |---------|------|------|------|--------------|------------|--------|
 | P1-1 | Team 10 | Mahesh Kumar | Monorepo directories scaffold | Directory tree, `.gitignore` | — | ✅ |
-| P1-2 | Team 10 | Mahesh Kumar | pnpm workspaces + Turborepo baseline | `pnpm-workspace.yaml`, `turbo.json` | P1-1 | ✅ |
-| P1-3 | Team 1 | Ashish Singh | Docker Compose (PostgreSQL + Redis + Qdrant) | `docker-compose.yml`, container health | P1-1 | ✅ |
+| P1-2 | Team 10 | Mahesh Kumar | npm workspaces + Turborepo baseline | `package.json` (workspaces), `turbo.json` | P1-1 | ✅ |
+| P1-3 | Team 1 | Ashish Singh | Docker Compose (PostgreSQL + Redis (local dev stack)) | `docker-compose.yml`, container health | P1-1 | ✅ |
 | P1-4 | Team 10 | Mahesh Kumar | Dev setup scripts + `.env.example` | `dev-setup.ps1`, `dev-setup.sh`, `.env.example` | P1-1 | ✅ |
 | P1-5 | Team 10 | Mahesh Kumar | Ruff + mypy + Prettier + pre-commit | `.pre-commit-config.yaml`, `pyproject.toml` lint config | P1-1 | ✅ |
 | P1-6 | Team 10 | Mahesh Kumar | README quickstart | `README.md` | P1-1 | ✅ |
@@ -64,8 +64,8 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 |---------|------|------|------|--------------|------------|--------|
 | P2-1 | Team 1 | Ashish Singh | Terraform modules layout, `versions.tf`, env tfvars | `infra/modules/`, `infra/envs/` | P1 | ✅ |
 | P2-2 | Team 1 | Ashish Singh | S3 remote state + DynamoDB locks | `backend.tf`, DynamoDB table | P2-1 | ✅ |
-| P2-3 | Team 1 | Ashish Singh | VPC, RDS PostgreSQL, S3 buckets, IAM roles | VPC resources, RDS instance, IAM policies | P2-2 | ✅ |
-| P2-4 | Team 1 | Ashish Singh | SQS queues + ElastiCache Redis | SQS queue ARNs, Redis endpoint | P2-3 | ✅ |
+| P2-3 | Team 1 | Ashish Singh | VPC, ECS clusters, ECR, Secrets Manager, ALB, IAM roles | VPC resources, ECS/ECR/ALB resources, IAM policies | P2-2 | ✅ |
+| P2-4 | Team 1 | Ashish Singh | ElastiCache Redis (task queue + cache) | Redis endpoint, connection string | P2-3 | ✅ |
 | P2-5 | Team 1 | Ashish Singh | ECS Fargate cluster, task definitions, ALB rules | ECS cluster, task def ARNs, ALB | P2-4 | ✅ |
 | P2-6 | Team 1 | Ashish Singh | WAF attachment + SSL setup | WAF ACL, ACM cert | P2-5 | ✅ |
 | P2-7 | Team 1 | Ashish Singh | ECR registries + Dockerfiles (backend + frontend) | ECR repos, `Dockerfile` (backend + frontend) | P2-3 | ✅ |
@@ -83,7 +83,7 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 | P3-3 | Team 5 | Vikash Kumar | Core SQL tables: `pipelines`, `pipeline_runs`, `evaluations`, `deployments` | 🔴 Critical | Alembic migration, SQLAlchemy models, Pydantic schemas | P3-2 | ❌ |
 | P3-4 | Team 10 | Mahesh Kumar | `audit_log` table — INSERT ONLY constraint | 🔴 Critical | Alembic migration, DB-level trigger, INSERT-only test | P3-2 | ❌ |
 | P3-5 | Team 5 + Team 7 | Vikash Kumar + Santosh V | Document parser (Unstructured / Docling) → S3 | 🔴 Critical | Parser service, S3 upload, integration test | P3-3 | ❌ |
-| P3-6 | Team 7 | Santosh V | Microsoft Presidio PII scanning on document streams | 🔴 Critical | Presidio pipeline, mask types config, scan test | P3-5 | ❌ |
+| P3-6 | Team 7 | Santosh V | Custom PII Detection & Masking on document streams | 🔴 Critical | Custom PII pipeline, mask types config, scan test | P3-5 | ❌ |
 
 **Phase P3 Owner Summary:** Team 1 (Alembic), Team 5 (schemas + parsers), Team 7 (PII masking), Team 10 (FastAPI shell + audit log). BLK-001 blocks P3-3/P3-4/P3-5.
 
@@ -93,13 +93,13 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 
 | Task ID | Team | Lead | Task | Priority | Deliverables | Depends On | Status |
 |---------|------|------|------|----------|--------------|------------|--------|
-| P4-1 | Team 6 | Sohail Sheikh | Qdrant client wrapper + collection isolation | 🔴 Critical | Qdrant client service, collection factory, isolation test | P3-1 | ❌ |
+| P4-1 | Team 6 | Sohail Sheikh | Supabase Vector client wrapper + table isolation | 🔴 Critical | Supabase Vector client service, table factory, isolation test | P3-1 | ❌ |
 | P4-2 | Team 6 + Team 8 | Sohail Sheikh + Gopinadh Bapatla | Chunking adapters: Semantic, Hierarchical, Late | 🔴 Critical | 3 chunking strategy classes, unit tests, benchmark | P4-1 | ❌ |
-| P4-3 | Team 5 | Vikash Kumar | OpenAI text-embedding-3-large batch embeddings | 🟠 High | Embedding service, batch processor, latency benchmark | P4-1, P3-6 | ❌ |
+| P4-3 | Team 5 | Vikash Kumar | Gemini Embedding 2 batch embeddings | 🟠 High | Embedding service, batch processor, latency benchmark | P4-1, P3-6 | ❌ |
 | P4-4 | Team 6 | Sohail Sheikh | Dense vector + BM25 keyword hybrid search | 🟠 High | Hybrid fusion service, BM25 fallback, recall benchmark | P4-1 | ❌ |
 | P4-5 | Team 8 | Gopinadh Bapatla | Cohere Rerank API (fallback: BGE-Reranker) | 🟠 High | Reranker service, fallback logic, integration test | P4-1 | ❌ |
 
-**Phase P4 Owner Summary:** Team 6 (Qdrant client + hybrid search), Team 8 (chunking + reranking), Team 5 (embeddings). P4-3 blocked by BLK-003 (Presidio not active).
+**Phase P4 Owner Summary:** Team 6 (Supabase Vector client + hybrid search), Team 8 (chunking + reranking), Team 5 (embeddings). P4-3 blocked by BLK-003 (PII Masking not active).
 
 ---
 
@@ -171,7 +171,7 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 | P10-1 | Team 2 | TBD | Golden dataset calibration (11 docs, 150 queries) | 🟡 Medium | Golden dataset fixture, calibration report, score correlation | P5, P8 | ❌ |
 | P10-2 | Team 1 + Team 10 | Ashish Singh + Mahesh Kumar | Blue-Green ALB rules + `p95` auto-rollback | 🟡 Medium | ALB target group config, rollback Lambda/trigger, rollback test | P6, P9 | ❌ |
 | P10-3 | Team 10 | Mahesh Kumar | Sentry scrubbing + 1,000-concurrent load test | 🟡 Medium | Sentry scrub rules, load test report, performance sign-off | P10-2 | ❌ |
-| P10-4 | Team 10 | Mahesh Kumar | OpenTelemetry tracing + CloudWatch dashboards + SNS alerting | 🟡 Medium | OTel collector config, CloudWatch dashboard, SNS alert policies | P10-2 | ❌ |
+| P10-4 | Team 10 | Mahesh Kumar | Prometheus metrics + Grafana dashboards + SNS alerting | 🟡 Medium | Prometheus config, Grafana dashboard, SNS alert policies | P10-2 | ❌ |
 | P10-5 | Team 10 + Team 1 | Mahesh Kumar + Ashish Singh | Cost monitoring: per-query LLM cost + embedding + AWS spend dashboard | 🟡 Medium | Cost metrics in MLflow, AWS Budgets alarms, spend dashboard | P8-3, P10-2 | ❌ |
 
 **Phase P10 Owner Summary:** Team 10 owns 3 hardening tasks + co-owns Blue-Green and cost monitoring. Team 1 co-owns Blue-Green and cost monitoring. Team 2 owns golden dataset calibration.
@@ -187,11 +187,11 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 
 | Task ID | Phase | Task | Priority | Status | Notes |
 |---------|-------|------|----------|--------|-------|
-| P1-3 | P1 | Docker Compose (PostgreSQL + Redis + Qdrant) | — | ✅ | Complete |
+| P1-3 | P1 | Docker Compose (PostgreSQL + Redis (local dev stack)) | — | ✅ | Complete |
 | P2-1 | P2 | Terraform modules layout | — | ✅ | Complete |
 | P2-2 | P2 | S3 remote state + DynamoDB locks | — | ✅ | Complete |
 | P2-3 | P2 | VPC, RDS, S3, IAM | — | ✅ | Complete |
-| P2-4 | P2 | SQS + ElastiCache Redis | — | ✅ | Complete |
+| P2-4 | P2 | Redis queue + ElastiCache | — | ✅ | Complete |
 | P2-5 | P2 | ECS Fargate cluster + ALB | — | ✅ | Complete |
 | P2-6 | P2 | WAF + SSL | — | ✅ | Complete |
 | P2-7 | P2 | ECR registries + Dockerfiles | — | ✅ | Complete |
@@ -260,7 +260,7 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 |---------|-------|------|----------|--------|-------|
 | P3-3 | P3 | Core SQL tables (pipelines, pipeline_runs, evaluations, deployments) | 🔴 Critical | ❌ | Blocked by BLK-001 (P3-2 not merged) |
 | P3-5 | P3 | Document parser → S3 | 🔴 Critical | ❌ | Co-owned with Team 7; blocked by BLK-001 |
-| P4-3 | P4 | OpenAI embeddings batch processor | 🟠 High | ❌ | Blocked by BLK-003 (Presidio not active) |
+| P4-3 | P4 | Gemini Embedding 2 batch processor | 🟠 High | ❌ | Blocked by BLK-003 (PII Masking not active) |
 
 **Team 5 Immediate Priority:** Prepare schema migration (P3-3) — can draft while waiting on P3-2. Begin document parser (P3-5) in parallel with Team 7.
 
@@ -268,30 +268,30 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 
 ### Team 6 — Vector DB Lead: Sohail Sheikh
 
-**Scope:** Qdrant client, collection isolation, chunking, hybrid search
+**Scope:** Supabase Vector client, table isolation, chunking, hybrid search
 **Current Active Phases:** P4-1, P4-2, P4-4
 
 | Task ID | Phase | Task | Priority | Status | Notes |
 |---------|-------|------|----------|--------|-------|
-| P4-1 | P4 | Qdrant client wrapper + collection isolation | 🔴 Critical | ❌ | Can start after P3-1 (already ✅) |
+| P4-1 | P4 | Supabase Vector client wrapper + table isolation | 🔴 Critical | ❌ | Can start after P3-1 (already ✅) |
 | P4-2 | P4 | Chunking adapters (Semantic, Hierarchical, Late) | 🔴 Critical | ❌ | Co-owned with Team 8; depends on P4-1 |
 | P4-4 | P4 | Dense vector + BM25 hybrid search | 🟠 High | ❌ | Depends on P4-1 |
 
-**Team 6 Immediate Priority:** P4-1 Qdrant client wrapper — can start now (P3-1 is ✅). Highest-value unblocked task for Team 6.
+**Team 6 Immediate Priority:** P4-1 Supabase Vector client wrapper — can start now (P3-1 is ✅). Highest-value unblocked task for Team 6.
 
 ---
 
 ### Team 7 — PII/Parsing Lead: Santosh V
 
-**Scope:** Microsoft Presidio PII masking, document stream sanitization
+**Scope:** Custom PII Detection & Masking Functions PII masking, document stream sanitization
 **Current Active Phase:** P3-6
 
 | Task ID | Phase | Task | Priority | Status | Notes |
 |---------|-------|------|----------|--------|-------|
 | P3-5 | P3 | Document parser → S3 (support role) | 🔴 Critical | ❌ | Co-owned with Team 5; blocked by BLK-001 |
-| P3-6 | P3 | Presidio PII scanning on document streams | 🔴 Critical | ❌ | Blocked by P3-5; this is BLK-003 |
+| P3-6 | P3 | Custom PII scanning on document streams | 🔴 Critical | ❌ | Blocked by P3-5; this is BLK-003 |
 
-**Team 7 Immediate Priority:** P3-6 Presidio — resolving BLK-003 unblocks embeddings (P4-3) and all LLM calls. Work with Team 5 to complete P3-5 first.
+**Team 7 Immediate Priority:** P3-6 Custom PII Functions — resolving BLK-003 unblocks embeddings (P4-3) and all LLM calls. Work with Team 5 to complete P3-5 first.
 
 ---
 
@@ -334,7 +334,7 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 | Task ID | Phase | Task | Priority | Status | Notes |
 |---------|-------|------|----------|--------|-------|
 | P1-1 | P1 | Monorepo scaffold | — | ✅ | Complete |
-| P1-2 | P1 | pnpm workspaces + Turborepo | — | ✅ | Complete |
+| P1-2 | P1 | npm workspaces + Turborepo | — | ✅ | Complete |
 | P1-4 | P1 | Dev setup scripts + `.env.example` | — | ✅ | Complete |
 | P1-5 | P1 | Ruff + mypy + Prettier + pre-commit | — | ✅ | Complete |
 | P1-6 | P1 | README quickstart | — | ✅ | Complete |
@@ -419,7 +419,7 @@ Which team implements each of the 14 REST endpoints:
 |------------|-------------|----------------|----------|-------|--------|
 | BLK-001 | P3-2 Alembic bootstrap not merged | P3-3, P3-4, P3-5 | 🔴 Critical | Ashish Singh (Team 1) | ❌ Open |
 | BLK-002 | P3 not fully merged | P4-3, P4-4, P4-5, P5, P6, P8 | 🔴 Critical | Mahesh Kumar (Team 10) | ❌ Open |
-| BLK-003 | P3-6 Presidio not active | P4-3 embeddings, any LLM call, P6-2 checkpointing | 🔴 Critical | Santosh V (Team 7) | ❌ Open |
+| BLK-003 | P3-6 PII Masking not active | P4-3 embeddings, any LLM call, P6-2 checkpointing | 🔴 Critical | Santosh V (Team 7) | ❌ Open |
 | BLK-004 | P6-1 `GraphState` schema not locked | P8-1, P8-2 (Diagnoser + Improver) | 🟠 High | Dandothkar Manik Prabhu (Team 4) | ❌ Open |
 | BLK-005 | P5-4 deploy gate not implemented | P10-2 Blue-Green promotion | 🟠 High | Mahesh Kumar (Team 10) | ❌ Open |
 
@@ -432,7 +432,7 @@ Which team implements each of the 14 REST endpoints:
 | Week | Active Teams | Phases | Key Deliverables | Critical Gate |
 |------|-------------|--------|------------------|---------------|
 | **Week 0** (Complete) | 1, 10 | P1, P2, P3-1, P7-1 | Monorepo, Terraform, Docker Compose, FastAPI shell, Next.js dark shell | All ✅ |
-| **Week 1** | 1, 5, 6, 7, 8, 10 | P3 + P4-1/P4-2 (parallel) | Alembic (BLK-001 resolution), core schemas, audit log, Presidio, parsers; Qdrant client + chunking start | P3-2 must merge — blocks everything |
+| **Week 1** | 1, 5, 6, 7, 8, 10 | P3 + P4-1/P4-2 (parallel) | Alembic (BLK-001 resolution), core schemas, audit log, Custom PII Functions, parsers; Supabase Vector client + chunking start | P3-2 must merge — blocks everything |
 | **Week 2** | 2, 5, 6, 8, 9, 10 | P4 (complete) + P5 | Embeddings, hybrid search, reranking; Unified Score + RAGAS + Adversarial gate; Configurator start | P5-4 gate — BLK-005 resolution |
 | **Week 3** | 3, 4 | P6 + P8 | LangGraph state machine + checkpointing; Diagnoser + Improver; MLflow logging | P6-1 `GraphState` lock — BLK-004 resolution |
 | **Week 4** | 3, 9 | P7 + P9 | Full dashboard + charts; SendGrid, Twilio, outbound webhooks | Dashboard connected to live evaluation data |
@@ -451,7 +451,7 @@ All 6 gates must be ✅ before Mahesh / Bhavesh approve `testing` → `main` pro
 | Dependency vulnerability scan (`pip audit` + `npm audit`, zero critical CVEs) | Team 10 | ❌ |
 | Container image scan (ECR, zero critical CVEs) | Team 1 | ❌ |
 | Secrets rotation validated (AWS Secrets Manager post-staging) | Team 1 | ❌ |
-| PII audit confirmed (Sentry traces scrubbed; no PII in CloudWatch or X-Ray) | Team 10 | ❌ |
+| PII audit confirmed (Sentry traces scrubbed; no PII in CloudWatch logs or Sentry) | Team 10 | ❌ |
 
 ---
 

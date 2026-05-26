@@ -1,0 +1,25 @@
+# prometheus.yml.example — AutoRAG Architect
+# Copy to prometheus.yml and fill in ECS service discovery endpoints.
+# DO NOT commit prometheus.yml (contains internal endpoints).
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - "../alerts/autorag-alerts.yml"
+
+scrape_configs:
+  - job_name: "autorag-api"
+    static_configs:
+      - targets: ["<ECS_FASTAPI_HOST>:8000"]  # fill from Terraform output
+    metrics_path: "/metrics"
+
+  - job_name: "autorag-langgraph-workers"
+    static_configs:
+      - targets: ["<ECS_WORKER_HOST>:9090"]   # fill from Terraform output
+    metrics_path: "/metrics"
+
+  - job_name: "redis"
+    static_configs:
+      - targets: ["<REDIS_EXPORTER_HOST>:9121"]  # redis_exporter sidecar

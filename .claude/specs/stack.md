@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
 
 ---
 
@@ -21,15 +21,31 @@ This document defines the **authoritative tech stack, library versions, and codi
 
 ## 1. Core Frameworks & Runtimes
 
-| Component              | Technology | Version / Range | Purpose                           |
-| ---------------------- | ---------- | --------------- | --------------------------------- |
-| **Backend Runtime**    | Python     | `^3.11`         | Core processing engine            |
-| **Frontend Runtime**   | Node.js    | `^20.0.0`       | Next.js and npm environments      |
-| **Package Manager**    | npm        | `^10.0.0`       | Monorepo package orchestrator     |
-| **Monorepo Build**     | Turborepo  | `^1.12.0`       | High-speed build/test caching     |
-| **Backend Framework**  | FastAPI    | `^0.100.0`      | High-performance, typed REST APIs |
-| **Agent Orchestrator** | LangGraph  | `^0.1.0`        | State-machine node orchestration  |
-| **Frontend Framework** | Next.js    | `14.2.3`        | App Router-based visualization UI |
+| Component                  | Technology                          | Version / Range | Purpose                               |
+| -------------------------- | ----------------------------------- | --------------- | ------------------------------------- |
+| **Backend Runtime**        | Python                              | `^3.11`         | Core processing engine                |
+| **Frontend Runtime**       | Node.js                             | `^20.0.0`       | Next.js and npm environments          |
+| **Package Manager**        | npm                                 | `^10.0.0`       | Monorepo package orchestrator         |
+| **Monorepo Build**         | Turborepo                           | `^1.12.0`       | High-speed build/test caching         |
+| **Backend Framework**      | FastAPI                             | `^0.100.0`      | High-performance, typed REST APIs     |
+| **Agent Orchestrator**     | LangGraph                           | `^0.1.0`        | State-machine node orchestration      |
+| **Async Worker**           | LangGraph Workers + Redis           | latest          | Background task queue via Redis       |
+| **Frontend Framework**     | Next.js + Tailwind CSS              | `14.2.3`        | App Router-based visualization UI     |
+| **Relational DB**          | Supabase PostgreSQL                 | managed         | Operational system of record          |
+| **Vector DB**              | Supabase Vector (pgvector)          | managed         | Per-pipeline table isolation          |
+| **Object Storage**         | Supabase Storage                    | managed         | Document ingestion + snapshots        |
+| **Primary LLM**            | Google Gemini Flash 3.5             | latest          | Primary reasoning + generation        |
+| **LLM Fallback**           | KiMi K2.6 → Gemini 3.5             | latest          | Failover chain                        |
+| **Embeddings**             | Gemini Embedding 2                  | latest          | Dense vector generation               |
+| **Reranking**              | Cohere Rerank v3 → BGE-Reranker     | latest          | Cross-encoder retrieval filter        |
+| **PII Masking**            | Custom PII Detection Functions      | internal        | Mandatory at ingestion boundary       |
+| **Experiment Tracking**    | MLflow                              | `^2.0`          | Hyperparameter + score history        |
+| **Monitoring**             | Prometheus + Grafana                | latest          | Metrics collection + dashboards       |
+| **Notifications**          | SendGrid + WhatsApp (Wati/Twilio)   | latest          | Email + WhatsApp approval alerts      |
+| **Real-time Comms**        | WebRTC                              | browser-native  | Live pipeline status streaming        |
+| **API Testing**            | Postman                             | latest          | Endpoint validation                   |
+| **CI/CD**                  | GitHub Actions                      | latest          | 8-stage automated pipeline            |
+| **Infrastructure as Code** | Terraform                           | `^1.5`          | Reproducible AWS provisioning         |
 
 ---
 
@@ -42,9 +58,8 @@ PROJECT-6-AutoRAG-Architect/
 ├── package.json               # Monorepo root (npm workspaces config)
 ├── turbo.json                 # Turbo caching & pipelines configuration
 ├── backend/                   # Python FastAPI & LangGraph service
-│   ├── pyproject.toml         # ruff, mypy, pytest config (not a package manager)
-│   ├── requirements.txt       # Runtime Python dependencies
-│   ├── requirements-dev.txt   # Dev + test dependencies
+│   ├── pyproject.toml         # Runtime + dev Python dependencies (managed by uv)
+│   ├── uv.lock                # Locked dependency versions (auto-generated by uv)
 │   └── main.py                # FastAPI entrypoint
 ├── frontend/                  # Next.js 14 Dashboard
 │   └── package.json           # Frontend workspace package
@@ -76,6 +91,6 @@ To ensure elite code quality across all **29 contributors**, the python backend 
 The frontend dashboard is built to give a premium, glassmorphic visual experience for tracking agent evaluation cycles:
 
 - **Framework**: Next.js 14 (App Router)
-- **Styling**: Vanilla CSS (Tailwind CSS only permitted if explicitly configured via workspace variables).
+- **Styling**: Tailwind CSS (required — dark theme, mobile-first, shadcn/ui components).
 - **State Management**: React Context / Hooks (stateless server-side rendering preferred).
 - **Formatters**: Prettier + ESLint.

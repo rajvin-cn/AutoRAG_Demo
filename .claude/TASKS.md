@@ -1,13 +1,13 @@
-# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+﻿# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 17-May-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 17-May-2026 (IST)
 
 ---
 
@@ -64,7 +64,7 @@ Canonical **execution board** for AutoRAG Architect. Tracks task ownership, spri
 | Adversarial pass rate       | `100%` (zero hallucinations tolerated)              | Adversarial suite — P5-3           | Team 2           |
 | MTTR                        | `< 15 min`                                          | Rollback test — P10-2              | Team 1 + Team 10 |
 | Pipeline build time         | `< 5 min` per 1,000 docs                            | Embedding benchmark — P4-3         | Team 5           |
-| Embedding queue delay       | `< 30s` from ingest to indexed                      | Celery queue depth monitor — P10-4 | Team 5           |
+| Embedding queue delay       | `< 30s` from ingest to indexed                      | Redis queue depth monitor — P10-4  | Team 5           |
 | LangGraph checkpoint resume | `> 99%` successful resume after node failure        | Checkpoint resume test — P6-2      | Team 4           |
 | Webhook delivery success    | `> 95%` on first attempt; `> 99%` after 3 retries   | Webhook delivery test — P9-3       | Team 3           |
 
@@ -73,7 +73,7 @@ Canonical **execution board** for AutoRAG Architect. Tracks task ownership, spri
 | Metric                      | Budget Ceiling                  | Alert Mechanism                   | Owner   |
 | --------------------------- | ------------------------------- | --------------------------------- | ------- |
 | Cost per query (LLM tokens) | TBD — set at Week 5 calibration | `cost.threshold_exceeded` webhook | Team 10 |
-| OpenAI embedding spend/day  | TBD — set at Week 2 benchmark   | AWS Budgets + CloudWatch alarm    | Team 5  |
+| Gemini Embedding spend/day  | TBD — set at Week 2 benchmark   | AWS Budgets + CloudWatch alarm    | Team 5  |
 | Cohere rerank spend/day     | TBD — set at Week 2 benchmark   | AWS Budgets + CloudWatch alarm    | Team 8  |
 | AWS monthly infrastructure  | TBD — agreed Mahesh / Bhavesh   | AWS Budgets email alert           | Team 1  |
 | LLM tokens per pipeline run | TBD — profiled at Week 3        | Per-run cost logged in MLflow     | Team 3  |
@@ -118,8 +118,8 @@ Maps every REST endpoint to its OpenAPI specification file. Frontend and backend
 | Task ID | Task                                         | Team    | Lead         | Sprint | Priority | Branch                         | Dependencies | Deliverables                                            | Risk if Delayed                    | Complexity | Status |
 | ------- | -------------------------------------------- | ------- | ------------ | ------ | -------- | ------------------------------ | ------------ | ------------------------------------------------------- | ---------------------------------- | ---------- | ------ |
 | P1-1    | Monorepo directories scaffold                | Team 10 | Mahesh Kumar | Week 0 | —        | `feature/monorepo-root`        | —            | Directory tree, `.gitignore`                            | Blocks all downstream work         | S          | ✅     |
-| P1-2    | pnpm workspaces + Turborepo baseline         | Team 10 | Mahesh Kumar | Week 0 | —        | `feature/workspace-turborepo`  | P1-1         | `pnpm-workspace.yaml`, `turbo.json`                     | Blocks frontend + extension builds | S          | ✅     |
-| P1-3    | Docker Compose (PostgreSQL + Redis + Qdrant) | Team 1  | Ashish Singh | Week 0 | —        | `feature/docker-compose-local` | P1-1         | `docker-compose.yml`, container health                  | Blocks all local dev               | M          | ✅     |
+| P1-2    | npm workspaces + Turborepo baseline          | Team 10 | Mahesh Kumar | Week 0 | —        | `feature/workspace-turborepo`  | P1-1         | `package.json` (workspaces), `turbo.json`               | Blocks frontend + extension builds | S          | ✅     |
+| P1-3    | Docker Compose (PostgreSQL + Redis (local dev stack)) | Team 1  | Ashish Singh | Week 0 | —        | `feature/docker-compose-local` | P1-1         | `docker-compose.yml`, container health                  | Blocks all local dev               | M          | ✅     |
 | P1-4    | Dev setup scripts + `.env.example`           | Team 10 | Mahesh Kumar | Week 0 | —        | `feature/dev-setup-scripts`    | P1-1         | `dev-setup.ps1`, `dev-setup.sh`, `.env.example`         | Slows onboarding                   | S          | ✅     |
 | P1-5    | Ruff + mypy + Prettier + pre-commit          | Team 10 | Mahesh Kumar | Week 0 | —        | `feature/editor-lint-baseline` | P1-1         | `.pre-commit-config.yaml`, `pyproject.toml` lint config | Breaks CI lint gates               | S          | ✅     |
 | P1-6    | README quickstart                            | Team 10 | Mahesh Kumar | Week 0 | —        | `feature/readme-quickstart`    | P1-1         | `README.md`                                             | Slows onboarding                   | S          | ✅     |
@@ -134,8 +134,8 @@ Maps every REST endpoint to its OpenAPI specification file. Frontend and backend
 | ------- | --------------------------------------------------- | ------ | ------------ | ------ | -------- | -------------------------------------- | ------------ | -------------------------------------------- | ----------------------------------- | ---------- | ------ |
 | P2-1    | Terraform modules layout, `versions.tf`, env tfvars | Team 1 | Ashish Singh | Week 0 | —        | `feature/infra-terraform-skeleton`     | P1           | `infra/modules/`, `infra/envs/`              | Blocks all cloud infra              | M          | ✅     |
 | P2-2    | S3 remote state + DynamoDB locks                    | Team 1 | Ashish Singh | Week 0 | —        | `feature/infra-terraform-remote-state` | P2-1         | `backend.tf`, DynamoDB table                 | Blocks team collaboration on TF     | S          | ✅     |
-| P2-3    | VPC, RDS PostgreSQL, S3 buckets, IAM roles          | Team 1 | Ashish Singh | Week 0 | —        | `feature/infra-terraform-core`         | P2-2         | VPC resources, RDS instance, IAM policies    | Blocks all AWS service provisioning | XL         | ✅     |
-| P2-4    | SQS queues + ElastiCache Redis                      | Team 1 | Ashish Singh | Week 0 | —        | `feature/infra-terraform-messaging`    | P2-3         | SQS queue ARNs, Redis endpoint               | Blocks Celery workers               | M          | ✅     |
+| P2-3    | VPC, ECS clusters, ECR, Secrets Manager, ALB, IAM roles          | Team 1 | Ashish Singh | Week 0 | —        | `feature/infra-terraform-core`         | P2-2         | VPC resources, ECS/ECR/ALB resources, IAM policies    | Blocks all AWS service provisioning | XL         | ✅     |
+| P2-4    | ElastiCache Redis (task queue + checkpoint cache)   | Team 1 | Ashish Singh | Week 0 | —        | `feature/infra-terraform-messaging`    | P2-3         | Redis endpoint, connection string            | Blocks LangGraph workers            | M          | ✅     |
 | P2-5    | ECS Fargate cluster, task definitions, ALB rules    | Team 1 | Ashish Singh | Week 0 | —        | `feature/infra-terraform-ecs-fargate`  | P2-4         | ECS cluster, task def ARNs, ALB              | Blocks backend deployment           | L          | ✅     |
 | P2-6    | WAF attachment + SSL setup                          | Team 1 | Ashish Singh | Week 0 | —        | `feature/infra-terraform-edge`         | P2-5         | WAF ACL, ACM cert                            | Blocks production traffic           | M          | ✅     |
 | P2-7    | ECR registries + Dockerfiles (backend + frontend)   | Team 1 | Ashish Singh | Week 0 | —        | `feature/ci-ecr-dockerfiles`           | P2-3         | ECR repos, `Dockerfile` (backend + frontend) | Blocks CI/CD image push             | M          | ✅     |
@@ -153,7 +153,7 @@ Maps every REST endpoint to its OpenAPI specification file. Frontend and backend
 | P3-3    | Core SQL tables: `pipelines`, `pipeline_runs`, `evaluations`, `deployments` | Team 5          | Vikash Kumar             | Week 1 | 🔴 Critical | `feature/backend-core-schema`       | P3-2         | Alembic migration, SQLAlchemy models, Pydantic schemas         | Blocks API endpoints and evaluations          | L          | ❌     |
 | P3-4    | `audit_log` table — INSERT ONLY constraint                                  | Team 10         | Mahesh Kumar             | Week 1 | 🔴 Critical | `feature/backend-immutable-audit`   | P3-2         | Alembic migration, DB-level trigger, INSERT-only test          | Breaks compliance and audit traceability      | M          | ❌     |
 | P3-5    | Document parser (Unstructured / Docling) → S3                               | Team 5 + Team 7 | Vikash Kumar + Santosh V | Week 1 | 🔴 Critical | `feature/ingest-document-parsers`   | P3-3         | Parser service, S3 upload, integration test                    | Blocks all ingestion + retrieval work         | L          | ❌     |
-| P3-6    | Microsoft Presidio PII scanning on document streams                         | Team 7          | Santosh V                | Week 1 | 🔴 Critical | `feature/ingest-pii-masking`        | P3-5         | Presidio pipeline, mask types config, scan test                | Blocks embeddings, LLM calls, checkpointing   | L          | ❌     |
+| P3-6    | Custom PII Detection & Masking on document streams                         | Team 7          | Santosh V                | Week 1 | 🔴 Critical | `feature/ingest-pii-masking`        | P3-5         | Custom PII pipeline, mask types config, scan test                | Blocks embeddings, LLM calls, checkpointing   | L          | ❌     |
 
 #### Acceptance Criteria — P3
 
@@ -184,11 +184,11 @@ Maps every REST endpoint to its OpenAPI specification file. Frontend and backend
 - Integration test verifies S3 upload with correct object key format
 - Parser fails gracefully on corrupt or unsupported file types
 
-**P3-6 (Presidio PII masking)**
+**P3-6 (Custom PII masking)**
 
 - SSN, credit card numbers, and API key patterns masked in output
 - Ingestion auto-pauses if unmasked PII detected post-scan
-- Presidio scrub verified before any data reaches Qdrant or LangGraph state
+- Custom PII scrub verified before any data reaches Supabase Vector (pgvector) or LangGraph state
 - Unit test confirms mask patterns for all 3 PII entity types
 
 ---
@@ -199,15 +199,15 @@ Maps every REST endpoint to its OpenAPI specification file. Frontend and backend
 
 | Task ID | Task                                            | Team            | Lead                             | Sprint   | Priority    | Branch                               | Dependencies | Deliverables                                              | Risk if Delayed                                | Complexity | Status |
 | ------- | ----------------------------------------------- | --------------- | -------------------------------- | -------- | ----------- | ------------------------------------ | ------------ | --------------------------------------------------------- | ---------------------------------------------- | ---------- | ------ |
-| P4-1    | Qdrant client wrapper + collection isolation    | Team 6          | Sohail Sheikh                    | Week 1\* | 🔴 Critical | `feature/qdrant-client-wrapper`      | P3-1         | Qdrant client service, collection factory, isolation test | Blocks all retrieval and embedding work        | M          | ❌     |
+| P4-1    | Supabase Vector client wrapper + table isolation    | Team 6          | Sohail Sheikh                    | Week 1\* | 🔴 Critical | `feature/supabase-vector-client`      | P3-1         | Supabase Vector client service, table factory, isolation test | Blocks all retrieval and embedding work        | M          | ❌     |
 | P4-2    | Chunking adapters: Semantic, Hierarchical, Late | Team 6 + Team 8 | Sohail Sheikh + Gopinadh Bapatla | Week 1\* | 🔴 Critical | `feature/indexing-chunking-adapters` | P4-1         | 3 chunking strategy classes, unit tests, benchmark        | Blocks indexing and eval                       | L          | ❌     |
-| P4-3    | OpenAI text-embedding-3-large batch embeddings  | Team 5          | Vikash Kumar                     | Week 2   | 🟠 High     | `feature/indexing-embeddings`        | P4-1, P3-6   | Embedding service, batch processor, latency benchmark     | Blocks vector indexing and retrieval           | M          | ❌     |
+| P4-3    | Gemini Embedding 2 batch embeddings  | Team 5          | Vikash Kumar                     | Week 2   | 🟠 High     | `feature/indexing-embeddings`        | P4-1, P3-6   | Embedding service, batch processor, latency benchmark     | Blocks vector indexing and retrieval           | M          | ❌     |
 | P4-4    | Dense vector + BM25 keyword hybrid search       | Team 6          | Sohail Sheikh                    | Week 2   | 🟠 High     | `feature/indexing-hybrid-search`     | P4-1         | Hybrid fusion service, BM25 fallback, recall benchmark    | Blocks evaluator and retrieval quality metrics | L          | ❌     |
 | P4-5    | Cohere Rerank API (fallback: BGE-Reranker)      | Team 8          | Gopinadh Bapatla                 | Week 2   | 🟠 High     | `feature/indexing-cohere-rerank`     | P4-1         | Reranker service, fallback logic, integration test        | Degrades retrieval quality without reranking   | M          | ❌     |
 
 #### Acceptance Criteria — P4
 
-**P4-1 (Qdrant client)**
+**P4-1 (Supabase Vector (pgvector) client)**
 
 - Collection created with naming `autorag_{pipeline_id}_{version}`
 - HNSW config: `m=16, ef_construct=200, ef_search=128`, Cosine metric
@@ -226,14 +226,14 @@ Maps every REST endpoint to its OpenAPI specification file. Frontend and backend
 - Batch size 64 default; configurable via environment
 - 1536-dimensional vectors verified on sample documents
 - Embedding latency benchmark recorded and documented
-- Fails fast and logs error if OpenAI rate limit hit; does not silently drop chunks
+- Fails fast and logs error if Gemini API rate limit hit; does not silently drop chunks
 
 **P4-4 (Hybrid search)**
 
 - Hybrid score fusion (dense + BM25) implemented and tested
 - BM25 fallback activates when dense recall drops below threshold
 - Retrieval Recall@5 >= 0.85 on golden dataset sample
-- Qdrant payload filters verified working on `chunk_strategy` field
+- Supabase Vector row filters verified working on `chunk_strategy` field
 
 **P4-5 (Cohere Rerank)**
 
@@ -420,8 +420,12 @@ Maps every REST endpoint to its OpenAPI specification file. Frontend and backend
 | P10-1   | Golden dataset calibration (11 docs, 150 queries)                     | Team 2           | TBD                         | Weeks 5–7 | 🟡 Medium | `feature/qa-golden-dataset`      | P5, P8       | Golden dataset fixture, calibration report, score correlation                          | No objective quality baseline for launch                          | L          | ❌     |
 | P10-2   | Blue-Green ALB rules + `p95` auto-rollback                            | Team 1 + Team 10 | Ashish Singh + Mahesh Kumar | Weeks 5–7 | 🟡 Medium | `feature/deploy-blue-green`      | P6, P9       | ALB target group config, rollback Lambda/trigger, rollback test                        | Production incidents require manual recovery                      | XL         | ❌     |
 | P10-3   | Sentry scrubbing + 1,000-concurrent load test                         | Team 10          | Mahesh Kumar                | Weeks 5–7 | 🟡 Medium | `feature/deploy-hardening`       | P10-2        | Sentry scrub rules, load test report, performance sign-off                             | PII leaks in traces; performance unknown pre-launch               | L          | ❌     |
-| P10-4   | OpenTelemetry tracing + CloudWatch dashboards + SNS alerting          | Team 10          | Mahesh Kumar                | Weeks 5–7 | 🟡 Medium | `feature/deploy-observability`   | P10-2        | OTel collector config, CloudWatch dashboard (latency + error rate), SNS alert policies | Production AI system unobservable without distributed tracing     | L          | ❌     |
+| P10-4   | Prometheus metrics + Grafana dashboards + SNS alerting          | Team 10          | Mahesh Kumar                | Weeks 5–7 | 🟡 Medium | `feature/deploy-observability`   | P10-2        | Prometheus config, Grafana dashboard (latency + error rate), SNS alert policies | Production AI system unobservable without distributed tracing     | L          | ❌     |
 | P10-5   | Cost monitoring: per-query LLM cost + embedding + AWS spend dashboard | Team 10 + Team 1 | Mahesh Kumar + Ashish Singh | Weeks 5–7 | 🟡 Medium | `feature/deploy-cost-monitoring` | P8-3, P10-2  | Cost metrics in MLflow, AWS Budgets alarms, spend dashboard in Next.js                 | Cost overruns undetected; no cost visibility for Mahesh / Bhavesh | M          | ❌     |
+| P10-6   | ECR: `scan_on_push` + lifecycle policy (keep last 10 images)          | Team 1           | Ashish Singh                | Week 5    | 🟡 Medium | `feature/infra-ecr-hardening`    | P2-7         | ECR scan config, lifecycle rule, verified in `terraform plan`                          | Old vulnerable images accumulate; CVEs undetected before deploy   | S          | ❌     |
+| P10-7   | ALB security group + WAF association wired in Terraform               | Team 1           | Ashish Singh                | Week 5    | 🟡 Medium | `feature/infra-alb-security-group` | P2-6       | `aws_security_group` for ALB, `aws_wafv2_web_acl_association`, verified in `terraform plan` | ALB accepts traffic from all IPs without ingress restriction   | S          | ❌     |
+| P10-8   | IAM `policy_document` with specific secret ARNs (no wildcards)        | Team 1           | Ashish Singh                | Week 5    | 🟡 Medium | `feature/infra-iam-least-privilege` | P2-3, P10-6 | `data.aws_iam_policy_document`, scoped Secrets Manager + CloudWatch + ECR pull ARNs  | Wildcard IAM permissions violate least-privilege; security gate fails | M       | ❌     |
+| P10-9   | CloudWatch alarms for canary rollback (p95 > 3s, error_rate > 1%)    | Team 1 + Team 10 | Ashish Singh + Mahesh Kumar | Week 6    | 🟡 Medium | `feature/infra-rollback-alarms`  | P10-2, P10-7 | 2 CloudWatch alarms wired to CodeDeploy deployment group, rollback test in staging     | Auto-rollback canary window non-functional; manual recovery only  | M          | ❌     |
 
 #### Acceptance Criteria — P10
 
@@ -445,16 +449,42 @@ Maps every REST endpoint to its OpenAPI specification file. Frontend and backend
 
 **P10-4 (Observability)**
 
-- OpenTelemetry collector deployed as ECS sidecar; spans ingested into AWS X-Ray
+- Structured X-Trace-ID propagation through all ECS service spans
 - `X-Trace-ID` present on every span from ALB through LangGraph to audit log
-- CloudWatch dashboard shows: request rate, p95 latency, error rate, LangGraph node durations
+- Grafana dashboard shows: request rate, p95 latency, error rate, LangGraph node durations
 - SNS alerts fire within 2 minutes on `error_rate > 1%` or `p95 > 3s`
 - At least one end-to-end distributed trace verified across all 9 agent nodes
+
+**P10-6 (ECR hardening)**
+
+- `image_scanning_configuration { scan_on_push = true }` present on both `api` and `worker` repos
+- Lifecycle policy keeps last 10 images; older images expire automatically
+- `terraform plan` shows no diff after first apply (idempotent)
+
+**P10-7 (ALB security group + WAF)**
+
+- `aws_security_group` resource restricts ALB ingress to ports 80 + 443 only
+- `aws_wafv2_web_acl_association` links existing WAF ACL (from P2-6) to the ALB ARN
+- `terraform validate` passes with no errors
+
+**P10-8 (IAM least-privilege)**
+
+- `data.aws_iam_policy_document` uses specific Secrets Manager secret ARNs — no `*` resources
+- CloudWatch Logs statement scoped to `/autorag/*` log groups only
+- ECR pull statement uses minimum required actions only
+- `pip audit`-equivalent: no IAM actions beyond what ECS task requires
+
+**P10-9 (CloudWatch rollback alarms)**
+
+- `aws_cloudwatch_metric_alarm` for p95 latency threshold = 3000ms wired to CodeDeploy deployment group
+- `aws_cloudwatch_metric_alarm` for error_rate threshold = 1% wired to CodeDeploy deployment group
+- Staging rollback test: simulate high error rate → confirm auto-rollback fires within 10-minute canary window
+- ECS Container Insights enabled (`containerInsights = "enabled"`) on ECS cluster
 
 **P10-5 (Cost Monitoring)**
 
 - Per-query LLM token cost logged as MLflow metric on every pipeline run
-- OpenAI embedding cost-per-1M-tokens tracked and dashboarded
+- Gemini Embedding cost-per-1M-tokens tracked in MLflow and Grafana
 - Cohere rerank API call count + estimated cost logged per run
 - AWS Budgets alarm sends email when monthly spend exceeds agreed ceiling
 - Cost dashboard page in Next.js renders spend-per-day and cumulative monthly totals
@@ -468,7 +498,7 @@ Maps every REST endpoint to its OpenAPI specification file. Frontend and backend
 | Dependency vulnerability scan | `pip audit` + `npm audit` — zero high/critical CVEs                     | Team 10 | ❌     |
 | Container image scan          | ECR image scan clean — zero critical vulnerabilities in all images      | Team 1  | ❌     |
 | Secrets rotation validated    | All AWS Secrets Manager secrets confirmed rotated post-staging          | Team 1  | ❌     |
-| PII audit confirmed           | Sentry traces scrubbed; no PII in CloudWatch logs or X-Ray spans        | Team 10 | ❌     |
+| PII audit confirmed           | Sentry traces scrubbed; no PII in CloudWatch logs or Sentry traces        | Team 10 | ❌     |
 
 > All 6 gates must show ✅ before Mahesh / Bhavesh approve `testing` → `main` promotion.
 
@@ -480,7 +510,7 @@ Maps every REST endpoint to its OpenAPI specification file. Frontend and backend
 | ---------- | ----------------------------------- | ------------------------------------------------- | ----------- | ----------------------- | ------- |
 | BLK-001    | P3-2 Alembic bootstrap not merged   | P3-3, P3-4, P3-5                                  | 🔴 Critical | Ashish Singh            | ❌ Open |
 | BLK-002    | P3 not fully merged                 | P4-3, P4-4, P4-5, P5, P6, P8                      | 🔴 Critical | Mahesh Kumar            | ❌ Open |
-| BLK-003    | P3-6 Presidio not active            | P4-3 embeddings, any LLM call, P6-2 checkpointing | 🔴 Critical | Santosh V               | ❌ Open |
+| BLK-003    | P3-6 PII Masking not active            | P4-3 embeddings, any LLM call, P6-2 checkpointing | 🔴 Critical | Santosh V               | ❌ Open |
 | BLK-004    | P6-1 `GraphState` schema not locked | P8-1, P8-2 (Diagnoser + Improver)                 | 🟠 High     | Dandothkar Manik Prabhu | ❌ Open |
 | BLK-005    | P5-4 deploy gate not implemented    | P10-2 Blue-Green promotion                        | 🟠 High     | Mahesh Kumar            | ❌ Open |
 
@@ -491,7 +521,7 @@ Maps every REST endpoint to its OpenAPI specification file. Frontend and backend
 ```text
 P1 (Monorepo + Toolchain)
  ├──► P2 (Terraform + AWS) ──────────────────────────────────────────────────► P10
- └──► P3 (API + Schema + Ingest) ──► P4 (Retrieval + Qdrant)
+ └──► P3 (API + Schema + Ingest) ──► P4 (Retrieval + Supabase Vector (pgvector))
              │                                  │
              │                         P5 (Evaluator Gate)
              │                                  │
@@ -518,8 +548,8 @@ P1 (Monorepo + Toolchain)
 | Team 3  | TBD                     | Query Rewriter support, MLflow, outbound webhooks                | P8-3, P9-3               |
 | Team 4  | Dandothkar Manik Prabhu | LangGraph state machine, checkpointing, Diagnoser, Improver      | P6, P8                   |
 | Team 5  | Vikash Kumar            | Document ingestion, Unstructured/Docling, Builder, embeddings    | P3-3, P3-5, P4-3         |
-| Team 6  | Sohail Sheikh           | Qdrant client, collection isolation, chunking, hybrid search     | P4-1, P4-2, P4-4         |
-| Team 7  | Santosh V               | Microsoft Presidio PII masking, document stream sanitization     | P3-6                     |
+| Team 6  | Sohail Sheikh           | Supabase Vector client, table isolation, chunking, hybrid search     | P4-1, P4-2, P4-4         |
+| Team 7  | Santosh V               | Custom PII Detection & Masking Functions PII masking, document stream sanitization     | P3-6                     |
 | Team 8  | Gopinadh Bapatla        | Hierarchical chunking, Cohere Rerank, Context Compressor         | P4-2, P4-5               |
 | Team 9  | Saurabh Kumar           | Next.js Dashboard, Configurator, agent maps, SendGrid, Twilio    | P7-2, P7-3, P9-1, P9-2   |
 | Team 10 | Mahesh Kumar            | Platform coordination, audit log, deploy gate, Sentry, load test | P3-4, P5-4, P10-2, P10-3 |
@@ -530,7 +560,7 @@ P1 (Monorepo + Toolchain)
 
 | Week      | Dates           | Teams             | Active Phases             | Key Deliverables                                                                                   |
 | --------- | --------------- | ----------------- | ------------------------- | -------------------------------------------------------------------------------------------------- |
-| Week 1    | 18–24 May       | 1, 5, 6, 7, 8, 10 | P3 + P4-1/P4-2 (parallel) | Alembic, schemas, audit log, Presidio, parsers; Qdrant client + chunking started                   |
+| Week 1    | 18–24 May       | 1, 5, 6, 7, 8, 10 | P3 + P4-1/P4-2 (parallel) | Alembic, schemas, audit log, Custom PII Functions, parsers; Supabase Vector client + chunking started                   |
 | Week 2    | 25–31 May       | 2, 5, 6, 8, 9, 10 | P4 (complete) + P5        | Embeddings, hybrid search, reranking; Unified Score + RAGAS + Adversarial gate; Configurator start |
 | Week 3    | 01–07 Jun       | 3, 4              | P6 + P8                   | LangGraph state machine + checkpointing; Diagnoser + Improver; MLflow                              |
 | Week 4    | 08–14 Jun       | 3, 9              | P7 + P9                   | Full dashboard + charts; SendGrid, Twilio, outbound webhooks                                       |
@@ -547,3 +577,4 @@ P1 (Monorepo + Toolchain)
 | 2026-05-17 | Merged TASKS.md + TEAM_ASSIGNMENTS.md — added team/lead/sprint/priority/deliverables/risk/complexity columns                                                                                                                    |
 | 2026-05-17 | Refactored: removed governance sections (→ CLAUDE.md + docs/engineering-workflow.md); added acceptance criteria per phase (P3–P10); trimmed to execution-board scope                                                            |
 | 2026-05-17 | Added NFR Matrix + Cost Governance to Section 1; API Contract Index as Section 2 (14 endpoints → OpenAPI specs); P10-4 (Observability) + P10-5 (Cost Monitoring) tasks; Security Review Gates checklist pre-`testing` promotion |
+| 2026-05-26 | Added P10-6 to P10-9 — 4 infra hardening tasks (ECR scan_on_push, ALB security group, IAM least-privilege policy_document, CloudWatch rollback alarms); all Week 5–6, Team 1 + Team 10 |

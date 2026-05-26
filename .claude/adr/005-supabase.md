@@ -1,0 +1,101 @@
+# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
+
+---
+
+# AutoRAG Development Notes
+
+**Project Leads**: Mahesh Kumar, Bhavesh Patel
+**Project Mentor**: Vikas Kumar
+**Project Guide**: Sudhanshu Kumar, Euron Consulting
+**Status**: v3.0 SOT Aligned | **Updated**: 17-May-2026 (IST)
+
+---
+
+# ADR-005: Supabase as Unified Data Platform
+
+**Status**: Accepted | **Date**: 17-May-2026
+**Deciders**: Mahesh Kumar, Bhavesh Patel
+**Supersedes**: ADR-002 (Qdrant), implicit RDS PostgreSQL and S3 decisions
+
+---
+
+## Context
+
+AutoRAG Architect v2.4 used three separate AWS-managed data services:
+
+- **RDS PostgreSQL 15** — operational system of record (pipeline configs, audit log, evaluations)
+- **Qdrant** (self-hosted on ECS or EC2) — vector embeddings, per-pipeline collection isolation
+- **Amazon S3** — raw document ingestion and pipeline snapshot storage
+
+Managing three distinct data services introduced operational complexity: separate connection pools, individual IAM policies, separate backup and retention schedules, and three distinct client SDK integration points across the codebase.
+
+---
+
+## Decision
+
+Replace RDS PostgreSQL 15, Qdrant, and Amazon S3 with **Supabase** — a single managed platform providing:
+
+| Supabase Service         | Replaces              | Purpose                                                            |
+| ------------------------ | --------------------- | ------------------------------------------------------------------ |
+| **Supabase PostgreSQL**  | AWS RDS PostgreSQL 15 | Operational system of record — pipeline configs, audit log, evals  |
+| **Supabase Vector**      | Qdrant                | pgvector — per-pipeline table `autorag_{pipeline_id}_{version}`    |
+| **Supabase Storage**     | Amazon S3             | Raw document ingestion + pipeline snapshots                        |
+
+All three services are accessed over HTTPS from ECS tasks. Connection strings and API keys are stored in **AWS Secrets Manager** — no secrets in code or task definition YAML.
+
+---
+
+## Rationale
+
+### 1. Operational Simplicity
+
+One platform → one connection string family → one SDK → one billing entity. Eliminates the need to maintain separate ECS task roles for RDS, Qdrant, and S3 access.
+
+### 2. pgvector is Production-Grade
+
+Supabase Vector uses PostgreSQL's `pgvector` extension. It supports HNSW indexing (`m=16, ef_construct=200, ef_search=128`), cosine similarity, and per-table isolation. For the retrieval scale of AutoRAG (per-pipeline isolation, not millions of concurrent tenants), pgvector meets all performance requirements.
+
+### 3. Vector + Relational in One Transaction Boundary
+
+Pipeline metadata and vector embeddings share the same PostgreSQL instance. This enables atomic operations — e.g., marking a pipeline as `decommissioned` and scheduling vector table deletion in the same transaction, reducing the risk of orphaned data.
+
+### 4. Managed Storage with SDK Access
+
+Supabase Storage provides an S3-compatible object store with a Python client. Bucket policies can enforce organization-level isolation. No need to manage IAM roles for S3 bucket access separately from the rest of the data plane.
+
+### 5. Cost and Phase Alignment
+
+For Phase 1 (pilot deployments, limited tenant count), Supabase's managed pricing is competitive with separate RDS + Qdrant + S3 infrastructure. The single-vendor approach also reduces Phase 1 operational risk.
+
+---
+
+## Consequences
+
+### Accepted
+
+- Supabase pgvector replaces Qdrant's dedicated vector engine — HNSW performance is acceptable at AutoRAG's retrieval scale.
+- Vector table naming convention is frozen: `autorag_{pipeline_id}_{version}` (same as the previous Supabase Vector table naming).
+- All `HNSW` config defaults (`m=16`, `ef_construct=200`, `ef_search=128`) from the Qdrant spec are carried forward as pgvector index parameters.
+- Embedding model for all new tables: **Gemini Embedding 2** (replaces OpenAI text-embedding-3-large 1536d).
+- If the embedding model changes, a **new pgvector table must be created** — mutating existing table vectors with a different model is strictly forbidden.
+
+### Redis Retained (Celery Removed)
+
+Redis is **not replaced** by Supabase. Redis remains as the async task queue for LangGraph workers and the LangGraph checkpoint caching layer. Celery has been removed — task dispatch goes directly through Redis. Supabase PostgreSQL handles persistent `checkpoints` table storage; Redis handles in-flight transient state.
+
+### Migration Notes
+
+- Existing ADR-002 (Qdrant) is **Superseded** by this decision.
+- All `qdrant_client` SDK imports must be removed and replaced with Supabase client calls.
+- All S3 boto3 storage calls must be replaced with Supabase Storage SDK.
+- All `asyncpg` / SQLAlchemy RDS connection strings must point to Supabase PostgreSQL.
+
+---
+
+## Status History
+
+| Date       | Status     | Note                                              |
+| ---------- | ---------- | ------------------------------------------------- |
+| 17-May-2026 | Accepted  | Approved by Mahesh Kumar, Bhavesh Patel — v3.0    |

@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 17-May-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 26-May-2026 (IST)
 
 ---
 
@@ -82,29 +82,34 @@ Nine core agents coordinated via **LangGraph**:
 - **Latency (PRD):** P95 query routing path < 300ms; first useful streamed chunk < 200ms.
 - **Quality (PRD):** Hard deployment gate: Unified Score >= 0.85; test pass >= 85%.
 - **Uptime (PRD):** 99.5% Phase 1; 99.9% post-GA trajectory.
-- **Tenant model:** Isolated Qdrant collections: `autorag_{pipeline_id}_{version}`.
+- **Tenant model:** Isolated Supabase pgvector tables: `autorag_{pipeline_id}_{version}`.
 
 ---
 
-## 5. Approved Technology Stack
+## 5. Approved Technology Stack — v3.0
 
-| Concern           | Decision                                                          |
-| ----------------- | ----------------------------------------------------------------- |
-| **Cloud**         | Amazon Web Services (AWS)                                         |
-| **API**           | FastAPI (Python 3.11)                                             |
-| **Orchestration** | LangGraph + Celery + ElastiCache Redis                            |
-| **Primary DB**    | RDS PostgreSQL 15 (System of Record)                              |
-| **Vector DB**     | Qdrant Cluster (Private NLB)                                      |
-| **LLM**           | Claude (primary) → GPT-4o (fallback) → Local Ollama (last resort) |
-| **Embeddings**    | OpenAI text-embedding-3-large (1536d)                             |
-| **Reranking**     | Cohere Rerank API                                                 |
-| **Web UI**        | Next.js 14 App Router (Dashboard & Configurator)                  |
-| **IDE**           | VS Code Extension (TypeScript)                                    |
-| **Auth**          | AWS Cognito-based JWT validation                                  |
-| **Telemetry**     | MLflow                                                            |
-| **Email**         | SendGrid                                                          |
-| **WhatsApp**      | Twilio WhatsApp Business API                                      |
-| **PII Masking**   | Microsoft Presidio                                                |
+| Concern                    | Decision                                                                  |
+| -------------------------- | ------------------------------------------------------------------------- |
+| **Cloud**                  | Amazon Web Services (AWS) — ECS Fargate, ECR, ALB, WAF, Secrets Manager  |
+| **API**                    | FastAPI (Python 3.11)                                                     |
+| **Agent Orchestration**    | LangGraph + Redis                                                         |
+| **LLMOps**                 | Grafana                                                                   |
+| **Relational DB**          | Supabase PostgreSQL (managed)                                             |
+| **Vector DB**              | Supabase Vector — pgvector extension                                      |
+| **Object Storage**         | Supabase Storage                                                          |
+| **Cache / Queue**          | Redis (ElastiCache or self-hosted)                                        |
+| **Primary LLM**            | Gemini Flash 3.5 (primary) → KiMi K2.6 (fallback) → Gemini 3.5          |
+| **Embeddings**             | Gemini Embedding 2                                                        |
+| **Reranking**              | Cohere Rerank v3 → BGE-Reranker (fallback)                               |
+| **PII Masking**            | Custom PII Detection & Masking Functions                                  |
+| **Web UI**                 | Next.js 14 App Router + TypeScript + Tailwind CSS                         |
+| **IDE**                    | VS Code Extension (TypeScript)                                            |
+| **Experiment Tracking**    | MLflow                                                                    |
+| **Notifications**          | SendGrid (email) + WhatsApp (Wati/Twilio) + WebRTC                       |
+| **Monitoring**             | Prometheus + Grafana                                                      |
+| **API Testing**            | Postman                                                                   |
+| **Infrastructure as Code** | Terraform                                                                 |
+| **CI/CD**                  | GitHub Actions                                                            |
 
 > Rationale for each decision: see [`adr/`](adr/)
 
@@ -131,12 +136,12 @@ Nine core agents coordinated via **LangGraph**:
 
 ## 8. Guardrails Layers (6 Layers)
 
-1. **Ingestion:** PII Presidio scan.
+1. **Ingestion:** PII Custom PII scan.
 2. **Input:** Prompt injection filtering.
 3. **Retrieval:** Dense collection isolation.
-4. **Tool Execution:** Celery container sandbox bounds.
+4. **Tool Execution:** LangGraph worker container sandbox bounds.
 5. **Output:** JSON schema validation.
-6. **Monitoring:** Continuous CloudWatch/Sentry error checks.
+6. **Monitoring:** Continuous Prometheus/Grafana + Sentry error checks.
 
 ---
 
@@ -146,8 +151,8 @@ Technology decisions and their rationale live in dedicated ADR files:
 
 | ADR                                              | Decision                                           |
 | ------------------------------------------------ | -------------------------------------------------- |
-| [001-langgraph.md](adr/001-langgraph.md)         | LangGraph over raw Celery chains for orchestration |
-| [002-qdrant.md](adr/002-qdrant.md)               | Qdrant self-hosted over managed vector services    |
+| [001-langgraph.md](adr/001-langgraph.md)         | LangGraph over raw task chains for orchestration   |
+| [002-qdrant.md](adr/002-qdrant.md)               | Supabase Vector (pgvector) over managed vector services    |
 | [003-fargate.md](adr/003-fargate.md)             | ECS Fargate over Kubernetes for Phase 1            |
 | [004-unified-score.md](adr/004-unified-score.md) | Weighted Unified Score formula as deployment gate  |
 
@@ -180,8 +185,8 @@ Validated defaults to use unless a specific experiment overrides:
 | Parent chunk size             | 1024 tokens | Hierarchical chunking parent                      |
 | Child chunk size              | 128 tokens  | Hierarchical chunking child                       |
 | Cohere rerank top_k           | 20          | Input candidates to reranker                      |
-| OpenAI embedding batch size   | 64          | Balances throughput vs. rate limits               |
-| HNSW m                        | 16          | Qdrant index graph degree                         |
+| Gemini Embedding batch size   | 64          | Balances throughput vs. rate limits               |
+| HNSW m                        | 16          | pgvector HNSW graph degree                         |
 | HNSW ef_construct             | 200         | Build-time accuracy vs. speed                     |
 | HNSW ef_search                | 128         | Query-time accuracy                               |
 | Redis default TTL             | 3600s       | Override per key family with documented rationale |
@@ -194,8 +199,8 @@ Validated defaults to use unless a specific experiment overrides:
 Patterns discovered to cause failures — do not repeat:
 
 - **Do not mutate GraphState inside helper utilities.** Only node return values update state. Mutating state in a shared utility creates race conditions on parallel graph branches.
-- **Do not mix chunking strategies inside the same Qdrant collection.** A collection may contain only one `chunk_strategy` value. Mixed strategies corrupt Recall@5 baselines.
-- **Do not retry failed embedding writes inline.** Inline retries in async handlers block the event loop. Offload to Celery with exponential backoff + dead-letter queue.
+- **Do not mix chunking strategies inside the same Supabase Vector table.** A collection may contain only one `chunk_strategy` value. Mixed strategies corrupt Recall@5 baselines.
+- **Do not retry failed embedding writes inline.** Inline retries in async handlers block the event loop. Model retries as explicit LangGraph graph edges with exponential backoff; use a Redis dead-letter key for persistent failures.
 - **Do not use `latest` image tags in ECS task definitions.** `latest` makes rollbacks impossible. Always use immutable SHA tags from ECR.
 - **Do not put business logic in FastAPI route handlers.** Routes parse and return. Business logic belongs in services. Violations discovered in code review require a refactor before merge.
 - **Do not hardcode prompt templates in Python files.** All prompts must be Jinja2 templates in `app/prompts/`. Hardcoded prompts bypass versioning and PII controls.
@@ -241,9 +246,24 @@ _(No incidents recorded yet — system not yet in production.)_
 
 ---
 
+## 15. Repo Structure Decisions (26-May-2026)
+
+Key structure decisions made during Week 1 setup — record here so they are not re-debated:
+
+| Decision | Rationale |
+|----------|-----------|
+| `.claude/specs/` and `.claude/adr/` stay inside `.claude/` | AI agents auto-load from `.claude/` — moving these would break path resolution |
+| `/architecture/` added as human-facing mirror | Gives leads/reviewers a clean entry point without cluttering `.claude/` |
+| `/security/` added for scanning configs | Separates security policy from code; runs in dedicated `security.yml` CI workflow |
+| CI/CD split into 5 workflow files | `lint.yml`, `test.yml`, `security.yml`, `deploy.yml`, `infra.yml` — easier to debug failures |
+| `.env` files lead-managed | Team never creates own Supabase/LLM accounts — one shared instance per environment |
+| `packages/shared-types/` is the schema layer | Do NOT create `shared/schemas/` — DTOs are generated from `.claude/specs/api/` into `packages/shared-types/` |
+| `.ruff_cache/` and `.mypy_cache/` deleted on sight | Both are in `.gitignore`, auto-regenerate on next run — never commit |
+
 ## Changelog
 
 | Date       | Note                                                                                                                                                                  |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-05-16 | Initial MEMORY.md restructured to align with PRD v2.4 + CLAUDE.md                                                                                                     |
+| 2026-05-16 | Initial MEMORY.md restructured to align with PRD v3.0 + CLAUDE.md                                                                                                     |
 | 2026-05-17 | Separated ADRs into `adr/` folder; restructured as operational memory system; added Frozen Contracts, Known Good Defaults, Anti-Patterns, Incident Learnings template |
+| 2026-05-26 | Added repo structure decisions; updated stack: UV replaces pip; split CI/CD; added architecture/, security/ folders; env files lead-managed |

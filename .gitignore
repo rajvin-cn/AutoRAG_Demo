@@ -1,13 +1,16 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
-# ROOT GITIGNORE v2.4
+# ROOT GITIGNORE v3.0
 
-# Secrets
+# Secrets — never commit real env files
 .env
 .env.local
+.env.dev                             # filled by lead — contains real keys
+.env.prod                            # filled by lead — production secrets
 .env.development.local
 .env.test.local
 .env.production.local
 *.pem
+# .env.example files ARE committed (templates only, no real values)
 
 # Python
 __pycache__/
@@ -42,4 +45,4 @@ logs/
 .tempmediaStorage/
 scratch/
 Screens.docx/
-mydocs/
+# mydocs/ intentionally tracked — contains team onboarding materials

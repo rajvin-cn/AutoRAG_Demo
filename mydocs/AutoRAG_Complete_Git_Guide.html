@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoRAG — Complete Git & Contribution Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f8f9fa; --surface:#fff; --border:#e5e7eb;
+  --text:#111827; --text2:#374151; --muted:#6b7280;
+  --blue:#2563eb; --blue-l:#eff6ff; --blue-m:#bfdbfe;
+  --green:#059669; --green-l:#ecfdf5; --green-m:#a7f3d0;
+  --amber:#d97706; --amber-l:#fffbeb; --amber-m:#fde68a;
+  --red:#dc2626; --red-l:#fef2f2; --red-m:#fecaca;
+  --purple:#7c3aed; --purple-l:#f5f3ff; --purple-m:#ddd6fe;
+  --teal:#0d9488; --teal-l:#f0fdfa; --teal-m:#99f6e4;
+  --font-base:18px; /* increased base font size */
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);overflow:hidden;height:100vh;width:100vw;font-size:var(--font-base)}
+.deck{position:relative;width:100vw;height:100vh}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg)}
+.slide.active{display:flex}
+
+/* Top bar */
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:48px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0}
+.badge{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.slide-label{font-size:13px;font-weight:600;color:var(--text2)}
+.counter{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted)}
+
+/* Progress */
+.progress{height:3px;background:var(--border);flex-shrink:0}
+.progress>div{height:100%;background:var(--blue);transition:width .3s ease}
+
+/* Body */
+.slide-body{flex:1;min-height:0;overflow-y:auto;padding:28px 44px;display:flex;flex-direction:column;gap:14px}
+.slide-body::-webkit-scrollbar{width:4px}
+.slide-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+/* Typography */
+.kicker{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);font-weight:500}
+h1{font-size:clamp(1.7rem,3.2vw,2.6rem);font-weight:800;line-height:1.1;letter-spacing:-.02em}
+h2{font-size:clamp(1.2rem,2vw,1.7rem);font-weight:700;line-height:1.15;letter-spacing:-.01em}
+p.sub{font-size:clamp(.82rem,1.05vw,.92rem);color:var(--muted);line-height:1.6;max-width:680px}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px}
+.card-head{font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.card-body{font-size:12px;color:var(--text2);line-height:1.7}
+
+/* Grids */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+/* Code */
+pre.code{font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.85;background:#1e1e2e;color:#cdd6f4;border-radius:10px;padding:14px 18px;overflow-x:auto;white-space:pre}
+.c1{color:#6c7086}
+.c2{color:#a6e3a1}
+.c3{color:#89b4fa}
+.c4{color:#fab387}
+.c5{color:#f38ba8}
+
+/* Lists */
+ul.simple{list-style:none;margin-top:4px}
+ul.simple li{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px;color:var(--text2);line-height:1.5}
+ul.simple li:last-child{border-bottom:none}
+.ok{color:var(--green);font-weight:700;flex-shrink:0}
+.no{color:var(--red);font-weight:700;flex-shrink:0}
+
+/* Callouts */
+.callout{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:8px;border:1px solid;font-size:12px;line-height:1.6}
+.callout-green{background:var(--green-l);border-color:var(--green-m);color:#065f46}
+.callout-red{background:var(--red-l);border-color:var(--red-m);color:#991b1b}
+.callout-blue{background:var(--blue-l);border-color:var(--blue-m);color:#1e40af}
+.callout-amber{background:var(--amber-l);border-color:var(--amber-m);color:#92400e}
+.callout-purple{background:var(--purple-l);border-color:var(--purple-m);color:#4c1d95}
+
+/* Bottom bar */
+.bottom-bar{display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:44px;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0}
+.nav-btn{background:none;border:1px solid var(--border);border-radius:6px;padding:5px 14px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;transition:all .15s}
+.nav-btn:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.dots{display:flex;gap:5px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:all .2s}
+.dot.active{width:18px;border-radius:3px;background:var(--blue)}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes gitPulse{0%{transform:scale(1);opacity:0.8}50%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:0.8}}
+.slide.active .a{animation:fadeUp .35s ease both}
+.a1{animation-delay:.04s}.a2{animation-delay:.10s}.a3{animation-delay:.16s}.a4{animation-delay:.22s}.a5{animation-delay:.28s}.a6{animation-delay:.34s}
+
+/* Table */
+table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:4px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--border);background:#f9fafb}
+td{padding:6px 8px;border-bottom:1px solid var(--border);color:var(--text2);line-height:1.5}
+td code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--blue)}
+
+/* Step flow */
+.steps{display:flex;gap:6px;align-items:stretch;margin-top:4px}
+.step{flex:1;min-width:0;text-align:center;padding:10px 5px;border-radius:8px;background:var(--surface);border:1px solid var(--border)}
+.step-num{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);margin-bottom:3px}
+.step-title{font-size:11px;font-weight:700;color:var(--text2);margin-bottom:3px}
+.step-desc{font-size:10px;color:var(--muted);line-height:1.4}
+
+/* Branch tag */
+.branch-tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:2px 8px;border-radius:5px;font-weight:600}
+.main-tag{background:var(--blue-l);color:var(--blue);border:1px solid var(--blue-m)}
+.dev-tag{background:var(--green-l);color:var(--green);border:1px solid var(--green-m)}
+.feat-tag{background:var(--amber-l);color:var(--amber);border:1px solid var(--amber-m)}
+.fix-tag{background:var(--red-l);color:var(--red);border:1px solid var(--red-m)}
+
+/* Numbered rule */
+.rule-num{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;background:var(--blue-l);color:var(--blue);display:inline-block;margin-bottom:5px}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- SLIDE 1: Title -->
+<div class="slide active" data-title="Start">
+  <div class="top-bar">
+    <span class="badge">AutoRAG · Complete Git Guide</span>
+    <span class="slide-label">Welcome</span>
+    <span class="counter">1 / 13</span>
+  </div>
+  <div class="progress"><div style="width:7.7%"></div></div>
+  <div class="slide-body" style="justify-content:center;gap:20px">
+    <div style="text-align:center;max-width:640px;margin:0 auto">
+      <div class="kicker a a1">Beginner Friendly · Step by Step</div>
+      <h1 class="a a2" style="margin:8px 0 12px">AutoRAG Git Guide<br><span style="color:var(--blue)">Clone → Commit → PR → Merge</span></h1>
+      <p class="sub a a3">Everything in one place: what is origin, how to clone, how to commit, how to open a Pull Request, and how to contribute to the AutoRAG project safely.</p>
+    </div>
+    <div class="g4 a a4" style="max-width:900px;margin:0 auto;width:100%">
+      <div class="card" style="text-align:center;border-color:var(--blue-m);background:var(--blue-l);padding:14px">
+        <div style="font-size:1.4rem;margin-bottom:4px">📥</div>
+        <div class="card-head" style="justify-content:center;color:var(--blue);font-size:12px">Clone</div>
+        <div class="card-body" style="font-size:11px">Download the repo from GitHub to your laptop</div>
+      </div>
+      <div class="card" style="text-align:center;border-color:var(--green-m);background:var(--green-l);padding:14px">
+        <div style="font-size:1.4rem;margin-bottom:4px">💾</div>
+        <div class="card-head" style="justify-content:center;color:var(--green);font-size:12px">Commit</div>
+        <div class="card-body" style="font-size:11px">Save your changes with a clear message</div>
+      </div>
+      <div class="card" style="text-align:center;border-color:var(--amber-m);background:var(--amber-l);padding:14px">
+        <div style="font-size:1.4rem;margin-bottom:4px">📤</div>
+        <div class="card-head" style="justify-content:center;color:var(--amber);font-size:12px">Push</div>
+        <div class="card-body" style="font-size:11px">Send your branch to GitHub</div>
+      </div>
+      <div class="card" style="text-align:center;border-color:var(--purple-m);background:var(--purple-l);padding:14px">
+        <div style="font-size:1.4rem;margin-bottom:4px">🔄</div>
+        <div class="card-head" style="justify-content:center;color:var(--purple);font-size:12px">Pull Request</div>
+        <div class="card-body" style="font-size:11px">Ask to merge your code into development</div>
+      </div>
+    </div>
+    <div class="a a5" style="text-align:center">
+      <span class="branch-tag feat-tag">feature/retriever</span>
+      <span class="branch-tag feat-tag">feature/chunking</span>
+      <span class="branch-tag fix-tag">fix/vector-db</span>
+      <span class="branch-tag main-tag">docs/setup</span>
+      <div class="callout callout-blue a a6" style="margin-top:12px">
+        <span style="font-weight:600;">Git Branch Workflow:</span>
+        <ul style="margin:4px 0 0 16px;list-style:disc;">
+          <li><strong>Main</strong>: Production-ready code. No direct pushes; merges only via PRs from <code>development</code>.</li>
+          <li><strong>Development</strong>: Integration branch for feature work. Tested and stable before merging to <strong>Main</strong>.</li>
+          <li><strong>Feature/*</strong>: Short-lived branches for individual tasks. Created from <code>development</code>, PRed back, then deleted.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="nav-btn" onclick="go(-1)">‹ Prev</button>
+    <div class="dots"></div>
+    <button class="nav-btn" onclick="go(1)">Next ›</button>
+  </div>
+</div>
+
+<!-- SLIDE 2: What is GitHub / Origin -->
+<div class="slide" data-title="Origin">
+  <div class="top-bar">
+    <span class="badge">Basics</span>
+    <span class="slide-label">What is origin?</span>
+    <span class="counter">2 / 13</span>
+  </div>
+  <div class="progress"><div style="width:15.4%"></div></div>
+  <div class="slide-body">
+    <div class="kicker a a1">Understanding origin</div>
+    <h2 class="a a2">Origin is a <span style="color:var(--blue)">nickname</span> for your GitHub URL</h2>
+    <p class="sub a a2">Instead of typing the full GitHub web address every time, you type <code>origin</code>. Git remembers the real URL for you.</p>
+
+    <div class="g2 a a3" style="gap:12px">
+      <div class="card" style="border-top:3px solid var(--red)">
+        <div class="card-head" style="color:var(--red)">❌ Painful way</div>
+        <pre class="code" style="margin-top:4px">git push https://github.com/euron-sudh/
+  PROJECT-6-AutoRAG-Architect.git development</pre>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green)">
+        <div class="card-head" style="color:var(--green)">✅ Easy way</div>
+        <pre class="code" style="margin-top:4px">git push origin development
+
+git pull origin development
+
+git push origin feature/retriever</pre>
+      </div>
+    </div>
+
+    <div class="card a a4" style="margin-top:4px">
+      <div class="card-head">🗺️ How it all connects</div>
+      <div class="card-body" style="margin-top:4px">
+        <pre class="code" style="background:#f9fafb;color:var(--text2);border:1px solid var(--border);font-size:11px">Your Laptop                           GitHub (origin)
+├─ Working files        ──push──►    ├─ origin/development
+├─ Staged files         ──pull──◄    ├─ origin/main
+└─ Committed code                      └─ origin/feature/retriever</pre>
+      </div>
+    </div>
+
+    <div class="callout callout-blue a a5" style="margin-top:4px">
+      <span style="font-size:1.1rem">💡</span>
+      <span><strong>Analogy:</strong> <code>origin</code> is like a phone contact. You save "Mom" instead of typing the full phone number every time.</span>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="nav-btn" onclick="go(-1)">‹ Prev</button>
+    <div class="dots"></div>
+    <button class="nav-btn" onclick="go(1)">Next ›</button>
+  </div>
+</div>
+
+<!-- SLIDE 3: Clone -->
+<div class="slide" data-title="Clone">
+  <div class="top-bar">
+    <span class="badge">Step 1</span>
+    <span class="slide-label">How to Clone</span>
+    <span class="counter">3 / 13</span>
+  </div>
+  <div class="progress"><div style="width:23.1%"></div></div>
+  <div class="slide-body">
+    <div class="kicker a a1">Getting the code</div>
+    <h2 class="a a2">Clone = download the entire repo</h2>
+    <p class="sub a a2">Cloning creates a full copy of the project on your laptop, including all history, branches, and files. It also auto-sets <code>origin</code> for you.</p>
+
+    <div class="card a a3" style="border-left:4px solid var(--blue)">
+      <div class="card-head">🔵 The clone command</div>
+      <pre class="code" style="margin-top:4px">git clone https://github.com/euron-sudh/PROJECT-6-AutoRAG-Architect.git</pre>
+      <div class="card-body" style="margin-top:6px">This creates a new folder named <code>PROJECT-6-AutoRAG-Architect</code> on your computer with everything inside.</div>
+    </div>
+
+    <div class="steps a a4" style="gap:6px;margin-top:4px">
+      <div class="step" style="border-color:var(--blue)">
+        <div class="step-num">1</div>
+        <div class="step-title">Open terminal</div>
+        <div class="step-desc">VS Code terminal, Git Bash, or CMD</div>
+      </div>
+      <div class="step" style="border-color:var(--blue)">
+        <div class="step-num">2</div>
+        <div class="step-title">Pick a folder</div>
+        <div class="step-desc">cd Documents/Projects</div>
+      </div>
+      <div class="step" style="border-color:var(--green)">
+        <div class="step-num">3</div>
+        <div class="step-title">Run clone</div>
+        <div class="step-desc">Paste the git clone URL</div>
+      </div>
+      <div class="step" style="border-color:var(--green)">
+        <div class="step-num">4</div>
+        <div class="step-title">Enter folder</div>
+        <div class="step-desc">cd PROJECT-6-AutoRAG-Architect</div>
+      </div>
+      <div class="step" style="border-color:var(--amber)">
+        <div class="step-num">5</div>
+        <div class="step-title">Check origin</div>
+        <div class="step-desc">git remote -v</div>
+      </div>
+      <div class="step" style="border-color:var(--amber)">
+        <div class="step-num">6</div>
+        <div class="step-title">Check branches</div>
+        <div class="step-desc">git branch -a</div>
+      </div>
+    </div>
+
+    <div class="g2 a a5" style="gap:12px;margin-top:4px">
+      <div class="callout callout-green">
+        <span style="font-size:1.1rem">✅</span>
+        <span><strong>After cloning,</strong> origin is already set. Run <code>git remote -v</code> to confirm you see the GitHub URL.</span>
+      </div>
+      <div class="callout callout-amber">
+        <span style="font-size:1.1rem">⚠️</span>
+        <span><strong>Authentication:</strong> GitHub no longer accepts passwords. Use a <strong>Personal Access Token</strong> (PAT) as your password when prompted.</span>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="nav-btn" onclick="go(-1)">‹ Prev</button>
+    <div class="dots"></div>
+    <button class="nav-btn" onclick="go(1)">Next ›</button>
+  </div>
+</div>
+
+<!-- SLIDE 4: Check & Fix Origin -->
+<div class="slide" data-title="Origin Setup">
+  <div class="top-bar">
+    <span class="badge">Setup</span>
+    <span class="slide-label">Check & Fix Origin</span>
+    <span class="counter">4 / 13</span>
+  </div>
+  <div class="progress"><div style="width:30.8%"></div></div>
+  <div class="slide-body">
+    <div class="kicker a a1">Connection check</div>
+    <h2 class="a a2">Make sure origin points to the right place</h2>
+
+    <div class="g2 a a3" style="gap:12px">
+      <div class="card" style="border-top:3px solid var(--green)">
+        <div class="card-head" style="color:var(--green)">✅ Check origin</div>
+        <pre class="code" style="margin-top:4px">git remote -v</pre>
+        <div class="card-body" style="margin-top:6px"><strong>Good output:</strong></div>
+        <pre class="code" style="margin-top:4px;font-size:10px">origin  https://github.com/euron-sudh/
+        PROJECT-6-AutoRAG-Architect.git (fetch)
+origin  https://github.com/euron-sudh/
+        PROJECT-6-AutoRAG-Architect.git (push)</pre>
+      </div>
+      <div class="card" style="border-top:3px solid var(--red)">
+        <div class="card-head" style="color:var(--red)">❌ Missing origin</div>
+        <pre class="code" style="margin-top:4px">git remote -v
+<span class="c1">(nothing shows — blank)</span></pre>
+        <div class="card-body" style="margin-top:6px"><strong>Fix it:</strong></div>
+        <pre class="code" style="margin-top:4px;font-size:10px">git remote add origin https://github.com/
+  euron-sudh/PROJECT-6-AutoRAG-Architect.git</pre>
+      </div>
+    </div>
+
+    <div class="card a a4" style="margin-top:4px">
+      <div class="card-head">🔧 Change origin URL (if repo moved or renamed)</div>
+      <pre class="code" style="margin-top:4px">git remote set-url origin https://github.com/euron-sudh/PROJECT-6-AutoRAG-Architect.git
+
+<span class="c1"># Or remove and re-add completely</span>
+git remote remove origin
+git remote add origin https://github.com/euron-sudh/PROJECT-6-AutoRAG-Architect.git
+
+<span class="c1"># Always verify after</span>
+git remote -v</pre>
+    </div>
+
+    <div class="callout callout-blue a a5" style="margin-top:4px">
+      <span style="font-size:1.1rem">💡</span>
+      <span><strong>SSH users:</strong> If you set up SSH keys, use <code>git remote add origin git@github.com:euron-sudh/PROJECT-6-AutoRAG-Architect.git</code> instead of HTTPS.</span>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="nav-btn" onclick="go(-1)">‹ Prev</button>
+    <div class="dots"></div>
+    <button class="nav-btn" onclick="go(1)">Next ›</button>
+  </div>
+</div>
+
+<!-- SLIDE 5: Branches -->
+<div class="slide" data-title="Branches">
+  <div class="top-bar">
+    <span class="badge">Strategy</span>
+    <span class="slide-label">The Three Branches</span>
+    <span class="counter">5 / 13</span>
+  </div>
+  <div class="progress"><div style="width:38.5%"></div></div>
+  <div class="slide-body">
+    <div class="kicker a a1">Branch rules</div>
+    <h2 class="a a2">Push the right code to the right branch</h2>
+    <p class="sub a a2">AutoRAG uses three types of branches. Never mix them up.</p>
+
+    <div class="g3 a a3" style="gap:12px">
+      <div class="card" style="border-top:3px solid var(--blue);text-align:center">
+        <span class="branch-tag main-tag" style="margin:0 auto 8px;display:block;width:fit-content">main</span>
+        <div class="card-body" style="font-size:11.5px">
+          <strong style="color:var(--blue)">The safe zone.</strong><br>
+          Stable production code only.<br>
+          Never push directly here.<br>
+          Only receives code from <code>development</code> via PR.
+        </div>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green);text-align:center">
+        <span class="branch-tag dev-tag" style="margin:0 auto 8px;display:block;width:fit-content">development</span>
+        <div class="card-body" style="font-size:11.5px">
+          <strong style="color:var(--green)">The workshop.</strong><br>
+          Daily workspace for the team.<br>
+          Feature branches merge here.<br>
+          Must be tested before merging to <code>main</code>.
+        </div>
+      </div>
+      <div class="card" style="border-top:3px solid var(--amber);text-align:center">
+        <span class="branch-tag feat-tag" style="margin:0 auto 8px;display:block;width:fit-content">feature/retriever</span>
+        <div class="card-body" style="font-size:11.5px">
+          <strong style="color:var(--amber)">Your workspace.</strong><br>
+          One branch per task.<br>
+          Created from <code>development</code>.<br>
+          Deleted after merging via PR.
+        </div>
+      </div>
+    </div>
+
+    <div class="card a a4" style="margin-top:4px">
+      <div class="card-head">📝 What goes where</div>
+      <table style="margin-top:4px">
+        <tr><th>Branch</th><th>You CAN push</th><th>You CANNOT push</th></tr>
+        <tr><td><span class="branch-tag main-tag">main</span></td><td>Nothing directly</td><td>Any direct push is blocked</td></tr>
+        <tr><td><span class="branch-tag dev-tag">development</span></td><td>PR merges, hotfixes</td><td>Broken / untested code</td></tr>
+        <tr><td><span class="branch-tag feat-tag">feature/*</span></td><td>Your task code, docs, tests</td><td>Other people's work</td></tr>
+      </table>
+    </div>
+
+    <div class="callout callout-amber a a5" style="margin-top:4px">
+      <span style="font-size:1.1rem">🎯</span>
+      <span><strong>Golden rule:</strong> Create <code>feature/&lt;name&gt;</code> from <code>development</code>, work there, open PR to <code>development</code>, merge, then delete. Only <code>development</code> merges into <code>main</code>.</span>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="nav-btn" onclick="go(-1)">‹ Prev</button>
+    <div class="dots"></div>
+    <button class="nav-btn" onclick="go(1)">Next ›</button>
+  </div>
+</div>
+
+<!-- SLIDE 6: Daily Workflow -->
+<div class="slide" data-title="Daily Steps">
+  <div class="top-bar">
+    <span class="badge">Workflow</span>
+    <span class="slide-label">Your Daily Routine</span>
+    <span class="counter">6 / 13</span>
+  </div>
+  <div class="progress"><div style="width:46.2%"></div></div>
+  <div class="slide-body">
+    <div class="kicker a a1">Step by step</div>
+    <h2 class="a a2">The 6 steps you repeat every day</h2>
+    <p class="sub a a2">Follow this exact order. It prevents conflicts and keeps the team in sync.</p>
+
+    <div class="steps a a3" style="gap:6px">
+      <div class="step" style="border-color:var(--blue)">
+        <div class="step-num">1 · PULL</div>
+        <div class="step-title">Get latest</div>
+        <div class="step-desc">git pull origin development</div>
+      </div>
+      <div class="step" style="border-color:var(--amber)">
+        <div class="step-num">2 · BRANCH</div>
+        <div class="step-title">Create workspace</div>
+        <div class="step-desc">git checkout -b feature/retriever</div>
+      </div>
+      <div class="step" style="border-color:var(--green)">
+        <div class="step-num">3 · CODE</div>
+        <div class="step-title">Do your work</div>
+        <div class="step-desc">Edit files, test locally</div>
+      </div>
+      <div class="step" style="border-color:var(--purple)">
+        <div class="step-num">4 · COMMIT</div>
+        <div class="step-title">Save snapshot</div>
+        <div class="step-desc">git add + git commit</div>
+      </div>
+      <div class="step" style="border-color:var(--teal)">
+        <div class="step-num">5 · PUSH</div>
+        <div class="step-title">Send to GitHub</div>
+        <div class="step-desc">git push origin feature/retriever</div>
+      </div>
+      <div class="step" style="border-color:var(--red)">
+        <div class="step-num">6 · PR</div>
+        <div class="step-title">Open Pull Request</div>
+        <div class="step-desc">Merge into development</div>
+      </div>
+    </div>
+
+    <div class="card a a4" style="margin-top:6px">
+      <div class="card-head">📝 Real example: adding a hybrid retriever</div>
+      <pre class="code" style="margin-top:4px"><span class="c1"># 1. Start from latest development</span>
+git checkout development
+git pull origin development
+
+<span class="c1"># 2. Create your branch (always feature/&lt;name&gt; format)</span>
+git checkout -b feature/retriever
+
+<span class="c1"># 3. Work on your code...</span>
+<span class="c1">#    Edit src/retriever/hybrid.py</span>
+
+<span class="c1"># 4. Check what changed</span>
+git status
+
+<span class="c1"># 5. Stage and commit</span>
+git add src/retriever/hybrid.py
+git commit -m <span class="c2">"feat(retriever): add hybrid dense-sparse retriever"</span>
+
+<span class="c1"># 6. Push to GitHub</span>
+git push -u origin feature/retriever
+
+<span class="c1"># 7. On GitHub, open Pull Request → development</span>
+<span class="c1"># 8. After review/approval, click Merge</span>
+<span class="c1"># 9. Delete the feature/retriever branch</span></pre>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="nav-btn" onclick="go(-1)">‹ Prev</button>
+    <div class="dots"></div>
+    <button class="nav-btn" onclick="go(1)">Next ›</button>
+  </div>
+</div>
+
+<!-- SLIDE 7: Commit -->
+<div class="slide" data-title="Commit">
+  <div class="top-bar">
+    <span class="badge">Save</span>
+    <span class="slide-label">How to Commit</span>
+    <span class="counter">7 / 13</span>
+  </div>
+  <div class="progress"><div style="width:53.8%"></div></div>
+  <div class="slide-body">
+    <div class="kicker a a1">Saving your work</div>
+    <h2 class="a a2">Commit = take a snapshot</h2>
+    <p class="sub a a2">A commit saves your current files with a message. Think of it like a "Save Game" checkpoint. You can always go back to it.</p>
+
+    <div class="g2 a a3" style="gap:12px">
+      <div class="card" style="border-top:3px solid var(--blue)">
+        <div class="card-head" style="color:var(--blue)">🔵 The three areas</div>
+        <pre class="code" style="margin-top:4px;font-size:10.5px">Working Directory    Staging Area    Local Repo
+     (your edits)      (git add)     (git commit)
+         │                  │               │
+         │   git add .      │   git commit  │
+         └─────────────────►│──────────────►│
+         └──────────────────────────────────►│  git commit -a</pre>
+        <div class="card-body" style="margin-top:6px">
+          <strong>Working:</strong> Files you edited.<br>
+          <strong>Staging:</strong> Files you marked to save.<br>
+          <strong>Local Repo:</strong> Saved snapshots on your laptop.
+        </div>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green)">
+        <div class="card-head" style="color:var(--green)">🟢 The commands</div>
+        <pre class="code" style="margin-top:4px;font-size:10.5px">git status              <span class="c1"># see what changed</span>
+git add file.py         <span class="c1"># stage one file</span>
+git add .               <span class="c1"># stage all files</span>
+git commit -m "msg"     <span class="c1"># save with message</span>
+git log --oneline -3    <span class="c1"># see last 3 commits</span></pre>
+        <div class="card-body" style="margin-top:6px">Run <code>git status</code> before and after every command. It is your GPS.</div>
+      </div>
+    </div>
+
+    <div class="g2 a a4" style="gap:12px;margin-top:4px">
+      <div class="card" style="border-top:3px solid var(--red)">
+        <div class="card-head" style="color:var(--red)">❌ Bad messages</div>
+        <pre class="code" style="margin-top:4px;font-size:10.5px"><span class="c5">fix stuff</span>
+<span class="c5">asdf</span>
+<span class="c5">WIP</span>
+<span class="c5">updates</span>
+<span class="c5">final version 2</span></pre>
+        <div class="card-body" style="margin-top:6px">These tell you nothing. When something breaks next month, you won't know which commit caused it.</div>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green)">
+        <div class="card-head" style="color:var(--green)">✅ Good messages</div>
+        <pre class="code" style="margin-top:4px;font-size:10.5px"><span class="c2">feat(retriever): add hybrid search</span>
+<span class="c2">fix(chunking): handle empty PDF pages</span>
+<span class="c2">docs(readme): update setup for Windows</span>
+<span class="c2">test(api): add retriever endpoint tests</span></pre>
+        <div class="card-body" style="margin-top:6px">Format: <code>type(scope): short summary</code>. Types: <code>feat</code>, <code>fix</code>, <code>docs</code>, <code>test</code>, <code>chore</code>.</div>
+      </div>
+    </div>
+
+    <div class="callout callout-green a a5" style="margin-top:4px">
+      <span style="font-size:1.1rem">✅</span>
+      <span><strong>Rule:</strong> Write in imperative mood — "Add retriever" not "Added retriever". Imagine: "If applied, this commit will <em>add retriever</em>."</span>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="nav-btn" onclick="go(-1)">‹ Prev</button>
+    <div class="dots"></div>
+    <button class="nav-btn" onclick="go(1)">Next ›</button>
+  </div>
+</div>
+
+<!-- SLIDE 8: Push -->
+<div class="slide" data-title="Push">
+  <div class="top-bar">
+    <span class="badge">Share</span>
+    <span class="slide-label">How to Push</span>
+    <span class="counter">8 / 13</span>
+  </div>
+  <div class="progress"><div style="width:61.5%"></div></div>
+  <div class="slide-body">
+    <div class="kicker a a1">Sharing your work</div>
+    <h2 class="a a2">Push = send your commits to GitHub</h2>
+    <p class="sub a a2">Until you push, your commits only exist on your laptop. Pushing uploads them to GitHub so the team can see them.</p>
+
+    <div class="card a a3" style="border-left:4px solid var(--amber)">
+      <div class="card-head">📤 The push command</div>
+      <pre class="code" style="margin-top:4px">git push origin feature/retriever</pre>
+      <div class="card-body" style="margin-top:6px">This sends your <code>feature/retriever</code> branch to GitHub. Replace <code>feature/retriever</code> with whatever branch you are on.</div>
+    </div>
+
+    <div class="g2 a a4" style="gap:12px">
+      <div class="card">
+        <div class="card-head">🟢 First push of a new branch</div>
+        <pre class="code" style="margin-top:4px;font-size:10.5px">git push -u origin feature/retriever
+
+<span class="c1"># -u (or --set-upstream) links your local</span>
+<span class="c1"># branch to GitHub. After this, you can</span>
+<span class="c1"># just type:</span>
+git push</pre>
+      </div>
+      <div class="card">
+        <div class="card-head">🔵 Push after the first time</div>
+        <pre class="code" style="margin-top:4px;font-size:10.5px">git add .
+git commit -m "feat: improve retriever scoring"
+git push
+
+<span class="c1"># Because you used -u before, Git already</span>
+<span class="c1"># knows to push to origin/feature/retriever</span></pre>
+      </div>
+    </div>
+
+    <div class="g2 a a5" style="gap:12px;margin-top:4px">
+      <div class="callout callout-red">
+        <span style="font-size:1.1rem">❌</span>
+        <span><strong>"rejected: non-fast-forward"</strong> means GitHub has newer code. Fix: <code>git pull origin development</code>, resolve conflicts, then <code>git push</code>.</span>
+      </div>
+      <div class="callout callout-amber">
+        <span style="font-size:1.1rem">⚠️</span>
+        <span><strong>"Authentication failed"</strong> means wrong password. Use a GitHub <strong>Personal Access Token</strong> as your password, not your GitHub login password.</span>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="nav-btn" onclick="go(-1)">‹ Prev</button>
+    <div class="dots"></div>
+    <button class="nav-btn" onclick="go(1)">Next ›</button>
+  </div>
+</div>
+
+<!-- SLIDE 9: What is PR -->
+<div class="slide" data-title="What is PR">
+  <div class="top-bar">
+    <span class="badge">Collaboration</span>
+    <span class="slide-label">What is a Pull Request?</span>
+    <span class="counter">9 / 13</span>
+  </div>
+  <div class="progress"><div style="width:69.2%"></div></div>
+  <div class="slide-body">
+    <div class="kicker a a1">Understanding PRs</div>
+    <h2 class="a a2">PR = "Please review my code before merging"</h2>
+    <p class="sub a a2">A Pull Request (PR) is a request on GitHub to merge your branch into another branch. It is where your team reviews, discusses, and approves code.</p>
+
+    <div class="card a a3" style="background:var(--blue-l);border-color:var(--blue-m)">
+      <div style="display:flex;align-items:center;gap:14px">
+        <span style="font-size:2rem">🔄</span>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--blue);margin-bottom:4px">The PR is the gatekeeper</div>
+          <div style="font-size:12px;color:#1e40af;line-height:1.6">Code is not "done" when you write it. It is done when it has been reviewed, tested, and merged through a PR. The PR is the unit of conversation, not the commit.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="steps a a4" style="gap:6px;margin-top:4px">
+      <div class="step" style="border-color:var(--blue)">
+        <div class="step-num">①</div>
+        <div class="step-title">You push</div>
+        <div class="step-desc">Your branch lands on GitHub</div>
+      </div>
+      <div class="step" style="border-color:var(--purple)">
+        <div class="step-num">②</div>
+        <div class="step-title">You open PR</div>
+        <div class="step-desc">Ask to merge into development</div>
+      </div>
+      <div class="step" style="border-color:var(--amber)">
+        <div class="step-num">③</div>
+        <div class="step-title">Team reviews</div>
+        <div class="step-desc">Comments, questions, approval</div>
+      </div>
+      <div class="step" style="border-color:var(--green)">
+        <div class="step-num">④</div>
+        <div class="step-title">CI runs</div>
+        <div class="step-desc">Tests must pass</div>
+      </div>
+      <div class="step" style="border-color:var(--teal)">
+        <div class="step-num">⑤</div>
+        <div class="step-title">You merge</div>
+        <div class="step-desc">Code joins development</div>
+      </div>
+      <div class="step" style="border-color:var(--red)">
+        <div class="step-num">⑥</div>
+        <div class="step-title">You clean up</div>
+        <div class="step-desc">Delete the old branch</div>
+      </div>
+    </div>
+
+    <div class="g2 a a5" style="gap:12px;margin-top:4px">
+      <div class="callout callout-blue">
+        <span style="font-size:1.1rem">🛡️</span>
+        <span><strong>Why PRs matter:</strong> They stop broken code from entering <code>development</code>. They let teammates catch bugs, suggest improvements, and learn from each other.</span>
+      </div>
+      <div class="callout callout-green">
+        <span style="font-size:1.1rem">✅</span>
+        <span><strong>Good PR habits:</strong> Keep PRs small (under 400 lines). Write a clear title. Link to the issue. Self-review your own diff before asking others.</span>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="nav-btn" onclick="go(-1)">‹ Prev</button>
+    <div class="dots"></div>
+    <button class="nav-btn" onclick="go(1)">Next ›</button>
+  </div>
+</div>
+
+<!-- SLIDE 10: How to Open PR -->
+<div class="slide" data-title="Open PR">
+  <div class="top-bar">
+    <span class="badge">Collaboration</span>
+    <span class="slide-label">How to Open a Pull Request</span>
+    <span class="counter">10 / 13</span>
+  </div>
+  <div class="progress"><div style="width:76.9%"></div></div>
+  <div class="slide-body">
+    <div class="kicker a a1">Step by step</div>
+    <h2 class="a a2">Opening your first PR on GitHub</h2>
+    <p class="sub a a2">After pushing your branch, go to GitHub in your browser. The website will usually show a yellow banner suggesting you open a PR.</p>
+
+    <div class="steps a a3" style="gap:6px">
+      <div class="step" style="border-color:var(--blue)">
+        <div class="step-num">1</div>
+        <div class="step-title">Go to GitHub</div>
+        <div class="step-desc">Open your repo page</div>
+      </div>
+      <div class="step" style="border-color:var(--blue)">
+        <div class="step-num">2</div>
+        <div class="step-title">Click "Pull requests"</div>
+        <div class="step-desc">Top tab on the repo</div>
+      </div>
+      <div class="step" style="border-color:var(--green)">
+        <div class="step-num">3</div>
+        <div class="step-title">Click "New PR"</div>
+        <div class="step-desc">Green button</div>
+      </div>
+      <div class="step" style="border-color:var(--amber)">
+        <div class="step-num">4</div>
+        <div class="step-title">Select branches</div>
+        <div class="step-desc">base: development ← compare: feature/retriever</div>
+      </div>
+      <div class="step" style="border-color:var(--purple)">
+        <div class="step-num">5</div>
+        <div class="step-title">Write details</div>
+        <div class="step-desc">Title + description + issue link</div>
+      </div>
+      <div class="step" style="border-color:var(--teal)">
+        <div class="step-num">6</div>
+        <div class="step-title">Create PR</div>
+        <div class="step-desc">Click "Create pull request"</div>
+      </div>
+    </div>
+
+    <div class="g2 a a4" style="gap:12px;margin-top:6px">
+      <div class="card" style="border-top:3px solid var(--green)">
+        <div class="card-head" style="color:var(--green)">✅ Good PR title</div>
+        <pre class="code" style="margin-top:4px;font-size:10.5px">feat(retriever): add hybrid dense-sparse search
+
+<span class="c1"># or</span>
+
+fix(chunking): prevent crash on empty PDF
+
+<span class="c1"># or</span>
+
+docs(readme): add Windows setup instructions</pre>
+      </div>
+      <div class="card" style="border-top:3px solid var(--blue)">
+        <div class="card-head" style="color:var(--blue)">📝 Good PR description</div>
+        <div class="card-body" style="font-size:11px;margin-top:4px">
+          <ul class="simple">
+            <li><span class="ok">✓</span><strong>What changed:</strong> Added hybrid retriever combining BM25 + dense embeddings</li>
+            <li><span class="ok">✓</span><strong>Why:</strong> Improves recall on short keyword queries</li>
+            <li><span class="ok">✓</span><strong>How to test:</strong> Run <code>python -m pytest tests/test_retriever.py</code></li>
+            <li><span class="ok">✓</span><strong>Linked issue:</strong> Closes #42</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout-amber a a5" style="margin-top:4px">
+      <span style="font-size:1.1rem">⚠️</span>
+      <span><strong>Base branch matters:</strong> Make sure the PR is set to merge into <code>development</code>, NOT <code>main</code>. Look at the top of the PR page where it says <code>base: main</code> and change it to <code>base: development</code>.</span>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="nav-btn" onclick="go(-1)">‹ Prev</button>
+    <div class="dots"></div>
+    <button class="nav-btn" onclick="go(1)">Next ›</button>
+  </div>
+</div>
+
+<!-- SLIDE 11: Merge Conflicts -->
+<div class="slide" data-title="Conflicts">
+  <div class="top-bar">
+    <span class="badge">Troubleshooting</span>
+    <span class="slide-label">Merge Conflicts</span>
+    <span class="counter">11 / 13</span>
+  </div>
+  <div class="progress"><div style="width:84.6%"></div></div>
+  <div class="slide-body">
+    <div class="kicker a a1">When things clash</div>
+    <h2 class="a a2">Conflicts = two people edited the same line</h2>
+    <p class="sub a a2">Git cannot decide which version to keep. It marks the file and asks you to choose. This is normal. Do not panic.</p>
+
+    <div class="card a a3" style="border-left:4px solid var(--amber)">
+      <div class="card-head">🛠️ What a conflict looks like</div>
+      <pre class="code" style="margin-top:4px"><span class="c5">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span>
+  model_name = <span class="c2">"gpt-3.5-turbo"</span>
+<span class="c4">=======</span>
+  model_name = <span class="c3">"gpt-4o-mini"</span>
+<span class="c5">&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/retriever</span></pre>
+      <div class="card-body" style="margin-top:6px">
+        <strong>HEAD</strong> = your version.<br>
+        <strong>Incoming</strong> = the other branch's version.<br>
+        Delete the markers and keep the code you want. Then save.
+      </div>
+    </div>
+
+    <div class="g3 a a4" style="gap:10px;margin-top:4px">
+      <div class="callout callout-blue">
+        <span style="font-size:1.1rem">1️⃣</span>
+        <span><strong>Find:</strong> Run <code>git status</code>. Red files have conflicts.</span>
+      </div>
+      <div class="callout callout-amber">
+        <span style="font-size:1.1rem">2️⃣</span>
+        <span><strong>Edit:</strong> Open each file, pick the right code, remove all <code>&lt;&lt;&lt;</code> / <code>===</code> / <code>&gt;&gt;&gt;</code> lines.</span>
+      </div>
+      <div class="callout callout-green">
+        <span style="font-size:1.1rem">3️⃣</span>
+        <span><strong>Finish:</strong> <code>git add .</code> → <code>git commit -m "fix: resolve merge conflict"</code> → <code>git push</code></span>
+      </div>
+    </div>
+
+    <div class="callout callout-red a a5" style="margin-top:4px">
+      <span style="font-size:1.1rem">⚠️</span>
+      <span><strong>Prevention:</strong> Pull latest <code>development</code> code every morning before you start. Small conflicts are easy. Giant conflicts are painful. VS Code has a built-in merge tool — use it.</span>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="nav-btn" onclick="go(-1)">‹ Prev</button>
+    <div class="dots"></div>
+    <button class="nav-btn" onclick="go(1)">Next ›</button>
+  </div>
+</div>
+
+<!-- SLIDE 12: Contribute -->
+<div class="slide" data-title="Contribute">
+  <div class="top-bar">
+    <span class="badge">Contribution</span>
+    <span class="slide-label">How to Contribute to AutoRAG</span>
+    <span class="counter">12 / 13</span>
+  </div>
+  <div class="progress"><div style="width:92.3%"></div></div>
+  <div class="slide-body">
+    <div class="kicker a a1">Being a good teammate</div>
+    <h2 class="a a2">Contribution rules for the AutoRAG project</h2>
+    <p class="sub a a2">Following these rules keeps the project clean, the team happy, and the code working.</p>
+
+    <div class="g2 a a3" style="gap:12px">
+      <div class="card" style="border-top:3px solid var(--green)">
+        <div class="card-head" style="color:var(--green)">✅ DO</div>
+        <ul class="simple">
+          <li><span class="ok">✓</span>Create a <code>feature/&lt;name&gt;</code> branch for every task</li>
+          <li><span class="ok">✓</span>Pull <code>development</code> before starting each day</li>
+          <li><span class="ok">✓</span>Write clear commit messages with <code>feat:</code>, <code>fix:</code>, <code>docs:</code></li>
+          <li><span class="ok">✓</span>Test the RAG pipeline locally before pushing</li>
+          <li><span class="ok">✓</span>Keep PRs small and focused on one thing</li>
+          <li><span class="ok">✓</span>Respond to review comments politely</li>
+          <li><span class="ok">✓</span>Delete your branch after merging</li>
+          <li><span class="ok">✓</span>Update <code>requirements.txt</code> if you add libraries</li>
+        </ul>
+      </div>
+      <div class="card" style="border-top:3px solid var(--red)">
+        <div class="card-head" style="color:var(--red)">❌ DON'T</div>
+        <ul class="simple">
+          <li><span class="no">✗</span>Push directly to <code>main</code> or <code>development</code></li>
+          <li><span class="no">✗</span>Commit secrets, API keys, or <code>.env</code> files</li>
+          <li><span class="no">✗</span>Write vague commit messages like "fix stuff"</li>
+          <li><span class="no">✗</span>Open giant PRs with 20 unrelated changes</li>
+          <li><span class="no">✗</span>Leave conflict markers in your code</li>
+          <li><span class="no">✗</span>Ignore review comments or take them personally</li>
+          <li><span class="no">✗</span>Break the pipeline and walk away</li>
+          <li><span class="no">✗</span>Keep old branches hanging around forever</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card a a4" style="margin-top:4px">
+      <div class="card-head">🚀 Your first contribution (practice task)</div>
+      <pre class="code" style="margin-top:4px;font-size:10.5px"><span class="c1"># 1. Clone the repo</span>
+git clone https://github.com/euron-sudh/PROJECT-6-AutoRAG-Architect.git
+cd PROJECT-6-AutoRAG-Architect
+
+<span class="c1"># 2. Check origin and switch to development</span>
+git remote -v
+git checkout development
+git pull origin development
+
+<span class="c1"># 3. Create your first branch</span>
+git checkout -b feature/your-name-setup
+
+<span class="c1"># 4. Add your name to CONTRIBUTORS.md</span>
+<span class="c1">#    (or create the file if it doesn't exist)</span>
+
+<span class="c1"># 5. Stage, commit, push</span>
+git add CONTRIBUTORS.md
+git commit -m <span class="c2">"docs: add contributor name"</span>
+git push -u origin feature/your-name-setup
+
+<span class="c1"># 6. On GitHub, open a Pull Request to development</span>
+<span class="c1"># 7. Ask a teammate to review</span>
+<span class="c1"># 8. After approval, merge and delete the branch</span></pre>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="nav-btn" onclick="go(-1)">‹ Prev</button>
+    <div class="dots"></div>
+    <button class="nav-btn" onclick="go(1)">Next ›</button>
+  </div>
+</div>
+
+<!-- SLIDE 13: Recap -->
+<div class="slide" data-title="Recap">
+  <div class="top-bar">
+    <span class="badge">Recap</span>
+    <span class="slide-label">Everything in One Place</span>
+    <span class="counter">13 / 13</span>
+  </div>
+  <div class="progress"><div style="width:100%"></div></div>
+  <div class="slide-body">
+    <div class="kicker a a1">Quick Reference</div>
+    <h2 class="a a2">The 10 commandments of AutoRAG Git</h2>
+
+    <div class="g4 a a3" style="gap:10px">
+      <div class="card" style="padding:14px">
+        <span class="rule-num">1</span>
+        <div style="font-size:12px;font-weight:700;margin:4px 0">Clone once</div>
+        <div class="card-body" style="font-size:11px">git clone &lt;url&gt; sets origin automatically</div>
+      </div>
+      <div class="card" style="padding:14px">
+        <span class="rule-num">2</span>
+        <div style="font-size:12px;font-weight:700;margin:4px 0">Check origin</div>
+        <div class="card-body" style="font-size:11px">git remote -v before anything else</div>
+      </div>
+      <div class="card" style="padding:14px">
+        <span class="rule-num">3</span>
+        <div style="font-size:12px;font-weight:700;margin:4px 0">Work on development</div>
+        <div class="card-body" style="font-size:11px">git checkout development; git pull</div>
+      </div>
+      <div class="card" style="padding:14px">
+        <span class="rule-num">4</span>
+        <div style="font-size:12px;font-weight:700;margin:4px 0">Branch per task</div>
+        <div class="card-body" style="font-size:11px">git checkout -b feature/retriever</div>
+      </div>
+      <div class="card" style="padding:14px">
+        <span class="rule-num">5</span>
+        <div style="font-size:12px;font-weight:700;margin:4px 0">Status is your GPS</div>
+        <div class="card-body" style="font-size:11px">Run git status before/after every command</div>
+      </div>
+      <div class="card" style="padding:14px">
+        <span class="rule-num">6</span>
+        <div style="font-size:12px;font-weight:700;margin:4px 0">Commit small & clear</div>
+        <div class="card-body" style="font-size:11px">feat(scope): imperative summary</div>
+      </div>
+      <div class="card" style="padding:14px">
+        <span class="rule-num">7</span>
+        <div style="font-size:12px;font-weight:700;margin:4px 0">Push to origin</div>
+        <div class="card-body" style="font-size:11px">git push origin feature/name</div>
+      </div>
+      <div class="card" style="padding:14px">
+        <span class="rule-num">8</span>
+        <div style="font-size:12px;font-weight:700;margin:4px 0">Open PR to development</div>
+        <div class="card-body" style="font-size:11px">Never PR directly to main</div>
+      </div>
+      <div class="card" style="padding:14px">
+        <span class="rule-num">9</span>
+        <div style="font-size:12px;font-weight:700;margin:4px 0">Delete old branches</div>
+        <div class="card-body" style="font-size:11px">Clean up after merge</div>
+      </div>
+      <div class="card" style="padding:14px">
+        <span class="rule-num">10</span>
+        <div style="font-size:12px;font-weight:700;margin:4px 0">Never break the pipeline</div>
+        <div class="card-body" style="font-size:11px">Test locally before every push</div>
+      </div>
+    </div>
+
+    <div class="card a a4" style="margin-top:10px;background:var(--green-l);border-color:var(--green-m)">
+      <div style="display:flex;align-items:center;gap:14px">
+        <span style="font-size:2rem">🎓</span>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:4px">You are ready</div>
+          <div style="font-size:12px;color:#065f46;line-height:1.6">Start with the practice task on Slide 12. Clone the repo, add your name to CONTRIBUTORS.md, commit with <code>docs: add contributor name</code>, push <code>feature/your-name-setup</code>, and open your first Pull Request to <code>development</code>. Welcome to the team.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="nav-btn" onclick="go(-1)">‹ Prev</button>
+    <div class="dots"></div>
+    <button class="nav-btn" onclick="go(1)">Next ›</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+(function(){
+  var slides = document.querySelectorAll('.slide');
+  var N = slides.length;
+  var cur = 0;
+
+  document.querySelectorAll('.dots').forEach(function(row){
+    for(var i=0;i<N;i++){
+      var d=document.createElement('div');
+      d.className='dot'+(i===0?' active':'');
+      (function(idx){d.onclick=function(){go(idx);};})(i);
+      row.appendChild(d);
+    }
+  });
+
+  function update(){
+    document.querySelectorAll('.counter').forEach(function(el){el.textContent=(cur+1)+' / '+N;});
+    document.querySelectorAll('.progress>div').forEach(function(el){el.style.width=((cur+1)/N*100)+'%';});
+    document.querySelectorAll('.dots').forEach(function(row){
+      row.querySelectorAll('.dot').forEach(function(d,i){d.classList.toggle('active',i===cur);});
+    });
+  }
+
+  window.go = function(n){
+    if(typeof n === 'number'){
+      var next = cur + n;
+      if(next<0 || next>=N) return;
+      slides[cur].classList.remove('active');
+      cur = next;
+    } else {
+      slides[cur].classList.remove('active');
+      cur = n;
+    }
+    slides[cur].classList.add('active');
+    var body = slides[cur].querySelector('.slide-body');
+    if(body) body.scrollTop = 0;
+    update();
+  };
+
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(1);}
+    if(e.key==='ArrowLeft'){e.preventDefault();go(-1);}
+    if(e.key==='Home') go(0);
+    if(e.key==='End') go(N-1);
+  });
+
+  var tx=0;
+  document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
+  document.addEventListener('touchend',function(e){
+    var dx=e.changedTouches[0].clientX-tx;
+    if(Math.abs(dx)>50) go(dx<0?1:-1);
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>

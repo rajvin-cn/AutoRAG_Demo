@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
 
 ---
 
@@ -34,7 +34,7 @@ Add a new metric, dashboard component, or analytics endpoint to the reporting sy
    - Time granularity options (hourly, daily, weekly, monthly).
    - Dimensions for drill-down (channel, agent, category, customer tier).
 3. Implement background computation:
-   - Create a Celery task or materialized view for pre-computation.
+   - Create a LangGraph background worker task or materialized view for pre-computation.
    - Store computed metrics in a dedicated analytics table.
    - Schedule periodic refresh.
 4. Create the API endpoint with time-range and dimension filtering.

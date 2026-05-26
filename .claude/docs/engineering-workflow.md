@@ -1,6 +1,6 @@
 # Engineering Workflow — AutoRAG Architect
 
-**Version**: v2.4 | **Updated**: 17-May-2026 (IST)
+**Version**: v3.0 | **Updated**: 17-May-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 
 > Day-to-day development workflow for all 29 engineers.
@@ -36,7 +36,7 @@ feature/team-<N>-<short-description>
 
 Examples:
   feature/team-4-langgraph-state
-  feature/team-7-presidio-ingestion
+  feature/team-7-Custom PII Functions-ingestion
   feature/team-9-dashboard-score-chart
 ```
 

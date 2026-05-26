@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
 
 ---
 
@@ -44,4 +44,4 @@ All pipeline runs must traverse the full evaluation chain:
 - **Versioning**: Mandatory `vX.Y.Z` tagging.
 - **Separation**: No hardcoded prompts; use Jinja2 templates in `/prompts`.
 - **Negative Constraints**: Every prompt must include: "Do not invent facts if the context is empty."
-- **Masking**: PII stripping via Presidio before LLM dispatch.
+- **Masking**: PII stripping via Custom PII Detection & Masking Functions before LLM dispatch.

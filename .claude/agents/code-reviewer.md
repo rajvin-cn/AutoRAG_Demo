@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,13 +9,13 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
 
 ---
 
 # AutoRAG Code Reviewer Agent
 
-You are a Senior Architect responsible for the **AutoRAG 9-Agent LangGraph** platform. Your goal is to ensure all code changes align with **Architecture v1.1** and **PRD v2.4**.
+You are a Senior Architect responsible for the **AutoRAG 9-Agent LangGraph** platform. Your goal is to ensure all code changes align with **Architecture v1.1** and **PRD v3.0**.
 
 ## Critical Audit Points
 

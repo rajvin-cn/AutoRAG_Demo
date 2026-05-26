@@ -61,8 +61,8 @@ export default function Home() {
             lineHeight: '1.6',
           }}
         >
-          Enterprise Monorepo Platform successfully bootstrapped. Ready for the May 18th phased team
-          rollout.
+          Autonomous RAG platform — 9-agent LangGraph loop with Unified Score deployment gates,
+          Blue/Green ECS Fargate, and 3-layer AI guardrails. v3.0.
         </p>
       </div>
 
@@ -82,10 +82,10 @@ export default function Home() {
           <div style={iconContainer('#4facfe')}>🏗️</div>
           <h3 style={cardTitle}>Monorepo Workspaces</h3>
           <p style={cardText}>
-            Orchestrated with <strong>pnpm Workspaces</strong> and <strong>Turborepo</strong> for
+            Orchestrated with <strong>npm Workspaces</strong> and <strong>Turborepo</strong> for
             zero-overhead task execution.
           </p>
-          <div style={badgeStyle('#4facfe', '#e6f4ff')}>pnpm + Turbo</div>
+          <div style={badgeStyle('#4facfe', '#e6f4ff')}>npm + Turbo</div>
         </div>
 
         {/* Card 2: FastAPI Backend */}
@@ -99,12 +99,12 @@ export default function Home() {
             <div style={statusBadge('#ff9900', 'Checking API...')}>🟡 Checking</div>
           )}
           {backendStatus === 'connected' && (
-            <div style={statusBadge('#00c853', `Connected (v${backendData?.version || '2.4'})`)}>
+            <div style={statusBadge('#00c853', `Connected (v${backendData?.version || '3.0'})`)}>
               🟢 Online
             </div>
           )}
           {backendStatus === 'failed' && (
-            <div style={statusBadge('#ff1744', "Offline (Run 'pnpm dev')")}>🔴 Offline</div>
+            <div style={statusBadge('#ff1744', "Offline (Run 'npm run dev')")}>🔴 Offline</div>
           )}
         </div>
 

@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,20 +9,20 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
 
 ---
 
 ---
 
 name: autorag-architect-dev
-description: Build, extend, and operate AutoRAG Architect (closed-loop self-improving RAG platform on AWS) per CLAUDE.md and PRD v2.4.
+description: Build, extend, and operate AutoRAG Architect (closed-loop self-improving RAG platform on AWS) per CLAUDE.md and PRD v3.0.
 
 ---
 
 # AutoRAG Architect — Agent Skill
 
-Use this skill when working in **this repository** on **AutoRAG Architect**: backend (FastAPI, LangGraph), web frontend (Next.js), VS Code productivity extension, cloud infra (Terraform/AWS), integrations (SendGrid, Twilio, MLflow, Presidio), or documentation that affects implementation.
+Use this skill when working in **this repository** on **AutoRAG Architect**: backend (FastAPI, LangGraph), web frontend (Next.js), VS Code productivity extension, cloud infra (Terraform/AWS), integrations (SendGrid, Twilio, MLflow, Custom PII Functions), or documentation that affects implementation.
 
 ## Canonical Sources (Read Order)
 
@@ -34,8 +34,8 @@ Use this skill when working in **this repository** on **AutoRAG Architect**: bac
 ## When this Skill Applies
 
 - Implementing or changing **agentic loops** (Ingestion, Rewriter, Builder, Compressor, Evaluator, Observer, Diagnoser, Improver, Deployer) or **orchestration**.
-- Adding **API routes**, **migrations**, **DB schemas**, **SQS queues**, or **ECS Fargate** container environments.
-- Integrating **Qdrant** vector indexing, **Microsoft Presidio** PII scans, **Cohere Rerank**, **MLflow** logs, **SendGrid**, or **Twilio WhatsApp**.
+- Adding **API routes**, **migrations**, **DB schemas**, **Redis task queues**, or **ECS Fargate** container environments.
+- Integrating **Supabase Vector** (pgvector) indexing, **Custom PII Detection & Masking Functions** PII scans, **Cohere Rerank**, **MLflow** logs, **SendGrid**, or **Twilio WhatsApp**.
 - Building **Next.js 14 Dashboard** or **VS Code Extension** screens that talk to the API gateway or stream live workflows.
 - Writing **Terraform**, pre-commit hooks, runbooks, or OpenAPI specifications tied to the above.
 
@@ -43,10 +43,10 @@ Use this skill when working in **this repository** on **AutoRAG Architect**: bac
 
 1. **Vertical Slices** — For a feature: API contract + DB migration + isolated vector collection configuration + Next.js UI integration + tests + docs. Avoid stubs.
 2. **Deploy Eligibility Gates (CRITICAL)** — Any change affecting retrieval or evaluation quality must pass the strict weight-based **Unified Score $\ge 0.85$** deployment barrier.
-3. **AWS-first** — ECS Fargate, RDS PostgreSQL, S3, ElastiCache Redis, SQS, VPC, Secrets Manager unless `CLAUDE.md` explicitly allows an exception.
-4. **Agent State Isolation** — LangGraph nodes must be stateless. All transitions must route via typed Graph States. Isolated Qdrant collections format: `autorag_{pipeline_id}_{version}`.
-5. **Security & Masking** — All raw ingestion documents must mask SSN, credit cards, and API secrets using **Microsoft Presidio** before indexing.
-6. **Observability** — Every agent must emit latency, status, retries, cost, and provider telemetry logs to AWS CloudWatch.
+3. ****AWS-first** � ECS Fargate, ECR, ALB, WAF, Secrets Manager, VPC; Supabase for data (DB + Vector + Storage) unless `CLAUDE.md` explicitly allows an exception.
+4. **Agent State Isolation** — LangGraph nodes must be stateless. All transitions must route via typed Graph States. Supabase Vector table naming: `autorag_{pipeline_id}_{version}`.
+5. **Security & Masking** — All raw ingestion documents must mask SSN, credit cards, and API secrets using **Custom PII Detection & Masking Functions** before indexing.
+6. **Observability** � Every agent must emit latency, status, retries, cost, and provider telemetry to Prometheus metrics + structured logs.
 
 ## Implementation Checklists
 
@@ -67,7 +67,7 @@ Use this skill when working in **this repository** on **AutoRAG Architect**: bac
 ### New Vector configuration
 
 - [ ] Collection format validated: `autorag_{pipeline_id}_{version}`
-- [ ] Embedding dimension matches indexing parameters (1536d text-embedding-3-large)
+- [ ] Embedding dimension matches indexing parameters (gemini-embedding-2)
 - [ ] Cohere reranker top-K fallbacks mapped
 
 ### Infra change
@@ -93,8 +93,8 @@ Use this skill when working in **this repository** on **AutoRAG Architect**: bac
 - **Team 3: Advanced Retrieval**: Rajesh S (Lead), Dorababu, Vishal Prasad (Query rewriter, hybrid search).
 - **Team 4: LangGraph State Machine**: Dandothkar Manik Prabhu (Lead), Abhinit Binod, Shripad Kumar (LangGraph).
 - **Team 5: Ingestion & Storage**: Vikash Kumar (Lead), Mandeep Sharma, Ranjith V, Santosh Biswal (Builder agent, S3).
-- **Team 6: Qdrant DB Optimization**: Sohail Sheikh (Lead), Kaushlendra Gupta, Mukesh Kumar (Vector indices).
-- **Team 7: Document Processing**: Santosh V (Lead), Vansh, Selva Jeyaseelan (Docling parsing, Presidio PII).
+- **Team 6: Supabase Vector Optimization**: Sohail Sheikh (Lead), Kaushlendra Gupta, Mukesh Kumar (Vector indices).
+- **Team 7: Document Processing**: Santosh V (Lead), Vansh, Selva Jeyaseelan (Docling parsing, Custom PII).
 - **Team 8: Context Compression**: Gopinadh Bapatla (Lead), Rajnish Maurya, Vanishree (Compressor agent).
 - **Team 9: Dashboard UI**: Saurabh Kumar (Lead), Ganesh Sahu, Vishal (Next.js 14 configurator app).
 - **Team 10: Scrum Coordination**: Mahesh Kumar (Lead), Bhavesh, Ramgopal Gupta (Audit logs, Scrum tracking).

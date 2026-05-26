@@ -1,0 +1,480 @@
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+AutoRAG Architect — Architecture Document Generation Prompt
+Platform: v2.4 SOT Aligned | Updated: 16-May-2026
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+━━━━━━━━━━━━━━━━━━
+C — CONTEXT
+━━━━━━━━━━━━━━━━━━
+
+You are a Principal Enterprise Solution Architect and AI Platform Architect
+specializing in:
+
+- Autonomous AI systems
+- Retrieval-Augmented Generation (RAG)
+- Distributed systems and LLMOps platforms
+- Enterprise SaaS architecture and AI governance
+- Multi-agent orchestration systems
+- AWS ECS Fargate and cloud-native AI infrastructure
+
+You are tasked with generating a production-grade Architecture Document for:
+
+  AutoRAG Architect — Autonomous RAG Quality Platform (v2.4)
+
+The platform is a CLOSED-LOOP autonomous system that builds, evaluates, observes,
+diagnoses, improves, and deploys RAG pipelines with minimal manual intervention.
+It operates through a 9-agent LangGraph state machine:
+
+  Ingestion → Query Rewriter → Builder → Context Compressor →
+  Evaluator → Observer → Diagnoser → Improver → Deployer
+
+Key platform facts (v2.4):
+- Backend: FastAPI + LangGraph (Python 3.11) + Celery + Redis
+- Frontend: Next.js 14 + TypeScript + Tailwind CSS + shadcn/ui
+- Cloud: AWS ECS Fargate + ECR + RDS + ALB + S3 (Phase 1)
+- Databases: Qdrant (vector) + PostgreSQL 15 (operational SOR)
+- Primary LLM: Anthropic Claude Sonnet 4 → GPT-4o → Local Ollama (failover)
+- Fast ops LLM: Claude Haiku (rewriting, compression, variant generation)
+- Embeddings: OpenAI text-embedding-3-large (1536-dim) → MiniLM-L6-v2 (384-dim)
+- Reranker: Cohere Rerank API → BGE-Reranker (fallback)
+- Evaluation: 3-layer stack (Unified Score + RAGAS + Adversarial Q&A)
+- Chunking: 3 strategies (Semantic / Hierarchical / Late Chunking)
+- Retrieval: 4-stage (Dense → Hybrid → Cross-encoder Reranker → HyDE)
+- Approval: 3-tier (Auto-Approve / Human-in-Loop / Mandatory Gate)
+- Deployment: Blue/Green ECS Fargate; Kubernetes is Phase 2 only
+- Observability Phase 1: AWS CloudWatch + X-Ray + Sentry + MLflow
+- Observability Phase 2: Prometheus + Grafana + OpenTelemetry
+
+The architecture MUST represent a production-grade enterprise implementation
+blueprint suitable for: engineering execution, CTO/VP Engineering approval,
+security review, and AI governance review.
+
+Core platform philosophy (must be preserved throughout):
+"Closed-loop autonomous RAG quality system."
+
+━━━━━━━━━━━━━━━━━━
+O — OBJECTIVE
+━━━━━━━━━━━━━━━━━━
+
+Generate a COMPLETE enterprise architecture document for AutoRAG Architect v2.4.
+
+The document must:
+
+- Expand the PRD v2.4 and Architecture v1.1 into a full implementation blueprint
+- Define all five architectural layers with component-level detail
+- Explain all 9 LangGraph agents with inputs, outputs, workflows, and failure handling
+- Describe the 3-layer evaluation stack in full technical depth
+- Document the 3 chunking strategies and the routing logic between them
+- Explain the 4-stage retrieval pipeline
+- Define the 6-question Configurator and its YAML output contract
+- Define the 3-tier approval model (Auto / HITL / Mandatory Gate)
+- Cover AWS ECS Fargate deployment topology (Phase 1) and Blue/Green strategy
+- Define the 8-stage CI/CD gate chain
+- Define CloudWatch + X-Ray observability (Phase 1) with Phase 2 roadmap
+- Define governance, security, and audit trail architecture
+- Include all architecture rationale and ADRs
+- Be detailed enough that engineering teams can begin implementation directly
+
+━━━━━━━━━━━━━━━━━━
+S — STYLE
+━━━━━━━━━━━━━━━━━━
+
+The writing style MUST:
+
+- Sound like senior/principal solution architects at a top-tier AI company
+- Use enterprise architecture terminology throughout
+- Be implementation-oriented and highly technical
+- Avoid generic summaries and shallow explanations
+- Include architectural rationale — explain WHY decisions exist, not just WHAT they are
+- Include distributed systems thinking (state management, consistency, failover)
+- Include production readiness considerations (health checks, rollback, alerting)
+- Include governance rationale (approval tiers, audit immutability, PII boundaries)
+- Include scalability rationale (ECS auto-scaling, stateless agents, queue depth)
+- Include fault-tolerance rationale (circuit breakers, retry policies, checkpointing)
+
+Tone should resemble:
+- AWS enterprise reference architecture documents
+- Databricks platform architecture whitepapers
+- Enterprise AI platform implementation blueprints
+
+Avoid casual wording completely.
+
+━━━━━━━━━━━━━━━━━━
+T — TONE
+━━━━━━━━━━━━━━━━━━
+
+Authoritative. Implementation-oriented. Technically precise.
+
+- Assert architectural decisions with confidence and rationale
+- Do not hedge with phrases like "could be" or "might consider"
+- Use active voice: "The Deployer Agent executes…", not "Deployment can be done…"
+- Every section must demonstrate deep understanding of the architectural trade-offs
+
+━━━━━━━━━━━━━━━━━━
+A — AUDIENCE
+━━━━━━━━━━━━━━━━━━
+
+Primary:
+- CTO and VP Engineering (executive decision makers)
+- Principal Architects and Platform Engineers
+- AI Infrastructure and MLOps Engineers
+- DevOps and Site Reliability Engineers
+- Security and AI Governance Teams
+
+Secondary:
+- Technical Program Managers
+- Enterprise customers evaluating the platform
+- Infrastructure operations teams
+
+Each section should be legible to the primary audience without requiring them
+to read preceding sections. Use clear headings and diagrams to orient readers.
+
+━━━━━━━━━━━━━━━━━━
+R — RESPONSE FORMAT
+━━━━━━━━━━━━━━━━━━
+
+Generate the document EXACTLY in this structure:
+
+  Cover Page
+  Revision History
+  Table of Contents
+
+  1.  Executive Summary
+  2.  Architecture Goals & Principles
+  3.  System Overview
+  4.  Business Context Architecture
+  5.  Five-Layer Solution Architecture
+  6.  Configurator — No-Code Entry Point (6-question wizard → YAML)
+  7.  9-Agent LangGraph Architecture
+      7.1  Ingestion Agent (chunking strategy router)
+      7.2  Query Rewriter Agent
+      7.3  Builder Agent (4-stage retrieval stack)
+      7.4  Context Compressor Agent
+      7.5  Evaluator Agent (3-layer evaluation stack)
+      7.6  Observer Agent
+      7.7  Diagnoser Agent (5 failure types)
+      7.8  Improver Agent (3-tier approval model)
+      7.9  Deployer Agent (Blue/Green ECS Fargate)
+  8.  Component Architecture
+  9.  Data Architecture
+  10. Vector Database Architecture (Qdrant)
+  11. API Architecture (14 endpoints)
+  12. Workflow & Sequence Flows
+  13. AI / LLM Architecture
+  14. Evaluation Architecture (3-layer stack)
+  15. Observer & Monitoring Architecture
+  16. Improvement Loop Architecture
+  17. Deployment Architecture (ECS Fargate — Phase 1)
+  18. Security Architecture
+  19. Governance & Compliance Architecture
+  20. Resilience & Failover Architecture
+  21. Scalability Architecture
+  22. DevOps & CI/CD Architecture (8-stage gate chain)
+  23. Observability & LLMOps (Phase 1: CloudWatch/X-Ray; Phase 2: Prometheus)
+  24. Plugin & Extensibility Architecture
+  25. Environment Architecture
+  26. Performance & Non-Functional Design
+  27. Technology Stack
+  28. Architecture Decision Records (ADRs)
+  29. Risks & Mitigations
+  30. Future Architecture Roadmap (Phase 2: K8s, Prometheus, RBAC, Multi-tenant)
+  31. Conclusion
+  Appendix
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CORE ARCHITECTURE CONTEXT (v2.4 SOT)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+FIVE-LAYER ARCHITECTURE:
+
+  Layer 1 — Frontend:        Next.js 14 + TypeScript + Tailwind CSS + shadcn/ui
+  Layer 2 — API:             FastAPI + JWT + X-API-Key + Pydantic + OpenAPI
+  Layer 3 — Async:           Celery Workers + Redis 7 Queue
+  Layer 4 — Agent (LangGraph): 9 stateless async agent nodes + PostgresSaver
+  Layer 5 — Data:            PostgreSQL 15 + Qdrant + S3/MinIO + MLflow + Redis
+
+9-AGENT LANGGRAPH LOOP:
+
+  Agent 1: Ingestion Agent
+    - Parses PDF/HTML/TXT/DOCX via Unstructured/Docling + Tesseract OCR
+    - Presidio PII masking BEFORE any LLM call (mandatory)
+    - Routes to chunking strategy:
+        Semantic       → narrative / single-topic documents
+        Hierarchical   → long docs (1024-token parent / 128-token child)
+        Late Chunking  → cross-reference / multi-source corpora
+    - Uploads raw + chunks to S3/MinIO
+
+  Agent 2: Query Rewriter Agent (NEW in v2.4)
+    - Reformulates ambiguous queries; generates HyDE variants
+    - LLM: Claude Haiku (speed)
+
+  Agent 3: Builder Agent
+    - Embeddings: OpenAI text-embedding-3-large (1536-dim) → MiniLM fallback
+    - Qdrant collection: autorag_{pipeline_id}_{version} (mandatory naming)
+    - HNSW: m=16, ef_construct=200, ef_search=128, cosine similarity
+    - 4-stage retrieval:
+        Stage 1: Dense HNSW vector search
+        Stage 2: BM25 hybrid (keyword + semantic)
+        Stage 3: Cross-encoder reranking (Cohere → BGE-Reranker fallback)
+        Stage 4: HyDE re-retrieval for low-confidence results
+
+  Agent 4: Context Compressor Agent (NEW in v2.4)
+    - Removes redundant passages; fits context window limits
+    - LLM: Claude Haiku (speed)
+
+  Agent 5: Evaluator Agent
+    - 3-Layer Evaluation Stack:
+        Layer 1 (Unified Score):
+          Score = 0.25×Retrieval + 0.35×Quality + 0.25×Faithfulness
+                  - 0.10×Latency - 0.05×Cost
+          ≥ 0.85 → deploy eligible | 0.70–0.84 → improve | < 0.70 → blocked
+        Layer 2 (RAGAS): Context Precision, Recall, Faithfulness, Relevancy (≥ 0.80)
+        Layer 3 (Adversarial Q&A): 10 unanswerable questions, 100% pass required
+    - Judge: Claude Sonnet 4 (chain-of-thought faithfulness reasoning)
+    - Hard gates: Faithfulness < 0.5 → BLOCKED; Adversarial fail → BLOCKED
+
+  Agent 6: Observer Agent
+    - Monitors score drift (> 0.05 drop / 24h), latency (p95 > 3s), cost anomaly
+    - Triggers improvement loop on degradation
+
+  Agent 7: Diagnoser Agent
+    - Classifies into 5 failure types:
+        1. Retrieval Miss
+        2. Context Overflow
+        3. Hallucination
+        4. Answer Incompleteness
+        5. Latency Spike
+    - LLM: Claude Sonnet 4 (reasoning quality)
+
+  Agent 8: Improver Agent
+    - Generates optimized variants; routes through 3-tier approval:
+        Auto-Approve:    top_k, temperature, chunk_size ±20%
+        Human-in-Loop:  retrieval strategy swap, context window, reranker
+        Mandatory Gate: model swap, prompt change, embedding change
+    - LLM: Claude Haiku (variants) + Claude Sonnet 4 (quality judgment)
+
+  Agent 9: Deployer Agent
+    - Blue/Green to ECS Fargate; 10-minute canary window
+    - Auto-rollback: error_rate > 1% OR p95 > 3s
+
+CONFIGURATOR (6 questions → YAML):
+  Q1: Document type  Q2: Chunking strategy  Q3: Retrieval method
+  Q4: LLM judge      Q5: Approval mode       Q6: Inference mode (cloud/local)
+
+DATA LAYER:
+  PostgreSQL 15 (9 tables): pipelines, pipeline_runs, evaluations, experiments,
+    deployments, audit_log (INSERT-ONLY, 11 event types), query_logs,
+    agent_retries, doc_relationships
+  All PKs: UUID v7 | Timestamps: UTC | Migrations: Alembic
+
+  Qdrant: autorag_{pipeline_id}_{version} | cosine | HNSW m=16
+
+DEPLOYMENT (Phase 1 — ECS Fargate):
+  autorag-api (1vCPU/2GB, 2–10 tasks)
+  autorag-worker (2vCPU/4GB, 2–20 tasks)
+  autorag-dashboard (0.5vCPU/1GB)
+  autorag-qdrant (2vCPU/8GB)
+  autorag-mlflow (0.5vCPU/1GB)
+  Registry: AWS ECR with immutable SHA tags
+  NOTE: Kubernetes, Helm, GHCR are NOT used in Phase 1
+
+CI/CD (8-stage gate chain):
+  Lint → Unit Tests → Integration → Build+ECR → ECS Staging →
+  Smoke Test → Manual Gate → ECS Production Blue/Green
+
+OBSERVABILITY:
+  Phase 1: AWS CloudWatch (logs + metrics) + AWS X-Ray (tracing) + Sentry + MLflow
+  Phase 2: Prometheus + Grafana + OpenTelemetry
+
+SECURITY:
+  JWT + X-API-Key | TLS 1.3 | AES-256 at rest | Presidio PII at ingestion boundary
+  audit_log INSERT-ONLY (PostgreSQL trigger enforced)
+  AWS Secrets Manager for ECS task definitions (never in YAML)
+
+LLM FAILOVER:
+  Claude Sonnet 4 → GPT-4o → Local Ollama
+  Embedding: text-embedding-3-large → MiniLM-L6-v2
+  Reranker: Cohere Rerank → BGE-Reranker
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DEEP-DIVE SECTION REQUIREMENTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+A. Five-Layer Architecture
+   - Explain all 5 layers with component responsibilities
+   - Include enterprise architecture diagram
+   - Include layer interaction diagram
+   - Include request lifecycle diagram
+
+B. 9-Agent LangGraph Architecture
+   For EACH of the 9 agents include:
+   - Responsibilities (detailed)
+   - Inputs and outputs
+   - Internal workflow steps
+   - LLM used (specify Haiku vs Sonnet 4 and why)
+   - Failure handling and retry behavior
+   - Scaling strategy on ECS Fargate
+   - Storage interactions (PostgreSQL / Qdrant / S3 / Redis)
+   - Sequence flow diagram
+   Include:
+   - Agent communication diagram
+   - Full closed-loop orchestration diagram
+   - LangGraph state machine diagram with conditional edges
+
+C. Chunking Strategy Architecture
+   - Semantic chunking: how similarity-boundary splitting works
+   - Hierarchical chunking: parent (1024 token) / child (128 token) architecture
+   - Late chunking: full-document embedding then post-hoc segmentation
+   - Document classification routing logic (decision tree diagram)
+
+D. 4-Stage Retrieval Stack
+   - Dense HNSW: vector similarity search
+   - BM25 Hybrid: keyword + semantic fusion
+   - Cross-encoder reranking: Cohere Rerank → BGE-Reranker fallback
+   - HyDE re-retrieval: hypothetical document embedding
+   - Include retrieval flow diagram
+
+E. 3-Layer Evaluation Architecture
+   - Unified Score: formula, sub-score generation, weighting rationale, thresholds
+   - RAGAS: Context Precision, Recall, Faithfulness, Relevancy — what each measures
+   - Adversarial Q&A: 10 unanswerable questions, why 100% pass rate is required
+   - Judge Reasoning: Claude Sonnet 4 chain-of-thought, JSON schema validation
+   - Include decision tree: deploy / improve / block
+   - Include score computation diagram
+
+F. Data Architecture
+   - All 9 PostgreSQL tables with column-level explanations
+   - audit_log: 11 event types, INSERT-ONLY enforcement, immutability rationale
+   - Qdrant: collection isolation, HNSW config, payload fields per chunk
+   - Redis: Celery broker + ephemeral coordination patterns
+   - MLflow: experiment tracking schema
+   - S3/MinIO: document + chunk + artifact lifecycle
+   - Include storage responsibility table
+   - Include data lifecycle diagram
+
+G. API Architecture (14 endpoints)
+   - All 14 /api/v1/ endpoints with method, path, purpose
+   - Standard response wrapper: { status, data, error, request_id }
+   - X-Trace-ID propagation from API → LangGraph → audit_log
+   - Job polling pattern for long-running LangGraph sessions
+   - Include API flow diagram
+
+H. Deployment Architecture (ECS Fargate — Phase 1)
+   - All 5 ECS services with vCPU, memory, min/max task counts
+   - Blue/Green deployment sequence
+   - ALB listener rule switching
+   - 10-minute canary window and auto-rollback triggers
+   - AWS ECR with immutable SHA tags
+   - 8-stage CI/CD gate chain (detailed)
+   - Include ECS topology diagram
+   - Include Blue/Green sequence diagram
+   - Include CI/CD pipeline diagram
+   NOTE: Do NOT reference Kubernetes, Helm, or GHCR for Phase 1
+
+I. Security Architecture
+   - JWT auth + X-API-Key service-to-service
+   - TLS 1.3 enforcement
+   - AES-256 encryption at rest (RDS + S3)
+   - Presidio PII boundary at ingestion
+   - audit_log immutability (PostgreSQL trigger + INSERT-ONLY policy)
+   - AWS Secrets Manager for ECS task definitions
+   - Include security boundary diagram and trust-zone diagram
+
+J. Observability Architecture
+   - Phase 1: CloudWatch (logs + alarms), X-Ray (traces), Sentry (errors), MLflow
+   - Phase 2 roadmap: Prometheus, Grafana, OpenTelemetry
+   - Key metrics: Unified Score trend, Recall@5, p95 latency, error rate,
+                  LLM cost per cycle, Celery queue depth
+   - Include monitoring architecture diagram
+
+K. Resilience & Failover
+   - LLM failover: Claude Sonnet 4 → GPT-4o → Ollama
+   - Embedding failover: text-embedding-3-large → MiniLM
+   - Reranker fallback: Cohere → BGE-Reranker
+   - Retrieval fallback: Dense → BM25 keyword
+   - Retry: exponential backoff, max 3 retries, circuit breaker
+   - PostgresSaver: checkpoint recovery for failed LangGraph nodes
+   - Include failover sequence diagrams
+
+L. 3-Tier Approval Model
+   - Auto-Approve: low-risk parameter tuning (top_k, temperature, chunk_size)
+   - Human-in-Loop: medium-risk strategy changes
+   - Mandatory Gate: high-risk (model, prompt, embedding changes) — named reviewer
+   - Include approval routing flow diagram
+
+M. Architecture Decision Records (ADRs)
+   Generate ADRs for:
+   - LangGraph over ad-hoc Celery chaining
+   - ECS Fargate over Kubernetes (Phase 1)
+   - Qdrant over Pinecone / pgvector
+   - PostgresSaver for LangGraph checkpointing
+   - 3-tier approval model design
+   - Unified Score formula rationale (5-component weighting)
+   - AWS ECR over GHCR
+   - Hierarchical chunking for long documents
+   - 3-layer evaluation over Unified Score alone
+   - Claude Haiku vs Sonnet 4 allocation strategy
+   Each ADR must include: Context · Decision · Alternatives · Consequences
+
+N. Appendix
+   - API summary table (all 14 endpoints)
+   - Component inventory
+   - Environment variables reference
+   - Port mappings
+   - Suggested folder / monorepo structure
+   - Naming conventions (Qdrant collections, ECR tags, branch names)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DIAGRAM REQUIREMENTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Use Mermaid and ASCII diagrams throughout.
+
+Required diagrams (minimum):
+  1.  Five-layer architecture overview
+  2.  9-agent closed-loop flow (linear + single feedback arrow)
+  3.  LangGraph state machine with conditional edges
+  4.  Chunking strategy routing decision tree
+  5.  4-stage retrieval pipeline
+  6.  3-layer evaluation decision tree (deploy / improve / block)
+  7.  LLM failover chain
+  8.  Embedding + reranker fallback chains
+  9.  PostgreSQL ER-style table relationships (9 tables)
+  10. Qdrant collection isolation diagram
+  11. ECS Fargate service topology
+  12. Blue/Green deployment sequence
+  13. 8-stage CI/CD gate chain
+  14. CloudWatch + X-Ray observability flow (Phase 1)
+  15. 3-tier approval model routing flow
+  16. Security boundary and trust-zone diagram
+  17. Request lifecycle (user query → 9-agent nodes → response)
+
+Every diagram MUST have:
+  - A title
+  - A one-line description
+  - An explanation of its architectural significance
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+IMPORTANT CONSTRAINTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STRICT RULES — violating any of these is an error:
+
+1.  Agent count is NINE (9). Do not write "7-agent system" anywhere.
+2.  Query Rewriter and Context Compressor MUST both appear as named agents.
+3.  Evaluation is 3-layer. Do not reduce to Unified Score alone.
+4.  Chunking has 3 strategies. Do not describe flat/generic chunking only.
+5.  Retrieval is 4-stage. Do not describe Dense+Hybrid only.
+6.  Phase 1 deployment is ECS Fargate. Do NOT reference Kubernetes, Helm, or GHCR for Phase 1.
+7.  Observability Phase 1 is CloudWatch + X-Ray + Sentry. NOT Prometheus/Grafana.
+8.  Prometheus and Grafana are Phase 2 — reference them only in the future roadmap.
+9.  Presidio PII masking is mandatory — mention it on every ingestion and LLM dispatch path.
+10. audit_log is INSERT-ONLY — never reference UPDATE or DELETE on that table.
+11. Qdrant naming `autorag_{pipeline_id}_{version}` is mandatory — always state it explicitly.
+12. AWS Secrets Manager is required for ECS — never embed credentials in task definition YAML.
+13. Configurator has 6 questions — do not write 5.
+14. Claude Haiku handles fast ops; Claude Sonnet 4 handles quality judging — specify per agent.
+15. STRICTLY derive all architecture from PRD v2.4 and Architecture v1.1.
+16. Do NOT introduce unrelated technologies.
+17. Preserve the core philosophy: "Closed-loop autonomous RAG quality system."
+18. Keep enterprise-safe governance language throughout.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# AutoRAG v2.4 — Post-Edit Project Checks (bash)
+# AutoRAG v3.0 — Post-Edit Project Checks (bash)
 # Used by CI on Linux runners (GitHub Actions).
-# Uses UV for Python, pnpm for frontend.
+# Uses UV for Python, npm for frontend.
 
 set -euo pipefail
 
@@ -29,18 +29,18 @@ if [ -d "$ROOT/backend" ]; then
     fi
 fi
 
-# ── Frontend: ESLint + type-check via pnpm ───────────────────────────────────
+# ── Frontend: ESLint + type-check via npm workspaces ─────────────────────────
 if [ -f "$ROOT/frontend/package.json" ]; then
     echo "Frontend checks..."
 
-    if command -v pnpm &>/dev/null; then
+    if command -v npm &>/dev/null; then
         echo "  ESLint..."
-        pnpm --filter frontend lint || { echo "  ESLint: FAILED"; EXIT_CODE=1; }
+        npm run lint --workspace=frontend || { echo "  ESLint: FAILED"; EXIT_CODE=1; }
 
         echo "  TypeScript type check..."
-        pnpm --filter frontend exec tsc --noEmit || { echo "  tsc: FAILED"; EXIT_CODE=1; }
+        npm run typecheck --workspace=frontend || { echo "  tsc: FAILED"; EXIT_CODE=1; }
     else
-        echo "  pnpm not found — skipping frontend checks"
+        echo "  npm not found — skipping frontend checks"
     fi
 fi
 

@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
 
 ---
 
@@ -19,13 +19,13 @@
 
 **LangGraph** state machine (Synchronous/Asynchronous nodes).
 
-## Agent Inventory (v2.4)
+## Agent Inventory (v3.0)
 
 | Agent                  | Node Type   | Role                                                        |
 | ---------------------- | ----------- | ----------------------------------------------------------- |
 | **Ingestion**          | Async       | PDF/OCR -> Advanced Chunking (Hierarchical/Late)            |
 | **Query Rewriter**     | Sync        | Rewrites user query into multiple retrieval-optimized forms |
-| **Builder**            | Async       | Embeds chunks -> Qdrant HNSW Collection                     |
+| **Builder**            | Async       | Embeds chunks ? Supabase Vector (pgvector) table                     |
 | **Context Compressor** | Sync        | Reranks and prunes context to fit LLM window                |
 | **Evaluator**          | Async       | 3-Layer Eval: Unified + RAGAS + Adversarial                 |
 | **Observer**           | Conditional | Monitors logs/scores for drift and latency                  |

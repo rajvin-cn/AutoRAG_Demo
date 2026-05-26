@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
 
 ---
 
@@ -23,9 +23,9 @@
 
 - **Registry**: AWS ECR (Immutable SHA tags).
 - **Compute**: ECS Service (2+ tasks for API/Worker).
-- **Database**: AWS RDS PostgreSQL 15 (Multi-AZ).
-- **Cache**: AWS ElastiCache for Redis.
-- **Storage**: Amazon S3 (for chunks and docs).
+- **Database**: Supabase PostgreSQL (managed, production tier).
+- **Cache / Queue**: Redis (ElastiCache in production or self-hosted in dev) — async task queue for LangGraph workers.
+- **Storage**: Supabase Storage (for chunks and docs).
 
 ## CI/CD Pipeline (8 Stages)
 

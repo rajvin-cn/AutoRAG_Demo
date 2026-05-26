@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
 
 ---
 
@@ -32,8 +32,8 @@ Build an AutoRAG agent as a formal LangGraph node with state persistence and con
 2. Define the LangGraph node logic in `backend/app/rag/` or `backend/app/ai/`.
 3. Define the explicit conditional edges that route traffic to the next agent.
 4. Ensure the state object matches the global LangGraph state schema (must be PII-stripped before checkpointing).
-5. If calling an LLM, implement the failover chain: Claude -> GPT-4o -> Local Ollama.
-6. Add structured logging via AWS CloudWatch integration.
+5. If calling an LLM, implement the failover chain: Gemini Flash 3.5 ? KiMi K2.6 ? Gemini 3.5.
+6. Add structured logging via Prometheus metrics + CloudWatch ECS native logs.
 7. Add LangGraph traversal tests (mocking the LLM) to reach 90% edge coverage.
 
 ## Quality rules

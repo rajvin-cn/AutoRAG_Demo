@@ -1,8 +1,8 @@
-# AutoRAG Architect — Team Briefing, Onboarding & Engineering Reference
+﻿# AutoRAG Architect — Team Briefing, Onboarding & Engineering Reference
 
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar | **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Version**: v2.4 SOT Aligned | **Updated**: 18-May-2026 (IST)
+**Version**: v3.0 SOT Aligned | **Updated**: 25-May-2026 (IST)
 **Project Rollout**: 18-May-2026 | **Target Launch**: 05-Jul-2026
 
 > This is the single reference document for all team members — onboarding context, environment setup,
@@ -46,9 +46,9 @@ AutoRAG is **not** a chatbot. It is a self-improving AI system orchestrated by *
 
 | # | Agent | What It Does |
 |---|-------|-------------|
-| 1 | **Ingestion** | Reads documents, masks PII via Presidio, chunks, uploads to S3 + Qdrant |
+| 1 | **Ingestion** | Reads documents, masks PII via Custom PII Functions, chunks, uploads to Supabase Storage + Vector |
 | 2 | **Query Rewriter** | Rewrites vague or ambiguous user search queries before retrieval |
-| 3 | **Builder** | Creates vector embeddings (OpenAI 1536d) and Qdrant collections |
+| 3 | **Builder** | Creates vector embeddings (Gemini Embedding 2) and Supabase Vector tables |
 | 4 | **Context Compressor** | Reranks via Cohere, trims context to fit LLM token budget |
 | 5 | **Evaluator** | Calculates Unified Score + RAGAS metrics + adversarial benchmark |
 | 6 | **Observer** | Watches production for latency spikes, cost drift, quality drops |
@@ -66,21 +66,26 @@ AutoRAG is **not** a chatbot. It is a self-improving AI system orchestrated by *
 
 | Layer | Technology |
 |-------|-----------|
-| Backend API | Python 3.11 + FastAPI |
-| Agent Orchestration | LangGraph + Celery |
-| Cache / Queue | ElastiCache Redis |
-| Relational Database | PostgreSQL 15 (AWS RDS) |
-| Vector Database | Qdrant (self-hosted) |
-| LLM (Primary) | Anthropic Claude |
-| LLM (Fallback) | GPT-4o → Local Ollama |
-| Embeddings | OpenAI text-embedding-3-large (1536d) |
-| Reranking | Cohere Rerank API → BGE-Reranker fallback |
-| PII Masking | Microsoft Presidio (mandatory on every LLM call) |
+| Backend API | Python 3.11 + FastAPI + Uvicorn |
+| Agent Orchestration | LangGraph + Redis |
+| Cache / Queue | Redis (async task queue — ElastiCache or self-hosted) |
+| Relational Database | Supabase PostgreSQL (managed — replaces AWS RDS) |
+| Vector Database | Supabase Vector (pgvector — replaces Qdrant) |
+| Object Storage | Supabase Storage (replaces Amazon S3) |
+| LLM (Primary) | Google Gemini Flash 3.5 |
+| LLM (Fallback 1) | KiMi K2.6 |
+| LLM (Last Resort) | Gemini 3.5 |
+| Embeddings | Gemini Embedding 2 |
+| Reranking | Cohere Rerank v3 → BGE-Reranker fallback |
+| PII Masking | Custom PII Detection & Masking Functions (mandatory before every LLM call) |
 | Frontend | Next.js 14 (TypeScript, Tailwind CSS, shadcn/ui) |
-| Cloud | AWS ECS Fargate, ECR, RDS, ALB, S3 |
+| Cloud | AWS ECS Fargate, ECR, ALB, WAF, Secrets Manager |
 | Infrastructure | Terraform |
+| Monitoring | Prometheus + Grafana |
 | Experiment Tracking | MLflow |
-| Notifications | SendGrid + Twilio WhatsApp |
+| Notifications | SendGrid (email) + WhatsApp (Wati/Twilio) + WebRTC |
+| Python Package Manager | UV (`uv sync --all-groups`) |
+| API Testing | Postman |
 
 ---
 
@@ -136,12 +141,12 @@ Score = (0.25 × Recall@5) + (0.35 × Quality) + (0.25 × Faithfulness)
 **Hard blocks — non-bypassable regardless of total score:**
 - `Faithfulness < 0.5` → deployment blocked
 - Any fabricated answer on the adversarial benchmark → deployment blocked
-- Missing Presidio PII masking → deployment blocked
+- Missing Custom PII masking → deployment blocked
 
 ### LLM Failover Chain
 
 ```
-Claude (primary) → GPT-4o (fallback) → Local Ollama (last resort)
+Gemini Flash 3.5 (primary) ? KiMi K2.6 (fallback) ? Gemini 3.5 (last resort)
 ```
 
 All three must be implemented as **explicit LangGraph graph edges** — not if/else in node code.
@@ -171,12 +176,13 @@ All three must be implemented as **explicit LangGraph graph edges** — not if/e
 | Parent chunk size | 1024 tokens |
 | Child chunk size | 128 tokens |
 | Cohere rerank top_k | 20 |
-| OpenAI embedding batch_size | 64 |
+| Gemini Embedding 2 batch_size | 64 |
 | HNSW m | 16 |
 | HNSW ef_construct | 200 |
 | HNSW ef_search | 128 |
+| HNSW metric | Cosine |
 | Redis default TTL | 3600s |
-| Qdrant collection naming | `autorag_{pipeline_id}_{version}` |
+| Supabase Vector table naming | `autorag_{pipeline_id}_{version}` (frozen — never deviate) |
 
 ---
 
@@ -188,9 +194,9 @@ All three must be implemented as **explicit LangGraph graph edges** — not if/e
 | Team 2 | — | Unified Score, RAGAS evaluation, adversarial test suite | P5, P10 |
 | Team 3 | — | Query Rewriter, Context Compressor, MLflow, Webhooks | P8, P9 |
 | Team 4 | Dandothkar Manik Prabhu | LangGraph state machine, checkpointing, Diagnoser, Improver | P6, P8 |
-| Team 5 | Vikash Kumar | Ingestion pipeline, document parsers, S3, core DB tables | P3 |
-| Team 6 | Sohail Sheikh | Qdrant client, collection isolation, chunking adapters, hybrid search | P4 |
-| Team 7 | Santosh V | Microsoft Presidio PII masking, document parsing support | P3 |
+| Team 5 | Vikash Kumar | Ingestion pipeline, document parsers, Supabase Storage, core DB tables | P3 |
+| Team 6 | Sohail Sheikh | Supabase Vector client, table isolation, chunking adapters, hybrid search | P4 |
+| Team 7 | Santosh V | Custom PII Detection & Masking Functions PII masking, document parsing support | P3 |
 | Team 8 | Gopinadh Bapatla | Cohere reranking, hierarchical chunking, BGE fallback | P4 |
 | Team 9 | Saurabh Kumar | Next.js dashboard, Configurator wizard, SendGrid, Twilio | P7, P9 |
 | Team 10 | Mahesh Kumar | Audit log, deploy gate, Blue/Green ALB, Sentry, load testing | P3, P10 |
@@ -230,7 +236,7 @@ P3 → P4 → P5 → P6 → P8 → P9 → P10
 
 | Task | Team | Why Independent |
 |------|------|----------------|
-| P4-1 · Qdrant client wrapper | Team 6 | Only needs Qdrant SDK |
+| P4-1 · Supabase Vector (pgvector) client wrapper | Team 6 | Only needs Supabase client SDK |
 | P4-2 · Chunking adapters | Teams 6, 8 | Pure Python logic |
 | P7-2 · Configurator UI (mock data) | Team 9 | UI can be built without backend |
 | Local environment setup | ALL | Everyone should do this Day 1 |
@@ -247,8 +253,8 @@ P3 → P4 → P5 → P6 → P8 → P9 → P10
 | Team 5 | Core SQL tables | `feature/backend-core-schema` |
 | Team 10 | audit_log INSERT-ONLY | `feature/backend-immutable-audit` |
 | Teams 5+7 | Document parsers → S3 | `feature/ingest-document-parsers` |
-| Team 7 | Presidio PII masking | `feature/ingest-pii-masking` |
-| Team 6 | Qdrant client (parallel) | `feature/qdrant-client-wrapper` |
+| Team 7 | Custom PII masking | `feature/ingest-pii-masking` |
+| Team 6 | Supabase Vector client (parallel) | `feature/supabase-vector-client` |
 | Team 8 | Hierarchical chunking (parallel) | `feature/indexing-chunking-adapters` |
 | Team 9 | Configurator UI (mock data) | `feature/frontend-configurator` |
 
@@ -259,7 +265,7 @@ P3 → P4 → P5 → P6 → P8 → P9 → P10
 | Teams 6 + 8 | Embeddings, hybrid search, Cohere reranking |
 | Team 2 | Unified Score, RAGAS, adversarial tests |
 | Team 10 | Deploy eligibility gate |
-| Team 5 | OpenAI embedding integration |
+| Team 5 | Gemini Embedding 2 integration |
 
 ### Week 3 (01–07 Jun) — P6 + P8: LangGraph & Agents
 
@@ -297,8 +303,9 @@ P3 → P4 → P5 → P6 → P8 → P9 → P10
 | Git | 2.40+ | https://git-scm.com |
 | Docker Desktop | latest | https://docker.com |
 | Python | 3.11+ | https://python.org |
+| UV (Python package manager) | latest | `winget install astral-sh.uv` (Windows) / `curl -LsSf https://astral.sh/uv/install.sh \| sh` (Mac/Linux) |
 | Node.js | 20+ | https://nodejs.org |
-| VS Code | latest | https://code.visualstudio.com |
+| Claude CLI | latest | https://claude.ai/code |
 
 Verify before starting:
 ```bash
@@ -324,11 +331,11 @@ cp backend/.env.example backend/.env
 
 Minimum required keys:
 ```env
-ANTHROPIC_API_KEY=sk-ant-...
-OPENAI_API_KEY=sk-...
+GEMINI_API_KEY=...
+KIMI_API_KEY=...
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/autorag
 REDIS_URL=redis://localhost:6379
-QDRANT_URL=http://localhost:6333
+SUPABASE_URL=https://your-project.supabase.co
 ```
 
 > **Never commit `.env` files. They are blocked by `.gitignore`.**
@@ -337,26 +344,27 @@ QDRANT_URL=http://localhost:6333
 
 ```bash
 docker compose up -d
-docker compose ps      # postgres, redis, qdrant should show "running"
+docker compose ps      # postgres and redis should show "running (healthy)"
+# Note: Supabase Vector is cloud-hosted — connect via SUPABASE_URL in .env
 ```
 
 | Service | URL |
 |---------|-----|
-| Qdrant Dashboard | http://localhost:6333/dashboard |
+| Supabase Dashboard | https://app.supabase.com (Supabase dashboard) |
 | PostgreSQL | port 5432 |
 | Redis | port 6379 |
 
-### Step 4 — Install Backend Dependencies
+### Step 4 — Install Backend Dependencies (via UV)
 
 ```bash
-pip install -r backend/requirements-dev.txt
-cd backend && alembic upgrade head
+cd backend && uv sync --all-groups
+cd backend && uv run alembic upgrade head
 ```
 
 ### Step 5 — Start the Backend
 
 ```bash
-cd backend && uvicorn app.main:app --reload
+cd backend && uv run uvicorn app.main:app --reload
 ```
 
 | URL | Purpose |
@@ -378,7 +386,7 @@ http://localhost:3000 → Dashboard
 - [ ] http://localhost:3000 — Dashboard loads
 - [ ] http://localhost:8000/health — returns `200 OK`
 - [ ] http://localhost:8000/docs — Swagger UI loads
-- [ ] http://localhost:6333/dashboard — Qdrant UI visible
+- [ ] https://app.supabase.com (Supabase dashboard) — Supabase Dashboard visible
 
 ### Alternative: Automated Setup Script
 
@@ -395,20 +403,22 @@ bash scripts/dev-setup.sh       # Linux / Mac
 
 | Command | Purpose |
 |---------|---------|
-| `make lint` | Run ruff + mypy (backend) and ESLint (frontend) |
-| `make format` | Run ruff format + ruff --fix (backend) and prettier (frontend) |
-| `make typecheck` | Run mypy (backend) and tsc --noEmit (frontend) |
-| `make test` | Run pytest (backend) |
+| `make setup` | Install all Python (UV) + Node (npm) dependencies — run once after cloning |
+| `make lint` | Run ruff + mypy (backend, via UV) and ESLint (frontend) |
+| `make format` | Auto-fix formatting: ruff (backend) + prettier (frontend) |
+| `make typecheck` | Run mypy (backend, via UV) and tsc --noEmit (frontend) |
+| `make test` | Run pytest via UV (backend) |
+| `make sync-check` | Scan for stale v2.4 tech refs (Qdrant, Presidio, GPT-4o, etc.) |
 | `make clean` | Remove `__pycache__`, `.mypy_cache`, `.ruff_cache` |
 
 ### Individual Commands
 
 ```bash
-# Backend
-cd backend && ruff check app        # lint
-cd backend && ruff check --fix .    # lint + auto-fix
-cd backend && mypy app              # type check
-cd backend && pytest -q             # run tests
+# Backend (always use uv run)
+cd backend && uv run ruff check app         # lint
+cd backend && uv run ruff check --fix .     # lint + auto-fix
+cd backend && uv run mypy app               # type check
+cd backend && uv run pytest -q              # run tests
 
 # Frontend
 npm run lint --workspace=frontend
@@ -439,7 +449,7 @@ cd backend && alembic revision --autogenerate -m "description"
 | **Rule 45** | Validate all config at startup · fail fast · no secrets in code |
 | **Rule 50** | Advanced chunking + 4-stage retrieval + 3-layer evaluation |
 | **Rule 60** | All agents: `async def` · stateless · PII-masked · log `X-Trace-ID` |
-| **Rule 70** | Never hardcode secrets · Presidio mandatory · no PII in logs |
+| **Rule 70** | Never hardcode secrets · Custom PII Functions mandatory · no PII in logs |
 | **Rule 80** | 90% LangGraph edge coverage · 100% adversarial pass rate |
 | **Rule 85** | JSON structured logs · correlation IDs · health check endpoints |
 | **Rule 90** | 8-stage CI/CD · Unified Score ≥ 0.85 before ECS deploy |
@@ -452,7 +462,7 @@ cd backend && alembic revision --autogenerate -m "description"
 | Frontend | `prettier` formatting · TypeScript strict mode · no `any` types |
 | Agents | `async def` · stateless · PII-masked · log `X-Trace-ID` |
 | Database | UUID v7 PKs · `audit_log` = INSERT ONLY · never update or delete |
-| Qdrant | Collection naming: `autorag_{pipeline_id}_{version}` · never mutate in production |
+| Supabase Vector | Table naming: `autorag_{pipeline_id}_{version}` · never mutate in production |
 | Secrets | Never hardcode API keys · use `.env` locally · never commit `.env` |
 
 ---
@@ -467,7 +477,7 @@ Before starting any task, invoke the matching skill for step-by-step guidance:
 | Create LangGraph Workflow | `/create-langgraph-workflow` | Full DAG, state model, conditional edges |
 | Create FastAPI Endpoint | `/create-api` | Route → service → repository → schema |
 | Create Alembic Migration | `/create-migration` | Upgrade + downgrade, UUID v7, constraints |
-| Create Qdrant Collection | `/create-qdrant-collection` | HNSW config, collection isolation |
+| Create Supabase Vector table | `/create-Supabase Vector (pgvector)-collection` | HNSW config, collection isolation |
 | Create Hybrid Retrieval | `/create-hybrid-retrieval` | Dense + BM25 + Cohere reranker |
 | Create Unified Score | `/create-unified-score` | Score calculation + gate logic |
 | Create RAGAS Evaluation | `/create-ragas-evaluation` | RAGAS metrics integration |
@@ -542,7 +552,7 @@ git fetch --prune
 
 ```
 feat(team-5): add document parser for PDF ingestion
-fix(team-7): mask PII fields before Qdrant write
+fix(team-7): mask PII fields before Supabase Vector (pgvector) write
 test(team-2): add adversarial benchmark test cases
 refactor(team-4): extract retry logic to graph edges
 docs(team-10): update audit log event type list
@@ -589,13 +599,13 @@ docs(team-10): update audit log event type list
 
 **Security & Compliance**
 - [ ] No `.env` files, hardcoded secrets, or PII in the diff
-- [ ] All PII masked via Presidio before any LLM call or DB write
+- [ ] All PII masked via Custom PII Functions before any LLM call or DB write
 - [ ] All agent nodes are `async def` and stateless
 
 **Architecture**
 - [ ] No business logic in route handlers — only in `services/`
 - [ ] All LangGraph retries are explicit graph edges (no inline try/except loops)
-- [ ] Qdrant collection naming: `autorag_{pipeline_id}_{version}`
+- [ ] Supabase Vector table naming: `autorag_{pipeline_id}_{version}`
 - [ ] UUID v7 used for all new primary keys
 - [ ] `audit_log` is INSERT ONLY — no UPDATE or DELETE
 
@@ -639,7 +649,7 @@ Route handler → Service → Repository → Database
 
 The project is complete when ALL of the following are true:
 
-- [ ] Documents can be uploaded, parsed, PII-masked, chunked, and indexed in Qdrant
+- [ ] Documents can be uploaded, parsed, PII-masked, chunked, and indexed in Supabase Vector (pgvector)
 - [ ] Hybrid search (dense + BM25) returns relevant results with Cohere reranking
 - [ ] The 9-agent LangGraph loop runs end-to-end without manual intervention
 - [ ] Unified Score evaluates every pipeline run (≥ 0.85 required for deploy)

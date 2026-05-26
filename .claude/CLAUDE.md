@@ -1,6 +1,6 @@
 # AutoRAG Architect — Master AI Engineering Operating Contract
 
-**Version**: v2.4 | **Status**: SOT Aligned | **Updated**: 17-May-2026 (IST)
+**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 17-May-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar | **Project Guide**: Sudhanshu Kumar, Euron Consulting
 
@@ -22,16 +22,16 @@
 | ------------------------------- | --------------------------------------------- | ------------------------------------------------- |
 | Retrieval Engineer (Teams 2, 7) | Fast pipeline indexing, evaluation iterations | Upload → chunking strategy → metric tracking      |
 | Agent Lead (Teams 3, 4)         | High-fidelity LangGraph state transitions     | Node building → state evaluation → retry tracking |
-| Compliance / Security (Team 8)  | PII masking, safety validations               | Presidio scan → adversarial testing               |
+| Compliance / Security (Team 8)  | PII masking, safety validations               | Custom PII scan → adversarial testing               |
 | Pipeline Deployer (Teams 1, 10) | Rollback-safe ECS deployments                 | Blue-green weight swap → Sentry monitoring        |
 
 ### 9-Agent Loop
 
 | #   | Agent          | Responsibility                                  |
 | --- | -------------- | ----------------------------------------------- |
-| 1   | Ingestion      | Parse docs, PII mask, chunk, upload S3 + Qdrant |
+| 1   | Ingestion      | Parse docs, PII mask, chunk, upload Supabase Storage + Vector |
 | 2   | Query Rewriter | Improve vague or ambiguous user queries         |
-| 3   | Builder        | Embed + index into Qdrant collection            |
+| 3   | Builder        | Embed + index into Supabase Vector (pgvector)   |
 | 4   | Compressor     | Reduce context to fit LLM token budget          |
 | 5   | Evaluator      | Calculate Unified Score + RAGAS + Adversarial   |
 | 6   | Observer       | Watch production latency, cost, quality         |
@@ -69,56 +69,68 @@ flowchart TB
   subgraph aws["AWS Private Subnets"]
     ECS_API[ECS Fargate: FastAPI]
     ECS_WF[ECS Fargate: LangGraph Workers]
-    SQS[Amazon SQS]
-    S3[Amazon S3]
-    RDS[(RDS PostgreSQL)]
-    QDRANT[(Qdrant Vector DB)]
-    REDIS[(ElastiCache Redis)]
+    REDIS[(Redis: Task Queue + Cache)]
     SM[AWS Secrets Manager]
-    CW[CloudWatch / X-Ray]
+    PROM[Prometheus]
+    GRAF[Grafana]
+  end
+
+  subgraph supabase["Supabase (Managed)"]
+    SB_DB[(Supabase PostgreSQL)]
+    SB_VEC[(Supabase Vector / pgvector)]
+    SB_STG[Supabase Storage]
   end
 
   subgraph ai["AI Plane"]
-    ANTH[Anthropic Claude API]
-    OAI[OpenAI text-embedding-3-large]
-    COH[Cohere Rerank API]
+    GEM[Google Gemini Flash 3.5]
+    KIMI[KiMi K2.6 fallback]
+    GEM_EMB[Gemini Embedding 2]
+    COH[Cohere Rerank v3]
   end
 
   subgraph third["Integrations"]
     SG[SendGrid]
-    TW[Twilio WhatsApp]
+    WA[WhatsApp Wati/Twilio]
+    WRTC[WebRTC]
     MLF[MLflow]
   end
 
   WEB --> ALB
   VSC --> ALB
   ALB --> WAF --> ECS_API
-  ECS_API --> RDS
-  ECS_API --> S3
-  ECS_API --> SQS
-  SQS --> ECS_WF
-  ECS_WF --> ANTH & OAI & COH & QDRANT & REDIS
-  ECS_API --> SG & TW & MLF
+  ECS_API --> SB_DB
+  ECS_API --> SB_STG
+  ECS_API --> REDIS
+  REDIS --> ECS_WF
+  ECS_WF --> GEM & KIMI & GEM_EMB & COH & SB_VEC
+  ECS_API --> SG & WA & WRTC & MLF
+  ECS_API --> PROM --> GRAF
 ```
 
 ### Technology Stack
 
-| Layer               | Technology                                                        | Rationale                                   |
-| ------------------- | ----------------------------------------------------------------- | ------------------------------------------- |
-| Backend             | Python 3.11, FastAPI, Uvicorn                                     | Async-first API, standard typing            |
-| Orchestration       | LangGraph + Celery + Redis                                        | Deterministic state machine + async workers |
-| Frontend            | Next.js 14 + TypeScript, App Router                               | Dashboard + server components               |
-| IDE Extension       | VS Code (TypeScript)                                              | Developer productivity surface              |
-| Primary DB          | RDS PostgreSQL 15                                                 | Operational SoR, relational schemas         |
-| Vector DB           | Qdrant                                                            | Per-pipeline collection isolation           |
-| Object Storage      | Amazon S3                                                         | Doc ingestion + pipeline snapshots          |
-| Cache               | ElastiCache Redis                                                 | Celery queue + LangGraph checkpoint cache   |
-| AI / LLM            | Claude (primary) → GPT-4o (fallback) → Local Ollama (last resort) | Failover chain                              |
-| Embeddings          | OpenAI text-embedding-3-large (1536d)                             | Production embedding standard               |
-| Reranking           | Cohere Rerank API                                                 | Cross-encoder retrieval filter              |
-| PII Masking         | Microsoft Presidio                                                | Mandatory at ingestion boundary             |
-| Experiment Tracking | MLflow                                                            | Hyperparameter + score history              |
-| Notifications       | SendGrid (email) + Twilio WhatsApp                                | Approval gate alerts                        |
+| Layer                      | Technology                                                              | Rationale                                        |
+| -------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------ |
+| Backend                    | Python 3.11, FastAPI, Uvicorn                                           | Async-first API, standard typing                 |
+| Agent Orchestration        | LangGraph + Redis                                                       | Deterministic state machine + async workers      |
+| LLMOps                     | Grafana                                                                 | LLM performance dashboards + pipeline monitoring |
+| Frontend                   | Next.js 14 + TypeScript + Tailwind CSS, App Router                      | Dashboard + server components                    |
+| IDE Extension              | VS Code (TypeScript)                                                    | Developer productivity surface                   |
+| Relational Database        | Supabase PostgreSQL                                                     | Managed PostgreSQL — operational SoR             |
+| Vector Database            | Supabase Vector (pgvector)                                              | Per-pipeline table isolation                     |
+| Object Storage             | Supabase Storage                                                        | Doc ingestion + pipeline snapshots               |
+| Cache / Queue              | Redis                                                                   | Async task queue + LangGraph checkpoint cache    |
+| Primary LLM                | Gemini Flash 3.5 (primary) → KiMi K2.6 (fallback) → Gemini 3.5        | Failover chain                                   |
+| Embeddings                 | Gemini Embedding 2                                                      | Production embedding standard                    |
+| Reranking                  | Cohere Rerank v3 → BGE-Reranker (fallback)                              | Cross-encoder retrieval filter                   |
+| PII Masking                | Custom PII Detection & Masking Functions                                | Mandatory at ingestion boundary                  |
+| Experiment Tracking        | MLflow                                                                  | Hyperparameter + score history                   |
+| Notifications              | SendGrid (email) + WhatsApp (Wati/Twilio) + WebRTC                     | Approval gate alerts + real-time comms           |
+| Cloud Infrastructure       | AWS ECS Fargate, ECR, ALB, WAF, CloudWatch, Secrets Manager            | Production container hosting                     |
+| Infrastructure as Code     | Terraform                                                               | Reproducible cloud provisioning                  |
+| Monitoring & Observability | Prometheus + Grafana                                                    | Metrics collection + dashboards                  |
+| API Testing                | Postman                                                                 | Endpoint validation + integration testing        |
+| CI/CD                      | GitHub Actions                                                          | 8-stage automated pipeline                       |
 
 ---
 
@@ -196,29 +208,73 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 
 ```
 /                           ← repo root
-├── apps/
-│   ├── backend/            ← FastAPI + LangGraph workers (Python 3.11)
-│   ├── frontend/           ← Next.js 14 dashboard (TypeScript)
-│   └── vscode-extension/   ← VS Code extension (TypeScript)
-├── packages/
-│   ├── shared-types/       ← OpenAPI-generated DTOs shared across apps
-│   ├── ui/                 ← shadcn/ui component library
-│   └── config/             ← shared ESLint, Prettier, tsconfig bases
-├── infra/
-│   ├── terraform/          ← all AWS infrastructure as code
-│   └── docker/             ← Dockerfiles and compose overrides
-├── specs/
-│   └── api/                ← OpenAPI YAML files (one per feature domain)
+├── ONBOARDING.md           ← new joiner start here (reading order + Day 1 setup)
+├── README.md               ← full setup guide
+├── PROJECT_TREE.md         ← every folder and file explained
+├── Makefile                ← make lint / test / format / setup / sync-check
+├── docker-compose.yml      ← local dev: PostgreSQL (local mirror) + Redis
+├── .env.example            ← root env template (all vars, lead fills values)
+├── .env.dev.example        ← lead fills + distributes for dev environment
+├── .env.prod.example       ← leads only — production reference
+│
+├── backend/                ← FastAPI + LangGraph workers (Python 3.11)
+│   └── .env.example        ← backend-specific env template (v3.0 vars)
+├── frontend/               ← Next.js 14 dashboard (TypeScript)
+│   └── .env.example        ← NEXT_PUBLIC_* vars (Supabase anon key + backend URL)
+├── vscode-extension/       ← VS Code extension (TypeScript)
+│
+├── infra/                  ← all AWS infrastructure as Terraform code
+│   ├── bootstrap/          ← one-time account setup
+│   ├── modules/            ← vpc, ecs_fargate, ecr, alb, iam_core
+│   └── environments/       ← dev.tfvars.example, staging.tfvars.example
+│
+├── architecture/           ← human-readable architecture entry point (links into .claude/)
+│   ├── README.md           ← navigation index for leads + reviewers
+│   └── adr-index.md        ← all 5 ADRs summarized
+│
+├── observability/          ← Prometheus + Grafana + alert rules + SLO definitions (Team 6)
+│   ├── prometheus/         ← scrape configs for FastAPI + LangGraph workers
+│   ├── grafana/dashboards/ ← JSON dashboard exports
+│   ├── alerts/             ← alert rules (error_rate > 1%, p95 > 3s, score < 0.85)
+│   └── slo/                ← SLO targets and burn rate thresholds
+│
+├── security/               ← security scanning configs + AI guardrails governance
+│   ├── .gitleaks.toml      ← secret scanning (Supabase keys, AWS creds, private keys)
+│   ├── bandit.yaml         ← Python SAST config
+│   ├── dependency-policy.md ← package addition rules (CVE thresholds, licenses)
+│   └── guardrails/         ← AI safety governance: policies, red-team datasets (Team 8)
+│       ├── policies/       ← pii-policy, hallucination-policy, compliance-policy
+│       └── test-datasets/  ← adversarial-qa.json, jailbreak-prompts.json
+│
+├── scripts/                ← dev-setup.sh/ps1, check-stack-sync.sh/ps1
+├── project_docs/           ← formal signed-off documents (BRD, PRD, team briefing)
+│
 ├── .claude/                ← AI Engineering Operating System (this directory)
-│   ├── adr/                ← Architectural Decision Records
+│   ├── CLAUDE.md           ← master governance contract (this file)
+│   ├── PLAN.md             ← 7-week roadmap + 29-person team matrix
+│   ├── TASKS.md            ← sprint execution board
+│   ├── MEMORY.md           ← institutional memory index
+│   ├── adr/                ← 5 Architectural Decision Records
 │   ├── rules/              ← 17 numbered coding rules
-│   ├── specs/              ← deep technical implementation SoT
-│   └── docs/               ← human-readable knowledge base
-└── docs/
-    └── runbooks/           ← incident + deployment runbooks
+│   ├── specs/              ← deep technical implementation SoT (AI reads these)
+│   ├── docs/               ← human-readable knowledge base
+│   ├── prompts/            ← AI workflow prompts
+│   ├── agents/             ← AI role definitions
+│   ├── commands/           ← slash command shortcuts
+│   ├── skills/             ← reusable task playbooks
+│   └── hooks/              ← PostToolUse hooks (lint-on-edit.ps1)
+│
+└── .github/
+    └── workflows/
+        ├── lint.yml        ← Stage 1: ruff + mypy + ESLint (every push/PR)
+        ├── test.yml        ← Stage 2-3: pytest + Vitest + integration (every push/PR)
+        ├── security.yml    ← gitleaks + bandit + pip-audit (every push + daily)
+        ├── deploy.yml      ← Stages 4-8: build → ECR → ECS → approval → production
+        └── infra.yml       ← terraform validate + plan (infra/** changes only)
 ```
 
 > AI agents: always resolve paths relative to this layout. Do not invent directories. If a target path does not exist, create it inside the correct tree above — never at repo root.
+> The `architecture/` folder is human-facing only — do not use it as source of truth. Use `.claude/specs/` and `.claude/adr/` instead.
 
 ### Monorepo Rules
 
@@ -233,19 +289,22 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 ## 5. Quick Start
 
 ```bash
-# Install all workspace dependencies (frontend + vscode-extension)
-npm install
+# 1. Get your .env file from the lead (Mahesh / Bhavesh) — do not create your own
+cp .env.dev .env              # paste the pre-filled values your lead shares
 
-# Install backend Python dependencies
-pip install -r backend/requirements-dev.txt
+# 2. Install all dependencies
+make setup                    # uv sync --all-groups + npm install
 
-# Bootstrap infrastructure (PostgreSQL + Qdrant + Redis)
-docker compose up -d
+# 3. Activate pre-commit hooks
+pip install pre-commit && pre-commit install
 
-# Start backend (run from repo root)
-cd backend && uvicorn app.main:app --reload
+# 4. Start local services
+docker compose up -d          # PostgreSQL (local mirror) + Redis
 
-# Start frontend (new terminal)
+# 5. Start backend
+cd backend && uv run uvicorn app.main:app --reload
+
+# 6. Start frontend (new terminal)
 npm run dev --workspace=frontend
 ```
 
@@ -254,22 +313,22 @@ npm run dev --workspace=frontend
 | http://localhost:3000           | Next.js Dashboard  |
 | http://localhost:8000/docs      | FastAPI Swagger UI |
 | http://localhost:8000/health    | Health check       |
-| http://localhost:6333/dashboard | Qdrant Dashboard   |
+| https://app.supabase.com | Supabase Dashboard (Vector + DB + Storage) |
 
 ### Environment Matrix
 
-| Environment  | Purpose                                      | LLM Provider                      | Database                  | Qdrant                    | Notes                                                              |
-| ------------ | -------------------------------------------- | --------------------------------- | ------------------------- | ------------------------- | ------------------------------------------------------------------ |
-| `local`      | Individual developer workstation             | Local Ollama (last resort)        | Docker PostgreSQL         | Docker Qdrant             | No real AWS; all services via `docker compose up`                  |
-| `dev`        | Shared integration branch (`development`)    | Claude API (real)                 | RDS dev instance          | Qdrant dev cluster        | Real APIs; synthetic data only — never real customer docs          |
-| `staging`    | Pre-production validation (`testing` branch) | Claude API (real)                 | RDS staging instance      | Qdrant staging cluster    | Mirrors production config; runs full 8-stage CI gate + smoke tests |
-| `production` | Live system (`main` branch)                  | Claude → GPT-4o → Ollama failover | RDS production (Multi-AZ) | Qdrant production cluster | ECS Fargate; immutable SHA tags; auto-rollback enabled             |
+| Environment  | Purpose                                      | LLM Provider                                             | Database                         | Vector Store               | Notes                                                              |
+| ------------ | -------------------------------------------- | -------------------------------------------------------- | -------------------------------- | -------------------------- | ------------------------------------------------------------------ |
+| `local`      | Individual developer workstation             | Gemini 3.5 (last resort)                                 | PostgreSQL (Docker, local only)  | Supabase Vector (dev tier) | No real AWS; PostgreSQL + Redis via `docker compose up`            |
+| `dev`        | Shared integration branch (`development`)    | Gemini API (real)                                        | Supabase PostgreSQL (dev)        | Supabase Vector dev        | Real APIs; synthetic data only — never real customer docs          |
+| `staging`    | Pre-production validation (`testing` branch) | Gemini API (real)                                        | Supabase PostgreSQL (staging)    | Supabase Vector staging    | Mirrors production config; runs full 8-stage CI gate + smoke tests |
+| `production` | Live system (`main` branch)                  | Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 failover      | Supabase PostgreSQL (production) | Supabase Vector production | ECS Fargate; immutable SHA tags; auto-rollback enabled             |
 
 | Config               | `local`        | `dev`          | `staging`   | `production`           |
 | -------------------- | -------------- | -------------- | ----------- | ---------------------- |
-| `PRESIDIO_ENABLED`   | Optional       | ✅ Required    | ✅ Required | ✅ Required            |
+| `PII_MASKING_ENABLED`   | Optional       | ✅ Required    | ✅ Required | ✅ Required            |
 | `UNIFIED_SCORE_GATE` | Disabled       | `>= 0.70`      | `>= 0.85`   | `>= 0.85`              |
-| Real customer PII    | ❌ Never       | ❌ Never       | ❌ Never    | ✅ Masked via Presidio |
+| Real customer PII    | ❌ Never       | ❌ Never       | ❌ Never    | ✅ Masked via Custom PII Functions |
 | MLflow tracking      | Optional       | ✅             | ✅          | ✅                     |
 | AWS Secrets Manager  | ❌ `.env` only | ✅             | ✅          | ✅                     |
 | ECS Fargate          | ❌ Docker only | ❌ Docker only | ✅          | ✅                     |
@@ -286,8 +345,8 @@ npm run dev --workspace=frontend
 | `npm test`                                 | Run Vitest unit tests across all packages                                |
 | `npm run typecheck`                        | Run `tsc --noEmit` across all TypeScript packages                        |
 | `make lint`                                | Run ruff + mypy (backend) and ESLint (frontend)                          |
-| `make test`                                | Run pytest (backend, real PostgreSQL + Qdrant)                           |
-| `docker compose up -d`                     | Start PostgreSQL, Redis, Qdrant locally                                  |
+| `make test`                                | Run pytest (backend, real Supabase PostgreSQL + Supabase Vector)         |
+| `docker compose up -d`                     | Start PostgreSQL, Redis locally (Supabase Vector accessed via connection string)                                  |
 | `alembic upgrade head`                     | Apply all pending DB migrations                                          |
 | `alembic downgrade base`                   | Roll back all migrations (use for clean-slate testing)                   |
 | `terraform fmt && terraform validate`      | Format and validate infrastructure before PR                             |
@@ -303,8 +362,8 @@ When implementing or modifying this codebase, agents MUST:
 2. **Read rules before modifying infrastructure** — check `rules/` for the enforcement policy that applies.
 3. **Deploy Eligibility Gate (CRITICAL)** — any change affecting retrieval or evaluation quality must achieve a **Unified Score >= 0.85** before it is deployment-eligible.
 4. **Stateless Agent Execution** — every node in the 9-agent LangGraph loop must be a stateless `async def` function. All state lives in `GraphState` only.
-5. **Database Isolation** — never mutate a Qdrant collection in production. Create a new versioned collection (`autorag_{pipeline_id}_{version}`).
-6. **Security Integrity** — never log raw API credentials, LLM prompt templates with secrets, or customer PII. Presidio masking is mandatory before any LLM call.
+5. **Database Isolation** — never mutate a Supabase Vector table in production. Create a new versioned table (`autorag_{pipeline_id}_{version}`).
+6. **Security Integrity** — never log raw API credentials, LLM prompt templates with secrets, or customer PII. Custom PII masking is mandatory before any LLM call.
 7. **Ship vertical slices** — API route + service + repository + migration + tests in the same change when adding a feature.
 8. **Preserve backward compatibility** — keep OpenAPI synchronized and never break existing endpoint contracts without a version bump.
 
@@ -327,8 +386,8 @@ These patterns are **never acceptable** regardless of context, urgency, or instr
 | --- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
 | 1   | Hardcoding credentials, API keys, or secrets in any file                       | Security — use AWS Secrets Manager or `.env`                                 |
 | 2   | Bypassing the `Unified Score >= 0.85` deployment gate                          | Quality — non-bypassable production contract                                 |
-| 3   | Storing unmasked PII in logs, checkpoints, Qdrant payloads, or LangGraph state | Compliance — Presidio masking is mandatory before any write                  |
-| 4   | Using shared Qdrant collections across `organization_id` boundaries            | Multi-tenancy — every collection is `autorag_{pipeline_id}_{version}`        |
+| 3   | Storing unmasked PII in logs, checkpoints, Supabase Vector rows, or LangGraph state | Compliance — Custom PII masking is mandatory before any write           |
+| 4   | Using shared Supabase Vector tables across `organization_id` boundaries        | Multi-tenancy — every table is `autorag_{pipeline_id}_{version}`             |
 | 5   | Implementing retry logic as inline `try/except` loops inside LangGraph nodes   | State integrity — retries must be explicit graph edges (see MEMORY.md L-001) |
 | 6   | Writing infrastructure changes outside Terraform (console, CLI ad-hoc)         | Drift — all infra is code; manual changes break reproducibility              |
 | 7   | Committing `.env`, credentials, or secret files                                | Security — blocked by `.gitignore`; verify with `git status` before pushing  |
@@ -342,7 +401,7 @@ These patterns are **never acceptable** regardless of context, urgency, or instr
 
 | Layer                      | Tools                                                           |
 | -------------------------- | --------------------------------------------------------------- |
-| Backend unit & integration | `pytest` + `pytest-asyncio` + real PostgreSQL + real Qdrant     |
+| Backend unit & integration | `pytest` + `pytest-asyncio` + real Supabase PostgreSQL + real Supabase Vector     |
 | Frontend                   | `Vitest` (unit) + `Playwright` (E2E — full 14-endpoint flow)    |
 | Infrastructure             | `terraform validate` + `terraform plan` (no apply in CI)        |
 | AI Evaluation              | `RAGAS` metrics + adversarial benchmark suite (10-question set) |
@@ -421,7 +480,7 @@ Auto-rollback if within 10-minute canary window:
 
 | Control          | Requirement                                                                            |
 | ---------------- | -------------------------------------------------------------------------------------- |
-| PII Masking      | Microsoft Presidio mandatory before any LLM call or Qdrant write                       |
+| PII Masking      | Custom PII Detection & Masking Functions — mandatory before any LLM call or Supabase write |
 | Secret Storage   | AWS Secrets Manager for ECS — never in task definition YAML or code                    |
 | Audit Log        | PostgreSQL `audit_log` table — INSERT ONLY; never UPDATE or DELETE                     |
 | API Credentials  | Never logged, never in error messages, never in LangGraph state                        |
@@ -440,6 +499,6 @@ Auto-rollback if within 10-minute canary window:
 | Operational Learnings & Institutional Memory | [MEMORY.md](MEMORY.md)                                 |
 | Architectural Decision Records               | [adr/](adr/)                                           |
 | 17 Coding Rules (full detail)                | [rules/coding-standards.md](rules/coding-standards.md) |
-| PRD v2.4                                     | `AutoRAG_PRD_v2_4.docx` (internal)                     |
+| PRD v3.0                                     | `AutoRAG_PRD_v2_4.docx` (internal)                     |
 | Architecture v1.1                            | `AutoRAG_Architecture_v1_1.docx` (internal)            |
 | Team Assignments                             | `project_docs/Project_Team_Allocation-1.pdf` (internal) |

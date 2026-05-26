@@ -1,0 +1,778 @@
+{
+  "metadata": {
+    "version": "3.0",
+    "totalFrames": 24090,
+    "fps": 30,
+    "totalDuration": "13:23",
+    "voice": "Microsoft David Desktop",
+    "script": "NewArchitecture_video_text.txt"
+  },
+  "scenes": [
+    {
+      "id": "scene0",
+      "name": "Introduction",
+      "timecode": "0:00-1:00",
+      "startFrame": 0,
+      "endFrame": 1529,
+      "cues": [
+        {
+          "id": "s0_c1",
+          "type": "dialogue",
+          "startSec": 0,
+          "endSec": 5,
+          "frameStart": 0,
+          "frameEnd": 150,
+          "text": "Hello everyone, I am Mahesh Kumar, Project Lead for AutoRAG Architect."
+        },
+        {
+          "id": "s0_c2",
+          "type": "dialogue",
+          "startSec": 5,
+          "endSec": 20,
+          "frameStart": 150,
+          "frameEnd": 600,
+          "text": "In the last PRD presentation demo, we walked through the overall product vision, business objectives, enterprise use cases, and the core problems the platform is designed to solve."
+        },
+        {
+          "id": "s0_c3",
+          "type": "dialogue",
+          "startSec": 20,
+          "endSec": 42,
+          "frameStart": 600,
+          "frameEnd": 1260,
+          "text": "In this architecture video, we will explain how the platform is designed and engineered from a technical perspective. We will cover the end-to-end system architecture, multi-agent orchestration, RAG pipelines, ingestion workflows, evaluation systems, governance layers, audit mechanisms, deployment workflows, and enterprise-scale operational capabilities."
+        },
+        {
+          "id": "s0_c4",
+          "type": "dialogue",
+          "startSec": 42,
+          "endSec": 55,
+          "frameStart": 1260,
+          "frameEnd": 1650,
+          "text": "This session is intended to provide a complete overview of how AutoRAG Architect transforms enterprise AI from isolated experimentation into a governed, production-ready AI operating platform."
+        },
+        {
+          "id": "s0_c5",
+          "type": "dialogue",
+          "startSec": 55,
+          "endSec": 60,
+          "frameStart": 1650,
+          "frameEnd": 1800,
+          "text": "Let us begin with the architecture overview."
+        }
+      ]
+    },
+    {
+      "id": "scene1",
+      "name": "The Enterprise AI Problem",
+      "timecode": "0:00-1:30",
+      "startFrame": 1529,
+      "endFrame": 3299,
+      "cues": [
+        {
+          "id": "s1_c1",
+          "type": "dialogue",
+          "startSec": 0,
+          "endSec": 9,
+          "frameStart": 0,
+          "frameEnd": 270,
+          "text": "Right now, thousands of companies around the world are racing to deploy Artificial Intelligence across their organisations."
+        },
+        {
+          "id": "s1_c2",
+          "type": "dialogue",
+          "startSec": 9,
+          "endSec": 16,
+          "frameStart": 270,
+          "frameEnd": 480,
+          "text": "To answer questions. Process documents. Accelerate operations. And automate decision-making at scale."
+        },
+        {
+          "id": "s1_c3",
+          "type": "pause",
+          "startSec": 16,
+          "endSec": 18,
+          "frameStart": 480,
+          "frameEnd": 540,
+          "text": ""
+        },
+        {
+          "id": "s1_c4",
+          "type": "dialogue",
+          "startSec": 18,
+          "endSec": 25,
+          "frameStart": 540,
+          "frameEnd": 750,
+          "text": "But beneath the excitement lies a growing enterprise problem. Most AI systems today are unreliable in ways that are difficult to detect."
+        },
+        {
+          "id": "s1_c5",
+          "type": "dialogue",
+          "startSec": 25,
+          "endSec": 34,
+          "frameStart": 750,
+          "frameEnd": 1020,
+          "text": "They hallucinate facts. Retrieve outdated information. Misunderstand context. And quietly degrade over time in production."
+        },
+        {
+          "id": "s1_c6",
+          "type": "pause",
+          "startSec": 34,
+          "endSec": 36,
+          "frameStart": 1020,
+          "frameEnd": 1080,
+          "text": ""
+        },
+        {
+          "id": "s1_c7",
+          "type": "dialogue",
+          "startSec": 36,
+          "endSec": 48,
+          "frameStart": 1080,
+          "frameEnd": 1440,
+          "text": "The danger is not simply that AI gets things wrong. The danger is that enterprises often do not realise it until after a customer is affected, a report is submitted, or a regulator starts asking questions."
+        },
+        {
+          "id": "s1_c8",
+          "type": "dialogue",
+          "startSec": 48,
+          "endSec": 58,
+          "frameStart": 1440,
+          "frameEnd": 1740,
+          "text": "The models are powerful. The data exists. The infrastructure exists. What is missing is an intelligent system capable of continuously evaluating itself, improving itself, and governing itself safely in production."
+        },
+        {
+          "id": "s1_c9",
+          "type": "pause",
+          "startSec": 58,
+          "endSec": 60,
+          "frameStart": 1740,
+          "frameEnd": 1800,
+          "text": ""
+        },
+        {
+          "id": "s1_c10",
+          "type": "dialogue",
+          "startSec": 60,
+          "endSec": 90,
+          "frameStart": 1800,
+          "frameEnd": 2700,
+          "text": "That system is AutoRAG Architect."
+        }
+      ]
+    },
+    {
+      "id": "scene2",
+      "name": "Platform Reveal",
+      "timecode": "1:30-2:50",
+      "startFrame": 3299,
+      "endFrame": 5519,
+      "cues": [
+        {
+          "id": "s2_c1",
+          "type": "dialogue",
+          "startSec": 0,
+          "endSec": 10,
+          "frameStart": 0,
+          "frameEnd": 300,
+          "text": "AutoRAG Architect is a nine-agent autonomous enterprise AI platform built on LangGraph orchestration."
+        },
+        {
+          "id": "s2_c2",
+          "type": "dialogue",
+          "startSec": 10,
+          "endSec": 20,
+          "frameStart": 300,
+          "frameEnd": 600,
+          "text": "Think of LangGraph as the intelligent conductor of an orchestra \u00e2\u20ac\u201d coordinating specialised AI agents that continuously collaborate in real time."
+        },
+        {
+          "id": "s2_c3",
+          "type": "dialogue",
+          "startSec": 20,
+          "endSec": 32,
+          "frameStart": 600,
+          "frameEnd": 960,
+          "text": "At the centre of the platform sits the orchestration core. This is the decision engine responsible for routing tasks, coordinating workflows, managing checkpoints, and controlling the entire autonomous loop."
+        },
+        {
+          "id": "s2_c4",
+          "type": "dialogue",
+          "startSec": 32,
+          "endSec": 55,
+          "frameStart": 960,
+          "frameEnd": 1650,
+          "text": "Around it, nine specialised agents operate continuously. The Ingestion Agent reads and structures enterprise knowledge. The Query Rewriter improves ambiguous questions before retrieval begins. The Builder Agent constructs retrieval pipelines dynamically."
+        },
+        {
+          "id": "s2_c5",
+          "type": "dialogue",
+          "startSec": 55,
+          "endSec": 68,
+          "frameStart": 1650,
+          "frameEnd": 2040,
+          "text": "The Context Compressor optimises retrieved context for token efficiency. The Evaluator measures response quality and trustworthiness. The Observer monitors production behaviour continuously."
+        },
+        {
+          "id": "s2_c6",
+          "type": "dialogue",
+          "startSec": 68,
+          "endSec": 80,
+          "frameStart": 2040,
+          "frameEnd": 2400,
+          "text": "Nine autonomous agents. One continuously evolving intelligence system. Operating twenty-four hours a day, seven days a week. This is not a chatbot. This is an autonomous AI engineering platform."
+        }
+      ]
+    },
+    {
+      "id": "scene3",
+      "name": "Intelligent Ingestion",
+      "timecode": "2:50-4:20",
+      "startFrame": 5519,
+      "endFrame": 7735,
+      "cues": [
+        {
+          "id": "s3_c1",
+          "type": "dialogue",
+          "startSec": 0,
+          "endSec": 9,
+          "frameStart": 0,
+          "frameEnd": 270,
+          "text": "Every intelligent AI system begins with knowledge. And the quality of enterprise AI depends entirely on how intelligently that knowledge is structured."
+        },
+        {
+          "id": "s3_c2",
+          "type": "dialogue",
+          "startSec": 9,
+          "endSec": 18,
+          "frameStart": 270,
+          "frameEnd": 540,
+          "text": "AutoRAG Architect supports multi-format ingestion across PDFs, Word documents, HTML pages, plain text files, APIs, and enterprise databases."
+        },
+        {
+          "id": "s3_c3",
+          "type": "dialogue",
+          "startSec": 18,
+          "endSec": 30,
+          "frameStart": 540,
+          "frameEnd": 900,
+          "text": "The moment a document enters the platform, three autonomous processes begin immediately. First \u00e2\u20ac\u201d classification. The system determines the nature of the content."
+        },
+        {
+          "id": "s3_c4",
+          "type": "dialogue",
+          "startSec": 30,
+          "endSec": 50,
+          "frameStart": 900,
+          "frameEnd": 1500,
+          "text": "Second \u00e2\u20ac\u201d intelligent chunking. Instead of splitting text blindly by fixed size, the platform applies specialised chunking strategies based on document type."
+        },
+        {
+          "id": "s3_c5",
+          "type": "dialogue",
+          "startSec": 50,
+          "endSec": 68,
+          "frameStart": 1500,
+          "frameEnd": 2040,
+          "text": "Third \u00e2\u20ac\u201d governance and privacy enforcement. Every document is scanned using Custom PII Detection & Masking Functions before storage. Names. National identifiers. Salary information. Health records. Sensitive information triggers mandatory review workflows."
+        },
+        {
+          "id": "s3_c6",
+          "type": "dialogue",
+          "startSec": 68,
+          "endSec": 90,
+          "frameStart": 2040,
+          "frameEnd": 2700,
+          "text": "The result is a structured, compliant, enterprise-grade knowledge foundation designed for high-trust retrieval."
+        }
+      ]
+    },
+    {
+      "id": "scene4",
+      "name": "Advanced Retrieval Engine",
+      "timecode": "4:20-6:10",
+      "startFrame": 7765,
+      "endFrame": 10649,
+      "cues": [
+        {
+          "id": "s4_c1",
+          "type": "dialogue",
+          "startSec": 0,
+          "endSec": 10,
+          "frameStart": 0,
+          "frameEnd": 300,
+          "text": "This is where AutoRAG Architect becomes fundamentally different from traditional enterprise search systems. Most AI systems retrieve information by matching keywords. AutoRAG Architect retrieves meaning."
+        },
+        {
+          "id": "s4_c2",
+          "type": "dialogue",
+          "startSec": 10,
+          "endSec": 22,
+          "frameStart": 300,
+          "frameEnd": 660,
+          "text": "When a user submits a question \u00e2\u20ac\u201d even if the wording is vague or incomplete \u00e2\u20ac\u201d the platform launches a multi-stage retrieval intelligence pipeline."
+        },
+        {
+          "id": "s4_c3",
+          "type": "dialogue",
+          "startSec": 22,
+          "endSec": 40,
+          "frameStart": 660,
+          "frameEnd": 1200,
+          "text": "First, the Query Rewriter Agent transforms ambiguous input into clearer semantic intent. A vague query like what is the leave thing becomes: Employee annual leave entitlement, duration, and eligibility conditions. Better question. Better retrieval."
+        },
+        {
+          "id": "s4_c4",
+          "type": "dialogue",
+          "startSec": 40,
+          "endSec": 57,
+          "frameStart": 1200,
+          "frameEnd": 1710,
+          "text": "Next comes HyDE \u00e2\u20ac\u201d Hypothetical Document Embedding. The platform generates a hypothetical ideal answer internally, embeds that semantic representation, and searches for real enterprise content that most closely matches the meaning of that ideal response."
+        },
+        {
+          "id": "s4_c5",
+          "type": "dialogue",
+          "startSec": 57,
+          "endSec": 76,
+          "frameStart": 1710,
+          "frameEnd": 2280,
+          "text": "The platform then performs dense semantic retrieval using Qdrant vector search with HNSW indexing. Simultaneously, BM25 keyword retrieval executes in parallel. Both retrieval streams are fused together using Reciprocal Rank Fusion."
+        },
+        {
+          "id": "s4_c6",
+          "type": "dialogue",
+          "startSec": 76,
+          "endSec": 110,
+          "frameStart": 2280,
+          "frameEnd": 3300,
+          "text": "Finally, a cross-encoder reranker re-scores the top candidates. Before generation occurs, the Context Compressor removes redundancy and optimises token efficiency. The result is retrieval that is precise, explainable, traceable, and enterprise-grade."
+        }
+      ]
+    },
+    {
+      "id": "scene5",
+      "name": "Evaluation and Trust Engine",
+      "timecode": "6:10-7:50",
+      "startFrame": 10649,
+      "endFrame": 13346,
+      "cues": [
+        {
+          "id": "s5_c1",
+          "type": "dialogue",
+          "startSec": 0,
+          "endSec": 7,
+          "frameStart": 0,
+          "frameEnd": 210,
+          "text": "Generating answers is not enough. Enterprise AI systems must continuously prove that those answers can be trusted."
+        },
+        {
+          "id": "s5_c2",
+          "type": "dialogue",
+          "startSec": 7,
+          "endSec": 22,
+          "frameStart": 210,
+          "frameEnd": 660,
+          "text": "AutoRAG Architect evaluates every pipeline using a three-layer evaluation architecture. Layer one is the Unified Score \u00e2\u20ac\u201d a single weighted score calculated from retrieval quality, answer quality, faithfulness, latency, and operational cost efficiency."
+        },
+        {
+          "id": "s5_c3",
+          "type": "dialogue",
+          "startSec": 22,
+          "endSec": 35,
+          "frameStart": 660,
+          "frameEnd": 1050,
+          "text": "Layer two uses RAGAS evaluation signals \u00e2\u20ac\u201d measuring context precision, recall, faithfulness, and answer relevancy independently. These signals provide deeper diagnostic insight into pipeline behaviour."
+        },
+        {
+          "id": "s5_c4",
+          "type": "dialogue",
+          "startSec": 35,
+          "endSec": 52,
+          "frameStart": 1050,
+          "frameEnd": 1560,
+          "text": "Layer three introduces adversarial testing. The platform automatically injects unanswerable questions into every evaluation cycle. Questions specifically designed to trigger hallucinations. If the system fabricates information even once \u00e2\u20ac\u201d deployment is blocked immediately. No override exists."
+        },
+        {
+          "id": "s5_c5",
+          "type": "dialogue",
+          "startSec": 52,
+          "endSec": 70,
+          "frameStart": 1560,
+          "frameEnd": 2100,
+          "text": "Additional hard gates enforce minimum faithfulness thresholds before any pipeline can reach production. This transforms evaluation from a manual review process into an autonomous governance framework."
+        },
+        {
+          "id": "s5_c6",
+          "type": "dialogue",
+          "startSec": 70,
+          "endSec": 100,
+          "frameStart": 2100,
+          "frameEnd": 3000,
+          "text": "Enterprise AI that continuously measures its own trustworthiness."
+        }
+      ]
+    },
+    {
+      "id": "scene6",
+      "name": "Autonomous Self-Improvement Loop",
+      "timecode": "7:50-10:50",
+      "startFrame": 13346,
+      "endFrame": 17063,
+      "cues": [
+        {
+          "id": "s6_c1",
+          "type": "dialogue",
+          "startSec": 0,
+          "endSec": 7,
+          "frameStart": 0,
+          "frameEnd": 210,
+          "text": "This is the capability that fundamentally defines AutoRAG Architect."
+        },
+        {
+          "id": "s6_c2",
+          "type": "dialogue",
+          "startSec": 7,
+          "endSec": 18,
+          "frameStart": 210,
+          "frameEnd": 540,
+          "text": "Most AI systems are static. They are deployed once. They degrade silently. Engineers investigate manually. Fixes take days or weeks."
+        },
+        {
+          "id": "s6_c3",
+          "type": "dialogue",
+          "startSec": 18,
+          "endSec": 30,
+          "frameStart": 540,
+          "frameEnd": 900,
+          "text": "AutoRAG Architect replaces that operational model entirely. The platform continuously monitors production behaviour through the Observer Agent."
+        },
+        {
+          "id": "s6_c4",
+          "type": "dialogue",
+          "startSec": 30,
+          "endSec": 45,
+          "frameStart": 900,
+          "frameEnd": 1350,
+          "text": "Every production interaction contributes to live evaluation telemetry. The moment score drift exceeds defined thresholds, the autonomous improvement cycle begins automatically."
+        },
+        {
+          "id": "s6_c5",
+          "type": "dialogue",
+          "startSec": 45,
+          "endSec": 65,
+          "frameStart": 1350,
+          "frameEnd": 1950,
+          "text": "The Diagnoser Agent analyses the failure pattern and classifies the root cause. Was the problem retrieval quality? Context overflow? Hallucination? Latency degradation? Incomplete answers?"
+        },
+        {
+          "id": "s6_c6",
+          "type": "dialogue",
+          "startSec": 65,
+          "endSec": 85,
+          "frameStart": 1950,
+          "frameEnd": 2550,
+          "text": "Once the failure type is identified, the Improver Agent generates multiple alternative pipeline configurations automatically. Different chunking strategies. Different retrieval parameters. Different reranking behaviour."
+        },
+        {
+          "id": "s6_c7",
+          "type": "dialogue",
+          "startSec": 85,
+          "endSec": 107,
+          "frameStart": 2550,
+          "frameEnd": 3210,
+          "text": "Every generated variant is evaluated against benchmark datasets and adversarial test suites. MLflow tracks every experiment, every score delta, every improvement candidate. The best-performing pipeline is selected automatically."
+        },
+        {
+          "id": "s6_c8",
+          "type": "dialogue",
+          "startSec": 107,
+          "endSec": 130,
+          "frameStart": 3210,
+          "frameEnd": 3900,
+          "text": "Then the governance layer activates. Low-risk optimisations can deploy autonomously. Medium-risk changes require human approval. High-risk changes such as model replacement require mandatory governance review."
+        },
+        {
+          "id": "s6_c9",
+          "type": "dialogue",
+          "startSec": 130,
+          "endSec": 153,
+          "frameStart": 3900,
+          "frameEnd": 4590,
+          "text": "Once approved, the Deployer Agent releases the improved pipeline safely into production using blue-green deployment strategies with rollback protection."
+        },
+        {
+          "id": "s6_c10",
+          "type": "dialogue",
+          "startSec": 153,
+          "endSec": 180,
+          "frameStart": 4590,
+          "frameEnd": 5400,
+          "text": "The platform does not simply detect problems. It diagnoses them. Improves itself. Validates its own fixes. And safely deploys optimisation automatically. This is autonomous enterprise intelligence."
+        }
+      ]
+    },
+    {
+      "id": "scene7",
+      "name": "Deployment and Reliability",
+      "timecode": "10:50-12:10",
+      "startFrame": 17063,
+      "endFrame": 18616,
+      "cues": [
+        {
+          "id": "s7_c1",
+          "type": "dialogue",
+          "startSec": 0,
+          "endSec": 9,
+          "frameStart": 0,
+          "frameEnd": 270,
+          "text": "Enterprise AI systems must evolve continuously without compromising reliability."
+        },
+        {
+          "id": "s7_c2",
+          "type": "dialogue",
+          "startSec": 9,
+          "endSec": 27,
+          "frameStart": 270,
+          "frameEnd": 810,
+          "text": "AutoRAG Architect deploys production pipelines using blue-green deployment architecture on AWS ECS Fargate. New pipeline versions launch alongside existing production environments."
+        },
+        {
+          "id": "s7_c3",
+          "type": "dialogue",
+          "startSec": 27,
+          "endSec": 50,
+          "frameStart": 810,
+          "frameEnd": 1500,
+          "text": "Both environments run simultaneously during controlled canary windows while the platform monitors error rates, latency, and infrastructure health in real time. If performance remains healthy, traffic transitions fully to the new version."
+        },
+        {
+          "id": "s7_c4",
+          "type": "dialogue",
+          "startSec": 50,
+          "endSec": 80,
+          "frameStart": 1500,
+          "frameEnd": 2400,
+          "text": "If instability is detected, rollback occurs automatically in under sixty seconds. Every deployment passes through an eight-stage CI/CD governance pipeline. The result is enterprise-scale AI deployment with zero downtime and autonomous recovery."
+        }
+      ]
+    },
+    {
+      "id": "scene8",
+      "name": "Security and Governance",
+      "timecode": "12:10-13:30",
+      "startFrame": 18616,
+      "endFrame": 20251,
+      "cues": [
+        {
+          "id": "s8_c1",
+          "type": "dialogue",
+          "startSec": 0,
+          "endSec": 10,
+          "frameStart": 0,
+          "frameEnd": 300,
+          "text": "AutoRAG Architect is designed for industries where trust is mandatory. Banking. Insurance. Healthcare. Legal. Government."
+        },
+        {
+          "id": "s8_c2",
+          "type": "dialogue",
+          "startSec": 10,
+          "endSec": 24,
+          "frameStart": 300,
+          "frameEnd": 720,
+          "text": "Security and governance are not additional modules layered on top of the platform. They are embedded directly into the architecture itself."
+        },
+        {
+          "id": "s8_c3",
+          "type": "dialogue",
+          "startSec": 24,
+          "endSec": 44,
+          "frameStart": 720,
+          "frameEnd": 1320,
+          "text": "Every action inside the system is recorded through immutable audit logging enforced at the database layer. Uploads. Deployments. Configuration changes. Approvals. Rollbacks. Every event is permanently traceable."
+        },
+        {
+          "id": "s8_c4",
+          "type": "dialogue",
+          "startSec": 44,
+          "endSec": 63,
+          "frameStart": 1320,
+          "frameEnd": 1890,
+          "text": "Prompt injection protection validates AI outputs against strict schemas before downstream execution occurs. Human approval workflows are enforced programmatically for high-risk operations."
+        },
+        {
+          "id": "s8_c5",
+          "type": "dialogue",
+          "startSec": 63,
+          "endSec": 80,
+          "frameStart": 1890,
+          "frameEnd": 2400,
+          "text": "Enterprise AI requires more than intelligence. It requires accountability."
+        }
+      ]
+    },
+    {
+      "id": "scene9",
+      "name": "Observability and Operations",
+      "timecode": "13:30-14:30",
+      "startFrame": 20251,
+      "endFrame": 21651,
+      "cues": [
+        {
+          "id": "s9_c1",
+          "type": "dialogue",
+          "startSec": 0,
+          "endSec": 8,
+          "frameStart": 0,
+          "frameEnd": 240,
+          "text": "Operating enterprise AI at scale requires complete visibility."
+        },
+        {
+          "id": "s9_c2",
+          "type": "dialogue",
+          "startSec": 8,
+          "endSec": 30,
+          "frameStart": 240,
+          "frameEnd": 900,
+          "text": "AutoRAG Architect includes full-stack observability across infrastructure, orchestration, evaluation, and production behaviour. Structured logs stream into AWS CloudWatch. Distributed traces visualise every agent execution path using AWS X-Ray."
+        },
+        {
+          "id": "s9_c3",
+          "type": "dialogue",
+          "startSec": 30,
+          "endSec": 50,
+          "frameStart": 900,
+          "frameEnd": 1500,
+          "text": "Score drift alarms detect quality degradation before users notice failures. MLflow tracks every autonomous optimisation experiment. Sentry captures production exceptions with automatic PII scrubbing."
+        },
+        {
+          "id": "s9_c4",
+          "type": "dialogue",
+          "startSec": 50,
+          "endSec": 60,
+          "frameStart": 1500,
+          "frameEnd": 1800,
+          "text": "Nothing inside the platform operates invisibly. This is not monitoring. This is an enterprise AI operations centre."
+        }
+      ]
+    },
+    {
+      "id": "scene10",
+      "name": "Live Product Experience",
+      "timecode": "14:30-15:20",
+      "startFrame": 21651,
+      "endFrame": 22769,
+      "cues": [
+        {
+          "id": "s10_c1",
+          "type": "dialogue",
+          "startSec": 0,
+          "endSec": 12,
+          "frameStart": 0,
+          "frameEnd": 360,
+          "text": "The platform experience is designed for operational simplicity. The Pipeline Configurator generates enterprise-ready YAML configurations through a guided six-question workflow."
+        },
+        {
+          "id": "s10_c2",
+          "type": "dialogue",
+          "startSec": 12,
+          "endSec": 32,
+          "frameStart": 360,
+          "frameEnd": 960,
+          "text": "Live ingestion dashboards show document processing in real time. Evaluation consoles expose every trust metric and adversarial result. Governance dashboards display approval workflows, deployment history, and immutable audit trails."
+        },
+        {
+          "id": "s10_c3",
+          "type": "dialogue",
+          "startSec": 32,
+          "endSec": 50,
+          "frameStart": 960,
+          "frameEnd": 1500,
+          "text": "From initial document ingestion to fully governed production deployment, the platform operationalises enterprise AI at scale."
+        }
+      ]
+    },
+    {
+      "id": "scene11",
+      "name": "Final Vision",
+      "timecode": "15:20-16:20",
+      "startFrame": 22769,
+      "endFrame": 24279,
+      "cues": [
+        {
+          "id": "s11_c1",
+          "type": "dialogue",
+          "startSec": 0,
+          "endSec": 13,
+          "frameStart": 0,
+          "frameEnd": 390,
+          "text": "Step back and look at the complete system. Autonomous orchestration. Intelligent retrieval. Continuous evaluation. Self-improving pipelines. Enterprise governance. Production-grade reliability."
+        },
+        {
+          "id": "s11_c2",
+          "type": "dialogue",
+          "startSec": 13,
+          "endSec": 30,
+          "frameStart": 390,
+          "frameEnd": 900,
+          "text": "Most companies will build AI tools. Tools that answer questions today and fail silently tomorrow. But the future of enterprise AI will belong to systems that continuously evaluate themselves, improve themselves, and evolve safely in production."
+        },
+        {
+          "id": "s11_c3",
+          "type": "dialogue",
+          "startSec": 30,
+          "endSec": 47,
+          "frameStart": 900,
+          "frameEnd": 1410,
+          "text": "AutoRAG Architect is built for that future. Not simply AI that works. But AI that continuously learns, adapts, governs itself, and improves over time."
+        },
+        {
+          "id": "s11_c4",
+          "type": "dialogue",
+          "startSec": 47,
+          "endSec": 60,
+          "frameStart": 1410,
+          "frameEnd": 1800,
+          "text": "This is autonomous enterprise intelligence. And it is ready now."
+        }
+      ]
+    },
+    {
+      "id": "scene12",
+      "name": "Outro \u2014 Coming Next",
+      "timecode": "12:58-13:23",
+      "startFrame": 24279,
+      "endFrame": 25106,
+      "cues": [
+        {
+          "id": "s12_c1",
+          "type": "dialogue",
+          "startSec": 0,
+          "endSec": 10,
+          "frameStart": 0,
+          "frameEnd": 300,
+          "text": "In the next presentation, we will focus on the product features and platform experience of AutoRAG Architect."
+        },
+        {
+          "id": "s12_c2",
+          "type": "dialogue",
+          "startSec": 10,
+          "endSec": 19,
+          "frameStart": 300,
+          "frameEnd": 570,
+          "text": "We will demonstrate the key workflows, enterprise capabilities, governance systems, and real-time operational dashboards."
+        },
+        {
+          "id": "s12_c3",
+          "type": "dialogue",
+          "startSec": 19,
+          "endSec": 25,
+          "frameStart": 570,
+          "frameEnd": 750,
+          "text": "The session will showcase how the platform enables scalable, trusted, and production-ready enterprise AI deployment."
+        }
+      ]
+    }
+  ],
+  "totalFrames": 25106
+}

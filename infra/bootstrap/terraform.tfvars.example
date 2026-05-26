@@ -1,0 +1,17 @@
+# AutoRAG Architect v3.0 — Bootstrap Variable Values
+# Copy this file to terraform.tfvars and fill in real values.
+# NEVER commit terraform.tfvars — it is blocked by .gitignore
+
+aws_region   = "us-east-1"
+environment  = "dev"
+project_name = "autorag"
+
+# Supabase — get from: https://supabase.com → Project Settings → API
+supabase_url    = "https://your-project-id.supabase.co"
+supabase_key    = "your-service-role-key"
+supabase_db_url = "postgresql://postgres:password@db.your-project-id.supabase.co:5432/postgres"
+
+# AI Providers
+gemini_api_key = "your-gemini-api-key"
+kimi_api_key   = "your-kimi-api-key"
+cohere_api_key = "your-cohere-api-key"

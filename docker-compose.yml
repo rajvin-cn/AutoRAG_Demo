@@ -1,29 +1,57 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
-# ORCHESTRATION v2.4
+# LOCAL DEV STACK v3.0
+#
+# ⚠️  THIS IS FOR LOCAL DEVELOPMENT ONLY
+#
+# What runs here:
+#   - postgres  → local PostgreSQL mirror (replaces Supabase PostgreSQL for offline dev)
+#   - redis     → async task queue + LangGraph checkpoint cache (same in all environments)
+#
+# What does NOT run here (uses Supabase cloud):
+#   - Supabase PostgreSQL  → set SUPABASE_DB_URL in .env for dev/staging/production
+#   - Supabase Vector      → set SUPABASE_URL + SUPABASE_KEY in .env
+#   - Supabase Storage     → set SUPABASE_URL + SUPABASE_KEY in .env
+#
+# Environment matrix:
+#   local     → postgres (this file) + Redis (this file)
+#   dev       → Supabase PostgreSQL + Supabase Vector + Redis
+#   staging   → Supabase PostgreSQL + Supabase Vector + Redis
+#   production → Supabase PostgreSQL + Supabase Vector + Redis (ECS Fargate)
 
 services:
-  backend:
-    build: ./autorag_server
-    ports:
-      - "8000:8000"
-    env_file:
-      - ./autorag_server/.env
-    depends_on:
-      - qdrant
 
-  frontend:
-    build: ./autorag_client
+  # ── Local PostgreSQL (local environment only — Supabase replaces this in dev+) ──
+  postgres:
+    image: postgres:15-alpine
+    container_name: autorag-postgres-local
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-autorag}
     ports:
-      - "3000:3000"
-    depends_on:
-      - backend
-
-  qdrant:
-    image: qdrant/qdrant:latest
-    ports:
-      - "6333:6333"
+      - "5432:5432"
     volumes:
-      - qdrant_data:/qdrant/storage
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Redis — task queue + LangGraph checkpoint cache (same across all environments) ─
+  redis:
+    image: redis:7-alpine
+    container_name: autorag-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
-  qdrant_data:
+  postgres_data:
+  redis_data:

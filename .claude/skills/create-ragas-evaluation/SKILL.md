@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
 
 ---
 
@@ -27,7 +27,7 @@ Implement the secondary diagnostic layer using the RAGAS framework.
 
 ## Requirements
 
-- **Async Execution**: Must run as a background Celery task.
+- **Async Execution**: Must run as a background LangGraph worker task dispatched via Redis.
 - **Persistence**: Store raw RAGAS scores in the `evaluations` table (JSONB).
 
 ## Anti-Patterns

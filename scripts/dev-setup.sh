@@ -1,16 +1,23 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "AutoRAG Architect — local dev bootstrap (Phase 1)"
+echo "AutoRAG Architect v3.0 — local dev bootstrap"
 
-if ! command -v pnpm >/dev/null 2>&1; then
-  echo "pnpm is required. Install from https://pnpm.io/installation" >&2
+if ! command -v npm >/dev/null 2>&1; then
+  echo "npm is required (Node.js 20+). Install from https://nodejs.org" >&2
   exit 1
 fi
 
+if ! command -v uv >/dev/null 2>&1; then
+  echo "uv is required (Python package manager). Install from https://docs.astral.sh/uv/" >&2
+  echo "  curl -LsSf https://astral.sh/uv/install.sh | sh" >&2
+  exit 1
+fi
+
+# Copy .env files from examples if not already present
 if [ ! -f .env ] && [ -f .env.example ]; then
   cp .env.example .env
-  echo "Created .env from .env.example at project root"
+  echo "Created .env from .env.example — fill in SUPABASE_URL, GEMINI_API_KEY etc."
 fi
 
 if [ ! -f backend/.env ] && [ -f backend/.env.example ]; then
@@ -23,21 +30,25 @@ if [ ! -f frontend/.env ] && [ -f frontend/.env.example ]; then
   echo "Created frontend/.env from frontend/.env.example"
 fi
 
-echo "Installing monorepo workspace dependencies..."
-pnpm install
+echo "Installing npm workspace dependencies (frontend + vscode-extension)..."
+npm install
 
-echo "Installing backend Python dependencies via uv..."
-if command -v uv >/dev/null 2>&1; then
-  (cd backend && uv sync --all-groups)
-else
-  echo "Warning: uv not found. Install https://docs.astral.sh/uv/getting-started/ then manually run: cd backend && uv sync --all-groups" >&2
-fi
+echo "Installing backend Python dependencies (via uv)..."
+uv sync --all-groups
 
 if command -v docker >/dev/null 2>&1; then
-  docker-compose up -d
-  echo "PostgreSQL, Qdrant, and Redis started (docker-compose)."
+  echo "Starting local infrastructure (PostgreSQL + Redis)..."
+  docker compose up -d
+  echo "PostgreSQL (port 5432) and Redis (port 6379) started."
+  echo "Note: Supabase Vector (pgvector) is accessed remotely — set SUPABASE_URL + SUPABASE_KEY in .env"
 else
-  echo "Warning: Docker not found; start Postgres/Qdrant/Redis manually when ready." >&2
+  echo "Warning: Docker not found. Start PostgreSQL + Redis manually before running the backend." >&2
 fi
 
-echo "Done. Next: pnpm dev | make start | see README.md"
+echo ""
+echo "Done. To start the project:"
+echo "  Terminal 1 (backend):  cd backend && uv run uvicorn app.main:app --reload"
+echo "  Terminal 2 (frontend): npm run dev --workspace=frontend"
+echo "  Or all at once:        npm run dev"
+echo ""
+echo "See README.md for full setup guide."

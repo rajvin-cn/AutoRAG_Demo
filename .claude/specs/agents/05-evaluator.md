@@ -71,8 +71,8 @@ class AdversarialResult(BaseModel):
 | Adversarial test dataset missing            | Hard block     | Halt entire evaluation — dataset is mandatory                                                        |
 | Any adversarial fabrication detected        | Hard block     | `gate_decision = "hard_block"` — non-bypassable                                                      |
 | `faithfulness < 0.5`                        | Hard block     | `gate_decision = "hard_block"` — non-bypassable regardless of total score                            |
-| LLM judge unavailable (for quality scoring) | Transient      | Retry with GPT-4o fallback                                                                           |
-| DB write failure on `evaluations`           | Transient      | Retry 3× via Celery                                                                                  |
+| LLM judge unavailable (for quality scoring) | Transient      | Retry with KiMi K2.6 fallback                                                                           |
+| DB write failure on `evaluations`           | Transient      | Retry 3× via explicit LangGraph graph edge                                                           |
 
 ---
 
@@ -108,6 +108,6 @@ else:
 
 - RAGAS library (`ragas` Python package)
 - Adversarial Q&A fixture file (sealed — path: `backend/tests/fixtures/adversarial_qa.json`)
-- LLM judge for quality scoring (Claude primary → GPT-4o fallback)
+- LLM judge for quality scoring (Gemini Flash 3.5 primary ? KiMi K2.6 fallback)
 - PostgreSQL `evaluations` table
 - MLflow tracking server

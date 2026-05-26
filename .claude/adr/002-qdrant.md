@@ -1,6 +1,9 @@
 # ADR-002: Qdrant as Vector Database
 
-**Status**: Accepted | **Date**: 17-May-2026
+> ⚠️ **SUPERSEDED** — This decision was superseded by **[ADR-005: Supabase as Unified Data Platform](005-supabase.md)** (v3.0, 17-May-2026).
+> Qdrant has been replaced by **Supabase Vector (pgvector)**. Do not implement new vector stores using Qdrant.
+
+**Status**: Superseded | **Date**: 17-May-2026
 **Deciders**: Mahesh Kumar, Bhavesh Patel
 
 ## Decision

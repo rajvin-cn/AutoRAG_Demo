@@ -1,0 +1,64 @@
+"""ORM model — pipelines table.
+
+Rules (CLAUDE.md § Forbidden Patterns):
+- Soft-delete only — never hard-delete a pipeline row
+- status='decommissioned' + audit_log entry before dropping vector table
+- UUID v7 PK (time-sortable)
+- organization_id index mandatory (multi-tenancy)
+"""
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+
+from sqlalchemy import ForeignKey, Index, Numeric, String, Text, UniqueConstraint, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.models.base import Base, uuid7
+
+
+class Pipeline(Base):
+    __tablename__ = "pipelines"
+    __table_args__ = (
+        Index("ix_pipelines_organization_id", "organization_id"),
+        UniqueConstraint("organization_id", "name", name="uq_pipelines_org_name"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False
+    )
+
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    status: Mapped[str] = mapped_column(
+        String(50), nullable=False, server_default="pending"
+        # values: pending | running | ready | failed | decommissioned
+    )
+    chunk_strategy: Mapped[str | None] = mapped_column(
+        String(100), nullable=True
+        # values: semantic | hierarchical | late
+    )
+    embedding_model: Mapped[str] = mapped_column(
+        String(255), nullable=False, server_default="gemini-embedding-2"
+        # RULE: only gemini-embedding-2 permitted (768-dim)
+    )
+    config_yaml: Mapped[str | None] = mapped_column(Text, nullable=True)
+    unified_score: Mapped[float | None] = mapped_column(Numeric(4, 3), nullable=True)
+    current_version: Mapped[int] = mapped_column(nullable=False, server_default="1")
+
+    # Timestamps
+    created_at: Mapped[datetime] = mapped_column(
+        nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+    deleted_at: Mapped[datetime | None] = mapped_column(nullable=True)  # soft-delete
+
+    # Relationships
+    versions: Mapped[list["PipelineVersion"]] = relationship(back_populates="pipeline")  # type: ignore[name-defined]
+    evaluation_runs: Mapped[list["EvaluationRun"]] = relationship(back_populates="pipeline")  # type: ignore[name-defined]
+    deployments: Mapped[list["Deployment"]] = relationship(back_populates="pipeline")  # type: ignore[name-defined]
+
+    def __repr__(self) -> str:
+        return f"<Pipeline id={self.id} name={self.name} status={self.status}>"

@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
 
 ---
 
@@ -51,9 +51,9 @@ The definitive project configuration and documentation reside in the `.claude/` 
 | ------------------------- | ------------------------------ | ----------------------------------------------------------- |
 | **Capability Matrix**     | `.claude/skills.md`            | Team ownership, technology stack mapping, and skill gaps.   |
 | **Engineering Playbooks** | `.claude/skills/`              | Executable knowledge packs (Prompts, Examples, Checklists). |
-| **PRD (v2.4)**            | `.claude/docs/PRD.md`          | Core product requirements and success metrics.              |
+| **PRD (v3.0)**            | `.claude/docs/PRD.md`          | Core product requirements and success metrics.              |
 | **Architecture (v1.1)**   | `.claude/docs/ARCHITECTURE.md` | 9-agent LangGraph system design and ECS topology.           |
-| **DB Schema**             | `.claude/docs/DB_SCHEMA.md`    | PostgreSQL 15 schema and audit log definitions.             |
+| **DB Schema**             | `.claude/docs/DB_SCHEMA.md`    | Supabase PostgreSQL schema and audit log definitions.       |
 | **API Spec**              | `.claude/docs/API_SPEC.md`     | 14-endpoint REST contract.                                  |
 | **Deployment**            | `.claude/docs/DEPLOYMENT.md`   | AWS ECS Fargate production runbook.                         |
 
@@ -312,7 +312,7 @@ Enforces:
 - CI/CD: 8-stage gate chain (Lint → Unit → Integ → Build → Stage → Smoke → Manual → Prod).
 - Rollback: Auto-rollback on `Score drop > 0.10` or `Error > 1%`.
 - Registry: AWS ECR with immutable SHA tags.
-- Logs: AWS CloudWatch (native) with X-Ray tracing.
+- Logs: AWS CloudWatch (native ECS logs) + Prometheus metrics → Grafana dashboards.
 
 ---
 

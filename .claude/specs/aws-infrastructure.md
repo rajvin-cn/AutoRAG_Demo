@@ -1,6 +1,6 @@
-# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+﻿# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,13 +9,13 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
 
 ---
 
-# AWS Infrastructure Architecture - AutoRAG Architect
+# AWS Infrastructure Architecture — AutoRAG Architect v3.0
 
-This document outlines the cloud infrastructure architecture for **AutoRAG Architect** targeting **AWS ECS Fargate**.
+This document outlines the cloud infrastructure architecture for **AutoRAG Architect** targeting **AWS ECS Fargate**. Database, vector, and storage are provided by **Supabase** (external managed service).
 
 ---
 
@@ -24,17 +24,28 @@ This document outlines the cloud infrastructure architecture for **AutoRAG Archi
 ```mermaid
 graph TD
     Client[Next.js Frontend] -->|HTTPS| ALB[Application Load Balancer]
-    ALB -->|Route /api/*| ECS_API[ECS Fargate: FastAPI Service]
-    ALB -->|Route /*| S3_Static[S3 Static Website Hosting]
+    ALB -->|WAF Filter| WAF[AWS WAF]
+    WAF -->|Route /api/*| ECS_API[ECS Fargate: FastAPI Service]
 
     subgraph VPC [Private AWS VPC]
-        ECS_API -->|Read/Write System State| RDS[(RDS PostgreSQL)]
-        ECS_API -->|Read/Write Vectors| Qdrant[(Qdrant Vector Database)]
-        ECS_API -->|Queue Jobs| Redis[(Amazon ElastiCache Redis)]
-        ECS_API -->|Store Raw Documents| S3_Docs[S3 Ingestion Bucket]
+        ECS_API -->|Queue Jobs| Redis[(Redis: Task Queue + Cache)]
+        Redis --> ECS_WF[ECS Fargate: LangGraph Workers]
+        ECS_API --> PROM[Prometheus]
+        PROM --> GRAF[Grafana]
     end
 
-    ECR[Amazon Elastic Container Registry] -->|Deploy Images| ECS_API
+    subgraph Supabase [Supabase — External Managed]
+        SB_DB[(Supabase PostgreSQL)]
+        SB_VEC[(Supabase Vector / pgvector)]
+        SB_STG[Supabase Storage]
+    end
+
+    ECS_API --> SB_DB
+    ECS_API --> SB_STG
+    ECS_WF --> SB_VEC
+
+    ECR[Amazon ECR] -->|Deploy Images| ECS_API
+    SM[AWS Secrets Manager] -->|API Keys at startup| ECS_API
 ```
 
 ---
@@ -45,27 +56,44 @@ graph TD
 
 - **CIDR Block**: `10.0.0.0/16`
 - **Subnets**:
-  - 2x Public Subnets (For ALB, Internet Gateway route).
-  - 2x Private Subnets (For ECS Fargate tasks, ElastiCache, RDS, and Qdrant).
-- **Endpoints**: VPC S3 Endpoint active to avoid NAT translation charges during ingestion.
+  - 2x Public Subnets (ALB, Internet Gateway route)
+  - 2x Private Subnets (ECS Fargate tasks, Redis)
+- **Note**: RDS, Supabase Vector (pgvector), and S3 are removed — data services are provided by Supabase externally
 
 ### Compute: AWS ECS Fargate
 
-- **Launch Type**: Fargate (Stateless, serverless orchestration).
+- **Launch Type**: Fargate (stateless, serverless orchestration)
 - **Cluster**: `autorag-prod-cluster`
-- **Task CPU**: `1.0 vCPU` minimum per agent worker task.
-- **Task Memory**: `2 GB` RAM minimum per agent worker task.
-- **Auto-Scaling**: Out scale on average CPU utilization `> 70%` or memory utilization `> 80%`.
+- **Task CPU**: `1.0 vCPU` minimum per agent worker task
+- **Task Memory**: `2 GB` RAM minimum per agent worker task
+- **Auto-Scaling**: Out scale on average CPU `> 70%` or memory `> 80%`
 
-### Persistent Data Stores
+### Data Services — Supabase (External Managed)
 
-- **RDS PostgreSQL**: Engine version 15.x, Multi-AZ active for production, automated daily snapshot backups.
-- **Qdrant Vector Database**: Set up as highly available EC2 cluster within private subnets, running behind internal NLB (Network Load Balancer) on port `6333`.
-- **ElastiCache Redis**: Stateless cluster serving as the task queue for Celery agents and LangGraph checkpoint state caching.
+| Service               | Purpose                                                        |
+| --------------------- | -------------------------------------------------------------- |
+| **Supabase PostgreSQL** | Operational system of record — pipeline configs, audit log, evaluations |
+| **Supabase Vector**   | pgvector — per-pipeline table `autorag_{pipeline_id}_{version}` |
+| **Supabase Storage**  | Raw document ingestion + pipeline snapshots                    |
+
+Supabase is accessed over HTTPS from ECS tasks. Connection strings are stored in **AWS Secrets Manager**.
+
+### Cache / Queue: Redis
+
+- **Purpose**: Async task queue for LangGraph workers + LangGraph checkpoint state caching
+- **Options**: ElastiCache Redis (production) or self-hosted Redis (dev/staging)
+- **No RDS, No Supabase Vector (pgvector), No ElastiCache for vector/DB** — those are handled by Supabase
+
+### Monitoring: Prometheus + Grafana
+
+- **Prometheus**: Deployed inside VPC private subnet — scrapes ECS API and worker metrics
+- **Grafana**: Dashboard server — connects to Prometheus data source; serves LLMOps and system dashboards
 
 ---
 
 ## 3. Deployment Safety & Secrets
 
-- **AWS Secrets Manager**: All credentials, Anthropic API keys, and OpenAI keys are fetched dynamically by tasks at startup. **No secrets are stored inside Terraform files or YAML manifests.**
-- **IAM Core**: ECS tasks are bound to distinct, minimal execution roles (`autorag-ecs-execution-role`) following the principle of least privilege.
+- **AWS Secrets Manager**: All credentials — Supabase connection strings, Gemini API key, KiMi API key, Cohere API key — are fetched dynamically by ECS tasks at startup. **No secrets stored in Terraform files or YAML manifests.**
+- **IAM Core**: ECS tasks bound to minimal execution roles (`autorag-ecs-execution-role`) — least privilege
+- **AWS WAF**: Protects ALB from injection attacks, rate limiting, geo-blocking
+- **ECR**: Container images stored with immutable SHA tags — no `latest` tags in production task definitions

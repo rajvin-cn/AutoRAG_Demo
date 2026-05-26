@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
 
 ---
 
@@ -17,7 +17,7 @@
 
 ## Enforces:
 
-1.  **Engine**: PostgreSQL 15 (RDS).
+1.  **Engine**: Supabase PostgreSQL (managed — no self-hosted RDS).
 2.  **Primary Keys**: Mandatory **UUID v7** (time-sortable GUIDs).
 3.  **Audit Logs**: Strictly **INSERT-ONLY** `audit_log` table with 11 approved event types.
 4.  **Migrations**: Alembic for all schema changes; must include `upgrade` and `downgrade`.

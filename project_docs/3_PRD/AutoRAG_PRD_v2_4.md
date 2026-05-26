@@ -1,0 +1,816 @@
+AutoRAG
+
+Self-Improving RAG Platform with Autonomous Knowledge Compression
+
+Product Requirements Document  ·  v2.4
+
+9-Agent LangGraph Architecture  ·  Advanced Chunking  ·  ECR + ECS Fargate
+
+Version 2.4   |   May 2026   |   CONFIDENTIAL
+
+Euron AI Product Engineering 2.0   |   For Engineering & Product Review
+
+CONFIDENTIAL  ·  © 2026 Euron AI Product Engineering  ·  All Rights Reserved
+
+
+# Table of Contents
+
+01.  Executive Summary	3
+
+02.  Problem Statement & Why Now	5
+
+03.  Market & Competitive Landscape	6
+
+04.  Target Users & Personas	8
+
+05.  Product Goals & Success Metrics	10
+
+06.  Scope Definition	11
+
+07.  Solution Architecture — 9-Agent LangGraph System	12
+
+08.  Feature Specifications	16
+
+09.  API & Integration Requirements	22
+
+10.  Data & Storage Design	24
+
+11.  Non-Functional Requirements	26
+
+12.  AI Safety & Governance	27
+
+13.  Monitoring, Observability & LLMOps	29
+
+14.  Testing Strategy	31
+
+15.  UX & UI Requirements	33
+
+16.  Deployment & DevOps — ECR + ECS Fargate	35
+
+17.  Timeline & Milestones — 7-Week Plan	37
+
+18.  Business Model, Pricing & ROI	39
+
+19.  Go-To-Market Strategy	41
+
+20.  Risks, Assumptions & Open Questions	43
+
+21.  Engineering Operations	45
+
+22.  Sign-Off	46
+
+
+# 01   Executive Summary
+
+AutoRAG v2.4 introduces a 9-agent LangGraph-orchestrated architecture with advanced chunking, a 3-layer evaluation stack, enhanced retrieval, and ECR + ECS Fargate deployment — maintaining the core Unified Score formula and approval framework while significantly raising implementation quality and production readiness.
+
+AutoRAG is a closed-loop autonomous platform that builds, evaluates, observes, diagnoses, and continuously improves RAG pipelines without manual tuning or labeled data. Version 2.4 is a production-readiness upgrade driven by team feedback: the 7-agent Python/Celery architecture is enhanced with LangGraph orchestration, two new agents (Query Rewriter, Context Compressor), advanced chunking strategies, RAGAS + adversarial evaluation layers, and a simplified ECS Fargate deployment that eliminates Kubernetes operational overhead for Phase 1.
+
+
+## 1.1  What Changed in v2.4
+
+Table 1: v2.3 vs v2.4 — Key Changes
+
+
+| Area | v2.3 | v2.4 | Why Changed |
+| --- | --- | --- | --- |
+| Orchestration | Celery + Redis (custom stateless) | LangGraph state machine + Celery | Explicit DAG, checkpoints, streaming, debuggable |
+| Agents | 7 agents | 9 agents (+Query Rewriter, +Context Compressor) | Fixes retrieval quality and Context Overflow failures |
+| Chunking | Fixed-size + semantic | Semantic + Hierarchical + Late Chunking | Significantly improves Retrieval sub-score |
+| Retrieval | Dense + Hybrid (BM25) | Dense + Hybrid + Cross-encoder Reranker + HyDE | Higher precision, fewer Retrieval Miss failures |
+| Evaluation | Unified Score + 5 failure types | Unified Score + RAGAS + Adversarial Q&A + Judge Reasoning | Richer diagnostic signal, hallucination resistance |
+| Human eval | Approval gate only | Approval gate + Golden dataset calibration (pre-launch) | Validates score correlation with human judgment |
+| Deployment | Docker Compose → K8s | Docker Compose → ECR + ECS Fargate → K8s (P2 if needed) | Removes 2–3 weeks of K8s operational overhead for P1 |
+| Deployment timeline | 45-day plan | 7-week phased plan (Week 1 foundation → Week 7 launch) | Aligned to actual team calendar |
+
+
+## 1.2  What Did NOT Change
+
+Unified Score formula — 0.25×R + 0.35×Q + 0.25×F − 0.10×L − 0.05×C (unchanged — this is the product's intellectual moat)
+
+5-failure-type taxonomy — Retrieval Miss, Context Overflow, Hallucination, Answer Incompleteness, Latency Spike
+
+Approval framework — Auto-Approve / Human-in-Loop / Mandatory Gate (3-mode risk-based gating)
+
+Pipeline Configurator — 5-question no-code setup → YAML config
+
+Audit log immutability — INSERT-ONLY audit_log with 11 event types
+
+
+## 1.3  Phase Targets (Updated)
+
+Table 2: Three-Phase Delivery Plan v2.4
+
+
+| Phase | Target Date | Definition of Done |
+| --- | --- | --- |
+| Phase 1 — MVP | 26 June 2026 | 9-agent loop live; Unified Score ≥ 0.80 on 10-doc golden set; all 14 endpoints; ECS Fargate deployed; dashboard navigable |
+| Phase 2 — Scale | Sept 2026 | Memory Agent + Router Agent; multi-model (Gemini/Mistral); K8s if ECS bottleneck; RBAC + SSO; 1,000 GitHub stars |
+| Phase 3 — Enterprise Cloud | Dec 2026 | Managed SaaS; multi-tenant; 10 paying customers; ₹1.5 Cr ARR |
+
+
+# 02   Problem Statement & Why Now
+
+Building a production-quality RAG system requires manual, iterative tuning across five independent technical layers with no systematic feedback between them. Engineering teams report spending two to three full working days per iteration cycle. When systems degrade in production, there is no automated detection and no safe rollback path.
+
+
+## 2.1  Five Compounding Pain Points
+
+Table 3: RAG Development Pain Points
+
+
+| Pain Point | Reality Today | Business Cost |
+| --- | --- | --- |
+| Manual tuning across 5 layers | Chunking, embedding, retrieval, prompts, generation each need separate experiments | 2–3 engineering days per iteration |
+| No clear scoring system | Quality judged by gut feel and ad-hoc sample queries | No reproducible quality bar to ship against |
+| No automation | Every config change requires a developer to re-run from scratch | Engineering velocity blocked |
+| No reliable quality gate | Teams ship without knowing if the system hallucinates | Customer trust damage; costly remediation |
+| No ground truth data | Labeling is expensive — most teams skip evaluation entirely | Quality unknown at deployment |
+
+
+## 2.2  Why This Is Solvable Now
+
+LLM API costs dropped 10× in 18 months — 50-question synthetic evaluation now costs under $0.50
+
+LangGraph matured enough for production multi-agent systems with explicit state machines and checkpointing
+
+Advanced chunking (hierarchical, late chunking) is now available in production-ready libraries
+
+ECS Fargate removes server management overhead — teams can deploy production AI without K8s expertise
+
+
+# 03   Market & Competitive Landscape
+
+
+## 3.1  Market Sizing
+
+Table 4: RAG Infrastructure Market — 2024 vs 2030
+
+
+| Segment | 2024 | 2030 Projection | CAGR |
+| --- | --- | --- | --- |
+| RAG Infrastructure & LLM Evaluation Tooling | $1.2B | $12B | 47% |
+| Enterprise AI Quality & Observability | $0.8B | $6.5B | 42% |
+| Low-Code AI Automation (adjacent) | $28B | $187B | 31% |
+
+
+## 3.2  Competitive Landscape
+
+Figure 1: AutoRAG vs Competitors — Feature & Capability Comparison
+
+
+## 3.3  Capability Scorecard
+
+Table 5: Competitor Capability Scorecard — 9 Required Capabilities
+
+
+| Competitor | Build | Eval | Synth | Observer | Diagnose | Improve | Monitor | Closed Loop |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Marker-Inc | ✅ | ✅ | ✅ | ❌ | ❌ | ⚠️ | ❌ | ❌ |
+| arXiv | ⚠️ | ✅ | ⚠️ | ❌ | ❌ | ⚠️ | ❌ | ❌ |
+| Cloudflare | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ⚠️ | ❌ |
+| Ragas | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| TruLens | ❌ | ✅ | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
+| AutoRAG v2.4 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+
+# 04   Target Users & Personas
+
+Table 6: Four Personas — Role, Pain Point, How v2.4 Helps
+
+
+| Persona | Role & Context | Primary Pain | How AutoRAG v2.4 Helps |
+| --- | --- | --- | --- |
+| Neha Sharma — ML Engineer | Series B Fintech — builds compliance knowledge assistant | 3 days per iteration; no objective quality metric | Unified Score on every run; Diagnoser tells her which failure type; Observer alerts before users notice |
+| Priya Iyer — Enterprise Lead | Healthcare SaaS — 400 doctors use the system | Needs every change formally reviewed; audit trail; guaranteed rollback | Mandatory Gate approval mode; 11-event audit_log; one-click rollback on ECS Fargate |
+| Rohan Mehta — Data Scientist | Research org — benchmarks embedding models and chunking | No labeling budget; spreadsheet tracker breaks down at scale | Synthetic Q&A eliminates labeling; Experiment Tracker with MLflow; side-by-side score comparison |
+| Siddharth Rao — Indie Developer | Solo SaaS founder — legal document assistant | Needs working endpoint fast; no K8s knowledge | docker compose up in dev; 5-question Configurator; ECS Fargate for production; Observer monitors after launch |
+
+
+# 05   Product Goals & Success Metrics
+
+Table 7: Three-Level KPI Framework v2.4
+
+
+| KPI | Target | Measured By | Level |
+| --- | --- | --- | --- |
+| Unified Score — production pipeline | ≥ 0.80 | Evaluator Agent, every run | AI Quality |
+| Retrieval Recall@5 | ≥ 0.85 | Evaluator Agent | AI Quality |
+| Answer Quality (LLM judge) | ≥ 0.80 | Evaluator Agent | AI Quality |
+| Faithfulness / Hallucination | ≥ 0.80 | LLM judge — groundedness | AI Quality |
+| Adversarial Q&A pass rate | 100% | Evaluator — unanswerable questions | AI Quality |
+| RAGAS context precision | ≥ 0.80 | RAGAS library | AI Quality |
+| Failure classification accuracy | ≥ 90% | Diagnoser vs 200 known failures | AI Quality |
+| Pipeline build time | < 5 minutes | Builder Agent log | Efficiency |
+| Evaluation cycle (50 Q&A) | < 5 minutes | Evaluator Agent log | Efficiency |
+| Configurator to valid YAML | < 60 seconds | Configurator endpoint | Efficiency |
+| Query response time p95 | < 3 seconds | API distributed tracing | Efficiency |
+| Enterprise customers — Year 1 † | 10 contracts | CRM | Commercial |
+| ARR — Year 1 † | ₹1.5 Crore | Revenue reporting | Commercial |
+| OSS GitHub stars | 1,000 | GitHub API | Commercial |
+
+† Projections pending pilot validation.
+
+
+# 06   Scope Definition
+
+Table 8: Three-Tier Scope Matrix v2.4
+
+
+| Phase 1 — IN SCOPE | Phase 2 — PLANNED | NEVER / OUT OF SCOPE |
+| --- | --- | --- |
+| 9-Agent LangGraph loop | Memory Agent (session-aware follow-ups) | Real-time / streaming ingestion |
+| Query Rewriter Agent (new) | Router Agent (multi-pipeline routing) | Native mobile apps |
+| Context Compressor Agent (new) | Multi-model (Gemini, Mistral, Llama) | On-premise ML model fine-tuning |
+| Advanced chunking (3 strategies) | K8s EKS if ECS bottleneck | Write-back to source document systems |
+| Hybrid retrieval + Reranker + HyDE | RBAC + SSO | General-purpose data cleaning |
+| 3-layer evaluation stack | Slack + email alerting | High-frequency / regulated data |
+| Pipeline Configurator (6 questions) | SharePoint + Confluence connectors | Fine-tuned custom embedding models |
+| Unified Scoring + RAGAS + Adversarial | Multi-tenant workspace isolation |  |
+| ECR + ECS Fargate deployment | SOC 2 Type II audit |  |
+| Human calibration (golden dataset) | Prometheus + Grafana managed |  |
+| GitHub Actions CI/CD (8-stage) | K8s Helm installer |  |
+
+
+# 07   Solution Architecture — 9-Agent LangGraph System
+
+v2.4 introduces LangGraph as the orchestration layer — providing explicit conditional edges, persistent checkpoints, streaming, and built-in retry. Two new agents (Query Rewriter, Context Compressor) are added. Deployment moves from Kubernetes to ECR + ECS Fargate for Phase 1.
+
+
+## 7.1  9-Agent Closed-Loop Workflow
+
+Figure 2: AutoRAG v2.4 — 9-Agent LangGraph Closed-Loop Workflow
+
+
+## 7.2  Agent Definitions (All 9)
+
+Table 9: 9-Agent Architecture — Purpose, What's New, Phase
+
+
+| Agent | Purpose | What's New in v2.4 | Phase |
+| --- | --- | --- | --- |
+| Ingestion | Load, classify, PII-scan, chunk documents | 3 chunking strategies: Semantic + Hierarchical + Late Chunking | P1 |
+| Query Rewriter | Rewrite ambiguous or poorly formed user queries before embedding | ✦ NEW AGENT — improves retrieval precision immediately | P1 |
+| Builder | Embed chunks; create Qdrant collection; configure retrieval | Hybrid retrieval + Cross-encoder Reranker + HyDE added | P1 |
+| Context Compressor | Compress retrieved context before LLM call | ✦ NEW AGENT — directly fixes Context Overflow failure type | P1 |
+| Evaluator | Generate 50 Q&A; score pipeline; compute Unified Score | + RAGAS layer + 10 adversarial Q + judge reasoning output | P1 |
+| Observer | Monitor score trends, query success rate, cost vs quality | Unchanged — adaptive inner loop from v2.3 retained | P1 |
+| Diagnoser | Classify failures into 5 types; generate recommendations | + RAGAS signals + judge reasoning as richer input | P1 |
+| Improver | Generate 3–5 variants; test; submit best for approval | Unchanged — approval framework retained | P1 |
+| Deployer | Deploy best-scoring version; health check; rollback | Targets ECS Fargate (not K8s) in Phase 1 | P1 |
+| Memory Agent | Session-aware follow-up question handling | Planned — requires working retrieval first | P2 |
+| Router Agent | Route queries to the right pipeline by document type | Planned — requires multiple pipelines first | P2 |
+
+
+## 7.3  LangGraph Orchestration
+
+LangGraph replaces the ad-hoc Celery task chaining used in v2.3. Each agent is a LangGraph node. Transitions between agents are explicit conditional edges — the graph decides the next agent based on the current state (e.g. score threshold, failure type, approval decision).
+
+Table 10: LangGraph vs Celery — What Changes and What Stays
+
+
+| Aspect | Celery Only (v2.3) | LangGraph + Celery (v2.4) | Benefit |
+| --- | --- | --- | --- |
+| State passing | PostgreSQL as blackboard — all state written between every step | LangGraph state object passed through graph — PostgreSQL for persistence only | Less DB round-trips; explicit state at each node |
+| Conditional logic | If/else in Python + re-queue to Celery | Conditional edges in LangGraph graph definition | Debuggable, visual, testable graph |
+| Failure recovery | Manual retry in each agent | LangGraph checkpointing — resume from last checkpoint on failure | No re-running completed steps after a crash |
+| Streaming | Not supported | LangGraph streaming — UI can show live agent progress | Better UX — users see which agent is running |
+| Testing | Mock each Celery task separately | Test the full graph with LangGraph test utilities | End-to-end graph tests out of the box |
+| Migration path | Weeks 1–2: build in plain Python; Week 3: migrate to LangGraph | Incremental — each agent migrated individually | No big-bang rewrite risk |
+
+
+## 7.4  Memory Architecture
+
+Short-term (LangGraph) — LangGraph state object; lives for the duration of one pipeline run; passed between nodes
+
+Short-term (Redis) — Celery task metadata; TTL 24h; cleared after deploy or rollback
+
+Long-term (PostgreSQL) — Pipeline configs, scores, audit log, experiment history; LangGraph checkpoints
+
+Vector store (Qdrant) — One collection per pipeline run; 1536-dim (OpenAI) or 384-dim (MiniLM)
+
+Object store (MinIO / S3) — Raw documents + chunks; immutable by convention
+
+
+# 08   Feature Specifications
+
+
+## 8.1  F1 — Advanced Chunking (3 Strategies)
+
+The Ingestion Agent in v2.4 classifies every document page by type (narrative, structured/table, image-dominant, mixed) and routes it to the appropriate chunking strategy. The Retrieval sub-score improvement from proper chunking strategy selection is estimated at 0.08–0.15 points on the Unified Score.
+
+Figure 3: Three Chunking Strategies — Semantic, Hierarchical, Late Chunking
+
+Table 11: Chunking Strategy Selection Matrix
+
+
+| Strategy | Best For | How It Works | Key Benefit |
+| --- | --- | --- | --- |
+| Semantic Chunking | Narrative documents — policies, guidelines, articles | Split at sentence boundary transitions (embedding similarity drop); target token size | Better retrieval precision — no meaning cut across chunks |
+| Hierarchical Chunking | Long documents with sections; any document > 50 pages | Store large parent (1024 tokens) + small children (128 tokens); search by child, return parent | Fixes Context Overflow — child retrieval, parent context |
+| Late Chunking | Cross-reference docs — legal, financial, regulatory | Embed full document first; then chunk the embedding vectors not the text | Chunk vectors carry full-document context; better for cross-page questions |
+
+
+## 8.2  F2 — Enhanced Retrieval (4 Methods)
+
+The Builder Agent now supports four retrieval methods, applied in sequence from least to most expensive. The Query Rewriter Agent runs before retrieval to improve query quality.
+
+Table 12: Retrieval Method Stack — Sequence and When to Apply
+
+
+| Method | When Applied | How It Works | Retrieval Score Impact |
+| --- | --- | --- | --- |
+| Dense retrieval | Always (baseline) | Qdrant HNSW cosine similarity on query embedding | Baseline |
+| Hybrid (Dense + BM25) | Default — enabled for all pipelines | Alpha-blended dense + keyword search; catches what semantic misses | +0.05–0.08 vs dense alone |
+| Cross-encoder reranking | After hybrid retrieval — top-20 → re-ranked → top-5 | Cohere Rerank API or BGE-Reranker local; cross-encoder scores each chunk vs query | +0.06–0.10 — highest single ROI retrieval improvement |
+| HyDE | For complex or vague queries | Generate a hypothetical answer first; embed that; search for similar chunks | +0.04–0.07 for abstract or multi-part questions |
+| Query Rewriting | Before any retrieval | New Query Rewriter Agent rewrites ambiguous queries to clearer form before embedding | +0.03–0.06 — improves embedding quality upstream |
+
+
+## 8.3  F3 — 3-Layer Evaluation Stack
+
+Figure 4: 3-Layer Evaluation Stack — Unified Score + RAGAS + Adversarial Q&A
+
+Table 13: Evaluation Layer Responsibilities
+
+
+| Layer | What It Measures | Used For | New in v2.4 |
+| --- | --- | --- | --- |
+| Layer 1 — Unified Score | 5-component weighted score: R, Q, F, L, C | Primary deployment gate — ≥ 0.85 deploy, 0.70–0.84 improve, <0.70 block | No — unchanged formula |
+| Layer 2 — RAGAS | Context Precision, Context Recall, Faithfulness, Answer Relevancy | Secondary diagnostic — feeds richer signal to Diagnoser Agent | ✦ Yes — added in v2.4 |
+| Layer 3 — Adversarial Q&A | Hallucination resistance — 10 unanswerable questions per run | Hard gate — any fabricated answer = Hallucination failure; score penalised | ✦ Yes — added in v2.4 |
+| Judge Reasoning | LLM judge returns float + one-sentence reasoning | Diagnoser uses reasoning for more targeted remediation | ✦ Yes — added in v2.4 |
+
+
+## 8.4  F4 — Human Evaluation Integration
+
+Human evaluation is added in three structured places — not on every pipeline run (which defeats the automation purpose).
+
+Table 14: Human Evaluation — Where, When, and Why
+
+
+| Touchpoint | When | Who | What They Do | Why |
+| --- | --- | --- | --- | --- |
+| Golden Dataset Calibration | Once — before launch (Week 6) | 3 independent reviewers | Rate 10 docs × 5 questions = 150 ratings | Validates Unified Score correlates with human judgment |
+| Approval Queue | Every high-risk improvement | Pipeline owner or AI lead | Review diff + score delta + approve or reject | Mandatory Gate enforcement — cannot be bypassed |
+| Production Feedback | Continuous post-launch | End users | Thumbs up/down on every /query response | Negative feedback added to next evaluation run |
+
+
+## 8.5  F5 — Pipeline Configurator (Updated)
+
+The Configurator now has 6 questions (was 5). Question 6 adds local inference mode selection — routing the pipeline to Ollama/vLLM for fully on-premise deployments.
+
+Table 15: 6-Question Configurator — Question to YAML Parameter Mapping
+
+
+| # | Question | YAML Parameters Set |
+| --- | --- | --- |
+| Q1 | What is your domain? | chunk_strategy, scoring_profile, system_prompt_template |
+| Q2 | Who are your end users? | answer_style (concise/comprehensive), prompt_tone |
+| Q3 | What is your biggest concern? | scoring.weight_overrides (faithfulness/speed/cost/completeness) |
+| Q4 | How should improvements be applied? | approval_mode (auto/human/mandatory), canary_window_minutes |
+| Q5 | Where will this pipeline be deployed? | storage.backend, security.pii_scan, infra.sizing |
+| Q6 | Do you require fully local model inference? | llm_provider (cloud/local), embedding_provider (openai/minilm), inference_mode |
+
+
+## 8.6  F6 — Unified Scoring System (Unchanged)
+
+Score  =  0.25 × Retrieval  +  0.35 × Quality  +  0.25 × Faithfulness  −  0.10 × Latency  −  0.05 × Cost
+
+Figure 5: Unified Score Component Breakdown — Weights, Targets, Thresholds
+
+
+## 8.7  F7 — Improvement Approval Framework (Unchanged)
+
+Figure 6: Improvement Approval Framework — Risk-Based Decision Tree
+
+Table 16: Three Approval Modes
+
+
+| Mode | Trigger | What Happens |
+| --- | --- | --- |
+| Auto-Approve | Score ≥ +0.05; low-risk change (top_k, temp, chunk_size) | Safe deploy protocol; logged to audit_log |
+| Human-in-Loop | Enterprise mode; or medium-risk (retrieval strategy swap) | Approval request in dashboard — diff + score delta |
+| Mandatory Gate | High-risk: model swap, prompt, embedding model change | Always human; cost ceiling check first; data-residency enforced |
+
+
+# 09   API & Integration Requirements
+
+
+## 9.1  Internal REST Endpoints
+
+Table 17: 14 REST Endpoints — Method, Path, Description
+
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST | /ingest | Upload + classify + chunk + PII scan + store to MinIO/S3 |
+| POST | /pipelines | Create pipeline from YAML or Configurator output |
+| POST | /pipelines/{id}/evaluate | Run 3-layer eval: Unified Score + RAGAS + Adversarial |
+| GET | /observe | Observer Agent trend data for a pipeline over a time window |
+| POST | /diagnose | Diagnoser — failure type + remediation + RAGAS signal interpretation |
+| POST | /improve | Improver — 3–5 variants with reranker and HyDE variants |
+| POST | /approve | Submit human approval or rejection for a pending improvement |
+| POST | /configurator | 6 questions → YAML + scoring profile + system prompt |
+| GET | /experiments | List all pipeline runs with scores and metadata |
+| POST | /experiments/compare | Side-by-side score + param diff for two run_ids |
+| POST | /query | Query active pipeline — includes Query Rewriter + Context Compressor |
+| POST | /deploy/{run_id} | Deploy to ECS Fargate with health check gate |
+| POST | /deploy/rollback | Rollback to prior ECS task definition version |
+| GET | /jobs/{job_id} | Poll async LangGraph job status |
+
+
+## 9.2  External Integrations
+
+Table 18: External Service Integrations — Phase 1 and Phase 2
+
+
+| Integration | Purpose | Phase |
+| --- | --- | --- |
+| Claude API (Anthropic) | LLM judge + generation + Improver reasoning (primary) | P1 |
+| OpenAI API | text-embedding-3-large (1536-dim); GPT-4o as judge fallback | P1 |
+| Cohere Rerank API | Cross-encoder reranking — highest ROI retrieval improvement | P1 |
+| HuggingFace MiniLM | all-MiniLM-L6-v2 (384-dim) — local embedding fallback | P1 |
+| RAGAS library | Context Precision, Recall, Faithfulness, Relevancy evaluation | P1 |
+| Presidio (Microsoft) | PII detection at ingestion boundary | P1 |
+| MLflow | Experiment artifact versioning and metric tracking | P1 |
+| MinIO / Amazon S3 | Object storage — raw docs + chunks | P1 (MinIO dev; S3 prod) |
+| Qdrant | Vector database — HNSW; one collection per pipeline run | P1 |
+| Redis | Celery broker + LangGraph checkpoint store | P1 |
+| AWS ECR | Container registry — immutable SHA tags | P1 |
+| AWS ECS Fargate | Serverless container execution — staging + production | P1 |
+| AWS CloudWatch | Logs and basic metrics in Phase 1 | P1 |
+| Prometheus + Grafana | Full observability stack (8 dashboards) | P2 |
+| Ollama / vLLM | Local LLM for on-premise / air-gapped deployments | P1 (on-prem only) |
+| Google Gemini / Mistral | Additional LLM providers | P2 |
+
+
+# 10   Data & Storage Design
+
+
+## 10.1  Storage Stack
+
+Table 19: Four Specialised Stores
+
+
+| Store | Purpose | Dev | Production |
+| --- | --- | --- | --- |
+| PostgreSQL 15 | Configs, eval results, audit_log, LangGraph checkpoints | Docker container | RDS Multi-AZ (t3.large) |
+| Qdrant | Vector embeddings — 1 collection per pipeline run | Docker container | ECS Fargate task + EFS volume |
+| MinIO / S3 | Raw documents + chunks + ML artifacts | MinIO Docker container | Amazon S3 |
+| MLflow | Experiment artifacts, parameter history | Docker container | ECS task + S3 backend |
+| Redis | Celery broker + LangGraph checkpoint + session state | Docker container | ElastiCache (cache.t3.medium) |
+
+
+## 10.2  Key Database Tables
+
+Table 20: 9 Core PostgreSQL Tables
+
+
+| Table | Purpose |
+| --- | --- |
+| pipelines | YAML config snapshots; scoring weights; approval_mode; chunk_strategy; retrieval_config |
+| pipeline_runs | Each eval run — Unified Score + RAGAS scores + adversarial_pass; status; started_at; finished_at |
+| evaluations | Per-Q&A results — question, expected, generated, failure_type, judge_reasoning, ragas_scores JSONB |
+| experiments | Improvement variants — parent_run_id, variant_diff, score_delta, approved_by |
+| deployments | ECS task definition ARN, status, deployed_at, rolled_back_at, health_check_score |
+| audit_log | Append-only — INSERT-ONLY — 11 event types — no UPDATE/DELETE ever |
+| query_logs | Production /query traffic — feeds Observer; includes query_rewriter_output |
+| agent_retries | Resilience log — every retry and circuit-breaker event — links to run_id |
+| doc_relationships | Cross-document citation graph — cites / supersedes / amends / references |
+
+
+## 10.3  Data Privacy
+
+PII at boundary — Presidio at ingestion; detected PII pauses processing; flagged in audit_log
+
+Pipeline-scoped embeddings — no cross-pipeline vector contamination in Qdrant
+
+GDPR cascade deletion — /delete/{pipeline_id} removes files, chunks, embeddings, configs atomically
+
+Masked secrets — API keys never in plaintext logs; never in source code or YAML
+
+Minimal LLM sharing — only schema metadata and 5 anonymised rows sent to providers; never full documents
+
+
+# 11   Non-Functional Requirements
+
+
+## 11.1  Performance SLOs
+
+Table 21: Performance SLOs
+
+
+| Metric | Target | Notes |
+| --- | --- | --- |
+| /query p50 | < 1 second | Query Rewriter adds ~50ms; offset by reranker caching |
+| /query p95 | < 3 seconds | Latency Spike failure type fires if exceeded post-deploy |
+| /query p99 | < 5 seconds | Hard ceiling — gateway rejects above this |
+| Pipeline build time | < 5 minutes | 1,000-doc corpus; includes advanced chunking |
+| Evaluation (50 Q + RAGAS + Adversarial) | < 8 minutes | Extended from 5 min due to 3-layer eval; parallelised |
+| Configurator (6 questions) | < 60 seconds | Rule-based — no LLM call |
+| Dashboard load | < 2 seconds | First Contentful Paint on broadband |
+
+
+## 11.2  Cost Targets
+
+Table 22: Per-Pipeline-Run Cost Targets
+
+
+| Cost Item | Target | Driver |
+| --- | --- | --- |
+| 50-Q evaluation (Unified Score + RAGAS) | < $0.60 | + RAGAS adds ~$0.10 to previous $0.50 |
+| Adversarial Q&A (10 questions) | < $0.10 | Separate batch; fast with Haiku |
+| Cross-encoder reranking (Cohere) | < $0.01 per query | ~1,000 tokens per rerank call |
+| Pipeline build (1,000 docs) | < $2 | Embedding API; one-time per pipeline |
+| Production /query | < $0.006 | Reranker adds ~$0.001 vs v2.3 |
+
+
+# 12   AI Safety & Governance
+
+
+## 12.1  Hard Safety Rules
+
+Faithfulness < 0.5 blocks deployment — cannot be overridden by config
+
+Adversarial Q&A fabrication = hard block — any fabricated answer to an unanswerable question flags Hallucination failure
+
+Model upgrades always Mandatory Gate — Improver cannot auto-deploy; cost ceiling check first
+
+Local inference hard-block — if inference_mode: local, cloud model never recommended by Improver
+
+PII halts ingestion — Presidio detection pauses processing until human decision in audit_log
+
+Prompt injection defence — delimited blocks + JSON schema validation on all LLM outputs
+
+
+## 12.2  Audit Log — 11 Event Types
+
+Table 23: 11 Audit Log Event Types
+
+
+| Event Type | Trigger | Key Fields |
+| --- | --- | --- |
+| pipeline.created | POST /pipelines | user, config_yaml, chunk_strategy, retrieval_config, approval_mode |
+| pipeline.evaluated | Evaluator Agent | run_id, unified_score, ragas_scores, adversarial_pass, failure_distribution |
+| pipeline.improved | Improver variant tested | parent_run_id, variant_diff, score_delta, approved_by_mode |
+| pipeline.approved | POST /approve | run_id, approver_id, decision, risk_level, reason |
+| pipeline.deployed | POST /deploy | run_id, ecs_task_arn, environment, canary_percent |
+| pipeline.rolled_back | Auto or manual rollback | from_run_id, to_run_id, trigger_reason |
+| document.ingested | POST /ingest | doc_id, chunk_strategy_used, pii_flags, chunk_count |
+| document.deleted | DELETE /pipelines/{id} | pipeline_id, deleted_by, retention_policy_applied |
+| agent.fallback_triggered | Provider failover (§7.7) | agent_name, run_id, failed_provider, fallback_provider |
+| agent.retry_succeeded | Retry recovered successfully | agent_name, run_id, attempt_num, provider_used, latency_ms |
+| agent.circuit_open | Circuit breaker opened | agent_name, provider, consecutive_failures, opened_at |
+
+
+# 13   Monitoring, Observability & LLMOps
+
+
+## 13.1  Observability Stack — Phase 1 vs Phase 2
+
+Table 24: Observability Stack by Phase
+
+
+| Capability | Phase 1 (ECS) | Phase 2 |
+| --- | --- | --- |
+| Logs | AWS CloudWatch Logs | Loki + Grafana (richer querying) |
+| Metrics | CloudWatch basic metrics | Prometheus + Grafana (8 dashboards) |
+| Tracing | AWS X-Ray | OpenTelemetry (richer agent-level spans) |
+| Errors | Sentry | Sentry (unchanged) |
+| AI metrics | Observer Agent → PostgreSQL | Observer Agent + Prometheus AI metrics |
+| Alerting | CloudWatch Alarms → SNS | Grafana Alerting → Slack / PagerDuty |
+| LLM cost tracking | query_logs table | Dedicated LLM cost dashboard |
+
+
+## 13.2  LLMOps Loop — Two Speeds
+
+Table 25: Two-Speed LLMOps Architecture
+
+
+| Loop | Trigger | Path | Duration |
+| --- | --- | --- | --- |
+| Outer loop | Observer: score drop > 0.05 | Observer → Diagnoser → Improver → Approval → Deploy | 4–6 hours |
+| Inner loop (adaptive) | Retrieval < 0.70 on any eval | Evaluator → Builder (chunk_size −20%, top_k +2) → Re-eval | Minutes; max 2 retries |
+| Scheduled eval | Weekly Celery beat | Full 50-Q + RAGAS + Adversarial on production pipeline | 8 minutes |
+
+
+# 14   Testing Strategy
+
+
+## 14.1  Coverage Targets
+
+Table 26: Test Coverage Targets by Module
+
+
+| Module | Coverage Target | Test Style |
+| --- | --- | --- |
+| Unified Score formula + RAGAS integration | ≥ 95% | Unit; property-based for edge weights |
+| LangGraph graph (conditional edges) | ≥ 90% | LangGraph test utilities; full graph traversal |
+| Agent business logic | ≥ 85% | Unit + integration with mocked LLMs |
+| Query Rewriter Agent | ≥ 90% | Snapshot tests — input/output query pairs |
+| Context Compressor Agent | ≥ 90% | Unit — compression ratio vs faithfulness trade-off |
+| Adversarial Q&A evaluation | 100% | All 10 unanswerable questions validated against known answers |
+| FastAPI endpoints | ≥ 80% | Integration with TestClient + real Qdrant |
+| Approval & rollback flow | ≥ 95% | End-to-end state machine assertions |
+| ECS deployment scripts | ≥ 80% | Terraform/CDK unit tests + staging smoke test |
+
+
+## 14.2  Golden Dataset — 11 Documents
+
+Table 27: 11-Document Golden Validation Set (Extended for Multimodal)
+
+
+| Domain | Document Type | Min Score | Notes |
+| --- | --- | --- | --- |
+| Financial Services | Policy & compliance PDF (250 pages) | 0.85 | Faithfulness-heavy profile |
+| Healthcare | Clinical guideline (75 pages) | 0.85 | PII scan mandatory |
+| Legal | Contract template library (40 contracts) | 0.85 | Cross-reference retrieval tested |
+| Technology | Internal engineering documentation (HTML) | 0.85 | Hierarchical chunking |
+| Education | Course curriculum PDF (120 pages) | 0.80 | Semantic chunking |
+| Government | Public-policy whitepaper (50 pages) | 0.85 | Late chunking for cross-references |
+| Research | Academic paper corpus (10 papers) | 0.85 | HyDE retrieval tested |
+| Manufacturing | Equipment manual (200 pages) | 0.80 | Hierarchical chunking |
+| Customer Support | Knowledge base articles (500 articles) | 0.85 | Speed-heavy profile |
+| Insurance | Policy document set (15 documents) | 0.85 | Faithfulness-heavy profile |
+| Multimodal (new) | Equipment manual with ≥40% tables/diagrams | 0.80 | Validates multimodal eval protocol |
+
+
+# 15   UX & UI Requirements
+
+The Next.js dashboard ships with 20 screens across five workflows. No new screens added in v2.4 — the 3-layer evaluation results (RAGAS + Adversarial) are surfaced within the existing Score Card (Screen 9) and Failure Detail (Screen 12) screens.
+
+Table 28: Design System Core Tokens
+
+
+| Token | Value | Usage |
+| --- | --- | --- |
+| Primary colour | #5B21B6 (Purple) | H1 strips, primary buttons, brand emphasis |
+| Secondary colour | #1E1B4B (Navy) | Body text, headings, footer band |
+| Accent colour | #F97316 (Orange) | CTAs, badges, alert indicators, new agent labels |
+| Success | #166534 (Green) | Score ≥ 0.85, approved states, passing tests |
+| Warning | #92400E (Amber) | Score 0.70–0.84, human review pending |
+| Error | #991B1B (Red) | Score < 0.70, adversarial failure, circuit open |
+| Font — mono | JetBrains Mono | YAML configs, score formulas, code snippets |
+
+
+# 16   Deployment & DevOps — ECR + ECS Fargate
+
+Phase 1 deploys to ECR + ECS Fargate — not Kubernetes. This removes 2–3 weeks of K8s operational overhead. ECS Fargate is serverless — no node management, auto-scaling, native AWS logging. Migration to EKS is documented for Phase 2 if ECS becomes a bottleneck.
+
+
+## 16.1  Deployment Topology
+
+Figure 7: Deployment Topology — Docker Compose → ECS Fargate → EKS (if needed)
+
+
+## 16.2  ECS Fargate vs Kubernetes — Decision Rationale
+
+Table 29: ECS Fargate vs Kubernetes — Phase 1 Decision
+
+
+| Dimension | ECS Fargate (Phase 1) | Kubernetes EKS (Phase 2) | Decision |
+| --- | --- | --- | --- |
+| Server management | Zero — Fargate is serverless | Full node pool management | ECS wins for Phase 1 |
+| Setup time | Hours (ECS Task Definitions) | Days–weeks (Helm, ingress, node pools) | ECS — 2–3 weeks saved |
+| Autoscaling | ECS Service Auto Scaling on CPU/SQS | HPA + KEDA on queue depth | Both capable — ECS simpler |
+| Logging | CloudWatch Logs native | Prometheus + Loki (manual setup) | ECS — no setup needed |
+| Cost | Pay per task-second (no idle nodes) | Pay for nodes whether busy or not | ECS cheaper at Phase 1 scale |
+| Migration | Containers are identical — swap Task Def for K8s Deployment | Same Docker images | No lock-in — same containers |
+| When to switch | If Fargate limits hit (150GB mem/vCPU limits, 10+ services) | Scale and compliance drive K8s | Phase 2 — not before |
+
+
+## 16.3  CI/CD Pipeline (8 Stages)
+
+Figure 8: 8-Stage CI/CD Gate Chain — ECR Push + ECS Deploy
+
+Table 30: CI/CD Gate Chain — Updated for ECR + ECS
+
+
+| Stage | Tool | Action | Pass Criteria |
+| --- | --- | --- | --- |
+| 1 — Lint | ruff + mypy | Static analysis; type checking | Zero errors |
+| 2 — Unit Tests | pytest | Coverage check | ≥ 80%; LangGraph graph tests included |
+| 3 — Integration | pytest + Docker Compose | Real Qdrant + PostgreSQL + Redis + LangGraph | All suites pass |
+| 4 — Build + Push | Docker + AWS ECR | Build 3 images; push with SHA tag to ECR | Images pushed; size < threshold |
+| 5 — ECS Staging | AWS CLI / CDK | Update ECS Task Definition; rolling deploy to staging | All tasks Running; /health → healthy |
+| 6 — Smoke Test | pytest remote | Full pipeline run on staging; Unified Score check | Score ≥ 0.70; /query returns answer |
+| 7 — Manual Gate | GitHub Environments | Named human reviewer approves production | Explicit approval recorded |
+| 8 — ECS Production | AWS CLI / CDK | Blue/green ECS deploy; traffic switch; old tasks standby 10 min | All tasks healthy; p95 < 3s |
+
+
+# 17   Timeline & Milestones — 7-Week Plan
+
+Figure 9: 7-Week Build Timeline — Foundation to Launch
+
+Table 31: 7-Week Milestone Schedule
+
+
+| Week | Focus | Key Deliverables | Milestone |
+| --- | --- | --- | --- |
+| W1 (11–17 May) | Foundation & Environment | Docker Compose; PostgreSQL schema; all 7 services healthy; integration tests; architecture + PRD videos | M1: /health → 200 on every machine |
+| W2 (18–24 May) | Ingestion + Builder + RAG Runtime | Advanced chunking (3 strategies); Qdrant indexing; hybrid retrieval; POST /ingest + /query end-to-end | M2: Upload PDF → ask question → get chunks |
+| W3 (25–31 May) | Evaluator + Observer + LangGraph | 3-layer eval (Unified + RAGAS + Adversarial); Observer; Migrate to LangGraph state machine | M3: /evaluate returns Unified Score + RAGAS + adversarial pass |
+| W4 (1–7 Jun) | Diagnoser + Improver + Configurator | 5-failure classification; variant generation; approval framework; 6-question Configurator; rollback engine | M4: Full loop — score improves automatically |
+| W5 (8–14 Jun) | Dashboard MVP | 20 screens; Score Card; Observer Dashboard; Approval Queue; Configurator wizard; ECR + ECS staging | M5: Dashboard live on ECS Fargate staging |
+| W6 (15–21 Jun) | Testing + Human Calibration | 80% coverage; golden dataset CI gate; load test; human calibration (150 ratings); security audit | M6: All tests green; human score correlation ≥ 0.85 |
+| W7 (22–28 Jun) | Polish + ECS Production + Launch | Final QA; ECS production deploy; README; OpenAPI docs; stakeholder demo; v1.0.0 release | M7: AutoRAG v1.0.0 live on ECS production |
+
+
+# 18   Business Model, Pricing & ROI
+
+Table 32: Pricing Tiers v2.4
+
+
+| Tier | Audience | Pricing | Includes |
+| --- | --- | --- | --- |
+| Open Source (MIT) | Solo founders, researchers | Free | Full 9-agent system; community support; self-hosted |
+| Pro Self-Hosted | Small teams ≤ 10 engineers | ₹3 Lakh / year | Email support; managed updates; 90-day audit log |
+| Enterprise Self-Hosted | Mid-market & enterprise | ₹12–25 Lakh / year | Dedicated support; SLA 99.5%; SSO + RBAC; ECS/K8s installer |
+| Enterprise Cloud (P3) | Managed SaaS preference | ₹25–60 Lakh / year | Fully managed ECS; 99.9% SLA; multi-tenant; included LLM costs |
+
+Break-even at 8 enterprise customers. Net Year 1 saving per enterprise customer: ₹32 Lakhs (₹54L manual cost → ₹22L with AutoRAG).
+
+
+# 19   Go-To-Market Strategy
+
+Table 33: Three-Phase GTM Motion
+
+
+| Phase | Months | Motion | Target |
+| --- | --- | --- | --- |
+| Founder-led pilots | 1–6 | Direct outreach to 30 enterprise CTOs; paid pilots at ₹15L ACV | 10 customers; 3 case studies |
+| OSS community | 4–12 | GitHub release; conference talks; technical blog; Discord | 1,000 stars; 50 contributors; 200 OSS-to-paid leads |
+| Channels + marketplace | 9–18 | AWS Marketplace listing (ECS-native); SI partnerships | 50% revenue via partners by Year 2 |
+
+AWS Marketplace advantage (v2.4): Because AutoRAG now runs natively on ECS Fargate, listing on AWS Marketplace is straightforward — one-click deploy into customer VPC. This is a significant distribution advantage over the K8s-first approach.
+
+
+# 20   Risks, Assumptions & Open Questions
+
+Table 34: Key Risks and Mitigations v2.4
+
+
+| Risk | Likelihood | Impact | Mitigation |
+| --- | --- | --- | --- |
+| LangGraph migration adds Week 3 complexity | High | Medium | Weeks 1–2 in plain Python first; migrate incrementally; LangGraph test utilities reduce risk |
+| Advanced chunking increases build time > 5 min | Medium | Medium | Parallelise chunking; benchmark each strategy; semantic chunking off by default for small docs |
+| RAGAS + Adversarial extends eval beyond 8 min | Medium | Low | Parallelise layers; use Haiku for adversarial; async eval doesn't block /query |
+| ECS Fargate memory limits hit (150GB max task) | Low | High | Monitor early; right-size tasks; EKS migration path documented |
+| Cross-encoder reranker (Cohere) API cost spikes | Low | Medium | BGE-Reranker local fallback; per-pipeline reranker toggle in YAML |
+| Cohere Rerank latency adds > 100ms | Medium | Medium | Cache reranker results for identical queries; local BGE fallback |
+
+
+## 20.3  Open Questions v2.4
+
+LangGraph migration timing — Week 3 or later? Decision by end of Week 2 based on team velocity
+
+Memory Agent design — conversation history in Redis or PostgreSQL? Depends on session length requirements
+
+Router Agent trigger — automatic (by document type) or manual (user selects pipeline)?
+
+ECS or EKS for Phase 2? Only move to EKS if specific bottleneck is hit — document the trigger condition
+
+
+# 21   Engineering Operations
+
+
+## 21.1  Contributor Onboarding
+
+Day 1: Clone repo → docker compose up → /health → 200 → run pytest → ≥ 80% coverage → read ADRs → read SKILL.md
+
+PR process: 1 reviewer + CI green; agent logic PRs require AI/ML Lead review; audit_log schema PRs require Security review
+
+PR size target: ≤ 400 lines; larger PRs must be split; LangGraph node PRs must include graph test
+
+OSS contributors: CONTRIBUTING.md covers plugin registration, golden dataset test requirement, Discord etiquette
+
+
+## 21.2  Weekly Demo Cadence
+
+Every Friday: live pipeline run against at least one golden dataset document — no slide decks
+
+Demo must show: agent running (LangGraph streaming), Unified Score in terminal or dashboard, pass/fail status
+
+M4, M6, M7 demos: Product Owner + Executive Sponsor invited
+
+Blockers: raised by Wednesday EOD in #autorag-eng — Engineering Lead unblocks within 24h or escalates
+
+
+# 22   Sign-Off
+
+Table 35: PRD v2.4 Sign-Off Block
+
+
+| Role | Name | Signature | Date |
+| --- | --- | --- | --- |
+| Product Owner | — | — | — |
+| Engineering Lead | — | — | — |
+| AI / ML Lead | — | — | — |
+| Head of Security | — | — | — |
+| Executive Sponsor | — | — | — |
+
+AutoRAG  |  PRD v2.4  |  Euron AI Product Engineering 2.0  |  May 2026
+
+CONFIDENTIAL — For Engineering & Product Review
+

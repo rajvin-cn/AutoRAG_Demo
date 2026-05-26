@@ -1,0 +1,742 @@
+AutoRAG Architect — 15-Minute Cinematic Architecture Presentation
+Enterprise Autonomous AI Platform Narrative + Visual Direction
+Based on PRD v2.4 + Architecture Design v1.1 + Uploaded Architecture Diagram
+PRESENTATION STYLE
+Tone
+cinematic
+executive
+futuristic
+enterprise-grade
+documentary-style
+intelligent
+authoritative
+VISUAL STYLE
+MUST LOOK LIKE
+NVIDIA keynote
+Apple launch film
+Iron Man holographic UI
+enterprise sci-fi dashboard
+autonomous system visualization
+GLOBAL VISUAL RULES
+DO
+
+✅ Dark premium background
+✅ Neon blue / purple / cyan accents
+✅ Animated data flow
+✅ Holographic architecture overlays
+✅ Glowing neural networks
+✅ Smooth cinematic transitions
+✅ Minimal text on screen
+✅ Floating UI panels
+✅ Motion graphics + particles
+
+DO NOT
+
+❌ Static PowerPoint slides
+❌ Dense paragraphs
+❌ Tiny unreadable architecture boxes
+❌ Too many bullet points
+❌ Long AWS diagrams on screen
+❌ Slow transitions
+
+TOTAL DURATION
+~15 Minutes
+SCENE 1 — THE ENTERPRISE AI PROBLEM
+Duration: 1 min 30 sec
+Goal: Create urgency and pain
+VISUAL DIRECTION
+Opening Shot
+
+Dark screen.
+
+Slow cinematic ambient sound.
+
+Enterprise skyline at night.
+
+Servers.
+Data centers.
+Corporate systems.
+
+Then Show
+broken chatbot outputs
+hallucinated answers
+conflicting documents
+failed compliance reports
+overloaded engineering teams
+disconnected enterprise systems
+MOTION DESIGN
+glitch transitions
+red warning overlays
+fragmented UI panels
+collapsing data streams
+corrupted AI outputs
+NARRATION
+
+“Right now, thousands of companies around the world are racing to deploy Artificial Intelligence across their organisations.
+
+To answer questions.
+Process documents.
+Accelerate operations.
+And automate decision-making at scale.
+
+But beneath the excitement lies a growing enterprise problem.
+
+Most AI systems today are unreliable in ways that are difficult to detect.
+
+They hallucinate facts.
+Retrieve outdated information.
+Misunderstand context.
+And quietly degrade over time in production.
+
+The danger is not simply that AI gets things wrong.
+
+The danger is that enterprises often do not realise it until after a customer is affected, a report is submitted, or a regulator starts asking questions.
+
+The models are powerful.
+The data exists.
+The infrastructure exists.
+
+What is missing is an intelligent system capable of continuously evaluating itself, improving itself, and governing itself safely in production.
+
+That system is AutoRAG Architect.”
+
+TRANSITION TO SCENE 2
+Visual Transition
+
+Broken systems freeze.
+
+All screens collapse inward.
+
+Darkness.
+
+A glowing neural core slowly appears.
+
+Pulse effect.
+
+Massive orchestration graph begins forming.
+
+AUDIO
+
+Deep cinematic bass rise.
+
+Transition from chaos → order.
+
+SCENE 2 — PLATFORM REVEAL
+Duration: 1 min 20 sec
+Goal: Reveal the autonomous architecture
+VISUAL DIRECTION
+HERO VISUAL
+
+Massive central orchestration core.
+
+Label:
+AUTO RAG ARCHITECT
+
+Around it:
+9 glowing AI agents orbit dynamically.
+
+Neural pathways connect all agents.
+
+SHOW AGENTS
+Ingestion Agent
+Query Rewriter
+Builder Agent
+Context Compressor
+Evaluator Agent
+Observer Agent
+Diagnoser Agent
+Improver Agent
+Deployer Agent
+MOTION DESIGN
+flowing orchestration lines
+conditional routing animations
+pulse synchronization
+holographic labels
+live graph movement
+NARRATION
+
+“AutoRAG Architect is a nine-agent autonomous enterprise AI platform built on LangGraph orchestration.
+
+Think of LangGraph as the intelligent conductor of an orchestra — coordinating specialised AI agents that continuously collaborate in real time.
+
+At the centre of the platform sits the orchestration core.
+
+This is the decision engine responsible for routing tasks, coordinating workflows, managing checkpoints, and controlling the entire autonomous loop.
+
+Around it, nine specialised agents operate continuously.
+
+The Ingestion Agent reads and structures enterprise knowledge.
+
+The Query Rewriter improves ambiguous questions before retrieval begins.
+
+The Builder Agent constructs retrieval pipelines dynamically.
+
+The Context Compressor optimises retrieved context for token efficiency.
+
+The Evaluator measures response quality and trustworthiness.
+
+The Observer monitors production behaviour continuously.
+
+The Diagnoser identifies root causes when failures occur.
+
+The Improver generates alternative pipeline configurations automatically.
+
+And the Deployer safely releases validated improvements into production.
+
+Nine autonomous agents.
+
+One continuously evolving intelligence system.
+
+Operating twenty-four hours a day, seven days a week.
+
+This is not a chatbot.
+
+This is an autonomous AI engineering platform.”
+
+TRANSITION TO SCENE 3
+Visual Transition
+
+Camera zooms into Ingestion Agent.
+
+Documents begin flowing into screen from every direction.
+
+PDFs.
+Word docs.
+APIs.
+Databases.
+
+AUDIO
+
+Digital processing sounds.
+Soft mechanical orchestration tones.
+
+SCENE 3 — INTELLIGENT INGESTION
+Duration: 1 min 30 sec
+Goal: Show knowledge engineering intelligence
+VISUAL DIRECTION
+SHOW
+
+Enterprise documents entering ingestion pipelines.
+
+Document classification overlays appear:
+
+HR Policy
+Financial Report
+Legal Contract
+Compliance Document
+THEN SHOW
+
+Documents splitting dynamically into semantic chunks.
+
+PII scanner highlights:
+
+names
+salary figures
+IDs
+health data
+MOTION DESIGN
+intelligent routing
+semantic segmentation
+vector generation animations
+glowing chunk relationships
+compliance overlays
+NARRATION
+
+“Every intelligent AI system begins with knowledge.
+
+And the quality of enterprise AI depends entirely on how intelligently that knowledge is structured.
+
+AutoRAG Architect supports multi-format ingestion across PDFs, Word documents, HTML pages, plain text files, APIs, and enterprise databases.
+
+The moment a document enters the platform, three autonomous processes begin immediately.
+
+First — classification.
+
+The system determines the nature of the content.
+
+Is it a narrative policy document?
+A financial report?
+A cross-referencing legal contract?
+
+That classification determines how the document will be processed downstream.
+
+Second — intelligent chunking.
+
+Instead of splitting text blindly by fixed size, the platform applies specialised chunking strategies based on document type.
+
+Narrative documents are segmented at natural semantic boundaries.
+
+Large reports preserve both section-level and paragraph-level structure simultaneously.
+
+Legal contracts use late chunking — where the entire document is understood before segmentation occurs — preserving long-range references and contextual meaning.
+
+Third — governance and privacy enforcement.
+
+Every document is scanned using Microsoft Presidio before storage.
+
+Names.
+National identifiers.
+Salary information.
+Health records.
+
+Sensitive information triggers mandatory review workflows before indexing can continue.
+
+The result is a structured, compliant, enterprise-grade knowledge foundation designed for high-trust retrieval.”
+
+TRANSITION TO SCENE 4
+Visual Transition
+
+Chunks transform into vectors.
+
+Neural semantic space emerges.
+
+User query appears:
+“What is the leave thing?”
+
+Query enters retrieval pipeline.
+
+AUDIO
+
+Neural pulse sounds.
+Semantic search effects.
+
+SCENE 4 — ADVANCED RETRIEVAL ENGINE
+Duration: 1 min 50 sec
+Goal: Demonstrate retrieval sophistication
+VISUAL DIRECTION
+SHOW RETRIEVAL FLOW
+
+Stage 1:
+Query rewriting
+
+↓
+
+Stage 2:
+HyDE generation
+
+↓
+
+Stage 3:
+Dense vector retrieval
+
+↓
+
+Stage 4:
+BM25 fusion
+
+↓
+
+Stage 5:
+Reranking
+
+↓
+
+Stage 6:
+Context compression
+
+MOTION DESIGN
+branching semantic paths
+similarity graphs
+ranking overlays
+vector distance fields
+evolving query text
+NARRATION
+
+“This is where AutoRAG Architect becomes fundamentally different from traditional enterprise search systems.
+
+Most AI systems retrieve information by matching keywords.
+
+AutoRAG Architect retrieves meaning.
+
+When a user submits a question — even if the wording is vague or incomplete — the platform launches a multi-stage retrieval intelligence pipeline.
+
+First, the Query Rewriter Agent transforms ambiguous input into clearer semantic intent.
+
+A vague query like ‘what is the leave thing’ becomes:
+
+‘Employee annual leave entitlement, duration, and eligibility conditions.’
+
+Better question.
+Better retrieval.
+
+Next comes HyDE — Hypothetical Document Embedding.
+
+The platform generates a hypothetical ideal answer internally, embeds that semantic representation, and searches for real enterprise content that most closely matches the meaning of that ideal response.
+
+This dramatically improves retrieval quality for complex financial, legal, and compliance-oriented questions.
+
+The platform then performs dense semantic retrieval using Qdrant vector search with HNSW indexing — retrieving content by meaning rather than exact phrasing.
+
+Simultaneously, BM25 keyword retrieval executes in parallel.
+
+Both retrieval streams are fused together using Reciprocal Rank Fusion.
+
+Finally, a cross-encoder reranker re-scores the top candidates and selects the highest-quality contextual evidence.
+
+Before generation occurs, the Context Compressor removes redundancy and optimises token efficiency.
+
+The result is retrieval that is precise, explainable, traceable, and enterprise-grade.”
+
+TRANSITION TO SCENE 5
+Visual Transition
+
+Retrieved documents flow into evaluation dashboard.
+
+Metrics appear.
+Scores animate live.
+
+Green and red trust indicators emerge.
+
+AUDIO
+
+Precision digital tones.
+Monitoring sounds.
+
+SCENE 5 — EVALUATION & TRUST ENGINE
+Duration: 1 min 40 sec
+VISUAL DIRECTION
+SHOW
+
+Unified Score dashboard.
+
+RAGAS metrics.
+
+Adversarial testing interface.
+
+Red deployment block warning.
+
+MOST IMPORTANT VISUAL
+
+Hallucinated response detected.
+
+DEPLOYMENT BLOCKED
+
+Large red cinematic overlay.
+
+NARRATION
+
+“Generating answers is not enough.
+
+Enterprise AI systems must continuously prove that those answers can be trusted.
+
+AutoRAG Architect evaluates every pipeline using a three-layer evaluation architecture.
+
+Layer one is the Unified Score.
+
+A single weighted score calculated from retrieval quality, answer quality, faithfulness, latency, and operational cost efficiency.
+
+Think of it as a health score for enterprise intelligence.
+
+Layer two uses RAGAS evaluation signals — measuring context precision, recall, faithfulness, and answer relevancy independently.
+
+These signals provide deeper diagnostic insight into pipeline behaviour.
+
+Layer three introduces adversarial testing.
+
+The platform automatically injects unanswerable questions into every evaluation cycle.
+
+Questions specifically designed to trigger hallucinations.
+
+If the system fabricates information even once — deployment is blocked immediately.
+
+No override exists.
+
+Additional hard gates enforce minimum faithfulness thresholds before any pipeline can reach production.
+
+This transforms evaluation from a manual review process into an autonomous governance framework.
+
+Enterprise AI that continuously measures its own trustworthiness.”
+
+TRANSITION TO SCENE 6
+Visual Transition
+
+Unified Score begins drifting downward.
+
+Observer Agent activates.
+
+Entire autonomous loop illuminates.
+
+AUDIO
+
+Slow rising tension.
+Autonomous system heartbeat.
+
+SCENE 6 — AUTONOMOUS SELF-IMPROVEMENT LOOP
+Duration: 3 minutes
+HERO SECTION
+VISUAL DIRECTION
+SHOW CLOSED LOOP
+
+Observer
+↓
+
+Diagnoser
+↓
+
+Improver
+↓
+
+Evaluator
+↓
+
+Deployer
+↓
+
+Production
+
+↓
+
+Observer again
+
+Continuous infinite loop.
+
+MOTION DESIGN
+autonomous orchestration
+evolving pipelines
+self-healing systems
+variant generation
+deployment promotion
+NARRATION
+
+“This is the capability that fundamentally defines AutoRAG Architect.
+
+Most AI systems are static.
+
+They are deployed once.
+They degrade silently.
+Engineers investigate manually.
+Fixes take days or weeks.
+
+AutoRAG Architect replaces that operational model entirely.
+
+The platform continuously monitors production behaviour through the Observer Agent.
+
+Every production interaction contributes to live evaluation telemetry.
+
+The moment score drift exceeds defined thresholds, the autonomous improvement cycle begins automatically.
+
+The Diagnoser Agent analyses the failure pattern and classifies the root cause.
+
+Was the problem retrieval quality?
+Context overflow?
+Hallucination?
+Latency degradation?
+Incomplete answers?
+
+Once the failure type is identified, the Improver Agent generates multiple alternative pipeline configurations automatically.
+
+Different chunking strategies.
+Different retrieval parameters.
+Different reranking behaviour.
+Different compression logic.
+
+Every generated variant is evaluated against benchmark datasets and adversarial test suites.
+
+MLflow tracks every experiment, every score delta, every improvement candidate.
+
+The best-performing pipeline is selected automatically.
+
+Then the governance layer activates.
+
+Low-risk optimisations can deploy autonomously.
+
+Medium-risk changes require human approval.
+
+High-risk changes — such as model replacement — require mandatory governance review.
+
+Once approved, the Deployer Agent releases the improved pipeline safely into production using blue-green deployment strategies with rollback protection.
+
+The platform does not simply detect problems.
+
+It diagnoses them.
+Improves itself.
+Validates its own fixes.
+And safely deploys optimisation automatically.
+
+This is not static enterprise AI.
+
+This is autonomous enterprise intelligence.”
+
+TRANSITION TO SCENE 7
+Visual Transition
+
+Improved pipeline promoted into production.
+
+Traffic shifts between environments.
+
+Infrastructure layers appear.
+
+SCENE 7 — DEPLOYMENT & RELIABILITY
+Duration: 1 min 20 sec
+VISUAL DIRECTION
+SHOW
+ECS Fargate clusters
+blue/green deployment
+traffic routing
+rollback animation
+CI/CD gates
+NARRATION
+
+“Enterprise AI systems must evolve continuously without compromising reliability.
+
+AutoRAG Architect deploys production pipelines using blue-green deployment architecture on AWS ECS Fargate.
+
+New pipeline versions launch alongside existing production environments.
+
+Both environments run simultaneously during controlled canary windows while the platform monitors error rates, latency, and infrastructure health in real time.
+
+If performance remains healthy, traffic transitions fully to the new version.
+
+If instability is detected, rollback occurs automatically in under sixty seconds.
+
+Every deployment passes through an eight-stage CI/CD governance pipeline — including security validation, integration testing, performance evaluation, and mandatory approval gates.
+
+The result is enterprise-scale AI deployment with zero downtime and autonomous recovery.”
+
+TRANSITION TO SCENE 8
+Visual Transition
+
+Security shield overlays emerge across architecture.
+
+Sensitive data streams encrypted.
+
+Audit timelines appear.
+
+SCENE 8 — SECURITY & GOVERNANCE
+Duration: 1 min 20 sec
+NARRATION
+
+“AutoRAG Architect is designed for industries where trust is mandatory.
+
+Banking.
+Insurance.
+Healthcare.
+Legal.
+Government.
+
+Security and governance are not additional modules layered on top of the platform.
+
+They are embedded directly into the architecture itself.
+
+Every action inside the system is recorded through immutable audit logging enforced at the database layer.
+
+Uploads.
+Deployments.
+Configuration changes.
+Approvals.
+Rollbacks.
+
+Every event is permanently traceable.
+
+Prompt injection protection validates AI outputs against strict schemas before downstream execution occurs.
+
+Human approval workflows are enforced programmatically for high-risk operations.
+
+And GDPR deletion executes atomically across all storage systems through a single governance API.
+
+Enterprise AI requires more than intelligence.
+
+It requires accountability.”
+
+TRANSITION TO SCENE 9
+Visual Transition
+
+Camera moves into monitoring command center.
+
+Live telemetry fills screen.
+
+SCENE 9 — OBSERVABILITY & OPERATIONS
+Duration: 1 minute
+NARRATION
+
+“Operating enterprise AI at scale requires complete visibility.
+
+AutoRAG Architect includes full-stack observability across infrastructure, orchestration, evaluation, and production behaviour.
+
+Structured logs stream into AWS CloudWatch.
+
+Distributed traces visualise every agent execution path using AWS X-Ray.
+
+Score drift alarms detect quality degradation before users notice failures.
+
+MLflow tracks every autonomous optimisation experiment.
+
+Sentry captures production exceptions with automatic PII scrubbing.
+
+Nothing inside the platform operates invisibly.
+
+This is not monitoring.
+
+This is an enterprise AI operations centre.”
+
+TRANSITION TO SCENE 10
+Visual Transition
+
+Monitoring dashboards morph into polished product UI.
+
+SCENE 10 — LIVE PRODUCT EXPERIENCE
+Duration: 50 sec
+VISUAL DIRECTION
+SHOW
+configurator wizard
+live ingestion
+evaluation dashboards
+approval workflows
+audit viewer
+pipeline tracking
+
+Fast cinematic UI flythrough.
+
+NARRATION
+
+“The platform experience is designed for operational simplicity.
+
+The Pipeline Configurator generates enterprise-ready YAML configurations through a guided six-question workflow.
+
+Live ingestion dashboards show document processing in real time.
+
+Evaluation consoles expose every trust metric and adversarial result.
+
+Governance dashboards display approval workflows, deployment history, and immutable audit trails.
+
+From initial document ingestion to fully governed production deployment, the platform operationalises enterprise AI at scale.”
+
+TRANSITION TO FINAL SCENE
+Visual Transition
+
+Camera pulls back slowly.
+
+Entire architecture visible.
+
+All agents active simultaneously.
+
+SCENE 11 — FINAL VISION ENDING
+Duration: 1 minute
+NARRATION
+
+“Step back and look at the complete system.
+
+Autonomous orchestration.
+Intelligent retrieval.
+Continuous evaluation.
+Self-improving pipelines.
+Enterprise governance.
+Production-grade reliability.
+
+Most companies will build AI tools.
+
+Tools that answer questions today and fail silently tomorrow.
+
+But the future of enterprise AI will belong to systems that continuously evaluate themselves, improve themselves, and evolve safely in production.
+
+Systems capable of scaling intelligence across the enterprise without constant human intervention.
+
+AutoRAG Architect is built for that future.
+
+Not simply AI that works.
+
+But AI that continuously learns, adapts, governs itself, and improves over time.
+
+This is autonomous enterprise intelligence.
+
+And it is ready now.”

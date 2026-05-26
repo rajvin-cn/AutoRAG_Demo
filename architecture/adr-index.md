@@ -1,0 +1,103 @@
+# AutoRAG Architect — ADR Index
+
+**Updated**: 26-May-2026 | All ADRs are final for Phase 1 (MVP by 26 June 2026)
+
+> Full ADR files: [.claude/adr/](../.claude/adr/)
+
+---
+
+## ADR-001 — LangGraph as Agent Orchestration Framework
+
+**File**: [.claude/adr/001-langgraph.md](../.claude/adr/001-langgraph.md)
+**Status**: ✅ Accepted
+**Decision**: Use LangGraph (not LangChain or raw task chains) for the 9-agent loop.
+**Why**: Explicit DAG with conditional edges, built-in `PostgresSaver` checkpointing, streaming support, and testable graph transitions. Raw task queues have no state persistence or conditional routing.
+**Constraints**:
+- All agent nodes must be `async def` and stateless — all state lives in `GraphState`
+- Retry logic must be explicit graph edges — no inline `try/except` retry loops inside nodes
+- Celery has been **removed** — Redis is used directly for async task dispatch to LangGraph workers
+
+---
+
+## ADR-002 — Supabase Vector (pgvector) Replaces Qdrant
+
+**File**: [.claude/adr/002-qdrant.md](../.claude/adr/002-qdrant.md)
+**Status**: ✅ Accepted
+**Decision**: Use Supabase Vector (pgvector) instead of Qdrant for vector storage.
+**Why**: Eliminates a separate managed service. pgvector runs inside Supabase PostgreSQL — same connection, same auth, same backup strategy. HNSW indexing matches Qdrant performance at this scale.
+**Constraints**:
+- Table naming frozen at `autorag_{pipeline_id}_{version}`
+- HNSW params: `m=16, ef_construct=200, ef_search=128`, Cosine metric
+- Embedding model: Gemini Embedding 2 (768-dim) — only approved model; model change requires a new table
+- Production tables are immutable — never mutate, always create versioned new table
+
+---
+
+## ADR-003 — AWS ECS Fargate for Container Hosting
+
+**File**: [.claude/adr/003-fargate.md](../.claude/adr/003-fargate.md)
+**Status**: ✅ Accepted
+**Decision**: Use ECS Fargate (serverless) instead of EC2 or Kubernetes for Phase 1.
+**Why**: No cluster management overhead. Scales to zero when idle. CodeDeploy Blue/Green support built-in. Kubernetes deferred to Phase 2+.
+**Constraints**:
+- No Kubernetes in Phase 1
+- Immutable SHA image tags only — no `latest` in ECS task definitions
+- All secrets via AWS Secrets Manager — never inline in task definition YAML
+- Blue/Green deploy orchestrated by Deployer Agent + AWS CodeDeploy
+
+---
+
+## ADR-004 — Unified Score as Deployment Quality Gate
+
+**File**: [.claude/adr/004-unified-score.md](../.claude/adr/004-unified-score.md)
+**Status**: ✅ Accepted
+**Decision**: All deployments gated on a weighted composite Unified Score.
+
+```
+Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
+        - (0.10 × Latency) - (0.05 × Cost)
+```
+
+| Score | Action |
+|-------|--------|
+| ≥ 0.85 | Auto deploy |
+| 0.70–0.84 | Human approval required (SendGrid + WhatsApp) |
+| < 0.70 | Hard block — Diagnoser + Improver loop triggered |
+| Faithfulness < 0.50 | Hard block regardless of total score — non-bypassable |
+
+**Constraints**:
+- Gate is non-bypassable — no API parameter, env flag, or emergency override can skip it
+- Enforced in three independent places: `GuardrailPipeline`, `EvaluationService`, `deploy.yml`
+- Adversarial gate (100% pass rate on 10 unanswerable questions) is a separate hard block
+
+---
+
+## ADR-005 — Supabase as Unified Data Platform
+
+**File**: [.claude/adr/005-supabase.md](../.claude/adr/005-supabase.md)
+**Status**: ✅ Accepted
+**Decision**: Supabase replaces AWS RDS PostgreSQL, Qdrant (vectors), and S3 (storage) as a single managed platform.
+**Why**: One dashboard, one SDK, one auth layer, one billing account. Eliminates 3 separate AWS services. Managed pgvector included. Storage (replaces S3) included.
+**Constraints**:
+- Supabase project is lead-managed (Mahesh / Bhavesh only)
+- Team members access via env-injected connection strings only — no direct dashboard access
+- Separate Supabase projects for `dev` and `production`
+- All migrations via Alembic — no schema changes via Supabase dashboard
+- `audit_log` table is INSERT-ONLY — no UPDATE or DELETE permitted, enforced by app layer
+
+---
+
+## Technology Change Log (v2.4 → v3.0)
+
+| Removed | Replaced By | Rationale |
+|---------|-------------|-----------|
+| Celery | LangGraph workers + Redis directly | Deterministic state machine; no separate broker needed |
+| AWS RDS PostgreSQL | Supabase PostgreSQL | Single managed platform (ADR-005) |
+| Amazon S3 | Supabase Storage | Unified with DB and vector store |
+| Qdrant | Supabase Vector (pgvector) | Unified with PostgreSQL (ADR-002) |
+| OpenAI / Claude / Ollama | Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 | Cost + performance for RAG workloads |
+| OpenAI Embeddings (1536-dim) | Gemini Embedding 2 (768-dim) | Production embedding standard |
+| Presidio (PII) | Custom PII Detection & Masking Functions | No external dependency; full control |
+| pnpm | npm workspaces | Simplified monorepo tooling |
+| SQS | Redis (task queue) | Redis already present; SQS overhead eliminated |
+| requirements.txt / requirements-dev.txt | pyproject.toml + uv.lock | Modern Python packaging (uv) |

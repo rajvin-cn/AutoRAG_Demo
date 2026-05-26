@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
 
 ---
 
@@ -45,7 +45,7 @@ frontend/
 An interactive control panel designed for administrators to orchestrate and configure pipelines:
 
 - **Chunking Strategy Configurator**: Drag-and-drop selector to set Chunk Sizes, overlap tokens, and choose between Semantic, Hierarchical, or Late Chunking.
-- **Embedding Model Configurator**: Selector for primary models (`text-embedding-3-large`) and fallbacks.
+- **Embedding Model Configurator**: Selector for primary models (`gemini-embedding-2`) and fallbacks.
 - **Unified Score Weight Slider**: Dynamic sliders allowing authorized admins to adjust weights for Retrieval, Quality, Faithfulness, Latency, and Cost.
 
 ### The Agent Observability Dashboard (`/dashboard`)
@@ -54,7 +54,7 @@ A live control center showing the 9-agent LangGraph execution flow:
 
 - **Interactive Node Map**: Real-time visual network representing the 9 agents. Nodes glow green when active, yellow when retrying, and red when blocked.
 - **Metrics Console**: Displays real-time charts plotting **Unified Score trends over time**, p95 latency graphs, and Sentry exception metrics.
-- **Ingestion Monitor**: Visual log showing Microsoft Presidio scanning statuses and document chunk relationships.
+- **Ingestion Monitor**: Visual log showing Custom PII Detection scanning statuses and document chunk relationships.
 
 ---
 

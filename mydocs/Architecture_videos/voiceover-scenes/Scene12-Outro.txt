@@ -1,0 +1,7 @@
+In the next presentation, we will focus on the product features and platform experience of AutoRAG Architect.
+<break time="1.0s"/>
+
+We will demonstrate the key workflows. enterprise capabilities. governance systems. and real-time operational dashboards. 
+<break time="1.0s"/>
+
+The session will showcase how the platform enables scalable. trusted. and production-ready enterprise AI deployment.

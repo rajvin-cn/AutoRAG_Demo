@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v2.4 ENGINEERING SYSTEM 🚀
+## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v2.4 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
 
 ---
 
@@ -972,7 +972,7 @@ class IngestionAgent:
     def __init__(
         self,
         s3_service: S3Service,
-        presidio_service: PresidioService,
+        Custom PII Functions_service: Custom PII FunctionsService,
         chunker_factory: ChunkerFactory,
         qdrant_service: QdrantService,
     ): ...
@@ -984,7 +984,7 @@ class IngestionAgent:
         """Unstructured/Docling → text + tables + metadata."""
 
     async def _mask_pii(self, text: str) -> tuple[str, int]:
-        """Presidio scan → masked text + entity count."""
+        """Custom PII scan → masked text + entity count."""
 
     def _route_chunking_strategy(self, doc: ParsedDocument) -> str:
         """Returns: semantic | hierarchical | late"""
@@ -1238,7 +1238,7 @@ backend/app/services/
     embedding_service.py
     reranker_service.py
     audit_service.py
-    presidio_service.py
+    Custom PII Functions_service.py
     approval_service.py
     mlflow_service.py
     cloudwatch_service.py
@@ -1956,7 +1956,7 @@ backend/
 │   │   ├── embedding_service.py
 │   │   ├── reranker_service.py
 │   │   ├── audit_service.py
-│   │   ├── presidio_service.py
+│   │   ├── Custom PII Functions_service.py
 │   │   ├── approval_service.py
 │   │   ├── mlflow_service.py
 │   │   ├── cloudwatch_service.py

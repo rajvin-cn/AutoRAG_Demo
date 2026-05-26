@@ -1,6 +1,6 @@
-# PLAN.md — AutoRAG Architect
+﻿# PLAN.md — AutoRAG Architect
 
-**Version**: v2.4 | **Status**: SOT Aligned | **Updated**: 17-May-2026 (IST)
+**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 17-May-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar | **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **Rollout Start**: 18-May-2026 | **Target Launch**: 05-Jul-2026
@@ -22,7 +22,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 | Pillar             | Outcome                                                                                                |
 | ------------------ | ------------------------------------------------------------------------------------------------------ |
-| **Trust & Safety** | Microsoft Presidio PII scanning; adversarial unanswerable test suites; `Faithfulness < 0.5` hard block |
+| **Trust & Safety** | Custom PII Detection & Masking; adversarial unanswerable test suites; `Faithfulness < 0.5` hard block |
 | **Correctness**    | Hybrid dense/keyword retrieval; RAGAS metrics; MRR and context precision tracking                      |
 | **Operability**    | ECS Fargate dashboards; Sentry triggers; automated ALB target group rollback                           |
 | **Reach**          | Next.js 14 Dashboard & Configurator; VS Code Productivity Extension                                    |
@@ -35,13 +35,13 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 | Team    | Lead                    | Focus Area                                                                                    |
 | ------- | ----------------------- | --------------------------------------------------------------------------------------------- |
-| Team 1  | Ashish Singh            | VPC infrastructure, ECS Fargate cluster, IAM execution roles, SQS/Celery worker orchestration |
+| Team 1  | Ashish Singh            | VPC infrastructure, ECS Fargate cluster, IAM execution roles, Redis worker orchestration       |
 | Team 2  | TBD                     | 3-Layer Evaluator (Unified Score, RAGAS, Adversarial)                                         |
 | Team 3  | TBD                     | Query Rewriter, Improver support                                                              |
 | Team 4  | Dandothkar Manik Prabhu | LangGraph state machine, typed state transitions, PostgreSQL checkpointing                    |
 | Team 5  | Vikash Kumar            | Document ingestion pipeline, Builder agent                                                    |
-| Team 6  | Sohail Sheikh           | Qdrant collection isolation, hybrid retrieval                                                 |
-| Team 7  | Santosh V               | Microsoft Presidio masking, document parsing (Unstructured/Docling)                           |
+| Team 6  | Sohail Sheikh           | Supabase Vector table isolation, hybrid retrieval                                                 |
+| Team 7  | Santosh V               | Custom PII Detection & Masking, document parsing (Unstructured/Docling)                           |
 | Team 8  | Gopinadh Bapatla        | Hierarchical chunking, Cohere reranker, Compressor agent                                      |
 | Team 9  | Saurabh Kumar           | Next.js 14 Dashboard & Configurator UI, real-time agent maps, latency charts                  |
 | Team 10 | Mahesh Kumar            | Platform coordination, deployment quality gates, immutable audit log                          |
@@ -67,7 +67,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 ### Phase A — Core MVP & Evaluation Runtime (Weeks 1–3: 18-May to 07-Jun)
 
-**Goal:** Backend API shell operational; Presidio PII scanning active; semantic/hierarchical chunking and Cohere reranking working; 3-Layer Evaluator returning `Unified Score >= 0.85` deploy gate.
+**Goal:** Backend API shell operational; Custom PII scanning active; semantic/hierarchical chunking and Cohere reranking working; 3-Layer Evaluator returning `Unified Score >= 0.85` deploy gate.
 
 ---
 
@@ -77,7 +77,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 - [ ] Python 3.11 with `uv`; pre-commit hooks (`ruff` + `mypy` + `prettier`) installed and green
 - [ ] VS Code workspace configured: `.vscode/extensions.json`, `settings.json`
 - [ ] Empty CI lint pipeline running in GitHub Actions (`lint.yml`)
-- [ ] `docker-compose.yml` verified: PostgreSQL, Qdrant, Redis containers healthy
+- [ ] `docker-compose.yml` verified: PostgreSQL, Supabase Vector (pgvector), Redis containers healthy
 
 **Exit Gate:** FastAPI backend, Next.js UI, and VS Code extension scaffolded; CI checks green on all linters.
 
@@ -97,29 +97,29 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 ---
 
-#### A3 — Document Ingestion & Presidio Security — F1 (Week 2)
+#### A3 — Document Ingestion & Custom PII Functions Security — F1 (Week 2)
 
 - [ ] PDF and document parser integration: Unstructured / Docling
-- [ ] Microsoft Presidio PII scanning active — masks SSN, credit cards, API keys
+- [ ] Custom PII Detection & Masking active — masks SSN, credit cards, API keys
 - [ ] Ingestion fail-safe: auto-pause if unmasked PII detected post-scan
 - [ ] Raw docs stored in S3 bucket: `autorag-{env}-ingestion-docs`
-- [ ] Presidio scrub confirmed before any data reaches Qdrant or LangGraph state
+- [ ] Custom PII scrub confirmed before any data reaches Supabase Vector (pgvector) or LangGraph state
 
-**Exit Gate:** Raw PDF → Presidio masking → S3 storage pipeline verified end-to-end.
+**Exit Gate:** Raw PDF → Custom PII masking → S3 storage pipeline verified end-to-end.
 
 ---
 
 #### A4 — Retrieval Indexing & Rerankers — F2 (Weeks 2–3)
 
 - [ ] Chunking strategies implemented: Semantic, Hierarchical (1024 parent / 128 child), Late chunking
-- [ ] Qdrant collection isolation: `autorag_{pipeline_id}_{version}` — one collection per pipeline version
-- [ ] OpenAI text-embedding-3-large (1536d) embeddings; batch size 64
+- [ ] Supabase Vector table isolation: `autorag_{pipeline_id}_{version}` — one collection per pipeline version
+- [ ] Gemini Embedding 2 embeddings; batch size 64
 - [ ] HNSW index config: `m=16, ef_construct=200, ef_search=128`, Cosine metric
-- [ ] Qdrant payload fields: `chunk_id`, `source_doc_id`, `page_number`, `chunk_strategy`, `source_uri`
+- [ ] Supabase Vector row fields: `chunk_id`, `source_doc_id`, `page_number`, `chunk_strategy`, `source_uri`
 - [ ] Dense vector retrieval + BM25 keyword hybrid search implemented
 - [ ] Cohere Rerank API integration (fallback: local BGE-Reranker); top_k: 20
 
-**Exit Gate:** Documents chunked, indexed in isolated Qdrant collections, retrieved with hybrid reranking active.
+**Exit Gate:** Documents chunked, indexed in isolated Supabase Vector tables, retrieved with hybrid reranking active.
 
 ---
 
@@ -138,13 +138,13 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 ### Phase B — LangGraph Orchestration & Config (Weeks 4–5: 08-Jun to 21-Jun)
 
-**Goal:** Migrate Celery task chains to LangGraph deterministic state machine with PostgreSQL checkpoint persistence; Next.js Configurator wizard live; Diagnoser/Improver self-improvement loop operational.
+**Goal:** Implement LangGraph deterministic state machine with Redis-backed worker dispatch and PostgreSQL checkpoint persistence; Next.js Configurator wizard live; Diagnoser/Improver self-improvement loop operational.
 
 ---
 
 #### B1 — LangGraph Orchestration (Week 4)
 
-- [ ] Convert sequential Celery task chains into LangGraph state nodes (one file per agent in `app/graph/nodes/`)
+- [ ] Implement 9-agent LangGraph state nodes (one file per agent in `app/graph/nodes/`) with Redis-backed worker dispatch
 - [ ] `GraphState` Pydantic model typed and versioned — all 9 agents read/write only via `GraphState`
 - [ ] Conditional graph edges defined explicitly in `app/graph/workflow.py` — no implicit next-step logic in nodes
 - [ ] Explicit retry transitions modeled as graph edges — no inline retry loops inside node functions
@@ -200,12 +200,12 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 #### C2 — AWS ECS Production Promotion (Weeks 6–7)
 
-- [ ] Terraform final apply: VPC, RDS PostgreSQL, Qdrant NLB, ECS Fargate clusters, ALB, ECR
+- [ ] Terraform final apply: VPC, Supabase connection config, ECS Fargate clusters, ALB, ECR, Secrets Manager
 - [ ] AWS Secrets Manager keys wired to ECS task environment — no secrets in task definition YAML
 - [ ] ECR images tagged with immutable SHA — no `latest` tags in any task definition
 - [ ] ALB target groups: Blue/Green active/passive listener routing rules configured
 - [ ] Deployer Agent: automated rollback if `error_rate > 1%` or `p95 > 3s` within 10-minute canary window
-- [ ] CloudWatch dashboards: ECS task health, PostgreSQL pool, Qdrant memory, cost metrics
+- [ ] CloudWatch dashboards: ECS task health, PostgreSQL pool, Supabase Vector usage, cost metrics
 - [ ] AutoRAG v1.0.0 tagged in git and deployed to production ECS cluster
 
 **Exit Gate:** AutoRAG live in AWS production; zero-downtime Blue/Green promotion validated; `Unified Score >= 0.85` confirmed on production golden dataset.
@@ -229,8 +229,8 @@ A1 (Monorepo) ──► A2 (API + Schema) ──► A3 (Ingestion + PII) ──�
 
 **Hard sequencing constraints:**
 
-1. Presidio ingestion + S3 storage (A3) must be operational before Qdrant indexing (A4) begins.
-2. Qdrant collection isolation `autorag_{pipeline_id}_{version}` must be verified before building hyperparameter variants (B3).
+1. Custom PII Functions ingestion + Supabase Storage (A3) must be operational before Supabase Vector indexing (A4) begins.
+2. Supabase Vector table isolation `autorag_{pipeline_id}_{version}` must be verified before building hyperparameter variants (B3).
 3. `Unified Score >= 0.85` (A5) must pass before any ECS production deployment (C2).
 4. ALB listener weight rules (C2) must be configured before enabling automated rollbacks.
 5. LangGraph `GraphState` schema (B1) must be locked before Diagnoser/Improver agents are implemented (B3).
@@ -242,10 +242,10 @@ A1 (Monorepo) ──► A2 (API + Schema) ──► A3 (Ingestion + PII) ──�
 | Risk                                                          | Severity | Mitigation                                                                                                |
 | ------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------- |
 | Synthetic evaluation bias — golden dataset not representative | High     | Sample production-like query suites; calibrate Unified Score correlation against human judgment `>= 0.85` |
-| Out-of-bounds LLM cost growth                                 | Medium   | Per-workspace token budgets; local Ollama fallback as last resort                                         |
+| Out-of-bounds LLM cost growth                                 | Medium   | Per-workspace token budgets; Gemini 3.5 fallback as last resort                                         |
 | Agent retry state corruption in LangGraph                     | High     | Strict typed `GraphState` via Pydantic; retries as explicit graph edges — never inline                    |
-| Qdrant collection dimension mismatch on embedding update      | High     | Mandate new versioned collection for any embedding model change; never mutate in production               |
-| PII leakage into LangGraph checkpoints or Sentry traces       | Critical | Presidio scan before state write; Sentry custom scrubbing rules active in C1                              |
+| Supabase Vector table dimension mismatch on embedding update      | High     | Mandate new versioned table for any embedding model change; never mutate in production               |
+| PII leakage into LangGraph checkpoints or Sentry traces       | Critical | Custom PII scan before state write; Sentry custom scrubbing rules active in C1                              |
 | ECS rollback failure during canary window                     | High     | Validate ALB weight swap automation in staging before production promotion                                |
 | Adversarial benchmark gaming by model updates                 | Medium   | Benchmark set is sealed and human-reviewed; not auto-generated                                            |
 
@@ -255,7 +255,7 @@ A1 (Monorepo) ──► A2 (API + Schema) ──► A3 (Ingestion + PII) ──�
 
 A feature is MVP-complete when ALL of the following are true:
 
-- [ ] Ingestion pipeline parses PDFs, masks PII via Presidio, and indexes chunks into Qdrant
+- [ ] Ingestion pipeline parses PDFs, masks PII via Custom PII Functions, and indexes chunks into Supabase Vector (pgvector)
 - [ ] 9-agent LangGraph orchestration executes queries and outputs real-time streams to the Dashboard
 - [ ] 3-Layer Evaluator returns `Unified Score >= 0.85` and blocks deploys below threshold
 - [ ] Next.js Dashboard displays live agent statuses, latency metrics, score trends, and configuration controls
@@ -269,9 +269,9 @@ A feature is MVP-complete when ALL of the following are true:
 
 | Agent               | Primary Team | Secondary Support | Notes                                    |
 | ------------------- | ------------ | ----------------- | ---------------------------------------- |
-| **Ingestion**       | Team 7       | Team 5            | F1 — Presidio + Unstructured/Docling     |
+| **Ingestion**       | Team 7       | Team 5            | F1 — Custom PII Functions + Unstructured/Docling     |
 | **Query Rewriter**  | Team 3       | Team 4            | LangGraph node                           |
-| **Builder**         | Team 5       | Team 6            | Qdrant collection setup + embedding      |
+| **Builder**         | Team 5       | Team 6            | Supabase Vector table setup + embedding      |
 | **Compressor**      | Team 8       | Team 3            | Context compression to token budget      |
 | **Evaluator**       | Team 2       | Team 10           | F3 — Unified Score + RAGAS + Adversarial |
 | **Observer**        | Team 10      | Team 1            | Production drift monitoring              |
@@ -304,7 +304,7 @@ The following are explicitly deferred to future phases. Do not implement or desi
 
 - Multi-region AWS deployment (single-region ap-south-1 for Phase 1)
 - Kubernetes / EKS migration (ECS Fargate only — see [adr/003-fargate.md](adr/003-fargate.md))
-- Fine-tuned or custom embedding models (OpenAI text-embedding-3-large only)
+- Fine-tuned or custom embedding models (Gemini Embedding 2 only)
 - Multi-cloud failover (AWS-native only in Phase 1)
 - Real-time collaborative pipeline editing (single-user configurator)
 - Autonomous IAM policy mutation by agents
@@ -331,7 +331,7 @@ The following are explicitly deferred to future phases. Do not implement or desi
 
 | Date       | Note                                                                                                                                                                                                  |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-05-16 | Initial PLAN.md created — aligned with PRD v2.4 + CLAUDE.md                                                                                                                                           |
+| 2026-05-16 | Initial PLAN.md created — aligned with PRD v3.0 + CLAUDE.md                                                                                                                                           |
 | 2026-05-16 | Initial PLAN_PHASE.md created — detailed phase checklists and exit gates                                                                                                                              |
 | 2026-05-17 | Merged PLAN.md + PLAN_PHASE.md into single canonical document                                                                                                                                         |
 | 2026-05-17 | Added Out of Scope section, Success Metrics table, normalized threshold formatting to inline code, fixed TBD team leads, moved workflow detail to docs/engineering-workflow.md, PLAN_PHASE.md retired |
