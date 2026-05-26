@@ -49,7 +49,7 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 |---------|------|------|------|--------------|------------|--------|
 | P1-1 | Team 10 | Mahesh Kumar | Monorepo directories scaffold | Directory tree, `.gitignore` | — | ✅ |
 | P1-2 | Team 10 | Mahesh Kumar | npm workspaces + Turborepo baseline | `package.json` (workspaces), `turbo.json` | P1-1 | ✅ |
-| P1-3 | Team 1 | Ashish Singh | Docker Compose (PostgreSQL + Redis (local dev stack)) | `docker-compose.yml`, container health | P1-1 | ✅ |
+| P1-3 | Team 1 | Ashish Singh | Docker Compose (7-service local stack: PostgreSQL, Redis, redis-exporter, backend, frontend, Prometheus, Grafana) | `docker-compose.yml`, container health checks, observability stack | P1-1 | ✅ |
 | P1-4 | Team 10 | Mahesh Kumar | Dev setup scripts + `.env.example` | `dev-setup.ps1`, `dev-setup.sh`, `.env.example` | P1-1 | ✅ |
 | P1-5 | Team 10 | Mahesh Kumar | Ruff + mypy + Prettier + pre-commit | `.pre-commit-config.yaml`, `pyproject.toml` lint config | P1-1 | ✅ |
 | P1-6 | Team 10 | Mahesh Kumar | README quickstart | `README.md` | P1-1 | ✅ |
@@ -82,7 +82,7 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 | P3-2 | Team 1 | Ashish Singh | Alembic migrations connectivity bootstrap | 🔴 Critical | `alembic.ini`, `env.py`, initial migration, DB connection test | P3-1 | ❌ |
 | P3-3 | Team 5 | Vikash Kumar | Core SQL tables: `pipelines`, `pipeline_runs`, `evaluations`, `deployments` | 🔴 Critical | Alembic migration, SQLAlchemy models, Pydantic schemas | P3-2 | ❌ |
 | P3-4 | Team 10 | Mahesh Kumar | `audit_log` table — INSERT ONLY constraint | 🔴 Critical | Alembic migration, DB-level trigger, INSERT-only test | P3-2 | ❌ |
-| P3-5 | Team 5 + Team 7 | Vikash Kumar + Santosh V | Document parser (Unstructured / Docling) → S3 | 🔴 Critical | Parser service, S3 upload, integration test | P3-3 | ❌ |
+| P3-5 | Team 5 + Team 7 | Vikash Kumar + Santosh V | Document parser (Unstructured / Docling) → Supabase Storage | 🔴 Critical | Parser service, Supabase Storage upload, integration test | P3-3 | ❌ |
 | P3-6 | Team 7 | Santosh V | Custom PII Detection & Masking on document streams | 🔴 Critical | Custom PII pipeline, mask types config, scan test | P3-5 | ❌ |
 
 **Phase P3 Owner Summary:** Team 1 (Alembic), Team 5 (schemas + parsers), Team 7 (PII masking), Team 10 (FastAPI shell + audit log). BLK-001 blocks P3-3/P3-4/P3-5.
@@ -187,10 +187,10 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 
 | Task ID | Phase | Task | Priority | Status | Notes |
 |---------|-------|------|----------|--------|-------|
-| P1-3 | P1 | Docker Compose (PostgreSQL + Redis (local dev stack)) | — | ✅ | Complete |
+| P1-3 | P1 | Docker Compose (7-service local stack: PostgreSQL, Redis, redis-exporter, backend, frontend, Prometheus, Grafana) | — | ✅ | Complete |
 | P2-1 | P2 | Terraform modules layout | — | ✅ | Complete |
 | P2-2 | P2 | S3 remote state + DynamoDB locks | — | ✅ | Complete |
-| P2-3 | P2 | VPC, RDS, S3, IAM | — | ✅ | Complete |
+| P2-3 | P2 | VPC, ECS, ECR, ALB, IAM (Supabase replaces RDS + S3) | — | ✅ | Complete |
 | P2-4 | P2 | Redis queue + ElastiCache | — | ✅ | Complete |
 | P2-5 | P2 | ECS Fargate cluster + ALB | — | ✅ | Complete |
 | P2-6 | P2 | WAF + SSL | — | ✅ | Complete |
@@ -259,7 +259,7 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 | Task ID | Phase | Task | Priority | Status | Notes |
 |---------|-------|------|----------|--------|-------|
 | P3-3 | P3 | Core SQL tables (pipelines, pipeline_runs, evaluations, deployments) | 🔴 Critical | ❌ | Blocked by BLK-001 (P3-2 not merged) |
-| P3-5 | P3 | Document parser → S3 | 🔴 Critical | ❌ | Co-owned with Team 7; blocked by BLK-001 |
+| P3-5 | P3 | Document parser → Supabase Storage | 🔴 Critical | ❌ | Co-owned with Team 7; blocked by BLK-001 |
 | P4-3 | P4 | Gemini Embedding 2 batch processor | 🟠 High | ❌ | Blocked by BLK-003 (PII Masking not active) |
 
 **Team 5 Immediate Priority:** Prepare schema migration (P3-3) — can draft while waiting on P3-2. Begin document parser (P3-5) in parallel with Team 7.
@@ -288,7 +288,7 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 
 | Task ID | Phase | Task | Priority | Status | Notes |
 |---------|-------|------|----------|--------|-------|
-| P3-5 | P3 | Document parser → S3 (support role) | 🔴 Critical | ❌ | Co-owned with Team 5; blocked by BLK-001 |
+| P3-5 | P3 | Document parser → Supabase Storage (support role) | 🔴 Critical | ❌ | Co-owned with Team 5; blocked by BLK-001 |
 | P3-6 | P3 | Custom PII scanning on document streams | 🔴 Critical | ❌ | Blocked by P3-5; this is BLK-003 |
 
 **Team 7 Immediate Priority:** P3-6 Custom PII Functions — resolving BLK-003 unblocks embeddings (P4-3) and all LLM calls. Work with Team 5 to complete P3-5 first.
@@ -326,7 +326,7 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 
 ---
 
-### Team 10 — Platform Lead: Mahesh Kumar
+### Team 10 — Platform Leads: Mahesh Kumar · Bhavesh Patel · Vikas Kumar
 
 **Scope:** Platform coordination, audit log, deploy gate, Sentry, load test, observability
 **Current Active Phases:** P3-4, P5-4, P10-2, P10-3, P10-4, P10-5
@@ -343,7 +343,7 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 | P5-4 | P5 | Deploy eligibility gate | 🟠 High | ❌ | BLK-005 — gate not yet implemented |
 | P10-2 | P10 | Blue-Green ALB + auto-rollback | 🟡 Medium | ❌ | Co-owned with Team 1; Weeks 5–7 |
 | P10-3 | P10 | Sentry scrubbing + load test | 🟡 Medium | ❌ | Weeks 5–7 |
-| P10-4 | P10 | OpenTelemetry + CloudWatch + SNS | 🟡 Medium | ❌ | Weeks 5–7 |
+| P10-4 | P10 | Prometheus metrics + Grafana dashboards + SNS alerting | 🟡 Medium | ❌ | Weeks 5–7 |
 | P10-5 | P10 | Cost monitoring dashboard | 🟡 Medium | ❌ | Co-owned with Team 1; Weeks 5–7 |
 
 **Team 10 Immediate Priority:** Unblock P3-4 by tracking P3-2 (BLK-001 with Team 1). Prepare P5-4 gate implementation (BLK-005).
@@ -431,7 +431,7 @@ Which team implements each of the 14 REST endpoints:
 
 | Week | Active Teams | Phases | Key Deliverables | Critical Gate |
 |------|-------------|--------|------------------|---------------|
-| **Week 0** (Complete) | 1, 10 | P1, P2, P3-1, P7-1 | Monorepo, Terraform, Docker Compose, FastAPI shell, Next.js dark shell | All ✅ |
+| **Week 0** (Complete) | 1, 10 | P1, P2, P3-1, P7-1 | Monorepo, Terraform, Docker Compose (7-service stack + Prometheus/Grafana), FastAPI shell, Next.js dark shell | All ✅ |
 | **Week 1** | 1, 5, 6, 7, 8, 10 | P3 + P4-1/P4-2 (parallel) | Alembic (BLK-001 resolution), core schemas, audit log, Custom PII Functions, parsers; Supabase Vector client + chunking start | P3-2 must merge — blocks everything |
 | **Week 2** | 2, 5, 6, 8, 9, 10 | P4 (complete) + P5 | Embeddings, hybrid search, reranking; Unified Score + RAGAS + Adversarial gate; Configurator start | P5-4 gate — BLK-005 resolution |
 | **Week 3** | 3, 4 | P6 + P8 | LangGraph state machine + checkpointing; Diagnoser + Improver; MLflow logging | P6-1 `GraphState` lock — BLK-004 resolution |

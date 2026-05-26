@@ -199,7 +199,7 @@ All three must be implemented as **explicit LangGraph graph edges** — not if/e
 | Team 7 | Santosh V | Custom PII Detection & Masking Functions PII masking, document parsing support | P3 |
 | Team 8 | Gopinadh Bapatla | Cohere reranking, hierarchical chunking, BGE fallback | P4 |
 | Team 9 | Saurabh Kumar | Next.js dashboard, Configurator wizard, SendGrid, Twilio | P7, P9 |
-| Team 10 | Mahesh Kumar | Audit log, deploy gate, Blue/Green ALB, Sentry, load testing | P3, P10 |
+| Team 10 | Mahesh Kumar · Bhavesh Patel · Vikas Kumar | Audit log, deploy gate, Blue/Green ALB, Sentry, load testing | P3, P10 |
 
 ### API Endpoint Ownership
 
@@ -322,71 +322,69 @@ git clone <YOUR_REPO_URL>
 cd PROJECT-6-AutoRAG-Architect
 ```
 
-### Step 2 — Configure Environment Variables
+### Step 2 — Get Your `.env` File
+
+Ask your lead (Mahesh / Bhavesh) for the pre-filled `.env` file. Place it at the **project root**:
 
 ```bash
-cp backend/.env.example backend/.env
-# Open backend/.env and fill in your API keys
+# .env goes at the project root — NOT inside backend/
+# Never create your own .env — ask your lead for it
 ```
 
-Minimum required keys:
-```env
-GEMINI_API_KEY=...
-KIMI_API_KEY=...
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/autorag
-REDIS_URL=redis://localhost:6379
-SUPABASE_URL=https://your-project.supabase.co
-```
+> **Never commit `.env` — it is blocked by `.gitignore`. Never create your own Supabase or LLM accounts.**
 
-> **Never commit `.env` files. They are blocked by `.gitignore`.**
-
-### Step 3 — Start Infrastructure
+### Step 3 — Start All Local Services (7 services)
 
 ```bash
 docker compose up -d
-docker compose ps      # postgres and redis should show "running (healthy)"
-# Note: Supabase Vector is cloud-hosted — connect via SUPABASE_URL in .env
+docker compose ps      # all 7 services should show "healthy" or "running"
 ```
 
-| Service | URL |
-|---------|-----|
-| Supabase Dashboard | https://app.supabase.com (Supabase dashboard) |
-| PostgreSQL | port 5432 |
-| Redis | port 6379 |
+| Service | URL | Notes |
+|---------|-----|-------|
+| Next.js Dashboard | http://localhost:3000 | Frontend UI |
+| FastAPI Swagger | http://localhost:8000/docs | Interactive API docs |
+| FastAPI Health | http://localhost:8000/health | Returns `{"status":"ok"}` |
+| Prometheus | http://localhost:9090 | Metrics query UI |
+| Grafana | http://localhost:3001 | Dashboards (admin / `GRAFANA_PASSWORD`) |
+| Supabase Dashboard | https://app.supabase.com | Cloud — connect via `SUPABASE_URL` in `.env` |
 
-### Step 4 — Install Backend Dependencies (via UV)
+> **First run takes 3–5 minutes** (downloads images, builds backend + frontend). Subsequent runs take 10–30 seconds.
+
+### Step 4 — Run Database Migrations
 
 ```bash
-cd backend && uv sync --all-groups
-cd backend && uv run alembic upgrade head
+docker compose exec backend alembic upgrade head
 ```
 
-### Step 5 — Start the Backend
+This creates all 9 tables, indexes, and the `audit_log` INSERT-ONLY trigger.
+
+### Step 5 — (Optional) Run Backend Outside Docker for IDE Debugging
 
 ```bash
+cd backend && uv sync --all-groups        # install deps
 cd backend && uv run uvicorn app.main:app --reload
 ```
 
-| URL | Purpose |
-|-----|---------|
-| http://localhost:8000/docs | Swagger UI |
-| http://localhost:8000/health | Health check |
+Only use this if you need IDE breakpoints. Normally everything runs inside Docker (Step 3).
 
-### Step 6 — Install Frontend & Start
+### Step 6 — (Optional) Run Frontend Outside Docker
 
 ```bash
 npm install                              # installs all workspaces
-npm run dev --workspace=frontend         # starts Next.js
+npm run dev --workspace=frontend         # starts Next.js on port 3000
 ```
 
-http://localhost:3000 → Dashboard
+Only use this if you need fast hot-reload during active frontend development.
 
 ### Step 7 — Verify Everything Works
 
 - [ ] http://localhost:3000 — Dashboard loads
 - [ ] http://localhost:8000/health — returns `200 OK`
-- [ ] http://localhost:8000/docs — Swagger UI loads
-- [ ] https://app.supabase.com (Supabase dashboard) — Supabase Dashboard visible
+- [ ] http://localhost:8000/docs — Swagger UI loads with 14 endpoints
+- [ ] http://localhost:9090 — Prometheus targets page shows backends as `UP`
+- [ ] http://localhost:3001 — Grafana System Overview dashboard loads
+- [ ] https://app.supabase.com — Supabase Dashboard visible (cloud)
 
 ### Alternative: Automated Setup Script
 
@@ -414,23 +412,33 @@ bash scripts/dev-setup.sh       # Linux / Mac
 ### Individual Commands
 
 ```bash
-# Backend (always use uv run)
-cd backend && uv run ruff check app         # lint
-cd backend && uv run ruff check --fix .     # lint + auto-fix
-cd backend && uv run mypy app               # type check
-cd backend && uv run pytest -q              # run tests
+# Backend (always use uv run — never bare python/pip)
+cd backend && uv run ruff check app              # lint
+cd backend && uv run ruff check --fix .          # lint + auto-fix
+cd backend && uv run mypy app                    # type check
+cd backend && uv run pytest -q                   # run tests
 
 # Frontend
 npm run lint --workspace=frontend
 npm run format --workspace=frontend
 npm run typecheck --workspace=frontend
 
-# Infrastructure
-docker compose up -d
-docker compose ps
-docker compose down
-cd backend && alembic upgrade head
-cd backend && alembic revision --autogenerate -m "description"
+# Docker — local dev stack
+docker compose up -d                             # start all 7 services
+docker compose ps                                # check status
+docker compose logs -f backend                   # stream backend logs
+docker compose down                              # stop (keeps data)
+docker compose down -v                           # stop + delete all data
+
+# Alembic migrations (run inside the running container)
+docker compose exec backend alembic upgrade head
+docker compose exec backend alembic downgrade base
+docker compose exec backend alembic revision --autogenerate -m "description"
+
+# Rebuild after changing pyproject.toml or package.json
+docker compose build backend
+docker compose build frontend
+docker compose up -d --build backend             # rebuild + restart in one command
 ```
 
 ---
@@ -623,19 +631,28 @@ backend/
 ├── app/
 │   ├── api/            ← REST route handlers (thin — parse + return only)
 │   ├── core/           ← Config, settings, startup validation
-│   ├── db/             ← Database connection, session management
+│   ├── db/             ← Async engine, session factory (get_db dependency)
 │   ├── graph/          ← LangGraph DAG (state.py + workflow.py)
-│   ├── models/         ← SQLAlchemy ORM models
+│   ├── models/         ← SQLAlchemy ORM models (9 tables, UUID v7 PKs)
+│   ├── repositories/   ← Database access layer (org-scoped queries)
 │   └── services/       ← Business logic (routes call services)
+│
+├── migrations/
+│   ├── env.py               ← Async Alembic config
+│   └── versions/
+│       ├── 0001_base.py     ← pgvector + pgcrypto extensions
+│       ├── 0002_core_schema.py  ← All 9 tables
+│       ├── 0003_indexes.py  ← Secondary + GIN indexes
+│       └── 0004_audit_log_trigger.py  ← INSERT-ONLY trigger
 │
 ├── tests/
 │   └── fixtures/
 │       └── adversarial_qa.json  ← 10 sealed unanswerable questions
 │
-├── requirements.txt         ← Runtime: fastapi, uvicorn
-├── requirements-dev.txt     ← Dev: ruff, mypy, pytest, pytest-asyncio, httpx
-├── pyproject.toml           ← ruff + mypy config
-└── Dockerfile               ← Multi-stage production container
+├── pyproject.toml           ← All deps (runtime + dev) + ruff + mypy config
+├── uv.lock                  ← Exact locked versions (never edit manually)
+├── alembic.ini              ← Alembic configuration
+└── Dockerfile               ← Multi-stage build: deps (uv) → final (slim)
 ```
 
 **Layer rule** (non-negotiable — Rule 00 + Rule 10):

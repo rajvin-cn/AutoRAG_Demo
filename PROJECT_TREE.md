@@ -38,7 +38,8 @@ PROJECT-6-AutoRAG-Architect/          ← repo root
 ├── ONBOARDING.md                     ← NEW JOINER START HERE — reading order + Day 1 setup
 ├── PROJECT_TREE.md                   ← This file — map of every folder and file
 ├── Makefile                          ← Shortcuts: make lint / test / format / setup / sync-check
-├── docker-compose.yml                ← Local dev: starts PostgreSQL (local mirror) + Redis
+├── docker-compose.yml                ← Local dev: 7 services — PostgreSQL, Redis, redis-exporter,
+│                                        backend (hot-reload), frontend, Prometheus, Grafana
 ├── package.json                      ← npm workspace root (frontend + vscode-extension)
 ├── turbo.json                        ← Turborepo: parallel builds/lints across workspaces
 ├── .prettierrc                       ← Shared formatting rules for all TS/JS/JSON/MD files
@@ -57,7 +58,7 @@ PROJECT-6-AutoRAG-Architect/          ← repo root
 | `ONBOARDING.md` | Update when reading order or Day 1 steps change |
 | `PROJECT_TREE.md` | Update whenever new folders or files are added |
 | `Makefile` | Add targets when new developer commands are needed |
-| `docker-compose.yml` | Only if adding new local services (rare) |
+| `docker-compose.yml` | Update when adding/removing local services; keep port map in sync |
 | `.env.example` | Update when new env vars are introduced |
 | `.pre-commit-config.yaml` | When adding new automated checks to git commits |
 
@@ -121,6 +122,7 @@ PROJECT-6-AutoRAG-Architect/          ← repo root
 │   ├── MCP.md                       ← MCP server configuration guide
 │   ├── PRD.md                       ← Product Requirements Document summary
 │   ├── SKILLS.md                    ← Skills usage guide
+│   ├── docker-guide.md              ← Beginner Docker guide (local/dev/staging/production)
 │   └── engineering-workflow.md      ← Daily workflow (PR, merge, deploy)
 │
 ├── 📁 hooks/                        ← Auto-run scripts after every file edit
@@ -241,13 +243,23 @@ architecture/
 
 ```
 observability/
-├── README.md                        ← Setup guide + links to Prometheus/Grafana dashboards
+├── README.md                        ← Setup guide + all local URLs + production notes
 │
 ├── prometheus/
-│   └── prometheus.yml.example       ← Scrape configs: FastAPI /metrics + LangGraph workers + Redis
+│   ├── prometheus.local.yml         ← LOCAL scrape config (docker container targets)
+│   │                                   Scrapes: backend:8000/metrics, redis-exporter:9121
+│   │                                   Loaded by docker-compose (prometheus service)
+│   └── prometheus.yml.example       ← Production template (ECS task IPs, remote write)
 │
 ├── grafana/
-│   └── dashboards/                  ← JSON dashboard exports (add here after export from UI)
+│   ├── provisioning/
+│   │   ├── datasources/
+│   │   │   └── prometheus.yml       ← Auto-wires Prometheus at http://prometheus:9090 on boot
+│   │   └── dashboards/
+│   │       └── dashboard-provider.yml ← Tells Grafana to load JSON from /var/lib/grafana/dashboards
+│   └── dashboards/
+│       └── autorag-overview.json    ← 6-panel overview: p95 latency, error rate, Unified Score,
+│                                       Redis queue depth, latency time-series, request rate
 │
 ├── alerts/
 │   └── autorag-alerts.yml           ← 4 alert rules:
@@ -589,8 +601,10 @@ project_docs/
 | URL | What You'll See |
 |-----|----------------|
 | [http://localhost:3000](http://localhost:3000) | Next.js Dashboard |
-| [http://localhost:8000/docs](http://localhost:8000/docs) | Swagger UI |
+| [http://localhost:8000/docs](http://localhost:8000/docs) | Swagger UI (FastAPI) |
 | [http://localhost:8000/health](http://localhost:8000/health) | `{"status":"ok"}` |
+| [http://localhost:9090](http://localhost:9090) | Prometheus UI (metrics + alerts) |
+| [http://localhost:3001](http://localhost:3001) | Grafana dashboards (admin / see .env) |
 | [https://app.supabase.com](https://app.supabase.com) | Supabase Dashboard (leads only) |
 
 ---
@@ -615,7 +629,7 @@ CLAUDE.md  >  adr/  >  rules/  >  specs/  >  docs/  >  PRD docs
 ---
 
 **Phase Status:** P1 ✅ P2 ✅ P3 🔴 Active (Alembic + core schemas in progress)
-**Support:** Contact Mahesh Kumar (Team 10) for platform/setup issues.
+**Support:** Contact Mahesh Kumar or Bhavesh Patel (Team 10) for platform/setup issues.
 **Last Updated:** 26-May-2026
 
 ### What changed in this update

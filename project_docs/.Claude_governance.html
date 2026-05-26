@@ -297,7 +297,7 @@
     </div>
     <div class="card accent-purple">
       <h4>specs/ · rules/ · adr/</h4>
-      <p>specs/ = one technical spec per component. rules/ = 17 numbered coding policies. adr/ = 4 architectural decision records explaining <em>why</em> we chose LangGraph, Qdrant, Fargate, Unified Score.</p>
+      <p>specs/ = one technical spec per component. rules/ = 17 numbered coding policies. adr/ = 4 architectural decision records explaining <em>why</em> we chose LangGraph, Supabase Vector (pgvector), Fargate, and the Unified Score formula.</p>
     </div>
   </div>
 </div>
@@ -404,8 +404,8 @@
             <tr><td>Project structure</td><td>Folder layout, package files, workspace config</td></tr>
             <tr><td>Configuration</td><td><code>.env.example</code>, <code>.gitignore</code>, <code>pyproject.toml</code></td></tr>
             <tr><td>Code quality</td><td>ruff, ESLint, Prettier, mypy, pre-commit</td></tr>
-            <tr><td>Local infra</td><td><code>docker-compose.yml</code> — PostgreSQL + Redis + Qdrant</td></tr>
-            <tr><td>Cloud infra</td><td>Terraform — VPC, RDS, ECS, S3, IAM, ECR, WAF</td></tr>
+            <tr><td>Local infra</td><td><code>docker-compose.yml</code> — PostgreSQL + Redis + Backend + Frontend + Prometheus + Grafana</td></tr>
+            <tr><td>Cloud infra</td><td>Terraform — VPC, ECS Fargate, ECR, ALB, WAF, Secrets Manager (Supabase replaces RDS + S3)</td></tr>
             <tr><td>CI/CD</td><td>GitHub Actions — lint, test, build, deploy pipeline</td></tr>
             <tr><td>App shells</td><td>FastAPI <code>main.py</code> + health check, Next.js layout</td></tr>
             <tr><td>Dockerfiles</td><td>Multi-stage builds for backend + frontend</td></tr>
@@ -441,10 +441,11 @@ package.json          ← npm workspaces root
 turbo.json            ← Turborepo task pipeline
 Makefile              ← make lint / test / format
 README.md             ← project quickstart
-backend/.env.example  ← all required env var templates
+.env.example          ← all required env var templates
 scripts/dev-setup.*   ← one-command setup (Win + Unix)
-docker-compose.yml    ← PostgreSQL + Redis + Qdrant</pre>
-      <p style="font-size:13px;color:var(--muted)">Code quality: ruff, mypy, Prettier, ESLint, pre-commit</p>
+docker-compose.yml    ← 7 services: postgres + redis +
+                         backend + frontend + prometheus + grafana</pre>
+      <p style="font-size:13px;color:var(--muted)">Code quality: ruff (uv), mypy (uv), Prettier, ESLint. Package manager: <strong>uv</strong> (not pip).</p>
 
       <div class="section-tag" style="margin-top:1.2rem">Phase P2 — Cloud Infrastructure</div>
       <h3>Terraform + AWS Infrastructure</h3>
@@ -453,28 +454,29 @@ docker-compose.yml    ← PostgreSQL + Redis + Qdrant</pre>
 ├── environments/       ← dev/staging tfvars templates
 └── modules/
     ├── vpc/            ← network isolation
-    ├── rds/            ← PostgreSQL 15
-    ├── ecs_fargate/    ← container runtime
+    ├── ecs_fargate/    ← container runtime (backend + frontend)
     ├── alb/            ← load balancer
     ├── ecr/            ← Docker image registry
-    ├── s3_buckets/     ← document storage
-    └── iam_core/       ← least-privilege IAM</pre>
+    └── iam_core/       ← least-privilege IAM
+# Supabase replaces RDS + S3 — no rds/ or s3_buckets/ module needed</pre>
     </div>
     <div>
       <div class="section-tag">Backend Shell — Phase P3</div>
       <h3>FastAPI Application</h3>
       <pre>backend/
-├── main.py             ← app, CORS, /health endpoint
-├── pyproject.toml      ← ruff + mypy config
-├── requirements.txt    ← pinned runtime deps
-├── Dockerfile          ← multi-stage production build
-└── app/
-    ├── api/v1/         ← 14 endpoint stubs
-    ├── core/           ← config, logging, middleware
-    ├── db/             ← SQLAlchemy + Alembic
-    ├── graph/          ← LangGraph stubs
-    ├── models/         ← Pydantic schemas
-    └── services/       ← your business logic goes here</pre>
+├── app/
+│   ├── api/v1/         ← 14 endpoint stubs (thin — parse + return)
+│   ├── core/           ← config, logging, middleware
+│   ├── db/             ← async engine + session factory
+│   ├── graph/          ← LangGraph stubs
+│   ├── models/         ← SQLAlchemy ORM (9 tables, UUID v7)
+│   ├── repositories/   ← DB access layer (org-scoped)
+│   └── services/       ← your business logic goes here
+├── migrations/versions/ ← 4 Alembic migrations (0001–0004)
+├── pyproject.toml      ← all deps + ruff + mypy config
+├── uv.lock             ← exact locked versions (never edit)
+├── alembic.ini         ← Alembic config
+└── Dockerfile          ← 2-stage build: uv deps → slim runtime</pre>
 
       <div class="section-tag" style="margin-top:1.2rem">Frontend Shell — Phase P7</div>
       <h3>Next.js Dashboard</h3>
@@ -516,25 +518,31 @@ cd PROJECT-6-AutoRAG-Architect</pre>
       </div>
 
       <div class="card accent-purple" style="margin-bottom:.7rem">
-        <h4>Step 3 — Start local infrastructure</h4>
+        <h4>Step 3 — Start all 7 local services</h4>
         <pre style="margin-top:.5rem;font-size:11.5px">docker compose up -d
-# Starts PostgreSQL 15, Redis 7, Qdrant</pre>
+# Starts: postgres · redis · backend · frontend
+#         redis-exporter · prometheus · grafana
+docker compose ps   # all should show "healthy"</pre>
       </div>
 
       <div class="card accent-purple" style="margin-bottom:.7rem">
-        <h4>Step 4 — Install backend deps</h4>
-        <pre style="margin-top:.5rem;font-size:11.5px">pip install -r backend/requirements-dev.txt</pre>
+        <h4>Step 4 — Run database migrations</h4>
+        <pre style="margin-top:.5rem;font-size:11.5px">docker compose exec backend alembic upgrade head
+# Creates all 9 tables + indexes + audit_log trigger</pre>
       </div>
 
       <div class="card accent-purple" style="margin-bottom:.7rem">
-        <h4>Step 5 — Start backend</h4>
-        <pre style="margin-top:.5rem;font-size:11.5px">cd backend && uvicorn app.main:app --reload</pre>
+        <h4>Step 5 — (Optional) backend outside Docker</h4>
+        <pre style="margin-top:.5rem;font-size:11.5px">cd backend && uv sync --all-groups
+cd backend && uv run uvicorn app.main:app --reload
+# Only needed for IDE breakpoints — Docker is preferred</pre>
       </div>
 
       <div class="card accent-purple" style="margin-bottom:.7rem">
-        <h4>Step 6 — Start frontend</h4>
+        <h4>Step 6 — (Optional) frontend outside Docker</h4>
         <pre style="margin-top:.5rem;font-size:11.5px">npm install
-npm run dev --workspace=frontend</pre>
+npm run dev --workspace=frontend
+# Only needed for fast frontend hot-reload</pre>
       </div>
     </div>
     <div>
@@ -546,7 +554,8 @@ npm run dev --workspace=frontend</pre>
             <tr><td><code>localhost:3000</code></td><td>Next.js dark dashboard</td></tr>
             <tr><td><code>localhost:8000/health</code></td><td><code>{"status":"ok"}</code></td></tr>
             <tr><td><code>localhost:8000/docs</code></td><td>Swagger UI — 14 endpoints</td></tr>
-            <tr><td><code>localhost:6333/dashboard</code></td><td>Qdrant web UI</td></tr>
+            <tr><td><code>localhost:9090</code></td><td>Prometheus — all targets UP</td></tr>
+            <tr><td><code>localhost:3001</code></td><td>Grafana — System Overview dashboard</td></tr>
           </tbody>
         </table>
       </div>
@@ -558,9 +567,10 @@ make typecheck   # mypy + tsc
 make test        # pytest (backend)
 make clean       # remove cache dirs</pre>
 
-      <div class="callout red" style="margin-top:1rem">Minimum required <code>.env</code> values:<br/>
-        <code>ANTHROPIC_API_KEY</code>, <code>OPENAI_API_KEY</code>,<br/>
-        <code>DATABASE_URL</code>, <code>REDIS_URL</code>, <code>QDRANT_URL</code>
+      <div class="callout red" style="margin-top:1rem"><strong>Get your <code>.env</code> from your lead</strong> — do not create your own keys.<br/>
+        Key vars: <code>GEMINI_API_KEY</code>, <code>KIMI_API_KEY</code>,<br/>
+        <code>SUPABASE_URL</code>, <code>SUPABASE_KEY</code>,<br/>
+        <code>COHERE_API_KEY</code>, <code>REDIS_URL</code>, <code>GRAFANA_PASSWORD</code>
       </div>
     </div>
   </div>
@@ -580,8 +590,8 @@ make clean       # remove cache dirs</pre>
         <table>
           <thead><tr><th>Phase</th><th>What Gets Added</th></tr></thead>
           <tbody>
-            <tr><td><span class="badge badge-red">P3</span></td><td>Alembic migrations, real DB tables, Presidio PII, doc parsers</td></tr>
-            <tr><td><span class="badge badge-orange">P4</span></td><td>Qdrant client, chunking strategies, OpenAI embeddings, hybrid search</td></tr>
+            <tr><td><span class="badge badge-red">P3</span></td><td>Alembic migrations, 9 real DB tables, Custom PII Functions, doc parsers</td></tr>
+            <tr><td><span class="badge badge-orange">P4</span></td><td>Supabase Vector client, chunking strategies, Gemini Embedding 2, hybrid search</td></tr>
             <tr><td><span class="badge badge-orange">P5</span></td><td>Unified Score, RAGAS, adversarial suite, deploy gate</td></tr>
             <tr><td><span class="badge badge-orange">P6</span></td><td>Full LangGraph graph, GraphState, PostgreSQL checkpointing</td></tr>
             <tr><td><span class="badge badge-purple">P7</span></td><td>Configurator UI, dashboard agent maps, score charts</td></tr>
@@ -598,7 +608,7 @@ make clean       # remove cache dirs</pre>
         <table>
           <thead><tr><th>Component</th><th>Why</th></tr></thead>
           <tbody>
-            <tr><td><code>docker-compose.yml</code> service names</td><td>Backend config references by name</td></tr>
+            <tr><td><code>docker-compose.yml</code> service names</td><td>Backend config + Prometheus scrape targets reference by name — see <code>docs/docker-guide.md</code></td></tr>
             <tr><td><code>/health</code> endpoint path</td><td>CI smoke tests check this exact URL</td></tr>
             <tr><td>Dockerfile structure</td><td>Build order optimized for ECR</td></tr>
             <tr><td><code>pyproject.toml</code> ruff/mypy config</td><td>Changing rules breaks CI for all teams</td></tr>
