@@ -45,4 +45,5 @@ logs/
 .tempmediaStorage/
 scratch/
 Screens.docx/
-# mydocs/ intentionally tracked — contains team onboarding materials
+# mydocs/ — local reference material, not pushed to remote
+mydocs/
