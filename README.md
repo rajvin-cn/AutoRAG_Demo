@@ -110,67 +110,125 @@ flowchart TD
 
 ## 3. Team Responsibilities
 
-> 💡 29 engineers across 10 specialist teams. This diagram shows **who owns what** at a high level. Each team works on a specific layer of the system.
+> 💡 **29 engineers · 10 teams · 7 weeks.** Each team owns one slice of the system. Read your row, find your lead, know your job.
+
+### Who Leads What
 
 ```mermaid
-flowchart LR
-    subgraph Lead["🎯 Project Leadership"]
-        direction TB
-        L1["Mahesh Kumar\nProject Lead · Team 10\nPlatform · Deployment\nAudit Log"]
-        L2["Bhavesh Patel\nProject Co-Lead\nSprint Planning\nTask Coordination"]
-        L3["Vikas Kumar\nMentor\nTechnical Guidance"]
-    end
+flowchart TB
+    T10(["👑 TEAM 10 — Project Leadership
+    ─────────────────────────────────────
+    Mahesh Kumar · Project Lead
+    Bhavesh Patel · Co-Lead
+    Vikas Kumar  · Mentor
+    ─────────────────────────────────────
+    Platform governance · Deployment gates
+    Immutable audit log · Scrum tracking"])
 
-    subgraph Infra["☁️ Infrastructure & Platform"]
-        direction TB
-        T1["Team 1 · Ashish Singh\nVPC · ECS Fargate\nIAM · Redis Orchestration"]
-    end
+    T10 --> T1 & T4 & T9
 
-    subgraph Agents["🤖 AI Agent Layer"]
-        direction TB
-        T4["Team 4 · Dandothkar\nLangGraph State Machine\nAgent Orchestration\nDB Checkpointing"]
-        T3["Team 3\nQuery Rewriter\nImprover Agent"]
-        T2["Team 2\n3-Layer Evaluator\nUnified Score · RAGAS\nAdversarial Testing"]
-    end
+    T1(["☁️ TEAM 1
+    Lead: Ashish Singh
+    ──────────────────
+    AWS cloud setup
+    ECS containers
+    Network & security
+    Redis task queue"])
 
-    subgraph Data["📦 Data & Ingestion"]
-        direction TB
-        T5["Team 5 · Vikash Kumar\nDocument Ingestion\nBuilder Agent"]
-        T6["Team 6 · Sohail Sheikh\nSupabase Vector Tables\nHybrid Search Pipeline"]
-        T7["Team 7 · Santosh V\nPII Detection & Masking\nDocument Parsing"]
-        T8["Team 8 · Gopinadh\nChunking Strategies\nCohere Reranker\nCompressor Agent"]
-    end
+    T4(["🔀 TEAM 4
+    Lead: Dandothkar Manik Prabhu
+    ──────────────────────────────
+    LangGraph agent flowchart
+    Controls agent sequence
+    Saves agent progress
+    to database"])
 
-    subgraph Frontend["🖥️ Frontend & UX"]
-        direction TB
-        T9["Team 9 · Saurabh Kumar\nNext.js 14 Dashboard\nConfigurator UI\nReal-time Agent Maps"]
-    end
+    T4 --> T2 & T3 & T5 & T6 & T7 & T8
 
-    Lead --> Infra
-    Lead --> Agents
-    Lead --> Data
-    Lead --> Frontend
-    Infra --> Agents
-    Data --> Agents
-    Agents --> Frontend
+    T2(["📊 TEAM 2
+    Lead: TBD
+    ──────────────
+    Evaluator agent
+    Scores pipelines
+    Hallucination tests
+    RAGAS metrics"])
+
+    T3(["✏️ TEAM 3
+    Lead: TBD
+    ──────────────
+    Query Rewriter
+    Improver agent
+    Better settings
+    generator"])
+
+    T5(["📥 TEAM 5
+    Lead: Vikash Kumar
+    ──────────────────
+    Document uploader
+    Builder agent
+    Indexes docs
+    for search"])
+
+    T6(["🔍 TEAM 6
+    Lead: Sohail Sheikh
+    ───────────────────
+    Vector search tables
+    Hybrid search
+    Retrieval pipeline
+    Search accuracy"])
+
+    T7(["🔒 TEAM 7
+    Lead: Santosh V
+    ───────────────
+    PII detector
+    Data masker
+    PDF Word HTML
+    parser"])
+
+    T8(["✂️ TEAM 8
+    Lead: Gopinadh Bapatla
+    ──────────────────────
+    Document splitter
+    Cohere reranker
+    Compressor agent
+    Token budget"])
+
+    T2 & T3 & T5 & T6 & T7 & T8 --> T9
+
+    T9(["🖥️ TEAM 9
+    Lead: Saurabh Kumar
+    ───────────────────
+    Web dashboard
+    Setup wizard UI
+    Live agent charts
+    Score displays"])
+
+    style T10 fill:#7C3AED,color:#fff
+    style T1  fill:#1E1B4B,color:#fff
+    style T4  fill:#0A66C2,color:#fff
+    style T2  fill:#0A66C2,color:#fff
+    style T3  fill:#0A66C2,color:#fff
+    style T5  fill:#0A66C2,color:#fff
+    style T6  fill:#0A66C2,color:#fff
+    style T7  fill:#0A66C2,color:#fff
+    style T8  fill:#0A66C2,color:#fff
+    style T9  fill:#10B981,color:#fff
 ```
 
----
+### Team Quick Reference
 
-### Team Ownership at a Glance
-
-| Team | Lead | Owns |
-|------|------|------|
-| **Team 1** | Ashish Singh | VPC network, ECS containers, IAM permissions, Redis queue |
-| **Team 2** | TBD | Evaluator agent — Unified Score, RAGAS metrics, adversarial hallucination tests |
-| **Team 3** | TBD | Query Rewriter agent, Improver agent (generates better settings) |
-| **Team 4** | Dandothkar Manik Prabhu | LangGraph state machine, agent orchestration, database checkpointing |
-| **Team 5** | Vikash Kumar | Document ingestion pipeline, Builder agent (indexes documents) |
-| **Team 6** | Sohail Sheikh | Supabase Vector tables, hybrid search (dense + keyword), retrieval pipeline |
-| **Team 7** | Santosh V | PII detection & masking, document parsing (PDF, Word, HTML) |
-| **Team 8** | Gopinadh Bapatla | Chunking strategies, Cohere reranker, Compressor agent |
-| **Team 9** | Saurabh Kumar | Next.js dashboard, Configurator UI wizard, real-time charts |
-| **Team 10** | Mahesh Kumar | Platform coordination, deployment quality gates, immutable audit log |
+| Team | Lead(s) | Layer | What They Build |
+|------|---------|-------|----------------|
+| 🟣 **Team 10** | Mahesh Kumar · Bhavesh Patel · Vikas Kumar | **Leadership** | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management |
+| ⬛ **Team 1** | Ashish Singh | **Infrastructure** | AWS cloud setup — network, containers, security, Redis queue |
+| 🔵 **Team 4** | Dandothkar Manik Prabhu | **Orchestration** | LangGraph flowchart that controls all 9 agents and saves their progress |
+| 🔵 **Team 2** | TBD | **Evaluation** | Measures pipeline quality — Unified Score, RAGAS, hallucination tests |
+| 🔵 **Team 3** | TBD | **Agents** | Query Rewriter (clarifies questions) + Improver (finds better settings) |
+| 🔵 **Team 5** | Vikash Kumar | **Ingestion** | Document uploader + Builder agent (indexes docs so they can be searched) |
+| 🔵 **Team 6** | Sohail Sheikh | **Retrieval** | Vector search tables + hybrid search pipeline (finds the right document chunks) |
+| 🔵 **Team 7** | Santosh V | **Safety** | PII detector & masker + document parser (PDF, Word, HTML) |
+| 🔵 **Team 8** | Gopinadh Bapatla | **Processing** | Document splitter + Cohere reranker + Compressor agent |
+| 🟢 **Team 9** | Saurabh Kumar | **Frontend** | Web dashboard, setup wizard, live agent progress charts |
 
 ---
 

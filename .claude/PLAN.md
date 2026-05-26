@@ -44,7 +44,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | Team 7  | Santosh V               | Custom PII Detection & Masking, document parsing (Unstructured/Docling)                           |
 | Team 8  | Gopinadh Bapatla        | Hierarchical chunking, Cohere reranker, Compressor agent                                      |
 | Team 9  | Saurabh Kumar           | Next.js 14 Dashboard & Configurator UI, real-time agent maps, latency charts                  |
-| Team 10 | Mahesh Kumar            | Platform coordination, deployment quality gates, immutable audit log                          |
+| Team 10 | Mahesh Kumar · Bhavesh Patel · Vikas Kumar | Platform coordination, deployment quality gates, immutable audit log, scrum tracking          |
 
 ---
 

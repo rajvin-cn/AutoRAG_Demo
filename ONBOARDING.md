@@ -123,8 +123,8 @@ There are **10 specialist teams** with **29 engineers** total. Find your team be
 
 ```mermaid
 flowchart TB
-    PL["🎯 Project Leadership
-    ──────────────────────
+    PL["🎯 Project Leadership — Team 10
+    ─────────────────────────────────
     Mahesh Kumar · Project Lead
     Bhavesh Patel · Co-Lead
     Vikas Kumar · Mentor"]
@@ -138,6 +138,14 @@ flowchart TB
         Sets up AWS cloud servers
         Manages containers & network
         Handles Redis task queue"]
+
+        T10["Team 10
+        Leads: Mahesh Kumar · Bhavesh Patel · Vikas Kumar
+        ──────────────────────────────────────────────────
+        Platform coordination & governance
+        Deployment quality gates
+        Immutable audit log
+        Scrum tracking & sprint management"]
     end
 
     subgraph Orchestration["🤖 Agent Brain"]
@@ -203,6 +211,7 @@ flowchart TB
     end
 
     T1 --> T4
+    T10 --> T1 & T4 & T9
     T4 --> T2 & T3 & T5 & T6 & T7 & T8
     T2 & T3 & T5 & T6 & T7 & T8 --> T9
 ```
