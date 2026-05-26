@@ -42,7 +42,6 @@ This document defines the **authoritative tech stack, library versions, and codi
 | **Experiment Tracking**    | MLflow                              | `^2.0`          | Hyperparameter + score history        |
 | **Monitoring**             | Prometheus + Grafana                | latest          | Metrics collection + dashboards       |
 | **Notifications**          | SendGrid + WhatsApp (Wati/Twilio)   | latest          | Email + WhatsApp approval alerts      |
-| **Real-time Comms**        | WebRTC                              | browser-native  | Live pipeline status streaming        |
 | **API Testing**            | Postman                             | latest          | Endpoint validation                   |
 | **CI/CD**                  | GitHub Actions                      | latest          | 8-stage automated pipeline            |
 | **Infrastructure as Code** | Terraform                           | `^1.5`          | Reproducible AWS provisioning         |

@@ -20,7 +20,7 @@
 | **API Design** | [.claude/specs/api-design.md](../.claude/specs/api-design.md) | 14 REST endpoints, request/response contracts |
 | **Frontend App** | [.claude/specs/frontend.md](../.claude/specs/frontend.md) | Next.js dashboard structure, component map |
 | **Deployment & Operations** | [.claude/specs/deployment.md](../.claude/specs/deployment.md) | ECS deploy process, Blue/Green, rollback policy |
-| **Third-Party Integrations** | [.claude/specs/integrations.md](../.claude/specs/integrations.md) | SendGrid, WhatsApp, MLflow, WebRTC |
+| **Third-Party Integrations** | [.claude/specs/integrations.md](../.claude/specs/integrations.md) | SendGrid, WhatsApp, MLflow |
 
 ---
 

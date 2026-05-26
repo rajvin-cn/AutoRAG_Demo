@@ -83,7 +83,7 @@ AutoRAG is **not** a chatbot. It is a self-improving AI system orchestrated by *
 | Infrastructure | Terraform |
 | Monitoring | Prometheus + Grafana |
 | Experiment Tracking | MLflow |
-| Notifications | SendGrid (email) + WhatsApp (Wati/Twilio) + WebRTC |
+| Notifications | SendGrid (email) + WhatsApp (Wati/Twilio) |
 | Python Package Manager | UV (`uv sync --all-groups`) |
 | API Testing | Postman |
 

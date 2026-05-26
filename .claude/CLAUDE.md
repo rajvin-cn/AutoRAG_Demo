@@ -91,7 +91,6 @@ flowchart TB
   subgraph third["Integrations"]
     SG[SendGrid]
     WA[WhatsApp Wati/Twilio]
-    WRTC[WebRTC]
     MLF[MLflow]
   end
 
@@ -103,7 +102,7 @@ flowchart TB
   ECS_API --> REDIS
   REDIS --> ECS_WF
   ECS_WF --> GEM & KIMI & GEM_EMB & COH & SB_VEC
-  ECS_API --> SG & WA & WRTC & MLF
+  ECS_API --> SG & WA & MLF
   ECS_API --> PROM --> GRAF
 ```
 
@@ -125,7 +124,7 @@ flowchart TB
 | Reranking                  | Cohere Rerank v3 → BGE-Reranker (fallback)                              | Cross-encoder retrieval filter                   |
 | PII Masking                | Custom PII Detection & Masking Functions                                | Mandatory at ingestion boundary                  |
 | Experiment Tracking        | MLflow                                                                  | Hyperparameter + score history                   |
-| Notifications              | SendGrid (email) + WhatsApp (Wati/Twilio) + WebRTC                     | Approval gate alerts + real-time comms           |
+| Notifications              | SendGrid (email) + WhatsApp (Wati/Twilio)                               | Approval gate alerts + real-time comms           |
 | Cloud Infrastructure       | AWS ECS Fargate, ECR, ALB, WAF, CloudWatch, Secrets Manager            | Production container hosting                     |
 | Infrastructure as Code     | Terraform                                                               | Reproducible cloud provisioning                  |
 | Monitoring & Observability | Prometheus + Grafana                                                    | Metrics collection + dashboards                  |

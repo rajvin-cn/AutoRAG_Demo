@@ -123,7 +123,7 @@ The system has **9 specialised AI agents** that run in sequence, forming a close
 | Infrastructure as Code | Terraform |
 | Monitoring | Prometheus + Grafana |
 | Experiment Tracking | MLflow |
-| Notifications | SendGrid + WhatsApp (Wati/Twilio) + WebRTC |
+| Notifications | SendGrid + WhatsApp (Wati/Twilio) |
 | API Testing | Postman |
 | CI/CD | GitHub Actions (8-stage pipeline) |
 

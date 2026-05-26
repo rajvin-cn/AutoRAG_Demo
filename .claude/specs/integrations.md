@@ -93,7 +93,6 @@ This naming is **frozen** — do not change without architect approval.
 | -------------------------- | ------------------------------------------ |
 | **SendGrid**               | Email notifications for HITL approval gates |
 | **WhatsApp (Wati/Twilio)** | WhatsApp alerts for critical pipeline events |
-| **WebRTC**                 | Real-time pipeline status streaming to UI  |
 
 ---
 

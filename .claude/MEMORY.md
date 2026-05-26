@@ -105,7 +105,7 @@ Nine core agents coordinated via **LangGraph**:
 | **Web UI**                 | Next.js 14 App Router + TypeScript + Tailwind CSS                         |
 | **IDE**                    | VS Code Extension (TypeScript)                                            |
 | **Experiment Tracking**    | MLflow                                                                    |
-| **Notifications**          | SendGrid (email) + WhatsApp (Wati/Twilio) + WebRTC                       |
+| **Notifications**          | SendGrid (email) + WhatsApp (Wati/Twilio)                                |
 | **Monitoring**             | Prometheus + Grafana                                                      |
 | **API Testing**            | Postman                                                                   |
 | **Infrastructure as Code** | Terraform                                                                 |
