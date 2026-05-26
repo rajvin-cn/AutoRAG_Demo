@@ -47,3 +47,8 @@ scratch/
 Screens.docx/
 # mydocs/ — local reference material, not pushed to remote
 mydocs/
+
+# Observability — filled configs contain internal ECS IPs / credentials
+# prometheus.local.yml and prometheus.yml.example ARE committed (templates)
+observability/prometheus/prometheus.yml
+observability/grafana/grafana.ini

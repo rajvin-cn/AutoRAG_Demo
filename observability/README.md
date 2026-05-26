@@ -2,21 +2,19 @@
 
 **Owner**: Team 6 (DevOps / Platform)
 **Stack**: Prometheus + Grafana + Sentry + AWS CloudWatch
-**Status**: v3.0 Scaffold | **Updated**: 26-May-2026
+**Status**: v3.0 | **Updated**: 26-May-2026
 
 ---
 
 ## Overview
 
-This folder centralizes all observability configuration for AutoRAG Architect in production.
-
-| Layer          | Tool                          | Purpose                                              |
-| -------------- | ----------------------------- | ---------------------------------------------------- |
-| Metrics        | Prometheus → Grafana          | FastAPI latency, LangGraph node throughput, Redis depth |
-| Errors         | Sentry (frontend + backend)   | Error rate, stack traces (PII scrubber in before_send) |
-| Logs           | AWS CloudWatch (ECS native)   | Structured JSON logs from FastAPI + LangGraph workers |
-| Tracing        | X-Trace-ID propagation        | End-to-end request trace through all 9 agent nodes   |
-| Alerts         | Prometheus Alertmanager       | Auto-rollback triggers + on-call paging               |
+| Layer   | Tool                          | Purpose                                                          |
+| ------- | ----------------------------- | ---------------------------------------------------------------- |
+| Metrics | Prometheus → Grafana          | FastAPI latency, LangGraph node throughput, Redis queue depth    |
+| Errors  | Sentry (frontend + backend)   | Error rate, stack traces (PII scrubber in `before_send`)         |
+| Logs    | AWS CloudWatch (ECS native)   | Structured JSON logs from FastAPI + LangGraph workers            |
+| Tracing | X-Trace-ID propagation        | End-to-end request trace through all 9 agent nodes               |
+| Alerts  | Prometheus Alertmanager       | Auto-rollback triggers + on-call paging                          |
 
 ---
 
@@ -24,37 +22,65 @@ This folder centralizes all observability configuration for AutoRAG Architect in
 
 ```
 observability/
-├── README.md                        ← this file
+├── README.md                                      ← this file
 ├── prometheus/
-│   └── prometheus.yml.example       ← scrape config template (fill before deploy)
+│   ├── prometheus.local.yml                       ← local dev config (Docker container targets)
+│   └── prometheus.yml.example                     ← ECS production template (fill before deploy)
 ├── grafana/
-│   └── dashboards/                  ← JSON dashboard exports (import via Grafana UI)
+│   ├── dashboards/
+│   │   └── autorag-overview.json                  ← System Overview dashboard (auto-provisioned)
+│   └── provisioning/
+│       ├── datasources/
+│       │   └── prometheus.yml                     ← Auto-wires Prometheus datasource on boot
+│       └── dashboards/
+│           └── dashboard-provider.yml             ← Tells Grafana where to load dashboard JSON
 ├── alerts/
-│   └── autorag-alerts.yml           ← alert rules for rollback triggers + SLO breaches
+│   └── autorag-alerts.yml                         ← Alert rules (rollback triggers + SLO breaches)
 └── slo/
-    └── slo-definitions.md           ← SLO targets and burn rate thresholds
+    └── slo-definitions.md                         ← SLO targets and burn rate thresholds
 ```
 
 ---
 
-## Key Alert Thresholds (also enforced by Deployer Agent)
+## Local Development
 
-| Metric                        | Warning         | Critical / Rollback Trigger |
-| ----------------------------- | --------------- | --------------------------- |
-| p95 query latency             | > 2000ms        | > 3000ms                    |
-| Error rate (5xx)              | > 0.5%          | > 1%                        |
-| Unified Score drop            | > 0.05          | > 0.10 (auto-rollback)      |
-| Redis queue depth             | > 500 tasks     | > 1000 tasks                |
-| LangGraph node failure rate   | > 2%            | > 5%                        |
+Prometheus and Grafana run automatically via `docker compose up -d`.
+
+| Service    | URL                        | Credentials                     |
+| ---------- | -------------------------- | -------------------------------- |
+| Prometheus | http://localhost:9090      | none                             |
+| Grafana    | http://localhost:3001      | admin / `GRAFANA_PASSWORD` (.env) |
+
+The **AutoRAG System Overview** dashboard auto-loads on Grafana first boot — no manual import needed.
+
+### What is monitored locally
+
+| Job              | Target                 | Metrics                                          |
+| ---------------- | ---------------------- | ------------------------------------------------ |
+| `autorag-api`    | `backend:8000/metrics` | p95 latency, request rate, error rate            |
+| `autorag-redis`  | `redis-exporter:9121`  | Queue depth, connected clients, memory usage     |
+| `prometheus`     | `localhost:9090`       | Self-monitoring                                   |
 
 ---
 
-## Setup (Team 6)
+## Production Setup (Team 6)
 
 1. Copy `prometheus/prometheus.yml.example` → `prometheus/prometheus.yml`
-2. Fill in ECS service discovery endpoints (from Terraform outputs)
-3. Import Grafana dashboards from `grafana/dashboards/`
-4. Deploy alert rules in `alerts/autorag-alerts.yml` to Alertmanager
-5. Connect Sentry DSN via AWS Secrets Manager (`SENTRY_DSN` key)
+2. Fill in ECS service discovery endpoints from Terraform outputs
+3. Deploy via Terraform (`infra/modules/`) — Prometheus and Grafana run as ECS Fargate services
+4. Connect Sentry DSN via AWS Secrets Manager (`SENTRY_DSN` key)
+5. Alert rules in `alerts/autorag-alerts.yml` are loaded automatically by the Prometheus container
 
-> Prometheus and Grafana run as ECS Fargate services. Configuration managed via Terraform in `infra/modules/`.
+> ⚠️ **Never commit `prometheus.yml`** (contains internal ECS IPs). Only `prometheus.local.yml` and `prometheus.yml.example` are committed.
+
+---
+
+## Key Alert Thresholds (enforced by Deployer Agent auto-rollback)
+
+| Metric                      | Warning     | Critical / Rollback Trigger       |
+| --------------------------- | ----------- | --------------------------------- |
+| p95 query latency           | > 2 000 ms  | > 3 000 ms                        |
+| Error rate (5xx)            | > 0.5%      | > 1%                              |
+| Unified Score drop          | > 0.05      | > 0.10 (auto-rollback)            |
+| Redis queue depth           | > 500 tasks | > 1 000 tasks                     |
+| LangGraph node failure rate | > 2%        | > 5%                              |

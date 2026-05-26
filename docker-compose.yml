@@ -3,24 +3,44 @@
 #
 # ⚠️  THIS IS FOR LOCAL DEVELOPMENT ONLY
 #
-# What runs here:
-#   - postgres  → local PostgreSQL mirror (replaces Supabase PostgreSQL for offline dev)
-#   - redis     → async task queue + LangGraph checkpoint cache (same in all environments)
+# Services:
+#   postgres    — local PostgreSQL mirror (offline stand-in for Supabase PostgreSQL)
+#   redis       — async task queue + LangGraph checkpoint cache (same in all envs)
+#   backend     — FastAPI + LangGraph workers (hot-reload via volume mount)
+#   frontend    — Next.js 14 dashboard (hot-reload via volume mount)
+#   prometheus  — metrics collection (scrapes backend /metrics + redis-exporter)
+#   grafana     — dashboards + alerting UI (port 3001 — avoids clash with frontend)
 #
-# What does NOT run here (uses Supabase cloud):
-#   - Supabase PostgreSQL  → set SUPABASE_DB_URL in .env for dev/staging/production
-#   - Supabase Vector      → set SUPABASE_URL + SUPABASE_KEY in .env
-#   - Supabase Storage     → set SUPABASE_URL + SUPABASE_KEY in .env
+# What does NOT run here (uses Supabase cloud in all environments):
+#   Supabase Vector (pgvector)  → SUPABASE_URL + SUPABASE_KEY in .env
+#   Supabase Storage            → SUPABASE_URL + SUPABASE_KEY in .env
 #
 # Environment matrix:
-#   local     → postgres (this file) + Redis (this file)
-#   dev       → Supabase PostgreSQL + Supabase Vector + Redis
-#   staging   → Supabase PostgreSQL + Supabase Vector + Redis
+#   local      → all services in this file
+#   dev        → Supabase PostgreSQL + Supabase Vector + Redis (ECS workers)
+#   staging    → Supabase PostgreSQL + Supabase Vector + Redis (ECS workers)
 #   production → Supabase PostgreSQL + Supabase Vector + Redis (ECS Fargate)
+#
+# Usage:
+#   docker compose up -d                   → start all services
+#   docker compose up backend redis        → start only backend + its deps
+#   docker compose logs -f backend         → tail backend logs
+#   docker compose down -v                 → stop and remove volumes (clean slate)
+#
+# URLs (local):
+#   Next.js Dashboard   → http://localhost:3000
+#   FastAPI Swagger     → http://localhost:8000/docs
+#   FastAPI Health      → http://localhost:8000/health
+#   Prometheus          → http://localhost:9090
+#   Grafana             → http://localhost:3001  (admin / see GRAFANA_PASSWORD in .env)
 
 services:
 
-  # ── Local PostgreSQL (local environment only — Supabase replaces this in dev+) ──
+  # ─────────────────────────────────────────────────────────────────────────
+  # Infrastructure tier
+  # ─────────────────────────────────────────────────────────────────────────
+
+  # Local PostgreSQL — offline stand-in for Supabase PostgreSQL (dev+ uses Supabase)
   postgres:
     image: postgres:15-alpine
     container_name: autorag-postgres-local
@@ -33,12 +53,13 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-autorag}"]
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
 
-  # ── Redis — task queue + LangGraph checkpoint cache (same across all environments) ─
+  # Redis — async task queue + LangGraph checkpoint cache
   redis:
     image: redis:7-alpine
     container_name: autorag-redis
@@ -46,12 +67,174 @@ services:
       - "6379:6379"
     volumes:
       - redis_data:/data
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
+
+  # Redis Exporter — exposes Redis metrics for Prometheus scraping
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.62.0-alpine
+    container_name: autorag-redis-exporter
+    environment:
+      REDIS_ADDR: redis://redis:6379
+    ports:
+      - "9121:9121"
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Application tier
+  # ─────────────────────────────────────────────────────────────────────────
+
+  # Backend — FastAPI + LangGraph workers
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: final             # production stage (non-root, uv-managed, slim)
+    container_name: autorag-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env                    # lead-provided; never commit real values
+    environment:
+      # Override to point at the local postgres container (not Supabase)
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-autorag}
+      REDIS_URL: redis://redis:6379/0
+      ENVIRONMENT: local
+    volumes:
+      # Hot-reload: mount source so uvicorn --reload picks up edits instantly.
+      # In staging/production the source is baked into the image — remove this volume.
+      - ./backend:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
+      interval: 30s
+      timeout: 10s
+      start_period: 20s
+      retries: 3
+    restart: unless-stopped
+    # Local dev override: hot-reload. Production image CMD uses --workers 1 (no reload).
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+  # Frontend — Next.js 14 App Router dashboard
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: prod              # standalone Next.js output (requires output:'standalone')
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    container_name: autorag-frontend
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      NEXT_PUBLIC_API_URL: http://backend:8000   # container-to-container internal URL
+      NODE_ENV: production
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Observability tier
+  # ─────────────────────────────────────────────────────────────────────────
+
+  # Prometheus — metrics collection and alert evaluation
+  # Config: observability/prometheus/prometheus.local.yml (local targets)
+  # Alerts: observability/alerts/autorag-alerts.yml
+  prometheus:
+    image: prom/prometheus:v2.52.0
+    container_name: autorag-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      # Local prometheus config (container host targets, not ECS IPs)
+      - ./observability/prometheus/prometheus.local.yml:/etc/prometheus/prometheus.yml:ro
+      # Alert rules — same file used in staging/production
+      - ./observability/alerts/autorag-alerts.yml:/etc/prometheus/autorag-alerts.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=7d"
+      - "--web.enable-lifecycle"           # allows POST /-/reload without restart
+      - "--web.console.libraries=/usr/share/prometheus/console_libraries"
+      - "--web.console.templates=/usr/share/prometheus/consoles"
+    depends_on:
+      # Prometheus is infrastructure — it starts as soon as redis-exporter is up.
+      # It does NOT block on backend healthy; it simply shows scrape errors until
+      # the backend is ready, which is the correct Prometheus behaviour.
+      redis-exporter:
+        condition: service_started
+      backend:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:9090/-/healthy || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 15s
+      retries: 3
+    restart: unless-stopped
+
+  # Grafana — dashboards + alerting UI
+  # Login: admin / ${GRAFANA_PASSWORD:-admin}  (set GRAFANA_PASSWORD in .env)
+  # URL:   http://localhost:3001
+  # Port 3001 avoids collision with the Next.js frontend on 3000.
+  grafana:
+    image: grafana/grafana:10.4.3
+    container_name: autorag-grafana
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SERVER_ROOT_URL: http://localhost:3001
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      # Auto-provision Prometheus datasource on first boot
+      - ./observability/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      # Auto-provision dashboard folder
+      - ./observability/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      # Dashboard JSON files
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 20s
+      retries: 3
+    restart: unless-stopped
 
 volumes:
   postgres_data:
+    driver: local
   redis_data:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
