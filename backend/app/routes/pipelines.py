@@ -1,20 +1,32 @@
-"""POST /api/v1/pipelines — Create or version a RAG pipeline."""
+"""Pipeline management routes."""
+
 from fastapi import APIRouter, Depends
+
+from app.auth.dependencies import get_current_user
+from app.auth.schemas import AuthenticatedUser
 from app.core.dependencies import get_trace_id
 
-router = APIRouter(prefix="/api/v1/pipelines", tags=["Pipelines"])
+router = APIRouter()
 
 
 @router.post("")
 async def create_pipeline(
-    # TODO: payload: PipelineCreateRequest
+    current_user: AuthenticatedUser = Depends(get_current_user),
     trace_id: str = Depends(get_trace_id),
 ) -> dict:
     """
-    Creates a new pipeline record or a new version of an existing one.
-    Inserts into pipelines table with UUID v7 PK.
-    Owner: Team 3 (Pipeline Builder)
-    Spec: .claude/specs/database.md § pipelines table
+    Create a new RAG pipeline.
+
+    Future implementation:
+    - validate pipeline config
+    - persist pipeline
+    - create version
+    - emit audit log
     """
-    # TODO: validate config, insert pipeline row, return pipeline_id + version
-    raise NotImplementedError
+
+    return {
+        "status": "ok",
+        "message": "Pipeline creation endpoint protected successfully.",
+        "user": current_user.model_dump(),
+        "trace_id": trace_id,
+    }
