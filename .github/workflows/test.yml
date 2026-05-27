@@ -1,87 +1,38 @@
-name: Tests — AutoRAG Architect v3.0
-
-# Stage 2 + Stage 3 of the 8-stage CI/CD gate chain
-# Runs after lint.yml passes (via needs: lint in deploy.yml chain)
-# Separated from lint.yml so test failures are distinct from lint failures
+name: Tests
 
 on:
   push:
-    branches: [main, development, testing]
+    branches:
+      - main
+      - development
+      - staging
+
   pull_request:
-    branches: [main, development, testing]
+    branches:
+      - main
+      - development
+      - staging
 
 env:
   PYTHON_VERSION: "3.11"
   NODE_VERSION: "20"
 
 jobs:
-
-  # ── Stage 2: Backend Unit Tests ────────────────────────────────────
-  unit-tests-backend:
-    name: "Stage 2a — Backend Unit Tests (pytest)"
+  backend-tests:
+    name: Backend Tests
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - name: Set up Python ${{ env.PYTHON_VERSION }}
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-
-      - name: Install UV
-        run: pip install uv
-
-      - name: Install backend dependencies
-        run: cd backend && uv sync --all-groups
-
-      - name: Run pytest unit tests
-        run: cd backend && uv run pytest tests/unit -q --tb=short
-        env:
-          DATABASE_URL: "sqlite:///:memory:"
-          REDIS_URL: "redis://localhost:6379"
-          PII_MASKING_ENABLED: "false"
-          UNIFIED_SCORE_GATE: "0.70"
-          ENVIRONMENT: "test"
-
-  # ── Stage 2: Frontend Unit Tests ──────────────────────────────────
-  unit-tests-frontend:
-    name: "Stage 2b — Frontend Unit Tests (Vitest)"
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Node.js ${{ env.NODE_VERSION }}
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Run Vitest
-        run: npm run test --workspace=frontend
-
-  # ── Stage 3: Integration Tests (real Supabase) ────────────────────
-  integration:
-    name: "Stage 3 — Integration Tests (real Supabase)"
-    runs-on: ubuntu-latest
-    needs: [unit-tests-backend, unit-tests-frontend]
-    # Only on push (not every PR) — uses real Supabase dev credentials
-    if: github.event_name == 'push'
     services:
       redis:
         image: redis:7-alpine
-        ports: ["6379:6379"]
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-    steps:
-      - uses: actions/checkout@v4
+        ports:
+          - 6379:6379
 
-      - name: Set up Python ${{ env.PYTHON_VERSION }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
@@ -89,17 +40,38 @@ jobs:
       - name: Install UV
         run: pip install uv
 
-      - name: Install backend dependencies
-        run: cd backend && uv sync --all-groups
+      - name: Install Backend Dependencies
+        run: |
+          cd backend
+          uv sync --all-groups
 
-      - name: Run integration tests (real Supabase PostgreSQL + Vector)
-        run: cd backend && uv run pytest tests/integration -q --tb=short
+      - name: Run Backend Tests
+        run: |
+          cd backend
+          uv run pytest tests -q
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-          REDIS_URL: redis://localhost:6379
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          PII_MASKING_ENABLED: "true"
-          UNIFIED_SCORE_GATE: "0.70"
-          ENVIRONMENT: "dev"
+          DATABASE_URL: "sqlite:///:memory:"
+          REDIS_URL: "redis://localhost:6379"
+
+  frontend-tests:
+    name: Frontend Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install Frontend Dependencies
+        run: |
+          cd frontend
+          npm install
+
+      - name: Run Frontend Tests
+        run: |
+          cd frontend
+          npm run test

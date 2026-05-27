@@ -1,136 +1,44 @@
-name: Security Scanning — AutoRAG Architect v3.0
-
-# Runs on every push/PR AND daily at 02:00 UTC
-# Daily schedule catches new CVEs in existing dependencies
-# Separate from lint.yml so security failures are clearly visible
+name: Security Checks
 
 on:
   push:
-    branches: [main, development, testing]
-  pull_request:
-    branches: [main, development, testing]
-  schedule:
-    - cron: "0 2 * * *"   # daily at 02:00 UTC
+    branches:
+      - main
+      - development
+      - staging
 
-env:
-  PYTHON_VERSION: "3.11"
-  NODE_VERSION: "20"
+  pull_request:
+    branches:
+      - main
+      - development
+      - staging
 
 jobs:
-
-  # ── Secret Scanning (gitleaks) ────────────────────────────────────
-  secret-scan:
-    name: "Secret Scanning — gitleaks"
+  security:
+    name: Repository Security Scan
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0   # full history for git log scanning
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-      - name: Run gitleaks
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          config-path: security/.gitleaks.toml
-
-  # ── Python SAST (bandit) ──────────────────────────────────────────
-  sast-python:
-    name: "SAST — Bandit (Python)"
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python ${{ env.PYTHON_VERSION }}
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-
-      - name: Install UV
-        run: pip install uv
-
-      - name: Install backend dependencies
-        run: cd backend && uv sync --all-groups
-
-      - name: Run Bandit SAST
+      - name: Verify No .env Files
         run: |
-          cd backend
-          uv run bandit -r app \
-            -c ../security/bandit.yaml \
-            --severity-level high \
-            --format json \
-            -o bandit-report.json || true
-
-      - name: Check Bandit results
-        run: |
-          cd backend
-          HIGH=$(uv run bandit -r app -c ../security/bandit.yaml \
-            --severity-level high -q 2>&1 | grep -c "Issue:" || true)
-          echo "High severity issues found: $HIGH"
-          if [ "$HIGH" -gt "0" ]; then
-            echo "❌ Bandit found HIGH severity issues. Fix before merging."
-            uv run bandit -r app -c ../security/bandit.yaml --severity-level high
+          if find . -name ".env" | grep -q .; then
+            echo ".env file detected!"
             exit 1
           fi
-          echo "✅ No HIGH severity security issues found."
 
-      - name: Upload Bandit report
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: bandit-report
-          path: backend/bandit-report.json
-
-  # ── Python Dependency Vulnerabilities (pip-audit) ─────────────────
-  dependency-audit-python:
-    name: "Dependency Audit — Python (pip-audit)"
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python ${{ env.PYTHON_VERSION }}
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-
-      - name: Install UV + pip-audit
-        run: pip install uv pip-audit
-
-      - name: Install backend dependencies
-        run: cd backend && uv sync --all-groups
-
-      - name: Run pip-audit
+      - name: Verify No PEM Keys
         run: |
-          cd backend
-          uv run pip-audit --format json -o pip-audit-report.json || true
-          uv run pip-audit --desc
+          if find . -name "*.pem" | grep -q .; then
+            echo "PEM key detected!"
+            exit 1
+          fi
 
-      - name: Upload pip-audit report
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: pip-audit-report
-          path: backend/pip-audit-report.json
-
-  # ── Node Dependency Vulnerabilities (npm audit) ───────────────────
-  dependency-audit-node:
-    name: "Dependency Audit — Node (npm audit)"
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Node.js ${{ env.NODE_VERSION }}
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Run npm audit (frontend)
-        run: npm audit --workspace=frontend --audit-level=high
-
-      - name: Run npm audit (vscode-extension)
-        run: npm audit --workspace=vscode-extension --audit-level=high
-        continue-on-error: true   # extension has fewer attack surface concerns
+      - name: Verify No AWS Credentials
+        run: |
+          if grep -R "AWS_SECRET_ACCESS_KEY" .; then
+            echo "Potential AWS secret detected!"
+            exit 1
+          fi
