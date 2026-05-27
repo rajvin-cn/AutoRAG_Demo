@@ -1,13 +1,16 @@
 /**
- * /pipelines — list all pipelines for the org; create new pipeline.
- * TODO (Team 9): implement — server component; uses usePipelines hook
- * Spec: .claude/specs/frontend.md § pipeline list page
+ * /settings — organization and platform settings.
+ * TODO: implement settings management UI
  */
 
-// Layout: grid of PipelineCard components
-// Actions: "New Pipeline" button → opens Configurator wizard (/configurator)
-// Empty state: prompt to create first pipeline
+export default function SettingsPage() {
+  return (
+    <main className="p-6">
+      <h1 className="text-2xl font-semibold">Settings</h1>
 
-export default function PipelinesPage(): JSX.Element {
-  throw new Error("Not implemented");
+      <div className="mt-6 rounded-lg border p-6">
+        <p>Settings page is under implementation.</p>
+      </div>
+    </main>
+  );
 }

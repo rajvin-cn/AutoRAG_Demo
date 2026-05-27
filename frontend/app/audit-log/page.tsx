@@ -1,13 +1,16 @@
 /**
- * /audit-log — immutable event stream; read-only view of audit_log table.
- * TODO (Team 9): implement — links to GET /api/v1/audit-log
- * Spec: .claude/specs/frontend.md § audit log page
+ * /settings — organization and platform settings.
+ * TODO: implement settings management UI
  */
 
-// Layout: paginated table of event_type | run_id | trace_id | created_at
-// Filters: event_type filter (11 approved types)
-// IMPORTANT: no edit/delete controls — table is INSERT ONLY by design
+export default function SettingsPage() {
+  return (
+    <main className="p-6">
+      <h1 className="text-2xl font-semibold">Settings</h1>
 
-export default function AuditLogPage(): JSX.Element {
-  throw new Error("Not implemented");
+      <div className="mt-6 rounded-lg border p-6">
+        <p>Settings page is under implementation.</p>
+      </div>
+    </main>
+  );
 }

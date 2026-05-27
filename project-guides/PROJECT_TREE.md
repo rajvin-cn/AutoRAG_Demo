@@ -20,9 +20,10 @@
 - [backend/ — Python API + Guardrails + Retrieval](#backend--fastapi--langgraph-python-311)
 - [frontend/ — Dashboard](#frontend--nextjs-14-dashboard)
 - [infra/ — Terraform](#infra--terraform--aws-infrastructure)
-- [vscode-extension/ — VS Code Tool](#vscode-extension--vs-code-extension)
+- [vscode-extension/ — VS Code Tool](#vscode-extension--vscode-extension)
 - [scripts/ — Dev Utilities](#scripts--developer-utility-scripts)
 - [project_docs/ — Documents](#project_docs--formal-project-documents)
+- [project-guides/ — Core Guidance Documents](#project-guides--core-guidance-documents)
 - [Local Dev URLs](#local-development-urls)
 
 ---
@@ -35,8 +36,6 @@ Every file at the repo root has a specific purpose. Nothing here is clutter.
 PROJECT-6-AutoRAG-Architect/          ← repo root
 │
 ├── README.md                         ← START HERE — full setup guide for new developers
-├── ONBOARDING.md                     ← NEW JOINER START HERE — reading order + Day 1 setup
-├── PROJECT_TREE.md                   ← This file — map of every folder and file
 ├── Makefile                          ← Shortcuts: make lint / test / format / setup / sync-check
 ├── docker-compose.yml                ← Local dev: 7 services — PostgreSQL, Redis, redis-exporter,
 │                                        backend (hot-reload), frontend, Prometheus, Grafana
@@ -46,6 +45,8 @@ PROJECT-6-AutoRAG-Architect/          ← repo root
 ├── .gitignore                        ← Blocks: .env, .env.dev, .env.prod, node_modules/, __pycache__/
 ├── .gitattributes                    ← Line-ending normalization (LF everywhere)
 ├── .pre-commit-config.yaml           ← Git pre-commit hooks (lint + mypy + stack drift check)
+│
+├── project-guides/                   ← ALL GUIDANCE DOCUMENTS (ONBOARDING.md, PROJECT_TREE.md)
 │
 ├── .env.example                      ← ✅ ROOT ENV TEMPLATE — copy to .env, ask lead for values
 ├── .env.dev.example                  ← Lead fills + distributes for dev environment
@@ -579,19 +580,41 @@ scripts/
 
 ```
 project_docs/
-├── 1_Storyboard/                    ← User journeys and screen flow maps
-├── 2_BRD/
-│   └── AutoRAG_BRD_v1_0.md          ← Business Requirements Document (5-page compact version)
-├── 3_PRD/
-│   └── AutoRAG_PRD_v2_4.md          ← Product Requirements Document
-├── 4_Architecture/
-├── 5_HLD/
-├── 6_LLD/
-│   └── AutoRAG-LLD-v1.0.md
-├── TEAM_BRIEFING.md                 ← Team briefing (v3.0 stack — Supabase, Gemini, UV)
-├── AutoRAG_Lint_Guide_For_Beginners.md ← Plain-English guide: ruff, mypy, ESLint, pre-commit
-├── Project_Team_Allocation-1.pdf    ← 29-person team allocation
-└── AutoRAG_Git_Guide.pdf            ← Git workflow guide
+├── 1_Introduction/                  ← Introductory vision and beginner decks
+│   ├── AutoRAG_Beginner_Deck.pdf    ← High-level slide deck for beginners
+│   ├── AutoRAG_flow.jpeg            ← End-to-end platform flow diagram
+│   └── AutoRAG_Vision_Deck.pdf      ← Vision and business pitch slide deck
+├── 2_BRD/                           ← Business Requirements Documents
+│   └── AutoRAG_BRD_v1_0.md          ← Core Business Requirements Document
+├── 3_PRD/                           ← Product Requirements Documents
+│   ├── AutoRAG_Cinematic_Presentation.pptx ← High-impact presentation slides
+│   ├── AutoRAG_PRD_v2_4.docx        ← Formal Product Requirements Document (Word version)
+│   ├── AutoRAG_PRD_v2_4.md          ← Full Product Requirements Document (Markdown version)
+│   └── AutoRAG_PRD_v2_4.pdf         ← Product Requirements Document (PDF version)
+├── 4_Architecture/                  ← Comprehensive system and database architecture docs
+│   ├── AutoRAG_Architecture_v1_1.docx ← Formal architectural specification (Word version)
+│   └── AutoRAG_Architecture_v1_1.pdf  ← Architectural specification (PDF version)
+├── 5_HLD/                           ← High-Level Design specifications
+│   └── AutoRAG-HLD.png              ← Visual High-Level Design diagram
+└── 6_LLD/                           ← Low-Level Design specifications
+    ├── AutoRAG-LLD-v1.0.md          ← Low-Level Design specification (Markdown version)
+    └── AutoRAG_LLD_v1_0.pdf         ← Low-Level Design specification (PDF version)
+```
+
+---
+
+## project-guides/ — Core Guidance Documents
+
+**Owner:** Project Leads + AI Governance
+
+```
+project-guides/
+├── AutoRAG_Complete_Infrastructure_Setup_Guide.md ← Definitive infrastructure, agent, and troubleshooting guide
+├── AutoRAG_Lint_Guide_For_Beginners.md           ← Plain-English guide for Ruff, Mypy, ESLint, and Git Pre-commit
+├── Claude_governance.html                       ← HTML documentation on AI assistant governance rules
+├── ONBOARDING.md                                ← Day 1 reading order and account setup checklist
+├── PROJECT_TREE.md                              ← Map of every folder and file in the project
+└── TEAM_BRIEFING.md                             ← Team briefing document on the v3.0 stack
 ```
 
 ---

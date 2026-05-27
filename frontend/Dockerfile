@@ -19,12 +19,10 @@ FROM node:20-alpine AS deps
 WORKDIR /app
 
 # Copy package manifests only — cache-efficient
-COPY package.json package-lock.json* ./
+COPY package.json ./
 
 # ci install: reproducible, faster than npm install, honours package-lock.json
-RUN npm ci --ignore-scripts
-
-
+RUN npm install
 # ─────────────────────────────────────────────────────────────────────────────
 # Stage 2 — builder
 # Runs next build and produces the standalone output + static assets.

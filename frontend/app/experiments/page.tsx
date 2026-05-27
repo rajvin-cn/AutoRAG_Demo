@@ -1,13 +1,16 @@
 /**
- * /experiments — list evaluation runs; compare Unified Score across versions.
- * TODO (Team 9): implement — links to GET /api/v1/experiments
- * Spec: .claude/specs/frontend.md § experiments page
+ * /settings — organization and platform settings.
+ * TODO: implement settings management UI
  */
 
-// Layout: table of run_id | pipeline | version | unified_score | status | date
-// Filters: pipeline selector, date range, status
-// Chart: score trend line across versions (Recharts or Chart.js)
+export default function SettingsPage() {
+  return (
+    <main className="p-6">
+      <h1 className="text-2xl font-semibold">Settings</h1>
 
-export default function ExperimentsPage(): JSX.Element {
-  throw new Error("Not implemented");
+      <div className="mt-6 rounded-lg border p-6">
+        <p>Settings page is under implementation.</p>
+      </div>
+    </main>
+  );
 }
