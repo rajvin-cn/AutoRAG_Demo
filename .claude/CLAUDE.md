@@ -207,9 +207,11 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 
 ```
 /                           ← repo root
-├── ONBOARDING.md           ← new joiner start here (reading order + Day 1 setup)
 ├── README.md               ← full setup guide
-├── PROJECT_TREE.md         ← every folder and file explained
+├── project-guides/         ← ALL GUIDANCE DOCUMENTS
+│   ├── ONBOARDING.md       ← new joiner start here (reading order + Day 1 setup)
+│   ├── PROJECT_TREE.md     ← every folder and file explained
+│   └── AutoRAG_Complete_Infrastructure_Setup_Guide.md ← definitive infra + CI/CD + agents + troubleshooting (25 sections)
 ├── Makefile                ← make lint / test / format / setup / sync-check
 ├── docker-compose.yml      ← local dev: PostgreSQL (local mirror) + Redis
 ├── .env.example            ← root env template (all vars, lead fills values)

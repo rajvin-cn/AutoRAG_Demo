@@ -482,8 +482,10 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │   └── TEAM_BRIEFING.md               ← Summary doc for new team members
 │
 ├── 📄 README.md                       ← You are here
-├── 📄 ONBOARDING.md                   ← New team member start here (Day 1 reading order)
-├── 📄 PROJECT_TREE.md                 ← Full annotated file tree with descriptions
+├── 📁 project-guides/                 ← ALL GUIDANCE DOCUMENTS
+│   ├── ONBOARDING.md                  ← New team member start here (Day 1 reading order)
+│   ├── PROJECT_TREE.md                ← Full annotated file tree with descriptions
+│   └── AutoRAG_Complete_Infrastructure_Setup_Guide.md ← Definitive infra + CI/CD + agents + troubleshooting (25 sections)
 ├── 📄 docker-compose.yml              ← Starts local PostgreSQL + Redis for development
 ├── 📄 Makefile                        ← Shortcut commands: make lint / make test / make format
 ├── 📄 package.json                    ← Node.js workspace root (manages frontend + extension)
@@ -1052,7 +1054,8 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 | [.claude/rules/coding-standards.md](.claude/rules/coding-standards.md) | Full 17-rule enforcement detail — the complete reference | During code reviews |
 | [architecture/README.md](architecture/README.md) | Human-readable architecture index (links into specs/) | When reviewing the overall system design |
 | [security/README.md](security/README.md) | Security scanning tools + how to run them locally | Before any security-sensitive work |
-| [ONBOARDING.md](ONBOARDING.md) | New joiner guide — Day 1 reading order and account setup checklist | Your first day on the project |
+| [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md) | New joiner guide — Day 1 reading order and account setup checklist | Your first day on the project |
+| [project-guides/AutoRAG_Complete_Infrastructure_Setup_Guide.md](project-guides/AutoRAG_Complete_Infrastructure_Setup_Guide.md) | Definitive infra, CI/CD, Docker (7 services), all 9 agents, guardrails, troubleshooting, Day 1 roadmap | Deep technical setup or debugging |
 
 ### When Files Conflict — This Order Wins
 
@@ -1193,5 +1196,5 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 ---
 
 *This README is the first file any new team member reads. It is kept up to date with every project change.*
-*For a full annotated file tree see [PROJECT_TREE.md](PROJECT_TREE.md). For new joiner setup see [ONBOARDING.md](ONBOARDING.md).*
+*For a full annotated file tree see [project-guides/PROJECT_TREE.md](project-guides/PROJECT_TREE.md). For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md).*
 *Last updated: 26-May-2026*

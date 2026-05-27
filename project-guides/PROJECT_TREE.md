@@ -619,12 +619,13 @@ CLAUDE.md  >  adr/  >  rules/  >  specs/  >  docs/  >  PRD docs
 | Situation | Read This First |
 |-----------|----------------|
 | New to the project | [ONBOARDING.md](ONBOARDING.md) |
-| Starting a task | [.claude/TASKS.md](.claude/TASKS.md) |
-| Unsure how to structure code | [.claude/CLAUDE.md](.claude/CLAUDE.md) |
-| Building an agent node | [.claude/specs/agents/](.claude/specs/agents/) |
-| Wondering why we use X tech | [architecture/adr-index.md](architecture/adr-index.md) |
-| Security scan failed | [security/README.md](security/README.md) |
-| Code review time | [.claude/prompts/review-code.md](.claude/prompts/review-code.md) |
+| Need deep setup / infra help | [AutoRAG_Complete_Infrastructure_Setup_Guide.md](AutoRAG_Complete_Infrastructure_Setup_Guide.md) |
+| Starting a task | [.claude/TASKS.md](../.claude/TASKS.md) |
+| Unsure how to structure code | [.claude/CLAUDE.md](../.claude/CLAUDE.md) |
+| Building an agent node | [.claude/specs/agents/](../.claude/specs/agents/) |
+| Wondering why we use X tech | [architecture/adr-index.md](../architecture/adr-index.md) |
+| Security scan failed | [security/README.md](../security/README.md) |
+| Code review time | [.claude/prompts/review-code.md](../.claude/prompts/review-code.md) |
 
 ---
 

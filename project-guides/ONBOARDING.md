@@ -241,13 +241,14 @@ flowchart LR
 
 | # | Document | Link | Time to Read | What You Will Learn |
 |---|----------|------|-------------|-------------------|
-| 1 | **Business Requirements (BRD)** | [project_docs/2_BRD/AutoRAG_BRD_v1_0.md](project_docs/2_BRD/AutoRAG_BRD_v1_0.md) | 15 min | Why this project exists, the business goals, what success looks like |
-| 2 | **Team Briefing** | [project_docs/TEAM_BRIEFING.md](project_docs/TEAM_BRIEFING.md) | 10 min | Your team assignment, your specific tasks, the full tech stack |
-| 3 | **README** | [README.md](README.md) | 20 min | How to install everything and run the project on your laptop |
-| 4 | **Lint Guide for Beginners** | [project_docs/AutoRAG_Lint_Guide_For_Beginners.md](project_docs/AutoRAG_Lint_Guide_For_Beginners.md) | 15 min | What code quality tools are, why they exist, what to do when they fail |
-| 5 | **Engineering Contract** | [.claude/CLAUDE.md](.claude/CLAUDE.md) | 30 min | All 17 rules the team follows, forbidden patterns, the 9-agent system design |
-| 6 | **Product Requirements (PRD)** | [project_docs/3_PRD/AutoRAG_PRD_v2_4.md](project_docs/3_PRD/AutoRAG_PRD_v2_4.md) | 30 min | Detailed feature specs, acceptance criteria, API design |
+| 1 | **Business Requirements (BRD)** | [project_docs/2_BRD/AutoRAG_BRD_v1_0.md](../project_docs/2_BRD/AutoRAG_BRD_v1_0.md) | 15 min | Why this project exists, the business goals, what success looks like |
+| 2 | **Team Briefing** | [project_docs/TEAM_BRIEFING.md](../project_docs/TEAM_BRIEFING.md) | 10 min | Your team assignment, your specific tasks, the full tech stack |
+| 3 | **README** | [README.md](../README.md) | 20 min | How to install everything and run the project on your laptop |
+| 4 | **Lint Guide for Beginners** | [project_docs/AutoRAG_Lint_Guide_For_Beginners.md](../project_docs/AutoRAG_Lint_Guide_For_Beginners.md) | 15 min | What code quality tools are, why they exist, what to do when they fail |
+| 5 | **Engineering Contract** | [.claude/CLAUDE.md](../.claude/CLAUDE.md) | 30 min | All 17 rules the team follows, forbidden patterns, the 9-agent system design |
+| 6 | **Product Requirements (PRD)** | [project_docs/3_PRD/AutoRAG_PRD_v2_4.md](../project_docs/3_PRD/AutoRAG_PRD_v2_4.md) | 30 min | Detailed feature specs, acceptance criteria, API design |
 | 7 | **Project Tree** | [PROJECT_TREE.md](PROJECT_TREE.md) | 10 min | Every folder and file in the repo explained |
+| 8 | **Complete Infrastructure Guide** | [AutoRAG_Complete_Infrastructure_Setup_Guide.md](AutoRAG_Complete_Infrastructure_Setup_Guide.md) | 90 min | Full infra setup, CI/CD, Docker (7 services), all 9 agents, guardrails, troubleshooting, Day 1 roadmap |
 
 **Total reading time: ~2 hours.** Do this before writing a single line of code.
 
@@ -640,7 +641,7 @@ flowchart TD
 
 ## 9. Before You Mark Any Task Done
 
-Every task in [TASKS.md](.claude/TASKS.md) has acceptance criteria. But **before marking anything complete**, verify ALL of these:
+Every task in [TASKS.md](../.claude/TASKS.md) has acceptance criteria. But **before marking anything complete**, verify ALL of these:
 
 ```mermaid
 flowchart TD
@@ -677,7 +678,7 @@ flowchart TD
 - [ ] No `.env` file or hardcoded passwords in your code changes
 - [ ] Pull Request targets the `development` branch (not `main`)
 - [ ] At least one peer has reviewed and approved your Pull Request
-- [ ] Your task row in [TASKS.md](.claude/TASKS.md) is updated to ✅
+- [ ] Your task row in [TASKS.md](../.claude/TASKS.md) is updated to ✅
 
 ---
 
@@ -723,9 +724,9 @@ flowchart TD
 | What score does a pipeline need to deploy? | **Unified Score ≥ 0.85** — non-negotiable |
 | What happens if Faithfulness is below 0.5? | **Hard block** — never deploys, no override possible |
 | Which branch do I merge into? | **development** — always, via Pull Request |
-| Where do I find my task? | [.claude/TASKS.md](.claude/TASKS.md) |
-| Where do I find the tech stack? | [.claude/specs/stack.md](.claude/specs/stack.md) |
-| Where do I find the database schema? | [.claude/specs/database.md](.claude/specs/database.md) |
+| Where do I find my task? | [.claude/TASKS.md](../.claude/TASKS.md) |
+| Where do I find the tech stack? | [.claude/specs/stack.md](../.claude/specs/stack.md) |
+| Where do I find the database schema? | [.claude/specs/database.md](../.claude/specs/database.md) |
 | What AI model do we use? | Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 (failover chain) |
 | What embedding model do we use? | **Gemini Embedding 2** — the only approved one |
 | How do I name a vector search table? | `autorag_{pipeline_id}_{version}` — frozen format, never change it |
@@ -736,17 +737,18 @@ flowchart TD
 
 | Resource | Link |
 |----------|------|
-| Engineering rules (all 17) | [.claude/rules/coding-standards.md](.claude/rules/coding-standards.md) |
-| API endpoints (all 14) | [.claude/rules/api-conventions.md](.claude/rules/api-conventions.md) |
-| Agent contracts | [.claude/specs/agents/](.claude/specs/agents/) |
-| Database schema | [.claude/specs/database.md](.claude/specs/database.md) |
-| Full tech stack | [.claude/specs/stack.md](.claude/specs/stack.md) |
-| AWS infrastructure | [.claude/specs/aws-infrastructure.md](.claude/specs/aws-infrastructure.md) |
-| 7-week roadmap | [.claude/PLAN.md](.claude/PLAN.md) |
-| Sprint tasks | [.claude/TASKS.md](.claude/TASKS.md) |
-| Architecture decisions (why we chose each tool) | [.claude/adr/](.claude/adr/) |
-| Architecture overview | [architecture/README.md](architecture/README.md) |
-| Security tool guide | [security/README.md](security/README.md) |
+| Engineering rules (all 17) | [.claude/rules/coding-standards.md](../.claude/rules/coding-standards.md) |
+| API endpoints (all 14) | [.claude/rules/api-conventions.md](../.claude/rules/api-conventions.md) |
+| Agent contracts | [.claude/specs/agents/](../.claude/specs/agents/) |
+| Database schema | [.claude/specs/database.md](../.claude/specs/database.md) |
+| Full tech stack | [.claude/specs/stack.md](../.claude/specs/stack.md) |
+| AWS infrastructure | [.claude/specs/aws-infrastructure.md](../.claude/specs/aws-infrastructure.md) |
+| 7-week roadmap | [.claude/PLAN.md](../.claude/PLAN.md) |
+| Sprint tasks | [.claude/TASKS.md](../.claude/TASKS.md) |
+| Architecture decisions (why we chose each tool) | [.claude/adr/](../.claude/adr/) |
+| Architecture overview | [architecture/README.md](../architecture/README.md) |
+| Security tool guide | [security/README.md](../security/README.md) |
+| Complete Infrastructure Guide | [AutoRAG_Complete_Infrastructure_Setup_Guide.md](AutoRAG_Complete_Infrastructure_Setup_Guide.md) |
 
 ---
 
