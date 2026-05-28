@@ -1,145 +1,273 @@
-# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
-# ROOT GITIGNORE v3.1
+```gitignore id="q83lnf"
+# 🛡️═══════════════════════════════════════════════════════════════════════
+#                     AutoRAG Architect — Root .gitignore
+# ════════════════════════════════════════════════════════════════════════
+#
+# Version: v3.1
+#
+# PURPOSE
+# -----------------------------------------------------------------------------
+# This file defines repository-wide ignore rules for:
+# - secrets
+# - local runtime artifacts
+# - generated files
+# - build outputs
+# - infrastructure state
+# - temporary development files
+#
+# IMPORTANT TEAM RULES
+# -----------------------------------------------------------------------------
+#
+# ✅ SAFE TO COMMIT
+# -----------------------------------------------------------------------------
+# - *.example templates
+# - documentation
+# - source code
+# - infrastructure definitions
+#
+# ❌ NEVER COMMIT
+# -----------------------------------------------------------------------------
+# - real .env files
+# - production credentials
+# - cloud secrets
+# - Terraform state
+# - local runtime data
+# - generated build artifacts
+#
+# If secrets are accidentally committed:
+# 1. Rotate secrets immediately
+# 2. Remove from Git history
+# 3. Notify project leads
+#
+# 🛡️═══════════════════════════════════════════════════════════════════════
 
-# ─────────────────────────────────────────────────────────────
-# Secrets — NEVER commit real environment files
-# ─────────────────────────────────────────────────────────────
+
+# ════════════════════════════════════════════════════════════════════════
+# ENVIRONMENT FILES & SECRETS
+# ════════════════════════════════════════════════════════════════════════
+#
+# REAL runtime environment files
+# NEVER commit these.
+#
+# SAFE:
+#   ✅ .env.example
+#   ✅ .env.dev.example
+#   ✅ .env.staging.example
+#   ✅ .env.prod.example
+#
+# NEVER:
+#   ❌ .env
+#   ❌ .env.dev
+#   ❌ .env.staging
+#   ❌ .env.prod
+#
+# ════════════════════════════════════════════════════════════════════════
 
 .env
+.env.*
+!.env.example
+!.env.dev.example
+!.env.staging.example
+!.env.prod.example
+
+# Additional framework-specific env files
 .env.local
-.env.dev
-.env.prod
 .env.development.local
 .env.test.local
 .env.production.local
 
+# Secrets / certificates / private keys
 *.pem
 *.key
 *.crt
+*.p12
 
-# .env.example files ARE committed (templates only)
 
-# ─────────────────────────────────────────────────────────────
-# Python
-# ─────────────────────────────────────────────────────────────
+# ════════════════════════════════════════════════════════════════════════
+# PYTHON
+# ════════════════════════════════════════════════════════════════════════
 
 __pycache__/
 *.py[cod]
 *$py.class
 
+# Python tooling caches
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.pyre/
+.hypothesis/
 
+# Virtual environments
 venv/
 .venv/
 env/
 
+# Build artifacts
 build/
 dist/
 *.egg-info/
 
-# Coverage
+# Coverage reports
 .coverage
 htmlcov/
 
-# Jupyter
+# Notebook checkpoints
 .ipynb_checkpoints/
 
-# ─────────────────────────────────────────────────────────────
-# Node.js / Next.js
-# ─────────────────────────────────────────────────────────────
+# Python version manager
+.python-version
+
+
+# ════════════════════════════════════════════════════════════════════════
+# NODE.JS / NEXT.JS
+# ════════════════════════════════════════════════════════════════════════
 
 node_modules/
+
+# Next.js build output
 .next/
 out/
 
+# Package manager caches
 .npm
 .pnpm-store/
 
+# Package manager logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Turbopack
+# Turborepo / Turbopack
 .turbo/
 
-# Next.js generated
+# Next.js generated types
 next-env.d.ts
 
-# ─────────────────────────────────────────────────────────────
-# Docker
-# ─────────────────────────────────────────────────────────────
+
+# ════════════════════════════════════════════════════════════════════════
+# DOCKER & CONTAINERS
+# ════════════════════════════════════════════════════════════════════════
+#
+# Local Docker runtime artifacts
+#
+# ════════════════════════════════════════════════════════════════════════
 
 docker-data/
 *.tar
 
-# ─────────────────────────────────────────────────────────────
-# IDE / Editor
-# ─────────────────────────────────────────────────────────────
 
-.vscode/
-.idea/
+# ════════════════════════════════════════════════════════════════════════
+# LANGGRAPH / AI RUNTIME ARTIFACTS
+# ════════════════════════════════════════════════════════════════════════
+#
+# Local orchestration runtime state
+# Never commit generated execution state
+#
+# ════════════════════════════════════════════════════════════════════════
 
-# ─────────────────────────────────────────────────────────────
-# OS Files
-# ─────────────────────────────────────────────────────────────
+checkpoints/
+runtime-state/
+execution-logs/
+graph-cache/
 
-.DS_Store
-Thumbs.db
 
-# ─────────────────────────────────────────────────────────────
-# Logs & Temporary Files
-# ─────────────────────────────────────────────────────────────
-
-logs/
-*.log
-.temp/
-tmp/
-temp/
-
-mediaStorage/
-scratch/
-
-# Local reference docs — not pushed
-mydocs/
-
-# ─────────────────────────────────────────────────────────────
-# Observability Secrets
-# ─────────────────────────────────────────────────────────────
-
-# These contain internal IPs / credentials
-# Template/example files ARE committed
+# ════════════════════════════════════════════════════════════════════════
+# OBSERVABILITY & MONITORING
+# ════════════════════════════════════════════════════════════════════════
+#
+# These may contain:
+# - internal IPs
+# - credentials
+# - deployment topology
+#
+# Template/example configs ARE committed.
+#
+# ════════════════════════════════════════════════════════════════════════
 
 observability/prometheus/prometheus.yml
 observability/grafana/grafana.ini
 
-# ─────────────────────────────────────────────────────────────
-# Terraform
-# ─────────────────────────────────────────────────────────────
+
+# ════════════════════════════════════════════════════════════════════════
+# IDE / EDITORS
+# ════════════════════════════════════════════════════════════════════════
+
+.vscode/
+.idea/
+
+
+# ════════════════════════════════════════════════════════════════════════
+# OPERATING SYSTEM FILES
+# ════════════════════════════════════════════════════════════════════════
+
+.DS_Store
+Thumbs.db
+
+
+# ════════════════════════════════════════════════════════════════════════
+# LOGS & TEMPORARY FILES
+# ════════════════════════════════════════════════════════════════════════
+
+logs/
+*.log
+
+.temp/
+tmp/
+temp/
+
+scratch/
+
+# Local media/debug storage
+mediaStorage/
+
+# Local reference docs (not committed)
+mydocs/
+
+
+# ════════════════════════════════════════════════════════════════════════
+# TERRAFORM / INFRASTRUCTURE
+# ════════════════════════════════════════════════════════════════════════
+#
+# Terraform state contains:
+# - cloud resource IDs
+# - infrastructure topology
+# - secrets
+#
+# NEVER commit Terraform state.
+#
+# ════════════════════════════════════════════════════════════════════════
 
 *.tfstate
 *.tfstate.*
 .terraform/
+
 terraform.tfvars
 terraform.tfvars.json
 
-# ─────────────────────────────────────────────────────────────
-# Testing Artifacts
-# ─────────────────────────────────────────────────────────────
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+
+# ════════════════════════════════════════════════════════════════════════
+# TESTING ARTIFACTS
+# ════════════════════════════════════════════════════════════════════════
 
 playwright-report/
 test-results/
 coverage/
 
-# ─────────────────────────────────────────────────────────────
-# Misc
-# ─────────────────────────────────────────────────────────────
+
+# ════════════════════════════════════════════════════════════════════════
+# MISCELLANEOUS
+# ════════════════════════════════════════════════════════════════════════
 
 *.bak
 *.swp
 *.tmp
-
-# Python local version manager
-.python-version
+*.orig
+```

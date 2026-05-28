@@ -11,77 +11,202 @@ Rules:
 
 Spec: .claude/specs/agents/ (one file per agent)
 """
+
 from __future__ import annotations
 
-from typing import Any, TypedDict
+from typing import Any, Literal, TypedDict
 
 
 class GraphState(TypedDict, total=False):
     """
     Shared state object for the AutoRAG 9-agent LangGraph loop.
-    All fields are optional (total=False) — nodes only write the fields they produce.
+
+    All fields are optional (total=False):
+    - nodes only write the fields they produce
+    - additive schema evolution remains backward compatible
     """
 
-    # ── Identity & Tracing ────────────────────────────────────────────────
+    # ─────────────────────────────────────────────────────────────
+    # Schema Metadata
+    # ─────────────────────────────────────────────────────────────
+
+    state_version: str                 # e.g. "v1"
+
+    # ─────────────────────────────────────────────────────────────
+    # Identity & Tracing
+    # ─────────────────────────────────────────────────────────────
+
     run_id: str                        # UUID v7 — unique per pipeline run
     pipeline_id: str                   # UUID v7 — which pipeline config
     pipeline_version: str              # e.g. "v1.3"
+
     organization_id: str               # UUID v7 — multi-tenant scoping
-    x_trace_id: str                    # X-Trace-ID propagated from FastAPI → audit_log
 
-    # ── Input (Agent 2 — Query Rewriter) ─────────────────────────────────
-    raw_query: str                     # original user query (PII-masked at route boundary)
-    rewritten_query: str               # improved query from Query Rewriter
-    query_embedding: list[float]       # Gemini Embedding 2 (768-dim)
+    x_trace_id: str                    # propagated FastAPI trace ID
 
-    # ── Retrieval (Agent 3 — Builder) ─────────────────────────────────────
-    retrieved_chunks: list[dict[str, Any]]  # chunks with similarity_score, source_uri, page_number
-    hyde_document: str                 # HyDE synthetic document for retrieval augmentation
-    retrieval_strategy: str            # "dense" | "hybrid" | "rerank" | "hyde"
+    # ─────────────────────────────────────────────────────────────
+    # Checkpoint Metadata
+    # ─────────────────────────────────────────────────────────────
 
-    # ── Context (Agent 4 — Compressor) ────────────────────────────────────
-    compressed_context: str            # token-budget-fitted context
-    token_count: int                   # tokens in compressed_context
+    checkpoint_id: str                 # checkpoint identifier
+    checkpoint_timestamp: str          # ISO timestamp
 
-    # ── Generation ────────────────────────────────────────────────────────
-    generated_answer: str              # PII-masked LLM output
-    llm_provider_used: str             # "gemini-flash-3.5" | "kimi-k2.6" | "gemini-3.5"
+    # ─────────────────────────────────────────────────────────────
+    # Execution Trace
+    # ─────────────────────────────────────────────────────────────
 
-    # ── Evaluation (Agent 5 — Evaluator) ──────────────────────────────────
-    unified_score: float               # weighted composite (0.0–1.0)
-    ragas_metrics: dict[str, float]    # context_precision, recall, faithfulness, relevancy
-    faithfulness: float                # hard block if < 0.5
-    adversarial_pass_rate: float       # must be 1.0 to deploy
-    latency_p95_ms: int                # observed p95 latency
-    cost_per_query_usd: float          # LLM token cost estimate
+    execution_trace: list[dict[str, Any]]
+    """
+    Example:
+    [
+        {
+            "node": "retriever",
+            "timestamp": "2026-05-27T18:45:22Z",
+            "latency_ms": 142,
+            "status": "success",
+            "retry_count": 0,
+        }
+    ]
+    """
 
-    # ── Observation (Agent 6 — Observer) ──────────────────────────────────
-    error_rate: float                  # fraction of failed queries in monitoring window
-    quality_trend: str                 # "improving" | "stable" | "degrading"
-    alert_triggered: bool              # True if any SLO threshold breached
+    # ─────────────────────────────────────────────────────────────
+    # Input (Agent 2 — Query Rewriter)
+    # ─────────────────────────────────────────────────────────────
 
-    # ── Diagnosis (Agent 7 — Diagnoser) ──────────────────────────────────
-    failure_type: str                  # F-01..F-05 (see create-diagnoser-agent skill)
-    confidence: float                  # classification confidence 0.0–1.0
-    remediation_hint: str              # what Improver should tune
-    root_cause_analysis: str           # human-readable explanation
+    raw_query: str                     # original user query
+    rewritten_query: str               # rewritten query
 
-    # ── Improvement (Agent 8 — Improver) ─────────────────────────────────
-    variant_config: dict[str, Any]     # new hyperparameters (chunk_size, overlap, k, prompt)
-    variant_id: str                    # UUID v7 — identifies this improvement run
+    query_embedding: list[float]       # embedding vector
 
-    # ── Deployment (Agent 9 — Deployer) ───────────────────────────────────
-    ecr_image_uri: str                 # full SHA-tagged ECR URI
-    blue_task_arn: str                 # currently active ECS task definition
-    green_task_arn: str                # new task to promote
-    deploy_status: str                 # "success" | "rolled_back" | "failed"
-    active_task_arn: str               # ARN now serving 100% traffic
-    rollback_reason: str | None        # populated if rolled_back
+    # ─────────────────────────────────────────────────────────────
+    # Retrieval (Agent 3 — Builder)
+    # ─────────────────────────────────────────────────────────────
 
-    # ── HITL Gate ─────────────────────────────────────────────────────────
-    approval_required: bool            # True if 0.70 <= unified_score < 0.85
-    approval_token: str | None         # signed token from human reviewer
+    retrieved_chunks: list[dict[str, Any]]
 
-    # ── Safety ────────────────────────────────────────────────────────────
-    guardrail_blocked: bool            # True if any guardrail layer blocked the request
-    guardrail_block_reason: str | None # "prompt_injection" | "hallucination" | etc.
+    hyde_document: str
+
+    retrieval_strategy: Literal[
+        "dense",
+        "hybrid",
+        "rerank",
+        "hyde",
+    ]
+
+    # ─────────────────────────────────────────────────────────────
+    # Context Compression (Agent 4)
+    # ─────────────────────────────────────────────────────────────
+
+    compressed_context: str
+
+    token_count: int
+
+    # ─────────────────────────────────────────────────────────────
+    # Generation
+    # ─────────────────────────────────────────────────────────────
+
+    generated_answer: str
+
+    llm_provider_used: Literal[
+        "gemini-flash-3.5",
+        "kimi-k2.6",
+        "gemini-3.5",
+    ]
+
+    # ─────────────────────────────────────────────────────────────
+    # Evaluation (Agent 5 — Evaluator)
+    # ─────────────────────────────────────────────────────────────
+
+    unified_score: float
+
+    ragas_metrics: dict[str, float]
+
+    faithfulness: float
+
+    adversarial_pass_rate: float
+
+    latency_p95_ms: int
+
+    cost_per_query_usd: float
+
+    # ─────────────────────────────────────────────────────────────
+    # Observation (Agent 6 — Observer)
+    # ─────────────────────────────────────────────────────────────
+
+    error_rate: float
+
+    quality_trend: Literal[
+        "improving",
+        "stable",
+        "degrading",
+    ]
+
+    alert_triggered: bool
+
+    # ─────────────────────────────────────────────────────────────
+    # Diagnosis (Agent 7 — Diagnoser)
+    # ─────────────────────────────────────────────────────────────
+
+    failure_type: Literal[
+        "F-01",
+        "F-02",
+        "F-03",
+        "F-04",
+        "F-05",
+    ]
+
+    confidence: float
+
+    remediation_hint: str
+
+    root_cause_analysis: str
+
+    # ─────────────────────────────────────────────────────────────
+    # Improvement (Agent 8 — Improver)
+    # ─────────────────────────────────────────────────────────────
+
+    variant_config: dict[str, Any]
+
+    variant_id: str
+
+    # ─────────────────────────────────────────────────────────────
+    # Deployment (Agent 9 — Deployer)
+    # ─────────────────────────────────────────────────────────────
+
+    ecr_image_uri: str
+
+    blue_task_arn: str
+
+    green_task_arn: str
+
+    deploy_status: Literal[
+        "success",
+        "rolled_back",
+        "failed",
+    ]
+
+    active_task_arn: str
+
+    rollback_reason: str | None
+
+    # ─────────────────────────────────────────────────────────────
+    # Human-in-the-Loop Gate
+    # ─────────────────────────────────────────────────────────────
+
+    approval_required: bool
+
+    approval_token: str | None
+
+    # ─────────────────────────────────────────────────────────────
+    # Safety & Guardrails
+    # ─────────────────────────────────────────────────────────────
+
+    guardrail_blocked: bool
+
+    guardrail_block_reason: Literal[
+        "prompt_injection",
+        "hallucination",
+        "unsafe_output",
+        "policy_violation",
+        "pii_detected",
+    ] | None

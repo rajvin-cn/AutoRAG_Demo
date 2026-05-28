@@ -167,18 +167,6 @@ PROJECT-6-AutoRAG-Architect/          ← repo root
 │
 └── 📁 specs/                        ← DEEP TECHNICAL SPECIFICATIONS (AI source of truth)
     ├── stack.md                     ← Complete tech stack with versions (canonical reference)
-    ├── api-design.md                ← API design patterns, versioning, error contracts
-    ├── aws-infrastructure.md        ← AWS resource specs, IAM, VPC, ECS topology
-    ├── database.md                  ← Full PostgreSQL schema, indexes, data lifecycle
-    ├── deployment.md                ← ECS deploy config, rollback triggers, canary rules
-    ├── frontend.md                  ← Next.js architecture, component structure, state
-    ├── integrations.md              ← Gemini, Cohere, MLflow, SendGrid, Twilio specs
-    └── agents/                      ← Agent interface contracts (one file per agent)
-        ├── README.md                ← How to read agent contracts
-        ├── 01-ingestion.md          ← Inputs, outputs, PII gate, Supabase Storage upload
-        ├── 02-query-rewriter.md     ← Rewrite logic, fallback, output format
-        ├── 03-builder.md            ← Gemini Embedding 2 + Supabase Vector indexing
-        ├── 04-context-compressor.md ← Token budget, Cohere reranking, truncation
         ├── 05-evaluator.md          ← Unified Score + RAGAS + adversarial benchmark
         ├── 06-observer.md           ← Production metrics, p95 latency, alert thresholds
         ├── 07-diagnoser.md          ← 5 failure types, classification logic
@@ -327,6 +315,12 @@ backend/
 │   │   ├── exceptions.py            ← Domain exception classes (DomainException, GuardrailBlockedError,
 │   │   │                               LLMProviderError, DeployBlockedError, etc.)
 │   │   └── dependencies.py          ← FastAPI Depends(): get_trace_id, get_organization_id
+│   │   ├── 📁 auth/                     ← **New** authentication/authorization layer
+│   │   │   ├── dependencies.py          ← get_current_user, JWT verification
+│   │   │   ├── schemas.py               ← AuthenticatedUser Pydantic schema
+│   │   │   └── routes.py                ← Auth‑related endpoints (login, refresh, revoke)
+│   │
+
 │   │
 │   ├── 📁 routes/v1/                ← THIN route handlers — 14 /api/v1/ endpoints
 │   │   ├── configurator.py          ← POST /api/v1/configurator (6-step wizard → YAML)
