@@ -6,17 +6,17 @@
 
 Each file in this directory is the interface contract for one LangGraph agent node.
 
-| File | Agent | LangGraph node name | Phase | Team |
+| File | Agent | LangGraph node name | Phase D Task | Team |
 |---|---|---|---|---|
-| [01-ingestion.md](01-ingestion.md) | Ingestion | `ingestion` | P3-5, P3-6 | Team 5 + Team 7 |
-| [02-query-rewriter.md](02-query-rewriter.md) | Query Rewriter | `query_rewriter` | P6 | Team 3 |
-| [03-builder.md](03-builder.md) | Builder | `builder` | P4-3 | Team 5 |
-| [04-context-compressor.md](04-context-compressor.md) | Context Compressor | `compressor` | P4-5, P6 | Team 8 |
-| [05-evaluator.md](05-evaluator.md) | Evaluator | `evaluator` | P5 | Team 2 |
-| [06-observer.md](06-observer.md) | Observer | `observer` | P10-4 | Team 10 |
-| [07-diagnoser.md](07-diagnoser.md) | Diagnoser | `diagnoser` | P8-1 | Team 4 |
-| [08-improver.md](08-improver.md) | Improver | `improver` | P8-2 | Team 4 + Team 3 |
-| [09-deployer.md](09-deployer.md) | Deployer | `deployer` | P10-2 | Team 1 + Team 10 |
+| [01-ingestion.md](01-ingestion.md) | Ingestion | `ingestion` | D-5, D-6 | Team 5 + Team 7 |
+| [02-query-rewriter.md](02-query-rewriter.md) | Query Rewriter | `query_rewriter` | D-7 | Team 3 |
+| [03-builder.md](03-builder.md) | Builder | `builder` | D-12 | Team 5 |
+| [04-context-compressor.md](04-context-compressor.md) | Context Compressor | `compressor` | D-14, D-7 | Team 8 |
+| [05-evaluator.md](05-evaluator.md) | Evaluator | `evaluator` | D-15 | Team 2 |
+| [06-observer.md](06-observer.md) | Observer | `observer` | F-4 | Team 10 |
+| [07-diagnoser.md](07-diagnoser.md) | Diagnoser | `diagnoser` | E-1 | Team 4 |
+| [08-improver.md](08-improver.md) | Improver | `improver` | E-2 | Team 4 + Team 3 |
+| [09-deployer.md](09-deployer.md) | Deployer | `deployer` | F-2 | Team 1 + Team 10 |
 
 ---
 
@@ -104,4 +104,4 @@ execution_trace: list[dict] = [
 
 > Full orchestration: `autorag-server/app/core/workflow.py`
 > GraphState schema: `autorag-server/app/core/state.py`
-> CLAUDE.md §1 9-Agent Loop | [TASKS.md P6](../../TASKS.md)
+> CLAUDE.md §1 9-Agent Loop | [TASK_TRACKER.md D-7 through D-9](../../../TASK_TRACKER.md) (see NAMING_REFERENCE.md)

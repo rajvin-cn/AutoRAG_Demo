@@ -155,7 +155,7 @@ These must work identically before and after any refactor:
 ```
 AutoRAG Refactor Plan
 Goal: <one sentence>
-TASKS.md item: P{n}-{n} (if applicable)
+TASK_TRACKER.md item: D-{n} or E-{n} (if applicable, see NAMING_REFERENCE.md)
 Behavior change: NO
 
 Current smells

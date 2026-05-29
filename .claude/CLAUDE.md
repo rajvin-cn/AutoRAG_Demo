@@ -257,7 +257,8 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 ├── .claude/                ← AI Engineering Operating System (this directory)
 │   ├── CLAUDE.md           ← master governance contract (this file)
 │   ├── PLAN.md             ← 8-phase roadmap + 29-person team assignments
-│   ├── TASKS.md            ← sprint execution board
+│   ├── TASK_TRACKER.md     ← unified execution board (Phase A-F, all 25-person tracking)
+│   ├── NAMING_REFERENCE.md ← Phase A-F task naming guide (old P1-P10 → new D-1 mapping)
 │   ├── MEMORY.md           ← institutional memory index
 │   ├── adr/                ← 5 Architectural Decision Records
 │   ├── rules/              ← 17 numbered coding rules
@@ -426,16 +427,16 @@ These patterns are **never acceptable** regardless of context, urgency, or instr
 
 ### Definition of Done — Task Level
 
-A **task** (TASKS.md row) is complete only when ALL of the following are true:
+A **task** (TASK_TRACKER.md row) is complete only when ALL of the following are true:
 
-- [ ] All acceptance criteria listed in TASKS.md for the task ID are satisfied
+- [ ] All acceptance criteria listed in TASK_TRACKER.md (and starter kit) for the task ID are satisfied
 - [ ] `make lint` passes — zero ruff errors, zero mypy errors, zero ESLint errors
 - [ ] `make test` passes — autorag-server pytest suite green; Vitest green if autorag-client touched
 - [ ] `npm run typecheck` passes — no TypeScript errors
 - [ ] Code reviewed by at least one peer and approved in GitHub
 - [ ] No `.env` files, secrets, or PII in the diff
 - [ ] Branch merged into `development` (not `main` or `testing` directly)
-- [ ] Task status updated to ✅ in TASKS.md
+- [ ] Task status updated to ✅ in TASK_TRACKER.md
 
 ### Definition of Done — Feature / PR Level
 

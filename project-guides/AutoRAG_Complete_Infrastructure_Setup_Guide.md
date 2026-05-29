@@ -312,7 +312,8 @@ CLAUDE.md  >  adr/  >  rules/  >  specs/  >  docs/  >  PRD docx
 |---|---|
 | `CLAUDE.md` | Master governance contract — the constitution of the project |
 | `PLAN.md` | 7-week phased roadmap + 29-person specialist matrix |
-| `TASKS.md` | Sprint execution board — current tasks and their status |
+| `TASK_TRACKER.md` | **Unified execution board** — canonical source of truth for all tasks, team, phase, status |
+| `NAMING_REFERENCE.md` | Task ID mapping — converts old P-numbers to new Phase-based format |
 | `MEMORY.md` | Institutional memory — lessons learned, frozen contracts, recurring issues |
 | `SKILL.md` | Index of all task playbooks available to AI assistants |
 
@@ -2287,7 +2288,7 @@ End of day:
 | 2 | Structured logging + X-Trace-ID | `.claude/rules/85-error-observability.md` |
 | 3 | Security: gitleaks, bandit, CVEs | `security/` folder |
 | 4 | Incident response: rollback, debugging | `.claude/docs/DEPLOYMENT.md` |
-| 5 | Full-stack feature: implement end-to-end | Pick a TASKS.md item |
+| 5 | Full-stack feature: implement end-to-end | Pick a TASK_TRACKER.md item (see NAMING_REFERENCE.md for old P-number mapping) |
 
 ---
 
@@ -2337,7 +2338,8 @@ End of day:
 - [ ] Read `README.md` (repo root)
 - [ ] Read `.claude/CLAUDE.md` (governance contract)
 - [ ] Read `.claude/PLAN.md` (7-week roadmap)
-- [ ] Read `.claude/TASKS.md` (find your assigned tasks)
+- [ ] Read `.claude/TASK_TRACKER.md` (unified execution board — find your assigned task)
+- [ ] Read `.claude/NAMING_REFERENCE.md` (if you see old P-numbers in documentation)
 - [ ] Read `.claude/rules/` (the 17 coding rules)
 - [ ] Read the spec file for your team's agent: `.claude/specs/agents/`
 
@@ -2750,7 +2752,7 @@ Review this PR diff against Rule 70 (Security) and Rule 30 (Database).
 ## 20.5 Feature Implementation Workflow
 
 ```
-1. Read the relevant TASKS.md entry for your task ID
+1. Read the relevant TASK_TRACKER.md entry for your task ID (Phase/Team/Status/Dependencies)
 2. Read the relevant spec (e.g., specs/agents/05-evaluator.md)
 3. Open Claude Code
 4. Tell Claude your task ID and paste the acceptance criteria
@@ -2848,7 +2850,7 @@ class GraphState(TypedDict):
     hitl_required: bool
 ```
 
-**Critical rule**: The `GraphState` schema is LOCKED after P6-1 merges. No field can be added or removed without team-wide coordination.
+**Critical rule**: The `GraphState` schema is LOCKED after LangGraph core implementation (Phase D-1). No field can be added or removed without team-wide coordination.
 
 ## 21.3 The 9 Agents — Detailed Breakdown
 
@@ -3452,9 +3454,9 @@ Rewrite so the route only validates input and calls the service."
 **Afternoon (4 hours)**:
 - [ ] Read `project-guides/ONBOARDING.md` completely (30 min)
 - [ ] Read `.claude/CLAUDE.md` completely (1 hour)
-- [ ] Read your team's section in `TEAM_EXECUTION_MAP.md` (30 min)
+- [ ] Find your team in `.claude/TASK_TRACKER.md` and see your Wave 1/Wave 2/Wave 3 assignment (30 min)
 - [ ] Read the relevant ADRs for your team's tech area (1 hour)
-- [ ] Find your task ID in `TASKS.md` and read the acceptance criteria (30 min)
+- [ ] Find your task ID in `.claude/TASK_TRACKER.md` and read the acceptance criteria (30 min)
 - [ ] Install Claude Code and run `claude` in the project directory (30 min)
 
 **End of Day 1 Goal**: You know what you own, you have a working local environment, and you understand why the major technology choices were made.
@@ -3479,11 +3481,11 @@ Rewrite so the route only validates input and calls the service."
 
 ## Month 1 — Deliver Your First Task
 
-**Weeks 2-3**: Implement your assigned task from `TASKS.md`. Use Claude Code with good prompts. Follow the architecture rules. Write tests.
+**Weeks 2-3**: Implement your assigned task from `TASK_TRACKER.md` (see Phase D tasks for current work). Use Claude Code with good prompts. Follow the architecture rules. Write tests.
 
 **Week 4**: PR review, fixes from feedback, merge to `development`.
 
-**Month 1 deliverable**: At least one task from `TASKS.md` merged to `development` with all acceptance criteria met.
+**Month 1 deliverable**: At least one task from `TASK_TRACKER.md` merged to `development` with all acceptance criteria met.
 
 ## Learning Resources for Each Technology
 

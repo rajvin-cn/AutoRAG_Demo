@@ -1,0 +1,238 @@
+# 🎯 AutoRAG TASK_TRACKER.md — Unified Execution Board
+
+**Version**: v1.0 | **Status**: Phase C → Phase D Transition | **Updated**: 29-May-2026 (IST)
+**Project Leads**: Mahesh Kumar, Bhavesh Patel
+**Authority**: Single source of truth for all task tracking (consolidated from TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md)
+
+---
+
+## 📋 How to Use This Board
+
+**For Team Leads**: Scan your team's rows to see "What are my people doing right now?" + Dependencies + Blockers
+
+**For Individual Contributors**: Find your task → Open Starter Kit column → Follow day-1 checklist + acceptance criteria
+
+**For Mahesh/Bhavesh**: Check Status column for 🔴 blockers; grep for "Wave 1" to see Phase D readiness
+
+**Update Frequency**: After every merged PR to `development` branch. Commit message format: `docs(tracker): update [task-id] status to [✅/○/🔴]`
+
+---
+
+## 🚦 Status Legend
+
+| Icon | Meaning | Implication |
+|------|---------|-------------|
+| ✅ | Complete — merged into `development` | Downstream tasks can begin |
+| ○ | Pending — not yet started | Blocked by dependencies OR waiting for Phase gate |
+| 🔴 | Critical Blocker | Unblocks multiple downstream tasks |
+| 🟡 | At Risk — started but blocked | Needs attention from team lead |
+| ⏳ | In Progress | Started; PR open or active work |
+
+---
+
+## ⚡ Phase Summary
+
+| Phase | Name | Status | Completion | Blocker Count |
+|-------|------|--------|------------|---|
+| **A** | Architecture & Design | ✅ | 100% | — |
+| **B** | Foundation & Governance | ✅ | 100% | — |
+| **C** | Platform Setup & Team Readiness | 🟡 | 90% | 🔴 3 (C-8, C-9, D-2) |
+| **D** | Core Implementation | ⏳ | 0% | Awaits Phase C gates |
+| **E** | Integration & Testing | ⏳ | 0% | Awaits Phase D completion |
+| **F** | Production Readiness & Launch | ⏳ | 0% | Awaits Phase E completion |
+
+**Phase D Entry Gate (Hard Block)**: C-8 ✅ + C-9 ✅ + D-2 ✅ + Starter Kits ✅ + Kickoff ✅ = Phase D Unlocked
+
+---
+
+## Phase A — Architecture & Design (✅ COMPLETE)
+
+| Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies |
+|---------|------|------|------|------|--------|--------|-------------|---|
+| A-1 | Architecture v1.0 finalization | Team 10 | Mahesh Kumar | — | ✅ | feature/arch-v1 | — | — |
+| A-2 | PLAN.md 6-phase roadmap | Team 10 | Mahesh Kumar | — | ✅ | feature/plan-roadmap | — | A-1 |
+| A-3 | CLAUDE.md master contract | Team 10 | Mahesh Kumar | — | ✅ | feature/claude-master | — | A-1 |
+| A-4 | Frozen contracts (DB, API, GraphState) | Team 10 | Mahesh Kumar | — | ✅ | feature/contracts-frozen | — | A-1 |
+| A-5 | ADRs (5 decision records) | Team 10 | Mahesh Kumar | — | ✅ | feature/adr-stack | — | A-1 |
+| A-6 | 17 Coding rules + rule enforcement | Team 10 | Mahesh Kumar | — | ✅ | feature/rules-17-standards | — | A-1 |
+
+---
+
+## Phase B — Foundation & Governance (✅ COMPLETE)
+
+| Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies |
+|---------|------|------|------|------|--------|--------|-------------|---|
+| B-1 | Monorepo directories scaffold | Team 10 | Mahesh Kumar | — | ✅ | feature/monorepo-root | — | A-1 |
+| B-2 | npm workspaces + Turborepo | Team 10 | Mahesh Kumar | — | ✅ | feature/workspace-turborepo | — | B-1 |
+| B-3 | Docker Compose (7-service local stack) | Team 1 | Ashish Singh | — | ✅ | feature/docker-compose-local | — | B-1 |
+| B-4 | Dev setup scripts + `.env.example` | Team 10 | Mahesh Kumar | — | ✅ | feature/dev-setup-scripts | — | B-1 |
+| B-5 | Ruff + mypy + Prettier + pre-commit | Team 10 | Mahesh Kumar | — | ✅ | feature/editor-lint-baseline | — | B-1 |
+| B-6 | README quickstart | Team 10 | Mahesh Kumar | — | ✅ | feature/readme-quickstart | — | B-1 |
+| B-7 | Terraform modules layout + S3 remote state | Team 1 | Ashish Singh | — | ✅ | feature/infra-terraform-bootstrap | — | B-1 |
+
+---
+
+## Phase C — Platform Setup & Team Readiness (🟡 IN PROGRESS — 90% complete)
+
+### Phase C Section 1: Infrastructure ✅
+
+| Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies |
+|---------|------|------|------|------|--------|--------|-------------|---|
+| C-1 | Supabase DEV project + pgvector | Team 1 | Ashish Singh | — | ✅ | feature/supabase-dev | — | B-3 |
+| C-2 | Redis (ElastiCache or local) | Team 1 | Ashish Singh | — | ✅ | feature/redis-setup | — | B-3 |
+| C-3 | Prometheus + Grafana observability | Team 1 | Ashish Singh | — | ✅ | feature/prometheus-grafana | — | B-3 |
+| C-4 | GitHub Actions CI/CD pipeline (8-stage) | Team 1 | Ashish Singh | — | ✅ | feature/ci-cd-8stage | — | B-1 |
+| C-5 | ECR + Dockerfile (backend + frontend) | Team 1 | Ashish Singh | — | ✅ | feature/ecr-dockerfiles | — | B-1 |
+
+### Phase C Section 2: Team Readiness & Blockers 🔴
+
+| Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies | Notes |
+|---------|------|------|------|------|--------|--------|-------------|---|---|
+| C-6 | TASK_TRACKER.md (this file) | Team 10 | Mahesh Kumar | — | ⏳ | feature/task-tracker | — | C-1 to C-5 | Consolidates TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md |
+| C-7 | Archive old tracking files | Team 10 | Mahesh Kumar | — | ○ | feature/archive-tracking | — | C-6 | Move to `.claude/archive/` after TASK_TRACKER.md merge |
+| **C-8** | **Generate API keys (Gemini, KiMi, Cohere)** | **Team 10** | **Mahesh Kumar** | **—** | **🔴 CRITICAL** | **—** | **—** | **—** | **⚠️ BLOCKS PHASE D ENTRY** |
+| **C-9** | **Populate `.env.dev` (frontend + backend)** | **Team 10** | **Mahesh Kumar** | **—** | **🔴 BLOCKED BY C-8** | **—** | **—** | **C-8** | **⚠️ BLOCKS PHASE D ENTRY** |
+| **D-2** | **Alembic migrations bootstrap + validation** | **Team 1** | **Ashish Singh** | **Wave 1** | **🔴 CRITICAL** | **feature/alembic-bootstrap** | **WAVE1_STARTER_KIT_TEAM1** | **C-1, C-9** | **⚠️ BLOCKS ALL SCHEMA CREATION (in Phase D)** |
+
+---
+
+## Phase D — Core Implementation (⏳ QUEUED — Starts 01-Jun-2026 after Phase C gates clear)
+
+### D.1 — Wave 1: Backend Core + LangGraph Foundation (4 Teams, 12 People)
+
+**Wave 1 Teams**: Team 1 (Backend), Team 2 (Auth), Team 5 (LangGraph), Team 10 (DevOps)
+
+**Wave 1 Gate Status**: 🔴 BLOCKED by C-8 + C-9 + P3-2. Will transition to ⏳ on 01-Jun-2026.
+
+---
+
+### Phase D.1.1 — FastAPI Shell & Database Schemas
+
+| Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies |
+|---------|------|------|------|------|--------|--------|-------------|---|
+| D-1 | FastAPI shell, health check, OpenAPI | Team 10 | Mahesh Kumar | Wave 1 | ○ | feature/fastapi-shell | WAVE1_STARTER_KIT_TEAM10 | C-8, C-9 |
+| D-2 | Alembic migrations bootstrap | Team 1 | Ashish Singh | Wave 1 | 🔴 CRITICAL | feature/alembic-bootstrap | WAVE1_STARTER_KIT_TEAM1 | C-8, C-9 |
+| D-3 | Core SQL tables (pipelines, runs, evals, deploys) | Team 5 | Vikash Kumar | Wave 1 | ○ | feature/backend-core-schema | WAVE1_STARTER_KIT_TEAM5 | D-2 |
+| D-4 | audit_log table (INSERT ONLY) | Team 10 | Mahesh Kumar | Wave 1 | ○ | feature/immutable-audit-log | WAVE1_STARTER_KIT_TEAM10 | D-2 |
+| D-5 | Document parser + Supabase Storage | Team 5 + Team 7 | Vikash Kumar + Santosh V | Wave 1 | ○ | feature/ingest-document-parser | WAVE1_STARTER_KIT_TEAM5 | D-3 |
+| D-6 | Custom PII Detection & Masking | Team 7 | Santosh V | Wave 1 | ○ | feature/ingest-pii-masking | — | D-5 |
+
+---
+
+### Phase D.1.2 — LangGraph Orchestration (Critical Path)
+
+| Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies |
+|---------|------|------|------|------|--------|--------|-------------|---|
+| D-7 | LangGraph + GraphState schema | Team 4 | Dandothkar Manik Prabhu | Wave 1 | 🟡 | feature/langgraph-runtime | WAVE1_STARTER_KIT_TEAM5 | D-1 |
+| D-8 | PostgreSQL graph checkpointing | Team 4 | Dandothkar Manik Prabhu | Wave 1.5 | ○ | feature/graph-checkpointing | — | D-7 |
+| D-9 | Explicit retry graph edges | Team 4 | Dandothkar Manik Prabhu | Wave 1.5 | ○ | feature/retry-routing | — | D-7 |
+
+---
+
+### Phase D.1.3 — Vector DB & Retrieval
+
+| Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies |
+|---------|------|------|------|------|--------|--------|-------------|---|
+| D-10 | Supabase Vector client wrapper | Team 6 | Sohail Sheikh | Wave 1.5 | ○ | feature/supabase-vector-client | — | D-1 |
+| D-11 | Chunking adapters (Semantic, Hierarchical, Late) | Team 6 + Team 8 | Sohail Sheikh + Gopinadh Bapatla | Wave 1.5 | ○ | feature/chunking-adapters | WAVE1_5_STARTER_KIT_TEAM6 | D-10 |
+| D-12 | Gemini Embedding 2 batch | Team 5 | Vikash Kumar | Wave 1.5 | ○ | feature/gemini-embeddings | — | D-10, D-6 |
+| D-13 | Dense + BM25 hybrid search | Team 6 | Sohail Sheikh | Wave 2 | ○ | feature/hybrid-search | — | D-10 |
+| D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Wave 2 | ○ | feature/cohere-rerank | — | D-10 |
+
+---
+
+### Phase D.1.4 — Evaluation Stack (3-Layer)
+
+| Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies |
+|---------|------|------|------|------|--------|--------|-------------|---|
+| D-15 | Unified Score formula | Team 2 | TBD | Wave 1.5 | ○ | feature/unified-score | — | D-1 through D-14 |
+| D-16 | RAGAS metrics (Faithfulness, Precision, Recall) | Team 2 | TBD | Wave 1.5 | ○ | feature/ragas-metrics | — | D-1 through D-14 |
+| D-17 | Adversarial Q&A suite (10 questions) | Team 2 | TBD | Wave 2 | ○ | feature/adversarial-tests | — | D-15 |
+| D-18 | Deploy eligibility gate (Unified Score >= 0.85) | Team 10 | Mahesh Kumar | Wave 2 | ○ | feature/deploy-gate | — | D-15, D-16, D-17 |
+
+---
+
+### Phase E.1 — Wave 2: Retrieval Optimization + Closed-Loop Improvement (Starts after D-3 + D-7 complete)
+
+| Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies |
+|---------|------|------|------|------|--------|--------|-------------|---|
+| E-1 | Diagnoser (5-type failure classification) | Team 4 | Dandothkar Manik Prabhu | Wave 2 | ○ | feature/diagnoser-agent | — | D-7 |
+| E-2 | Improver (variant generation) | Team 4 + Team 3 | Dandothkar Manik Prabhu | Wave 2 | ○ | feature/improver-agent | — | D-7 |
+| E-3 | MLflow experiment logging | Team 3 | TBD | Wave 2 | ○ | feature/mlflow-telemetry | — | E-1 |
+
+---
+
+### Phase E.2 & F.1 — Wave 3: Frontend + Integrations + Hardening (Starts after D-15 + D-7 stabilize)
+
+**Coming Soon**: 
+- **Phase E**: Next.js Dashboard, SendGrid + Twilio + Webhooks (E-4 through E-6)
+- **Phase F**: Blue-Green deployment, hardening, production readiness (F-1 through F-8)
+
+---
+
+## 📌 Critical Dependencies
+
+These tasks block multiple downstream items. **Mark ✅ IMMEDIATELY after merge.**
+
+| Blocker | Unblocks | Unblocks Count |
+|---------|----------|---|
+| **C-8 (API Keys)** | C-9, D-1, D-2, all Wave 1 | 12+ tasks |
+| **C-9 (Frontend .env)** | D-1, D-2, Phase D entry | 10+ tasks |
+| **D-2 (Alembic)** | D-3, D-4, D-5, D-6 | 4 tasks (core schemas) |
+| **D-7 (GraphState)** | D-8, D-9, E-1, E-2 | 4 tasks (all agents) |
+| **D-15 (Unified Score)** | D-16, D-17, D-18 | 3 tasks (deployment gate) |
+
+---
+
+## 🚀 Next Actions (Immediate)
+
+1. **TODAY (29-May-2026)**
+   - [ ] Review TASK_TRACKER.md (this file) — Mahesh + Bhavesh
+   - [ ] Approve archive strategy for TASKS.md, TEAM_EXECUTION_MAP.md, PRE-EXECUTION-CHECKLIST.md
+
+2. **TOMORROW (30-May-2026)**
+   - [ ] Generate 3 API keys (C-8): GEMINI_API_KEY, KIMI_API_KEY, COHERE_API_KEY
+   - [ ] Populate `autorag-server/.env.dev` and `autorag-client/.env.dev` (C-9)
+   - [ ] Begin Alembic validation (D-2) with Team 1
+
+3. **BY 01-Jun-2026**
+   - [ ] Verify all three Phase C blockers (C-8 ✅, C-9 ✅, D-2 ✅)
+   - [ ] Create 4 Wave 1 starter kits (Team 1, Team 2, Team 5, Team 10)
+   - [ ] Run Phase D kickoff meeting (2 hours, 12 Wave 1 members + leads)
+
+4. **ON 01-Jun-2026 (Phase D Kickoff)**
+   - [ ] Distribute starter kits
+   - [ ] Wave 1 teams begin work on D-1 through D-18 tasks
+   - [ ] Daily standup starts (9 AM IST)
+
+---
+
+## 📝 How to Update This Board
+
+**After merging a task's PR to `development`:**
+
+```bash
+git commit -m "docs(tracker): update D-2 status ✅ — alembic bootstrap complete"
+```
+
+**Edit pattern** (for each merged task):
+1. Find the task row
+2. Change Status from `○` → `✅` or `🟡` → `○`
+3. Add note in final column if needed (e.g., "Waiting on D-2 merge")
+4. Commit with clear message
+
+**DO NOT** modify acceptance criteria here (belongs in starter kits). **DO** update task status immediately after PR merge.
+
+---
+
+## 🔗 References
+
+- **Detailed acceptance criteria**: See Starter Kit column (e.g., WAVE1_STARTER_KIT_TEAM1.md)
+- **Full task narrative**: `.claude/archive/TASKS.md.old` (7-day grace period)
+- **Phase strategy**: [PLAN.md](PLAN.md)
+- **Engineering rules**: [CLAUDE.md](CLAUDE.md)
+- **Institutional memory**: [MEMORY.md](MEMORY.md)
+
+---
+
+**Last Updated**: 29-May-2026 (IST) | **Next Review**: After 01-Jun-2026 Phase D kickoff

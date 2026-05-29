@@ -24,7 +24,7 @@ Production code review prompt for AutoRAG Architect. Use this before every PR me
 ## When to Use
 
 - PR review before merge into `development` or `main`
-- Post-implementation check after completing a TASKS.md item
+- Post-implementation check after completing a TASK_TRACKER.md item
 - Pre-deploy sanity check before ECS Fargate deployment
 - Team lead reviewing a team member's feature branch
 
@@ -42,7 +42,7 @@ Production code review prompt for AutoRAG Architect. Use this before every PR me
 | ------------------------------------------------------------------ | -------------------- |
 | Changed files or diff                                              | Yes                  |
 | Intent (feature / fix / refactor)                                  | Yes                  |
-| TASKS.md item reference (e.g. P3-4)                                | Yes for AutoRAG work |
+| TASK_TRACKER.md item reference (e.g. D-4)                          | Yes for AutoRAG work |
 | Stack layer (FastAPI route / LangGraph node / Next.js / migration) | Yes                  |
 | Test status (passing / failing)                                    | If available         |
 
@@ -161,7 +161,7 @@ If diff is incomplete, list missing files and stop — do not guess at unshown c
 ```
 AutoRAG Code Review
 Verdict: PASS | FAIL
-TASKS.md item: P{n}-{n}
+TASK_TRACKER.md item: D-{n} or E-{n} (see NAMING_REFERENCE.md for mapping)
 Reviewer: [name]
 
 CRITICAL Issues

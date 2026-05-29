@@ -283,7 +283,8 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │   │                                    (AI coding assistants read this before writing any code)
 │   ├── CLAUDE.md                      ← Master rules — 17 coding standards, forbidden patterns
 │   ├── PLAN.md                        ← 7-week roadmap + 29-person team assignments
-│   ├── TASKS.md                       ← Sprint task board — task IDs + acceptance criteria
+│   ├── TASK_TRACKER.md                ← Unified execution board — canonical status for all 25 team members (Phase, Task ID, Team, Status)
+│   ├── NAMING_REFERENCE.md            ← Task ID mapping guide (old P-numbers → new Phase-based format)
 │   ├── MEMORY.md                      ← Frozen contracts, lessons learned, anti-patterns
 │   ├── adr/                           ← Architecture Decision Records — WHY we chose each technology
 │   ├── rules/                         ← 17 numbered coding policies (one file each)
@@ -397,6 +398,14 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 ├── 📄 .gitattributes                  ← Ensures consistent line endings across Windows/Mac/Linux
 └── 📄 .pre-commit-config.yaml         ← Hooks that run automatically before every git commit
 ```
+
+### 📌 Project Files Explained (for beginners)
+
+- **TASK_TRACKER.md**: This is your daily reference. It shows the Phase (A-F), your task ID (like "D-2" for Phase D Task 2), your team, and current status. It's the single source of truth for all 25 team members.
+- **NAMING_REFERENCE.md**: If you see old task IDs in PRs or documentation from earlier phases, check this file to understand the new naming system.
+- **.claude/archive/**: Historical files from previous consolidations (TASKS.md.old, etc.) are kept here for 1-2 weeks for reference, then removed.
+
+> 💡 **Phase Structure**: Phase A-B are ✅ complete (architecture + governance). Phase C is 🟡 in progress (platform setup). Phase D-F (implementation through launch) are queued. Your task number tells you which phase you're in.
 
 ---
 
@@ -1036,7 +1045,8 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 |---------------|-----------|------------------------|
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract — 17 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
 | [.claude/PLAN.md](.claude/PLAN.md) | 8-phase roadmap (Pre-A→Pre-E + Build-A→Build-C), phase goals, 29-person team assignments | At the start of each phase |
-| [.claude/TASKS.md](.claude/TASKS.md) | Sprint task board — your task ID, acceptance criteria, current status | Every day |
+| [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **Unified execution board** — canonical source of truth for all task status, team ownership, phase, and blockers. Replaces the old TASKS.md as of v3.0 | **Every day** — this is where you check your task status |
+| [.claude/NAMING_REFERENCE.md](.claude/NAMING_REFERENCE.md) | Task ID mapping reference — converts old P-number format (P3-2) to new Phase-based format (D-2) | When you see old task IDs in documentation or PRs |
 | [.claude/MEMORY.md](.claude/MEMORY.md) | Frozen technical contracts, lessons learned, anti-patterns to avoid | When something feels unclear |
 | [.claude/specs/stack.md](.claude/specs/stack.md) | Complete technology stack with exact versions and rationale | Before adding any new dependency |
 | [.claude/specs/database.md](.claude/specs/database.md) | All 9 database table definitions, naming rules, index strategy | Before any database work |
@@ -1157,21 +1167,24 @@ make lint       # Run again — fewer errors now
 | **Vikas Kumar** — Mentor | Technical guidance, design reviews, complex debugging |
 | **Team Slack / WhatsApp** | Day-to-day questions, quick clarifications |
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Rules, patterns, forbidden practices, definitions of done |
-| [.claude/TASKS.md](.claude/TASKS.md) | Your current task, acceptance criteria, status |
+| [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | Your current task, acceptance criteria, phase, team, status, blockers (canonical source of truth) |
+| [.claude/NAMING_REFERENCE.md](.claude/NAMING_REFERENCE.md) | Task ID mapping (old P-numbers to new Phase naming) |
 | [.claude/MEMORY.md](.claude/MEMORY.md) | Lessons learned, known issues, frozen decisions |
 
 ---
 
 ## 🏗️ Infrastructure Status
 
+**Note:** Task numbering now uses Phase A-F structure. See [TASK_TRACKER.md](.claude/TASK_TRACKER.md) for current phase and task assignments.
+
 | Module | Status | What It Does |
 |--------|--------|-------------|
 | [`infra/bootstrap/`](infra/bootstrap/) | ✅ Complete | AWS Secrets Manager — stores all API keys and passwords securely |
-| [`infra/modules/vpc/`](infra/modules/vpc/) | 🚧 Team 1 (P1) | Virtual Private Cloud — isolated network so the app isn't exposed publicly |
+| [`infra/modules/vpc/`](infra/modules/vpc/) | 🚧 Team 1 (Infrastructure) | Virtual Private Cloud — isolated network so the app isn't exposed publicly |
 | [`infra/modules/ecr/`](infra/modules/ecr/) | ✅ Complete | Container registry — stores packaged versions of the backend and worker |
-| [`infra/modules/alb/`](infra/modules/alb/) | 🚧 Team 1 (P1) | Load balancer — distributes traffic and handles HTTPS |
-| [`infra/modules/iam_core/`](infra/modules/iam_core/) | 🚧 Team 1 (P1) | Permissions — defines exactly what the application is allowed to do on AWS |
-| [`infra/modules/ecs_fargate/`](infra/modules/ecs_fargate/) | 🚧 Team 1 (P1) | Serverless containers — runs the application without managing servers |
+| [`infra/modules/alb/`](infra/modules/alb/) | 🚧 Team 1 (Infrastructure) | Load balancer — distributes traffic and handles HTTPS |
+| [`infra/modules/iam_core/`](infra/modules/iam_core/) | 🚧 Team 1 (Infrastructure) | Permissions — defines exactly what the application is allowed to do on AWS |
+| [`infra/modules/ecs_fargate/`](infra/modules/ecs_fargate/) | 🚧 Team 1 (Infrastructure) | Serverless containers — runs the application without managing servers |
 | [`infra/modules/rds/`](infra/modules/rds/) | ⚠️ Legacy stub | Replaced by Supabase PostgreSQL — see [ADR-005](.claude/adr/005-supabase.md) |
 | [`infra/modules/s3_buckets/`](infra/modules/s3_buckets/) | ⚠️ Legacy stub | Replaced by Supabase Storage — see [ADR-005](.claude/adr/005-supabase.md) |
 | [`infra/environments/`](infra/environments/) | ✅ Complete | Configuration templates for dev and staging environments |

@@ -91,7 +91,10 @@ PROJECT-6-AutoRAG-Architect/          ← repo root
 │                                       + 29-person team matrix
 │                                       Contains: phase goals, deliverables, team allocations
 │
-├── 📄 TASKS.md                      ← Sprint execution board
+├── 📄 TASK_TRACKER.md               ← **Unified execution board** (canonical source of truth)
+│                                       Phase | Task ID | Team | Status | Dependencies
+│
+├── 📄 NAMING_REFERENCE.md           ← Task ID mapping (old P-numbers → new Phase format)
 │                                       Contains: task IDs, owners, acceptance criteria, status
 │
 ├── 📄 MEMORY.md                     ← Institutional memory index
@@ -372,7 +375,7 @@ autorag-server/
 │   │   └── evaluation.py            ← EvaluationRequest, ScoreResponse (includes faithfulness gate)
 │   │
 │   ├── 📁 graph/                    ← LANGGRAPH ORCHESTRATION
-│   │   ├── state.py                 ← GraphState TypedDict — ALL 9-agent fields (LOCK after P6-1)
+│   │   ├── state.py                 ← GraphState TypedDict — ALL 9-agent fields (LOCKED Phase D-1)
 │   │   ├── workflow.py              ← Build graph: nodes, conditional edges, retry edges
 │   │   └── nodes/                   ← 9 ASYNC AGENT NODE FUNCTIONS (stateless)
 │   │       ├── ingestion.py         ← Agent 1: parse → PII mask → chunk → Supabase Storage+Vector
@@ -542,7 +545,7 @@ infra/
 - Image tags **must be immutable SHA** — `latest` is forbidden in task definitions
 - `terraform.tfvars` is in `.gitignore` — NEVER commit it
 
-**Pending hardening (Phase C — see TASKS.md P10-6..P10-9):**
+**Pending hardening (Phase C — see TASK_TRACKER.md for current status):**
 
 | Task | Module | What to add |
 |------|--------|-------------|
@@ -617,9 +620,8 @@ project-guides/
 ├── AutoRAG_Complete_Infrastructure_Setup_Guide.md ← Definitive infrastructure, agent, and troubleshooting guide
 ├── AutoRAG_Lint_Guide_For_Beginners.md           ← Plain-English guide for Ruff, Mypy, ESLint, and Git Pre-commit
 ├── Claude_governance.html                       ← HTML documentation on AI assistant governance rules
-├── ONBOARDING.md                                ← Day 1 reading order and account setup checklist
-├── PROJECT_TREE.md                              ← Map of every folder and file in the project
-└── TEAM_BRIEFING.md                             ← Team briefing document on the v3.0 stack
+├── ONBOARDING.md                                ← Day 1 reading order and account setup checklist (primary new member guide)
+└── PROJECT_TREE.md                              ← Map of every folder and file in the project
 ```
 
 ---
@@ -648,7 +650,8 @@ CLAUDE.md  >  adr/  >  rules/  >  specs/  >  docs/  >  PRD docs
 |-----------|----------------|
 | New to the project | [ONBOARDING.md](ONBOARDING.md) |
 | Need deep setup / infra help | [AutoRAG_Complete_Infrastructure_Setup_Guide.md](AutoRAG_Complete_Infrastructure_Setup_Guide.md) |
-| Starting a task | [.claude/TASKS.md](../.claude/TASKS.md) |
+| Starting a task | [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) (unified execution board) |
+| See old P-number task mapping | [.claude/NAMING_REFERENCE.md](../.claude/NAMING_REFERENCE.md) |
 | Unsure how to structure code | [.claude/CLAUDE.md](../.claude/CLAUDE.md) |
 | Building an agent node | [.claude/specs/agents/](../.claude/specs/agents/) |
 | Wondering why we use X tech | [architecture/adr-index.md](../architecture/adr-index.md) |
@@ -682,4 +685,4 @@ CLAUDE.md  >  adr/  >  rules/  >  specs/  >  docs/  >  PRD docs
 | `observability/` | README, prometheus.yml.example, alerts, SLO definitions |
 | `security/guardrails/` | Policies + adversarial test datasets (sealed) |
 | `infra/` | main.tf + all 5 module skeletons + tfvars examples |
-| `TASKS.md` | P10-6..P10-9 added (infra hardening, Phase C) |
+| `TASK_TRACKER.md` | Unified execution board with Phase, Team, Status, Dependencies (see NAMING_REFERENCE.md for old P-number mapping) |

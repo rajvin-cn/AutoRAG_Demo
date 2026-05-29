@@ -98,7 +98,7 @@ flowchart TD
 
     subgraph Week1["📅 Week 1 — Learn & Contribute"]
         I --> J["Read the 7 documents\nin order — Section 4"]
-        J --> K["Find your task\nin TASKS.md"]
+        J --> K["Find your task\nin TASK_TRACKER.md\n(shows Phase, Team, Status)"]
         K --> L["Create a\nfeature branch"]
         L --> M["Write code\non your task"]
         M --> N["Run quality\nchecks\nmake lint\nmake test"]
@@ -242,9 +242,9 @@ flowchart LR
 | # | Document | Link | Time to Read | What You Will Learn |
 |---|----------|------|-------------|-------------------|
 | 1 | **Business Requirements (BRD)** | [project_docs/2_BRD/AutoRAG_BRD_v1_0.md](../project_docs/2_BRD/AutoRAG_BRD_v1_0.md) | 15 min | Why this project exists, the business goals, what success looks like |
-| 2 | **Team Briefing** | [project_docs/TEAM_BRIEFING.md](../project_docs/TEAM_BRIEFING.md) | 10 min | Your team assignment, your specific tasks, the full tech stack |
+| 2 | **Execution Board** | [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) | 10 min | Your team assignment, task phase, current status, dependencies (unified for all 25 members) |
 | 3 | **README** | [README.md](../README.md) | 20 min | How to install everything and run the project on your laptop |
-| 4 | **Lint Guide for Beginners** | [project_docs/AutoRAG_Lint_Guide_For_Beginners.md](../project_docs/AutoRAG_Lint_Guide_For_Beginners.md) | 15 min | What code quality tools are, why they exist, what to do when they fail |
+| 4 | **Lint Guide for Beginners** | [project_guides/AutoRAG_Lint_Guide_For_Beginners.md](AutoRAG_Lint_Guide_For_Beginners.md) | 15 min | What code quality tools are, why they exist, what to do when they fail |
 | 5 | **Engineering Contract** | [.claude/CLAUDE.md](../.claude/CLAUDE.md) | 30 min | All 17 rules the team follows, forbidden patterns, the 9-agent system design |
 | 6 | **Product Requirements (PRD)** | [project_docs/3_PRD/AutoRAG_PRD_v2_4.md](../project_docs/3_PRD/AutoRAG_PRD_v2_4.md) | 30 min | Detailed feature specs, acceptance criteria, API design |
 | 7 | **Project Tree** | [PROJECT_TREE.md](PROJECT_TREE.md) | 10 min | Every folder and file in the repo explained |
@@ -641,7 +641,7 @@ flowchart TD
 
 ## 9. Before You Mark Any Task Done
 
-Every task in [TASKS.md](../.claude/TASKS.md) has acceptance criteria. But **before marking anything complete**, verify ALL of these:
+Every task in [TASK_TRACKER.md](../.claude/TASK_TRACKER.md) has acceptance criteria. But **before marking anything complete**, verify ALL of these:
 
 ```mermaid
 flowchart TD
@@ -659,7 +659,7 @@ flowchart TD
     E{"Branch targeting\ndevelopment\nnot main?"} -- No --> E1["Change PR target\nto development"] --> E
     E -- Yes --> F
 
-    F{"TASKS.md status\nupdated to Done?"} -- No --> F1["Update TASKS.md"] --> F
+    F{"TASK_TRACKER.md status\nupdated to Done?"} -- No --> F1["Update TASK_TRACKER.md"] --> F
     F -- Yes --> G(["✅ Task is\ntruly done"])
 
     style A fill:#7C3AED,color:#fff
@@ -678,7 +678,7 @@ flowchart TD
 - [ ] No `.env` file or hardcoded passwords in your code changes
 - [ ] Pull Request targets the `development` branch (not `main`)
 - [ ] At least one peer has reviewed and approved your Pull Request
-- [ ] Your task row in [TASKS.md](../.claude/TASKS.md) is updated to ✅
+- [ ] Your task row in [TASK_TRACKER.md](../.claude/TASK_TRACKER.md) is updated to ✅
 
 ---
 
@@ -730,6 +730,7 @@ flowchart TD
 | What AI model do we use? | Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 (failover chain) |
 | What embedding model do we use? | **Gemini Embedding 2** — the only approved one |
 | How do I name a vector search table? | `autorag_{pipeline_id}_{version}` — frozen format, never change it |
+| What's the new task numbering? | Phase-based format (e.g., D-1, E-2, F-3). See [NAMING_REFERENCE.md](../.claude/NAMING_REFERENCE.md) for old P-number mapping |
 
 ---
 
@@ -744,7 +745,8 @@ flowchart TD
 | Full tech stack | [.claude/specs/stack.md](../.claude/specs/stack.md) |
 | AWS infrastructure | [.claude/specs/aws-infrastructure.md](../.claude/specs/aws-infrastructure.md) |
 | 7-week roadmap | [.claude/PLAN.md](../.claude/PLAN.md) |
-| Sprint tasks | [.claude/TASKS.md](../.claude/TASKS.md) |
+| Sprint tasks (unified board) | [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) |
+| Task ID reference (old P-numbers) | [.claude/NAMING_REFERENCE.md](../.claude/NAMING_REFERENCE.md) |
 | Architecture decisions (why we chose each tool) | [.claude/adr/](../.claude/adr/) |
 | Architecture overview | [architecture/README.md](../architecture/README.md) |
 | Security tool guide | [security/README.md](../security/README.md) |
