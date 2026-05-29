@@ -1,11 +1,16 @@
 # 🗂️ AutoRAG Architect — Complete Project Tree & Folder Guide
 
-**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 29-May-2026
+**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 29-May-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
+**Project Mentor**: Vikas Kumar | **Project Guide**: Sudhanshu Kumar, Euron Consulting
 **For**: All 29 team members — read this before touching any code
 
 > This file explains **every folder and file** in the project — what it is, what it does, and who owns it.
 > Start here if you are new to the project.
+>
+> **Execution Model**: 8 phases (Pre-A → Pre-E for governance freeze, then Build-A → Build-C for product)
+> **Tech Stack**: v3.0 — Supabase (PostgreSQL + pgvector + Storage), Gemini Flash 3.5, LangGraph, Next.js 14, Python 3.11
+> **Local Dev**: Single command: `docker compose up` — starts 7 services including PostgreSQL, Redis, backend, frontend, Prometheus, Grafana
 
 ---
 
@@ -35,10 +40,13 @@ Every file at the repo root has a specific purpose. Nothing here is clutter.
 ```
 PROJECT-6-AutoRAG-Architect/          ← repo root
 │
-├── README.md                         ← START HERE — full setup guide for new developers
+├── README.md                         ← START HERE — full setup guide (Docker-only: git clone → .env → docker compose up)
 ├── Makefile                          ← Shortcuts: make lint / test / format / setup / sync-check
-├── docker-compose.yml                ← Local dev: 7 services — PostgreSQL, Redis, redis-exporter,
-│                                        backend (hot-reload), frontend, Prometheus, Grafana
+├── docker-compose.yml                ← ONE COMMAND TO START EVERYTHING: docker compose up
+│                                        7 services: PostgreSQL, Redis, FastAPI (hot-reload), 
+│                                        Next.js (dev server), Prometheus, Grafana, redis-exporter
+│                                        All on localhost: DB 5432, Backend 8000, Frontend 3000, 
+│                                        Prometheus 9090, Grafana 3001
 ├── package.json                      ← npm workspace root (frontend + vscode-extension)
 ├── turbo.json                        ← Turborepo: parallel builds/lints across workspaces
 ├── .prettierrc                       ← Shared formatting rules for all TS/JS/JSON/MD files
@@ -79,14 +87,18 @@ PROJECT-6-AutoRAG-Architect/          ← repo root
 │                                       Contains: 17 coding rules, forbidden patterns,
 │                                       architecture overview, definitions of done
 │
-├── 📄 PLAN.md                       ← 7-week phased roadmap + 29-person team matrix
-│                                       Contains: phase goals, team allocations, deadlines
+├── 📄 PLAN.md                       ← Phase-based roadmap (8 phases: Pre-A→Pre-E + Build-A→Build-C)
+│                                       + 29-person team matrix
+│                                       Contains: phase goals, deliverables, team allocations
 │
 ├── 📄 TASKS.md                      ← Sprint execution board
 │                                       Contains: task IDs, owners, acceptance criteria, status
 │
 ├── 📄 MEMORY.md                     ← Institutional memory index
-│                                       Contains: links to memory files, frozen contracts
+│                                       Contains: links to memory files, frozen contracts, lessons learned
+│
+├── 📄 PRE-EXECUTION-CHECKLIST.md    ← Pre-execution readiness tracker (50 tasks, 5 phases)
+│                                       Status of Pre-A through Pre-E + critical path items
 │
 ├── 📄 SKILL.md                      ← Index of all slash commands (skills)
 ├── 📄 TEAM_EXECUTION_MAP.md         ← Per-team daily reference view
@@ -530,7 +542,7 @@ infra/
 - Image tags **must be immutable SHA** — `latest` is forbidden in task definitions
 - `terraform.tfvars` is in `.gitignore` — NEVER commit it
 
-**Pending hardening (Week 5–6 — see TASKS.md P10-6..P10-9):**
+**Pending hardening (Phase C — see TASKS.md P10-6..P10-9):**
 
 | Task | Module | What to add |
 |------|--------|-------------|
@@ -670,4 +682,4 @@ CLAUDE.md  >  adr/  >  rules/  >  specs/  >  docs/  >  PRD docs
 | `observability/` | README, prometheus.yml.example, alerts, SLO definitions |
 | `security/guardrails/` | Policies + adversarial test datasets (sealed) |
 | `infra/` | main.tf + all 5 module skeletons + tfvars examples |
-| `TASKS.md` | P10-6..P10-9 added (infra hardening, Week 5–6) |
+| `TASKS.md` | P10-6..P10-9 added (infra hardening, Phase C) |
