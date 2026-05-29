@@ -49,12 +49,12 @@
 
 | Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|------|--------|--------|-------------|---|
-| A-1 | Architecture v1.0 finalization | Team 10 | Mahesh Kumar | — | ✅ | feature/arch-v1 | — | — |
-| A-2 | PLAN.md 6-phase roadmap | Team 10 | Mahesh Kumar | — | ✅ | feature/plan-roadmap | — | A-1 |
-| A-3 | CLAUDE.md master contract | Team 10 | Mahesh Kumar | — | ✅ | feature/claude-master | — | A-1 |
-| A-4 | Frozen contracts (DB, API, GraphState) | Team 10 | Mahesh Kumar | — | ✅ | feature/contracts-frozen | — | A-1 |
-| A-5 | ADRs (5 decision records) | Team 10 | Mahesh Kumar | — | ✅ | feature/adr-stack | — | A-1 |
-| A-6 | 17 Coding rules + rule enforcement | Team 10 | Mahesh Kumar | — | ✅ | feature/rules-17-standards | — | A-1 |
+| A-1 | Architecture v1.0 finalization | Team 10 | Mahesh Kumar, Bhavesh Patel | — | ✅ | feature/arch-v1 | — | — |
+| A-2 | PLAN.md 6-phase roadmap | Team 10 | Mahesh Kumar, Bhavesh Patel | — | ✅ | feature/plan-roadmap | — | A-1 |
+| A-3 | CLAUDE.md master contract | Team 10 | Mahesh Kumar, Bhavesh Patel | — | ✅ | feature/claude-master | — | A-1 |
+| A-4 | Frozen contracts (DB, API, GraphState) | Team 10 | Mahesh Kumar, Bhavesh Patel | — | ✅ | feature/contracts-frozen | — | A-1 |
+| A-5 | ADRs (5 decision records) | Team 10 | Mahesh Kumar, Bhavesh Patel | — | ✅ | feature/adr-stack | — | A-1 |
+| A-6 | 17 Coding rules + rule enforcement | Team 10 | Mahesh Kumar, Bhavesh Patel | — | ✅ | feature/rules-17-standards | — | A-1 |
 
 ---
 
@@ -62,12 +62,12 @@
 
 | Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|------|--------|--------|-------------|---|
-| B-1 | Monorepo directories scaffold | Team 10 | Mahesh Kumar | — | ✅ | feature/monorepo-root | — | A-1 |
-| B-2 | npm workspaces + Turborepo | Team 10 | Mahesh Kumar | — | ✅ | feature/workspace-turborepo | — | B-1 |
+| B-1 | Monorepo directories scaffold | Team 10 | Mahesh Kumar, Bhavesh Patel | — | ✅ | feature/monorepo-root | — | A-1 |
+| B-2 | npm workspaces + Turborepo | Team 10 | Mahesh Kumar, Bhavesh Patel | — | ✅ | feature/workspace-turborepo | — | B-1 |
 | B-3 | Docker Compose (7-service local stack) | Team 1 | Ashish Singh | — | ✅ | feature/docker-compose-local | — | B-1 |
-| B-4 | Dev setup scripts + `.env.example` | Team 10 | Mahesh Kumar | — | ✅ | feature/dev-setup-scripts | — | B-1 |
-| B-5 | Ruff + mypy + Prettier + pre-commit | Team 10 | Mahesh Kumar | — | ✅ | feature/editor-lint-baseline | — | B-1 |
-| B-6 | README quickstart | Team 10 | Mahesh Kumar | — | ✅ | feature/readme-quickstart | — | B-1 |
+| B-4 | Dev setup scripts + `.env.example` | Team 10 | Mahesh Kumar, Bhavesh Patel | — | ✅ | feature/dev-setup-scripts | — | B-1 |
+| B-5 | Ruff + mypy + Prettier + pre-commit | Team 10 | Mahesh Kumar, Bhavesh Patel | — | ✅ | feature/editor-lint-baseline | — | B-1 |
+| B-6 | README quickstart | Team 10 | Mahesh Kumar, Bhavesh Patel | — | ✅ | feature/readme-quickstart | — | B-1 |
 | B-7 | Terraform modules layout + S3 remote state | Team 1 | Ashish Singh | — | ✅ | feature/infra-terraform-bootstrap | — | B-1 |
 
 ---
@@ -88,10 +88,10 @@
 
 | Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies | Notes |
 |---------|------|------|------|------|--------|--------|-------------|---|---|
-| C-6 | TASK_TRACKER.md (this file) | Team 10 | Mahesh Kumar | — | ⏳ | feature/task-tracker | — | C-1 to C-5 | Consolidates TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md |
-| C-7 | Archive old tracking files | Team 10 | Mahesh Kumar | — | ○ | feature/archive-tracking | — | C-6 | Move to `.claude/archive/` after TASK_TRACKER.md merge |
-| **C-8** | **Generate API keys (Gemini, KiMi, Cohere)** | **Team 10** | **Mahesh Kumar** | **—** | **🔴 CRITICAL** | **—** | **—** | **—** | **⚠️ BLOCKS PHASE D ENTRY** |
-| **C-9** | **Populate `.env.dev` (frontend + backend)** | **Team 10** | **Mahesh Kumar** | **—** | **🔴 BLOCKED BY C-8** | **—** | **—** | **C-8** | **⚠️ BLOCKS PHASE D ENTRY** |
+| C-6 | TASK_TRACKER.md (this file) | Team 10 | Mahesh Kumar, Bhavesh Patel | — | ⏳ | feature/task-tracker | — | C-1 to C-5 | Consolidates TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md |
+| C-7 | Archive old tracking files | Team 10 | Mahesh Kumar, Bhavesh Patel | — | ○ | feature/archive-tracking | — | C-6 | Move to `.claude/archive/` after TASK_TRACKER.md merge |
+| **C-8** | **Generate API keys (Gemini, KiMi, Cohere)** | **Team 10** | **Mahesh Kumar, Bhavesh Patel** | **—** | **🔴 CRITICAL** | **—** | **—** | **—** | **⚠️ BLOCKS PHASE D ENTRY** |
+| **C-9** | **Populate `.env.dev` (frontend + backend)** | **Team 10** | **Mahesh Kumar, Bhavesh Patel** | **—** | **🔴 BLOCKED BY C-8** | **—** | **—** | **C-8** | **⚠️ BLOCKS PHASE D ENTRY** |
 | **D-2** | **Alembic migrations bootstrap + validation** | **Team 1** | **Ashish Singh** | **Wave 1** | **🔴 CRITICAL** | **feature/alembic-bootstrap** | **WAVE1_STARTER_KIT_TEAM1** | **C-1, C-9** | **⚠️ BLOCKS ALL SCHEMA CREATION (in Phase D)** |
 
 ---
@@ -110,10 +110,10 @@
 
 | Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|------|--------|--------|-------------|---|
-| D-1 | FastAPI shell, health check, OpenAPI | Team 10 | Mahesh Kumar | Wave 1 | ○ | feature/fastapi-shell | WAVE1_STARTER_KIT_TEAM10 | C-8, C-9 |
+| D-1 | FastAPI shell, health check, OpenAPI | Team 10 | Mahesh Kumar, Bhavesh Patel | Wave 1 | ○ | feature/fastapi-shell | WAVE1_STARTER_KIT_TEAM10 | C-8, C-9 |
 | D-2 | Alembic migrations bootstrap | Team 1 | Ashish Singh | Wave 1 | 🔴 CRITICAL | feature/alembic-bootstrap | WAVE1_STARTER_KIT_TEAM1 | C-8, C-9 |
 | D-3 | Core SQL tables (pipelines, runs, evals, deploys) | Team 5 | Vikash Kumar | Wave 1 | ○ | feature/backend-core-schema | WAVE1_STARTER_KIT_TEAM5 | D-2 |
-| D-4 | audit_log table (INSERT ONLY) | Team 10 | Mahesh Kumar | Wave 1 | ○ | feature/immutable-audit-log | WAVE1_STARTER_KIT_TEAM10 | D-2 |
+| D-4 | audit_log table (INSERT ONLY) | Team 10 | Mahesh Kumar, Bhavesh Patel | Wave 1 | ○ | feature/immutable-audit-log | WAVE1_STARTER_KIT_TEAM10 | D-2 |
 | D-5 | Document parser + Supabase Storage | Team 5 + Team 7 | Vikash Kumar + Santosh V | Wave 1 | ○ | feature/ingest-document-parser | WAVE1_STARTER_KIT_TEAM5 | D-3 |
 | D-6 | Custom PII Detection & Masking | Team 7 | Santosh V | Wave 1 | ○ | feature/ingest-pii-masking | — | D-5 |
 
@@ -148,7 +148,7 @@
 | D-15 | Unified Score formula | Team 2 | TBD | Wave 1.5 | ○ | feature/unified-score | — | D-1 through D-14 |
 | D-16 | RAGAS metrics (Faithfulness, Precision, Recall) | Team 2 | TBD | Wave 1.5 | ○ | feature/ragas-metrics | — | D-1 through D-14 |
 | D-17 | Adversarial Q&A suite (10 questions) | Team 2 | TBD | Wave 2 | ○ | feature/adversarial-tests | — | D-15 |
-| D-18 | Deploy eligibility gate (Unified Score >= 0.85) | Team 10 | Mahesh Kumar | Wave 2 | ○ | feature/deploy-gate | — | D-15, D-16, D-17 |
+| D-18 | Deploy eligibility gate (Unified Score >= 0.85) | Team 10 | Mahesh Kumar, Bhavesh Patel | Wave 2 | ○ | feature/deploy-gate | — | D-15, D-16, D-17 |
 
 ---
 
