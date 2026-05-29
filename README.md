@@ -114,109 +114,6 @@ flowchart TD
 
 ### Who Leads What
 
-```mermaid
-flowchart TB
-    T10(["👑 TEAM 10 — Project Leadership
-    ─────────────────────────────────────
-    Mahesh Kumar · Project Lead
-    Bhavesh Patel · Co-Lead
-    Vikas Kumar  · Mentor
-    ─────────────────────────────────────
-    Platform governance · Deployment gates
-    Immutable audit log · Scrum tracking"])
-
-    T10 --> T1 & T4 & T9
-
-    T1(["☁️ TEAM 1
-    Lead: Ashish Singh
-    ──────────────────
-    AWS cloud setup
-    ECS containers
-    Network & security
-    Redis task queue"])
-
-    T4(["🔀 TEAM 4
-    Lead: Dandothkar Manik Prabhu
-    ──────────────────────────────
-    LangGraph agent flowchart
-    Controls agent sequence
-    Saves agent progress
-    to database"])
-
-    T4 --> T2 & T3 & T5 & T6 & T7 & T8
-
-    T2(["📊 TEAM 2
-    Lead: TBD
-    ──────────────
-    Evaluator agent
-    Scores pipelines
-    Hallucination tests
-    RAGAS metrics"])
-
-    T3(["✏️ TEAM 3
-    Lead: TBD
-    ──────────────
-    Query Rewriter
-    Improver agent
-    Better settings
-    generator"])
-
-    T5(["📥 TEAM 5
-    Lead: Vikash Kumar
-    ──────────────────
-    Document uploader
-    Builder agent
-    Indexes docs
-    for search"])
-
-    T6(["🔍 TEAM 6
-    Lead: Sohail Sheikh
-    ───────────────────
-    Vector search tables
-    Hybrid search
-    Retrieval pipeline
-    Search accuracy"])
-
-    T7(["🔒 TEAM 7
-    Lead: Santosh V
-    ───────────────
-    PII detector
-    Data masker
-    PDF Word HTML
-    parser"])
-
-    T8(["✂️ TEAM 8
-    Lead: Gopinadh Bapatla
-    ──────────────────────
-    Document splitter
-    Cohere reranker
-    Compressor agent
-    Token budget"])
-
-    T2 & T3 & T5 & T6 & T7 & T8 --> T9
-
-    T9(["🖥️ TEAM 9
-    Lead: Saurabh Kumar
-    ───────────────────
-    Web dashboard
-    Setup wizard UI
-    Live agent charts
-    Score displays"])
-
-    style T10 fill:#7C3AED,color:#fff
-    style T1  fill:#1E1B4B,color:#fff
-    style T4  fill:#0A66C2,color:#fff
-    style T2  fill:#0A66C2,color:#fff
-    style T3  fill:#0A66C2,color:#fff
-    style T5  fill:#0A66C2,color:#fff
-    style T6  fill:#0A66C2,color:#fff
-    style T7  fill:#0A66C2,color:#fff
-    style T8  fill:#0A66C2,color:#fff
-    style T9  fill:#10B981,color:#fff
-```
-
-### Team Quick Reference
-
 | Team | Lead(s) | Layer | What They Build |
 |------|---------|-------|----------------|
 | 🟣 **Team 10** | Mahesh Kumar · Bhavesh Patel · Vikas Kumar | **Leadership** | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management |
@@ -234,15 +131,27 @@ flowchart TB
 
 ### Execution Phases
 
-The project is structured in **three sequential phases**, each building on the previous one:
+The project is structured in **8 phases** across two parallel tracks:
 
-| Phase | Focus | Deliverables |
-|-------|-------|--------------|
-| **Phase A** | Foundation & Evaluation Runtime | Backend API, database schemas, document ingestion, PII masking, 3-layer evaluator gate (score ≥ 0.85) |
-| **Phase B** | Orchestration & UI | LangGraph state machine (9-agent control flow), Next.js dashboard, Configurator wizard, Diagnoser & Improver agents |
-| **Phase C** | Production Hardening & Launch | ECS Fargate deployment, Blue/Green ALB rules, observability (Prometheus + Grafana), security hardening, 1,000-concurrent load test |
+**Track 1: Pre-Execution (Lead Responsibilities) — 5 Phases**
 
-> 💡 **Phases are sequential, not concurrent.** Each phase must complete before the next begins. However, within a phase, multiple teams work in parallel on different components.
+| Phase | Focus | Owner | Status |
+|-------|-------|-------|--------|
+| **Pre-A** | Foundation Stabilization | Mahesh Kumar | ✅ Complete |
+| **Pre-B** | Governance Freeze | Mahesh Kumar | ✅ Complete |
+| **Pre-C** | Shared Infrastructure Setup | Team 1 + Mahesh/Bhavesh | 🚧 In Progress |
+| **Pre-D** | Team Execution Readiness | Mahesh Kumar + Team 10 | 🚧 Partial |
+| **Pre-E** | Technical Readiness Validation | All Teams | 🚧 Partial |
+
+**Track 2: Product Build (All 10 Teams) — 3 Phases** *(Start after Pre-Execution)*
+
+| Phase | Focus | Deliverables | Teams Involved |
+|-------|-------|--------------|---|
+| **Build-A** | Core MVP + Evaluation Runtime | Backend API, database schemas, document ingestion, PII masking, 3-layer evaluator gate (score ≥ 0.85) | Teams 1–10 |
+| **Build-B** | LangGraph Orchestration + UI | LangGraph state machine (9-agent control flow), Next.js dashboard, Configurator wizard, Diagnoser & Improver agents | Teams 1–10 |
+| **Build-C** | Production Hardening + Launch | ECS Fargate deployment, Blue/Green ALB rules, observability (Prometheus + Grafana), security hardening, load testing | Teams 1–10 |
+
+> 💡 **Pre-Execution must complete before Product Build begins.** Within each phase, multiple teams work in parallel on different components.
 
 ---
 
