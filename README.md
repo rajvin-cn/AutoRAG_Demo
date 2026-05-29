@@ -65,6 +65,8 @@ Imagine you have thousands of company documents (PDFs, reports, manuals). You wa
 | A replacement for Google or search engines | A question-answering system trained on YOUR documents |
 | A replacement for MLflow *(experiment tracking tool)* | A system that uses MLflow for experiment tracking |
 
+[↑ Back to Table of Contents](#-table-of-contents)
+
 ---
 
 ## 2. System Workflow — At a Glance
@@ -197,6 +199,8 @@ The system uses **9 specialised AI agents** — think of them as 9 expert worker
 
 Before the loop begins, a user goes through a **6-step setup wizard** (called the Configurator) to tell the system what documents to use and what settings to start with. This is a web form — not an AI agent.
 
+[↑ Back to Table of Contents](#-table-of-contents)
+
 ---
 
 ## 5. Technology Stack
@@ -263,6 +267,8 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 | **Alembic** | Database | Manages database schema changes safely *(like version control for table structures)* |
 | **Playwright** | End-to-End tests | Simulates a real user going through all 14 API endpoints |
 | **pre-commit** | Git | Runs quality checks automatically before any code is committed |
+
+[↑ Back to Table of Contents](#-table-of-contents)
 
 ---
 
@@ -432,6 +438,8 @@ git --version       # Expected: git version 2.40.x or higher
 > ⚠️ If any command says "command not found", install that tool first before continuing.
 > 💡 Docker Desktop includes Docker Compose, so installing Docker gives you both.
 
+[↑ Back to Table of Contents](#-table-of-contents)
+
 ---
 
 ## 8. Step-by-Step Setup Guide
@@ -546,6 +554,8 @@ autorag-client    | ✓ Ready in 2.1s
 
 > ⚠️ If you see "Cannot connect to the Docker daemon", open **Docker Desktop** on your machine first, wait for it to fully start, then retry the command above.
 
+[↑ Back to Table of Contents](#-table-of-contents)
+
 ---
 
 ## 9. Starting the Project
@@ -610,6 +620,8 @@ Once `docker compose up` is running, open these URLs in your browser:
 | [https://app.supabase.com](https://app.supabase.com) | Your Supabase project dashboard | ✅ Remote database is connected |
 
 > 🎉 All six working? Your setup is complete. You're ready to start development.
+
+[↑ Back to Table of Contents](#-table-of-contents)
 
 ---
 
@@ -695,6 +707,8 @@ git push origin feature/your-feature-name     # Push to GitHub
 
 > ⚠️ **Never push directly to `main`**. All code must go through `development` first, then `testing`, then `main`. This ensures every change passes the full quality gate.
 
+[↑ Back to Table of Contents](#-table-of-contents)
+
 ---
 
 ## 12. API Endpoints — The 14 URLs
@@ -733,6 +747,8 @@ All requests must include this header: `X-Trace-ID: your-trace-id`
 | 14 | `GET` | `/api/v1/jobs/{job_id}` | Check the progress of a long-running background job (agent loops take time) |
 
 > 📬 **Postman collections** for all 14 endpoints are in [`project_docs/`](project_docs/) — import them to test the API interactively without writing code.
+
+[↑ Back to Table of Contents](#-table-of-contents)
 
 ---
 
@@ -775,11 +791,22 @@ The system monitors the live pipeline for **10 minutes** after every deployment 
 | Response time | 95th percentile slower than 3 seconds |
 | Score drop | Unified Score drops more than 0.10 from baseline |
 
+[↑ Back to Table of Contents](#-table-of-contents)
+
 ---
 
 ## 14. CI/CD Pipeline — Automated Quality Control
 
 > 💡 **CI/CD** = Continuous Integration / Continuous Deployment. Every time code is pushed to GitHub, an automated pipeline runs 8 checks in sequence. Code cannot reach production without passing all of them.
+
+### When This Gets Involved
+
+| Phase | Role |
+|-------|------|
+| **Pre-B** (Governance Freeze) | Establish the 8-stage pipeline contract and branch protection rules |
+| **Build-A, B, C** | Pipeline runs on every commit to validate all changes |
+
+The CI/CD pipeline is **established in Pre-B** but **used throughout all Build phases** to ensure quality.
 
 ```
 You push code to GitHub
@@ -841,6 +868,8 @@ You push code to GitHub
 | `testing` | Stages 1–6 (includes staging deploy + smoke test) |
 | `main` | All 8 stages including production deploy |
 
+[↑ Back to Table of Contents](#-table-of-contents)
+
 ---
 
 ## 15. Environments — Local vs Dev vs Production
@@ -859,31 +888,65 @@ You push code to GitHub
 > 2. `.env` files are **never** committed to Git
 > 3. Secrets (API keys, passwords) live **only** in AWS Secrets Manager in staging/production — never in code
 
+[↑ Back to Table of Contents](#-table-of-contents)
+
 ---
 
 ## 16. What Runs Automatically
 
-Here's everything the system does **without you having to do anything:**
+The system has **4 layers of automated quality checks**. You don't need to do anything — they happen by themselves.
 
-| When | What Fires | What It Does |
-|------|-----------|-------------|
-| You save a file in Claude Code | `lint-on-edit.ps1` hook | Auto-lints and formats the changed file instantly |
-| You save a file in Claude Code | `auto-memory-log.ps1` hook | Logs the change to `.claude/SESSION_LOG.md` |
-| You type `git commit` | `check-stack-sync` pre-commit | Blocks the commit if banned/stale technology names are found in code |
-| You type `git commit` | `ruff` pre-commit | Auto-fixes Python code style issues |
-| You type `git commit` | `pre-commit-hooks` | Checks YAML syntax, JSON validity, merge conflict markers, private key patterns |
-| You push to GitHub | GitHub Actions (8 stages) | Runs the full lint → test → build → deploy quality gate automatically |
-| Every day at midnight | `security.yml` GitHub Action | Scans all dependencies for known security vulnerabilities |
+### Layer 1: During Development (Claude Code Hooks)
 
-### One-Time Setup to Activate Commit Hooks
+When you save a file in your editor, these hooks fire instantly:
 
+| Hook | What It Does |
+|------|-------------|
+| `lint-on-edit.ps1` | Automatically lints and formats the file you just saved |
+| `auto-memory-log.ps1` | Logs your changes to `.claude/SESSION_LOG.md` for later review |
+
+> ⚠️ **First-time setup:** These require pre-commit to be installed (see below).
+
+### Layer 2: Before You Commit (Pre-Commit Hooks)
+
+When you type `git commit`, these checks run automatically and can block the commit if something's wrong:
+
+| Hook | What It Checks | What Happens If It Fails |
+|------|---|---|
+| `check-stack-sync` | Scans code for banned old-technology names (v2.4 references) | ❌ Blocks commit; tells you which file has the stale reference |
+| `ruff` | Checks Python code style and auto-fixes formatting issues | ✅ Auto-fixes issues; commit still goes through |
+| `pre-commit-hooks` | Validates YAML/JSON syntax, checks for merge conflicts, blocks hardcoded secrets | ❌ Blocks commit; tells you what's wrong |
+
+**One-time setup:**
 ```bash
 uv run pre-commit install
 ```
 
-### Run the Drift Check Manually
+### Layer 3: When You Push to GitHub (GitHub Actions — CI/CD Pipeline)
 
-> 💡 The **drift check** scans all files for banned old-technology references — names of tools that were replaced in v3.0. If found in real code (not historical docs), it warns you. Prevents the wrong technology name sneaking back in.
+The 8-stage automated pipeline runs on every push and every pull request:
+
+```
+Lint → Unit Tests → Integration Tests → Build + Push to Registry → Deploy to Staging → Smoke Test → Manual Approval → Production Deploy
+```
+
+**Full details:** See [Section 14: CI/CD Pipeline](#14-cicd-pipeline--automated-quality-control)
+
+### Layer 4: Security Scanning (Daily)
+
+Every day at midnight, GitHub Actions runs:
+
+| Scan | What It Checks |
+|------|---|
+| **Dependency Audit** | All npm/Python packages for known CVE vulnerabilities |
+| **Secret Scanning** | Code for accidentally committed API keys, passwords, tokens |
+| **Code Security** | Python code for SQL injection, unsafe eval(), other SAST issues |
+
+---
+
+### Check Technology Drift Manually
+
+The **drift check** scans all files for banned old-technology references (v2.4 naming) sneaking back in:
 
 ```bash
 make sync-check
@@ -891,6 +954,8 @@ make sync-check
 bash scripts/check-stack-sync.sh    # Mac/Linux
 ./scripts/check-stack-sync.ps1      # Windows
 ```
+
+[↑ Back to Table of Contents](#-table-of-contents)
 
 ---
 
@@ -920,6 +985,8 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 CLAUDE.md  →  adr/  →  rules/  →  specs/  →  docs/  →  PRD documents
 (highest)                                                  (lowest)
 ```
+
+[↑ Back to Table of Contents](#-table-of-contents)
 
 ---
 
