@@ -1,6 +1,6 @@
-# ADR-004: Weighted Unified Score as Deployment Gate
+﻿# ADR-004: Weighted Unified Score as Deployment Gate
 
-**Status**: Accepted | **Date**: 17-May-2026
+**Status**: Accepted | **Date**: 29-May-2026
 **Deciders**: Mahesh Kumar, Bhavesh Patel
 
 ## Decision
@@ -34,3 +34,4 @@ Threshold: **>= 0.85** for automatic promotion. Below 0.70 = hard block.
 - [rules/50-rag-system.md](../rules/50-rag-system.md) — evaluation stack enforcement
 - [rules/80-testing-quality.md](../rules/80-testing-quality.md) — KPI targets
 - [specs/api-design.md](../specs/api-design.md) — `/api/v1/score/{run_id}` endpoint
+

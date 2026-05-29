@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 29-May-2026 (IST)
 
 ---
 
@@ -97,3 +97,4 @@ Supabase is accessed over HTTPS from ECS tasks. Connection strings are stored in
 - **IAM Core**: ECS tasks bound to minimal execution roles (`autorag-ecs-execution-role`) — least privilege
 - **AWS WAF**: Protects ALB from injection attacks, rate limiting, geo-blocking
 - **ECR**: Container images stored with immutable SHA tags — no `latest` tags in production task definitions
+

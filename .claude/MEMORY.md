@@ -1,4 +1,4 @@
-# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+﻿# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
 ## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
@@ -209,7 +209,7 @@ Patterns discovered to cause failures — do not repeat:
 
 ## 13. Operational Learnings
 
-### L-001: LangGraph Retry Routing (16-May-2026)
+### L-001: LangGraph Retry Routing (29-May-2026)
 
 **Context:** Adding retry logic to the Evaluator node during Week 1 development.
 **Problem:** Implicit retries inside graph nodes created inconsistent `GraphState` — the node had partially updated state fields before failing, so a retry saw stale intermediate data.
@@ -218,7 +218,7 @@ Patterns discovered to cause failures — do not repeat:
 
 ---
 
-### L-003: GraphState Authoritative Location (28-May-2026)
+### L-003: GraphState Authoritative Location (29-May-2026 (IST))
 
 **Context:** Creating skeleton stubs for `state.py` and `workflow.py` during P6-1 setup.
 **Problem:** `app/graph/state.py` was the working file imported by all 10 agent node files. Creating a new `app/core/state.py` created two competing definitions.
@@ -227,7 +227,7 @@ Patterns discovered to cause failures — do not repeat:
 
 ---
 
-### L-004: .env.example Contained Stale Project Content (28-May-2026)
+### L-004: .env.example Contained Stale Project Content (29-May-2026 (IST))
 
 **Context:** Auditing environment template files.
 **Problem:** `autorag-server/.env.example` and `autorag-client/.env.example` contained content copy-pasted from an unrelated project (`citizenforge`/`voteedge`) with wrong DB ports (5434 instead of 5432), wrong LLM provider (EURI instead of Gemini/Kimi/Cohere), and wrong JWT var name (`SECRET_KEY` instead of `JWT_SECRET_KEY`).
@@ -236,7 +236,7 @@ Patterns discovered to cause failures — do not repeat:
 
 ---
 
-### L-002: LF/CRLF Normalization on Windows (17-May-2026)
+### L-002: LF/CRLF Normalization on Windows (29-May-2026)
 
 **Context:** Setting up the repository on Windows developer machines.
 **Problem:** Git on Windows with `core.autocrlf=true` converts files to CRLF on checkout. Prettier writes LF. This caused constant line-ending churn and commit friction on every documentation edit.
@@ -286,3 +286,4 @@ Key structure decisions made during Week 1 setup — record here so they are not
 | 2026-05-17 | Separated ADRs into `adr/` folder; restructured as operational memory system; added Frozen Contracts, Known Good Defaults, Anti-Patterns, Incident Learnings template |
 | 2026-05-26 | Added repo structure decisions; updated stack: UV replaces pip; split CI/CD; added architecture/, security/ folders; env files lead-managed |
 | 2026-05-28 | GraphState moved to `app/core/state.py` (authoritative); `app/graph/state.py` is now a re-export shim; `app/core/workflow.py` created with 9-node skeleton; `app/core/config.py` expanded with 15 new settings fields; all .env.example files rewritten with canonical v3.0 var names; pyproject.toml name fixed to `autorag-server` |
+

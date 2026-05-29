@@ -9,15 +9,15 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 29-May-2026 (IST)
 
 ---
 
-# Create Configurator Agent Skill
+# Create Configurator Wizard Skill
 
 ## Purpose
 
-Build the entry-point node that translates user requirements into a system configuration.
+Build the 6-step UI wizard (`/api/v1/configurator`) that translates user requirements into a system configuration. (Note: Configurator is NOT part of the 9-agent LangGraph loop.)
 
 ## The 5 Core Questions
 

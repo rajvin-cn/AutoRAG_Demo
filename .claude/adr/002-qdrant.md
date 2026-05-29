@@ -1,9 +1,9 @@
-# ADR-002: Qdrant as Vector Database
+﻿# ADR-002: Qdrant as Vector Database
 
-> ⚠️ **SUPERSEDED** — This decision was superseded by **[ADR-005: Supabase as Unified Data Platform](005-supabase.md)** (v3.0, 17-May-2026).
+> ⚠️ **SUPERSEDED** — This decision was superseded by **[ADR-005: Supabase as Unified Data Platform](005-supabase.md)** (v3.0, 29-May-2026).
 > Qdrant has been replaced by **Supabase Vector (pgvector)**. Do not implement new vector stores using Qdrant.
 
-**Status**: Superseded | **Date**: 17-May-2026
+**Status**: Superseded | **Date**: 29-May-2026
 **Deciders**: Mahesh Kumar, Bhavesh Patel
 
 ## Decision
@@ -28,3 +28,5 @@ Use Qdrant as the vector database for all embedding storage and retrieval, deplo
 - [rules/50-rag-system.md](../rules/50-rag-system.md) — Qdrant payload and indexing standards
 - [rules/data-standards.md](../rules/data-standards.md) — collection naming and HNSW config
 - [specs/database.md](../specs/database.md) — full Qdrant spec
+
+

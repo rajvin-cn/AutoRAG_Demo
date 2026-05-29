@@ -1,4 +1,4 @@
-# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+﻿# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
 ## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 29-May-2026 (IST)
 
 ---
 
@@ -62,3 +62,4 @@ To achieve zero-downtime, rollback-safe pipelines, the platform uses an **Active
 
 - **Target Swapping**: The Deployer Agent deploys the new pipeline to the inactive target group (Green). Once health checks pass and the manual gate clears, the ALB listener rule swaps target weights instantly (100% traffic to Green).
 - **Rollback Trigger**: If Sentry logs an error spike (> 1% of queries failing) or latency climbs past p95 (3000ms), the Observer Agent signals the Deployer to swap ALB routes back to the active group (Blue) instantly.
+

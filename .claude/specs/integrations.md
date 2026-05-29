@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 29-May-2026 (IST)
 
 ---
 
@@ -112,3 +112,4 @@ This naming is **frozen** — do not change without architect approval.
 
 - **Scope**: Captured in both Next.js frontend and FastAPI backend
 - **Security Filter**: Sentry SDK must be configured with a `before_send` scrubber to purge credentials, passwords, and raw LLM prompt templates from stack traces
+

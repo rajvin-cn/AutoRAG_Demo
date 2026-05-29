@@ -145,8 +145,8 @@ Foundation     Orchestration  Hardening
 #### B1 — LangGraph Orchestration
 
 - [ ] Implement 9-agent LangGraph state nodes (one file per agent in `app/graph/nodes/`) with Redis-backed worker dispatch
-- [x] `GraphState` schema locked in `app/core/state.py` — skeleton created 28-May-2026; all 9 agents read/write only via `GraphState` (`from app.core.state import GraphState`)
-- [x] `app/core/workflow.py` — 9-node skeleton with conditional edge routing created 28-May-2026; node stubs replaced with real imports as teams complete their agents
+- [x] `GraphState` schema locked in `app/core/state.py` — skeleton created 29-May-2026 (IST); all 9 agents read/write only via `GraphState` (`from app.core.state import GraphState`)
+- [x] `app/core/workflow.py` — 9-node skeleton with conditional edge routing created 29-May-2026 (IST); node stubs replaced with real imports as teams complete their agents
 - [ ] Explicit retry transitions modeled as graph edges — no inline retry loops inside node functions
 - [ ] PostgreSQL-backed checkpointing via `PostgresSaver` for resumable execution and partial replays
 - [ ] PII stripped from `GraphState` before any checkpoint write
@@ -335,3 +335,4 @@ The following are explicitly deferred to future phases. Do not implement or desi
 | 2026-05-16 | Initial PLAN_PHASE.md created — detailed phase checklists and exit gates                                                                                                                              |
 | 2026-05-17 | Merged PLAN.md + PLAN_PHASE.md into single canonical document                                                                                                                                         |
 | 2026-05-17 | Added Out of Scope section, Success Metrics table, normalized threshold formatting to inline code, fixed TBD team leads, moved workflow detail to docs/engineering-workflow.md, PLAN_PHASE.md retired |
+

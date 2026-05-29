@@ -1,4 +1,4 @@
-# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+﻿# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
 ## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
@@ -9,13 +9,13 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 17-May-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 29-May-2026 (IST)
 
 ---
 
 # ADR-005: Supabase as Unified Data Platform
 
-**Status**: Accepted | **Date**: 17-May-2026
+**Status**: Accepted | **Date**: 29-May-2026
 **Deciders**: Mahesh Kumar, Bhavesh Patel
 **Supersedes**: ADR-002 (Qdrant), implicit RDS PostgreSQL and S3 decisions
 
@@ -98,4 +98,6 @@ Redis is **not replaced** by Supabase. Redis remains as the async task queue for
 
 | Date       | Status     | Note                                              |
 | ---------- | ---------- | ------------------------------------------------- |
-| 17-May-2026 | Accepted  | Approved by Mahesh Kumar, Bhavesh Patel — v3.0    |
+| 29-May-2026 | Accepted  | Approved by Mahesh Kumar, Bhavesh Patel — v3.0    |
+
+

@@ -1,4 +1,4 @@
-# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+﻿# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
 ## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 28-May-2026
+**Status**: v3.0 SOT Aligned | **Updated**: 29-May-2026 (IST)
 
 ---
 
@@ -152,3 +152,4 @@ Score = 0.25×Recall + 0.35×Quality + 0.25×Faithfulness - 0.10×Latency - 0.05
 ```
 
 Config field: `autorag-server/app/core/config.py` → `unified_score_gate` (default `0.85`)
+

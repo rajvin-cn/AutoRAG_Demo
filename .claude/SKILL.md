@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 16-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 29-May-2026 (IST)
 
 ---
 
@@ -29,7 +29,7 @@ Use this skill when working in **this repository** on **AutoRAG Architect**: bac
 1. **`CLAUDE.md`** — Build, deploy, AWS Fargate services, integrations, API shapes, security, quality gates. **Prefer this over improvisation.**
 2. **`AutoRAG_PRD_v2_4.docx`** — Product scope, 9 agents loop, Unified Score formulas, 29-person roster.
 3. **`MEMORY.md`** — Stable architectural decisions, ADRs 01-12 (avoid re-debating).
-4. **`PLAN.md`** / **`PLAN_PHASE.md`** — High-level timelines, weekly checklists, and sprint exit gates.
+4. **`PLAN.md`** — Phase-based roadmap (Pre-A→Pre-E + Build-A→Build-C), phase goals, and deliverables.
 
 ## When this Skill Applies
 

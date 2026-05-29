@@ -299,8 +299,8 @@ Maps every REST endpoint to its OpenAPI specification file. Frontend and backend
 
 **P6-1 (LangGraph structure)**
 
-- [x] `GraphState` TypedDict schema created in `app/core/state.py` — 45 fields covering all 9 agents (28-May-2026)
-- [x] `app/core/workflow.py` — 9-node skeleton with conditional edge routing (`_route_after_evaluator`, `_route_after_observer`, `_route_after_improver`) (28-May-2026)
+- [x] `GraphState` TypedDict schema created in `app/core/state.py` — 45 fields covering all 9 agents (29-May-2026 (IST))
+- [x] `app/core/workflow.py` — 9-node skeleton with conditional edge routing (`_route_after_evaluator`, `_route_after_observer`, `_route_after_improver`) (29-May-2026 (IST))
 - [x] `app/graph/state.py` converted to re-export shim — all existing imports still work
 - [ ] All 9 agent nodes implemented as `async def` functions in `app/graph/nodes/` (stub → real)
 - [ ] `PostgresSaver` wired to compiled graph (P6-2 dependency)
@@ -581,3 +581,4 @@ P1 (Monorepo + Toolchain)
 | 2026-05-17 | Refactored: removed governance sections (→ CLAUDE.md + docs/engineering-workflow.md); added acceptance criteria per phase (P3–P10); trimmed to execution-board scope                                                            |
 | 2026-05-17 | Added NFR Matrix + Cost Governance to Section 1; API Contract Index as Section 2 (14 endpoints → OpenAPI specs); P10-4 (Observability) + P10-5 (Cost Monitoring) tasks; Security Review Gates checklist pre-`testing` promotion |
 | 2026-05-26 | Added P10-6 to P10-9 — 4 infra hardening tasks (ECR scan_on_push, ALB security group, IAM least-privilege policy_document, CloudWatch rollback alarms); all Week 5–6, Team 1 + Team 10 |
+

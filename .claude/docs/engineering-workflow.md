@@ -1,6 +1,6 @@
-# Engineering Workflow — AutoRAG Architect
+﻿# Engineering Workflow — AutoRAG Architect
 
-**Version**: v3.0 | **Updated**: 17-May-2026 (IST)
+**Version**: v3.0 | **Updated**: 29-May-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 
 > Day-to-day development workflow for all 29 engineers.
@@ -148,3 +148,4 @@ See [PLAN.md](../PLAN.md) for detailed exit gate checklists per phase task.
 - [CLAUDE.md](../CLAUDE.md) — engineering constitution and 17 coding rules
 - [rules/coding-standards.md](../rules/coding-standards.md) — full enforcement spec
 - [PLAN.md](../PLAN.md) — phase execution and team ownership
+

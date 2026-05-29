@@ -1,6 +1,6 @@
-# ADR-003: AWS ECS Fargate over Kubernetes (Phase 1)
+﻿# ADR-003: AWS ECS Fargate over Kubernetes (Phase 1)
 
-**Status**: Accepted | **Date**: 17-May-2026
+**Status**: Accepted | **Date**: 29-May-2026
 **Deciders**: Mahesh Kumar, Bhavesh Patel
 
 ## Decision
@@ -26,3 +26,4 @@ Use AWS ECS Fargate (serverless containers) for all backend and LangGraph worker
 - [rules/90-devops-deployment.md](../rules/90-devops-deployment.md) — CI/CD gate chain
 - [specs/aws-infrastructure.md](../specs/aws-infrastructure.md) — ECS topology detail
 - [specs/deployment.md](../specs/deployment.md) — Blue/Green runbook
+

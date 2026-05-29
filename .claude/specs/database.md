@@ -1,4 +1,4 @@
-# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+﻿# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
 ## 🚀 v3.0 ENGINEERING SYSTEM 🚀
 
@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 17-May-2026 17:01 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 29-May-2026 (IST)
 
 ---
 
@@ -165,3 +165,4 @@ When a pipeline version is retired:
 4. Delete Supabase Storage prefix: `autorag-{env}-chunks/{pipeline_id}/{version}/`
 5. Retain `pipeline_runs`, `evaluations` rows per retention schedule above
 6. Do NOT delete `audit_log` entries for the decommissioned pipeline
+

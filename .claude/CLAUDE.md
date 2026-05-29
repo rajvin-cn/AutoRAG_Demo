@@ -178,7 +178,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | `skills/`                   | Reusable task playbooks (one skill per agent/feature)              |
 | `hooks/`                    | Claude Code PostToolUse hooks (lint-on-edit)                       |
 | `scripts/`                  | Utility scripts (post-edit-check)                                  |
-| `PLAN.md`                   | 7-Week phased roadmap + 29-person specialist matrix                |
+| `PLAN.md`                   | 8-Phase roadmap (Pre-A→Pre-E + Build-A→Build-C) + 29-person specialist matrix |
 | `MEMORY.md`                 | Operational learnings, recurring issues, institutional memory      |
 
 ### Detailed Specifications
@@ -256,7 +256,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 │
 ├── .claude/                ← AI Engineering Operating System (this directory)
 │   ├── CLAUDE.md           ← master governance contract (this file)
-│   ├── PLAN.md             ← 7-week roadmap + 29-person team matrix
+│   ├── PLAN.md             ← 8-phase roadmap + 29-person team assignments
 │   ├── TASKS.md            ← sprint execution board
 │   ├── MEMORY.md           ← institutional memory index
 │   ├── adr/                ← 5 Architectural Decision Records
@@ -503,7 +503,7 @@ Auto-rollback if within 10-minute canary window:
 
 | Document                                     | Location                                               |
 | -------------------------------------------- | ------------------------------------------------------ |
-| 7-Week Phased Roadmap                        | [PLAN.md](PLAN.md)                                     |
+| 8-Phase Roadmap                              | [PLAN.md](PLAN.md)                                     |
 | Operational Learnings & Institutional Memory | [MEMORY.md](MEMORY.md)                                 |
 | Architectural Decision Records               | [adr/](adr/)                                           |
 | 17 Coding Rules (full detail)                | [rules/coding-standards.md](rules/coding-standards.md) |

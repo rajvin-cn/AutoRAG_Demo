@@ -1,6 +1,6 @@
-# ADR-001: LangGraph for Agent Orchestration
+﻿# ADR-001: LangGraph for Agent Orchestration
 
-**Status**: Accepted | **Date**: 17-May-2026
+**Status**: Accepted | **Date**: 29-May-2026
 **Deciders**: Mahesh Kumar, Bhavesh Patel
 
 ## Decision
@@ -24,3 +24,4 @@ Use LangGraph as the deterministic state machine orchestrator for all 9 agents i
 
 - [rules/60-agents.md](../rules/60-agents.md) — enforcement details
 - [specs/stack.md](../specs/stack.md) — orchestration layer spec
+
