@@ -405,7 +405,7 @@ Which team implements each of the 14 REST endpoints:
 | `/api/v1/improve` | POST | P8-2 | Team 4 + Team 3 | `specs/api/improver.openapi.yaml` |
 | `/api/v1/approve` | POST | P5-4 | Team 10 | `specs/api/approval.openapi.yaml` |
 | `/api/v1/deploy/{run_id}` | POST | P10-2 | Team 1 + Team 10 | `specs/api/deployer.openapi.yaml` |
-| `/api/v1/rollback` | POST | P10-2 | Team 1 + Team 10 | `specs/api/deployer.openapi.yaml` |
+| `/api/v1/deploy/rollback` | POST | P10-2 | Team 1 + Team 10 | `specs/api/deployer.openapi.yaml` |
 | `/api/v1/query` | GET | P4-4 | Team 6 | `specs/api/query.openapi.yaml` |
 | `/api/v1/experiments` | GET | P8-3 | Team 3 | `specs/api/experiments.openapi.yaml` |
 | `/api/v1/audit-log` | GET | P3-4 | Team 10 | `specs/api/audit.openapi.yaml` |

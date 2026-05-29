@@ -99,7 +99,7 @@ Maps every REST endpoint to its OpenAPI specification file. Frontend and backend
 | `/api/v1/improve`         | POST   | `specs/api/improver.openapi.yaml`     | P8-2  |
 | `/api/v1/approve`         | POST   | `specs/api/approval.openapi.yaml`     | P5-4  |
 | `/api/v1/deploy/{run_id}` | POST   | `specs/api/deployer.openapi.yaml`     | P10-2 |
-| `/api/v1/rollback`        | POST   | `specs/api/deployer.openapi.yaml`     | P10-2 |
+| `/api/v1/deploy/rollback` | POST   | `specs/api/deployer.openapi.yaml`     | P10-2 |
 | `/api/v1/query`           | GET    | `specs/api/query.openapi.yaml`        | P4-4  |
 | `/api/v1/experiments`     | GET    | `specs/api/experiments.openapi.yaml`  | P8-3  |
 | `/api/v1/audit-log`       | GET    | `specs/api/audit.openapi.yaml`        | P3-4  |

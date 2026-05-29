@@ -155,7 +155,7 @@ curl http://localhost:6333/collections/autorag_{pipeline_id}_{version}
 Common causes:
 
 - Collection name not matching `autorag_{pipeline_id}_{version}` pattern
-- Embedding dimension mismatch (1536 vs 384 in same collection)
+- Embedding dimension mismatch (768 for Gemini Embedding 2; check table vector(768) definition)
 - `ef_search` not set � defaults to pgvector default, not 128
 - Empty search results — check `score_threshold` not too high
 

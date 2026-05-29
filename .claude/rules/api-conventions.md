@@ -36,7 +36,7 @@ paths:
 | POST   | `/api/v1/improve`         | Generate variants (Haiku-speed)  |
 | POST   | `/api/v1/approve`         | Submit Auto/HITL decision        |
 | POST   | `/api/v1/deploy/{run_id}` | Blue/Green ECS Fargate deploy    |
-| POST   | `/api/v1/rollback`        | Revert to prior ECS task ARN     |
+| POST   | `/api/v1/deploy/rollback` | Revert to prior ECS task ARN     |
 | GET    | `/api/v1/query`           | Production RAG endpoint          |
 | GET    | `/api/v1/experiments`     | List runs and score deltas       |
 | GET    | `/api/v1/audit-log`       | Fetch immutable audit events     |
