@@ -473,7 +473,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │   ├── ONBOARDING.md                  ← New team member start here (Day 1 reading order)
 │   ├── PROJECT_TREE.md                ← Full annotated file tree with descriptions
 │   └── AutoRAG_Complete_Infrastructure_Setup_Guide.md ← Definitive infra + CI/CD + agents + troubleshooting (25 sections)
-├── 📄 docker-compose.yml              ← Starts local PostgreSQL + Redis for development
+├── 📄 docker-compose.yml              ← Starts all 7 local services: PostgreSQL, Redis, backend, frontend, Prometheus, Grafana
 ├── 📄 Makefile                        ← Shortcut commands: make lint / make test / make format
 ├── 📄 package.json                    ← Node.js workspace root (manages frontend + extension)
 ├── 📄 turbo.json                      ← Turborepo config — runs tasks in parallel across workspaces
@@ -493,14 +493,14 @@ You need these tools installed **before** running any setup commands.
 
 ### Required Tools
 
+You only need **two tools** — everything else runs in Docker containers.
+
 | Tool | Minimum Version | How to Check | Where to Download |
 |------|----------------|-------------|------------------|
-| **Python** *(programming language)* | 3.11 or higher | `python --version` | [python.org](https://python.org) |
-| **uv** *(Python package installer)* | Latest | `uv --version` | [astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/) |
-| **Node.js** *(JavaScript runtime)* | 20 or higher | `node --version` | [nodejs.org](https://nodejs.org/en/download) |
-| **npm** *(Node package manager)* | 10 or higher | `npm --version` | Installed automatically with Node.js |
 | **Docker Desktop** *(container engine)* | Latest | `docker --version` | [docker.com/get-started](https://www.docker.com/get-started/) |
 | **Git** *(version control)* | 2.40 or higher | `git --version` | [git-scm.com](https://git-scm.com/downloads) |
+
+> 💡 **Why only Docker?** All code (Python, Node.js, TypeScript) and all services (database, cache, API server, frontend) run inside containers. Your machine stays clean — no Python, uv, or npm installation needed.
 
 ### Online Accounts You Need
 
@@ -515,21 +515,19 @@ You need these tools installed **before** running any setup commands.
 Paste these into your terminal — each should print a version number, not an error:
 
 ```bash
-python --version    # Expected: Python 3.11.x
-uv --version        # Expected: uv 0.x.x
-node --version      # Expected: v20.x.x or higher
-npm --version       # Expected: 10.x.x or higher
 docker --version    # Expected: Docker version 24.x or higher
+docker compose version  # Expected: Docker Compose version v2.x or higher
 git --version       # Expected: git version 2.40.x or higher
 ```
 
 > ⚠️ If any command says "command not found", install that tool first before continuing.
+> 💡 Docker Desktop includes Docker Compose, so installing Docker gives you both.
 
 ---
 
 ## 8. Step-by-Step Setup Guide
 
-Follow these steps **in order**. Do not skip any step.
+Follow these steps **in order**. The entire setup takes **5 minutes**.
 
 ---
 
@@ -604,162 +602,105 @@ MLFLOW_TRACKING_URI=http://localhost:5000
 
 ---
 
-### Step 3 — Start Local Infrastructure
+### Step 3 — Start Everything with Docker
 
-> 💡 **Infrastructure** here means a local database (PostgreSQL) and a local message queue (Redis) running on your machine via Docker. These are used only for development — not connected to production.
-
-```bash
-docker compose up -d
-```
-
-> The `-d` flag means "run in the background" so your terminal stays free.
-
-Verify they started successfully:
+This **one command** starts all 7 services:
 
 ```bash
-docker compose ps
+docker compose up --build
 ```
 
-You should see:
+On first run, Docker will:
+1. Build container images for the backend and frontend
+2. Start PostgreSQL (database)
+3. Start Redis (task queue + cache)
+4. Start the FastAPI backend (on port 8000)
+5. Start the Next.js frontend (on port 3000)
+6. Start Prometheus (metrics, on port 9090)
+7. Start Grafana (dashboards, on port 3001)
+8. Automatically apply all database migrations
 
-```
-NAME              STATUS
-autorag-postgres  running (healthy)
-autorag-redis     running (healthy)
-```
-
-> ⚠️ If you see an error like "Cannot connect to the Docker daemon", open **Docker Desktop** on your machine first, wait for it to fully start, then retry.
-
----
-
-### Step 4 — Install Backend Dependencies
-
-> 💡 **Dependencies** are the external code libraries the project needs. `uv` is our Python package manager — it installs everything listed in `pyproject.toml` and creates an isolated virtual environment automatically.
-
-```bash
-uv sync --all-groups
-```
-
-This installs FastAPI, LangGraph, the Supabase SDK, testing tools, linters, and everything else the backend needs.
-
-> 💡 **Don't have uv yet?** Install it first:
+> 💡 **First run takes 2–3 minutes** to build the images. Subsequent runs are instant.
+> 
+> On subsequent starts, you can omit `--build`:
 > ```bash
-> # Mac / Linux
-> curl -LsSf https://astral.sh/uv/install.sh | sh
->
-> # Windows (PowerShell — run as Administrator)
-> powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+> docker compose up
 > ```
 
----
-
-### Step 5 — Install Frontend Dependencies
-
-> 💡 Run this from the **repo root folder** — not inside `autorag-client/`. The `npm install` command at root level installs packages for both the frontend dashboard and the VS Code extension at once.
-
-```bash
-npm install
-```
-
----
-
-### Step 6 — Apply Database Migrations
-
-> 💡 **Migrations** are versioned scripts that create or update database tables. Running `alembic upgrade head` applies all migrations in order — creating all 9 tables the system needs. Think of it like installing the database schema.
-
-```bash
-cd autorag-server
-uv run alembic upgrade head
-```
-
-You should see output like:
+You should see output ending with:
 
 ```
-INFO  [alembic.runtime.migration] Running upgrade  -> 0001, Enable pgcrypto and pgvector extensions
-INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, Create all 9 core tables
-INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, Create all secondary indexes
-INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, Create audit_log INSERT ONLY trigger
+autorag-server    | INFO:     Uvicorn running on http://127.0.0.1:8000
+autorag-client    | ▲ Next.js 14.x.x
+autorag-client    | ✓ Ready in 2.1s
 ```
 
----
-
-### Step 7 — Install Git Commit Hooks *(Recommended)*
-
-> 💡 **Pre-commit hooks** are scripts that run automatically every time you type `git commit`. They catch common mistakes (style issues, stale references, accidentally committed secrets) before the code is saved. One-time setup per developer.
-
-```bash
-uv run pre-commit install
-```
-
-After this, every `git commit` will automatically:
-- Lint your Python code with Ruff
-- Check for stale technology references (old tool names that shouldn't be in the codebase)
-- Check for merge conflict markers and accidentally committed secrets
+> ⚠️ If you see "Cannot connect to the Docker daemon", open **Docker Desktop** on your machine first, wait for it to fully start, then retry the command above.
 
 ---
 
 ## 9. Starting the Project
 
-Open **3 separate terminal windows** and run one command in each.
+Everything starts with **one command**. That's it.
 
----
+```bash
+docker compose up
+```
 
-### Terminal 1 — Local Database & Cache
+> Already running? Stop with `CTRL+C`, then run the command again.
+
+You'll see:
+
+```
+autorag-server    | INFO:     Uvicorn running on http://127.0.0.1:8000
+autorag-client    | ▲ Next.js 14.x.x
+autorag-client    | ✓ Ready in 2.1s
+autorag-postgres  | [1] LOG:  database system is ready to accept connections
+autorag-redis     | * Ready to accept connections
+prometheus        | level=info msg="Listening on" address=:9090
+grafana           | t=2026-05-29 msg="Server started"
+```
+
+**All 7 services are now running in your terminal.**
+
+### Want to run in the background?
 
 ```bash
 docker compose up -d
 ```
 
-> Run once. Keeps PostgreSQL + Redis running in the background.
-
----
-
-### Terminal 2 — Backend API (Python)
+Then check status anytime:
 
 ```bash
-cd autorag-server
-uv run uvicorn app.main:app --reload
+docker compose ps              # See what's running
+docker compose logs -f         # Watch live logs
+docker compose logs -f autorag-server  # Watch just the backend
+docker compose logs -f autorag-client  # Watch just the frontend
 ```
 
-> `--reload` means the server automatically restarts when you save a file — no manual restart needed during development.
-
-You should see:
-
-```
-INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
-INFO:     Application startup complete.
-```
-
----
-
-### Terminal 3 — Frontend Dashboard (Next.js)
+### To stop everything:
 
 ```bash
-npm run dev --workspace=autorag-client
-```
-
-You should see:
-
-```
-▲ Next.js 14.x.x
-  ✓ Ready in 2.1s
-  - Local: http://localhost:3000
+docker compose down            # Stop all services
+docker compose down -v         # Stop + remove volumes (clean slate, deletes local DB data)
 ```
 
 ---
 
 ## 10. Verify Everything Is Working
 
-Once all three terminals are running, open these URLs in your browser:
+Once `docker compose up` is running, open these URLs in your browser:
 
 | URL | What You Should See | What It Confirms |
 |-----|--------------------|--------------------|
-| [http://localhost:3000](http://localhost:3000) | AutoRAG dashboard (dark theme) | ✅ Frontend is working |
-| [http://localhost:8000/health](http://localhost:8000/health) | `{"status": "ok", "version": "3.0"}` | ✅ Backend is working |
+| [http://localhost:3000](http://localhost:3000) | AutoRAG dashboard (dark theme, login page) | ✅ Frontend is working |
+| [http://localhost:8000/health](http://localhost:8000/health) | `{"status": "ok", "version": "3.0"}` | ✅ Backend API is working |
 | [http://localhost:8000/docs](http://localhost:8000/docs) | Interactive Swagger API documentation | ✅ API docs are live |
-| [https://app.supabase.com](https://app.supabase.com) | Your Supabase project dashboard | ✅ Database is connected |
+| [http://localhost:9090](http://localhost:9090) | Prometheus — shows all metrics | ✅ Metrics collection is running |
+| [http://localhost:3001](http://localhost:3001) | Grafana — pre-configured dashboards | ✅ Observability is running (login: admin/admin) |
+| [https://app.supabase.com](https://app.supabase.com) | Your Supabase project dashboard | ✅ Remote database is connected |
 
-> 🎉 All four working? Your setup is complete. You're ready to start development.
+> 🎉 All six working? Your setup is complete. You're ready to start development.
 
 ---
 
@@ -782,34 +723,54 @@ make sync-check    # Scan for stale technology references (old tool names)
 make test          # Run all backend tests (pytest)
 ```
 
-### Working With Individual Parts
+### Docker — Running & Monitoring Services
 
 ```bash
-# ── Backend (Python) ──────────────────────────────────────────────────
-uv run ruff check autorag-server/app          # Check Python code style
-uv run ruff format autorag-server/            # Auto-fix Python formatting
-uv run mypy autorag-server/app                # Check Python types
-uv run pytest -q                       # Run backend tests (quiet output)
-uv run pytest -v tests/unit/           # Run only unit tests (verbose)
-uv run pytest -v tests/integration/   # Run only integration tests
+# ── Start / Stop ──────────────────────────────────────────────────────
+docker compose up --build          # Build images and start all services
+docker compose up                  # Start services (images already built)
+docker compose up -d               # Start in background (releases your terminal)
+docker compose down                # Stop all services
+docker compose down -v             # Stop + delete all data (clean slate)
 
-# ── Frontend (TypeScript) ─────────────────────────────────────────────
-npm run lint --workspace=autorag-client       # Check TypeScript/TSX code
-npm run format --workspace=autorag-client     # Auto-format frontend files
-npm run typecheck --workspace=autorag-client  # TypeScript type check
-npm run build --workspace=autorag-client      # Build for production (checks for errors)
+# ── Check Status ──────────────────────────────────────────────────────
+docker compose ps                  # List running services + their status
+docker compose logs -f             # Watch live logs from ALL services
+docker compose logs -f autorag-server      # Watch just backend logs
+docker compose logs -f autorag-client      # Watch just frontend logs
+docker compose logs -f autorag-postgres    # Watch database logs
+```
 
-# ── Database ──────────────────────────────────────────────────────────
-cd autorag-server
-uv run alembic upgrade head            # Apply any new database migrations
-uv run alembic downgrade base          # ⚠️ Roll back ALL migrations (destroys all tables)
-uv run alembic revision --autogenerate -m "describe your change"  # Create a new migration
+### Code Quality Inside Docker
 
-# ── Local Infrastructure ──────────────────────────────────────────────
-docker compose up -d                   # Start PostgreSQL + Redis
-docker compose down                    # Stop PostgreSQL + Redis
-docker compose ps                      # Check status of local services
-docker compose logs -f                 # Watch live logs from local services
+All these run INSIDE the containers automatically or on demand:
+
+```bash
+# Backend Python checks (run inside docker)
+docker compose exec autorag-server ruff check app/
+docker compose exec autorag-server ruff format app/
+docker compose exec autorag-server mypy app/
+docker compose exec autorag-server pytest -q              # Backend tests
+
+# Frontend TypeScript checks (run inside docker)
+docker compose exec autorag-client npm run lint
+docker compose exec autorag-client npm run format
+docker compose exec autorag-client npm run typecheck
+```
+
+### Database Migrations
+
+Migrations run automatically on `docker compose up`. To run manually:
+
+```bash
+# Apply new migrations to the database
+docker compose exec autorag-server uv run alembic upgrade head
+
+# Roll back all migrations (destroys all tables — use with caution!)
+docker compose exec autorag-server uv run alembic downgrade base
+
+# Create a new migration file
+docker compose exec autorag-server uv run alembic revision --autogenerate -m "describe your change"
 ```
 
 ### Git Workflow — How to Submit Code
