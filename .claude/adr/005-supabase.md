@@ -78,7 +78,7 @@ For Phase 1 (pilot deployments, limited tenant count), Supabase's managed pricin
 - Supabase pgvector replaces Qdrant's dedicated vector engine — HNSW performance is acceptable at AutoRAG's retrieval scale.
 - Vector table naming convention is frozen: `autorag_{pipeline_id}_{version}` (same as the previous Supabase Vector table naming).
 - All `HNSW` config defaults (`m=16`, `ef_construct=200`, `ef_search=128`) from the Qdrant spec are carried forward as pgvector index parameters.
-- Embedding model for all new tables: **Gemini Embedding 2** (replaces OpenAI text-embedding-3-large 1536d).
+- Embedding model for all new tables: **Gemini Embedding 2** (768 dimensions) — replaces OpenAI text-embedding-3-large.
 - If the embedding model changes, a **new pgvector table must be created** — mutating existing table vectors with a different model is strictly forbidden.
 
 ### Redis Retained (Celery Removed)

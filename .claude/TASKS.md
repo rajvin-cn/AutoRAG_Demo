@@ -224,7 +224,7 @@ Maps every REST endpoint to its OpenAPI specification file. Frontend and backend
 **P4-3 (Embeddings)**
 
 - Batch size 64 default; configurable via environment
-- 1536-dimensional vectors verified on sample documents
+- 768-dimensional vectors verified on sample documents (Gemini Embedding 2 spec)
 - Embedding latency benchmark recorded and documented
 - Fails fast and logs error if Gemini API rate limit hit; does not silently drop chunks
 

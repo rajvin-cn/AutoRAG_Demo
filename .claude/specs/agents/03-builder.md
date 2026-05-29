@@ -37,7 +37,7 @@ class BuilderOutput(BaseModel):
     collection_name: str
     vectors_written: int
     embedding_model: str
-    embedding_dimensions: int    # 1536 for gemini-embedding-2
+    embedding_dimensions: int    # 768 for gemini-embedding-2
     duration_ms: float
     cost_usd: float              # estimated Gemini embedding cost for this run
     x_trace_id: str
