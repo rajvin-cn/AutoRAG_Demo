@@ -560,9 +560,12 @@ autorag-client    | ✓ Ready in 2.1s
 
 ## 9. Starting the Project
 
-Everything starts with **one command**. That's it.
+Everything starts with **one command from the PROJECT ROOT**. That's it.
+
+> 🌍 **IMPORTANT:** All `docker compose` commands below must be run from the **PROJECT ROOT** where `docker-compose.yml` is located, NOT from inside `autorag-server/` or `autorag-client/` subdirectories.
 
 ```bash
+# 📍 PROJECT ROOT (where docker-compose.yml is)
 docker compose up
 ```
 
@@ -627,82 +630,136 @@ Once `docker compose up` is running, open these URLs in your browser:
 
 ## 11. Daily Developer Commands
 
+> 💡 **Before running any command — know where you should be.** This section is organized by where each command runs. Always check the 📍 location tag.
+
+### 🌍 Command Locations — Where To Run Each Command
+
+**Most commands run from the project root.** Some special ones run inside Docker containers.
+
+| Location | What's Here | Which Commands |
+|----------|------------|-----------------|
+| **📍 Project Root** (`PROJECT-6-AutoRAG-Architect/`) | docker-compose.yml, Makefile, package.json | `docker compose`, `make`, `npm` commands |
+| **📍 Inside autorag-server/** | FastAPI backend code, migrations, tests | `uv run` commands (for Python) |
+| **📍 Inside autorag-client/** | Next.js frontend code, components, tests | `npm run` commands (for frontend) |
+| **🐳 Inside Docker Container** | Running `docker compose exec ...` | Backend/frontend checks while services run |
+
+---
+
 These are the commands you'll use regularly while working on the project.
 
-### Code Quality Checks
+### 📍 Code Quality Checks (Quick — No Docker needed)
+
+**Run from PROJECT ROOT**
 
 ```bash
+# 📍 PROJECT ROOT
 make lint          # Check Python + TypeScript for errors and style issues
 make format        # Auto-fix formatting across Python + TypeScript
 make typecheck     # Verify all data types are used correctly (catches bugs early)
 make sync-check    # Scan for stale technology references (old tool names)
 ```
 
-### Running Tests
+> 💡 These use `make` which works locally without Docker. Fast to run while coding.
+
+### 📍 Running Tests
+
+**Run from PROJECT ROOT**
 
 ```bash
+# 📍 PROJECT ROOT
 make test          # Run all backend tests (pytest)
 ```
 
-### Docker — Running & Monitoring Services
+> 💡 Tests require your local environment to be set up (Python + Node.js). If you only have Docker, use `docker compose exec autorag-server pytest -q` instead.
+
+### 📍 Docker — Running & Monitoring Services
+
+**Run all these commands from the PROJECT ROOT (`PROJECT-6-AutoRAG-Architect/`)**
 
 ```bash
-# ── Start / Stop ──────────────────────────────────────────────────────
-docker compose up --build          # Build images and start all services
+# ── Start / Stop All Services ─────────────────────────────────────────
+# 📍 PROJECT ROOT
+docker compose up --build          # Build images + start all 7 services
 docker compose up                  # Start services (images already built)
 docker compose up -d               # Start in background (releases your terminal)
 docker compose down                # Stop all services
-docker compose down -v             # Stop + delete all data (clean slate)
+docker compose down -v             # Stop + delete local database (clean slate)
 
-# ── Check Status ──────────────────────────────────────────────────────
+# ── Check Status While Running ─────────────────────────────────────────
+# 📍 PROJECT ROOT
 docker compose ps                  # List running services + their status
 docker compose logs -f             # Watch live logs from ALL services
 docker compose logs -f autorag-server      # Watch just backend logs
 docker compose logs -f autorag-client      # Watch just frontend logs
 docker compose logs -f autorag-postgres    # Watch database logs
+docker compose logs -f autorag-redis       # Watch cache logs
 ```
 
-### Code Quality Inside Docker
+> 💡 **Remember:** `docker compose` always runs from where `docker-compose.yml` is located — the **PROJECT ROOT**, never from inside subdirectories.
 
-All these run INSIDE the containers automatically or on demand:
+### 🐳 Code Quality Checks Inside Docker Containers
+
+**These commands run inside containers (while services are running from PROJECT ROOT)**
 
 ```bash
-# Backend Python checks (run inside docker)
+# ── Backend Python Checks (Inside autorag-server container) ────────────
+# 📍 PROJECT ROOT (docker compose exec runs the command INSIDE the container)
 docker compose exec autorag-server ruff check app/
 docker compose exec autorag-server ruff format app/
 docker compose exec autorag-server mypy app/
 docker compose exec autorag-server pytest -q              # Backend tests
 
-# Frontend TypeScript checks (run inside docker)
+# ── Frontend TypeScript Checks (Inside autorag-client container) ───────
+# 📍 PROJECT ROOT
 docker compose exec autorag-client npm run lint
 docker compose exec autorag-client npm run format
 docker compose exec autorag-client npm run typecheck
+docker compose exec autorag-client npm test               # Frontend tests
 ```
 
-### Database Migrations
+> 🔧 **How docker compose exec works:** You specify the container name (e.g., `autorag-server`) and the command to run INSIDE it. Perfect for running checks without installing Node.js or Python on your laptop.
+
+### 🐳 Database Migrations (Requires Docker Running)
 
 Migrations run automatically on `docker compose up`. To run manually:
 
 ```bash
+# 📍 PROJECT ROOT (services must be running with docker compose up)
+
 # Apply new migrations to the database
 docker compose exec autorag-server uv run alembic upgrade head
 
 # Roll back all migrations (destroys all tables — use with caution!)
 docker compose exec autorag-server uv run alembic downgrade base
 
-# Create a new migration file
+# Create a new migration file (you'll edit it, then apply it)
 docker compose exec autorag-server uv run alembic revision --autogenerate -m "describe your change"
 ```
 
-### Git Workflow — How to Submit Code
+> ⚠️ **Migrations inside Docker:** You're running `alembic` commands INSIDE the `autorag-server` container. The database connection comes from the `.env` file (same one Docker sees).
+
+### 📍 Git Workflow — How to Submit Code
+
+**Run from PROJECT ROOT**
 
 ```bash
-git checkout -b feature/your-feature-name     # Create a new branch for your work
-# ... make your changes ...
-git add .                                     # Stage your changes
-git commit -m "feat: describe what you did"   # Commit (pre-commit hooks run automatically)
-git push origin feature/your-feature-name     # Push to GitHub
-# Then open a Pull Request targeting the 'development' branch in GitHub
+# 📍 PROJECT ROOT
+
+# Create a feature branch
+git checkout -b feature/your-feature-name
+
+# ... make your changes, save files ...
+
+# Stage your changes
+git add .
+
+# Commit (pre-commit hooks run automatically — they check for banned v2.4 terms)
+git commit -m "feat: describe what you did"
+
+# Push to GitHub
+git push origin feature/your-feature-name
+
+# Then open a Pull Request in GitHub, targeting the 'development' branch
 ```
 
 > ⚠️ **Never push directly to `main`**. All code must go through `development` first, then `testing`, then `main`. This ensures every change passes the full quality gate.
@@ -740,13 +797,25 @@ All requests must include this header: `X-Trace-ID: your-trace-id`
 | 7 | `POST` | `/api/v1/improve` | Generate 3+ alternative pipeline configurations with different settings to try |
 | 8 | `POST` | `/api/v1/approve` | Submit a deployment decision — automatic (score passed) or manual (human reviewed) |
 | 9 | `POST` | `/api/v1/deploy/{run_id}` | Deploy the approved pipeline to AWS using Blue/Green strategy |
-| 10 | `POST` | `/api/v1/rollback` | Instantly revert to the previous deployment |
+| 10 | `POST` | `/api/v1/deploy/rollback` | Instantly revert to the previous deployment |
 | 11 | `GET` | `/api/v1/query` | Ask a question to the live deployed pipeline — returns an AI-generated answer |
 | 12 | `GET` | `/api/v1/experiments` | List all pipeline variants tried, with their scores and score improvements |
 | 13 | `GET` | `/api/v1/audit-log` | Read the immutable audit trail — every action ever taken, permanently recorded |
 | 14 | `GET` | `/api/v1/jobs/{job_id}` | Check the progress of a long-running background job (agent loops take time) |
 
 > 📬 **Postman collections** for all 14 endpoints are in [`project_docs/`](project_docs/) — import them to test the API interactively without writing code.
+
+### 🔒 Frozen Contracts — These Values Are Non-Negotiable
+
+The 14 endpoints above (and their response formats) are locked in frozen contracts that require Architecture Review to change:
+
+| Contract | Reference | Frozen Value |
+|----------|-----------|--------------|
+| **API Specification v1.0** | [`.claude/docs/API_SPEC.md`](.claude/docs/API_SPEC.md) | All 14 endpoints, request/response schemas, HTTP status codes |
+| **Database Schema v1.0** | [`.claude/docs/DB_SCHEMA.md`](.claude/docs/DB_SCHEMA.md) | Table definitions, indexes, embedding dimension (768 for Gemini Embedding 2) |
+| **GraphState Ownership v1.0** | [`.claude/docs/GRAPH_STATE.md`](.claude/docs/GRAPH_STATE.md) | Field ownership map for all 9 agents, state transitions |
+
+> 🛡️ **Critical frozen values:** Embedding dimension = **768**, Rollback endpoint = **/api/v1/deploy/rollback**, Health checks = **/health** (container) + **/api/v1/health** (application).
 
 [↑ Back to Table of Contents](#-table-of-contents)
 

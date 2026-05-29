@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 26-May-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 29-May-2026 (IST)
 
 ---
 
@@ -162,6 +162,23 @@ Add new ADRs to `adr/` when making significant technology or architecture change
 
 ## 10. Frozen Contracts
 
+### Frozen Contract Documents (v1.0)
+
+The following are **non-breakable** platform contracts. Any change requires Architecture Review + approval:
+
+| Contract Document        | Location                 | Authority | Frozen As Of |
+| ------------------------ | ------------------------ | ----------| ------------ |
+| Database Schema v1.0     | `docs/DB_SCHEMA.md`      | Architecture | 29-May-2026  |
+| GraphState Ownership v1.0| `docs/GRAPH_STATE.md`    | Architecture | 29-May-2026  |
+| API Specification v1.0   | `docs/API_SPEC.md`       | Architecture | 29-May-2026  |
+
+**Critical frozen values** (breaks if changed):
+- Embedding dimension: **768** (Gemini Embedding 2)
+- API rollback endpoint: **/api/v1/deploy/rollback** (groups deployment operations)
+- Health check pattern: **/health** (container) + **/api/v1/health** (application)
+
+### Platform Contracts (Non-frozen, but require review)
+
 The following must not change without explicit Architect approval (High risk tier):
 
 | Contract                 | Frozen Value                                                                                                                 |
@@ -286,4 +303,5 @@ Key structure decisions made during Week 1 setup — record here so they are not
 | 2026-05-17 | Separated ADRs into `adr/` folder; restructured as operational memory system; added Frozen Contracts, Known Good Defaults, Anti-Patterns, Incident Learnings template |
 | 2026-05-26 | Added repo structure decisions; updated stack: UV replaces pip; split CI/CD; added architecture/, security/ folders; env files lead-managed |
 | 2026-05-28 | GraphState moved to `app/core/state.py` (authoritative); `app/graph/state.py` is now a re-export shim; `app/core/workflow.py` created with 9-node skeleton; `app/core/config.py` expanded with 15 new settings fields; all .env.example files rewritten with canonical v3.0 var names; pyproject.toml name fixed to `autorag-server` |
+| 2026-05-29 | **FROZEN CONTRACTS v3.0**: Created `docs/GRAPH_STATE.md` v1.0 with 32-field ownership registry and 9-agent lifecycle map; Created `docs/API_SPEC.md` v1.0 with 14 core endpoints + authentication + project endpoints; Frozen embedding dimension at 768 (Gemini Embedding 2); Standardized API endpoint `/api/v1/deploy/rollback`; Documented two-tier health check pattern (/health + /api/v1/health); Updated CLAUDE.md, MEMORY.md, Makefile to reference frozen contracts; All critical .claude/ files updated to v3.0 alignment |
 

@@ -1,19 +1,28 @@
 # AutoRAG Architect v3.0 — Developer Makefile
+# Status: Aligned with frozen contracts (DB_SCHEMA v1.0, GRAPH_STATE v1.0, API_SPEC v1.0)
 # Usage: make <target>
 # Requires: uv (Python), node/npm (TypeScript)
 # Install uv: https://docs.astral.sh/uv/getting-started/installation/
 
-.PHONY: help setup lint format typecheck test clean sync-check
+.PHONY: help setup lint format typecheck test clean sync-check verify-contracts dev
 
 help:
-	@echo "AutoRAG Architect - Available Targets"
-	@echo "  make setup         Install all Python dev dependencies via uv"
-	@echo "  make lint          Run ruff + mypy (autorag-server) and ESLint (autorag-client)"
-	@echo "  make format        Auto-fix formatting: ruff (autorag-server) + prettier (autorag-client)"
-	@echo "  make typecheck     Run mypy (autorag-server) and tsc --noEmit (autorag-client)"
-	@echo "  make test          Run pytest (autorag-server)"
-	@echo "  make sync-check    Scan for stale v2.4 stack refs (blocks on failure)"
-	@echo "  make clean         Remove __pycache__, .mypy_cache, .ruff_cache"
+	@echo "AutoRAG Architect v3.0 - Available Targets"
+	@echo ""
+	@echo "Setup & Verification:"
+	@echo "  make setup           Install all Python dev dependencies via uv"
+	@echo "  make verify-contracts Check frozen contracts (DB_SCHEMA, GRAPH_STATE, API_SPEC)"
+	@echo "  make sync-check      Scan for stale v2.4 stack refs (blocks on failure)"
+	@echo ""
+	@echo "Development:"
+	@echo "  make dev             Full workflow: lint → typecheck → test"
+	@echo "  make lint            Run ruff + mypy (autorag-server) and ESLint (autorag-client)"
+	@echo "  make format          Auto-fix formatting: ruff (autorag-server) + prettier (autorag-client)"
+	@echo "  make typecheck       Run mypy (autorag-server) and tsc --noEmit (autorag-client)"
+	@echo "  make test            Run pytest (autorag-server)"
+	@echo ""
+	@echo "Maintenance:"
+	@echo "  make clean           Remove __pycache__, .mypy_cache, .ruff_cache"
 
 # ── Setup (one-time, run after cloning) ──────────────────────────────────────
 setup:
@@ -21,7 +30,27 @@ setup:
 	cd autorag-server && uv sync --all-groups
 	@echo "==> Installing Node dependencies (npm workspaces)"
 	npm install
-	@echo "==> Setup complete. Run: make lint"
+	@echo "==> Setup complete. Run: make verify-contracts && make dev"
+
+# ── Frozen Contract Verification ──────────────────────────────────────────────
+verify-contracts:
+	@echo "==> Verifying frozen contracts (v3.0)"
+	@echo "    Checking: DB_SCHEMA.md v1.0, GRAPH_STATE.md v1.0, API_SPEC.md v1.0"
+	@if grep -q "vector(768)" .claude/docs/DB_SCHEMA.md && \
+	     grep -q "vector(768)" .claude/docs/GRAPH_STATE.md && \
+	     grep -q "/api/v1/deploy/rollback" .claude/docs/API_SPEC.md && \
+	     grep -q "GET /health" .claude/docs/API_SPEC.md && \
+	     grep -q "GET /api/v1/health" .claude/docs/API_SPEC.md; then \
+	  echo "✅ All frozen contracts verified"; \
+	else \
+	  echo "❌ Contract mismatch detected"; \
+	  echo "   Check: Embedding dims (768), API endpoints (/api/v1/deploy/rollback), Health checks"; \
+	  exit 1; \
+	fi
+
+# ── Development Workflow ─────────────────────────────────────────────────────
+dev: verify-contracts lint typecheck test
+	@echo "✅ All checks passed (lint → typecheck → test)"
 
 # ── Lint ─────────────────────────────────────────────────────────────────────
 lint: lint-autorag-server lint-autorag-client

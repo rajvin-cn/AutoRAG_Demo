@@ -501,6 +501,18 @@ Auto-rollback if within 10-minute canary window:
 
 ## 11. References
 
+### Frozen Contracts (v1.0 — Non-breakable)
+
+| Frozen Contract          | Location                                               | Authority Level |
+| ------------------------ | ------------------------------------------------------ | --------------- |
+| Database Schema v1.0     | [docs/DB_SCHEMA.md](docs/DB_SCHEMA.md)                 | Architecture    |
+| GraphState Ownership v1.0| [docs/GRAPH_STATE.md](docs/GRAPH_STATE.md)             | Architecture    |
+| API Specification v1.0   | [docs/API_SPEC.md](docs/API_SPEC.md)                   | Architecture    |
+
+> Frozen contracts require Architecture Review for any changes. Critical values locked: embedding dimensions (768), API endpoints (/api/v1/deploy/rollback), health check patterns (/health + /api/v1/health).
+
+### Project Documentation
+
 | Document                                     | Location                                               |
 | -------------------------------------------- | ------------------------------------------------------ |
 | 8-Phase Roadmap                              | [PLAN.md](PLAN.md)                                     |

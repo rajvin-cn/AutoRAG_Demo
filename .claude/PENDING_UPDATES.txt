@@ -1,0 +1,117 @@
+# Files Requiring Updates Based on Frozen Contract Changes
+# Generated: 29-May-2026 (IST)
+
+## CRITICAL UPDATES (Must be done before Team 6 implementation)
+
+### 1. EMBEDDING DIMENSION UPDATES (1536 → 768)
+Files to review and update:
+
+**ADRs:**
+- adr/002-qdrant.md — Old Qdrant decision, may mention 1536 or old embedding models
+- adr/003-fargate.md — May reference embedding specs
+
+**Agent Specs:**
+- specs/agents/01-ingestion.md — May mention embedding dimensions
+- specs/agents/05-evaluator.md — May reference embedding specs
+- specs/agents/08-improver.md — May reference old dimensions
+
+**Skills:**
+- skills/create-query-rewriter/SKILL.md — May reference embedding output dimensions
+- skills/create-rag-pipeline/SKILL.md — May have outdated embedding specs
+- skills/create-supabase-vector-table/skill.md — CRITICAL: Vector table creation dimensions
+- skills/debug-rag-failures/SKILL.md — May reference embedding issues
+
+**Specifications:**
+- specs/database.md — May duplicate DB_SCHEMA references
+- specs/stack.md — Technology stack may mention embedding dims
+- specs/integrations.md — May reference Gemini Embedding specs
+- specs/frontend.md — May reference embedding display/handling
+
+**Prompts:**
+- prompts/debug-any-bug.md — Example debugging scenarios
+
+**Rules:**
+- rules/data-standards.md — Data storage standards for embeddings
+- rules/ai-safety.md — Safety rules for embedding handling
+
+### 2. API ENDPOINT CONSOLIDATION UPDATES (/deploy/rollback)
+Files to verify endpoint naming consistency:
+
+**Specifications:**
+- specs/api-design.md — Endpoint specifications
+- specs/deployment.md — Deployment endpoint docs
+- specs/agents/09-deployer.md — Deployer agent spec
+
+**Skills:**
+- skills/create-deployer-agent/skill.md — Deployer implementation
+
+**Rules:**
+- rules/api-conventions.md — API endpoint naming conventions
+- rules/deployment-policies.md — Deployment workflow rules
+
+### 3. HEALTH ENDPOINT DOCUMENTATION (Two-tier pattern)
+Files to update with /health vs /api/v1/health:
+
+**Specifications:**
+- specs/api-design.md — API design including health endpoints
+- specs/deployment.md — Deployment includes health checks
+
+**Skills:**
+- skills/create-realtime-handler/SKILL.md — May handle health checks
+- skills/debug-realtime/SKILL.md — May debug health issues
+
+**Rules:**
+- rules/85-error-observability.md — Error handling includes health checks
+
+**Docs:**
+- docs/docker-guide.md — Docker health check configuration
+- docs/DEPLOYMENT.md — Deployment health verification
+
+### 4. REFERENCE UPDATES (Point to frozen contracts)
+Files that should reference the frozen contracts:
+
+**Master Governance:**
+- CLAUDE.md — Should reference all three frozen contracts (DB_SCHEMA v1.0, GRAPH_STATE v1.0, API_SPEC v1.0)
+
+**Team Resources:**
+- MEMORY.md — Should note embedding dimension freeze and endpoint standardization
+- PLAN.md — Should reference frozen contracts for teams
+- TASKS.md — Already updated, verify consistency
+- TEAM_EXECUTION_MAP.md — Should reference frozen contracts and their implications
+
+**Workflow Documents:**
+- PRE-EXECUTION-CHECKLIST.md — Should include "verify embedding dimensions match 768"
+- docs/engineering-workflow.md — Should reference API_SPEC v1.0
+
+### 5. AGENT SPECS NEEDING VERIFICATION
+All agent specs should reference correct embedding dimensions and API endpoints:
+
+- specs/agents/01-ingestion.md — Embedding workflow
+- specs/agents/02-query-rewriter.md — Query embedding generation
+- specs/agents/03-builder.md — Already fixed
+- specs/agents/04-context-compressor.md — May reference embedding handling
+- specs/agents/05-evaluator.md — May reference embedding evaluation
+- specs/agents/06-observer.md — May reference embedding metrics
+- specs/agents/09-deployer.md — Deployment endpoints
+
+## SUMMARY TABLE
+
+| Category | File Count | Priority | Status |
+|----------|-----------|----------|--------|
+| Embedding Dims (768) | 12 files | CRITICAL | ⚠️ NEEDS REVIEW |
+| API Endpoints | 8 files | HIGH | ⚠️ NEEDS REVIEW |
+| Health Checks | 6 files | HIGH | ⚠️ NEEDS REVIEW |
+| Reference Updates | 5 files | MEDIUM | ⚠️ NEEDS REVIEW |
+| Agent Specs | 7 files | MEDIUM | ⚠️ NEEDS REVIEW |
+
+## VERIFICATION CHECKLIST
+
+Before teams begin implementation:
+
+[ ] All files mention 768 dimensions (not 1536) for Gemini Embedding 2
+[ ] All files reference /api/v1/deploy/rollback (not /api/v1/rollback)
+[ ] All files document two-tier health checks (/health and /api/v1/health)
+[ ] All frozen contracts (DB_SCHEMA v1.0, GRAPH_STATE v1.0, API_SPEC v1.0) are referenced
+[ ] All agent specs match the frozen GraphState contract
+[ ] All API specs match the frozen API_SPEC contract
+
