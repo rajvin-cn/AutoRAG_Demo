@@ -1,7 +1,9 @@
 # AutoRAG Graph State Governance Rules
 
 Version: v1.0
-Status: REQUIRED
+Status: FROZEN CONTRACT
+Approved: 29-May-2026 (IST)
+
 Applies To:
 - All LangGraph nodes
 - All orchestration workflows
@@ -71,6 +73,27 @@ Prevents orchestration corruption and unintended side effects.
 
 ---
 
+# Rule 2.1 — Ownership Registry
+
+Every GraphState field MUST have a documented owner node.
+
+Ownership definitions are maintained in:
+
+GRAPH_STATE.md
+
+No field may exist without an assigned owner.
+
+Reason:
+
+Prevents:
+
+* ambiguous mutations
+* orchestration conflicts
+* state corruption
+* unclear accountability
+
+---
+
 # Rule 3 — Nodes Must Never Delete State
 
 Nodes MUST NOT:
@@ -116,28 +139,39 @@ Determinism is required for:
 Every node execution MUST append an execution_trace entry.
 
 Required fields:
-- node
-- timestamp
-- latency_ms
-- status
-- retry_count
+
+* node
+* timestamp
+* trace_id
+* graph_state_version
+* latency_ms
+* status
+* retry_count
 
 Example:
 
+```json
 {
   "node": "retriever",
   "timestamp": "2026-05-27T18:45:22Z",
+  "trace_id": "018fcf7c-0d73-7e8a-b4f5-5e4f8f3a1b2c",
+  "graph_state_version": "v1.0",
   "latency_ms": 142,
   "status": "success",
   "retry_count": 0
 }
+```
 
 Reason:
+
 Execution trace is mandatory for:
-- observability
-- debugging
-- incident analysis
-- auditability
+
+* observability
+* debugging
+* incident analysis
+* auditability
+* distributed tracing
+* checkpoint replay
 
 ---
 
@@ -178,6 +212,29 @@ Enables:
 
 ---
 
+# Rule 7.1 — GraphState Version Must Be Explicit
+
+Every GraphState instance MUST contain:
+
+```json
+{
+  "graph_state_version": "v1.0"
+}
+```
+
+Reason:
+
+Enables:
+
+* schema evolution
+* checkpoint compatibility
+* migration safety
+* replay consistency
+
+GraphState versions MUST be incremented whenever breaking changes are introduced.
+
+---
+
 # Rule 8 — GraphState Schema Changes Require Architecture Review
 
 Adding/removing/changing GraphState fields requires:
@@ -188,6 +245,27 @@ Adding/removing/changing GraphState fields requires:
 Reason:
 GraphState is a platform-wide contract.
 Breaking changes impact all agents.
+
+---
+
+# Rule 8.1 — Checkpoint Compatibility
+
+Changes to GraphState MUST consider:
+
+* existing LangGraph checkpoints
+* replay compatibility
+* rollback compatibility
+* historical execution recovery
+
+Breaking changes require:
+
+* migration strategy
+* compatibility review
+* architecture approval
+
+Reason:
+
+Checkpoint corruption can invalidate historical executions and compromise reproducibility.
 
 ---
 
