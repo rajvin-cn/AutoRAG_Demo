@@ -73,7 +73,7 @@ If no tests cover the area → write characterization tests BEFORE moving code.
 ### Backend
 
 ```
-backend/app/
+autorag-server/app/
 ├── routes/         # HTTP only: parse request, auth check, call service, map response
 ├── services/       # Business rules, agent orchestration, score computation
 ├── repositories/   # All DB access (SQLAlchemy) — no HTTP or business concepts here
@@ -88,7 +88,7 @@ backend/app/
 ### Frontend
 
 ```
-frontend/
+autorag-client/
 ├── app/            # Next.js App Router — routing, layouts, server components
 ├── components/     # Presentational UI — no data fetching here
 ├── hooks/          # Client state, effects, API calls from client side

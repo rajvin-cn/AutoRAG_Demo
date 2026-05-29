@@ -72,7 +72,7 @@ class DiagnoserOutput(TypedDict):
 ## Implementation Pattern
 
 ```python
-# backend/app/graph/nodes/diagnoser.py
+# autorag-server/app/graph/nodes/diagnoser.py
 async def diagnoser_node(state: GraphState) -> GraphState:
     """
     Classifies evaluation failure into one of 5 types.

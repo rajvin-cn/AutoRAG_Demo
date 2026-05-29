@@ -17,8 +17,8 @@
 
 paths:
 
-- backend/app/models/\*\*
-- backend/app/rag/\*\*
+- autorag-server/app/models/\*\*
+- autorag-server/app/rag/\*\*
 
 ---
 

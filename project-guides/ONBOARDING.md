@@ -377,7 +377,7 @@ autorag-redis     running (healthy)
 uv sync --all-groups
 
 # Install JavaScript dependencies (Next.js dashboard, VS Code extension)
-# Run this from the project root — NOT inside the frontend/ folder
+# Run this from the project root — NOT inside the autorag-client/ folder
 npm install
 ```
 
@@ -391,7 +391,7 @@ npm install
 > A migration is a script that creates or updates the tables inside your database. Think of it like setting up shelves in a filing cabinet before you can store anything. You run migrations once after setup — then again whenever the database structure changes.
 
 ```bash
-cd backend
+cd autorag-server
 uv run alembic upgrade head
 ```
 
@@ -435,7 +435,7 @@ docker compose up -d
 
 **Terminal 2 — Backend (Python API)**
 ```bash
-cd backend
+cd autorag-server
 uv run uvicorn app.main:app --reload
 ```
 
@@ -443,7 +443,7 @@ uv run uvicorn app.main:app --reload
 
 **Terminal 3 — Frontend (Web Dashboard)**
 ```bash
-npm run dev --workspace=frontend
+npm run dev --workspace=autorag-client
 ```
 
 ---
@@ -472,7 +472,7 @@ The project follows a strict **layered architecture**. This means each type of c
 flowchart TB
     Browser["🌐 Browser\nor API Client\nsends a request"] --> Routes
 
-    subgraph Backend["⚙️ Backend — backend/app/"]
+    subgraph Backend["⚙️ Backend — autorag-server/app/"]
         Routes["📬 routes/\nReceives the request\nValidates the input\nReturns the response\n\n❌ No business logic here"]
         Services["🧠 services/\nAll business logic lives here\nDecides what to do\nOrchestrates the steps\n\n❌ No database calls here"]
         Repos["🗄️ repositories/\nAll database reads and writes\nOnly place that touches the DB\n\n❌ No logic here"]
@@ -601,7 +601,7 @@ Every time you run `make lint` and `make test`, these checks run:
 |-------|------|----------------|-----------|
 | Python style | `ruff` | Messy code, unused imports, wrong formatting | Run `make format` — it auto-fixes most issues |
 | Python types | `mypy` | Wrong data types passed to functions | Read the error — it tells you exactly what type is expected |
-| TypeScript style | `ESLint` | Messy TypeScript code | Run `npm run lint --workspace=frontend` — it shows the exact line |
+| TypeScript style | `ESLint` | Messy TypeScript code | Run `npm run lint --workspace=autorag-client` — it shows the exact line |
 | TypeScript types | `tsc` | Type errors in frontend code | Read the error — same as mypy but for TypeScript |
 | Backend tests | `pytest` | Functions not working as expected | Read which test failed and why — fix the code it's testing |
 

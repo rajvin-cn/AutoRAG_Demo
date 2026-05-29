@@ -75,6 +75,6 @@ All retries modeled as explicit LangGraph graph edges — no inline `try/except`
 
 - Custom PII Detection & Masking Functions (PII masking — mandatory before any write)
 - AWS S3 client
-- Supabase Vector client (pgvector)`apps/backend/app/services/Supabase Vector_client.py`)
+- Supabase Vector client (pgvector)`autorag-server/app/services/supabase_vector_client.py`)
 - Gemini embeddings (via Builder agent — Ingestion writes chunks; Builder embeds)
 - `organization_id` must be present — scopes all Supabase Vector table operations

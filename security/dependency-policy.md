@@ -12,10 +12,10 @@ Before adding any package (Python or Node), check for known vulnerabilities:
 
 ```bash
 # Python — after adding to pyproject.toml and running uv sync
-cd backend && uv run pip-audit
+cd autorag-server && uv run pip-audit
 
 # Node — after running npm install
-npm audit --workspace=frontend
+npm audit --workspace=autorag-client
 npm audit --workspace=vscode-extension
 ```
 

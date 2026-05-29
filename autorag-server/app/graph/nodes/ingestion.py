@@ -1,9 +1,9 @@
-"""Agent 1 — Ingestion node: parse docs, PII mask, chunk, upload Supabase Storage + Vector."""
+﻿"""Agent 1 — Ingestion node: parse docs, PII mask, chunk, upload Supabase Storage + Vector."""
 # TODO (Team 2): implement — Spec: .claude/specs/agents/ingestion.md
 # Must: custom PII mask BEFORE any write; use chunkers/; upload to Supabase Storage
 
 from __future__ import annotations
-from app.graph.state import GraphState
+from app.core.state import GraphState
 
 
 async def ingestion_node(state: GraphState) -> GraphState:

@@ -13,7 +13,7 @@
 
 ---
 
-# Deployment Guide — AutoRAG v1.1
+# Deployment Guide — AutoRAG v3.0
 
 ## Production Target
 

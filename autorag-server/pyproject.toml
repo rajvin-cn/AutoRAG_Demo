@@ -1,5 +1,5 @@
 [project]
-name = "autorag-backend"
+name = "autorag-server"
 version = "3.0.0"
 description = "AutoRAG Architect — FastAPI + LangGraph backend (v3.0)"
 readme = "README.md"
@@ -68,7 +68,7 @@ dev = [
 # Install: uv sync --all-groups
 # Run:     uv run uvicorn app.main:app --reload
 # Test:    uv run pytest
-# Lint:    uv run ruff check backend/app && uv run mypy app
+# Lint:    uv run ruff check app && uv run mypy app
 
 [tool.ruff]
 line-length = 88

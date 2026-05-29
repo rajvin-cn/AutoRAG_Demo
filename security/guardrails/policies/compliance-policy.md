@@ -11,7 +11,7 @@
 | Requirement              | Implementation                                              |
 | ------------------------ | ----------------------------------------------------------- |
 | Immutable audit trail    | `audit_log` PostgreSQL table — INSERT ONLY (no UPDATE/DELETE) |
-| 11 approved event types  | Enumerated in `backend/app/models/audit_log.py`            |
+| 11 approved event types  | Enumerated in `autorag-server/app/models/audit_log.py`            |
 | PII-free audit records   | All payloads PII-masked before INSERT                       |
 | Multi-tenant isolation   | Every query scoped by `organization_id`                     |
 | Secret management        | AWS Secrets Manager — no secrets in code or ECS task defs  |

@@ -1,5 +1,4 @@
-```gitignore id="q83lnf"
-# 🛡️═══════════════════════════════════════════════════════════════════════
+﻿# 🛡️═══════════════════════════════════════════════════════════════════════
 #                     AutoRAG Architect — Root .gitignore
 # ════════════════════════════════════════════════════════════════════════
 #
@@ -49,13 +48,18 @@
 # REAL runtime environment files
 # NEVER commit these.
 #
-# SAFE:
-#   ✅ .env.example
-#   ✅ .env.dev.example
-#   ✅ .env.staging.example
-#   ✅ .env.prod.example
+# SAFE (templates — contain only placeholders):
+#   ✅ .env.example                       (root — docker-compose template)
+#   ✅ autorag-server/.env.example        (backend local template)
+#   ✅ autorag-server/.env.dev.example
+#   ✅ autorag-server/.env.staging.example
+#   ✅ autorag-server/.env.prod.example
+#   ✅ autorag-client/.env.example        (frontend NEXT_PUBLIC_* template)
+#   ✅ autorag-client/.env.dev.example
+#   ✅ autorag-client/.env.staging.example
+#   ✅ autorag-client/.env.prod.example
 #
-# NEVER:
+# NEVER (real runtime values):
 #   ❌ .env
 #   ❌ .env.dev
 #   ❌ .env.staging
@@ -270,4 +274,3 @@ coverage/
 *.swp
 *.tmp
 *.orig
-```

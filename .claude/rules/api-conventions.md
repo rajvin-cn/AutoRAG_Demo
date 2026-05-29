@@ -17,7 +17,7 @@
 
 paths:
 
-- backend/app/routes/\*\*
+- autorag-server/app/routes/\*\*
 
 ---
 

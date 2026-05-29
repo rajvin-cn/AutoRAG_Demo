@@ -1,9 +1,9 @@
-"""Agent 7 — Diagnoser node: classify root cause into 5 failure types."""
+﻿"""Agent 7 — Diagnoser node: classify root cause into 5 failure types."""
 # TODO (Team 7): implement — Spec: .claude/specs/agents/diagnoser.md
 # Skill: .claude/skills/create-diagnoser-agent/skill.md
 
 from __future__ import annotations
-from app.graph.state import GraphState
+from app.core.state import GraphState
 
 
 async def diagnoser_node(state: GraphState) -> GraphState:

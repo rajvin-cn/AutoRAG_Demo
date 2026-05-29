@@ -50,8 +50,8 @@ jobs:
       - name: Build + push backend image (immutable SHA tag)
         id: meta-backend
         run: |
-          IMAGE="${{ env.ECR_REGISTRY }}/autorag-backend:${{ env.IMAGE_TAG }}"
-          docker build -t $IMAGE -f backend/Dockerfile backend/
+          IMAGE="${{ env.ECR_REGISTRY }}/autorag-server:${{ env.IMAGE_TAG }}"
+          docker build -t $IMAGE -f autorag-server/Dockerfile autorag-server/
           docker push $IMAGE
           echo "image=$IMAGE" >> $GITHUB_OUTPUT
           echo "✅ Backend image: $IMAGE"
@@ -60,7 +60,7 @@ jobs:
         id: meta-worker
         run: |
           IMAGE="${{ env.ECR_REGISTRY }}/autorag-worker:${{ env.IMAGE_TAG }}"
-          docker build -t $IMAGE -f backend/Dockerfile.worker backend/
+          docker build -t $IMAGE -f autorag-server/Dockerfile.worker autorag-server/
           docker push $IMAGE
           echo "image=$IMAGE" >> $GITHUB_OUTPUT
           echo "✅ Worker image: $IMAGE"

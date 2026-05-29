@@ -44,22 +44,22 @@ jobs:
 
       - name: Install Backend Dependencies
         run: |
-          cd backend
+          cd autorag-server
           uv sync --all-groups
 
       - name: Ruff Lint Check
         run: |
-          cd backend
+          cd autorag-server
           uv run ruff check app
 
       - name: Ruff Format Check
         run: |
-          cd backend
+          cd autorag-server
           uv run ruff format --check .
 
       - name: Backend Type Check (mypy)
         run: |
-          cd backend
+          cd autorag-server
           uv run mypy app --ignore-missing-imports
 
       # ─────────────────────────────────────────────
@@ -73,20 +73,20 @@ jobs:
 
       - name: Install Frontend Dependencies
         run: |
-          cd frontend
+          cd autorag-client
           npm install
 
       - name: Frontend ESLint
         run: |
-          cd frontend
+          cd autorag-client
           npm run lint
 
       - name: Frontend Type Check
         run: |
-          cd frontend
+          cd autorag-client
           npm run typecheck
 
       - name: Frontend Production Build Validation
         run: |
-          cd frontend
+          cd autorag-client
           npm run build

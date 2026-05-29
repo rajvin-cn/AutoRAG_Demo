@@ -2,7 +2,7 @@
 # Version: v3.0 | Updated: 25-May-2026
 #
 # Bandit scans Python code for security anti-patterns.
-# Run locally: cd backend && uv run bandit -r app -c ../security/bandit.yaml
+# Run locally: cd autorag-server && uv run bandit -r app -c ../security/bandit.yaml
 # CI: runs in .github/workflows/security.yml
 
 # ── Severity thresholds ───────────────────────────────────────────────
@@ -11,12 +11,12 @@
 # LOW severity    → ignored in CI (informational only)
 
 # ── Scan targets ──────────────────────────────────────────────────────
-# Run against: backend/app/
-# Exclude:     backend/tests/ (test code may use insecure patterns intentionally)
+# Run against: autorag-server/app/
+# Exclude:     autorag-server/tests/ (test code may use insecure patterns intentionally)
 
 exclude_dirs:
-  - backend/tests
-  - backend/.venv
+  - autorag-server/tests
+  - autorag-server/.venv
   - .venv
   - venv
   - node_modules

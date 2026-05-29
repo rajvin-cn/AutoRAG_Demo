@@ -89,20 +89,20 @@ All user queries and LLM outputs pass through a 3-layer runtime safety pipeline 
 ```
 User Query
     ↓
-[Layer 1 — Input Guardrails]        backend/app/guardrails/input/
+[Layer 1 — Input Guardrails]        autorag-server/app/guardrails/input/
     ├── PII masking                  pii_detector.py
     ├── Prompt injection detection   prompt_injection.py
     └── Jailbreak detection          jailbreak_detector.py
     ↓
 [LangGraph 9-Agent Loop]
     ↓
-[Layer 2 — Retrieval Guardrails]    backend/app/guardrails/retrieval/
+[Layer 2 — Retrieval Guardrails]    autorag-server/app/guardrails/retrieval/
     ├── Source URI validation        source_validator.py
     └── Poisoning detection          poisoning_detector.py
     ↓
 [LLM Generation]
     ↓
-[Layer 3 — Output Guardrails]       backend/app/guardrails/output/
+[Layer 3 — Output Guardrails]       autorag-server/app/guardrails/output/
     ├── Hallucination scoring        hallucination_scorer.py  ← hard block if < 0.5
     ├── Output moderation            moderation.py
     └── Citation validation          citation_validator.py
@@ -110,7 +110,7 @@ User Query
 Response to Client
 ```
 
-**Runtime implementation**: [backend/app/guardrails/](../backend/app/guardrails/)
+**Runtime implementation**: [autorag-server/app/guardrails/](../autorag-server/app/guardrails/)
 **Governance policies**: [security/guardrails/](../security/guardrails/)
 
 ---
@@ -164,9 +164,9 @@ Response to Client
 
 | Folder | Purpose |
 |--------|---------|
-| [`backend/`](../backend/) | FastAPI + LangGraph workers (Python 3.11 + uv) |
-| [`backend/app/guardrails/`](../backend/app/guardrails/) | 3-layer runtime AI safety pipeline |
-| [`frontend/`](../frontend/) | Next.js 14 dashboard (TypeScript + Tailwind) |
+| [`autorag-server/`](../autorag-server/) | FastAPI + LangGraph workers (Python 3.11 + uv) |
+| [`autorag-server/app/guardrails/`](../autorag-server/app/guardrails/) | 3-layer runtime AI safety pipeline |
+| [`autorag-client/`](../autorag-client/) | Next.js 14 dashboard (TypeScript + Tailwind) |
 | [`infra/`](../infra/) | Terraform — VPC, ECS Fargate, ECR, ALB, IAM |
 | [`observability/`](../observability/) | Prometheus configs, Grafana dashboards, alert rules, SLOs |
 | [`security/`](../security/) | gitleaks, bandit, dependency policy |

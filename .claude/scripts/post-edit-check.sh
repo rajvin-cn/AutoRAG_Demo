@@ -10,35 +10,35 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 echo "Running AutoRAG post-edit checks..."
 
 # ── Backend: ruff + mypy + pytest via uv ─────────────────────────────────────
-if [ -d "$ROOT/backend" ]; then
+if [ -d "$ROOT/autorag-server" ]; then
     echo "Backend checks..."
 
     if command -v uv &>/dev/null; then
         echo "  ruff check..."
-        uv run --directory "$ROOT/backend" ruff check backend/app || { echo "  ruff: FAILED"; EXIT_CODE=1; }
+        uv run --directory "$ROOT/autorag-server" ruff check autorag-server/app || { echo "  ruff: FAILED"; EXIT_CODE=1; }
 
         echo "  mypy..."
-        uv run --directory "$ROOT/backend" mypy backend/app \
+        uv run --directory "$ROOT/autorag-server" mypy autorag-server/app \
             --ignore-missing-imports \
-            --config-file "$ROOT/backend/pyproject.toml" || { echo "  mypy: FAILED"; EXIT_CODE=1; }
+            --config-file "$ROOT/autorag-server/pyproject.toml" || { echo "  mypy: FAILED"; EXIT_CODE=1; }
 
         echo "  pytest..."
-        uv run --directory "$ROOT/backend" pytest -q || { echo "  pytest: FAILED"; EXIT_CODE=1; }
+        uv run --directory "$ROOT/autorag-server" pytest -q || { echo "  pytest: FAILED"; EXIT_CODE=1; }
     else
         echo "  uv not found — skipping backend checks"
     fi
 fi
 
 # ── Frontend: ESLint + type-check via npm workspaces ─────────────────────────
-if [ -f "$ROOT/frontend/package.json" ]; then
+if [ -f "$ROOT/autorag-client/package.json" ]; then
     echo "Frontend checks..."
 
     if command -v npm &>/dev/null; then
         echo "  ESLint..."
-        npm run lint --workspace=frontend || { echo "  ESLint: FAILED"; EXIT_CODE=1; }
+        npm run lint --workspace=autorag-client || { echo "  ESLint: FAILED"; EXIT_CODE=1; }
 
         echo "  TypeScript type check..."
-        npm run typecheck --workspace=frontend || { echo "  tsc: FAILED"; EXIT_CODE=1; }
+        npm run typecheck --workspace=autorag-client || { echo "  tsc: FAILED"; EXIT_CODE=1; }
     else
         echo "  npm not found — skipping frontend checks"
     fi

@@ -1,6 +1,6 @@
 # 🗂️ AutoRAG Architect — Complete Project Tree & Folder Guide
 
-**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 26-May-2026
+**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 29-May-2026
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **For**: All 29 team members — read this before touching any code
 
@@ -17,8 +17,8 @@
 - [architecture/ — Human Architecture Docs](#architecture--human-readable-architecture-docs)
 - [observability/ — Prometheus + Grafana + Alerts](#observability--prometheus--grafana--alerts--slos)
 - [security/ — Scanning + AI Guardrails Governance](#security--security-scanning--ai-guardrails-governance)
-- [backend/ — Python API + Guardrails + Retrieval](#backend--fastapi--langgraph-python-311)
-- [frontend/ — Dashboard](#frontend--nextjs-14-dashboard)
+- [autorag-server/ — Python API + Guardrails + Retrieval](#autorag-server--fastapi--langgraph-python-311)
+- [autorag-client/ — Dashboard](#autorag-client--nextjs-14-dashboard)
 - [infra/ — Terraform](#infra--terraform--aws-infrastructure)
 - [vscode-extension/ — VS Code Tool](#vscode-extension--vscode-extension)
 - [scripts/ — Dev Utilities](#scripts--developer-utility-scripts)
@@ -48,9 +48,8 @@ PROJECT-6-AutoRAG-Architect/          ← repo root
 │
 ├── project-guides/                   ← ALL GUIDANCE DOCUMENTS (ONBOARDING.md, PROJECT_TREE.md)
 │
-├── .env.example                      ← ✅ ROOT ENV TEMPLATE — copy to .env, ask lead for values
-├── .env.dev.example                  ← Lead fills + distributes for dev environment
-└── .env.prod.example                 ← Leads only — production reference (ECS uses Secrets Manager)
+└── .env.example                      ← ✅ ROOT ENV TEMPLATE — copy to .env, ask lead for values
+                                         (dev/staging/prod templates live in autorag-server/ and autorag-client/)
 ```
 
 | File | When You Touch It |
@@ -236,7 +235,7 @@ observability/
 │
 ├── prometheus/
 │   ├── prometheus.local.yml         ← LOCAL scrape config (docker container targets)
-│   │                                   Scrapes: backend:8000/metrics, redis-exporter:9121
+│   │                                   Scrapes: autorag-server:8000/metrics, redis-exporter:9121
 │   │                                   Loaded by docker-compose (prometheus service)
 │   └── prometheus.yml.example       ← Production template (ECS task IPs, remote write)
 │
@@ -266,7 +265,7 @@ observability/
 ## security/ — Security Scanning + AI Guardrails Governance
 
 > Two concerns in one folder: (1) CI scanning tools, (2) AI safety policy docs and red-team datasets.
-> Runtime guardrail **code** lives in `backend/app/guardrails/` — never here.
+> Runtime guardrail **code** lives in `autorag-server/app/guardrails/` — never here.
 
 ```
 security/
@@ -292,12 +291,12 @@ security/
 
 ---
 
-## backend/ — FastAPI + LangGraph (Python 3.11)
+## autorag-server/ — FastAPI + LangGraph (Python 3.11)
 
 **Owners:** Team 10 (shell), Team 5 (ingestion), Team 4 (agents), Team 6 (retrieval), Team 7 (PII), Team 8 (guardrails)
 
 ```
-backend/
+autorag-server/
 │
 ├── 📄 Dockerfile                    ← Multi-stage build → produces immutable ECR image
 ├── 📄 pyproject.toml                ← uv-managed deps (v3.0): fastapi, langgraph, supabase,
@@ -427,12 +426,12 @@ backend/
 
 ---
 
-## frontend/ — Next.js 14 Dashboard
+## autorag-client/ — Next.js 14 Dashboard
 
 **Owner:** Team 9 (Saurabh Kumar)
 
 ```
-frontend/
+autorag-client/
 ├── 📄 Dockerfile                    ← Multi-stage Next.js production build
 ├── 📄 package.json                  ← Dependencies: tailwindcss, lucide-react, clsx,
 │                                       vitest, @testing-library/react (v3.0 aligned)
@@ -654,20 +653,20 @@ CLAUDE.md  >  adr/  >  rules/  >  specs/  >  docs/  >  PRD docs
 
 | Area | What was added |
 |------|---------------|
-| `backend/app/graph/nodes/` | 9 agent node skeletons (Teams 2,4,5,6,7,10) |
-| `backend/app/guardrails/` | Full 3-layer runtime guardrail skeleton (Team 8) |
-| `backend/app/chunkers/` | semantic, hierarchical, late_chunking stubs (Team 2+8) |
-| `backend/app/retrieval/` | dense, hybrid, reranker, hyde stubs (Team 6) |
-| `backend/app/models/` | SQLAlchemy ORM stubs for 3 core tables |
-| `backend/app/schemas/` | Pydantic request/response DTOs |
-| `backend/app/core/` | config, exceptions, dependencies |
-| `backend/tests/` | unit + integration test skeletons |
-| `backend/.env.example` | All v3.0 env vars documented |
-| `frontend/app/` | 5 new pages: pipelines, evaluate, experiments, audit-log, settings |
-| `frontend/components/` | layout (sidebar, topbar), pipeline (card, gauge), agent (status) |
-| `frontend/hooks/` | use-pipelines, use-health |
-| `frontend/services/` | api-client (all 14 endpoints) |
-| `frontend/types/` | Pipeline, ScoreResult, AuditEvent, APIResponse |
+| `autorag-server/app/graph/nodes/` | 9 agent node skeletons (Teams 2,4,5,6,7,10) |
+| `autorag-server/app/guardrails/` | Full 3-layer runtime guardrail skeleton (Team 8) |
+| `autorag-server/app/chunkers/` | semantic, hierarchical, late_chunking stubs (Team 2+8) |
+| `autorag-server/app/retrieval/` | dense, hybrid, reranker, hyde stubs (Team 6) |
+| `autorag-server/app/models/` | SQLAlchemy ORM stubs for 3 core tables |
+| `autorag-server/app/schemas/` | Pydantic request/response DTOs |
+| `autorag-server/app/core/` | config, exceptions, dependencies |
+| `autorag-server/tests/` | unit + integration test skeletons |
+| `autorag-server/.env.example` | All v3.0 env vars documented |
+| `autorag-client/app/` | 5 new pages: pipelines, evaluate, experiments, audit-log, settings |
+| `autorag-client/components/` | layout (sidebar, topbar), pipeline (card, gauge), agent (status) |
+| `autorag-client/hooks/` | use-pipelines, use-health |
+| `autorag-client/services/` | api-client (all 14 endpoints) |
+| `autorag-client/types/` | Pipeline, ScoreResult, AuditEvent, APIResponse |
 | `observability/` | README, prometheus.yml.example, alerts, SLO definitions |
 | `security/guardrails/` | Policies + adversarial test datasets (sealed) |
 | `infra/` | main.tf + all 5 module skeletons + tfvars examples |

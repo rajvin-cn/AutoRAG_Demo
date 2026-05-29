@@ -1,9 +1,8 @@
 ﻿# PLAN.md — AutoRAG Architect
 
-**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 17-May-2026 (IST)
+**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 29-May-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar | **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Rollout Start**: 18-May-2026 | **Target Launch**: 05-Jul-2026
 
 > Canonical execution roadmap aligned with `AutoRAG_PRD_v2_4.docx` and [CLAUDE.md](CLAUDE.md).
 > Coding rules → [rules/](rules/) | Architecture decisions → [adr/](adr/) | Operational learnings → [MEMORY.md](MEMORY.md)
@@ -31,7 +30,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 ## 3. Workstreams & Team Allocations
 
-**29 engineers across 10 specialist teams — starting 18-May-2026**
+**29 engineers across 10 specialist teams**
 
 | Team    | Lead                    | Focus Area                                                                                    |
 | ------- | ----------------------- | --------------------------------------------------------------------------------------------- |
@@ -48,32 +47,33 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 ---
 
-## 4. Master Timeline
+## 4. Master Phases
 
-| Phase       | Weeks | Dates           | Theme                             |
-| ----------- | ----- | --------------- | --------------------------------- |
-| **Phase A** | 1–3   | 18-May → 07-Jun | Core MVP & Evaluation Runtime     |
-| **Phase B** | 4–5   | 08-Jun → 21-Jun | LangGraph Orchestration & Config  |
-| **Phase C** | 6–7   | 22-Jun → 05-Jul | Hardening & ECS Production Launch |
+| Phase       | Theme                             |
+| ----------- | --------------------------------- |
+| **Phase A** | Core MVP & Evaluation Runtime     |
+| **Phase B** | LangGraph Orchestration & Config  |
+| **Phase C** | Hardening & ECS Production Launch |
 
 ```
-[Phase A: Weeks 1-3] ──► [Phase B: Weeks 4-5] ──► [Phase C: Weeks 6-7]
- Foundation & Runtime      Orchestration & Config      Hardening & Launch
+[Phase A] ──► [Phase B] ──► [Phase C]
+Foundation     Orchestration  Hardening
+& Runtime      & Config       & Launch
 ```
 
 ---
 
 ## 5. Detailed Phase Execution
 
-### Phase A — Core MVP & Evaluation Runtime (Weeks 1–3: 18-May to 07-Jun)
+### Phase A — Core MVP & Evaluation Runtime
 
 **Goal:** Backend API shell operational; Custom PII scanning active; semantic/hierarchical chunking and Cohere reranking working; 3-Layer Evaluator returning `Unified Score >= 0.85` deploy gate.
 
 ---
 
-#### A1 — Monorepo & Environment Setup (Week 1)
+#### A1 — Monorepo & Environment Setup
 
-- [ ] Monorepo scaffold: `backend/`, `frontend/`, `vscode-extension/`, `infra/` (Terraform) directories
+- [ ] Monorepo scaffold: `autorag-server/`, `autorag-client/`, `vscode-extension/`, `infra/` (Terraform) directories
 - [ ] Python 3.11 with `uv`; pre-commit hooks (`ruff` + `mypy` + `prettier`) installed and green
 - [ ] VS Code workspace configured: `.vscode/extensions.json`, `settings.json`
 - [ ] Empty CI lint pipeline running in GitHub Actions (`lint.yml`)
@@ -83,7 +83,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 ---
 
-#### A2 — API Shell & PostgreSQL Schema (Weeks 1–2)
+#### A2 — API Shell & PostgreSQL Schema
 
 - [ ] PostgreSQL 15 DDL: `pipelines`, `pipeline_runs`, `evaluations`, `deployments`, `audit_log` tables
 - [ ] `audit_log` configured as **INSERT ONLY** — no UPDATE, DELETE, or TRUNCATE permitted at DB level
@@ -97,19 +97,19 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 ---
 
-#### A3 — Document Ingestion & Custom PII Functions Security — F1 (Week 2)
+#### A3 — Document Ingestion & Custom PII Functions Security — F1
 
 - [ ] PDF and document parser integration: Unstructured / Docling
 - [ ] Custom PII Detection & Masking active — masks SSN, credit cards, API keys
 - [ ] Ingestion fail-safe: auto-pause if unmasked PII detected post-scan
-- [ ] Raw docs stored in S3 bucket: `autorag-{env}-ingestion-docs`
+- [ ] Raw docs stored in Supabase Storage bucket: `autorag-{env}-ingestion-docs`
 - [ ] Custom PII scrub confirmed before any data reaches Supabase Vector (pgvector) or LangGraph state
 
-**Exit Gate:** Raw PDF → Custom PII masking → S3 storage pipeline verified end-to-end.
+**Exit Gate:** Raw PDF → Custom PII masking → Supabase Storage pipeline verified end-to-end.
 
 ---
 
-#### A4 — Retrieval Indexing & Rerankers — F2 (Weeks 2–3)
+#### A4 — Retrieval Indexing & Rerankers — F2
 
 - [ ] Chunking strategies implemented: Semantic, Hierarchical (1024 parent / 128 child), Late chunking
 - [ ] Supabase Vector table isolation: `autorag_{pipeline_id}_{version}` — one collection per pipeline version
@@ -123,7 +123,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 ---
 
-#### A5 — 3-Layer Evaluator Gate — F3 (Week 3)
+#### A5 — 3-Layer Evaluator Gate — F3
 
 - [ ] **Layer 1 — Unified Score:** `(0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness) − (0.10 × Latency) − (0.05 × Cost)`
 - [ ] **Layer 2 — RAGAS:** Context Precision, Context Recall, Faithfulness, Answer Relevancy
@@ -136,17 +136,17 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 ---
 
-### Phase B — LangGraph Orchestration & Config (Weeks 4–5: 08-Jun to 21-Jun)
+### Phase B — LangGraph Orchestration & Config
 
 **Goal:** Implement LangGraph deterministic state machine with Redis-backed worker dispatch and PostgreSQL checkpoint persistence; Next.js Configurator wizard live; Diagnoser/Improver self-improvement loop operational.
 
 ---
 
-#### B1 — LangGraph Orchestration (Week 4)
+#### B1 — LangGraph Orchestration
 
 - [ ] Implement 9-agent LangGraph state nodes (one file per agent in `app/graph/nodes/`) with Redis-backed worker dispatch
-- [ ] `GraphState` Pydantic model typed and versioned — all 9 agents read/write only via `GraphState`
-- [ ] Conditional graph edges defined explicitly in `app/graph/workflow.py` — no implicit next-step logic in nodes
+- [x] `GraphState` schema locked in `app/core/state.py` — skeleton created 28-May-2026; all 9 agents read/write only via `GraphState` (`from app.core.state import GraphState`)
+- [x] `app/core/workflow.py` — 9-node skeleton with conditional edge routing created 28-May-2026; node stubs replaced with real imports as teams complete their agents
 - [ ] Explicit retry transitions modeled as graph edges — no inline retry loops inside node functions
 - [ ] PostgreSQL-backed checkpointing via `PostgresSaver` for resumable execution and partial replays
 - [ ] PII stripped from `GraphState` before any checkpoint write
@@ -155,7 +155,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 ---
 
-#### B2 — Next.js Configurator UI (Weeks 4–5)
+#### B2 — Next.js Configurator UI
 
 - [ ] 6-step configurator wizard wired to `POST /api/v1/configurator`
 - [ ] Slider controls for Unified Score weight adjustment (admin only)
@@ -168,7 +168,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 ---
 
-#### B3 — Diagnoser & Improver Closed-Loop (Week 5)
+#### B3 — Diagnoser & Improver Closed-Loop
 
 - [ ] **Diagnoser Agent:** Classifies failures into 5 types — `Retrieval Miss`, `Context Overflow`, `Hallucination`, `Answer Incompleteness`, `Latency Spike`
 - [ ] **Improver Agent:** Generates pipeline variants by tuning chunk size, overlap, k-value, or prompt templates
@@ -179,13 +179,13 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 ---
 
-### Phase C — Hardening & ECS Production (Weeks 6–7: 22-Jun to 05-Jul)
+### Phase C — Hardening & ECS Production
 
 **Goal:** Calibrate golden datasets; run production load tests; configure AWS ALB Blue/Green deployment; launch AutoRAG v1.0.0.
 
 ---
 
-#### C1 — Calibration & Testing (Week 6)
+#### C1 — Calibration & Testing
 
 - [ ] Golden dataset calibrated: 11 compliance documents across 11 domains, 150 test queries
 - [ ] Unified Score correlation with human judgment `>= 0.85` verified
@@ -198,7 +198,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 ---
 
-#### C2 — AWS ECS Production Promotion (Weeks 6–7)
+#### C2 — AWS ECS Production Promotion
 
 - [ ] Terraform final apply: VPC, Supabase connection config, ECS Fargate clusters, ALB, ECR, Secrets Manager
 - [ ] AWS Secrets Manager keys wired to ECS task environment — no secrets in task definition YAML
@@ -300,7 +300,7 @@ A feature is MVP-complete when ALL of the following are true:
 
 ## 11. Out of Scope (Phase 1)
 
-The following are explicitly deferred to future phases. Do not implement or design for these in Weeks 1–7:
+The following are explicitly deferred to future phases. Do not implement or design for these in Phase 1:
 
 - Multi-region AWS deployment (single-region ap-south-1 for Phase 1)
 - Kubernetes / EKS migration (ECS Fargate only — see [adr/003-fargate.md](adr/003-fargate.md))

@@ -29,7 +29,7 @@ Build an AutoRAG agent as a formal LangGraph node with state persistence and con
 ## Steps
 
 1. Ask for: agent purpose (one of the 9 AutoRAG agents), inputs, outputs, and sync vs async requirement.
-2. Define the LangGraph node logic in `backend/app/rag/` or `backend/app/ai/`.
+2. Define the LangGraph node logic in `autorag-server/app/rag/` or `autorag-server/app/ai/`.
 3. Define the explicit conditional edges that route traffic to the next agent.
 4. Ensure the state object matches the global LangGraph state schema (must be PII-stripped before checkpointing).
 5. If calling an LLM, implement the failover chain: Gemini Flash 3.5 ? KiMi K2.6 ? Gemini 3.5.

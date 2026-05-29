@@ -1,9 +1,9 @@
-"""Agent 3 — Builder node: embed + retrieve from Supabase Vector (pgvector)."""
+﻿"""Agent 3 — Builder node: embed + retrieve from Supabase Vector (pgvector)."""
 # TODO (Team 2): implement — Spec: .claude/specs/agents/builder.md
 # 4-stage retrieval: Dense → Hybrid → Reranker (Cohere) → HyDE
 
 from __future__ import annotations
-from app.graph.state import GraphState
+from app.core.state import GraphState
 
 
 async def builder_node(state: GraphState) -> GraphState:

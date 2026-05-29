@@ -19,12 +19,12 @@ This document details the architecture, design themes, and routing configuration
 
 ---
 
-## 1. Project Organization (`/frontend/`)
+## 1. Project Organization (`/autorag-client/`)
 
 The frontend application uses the **Next.js 14 App Router** structure:
 
 ```
-frontend/
+autorag-client/
 ├── app/
 │   ├── layout.tsx         # Global HTML wrapper, metadata, HSL-base theme
 │   ├── page.tsx           # Premium landing page and quick-status overview

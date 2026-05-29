@@ -84,7 +84,7 @@ AutoRAG runs **7 services** total. In local development, all 7 run on your lapto
 │                  Your Laptop (local dev)                │
 │                                                         │
 │  ┌──────────┐  ┌──────────┐  ┌──────────────────────┐  │
-│  │ frontend │  │ backend  │  │     postgres (local) │  │
+│  │  client  │  │  server  │  │     postgres (local) │  │
 │  │ :3000    │  │ :8000    │  │     :5432            │  │
 │  └──────────┘  └──────────┘  └──────────────────────┘  │
 │                                                         │
@@ -126,11 +126,11 @@ PROJECT-6-AutoRAG-Architect/
 │
 ├── docker-compose.yml              ← Starts all 7 services together (local dev)
 │
-├── backend/
+├── autorag-server/
 │   ├── Dockerfile                  ← Builds the FastAPI backend image
 │   └── .dockerignore               ← Files excluded from the backend image
 │
-├── frontend/
+├── autorag-client/
 │   ├── Dockerfile                  ← Builds the Next.js frontend image
 │   └── .dockerignore               ← Files excluded from the frontend image
 │
@@ -155,21 +155,21 @@ PROJECT-6-AutoRAG-Architect/
 **What it does**: Starts all 7 services in the correct order, wires them together, and sets up local environment variables.
 
 **Key features**:
-- Services start in dependency order (postgres → redis → backend → frontend → prometheus → grafana)
+- Services start in dependency order (postgres → redis → autorag-server → autorag-client → prometheus → grafana)
 - Each service waits for its dependencies to be healthy before starting
 - Backend mounts your source code for **hot-reload** (save a file → server restarts instantly)
 - Prometheus and Grafana auto-configure on first boot (no manual setup in the UI)
 
 ---
 
-### `backend/Dockerfile` — Two-Stage Build
+### `autorag-server/Dockerfile` — Two-Stage Build
 
 **Stage 1 (`deps`)**: Installs all Python packages using `uv` (fast package manager). This stage is cached — if you haven't changed `pyproject.toml`, Docker skips it entirely on rebuilds.
 
 **Stage 2 (`final`)**: Takes only the installed packages from Stage 1 plus your source code. Does NOT include build tools or test libraries. Runs as a non-root user for security.
 
 ```
-backend/Dockerfile stages:
+autorag-server/Dockerfile stages:
 
   [Stage 1: deps]                    [Stage 2: final]
   ─────────────────                  ──────────────────────
@@ -184,7 +184,7 @@ backend/Dockerfile stages:
 
 ---
 
-### `frontend/Dockerfile` — Three-Stage Build
+### `autorag-client/Dockerfile` — Three-Stage Build
 
 **Stage 1 (`deps`)**: Installs Node.js packages from `package-lock.json`. Cached when package files haven't changed.
 
@@ -193,7 +193,7 @@ backend/Dockerfile stages:
 **Stage 3 (`prod`)**: Takes only the compiled output (`server.js` + static files). Does NOT include `node_modules` or source code. Runs as a non-root user.
 
 ```
-frontend/Dockerfile stages:
+autorag-client/Dockerfile stages:
 
   [Stage 1: deps]   [Stage 2: builder]   [Stage 3: prod]
   ───────────────   ──────────────────   ──────────────────
@@ -213,13 +213,13 @@ frontend/Dockerfile stages:
 
 These files tell Docker what to **exclude** from the build. Think of them like `.gitignore` but for Docker.
 
-**backend/.dockerignore** excludes:
+**autorag-server/.dockerignore** excludes:
 - `.env` files (secrets must never enter the image — Rule 70)
 - `__pycache__/`, `.pytest_cache/`, `.ruff_cache/` (Python noise)
 - `tests/` (test files not needed in production)
 - `.venv/`, `venv/` (packages are installed fresh inside the image)
 
-**frontend/.dockerignore** excludes:
+**autorag-client/.dockerignore** excludes:
 - `node_modules/` (reinstalled fresh inside the image)
 - `.next/` (rebuilt inside the image)
 - `.env` files (secrets must never enter the image)
@@ -336,8 +336,8 @@ NAME                      STATUS              PORTS
 autorag-postgres-local    healthy             0.0.0.0:5432->5432/tcp
 autorag-redis             healthy             0.0.0.0:6379->6379/tcp
 autorag-redis-exporter    running             0.0.0.0:9121->9121/tcp
-autorag-backend           healthy             0.0.0.0:8000->8000/tcp
-autorag-frontend          healthy             0.0.0.0:3000->3000/tcp
+autorag-server            healthy             0.0.0.0:8000->8000/tcp
+autorag-client            healthy             0.0.0.0:3000->3000/tcp
 autorag-prometheus        healthy             0.0.0.0:9090->9090/tcp
 autorag-grafana           healthy             0.0.0.0:3001->3000/tcp
 ```
@@ -363,7 +363,7 @@ If any service shows `starting` wait 30 seconds and run `docker compose ps` agai
 The first time you start, run Alembic migrations to create all database tables:
 
 ```bash
-docker compose exec backend alembic upgrade head
+docker compose exec autorag-server alembic upgrade head
 ```
 
 **What this does**: Runs the 4 migration files in order:
@@ -377,18 +377,18 @@ docker compose exec backend alembic upgrade head
 ### Step 7 — Making Code Changes
 
 **Backend changes** (Python files):
-- Edit any file under `backend/app/`
+- Edit any file under `autorag-server/app/`
 - The server **automatically restarts** (hot-reload via `--reload` flag)
 - No need to rebuild or restart Docker
 
 **Frontend changes** (TypeScript/JSX files):
-- Edit any file under `frontend/app/` or `frontend/components/`
+- Edit any file under `autorag-client/app/` or `autorag-client/components/`
 - The browser **automatically refreshes** (Next.js fast refresh)
 - No need to rebuild or restart Docker
 
 **Dependency changes** (adding a new package):
-- Backend: edit `pyproject.toml`, then run `docker compose build backend`
-- Frontend: edit `package.json`, then run `docker compose build frontend`
+- autorag-server: edit `pyproject.toml`, then run `docker compose build autorag-server`
+- autorag-client: edit `package.json`, then run `docker compose build autorag-client`
 
 ---
 
@@ -413,7 +413,7 @@ docker compose down -v
 docker compose up -d
 
 # Start only specific services (and their dependencies)
-docker compose up -d backend redis postgres
+docker compose up -d autorag-server redis postgres
 
 # Stop everything (keeps your data)
 docker compose down
@@ -422,7 +422,7 @@ docker compose down
 docker compose down -v
 
 # Restart a single service
-docker compose restart backend
+docker compose restart autorag-server
 ```
 
 ### Checking Status
@@ -442,29 +442,29 @@ docker stats
 docker compose logs
 
 # Follow (stream) logs from one service
-docker compose logs -f backend
+docker compose logs -f autorag-server
 
 # See last 50 lines of backend logs
-docker compose logs --tail=50 backend
+docker compose logs --tail=50 autorag-server
 
 # See logs from multiple specific services
-docker compose logs -f backend frontend
+docker compose logs -f autorag-server autorag-client
 ```
 
 ### Running Commands Inside a Container
 
 ```bash
 # Open a shell inside the backend container
-docker compose exec backend bash
+docker compose exec autorag-server bash
 
 # Run a specific command inside the backend
-docker compose exec backend python -m pytest tests/
+docker compose exec autorag-server python -m pytest tests/
 
 # Run Alembic migrations
-docker compose exec backend alembic upgrade head
+docker compose exec autorag-server alembic upgrade head
 
 # Roll back all migrations
-docker compose exec backend alembic downgrade base
+docker compose exec autorag-server alembic downgrade base
 
 # Open a PostgreSQL shell
 docker compose exec postgres psql -U postgres -d autorag
@@ -477,10 +477,10 @@ docker compose exec redis redis-cli
 
 ```bash
 # Rebuild a single service image (e.g. after changing pyproject.toml)
-docker compose build backend
+docker compose build autorag-server
 
 # Rebuild and restart in one command
-docker compose up -d --build backend
+docker compose up -d --build autorag-server
 
 # Rebuild all services from scratch (no cache)
 docker compose build --no-cache
@@ -528,11 +528,11 @@ Inside Docker, services talk to each other using their **service name** (not `lo
                     ┌─────────────────────────────────────────┐
                     │           Docker Network                 │
                     │                                         │
-  Your Browser ─── │─→ frontend:3000                         │
-  Your Browser ─── │─→ backend:8000 ──→ postgres:5432        │
+  Your Browser ─── │─→ autorag-client:3000                   │
+  Your Browser ─── │─→ autorag-server:8000 ─→ postgres:5432  │
                     │              └──→ redis:6379            │
                     │              └──→ supabase (cloud)      │
-  Your Browser ─── │─→ prometheus:9090 ─→ backend:8000       │
+  Your Browser ─── │─→ prometheus:9090 ─→ autorag-server:8000│
                     │                └──→ redis-exporter:9121 │
   Your Browser ─── │─→ grafana:3000 ──→ prometheus:9090      │
                     └─────────────────────────────────────────┘
@@ -568,7 +568,7 @@ Your FastAPI app uses it (e.g. settings.DATABASE_URL)
 
 | Prefix | Scope | Example |
 |---|---|---|
-| `NEXT_PUBLIC_` | Frontend — visible in browser | `NEXT_PUBLIC_BACKEND_URL` |
+| `NEXT_PUBLIC_` | Frontend — visible in browser | `NEXT_PUBLIC_API_URL` |
 | `SUPABASE_` | Backend only — never in frontend | `SUPABASE_KEY` |
 | `GEMINI_` | Backend only — LLM API keys | `GEMINI_API_KEY` |
 | `GRAFANA_` | Observability only | `GRAFANA_PASSWORD` |
@@ -580,7 +580,7 @@ Your FastAPI app uses it (e.g. settings.DATABASE_URL)
 
 1. Add it to `.env.example` with a comment explaining what it's for (no real value)
 2. Add the real value to your `.env` (ask your lead if it's a shared secret)
-3. Reference it in `backend/app/core/config.py` using pydantic-settings
+3. Reference it in `autorag-server/app/core/config.py` using pydantic-settings
 4. Never hardcode the actual value anywhere in the codebase
 
 ---
@@ -617,12 +617,12 @@ ports:
 ### ❌ Backend container exits immediately
 
 ```
-autorag-backend exited with code 1
+autorag-server exited with code 1
 ```
 
 **Check the logs**:
 ```bash
-docker compose logs backend
+docker compose logs autorag-server
 ```
 
 **Common causes**:
@@ -641,9 +641,9 @@ error: No lockfile found; run `uv lock` to create one
 **Cause**: `uv.lock` is missing or out of sync with `pyproject.toml`.
 **Fix**:
 ```bash
-cd backend
+cd autorag-server
 uv lock
-docker compose build backend   # rebuild with new lockfile
+docker compose build autorag-server   # rebuild with new lockfile
 ```
 
 ---
@@ -653,8 +653,8 @@ docker compose build backend   # rebuild with new lockfile
 **Cause**: Frontend can't reach the backend. The backend is probably still starting.
 **Fix**: Wait 30 seconds and refresh. If it persists:
 ```bash
-docker compose logs backend    # check backend started successfully
-docker compose ps              # check backend status is "healthy"
+docker compose logs autorag-server    # check backend started successfully
+docker compose ps                     # check autorag-server status is "healthy"
 ```
 
 ---
@@ -673,7 +673,7 @@ docker compose down -v          # deletes all data
 docker compose up -d postgres   # start only postgres
 docker compose exec postgres psql -U postgres -d autorag -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
 docker compose up -d            # start everything
-docker compose exec backend alembic upgrade head   # re-run migrations
+docker compose exec autorag-server alembic upgrade head   # re-run migrations
 ```
 
 ---
@@ -697,13 +697,13 @@ docker compose logs prometheus       # look for config errors
 **Cause**: The volume mount may not be working, or the file was saved outside the mounted directory.
 **Fix**:
 ```bash
-docker compose logs -f backend    # watch for reload messages
+docker compose logs -f autorag-server    # watch for reload messages
 # Should show: "WatchFiles detected changes in 'app/...'"
 ```
 
 If no reload messages:
 ```bash
-docker compose restart backend
+docker compose restart autorag-server
 ```
 
 ---
@@ -717,7 +717,7 @@ These are hard rules from the project security policy (Rule 70).
 | Commit `.env` to Git | Keep `.env` local; add to `.gitignore` |
 | Paste API keys into `docker-compose.yml` | Use `env_file: .env` and keep keys in `.env` |
 | Paste API keys into a `Dockerfile` | Pass all config via environment variables |
-| Use `latest` as a Docker image tag in production | Use immutable SHA tags (e.g. `autorag-backend:abc1234`) |
+| Use `latest` as a Docker image tag in production | Use immutable SHA tags (e.g. `autorag-server:abc1234`) |
 | Run the container as root in production | Images are already configured with non-root users |
 | Push real customer data through local Docker | Local environment uses synthetic/test data only |
 | Create your own Supabase project or AWS account | Use the shared team credentials from your lead |
@@ -728,7 +728,7 @@ These are hard rules from the project security policy (Rule 70).
 ## 12. FAQ
 
 **Q: Do I need to run `docker compose build` every time I change a Python file?**
-No. The backend mounts your source code directly (`./backend:/app`). Changes are picked up automatically by uvicorn's `--reload` flag. Only rebuild if you change `pyproject.toml` (adding/removing packages).
+No. The backend mounts your source code directly (`./autorag-server:/app`). Changes are picked up automatically by uvicorn's `--reload` flag. Only rebuild if you change `pyproject.toml` (adding/removing packages).
 
 ---
 
@@ -759,15 +759,15 @@ Yes. Use these connection details:
 
 **Q: The backend needs a new Python package. How do I add it?**
 ```bash
-cd backend
-uv add package-name           # adds to pyproject.toml and updates uv.lock
-docker compose build backend  # rebuilds the image with the new package
-docker compose up -d backend  # restarts the backend with the new image
+cd autorag-server
+uv add package-name                    # adds to pyproject.toml and updates uv.lock
+docker compose build autorag-server   # rebuilds the image with the new package
+docker compose up -d autorag-server   # restarts the backend with the new image
 ```
 
 ---
 
-**Q: What is the difference between `docker compose logs backend` and `docker compose exec backend bash`?**
+**Q: What is the difference between `docker compose logs autorag-server` and `docker compose exec autorag-server bash`?**
 - `logs` shows the output the container has already printed (like watching a recording)
 - `exec bash` opens a live terminal session inside the running container (like walking into the kitchen)
 

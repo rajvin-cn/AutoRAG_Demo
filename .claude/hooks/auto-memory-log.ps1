@@ -21,7 +21,7 @@ try {
 if ($null -eq $changedFiles -or $changedFiles.Count -eq 0) { Exit 0 }
 
 # Only log changes to governance, specs, rules, or source code files
-$governancePatterns = '\.claude[/\\]', 'backend[/\\]app[/\\]', 'frontend[/\\]', 'infra[/\\]'
+$governancePatterns = '\.claude[/\\]', 'autorag-server[/\\]app[/\\]', 'autorag-client[/\\]', 'infra[/\\]'
 $relevantFiles = @($changedFiles | Where-Object {
     $f = $_
     $governancePatterns | Where-Object { $f -match $_ }

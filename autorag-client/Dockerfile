@@ -2,8 +2,8 @@
 # FRONTEND DOCKERFILE v3.0
 # Multi-stage build — Next.js 14 standalone output, non-root runtime.
 #
-# Build:  docker build -t autorag-frontend:<sha> ./frontend
-# Run:    docker run -p 3000:3000 --env-file ../.env autorag-frontend:<sha>
+# Build:  docker build -t autorag-client:<sha> ./autorag-client
+# Run:    docker run -p 3000:3000 --env-file ../.env autorag-client:<sha>
 #
 # Rule 20: Next.js 14 App Router | Rule 70: non-root user | Rule 90: multi-stage build
 #

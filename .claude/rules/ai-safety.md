@@ -17,8 +17,8 @@
 
 paths:
 
-- backend/app/ai/\*\*
-- backend/app/rag/generation.py
+- autorag-server/app/ai/\*\*
+- autorag-server/app/rag/generation.py
 
 ---
 

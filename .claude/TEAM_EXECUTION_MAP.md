@@ -7,7 +7,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned
+**Status**: v3.0 SOT Aligned | **Updated**: 29-May-2026
 
 ---
 
@@ -120,7 +120,7 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 
 | Task ID | Team | Lead | Task | Priority | Deliverables | Depends On | Status |
 |---------|------|------|------|----------|--------------|------------|--------|
-| P6-1 | Team 4 | Dandothkar Manik Prabhu | LangGraph project structure + Pydantic `GraphState` | 🟠 High | `graph/state.py`, `graph/workflow.py`, node stubs | P5 | ❌ |
+| P6-1 | Team 4 | Dandothkar Manik Prabhu | LangGraph project structure + Pydantic `GraphState` | 🟠 High | `core/state.py` (authoritative), `core/workflow.py`, node stubs | P5 | 🟡 |
 | P6-2 | Team 4 | Dandothkar Manik Prabhu | PostgreSQL-backed graph checkpointing (`PostgresSaver`) | 🟠 High | `checkpoints` table, `PostgresSaver` config, resume test | P6-1 | ❌ |
 | P6-3 | Team 4 | Dandothkar Manik Prabhu | Explicit retry graph edges (no inline loops) | 🟠 High | Retry edge definitions in `workflow.py`, state reset logic | P6-1 | ❌ |
 
@@ -196,8 +196,8 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 | P2-6 | P2 | WAF + SSL | — | ✅ | Complete |
 | P2-7 | P2 | ECR registries + Dockerfiles | — | ✅ | Complete |
 | P3-2 | P3 | Alembic migrations bootstrap | 🔴 Critical | ❌ | **BLK-001** — blocks P3-3, P3-4, P3-5 |
-| P10-2 | P10 | Blue-Green ALB + auto-rollback | 🟡 Medium | ❌ | Co-owned with Team 10; Weeks 5–7 |
-| P10-5 | P10 | Cost monitoring dashboard | 🟡 Medium | ❌ | Co-owned with Team 10; Weeks 5–7 |
+| P10-2 | P10 | Blue-Green ALB + auto-rollback | 🟡 Medium | ❌ | Co-owned with Team 10; Phase C |
+| P10-5 | P10 | Cost monitoring dashboard | 🟡 Medium | ❌ | Co-owned with Team 10; Phase C |
 
 **Team 1 Immediate Priority:** Merge P3-2 (Alembic bootstrap) — it is the single biggest unresolved blocker in the project.
 
@@ -215,7 +215,7 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 | P5-3 | P5 | Adversarial Q&A suite (10 questions) | 🟠 High | ❌ | Requires sealed fixture — no auto-generation |
 | P10-1 | P10 | Golden dataset calibration | 🟡 Medium | ❌ | 11 docs, 150 queries; Weeks 5–7 |
 
-**Team 2 Immediate Priority:** Assign team lead (currently TBD). Begin P5-1 as soon as P4-1 merges.
+**Team 2 Immediate Priority:** Assign team lead (currently TBD). Begin P5-1 in Phase A after P4-1 merges.
 
 ---
 
@@ -230,7 +230,7 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 | P8-3 | P8 | MLflow experiment logging | 🟡 Medium | ❌ | Starts after P8-1 |
 | P9-3 | P9 | Outbound webhook events (HMAC signing + retries) | 🟡 Medium | ❌ | Weeks 4 |
 
-**Team 3 Immediate Priority:** Assign team lead (currently TBD). Week 3 start on P8-3.
+**Team 3 Immediate Priority:** Assign team lead (currently TBD). Start P8-3 in Phase B after P8-1 completes.
 
 ---
 
@@ -283,7 +283,7 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 
 ### Team 7 — PII/Parsing Lead: Santosh V
 
-**Scope:** Custom PII Detection & Masking Functions PII masking, document stream sanitization
+**Scope:** Custom PII Detection & Masking Functions, document stream sanitization
 **Current Active Phase:** P3-6
 
 | Task ID | Phase | Task | Priority | Status | Notes |
@@ -342,9 +342,9 @@ Per-team, per-phase execution reference. Shows exactly which team owns which tas
 | P3-4 | P3 | `audit_log` INSERT ONLY table | 🔴 Critical | ❌ | Blocked by BLK-001 (P3-2 not merged) |
 | P5-4 | P5 | Deploy eligibility gate | 🟠 High | ❌ | BLK-005 — gate not yet implemented |
 | P10-2 | P10 | Blue-Green ALB + auto-rollback | 🟡 Medium | ❌ | Co-owned with Team 1; Weeks 5–7 |
-| P10-3 | P10 | Sentry scrubbing + load test | 🟡 Medium | ❌ | Weeks 5–7 |
-| P10-4 | P10 | Prometheus metrics + Grafana dashboards + SNS alerting | 🟡 Medium | ❌ | Weeks 5–7 |
-| P10-5 | P10 | Cost monitoring dashboard | 🟡 Medium | ❌ | Co-owned with Team 1; Weeks 5–7 |
+| P10-3 | P10 | Sentry scrubbing + load test | 🟡 Medium | ❌ | Phase C |
+| P10-4 | P10 | Prometheus metrics + Grafana dashboards + SNS alerting | 🟡 Medium | ❌ | Phase C |
+| P10-5 | P10 | Cost monitoring dashboard | 🟡 Medium | ❌ | Co-owned with Team 1; Phase C |
 
 **Team 10 Immediate Priority:** Unblock P3-4 by tracking P3-2 (BLK-001 with Team 1). Prepare P5-4 gate implementation (BLK-005).
 
@@ -427,16 +427,16 @@ Which team implements each of the 14 REST endpoints:
 
 ---
 
-## Section 7 — Week-by-Week Execution Summary
+## Section 7 — Phase-by-Phase Execution Summary
 
-| Week | Active Teams | Phases | Key Deliverables | Critical Gate |
-|------|-------------|--------|------------------|---------------|
-| **Week 0** (Complete) | 1, 10 | P1, P2, P3-1, P7-1 | Monorepo, Terraform, Docker Compose (7-service stack + Prometheus/Grafana), FastAPI shell, Next.js dark shell | All ✅ |
-| **Week 1** | 1, 5, 6, 7, 8, 10 | P3 + P4-1/P4-2 (parallel) | Alembic (BLK-001 resolution), core schemas, audit log, Custom PII Functions, parsers; Supabase Vector client + chunking start | P3-2 must merge — blocks everything |
-| **Week 2** | 2, 5, 6, 8, 9, 10 | P4 (complete) + P5 | Embeddings, hybrid search, reranking; Unified Score + RAGAS + Adversarial gate; Configurator start | P5-4 gate — BLK-005 resolution |
-| **Week 3** | 3, 4 | P6 + P8 | LangGraph state machine + checkpointing; Diagnoser + Improver; MLflow logging | P6-1 `GraphState` lock — BLK-004 resolution |
-| **Week 4** | 3, 9 | P7 + P9 | Full dashboard + charts; SendGrid, Twilio, outbound webhooks | Dashboard connected to live evaluation data |
-| **Weeks 5–7** | 1, 2, 10 | P10 | Golden dataset calibration; Blue-Green ALB; Sentry scrubbing; 1,000-concurrent load test; production launch | Unified Score >= 0.85 on full golden dataset |
+| Phase Sequence | Active Teams | Tasks | Key Deliverables | Critical Gate |
+|---|---|---|---|---|
+| **Pre-Execution** (Complete) | 1, 10 | P1, P2, P3-1, P7-1 | Monorepo, Terraform, Docker Compose (7-service stack + Prometheus/Grafana), FastAPI shell, Next.js dark shell | All ✅ |
+| **Phase A — P3 + Early P4** | 1, 5, 6, 7, 8, 10 | P3 + P4-1/P4-2 (parallel) | Alembic (BLK-001 resolution), core schemas, audit log, Custom PII Functions, parsers; Supabase Vector client + chunking start | P3-2 must merge — blocks everything |
+| **Phase A — P4 + P5** | 2, 5, 6, 8, 9, 10 | P4 (complete) + P5 | Embeddings, hybrid search, reranking; Unified Score + RAGAS + Adversarial gate; Configurator start | P5-4 gate — BLK-005 resolution |
+| **Phase B — P6 + P8** | 3, 4 | P6 + P8 | LangGraph state machine + checkpointing; Diagnoser + Improver; MLflow logging | P6-1 `GraphState` lock — BLK-004 resolution |
+| **Phase B — P7 + P9** | 3, 9 | P7 + P9 | Full dashboard + charts; SendGrid, Twilio, outbound webhooks | Dashboard connected to live evaluation data |
+| **Phase C — P10** | 1, 2, 10 | P10 | Golden dataset calibration; Blue-Green ALB; Sentry scrubbing; 1,000-concurrent load test; production launch | Unified Score >= 0.85 on full golden dataset |
 
 ---
 

@@ -17,8 +17,8 @@
 
 paths:
 
-- backend/tests/\*\*
-- frontend/**tests**/\*\*
+- autorag-server/tests/\*\*
+- autorag-client/**tests**/\*\*
 
 ---
 

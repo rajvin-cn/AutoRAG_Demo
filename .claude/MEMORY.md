@@ -45,7 +45,7 @@ All operational learning entries (`L-NNN`) must follow this structure:
 | **Product**        | AutoRAG Architect                                                                                                                                  |
 | **Elevator pitch** | Closed-loop autonomous platform that builds, evaluates, observes, diagnoses, improves, and deploys RAG pipelines with minimal manual intervention. |
 | **Wedge use case** | Self-improving RAG pipeline orchestration: document chunking → evaluation → optimization recommendations → safe deployments.                       |
-| **MVP Stack**      | Python 3.11 (backend), Next.js 14 (frontend), TypeScript (VS Code).                                                                                |
+| **MVP Stack**      | Python 3.11 (`autorag-server/`), Next.js 14 (`autorag-client/`), TypeScript (`vscode-extension/`). |
 
 ---
 
@@ -218,6 +218,24 @@ Patterns discovered to cause failures — do not repeat:
 
 ---
 
+### L-003: GraphState Authoritative Location (28-May-2026)
+
+**Context:** Creating skeleton stubs for `state.py` and `workflow.py` during P6-1 setup.
+**Problem:** `app/graph/state.py` was the working file imported by all 10 agent node files. Creating a new `app/core/state.py` created two competing definitions.
+**Resolution:** `app/core/state.py` is now authoritative (merged content from both files, richer schema). `app/graph/state.py` became a 12-line re-export shim: `from app.core.state import GraphState`. All 10 existing imports still work unchanged.
+**Prevention:** Always import `from app.core.state import GraphState`. Never create a second `GraphState` definition. The shim exists for backward compat — it is NOT a second source of truth.
+
+---
+
+### L-004: .env.example Contained Stale Project Content (28-May-2026)
+
+**Context:** Auditing environment template files.
+**Problem:** `autorag-server/.env.example` and `autorag-client/.env.example` contained content copy-pasted from an unrelated project (`citizenforge`/`voteedge`) with wrong DB ports (5434 instead of 5432), wrong LLM provider (EURI instead of Gemini/Kimi/Cohere), and wrong JWT var name (`SECRET_KEY` instead of `JWT_SECRET_KEY`).
+**Resolution:** Both files fully rewritten. Canonical var names now match `app/core/config.py` Settings fields exactly (snake_case → UPPER_CASE).
+**Prevention:** When creating `.env.example` files, always cross-check against `app/core/config.py` field names. Run `git grep citizenforge` before committing any env template.
+
+---
+
 ### L-002: LF/CRLF Normalization on Windows (17-May-2026)
 
 **Context:** Setting up the repository on Windows developer machines.
@@ -267,3 +285,4 @@ Key structure decisions made during Week 1 setup — record here so they are not
 | 2026-05-16 | Initial MEMORY.md restructured to align with PRD v3.0 + CLAUDE.md                                                                                                     |
 | 2026-05-17 | Separated ADRs into `adr/` folder; restructured as operational memory system; added Frozen Contracts, Known Good Defaults, Anti-Patterns, Incident Learnings template |
 | 2026-05-26 | Added repo structure decisions; updated stack: UV replaces pip; split CI/CD; added architecture/, security/ folders; env files lead-managed |
+| 2026-05-28 | GraphState moved to `app/core/state.py` (authoritative); `app/graph/state.py` is now a re-export shim; `app/core/workflow.py` created with 9-node skeleton; `app/core/config.py` expanded with 15 new settings fields; all .env.example files rewritten with canonical v3.0 var names; pyproject.toml name fixed to `autorag-server` |

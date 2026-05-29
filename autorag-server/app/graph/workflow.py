@@ -1,4 +1,4 @@
-"""
+﻿"""
 AutoRAG LangGraph Workflow — 9-Agent Loop
 ==========================================
 Defines the state machine graph connecting all 9 agents.
@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from langgraph.graph import END, StateGraph
 
-from app.graph.state import GraphState
+from app.core.state import GraphState
 
 # ── Node imports (each agent node is implemented in its own module) ────────────
 # TODO (Team 4): uncomment as each node is implemented

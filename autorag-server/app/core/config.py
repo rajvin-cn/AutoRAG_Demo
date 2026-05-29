@@ -64,8 +64,10 @@ class Settings(BaseSettings):
     # ─────────────────────────────────────────────────────────────
 
     supabase_url: str = ""
-    supabase_key: str = ""
-    supabase_db_url: str = ""
+    supabase_key: str = ""                  # anon key — limited RLS-scoped access
+    supabase_service_role_key: str = ""     # BACKEND ONLY — never log or expose
+    supabase_db_url: str = ""              # direct DB connection (asyncpg)
+    supabase_jwt_secret: str = ""           # for verifying Supabase-issued JWTs
 
     # ─────────────────────────────────────────────────────────────
     # Redis
@@ -114,6 +116,46 @@ class Settings(BaseSettings):
     # ─────────────────────────────────────────────────────────────
 
     sentry_dsn: str = ""
+    sentry_environment: str = "local"
+    sentry_traces_sample_rate: float = 0.0
+
+    # ─────────────────────────────────────────────────────────────
+    # Notifications — SendGrid (email) + Twilio / Wati (WhatsApp)
+    # Required for HITL approval alerts in dev+
+    # ─────────────────────────────────────────────────────────────
+
+    sendgrid_api_key: str = ""
+    twilio_account_sid: str = ""
+    twilio_auth_token: str = ""
+    twilio_from_number: str = ""
+
+    # ─────────────────────────────────────────────────────────────
+    # Experiment Tracking — MLflow
+    # ─────────────────────────────────────────────────────────────
+
+    mlflow_tracking_uri: str = "http://localhost:5000"
+    mlflow_experiment_name: str = "autorag-experiments"
+
+    # ─────────────────────────────────────────────────────────────
+    # Logging & Metrics
+    # ─────────────────────────────────────────────────────────────
+
+    prometheus_enabled: bool = True
+    prometheus_metrics_path: str = "/metrics"
+
+    log_format: Literal["text", "json"] = "text"
+    # text = human-readable (local/dev); json = structured (staging/production)
+
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "DEBUG"
+
+    # ─────────────────────────────────────────────────────────────
+    # Local Docker — only used by docker-compose (local env)
+    # ─────────────────────────────────────────────────────────────
+
+    grafana_password: str = "admin"
+    postgres_user: str = "postgres"
+    postgres_password: str = "postgres"
+    postgres_db: str = "autorag"
 
     # ─────────────────────────────────────────────────────────────
     # Computed Helpers

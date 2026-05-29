@@ -78,13 +78,13 @@ services:
   # ─────────────────────────────────────────────────────────────────────────
 
   # Backend — FastAPI + LangGraph workers
-  backend:
+  autorag-server:
     build:
-      context: ./backend
+      context: ./autorag-server
       dockerfile: Dockerfile
       target: final
 
-    container_name: autorag-backend
+    container_name: autorag-server
 
     ports:
       - "8000:8000"
@@ -98,7 +98,7 @@ services:
       ENVIRONMENT: local
 
     volumes:
-      - ./backend:/app
+      - ./autorag-server:/app
 
     depends_on:
       postgres:
@@ -131,16 +131,16 @@ services:
       ]
 
   # Frontend — Next.js 14 dashboard
-  frontend:
+  autorag-client:
     build:
-      context: ./frontend
+      context: ./autorag-client
       dockerfile: Dockerfile
       target: prod
 
       args:
         NEXT_PUBLIC_API_URL: http://localhost:8000
 
-    container_name: autorag-frontend
+    container_name: autorag-client
 
     ports:
       - "3000:3000"
@@ -149,11 +149,11 @@ services:
       - .env
 
     environment:
-      NEXT_PUBLIC_API_URL: http://backend:8000
+      NEXT_PUBLIC_API_URL: http://autorag-server:8000
       NODE_ENV: production
 
     depends_on:
-      backend:
+      autorag-server:
         condition: service_healthy
 
     healthcheck:
@@ -194,7 +194,7 @@ services:
     depends_on:
       redis-exporter:
         condition: service_started
-      backend:
+      autorag-server:
         condition: service_started
 
     healthcheck:

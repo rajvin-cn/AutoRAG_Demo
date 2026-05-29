@@ -1,6 +1,6 @@
 # AutoRAG Architect — Master AI Engineering Operating Contract
 
-**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 17-May-2026 (IST)
+**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 29-May-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar | **Project Guide**: Sudhanshu Kumar, Euron Consulting
 
@@ -191,7 +191,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | API Design                       | [specs/api-design.md](specs/api-design.md)                 |
 | Third-Party Integrations         | [specs/integrations.md](specs/integrations.md)             |
 | Deployment & Operations          | [specs/deployment.md](specs/deployment.md)                 |
-| Frontend App                     | [specs/frontend.md](specs/frontend.md)                     |
+| Frontend App                     | [specs/autorag-client.md](specs/autorag-client.md)                     |
 | **Agent Interface Contracts**    | [specs/agents/](specs/agents/) — one file per agent        |
 
 ### Development Workflow Prompts
@@ -201,7 +201,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | Code Review     | [prompts/review-code.md](prompts/review-code.md)                     | Before every PR merge       |
 | Refactor Guide  | [prompts/refactor-messy-code.md](prompts/refactor-messy-code.md)     | Behavior-preserving cleanup |
 | Debug Guide     | [prompts/debug-any-bug.md](prompts/debug-any-bug.md)                 | Systematic bug fixing       |
-| Frontend Design | [prompts/frontend-design-guide.md](prompts/frontend-design-guide.md) | UI/UX standards             |
+| Frontend Design | [prompts/autorag-client-design-guide.md](prompts/autorag-client-design-guide.md) | UI/UX standards             |
 
 ### Repository Layout
 
@@ -214,14 +214,18 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 │   └── AutoRAG_Complete_Infrastructure_Setup_Guide.md ← definitive infra + CI/CD + agents + troubleshooting (25 sections)
 ├── Makefile                ← make lint / test / format / setup / sync-check
 ├── docker-compose.yml      ← local dev: PostgreSQL (local mirror) + Redis
-├── .env.example            ← root env template (all vars, lead fills values)
-├── .env.dev.example        ← lead fills + distributes for dev environment
-├── .env.prod.example       ← leads only — production reference
+├── .env.example            ← root env template (docker-compose — all 7 services read this)
 │
-├── backend/                ← FastAPI + LangGraph workers (Python 3.11)
-│   └── .env.example        ← backend-specific env template (v3.0 vars)
-├── frontend/               ← Next.js 14 dashboard (TypeScript)
-│   └── .env.example        ← NEXT_PUBLIC_* vars (Supabase anon key + backend URL)
+├── autorag-server/                ← FastAPI + LangGraph workers (Python 3.11)
+│   ├── .env.example        ← backend local template (v3.0 canonical vars)
+│   ├── .env.dev.example    ← backend dev template
+│   ├── .env.staging.example ← backend staging template
+│   └── .env.prod.example   ← backend production template (leads only)
+├── autorag-client/               ← Next.js 14 dashboard (TypeScript)
+│   ├── .env.example        ← NEXT_PUBLIC_* vars only (Supabase anon key + API URL)
+│   ├── .env.dev.example    ← frontend dev template
+│   ├── .env.staging.example ← frontend staging template
+│   └── .env.prod.example   ← frontend production template
 ├── vscode-extension/       ← VS Code extension (TypeScript)
 │
 ├── infra/                  ← all AWS infrastructure as Terraform code
@@ -279,8 +283,8 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 
 ### Monorepo Rules
 
-- Shared API contracts live in `packages/shared-types/` — no duplicated DTOs across apps
-- OpenAPI-generated frontend types preferred over hand-written interface files
+- Shared TypeScript types live in `autorag-client/types/` — no duplicated DTOs across frontend and extension
+- OpenAPI-generated autorag-client types preferred over hand-written interface files
 - Environment variables centralized in `.env.example` at repo root
 - Services must be independently testable with no cross-package runtime dependencies
 - One domain per package; no cross-domain imports without an explicit adapter
@@ -291,22 +295,22 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 
 ```bash
 # 1. Get your .env file from the lead (Mahesh / Bhavesh) — do not create your own
-cp .env.dev .env              # paste the pre-filled values your lead shares
+cp .env.example .env          # fill in values from your lead (Mahesh / Bhavesh)
 
 # 2. Install all dependencies
 make setup                    # uv sync --all-groups + npm install
 
 # 3. Activate pre-commit hooks
-pip install pre-commit && pre-commit install
+uv add --group=dev pre-commit && pre-commit install
 
 # 4. Start local services
 docker compose up -d          # PostgreSQL (local mirror) + Redis
 
-# 5. Start backend
-cd backend && uv run uvicorn app.main:app --reload
+# 5. Start autorag-server
+cd autorag-server && uv run uvicorn app.main:app --reload
 
-# 6. Start frontend (new terminal)
-npm run dev --workspace=frontend
+# 6. Start autorag-client (new terminal)
+npm run dev --workspace=autorag-client
 ```
 
 | URL                             | Purpose            |
@@ -340,16 +344,16 @@ npm run dev --workspace=frontend
 
 | Command                                    | Purpose                                                                  |
 | ------------------------------------------ | ------------------------------------------------------------------------ |
-| `npm install`                              | Install all workspace dependencies (frontend + extension)                |
+| `npm install`                              | Install all workspace dependencies (autorag-client + extension)                |
 | `npm run dev`                              | Start all apps in development mode (via Turborepo)                       |
 | `npm run lint`                             | Run ESLint + Prettier check across all packages                          |
 | `npm test`                                 | Run Vitest unit tests across all packages                                |
 | `npm run typecheck`                        | Run `tsc --noEmit` across all TypeScript packages                        |
-| `make lint`                                | Run ruff + mypy (backend) and ESLint (frontend)                          |
-| `make test`                                | Run pytest (backend, real Supabase PostgreSQL + Supabase Vector)         |
+| `make lint`                                | Run ruff + mypy (autorag-server) and ESLint (autorag-client)                          |
+| `make test`                                | Run pytest (autorag-server, real Supabase PostgreSQL + Supabase Vector)         |
 | `docker compose up -d`                     | Start PostgreSQL, Redis locally (Supabase Vector accessed via connection string)                                  |
-| `alembic upgrade head`                     | Apply all pending DB migrations                                          |
-| `alembic downgrade base`                   | Roll back all migrations (use for clean-slate testing)                   |
+| `cd autorag-server && uv run alembic upgrade head`   | Apply all pending DB migrations                        |
+| `cd autorag-server && uv run alembic downgrade base` | Roll back all migrations (use for clean-slate testing) |
 | `terraform fmt && terraform validate`      | Format and validate infrastructure before PR                             |
 | `terraform plan -var-file=envs/dev.tfvars` | Preview infrastructure changes (no apply in CI)                          |
 
@@ -363,6 +367,9 @@ When implementing or modifying this codebase, agents MUST:
 2. **Read rules before modifying infrastructure** — check `rules/` for the enforcement policy that applies.
 3. **Deploy Eligibility Gate (CRITICAL)** — any change affecting retrieval or evaluation quality must achieve a **Unified Score >= 0.85** before it is deployment-eligible.
 4. **Stateless Agent Execution** — every node in the 9-agent LangGraph loop must be a stateless `async def` function. All state lives in `GraphState` only.
+   - Authoritative schema: `autorag-server/app/core/state.py` → `from app.core.state import GraphState`
+   - Workflow graph: `autorag-server/app/core/workflow.py` → `build_autorag_graph()`
+   - Backward-compat shim: `autorag-server/app/graph/state.py` (re-exports from `app.core.state`)
 5. **Database Isolation** — never mutate a Supabase Vector table in production. Create a new versioned table (`autorag_{pipeline_id}_{version}`).
 6. **Security Integrity** — never log raw API credentials, LLM prompt templates with secrets, or customer PII. Custom PII masking is mandatory before any LLM call.
 7. **Ship vertical slices** — API route + service + repository + migration + tests in the same change when adding a feature.
@@ -423,7 +430,7 @@ A **task** (TASKS.md row) is complete only when ALL of the following are true:
 
 - [ ] All acceptance criteria listed in TASKS.md for the task ID are satisfied
 - [ ] `make lint` passes — zero ruff errors, zero mypy errors, zero ESLint errors
-- [ ] `make test` passes — backend pytest suite green; Vitest green if frontend touched
+- [ ] `make test` passes — autorag-server pytest suite green; Vitest green if autorag-client touched
 - [ ] `npm run typecheck` passes — no TypeScript errors
 - [ ] Code reviewed by at least one peer and approved in GitHub
 - [ ] No `.env` files, secrets, or PII in the diff

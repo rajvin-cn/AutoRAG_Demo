@@ -112,10 +112,10 @@ H3: <cause> — because <evidence>
 
 ```bash
 # Run a single node in isolation
-pytest backend/tests/unit/graph/nodes/test_evaluator.py -xvs
+pytest autorag-server/tests/unit/graph/nodes/test_evaluator.py -xvs
 
 # Check GraphState field types
-python -c "from app.graph.state import GraphState; print(GraphState.schema_json(indent=2))"
+python -c "from app.core.state import GraphState; print(GraphState.schema_json(indent=2))"
 
 # Check PostgresSaver checkpoint
 SELECT * FROM checkpoints WHERE thread_id = '<run_id>' ORDER BY created_at DESC LIMIT 5;
@@ -132,7 +132,7 @@ Common causes:
 
 ```bash
 # Run evaluation service in isolation
-pytest backend/tests/unit/services/test_evaluation_service.py -xvs
+pytest autorag-server/tests/unit/services/test_evaluation_service.py -xvs
 ```
 
 Common causes:

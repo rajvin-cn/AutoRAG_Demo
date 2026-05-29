@@ -327,7 +327,7 @@ cd PROJECT-6-AutoRAG-Architect
 Ask your lead (Mahesh / Bhavesh) for the pre-filled `.env` file. Place it at the **project root**:
 
 ```bash
-# .env goes at the project root — NOT inside backend/
+# .env goes at the project root — NOT inside autorag-server/
 # Never create your own .env — ask your lead for it
 ```
 
@@ -349,12 +349,12 @@ docker compose ps      # all 7 services should show "healthy" or "running"
 | Grafana | http://localhost:3001 | Dashboards (admin / `GRAFANA_PASSWORD`) |
 | Supabase Dashboard | https://app.supabase.com | Cloud — connect via `SUPABASE_URL` in `.env` |
 
-> **First run takes 3–5 minutes** (downloads images, builds backend + frontend). Subsequent runs take 10–30 seconds.
+> **First run takes 3–5 minutes** (downloads images, builds autorag-server + autorag-client). Subsequent runs take 10–30 seconds.
 
 ### Step 4 — Run Database Migrations
 
 ```bash
-docker compose exec backend alembic upgrade head
+docker compose exec autorag-server alembic upgrade head
 ```
 
 This creates all 9 tables, indexes, and the `audit_log` INSERT-ONLY trigger.
@@ -362,8 +362,8 @@ This creates all 9 tables, indexes, and the `audit_log` INSERT-ONLY trigger.
 ### Step 5 — (Optional) Run Backend Outside Docker for IDE Debugging
 
 ```bash
-cd backend && uv sync --all-groups        # install deps
-cd backend && uv run uvicorn app.main:app --reload
+cd autorag-server && uv sync --all-groups        # install deps
+cd autorag-server && uv run uvicorn app.main:app --reload
 ```
 
 Only use this if you need IDE breakpoints. Normally everything runs inside Docker (Step 3).
@@ -372,7 +372,7 @@ Only use this if you need IDE breakpoints. Normally everything runs inside Docke
 
 ```bash
 npm install                              # installs all workspaces
-npm run dev --workspace=frontend         # starts Next.js on port 3000
+npm run dev --workspace=autorag-client   # starts Next.js on port 3000
 ```
 
 Only use this if you need fast hot-reload during active frontend development.
@@ -413,32 +413,32 @@ bash scripts/dev-setup.sh       # Linux / Mac
 
 ```bash
 # Backend (always use uv run — never bare python/pip)
-cd backend && uv run ruff check app              # lint
-cd backend && uv run ruff check --fix .          # lint + auto-fix
-cd backend && uv run mypy app                    # type check
-cd backend && uv run pytest -q                   # run tests
+cd autorag-server && uv run ruff check app              # lint
+cd autorag-server && uv run ruff check --fix .          # lint + auto-fix
+cd autorag-server && uv run mypy app                    # type check
+cd autorag-server && uv run pytest -q                   # run tests
 
 # Frontend
-npm run lint --workspace=frontend
-npm run format --workspace=frontend
-npm run typecheck --workspace=frontend
+npm run lint --workspace=autorag-client
+npm run format --workspace=autorag-client
+npm run typecheck --workspace=autorag-client
 
 # Docker — local dev stack
 docker compose up -d                             # start all 7 services
 docker compose ps                                # check status
-docker compose logs -f backend                   # stream backend logs
+docker compose logs -f autorag-server                   # stream backend logs
 docker compose down                              # stop (keeps data)
 docker compose down -v                           # stop + delete all data
 
 # Alembic migrations (run inside the running container)
-docker compose exec backend alembic upgrade head
-docker compose exec backend alembic downgrade base
-docker compose exec backend alembic revision --autogenerate -m "description"
+docker compose exec autorag-server alembic upgrade head
+docker compose exec autorag-server alembic downgrade base
+docker compose exec autorag-server alembic revision --autogenerate -m "description"
 
 # Rebuild after changing pyproject.toml or package.json
-docker compose build backend
-docker compose build frontend
-docker compose up -d --build backend             # rebuild + restart in one command
+docker compose build autorag-server
+docker compose build autorag-client
+docker compose up -d --build autorag-server      # rebuild + restart in one command
 ```
 
 ---
@@ -542,7 +542,7 @@ git pull origin development
 git checkout -b feature/team-9-sidebar-logic
 
 # 3. Write code, stage and commit
-git add backend/app/services/my_service.py
+git add autorag-server/app/services/my_service.py
 git commit -m "feat(team-9): add sidebar navigation logic"
 
 # 4. Push and open PR targeting development
@@ -603,7 +603,7 @@ docs(team-10): update audit log event type list
 **Code Quality**
 - [ ] `make lint` passes — zero ruff errors, zero mypy errors, zero ESLint errors
 - [ ] `make test` passes — all pytest tests green
-- [ ] `npm run typecheck --workspace=frontend` passes (if frontend changed)
+- [ ] `npm run typecheck --workspace=autorag-client` passes (if frontend changed)
 
 **Security & Compliance**
 - [ ] No `.env` files, hardcoded secrets, or PII in the diff
@@ -627,7 +627,7 @@ docs(team-10): update audit log event type list
 ## 15. Backend Structure Reference
 
 ```
-backend/
+autorag-server/
 ├── app/
 │   ├── api/            ← REST route handlers (thin — parse + return only)
 │   ├── core/           ← Config, settings, startup validation

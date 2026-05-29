@@ -1,9 +1,9 @@
-"""Agent 8 — Improver node: generate better hyperparameter variants."""
+﻿"""Agent 8 — Improver node: generate better hyperparameter variants."""
 # TODO (Team 7): implement — Spec: .claude/specs/agents/improver.md
 # Tunes: chunk_size, chunk_overlap, k_value, retrieval strategy, prompt template
 
 from __future__ import annotations
-from app.graph.state import GraphState
+from app.core.state import GraphState
 
 
 async def improver_node(state: GraphState) -> GraphState:

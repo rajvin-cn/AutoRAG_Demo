@@ -27,7 +27,7 @@ Stack: Next.js, TypeScript, Component-driven UI.
 ### Preferred Structure
 
 ```
-frontend/
+autorag-client/
 ├── app/
 ├── components/
 ├── features/

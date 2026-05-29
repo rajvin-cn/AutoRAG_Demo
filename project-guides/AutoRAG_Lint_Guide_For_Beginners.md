@@ -25,8 +25,8 @@ Imagine writing code for 2 hours, pushing to GitHub, and then seeing this:
 
 ```
 ❌ CI/CD Pipeline FAILED at Stage 1: Lint
-  backend/app/routes/v1/ingest.py:42: error: Function missing return type annotation
-  backend/app/services/eval_service.py:88: ruff W291 trailing whitespace
+  autorag-server/app/routes/v1/ingest.py:42: error: Function missing return type annotation
+  autorag-server/app/services/eval_service.py:88: ruff W291 trailing whitespace
 ```
 
 You now have to go back, fix the errors, push again, and wait another 5 minutes for CI to re-run. This happens **many times a day** if you have no local checks.
@@ -167,7 +167,7 @@ If any of these fail → your commit is blocked → you fix it → commit again.
 
 **Key UV commands**:
 ```bash
-cd backend
+cd autorag-server
 uv sync --all-groups    # Install all packages (runtime + dev + test)
 uv run pytest           # Run pytest inside the uv virtual environment
 uv run ruff check app   # Run ruff inside the uv virtual environment
@@ -187,7 +187,7 @@ This hook lives at: `.claude/hooks/lint-on-edit.ps1`
 You don't configure it. It is already wired up in `.claude/settings.json`. Every time Claude writes a file → the hook runs → errors are reported in the terminal immediately.
 
 ```
-Claude edits backend/app/agents/01_ingestion.py
+Claude edits autorag-server/app/agents/01_ingestion.py
          ↓
 lint-on-edit.ps1 fires automatically
          ↓
@@ -220,7 +220,7 @@ uv --version
 ### Step 2 — Install Python Packages via UV
 
 ```bash
-cd backend
+cd autorag-server
 uv sync --all-groups
 ```
 
@@ -230,7 +230,7 @@ This installs everything: FastAPI, LangGraph, Supabase SDK, ruff, mypy, pytest, 
 
 ```bash
 # From the repo root
-pip install pre-commit
+uv add --group=dev pre-commit
 # then activate:
 pre-commit install
 ```
@@ -282,7 +282,7 @@ Commit succeeds → git push → CI/CD Stage 1 passes first time
 make setup                           # installs Python (uv) + Node (npm) deps
 
 # ── or manually:
-cd backend && uv sync --all-groups   # install all Python packages
+cd autorag-server && uv sync --all-groups   # install all Python packages
 npm install                          # install all Node packages
 pre-commit install                   # activate git hooks
 
@@ -294,12 +294,12 @@ make test          # run all backend tests
 make sync-check    # check for stale old-stack technology references
 
 # ── Run individual tools directly ────────────────────────────
-cd backend && uv run ruff check app         # lint Python only
-cd backend && uv run ruff format .          # format Python only
-cd backend && uv run mypy app               # type check Python only
-cd backend && uv run pytest -q              # run tests
+cd autorag-server && uv run ruff check app         # lint Python only
+cd autorag-server && uv run ruff format .          # format Python only
+cd autorag-server && uv run mypy app               # type check Python only
+cd autorag-server && uv run pytest -q              # run tests
 
-npm run lint --workspace=frontend           # lint TypeScript only
+npm run lint --workspace=autorag-client           # lint TypeScript only
 
 # ── Pre-commit ────────────────────────────────────────────────
 pre-commit run --all-files    # run ALL checks on ALL files (useful before big PRs)
@@ -314,7 +314,7 @@ pre-commit run mypy           # run only mypy check
 ### Ruff fails
 
 ```
-backend/app/routes/v1/ingest.py:15:1: F401 `os` imported but unused
+autorag-server/app/routes/v1/ingest.py:15:1: F401 `os` imported but unused
 ```
 
 **Fix**: Delete the unused import. Or run `make format` — ruff fixes it automatically.
@@ -324,7 +324,7 @@ backend/app/routes/v1/ingest.py:15:1: F401 `os` imported but unused
 ### mypy fails
 
 ```
-backend/app/services/eval_service.py:88: error: Argument 1 to "process" has incompatible type "str"; expected "float"
+autorag-server/app/services/eval_service.py:88: error: Argument 1 to "process" has incompatible type "str"; expected "float"
 ```
 
 **Fix**: Look at line 88. You are passing the wrong type. Change the argument to match what the function expects. You can also ask Claude CLI: *"fix the mypy error on line 88 of eval_service.py"*.
@@ -334,7 +334,7 @@ backend/app/services/eval_service.py:88: error: Argument 1 to "process" has inco
 ### ESLint fails
 
 ```
-frontend/app/dashboard/page.tsx:23:7  error  'data' is assigned a value but never used
+autorag-client/app/dashboard/page.tsx:23:7  error  'data' is assigned a value but never used
 ```
 
 **Fix**: Remove the unused variable, or use it somewhere.
@@ -375,7 +375,7 @@ detect-private-key...Failed
 
 | File | What It Does |
 |------|-------------|
-| `backend/pyproject.toml` | All ruff rules + mypy settings for the backend |
+| `autorag-server/pyproject.toml` | All ruff rules + mypy settings for the backend |
 | `.pre-commit-config.yaml` | Defines which checks run at `git commit` |
 | `Makefile` | Shortcuts: `make lint`, `make test`, `make format`, etc. |
 | `.claude/hooks/lint-on-edit.ps1` | Auto-runs ruff + ESLint after every Claude edit |
@@ -410,7 +410,7 @@ in Claude terminal                             Stage 3+: Deploy
 | Question | Ask |
 |----------|-----|
 | "Ruff is complaining about something I don't understand" | Ask Claude CLI: *"explain this ruff error: [paste error]"* |
-| "The pre-commit hook is blocking something that looks correct" | Check `backend/pyproject.toml` → `[tool.ruff.lint]` ignore list |
+| "The pre-commit hook is blocking something that looks correct" | Check `autorag-server/pyproject.toml` → `[tool.ruff.lint]` ignore list |
 | "CI/CD failed but pre-commit passed locally" | Run `pre-commit run --all-files` — likely a version mismatch |
 | "I don't have UV installed" | See Step 1 in Setup section above |
 

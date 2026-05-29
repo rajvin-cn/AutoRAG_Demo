@@ -7,7 +7,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 17-May-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 29-May-2026 (IST)
 
 ---
 
@@ -25,11 +25,11 @@ Canonical **execution board** for AutoRAG Architect. Tracks task ownership, spri
 
 ### Priority
 
-| Icon        | Meaning                                          | Sprint Window |
-| ----------- | ------------------------------------------------ | ------------- |
-| 🔴 Critical | Start immediately — unblocks all downstream work | Week 1        |
-| 🟠 High     | Start after P3 merges                            | Week 2        |
-| 🟡 Medium   | After P5 + P6 complete                           | Week 3–4      |
+| Icon        | Meaning                                          | Sequencing |
+| ----------- | ------------------------------------------------ | ---------- |
+| 🔴 Critical | Start immediately — unblocks all downstream work | First |
+| 🟠 High     | Start after P3 merges                            | After Phase A-early |
+| 🟡 Medium   | After P5 + P6 complete                           | After Phase B |
 
 ### Status
 
@@ -291,7 +291,7 @@ Maps every REST endpoint to its OpenAPI specification file. Frontend and backend
 
 | Task ID | Task                                                    | Team   | Lead                    | Sprint | Priority | Branch                               | Dependencies | Deliverables                                               | Risk if Delayed                               | Complexity | Status |
 | ------- | ------------------------------------------------------- | ------ | ----------------------- | ------ | -------- | ------------------------------------ | ------------ | ---------------------------------------------------------- | --------------------------------------------- | ---------- | ------ |
-| P6-1    | LangGraph project structure + Pydantic `GraphState`     | Team 4 | Dandothkar Manik Prabhu | Week 3 | 🟠 High  | `feature/agents-langgraph-runtime`   | P5           | `graph/state.py`, `graph/workflow.py`, node stubs          | Blocks all agent implementation and P8        | L          | ❌     |
+| P6-1    | LangGraph project structure + Pydantic `GraphState`     | Team 4 | Dandothkar Manik Prabhu | Week 3 | 🟠 High  | `feature/agents-langgraph-runtime`   | P5           | `core/state.py` (authoritative), `core/workflow.py`, node stubs | Blocks all agent implementation and P8   | L          | 🟡     |
 | P6-2    | PostgreSQL-backed graph checkpointing (`PostgresSaver`) | Team 4 | Dandothkar Manik Prabhu | Week 3 | 🟠 High  | `feature/agents-graph-checkpointing` | P6-1         | `checkpoints` table, `PostgresSaver` config, resume test   | Mid-run failures lose all state without this  | L          | ❌     |
 | P6-3    | Explicit retry graph edges (no inline loops)            | Team 4 | Dandothkar Manik Prabhu | Week 3 | 🟠 High  | `feature/agents-explicit-retries`    | P6-1         | Retry edge definitions in `workflow.py`, state reset logic | State corruption on node failure without this | M          | ❌     |
 
@@ -299,10 +299,12 @@ Maps every REST endpoint to its OpenAPI specification file. Frontend and backend
 
 **P6-1 (LangGraph structure)**
 
-- `GraphState` Pydantic model covers all 9-agent input/output fields
-- All 9 agent nodes defined as `async def` functions in `graph/nodes/`
-- Conditional edges defined in `workflow.py` — no next-step logic inside node code
-- PII fields stripped from state before any external write
+- [x] `GraphState` TypedDict schema created in `app/core/state.py` — 45 fields covering all 9 agents (28-May-2026)
+- [x] `app/core/workflow.py` — 9-node skeleton with conditional edge routing (`_route_after_evaluator`, `_route_after_observer`, `_route_after_improver`) (28-May-2026)
+- [x] `app/graph/state.py` converted to re-export shim — all existing imports still work
+- [ ] All 9 agent nodes implemented as `async def` functions in `app/graph/nodes/` (stub → real)
+- [ ] `PostgresSaver` wired to compiled graph (P6-2 dependency)
+- [ ] PII fields stripped from state before any checkpoint write
 
 **P6-2 (Checkpointing)**
 
@@ -511,7 +513,7 @@ Maps every REST endpoint to its OpenAPI specification file. Frontend and backend
 | BLK-001    | P3-2 Alembic bootstrap not merged   | P3-3, P3-4, P3-5                                  | 🔴 Critical | Ashish Singh            | ❌ Open |
 | BLK-002    | P3 not fully merged                 | P4-3, P4-4, P4-5, P5, P6, P8                      | 🔴 Critical | Mahesh Kumar            | ❌ Open |
 | BLK-003    | P3-6 PII Masking not active            | P4-3 embeddings, any LLM call, P6-2 checkpointing | 🔴 Critical | Santosh V               | ❌ Open |
-| BLK-004    | P6-1 `GraphState` schema not locked | P8-1, P8-2 (Diagnoser + Improver)                 | 🟠 High     | Dandothkar Manik Prabhu | ❌ Open |
+| BLK-004    | P6-1 `GraphState` schema not locked | P8-1, P8-2 (Diagnoser + Improver)                 | 🟠 High     | Dandothkar Manik Prabhu | 🟡 Partial — skeleton in `app/core/state.py` (28-May); node stubs pending |
 | BLK-005    | P5-4 deploy gate not implemented    | P10-2 Blue-Green promotion                        | 🟠 High     | Mahesh Kumar            | ❌ Open |
 
 ---
@@ -573,7 +575,8 @@ P1 (Monorepo + Toolchain)
 | Date       | Note                                                                                                                                                                                                                            |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-05-16 | Restructured TASKS.md to reflect AWS ECS, 9 agents, and Next.js parameters                                                                                                                                                      |
-| 2026-05-16 | Marked P1, P2, P3-1, and P7-1 as ✅ Completed following bootstrap                                                                                                                                                               |
+| 2026-05-16 | Marked P1, P2, P3-1, and P7-1 as ✅ Completed following bootstrap |
+| 2026-05-28 | P6-1 marked 🟡 Partial — `GraphState` skeleton (`app/core/state.py`) and workflow skeleton (`app/core/workflow.py`) created; node stubs pending Team 4; BLK-004 updated to partial |
 | 2026-05-17 | Merged TASKS.md + TEAM_ASSIGNMENTS.md — added team/lead/sprint/priority/deliverables/risk/complexity columns                                                                                                                    |
 | 2026-05-17 | Refactored: removed governance sections (→ CLAUDE.md + docs/engineering-workflow.md); added acceptance criteria per phase (P3–P10); trimmed to execution-board scope                                                            |
 | 2026-05-17 | Added NFR Matrix + Cost Governance to Section 1; API Contract Index as Section 2 (14 endpoints → OpenAPI specs); P10-4 (Observability) + P10-5 (Cost Monitoring) tasks; Security Review Gates checklist pre-`testing` promotion |

@@ -105,7 +105,7 @@ audit_log: pipeline.deployed / pipeline.rolled_back
 ## Implementation Pattern
 
 ```python
-# backend/app/graph/nodes/deployer.py
+# autorag-server/app/graph/nodes/deployer.py
 async def deployer_node(state: GraphState) -> GraphState:
     """
     Executes Blue/Green ECS deploy and monitors canary window.

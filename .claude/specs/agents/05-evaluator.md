@@ -107,7 +107,7 @@ else:
 ## Dependencies
 
 - RAGAS library (`ragas` Python package)
-- Adversarial Q&A fixture file (sealed — path: `backend/tests/fixtures/adversarial_qa.json`)
+- Adversarial Q&A fixture file (sealed — path: `autorag-server/tests/fixtures/adversarial_qa.json`)
 - LLM judge for quality scoring (Gemini Flash 3.5 primary ? KiMi K2.6 fallback)
 - PostgreSQL `evaluations` table
 - MLflow tracking server

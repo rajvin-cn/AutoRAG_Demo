@@ -8,58 +8,58 @@
 help:
 	@echo "AutoRAG Architect - Available Targets"
 	@echo "  make setup         Install all Python dev dependencies via uv"
-	@echo "  make lint          Run ruff + mypy (backend) and ESLint (frontend)"
-	@echo "  make format        Auto-fix formatting: ruff (backend) + prettier (frontend)"
-	@echo "  make typecheck     Run mypy (backend) and tsc --noEmit (frontend)"
-	@echo "  make test          Run pytest (backend)"
+	@echo "  make lint          Run ruff + mypy (autorag-server) and ESLint (autorag-client)"
+	@echo "  make format        Auto-fix formatting: ruff (autorag-server) + prettier (autorag-client)"
+	@echo "  make typecheck     Run mypy (autorag-server) and tsc --noEmit (autorag-client)"
+	@echo "  make test          Run pytest (autorag-server)"
 	@echo "  make sync-check    Scan for stale v2.4 stack refs (blocks on failure)"
 	@echo "  make clean         Remove __pycache__, .mypy_cache, .ruff_cache"
 
 # ── Setup (one-time, run after cloning) ──────────────────────────────────────
 setup:
 	@echo "==> Installing Python dev dependencies (uv)"
-	cd backend && uv sync --all-groups
+	cd autorag-server && uv sync --all-groups
 	@echo "==> Installing Node dependencies (npm workspaces)"
 	npm install
 	@echo "==> Setup complete. Run: make lint"
 
 # ── Lint ─────────────────────────────────────────────────────────────────────
-lint: lint-backend lint-frontend
+lint: lint-autorag-server lint-autorag-client
 
-lint-backend:
-	@echo "==> ruff check (backend)"
-	cd backend && uv run ruff check app
-	@echo "==> mypy (backend)"
-	cd backend && uv run mypy app --ignore-missing-imports --config-file pyproject.toml
+lint-autorag-server:
+	@echo "==> ruff check (autorag-server)"
+	cd autorag-server && uv run ruff check app
+	@echo "==> mypy (autorag-server)"
+	cd autorag-server && uv run mypy app --ignore-missing-imports --config-file pyproject.toml
 
-lint-frontend:
-	@echo "==> ESLint (frontend)"
-	npm run lint --workspace=frontend
+lint-autorag-client:
+	@echo "==> ESLint (autorag-client)"
+	npm run lint --workspace=autorag-client
 
 # ── Format ───────────────────────────────────────────────────────────────────
-format: format-backend format-frontend
+format: format-autorag-server format-autorag-client
 
-format-backend:
-	@echo "==> ruff format + fix (backend)"
-	cd backend && uv run ruff format .
-	cd backend && uv run ruff check --fix .
+format-autorag-server:
+	@echo "==> ruff format + fix (autorag-server)"
+	cd autorag-server && uv run ruff format .
+	cd autorag-server && uv run ruff check --fix .
 
-format-frontend:
-	@echo "==> prettier (frontend)"
-	npm run format --workspace=frontend
+format-autorag-client:
+	@echo "==> prettier (autorag-client)"
+	npm run format --workspace=autorag-client
 
 # ── Type Check ───────────────────────────────────────────────────────────────
-typecheck: typecheck-backend typecheck-frontend
+typecheck: typecheck-autorag-server typecheck-autorag-client
 
-typecheck-backend:
-	cd backend && uv run mypy app --ignore-missing-imports --config-file pyproject.toml
+typecheck-autorag-server:
+	cd autorag-server && uv run mypy app --ignore-missing-imports --config-file pyproject.toml
 
-typecheck-frontend:
-	npm run typecheck --workspace=frontend
+typecheck-autorag-client:
+	npm run typecheck --workspace=autorag-client
 
 # ── Test ─────────────────────────────────────────────────────────────────────
 test:
-	cd backend && uv run pytest -q
+	cd autorag-server && uv run pytest -q
 
 # ── Stack Sync Check ─────────────────────────────────────────────────────────
 sync-check:

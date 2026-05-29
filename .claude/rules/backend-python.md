@@ -17,7 +17,7 @@
 
 paths:
 
-- backend/\*\*
+- autorag-server/\*\*
 
 ---
 

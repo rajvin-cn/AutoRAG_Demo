@@ -27,15 +27,15 @@
 gitleaks detect --source . --config security/.gitleaks.toml
 
 # ── Python SAST (bandit) ──────────────────────────────────────────────
-cd backend
+cd autorag-server
 uv run bandit -r app -c ../security/bandit.yaml
 
 # ── Python Dependency Vulnerabilities ────────────────────────────────
-cd backend
+cd autorag-server
 uv run pip-audit                    # checks all installed packages
 
 # ── Node Dependency Vulnerabilities ──────────────────────────────────
-npm audit --workspace=frontend      # checks frontend packages
+npm audit --workspace=autorag-client      # checks frontend packages
 npm audit --workspace=vscode-extension
 
 # ── Run everything (mirrors CI security.yml) ─────────────────────────

@@ -22,7 +22,7 @@ This policy governs how Personally Identifiable Information (PII) is detected an
 | Credit cards    | 13–16 digit sequences                | `[CREDIT_CARD]`|
 | Street addresses| Standard US street format            | `[ADDRESS]`    |
 
-Custom patterns can be added to `backend/app/guardrails/input/pii_detector.py` by Team 8 only, following a security review.
+Custom patterns can be added to `autorag-server/app/guardrails/input/pii_detector.py` by Team 8 only, following a security review.
 
 ---
 
@@ -39,7 +39,7 @@ PII masking is **mandatory** (cannot be disabled in dev, staging, or production)
 
 ## Implementation
 
-- **Runtime**: `backend/app/guardrails/input/pii_detector.py` → `mask_pii()`
+- **Runtime**: `autorag-server/app/guardrails/input/pii_detector.py` → `mask_pii()`
 - **Integration**: All masking goes through `GuardrailPipeline.run_input_guards()`
 - **Technology**: Custom regex-based detection (NOT Presidio — v3.0 decision)
 - **Logging**: Redaction count is logged at DEBUG; masked content is never logged

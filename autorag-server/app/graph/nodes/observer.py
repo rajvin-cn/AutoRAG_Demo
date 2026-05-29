@@ -1,9 +1,9 @@
-"""Agent 6 — Observer node: watch production latency, cost, quality."""
+﻿"""Agent 6 — Observer node: watch production latency, cost, quality."""
 # TODO (Team 6): implement — Spec: .claude/specs/agents/observer.md
 # Pushes metrics to Prometheus; triggers diagnosis if thresholds breached
 
 from __future__ import annotations
-from app.graph.state import GraphState
+from app.core.state import GraphState
 
 
 async def observer_node(state: GraphState) -> GraphState:

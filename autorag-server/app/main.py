@@ -97,7 +97,7 @@ async def health_check() -> dict[str, Any]:
     """
 
     return ok({
-        "service": "autorag-backend",
+        "service": "autorag-server",
         "version": settings.app_version,
         "environment": settings.environment,
         "status": "healthy",

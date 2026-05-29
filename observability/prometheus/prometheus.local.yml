@@ -24,9 +24,9 @@ scrape_configs:
   # ── FastAPI backend (/metrics exposed by prometheus-fastapi-instrumentator) ──
   - job_name: "autorag-api"
     static_configs:
-      - targets: ["backend:8000"]
+      - targets: ["autorag-server:8000"]
         labels:
-          service: "autorag-backend"
+          service: "autorag-server"
           environment: "local"
     metrics_path: "/metrics"
     scrape_interval: 15s

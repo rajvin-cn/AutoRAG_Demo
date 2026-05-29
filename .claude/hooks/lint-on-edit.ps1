@@ -55,8 +55,8 @@ if ($tsFiles.Count -gt 0) {
 
     $npmAvailable = Get-Command npm -ErrorAction SilentlyContinue
     if ($npmAvailable) {
-        Write-Host "  ESLint (npm run lint --workspace=frontend)..." -ForegroundColor Gray
-        npm run lint --workspace=frontend 2>$null
+        Write-Host "  ESLint (npm run lint --workspace=autorag-client)..." -ForegroundColor Gray
+        npm run lint --workspace=autorag-client 2>$null
         if ($LASTEXITCODE -eq 0) {
             Write-Host "  ESLint: passed" -ForegroundColor Green
         } else {

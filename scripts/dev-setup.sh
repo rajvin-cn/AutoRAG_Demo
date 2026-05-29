@@ -20,14 +20,14 @@ if [ ! -f .env ] && [ -f .env.example ]; then
   echo "Created .env from .env.example — fill in SUPABASE_URL, GEMINI_API_KEY etc."
 fi
 
-if [ ! -f backend/.env ] && [ -f backend/.env.example ]; then
-  cp backend/.env.example backend/.env
-  echo "Created backend/.env from backend/.env.example"
+if [ ! -f autorag-server/.env ] && [ -f autorag-server/.env.example ]; then
+  cp autorag-server/.env.example autorag-server/.env
+  echo "Created autorag-server/.env from autorag-server/.env.example"
 fi
 
-if [ ! -f frontend/.env ] && [ -f frontend/.env.example ]; then
-  cp frontend/.env.example frontend/.env
-  echo "Created frontend/.env from frontend/.env.example"
+if [ ! -f autorag-client/.env ] && [ -f autorag-client/.env.example ]; then
+  cp autorag-client/.env.example autorag-client/.env
+  echo "Created autorag-client/.env from autorag-client/.env.example"
 fi
 
 echo "Installing npm workspace dependencies (frontend + vscode-extension)..."
@@ -47,8 +47,8 @@ fi
 
 echo ""
 echo "Done. To start the project:"
-echo "  Terminal 1 (backend):  cd backend && uv run uvicorn app.main:app --reload"
-echo "  Terminal 2 (frontend): npm run dev --workspace=frontend"
+echo "  Terminal 1 (backend):  cd autorag-server && uv run uvicorn app.main:app --reload"
+echo "  Terminal 2 (frontend): npm run dev --workspace=autorag-client"
 echo "  Or all at once:        npm run dev"
 echo ""
 echo "See README.md for full setup guide."

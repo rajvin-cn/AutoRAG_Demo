@@ -463,7 +463,7 @@ docker-compose.yml    ← 7 services: postgres + redis +
     <div>
       <div class="section-tag">Backend Shell — Phase P3</div>
       <h3>FastAPI Application</h3>
-      <pre>backend/
+      <pre>autorag-server/
 ├── app/
 │   ├── api/v1/         ← 14 endpoint stubs (thin — parse + return)
 │   ├── core/           ← config, logging, middleware
@@ -480,7 +480,7 @@ docker-compose.yml    ← 7 services: postgres + redis +
 
       <div class="section-tag" style="margin-top:1.2rem">Frontend Shell — Phase P7</div>
       <h3>Next.js Dashboard</h3>
-      <pre>frontend/
+      <pre>autorag-client/
 ├── app/
 │   ├── layout.tsx      ← dark theme (#0A0A0A), fonts
 │   ├── page.tsx        ← landing (placeholder)
@@ -513,7 +513,7 @@ cd PROJECT-6-AutoRAG-Architect</pre>
 
       <div class="card accent-purple" style="margin-bottom:.7rem">
         <h4>Step 2 — Set up environment variables</h4>
-        <pre style="margin-top:.5rem;font-size:11.5px">cp backend/.env.example backend/.env
+        <pre style="margin-top:.5rem;font-size:11.5px">cp autorag-server/.env.example autorag-server/.env
 # Fill in your API keys — never commit .env</pre>
       </div>
 
@@ -653,14 +653,14 @@ make clean       # remove cache dirs</pre>
             <tr><td><code>rules/25-frontend-ui-design.md</code></td><td>Colours, spacing, dark mode palette, shadcn/ui setup</td></tr>
             <tr><td><code>rules/45-environment-config.md</code></td><td>How to read <code>NEXT_PUBLIC_API_URL</code> safely</td></tr>
             <tr><td><code>.env.example</code></td><td>What environment variables the frontend needs</td></tr>
-            <tr><td><code>package.json</code> (root)</td><td>npm workspaces declaration — confirms <code>frontend/</code> is a workspace</td></tr>
+            <tr><td><code>package.json</code> (root)</td><td>npm workspaces declaration — confirms <code>autorag-client/</code> is a workspace</td></tr>
             <tr><td><code>turbo.json</code></td><td>Confirms <code>build</code>, <code>dev</code>, <code>lint</code> pipeline tasks</td></tr>
           </tbody>
         </table>
       </div>
 
       <h3>Full Folder Created</h3>
-      <pre>frontend/
+      <pre>autorag-client/
 ├── app/
 │   ├── layout.tsx        ← root layout, dark theme, fonts
 │   ├── page.tsx          ← landing / home page

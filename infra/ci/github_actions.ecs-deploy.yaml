@@ -25,7 +25,7 @@
 # AWS_ACCESS_KEY_ID          — IAM user with ECR push + ECS deploy permissions
 # AWS_SECRET_ACCESS_KEY      — Corresponding secret key
 # AWS_REGION                 — e.g., us-east-1
-# ECR_BACKEND_REPOSITORY_URL — from ecr module output: backend_repository_url
+# ECR_API_REPOSITORY_URL     — from ecr module output: api_repository_url
 # ECR_WORKER_REPOSITORY_URL  — from ecr module output: worker_repository_url
 # ECS_CLUSTER_NAME           — from ecs_fargate module output: cluster_name
 # ECS_API_SERVICE_NAME       — from ecs_fargate module output: api_service_name

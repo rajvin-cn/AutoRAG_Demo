@@ -17,12 +17,12 @@
   paths = [
     # Example files are safe — they contain no real values
     '''.env.example''',
-    '''.env.dev.example''',
-    '''.env.prod.example''',
+    '''autorag-server/.*\.example''',
+    '''autorag-client/.*\.example''',
     '''infra/environments/.*\.example''',
     '''infra/bootstrap/terraform\.tfvars\.example''',
     # Test fixtures may contain obviously fake data
-    '''backend/tests/fixtures/''',
+    '''autorag-server/tests/fixtures/''',
     # This config file itself
     '''security/.gitleaks.toml''',
   ]

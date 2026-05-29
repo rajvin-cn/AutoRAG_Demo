@@ -16,8 +16,8 @@ Any pipeline run where the LLM generates an answer with faithfulness below 0.5 i
 - Entering production via the CI/CD gate chain
 
 This rule is enforced in three independent places:
-1. `backend/app/guardrails/output/hallucination_scorer.py` — runtime check
-2. `backend/app/graph/nodes/evaluator.py` — EvaluationService gate
+1. `autorag-server/app/guardrails/output/hallucination_scorer.py` — runtime check
+2. `autorag-server/app/graph/nodes/evaluator.py` — EvaluationService gate
 3. `.github/workflows/deploy.yml` — CI/CD Unified Score gate
 
 ---

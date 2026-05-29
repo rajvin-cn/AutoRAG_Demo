@@ -1,10 +1,10 @@
-"""Agent 9 — Deployer node: Blue/Green ECS Fargate deploy + auto-rollback."""
+﻿"""Agent 9 — Deployer node: Blue/Green ECS Fargate deploy + auto-rollback."""
 # TODO (Team 10): implement — Spec: .claude/specs/agents/deployer.md
 # Skill: .claude/skills/create-deployer-agent/skill.md
 # CRITICAL: Unified Score >= 0.85 AND Faithfulness >= 0.5 AND adversarial 10/10 required
 
 from __future__ import annotations
-from app.graph.state import GraphState
+from app.core.state import GraphState
 
 
 async def deployer_node(state: GraphState) -> GraphState:

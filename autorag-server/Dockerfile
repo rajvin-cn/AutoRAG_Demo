@@ -2,8 +2,8 @@
 # BACKEND DOCKERFILE v3.0
 # Multi-stage build — uv-managed dependencies, non-root runtime, immutable SHA tags in ECR.
 #
-# Build:  docker build -t autorag-backend:<sha> ./backend
-# Run:    docker run -p 8000:8000 --env-file ../.env autorag-backend:<sha>
+# Build:  docker build -t autorag-server:<sha> ./autorag-server
+# Run:    docker run -p 8000:8000 --env-file ../.env autorag-server:<sha>
 #
 # Rule 90: multi-stage Docker build | Rule 70: non-root user | Rule 45: env from .env only
 

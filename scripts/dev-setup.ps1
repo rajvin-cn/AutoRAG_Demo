@@ -19,14 +19,14 @@ if ((-not (Test-Path ".env")) -and (Test-Path ".env.example")) {
   Write-Host "Created .env from .env.example — fill in SUPABASE_URL, GEMINI_API_KEY etc." -ForegroundColor Green
 }
 
-if ((-not (Test-Path "backend/.env")) -and (Test-Path "backend/.env.example")) {
-  Copy-Item "backend/.env.example" "backend/.env"
-  Write-Host "Created backend/.env from backend/.env.example" -ForegroundColor Green
+if ((-not (Test-Path "autorag-server/.env")) -and (Test-Path "autorag-server/.env.example")) {
+  Copy-Item "autorag-server/.env.example" "autorag-server/.env"
+  Write-Host "Created autorag-server/.env from autorag-server/.env.example" -ForegroundColor Green
 }
 
-if ((-not (Test-Path "frontend/.env")) -and (Test-Path "frontend/.env.example")) {
-  Copy-Item "frontend/.env.example" "frontend/.env"
-  Write-Host "Created frontend/.env from frontend/.env.example" -ForegroundColor Green
+if ((-not (Test-Path "autorag-client/.env")) -and (Test-Path "autorag-client/.env.example")) {
+  Copy-Item "autorag-client/.env.example" "autorag-client/.env"
+  Write-Host "Created autorag-client/.env from autorag-client/.env.example" -ForegroundColor Green
 }
 
 Write-Host "Installing npm workspace dependencies (frontend + vscode-extension)..." -ForegroundColor Yellow
@@ -46,8 +46,8 @@ if (Get-Command docker -ErrorAction SilentlyContinue) {
 
 Write-Host ""
 Write-Host "Done. To start the project:" -ForegroundColor Cyan
-Write-Host "  Terminal 1 (backend):  cd backend; uv run uvicorn app.main:app --reload"
-Write-Host "  Terminal 2 (frontend): npm run dev --workspace=frontend"
+Write-Host "  Terminal 1 (backend):  cd autorag-server; uv run uvicorn app.main:app --reload"
+Write-Host "  Terminal 2 (frontend): npm run dev --workspace=autorag-client"
 Write-Host "  Or all at once:        npm run dev"
 Write-Host ""
 Write-Host "See README.md for full setup guide." -ForegroundColor DarkCyan

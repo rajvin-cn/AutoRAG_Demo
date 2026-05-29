@@ -11,7 +11,7 @@
 | Layer   | Tool                          | Purpose                                                          |
 | ------- | ----------------------------- | ---------------------------------------------------------------- |
 | Metrics | Prometheus → Grafana          | FastAPI latency, LangGraph node throughput, Redis queue depth    |
-| Errors  | Sentry (frontend + backend)   | Error rate, stack traces (PII scrubber in `before_send`)         |
+| Errors  | Sentry (autorag-client + autorag-server) | Error rate, stack traces (PII scrubber in `before_send`)  |
 | Logs    | AWS CloudWatch (ECS native)   | Structured JSON logs from FastAPI + LangGraph workers            |
 | Tracing | X-Trace-ID propagation        | End-to-end request trace through all 9 agent nodes               |
 | Alerts  | Prometheus Alertmanager       | Auto-rollback triggers + on-call paging                          |
@@ -57,7 +57,7 @@ The **AutoRAG System Overview** dashboard auto-loads on Grafana first boot — n
 
 | Job              | Target                 | Metrics                                          |
 | ---------------- | ---------------------- | ------------------------------------------------ |
-| `autorag-api`    | `backend:8000/metrics` | p95 latency, request rate, error rate            |
+| `autorag-api`    | `autorag-server:8000/metrics` | p95 latency, request rate, error rate       |
 | `autorag-redis`  | `redis-exporter:9121`  | Queue depth, connected clients, memory usage     |
 | `prometheus`     | `localhost:9090`       | Self-monitoring                                   |
 

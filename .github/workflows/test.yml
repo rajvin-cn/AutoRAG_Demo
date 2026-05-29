@@ -42,12 +42,12 @@ jobs:
 
       - name: Install Backend Dependencies
         run: |
-          cd backend
+          cd autorag-server
           uv sync --all-groups
 
       - name: Run Backend Tests
         run: |
-          cd backend
+          cd autorag-server
           uv run pytest tests -q
         env:
           DATABASE_URL: "sqlite:///:memory:"
@@ -68,10 +68,10 @@ jobs:
 
       - name: Install Frontend Dependencies
         run: |
-          cd frontend
+          cd autorag-client
           npm install
 
       - name: Run Frontend Tests
         run: |
-          cd frontend
+          cd autorag-client
           npm run test

@@ -1,9 +1,9 @@
-"""Agent 5 — Evaluator node: Unified Score + RAGAS + Adversarial gate."""
+﻿"""Agent 5 — Evaluator node: Unified Score + RAGAS + Adversarial gate."""
 # TODO (Team 5): implement — Spec: .claude/specs/agents/evaluator.md
 # CRITICAL: Faithfulness < 0.5 = hard block. Adversarial 10/10 required.
 
 from __future__ import annotations
-from app.graph.state import GraphState
+from app.core.state import GraphState
 
 
 async def evaluator_node(state: GraphState) -> GraphState:

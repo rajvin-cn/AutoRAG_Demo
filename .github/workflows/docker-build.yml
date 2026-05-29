@@ -30,8 +30,8 @@ jobs:
 
       - name: Build Backend Image
         run: |
-          docker build -f backend/Dockerfile backend
+          docker build -f autorag-server/Dockerfile autorag-server
 
       - name: Build Frontend Image
         run: |
-          docker build -f frontend/Dockerfile frontend
+          docker build -f autorag-client/Dockerfile autorag-client

@@ -2,12 +2,12 @@
 
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Mentor**: Vikas Kumar | **Guide**: Sudhanshu Kumar, Euron Consulting
-**Version**: v3.0 | **Status**: Active | **Last Updated**: 26-May-2026
+**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 29-May-2026 (IST)
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green?logo=fastapi)
 ![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)
-![LangGraph](https://img.shields.io/badge/LangGraph-0.1+-orange)
+![LangGraph](https://img.shields.io/badge/LangGraph-0.2+-orange)
 ![Supabase](https://img.shields.io/badge/Supabase-Database%20%2B%20Vector%20%2B%20Storage-3ECF8E?logo=supabase)
 ![AWS ECS](https://img.shields.io/badge/AWS-ECS_Fargate-yellow?logo=amazon-aws)
 ![GitHub Actions](https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF?logo=github-actions)
@@ -110,7 +110,7 @@ flowchart TD
 
 ## 3. Team Responsibilities
 
-> 💡 **29 engineers · 10 teams · 7 weeks.** Each team owns one slice of the system. Read your row, find your lead, know your job.
+> 💡 **29 engineers · 10 teams.** Each team owns one slice of the system. Read your row, find your lead, know your job.
 
 ### Who Leads What
 
@@ -232,30 +232,17 @@ flowchart TB
 
 ---
 
-### Project Timeline
+### Execution Phases
 
-```mermaid
-gantt
-    title AutoRAG Architect — 7-Week Delivery Plan
-    dateFormat  YYYY-MM-DD
-    section Phase A · Foundation
-        Monorepo & Environment Setup     :done, a1, 2026-05-18, 7d
-        DB Schema & ORM Models           :done, a2, 2026-05-18, 10d
-        Backend API Shell & Routes       :active, a3, 2026-05-22, 10d
-        PII Masking & Document Parsing   :a4, 2026-05-25, 10d
-        Chunking & Embedding Pipeline    :a5, 2026-05-25, 14d
-    section Phase B · Orchestration
-        LangGraph State Machine          :b1, 2026-06-08, 7d
-        3-Layer Evaluator Agent          :b2, 2026-06-08, 10d
-        Hybrid Retrieval Pipeline        :b3, 2026-06-10, 7d
-        Configurator UI (6-step wizard)  :b4, 2026-06-08, 14d
-        Next.js Dashboard                :b5, 2026-06-10, 12d
-    section Phase C · Launch
-        ECS Fargate Production Deploy    :c1, 2026-06-22, 7d
-        Observability & Alerts           :c2, 2026-06-22, 7d
-        Security Hardening              :c3, 2026-06-25, 5d
-        End-to-End Testing & Launch      :c4, 2026-06-29, 7d
-```
+The project is structured in **three sequential phases**, each building on the previous one:
+
+| Phase | Focus | Deliverables |
+|-------|-------|--------------|
+| **Phase A** | Foundation & Evaluation Runtime | Backend API, database schemas, document ingestion, PII masking, 3-layer evaluator gate (score ≥ 0.85) |
+| **Phase B** | Orchestration & UI | LangGraph state machine (9-agent control flow), Next.js dashboard, Configurator wizard, Diagnoser & Improver agents |
+| **Phase C** | Production Hardening & Launch | ECS Fargate deployment, Blue/Green ALB rules, observability (Prometheus + Grafana), security hardening, 1,000-concurrent load test |
+
+> 💡 **Phases are sequential, not concurrent.** Each phase must complete before the next begins. However, within a phase, multiple teams work in parallel on different components.
 
 ---
 
@@ -399,7 +386,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │       ├── deploy.yml                 ← Stages 4–8: Build → test → deploy to AWS
 │       └── infra.yml                  ← Infrastructure validation (only when infra/ changes)
 │
-├── 📁 backend/                        ← PYTHON BACKEND (FastAPI + LangGraph)
+├── 📁 autorag-server/                 ← PYTHON BACKEND (FastAPI + LangGraph)
 │   ├── app/
 │   │   ├── main.py                    ← Entry point — starts the FastAPI application
 │   │   ├── core/                      ← Config, security, shared utilities
@@ -424,7 +411,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │   ├── pyproject.toml                 ← Python project config (ruff, mypy, pytest settings)
 │   └── .env.example                   ← Template showing every required environment variable
 │
-├── 📁 frontend/                       ← WEB DASHBOARD (Next.js 14)
+├── 📁 autorag-client/                 ← WEB DASHBOARD (Next.js 14)
 │   ├── app/                           ← Pages (pipelines, evaluate, experiments, audit log, settings)
 │   ├── components/                    ← Reusable UI pieces (cards, charts, tables, navigation)
 │   ├── features/                      ← Feature modules (pipeline, evaluation, deployment)
@@ -603,7 +590,7 @@ UNIFIED_SCORE_GATE=0.70         # Must be 0.85 in staging and production
 SENDGRID_API_KEY=
 TWILIO_ACCOUNT_SID=
 TWILIO_AUTH_TOKEN=
-WATI_API_KEY=
+TWILIO_FROM_NUMBER=
 MLFLOW_TRACKING_URI=http://localhost:5000
 ```
 
@@ -668,7 +655,7 @@ This installs FastAPI, LangGraph, the Supabase SDK, testing tools, linters, and 
 
 ### Step 5 — Install Frontend Dependencies
 
-> 💡 Run this from the **repo root folder** — not inside `frontend/`. The `npm install` command at root level installs packages for both the frontend dashboard and the VS Code extension at once.
+> 💡 Run this from the **repo root folder** — not inside `autorag-client/`. The `npm install` command at root level installs packages for both the frontend dashboard and the VS Code extension at once.
 
 ```bash
 npm install
@@ -681,7 +668,7 @@ npm install
 > 💡 **Migrations** are versioned scripts that create or update database tables. Running `alembic upgrade head` applies all migrations in order — creating all 9 tables the system needs. Think of it like installing the database schema.
 
 ```bash
-cd backend
+cd autorag-server
 uv run alembic upgrade head
 ```
 
@@ -730,7 +717,7 @@ docker compose up -d
 ### Terminal 2 — Backend API (Python)
 
 ```bash
-cd backend
+cd autorag-server
 uv run uvicorn app.main:app --reload
 ```
 
@@ -748,7 +735,7 @@ INFO:     Application startup complete.
 ### Terminal 3 — Frontend Dashboard (Next.js)
 
 ```bash
-npm run dev --workspace=frontend
+npm run dev --workspace=autorag-client
 ```
 
 You should see:
@@ -799,21 +786,21 @@ make test          # Run all backend tests (pytest)
 
 ```bash
 # ── Backend (Python) ──────────────────────────────────────────────────
-uv run ruff check backend/app          # Check Python code style
-uv run ruff format backend/            # Auto-fix Python formatting
-uv run mypy backend/app                # Check Python types
+uv run ruff check autorag-server/app          # Check Python code style
+uv run ruff format autorag-server/            # Auto-fix Python formatting
+uv run mypy autorag-server/app                # Check Python types
 uv run pytest -q                       # Run backend tests (quiet output)
 uv run pytest -v tests/unit/           # Run only unit tests (verbose)
 uv run pytest -v tests/integration/   # Run only integration tests
 
 # ── Frontend (TypeScript) ─────────────────────────────────────────────
-npm run lint --workspace=frontend       # Check TypeScript/TSX code
-npm run format --workspace=frontend     # Auto-format frontend files
-npm run typecheck --workspace=frontend  # TypeScript type check
-npm run build --workspace=frontend      # Build for production (checks for errors)
+npm run lint --workspace=autorag-client       # Check TypeScript/TSX code
+npm run format --workspace=autorag-client     # Auto-format frontend files
+npm run typecheck --workspace=autorag-client  # TypeScript type check
+npm run build --workspace=autorag-client      # Build for production (checks for errors)
 
 # ── Database ──────────────────────────────────────────────────────────
-cd backend
+cd autorag-server
 uv run alembic upgrade head            # Apply any new database migrations
 uv run alembic downgrade base          # ⚠️ Roll back ALL migrations (destroys all tables)
 uv run alembic revision --autogenerate -m "describe your change"  # Create a new migration
@@ -1077,7 +1064,7 @@ CLAUDE.md  →  adr/  →  rules/  →  specs/  →  docs/  →  PRD documents
 
 ### 🔴 `npm install` fails with "No workspaces found" or package errors
 
-**Most likely cause:** Running `npm install` from inside the `frontend/` subfolder instead of the project root.
+**Most likely cause:** Running `npm install` from inside the `autorag-client/` subfolder instead of the project root.
 **Fix:**
 ```bash
 cd ..    # Go up one level until you're at PROJECT-6-AutoRAG-Architect/
@@ -1088,7 +1075,7 @@ npm install
 
 ### ✅ There's a `node_modules/` folder at the project root — is that normal?
 
-**Yes, completely normal.** When `npm install` runs at the repo root, npm creates one shared `node_modules/` folder that serves both `frontend/` and `vscode-extension/` at once. This is called **workspace hoisting** — it avoids duplicating packages. It is blocked by `.gitignore` and will never be committed to Git.
+**Yes, completely normal.** When `npm install` runs at the repo root, npm creates one shared `node_modules/` folder that serves both `autorag-client/` and `vscode-extension/` at once. This is called **workspace hoisting** — it avoids duplicating packages. It is blocked by `.gitignore` and will never be committed to Git.
 
 ---
 
@@ -1098,7 +1085,7 @@ npm install
 **Fix:**
 ```bash
 uv sync --all-groups    # Install all Python packages first
-cd backend
+cd autorag-server
 uv run uvicorn app.main:app --reload    # Always use "uv run" prefix
 ```
 
@@ -1119,7 +1106,7 @@ uv run uvicorn app.main:app --reload    # Always use "uv run" prefix
 ```bash
 docker compose ps           # Check — is postgres showing "running (healthy)"?
 docker compose up -d        # Start it if not running
-cd backend
+cd autorag-server
 uv run alembic upgrade head # Try again
 ```
 
@@ -1174,11 +1161,11 @@ make lint       # Run again — fewer errors now
 | Module | Status | What It Does |
 |--------|--------|-------------|
 | [`infra/bootstrap/`](infra/bootstrap/) | ✅ Complete | AWS Secrets Manager — stores all API keys and passwords securely |
-| [`infra/modules/vpc/`](infra/modules/vpc/) | ✅ Complete | Virtual Private Cloud — isolated network so the app isn't exposed publicly |
+| [`infra/modules/vpc/`](infra/modules/vpc/) | 🚧 Team 1 (P1) | Virtual Private Cloud — isolated network so the app isn't exposed publicly |
 | [`infra/modules/ecr/`](infra/modules/ecr/) | ✅ Complete | Container registry — stores packaged versions of the backend and worker |
-| [`infra/modules/alb/`](infra/modules/alb/) | ✅ Complete | Load balancer — distributes traffic and handles HTTPS |
-| [`infra/modules/iam_core/`](infra/modules/iam_core/) | ✅ Complete | Permissions — defines exactly what the application is allowed to do on AWS |
-| [`infra/modules/ecs_fargate/`](infra/modules/ecs_fargate/) | ✅ Complete | Serverless containers — runs the application without managing servers |
+| [`infra/modules/alb/`](infra/modules/alb/) | 🚧 Team 1 (P1) | Load balancer — distributes traffic and handles HTTPS |
+| [`infra/modules/iam_core/`](infra/modules/iam_core/) | 🚧 Team 1 (P1) | Permissions — defines exactly what the application is allowed to do on AWS |
+| [`infra/modules/ecs_fargate/`](infra/modules/ecs_fargate/) | 🚧 Team 1 (P1) | Serverless containers — runs the application without managing servers |
 | [`infra/modules/rds/`](infra/modules/rds/) | ⚠️ Legacy stub | Replaced by Supabase PostgreSQL — see [ADR-005](.claude/adr/005-supabase.md) |
 | [`infra/modules/s3_buckets/`](infra/modules/s3_buckets/) | ⚠️ Legacy stub | Replaced by Supabase Storage — see [ADR-005](.claude/adr/005-supabase.md) |
 | [`infra/environments/`](infra/environments/) | ✅ Complete | Configuration templates for dev and staging environments |
@@ -1197,4 +1184,4 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 
 *This README is the first file any new team member reads. It is kept up to date with every project change.*
 *For a full annotated file tree see [project-guides/PROJECT_TREE.md](project-guides/PROJECT_TREE.md). For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md).*
-*Last updated: 26-May-2026*
+*Last updated: 29-May-2026*

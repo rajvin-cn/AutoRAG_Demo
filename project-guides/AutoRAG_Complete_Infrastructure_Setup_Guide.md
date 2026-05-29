@@ -1,6 +1,6 @@
 # AutoRAG Architect v3.0 — Complete Infrastructure & Project Setup Guide
 
-> **Classification:** Internal Engineering Reference | **Version:** v3.0 | **Date:** May 2026
+> **Classification:** Internal Engineering Reference | **Version:** v3.0 | **Updated:** 29-May-2026
 > **Authors:** Mahesh Kumar, Bhavesh Patel | **Mentor:** Vikas Kumar | **Guide:** Sudhanshu Kumar, Euron Consulting
 
 ---
@@ -674,10 +674,12 @@ GEMINI_API_KEY = AIzaSy...
 
 | File | Committed to Git? | Contains Real Values? | Purpose |
 |---|---|---|---|
-| `.env.example` | YES | No (placeholders only) | Template — shows what variables are needed |
+| `.env.example` | YES | No (placeholders only) | Root template for docker-compose — shows what variables are needed |
 | `.env` | NEVER | YES | Your actual secrets — never share, never commit |
-| `.env.dev.example` | YES | No | Dev environment template |
-| `.env.prod.example` | YES | No | Production template (leads only) |
+| `autorag-server/.env.dev.example` | YES | No | Backend dev environment template |
+| `autorag-server/.env.staging.example` | YES | No | Backend staging template |
+| `autorag-server/.env.prod.example` | YES | No | Backend production template (leads only) |
+| `autorag-client/.env.example` | YES | No | Frontend template (`NEXT_PUBLIC_*` vars only) |
 
 ### What's in .env.example (structure only, no real values):
 ```bash
@@ -736,20 +738,20 @@ make setup
 # This runs: uv sync --all-groups (Python) + npm install (JavaScript)
 
 # Step 3: Activate pre-commit hooks (run once)
-pip install pre-commit && pre-commit install
+uv add --group=dev pre-commit && pre-commit install
 
 # Step 4: Start local services
 docker compose up -d
 # Starts: PostgreSQL on :5432 + Redis on :6379
 
 # Step 5: Apply database migrations
-cd backend && alembic upgrade head
+cd autorag-server && alembic upgrade head
 
 # Step 6: Start backend (new terminal)
-cd backend && uv run uvicorn app.main:app --reload
+cd autorag-server && uv run uvicorn app.main:app --reload
 
 # Step 7: Start frontend (new terminal)
-npm run dev --workspace=frontend
+npm run dev --workspace=autorag-client
 ```
 
 ### Local URLs After Setup
@@ -852,7 +854,7 @@ async def create_pipeline(data: PipelineCreate, db: AsyncSession = Depends(get_d
 ## 6.3 Backend Folder Structure
 
 ```
-backend/
+autorag-server/
 ├── app/
 │   ├── main.py              ← FastAPI app creation, middleware, startup
 │   ├── config.py            ← Environment variable validation (Pydantic Settings)
@@ -1219,7 +1221,7 @@ Next.js 14 introduced the **App Router** — a new way to organize pages using t
 ## 7.2 Frontend Folder Structure
 
 ```
-frontend/
+autorag-client/
 ├── app/
 │   ├── layout.tsx           ← Root layout (nav, theme, providers)
 │   ├── page.tsx             ← Home / dashboard page
@@ -1596,7 +1598,7 @@ If you always push images with the tag `latest`:
 
 Every Docker image built by GitHub Actions is tagged with the git commit SHA:
 ```
-123456789012.dkr.ecr.us-east-1.amazonaws.com/autorag-backend:sha256-abc123def456
+123456789012.dkr.ecr.us-east-1.amazonaws.com/autorag-server:sha256-abc123def456
 ```
 
 This tag is **immutable** — it always refers to exactly that build, forever.
@@ -1666,7 +1668,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4  ← downloads your code
       - name: Run ruff
-        run: ruff check backend/
+        run: ruff check autorag-server/
 ```
 
 ### Workflow → Jobs → Steps
@@ -1716,7 +1718,7 @@ Jobs:
 ```
 Jobs:
 ├── secrets-scan: gitleaks detect (scans git history for committed secrets)
-├── python-sast: bandit -r backend/
+├── python-sast: bandit -r autorag-server/
 ├── python-deps: pip-audit
 └── js-deps: npm audit --audit-level=high
 ```
@@ -2170,7 +2172,7 @@ Morning:
 1. git pull origin development     ← Get latest changes from team
 2. git checkout -b feature/my-task ← Create your work branch
 3. docker compose up -d            ← Start local PostgreSQL + Redis
-4. cd backend && uv run uvicorn app.main:app --reload ← Start backend
+4. cd autorag-server && uv run uvicorn app.main:app --reload ← Start backend
 
 During the day:
 5. Write code
@@ -2246,17 +2248,17 @@ End of day:
 | Day | Topic | Resource |
 |---|---|---|
 | 1 | LangGraph concepts: nodes, edges, GraphState | LangGraph docs + `.claude/rules/60-agents.md` |
-| 2 | Study the 9 agent nodes in `backend/app/graph/nodes/` | `graph/` source code |
+| 2 | Study the 9 agent nodes in `autorag-server/app/graph/nodes/` | `graph/` source code |
 | 3 | The Unified Score formula and evaluation pipeline | `.claude/rules/50-rag-system.md` |
 | 4 | PII masking: why and how | `.claude/rules/70-security.md` |
-| 5 | Write a simple LangGraph node with tests | `backend/tests/integration/` |
+| 5 | Write a simple LangGraph node with tests | `autorag-server/tests/integration/` |
 
 ### Week 4 — RAG System
 | Day | Topic | Resource |
 |---|---|---|
 | 1 | What is RAG? Chunking strategies | `.claude/rules/50-rag-system.md` |
 | 2 | Vector embeddings and pgvector | Supabase docs + `data-standards.md` |
-| 3 | The 4-stage retrieval stack | `backend/app/rag/retrieval.py` |
+| 3 | The 4-stage retrieval stack | `autorag-server/app/rag/retrieval.py` |
 | 4 | RAGAS evaluation metrics | RAGAS docs |
 | 5 | Run a full evaluation loop locally | API + Swagger UI |
 
@@ -2266,8 +2268,8 @@ End of day:
 | 1 | Next.js App Router basics | Next.js docs |
 | 2 | TypeScript fundamentals | TypeScript handbook |
 | 3 | Tailwind CSS + shadcn/ui | shadcn/ui docs |
-| 4 | How frontend calls backend (API client pattern) | `frontend/services/api-client.ts` |
-| 5 | Build a simple frontend feature | `frontend/features/` |
+| 4 | How frontend calls backend (API client pattern) | `autorag-client/services/api-client.ts` |
+| 5 | Build a simple frontend feature | `autorag-client/features/` |
 
 ### Week 6 — AWS & Deployment
 | Day | Topic | Resource |
@@ -2324,10 +2326,10 @@ End of day:
 
 ## Verify the Setup Works
 
-- [ ] Backend starts: `cd backend && uv run uvicorn app.main:app --reload`
+- [ ] Backend starts: `cd autorag-server && uv run uvicorn app.main:app --reload`
 - [ ] Swagger UI loads: http://localhost:8000/docs
 - [ ] Health check passes: `curl http://localhost:8000/health` returns `{"status": "healthy"}`
-- [ ] Frontend starts: `npm run dev --workspace=frontend`
+- [ ] Frontend starts: `npm run dev --workspace=autorag-client`
 - [ ] Dashboard loads: http://localhost:3000
 
 ## Read Before Coding
@@ -2609,13 +2611,13 @@ jobs:
 
 ```bash
 # Backend
-cd backend
-docker build -t autorag-backend:local .
-docker run --rm -p 8000:8000 autorag-backend:local
+cd autorag-server
+docker build -t autorag-server:local .
+docker run --rm -p 8000:8000 autorag-server:local
 
 # Frontend
-cd ../frontend
-docker build -t autorag-frontend:local .
+cd ../autorag-client
+docker build -t autorag-client:local .
 
 # Full 7-service stack
 cd ..  # repo root
@@ -2672,7 +2674,7 @@ CORRECT ORDER:
 claude
 
 # From a specific directory
-cd backend
+cd autorag-server
 claude
 ```
 
@@ -2687,7 +2689,7 @@ write a function to save a pipeline
 
 **✅ Good prompt** (context-rich, architecture-aware):
 ```
-Implement the `create_pipeline` service method in `backend/app/services/pipeline_service.py`.
+Implement the `create_pipeline` service method in `autorag-server/app/services/pipeline_service.py`.
 It should:
 - Accept a PipelineCreateRequest and organization_id
 - Call pipeline_repository.create() with the validated data
@@ -2721,7 +2723,7 @@ docker compose logs backend --tail=50
 This error occurred in the backend container:
 [paste full error with traceback]
 
-File: backend/app/graph/nodes/evaluator.py
+File: autorag-server/app/graph/nodes/evaluator.py
 The evaluator node is failing during RAGAS calculation.
 What is wrong and how do I fix it following Rule 60 (agents)?
 ```
@@ -2808,7 +2810,7 @@ LangGraph is a **state machine library** built on LangChain. It forces you to:
 Every piece of information in the 9-agent loop flows through `GraphState`:
 
 ```python
-# backend/app/graph/state.py
+# autorag-server/app/graph/state.py
 from typing import TypedDict, Optional, List
 from uuid import UUID
 
@@ -3066,7 +3068,7 @@ REQUEST ARRIVES
 | ADDRESS | 123 Main St, City, State | [ADDRESS_1] |
 | NAME | John Smith | [NAME_1] |
 
-**Implementation**: `backend/app/guardrails/input/pii_detector.py`
+**Implementation**: `autorag-server/app/guardrails/input/pii_detector.py`
 
 ## 22.4 Prompt Injection — How Attacks Work and How We Block Them
 
@@ -3311,7 +3313,7 @@ print('OK')
 docker compose exec backend alembic upgrade head
 
 # Or outside Docker
-cd backend
+cd autorag-server
 DATABASE_URL="postgresql+asyncpg://..." uv run alembic upgrade head
 ```
 
@@ -3319,7 +3321,7 @@ DATABASE_URL="postgresql+asyncpg://..." uv run alembic upgrade head
 
 **`Can't locate revision identified by 'head'`**:
 ```bash
-cd backend
+cd autorag-server
 uv run alembic history   # list all migrations
 uv run alembic current   # show current revision
 uv run alembic upgrade head  # apply all
@@ -3346,7 +3348,7 @@ uv run alembic upgrade head
 uv run ruff --version   # check local version matches pyproject.toml
 
 # Check ruff config
-cat backend/pyproject.toml | grep -A 20 "\[tool.ruff\]"
+cat autorag-server/pyproject.toml | grep -A 20 "\[tool.ruff\]"
 ```
 
 **CI fails on tests but passes locally**:
@@ -3375,7 +3377,7 @@ curl http://localhost:8000/metrics  # should return prometheus text format
 
 # Check prometheus.local.yml has correct target
 cat observability/prometheus/prometheus.local.yml
-# Target should be: backend:8000 (container name, not localhost)
+# Target should be: autorag-server:8000 (container name, not localhost)
 
 # Reload prometheus config without restart
 curl -X POST http://localhost:9090/-/reload
