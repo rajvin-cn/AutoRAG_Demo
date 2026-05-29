@@ -55,7 +55,7 @@ Violating immutability breaks traceability and auditability. Enforcement: type s
 | Field | Owner | Type | Phase | Mutable |
 |-------|-------|------|-------|---------|
 | rewritten_query | Query Rewriter | TEXT | 1. Query → Rewrite | ✅ YES |
-| query_embedding | Query Rewriter | vector(1536) | 1. Query → Rewrite | ✅ YES |
+| query_embedding | Query Rewriter | vector(768) | 1. Query → Rewrite | ✅ YES |
 | retrieval_strategy | Builder | TEXT | 2. Build → Retrieve | ✅ YES |
 | retrieved_chunks | Builder | ARRAY[dict] | 2. Build → Retrieve | ✅ YES |
 | retrieved_document_count | Builder | INTEGER | 2. Build → Retrieve | ✅ YES |

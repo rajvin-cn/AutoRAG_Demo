@@ -26,13 +26,39 @@
 
 ---
 
-## Job Status Enum
+## Enums
+
+### JobStatus
 
 ```typescript
 type JobStatus = "queued" | "running" | "completed" | "failed" | "cancelled";
 ```
 
 Used in: `/api/v1/jobs/{job_id}`, all async endpoints.
+
+### PipelineStatus
+
+```typescript
+type PipelineStatus = "draft" | "active" | "deprecated" | "archived";
+```
+
+Used in: Pipeline creation, versioning, status queries.
+
+### ApprovalStatus
+
+```typescript
+type ApprovalStatus = "pending" | "approved" | "rejected";
+```
+
+Used in: `/api/v1/approve`, HITL workflows.
+
+### DeploymentStatus
+
+```typescript
+type DeploymentStatus = "queued" | "deploying" | "healthy" | "failed" | "rolled_back";
+```
+
+Used in: `/api/v1/deploy/{run_id}`, deployment monitoring.
 
 ---
 
@@ -755,13 +781,13 @@ chunk_strategy: semantic|hierarchical|late-chunking (optional)
 
 ## 13. POST /deploy/rollback
 
-**Description**: Rollback to prior ECS task ARN.
+**Description**: Rollback deployed pipeline to prior ECS task ARN (grouped with deployment operations).
 
 **Request Body**:
 ```json
 {
   "pipeline_id": "UUID v7",
-  "rollback_reason": "string"
+  "rollback_reason": "string (e.g., 'score drop > 0.10', 'error_rate > 1%')"
 }
 ```
 
@@ -778,6 +804,8 @@ chunk_strategy: semantic|hierarchical|late-chunking (optional)
   "request_id": "UUID v7"
 }
 ```
+
+**Canonical Endpoint**: `/api/v1/deploy/rollback` (not `/api/v1/rollback`) — grouped with deployment operations.
 
 ---
 
@@ -874,9 +902,33 @@ chunk_strategy: semantic|hierarchical|late-chunking (optional)
 
 ---
 
-### GET /health
+### Health Endpoints
 
-**Description**: System observability status.
+#### GET /health
+
+**Description**: Container/platform health check (no authentication, used by ECS task definition).
+
+**Request**: None
+
+**Response (200)**:
+```json
+{
+  "status": "ok",
+  "service": "autorag-api"
+}
+```
+
+**Purpose**: ECS healthcheck, Kubernetes liveness probe, load balancer checks. Minimal response, fast response time (< 100ms).
+
+---
+
+#### GET /api/v1/health
+
+**Description**: Application health status with full dependency details (authenticated, detailed).
+
+**Authentication**: Required (Bearer token)
+
+**Request**: None
 
 **Response (200)**:
 ```json
@@ -893,11 +945,14 @@ chunk_strategy: semantic|hierarchical|late-chunking (optional)
       "gemini_api": "healthy"
     },
     "active_jobs": 12,
-    "error_rate_1h": 0.002
+    "error_rate_1h": 0.002,
+    "timestamp": "ISO 8601"
   },
   "request_id": "UUID v7"
 }
 ```
+
+**Purpose**: Application observability, monitoring dashboards, alerting. Full detail for operators.
 
 ---
 

@@ -240,17 +240,17 @@ Chunking strategy output.
 
 #### 16. embeddings
 
-pgvector storage (FROZEN at vector(1536) for Gemini Embedding 2).
+pgvector storage (FROZEN at vector(768) for Gemini Embedding 2).
 
 - `id` (UUID v7, PK)
 - `chunk_id` (UUID v7, FK→document_chunks.id, ON DELETE CASCADE, UNIQUE)
-- `embedding` (vector(1536)) — Gemini Embedding 2 output
+- `embedding` (vector(768)) — Gemini Embedding 2 output (768 dimensions)
 - `model_name` (VARCHAR, NOT NULL, CHECK = 'gemini-embedding-2') — frozen to single model
 - `created_at` (TIMESTAMP WITH TIME ZONE)
 
 **Indexes**: chunk_id (UNIQUE), HNSW(embedding) with m=16, ef_construct=200, ef_search=128
 **RLS**: Inherited from chunks → documents
-**FROZEN**: Dimension is 1536 and will not change without Architecture Approval
+**FROZEN**: Dimension is 768 and will not change without Architecture Approval
 
 ---
 
@@ -352,7 +352,7 @@ This schema is **v1.0 Frozen Contract** — changes require explicit approval.
 | Category | Approval Required | Rationale |
 |----------|-------------------|-----------|
 | New tables | Architecture Review | Affects schema design, relationships, RLS |
-| Changes to embeddings.vector(1536) | Architecture Approval | Critical: dimension change breaks all embeddings |
+| Changes to embeddings.vector(768) | Architecture Approval | Critical: dimension change breaks all embeddings |
 | Removal of existing columns | Architecture Approval | Breaks existing code; requires migration plan |
 | Breaking schema changes | Versioned migration plan | Must support old code during transition |
 | Changes to FK constraints | Architecture Review | Affects cascade behavior, data integrity |
@@ -373,7 +373,7 @@ This schema is **v1.0 Frozen Contract** — changes require explicit approval.
 - **Audit Log**: `INSERT-ONLY` table. No updates/deletes allowed (constraint enforced at DB or app level)
 - **LangGraph Checkpoints**: Stored in separate schema via native LangGraph PostgreSQL saver (not in business tables)
 - **All new tables use UUID v7**: Mandatory across platform tables
-- **Embedding dimension frozen at vector(1536)**: Never change to 1024, 3072, or other dimensions without Architecture Approval
+- **Embedding dimension frozen at vector(768)**: Gemini Embedding 2 outputs 768 dimensions. Never change without Architecture Approval.
 - **Embedding model frozen to 'gemini-embedding-2'**: Constraint enforced via CHECK; changing model requires new table + migration
 - **Foreign keys inherit RLS**: documents, document_chunks, embeddings inherit multi-tenant RLS via FK chain to projects
 - **Cascade deletes**: projects → pipelines → pipeline_runs preserves referential integrity on project deletion
