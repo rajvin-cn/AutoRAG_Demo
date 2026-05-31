@@ -1,10 +1,10 @@
 # AutoRAG Architect — Business Requirements Document
 
-**Version**: BRD v1.0 | **Classification**: CONFIDENTIAL
+**Version**: BRD v3.0 | **Classification**: CONFIDENTIAL
 **Project**: AutoRAG Architect v3.0
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Mentor**: Vikas Kumar | **Guide**: Sudhanshu Kumar, Euron Consulting
-**Date**: May 2026 | **Status**: Approved
+**Date**: 31-May-2026 | **Status**: Approved
 
 ---
 
@@ -45,9 +45,11 @@
 | Provide audit-grade compliance trail | PII masked before every LLM call; INSERT-ONLY audit log with 11 event types |
 
 ### Phase 2 — Scale (Sept 2026)
+
 Multi-model support, RBAC + SSO, 1,000 GitHub stars, 2–3 pilot customers.
 
 ### Phase 3 — Enterprise (Dec 2026)
+
 Managed SaaS, 10 paying customers, ₹1.5 Crore ARR.
 
 ---
@@ -175,4 +177,28 @@ Kubernetes, multi-tenant billing, Memory/Router agents, mobile app, public third
 
 ---
 
-*AutoRAG Architect BRD v1.0 — CONFIDENTIAL — © 2026 Euron AI Product Engineering — All Rights Reserved*
+## Glossary of Technical Terms
+
+**Adversarial Q&A**: Test suite of 10 unanswerable questions to verify the AI system does not hallucinate (fabricate answers).
+
+**Blue/Green Deployment**: Strategy where two identical production environments (blue and green) run side-by-side; new versions deploy to the inactive environment; traffic switches to the new version only after health checks pass; enables instant rollback if issues arise.
+
+**ECS Fargate**: AWS serverless container service (no server management required); runs Docker containers with auto-scaling and health checks.
+
+**Faithfulness**: RAGAS metric measuring whether generated answers are grounded in the retrieved documents (0–1 scale; ≥ 0.50 required for deployment).
+
+**LangGraph**: Framework for building deterministic state machines with explicit nodes and conditional routing; enables reproducible AI orchestration.
+
+**PII (Personally Identifiable Information)**: Sensitive data (emails, phone numbers, SSNs, account IDs, etc.) that must be masked before reaching external LLM APIs.
+
+**pgvector**: PostgreSQL extension that adds vector storage and similarity search; used in Supabase Vector for semantic retrieval.
+
+**RAG (Retrieval-Augmented Generation)**: Technique for improving LLM accuracy by providing relevant documents as context before generating answers.
+
+**Supabase**: Managed cloud platform combining PostgreSQL (relational), pgvector (vector store), and Storage (file objects) in one service.
+
+**Unified Score**: Composite quality metric (0–1 scale) combining Recall (0.25), Quality (0.35), Faithfulness (0.25), minus Latency penalty (0.10) and Cost penalty (0.05). Score ≥ 0.85 required for deployment; 0.70–0.84 triggers human approval.
+
+---
+
+*AutoRAG Architect BRD v3.0 — CONFIDENTIAL — © 2026 Euron AI Product Engineering — All Rights Reserved*
