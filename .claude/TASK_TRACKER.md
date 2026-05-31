@@ -18,6 +18,46 @@
 
 ---
 
+## 🏷️ Task Naming Convention & Wave Schedule
+
+### Format
+Tasks use the format: `[Phase]-[Task#]`  
+Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
+
+### Phase Mapping (A-F)
+| Phase | Name | Range | Start Condition |
+|-------|------|-------|---|
+| **A** | Architecture & Design | A-1 to A-6 | ✅ Complete |
+| **B** | Foundation & Governance | B-1 to B-7 | ✅ Complete |
+| **C** | Platform Setup & Team Readiness | C-1 to C-9 | ✅ 90% (blockers: C-8, C-9a, C-9b, C-Final, D-2) |
+| **D** | Core Implementation | D-1 to D-18 | After Phase C gates clear (01-Jun-2026) |
+| **E** | Integration & Testing | E-1 to E-6+ | After Phase D complete |
+| **F** | Production Readiness & Launch | F-1 to F-8+ | After Phase E complete |
+
+### Phase D Breakdown (18 Tasks × 3 Waves)
+**Wave 1 (starts 01-Jun-2026 after C-8✅, C-9✅, D-2✅)**
+- **D-1 to D-6**: Backend API + Database schemas (Teams 1, 5, 7, 10)
+- **D-7 to D-9**: LangGraph orchestration (Team 4)
+- **D-10 to D-14**: Vector DB + Retrieval (Teams 6, 8, 5)
+- **D-15 to D-18**: Evaluation stack (Teams 2, 10)
+
+### Critical Blockers
+| Blocker | Task | Reason | Unblocks |
+|---------|------|--------|----------|
+| **D-2** | Alembic migrations | All schema DDL depends on this | D-3, D-4, D-5, D-6 |
+| **D-7** | LangGraph GraphState | All agent nodes depend on this | D-8, D-9, E-1, E-2 |
+| **D-15** | Unified Score gate | Evaluation and deployment depend | D-16, D-17, D-18 |
+
+### Old → New ID Mapping (Reference)
+(Provided for teams updating old task sheets)
+- P3-1 → D-1 (FastAPI shell)
+- P3-2 → D-2 (Alembic bootstrap)
+- P6-1 → D-7 (LangGraph schema)
+- P5-1 → D-15 (Unified Score)
+- See NAMING_REFERENCE.md (archived) for complete mapping
+
+---
+
 ## 🚦 Status Legend
 
 | Icon | Meaning | Implication |

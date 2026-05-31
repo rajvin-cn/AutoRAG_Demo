@@ -257,8 +257,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 ├── .claude/                ← AI Engineering Operating System (this directory)
 │   ├── CLAUDE.md           ← master governance contract (this file)
 │   ├── PLAN.md             ← 8-phase roadmap + 29-person team assignments
-│   ├── TASK_TRACKER.md     ← unified execution board (Phase A-F, all 25-person tracking)
-│   ├── NAMING_REFERENCE.md ← Phase A-F task naming guide (old P1-P10 → new D-1 mapping)
+│   ├── TASK_TRACKER.md     ← unified execution board (includes task naming convention)
 │   ├── MEMORY.md           ← institutional memory index
 │   ├── adr/                ← 5 Architectural Decision Records
 │   ├── rules/              ← 17 numbered coding rules
