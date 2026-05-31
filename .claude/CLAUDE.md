@@ -178,7 +178,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | `skills/`                   | Reusable task playbooks (one skill per agent/feature)              |
 | `hooks/`                    | Claude Code PostToolUse hooks (lint-on-edit)                       |
 | `scripts/`                  | Utility scripts (post-edit-check)                                  |
-| `PLAN.md`                   | 8-Phase roadmap (Pre-A→Pre-E + Build-A→Build-C) + 29-person specialist matrix |
+| `PLAN.md`                   | 6-Phase roadmap (Phase A–F) + 30-engineer specialist matrix |
 | `MEMORY.md`                 | Operational learnings, recurring issues, institutional memory      |
 
 ### Detailed Specifications

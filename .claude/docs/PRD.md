@@ -48,14 +48,12 @@ RAG systems suffer from manual, iterative tuning across 5 independent technical 
 
 ## Execution Phases
 
-| Phase   | Focus                          | Target Outcome                                  |
-| ------- | ------------------------------ | ----------------------------------------------- |
-| Pre-A   | Governance Stabilization       | v3.0 spec frozen + rules codified              |
-| Pre-B   | Infrastructure Setup           | Supabase + ECS + Redis + GitHub Actions CI      |
-| Pre-C   | Core API + LangGraph Skeleton  | 14 endpoints + 9-agent graph structure          |
-| Pre-D   | RAG Pipeline Integration       | Ingestion → Retrieval → Evaluation flow         |
-| Pre-E   | Observer + Diagnoser + Improver| Auto-improvement loop operational               |
-| Build-A | Evaluator Gate Implementation  | Unified Score >= 0.85 deployment eligibility    |
-| Build-B | Frontend Dashboard             | Configurator wizard + pipeline monitoring       |
-| Build-C | Production Hardening           | Security scanning + blue/green deploy + SLOs    |
+| Phase   | Focus                                        | Target Outcome                                           | Status |
+| ------- | -------------------------------------------- | -------------------------------------------------------- | ------ |
+| **A**   | Core MVP & Evaluation Runtime                | Backend API, Custom PII, 3-layer evaluator (≥0.85)      | ✅     |
+| **B**   | LangGraph Orchestration & Config             | 9-agent state machine, Redis workers, Configurator UI   | ✅     |
+| **C**   | Platform Setup & Team Readiness              | Docker, Supabase, Prometheus/Grafana, API keys, starter | 🟡     |
+| **D**   | Core Implementation — 9-Agent Loop           | Implement 9 agents, vector DB, retrieval, evaluation     | ⏳     |
+| **E**   | Integration & Testing                        | E2E testing, security, performance, UAT                  | ⏳     |
+| **F**   | Production Readiness & Launch                | ECS Fargate, blue/green, monitoring, go-live            | ⏳     |
 
