@@ -1202,5 +1202,5 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 ---
 
 *This README is the first file any new team member reads. It is kept up to date with every project change.*
-*For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md). For complete team assignments see [.claude/memory/team_allocations.md](.claude/../../Users/mpedu/.claude/projects/c--00-AI-Architect-19-AI-Product-Engineering-Batch-2-0-PROJECT-6-AutoRAG-Architect/memory/team_allocations.md).*
+*For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md). For active contributors see [.claude/memory/active_contributors.md](.claude/../../Users/mpedu/.claude/projects/c--00-AI-Architect-19-AI-Product-Engineering-Batch-2-0-PROJECT-6-AutoRAG-Architect/memory/active_contributors.md).*
 *Last updated: 31-May-2026*
