@@ -47,10 +47,9 @@ See [adr-index.md](adr-index.md) for a summary of all decisions.
 | ADR | Decision | Status |
 |-----|----------|--------|
 | [ADR-001](../.claude/adr/001-langgraph.md) | LangGraph as agent orchestration framework | ✅ Accepted |
-| [ADR-002](../.claude/adr/002-qdrant.md) | Supabase Vector (pgvector) replaces Qdrant | ✅ Accepted |
 | [ADR-003](../.claude/adr/003-fargate.md) | AWS ECS Fargate for container hosting | ✅ Accepted |
 | [ADR-004](../.claude/adr/004-unified-score.md) | Unified Score as deployment quality gate | ✅ Accepted |
-| [ADR-005](../.claude/adr/005-supabase.md) | Supabase as unified data platform | ✅ Accepted |
+| [ADR-005](../.claude/adr/005-supabase.md) | Supabase as unified data platform (PostgreSQL + Vector + Storage) | ✅ Accepted |
 
 ---
 

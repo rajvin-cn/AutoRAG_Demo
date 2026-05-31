@@ -19,20 +19,6 @@
 
 ---
 
-## ADR-002 — Supabase Vector (pgvector) Replaces Qdrant
-
-**File**: [.claude/adr/002-qdrant.md](../.claude/adr/002-qdrant.md)
-**Status**: ✅ Accepted
-**Decision**: Use Supabase Vector (pgvector) instead of Qdrant for vector storage.
-**Why**: Eliminates a separate managed service. pgvector runs inside Supabase PostgreSQL — same connection, same auth, same backup strategy. HNSW indexing matches Qdrant performance at this scale.
-**Constraints**:
-- Table naming frozen at `autorag_{pipeline_id}_{version}`
-- HNSW params: `m=16, ef_construct=200, ef_search=128`, Cosine metric
-- Embedding model: Gemini Embedding 2 (768-dim) — only approved model; model change requires a new table
-- Production tables are immutable — never mutate, always create versioned new table
-
----
-
 ## ADR-003 — AWS ECS Fargate for Container Hosting
 
 **File**: [.claude/adr/003-fargate.md](../.claude/adr/003-fargate.md)

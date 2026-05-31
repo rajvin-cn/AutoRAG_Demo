@@ -481,50 +481,44 @@ cp .env.example .env
 Copy-Item .env.example .env
 ```
 
-Open the new `.env` file in any text editor and fill in the values:
+Open the new `.env` file in any text editor and fill in the values. For complete environment variable list see `.env.example`:
 
 ```env
-# ── AI Model Keys ───────────────────────────────────────────────
-# Get your Gemini key from: https://aistudio.google.com/apikey
-GEMINI_API_KEY=paste-your-gemini-key-here
+# ── AI APIs (EURI Unified Gateway) ──────────────────────────────
+# EURI gateway unifies all LLM providers (Gemini, KiMi, Cohere, embeddings, reranking)
+EURI_API_KEY=paste-your-euri-api-key-here
 
-# Get your KiMi key from: https://platform.moonshot.cn
-KIMI_API_KEY=paste-your-kimi-key-here
-
-# Get your Cohere key from: https://dashboard.cohere.com/api-keys
-COHERE_API_KEY=paste-your-cohere-key-here
-
-# ── Supabase (Database + Search + Storage) ──────────────────────
+# ── Supabase (Database + Vector Search + Storage) ────────────────
 # Get these from: supabase.com → your project → Settings → API
 SUPABASE_URL=https://your-project-id.supabase.co
 SUPABASE_KEY=your-anon-public-key-here
 SUPABASE_DB_URL=postgresql://postgres:your-password@db.your-project-id.supabase.co:5432/postgres
 
-# ── Local Database (only for your laptop — uses Docker) ─────────
+# ── Local Database (for your laptop — uses Docker) ───────────────
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/autorag
 
-# ── Cache & Task Queue ───────────────────────────────────────────
+# ── Cache & Task Queue ──────────────────────────────────────────
 REDIS_URL=redis://localhost:6379
 
-# ── Safety Settings ──────────────────────────────────────────────
+# ── Safety Settings ───────────────────────────────────────────────
 PII_MASKING_ENABLED=false       # Set to true in staging and production
 UNIFIED_SCORE_GATE=0.70         # Must be 0.85 in staging and production
 
-# ── Optional (leave blank for local development) ─────────────────
+# ── Notifications (Optional — leave blank for local dev) ─────────
 SENDGRID_API_KEY=
 TWILIO_ACCOUNT_SID=
 TWILIO_AUTH_TOKEN=
 TWILIO_FROM_NUMBER=
-MLFLOW_TRACKING_URI=http://localhost:5000
 ```
 
-> 🔑 **How to get your Supabase values:**
-> 1. Go to [supabase.com](https://supabase.com) and sign in (or create a free account)
-> 2. Create a new project
-> 3. Go to **Project Settings → API**
-> 4. Copy **Project URL** → paste as `SUPABASE_URL`
-> 5. Copy **anon / public** key → paste as `SUPABASE_KEY`
-> 6. Go to **Project Settings → Database** → copy the connection string → paste as `SUPABASE_DB_URL`
+> 🔑 **Getting your keys:**
+> - **EURI_API_KEY**: From your EURI API provider dashboard (unified gateway for Gemini, KiMi, Cohere)
+> - **Supabase values**: Go to [supabase.com](https://supabase.com) → create project → Settings → API tab
+>   - Copy **Project URL** → `SUPABASE_URL`
+>   - Copy **anon key** → `SUPABASE_KEY`
+>   - Database tab → copy connection string → `SUPABASE_DB_URL`
+> 
+> **See `.env.example` for the full list of variables — this is just the essentials.**
 
 ---
 
@@ -1045,7 +1039,7 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 |---------------|-----------|------------------------|
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract — 17 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
 | [.claude/PLAN.md](.claude/PLAN.md) | 8-phase roadmap (Pre-A→Pre-E + Build-A→Build-C), phase goals, 29-person team assignments | At the start of each phase |
-| [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **Unified execution board** — canonical source of truth for all task status, team ownership, phase, and blockers. Replaces the old TASKS.md as of v3.0 | **Every day** — this is where you check your task status |
+| [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 25 team members. Shows Phase (A-F), Task ID (D-1, D-2), Team, Status, Blockers | **Every day** — your task status, phase, and current blockers |
 | [.claude/NAMING_REFERENCE.md](.claude/NAMING_REFERENCE.md) | Task ID mapping reference — converts old P-number format (P3-2) to new Phase-based format (D-2) | When you see old task IDs in documentation or PRs |
 | [.claude/MEMORY.md](.claude/MEMORY.md) | Frozen technical contracts, lessons learned, anti-patterns to avoid | When something feels unclear |
 | [.claude/specs/stack.md](.claude/specs/stack.md) | Complete technology stack with exact versions and rationale | Before adding any new dependency |
@@ -1167,7 +1161,7 @@ make lint       # Run again — fewer errors now
 | **Vikas Kumar** — Mentor | Technical guidance, design reviews, complex debugging |
 | **Team Slack / WhatsApp** | Day-to-day questions, quick clarifications |
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Rules, patterns, forbidden practices, definitions of done |
-| [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | Your current task, acceptance criteria, phase, team, status, blockers (canonical source of truth) |
+| [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **CANONICAL:** Your current task, acceptance criteria, phase (A-F), team, status, blockers |
 | [.claude/NAMING_REFERENCE.md](.claude/NAMING_REFERENCE.md) | Task ID mapping (old P-numbers to new Phase naming) |
 | [.claude/MEMORY.md](.claude/MEMORY.md) | Lessons learned, known issues, frozen decisions |
 
@@ -1175,7 +1169,12 @@ make lint       # Run again — fewer errors now
 
 ## 🏗️ Infrastructure Status
 
-**Note:** Task numbering now uses Phase A-F structure. See [TASK_TRACKER.md](.claude/TASK_TRACKER.md) for current phase and task assignments.
+**Phase Structure (v3.0):**
+- **Phase A-B:** ✅ Complete (Architecture + Governance)
+- **Phase C:** 🟡 In Progress (Platform Setup)
+- **Phase D-F:** ⏳ Queued (Implementation through Launch)
+
+**See [TASK_TRACKER.md](.claude/TASK_TRACKER.md) for your task ID, phase, team, and status.**
 
 | Module | Status | What It Does |
 |--------|--------|-------------|

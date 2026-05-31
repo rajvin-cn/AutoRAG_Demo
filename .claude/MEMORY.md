@@ -152,9 +152,9 @@ Technology decisions and their rationale live in dedicated ADR files:
 | ADR                                              | Decision                                           |
 | ------------------------------------------------ | -------------------------------------------------- |
 | [001-langgraph.md](adr/001-langgraph.md)         | LangGraph over raw task chains for orchestration   |
-| [002-qdrant.md](adr/002-qdrant.md)               | Supabase Vector (pgvector) over managed vector services    |
 | [003-fargate.md](adr/003-fargate.md)             | ECS Fargate over Kubernetes for Phase 1            |
 | [004-unified-score.md](adr/004-unified-score.md) | Weighted Unified Score formula as deployment gate  |
+| [005-supabase.md](adr/005-supabase.md)           | Supabase (PostgreSQL + Vector + Storage) over RDS + Qdrant + S3 (v3.0) |
 
 Add new ADRs to `adr/` when making significant technology or architecture changes.
 

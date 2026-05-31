@@ -961,7 +961,7 @@ chunk_strategy: semantic|hierarchical|late-chunking (optional)
 - **Database Schema**: [DB_SCHEMA.md](DB_SCHEMA.md) — User, Project, Pipeline, Document, PipelineRun schemas
 - **GraphState Contract**: [GRAPH_STATE.md](GRAPH_STATE.md) — Request/response state flow across 9 agents
 - **Architecture**: [ARCHITECTURE.md](ARCHITECTURE.md) — 9-agent orchestration + state transitions
-- **Governance Rules**: [.claude/rules/api-conventions.md](./../rules/api-conventions.md) — 14-endpoint contract
+- **Governance Rules**: [.claude/rules/35-api-contracts.md](./../rules/35-api-contracts.md) — Versioned APIs, typed schemas, X-Trace-ID
 
 ---
 

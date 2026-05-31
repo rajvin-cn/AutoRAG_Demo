@@ -43,7 +43,7 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 
-RUN npm run build
+RUN mkdir -p /app/public && npm run build
 
 
 # ─────────────────────────────────────────────────────────────────────────────

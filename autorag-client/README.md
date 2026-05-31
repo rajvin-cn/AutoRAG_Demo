@@ -1,0 +1,82 @@
+# autorag-client — Next.js 14 Dashboard Frontend
+
+This folder contains the React UI dashboard for AutoRAG — where users configure pipelines, monitor runs, and approve deployments.
+
+## Structure
+
+```
+autorag-client/
+│
+├── app/                     # Next.js 14 App Router (server components by default)
+│   ├── page.tsx             # Home page
+│   ├── layout.tsx           # Root layout (Tailwind, dark mode, providers)
+│   ├── (auth)/              # Authentication routes
+│   └── (dashboard)/         # Main dashboard routes
+│
+├── components/              # Reusable React UI components
+│   ├── configurator/        # 6-step wizard UI
+│   ├── pipeline/            # Pipeline list, status, details
+│   ├── evaluation/          # Eval results, charts
+│   ├── layout/              # Sidebar, header, footer
+│   └── ...
+│
+├── hooks/                   # Custom React hooks
+│   ├── useApi.ts            # API call wrapper with auth + error handling
+│   ├── usePipeline.ts       # Pipeline state management
+│   └── ...
+│
+├── lib/                     # Utilities (API clients, helpers)
+│   ├── api.ts               # Fetch wrapper + type-safe endpoints
+│   ├── auth.ts              # Supabase auth helpers
+│   └── ...
+│
+├── types/                   # Shared TypeScript types
+│   └── index.ts             # Generated from OpenAPI or hand-written
+│
+├── public/                  # Static assets (images, icons, fonts)
+│
+├── .env.example             # Frontend public vars (NEXT_PUBLIC_* only)
+└── package.json             # Dependencies
+```
+
+## Key Files & Folders
+
+| File | Purpose |
+|------|---------|
+| `app/layout.tsx` | Root layout (Tailwind setup, dark mode, providers) |
+| `components/` | All UI components (keep <200 lines each, single responsibility) |
+| `hooks/useApi.ts` | Centralized API calls (handles auth, errors, retries) |
+| `types/index.ts` | TypeScript types for API responses (OpenAPI-generated preferred) |
+| `lib/api.ts` | Fetch wrapper + strongly-typed endpoint URLs |
+
+## Getting Started
+
+1. **Install dependencies**
+   ```bash
+   npm install                           # Install packages
+   cp .env.example .env.local            # Add NEXT_PUBLIC_SUPABASE_ANON_KEY
+   ```
+
+2. **Start dev server**
+   ```bash
+   npm run dev                           # http://localhost:3000
+   ```
+
+3. **Check health**
+   - http://localhost:3000 → should load dashboard
+   - Open DevTools (F12) → check Network tab for API calls
+
+## Key Rules
+
+- **TypeScript strict mode**: All files fully typed, no `any`
+- **Small components**: Keep under 200 lines, focus on single responsibility
+- **Server components first**: Use `app/` routes; client components only when needed (`"use client"`)
+- **No hardcoded URLs**: API endpoints via config (`lib/api.ts`)
+- **Dark mode support**: Tailwind dark mode enabled by default
+
+## Related Docs
+
+- [.claude/CLAUDE.md](./.claude/CLAUDE.md) — Engineering rules
+- [.claude/rules/20-frontend-nextjs.md](./.claude/rules/20-frontend-nextjs.md) — Next.js standards
+- [.claude/rules/25-frontend-ui-design.md](./.claude/rules/25-frontend-ui-design.md) — UI/UX design system
+- [project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) — Team setup

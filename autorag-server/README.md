@@ -1,0 +1,95 @@
+# autorag-server — FastAPI Backend + LangGraph Orchestration
+
+This folder contains the Python backend API and the 9-agent autonomous orchestration loop that powers AutoRAG.
+
+## Structure
+
+```
+autorag-server/
+│
+├── app/
+│   ├── core/                # Configuration, state machine, workflow definition
+│   │   ├── config.py        # Pydantic settings (API keys, DB URLs, feature flags)
+│   │   ├── state.py         # GraphState schema + factory (authoritative source of truth)
+│   │   └── workflow.py      # LangGraph DAG: build_autorag_graph()
+│   │
+│   ├── routes/              # API endpoints (/api/v1/*)
+│   │   ├── configurator.py  # 6-step wizard → YAML
+│   │   ├── ingest.py        # Upload, chunk, PII mask
+│   │   ├── evaluate.py      # Launch 3-layer evaluation
+│   │   └── ...
+│   │
+│   ├── services/            # Business logic (RAG, scoring, LLM)
+│   │   ├── llm_service.py   # Unified LLM provider (Gemini/KiMi/Cohere)
+│   │   ├── rag_service.py   # Retrieval, evaluation, improvement
+│   │   └── ...
+│   │
+│   ├── graph/               # LangGraph nodes (backward-compat shims)
+│   │   └── nodes/           # 9 agent implementations
+│   │       ├── ingestion.py
+│   │       ├── evaluator.py
+│   │       └── ...
+│   │
+│   ├── models/              # Database schemas + DTOs
+│   │   ├── pipeline.py      # Pipeline, run, evaluation results
+│   │   └── ...
+│   │
+│   ├── migrations/          # Alembic — version-controlled DB changes
+│   └── main.py              # FastAPI app entry point
+│
+├── tests/
+│   ├── unit/                # Mocked tests (services, utilities)
+│   └── integration/         # Real Supabase + Supabase Vector
+│
+├── pyproject.toml           # Python dependencies (uv sync)
+├── .env.example             # Required vars (API keys, DB URL, etc.)
+└── .env.dev.example         # Dev-specific defaults
+```
+
+## Key Files & Folders
+
+| File | Purpose |
+|------|---------|
+| `app/core/config.py` | Loads and validates all environment variables (fails fast on startup) |
+| `app/core/state.py` | GraphState ← import this for node implementations (authoritative) |
+| `app/core/workflow.py` | LangGraph graph definition with all 9 nodes and edges |
+| `app/services/llm_service.py` | Unified LLM interface (routes to Gemini, KiMi, Cohere via failover) |
+| `app/routes/` | All 14 REST endpoints that power the dashboard |
+| `migrations/` | Alembic migrations (always paired with `.upgrade()` and `.downgrade()`) |
+| `tests/integration/` | Real Supabase PostgreSQL + pgvector tests (critical for RAG validation) |
+
+## Getting Started
+
+1. **Setup environment**
+   ```bash
+   uv sync                           # Install Python dependencies
+   cp .env.example .env.dev          # Edit with your API keys
+   ```
+
+2. **Start local database & cache**
+   ```bash
+   docker compose up -d              # PostgreSQL + Redis (from repo root)
+   alembic upgrade head              # Apply all migrations
+   ```
+
+3. **Run the API**
+   ```bash
+   uv run uvicorn app.main:app --reload   # http://localhost:8000
+   ```
+
+4. **Check health**
+   - http://localhost:8000/health → should return 200 OK
+
+## Key Rules
+
+- **GraphState is law**: All agent nodes read from and write to GraphState only (no hidden state)
+- **Async everywhere**: All I/O is `async def` (API calls, DB, LangGraph)
+- **PII masking mandatory**: Custom PII Detection & Masking Functions before any LLM call
+- **Unified Score gates deployment**: Score >= 0.85 = autonomous deploy; 0.70–0.84 = HITL; < 0.70 = retry
+
+## Related Docs
+
+- [.claude/CLAUDE.md](./.claude/CLAUDE.md) — Engineering rules (read before coding)
+- [.claude/specs/api-design.md](./.claude/specs/api-design.md) — All 14 endpoints spec
+- [.claude/specs/agents/](./.claude/specs/agents/) — 9-agent interface contracts
+- [project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) — Team setup guide
