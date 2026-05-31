@@ -273,9 +273,8 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 ├── 📁 .claude/                        ← AI ENGINEERING OPERATING SYSTEM
 │   │                                    (AI coding assistants read this before writing any code)
 │   ├── CLAUDE.md                      ← Master rules — 17 coding standards, forbidden patterns
-│   ├── PLAN.md                        ← 7-week roadmap + 29-person team assignments
-│   ├── TASK_TRACKER.md                ← Unified execution board — canonical status for all 30 team members (Phase, Task ID, Team, Status)
-│   ├── NAMING_REFERENCE.md            ← Task ID mapping guide (old P-numbers → new Phase-based format)
+│   ├── PLAN.md                        ← 6-phase roadmap (A-F) + 30-engineer team assignments
+│   ├── TASK_TRACKER.md                ← Unified execution board — canonical status for all 30 team members (Phase, Task ID, Team, Status, Task naming convention)
 │   ├── MEMORY.md                      ← Frozen contracts, lessons learned, anti-patterns
 │   ├── adr/                           ← Architecture Decision Records — WHY we chose each technology
 │   ├── rules/                         ← 17 numbered coding policies (one file each)
@@ -392,8 +391,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 
 ### 📌 Project Files Explained (for beginners)
 
-- **TASK_TRACKER.md**: This is your daily reference. It shows the Phase (A-F), your task ID (like "D-2" for Phase D Task 2), your team, and current status. It's the single source of truth for all 30 team members.
-- **NAMING_REFERENCE.md**: If you see old task IDs in PRs or documentation from earlier phases, check this file to understand the new naming system.
+- **TASK_TRACKER.md**: Your daily reference for Phase (A-F), task ID (e.g., "D-2" = Phase D Task 2), team assignment, and status. Includes task naming convention guide. Single source of truth for all 30 team members.
 - **.claude/memory/**: Institutional memory, team rosters, and operational learnings (team_allocations.md, complete_team_roster_deduplicated.md, MEMORY.md).
 - **.claude/archive/**: Historical files from previous consolidations (TASKS.md.old, etc.) are kept here for 1-2 weeks for reference, then removed.
 
@@ -1031,8 +1029,7 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 |---------------|-----------|------------------------|
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract — 17 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
 | [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap (Phase A–F), phase goals, 30-engineer team assignments | At the start of each phase |
-| [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 30 team members. Shows Phase (A-F), Task ID (D-1, D-2), Team, Status, Blockers | **Every day** — your task status, phase, and current blockers |
-| [.claude/NAMING_REFERENCE.md](.claude/NAMING_REFERENCE.md) | Task ID mapping reference — converts old P-number format (P3-2) to new Phase-based format (D-2) | When you see old task IDs in documentation or PRs |
+| [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 30 team members. Shows Phase (A-F), Task ID (D-1, D-2), Team, Status, Blockers, Task naming convention | **Every day** — your task status, phase, and current blockers |
 | [.claude/MEMORY.md](.claude/MEMORY.md) | Frozen technical contracts, lessons learned, anti-patterns to avoid | When something feels unclear |
 | [.claude/specs/stack.md](.claude/specs/stack.md) | Complete technology stack with exact versions and rationale | Before adding any new dependency |
 | [.claude/specs/database.md](.claude/specs/database.md) | All 9 database table definitions, naming rules, index strategy | Before any database work |
@@ -1153,8 +1150,7 @@ make lint       # Run again — fewer errors now
 | **Vikas Kumar** — Mentor | Technical guidance, design reviews, complex debugging |
 | **Team Slack / WhatsApp** | Day-to-day questions, quick clarifications |
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Rules, patterns, forbidden practices, definitions of done |
-| [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **CANONICAL:** Your current task, acceptance criteria, phase (A-F), team, status, blockers |
-| [.claude/NAMING_REFERENCE.md](.claude/NAMING_REFERENCE.md) | Task ID mapping (old P-numbers to new Phase naming) |
+| [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **CANONICAL:** Your current task, acceptance criteria, phase (A-F), team, status, blockers, task naming convention |
 | [.claude/MEMORY.md](.claude/MEMORY.md) | Lessons learned, known issues, frozen decisions |
 
 ---
