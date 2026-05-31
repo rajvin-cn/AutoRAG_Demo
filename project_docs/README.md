@@ -7,10 +7,9 @@ This folder contains official project documents — Business Requirements, Produ
 ```
 project_docs/
 │
-├── 1_Introduction/          # Introduction materials (require v3.0 refresh)
-│   ├── AutoRAG_Beginner_Deck.pdf   (pending regeneration)
-│   ├── AutoRAG_Vision_Deck.pdf     (pending regeneration)
-│   └── AutoRAG_flow.jpeg           (may need update)
+├── 1_Introduction/          # Introduction materials (v3.0)
+│   ├── Introduction.md             ← Current (consolidated v3.0 markdown)
+│   └── [archived PDFs & JPEG]      (consolidated into Introduction.md)
 │
 ├── 2_BRD/                   # Business Requirements Document (v3.0)
 │   ├── AutoRAG_BRD_v3_0.md  ← Current (markdown)
@@ -43,14 +42,13 @@ project_docs/
 
 ## Status — v3.0 Documentation Complete (31-May-2026)
 
-✅ **All technical specification documents are v3.0 and finalized.**
+✅ **All documents including introduction materials are v3.0 and finalized.**
 
-⏳ **Introduction materials pending regeneration** (non-blocking):
-- `1_Introduction/AutoRAG_Beginner_Deck.pdf` — Requires PowerPoint/Keynote source for v3.0 refresh
-- `1_Introduction/AutoRAG_Vision_Deck.pdf` — Requires PowerPoint/Keynote source for v3.0 refresh  
-- `1_Introduction/AutoRAG_flow.jpeg` — May need v3.0 update if architecture diagrams changed (requires Figma/Miro source)
+**Introduction Materials (Updated 31-May-2026):**
+- `1_Introduction/Introduction.md` — Consolidated v3.0 markdown (consolidated from Beginner_Deck.pdf + Vision_Deck.pdf)
+- v2.2 PDFs archived (no longer needed — all content migrated to Introduction.md)
 
-These are introduction/marketing materials. The core technical specifications (BRD, PRD, Architecture, HLD, LLD) are complete and v3.0-aligned.
+The core technical specifications (BRD, PRD, Architecture, HLD, LLD) plus introduction materials are complete and v3.0-aligned.
 
 ---
 
