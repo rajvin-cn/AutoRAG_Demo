@@ -133,71 +133,65 @@ flowchart TD
 
 ### Execution Phases
 
-The project is structured in **8 phases** across two parallel tracks:
+The project is structured in **6 phases** executed sequentially:
 
-**Track 1: Pre-Execution (Lead Responsibilities) — 5 Phases**
-
-| Phase | Focus | Owner | Status |
+| Phase | Theme | Goals | Status |
 |-------|-------|-------|--------|
-| **Pre-A** | Foundation Stabilization | Mahesh Kumar | ✅ Complete |
-| **Pre-B** | Governance Freeze | Mahesh Kumar | ✅ Complete |
-| **Pre-C** | Shared Infrastructure Setup | Team 1 + Mahesh/Bhavesh | 🚧 In Progress |
-| **Pre-D** | Team Execution Readiness | Mahesh Kumar + Team 10 | 🚧 Partial |
-| **Pre-E** | Technical Readiness Validation | All Teams | 🚧 Partial |
+| **Phase A** | Core MVP & Evaluation Runtime | Backend API shell, Custom PII masking, 3-layer evaluator gate (score ≥ 0.85) | ✅ Complete |
+| **Phase B** | LangGraph Orchestration & Config | 9-agent state machine, Redis workers, Next.js Configurator, Diagnoser/Improver loop | ✅ Complete |
+| **Phase C** | Platform Setup & Team Readiness | Docker environment, Supabase setup, Prometheus/Grafana, API keys, starter kits | 🟡 In Progress (90%) |
+| **Phase D** | Core Implementation — 9-Agent Loop | Implement all 9 agents, vector DB isolation, retrieval pipeline, evaluation metrics | ⏳ Starts 01-Jun-2026 |
+| **Phase E** | Integration & Testing | End-to-end testing, security validation, performance tuning, UAT completion | ⏳ After Phase D |
+| **Phase F** | Production Readiness & Launch | ECS Fargate deployment, blue/green strategy, monitoring/alerts, go-live checklist | ⏳ After Phase E |
 
-**Track 2: Product Build (All 10 Teams) — 3 Phases** *(Start after Pre-Execution)*
-
-| Phase | Focus | Deliverables | Teams Involved |
-|-------|-------|--------------|---|
-| **Build-A** | Core MVP + Evaluation Runtime | Backend API, database schemas, document ingestion, PII masking, 3-layer evaluator gate (score ≥ 0.85) | Teams 1–10 |
-| **Build-B** | LangGraph Orchestration + UI | LangGraph state machine (9-agent control flow), Next.js dashboard, Configurator wizard, Diagnoser & Improver agents | Teams 1–10 |
-| **Build-C** | Production Hardening + Launch | ECS Fargate deployment, Blue/Green ALB rules, observability (Prometheus + Grafana), security hardening, load testing | Teams 1–10 |
-
-> 💡 **Pre-Execution must complete before Product Build begins.** Within each phase, multiple teams work in parallel on different components.
+> 💡 **Sequential execution with parallel team work:** Each phase gates the next. Within a phase, all 10 teams work in parallel on their components. See [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) for detailed task breakdown and team assignments.
 
 ---
 
 ## 4. How It Works — The 9-Agent Loop
 
-The system uses **9 specialised AI agents** — think of them as 9 expert workers, each responsible for one job, passing their work to the next. They form a closed loop that keeps improving over time.
+The system uses **9 specialized AI agents** — think of them as 9 expert workers, each responsible for one specific job, passing their work to the next. They form a **closed improvement loop that never stops**: after a pipeline deploys, they keep watching and improving it automatically.
+
+### 💡 The 9 Agents at a Glance
+
+| Agent | What It Does | Input | Output |
+|-------|------------|-------|--------|
+| 1️⃣ **Ingest** | Reads documents, hides private data, splits into chunks | Raw documents (PDFs, Word, etc.) | Indexed, clean document chunks |
+| 2️⃣ **Rewriter** | Clarifies vague or ambiguous questions | User question | Clearer question |
+| 3️⃣ **Builder** | Converts document text into searchable vector format | Chunks + embeddings | Vector index in Supabase |
+| 4️⃣ **Compressor** | Trims content to fit within the AI's memory limits | Retrieved document chunks | Condensed context |
+| 5️⃣ **Evaluator** | Scores the pipeline's quality (Recall, Faithfulness, Speed) | Generated answer + source documents | Unified Score 0.0–1.0 |
+| 6️⃣ **Observer** | Watches live pipeline performance (latency, cost, quality) | Production traffic | Performance metrics |
+| 7️⃣ **Diagnoser** | Classifies why performance dropped (5 failure types) | Degraded metrics | Root cause category (F-01 to F-05) |
+| 8️⃣ **Improver** | Generates 3+ alternative pipeline configurations to try | Failure diagnosis | New settings to test |
+| 9️⃣ **Deployer** | Deploys approved pipelines to AWS using Blue/Green strategy | Approved pipeline | Live system in production |
+
+### ✅ The Loop in Action
 
 ```
-  📄 Your Documents Come In
-         ↓
-  ┌──────────────┐     ┌─────────────────┐     ┌──────────────┐     ┌──────────────────┐
-  │  1. Ingest   │ →   │  2. Rewriter    │ →   │  3. Builder  │ →   │  4. Compressor   │
-  │              │     │                 │     │              │     │                  │
-  │ Upload docs  │     │ Rewrites vague  │     │ Converts     │     │ Trims content    │
-  │ Hide private │     │ user questions  │     │ docs to      │     │ to fit the AI's  │
-  │ information  │     │ to be clearer   │     │ searchable   │     │ memory limit     │
-  │ Split into   │     │ before search   │     │ format       │     │                  │
-  │ chunks*      │     │                 │     │ (embeddings*)│     │                  │
-  └──────────────┘     └─────────────────┘     └──────────────┘     └──────────────────┘
-                                                                              ↓
-  ┌──────────┐    ┌───────────┐    ┌────────────┐    ┌────────────┐    ┌────────────┐
-  │ 9. Deploy│ ←  │ 8. Improve│ ←  │7. Diagnose │ ←  │6. Observe  │ ←  │5. Evaluate │
-  │          │    │           │    │            │    │            │    │            │
-  │ Blue/    │    │ Generates │    │ Finds the  │    │ Watches    │    │ Scores the │
-  │ Green*   │    │ better    │    │ root cause │    │ live speed │    │ pipeline   │
-  │ deploy   │    │ settings  │    │ of failure │    │ cost and   │    │ for quality│
-  │ to AWS   │    │ to try    │    │ (5 types)  │    │ quality    │    │ accuracy   │
-  └──────────┘    └───────────┘    └────────────┘    └────────────┘    └────────────┘
-                                                                        ✅ Score ≥ 0.85
-                                                                        → proceeds to deploy
-                                                                        🚫 Score < 0.85
-                                                                        → loop continues
+🚀 Start: Score ≥ 0.85
+    ↓
+9. Deployer: "Ship it to production"
+    ↓
+10. Observer: "I'm watching... latency = 1.2s, error rate = 0.1%"
+    ↓
+[If quality drops or errors spike]
+    ↓
+7. Diagnoser: "Root cause = F-02 (Hallucination)"
+    ↓
+8. Improver: "Try these 3 new settings..."
+    ↓
+[Loop back to step 1: test and evaluate the new settings]
+    ↓
+🔄 Repeat until score ≥ 0.85 again
 ```
 
-> 📖 **Glossary for this diagram:**
-> - **Chunks** — Large documents are split into smaller pieces (like paragraphs) so the AI can search them more precisely
-> - **Embeddings** — Text converted into numbers that capture its meaning. Similar sentences get similar numbers, enabling smart search
-> - **Blue/Green deploy** — Running two versions of the app simultaneously; traffic switches to the new one only after it passes quality checks. If something goes wrong, traffic instantly switches back
+### 📖 Key Glossary
 
-**The loop never stops.** After a pipeline is deployed, Agent 6 (Observer) keeps watching it live. If quality drops, Agents 7 and 8 kick in automatically to diagnose and fix it.
-
-### The Configurator (Not an Agent)
-
-Before the loop begins, a user goes through a **6-step setup wizard** (called the Configurator) to tell the system what documents to use and what settings to start with. This is a web form — not an AI agent.
+- **Chunks** — Large documents split into smaller pieces (like paragraphs) so the AI can search them precisely
+- **Embeddings** — Text converted into numbers that capture its meaning (similar sentences → similar numbers → smart search)
+- **Blue/Green deploy** — Two versions of the app run simultaneously; traffic switches to the new one only after quality checks pass. If problems occur, traffic switches back instantly
+- **Unified Score** — A single number (0.0–1.0) that combines Recall (25%) + Quality (35%) + Faithfulness (25%) − Latency Penalty (10%) − Cost Penalty (5%)
 
 [↑ Back to Table of Contents](#-table-of-contents)
 
@@ -876,10 +870,10 @@ The system monitors the live pipeline for **10 minutes** after every deployment 
 
 | Phase | Role |
 |-------|------|
-| **Pre-B** (Governance Freeze) | Establish the 8-stage pipeline contract and branch protection rules |
-| **Build-A, B, C** | Pipeline runs on every commit to validate all changes |
+| **Phase B** (LangGraph Orchestration & Config) | Establish the 8-stage pipeline contract and branch protection rules |
+| **Phases C–F** | Pipeline runs on every commit to validate all changes |
 
-The CI/CD pipeline is **established in Pre-B** but **used throughout all Build phases** to ensure quality.
+The CI/CD pipeline is **established in Phase B** but **used throughout Phases C–F** to ensure quality.
 
 ```
 You push code to GitHub
@@ -1039,7 +1033,7 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 | File or Folder | What It Is | When You Should Read It |
 |---------------|-----------|------------------------|
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract — 17 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
-| [.claude/PLAN.md](.claude/PLAN.md) | 8-phase roadmap (Pre-A→Pre-E + Build-A→Build-C), phase goals, 32-person team assignments | At the start of each phase |
+| [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap (Phase A–F), phase goals, 30-engineer team assignments | At the start of each phase |
 | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 30 team members. Shows Phase (A-F), Task ID (D-1, D-2), Team, Status, Blockers | **Every day** — your task status, phase, and current blockers |
 | [.claude/NAMING_REFERENCE.md](.claude/NAMING_REFERENCE.md) | Task ID mapping reference — converts old P-number format (P3-2) to new Phase-based format (D-2) | When you see old task IDs in documentation or PRs |
 | [.claude/MEMORY.md](.claude/MEMORY.md) | Frozen technical contracts, lessons learned, anti-patterns to avoid | When something feels unclear |
