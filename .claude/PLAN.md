@@ -49,16 +49,19 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 ## 4. Master Phases
 
-| Phase       | Theme                             |
-| ----------- | --------------------------------- |
-| **Phase A** | Core MVP & Evaluation Runtime     |
-| **Phase B** | LangGraph Orchestration & Config  |
-| **Phase C** | Hardening & ECS Production Launch |
+| Phase       | Theme                                    | Status           |
+| ----------- | ---------------------------------------- | ---------------- |
+| **Phase A** | Core MVP & Evaluation Runtime            | ✅ Complete      |
+| **Phase B** | LangGraph Orchestration & Config         | ✅ Complete      |
+| **Phase C** | Platform Setup & Team Readiness          | 🟡 90% (In Prog)  |
+| **Phase D** | Core Implementation — 9-Agent Loop       | ⏳ Not Started    |
+| **Phase E** | Integration & Testing                    | ⏳ Not Started    |
+| **Phase F** | Production Readiness & Launch            | ⏳ Not Started    |
 
 ```
-[Phase A] ──► [Phase B] ──► [Phase C]
-Foundation     Orchestration  Hardening
-& Runtime      & Config       & Launch
+[Phase A] ──► [Phase B] ──► [Phase C] ──► [Phase D] ──► [Phase E] ──► [Phase F]
+Foundation     Orchestration  Hardening    Core Impl   Integration   Go-Live
+& Runtime      & Config       & Setup      & Agents     & Testing     & Scale
 ```
 
 ---
