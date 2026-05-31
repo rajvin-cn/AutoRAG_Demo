@@ -1,6 +1,6 @@
 # AutoRAG Architect — Master AI Engineering Operating Contract
 
-**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 29-May-2026 (IST)
+**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 31-May-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar | **Project Guide**: Sudhanshu Kumar, Euron Consulting
 
@@ -515,10 +515,10 @@ Auto-rollback if within 10-minute canary window:
 
 | Document                                     | Location                                               |
 | -------------------------------------------- | ------------------------------------------------------ |
-| 8-Phase Roadmap                              | [PLAN.md](PLAN.md)                                     |
+| 6-Phase Roadmap (Phase A–F)                  | [PLAN.md](PLAN.md)                                     |
 | Operational Learnings & Institutional Memory | [MEMORY.md](MEMORY.md)                                 |
 | Architectural Decision Records               | [adr/](adr/)                                           |
 | 17 Coding Rules (full detail)                | [rules/coding-standards.md](rules/coding-standards.md) |
-| PRD v3.0                                     | `AutoRAG_PRD_v2_4.docx` (internal)                     |
-| Architecture v1.1                            | `AutoRAG_Architecture_v1_1.docx` (internal)            |
+| PRD v3.0                                     | [project_docs/3_PRD/AutoRAG_PRD_v3_0.md](../project_docs/3_PRD/AutoRAG_PRD_v3_0.md) |
+| Architecture v3.0                            | [project_docs/4_Architecture/AutoRAG_Architecture_v3_0.md](../project_docs/4_Architecture/AutoRAG_Architecture_v3_0.md) |
 | Team Assignments                             | `project_docs/Project_Team_Allocation-1.pdf` (internal) |
