@@ -19,7 +19,7 @@
 10. [GitHub Actions & CI/CD](#section-10--github-actions--cicd)
 11. [Observability & Monitoring](#section-11--observability--monitoring)
 12. [Security Architecture](#section-12--security-architecture)
-13. [Team Workflow (29 Engineers)](#section-13--team-workflow-29-engineers)
+13. [Team Workflow (30 Engineers)](#section-13--team-workflow-30-engineers)
 14. [Common Beginner Mistakes](#section-14--common-beginner-mistakes)
 15. [Recommended Learning Order](#section-15--recommended-learning-order)
 16. [Day 1 Onboarding Checklist](#section-16--day-1-onboarding-checklist)
@@ -126,7 +126,7 @@ flowchart LR
 
 > **The Golden Rule of Enterprise Engineering:** Never write a single line of code before the plan, the requirements, and the design are agreed upon.
 
-Beginners often jump straight to coding. In a professional team of 29 engineers, that leads to chaos — everyone builds different things in different ways, and nothing fits together. Enterprise projects follow a structured document sequence first.
+Beginners often jump straight to coding. In a professional team of 30 engineers, that leads to chaos — everyone builds different things in different ways, and nothing fits together. Enterprise projects follow a structured document sequence first.
 
 ---
 
@@ -311,7 +311,7 @@ CLAUDE.md  >  adr/  >  rules/  >  specs/  >  docs/  >  PRD docx
 | File | Purpose |
 |---|---|
 | `CLAUDE.md` | Master governance contract — the constitution of the project |
-| `PLAN.md` | 7-week phased roadmap + 29-person specialist matrix |
+| `PLAN.md` | 7-week phased roadmap + 30-engineer specialist matrix |
 | `TASK_TRACKER.md` | **Unified execution board** — canonical source of truth for all tasks, team, phase, status |
 | `NAMING_REFERENCE.md` | Task ID mapping — converts old P-numbers to new Phase-based format |
 | `MEMORY.md` | Institutional memory — lessons learned, frozen contracts, recurring issues |
@@ -1199,7 +1199,7 @@ Next.js 14 introduced the **App Router** — a new way to organize pages using t
 ### TypeScript
 **What it is:** JavaScript with types. Instead of `let name = "Alice"`, you write `let name: string = "Alice"`. If you then try to do `name + 5`, TypeScript catches the error before your code even runs.
 
-**Why it matters:** In a 29-engineer team, TypeScript prevents entire categories of bugs that would only appear at runtime. It's like a spell-checker for code — it catches mistakes as you type.
+**Why it matters:** In a 30-engineer team, TypeScript prevents entire categories of bugs that would only appear at runtime. It's like a spell-checker for code — it catches mistakes as you type.
 
 ### Tailwind CSS
 **What it is:** A CSS framework where you style elements by adding small, specific class names directly to your HTML/JSX.
@@ -2091,9 +2091,9 @@ The `payload_hash` stores a hash (SHA-256) of the event data — not the raw dat
 
 ---
 
-# Section 13 — Team Workflow (29 Engineers)
+# Section 13 — Team Workflow (30 Engineers)
 
-## 13.1 How 29 People Work Without Chaos
+## 13.1 How 30 People Work Without Chaos
 
 **The core principle:** Isolation + Integration.
 
@@ -2425,7 +2425,7 @@ End of day:
 |---|---|---|
 | 1 | **Governance-first development** — CLAUDE.md and `.claude/` exist before any code | Prevents architectural drift and ensures AI assistants follow project standards |
 | 2 | **ADRs for every major decision** | Future team members understand WHY, not just WHAT. Prevents revisiting settled debates |
-| 3 | **17 non-negotiable coding rules** | Consistency across 29 engineers. Code looks like it was written by one team |
+| 3 | **17 non-negotiable coding rules** | Consistency across 30 engineers. Code looks like it was written by one team |
 | 4 | **Branch protection on main and testing** | Prevents accidental or unauthorized production deployments |
 | 5 | **Required code review before merge** | Human eyes catch what automated tools miss. Distributes knowledge across the team |
 | 6 | **Immutable Docker image tags (SHA)** | Guarantees reproducible deployments. Rollback is always possible |
