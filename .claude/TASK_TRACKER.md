@@ -36,8 +36,8 @@
 |-------|------|--------|------------|---|
 | **A** | Architecture & Design | ✅ | 100% | — |
 | **B** | Foundation & Governance | ✅ | 100% | — |
-| **C** | Platform Setup & Team Readiness | 🟡 | 90% | 🔴 3 (C-8, C-9, D-2) |
-| **D** | Core Implementation | ⏳ | 0% | Awaits Phase C gates |
+| **C** | Platform Setup & Team Readiness | 🟡 | 90% → 95% after C-8 | 🔴 C-8 (delegated); Then C-9a, C-9b, D-2, C-Final (4 parallel tasks) |
+| **D** | Core Implementation | ⏳ | 0% | Awaits Phase C completion (all blockers ✅) |
 | **E** | Integration & Testing | ⏳ | 0% | Awaits Phase D completion |
 | **F** | Production Readiness & Launch | ⏳ | 0% | Awaits Phase E completion |
 
@@ -90,9 +90,12 @@
 |---------|------|------|------|------|--------|--------|-------------|---|---|
 | C-6 | TASK_TRACKER.md (this file) | Team 10 | Mahesh Kumar, Bhavesh Patel | — | ⏳ | feature/task-tracker | — | C-1 to C-5 | Consolidates TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md |
 | C-7 | Archive old tracking files | Team 10 | Mahesh Kumar, Bhavesh Patel | — | ○ | feature/archive-tracking | — | C-6 | Move to `.claude/archive/` after TASK_TRACKER.md merge |
-| **C-8** | **Generate API keys (Gemini, KiMi, Cohere)** | **Team 10** | **Mahesh Kumar, Bhavesh Patel** | **—** | **🔴 CRITICAL** | **—** | **—** | **—** | **⚠️ BLOCKS PHASE D ENTRY** |
-| **C-9** | **Populate `.env.dev` (frontend + backend)** | **Team 10** | **Mahesh Kumar, Bhavesh Patel** | **—** | **🔴 BLOCKED BY C-8** | **—** | **—** | **C-8** | **⚠️ BLOCKS PHASE D ENTRY** |
-| **D-2** | **Alembic migrations bootstrap + validation** | **Team 1** | **Ashish Singh** | **Wave 1** | **🔴 CRITICAL** | **feature/alembic-bootstrap** | **WAVE1_STARTER_KIT_TEAM1** | **C-1, C-9** | **⚠️ BLOCKS ALL SCHEMA CREATION (in Phase D)** |
+| **C-Doc-Update** | **Update project_docs to v3.0 (PRD, Architecture, HLD, LLD)** | **Team 10** | **Mahesh Kumar, Bhavesh Patel** | **—** | **✅ COMPLETE** | **—** | **—** | **C-1 to C-5** | **All 4 docs migrated to v3.0 markdown with glossaries; project_docs/README.md updated; memory entry created (31-May-2026)** |
+| **C-8** | **Generate EURI_API_KEY + populate autorag-server/.env.dev** | **Team (EURI)** | **Mahesh/Bhavesh delegate** | **—** | **🔴 CRITICAL** | **—** | **—** | **—** | **⚠️ DELEGATED TO TEAM WITH EURI ACCESS. Unblocks C-9a, C-9b, D-2** |
+| **C-9a** | **Verify C-8 completion (API keys + DB URL)** | **Team 10** | **Bhavesh Patel** | **—** | **○ Pending** | **—** | **—** | **C-8** | **Spot-check: EURI_API_KEY present, SUPABASE_DB_URL has password, no old keys** |
+| **C-9b** | **Populate autorag-client/.env.dev (frontend)** | **Team 3** | **Ranjith Kumar V** | **—** | **○ Pending** | **—** | **—** | **C-8, C-9a** | **Copy Supabase URL + anon key from backend .env.dev** |
+| **D-2** | **Test Alembic migrations (upgrade + downgrade)** | **Team 1** | **Ashish Singh** | **Wave 1** | **○ Pending** | **feature/alembic-bootstrap** | **WAVE1_STARTER_KIT_TEAM1** | **C-8, C-9a** | **2x upgrade/downgrade: idempotency check. CRITICAL for Phase D** |
+| **C-Final** | **Create Wave 1 Starter Kits (5 files)** | **Team Leads** | **Mahesh coords** | **—** | **○ Pending** | **—** | **—** | **C-9a, C-9b, D-2** | **Team1, Team2, Team5, Team10, Team6 kits. Parallel execution** |
 
 ---
 
