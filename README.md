@@ -118,7 +118,7 @@ flowchart TD
 
 | Team | Lead(s) | Size | What They Build |
 |------|---------|------|----------------|
-| 🟣 **Team 10** | Mahesh Kumar | 4 | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management |
+| 🟣 **Team 10** | Mahesh Kumar, Bhavesh Patel | 4 | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management |
 | ⬛ **Team 1** | Ashish Singh | 4 | AWS cloud setup — network, containers, security, Redis queue |
 | 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests |
 | 🔵 **Team 3** | Ranjith Kumar V | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) |
