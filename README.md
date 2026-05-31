@@ -118,11 +118,11 @@ flowchart TD
 
 | Team | Lead(s) | Size | What They Build |
 |------|---------|------|----------------|
-| 🟣 **Team 10** | Mahesh Kumar | 3 | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management |
+| 🟣 **Team 10** | Mahesh Kumar | 4 | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management |
 | ⬛ **Team 1** | Ashish Singh | 4 | AWS cloud setup — network, containers, security, Redis queue |
-| 🔵 **Team 4** | Dandothkar Manik Prabhu | 3 | LangGraph flowchart that controls all 9 agents and saves their progress |
-| 🔵 **Team 2** | Selva Jeyaseelan | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests |
+| 🔵 **Team 2** | TBD | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests |
 | 🔵 **Team 3** | Ranjith Kumar V | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) |
+| 🔵 **Team 4** | TBD | 3 | LangGraph flowchart that controls all 9 agents and saves their progress |
 | 🔵 **Team 5** | Vikash Kumar | 4 | Document uploader + Builder agent (indexes docs so they can be searched) |
 | 🔵 **Team 6** | Sohail Sheikh | 4 | Vector search tables + hybrid search pipeline (finds the right document chunks) |
 | 🔵 **Team 7** | Santosh V | 3 | PII detector & masker + document parser (PDF, Word, HTML) |
