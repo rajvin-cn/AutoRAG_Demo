@@ -150,41 +150,48 @@ The project is structured in **6 phases** (A–F) executed sequentially:
 
 ## 4. How It Works — The 9-Agent Loop
 
-The system uses **9 specialised AI agents** — think of them as 9 expert workers, each responsible for one job, passing their work to the next. They form a closed loop that keeps improving over time.
+The system uses **9 specialized AI agents** — think of them as 9 expert workers, each responsible for one specific job, passing their work to the next. They form a **closed improvement loop that never stops**: after a pipeline deploys, they keep watching and improving it automatically.
+
+### 💡 The 9 Agents at a Glance
+
+| Agent | What It Does | Input | Output |
+|-------|------------|-------|--------|
+| 1️⃣ **Ingest** | Reads documents, hides private data, splits into chunks | Raw documents (PDFs, Word, etc.) | Indexed, clean document chunks |
+| 2️⃣ **Rewriter** | Clarifies vague or ambiguous questions | User question | Clearer question |
+| 3️⃣ **Builder** | Converts document text into searchable vector format | Chunks + embeddings | Vector index in Supabase |
+| 4️⃣ **Compressor** | Trims content to fit within the AI's memory limits | Retrieved document chunks | Condensed context |
+| 5️⃣ **Evaluator** | Scores the pipeline's quality (Recall, Faithfulness, Speed) | Generated answer + source documents | Unified Score 0.0–1.0 |
+| 6️⃣ **Observer** | Watches live pipeline performance (latency, cost, quality) | Production traffic | Performance metrics |
+| 7️⃣ **Diagnoser** | Classifies why performance dropped (5 failure types) | Degraded metrics | Root cause category (F-01 to F-05) |
+| 8️⃣ **Improver** | Generates 3+ alternative pipeline configurations to try | Failure diagnosis | New settings to test |
+| 9️⃣ **Deployer** | Deploys approved pipelines to AWS using Blue/Green strategy | Approved pipeline | Live system in production |
+
+### ✅ The Loop in Action
 
 ```
-  📄 Your Documents Come In
-         ↓
-  ┌──────────────┐     ┌─────────────────┐     ┌──────────────┐     ┌──────────────────┐
-  │  1. Ingest   │ →   │  2. Rewriter    │ →   │  3. Builder  │ →   │  4. Compressor   │
-  │              │     │                 │     │              │     │                  │
-  │ Upload docs  │     │ Rewrites vague  │     │ Converts     │     │ Trims content    │
-  │ Hide private │     │ user questions  │     │ docs to      │     │ to fit the AI's  │
-  │ information  │     │ to be clearer   │     │ searchable   │     │ memory limit     │
-  │ Split into   │     │ before search   │     │ format       │     │                  │
-  │ chunks*      │     │                 │     │ (embeddings*)│     │                  │
-  └──────────────┘     └─────────────────┘     └──────────────┘     └──────────────────┘
-                                                                              ↓
-  ┌──────────┐    ┌───────────┐    ┌────────────┐    ┌────────────┐    ┌────────────┐
-  │ 9. Deploy│ ←  │ 8. Improve│ ←  │7. Diagnose │ ←  │6. Observe  │ ←  │5. Evaluate │
-  │          │    │           │    │            │    │            │    │            │
-  │ Blue/    │    │ Generates │    │ Finds the  │    │ Watches    │    │ Scores the │
-  │ Green*   │    │ better    │    │ root cause │    │ live speed │    │ pipeline   │
-  │ deploy   │    │ settings  │    │ of failure │    │ cost and   │    │ for quality│
-  │ to AWS   │    │ to try    │    │ (5 types)  │    │ quality    │    │ accuracy   │
-  └──────────┘    └───────────┘    └────────────┘    └────────────┘    └────────────┘
-                                                                        ✅ Score ≥ 0.85
-                                                                        → proceeds to deploy
-                                                                        🚫 Score < 0.85
-                                                                        → loop continues
+🚀 Start: Score ≥ 0.85
+    ↓
+9. Deployer: "Ship it to production"
+    ↓
+10. Observer: "I'm watching... latency = 1.2s, error rate = 0.1%"
+    ↓
+[If quality drops or errors spike]
+    ↓
+7. Diagnoser: "Root cause = F-02 (Hallucination)"
+    ↓
+8. Improver: "Try these 3 new settings..."
+    ↓
+[Loop back to step 1: test and evaluate the new settings]
+    ↓
+🔄 Repeat until score ≥ 0.85 again
 ```
 
-> 📖 **Glossary for this diagram:**
-> - **Chunks** — Large documents are split into smaller pieces (like paragraphs) so the AI can search them more precisely
-> - **Embeddings** — Text converted into numbers that capture its meaning. Similar sentences get similar numbers, enabling smart search
-> - **Blue/Green deploy** — Running two versions of the app simultaneously; traffic switches to the new one only after it passes quality checks. If something goes wrong, traffic instantly switches back
+### 📖 Key Glossary
 
-**The loop never stops.** After a pipeline is deployed, Agent 6 (Observer) keeps watching it live. If quality drops, Agents 7 and 8 kick in automatically to diagnose and fix it.
+- **Chunks** — Large documents split into smaller pieces (like paragraphs) so the AI can search them precisely
+- **Embeddings** — Text converted into numbers that capture its meaning (similar sentences → similar numbers → smart search)
+- **Blue/Green deploy** — Two versions of the app run simultaneously; traffic switches to the new one only after quality checks pass. If problems occur, traffic switches back instantly
+- **Unified Score** — A single number (0.0–1.0) that combines Recall (25%) + Quality (35%) + Faithfulness (25%) − Latency Penalty (10%) − Cost Penalty (5%)
 
 ### The Configurator (Not an Agent)
 
@@ -818,30 +825,57 @@ The 14 endpoints above (and their response formats) are locked in frozen contrac
 
 ### The Unified Score — How Deployment Decisions Are Made
 
-> 💡 The **Unified Score** is a single number between 0 and 1 that summarises how well a pipeline performs. It is calculated by combining five measurements with different weights. A pipeline must score ≥ 0.85 to be deployed automatically.
+The **Unified Score** is a single number between **0.0 and 1.0** that summarizes how well a pipeline performs. It combines five measurements with these weights:
 
 ```
-Unified Score = (0.25 × Recall@5)
-              + (0.35 × Answer Quality)
-              + (0.25 × Faithfulness)
-              − (0.10 × Latency Penalty)
-              − (0.05 × Cost Penalty)
+Unified Score = (0.25 × Recall)          [Can it find relevant documents?]
+              + (0.35 × Quality)         [Is the answer clear & complete?]
+              + (0.25 × Faithfulness)    [Does it stick to the documents?]
+              − (0.10 × Latency Penalty) [Is it fast enough?]
+              − (0.05 × Cost Penalty)    [Is it cheap enough to run?]
 ```
 
-> 📖 **What each component means:**
-> - **Recall@5** — Out of the top 5 document chunks retrieved, how many were actually relevant? Higher = better
-> - **Answer Quality** — Is the AI's answer clear, complete, and useful? Measured automatically
-> - **Faithfulness** — Does the answer stick strictly to what the documents say? Low faithfulness = the AI is making things up
-> - **Latency Penalty** — Is the response slow? Slow responses reduce the score
-> - **Cost Penalty** — Is each query expensive to run? High cost reduces the score
+### 🎯 What Your Score Means
 
-| Score | What Happens |
-|-------|-------------|
-| **≥ 0.85** | ✅ **Auto-deploy** — Pipeline is automatically promoted to production |
-| **0.70 – 0.84** | ⏳ **Human approval required** — Mahesh / Bhavesh receive a notification via email + WhatsApp and must approve or reject |
-| **< 0.70** | 🚫 **Hard block** — Deployment is stopped; the Diagnoser + Improver loop runs automatically |
+```
+┌─────────────────────────────────────────────────────────────┐
+│ 🟢 Score ≥ 0.85 : AUTO-DEPLOY                              │
+│ Pipeline automatically promoted to production                │
+│ ✅ Fast, accurate, faithful, efficient                      │
+└─────────────────────────────────────────────────────────────┘
 
-> 🔴 **Non-negotiable safety rule:** If the **Faithfulness** score is below 0.5 — meaning the AI is hallucinating (making up information not in the documents) — deployment is **permanently blocked regardless of the total score**. This cannot be overridden by anyone.
+┌─────────────────────────────────────────────────────────────┐
+│ 🟡 Score 0.70 – 0.84 : MANUAL APPROVAL NEEDED              │
+│ Mahesh / Bhavesh receive email + WhatsApp notification      │
+│ They review and click "Approve" or "Reject"                 │
+│ ⏳ Good quality, but not quite production-ready             │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ 🔴 Score < 0.70 : HARD STOP                                │
+│ Deployment is blocked; retrain required                     │
+│ Diagnoser + Improver loop runs automatically                │
+│ ❌ Not safe for production                                  │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### ⚠️ The Hallucination Kill Switch
+
+If **Faithfulness score < 0.5** — meaning the AI is making things up that aren't in your documents — deployment is **permanently blocked**. This overrides everything:
+- Total score can be 0.99, doesn't matter
+- Scores between 0.70–0.84 (normally need approval) become auto-blocked
+- No exceptions, no overrides
+- **Why?** Hallucinating answers destroy user trust more than any other failure
+
+### 📖 What Each Component Means
+
+| Metric | What It Measures | Good ≥ | Example |
+|--------|-----------------|--------|---------|
+| **Recall@5** | Out of top 5 chunks, how many are relevant? | 0.85 | 4.25 / 5 chunks matched the question |
+| **Quality** | Is the answer clear, complete, and useful? | 0.80 | "Yes, here's the process with 3 examples" vs "maybe" |
+| **Faithfulness** | Does the answer stick to the documents? | 0.80 | Answers facts from docs, not inventions |
+| **Latency** | How fast is the response? (measured in seconds) | < 3s | User waits ~2 seconds before getting an answer |
+| **Cost** | How expensive is each query? (measured in $ or tokens) | < $0.10 | Running 1,000 queries = < $100 cost |
 
 ### After Deployment — Automatic Rollback
 
@@ -859,76 +893,97 @@ The system monitors the live pipeline for **10 minutes** after every deployment 
 
 ## 14. CI/CD Pipeline — Automated Quality Control
 
-> 💡 **CI/CD** = Continuous Integration / Continuous Deployment. Every time code is pushed to GitHub, an automated pipeline runs 8 checks in sequence. Code cannot reach production without passing all of them.
+**CI/CD** = Continuous Integration / Continuous Deployment. Every time you push code to GitHub, an automated pipeline runs **8 checks in sequence**. Code only reaches production if it passes all of them. **Total time: ~15 minutes**.
 
-### When This Gets Involved
-
-| Phase | Role |
-|-------|------|
-| **Phase B** (Orchestration) | Establish the 8-stage pipeline contract and branch protection rules |
-| **Phase D, E, F** | Pipeline runs on every commit to validate all changes |
-
-The CI/CD pipeline is **established in Phase B** but **used throughout Phases D–F** to ensure quality.
+### 🔄 The 8-Stage Pipeline
 
 ```
-You push code to GitHub
-        ↓
-┌─────────────────────────────────────────────────────────────────────┐
-│ Stage 1: Lint                                                        │
-│   Ruff (Python) + mypy (Python types) + ESLint (TypeScript)         │
-│   + Prettier (formatting) + TypeScript check                         │
-│   → Must have zero errors to proceed                                 │
-└─────────────────────────────────────────────────────────────────────┘
-        ↓ (must pass)
-┌─────────────────────────────────────────────────────────────────────┐
-│ Stage 2: Unit Tests                                                  │
-│   pytest (backend) + Vitest (frontend)                               │
-│   → Tests individual functions in isolation                          │
-└─────────────────────────────────────────────────────────────────────┘
-        ↓ (must pass)
-┌─────────────────────────────────────────────────────────────────────┐
-│ Stage 3: Integration Tests                                           │
-│   Tests using real Supabase database + real vector search + Redis    │
-│   → Confirms the system works end-to-end, not just in isolation      │
-└─────────────────────────────────────────────────────────────────────┘
-        ↓ (must pass — push to testing/main only)
-┌─────────────────────────────────────────────────────────────────────┐
-│ Stage 4: Docker Build + ECR Push                                     │
-│   Builds backend + frontend Docker images → pushes to AWS ECR        │
-│   → Creates the deployable packaged version of the application       │
-└─────────────────────────────────────────────────────────────────────┘
-        ↓ (testing/main branch only)
-┌─────────────────────────────────────────────────────────────────────┐
-│ Stage 5: Deploy to Staging                                           │
-│   Automated deployment to the staging environment on AWS             │
-└─────────────────────────────────────────────────────────────────────┘
-        ↓
-┌─────────────────────────────────────────────────────────────────────┐
-│ Stage 6: Smoke Test                                                  │
-│   Hits /health endpoint + verifies all 14 API endpoints respond      │
-│   → Confirms staging deployment actually works                       │
-└─────────────────────────────────────────────────────────────────────┘
-        ↓ (must pass)
-┌─────────────────────────────────────────────────────────────────────┐
-│ Stage 7: Manual Approval Gate                                        │
-│   A named reviewer must click "Approve" in GitHub                    │
-│   → Human sign-off before anything reaches production                │
-└─────────────────────────────────────────────────────────────────────┘
-        ↓ (main branch only)
-┌─────────────────────────────────────────────────────────────────────┐
-│ Stage 8: Production Deploy                                           │
-│   Blue/Green deployment to live AWS ECS environment                  │
-│   → 10-minute canary window with auto-rollback watching              │
-└─────────────────────────────────────────────────────────────────────┘
+Step 1: You push to GitHub
+    ↓
+┌────────────────────────────────────────┐
+│ Stage 1: Lint Check (1 min)            │
+│ Checks: Code style, formatting, typos  │
+│ Tools: ruff (Python), ESLint (JS/TS)   │
+│ Fails if: Code doesn't match style     │
+└────────────────────────────────────────┘
+    ↓
+┌────────────────────────────────────────┐
+│ Stages 2-3: Test Suites (3 min)        │
+│ Runs: Unit tests + integration tests   │
+│ With: Real Supabase + Redis instances  │
+│ Fails if: Any test fails               │
+└────────────────────────────────────────┘
+    ↓
+┌────────────────────────────────────────┐
+│ Stage 4: Build Docker Image (3 min)    │
+│ Creates: Container image for AWS       │
+│ Pushes to: AWS ECR (image registry)    │
+│ Fails if: Build breaks                 │
+└────────────────────────────────────────┘
+    ↓
+┌────────────────────────────────────────┐
+│ Stage 5: Deploy to Staging (2 min)     │
+│ Environment: Real AWS, real config     │
+│ Tests: Production-like conditions      │
+│ Fails if: Performance is bad           │
+└────────────────────────────────────────┘
+    ↓
+┌────────────────────────────────────────┐
+│ Stage 6: Smoke Test (1 min)            │
+│ Runs: 5–10 critical user scenarios     │
+│ Checks: Speed < 3s, no errors          │
+│ Fails if: Any scenario breaks          │
+└────────────────────────────────────────┘
+    ↓
+┌────────────────────────────────────────┐
+│ Stage 7: Manual Approval ⏳            │
+│ Waits for: Mahesh or Bhavesh           │
+│ They review: metrics, test results     │
+│ Actions: "Approve" or "Reject"         │
+└────────────────────────────────────────┘
+    ↓
+┌────────────────────────────────────────┐
+│ Stage 8: Deploy to Production (3 min)  │
+│ Method: Blue/Green (two versions)      │
+│ Monitoring: 10-minute "canary window"  │
+│ Auto-rollback if: Error rate > 1%      │
+└────────────────────────────────────────┘
+    ↓
+✅ Your code is live in production!
+   (Deployed via blue/green, auto-rollback enabled)
 ```
 
-**Which branch triggers which stages:**
+### 📊 What Happens at Each Stage
+
+| Stage | Purpose | Time | Failure Reason |
+|-------|---------|------|---|
+| 1️⃣ Lint | Code style check | 1 min | Doesn't match house style |
+| 2️⃣–3️⃣ Tests | Unit + integration | 3 min | Any test fails |
+| 4️⃣ Build | Create container | 3 min | Compilation breaks |
+| 5️⃣ Staging | Production-like test | 2 min | Performance issues |
+| 6️⃣ Smoke | Run critical paths | 1 min | A core feature breaks |
+| 7️⃣ Manual | Human review | ⏳ varies | Reviewer says "reject" |
+| 8️⃣ Production | Live deploy + monitor | 3 min | Error rate spikes / auto-rollback |
+
+### 💡 Key Concepts
+
+**Staging** — A copy of production (real AWS, real databases, real config) used for testing WITHOUT affecting real customers
+
+**ECR** — AWS container image registry where compiled code gets stored (like Docker Hub for your project)
+
+**Smoke Test** — Quick high-level tests that check if the system is obviously broken (fast, catches major issues)
+
+**Blue/Green Deployment** — Two identical versions running side-by-side; traffic switches to the new one only after health checks pass. Enables instant rollback.
+
+**Canary Window** — 10-minute monitoring period after deployment where the system watches for errors. If error rate > 1% or latency spikes, automatic rollback is triggered.
+
+### ⬇️ Which Branches Trigger Which Stages
 
 | Branch | Stages That Run |
-|--------|----------------|
+|--------|-----------------|
 | `development` | Stages 1–3 (lint + unit tests + integration) |
 | `testing` | Stages 1–6 (includes staging deploy + smoke test) |
-| `main` | All 8 stages including production deploy |
+| `main` | All 8 stages (production deployment) |
 
 [↑ Back to Table of Contents](#-table-of-contents)
 
