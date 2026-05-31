@@ -64,7 +64,7 @@ Managed SaaS, 10 paying customers, ₹1.5 Crore ARR.
 | Project Lead | Bhavesh Patel | Sprint planning, team coordination |
 | Project Mentor | Vikas Kumar | Technical guidance, code review |
 | Project Guide | Sudhanshu Kumar (Euron) | Strategic direction |
-| 29-person engineering team | 10 teams | Feature delivery |
+| 30-engineer team | 10 teams | Feature delivery |
 
 ### Target User Personas
 
@@ -136,7 +136,7 @@ Kubernetes, multi-tenant billing, Memory/Router agents, mobile app, public third
 | Constraint | Detail |
 |-----------|--------|
 | Timeline | MVP by 26 June 2026 (7 weeks) |
-| Team | 29 engineers; no external contractors in Phase 1 |
+| Team | 30 engineers; no external contractors in Phase 1 |
 | Infrastructure | ECS Fargate only (no Kubernetes in Phase 1) |
 | Data | No real customer PII in `local` or `dev` environments |
 | Quality gate | Unified Score ≥ 0.85 deployment gate cannot be bypassed by any user or engineer |
@@ -145,7 +145,7 @@ Kubernetes, multi-tenant billing, Memory/Router agents, mobile app, public third
 
 | Risk | Mitigation |
 |------|-----------|
-| Team delivery slippage (29-person first-time team) | 7-week phased plan with phase gates; pre-built boilerplate |
+| Team delivery slippage (30-engineer first-time team) | 7-week phased plan with phase gates; pre-built boilerplate |
 | Unified Score not correlating with human judgment | Golden dataset calibration (≥ 0.85 correlation) required before launch |
 | Supabase pgvector performance at scale | HNSW index + per-pipeline table isolation + Redis cache |
 | PII masking edge cases | Adversarial test suite includes PII edge cases; audit log traceability |
