@@ -112,7 +112,7 @@ flowchart TD
 
 ## 3. Team Responsibilities
 
-> 💡 **32 engineers · 10 teams.** Each team owns one slice of the system. Read your row, find your lead, know your job.
+> 💡 **29 engineers · 10 teams.** Each team owns one slice of the system. Read your row, find your lead, know your job.
 
 ### Who Leads What
 
@@ -283,7 +283,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │   │                                    (AI coding assistants read this before writing any code)
 │   ├── CLAUDE.md                      ← Master rules — 17 coding standards, forbidden patterns
 │   ├── PLAN.md                        ← 7-week roadmap + 29-person team assignments
-│   ├── TASK_TRACKER.md                ← Unified execution board — canonical status for all 32 team members (Phase, Task ID, Team, Status)
+│   ├── TASK_TRACKER.md                ← Unified execution board — canonical status for all 29 team members (Phase, Task ID, Team, Status)
 │   ├── NAMING_REFERENCE.md            ← Task ID mapping guide (old P-numbers → new Phase-based format)
 │   ├── MEMORY.md                      ← Frozen contracts, lessons learned, anti-patterns
 │   ├── adr/                           ← Architecture Decision Records — WHY we chose each technology
@@ -401,7 +401,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 
 ### 📌 Project Files Explained (for beginners)
 
-- **TASK_TRACKER.md**: This is your daily reference. It shows the Phase (A-F), your task ID (like "D-2" for Phase D Task 2), your team, and current status. It's the single source of truth for all 32 team members.
+- **TASK_TRACKER.md**: This is your daily reference. It shows the Phase (A-F), your task ID (like "D-2" for Phase D Task 2), your team, and current status. It's the single source of truth for all 29 team members.
 - **NAMING_REFERENCE.md**: If you see old task IDs in PRs or documentation from earlier phases, check this file to understand the new naming system.
 - **.claude/memory/**: Institutional memory, team rosters, and operational learnings (team_allocations.md, complete_team_roster_deduplicated.md, MEMORY.md).
 - **.claude/archive/**: Historical files from previous consolidations (TASKS.md.old, etc.) are kept here for 1-2 weeks for reference, then removed.
@@ -1040,7 +1040,7 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 |---------------|-----------|------------------------|
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract — 17 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
 | [.claude/PLAN.md](.claude/PLAN.md) | 8-phase roadmap (Pre-A→Pre-E + Build-A→Build-C), phase goals, 32-person team assignments | At the start of each phase |
-| [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 32 team members. Shows Phase (A-F), Task ID (D-1, D-2), Team, Status, Blockers | **Every day** — your task status, phase, and current blockers |
+| [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 29 team members. Shows Phase (A-F), Task ID (D-1, D-2), Team, Status, Blockers | **Every day** — your task status, phase, and current blockers |
 | [.claude/NAMING_REFERENCE.md](.claude/NAMING_REFERENCE.md) | Task ID mapping reference — converts old P-number format (P3-2) to new Phase-based format (D-2) | When you see old task IDs in documentation or PRs |
 | [.claude/MEMORY.md](.claude/MEMORY.md) | Frozen technical contracts, lessons learned, anti-patterns to avoid | When something feels unclear |
 | [.claude/specs/stack.md](.claude/specs/stack.md) | Complete technology stack with exact versions and rationale | Before adding any new dependency |
@@ -1202,5 +1202,5 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 ---
 
 *This README is the first file any new team member reads. It is kept up to date with every project change.*
-*For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md). For active contributors see [.claude/memory/active_contributors.md](.claude/../../Users/mpedu/.claude/projects/c--00-AI-Architect-19-AI-Product-Engineering-Batch-2-0-PROJECT-6-AutoRAG-Architect/memory/active_contributors.md).*
+*For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md). For active contributors see [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md).*
 *Last updated: 31-May-2026*
