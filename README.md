@@ -112,22 +112,22 @@ flowchart TD
 
 ## 3. Team Responsibilities
 
-> 💡 **29 engineers · 10 teams.** Each team owns one slice of the system. Read your row, find your lead, know your job.
+> 💡 **32 engineers · 10 teams.** Each team owns one slice of the system. Read your row, find your lead, know your job.
 
 ### Who Leads What
 
-| Team | Lead(s) | Layer | What They Build |
-|------|---------|-------|----------------|
-| 🟣 **Team 10** | Mahesh Kumar · Bhavesh Patel · Vikas Kumar | **Leadership** | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management |
-| ⬛ **Team 1** | Ashish Singh | **Infrastructure** | AWS cloud setup — network, containers, security, Redis queue |
-| 🔵 **Team 4** | Dandothkar Manik Prabhu | **Orchestration** | LangGraph flowchart that controls all 9 agents and saves their progress |
-| 🔵 **Team 2** | TBD | **Evaluation** | Measures pipeline quality — Unified Score, RAGAS, hallucination tests |
-| 🔵 **Team 3** | TBD | **Agents** | Query Rewriter (clarifies questions) + Improver (finds better settings) |
-| 🔵 **Team 5** | Vikash Kumar | **Ingestion** | Document uploader + Builder agent (indexes docs so they can be searched) |
-| 🔵 **Team 6** | Sohail Sheikh | **Retrieval** | Vector search tables + hybrid search pipeline (finds the right document chunks) |
-| 🔵 **Team 7** | Santosh V | **Safety** | PII detector & masker + document parser (PDF, Word, HTML) |
-| 🔵 **Team 8** | Gopinadh Bapatla | **Processing** | Document splitter + Cohere reranker + Compressor agent |
-| 🟢 **Team 9** | Saurabh Kumar | **Frontend** | Web dashboard, setup wizard, live agent progress charts |
+| Team | Lead(s) | Size | What They Build |
+|------|---------|------|----------------|
+| 🟣 **Team 10** | Mahesh Kumar | 3 | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management |
+| ⬛ **Team 1** | Ashish Singh | 4 | AWS cloud setup — network, containers, security, Redis queue |
+| 🔵 **Team 4** | Dandothkar Manik Prabhu | 3 | LangGraph flowchart that controls all 9 agents and saves their progress |
+| 🔵 **Team 2** | Selva Jeyaseelan | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests |
+| 🔵 **Team 3** | Ranjith Kumar V | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) |
+| 🔵 **Team 5** | Vikash Kumar | 4 | Document uploader + Builder agent (indexes docs so they can be searched) |
+| 🔵 **Team 6** | Sohail Sheikh | 4 | Vector search tables + hybrid search pipeline (finds the right document chunks) |
+| 🔵 **Team 7** | Santosh V | 3 | PII detector & masker + document parser (PDF, Word, HTML) |
+| 🔵 **Team 8** | Gopinadh Bapatla | 2 | Document splitter + Cohere reranker + Compressor agent |
+| 🟢 **Team 9** | Saurabh Kumar | 2 | Web dashboard, setup wizard, live agent progress charts |
 
 ---
 
@@ -283,7 +283,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │   │                                    (AI coding assistants read this before writing any code)
 │   ├── CLAUDE.md                      ← Master rules — 17 coding standards, forbidden patterns
 │   ├── PLAN.md                        ← 7-week roadmap + 29-person team assignments
-│   ├── TASK_TRACKER.md                ← Unified execution board — canonical status for all 25 team members (Phase, Task ID, Team, Status)
+│   ├── TASK_TRACKER.md                ← Unified execution board — canonical status for all 32 team members (Phase, Task ID, Team, Status)
 │   ├── NAMING_REFERENCE.md            ← Task ID mapping guide (old P-numbers → new Phase-based format)
 │   ├── MEMORY.md                      ← Frozen contracts, lessons learned, anti-patterns
 │   ├── adr/                           ← Architecture Decision Records — WHY we chose each technology
@@ -401,8 +401,9 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 
 ### 📌 Project Files Explained (for beginners)
 
-- **TASK_TRACKER.md**: This is your daily reference. It shows the Phase (A-F), your task ID (like "D-2" for Phase D Task 2), your team, and current status. It's the single source of truth for all 25 team members.
+- **TASK_TRACKER.md**: This is your daily reference. It shows the Phase (A-F), your task ID (like "D-2" for Phase D Task 2), your team, and current status. It's the single source of truth for all 32 team members.
 - **NAMING_REFERENCE.md**: If you see old task IDs in PRs or documentation from earlier phases, check this file to understand the new naming system.
+- **.claude/memory/**: Institutional memory, team rosters, and operational learnings (team_allocations.md, complete_team_roster_deduplicated.md, MEMORY.md).
 - **.claude/archive/**: Historical files from previous consolidations (TASKS.md.old, etc.) are kept here for 1-2 weeks for reference, then removed.
 
 > 💡 **Phase Structure**: Phase A-B are ✅ complete (architecture + governance). Phase C is 🟡 in progress (platform setup). Phase D-F (implementation through launch) are queued. Your task number tells you which phase you're in.
@@ -1038,8 +1039,8 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 | File or Folder | What It Is | When You Should Read It |
 |---------------|-----------|------------------------|
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract — 17 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
-| [.claude/PLAN.md](.claude/PLAN.md) | 8-phase roadmap (Pre-A→Pre-E + Build-A→Build-C), phase goals, 29-person team assignments | At the start of each phase |
-| [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 25 team members. Shows Phase (A-F), Task ID (D-1, D-2), Team, Status, Blockers | **Every day** — your task status, phase, and current blockers |
+| [.claude/PLAN.md](.claude/PLAN.md) | 8-phase roadmap (Pre-A→Pre-E + Build-A→Build-C), phase goals, 32-person team assignments | At the start of each phase |
+| [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 32 team members. Shows Phase (A-F), Task ID (D-1, D-2), Team, Status, Blockers | **Every day** — your task status, phase, and current blockers |
 | [.claude/NAMING_REFERENCE.md](.claude/NAMING_REFERENCE.md) | Task ID mapping reference — converts old P-number format (P3-2) to new Phase-based format (D-2) | When you see old task IDs in documentation or PRs |
 | [.claude/MEMORY.md](.claude/MEMORY.md) | Frozen technical contracts, lessons learned, anti-patterns to avoid | When something feels unclear |
 | [.claude/specs/stack.md](.claude/specs/stack.md) | Complete technology stack with exact versions and rationale | Before adding any new dependency |
@@ -1201,5 +1202,5 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 ---
 
 *This README is the first file any new team member reads. It is kept up to date with every project change.*
-*For a full annotated file tree see [project-guides/PROJECT_TREE.md](project-guides/PROJECT_TREE.md). For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md).*
-*Last updated: 29-May-2026*
+*For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md). For complete team assignments see [.claude/memory/team_allocations.md](.claude/../../Users/mpedu/.claude/projects/c--00-AI-Architect-19-AI-Product-Engineering-Batch-2-0-PROJECT-6-AutoRAG-Architect/memory/team_allocations.md).*
+*Last updated: 31-May-2026*
