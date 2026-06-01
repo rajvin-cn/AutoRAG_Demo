@@ -299,8 +299,8 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 ├── 📁 .claude/                        ← AI ENGINEERING OPERATING SYSTEM
 │   │                                    (AI coding assistants read this before writing any code)
 │   ├── CLAUDE.md                      ← Master rules — 17 coding standards, forbidden patterns
-│   ├── PLAN.md                        ← 6-phase roadmap (A-F) + 30-engineer team assignments
-│   ├── TASK_TRACKER.md                ← Unified execution board — canonical status for all 30 team members (Phase, Task ID, Team, Status, Task naming convention)
+│   ├── PLAN.md                        ← 6-phase roadmap (A-F) + 29-engineer team assignments
+│   ├── TASK_TRACKER.md                ← Unified execution board — canonical status for all 29 team members (Phase, Task ID, Team, Status, Task naming format)
 │   ├── MEMORY.md                      ← Frozen contracts, lessons learned, anti-patterns
 │   ├── adr/                           ← Architecture Decision Records — WHY we chose each technology
 │   ├── rules/                         ← 17 numbered coding policies (one file each)

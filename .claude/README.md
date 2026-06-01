@@ -46,9 +46,8 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 │
 ├── CLAUDE.md                # MASTER GOVERNANCE CONTRACT (read first)
 ├── PLAN.md                  # 6-phase roadmap + team assignments
-├── TASK_TRACKER.md          # Unified execution board (25 people)
+├── TASK_TRACKER.md          # Unified execution board (29 people) — includes task naming format
 ├── MEMORY.md                # Institutional learnings & anti-patterns
-├── NAMING_REFERENCE.md      # Task ID mapping (old→new format)
 │
 ├── adr/                     # Architectural Decision Records
 │   ├── 001-langgraph.md     # Why LangGraph for orchestration
