@@ -2,6 +2,22 @@
 
 This folder contains the React UI dashboard for AutoRAG — where users configure pipelines, monitor runs, and approve deployments.
 
+## Who Should Read This?
+
+- **Frontend Engineers** — Building UI components, pages, or hooks
+- **UI/UX Designers** — Understanding the component library and design system
+- **Full-Stack Developers** — Connecting frontend to backend APIs
+- **New Joiners** — Learning the frontend architecture and folder organization
+
+## Quick Start
+
+**I want to...**
+- Run the frontend locally → `npm run dev` (see [project root README](../README.md#step-5--start-autorag-server))
+- Build a new page → Check `app/` structure + [Rule 20: Frontend Next.js](../.claude/rules/20-frontend-nextjs.md)
+- Create a reusable component → Follow patterns in `components/` (check `components/layout/` for examples)
+- Connect to the backend API → Use `lib/api.ts` + `hooks/useApi.ts`
+- Check UI design system → See [Rule 25: Frontend UI Design](../.claude/rules/25-frontend-ui-design.md)
+
 ## Structure
 
 ```

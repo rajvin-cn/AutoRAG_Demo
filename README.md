@@ -37,6 +37,25 @@
 
 ---
 
+## 🚀 Quick Start for New Developers
+
+**You are here if:**
+- You just joined the team and want to understand what AutoRAG does
+- You want to set up the project locally in 5 minutes
+- You're not sure where to start
+
+**One-minute overview:** AutoRAG Architect automatically builds, tests, and deploys AI document search systems using 9 specialized agents working together.
+
+**Get started now:**
+1. Read → [Section 1: What Is This Project?](#1-what-is-this-project) (2 min)
+2. Setup → [Section 7: Before You Start](#7-before-you-start--what-you-need) + [Section 8: Setup Guide](#8-step-by-step-setup-guide) (5 min)
+3. Run → [Section 9: Starting the Project](#9-starting-the-project) (2 min)
+4. Verify → [Section 10: Verify Everything](#10-verify-everything-is-working) (1 min)
+
+**Need help?** See [Section 18: Troubleshooting](#18-troubleshooting-common-problems)
+
+---
+
 ## 1. What Is This Project?
 
 ### The Simple Explanation

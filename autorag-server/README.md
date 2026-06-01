@@ -2,6 +2,22 @@
 
 This folder contains the Python backend API and the 9-agent autonomous orchestration loop that powers AutoRAG.
 
+## Who Should Read This?
+
+- **Backend Engineers** — Implementing API endpoints, services, or database logic
+- **LangGraph Specialists** — Building or modifying the 9-agent orchestration workflow
+- **DevOps/Infrastructure** — Setting up the backend for dev/staging/production
+- **New Joiners** — Understanding the backend architecture and where code lives
+
+## Quick Start
+
+**I want to...**
+- Run the backend locally → `docker compose up` (see [project root README](../README.md#step-3--start-everything-with-docker))
+- Understand the 9-agent loop → Read [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md)
+- Add a new API endpoint → Check [Rules/Rule 10](../.claude/rules/10-backend-fastapi.md) + read `routes/` examples
+- Debug a failing agent → See [.claude/specs/agents/](../.claude/specs/agents/)
+- Run tests → `make test` (from project root)
+
 ## Structure
 
 ```

@@ -1,16 +1,23 @@
-# AutoRAG Architect — Architecture Reference
+# 🏛️ AutoRAG Architect — Architecture Reference
 
-**Version**: v3.0 | **Updated**: 26-May-2026
-**For**: Human architects, leads, and reviewers
+**Version**: v3.0 | **Updated**: 26-May-2026  
+**For**: Human architects, leads, and reviewers  
 **AI agents**: Use `.claude/` directly — that is the authoritative source
 
 > This folder is a **human-readable navigation layer** for architecture docs.
 > All source-of-truth files live in `.claude/` and are not duplicated here.
 > Links below point directly into `.claude/specs/`, `.claude/adr/`, and `.claude/docs/`.
 
+## Who Should Read This?
+
+- **Solutions Architects** — Understanding the system design and technology choices
+- **Team Leads** — Learning infrastructure and deployment strategy
+- **Code Reviewers** — Verifying designs match frozen contracts
+- **New Engineers** — Getting an overview of the system architecture
+
 ---
 
-## 📐 System Design
+## 1. 📐 System Design
 
 | Document | Path | What It Covers |
 |----------|------|----------------|
@@ -24,7 +31,7 @@
 
 ---
 
-## 🤖 9-Agent Interface Contracts
+## 2. 🤖 9-Agent Interface Contracts
 
 | Agent | Spec File | Skill |
 |-------|-----------|-------|
@@ -40,7 +47,7 @@
 
 ---
 
-## 📋 Architectural Decision Records
+## 3. 📋 Architectural Decision Records
 
 See [adr-index.md](adr-index.md) for a summary of all decisions.
 

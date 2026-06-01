@@ -1,13 +1,20 @@
-# AutoRAG Architect — Infrastructure (Terraform)
+# 🏗️ AutoRAG Architect — Infrastructure (Terraform)
 
 **Owner**: Team 10 (DevOps Lead)  
 **Stack**: AWS ECS Fargate + ECR + ALB + WAF + Secrets Manager  
 **Region**: `ap-south-1` (primary)  
 **State**: Remote S3 backend + DynamoDB lock (see `bootstrap/`)
 
+## Who Should Read This?
+
+- **DevOps/Infrastructure Engineers** — Provisioning and managing AWS resources
+- **Team Leads** — Understanding infrastructure cost and dependencies
+- **Backend Engineers** — Deploying services to ECS Fargate
+- **New Joiners** — Learning how the platform runs in production
+
 ---
 
-## Folder Structure
+## 1. Folder Structure
 
 ```
 infra/
@@ -25,18 +32,50 @@ infra/
 
 ---
 
-## Usage
+## 2. Quick Start for New Engineers
+
+**First time?** Follow these steps:
+
+1. **Get AWS credentials** from Team 10 lead
+2. **Install Terraform** v1.5+ → https://www.terraform.io/downloads
+3. **Bootstrap the account** (one-time, leads only):
+   ```bash
+   cd infra/bootstrap
+   terraform init
+   terraform apply
+   ```
+4. **Plan your changes**:
+   ```bash
+   terraform plan -var-file=environments/dev.tfvars
+   ```
+5. **Apply (after approval)**:
+   ```bash
+   terraform apply -var-file=environments/dev.tfvars
+   ```
+
+---
+
+## 3. Deployment Workflow
+
+| Step | Command | Who Can Run | When |
+|------|---------|-------------|------|
+| **1. Validate** | `terraform validate` | Anyone | Before PR |
+| **2. Format** | `terraform fmt -recursive` | Anyone | Before commit |
+| **3. Plan** | `terraform plan -var-file=...` | Anyone | Before merge |
+| **4. Apply** | `terraform apply -var-file=...` | Team Leads only | After manual approval gate |
+
+### Critical Rules
+
+- ⚠️ **NEVER apply from CI** without manual gate approval
+- ⚠️ **NEVER commit** `.tfvars` files (contains secrets!)
+- ✅ **ALWAYS validate** before push
+- ✅ **ALWAYS use immutable tags** for container images
+
+---
+
+## 4. Usage
 
 ```bash
-# 1. Bootstrap (one-time, leads only)
-cd infra/bootstrap && terraform init && terraform apply
-
-# 2. Plan changes
-terraform plan -var-file=environments/dev.tfvars
-
-# 3. Apply (leads only — never apply from CI without Manual Gate approval)
-terraform apply -var-file=environments/dev.tfvars
-
 # Validate before any PR
 terraform fmt && terraform validate
 ```

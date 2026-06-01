@@ -1,12 +1,19 @@
-# AutoRAG Architect — Observability
+# 📊 AutoRAG Architect — Observability
 
-**Owner**: Team 6 (DevOps / Platform)
-**Stack**: Prometheus + Grafana + Sentry + AWS CloudWatch
+**Owner**: Team 6 (DevOps / Platform)  
+**Stack**: Prometheus + Grafana + Sentry + AWS CloudWatch  
 **Status**: v3.0 | **Updated**: 26-May-2026
+
+## Who Should Read This?
+
+- **DevOps / SRE Engineers** — Setting up monitoring, dashboards, and alerts
+- **On-Call Engineers** — Understanding alert thresholds and rollback triggers
+- **Backend Engineers** — Understanding what metrics are tracked and how to instrument code
+- **New Joiners** — Learning how the system is monitored and debugged
 
 ---
 
-## Overview
+## 1. Overview
 
 | Layer   | Tool                          | Purpose                                                          |
 | ------- | ----------------------------- | ---------------------------------------------------------------- |
@@ -18,7 +25,7 @@
 
 ---
 
-## Folder Structure
+## 2. Folder Structure
 
 ```
 observability/
@@ -42,7 +49,7 @@ observability/
 
 ---
 
-## Local Development
+## 3. Local Development
 
 Prometheus and Grafana run automatically via `docker compose up -d`.
 
@@ -63,7 +70,7 @@ The **AutoRAG System Overview** dashboard auto-loads on Grafana first boot — n
 
 ---
 
-## Production Setup (Team 6)
+## 4. Production Setup (Team 6)
 
 1. Copy `prometheus/prometheus.yml.example` → `prometheus/prometheus.yml`
 2. Fill in ECS service discovery endpoints from Terraform outputs
@@ -75,7 +82,7 @@ The **AutoRAG System Overview** dashboard auto-loads on Grafana first boot — n
 
 ---
 
-## Key Alert Thresholds (enforced by Deployer Agent auto-rollback)
+## 5. Key Alert Thresholds (enforced by Deployer Agent auto-rollback)
 
 | Metric                      | Warning     | Critical / Rollback Trigger       |
 | --------------------------- | ----------- | --------------------------------- |

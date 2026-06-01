@@ -1,8 +1,34 @@
-# .claude/ — AI Engineering Operating System
+# 🤖 .claude/ — AI Engineering Operating System
 
 This folder contains AutoRAG's governance, rules, and architectural guidance for AI development.
 
-## Structure
+> **This is where AI coding agents and engineering teams go to find the rules, specifications, and decisions that guide development.**
+
+## 1. Who Should Read This?
+
+- **All Engineers** — Understand the 17 coding standards before starting work
+- **AI Agents** — Read `CLAUDE.md` before generating any code
+- **Team Leads** — Reference `PLAN.md` for roadmap and task assignments
+- **New Joiners** — Start with the "Quick Start" section below
+
+---
+
+## 2. Quick Start (First 10 Minutes)
+
+**Read these in order:**
+
+1. **[CLAUDE.md](CLAUDE.md)** (5 min) — Master contract: rules, definitions of done, forbidden patterns
+2. **[PLAN.md](PLAN.md)** (3 min) — 6-phase roadmap, which phase you're in, team assignments
+3. **[TASK_TRACKER.md](TASK_TRACKER.md)** (2 min) — Find your task ID, acceptance criteria, blockers
+
+**Then reference as needed:**
+- Need to understand a tech choice? → Read `adr/`
+- Need to know how to code something? → Read `rules/` (specific to your area)
+- Need technical deep dive? → Read `specs/`
+
+---
+
+## 3. Folder Structure
 
 ```
 .claude/
@@ -76,29 +102,47 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 └── settings.json            # Claude Code project config
 ```
 
-## Quick Navigation
+## 4. Quick Navigation Guide
 
-| File | Purpose |
-|------|---------|
-| **CLAUDE.md** | Master governance + 17 coding rules (START HERE) |
-| **PLAN.md** | 8-phase roadmap with team + task assignments |
-| **TASK_TRACKER.md** | Who's doing what + status (all 25 people) |
-| **adr/** | Why we chose LangGraph, Supabase, Fargate, etc |
-| **rules/** | 17 mandatory engineering standards (00–99) |
-| **specs/** | Technical deep-dives (frozen contracts) |
-| **docs/** | Human explanations of architecture + agents |
-| **skills/** | Reusable playbooks for common tasks |
+| File | Purpose | Read When |
+|------|---------|-----------|
+| **CLAUDE.md** | Master governance + 17 coding rules | **First thing** - Everything is here |
+| **PLAN.md** | 6-phase roadmap with team + task assignments | Need to know your phase or task |
+| **TASK_TRACKER.md** | Who's doing what + status (all 30 people) | Need to find a task or your team |
+| **adr/** | Why we chose LangGraph, Supabase, Fargate, etc | Question "why this technology?" |
+| **rules/** | 17 mandatory engineering standards (00–99) | Before writing code in your area |
+| **specs/** | Technical deep-dives (frozen contracts) | Need implementation details |
+| **docs/** | Human explanations of architecture + agents | Want to understand how things work |
+| **skills/** | Reusable playbooks for common tasks | Need to do a common engineering task |
 
-## Key Files to Know
+---
 
-1. **CLAUDE.md** — The authoritative contract (read if unsure about anything)
-2. **rules/coding-standards.md** — Quick reference for all 17 rules
-3. **specs/agents/** — Interface contracts for each of the 9 agents
-4. **PLAN.md** — Your task assignments + phase deadlines
+## 5. Key Files to Know
 
-## For AI Assistants
+Start with these:
+- ✅ **CLAUDE.md** — The authoritative contract (read if unsure about anything)
+- ✅ **rules/coding-standards.md** — Quick reference for all 17 rules
+- ✅ **PLAN.md** — Your task assignments + phase deadlines
+- ✅ **TASK_TRACKER.md** — Find your current task ID and acceptance criteria
 
-- **Before coding**: Read `CLAUDE.md` section 6 (AI Agent Operational Instructions)
-- **Before modifying**: Check relevant `rules/` file (e.g., Rule 60 for LangGraph)
-- **For patterns**: See `specs/` for technical source of truth
+Then reference as needed:
+- **specs/agents/** — Interface contracts for each of the 9 agents
+- **adr/** — Understand why we chose each technology
+
+---
+
+## 6. For AI Assistants (Claude Code, GitHub Copilot, etc.)
+
+**Always follow this sequence before touching code:**
+
+1. ✅ **Read CLAUDE.md** section 6 (AI Agent Operational Instructions)
+2. ✅ **Check relevant rules/** file for your tech area:
+   - Adding backend? → Rule 10 (FastAPI)
+   - Adding frontend? → Rule 20 (Next.js) + Rule 25 (UI Design)
+   - Adding database? → Rule 30 (PostgreSQL)
+   - Building agents? → Rule 60 (LangGraph)
+3. ✅ **Read specs/** for technical source of truth
+4. ✅ **Check for forbidden patterns** in CLAUDE.md section 11
+
+**Never ship code without reading CLAUDE.md first.**
 - **For examples**: Review `skills/` for proven techniques
