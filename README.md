@@ -421,6 +421,22 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 - **.claude/memory/**: Institutional memory, team rosters, and operational learnings (team_allocations.md, complete_team_roster_deduplicated.md, MEMORY.md).
 - **.claude/archive/**: Historical files from previous consolidations (TASKS.md.old, etc.) are kept here for 1-2 weeks for reference, then removed.
 
+### 📋 Navigation & Cross-Links
+
+**All major README files now include:**
+- **Table of Contents** (📋) — Quick links to all sections with anchor navigation
+- **Cross-Links to Related Docs** (📚) — Tables showing what to read for different purposes
+
+Start with any README and use the cross-links to navigate between:
+- Root [README.md](README.md) — Project overview and quick start
+- Backend [autorag-server/README.md](autorag-server/README.md) — Python API and agents
+- Frontend [autorag-client/README.md](autorag-client/README.md) — Next.js dashboard
+- Infrastructure [infra/README.md](infra/README.md) — Terraform AWS setup
+- Architecture [architecture/README.md](architecture/README.md) — System design
+- Observability [observability/README.md](observability/README.md) — Monitoring
+- AI Engineering OS [.claude/README.md](.claude/README.md) — Governance
+- Project Tree [project-guides/PROJECT_TREE.md](project-guides/PROJECT_TREE.md) — File-by-file reference
+
 > 💡 **Phase Structure**: Phase A-B are ✅ complete (architecture + governance). Phase C is 🟡 in progress (platform setup). Phase D-F (implementation through launch) are queued. Your task number tells you which phase you're in.
 
 ---
@@ -1276,7 +1292,7 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 | **Infrastructure setup** | [infra/README.md](infra/README.md) | Terraform modules, AWS provisioning, environment config |
 | **System monitoring** | [observability/README.md](observability/README.md) | Prometheus, Grafana, alerts, SLO targets |
 | **Architecture deep dive** | [architecture/README.md](architecture/README.md) | System design, 9-agent loop specs, decision records |
-| **Engineering rules** | [.claude/rules/](. claude/rules/) | 17 numbered coding standards (read by AI agents) |
+| **Engineering rules** | [.claude/rules/](.claude/rules/) | 17 numbered coding standards (read by AI agents) |
 | **Institutional knowledge** | [.claude/MEMORY.md](.claude/MEMORY.md) | Team learnings, anti-patterns, operational decisions |
 
 ---
