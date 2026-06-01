@@ -1,4 +1,4 @@
-# 🗂️ AutoRAG Architect — Complete Project Tree
+﻿# ðŸ—‚ï¸ AutoRAG Architect â€” Complete Project Tree
 
 **Version**: v3.0 | **Updated**: 31-May-2026  
 **Purpose**: Master reference for repository folder structure, file organization, and what each component does
@@ -11,7 +11,7 @@
 
 ---
 
-## 📋 Table of Contents
+## ðŸ“‹ Table of Contents
 
 1. [Root Level Files](#1-root-level-files)
 2. [Core Application Folders](#2-core-application-folders)
@@ -32,22 +32,22 @@ These files control project-wide configuration and setup.
 
 ```
 PROJECT-6-AutoRAG-Architect/
-│
-├── README.md                          ← START HERE (project overview, quick start, team roster)
-├── Makefile                           ← Common commands (make lint, make test, make setup)
-├── docker-compose.yml                 ← Local dev services (PostgreSQL, Redis)
-├── .env.example                       ← Root environment template (all 7 services)
-├── .gitignore                         ← Blocks .env, secrets, build artifacts
-├── .pre-commit-config.yaml            ← Git hooks for lint/format before commit
-├── LICENSE                            ← Project license
-└── CONTRIBUTING.md                    ← How to contribute (if exists)
+â”‚
+â”œâ”€â”€ README.md                          â† START HERE (project overview, quick start, team roster)
+â”œâ”€â”€ Makefile                           â† Common commands (make lint, make test, make setup)
+â”œâ”€â”€ docker-compose.yml                 â† Local dev services (PostgreSQL, Redis)
+â”œâ”€â”€ .env.example                       â† Root environment template (all 7 services)
+â”œâ”€â”€ .gitignore                         â† Blocks .env, secrets, build artifacts
+â”œâ”€â”€ .pre-commit-config.yaml            â† Git hooks for lint/format before commit
+â”œâ”€â”€ LICENSE                            â† Project license
+â””â”€â”€ CONTRIBUTING.md                    â† How to contribute (if exists)
 ```
 
 ### Key Root Files
 
 | File | Purpose | Who Uses |
 |------|---------|----------|
-| **README.md** | Overview, quick start, team structure, tech stack | Everyone — start here |
+| **README.md** | Overview, quick start, team structure, tech stack | Everyone â€” start here |
 | **Makefile** | `make setup`, `make lint`, `make test`, `make sync-check` | All developers |
 | **docker-compose.yml** | PostgreSQL + Redis for local development | Backend + DevOps |
 | **.env.example** | Template for environment variables (never commit real .env) | Everyone |
@@ -60,17 +60,17 @@ PROJECT-6-AutoRAG-Architect/
 The four main application components.
 
 ```
-autorag-server/                       ← FastAPI backend + LangGraph orchestration (Python 3.11)
-autorag-client/                       ← Next.js 14 frontend dashboard (TypeScript)
-vscode-extension/                     ← VS Code extension (TypeScript)
-infra/                                ← Infrastructure as Code (Terraform)
+autorag-server/                       â† FastAPI backend + LangGraph orchestration (Python 3.11)
+autorag-client/                       â† Next.js 14 frontend dashboard (TypeScript)
+vscode-extension/                     â† VS Code extension (TypeScript)
+infra/                                â† Infrastructure as Code (Terraform)
 ```
 
 ### Folder Responsibilities
 
 | Folder | Tech Stack | Team | Purpose |
 |--------|-----------|------|---------|
-| **autorag-server** | Python 3.11, FastAPI, LangGraph | Teams 2–7 | Core API + agent orchestration |
+| **autorag-server** | Python 3.11, FastAPI, LangGraph | Teams 2â€“7 | Core API + agent orchestration |
 | **autorag-client** | Next.js 14, TypeScript, Tailwind | Team 5 | Web dashboard UI |
 | **vscode-extension** | TypeScript, VS Code API | Team 4 | IDE integration |
 | **infra** | Terraform, AWS | Team 1, 10 | Cloud provisioning |
@@ -83,104 +83,104 @@ The Python FastAPI backend with 9-agent LangGraph orchestration.
 
 ```
 autorag-server/
-│
-├── README.md                          ← Backend setup guide, folder structure, quick start
-│
-├── app/
-│   ├── main.py                        ← FastAPI application entry point
-│   │
-│   ├── core/                          ← Configuration, state, workflow definition
-│   │   ├── config.py                  ← Pydantic settings (validates env vars at startup)
-│   │   ├── state.py                   ← GraphState schema (AUTHORITATIVE)
-│   │   └── workflow.py                ← LangGraph DAG definition (build_autorag_graph)
-│   │
-│   ├── routes/                        ← API endpoints (/api/v1/*)
-│   │   ├── configurator.py            ← POST /configurator (6-step wizard)
-│   │   ├── ingest.py                  ← POST /ingest (upload + chunk + PII mask)
-│   │   ├── retrieve.py                ← POST /retrieve (4-stage retrieval)
-│   │   ├── evaluate.py                ← POST /evaluate (Unified Score + RAGAS)
-│   │   ├── deploy.py                  ← POST /deploy (Blue/Green ECS)
-│   │   ├── observe.py                 ← GET /observe (metrics + logs)
-│   │   ├── jobs.py                    ← GET /jobs/{id} (pollable status)
-│   │   └── health.py                  ← GET /health (readiness probes)
-│   │
-│   ├── services/                      ← Business logic (orchestration, RAG, LLM)
-│   │   ├── llm_service.py             ← Unified LLM provider (Gemini/KiMi/Cohere)
-│   │   ├── rag_service.py             ← Retrieval + evaluation pipeline
-│   │   ├── ingestion_service.py       ← Chunking, embedding, vector storage
-│   │   ├── scoring_service.py         ← Unified Score computation
-│   │   └── deployment_service.py      ← ECS Blue/Green promotion
-│   │
-│   ├── graph/                         ← LangGraph nodes (backward-compat shims)
-│   │   ├── state.py                   ← Re-exports from app.core.state
-│   │   └── nodes/                     ← 9 agent implementations
-│   │       ├── 01_ingestion.py
-│   │       ├── 02_query_rewriter.py
-│   │       ├── 03_builder.py
-│   │       ├── 04_compressor.py
-│   │       ├── 05_evaluator.py
-│   │       ├── 06_observer.py
-│   │       ├── 07_diagnoser.py
-│   │       ├── 08_improver.py
-│   │       └── 09_deployer.py
-│   │
-│   ├── models/                        ← Pydantic models (DB schemas + DTOs)
-│   │   ├── pipeline.py                ← Pipeline, run, evaluation configs
-│   │   ├── experiment.py              ← Experiment results, metrics
-│   │   └── audit.py                   ← Audit log entry schemas
-│   │
-│   ├── migrations/                    ← Alembic database migrations
-│   │   ├── versions/                  ← Migration scripts (with upgrade + downgrade)
-│   │   ├── env.py                     ← Alembic runtime configuration
-│   │   └── script.py.mako             ← Migration template
-│   │
-│   ├── guardrails/                    ← 3-layer AI safety pipeline
-│   │   ├── input/                     ← Pre-LLM input validation
-│   │   │   ├── pii_detector.py
-│   │   │   ├── prompt_injection.py
-│   │   │   └── jailbreak_detector.py
-│   │   ├── retrieval/                 ← Post-retrieval validation
-│   │   │   ├── source_validator.py
-│   │   │   └── poisoning_detector.py
-│   │   └── output/                    ← Post-LLM output validation
-│   │       ├── hallucination_scorer.py
-│   │       ├── moderation.py
-│   │       └── citation_validator.py
-│   │
-│   └── utils/                         ← Shared utilities
-│       ├── logging.py                 ← Structured logging setup
-│       ├── tracing.py                 ← X-Trace-ID propagation
-│       └── errors.py                  ← Custom exception types
-│
-├── tests/
-│   ├── unit/                          ← Mocked unit tests (services, utils)
-│   │   ├── test_llm_service.py
-│   │   ├── test_scoring.py
-│   │   └── test_*.py
-│   │
-│   └── integration/                   ← Real Supabase tests (PostgreSQL + Vector)
-│       ├── test_api_endpoints.py
-│       ├── test_graph_execution.py
-│       ├── test_retrieval_pipeline.py
-│       └── test_evaluation_gate.py
-│
-├── pyproject.toml                     ← Python dependencies (uv workspace)
-├── uv.lock                            ← Locked dependency versions (DO NOT EDIT)
-├── .env.example                       ← Backend-specific env vars
-├── .env.dev.example                   ← Dev environment defaults
-├── .env.staging.example               ← Staging environment defaults
-└── .env.prod.example                  ← Production environment (leads only)
+â”‚
+â”œâ”€â”€ README.md                          â† Backend setup guide, folder structure, quick start
+â”‚
+â”œâ”€â”€ app/
+â”‚   â”œâ”€â”€ main.py                        â† FastAPI application entry point
+â”‚   â”‚
+â”‚   â”œâ”€â”€ core/                          â† Configuration, state, workflow definition
+â”‚   â”‚   â”œâ”€â”€ config.py                  â† Pydantic settings (validates env vars at startup)
+â”‚   â”‚   â”œâ”€â”€ state.py                   â† GraphState schema (AUTHORITATIVE)
+â”‚   â”‚   â””â”€â”€ workflow.py                â† LangGraph DAG definition (build_autorag_graph)
+â”‚   â”‚
+â”‚   â”œâ”€â”€ routes/                        â† API endpoints (/api/v1/*)
+â”‚   â”‚   â”œâ”€â”€ configurator.py            â† POST /configurator (6-step wizard)
+â”‚   â”‚   â”œâ”€â”€ ingest.py                  â† POST /ingest (upload + chunk + PII mask)
+â”‚   â”‚   â”œâ”€â”€ retrieve.py                â† POST /retrieve (4-stage retrieval)
+â”‚   â”‚   â”œâ”€â”€ evaluate.py                â† POST /evaluate (Unified Score + RAGAS)
+â”‚   â”‚   â”œâ”€â”€ deploy.py                  â† POST /deploy (Blue/Green ECS)
+â”‚   â”‚   â”œâ”€â”€ observe.py                 â† GET /observe (metrics + logs)
+â”‚   â”‚   â”œâ”€â”€ jobs.py                    â† GET /jobs/{id} (pollable status)
+â”‚   â”‚   â””â”€â”€ health.py                  â† GET /health (readiness probes)
+â”‚   â”‚
+â”‚   â”œâ”€â”€ services/                      â† Business logic (orchestration, RAG, LLM)
+â”‚   â”‚   â”œâ”€â”€ llm_service.py             â† Unified LLM provider (Gemini/KiMi/Cohere)
+â”‚   â”‚   â”œâ”€â”€ rag_service.py             â† Retrieval + evaluation pipeline
+â”‚   â”‚   â”œâ”€â”€ ingestion_service.py       â† Chunking, embedding, vector storage
+â”‚   â”‚   â”œâ”€â”€ scoring_service.py         â† Unified Score computation
+â”‚   â”‚   â””â”€â”€ deployment_service.py      â† ECS Blue/Green promotion
+â”‚   â”‚
+â”‚   â”œâ”€â”€ graph/                         â† LangGraph nodes (backward-compat shims)
+â”‚   â”‚   â”œâ”€â”€ state.py                   â† Re-exports from app.core.state
+â”‚   â”‚   â””â”€â”€ nodes/                     â† 9 agent implementations
+â”‚   â”‚       â”œâ”€â”€ 01_ingestion.py
+â”‚   â”‚       â”œâ”€â”€ 02_query_rewriter.py
+â”‚   â”‚       â”œâ”€â”€ 03_builder.py
+â”‚   â”‚       â”œâ”€â”€ 04_compressor.py
+â”‚   â”‚       â”œâ”€â”€ 05_evaluator.py
+â”‚   â”‚       â”œâ”€â”€ 06_observer.py
+â”‚   â”‚       â”œâ”€â”€ 07_diagnoser.py
+â”‚   â”‚       â”œâ”€â”€ 08_improver.py
+â”‚   â”‚       â””â”€â”€ 09_deployer.py
+â”‚   â”‚
+â”‚   â”œâ”€â”€ models/                        â† Pydantic models (DB schemas + DTOs)
+â”‚   â”‚   â”œâ”€â”€ pipeline.py                â† Pipeline, run, evaluation configs
+â”‚   â”‚   â”œâ”€â”€ experiment.py              â† Experiment results, metrics
+â”‚   â”‚   â””â”€â”€ audit.py                   â† Audit log entry schemas
+â”‚   â”‚
+â”‚   â”œâ”€â”€ migrations/                    â† Alembic database migrations
+â”‚   â”‚   â”œâ”€â”€ versions/                  â† Migration scripts (with upgrade + downgrade)
+â”‚   â”‚   â”œâ”€â”€ env.py                     â† Alembic runtime configuration
+â”‚   â”‚   â””â”€â”€ script.py.mako             â† Migration template
+â”‚   â”‚
+â”‚   â”œâ”€â”€ guardrails/                    â† 3-layer AI safety pipeline
+â”‚   â”‚   â”œâ”€â”€ input/                     â† Pre-LLM input validation
+â”‚   â”‚   â”‚   â”œâ”€â”€ pii_detector.py
+â”‚   â”‚   â”‚   â”œâ”€â”€ prompt_injection.py
+â”‚   â”‚   â”‚   â””â”€â”€ jailbreak_detector.py
+â”‚   â”‚   â”œâ”€â”€ retrieval/                 â† Post-retrieval validation
+â”‚   â”‚   â”‚   â”œâ”€â”€ source_validator.py
+â”‚   â”‚   â”‚   â””â”€â”€ poisoning_detector.py
+â”‚   â”‚   â””â”€â”€ output/                    â† Post-LLM output validation
+â”‚   â”‚       â”œâ”€â”€ hallucination_scorer.py
+â”‚   â”‚       â”œâ”€â”€ moderation.py
+â”‚   â”‚       â””â”€â”€ citation_validator.py
+â”‚   â”‚
+â”‚   â””â”€â”€ utils/                         â† Shared utilities
+â”‚       â”œâ”€â”€ logging.py                 â† Structured logging setup
+â”‚       â”œâ”€â”€ tracing.py                 â† X-Trace-ID propagation
+â”‚       â””â”€â”€ errors.py                  â† Custom exception types
+â”‚
+â”œâ”€â”€ tests/
+â”‚   â”œâ”€â”€ unit/                          â† Mocked unit tests (services, utils)
+â”‚   â”‚   â”œâ”€â”€ test_llm_service.py
+â”‚   â”‚   â”œâ”€â”€ test_scoring.py
+â”‚   â”‚   â””â”€â”€ test_*.py
+â”‚   â”‚
+â”‚   â””â”€â”€ integration/                   â† Real Supabase tests (PostgreSQL + Vector)
+â”‚       â”œâ”€â”€ test_api_endpoints.py
+â”‚       â”œâ”€â”€ test_graph_execution.py
+â”‚       â”œâ”€â”€ test_retrieval_pipeline.py
+â”‚       â””â”€â”€ test_evaluation_gate.py
+â”‚
+â”œâ”€â”€ pyproject.toml                     â† Python dependencies (uv workspace)
+â”œâ”€â”€ uv.lock                            â† Locked dependency versions (DO NOT EDIT)
+â”œâ”€â”€ .env.example                       â† Backend-specific env vars
+â”œâ”€â”€ .env.dev.example                   â† Dev environment defaults
+â”œâ”€â”€ .env.staging.example               â† Staging environment defaults
+â””â”€â”€ .env.prod.example                  â† Production environment (leads only)
 ```
 
 ### Backend Walkthrough by Role
 
 | Role | Start With | Purpose |
 |------|-----------|---------|
-| **New Backend Engineer** | app/main.py → routes/ → services/ | Learn API routes and business logic |
-| **LangGraph Specialist** | app/core/workflow.py → app/graph/nodes/ | Understand orchestration |
-| **Database Engineer** | app/models/ → migrations/ | Schema and migrations |
-| **DevOps** | .env.example → app/core/config.py → tests/integration/ | Configuration and deployment |
-| **Security** | app/guardrails/ → app/utils/logging.py | Input/output validation |
+| **New Backend Engineer** | app/main.py â†’ routes/ â†’ services/ | Learn API routes and business logic |
+| **LangGraph Specialist** | app/core/workflow.py â†’ app/graph/nodes/ | Understand orchestration |
+| **Database Engineer** | app/models/ â†’ migrations/ | Schema and migrations |
+| **DevOps** | .env.example â†’ app/core/config.py â†’ tests/integration/ | Configuration and deployment |
+| **Security** | app/guardrails/ â†’ app/utils/logging.py | Input/output validation |
 
 ---
 
@@ -190,119 +190,119 @@ The Next.js 14 dashboard where users configure and monitor pipelines.
 
 ```
 autorag-client/
-│
-├── README.md                          ← Frontend setup, component structure, quick start
-│
-├── app/                               ← Next.js 14 App Router (server components by default)
-│   ├── layout.tsx                     ← Root layout (Tailwind, dark mode, providers)
-│   ├── page.tsx                       ← Home page
-│   │
-│   ├── (auth)/                        ← Authentication routes
-│   │   ├── login/page.tsx
-│   │   ├── signup/page.tsx
-│   │   └── layout.tsx
-│   │
-│   └── (dashboard)/                   ← Main dashboard routes
-│       ├── pipelines/
-│       │   ├── page.tsx               ← Pipeline list
-│       │   ├── [id]/page.tsx          ← Pipeline detail + control
-│       │   └── create/page.tsx        ← New pipeline wizard
-│       │
-│       ├── experiments/page.tsx       ← Experiment history
-│       ├── evaluate/page.tsx          ← Evaluation results + charts
-│       ├── deploy/page.tsx            ← Deployment status
-│       └── settings/page.tsx          ← User preferences
-│
-├── components/                        ← Reusable React components (<200 lines each)
-│   ├── configurator/                  ← 6-step wizard UI
-│   │   ├── Step1_Upload.tsx
-│   │   ├── Step2_Chunking.tsx
-│   │   ├── Step3_Retrieval.tsx
-│   │   ├── Step4_Generation.tsx
-│   │   ├── Step5_Evaluation.tsx
-│   │   └── Step6_Deploy.tsx
-│   │
-│   ├── pipeline/                      ← Pipeline-related components
-│   │   ├── PipelineCard.tsx
-│   │   ├── PipelineStatus.tsx
-│   │   ├── PipelineMetrics.tsx
-│   │   └── PipelineDetail.tsx
-│   │
-│   ├── evaluation/                    ← Evaluation display
-│   │   ├── EvaluationChart.tsx
-│   │   ├── ScoreGauge.tsx
-│   │   └── MetricsTable.tsx
-│   │
-│   ├── layout/                        ← Page structure
-│   │   ├── Sidebar.tsx
-│   │   ├── Header.tsx
-│   │   ├── Footer.tsx
-│   │   └── Navigation.tsx
-│   │
-│   └── common/                        ← Reusable UI primitives
-│       ├── Button.tsx
-│       ├── Card.tsx
-│       ├── Modal.tsx
-│       ├── Loading.tsx
-│       ├── Error.tsx
-│       └── Spinner.tsx
-│
-├── hooks/                             ← Custom React hooks
-│   ├── useApi.ts                      ← API call wrapper (auth + error + retry)
-│   ├── usePipeline.ts                 ← Pipeline state management
-│   ├── useExperiments.ts              ← Experiments queries
-│   ├── useEvaluation.ts               ← Evaluation polling
-│   ├── useAuth.ts                     ← Authentication state
-│   └── useTheme.ts                    ← Dark mode toggle
-│
-├── lib/                               ← Utilities and helpers
-│   ├── api.ts                         ← Typed fetch wrapper + endpoints
-│   ├── auth.ts                        ← Supabase auth helpers
-│   ├── constants.ts                   ← App-wide constants
-│   ├── types.ts                       ← Shared TypeScript types
-│   └── utils.ts                       ← Helper functions (format, validate, etc.)
-│
-├── types/                             ← TypeScript type definitions
-│   ├── index.ts                       ← Generated from OpenAPI or hand-written
-│   ├── api.ts                         ← API request/response types
-│   └── domain.ts                      ← Business domain types
-│
-├── public/                            ← Static assets
-│   ├── images/
-│   ├── icons/
-│   └── fonts/
-│
-├── styles/                            ← Global CSS (if any)
-│   └── globals.css
-│
-├── .env.example                       ← Frontend public vars (NEXT_PUBLIC_* only)
-├── .env.dev.example                   ← Dev environment
-├── .env.staging.example               ← Staging environment
-├── .env.prod.example                  ← Production environment
-│
-├── package.json                       ← Dependencies + scripts
-├── tsconfig.json                      ← TypeScript configuration
-├── tailwind.config.js                 ← Tailwind CSS configuration
-├── next.config.js                     ← Next.js configuration
-│
-└── tests/                             ← Component and E2E tests
-    ├── unit/                          ← Vitest unit tests
-    │   ├── useApi.test.ts
-    │   └── *.test.ts
-    └── e2e/                           ← Playwright E2E tests
-        ├── configurator.spec.ts
-        ├── pipeline.spec.ts
-        └── deployment.spec.ts
+â”‚
+â”œâ”€â”€ README.md                          â† Frontend setup, component structure, quick start
+â”‚
+â”œâ”€â”€ app/                               â† Next.js 14 App Router (server components by default)
+â”‚   â”œâ”€â”€ layout.tsx                     â† Root layout (Tailwind, dark mode, providers)
+â”‚   â”œâ”€â”€ page.tsx                       â† Home page
+â”‚   â”‚
+â”‚   â”œâ”€â”€ (auth)/                        â† Authentication routes
+â”‚   â”‚   â”œâ”€â”€ login/page.tsx
+â”‚   â”‚   â”œâ”€â”€ signup/page.tsx
+â”‚   â”‚   â””â”€â”€ layout.tsx
+â”‚   â”‚
+â”‚   â””â”€â”€ (dashboard)/                   â† Main dashboard routes
+â”‚       â”œâ”€â”€ pipelines/
+â”‚       â”‚   â”œâ”€â”€ page.tsx               â† Pipeline list
+â”‚       â”‚   â”œâ”€â”€ [id]/page.tsx          â† Pipeline detail + control
+â”‚       â”‚   â””â”€â”€ create/page.tsx        â† New pipeline wizard
+â”‚       â”‚
+â”‚       â”œâ”€â”€ experiments/page.tsx       â† Experiment history
+â”‚       â”œâ”€â”€ evaluate/page.tsx          â† Evaluation results + charts
+â”‚       â”œâ”€â”€ deploy/page.tsx            â† Deployment status
+â”‚       â””â”€â”€ settings/page.tsx          â† User preferences
+â”‚
+â”œâ”€â”€ components/                        â† Reusable React components (<200 lines each)
+â”‚   â”œâ”€â”€ configurator/                  â† 6-step wizard UI
+â”‚   â”‚   â”œâ”€â”€ Step1_Upload.tsx
+â”‚   â”‚   â”œâ”€â”€ Step2_Chunking.tsx
+â”‚   â”‚   â”œâ”€â”€ Step3_Retrieval.tsx
+â”‚   â”‚   â”œâ”€â”€ Step4_Generation.tsx
+â”‚   â”‚   â”œâ”€â”€ Step5_Evaluation.tsx
+â”‚   â”‚   â””â”€â”€ Step6_Deploy.tsx
+â”‚   â”‚
+â”‚   â”œâ”€â”€ pipeline/                      â† Pipeline-related components
+â”‚   â”‚   â”œâ”€â”€ PipelineCard.tsx
+â”‚   â”‚   â”œâ”€â”€ PipelineStatus.tsx
+â”‚   â”‚   â”œâ”€â”€ PipelineMetrics.tsx
+â”‚   â”‚   â””â”€â”€ PipelineDetail.tsx
+â”‚   â”‚
+â”‚   â”œâ”€â”€ evaluation/                    â† Evaluation display
+â”‚   â”‚   â”œâ”€â”€ EvaluationChart.tsx
+â”‚   â”‚   â”œâ”€â”€ ScoreGauge.tsx
+â”‚   â”‚   â””â”€â”€ MetricsTable.tsx
+â”‚   â”‚
+â”‚   â”œâ”€â”€ layout/                        â† Page structure
+â”‚   â”‚   â”œâ”€â”€ Sidebar.tsx
+â”‚   â”‚   â”œâ”€â”€ Header.tsx
+â”‚   â”‚   â”œâ”€â”€ Footer.tsx
+â”‚   â”‚   â””â”€â”€ Navigation.tsx
+â”‚   â”‚
+â”‚   â””â”€â”€ common/                        â† Reusable UI primitives
+â”‚       â”œâ”€â”€ Button.tsx
+â”‚       â”œâ”€â”€ Card.tsx
+â”‚       â”œâ”€â”€ Modal.tsx
+â”‚       â”œâ”€â”€ Loading.tsx
+â”‚       â”œâ”€â”€ Error.tsx
+â”‚       â””â”€â”€ Spinner.tsx
+â”‚
+â”œâ”€â”€ hooks/                             â† Custom React hooks
+â”‚   â”œâ”€â”€ useApi.ts                      â† API call wrapper (auth + error + retry)
+â”‚   â”œâ”€â”€ usePipeline.ts                 â† Pipeline state management
+â”‚   â”œâ”€â”€ useExperiments.ts              â† Experiments queries
+â”‚   â”œâ”€â”€ useEvaluation.ts               â† Evaluation polling
+â”‚   â”œâ”€â”€ useAuth.ts                     â† Authentication state
+â”‚   â””â”€â”€ useTheme.ts                    â† Dark mode toggle
+â”‚
+â”œâ”€â”€ lib/                               â† Utilities and helpers
+â”‚   â”œâ”€â”€ api.ts                         â† Typed fetch wrapper + endpoints
+â”‚   â”œâ”€â”€ auth.ts                        â† Supabase auth helpers
+â”‚   â”œâ”€â”€ constants.ts                   â† App-wide constants
+â”‚   â”œâ”€â”€ types.ts                       â† Shared TypeScript types
+â”‚   â””â”€â”€ utils.ts                       â† Helper functions (format, validate, etc.)
+â”‚
+â”œâ”€â”€ types/                             â† TypeScript type definitions
+â”‚   â”œâ”€â”€ index.ts                       â† Generated from OpenAPI or hand-written
+â”‚   â”œâ”€â”€ api.ts                         â† API request/response types
+â”‚   â””â”€â”€ domain.ts                      â† Business domain types
+â”‚
+â”œâ”€â”€ public/                            â† Static assets
+â”‚   â”œâ”€â”€ images/
+â”‚   â”œâ”€â”€ icons/
+â”‚   â””â”€â”€ fonts/
+â”‚
+â”œâ”€â”€ styles/                            â† Global CSS (if any)
+â”‚   â””â”€â”€ globals.css
+â”‚
+â”œâ”€â”€ .env.example                       â† Frontend public vars (NEXT_PUBLIC_* only)
+â”œâ”€â”€ .env.dev.example                   â† Dev environment
+â”œâ”€â”€ .env.staging.example               â† Staging environment
+â”œâ”€â”€ .env.prod.example                  â† Production environment
+â”‚
+â”œâ”€â”€ package.json                       â† Dependencies + scripts
+â”œâ”€â”€ tsconfig.json                      â† TypeScript configuration
+â”œâ”€â”€ tailwind.config.js                 â† Tailwind CSS configuration
+â”œâ”€â”€ next.config.js                     â† Next.js configuration
+â”‚
+â””â”€â”€ tests/                             â† Component and E2E tests
+    â”œâ”€â”€ unit/                          â† Vitest unit tests
+    â”‚   â”œâ”€â”€ useApi.test.ts
+    â”‚   â””â”€â”€ *.test.ts
+    â””â”€â”€ e2e/                           â† Playwright E2E tests
+        â”œâ”€â”€ configurator.spec.ts
+        â”œâ”€â”€ pipeline.spec.ts
+        â””â”€â”€ deployment.spec.ts
 ```
 
 ### Frontend Walkthrough by Role
 
 | Role | Start With | Purpose |
 |------|-----------|---------|
-| **New Frontend Engineer** | app/layout.tsx → app/(dashboard)/ → components/ | Learn page structure and components |
-| **UI/UX Designer** | components/ → lib/constants.ts + types/ | Component library and design tokens |
-| **Full-Stack Developer** | hooks/useApi.ts → lib/api.ts → pages | API integration patterns |
-| **DevOps** | .env.example → next.config.js → package.json | Deployment configuration |
+| **New Frontend Engineer** | app/layout.tsx â†’ app/(dashboard)/ â†’ components/ | Learn page structure and components |
+| **UI/UX Designer** | components/ â†’ lib/constants.ts + types/ | Component library and design tokens |
+| **Full-Stack Developer** | hooks/useApi.ts â†’ lib/api.ts â†’ pages | API integration patterns |
+| **DevOps** | .env.example â†’ next.config.js â†’ package.json | Deployment configuration |
 
 ---
 
@@ -312,70 +312,70 @@ Terraform code for AWS provisioning and management.
 
 ```
 infra/
-│
-├── README.md                          ← Infrastructure setup, quick start, deployment
-│
-├── bootstrap/                         ← One-time account setup
-│   ├── main.tf                        ← S3 state bucket + DynamoDB lock table
-│   ├── variables.tf                   ← Input variables
-│   ├── outputs.tf                     ← Outputs (state bucket name)
-│   └── terraform.tfvars.example       ← AWS account details
-│
-├── modules/                           ← Reusable Terraform modules
-│   │
-│   ├── vpc/                           ← Virtual Private Cloud (network isolation)
-│   │   ├── main.tf
-│   │   ├── variables.tf
-│   │   ├── outputs.tf
-│   │   └── subnets.tf
-│   │
-│   ├── ecs_fargate/                   ← ECS cluster + task definitions
-│   │   ├── main.tf                    ← Cluster + services
-│   │   ├── task_definitions.tf        ← Task definitions for API + workers
-│   │   ├── autoscaling.tf             ← CPU/memory-based scaling
-│   │   ├── variables.tf
-│   │   └── outputs.tf
-│   │
-│   ├── ecr/                           ← Elastic Container Registry (image storage)
-│   │   ├── main.tf                    ← ECR repositories
-│   │   ├── variables.tf
-│   │   └── outputs.tf
-│   │
-│   ├── alb/                           ← Application Load Balancer
-│   │   ├── main.tf                    ← ALB + listeners
-│   │   ├── security_groups.tf         ← Ingress/egress rules
-│   │   ├── https.tf                   ← HTTPS listener + certificates
-│   │   ├── variables.tf
-│   │   └── outputs.tf
-│   │
-│   ├── iam_core/                      ← Identity & Access Management
-│   │   ├── task_execution_role.tf     ← ECS task execution permissions
-│   │   ├── task_role.tf               ← Service-level permissions (S3, Secrets, etc.)
-│   │   ├── variables.tf
-│   │   └── outputs.tf
-│   │
-│   ├── rds/                           ← ⚠️ Legacy stub (replaced by Supabase)
-│   └── s3_buckets/                    ← ⚠️ Legacy stub (replaced by Supabase Storage)
-│
-├── environments/                      ← Per-environment configuration
-│   ├── dev.tfvars.example             ← Fill and rename to dev.tfvars (NEVER commit)
-│   ├── staging.tfvars.example         ← Staging configuration
-│   └── prod.tfvars.example            ← Production configuration (leads only)
-│
-├── main.tf                            ← Terraform root module (provider + backend)
-├── variables.tf                       ← Root input variables
-├── outputs.tf                         ← Root outputs
-├── terraform.tf                       ← Terraform version + required providers
-└── .gitignore                         ← Blocks *.tfvars (secrets!)
+â”‚
+â”œâ”€â”€ README.md                          â† Infrastructure setup, quick start, deployment
+â”‚
+â”œâ”€â”€ bootstrap/                         â† One-time account setup
+â”‚   â”œâ”€â”€ main.tf                        â† S3 state bucket + DynamoDB lock table
+â”‚   â”œâ”€â”€ variables.tf                   â† Input variables
+â”‚   â”œâ”€â”€ outputs.tf                     â† Outputs (state bucket name)
+â”‚   â””â”€â”€ terraform.tfvars.example       â† AWS account details
+â”‚
+â”œâ”€â”€ modules/                           â† Reusable Terraform modules
+â”‚   â”‚
+â”‚   â”œâ”€â”€ vpc/                           â† Virtual Private Cloud (network isolation)
+â”‚   â”‚   â”œâ”€â”€ main.tf
+â”‚   â”‚   â”œâ”€â”€ variables.tf
+â”‚   â”‚   â”œâ”€â”€ outputs.tf
+â”‚   â”‚   â””â”€â”€ subnets.tf
+â”‚   â”‚
+â”‚   â”œâ”€â”€ ecs_fargate/                   â† ECS cluster + task definitions
+â”‚   â”‚   â”œâ”€â”€ main.tf                    â† Cluster + services
+â”‚   â”‚   â”œâ”€â”€ task_definitions.tf        â† Task definitions for API + workers
+â”‚   â”‚   â”œâ”€â”€ autoscaling.tf             â† CPU/memory-based scaling
+â”‚   â”‚   â”œâ”€â”€ variables.tf
+â”‚   â”‚   â””â”€â”€ outputs.tf
+â”‚   â”‚
+â”‚   â”œâ”€â”€ ecr/                           â† Elastic Container Registry (image storage)
+â”‚   â”‚   â”œâ”€â”€ main.tf                    â† ECR repositories
+â”‚   â”‚   â”œâ”€â”€ variables.tf
+â”‚   â”‚   â””â”€â”€ outputs.tf
+â”‚   â”‚
+â”‚   â”œâ”€â”€ alb/                           â† Application Load Balancer
+â”‚   â”‚   â”œâ”€â”€ main.tf                    â† ALB + listeners
+â”‚   â”‚   â”œâ”€â”€ security_groups.tf         â† Ingress/egress rules
+â”‚   â”‚   â”œâ”€â”€ https.tf                   â† HTTPS listener + certificates
+â”‚   â”‚   â”œâ”€â”€ variables.tf
+â”‚   â”‚   â””â”€â”€ outputs.tf
+â”‚   â”‚
+â”‚   â”œâ”€â”€ iam_core/                      â† Identity & Access Management
+â”‚   â”‚   â”œâ”€â”€ task_execution_role.tf     â† ECS task execution permissions
+â”‚   â”‚   â”œâ”€â”€ task_role.tf               â† Service-level permissions (S3, Secrets, etc.)
+â”‚   â”‚   â”œâ”€â”€ variables.tf
+â”‚   â”‚   â””â”€â”€ outputs.tf
+â”‚   â”‚
+â”‚   â”œâ”€â”€ rds/                           â† âš ï¸ Legacy stub (replaced by Supabase)
+â”‚   â””â”€â”€ s3_buckets/                    â† âš ï¸ Legacy stub (replaced by Supabase Storage)
+â”‚
+â”œâ”€â”€ environments/                      â† Per-environment configuration
+â”‚   â”œâ”€â”€ dev.tfvars.example             â† Fill and rename to dev.tfvars (NEVER commit)
+â”‚   â”œâ”€â”€ staging.tfvars.example         â† Staging configuration
+â”‚   â””â”€â”€ prod.tfvars.example            â† Production configuration (leads only)
+â”‚
+â”œâ”€â”€ main.tf                            â† Terraform root module (provider + backend)
+â”œâ”€â”€ variables.tf                       â† Root input variables
+â”œâ”€â”€ outputs.tf                         â† Root outputs
+â”œâ”€â”€ terraform.tf                       â† Terraform version + required providers
+â””â”€â”€ .gitignore                         â† Blocks *.tfvars (secrets!)
 ```
 
 ### Infrastructure Walkthrough by Role
 
 | Role | Start With | Purpose |
 |------|-----------|---------|
-| **DevOps Engineer** | README.md → modules/ecs_fargate → modules/alb | Understand cloud architecture |
-| **First Deploy** | bootstrap/ → environments/dev.tfvars.example | Set up AWS account |
-| **Troubleshooting** | modules/iam_core → modules/alb/security_groups.tf | Permission + networking issues |
+| **DevOps Engineer** | README.md â†’ modules/ecs_fargate â†’ modules/alb | Understand cloud architecture |
+| **First Deploy** | bootstrap/ â†’ environments/dev.tfvars.example | Set up AWS account |
+| **Troubleshooting** | modules/iam_core â†’ modules/alb/security_groups.tf | Permission + networking issues |
 
 ---
 
@@ -385,107 +385,107 @@ Governance, rules, specifications, and architectural decisions for the entire pr
 
 ```
 .claude/
-│
-├── CLAUDE.md                          ← **MASTER CONTRACT** (read first!)
-│   └── Contains: rules, definitions of done, forbidden patterns, deployment gates
-│
-├── PLAN.md                            ← 6-phase roadmap + team assignments (Phase A–F)
-├── TASK_TRACKER.md                    ← Unified execution board (29 team members)
-├── MEMORY.md                          ← Institutional memory index
-│
-├── adr/                               ← Architectural Decision Records (5 records)
-│   ├── 001-langgraph.md               ← Why LangGraph for orchestration
-│   ├── 003-fargate.md                 ← Why ECS Fargate for Phase 1
-│   ├── 004-unified-score.md           ← Why weighted Unified Score
-│   └── 005-supabase.md                ← Why Supabase (PostgreSQL + Vector + Storage)
-│
-├── rules/                             ← **17 CODING STANDARDS** (read before coding)
-│   ├── 00-global-architect.md         ← Clean architecture, modularity
-│   ├── 10-backend-fastapi.md          ← FastAPI patterns, async, services
-│   ├── 20-frontend-nextjs.md          ← Next.js App Router, components
-│   ├── 25-frontend-ui-design.md       ← Design system, colors, typography, spacing
-│   ├── 30-database-postgres.md        ← UUID v7, migrations, audit log
-│   ├── 35-api-contracts.md            ← Versioned APIs, response wrappers
-│   ├── 40-cache-redis.md              ← TTLs, cache invalidation
-│   ├── 45-environment-config.md       ← Config validation at startup
-│   ├── 50-rag-system.md               ← 4-stage retrieval, 3-layer evaluation
-│   ├── 55-data-model-versioning.md    ← Dataset + model versioning
-│   ├── 60-agents.md                   ← LangGraph, GraphState, PII masking
-│   ├── 70-security.md                 ← No hardcoded secrets, injection resistance
-│   ├── 80-testing-quality.md          ← Test coverage, Adversarial testing
-│   ├── 85-error-observability.md      ← Structured logs, tracing, health checks
-│   ├── 90-devops-deployment.md        ← ECS Fargate, 8-stage CI/CD, auto-rollback
-│   ├── 95-documentation-standards.md  ← Saffronyx Elite format, exports
-│   ├── 99-response-style.md           ← Minimal changes, production code only
-│   ├── ai-guardrails.md               ← Input/output safety pipeline
-│   ├── ai-safety.md                   ← Faithfulness gate, prompt safety
-│   ├── coding-standards.md            ← Full enforcement detail (all 17 rules)
-│   ├── deployment-policies.md         ← Deployment approval, rollback control
-│   ├── evaluator-standards.md         ← Unified Score, quality gates
-│   ├── graph-state-governance.md      ← GraphState ownership, field isolation
-│   └── workflow-contracts.md          ← Orchestration safety, retries
-│
-├── specs/                             ← **TECHNICAL SOURCE OF TRUTH**
-│   ├── stack.md                       ← Every technology + rationale
-│   ├── aws-infrastructure.md          ← VPC, ECS, ECR, ALB, IAM, Secrets Manager
-│   ├── database.md                    ← Supabase PostgreSQL + pgvector schemas
-│   ├── api-design.md                  ← All 14 REST endpoints, request/response
-│   ├── deployment.md                  ← ECS Blue/Green process, rollback triggers
-│   ├── integrations.md                ← SendGrid, WhatsApp, MLflow setup
-│   ├── autorag-client.md              ← Frontend App component map
-│   │
-│   └── agents/                        ← 9-agent interface contracts
-│       ├── 01-ingestion.md
-│       ├── 02-query-rewriter.md
-│       ├── 03-builder.md
-│       ├── 04-context-compressor.md
-│       ├── 05-evaluator.md
-│       ├── 06-observer.md
-│       ├── 07-diagnoser.md
-│       ├── 08-improver.md
-│       └── 09-deployer.md
-│
-├── docs/                              ← Human-readable knowledge base
-│   ├── ARCHITECTURE.md                ← System design overview
-│   ├── AGENTS.md                      ← 9-agent loop explained
-│   ├── API_SPEC.md                    ← API reference (alternate to specs/)
-│   ├── DB_SCHEMA.md                   ← Database schema reference
-│   ├── DEPLOYMENT.md                  ← Deployment playbook
-│   └── GRAPH_STATE.md                 ← GraphState schema + ownership
-│
-├── prompts/                           ← AI prompt templates
-│   ├── frontend-design-guide.md
-│   ├── review-code.md
-│   ├── refactor-messy-code.md
-│   ├── debug-any-bug.md
-│   └── autorag-client-design-guide.md
-│
-├── agents/                            ← AI agent behavior definitions
-│   ├── code-reviewer.md
-│   └── security-auditor.md
-│
-├── commands/                          ← Slash command shortcuts
-│   ├── deploy.md
-│   ├── review.md
-│   └── standup.md
-│
-├── skills/                            ← Reusable development playbooks
-│   └── [one skill per feature/agent]
-│
-├── hooks/                             ← Claude Code PostToolUse hooks
-│   └── lint-on-edit.ps1               ← Auto-run linter after edits
-│
-├── scripts/                           ← Utility scripts
-│   └── post-edit-check.ps1            ← Verify edits don't break linting
-│
-└── memory/                            ← Team memory + institutional knowledge
-    ├── MEMORY.md                      ← Index of all memory files
-    ├── active_contributors.md         ← 29 contributors, roles, Wave 1 kickoff
-    ├── teams_and_members.md           ← All 10 teams with members
-    ├── team_allocations.md            ← Current assignments + Wave 1 schedule
-    ├── v3-stack-migration.md          ← v2.4→v3.0 migration summary
-    ├── phase-c-completion-sequence.md ← Follow-on tasks, Phase D readiness
-    └── v3-documentation-migration.md  ← 4 docs converted to v3.0
+â”‚
+â”œâ”€â”€ CLAUDE.md                          â† **MASTER CONTRACT** (read first!)
+â”‚   â””â”€â”€ Contains: rules, definitions of done, forbidden patterns, deployment gates
+â”‚
+â”œâ”€â”€ PLAN.md                            â† 6-phase roadmap + team assignments (Phase Aâ€“F)
+â”œâ”€â”€ TASK_TRACKER.md                    â† Unified execution board (29 team members)
+â”œâ”€â”€ MEMORY.md                          â† Institutional memory index
+â”‚
+â”œâ”€â”€ adr/                               â† Architectural Decision Records (5 records)
+â”‚   â”œâ”€â”€ 001-langgraph.md               â† Why LangGraph for orchestration
+â”‚   â”œâ”€â”€ 003-fargate.md                 â† Why ECS Fargate for Phase 1
+â”‚   â”œâ”€â”€ 004-unified-score.md           â† Why weighted Unified Score
+â”‚   â””â”€â”€ 005-supabase.md                â† Why Supabase (PostgreSQL + Vector + Storage)
+â”‚
+â”œâ”€â”€ rules/                             â† **17 CODING STANDARDS** (read before coding)
+â”‚   â”œâ”€â”€ 00-global-architect.md         â† Clean architecture, modularity
+â”‚   â”œâ”€â”€ 10-backend-fastapi.md          â† FastAPI patterns, async, services
+â”‚   â”œâ”€â”€ 20-frontend-nextjs.md          â† Next.js App Router, components
+â”‚   â”œâ”€â”€ 25-frontend-ui-design.md       â† Design system, colors, typography, spacing
+â”‚   â”œâ”€â”€ 30-database-postgres.md        â† UUID v7, migrations, audit log
+â”‚   â”œâ”€â”€ 35-api-contracts.md            â† Versioned APIs, response wrappers
+â”‚   â”œâ”€â”€ 40-cache-redis.md              â† TTLs, cache invalidation
+â”‚   â”œâ”€â”€ 45-environment-config.md       â† Config validation at startup
+â”‚   â”œâ”€â”€ 50-rag-system.md               â† 4-stage retrieval, 3-layer evaluation
+â”‚   â”œâ”€â”€ 55-data-model-versioning.md    â† Dataset + model versioning
+â”‚   â”œâ”€â”€ 60-agents.md                   â† LangGraph, GraphState, PII masking
+â”‚   â”œâ”€â”€ 70-security.md                 â† No hardcoded secrets, injection resistance
+â”‚   â”œâ”€â”€ 80-testing-quality.md          â† Test coverage, Adversarial testing
+â”‚   â”œâ”€â”€ 85-error-observability.md      â† Structured logs, tracing, health checks
+â”‚   â”œâ”€â”€ 90-devops-deployment.md        â† ECS Fargate, 8-stage CI/CD, auto-rollback
+â”‚   â”œâ”€â”€ 95-documentation-standards.md  â† Saffronyx Elite format, exports
+â”‚   â”œâ”€â”€ 99-response-style.md           â† Minimal changes, production code only
+â”‚   â”œâ”€â”€ ai-guardrails.md               â† Input/output safety pipeline
+â”‚   â”œâ”€â”€ ai-safety.md                   â† Faithfulness gate, prompt safety
+â”‚   â”œâ”€â”€ coding-standards.md            â† Full enforcement detail (all 17 rules)
+â”‚   â”œâ”€â”€ deployment-policies.md         â† Deployment approval, rollback control
+â”‚   â”œâ”€â”€ evaluator-standards.md         â† Unified Score, quality gates
+â”‚   â”œâ”€â”€ graph-state-governance.md      â† GraphState ownership, field isolation
+â”‚   â””â”€â”€ workflow-contracts.md          â† Orchestration safety, retries
+â”‚
+â”œâ”€â”€ specs/                             â† **TECHNICAL SOURCE OF TRUTH**
+â”‚   â”œâ”€â”€ stack.md                       â† Every technology + rationale
+â”‚   â”œâ”€â”€ aws-infrastructure.md          â† VPC, ECS, ECR, ALB, IAM, Secrets Manager
+â”‚   â”œâ”€â”€ database.md                    â† Supabase PostgreSQL + pgvector schemas
+â”‚   â”œâ”€â”€ api-design.md                  â† All 14 REST endpoints, request/response
+â”‚   â”œâ”€â”€ deployment.md                  â† ECS Blue/Green process, rollback triggers
+â”‚   â”œâ”€â”€ integrations.md                â† SendGrid, WhatsApp, MLflow setup
+â”‚   â”œâ”€â”€ autorag-client.md              â† Frontend App component map
+â”‚   â”‚
+â”‚   â””â”€â”€ agents/                        â† 9-agent interface contracts
+â”‚       â”œâ”€â”€ 01-ingestion.md
+â”‚       â”œâ”€â”€ 02-query-rewriter.md
+â”‚       â”œâ”€â”€ 03-builder.md
+â”‚       â”œâ”€â”€ 04-context-compressor.md
+â”‚       â”œâ”€â”€ 05-evaluator.md
+â”‚       â”œâ”€â”€ 06-observer.md
+â”‚       â”œâ”€â”€ 07-diagnoser.md
+â”‚       â”œâ”€â”€ 08-improver.md
+â”‚       â””â”€â”€ 09-deployer.md
+â”‚
+â”œâ”€â”€ docs/                              â† Human-readable knowledge base
+â”‚   â”œâ”€â”€ ARCHITECTURE.md                â† System design overview
+â”‚   â”œâ”€â”€ AGENTS.md                      â† 9-agent loop explained
+â”‚   â”œâ”€â”€ API_SPEC.md                    â† API reference (alternate to specs/)
+â”‚   â”œâ”€â”€ DB_SCHEMA.md                   â† Database schema reference
+â”‚   â”œâ”€â”€ DEPLOYMENT.md                  â† Deployment playbook
+â”‚   â””â”€â”€ GRAPH_STATE.md                 â† GraphState schema + ownership
+â”‚
+â”œâ”€â”€ prompts/                           â† AI prompt templates
+â”‚   â”œâ”€â”€ frontend-design-guide.md
+â”‚   â”œâ”€â”€ review-code.md
+â”‚   â”œâ”€â”€ refactor-messy-code.md
+â”‚   â”œâ”€â”€ debug-any-bug.md
+â”‚   â””â”€â”€ autorag-client-design-guide.md
+â”‚
+â”œâ”€â”€ agents/                            â† AI agent behavior definitions
+â”‚   â”œâ”€â”€ code-reviewer.md
+â”‚   â””â”€â”€ security-auditor.md
+â”‚
+â”œâ”€â”€ commands/                          â† Slash command shortcuts
+â”‚   â”œâ”€â”€ deploy.md
+â”‚   â”œâ”€â”€ review.md
+â”‚   â””â”€â”€ standup.md
+â”‚
+â”œâ”€â”€ skills/                            â† Reusable development playbooks
+â”‚   â””â”€â”€ [one skill per feature/agent]
+â”‚
+â”œâ”€â”€ hooks/                             â† Claude Code PostToolUse hooks
+â”‚   â””â”€â”€ lint-on-edit.ps1               â† Auto-run linter after edits
+â”‚
+â”œâ”€â”€ scripts/                           â† Utility scripts
+â”‚   â””â”€â”€ post-edit-check.ps1            â† Verify edits don't break linting
+â”‚
+â””â”€â”€ memory/                            â† Team memory + institutional knowledge
+    â”œâ”€â”€ MEMORY.md                      â† Index of all memory files
+    â”œâ”€â”€ active_contributors.md         â† 29 contributors, roles, Wave 1 kickoff
+    â”œâ”€â”€ teams_and_members.md           â† All 10 teams with members
+    â”œâ”€â”€ team_allocations.md            â† Current assignments + Wave 1 schedule
+    â”œâ”€â”€ v3-stack-migration.md          â† v2.4â†’v3.0 migration summary
+    â”œâ”€â”€ phase-c-completion-sequence.md â† Follow-on tasks, Phase D readiness
+    â””â”€â”€ v3-documentation-migration.md  â† 4 docs converted to v3.0
 ```
 
 ### .claude/ Walkthrough by Role
@@ -505,25 +505,25 @@ Human-readable project guidance.
 
 ```
 project-guides/
-│
-├── README.md                          ← Navigation index for project guides
-├── PROJECT_TREE.md                    ← **THIS FILE** (complete folder reference)
-├── ONBOARDING.md                      ← New team member setup (Day 1–3)
-├── AutoRAG_Git_GitHub_Workflow_Guide.md ← Git commands, branching, PR process
-└── AutoRAG_Complete_Infrastructure_Setup_Guide.md ← Full infra + CI/CD + agents (25 sections)
+â”‚
+â”œâ”€â”€ README.md                          â† Navigation index for project guides
+â”œâ”€â”€ PROJECT_TREE.md                    â† **THIS FILE** (complete folder reference)
+â”œâ”€â”€ ONBOARDING.md                      â† New team member setup (Day 1â€“3)
+â”œâ”€â”€ Git_Branching_Strategy_and_Team_Workflow_Guide.md â† Git commands, branching, PR process
+â””â”€â”€ AutoRAG_Complete_Infrastructure_Setup_Guide.md â† Full infra + CI/CD + agents (25 sections)
 
 architecture/
-│
-├── README.md                          ← Architecture navigation layer (human-readable)
-├── adr-index.md                       ← Summary of all 5 ADRs
-└── [links to .claude/specs/ and .claude/adr/]
+â”‚
+â”œâ”€â”€ README.md                          â† Architecture navigation layer (human-readable)
+â”œâ”€â”€ adr-index.md                       â† Summary of all 5 ADRs
+â””â”€â”€ [links to .claude/specs/ and .claude/adr/]
 ```
 
 ### Documentation Navigation
 
 | Document | When to Read | Owner |
 |----------|-------------|-------|
-| **README.md (root)** | First thing — project overview | Everyone |
+| **README.md (root)** | First thing â€” project overview | Everyone |
 | **ONBOARDING.md** | New team member (Day 1) | HR / Team Leads |
 | **Git_GitHub_Workflow_Guide.md** | Before making your first commit | Version Control |
 | **PROJECT_TREE.md** (this file) | When looking for where something is | Everyone |
@@ -539,43 +539,43 @@ Monitoring, alerting, and AI safety governance.
 
 ```
 observability/
-│
-├── README.md                          ← Monitoring setup, local + production
-│
-├── prometheus/
-│   ├── prometheus.local.yml           ← Local dev config (Docker targets)
-│   └── prometheus.yml.example         ← ECS production template
-│
-├── grafana/
-│   ├── dashboards/
-│   │   └── autorag-overview.json      ← System overview dashboard
-│   └── provisioning/
-│       ├── datasources/prometheus.yml
-│       └── dashboards/dashboard-provider.yml
-│
-├── alerts/
-│   └── autorag-alerts.yml             ← Rollback triggers + SLO breaches
-│
-└── slo/
-    └── slo-definitions.md             ← SLO targets and burn rates
+â”‚
+â”œâ”€â”€ README.md                          â† Monitoring setup, local + production
+â”‚
+â”œâ”€â”€ prometheus/
+â”‚   â”œâ”€â”€ prometheus.local.yml           â† Local dev config (Docker targets)
+â”‚   â””â”€â”€ prometheus.yml.example         â† ECS production template
+â”‚
+â”œâ”€â”€ grafana/
+â”‚   â”œâ”€â”€ dashboards/
+â”‚   â”‚   â””â”€â”€ autorag-overview.json      â† System overview dashboard
+â”‚   â””â”€â”€ provisioning/
+â”‚       â”œâ”€â”€ datasources/prometheus.yml
+â”‚       â””â”€â”€ dashboards/dashboard-provider.yml
+â”‚
+â”œâ”€â”€ alerts/
+â”‚   â””â”€â”€ autorag-alerts.yml             â† Rollback triggers + SLO breaches
+â”‚
+â””â”€â”€ slo/
+    â””â”€â”€ slo-definitions.md             â† SLO targets and burn rates
 
 security/
-│
-├── README.md                          ← Security scanning setup
-│
-├── .gitleaks.toml                     ← Secrets scanning config
-├── bandit.yaml                        ← Python SAST rules
-├── dependency-policy.md               ← Package addition rules
-│
-└── guardrails/                        ← AI safety governance
-    ├── policies/
-    │   ├── pii-policy.md              ← PII detection + masking
-    │   ├── hallucination-policy.md    ← Hallucination prevention
-    │   └── compliance-policy.md       ← Regulatory compliance
-    │
-    └── test-datasets/
-        ├── adversarial-qa.json        ← 10 unanswerable questions
-        └── jailbreak-prompts.json     ← Prompt injection tests
+â”‚
+â”œâ”€â”€ README.md                          â† Security scanning setup
+â”‚
+â”œâ”€â”€ .gitleaks.toml                     â† Secrets scanning config
+â”œâ”€â”€ bandit.yaml                        â† Python SAST rules
+â”œâ”€â”€ dependency-policy.md               â† Package addition rules
+â”‚
+â””â”€â”€ guardrails/                        â† AI safety governance
+    â”œâ”€â”€ policies/
+    â”‚   â”œâ”€â”€ pii-policy.md              â† PII detection + masking
+    â”‚   â”œâ”€â”€ hallucination-policy.md    â† Hallucination prevention
+    â”‚   â””â”€â”€ compliance-policy.md       â† Regulatory compliance
+    â”‚
+    â””â”€â”€ test-datasets/
+        â”œâ”€â”€ adversarial-qa.json        â† 10 unanswerable questions
+        â””â”€â”€ jailbreak-prompts.json     â† Prompt injection tests
 ```
 
 ---
@@ -586,44 +586,44 @@ Automated testing, linting, and deployment pipelines.
 
 ```
 .github/
-│
-├── workflows/
-│   ├── lint.yml                       ← Stage 1: ruff + mypy + ESLint (every push/PR)
-│   ├── test.yml                       ← Stages 2–3: pytest + Vitest + integration
-│   ├── security.yml                   ← gitleaks + bandit + pip-audit
-│   ├── infra.yml                      ← terraform validate + plan
-│   └── deploy.yml                     ← Stages 5–8: Build → ECR → Staging → Production
-│
-├── CODEOWNERS                         ← Team code ownership rules
-└── pull_request_template.md           ← PR template for contributors
+â”‚
+â”œâ”€â”€ workflows/
+â”‚   â”œâ”€â”€ lint.yml                       â† Stage 1: ruff + mypy + ESLint (every push/PR)
+â”‚   â”œâ”€â”€ test.yml                       â† Stages 2â€“3: pytest + Vitest + integration
+â”‚   â”œâ”€â”€ security.yml                   â† gitleaks + bandit + pip-audit
+â”‚   â”œâ”€â”€ infra.yml                      â† terraform validate + plan
+â”‚   â””â”€â”€ deploy.yml                     â† Stages 5â€“8: Build â†’ ECR â†’ Staging â†’ Production
+â”‚
+â”œâ”€â”€ CODEOWNERS                         â† Team code ownership rules
+â””â”€â”€ pull_request_template.md           â† PR template for contributors
 
-.git/                                  ← Git configuration (do not edit)
-├── config                             ← Repository settings
-├── hooks/                             ← Git hooks (pre-commit, etc.)
-└── ...
+.git/                                  â† Git configuration (do not edit)
+â”œâ”€â”€ config                             â† Repository settings
+â”œâ”€â”€ hooks/                             â† Git hooks (pre-commit, etc.)
+â””â”€â”€ ...
 ```
 
 ### CI/CD Gate Chain
 
 ```
-Push/PR → Lint (Stage 1) → Test (Stages 2–3) → Build (Stage 4)
-              ↓                ↓                  ↓
-         ruff, mypy      pytest, Vitest    Docker → ECR
+Push/PR â†’ Lint (Stage 1) â†’ Test (Stages 2â€“3) â†’ Build (Stage 4)
+              â†“                â†“                  â†“
+         ruff, mypy      pytest, Vitest    Docker â†’ ECR
          ESLint, TSC     Integration         
-              ↓                ↓                  ↓
+              â†“                â†“                  â†“
            PASS            PASS              PASS
-             ↓               ↓                  ↓
-         Continue → Continue → Continue → Staging Deploy (Stage 5)
-                                            ↓
+             â†“               â†“                  â†“
+         Continue â†’ Continue â†’ Continue â†’ Staging Deploy (Stage 5)
+                                            â†“
                                         Smoke Test (Stage 6)
-                                            ↓
+                                            â†“
                                         PASS
-                                            ↓
+                                            â†“
                                         Manual Approval (Stage 7)
-                                            ↓
+                                            â†“
                                         Production Blue/Green (Stage 8)
-                                            ↓
-                                        ✅ Live in Production
+                                            â†“
+                                        âœ… Live in Production
 ```
 
 ---
@@ -633,44 +633,44 @@ Push/PR → Lint (Stage 1) → Test (Stages 2–3) → Build (Stage 4)
 Additional resources and archive.
 
 ```
-project_docs/                         ← Formal signed-off documents
-│
-├── 0_BRD/                            ← Business Requirements Document
-├── 1_Product/                        ← Product Intake & Vision
-├── 2_Storyboard/                     ← User Journeys & UX
-├── 3_PRD/                            ← Product Requirements (v3.0)
-├── 4_Architecture/                   ← System Architecture (v3.0)
-├── 5_HLD/                            ← High-Level Design
-├── 6_LLD/                            ← Low-Level Design
-├── 7_Presentation/                   ← Pitch Decks
-├── 8_Design/                         ← UI/UX Assets
-├── 9_Diagrams/                       ← Mermaid + C4 Diagrams
-│
-└── Project_Team_Allocation-1.pdf    ← Team assignments (internal)
+project_docs/                         â† Formal signed-off documents
+â”‚
+â”œâ”€â”€ 0_BRD/                            â† Business Requirements Document
+â”œâ”€â”€ 1_Product/                        â† Product Intake & Vision
+â”œâ”€â”€ 2_Storyboard/                     â† User Journeys & UX
+â”œâ”€â”€ 3_PRD/                            â† Product Requirements (v3.0)
+â”œâ”€â”€ 4_Architecture/                   â† System Architecture (v3.0)
+â”œâ”€â”€ 5_HLD/                            â† High-Level Design
+â”œâ”€â”€ 6_LLD/                            â† Low-Level Design
+â”œâ”€â”€ 7_Presentation/                   â† Pitch Decks
+â”œâ”€â”€ 8_Design/                         â† UI/UX Assets
+â”œâ”€â”€ 9_Diagrams/                       â† Mermaid + C4 Diagrams
+â”‚
+â””â”€â”€ Project_Team_Allocation-1.pdf    â† Team assignments (internal)
 
-scripts/                              ← Development utilities
-│
-├── dev-setup.sh / dev-setup.ps1      ← Install dependencies + setup
-├── check-stack-sync.sh / check-stack-sync.ps1 ← Verify tech stack
-└── post-edit-check.ps1              ← Lint verification
+scripts/                              â† Development utilities
+â”‚
+â”œâ”€â”€ dev-setup.sh / dev-setup.ps1      â† Install dependencies + setup
+â”œâ”€â”€ check-stack-sync.sh / check-stack-sync.ps1 â† Verify tech stack
+â””â”€â”€ post-edit-check.ps1              â† Lint verification
 
-vscode-extension/                     ← VS Code IDE extension (TypeScript)
-│
-├── README.md
-├── src/
-│   ├── extension.ts                  ← Extension entry point
-│   └── commands/                     ← VS Code commands
-│
-├── package.json
-└── tsconfig.json
+vscode-extension/                     â† VS Code IDE extension (TypeScript)
+â”‚
+â”œâ”€â”€ README.md
+â”œâ”€â”€ src/
+â”‚   â”œâ”€â”€ extension.ts                  â† Extension entry point
+â”‚   â””â”€â”€ commands/                     â† VS Code commands
+â”‚
+â”œâ”€â”€ package.json
+â””â”€â”€ tsconfig.json
 
-.claude/archive/                      ← Consolidated legacy docs (v2.4)
-└── [Historical documentation from previous versions]
+.claude/archive/                      â† Consolidated legacy docs (v2.4)
+â””â”€â”€ [Historical documentation from previous versions]
 ```
 
 ---
 
-## 📍 Quick Reference: Find Files by Purpose
+## ðŸ“ Quick Reference: Find Files by Purpose
 
 ### "I need to..."
 
@@ -693,7 +693,7 @@ vscode-extension/                     ← VS Code IDE extension (TypeScript)
 
 ---
 
-## 🎯 Repository Statistics
+## ðŸŽ¯ Repository Statistics
 
 | Metric | Count |
 |--------|-------|
@@ -701,22 +701,22 @@ vscode-extension/                     ← VS Code IDE extension (TypeScript)
 | **Total TypeScript files** | ~60+ (frontend + extension) |
 | **Terraform modules** | 6 (VPC, ECS, ECR, ALB, IAM, legacy) |
 | **API endpoints** | 14 (core + admin) |
-| **LangGraph agents** | 9 (ingestion → deployment) |
-| **Coding rules** | 17 (numbered 00–99) |
+| **LangGraph agents** | 9 (ingestion â†’ deployment) |
+| **Coding rules** | 17 (numbered 00â€“99) |
 | **Team members** | 29 (across 10 teams) |
 | **Architectural Decision Records** | 5 (tech choices) |
 | **Documented processes** | 8+ (setup, deployment, git, monitoring) |
-| **CI/CD stages** | 8 (lint → production) |
+| **CI/CD stages** | 8 (lint â†’ production) |
 
 ---
 
-## 🚀 Next Steps
+## ðŸš€ Next Steps
 
 1. **New to the project?** Start with [README.md](../README.md)
 2. **Setting up for the first time?** Follow [ONBOARDING.md](./ONBOARDING.md)
 3. **Need to write code?** Read [.claude/CLAUDE.md](../.claude/CLAUDE.md)
 4. **Deploying to production?** See [.github/workflows/deploy.yml](../.github/workflows/deploy.yml)
-5. **Lost in the codebase?** Check this file (PROJECT_TREE.md) — you're already here! 🎉
+5. **Lost in the codebase?** Check this file (PROJECT_TREE.md) â€” you're already here! ðŸŽ‰
 
 ---
 
