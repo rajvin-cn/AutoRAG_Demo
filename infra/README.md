@@ -5,6 +5,18 @@
 **Region**: `ap-south-1` (primary)  
 **State**: Remote S3 backend + DynamoDB lock (see `bootstrap/`)
 
+## 📋 Table of Contents
+
+1. [Who Should Read This?](#who-should-read-this)
+2. [Folder Structure](#1-folder-structure)
+3. [Quick Start for New Engineers](#2-quick-start-for-new-engineers)
+4. [Deployment Workflow](#3-deployment-workflow)
+5. [Usage](#4-usage)
+6. [Critical Rules](#critical-rules)
+7. [Environment Matrix](#environment-matrix)
+
+---
+
 ## Who Should Read This?
 
 - **DevOps/Infrastructure Engineers** — Provisioning and managing AWS resources
@@ -101,3 +113,17 @@ terraform fmt && terraform validate
 | `dev`       | Docker only | Dev           | >= 0.70   |
 | `staging`   | ✅ Fargate  | Staging       | >= 0.85   |
 | `production`| ✅ Fargate  | Production    | >= 0.85   |
+
+---
+
+## 📚 Quick Links to Related Docs
+
+| Need... | Read... | Purpose |
+|---------|---------|---------|
+| **Deployment strategy** | [../README.md](../README.md#14-cicd-pipeline--automated-quality-control) | CI/CD stages, what triggers deployments |
+| **Tech choices** | [../.claude/adr/003-fargate.md](../.claude/adr/003-fargate.md) | Why ECS Fargate was chosen |
+| **AWS architecture** | [../.claude/specs/aws-infrastructure.md](../.claude/specs/aws-infrastructure.md) | VPC, ECS, ECR, ALB, IAM detailed design |
+| **Monitoring** | [../observability/README.md](../observability/README.md) | Prometheus, Grafana, alert rules for infrastructure |
+| **Backend ops** | [../autorag-server/README.md](../autorag-server/README.md) | How backend runs in ECS Fargate |
+| **Governance** | [../.claude/CLAUDE.md](../.claude/CLAUDE.md) | Infrastructure rules, deployment policies |
+| **First-time setup** | [../project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) | How to get AWS credentials and access

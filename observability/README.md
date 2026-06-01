@@ -4,6 +4,17 @@
 **Stack**: Prometheus + Grafana + Sentry + AWS CloudWatch  
 **Status**: v3.0 | **Updated**: 26-May-2026
 
+## 📋 Table of Contents
+
+1. [Who Should Read This?](#who-should-read-this)
+2. [Overview](#1-overview)
+3. [Folder Structure](#2-folder-structure)
+4. [Local Development](#3-local-development)
+5. [Production Setup (Team 6)](#4-production-setup-team-6)
+6. [Key Alert Thresholds](#5-key-alert-thresholds-enforced-by-deployer-agent-auto-rollback)
+
+---
+
 ## Who Should Read This?
 
 - **DevOps / SRE Engineers** — Setting up monitoring, dashboards, and alerts
@@ -91,3 +102,16 @@ The **AutoRAG System Overview** dashboard auto-loads on Grafana first boot — n
 | Unified Score drop          | > 0.05      | > 0.10 (auto-rollback)            |
 | Redis queue depth           | > 500 tasks | > 1 000 tasks                     |
 | LangGraph node failure rate | > 2%        | > 5%                              |
+
+---
+
+## 📚 Quick Links to Related Docs
+
+| Need... | Read... | Purpose |
+|---------|---------|---------|
+| **Project overview** | [../README.md](../README.md) | System architecture, tech stack, quick start |
+| **Backend development** | [../autorag-server/README.md](../autorag-server/README.md) | How to instrument code, logging, metrics |
+| **Infrastructure setup** | [../infra/README.md](../infra/README.md) | How Prometheus and Grafana are deployed |
+| **Architecture & design** | [../architecture/README.md](../architecture/README.md) | System design, data flow, components |
+| **AI Engineering OS** | [../.claude/CLAUDE.md](../.claude/CLAUDE.md) | Governance rules, monitoring requirements |
+| **Deployment process** | [../.claude/specs/deployment.md](../.claude/specs/deployment.md) | How observability triggers auto-rollback

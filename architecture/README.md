@@ -8,6 +8,15 @@
 > All source-of-truth files live in `.claude/` and are not duplicated here.
 > Links below point directly into `.claude/specs/`, `.claude/adr/`, and `.claude/docs/`.
 
+## 📋 Table of Contents
+
+1. [Who Should Read This?](#who-should-read-this)
+2. [System Design](#1-system-design)
+3. [9-Agent Interface Contracts](#2-9-agent-interface-contracts)
+4. [Architectural Decision Records](#3-architectural-decision-records)
+
+---
+
 ## Who Should Read This?
 
 - **Solutions Architects** — Understanding the system design and technology choices
@@ -179,3 +188,18 @@ Response to Client
 | [`security/guardrails/`](../security/guardrails/) | AI safety governance — policies + red-team datasets |
 | [`.claude/`](../.claude/) | AI Engineering Operating System — specs, rules, skills, ADRs |
 | [`.github/workflows/`](../.github/workflows/) | 5-file CI/CD pipeline (lint, security, test, infra, deploy) |
+
+---
+
+## 📚 Quick Links to Related Docs
+
+| Need... | Read... | Purpose |
+|---------|---------|---------|
+| **Master governance contract** | [../.claude/CLAUDE.md](../.claude/CLAUDE.md) | Rules, definitions of done, forbidden patterns |
+| **Tech choices explained** | [../.claude/adr/](../.claude/adr/) | Why we chose LangGraph, Fargate, Unified Score, Supabase |
+| **Implementation specs** | [../.claude/specs/](../.claude/specs/) | Detailed technical source of truth |
+| **Backend development** | [../autorag-server/README.md](../autorag-server/README.md) | Python API, LangGraph agents, database |
+| **Frontend development** | [../autorag-client/README.md](../autorag-client/README.md) | Next.js dashboard, components, UI design |
+| **Infrastructure as code** | [../infra/README.md](../infra/README.md) | Terraform modules, AWS provisioning |
+| **Observability setup** | [../observability/README.md](../observability/README.md) | Prometheus, Grafana, alerts, monitoring |
+| **System overview** | [../README.md](../README.md) | Quick start, team roster, technology stack

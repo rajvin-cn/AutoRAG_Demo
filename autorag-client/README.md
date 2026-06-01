@@ -1,6 +1,18 @@
-# autorag-client — Next.js 14 Dashboard Frontend
+# 🎨 autorag-client — Next.js 14 Dashboard Frontend
 
 This folder contains the React UI dashboard for AutoRAG — where users configure pipelines, monitor runs, and approve deployments.
+
+## 📋 Table of Contents
+
+1. [Who Should Read This?](#who-should-read-this)
+2. [Quick Start](#quick-start)
+3. [Structure](#structure)
+4. [Key Files & Folders](#key-files--folders)
+5. [Getting Started](#getting-started)
+6. [Key Rules](#key-rules)
+7. [Related Docs](#related-docs)
+
+---
 
 ## Who Should Read This?
 
@@ -92,7 +104,22 @@ autorag-client/
 
 ## Related Docs
 
-- [.claude/CLAUDE.md](./.claude/CLAUDE.md) — Engineering rules
-- [.claude/rules/20-frontend-nextjs.md](./.claude/rules/20-frontend-nextjs.md) — Next.js standards
-- [.claude/rules/25-frontend-ui-design.md](./.claude/rules/25-frontend-ui-design.md) — UI/UX design system
+- [.claude/CLAUDE.md](../.claude/CLAUDE.md) — Engineering rules
+- [.claude/rules/20-frontend-nextjs.md](../.claude/rules/20-frontend-nextjs.md) — Next.js standards
+- [.claude/rules/25-frontend-ui-design.md](../.claude/rules/25-frontend-ui-design.md) — UI/UX design system
 - [project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) — Team setup
+
+---
+
+## 📚 Quick Links to Related Docs
+
+| Need... | Read... | Purpose |
+|---------|---------|---------|
+| **System overview** | [../README.md](../README.md) | Project intro, tech stack, workflow |
+| **Backend API** | [../autorag-server/README.md](../autorag-server/README.md) | FastAPI endpoints, data models, LangGraph |
+| **API specification** | [../.claude/specs/api-design.md](../.claude/specs/api-design.md) | All 14 endpoints, request/response contracts |
+| **Component design** | [../.claude/rules/25-frontend-ui-design.md](../.claude/rules/25-frontend-ui-design.md) | Design system, colors, typography, spacing |
+| **Next.js standards** | [../.claude/rules/20-frontend-nextjs.md](../.claude/rules/20-frontend-nextjs.md) | Component patterns, server/client rules |
+| **Database schema** | [../.claude/specs/database.md](../.claude/specs/database.md) | Data models, what the API returns |
+| **Infrastructure** | [../infra/README.md](../infra/README.md) | How frontend is deployed via Vercel or CDN |
+| **Architecture** | [../architecture/README.md](../architecture/README.md) | System design, data flow, UI state management

@@ -1262,6 +1262,25 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 
 ---
 
+## 📚 Quick Navigation to Related Docs
+
+| Need... | Read... | Purpose |
+|---------|---------|---------|
+| **New team member setup** | [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md) | Step-by-step first-day guide, team assignments, learning paths |
+| **Team & role assignments** | [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md) | All 29 contributors, roles, Wave 1 kickoff schedule |
+| **AI coding standards** | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract, 17 rules, forbidden patterns |
+| **Current roadmap** | [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap, team allocations, current phase status |
+| **Your task details** | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | Find your task ID, acceptance criteria, blockers |
+| **Backend implementation** | [autorag-server/README.md](autorag-server/README.md) | FastAPI routes, LangGraph agents, database setup |
+| **Frontend/UI development** | [autorag-client/README.md](autorag-client/README.md) | Next.js pages, components, design system, Tailwind |
+| **Infrastructure setup** | [infra/README.md](infra/README.md) | Terraform modules, AWS provisioning, environment config |
+| **System monitoring** | [observability/README.md](observability/README.md) | Prometheus, Grafana, alerts, SLO targets |
+| **Architecture deep dive** | [architecture/README.md](architecture/README.md) | System design, 9-agent loop specs, decision records |
+| **Engineering rules** | [.claude/rules/](. claude/rules/) | 17 numbered coding standards (read by AI agents) |
+| **Institutional knowledge** | [.claude/MEMORY.md](.claude/MEMORY.md) | Team learnings, anti-patterns, operational decisions |
+
+---
+
 *This README is the first file any new team member reads. It is kept up to date with every project change.*
 *For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md). For active contributors see [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md).*
 *Last updated: 31-May-2026*

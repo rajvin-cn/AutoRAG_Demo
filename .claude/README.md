@@ -4,6 +4,17 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 
 > **This is where AI coding agents and engineering teams go to find the rules, specifications, and decisions that guide development.**
 
+## 📋 Table of Contents
+
+1. [Who Should Read This?](#1-who-should-read-this)
+2. [Quick Start (First 10 Minutes)](#2-quick-start-first-10-minutes)
+3. [Folder Structure](#3-folder-structure)
+4. [Quick Navigation Guide](#4-quick-navigation-guide)
+5. [Key Files to Know](#5-key-files-to-know)
+6. [For AI Assistants](#6-for-ai-assistants-claude-code-github-copilot-etc)
+
+---
+
 ## 1. Who Should Read This?
 
 - **All Engineers** — Understand the 17 coding standards before starting work
@@ -146,3 +157,18 @@ Then reference as needed:
 
 **Never ship code without reading CLAUDE.md first.**
 - **For examples**: Review `skills/` for proven techniques
+
+---
+
+## 📚 Cross-Links to Main Documentation
+
+| Need... | Location | Purpose |
+|---------|----------|---------|
+| **Project overview** | [../README.md](../README.md) | Quick start, team roster, what AutoRAG does |
+| **Backend setup** | [../autorag-server/README.md](../autorag-server/README.md) | Python API, LangGraph, local dev |
+| **Frontend setup** | [../autorag-client/README.md](../autorag-client/README.md) | Next.js dashboard, components, UI design |
+| **Infrastructure** | [../infra/README.md](../infra/README.md) | Terraform, AWS provisioning, deployments |
+| **System monitoring** | [../observability/README.md](../observability/README.md) | Prometheus, Grafana, alerts, SLOs |
+| **Architecture** | [../architecture/README.md](../architecture/README.md) | System design, decision records, diagrams |
+| **Onboarding** | [../project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) | New team member setup, day-1 tasks |
+| **Team roster** | [./memory/active_contributors.md](./memory/active_contributors.md) | All 29 contributors, roles, assignments |

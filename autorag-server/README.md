@@ -1,6 +1,18 @@
-# autorag-server — FastAPI Backend + LangGraph Orchestration
+# ⚙️ autorag-server — FastAPI Backend + LangGraph Orchestration
 
 This folder contains the Python backend API and the 9-agent autonomous orchestration loop that powers AutoRAG.
+
+## 📋 Table of Contents
+
+1. [Who Should Read This?](#who-should-read-this)
+2. [Quick Start](#quick-start)
+3. [Structure](#structure)
+4. [Key Files & Folders](#key-files--folders)
+5. [Getting Started](#getting-started)
+6. [Key Rules](#key-rules)
+7. [Related Docs](#related-docs)
+
+---
 
 ## Who Should Read This?
 
@@ -105,7 +117,23 @@ autorag-server/
 
 ## Related Docs
 
-- [.claude/CLAUDE.md](./.claude/CLAUDE.md) — Engineering rules (read before coding)
-- [.claude/specs/api-design.md](./.claude/specs/api-design.md) — All 14 endpoints spec
-- [.claude/specs/agents/](./.claude/specs/agents/) — 9-agent interface contracts
+- [.claude/CLAUDE.md](../.claude/CLAUDE.md) — Engineering rules (read before coding)
+- [.claude/specs/api-design.md](../.claude/specs/api-design.md) — All 14 endpoints spec
+- [.claude/specs/agents/](../.claude/specs/agents/) — 9-agent interface contracts
 - [project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) — Team setup guide
+
+---
+
+## 📚 Quick Links to Related Docs
+
+| Need... | Read... | Purpose |
+|---------|---------|---------|
+| **System overview** | [../README.md](../README.md) | Project intro, tech stack, 9-agent loop |
+| **API specification** | [../.claude/specs/api-design.md](../.claude/specs/api-design.md) | All 14 endpoints, request/response contracts |
+| **Agent contracts** | [../.claude/specs/agents/](../.claude/specs/agents/) | Interface specs for all 9 agents |
+| **Database schema** | [../.claude/specs/database.md](../.claude/specs/database.md) | Supabase PostgreSQL + pgvector tables |
+| **Frontend integration** | [../autorag-client/README.md](../autorag-client/README.md) | Next.js dashboard, API calls, UI design |
+| **Infrastructure** | [../infra/README.md](../infra/README.md) | How backend runs in ECS Fargate |
+| **Monitoring** | [../observability/README.md](../observability/README.md) | Prometheus metrics, Grafana dashboards |
+| **Deployment** | [../README.md](../README.md#14-cicd-pipeline--automated-quality-control) | CI/CD pipeline, stages, approval gates |
+| **Architecture** | [../architecture/README.md](../architecture/README.md) | System design, data flow, 9-agent specs
