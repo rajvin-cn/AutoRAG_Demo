@@ -1,11 +1,21 @@
-# AutoRAG Architect — Security Scanning Layer
+# 🔒 AutoRAG Architect — Security & Scanning
 
-**Version**: v3.0 | **Updated**: 25-May-2026
-**Owner**: Team 10 (Mahesh Kumar)
+**Version**: v3.0 | **Updated**: 31-May-2026  
+**Owner**: Team 8 (Compliance / Security)
 
-> This folder contains security scanning configs and policies.
-> These run automatically in CI via `.github/workflows/security.yml`.
+> This folder contains security scanning configs, dependency policies, and AI safety guardrails.
+> Security scans run automatically in CI via `.github/workflows/security.yml`.
+> AI guardrails protect the LLM pipeline with input/output validation and PII masking.
 > They can also be run locally — see commands below.
+
+## 📋 Table of Contents
+
+1. [What's in This Folder](#tools-in-this-folder)
+2. [Running Locally](#running-locally)
+3. [CI Integration](#ci-integration)
+4. [Adding New Packages](#adding-new-packages)
+5. [AI Guardrails](#-ai-guardrails)
+6. [Related Documentation](#-related-documentation)
 
 ---
 
@@ -16,6 +26,9 @@
 | `.gitleaks.toml` | Gitleaks | Secrets, API keys, tokens committed to git |
 | `bandit.yaml` | Bandit | Python SAST — insecure code patterns |
 | `dependency-policy.md` | Policy doc | Rules for adding new packages |
+| `guardrails/` | **Folder** | AI safety governance, policies, adversarial test datasets |
+| `guardrails/policies/` | Policy files | PII masking, hallucination, compliance rules |
+| `guardrails/test-datasets/` | Test data | Adversarial Q&A, jailbreak prompts for red-teaming |
 
 ---
 
@@ -62,3 +75,33 @@ All checks run automatically via `.github/workflows/security.yml`:
 Before adding any new Python or Node package, read [`dependency-policy.md`](dependency-policy.md).
 
 **Quick rule**: Run `pip-audit` or `npm audit` after adding. If it reports HIGH or CRITICAL, find an alternative or get lead approval.
+
+---
+
+## 🛡️ AI Guardrails
+
+The `guardrails/` folder contains governance policies and test datasets for the LLM pipeline:
+
+| Folder | Purpose |
+|--------|---------|
+| `guardrails/policies/` | Enforce PII masking, hallucination detection, compliance rules |
+| `guardrails/test-datasets/` | Adversarial Q&A (10 unanswerable questions), jailbreak prompts, edge cases |
+
+**Implementation**: The 3-layer runtime pipeline is in `autorag-server/app/guardrails/`:
+- **Input layer**: PII detection + masking, prompt injection detection
+- **Retrieval layer**: Source validation, poisoning detection
+- **Output layer**: Hallucination scoring, moderation, citation validation
+
+See [.claude/rules/ai-guardrails.md](../.claude/rules/ai-guardrails.md) for mandatory safety rules.
+
+---
+
+## 📚 Related Documentation
+
+| Need... | Read... |
+|---------|---------|
+| **AI safety policies** | [../.claude/rules/ai-guardrails.md](../.claude/rules/ai-guardrails.md) |
+| **Deployment security** | [../.claude/rules/deployment-policies.md](../.claude/rules/deployment-policies.md) |
+| **Backend guardrails implementation** | [../autorag-server/app/guardrails/](../autorag-server/app/guardrails/) |
+| **Governance contracts** | [../.claude/CLAUDE.md](../.claude/CLAUDE.md) |
+| **Architecture overview** | [../architecture/README.md](../architecture/README.md)

@@ -1,8 +1,9 @@
 # 🏛️ AutoRAG Architect — Architecture Reference
 
-**Version**: v3.0 | **Updated**: 26-May-2026  
+**Version**: v3.0 | **Updated**: 31-May-2026  
 **For**: Human architects, leads, and reviewers  
-**AI agents**: Use `.claude/` directly — that is the authoritative source
+**AI agents**: Use `.claude/` directly — that is the authoritative source  
+**New joiners**: Start with [project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md)
 
 > This folder is a **human-readable navigation layer** for architecture docs.
 > All source-of-truth files live in `.claude/` and are not duplicated here.
@@ -187,7 +188,8 @@ Response to Client
 | [`security/`](../security/) | gitleaks, bandit, dependency policy |
 | [`security/guardrails/`](../security/guardrails/) | AI safety governance — policies + red-team datasets |
 | [`.claude/`](../.claude/) | AI Engineering Operating System — specs, rules, skills, ADRs |
-| [`.github/workflows/`](../.github/workflows/) | 5-file CI/CD pipeline (lint, security, test, infra, deploy) |
+| [`.github/workflows/`](../.github/workflows/) | 8-stage CI/CD pipeline (lint, test, security, build, staging, smoke, approval, production) |
+| [`project-guides/`](../project-guides/) | Onboarding, complete guides, project tree reference |
 
 ---
 
@@ -195,6 +197,8 @@ Response to Client
 
 | Need... | Read... | Purpose |
 |---------|---------|---------|
+| **New team member setup** | [../project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) | Step-by-step first-day guide, team assignments |
+| **Complete project tree** | [../project-guides/PROJECT_TREE.md](../project-guides/PROJECT_TREE.md) | File-by-file reference for entire repository |
 | **Master governance contract** | [../.claude/CLAUDE.md](../.claude/CLAUDE.md) | Rules, definitions of done, forbidden patterns |
 | **Tech choices explained** | [../.claude/adr/](../.claude/adr/) | Why we chose LangGraph, Fargate, Unified Score, Supabase |
 | **Implementation specs** | [../.claude/specs/](../.claude/specs/) | Detailed technical source of truth |
@@ -202,4 +206,5 @@ Response to Client
 | **Frontend development** | [../autorag-client/README.md](../autorag-client/README.md) | Next.js dashboard, components, UI design |
 | **Infrastructure as code** | [../infra/README.md](../infra/README.md) | Terraform modules, AWS provisioning |
 | **Observability setup** | [../observability/README.md](../observability/README.md) | Prometheus, Grafana, alerts, monitoring |
-| **System overview** | [../README.md](../README.md) | Quick start, team roster, technology stack
+| **System overview** | [../README.md](../README.md) | Quick start, team roster, technology stack |
+| **Complete infrastructure guide** | [../project-guides/AutoRAG_Complete_Infrastructure_Setup_Guide.md](../project-guides/AutoRAG_Complete_Infrastructure_Setup_Guide.md) | Definitive infra, CI/CD, Docker, agents, troubleshooting |

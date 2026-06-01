@@ -1,6 +1,21 @@
-# scripts — Bootstrap & Utility Scripts
+# 🔧 scripts — Bootstrap & Utility Scripts
 
-This folder contains shell scripts for local development setup, infrastructure checks, and maintenance tasks.
+**Version**: v3.0 | **Updated**: 31-May-2026  
+**Owner**: All Teams (shared development utilities)
+
+> This folder contains shell scripts for local development setup, infrastructure checks, and maintenance tasks.
+> Scripts are OS-specific (bash for Linux/macOS, PowerShell for Windows).
+> New developers should start here: [project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md)
+
+## 📋 Table of Contents
+
+1. [What's in This Folder](#structure)
+2. [Key Scripts](#key-scripts)
+3. [Getting Started](#getting-started)
+4. [Key Rules](#key-rules)
+5. [Related Documentation](#related-docs)
+
+---
 
 ## Structure
 
@@ -51,8 +66,19 @@ bash scripts/check-stack-sync.sh   # Verify stack is healthy
 - **Never commit `.env`** — only `.env.example` is committed
 - **Docker must be running** — all local services run via `docker-compose.yml`
 
-## Related Docs
+---
 
-- [project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) — Full Day 1 setup guide
-- [Makefile](../Makefile) — Additional `make` targets (lint, test, format)
-- [docker-compose.yml](../docker-compose.yml) — Service definitions (PostgreSQL, Redis, Prometheus, Grafana)
+## 📚 Related Documentation
+
+| Need... | Read... | Purpose |
+|---------|---------|---------|
+| **Day 1 setup guide** | [../project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) | Complete first-day checklist for new team members |
+| **Project tree reference** | [../project-guides/PROJECT_TREE.md](../project-guides/PROJECT_TREE.md) | File-by-file navigation of entire repository |
+| **Make targets** | [../Makefile](../Makefile) | lint, test, format, setup, sync-check targets |
+| **Docker compose** | [../docker-compose.yml](../docker-compose.yml) | PostgreSQL, Redis, Prometheus, Grafana service definitions |
+| **Infra setup** | [../project-guides/AutoRAG_Complete_Infrastructure_Setup_Guide.md](../project-guides/AutoRAG_Complete_Infrastructure_Setup_Guide.md) | Comprehensive infrastructure, CI/CD, Docker, troubleshooting |
+| **Backend development** | [../autorag-server/README.md](../autorag-server/README.md) | FastAPI, LangGraph, local dev environment |
+| **Frontend development** | [../autorag-client/README.md](../autorag-client/README.md) | Next.js dashboard setup and development |
+| **Deployment** | [../infra/README.md](../infra/README.md) | Terraform provisioning, AWS deployment |
+| **Governance** | [../.claude/CLAUDE.md](../.claude/CLAUDE.md) | Master contract, rules, definitions of done |
+| **System overview** | [../README.md](../README.md) | Quick start, team roster, technology stack
