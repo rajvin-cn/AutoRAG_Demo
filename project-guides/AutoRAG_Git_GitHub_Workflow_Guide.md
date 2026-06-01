@@ -110,6 +110,11 @@ git config --global user.email
 
 ### Step 2 — Sync & Create Branch
 
+> **`git fetch` vs `git pull`**
+> - `git fetch` — downloads changes from GitHub but does **not** apply them. Safe to run anytime to check what's new.
+> - `git pull` — fetch + merge in one step. Downloads **and** applies changes to your current branch.
+> - **Rule:** Use `git pull` to sync before creating a branch. Use `git fetch` just to check what changed.
+
 ```bash
 # Get latest code
 git checkout development
