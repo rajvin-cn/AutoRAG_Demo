@@ -94,37 +94,86 @@ Imagine you have thousands of company documents (PDFs, reports, manuals). You wa
 
 ```mermaid
 flowchart TD
-    A([👤 User uploads documents]) --> B[⚙️ Configurator\n6-step setup wizard]
-    B --> C[📥 Ingest Agent\nParse · Mask PII · Chunk · Index]
-    C --> D[🔍 Query Rewriter\nClarify vague questions]
-    D --> E[🏗️ Builder Agent\nEmbed text into vectors\nStore in Supabase Vector]
-    E --> F[✂️ Compressor Agent\nTrim content to fit AI memory]
-    F --> G[📊 Evaluator Agent\nUnified Score = Recall·0.25 + Quality·0.35\n+ Faithfulness·0.25 − Latency·0.10 − Cost·0.05]
+    A([👤 User Uploads Documents]) --> B
 
-    G --> H{Unified Score?}
+    subgraph SETUP["⚙️ STEP 1 — SETUP"]
+        B[Configurator\n6-step wizard]
+    end
 
-    H -- "< 0.70\nAuto Improve" --> I[🔬 Observer Agent\nWatch live quality & cost]
-    I --> J[🩺 Diagnoser Agent\nClassify root cause\n5 failure types]
-    J --> K[🛠️ Improver Agent\nGenerate better settings]
+    subgraph PIPELINE["🔄 STEP 2 — PIPELINE PROCESSING"]
+        C[📥 Ingest Agent\nParse · Mask PII · Chunk]
+        D[🔍 Query Rewriter\nClarify vague questions]
+        E[🏗️ Builder Agent\nEmbed text → Supabase Vector]
+        F[✂️ Compressor Agent\nFit content into AI memory]
+        C --> D --> E --> F
+    end
+
+    subgraph SCORING["📊 STEP 3 — QUALITY SCORING"]
+        G[📊 Evaluator Agent\nUnified Score 0.0 – 1.0\nRecall + Quality + Faithfulness\n− Latency − Cost]
+    end
+
+    subgraph DECISION["🚦 STEP 4 — DEPLOYMENT DECISION"]
+        H{What is the\nUnified Score?}
+        RED["🔴 Score < 0.70\nToo low — Auto Improve"]
+        YELLOW["🟡 Score 0.70 – 0.84\nNeeds Human Approval"]
+        GREEN["🟢 Score ≥ 0.85\nAuto Deploy"]
+    end
+
+    subgraph IMPROVE["🔁 IMPROVEMENT LOOP"]
+        I[🔬 Observer Agent\nWatch quality & cost]
+        J[🩺 Diagnoser Agent\nFind root cause]
+        K[🛠️ Improver Agent\nGenerate better settings]
+        I --> J --> K
+    end
+
+    subgraph APPROVAL["👤 HUMAN APPROVAL"]
+        M([📧 Email + WhatsApp\nMahesh / Bhavesh\nApprove or Reject])
+    end
+
+    subgraph DEPLOY["🚀 STEP 5 — PRODUCTION"]
+        N[🚀 Deployer Agent\nBlue/Green → AWS ECS Fargate]
+        O([✅ Live in Production\n10-min canary window])
+        N --> O
+    end
+
+    subgraph MONITOR["👁️ STEP 6 — MONITORING"]
+        P{Auto-rollback\ntrigger?}
+        Q([⏪ Instant Rollback\nPrevious version restored])
+    end
+
+    B --> C
+    F --> G
+    G --> H
+    H --> RED
+    H --> YELLOW
+    H --> GREEN
+    RED --> I
     K --> C
-
-    H -- "0.70–0.84\nNeeds Approval" --> M([📧 Human Approval\nSendGrid + WhatsApp alert\nMahesh / Bhavesh])
+    YELLOW --> M
     M -- Approved --> N
     M -- Rejected --> K
-
-    H -- "≥ 0.85\nAuto Deploy" --> N[🚀 Deployer Agent\nBlue/Green deploy\nto AWS ECS Fargate]
-
-    N --> O([✅ Live in Production\n10-min canary window])
-    O --> P{Auto-rollback trigger?}
-    P -- "Error > 1% or Latency > 3s\nor Score drop > 0.10" --> Q([⏪ Instant Rollback\nPrevious version restored])
-    P -- All clear --> I
+    GREEN --> N
+    O --> P
+    P -- "❌ Error > 1%\nor Latency > 3s\nor Score drop > 0.10" --> Q
+    P -- "✅ All clear" --> I
 
     style A fill:#7C3AED,color:#fff
-    style O fill:#10B981,color:#fff
+    style RED fill:#EF4444,color:#fff
+    style YELLOW fill:#F97316,color:#fff
+    style GREEN fill:#10B981,color:#fff
     style Q fill:#EF4444,color:#fff
-    style H fill:#F97316,color:#fff
     style M fill:#0A66C2,color:#fff
+    style O fill:#10B981,color:#fff
 ```
+
+> **How to read this diagram — in plain English:**
+> - 📥 **Upload** — You upload documents and configure the pipeline using the 6-step setup wizard
+> - 🔄 **Process** — 4 agents prepare your data: Ingest (parse + mask PII) → Query Rewriter → Builder (embed into vectors) → Compressor (trim to fit AI memory)
+> - 📊 **Score** — The Evaluator gives a single Unified Score (0–1) based on quality, recall, faithfulness, speed, and cost
+> - 🔴 **Score < 0.70** — Too low: Observer watches, Diagnoser finds the root cause, Improver generates better settings → loops back automatically
+> - 🟡 **Score 0.70–0.84** — Borderline: Mahesh / Bhavesh get a notification (email + WhatsApp) and must approve before deploy
+> - 🟢 **Score ≥ 0.85** — Good enough: Deployer automatically pushes to AWS ECS Fargate using Blue/Green deployment
+> - ⏪ **Auto-Rollback** — After going live, if errors spike > 1%, latency > 3s, or score drops > 0.10 — previous version is instantly restored
 
 ---
 
@@ -298,8 +347,8 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 ├── 📁 .claude/                        ← AI ENGINEERING OPERATING SYSTEM
 │   │                                    (AI coding assistants read this before writing any code)
 │   ├── CLAUDE.md                      ← Master rules — 17 coding standards, forbidden patterns
-│   ├── PLAN.md                        ← 6-phase roadmap (A-F) + 29-engineer team assignments
-│   ├── TASK_TRACKER.md                ← Unified execution board — canonical status for all 29 team members (Phase, Task ID, Team, Status, Task naming format)
+│   ├── PLAN.md                        ← 6-phase roadmap (A-F) + 30-engineer team assignments
+│   ├── TASK_TRACKER.md                ← Unified execution board — canonical status for all 30 team members (Phase, Task ID, Team, Status, Task naming format)
 │   ├── MEMORY.md                      ← Frozen contracts, lessons learned, anti-patterns
 │   ├── adr/                           ← Architecture Decision Records — WHY we chose each technology
 │   ├── rules/                         ← 17 numbered coding policies (one file each)
@@ -403,6 +452,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 ├── 📁 project-guides/                 ← ALL GUIDANCE DOCUMENTS
 │   ├── ONBOARDING.md                  ← New team member start here (Day 1 reading order)
 │   ├── PROJECT_TREE.md                ← Full annotated file tree with descriptions
+│   ├── Git_Branching_Strategy_and_Team_Workflow_Guide.md ← Git workflow, branching strategy, PR process
 │   └── AutoRAG_Complete_Infrastructure_Setup_Guide.md ← Definitive infra + CI/CD + agents + troubleshooting (25 sections)
 ├── 📄 docker-compose.yml              ← Starts all 7 local services: PostgreSQL, Redis, backend, frontend, Prometheus, Grafana
 ├── 📄 Makefile                        ← Shortcut commands: make lint / make test / make format
@@ -491,8 +541,8 @@ Follow these steps **in order**. The entire setup takes **5 minutes**.
 ### Step 1 — Get the Code
 
 ```bash
-git clone https://github.com/your-org/autorag-architect.git
-cd autorag-architect
+git clone https://github.com/euron-sudh/PROJECT-6-AutoRAG-Architect.git
+cd PROJECT-6-AutoRAG-Architect
 ```
 
 > 💡 `git clone` downloads a full copy of the project to your machine. `cd` moves your terminal into that folder.
@@ -796,7 +846,7 @@ git push origin feature/your-feature-name
 # Then open a Pull Request in GitHub, targeting the 'development' branch
 ```
 
-> ⚠️ **Never push directly to `main`**. All code must go through `development` first, then `testing`, then `main`. This ensures every change passes the full quality gate.
+> ⚠️ **Never push directly to `main`**. All code must go through `development` first, then `staging`, then `main`. This ensures every change passes the full quality gate.
 
 [↑ Back to Table of Contents](#-table-of-contents)
 
@@ -1016,7 +1066,7 @@ Step 1: You push to GitHub
 | Branch | Stages That Run |
 |--------|-----------------|
 | `development` | Stages 1–3 (lint + unit tests + integration) |
-| `testing` | Stages 1–6 (includes staging deploy + smoke test) |
+| `staging` | Stages 1–6 (includes staging deploy + smoke test) |
 | `main` | All 8 stages (production deployment) |
 
 [↑ Back to Table of Contents](#-table-of-contents)
@@ -1284,7 +1334,7 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 |---------|---------|---------|
 | **New team member setup** | [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md) | Step-by-step first-day guide, team assignments, learning paths |
 | **Git & GitHub workflow** | [project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md](project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md) | Branching strategy, PR process, branch protection rules |
-| **Team & role assignments** | [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md) | All 29 contributors, roles, Wave 1 kickoff schedule |
+| **Team & role assignments** | [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md) | All 30 contributors, roles, Wave 1 kickoff schedule |
 | **AI coding standards** | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract, 17 rules, forbidden patterns |
 | **Current roadmap** | [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap, team allocations, current phase status |
 | **Your task details** | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | Find your task ID, acceptance criteria, blockers |
