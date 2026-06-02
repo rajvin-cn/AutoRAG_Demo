@@ -147,9 +147,9 @@ flowchart TD
 |------|---------|------|----------------|
 | 🟣 **Team 10** | Mahesh Kumar, Bhavesh Patel | 4 | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management |
 | ⬛ **Team 1** | Ashish Singh | 4 | AWS cloud setup — network, containers, security, Redis queue |
-| 🔵 **Team 2** | Selva Jeyaseelan | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests |
+| 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests |
 | 🔵 **Team 3** | Ranjith Kumar V | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) |
-| 🔵 **Team 4** | Dandothkar Manik Prabhu | 3 | LangGraph flowchart that controls all 9 agents and saves their progress |
+| 🔵 **Team 4** | Rajnish Maurya | 3 | LangGraph flowchart that controls all 9 agents and saves their progress |
 | 🔵 **Team 5** | Vikash Kumar | 4 | Document uploader + Builder agent (indexes docs so they can be searched) |
 | 🔵 **Team 6** | Sohail Sheikh | 4 | Vector search tables + hybrid search pipeline (finds the right document chunks) |
 | 🔵 **Team 7** | Santosh V | 3 | PII detector & masker + document parser (PDF, Word, HTML) |
@@ -307,8 +307,8 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 ├── 📁 .claude/                        ← AI ENGINEERING OPERATING SYSTEM
 │   │                                    (AI coding assistants read this before writing any code)
 │   ├── CLAUDE.md                      ← Master rules — 17 coding standards, forbidden patterns
-│   ├── PLAN.md                        ← 6-phase roadmap (A-F) + 29-engineer team assignments
-│   ├── TASK_TRACKER.md                ← Unified execution board — canonical status for all 29 team members (Phase, Task ID, Team, Status, Task naming format)
+│   ├── PLAN.md                        ← 6-phase roadmap (A-F) + 30-engineer team assignments
+│   ├── TASK_TRACKER.md                ← Unified execution board — canonical status for all 30 team members (Phase, Task ID, Team, Status, Task naming format)
 │   ├── MEMORY.md                      ← Frozen contracts, lessons learned, anti-patterns
 │   ├── adr/                           ← Architecture Decision Records — WHY we chose each technology
 │   ├── rules/                         ← 17 numbered coding policies (one file each)
@@ -412,6 +412,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 ├── 📁 project-guides/                 ← ALL GUIDANCE DOCUMENTS
 │   ├── ONBOARDING.md                  ← New team member start here (Day 1 reading order)
 │   ├── PROJECT_TREE.md                ← Full annotated file tree with descriptions
+│   ├── Git_Branching_Strategy_and_Team_Workflow_Guide.md ← Git workflow, branching strategy, PR process
 │   └── AutoRAG_Complete_Infrastructure_Setup_Guide.md ← Definitive infra + CI/CD + agents + troubleshooting (25 sections)
 ├── 📄 docker-compose.yml              ← Starts all 7 local services: PostgreSQL, Redis, backend, frontend, Prometheus, Grafana
 ├── 📄 Makefile                        ← Shortcut commands: make lint / make test / make format
@@ -500,8 +501,8 @@ Follow these steps **in order**. The entire setup takes **5 minutes**.
 ### Step 1 — Get the Code
 
 ```bash
-git clone https://github.com/your-org/autorag-architect.git
-cd autorag-architect
+git clone https://github.com/euron-sudh/PROJECT-6-AutoRAG-Architect.git
+cd PROJECT-6-AutoRAG-Architect
 ```
 
 > 💡 `git clone` downloads a full copy of the project to your machine. `cd` moves your terminal into that folder.
@@ -805,7 +806,7 @@ git push origin feature/your-feature-name
 # Then open a Pull Request in GitHub, targeting the 'development' branch
 ```
 
-> ⚠️ **Never push directly to `main`**. All code must go through `development` first, then `testing`, then `main`. This ensures every change passes the full quality gate.
+> ⚠️ **Never push directly to `main`**. All code must go through `development` first, then `staging`, then `main`. This ensures every change passes the full quality gate.
 
 [↑ Back to Table of Contents](#-table-of-contents)
 
@@ -1025,7 +1026,7 @@ Step 1: You push to GitHub
 | Branch | Stages That Run |
 |--------|-----------------|
 | `development` | Stages 1–3 (lint + unit tests + integration) |
-| `testing` | Stages 1–6 (includes staging deploy + smoke test) |
+| `staging` | Stages 1–6 (includes staging deploy + smoke test) |
 | `main` | All 8 stages (production deployment) |
 
 [↑ Back to Table of Contents](#-table-of-contents)
@@ -1293,7 +1294,7 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 |---------|---------|---------|
 | **New team member setup** | [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md) | Step-by-step first-day guide, team assignments, learning paths |
 | **Git & GitHub workflow** | [project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md](project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md) | Branching strategy, PR process, branch protection rules |
-| **Team & role assignments** | [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md) | All 29 contributors, roles, Wave 1 kickoff schedule |
+| **Team & role assignments** | [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md) | All 30 contributors, roles, Wave 1 kickoff schedule |
 | **AI coding standards** | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract, 17 rules, forbidden patterns |
 | **Current roadmap** | [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap, team allocations, current phase status |
 | **Your task details** | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | Find your task ID, acceptance criteria, blockers |
