@@ -94,76 +94,36 @@ Imagine you have thousands of company documents (PDFs, reports, manuals). You wa
 
 ```mermaid
 flowchart TD
-    A([👤 User Uploads Documents]) --> B
+    A([👤 User uploads documents]) --> B[⚙️ Configurator\n6-step setup wizard]
+    B --> C[📥 Ingest Agent\nParse · Mask PII · Chunk · Index]
+    C --> D[🔍 Query Rewriter\nClarify vague questions]
+    D --> E[🏗️ Builder Agent\nEmbed text into vectors\nStore in Supabase Vector]
+    E --> F[✂️ Compressor Agent\nTrim content to fit AI memory]
+    F --> G[📊 Evaluator Agent\nUnified Score = Recall x0.25 + Quality x0.35\n+ Faithfulness x0.25 - Latency x0.10 - Cost x0.05]
 
-    subgraph SETUP["⚙️ STEP 1 — SETUP"]
-        B[Configurator\n6-step wizard]
-    end
+    G --> H{Unified Score?}
 
-    subgraph PIPELINE["🔄 STEP 2 — PIPELINE PROCESSING"]
-        C[📥 Ingest Agent\nParse · Mask PII · Chunk]
-        D[🔍 Query Rewriter\nClarify vague questions]
-        E[🏗️ Builder Agent\nEmbed text → Supabase Vector]
-        F[✂️ Compressor Agent\nFit content into AI memory]
-        C --> D --> E --> F
-    end
-
-    subgraph SCORING["📊 STEP 3 — QUALITY SCORING"]
-        G[📊 Evaluator Agent\nUnified Score 0.0 – 1.0\nRecall + Quality + Faithfulness\n− Latency − Cost]
-    end
-
-    subgraph DECISION["🚦 STEP 4 — DEPLOYMENT DECISION"]
-        H{What is the\nUnified Score?}
-        RED["🔴 Score < 0.70\nToo low — Auto Improve"]
-        YELLOW["🟡 Score 0.70 – 0.84\nNeeds Human Approval"]
-        GREEN["🟢 Score ≥ 0.85\nAuto Deploy"]
-    end
-
-    subgraph IMPROVE["🔁 IMPROVEMENT LOOP"]
-        I[🔬 Observer Agent\nWatch quality & cost]
-        J[🩺 Diagnoser Agent\nFind root cause]
-        K[🛠️ Improver Agent\nGenerate better settings]
-        I --> J --> K
-    end
-
-    subgraph APPROVAL["👤 HUMAN APPROVAL"]
-        M([📧 Email + WhatsApp\nMahesh / Bhavesh\nApprove or Reject])
-    end
-
-    subgraph DEPLOY["🚀 STEP 5 — PRODUCTION"]
-        N[🚀 Deployer Agent\nBlue/Green → AWS ECS Fargate]
-        O([✅ Live in Production\n10-min canary window])
-        N --> O
-    end
-
-    subgraph MONITOR["👁️ STEP 6 — MONITORING"]
-        P{Auto-rollback\ntrigger?}
-        Q([⏪ Instant Rollback\nPrevious version restored])
-    end
-
-    B --> C
-    F --> G
-    G --> H
-    H --> RED
-    H --> YELLOW
-    H --> GREEN
-    RED --> I
+    H -- "Score less than 0.70\nAuto Improve" --> I[🔬 Observer Agent\nWatch live quality and cost]
+    I --> J[🩺 Diagnoser Agent\nClassify root cause\n5 failure types]
+    J --> K[🛠️ Improver Agent\nGenerate better settings]
     K --> C
-    YELLOW --> M
+
+    H -- "Score 0.70 to 0.84\nNeeds Approval" --> M([📧 Human Approval\nEmail + WhatsApp alert\nMahesh / Bhavesh])
     M -- Approved --> N
     M -- Rejected --> K
-    GREEN --> N
-    O --> P
-    P -- "❌ Error > 1%\nor Latency > 3s\nor Score drop > 0.10" --> Q
-    P -- "✅ All clear" --> I
+
+    H -- "Score 0.85 or above\nAuto Deploy" --> N[🚀 Deployer Agent\nBlue/Green deploy\nto AWS ECS Fargate]
+
+    N --> O([✅ Live in Production\n10-min canary window])
+    O --> P{Auto-rollback trigger?}
+    P -- "Error over 1% or Latency over 3s\nor Score drop over 0.10" --> Q([⏪ Instant Rollback\nPrevious version restored])
+    P -- All clear --> I
 
     style A fill:#7C3AED,color:#fff
-    style RED fill:#EF4444,color:#fff
-    style YELLOW fill:#F97316,color:#fff
-    style GREEN fill:#10B981,color:#fff
-    style Q fill:#EF4444,color:#fff
-    style M fill:#0A66C2,color:#fff
     style O fill:#10B981,color:#fff
+    style Q fill:#EF4444,color:#fff
+    style H fill:#F97316,color:#fff
+    style M fill:#0A66C2,color:#fff
 ```
 
 > **How to read this diagram — in plain English:**
