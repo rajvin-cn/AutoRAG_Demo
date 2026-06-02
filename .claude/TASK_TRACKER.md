@@ -90,9 +90,9 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | Team No | Team Lead | Members | Tech Stack | Tasks |
 |---------|-----------|---------|-----------|-------|
 | **1** | Ashish Singh | Ashish Singh, Mandeep Sharma, Ganesh Sahu, Mukesh Kumar | AWS, Terraform, Docker, ECS Fargate, PostgreSQL, Redis, Prometheus, Grafana | B-3, B-7, C-1, C-2, C-3, C-4, C-5, D-2 |
-| **2** | Mrityunjay | Mrityunjay, Mrityunjay, Dorababu | Python, RAGAS, Gemini API, LLM APIs, Langsmith | D-15, D-16, D-17, D-18 |
+| **2** | Mrityunjay | Mrityunjay, Dorababu | Python, RAGAS, Gemini API, LLM APIs, Langsmith | D-15, D-16, D-17, D-18 |
 | **3** | Ranjith Kumar V | Ranjith Kumar V, Vansh, Pradeep Kumar | Python, FastAPI, LangChain, LangGraph, MLflow, GitHub Actions | C-9b, E-2, E-3 |
-| **4** | Rajnish Maurya | Rajnish Maurya, Rajnish Maurya, Rajesh S | Python, LangGraph, PostgreSQL, Redis, Langsmith | D-7, D-8, D-9, E-1, E-2 |
+| **4** | Rajnish Maurya | Rajnish Maurya, Rajesh S | Python, LangGraph, PostgreSQL, Redis, Langsmith | D-7, D-8, D-9, E-1, E-2 |
 | **5** | Vikash Kumar | Vikash Kumar, Mandar Aarondekar, Vishal Prasad, Ramgopal Gupta | Python, FastAPI, Supabase PostgreSQL, Supabase Storage, Gemini Embeddings | D-3, D-5, D-12 |
 | **6** | Sohail Sheikh | Sohail Sheikh, Kaushlendra Kumar Gupta, Raj K, Mayuesh | Python, Supabase Vector, pgvector, Cohere Rerank, BM25 | D-10, D-11, D-13, D-14 |
 | **7** | Santosh V | Santosh V, Santosh Kumar Biswal, Abhinit Binod | Python, Unstructured.io, Docling, LangChain, PII Masking | D-5, D-6 |
