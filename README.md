@@ -99,31 +99,30 @@ flowchart TD
     C --> D[🔍 Query Rewriter\nClarify vague questions]
     D --> E[🏗️ Builder Agent\nEmbed text into vectors\nStore in Supabase Vector]
     E --> F[✂️ Compressor Agent\nTrim content to fit AI memory]
-    F --> G[📊 Evaluator Agent\nScore: Recall + Quality + Faithfulness]
+    F --> G[📊 Evaluator Agent\nUnified Score = Recall·0.25 + Quality·0.35\n+ Faithfulness·0.25 − Latency·0.10 − Cost·0.05]
 
-    G --> H{Unified Score ≥ 0.85?}
+    G --> H{Unified Score?}
 
-    H -- No --> I[🔬 Observer Agent\nWatch live quality & cost]
+    H -- "< 0.70\nAuto Improve" --> I[🔬 Observer Agent\nWatch live quality & cost]
     I --> J[🩺 Diagnoser Agent\nClassify root cause\n5 failure types]
     J --> K[🛠️ Improver Agent\nGenerate better settings]
     K --> C
 
-    H -- Yes --> L{Score 0.70–0.84?}
-    L -- Yes --> M([📧 Human Approval\nSendGrid + WhatsApp alert\nMahesh / Bhavesh])
+    H -- "0.70–0.84\nNeeds Approval" --> M([📧 Human Approval\nSendGrid + WhatsApp alert\nMahesh / Bhavesh])
     M -- Approved --> N
     M -- Rejected --> K
-    L -- No, ≥ 0.85 --> N[🚀 Deployer Agent\nBlue/Green deploy\nto AWS ECS Fargate]
+
+    H -- "≥ 0.85\nAuto Deploy" --> N[🚀 Deployer Agent\nBlue/Green deploy\nto AWS ECS Fargate]
 
     N --> O([✅ Live in Production\n10-min canary window])
     O --> P{Auto-rollback trigger?}
-    P -- Error > 1% or Latency > 3s --> Q([⏪ Instant Rollback\nPrevious version restored])
+    P -- "Error > 1% or Latency > 3s\nor Score drop > 0.10" --> Q([⏪ Instant Rollback\nPrevious version restored])
     P -- All clear --> I
 
     style A fill:#7C3AED,color:#fff
     style O fill:#10B981,color:#fff
     style Q fill:#EF4444,color:#fff
     style H fill:#F97316,color:#fff
-    style L fill:#F97316,color:#fff
     style M fill:#0A66C2,color:#fff
 ```
 
