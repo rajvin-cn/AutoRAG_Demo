@@ -126,6 +126,15 @@ flowchart TD
     style M fill:#0A66C2,color:#fff
 ```
 
+> **How to read this diagram — in plain English:**
+> - 📥 **Upload** — You upload documents and configure the pipeline using the 6-step setup wizard
+> - 🔄 **Process** — 4 agents prepare your data: Ingest (parse + mask PII) → Query Rewriter → Builder (embed into vectors) → Compressor (trim to fit AI memory)
+> - 📊 **Score** — The Evaluator gives a single Unified Score (0–1) based on quality, recall, faithfulness, speed, and cost
+> - 🔴 **Score < 0.70** — Too low: Observer watches, Diagnoser finds the root cause, Improver generates better settings → loops back automatically
+> - 🟡 **Score 0.70–0.84** — Borderline: Mahesh / Bhavesh get a notification (email + WhatsApp) and must approve before deploy
+> - 🟢 **Score ≥ 0.85** — Good enough: Deployer automatically pushes to AWS ECS Fargate using Blue/Green deployment
+> - ⏪ **Auto-Rollback** — After going live, if errors spike > 1%, latency > 3s, or score drops > 0.10 — previous version is instantly restored
+
 ---
 
 ## 3. Team Responsibilities
