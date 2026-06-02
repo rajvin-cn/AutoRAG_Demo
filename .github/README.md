@@ -1,6 +1,6 @@
 # 🤖 AutoRAG Architect — Self-Improving AI Document Search Platform
 
-**Project Leads**: Mahesh Kumar · Bhavesh Patel
+**Project Leads**: Mahesh Kumar ·  Bhavesh Patel
 **Mentor**: Vikas Kumar | **Guide**: Sudhanshu Kumar, Euron Consulting
 **Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 31-May-2026 (IST)
 
