@@ -92,38 +92,34 @@ Imagine you have thousands of company documents (PDFs, reports, manuals). You wa
 
 > 💡 This diagram shows the **end-to-end journey** — from uploading a document to a live AI system running in production. Each box is one stage; arrows show what happens next.
 
-```mermaid
-flowchart TD
-    A([👤 User uploads documents]) --> B[⚙️ Configurator\n6-step setup wizard]
-    B --> C[📥 Ingest Agent\nParse · Mask PII · Chunk · Index]
-    C --> D[🔍 Query Rewriter\nClarify vague questions]
-    D --> E[🏗️ Builder Agent\nEmbed text into vectors\nStore in Supabase Vector]
-    E --> F[✂️ Compressor Agent\nTrim content to fit AI memory]
-    F --> G[📊 Evaluator Agent\nUnified Score = Recall x0.25 + Quality x0.35\n+ Faithfulness x0.25 - Latency x0.10 - Cost x0.05]
-
-    G --> H{Unified Score?}
-
-    H -- "Score less than 0.70\nAuto Improve" --> I[🔬 Observer Agent\nWatch live quality and cost]
-    I --> J[🩺 Diagnoser Agent\nClassify root cause\n5 failure types]
-    J --> K[🛠️ Improver Agent\nGenerate better settings]
-    K --> C
-
-    H -- "Score 0.70 to 0.84\nNeeds Approval" --> M([📧 Human Approval\nEmail + WhatsApp alert\nMahesh / Bhavesh])
-    M -- Approved --> N
-    M -- Rejected --> K
-
-    H -- "Score 0.85 or above\nAuto Deploy" --> N[🚀 Deployer Agent\nBlue/Green deploy\nto AWS ECS Fargate]
-
-    N --> O([✅ Live in Production\n10-min canary window])
-    O --> P{Auto-rollback trigger?}
-    P -- "Error over 1% or Latency over 3s\nor Score drop over 0.10" --> Q([⏪ Instant Rollback\nPrevious version restored])
-    P -- All clear --> I
-
-    style A fill:#7C3AED,color:#fff
-    style O fill:#10B981,color:#fff
-    style Q fill:#EF4444,color:#fff
-    style H fill:#F97316,color:#fff
-    style M fill:#0A66C2,color:#fff
+```
+User uploads documents
+        ↓
+⚙️ Configurator (6-step wizard)
+        ↓
+📥 Ingest Agent → 🔍 Query Rewriter → 🏗️ Builder Agent → ✂️ Compressor Agent
+        ↓
+📊 Evaluator Agent
+   Unified Score = Recall×0.25 + Quality×0.35 + Faithfulness×0.25 - Latency×0.10 - Cost×0.05
+        ↓
+┌─────────────────────────────────────────────────────┐
+│              What is the Unified Score?             │
+├──────────────┬─────────────────────┬────────────────┤
+│   < 0.70     │    0.70 – 0.84      │    ≥ 0.85      │
+│ Auto Improve │  Human Approval     │  Auto Deploy   │
+│              │  Mahesh / Bhavesh   │                │
+│              │  Email + WhatsApp   │                │
+└──────┬───────┴──────────┬──────────┴───────┬────────┘
+       ↓                  ↓ Approved          ↓
+🔬 Observer Agent   🚀 Deployer Agent   🚀 Deployer Agent
+🩺 Diagnoser Agent  Blue/Green → ECS    Blue/Green → ECS
+🛠️ Improver Agent         ↓                   ↓
+       ↓            ✅ Live in Production (10-min canary window)
+       └──────────────────┤
+                          ↓
+             Error > 1%  or  Latency > 3s  or  Score drop > 0.10?
+                    ↓ Yes                    ↓ No
+              ⏪ Instant Rollback       🔬 Observer keeps watching
 ```
 
 > **How to read this diagram — in plain English:**

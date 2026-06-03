@@ -171,6 +171,7 @@ The following are **non-breakable** platform contracts. Any change requires Arch
 | Database Schema v1.0     | `docs/DB_SCHEMA.md`      | Architecture | 29-May-2026  |
 | GraphState Ownership v1.0| `docs/GRAPH_STATE.md`    | Architecture | 29-May-2026  |
 | API Specification v1.0   | `docs/API_SPEC.md`       | Architecture | 29-May-2026  |
+| Test Data Requirements   | `docs/test-data-requirements.md` | Team 2 + 10 | 02-Jun-2026 |
 
 **Critical frozen values** (breaks if changed):
 - Embedding dimension: **768** (Gemini Embedding 2)
