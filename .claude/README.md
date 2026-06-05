@@ -46,7 +46,7 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 │
 ├── CLAUDE.md                # MASTER GOVERNANCE CONTRACT (read first)
 ├── PLAN.md                  # 6-phase roadmap + team assignments
-├── TASK_TRACKER.md          # Unified execution board (29 people) — includes task naming format
+├── TASK_TRACKER.md          # Unified execution board (28 people) — includes task naming format
 ├── MEMORY.md                # Institutional learnings & anti-patterns
 │
 ├── adr/                     # Architectural Decision Records
@@ -118,7 +118,7 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 |------|---------|-----------|
 | **CLAUDE.md** | Master governance + 17 coding rules | **First thing** - Everything is here |
 | **PLAN.md** | 6-phase roadmap with team + task assignments | Need to know your phase or task |
-| **TASK_TRACKER.md** | Who's doing what + status (all 30 people) | Need to find a task or your team |
+| **TASK_TRACKER.md** | Who's doing what + status (all 28 people) | Need to find a task or your team |
 | **adr/** | Why we chose LangGraph, Supabase, Fargate, etc | Question "why this technology?" |
 | **rules/** | 17 mandatory engineering standards (00–99) | Before writing code in your area |
 | **specs/** | Technical deep-dives (frozen contracts) | Need implementation details |
@@ -170,4 +170,4 @@ Then reference as needed:
 | **System monitoring** | [../observability/README.md](../observability/README.md) | Prometheus, Grafana, alerts, SLOs |
 | **Architecture** | [../architecture/README.md](../architecture/README.md) | System design, decision records, diagrams |
 | **Onboarding** | [../project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) | New team member setup, day-1 tasks |
-| **Team roster** | [./memory/active_contributors.md](./memory/active_contributors.md) | All 29 contributors, roles, assignments |
+| **Team roster** | [./memory/active_contributors.md](./memory/active_contributors.md) | All 28 contributors, roles, assignments |
