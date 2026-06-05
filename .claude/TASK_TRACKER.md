@@ -89,7 +89,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Team No | Team Lead | Members | Tech Stack | Tasks |
 |---------|-----------|---------|-----------|-------|
-| **1** | Ashish Singh | Ashish Singh, Mandeep Sharma, Ganesh Sahu, Mukesh Kumar | AWS, Terraform, Docker, ECS Fargate, PostgreSQL, Redis, Prometheus, Grafana | B-3, B-7, C-1, C-2, C-3, C-4, C-5, D-2 |
+| **1** | Ashish Singh | Ashish Singh, Mandeep Sharma, Ganesh Sahu | AWS, Terraform, Docker, ECS Fargate, PostgreSQL, Redis, Prometheus, Grafana | B-3, B-7, C-1, C-2, C-3, C-4, C-5, D-2 |
 | **2** | Mrityunjay | Mrityunjay, Dorababu | Python, RAGAS, Gemini API, LLM APIs, Langsmith | D-15, D-16, D-17, D-18 |
 | **3** | Ranjith Kumar V | Ranjith Kumar V, Vansh, Pradeep Kumar | Python, FastAPI, LangChain, LangGraph, MLflow, GitHub Actions | C-9b, E-2, E-3 |
 | **4** | Rajnish Maurya | Rajnish Maurya, Rajesh S | Python, LangGraph, PostgreSQL, Redis, Langsmith | D-7, D-8, D-9, E-1, E-2 |
