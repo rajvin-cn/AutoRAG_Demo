@@ -248,9 +248,9 @@ Patterns discovered to cause failures — do not repeat:
 ### L-004: .env.example Contained Stale Project Content (29-May-2026 (IST))
 
 **Context:** Auditing environment template files.
-**Problem:** `autorag-server/.env.example` and `autorag-client/.env.example` contained content copy-pasted from an unrelated project (`citizenforge`/`voteedge`) with wrong DB ports (5434 instead of 5432), wrong LLM provider (EURI instead of Gemini/Kimi/Cohere), and wrong JWT var name (`SECRET_KEY` instead of `JWT_SECRET_KEY`).
+**Problem:** `autorag-server/.env.example` and `autorag-client/.env.example` contained content copy-pasted from an unrelated project with wrong DB ports (5434 instead of 5432), wrong LLM provider (EURI instead of Gemini/Kimi/Cohere), and wrong JWT var name (`SECRET_KEY` instead of `JWT_SECRET_KEY`).
 **Resolution:** Both files fully rewritten. Canonical var names now match `app/core/config.py` Settings fields exactly (snake_case → UPPER_CASE).
-**Prevention:** When creating `.env.example` files, always cross-check against `app/core/config.py` field names. Run `git grep citizenforge` before committing any env template.
+**Prevention:** When creating `.env.example` files, always cross-check against `app/core/config.py` field names. Verify no stale content from other projects before committing any env template.
 
 ---
 
