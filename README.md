@@ -1290,7 +1290,7 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 |---------|---------|---------|
 | **New team member setup** | [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md) | Step-by-step first-day guide, team assignments, learning paths |
 | **Git & GitHub workflow** | [project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md](project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md) | Branching strategy, PR process, branch protection rules |
-| **Team & role assignments** | [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md) | All 30 contributors, roles, Wave 1 kickoff schedule |
+| **Team & role assignments** | [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md) | All 30 contributors, roles, Sprint 1 kickoff schedule |
 | **AI coding standards** | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract, 17 rules, forbidden patterns |
 | **Current roadmap** | [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap, team allocations, current phase status |
 | **Your task details** | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | Find your task ID, acceptance criteria, blockers |

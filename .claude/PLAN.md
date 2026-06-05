@@ -190,7 +190,7 @@ Foundation     Orchestration  Hardening    Core Impl   Integration   Go-Live
 - **C-9a**: Team 10 verifies C-8 completion (5 min)
 - **C-9b**: Team 3 populates frontend .env.dev (10 min)
 - **D-2**: Team 1 tests Alembic migrations (15 min)
-- **C-Final**: Team leads create Wave 1 starter kits (2-3 hours)
+- **C-Final**: Team leads create Sprint 1 starter kits (2-3 hours)
 
 See [MEMORY.md → Phase C Completion Sequence](MEMORY.md) for detailed roadmap. **Phase D entry gate clears after all 4 ✅.**
 

@@ -3454,7 +3454,7 @@ Rewrite so the route only validates input and calls the service."
 **Afternoon (4 hours)**:
 - [ ] Read `project-guides/ONBOARDING.md` completely (30 min)
 - [ ] Read `.claude/CLAUDE.md` completely (1 hour)
-- [ ] Find your team in `.claude/TASK_TRACKER.md` and see your Wave 1/Wave 2/Wave 3 assignment (30 min)
+- [ ] Find your team in `.claude/TASK_TRACKER.md` and see your Sprint 1/Wave 2/Wave 3 assignment (30 min)
 - [ ] Read the relevant ADRs for your team's tech area (1 hour)
 - [ ] Find your task ID in `.claude/TASK_TRACKER.md` and read the acceptance criteria (30 min)
 - [ ] Install Claude Code and run `claude` in the project directory (30 min)

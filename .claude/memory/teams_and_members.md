@@ -21,7 +21,6 @@ metadata:
 | 1 | Ashish Singh | Team Lead — Infrastructure |
 | 2 | Mandeep Sharma | Terraform Engineer |
 | 3 | Ganesh Sahu | DevOps Engineer |
-| 4 | Mukesh Kumar | Cloud Operations |
 
 **Focus**: VPC, ECS Fargate, IAM, Terraform, ALB, Blue-Green, Redis orchestration
 
@@ -137,7 +136,7 @@ metadata:
 
 ## Summary Table
 
-| Team | Lead | Members | Focus Area | Wave 1 |
+| Team | Lead | Members | Focus Area | Sprint 1 |
 |------|------|---------|-----------|--------|
 | **1** | Ashish Singh | 4 | Infrastructure & DevOps | ✅ |
 | **2** | Selva Jeyaseelan | 3 | Evaluation & Quality Gate | ✅ |
@@ -153,9 +152,9 @@ metadata:
 
 ---
 
-## Wave 1 Kickoff (01-Jun-2026)
+## Sprint 1 Kickoff (01-Jun-2026)
 
-**Wave 1 Teams** (12 members):
+**Sprint 1 Teams** (12 members):
 - Team 1: 4 members (Infrastructure)
 - Team 2: 3 members (Evaluation)
 - Team 4: 3 members (LangGraph)
@@ -164,7 +163,7 @@ metadata:
 - Team 7: 3 members (PII)
 - Team 10: 3 members (Platform)
 
-**Wave 1.5 Teams** (start after Wave 1 gates clear):
+**Sprint 1.5 Teams** (start after Sprint 1 gates clear):
 - Team 3: 3 members (Query Rewriter)
 - Team 8: 2 members (Reranking)
 - Team 9: 2 members (Dashboard)
