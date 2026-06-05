@@ -1,6 +1,6 @@
 ﻿# PLAN.md — AutoRAG Architect
 
-**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 31-May-2026 (IST)
+**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 05-Jun-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar | **Project Guide**: Sudhanshu Kumar, Euron Consulting
 
@@ -30,13 +30,13 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 ## 3. Workstreams & Team Allocations
 
-**30 engineers across 10 specialist teams**
+**28 engineers across 10 specialist teams**
 
 | Team    | Lead                    | Focus Area                                                                                    |
 | ------- | ----------------------- | --------------------------------------------------------------------------------------------- |
 | Team 1  | Ashish Singh            | VPC infrastructure, ECS Fargate cluster, IAM execution roles, Redis worker orchestration       |
-| Team 2  | TBD                     | 3-Layer Evaluator (Unified Score, RAGAS, Adversarial)                                         |
-| Team 3  | TBD                     | Query Rewriter, Improver support                                                              |
+| Team 2  | Selva Jeyaseelan        | 3-Layer Evaluator (Unified Score, RAGAS, Adversarial)                                         |
+| Team 3  | Ranjith Kumar V         | Query Rewriter, Improver support                                                              |
 | Team 4  | Dandothkar Manik Prabhu | LangGraph state machine, typed state transitions, PostgreSQL checkpointing                    |
 | Team 5  | Vikash Kumar            | Document ingestion pipeline, Builder agent                                                    |
 | Team 6  | Sohail Sheikh           | Supabase Vector table isolation, hybrid retrieval                                                 |

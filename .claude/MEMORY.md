@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 31-May-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 05-Jun-2026 (IST)
 
 ---
 
@@ -305,5 +305,6 @@ Key structure decisions made during Week 1 setup — record here so they are not
 | 2026-05-26 | Added repo structure decisions; updated stack: UV replaces pip; split CI/CD; added architecture/, security/ folders; env files lead-managed |
 | 2026-05-28 | GraphState moved to `app/core/state.py` (authoritative); `app/graph/state.py` is now a re-export shim; `app/core/workflow.py` created with 9-node skeleton; `app/core/config.py` expanded with 15 new settings fields; all .env.example files rewritten with canonical v3.0 var names; pyproject.toml name fixed to `autorag-server` |
 | 2026-05-29 | **FROZEN CONTRACTS v3.0**: Created `docs/GRAPH_STATE.md` v1.0 with 32-field ownership registry and 9-agent lifecycle map; Created `docs/API_SPEC.md` v1.0 with 14 core endpoints + authentication + project endpoints; Frozen embedding dimension at 768 (Gemini Embedding 2); Standardized API endpoint `/api/v1/deploy/rollback`; Documented two-tier health check pattern (/health + /api/v1/health); Updated CLAUDE.md, MEMORY.md, Makefile to reference frozen contracts; All critical .claude/ files updated to v3.0 alignment |
+| 2026-06-05 | **Roster & Encoding Cleanup**: Corrected active member count to 28 (removed Shripad Kumar and Mukesh Kumar — non-members); standardized Sprint terminology (Wave 1/2/3 renamed to Sprint 1/2/3 across all files); fixed UTF-8 encoding corruption in TASK_TRACKER.md (garbled Latin-1 chars on GitHub); updated CLAUDE.md, PLAN.md, README.md, MEMORY.md date stamps; fixed TBD leads in PLAN.md (Team 2: Selva Jeyaseelan, Team 3: Ranjith Kumar V) |
 | 2026-05-31 | **Documentation Consistency Audit Complete**: Updated team count across all docs (29→30 engineers); Fixed phase naming references (Phase A-F alignment); Updated all doc links in CLAUDE.md and MEMORY.md to point to v3.0 markdown files (PRD v2_4.docx → v3_0.md, Architecture v1_1.docx → v3_0.md); Fixed date stamps (29-May → 31-May); Updated project-guides/ (6 team count fixes in AutoRAG_Complete_Infrastructure_Setup_Guide.md and ONBOARDING.md); All documentation now v3.0 SOT aligned and internally consistent |
 

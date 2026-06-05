@@ -135,7 +135,7 @@ User uploads documents
 
 ## 3. Team Responsibilities
 
-> 💡 **30 engineers · 10 teams.** Each team owns one slice of the system. Read your row, find your lead, know your job.
+> 💡 **28 engineers · 10 teams.** Each team owns one slice of the system. Read your row, find your lead, know your job.
 
 ### Who Leads What
 
@@ -303,7 +303,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 ├── 📁 .claude/                        ← AI ENGINEERING OPERATING SYSTEM
 │   │                                    (AI coding assistants read this before writing any code)
 │   ├── CLAUDE.md                      ← Master rules — 17 coding standards, forbidden patterns
-│   ├── PLAN.md                        ← 6-phase roadmap (A-F) + 30-engineer team assignments
+│   ├── PLAN.md                        ← 6-phase roadmap (A-F) + 28-engineer team assignments
 │   ├── TASK_TRACKER.md                ← Unified execution board — canonical status for all 30 team members (Phase, Task ID, Team, Status, Task naming format)
 │   ├── MEMORY.md                      ← Frozen contracts, lessons learned, anti-patterns
 │   ├── adr/                           ← Architecture Decision Records — WHY we chose each technology
@@ -1123,7 +1123,7 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 | File or Folder | What It Is | When You Should Read It |
 |---------------|-----------|------------------------|
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract — 17 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
-| [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap (Phase A–F), phase goals, 30-engineer team assignments | At the start of each phase |
+| [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap (Phase A–F), phase goals, 28-engineer team assignments | At the start of each phase |
 | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 30 team members. Shows Phase (A-F), Task ID (D-1, D-2), Team, Status, Blockers, Task naming convention | **Every day** — your task status, phase, and current blockers |
 | [.claude/MEMORY.md](.claude/MEMORY.md) | Frozen technical contracts, lessons learned, anti-patterns to avoid | When something feels unclear |
 | [.claude/specs/stack.md](.claude/specs/stack.md) | Complete technology stack with exact versions and rationale | Before adding any new dependency |
