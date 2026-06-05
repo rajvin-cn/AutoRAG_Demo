@@ -18,7 +18,7 @@
 
 ---
 
-## ðŸ·ï¸ Task Naming Convention & Wave Schedule
+## ðŸ·ï¸ Task Naming Convention & Sprint Schedule
 
 ### Format
 Tasks use the format: `[Phase]-[Task#]`  
@@ -34,7 +34,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **E** | Integration & Testing | E-1 to E-6+ | After Phase D complete |
 | **F** | Production Readiness & Launch | F-1 to F-8+ | After Phase E complete |
 
-### Phase D Breakdown (18 Tasks Ã— 3 Waves)
+### Phase D Breakdown (18 Tasks Ã— 3 Sprints)
 **Sprint 1 (starts 01-Jun-2026 after C-8âœ…, C-9âœ…, D-2âœ…)**
 - **D-1 to D-6**: Backend API + Database schemas (Teams 1, 5, 7, 10)
 - **D-7 to D-9**: LangGraph orchestration (Team 4)
@@ -100,13 +100,13 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **9** | Saurabh Kumar | Saurabh Kumar, Manju Yadav | Next.js 14, TypeScript, React, Tailwind CSS, Shadcn/UI | E-4, E-5, E-6 |
 | **10** | Mahesh Kumar | Mahesh Kumar, Bhavesh Patel, Vanishree | Python, FastAPI, PostgreSQL, Redis, GitHub Actions, Supabase | D-1, D-4, D-18, C-6, C-9a |
 
-**Summary**: 10 Teams | 30 Members | 57 Tasks (Phases A-F) | Sprint 1 Kickoff: 01-Jun-2026
+**Summary**: 10 Teams | 28 Members | 57 Tasks (Phases A-F) | Sprint 1 Kickoff: 01-Jun-2026
 
 ---
 
 ## Phase A â€” Architecture & Design (âœ… COMPLETE)
 
-| Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies |
+| Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|------|--------|--------|-------------|---|
 | A-1 | Architecture v1.0 finalization | Team 10 | Mahesh Kumar, Bhavesh Patel | â€” | âœ… | feature/arch-v1 | â€” | â€” |
 | A-2 | PLAN.md 6-phase roadmap | Team 10 | Mahesh Kumar, Bhavesh Patel | â€” | âœ… | feature/plan-roadmap | â€” | A-1 |
@@ -119,7 +119,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 ## Phase B â€” Foundation & Governance (âœ… COMPLETE)
 
-| Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies |
+| Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|------|--------|--------|-------------|---|
 | B-1 | Monorepo directories scaffold | Team 10 | Mahesh Kumar, Bhavesh Patel | â€” | âœ… | feature/monorepo-root | â€” | A-1 |
 | B-2 | npm workspaces + Turborepo | Team 10 | Mahesh Kumar, Bhavesh Patel | â€” | âœ… | feature/workspace-turborepo | â€” | B-1 |
@@ -135,7 +135,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 ### Phase C Section 1: Infrastructure âœ…
 
-| Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies |
+| Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|------|--------|--------|-------------|---|
 | C-1 | Supabase DEV project + pgvector | Team 1 | Ashish Singh | â€” | âœ… | feature/supabase-dev | â€” | B-3 |
 | C-2 | Redis (ElastiCache or local) | Team 1 | Ashish Singh | â€” | âœ… | feature/redis-setup | â€” | B-3 |
@@ -145,10 +145,10 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 ### Phase C Section 2: Team Readiness & Blockers ðŸ”´
 
-| Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies | Notes |
+| Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies | Notes |
 |---------|------|------|------|------|--------|--------|-------------|---|---|
 | C-6 | TASK_TRACKER.md (this file) | Team 10 | Mahesh Kumar, Bhavesh Patel | â€” | â³ | feature/task-tracker | â€” | C-1 to C-5 | Consolidates TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md |
-| C-7 | Archive old tracking files | Team 10 | Mahesh Kumar, Bhavesh Patel | â€” | â—‹ | feature/archive-tracking | â€” | C-6 | Move to `.claude/archive/` after TASK_TRACKER.md merge |
+| C-7 | Archive old tracking files | Team 10 | Mahesh Kumar, Bhavesh Patel | â€” | âœ… | â€” | â€” | C-6 | `.claude/archive/` deleted per lead instruction (05-Jun-2026) |
 | **C-Doc-Update** | **Update project_docs to v3.0 (PRD, Architecture, HLD, LLD)** | **Team 10** | **Mahesh Kumar, Bhavesh Patel** | **â€”** | **âœ… COMPLETE** | **â€”** | **â€”** | **C-1 to C-5** | **All 4 docs migrated to v3.0 markdown with glossaries; project_docs/README.md updated; memory entry created (31-May-2026)** |
 | **C-8** | **Generate EURI_API_KEY + populate autorag-server/.env.dev** | **Team (EURI)** | **Mahesh/Bhavesh delegate** | **â€”** | **ðŸ”´ CRITICAL** | **â€”** | **â€”** | **â€”** | **âš ï¸ DELEGATED TO TEAM WITH EURI ACCESS. Unblocks C-9a, C-9b, D-2** |
 | **C-9a** | **Verify C-8 completion (API keys + DB URL)** | **Team 10** | **Bhavesh Patel** | **â€”** | **â—‹ Pending** | **â€”** | **â€”** | **C-8** | **Spot-check: EURI_API_KEY present, SUPABASE_DB_URL has password, no old keys** |
@@ -170,7 +170,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 ### Phase D.1.1 â€” FastAPI Shell & Database Schemas
 
-| Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies |
+| Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|------|--------|--------|-------------|---|
 | D-1 | FastAPI shell, health check, OpenAPI | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | â—‹ | feature/fastapi-shell | SPRINT1_STARTER_KIT_TEAM10 | C-8, C-9 |
 | D-2 | Alembic migrations bootstrap | Team 1 | Ashish Singh | Sprint 1 | ðŸ”´ CRITICAL | feature/alembic-bootstrap | SPRINT1_STARTER_KIT_TEAM1 | C-8, C-9 |
@@ -183,7 +183,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 ### Phase D.1.2 â€” LangGraph Orchestration (Critical Path)
 
-| Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies |
+| Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|------|--------|--------|-------------|---|
 | D-7 | LangGraph + GraphState schema | Team 4 | Rajnish Maurya | Sprint 1 | ðŸŸ¡ | feature/langgraph-runtime | SPRINT1_STARTER_KIT_TEAM5 | D-1 |
 | D-8 | PostgreSQL graph checkpointing | Team 4 | Rajnish Maurya | Sprint 1.5 | â—‹ | feature/graph-checkpointing | â€” | D-7 |
@@ -193,38 +193,38 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 ### Phase D.1.3 â€” Vector DB & Retrieval
 
-| Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies |
+| Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|------|--------|--------|-------------|---|
 | D-10 | Supabase Vector client wrapper | Team 6 | Sohail Sheikh | Sprint 1.5 | â—‹ | feature/supabase-vector-client | â€” | D-1 |
 | D-11 | Chunking adapters (Semantic, Hierarchical, Late) | Team 6 + Team 8 | Sohail Sheikh + Gopinadh Bapatla | Sprint 1.5 | â—‹ | feature/chunking-adapters | SPRINT1_5_STARTER_KIT_TEAM6 | D-10 |
 | D-12 | Gemini Embedding 2 batch | Team 5 | Vikash Kumar | Sprint 1.5 | â—‹ | feature/gemini-embeddings | â€” | D-10, D-6 |
-| D-13 | Dense + BM25 hybrid search | Team 6 | Sohail Sheikh | Wave 2 | â—‹ | feature/hybrid-search | â€” | D-10 |
-| D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Wave 2 | â—‹ | feature/cohere-rerank | â€” | D-10 |
+| D-13 | Dense + BM25 hybrid search | Team 6 | Sohail Sheikh | Sprint 2 | â—‹ | feature/hybrid-search | â€” | D-10 |
+| D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Sprint 2 | â—‹ | feature/cohere-rerank | â€” | D-10 |
 
 ---
 
 ### Phase D.1.4 â€” Evaluation Stack (3-Layer)
 
-| Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies |
+| Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|------|--------|--------|-------------|---|
-| D-15 | Unified Score formula | Team 2 | TBD | Sprint 1.5 | â—‹ | feature/unified-score | â€” | D-1 through D-14 |
-| D-16 | RAGAS metrics (Faithfulness, Precision, Recall) | Team 2 | TBD | Sprint 1.5 | â—‹ | feature/ragas-metrics | â€” | D-1 through D-14 |
-| D-17 | Adversarial Q&A suite (10 questions) | Team 2 | TBD | Wave 2 | â—‹ | feature/adversarial-tests | â€” | D-15 |
-| D-18 | Deploy eligibility gate (Unified Score >= 0.85) | Team 10 | Mahesh Kumar, Bhavesh Patel | Wave 2 | â—‹ | feature/deploy-gate | â€” | D-15, D-16, D-17 |
+| D-15 | Unified Score formula | Team 2 | Mrityunjay | Sprint 1.5 | â—‹ | feature/unified-score | â€” | D-1 through D-14 |
+| D-16 | RAGAS metrics (Faithfulness, Precision, Recall) | Team 2 | Mrityunjay | Sprint 1.5 | â—‹ | feature/ragas-metrics | â€” | D-1 through D-14 |
+| D-17 | Adversarial Q&A suite (10 questions) | Team 2 | Mrityunjay | Sprint 2 | â—‹ | feature/adversarial-tests | â€” | D-15 |
+| D-18 | Deploy eligibility gate (Unified Score >= 0.85) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 2 | â—‹ | feature/deploy-gate | â€” | D-15, D-16, D-17 |
 
 ---
 
-### Phase E.1 â€” Wave 2: Retrieval Optimization + Closed-Loop Improvement (Starts after D-3 + D-7 complete)
+### Phase E.1 â€” Sprint 2: Retrieval Optimization + Closed-Loop Improvement (Starts after D-3 + D-7 complete)
 
-| Task ID | Task | Team | Lead | Wave | Status | Branch | Starter Kit | Dependencies |
+| Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|------|--------|--------|-------------|---|
-| E-1 | Diagnoser (5-type failure classification) | Team 4 | Rajnish Maurya | Wave 2 | â—‹ | feature/diagnoser-agent | â€” | D-7 |
-| E-2 | Improver (variant generation) | Team 4 + Team 3 | Rajnish Maurya | Wave 2 | â—‹ | feature/improver-agent | â€” | D-7 |
-| E-3 | MLflow experiment logging | Team 3 | TBD | Wave 2 | â—‹ | feature/mlflow-telemetry | â€” | E-1 |
+| E-1 | Diagnoser (5-type failure classification) | Team 4 | Rajnish Maurya | Sprint 2 | â—‹ | feature/diagnoser-agent | â€” | D-7 |
+| E-2 | Improver (variant generation) | Team 4 + Team 3 | Rajnish Maurya | Sprint 2 | â—‹ | feature/improver-agent | â€” | D-7 |
+| E-3 | MLflow experiment logging | Team 3 | Ranjith Kumar V | Sprint 2 | â—‹ | feature/mlflow-telemetry | â€” | E-1 |
 
 ---
 
-### Phase E.2 & F.1 â€” Wave 3: Frontend + Integrations + Hardening (Starts after D-15 + D-7 stabilize)
+### Phase E.2 & F.1 â€” Sprint 3: Frontend + Integrations + Hardening (Starts after D-15 + D-7 stabilize)
 
 **Coming Soon**: 
 - **Phase E**: Next.js Dashboard, SendGrid + Twilio + Webhooks (E-4 through E-6)
@@ -246,26 +246,18 @@ These tasks block multiple downstream items. **Mark âœ… IMMEDIATELY after me
 
 ---
 
-## ðŸš€ Next Actions (Immediate)
+## ðŸš€ Next Actions (as of 05-Jun-2026)
 
-1. **TODAY (31-May-2026)**
-   - [ ] Review TASK_TRACKER.md (this file) â€” Mahesh + Bhavesh
-   - [ ] Approve archive strategy for TASKS.md, TEAM_EXECUTION_MAP.md, PRE-EXECUTION-CHECKLIST.md
+**Sprint 1 Gate Status**: ðŸ”´ BLOCKED — awaiting C-8 (API keys)
 
-2. **TOMORROW (01-Jun-2026)**
-   - [ ] Generate 3 API keys (C-8): GEMINI_API_KEY, KIMI_API_KEY, COHERE_API_KEY
-   - [ ] Populate `autorag-server/.env.dev` and `autorag-client/.env.dev` (C-9)
-   - [ ] Begin Alembic validation (D-2) with Team 1
-
-3. **BY 01-Jun-2026**
-   - [ ] Verify all three Phase C blockers (C-8 âœ…, C-9 âœ…, D-2 âœ…)
-   - [ ] Create 4 Sprint 1 starter kits (Team 1, Team 2, Team 5, Team 10)
-   - [ ] Run Phase D kickoff meeting (2 hours, 12 Sprint 1 members + leads)
-
-4. **ON 01-Jun-2026 (Phase D Kickoff)**
-   - [ ] Distribute starter kits
-   - [ ] Sprint 1 teams begin work on D-1 through D-18 tasks
-   - [ ] Daily standup starts (9 AM IST)
+| Step | Task | Owner | Status |
+|------|------|-------|--------|
+| 1 | C-8: Generate GEMINI_API_KEY, KIMI_API_KEY, COHERE_API_KEY + populate `.env.dev` | EURI Team / Mahesh / Bhavesh | ðŸ”´ CRITICAL |
+| 2 | C-9a: Verify API keys + Supabase DB URL filled | Bhavesh Patel | â—‹ Pending C-8 |
+| 3 | C-9b: Populate `autorag-client/.env.dev` | Ranjith Kumar V (Team 3) | â—‹ Pending C-8, C-9a |
+| 3 | D-2: Alembic migrations bootstrap (upgrade + downgrade test) | Ashish Singh (Team 1) | â—‹ Pending C-8, C-9a |
+| 4 | C-Final: Create Sprint 1 Starter Kits for Teams 1, 2, 5, 6, 10 | All leads (Mahesh coords) | â—‹ Pending C-9a + C-9b + D-2 |
+| 5 | Phase D Kickoff â€” distribute kits, begin D-1 through D-18 | Mahesh + Bhavesh | â—‹ Pending C-Final |
 
 ---
 
@@ -297,4 +289,4 @@ git commit -m "docs(tracker): update D-2 status âœ… â€” alembic bootstr
 
 ---
 
-**Last Updated**: 31-May-2026 (IST) | **Next Review**: After 01-Jun-2026 Phase D kickoff
+**Last Updated**: 05-Jun-2026 (IST) | **Next Review**: After Phase D kickoff (pending C-8 completion)
