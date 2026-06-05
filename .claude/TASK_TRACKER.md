@@ -98,7 +98,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **7** | Santosh V | Santosh V, Santosh Kumar Biswal, Abhinit Binod | Python, Unstructured.io, Docling, LangChain, PII Masking | D-5, D-6 |
 | **8** | Gopinadh Bapatla | Gopinadh Bapatla, Adithya Boyapati | Python, Cohere Rerank, BGE Reranker, LangGraph, Qdrant | D-11, D-14 |
 | **9** | Saurabh Kumar | Saurabh Kumar, Manju Yadav | Next.js 14, TypeScript, React, Tailwind CSS, Shadcn/UI | E-4, E-5, E-6 |
-| **10** | Mahesh Kumar | Mahesh Kumar, Bhavesh Patel, Vanishree, Shripad Kumar | Python, FastAPI, PostgreSQL, Redis, GitHub Actions, Supabase | D-1, D-4, D-18, C-6, C-9a |
+| **10** | Mahesh Kumar | Mahesh Kumar, Bhavesh Patel, Vanishree | Python, FastAPI, PostgreSQL, Redis, GitHub Actions, Supabase | D-1, D-4, D-18, C-6, C-9a |
 
 **Summary**: 10 Teams | 30 Members | 57 Tasks (Phases A-F) | Wave 1 Kickoff: 01-Jun-2026
 
