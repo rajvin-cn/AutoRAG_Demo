@@ -35,9 +35,9 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | Team    | Lead                    | Focus Area                                                                                    |
 | ------- | ----------------------- | --------------------------------------------------------------------------------------------- |
 | Team 1  | Ashish Singh            | VPC infrastructure, ECS Fargate cluster, IAM execution roles, Redis worker orchestration       |
-| Team 2  | Selva Jeyaseelan        | 3-Layer Evaluator (Unified Score, RAGAS, Adversarial)                                         |
+| Team 2  | Mrityunjay              | 3-Layer Evaluator (Unified Score, RAGAS, Adversarial)                                         |
 | Team 3  | Ranjith Kumar V         | Query Rewriter, Improver support                                                              |
-| Team 4  | Dandothkar Manik Prabhu | LangGraph state machine, typed state transitions, PostgreSQL checkpointing                    |
+| Team 4  | Rajnish Maurya          | LangGraph state machine, typed state transitions, PostgreSQL checkpointing                    |
 | Team 5  | Vikash Kumar            | Document ingestion pipeline, Builder agent                                                    |
 | Team 6  | Sohail Sheikh           | Supabase Vector table isolation, hybrid retrieval                                                 |
 | Team 7  | Santosh V               | Custom PII Detection & Masking, document parsing (Unstructured/Docling)                           |
