@@ -448,22 +448,84 @@ Start with any README and use the cross-links to navigate between:
 
 ## 7. Before You Start — What You Need
 
-You need these tools installed **before** running any setup commands.
-
 > 💡 **What is a terminal?** On Mac: search for "Terminal" in Spotlight. On Windows: search for "PowerShell" in the Start menu.
 
-### Required Tools
+### ✅ Complete Setup — Do These In Order
 
-You only need **two tools** — everything else runs in Docker containers.
+| Step | What to Do                          | Details                                          |
+|------|-------------------------------------|--------------------------------------------------|
+| **1** | Install Docker Desktop             | See [Step 1](#step-1--install-docker-desktop) below |
+| **2** | Install Git                        | See [Step 2](#step-2--install-git) below         |
+| **3** | Create a Supabase account          | See [Step 3](#step-3--create-a-supabase-account) below |
+| **4** | Get your EURI API key              | See [Step 4](#step-4--get-your-euri-api-key) below |
+| **5** | Verify all tools work              | See [Step 5](#step-5--verify-everything-is-installed) below |
+| **6** | Clone the repo                     | [Section 8 → Step 6](#8-step-by-step-setup-guide) |
+| **7** | Create your `.env` file            | [Section 8 → Step 7](#8-step-by-step-setup-guide) |
+| **8** | Start everything with Docker       | [Section 8 → Step 8](#8-step-by-step-setup-guide) |
+| **9** | Verify it's running                | [Section 10](#10-verify-everything-is-working)   |
 
-| Tool | Minimum Version | How to Check | Where to Download |
-|------|----------------|-------------|------------------|
-| **Docker Desktop** *(container engine)* | Latest | `docker --version` | [docker.com/get-started](https://www.docker.com/get-started/) |
-| **Git** *(version control)* | 2.40 or higher | `git --version` | [git-scm.com](https://git-scm.com/downloads) |
+---
 
-> 💡 **Why only Docker?** All code (Python, Node.js, TypeScript) and all services (database, cache, API server, frontend) run inside containers. Your machine stays clean — no Python, uv, or npm installation needed.
+### Step 1 — Install Docker Desktop
 
-> ⚠️ **Running the backend natively (without Docker)?** If your team lead has asked you to run `autorag-server` directly on your machine (not via Docker), you also need:
+Docker runs all project services (database, backend, frontend) in containers — no manual installs needed.
+
+- Download: [docker.com/get-started](https://www.docker.com/get-started/)
+- After install, open **Docker Desktop** and wait for it to show "Engine running"
+- Verify: `docker --version` → should print `Docker version 24.x or higher`
+
+> 💡 Docker Desktop includes Docker Compose — installing Docker gives you both.
+
+---
+
+### Step 2 — Install Git
+
+Git lets you download the project code and contribute changes.
+
+- Download: [git-scm.com](https://git-scm.com/downloads)
+- Verify: `git --version` → should print `git version 2.40.x or higher`
+
+---
+
+### Step 3 — Create a Supabase Account
+
+Supabase provides the database, vector search, and file storage for this project.
+
+1. Go to [supabase.com](https://supabase.com) → Sign up (free)
+2. Create a new project — note your **project name** and **database password**
+3. Go to **Settings → API** — you'll need these values in Step 7:
+   - **Project URL** → `SUPABASE_URL`
+   - **anon key** → `SUPABASE_KEY`
+4. Go to **Settings → Database** → copy the **Session Pooler** connection string → `SUPABASE_DB_URL`
+
+---
+
+### Step 4 — Get Your EURI API Key
+
+EURI is a unified gateway that provides access to Gemini, KiMi, Cohere, and embedding models.
+
+- Get your key from your team lead (Mahesh / Bhavesh) — it starts with `euri-`
+- You'll paste it into your `.env` file in Step 7 as `EURI_API_KEY`
+
+> ⚠️ **Cohere API key** is optional for local development — leave it blank if you don't have one.
+
+---
+
+### Step 5 — Verify Everything Is Installed
+
+Paste these into your terminal — each should print a version number, not an error:
+
+```bash
+docker --version          # Expected: Docker version 24.x or higher
+docker compose version    # Expected: Docker Compose version v2.x or higher
+git --version             # Expected: git version 2.40.x or higher
+```
+
+> ⚠️ If any command says "command not found", go back and install that tool before continuing.
+
+---
+
+> ⚠️ **Running the backend natively (without Docker)?** If your team lead has asked you to run `autorag-server` directly on your machine, you also need:
 >
 > | Tool | Version | How to Install |
 > |------|---------|---------------|
@@ -478,38 +540,17 @@ You only need **two tools** — everything else runs in Docker containers.
 > ```
 > See [Section 18: Troubleshooting](#18-troubleshooting-common-problems) if you hit errors on Windows.
 
-### Online Accounts You Need
-
-| Service | What It Provides | Cost |
-|---------|----------------|------|
-| [Supabase](https://supabase.com) | Database + vector search + file storage | Free tier available |
-| [Google AI Studio](https://aistudio.google.com) | Gemini API key (the AI model) | Free tier available |
-| [Cohere](https://cohere.com) | Reranking API key (improves search accuracy) | Free trial available |
-
-### Verify Your Setup
-
-Paste these into your terminal — each should print a version number, not an error:
-
-```bash
-docker --version    # Expected: Docker version 24.x or higher
-docker compose version  # Expected: Docker Compose version v2.x or higher
-git --version       # Expected: git version 2.40.x or higher
-```
-
-> ⚠️ If any command says "command not found", install that tool first before continuing.
-> 💡 Docker Desktop includes Docker Compose, so installing Docker gives you both.
-
 [↑ Back to Table of Contents](#-table-of-contents)
 
 ---
 
 ## 8. Step-by-Step Setup Guide
 
-Follow these steps **in order**. The entire setup takes **5 minutes**.
+> ✅ Complete Steps 1–5 in [Section 7](#7-before-you-start--what-you-need) first, then continue here.
 
 ---
 
-### Step 1 — Get the Code
+### Step 6 — Get the Code
 
 ```bash
 git clone https://github.com/euron-sudh/PROJECT-6-AutoRAG-Architect.git
@@ -521,7 +562,7 @@ cd PROJECT-6-AutoRAG-Architect
 
 ---
 
-### Step 2 — Create Your Environment File
+### Step 7 — Create Your Environment File
 
 > 💡 An **environment file** (`.env`) is a private text file that holds secret values like API keys. It is never committed to Git — it stays only on your machine.
 
@@ -574,7 +615,7 @@ TWILIO_FROM_NUMBER=
 
 ---
 
-### Step 3 — Start Everything with Docker
+### Step 8 — Start Everything with Docker
 
 This **one command** starts all 7 services:
 
@@ -614,6 +655,8 @@ autorag-client    | ✓ Ready in 2.1s
 ---
 
 ## 9. Starting the Project
+
+> ✅ This is **Step 9** — only run this after completing Steps 1–8.
 
 Everything starts with **one command from the PROJECT ROOT**. That's it.
 
