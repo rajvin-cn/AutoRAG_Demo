@@ -1,0 +1,193 @@
+# Sprint 1 Starter Kit — Team 9 (Lead: Saurabh Kumar)
+
+**Phase**: E — Sprint 4 (implementation) | Sprint 1 = setup + design
+**Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
+
+---
+
+## Team Members
+
+| Name | Role | GitHub Handle |
+|------|------|---------------|
+| Saurabh Kumar | Lead — Next.js Dashboard + UI | @saurabh |
+| Manju Yadav | Component development + E2E tests | @manju |
+
+---
+
+## Your Sprint 1 Tasks
+
+Team 9's implementation tasks are in **Sprint 4** (E-4, E-5, E-6 — Next.js Dashboard and HITL UI). During Sprint 1, your job is to:
+
+1. Set up the frontend development environment fully
+2. Scaffold the Next.js project structure and design system
+3. Build reusable UI components so you are ready to wire up real data in Sprint 4
+
+### Sprint 1 Deliverable — Frontend Scaffold + Component Library
+
+**Branch**: `feature/nextjs-scaffold`
+
+Build the foundation for the AutoRAG dashboard during Sprint 1 so Sprint 4 is implementation, not setup.
+
+**What to build:**
+
+**1. App Router structure:**
+```
+autorag-client/
+├── app/
+│   ├── layout.tsx              ← Root layout with sidebar + dark mode
+│   ├── page.tsx                ← Dashboard home (pipeline list)
+│   ├── pipelines/
+│   │   ├── page.tsx            ← Pipeline list
+│   │   └── [id]/page.tsx       ← Pipeline detail + metrics
+│   ├── configurator/
+│   │   └── page.tsx            ← 6-step pipeline configurator wizard
+│   └── hitl/
+│       └── page.tsx            ← Human-in-the-loop approval queue
+├── components/
+│   ├── ui/                     ← shadcn/ui base components
+│   ├── pipeline-card.tsx       ← Pipeline status card
+│   ├── score-gauge.tsx         ← Unified Score gauge (0.0–1.0)
+│   ├── agent-trace.tsx         ← Real-time 9-agent execution map
+│   └── metric-chart.tsx        ← Latency / cost / score charts
+├── lib/
+│   └── api-client.ts           ← Centralised API client (fetch wrapper)
+└── types/
+    └── pipeline.ts             ← TypeScript types matching API contracts
+```
+
+**2. Design system (Rule 25 — mandatory):**
+- Dark mode by default (`darkMode: 'class'` in Tailwind)
+- Primary accent: Purple `#7C3AED` (AI product — innovation)
+- Background dark: `#0A0A0A`, Card: `#111111`, Border: `#1F1F1F`
+- Typography: Inter (body) + Geist Mono (code/metrics)
+- All spacing: Tailwind scale only (p-4, gap-6) — no arbitrary values
+
+**3. Key components to build:**
+- `ScoreGauge` — circular gauge showing Unified Score with colour zones:
+  - Green `>= 0.85` (deploy eligible)
+  - Amber `0.70–0.84` (HITL required)
+  - Red `< 0.70` (retry loop)
+- `AgentStatusMap` — 9-node grid showing each agent's current status
+- `PipelineCard` — summary card: pipeline name, score, status badge, last run time
+- `HITLApprovalCard` — shows score, metrics, approve/reject buttons
+
+**Acceptance criteria:**
+- [ ] App Router structure as above — all pages render (even if data is mocked)
+- [ ] Dark mode working: `bg-gray-950 text-gray-100` base, purple accent
+- [ ] `ScoreGauge` component renders with colour zones
+- [ ] `AgentStatusMap` renders 9 agents in a grid with status indicators
+- [ ] `PipelineCard` renders with score, status badge, and last-run time
+- [ ] `lib/api-client.ts` centralised fetch wrapper — all components use this, no raw fetch calls
+- [ ] `types/pipeline.ts` matches the API contract in `.claude/docs/API_SPEC.md`
+- [ ] `npm run typecheck` passes — zero TypeScript errors
+- [ ] `npm run lint` passes — zero ESLint errors
+- [ ] Responsive: works on mobile (375px) and desktop (1280px)
+
+---
+
+## Sprint 4 Tasks (wire up real data)
+
+| Task | Branch | Description | Depends on |
+|------|--------|-------------|------------|
+| E-4 | `feature/nextjs-dashboard` | Full dashboard with real API data | D-1, D-15 |
+| E-5 | `feature/notifications` | SendGrid + Twilio integration display | D-1 |
+| E-6 | `feature/hitl-ui` | HITL approval workflow + webhooks | E-4, E-5 |
+
+Also owns **F-7** (Sprint 5): End-to-end smoke tests via Playwright (all 14 endpoints).
+
+---
+
+## Environment Setup
+
+**Keys you need** (get from Mahesh/Bhavesh — all in `autorag-client/.env.dev`):
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://uibqmwoofkviwrqjwtji.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...   # Anon key only — safe for frontend
+NEXT_PUBLIC_API_URL=http://localhost:8000
+```
+
+**NEVER put these in the frontend:**
+- `SUPABASE_SERVICE_ROLE_KEY` — backend only
+- `GEMINI_API_KEY` — backend only
+- Any secret key — frontend env vars are public
+
+**Install and run:**
+```bash
+cd autorag-client && npm install
+npm run dev --workspace=autorag-client   # http://localhost:3000
+npm run typecheck --workspace=autorag-client
+npm run lint --workspace=autorag-client
+```
+
+**Add shadcn/ui components:**
+```bash
+cd autorag-client
+npx shadcn@latest add button card badge dialog sheet tabs progress
+```
+
+---
+
+## Dependencies
+
+| Prerequisite | Owner | Status |
+|---|---|---|
+| D-1 FastAPI shell (for E-4 API wiring) | Team 10 | Sprint 1 |
+| D-15 Unified Score (for score display) | Team 2 | Sprint 3 |
+| D-7 LangGraph (for agent status stream) | Team 4 | Sprint 1 |
+
+**During Sprint 1**: build with mock data. Sprint 4 replaces mocks with real API calls.
+
+---
+
+## Day-1 Checklist
+
+- [ ] Get `autorag-client/.env.dev` from Mahesh / Bhavesh (or Team 3 after C-9b)
+- [ ] Clone repo: `git checkout development`
+- [ ] `cd autorag-client && npm install`
+- [ ] `npm run dev --workspace=autorag-client` — confirm dashboard starts at `http://localhost:3000`
+- [ ] Read `.claude/rules/20-frontend-nextjs.md` — Next.js architecture rules
+- [ ] Read `.claude/rules/25-frontend-ui-design.md` — design system: colours, spacing, dark mode
+- [ ] Read `.claude/docs/API_SPEC.md` — 14 endpoints your UI will consume
+- [ ] Read `.claude/specs/autorag-client.md` — frontend app spec
+
+---
+
+## Key Files to Read First
+
+| File | Why |
+|------|-----|
+| `.claude/rules/20-frontend-nextjs.md` | App Router structure, server vs client components |
+| `.claude/rules/25-frontend-ui-design.md` | Colours, spacing, dark mode, animation rules |
+| `.claude/docs/API_SPEC.md` | 14 endpoints — defines what data you will display |
+| `.claude/specs/autorag-client.md` | Full frontend app spec |
+| `autorag-client/.env.example` | All required env vars |
+
+---
+
+## Architecture Notes
+
+- **No secrets in the frontend** — only `NEXT_PUBLIC_*` variables
+- **Server components by default** — use `"use client"` only when state/effects needed
+- **Centralised API client** — all fetch calls go through `lib/api-client.ts`
+- **TypeScript strict mode** — `no any`, all components fully typed
+- Dashboard shows real-time agent status via LangGraph streaming (Sprint 4)
+- HITL approval queue polls `/api/v1/pipelines?status=hitl_pending` (Sprint 4)
+- Configurator is a 6-step wizard calling `/api/v1/configurator` (Sprint 4)
+
+---
+
+## How to Update the Task Tracker
+
+File: `.claude/TASK_TRACKER.md`
+
+Update E-4, E-5, E-6 status in Sprint 4 when complete. Branch: `development` only.
+
+---
+
+## Questions?
+
+Slack / WhatsApp → **Saurabh Kumar** (team lead) or **Mahesh Kumar** (coord)
+Frontend spec → `.claude/specs/autorag-client.md`
+API contracts → `.claude/docs/API_SPEC.md`
+Design system → `.claude/rules/25-frontend-ui-design.md`

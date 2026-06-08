@@ -34,11 +34,16 @@ After pulling, open the file for your team:
 
 | Team | Lead | File | Your Tasks |
 |------|------|------|------------|
-| Team 1 | Ashish Singh | `project_docs/7_Tasks/SPRINT1_STARTER_KIT_TEAM1.md` | D-2 verify (schema check) |
-| Team 2 | Mrityunjay | `project_docs/7_Tasks/SPRINT1_STARTER_KIT_TEAM2.md` | D-15, D-16, D-17 (Evaluator) |
-| Team 5 | Vikash Kumar | `project_docs/7_Tasks/SPRINT1_STARTER_KIT_TEAM5.md` | D-3, D-5, D-12 (Ingestion) |
-| Team 6 | Sohail Sheikh | `project_docs/7_Tasks/SPRINT1_STARTER_KIT_TEAM6.md` | D-10, D-11, D-13 (Retrieval) |
-| Team 10 | Mahesh / Bhavesh | `project_docs/7_Tasks/SPRINT1_STARTER_KIT_TEAM10.md` | D-1 (critical path), D-4 |
+| Team 1 | Ashish Singh | `project_docs/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM1.md` | D-2 (Alembic migrations) |
+| Team 2 | Mrityunjay | `project_docs/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM2.md` | D-15, D-16, D-17 (Evaluator — Sprint 3) |
+| Team 3 | Vansh | `project_docs/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM3.md` | C-9b (frontend env) → Sprint 4 prep |
+| Team 4 | Vanishree | `project_docs/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM4.md` | D-7 (LangGraph — critical path) |
+| Team 5 | Vikash Kumar | `project_docs/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM5.md` | D-3, D-5, D-12 (Ingestion) |
+| Team 6 | Sohail Sheikh | `project_docs/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM6.md` | D-10, D-11, D-13 (Retrieval) |
+| Team 7 | Santosh V | `project_docs/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM7.md` | D-5, D-6 (PII Masking + Parser) |
+| Team 8 | Gopinadh Bapatla | `project_docs/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM8.md` | D-11, D-14 (Chunking + Reranker — Sprint 2 prep) |
+| Team 9 | Saurabh Kumar | `project_docs/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM9.md` | Frontend scaffold → Sprint 4 prep |
+| Team 10 | Mahesh / Bhavesh | `project_docs/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM10.md` | D-1 (critical path), D-4 |
 
 ---
 

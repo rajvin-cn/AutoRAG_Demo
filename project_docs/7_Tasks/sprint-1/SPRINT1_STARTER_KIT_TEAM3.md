@@ -1,0 +1,153 @@
+# Sprint 1 Starter Kit — Team 3 (Lead: Vansh)
+
+**Phase**: C/D — Sprint 1 (setup) → Sprint 4 (implementation)
+**Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
+
+---
+
+## Team Members
+
+| Name | Role | GitHub Handle |
+|------|------|---------------|
+| Vansh | Lead — Query Rewriter + Notifications | @vansh |
+| Pradeep Kumar | Query Rewriter implementation | @pradeep |
+| Kaushlendra Kumar Gupta | Improver support + MLflow | @kaushlendra |
+
+---
+
+## Your Sprint 1 Tasks
+
+Team 3's implementation tasks are in **Sprint 4** (Phase E). During Sprint 1, your job is to:
+
+1. Complete **C-9b** (frontend env setup — Phase C gate)
+2. Set up your development environment
+3. Deeply read the Query Rewriter and Improver specs so you are ready to build in Sprint 4
+
+### C-9b — Populate autorag-client/.env.dev (Frontend)
+
+**Branch**: `feature/frontend-env-setup`
+**Depends on**: C-8 (API keys distributed), C-9a (backend env verified)
+
+**What to do:**
+- Copy `autorag-client/.env.example` → `autorag-client/.env.dev`
+- Fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from the backend `.env.dev`
+- Verify `NEXT_PUBLIC_API_URL=http://localhost:8000` for local dev
+- Confirm Next.js dashboard starts: `npm run dev --workspace=autorag-client`
+
+**Acceptance criteria:**
+- [ ] `autorag-client/.env.dev` created and populated (never committed — gitignored)
+- [ ] `npm run dev` starts the Next.js dashboard without errors
+- [ ] Dashboard loads at `http://localhost:3000`
+- [ ] Report completion to Mahesh / Bhavesh to unblock Phase D kickoff
+
+---
+
+## Sprint 4 Preview — Your Implementation Tasks
+
+These start after Phase D (Sprint 1–3) is complete:
+
+| Task | Branch | Description |
+|------|--------|-------------|
+| E-2 | `feature/improver-agent` | Improver agent — variant config generation |
+| E-3 | `feature/mlflow-telemetry` | MLflow experiment logging |
+| E-5 | `feature/notifications` | SendGrid email + Twilio WhatsApp notifications |
+| E-6 | `feature/hitl-ui` | HITL approval UI + webhook delivery |
+
+**Use Sprint 1 to read and understand:**
+- `.claude/specs/agents/` — Query Rewriter and Improver agent contracts
+- `.claude/rules/60-agents.md` — LangGraph node pattern (you will implement async nodes)
+- `.claude/rules/workflow-contracts.md` — how the 9-agent loop routes decisions
+- `.claude/rules/evaluator-standards.md` — what the Improver responds to
+
+---
+
+## Environment Setup
+
+**Keys you need** (get from Mahesh/Bhavesh — all in `autorag-server/.env.dev`):
+
+```bash
+# From autorag-server/.env.dev
+GEMINI_API_KEY=euri-<key>
+KIMI_API_KEY=euri-<key>
+LLM_BASE_URL=https://api.euron.one/api/v1/euri
+DATABASE_URL=postgresql+asyncpg://...
+SUPABASE_URL=https://uibqmwoofkviwrqjwtji.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=eyJ...   # Backend only — never frontend
+
+# From autorag-client/.env.dev (you create this for C-9b)
+NEXT_PUBLIC_SUPABASE_URL=https://uibqmwoofkviwrqjwtji.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...   # Anon key only — safe for frontend
+NEXT_PUBLIC_API_URL=http://localhost:8000
+```
+
+**Services to start:**
+```bash
+docker compose up -d
+cd autorag-server && uv run uvicorn app.main:app --reload
+npm run dev --workspace=autorag-client
+```
+
+---
+
+## Dependencies
+
+| Prerequisite | Owner | Status |
+|---|---|---|
+| C-8 API keys distributed | EURI Team / Mahesh | Pending |
+| C-9a Backend env verified | Bhavesh Patel | Pending |
+| D-1 FastAPI shell (for E-5/E-6) | Team 10 | Sprint 1 |
+| D-7 LangGraph GraphState (for E-2) | Team 4 | Sprint 1 |
+| D-15 Unified Score (for E-2/E-3) | Team 2 | Sprint 3 |
+
+---
+
+## Day-1 Checklist
+
+- [ ] Get `.env.dev` from Mahesh / Bhavesh
+- [ ] Clone repo: `git checkout development`
+- [ ] `cd autorag-server && uv sync --all-groups`
+- [ ] `cd autorag-client && npm install`
+- [ ] `docker compose up -d` (Redis + PostgreSQL)
+- [ ] Complete C-9b — populate `autorag-client/.env.dev`, verify dashboard loads
+- [ ] Read `.claude/rules/60-agents.md` — LangGraph node pattern
+- [ ] Read `.claude/rules/workflow-contracts.md` — orchestration contracts
+- [ ] Monitor D-1 through D-14 progress — Team 3 implementation begins at Sprint 4
+
+---
+
+## Key Files to Read First
+
+| File | Why |
+|------|-----|
+| `.claude/rules/60-agents.md` | LangGraph node pattern — you will implement async nodes |
+| `.claude/rules/workflow-contracts.md` | How the 9-agent loop routes |
+| `.claude/rules/evaluator-standards.md` | What triggers the Improver loop |
+| `.claude/specs/agents/` | Query Rewriter + Improver interface contracts |
+| `.claude/docs/API_SPEC.md` | Notification + HITL endpoints you will implement |
+
+---
+
+## Architecture Notes
+
+- Team 3 implements: **Query Rewriter (Agent 2)** + **Improver (Agent 8)** support + notifications
+- Query Rewriter node: `async def query_rewriter_node(state: GraphState) -> GraphState`
+  - Reads: `GraphState.raw_query`, writes: `GraphState.rewritten_query`
+- Improver node generates `variant_config` — passed to Ingestion for re-indexing
+- Notifications fire on `workflow.requires_approval` (Unified Score 0.70–0.84) events
+- Every node: must log `x_trace_id`, must mask PII before any write
+
+---
+
+## How to Update the Task Tracker
+
+File: `.claude/TASK_TRACKER.md`
+
+Update C-9b status when complete. Sprint 4 task updates (E-2, E-3, E-5, E-6) happen in Sprint 4.
+Branch: always commit to `development` branch only.
+
+---
+
+## Questions?
+
+Slack / WhatsApp → **Vansh** (team lead) or **Mahesh Kumar** (coord)
+Agent specs → `.claude/specs/agents/`

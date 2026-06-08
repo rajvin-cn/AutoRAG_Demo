@@ -1,0 +1,145 @@
+# Sprint 1 Starter Kit — Team 8 (Lead: Gopinadh Bapatla)
+
+**Phase**: D — Sprint 2 (implementation) | Sprint 1 = setup + design
+**Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
+
+---
+
+## Team Members
+
+| Name | Role | GitHub Handle |
+|------|------|---------------|
+| Gopinadh Bapatla | Lead — Chunking + Reranker | @gopinadh |
+| Adithya Boyapati | Cohere reranker + BGE fallback | @adithya |
+
+---
+
+## Your Sprint 1 Tasks
+
+Team 8's implementation tasks are in **Sprint 2** (D-11 and D-14). During Sprint 1, your job is to:
+
+1. Set up your development environment fully
+2. Design the chunking adapter and reranker interfaces
+3. Study the 4-stage retrieval spec so you are ready to build when Sprint 2 starts
+
+### Sprint 1 Deliverable — Interface Design (no coding yet)
+
+While waiting for D-10 (Team 6 vector client) to complete, design the interfaces for:
+
+**D-11 — Chunking Adapters (Sprint 2)**
+
+You will co-own D-11 with Team 6 (Sohail Sheikh). Your portion: **Hierarchical chunking**.
+
+Design the `HierarchicalChunker` interface during Sprint 1:
+- Parent chunk: full section (1024 tokens max)
+- Child chunk: detail paragraphs (128 tokens max)
+- `parent_chunk_id` foreign key linking child to parent in `retrieval_chunks` table
+- Both parent and child stored with `chunk_strategy = "hierarchical"`
+
+**D-14 — Cohere Rerank v3 (Sprint 2)**
+
+Design the reranker interface during Sprint 1:
+- `async def rerank(query: str, chunks: List[dict], top_k: int = 5) -> List[dict]`
+- Cohere Rerank v3 as primary (uses `COHERE_API_KEY`)
+- BGE-Reranker as fallback when `COHERE_API_KEY` is empty
+- Returns re-ordered chunks with updated relevance scores
+
+**Acceptance criteria for Sprint 1:**
+- [ ] Development environment fully set up (uv, docker compose, env vars)
+- [ ] Interface designs documented (can be comments or a design note — not production code yet)
+- [ ] Both `.claude/rules/50-rag-system.md` and `.claude/docs/DB_SCHEMA.md` fully read and understood
+
+---
+
+## Sprint 2 Tasks
+
+| Task | Branch | Description | Depends on |
+|------|--------|-------------|------------|
+| D-11 | `feature/chunking-adapters` | Hierarchical chunker (shared with Team 6) | D-10 (vector client) |
+| D-14 | `feature/cohere-rerank` | Cohere Rerank v3 + BGE fallback | D-10 (vector client) |
+
+Also contributes to **F-5** (Sprint 5): security hardening + gitleaks + bandit scan.
+
+---
+
+## Environment Setup
+
+**Keys you need** (get from Mahesh/Bhavesh — all in `autorag-server/.env.dev`):
+
+```bash
+SUPABASE_URL=https://uibqmwoofkviwrqjwtji.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=eyJ...   # Backend only — never frontend
+DATABASE_URL=postgresql+asyncpg://postgres.uibqmwoofkviwrqjwtji:autorag-db-dev@aws-1-ap-southeast-2.pooler.supabase.com:6543/postgres?ssl=require
+COHERE_API_KEY=                    # Empty for now — implement BGE fallback first
+```
+
+**Services to start:**
+```bash
+docker compose up -d
+cd autorag-server && uv sync --all-groups
+cd autorag-server && uv run uvicorn app.main:app --reload
+```
+
+---
+
+## Dependencies
+
+| Prerequisite | Owner | Status |
+|---|---|---|
+| D-2 DB schema bootstrap | Team 1 | Sprint 1 |
+| D-1 FastAPI shell | Team 10 | Sprint 1 |
+| D-10 Supabase Vector client | Team 6 | Sprint 2 — blocks D-11 and D-14 |
+
+**Note on COHERE_API_KEY**: Currently empty in `.env.dev`. Implement BGE-Reranker as primary fallback so D-14 is functional from day one. Cohere key will be distributed separately.
+
+---
+
+## Day-1 Checklist
+
+- [ ] Get `.env.dev` from Mahesh / Bhavesh
+- [ ] Clone repo: `git checkout development`
+- [ ] `cd autorag-server && uv sync --all-groups`
+- [ ] `docker compose up -d` (verify Redis + PostgreSQL start)
+- [ ] Read `.claude/rules/50-rag-system.md` — 4-stage retrieval stack spec
+- [ ] Read `.claude/docs/DB_SCHEMA.md` — `retrieval_chunks` table, `parent_chunk_id` column
+- [ ] Read `.claude/rules/30-database-postgres.md` — org_id scoping, UUID v7
+- [ ] Monitor D-10 (Team 6) completion — that unblocks D-11 and D-14
+
+---
+
+## Key Files to Read First
+
+| File | Why |
+|------|-----|
+| `.claude/rules/50-rag-system.md` | 4-stage retrieval: Dense → Hybrid → Reranker → HyDE |
+| `.claude/docs/DB_SCHEMA.md` | `retrieval_chunks` schema: `parent_chunk_id`, `chunk_strategy` |
+| `.claude/rules/30-database-postgres.md` | org_id scoping, UUID v7 PKs |
+| `.claude/rules/70-security.md` | PII masking before any chunk write |
+| `.claude/specs/agents/` | Builder (Agent 3) + Compressor (Agent 4) contracts |
+
+---
+
+## Architecture Notes
+
+- Team 8 implements: **Hierarchical chunking** (part of Agent 3 Builder) + **Cohere Reranker** (part of 4-stage retrieval)
+- Chunking is inside the Builder node: `async def builder_node(state: GraphState) -> GraphState`
+- Reranker is part of the retrieval pipeline called by the Builder node
+- Every chunk written to Supabase Vector must include: `source_uri`, `chunk_strategy`, `page_number`
+- Multi-tenancy: every vector query must include `organization_id`
+- PII masking (Team 7) runs before any chunk is stored
+
+---
+
+## How to Update the Task Tracker
+
+File: `.claude/TASK_TRACKER.md`
+
+Update D-11 and D-14 status in Sprint 2 when complete. Branch: `development` only.
+
+---
+
+## Questions?
+
+Slack / WhatsApp → **Gopinadh Bapatla** (team lead) or **Mahesh Kumar** (coord)
+Retrieval spec → `.claude/rules/50-rag-system.md`
+Chunking schema → `.claude/docs/DB_SCHEMA.md`
