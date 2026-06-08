@@ -378,7 +378,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="kpi-card blue">
       <div class="kpi-label">Current Phase</div>
       <div class="kpi-value blue" style="font-size:18px;letter-spacing:0;">Phase C→D</div>
-      <div class="kpi-sub">C: 11/12 · D: IN PROGRESS</div>
+      <div class="kpi-sub">C: 12/12 DONE · D: ACTIVE</div>
     </div>
     <div class="kpi-card slate">
       <div class="kpi-label">Total Tasks</div>
@@ -490,7 +490,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <div class="gate-text"><strong>D-2</strong> — Alembic migrations bootstrapped</div>
           <div class="gate-status" style="background:#dcfce7;color:#15803d;">DONE</div>
         </div>
-        <div class="gate-item" style="border-left:3px solid var(--slate);">
+        <div class="gate-item" style="border-left:3px solid #16a34a;">
           <div class="gate-icon">✅</div>
           <div class="gate-text"><strong>C-Final</strong> — Sprint 1 starter kits delivered</div>
           <div class="gate-status" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;">DONE</div>
@@ -646,7 +646,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="team-card">
       <div class="team-dot dot-green"></div>
       <div class="team-info"><div class="t-name">Team 10 — Platform</div><div class="t-lead">Mahesh Kumar</div></div>
-      <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">C-Final / D-4 next</div></div>
+      <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-1 / D-4 NOW</div></div>
     </div>
   </div>
 
@@ -654,7 +654,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   <div id="sprints" class="section-title">📋 Sprint Board</div>
   <div class="sprint-grid" style="margin-bottom:24px;">
     <div class="sprint-card sprint-0">
-      <div class="sprint-header">✅ Sprint 0 — Gate (Partial)</div>
+      <div class="sprint-header">✅ Sprint 0 — Gate COMPLETE</div>
       <div class="sprint-desc">Phase D gate unblocking</div>
       <div class="sprint-tasks">
         <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">C-8</span> API key distribution ✅</div>
@@ -731,7 +731,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <div class="risk-name">Unified Score — downstream gate<br/><span style="font-size:11px;color:#334155;font-weight:600">Blocks D-16, D-17, D-18, Phase E</span></div>
           <div class="risk-badge badge-high">HIGH</div>
         </div>
-        <div class="risk-row" style="background:#f0fdf4;border-left:3px solid #22c55e;"><div class="risk-icon">✅</div><div class="risk-id" style="color:#16a34a;">C-9b</div><div class="risk-name">Frontend .env.dev verified — RESOLVED<br/><span style="font-size:11px;color:#334155;font-weight:600">C-9b done. Only C-Final (starter kits) remains.</span></div><div class="risk-badge" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">RESOLVED</div></div>
+        <div class="risk-row" style="background:#f0fdf4;border-left:3px solid #22c55e;"><div class="risk-icon">✅</div><div class="risk-id" style="color:#16a34a;">C-9b</div><div class="risk-name">Frontend .env.dev verified — RESOLVED<br/><span style="font-size:11px;color:#334155;font-weight:600">C-9b + C-Final DONE. Phase C 100% complete.</span></div><div class="risk-badge" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">RESOLVED</div></div>
       </div>
     </div>
 
@@ -932,9 +932,9 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   <!-- Phase C -->
   <div class="phase-section open" id="pc">
     <div class="phase-header" onclick="tog('pc')">
-      <div class="phase-pill pill-blue">C</div>
+      <div class="phase-pill pill-green">C</div>
       <div class="phase-title"><h3>Phase C — Platform Setup &amp; Team Readiness</h3><p>Infra, API keys, env files, Sprint 1 starter kits</p></div>
-      <div class="phase-meta"><span class="badge badge-progress">90% IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">11 / 12</span><span class="phase-toggle">▼</span></div>
+      <div class="phase-meta"><span class="badge badge-done">DONE</span><span style="font-size:11px;color:#334155;font-weight:600">12 / 12</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
       <div class="phase-note"><strong>✅ Gate Clear: C-8 + C-9a + C-9b + D-2 DONE. Phase C 100% COMPLETE — all gates cleared 09-Jun-2026.</strong> Infrastructure (C-1 to C-5) is fully DONE.</div>
@@ -1030,7 +1030,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
       <tbody>
         <tr><td><strong>A</strong></td><td>Architecture &amp; Design</td><td>6</td><td>6</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td><strong>B</strong></td><td>Foundation &amp; Governance</td><td>7</td><td>7</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td><strong>C</strong></td><td>Platform Setup</td><td>12</td><td>11</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="90"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
+        <tr><td><strong>C</strong></td><td>Platform Setup</td><td>12</td><td>12</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td><strong>D</strong></td><td>Core Implementation</td><td>18</td><td>1</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="5"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
         <tr><td><strong>E</strong></td><td>Integration &amp; Testing</td><td>6</td><td>1</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="5"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
         <tr><td><strong>F</strong></td><td>Production Launch</td><td>~8</td><td>0</td><td><div class="mini-track"><div class="mini-fill mini-idle" data-pct="0"></div></div></td><td><span class="badge badge-notstarted">NOT STARTED</span></td></tr>
@@ -1111,7 +1111,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     'C-8': ['autorag-server/.env.dev.example', 'autorag-client/.env.dev.example'],
     'C-9a': ['autorag-server/.env.dev.example'],
     'C-9b': ['autorag-client/.env.dev.example'],
-    'C-Final': ['.claude/TASK_TRACKER.md', '.claude/PLAN.md'],
+    'C-Final': ['project_docs/7_Tasks/SPRINT1_STARTER_KIT_TEAM1.md', 'project_docs/7_Tasks/SPRINT1_STARTER_KIT_TEAM10.md', 'project_docs/7_Tasks/SPRINT1_STARTER_KIT_TEAM2.md', 'project_docs/7_Tasks/SPRINT1_STARTER_KIT_TEAM5.md', 'project_docs/7_Tasks/SPRINT1_STARTER_KIT_TEAM6.md'],
     'D-1': ['autorag-server/app/main.py', 'autorag-server/app/api/v1/health.py'],
     'D-2': ['autorag-server/alembic/', 'autorag-server/alembic.ini'],
     'D-3': ['autorag-server/app/db/models/', '.claude/docs/DB_SCHEMA.md'],
