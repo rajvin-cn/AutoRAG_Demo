@@ -169,7 +169,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 **Sprint 1 Teams**: Team 1 (Infrastructure), Team 4 (LangGraph), Team 5 (Backend), Team 10 (Platform)
 
-**Sprint 1 Gate Status**: BLOCKED by C-8 + C-9 + D-2
+**Sprint 1 Gate Status**: ✅ CLEAR — C-8, C-9, D-2 all DONE. D-1 starts now.
 
 ---
 
@@ -212,8 +212,8 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| D-15 | Unified Score formula | Team 2 | Mrityunjay | Sprint 2 | PENDING | feature/unified-score | -- | D-1 through D-14 |
-| D-16 | RAGAS metrics (Faithfulness, Precision, Recall) | Team 2 | Mrityunjay | Sprint 2 | PENDING | feature/ragas-metrics | -- | D-1 through D-14 |
+| D-15 | Unified Score formula | Team 2 | Mrityunjay | Sprint 3 | PENDING | feature/unified-score | -- | D-1 through D-14 |
+| D-16 | RAGAS metrics (Faithfulness, Precision, Recall) | Team 2 | Mrityunjay | Sprint 3 | PENDING | feature/ragas-metrics | -- | D-1 through D-14 |
 | D-17 | Adversarial Q&A suite (10 questions) | Team 2 | Mrityunjay | Sprint 3 | PENDING | feature/adversarial-tests | -- | D-15 |
 | D-18 | Deploy eligibility gate (Unified Score >= 0.85) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 3 | PENDING | feature/deploy-gate | -- | D-15, D-16, D-17 |
 
@@ -229,11 +229,28 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 ---
 
-### Phase E.2 & F.1 -- Sprint 4/5: Frontend + Integrations + Production Hardening
+### Phase E.2 -- Sprint 4: Frontend + Integrations
 
-**Sprint 4 (Phase E)** and **Sprint 5 (Phase F)**:
-- **Phase E**: Next.js Dashboard, SendGrid + Twilio + Webhooks (E-4 through E-6)
-- **Phase F**: Blue-Green deployment, hardening, production readiness (F-1 through F-8)
+| Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
+|---------|------|------|------|--------|--------|--------|-------------|--------------|
+| E-4 | Next.js dashboard (pipelines, metrics, HITL) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/nextjs-dashboard | -- | D-1, D-15 |
+| E-5 | SendGrid + Twilio notifications | Team 3 | Vansh | Sprint 4 | PENDING | feature/notifications | -- | D-1 |
+| E-6 | HITL approval UI + Webhooks | Team 3 | Vansh | Sprint 4 | PENDING | feature/hitl-ui | -- | E-4, E-5 |
+
+---
+
+### Phase F.1 -- Sprint 5: Production Readiness & Launch
+
+| Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
+|---------|------|------|------|--------|--------|--------|-------------|--------------|
+| F-1 | Blue-Green ECS Fargate deploy | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/blue-green-deploy | -- | E-1 to E-6 |
+| F-2 | Auto-rollback canary (error > 1%, p95 > 3s) | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/auto-rollback | -- | F-1 |
+| F-3 | Prometheus + Grafana dashboards | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/observability | -- | D-1 |
+| F-4 | Load testing + performance validation | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/load-testing | -- | F-1 |
+| F-5 | Security hardening + gitleaks + bandit | Team 8 | Gopinadh Bapatla | Sprint 5 | PENDING | feature/security-hardening | -- | E-6 |
+| F-6 | Terraform infra finalization (ECS, ALB, WAF) | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/terraform-prod | -- | F-1 |
+| F-7 | End-to-end smoke test (all 14 endpoints) | Team 9 | Saurabh Kumar | Sprint 5 | PENDING | feature/e2e-smoke | -- | F-1, E-6 |
+| F-8 | Production launch + post-launch monitoring | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 5 | PENDING | feature/prod-launch | -- | F-1 to F-7 |
 
 ---
 
