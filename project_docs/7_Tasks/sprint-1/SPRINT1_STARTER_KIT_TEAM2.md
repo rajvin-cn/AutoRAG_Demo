@@ -15,6 +15,16 @@
 
 ---
 
+## What to Do Right Now
+
+1. **Pull latest** — `git checkout development && git pull origin development`
+2. **Set up dev environment** — `cd autorag-server && uv sync --all-groups` + `docker compose up -d`
+3. **Read the evaluator governance contract** — `.claude/rules/evaluator-standards.md` (14 rules — mandatory before any code)
+4. **Monitor D-1 through D-14** — Team 2 does not start implementation until all Sprint 1 + Sprint 2 tasks are merged
+5. **Design evaluator interfaces now** — draft `UnifiedScoreEvaluator`, `RAGASEvaluator`, `AdversarialEvaluator` class signatures while waiting
+
+---
+
 ## Your Sprint 1 Tasks
 
 Team 2 builds the **3-layer evaluation stack** — the quality authority of the entire AutoRAG platform. Evaluator outputs control deployment, retry, and HITL decisions.

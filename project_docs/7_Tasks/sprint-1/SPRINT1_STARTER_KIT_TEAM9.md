@@ -14,6 +14,16 @@
 
 ---
 
+## What to Do Right Now
+
+1. **Pull latest** — `git checkout development && git pull origin development`
+2. **Start frontend scaffold immediately** — no blockers; create branch `feature/nextjs-scaffold` today
+3. **Set up frontend env** — `cd autorag-client && npm install` + get `.env.dev` from Mahesh / Bhavesh
+4. **Read the API contract** — `.claude/docs/API_SPEC.md` (14 endpoints your UI will consume in Sprint 4)
+5. **Build reusable components now** — `ScoreGauge`, `AgentStatusMap`, `PipelineCard` with mock data — Sprint 4 just wires in real API calls
+
+---
+
 ## Your Sprint 1 Tasks
 
 Team 9's implementation tasks are in **Sprint 4** (E-4, E-5, E-6 — Next.js Dashboard and HITL UI). During Sprint 1, your job is to:

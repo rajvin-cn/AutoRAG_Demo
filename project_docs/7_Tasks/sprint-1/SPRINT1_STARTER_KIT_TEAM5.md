@@ -15,6 +15,16 @@
 
 ---
 
+## What to Do Right Now
+
+1. **Pull latest** — `git checkout development && git pull origin development`
+2. **Start D-3 immediately** — no blockers; create branch `feature/backend-core-schema` today
+3. **Set up dev environment** — `cd autorag-server && uv sync --all-groups` + `docker compose up -d`
+4. **Read DB schema** — `.claude/docs/DB_SCHEMA.md` — understand `pipelines`, `pipeline_runs`, `retrieval_chunks` tables before writing any models
+5. **Coordinate with Team 7** — D-5 (document parser + Supabase Storage) is shared; align on interfaces early
+
+---
+
 ## Your Sprint 1 Tasks
 
 Team 5 builds the **data backbone**: SQLAlchemy models, document ingestion, and embedding generation. These are foundational — downstream teams (Team 6, Team 2) depend on your work.

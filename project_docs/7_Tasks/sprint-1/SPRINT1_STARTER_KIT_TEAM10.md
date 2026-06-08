@@ -14,6 +14,16 @@
 
 ---
 
+## What to Do Right Now
+
+1. **Pull latest** — `git checkout development && git pull origin development`
+2. **Start D-1 immediately** — create branch `feature/fastapi-shell` today; this is the critical path blocking Teams 4, 6, 7
+3. **Set up dev environment** — `cd autorag-server && uv sync --all-groups` + `docker compose up -d`
+4. **Read API spec** — `.claude/docs/API_SPEC.md` — all 14 endpoints must be stubbed in D-1
+5. **D-4 follows D-1** — once FastAPI shell is merged, start `feature/immutable-audit-log` immediately
+
+---
+
 ## Your Sprint 1 Tasks
 
 Team 10 builds the **FastAPI application shell** and the **immutable audit log** — the two foundational pieces that all other teams depend on. D-1 is the critical path dependency for Teams 6, 2, and others.

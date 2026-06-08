@@ -15,6 +15,16 @@
 
 ---
 
+## What to Do Right Now
+
+1. **Pull latest** — `git checkout development && git pull origin development`
+2. **Set up dev environment** — `cd autorag-server && uv sync --all-groups` + `docker compose up -d`
+3. **Read retrieval spec** — `.claude/rules/50-rag-system.md` + `.claude/docs/DB_SCHEMA.md` (`retrieval_chunks` table)
+4. **Design D-10 interfaces now** — draft `SupabaseVectorClient` method signatures while waiting for D-1
+5. **Wait for D-1 (Team 10) then start D-10 immediately** — D-10 unblocks D-11, D-12, D-13, D-14
+
+---
+
 ## Your Sprint 1 Tasks
 
 Team 6 builds the **4-stage retrieval stack** — the core of what makes AutoRAG a production-grade RAG system. You own the vector client, chunking strategies, and hybrid search pipeline.

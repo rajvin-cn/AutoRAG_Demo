@@ -14,6 +14,16 @@
 
 ---
 
+## What to Do Right Now
+
+1. **Pull latest** — `git checkout development && git pull origin development`
+2. **Set up dev environment** — `cd autorag-server && uv sync --all-groups` + `docker compose up -d`
+3. **Read retrieval spec** — `.claude/rules/50-rag-system.md` (4-stage stack) + `.claude/docs/DB_SCHEMA.md` (`parent_chunk_id` in `retrieval_chunks`)
+4. **Design hierarchical chunker interface** — draft `HierarchicalChunker` and reranker method signatures while waiting for Sprint 2
+5. **Monitor D-10 (Team 6)** — D-10 completing is your green light to start D-11 and D-14 in Sprint 2
+
+---
+
 ## Your Sprint 1 Tasks
 
 Team 8's implementation tasks are in **Sprint 2** (D-11 and D-14). During Sprint 1, your job is to:

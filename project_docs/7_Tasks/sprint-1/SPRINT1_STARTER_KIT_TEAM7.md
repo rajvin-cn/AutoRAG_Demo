@@ -15,6 +15,16 @@
 
 ---
 
+## What to Do Right Now
+
+1. **Pull latest** — `git checkout development && git pull origin development`
+2. **Set up dev environment** — `cd autorag-server && uv sync --all-groups` + `docker compose up -d`
+3. **Read PII rules** — `.claude/rules/ai-guardrails.md` Rule 6 + `.claude/rules/70-security.md` (mandatory before writing any masking code)
+4. **Coordinate with Team 5** — D-5 (document parser + Storage) is shared; align on `ParsedPage` interface before coding
+5. **Wait for D-3 (Team 5) then start D-5/D-6** — your parser feeds into the PII masker; both land in the same Sprint 1 window
+
+---
+
 ## Your Sprint 1 Tasks
 
 Team 7 builds the **document ingestion security layer** — PII masking and document parsing that every document must pass through before entering the pipeline. This is a mandatory compliance boundary.

@@ -13,6 +13,15 @@
 
 ---
 
+## What to Do Right Now
+
+1. **Pull latest** — `git checkout development && git pull origin development`
+2. **Verify D-2** — Open Supabase Dashboard → SQL Editor → confirm all 9 tables exist (`pipelines`, `pipeline_runs`, `documents`, `retrieval_chunks`, `evaluation_runs`, `deployments`, `audit_log`, `jobs`, `checkpoints`)
+3. **Sprint 1 ongoing** — Monitor D-1 (Team 10) completion; your next task is F-1/F-2/F-3 in Sprint 5
+4. **Read your kit** — especially the Phase D next tasks and Sprint 5 preview below
+
+---
+
 ## Your Sprint 1 Tasks
 
 ### D-2 — Alembic Database Bootstrap ✅ DONE

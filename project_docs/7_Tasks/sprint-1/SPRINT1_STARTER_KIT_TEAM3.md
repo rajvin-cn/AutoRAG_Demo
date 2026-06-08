@@ -15,6 +15,16 @@
 
 ---
 
+## What to Do Right Now
+
+1. **Pull latest** — `git checkout development && git pull origin development`
+2. **Complete C-9b immediately** — populate `autorag-client/.env.dev`, verify `http://localhost:3000` loads
+3. **Set up dev environment** — `cd autorag-server && uv sync --all-groups` + `npm install`
+4. **Read Query Rewriter + Improver specs** — `.claude/specs/agents/` + `.claude/rules/60-agents.md`
+5. **Monitor Sprint 1–3 progress** — Team 3 implementation (E-2, E-3, E-5, E-6) begins Sprint 4
+
+---
+
 ## Your Sprint 1 Tasks
 
 Team 3's implementation tasks are in **Sprint 4** (Phase E). During Sprint 1, your job is to:
