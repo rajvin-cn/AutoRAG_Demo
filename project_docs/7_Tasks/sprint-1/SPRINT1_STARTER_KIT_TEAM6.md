@@ -92,7 +92,7 @@ Three chunking strategies (all mandatory — Rule 50):
 **Branch**: `feature/hybrid-search`
 **Owner**: Mayuesh
 **Depends on**: D-10 (vector client), D-11 (chunks indexed)
-**Sprint**: 1.5
+**Sprint**: 2
 
 **What to build:**
 The 4-stage retrieval pipeline (Rule 50):
