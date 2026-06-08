@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>AutoRAG Architect — AI Command Center</title>
+<title>AutoRAG Architect — AI Command Center v2</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -347,7 +347,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="header-meta">
       <div class="meta-row"><strong>Project Leads:</strong> Mahesh Kumar · Bhavesh Patel</div>
       <div class="meta-row"><strong>Mentor:</strong> Vikas Kumar &nbsp;·&nbsp; <strong>Guide:</strong> Sudhanshu Kumar, Euron</div>
-      <div class="meta-row" style="margin-top:6px"><strong>Updated:</strong> 05-Jun-2026 &nbsp;·&nbsp; <strong>Branch:</strong> development</div>
+      <div class="meta-row" style="margin-top:6px"><strong>Updated:</strong> 09-Jun-2026 &nbsp;·&nbsp; <strong>Branch:</strong> development</div>
     </div>
   </div>
   <div class="header-nav">
@@ -377,8 +377,8 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   <div class="kpi-grid">
     <div class="kpi-card blue">
       <div class="kpi-label">Current Phase</div>
-      <div class="kpi-value blue" style="font-size:22px;letter-spacing:0;">Phase C</div>
-      <div class="kpi-sub">Platform Setup</div>
+      <div class="kpi-value blue" style="font-size:18px;letter-spacing:0;">Phase C→D</div>
+      <div class="kpi-sub">C: 11/12 · D: IN PROGRESS</div>
     </div>
     <div class="kpi-card slate">
       <div class="kpi-label">Total Tasks</div>
@@ -387,18 +387,18 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     </div>
     <div class="kpi-card green">
       <div class="kpi-label">Completed</div>
-      <div class="kpi-value green">22</div>
-      <div class="kpi-sub">44% of total</div>
+      <div class="kpi-value green">25</div>
+      <div class="kpi-sub">50% of total</div>
     </div>
     <div class="kpi-card blue">
       <div class="kpi-label">In Progress</div>
-      <div class="kpi-value blue">1</div>
-      <div class="kpi-sub">C-6 active</div>
+      <div class="kpi-value blue">2</div>
+      <div class="kpi-sub">C-6, D-1 active</div>
     </div>
     <div class="kpi-card red">
       <div class="kpi-label">Blockers</div>
-      <div class="kpi-value red">4</div>
-      <div class="kpi-sub">C-8, C-9a, C-9b, D-2</div>
+      <div class="kpi-value red">1</div>
+      <div class="kpi-sub">C-Final</div>
     </div>
     <div class="kpi-card amber">
       <div class="kpi-label">At Risk</div>
@@ -407,12 +407,12 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     </div>
     <div class="kpi-card green">
       <div class="kpi-label">Teams Ready</div>
-      <div class="kpi-value green" style="font-size:24px;letter-spacing:0;">7/10</div>
-      <div class="kpi-sub">3 waiting/blocked</div>
+      <div class="kpi-value green" style="font-size:24px;letter-spacing:0;">10/10</div>
+      <div class="kpi-sub">All teams active</div>
     </div>
     <div class="kpi-card slate">
       <div class="kpi-label">Engineers</div>
-      <div class="kpi-value slate">28</div>
+      <div class="kpi-value slate">27</div>
       <div class="kpi-sub">10 teams</div>
     </div>
   </div>
@@ -437,15 +437,15 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         </div>
         <div class="pt-row">
           <div class="pt-label">Phase C</div>
-          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="75"></div></div>
-          <div class="pt-pct progress">75%</div>
+          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="92"></div></div>
+          <div class="pt-pct progress">92%</div>
           <div class="pt-badge progress">ACTIVE</div>
         </div>
         <div class="pt-row">
           <div class="pt-label">Phase D</div>
-          <div class="pt-track"><div class="pt-fill pt-fill-idle" data-pct="0"></div></div>
-          <div class="pt-pct idle">0%</div>
-          <div class="pt-badge queued">QUEUED</div>
+          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="6"></div></div>
+          <div class="pt-pct progress">6%</div>
+          <div class="pt-badge progress">ACTIVE</div>
         </div>
         <div class="pt-row">
           <div class="pt-label">Phase E</div>
@@ -462,33 +462,33 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
       </div>
       <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
         <span style="font-size:12px;color:var(--text3)">Overall completion</span>
-        <span style="font-size:20px;font-weight:800;color:var(--blue)">44%</span>
+        <span style="font-size:20px;font-weight:800;color:var(--blue)">50%</span>
       </div>
     </div>
 
     <div class="card">
       <div class="card-title">🔐 Phase D Entry Gate</div>
-      <div style="font-size:11px;color:#334155;font-weight:600;margin-bottom:12px;">All 5 items must be ✅ before Phase D unlocks</div>
+      <div style="font-size:11px;color:#334155;font-weight:600;margin-bottom:12px;">✅ Phase D OPEN — 4 / 5 gates clear (C-Final pending)</div>
       <div class="gate-list">
-        <div class="gate-item" style="border-left:3px solid var(--red);">
-          <div class="gate-icon">⬜</div>
+        <div class="gate-item" style="border-left:3px solid #16a34a;">
+          <div class="gate-icon">✅</div>
           <div class="gate-text"><strong>C-8</strong> — API keys distributed to all teams</div>
-          <div class="gate-status" style="background:var(--red-light);color:var(--red);">BLOCKED</div>
+          <div class="gate-status" style="background:#dcfce7;color:#15803d;">DONE</div>
         </div>
-        <div class="gate-item" style="border-left:3px solid var(--amber);">
-          <div class="gate-icon">⬜</div>
+        <div class="gate-item" style="border-left:3px solid #16a34a;">
+          <div class="gate-icon">✅</div>
           <div class="gate-text"><strong>C-9a</strong> — Backend environment verified</div>
-          <div class="gate-status" style="background:var(--amber-light);color:var(--amber);">PENDING</div>
+          <div class="gate-status" style="background:#dcfce7;color:#15803d;">DONE</div>
         </div>
-        <div class="gate-item" style="border-left:3px solid var(--amber);">
-          <div class="gate-icon">⬜</div>
+        <div class="gate-item" style="border-left:3px solid #16a34a;">
+          <div class="gate-icon">✅</div>
           <div class="gate-text"><strong>C-9b</strong> — Frontend environment verified</div>
-          <div class="gate-status" style="background:var(--amber-light);color:var(--amber);">PENDING</div>
+          <div class="gate-status" style="background:#dcfce7;color:#15803d;">DONE</div>
         </div>
-        <div class="gate-item" style="border-left:3px solid var(--red);">
-          <div class="gate-icon">⬜</div>
+        <div class="gate-item" style="border-left:3px solid #16a34a;">
+          <div class="gate-icon">✅</div>
           <div class="gate-text"><strong>D-2</strong> — Alembic migrations bootstrapped</div>
-          <div class="gate-status" style="background:var(--red-light);color:var(--red);">BLOCKED</div>
+          <div class="gate-status" style="background:#dcfce7;color:#15803d;">DONE</div>
         </div>
         <div class="gate-item" style="border-left:3px solid var(--slate);">
           <div class="gate-icon">⬜</div>
@@ -533,17 +533,17 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         </tr>
         <tr>
           <td class="t-id">Team 3</td>
-          <td><strong>Ranjith Kumar V</strong></td>
-          <td class="t-lead">Ranjith Kumar V · Vansh · Pradeep Kumar</td>
+          <td><strong>Vansh</strong></td>
+          <td class="t-lead">Vansh · Pradeep Kumar · Kaushlendra Kumar Gupta</td>
           <td class="t-team">Query Rewriter &amp; MLflow</td>
           <td style="text-align:center;font-weight:700;color:var(--blue);">3</td>
         </tr>
         <tr>
           <td class="t-id">Team 4</td>
-          <td><strong>Rajnish Maurya</strong></td>
-          <td class="t-lead">Rajnish Maurya · Rajesh S · Vanishree</td>
+          <td><strong>Vanishree</strong></td>
+          <td class="t-lead">Vanishree · Rajesh S</td>
           <td class="t-team">LangGraph Orchestration</td>
-          <td style="text-align:center;font-weight:700;color:var(--blue);">3</td>
+          <td style="text-align:center;font-weight:700;color:var(--blue);">2</td>
         </tr>
         <tr>
           <td class="t-id">Team 5</td>
@@ -555,9 +555,9 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr>
           <td class="t-id">Team 6</td>
           <td><strong>Sohail Sheikh</strong></td>
-          <td class="t-lead">Sohail Sheikh · Kaushlendra Kumar Gupta · Raj K · Mayuesh</td>
+          <td class="t-lead">Sohail Sheikh · Raj K · Mayuesh</td>
           <td class="t-team">Vector DB &amp; Retrieval</td>
-          <td style="text-align:center;font-weight:700;color:var(--blue);">4</td>
+          <td style="text-align:center;font-weight:700;color:var(--blue);">3</td>
         </tr>
         <tr>
           <td class="t-id">Team 7</td>
@@ -589,7 +589,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         </tr>
         <tr style="background:#f8fafc;font-weight:700;">
           <td colspan="4" style="text-align:right;color:var(--text3);font-size:12px;">Total Engineers</td>
-          <td style="text-align:center;font-size:18px;font-weight:800;color:var(--blue);">28</td>
+          <td style="text-align:center;font-size:18px;font-weight:800;color:var(--blue);">27</td>
         </tr>
       </tbody>
     </table>
@@ -599,9 +599,9 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:10px;">👥 Team Readiness Status</div>
   <div class="team-grid" style="margin-bottom:24px;">
     <div class="team-card">
-      <div class="team-dot dot-red"></div>
+      <div class="team-dot dot-green"></div>
       <div class="team-info"><div class="t-name">Team 1 — Infrastructure</div><div class="t-lead">Ashish Singh</div></div>
-      <div><div class="team-status-tag tag-blocked">BLOCKED</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">→ D-2</div></div>
+      <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-3 / D-1 next</div></div>
     </div>
     <div class="team-card">
       <div class="team-dot dot-green"></div>
@@ -609,19 +609,19 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
       <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-15 prep</div></div>
     </div>
     <div class="team-card">
-      <div class="team-dot dot-amber"></div>
-      <div class="team-info"><div class="t-name">Team 3 — Query / MLflow</div><div class="t-lead">Ranjith Kumar V</div></div>
-      <div><div class="team-status-tag tag-pending">PENDING</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">→ C-8</div></div>
+      <div class="team-dot dot-green"></div>
+      <div class="team-info"><div class="t-name">Team 3 — Query / MLflow</div><div class="t-lead">Vansh</div></div>
+      <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">E-2 / E-3 next</div></div>
     </div>
     <div class="team-card">
       <div class="team-dot dot-green"></div>
-      <div class="team-info"><div class="t-name">Team 4 — LangGraph</div><div class="t-lead">Rajnish Maurya</div></div>
+      <div class="team-info"><div class="t-name">Team 4 — LangGraph</div><div class="t-lead">Vanishree</div></div>
       <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-7 prep</div></div>
     </div>
     <div class="team-card">
-      <div class="team-dot dot-amber"></div>
+      <div class="team-dot dot-green"></div>
       <div class="team-info"><div class="t-name">Team 5 — Ingestion</div><div class="t-lead">Vikash Kumar</div></div>
-      <div><div class="team-status-tag tag-waiting">WAITING</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">→ D-2</div></div>
+      <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-3 / D-5 next</div></div>
     </div>
     <div class="team-card">
       <div class="team-dot dot-green"></div>
@@ -629,9 +629,9 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
       <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-10 prep</div></div>
     </div>
     <div class="team-card">
-      <div class="team-dot dot-amber"></div>
+      <div class="team-dot dot-green"></div>
       <div class="team-info"><div class="t-name">Team 7 — PII &amp; Security</div><div class="t-lead">Santosh V</div></div>
-      <div><div class="team-status-tag tag-waiting">WAITING</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">→ D-2</div></div>
+      <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-5 / D-6 next</div></div>
     </div>
     <div class="team-card">
       <div class="team-dot dot-green"></div>
@@ -644,9 +644,9 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
       <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">E-4 prep</div></div>
     </div>
     <div class="team-card">
-      <div class="team-dot dot-amber"></div>
+      <div class="team-dot dot-green"></div>
       <div class="team-info"><div class="t-name">Team 10 — Platform</div><div class="t-lead">Mahesh Kumar</div></div>
-      <div><div class="team-status-tag tag-pending">PENDING</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">→ C-8</div></div>
+      <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">C-Final / D-4 next</div></div>
     </div>
   </div>
 
@@ -654,18 +654,18 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   <div id="sprints" class="section-title">📋 Sprint Board</div>
   <div class="sprint-grid" style="margin-bottom:24px;">
     <div class="sprint-card sprint-0">
-      <div class="sprint-header">⚡ Sprint 0 — NOW</div>
-      <div class="sprint-desc">Unblock Phase D gate</div>
+      <div class="sprint-header">✅ Sprint 0 — Gate (Partial)</div>
+      <div class="sprint-desc">Phase D gate unblocking</div>
       <div class="sprint-tasks">
-        <div class="sprint-task"><span class="sprint-task-id s0-id">C-8</span> API key distribution</div>
-        <div class="sprint-task"><span class="sprint-task-id s0-id">C-9a</span> Backend env verify</div>
-        <div class="sprint-task"><span class="sprint-task-id s0-id">C-9b</span> Frontend env verify</div>
-        <div class="sprint-task"><span class="sprint-task-id s0-id">D-2</span> Alembic bootstrap</div>
+        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">C-8</span> API key distribution ✅</div>
+        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">C-9a</span> Backend env verify ✅</div>
+        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">C-9b</span> Frontend env verify &#x2705;</div>
+        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">D-2</span> Alembic bootstrap ✅</div>
         <div class="sprint-task"><span class="sprint-task-id s0-id">C-Final</span> Starter kits</div>
       </div>
     </div>
     <div class="sprint-card sprint-1">
-      <div class="sprint-header">🏗 Sprint 1</div>
+      <div class="sprint-header">🏗️ Sprint 1 — NOW</div>
       <div class="sprint-desc">Core infrastructure</div>
       <div class="sprint-tasks">
         <div class="sprint-task"><span class="sprint-task-id s1-id">D-1</span> FastAPI shell</div>
@@ -707,17 +707,17 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="card">
       <div class="card-title">🔴 Risk &amp; Blockers Panel</div>
       <div class="risk-grid">
-        <div class="risk-row crit">
-          <div class="risk-icon">🔴</div>
-          <div class="risk-id crit">C-8</div>
-          <div class="risk-name">API Keys not distributed<br/><span style="font-size:11px;color:#334155;font-weight:600">Blocks C-9a, C-9b, D-1, D-2 → entire Phase D</span></div>
-          <div class="risk-badge badge-critical">CRITICAL</div>
+        <div class="risk-row" style="background:#f0fdf4;border-left:3px solid #22c55e;">
+          <div class="risk-icon">✅</div>
+          <div class="risk-id" style="color:#16a34a;">C-8</div>
+          <div class="risk-name">API Keys distributed — RESOLVED<br/><span style="font-size:11px;color:#334155;font-weight:600">C-9a verified. Phase D gate partially open.</span></div>
+          <div class="risk-badge" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">RESOLVED</div>
         </div>
-        <div class="risk-row crit">
-          <div class="risk-icon">🔴</div>
-          <div class="risk-id crit">D-2</div>
-          <div class="risk-name">Alembic bootstrap blocked<br/><span style="font-size:11px;color:#334155;font-weight:600">Blocks D-3, D-4, D-5, D-6</span></div>
-          <div class="risk-badge badge-critical">CRITICAL</div>
+        <div class="risk-row" style="background:#f0fdf4;border-left:3px solid #22c55e;">
+          <div class="risk-icon">✅</div>
+          <div class="risk-id" style="color:#16a34a;">D-2</div>
+          <div class="risk-name">Alembic migrations complete — RESOLVED<br/><span style="font-size:11px;color:#334155;font-weight:600">SQL executed directly in Supabase. D-3, D-4 unblocked.</span></div>
+          <div class="risk-badge" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">RESOLVED</div>
         </div>
         <div class="risk-row warn">
           <div class="risk-icon">🟠</div>
@@ -731,12 +731,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <div class="risk-name">Unified Score — downstream gate<br/><span style="font-size:11px;color:#334155;font-weight:600">Blocks D-16, D-17, D-18, Phase E</span></div>
           <div class="risk-badge badge-high">HIGH</div>
         </div>
-        <div class="risk-row info">
-          <div class="risk-icon">🔵</div>
-          <div class="risk-id info">C-9a/b</div>
-          <div class="risk-name">Environment files pending<br/><span style="font-size:11px;color:#334155;font-weight:600">Depends on C-8 completing</span></div>
-          <div class="risk-badge badge-medium">MEDIUM</div>
-        </div>
+        <div class="risk-row" style="background:#f0fdf4;border-left:3px solid #22c55e;"><div class="risk-icon">✅</div><div class="risk-id" style="color:#16a34a;">C-9b</div><div class="risk-name">Frontend .env.dev verified — RESOLVED<br/><span style="font-size:11px;color:#334155;font-weight:600">C-9b done. Only C-Final (starter kits) remains.</span></div><div class="risk-badge" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">RESOLVED</div></div>
       </div>
     </div>
 
@@ -774,22 +769,22 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
 
         <!-- ROW 1: Gate chain -->
         <div class="df-section">
-          <div class="df-section-title">🔴 Current Gate Blockers</div>
+          <div class="df-section-title">✅ Gate Progress (C-8, C-9a, D-2 DONE)</div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <div class="df-col">
-              <div class="df-box red"><span class="df-id">C-8</span><span class="df-lbl">API Keys</span></div>
+              <div class="df-box green"><span class="df-id">C-8</span><span class="df-lbl">API Keys ✅</span></div>
             </div>
             <div class="df-arr">→</div>
             <div class="df-col" style="gap:8px;">
               <div style="display:flex;gap:6px;">
-                <div class="df-box amber"><span class="df-id">C-9a</span><span class="df-lbl">Backend .env</span></div>
-                <div class="df-box amber"><span class="df-id">C-9b</span><span class="df-lbl">Frontend .env</span></div>
-                <div class="df-box red"><span class="df-id">D-2</span><span class="df-lbl">Alembic</span></div>
+                <div class="df-box green"><span class="df-id">C-9a</span><span class="df-lbl">Backend .env ✅</span></div>
+                <div class="df-box green"><span class="df-id">C-9b</span><span class="df-lbl">Frontend .env &#x2705;</span></div>
+                <div class="df-box green"><span class="df-id">D-2</span><span class="df-lbl">Alembic ✅</span></div>
                 <div class="df-box amber"><span class="df-id">C-Final</span><span class="df-lbl">Starter Kits</span></div>
               </div>
             </div>
             <div class="df-arr">→</div>
-            <div class="df-box green"><span class="df-id">Phase D</span><span class="df-lbl">Unlocked</span></div>
+            <div class="df-box green"><span class="df-id">Phase D</span><span class="df-lbl">Started 🚀</span></div>
           </div>
         </div>
 
@@ -829,7 +824,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
 
           <!-- Chain B: D-2 → schema tables -->
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <div class="df-box red"><span class="df-id">D-2</span><span class="df-lbl">Alembic ⛔</span></div>
+            <div class="df-box green"><span class="df-id">D-2</span><span class="df-lbl">Alembic ✅</span></div>
             <div class="df-arr">→</div>
             <div class="df-box blue"><span class="df-id">D-3</span><span class="df-lbl">Core Tables</span></div>
             <div class="df-box blue"><span class="df-id">D-4</span><span class="df-lbl">Audit Log</span></div>
@@ -939,10 +934,10 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="phase-header" onclick="tog('pc')">
       <div class="phase-pill pill-blue">C</div>
       <div class="phase-title"><h3>Phase C — Platform Setup &amp; Team Readiness</h3><p>Infra, API keys, env files, Sprint 1 starter kits</p></div>
-      <div class="phase-meta"><span class="badge badge-progress">75% IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">9 / 12</span><span class="phase-toggle">▼</span></div>
+      <div class="phase-meta"><span class="badge badge-progress">90% IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">11 / 12</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
-      <div class="phase-note"><strong>🚨 Gate Blocker: C-8 must complete first.</strong> Infrastructure (C-1 to C-5) is fully DONE.</div>
+      <div class="phase-note"><strong>✅ Gate Clear: C-8 + C-9a + C-9b + D-2 DONE. Waiting: C-Final only.</strong> Infrastructure (C-1 to C-5) is fully DONE.</div>
       <table class="task-table"><thead><tr><th>ID</th><th>Description</th><th>Branch</th><th>Lead</th><th>Team</th><th>Depends On</th><th>Status</th></tr></thead><tbody>
         <tr><td class="t-id">C-1</td><td class="t-name">Supabase DEV project + pgvector</td><td class="t-branch">feature/supabase-dev</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">B-3</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">C-2</td><td class="t-name">Redis (ElastiCache or local)</td><td class="t-branch">feature/redis-setup</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">B-3</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
@@ -952,9 +947,9 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td class="t-id">C-6</td><td class="t-name">TASK_TRACKER.md (unified execution board)</td><td class="t-branch">feature/task-tracker</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">C-1 to C-5</span></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
         <tr><td class="t-id">C-7</td><td class="t-name">Archive old tracking files</td><td class="t-branch">—</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">C-6</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">C-Doc</td><td class="t-name">Update project_docs to v3.0 (PRD, Architecture, HLD, LLD)</td><td class="t-branch">—</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td>—</td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr class="tr-blocked"><td class="t-id">C-8</td><td class="t-name">Generate API keys + populate autorag-server/.env.dev</td><td class="t-branch">—</td><td class="t-lead">Mahesh/Bhavesh delegate</td><td class="t-team">EURI Team</td><td><div class="deps"><span class="dep-label">blocks:</span><span class="dep-tag">C-9a</span><span class="dep-tag">C-9b</span><span class="dep-tag">D-1</span><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-blocked">BLOCKED</span></td></tr>
-        <tr><td class="t-id">C-9a</td><td class="t-name">Verify API keys + Supabase DB URL</td><td class="t-branch">—</td><td class="t-lead">Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">C-8</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">C-9b</td><td class="t-name">Populate autorag-client/.env.dev</td><td class="t-branch">—</td><td class="t-lead">Ranjith Kumar V</td><td class="t-team">Team 3</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9a</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">C-8</td><td class="t-name">Generate API keys + populate autorag-server/.env.dev</td><td class="t-branch">—</td><td class="t-lead">Mahesh/Bhavesh delegate</td><td class="t-team">EURI Team</td><td><div class="deps"><span class="dep-label">blocks:</span><span class="dep-tag">C-9a</span><span class="dep-tag">C-9b</span><span class="dep-tag">D-1</span><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">C-9a</td><td class="t-name">Verify API keys + Supabase DB URL</td><td class="t-branch">—</td><td class="t-lead">Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">C-8</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">C-9b</td><td class="t-name">Populate autorag-client/.env.dev</td><td class="t-branch">—</td><td class="t-lead">Vansh</td><td class="t-team">Team 3</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9a</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">C-Final</td><td class="t-name">Create Sprint 1 Starter Kits (Teams 1, 2, 5, 6, 10)</td><td class="t-branch">—</td><td class="t-lead">Mahesh Kumar (coords)</td><td class="t-team">All Leads</td><td><div class="deps"><span class="dep-tag">C-9a</span><span class="dep-tag">C-9b</span><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
       </tbody></table>
     </div>
@@ -965,20 +960,20 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="phase-header" onclick="tog('pd')">
       <div class="phase-pill pill-amber">D</div>
       <div class="phase-title"><h3>Phase D — Core Implementation (18 Tasks)</h3><p>FastAPI, database, LangGraph, vector DB, retrieval, evaluation</p></div>
-      <div class="phase-meta"><span class="badge badge-pending">QUEUED</span><span style="font-size:11px;color:#334155;font-weight:600">0 / 18</span><span class="phase-toggle">▼</span></div>
+      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">1 / 18</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
-      <div class="phase-note"><strong>Entry Gate (Hard Block):</strong> C-8 + C-9a + C-9b + D-2 + C-Final all DONE = Phase D Unlocked.</div>
+      <div class="phase-note"><strong>✅ Gate 4/5 Clear:</strong> C-8 + C-9a + C-9b + D-2 DONE. Phase D IN PROGRESS. Waiting: C-Final.</div>
       <table class="task-table"><thead><tr><th>ID</th><th>Description</th><th>Branch</th><th>Lead</th><th>Team</th><th>Depends On</th><th>Status</th></tr></thead><tbody>
         <tr><td class="t-id">D-1</td><td class="t-name">FastAPI shell, health check, OpenAPI</td><td class="t-branch">feature/fastapi-shell</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr class="tr-blocked"><td class="t-id">D-2</td><td class="t-name">Alembic migrations bootstrap</td><td class="t-branch">feature/alembic-bootstrap</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9</span></div></td><td><span class="badge badge-blocked">BLOCKED</span></td></tr>
+        <tr><td class="t-id">D-2</td><td class="t-name">Alembic migrations bootstrap</td><td class="t-branch">feature/alembic-bootstrap</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-3</td><td class="t-name">Core SQL tables (pipelines, runs, evals, deploys)</td><td class="t-branch">feature/backend-core-schema</td><td class="t-lead">Vikash Kumar</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-4</td><td class="t-name">audit_log table (INSERT ONLY)</td><td class="t-branch">feature/immutable-audit-log</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-5</td><td class="t-name">Document parser + Supabase Storage</td><td class="t-branch">feature/ingest-document-parser</td><td class="t-lead">Vikash Kumar + Santosh V</td><td class="t-team">Team 5 + 7</td><td><div class="deps"><span class="dep-tag">D-3</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-6</td><td class="t-name">Custom PII Detection &amp; Masking</td><td class="t-branch">feature/ingest-pii-masking</td><td class="t-lead">Santosh V</td><td class="t-team">Team 7</td><td><div class="deps"><span class="dep-tag">D-5</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr class="tr-atrisk"><td class="t-id">D-7</td><td class="t-name">LangGraph + GraphState schema</td><td class="t-branch">feature/langgraph-runtime</td><td class="t-lead">Rajnish Maurya</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-atrisk">AT RISK</span></td></tr>
-        <tr><td class="t-id">D-8</td><td class="t-name">PostgreSQL graph checkpointing</td><td class="t-branch">feature/graph-checkpointing</td><td class="t-lead">Rajnish Maurya</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">D-9</td><td class="t-name">Explicit retry graph edges</td><td class="t-branch">feature/retry-routing</td><td class="t-lead">Rajnish Maurya</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr class="tr-atrisk"><td class="t-id">D-7</td><td class="t-name">LangGraph + GraphState schema</td><td class="t-branch">feature/langgraph-runtime</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-atrisk">AT RISK</span></td></tr>
+        <tr><td class="t-id">D-8</td><td class="t-name">PostgreSQL graph checkpointing</td><td class="t-branch">feature/graph-checkpointing</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">D-9</td><td class="t-name">Explicit retry graph edges</td><td class="t-branch">feature/retry-routing</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-10</td><td class="t-name">Supabase Vector client wrapper</td><td class="t-branch">feature/supabase-vector-client</td><td class="t-lead">Sohail Sheikh</td><td class="t-team">Team 6</td><td><div class="deps"><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-11</td><td class="t-name">Chunking adapters (Semantic, Hierarchical, Late)</td><td class="t-branch">feature/chunking-adapters</td><td class="t-lead">Sohail Sheikh + Gopinadh Bapatla</td><td class="t-team">Team 6 + 8</td><td><div class="deps"><span class="dep-tag">D-10</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-12</td><td class="t-name">Gemini Embedding 2 batch</td><td class="t-branch">feature/gemini-embeddings</td><td class="t-lead">Vikash Kumar</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-10</span><span class="dep-tag">D-6</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
@@ -1002,9 +997,9 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="phase-body">
       <div class="phase-note">Starts after D-3 + D-7 stable. Dashboard (E-4–E-6) starts after D-15 + D-7.</div>
       <table class="task-table"><thead><tr><th>ID</th><th>Description</th><th>Branch</th><th>Lead</th><th>Team</th><th>Depends On</th><th>Status</th></tr></thead><tbody>
-        <tr><td class="t-id">E-1</td><td class="t-name">Diagnoser agent (5-type failure classification: F-01 to F-05)</td><td class="t-branch">feature/diagnoser-agent</td><td class="t-lead">Rajnish Maurya</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">E-2</td><td class="t-name">Improver agent (variant hyperparameter generation)</td><td class="t-branch">feature/improver-agent</td><td class="t-lead">Rajnish Maurya + Ranjith Kumar V</td><td class="t-team">Team 4 + 3</td><td><div class="deps"><span class="dep-tag">D-7</span><span class="dep-tag">E-1</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">E-3</td><td class="t-name">MLflow experiment logging</td><td class="t-branch">feature/mlflow-telemetry</td><td class="t-lead">Ranjith Kumar V</td><td class="t-team">Team 3</td><td><div class="deps"><span class="dep-tag">E-1</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">E-1</td><td class="t-name">Diagnoser agent (5-type failure classification: F-01 to F-05)</td><td class="t-branch">feature/diagnoser-agent</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">E-2</td><td class="t-name">Improver agent (variant hyperparameter generation)</td><td class="t-branch">feature/improver-agent</td><td class="t-lead">Vanishree + Vansh</td><td class="t-team">Team 4 + 3</td><td><div class="deps"><span class="dep-tag">D-7</span><span class="dep-tag">E-1</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">E-3</td><td class="t-name">MLflow experiment logging</td><td class="t-branch">feature/mlflow-telemetry</td><td class="t-lead">Vansh</td><td class="t-team">Team 3</td><td><div class="deps"><span class="dep-tag">E-1</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">E-4</td><td class="t-name">Next.js 14 Dashboard shell</td><td class="t-branch">feature/nextjs-dashboard</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">D-15</span><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">E-5</td><td class="t-name">Configurator wizard (6-step UI)</td><td class="t-branch">feature/configurator-wizard</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">E-6</td><td class="t-name">Real-time agent progress charts</td><td class="t-branch">feature/realtime-charts</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
@@ -1035,11 +1030,11 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
       <tbody>
         <tr><td><strong>A</strong></td><td>Architecture &amp; Design</td><td>6</td><td>6</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td><strong>B</strong></td><td>Foundation &amp; Governance</td><td>7</td><td>7</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td><strong>C</strong></td><td>Platform Setup</td><td>12</td><td>9</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="75"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
-        <tr><td><strong>D</strong></td><td>Core Implementation</td><td>18</td><td>0</td><td><div class="mini-track"><div class="mini-fill mini-idle" data-pct="0"></div></div></td><td><span class="badge badge-pending">QUEUED</span></td></tr>
-        <tr><td><strong>E</strong></td><td>Integration &amp; Testing</td><td>6</td><td>0</td><td><div class="mini-track"><div class="mini-fill mini-idle" data-pct="0"></div></div></td><td><span class="badge badge-pending">QUEUED</span></td></tr>
+        <tr><td><strong>C</strong></td><td>Platform Setup</td><td>12</td><td>11</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="90"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
+        <tr><td><strong>D</strong></td><td>Core Implementation</td><td>18</td><td>1</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="5"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
+        <tr><td><strong>E</strong></td><td>Integration &amp; Testing</td><td>6</td><td>1</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="5"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
         <tr><td><strong>F</strong></td><td>Production Launch</td><td>~8</td><td>0</td><td><div class="mini-track"><div class="mini-fill mini-idle" data-pct="0"></div></div></td><td><span class="badge badge-notstarted">NOT STARTED</span></td></tr>
-        <tr><td><strong>Total</strong></td><td></td><td><strong>~50</strong></td><td><strong>22</strong></td><td><div class="mini-track" style="min-width:120px"><div class="mini-fill mini-done" data-pct="44"></div></div></td><td><strong style="color:var(--blue)">44% complete</strong></td></tr>
+        <tr><td><strong>Total</strong></td><td></td><td><strong>~50</strong></td><td><strong>25</strong></td><td><div class="mini-track" style="min-width:120px"><div class="mini-fill mini-done" data-pct="50"></div></div></td><td><strong style="color:var(--blue)">50% complete</strong></td></tr>
       </tbody>
     </table>
   </div>
@@ -1053,7 +1048,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
 </div>
 
 <div class="footer">
-  <strong>AutoRAG Architect</strong> · Enterprise AI Command Center · Source of truth: <strong>.claude/TASK_TRACKER.md</strong> · 05-Jun-2026 · Local reference — not committed to repository
+  <strong>AutoRAG Architect</strong> · Enterprise AI Command Center · Source of truth: <strong>.claude/TASK_TRACKER.md</strong> · 09-Jun-2026 · Committed to development branch
 </div>
 
 <script>
@@ -1173,3 +1168,4 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
 </script>
 </body>
 </html>
+
