@@ -1,6 +1,6 @@
 ﻿# PLAN.md — AutoRAG Architect
 
-**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 05-Jun-2026 (IST)
+**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 09-Jun-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar | **Project Guide**: Sudhanshu Kumar, Euron Consulting
 
@@ -36,8 +36,8 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | ------- | ----------------------- | --------------------------------------------------------------------------------------------- |
 | Team 1  | Ashish Singh            | VPC infrastructure, ECS Fargate cluster, IAM execution roles, Redis worker orchestration       |
 | Team 2  | Mrityunjay              | 3-Layer Evaluator (Unified Score, RAGAS, Adversarial)                                         |
-| Team 3  | Ranjith Kumar V         | Query Rewriter, Improver support                                                              |
-| Team 4  | Rajnish Maurya          | LangGraph state machine, typed state transitions, PostgreSQL checkpointing                    |
+| Team 3  | Vansh                   | Query Rewriter, Improver support                                                              |
+| Team 4  | Vanishree               | LangGraph state machine, typed state transitions, PostgreSQL checkpointing                    |
 | Team 5  | Vikash Kumar            | Document ingestion pipeline, Builder agent                                                    |
 | Team 6  | Sohail Sheikh           | Supabase Vector table isolation, hybrid retrieval                                                 |
 | Team 7  | Santosh V               | Custom PII Detection & Masking, document parsing (Unstructured/Docling)                           |
@@ -53,8 +53,8 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | ----------- | ---------------------------------------- | ---------------- |
 | **Phase A** | Core MVP & Evaluation Runtime            | ✅ Complete      |
 | **Phase B** | LangGraph Orchestration & Config         | ✅ Complete      |
-| **Phase C** | Platform Setup & Team Readiness          | 🟡 90% (In Prog)  |
-| **Phase D** | Core Implementation — 9-Agent Loop       | ⏳ Not Started    |
+| **Phase C** | Platform Setup & Team Readiness          | ✅ Complete       |
+| **Phase D** | Core Implementation — 9-Agent Loop       | 🔵 ACTIVE         |
 | **Phase E** | Integration & Testing                    | ⏳ Not Started    |
 | **Phase F** | Production Readiness & Launch            | ⏳ Not Started    |
 
