@@ -463,6 +463,21 @@ You only need **two tools** — everything else runs in Docker containers.
 
 > 💡 **Why only Docker?** All code (Python, Node.js, TypeScript) and all services (database, cache, API server, frontend) run inside containers. Your machine stays clean — no Python, uv, or npm installation needed.
 
+> ⚠️ **Running the backend natively (without Docker)?** If your team lead has asked you to run `autorag-server` directly on your machine (not via Docker), you also need:
+>
+> | Tool | Version | How to Install |
+> |------|---------|---------------|
+> | **Python** | 3.11 | [python.org/downloads](https://www.python.org/downloads/) |
+> | **uv** *(Python package manager)* | Latest | `pip install uv` or [docs.astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/) |
+>
+> Then set up the backend:
+> ```powershell
+> cd autorag-server
+> uv venv          # Create virtual environment
+> uv sync          # Install all Python packages
+> ```
+> See [Section 18: Troubleshooting](#18-troubleshooting-common-problems) if you hit errors on Windows.
+
 ### Online Accounts You Need
 
 | Service | What It Provides | Cost |
