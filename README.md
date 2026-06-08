@@ -1179,9 +1179,10 @@ npm install
 **Cause:** Either Python packages aren't installed, or you're running `uvicorn` directly instead of through `uv run`.
 **Fix:**
 ```bash
-uv sync --all-groups    # Install all Python packages first
 cd autorag-server
-uv run uvicorn app.main:app --reload    # Always use "uv run" prefix
+uv venv                              # Create virtual environment first
+uv sync --all-groups                 # Install all Python packages
+uv run uvicorn app.main:app --reload # Always use "uv run" prefix
 ```
 
 ---
@@ -1204,6 +1205,34 @@ docker compose up -d        # Start it if not running
 cd autorag-server
 uv run alembic upgrade head # Try again
 ```
+
+---
+
+### 🔴 `uv trampoline failed to canonicalize script path` (Windows)
+
+**Cause:** Windows uv bug when the project path contains spaces.
+**Fix:** Bypass the trampoline by running alembic as a Python module:
+```powershell
+cd autorag-server
+uv venv
+.venv\Scripts\Activate.ps1
+uv sync
+python -m alembic upgrade head
+```
+
+---
+
+### 🔴 `ConnectionRefusedError: [WinError 1225]` during alembic (Supabase)
+
+**Cause:** Your network blocks outbound connections to Supabase pooler ports (5432 / 6543).
+**Fix — generate SQL and apply via Supabase dashboard:**
+```powershell
+cd autorag-server
+.venv\Scripts\Activate.ps1
+python -m alembic upgrade head --sql > migrations_init.sql
+```
+Then open **Supabase dashboard → SQL Editor → New query**, paste the file contents, and click **Run**.
+> Note: `migrations_init.sql` is gitignored — do not commit it.
 
 ---
 
