@@ -1,0 +1,185 @@
+# Sprint 1 Starter Kit — Team 2 (Lead: Mrityunjay)
+
+**Phase**: D — Sprint 1.5 / Sprint 2 | **Start**: After D-1 through D-14 complete
+**Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
+
+---
+
+## Team Members
+
+| Name | Role | GitHub Handle |
+|------|------|---------------|
+| Mrityunjay | Lead — Evaluator Agent | @mrityunjay |
+| Dorababu | Evaluator / RAGAS metrics | @dorababu |
+| Mandar Aarondekar | Adversarial testing | @mandar |
+
+---
+
+## Your Sprint 1 Tasks
+
+Team 2 builds the **3-layer evaluation stack** — the quality authority of the entire AutoRAG platform. Evaluator outputs control deployment, retry, and HITL decisions.
+
+### D-15 — Unified Score Formula Implementation
+
+**Branch**: `feature/unified-score`
+**Sprint**: 1.5 (starts after D-1 through D-14 complete)
+
+**Formula (locked — do not modify weights without Architecture Review):**
+```
+Unified Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
+                - (0.10 × Latency_penalty) - (0.05 × Cost_penalty)
+```
+
+**Score routing (hard gates — non-bypassable):**
+| Score | Action |
+|-------|--------|
+| >= 0.85 | Autonomous ECS deployment |
+| 0.70 – 0.84 | HITL approval required (Mahesh/Bhavesh) |
+| < 0.70 | Retry/Improver loop triggered |
+| faithfulness < 0.5 | HARD BLOCK regardless of total score |
+
+**Acceptance criteria:**
+- [ ] `UnifiedScoreEvaluator` service in `autorag-server/app/services/evaluator/`
+- [ ] All 5 metric inputs validated (Recall, Quality, Faithfulness, Latency, Cost)
+- [ ] `faithfulness < 0.5` raises `HardBlockError` — deployment cannot proceed
+- [ ] Score stored in `evaluation_runs.unified_score` (NUMERIC 4,3)
+- [ ] Score decision stored in `evaluation_runs.status` (`completed` or `blocked`)
+- [ ] Unit tests with 100% coverage on routing logic
+- [ ] `make lint` and `make test` pass
+
+---
+
+### D-16 — RAGAS Metrics Integration
+
+**Branch**: `feature/ragas-metrics`
+**Sprint**: 1.5
+
+**Metrics to compute:**
+- Context Precision
+- Context Recall
+- Answer Relevancy
+- Faithfulness (primary safety gate)
+
+**Acceptance criteria:**
+- [ ] RAGAS pipeline integrated in `autorag-server/app/services/evaluator/ragas_evaluator.py`
+- [ ] Results stored in `evaluation_runs.ragas_metrics` (JSONB)
+- [ ] Faithfulness value fed into Unified Score calculator (D-15)
+- [ ] Tests run against real Supabase PostgreSQL (no mocking the DB layer)
+- [ ] `make lint` and `make test` pass
+
+---
+
+### D-17 — Adversarial Q&A Test Suite
+
+**Branch**: `feature/adversarial-tests`
+**Sprint**: 2
+
+**Requirement**: 10-question unanswerable Q&A set. Any fabricated answer = hallucination failure = hard deployment block.
+
+**Acceptance criteria:**
+- [ ] 10-question adversarial dataset created in `security/guardrails/test-datasets/adversarial-qa.json`
+- [ ] `AdversarialEvaluator` class in `autorag-server/app/services/evaluator/`
+- [ ] `adversarial_pass_rate == 1.0` required for autonomous deployment
+- [ ] Any fabricated answer sets `guardrail_blocked = True`
+- [ ] Results stored in `evaluation_runs.adversarial_passed` (BOOLEAN)
+- [ ] Integration test: full pipeline run with adversarial questions
+- [ ] `make lint` and `make test` pass
+
+---
+
+## Environment Setup
+
+**Keys you need** (get from Mahesh/Bhavesh):
+
+```bash
+# From autorag-server/.env.dev
+GEMINI_API_KEY=euri-<key>          # For LLM-based RAGAS metrics
+KIMI_API_KEY=euri-<key>            # Fallback LLM
+LLM_BASE_URL=https://api.euron.one/api/v1/euri
+DATABASE_URL=postgresql+asyncpg://...  # Supabase dev DB
+SUPABASE_URL=https://uibqmwoofkviwrqjwtji.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=eyJ...   # Backend only — never frontend
+```
+
+**Services to start:**
+```bash
+docker compose up -d               # Redis + local PostgreSQL mirror
+cd autorag-server && uv run uvicorn app.main:app --reload
+```
+
+**Install dependencies:**
+```bash
+cd autorag-server && uv sync --all-groups
+```
+
+---
+
+## Dependencies
+
+**Team 2 cannot start until ALL of the following are DONE:**
+
+| Prerequisite | Owner | Status |
+|---|---|---|
+| D-1 FastAPI shell | Team 10 | Pending |
+| D-2 DB schema bootstrap | Team 1 | ✅ DONE |
+| D-3 Core SQLAlchemy models | Team 5 | Pending |
+| D-5 Ingestion pipeline | Team 5 | Pending |
+| D-10 Vector client | Team 6 | Pending |
+| D-14 Cohere reranker | TBD | Pending |
+
+**Monitor the task tracker** — when D-1 through D-14 are all DONE, Team 2 kicks off.
+
+---
+
+## Day-1 Checklist
+
+- [ ] Get `.env.dev` from Mahesh / Bhavesh
+- [ ] Clone repo, checkout `development` branch
+- [ ] Run `cd autorag-server && uv sync --all-groups`
+- [ ] Confirm `docker compose up -d` works (Redis + PostgreSQL)
+- [ ] Read `.claude/rules/evaluator-standards.md` — the evaluator governance contract
+- [ ] Read `.claude/rules/ai-safety.md` — 3-layer eval stack spec
+- [ ] Read `.claude/rules/ai-guardrails.md` — guardrail override rules
+- [ ] Monitor D-1 through D-14 completion before starting implementation
+
+---
+
+## Key Files to Read First
+
+| File | Why |
+|------|-----|
+| `.claude/rules/evaluator-standards.md` | 14-rule evaluator governance — mandatory |
+| `.claude/rules/ai-safety.md` | 3-layer eval stack: Unified Score + RAGAS + Adversarial |
+| `.claude/rules/ai-guardrails.md` | When guardrails block deployment |
+| `.claude/docs/API_SPEC.md` | Evaluator API endpoints |
+| `.claude/specs/agents/` | Evaluator agent interface contract |
+| `security/guardrails/test-datasets/` | Adversarial dataset location |
+
+---
+
+## Architecture Notes
+
+- Evaluator is **Agent 5** in the 9-agent LangGraph loop
+- Node: `async def evaluator_node(state: GraphState) -> GraphState`
+- Reads from `GraphState.generated_answer`, `GraphState.retrieved_chunks`
+- Writes to `GraphState.unified_score`, `GraphState.evaluation_result`
+- Must log `x_trace_id` in every structured log line
+- Must mask PII before any write to `GraphState` or Supabase
+- Faithfulness hard block is **non-bypassable** — no human approval overrides it
+
+---
+
+## How to Update the Task Tracker
+
+File: `.claude/TASK_TRACKER.md`
+
+Update the status column for D-15, D-16, D-17 as you complete each task.
+Branch: always commit to `development` branch only.
+PR: open against `development`, not `main` or `testing`.
+
+---
+
+## Questions?
+
+Slack / WhatsApp → **Mahesh Kumar** (lead coord) or **Mrityunjay** (team lead)
+Evaluator governance → `.claude/rules/evaluator-standards.md`

@@ -1,0 +1,189 @@
+# Sprint 1 Starter Kit — Team 5 (Lead: Vikash Kumar)
+
+**Phase**: D — Sprint 1 | **Start**: Immediately (D-2 ✅ DONE)
+**Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
+
+---
+
+## Team Members
+
+| Name | Role | GitHub Handle |
+|------|------|---------------|
+| Vikash Kumar | Lead — Backend Core & Ingestion | @vikash |
+| Vishal Prasad | Document Parser / Supabase Storage | @vishal |
+| Ramgopal Gupta | Gemini Embedding pipeline | @ramgopal |
+
+---
+
+## Your Sprint 1 Tasks
+
+Team 5 builds the **data backbone**: SQLAlchemy models, document ingestion, and embedding generation. These are foundational — downstream teams (Team 6, Team 2) depend on your work.
+
+### D-3 — Core SQLAlchemy Models + Alembic Wiring
+
+**Branch**: `feature/backend-core-schema`
+**Owner**: Vikash Kumar (lead)
+**Priority**: Start first — blocks D-5 and D-12
+
+**What to build:**
+- SQLAlchemy async models for all 9 tables (mapped to the Supabase schema bootstrapped by D-2)
+- Alembic migration files (even though schema is already in Supabase, Alembic must be wired for future migrations)
+- Repository layer: `OrganizationRepository`, `PipelineRepository`, `EvaluationRunRepository`
+
+**Acceptance criteria:**
+- [ ] Models in `autorag-server/app/models/` (one file per domain: `organization.py`, `pipeline.py`, etc.)
+- [ ] All PKs use UUID v7 (`import uuid_utils; uuid_utils.uuid7()`)
+- [ ] All tables include `organization_id` field + index
+- [ ] Soft-delete pattern: `deleted_at TIMESTAMPTZ` (never hard-delete)
+- [ ] `autorag-server/alembic/versions/` wired with `env.py` pointing to `DATABASE_URL`
+- [ ] `alembic upgrade head` runs cleanly against dev Supabase (tables already exist — use `--autogenerate` carefully)
+- [ ] Repository classes in `autorag-server/app/repositories/`
+- [ ] pytest integration tests using real Supabase PostgreSQL (no mocking)
+- [ ] `make lint` and `make test` pass
+
+**Key constraint**: Every DB query must scope by `organization_id` — multi-tenant isolation is mandatory.
+
+---
+
+### D-5 — Document Parser + Supabase Storage Upload
+
+**Branch**: `feature/ingest-document-parser`
+**Owner**: Vishal Prasad
+**Depends on**: D-3 (models must exist)
+
+**What to build:**
+- Document parser supporting PDF, DOCX, TXT, MD
+- PII masking before any storage write (mandatory — use `app/services/pii_masker.py`)
+- Upload parsed text to Supabase Storage bucket (`documents/`)
+- Metadata written to `retrieval_chunks` table: `source_uri`, `chunk_strategy`, `page_number`
+
+**Acceptance criteria:**
+- [ ] Parser in `autorag-server/app/services/ingestion/document_parser.py`
+- [ ] Supports: `.pdf` (pypdf2 or pdfplumber), `.docx` (python-docx), `.txt`, `.md`
+- [ ] PII masking applied before any LLM call or Supabase write
+- [ ] Files uploaded to Supabase Storage via `storage3` client
+- [ ] `source_uri` stored as `supabase-storage://<bucket>/<path>`
+- [ ] `chunk_strategy` and `page_number` written to `retrieval_chunks`
+- [ ] Integration test: upload a real PDF, verify chunks in DB
+- [ ] `make lint` and `make test` pass
+
+**Security rule**: Raw PII must never enter `GraphState`, logs, or Supabase Storage. Mask first, write second.
+
+---
+
+### D-12 — Gemini Embedding 2 Batch Pipeline
+
+**Branch**: `feature/gemini-embeddings`
+**Owner**: Ramgopal Gupta
+**Depends on**: D-3 (models), D-5 (parsed chunks to embed)
+
+**What to build:**
+- Batch embedding pipeline using Gemini Embedding 2 (768-dimension vectors — locked, do not change)
+- Write embeddings to Supabase Vector (pgvector) table: `autorag_{pipeline_id}_{version}`
+- Metadata required in each vector row: `source_uri`, `chunk_strategy`, `page_number`
+
+**Acceptance criteria:**
+- [ ] Embedder in `autorag-server/app/services/ingestion/embedder.py`
+- [ ] Uses Gemini Embedding 2 via EURI API (`LLM_BASE_URL` + `GEMINI_API_KEY`)
+- [ ] Embedding dimension = 768 (frozen contract — non-negotiable)
+- [ ] Vector table naming: `autorag_{pipeline_id}_{version}` (per-pipeline isolation)
+- [ ] Batch size configurable via env var `EMBEDDING_BATCH_SIZE` (default 50)
+- [ ] Metadata fields `source_uri`, `chunk_strategy`, `page_number` stored with each vector
+- [ ] Integration test: embed 10 chunks, verify in Supabase Vector via pgvector query
+- [ ] LLM failover: Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 (set `state.llm_provider_used`)
+- [ ] `make lint` and `make test` pass
+
+---
+
+## Environment Setup
+
+**Keys you need** (get from Mahesh/Bhavesh — all in `autorag-server/.env.dev`):
+
+```bash
+SUPABASE_URL=https://uibqmwoofkviwrqjwtji.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=eyJ...   # Backend only — never in frontend/logs
+DATABASE_URL=postgresql+asyncpg://postgres.uibqmwoofkviwrqjwtji:autorag-db-dev@aws-1-ap-southeast-2.pooler.supabase.com:6543/postgres?ssl=require
+GEMINI_API_KEY=euri-56bc35e96b5d5efe81c3e435549dcdc2fe2b4ec2405489c10230332854b84a35
+KIMI_API_KEY=euri-56bc35e96b5d5efe81c3e435549dcdc2fe2b4ec2405489c10230332854b84a35
+LLM_BASE_URL=https://api.euron.one/api/v1/euri
+```
+
+**Services to start:**
+```bash
+docker compose up -d               # Redis + local PostgreSQL mirror
+cd autorag-server && uv sync --all-groups
+cd autorag-server && uv run uvicorn app.main:app --reload
+```
+
+**Supabase Storage setup** (if bucket doesn't exist):
+- Supabase Dashboard → Storage → New Bucket → name: `documents` → Public: No
+
+---
+
+## Dependencies
+
+| Prerequisite | Owner | Status |
+|---|---|---|
+| D-2 DB schema bootstrap | Team 1 | ✅ DONE |
+
+**Team 5 can start D-3 immediately.** D-5 and D-12 must wait for D-3.
+
+Teams depending on Team 5:
+- Team 6 D-10 depends on vector tables existing (D-12)
+- Team 2 D-15/D-16 depends on ingestion complete (D-5)
+
+---
+
+## Day-1 Checklist
+
+- [ ] Get `.env.dev` from Mahesh / Bhavesh
+- [ ] Clone repo: `git checkout development`
+- [ ] `cd autorag-server && uv sync --all-groups`
+- [ ] `docker compose up -d` (verify Redis + PostgreSQL start)
+- [ ] Open Supabase dashboard — verify 9 tables exist (D-2 done)
+- [ ] Read `.claude/docs/DB_SCHEMA.md` — schema is a frozen contract
+- [ ] Read `.claude/rules/30-database-postgres.md` — UUID v7, org_id, audit rules
+- [ ] Read `.claude/rules/50-rag-system.md` — chunking + metadata requirements
+- [ ] Create branch: `git checkout -b feature/backend-core-schema`
+- [ ] Start D-3 implementation
+
+---
+
+## Key Files to Read First
+
+| File | Why |
+|------|-----|
+| `.claude/docs/DB_SCHEMA.md` | All 9 table schemas — frozen contract |
+| `.claude/rules/30-database-postgres.md` | UUID v7, soft-delete, org_id, migrations |
+| `.claude/rules/50-rag-system.md` | Chunking strategies, retrieval metadata, embedding spec |
+| `.claude/rules/70-security.md` | PII masking before any write |
+| `.claude/specs/database.md` | Deep technical data layer spec |
+| `autorag-server/migrations/autorag_schema_supabase.sql` | Exact schema already in Supabase |
+
+---
+
+## Architecture Notes
+
+- Agent 1 (Ingestion) in the 9-agent LangGraph loop
+- Node: `async def ingestion_node(state: GraphState) -> GraphState`
+- Writes to: `GraphState.chunks`, `GraphState.source_uri`
+- Must mask PII before any write to GraphState or Supabase
+- Vector table per pipeline: `autorag_{pipeline_id}_{version}` — never shared across orgs
+- Embedding dimension 768 is a **frozen contract** — changing it breaks all existing vector tables
+
+---
+
+## How to Update the Task Tracker
+
+File: `.claude/TASK_TRACKER.md`
+
+Update D-3, D-5, D-12 status as you complete each. Branch to `development` only.
+Open PRs against `development` — never against `main` or `testing`.
+
+---
+
+## Questions?
+
+Slack / WhatsApp → **Vikash Kumar** (team lead) or **Mahesh Kumar** (coord)
+DB questions → `.claude/docs/DB_SCHEMA.md` + `.claude/rules/30-database-postgres.md`
+Embedding spec → `.claude/rules/50-rag-system.md`

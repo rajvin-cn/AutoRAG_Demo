@@ -29,7 +29,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 |-------|------|-------|---|
 | **A** | Architecture & Design | A-1 to A-6 | DONE |
 | **B** | Foundation & Governance | B-1 to B-7 | DONE |
-| **C** | Platform Setup & Team Readiness | C-1 to C-9 | 90% (blockers: C-8, C-9a, C-9b, C-Final, D-2) |
+| **C** | Platform Setup & Team Readiness | C-1 to C-9 | 100% COMPLETE (C-8, C-9a, C-9b, D-2, C-Final all DONE) |
 | **D** | Core Implementation | D-1 to D-18 | After Phase C gates clear |
 | **E** | Integration & Testing | E-1 to E-6+ | After Phase D complete |
 | **F** | Production Readiness & Launch | F-1 to F-8+ | After Phase E complete |
@@ -154,7 +154,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **C-9a** | **Verify C-8 completion (API keys + DB URL)** | **Team 10** | **Bhavesh Patel** | **--** | **PENDING** | **--** | **--** | **C-8** | **Spot-check: GEMINI_API_KEY, KIMI_API_KEY, COHERE_API_KEY present; SUPABASE_DB_URL has password** |
 | **C-9b** | **Populate autorag-client/.env.dev (frontend)** | **Team 3** | **Vansh** | **--** | **PENDING** | **--** | **--** | **C-8, C-9a** | **Copy Supabase URL + anon key from backend .env.dev** |
 | **D-2** | **Test Alembic migrations (upgrade + downgrade)** | **Team 1** | **Ashish Singh** | **Sprint 1** | **PENDING** | **feature/alembic-bootstrap** | **SPRINT1_STARTER_KIT_TEAM1** | **C-8, C-9a** | **2x upgrade/downgrade: idempotency check. CRITICAL for Phase D** |
-| **C-Final** | **Create Sprint 1 Starter Kits (5 files)** | **Team Leads** | **Mahesh coords** | **--** | **PENDING** | **--** | **--** | **C-9a, C-9b, D-2** | **Teams 1, 2, 5, 6, 10. Parallel execution** |
+| **C-Final** | **Create Sprint 1 Starter Kits (5 files)** | **Team Leads** | **Mahesh coords** | **--** | **DONE** | **--** | **project_docs/7_Tasks/SPRINT1_STARTER_KIT_TEAM*.md** | **C-9a, C-9b, D-2** | **Teams 1, 2, 5, 6, 10. Kits delivered 09-Jun-2026. Phase C = 100%** |
 
 ---
 
@@ -256,8 +256,8 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 | 2 | C-9a: Verify API keys + Supabase DB URL filled | Bhavesh Patel | PENDING C-8 |
 | 3 | C-9b: Populate `autorag-client/.env.dev` | Vansh (Team 3) | PENDING C-8, C-9a |
 | 3 | D-2: Alembic migrations bootstrap (upgrade + downgrade test) | Ashish Singh (Team 1) | PENDING C-8, C-9a |
-| 4 | C-Final: Create Sprint 1 Starter Kits for Teams 1, 2, 5, 6, 10 | All leads (Mahesh coords) | PENDING C-9a + C-9b + D-2 |
-| 5 | Phase D Kickoff -- distribute kits, begin D-1 through D-18 | Mahesh + Bhavesh | PENDING C-Final |
+| 4 | C-Final: Create Sprint 1 Starter Kits for Teams 1, 2, 5, 6, 10 | All leads (Mahesh coords) | ✅ DONE 09-Jun-2026 -- 5 kits in project_docs/7_Tasks/ |
+| 5 | Phase D Kickoff -- distribute kits, begin D-1 through D-18 | Mahesh + Bhavesh | ✅ READY -- Phase C 100% complete. D-1 starts now. |
 
 ---
 

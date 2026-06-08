@@ -1,0 +1,197 @@
+# Sprint 1 Starter Kit — Team 6 (Lead: Sohail Sheikh)
+
+**Phase**: D — Sprint 1.5 | **Start**: After D-1 (FastAPI shell) is DONE
+**Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
+
+---
+
+## Team Members
+
+| Name | Role | GitHub Handle |
+|------|------|---------------|
+| Sohail Sheikh | Lead — Vector Retrieval | @sohail |
+| Raj K | Chunking Adapters | @raj |
+| Mayuesh | Hybrid Search | @mayuesh |
+
+---
+
+## Your Sprint 1 Tasks
+
+Team 6 builds the **4-stage retrieval stack** — the core of what makes AutoRAG a production-grade RAG system. You own the vector client, chunking strategies, and hybrid search pipeline.
+
+### D-10 — Supabase Vector Client Wrapper
+
+**Branch**: `feature/supabase-vector-client`
+**Owner**: Sohail Sheikh (lead)
+**Depends on**: D-1 (FastAPI shell exists), D-2 (schema exists ✅)
+
+**What to build:**
+- Async vector client wrapping Supabase pgvector operations
+- Create per-pipeline vector tables: `autorag_{pipeline_id}_{version}`
+- Insert, query, and delete vector embeddings
+- Multi-tenant isolation: every query must include `organization_id`
+
+**Acceptance criteria:**
+- [ ] Client in `autorag-server/app/services/vector/supabase_vector_client.py`
+- [ ] `async def create_vector_table(pipeline_id, version, org_id)` — creates isolated table
+- [ ] `async def upsert_vectors(pipeline_id, version, vectors, metadata)` — batch insert
+- [ ] `async def similarity_search(pipeline_id, version, query_vector, k=5)` — dense retrieval
+- [ ] `async def delete_pipeline_table(pipeline_id, version)` — cleanup on pipeline decommission
+- [ ] All queries scoped by `organization_id` (multi-tenancy mandatory)
+- [ ] Embedding dimension 768 hardcoded (frozen contract — never change)
+- [ ] Metadata columns per vector: `source_uri TEXT`, `chunk_strategy VARCHAR(100)`, `page_number INT`
+- [ ] Integration tests using real Supabase Vector dev project
+- [ ] `make lint` and `make test` pass
+
+**Vector table naming (non-negotiable)**:
+```
+autorag_{pipeline_id}_{version}
+```
+Example: `autorag_018fcf7c_0d73_7e8a_b4f5_5e4f8f3a1b2c_v1`
+
+---
+
+### D-11 — Chunking Strategy Adapters
+
+**Branch**: `feature/chunking-adapters`
+**Owner**: Raj K
+**Depends on**: D-3 (models), D-10 (vector client to store chunks)
+
+**What to build:**
+Three chunking strategies (all mandatory — Rule 50):
+1. **Semantic chunking** — sentence-boundary aware, target 512 tokens
+2. **Hierarchical chunking** — parent/child chunks (parent = full section, child = detail)
+3. **Late chunking** — token-level chunking for LLM context windows
+
+**Acceptance criteria:**
+- [ ] Base class: `autorag-server/app/services/chunking/base_chunker.py`
+- [ ] `SemanticChunker` in `app/services/chunking/semantic_chunker.py`
+- [ ] `HierarchicalChunker` in `app/services/chunking/hierarchical_chunker.py`
+- [ ] `LateChunker` in `app/services/chunking/late_chunker.py`
+- [ ] All chunkers write `chunk_strategy`, `page_number`, `source_uri` metadata
+- [ ] `parent_chunk_id` wired for hierarchical chunks (FK in `retrieval_chunks` table)
+- [ ] `token_count` stored per chunk
+- [ ] Chunker selected via pipeline config: `chunk_strategy` field in `pipelines` table
+- [ ] Unit tests: verify chunk boundaries, metadata completeness
+- [ ] `make lint` and `make test` pass
+
+---
+
+### D-13 — Dense + BM25 Hybrid Search Pipeline
+
+**Branch**: `feature/hybrid-search`
+**Owner**: Mayuesh
+**Depends on**: D-10 (vector client), D-11 (chunks indexed)
+**Sprint**: 1.5
+
+**What to build:**
+The 4-stage retrieval pipeline (Rule 50):
+1. **Dense retrieval** — pgvector similarity search (via D-10)
+2. **BM25 sparse retrieval** — keyword-based fallback (via PostgreSQL full-text search)
+3. **Hybrid fusion** — RRF (Reciprocal Rank Fusion) to merge dense + sparse results
+4. **Cross-encoder reranking** — Cohere Rerank v3 (fallback: BGE-Reranker)
+
+**Acceptance criteria:**
+- [ ] Retriever in `autorag-server/app/services/retrieval/hybrid_retriever.py`
+- [ ] `async def retrieve(query, pipeline_id, version, org_id, k=5)` — full 4-stage pipeline
+- [ ] Dense retrieval via D-10 vector client
+- [ ] BM25 via PostgreSQL `tsvector` / `tsquery` on `retrieval_chunks.content_hash`
+- [ ] RRF fusion: `score = 1 / (rank + 60)` summed across both rankings
+- [ ] Cohere Rerank v3 via `COHERE_API_KEY` (note: key currently empty — use BGE fallback until key is distributed)
+- [ ] BGE-Reranker as fallback when `COHERE_API_KEY` is empty
+- [ ] Result includes `source_uri`, `chunk_strategy`, `page_number` per chunk
+- [ ] Integration test: retrieve from real Supabase Vector, verify top-5 results
+- [ ] `make lint` and `make test` pass
+
+**Note on COHERE_API_KEY**: The dev `.env.dev` currently has `COHERE_API_KEY=` empty. Implement BGE-Reranker fallback first so the pipeline is functional. The Cohere key will be distributed separately — D-14.
+
+---
+
+## Environment Setup
+
+**Keys you need** (get from Mahesh/Bhavesh — all in `autorag-server/.env.dev`):
+
+```bash
+SUPABASE_URL=https://uibqmwoofkviwrqjwtji.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=eyJ...   # Backend only — never in frontend/logs
+DATABASE_URL=postgresql+asyncpg://postgres.uibqmwoofkviwrqjwtji:autorag-db-dev@aws-1-ap-southeast-2.pooler.supabase.com:6543/postgres?ssl=require
+SUPABASE_DB_URL=postgresql://postgres.uibqmwoofkviwrqjwtji:autorag-db-dev@aws-1-ap-southeast-2.pooler.supabase.com:5432/postgres
+COHERE_API_KEY=         # Empty for now — implement BGE fallback
+```
+
+**Services to start:**
+```bash
+docker compose up -d               # Redis + local PostgreSQL mirror
+cd autorag-server && uv sync --all-groups
+cd autorag-server && uv run uvicorn app.main:app --reload
+```
+
+---
+
+## Dependencies
+
+| Prerequisite | Owner | Status |
+|---|---|---|
+| D-2 DB schema bootstrap | Team 1 | ✅ DONE |
+| D-1 FastAPI shell | Team 10 | Pending — blocks D-10 |
+| D-3 SQLAlchemy models | Team 5 | Pending — blocks D-11 |
+
+**Monitor**: D-10 is blocked until D-1 is done. D-11 and D-13 follow in sequence.
+
+Teams depending on Team 6:
+- Team 2 D-15/D-16 (evaluation) needs retrieval output to evaluate
+
+---
+
+## Day-1 Checklist
+
+- [ ] Get `.env.dev` from Mahesh / Bhavesh
+- [ ] Clone repo: `git checkout development`
+- [ ] `cd autorag-server && uv sync --all-groups`
+- [ ] `docker compose up -d` (verify Redis + PostgreSQL start)
+- [ ] Read `.claude/rules/50-rag-system.md` — 4-stage retrieval is mandatory spec
+- [ ] Read `.claude/docs/DB_SCHEMA.md` — understand `retrieval_chunks` table structure
+- [ ] Monitor D-1 (Team 10) completion before starting D-10 implementation
+- [ ] While waiting for D-1: plan chunking adapter interfaces (D-11 can be designed now)
+
+---
+
+## Key Files to Read First
+
+| File | Why |
+|------|-----|
+| `.claude/rules/50-rag-system.md` | 4-stage retrieval stack spec — mandatory |
+| `.claude/docs/DB_SCHEMA.md` | `retrieval_chunks` schema, vector table naming |
+| `.claude/rules/30-database-postgres.md` | org_id scoping, UUID v7 |
+| `.claude/rules/70-security.md` | PII masking before any retrieval write |
+| `.claude/specs/agents/` | Builder agent (Agent 3) interface contract |
+
+---
+
+## Architecture Notes
+
+- Team 6 implements agents: **Builder (3)** and **Compressor (4)** in the 9-agent loop
+- Builder node: `async def builder_node(state: GraphState) -> GraphState`
+  - Reads: `GraphState.chunks`, writes: `GraphState.retrieved_chunks`
+- Compressor node: `async def compressor_node(state: GraphState) -> GraphState`
+  - Reads: `GraphState.retrieved_chunks`, writes: `GraphState.compressed_context`
+- Every node: must log `x_trace_id`, must mask PII before any write
+- Multi-tenancy: every vector query must include `organization_id`
+- Vector table isolation: `autorag_{pipeline_id}_{version}` — one table per pipeline version
+
+---
+
+## How to Update the Task Tracker
+
+File: `.claude/TASK_TRACKER.md`
+
+Update D-10, D-11, D-13 status as you complete each. Branch to `development` only.
+Open PRs against `development` — never against `main` or `testing`.
+
+---
+
+## Questions?
+
+Slack / WhatsApp → **Sohail Sheikh** (team lead) or **Mahesh Kumar** (coord)
+Retrieval spec → `.claude/rules/50-rag-system.md`
+Vector schema → `.claude/docs/DB_SCHEMA.md`

@@ -1,0 +1,238 @@
+# Sprint 1 Starter Kit — Team 10 (Lead: Mahesh Kumar)
+
+**Phase**: D — Sprint 1 | **Start**: IMMEDIATELY — all prerequisites DONE
+**Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
+
+---
+
+## Team Members
+
+| Name | Role | GitHub Handle |
+|------|------|---------------|
+| Mahesh Kumar | Project Lead + D-1 FastAPI shell | @mahesheuron |
+| Bhavesh Patel | Project Lead + D-4 audit_log | @bhavesh |
+
+---
+
+## Your Sprint 1 Tasks
+
+Team 10 builds the **FastAPI application shell** and the **immutable audit log** — the two foundational pieces that all other teams depend on. D-1 is the critical path dependency for Teams 6, 2, and others.
+
+**Start immediately. D-1 is blocking downstream work.**
+
+---
+
+### D-1 — FastAPI Application Shell
+
+**Branch**: `feature/fastapi-shell`
+**Owner**: Mahesh Kumar
+**Priority**: CRITICAL PATH — blocks D-7, D-10, D-15
+
+**What to build:**
+- FastAPI app with all 14 core REST endpoints stubbed (even if returning 501 initially)
+- Health check endpoints: `/health` and `/api/v1/health`
+- OpenAPI/Swagger auto-documentation at `/docs`
+- Standard response wrapper middleware
+- Request tracing middleware (`X-Trace-ID` header injection)
+- Startup validation (fail fast if required env vars missing)
+- PII masking middleware at request boundary
+
+**Acceptance criteria:**
+- [ ] App entrypoint: `autorag-server/app/main.py`
+- [ ] Config module: `autorag-server/app/config.py` — validates all required env vars at startup
+- [ ] All 14 API endpoints registered under `/api/v1/` prefix
+- [ ] `GET /health` returns `{"status": "ok", "version": "..."}` — no auth required
+- [ ] `GET /api/v1/health` returns full health with DB + Redis connectivity check
+- [ ] Every response uses standard wrapper: `{"status": str, "data": dict, "error": dict, "request_id": uuid}`
+- [ ] `X-Trace-ID` header injected on every request (generate UUID if not provided)
+- [ ] Startup fails fast if `DATABASE_URL`, `SUPABASE_URL`, `GEMINI_API_KEY` missing
+- [ ] OpenAPI schema generated at `/docs` and `/openapi.json`
+- [ ] PII masking applied before any logging of request bodies
+- [ ] Integration test: hit `/health` and `/api/v1/health` and verify response shape
+- [ ] `make lint` and `make test` pass
+
+**14 core endpoints to register** (can return 501 initially):
+```
+POST   /api/v1/pipelines
+GET    /api/v1/pipelines
+GET    /api/v1/pipelines/{id}
+DELETE /api/v1/pipelines/{id}
+POST   /api/v1/pipelines/{id}/ingest
+POST   /api/v1/pipelines/{id}/run
+GET    /api/v1/pipelines/{id}/status
+GET    /api/v1/pipelines/{id}/evaluate
+POST   /api/v1/deploy
+POST   /api/v1/deploy/rollback
+POST   /api/v1/configurator/{step}
+GET    /api/v1/jobs/{id}
+POST   /api/v1/hitl/approve
+GET    /api/v1/health
+```
+
+**Architecture rule**: Routes must be thin. Zero business logic in route handlers. Routes call services; services call repositories.
+
+---
+
+### D-4 — Immutable Audit Log (INSERT ONLY)
+
+**Branch**: `feature/immutable-audit-log`
+**Owner**: Bhavesh Patel
+**Depends on**: D-1 (app running), D-2 ✅ DONE (schema exists)
+
+**What to build:**
+- `AuditLogRepository` — INSERT only, never UPDATE or DELETE
+- `AuditLogger` service — structured event logging with `X-Trace-ID` propagation
+- 11 approved event types (locked — any new type requires Architecture Review)
+
+**Approved event types (hard-coded enum):**
+```python
+PIPELINE_CREATED = "pipeline_created"
+PIPELINE_UPDATED = "pipeline_updated"
+INGEST_STARTED = "ingest_started"
+INGEST_COMPLETED = "ingest_completed"
+EVAL_STARTED = "eval_started"
+EVAL_COMPLETED = "eval_completed"
+DEPLOY_STARTED = "deploy_started"
+DEPLOY_COMPLETED = "deploy_completed"
+ROLLBACK_TRIGGERED = "rollback_triggered"
+HITL_APPROVED = "hitl_approved"
+HITL_REJECTED = "hitl_rejected"
+```
+
+**Acceptance criteria:**
+- [ ] Repository: `autorag-server/app/repositories/audit_log_repository.py`
+- [ ] Only `INSERT` operations — no `UPDATE`, no `DELETE` methods
+- [ ] Service: `autorag-server/app/services/audit_logger.py`
+- [ ] Every audit event includes: `event_type`, `run_id`, `organization_id`, `payload` (JSONB), `trace_id`
+- [ ] `trace_id` = `X-Trace-ID` from the current request (propagated from API boundary)
+- [ ] Calling `UPDATE` or `DELETE` on `audit_log` raises `OperationForbiddenError` at application layer
+- [ ] The Supabase trigger (`trg_audit_log_block_update`, `trg_audit_log_block_delete`) also enforces this at DB layer
+- [ ] PII must never appear in `payload` — mask before writing
+- [ ] Integration test: insert a `pipeline_created` event, verify it exists, verify UPDATE raises error
+- [ ] `make lint` and `make test` pass
+
+**Why this matters**: The audit log is the forensic record for compliance, incident response, and governance. It cannot be tampered with. Dual enforcement: application layer + database trigger.
+
+---
+
+## Environment Setup
+
+**You have all keys** (leads hold the full `.env.dev`):
+
+```bash
+# All keys already in autorag-server/.env.dev
+ENVIRONMENT=dev
+SUPABASE_URL=https://uibqmwoofkviwrqjwtji.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=eyJ...
+SUPABASE_ANON_KEY=eyJ...
+SUPABASE_DB_URL=postgresql://postgres.uibqmwoofkviwrqjwtji:...
+DATABASE_URL=postgresql+asyncpg://postgres.uibqmwoofkviwrqjwtji:...?ssl=require
+GEMINI_API_KEY=euri-56bc35e96b5d5efe81c3e435549dcdc2fe2b4ec2405489c10230332854b84a35
+KIMI_API_KEY=euri-56bc35e96b5d5efe81c3e435549dcdc2fe2b4ec2405489c10230332854b84a35
+OPENAI_API_KEY=euri-56bc35e96b5d5efe81c3e435549dcdc2fe2b4ec2405489c10230332854b84a35
+LLM_BASE_URL=https://api.euron.one/api/v1/euri
+REDIS_URL=redis://localhost:6379/0
+UNIFIED_SCORE_GATE=0.70
+PII_MASKING_ENABLED=true
+```
+
+**Services to start:**
+```bash
+docker compose up -d               # PostgreSQL local mirror + Redis
+cd autorag-server && uv sync --all-groups
+cd autorag-server && uv run uvicorn app.main:app --reload --port 8000
+```
+
+**Verify startup:**
+```bash
+curl http://localhost:8000/health
+# Expected: {"status": "ok", ...}
+
+curl http://localhost:8000/docs
+# Expected: Swagger UI
+```
+
+---
+
+## Dependencies
+
+**Team 10 has no blocking dependencies. Start immediately.**
+
+| Prerequisite | Status |
+|---|---|
+| C-8 Keys distributed | ✅ DONE |
+| C-9a Backend env verified | ✅ DONE |
+| C-9b Frontend env verified | ✅ DONE |
+| D-2 DB schema bootstrap | ✅ DONE |
+
+**Teams waiting for Team 10:**
+- Team 5 D-5 (ingestion service) needs D-1 running
+- Team 6 D-10 (vector client) needs D-1 running
+- Team 2 D-15 (evaluator) needs D-1 running
+- D-7 (LangGraph orchestration) needs D-1 as base
+
+---
+
+## Day-1 Checklist
+
+- [ ] `git checkout development && git pull`
+- [ ] `cd autorag-server && uv sync --all-groups`
+- [ ] `docker compose up -d` — verify Redis + PostgreSQL start
+- [ ] `uv run uvicorn app.main:app --reload` — verify server starts on port 8000
+- [ ] Open `http://localhost:8000/docs` — verify Swagger UI loads
+- [ ] Open `http://localhost:8000/health` — verify health response
+- [ ] Read `.claude/docs/API_SPEC.md` — all 14 endpoints spec
+- [ ] Read `.claude/rules/35-api-contracts.md` — response wrapper, tracing rules
+- [ ] Read `.claude/rules/85-error-observability.md` — structured logging requirements
+- [ ] Create branch: `git checkout -b feature/fastapi-shell`
+- [ ] Start D-1 implementation — D-1 is the critical path, start today
+
+---
+
+## Key Files to Read First
+
+| File | Why |
+|------|-----|
+| `.claude/docs/API_SPEC.md` | All 14 endpoints — frozen contract |
+| `.claude/rules/35-api-contracts.md` | Response wrapper, X-Trace-ID, versioning |
+| `.claude/rules/10-backend-fastapi.md` | Thin routes, services, async-first |
+| `.claude/rules/85-error-observability.md` | Structured logging, health checks |
+| `.claude/rules/70-security.md` | PII masking, no secrets in logs |
+| `.claude/rules/30-database-postgres.md` | Audit log INSERT ONLY, UUID v7 |
+| `.claude/docs/DB_SCHEMA.md` | audit_log table schema |
+
+---
+
+## Architecture Notes
+
+- Team 10 owns the **application shell** — the base all other teams build on
+- Route → Service → Repository layer separation is non-negotiable (Rule 10)
+- `X-Trace-ID` must propagate from API → LangGraph → Audit Log (Rule 35)
+- Config validation at startup (fail fast) — never silently ignore missing vars (Rule 45)
+- `audit_log` is INSERT ONLY at both app layer (Rule 30) and DB layer (trigger from D-2)
+- No business logic in route handlers — even a simple `if/else` belongs in a service
+
+---
+
+## How to Update the Task Tracker
+
+File: `.claude/TASK_TRACKER.md`
+
+Update D-1 and D-4 status as you complete each.
+
+**When D-1 is merged to `development`**: Immediately Slack/WhatsApp Team 5, Team 6, Team 2 leads to unblock them.
+
+Branch: always `development`. PRs: against `development` only.
+
+---
+
+## D-1 → D-4 Sequence
+
+```
+D-1 FastAPI shell (Mahesh)     →  merge to development
+                                →  notify Team 5, Team 6, Team 2
+D-4 Audit log (Bhavesh)       →  can run in parallel with D-1
+                               →  merge after D-1 is in (app base must exist)
+```
+
+Both tasks can start simultaneously since D-4 only needs the SQLAlchemy base classes that will be part of D-1.
