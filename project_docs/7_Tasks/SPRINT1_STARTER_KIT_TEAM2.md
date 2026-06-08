@@ -1,6 +1,6 @@
 # Sprint 1 Starter Kit — Team 2 (Lead: Mrityunjay)
 
-**Phase**: D — Sprint 1.5 / Sprint 2 | **Start**: After D-1 through D-14 complete
+**Phase**: D — Sprint 2 / Sprint 3 | **Start**: After D-1 through D-14 complete
 **Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
 
 ---

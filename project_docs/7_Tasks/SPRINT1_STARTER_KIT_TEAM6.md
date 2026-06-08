@@ -1,6 +1,6 @@
 # Sprint 1 Starter Kit — Team 6 (Lead: Sohail Sheikh)
 
-**Phase**: D — Sprint 1.5 | **Start**: After D-1 (FastAPI shell) is DONE
+**Phase**: D — Sprint 2 | **Start**: After D-1 (FastAPI shell) is DONE
 **Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
 
 ---

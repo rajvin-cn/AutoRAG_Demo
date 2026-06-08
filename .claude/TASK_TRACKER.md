@@ -34,12 +34,17 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **E** | Integration & Testing | E-1 to E-6+ | After Phase D complete |
 | **F** | Production Readiness & Launch | F-1 to F-8+ | After Phase E complete |
 
-### Phase D Breakdown (18 Tasks x 3 Sprints)
-**Sprint 1 (starts after C-8 done, C-9 done, D-2 done)**
-- **D-1 to D-6**: Backend API + Database schemas (Teams 1, 5, 7, 10)
-- **D-7 to D-9**: LangGraph orchestration (Team 4)
-- **D-10 to D-14**: Vector DB + Retrieval (Teams 6, 8, 5)
-- **D-15 to D-18**: Evaluation stack (Teams 2, 10)
+### Sprint Schedule (5 Sprints across Phases D–F)
+
+| Sprint | Phase | Tasks | Description |
+|--------|-------|-------|-------------|
+| **Sprint 1** | D | D-1 to D-7 | Backend core + LangGraph foundation |
+| **Sprint 2** | D | D-8 to D-14 | Vector DB, retrieval, PII masking, embeddings |
+| **Sprint 3** | D | D-15 to D-18 | Evaluation stack + deploy gate |
+| **Sprint 4** | E | E-1 to E-6 | Closed-loop agents + Frontend + Integrations |
+| **Sprint 5** | F | F-1 to F-8 | Production hardening + Blue-Green + Launch |
+
+**Sprint 1 starts after**: C-8 ✅, C-9 ✅, D-2 ✅ — all gates clear
 
 ### Critical Blockers
 | Blocker | Task | Reason | Unblocks |
@@ -186,8 +191,8 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
 | D-7 | LangGraph + GraphState schema | Team 4 | Vanishree | Sprint 1 | AT RISK | feature/langgraph-runtime | SPRINT1_STARTER_KIT_TEAM5 | D-1 |
-| D-8 | PostgreSQL graph checkpointing | Team 4 | Vanishree | Sprint 1.5 | PENDING | feature/graph-checkpointing | -- | D-7 |
-| D-9 | Explicit retry graph edges | Team 4 | Vanishree | Sprint 1.5 | PENDING | feature/retry-routing | -- | D-7 |
+| D-8 | PostgreSQL graph checkpointing | Team 4 | Vanishree | Sprint 2 | PENDING | feature/graph-checkpointing | -- | D-7 |
+| D-9 | Explicit retry graph edges | Team 4 | Vanishree | Sprint 2 | PENDING | feature/retry-routing | -- | D-7 |
 
 ---
 
@@ -195,11 +200,11 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| D-10 | Supabase Vector client wrapper | Team 6 | Sohail Sheikh | Sprint 1.5 | PENDING | feature/supabase-vector-client | -- | D-1 |
-| D-11 | Chunking adapters (Semantic, Hierarchical, Late) | Team 6 + Team 8 | Sohail Sheikh + Gopinadh Bapatla | Sprint 1.5 | PENDING | feature/chunking-adapters | SPRINT1_5_STARTER_KIT_TEAM6 | D-10 |
-| D-12 | Gemini Embedding 2 batch | Team 5 | Vikash Kumar | Sprint 1.5 | PENDING | feature/gemini-embeddings | -- | D-10, D-6 |
-| D-13 | Dense + BM25 hybrid search | Team 6 | Sohail Sheikh | Sprint 2 | PENDING | feature/hybrid-search | -- | D-10 |
-| D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Sprint 2 | PENDING | feature/cohere-rerank | -- | D-10 |
+| D-10 | Supabase Vector client wrapper | Team 6 | Sohail Sheikh | Sprint 2 | PENDING | feature/supabase-vector-client | -- | D-1 |
+| D-11 | Chunking adapters (Semantic, Hierarchical, Late) | Team 6 + Team 8 | Sohail Sheikh + Gopinadh Bapatla | Sprint 2 | PENDING | feature/chunking-adapters | SPRINT1_5_STARTER_KIT_TEAM6 | D-10 |
+| D-12 | Gemini Embedding 2 batch | Team 5 | Vikash Kumar | Sprint 2 | PENDING | feature/gemini-embeddings | -- | D-10, D-6 |
+| D-13 | Dense + BM25 hybrid search | Team 6 | Sohail Sheikh | Sprint 3 | PENDING | feature/hybrid-search | -- | D-10 |
+| D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Sprint 3 | PENDING | feature/cohere-rerank | -- | D-10 |
 
 ---
 
@@ -207,26 +212,26 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| D-15 | Unified Score formula | Team 2 | Mrityunjay | Sprint 1.5 | PENDING | feature/unified-score | -- | D-1 through D-14 |
-| D-16 | RAGAS metrics (Faithfulness, Precision, Recall) | Team 2 | Mrityunjay | Sprint 1.5 | PENDING | feature/ragas-metrics | -- | D-1 through D-14 |
-| D-17 | Adversarial Q&A suite (10 questions) | Team 2 | Mrityunjay | Sprint 2 | PENDING | feature/adversarial-tests | -- | D-15 |
-| D-18 | Deploy eligibility gate (Unified Score >= 0.85) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 2 | PENDING | feature/deploy-gate | -- | D-15, D-16, D-17 |
+| D-15 | Unified Score formula | Team 2 | Mrityunjay | Sprint 2 | PENDING | feature/unified-score | -- | D-1 through D-14 |
+| D-16 | RAGAS metrics (Faithfulness, Precision, Recall) | Team 2 | Mrityunjay | Sprint 2 | PENDING | feature/ragas-metrics | -- | D-1 through D-14 |
+| D-17 | Adversarial Q&A suite (10 questions) | Team 2 | Mrityunjay | Sprint 3 | PENDING | feature/adversarial-tests | -- | D-15 |
+| D-18 | Deploy eligibility gate (Unified Score >= 0.85) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 3 | PENDING | feature/deploy-gate | -- | D-15, D-16, D-17 |
 
 ---
 
-### Phase E.1 -- Sprint 2: Retrieval Optimization + Closed-Loop Improvement (Starts after D-3 + D-7 complete)
+### Phase E.1 -- Sprint 4: Closed-Loop Agents + Integrations (Starts after D-15 + D-7 complete)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| E-1 | Diagnoser (5-type failure classification) | Team 4 | Vanishree | Sprint 2 | PENDING | feature/diagnoser-agent | -- | D-7 |
-| E-2 | Improver (variant generation) | Team 4 + Team 3 | Vanishree | Sprint 2 | PENDING | feature/improver-agent | -- | D-7 |
-| E-3 | MLflow experiment logging | Team 3 | Vansh | Sprint 2 | PENDING | feature/mlflow-telemetry | -- | E-1 |
+| E-1 | Diagnoser (5-type failure classification) | Team 4 | Vanishree | Sprint 4 | PENDING | feature/diagnoser-agent | -- | D-7 |
+| E-2 | Improver (variant generation) | Team 4 + Team 3 | Vanishree | Sprint 4 | PENDING | feature/improver-agent | -- | D-7 |
+| E-3 | MLflow experiment logging | Team 3 | Vansh | Sprint 4 | PENDING | feature/mlflow-telemetry | -- | E-1 |
 
 ---
 
-### Phase E.2 & F.1 -- Sprint 3: Frontend + Integrations + Hardening (Starts after D-15 + D-7 stabilize)
+### Phase E.2 & F.1 -- Sprint 4/5: Frontend + Integrations + Production Hardening
 
-**Coming Soon**:
+**Sprint 4 (Phase E)** and **Sprint 5 (Phase F)**:
 - **Phase E**: Next.js Dashboard, SendGrid + Twilio + Webhooks (E-4 through E-6)
 - **Phase F**: Blue-Green deployment, hardening, production readiness (F-1 through F-8)
 
