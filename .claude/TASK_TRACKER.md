@@ -91,10 +91,10 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 |---------|-----------|---------|-----------|-------|
 | **1** | Ashish Singh | Ashish Singh, Mandeep Sharma, Ganesh Sahu | AWS, Terraform, Docker, ECS Fargate, PostgreSQL, Redis, Prometheus, Grafana | B-3, B-7, C-1, C-2, C-3, C-4, C-5, D-2 |
 | **2** | Mrityunjay | Mrityunjay, Dorababu, Mandar Aarondekar | Python, RAGAS, Gemini API, LLM APIs, Langsmith | D-15, D-16, D-17, D-18 |
-| **3** | Ranjith Kumar V | Ranjith Kumar V, Vansh, Pradeep Kumar | Python, FastAPI, LangChain, LangGraph, MLflow, GitHub Actions | C-9b, E-2, E-3 |
-| **4** | Rajnish Maurya | Rajnish Maurya, Rajesh S, Vanishree | Python, LangGraph, PostgreSQL, Redis, Langsmith | D-7, D-8, D-9, E-1, E-2 |
+| **3** | Vansh | Vansh, Pradeep Kumar, Kaushlendra Kumar Gupta | Python, FastAPI, LangChain, LangGraph, MLflow, GitHub Actions | C-9b, E-2, E-3 |
+| **4** | Vanishree | Vanishree, Rajesh S | Python, LangGraph, PostgreSQL, Redis, Langsmith | D-7, D-8, D-9, E-1, E-2 |
 | **5** | Vikash Kumar | Vikash Kumar, Vishal Prasad, Ramgopal Gupta | Python, FastAPI, Supabase PostgreSQL, Supabase Storage, Gemini Embeddings | D-3, D-5, D-12 |
-| **6** | Sohail Sheikh | Sohail Sheikh, Kaushlendra Kumar Gupta, Raj K, Mayuesh | Python, Supabase Vector, pgvector, Cohere Rerank, BM25 | D-10, D-11, D-13, D-14 |
+| **6** | Sohail Sheikh | Sohail Sheikh, Raj K, Mayuesh | Python, Supabase Vector, pgvector, Cohere Rerank, BM25 | D-10, D-11, D-13, D-14 |
 | **7** | Santosh V | Santosh V, Santosh Kumar Biswal, Abhinit Binod | Python, Unstructured.io, Docling, LangChain, PII Masking | D-5, D-6 |
 | **8** | Gopinadh Bapatla | Gopinadh Bapatla, Adithya Boyapati | Python, Cohere Rerank, BGE Reranker, LangGraph, Qdrant | D-11, D-14 |
 | **9** | Saurabh Kumar | Saurabh Kumar, Manju Yadav | Next.js 14, TypeScript, React, Tailwind CSS, Shadcn/UI | E-4, E-5, E-6 |
@@ -152,7 +152,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **C-Doc-Update** | **Update project_docs to v3.0 (PRD, Architecture, HLD, LLD)** | **Team 10** | **Mahesh Kumar, Bhavesh Patel** | **--** | **DONE** | **--** | **--** | **C-1 to C-5** | **All 4 docs migrated to v3.0 markdown; project_docs/README.md updated (31-May-2026)** |
 | **C-8** | **Generate API keys + populate autorag-server/.env.dev** | **EURI Team** | **Mahesh/Bhavesh delegate** | **--** | **BLOCKED** | **--** | **--** | **--** | **DELEGATED. Unblocks C-9a, C-9b, D-2** |
 | **C-9a** | **Verify C-8 completion (API keys + DB URL)** | **Team 10** | **Bhavesh Patel** | **--** | **PENDING** | **--** | **--** | **C-8** | **Spot-check: GEMINI_API_KEY, KIMI_API_KEY, COHERE_API_KEY present; SUPABASE_DB_URL has password** |
-| **C-9b** | **Populate autorag-client/.env.dev (frontend)** | **Team 3** | **Ranjith Kumar V** | **--** | **PENDING** | **--** | **--** | **C-8, C-9a** | **Copy Supabase URL + anon key from backend .env.dev** |
+| **C-9b** | **Populate autorag-client/.env.dev (frontend)** | **Team 3** | **Vansh** | **--** | **PENDING** | **--** | **--** | **C-8, C-9a** | **Copy Supabase URL + anon key from backend .env.dev** |
 | **D-2** | **Test Alembic migrations (upgrade + downgrade)** | **Team 1** | **Ashish Singh** | **Sprint 1** | **PENDING** | **feature/alembic-bootstrap** | **SPRINT1_STARTER_KIT_TEAM1** | **C-8, C-9a** | **2x upgrade/downgrade: idempotency check. CRITICAL for Phase D** |
 | **C-Final** | **Create Sprint 1 Starter Kits (5 files)** | **Team Leads** | **Mahesh coords** | **--** | **PENDING** | **--** | **--** | **C-9a, C-9b, D-2** | **Teams 1, 2, 5, 6, 10. Parallel execution** |
 
@@ -185,9 +185,9 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| D-7 | LangGraph + GraphState schema | Team 4 | Rajnish Maurya | Sprint 1 | AT RISK | feature/langgraph-runtime | SPRINT1_STARTER_KIT_TEAM5 | D-1 |
-| D-8 | PostgreSQL graph checkpointing | Team 4 | Rajnish Maurya | Sprint 1.5 | PENDING | feature/graph-checkpointing | -- | D-7 |
-| D-9 | Explicit retry graph edges | Team 4 | Rajnish Maurya | Sprint 1.5 | PENDING | feature/retry-routing | -- | D-7 |
+| D-7 | LangGraph + GraphState schema | Team 4 | Vanishree | Sprint 1 | AT RISK | feature/langgraph-runtime | SPRINT1_STARTER_KIT_TEAM5 | D-1 |
+| D-8 | PostgreSQL graph checkpointing | Team 4 | Vanishree | Sprint 1.5 | PENDING | feature/graph-checkpointing | -- | D-7 |
+| D-9 | Explicit retry graph edges | Team 4 | Vanishree | Sprint 1.5 | PENDING | feature/retry-routing | -- | D-7 |
 
 ---
 
@@ -218,9 +218,9 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| E-1 | Diagnoser (5-type failure classification) | Team 4 | Rajnish Maurya | Sprint 2 | PENDING | feature/diagnoser-agent | -- | D-7 |
-| E-2 | Improver (variant generation) | Team 4 + Team 3 | Rajnish Maurya | Sprint 2 | PENDING | feature/improver-agent | -- | D-7 |
-| E-3 | MLflow experiment logging | Team 3 | Ranjith Kumar V | Sprint 2 | PENDING | feature/mlflow-telemetry | -- | E-1 |
+| E-1 | Diagnoser (5-type failure classification) | Team 4 | Vanishree | Sprint 2 | PENDING | feature/diagnoser-agent | -- | D-7 |
+| E-2 | Improver (variant generation) | Team 4 + Team 3 | Vanishree | Sprint 2 | PENDING | feature/improver-agent | -- | D-7 |
+| E-3 | MLflow experiment logging | Team 3 | Vansh | Sprint 2 | PENDING | feature/mlflow-telemetry | -- | E-1 |
 
 ---
 
@@ -254,7 +254,7 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 |------|------|-------|--------|
 | 1 | C-8: Generate GEMINI_API_KEY, KIMI_API_KEY, COHERE_API_KEY + populate `.env.dev` | EURI Team / Mahesh / Bhavesh | BLOCKED |
 | 2 | C-9a: Verify API keys + Supabase DB URL filled | Bhavesh Patel | PENDING C-8 |
-| 3 | C-9b: Populate `autorag-client/.env.dev` | Ranjith Kumar V (Team 3) | PENDING C-8, C-9a |
+| 3 | C-9b: Populate `autorag-client/.env.dev` | Vansh (Team 3) | PENDING C-8, C-9a |
 | 3 | D-2: Alembic migrations bootstrap (upgrade + downgrade test) | Ashish Singh (Team 1) | PENDING C-8, C-9a |
 | 4 | C-Final: Create Sprint 1 Starter Kits for Teams 1, 2, 5, 6, 10 | All leads (Mahesh coords) | PENDING C-9a + C-9b + D-2 |
 | 5 | Phase D Kickoff -- distribute kits, begin D-1 through D-18 | Mahesh + Bhavesh | PENDING C-Final |
