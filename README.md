@@ -16,16 +16,23 @@
 
 ## 📋 Table of Contents
 
+**🚀 New here? Start with the [Quick Start](#-quick-start-for-new-developers) section.**
+
+### Understanding the Project
 1. [What Is This Project?](#1-what-is-this-project)
 2. [System Workflow — At a Glance](#2-system-workflow--at-a-glance)
-3. [Team Responsibilities](#3-team-responsibilities)
+3. [Team Responsibilities & Phases](#3-team-responsibilities)
 4. [How It Works — The 9-Agent Loop](#4-how-it-works--the-9-agent-loop)
 5. [Technology Stack](#5-technology-stack)
 6. [Folder Structure — Where Everything Lives](#6-folder-structure--where-everything-lives)
+
+### ✅ Setup & Run (Do These In Order)
 7. [Before You Start — What You Need](#7-before-you-start--what-you-need)
 8. [Step-by-Step Setup Guide](#8-step-by-step-setup-guide)
-9. [Starting the Project](#9-starting-the-project)
+9. [Start the Project](#9-starting-the-project)
 10. [Verify Everything Is Working](#10-verify-everything-is-working)
+
+### 📖 Reference (Read When Needed)
 11. [Daily Developer Commands](#11-daily-developer-commands)
 12. [API Endpoints — The 14 URLs](#12-api-endpoints--the-14-urls)
 13. [Deployment & Quality Gates](#13-deployment--quality-gates)
@@ -34,6 +41,9 @@
 16. [What Runs Automatically](#16-what-runs-automatically)
 17. [Key Project Files & Governance](#17-key-project-files--governance)
 18. [Troubleshooting Common Problems](#18-troubleshooting-common-problems)
+19. [Getting Help](#-getting-help)
+20. [Infrastructure Status](#️-infrastructure-status)
+21. [Quick Navigation to Related Docs](#-quick-navigation-to-related-docs)
 
 ---
 
@@ -145,7 +155,7 @@ User uploads documents
 | ⬛ **Team 1** | Ashish Singh | 3 | AWS cloud setup — network, containers, security, Redis queue |
 | 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests |
 | 🔵 **Team 3** | Ranjith Kumar V | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) |
-| 🔵 **Team 4** | Rajnish Maurya | 3 | LangGraph flowchart that controls all 9 agents and saves their progress |
+| 🔵 **Team 4** | Vanishree | 3 | LangGraph flowchart that controls all 9 agents and saves their progress |
 | 🔵 **Team 5** | Vikash Kumar | 3 | Document uploader + Builder agent (indexes docs so they can be searched) |
 | 🔵 **Team 6** | Sohail Sheikh | 4 | Vector search tables + hybrid search pipeline (finds the right document chunks) |
 | 🔵 **Team 7** | Santosh V | 3 | PII detector & masker + document parser (PDF, Word, HTML) |
@@ -154,7 +164,7 @@ User uploads documents
 
 ---
 
-### Execution Phases
+## 3b. Execution Phases — How the Project Runs
 
 The project is structured in **6 phases** (A–F) executed sequentially:
 
@@ -617,9 +627,12 @@ TWILIO_FROM_NUMBER=
 
 ### Step 8 — Start Everything with Docker
 
-This **one command** starts all 7 services:
+> 🌍 **IMPORTANT:** Run all `docker compose` commands from the **PROJECT ROOT** (`PROJECT-6-AutoRAG-Architect/`), NOT from inside `autorag-server/` or `autorag-client/`.
+
+**First run** (builds images — takes 2–3 minutes):
 
 ```bash
+# 📍 PROJECT ROOT
 docker compose up --build
 ```
 
@@ -633,43 +646,13 @@ On first run, Docker will:
 7. Start Grafana (dashboards, on port 3001)
 8. Automatically apply all database migrations
 
-> 💡 **First run takes 2–3 minutes** to build the images. Subsequent runs are instant.
-> 
-> On subsequent starts, you can omit `--build`:
-> ```bash
-> docker compose up
-> ```
-
-You should see output ending with:
-
-```
-autorag-server    | INFO:     Uvicorn running on http://127.0.0.1:8000
-autorag-client    | ▲ Next.js 14.x.x
-autorag-client    | ✓ Ready in 2.1s
-```
-
-> ⚠️ If you see "Cannot connect to the Docker daemon", open **Docker Desktop** on your machine first, wait for it to fully start, then retry the command above.
-
-[↑ Back to Table of Contents](#-table-of-contents)
-
----
-
-## 9. Starting the Project
-
-> ✅ This is **Step 9** — only run this after completing Steps 1–8.
-
-Everything starts with **one command from the PROJECT ROOT**. That's it.
-
-> 🌍 **IMPORTANT:** All `docker compose` commands below must be run from the **PROJECT ROOT** where `docker-compose.yml` is located, NOT from inside `autorag-server/` or `autorag-client/` subdirectories.
+**Subsequent runs** (images already built — instant):
 
 ```bash
-# 📍 PROJECT ROOT (where docker-compose.yml is)
 docker compose up
 ```
 
-> Already running? Stop with `CTRL+C`, then run the command again.
-
-You'll see:
+You should see all 7 services start:
 
 ```
 autorag-server    | INFO:     Uvicorn running on http://127.0.0.1:8000
@@ -681,29 +664,30 @@ prometheus        | level=info msg="Listening on" address=:9090
 grafana           | t=2026-05-29 msg="Server started"
 ```
 
-**All 7 services are now running in your terminal.**
+> ⚠️ If you see "Cannot connect to the Docker daemon", open **Docker Desktop** first, wait for it to show "Engine running", then retry.
 
-### Want to run in the background?
+**Run in the background** (releases your terminal):
 
 ```bash
 docker compose up -d
-```
-
-Then check status anytime:
-
-```bash
-docker compose ps              # See what's running
+docker compose ps              # Check what's running
 docker compose logs -f         # Watch live logs
-docker compose logs -f autorag-server  # Watch just the backend
-docker compose logs -f autorag-client  # Watch just the frontend
 ```
 
-### To stop everything:
+**Stop everything:**
 
 ```bash
 docker compose down            # Stop all services
-docker compose down -v         # Stop + remove volumes (clean slate, deletes local DB data)
+docker compose down -v         # Stop + delete local database (clean slate)
 ```
+
+[↑ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 9. Starting the Project
+
+> ✅ **Step 9 is complete** — Section 8 Step 8 above starts the project. Once `docker compose up` is running, proceed directly to [Section 10: Verify Everything Is Working](#10-verify-everything-is-working).
 
 ---
 
@@ -864,6 +848,22 @@ git push origin feature/your-feature-name
 
 [↑ Back to Table of Contents](#-table-of-contents)
 
+---
+
+> ### ✅ Step 10 — Now What?
+>
+> **You have completed the full setup sequence.** All 7 services are running.
+>
+> **Your next step:** Open [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md) → find your team → pick your assigned task → start coding.
+>
+> The sections below (11–18) are **reference material** — open them when you need them, not all at once.
+
+---
+
+---
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!-- REFERENCE SECTIONS — Read on demand, not in sequence                  -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
 ---
 
 ## 12. API Endpoints — The 14 URLs
