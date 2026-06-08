@@ -141,6 +141,8 @@ User uploads documents
 > - 🟢 **Score ≥ 0.85** — Good enough: Deployer automatically pushes to AWS ECS Fargate using Blue/Green deployment
 > - ⏪ **Auto-Rollback** — After going live, if errors spike > 1%, latency > 3s, or score drops > 0.10 — previous version is instantly restored
 
+[↑ Back to Table of Contents](#-table-of-contents)
+
 ---
 
 ## 3. Team Responsibilities
@@ -162,6 +164,8 @@ User uploads documents
 | 🔵 **Team 8** | Gopinadh Bapatla | 2 | Document splitter + Cohere reranker + Compressor agent |
 | 🟢 **Team 9** | Saurabh Kumar | 2 | Web dashboard, setup wizard, live agent progress charts |
 
+[↑ Back to Table of Contents](#-table-of-contents)
+
 ---
 
 ## 3b. Execution Phases — How the Project Runs
@@ -178,6 +182,8 @@ The project is structured in **6 phases** (A–F) executed sequentially:
 | **Phase F** | Production Readiness & Launch | ECS Fargate deployment, blue/green strategy, monitoring/alerts, go-live checklist | ⏳ After Phase E |
 
 > 💡 **Sequential execution with parallel team work:** Each phase gates the next. Within a phase, all 10 teams work in parallel on their components. See [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) for detailed task breakdown and team assignments.
+
+[↑ Back to Table of Contents](#-table-of-contents)
 
 ---
 
@@ -454,6 +460,8 @@ Start with any README and use the cross-links to navigate between:
 
 > 💡 **Phase Structure**: Phase A-B are ✅ complete (architecture + governance). Phase C is 🟡 in progress (platform setup). Phase D-F (implementation through launch) are queued. Your task number tells you which phase you're in.
 
+[↑ Back to Table of Contents](#-table-of-contents)
+
 ---
 
 ## 7. Before You Start — What You Need
@@ -688,6 +696,8 @@ docker compose down -v         # Stop + delete local database (clean slate)
 ## 9. Starting the Project
 
 > ✅ **Step 9 is complete** — Section 8 Step 8 above starts the project. Once `docker compose up` is running, proceed directly to [Section 10: Verify Everything Is Working](#10-verify-everything-is-working).
+
+[↑ Back to Table of Contents](#-table-of-contents)
 
 ---
 
@@ -1389,8 +1399,10 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 | **Engineering rules** | [.claude/rules/](.claude/rules/) | 17 numbered coding standards (read by AI agents) |
 | **Institutional knowledge** | [.claude/MEMORY.md](.claude/MEMORY.md) | Team learnings, anti-patterns, operational decisions |
 
+[↑ Back to Table of Contents](#-table-of-contents)
+
 ---
 
 *This README is the first file any new team member reads. It is kept up to date with every project change.*
 *For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md). For active contributors see [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md).*
-*Last updated: 05-Jun-2026*
+*Last updated: 08-Jun-2026*
