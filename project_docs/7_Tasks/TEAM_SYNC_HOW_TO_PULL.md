@@ -72,11 +72,16 @@ Each kit contains:
 
 | Team | Status | Action |
 |------|--------|--------|
-| **Team 10** | No blockers | Start D-1 (`feature/fastapi-shell`) **today** |
+| **Team 10** | No blockers | Start D-1 (`feature/fastapi-shell`) **today** — critical path |
+| **Team 4** | Waiting for D-1 | Read kit, design GraphState interfaces — start D-7 the moment D-1 merges |
 | **Team 5** | No blockers | Start D-3 (`feature/backend-core-schema`) |
-| **Team 1** | No blockers | Verify D-2 in Supabase dashboard (Tables tab) |
-| **Team 6** | Waiting for D-1 | Read starter kit, design D-10 interfaces while waiting |
-| **Team 2** | Waiting for D-1–D-14 | Read starter kit, set up dev environment |
+| **Team 7** | Waiting for D-3 | Read kit, design parser + PII masker interfaces — start D-5/D-6 when D-3 merges |
+| **Team 1** | No blockers | Verify D-2 schema in Supabase dashboard (Tables tab) |
+| **Team 6** | Waiting for D-1 | Read kit, design D-10 vector client interfaces while waiting |
+| **Team 8** | Waiting for D-10 | Read kit, design chunking + reranker interfaces — starts Sprint 2 |
+| **Team 3** | Complete C-9b | Populate `autorag-client/.env.dev`, verify dashboard loads at `localhost:3000` |
+| **Team 9** | No blockers | Scaffold Next.js structure + build reusable components (`feature/nextjs-scaffold`) |
+| **Team 2** | Waiting for D-1–D-14 | Read kit, set up dev environment — implements Sprint 3 |
 
 ---
 
@@ -86,4 +91,4 @@ Each kit contains:
 - Env keys → Get `autorag-server/.env.dev` from **Mahesh / Bhavesh** directly
 - Spec questions → Read `.claude/rules/` and `.claude/specs/` first, then ask
 
-> **Team 10 note**: D-1 FastAPI shell is the critical path. Every other team is waiting on it. Start immediately.
+> **Team 10 note**: D-1 FastAPI shell is the critical path. Teams 4, 6, 7 are all waiting on it. Start immediately.
