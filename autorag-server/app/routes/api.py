@@ -1,19 +1,79 @@
 """Central API router aggregation."""
 
-from fastapi import APIRouter
+from typing import Any
 
+from fastapi import APIRouter, Depends
+
+from app.core.dependencies import get_trace_id
 from app.routes import (
+    approve,
     audit_log,
     configurator,
     deploy,
     evaluate,
     experiments,
     ingest,
+    jobs,
     pipelines,
     query,
 )
 
 api_router = APIRouter()
+
+
+# ─────────────────────────────────────────────────────────────
+# /api/v1/health — deep health with dependency probes
+# ─────────────────────────────────────────────────────────────
+
+@api_router.get("/health", tags=["Operational"], summary="Deep health check")
+async def api_health(trace_id: str = Depends(get_trace_id)) -> dict[str, Any]:
+    """
+    Deep health check — probes DB and Redis connectivity.
+    Returns 200 when all critical dependencies are reachable.
+    Returns 503 when any dependency is unavailable.
+    """
+    import asyncio
+
+    from fastapi.responses import JSONResponse
+
+    from app.core.config import settings
+
+    checks: dict[str, str] = {}
+
+    # DB probe
+    try:
+        from app.db.session import async_session_factory
+        async with async_session_factory() as session:
+            await session.execute(__import__("sqlalchemy").text("SELECT 1"))
+        checks["database"] = "ok"
+    except Exception:
+        checks["database"] = "unreachable"
+
+    # Redis probe
+    try:
+        import redis.asyncio as aioredis
+        r = aioredis.from_url(settings.redis_url, socket_connect_timeout=2)
+        await r.ping()
+        await r.aclose()
+        checks["redis"] = "ok"
+    except Exception:
+        checks["redis"] = "unreachable"
+
+    all_ok = all(v == "ok" for v in checks.values())
+    status_code = 200 if all_ok else 503
+
+    body = {
+        "status": "ok" if all_ok else "degraded",
+        "data": {
+            "service": "autorag-server",
+            "version": settings.app_version,
+            "environment": settings.environment,
+            "checks": checks,
+        },
+        "error": None,
+        "request_id": trace_id,
+    }
+    return JSONResponse(content=body, status_code=status_code)
 
 # ─────────────────────────────────────────────────────────────
 # Core Platform Routes
@@ -73,4 +133,16 @@ api_router.include_router(
     deploy.router,
     prefix="/deploy",
     tags=["Deployment"],
+)
+
+api_router.include_router(
+    jobs.router,
+    prefix="/jobs",
+    tags=["Jobs"],
+)
+
+api_router.include_router(
+    approve.router,
+    prefix="/hitl/approve",
+    tags=["HITL"],
 )

@@ -9,7 +9,9 @@ Production:
     uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4
 """
 
+from contextlib import asynccontextmanager
 from typing import Any
+import uuid
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,6 +21,27 @@ from pydantic import BaseModel
 
 from app.core.config import settings
 from app.routes.api import api_router
+
+
+# ─────────────────────────────────────────────────────────────
+# Startup Validation — fail fast on missing critical config
+# ─────────────────────────────────────────────────────────────
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    _required = {
+        "DATABASE_URL": settings.database_url,
+        "SUPABASE_URL": settings.supabase_url,
+        "GEMINI_API_KEY": settings.gemini_api_key,
+    }
+    missing = [k for k, v in _required.items() if not v]
+    if missing and settings.environment != "local":
+        raise RuntimeError(
+            f"Missing required env vars: {', '.join(missing)}. "
+            "Set them in .env or AWS Secrets Manager before starting."
+        )
+    yield
+
 
 # ─────────────────────────────────────────────────────────────
 # FastAPI Application
@@ -33,6 +56,7 @@ app = FastAPI(
     version=settings.app_version,
     docs_url="/docs",
     redoc_url="/redoc",
+    lifespan=lifespan,
 )
 
 # ─────────────────────────────────────────────────────────────
@@ -47,6 +71,18 @@ app.add_middleware(
     allow_headers=["*"],
     expose_headers=["X-Trace-ID", "X-Request-ID"],
 )
+
+# ─────────────────────────────────────────────────────────────
+# X-Trace-ID Middleware — echo or generate on every response
+# ─────────────────────────────────────────────────────────────
+
+@app.middleware("http")
+async def trace_id_middleware(request: Request, call_next):
+    trace_id = request.headers.get("X-Trace-ID") or str(uuid.uuid4())
+    response = await call_next(request)
+    response.headers["X-Trace-ID"] = trace_id
+    return response
+
 
 # ─────────────────────────────────────────────────────────────
 # Central API Router

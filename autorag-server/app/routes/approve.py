@@ -2,7 +2,7 @@
 from fastapi import APIRouter, Depends
 from app.core.dependencies import get_trace_id
 
-router = APIRouter(prefix="/api/v1/approve", tags=["HITL"])
+router = APIRouter(tags=["HITL"])
 
 
 @router.post("")
