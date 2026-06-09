@@ -39,8 +39,8 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | Sprint | Phase | Tasks | Description |
 |--------|-------|-------|-------------|
 | **Sprint 1** | D | D-1 to D-7 | Backend core + LangGraph foundation |
-| **Sprint 2** | D | D-8 to D-14 | Vector DB, retrieval, PII masking, embeddings |
-| **Sprint 3** | D | D-15 to D-18 | Evaluation stack + deploy gate |
+| **Sprint 2** | D | D-8 to D-12 | Vector DB, chunking adapters, embeddings |
+| **Sprint 3** | D | D-13 to D-18 | Hybrid search + reranking + evaluation stack + deploy gate |
 | **Sprint 4** | E | E-1 to E-6 | Closed-loop agents + Frontend + Integrations |
 | **Sprint 5** | F | F-1 to F-8 | Production hardening + Blue-Green + Launch |
 
@@ -203,8 +203,8 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | D-10 | Supabase Vector client wrapper | Team 6 | Sohail Sheikh | Sprint 2 | PENDING | feature/supabase-vector-client | -- | D-1 |
 | D-11 | Chunking adapters (Semantic, Hierarchical, Late) | Team 6 + Team 8 | Sohail Sheikh + Gopinadh Bapatla | Sprint 2 | PENDING | feature/chunking-adapters | SPRINT1_STARTER_KIT_TEAM6 | D-10 |
 | D-12 | Gemini Embedding 2 batch | Team 5 | Vikash Kumar | Sprint 2 | PENDING | feature/gemini-embeddings | -- | D-10, D-6 |
-| D-13 | Dense + BM25 hybrid search | Team 6 | Sohail Sheikh | Sprint 2 | PENDING | feature/hybrid-search | -- | D-10 |
-| D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Sprint 2 | PENDING | feature/cohere-rerank | -- | D-10 |
+| D-13 | Dense + BM25 hybrid search | Team 6 | Sohail Sheikh | Sprint 3 | PENDING | feature/hybrid-search | -- | D-10 |
+| D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Sprint 3 | PENDING | feature/cohere-rerank | -- | D-10 |
 
 ---
 
