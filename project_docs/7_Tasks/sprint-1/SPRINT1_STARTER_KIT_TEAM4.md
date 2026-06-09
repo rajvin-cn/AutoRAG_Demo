@@ -200,6 +200,59 @@ cd autorag-server && uv run uvicorn app.main:app --reload
 
 ---
 
+## 🚨 MANDATORY — Before You Raise a PR
+
+> ⚠️ **CI will automatically block your merge if any of these fail.**
+> Run every step locally BEFORE raising a PR. No exceptions.
+
+---
+
+### ✅ Step 1 — Lint Check
+```bash
+cd autorag-server
+uv run ruff check app
+```
+🟢 **Expected:** `All checks passed!`
+🔴 **If it fails:** Fix every ruff error before continuing. Do not suppress errors without understanding them.
+
+---
+
+### ✅ Step 2 — Run All Tests
+```bash
+uv run pytest tests/ -q
+```
+🟢 **Expected:** `X passed, 0 failed`
+🔴 **If any test fails:** Fix your code. Do NOT raise a PR with failing tests.
+
+---
+
+### ✅ Step 3 — Type Check
+```bash
+uv run mypy app
+```
+🟢 **Expected:** `Success: no issues found`
+🔴 **If it fails:** Add proper type annotations. Mypy errors = CI errors.
+
+---
+
+### ✅ Step 4 — Branch Rule *(non-negotiable)*
+
+| ✅ DO | ❌ NEVER |
+|---|---|
+| PR → `development` branch | PR → `main` |
+| Branch name: `feature/your-task` | PR → `testing` |
+| One task per branch | Mix multiple tasks in one branch |
+
+---
+
+### 🏁 One-Line Final Check
+```bash
+cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
+```
+> 💡 **If CI turns 🔴 red after your PR** — do NOT ask leads to merge. Fix the issue, push to the same branch, CI re-runs automatically.
+
+---
+
 ## How to Update the Task Tracker
 
 File: `.claude/TASK_TRACKER.md`
