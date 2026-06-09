@@ -1,6 +1,6 @@
 # Sprint 1 Starter Kit — Team 4 (Lead: Vanishree)
 
-**Phase**: D — Sprint 1 | **Start**: After D-1 (FastAPI shell) is DONE
+**Phase**: D — Sprint 1 | **Start**: D-1 ✅ DONE — START NOW
 **Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
 **Live Dashboard**: [autorag-task-tracker.html](../autorag-task-tracker.html) | **Execution Board**: [.claude/TASK_TRACKER.md](../../../.claude/TASK_TRACKER.md) | **Hub**: [7_Tasks/README.md](../README.md)
 
@@ -21,7 +21,7 @@
 2. **Set up dev environment** — `cd autorag-server && uv sync --all-groups` + `docker compose up -d`
 3. **Read the frozen GraphState contract** — `.claude/docs/GRAPH_STATE.md` (32-field ownership registry — mandatory before writing any code)
 4. **Read orchestration rules** — `.claude/rules/60-agents.md` + `.claude/rules/graph-state-governance.md`
-5. **Wait for D-1 then start D-7 immediately** — D-7 is the most critical Sprint 1 task; every other agent team is blocked on it
+5. ✅ **D-1 is DONE — start D-7 immediately** — `feature/fastapi-shell` merged 09-Jun-2026; D-7 is now the highest priority task on the board
 
 ---
 

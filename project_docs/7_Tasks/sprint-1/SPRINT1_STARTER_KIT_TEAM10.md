@@ -18,10 +18,9 @@
 ## What to Do Right Now
 
 1. **Pull latest** — `git checkout development && git pull origin development`
-2. **Start D-1 immediately** — create branch `feature/fastapi-shell` today; this is the critical path blocking Teams 4, 6, 7
-3. **Set up dev environment** — `cd autorag-server && uv sync --all-groups` + `docker compose up -d`
-4. **Read API spec** — `.claude/docs/API_SPEC.md` — all 14 endpoints must be stubbed in D-1
-5. **D-4 follows D-1** — once FastAPI shell is merged, start `feature/immutable-audit-log` immediately
+2. ✅ **D-1 DONE** — `feature/fastapi-shell` merged to `development` (09-Jun-2026). Teams 4, 6, 7 are unblocked.
+3. **Start D-4 now** — create branch `feature/immutable-audit-log`; D-2 schema is done, D-1 app is running
+4. **D-18 follows D-15** — deploy eligibility gate; starts after Team 2 finishes Unified Score
 
 ---
 

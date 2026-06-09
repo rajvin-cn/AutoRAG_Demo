@@ -378,7 +378,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="kpi-card blue">
       <div class="kpi-label">Current Phase</div>
       <div class="kpi-value blue" style="font-size:18px;letter-spacing:0;">Phase D</div>
-      <div class="kpi-sub">Sprint 1 Active — D-1 starts now</div>
+      <div class="kpi-sub">Sprint 1 Active — D-1 ✅ DONE</div>
     </div>
     <div class="kpi-card slate">
       <div class="kpi-label">Total Tasks</div>
@@ -387,13 +387,13 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     </div>
     <div class="kpi-card green">
       <div class="kpi-label">Completed</div>
-      <div class="kpi-value green">26</div>
+      <div class="kpi-value green">27</div>
       <div class="kpi-sub">46% of total</div>
     </div>
     <div class="kpi-card blue">
       <div class="kpi-label">In Progress</div>
       <div class="kpi-value blue">2</div>
-      <div class="kpi-sub">D-1 active</div>
+      <div class="kpi-sub">D-4 active</div>
     </div>
     <div class="kpi-card green">
       <div class="kpi-label">Blockers</div>
@@ -646,7 +646,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="team-card">
       <div class="team-dot dot-green"></div>
       <div class="team-info"><div class="t-name">Team 10 — Platform</div><div class="t-lead">Mahesh Kumar</div></div>
-      <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-1 / D-4 NOW</div></div>
+      <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-4 NOW</div></div>
     </div>
   </div>
 
@@ -668,7 +668,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
       <div class="sprint-header">🏗️ Sprint 1 — NOW</div>
       <div class="sprint-desc">Core infrastructure</div>
       <div class="sprint-tasks">
-        <div class="sprint-task"><span class="sprint-task-id s1-id">D-1</span> FastAPI shell</div>
+        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">D-1</span> FastAPI shell ✅</div>
         <div class="sprint-task"><span class="sprint-task-id s1-id">D-3</span> Core SQL tables</div>
         <div class="sprint-task"><span class="sprint-task-id s1-id">D-4</span> Audit log</div>
         <div class="sprint-task"><span class="sprint-task-id s1-id">D-5</span> Document parser</div>
@@ -753,7 +753,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <div class="risk-row warn">
           <div class="risk-icon">🟠</div>
           <div class="risk-id warn">D-7</div>
-          <div class="risk-name">LangGraph GraphState — AT RISK<br/><span style="font-size:11px;color:#334155;font-weight:600">Blocks D-8, D-9, E-1, E-2</span></div>
+          <div class="risk-name">LangGraph GraphState — UNBLOCKED (D-1 ✅ DONE)<br/><span style="font-size:11px;color:#334155;font-weight:600">Blocks D-8, D-9, E-1, E-2 — Start now</span></div>
           <div class="risk-badge badge-high">HIGH</div>
         </div>
         <div class="risk-row warn">
@@ -825,7 +825,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
 
           <!-- Chain A: D-1 → D-7 branch + D-10 branch -->
           <div style="display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-            <div class="df-box blue"><span class="df-id">D-1</span><span class="df-lbl">FastAPI</span></div>
+            <div class="df-box green"><span class="df-id">D-1</span><span class="df-lbl">FastAPI ✅</span></div>
             <div class="df-arr">→</div>
             <div style="display:flex;flex-direction:column;gap:8px;">
               <!-- D-7 branch -->
@@ -996,13 +996,13 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="phase-body">
       <div class="phase-note"><strong>✅ Gate 5/5 Clear — Phase C COMPLETE:</strong> C-8 + C-9a + C-9b + D-2 + C-Final ALL DONE. Phase D ACTIVE.</div>
       <table class="task-table"><thead><tr><th>ID</th><th>Description</th><th>Branch</th><th>Lead</th><th>Team</th><th>Depends On</th><th>Status</th></tr></thead><tbody>
-        <tr><td class="t-id">D-1</td><td class="t-name">FastAPI shell, health check, OpenAPI</td><td class="t-branch">feature/fastapi-shell</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">D-1</td><td class="t-name">FastAPI shell, health check, OpenAPI</td><td class="t-branch">feature/fastapi-shell</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-2</td><td class="t-name">Alembic migrations bootstrap</td><td class="t-branch">feature/alembic-bootstrap</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-3</td><td class="t-name">Core SQL tables (pipelines, runs, evals, deploys)</td><td class="t-branch">feature/backend-core-schema</td><td class="t-lead">Vikash Kumar</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-4</td><td class="t-name">audit_log table (INSERT ONLY)</td><td class="t-branch">feature/immutable-audit-log</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-5</td><td class="t-name">Document parser + Supabase Storage</td><td class="t-branch">feature/ingest-document-parser</td><td class="t-lead">Vikash Kumar + Santosh V</td><td class="t-team">Team 5 + 7</td><td><div class="deps"><span class="dep-tag">D-3</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-6</td><td class="t-name">Custom PII Detection &amp; Masking</td><td class="t-branch">feature/ingest-pii-masking</td><td class="t-lead">Santosh V</td><td class="t-team">Team 7</td><td><div class="deps"><span class="dep-tag">D-5</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr class="tr-atrisk"><td class="t-id">D-7</td><td class="t-name">LangGraph + GraphState schema</td><td class="t-branch">feature/langgraph-runtime</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-atrisk">AT RISK</span></td></tr>
+        <tr><td class="t-id">D-7</td><td class="t-name">LangGraph + GraphState schema</td><td class="t-branch">feature/langgraph-runtime</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-1 ✅</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-8</td><td class="t-name">PostgreSQL graph checkpointing</td><td class="t-branch">feature/graph-checkpointing</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-9</td><td class="t-name">Explicit retry graph edges</td><td class="t-branch">feature/retry-routing</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-10</td><td class="t-name">Supabase Vector client wrapper</td><td class="t-branch">feature/supabase-vector-client</td><td class="t-lead">Sohail Sheikh</td><td class="t-team">Team 6</td><td><div class="deps"><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
@@ -1072,10 +1072,10 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td><strong>A</strong></td><td>Architecture &amp; Design</td><td>6</td><td>6</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td><strong>B</strong></td><td>Foundation &amp; Governance</td><td>7</td><td>7</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td><strong>C</strong></td><td>Platform Setup</td><td>12</td><td>12</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td><strong>D</strong></td><td>Core Implementation</td><td>18</td><td>1</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="5"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
+        <tr><td><strong>D</strong></td><td>Core Implementation</td><td>18</td><td>2</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="11"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
         <tr><td><strong>E</strong></td><td>Integration &amp; Testing</td><td>6</td><td>0</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="5"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
         <tr><td><strong>F</strong></td><td>Production Launch</td><td>~8</td><td>0</td><td><div class="mini-track"><div class="mini-fill mini-idle" data-pct="0"></div></div></td><td><span class="badge badge-notstarted">NOT STARTED</span></td></tr>
-        <tr><td><strong>Total</strong></td><td></td><td><strong>~50</strong></td><td><strong>26</strong></td><td><div class="mini-track" style="min-width:120px"><div class="mini-fill mini-done" data-pct="50"></div></div></td><td><strong style="color:var(--blue)">~60% complete</strong></td></tr>
+        <tr><td><strong>Total</strong></td><td></td><td><strong>~50</strong></td><td><strong>27</strong></td><td><div class="mini-track" style="min-width:120px"><div class="mini-fill mini-done" data-pct="50"></div></div></td><td><strong style="color:var(--blue)">~60% complete</strong></td></tr>
       </tbody>
     </table>
   </div>
