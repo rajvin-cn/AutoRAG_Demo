@@ -27,7 +27,7 @@
 
 ## Your Sprint 1 Tasks
 
-Team 9's implementation tasks are in **Sprint 4** (E-4, E-5, E-6 — Next.js Dashboard and HITL UI). During Sprint 1, your job is to:
+Team 9's implementation tasks are in **Sprint 4** (E-4, E-5, E-6 — Next.js Dashboard, Configurator wizard, and real-time charts). During Sprint 1, your job is to:
 
 1. Set up the frontend development environment fully
 2. Scaffold the Next.js project structure and design system
@@ -100,9 +100,9 @@ autorag-client/
 
 | Task | Branch | Description | Depends on |
 |------|--------|-------------|------------|
-| E-4 | `feature/nextjs-dashboard` | Full dashboard with real API data | D-1, D-15 |
-| E-5 | `feature/notifications` | SendGrid + Twilio integration display | D-1 |
-| E-6 | `feature/hitl-ui` | HITL approval workflow + webhooks | E-4, E-5 |
+| E-4 | `feature/nextjs-dashboard` | Full Next.js 14 dashboard with real API data (pipelines, metrics, HITL) | D-1, D-15 |
+| E-5 | `feature/configurator-wizard` | 6-step pipeline configurator wizard (`/configurator` route) | D-1 |
+| E-6 | `feature/realtime-charts` | Real-time agent progress charts (LangGraph node status, score trends) | E-4 |
 
 Also owns **F-7** (Sprint 5): End-to-end smoke tests via Playwright (all 14 endpoints).
 

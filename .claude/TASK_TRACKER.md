@@ -83,8 +83,8 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **B** | Foundation & Governance | DONE | 100% | -- |
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
 | **D** | Core Implementation | IN PROGRESS | 6% (1/18 done) | D-1 critical path — starts now |
-| **E** | Integration & Testing | IN PROGRESS | 0% | Awaits Phase D completion |
-| **F** | Production Readiness & Launch | IN PROGRESS | 0% | Awaits Phase E completion |
+| **E** | Integration & Testing | QUEUED | 0% (0/6 done) | Awaits Phase D completion |
+| **F** | Production Readiness & Launch | NOT STARTED | 0% (0/8 done) | Awaits Phase E completion |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
 
@@ -178,7 +178,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
 | D-1 | FastAPI shell, health check, OpenAPI | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | PENDING | feature/fastapi-shell | SPRINT1_STARTER_KIT_TEAM10 | C-8, C-9 |
-| D-2 | Alembic migrations bootstrap | Team 1 | Ashish Singh | Sprint 1 | BLOCKED | feature/alembic-bootstrap | SPRINT1_STARTER_KIT_TEAM1 | C-8, C-9 |
+| D-2 | Alembic migrations bootstrap | Team 1 | Ashish Singh | Sprint 1 | ✅ DONE | feature/alembic-bootstrap | SPRINT1_STARTER_KIT_TEAM1 | C-8, C-9 |
 | D-3 | Core SQL tables (pipelines, runs, evals, deploys) | Team 5 | Vikash Kumar | Sprint 1 | PENDING | feature/backend-core-schema | SPRINT1_STARTER_KIT_TEAM5 | D-2 |
 | D-4 | audit_log table (INSERT ONLY) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | PENDING | feature/immutable-audit-log | SPRINT1_STARTER_KIT_TEAM10 | D-2 |
 | D-5 | Document parser + Supabase Storage | Team 5 + Team 7 | Vikash Kumar + Santosh V | Sprint 1 | PENDING | feature/ingest-document-parser | SPRINT1_STARTER_KIT_TEAM5 | D-3 |
@@ -224,7 +224,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
 | E-1 | Diagnoser (5-type failure classification) | Team 4 | Vanishree | Sprint 4 | PENDING | feature/diagnoser-agent | -- | D-7 |
-| E-2 | Improver (variant generation) | Team 4 + Team 3 | Vanishree | Sprint 4 | PENDING | feature/improver-agent | -- | D-7 |
+| E-2 | Improver (variant generation) | Team 4 + Team 3 | Vanishree | Sprint 4 | PENDING | feature/improver-agent | -- | D-7, E-1 |
 | E-3 | MLflow experiment logging | Team 3 | Vansh | Sprint 4 | PENDING | feature/mlflow-telemetry | -- | E-1 |
 
 ---
@@ -234,8 +234,8 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
 | E-4 | Next.js dashboard (pipelines, metrics, HITL) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/nextjs-dashboard | -- | D-1, D-15 |
-| E-5 | SendGrid + Twilio notifications | Team 3 | Vansh | Sprint 4 | PENDING | feature/notifications | -- | D-1 |
-| E-6 | HITL approval UI + Webhooks | Team 3 | Vansh | Sprint 4 | PENDING | feature/hitl-ui | -- | E-4, E-5 |
+| E-5 | Configurator wizard (6-step UI) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/configurator-wizard | -- | D-1 |
+| E-6 | Real-time agent progress charts | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/realtime-charts | -- | E-4 |
 
 ---
 

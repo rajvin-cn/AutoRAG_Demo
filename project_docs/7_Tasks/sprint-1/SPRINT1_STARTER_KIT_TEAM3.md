@@ -61,8 +61,6 @@ These start after Phase D (Sprint 1–3) is complete:
 |------|--------|-------------|
 | E-2 | `feature/improver-agent` | Improver agent — variant config generation |
 | E-3 | `feature/mlflow-telemetry` | MLflow experiment logging |
-| E-5 | `feature/notifications` | SendGrid email + Twilio WhatsApp notifications |
-| E-6 | `feature/hitl-ui` | HITL approval UI + webhook delivery |
 
 **Use Sprint 1 to read and understand:**
 - `.claude/specs/agents/` — Query Rewriter and Improver agent contracts
