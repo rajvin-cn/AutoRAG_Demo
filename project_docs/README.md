@@ -26,7 +26,8 @@ project_docs/
 │   └── AutoRAG-LLD-v3_0.md  ← Current (markdown)
 │
 └── 7_Tasks/                 # Sprint execution materials
-    ├── autorag-task-tracker.html    ← Live HTML tracker (all phases A–F)
+    ├── README.md                    ← Task execution hub — find your team's kit here
+    ├── autorag-task-tracker.html    ← Live HTML tracker (all phases A–F, 61 tasks)
     ├── sprint-1/            ← Active sprint — starter kits for all 10 teams
     │   ├── SPRINT1_STARTER_KIT_TEAM1.md
     │   ├── SPRINT1_STARTER_KIT_TEAM2.md
@@ -40,23 +41,23 @@ project_docs/
     │   └── SPRINT1_STARTER_KIT_TEAM10.md
     ├── sprint-2/            ← Phase D (D-8 to D-14) — queued
     ├── sprint-3/            ← Phase D (D-15 to D-18) — queued
-    ├── sprint-4/            ← Phase E (E-1 to E-6) — queued
-    └── sprint-5/            ← Phase F (F-1 to F-8) — queued
+    ├── sprint-4/            ← Phase E (E-1 to E-8) — queued
+    └── sprint-5/            ← Phase F (F-1 to F-9) — queued
 ```
 
 ## Status — Phase D ACTIVE (09-Jun-2026)
 
-✅ **Phases A, B, C — 100% COMPLETE.** All 25 tasks done. Phase D now active.
+✅ **Phases A, B, C — 100% COMPLETE.** 26 tasks done (A=6, B=7, C=12, D-2=1). Phase D now active.
 
 **Sprint Schedule:**
 
 | Sprint | Phase | Tasks | Description | Status |
 |--------|-------|-------|-------------|--------|
 | Sprint 1 | D | D-1 to D-7 | FastAPI shell, DB schema, LangGraph core | 🔵 ACTIVE |
-| Sprint 2 | D | D-8 to D-14 | Vector DB, retrieval, PII, embeddings | ⏳ Queued |
+| Sprint 2 | D | D-8 to D-14 | Vector DB, chunking, embeddings, reranking | ⏳ Queued |
 | Sprint 3 | D | D-15 to D-18 | Evaluation stack + deploy gate | ⏳ Queued |
-| Sprint 4 | E | E-1 to E-6 | Closed-loop agents + Dashboard + MLflow | ⏳ Queued |
-| Sprint 5 | F | F-1 to F-8 | Production hardening + Blue-Green + Launch | ⏳ Queued |
+| Sprint 4 | E | E-1 to E-8 | Closed-loop agents (incl. Query Rewriter, Compressor) + Dashboard + MLflow | ⏳ Queued |
+| Sprint 5 | F | F-1 to F-9 | Production hardening + Blue-Green + Observer agent + Launch | ⏳ Queued |
 
 **Live tracker:** [`7_Tasks/autorag-task-tracker.html`](7_Tasks/autorag-task-tracker.html)
 **Execution board:** [`.claude/TASK_TRACKER.md`](../.claude/TASK_TRACKER.md)
@@ -72,7 +73,8 @@ project_docs/
 | `4_Architecture/AutoRAG_Architecture_v3_0.md` | System design, components, data flows | May 2026 |
 | `5_HLD/AutoRAG-HLD-v3_0.md` | Layers, architecture diagrams, data flow | May 2026 |
 | `6_LLD/AutoRAG-LLD-v3_0.md` | Database schemas, API contracts, algorithms | May 2026 |
-| `7_Tasks/autorag-task-tracker.html` | Live HTML task tracker — all phases A–F | 09-Jun-2026 |
+| `7_Tasks/README.md` | Task execution hub — team-to-kit navigation index | 09-Jun-2026 |
+| `7_Tasks/autorag-task-tracker.html` | Live HTML task tracker — all 61 tasks, phases A–F | 09-Jun-2026 |
 | `7_Tasks/sprint-1/` | Sprint 1 starter kits for all 10 teams | 09-Jun-2026 |
 
 ## Document Versions
@@ -98,7 +100,7 @@ project_docs/
 - **Leads** → `3_PRD/AutoRAG_PRD_v3_0.md` (scope, KPIs, phase targets)
 - **Architects** → `4_Architecture/AutoRAG_Architecture_v3_0.md` + `5_HLD/AutoRAG-HLD-v3_0.md`
 - **Backend Engineers** → `6_LLD/AutoRAG-LLD-v3_0.md` (schemas, APIs, algorithms)
-- **Sprint 1 teams** → `7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM{N}.md`
+- **Sprint 1 teams** → [`7_Tasks/README.md`](7_Tasks/README.md) — find your team's kit, then open your `SPRINT1_STARTER_KIT_TEAM{N}.md`
 
 **Quick reading order:**
 1. **HLD** (`5_HLD/`) — Big picture, 5 layers, data flow
