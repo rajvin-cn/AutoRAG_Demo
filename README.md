@@ -155,9 +155,9 @@ User uploads documents
 | Team | Lead(s) | Size | What They Build | Phase D Tasks |
 |------|---------|------|----------------|--------------|
 | 🟣 **Team 10** | Mahesh Kumar, Bhavesh Patel | 2 | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management | D-1, D-4, D-18 |
-| ⬛ **Team 1** | Ashish Singh | 3 | AWS cloud setup — network, containers, security, Redis queue | D-2 ✅ |
+| ⬛ **Team 1** | Ashish Singh | 3 | AWS cloud setup — network, containers, security, Redis queue | D-2 ✅, F-1, F-2, F-3, F-4, F-6, F-9 |
 | 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests | D-15, D-16, D-17 |
-| 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging | E-2, E-3 (Sprint 4) |
+| 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging | E-2, E-3, E-7 (Sprint 4) |
 | 🔵 **Team 4** | Vanishree | 3 | LangGraph flowchart that controls all 9 agents and saves their progress | D-7, D-8, D-9 |
 | 🔵 **Team 5** | Vikash Kumar | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3, D-5, D-12 |
 | 🔵 **Team 6** | Sohail Sheikh | 3 | Vector search tables + hybrid search pipeline (finds the right document chunks) | D-10, D-11, D-13 |
@@ -468,7 +468,7 @@ Start with any README and use the cross-links to navigate between:
 - AI Engineering OS [.claude/README.md](.claude/README.md) — Governance
 - Project Tree [project-guides/PROJECT_TREE.md](project-guides/PROJECT_TREE.md) — File-by-file reference
 
-> 💡 **Phase Structure**: Phase A-B are ✅ complete (architecture + governance). Phase C is 🟡 in progress (platform setup). Phase D-F (implementation through launch) are queued. Your task number tells you which phase you're in.
+> 💡 **Phase Structure**: Phase A-B-C are ✅ complete (architecture + governance + platform setup). Phase D is 🔵 ACTIVE — Sprint 1 live. Phase E-F (integration through launch) are ⏳ queued. Your task number tells you which phase you're in.
 
 [↑ Back to Table of Contents](#-table-of-contents)
 
@@ -1361,9 +1361,9 @@ make lint       # Run again — fewer errors now
 ## 🏗️ Infrastructure Status
 
 **Phase Structure (v3.0):**
-- **Phase A-B:** ✅ Complete (Architecture + Governance)
-- **Phase C:** 🟡 In Progress (Platform Setup)
-- **Phase D-F:** ⏳ Queued (Implementation through Launch)
+- **Phase A-B-C:** ✅ Complete (Architecture + Governance + Platform Setup)
+- **Phase D:** 🔵 **ACTIVE — Sprint 1 live** (09-Jun-2026)
+- **Phase E–F:** ⏳ Queued (After Phase D)
 
 **See [TASK_TRACKER.md](.claude/TASK_TRACKER.md) for your task ID, phase, team, and status.**
 
