@@ -1203,6 +1203,7 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract — 17 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
 | [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap (Phase A–F), phase goals, 28-engineer team assignments | At the start of each phase |
 | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 28 team members. Shows Phase (A-F), Task ID (D-1, D-2), Team, Status, Blockers, Task naming convention | **Every day** — your task status, phase, and current blockers |
+| [project_docs/7_Tasks/autorag-task-tracker.html](project_docs/7_Tasks/autorag-task-tracker.html) | **Live visual task tracker** — all 61 tasks across phases A–F, sprint boards, team assignments, dependency flow | **Any time** — visual overview of all sprint progress |
 | [.claude/MEMORY.md](.claude/MEMORY.md) | Frozen technical contracts, lessons learned, anti-patterns to avoid | When something feels unclear |
 | [.claude/specs/stack.md](.claude/specs/stack.md) | Complete technology stack with exact versions and rationale | Before adding any new dependency |
 | [.claude/specs/database.md](.claude/specs/database.md) | All 9 database table definitions, naming rules, index strategy | Before any database work |
