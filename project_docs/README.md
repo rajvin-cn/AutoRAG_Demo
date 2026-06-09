@@ -1,6 +1,6 @@
 # project_docs — Formal Specifications & Sign-Offs
 
-This folder contains official project documents — Business Requirements, Product Requirements, Architecture Specs, and team briefings.
+This folder contains official project documents — Business Requirements, Product Requirements, Architecture Specs, and Sprint execution materials.
 
 ## Structure
 
@@ -8,96 +8,103 @@ This folder contains official project documents — Business Requirements, Produ
 project_docs/
 │
 ├── 1_Introduction/          # Introduction materials (v3.0)
-│   ├── Introduction.md             ← Current (consolidated v3.0 markdown)
-│   └── [archived PDFs & JPEG]      (consolidated into Introduction.md)
+│   └── Introduction.md             ← Consolidated v3.0 markdown
 │
 ├── 2_BRD/                   # Business Requirements Document (v3.0)
-│   ├── AutoRAG_BRD_v3_0.md  ← Current (markdown)
-│   └── AutoRAG_BRD_v1_0.md  (archived, for reference only)
+│   └── AutoRAG_BRD_v3_0.md  ← Current (markdown)
 │
 ├── 3_PRD/                   # Product Requirements Document (v3.0)
-│   ├── AutoRAG_PRD_v3_0.md  ← Current (markdown)
-│   └── AutoRAG_PRD_v2_4.md  (archived, for reference only)
+│   └── AutoRAG_PRD_v3_0.md  ← Current (markdown)
 │
 ├── 4_Architecture/          # System Architecture & Design (v3.0)
-│   ├── AutoRAG_Architecture_v3_0.md  ← Current (markdown)
-│   └── AutoRAG_Architecture_v1_1.docx (archived, for reference only)
+│   └── AutoRAG_Architecture_v3_0.md  ← Current (markdown)
 │
 ├── 5_HLD/                   # High-Level Design (v3.0)
-│   ├── AutoRAG-HLD-v3_0.md  ← Current (markdown — converted from PNG)
-│   └── AutoRAG-HLD.png      (archived diagram)
+│   └── AutoRAG-HLD-v3_0.md  ← Current (markdown)
 │
 ├── 6_LLD/                   # Low-Level Design (v3.0)
-│   ├── AutoRAG-LLD-v3_0.md  ← Current (markdown)
-│   └── AutoRAG-LLD-v1.0.md  (archived, for reference only)
+│   └── AutoRAG-LLD-v3_0.md  ← Current (markdown)
 │
-├── Team Briefings/          # Team-specific briefings + assignment letters
-│   ├── Team_1_Backend.pdf
-│   ├── Team_5_LangGraph.pdf
-│   └── ...
-│
-└── Sign-Offs/               # Approval records (Mahesh, Bhavesh, stakeholders)
-    └── Phase_A_Approval.pdf
+└── 7_Tasks/                 # Sprint execution materials
+    ├── autorag-task-tracker.html    ← Live HTML tracker (all phases A–F)
+    ├── sprint-1/            ← Active sprint — starter kits for all 10 teams
+    │   ├── SPRINT1_STARTER_KIT_TEAM1.md
+    │   ├── SPRINT1_STARTER_KIT_TEAM2.md
+    │   ├── SPRINT1_STARTER_KIT_TEAM3.md
+    │   ├── SPRINT1_STARTER_KIT_TEAM4.md
+    │   ├── SPRINT1_STARTER_KIT_TEAM5.md
+    │   ├── SPRINT1_STARTER_KIT_TEAM6.md
+    │   ├── SPRINT1_STARTER_KIT_TEAM7.md
+    │   ├── SPRINT1_STARTER_KIT_TEAM8.md
+    │   ├── SPRINT1_STARTER_KIT_TEAM9.md
+    │   └── SPRINT1_STARTER_KIT_TEAM10.md
+    ├── sprint-2/            ← Phase D (D-8 to D-14) — queued
+    ├── sprint-3/            ← Phase D (D-15 to D-18) — queued
+    ├── sprint-4/            ← Phase E (E-1 to E-6) — queued
+    └── sprint-5/            ← Phase F (F-1 to F-8) — queued
 ```
 
-## Status — v3.0 Documentation Complete (31-May-2026)
+## Status — Phase D ACTIVE (09-Jun-2026)
 
-✅ **All documents including introduction materials are v3.0 and finalized.**
+✅ **Phases A, B, C — 100% COMPLETE.** All 25 tasks done. Phase D now active.
 
-**Introduction Materials (Updated 31-May-2026):**
-- `1_Introduction/Introduction.md` — Consolidated v3.0 markdown (consolidated from Beginner_Deck.pdf + Vision_Deck.pdf)
-- v2.2 PDFs archived (no longer needed — all content migrated to Introduction.md)
+**Sprint Schedule:**
 
-The core technical specifications (BRD, PRD, Architecture, HLD, LLD) plus introduction materials are complete and v3.0-aligned.
+| Sprint | Phase | Tasks | Description | Status |
+|--------|-------|-------|-------------|--------|
+| Sprint 1 | D | D-1 to D-7 | FastAPI shell, DB schema, LangGraph core | 🔵 ACTIVE |
+| Sprint 2 | D | D-8 to D-14 | Vector DB, retrieval, PII, embeddings | ⏳ Queued |
+| Sprint 3 | D | D-15 to D-18 | Evaluation stack + deploy gate | ⏳ Queued |
+| Sprint 4 | E | E-1 to E-6 | Closed-loop agents + Dashboard + MLflow | ⏳ Queued |
+| Sprint 5 | F | F-1 to F-8 | Production hardening + Blue-Green + Launch | ⏳ Queued |
+
+**Live tracker:** [`7_Tasks/autorag-task-tracker.html`](7_Tasks/autorag-task-tracker.html)
+**Execution board:** [`.claude/TASK_TRACKER.md`](../.claude/TASK_TRACKER.md)
 
 ---
 
-## Key Files & Folders (v3.0)
+## Key Files (v3.0)
 
-| File | Purpose | Format | Updated |
-|------|---------|--------|---------|
-| `2_BRD/AutoRAG_BRD_v3_0.md` | Business requirements, objectives, success metrics, risks | Markdown | ✓ 31-May-2026 |
-| `3_PRD/AutoRAG_PRD_v3_0.md` | Feature specs, KPIs, success metrics | Markdown | ✓ May 2026 |
-| `4_Architecture/AutoRAG_Architecture_v3_0.md` | System design, components, data flows | Markdown | ✓ May 2026 |
-| `5_HLD/AutoRAG-HLD-v3_0.md` | Layers, architecture diagrams, data flow | Markdown | ✓ May 2026 |
-| `6_LLD/AutoRAG-LLD-v3_0.md` | Database schemas, API contracts, algorithms | Markdown | ✓ May 2026 |
-| `Team Briefings/` | Team-specific scope + acceptance criteria | PDF | - |
-| `Sign-Offs/` | Approval signatures from leads (audit trail) | PDF | - |
+| File | Purpose | Updated |
+|------|---------|---------|
+| `2_BRD/AutoRAG_BRD_v3_0.md` | Business requirements, objectives, success metrics, risks | 31-May-2026 |
+| `3_PRD/AutoRAG_PRD_v3_0.md` | Feature specs, KPIs, success metrics | May 2026 |
+| `4_Architecture/AutoRAG_Architecture_v3_0.md` | System design, components, data flows | May 2026 |
+| `5_HLD/AutoRAG-HLD-v3_0.md` | Layers, architecture diagrams, data flow | May 2026 |
+| `6_LLD/AutoRAG-LLD-v3_0.md` | Database schemas, API contracts, algorithms | May 2026 |
+| `7_Tasks/autorag-task-tracker.html` | Live HTML task tracker — all phases A–F | 09-Jun-2026 |
+| `7_Tasks/sprint-1/` | Sprint 1 starter kits for all 10 teams | 09-Jun-2026 |
 
 ## Document Versions
 
 - **v1.0** — Initial frozen specification (Phase A/B)
 - **v2.0** — Updated post-feedback (Phase B/C)
-- **v2.4** — Previous stable version (legacy — archived)
-- **v3.0** — Current active version (May 2026) — All documentation migrated to Markdown
-
-**Format Change (v3.0):**
-- All v3.0 docs are now **Markdown (.md)** for better version control and readability
-- Old versions (.docx, .pdf) remain archived for reference only
-- Markdown format includes glossaries and is fully searchable in Git
+- **v2.4** — Previous stable version (archived)
+- **v3.0** — Current active version — all documentation in Markdown
 
 **What Changed in v3.0:**
 - Consolidated infrastructure: Supabase (replaces RDS + Qdrant + S3)
 - Unified API gateway: EURI (replaces separate Gemini/KiMi/Cohere keys)
 - Explicit orchestration: LangGraph (replaces Celery task chains)
 - Custom PII masking (replaces Presidio)
-- Removed all v2.4 historical comparisons — clean v3.0 focus
+- Clean v3.0 focus — all v2.4 historical comparisons removed
 
-**Rule**: v3.0 is now frozen for Phase 1 (MVP by 26 June 2026). Archives preserved for audit trail only.
+**Rule**: v3.0 is frozen for Phase 1 (MVP by 26-Jun-2026). Archives preserved for audit trail only.
 
-## Getting Started with v3.0
-
-**For Quick Understanding:**
-1. Start with **HLD** (`5_HLD/AutoRAG-HLD-v3_0.md`) — Big picture, 5 layers, data flow
-2. Then **Architecture** (`4_Architecture/AutoRAG_Architecture_v3_0.md`) — Component details
-3. Then **PRD** (`3_PRD/AutoRAG_PRD_v3_0.md`) — Features and metrics
-4. Finally **LLD** (`6_LLD/AutoRAG-LLD-v3_0.md`) — Implementation details
+## Getting Started
 
 **By Role:**
-- **Leads** → PRD v3.0 (scope, KPIs, phase targets)
-- **Architects** → Architecture v3.0 + HLD v3.0 (system design)
-- **Backend Engineers** → LLD v3.0 (schemas, algorithms, APIs)
-- **Teams** → Team Briefing + PRD v3.0 (your scope + metrics)
+- **New joiner** → [`project-guides/ONBOARDING.md`](../project-guides/ONBOARDING.md) — start here
+- **Leads** → `3_PRD/AutoRAG_PRD_v3_0.md` (scope, KPIs, phase targets)
+- **Architects** → `4_Architecture/AutoRAG_Architecture_v3_0.md` + `5_HLD/AutoRAG-HLD-v3_0.md`
+- **Backend Engineers** → `6_LLD/AutoRAG-LLD-v3_0.md` (schemas, APIs, algorithms)
+- **Sprint 1 teams** → `7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM{N}.md`
+
+**Quick reading order:**
+1. **HLD** (`5_HLD/`) — Big picture, 5 layers, data flow
+2. **Architecture** (`4_Architecture/`) — Component details
+3. **PRD** (`3_PRD/`) — Features and metrics
+4. **LLD** (`6_LLD/`) — Implementation details
 
 ## v3.0 Tech Stack (Frozen)
 
@@ -108,21 +115,26 @@ The core technical specifications (BRD, PRD, Architecture, HLD, LLD) plus introd
 | **Storage** | Supabase Storage |
 | **Orchestration** | LangGraph |
 | **Primary LLM** | Gemini Flash 3.5 |
-| **Fallback LLM** | KiMi K2.6 |
+| **Fallback LLM** | KiMi K2.6 → Gemini 3.5 |
+| **Embeddings** | Gemini Embedding 2 |
+| **Reranking** | Cohere Rerank v3 → BGE fallback |
 | **API Gateway** | EURI (unified) |
 | **Deployment** | AWS ECS Fargate |
-| **Monitoring** | CloudWatch (Phase 1) + Prometheus/Grafana (Phase 2) |
+| **Monitoring** | Prometheus + Grafana |
 
 ## Related Docs
 
-- [.claude/CLAUDE.md](../.claude/CLAUDE.md) — Engineering governance (v3.0)
-- [.claude/PLAN.md](../.claude/PLAN.md) — 8-phase roadmap + team assignments
+- [.claude/CLAUDE.md](../.claude/CLAUDE.md) — Engineering governance contract (v3.0)
+- [.claude/PLAN.md](../.claude/PLAN.md) — 6-phase roadmap (A–F) + 28-engineer team matrix
+- [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) — Single source of truth for task status
 - [.claude/specs/](../.claude/specs/) — Frozen technical contracts (API, DB, GraphState)
 - [README.md](../README.md) — Full project setup guide
+- [project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) — New joiner guide
 
 ## Notes
 
-- v3.0 documentation is consistent across all 4 documents
+- v3.0 documentation is consistent across all 5 documents (BRD, PRD, Architecture, HLD, LLD)
 - All glossaries use the same terminology (searchable across files)
 - Zero references to deprecated technologies (Qdrant, Celery, RDS, S3/MinIO, Presidio, Claude/GPT-4o)
 - All markdown files are Git-friendly and support side-by-side diffs
+- `7_Tasks/` is the single home for sprint execution materials — do not place task files elsewhere
