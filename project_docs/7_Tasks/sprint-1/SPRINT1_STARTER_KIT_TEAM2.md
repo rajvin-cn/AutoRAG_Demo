@@ -2,6 +2,7 @@
 
 **Phase**: D — Sprint 2 / Sprint 3 | **Start**: After D-1 through D-14 complete
 **Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
+**Live Dashboard**: [autorag-task-tracker.html](../autorag-task-tracker.html) | **Execution Board**: [.claude/TASK_TRACKER.md](../../../.claude/TASK_TRACKER.md) | **Hub**: [7_Tasks/README.md](../README.md)
 
 ---
 

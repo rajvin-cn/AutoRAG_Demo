@@ -2,6 +2,7 @@
 
 **Phase**: D — Sprint 1 | **Status**: D-2 DONE (SQL bootstrap complete)
 **Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
+**Live Dashboard**: [autorag-task-tracker.html](../autorag-task-tracker.html) | **Execution Board**: [.claude/TASK_TRACKER.md](../../../.claude/TASK_TRACKER.md) | **Hub**: [7_Tasks/README.md](../README.md)
 
 ---
 
