@@ -6,16 +6,35 @@
 
 ---
 
-## Team Members
+## 📋 Table of Contents
+
+1. [Team Members](#1-team-members)
+2. [What to Do Right Now](#2-what-to-do-right-now)
+3. [Your Sprint 1 Tasks](#3-your-sprint-1-tasks)
+4. [Sprint 2 Tasks](#4-sprint-2-tasks)
+5. [Environment Setup](#5-environment-setup)
+6. [Dependencies](#6-dependencies)
+7. [Day-1 Checklist](#7-day-1-checklist)
+8. [Key Files to Read First](#8-key-files-to-read-first)
+9. [Architecture Notes](#9-architecture-notes)
+10. [🚨 MANDATORY — Before You Raise a PR](#10--mandatory--before-you-raise-a-pr)
+11. [How to Update the Task Tracker](#11-how-to-update-the-task-tracker)
+12. [Questions?](#12-questions)
+
+---
+
+## 1. Team Members
 
 | Name | Role | GitHub Handle |
 |------|------|---------------|
 | Gopinadh Bapatla | Lead — Chunking + Reranker | @gopinadh |
 | Adithya Boyapati | Cohere reranker + BGE fallback | @adithya |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## What to Do Right Now
+## 2. What to Do Right Now
 
 1. **Pull latest** — `git checkout development && git pull origin development`
 2. **Set up dev environment** — `cd autorag-server && uv sync --all-groups` + `docker compose up -d`
@@ -23,9 +42,11 @@
 4. **Design hierarchical chunker interface** — draft `HierarchicalChunker` and reranker method signatures while waiting for Sprint 2
 5. **Monitor D-10 (Team 6)** — D-10 completing is your green light to start D-11 and D-14 in Sprint 2
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Your Sprint 1 Tasks
+## 3. Your Sprint 1 Tasks
 
 Team 8's implementation tasks are in **Sprint 2** (D-11 and D-14). During Sprint 1, your job is to:
 
@@ -60,9 +81,11 @@ Design the reranker interface during Sprint 1:
 - [ ] Interface designs documented (can be comments or a design note — not production code yet)
 - [ ] Both `.claude/rules/50-rag-system.md` and `.claude/docs/DB_SCHEMA.md` fully read and understood
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Sprint 2 Tasks
+## 4. Sprint 2 Tasks
 
 | Task | Branch | Description | Depends on |
 |------|--------|-------------|------------|
@@ -71,9 +94,11 @@ Design the reranker interface during Sprint 1:
 
 Also contributes to **F-5** (Sprint 5): security hardening + gitleaks + bandit scan.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Environment Setup
+## 5. Environment Setup
 
 **Keys you need** (get from Mahesh/Bhavesh — all in `autorag-server/.env.dev`):
 
@@ -91,9 +116,11 @@ cd autorag-server && uv sync --all-groups
 cd autorag-server && uv run uvicorn app.main:app --reload
 ```
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Dependencies
+## 6. Dependencies
 
 | Prerequisite | Owner | Status |
 |---|---|---|
@@ -103,9 +130,11 @@ cd autorag-server && uv run uvicorn app.main:app --reload
 
 **Note on COHERE_API_KEY**: Currently empty in `.env.dev`. Implement BGE-Reranker as primary fallback so D-14 is functional from day one. Cohere key will be distributed separately.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Day-1 Checklist
+## 7. Day-1 Checklist
 
 - [ ] Get `.env.dev` from Mahesh / Bhavesh
 - [ ] Clone repo: `git checkout development`
@@ -116,9 +145,11 @@ cd autorag-server && uv run uvicorn app.main:app --reload
 - [ ] Read `.claude/rules/30-database-postgres.md` — org_id scoping, UUID v7
 - [ ] Monitor D-10 (Team 6) completion — that unblocks D-11 and D-14
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Key Files to Read First
+## 8. Key Files to Read First
 
 | File | Why |
 |------|-----|
@@ -128,9 +159,11 @@ cd autorag-server && uv run uvicorn app.main:app --reload
 | `.claude/rules/70-security.md` | PII masking before any chunk write |
 | `.claude/specs/agents/` | Builder (Agent 3) + Compressor (Agent 4) contracts |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Architecture Notes
+## 9. Architecture Notes
 
 - Team 8 implements: **Hierarchical chunking** (part of Agent 3 Builder) + **Cohere Reranker** (part of 4-stage retrieval)
 - Chunking is inside the Builder node: `async def builder_node(state: GraphState) -> GraphState`
@@ -139,9 +172,11 @@ cd autorag-server && uv run uvicorn app.main:app --reload
 - Multi-tenancy: every vector query must include `organization_id`
 - PII masking (Team 7) runs before any chunk is stored
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## 🚨 MANDATORY — Before You Raise a PR
+## 10. 🚨 MANDATORY — Before You Raise a PR
 
 > ⚠️ **CI will automatically block your merge if any of these fail.**
 > Run every step locally BEFORE raising a PR. No exceptions.
@@ -192,18 +227,24 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ```
 > 💡 **If CI turns 🔴 red after your PR** — do NOT ask leads to merge. Fix the issue, push to the same branch, CI re-runs automatically.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## How to Update the Task Tracker
+## 11. How to Update the Task Tracker
 
 File: `.claude/TASK_TRACKER.md`
 
 Update D-11 and D-14 status in Sprint 2 when complete. Branch: `development` only.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Questions?
+## 12. Questions?
 
 Slack / WhatsApp → **Gopinadh Bapatla** (team lead) or **Mahesh Kumar** (coord)
 Retrieval spec → `.claude/rules/50-rag-system.md`
 Chunking schema → `.claude/docs/DB_SCHEMA.md`
+
+[↑ Back to top](#-table-of-contents)

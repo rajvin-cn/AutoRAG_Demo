@@ -6,7 +6,23 @@
 
 ---
 
-## Team Members
+## 📋 Table of Contents
+
+1. [Team Members](#1-team-members)
+2. [What to Do Right Now](#2-what-to-do-right-now)
+3. [Your Sprint 1 Tasks](#3-your-sprint-1-tasks)
+4. [Environment Setup](#4-environment-setup)
+5. [Dependencies](#5-dependencies)
+6. [Day-1 Checklist](#6-day-1-checklist)
+7. [Key Files to Read First](#7-key-files-to-read-first)
+8. [Architecture Notes](#8-architecture-notes)
+9. [🚨 MANDATORY — Before You Raise a PR](#9--mandatory--before-you-raise-a-pr)
+10. [How to Update the Task Tracker](#10-how-to-update-the-task-tracker)
+11. [Questions?](#11-questions)
+
+---
+
+## 1. Team Members
 
 | Name | Role | GitHub Handle |
 |------|------|---------------|
@@ -14,9 +30,11 @@
 | Santosh Kumar Biswal | Document parser integration | @santoshkb |
 | Abhinit Binod | PII detection + masking | @abhinit |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## What to Do Right Now
+## 2. What to Do Right Now
 
 1. **Pull latest** — `git checkout development && git pull origin development`
 2. **Set up dev environment** — `cd autorag-server && uv sync --all-groups` + `docker compose up -d`
@@ -24,9 +42,11 @@
 4. **Coordinate with Team 5** — D-5 (document parser + Storage) is shared; align on `ParsedPage` interface before coding
 5. **Wait for D-3 (Team 5) then start D-5/D-6** — your parser feeds into the PII masker; both land in the same Sprint 1 window
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Your Sprint 1 Tasks
+## 3. Your Sprint 1 Tasks
 
 Team 7 builds the **document ingestion security layer** — PII masking and document parsing that every document must pass through before entering the pipeline. This is a mandatory compliance boundary.
 
@@ -92,9 +112,11 @@ masked_text, pii_matches = await mask_pii(raw_text)
 # Never pass raw_text directly to LLM or vector store
 ```
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Environment Setup
+## 4. Environment Setup
 
 **Keys you need** (get from Mahesh/Bhavesh — all in `autorag-server/.env.dev`):
 
@@ -117,9 +139,11 @@ docker compose up -d
 cd autorag-server && uv run uvicorn app.main:app --reload
 ```
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Dependencies
+## 5. Dependencies
 
 | Prerequisite | Owner | Status |
 |---|---|---|
@@ -130,9 +154,11 @@ cd autorag-server && uv run uvicorn app.main:app --reload
 - Team 5 (D-5 shared) — ingestion pipeline needs parsed + masked text
 - All downstream agents — PII masking is mandatory before any LLM call or vector write
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Day-1 Checklist
+## 6. Day-1 Checklist
 
 - [ ] Get `.env.dev` from Mahesh / Bhavesh
 - [ ] Clone repo: `git checkout development`
@@ -143,9 +169,11 @@ cd autorag-server && uv run uvicorn app.main:app --reload
 - [ ] Read `.claude/docs/DB_SCHEMA.md` — `audit_log` table structure for PII events
 - [ ] Monitor D-3 completion before starting D-5/D-6 implementation
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Key Files to Read First
+## 7. Key Files to Read First
 
 | File | Why |
 |------|-----|
@@ -155,9 +183,11 @@ cd autorag-server && uv run uvicorn app.main:app --reload
 | `.claude/docs/DB_SCHEMA.md` | `audit_log` table — where PII detection events are recorded |
 | `.claude/rules/60-agents.md` | Ingestion node pattern (Agent 1 in 9-agent loop) |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Architecture Notes
+## 8. Architecture Notes
 
 - Team 7 implements the **Ingestion Agent (Agent 1)** security boundary
 - Ingestion node: `async def ingestion_node(state: GraphState) -> GraphState`
@@ -166,9 +196,11 @@ cd autorag-server && uv run uvicorn app.main:app --reload
 - Every PII detection event must be written to `audit_log` (INSERT ONLY — never UPDATE/DELETE)
 - PII masker must be called before any write to GraphState, Supabase Vector, or LLM
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## 🚨 MANDATORY — Before You Raise a PR
+## 9. 🚨 MANDATORY — Before You Raise a PR
 
 > ⚠️ **CI will automatically block your merge if any of these fail.**
 > Run every step locally BEFORE raising a PR. No exceptions.
@@ -219,19 +251,25 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ```
 > 💡 **If CI turns 🔴 red after your PR** — do NOT ask leads to merge. Fix the issue, push to the same branch, CI re-runs automatically.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## How to Update the Task Tracker
+## 10. How to Update the Task Tracker
 
 File: `.claude/TASK_TRACKER.md`
 
 Update D-5 and D-6 status as you complete each. Branch: `development` only.
 PR must be against `development` — never `main` or `testing`.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Questions?
+## 11. Questions?
 
 Slack / WhatsApp → **Santosh V** (team lead) or **Mahesh Kumar** (coord)
 PII policy → `.claude/rules/ai-guardrails.md` Rule 6
 Security rules → `.claude/rules/70-security.md`
+
+[↑ Back to top](#-table-of-contents)

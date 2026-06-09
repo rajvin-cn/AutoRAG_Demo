@@ -6,16 +6,35 @@
 
 ---
 
-## Team Members
+## 📋 Table of Contents
+
+1. [Team Members](#1-team-members)
+2. [What to Do Right Now](#2-what-to-do-right-now)
+3. [Your Sprint 1 Tasks](#3-your-sprint-1-tasks)
+4. [Sprint 4 Tasks (wire up real data)](#4-sprint-4-tasks-wire-up-real-data)
+5. [Environment Setup](#5-environment-setup)
+6. [Dependencies](#6-dependencies)
+7. [Day-1 Checklist](#7-day-1-checklist)
+8. [Key Files to Read First](#8-key-files-to-read-first)
+9. [Architecture Notes](#9-architecture-notes)
+10. [🚨 MANDATORY — Before You Raise a PR](#10--mandatory--before-you-raise-a-pr)
+11. [How to Update the Task Tracker](#11-how-to-update-the-task-tracker)
+12. [Questions?](#12-questions)
+
+---
+
+## 1. Team Members
 
 | Name | Role | GitHub Handle |
 |------|------|---------------|
 | Saurabh Kumar | Lead — Next.js Dashboard + UI | @saurabh |
 | Manju Yadav | Component development + E2E tests | @manju |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## What to Do Right Now
+## 2. What to Do Right Now
 
 1. **Pull latest** — `git checkout development && git pull origin development`
 2. **Start frontend scaffold immediately** — no blockers; create branch `feature/nextjs-scaffold` today
@@ -23,9 +42,11 @@
 4. **Read the API contract** — `.claude/docs/API_SPEC.md` (14 endpoints your UI will consume in Sprint 4)
 5. **Build reusable components now** — `ScoreGauge`, `AgentStatusMap`, `PipelineCard` with mock data — Sprint 4 just wires in real API calls
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Your Sprint 1 Tasks
+## 3. Your Sprint 1 Tasks
 
 Team 9's implementation tasks are in **Sprint 4** (E-4, E-5, E-6 — Next.js Dashboard, Configurator wizard, and real-time charts). During Sprint 1, your job is to:
 
@@ -94,9 +115,11 @@ autorag-client/
 - [ ] `npm run lint` passes — zero ESLint errors
 - [ ] Responsive: works on mobile (375px) and desktop (1280px)
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Sprint 4 Tasks (wire up real data)
+## 4. Sprint 4 Tasks (wire up real data)
 
 | Task | Branch | Description | Depends on |
 |------|--------|-------------|------------|
@@ -106,9 +129,11 @@ autorag-client/
 
 Also owns **F-7** (Sprint 5): End-to-end smoke tests via Playwright (all 14 endpoints).
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Environment Setup
+## 5. Environment Setup
 
 **Keys you need** (get from Mahesh/Bhavesh — all in `autorag-client/.env.dev`):
 
@@ -137,9 +162,11 @@ cd autorag-client
 npx shadcn@latest add button card badge dialog sheet tabs progress
 ```
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Dependencies
+## 6. Dependencies
 
 | Prerequisite | Owner | Status |
 |---|---|---|
@@ -149,9 +176,11 @@ npx shadcn@latest add button card badge dialog sheet tabs progress
 
 **During Sprint 1**: build with mock data. Sprint 4 replaces mocks with real API calls.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Day-1 Checklist
+## 7. Day-1 Checklist
 
 - [ ] Get `autorag-client/.env.dev` from Mahesh / Bhavesh (or Team 3 after C-9b)
 - [ ] Clone repo: `git checkout development`
@@ -162,9 +191,11 @@ npx shadcn@latest add button card badge dialog sheet tabs progress
 - [ ] Read `.claude/docs/API_SPEC.md` — 14 endpoints your UI will consume
 - [ ] Read `.claude/specs/autorag-client.md` — frontend app spec
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Key Files to Read First
+## 8. Key Files to Read First
 
 | File | Why |
 |------|-----|
@@ -174,9 +205,11 @@ npx shadcn@latest add button card badge dialog sheet tabs progress
 | `.claude/specs/autorag-client.md` | Full frontend app spec |
 | `autorag-client/.env.example` | All required env vars |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Architecture Notes
+## 9. Architecture Notes
 
 - **No secrets in the frontend** — only `NEXT_PUBLIC_*` variables
 - **Server components by default** — use `"use client"` only when state/effects needed
@@ -186,9 +219,11 @@ npx shadcn@latest add button card badge dialog sheet tabs progress
 - HITL approval queue polls `/api/v1/pipelines?status=hitl_pending` (Sprint 4)
 - Configurator is a 6-step wizard calling `/api/v1/configurator` (Sprint 4)
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## 🚨 MANDATORY — Before You Raise a PR
+## 10. 🚨 MANDATORY — Before You Raise a PR
 
 > ⚠️ **CI will automatically block your merge if any of these fail.**
 > Run every step locally BEFORE raising a PR. No exceptions.
@@ -239,19 +274,25 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ```
 > 💡 **If CI turns 🔴 red after your PR** — do NOT ask leads to merge. Fix the issue, push to the same branch, CI re-runs automatically.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## How to Update the Task Tracker
+## 11. How to Update the Task Tracker
 
 File: `.claude/TASK_TRACKER.md`
 
 Update E-4, E-5, E-6 status in Sprint 4 when complete. Branch: `development` only.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Questions?
+## 12. Questions?
 
 Slack / WhatsApp → **Saurabh Kumar** (team lead) or **Mahesh Kumar** (coord)
 Frontend spec → `.claude/specs/autorag-client.md`
 API contracts → `.claude/docs/API_SPEC.md`
 Design system → `.claude/rules/25-frontend-ui-design.md`
+
+[↑ Back to top](#-table-of-contents)

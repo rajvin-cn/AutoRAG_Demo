@@ -6,7 +6,24 @@
 
 ---
 
-## Team Members
+## 📋 Table of Contents
+
+1. [Team Members](#1-team-members)
+2. [What to Do Right Now](#2-what-to-do-right-now)
+3. [Your Sprint 1 Tasks](#3-your-sprint-1-tasks)
+4. [Sprint 4 Preview — Your Implementation Task](#4-sprint-4-preview--your-implementation-task)
+5. [Environment Setup](#5-environment-setup)
+6. [Dependencies](#6-dependencies)
+7. [Day-1 Checklist](#7-day-1-checklist)
+8. [Key Files to Read First](#8-key-files-to-read-first)
+9. [Architecture Notes](#9-architecture-notes)
+10. [🚨 MANDATORY — Before You Raise a PR](#10--mandatory--before-you-raise-a-pr)
+11. [How to Update the Task Tracker](#11-how-to-update-the-task-tracker)
+12. [Questions?](#12-questions)
+
+---
+
+## 1. Team Members
 
 | Name | Role | GitHub Handle |
 |------|------|---------------|
@@ -14,9 +31,11 @@
 | Raj K | Chunking Adapters | @raj |
 | Mayuesh | Hybrid Search | @mayuesh |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## What to Do Right Now
+## 2. What to Do Right Now
 
 1. **Pull latest** — `git checkout development && git pull origin development`
 2. **Set up dev environment** — `cd autorag-server && uv sync --all-groups` + `docker compose up -d`
@@ -24,9 +43,11 @@
 4. **Design D-10 interfaces now** — draft `SupabaseVectorClient` method signatures while waiting for D-1
 5. **Wait for D-1 (Team 10) then start D-10 immediately** — D-10 unblocks D-11, D-12, D-13, D-14
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Your Sprint 1 Tasks
+## 3. Your Sprint 1 Tasks
 
 Team 6 builds the **4-stage retrieval stack** — the core of what makes AutoRAG a production-grade RAG system. You own the vector client, chunking strategies, and hybrid search pipeline.
 
@@ -116,9 +137,11 @@ The 4-stage retrieval pipeline (Rule 50):
 
 **Note on COHERE_API_KEY**: The dev `.env.dev` currently has `COHERE_API_KEY=` empty. Implement BGE-Reranker fallback first so the pipeline is functional. The Cohere key will be distributed separately — D-14.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Sprint 4 Preview — Your Implementation Task
+## 4. Sprint 4 Preview — Your Implementation Task
 
 This starts after Phase D (Sprint 1–3) is complete:
 
@@ -132,9 +155,11 @@ This starts after Phase D (Sprint 1–3) is complete:
   - Reads: `GraphState.retrieved_chunks`, writes: `GraphState.compressed_context`
 - `.claude/rules/50-rag-system.md` — 4-stage retrieval stack (your D-10 to D-13 work feeds the compressor)
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Environment Setup
+## 5. Environment Setup
 
 **Keys you need** (get from Mahesh/Bhavesh — all in `autorag-server/.env.dev`):
 
@@ -153,9 +178,11 @@ cd autorag-server && uv sync --all-groups
 cd autorag-server && uv run uvicorn app.main:app --reload
 ```
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Dependencies
+## 6. Dependencies
 
 | Prerequisite | Owner | Status |
 |---|---|---|
@@ -168,9 +195,11 @@ cd autorag-server && uv run uvicorn app.main:app --reload
 Teams depending on Team 6:
 - Team 2 D-15/D-16 (evaluation) needs retrieval output to evaluate
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Day-1 Checklist
+## 7. Day-1 Checklist
 
 - [ ] Get `.env.dev` from Mahesh / Bhavesh
 - [ ] Clone repo: `git checkout development`
@@ -181,9 +210,11 @@ Teams depending on Team 6:
 - [ ] Monitor D-1 (Team 10) completion before starting D-10 implementation
 - [ ] While waiting for D-1: plan chunking adapter interfaces (D-11 can be designed now)
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Key Files to Read First
+## 8. Key Files to Read First
 
 | File | Why |
 |------|-----|
@@ -193,9 +224,11 @@ Teams depending on Team 6:
 | `.claude/rules/70-security.md` | PII masking before any retrieval write |
 | `.claude/specs/agents/` | Builder agent (Agent 3) interface contract |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Architecture Notes
+## 9. Architecture Notes
 
 - Team 6 implements agents: **Builder (3)** and **Compressor (4)** in the 9-agent loop
 - Builder node: `async def builder_node(state: GraphState) -> GraphState`
@@ -206,9 +239,11 @@ Teams depending on Team 6:
 - Multi-tenancy: every vector query must include `organization_id`
 - Vector table isolation: `autorag_{pipeline_id}_{version}` — one table per pipeline version
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## 🚨 MANDATORY — Before You Raise a PR
+## 10. 🚨 MANDATORY — Before You Raise a PR
 
 > ⚠️ **CI will automatically block your merge if any of these fail.**
 > Run every step locally BEFORE raising a PR. No exceptions.
@@ -259,19 +294,25 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ```
 > 💡 **If CI turns 🔴 red after your PR** — do NOT ask leads to merge. Fix the issue, push to the same branch, CI re-runs automatically.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## How to Update the Task Tracker
+## 11. How to Update the Task Tracker
 
 File: `.claude/TASK_TRACKER.md`
 
 Update D-10, D-11, D-13 status as you complete each. Branch to `development` only.
 Open PRs against `development` — never against `main` or `testing`.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Questions?
+## 12. Questions?
 
 Slack / WhatsApp → **Sohail Sheikh** (team lead) or **Mahesh Kumar** (coord)
 Retrieval spec → `.claude/rules/50-rag-system.md`
 Vector schema → `.claude/docs/DB_SCHEMA.md`
+
+[↑ Back to top](#-table-of-contents)

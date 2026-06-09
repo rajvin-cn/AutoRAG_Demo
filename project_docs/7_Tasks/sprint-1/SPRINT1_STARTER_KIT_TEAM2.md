@@ -6,7 +6,23 @@
 
 ---
 
-## Team Members
+## 📋 Table of Contents
+
+1. [Team Members](#1-team-members)
+2. [What to Do Right Now](#2-what-to-do-right-now)
+3. [Your Sprint 1 Tasks](#3-your-sprint-1-tasks)
+4. [Environment Setup](#4-environment-setup)
+5. [Dependencies](#5-dependencies)
+6. [Day-1 Checklist](#6-day-1-checklist)
+7. [Key Files to Read First](#7-key-files-to-read-first)
+8. [Architecture Notes](#8-architecture-notes)
+9. [🚨 MANDATORY — Before You Raise a PR](#9--mandatory--before-you-raise-a-pr)
+10. [How to Update the Task Tracker](#10-how-to-update-the-task-tracker)
+11. [Questions?](#11-questions)
+
+---
+
+## 1. Team Members
 
 | Name | Role | GitHub Handle |
 |------|------|---------------|
@@ -14,9 +30,11 @@
 | Dorababu | Evaluator / RAGAS metrics | @dorababu |
 | Mandar Aarondekar | Adversarial testing | @mandar |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## What to Do Right Now
+## 2. What to Do Right Now
 
 1. **Pull latest** — `git checkout development && git pull origin development`
 2. **Set up dev environment** — `cd autorag-server && uv sync --all-groups` + `docker compose up -d`
@@ -24,9 +42,11 @@
 4. **Monitor D-1 through D-14** — Team 2 does not start implementation until all Sprint 1 + Sprint 2 tasks are merged
 5. **Design evaluator interfaces now** — draft `UnifiedScoreEvaluator`, `RAGASEvaluator`, `AdversarialEvaluator` class signatures while waiting
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Your Sprint 1 Tasks
+## 3. Your Sprint 1 Tasks
 
 Team 2 builds the **3-layer evaluation stack** — the quality authority of the entire AutoRAG platform. Evaluator outputs control deployment, retry, and HITL decisions.
 
@@ -96,9 +116,11 @@ Unified Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
 - [ ] Integration test: full pipeline run with adversarial questions
 - [ ] `make lint` and `make test` pass
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Environment Setup
+## 4. Environment Setup
 
 **Keys you need** (get from Mahesh/Bhavesh):
 
@@ -123,9 +145,11 @@ cd autorag-server && uv run uvicorn app.main:app --reload
 cd autorag-server && uv sync --all-groups
 ```
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Dependencies
+## 5. Dependencies
 
 **Team 2 cannot start until ALL of the following are DONE:**
 
@@ -140,9 +164,11 @@ cd autorag-server && uv sync --all-groups
 
 **Monitor the task tracker** — when D-1 through D-14 are all DONE, Team 2 kicks off.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Day-1 Checklist
+## 6. Day-1 Checklist
 
 - [ ] Get `.env.dev` from Mahesh / Bhavesh
 - [ ] Clone repo, checkout `development` branch
@@ -153,9 +179,11 @@ cd autorag-server && uv sync --all-groups
 - [ ] Read `.claude/rules/ai-guardrails.md` — guardrail override rules
 - [ ] Monitor D-1 through D-14 completion before starting implementation
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Key Files to Read First
+## 7. Key Files to Read First
 
 | File | Why |
 |------|-----|
@@ -166,9 +194,11 @@ cd autorag-server && uv sync --all-groups
 | `.claude/specs/agents/` | Evaluator agent interface contract |
 | `security/guardrails/test-datasets/` | Adversarial dataset location |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Architecture Notes
+## 8. Architecture Notes
 
 - Evaluator is **Agent 5** in the 9-agent LangGraph loop
 - Node: `async def evaluator_node(state: GraphState) -> GraphState`
@@ -178,9 +208,11 @@ cd autorag-server && uv sync --all-groups
 - Must mask PII before any write to `GraphState` or Supabase
 - Faithfulness hard block is **non-bypassable** — no human approval overrides it
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## 🚨 MANDATORY — Before You Raise a PR
+## 9. 🚨 MANDATORY — Before You Raise a PR
 
 > ⚠️ **CI will automatically block your merge if any of these fail.**
 > Run every step locally BEFORE raising a PR. No exceptions.
@@ -231,9 +263,11 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ```
 > 💡 **If CI turns 🔴 red after your PR** — do NOT ask leads to merge. Fix the issue, push to the same branch, CI re-runs automatically.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## How to Update the Task Tracker
+## 10. How to Update the Task Tracker
 
 File: `.claude/TASK_TRACKER.md`
 
@@ -241,9 +275,13 @@ Update the status column for D-15, D-16, D-17 as you complete each task.
 Branch: always commit to `development` branch only.
 PR: open against `development`, not `main` or `testing`.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Questions?
+## 11. Questions?
 
 Slack / WhatsApp → **Mahesh Kumar** (lead coord) or **Mrityunjay** (team lead)
 Evaluator governance → `.claude/rules/evaluator-standards.md`
+
+[↑ Back to top](#-table-of-contents)

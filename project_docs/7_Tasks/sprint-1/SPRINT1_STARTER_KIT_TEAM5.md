@@ -6,7 +6,23 @@
 
 ---
 
-## Team Members
+## 📋 Table of Contents
+
+1. [Team Members](#1-team-members)
+2. [What to Do Right Now](#2-what-to-do-right-now)
+3. [Your Sprint 1 Tasks](#3-your-sprint-1-tasks)
+4. [Environment Setup](#4-environment-setup)
+5. [Dependencies](#5-dependencies)
+6. [Day-1 Checklist](#6-day-1-checklist)
+7. [Key Files to Read First](#7-key-files-to-read-first)
+8. [Architecture Notes](#8-architecture-notes)
+9. [🚨 MANDATORY — Before You Raise a PR](#9--mandatory--before-you-raise-a-pr)
+10. [How to Update the Task Tracker](#10-how-to-update-the-task-tracker)
+11. [Questions?](#11-questions)
+
+---
+
+## 1. Team Members
 
 | Name | Role | GitHub Handle |
 |------|------|---------------|
@@ -14,9 +30,11 @@
 | Vishal Prasad | Document Parser / Supabase Storage | @vishal |
 | Ramgopal Gupta | Gemini Embedding pipeline | @ramgopal |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## What to Do Right Now
+## 2. What to Do Right Now
 
 1. **Pull latest** — `git checkout development && git pull origin development`
 2. **Start D-3 immediately** — no blockers; create branch `feature/backend-core-schema` today
@@ -24,9 +42,11 @@
 4. **Read DB schema** — `.claude/docs/DB_SCHEMA.md` — understand `pipelines`, `pipeline_runs`, `retrieval_chunks` tables before writing any models
 5. **Coordinate with Team 7** — D-5 (document parser + Supabase Storage) is shared; align on interfaces early
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Your Sprint 1 Tasks
+## 3. Your Sprint 1 Tasks
 
 Team 5 builds the **data backbone**: SQLAlchemy models, document ingestion, and embedding generation. These are foundational — downstream teams (Team 6, Team 2) depend on your work.
 
@@ -104,9 +124,11 @@ Team 5 builds the **data backbone**: SQLAlchemy models, document ingestion, and 
 - [ ] LLM failover: Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 (set `state.llm_provider_used`)
 - [ ] `make lint` and `make test` pass
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Environment Setup
+## 4. Environment Setup
 
 **Keys you need** (get from Mahesh/Bhavesh — all in `autorag-server/.env.dev`):
 
@@ -129,9 +151,11 @@ cd autorag-server && uv run uvicorn app.main:app --reload
 **Supabase Storage setup** (if bucket doesn't exist):
 - Supabase Dashboard → Storage → New Bucket → name: `documents` → Public: No
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Dependencies
+## 5. Dependencies
 
 | Prerequisite | Owner | Status |
 |---|---|---|
@@ -143,9 +167,11 @@ Teams depending on Team 5:
 - Team 6 D-10 depends on vector tables existing (D-12)
 - Team 2 D-15/D-16 depends on ingestion complete (D-5)
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Day-1 Checklist
+## 6. Day-1 Checklist
 
 - [ ] Get `.env.dev` from Mahesh / Bhavesh
 - [ ] Clone repo: `git checkout development`
@@ -158,9 +184,11 @@ Teams depending on Team 5:
 - [ ] Create branch: `git checkout -b feature/backend-core-schema`
 - [ ] Start D-3 implementation
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Key Files to Read First
+## 7. Key Files to Read First
 
 | File | Why |
 |------|-----|
@@ -171,9 +199,11 @@ Teams depending on Team 5:
 | `.claude/specs/database.md` | Deep technical data layer spec |
 | `autorag-server/migrations/autorag_schema_supabase.sql` | Exact schema already in Supabase |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Architecture Notes
+## 8. Architecture Notes
 
 - Agent 1 (Ingestion) in the 9-agent LangGraph loop
 - Node: `async def ingestion_node(state: GraphState) -> GraphState`
@@ -182,9 +212,11 @@ Teams depending on Team 5:
 - Vector table per pipeline: `autorag_{pipeline_id}_{version}` — never shared across orgs
 - Embedding dimension 768 is a **frozen contract** — changing it breaks all existing vector tables
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## 🚨 MANDATORY — Before You Raise a PR
+## 9. 🚨 MANDATORY — Before You Raise a PR
 
 > ⚠️ **CI will automatically block your merge if any of these fail.**
 > Run every step locally BEFORE raising a PR. No exceptions.
@@ -235,19 +267,25 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ```
 > 💡 **If CI turns 🔴 red after your PR** — do NOT ask leads to merge. Fix the issue, push to the same branch, CI re-runs automatically.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## How to Update the Task Tracker
+## 10. How to Update the Task Tracker
 
 File: `.claude/TASK_TRACKER.md`
 
 Update D-3, D-5, D-12 status as you complete each. Branch to `development` only.
 Open PRs against `development` — never against `main` or `testing`.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Questions?
+## 11. Questions?
 
 Slack / WhatsApp → **Vikash Kumar** (team lead) or **Mahesh Kumar** (coord)
 DB questions → `.claude/docs/DB_SCHEMA.md` + `.claude/rules/30-database-postgres.md`
 Embedding spec → `.claude/rules/50-rag-system.md`
+
+[↑ Back to top](#-table-of-contents)

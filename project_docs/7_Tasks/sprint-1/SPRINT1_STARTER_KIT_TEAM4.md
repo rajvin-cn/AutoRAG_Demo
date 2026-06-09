@@ -6,16 +6,35 @@
 
 ---
 
-## Team Members
+## 📋 Table of Contents
+
+1. [Team Members](#1-team-members)
+2. [What to Do Right Now](#2-what-to-do-right-now)
+3. [Your Sprint 1 Tasks](#3-your-sprint-1-tasks)
+4. [Sprint 2 Tasks](#4-sprint-2-tasks)
+5. [Environment Setup](#5-environment-setup)
+6. [Dependencies](#6-dependencies)
+7. [Day-1 Checklist](#7-day-1-checklist)
+8. [Key Files to Read First](#8-key-files-to-read-first)
+9. [Architecture Notes](#9-architecture-notes)
+10. [🚨 MANDATORY — Before You Raise a PR](#10--mandatory--before-you-raise-a-pr)
+11. [How to Update the Task Tracker](#11-how-to-update-the-task-tracker)
+12. [Questions?](#12-questions)
+
+---
+
+## 1. Team Members
 
 | Name | Role | GitHub Handle |
 |------|------|---------------|
 | Vanishree | Lead — LangGraph Orchestration | @vanishree |
 | Rajesh S | State transitions + checkpointing | @rajeshs |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## What to Do Right Now
+## 2. What to Do Right Now
 
 1. **Pull latest** — `git checkout development && git pull origin development`
 2. **Set up dev environment** — `cd autorag-server && uv sync --all-groups` + `docker compose up -d`
@@ -23,9 +42,11 @@
 4. **Read orchestration rules** — `.claude/rules/60-agents.md` + `.claude/rules/graph-state-governance.md`
 5. ✅ **D-1 is DONE — start D-7 immediately** — `feature/fastapi-shell` merged 09-Jun-2026; D-7 is now the highest priority task on the board
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Your Sprint 1 Tasks
+## 3. Your Sprint 1 Tasks
 
 Team 4 owns the **LangGraph orchestration layer** — the most critical component of the entire platform. Every agent depends on the GraphState and graph wiring you build in D-7.
 
@@ -115,18 +136,24 @@ observer → END   (if retry_count >= 3)
 - [ ] Integration test: `build_autorag_graph()` compiles without error; ingestion → END traversal works
 - [ ] `make lint` and `make test` pass
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Sprint 2 Tasks (starts after D-7 is merged)
+## 4. Sprint 2 Tasks
+
+Starts after D-7 is merged:
 
 | Task | Branch | Description |
 |------|--------|-------------|
 | D-8 | `feature/graph-checkpointing` | PostgreSQL `PostgresSaver` — checkpoint every node |
 | D-9 | `feature/retry-routing` | Explicit retry graph edges (no inline try/except) |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Environment Setup
+## 5. Environment Setup
 
 **Keys you need** (get from Mahesh/Bhavesh — all in `autorag-server/.env.dev`):
 
@@ -147,9 +174,11 @@ cd autorag-server && uv sync --all-groups
 cd autorag-server && uv run uvicorn app.main:app --reload
 ```
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Dependencies
+## 6. Dependencies
 
 | Prerequisite | Owner | Status |
 |---|---|---|
@@ -161,9 +190,11 @@ cd autorag-server && uv run uvicorn app.main:app --reload
 - All agent nodes (Teams 3, 5, 6, 7, 8) import `GraphState` from your `app/core/state.py`
 - E-1 (Diagnoser) and E-2 (Improver) depend on D-7
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Day-1 Checklist
+## 7. Day-1 Checklist
 
 - [ ] Get `.env.dev` from Mahesh / Bhavesh
 - [ ] Clone repo: `git checkout development`
@@ -175,9 +206,11 @@ cd autorag-server && uv run uvicorn app.main:app --reload
 - [ ] Read `.claude/rules/workflow-contracts.md` — explicit edge contracts
 - [ ] Monitor D-1 completion before starting D-7 implementation
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Key Files to Read First
+## 8. Key Files to Read First
 
 | File | Why |
 |------|-----|
@@ -188,9 +221,11 @@ cd autorag-server && uv run uvicorn app.main:app --reload
 | `autorag-server/app/core/state.py` | Existing GraphState — extend, do not rewrite |
 | `autorag-server/app/core/workflow.py` | Existing workflow skeleton — wire up nodes here |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Architecture Notes
+## 9. Architecture Notes
 
 - D-7 is the **most critical Sprint 1 task** — it unblocks all 9 agent teams
 - `app/core/state.py` is authoritative — `app/graph/state.py` re-exports only
@@ -198,9 +233,11 @@ cd autorag-server && uv run uvicorn app.main:app --reload
 - LLM failover chain: `Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5` — reflected in `llm_provider_used`
 - Retry graph edge: `observer → diagnoser → improver → ingestion` — **never inline try/except**
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## 🚨 MANDATORY — Before You Raise a PR
+## 10. 🚨 MANDATORY — Before You Raise a PR
 
 > ⚠️ **CI will automatically block your merge if any of these fail.**
 > Run every step locally BEFORE raising a PR. No exceptions.
@@ -251,19 +288,25 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ```
 > 💡 **If CI turns 🔴 red after your PR** — do NOT ask leads to merge. Fix the issue, push to the same branch, CI re-runs automatically.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## How to Update the Task Tracker
+## 11. How to Update the Task Tracker
 
 File: `.claude/TASK_TRACKER.md`
 
 Update D-7 status immediately after merge. Branch: `development` only.
 PR must be against `development` — never `main` or `testing`.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Questions?
+## 12. Questions?
 
 Slack / WhatsApp → **Vanishree** (team lead) or **Mahesh Kumar** (coord)
 GraphState contract → `.claude/docs/GRAPH_STATE.md`
 LangGraph rules → `.claude/rules/60-agents.md`
+
+[↑ Back to top](#-table-of-contents)

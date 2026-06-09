@@ -6,7 +6,23 @@
 
 ---
 
-## Team Members
+## 📋 Table of Contents
+
+1. [Team Members](#1-team-members)
+2. [What to Do Right Now](#2-what-to-do-right-now)
+3. [Your Sprint 1 Tasks](#3-your-sprint-1-tasks)
+4. [Environment Setup](#4-environment-setup)
+5. [Dependencies](#5-dependencies)
+6. [Day-1 Checklist](#6-day-1-checklist)
+7. [Key Files to Read First](#7-key-files-to-read-first)
+8. [Architecture Notes](#8-architecture-notes)
+9. [🚨 MANDATORY — Before You Raise a PR](#9--mandatory--before-you-raise-a-pr)
+10. [How to Update the Task Tracker](#10-how-to-update-the-task-tracker)
+11. [Questions?](#11-questions)
+
+---
+
+## 1. Team Members
 
 | Name | Role | GitHub Handle |
 |------|------|---------------|
@@ -14,9 +30,11 @@
 | Pradeep Kumar | Query Rewriter implementation | @pradeep |
 | Kaushlendra Kumar Gupta | Improver support + MLflow | @kaushlendra |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## What to Do Right Now
+## 2. What to Do Right Now
 
 1. **Pull latest** — `git checkout development && git pull origin development`
 2. **Complete C-9b immediately** — populate `autorag-client/.env.dev`, verify `http://localhost:3000` loads
@@ -24,9 +42,11 @@
 4. **Read Query Rewriter + Improver specs** — `.claude/specs/agents/` + `.claude/rules/60-agents.md`
 5. **Monitor Sprint 1–3 progress** — Team 3 implementation (E-2, E-3, E-7) begins Sprint 4
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Your Sprint 1 Tasks
+## 3. Your Sprint 1 Tasks
 
 Team 3's implementation tasks are in **Sprint 4** (Phase E). During Sprint 1, your job is to:
 
@@ -69,9 +89,11 @@ These start after Phase D (Sprint 1–3) is complete:
 - `.claude/rules/workflow-contracts.md` — how the 9-agent loop routes decisions
 - `.claude/rules/evaluator-standards.md` — what the Improver responds to
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Environment Setup
+## 4. Environment Setup
 
 **Keys you need** (get from Mahesh/Bhavesh — all in `autorag-server/.env.dev`):
 
@@ -97,9 +119,11 @@ cd autorag-server && uv run uvicorn app.main:app --reload
 npm run dev --workspace=autorag-client
 ```
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Dependencies
+## 5. Dependencies
 
 | Prerequisite | Owner | Status |
 |---|---|---|
@@ -109,9 +133,11 @@ npm run dev --workspace=autorag-client
 | D-7 LangGraph GraphState (for E-2) | Team 4 | Sprint 1 |
 | D-15 Unified Score (for E-2/E-3) | Team 2 | Sprint 3 |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Day-1 Checklist
+## 6. Day-1 Checklist
 
 - [ ] Get `.env.dev` from Mahesh / Bhavesh
 - [ ] Clone repo: `git checkout development`
@@ -123,9 +149,11 @@ npm run dev --workspace=autorag-client
 - [ ] Read `.claude/rules/workflow-contracts.md` — orchestration contracts
 - [ ] Monitor D-1 through D-14 progress — Team 3 implementation begins at Sprint 4
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Key Files to Read First
+## 7. Key Files to Read First
 
 | File | Why |
 |------|-----|
@@ -135,9 +163,11 @@ npm run dev --workspace=autorag-client
 | `.claude/specs/agents/` | Query Rewriter + Improver interface contracts |
 | `.claude/docs/API_SPEC.md` | Notification + HITL endpoints you will implement |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Architecture Notes
+## 8. Architecture Notes
 
 - Team 3 implements: **Query Rewriter (Agent 2)** + **Improver (Agent 8)** support + notifications
 - Query Rewriter node: `async def query_rewriter_node(state: GraphState) -> GraphState`
@@ -146,9 +176,11 @@ npm run dev --workspace=autorag-client
 - Notifications fire on `workflow.requires_approval` (Unified Score 0.70–0.84) events
 - Every node: must log `x_trace_id`, must mask PII before any write
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## 🚨 MANDATORY — Before You Raise a PR
+## 9. 🚨 MANDATORY — Before You Raise a PR
 
 > ⚠️ **CI will automatically block your merge if any of these fail.**
 > Run every step locally BEFORE raising a PR. No exceptions.
@@ -199,18 +231,24 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ```
 > 💡 **If CI turns 🔴 red after your PR** — do NOT ask leads to merge. Fix the issue, push to the same branch, CI re-runs automatically.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## How to Update the Task Tracker
+## 10. How to Update the Task Tracker
 
 File: `.claude/TASK_TRACKER.md`
 
 Update C-9b status when complete. Sprint 4 task updates (E-2, E-3, E-7) happen in Sprint 4.
 Branch: always commit to `development` branch only.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Questions?
+## 11. Questions?
 
 Slack / WhatsApp → **Vansh** (team lead) or **Mahesh Kumar** (coord)
 Agent specs → `.claude/specs/agents/`
+
+[↑ Back to top](#-table-of-contents)

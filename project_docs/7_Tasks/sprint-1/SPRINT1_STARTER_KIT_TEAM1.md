@@ -6,24 +6,44 @@
 
 ---
 
-## Team Members
+## 📋 Table of Contents
+
+1. [Team Members](#1-team-members)
+2. [What to Do Right Now](#2-what-to-do-right-now)
+3. [Your Sprint 1 Tasks](#3-your-sprint-1-tasks)
+4. [Your Action Items](#4-your-action-items)
+5. [Environment Setup](#5-environment-setup)
+6. [Dependencies](#6-dependencies)
+7. [Day-1 Checklist](#7-day-1-checklist)
+8. [Key Files to Read](#8-key-files-to-read)
+9. [🚨 MANDATORY — Before You Raise a PR](#9--mandatory--before-you-raise-a-pr)
+10. [How to Update the Task Tracker](#10-how-to-update-the-task-tracker)
+11. [Questions?](#11-questions)
+
+---
+
+## 1. Team Members
 
 | Name | Role | GitHub Handle |
 |------|------|---------------|
 | Ashish Singh | Lead — Infrastructure & DB Bootstrap | @ashish |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## What to Do Right Now
+## 2. What to Do Right Now
 
 1. **Pull latest** — `git checkout development && git pull origin development`
 2. **Verify D-2** — Open Supabase Dashboard → SQL Editor → confirm all 9 tables exist (`pipelines`, `pipeline_runs`, `documents`, `retrieval_chunks`, `evaluation_runs`, `deployments`, `audit_log`, `jobs`, `checkpoints`)
 3. **Sprint 1 ongoing** — Monitor D-1 (Team 10) completion; your next tasks are F-1/F-2/F-3/F-4/F-6/F-9 in Sprint 5
 4. **Read your kit** — especially the Phase D next tasks and Sprint 5 preview below
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Your Sprint 1 Tasks
+## 3. Your Sprint 1 Tasks
 
 ### D-2 — Alembic Database Bootstrap ✅ DONE
 
@@ -41,9 +61,11 @@ The Alembic CLI could not run against Supabase's connection pooler in the dev en
 - All indexes (including GIN on JSONB columns)
 - INSERT-ONLY trigger on `audit_log` (UPDATE/DELETE permanently blocked)
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Your Action Items
+## 4. Your Action Items
 
 ### Verify the schema is in place (Day 1)
 
@@ -82,9 +104,11 @@ autorag-server/migrations/autorag_schema_supabase.sql
 ```
 The file uses `CREATE TABLE IF NOT EXISTS` — safe to re-run without side effects.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Environment Setup
+## 5. Environment Setup
 
 **Keys you need** (from `autorag-server/.env.dev` — get from Mahesh/Bhavesh):
 
@@ -100,9 +124,11 @@ docker compose up -d   # PostgreSQL local mirror + Redis
 
 **You do NOT need** the full FastAPI server running for verification — the Supabase dashboard is sufficient.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Dependencies
+## 6. Dependencies
 
 D-2 is complete. Team 1 has no blocking dependencies.
 
@@ -110,9 +136,11 @@ Teams depending on D-2 being DONE:
 - Team 5 (D-3, D-5, D-12) — can now start
 - Team 10 (D-4 audit_log) — depends on schema existing
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Day-1 Checklist
+## 7. Day-1 Checklist
 
 - [ ] Get `.env.dev` from Mahesh / Bhavesh
 - [ ] Log in to Supabase dashboard and verify 9 tables
@@ -121,9 +149,11 @@ Teams depending on D-2 being DONE:
 - [ ] Confirm verification in TASK_TRACKER.md
 - [ ] Slack/WhatsApp Mahesh confirming D-2 verification complete
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Key Files to Read
+## 8. Key Files to Read
 
 | File | Why |
 |------|-----|
@@ -132,9 +162,11 @@ Teams depending on D-2 being DONE:
 | `.claude/rules/30-database-postgres.md` | DB coding rules (UUID v7, audit_log INSERT ONLY, org_id scoping) |
 | `.claude/specs/database.md` | Deep technical spec for the data layer |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## 🚨 MANDATORY — Before You Raise a PR
+## 9. 🚨 MANDATORY — Before You Raise a PR
 
 > ⚠️ **CI will automatically block your merge if any of these fail.**
 > Run every step locally BEFORE raising a PR. No exceptions.
@@ -185,9 +217,11 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ```
 > 💡 **If CI turns 🔴 red after your PR** — do NOT ask leads to merge. Fix the issue, push to the same branch, CI re-runs automatically.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## How to Update the Task Tracker
+## 10. How to Update the Task Tracker
 
 File: `.claude/TASK_TRACKER.md`
 
@@ -198,9 +232,13 @@ Find the D-2 row and change status from `PENDING` to `DONE`:
 
 Branch: always commit to `development` branch only.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Questions?
+## 11. Questions?
 
 Slack / WhatsApp → **Mahesh Kumar** (lead coord)
 Technical DB questions → refer to `.claude/docs/DB_SCHEMA.md` and `.claude/specs/database.md`
+
+[↑ Back to top](#-table-of-contents)

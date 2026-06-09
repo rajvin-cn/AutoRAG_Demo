@@ -6,25 +6,45 @@
 
 ---
 
-## Team Members
+## 📋 Table of Contents
+
+1. [Team Members](#1-team-members)
+2. [What to Do Right Now](#2-what-to-do-right-now)
+3. [Your Sprint 1 Tasks](#3-your-sprint-1-tasks)
+4. [Environment Setup](#4-environment-setup)
+5. [Dependencies](#5-dependencies)
+6. [Day-1 Checklist](#6-day-1-checklist)
+7. [Key Files to Read First](#7-key-files-to-read-first)
+8. [Architecture Notes](#8-architecture-notes)
+9. [🚨 MANDATORY — Before You Raise a PR](#9--mandatory--before-you-raise-a-pr)
+10. [How to Update the Task Tracker](#10-how-to-update-the-task-tracker)
+11. [D-1 → D-4 Sequence](#11-d-1--d-4-sequence)
+
+---
+
+## 1. Team Members
 
 | Name | Role | GitHub Handle |
 |------|------|---------------|
 | Mahesh Kumar | Project Lead + D-1 FastAPI shell | @mahesheuron |
 | Bhavesh Patel | Project Lead + D-4 audit_log | @bhavesh |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## What to Do Right Now
+## 2. What to Do Right Now
 
 1. **Pull latest** — `git checkout development && git pull origin development`
 2. ✅ **D-1 DONE** — `feature/fastapi-shell` merged to `development` (09-Jun-2026). Teams 4, 6, 7 are unblocked.
 3. **Start D-4 now** — create branch `feature/immutable-audit-log`; D-2 schema is done, D-1 app is running
 4. **D-18 follows D-15** — deploy eligibility gate; starts after Team 2 finishes Unified Score
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Your Sprint 1 Tasks
+## 3. Your Sprint 1 Tasks
 
 Team 10 builds the **FastAPI application shell** and the **immutable audit log** — the two foundational pieces that all other teams depend on. D-1 is the critical path dependency for Teams 6, 2, and others.
 
@@ -123,9 +143,11 @@ HITL_REJECTED = "hitl_rejected"
 
 **Why this matters**: The audit log is the forensic record for compliance, incident response, and governance. It cannot be tampered with. Dual enforcement: application layer + database trigger.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Environment Setup
+## 4. Environment Setup
 
 **You have all keys** (leads hold the full `.env.dev`):
 
@@ -162,9 +184,11 @@ curl http://localhost:8000/docs
 # Expected: Swagger UI
 ```
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Dependencies
+## 5. Dependencies
 
 **Team 10 has no blocking dependencies. Start immediately.**
 
@@ -181,9 +205,11 @@ curl http://localhost:8000/docs
 - Team 2 D-15 (evaluator) needs D-1 running
 - D-7 (LangGraph orchestration) needs D-1 as base
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Day-1 Checklist
+## 6. Day-1 Checklist
 
 - [ ] `git checkout development && git pull`
 - [ ] `cd autorag-server && uv sync --all-groups`
@@ -197,9 +223,11 @@ curl http://localhost:8000/docs
 - [ ] Create branch: `git checkout -b feature/fastapi-shell`
 - [ ] Start D-1 implementation — D-1 is the critical path, start today
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Key Files to Read First
+## 7. Key Files to Read First
 
 | File | Why |
 |------|-----|
@@ -211,9 +239,11 @@ curl http://localhost:8000/docs
 | `.claude/rules/30-database-postgres.md` | Audit log INSERT ONLY, UUID v7 |
 | `.claude/docs/DB_SCHEMA.md` | audit_log table schema |
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## Architecture Notes
+## 8. Architecture Notes
 
 - Team 10 owns the **application shell** — the base all other teams build on
 - Route → Service → Repository layer separation is non-negotiable (Rule 10)
@@ -222,9 +252,11 @@ curl http://localhost:8000/docs
 - `audit_log` is INSERT ONLY at both app layer (Rule 30) and DB layer (trigger from D-2)
 - No business logic in route handlers — even a simple `if/else` belongs in a service
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## 🚨 MANDATORY — Before You Raise a PR
+## 9. 🚨 MANDATORY — Before You Raise a PR
 
 > ⚠️ **CI will automatically block your merge if any of these fail.**
 > Run every step locally BEFORE raising a PR. No exceptions.
@@ -275,9 +307,11 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ```
 > 💡 **If CI turns 🔴 red after your PR** — do NOT ask leads to merge. Fix the issue, push to the same branch, CI re-runs automatically.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## How to Update the Task Tracker
+## 10. How to Update the Task Tracker
 
 File: `.claude/TASK_TRACKER.md`
 
@@ -287,9 +321,11 @@ Update D-1 and D-4 status as you complete each.
 
 Branch: always `development`. PRs: against `development` only.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
-## D-1 → D-4 Sequence
+## 11. D-1 → D-4 Sequence
 
 ```
 D-1 FastAPI shell (Mahesh)     →  merge to development
@@ -299,3 +335,5 @@ D-4 Audit log (Bhavesh)       →  can run in parallel with D-1
 ```
 
 Both tasks can start simultaneously since D-4 only needs the SQLAlchemy base classes that will be part of D-1.
+
+[↑ Back to top](#-table-of-contents)
