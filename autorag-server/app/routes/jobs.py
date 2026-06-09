@@ -1,5 +1,6 @@
 """GET /api/v1/jobs/{job_id} — Poll LangGraph job status."""
 from fastapi import APIRouter, Depends
+
 from app.core.dependencies import get_trace_id
 
 router = APIRouter(tags=["Jobs"])

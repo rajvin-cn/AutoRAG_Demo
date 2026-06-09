@@ -7,7 +7,7 @@ Import order follows FK dependency chain:
 All models share Base from app.models.base.
 Alembic env.py imports Base.metadata for autogenerate.
 """
-from app.models.audit_log import AuditLog, APPROVED_EVENT_TYPES
+from app.models.audit_log import APPROVED_EVENT_TYPES, AuditLog
 from app.models.base import Base, uuid7
 from app.models.deployment import Deployment
 from app.models.evaluation_run import EvaluationRun

@@ -2,6 +2,7 @@
 # TODO (Team 3): implement — Spec: .claude/specs/api-design.md § pipelines
 
 from __future__ import annotations
+
 from pydantic import BaseModel
 
 

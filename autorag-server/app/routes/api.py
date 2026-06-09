@@ -32,7 +32,6 @@ async def api_health(trace_id: str = Depends(get_trace_id)) -> dict[str, Any]:
     Returns 200 when all critical dependencies are reachable.
     Returns 503 when any dependency is unavailable.
     """
-    import asyncio
 
     from fastapi.responses import JSONResponse
 

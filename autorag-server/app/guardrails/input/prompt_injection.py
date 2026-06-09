@@ -6,8 +6,8 @@ Heuristic patterns + optional LLM-based classification for high-confidence block
 """
 from __future__ import annotations
 
-import re
 import logging
+import re
 from dataclasses import dataclass
 
 logger = logging.getLogger(__name__)

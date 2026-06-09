@@ -9,9 +9,8 @@ Usage:
 """
 from __future__ import annotations
 
-import re
 import logging
-from typing import TYPE_CHECKING
+import re
 
 logger = logging.getLogger(__name__)
 

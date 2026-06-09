@@ -1,5 +1,6 @@
 """POST /api/v1/ingest — Upload docs → OCR → PII scan → chunk → Supabase Storage + Vector."""
-from fastapi import APIRouter, Depends, UploadFile, File
+from fastapi import APIRouter, Depends, File, UploadFile
+
 from app.core.dependencies import get_trace_id
 
 router = APIRouter(prefix="/api/v1/ingest", tags=["Ingestion"])

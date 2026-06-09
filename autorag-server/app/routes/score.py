@@ -1,5 +1,6 @@
 """GET /api/v1/score/{run_id} — Fetch evaluation results + failure taxonomy."""
 from fastapi import APIRouter, Depends
+
 from app.core.dependencies import get_trace_id
 
 router = APIRouter(prefix="/api/v1/score", tags=["Evaluation"])

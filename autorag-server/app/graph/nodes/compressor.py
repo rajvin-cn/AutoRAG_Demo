@@ -3,6 +3,7 @@
 # Must: stay within token_budget; preserve highest-scored chunks
 
 from __future__ import annotations
+
 from app.core.state import GraphState
 
 

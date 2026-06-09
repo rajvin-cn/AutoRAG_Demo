@@ -1,6 +1,7 @@
 """FastAPI dependency injection — shared across all routes."""
-from fastapi import Header
 import uuid
+
+from fastapi import Header
 
 
 async def get_trace_id(x_trace_id: str = Header(default="")) -> str:

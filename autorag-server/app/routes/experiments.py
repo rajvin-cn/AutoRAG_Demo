@@ -1,6 +1,7 @@
 """GET /api/v1/experiments — List evaluation runs with score deltas."""
 from fastapi import APIRouter, Depends
-from app.core.dependencies import get_trace_id, get_organization_id
+
+from app.core.dependencies import get_organization_id, get_trace_id
 
 router = APIRouter(prefix="/api/v1/experiments", tags=["Experiments"])
 

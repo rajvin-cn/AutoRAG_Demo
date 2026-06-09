@@ -1,5 +1,6 @@
 """POST /api/v1/approve — Submit human-in-the-loop approval decision."""
 from fastapi import APIRouter, Depends
+
 from app.core.dependencies import get_trace_id
 
 router = APIRouter(tags=["HITL"])

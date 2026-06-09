@@ -3,6 +3,7 @@
 # Pushes metrics to Prometheus; triggers diagnosis if thresholds breached
 
 from __future__ import annotations
+
 from app.core.state import GraphState
 
 

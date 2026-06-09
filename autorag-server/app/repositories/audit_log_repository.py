@@ -19,12 +19,12 @@ Spec: .claude/specs/database.md § audit_log table
 from __future__ import annotations
 
 import uuid
-from typing import Sequence
+from collections.abc import Sequence
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.audit_log import AuditLog, APPROVED_EVENT_TYPES
+from app.models.audit_log import APPROVED_EVENT_TYPES, AuditLog
 
 
 class AuditLogRepository:

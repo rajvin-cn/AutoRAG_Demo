@@ -5,8 +5,8 @@ Uses heuristic patterns aligned with known jailbreak taxonomies.
 """
 from __future__ import annotations
 
-import re
 import logging
+import re
 from dataclasses import dataclass
 
 logger = logging.getLogger(__name__)
