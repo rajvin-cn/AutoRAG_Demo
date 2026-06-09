@@ -7,9 +7,6 @@ See:
   .claude/rules/workflow-contracts.md — orchestration contracts
   .claude/rules/graph-state-governance.md — GraphState rules
   .claude/specs/agents/ — per-agent interface contracts
-
-SKELETON STUB: Node imports and edge logic are placeholders.
-Teams implement each node in their respective module under app/graph/nodes/.
 """
 
 from __future__ import annotations
@@ -26,14 +23,14 @@ from langgraph.graph.state import CompiledStateGraph
 
 from app.core.config import settings
 from app.core.state import GraphState
+from app.graph.nodes.improver import improver_node
 
 if TYPE_CHECKING:
     from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver  # noqa: F401
 
 logger = logging.getLogger(__name__)
 
-# TODO: Import agent nodes once implemented by their respective teams.
-# Example:
+# TODO: Uncomment each import once the team completes the node.
 #   from app.graph.nodes.ingestion import ingestion_node
 #   from app.graph.nodes.query_rewriter import query_rewriter_node
 #   from app.graph.nodes.builder import builder_node
@@ -41,7 +38,6 @@ logger = logging.getLogger(__name__)
 #   from app.graph.nodes.evaluator import evaluator_node
 #   from app.graph.nodes.observer import observer_node
 #   from app.graph.nodes.diagnoser import diagnoser_node
-#   from app.graph.nodes.improver import improver_node
 #   from app.graph.nodes.deployer import deployer_node
 
 
@@ -110,16 +106,15 @@ async def _stub_hitl_node(state: GraphState) -> GraphState:
 
 
 def _route_after_evaluator(state: GraphState) -> str:
-    """Route after Evaluator. Priority order is FIXED — do not reorder (AC-5).
+    """Route after Evaluator. Priority order is FIXED.
 
     1. Safety override (guardrail_blocked) — highest priority
-    2. Faithfulness hard block (< 0.5) — non-bypassable (evaluator-standards.md Rule 6)
+    2. Faithfulness hard block (< 0.5) — non-bypassable
     3. Adversarial block (pass_rate < 1.0)
     4. Deploy gate (>= 0.85)
     5. HITL gate (0.70–0.84)
     6. Retry loop (< 0.70)
     """
-    # 1. Safety override — highest priority (ai-guardrails.md Rule 1)
     if state.get("guardrail_blocked"):
         return END  # type: ignore[return-value]
 
@@ -134,7 +129,6 @@ def _route_after_evaluator(state: GraphState) -> str:
         return END  # type: ignore[return-value]
 
     score = state.get("unified_score") or 0.0
-
     if score >= 0.85:
         return "deployer"
     if score >= 0.70:
@@ -157,6 +151,22 @@ def _route_after_improver(state: GraphState) -> str:
     return "ingestion"
 
 
+def _route_after_deployer(state: GraphState) -> str:
+    """After deployer: observer continues monitoring on rollback, END on success/failure."""
+    if state.get("deploy_status") == "rolled_back":
+        return "observer"
+    return END  # type: ignore[return-value]
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Public aliases — used by tests and external callers
+# ──────────────────────────────────────────────────────────────────────────────
+
+route_after_evaluation = _route_after_evaluator
+route_after_diagnosis = _route_after_observer
+route_after_deployment = _route_after_deployer
+
+
 # ──────────────────────────────────────────────────────────────────────────────
 # Graph assembly
 # ──────────────────────────────────────────────────────────────────────────────
@@ -165,17 +175,7 @@ def _route_after_improver(state: GraphState) -> str:
 def build_autorag_graph(
     checkpointer: BaseCheckpointSaver[Any] | None = None,
 ) -> CompiledStateGraph:
-    """Assemble and compile the AutoRAG 9-agent LangGraph.
-
-    Args:
-        checkpointer: Optional LangGraph checkpoint saver. In production this is
-            an AsyncPostgresSaver wired by create_workflow_with_checkpointer().
-            If None, the graph runs without persistence (local/testing only).
-
-    Returns:
-        CompiledStateGraph — ready for invocation.
-        Pass config={"configurable": {"thread_id": pipeline_id}} on every call.
-    """
+    """Assemble and compile the AutoRAG 9-agent LangGraph."""
     graph = StateGraph(GraphState)
 
     # ── Nodes ─────────────────────────────────────────────────────────────────
@@ -233,8 +233,14 @@ def build_autorag_graph(
         },
     )
 
-    # ── Terminal node ──────────────────────────────────────────────────────────
-    graph.add_edge("deployer", END)
+    graph.add_conditional_edges(
+        "deployer",
+        _route_after_deployer,
+        {
+            "observer": "observer",
+            END: END,
+        },
+    )
 
     return graph.compile(checkpointer=checkpointer)
 
@@ -270,7 +276,6 @@ async def create_workflow_with_checkpointer() -> (
         yield build_autorag_graph(checkpointer=MemorySaver())
         return
 
-    # Late import — psycopg/libpq only needed when SUPABASE_DB_URL is set
     from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver  # noqa: PLC0415
 
     async with AsyncPostgresSaver.from_conn_string(db_url) as checkpointer:
@@ -278,10 +283,5 @@ async def create_workflow_with_checkpointer() -> (
         logger.info("AsyncPostgresSaver ready — checkpointing to Supabase PostgreSQL")
         yield build_autorag_graph(checkpointer=checkpointer)
 
-
-# ──────────────────────────────────────────────────────────────────────────────
-# Module-level graph — no checkpointer (local dev / import-time use only)
-# For production, use create_workflow_with_checkpointer() in FastAPI lifespan.
-# ──────────────────────────────────────────────────────────────────────────────
 
 autorag_workflow = build_autorag_graph()

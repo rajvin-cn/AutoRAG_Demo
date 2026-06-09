@@ -121,6 +121,7 @@ module = [
     "google.generativeai.*",
     "cohere.*",
     "ragas.*",
+    "mlflow.*",
     "prometheus_fastapi_instrumentator.*",
     "uuid_utils.*",
 ]
