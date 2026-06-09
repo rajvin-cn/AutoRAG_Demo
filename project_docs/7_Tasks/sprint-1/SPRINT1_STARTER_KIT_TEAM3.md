@@ -22,7 +22,7 @@
 2. **Complete C-9b immediately** — populate `autorag-client/.env.dev`, verify `http://localhost:3000` loads
 3. **Set up dev environment** — `cd autorag-server && uv sync --all-groups` + `npm install`
 4. **Read Query Rewriter + Improver specs** — `.claude/specs/agents/` + `.claude/rules/60-agents.md`
-5. **Monitor Sprint 1–3 progress** — Team 3 implementation (E-2, E-3, E-5, E-6) begins Sprint 4
+5. **Monitor Sprint 1–3 progress** — Team 3 implementation (E-2, E-3, E-7) begins Sprint 4
 
 ---
 
@@ -61,6 +61,7 @@ These start after Phase D (Sprint 1–3) is complete:
 |------|--------|-------------|
 | E-2 | `feature/improver-agent` | Improver agent — variant config generation |
 | E-3 | `feature/mlflow-telemetry` | MLflow experiment logging |
+| E-7 | `feature/query-rewriter-agent` | Query Rewriter agent — LLM-based query reformulation |
 
 **Use Sprint 1 to read and understand:**
 - `.claude/specs/agents/` — Query Rewriter and Improver agent contracts
@@ -104,7 +105,7 @@ npm run dev --workspace=autorag-client
 |---|---|---|
 | C-8 API keys distributed | EURI Team / Mahesh | Pending |
 | C-9a Backend env verified | Bhavesh Patel | Pending |
-| D-1 FastAPI shell (for E-5/E-6) | Team 10 | Sprint 1 |
+| D-1 FastAPI shell (for E-2) | Team 10 | Sprint 1 |
 | D-7 LangGraph GraphState (for E-2) | Team 4 | Sprint 1 |
 | D-15 Unified Score (for E-2/E-3) | Team 2 | Sprint 3 |
 
@@ -151,7 +152,7 @@ npm run dev --workspace=autorag-client
 
 File: `.claude/TASK_TRACKER.md`
 
-Update C-9b status when complete. Sprint 4 task updates (E-2, E-3, E-5, E-6) happen in Sprint 4.
+Update C-9b status when complete. Sprint 4 task updates (E-2, E-3, E-7) happen in Sprint 4.
 Branch: always commit to `development` branch only.
 
 ---

@@ -118,6 +118,22 @@ The 4-stage retrieval pipeline (Rule 50):
 
 ---
 
+## Sprint 4 Preview — Your Implementation Task
+
+This starts after Phase D (Sprint 1–3) is complete:
+
+| Task | Branch | Description | Depends on |
+|------|--------|-------------|------------|
+| E-8 | `feature/compressor-agent` | Context Compressor agent — token-budget context reduction before LLM generation | D-7, D-10 |
+
+**Use Sprint 1 to read and understand:**
+- `.claude/specs/agents/` — Compressor agent (Agent 4) interface contract
+- `.claude/rules/60-agents.md` — LangGraph node pattern: `async def compressor_node(state: GraphState) -> GraphState`
+  - Reads: `GraphState.retrieved_chunks`, writes: `GraphState.compressed_context`
+- `.claude/rules/50-rag-system.md` — 4-stage retrieval stack (your D-10 to D-13 work feeds the compressor)
+
+---
+
 ## Environment Setup
 
 **Keys you need** (get from Mahesh/Bhavesh — all in `autorag-server/.env.dev`):
