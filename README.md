@@ -2,7 +2,8 @@
 
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Mentor**: Vikas Kumar | **Guide**: Sudhanshu Kumar, Euron Consulting
-**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 08-Jun-2026 (IST)
+**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 09-Jun-2026 (IST)
+**Phase Status**: 🔵 **Phase D ACTIVE — Sprint 1** (09-Jun-2026) | Phases A ✅ B ✅ C ✅ 100% DONE
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green?logo=fastapi)
@@ -22,7 +23,8 @@
 1. [What Is This Project?](#1-what-is-this-project)
 2. [System Workflow — At a Glance](#2-system-workflow--at-a-glance)
 3. [Team Responsibilities & Phases](#3-team-responsibilities)
-4. [How It Works — The 9-Agent Loop](#4-how-it-works--the-9-agent-loop)
+4. [🔵 Phase D — Active Sprint: What Each Team Is Building](#-phase-d--active-sprint-what-each-team-is-building)
+5. [How It Works — The 9-Agent Loop](#5-how-it-works--the-9-agent-loop)
 5. [Technology Stack](#5-technology-stack)
 6. [Folder Structure — Where Everything Lives](#6-folder-structure--where-everything-lives)
 
@@ -151,18 +153,18 @@ User uploads documents
 
 ### Who Leads What
 
-| Team | Lead(s) | Size | What They Build |
-|------|---------|------|----------------|
-| 🟣 **Team 10** | Mahesh Kumar, Bhavesh Patel | 2 | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management |
-| ⬛ **Team 1** | Ashish Singh | 3 | AWS cloud setup — network, containers, security, Redis queue |
-| 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests |
-| 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging |
-| 🔵 **Team 4** | Vanishree | 3 | LangGraph flowchart that controls all 9 agents and saves their progress |
-| 🔵 **Team 5** | Vikash Kumar | 3 | Document uploader + Builder agent (indexes docs so they can be searched) |
-| 🔵 **Team 6** | Sohail Sheikh | 3 | Vector search tables + hybrid search pipeline (finds the right document chunks) |
-| 🔵 **Team 7** | Santosh V | 3 | PII detector & masker + document parser (PDF, Word, HTML) |
-| 🔵 **Team 8** | Gopinadh Bapatla | 2 | Document splitter + Cohere reranker + Compressor agent |
-| 🟢 **Team 9** | Saurabh Kumar | 2 | Web dashboard, setup wizard, live agent progress charts |
+| Team | Lead(s) | Size | What They Build | Phase D Tasks |
+|------|---------|------|----------------|--------------|
+| 🟣 **Team 10** | Mahesh Kumar, Bhavesh Patel | 2 | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management | D-1, D-4, D-18 |
+| ⬛ **Team 1** | Ashish Singh | 3 | AWS cloud setup — network, containers, security, Redis queue | D-2 ✅ |
+| 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests | D-15, D-16, D-17 |
+| 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging | E-2, E-3 (Sprint 4) |
+| 🔵 **Team 4** | Vanishree | 3 | LangGraph flowchart that controls all 9 agents and saves their progress | D-7, D-8, D-9 |
+| 🔵 **Team 5** | Vikash Kumar | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3, D-5, D-12 |
+| 🔵 **Team 6** | Sohail Sheikh | 3 | Vector search tables + hybrid search pipeline (finds the right document chunks) | D-10, D-11, D-13 |
+| 🔵 **Team 7** | Santosh V | 3 | PII detector & masker + document parser (PDF, Word, HTML) | D-5, D-6 |
+| 🔵 **Team 8** | Gopinadh Bapatla | 2 | Document splitter + Cohere reranker + Compressor agent | D-11, D-14 |
+| 🟢 **Team 9** | Saurabh Kumar | 2 | Web dashboard, setup wizard, live agent progress charts | E-4, E-5, E-6 (Sprint 4) |
 
 [↑ Back to Table of Contents](#-table-of-contents)
 
@@ -176,8 +178,8 @@ The project is structured in **6 phases** (A–F) executed sequentially:
 |-------|-------|-------|--------|
 | **Phase A** | Core MVP & Evaluation Runtime | Backend API shell, Custom PII masking, 3-layer evaluator gate (score ≥ 0.85) | ✅ Complete |
 | **Phase B** | LangGraph Orchestration & Config | 9-agent state machine, Redis workers, Next.js Configurator, Diagnoser/Improver loop | ✅ Complete |
-| **Phase C** | Platform Setup & Team Readiness | Docker environment, Supabase setup, Prometheus/Grafana, API keys, starter kits | 🟡 In Progress (90%) |
-| **Phase D** | Core Implementation — 9-Agent Loop | Implement all 9 agents, vector DB isolation, retrieval pipeline, evaluation metrics | ⏳ Pending Phase C completion |
+| **Phase C** | Platform Setup & Team Readiness | Docker environment, Supabase setup, Prometheus/Grafana, API keys, starter kits | ✅ Complete (09-Jun-2026) |
+| **Phase D** | Core Implementation — 9-Agent Loop | Implement all 9 agents, vector DB isolation, retrieval pipeline, evaluation metrics | 🔵 **ACTIVE — Sprint 1 live** |
 | **Phase E** | Integration & Testing | End-to-end testing, security validation, performance tuning, UAT completion | ⏳ After Phase D |
 | **Phase F** | Production Readiness & Launch | ECS Fargate deployment, blue/green strategy, monitoring/alerts, go-live checklist | ⏳ After Phase E |
 
@@ -187,7 +189,71 @@ The project is structured in **6 phases** (A–F) executed sequentially:
 
 ---
 
-## 4. How It Works — The 9-Agent Loop
+## 🔵 Phase D — Active Sprint: What Each Team Is Building
+
+**Phase D (Core Implementation) is ACTIVE as of 09-Jun-2026.** Phases A, B, C are 100% complete.
+Sprint 1 (D-1 to D-7) is live now. Sprint 2 (D-8 to D-14) queues immediately after. Sprint 3 (D-15 to D-18) follows.
+
+> ⚡ **Critical Path:**
+> **D-1** FastAPI shell (Team 10) → **D-7** LangGraph GraphState (Team 4) → **D-10** Supabase Vector client (Team 6) → **D-15** Unified Score (Team 2)
+> Each arrow = must complete before the next starts. **D-1 is the unblock-all gate — it starts now.**
+
+### Per-Team Highlights — What's Being Built Right Now
+
+- ✅ **Team 1** (Ashish Singh) — **D-2 Alembic migrations DONE** — unblocked all schema work (D-3, D-4, D-5, D-6)
+- ⚡ **Team 10** (Mahesh + Bhavesh) — **D-1 FastAPI shell** (STARTS NOW — critical path gate) + D-4 `audit_log` table + D-18 deploy eligibility gate
+- ⚡ **Team 4** (Vanishree) — **D-7 LangGraph + GraphState schema** (all 9 agent teams blocked until this is done) + D-8 PostgreSQL checkpointing + D-9 retry graph edges
+- 🔧 **Team 5** (Vikash Kumar) — D-3 core SQL tables (pipelines, runs, evals, deploys) + D-5 document parser + D-12 Gemini Embedding 2 batch
+- 🔧 **Team 7** (Santosh V) — D-5 document parser (joint with Team 5) + D-6 Custom PII Detection & Masking (mandatory pre-LLM gate)
+- 🔧 **Team 6** (Sohail Sheikh) — D-10 Supabase Vector client wrapper + D-11 chunking adapters + D-13 Dense+BM25 hybrid search with RRF fusion
+- 🔧 **Team 8** (Gopinadh Bapatla) — D-11 chunking adapters (joint with Team 6) + D-14 Cohere Rerank v3 (fallback: BGE-Reranker)
+- 📊 **Team 2** (Mrityunjay) — D-15 Unified Score formula + D-16 RAGAS metrics (Faithfulness, Precision, Recall) + D-17 Adversarial Q&A suite
+- 🎨 **Team 3** (Vansh) — Sprint 4: Query Rewriter agent (E-2) + Context Compressor agent (E-3) — designing interfaces now
+- 🎨 **Team 9** (Saurabh Kumar) — Sprint 4: Next.js 14 Dashboard (E-4 pipeline view, E-5 evaluation view, E-6 deploy control panel)
+
+### Sprint 1 — ACTIVE (D-1 to D-7)
+
+| Task | What It Builds | Team | Lead | Status |
+|------|---------------|------|------|--------|
+| **D-1** | FastAPI shell, `/health`, OpenAPI scaffold | Team 10 | Mahesh / Bhavesh | ⚡ START NOW |
+| **D-2** | Alembic migrations bootstrap | Team 1 | Ashish Singh | ✅ DONE |
+| **D-3** | Core SQL tables (pipelines, runs, evals, deploys) | Team 5 | Vikash Kumar | Pending D-2 ✅ |
+| **D-4** | `audit_log` table (INSERT ONLY, 11 event types) | Team 10 | Mahesh / Bhavesh | Pending D-2 ✅ |
+| **D-5** | Document parser + Supabase Storage upload | Team 5 + 7 | Vikash + Santosh | Pending D-3 |
+| **D-6** | Custom PII Detection & Masking (pre-LLM gate) | Team 7 | Santosh V | Pending D-5 |
+| **D-7** | LangGraph runtime + GraphState schema (9 nodes) | Team 4 | Vanishree | Pending D-1 |
+
+### Sprint 2 — Queued (D-8 to D-14)
+
+| Task | What It Builds | Team | Lead |
+|------|---------------|------|------|
+| **D-8** | PostgreSQL graph checkpointing (`PostgresSaver`) | Team 4 | Vanishree |
+| **D-9** | Explicit retry graph edges (max 3 retries) | Team 4 | Vanishree |
+| **D-10** | Supabase Vector client wrapper (pgvector) | Team 6 | Sohail Sheikh |
+| **D-11** | Chunking adapters (Semantic, Hierarchical, Late) | Team 6 + 8 | Sohail + Gopinadh |
+| **D-12** | Gemini Embedding 2 batch pipeline | Team 5 | Vikash Kumar |
+| **D-13** | Dense + BM25 hybrid search + RRF fusion | Team 6 | Sohail Sheikh |
+| **D-14** | Cohere Rerank v3 + BGE-Reranker fallback | Team 8 | Gopinadh Bapatla |
+
+### Sprint 3 — Queued (D-15 to D-18) — Evaluation & Deploy Gate
+
+| Task | What It Builds | Team | Lead |
+|------|---------------|------|------|
+| **D-15** | Unified Score formula (`0.25R + 0.35Q + 0.25F − 0.10L − 0.05C`) | Team 2 | Mrityunjay |
+| **D-16** | RAGAS metrics (Faithfulness, Context Precision, Recall) | Team 2 | Mrityunjay |
+| **D-17** | Adversarial Q&A suite (10 unanswerable questions) | Team 2 | Mrityunjay |
+| **D-18** | Deploy eligibility gate (Unified Score ≥ 0.85 = ship) | Team 10 | Mahesh / Bhavesh |
+
+**Sprint 1 Starter Kits** (acceptance criteria + environment setup for each team):
+`project_docs/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM{1..10}.md`
+
+Full execution board: [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
+
+[↑ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 5. How It Works — The 9-Agent Loop
 
 The system uses **9 specialized AI agents** — think of them as 9 expert workers, each responsible for one specific job, passing their work to the next. They form a **closed improvement loop that never stops**: after a pipeline deploys, they keep watching and improving it automatically.
 
@@ -1405,4 +1471,4 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 
 *This README is the first file any new team member reads. It is kept up to date with every project change.*
 *For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md). For active contributors see [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md).*
-*Last updated: 08-Jun-2026*
+*Last updated: 09-Jun-2026 — Phase D ACTIVE, Sprint 1 live, team task highlights added*
