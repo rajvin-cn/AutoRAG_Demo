@@ -56,9 +56,9 @@ class Pipeline(Base):
     deleted_at: Mapped[datetime | None] = mapped_column(nullable=True)  # soft-delete
 
     # Relationships
-    versions: Mapped[list["PipelineVersion"]] = relationship(back_populates="pipeline")  # type: ignore[name-defined]
-    evaluation_runs: Mapped[list["EvaluationRun"]] = relationship(back_populates="pipeline")  # type: ignore[name-defined]
-    deployments: Mapped[list["Deployment"]] = relationship(back_populates="pipeline")  # type: ignore[name-defined]
+    versions: Mapped[list[PipelineVersion]] = relationship(back_populates="pipeline")  # type: ignore[name-defined]  # noqa: F821
+    evaluation_runs: Mapped[list[EvaluationRun]] = relationship(back_populates="pipeline")  # type: ignore[name-defined]  # noqa: F821
+    deployments: Mapped[list[Deployment]] = relationship(back_populates="pipeline")  # type: ignore[name-defined]  # noqa: F821
 
     def __repr__(self) -> str:
         return f"<Pipeline id={self.id} name={self.name} status={self.status}>"

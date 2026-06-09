@@ -58,8 +58,8 @@ class Deployment(Base):
     )
 
     # Relationships
-    pipeline: Mapped["Pipeline"] = relationship(back_populates="deployments")  # type: ignore[name-defined]
-    evaluation_run: Mapped["EvaluationRun"] = relationship(back_populates="deployment")  # type: ignore[name-defined]
+    pipeline: Mapped[Pipeline] = relationship(back_populates="deployments")  # type: ignore[name-defined]  # noqa: F821
+    evaluation_run: Mapped[EvaluationRun] = relationship(back_populates="deployment")  # type: ignore[name-defined]  # noqa: F821
 
     def __repr__(self) -> str:
         return f"<Deployment id={self.id} status={self.status} score={self.unified_score_at_deploy}>"

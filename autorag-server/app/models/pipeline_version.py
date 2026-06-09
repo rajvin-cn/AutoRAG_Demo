@@ -42,7 +42,7 @@ class PipelineVersion(Base):
     )
 
     # Relationships
-    pipeline: Mapped["Pipeline"] = relationship(back_populates="versions")  # type: ignore[name-defined]
+    pipeline: Mapped[Pipeline] = relationship(back_populates="versions")  # type: ignore[name-defined]  # noqa: F821
 
     def __repr__(self) -> str:
         return f"<PipelineVersion pipeline={self.pipeline_id} v={self.version_number} table={self.vector_table_name}>"

@@ -9,26 +9,27 @@ Production:
     uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4
 """
 
+import uuid
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from typing import Any
-import uuid
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel
+from starlette.responses import Response
 
 from app.core.config import settings
 from app.routes.api import api_router
-
 
 # ─────────────────────────────────────────────────────────────
 # Startup Validation — fail fast on missing critical config
 # ─────────────────────────────────────────────────────────────
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     _required = {
         "DATABASE_URL": settings.database_url,
         "SUPABASE_URL": settings.supabase_url,
@@ -77,7 +78,7 @@ app.add_middleware(
 # ─────────────────────────────────────────────────────────────
 
 @app.middleware("http")
-async def trace_id_middleware(request: Request, call_next):
+async def trace_id_middleware(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
     trace_id = request.headers.get("X-Trace-ID") or str(uuid.uuid4())
     response = await call_next(request)
     response.headers["X-Trace-ID"] = trace_id
@@ -103,7 +104,7 @@ Instrumentator().instrument(app).expose(app)
 # Standard Response Wrapper
 # ─────────────────────────────────────────────────────────────
 
-def ok(data: Any, request_id: str = "") -> dict[str, Any]:
+def ok(data: object, request_id: str = "") -> dict[str, Any]:
     """Standard success response envelope."""
 
     return {

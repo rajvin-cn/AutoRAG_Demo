@@ -81,8 +81,8 @@ class EvaluationRun(Base):
     )
 
     # Relationships
-    pipeline: Mapped["Pipeline"] = relationship(back_populates="evaluation_runs")  # type: ignore[name-defined]
-    deployment: Mapped["Deployment | None"] = relationship(back_populates="evaluation_run")  # type: ignore[name-defined]
+    pipeline: Mapped[Pipeline] = relationship(back_populates="evaluation_runs")  # type: ignore[name-defined]  # noqa: F821
+    deployment: Mapped[Deployment | None] = relationship(back_populates="evaluation_run")  # type: ignore[name-defined]  # noqa: F821
 
     @property
     def is_deploy_eligible(self) -> bool:

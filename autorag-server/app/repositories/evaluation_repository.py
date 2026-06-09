@@ -15,8 +15,9 @@ Spec: .claude/specs/database.md § evaluation_runs table
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
-from typing import Sequence
+from collections.abc import Sequence
+from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -42,7 +43,7 @@ class EvaluationRepository:
         organization_id: uuid.UUID,
         run_id: uuid.UUID,
         dataset_version: str | None = None,
-        **kwargs,
+        **kwargs: Any,  # noqa: ANN401
     ) -> EvaluationRun:
         """Insert a new evaluation_run row and return the ORM instance.
 
@@ -97,7 +98,7 @@ class EvaluationRepository:
             faithfulness: If < 0.5 → is_deploy_eligible returns False (hard block).
         """
         values: dict = {
-            "updated_at": datetime.now(timezone.utc),
+            "updated_at": datetime.now(UTC),
         }
         if unified_score is not None:
             values["unified_score"] = unified_score
@@ -148,7 +149,7 @@ class EvaluationRepository:
                 EvaluationRun.run_id == run_id,
                 EvaluationRun.organization_id == organization_id,
             )
-            .values(status=status, updated_at=datetime.now(timezone.utc))
+            .values(status=status, updated_at=datetime.now(UTC))
         )
         await self._session.execute(stmt)
 

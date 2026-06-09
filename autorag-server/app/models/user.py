@@ -35,7 +35,7 @@ class User(Base):
     deleted_at: Mapped[datetime | None] = mapped_column(nullable=True)  # soft-delete
 
     # Relationships
-    organization: Mapped["Organization"] = relationship(back_populates=None)  # type: ignore[name-defined]
+    organization: Mapped[Organization] = relationship(back_populates=None)  # type: ignore[name-defined]  # noqa: F821
 
     def __repr__(self) -> str:
         return f"<User id={self.id} email={self.email} role={self.role}>"

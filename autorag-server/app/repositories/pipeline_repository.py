@@ -15,8 +15,9 @@ Spec: .claude/specs/database.md § pipelines table
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
-from typing import Sequence
+from collections.abc import Sequence
+from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -36,7 +37,7 @@ class PipelineRepository:
 
     # ── Write operations ──────────────────────────────────────────────────────
 
-    async def create(self, *, organization_id: uuid.UUID, name: str, **kwargs) -> Pipeline:
+    async def create(self, *, organization_id: uuid.UUID, name: str, **kwargs: Any) -> Pipeline:  # noqa: ANN401
         """Insert a new pipeline row and return the ORM instance.
 
         Args:
@@ -81,7 +82,7 @@ class PipelineRepository:
                 Pipeline.organization_id == organization_id,
                 Pipeline.deleted_at.is_(None),
             )
-            .values(status=status, updated_at=datetime.now(timezone.utc))
+            .values(status=status, updated_at=datetime.now(UTC))
         )
         result = await self._session.execute(stmt)
         if result.rowcount == 0:
@@ -109,7 +110,7 @@ class PipelineRepository:
             )
             .values(
                 unified_score=unified_score,
-                updated_at=datetime.now(timezone.utc),
+                updated_at=datetime.now(UTC),
             )
         )
         await self._session.execute(stmt)
@@ -133,7 +134,7 @@ class PipelineRepository:
                 Pipeline.organization_id == organization_id,
                 Pipeline.deleted_at.is_(None),
             )
-            .values(deleted_at=datetime.now(timezone.utc))
+            .values(deleted_at=datetime.now(UTC))
         )
         result = await self._session.execute(stmt)
         if result.rowcount == 0:
