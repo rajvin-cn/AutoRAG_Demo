@@ -186,13 +186,13 @@ Foundation     Orchestration  Hardening    Core Impl   Integration   Go-Live
 
 **Goal:** Calibrate golden datasets; run production load tests; configure AWS ALB Blue/Green deployment; launch AutoRAG v1.0.0.
 
-**Status (31-May-2026):** 90% complete. Final 10% requires 4 follow-on tasks after **C-8 (API key generation)** completes:
-- **C-9a**: Team 10 verifies C-8 completion (5 min)
-- **C-9b**: Team 3 populates frontend .env.dev (10 min)
-- **D-2**: Team 1 tests Alembic migrations (15 min)
-- **C-Final**: Team leads create Sprint 1 starter kits (2-3 hours)
+**Status (09-Jun-2026):** ✅ 100% COMPLETE — All follow-on tasks done:
+- **C-9a** ✅ Team 10 verified API keys + Supabase DB URL
+- **C-9b** ✅ Vansh populated `autorag-client/.env.dev`
+- **D-2** ✅ Ashish tested Alembic migrations (upgrade + downgrade)
+- **C-Final** ✅ Sprint 1 starter kits created for all 10 teams (`project_docs/7_Tasks/sprint-1/`)
 
-See [MEMORY.md → Phase C Completion Sequence](MEMORY.md) for detailed roadmap. **Phase D entry gate clears after all 4 ✅.**
+**Phase D is now ACTIVE.** D-1 (FastAPI shell) starts immediately.
 
 ---
 
@@ -346,5 +346,8 @@ The following are explicitly deferred to future phases. Do not implement or desi
 | 2026-05-16 | Initial PLAN_PHASE.md created — detailed phase checklists and exit gates                                                                                                                              |
 | 2026-05-17 | Merged PLAN.md + PLAN_PHASE.md into single canonical document                                                                                                                                         |
 | 2026-05-17 | Added Out of Scope section, Success Metrics table, normalized threshold formatting to inline code, fixed TBD team leads, moved workflow detail to docs/engineering-workflow.md, PLAN_PHASE.md retired |
-| 2026-05-31 | **v3.0 Documentation Consistency Audit Complete**: Updated date stamp (29-May → 31-May-2026); Updated PRD reference from `AutoRAG_PRD_v2_4.docx` to `project_docs/3_PRD/AutoRAG_PRD_v3_0.md`; Updated team count (29→30 engineers); All .claude/ governance files synchronized; Confirmed full v3.0 SOT alignment across all documentation |
+| 2026-06-09 | **Sprint 1 Kickoff**: All Phase C gates cleared; Sprint 1 starter kits created for all 10 teams (`project_docs/7_Tasks/sprint-1/`); HTML task tracker audited and fixed (engineer count 27→28, Phase E done count, sprint refs, C-Final paths); `project_docs/README.md` updated with `7_Tasks/` structure and Phase D ACTIVE status; TASK_TRACKER.md and PLAN.md Phase C status updated to 100% COMPLETE; Phase D now ACTIVE |
+| 2026-06-08 | **Sprint Board Cleanup**: Renamed Sprint 1.5→Sprint 2, Sprint 2→Sprint 3; Phase E = Sprint 4, Phase F = Sprint 5; marked C-6 DONE; removed TEAM_SYNC_HOW_TO_PULL.md (content embedded in kits) |
+| 2026-06-08 | **Team Roster Update**: Ranjith Kumar V dropout → Vansh appointed Team 3 lead; Kaushlendra moved Team 6→Team 3; Vanishree replaces Rajnish Maurya as Team 4 lead; active engineer count confirmed at 28 |
+| 2026-05-31 | **v3.0 Documentation Consistency Audit Complete**: Updated date stamp (29-May → 31-May-2026); Updated PRD reference from `AutoRAG_PRD_v2_4.docx` to `project_docs/3_PRD/AutoRAG_PRD_v3_0.md`; Confirmed 28 active engineers; All .claude/ governance files synchronized; Confirmed full v3.0 SOT alignment across all documentation |
 

@@ -81,12 +81,12 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 |-------|------|--------|------------|---------|
 | **A** | Architecture & Design | DONE | 100% | -- |
 | **B** | Foundation & Governance | DONE | 100% | -- |
-| **C** | Platform Setup & Team Readiness | AT RISK | 90% -> 95% after C-8 | BLOCKED: C-8 (delegated); Then C-9a, C-9b, D-2, C-Final |
-| **D** | Core Implementation | IN PROGRESS | 0% | Awaits Phase C completion |
+| **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
+| **D** | Core Implementation | IN PROGRESS | 6% (1/18 done) | D-1 critical path — starts now |
 | **E** | Integration & Testing | IN PROGRESS | 0% | Awaits Phase D completion |
 | **F** | Production Readiness & Launch | IN PROGRESS | 0% | Awaits Phase E completion |
 
-**Phase D Entry Gate (Hard Block)**: C-8 DONE + C-9 DONE + D-2 DONE + Starter Kits DONE + Kickoff DONE = Phase D Unlocked
+**Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
 
 ---
 
@@ -101,7 +101,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **5** | Vikash Kumar | Vikash Kumar, Vishal Prasad, Ramgopal Gupta | Python, FastAPI, Supabase PostgreSQL, Supabase Storage, Gemini Embeddings | D-3, D-5, D-12 |
 | **6** | Sohail Sheikh | Sohail Sheikh, Raj K, Mayuesh | Python, Supabase Vector, pgvector, Cohere Rerank, BM25 | D-10, D-11, D-13, D-14 |
 | **7** | Santosh V | Santosh V, Santosh Kumar Biswal, Abhinit Binod | Python, Unstructured.io, Docling, LangChain, PII Masking | D-5, D-6 |
-| **8** | Gopinadh Bapatla | Gopinadh Bapatla, Adithya Boyapati | Python, Cohere Rerank, BGE Reranker, LangGraph, Qdrant | D-11, D-14 |
+| **8** | Gopinadh Bapatla | Gopinadh Bapatla, Adithya Boyapati | Python, Cohere Rerank, BGE Reranker, LangGraph, Supabase Vector | D-11, D-14 |
 | **9** | Saurabh Kumar | Saurabh Kumar, Manju Yadav | Next.js 14, TypeScript, React, Tailwind CSS, Shadcn/UI | E-4, E-5, E-6 |
 | **10** | Mahesh Kumar | Mahesh Kumar, Bhavesh Patel | Python, FastAPI, PostgreSQL, Redis, GitHub Actions, Supabase | D-1, D-4, D-18, C-6, C-9a |
 
@@ -155,11 +155,11 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | C-6 | TASK_TRACKER.md (this file) | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/task-tracker | -- | C-1 to C-5 | Completed. Unified board active as SOT (05-Jun-2026). Consolidates TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md |
 | C-7 | Archive old tracking files | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | -- | -- | C-6 | `.claude/archive/` deleted per lead instruction (05-Jun-2026) |
 | **C-Doc-Update** | **Update project_docs to v3.0 (PRD, Architecture, HLD, LLD)** | **Team 10** | **Mahesh Kumar, Bhavesh Patel** | **--** | **DONE** | **--** | **--** | **C-1 to C-5** | **All 4 docs migrated to v3.0 markdown; project_docs/README.md updated (31-May-2026)** |
-| **C-8** | **Generate API keys + populate autorag-server/.env.dev** | **EURI Team** | **Mahesh/Bhavesh delegate** | **--** | **BLOCKED** | **--** | **--** | **--** | **DELEGATED. Unblocks C-9a, C-9b, D-2** |
-| **C-9a** | **Verify C-8 completion (API keys + DB URL)** | **Team 10** | **Bhavesh Patel** | **--** | **PENDING** | **--** | **--** | **C-8** | **Spot-check: GEMINI_API_KEY, KIMI_API_KEY, COHERE_API_KEY present; SUPABASE_DB_URL has password** |
-| **C-9b** | **Populate autorag-client/.env.dev (frontend)** | **Team 3** | **Vansh** | **--** | **PENDING** | **--** | **--** | **C-8, C-9a** | **Copy Supabase URL + anon key from backend .env.dev** |
-| **D-2** | **Test Alembic migrations (upgrade + downgrade)** | **Team 1** | **Ashish Singh** | **Sprint 1** | **PENDING** | **feature/alembic-bootstrap** | **SPRINT1_STARTER_KIT_TEAM1** | **C-8, C-9a** | **2x upgrade/downgrade: idempotency check. CRITICAL for Phase D** |
-| **C-Final** | **Create Sprint 1 Starter Kits (5 files)** | **Team Leads** | **Mahesh coords** | **--** | **DONE** | **--** | **project_docs/7_Tasks/SPRINT1_STARTER_KIT_TEAM*.md** | **C-9a, C-9b, D-2** | **Teams 1, 2, 5, 6, 10. Kits delivered 09-Jun-2026. Phase C = 100%** |
+| **C-8** | **Generate API keys + populate autorag-server/.env.dev** | **EURI Team** | **Mahesh/Bhavesh delegate** | **--** | **DONE** | **--** | **--** | **--** | **DONE. Unblocked C-9a, C-9b, D-2** |
+| **C-9a** | **Verify C-8 completion (API keys + DB URL)** | **Team 10** | **Bhavesh Patel** | **--** | **DONE** | **--** | **--** | **C-8** | **DONE. API keys + Supabase DB URL verified** |
+| **C-9b** | **Populate autorag-client/.env.dev (frontend)** | **Team 3** | **Vansh** | **--** | **DONE** | **--** | **--** | **C-8, C-9a** | **DONE. Supabase URL + anon key populated** |
+| **D-2** | **Alembic migrations bootstrap** | **Team 1** | **Ashish Singh** | **Sprint 1** | **DONE** | **feature/alembic-bootstrap** | **SPRINT1_STARTER_KIT_TEAM1** | **C-8, C-9a** | **DONE. Upgrade + downgrade tested. Unblocks D-3, D-4, D-5, D-6** |
+| **C-Final** | **Create Sprint 1 Starter Kits (All 10 Teams)** | **Team Leads** | **Mahesh coords** | **--** | **DONE** | **--** | **project_docs/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM*.md** | **C-9a, C-9b, D-2** | **DONE. 10 kits in sprint-1/ (09-Jun-2026). Phase C = 100%** |
 
 ---
 
@@ -190,7 +190,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| D-7 | LangGraph + GraphState schema | Team 4 | Vanishree | Sprint 1 | AT RISK | feature/langgraph-runtime | SPRINT1_STARTER_KIT_TEAM5 | D-1 |
+| D-7 | LangGraph + GraphState schema | Team 4 | Vanishree | Sprint 1 | AT RISK | feature/langgraph-runtime | SPRINT1_STARTER_KIT_TEAM4 | D-1 |
 | D-8 | PostgreSQL graph checkpointing | Team 4 | Vanishree | Sprint 2 | PENDING | feature/graph-checkpointing | -- | D-7 |
 | D-9 | Explicit retry graph edges | Team 4 | Vanishree | Sprint 2 | PENDING | feature/retry-routing | -- | D-7 |
 
@@ -201,10 +201,10 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
 | D-10 | Supabase Vector client wrapper | Team 6 | Sohail Sheikh | Sprint 2 | PENDING | feature/supabase-vector-client | -- | D-1 |
-| D-11 | Chunking adapters (Semantic, Hierarchical, Late) | Team 6 + Team 8 | Sohail Sheikh + Gopinadh Bapatla | Sprint 2 | PENDING | feature/chunking-adapters | SPRINT1_5_STARTER_KIT_TEAM6 | D-10 |
+| D-11 | Chunking adapters (Semantic, Hierarchical, Late) | Team 6 + Team 8 | Sohail Sheikh + Gopinadh Bapatla | Sprint 2 | PENDING | feature/chunking-adapters | SPRINT1_STARTER_KIT_TEAM6 | D-10 |
 | D-12 | Gemini Embedding 2 batch | Team 5 | Vikash Kumar | Sprint 2 | PENDING | feature/gemini-embeddings | -- | D-10, D-6 |
-| D-13 | Dense + BM25 hybrid search | Team 6 | Sohail Sheikh | Sprint 3 | PENDING | feature/hybrid-search | -- | D-10 |
-| D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Sprint 3 | PENDING | feature/cohere-rerank | -- | D-10 |
+| D-13 | Dense + BM25 hybrid search | Team 6 | Sohail Sheikh | Sprint 2 | PENDING | feature/hybrid-search | -- | D-10 |
+| D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Sprint 2 | PENDING | feature/cohere-rerank | -- | D-10 |
 
 ---
 
@@ -268,18 +268,17 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 
 ---
 
-## Next Actions (as of 05-Jun-2026)
+## Next Actions (as of 09-Jun-2026)
 
-**Sprint 1 Gate Status**: BLOCKED -- awaiting C-8 (API keys)
+**Sprint 1 Gate Status**: ✅ ALL CLEAR — Phase D ACTIVE
 
 | Step | Task | Owner | Status |
 |------|------|-------|--------|
-| 1 | C-8: Generate GEMINI_API_KEY, KIMI_API_KEY, COHERE_API_KEY + populate `.env.dev` | EURI Team / Mahesh / Bhavesh | BLOCKED |
-| 2 | C-9a: Verify API keys + Supabase DB URL filled | Bhavesh Patel | PENDING C-8 |
-| 3 | C-9b: Populate `autorag-client/.env.dev` | Vansh (Team 3) | PENDING C-8, C-9a |
-| 3 | D-2: Alembic migrations bootstrap (upgrade + downgrade test) | Ashish Singh (Team 1) | PENDING C-8, C-9a |
-| 4 | C-Final: Create Sprint 1 Starter Kits for Teams 1, 2, 5, 6, 10 | All leads (Mahesh coords) | ✅ DONE 09-Jun-2026 -- 5 kits in project_docs/7_Tasks/ |
-| 5 | Phase D Kickoff -- distribute kits, begin D-1 through D-18 | Mahesh + Bhavesh | ✅ READY -- Phase C 100% complete. D-1 starts now. |
+| 1 | D-1: FastAPI shell, health check, OpenAPI scaffold | Team 10 (Mahesh / Bhavesh) | ⚡ START NOW — critical path |
+| 2 | D-7: LangGraph + GraphState schema | Team 4 (Vanishree) | ⚡ Start after D-1 — blocks all agents |
+| 3 | D-3: Core SQLAlchemy models | Team 5 (Vikash Kumar) | Pending D-2 ✅ |
+| 4 | D-5: Document parser + Supabase Storage | Teams 5 + 7 | Pending D-3 |
+| 5 | D-10: Supabase Vector client wrapper | Team 6 (Sohail Sheikh) | Pending D-1 |
 
 ---
 
@@ -310,4 +309,4 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ---
 
-**Last Updated**: 05-Jun-2026 (IST) | **Next Review**: After Phase D kickoff (pending C-8 completion)
+**Last Updated**: 09-Jun-2026 (IST) | **Next Review**: After D-1 (FastAPI shell) merges to `development`

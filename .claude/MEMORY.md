@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 05-Jun-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 09-Jun-2026 (IST)
 
 ---
 
@@ -308,6 +308,7 @@ Key structure decisions made during Week 1 setup — record here so they are not
 | 2026-06-05 | **Roster & Encoding Cleanup**: Corrected active member count to 28 (removed Shripad Kumar and Mukesh Kumar — non-members); standardized Sprint terminology (Wave 1/2/3 renamed to Sprint 1/2/3 across all files); fixed UTF-8 encoding corruption in TASK_TRACKER.md (garbled Latin-1 chars on GitHub); updated CLAUDE.md, PLAN.md, README.md, MEMORY.md date stamps; fixed TBD leads in PLAN.md (Team 2: Selva Jeyaseelan, Team 3: Ranjith Kumar V) |
 | 2026-06-08 | **Sprint Board Cleanup**: Renamed Sprint 1.5→Sprint 2, Sprint 2→Sprint 3 for cleaner numbering; Phase E mapped to Sprint 4, Phase F to Sprint 5; added Sprint 4 and Sprint 5 cards to HTML task tracker; added full task tables for E-4/E-5/E-6 and F-1 to F-8 in TASK_TRACKER.md; fixed D-15/D-16 sprint assignment (was Sprint 2, now Sprint 3); cleared Sprint 1 gate status (all gates ✅ CLEAR); marked C-6 DONE; created TEAM_SYNC_HOW_TO_PULL.md |
 | 2026-06-08 | **Team Roster Update**: Ranjith Kumar V dropout (Team 3) — Vansh appointed new Team 3 lead; Kaushlendra Kumar Gupta moved Team 6→Team 3; Vanishree replaces Rajnish Maurya as Team 4 lead; PLAN.md, TASK_TRACKER.md, README.md updated accordingly |
+| 2026-06-09 | **Sprint 1 Kickoff Complete**: Sprint 1 starter kits created for all 10 teams (`project_docs/7_Tasks/sprint-1/`); `project_docs/README.md` rewritten with `7_Tasks/` structure, Phase D ACTIVE status, correct tech stack; HTML task tracker audited — fixed engineer count (27→28), Phase E done count (1→0), C-Final paths (5 teams→10 teams + sprint-1/ subfolder), sprint refs; TASK_TRACKER.md updated — Phase C 100% DONE, C-8/C-9a/C-9b/D-2 marked DONE, D-7/D-11 starter kit columns corrected, D-13/D-14 sprint corrected, Team 8 Qdrant removed, Next Actions updated for Phase D, footer date updated; PLAN.md Phase C status updated to 100% COMPLETE, changelog updated with Jun-2026 entries |
 | 2026-06-09 | **Repo Cleanup**: Removed `.github/README.md` — was causing confusion on GitHub (showing as folder README instead of root README.md); root README.md is the single project readme; updated date stamps across CLAUDE.md, PLAN.md, TASK_TRACKER.md, MEMORY.md |
 | 2026-05-31 | **Documentation Consistency Audit Complete**: Updated team count across all docs (29→30 engineers); Fixed phase naming references (Phase A-F alignment); Updated all doc links in CLAUDE.md and MEMORY.md to point to v3.0 markdown files (PRD v2_4.docx → v3_0.md, Architecture v1_1.docx → v3_0.md); Fixed date stamps (29-May → 31-May); Updated project-guides/ (6 team count fixes in AutoRAG_Complete_Infrastructure_Setup_Guide.md and ONBOARDING.md); All documentation now v3.0 SOT aligned and internally consistent |
 
