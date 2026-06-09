@@ -190,7 +190,8 @@ The project is structured in **6 phases** (A–F) executed sequentially:
 
 > **📋 Phase D is ACTIVE — Sprint 1 live (09-Jun-2026).**
 > For full task details, sprint assignments, and per-team acceptance criteria see:
-> **[`project_docs/7_Tasks/`](project_docs/7_Tasks/)** — HTML tracker + starter kits for all 10 teams
+> **[`project_docs/7_Tasks/`](project_docs/7_Tasks/)** — starter kits for all 10 teams
+> 📊 **[Live HTML Task Tracker →](project_docs/7_Tasks/autorag-task-tracker.html)** — all 61 tasks, sprint boards, team assignments
 > Full execution board: [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
 
 [↑ Back to Table of Contents](#-table-of-contents)
