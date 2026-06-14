@@ -6,22 +6,11 @@ import pytest
 
 from app.schemas.document import ParsedPage
 from app.services.chunking import (
+    Embedder,
     HierarchicalChunker,
     LateChunker,
     SemanticChunker,
 )
-
-
-class MockEmbedder:
-    """Deterministic mock embedder — returns unique 768-dim vectors per text."""
-
-    def embed(self, texts: list[str]) -> list[list[float]]:
-        vectors = []
-        for i, text in enumerate(texts):
-            seed = abs(hash(text)) % 1000
-            base = (seed + i) / 1000.0 + 0.01
-            vectors.append([base] * 768)
-        return vectors
 
 
 def _make_page(content: str, page_number: int = 1, source_uri: str = "s3://test-bucket/test-doc.pdf") -> ParsedPage:
@@ -38,30 +27,26 @@ def _make_page(content: str, page_number: int = 1, source_uri: str = "s3://test-
 
 
 class TestSemanticChunker:
-    def test_basic_chunking(self, sample_page: ParsedPage) -> None:
-        embedder = MockEmbedder()
+    def test_basic_chunking(self, sample_page: ParsedPage, embedder: Embedder) -> None:
         chunker = SemanticChunker(embedder=embedder, chunk_size=512)
         results = chunker.chunk([sample_page])
         assert len(results) >= 1
         assert all(r.chunk_strategy == "semantic" for r in results)
 
-    def test_single_sentence(self) -> None:
-        embedder = MockEmbedder()
+    def test_single_sentence(self, embedder: Embedder) -> None:
         chunker = SemanticChunker(embedder=embedder)
         page = _make_page("ECS Fargate is serverless.")
         results = chunker.chunk([page])
         assert len(results) == 1
         assert results[0].chunk_text == "ECS Fargate is serverless."
 
-    def test_empty_page(self) -> None:
-        embedder = MockEmbedder()
+    def test_empty_page(self, embedder: Embedder) -> None:
         chunker = SemanticChunker(embedder=embedder)
         page = _make_page("")
         results = chunker.chunk([page])
         assert len(results) == 0
 
-    def test_metadata_completeness(self) -> None:
-        embedder = MockEmbedder()
+    def test_metadata_completeness(self, embedder: Embedder) -> None:
         chunker = SemanticChunker(embedder=embedder)
         page = _make_page(
             "ECS Fargate is serverless. It handles auto-scaling. "
@@ -77,8 +62,7 @@ class TestSemanticChunker:
             assert r.source_uri == "s3://test-bucket/test-doc.pdf"
             assert r.token_count > 0
 
-    def test_chunk_index_sequential(self) -> None:
-        embedder = MockEmbedder()
+    def test_chunk_index_sequential(self, embedder: Embedder) -> None:
         chunker = SemanticChunker(embedder=embedder)
         page = _make_page(
             "Sentence one here. Sentence two here. "
@@ -89,8 +73,7 @@ class TestSemanticChunker:
         for i, r in enumerate(results):
             assert r.chunk_index == i
 
-    def test_token_count_matches(self) -> None:
-        embedder = MockEmbedder()
+    def test_token_count_matches(self, embedder: Embedder) -> None:
         chunker = SemanticChunker(embedder=embedder)
         page = _make_page("ECS Fargate is serverless. It handles auto-scaling.")
         results = chunker.chunk([page])
@@ -172,15 +155,13 @@ class TestHierarchicalChunker:
 
 
 class TestLateChunker:
-    def test_basic_chunking(self, sample_page: ParsedPage) -> None:
-        embedder = MockEmbedder()
+    def test_basic_chunking(self, sample_page: ParsedPage, embedder: Embedder) -> None:
         chunker = LateChunker(embedder=embedder, chunk_size=512)
         results = chunker.chunk([sample_page])
         assert len(results) >= 1
         assert all(r.chunk_strategy == "late" for r in results)
 
-    def test_full_page_embedding_same(self) -> None:
-        embedder = MockEmbedder()
+    def test_full_page_embedding_same(self, embedder: Embedder) -> None:
         chunker = LateChunker(embedder=embedder)
         page = _make_page(
             "ECS Fargate is serverless. It handles auto-scaling. "
@@ -192,8 +173,7 @@ class TestLateChunker:
             for r in results[1:]:
                 assert r.full_page_embedding == first_vec
 
-    def test_chunk_embedding_populated(self) -> None:
-        embedder = MockEmbedder()
+    def test_chunk_embedding_populated(self, embedder: Embedder) -> None:
         chunker = LateChunker(embedder=embedder)
         page = _make_page("ECS Fargate is serverless. It handles auto-scaling.")
         results = chunker.chunk([page])
@@ -203,8 +183,7 @@ class TestLateChunker:
             assert len(r.chunk_embedding) == 768
             assert len(r.full_page_embedding) == 768
 
-    def test_metadata_completeness(self) -> None:
-        embedder = MockEmbedder()
+    def test_metadata_completeness(self, embedder: Embedder) -> None:
         chunker = LateChunker(embedder=embedder)
         page = _make_page("ECS Fargate is serverless. It handles auto-scaling.")
         results = chunker.chunk([page])
@@ -215,15 +194,13 @@ class TestLateChunker:
             assert r.source_uri == "s3://test-bucket/test-doc.pdf"
             assert r.token_count > 0
 
-    def test_empty_page(self) -> None:
-        embedder = MockEmbedder()
+    def test_empty_page(self, embedder: Embedder) -> None:
         chunker = LateChunker(embedder=embedder)
         page = _make_page("")
         results = chunker.chunk([page])
         assert len(results) == 0
 
-    def test_token_count_matches(self) -> None:
-        embedder = MockEmbedder()
+    def test_token_count_matches(self, embedder: Embedder) -> None:
         chunker = LateChunker(embedder=embedder)
         page = _make_page("ECS Fargate is serverless. It handles auto-scaling.")
         results = chunker.chunk([page])
@@ -237,8 +214,7 @@ class TestLateChunker:
 
 
 class TestChunkIndexSequential:
-    def test_semantic_sequential(self) -> None:
-        embedder = MockEmbedder()
+    def test_semantic_sequential(self, embedder: Embedder) -> None:
         chunker = SemanticChunker(embedder=embedder)
         page = _make_page(
             "Sentence one. Sentence two. Sentence three. "
@@ -266,8 +242,7 @@ class TestChunkIndexSequential:
         for i, r in enumerate(results):
             assert r.chunk_index == i
 
-    def test_late_sequential(self) -> None:
-        embedder = MockEmbedder()
+    def test_late_sequential(self, embedder: Embedder) -> None:
         chunker = LateChunker(embedder=embedder)
         page = _make_page(
             "Sentence one. Sentence two. Sentence three. "
@@ -280,8 +255,7 @@ class TestChunkIndexSequential:
 
 
 class TestPageNumberPreserved:
-    def test_multi_page(self) -> None:
-        embedder = MockEmbedder()
+    def test_multi_page(self, embedder: Embedder) -> None:
         chunker = SemanticChunker(embedder=embedder)
         pages = [
             _make_page("Page one sentence one. Page one sentence two.", page_number=1),
@@ -296,8 +270,7 @@ class TestPageNumberPreserved:
 
 
 class TestSourceURIPreserved:
-    def test_source_uri(self) -> None:
-        embedder = MockEmbedder()
+    def test_source_uri(self, embedder: Embedder) -> None:
         chunker = SemanticChunker(embedder=embedder)
         uri = "supabase://storage/org1/pipeline1/doc.pdf"
         page = _make_page("ECS Fargate is serverless.", source_uri=uri)
@@ -311,9 +284,8 @@ class TestSourceURIPreserved:
 
 
 class TestSemanticTokenBudget:
-    def test_token_budget_flush(self, sample_page: ParsedPage) -> None:
+    def test_token_budget_flush(self, sample_page: ParsedPage, embedder: Embedder) -> None:
         """Even without topic shifts, chunks are split at chunk_size."""
-        embedder = MockEmbedder()
         chunker = SemanticChunker(embedder=embedder, chunk_size=256)
         results = chunker.chunk([sample_page])
         assert len(results) >= 3
@@ -465,9 +437,8 @@ class TestMultiPageParentIds:
 
 
 class TestLateEmbeddingIntegrity:
-    def test_chunk_embeddings_are_unique(self, sample_page: ParsedPage) -> None:
+    def test_chunk_embeddings_are_unique(self, sample_page: ParsedPage, embedder: Embedder) -> None:
         """Each chunk has a distinct chunk_embedding."""
-        embedder = MockEmbedder()
         chunker = LateChunker(embedder=embedder)
         results = chunker.chunk([sample_page])
         if len(results) > 1:
@@ -476,9 +447,8 @@ class TestLateEmbeddingIntegrity:
                 "Chunk embeddings are not unique"
             )
 
-    def test_full_page_embedding_differs_across_pages(self) -> None:
+    def test_full_page_embedding_differs_across_pages(self, embedder: Embedder) -> None:
         """Different pages produce different full_page_embedding."""
-        embedder = MockEmbedder()
         chunker = LateChunker(embedder=embedder)
         page1 = _make_page("ECS Fargate is serverless. It handles auto-scaling.", page_number=1)
         page2 = _make_page("The Unified Score gate is 0.85. Faithfulness blocks at 0.5.", page_number=2)
@@ -493,9 +463,8 @@ class TestLateEmbeddingIntegrity:
             "full_page_embedding should differ between pages"
         )
 
-    def test_chunk_text_is_subset_of_page(self, sample_page: ParsedPage) -> None:
+    def test_chunk_text_is_subset_of_page(self, sample_page: ParsedPage, embedder: Embedder) -> None:
         """Each chunk's sentences all appear in the original page content."""
-        embedder = MockEmbedder()
         chunker = LateChunker(embedder=embedder)
         results = chunker.chunk([sample_page])
         for r in results:
@@ -507,9 +476,8 @@ class TestLateEmbeddingIntegrity:
                         f"Chunk sentence not found in page: {clean[:80]}..."
                     )
 
-    def test_late_sub_page_fallback(self, sample_page: ParsedPage) -> None:
+    def test_late_sub_page_fallback(self, sample_page: ParsedPage, embedder: Embedder) -> None:
         """Embedding fallback for long pages produces valid 768-dim vectors."""
-        embedder = MockEmbedder()
         chunker = LateChunker(embedder=embedder)
         results = chunker.chunk([sample_page])
         for r in results:
