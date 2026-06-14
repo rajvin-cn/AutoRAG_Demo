@@ -2,7 +2,6 @@
 # TODO (Team 8): implement — Spec: security/guardrails/policies/
 # Test PII masking, injection detection, hallucination hard block
 
-import pytest
 
 
 class TestPIIDetector:
