@@ -4,13 +4,16 @@ This folder contains the Python backend API and the 9-agent autonomous orchestra
 
 ## 📋 Table of Contents
 
-1. [Who Should Read This?](#who-should-read-this)
-2. [Quick Start](#quick-start)
-3. [Structure](#structure)
-4. [Key Files & Folders](#key-files--folders)
-5. [Getting Started](#getting-started)
-6. [Key Rules](#key-rules)
-7. [Related Docs](#related-docs)
+- [⚙️ autorag-server — FastAPI Backend + LangGraph Orchestration](#️-autorag-server--fastapi-backend--langgraph-orchestration)
+  - [📋 Table of Contents](#-table-of-contents)
+  - [Who Should Read This?](#who-should-read-this)
+  - [Quick Start](#quick-start)
+  - [Structure](#structure)
+  - [Key Files \& Folders](#key-files--folders)
+  - [Getting Started](#getting-started)
+  - [Key Rules](#key-rules)
+  - [Related Docs](#related-docs)
+  - [📚 Quick Links to Related Docs](#-quick-links-to-related-docs)
 
 ---
 
@@ -90,14 +93,14 @@ autorag-server/
 
 1. **Setup environment**
    ```bash
-   uv sync                           # Install Python dependencies
+    uv sync                           # Install Python dependencies
    cp .env.example .env.dev          # Edit with your API keys
    ```
 
 2. **Start local database & cache**
    ```bash
    docker compose up -d              # PostgreSQL + Redis (from repo root)
-   alembic upgrade head              # Apply all migrations
+   alembic upgrade head              # Apply all migrations 
    ```
 
 3. **Run the API**
