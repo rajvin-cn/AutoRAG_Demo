@@ -1,6 +1,6 @@
 # AutoRAG Architect v3.0 — Complete Infrastructure & Project Setup Guide
 
-> **Classification:** Internal Engineering Reference | **Version:** v3.0 | **Updated:** 29-May-2026
+> **Classification:** Internal Engineering Reference | **Version:** v3.0 | **Updated:** 17-Jun-2026
 > **Authors:** Mahesh Kumar, Bhavesh Patel | **Mentor:** Vikas Kumar | **Guide:** Sudhanshu Kumar, Euron Consulting
 
 ---

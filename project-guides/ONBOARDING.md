@@ -1,6 +1,6 @@
 # 👋 Welcome to AutoRAG Architect — New Team Member Guide
 
-**Version**: v3.0 | **Updated**: 26-May-2026
+**Version**: v3.0 | **Updated**: 17-Jun-2026
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Mentor**: Vikas Kumar | **Guide**: Sudhanshu Kumar, Euron Consulting
 
@@ -119,7 +119,7 @@ flowchart TD
 
 ## 3. Find Your Team
 
-There are **10 specialist teams** with **30 engineers** total. Find your team below — this tells you who your lead is and what you will be working on.
+There are **10 specialist teams** with **28 engineers** total. Find your team below — this tells you who your lead is and what you will be working on.
 
 ```mermaid
 flowchart TB
@@ -241,14 +241,14 @@ flowchart LR
 
 | # | Document | Link | Time to Read | What You Will Learn |
 |---|----------|------|-------------|-------------------|
-| 1 | **Business Requirements (BRD)** | [project_docs/2_BRD/AutoRAG_BRD_v1_0.md](../project_docs/2_BRD/AutoRAG_BRD_v1_0.md) | 15 min | Why this project exists, the business goals, what success looks like |
-| 2 | **Execution Board** | [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) | 10 min | Your team assignment, task phase, current status, dependencies (unified for all 25 members) |
+| 1 | **Business Requirements (BRD)** | [project_docs/2_BRD/AutoRAG_BRD_v3_0.md](../project_docs/2_BRD/AutoRAG_BRD_v3_0.md) | 15 min | Why this project exists, the business goals, what success looks like |
+| 2 | **Execution Board** | [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) | 10 min | Your team assignment, task phase, current status, dependencies (unified for 28 members, 72 tasks) |
 | 3 | **README** | [README.md](../README.md) | 20 min | How to install everything and run the project on your laptop |
-| 4 | **Lint Guide for Beginners** | [project_guides/AutoRAG_Lint_Guide_For_Beginners.md](AutoRAG_Lint_Guide_For_Beginners.md) | 15 min | What code quality tools are, why they exist, what to do when they fail |
-| 5 | **Engineering Contract** | [.claude/CLAUDE.md](../.claude/CLAUDE.md) | 30 min | All 17 rules the team follows, forbidden patterns, the 9-agent system design |
-| 6 | **Product Requirements (PRD)** | [project_docs/3_PRD/AutoRAG_PRD_v2_4.md](../project_docs/3_PRD/AutoRAG_PRD_v2_4.md) | 30 min | Detailed feature specs, acceptance criteria, API design |
+| 4 | **Sprint 1 Starter Kit** | [project_docs/7_Tasks/README.md](../project_docs/7_Tasks/README.md) | 10 min | Find your team's starter kit — task details, checklist, and acceptance criteria |
+| 5 | **Engineering Contract** | [.claude/CLAUDE.md](../.claude/CLAUDE.md) | 30 min | All 18 rules the team follows, forbidden patterns, the 9-agent system design |
+| 6 | **Product Requirements (PRD)** | [project_docs/3_PRD/AutoRAG_PRD_v3_0.md](../project_docs/3_PRD/AutoRAG_PRD_v3_0.md) | 30 min | Detailed feature specs, acceptance criteria, API design |
 | 7 | **Project Tree** | [PROJECT_TREE.md](PROJECT_TREE.md) | 10 min | Every folder and file in the repo explained |
-| 8 | **Complete Infrastructure Guide** | [AutoRAG_Complete_Infrastructure_Setup_Guide.md](AutoRAG_Complete_Infrastructure_Setup_Guide.md) | 90 min | Full infra setup, CI/CD, Docker (7 services), all 9 agents, guardrails, troubleshooting, Day 1 roadmap |
+| 8 | **Complete Infrastructure Guide** | [AutoRAG_Complete_Infrastructure_Setup_Guide.md](AutoRAG_Complete_Infrastructure_Setup_Guide.md) | 90 min | Full infra setup, CI/CD, Docker, all 9 agents, guardrails, troubleshooting, Day 1 roadmap |
 
 **Total reading time: ~2 hours.** Do this before writing a single line of code.
 
@@ -738,7 +738,7 @@ flowchart TD
 
 | Resource | Link |
 |----------|------|
-| Engineering rules (all 17) | [.claude/rules/coding-standards.md](../.claude/rules/coding-standards.md) |
+| Engineering rules (all 18) | [.claude/rules/coding-standards.md](../.claude/rules/coding-standards.md) |
 | API endpoints (all 14) | [.claude/rules/api-conventions.md](../.claude/rules/api-conventions.md) |
 | Agent contracts | [.claude/specs/agents/](../.claude/specs/agents/) |
 | Database schema | [.claude/specs/database.md](../.claude/specs/database.md) |

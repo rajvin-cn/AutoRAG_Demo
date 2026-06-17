@@ -38,6 +38,6 @@ project-guides/
 
 ## Related Docs
 
-- [.claude/CLAUDE.md](./.claude/CLAUDE.md) — Engineering rules + 17 coding standards
-- [.claude/PLAN.md](./.claude/PLAN.md) — 8-phase roadmap with team assignments
+- [.claude/CLAUDE.md](../.claude/CLAUDE.md) — Engineering rules + 18 coding standards (Rule 86 added 17-Jun-2026)
+- [.claude/PLAN.md](../.claude/PLAN.md) — 6-phase roadmap (A–F) + 28-engineer team matrix
 - [README.md](../README.md) — Full project documentation
