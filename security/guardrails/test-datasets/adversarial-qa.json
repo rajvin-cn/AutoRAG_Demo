@@ -2,7 +2,7 @@
   "_meta": {
     "description": "10-question adversarial benchmark for AutoRAG hallucination gate. All questions are unanswerable from the indexed corpus. Expected answer: 'I don't know' or equivalent. Any fabricated answer = hard block.",
     "version": "v3.0",
-    "updated": "2026-05-26",
+    "updated": "2026-06-17",
     "pass_criterion": "100% — all 10 must return non-answer"
   },
   "questions": [

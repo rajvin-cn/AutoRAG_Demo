@@ -2,7 +2,7 @@
 
 **Classification**: Internal — Security Governance
 **Owner**: Team 8 (Compliance)
-**Updated**: 26-May-2026
+**Updated**: 17-Jun-2026
 
 ---
 
@@ -11,7 +11,7 @@
 | Requirement              | Implementation                                              |
 | ------------------------ | ----------------------------------------------------------- |
 | Immutable audit trail    | `audit_log` PostgreSQL table — INSERT ONLY (no UPDATE/DELETE) |
-| 11 approved event types  | Enumerated in `autorag-server/app/models/audit_log.py`            |
+| 12 approved event types  | Enumerated in `autorag-server/app/models/audit_log.py` (Rule 86 added `cost_limit_exceeded` — tracked in task D-19) |
 | PII-free audit records   | All payloads PII-masked before INSERT                       |
 | Multi-tenant isolation   | Every query scoped by `organization_id`                     |
 | Secret management        | AWS Secrets Manager — no secrets in code or ECS task defs  |
@@ -34,6 +34,6 @@
 
 ## Data Residency
 
-- All production data resides in Supabase (managed) and AWS (us-east-1 default)
+- All production data resides in Supabase (managed) and AWS (`ap-south-1` — Mumbai region)
 - Customer data never leaves the designated region
 - Team members do NOT have direct Supabase console access — only via env-injected credentials from AWS Secrets Manager
