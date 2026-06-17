@@ -1,36 +1,31 @@
 # 🚀 Starter Kit — Team 7
 
-**Team:** Team 7
-**Lead:** Santosh V
-**Members:** Santosh Kumar Biswal, Abhinit Binod
-
-**Phase:** D
-**Sprint:** Sprint 1 (D-5, D-6)
-
-**Updated:** 18-Jun-2026
-
-**Prepared By:** Mahesh Kumar
-
-**Dashboard:** `project_docs/7_Tasks/autorag-task-tracker.html`
-
-**Task Tracker:** `.claude/TASK_TRACKER.md`
+**Team:** Team 7 | **Lead:** Santosh V | **Members:** Santosh Kumar Biswal, Abhinit Binod
+**Phase:** D | **Sprint:** Sprint 1 (D-5, D-6)
+**Updated:** 18-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Dashboard:** `project_docs/7_Tasks/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
 
 # 📋 Table of Contents
 
-1. Team Overview
-2. Quick Start
-3. Team Ownership
-4. Sprint Tasks
-5. Dependencies
-6. Architecture Overview
-7. Rules & Governance
-8. Environment Setup
-9. Testing & PR Checklist
-10. Definition of Done
-11. Common Mistakes
-12. Escalation Matrix
+1. [Team Overview](#1--team-overview)
+2. [Quick Start](#2--quick-start)
+3. [Team Ownership](#3--team-ownership)
+4. [Sprint Tasks](#4-sprint-tasks)
+5. [Dependencies](#5-dependencies)
+6. [Architecture Overview](#6-architecture-overview)
+7. [Rules & Governance](#7-rules--governance)
+8. [Environment Setup](#8-environment-setup)
+9. [Testing & PR Checklist](#9-testing--pr-checklist)
+10. [Definition of Done](#10-definition-of-done)
+11. [Common Mistakes](#11-common-mistakes)
+12. [Escalation Matrix](#12-escalation-matrix)
+13. [How to Raise a Pull Request](#13--how-to-raise-a-pull-request)
+14. [MANDATORY — Before You Raise a PR](#14--mandatory--before-you-raise-a-pr)
+15. [How to Update the Task Tracker](#15-how-to-update-the-task-tracker)
+16. [Questions & Resources](#16-questions--resources)
+17. [Master Checklist](#17--master-checklist)
 
 ---
 
@@ -44,8 +39,6 @@
 | Santosh Kumar Biswal | Engineer | Multi-format parser (PDF, DOCX, TXT) |
 | Abhinit Binod | Engineer | PII Detection + Masking functions |
 
----
-
 ## Current Phase
 
 ```
@@ -54,10 +47,12 @@ Phase B  ✅ Complete
 Phase C  ✅ Complete
 Phase D  ⏳ Sprint 1 — Team 7 Critical Work
   D-5   ⏳ Document Parser (shared with Team 5)
-  D-6   ⏳ PII Masking Functions
+  D-6   ⏳ PII Masking Functions (platform-wide unlocker)
 Phase E  ⏳ Future
 Phase F  ⏳ Future
 ```
+
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -76,8 +71,6 @@ D-6: PII masking is called by EVERY agent team.
      Complete this early — it unblocks Teams 5, 6, 8.
 ```
 
----
-
 ### Read These Files First
 
 ```
@@ -86,8 +79,6 @@ D-6: PII masking is called by EVERY agent team.
 .claude/rules/50-rag-system.md
 .claude/docs/GRAPH_STATE.md
 ```
-
----
 
 ### Your Important Folders
 
@@ -103,6 +94,8 @@ autorag-server/
 └── tests/
 ```
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
 # 3. 🎯 Team Ownership
@@ -116,8 +109,6 @@ PII Detection + Masking Functions
 mask_pii() function (called by ALL teams)
 ```
 
----
-
 ## You DO NOT OWN
 
 ```
@@ -127,6 +118,8 @@ mask_pii() function (called by ALL teams)
 ❌ Vector search (Team 6 D-10)
 ❌ LangGraph graph wiring (Team 4)
 ```
+
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -203,22 +196,6 @@ Agree on ParsedPage interface BEFORE coding
 ✓ make lint + make test pass
 ```
 
-### How to Raise a PR
-
-```
-1. git checkout development && git pull origin development
-2. git checkout -b feature/ingest-document-parser
-   (coordinate with Team 5 — shared branch)
-3. Implement DocumentParser + ParsedPage
-4. Run pre-PR gate (Section 9)
-5. git push origin feature/ingest-document-parser
-6. GitHub → New PR → base: development
-7. Title: feat(ingestion): D-5 Document parser (PDF/DOCX/TXT)
-8. Co-authored: Team 7 (Santosh V) + Team 5 (Vikash Kumar)
-9. Reviewers: Santosh V, Mahesh Kumar
-10. Labels: sprint-1, phase-d
-```
-
 ---
 
 ## D-6 — PII Detection + Masking Functions
@@ -263,7 +240,7 @@ def mask_pii(text: str) -> str:
 
 ```
 ✓ mask_pii() in app/services/pii_service.py
-✓ Masks emails, phones, tokens, passwords, AWS keys
+✓ Masks emails, phones, tokens, passwords, AWS keys, Supabase keys
 ✓ Returns masked string (never raises on any input)
 ✓ Idempotent: mask_pii(mask_pii(text)) == mask_pii(text)
 ✓ Does not log original text (PII violation)
@@ -272,17 +249,7 @@ def mask_pii(text: str) -> str:
 ✓ make lint + make test pass
 ```
 
-### How to Raise a PR
-
-```
-1. git checkout -b feature/pii-masking
-2. uv add presidio-analyzer presidio-anonymizer
-   OR implement with regex patterns (simpler, same contract)
-3. Implement mask_pii()
-4. Run pre-PR gate
-5. git push origin feature/pii-masking
-6. Title: feat(security): D-6 PII detection and masking functions
-```
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -304,6 +271,8 @@ ALL      Every agent node ← mask_pii() is a platform contract
 
 D-6 is a **platform-wide unlocker** — complete it as early as possible.
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
 # 6. Architecture Overview
@@ -313,11 +282,11 @@ Ingestion Boundary:
 
 Upload API (FastAPI)
       ↓
-DocumentParser.parse()         ← Team 7 D-5
+DocumentParser.parse()         ← Team 7 D-5 ⭐
       ↓
 ParsedPage list
       ↓
-mask_pii(page.text)            ← Team 7 D-6
+mask_pii(page.text)            ← Team 7 D-6 ⭐
       ↓
 StorageService.upload()        ← Team 5 D-5
       ↓
@@ -327,6 +296,8 @@ EmbeddingService.embed_batch() ← Team 5 D-12
       ↓
 VectorService.upsert_chunks()  ← Team 6 D-10
 ```
+
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -342,10 +313,11 @@ Rule 70  Never log original (unmasked) text
 ### Hard Security Rules
 
 ```
-PII in logs     → FORBIDDEN
-PII in GraphState unmasked → FORBIDDEN
-PII in vector rows → FORBIDDEN
-PII in LLM prompts → FORBIDDEN
+PII in logs              → FORBIDDEN
+PII in GraphState        → FORBIDDEN (Rule 60 + graph-state-governance Rule 6)
+PII in vector rows       → FORBIDDEN
+PII in LLM prompts       → FORBIDDEN
+mask_pii() must be sync  → it is called from sync and async contexts
 ```
 
 ### Never
@@ -354,8 +326,11 @@ PII in LLM prompts → FORBIDDEN
 ❌ Log the original text before masking
 ❌ Raise exceptions on PII input (mask and return)
 ❌ Skip masking for "short" or "safe-looking" inputs
-❌ Make mask_pii() async (it must be sync — called everywhere)
+❌ Make mask_pii() async (must be sync — called everywhere)
+❌ PR to main branch
 ```
+
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -368,7 +343,7 @@ uv sync --all-groups
 # D-5: install parsing libraries
 uv add pypdf python-docx
 
-# D-6: optional PII library (or use regex)
+# D-6: optional PII library (or use regex patterns)
 uv add presidio-analyzer presidio-anonymizer
 
 docker compose up -d
@@ -383,6 +358,8 @@ SUPABASE_URL=https://uibqmwoofkviwrqjwtji.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=eyJ...
 ```
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
 # 9. Testing & PR Checklist
@@ -393,9 +370,7 @@ SUPABASE_SERVICE_ROLE_KEY=eyJ...
 cd autorag-server && uv run ruff check app
 ```
 
-Expected: `All checks passed!`
-
----
+🟢 Expected: `All checks passed!`
 
 ### Tests
 
@@ -403,9 +378,7 @@ Expected: `All checks passed!`
 uv run pytest tests/ -q
 ```
 
-Expected: `X passed, 0 failed`
-
----
+🟢 Expected: `X passed, 0 failed`
 
 ### Type Check
 
@@ -413,9 +386,7 @@ Expected: `X passed, 0 failed`
 uv run mypy app
 ```
 
-Expected: `Success: no issues found`
-
----
+🟢 Expected: `Success: no issues found`
 
 ### Branch Rules
 
@@ -427,11 +398,13 @@ Expected: `Success: no issues found`
 ❌ Never PR to testing
 ```
 
-### One-Line Gate
+### 🏁 One-Line Gate
 
 ```bash
 cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
 ```
+
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -451,6 +424,8 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ✓ Notify Teams 5, 6, 8 — PII masking ready to use
 ```
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
 # 11. Common Mistakes
@@ -464,6 +439,8 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ❌ PR to main branch
 ```
 
+[↑ Back to top](#-table-of-contents)
+
 ---
 
 # 12. Escalation Matrix
@@ -476,3 +453,322 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 | Architecture | Mahesh Kumar |
 | Security Review | Bhavesh Patel |
 | Production Issue | Mahesh + Bhavesh |
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+# 13. 🔀 How to Raise a Pull Request
+
+---
+
+## D-5 — Document Parser
+
+### Step 1 — Create branch (coordinate with Team 5 first)
+
+```bash
+# Message Vikash Kumar (Team 5) BEFORE creating the branch
+# Agree on ParsedPage interface BEFORE writing code
+
+git checkout development
+git pull origin development
+git checkout -b feature/ingest-document-parser
+```
+
+### Step 2 — Work and commit incrementally
+
+```bash
+git add autorag-server/app/rag/ingestion/parser.py \
+        autorag-server/app/rag/ingestion/models.py \
+        autorag-server/tests/
+
+git commit -m "feat(ingestion): D-5 Document parser (PDF/DOCX/TXT)
+
+- DocumentParser in app/rag/ingestion/parser.py
+- ParsedPage TypedDict in app/rag/ingestion/models.py
+- PDF via pypdf, DOCX via python-docx, TXT via utf-8
+- page_number populated on all pages
+- ValueError on unsupported format
+- Unit tests: PDF + DOCX + TXT → ParsedPage list
+
+Co-authored-by: Vikash Kumar (Team 5)"
+```
+
+### Step 3 — Push and open PR
+
+```bash
+git push origin feature/ingest-document-parser
+```
+
+Go to **GitHub → Pull Requests → New Pull Request**:
+- **Base**: `development` ← **never `main` or `testing`**
+- **Compare**: `feature/ingest-document-parser`
+
+### Step 4 — PR title and body
+
+**Title**: `feat(ingestion): D-5 Document parser (PDF/DOCX/TXT)`
+
+**Body**:
+```
+## Summary
+- DocumentParser handles PDF, DOCX, TXT
+- ParsedPage TypedDict as shared interface with Team 5
+- page_number, filename, file_type populated on all pages
+- ValueError on unsupported file format
+
+## Task
+Closes D-5 (Team 7 side) — feature/ingest-document-parser
+Related: Team 5 StorageService on same branch
+
+## Testing
+- [ ] Unit test: PDF → list of ParsedPage
+- [ ] Unit test: DOCX → list of ParsedPage
+- [ ] Unit test: TXT → list of ParsedPage
+- [ ] Unit test: unsupported format → ValueError
+- [ ] make lint + make test pass
+
+## Checklist
+- [ ] Branch → development
+- [ ] No .env or secrets in diff
+- [ ] Coordinated with Team 5 on ParsedPage interface
+- [ ] TASK_TRACKER.md D-5 → DONE
+```
+
+### Step 5 — Request review
+
+- Assign **Santosh V** as reviewer
+- Add **Vikash Kumar** as co-reviewer (shared branch)
+- Post in team channel: "D-5 PR raised — coordinated with Team 5"
+
+### Step 6 — After merge
+
+```bash
+git checkout development && git pull origin development
+```
+
+Update `.claude/TASK_TRACKER.md` → D-5 to `DONE`.
+Notify Teams 6 and 8: parser contract is now stable.
+
+---
+
+## D-6 — PII Masking Functions
+
+### Step 1 — Create branch
+
+```bash
+git checkout development && git pull origin development
+git checkout -b feature/pii-masking
+```
+
+### Step 2 — Commit
+
+```bash
+git add autorag-server/app/services/pii_service.py \
+        autorag-server/tests/
+
+git commit -m "feat(security): D-6 PII detection and masking functions
+
+- mask_pii() in app/services/pii_service.py
+- Masks: emails, phones, tokens, passwords, AWS keys, Supabase keys
+- Returns masked string — never raises, never modifies input
+- Idempotent: mask_pii(mask_pii(x)) == mask_pii(x)
+- Synchronous — safe for all callers
+- 6+ PII type unit tests + clean text passthrough test"
+```
+
+### Step 3 — Push and open PR
+
+```bash
+git push origin feature/pii-masking
+```
+
+Go to **GitHub → Pull Requests → New Pull Request**:
+- **Base**: `development`
+- **Compare**: `feature/pii-masking`
+
+### Step 4 — PR title and body
+
+**Title**: `feat(security): D-6 PII detection and masking functions`
+
+**Body**:
+```
+## Summary
+- mask_pii() is the platform-wide PII masking contract
+- Masks 6 PII types: email, phone, token, password, AWS key, Supabase key
+- Synchronous, idempotent, never raises
+- All agent nodes will import this before LLM calls
+
+## Task
+Closes D-6 — feature/pii-masking
+
+## Testing
+- [ ] Unit test: each of 6 PII types masked correctly
+- [ ] Unit test: clean text passes through unchanged
+- [ ] Unit test: idempotent (double-mask = single-mask)
+- [ ] make lint + make test pass
+
+## Checklist
+- [ ] Branch → development
+- [ ] No secrets in diff
+- [ ] mask_pii() is sync (not async)
+- [ ] TASK_TRACKER.md D-6 → DONE
+```
+
+### Step 5 — Reviewers
+
+- Assign **Santosh V**, co-review **Bhavesh Patel** (security)
+- Mark as **high priority** — all teams blocked until merged
+
+### Step 6 — After merge
+
+```bash
+git checkout development && git pull origin development
+```
+
+Update `.claude/TASK_TRACKER.md` → D-6 to `DONE`.
+**Notify Teams 5, 6, 8**: `from app.services.pii_service import mask_pii` is now available.
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+# 14. ⚠️ MANDATORY — Before You Raise a PR
+
+> CI will automatically block your merge if any of these fail.
+> Run every step locally BEFORE raising a PR. No exceptions.
+
+### ✅ Step 1 — Lint
+
+```bash
+cd autorag-server
+uv run ruff check app
+```
+
+🟢 Expected: `All checks passed!`
+
+### ✅ Step 2 — Tests
+
+```bash
+uv run pytest tests/ -q
+```
+
+🟢 Expected: `X passed, 0 failed`
+
+### ✅ Step 3 — Type Check
+
+```bash
+uv run mypy app
+```
+
+🟢 Expected: `Success: no issues found`
+
+### ✅ Step 4 — Branch Rule
+
+| ✅ DO | ❌ NEVER |
+|---|---|
+| PR → `development` | PR → `main` |
+| Branch: `feature/pii-masking` | PR → `testing` |
+| mask_pii() is sync | Make mask_pii() async |
+
+### 🏁 One-Line Final Gate
+
+```bash
+cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
+```
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+# 15. How to Update the Task Tracker
+
+After each task merges into `development`:
+
+1. Open [`.claude/TASK_TRACKER.md`](../../.claude/TASK_TRACKER.md)
+2. Find the row for `D-5` or `D-6`
+3. Change status from `PENDING` → `DONE`
+4. Commit:
+
+```bash
+git add .claude/TASK_TRACKER.md
+git commit -m "docs(tracker): update D-6 status to DONE"
+git push origin development
+```
+
+5. Post in team channel: "D-6 DONE ✅ — mask_pii() available to all teams"
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+# 16. Questions & Resources
+
+| Question | Resource |
+|---|---|
+| PII masking rules | [`.claude/rules/70-security.md`](../../.claude/rules/70-security.md) |
+| AI guardrails (PII policy) | [`.claude/rules/ai-guardrails.md`](../../.claude/rules/ai-guardrails.md) |
+| RAG ingestion spec | [`.claude/rules/50-rag-system.md`](../../.claude/rules/50-rag-system.md) |
+| GraphState PII rules | [`.claude/rules/graph-state-governance.md`](../../.claude/rules/graph-state-governance.md) (Rule 6) |
+| Graph state contract | [`.claude/docs/GRAPH_STATE.md`](../../.claude/docs/GRAPH_STATE.md) |
+| Architecture overview | [`.claude/docs/ARCHITECTURE.md`](../../.claude/docs/ARCHITECTURE.md) |
+| Team blocker | Santosh V (lead) |
+| D-5 coordination | Vikash Kumar (Team 5 lead) |
+| PII policy | Mahesh Kumar |
+| Security review | Bhavesh Patel |
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+# 17. ✅ Master Checklist
+
+> Copy into your PR description. Tick before clicking "Create PR".
+
+### D-5 — Document Parser
+
+```
+- [ ] DocumentParser in app/rag/ingestion/parser.py
+- [ ] ParsedPage TypedDict in app/rag/ingestion/models.py
+- [ ] Parses PDF (pypdf or pdfplumber)
+- [ ] Parses DOCX (python-docx)
+- [ ] Parses TXT (utf-8 decode)
+- [ ] page_number populated on all pages
+- [ ] Unsupported format raises clear ValueError
+- [ ] Unit test: PDF → ParsedPage list
+- [ ] Unit test: DOCX → ParsedPage list
+- [ ] Unit test: TXT → ParsedPage list
+- [ ] ParsedPage interface agreed with Team 5 BEFORE coding
+- [ ] uv run ruff check app — zero errors
+- [ ] uv run pytest tests/ -q — all pass
+- [ ] uv run mypy app — no issues
+- [ ] Branch → development
+- [ ] No .env files or secrets in diff
+- [ ] TASK_TRACKER.md D-5 → DONE
+```
+
+### D-6 — PII Masking Functions
+
+```
+- [ ] mask_pii() in app/services/pii_service.py
+- [ ] Masks emails → [EMAIL]
+- [ ] Masks phone numbers → [PHONE]
+- [ ] Masks access tokens → [TOKEN]
+- [ ] Masks passwords → [PASSWORD]
+- [ ] Masks AWS keys → [AWS_KEY]
+- [ ] Masks Supabase keys → [SUPABASE_KEY]
+- [ ] Returns masked string — never raises
+- [ ] Idempotent: double mask == single mask
+- [ ] Function is synchronous (not async)
+- [ ] Does not log original unmasked text
+- [ ] Unit tests: 6+ PII types confirmed masked
+- [ ] Unit test: clean text passes unchanged
+- [ ] uv run ruff check app — zero errors
+- [ ] uv run pytest tests/ -q — all pass
+- [ ] uv run mypy app — no issues
+- [ ] Branch → development
+- [ ] No secrets in diff
+- [ ] TASK_TRACKER.md D-6 → DONE
+- [ ] Teams 5, 6, 8 notified: mask_pii() available
+```
+
+[↑ Back to top](#-table-of-contents)
