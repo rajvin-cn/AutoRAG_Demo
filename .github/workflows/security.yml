@@ -1,44 +1,87 @@
-name: Security Checks
+name: Security Checks — AutoRAG Architect v3.0
+
+# Stage 1 (parallel with lint.yml): gitleaks + bandit + pip-audit
+# Runs on every push to main/development/testing and daily at 02:00 UTC
+# Config files: security/.gitleaks.toml, security/bandit.yaml
 
 on:
   push:
-    branches:
-      - main
-      - development
-      - staging
-
+    branches: [main, development, testing]
   pull_request:
-    branches:
-      - main
-      - development
-      - staging
+    branches: [main, development, testing]
+  schedule:
+    - cron: "0 2 * * *"   # daily 02:00 UTC
 
 jobs:
-  security:
-    name: Repository Security Scan
+
+  # ── Job 1: gitleaks — secret scanning ─────────────────────────────
+  gitleaks:
+    name: "Secret Scanning (gitleaks)"
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history required for gitleaks commit scanning
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        with:
+          config-path: security/.gitleaks.toml
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Verify No .env Files
+  # ── Job 2: bandit — Python SAST ───────────────────────────────────
+  bandit:
+    name: "Python SAST (bandit)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install bandit
+        run: pip install bandit[toml]
+      - name: Run bandit
         run: |
-          if find . -name ".env" | grep -q .; then
-            echo ".env file detected!"
-            exit 1
-          fi
+          bandit -r autorag-server/app \
+            -c security/bandit.yaml \
+            --severity-level medium \
+            --confidence-level medium \
+            -f json -o bandit-report.json
+      - name: Upload bandit report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bandit-report
+          path: bandit-report.json
+          retention-days: 7
 
-      - name: Verify No PEM Keys
+  # ── Job 3: pip-audit — dependency vulnerability scan ──────────────
+  pip-audit:
+    name: "Dependency Audit (pip-audit)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install uv + pip-audit
+        run: pip install uv pip-audit
+      - name: Install backend dependencies
         run: |
-          if find . -name "*.pem" | grep -q .; then
-            echo "PEM key detected!"
-            exit 1
-          fi
-
-      - name: Verify No AWS Credentials
+          cd autorag-server
+          uv sync --all-groups
+      - name: Run pip-audit
         run: |
-          if grep -R "AWS_SECRET_ACCESS_KEY" .; then
-            echo "Potential AWS secret detected!"
-            exit 1
-          fi
+          cd autorag-server
+          pip-audit --requirement <(uv pip freeze) \
+            --format json \
+            --output pip-audit-report.json
+      - name: Upload pip-audit report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pip-audit-report
+          path: autorag-server/pip-audit-report.json
+          retention-days: 7
