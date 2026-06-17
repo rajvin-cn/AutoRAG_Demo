@@ -27,7 +27,7 @@ project_docs/
 │
 └── 7_Tasks/                 # Sprint execution materials
     ├── README.md                    ← Task execution hub — find your team's kit here
-    ├── autorag-task-tracker.html    ← Live HTML tracker (all phases A–F, 61 tasks)
+    ├── autorag-task-tracker.html    ← Live HTML tracker (all phases A–F, 72 tasks)
     ├── sprint-1/            ← Active sprint — starter kits for all 10 teams
     │   ├── SPRINT1_STARTER_KIT_TEAM1.md
     │   ├── SPRINT1_STARTER_KIT_TEAM2.md
@@ -47,13 +47,13 @@ project_docs/
 
 ## Status — Phase D ACTIVE (17-Jun-2026) | Rule 86 implemented
 
-✅ **Phases A, B, C — 100% COMPLETE.** 26 tasks done (A=6, B=7, C=12, D-2=1). Phase D now active.
+✅ **Phases A, B, C — 100% COMPLETE.** 27 tasks done (A=6, B=7, C=12, D-1=1, D-2=1). Phase D now active — 11 audit-fix tasks added (D-19 to D-29) on 17-Jun-2026.
 
 **Sprint Schedule:**
 
 | Sprint | Phase | Tasks | Description | Status |
 |--------|-------|-------|-------------|--------|
-| Sprint 1 | D | D-1 to D-7 | FastAPI shell, DB schema, LangGraph core | 🔵 ACTIVE |
+| Sprint 1 | D | D-1 to D-7 + D-19 to D-29 | FastAPI shell, DB schema, LangGraph core + audit fixes (infra, backend, frontend) | 🔵 ACTIVE |
 | Sprint 2 | D | D-8 to D-14 | Vector DB, chunking, embeddings, reranking | ⏳ Queued |
 | Sprint 3 | D | D-15 to D-18 | Evaluation stack + deploy gate | ⏳ Queued |
 | Sprint 4 | E | E-1 to E-8 | Closed-loop agents (incl. Query Rewriter, Compressor) + Dashboard + MLflow | ⏳ Queued |
@@ -74,7 +74,7 @@ project_docs/
 | `5_HLD/AutoRAG-HLD-v3_0.md` | Layers, architecture diagrams, data flow | May 2026 |
 | `6_LLD/AutoRAG-LLD-v3_0.md` | Database schemas, API contracts, algorithms | May 2026 |
 | `7_Tasks/README.md` | Task execution hub — team-to-kit navigation index | 17-Jun-2026 |
-| `7_Tasks/autorag-task-tracker.html` | Live HTML task tracker — all 61 tasks, phases A–F | 17-Jun-2026 |
+| `7_Tasks/autorag-task-tracker.html` | Live HTML task tracker — all 72 tasks, phases A–F | 17-Jun-2026 |
 | `7_Tasks/sprint-1/` | Sprint 1 starter kits for all 10 teams | 17-Jun-2026 |
 
 ## Document Versions

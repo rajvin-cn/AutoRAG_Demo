@@ -1,7 +1,7 @@
 # Sprint 1 Starter Kit — Team 3 (Lead: Vansh)
 
-**Phase**: C/D — Sprint 1 (setup) → Sprint 4 (implementation)
-**Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
+**Phase**: C/D — Phase C ✅ 100% DONE → Sprint 4 (implementation)
+**Updated**: 17-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
 **Live Dashboard**: [autorag-task-tracker.html](../autorag-task-tracker.html) | **Execution Board**: [.claude/TASK_TRACKER.md](../../../.claude/TASK_TRACKER.md) | **Hub**: [7_Tasks/README.md](../README.md)
 
 ---
@@ -252,5 +252,40 @@ Branch: always commit to `development` branch only.
 
 Slack / WhatsApp → **Vansh** (team lead) or **Mahesh Kumar** (coord)
 Agent specs → `.claude/specs/agents/`
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+## 12. ✅ Team 3 Master Checklist
+
+> Copy into your PR description. Tick before requesting merge.
+
+### Sprint 1 — Setup (Phase C tasks all DONE ✅)
+- [x] Phase C tasks complete — all 12 verified as DONE in `.claude/TASK_TRACKER.md`
+- [ ] Sprint 4 design work started (E-2, E-3 task design docs / wireframes)
+
+### E-2 — Query Rewriter Agent (Sprint 4)
+- [ ] LangGraph node `async def query_rewriter_node(state: GraphState) -> GraphState`
+- [ ] Rewrites vague/ambiguous queries using Gemini Flash 3.5
+- [ ] PII masked before LLM call
+- [ ] `x_trace_id` logged in every structured log line
+- [ ] `execution_trace` entry appended with `latency_ms`, `cost_usd`, `provider`
+- [ ] Unit + integration tests
+- [ ] `make lint` + `make test` pass
+- [ ] Task E-2 marked DONE in `.claude/TASK_TRACKER.md`
+
+### E-3 — MLflow Experiment Tracking Integration (Sprint 4)
+- [ ] MLflow run created per evaluation cycle
+- [ ] `cost_per_query_usd`, `latency_p95_ms`, `unified_score`, `total_tokens`, `llm_provider_used` logged
+- [ ] MLflow tracking URI from `MLFLOW_TRACKING_URI` env var (never hardcoded)
+- [ ] `make lint` + `make test` pass
+- [ ] Task E-3 marked DONE in `.claude/TASK_TRACKER.md`
+
+### Pre-PR Gate
+- [ ] `uv run ruff check app` — zero errors
+- [ ] `uv run pytest tests/ -q` — all pass
+- [ ] `uv run mypy app` — no issues
+- [ ] Branch: `development` (never `main` or `testing`)
 
 [↑ Back to top](#-table-of-contents)

@@ -1,7 +1,7 @@
 # Sprint 1 Starter Kit — Team 4 (Lead: Vanishree)
 
-**Phase**: D — Sprint 1 | **Start**: D-1 ✅ DONE — START NOW
-**Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
+**Phase**: D — Sprint 1 | **Status**: D-1 ✅ DONE — Active Sprint
+**Updated**: 17-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
 **Live Dashboard**: [autorag-task-tracker.html](../autorag-task-tracker.html) | **Execution Board**: [.claude/TASK_TRACKER.md](../../../.claude/TASK_TRACKER.md) | **Hub**: [7_Tasks/README.md](../README.md)
 
 ---
@@ -309,5 +309,51 @@ PR must be against `development` — never `main` or `testing`.
 Slack / WhatsApp → **Vanishree** (team lead) or **Mahesh Kumar** (coord)
 GraphState contract → `.claude/docs/GRAPH_STATE.md`
 LangGraph rules → `.claude/rules/60-agents.md`
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+## 13. ✅ Team 4 Master Checklist
+
+> Copy into your PR description. Tick before requesting merge.
+
+### D-7 — LangGraph Core Workflow + GraphState ⚡ CRITICAL PATH
+- [ ] `autorag-server/app/core/workflow.py` — `build_autorag_graph()` returns compiled graph
+- [ ] All 9 nodes registered: ingestion, query_rewriter, builder, compressor, evaluator, observer, diagnoser, improver, deployer
+- [ ] Conditional edge `_route_after_observer()` controls retry vs END (max 3 retries)
+- [ ] `PostgresSaver` wired for checkpoint persistence to Supabase PostgreSQL `checkpoints` table
+- [ ] `GraphState` imported from `app.core.state` (not `app.graph.state` directly)
+- [ ] All nodes are `async def` — no sync blocking calls
+- [ ] `x_trace_id` field present in `GraphState` and propagated unchanged through all nodes
+- [ ] Integration test: full graph run with mock node functions executes without errors
+- [ ] `make lint` + `make test` pass
+- [ ] Task D-7 marked DONE in `.claude/TASK_TRACKER.md`
+- [ ] After merge: notify Team 6 (D-10), Team 2 (D-15) they are unblocked
+
+### D-8 — Ingestion Agent Node
+- [ ] `async def ingestion_node(state: GraphState) -> GraphState`
+- [ ] Reads only owned input fields; writes only owned output fields
+- [ ] PII masking applied before any write to `GraphState`
+- [ ] `execution_trace` entry appended with all required fields
+- [ ] Retry-safe (idempotent — re-running does not duplicate Supabase Storage uploads)
+- [ ] `make lint` + `make test` pass
+- [ ] Task D-8 marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-9 — Builder Agent Node
+- [ ] `async def builder_node(state: GraphState) -> GraphState`
+- [ ] Embeds via `gemini-embedding-2` (768-dim — do not change)
+- [ ] Writes to `autorag_{pipeline_id}_{version}` Supabase Vector table (per-pipeline isolation)
+- [ ] `chunk_strategy`, `source_uri`, `page_number` stored in metadata
+- [ ] `execution_trace` entry appended
+- [ ] `make lint` + `make test` pass
+- [ ] Task D-9 marked DONE in `.claude/TASK_TRACKER.md`
+
+### Pre-PR Gate
+- [ ] `uv run ruff check app` — zero errors
+- [ ] `uv run pytest tests/ -q` — all pass (incl. LangGraph integration tests)
+- [ ] `uv run mypy app` — no issues
+- [ ] Branch: `development` (never `main` or `testing`)
+- [ ] No inline retry loops inside node functions (retries = explicit graph edges)
 
 [↑ Back to top](#-table-of-contents)

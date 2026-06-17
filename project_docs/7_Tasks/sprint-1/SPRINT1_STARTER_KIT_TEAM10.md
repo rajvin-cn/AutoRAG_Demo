@@ -1,7 +1,7 @@
 # Sprint 1 Starter Kit — Team 10 (Lead: Mahesh Kumar)
 
-**Phase**: D — Sprint 1 | **Start**: IMMEDIATELY — all prerequisites DONE
-**Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
+**Phase**: D — Sprint 1 | **Status**: D-1 ✅ DONE | **Audit fix (17-Jun-2026)**: D-20 🔴 AT RISK (hardcoded secrets)
+**Updated**: 17-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
 **Live Dashboard**: [autorag-task-tracker.html](../autorag-task-tracker.html) | **Execution Board**: [.claude/TASK_TRACKER.md](../../../.claude/TASK_TRACKER.md) | **Hub**: [7_Tasks/README.md](../README.md)
 
 ---
@@ -330,12 +330,94 @@ Branch: always `development`. PRs: against `development` only.
 ## 11. D-1 → D-4 Sequence
 
 ```
-D-1 FastAPI shell (Mahesh)     →  merge to development
-                                →  notify Team 5, Team 6, Team 2
-D-4 Audit log (Bhavesh)       →  can run in parallel with D-1
-                               →  merge after D-1 is in (app base must exist)
+D-1 FastAPI shell (Mahesh)     →  ✅ DONE — merged to development (09-Jun-2026)
+                                →  Teams 5, 6, 2 notified and unblocked
+D-4 Audit log (Bhavesh)       →  can run in parallel with remaining sprint tasks
+                               →  merge after confirming schema is stable
+D-20 Config secrets fix        →  fix alongside D-4 (same file ownership)
 ```
 
-Both tasks can start simultaneously since D-4 only needs the SQLAlchemy base classes that will be part of D-1.
+[↑ Back to top](#-table-of-contents)
+
+---
+
+## 12. 🔴 Audit Fix Task — Added 17-Jun-2026
+
+### D-20 — Remove Hardcoded Secrets from config.py 🔴 AT RISK
+
+**Branch**: `fix/config-hardcoded-secrets`
+**File**: `autorag-server/app/core/config.py`
+
+**Issues found in source audit (17-Jun-2026):**
+
+| Line | Issue | Severity |
+|------|-------|----------|
+| ~86 | `jwt_secret_key: str = "CHANGE_ME"` — silently used if env var missing | 🔴 CRITICAL (Rule 70) |
+| ~60 | `database_url` default includes `postgres:postgres@localhost` — hardcoded credentials | 🟡 MEDIUM |
+| ~159-162 | `grafana_password="admin"`, `postgres_user="postgres"`, `postgres_password="postgres"` as Pydantic defaults | 🟡 MEDIUM |
+
+**Fixes:**
+- `jwt_secret_key`: Remove default entirely. Use `...` (Pydantic required field) so startup fails fast if `JWT_SECRET_KEY` env var is not set.
+- `database_url`: Remove embedded credentials from default string. Require `DATABASE_URL` as a mandatory env var.
+- `grafana_password`, `postgres_user`, `postgres_password`: Remove from `Settings` class — these belong in `.env.example` / `docker-compose.yml` only, not in application settings.
+
+**Acceptance criteria:**
+- [ ] App startup fails with a clear error if `JWT_SECRET_KEY` is not in environment
+- [ ] No credentials of any kind in Python source file defaults
+- [ ] `.env.dev.example` has all removed vars documented with placeholder values
+- [ ] `make lint` + `make test` pass (startup validation tests may need updating)
+
+---
+
+## 13. ✅ Team 10 Master Checklist
+
+> Copy into your PR description. Tick before requesting merge.
+
+### D-1 — FastAPI Application Shell (DONE ✅)
+- [x] `autorag-server/app/main.py` — FastAPI entry point
+- [x] All 14 API endpoints registered under `/api/v1/`
+- [x] `GET /health` returns `{"status": "ok", "version": "..."}`
+- [x] `GET /api/v1/health` — full health with DB + Redis check
+- [x] Standard response wrapper middleware active
+- [x] `X-Trace-ID` header injected on every request
+- [x] Startup fails fast on missing required env vars
+- [x] PII masking at request boundary
+- [x] Merged to `development` — Teams 5, 6, 2 notified
+- [x] Task D-1 marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-4 — Immutable Audit Log
+- [ ] `AuditLog` SQLAlchemy model with 12 approved event types
+- [ ] INSERT-ONLY trigger confirmed active (no UPDATE/DELETE)
+- [ ] `audit_log` INSERT uses `organization_id` scoping
+- [ ] All 12 event types correct (including `cost_limit_exceeded` — see D-19 note)
+- [ ] Repository: `AuditLogRepository.insert()` only — no update/delete methods
+- [ ] pytest integration test: INSERT succeeds, UPDATE raises exception
+- [ ] `make lint` + `make test` pass
+- [ ] Task D-4 marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-18 — Deploy Eligibility Gate (Unified Score ≥ 0.85)
+- [ ] Gate logic: `score >= 0.85` → auto-deploy, `0.70–0.84` → HITL, `< 0.70` → block
+- [ ] `faithfulness < 0.5` = hard block (non-bypassable)
+- [ ] `adversarial_pass_rate < 1.0` = hard block
+- [ ] Gate result written to `deployment.eligibility_status`
+- [ ] Audit event `deployment_approved` or `deployment_blocked` inserted
+- [ ] `make lint` + `make test` pass
+- [ ] Task D-18 marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-20 — Audit Fix: Remove Hardcoded Secrets
+- [ ] `jwt_secret_key` has no default — startup fails if `JWT_SECRET_KEY` missing
+- [ ] `database_url` has no embedded credentials in default
+- [ ] `grafana_password`, `postgres_user`, `postgres_password` removed from `Settings` class
+- [ ] `.env.dev.example` documents all removed vars with `CHANGE_ME` placeholders
+- [ ] App starts correctly when all required env vars are present
+- [ ] `make lint` + `make test` pass
+- [ ] Task D-20 marked DONE in `.claude/TASK_TRACKER.md`
+
+### Pre-PR Gate (all tasks)
+- [ ] `uv run ruff check app` — zero errors
+- [ ] `uv run pytest tests/ -q` — all pass
+- [ ] `uv run mypy app` — no issues
+- [ ] Branch: `development` (never `main` or `testing`)
+- [ ] No `.env` files, AWS credentials, or real API keys in the diff
 
 [↑ Back to top](#-table-of-contents)

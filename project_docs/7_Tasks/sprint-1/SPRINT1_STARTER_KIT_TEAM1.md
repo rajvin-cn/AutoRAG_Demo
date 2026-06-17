@@ -1,7 +1,7 @@
 # Sprint 1 Starter Kit — Team 1 (Lead: Ashish Singh)
 
-**Phase**: D — Sprint 1 | **Status**: D-2 DONE (SQL bootstrap complete)
-**Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
+**Phase**: D — Sprint 1 | **Status**: D-2 ✅ DONE | **Audit fixes (17-Jun-2026)**: D-23 🔴 AT RISK, D-24 🔴 AT RISK, D-25–D-29 PENDING
+**Updated**: 17-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
 **Live Dashboard**: [autorag-task-tracker.html](../autorag-task-tracker.html) | **Execution Board**: [.claude/TASK_TRACKER.md](../../../.claude/TASK_TRACKER.md) | **Hub**: [7_Tasks/README.md](../README.md)
 
 ---
@@ -240,5 +240,121 @@ Branch: always commit to `development` branch only.
 
 Slack / WhatsApp → **Mahesh Kumar** (lead coord)
 Technical DB questions → refer to `.claude/docs/DB_SCHEMA.md` and `.claude/specs/database.md`
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+## 12. 🔴 Audit Fix Tasks — Added 17-Jun-2026 (Source Audit)
+
+These tasks were identified during a full source audit on 17-Jun-2026. They are **Team 1's responsibility** and must be completed alongside Sprint 1 work. D-23 is blocking D-24 — fix it first.
+
+### D-23 — Fix Terraform Variable Naming Mismatch 🔴 AT RISK
+
+**Branch**: `fix/terraform-variable-naming`
+**File**: `infra/main.tf` (lines 49–50) + all 5 module `variables.tf` files
+**Issue**: `main.tf` passes `env`, `api_image`, `worker_image` but modules declare `environment`, `backend_image_url`. `terraform plan` fails immediately.
+**Fix**: Align all variable names — use `environment` + `backend_image_url` consistently across root and all modules.
+
+### D-24 — Implement ECS Fargate Task Definitions + Blue/Green 🔴 AT RISK
+
+**Branch**: `feat/ecs-fargate-task-definitions`
+**File**: `infra/modules/ecs_fargate/main.tf`
+**Depends on**: D-23 (variable naming must be fixed first)
+**Issue**: ECS Fargate module has only an empty cluster. Missing: `aws_ecs_task_definition` for API + worker, `aws_ecs_service` with Blue/Green CodeDeploy, CloudWatch rollback alarms (error_rate > 1%, p95 > 3s), AWS Secrets Manager env injection.
+
+### D-25 — S3 State Bucket Security Controls
+
+**Branch**: `fix/terraform-s3-security`
+**File**: `infra/bootstrap/main.tf`
+**Fix**: Add `aws_s3_bucket_versioning`, `aws_s3_bucket_server_side_encryption_configuration` (AES256), `aws_s3_bucket_public_access_block`.
+
+### D-26 — Attach IAM Policies to ECS Task Execution Role
+
+**Branch**: `fix/terraform-iam-policies`
+**File**: `infra/modules/iam_core/main.tf`
+**Issue**: Role created but no policies attached — ECS can't pull ECR images, read Secrets Manager, or write CloudWatch Logs.
+**Fix**: Attach `AmazonECSTaskExecutionRolePolicy` + Secrets Manager read + CloudWatch Logs write.
+
+### D-27 — Add Security Group to ALB Module
+
+**Branch**: `fix/terraform-alb-security-group`
+**File**: `infra/modules/alb/main.tf`
+**Fix**: Add `aws_security_group` allowing inbound 80/443 from `0.0.0.0/0`, restrict outbound to VPC CIDR.
+
+### D-28 — Fix VPC Default AZs to ap-south-1
+
+**Branch**: `fix/terraform-vpc-az-defaults`
+**File**: `infra/modules/vpc/variables.tf` (line 34)
+**Fix**: Change default from `["us-east-1a", "us-east-1b"]` to `["ap-south-1a", "ap-south-1b"]`.
+
+### D-29 — Create Terraform Bootstrap Outputs
+
+**Branch**: `fix/terraform-bootstrap-outputs`
+**File**: `infra/bootstrap/outputs.tf` (create this file — it does not exist)
+**Fix**: Output `state_bucket_name`, `lock_table_name`, `region` so root module can auto-wire.
+
+---
+
+## 13. ✅ Team 1 Master Checklist
+
+> Copy this checklist into your PR description or personal tracking. Tick each box before requesting merge.
+
+### D-2 — Alembic Bootstrap (DONE ✅)
+- [x] All 9 tables exist in Supabase dev dashboard
+- [x] `pgcrypto` + `vector` extensions active
+- [x] `block_audit_log_mutation` trigger exists
+- [x] Task marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-23 — Terraform Variable Fix
+- [ ] `infra/main.tf` variables renamed (`env` → `environment`, `api_image` → `backend_image_url`)
+- [ ] All 5 module `variables.tf` files match root naming
+- [ ] `terraform validate` passes with no errors
+- [ ] `terraform plan -var-file=infra/environments/dev.tfvars.example` runs without unknown variable errors
+- [ ] PR raised on branch `fix/terraform-variable-naming` → `development`
+- [ ] Task D-23 marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-24 — ECS Fargate Implementation
+- [ ] `aws_ecs_task_definition` for API service (references Secrets Manager for all env vars)
+- [ ] `aws_ecs_task_definition` for LangGraph worker service
+- [ ] `aws_ecs_service` with `deployment_controller = "CODE_DEPLOY"` (Blue/Green)
+- [ ] `aws_codedeploy_app` + `aws_codedeploy_deployment_group` configured
+- [ ] CloudWatch alarm: `error_rate > 1%` → triggers rollback
+- [ ] CloudWatch alarm: `p95 latency > 3s` → triggers rollback
+- [ ] `terraform validate` passes
+- [ ] PR on branch `feat/ecs-fargate-task-definitions` → `development`
+- [ ] Task D-24 marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-25 — S3 Security
+- [ ] S3 versioning enabled on state bucket
+- [ ] AES256 server-side encryption configured
+- [ ] Public access block applied (all 4 settings = true)
+- [ ] `terraform validate` passes
+- [ ] Task D-25 marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-26 — IAM Policies
+- [ ] `AmazonECSTaskExecutionRolePolicy` attached
+- [ ] Secrets Manager read policy attached (scoped to `autorag/*` ARN prefix)
+- [ ] CloudWatch Logs write policy attached
+- [ ] Task D-26 marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-27 — ALB Security Group
+- [ ] Security group created with inbound 80/443
+- [ ] Security group attached to ALB resource
+- [ ] Task D-27 marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-28 — VPC AZ Fix
+- [ ] Default AZs changed to `["ap-south-1a", "ap-south-1b"]`
+- [ ] Task D-28 marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-29 — Bootstrap Outputs
+- [ ] `infra/bootstrap/outputs.tf` created with `state_bucket_name`, `lock_table_name`, `region`
+- [ ] Task D-29 marked DONE in `.claude/TASK_TRACKER.md`
+
+### Pre-PR Gate (all tasks)
+- [ ] `terraform fmt` — no formatting changes
+- [ ] `terraform validate` — no errors
+- [ ] Branch: `development` (never `main` or `testing`)
+- [ ] No `.env` files or AWS credentials in the diff
 
 [↑ Back to top](#-table-of-contents)

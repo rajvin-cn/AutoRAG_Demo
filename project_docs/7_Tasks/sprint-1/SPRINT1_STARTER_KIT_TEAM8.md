@@ -1,7 +1,7 @@
 # Sprint 1 Starter Kit — Team 8 (Lead: Gopinadh Bapatla)
 
-**Phase**: D — Sprint 2 (implementation) | Sprint 1 = setup + design
-**Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
+**Phase**: D — Sprint 2 (implementation) | Sprint 1 = security guardrails design
+**Updated**: 17-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
 **Live Dashboard**: [autorag-task-tracker.html](../autorag-task-tracker.html) | **Execution Board**: [.claude/TASK_TRACKER.md](../../../.claude/TASK_TRACKER.md) | **Hub**: [7_Tasks/README.md](../README.md)
 
 ---
@@ -247,5 +247,44 @@ Update D-11 and D-14 status in Sprint 2 when complete. Branch: `development` onl
 Slack / WhatsApp → **Gopinadh Bapatla** (team lead) or **Mahesh Kumar** (coord)
 Retrieval spec → `.claude/rules/50-rag-system.md`
 Chunking schema → `.claude/docs/DB_SCHEMA.md`
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+## 13. ✅ Team 8 Master Checklist
+
+> Copy into your PR description. Tick before requesting merge.
+
+### Sprint 1 — Security Guardrails Design
+- [ ] Read `.claude/rules/ai-guardrails.md` (all 14 rules)
+- [ ] Read `.claude/security/guardrails/policies/` (PII, hallucination, compliance)
+- [ ] Design PII scan integration point in ingestion pipeline
+- [ ] Design prompt injection detection strategy
+- [ ] Share design with Mahesh for review before Sprint 2 implementation
+
+### D-11 — PII Scan Integration (Sprint 2 — shared with Team 6)
+- [ ] Align interface with Team 6 (Sohail) on where PII scan runs in ingestion flow
+- [ ] Custom PII Detection function masks: emails, phone numbers, tokens, passwords, credentials
+- [ ] No unmasked PII enters `GraphState`, Supabase Storage, or `retrieval_chunks`
+- [ ] Audit event `pii_detected` inserted to `audit_log` when PII found
+- [ ] `make lint` + `make test` pass
+- [ ] Task D-11 marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-14 — Adversarial Evaluation + Guardrails (Sprint 2)
+- [ ] 10-question adversarial Q&A benchmark loaded from `security/guardrails/test-datasets/adversarial-qa.json`
+- [ ] 100% pass rate required — any fabricated answer = `adversarial_pass_rate < 1.0` = hard block
+- [ ] Jailbreak resistance tests from `security/guardrails/test-datasets/jailbreak-prompts.json`
+- [ ] `guardrail_blocked` and `guardrail_block_reason` fields written to `GraphState`
+- [ ] All guardrail events written to `audit_log` (INSERT-only)
+- [ ] `make lint` + `make test` pass
+- [ ] Task D-14 marked DONE in `.claude/TASK_TRACKER.md`
+
+### Pre-PR Gate
+- [ ] `uv run ruff check app` — zero errors
+- [ ] `uv run pytest tests/ -q` — all pass
+- [ ] `uv run mypy app` — no issues
+- [ ] Branch: `development` (never `main` or `testing`)
+- [ ] No PII in logs, checkpoints, or GraphState; guardrails fail closed (not open)
 
 [↑ Back to top](#-table-of-contents)

@@ -1,7 +1,7 @@
 # Sprint 1 Starter Kit — Team 6 (Lead: Sohail Sheikh)
 
-**Phase**: D — Sprint 2 | **Start**: After D-1 (FastAPI shell) is DONE
-**Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
+**Phase**: D — Sprint 2 | **Status**: D-1 ✅ DONE — unblocked
+**Updated**: 17-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
 **Live Dashboard**: [autorag-task-tracker.html](../autorag-task-tracker.html) | **Execution Board**: [.claude/TASK_TRACKER.md](../../../.claude/TASK_TRACKER.md) | **Hub**: [7_Tasks/README.md](../README.md)
 
 ---
@@ -315,5 +315,47 @@ Open PRs against `development` — never against `main` or `testing`.
 Slack / WhatsApp → **Sohail Sheikh** (team lead) or **Mahesh Kumar** (coord)
 Retrieval spec → `.claude/rules/50-rag-system.md`
 Vector schema → `.claude/docs/DB_SCHEMA.md`
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+## 13. ✅ Team 6 Master Checklist
+
+> Copy into your PR description. Tick before requesting merge.
+
+### D-10 — Observer Agent Node (Depends on D-7)
+- [ ] `async def observer_node(state: GraphState) -> GraphState`
+- [ ] Reads production latency, cost, and quality from Prometheus metrics
+- [ ] Writes `needs_improvement: bool` and `failure_reason` to `GraphState`
+- [ ] Emits `cost.threshold_exceeded` webhook if `CostGuardrail` breached
+- [ ] `execution_trace` entry appended
+- [ ] `make lint` + `make test` pass
+- [ ] Task D-10 marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-11 — Prometheus Metrics Export
+- [ ] All Rule 86 metrics exported: `autorag_agent_cost_usd_total`, `autorag_agent_latency_ms`, `autorag_agent_tokens_total`
+- [ ] Provider metrics: `autorag_provider_failures_total`, `autorag_provider_switch_total`, `autorag_provider_rate_limit_total`
+- [ ] Cache metrics: `autorag_cache_hits_total`, `autorag_cache_misses_total`
+- [ ] Metrics exposed on port `8001` (NOT 9090 — that is Prometheus itself)
+- [ ] No PII or query text in metric labels
+- [ ] `make lint` + `make test` pass
+- [ ] Task D-11 marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-13 — Context Compressor Agent Node
+- [ ] `async def compressor_node(state: GraphState) -> GraphState`
+- [ ] Reduces retrieved context to fit LLM token budget
+- [ ] Calls `TokenGuardrail.check()` before any context expansion
+- [ ] PII masking applied before write
+- [ ] `execution_trace` entry appended
+- [ ] `make lint` + `make test` pass
+- [ ] Task D-13 marked DONE in `.claude/TASK_TRACKER.md`
+
+### Pre-PR Gate
+- [ ] `uv run ruff check app` — zero errors
+- [ ] `uv run pytest tests/ -q` — all pass
+- [ ] `uv run mypy app` — no issues
+- [ ] Branch: `development` (never `main` or `testing`)
+- [ ] No PII in metric labels; no hardcoded port 9090 for worker metrics
 
 [↑ Back to top](#-table-of-contents)

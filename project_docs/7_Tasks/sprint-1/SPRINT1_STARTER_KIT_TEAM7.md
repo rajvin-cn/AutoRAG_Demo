@@ -1,7 +1,7 @@
 # Sprint 1 Starter Kit — Team 7 (Lead: Santosh V)
 
-**Phase**: D — Sprint 1 | **Start**: After D-3 (SQLAlchemy models) is DONE
-**Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
+**Phase**: D — Sprint 1 | **Start**: After D-3 (SQLAlchemy models) — coordinate with Team 5
+**Updated**: 17-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
 **Live Dashboard**: [autorag-task-tracker.html](../autorag-task-tracker.html) | **Execution Board**: [.claude/TASK_TRACKER.md](../../../.claude/TASK_TRACKER.md) | **Hub**: [7_Tasks/README.md](../README.md)
 
 ---
@@ -271,5 +271,40 @@ PR must be against `development` — never `main` or `testing`.
 Slack / WhatsApp → **Santosh V** (team lead) or **Mahesh Kumar** (coord)
 PII policy → `.claude/rules/ai-guardrails.md` Rule 6
 Security rules → `.claude/rules/70-security.md`
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+## 12. ✅ Team 7 Master Checklist
+
+> Copy into your PR description. Tick before requesting merge.
+
+### D-5 — Document Parser + Supabase Storage (Shared with Team 5)
+- [ ] Align interface with Team 5 lead (Vikash Kumar) before starting
+- [ ] Supported formats: PDF, DOCX, TXT
+- [ ] PII detection + masking applied before any upload (Custom PII — no Presidio)
+- [ ] Masked file uploaded to Supabase Storage with correct bucket path
+- [ ] `source_uri` returned and stored for downstream chunking
+- [ ] `make lint` + `make test` pass
+- [ ] Task D-5 marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-6 — Semantic + Hierarchical Chunking Adapters
+- [ ] Semantic chunking: sentence-boundary aware, 512-token target
+- [ ] Hierarchical chunking: parent/child chunks (parent ≤ 2048 tokens, child ≤ 256)
+- [ ] Late chunking: token-level embedding with full-doc context (for long docs)
+- [ ] `chunk_strategy` enum stored in `retrieval_chunks.metadata`
+- [ ] `page_number` and `source_uri` in every chunk metadata record
+- [ ] No flat fixed-size chunking for documents > 50 pages (Rule 50)
+- [ ] pytest tests for each strategy with sample documents
+- [ ] `make lint` + `make test` pass
+- [ ] Task D-6 marked DONE in `.claude/TASK_TRACKER.md`
+
+### Pre-PR Gate
+- [ ] `uv run ruff check app` — zero errors
+- [ ] `uv run pytest tests/ -q` — all pass
+- [ ] `uv run mypy app` — no issues
+- [ ] Branch: `development` (never `main` or `testing`)
+- [ ] No unmasked PII flows past the ingestion boundary
 
 [↑ Back to top](#-table-of-contents)

@@ -1,7 +1,7 @@
 # Sprint 1 Starter Kit — Team 9 (Lead: Saurabh Kumar)
 
-**Phase**: E — Sprint 4 (implementation) | Sprint 1 = setup + design
-**Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
+**Phase**: E — Sprint 4 (implementation) | Sprint 1 = setup + design | **Audit fixes (17-Jun-2026)**: D-21 🔴 AT RISK, D-22 PENDING
+**Updated**: 17-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
 **Live Dashboard**: [autorag-task-tracker.html](../autorag-task-tracker.html) | **Execution Board**: [.claude/TASK_TRACKER.md](../../../.claude/TASK_TRACKER.md) | **Hub**: [7_Tasks/README.md](../README.md)
 
 ---
@@ -294,5 +294,86 @@ Slack / WhatsApp → **Saurabh Kumar** (team lead) or **Mahesh Kumar** (coord)
 Frontend spec → `.claude/specs/autorag-client.md`
 API contracts → `.claude/docs/API_SPEC.md`
 Design system → `.claude/rules/25-frontend-ui-design.md`
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+## 13. 🔴 Audit Fix Tasks — Added 17-Jun-2026
+
+### D-21 — Fix Wrong Docstrings on 3 Frontend Page Files 🔴 AT RISK
+
+**Branch**: `fix/frontend-page-docstrings`
+**Files**:
+- `autorag-client/app/pipelines/page.tsx` (lines 1–4)
+- `autorag-client/app/experiments/page.tsx` (lines 1–4)
+- `autorag-client/app/audit-log/page.tsx` (lines 1–4)
+
+**Issue**: All three files have a copy-paste error — they say `/** /settings — organization and platform settings. */`. This causes misleading documentation in the OpenAPI schema and confuses developers navigating the codebase.
+
+**Fix**: Update each file's leading JSDoc comment to match its actual route:
+- `pipelines/page.tsx` → `/** /pipelines — pipeline listing and management. */`
+- `experiments/page.tsx` → `/** /experiments — experiment run history and comparison. */`
+- `audit-log/page.tsx` → `/** /audit-log — immutable audit event log viewer. */`
+
+### D-22 — Type `unknown` Params + Implement X-Trace-ID Header Injection
+
+**Branch**: `fix/api-client-types-trace-id`
+**File**: `autorag-client/services/api-client.ts` (lines 12, 18, 43)
+
+**Issue 1** (line 18): `createPipeline(body: unknown)` — violates TypeScript strict mode. Define `CreatePipelineRequest` in `autorag-client/types/index.ts` and use it.
+
+**Issue 2** (line 43): `pollJob` returns `result: unknown` — type the response schema against `JobStatusResponse` in `types/index.ts`.
+
+**Issue 3** (line 12): `// TODO: inject X-Trace-ID` — Rule 35 mandates this header on all API calls. Generate a UUID v4 per request using `crypto.randomUUID()` and inject as `'X-Trace-ID'` header in the fetch wrapper.
+
+---
+
+## 14. ✅ Team 9 Master Checklist
+
+> Copy into your PR description. Tick before requesting merge.
+
+### Sprint 1 — Frontend Scaffold + Component Library
+- [ ] Next.js 14 project scaffolded under `autorag-client/`
+- [ ] TypeScript strict mode enabled (`"strict": true` in `tsconfig.json`)
+- [ ] Tailwind CSS configured with dark mode (`darkMode: 'class'`)
+- [ ] `shadcn/ui` initialized + base components added (Button, Card, Input, Dialog, Sidebar)
+- [ ] `ScoreGauge` component built (mock data, score 0–1 with colour zones)
+- [ ] `AgentStatusMap` component built (9-node LangGraph flow visual)
+- [ ] `PipelineCard` component built (pipeline name, score, status badge)
+- [ ] `NEXT_PUBLIC_API_URL` from env var (never hardcoded)
+- [ ] `npm run typecheck` — zero TypeScript errors
+- [ ] `npm run lint` — zero ESLint errors
+- [ ] Task scaffold marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-21 — Audit Fix: Wrong Page Docstrings
+- [ ] `app/pipelines/page.tsx` docstring corrected to `/pipelines`
+- [ ] `app/experiments/page.tsx` docstring corrected to `/experiments`
+- [ ] `app/audit-log/page.tsx` docstring corrected to `/audit-log`
+- [ ] `npm run typecheck` passes
+- [ ] Task D-21 marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-22 — Audit Fix: Types + X-Trace-ID
+- [ ] `CreatePipelineRequest` interface defined in `autorag-client/types/index.ts`
+- [ ] `JobStatusResponse` interface defined in `autorag-client/types/index.ts`
+- [ ] `createPipeline(body: CreatePipelineRequest)` — no more `unknown`
+- [ ] `pollJob` return type is `Promise<JobStatusResponse>` — no more `unknown`
+- [ ] `X-Trace-ID` header injected via `crypto.randomUUID()` in fetch wrapper
+- [ ] `npm run typecheck` — zero TypeScript errors
+- [ ] Task D-22 marked DONE in `.claude/TASK_TRACKER.md`
+
+### Sprint 4 Tasks (E-4, E-5, E-6) — When Unlocked
+- [ ] E-4: Dashboard pages wired to real API endpoints
+- [ ] E-5: Configurator wizard (6 steps) functional end-to-end
+- [ ] E-6: Real-time charts connected to WebSocket / SSE feed
+- [ ] Playwright E2E tests for full 14-endpoint flow
+- [ ] All tasks marked DONE in `.claude/TASK_TRACKER.md`
+
+### Pre-PR Gate (all tasks)
+- [ ] `npm run lint` — zero ESLint errors
+- [ ] `npm run typecheck` — zero TypeScript errors
+- [ ] `npm test` — Vitest green
+- [ ] Branch: `development` (never `main` or `testing`)
+- [ ] No `.env` files or `SUPABASE_SERVICE_ROLE_KEY` in the diff
 
 [↑ Back to top](#-table-of-contents)

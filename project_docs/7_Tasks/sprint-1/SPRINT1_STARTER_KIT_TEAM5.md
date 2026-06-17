@@ -1,7 +1,7 @@
 # Sprint 1 Starter Kit — Team 5 (Lead: Vikash Kumar)
 
-**Phase**: D — Sprint 1 | **Start**: Immediately (D-2 ✅ DONE)
-**Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
+**Phase**: D — Sprint 1 | **Start**: Immediately (D-2 ✅ DONE) | **Audit fix (17-Jun-2026)**: D-19 🔴 AT RISK
+**Updated**: 17-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
 **Live Dashboard**: [autorag-task-tracker.html](../autorag-task-tracker.html) | **Execution Board**: [.claude/TASK_TRACKER.md](../../../.claude/TASK_TRACKER.md) | **Hub**: [7_Tasks/README.md](../README.md)
 
 ---
@@ -287,5 +287,76 @@ Open PRs against `development` — never against `main` or `testing`.
 Slack / WhatsApp → **Vikash Kumar** (team lead) or **Mahesh Kumar** (coord)
 DB questions → `.claude/docs/DB_SCHEMA.md` + `.claude/rules/30-database-postgres.md`
 Embedding spec → `.claude/rules/50-rag-system.md`
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+## 12. 🔴 Audit Fix Task — Added 17-Jun-2026
+
+### D-19 — Fix audit_log CheckConstraint (cost_limit_exceeded missing) 🔴 AT RISK
+
+**Branch**: `fix/audit-log-check-constraint`
+**File**: `autorag-server/app/models/audit_log.py` (lines 50–57)
+**Depends on**: D-4 (audit_log table must exist — already done via D-2)
+
+**Issue**: `APPROVED_EVENT_TYPES` frozenset (line 39) includes `'cost_limit_exceeded'` as required by Rule 86, but the SQLAlchemy `CheckConstraint` on lines 50–57 does NOT include it. Any INSERT for a cost-limit audit event will raise a PostgreSQL constraint violation at runtime.
+
+**Fix**: Add `'cost_limit_exceeded'` to the `IN (...)` clause inside the `CheckConstraint` so the Python set and the DB constraint stay in sync.
+
+**Acceptance criteria**:
+- `APPROVED_EVENT_TYPES` frozenset and `CheckConstraint` list are identical (both include `cost_limit_exceeded`)
+- pytest integration test: insert an `audit_log` row with `event_type='cost_limit_exceeded'` — must succeed
+- `make lint` passes (ruff + mypy)
+
+---
+
+## 13. ✅ Team 5 Master Checklist
+
+> Copy into your PR description. Tick before requesting merge.
+
+### D-3 — Core SQLAlchemy Models + Alembic Wiring
+- [ ] Models in `autorag-server/app/models/` (one file per domain)
+- [ ] All PKs use UUID v7 (`uuid_utils.uuid7()`)
+- [ ] All tables include `organization_id` field + index
+- [ ] Soft-delete: `deleted_at TIMESTAMPTZ` on all domain tables
+- [ ] `alembic/versions/` wired with `env.py` pointing to `DATABASE_URL`
+- [ ] `alembic upgrade head` runs cleanly against dev Supabase
+- [ ] Repository classes in `autorag-server/app/repositories/`
+- [ ] pytest integration tests using real Supabase PostgreSQL (no mocking)
+- [ ] `make lint` + `make test` pass
+- [ ] Task D-3 marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-5 — Document Parser + Supabase Storage Upload
+- [ ] PDF / DOCX / TXT parser implemented
+- [ ] PII masking applied before upload (Custom PII — no Presidio)
+- [ ] Files uploaded to Supabase Storage (correct bucket path)
+- [ ] `source_uri` stored in `retrieval_chunks` table
+- [ ] `make lint` + `make test` pass
+- [ ] Coordinated with Team 7 (shared D-5 interface)
+- [ ] Task D-5 marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-12 — Gemini Embedding Generation
+- [ ] Embedding via `gemini-embedding-2` (768-dim — do not change)
+- [ ] Embeddings stored in Supabase Vector table (`autorag_{pipeline_id}_{version}`)
+- [ ] `chunk_strategy`, `source_uri`, `page_number` in metadata
+- [ ] BGE-Reranker fallback wired if Cohere unavailable
+- [ ] `make lint` + `make test` pass
+- [ ] Task D-12 marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-19 — Audit Fix: CheckConstraint
+- [ ] `APPROVED_EVENT_TYPES` frozenset and `CheckConstraint` IN clause are identical
+- [ ] `'cost_limit_exceeded'` present in both
+- [ ] pytest integration test: INSERT with `event_type='cost_limit_exceeded'` succeeds
+- [ ] pytest integration test: INSERT with unknown event type raises constraint error
+- [ ] `make lint` + `make test` pass
+- [ ] Task D-19 marked DONE in `.claude/TASK_TRACKER.md`
+
+### Pre-PR Gate (all tasks)
+- [ ] `uv run ruff check app` — zero errors
+- [ ] `uv run pytest tests/ -q` — all pass
+- [ ] `uv run mypy app` — no issues
+- [ ] Branch: `development` (never `main` or `testing`)
+- [ ] No `.env` files or secrets in the diff
 
 [↑ Back to top](#-table-of-contents)

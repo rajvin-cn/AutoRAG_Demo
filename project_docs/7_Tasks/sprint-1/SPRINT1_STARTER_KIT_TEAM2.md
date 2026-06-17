@@ -1,7 +1,7 @@
 # Sprint 1 Starter Kit — Team 2 (Lead: Mrityunjay)
 
-**Phase**: D — Sprint 2 / Sprint 3 | **Start**: After D-1 through D-14 complete
-**Updated**: 09-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
+**Phase**: D — Sprint 2 / Sprint 3 | **Start**: After D-1 through D-14 complete | D-1 ✅ DONE
+**Updated**: 17-Jun-2026 | **Prepared by**: Mahesh Kumar (Coord)
 **Live Dashboard**: [autorag-task-tracker.html](../autorag-task-tracker.html) | **Execution Board**: [.claude/TASK_TRACKER.md](../../../.claude/TASK_TRACKER.md) | **Hub**: [7_Tasks/README.md](../README.md)
 
 ---
@@ -284,5 +284,43 @@ PR: open against `development`, not `main` or `testing`.
 
 Slack / WhatsApp → **Mahesh Kumar** (lead coord) or **Mrityunjay** (team lead)
 Evaluator governance → `.claude/rules/evaluator-standards.md`
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+## 12. ✅ Team 2 Master Checklist
+
+> Copy into your PR description. Tick before requesting merge.
+
+### D-15 — Hybrid Search (Dense + BM25)
+- [ ] Dense vector search implemented via Supabase pgvector
+- [ ] BM25 keyword search implemented alongside dense
+- [ ] Hybrid score fusion (RRF or weighted sum) configured
+- [ ] Results returned as ranked `retrieval_chunks` list
+- [ ] `make lint` + `make test` pass
+- [ ] Task D-15 marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-16 — Cohere Reranker Integration
+- [ ] Cohere Rerank v3 wired as cross-encoder post-retrieval step
+- [ ] BGE-Reranker fallback if Cohere unavailable
+- [ ] Reranked results replace pre-ranked list in `GraphState`
+- [ ] `make lint` + `make test` pass
+- [ ] Task D-16 marked DONE in `.claude/TASK_TRACKER.md`
+
+### D-17 — Unified Score Computation
+- [ ] Formula: `0.25×Recall + 0.35×Quality + 0.25×Faithfulness − 0.10×Latency − 0.05×Cost`
+- [ ] Result written to `evaluation_runs.unified_score`
+- [ ] RAGAS metrics computed alongside (Context Precision, Recall, Relevancy)
+- [ ] Faithfulness < 0.5 = hard block signal set in `GraphState`
+- [ ] `make lint` + `make test` pass
+- [ ] Task D-17 marked DONE in `.claude/TASK_TRACKER.md`
+
+### Pre-PR Gate
+- [ ] `uv run ruff check app` — zero errors
+- [ ] `uv run pytest tests/ -q` — all pass
+- [ ] `uv run mypy app` — no issues
+- [ ] Branch: `development` (never `main` or `testing`)
+- [ ] No `.env` files or secrets in the diff
 
 [↑ Back to top](#-table-of-contents)
