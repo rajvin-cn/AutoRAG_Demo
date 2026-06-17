@@ -32,7 +32,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **C** | Platform Setup & Team Readiness | C-1 to C-9 | 100% COMPLETE (C-8, C-9a, C-9b, D-2, C-Final all DONE) |
 | **D** | Core Implementation | D-1 to D-18 | After Phase C gates clear |
 | **E** | Integration & Testing | E-1 to E-6+ | After Phase D complete |
-| **F** | Production Readiness & Launch | F-1 to F-8+ | After Phase E complete |
+| **F** | Production Readiness & Launch | F-1 to F-10 | After Phase E complete |
 
 ### Sprint Schedule (5 Sprints across Phases D–F)
 
@@ -42,7 +42,8 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **Sprint 2** | D | D-8 to D-12 | Vector DB, chunking adapters, embeddings |
 | **Sprint 3** | D | D-13 to D-18 | Hybrid search + reranking + evaluation stack + deploy gate |
 | **Sprint 4** | E | E-1 to E-6 | Closed-loop agents + Frontend + Integrations |
-| **Sprint 5** | F | F-1 to F-8 | Production hardening + Blue-Green + Launch |
+| **Sprint 5** | F | F-1 to F-9 | Production hardening + Blue-Green + Launch |
+| **Backlog** | F | F-10 | VS Code Extension (after platform stable) |
 
 **Sprint 1 starts after**: C-8 ✅, C-9 ✅, D-2 ✅ — all gates clear
 
@@ -102,7 +103,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **6** | Sohail Sheikh | Sohail Sheikh, Raj K, Mayuesh | Python, Supabase Vector, pgvector, Cohere Rerank, BM25 | D-10, D-11, D-13, D-14, E-8 |
 | **7** | Santosh V | Santosh V, Santosh Kumar Biswal, Abhinit Binod | Python, Unstructured.io, Docling, LangChain, PII Masking | D-5, D-6 |
 | **8** | Gopinadh Bapatla | Gopinadh Bapatla, Adithya Boyapati | Python, Cohere Rerank, BGE Reranker, LangGraph, Supabase Vector | D-11, D-14 |
-| **9** | Saurabh Kumar | Saurabh Kumar, Manju Yadav | Next.js 14, TypeScript, React, Tailwind CSS, Shadcn/UI | E-4, E-5, E-6 |
+| **9** | Saurabh Kumar | Saurabh Kumar, Manju Yadav | Next.js 14, TypeScript, React, Tailwind CSS, Shadcn/UI, VS Code Extension API | E-4, E-5, E-6, F-7, D-21, D-22, F-10 (backlog) |
 | **10** | Mahesh Kumar | Mahesh Kumar, Bhavesh Patel | Python, FastAPI, PostgreSQL, Redis, GitHub Actions, Supabase | D-1, D-4, D-18, C-6, C-9a |
 
 **Summary**: 10 Teams | 28 Members | 61 Tasks (Phases A-F) | Sprint 1 Kickoff: pending C-8
@@ -254,6 +255,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | F-7 | End-to-end smoke test (all 14 endpoints) | Team 9 | Saurabh Kumar | Sprint 5 | PENDING | feature/e2e-smoke | -- | F-1, E-6 |
 | F-8 | Production launch + post-launch monitoring | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 5 | PENDING | feature/prod-launch | -- | F-1 to F-7 |
 | F-9 | Observer agent (latency, cost, quality monitoring loop) | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/observer-agent | -- | E-1, F-3 |
+| F-10 | VS Code Extension — full IDE client implementation | Team 9 | Saurabh Kumar | Backlog | BACKLOG | feature/vscode-extension | -- | F-7, F-8 |
 
 ---
 
