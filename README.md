@@ -2,8 +2,8 @@
 
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Mentor**: Vikas Kumar | **Guide**: Sudhanshu Kumar, Euron Consulting
-**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 09-Jun-2026 (IST)
-**Phase Status**: 🔵 **Phase D ACTIVE — Sprint 1** (09-Jun-2026) | Phases A ✅ B ✅ C ✅ 100% DONE
+**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 17-Jun-2026 (IST)
+**Phase Status**: 🔵 **Phase D ACTIVE — Sprint 1** (kickoff 09-Jun-2026) | Phases A ✅ B ✅ C ✅ 100% DONE
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green?logo=fastapi)
@@ -157,13 +157,13 @@ User uploads documents
 | 🟣 **Team 10** | Mahesh Kumar, Bhavesh Patel | 2 | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management | D-1, D-4, D-18 |
 | ⬛ **Team 1** | Ashish Singh | 3 | AWS cloud setup — network, containers, security, Redis queue | D-2 ✅, F-1, F-2, F-3, F-4, F-6, F-9 |
 | 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests | D-15, D-16, D-17 |
-| 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging | E-2, E-3, E-7 (Sprint 4) |
+| 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging | C-9b, E-2, E-3, E-7 (Sprint 4) |
 | 🔵 **Team 4** | Vanishree | 3 | LangGraph flowchart that controls all 9 agents and saves their progress | D-7, D-8, D-9 |
 | 🔵 **Team 5** | Vikash Kumar | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3, D-5, D-12 |
 | 🔵 **Team 6** | Sohail Sheikh | 3 | Vector search tables + hybrid search pipeline (finds the right document chunks) | D-10, D-11, D-13 |
 | 🔵 **Team 7** | Santosh V | 3 | PII detector & masker + document parser (PDF, Word, HTML) | D-5, D-6 |
 | 🔵 **Team 8** | Gopinadh Bapatla | 2 | Document splitter + Cohere reranker + Compressor agent | D-11, D-14 |
-| 🟢 **Team 9** | Saurabh Kumar | 2 | Web dashboard, setup wizard, live agent progress charts | E-4, E-5, E-6 (Sprint 4) |
+| 🟢 **Team 9** | Saurabh Kumar | 2 | Web dashboard, setup wizard, live agent progress charts, VS Code Extension (Phase F backlog) | E-4, E-5, E-6, F-7 (F-10 backlog) |
 
 [↑ Back to Table of Contents](#-table-of-contents)
 
@@ -180,7 +180,7 @@ The project is structured in **6 phases** (A–F) executed sequentially:
 | **Phase C** | Platform Setup & Team Readiness | Docker environment, Supabase setup, Prometheus/Grafana, API keys, starter kits | ✅ Complete (09-Jun-2026) |
 | **Phase D** | Core Implementation — 9-Agent Loop | Implement all 9 agents, vector DB isolation, retrieval pipeline, evaluation metrics | 🔵 **ACTIVE — Sprint 1 live** |
 | **Phase E** | Integration & Testing | End-to-end testing, security validation, performance tuning, UAT completion | ⏳ After Phase D |
-| **Phase F** | Production Readiness & Launch | ECS Fargate deployment, blue/green strategy, monitoring/alerts, go-live checklist | ⏳ After Phase E |
+| **Phase F** | Production Readiness & Launch | ECS Fargate deployment, blue/green strategy, monitoring/alerts, go-live checklist (F-1 to F-10) | ⏳ After Phase E |
 
 > 💡 **Sequential execution with parallel team work:** Each phase gates the next. Within a phase, all 10 teams work in parallel on their components. See [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) for detailed task breakdown and team assignments.
 
@@ -191,7 +191,7 @@ The project is structured in **6 phases** (A–F) executed sequentially:
 > **📋 Phase D is ACTIVE — Sprint 1 live (09-Jun-2026).**
 > For full task details, sprint assignments, and per-team acceptance criteria see:
 > **[`project_docs/7_Tasks/`](project_docs/7_Tasks/)** — starter kits for all 10 teams
-> 📊 **[Live HTML Task Tracker →](project_docs/7_Tasks/autorag-task-tracker.html)** — all 61 tasks, sprint boards, team assignments
+> 📊 **[Live HTML Task Tracker →](project_docs/7_Tasks/autorag-task-tracker.html)** — all 70+ tasks, sprint boards, team assignments
 > Full execution board: [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
 
 [↑ Back to Table of Contents](#-table-of-contents)

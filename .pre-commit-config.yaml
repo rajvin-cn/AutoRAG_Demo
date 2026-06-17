@@ -1,4 +1,5 @@
 # AutoRAG Architect v3.0 — Pre-commit Hook Configuration
+# Updated: 17-Jun-2026
 # Install: uv add --group=dev pre-commit && pre-commit install
 # Run manually: pre-commit run --all-files
 
@@ -37,6 +38,8 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.6.0
     hooks:
+      - id: no-commit-to-branch
+        args: [--branch, main, --branch, testing]
       - id: trailing-whitespace
         exclude: "\\.(md|txt)$"
       - id: end-of-file-fixer
