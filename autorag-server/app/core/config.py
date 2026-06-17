@@ -1,10 +1,14 @@
 """Centralized application configuration for AutoRAG Architect."""
 
 from functools import lru_cache
-from typing import Literal
+from pathlib import Path
+from typing import Any, Literal
 
-from pydantic import Field
+import yaml
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_CONFIG_DIR = Path(__file__).parent.parent.parent / "config"
 
 
 class Settings(BaseSettings):
@@ -156,6 +160,43 @@ class Settings(BaseSettings):
     postgres_user: str = "postgres"
     postgres_password: str = "postgres"
     postgres_db: str = "autorag"
+
+    # ─────────────────────────────────────────────────────────────
+    # Cost Budgets — Rule 86 (loaded per environment via env vars)
+    # Default = production-safe strict values
+    # ─────────────────────────────────────────────────────────────
+
+    max_query_cost_usd: float = Field(0.01, validation_alias="max_query_cost_usd")
+    max_eval_cost_usd: float = Field(0.60, validation_alias="max_eval_cost_usd")
+    max_pipeline_build_usd: float = Field(2.00, validation_alias="max_pipeline_build_usd")
+    max_monthly_cost_increase_pct: float = Field(0.20, validation_alias="max_monthly_cost_increase_pct")
+
+    # ─────────────────────────────────────────────────────────────
+    # Token Budgets — Rule 86 (env vars override token_budgets.yaml)
+    # ─────────────────────────────────────────────────────────────
+
+    max_prompt_tokens: int = Field(32000, validation_alias="max_prompt_tokens")
+    max_completion_tokens: int = Field(4096, validation_alias="max_completion_tokens")
+    max_context_tokens: int = Field(64000, validation_alias="max_context_tokens")
+
+    # ─────────────────────────────────────────────────────────────
+    # Provider Pricing — loaded from config/model_pricing.yaml at startup
+    # Never hardcoded — update the YAML to change rates, no deploy needed
+    # ─────────────────────────────────────────────────────────────
+
+    model_pricing: dict[str, Any] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _load_yaml_configs(self) -> "Settings":
+        pricing_path = _CONFIG_DIR / "model_pricing.yaml"
+        if not pricing_path.exists():
+            raise ValueError(
+                f"Required config not found: {pricing_path}. "
+                "Cannot start without provider pricing — Rule 86."
+            )
+        with pricing_path.open() as f:
+            self.model_pricing = yaml.safe_load(f).get("providers", {})
+        return self
 
     # ─────────────────────────────────────────────────────────────
     # Computed Helpers

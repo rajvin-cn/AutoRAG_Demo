@@ -17,7 +17,7 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 
 ## 1. Who Should Read This?
 
-- **All Engineers** — Understand the 17 coding standards before starting work
+- **All Engineers** — Understand the 18 coding standards before starting work
 - **AI Agents** — Read `CLAUDE.md` before generating any code
 - **Team Leads** — Reference `PLAN.md` for roadmap and task assignments
 - **New Joiners** — Start with the "Quick Start" section below
@@ -55,7 +55,7 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 │   ├── 004-unified-score.md # Why weighted Unified Score for gating
 │   └── 005-supabase.md      # Why Supabase replaces RDS + Qdrant + S3
 │
-├── rules/                   # 17 CODING STANDARDS (REQUIRED)
+├── rules/                   # 18 CODING STANDARDS (REQUIRED)
 │   ├── 00-global-architect.md        # Rule 0: Clean architecture
 │   ├── 10-backend-fastapi.md         # Rule 10: FastAPI patterns
 │   ├── 20-frontend-nextjs.md         # Rule 20: Next.js standards
@@ -116,11 +116,11 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 
 | File | Purpose | Read When |
 |------|---------|-----------|
-| **CLAUDE.md** | Master governance + 17 coding rules | **First thing** - Everything is here |
+| **CLAUDE.md** | Master governance + 18 coding rules | **First thing** - Everything is here |
 | **PLAN.md** | 6-phase roadmap with team + task assignments | Need to know your phase or task |
 | **TASK_TRACKER.md** | Who's doing what + status (all 28 people) | Need to find a task or your team |
 | **adr/** | Why we chose LangGraph, Supabase, Fargate, etc | Question "why this technology?" |
-| **rules/** | 17 mandatory engineering standards (00–99) | Before writing code in your area |
+| **rules/** | 18 mandatory engineering standards (00–99) | Before writing code in your area |
 | **specs/** | Technical deep-dives (frozen contracts) | Need implementation details |
 | **docs/** | Human explanations of architecture + agents | Want to understand how things work |
 | **skills/** | Reusable playbooks for common tasks | Need to do a common engineering task |
@@ -131,7 +131,7 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 
 Start with these:
 - ✅ **CLAUDE.md** — The authoritative contract (read if unsure about anything)
-- ✅ **rules/coding-standards.md** — Quick reference for all 17 rules
+- ✅ **rules/coding-standards.md** — Quick reference for all 18 rules
 - ✅ **PLAN.md** — Your task assignments + phase deadlines
 - ✅ **TASK_TRACKER.md** — Find your current task ID and acceptance criteria
 

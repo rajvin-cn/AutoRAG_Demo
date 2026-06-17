@@ -1,0 +1,118 @@
+"""Prometheus metrics registry — AutoRAG Architect.
+
+Rule 86 enforcement: All 10 metrics MUST be defined here and nowhere else.
+These metric names MUST match the alert rules in:
+  observability/alerts/autorag-alerts.yml
+
+Metric naming convention:
+  autorag_agent_cost_usd_total       → Counter (suffix _total added by prometheus_client)
+  autorag_agent_latency_ms           → Histogram
+  autorag_agent_tokens_total         → Counter
+  autorag_cache_hits_total           → Counter
+  autorag_cache_misses_total         → Counter
+  autorag_cache_latency_ms           → Histogram
+  autorag_provider_failures_total    → Counter
+  autorag_provider_switch_total      → Counter
+  autorag_provider_rate_limit_total  → Counter
+  autorag_provider_timeout_total     → Counter
+
+Usage in agent nodes (via LLMService — never compute cost in nodes directly):
+    from app.metrics import AGENT_COST, AGENT_LATENCY, AGENT_TOKENS
+
+    AGENT_COST.labels(agent_name="builder", provider="gemini-flash-3.5").inc(0.00014)
+    with AGENT_LATENCY.labels(agent_name="builder").time():
+        result = await llm_service.call(...)
+
+Usage for cache tracking (Compressor, Builder):
+    from app.metrics import CACHE_HITS, CACHE_MISSES, CACHE_LATENCY
+
+    if cache_hit:
+        CACHE_HITS.labels(agent_name="compressor").inc()
+    else:
+        CACHE_MISSES.labels(agent_name="compressor").inc()
+
+Usage for provider failover (LLMService only):
+    from app.metrics import PROVIDER_FAILURES, PROVIDER_SWITCHES
+
+    PROVIDER_FAILURES.labels(provider="gemini-flash-3.5").inc()
+    PROVIDER_SWITCHES.labels(from_provider="gemini-flash-3.5", to_provider="kimi-k2.6").inc()
+"""
+
+from prometheus_client import Counter, Histogram
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 1. Core Agent Metrics (Rule 86 §7, primary 3)
+# ─────────────────────────────────────────────────────────────────────────────
+
+AGENT_COST = Counter(
+    "autorag_agent_cost_usd",
+    "Cumulative LLM cost in USD per agent per provider",
+    ["agent_name", "provider"],
+)
+# Note: prometheus_client appends _total → scraped as autorag_agent_cost_usd_total
+
+AGENT_LATENCY = Histogram(
+    "autorag_agent_latency_ms",
+    "Agent response latency in milliseconds",
+    ["agent_name"],
+    buckets=[50, 100, 200, 500, 1000, 2000, 3000, 5000],
+)
+
+AGENT_TOKENS = Counter(
+    "autorag_agent_tokens",
+    "Total tokens consumed per agent",
+    ["agent_name", "provider", "token_type"],
+    # token_type: "prompt_tokens" | "completion_tokens"
+)
+# Note: prometheus_client appends _total → scraped as autorag_agent_tokens_total
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 2. Cache Metrics (Rule 86 §7, cache 3)
+# ─────────────────────────────────────────────────────────────────────────────
+
+CACHE_HITS = Counter(
+    "autorag_cache_hits",
+    "Number of cache hits per agent",
+    ["agent_name"],
+)
+
+CACHE_MISSES = Counter(
+    "autorag_cache_misses",
+    "Number of cache misses per agent",
+    ["agent_name"],
+)
+
+CACHE_LATENCY = Histogram(
+    "autorag_cache_latency_ms",
+    "Cache lookup latency in milliseconds per agent",
+    ["agent_name"],
+    buckets=[1, 5, 10, 25, 50, 100],
+)
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 3. Provider Failover Metrics (Rule 86 §7, failover 4)
+# ─────────────────────────────────────────────────────────────────────────────
+
+PROVIDER_FAILURES = Counter(
+    "autorag_provider_failures",
+    "Total LLM provider failures triggering failover",
+    ["provider"],
+)
+
+PROVIDER_SWITCHES = Counter(
+    "autorag_provider_switch",
+    "Total provider failover switches",
+    ["from_provider", "to_provider"],
+)
+
+PROVIDER_RATE_LIMITS = Counter(
+    "autorag_provider_rate_limit",
+    "Total provider rate limit responses received",
+    ["provider"],
+)
+
+PROVIDER_TIMEOUTS = Counter(
+    "autorag_provider_timeout",
+    "Total provider call timeouts",
+    ["provider"],
+)

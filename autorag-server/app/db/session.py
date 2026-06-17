@@ -36,6 +36,9 @@ AsyncSessionLocal = async_sessionmaker(
     autocommit=False,
 )
 
+# Alias used by health-check route (api.py imports this name)
+async_session_factory = AsyncSessionLocal
+
 # ─────────────────────────────────────────────────────────────
 # FastAPI Dependency
 # ─────────────────────────────────────────────────────────────

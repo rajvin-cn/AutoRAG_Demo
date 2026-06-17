@@ -53,6 +53,7 @@ LangGraph execution records with distributed tracing support.
 - `id` (UUID v7, PK)
 - `pipeline_id` (UUID v7, FK→pipelines.id)
 - `trace_id` (UUID v7, NOT NULL) — for distributed tracing (Grafana/LangGraph correlation)
+  > **Naming note**: The DB column is `trace_id`. At the service/GraphState layer this value is referenced as `x_trace_id` (Rule 86 mandate). No DB rename until Architecture Review approves it.
 - `graph_state_version` (TEXT) — schema versioning for state machines
 - `unified_score` (NUMERIC)
 - `ragas_scores` (JSONB)

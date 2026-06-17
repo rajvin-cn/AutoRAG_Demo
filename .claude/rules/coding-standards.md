@@ -13,13 +13,13 @@
 
 ---
 
-# 17 Coding Rules — Production Engineering Standards
+# 18 Coding Rules — Production Engineering Standards
 
 Non-negotiable standards that every code suggestion follows.
 
 ---
 
-## The 17 Rules
+## The 18 Rules
 
 | #   | Rule                    | Enforces                                               |
 | --- | ----------------------- | ------------------------------------------------------ |
@@ -37,6 +37,7 @@ Non-negotiable standards that every code suggestion follows.
 | 70  | Security                | No hardcoded secrets, injection resistance, validation |
 | 80  | Testing & Quality       | Critical path tests, linting, types, determinism       |
 | 85  | Error & Observability   | Structured errors, tracing, health checks, logs        |
+| 86  | Agent Cost & Latency    | Token capture, cost only in `llm_service.py`, `x_trace_id` naming, PII-free metrics, `CostGuardrail` + `TokenGuardrail`, env-specific budgets |
 | 90  | DevOps & Deployment     | Docker, CI/CD, rollback-safe, monitoring               |
 | 95  | Documentation Standards | Minimalist project dossier, standardized export paths  |
 | 99  | Response Style          | Minimal changes, production code only, no fluff        |
@@ -299,6 +300,27 @@ Enforces:
 - Request tracing (correlation IDs)
 - Health check endpoints
 - Production-grade monitoring
+
+---
+
+## Rule 86: Agent Cost & Latency Monitoring
+
+Token capture, centralized cost, PII-free metrics, guardrails
+
+Enforces:
+
+- Every LLM call MUST record `prompt_tokens`, `completion_tokens`, `cost_usd`, `latency_ms`, `provider`, `x_trace_id` — appended to `execution_trace`, never a separate GraphState field
+- Cost calculation happens **only** in `app/services/llm_service.py` — no agent node computes cost independently
+- Field MUST be `x_trace_id` (not `trace_id`) — consistent with all 76 GraphState fields
+- No query text, user input, or PII in metric records — mask before persisting (Rule 70)
+- Provider pricing loaded from `config/model_pricing.yaml` — never hardcoded in Python
+- Cost budgets loaded from env vars (`MAX_QUERY_COST_USD`, `MAX_EVAL_COST_USD`, `MAX_PIPELINE_BUILD_USD`) — never hardcoded constants
+- `CostGuardrail` is the single enforcement point; `TokenGuardrail` guards context expansion
+- Prometheus: `autorag_agent_cost_usd_total`, `autorag_agent_latency_ms`, `autorag_agent_tokens_total`
+- MLflow: every evaluation run logs `cost_per_query_usd`, `latency_p95_ms`, `unified_score`, `total_tokens`, `llm_provider_used`
+- Cost limit violations INSERT to `audit_log` (`cost_limit_exceeded` event type)
+
+Full spec: [`docs/AGENT_COST_AND_LATENCY_GUIDE.md`](../docs/AGENT_COST_AND_LATENCY_GUIDE.md)
 
 ---
 

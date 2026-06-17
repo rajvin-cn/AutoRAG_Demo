@@ -142,11 +142,15 @@ Required fields:
 
 * node
 * timestamp
-* trace_id
+* x_trace_id
 * graph_state_version
 * latency_ms
 * status
 * retry_count
+* cost_usd (populated by LLMService only — Rule 86)
+* provider (populated by LLMService only — Rule 86)
+* prompt_tokens (populated by LLMService only — Rule 86)
+* completion_tokens (populated by LLMService only — Rule 86)
 
 Example:
 
@@ -154,13 +158,19 @@ Example:
 {
   "node": "retriever",
   "timestamp": "2026-05-27T18:45:22Z",
-  "trace_id": "018fcf7c-0d73-7e8a-b4f5-5e4f8f3a1b2c",
+  "x_trace_id": "018fcf7c-0d73-7e8a-b4f5-5e4f8f3a1b2c",
   "graph_state_version": "v1.0",
   "latency_ms": 142,
   "status": "success",
-  "retry_count": 0
+  "retry_count": 0,
+  "cost_usd": 0.00014,
+  "provider": "gemini-flash-3.5",
+  "prompt_tokens": 120,
+  "completion_tokens": 35
 }
 ```
+
+> **Rule 86 prohibition**: Do NOT add `agent_metrics: List[AgentMetric]` to GraphState without Architecture Review. Extend `execution_trace` entries instead — this avoids the frozen-contract gate.
 
 Reason:
 

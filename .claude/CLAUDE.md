@@ -133,7 +133,7 @@ flowchart TB
 
 ---
 
-## 3. Engineering Governance — 17 Coding Rules
+## 3. Engineering Governance — 18 Coding Rules
 
 All code suggestions follow these non-negotiable rules. Full enforcement detail: **[rules/coding-standards.md](rules/coding-standards.md)**
 
@@ -153,6 +153,7 @@ All code suggestions follow these non-negotiable rules. Full enforcement detail:
 | 70  | Security                | No hardcoded secrets, injection resistance, validation                                                                          |
 | 80  | Testing & Quality       | All production graph transitions must have integration tests; no critical hallucination on approved adversarial benchmark suite |
 | 85  | Error & Observability   | Structured logs, tracing, health checks                                                                                         |
+| 86  | Agent Cost & Latency    | Token capture per LLM call, cost only in `llm_service.py`, `x_trace_id` naming, `CostGuardrail` + `TokenGuardrail`, env-specific budgets, MLflow + Prometheus export |
 | 90  | DevOps & Deployment     | ECS Fargate, 8-stage CI/CD, auto-rollback                                                                                       |
 | 95  | Documentation Standards | Saffronyx Elite format, stage-folder exports                                                                                    |
 | 99  | Response Style          | Minimal changes, production code only, no fluff                                                                                 |
@@ -169,7 +170,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | `CLAUDE.md`                 | **This file** — master governance contract                         |
 | `adr/`                      | Architectural Decision Records — technology choices with rationale |
 | `rules/`                    | Numbered engineering policies (00–99)                              |
-| `rules/coding-standards.md` | Full 17-rule enforcement specification                             |
+| `rules/coding-standards.md` | Full 18-rule enforcement specification                             |
 | `specs/`                    | Deep technical implementation SoT                                  |
 | `docs/`                     | Human-readable project knowledge base                              |
 | `prompts/`                  | AI workflow prompts (review, refactor, debug, UI)                  |
@@ -260,7 +261,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 │   ├── TASK_TRACKER.md     ← unified execution board (includes task naming convention)
 │   ├── MEMORY.md           ← institutional memory index
 │   ├── adr/                ← 5 Architectural Decision Records
-│   ├── rules/              ← 17 numbered coding rules
+│   ├── rules/              ← 18 numbered coding rules
 │   ├── specs/              ← deep technical implementation SoT (AI reads these)
 │   ├── docs/               ← human-readable knowledge base
 │   ├── prompts/            ← AI workflow prompts
@@ -518,7 +519,7 @@ Auto-rollback if within 10-minute canary window:
 | 6-Phase Roadmap (Phase A–F)                  | [PLAN.md](PLAN.md)                                     |
 | Operational Learnings & Institutional Memory | [MEMORY.md](MEMORY.md)                                 |
 | Architectural Decision Records               | [adr/](adr/)                                           |
-| 17 Coding Rules (full detail)                | [rules/coding-standards.md](rules/coding-standards.md) |
+| 18 Coding Rules (full detail)                | [rules/coding-standards.md](rules/coding-standards.md) |
 | PRD v3.0                                     | [project_docs/3_PRD/AutoRAG_PRD_v3_0.md](../project_docs/3_PRD/AutoRAG_PRD_v3_0.md) |
 | Architecture v3.0                            | [project_docs/4_Architecture/AutoRAG_Architecture_v3_0.md](../project_docs/4_Architecture/AutoRAG_Architecture_v3_0.md) |
 | Team Assignments                             | `project_docs/Project_Team_Allocation-1.pdf` (internal) |

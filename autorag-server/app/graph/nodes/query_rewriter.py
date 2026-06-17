@@ -12,6 +12,6 @@ async def query_rewriter_node(state: GraphState) -> GraphState:
     # Steps:
     # 1. Load prompts/query_rewrite.jinja2
     # 2. Inject state["query"] (already PII-masked at route boundary)
-    # 3. Call LLMService.call(prompt, trace_id=state["trace_id"])
+    # 3. Call LLMService.call(prompt, x_trace_id=state["x_trace_id"])
     # 4. Set state["rewritten_query"]
     raise NotImplementedError

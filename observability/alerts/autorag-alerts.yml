@@ -44,3 +44,95 @@ groups:
         annotations:
           summary: "Redis task queue depth > 500"
           description: "Queue depth: {{ $value }}. LangGraph workers may be undersized."
+
+  - name: autorag.cost_latency
+    rules:
+      - alert: AgentCostSpike
+        expr: |
+          sum(increase(autorag_agent_cost_usd_total[24h]))
+          > 2 * avg_over_time(sum(increase(autorag_agent_cost_usd_total[24h]))[7d:1d])
+        for: 10m
+        labels:
+          severity: high
+          team: ml-platform
+        annotations:
+          summary: "Daily LLM cost > 2× 7-day average"
+          description: "Cost spike detected: ${{ $value | humanize }}. Check provider failover and Improver variant generation."
+
+      - alert: AgentLatencyBreach
+        expr: |
+          histogram_quantile(0.95,
+            sum by(le)(rate(autorag_agent_latency_ms_bucket[5m]))) > 3000
+        for: 2m
+        labels:
+          severity: critical
+          team: devops
+        annotations:
+          summary: "Agent p95 latency > 3000ms — rollback trigger"
+          description: "p95 latency is {{ $value }}ms. Exceeds SLO. Auto-rollback may fire."
+
+      - alert: ExpensiveLowQualityPipeline
+        expr: |
+          (autorag_unified_score < 0.75)
+          and on() (autorag_cost_per_query_usd > 0.01)
+        for: 5m
+        labels:
+          severity: high
+          team: ml-platform
+        annotations:
+          summary: "Pipeline is expensive AND low quality"
+          description: "Score: {{ $value }}. Cost per query > $0.01. Diagnoser + Improver loop needed."
+
+      - alert: TokenExplosion
+        expr: |
+          sum(rate(autorag_agent_tokens_total[1h]))
+          > 2 * avg_over_time(sum(rate(autorag_agent_tokens_total[1h]))[7d:1h])
+        for: 15m
+        labels:
+          severity: medium
+          team: ml-platform
+        annotations:
+          summary: "Token consumption > 2× 7-day baseline"
+          description: "Token rate: {{ $value | humanize }}/s. Check chunk size and context window settings."
+
+  - name: autorag.provider_failover
+    rules:
+      - alert: ProviderFailoverHigh
+        expr: sum(rate(autorag_provider_switch_total[1h])) > 5
+        for: 10m
+        labels:
+          severity: warning
+          team: ml-platform
+        annotations:
+          summary: "Provider failover rate > 5/hour"
+          description: "Failover rate: {{ $value | humanize }}/hr. Primary provider may be degraded."
+
+      - alert: ProviderFailureSpike
+        expr: sum(rate(autorag_provider_failures_total[1h])) > 2
+        for: 5m
+        labels:
+          severity: high
+          team: ml-platform
+        annotations:
+          summary: "Provider failures > 2/hour"
+          description: "Failure rate: {{ $value | humanize }}/hr. Check API key validity and provider status."
+
+      - alert: ProviderRateLimitHit
+        expr: sum(rate(autorag_provider_rate_limit_total[5m])) > 0
+        for: 1m
+        labels:
+          severity: warning
+          team: ml-platform
+        annotations:
+          summary: "Provider rate limit triggered"
+          description: "Rate limit hit. Failover chain may exhaust under sustained load."
+
+      - alert: ProviderTimeoutSpike
+        expr: sum(rate(autorag_provider_timeout_total[1h])) > 1
+        for: 5m
+        labels:
+          severity: high
+          team: ml-platform
+        annotations:
+          summary: "Provider timeout rate > 1/hour"
+          description: "Timeout rate: {{ $value | humanize }}/hr. Check provider latency and timeout settings."
