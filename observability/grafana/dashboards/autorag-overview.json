@@ -552,7 +552,7 @@
       "description": "Efficiency = Unified Score / Cost per Query. Higher is better. Trend downward = cost increasing without quality improvement.",
       "targets": [
         {
-          "expr": "autorag_unified_score_current / (rate(autorag_agent_cost_usd_total[5m]) + 0.0001)",
+          "expr": "autorag_unified_score / (rate(autorag_agent_cost_usd_total[5m]) + 0.0001)",
           "legendFormat": "Efficiency Score",
           "refId": "A"
         }

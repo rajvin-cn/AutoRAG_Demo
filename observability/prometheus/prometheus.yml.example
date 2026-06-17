@@ -60,7 +60,7 @@ scrape_configs:
     scrape_interval: 15s
     static_configs:
       - targets:
-          - "<ECS_WORKER_PRIVATE_IP>:9090"   # fill from Terraform output: ecs_worker_ip
+          - "<ECS_WORKER_PRIVATE_IP>:8001"   # fill from Terraform output: ecs_worker_ip; workers expose metrics on 8001 (9090 is Prometheus itself)
     metrics_path: "/metrics"
     relabel_configs:
       - target_label: service
