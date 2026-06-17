@@ -8,10 +8,10 @@
 The only write operation is insert(). If you need to "correct" an audit log
 entry, insert a new corrective event — never mutate existing rows.
 
-Approved event_types — EXACTLY 11, frozen (see APPROVED_EVENT_TYPES in models):
+Approved event_types — EXACTLY 12, frozen (see APPROVED_EVENT_TYPES in models):
   pipeline_created, pipeline_updated, ingest_started, ingest_completed,
   eval_started, eval_completed, deploy_started, deploy_completed,
-  rollback_triggered, hitl_approved, hitl_rejected
+  rollback_triggered, hitl_approved, hitl_rejected, cost_limit_exceeded
 
 Team 1 owns this file.
 Spec: .claude/specs/database.md § audit_log table

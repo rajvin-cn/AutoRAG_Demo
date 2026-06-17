@@ -9,7 +9,7 @@ Approved event_types (12 — do not add without architect approval):
   pipeline_created, pipeline_updated, ingest_started, ingest_completed,
   eval_started, eval_completed, deploy_started, deploy_completed,
   rollback_triggered, hitl_approved, hitl_rejected,
-  cost_limit_exceeded (added for Rule 86 — requires Alembic migration to update DB constraint)
+  cost_limit_exceeded
 """
 from __future__ import annotations
 
@@ -23,7 +23,6 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.models.base import Base, uuid7
 
 # 12 approved event types — do not add without architect approval.
-# cost_limit_exceeded requires Alembic migration to update DB CHECK constraint.
 APPROVED_EVENT_TYPES: frozenset[str] = frozenset({
     "pipeline_created",
     "pipeline_updated",
@@ -51,7 +50,7 @@ class AuditLog(Base):
             "event_type IN ("
             "'pipeline_created','pipeline_updated','ingest_started','ingest_completed',"
             "'eval_started','eval_completed','deploy_started','deploy_completed',"
-            "'rollback_triggered','hitl_approved','hitl_rejected'"
+            "'rollback_triggered','hitl_approved','hitl_rejected','cost_limit_exceeded'"
             ")",
             name="ck_audit_log_event_type",
         ),
