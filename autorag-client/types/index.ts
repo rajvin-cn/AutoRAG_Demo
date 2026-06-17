@@ -45,3 +45,20 @@ export interface AuditEvent {
   trace_id: string;
   created_at: string;
 }
+
+export interface CreatePipelineRequest {
+  name: string;
+  description?: string;
+  chunk_strategy: "semantic" | "hierarchical" | "late";
+  embedding_model: string;
+  retrieval_top_k: number;
+}
+
+export interface JobStatusResponse {
+  job_id: string;
+  status: "pending" | "running" | "done" | "failed";
+  result?: Record<string, unknown>;
+  error?: string;
+  created_at: string;
+  updated_at: string;
+}

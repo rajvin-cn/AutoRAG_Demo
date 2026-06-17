@@ -1,6 +1,6 @@
 /**
- * /settings — organization and platform settings.
- * TODO: implement settings management UI
+ * /experiments — experiment run history and comparison.
+ * TODO: wire up experiment run history from /api/v1/eval/runs
  */
 
 export default function SettingsPage() {

@@ -18,19 +18,19 @@ Full text execution board: [`.claude/TASK_TRACKER.md`](../../.claude/TASK_TRACKE
 
 | Team | Lead | Tasks Right Now | Starter Kit |
 |------|------|----------------|-------------|
-| **Team 1** | Ashish Singh | D-2 ✅ DONE — **D-23 🔴 AT RISK** (Terraform vars), D-24–D-29 (infra audit fixes) | [SPRINT1_STARTER_KIT_TEAM1.md](sprint-1/SPRINT1_STARTER_KIT_TEAM1.md) |
+| **Team 1** | Ashish Singh | D-2 ✅ DONE — **D-24 🔴 AT RISK** (ECS Fargate task defs), D-26–D-28 (infra audit) | [SPRINT1_STARTER_KIT_TEAM1.md](sprint-1/SPRINT1_STARTER_KIT_TEAM1.md) |
 | **Team 2** | Mrityunjay | D-15, D-16, D-17 (Sprint 3) | [SPRINT1_STARTER_KIT_TEAM2.md](sprint-1/SPRINT1_STARTER_KIT_TEAM2.md) |
 | **Team 3** | Vansh | E-2, E-3 (Sprint 4) — design now | [SPRINT1_STARTER_KIT_TEAM3.md](sprint-1/SPRINT1_STARTER_KIT_TEAM3.md) |
 | **Team 4** | Vanishree | D-7 ⚡ CRITICAL, D-8, D-9 | [SPRINT1_STARTER_KIT_TEAM4.md](sprint-1/SPRINT1_STARTER_KIT_TEAM4.md) |
-| **Team 5** | Vikash Kumar | D-3, D-5, D-12 — **D-19 🔴 AT RISK** (audit_log CheckConstraint) | [SPRINT1_STARTER_KIT_TEAM5.md](sprint-1/SPRINT1_STARTER_KIT_TEAM5.md) |
+| **Team 5** | Vikash Kumar | D-3, D-5, D-12 — **D-19 ✅ DONE** (audit_log CheckConstraint fixed) | [SPRINT1_STARTER_KIT_TEAM5.md](sprint-1/SPRINT1_STARTER_KIT_TEAM5.md) |
 | **Team 6** | Sohail Sheikh | D-10, D-11, D-13 | [SPRINT1_STARTER_KIT_TEAM6.md](sprint-1/SPRINT1_STARTER_KIT_TEAM6.md) |
 | **Team 7** | Santosh V | D-5, D-6 | [SPRINT1_STARTER_KIT_TEAM7.md](sprint-1/SPRINT1_STARTER_KIT_TEAM7.md) |
 | **Team 8** | Gopinadh Bapatla | D-11, D-14 | [SPRINT1_STARTER_KIT_TEAM8.md](sprint-1/SPRINT1_STARTER_KIT_TEAM8.md) |
-| **Team 9** | Saurabh Kumar | E-4, E-5, E-6 (Sprint 4), F-10 (backlog) — **D-21 🔴 AT RISK** (page docstrings), D-22 (api-client types) | [SPRINT1_STARTER_KIT_TEAM9.md](sprint-1/SPRINT1_STARTER_KIT_TEAM9.md) |
-| **Team 10** | Mahesh + Bhavesh | D-1 ✅ DONE, D-4, D-18 — **D-20 🔴 AT RISK** (hardcoded secrets) | [SPRINT1_STARTER_KIT_TEAM10.md](sprint-1/SPRINT1_STARTER_KIT_TEAM10.md) |
+| **Team 9** | Saurabh Kumar | E-4, E-5, E-6 (Sprint 4), F-10 (backlog) — D-21 ✅ DONE, D-22 ✅ DONE | [SPRINT1_STARTER_KIT_TEAM9.md](sprint-1/SPRINT1_STARTER_KIT_TEAM9.md) |
+| **Team 10** | Mahesh + Bhavesh | D-1 ✅ DONE, D-4, D-18 — D-20 ✅ DONE, D-21 ✅ DONE, D-22 ✅ DONE, D-23 ✅ DONE, D-25 ✅ DONE, D-29 ✅ DONE | [SPRINT1_STARTER_KIT_TEAM10.md](sprint-1/SPRINT1_STARTER_KIT_TEAM10.md) |
 
 > ⚡ **Critical Path:** D-1 ✅ → D-7 (Team 4) → D-10 (Team 6) → D-15 (Team 2)
-> 🔴 **Audit fixes (17-Jun-2026):** D-19 (Team 5), D-20 (Team 10), D-21 (Team 9), D-23 (Team 1) are AT RISK — fix alongside current sprint work.
+> ✅ **Audit sweep (17-Jun-2026):** D-19 ✅ D-20 ✅ D-21 ✅ D-22 ✅ D-23 ✅ D-25 ✅ D-29 ✅ DONE — 🔴 D-24 ECS Fargate task defs still AT RISK (Team 1)
 
 ---
 

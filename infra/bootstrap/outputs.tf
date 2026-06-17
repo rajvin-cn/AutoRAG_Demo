@@ -1,5 +1,21 @@
 # AutoRAG Architect v3.0 — Bootstrap Outputs
-# These ARNs are referenced by other Terraform modules (ecs_fargate, iam_core)
+# S3 state bucket + DynamoDB lock outputs referenced by infra/main.tf backend block
+# Secret Manager ARNs referenced by ecs_fargate + iam_core modules
+
+output "state_bucket_name" {
+  description = "S3 bucket name — use in infra/main.tf backend block"
+  value       = aws_s3_bucket.tf_state.bucket
+}
+
+output "lock_table_name" {
+  description = "DynamoDB lock table name — use in infra/main.tf backend block"
+  value       = aws_dynamodb_table.tf_lock.name
+}
+
+output "region" {
+  description = "AWS region these bootstrap resources were created in"
+  value       = var.aws_region
+}
 
 output "secret_arn_supabase_url" {
   description = "ARN of the Supabase URL secret in Secrets Manager"
