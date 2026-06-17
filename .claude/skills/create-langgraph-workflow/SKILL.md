@@ -39,3 +39,7 @@ Create a production-ready, stateful LangGraph orchestrator for the AutoRAG 9-age
 - **Global Mutable State**: Never share state outside the LangGraph state object.
 - **Sync Blocks**: Blocking the event loop with synchronous LLM calls.
 - **Implicit Edges**: Hard-coding next-steps inside agents instead of using Graph logic.
+
+## Rule 86 Compliance
+
+> Every LLM-calling node in the workflow **must** route calls through `LLMService` (not the provider SDK directly). `LLMService` appends `prompt_tokens`, `completion_tokens`, `cost_usd`, `latency_ms`, and `provider` to `execution_trace`. Do NOT add a separate `agent_metrics: List[AgentMetric]` field to `GraphState` without Architecture Review — use `execution_trace` entries instead. Include `TokenGuardrail` and `CostGuardrail` wiring in the workflow's node scaffolding template. See `rules/86-cost-latency-monitoring.md`.

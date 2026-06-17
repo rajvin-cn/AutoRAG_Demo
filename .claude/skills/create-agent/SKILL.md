@@ -41,3 +41,7 @@ Build an AutoRAG agent as a formal LangGraph node with state persistence and con
 - Agents are stateful through LangGraph, but stateless in memory.
 - LLM upgrades must trigger a Mandatory Approval Gate.
 - Never expose raw model output without passing through the Context Compressor or JSON schema validation.
+
+## Rule 86 Compliance
+
+> **Mandatory for any agent making LLM calls**: Route all LLM calls through `LLMService` (`app/services/llm_service.py`) — never call the provider SDK directly from a node. `LLMService` records `prompt_tokens`, `completion_tokens`, `cost_usd`, `latency_ms`, and `provider` into `execution_trace`. Call `TokenGuardrail.check()` before expanding context windows. `CostGuardrail.check()` fires inside `LLMService` on every call. See `rules/86-cost-latency-monitoring.md`.

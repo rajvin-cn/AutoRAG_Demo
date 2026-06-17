@@ -78,3 +78,7 @@ All retries modeled as explicit LangGraph graph edges — no inline `try/except`
 - Supabase Vector client (pgvector)`autorag-server/app/services/supabase_vector_client.py`)
 - Gemini embeddings (via Builder agent — Ingestion writes chunks; Builder embeds)
 - `organization_id` must be present — scopes all Supabase Vector table operations
+
+## Rule 86 — Cost & Latency
+
+Ingestion does not call an LLM directly, but it does call Gemini Embedding 2 (via Builder). Call `TokenGuardrail.check(token_count=total_chunk_tokens, budget_type=TokenBudgetType.CONTEXT, x_trace_id=state["x_trace_id"])` after building the full chunk list and before passing to the Builder node to prevent context overflow.

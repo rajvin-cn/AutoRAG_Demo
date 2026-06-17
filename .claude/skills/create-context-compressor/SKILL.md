@@ -29,3 +29,7 @@ Build the Context Compressor node to prune and rerank context before the final g
 
 - **Lost Context**: Pruning the most relevant chunk due to poor keyword matching (mitigated by using semantic reranking).
 - **Over-Compression**: Pruning too much text, leading to Answer Incompleteness failures.
+
+## Rule 86 Compliance
+
+> Call `TokenGuardrail.check(token_count=tokens_used, budget_type=TokenBudgetType.CONTEXT, x_trace_id=state["x_trace_id"])` after computing `tokens_used` and before passing the compressed context downstream. The 20% buffer required by the Window Fitting rule is enforced by `MAX_CONTEXT_TOKENS` from env vars — never hardcode the ceiling. See `rules/86-cost-latency-monitoring.md`.

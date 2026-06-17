@@ -299,9 +299,9 @@ A feature is MVP-complete when ALL of the following are true:
 
 | Document                                                     | Purpose                                                         | When to Consult                              |
 | ------------------------------------------------------------ | --------------------------------------------------------------- | -------------------------------------------- |
-| [CLAUDE.md](CLAUDE.md)                                       | Engineering constitution — 17 rules, deployment gates, security | Before any implementation                    |
+| [CLAUDE.md](CLAUDE.md)                                       | Engineering constitution — 18 rules, deployment gates, security | Before any implementation                    |
 | [adr/](adr/)                                                 | Architecture decisions with rationale                           | Before choosing technology or changing stack |
-| [rules/coding-standards.md](rules/coding-standards.md)       | Full 17-rule enforcement spec                                   | Before writing any new module                |
+| [rules/coding-standards.md](rules/coding-standards.md)       | Full 18-rule enforcement spec                                   | Before writing any new module                |
 | [specs/](specs/)                                             | Deep technical SoT per layer                                    | Before building a feature                    |
 | [MEMORY.md](MEMORY.md)                                       | Operational learnings, anti-patterns, known good defaults       | When debugging or designing                  |
 | [docs/engineering-workflow.md](docs/engineering-workflow.md) | Branch strategy, commit workflow, PR process, release flow      | Daily development                            |

@@ -111,7 +111,7 @@ ECS Fargate deployment tracking with HITL auditability.
 Append-only immutable record. **INSERT-ONLY** — no updates/deletes allowed.
 
 - `id` (UUID v7, PK)
-- `event_type` (11 types: ingestion_started, query_executed, eval_completed, improvement_triggered, deployment_approved, etc.)
+- `event_type` (12 types: ingestion_started, query_executed, eval_completed, improvement_triggered, deployment_approved, deployment_rejected, hitl_approved, hitl_rejected, rollback_triggered, pii_detected, adversarial_blocked, cost_limit_exceeded)
 - `payload` (JSONB)
 - `created_at` (TIMESTAMP WITH TIME ZONE)
 

@@ -81,3 +81,7 @@ Embedding batch failures are retried via explicit LangGraph graph edges with exp
 - AWS S3 (reads chunk artifacts)
 - Redis (async batch dispatch to LangGraph workers)
 - `organization_id` scopes all Supabase Vector table operations
+
+## Rule 86 — Cost & Latency
+
+`cost_usd` in the output schema is populated by `LLMService` after embedding calls — the Builder node must NOT compute it from token counts directly. `TokenGuardrail.check()` must be called with `budget_type=TokenBudgetType.CONTEXT` before each embedding batch to guard against batch size drift. Provider pricing for `gemini-embedding-2` is loaded from `config/model_pricing.yaml`.

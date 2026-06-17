@@ -93,7 +93,7 @@ These Claude Code commands automate common workflows:
 | Command              | What It Does                                                       |
 | -------------------- | ------------------------------------------------------------------ |
 | `/project:standup`   | Reports your daily progress against PLAN.md phase                  |
-| `/project:review`    | Runs AI code audit against the 17 coding rules                     |
+| `/project:review`    | Runs AI code audit against the 18 coding rules                     |
 | `/project:fix-issue` | Helps debug a specific error with AutoRAG context                  |
 | `/project:commit`    | Prepares a v2.4-compliant commit message                           |
 | `/project:deploy`    | Triggers ECS Fargate deployment (requires `Unified Score >= 0.85`) |
@@ -145,7 +145,7 @@ See [PLAN.md](../PLAN.md) for detailed exit gate checklists per phase task.
 
 ## See Also
 
-- [CLAUDE.md](../CLAUDE.md) — engineering constitution and 17 coding rules
+- [CLAUDE.md](../CLAUDE.md) — engineering constitution and 18 coding rules
 - [rules/coding-standards.md](../rules/coding-standards.md) — full enforcement spec
 - [PLAN.md](../PLAN.md) — phase execution and team ownership
 

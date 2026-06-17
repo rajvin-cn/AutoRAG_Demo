@@ -30,3 +30,13 @@ Troubleshoot issues in the 9-agent state machine and persistence layer.
 
 - **LangGraph SDK**: `get_state`, `get_state_history`.
 - **PostgreSQL**: `SELECT * FROM checkpoints WHERE thread_id = ...`
+
+## Rule 86 — Debugging Cost & Latency
+
+> When diagnosing unexpected cost or latency, inspect `execution_trace` entries in the checkpoint:
+> ```python
+> state = graph.get_state(config)
+> for entry in state.values["execution_trace"]:
+>     print(entry.get("cost_usd"), entry.get("latency_ms"), entry.get("provider"))
+> ```
+> Cost should only appear in entries where `"node": "llm_service_call"`. If cost appears in agent node entries directly, that node is violating Rule 86 (cost must only be computed in `LLMService`). Check `CostGuardrail` breach events in `audit_log` with `event_type = "cost_limit_exceeded"`.

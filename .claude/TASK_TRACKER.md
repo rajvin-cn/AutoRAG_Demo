@@ -118,7 +118,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | A-3 | CLAUDE.md master contract | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/claude-master | -- | A-1 |
 | A-4 | Frozen contracts (DB, API, GraphState) | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/contracts-frozen | -- | A-1 |
 | A-5 | ADRs (5 decision records) | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/adr-stack | -- | A-1 |
-| A-6 | 17 Coding rules + rule enforcement | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/rules-17-standards | -- | A-1 |
+| A-6 | 18 Coding rules + rule enforcement (incl. Rule 86 — Cost & Latency) | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/rules-17-standards | -- | A-1 |
 
 ---
 

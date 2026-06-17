@@ -38,3 +38,12 @@ Scaffold the Diagnoser Agent's logic for classifying pipeline failures.
 
 - **Generic Errors**: Classifying all quality drops as "Low Quality".
 - **Silent Failures**: Missing a latency spike because total score is high.
+
+## Rule 86 — Cost & Latency in Failure Diagnosis
+
+> When diagnosing `Latency Spike` or cost regressions, check:
+> 1. `execution_trace` entries for `latency_ms` and `cost_usd` per node
+> 2. Prometheus metrics: `autorag_agent_latency_ms` and `autorag_agent_cost_usd_total`
+> 3. `audit_log` for `cost_limit_exceeded` events (written by `CostGuardrail`)
+> 4. `evaluation_runs.cost_usd` in PostgreSQL (stopgap until `agent_metrics` table is approved)
+> High cost is a 5% penalty in Unified Score (`-0.05×Cost`) — cost spikes can push score below the 0.85 deployment gate. See `rules/86-cost-latency-monitoring.md`.
