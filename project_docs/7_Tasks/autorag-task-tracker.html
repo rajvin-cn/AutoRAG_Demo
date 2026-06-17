@@ -443,8 +443,8 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         </div>
         <div class="pt-row">
           <div class="pt-label">Phase D</div>
-          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="6"></div></div>
-          <div class="pt-pct progress">6%</div>
+          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="31"></div></div>
+          <div class="pt-pct progress">31%</div>
           <div class="pt-badge progress">ACTIVE</div>
         </div>
         <div class="pt-row">
@@ -462,7 +462,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
       </div>
       <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
         <span style="font-size:12px;color:var(--text3)">Overall completion</span>
-        <span style="font-size:20px;font-weight:800;color:var(--blue)">50%</span>
+        <span style="font-size:20px;font-weight:800;color:var(--blue)">47%</span>
       </div>
     </div>
 
@@ -764,11 +764,11 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <div class="risk-badge badge-high">HIGH</div>
         </div>
         <div class="risk-row" style="background:#f0fdf4;border-left:3px solid #22c55e;"><div class="risk-icon">✅</div><div class="risk-id" style="color:#16a34a;">C-9b</div><div class="risk-name">Frontend .env.dev verified — RESOLVED<br/><span style="font-size:11px;color:#334155;font-weight:600">C-9b + C-Final DONE. Phase C 100% complete.</span></div><div class="risk-badge" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">RESOLVED</div></div>
-        <div class="risk-row warn">
-          <div class="risk-icon">🔴</div>
-          <div class="risk-id warn">D-23</div>
-          <div class="risk-name">Terraform variable naming mismatch — BLOCKS INFRA<br/><span style="font-size:11px;color:#334155;font-weight:600">main.tf passes env/api_image but modules expect environment/backend_image_url. terraform plan fails. Fix before D-24.</span></div>
-          <div class="risk-badge badge-high">CRITICAL</div>
+        <div class="risk-row" style="background:#f0fdf4;border-left:3px solid #22c55e;">
+          <div class="risk-icon">✅</div>
+          <div class="risk-id" style="color:#16a34a;">D-23</div>
+          <div class="risk-name">Terraform variable naming mismatch — RESOLVED<br/><span style="font-size:11px;color:#334155;font-weight:600">main.tf variable names aligned with module declarations (env→environment, api_image→backend_image_url). terraform plan unblocked. D-24 can proceed.</span></div>
+          <div class="risk-badge" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">RESOLVED</div>
         </div>
         <div class="risk-row warn">
           <div class="risk-icon">🔴</div>
@@ -1004,7 +1004,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="phase-header" onclick="tog('pd')">
       <div class="phase-pill pill-amber">D</div>
       <div class="phase-title"><h3>Phase D — Core Implementation (29 Tasks)</h3><p>FastAPI, database, LangGraph, vector DB, retrieval, evaluation + audit fixes</p></div>
-      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">2 / 29</span><span class="phase-toggle">▼</span></div>
+      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">9 / 29</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
       <div class="phase-note"><strong>✅ Gate 5/5 Clear — Phase C COMPLETE:</strong> C-8 + C-9a + C-9b + D-2 + C-Final ALL DONE. Phase D ACTIVE.</div>
@@ -1032,11 +1032,11 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td class="t-id">D-21</td><td class="t-name">✅ Fix wrong /settings docstrings in pipelines, experiments, audit-log page files</td><td class="t-branch">feature/frontend-fix-page-docstrings</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">E-4</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-22</td><td class="t-name">✅ Type unknown params + implement X-Trace-ID header injection in api-client.ts</td><td class="t-branch">feature/api-client-types-trace-id</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">E-4</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-23</td><td class="t-name">✅ Fix Terraform module variable naming mismatch (env→environment, api_image→backend_image_url)</td><td class="t-branch">feature/terraform-fix-variable-naming</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td>—</td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr style="background:#fff7f7"><td class="t-id">D-24</td><td class="t-name">🔴 Implement ECS Fargate task definitions + Blue/Green CodeDeploy + CloudWatch rollback alarms</td><td class="t-branch">feat/ecs-fargate-task-definitions</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-atrisk">AT RISK</span></td></tr>
+        <tr style="background:#fff7f7"><td class="t-id">D-24</td><td class="t-name">🔴 Implement ECS Fargate task definitions + Blue/Green CodeDeploy + CloudWatch rollback alarms</td><td class="t-branch">feature/ecs-fargate-task-definitions</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-atrisk">AT RISK</span></td></tr>
         <tr><td class="t-id">D-25</td><td class="t-name">✅ Add S3 state bucket versioning, AES256 encryption, block-public-access</td><td class="t-branch">feature/terraform-s3-state-security</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td class="t-id">D-26</td><td class="t-name">Attach IAM policies to ECS task execution role (ECR pull + Secrets Manager + CloudWatch Logs)</td><td class="t-branch">fix/terraform-iam-policies</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">D-27</td><td class="t-name">Add explicit security group to ALB module (ports 80/443)</td><td class="t-branch">fix/terraform-alb-security-group</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">D-28</td><td class="t-name">Fix VPC default availability zones from us-east-1 to ap-south-1</td><td class="t-branch">fix/terraform-vpc-az-defaults</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">D-26</td><td class="t-name">Attach IAM policies to ECS task execution role (ECR pull + Secrets Manager + CloudWatch Logs)</td><td class="t-branch">feature/terraform-iam-policies</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">D-27</td><td class="t-name">Add explicit security group to ALB module (ports 80/443)</td><td class="t-branch">feature/terraform-alb-security-group</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">D-28</td><td class="t-name">Fix VPC default availability zones from us-east-1 to ap-south-1</td><td class="t-branch">feature/terraform-vpc-az-defaults</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-29</td><td class="t-name">✅ Create Terraform bootstrap outputs (state_bucket_name, lock_table_name) for auto-wiring</td><td class="t-branch">feature/terraform-bootstrap-outputs</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td>—</td><td><span class="badge badge-done">DONE</span></td></tr>
       </tbody></table>
     </div>
@@ -1097,10 +1097,10 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td><strong>A</strong></td><td>Architecture &amp; Design</td><td>6</td><td>6</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td><strong>B</strong></td><td>Foundation &amp; Governance</td><td>7</td><td>7</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td><strong>C</strong></td><td>Platform Setup</td><td>12</td><td>12</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td><strong>D</strong></td><td>Core Implementation + Audit Fixes</td><td>29</td><td>2</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="7"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
+        <tr><td><strong>D</strong></td><td>Core Implementation + Audit Fixes</td><td>29</td><td>9</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="31"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
         <tr><td><strong>E</strong></td><td>Integration &amp; Testing</td><td>8</td><td>0</td><td><div class="mini-track"><div class="mini-fill mini-idle" data-pct="0"></div></div></td><td><span class="badge badge-pending">QUEUED</span></td></tr>
         <tr><td><strong>F</strong></td><td>Production Launch</td><td>10</td><td>0</td><td><div class="mini-track"><div class="mini-fill mini-idle" data-pct="0"></div></div></td><td><span class="badge badge-notstarted">NOT STARTED</span></td></tr>
-        <tr><td><strong>Total</strong></td><td></td><td><strong>72</strong></td><td><strong>27</strong></td><td><div class="mini-track" style="min-width:120px"><div class="mini-fill mini-progress" data-pct="38"></div></div></td><td><strong style="color:var(--blue)">38% complete</strong></td></tr>
+        <tr><td><strong>Total</strong></td><td></td><td><strong>72</strong></td><td><strong>34</strong></td><td><div class="mini-track" style="min-width:120px"><div class="mini-fill mini-progress" data-pct="47"></div></div></td><td><strong style="color:var(--blue)">47% complete</strong></td></tr>
       </tbody>
     </table>
   </div>
