@@ -123,7 +123,7 @@ autorag-client/
 
 | Task | Branch | Description | Depends on |
 |------|--------|-------------|------------|
-| E-4 | `feature/nextjs-dashboard` | Full Next.js 14 dashboard with real API data (pipelines, metrics, HITL) | D-1, D-15 |
+| E-4 | `feature/nextjs-dashboard` | Full Next.js 16 dashboard with real API data (pipelines, metrics, HITL) | D-1, D-15 |
 | E-5 | `feature/configurator-wizard` | 6-step pipeline configurator wizard (`/configurator` route) | D-1 |
 | E-6 | `feature/realtime-charts` | Real-time agent progress charts (LangGraph node status, score trends) | E-4 |
 
@@ -334,7 +334,7 @@ Design system → `.claude/rules/25-frontend-ui-design.md`
 > Copy into your PR description. Tick before requesting merge.
 
 ### Sprint 1 — Frontend Scaffold + Component Library
-- [ ] Next.js 14 project scaffolded under `autorag-client/`
+- [ ] Next.js 16 project scaffolded under `autorag-client/`
 - [ ] TypeScript strict mode enabled (`"strict": true` in `tsconfig.json`)
 - [ ] Tailwind CSS configured with dark mode (`darkMode: 'class'`)
 - [ ] `shadcn/ui` initialized + base components added (Button, Card, Input, Dialog, Sidebar)

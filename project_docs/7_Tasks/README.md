@@ -26,7 +26,7 @@ Full text execution board: [`.claude/TASK_TRACKER.md`](../../.claude/TASK_TRACKE
 | **Team 6** | Sohail Sheikh | D-10, D-11, D-13 | [SPRINT1_STARTER_KIT_TEAM6.md](sprint-1/SPRINT1_STARTER_KIT_TEAM6.md) |
 | **Team 7** | Santosh V | D-5, D-6 | [SPRINT1_STARTER_KIT_TEAM7.md](sprint-1/SPRINT1_STARTER_KIT_TEAM7.md) |
 | **Team 8** | Gopinadh Bapatla | D-11, D-14 | [SPRINT1_STARTER_KIT_TEAM8.md](sprint-1/SPRINT1_STARTER_KIT_TEAM8.md) |
-| **Team 9** | Saurabh Kumar | E-4, E-5, E-6 (Sprint 4) — **D-21 🔴 AT RISK** (page docstrings), D-22 (api-client types) | [SPRINT1_STARTER_KIT_TEAM9.md](sprint-1/SPRINT1_STARTER_KIT_TEAM9.md) |
+| **Team 9** | Saurabh Kumar | E-4, E-5, E-6 (Sprint 4), F-10 (backlog) — **D-21 🔴 AT RISK** (page docstrings), D-22 (api-client types) | [SPRINT1_STARTER_KIT_TEAM9.md](sprint-1/SPRINT1_STARTER_KIT_TEAM9.md) |
 | **Team 10** | Mahesh + Bhavesh | D-1 ✅ DONE, D-4, D-18 — **D-20 🔴 AT RISK** (hardcoded secrets) | [SPRINT1_STARTER_KIT_TEAM10.md](sprint-1/SPRINT1_STARTER_KIT_TEAM10.md) |
 
 > ⚡ **Critical Path:** D-1 ✅ → D-7 (Team 4) → D-10 (Team 6) → D-15 (Team 2)
@@ -42,7 +42,7 @@ Full text execution board: [`.claude/TASK_TRACKER.md`](../../.claude/TASK_TRACKE
 | **Sprint 2** | D-8 to D-12 | Vector DB + chunking adapters + embeddings | ⏳ Queued |
 | **Sprint 3** | D-13 to D-18 | Hybrid search + reranking + evaluation + deploy gate | ⏳ Queued |
 | **Sprint 4** | E-1 to E-8 | Closed-loop agents + Next.js dashboard + integrations | ⏳ Queued |
-| **Sprint 5** | F-1 to F-9 | Production hardening + Blue-Green ECS + Launch | ⏳ Queued |
+| **Sprint 5** | F-1 to F-10 | Production hardening + Blue-Green ECS + Launch + VS Code Extension (F-10 backlog) | ⏳ Queued |
 
 ---
 
@@ -52,7 +52,7 @@ Full text execution board: [`.claude/TASK_TRACKER.md`](../../.claude/TASK_TRACKE
 |----------|------|-----------------|
 | **Engineering governance** | [`.claude/CLAUDE.md`](../../.claude/CLAUDE.md) | 18 coding rules, forbidden patterns, definitions of done |
 | **Execution board** | [`.claude/TASK_TRACKER.md`](../../.claude/TASK_TRACKER.md) | All task IDs, owners, sprints, statuses — update after every PR |
-| **Coding standards** | [`.claude/rules/`](../../.claude/rules/) | 17 numbered rules (00-99) — read the one for your layer |
+| **Coding standards** | [`.claude/rules/`](../../.claude/rules/) | 18 numbered rules (00-99) — read the one for your layer |
 | **Database schema** | [`.claude/docs/DB_SCHEMA.md`](../../.claude/docs/DB_SCHEMA.md) | All tables, columns, UUID v7 PKs, audit_log spec |
 | **API spec (frozen)** | [`.claude/docs/API_SPEC.md`](../../.claude/docs/API_SPEC.md) | 14 core endpoints — do not change without architecture review |
 | **GraphState ownership** | [`.claude/docs/GRAPH_STATE.md`](../../.claude/docs/GRAPH_STATE.md) | 32-field ownership registry — each agent owns specific fields |
