@@ -303,7 +303,7 @@ Design system → `.claude/rules/25-frontend-ui-design.md`
 
 ### D-21 — Fix Wrong Docstrings on 3 Frontend Page Files 🔴 AT RISK
 
-**Branch**: `fix/frontend-page-docstrings`
+**Branch**: `feature/frontend-fix-page-docstrings`
 **Files**:
 - `autorag-client/app/pipelines/page.tsx` (lines 1–4)
 - `autorag-client/app/experiments/page.tsx` (lines 1–4)
@@ -318,7 +318,7 @@ Design system → `.claude/rules/25-frontend-ui-design.md`
 
 ### D-22 — Type `unknown` Params + Implement X-Trace-ID Header Injection
 
-**Branch**: `fix/api-client-types-trace-id`
+**Branch**: `feature/api-client-types-trace-id`
 **File**: `autorag-client/services/api-client.ts` (lines 12, 18, 43)
 
 **Issue 1** (line 18): `createPipeline(body: unknown)` — violates TypeScript strict mode. Define `CreatePipelineRequest` in `autorag-client/types/index.ts` and use it.

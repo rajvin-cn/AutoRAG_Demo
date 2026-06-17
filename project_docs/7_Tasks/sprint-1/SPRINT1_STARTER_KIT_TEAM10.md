@@ -345,7 +345,7 @@ D-20 Config secrets fix        →  fix alongside D-4 (same file ownership)
 
 ### D-20 — Remove Hardcoded Secrets from config.py 🔴 AT RISK
 
-**Branch**: `fix/config-hardcoded-secrets`
+**Branch**: `feature/config-remove-hardcoded-secrets`
 **File**: `autorag-server/app/core/config.py`
 
 **Issues found in source audit (17-Jun-2026):**
