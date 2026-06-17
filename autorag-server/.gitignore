@@ -1,9 +1,13 @@
 ﻿# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 # BACKEND GITIGNORE v3.0
 
-# Secrets
+# Secrets — real env files (NEVER commit)
 .env
-.env.*
+.env.dev
+.env.staging
+.env.prod
+.env.local
+# Note: .env.*.example files ARE tracked (template docs with no real secrets)
 
 # Python artifacts
 __pycache__/

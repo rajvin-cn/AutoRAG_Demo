@@ -26,14 +26,14 @@ groups:
           description: "Error rate is {{ $value | humanizePercentage }}. Auto-rollback threshold breached."
 
       - alert: UnifiedScoreDrop
-        expr: autorag_unified_score < 0.75
+        expr: autorag_unified_score < 0.85
         for: 5m
         labels:
           severity: warning
           team: ml-platform
         annotations:
-          summary: "Unified Score dropped below 0.75"
-          description: "Current score: {{ $value }}. Diagnoser + Improver loop may be needed."
+          summary: "Unified Score dropped below SLO target (0.85)"
+          description: "Current score: {{ $value }}. Below deployment gate. Diagnoser + Improver loop may be needed."
 
       - alert: RedisQueueDepthHigh
         expr: redis_list_length{key="autorag:task:queue"} > 500
@@ -73,7 +73,7 @@ groups:
 
       - alert: ExpensiveLowQualityPipeline
         expr: |
-          (autorag_unified_score < 0.75)
+          (autorag_unified_score < 0.85)
           and on() (autorag_cost_per_query_usd > 0.01)
         for: 5m
         labels:

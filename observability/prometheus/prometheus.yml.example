@@ -24,7 +24,7 @@ global:
 
 # Alert rules location
 rule_files:
-  - "../alerts/autorag-alerts.yml"
+  - "/etc/prometheus/autorag-alerts.yml"   # container absolute path (matches prometheus.local.yml)
 
 # Alertmanager configuration (optional — replace with your endpoint)
 alerting:
@@ -49,7 +49,8 @@ scrape_configs:
       - target_label: service
         replacement: "autorag-api"
       - target_label: environment
-        replacement: "${ENVIRONMENT}"         # injected by ECS task env var
+        replacement: "production"              # set per environment: dev | staging | production
+        # Note: use --config.expand-environment-variables flag to inject at runtime
 
   # ─────────────────────────────────────────────────────────────────────────────
   # LangGraph Workers — background agent execution tasks
@@ -65,7 +66,7 @@ scrape_configs:
       - target_label: service
         replacement: "autorag-workers"
       - target_label: environment
-        replacement: "${ENVIRONMENT}"
+        replacement: "production"              # set per environment: dev | staging | production
 
   # ─────────────────────────────────────────────────────────────────────────────
   # Redis Exporter — queue depth + cache hit/miss tracking
@@ -80,7 +81,7 @@ scrape_configs:
       - target_label: service
         replacement: "redis"
       - target_label: environment
-        replacement: "${ENVIRONMENT}"
+        replacement: "production"              # set per environment: dev | staging | production
 
   # ─────────────────────────────────────────────────────────────────────────────
   # Prometheus self-monitoring
