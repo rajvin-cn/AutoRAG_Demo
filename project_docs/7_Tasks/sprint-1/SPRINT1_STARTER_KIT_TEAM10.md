@@ -112,7 +112,7 @@ GET    /api/v1/health
 **What to build:**
 - `AuditLogRepository` — INSERT only, never UPDATE or DELETE
 - `AuditLogger` service — structured event logging with `X-Trace-ID` propagation
-- 11 approved event types (locked — any new type requires Architecture Review)
+- 12 approved event types (locked — any new type requires Architecture Review)
 
 **Approved event types (hard-coded enum):**
 ```python
@@ -127,6 +127,7 @@ DEPLOY_COMPLETED = "deploy_completed"
 ROLLBACK_TRIGGERED = "rollback_triggered"
 HITL_APPROVED = "hitl_approved"
 HITL_REJECTED = "hitl_rejected"
+COST_LIMIT_EXCEEDED = "cost_limit_exceeded"  # Rule 86 — written by CostGuardrail
 ```
 
 **Acceptance criteria:**
@@ -251,6 +252,7 @@ curl http://localhost:8000/docs
 - Config validation at startup (fail fast) — never silently ignore missing vars (Rule 45)
 - `audit_log` is INSERT ONLY at both app layer (Rule 30) and DB layer (trigger from D-2)
 - No business logic in route handlers — even a simple `if/else` belongs in a service
+- **Rule 86**: `audit_log` now has 12 approved event types (not 11). The 12th is `COST_LIMIT_EXCEEDED` — written automatically by `CostGuardrail` in `app/services/cost_guardrail.py` on budget breach. D-4 must include this event type in the enum; see `app/models/audit_log.py` for the full frozenset.
 
 [↑ Back to top](#-table-of-contents)
 

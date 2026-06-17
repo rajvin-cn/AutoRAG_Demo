@@ -207,6 +207,7 @@ cd autorag-server && uv sync --all-groups
 - Must log `x_trace_id` in every structured log line
 - Must mask PII before any write to `GraphState` or Supabase
 - Faithfulness hard block is **non-bypassable** — no human approval overrides it
+- **Rule 86**: Evaluator reads `cost_usd` and `latency_ms` from `execution_trace` to apply the 5% cost penalty in Unified Score (`Score = 0.25R + 0.35Q + 0.25F − 0.10L − 0.05C`). High-cost pipelines directly reduce score — Evaluator does NOT re-calculate cost, it reads what LLMService wrote.
 
 [↑ Back to top](#-table-of-contents)
 

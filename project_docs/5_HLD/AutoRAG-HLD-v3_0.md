@@ -429,10 +429,18 @@ Decisions are graph edges, not buried in code:
 Every action recorded:
 ```
 audit_log is INSERT-ONLY (no UPDATE, no DELETE)
-11 event types documented
+12 event types documented (incl. cost.limit_exceeded — Rule 86)
 All business decisions traceable
 Compliance-ready
 ```
+
+### 4. Cost & Token Budget Enforcement (Rule 86)
+
+Every LLM call is gated by two sequential guardrails (both in `app/services/`):
+- **TokenGuardrail**: fires first — blocks calls that would exceed `MAX_PROMPT_TOKENS` / `MAX_CONTEXT_TOKENS`
+- **CostGuardrail**: fires second — blocks calls that exceed `MAX_QUERY_COST_USD`/`MAX_EVAL_COST_USD`; inserts `cost.limit_exceeded` into `audit_log` on breach
+
+Provider pricing loaded from `config/model_pricing.yaml` at startup. Budget limits are env-var-driven per environment.
 
 ### 4. Layered Data Access
 

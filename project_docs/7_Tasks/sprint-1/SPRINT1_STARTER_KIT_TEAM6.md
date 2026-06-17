@@ -238,6 +238,7 @@ Teams depending on Team 6:
 - Every node: must log `x_trace_id`, must mask PII before any write
 - Multi-tenancy: every vector query must include `organization_id`
 - Vector table isolation: `autorag_{pipeline_id}_{version}` — one table per pipeline version
+- **Rule 86 — TokenGuardrail**: Before passing retrieved chunks into the context window, call `TokenGuardrail.check(token_count=len(chunks_tokens), budget_type=TokenBudgetType.CONTEXT, x_trace_id=state["x_trace_id"])`. This prevents context overflow that would bloat cost and hurt the Unified Score latency/cost penalty.
 
 [↑ Back to top](#-table-of-contents)
 

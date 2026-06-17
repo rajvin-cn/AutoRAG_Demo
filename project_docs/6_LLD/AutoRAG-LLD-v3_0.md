@@ -490,6 +490,20 @@ Three main services abstract business logic:
 - `generate_answer(prompt, temperature)` → str
 - `evaluate_faithfulness(context, answer)` → float
 - With automatic failover: Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5
+- Records `prompt_tokens`, `completion_tokens`, `cost_usd`, `latency_ms`, `provider` into `execution_trace` (Rule 86)
+- Pricing loaded from `autorag-server/config/model_pricing.yaml` at startup
+
+**CostGuardrail** (Rule 86 — single enforcement point for cost budgets)
+- Source: `app/services/cost_guardrail.py`
+- `async check(cost_usd, budget_type, context, x_trace_id, organization_id)` → None
+- Raises `CostLimitExceeded` + inserts `cost.limit_exceeded` into `audit_log` on breach
+- Budget limits loaded from env vars: `MAX_QUERY_COST_USD`, `MAX_EVAL_COST_USD`, `MAX_PIPELINE_BUILD_USD`
+
+**TokenGuardrail** (Rule 86 — token budget enforcement, fires before CostGuardrail)
+- Source: `app/services/token_guardrail.py` — stateless, no DB dependency
+- `check(token_count, budget_type, context, x_trace_id)` → None — raises `TokenLimitExceeded`
+- `check_expansion_safe(current, proposed_increase, budget_type, x_trace_id)` → None
+- Used by Improver Agent before increasing `chunk_size`, `context_window`, or `max_prompt_tokens`
 
 ---
 

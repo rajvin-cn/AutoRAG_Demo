@@ -166,7 +166,7 @@ When a pipeline's score drops, the **Diagnoser** classifies the root cause into 
 | **Human-in-Loop** | Enterprise mode; or medium-risk (retrieval strategy swap) | Approval request in dashboard — diff + score delta |
 | **Mandatory Gate** | High-risk: model swap, prompt, embedding model change | Always human; cost ceiling check first; data-residency enforced |
 
-### Audit Log: 11 Event Types (INSERT-ONLY)
+### Audit Log: 12 Event Types (INSERT-ONLY)
 
 Every important action is recorded in an **append-only audit log** that can never be modified or deleted:
 
@@ -181,6 +181,7 @@ Every important action is recorded in an **append-only audit log** that can neve
 9. `agent.fallback_triggered`
 10. `agent.retry_succeeded`
 11. `agent.circuit_open`
+12. `cost.limit_exceeded` — cost guardrail breach (Rule 86)
 
 ---
 

@@ -232,6 +232,7 @@ cd autorag-server && uv run uvicorn app.main:app --reload
 - Every node must: be `async def`, log `x_trace_id`, mask PII before any write, append to `execution_trace`
 - LLM failover chain: `Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5` — reflected in `llm_provider_used`
 - Retry graph edge: `observer → diagnoser → improver → ingestion` — **never inline try/except**
+- **Rule 86**: Every `execution_trace` entry appended by a node must include the fields `cost_usd`, `prompt_tokens`, `completion_tokens`, `provider` (populated by `LLMService` — nodes do NOT compute these). The trace field is always `x_trace_id` — never `trace_id`. Adding a new `agent_metrics` list to `GraphState` requires Architecture Review and is currently blocked.
 
 [↑ Back to top](#-table-of-contents)
 

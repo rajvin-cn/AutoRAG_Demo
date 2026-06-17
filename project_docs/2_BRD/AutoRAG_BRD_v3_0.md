@@ -42,7 +42,7 @@
 | Eliminate manual hyperparameter tuning | Document upload → deployment-eligible pipeline ≤ 4 hours |
 | Establish non-bypassable quality gate | Unified Score ≥ 0.85 + Faithfulness ≥ 0.50 required for every ECS deploy |
 | Enable safe Blue/Green deployment | Auto-rollback if error rate > 1% or p95 > 3s within 10-minute canary window |
-| Provide audit-grade compliance trail | PII masked before every LLM call; INSERT-ONLY audit log with 11 event types |
+| Provide audit-grade compliance trail | PII masked before every LLM call; INSERT-ONLY audit log with 12 event types |
 
 ### Phase 2 — Scale (Sept 2026)
 
@@ -64,7 +64,7 @@ Managed SaaS, 10 paying customers, ₹1.5 Crore ARR.
 | Project Lead | Bhavesh Patel | Sprint planning, team coordination |
 | Project Mentor | Vikas Kumar | Technical guidance, code review |
 | Project Guide | Sudhanshu Kumar (Euron) | Strategic direction |
-| 30-engineer team | 10 teams | Feature delivery |
+| 28-engineer team | 10 teams | Feature delivery |
 
 ### Target User Personas
 
@@ -87,7 +87,7 @@ Managed SaaS, 10 paying customers, ₹1.5 Crore ARR.
 - 3-layer evaluation: Unified Score + RAGAS + Adversarial Q&A (10 questions)
 - Custom PII Detection & Masking Functions (mandatory at every ingestion boundary)
 - Blue/Green ECS Fargate deployment + auto-rollback
-- INSERT-ONLY audit log (11 event types)
+- INSERT-ONLY audit log (12 event types)
 - Prometheus + Grafana monitoring; CloudWatch logs
 - Supabase PostgreSQL (operational DB) + Supabase Vector (pgvector) + Supabase Storage
 - Terraform infrastructure: VPC, ECS, ECR, ALB, IAM Core
@@ -112,6 +112,7 @@ Kubernetes, multi-tenant billing, Memory/Router agents, mobile app, public third
 | BR-08 | A new user must go from document upload to deployed monitored pipeline in ≤ 4 hours | Must Have |
 | BR-09 | The platform must meet baseline enterprise compliance: PII masking, immutable audit logs, approval gates, documented quality thresholds | Must Have |
 | BR-10 | Developers must be able to view pipeline status and trigger evaluations from the VS Code extension | Should Have |
+| BR-11 | Every LLM call must capture token usage (`prompt_tokens`, `completion_tokens`, `cost_usd`, `latency_ms`) and enforce cost + token budgets via `CostGuardrail` and `TokenGuardrail` (Rule 86) | Must Have |
 
 ---
 
@@ -136,7 +137,7 @@ Kubernetes, multi-tenant billing, Memory/Router agents, mobile app, public third
 | Constraint | Detail |
 |-----------|--------|
 | Timeline | MVP by 26 June 2026 (7 weeks) |
-| Team | 30 engineers; no external contractors in Phase 1 |
+| Team | 28 engineers; no external contractors in Phase 1 |
 | Infrastructure | ECS Fargate only (no Kubernetes in Phase 1) |
 | Data | No real customer PII in `local` or `dev` environments |
 | Quality gate | Unified Score ≥ 0.85 deployment gate cannot be bypassed by any user or engineer |
@@ -145,7 +146,7 @@ Kubernetes, multi-tenant billing, Memory/Router agents, mobile app, public third
 
 | Risk | Mitigation |
 |------|-----------|
-| Team delivery slippage (30-engineer first-time team) | 7-week phased plan with phase gates; pre-built boilerplate |
+| Team delivery slippage (28-engineer first-time team) | 7-week phased plan with phase gates; pre-built boilerplate |
 | Unified Score not correlating with human judgment | Golden dataset calibration (≥ 0.85 correlation) required before launch |
 | Supabase pgvector performance at scale | HNSW index + per-pipeline table isolation + Redis cache |
 | PII masking edge cases | Adversarial test suite includes PII edge cases; audit log traceability |

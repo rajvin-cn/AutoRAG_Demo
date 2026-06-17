@@ -50,7 +50,7 @@ Full text execution board: [`.claude/TASK_TRACKER.md`](../../.claude/TASK_TRACKE
 
 | Resource | Path | What It Contains |
 |----------|------|-----------------|
-| **Engineering governance** | [`.claude/CLAUDE.md`](../../.claude/CLAUDE.md) | 17 coding rules, forbidden patterns, definitions of done |
+| **Engineering governance** | [`.claude/CLAUDE.md`](../../.claude/CLAUDE.md) | 18 coding rules, forbidden patterns, definitions of done |
 | **Execution board** | [`.claude/TASK_TRACKER.md`](../../.claude/TASK_TRACKER.md) | All task IDs, owners, sprints, statuses — update after every PR |
 | **Coding standards** | [`.claude/rules/`](../../.claude/rules/) | 17 numbered rules (00-99) — read the one for your layer |
 | **Database schema** | [`.claude/docs/DB_SCHEMA.md`](../../.claude/docs/DB_SCHEMA.md) | All tables, columns, UUID v7 PKs, audit_log spec |

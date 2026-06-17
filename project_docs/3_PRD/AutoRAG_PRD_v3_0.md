@@ -94,14 +94,14 @@ Approval framework — Auto-Approve / Human-in-Loop / Mandatory Gate (3-mode ris
 
 Pipeline Configurator — 6-question no-code setup → YAML config
 
-Audit log immutability — INSERT-ONLY audit_log with 11 event types
+Audit log immutability — INSERT-ONLY audit_log with 12 event types
 
 
 ## 1.3  Phase Targets (v3.0)
 
 | Phase | Target Date | Definition of Done |
 | --- | --- | --- |
-| Phase 1 — MVP | 26 June 2026 | 9-agent loop live; Unified Score ≥ 0.80 on 10-doc golden set; all 14 endpoints; ECS Fargate deployed; dashboard navigable |
+| Phase 1 — MVP | 26 June 2026 | 9-agent loop live; Unified Score ≥ 0.80 on 11-document golden set; all 14 endpoints; ECS Fargate deployed; dashboard navigable |
 | Phase 2 — Scale | Sept 2026 | Memory Agent + Router Agent; multi-model support; RBAC + SSO; 1,000 GitHub stars |
 | Phase 3 — Enterprise Cloud | Dec 2026 | Managed SaaS; multi-tenant; 10 paying customers; ₹1.5 Cr ARR |
 
@@ -407,7 +407,7 @@ Each component is normalized 0–1. The total score ranges 0–1. Score ≥ 0.85
 | evaluations | Per-Q&A results — question, expected, generated, failure_type, judge_reasoning, ragas_scores JSONB |
 | experiments | Improvement variants — parent_run_id, variant_diff, score_delta, approved_by |
 | deployments | ECS task definition ARN, status, deployed_at, rolled_back_at, health_check_score |
-| audit_log | Append-only — INSERT-ONLY — 11 event types — no UPDATE/DELETE ever |
+| audit_log | Append-only — INSERT-ONLY — 12 event types — no UPDATE/DELETE ever |
 | query_logs | Production /query traffic — feeds Observer; includes query_rewriter_output |
 | agent_retries | Resilience log — every retry and circuit-breaker event — links to run_id |
 | doc_relationships | Cross-document citation graph — cites / supersedes / amends / references |
@@ -502,6 +502,22 @@ Each component is normalized 0–1. The total score ranges 0–1. Score ≥ 0.85
 | AI metrics | Observer Agent → PostgreSQL | Observer Agent + Prometheus AI metrics |
 | Alerting | CloudWatch Alarms → SNS | Grafana Alerting → Slack / PagerDuty |
 | LLM cost tracking | query_logs table | Dedicated LLM cost dashboard |
+
+
+## 13.1b  Cost & Token Monitoring — Rule 86
+
+Every LLM call records `prompt_tokens`, `completion_tokens`, `cost_usd`, `latency_ms`, and `provider` appended to `execution_trace` in GraphState. Cost enforcement runs through two guardrails (in order):
+
+1. **`TokenGuardrail`** (`app/services/token_guardrail.py`) — fires first; raises `TokenLimitExceeded` if prompt/context exceeds env-var limits (`MAX_PROMPT_TOKENS`, `MAX_CONTEXT_TOKENS`).
+2. **`CostGuardrail`** (`app/services/cost_guardrail.py`) — fires second; raises `CostLimitExceeded` + inserts `cost.limit_exceeded` into `audit_log` on breach.
+
+Provider pricing loaded from `autorag-server/config/model_pricing.yaml` at startup (never hardcoded). Budget limits loaded from env vars (`MAX_QUERY_COST_USD`, `MAX_EVAL_COST_USD`, `MAX_PIPELINE_BUILD_USD`) — values differ per environment.
+
+Prometheus metrics exported (`app/metrics.py`): `autorag_agent_cost_usd_total`, `autorag_agent_latency_ms`, `autorag_agent_tokens_total`, `autorag_provider_switch_total`, plus 6 additional cache/failover metrics.
+
+MLflow logs `cost_per_query_usd`, `latency_p95_ms`, `unified_score`, `total_tokens`, `llm_provider_used` for every evaluation run (Task E-3, Team 3).
+
+> Cost is a **5% penalty** in the Unified Score formula: `Score = 0.25R + 0.35Q + 0.25F − 0.10L − 0.05C`. High-cost pipelines directly reduce deployment eligibility.
 
 
 ## 13.2  LLMOps Loop — Two Speeds

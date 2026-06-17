@@ -345,14 +345,14 @@ Masked Document (never PII exposed downstream)
 
 ### Audit Log — INSERT-ONLY
 
-11 event types recorded, never modified or deleted:
+12 event types recorded, never modified or deleted:
 
 ```sql
 CREATE RULE audit_log_no_update AS ON UPDATE TO audit_log DO INSTEAD NOTHING;
 CREATE RULE audit_log_no_delete AS ON DELETE TO audit_log DO INSTEAD NOTHING;
 ```
 
-Event types: pipeline.created, pipeline.evaluated, pipeline.improved, pipeline.approved, pipeline.deployed, pipeline.rolled_back, document.ingested, document.deleted, agent.fallback_triggered, agent.retry_succeeded, agent.circuit_open
+Event types: pipeline.created, pipeline.evaluated, pipeline.improved, pipeline.approved, pipeline.deployed, pipeline.rolled_back, document.ingested, document.deleted, agent.fallback_triggered, agent.retry_succeeded, agent.circuit_open, cost.limit_exceeded
 
 ---
 
@@ -414,6 +414,25 @@ Auto-Cleanup: Shut down Blue after success
 - DeploymentRollbacks (count, reasons)
 - AgentRetries (count, success rate)
 ```
+
+### Rule 86 Prometheus Metrics (app/metrics.py)
+
+10 agent cost/latency metrics exported by the FastAPI service:
+
+```
+autorag_agent_cost_usd_total{agent_name, provider}       — cumulative cost per agent
+autorag_agent_latency_ms{agent_name}                      — histogram (p50/p95/p99)
+autorag_agent_tokens_total{agent_name, provider, token_type} — prompt/completion tokens
+autorag_cache_hits_total{agent_name}                      — cache hit counter
+autorag_cache_misses_total{agent_name}                    — cache miss counter
+autorag_cache_latency_ms{agent_name}                      — cache retrieval latency
+autorag_provider_failures_total{provider}                 — LLM provider error count
+autorag_provider_switch_total{from_provider, to_provider} — failover events
+autorag_provider_rate_limit_total{provider}               — rate limit hit counter
+autorag_provider_timeout_total{provider}                  — timeout counter
+```
+
+> Observer Agent reads these metrics to detect cost regression and trigger rollback. Full scrape config: `observability/prometheus/prometheus.yml.example`
 
 ---
 

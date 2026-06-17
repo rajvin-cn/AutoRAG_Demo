@@ -45,7 +45,7 @@ project_docs/
     └── sprint-5/            ← Phase F (F-1 to F-9) — queued
 ```
 
-## Status — Phase D ACTIVE (09-Jun-2026)
+## Status — Phase D ACTIVE (17-Jun-2026) | Rule 86 implemented
 
 ✅ **Phases A, B, C — 100% COMPLETE.** 26 tasks done (A=6, B=7, C=12, D-2=1). Phase D now active.
 
@@ -73,9 +73,9 @@ project_docs/
 | `4_Architecture/AutoRAG_Architecture_v3_0.md` | System design, components, data flows | May 2026 |
 | `5_HLD/AutoRAG-HLD-v3_0.md` | Layers, architecture diagrams, data flow | May 2026 |
 | `6_LLD/AutoRAG-LLD-v3_0.md` | Database schemas, API contracts, algorithms | May 2026 |
-| `7_Tasks/README.md` | Task execution hub — team-to-kit navigation index | 09-Jun-2026 |
-| `7_Tasks/autorag-task-tracker.html` | Live HTML task tracker — all 61 tasks, phases A–F | 09-Jun-2026 |
-| `7_Tasks/sprint-1/` | Sprint 1 starter kits for all 10 teams | 09-Jun-2026 |
+| `7_Tasks/README.md` | Task execution hub — team-to-kit navigation index | 17-Jun-2026 |
+| `7_Tasks/autorag-task-tracker.html` | Live HTML task tracker — all 61 tasks, phases A–F | 17-Jun-2026 |
+| `7_Tasks/sprint-1/` | Sprint 1 starter kits for all 10 teams | 17-Jun-2026 |
 
 ## Document Versions
 

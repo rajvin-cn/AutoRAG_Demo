@@ -175,6 +175,8 @@ npm run dev --workspace=autorag-client
 - Improver node generates `variant_config` — passed to Ingestion for re-indexing
 - Notifications fire on `workflow.requires_approval` (Unified Score 0.70–0.84) events
 - Every node: must log `x_trace_id`, must mask PII before any write
+- **Rule 86 — Query Rewriter**: LLM calls go through `LLMService` which records `prompt_tokens`, `completion_tokens`, `cost_usd`, `latency_ms`, `provider` into `execution_trace`. Never compute cost inside the node.
+- **Rule 86 — Improver Agent**: MUST call `TokenGuardrail.check_expansion_safe()` before increasing `chunk_size`, `context_window`, or `max_prompt_tokens`; MUST call `CostGuardrail.check()` before generating variants. Both guardrails are in `app/services/`. If either raises, the Improver node must surface the error via the LangGraph graph edge — no inline `try/except` retry.
 
 [↑ Back to top](#-table-of-contents)
 

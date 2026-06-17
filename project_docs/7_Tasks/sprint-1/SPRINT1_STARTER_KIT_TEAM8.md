@@ -171,6 +171,7 @@ cd autorag-server && uv run uvicorn app.main:app --reload
 - Every chunk written to Supabase Vector must include: `source_uri`, `chunk_strategy`, `page_number`
 - Multi-tenancy: every vector query must include `organization_id`
 - PII masking (Team 7) runs before any chunk is stored
+- **Rule 86 — TokenGuardrail**: Hierarchical chunking must not produce chunks that collectively exceed `MAX_CONTEXT_TOKENS`. After building the chunk list, call `TokenGuardrail.check()` before writing to Supabase Vector. The reranker prompt must also stay within `MAX_PROMPT_TOKENS`. Both limits come from env vars — never hardcode token ceilings.
 
 [↑ Back to top](#-table-of-contents)
 
