@@ -1415,7 +1415,18 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     'E-12': ['autorag-client/app/deploy/page.tsx', 'autorag-client/components/deployment/'],
     'E-13': ['autorag-client/app/audit/page.tsx', 'autorag-client/components/audit/'],
     'E-14': ['autorag-client/app/settings/page.tsx', 'autorag-client/components/settings/'],
-  };
+    'E-7':  ['autorag-server/app/graph/nodes/query_rewriter.py', '.claude/specs/agents/02-query-rewriter.md'],
+    'E-8':  ['autorag-server/app/graph/nodes/compressor.py', '.claude/specs/agents/04-compressor.md'],
+    'F-1':  ['infra/modules/ecs_fargate/main.tf', '.github/workflows/deploy.yml'],
+    'F-2':  ['infra/modules/ecs_fargate/main.tf', 'observability/alerts/'],
+    'F-3':  ['observability/prometheus/', 'observability/grafana/dashboards/'],
+    'F-4':  ['autorag-server/tests/', '.github/workflows/test.yml'],
+    'F-5':  ['security/bandit.yaml', 'security/.gitleaks.toml', '.github/workflows/security.yml'],
+    'F-6':  ['infra/environments/', 'infra/main.tf'],
+    'F-7':  ['autorag-client/tests/e2e/', '.github/workflows/test.yml'],
+    'F-8':  ['.github/workflows/deploy.yml', 'infra/environments/'],
+    'F-9':  ['autorag-server/app/graph/nodes/observer.py', 'observability/'],
+    'F-10': ['vscode-extension/', 'autorag-client/services/api-client.ts'],  };
 
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('td.t-id').forEach(idCell => {
