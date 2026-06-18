@@ -7,7 +7,7 @@
 # Runs via:      make sync-check
 #                git pre-commit hook (via .pre-commit-config.yaml)
 #
-# Updated: 17-Jun-2026
+# Updated: 18-Jun-2026
 # - Removed 'uv sync' from banned list (it is the correct install command)
 # - Removed redundant --exclude-dir grep flags (path filter loop is authoritative)
 # - Added Rule 86 governance term: 'agent_metrics' GraphState key
@@ -33,8 +33,9 @@ BANNED_TERMS=(
 
 # Files/paths intentionally preserved with old-stack references (excluded from scan)
 EXCLUDE_PATTERNS=(
-  ".claude/adr/002-qdrant.md"
+  ".claude/adr/002-gemini.md"
   ".claude/adr/005-supabase.md"
+  "architecture/adr-index.md"
   "project_docs/AutoRAG_Architect_Architecture_Guide_v2.md"
   "project_docs/6_LLD/AutoRAG-LLD-v1.0.md"
   "project_docs/3_PRD/AutoRAG_PRD_v2_4.md"
@@ -48,7 +49,7 @@ EXCLUDE_PATTERNS=(
 
 FOUND=0
 
-echo "AutoRAG v3.0 — Stack Sync Check (17-Jun-2026)"
+echo "AutoRAG v3.0 — Stack Sync Check (18-Jun-2026)"
 echo "==============================================="
 
 for term in "${BANNED_TERMS[@]}"; do

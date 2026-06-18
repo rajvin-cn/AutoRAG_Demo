@@ -1,5 +1,5 @@
 # AutoRAG Architect — Gitleaks Secret Scanning Config
-# Version: v3.0 | Updated: 17-Jun-2026
+# Version: v3.1 | Updated: 18-Jun-2026
 #
 # Gitleaks scans git history and staged files for accidentally committed secrets.
 # Run locally: gitleaks detect --source . --config security/.gitleaks.toml
@@ -37,6 +37,12 @@
   tags = ["supabase", "jwt", "high"]
 
 [[rules]]
+  id = "supabase-service-role-sbp"
+  description = "Supabase service-role API key (sbp_ prefix — personal access token format)"
+  regex = '''sbp_[a-zA-Z0-9\-_]{40,}'''
+  tags = ["supabase", "critical"]
+
+[[rules]]
   id = "supabase-url"
   description = "Supabase project URL with embedded credentials"
   regex = '''postgresql://postgres:[^@\s]{8,}@db\.[a-z0-9]+\.supabase\.co'''
@@ -48,6 +54,13 @@
   description = "Google API key (Gemini, Maps, etc.)"
   regex = '''AIza[0-9A-Za-z\-_]{35}'''
   tags = ["google", "gemini", "high"]
+
+# ── EURI Unified Gateway ──────────────────────────────────────────────
+[[rules]]
+  id = "euri-api-key"
+  description = "EURI unified gateway API key (budget-controlled Gemini + KiMi access)"
+  regex = '''euri-[0-9a-f]{40,}'''
+  tags = ["euri", "critical"]
 
 # ── AWS ───────────────────────────────────────────────────────────────
 [[rules]]
