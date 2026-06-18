@@ -231,7 +231,7 @@ flowchart LR
     C["👥 2. Team Briefing\nYour team, your task\nThe full tech stack\nKnown rules & settings"] --> D
     D["🛠️ 3. README.md\nHow to install\nHow to run\nHow to verify"] --> E
     E["🔍 4. Lint Guide\nWhat are quality checks?\nWhat to do when they fail\nBeginner-friendly"] --> F
-    F["📜 5. CLAUDE.md\nAll 17 engineering rules\nForbidden patterns\nDeployment governance"] --> G
+    F["📜 5. CLAUDE.md\nAll 18 engineering rules\nForbidden patterns\nDeployment governance"] --> G
     G["📦 6. PRD\nDetailed feature specs\nAPI design\nAgent contracts"] --> H
     H(["🗺️ 7. PROJECT_TREE.md\nEvery file explained\nWhere things live\nWhy they're there"])
 
@@ -248,7 +248,6 @@ flowchart LR
 | 5 | **Engineering Contract** | [.claude/CLAUDE.md](../.claude/CLAUDE.md) | 30 min | All 18 rules the team follows, forbidden patterns, the 9-agent system design |
 | 6 | **Product Requirements (PRD)** | [project_docs/3_PRD/AutoRAG_PRD_v3_0.md](../project_docs/3_PRD/AutoRAG_PRD_v3_0.md) | 30 min | Detailed feature specs, acceptance criteria, API design |
 | 7 | **Project Tree** | [PROJECT_TREE.md](PROJECT_TREE.md) | 10 min | Every folder and file in the repo explained |
-| 8 | **Complete Infrastructure Guide** | [AutoRAG_Complete_Infrastructure_Setup_Guide.md](AutoRAG_Complete_Infrastructure_Setup_Guide.md) | 90 min | Full infra setup, CI/CD, Docker, all 9 agents, guardrails, troubleshooting, Day 1 roadmap |
 
 **Total reading time: ~2 hours.** Do this before writing a single line of code.
 
@@ -545,7 +544,7 @@ flowchart TB
 flowchart LR
     Your["💻 Your laptop\nfeature branch"] -- "Pull Request\n+ code review" --> Dev
     Dev["🔀 development\nbranch\nshared team work"] -- "all tests pass" --> Test
-    Test["🧪 testing\nbranch\nstaging environment"] -- "smoke tests +\nmanual approval" --> Main
+    Test["🧪 staging\nbranch\nstaging environment"] -- "smoke tests +\nmanual approval" --> Main
     Main["🚀 main\nbranch\nproduction live"]
 
     style Your fill:#7C3AED,color:#fff
@@ -558,7 +557,7 @@ flowchart LR
 |--------|-----------|-------------|
 | `feature/your-name` | Your personal working branch | You — created from `development` |
 | `development` | Shared team integration | Via Pull Request only — never push directly |
-| `testing` | Staging environment | Leads only |
+| `staging` | Staging environment | Leads only |
 | `main` | Live production | Leads only — after manual approval gate |
 
 **How to create your branch:**
@@ -724,7 +723,7 @@ flowchart TD
 | What score does a pipeline need to deploy? | **Unified Score ≥ 0.85** — non-negotiable |
 | What happens if Faithfulness is below 0.5? | **Hard block** — never deploys, no override possible |
 | Which branch do I merge into? | **development** — always, via Pull Request |
-| Where do I find my task? | [.claude/TASKS.md](../.claude/TASKS.md) |
+| Where do I find my task? | [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) |
 | Where do I find the tech stack? | [.claude/specs/stack.md](../.claude/specs/stack.md) |
 | Where do I find the database schema? | [.claude/specs/database.md](../.claude/specs/database.md) |
 | What AI model do we use? | Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 (failover chain) |
@@ -750,7 +749,6 @@ flowchart TD
 | Architecture decisions (why we chose each tool) | [.claude/adr/](../.claude/adr/) |
 | Architecture overview | [architecture/README.md](../architecture/README.md) |
 | Security tool guide | [security/README.md](../security/README.md) |
-| Complete Infrastructure Guide | [AutoRAG_Complete_Infrastructure_Setup_Guide.md](AutoRAG_Complete_Infrastructure_Setup_Guide.md) |
 
 ---
 

@@ -212,7 +212,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 ├── project-guides/         ← ALL GUIDANCE DOCUMENTS
 │   ├── ONBOARDING.md       ← new joiner start here (reading order + Day 1 setup)
 │   ├── PROJECT_TREE.md     ← every folder and file explained
-│   └── AutoRAG_Complete_Infrastructure_Setup_Guide.md ← definitive infra + CI/CD + agents + troubleshooting (25 sections)
+│   └── Git_Branching_Strategy_and_Team_Workflow_Guide.md ← git workflow, branching, PR process
 ├── Makefile                ← make lint / test / format / setup / sync-check
 ├── docker-compose.yml      ← local dev: PostgreSQL (local mirror) + Redis
 ├── .env.example            ← root env template (docker-compose — all 7 services read this)
@@ -327,7 +327,7 @@ npm run dev --workspace=autorag-client
 | ------------ | -------------------------------------------- | -------------------------------------------------------- | -------------------------------- | -------------------------- | ------------------------------------------------------------------ |
 | `local`      | Individual developer workstation             | Gemini 3.5 (last resort)                                 | PostgreSQL (Docker, local only)  | Supabase Vector (dev tier) | No real AWS; PostgreSQL + Redis via `docker compose up`            |
 | `dev`        | Shared integration branch (`development`)    | Gemini API (real)                                        | Supabase PostgreSQL (dev)        | Supabase Vector dev        | Real APIs; synthetic data only — never real customer docs          |
-| `staging`    | Pre-production validation (`testing` branch) | Gemini API (real)                                        | Supabase PostgreSQL (staging)    | Supabase Vector staging    | Mirrors production config; runs full 8-stage CI gate + smoke tests |
+| `staging`    | Pre-production validation (`staging` branch) | Gemini API (real)                                        | Supabase PostgreSQL (staging)    | Supabase Vector staging    | Mirrors production config; runs full 8-stage CI gate + smoke tests |
 | `production` | Live system (`main` branch)                  | Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 failover      | Supabase PostgreSQL (production) | Supabase Vector production | ECS Fargate; immutable SHA tags; auto-rollback enabled             |
 
 | Config               | `local`        | `dev`          | `staging`   | `production`           |
@@ -435,7 +435,7 @@ A **task** (TASK_TRACKER.md row) is complete only when ALL of the following are 
 - [ ] `npm run typecheck` passes — no TypeScript errors
 - [ ] Code reviewed by at least one peer and approved in GitHub
 - [ ] No `.env` files, secrets, or PII in the diff
-- [ ] Branch merged into `development` (not `main` or `testing` directly)
+- [ ] Branch merged into `development` (not `main` or `staging` directly)
 - [ ] Task status updated to ✅ in TASK_TRACKER.md
 
 ### Definition of Done — Feature / PR Level

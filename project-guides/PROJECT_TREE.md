@@ -63,7 +63,7 @@ The four main application components.
 
 ```
 autorag-server/                       <- FastAPI backend + LangGraph orchestration (Python 3.11)
-autorag-client/                       <- Next.js 14 frontend dashboard (TypeScript)
+autorag-client/                       <- Next.js 16 frontend dashboard (TypeScript)
 vscode-extension/                     <- VS Code extension (TypeScript)
 infra/                                <- Infrastructure as Code (Terraform)
 ```
@@ -73,7 +73,7 @@ infra/                                <- Infrastructure as Code (Terraform)
 | Folder | Tech Stack | Team | Purpose |
 |--------|-----------|------|---------|
 | **autorag-server** | Python 3.11, FastAPI, LangGraph | Teams 2-8 | Core API + agent orchestration |
-| **autorag-client** | Next.js 14, TypeScript, Tailwind | Team 9 | Web dashboard UI |
+| **autorag-client** | Next.js 16, TypeScript, Tailwind | Team 9 | Web dashboard UI |
 | **vscode-extension** | TypeScript, VS Code API | Team 9 | IDE integration |
 | **infra** | Terraform, AWS | Team 1, 10 | Cloud provisioning |
 
@@ -211,14 +211,14 @@ autorag-server/
 
 ## 4. Frontend (autorag-client)
 
-The Next.js 14 dashboard where users configure and monitor pipelines.
+The Next.js 16 dashboard where users configure and monitor pipelines.
 
 ```
 autorag-client/
 |
 |-- README.md                          <- Frontend setup, component structure, quick start
 |
-|-- app/                               <- Next.js 14 App Router (server components by default)
+|-- app/                               <- Next.js 16 App Router (server components by default)
 |   |-- layout.tsx                     <- Root layout (Tailwind, dark mode, providers)
 |   |-- page.tsx                       <- Home page
 |   |
@@ -404,7 +404,7 @@ Governance, rules, specifications, and architectural decisions for the entire pr
 |
 |-- CLAUDE.md                          <- MASTER CONTRACT (read this before writing any code)
 |-- PLAN.md                            <- 6-phase roadmap + team assignments (Phase A-F)
-|-- TASK_TRACKER.md                    <- Unified execution board (29 team members, Phase/Task/Status)
+|-- TASK_TRACKER.md                    <- Unified execution board (28 team members, Phase/Task/Status)
 |-- MEMORY.md                          <- Institutional memory index
 |
 |-- adr/                               <- Architectural Decision Records (5 records)
@@ -413,7 +413,7 @@ Governance, rules, specifications, and architectural decisions for the entire pr
 |   |-- 004-unified-score.md           <- Why weighted Unified Score
 |   `-- 005-supabase.md                <- Why Supabase (PostgreSQL + Vector + Storage)
 |
-|-- rules/                             <- 17 CODING STANDARDS (read before coding)
+|-- rules/                             <- 18 CODING STANDARDS (read before coding)
 |   |-- 00-global-architect.md         <- Clean architecture, modularity
 |   |-- 10-backend-fastapi.md          <- FastAPI patterns, async, services
 |   |-- 20-frontend-nextjs.md          <- Next.js App Router, components
@@ -433,7 +433,7 @@ Governance, rules, specifications, and architectural decisions for the entire pr
 |   |-- 99-response-style.md           <- Minimal changes, production code only
 |   |-- ai-guardrails.md               <- Input/output AI safety pipeline (14 rules)
 |   |-- ai-safety.md                   <- Faithfulness gate, prompt safety
-|   |-- coding-standards.md            <- Full enforcement detail (all 17 rules)
+|   |-- coding-standards.md            <- Full enforcement detail (all 18 rules)
 |   |-- deployment-policies.md         <- Deployment approval, rollback control
 |   |-- evaluator-standards.md         <- Unified Score, quality gates
 |   |-- graph-state-governance.md      <- GraphState ownership, field isolation
@@ -502,7 +502,7 @@ Governance, rules, specifications, and architectural decisions for the entire pr
 |
 `-- memory/                            <- Team memory + institutional knowledge
     |-- MEMORY.md                      <- Index of all memory files
-    |-- active_contributors.md         <- 29 contributors, roles, team assignments
+    |-- active_contributors.md         <- 28 contributors, roles, team assignments
     |-- teams_and_members.md           <- All 10 teams with members
     |-- team_allocations.md            <- Current assignments + Sprint schedule
     |-- v3-stack-migration.md          <- v2.4->v3.0 migration summary
@@ -514,7 +514,7 @@ Governance, rules, specifications, and architectural decisions for the entire pr
 
 | Role | Start With | Purpose |
 |------|-----------|---------|
-| **All Engineers** | CLAUDE.md (Section 3) | Understand the 17 coding rules |
+| **All Engineers** | CLAUDE.md (Section 3) | Understand the 18 coding rules |
 | **AI Coding Agents** | CLAUDE.md (Section 6) | AI operational instructions |
 | **Team Leads** | PLAN.md + TASK_TRACKER.md | Roadmap + assignments |
 | **New Joiners** | memory/active_contributors.md | Who does what |
@@ -532,8 +532,7 @@ project-guides/
 |-- README.md                          <- Navigation index for project guides
 |-- PROJECT_TREE.md                    <- THIS FILE (complete folder reference)
 |-- ONBOARDING.md                      <- New team member setup (Day 1-3)
-|-- Git_Branching_Strategy_and_Team_Workflow_Guide.md  <- Git commands, branching, PR process
-`-- AutoRAG_Complete_Infrastructure_Setup_Guide.md     <- Full infra + CI/CD + agents (25 sections)
+`-- Git_Branching_Strategy_and_Team_Workflow_Guide.md  <- Git commands, branching, PR process
 
 architecture/
 |
@@ -727,7 +726,7 @@ vscode-extension/                     <- VS Code IDE extension (TypeScript)
 |--------|-------|
 | **LangGraph agents** | 9 (ingestion -> deployment) |
 | **API endpoints** | 14 (core REST) |
-| **Coding rules** | 17 (numbered 00-99) |
+| **Coding rules** | 18 (numbered 00-99) |
 | **Team members** | 29 (across 10 teams) |
 | **Architectural Decision Records** | 5 |
 | **CI/CD stages** | 8 (lint -> production) |
