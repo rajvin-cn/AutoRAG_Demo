@@ -6,11 +6,11 @@ name: Infrastructure — AutoRAG Architect v3.0
 
 on:
   push:
-    branches: [main, development, testing]
+    branches: [main, development, staging]
     paths:
       - "infra/**"
   pull_request:
-    branches: [main, development, testing]
+    branches: [main, development, staging]
     paths:
       - "infra/**"
 
