@@ -9,8 +9,8 @@ async def example_agent_node(state: Dict[str, Any]) -> Dict[str, Any]:
     - PII-stripped state updates.
     - Explicit X-Trace-ID logging.
     """
-    # X-Trace-ID propagated from state; generate one if missing
-    _trace_id = state.get("trace_id", str(uuid.uuid4()))
+    # X-Trace-ID propagated from state; generate one if missing (Rule 86: x_trace_id not trace_id)
+    _trace_id = state.get("x_trace_id", str(uuid.uuid4()))
 
     # 1. Input Processing
     query = state["query"]
