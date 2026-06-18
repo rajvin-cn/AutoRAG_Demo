@@ -2,7 +2,7 @@
 
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Mentor**: Vikas Kumar | **Guide**: Sudhanshu Kumar, Euron Consulting
-**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 17-Jun-2026 (IST)
+**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 18-Jun-2026 (IST)
 **Phase Status**: 🔵 **Phase D ACTIVE — Sprint 1** (kickoff 09-Jun-2026) | Phases A ✅ B ✅ C ✅ 100% DONE
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
@@ -190,8 +190,8 @@ The project is structured in **6 phases** (A–F) executed sequentially:
 
 > **📋 Phase D is ACTIVE — Sprint 1 live (09-Jun-2026).**
 > For full task details, sprint assignments, and per-team acceptance criteria see:
-> **[`project_docs/7_Tasks/`](project_docs/7_Tasks/)** — starter kits for all 10 teams
-> 📊 **[Live HTML Task Tracker →](project_docs/7_Tasks/autorag-task-tracker.html)** — all 70+ tasks, sprint boards, team assignments
+> **[`project-guides/`](project-guides/)** — starter kits for all 10 teams
+> 📊 **[Live HTML Task Tracker →](project-guides/autorag-task-tracker.html)** — all 70+ tasks, sprint boards, team assignments
 > Full execution board: [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
 
 [↑ Back to Table of Contents](#-table-of-contents)
@@ -374,7 +374,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │   ├── pyproject.toml                 ← Python project config (ruff, mypy, pytest settings)
 │   └── .env.example                   ← Template showing every required environment variable
 │
-├── 📁 autorag-client/                 ← WEB DASHBOARD (Next.js 14)
+├── 📁 autorag-client/                 ← WEB DASHBOARD (Next.js 16)
 │   ├── app/                           ← Pages (pipelines, evaluate, experiments, audit log, settings)
 │   ├── components/                    ← Reusable UI pieces (cards, charts, tables, navigation)
 │   ├── features/                      ← Feature modules (pipeline, evaluation, deployment)
@@ -450,8 +450,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 ### 📌 Project Files Explained (for beginners)
 
 - **TASK_TRACKER.md**: Your daily reference for Phase (A-F), task ID (e.g., "D-2" = Phase D Task 2), team assignment, and status. Includes task naming convention guide. Single source of truth for all 28 team members.
-- **.claude/memory/**: Institutional memory, team rosters, and operational learnings (team_allocations.md, complete_team_roster_deduplicated.md, MEMORY.md).
-- **.claude/archive/**: Historical files from previous consolidations (TASKS.md.old, etc.) are kept here for 1-2 weeks for reference, then removed.
+- **.claude/memory/**: Institutional memory, team rosters, and operational learnings (team_allocations.md, MEMORY.md).
 
 ### 📋 Navigation & Cross-Links
 
@@ -675,7 +674,7 @@ You should see all 7 services start:
 
 ```
 autorag-server    | INFO:     Uvicorn running on http://127.0.0.1:8000
-autorag-client    | ▲ Next.js 14.x.x
+autorag-client    | ▲ Next.js 16.x.x
 autorag-client    | ✓ Ready in 2.1s
 autorag-postgres  | [1] LOG:  database system is ready to accept connections
 autorag-redis     | * Ready to accept connections
@@ -1205,7 +1204,7 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract — 18 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
 | [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap (Phase A–F), phase goals, 28-engineer team assignments | At the start of each phase |
 | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 28 team members. Shows Phase (A-F), Task ID (D-1, D-2), Team, Status, Blockers, Task naming convention | **Every day** — your task status, phase, and current blockers |
-| [project_docs/7_Tasks/autorag-task-tracker.html](project_docs/7_Tasks/autorag-task-tracker.html) | **Live visual task tracker** — all 70+ tasks across phases A–F, sprint boards, team assignments, dependency flow | **Any time** — visual overview of all sprint progress |
+| [project-guides/autorag-task-tracker.html](project-guides/autorag-task-tracker.html) | **Live visual task tracker** — all 70+ tasks across phases A–F, sprint boards, team assignments, dependency flow | **Any time** — visual overview of all sprint progress |
 | [.claude/MEMORY.md](.claude/MEMORY.md) | Frozen technical contracts, lessons learned, anti-patterns to avoid | When something feels unclear |
 | [.claude/specs/stack.md](.claude/specs/stack.md) | Complete technology stack with exact versions and rationale | Before adding any new dependency |
 | [.claude/specs/database.md](.claude/specs/database.md) | All 9 database table definitions, naming rules, index strategy | Before any database work |
@@ -1418,4 +1417,4 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 
 *This README is the first file any new team member reads. It is kept up to date with every project change.*
 *For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md). For active contributors see [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md).*
-*Last updated: 17-Jun-2026 — Rule 86 added (cost/latency monitoring), F-10 registered (VS Code Extension backlog), root config audit complete, Next.js version corrected to 16*
+*Last updated: 18-Jun-2026 — project_docs/7_Tasks/ paths → project-guides/, archive ref removed, Next.js 16 corrected throughout, HTML tracker link fixed*
