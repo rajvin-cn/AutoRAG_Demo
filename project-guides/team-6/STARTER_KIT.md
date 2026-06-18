@@ -3,7 +3,7 @@
 **Team:** Team 6 | **Lead:** Sohail Sheikh | **Members:** Raj K, Mayuesh
 **Phase:** D | **Sprint:** Sprint 2 (D-10, D-11) → Sprint 3 (D-13)
 **Updated:** 18-Jun-2026 | **Prepared By:** Mahesh Kumar
-**Dashboard:** `project_docs/7_Tasks/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
+**Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
 

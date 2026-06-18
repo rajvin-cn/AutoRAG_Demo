@@ -244,7 +244,7 @@ flowchart LR
 | 1 | **Business Requirements (BRD)** | [project_docs/2_BRD/AutoRAG_BRD_v3_0.md](../project_docs/2_BRD/AutoRAG_BRD_v3_0.md) | 15 min | Why this project exists, the business goals, what success looks like |
 | 2 | **Execution Board** | [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) | 10 min | Your team assignment, task phase, current status, dependencies (unified for 28 members, 72 tasks) |
 | 3 | **README** | [README.md](../README.md) | 20 min | How to install everything and run the project on your laptop |
-| 4 | **Sprint 1 Starter Kit** | [project_docs/7_Tasks/README.md](../project_docs/7_Tasks/README.md) | 10 min | Find your team's starter kit — task details, checklist, and acceptance criteria |
+| 4 | **Sprint 1 Starter Kit** | [project-guides/](../project-guides/) | 10 min | Find your team's starter kit — task details, checklist, and acceptance criteria |
 | 5 | **Engineering Contract** | [.claude/CLAUDE.md](../.claude/CLAUDE.md) | 30 min | All 18 rules the team follows, forbidden patterns, the 9-agent system design |
 | 6 | **Product Requirements (PRD)** | [project_docs/3_PRD/AutoRAG_PRD_v3_0.md](../project_docs/3_PRD/AutoRAG_PRD_v3_0.md) | 30 min | Detailed feature specs, acceptance criteria, API design |
 | 7 | **Project Tree** | [PROJECT_TREE.md](PROJECT_TREE.md) | 10 min | Every folder and file in the repo explained |

@@ -3,7 +3,7 @@
 **Team:** Team 4 | **Lead:** Vanishree | **Members:** Rajesh S
 **Phase:** D | **Sprint:** Sprint 1 (D-7) → Sprint 2 (D-8, D-9)
 **Updated:** 18-Jun-2026 | **Prepared By:** Mahesh Kumar
-**Dashboard:** `project_docs/7_Tasks/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
+**Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
 

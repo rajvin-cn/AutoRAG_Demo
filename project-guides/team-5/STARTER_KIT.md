@@ -3,7 +3,7 @@
 **Team:** Team 5 | **Lead:** Vikash Kumar | **Members:** Vishal Prasad, Ramgopal Gupta
 **Phase:** D | **Sprint:** Sprint 1 (D-3) → Sprint 2 (D-5, D-12)
 **Updated:** 18-Jun-2026 | **Prepared By:** Mahesh Kumar
-**Dashboard:** `project_docs/7_Tasks/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
+**Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
 

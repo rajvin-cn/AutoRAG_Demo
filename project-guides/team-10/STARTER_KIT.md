@@ -3,7 +3,7 @@
 **Team:** Team 10 | **Lead:** Mahesh Kumar | **Members:** Bhavesh Patel
 **Phase:** D | **Sprint:** Sprint 1 (D-1 ✅) → Sprint 3 (D-4, D-18)
 **Updated:** 18-Jun-2026 | **Prepared By:** Mahesh Kumar
-**Dashboard:** `project_docs/7_Tasks/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
+**Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
 

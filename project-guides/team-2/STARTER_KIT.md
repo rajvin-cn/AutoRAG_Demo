@@ -3,7 +3,7 @@
 **Team:** Team 2 | **Lead:** Mrityunjay | **Members:** Dorababu, Mandar Aarondekar
 **Phase:** D → E | **Sprint:** Sprint 3 (main implementation)
 **Updated:** 18-Jun-2026 | **Prepared By:** Mahesh Kumar
-**Dashboard:** `project_docs/7_Tasks/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
+**Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
 

@@ -3,7 +3,7 @@
 **Team:** Team 1 | **Lead:** Ashish Singh | **Members:** Ashish Singh
 **Phase:** D → F | **Sprint:** Sprint 1 (D-2 ✅ DONE) → Sprint 5 (F-1 to F-9)
 **Updated:** 18-Jun-2026 | **Prepared By:** Mahesh Kumar
-**Dashboard:** `project_docs/7_Tasks/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
+**Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
 

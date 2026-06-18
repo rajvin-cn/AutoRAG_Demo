@@ -3,7 +3,7 @@
 **Team:** Team 9 | **Lead:** Saurabh Kumar | **Members:** Manju Yadav
 **Phase:** E | **Sprint:** Sprint 4 (main work)
 **Updated:** 18-Jun-2026 | **Prepared By:** Mahesh Kumar
-**Dashboard:** `project_docs/7_Tasks/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
+**Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
 
