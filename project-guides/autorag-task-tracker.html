@@ -658,115 +658,140 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
 
   <!-- ── SPRINT BOARD ── -->
   <div id="sprints" class="section-title">📋 Sprint Board</div>
-  <div class="sprint-grid" style="margin-bottom:24px;">
-    <div class="sprint-card sprint-0">
-      <div class="sprint-header">✅ Sprint 0 — Phase C — Gate COMPLETE</div>
-      <div class="sprint-desc">Phase D gate unblocking</div>
-      <div class="sprint-tasks">
-        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">C-8</span> API key distribution ✅</div>
-        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">C-9a</span> Backend env verify ✅</div>
-        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">C-9b</span> Frontend env verify &#x2705;</div>
-        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">D-2</span> Alembic bootstrap ✅</div>
-        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">C-Final</span> Starter kits ✅</div>
-      </div>
-    </div>
-    <div class="sprint-card sprint-1">
-      <div class="sprint-header">🏗️ Sprint 1 — Phase D — NOW</div>
-      <div class="sprint-desc">Core infrastructure + audit fixes</div>
-      <div class="sprint-tasks">
-        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">D-1</span> FastAPI shell ✅</div>
-        <div class="sprint-task"><span class="sprint-task-id s1-id">D-3</span> Core SQL tables</div>
-        <div class="sprint-task" style="background:#eff6ff;border-radius:5px;padding:2px 5px;"><span class="sprint-task-id s1-id">D-4</span> Audit log <span style="font-size:9px;font-weight:700;color:#1d4ed8;margin-left:4px;">▶ ACTIVE</span></div>
-        <div class="sprint-task"><span class="sprint-task-id s1-id">D-5</span> Document parser</div>
-        <div class="sprint-task"><span class="sprint-task-id s1-id">D-6</span> PII masking</div>
-        <div class="sprint-task" style="background:#fef3c7;border-radius:5px;padding:2px 5px;"><span class="sprint-task-id s1-id">D-7</span> LangGraph state <span style="font-size:9px;font-weight:700;color:#d97706;margin-left:4px;">⚠ AT RISK</span></div>
-        <div style="margin:8px 0 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#64748b;border-top:1px dashed #e2e8f0;padding-top:8px;">Audit Fixes (17-Jun-2026)</div>
-        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">D-19</span> audit_log CheckConstraint ✅</div>
-        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">D-20</span> Remove hardcoded secrets ✅</div>
-        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">D-21</span> Frontend page docstrings ✅</div>
-        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">D-22</span> X-Trace-ID + types ✅</div>
-        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">D-23</span> Terraform var naming ✅</div>
-        <div class="sprint-task" style="color:#dc2626;font-weight:700;"><span class="sprint-task-id" style="background:#fee2e2;color:#991b1b;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:800;">D-24</span> ECS Fargate task defs 🔴 AT RISK</div>
-        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">D-25</span> S3 state bucket security ✅</div>
-        <div class="sprint-task"><span class="sprint-task-id s1-id">D-26</span> IAM policies ECS role</div>
-        <div class="sprint-task"><span class="sprint-task-id s1-id">D-27</span> ALB security group</div>
-        <div class="sprint-task"><span class="sprint-task-id s1-id">D-28</span> VPC AZ defaults fix</div>
-        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">D-29</span> Bootstrap outputs ✅</div>
-      </div>
-    </div>
-    <div class="sprint-card sprint-1-5">
-      <div class="sprint-header">🔄 Sprint 2 — Phase D — QUEUED</div>
-      <div class="sprint-desc">Vector DB + chunking adapters + embeddings (D-8 to D-12)</div>
-      <div style="font-size:10px;font-weight:700;color:#d97706;background:#fef3c7;border-radius:4px;padding:3px 8px;margin-bottom:8px;">⏳ Blocked by: D-7 LangGraph state</div>
-      <div class="sprint-tasks">
-        <div class="sprint-task"><span class="sprint-task-id s15-id">D-8</span> PostgreSQL graph checkpointing</div>
-        <div class="sprint-task"><span class="sprint-task-id s15-id">D-9</span> Explicit retry graph edges</div>
-        <div class="sprint-task"><span class="sprint-task-id s15-id">D-10</span> Supabase Vector client wrapper</div>
-        <div class="sprint-task"><span class="sprint-task-id s15-id">D-11</span> Chunking adapters (Semantic, Hierarchical, Late)</div>
-        <div class="sprint-task"><span class="sprint-task-id s15-id">D-12</span> Gemini Embedding 2 batch</div>
-      </div>
-    </div>
-    <div class="sprint-card sprint-2">
-      <div class="sprint-header">⚙️ Sprint 3 — Phase D — QUEUED</div>
-      <div class="sprint-desc">Hybrid search + reranking + evaluation stack + deploy gate (D-13 to D-18)</div>
-      <div style="font-size:10px;font-weight:700;color:#d97706;background:#fef3c7;border-radius:4px;padding:3px 8px;margin-bottom:8px;">⏳ Blocked by: D-10 chain (Vector client → D-13)</div>
-      <div class="sprint-tasks">
-        <div class="sprint-task"><span class="sprint-task-id s2-id">D-13</span> Dense + BM25 hybrid search</div>
-        <div class="sprint-task"><span class="sprint-task-id s2-id">D-14</span> Cohere Rerank (fallback: BGE)</div>
-        <div class="sprint-task"><span class="sprint-task-id s2-id">D-15</span> Unified Score (0.25R + 0.35Q + 0.25F − 0.10L − 0.05C)</div>
-        <div class="sprint-task"><span class="sprint-task-id s2-id">D-16</span> RAGAS metrics (Faithfulness, Precision, Recall, MRR, nDCG, Recall@5, Recall@10, Search Latency)</div>
-        <div class="sprint-task"><span class="sprint-task-id s2-id">D-17</span> Adversarial Q&amp;A suite (10 unanswerable questions)</div>
-        <div class="sprint-task"><span class="sprint-task-id s2-id">D-18</span> Deploy eligibility gate (Unified Score ≥ 0.85)</div>
-      </div>
-    </div>
+  <style>
+    .spt-phase { font-size:12px; font-weight:800; text-align:center; vertical-align:middle !important; padding:12px 10px; }
+    .spt-phase-pill { display:inline-block; padding:5px 12px; border-radius:8px; font-size:12px; font-weight:700; letter-spacing:0.3px; }
+    .spt-sprint { font-size:12px; font-weight:700; white-space:nowrap; vertical-align:middle; }
+    .spt-desc { font-size:13px; color:var(--text); vertical-align:middle; }
+    .spt-tasks { display:flex; flex-wrap:wrap; gap:3px; vertical-align:middle; }
+  </style>
+  <div class="card" style="margin-bottom:24px; overflow:auto;">
+    <table class="task-table">
+      <thead>
+        <tr>
+          <th style="width:100px;">Phase</th>
+          <th style="width:130px;">Sprint</th>
+          <th>Goal</th>
+          <th style="width:110px;">Status</th>
+          <th>Key Tasks</th>
+        </tr>
+      </thead>
+      <tbody>
 
-    <div class="sprint-card sprint-4">
-      <div class="sprint-header">🔗 Sprint 4 — Phase E — QUEUED</div>
-      <div class="sprint-desc">Closed-loop agents + Next.js dashboard + integrations (E-1 to E-8)</div>
-      <div style="font-size:10px;font-weight:700;color:#d97706;background:#fef3c7;border-radius:4px;padding:3px 8px;margin-bottom:8px;">⏳ Blocked by: D-3 stable + D-7 stable (agent chain + dashboard data)</div>
-      <div class="sprint-tasks">
-        <div style="margin:0 0 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#5b21b6;">Agent Chain</div>
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-1</span> Diagnoser agent (5-type failure classification)</div>
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-2</span> Improver agent (hyperparameter variant generation)</div>
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-3</span> MLflow experiment logging</div>
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-7</span> Query Rewriter agent</div>
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-8</span> Context Compressor agent</div>
-        <div style="margin:8px 0 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#5b21b6;border-top:1px dashed #ede9fe;padding-top:8px;">Dashboard</div>
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-4</span> Next.js 16 dashboard shell</div>
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-5</span> Configurator wizard (6-step UI)</div>
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-6</span> Real-time agent progress charts</div>
-        <div style="margin:8px 0 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#5b21b6;border-top:1px dashed #ede9fe;padding-top:8px;">Auth &amp; Additional UI (Team 9)</div>
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-9</span> Authentication UI (Login / Signup / Forgot Password)</div>
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-10</span> Retrieval page (query → rewrite → chunks)</div>
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-11</span> Evaluation page (Unified Score + RAGAS)</div>
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-12</span> Deployment page (Blue/Green + Promote/Rollback)</div>
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-13</span> Audit Logs UI (table + filters + CSV export)</div>
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-14</span> Settings UI (Profile / Org / Theme / API Keys)</div>
-      </div>
-    </div>
+        <!-- Phase C — Sprint 0 -->
+        <tr>
+          <td class="spt-phase">
+            <div class="spt-phase-pill" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;">Phase C</div>
+          </td>
+          <td class="spt-sprint">✅ Sprint 0<br/><span style="font-size:10px;color:#64748b;font-weight:500;">Gate Complete</span></td>
+          <td class="spt-desc">Phase D gate unblocking — API keys, env files, Alembic bootstrap, starter kits</td>
+          <td><span class="badge badge-done">DONE</span></td>
+          <td><div class="spt-tasks">
+            <span class="sprint-task-id s0-id">C-8</span>
+            <span class="sprint-task-id s0-id">C-9a</span>
+            <span class="sprint-task-id s0-id">C-9b</span>
+            <span class="sprint-task-id s0-id">D-2</span>
+            <span class="sprint-task-id s0-id">C-Final</span>
+          </div></td>
+        </tr>
 
-    <div class="sprint-card sprint-5">
-      <div class="sprint-header">🚀 Sprint 5 — Phase F — QUEUED</div>
-      <div class="sprint-desc">Production hardening + Blue-Green ECS + Launch + VS Code Extension (F-10 backlog)</div>
-      <div style="font-size:10px;font-weight:700;color:#d97706;background:#fef3c7;border-radius:4px;padding:3px 8px;margin-bottom:8px;">⏳ Blocked by: Phase D + Phase E complete</div>
-      <div class="sprint-tasks">
-        <div style="margin:0 0 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#0f172a;">Infrastructure</div>
-        <div class="sprint-task"><span class="sprint-task-id s5-id">F-1</span> Blue-Green ECS Fargate deploy</div>
-        <div class="sprint-task"><span class="sprint-task-id s5-id">F-2</span> Auto-rollback canary (error &gt; 1%, p95 &gt; 3s)</div>
-        <div class="sprint-task"><span class="sprint-task-id s5-id">F-3</span> Prometheus + Grafana dashboards</div>
-        <div class="sprint-task"><span class="sprint-task-id s5-id">F-6</span> Terraform infra finalization (ECS, ALB, WAF)</div>
-        <div style="margin:8px 0 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#0f172a;border-top:1px dashed #e2e8f0;padding-top:8px;">Quality &amp; Launch</div>
-        <div class="sprint-task"><span class="sprint-task-id s5-id">F-4</span> Load testing + performance validation</div>
-        <div class="sprint-task"><span class="sprint-task-id s5-id">F-5</span> Security hardening + gitleaks + bandit</div>
-        <div class="sprint-task"><span class="sprint-task-id s5-id">F-7</span> E2E smoke tests — all 14 endpoints (Playwright)</div>
-        <div class="sprint-task"><span class="sprint-task-id s5-id">F-9</span> Observer agent (latency + cost + quality loop)</div>
-        <div class="sprint-task"><span class="sprint-task-id s5-id">F-8</span> Production launch + post-launch monitoring</div>
-        <div style="margin:8px 0 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#64748b;border-top:1px dashed #e2e8f0;padding-top:8px;">Backlog</div>
-        <div class="sprint-task" style="opacity:0.6;"><span class="sprint-task-id" style="background:#f1f5f9;color:#475569;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:800;">F-10</span> VS Code Extension (after F-7 + F-8 stable)</div>
-      </div>
-    </div>
+        <!-- Phase D — Sprint 1 (rowspan=3) -->
+        <tr>
+          <td class="spt-phase" rowspan="3" style="border-right:2px solid #fde68a;background:#fffbeb;">
+            <div class="spt-phase-pill" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;">Phase D</div>
+            <div style="font-size:10px;color:#d97706;font-weight:600;margin-top:6px;">Active</div>
+          </td>
+          <td class="spt-sprint">🏗️ Sprint 1<br/><span style="font-size:10px;color:#1d4ed8;font-weight:700;">▶ NOW</span></td>
+          <td class="spt-desc">Core infra — FastAPI, DB schema, audit log, PII masking, LangGraph state + audit fixes D-19→D-29</td>
+          <td><span class="badge badge-progress">ACTIVE</span></td>
+          <td><div class="spt-tasks">
+            <span class="sprint-task-id s0-id">D-1✅</span>
+            <span class="sprint-task-id s1-id">D-3</span>
+            <span class="sprint-task-id s1-id">D-4</span>
+            <span class="sprint-task-id s1-id">D-5</span>
+            <span class="sprint-task-id s1-id">D-6</span>
+            <span class="sprint-task-id s1-id">D-7</span>
+            <span class="sprint-task-id" style="background:#fee2e2;color:#dc2626;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:800;">D-24🔴</span>
+          </div></td>
+        </tr>
+
+        <!-- Phase D — Sprint 2 -->
+        <tr>
+          <td class="spt-sprint">🔄 Sprint 2<br/><span style="font-size:10px;color:#64748b;font-weight:500;">Queued</span></td>
+          <td class="spt-desc">Vector DB + chunking adapters (Semantic, Hierarchical, Late) + Gemini Embedding 2 batch</td>
+          <td><span class="badge badge-pending">QUEUED</span></td>
+          <td><div class="spt-tasks">
+            <span class="sprint-task-id s15-id">D-8</span>
+            <span class="sprint-task-id s15-id">D-9</span>
+            <span class="sprint-task-id s15-id">D-10</span>
+            <span class="sprint-task-id s15-id">D-11</span>
+            <span class="sprint-task-id s15-id">D-12</span>
+          </div></td>
+        </tr>
+
+        <!-- Phase D — Sprint 3 -->
+        <tr>
+          <td class="spt-sprint">⚙️ Sprint 3<br/><span style="font-size:10px;color:#64748b;font-weight:500;">Queued</span></td>
+          <td class="spt-desc">Hybrid search + Cohere reranking + Unified Score + RAGAS + adversarial suite + deploy gate</td>
+          <td><span class="badge badge-pending">QUEUED</span></td>
+          <td><div class="spt-tasks">
+            <span class="sprint-task-id s2-id">D-13</span>
+            <span class="sprint-task-id s2-id">D-14</span>
+            <span class="sprint-task-id s2-id">D-15</span>
+            <span class="sprint-task-id s2-id">D-16</span>
+            <span class="sprint-task-id s2-id">D-17</span>
+            <span class="sprint-task-id s2-id">D-18</span>
+          </div></td>
+        </tr>
+
+        <!-- Phase E — Sprint 4 -->
+        <tr>
+          <td class="spt-phase">
+            <div class="spt-phase-pill" style="background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;">Phase E</div>
+            <div style="font-size:10px;color:#7c3aed;font-weight:600;margin-top:6px;">Queued</div>
+          </td>
+          <td class="spt-sprint">🔗 Sprint 4<br/><span style="font-size:10px;color:#64748b;font-weight:500;">Queued</span></td>
+          <td class="spt-desc">Agents (Diagnoser, Improver, MLflow, Query Rewriter, Compressor) + Next.js Dashboard + Auth UI + 6 additional UI pages (E-9→E-14)</td>
+          <td><span class="badge badge-pending">QUEUED</span></td>
+          <td><div class="spt-tasks">
+            <span class="sprint-task-id s4-id">E-1</span>
+            <span class="sprint-task-id s4-id">E-2</span>
+            <span class="sprint-task-id s4-id">E-3</span>
+            <span class="sprint-task-id s4-id">E-4</span>
+            <span class="sprint-task-id s4-id">E-5</span>
+            <span class="sprint-task-id s4-id">E-6</span>
+            <span class="sprint-task-id s4-id">E-7</span>
+            <span class="sprint-task-id s4-id">E-8</span>
+            <span class="sprint-task-id s4-id">E-9</span>
+            <span class="sprint-task-id s4-id">→E-14</span>
+          </div></td>
+        </tr>
+
+        <!-- Phase F — Sprint 5 -->
+        <tr>
+          <td class="spt-phase">
+            <div class="spt-phase-pill" style="background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;">Phase F</div>
+            <div style="font-size:10px;color:#64748b;font-weight:600;margin-top:6px;">Not Started</div>
+          </td>
+          <td class="spt-sprint">🚀 Sprint 5<br/><span style="font-size:10px;color:#64748b;font-weight:500;">TBD</span></td>
+          <td class="spt-desc">Blue/Green ECS deploy, auto-rollback canary, Prometheus dashboards, load testing, security hardening, production launch, Observer agent</td>
+          <td><span class="badge badge-notstarted">NOT STARTED</span></td>
+          <td><div class="spt-tasks">
+            <span class="sprint-task-id s5-id">F-1</span>
+            <span class="sprint-task-id s5-id">F-2</span>
+            <span class="sprint-task-id s5-id">F-3</span>
+            <span class="sprint-task-id s5-id">F-4</span>
+            <span class="sprint-task-id s5-id">F-5</span>
+            <span class="sprint-task-id s5-id">F-6</span>
+            <span class="sprint-task-id s5-id">F-7</span>
+            <span class="sprint-task-id s5-id">F-8</span>
+            <span class="sprint-task-id s5-id">F-9</span>
+          </div></td>
+        </tr>
+
+      </tbody>
+    </table>
   </div>
-
   <!-- ── RISKS + DEPENDENCY ── -->
   <div id="risks" class="two-col">
 
