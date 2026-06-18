@@ -177,6 +177,12 @@ feature/ingest-document-parser
 > **COORDINATE WITH TEAM 7 FIRST** — Team 7 (Santosh V) owns the parser side of this branch.
 > Agree on the `ParsedPage` interface before writing code.
 
+> ⚠️ **Architecture Decision Needed before implementation** — Confirm Supabase Storage bucket naming strategy with Mahesh / Bhavesh before writing `upload_document()`:
+> - **Option A:** One bucket per org — `autorag-{org_id}` (stronger isolation, more buckets)
+> - **Option B:** Shared `documents/` bucket with path-based isolation — `documents/{org_id}/{pipeline_id}/`
+>
+> This choice directly affects how `source_uri` is structured in pgvector metadata (mandatory field per Rule 50). Do not assume Option B — get confirmation first.
+
 ### Your Responsibility (Storage Side)
 
 ```python
