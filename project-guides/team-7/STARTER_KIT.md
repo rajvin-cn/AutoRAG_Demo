@@ -395,7 +395,7 @@ uv run mypy app
 ✅ feature/pii-masking            → development
 
 ❌ Never PR to main
-❌ Never PR to testing
+❌ Never PR to staging
 ```
 
 ### 🏁 One-Line Gate
@@ -501,7 +501,7 @@ git push origin feature/ingest-document-parser
 ```
 
 Go to **GitHub → Pull Requests → New Pull Request**:
-- **Base**: `development` ← **never `main` or `testing`**
+- **Base**: `development` ← **never `main` or `staging`**
 - **Compare**: `feature/ingest-document-parser`
 
 ### Step 4 — PR title and body
@@ -667,7 +667,7 @@ uv run mypy app
 | ✅ DO | ❌ NEVER |
 |---|---|
 | PR → `development` | PR → `main` |
-| Branch: `feature/pii-masking` | PR → `testing` |
+| Branch: `feature/pii-masking` | PR → `staging` |
 | mask_pii() is sync | Make mask_pii() async |
 
 ### 🏁 One-Line Final Gate

@@ -384,7 +384,7 @@ uv run mypy app
 ✅ feature/gemini-embeddings      → development
 
 ❌ Never PR to main
-❌ Never PR to testing
+❌ Never PR to staging
 ```
 
 ### 🏁 One-Line Gate
@@ -695,7 +695,7 @@ uv run mypy app
 | ✅ DO | ❌ NEVER |
 |---|---|
 | PR → `development` | PR → `main` |
-| Branch: `feature/<task-slug>` | PR → `testing` |
+| Branch: `feature/<task-slug>` | PR → `staging` |
 | `EMBEDDING_DIM = 768` constant | `len == 768` magic number |
 | `mask_pii()` before every embed | Skip PII masking |
 

@@ -376,7 +376,7 @@ uv run mypy app
 ✅ feature/cohere-reranker   → development
 
 ❌ Never PR to main
-❌ Never PR to testing
+❌ Never PR to staging
 ```
 
 ### 🏁 One-Line Gate
@@ -536,7 +536,7 @@ git push origin feature/cohere-reranker
 ```
 
 Go to **GitHub → Pull Requests → New Pull Request**:
-- **Base**: `development` ← **never `main` or `testing`**
+- **Base**: `development` ← **never `main` or `staging`**
 - **Compare**: `feature/cohere-reranker`
 
 ### Step 4 — PR title and body

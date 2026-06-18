@@ -401,7 +401,7 @@ uv run mypy app
 ✅ feature/improver-agent       → development
 
 ❌ Never PR to main
-❌ Never PR to testing
+❌ Never PR to staging
 ```
 
 ### 🏁 One-Line Gate
@@ -701,7 +701,7 @@ uv run mypy app
 | ✅ DO | ❌ NEVER |
 |---|---|
 | PR → `development` | PR → `main` |
-| Branch: `feature/<task-slug>` | PR → `testing` |
+| Branch: `feature/<task-slug>` | PR → `staging` |
 | `x_trace_id` field name | Field name `trace_id` |
 | Cost only in `llm_service.py` | `cost = tokens * rate` in node |
 

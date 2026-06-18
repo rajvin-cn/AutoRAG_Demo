@@ -438,7 +438,7 @@ curl http://localhost:8000/health
 ✅ feature/deploy-gate   → development
 
 ❌ Never PR to main
-❌ Never PR to testing
+❌ Never PR to staging
 ```
 
 ### 🏁 One-Line Gate
@@ -541,7 +541,7 @@ git push origin feature/audit-log-api
 ```
 
 Go to **GitHub → Pull Requests → New Pull Request**:
-- **Base**: `development` ← **never `main` or `testing`**
+- **Base**: `development` ← **never `main` or `staging`**
 - **Compare**: `feature/audit-log-api`
 
 ### Step 4 — PR title and body
@@ -566,7 +566,7 @@ Closes D-4 — feature/audit-log-api
 - [ ] make lint + make test pass
 
 ## Checklist
-- [ ] Branch → development (not main/testing)
+- [ ] Branch → development (not main/staging)
 - [ ] No .env files in diff
 - [ ] No secrets in diff
 - [ ] TASK_TRACKER.md D-4 → DONE
@@ -716,7 +716,7 @@ curl http://localhost:8000/health
 | ✅ DO | ❌ NEVER |
 |---|---|
 | PR → `development` | PR → `main` |
-| Branch: `feature/audit-log-api` | PR → `testing` |
+| Branch: `feature/audit-log-api` | PR → `staging` |
 | One task per branch | Bypass deploy gate |
 
 ### 🏁 One-Line Final Gate
@@ -823,7 +823,7 @@ git push origin development
 - [ ] uv run pytest tests/ -q — all pass
 - [ ] uv run mypy app — no issues
 - [ ] curl /health returns {"status": "ok"}
-- [ ] Branch → development (never main/testing)
+- [ ] Branch → development (never main/staging)
 - [ ] No .env files or secrets in diff
 ```
 

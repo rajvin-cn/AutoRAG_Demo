@@ -339,7 +339,7 @@ terraform validate
 ✅ terraform fmt — no formatting errors
 ✅ terraform validate — configuration is valid
 ✅ No AWS credentials in any .tf or .tfvars file
-✅ Branch → development (never main or testing)
+✅ Branch → development (never main or staging)
 ✅ Branch name: feature/terraform-<component>
 ```
 
@@ -441,7 +441,7 @@ git push origin feature/terraform-ecs-fargate
 ```
 
 Go to **GitHub → Pull Requests → New Pull Request**:
-- **Base**: `development` ← **never `main` or `testing`**
+- **Base**: `development` ← **never `main` or `staging`**
 - **Compare**: `feature/terraform-ecs-fargate`
 
 ### Step 5 — PR title and body
@@ -466,7 +466,7 @@ Closes F-1 — feature/terraform-ecs-fargate
 - [ ] No AWS credentials in diff
 
 ## Checklist
-- [ ] Branch → development (not main/testing)
+- [ ] Branch → development (not main/staging)
 - [ ] No .tfvars files with real values in diff
 - [ ] TASK_TRACKER.md F-1 → DONE
 ```
@@ -556,7 +556,7 @@ terraform plan -var-file=environments/dev.tfvars.example
 | ✅ DO | ❌ NEVER |
 |---|---|
 | PR → `development` | PR → `main` |
-| Branch: `feature/terraform-<component>` | PR → `testing` |
+| Branch: `feature/terraform-<component>` | PR → `staging` |
 | Immutable SHA image tags | Use `latest` image tags |
 | Secrets from AWS Secrets Manager | Hardcode secrets in .tf files |
 
@@ -623,7 +623,7 @@ git push origin development
 - [ ] No AWS credentials in any .tf or .tfvars file
 - [ ] No real secrets in diff
 - [ ] Immutable SHA image tags used (no latest)
-- [ ] Branch → development (not main/testing)
+- [ ] Branch → development (not main/staging)
 - [ ] TASK_TRACKER.md task → DONE
 - [ ] Reviewers: Mahesh Kumar + Bhavesh Patel
 ```

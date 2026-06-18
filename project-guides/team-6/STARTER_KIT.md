@@ -424,7 +424,7 @@ uv run mypy app
 ✅ feature/hybrid-search     → development
 
 ❌ Never PR to main
-❌ Never PR to testing
+❌ Never PR to staging
 ```
 
 ### 🏁 One-Line Gate
@@ -742,7 +742,7 @@ uv run mypy app
 | ✅ DO | ❌ NEVER |
 |---|---|
 | PR → `development` | PR → `main` |
-| Branch: `feature/<task-slug>` | PR → `testing` |
+| Branch: `feature/<task-slug>` | PR → `staging` |
 | Table: `autorag_{id}_{version}` | Mutate existing version table |
 | RRF k=60 | Change k value without Architecture Review |
 

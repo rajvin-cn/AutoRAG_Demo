@@ -415,7 +415,7 @@ npm test
 ✅ feature/metrics-charts       → development
 
 ❌ Never PR to main
-❌ Never PR to testing
+❌ Never PR to staging
 ```
 
 ### 🏁 One-Line Gate
@@ -516,7 +516,7 @@ git push origin feature/pipeline-dashboard
 ```
 
 Go to **GitHub → Pull Requests → New Pull Request**:
-- **Base**: `development` ← **never `main` or `testing`**
+- **Base**: `development` ← **never `main` or `staging`**
 - **Compare**: `feature/pipeline-dashboard`
 
 ### Step 4 — PR title and body
@@ -542,7 +542,7 @@ Closes E-4 — feature/pipeline-dashboard
 - [ ] Mobile layout verified (375px)
 
 ## Checklist
-- [ ] Branch → development (not main/testing)
+- [ ] Branch → development (not main/staging)
 - [ ] No .env files in diff
 - [ ] No `any` types
 - [ ] TASK_TRACKER.md E-4 → DONE
@@ -676,7 +676,7 @@ npm test
 | ✅ DO | ❌ NEVER |
 |---|---|
 | PR → `development` | PR → `main` |
-| Branch: `feature/pipeline-dashboard` | PR → `testing` |
+| Branch: `feature/pipeline-dashboard` | PR → `staging` |
 | No `any` types | Hardcode `NEXT_PUBLIC_API_URL` |
 
 ### 🏁 One-Line Final Gate

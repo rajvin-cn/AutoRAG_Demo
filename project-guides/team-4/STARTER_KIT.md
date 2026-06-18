@@ -467,7 +467,7 @@ Expected: `Success: no issues found`
 ✅ feature/retry-routing       → development
 
 ❌ Never PR to main
-❌ Never PR to testing
+❌ Never PR to staging
 ```
 
 ### 🏁 One-Line Gate
@@ -564,7 +564,7 @@ git push origin feature/langgraph-runtime
 ```
 
 Go to **GitHub → Pull Requests → New Pull Request**:
-- **Base**: `development` ← **never `main` or `testing`**
+- **Base**: `development` ← **never `main` or `staging`**
 - **Compare**: `feature/langgraph-runtime`
 
 ### Step 4 — PR title and body
@@ -589,7 +589,7 @@ Closes D-7 — feature/langgraph-runtime
 - [ ] make test passes (pytest)
 
 ## Checklist
-- [ ] Branch → development (not main/testing)
+- [ ] Branch → development (not main/staging)
 - [ ] No .env files in diff
 - [ ] No secrets or PII in diff
 - [ ] TASK_TRACKER.md updated to DONE
@@ -737,7 +737,7 @@ uv run mypy app
 | ✅ DO | ❌ NEVER |
 |---|---|
 | PR → `development` | PR → `main` |
-| Branch: `feature/langgraph-runtime` | PR → `testing` |
+| Branch: `feature/langgraph-runtime` | PR → `staging` |
 | One task per branch | Inline retry loops inside nodes |
 
 ### 🏁 One-Line Final Gate
@@ -804,7 +804,7 @@ git push origin development
 - [ ] uv run ruff check app — zero errors
 - [ ] uv run pytest tests/ -q — all pass
 - [ ] uv run mypy app — no issues
-- [ ] Branch → development (not main/testing)
+- [ ] Branch → development (not main/staging)
 - [ ] No .env files or secrets in diff
 - [ ] TASK_TRACKER.md D-7 → DONE
 - [ ] All downstream teams notified

@@ -426,7 +426,7 @@ uv run mypy app
 ✅ feature/adversarial-tests → development
 
 ❌ Never PR to main
-❌ Never PR to testing
+❌ Never PR to staging
 ```
 
 ### 🏁 One-Line Gate
@@ -524,7 +524,7 @@ git push origin feature/unified-score
 ```
 
 Go to **GitHub → Pull Requests → New Pull Request**:
-- **Base**: `development` ← **never `main` or `testing`**
+- **Base**: `development` ← **never `main` or `staging`**
 - **Compare**: `feature/unified-score`
 
 ### Step 4 — PR title and body
@@ -732,7 +732,7 @@ uv run mypy app
 | ✅ DO | ❌ NEVER |
 |---|---|
 | PR → `development` | PR → `main` |
-| Branch: `feature/unified-score` | PR → `testing` |
+| Branch: `feature/unified-score` | PR → `staging` |
 | Formula weights unchanged | Modify weights without review |
 
 ### 🏁 One-Line Final Gate
