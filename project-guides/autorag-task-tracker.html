@@ -389,6 +389,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <a href="#risks">Risks</a>
     <a href="#depflow">Dependency Flow</a>
     <a href="#tasks">Full Task Tracker</a>
+    <a href="#audit">Audit Log</a>
   </div>
 </div>
 
@@ -1331,7 +1332,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   function updateScrollMargin() {
     const hdr = document.querySelector('.header');
     const h = hdr ? hdr.offsetHeight + 16 : 110;
-    document.querySelectorAll('#overview,#teams,#sprints,#risks,#tasks').forEach(el => {
+    document.querySelectorAll('#overview,#teams,#sprints,#risks,#tasks,#audit').forEach(el => {
       el.style.scrollMarginTop = h + 'px';
     });
   }
@@ -1457,7 +1458,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   });
 </script>
 
-<div style="background:#1e293b;color:#f8fafc;padding:20px 40px;font-family:'JetBrains Mono',monospace;font-size:12px;border-top:3px solid #7c3aed;margin-top:40px;">
+<div id="audit" style="background:#1e293b;color:#f8fafc;padding:20px 40px;font-family:'JetBrains Mono',monospace;font-size:12px;border-top:3px solid #7c3aed;margin-top:40px;">
   <div style="font-weight:700;font-size:14px;margin-bottom:8px;">📋 Documentation Audit Status</div>
   <div style="color:#94a3b8;">Last Audit: 18-Jun-2026</div>
   <div style="margin-top:10px;font-weight:700;color:#4ade80;">Issues Fixed:</div>
