@@ -30,9 +30,9 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **A** | Architecture & Design | A-1 to A-6 | DONE |
 | **B** | Foundation & Governance | B-1 to B-7 | DONE |
 | **C** | Platform Setup & Team Readiness | C-1 to C-9 | 100% COMPLETE (C-8, C-9a, C-9b, D-2, C-Final all DONE) |
-| **D** | Core Implementation | D-1 to D-18 | After Phase C gates clear |
+| **D** | Core Implementation | D-1 to D-29 | After Phase C gates clear |
 | **E** | Integration & Testing | E-1 to E-6+ | After Phase D complete |
-| **F** | Production Readiness & Launch | F-1 to F-10 | After Phase E complete |
+| **F** | Production Readiness & Launch | F-1 to F-9 (+ F-10 Backlog) | After Phase E complete |
 
 ### Sprint Schedule (5 Sprints across Phases D–F)
 

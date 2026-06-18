@@ -43,9 +43,9 @@
 
 ```
 C-9b  ✅ DONE — Frontend env setup
-E-2   ⏳ Query Rewriter Agent
+E-7   ⏳ Query Rewriter Agent
 E-3   ⏳ MLflow Telemetry
-E-7   ⏳ Improver Agent (with CostGuardrail + TokenGuardrail)
+E-2   ⏳ Improver Agent (with CostGuardrail + TokenGuardrail)
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -59,12 +59,12 @@ E-7   ⏳ Improver Agent (with CostGuardrail + TokenGuardrail)
 ```
 Wait for:
   - D-7  GraphState (Team 4) to merge
-  - D-15 Unified Score (Team 2) to merge (E-7 needs it)
+  - D-15 Unified Score (Team 2) to merge (E-2 needs it)
 
 Then build in order:
-  E-2  Query Rewriter Agent (start here)
+  E-7  Query Rewriter Agent (start here)
   E-3  MLflow Telemetry
-  E-7  Improver Agent (with CostGuardrail + TokenGuardrail)
+  E-2  Improver Agent (with CostGuardrail + TokenGuardrail)
 ```
 
 ### Read These Files First
@@ -84,12 +84,12 @@ Then build in order:
 autorag-server/
 ├── app/
 │   ├── graph/nodes/
-│   │   ├── query_rewriter.py   ⭐ (E-2)
-│   │   └── improver.py         ⭐ (E-7)
+│   │   ├── query_rewriter.py   ⭐ (E-7)
+│   │   └── improver.py         ⭐ (E-2)
 │   ├── services/
 │   │   ├── llm_service.py      ⭐ (cost lives here — read only)
-│   │   ├── cost_guardrail.py   ⭐ (E-7 must call this)
-│   │   └── token_guardrail.py  ⭐ (E-7 must call this)
+│   │   ├── cost_guardrail.py   ⭐ (E-2 must call this)
+│   │   └── token_guardrail.py  ⭐ (E-2 must call this)
 │   └── core/
 │       └── state.py            ⭐ (GraphState — read only)
 └── tests/
@@ -104,9 +104,9 @@ autorag-server/
 ## You OWN
 
 ```
-Agent 2 — Query Rewriter (E-2)
+Agent 2 — Query Rewriter (E-7)
 MLflow Telemetry (E-3)
-Agent 8 — Improver (E-7)
+Agent 8 — Improver (E-2)
 Notification integrations (SendGrid + WhatsApp)
 ```
 
@@ -139,7 +139,7 @@ Next.js dashboard confirmed at http://localhost:3000
 
 ---
 
-## E-2 — Query Rewriter Agent
+## E-7 — Query Rewriter Agent
 
 ### Branch
 
@@ -227,7 +227,7 @@ mlflow.log_metrics({
 
 ---
 
-## E-7 — Improver Agent
+## E-2 — Improver Agent
 
 ### Branch
 
@@ -277,8 +277,8 @@ Ingestion (retry loop back to start)
 
 | Dependency | Team | Sprint | Status |
 |---|---|---|---|
-| D-7 GraphState | Team 4 | Sprint 1 | E-2 + E-7 read state |
-| D-15 Unified Score | Team 2 | Sprint 3 | E-7 triggers when score < 0.85 |
+| D-7 GraphState | Team 4 | Sprint 1 | E-7 + E-2 read state |
+| D-15 Unified Score | Team 2 | Sprint 3 | E-2 triggers when score < 0.85 |
 | D-13 Hybrid Search | Team 6 | Sprint 3 | Full pipeline before Query Rewriter test |
 
 [↑ Back to top](#-table-of-contents)
@@ -295,7 +295,7 @@ Ingestion (retry loop back to start)
    User Query                       Retry Loop
         │                                 │
    Query Rewriter ⭐              Improver ⭐
-   (Team 3 E-2)                  (Team 3 E-7)
+   (Team 3 E-7)                  (Team 3 E-2)
         │                                 │
    Rewritten Query              Variant Config
         │                                 │
@@ -424,7 +424,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ✓ Rule 86 followed (cost fields in execution_trace)
 ✓ GraphState not modified outside owned fields
 ✓ PII masked before every LLM call
-✓ CostGuardrail + TokenGuardrail called in E-7
+✓ CostGuardrail + TokenGuardrail called in E-2
 ✓ PR merged into development
 ✓ TASK_TRACKER.md updated to DONE
 ```
@@ -439,7 +439,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ❌ Computing cost inside agent node (cost_usd = prompt_tokens * rate)
 ❌ Using trace_id instead of x_trace_id
 ❌ Skipping mask_pii() before LLM call
-❌ Forgetting to call CostGuardrail in E-7
+❌ Forgetting to call CostGuardrail in E-2
 ❌ Hardcoding MLFLOW_TRACKING_URI or budget values
 ❌ PR to main branch
 ```
@@ -467,7 +467,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 
 ---
 
-## E-2 — Query Rewriter Agent
+## E-7 — Query Rewriter Agent
 
 ### Step 1 — Create branch from `development`
 
@@ -483,7 +483,7 @@ git checkout -b feature/query-rewriter-agent
 git add autorag-server/app/graph/nodes/query_rewriter.py \
         autorag-server/tests/
 
-git commit -m "feat(agent): E-2 Query Rewriter agent node
+git commit -m "feat(agent): E-7 Query Rewriter agent node
 
 - Async def query_rewriter_node(state: GraphState) -> GraphState
 - mask_pii() before every LLM call
@@ -503,7 +503,7 @@ git push origin feature/query-rewriter-agent
 
 **Base**: `development` | **Compare**: `feature/query-rewriter-agent`
 
-**Title**: `feat(agent): E-2 Query Rewriter agent node`
+**Title**: `feat(agent): E-7 Query Rewriter agent node`
 
 **Body**:
 ```
@@ -513,7 +513,7 @@ git push origin feature/query-rewriter-agent
 - x_trace_id propagated, execution_trace updated (Rule 86)
 
 ## Task
-Closes E-2 — feature/query-rewriter-agent
+Closes E-7 — feature/query-rewriter-agent
 
 ## Testing
 - [ ] Unit test: rewritten_query differs from raw_query
@@ -526,7 +526,7 @@ Closes E-2 — feature/query-rewriter-agent
 - [ ] LLMService used (not raw Gemini API)
 - [ ] Branch → development
 - [ ] No secrets in diff
-- [ ] TASK_TRACKER.md E-2 → DONE
+- [ ] TASK_TRACKER.md E-7 → DONE
 ```
 
 ### Step 5 — Reviewers
@@ -539,7 +539,7 @@ Assign **Vansh**, tag **Mahesh Kumar** (node pattern compliance).
 git checkout development && git pull origin development
 ```
 
-Update TASK_TRACKER.md E-2 → DONE.
+Update TASK_TRACKER.md E-7 → DONE.
 
 ---
 
@@ -601,7 +601,7 @@ Closes E-3 — feature/mlflow-telemetry
 
 ---
 
-## E-7 — Improver Agent
+## E-2 — Improver Agent
 
 ### Step 1 — Create branch
 
@@ -616,7 +616,7 @@ git checkout -b feature/improver-agent
 git add autorag-server/app/graph/nodes/improver.py \
         autorag-server/tests/
 
-git commit -m "feat(agent): E-7 Improver agent with cost+token guardrails
+git commit -m "feat(agent): E-2 Improver agent with cost+token guardrails
 
 - improver_node reads failure_type from GraphState (Diagnoser output)
 - TokenGuardrail.check() called before expanding context/chunk size
@@ -632,7 +632,7 @@ git commit -m "feat(agent): E-7 Improver agent with cost+token guardrails
 git push origin feature/improver-agent
 ```
 
-**Title**: `feat(agent): E-7 Improver agent with cost+token guardrails`
+**Title**: `feat(agent): E-2 Improver agent with cost+token guardrails`
 
 **Body**:
 ```
@@ -643,7 +643,7 @@ git push origin feature/improver-agent
 - Budget from env vars
 
 ## Task
-Closes E-7 — feature/improver-agent
+Closes E-2 — feature/improver-agent
 
 ## Testing
 - [ ] CostGuardrail.check() called — verified in test
@@ -655,7 +655,7 @@ Closes E-7 — feature/improver-agent
 ## Checklist
 - [ ] Branch → development
 - [ ] No secrets in diff
-- [ ] TASK_TRACKER.md E-7 → DONE
+- [ ] TASK_TRACKER.md E-2 → DONE
 - [ ] Teams 2, 4 notified: improver loop wired
 ```
 
@@ -720,17 +720,17 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 After each task merges into `development`:
 
 1. Open [`.claude/TASK_TRACKER.md`](../../.claude/TASK_TRACKER.md)
-2. Find the row for `E-2`, `E-3`, or `E-7`
+2. Find the row for `E-7`, `E-3`, or `E-2`
 3. Change status from `PENDING` → `DONE`
 4. Commit:
 
 ```bash
 git add .claude/TASK_TRACKER.md
-git commit -m "docs(tracker): update E-2 status to DONE"
+git commit -m "docs(tracker): update E-7 status to DONE"
 git push origin development
 ```
 
-5. Post in team channel: "E-2 DONE ✅ — Query Rewriter live"
+5. Post in team channel: "E-7 DONE ✅ — Query Rewriter live"
 
 [↑ Back to top](#-table-of-contents)
 
@@ -760,7 +760,7 @@ git push origin development
 
 > Copy into your PR description. Tick before clicking "Create PR".
 
-### E-2 — Query Rewriter Agent
+### E-7 — Query Rewriter Agent
 
 ```
 - [ ] query_rewriter_node in app/graph/nodes/query_rewriter.py
@@ -777,14 +777,15 @@ git push origin development
 - [ ] uv run mypy app — no issues
 - [ ] Branch → development
 - [ ] No secrets in diff
-- [ ] TASK_TRACKER.md E-2 → DONE
+- [ ] TASK_TRACKER.md E-7 → DONE
 ```
 
 ### E-3 — MLflow Telemetry
 
 ```
 - [ ] MLflow experiment created per pipeline run
-- [ ] Metrics logged: unified_score, cost_per_query_usd, latency_p95_ms, total_tokens, llm_provider_used
+- [ ] 4 metrics logged: unified_score, cost_per_query_usd, latency_p95_ms, total_tokens
+- [ ] 1 param logged: llm_provider (mlflow.log_param — not log_metric)
 - [ ] MLFLOW_TRACKING_URI from env var (not hardcoded)
 - [ ] No raw query text or PII in metric labels
 - [ ] uv run ruff check app — zero errors
@@ -794,7 +795,7 @@ git push origin development
 - [ ] TASK_TRACKER.md E-3 → DONE
 ```
 
-### E-7 — Improver Agent
+### E-2 — Improver Agent
 
 ```
 - [ ] improver_node in app/graph/nodes/improver.py
@@ -812,7 +813,7 @@ git push origin development
 - [ ] uv run mypy app — no issues
 - [ ] Branch → development
 - [ ] No secrets in diff
-- [ ] TASK_TRACKER.md E-7 → DONE
+- [ ] TASK_TRACKER.md E-2 → DONE
 - [ ] Teams 2, 4 notified: improver loop ready
 ```
 
