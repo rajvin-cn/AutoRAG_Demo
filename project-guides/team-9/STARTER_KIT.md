@@ -46,9 +46,15 @@ Phase B  ✅ Complete
 Phase C  ✅ Complete
 Phase D  ⏳ Monitoring — Sprint 1–3 runs without Team 9 coding
 Phase E  🔜 Sprint 4 — Team 9 Main Work
-  E-4   🔜 Pipeline Dashboard
-  E-5   🔜 Configurator Wizard
-  E-6   🔜 Metrics Charts
+  E-4   🔜 Next.js Dashboard shell (pipelines, metrics, HITL)
+  E-5   🔜 Configurator Wizard (6-step UI)
+  E-6   🔜 Real-time agent progress charts
+  E-9   🔜 Authentication UI (Login / Signup / Forgot Password)
+  E-10  🔜 Retrieval page UI
+  E-11  🔜 Evaluation page UI (Unified Score + RAGAS + hallucination)
+  E-12  🔜 Deployment page UI (Blue/Green + Promote/Rollback)
+  E-13  🔜 Audit Logs UI
+  E-14  🔜 Settings UI (Profile / Org / Theme / Notifications / API Keys / Members)
 Phase F  ⏳ Future
 ```
 
@@ -282,7 +288,294 @@ GET /api/v1/eval/runs?pipeline_id=<id>
 ✓ npm run typecheck passes
 ```
 
+---
+
+## E-9 — Authentication UI
+
+### Branch
+
+```
+feature/team-9-auth-ui
+```
+
+### Objective
+
+Build Login, Signup, and Forgot Password pages using Supabase Auth (email/password only). Social Login (OAuth) is explicitly **out of scope for Sprint 4** — backlog post-launch.
+
+### Pages
+
+```
+app/(auth)/login/page.tsx           → Email + password + Remember Me
+app/(auth)/signup/page.tsx          → Name, Email, Password, Org, Role
+app/(auth)/forgot-password/page.tsx → Email → Send Reset Link
+components/auth/*
+```
+
+### Acceptance Criteria
+
+```
+✓ Login page at /(auth)/login
+✓ Supabase Auth email/password flow wired
+✓ Error states: wrong password, account not found, expired link
+✓ Forgot password sends reset email via Supabase
+✓ Redirect to /dashboard on success
+✓ No Social Login buttons (backlog)
+✓ TypeScript: no `any` types
+✓ Dark mode supported
+✓ Mobile-first responsive
+```
+
+---
+
+## E-10 — Retrieval Page UI
+
+### Branch
+
+```
+feature/team-9-retrieval-ui
+```
+
+### Objective
+
+Build the Retrieval page showing the 4-stage retrieval pipeline for a given query: original query → rewritten query → retrieved chunks with scores → latency.
+
+### Component Pattern
+
+```
+app/retrieve/page.tsx
+  └── RetrievalPanel
+        ├── QueryInput
+        ├── RewrittenQueryDisplay
+        ├── ChunkList (with similarity scores)
+        └── LatencyBadge
+```
+
+### Acceptance Criteria
+
+```
+✓ Retrieval page at /retrieve
+✓ Query input triggers GET /api/v1/retrieve
+✓ Shows original + rewritten query side by side
+✓ Chunks listed with source_uri, score, chunk_strategy
+✓ Latency displayed per retrieval stage
+✓ TypeScript: no `any` types
+✓ Dark mode supported
+```
+
+---
+
+## E-11 — Evaluation Page UI
+
+### Branch
+
+```
+feature/team-9-evaluation-ui
+```
+
+### Objective
+
+Build the Evaluation page showing Unified Score gauge, all RAGAS metrics, hallucination score, and evaluation history trend. Depends on D-15 (Unified Score) AND D-16 (RAGAS) both being complete.
+
+### Component Pattern
+
+```
+app/evaluation/page.tsx
+  └── EvaluationDashboard
+        ├── UnifiedScoreGauge    (radial gauge — green ≥0.85 / amber 0.70–0.84 / red <0.70)
+        ├── RAGASMetrics         (Faithfulness, Answer Relevance, Context Recall, Context Precision)
+        ├── HallucinationScore   (pass/fail + confidence)
+        └── EvalHistoryChart     (line chart over runs)
+```
+
+### Acceptance Criteria
+
+```
+✓ Evaluation page at /evaluation
+✓ Unified Score gauge colour-coded to deployment gate thresholds
+✓ Faithfulness < 0.5 shown as hard block (red critical badge)
+✓ All 4 RAGAS metrics visible per run
+✓ Hallucination score shown with pass/fail indicator
+✓ TypeScript: no `any` types
+✓ Dark mode supported
+```
+
+---
+
+## E-12 — Deployment Page UI
+
+### Branch
+
+```
+feature/team-9-deployment-ui
+```
+
+### Objective
+
+Build the Deployment page with Blue/Green traffic split visualisation and Promote/Rollback/Pause/Stop controls. Wires to the Deployer agent API.
+
+### Component Pattern
+
+```
+app/deploy/page.tsx
+  └── DeploymentPanel
+        ├── BlueGreenBar       (dual progress bars showing traffic %)
+        ├── TrafficSplitControl (80/20 → 100/0 slider)
+        ├── DeployActionButtons (Promote, Rollback, Pause, Stop)
+        └── DeploymentHistory
+```
+
+### Acceptance Criteria
+
+```
+✓ Deployment page at /deploy
+✓ Blue/Green bars show live traffic split
+✓ Promote triggers POST /api/v1/deploy/promote
+✓ Rollback triggers POST /api/v1/deploy/rollback
+✓ Confirmation dialog before Rollback/Stop
+✓ TypeScript: no `any` types
+✓ Dark mode supported
+```
+
+---
+
+## E-13 — Audit Logs UI
+
+### Branch
+
+```
+feature/team-9-audit-logs-ui
+```
+
+### Objective
+
+Build the Audit Logs page — a filterable, paginated table of all audit events with CSV export.
+
+### Component Pattern
+
+```
+app/audit/page.tsx
+  └── AuditLogsTable
+        ├── FilterBar      (User, Event, Severity, Date range, Pipeline)
+        ├── LogsTable      (Timestamp, User, Pipeline, Event, Status, Trace ID)
+        ├── Pagination
+        └── ExportCSVButton
+```
+
+### Acceptance Criteria
+
+```
+✓ Audit logs page at /audit
+✓ Table fetches GET /api/v1/audit-logs with filter params
+✓ Trace ID is monospace (JetBrains Mono) and copyable
+✓ CSV export downloads filtered results
+✓ Pagination: 25 rows per page
+✓ TypeScript: no `any` types
+✓ Dark mode supported
+```
+
+---
+
+## E-14 — Settings UI
+
+### Branch
+
+```
+feature/team-9-settings-ui
+```
+
+### Objective
+
+Build the Settings pages for Profile, Organisation, Theme, Notifications, API Keys, and Members. **Billing is explicitly excluded** — backlog post-launch.
+
+### Pages
+
+```
+app/settings/
+  ├── profile/page.tsx
+  ├── organization/page.tsx
+  ├── theme/page.tsx
+  ├── notifications/page.tsx
+  ├── api-keys/page.tsx
+  └── members/page.tsx
+```
+
+### Acceptance Criteria
+
+```
+✓ Settings nav at /settings with 6 sub-pages (NO Billing page)
+✓ API Keys page: show masked key + copy + revoke
+✓ Theme toggle: dark/light (persisted to localStorage)
+✓ Members list with role badges
+✓ TypeScript: no `any` types
+✓ Dark mode supported
+```
+
 [↑ Back to top](#-table-of-contents)
+
+---
+
+## ⚠️ Governance Notes for All E-9 to E-14 Tasks
+
+### 1. Branch Naming (MANDATORY)
+
+All branches MUST follow `feature/team-9-*` convention:
+
+```
+✅ feature/team-9-auth-ui
+✅ feature/team-9-retrieval-ui
+❌ feature/auth-ui           ← rejected at PR review
+❌ feature/login-page        ← rejected at PR review
+```
+
+### 2. Accent Color Standard (Rule 25)
+
+Use `#7C3AED` (Rule 25 SOT) as the accent purple — NOT `#6D4AFF`.
+
+```css
+/* ✅ Correct */
+--color-accent: #7C3AED;
+
+/* ❌ Wrong — do not use */
+--color-accent: #6D4AFF;
+```
+
+### 3. Definition of Done (Corrected)
+
+Storybook is NOT in the approved stack. Use these instead:
+
+```
+✓ Vitest unit tests       (replaces Storybook stories)
+✓ Playwright E2E tests    (critical user flows)
+✓ npm run typecheck       (zero TS errors)
+✓ make lint               (zero ESLint errors)
+✓ Lighthouse > 90         (all 4 metrics)
+✓ prefers-reduced-motion  (required on ALL CSS animations/transitions)
+✓ Mobile responsive       (375px breakpoint minimum)
+✓ Dark mode               (default — no light-only components)
+```
+
+### 4. Animations Safety Rule
+
+Every CSS animation and transition MUST respect `prefers-reduced-motion`:
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+```
+
+Failure to include this will block Lighthouse accessibility score and cause PR rejection.
+
+### 5. Backlog (Do NOT implement in Sprint 4)
+
+```
+❌ Social Login (Google / Microsoft / GitHub OAuth)
+❌ Billing page
+❌ VS Code Extension (F-10)
+```
 
 ---
 
@@ -291,9 +584,11 @@ GET /api/v1/eval/runs?pipeline_id=<id>
 | Dependency | Team | Sprint | Status |
 |---|---|---|---|
 | D-1 FastAPI Shell | Team 10 | Sprint 1 | ✅ DONE — API running |
-| D-15 Unified Score | Team 2 | Sprint 3 | E-4 reads unified_score |
-| D-16 RAGAS | Team 2 | Sprint 3 | E-6 displays RAGAS metrics |
-| D-18 Deploy Gate | Team 10 | Sprint 3 | E-5 Step 6 calls deploy |
+| D-4 Audit Log model | Team 2 | Sprint 3 | E-13 reads audit_log table |
+| D-13 Retrieval service | Team 7 | Sprint 3 | E-10 calls retrieval API |
+| D-15 Unified Score | Team 2 | Sprint 3 | E-4, E-11 read unified_score |
+| D-16 RAGAS | Team 2 | Sprint 3 | E-6, E-11 display RAGAS metrics |
+| D-18 Deploy Gate | Team 10 | Sprint 3 | E-5 Step 6, E-12 call deploy API |
 
 [↑ Back to top](#-table-of-contents)
 

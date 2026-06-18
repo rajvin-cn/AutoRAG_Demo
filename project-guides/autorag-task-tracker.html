@@ -1109,7 +1109,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="phase-header" onclick="tog('pe')">
       <div class="phase-pill pill-amber">E</div>
       <div class="phase-title"><h3>Phase E — Integration &amp; Testing</h3><p>Diagnoser, Improver, MLflow, Dashboard, Configurator</p></div>
-      <div class="phase-meta"><span class="badge badge-pending">QUEUED</span><span style="font-size:11px;color:#334155;font-weight:600">0 / 8</span><span class="phase-toggle">▼</span></div>
+      <div class="phase-meta"><span class="badge badge-pending">QUEUED</span><span style="font-size:11px;color:#334155;font-weight:600">0 / 14</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
       <div class="phase-note">Starts after D-3 + D-7 stable. Dashboard (E-4–E-6) starts after D-15 + D-7.</div>
@@ -1122,6 +1122,12 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td class="t-id">E-6</td><td class="t-name">Real-time agent progress charts</td><td class="t-branch">feature/realtime-charts</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">E-7</td><td class="t-name">Query Rewriter agent (LLM-based query reformulation)</td><td class="t-branch">feature/query-rewriter-agent</td><td class="t-lead">Vansh</td><td class="t-team">Team 3</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">E-8</td><td class="t-name">Context Compressor agent (token-budget context reduction)</td><td class="t-branch">feature/compressor-agent</td><td class="t-lead">Sohail Sheikh</td><td class="t-team">Team 6</td><td><div class="deps"><span class="dep-tag">D-7</span><span class="dep-tag">D-10</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">E-9</td><td class="t-name">Authentication UI (Login / Signup / Forgot Password — email/password only)</td><td class="t-branch">feature/team-9-auth-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">E-10</td><td class="t-name">Retrieval page UI (query → rewrite → chunks + scores)</td><td class="t-branch">feature/team-9-retrieval-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-13</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">E-11</td><td class="t-name">Evaluation page UI (Unified Score gauge + RAGAS + hallucination)</td><td class="t-branch">feature/team-9-evaluation-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-15</span><span class="dep-tag">D-16</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">E-12</td><td class="t-name">Deployment page UI (Blue/Green traffic split + Promote/Rollback)</td><td class="t-branch">feature/team-9-deployment-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-18</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">E-13</td><td class="t-name">Audit Logs UI (table + filters + CSV export + pagination)</td><td class="t-branch">feature/team-9-audit-logs-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-4</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">E-14</td><td class="t-name">Settings UI (Profile / Org / Theme / Notifications / API Keys / Members)</td><td class="t-branch">feature/team-9-settings-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
       </tbody></table>
     </div>
   </div>
@@ -1275,6 +1281,12 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     'D-27': ['infra/modules/alb/main.tf'],
     'D-28': ['infra/modules/vpc/variables.tf'],
     'D-29': ['infra/bootstrap/outputs.tf'],
+    'E-9':  ['autorag-client/app/(auth)/login/page.tsx', 'autorag-client/components/auth/'],
+    'E-10': ['autorag-client/app/retrieve/page.tsx', 'autorag-client/components/retrieval/'],
+    'E-11': ['autorag-client/app/evaluation/page.tsx', 'autorag-client/components/evaluation/'],
+    'E-12': ['autorag-client/app/deploy/page.tsx', 'autorag-client/components/deployment/'],
+    'E-13': ['autorag-client/app/audit/page.tsx', 'autorag-client/components/audit/'],
+    'E-14': ['autorag-client/app/settings/page.tsx', 'autorag-client/components/settings/'],
   };
 
   document.addEventListener('DOMContentLoaded', () => {
