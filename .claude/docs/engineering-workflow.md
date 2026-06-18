@@ -17,17 +17,17 @@ feature/team-N-description   ← your working branch (always branch from develop
          │
     development              ← integration branch (all PRs target here)
          │
-      testing                ← QA / staging validation (Tech Leads promote here)
+      staging                ← QA / staging validation (Tech Leads promote here)
          │
        main                  ← production only (Tech Leads merge here after ECS gate)
 ```
 
 ### Rules
 
-1. Never push directly to `development`, `testing`, or `main`
-2. Always branch from `development` — never from `main` or `testing`
+1. Never push directly to `development`, `staging`, or `main`
+2. Always branch from `development` — never from `main` or `staging`
 3. Every PR must target `development` as the base branch
-4. Only Mahesh Kumar / Bhavesh Patel merge `testing` → `main`
+4. Only Mahesh Kumar / Bhavesh Patel merge `staging` → `main`
 
 ### Branch Naming Convention
 
@@ -109,7 +109,7 @@ feature/* ──► development (daily PRs)
                    │
               Code freeze
                    │
-              testing (Tech Lead promotes after all Phase exit gates pass)
+              staging (Tech Lead promotes after all Phase exit gates pass)
                    │
               QA validation + smoke tests
                    │
@@ -118,7 +118,7 @@ feature/* ──► development (daily PRs)
               AutoRAG vX.Y.Z tag created
 ```
 
-### Phase Exit Gates Required Before `testing` Promotion
+### Phase Exit Gates Required Before `staging` Promotion
 
 | Phase            | Gate                                                                  |
 | ---------------- | --------------------------------------------------------------------- |

@@ -47,7 +47,7 @@ All relational data, vector data, and file storage are consolidated in **Supabas
 | Supabase Service      | Replaces         | Purpose                                            |
 | --------------------- | ---------------- | -------------------------------------------------- |
 | **Supabase PostgreSQL** | AWS RDS PostgreSQL 15 | Operational system of record, pipeline configs, audit log |
-| **Supabase Vector**   | Supabase Vector (pgvector)           | pgvector — per-pipeline table `autorag_{pipeline_id}_{version}` |
+| **Supabase Vector**   | Qdrant                               | pgvector — per-pipeline table `autorag_{pipeline_id}_{version}` |
 | **Supabase Storage**  | Amazon S3        | Raw document ingestion + pipeline snapshots        |
 
 ### Supabase Vector Table Naming
@@ -64,7 +64,7 @@ This naming is **frozen** — do not change without architect approval.
 
 ### Custom PII Detection & Masking Functions
 
-- **Replaces**: Custom PII Detection & Masking Functions
+- **Replaces**: Presidio (third-party PII detection library)
 - **Execution**: Runs at the ingestion boundary before any document reaches the LLM or Supabase Vector
 - **Scan Targets**: SSN, Credit Cards, API Keys, Private Emails, Password hashes, phone numbers
 - **Failover**: If the custom PII function errors, ingestion fails-safe — stops processing and logs an alert

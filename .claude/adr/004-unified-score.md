@@ -19,7 +19,7 @@ Threshold: **>= 0.85** for automatic promotion. Below 0.70 = hard block.
 - Quality (Answer Relevancy) carries the highest weight (0.35) because user-perceived quality is the primary product metric
 - Recall and Faithfulness share equal weight (0.25 each) — retrieval coverage and factual grounding are equally critical for a RAG system
 - Latency and Cost are penalized but at lower weights (0.10 / 0.05) — they are important but secondary to quality
-- A single composite score makes the deployment decision auditable, automatable, and consistent across all 29 team members
+- A single composite score makes the deployment decision auditable, automatable, and consistent across all 28 team members
 - The 0.70–0.84 HITL band provides a human override window without eliminating automation
 
 ## Consequences

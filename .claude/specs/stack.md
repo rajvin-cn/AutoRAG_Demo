@@ -30,7 +30,7 @@ This document defines the **authoritative tech stack, library versions, and codi
 | **Backend Framework**      | FastAPI                             | `^0.100.0`      | High-performance, typed REST APIs     |
 | **Agent Orchestrator**     | LangGraph                           | `^0.1.0`        | State-machine node orchestration      |
 | **Async Worker**           | LangGraph Workers + Redis           | latest          | Background task queue via Redis       |
-| **Frontend Framework**     | Next.js + Tailwind CSS              | `14.2.3`        | App Router-based visualization UI     |
+| **Frontend Framework**     | Next.js + Tailwind CSS              | `^16.0.0`       | App Router-based visualization UI     |
 | **Relational DB**          | Supabase PostgreSQL                 | managed         | Operational system of record          |
 | **Vector DB**              | Supabase Vector (pgvector)          | managed         | Per-pipeline table isolation          |
 | **Object Storage**         | Supabase Storage                    | managed         | Document ingestion + snapshots        |
@@ -69,7 +69,7 @@ PROJECT-6-AutoRAG-Architect/
 
 ## 3. Python Standards & Tooling
 
-To ensure elite code quality across all **29 contributors**, the python backend enforces strict linting and formatting gates:
+To ensure elite code quality across all **28 contributors**, the python backend enforces strict linting and formatting gates:
 
 ### Automated Formatters
 
