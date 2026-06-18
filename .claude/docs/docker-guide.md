@@ -232,7 +232,7 @@ This table shows exactly what runs where and what configuration controls it.
 
 | | **Local** | **Dev** | **Staging** | **Production** |
 |---|---|---|---|---|
-| **Who runs it** | Every developer on their laptop | Automated CI on `development` branch | Automated CI on `testing` branch | Automated CI on `main` branch |
+| **Who runs it** | Every developer on their laptop | Automated CI on `development` branch | Automated CI on `staging` branch | Automated CI on `main` branch |
 | **Database** | Docker PostgreSQL | Supabase PostgreSQL (dev) | Supabase PostgreSQL (staging) | Supabase PostgreSQL (prod) |
 | **Vector DB** | Supabase cloud (dev tier) | Supabase cloud (dev tier) | Supabase cloud (staging) | Supabase cloud (prod) |
 | **Backend runs on** | Docker container (your laptop) | AWS ECS Fargate | AWS ECS Fargate | AWS ECS Fargate |
