@@ -121,16 +121,16 @@ Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
 | API Service | FastAPI (Python 3.11) | 14 endpoints; auth; dispatch to LangGraph | 3–10 ECS tasks (auto-scaling) |
 | LangGraph Engine | LangGraph + Celery | 9-node state machine; conditional edges; checkpoints | Within Celery worker |
 | Celery Workers | Celery 5 + Redis 7 | Async LangGraph node execution | 5–20 ECS tasks (queue depth scaling) |
-| Query Rewriter | Python + Gemini Haiku | Rewrite ambiguous queries | LangGraph node — <50ms |
+| Query Rewriter | Python + Gemini Flash 3.5 | Rewrite ambiguous queries | LangGraph node — <50ms |
 | Ingestion Agent | Python + pypdf | Load + classify + chunk (3 strategies) + PII scan | Celery — 4 concurrent |
 | Builder Agent | Python + Gemini + Supabase Vector | Embed + index; hybrid retrieval + reranker + HyDE | Celery — 2 concurrent |
-| Context Compressor | Python + Gemini Haiku | Compress retrieved context before LLM | LangGraph node — <100ms |
+| Context Compressor | Python + Gemini Flash 3.5 | Compress retrieved context before LLM | LangGraph node — <100ms |
 | Evaluator Agent | Python + RAGAS | 3-layer eval: Unified Score + RAGAS + Adversarial | Celery — parallel layers |
 | Observer Agent | Python + PostgreSQL | Score trends; alerts; cost vs quality | Celery beat + on-demand |
 | Diagnoser Agent | Python + LLM | 5-type classification + RAGAS signal interpretation | Celery — 4 concurrent |
 | Improver Agent | Python + Celery | 3–5 variants; approval gate | Celery — 1 concurrent (expensive) |
 | Deployer Agent | Python + AWS ECS | ECS task definition update; health check; rollback | Celery — 1 concurrent (serial) |
-| Dashboard | Next.js 14 + Tailwind | 20-screen UI; real-time score cards | 3–8 ECS tasks; CloudFront |
+| Dashboard | Next.js 16 + Tailwind | 20-screen UI; real-time score cards | 3–8 ECS tasks; CloudFront |
 | Supabase | PostgreSQL 15 | 9 core tables; audit_log; LangGraph checkpoints | Multi-AZ managed service |
 | Supabase Vector | pgvector (HNSW) | Vector similarity search; 1 table per pipeline version | Managed within PostgreSQL |
 | Supabase Storage | Cloud Object Store | Raw docs + chunks + ML artifacts | Unlimited scale; managed |
@@ -294,7 +294,7 @@ Try: Gemini 3.5 (last resort)
 ```
 
 **Cost Optimization:**
-- Haiku models for fast tasks (Query Rewriter, Context Compressor, adversarial Q&A)
+- Gemini Flash 3.5 for fast tasks (Query Rewriter, Context Compressor, adversarial Q&A)
 - Flash models for quality tasks (generation, evaluation)
 - Cohere Rerank v3 for retrieval (cross-encoder)
 
@@ -475,7 +475,7 @@ If all fail: escalate error
 | --- | --- | --- |
 | **Backend** | Python 3.11 + FastAPI + Uvicorn | Async-first, type-safe, production-grade |
 | **Orchestration** | LangGraph + Celery + Redis | Explicit state machine; async coordination |
-| **Frontend** | Next.js 14 + TypeScript + Tailwind | App Router; component-driven; dark mode |
+| **Frontend** | Next.js 16 + TypeScript + Tailwind | App Router; component-driven; dark mode |
 | **Database** | Supabase PostgreSQL 15 | Managed; UUID v7 PKs; audit log support |
 | **Vectors** | Supabase Vector (pgvector) | HNSW indexing; 768-dim Gemini embeddings |
 | **File Storage** | Supabase Storage | Managed; unified with DB |

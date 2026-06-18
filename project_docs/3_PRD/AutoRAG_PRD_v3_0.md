@@ -162,7 +162,7 @@ AutoRAG v3.0 is the only platform offering a complete closed-loop cycle: Build �
 | Persona | Role & Context | Primary Pain | How AutoRAG v3.0 Helps |
 | --- | --- | --- | --- |
 | Neha Sharma — ML Engineer | Series B Fintech — builds compliance knowledge assistant | 3 days per iteration; no objective quality metric | Unified Score on every run; Diagnoser tells her which failure type; Observer alerts before users notice |
-| Priya Iyer — Enterprise Lead | Healthcare SaaS — 400 doctors use the system | Needs every change formally reviewed; audit trail; guaranteed rollback | Mandatory Gate approval mode; 11-event audit_log; one-click rollback on ECS Fargate |
+| Priya Iyer — Enterprise Lead | Healthcare SaaS — 400 doctors use the system | Needs every change formally reviewed; audit trail; guaranteed rollback | Mandatory Gate approval mode; 12-event audit_log; one-click rollback on ECS Fargate |
 | Rohan Mehta — Data Scientist | Research org — benchmarks embedding models and chunking | No labeling budget; spreadsheet tracker breaks down at scale | Synthetic Q&A eliminates labeling; Experiment Tracker with MLflow; side-by-side score comparison |
 | Siddharth Rao — Indie Developer | Solo SaaS founder — legal document assistant | Needs working endpoint fast; no Kubernetes knowledge | docker compose up in dev; 6-question Configurator; ECS Fargate for production; Observer monitors after launch |
 
@@ -471,7 +471,7 @@ Each component is normalized 0–1. The total score ranges 0–1. Score ≥ 0.85
 **Prompt injection defence** — delimited blocks + JSON schema validation on all LLM outputs.
 
 
-## 12.2  Audit Log — 11 Event Types
+## 12.2  Audit Log — 12 Event Types
 
 | Event Type | Trigger | Key Fields |
 | --- | --- | --- |
@@ -486,6 +486,7 @@ Each component is normalized 0–1. The total score ranges 0–1. Score ≥ 0.85
 | agent.fallback_triggered | Provider failover | agent_name, run_id, failed_provider, fallback_provider |
 | agent.retry_succeeded | Retry recovered successfully | agent_name, run_id, attempt_num, provider_used, latency_ms |
 | agent.circuit_open | Circuit breaker opened | agent_name, provider, consecutive_failures, opened_at |
+| cost.limit_exceeded | Cost guardrail breach (Rule 86) | agent_name, cost_usd, budget_type, x_trace_id |
 
 
 # 13   Monitoring, Observability & LLMOps
