@@ -343,8 +343,8 @@ uv sync --all-groups
 # D-5: install parsing libraries
 uv add pypdf python-docx
 
-# D-6: optional PII library (or use regex patterns)
-uv add presidio-analyzer presidio-anonymizer
+# D-6: PII detection uses custom regex/pattern functions — no external library needed
+# See: autorag-server/app/services/pii_masking.py (Custom PII Detection & Masking Functions)
 
 docker compose up -d
 uv run uvicorn app.main:app --reload

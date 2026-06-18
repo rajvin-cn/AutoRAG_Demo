@@ -82,7 +82,7 @@ While waiting:
 .claude/docs/API_SPEC.md
 .claude/rules/20-frontend-nextjs.md
 .claude/rules/25-frontend-ui-design.md
-.claude/specs/autorag-client.md
+.claude/specs/frontend.md
 autorag-client/.env.example
 ```
 
@@ -1013,7 +1013,7 @@ git push origin development
 | Frontend architecture rules | [`.claude/rules/20-frontend-nextjs.md`](../../.claude/rules/20-frontend-nextjs.md) |
 | UI design system (colors, dark mode) | [`.claude/rules/25-frontend-ui-design.md`](../../.claude/rules/25-frontend-ui-design.md) |
 | API contract + response format | [`.claude/rules/35-api-contracts.md`](../../.claude/rules/35-api-contracts.md) |
-| Frontend spec (autorag-client) | [`.claude/specs/autorag-client.md`](../../.claude/specs/autorag-client.md) |
+| Frontend spec | [`.claude/specs/frontend.md`](../../.claude/specs/frontend.md) |
 | Architecture overview | [`.claude/docs/ARCHITECTURE.md`](../../.claude/docs/ARCHITECTURE.md) |
 | Unified Score formula | [`.claude/rules/evaluator-standards.md`](../../.claude/rules/evaluator-standards.md) |
 | Team blocker | Saurabh Kumar (lead) |

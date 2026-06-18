@@ -561,7 +561,7 @@ git checkout -b feature/langgraph-runtime
 git add autorag-server/app/core/state.py autorag-server/app/core/workflow.py autorag-server/tests/
 git commit -m "feat(orchestration): D-7 LangGraph runtime + GraphState schema
 
-- GraphState TypedDict with 20 fields in app/core/state.py
+- GraphState TypedDict with 27 fields in app/core/state.py
 - build_autorag_graph() wires all 9 nodes in app/core/workflow.py
 - Backward-compat shim in app/graph/state.py
 - initial_state() factory function

@@ -837,7 +837,7 @@ git push origin development
 - [ ] context_recall → recall input to Unified Score
 - [ ] answer_relevancy → quality input to Unified Score
 - [ ] MLflow run opened per evaluation call
-- [ ] 7 MLflow metrics logged: unified_score, cost_per_query_usd, latency_p95_ms, total_tokens, llm_provider_used, faithfulness, context_recall
+- [ ] 12 MLflow metrics + 1 param logged per Rule 86: unified_score, cost_per_query_usd, latency_p95_ms, total_tokens, faithfulness, context_recall, mrr, ndcg, recall_at_5, recall_at_10, search_latency_ms (metrics) + mlflow.log_param("llm_provider", provider)
 - [ ] No raw query text in MLflow (PII)
 - [ ] Integration test: 3 Q&A pairs → 4 metrics returned
 - [ ] uv run ruff check app — zero errors

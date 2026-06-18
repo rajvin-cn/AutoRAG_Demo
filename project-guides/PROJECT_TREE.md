@@ -497,7 +497,7 @@ Governance, rules, specifications, and architectural decisions for the entire pr
 |   |-- api-design.md                  <- All 14 REST endpoints, request/response
 |   |-- deployment.md                  <- ECS Blue/Green process, rollback triggers
 |   |-- integrations.md                <- SendGrid, WhatsApp, MLflow setup
-|   |-- autorag-client.md              <- Frontend app component map
+|   |-- frontend.md                    <- Frontend app component map
 |   |
 |   `-- agents/                        <- 9-agent interface contracts (one file per agent)
 |       |-- 01-ingestion.md
@@ -778,7 +778,7 @@ vscode-extension/                     <- VS Code IDE extension (TypeScript)
 | **LangGraph agents** | 9 (ingestion -> deployment) |
 | **API endpoints** | 14 (core REST) |
 | **Coding rules** | 18 (numbered 00-99) |
-| **Team members** | 29 (across 10 teams) |
+| **Team members** | 28 (across 10 teams) |
 | **Architectural Decision Records** | 5 |
 | **CI/CD stages** | 8 (lint -> production) |
 | **Terraform modules** | 6 (VPC, ECS, ECR, ALB, IAM, legacy stubs) |
