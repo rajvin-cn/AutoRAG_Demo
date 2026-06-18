@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 09-Jun-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 18-Jun-2026 (IST)
 
 ---
 
@@ -45,7 +45,7 @@ All operational learning entries (`L-NNN`) must follow this structure:
 | **Product**        | AutoRAG Architect                                                                                                                                  |
 | **Elevator pitch** | Closed-loop autonomous platform that builds, evaluates, observes, diagnoses, improves, and deploys RAG pipelines with minimal manual intervention. |
 | **Wedge use case** | Self-improving RAG pipeline orchestration: document chunking → evaluation → optimization recommendations → safe deployments.                       |
-| **MVP Stack**      | Python 3.11 (`autorag-server/`), Next.js 14 (`autorag-client/`), TypeScript (`vscode-extension/`). |
+| **MVP Stack**      | Python 3.11 (`autorag-server/`), Next.js 16 (`autorag-client/`), TypeScript (`vscode-extension/`). |
 
 ---
 
@@ -102,7 +102,7 @@ Nine core agents coordinated via **LangGraph**:
 | **Embeddings**             | Gemini Embedding 2                                                        |
 | **Reranking**              | Cohere Rerank v3 → BGE-Reranker (fallback)                               |
 | **PII Masking**            | Custom PII Detection & Masking Functions                                  |
-| **Web UI**                 | Next.js 14 App Router + TypeScript + Tailwind CSS                         |
+| **Web UI**                 | Next.js 16 App Router + TypeScript + Tailwind CSS                         |
 | **IDE**                    | VS Code Extension (TypeScript)                                            |
 | **Experiment Tracking**    | MLflow                                                                    |
 | **Notifications**          | SendGrid (email) + WhatsApp (Wati/Twilio)                                |
@@ -263,6 +263,15 @@ Patterns discovered to cause failures — do not repeat:
 
 ---
 
+### L-005: Starter Kit Path Migration — project_docs → project-guides (18-Jun-2026)
+
+**Context:** Sprint 1 starter kits were originally created in `project_docs/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM*.md`.
+**Problem:** The `project_docs/` folder is human-facing formal documents (BRD, PRD, Architecture). Starter kits are operational dev guides — wrong location. Also, old kits were missing PR workflow, CI gate, resources, and master checklist sections.
+**Resolution:** All 10 kits consolidated into `project-guides/team-*/STARTER_KIT.md` with sections 1–17. Old sprint-1/ folder and README deleted. HTML tracker moved from `project_docs/7_Tasks/` to `project-guides/`.
+**Prevention:** All operational guides (starter kits, how-to docs, team sync guides) belong in `project-guides/`. Formal signed-off documents (BRD, PRD, Architecture) belong in `project_docs/`. Never mix.
+
+---
+
 ## 14. Incident Learnings
 
 > Record production incidents here. Use this template:
@@ -311,4 +320,5 @@ Key structure decisions made during Week 1 setup — record here so they are not
 | 2026-06-09 | **Sprint 1 Kickoff Complete**: Sprint 1 starter kits created for all 10 teams (`project_docs/7_Tasks/sprint-1/`); `project_docs/README.md` rewritten with `7_Tasks/` structure, Phase D ACTIVE status, correct tech stack; HTML task tracker audited — fixed engineer count (27→28), Phase E done count (1→0), C-Final paths (5 teams→10 teams + sprint-1/ subfolder), sprint refs; TASK_TRACKER.md updated — Phase C 100% DONE, C-8/C-9a/C-9b/D-2 marked DONE, D-7/D-11 starter kit columns corrected, D-13/D-14 sprint corrected, Team 8 Qdrant removed, Next Actions updated for Phase D, footer date updated; PLAN.md Phase C status updated to 100% COMPLETE, changelog updated with Jun-2026 entries |
 | 2026-06-09 | **Repo Cleanup**: Removed `.github/README.md` — was causing confusion on GitHub (showing as folder README instead of root README.md); root README.md is the single project readme; updated date stamps across CLAUDE.md, PLAN.md, TASK_TRACKER.md, MEMORY.md |
 | 2026-05-31 | **Documentation Consistency Audit Complete**: Updated team count across all docs (29→30 engineers); Fixed phase naming references (Phase A-F alignment); Updated all doc links in CLAUDE.md and MEMORY.md to point to v3.0 markdown files (PRD v2_4.docx → v3_0.md, Architecture v1_1.docx → v3_0.md); Fixed date stamps (29-May → 31-May); Updated project-guides/ (6 team count fixes in AutoRAG_Complete_Infrastructure_Setup_Guide.md and ONBOARDING.md); All documentation now v3.0 SOT aligned and internally consistent |
+| 2026-06-18 | **Audit Sweep D-19 to D-29 (Team 10)**: Merged PR #6 — 9 tasks DONE: D-19 (audit_log constraint), D-20 (config secrets), D-21 (page docstrings), D-22 (X-Trace-ID), D-23 (Terraform var naming), D-25 (S3 security), D-29 (bootstrap outputs). D-24 (ECS Fargate) AT RISK — Ashish to action. All 10 starter kits moved from `project_docs/7_Tasks/sprint-1/` → `project-guides/team-*/STARTER_KIT.md` with sections 1–17 added. HTML task tracker moved to `project-guides/autorag-task-tracker.html`. Next.js 14→16 corrected across all docs. TASK_TRACKER.md updated to v1.1 with D-19–D-29 rows added. |
 
