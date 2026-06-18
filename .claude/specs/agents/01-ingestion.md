@@ -45,7 +45,7 @@ class IngestionOutput(BaseModel):
 
 | Failure                  | Classification | Retry Policy                                                        |
 | ------------------------ | -------------- | ------------------------------------------------------------------- |
-| S3 read timeout          | Transient      | Retry via explicit graph edge — max 3 attempts, 5s backoff          |
+| Supabase Storage read timeout | Transient | Retry via explicit graph edge — max 3 attempts, 5s backoff          |
 | PII scan error      | Transient      | Retry once; if fails, halt and emit `agent.health_degraded` webhook |
 | PII detected post-mask   | Hard block     | Do not proceed — emit `repository.indexed` with `status: pii_block` |
 | Supabase Vector write failure     | Transient      | Retry via explicit LangGraph graph edge; push to Redis dead-letter key; do not inline retry |

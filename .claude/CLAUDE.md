@@ -192,7 +192,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | API Design                       | [specs/api-design.md](specs/api-design.md)                 |
 | Third-Party Integrations         | [specs/integrations.md](specs/integrations.md)             |
 | Deployment & Operations          | [specs/deployment.md](specs/deployment.md)                 |
-| Frontend App                     | [specs/autorag-client.md](specs/autorag-client.md)                     |
+| Frontend App                     | [specs/frontend.md](specs/frontend.md)                                 |
 | **Agent Interface Contracts**    | [specs/agents/](specs/agents/) — one file per agent        |
 
 ### Development Workflow Prompts

@@ -61,5 +61,5 @@ $$\text{Unified Score} \ge 0.85$$
 To achieve zero-downtime, rollback-safe pipelines, the platform uses an **Active/Passive Blue-Green deployment model** orchestrated via **AWS ALB routing rules**:
 
 - **Target Swapping**: The Deployer Agent deploys the new pipeline to the inactive target group (Green). Once health checks pass and the manual gate clears, the ALB listener rule swaps target weights instantly (100% traffic to Green).
-- **Rollback Trigger**: If Sentry logs an error spike (> 1% of queries failing) or latency climbs past p95 (3000ms), the Observer Agent signals the Deployer to swap ALB routes back to the active group (Blue) instantly.
+- **Rollback Trigger**: If Prometheus / CloudWatch metrics detect an error spike (> 1% of queries failing) or latency climbs past p95 (3000ms), the Observer Agent signals the Deployer to swap ALB routes back to the active group (Blue) instantly.
 
