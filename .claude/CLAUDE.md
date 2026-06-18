@@ -523,3 +523,18 @@ Auto-rollback if within 10-minute canary window:
 | PRD v3.0                                     | [project_docs/3_PRD/AutoRAG_PRD_v3_0.md](../project_docs/3_PRD/AutoRAG_PRD_v3_0.md) |
 | Architecture v3.0                            | [project_docs/4_Architecture/AutoRAG_Architecture_v3_0.md](../project_docs/4_Architecture/AutoRAG_Architecture_v3_0.md) |
 | Team Assignments                             | `project_docs/Project_Team_Allocation-1.pdf` (internal) |
+
+---
+
+## 12. Standard AI Maintenance Commands
+
+Use these exact phrases with Claude Code to trigger standard maintenance workflows.
+
+| Task | Command to say |
+| ---- | -------------- |
+| Deep audit entire project (all folders) | "Deep audit the entire project — every file, every subfolder. Fix stale refs, wrong versions, wrong LLM names, wrong task IDs, broken markdown links, outdated paths. Push to development when done." |
+| Deep audit `.claude/` only | "Do a deep audit of all files and subfolders in `.claude/` — read every file, fix all stale references, and push to development." |
+| Audit a single subfolder | "Deep audit `.claude/specs/agents/` — read every file, fix stale references, push to development." |
+| Audit + check broken links only | "Scan all markdown files in `.claude/` for broken internal links — any `[text](path)` where the target file does not exist. Report and fix, then push to development." |
+
+> **Why these work:** The phrase "deep audit" + "read every file" forces Claude Code to open and read each file individually rather than grep-scanning. "Push to development" ensures fixes are committed.
