@@ -913,6 +913,57 @@ autorag-server/
     └── test_services.py         # Service layer tests
 ```
 
+### autorag-client/ — Frontend Module Structure
+
+Next.js 16 App Router structure for all Sprint 4 tasks (E-4, E-5, E-6, E-9 → E-14). Team 9 owns this entire package.
+
+```
+autorag-client/
+├── app/
+│   ├── layout.tsx                      Root layout (Tailwind, dark mode, providers)
+│   ├── (auth)/                         Auth routes — no sidebar layout
+│   │   ├── layout.tsx
+│   │   ├── login/page.tsx              E-9
+│   │   ├── signup/page.tsx             E-9
+│   │   └── forgot-password/page.tsx    E-9
+│   ├── dashboard/
+│   │   ├── page.tsx                    E-4 (KPI cards + pipeline list + HITL queue)
+│   │   └── [id]/page.tsx               E-6 (real-time 9-agent node map)
+│   ├── configurator/page.tsx           E-5 (6-step wizard)
+│   ├── retrieve/page.tsx               E-10 (query → rewrite → chunks → scores)
+│   ├── evaluation/page.tsx             E-11 (Unified Score gauge + RAGAS + hallucination)
+│   ├── deploy/page.tsx                 E-12 (Blue/Green traffic + Promote/Rollback)
+│   ├── audit/page.tsx                  E-13 (filterable table + CSV export)
+│   └── settings/
+│       ├── layout.tsx                  Settings sidebar navigation
+│       ├── profile/page.tsx            E-14
+│       ├── organization/page.tsx       E-14
+│       ├── theme/page.tsx              E-14
+│       ├── notifications/page.tsx      E-14
+│       ├── api-keys/page.tsx           E-14
+│       └── members/page.tsx            E-14
+│
+├── components/
+│   ├── layout/                         Sidebar, Header, Navigation
+│   ├── auth/                           E-9: LoginForm, SignupForm, ForgotPasswordForm
+│   ├── dashboard/                      E-4: KPICard, PipelineTable, HITLApprovalQueue
+│   ├── charts/                         E-6: AgentNodeMap, UnifiedScoreChart, CostLatencyTrend
+│   ├── wizard/                         E-5: WizardShell, Step1_Upload … Step6_Deploy
+│   ├── retrieval/                      E-10: QueryInput, ChunkList, LatencyBadge
+│   ├── evaluation/                     E-11: UnifiedScoreGauge, RAGASMetrics, EvalHistoryChart
+│   ├── deployment/                     E-12: BlueGreenBar, TrafficSplitControl, DeployActionButtons
+│   ├── audit/                          E-13: FilterBar, AuditLogsTable, Pagination, ExportCSVButton
+│   └── settings/                       E-14: ProfileForm, ThemeToggle, APIKeysList, MembersList
+│
+├── services/
+│   └── api-client.ts                   Typed fetch wrapper — all pages call FastAPI through this
+│
+└── types/
+    └── index.ts                        Shared TypeScript types (no `any` types allowed)
+```
+
+> **Full UI/UX spec**: `project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md`
+
 ---
 
 # Glossary of Technical Terms

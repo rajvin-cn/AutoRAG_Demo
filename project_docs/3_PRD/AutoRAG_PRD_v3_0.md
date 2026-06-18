@@ -580,6 +580,40 @@ The Next.js dashboard ships with 20 screens across five workflows. The 3-layer e
 | Font — mono | JetBrains Mono | YAML configs, score formulas, code snippets |
 
 
+### 15.1  Frontend Screens
+
+All 11 screens ship across Sprint 4 (Phase E). Team 9 owns all routes under `autorag-client/app/`.
+
+| Screen | Route | Task | Description |
+| --- | --- | --- | --- |
+| Login | `/(auth)/login` | E-9 | Email/password auth via Supabase (no Social Login in Sprint 4) |
+| Signup | `/(auth)/signup` | E-9 | Name, Email, Password, Organisation, Role |
+| Forgot Password | `/(auth)/forgot-password` | E-9 | Reset link sent via Supabase Auth |
+| Dashboard | `/dashboard` | E-4 | Pipeline list, KPI cards, HITL approval queue |
+| Configurator Wizard | `/configurator` | E-5 | 6-step wizard: Upload → Chunking → Retrieval → Generation → Eval → Deploy |
+| Pipeline Progress | `/dashboard/[id]` | E-6 | Real-time 9-agent node map with live status |
+| Retrieval | `/retrieve` | E-10 | Query → Rewrite → Chunks with scores → Latency breakdown |
+| Evaluation | `/evaluation` | E-11 | Unified Score gauge + RAGAS metrics + hallucination score |
+| Deployment | `/deploy` | E-12 | Blue/Green traffic split + Promote/Rollback controls |
+| Audit Logs | `/audit` | E-13 | Filterable, paginated table + CSV export |
+| Settings | `/settings/*` | E-14 | Profile, Org, Theme, Notifications, API Keys, Members |
+
+> **Backlog (post-launch)**: Social Login (OAuth), Billing page — not in PRD v3.0 scope.
+
+
+### 15.2  Design System Summary
+
+| Property | Standard |
+| --- | --- |
+| Framework | Next.js 16 + TypeScript + Tailwind CSS + shadcn/ui |
+| Theme | Dark-first — background `#030712`, no light mode required in Sprint 4 |
+| Accent purple | `#7C3AED` (Rule 25 SOT) |
+| Typography | Inter (UI) + JetBrains Mono (trace IDs, code, score values) |
+| Animation rule | `prefers-reduced-motion` guard mandatory on every CSS animation |
+| Testing | Vitest (unit) + Playwright (E2E) — Storybook is NOT in the stack |
+| Full spec | `project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md` |
+
+
 # 16   Deployment & DevOps — ECR + ECS Fargate
 
 Phase 1 deploys to ECR + ECS Fargate — not Kubernetes. This removes 2–3 weeks of operational overhead. ECS Fargate is serverless — no node management, auto-scaling, native AWS logging. Migration to EKS is documented for Phase 2 if ECS becomes a bottleneck.

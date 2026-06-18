@@ -205,9 +205,15 @@ flowchart TB
         T9["Team 9
         Lead: Saurabh Kumar
         ──────────────────
-        Builds the web dashboard
-        Builds the setup wizard UI
-        Shows live agent progress"]
+        E-4  Dashboard (pipelines + HITL queue)
+        E-5  Configurator Wizard (6-step)
+        E-6  Real-time 9-agent progress charts
+        E-9  Auth UI (Login / Signup / Forgot PW)
+        E-10 Retrieval page (query → chunks)
+        E-11 Evaluation page (Score + RAGAS)
+        E-12 Deployment page (Blue/Green)
+        E-13 Audit Logs (table + CSV export)
+        E-14 Settings (Profile/Org/Keys/Members)"]
     end
 
     T1 --> T4

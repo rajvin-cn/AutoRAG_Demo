@@ -211,7 +211,9 @@ autorag-server/
 
 ## 4. Frontend (autorag-client)
 
-The Next.js 16 dashboard where users configure and monitor pipelines.
+The Next.js 16 dashboard where users configure and monitor pipelines. All pages owned by **Team 9** (Lead: Saurabh Kumar). Sprint 4 tasks: E-4, E-5, E-6, E-9 → E-14.
+
+> **UI/UX Design System SOT**: [AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md](AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md)
 
 ```
 autorag-client/
@@ -220,26 +222,68 @@ autorag-client/
 |
 |-- app/                               <- Next.js 16 App Router (server components by default)
 |   |-- layout.tsx                     <- Root layout (Tailwind, dark mode, providers)
-|   |-- page.tsx                       <- Home page
+|   |-- page.tsx                       <- Home redirect
 |   |
-|   |-- (auth)/                        <- Authentication routes
-|   |   |-- login/page.tsx
-|   |   |-- signup/page.tsx
-|   |   `-- layout.tsx
+|   |-- (auth)/                        <- Auth routes — NO sidebar layout
+|   |   |-- layout.tsx                 <- Auth-only layout (centered card, no sidebar)
+|   |   |-- login/page.tsx             <- E-9: email/password login
+|   |   |-- signup/page.tsx            <- E-9: name, email, password, org, role
+|   |   `-- forgot-password/page.tsx   <- E-9: send reset link via Supabase
 |   |
-|   `-- (dashboard)/                   <- Main dashboard routes
-|       |-- pipelines/
-|       |   |-- page.tsx               <- Pipeline list
-|       |   |-- [id]/page.tsx          <- Pipeline detail + control
-|       |   `-- create/page.tsx        <- New pipeline wizard
-|       |
-|       |-- experiments/page.tsx       <- Experiment history
-|       |-- evaluate/page.tsx          <- Evaluation results + charts
-|       |-- deploy/page.tsx            <- Deployment status
-|       `-- settings/page.tsx          <- User preferences
+|   |-- dashboard/                     <- Main dashboard
+|   |   |-- page.tsx                   <- E-4: pipeline list + KPI cards + HITL queue
+|   |   `-- [id]/page.tsx              <- E-6: real-time 9-agent node map
+|   |
+|   |-- configurator/                  <- 6-step setup wizard
+|   |   `-- page.tsx                   <- E-5: Upload → Chunking → Retrieval → Gen → Eval → Deploy
+|   |
+|   |-- retrieve/                      <- Retrieval explorer
+|   |   `-- page.tsx                   <- E-10: query → rewrite → chunks + scores + latency
+|   |
+|   |-- evaluation/                    <- Evaluation dashboard
+|   |   `-- page.tsx                   <- E-11: Unified Score gauge + RAGAS + hallucination
+|   |
+|   |-- deploy/                        <- Deployment control
+|   |   `-- page.tsx                   <- E-12: Blue/Green bars + Promote/Rollback
+|   |
+|   |-- audit/                         <- Audit log viewer
+|   |   `-- page.tsx                   <- E-13: filterable table + CSV export + pagination
+|   |
+|   `-- settings/                      <- Settings section
+|       |-- layout.tsx                 <- Settings sidebar navigation
+|       |-- profile/page.tsx           <- E-14: name, email, avatar
+|       |-- organization/page.tsx      <- E-14: org name, slug, plan
+|       |-- theme/page.tsx             <- E-14: dark/light toggle (localStorage)
+|       |-- notifications/page.tsx     <- E-14: email + WhatsApp preferences
+|       |-- api-keys/page.tsx          <- E-14: masked keys, copy, revoke
+|       `-- members/page.tsx           <- E-14: team list, roles, invite
 |
 |-- components/                        <- Reusable React components (<200 lines each)
-|   |-- configurator/                  <- 6-step wizard UI
+|   |-- layout/                        <- Shared page structure
+|   |   |-- Sidebar.tsx                <- 260px sidebar with navigation
+|   |   |-- Header.tsx                 <- Pipeline selector + user menu
+|   |   `-- Navigation.tsx             <- Nav item definitions
+|   |
+|   |-- auth/                          <- E-9: auth forms
+|   |   |-- LoginForm.tsx
+|   |   |-- SignupForm.tsx
+|   |   |-- ForgotPasswordForm.tsx
+|   |   `-- AuthCard.tsx               <- Shared card wrapper (logo + card)
+|   |
+|   |-- dashboard/                     <- E-4: dashboard cards + pipeline table
+|   |   |-- KPICard.tsx
+|   |   |-- PipelineTable.tsx
+|   |   |-- HITLApprovalQueue.tsx
+|   |   `-- PipelineStatusBadge.tsx
+|   |
+|   |-- charts/                        <- E-6: real-time agent progress charts
+|   |   |-- AgentNodeMap.tsx           <- 9-node DAG visualization
+|   |   |-- ExecutionTimeline.tsx      <- Horizontal Gantt-style bar
+|   |   |-- UnifiedScoreChart.tsx      <- Line chart over runs
+|   |   `-- CostLatencyTrend.tsx       <- Dual-axis cost + latency chart
+|   |
+|   |-- wizard/                        <- E-5: 6-step configurator
+|   |   |-- WizardShell.tsx            <- Step indicator + navigation
 |   |   |-- Step1_Upload.tsx
 |   |   |-- Step2_Chunking.tsx
 |   |   |-- Step3_Retrieval.tsx
@@ -247,30 +291,37 @@ autorag-client/
 |   |   |-- Step5_Evaluation.tsx
 |   |   `-- Step6_Deploy.tsx
 |   |
-|   |-- pipeline/                      <- Pipeline-related components
-|   |   |-- PipelineCard.tsx
-|   |   |-- PipelineStatus.tsx
-|   |   |-- PipelineMetrics.tsx
-|   |   `-- PipelineDetail.tsx
+|   |-- retrieval/                     <- E-10: retrieval explorer
+|   |   |-- QueryInput.tsx
+|   |   |-- RewrittenQueryDisplay.tsx
+|   |   |-- ChunkList.tsx
+|   |   `-- LatencyBadge.tsx
 |   |
-|   |-- evaluation/                    <- Evaluation display
-|   |   |-- EvaluationChart.tsx
-|   |   |-- ScoreGauge.tsx
-|   |   `-- MetricsTable.tsx
+|   |-- evaluation/                    <- E-11: evaluation display
+|   |   |-- UnifiedScoreGauge.tsx      <- Radial gauge (green/amber/red thresholds)
+|   |   |-- RAGASMetrics.tsx           <- 4 mini gauges
+|   |   |-- HallucinationScore.tsx     <- Pass/fail + confidence
+|   |   `-- EvalHistoryChart.tsx       <- Line chart over eval runs
 |   |
-|   |-- layout/                        <- Page structure
-|   |   |-- Sidebar.tsx
-|   |   |-- Header.tsx
-|   |   |-- Footer.tsx
-|   |   `-- Navigation.tsx
+|   |-- deployment/                    <- E-12: Blue/Green deployment controls
+|   |   |-- BlueGreenBar.tsx
+|   |   |-- TrafficSplitControl.tsx
+|   |   |-- DeployActionButtons.tsx
+|   |   `-- DeploymentHistory.tsx
 |   |
-|   `-- common/                        <- Reusable UI primitives
-|       |-- Button.tsx
-|       |-- Card.tsx
-|       |-- Modal.tsx
-|       |-- Loading.tsx
-|       |-- Error.tsx
-|       `-- Spinner.tsx
+|   |-- audit/                         <- E-13: audit log viewer
+|   |   |-- FilterBar.tsx
+|   |   |-- AuditLogsTable.tsx
+|   |   |-- Pagination.tsx
+|   |   `-- ExportCSVButton.tsx
+|   |
+|   `-- settings/                      <- E-14: settings forms
+|       |-- ProfileForm.tsx
+|       |-- OrganizationForm.tsx
+|       |-- ThemeToggle.tsx
+|       |-- NotificationsForm.tsx
+|       |-- APIKeysList.tsx
+|       `-- MembersList.tsx
 |
 |-- hooks/                             <- Custom React hooks
 |   |-- useApi.ts                      <- API call wrapper (auth + error + retry)

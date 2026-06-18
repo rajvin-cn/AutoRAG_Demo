@@ -279,6 +279,38 @@ Each layer is independent; changes in one layer don't require changes in others.
 
 ---
 
+## Frontend Page Architecture (v3.0)
+
+The Next.js 16 dashboard (`autorag-client/`) is structured as a set of route groups with a shared sidebar layout. All pages call the FastAPI backend via a centralized `services/api-client.ts` — never raw fetch inside components.
+
+### Page Groups
+
+| Group | Routes | Sprint Tasks | Description |
+| --- | --- | --- | --- |
+| Auth | `/(auth)/login`, `/signup`, `/forgot-password` | E-9 | Email/password only — no sidebar layout |
+| Core | `/dashboard`, `/configurator` | E-4, E-5 | Main pipeline management |
+| Live | `/dashboard/[id]` | E-6 | Real-time 9-agent progress |
+| RAG | `/retrieve`, `/evaluation` | E-10, E-11 | Retrieval + evaluation results |
+| Ops | `/deploy`, `/audit`, `/settings/*` | E-12, E-13, E-14 | Deployment, audit, and configuration |
+
+### Component Hierarchy
+
+```
+Layout (Sidebar 260px + Header)
+  └── Page (Next.js server component — data fetch at request time)
+        └── Feature Component (client component — "use client" — interactivity)
+              └── UI Primitive (shadcn/ui — Button, Card, Dialog, etc.)
+```
+
+### Key Design Standards
+
+- **Theme**: Dark-first (`#030712` background). Accent: `#7C3AED` (Rule 25 SOT).
+- **Typography**: Inter (UI) + JetBrains Mono (trace IDs, score values).
+- **Animations**: All wrapped with `prefers-reduced-motion` guard.
+- **Full spec**: `project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md`
+
+---
+
 ## Data Flow Through the System
 
 ### Scenario: User Uploads a PDF

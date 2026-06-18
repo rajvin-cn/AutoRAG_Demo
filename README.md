@@ -316,6 +316,34 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 | **Playwright** | End-to-End tests | Simulates a real user going through all 14 API endpoints |
 | **pre-commit** | Git | Runs quality checks automatically before any code is committed |
 
+### Frontend Design System
+
+> 💡 **Full spec**: [project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md](project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md) — colors, typography, components, DoD checklist.
+
+| Property | Standard |
+|----------|----------|
+| **Theme** | Dark-first Enterprise AI Command Center |
+| **Framework** | Next.js 16 + TypeScript + Tailwind CSS + shadcn/ui |
+| **Accent color** | `#7C3AED` Deep Purple |
+| **Background** | `#030712` |
+| **Card background** | `#0F172A` |
+| **Fonts** | Inter (UI) + JetBrains Mono (code + trace IDs) |
+| **Animations** | `prefers-reduced-motion` guard required on all CSS transitions |
+
+### Frontend Pages (Sprint 4 — Team 9)
+
+| Page | Route | Sprint Task |
+|------|-------|-------------|
+| Login / Signup / Forgot Password | `/(auth)/*` | E-9 |
+| Dashboard (pipelines + HITL queue) | `/dashboard` | E-4 |
+| Configurator Wizard (6-step) | `/configurator` | E-5 |
+| Real-time Agent Progress | `/dashboard/[id]` | E-6 |
+| Retrieval Explorer | `/retrieve` | E-10 |
+| Evaluation Dashboard | `/evaluation` | E-11 |
+| Deployment Control (Blue/Green) | `/deploy` | E-12 |
+| Audit Logs | `/audit` | E-13 |
+| Settings | `/settings/*` | E-14 |
+
 [↑ Back to Table of Contents](#-table-of-contents)
 
 ---
