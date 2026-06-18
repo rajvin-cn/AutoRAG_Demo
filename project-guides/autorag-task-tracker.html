@@ -336,6 +336,32 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   border: 1px solid #bbf7d0; border-radius: 4px;
   padding: 2px 7px; white-space: nowrap;
 }
+
+/* ── DEPENDENCY FLOW ─────────────────────── */
+.df-wrap { display:flex; flex-direction:column; gap:12px; }
+.df-section {
+  padding:12px 16px 14px; background:#f8fafc;
+  border-radius:8px; border:1px solid #e2e8f0;
+}
+.df-section-title {
+  font-size:13px; font-weight:700; color:#1e293b;
+  margin-bottom:12px; display:flex; align-items:center; gap:6px;
+}
+.df-box {
+  display:inline-flex; flex-direction:column; align-items:center;
+  border:1.5px solid #cbd5e1; border-radius:7px;
+  padding:5px 10px; background:#f1f5f9;
+  min-width:64px; line-height:1.35; flex-shrink:0;
+}
+.df-box.green  { background:#dcfce7; border-color:#16a34a; }
+.df-box.blue   { background:#dbeafe; border-color:#2563eb; }
+.df-box.amber  { background:#fef3c7; border-color:#d97706; }
+.df-box.red    { background:#fee2e2; border-color:#dc2626; }
+.df-box.purple { background:#ede9fe; border-color:#7c3aed; }
+.df-box.gray   { background:#f1f5f9; border-color:#94a3b8; }
+.df-id  { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:800; color:#1e293b; }
+.df-lbl { font-size:10px; color:#475569; white-space:nowrap; }
+.df-arr { font-size:18px; color:#94a3b8; font-weight:900; padding:0 2px; flex-shrink:0; line-height:1; }
 </style>
 </head>
 <body>
@@ -665,7 +691,33 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     .spt-sprint { font-size:12px; font-weight:700; white-space:nowrap; vertical-align:middle; }
     .spt-desc { font-size:13px; color:var(--text); vertical-align:middle; }
     .spt-tasks { display:flex; flex-wrap:wrap; gap:3px; vertical-align:middle; }
-  </style>
+  
+/* ── DEPENDENCY FLOW ─────────────────────── */
+.df-wrap { display:flex; flex-direction:column; gap:12px; }
+.df-section {
+  padding:12px 16px 14px; background:#f8fafc;
+  border-radius:8px; border:1px solid #e2e8f0;
+}
+.df-section-title {
+  font-size:13px; font-weight:700; color:#1e293b;
+  margin-bottom:12px; display:flex; align-items:center; gap:6px;
+}
+.df-box {
+  display:inline-flex; flex-direction:column; align-items:center;
+  border:1.5px solid #cbd5e1; border-radius:7px;
+  padding:5px 10px; background:#f1f5f9;
+  min-width:64px; line-height:1.35; flex-shrink:0;
+}
+.df-box.green  { background:#dcfce7; border-color:#16a34a; }
+.df-box.blue   { background:#dbeafe; border-color:#2563eb; }
+.df-box.amber  { background:#fef3c7; border-color:#d97706; }
+.df-box.red    { background:#fee2e2; border-color:#dc2626; }
+.df-box.purple { background:#ede9fe; border-color:#7c3aed; }
+.df-box.gray   { background:#f1f5f9; border-color:#94a3b8; }
+.df-id  { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:800; color:#1e293b; }
+.df-lbl { font-size:10px; color:#475569; white-space:nowrap; }
+.df-arr { font-size:18px; color:#94a3b8; font-weight:900; padding:0 2px; flex-shrink:0; line-height:1; }
+</style>
   <div class="card" style="margin-bottom:24px; overflow:auto;">
     <table class="task-table">
       <thead>
