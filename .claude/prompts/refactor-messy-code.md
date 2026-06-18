@@ -13,7 +13,7 @@
 
 ---
 
-# Refactor Messy Code — AutoRAG Architect v2.4
+# Refactor Messy Code — AutoRAG Architect v3.0
 
 Behavior-preserving refactor prompt for AutoRAG. Use when code structure blocks safe review or violates layering rules.
 

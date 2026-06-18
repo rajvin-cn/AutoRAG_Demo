@@ -1,6 +1,6 @@
 # Agent 1: Ingestion
 
-**Status**: Spec | **Phase**: P3-5, P3-6 | **Team**: Team 5 + Team 7
+**Status**: Spec | **Phase**: D-5, D-6 | **Team**: Team 5 + Team 7
 
 ---
 
@@ -16,7 +16,7 @@ Parse raw documents, apply Custom PII Detection & Masking Functions, apply the c
 class IngestionInput(BaseModel):
     pipeline_id: UUID
     organization_id: UUID
-    s3_source_uri: str           # s3://bucket/path/to/document.pdf
+    storage_source_uri: str      # Supabase Storage path — e.g. pipelines/{pipeline_id}/doc.pdf
     chunk_strategy: Literal["semantic", "hierarchical", "late"]
     chunk_size: int = 1024       # parent chunk size (tokens)
     child_chunk_size: int = 128  # hierarchical child size (tokens)
@@ -34,7 +34,7 @@ class IngestionOutput(BaseModel):
     collection_name: str         # autorag_{pipeline_id}_{version}
     chunks_indexed: int
     pii_entities_masked: int
-    s3_chunks_uri: str           # s3://bucket/chunks/{pipeline_id}/{version}/
+    storage_chunks_uri: str      # Supabase Storage path — chunks/{pipeline_id}/{version}/
     duration_ms: float
     x_trace_id: str
 ```
@@ -74,7 +74,7 @@ All retries modeled as explicit LangGraph graph edges — no inline `try/except`
 ## Dependencies
 
 - Custom PII Detection & Masking Functions (PII masking — mandatory before any write)
-- AWS S3 client
+- Supabase Storage client
 - Supabase Vector client (pgvector)`autorag-server/app/services/supabase_vector_client.py`)
 - Gemini embeddings (via Builder agent — Ingestion writes chunks; Builder embeds)
 - `organization_id` must be present — scopes all Supabase Vector table operations

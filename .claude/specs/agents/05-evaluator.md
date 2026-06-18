@@ -1,6 +1,6 @@
 # Agent 5: Evaluator
 
-**Status**: Spec | **Phase**: P5 | **Team**: Team 2
+**Status**: Spec | **Phase**: D-15 | **Team**: Team 2
 
 ---
 

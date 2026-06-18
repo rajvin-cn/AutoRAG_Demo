@@ -1,6 +1,6 @@
 # Agent 3: Builder
 
-**Status**: Spec | **Phase**: P4-3 | **Team**: Team 5
+**Status**: Spec | **Phase**: D-12 | **Team**: Team 5
 
 ---
 
@@ -17,7 +17,7 @@ class BuilderInput(BaseModel):
     pipeline_id: UUID
     organization_id: UUID
     collection_name: str         # autorag_{pipeline_id}_{version}
-    s3_chunks_uri: str           # s3://bucket/chunks/{pipeline_id}/{version}/
+    storage_chunks_uri: str      # Supabase Storage path — chunks/{pipeline_id}/{version}/
     embedding_model: str = "gemini-embedding-2"
     batch_size: int = 64         # Gemini Embedding batch size
     hnsw_m: int = 16
@@ -53,7 +53,7 @@ class BuilderOutput(BaseModel):
 | LLM provider down                         | Transient      | Retry 3× via explicit graph edge; push to Redis dead-letter key if all fail |
 | Supabase Vector write failure                      | Transient      | Retry via explicit graph edge; Redis dead-letter key — do not inline retry  |
 | Dimension mismatch on existing collection | Hard block     | New collection required — never mutate dimensions                           |
-| S3 chunks not found                       | Validation     | Halt; Ingestion agent must complete first                                   |
+| Storage chunks not found                  | Validation     | Halt; Ingestion agent must complete first                                   |
 
 ---
 
@@ -78,7 +78,7 @@ Embedding batch failures are retried via explicit LangGraph graph edges with exp
 
 - Gemini Embedding 2 API
 - Supabase Vector client (pgvector)
-- AWS S3 (reads chunk artifacts)
+- Supabase Storage (reads chunk artifacts)
 - Redis (async batch dispatch to LangGraph workers)
 - `organization_id` scopes all Supabase Vector table operations
 

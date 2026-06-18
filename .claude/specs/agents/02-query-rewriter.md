@@ -1,6 +1,6 @@
 # Agent 2: Query Rewriter
 
-**Status**: Spec | **Phase**: P6 | **Team**: Team 3
+**Status**: Spec | **Phase**: D-7 | **Team**: Team 3
 
 ---
 

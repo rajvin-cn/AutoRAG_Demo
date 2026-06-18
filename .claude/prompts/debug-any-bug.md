@@ -13,7 +13,7 @@
 
 ---
 
-# Debug Any Bug — AutoRAG Architect v2.4
+# Debug Any Bug — AutoRAG Architect v3.0
 
 Systematic debugging prompt for AutoRAG. Use when CI fails, an agent node errors, a test breaks, or production behaviour is wrong.
 

@@ -39,7 +39,7 @@ Triggers the Ingestion Agent to Chunk, PII Scan, and index uploaded documents.
 ```json
 {
   "pipeline_id": "uuid",
-  "document_url": "s3://autorag-ingestion-bucket/doc1.pdf",
+  "document_url": "pipelines/{pipeline_id}/doc1.pdf",
   "chunk_strategy": "semantic",
   "pii_scan_level": "strict"
 }

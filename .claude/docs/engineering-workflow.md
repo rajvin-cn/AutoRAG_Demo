@@ -3,7 +3,7 @@
 **Version**: v3.0 | **Updated**: 29-May-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 
-> Day-to-day development workflow for all 29 engineers.
+> Day-to-day development workflow for all 28 engineers.
 > Governance rules → [CLAUDE.md](../CLAUDE.md) | Phase execution → [PLAN.md](../PLAN.md)
 
 ---
@@ -95,7 +95,7 @@ These Claude Code commands automate common workflows:
 | `/project:standup`   | Reports your daily progress against PLAN.md phase                  |
 | `/project:review`    | Runs AI code audit against the 18 coding rules                     |
 | `/project:fix-issue` | Helps debug a specific error with AutoRAG context                  |
-| `/project:commit`    | Prepares a v2.4-compliant commit message                           |
+| `/project:commit`    | Prepares a v3.0-compliant commit message                           |
 | `/project:deploy`    | Triggers ECS Fargate deployment (requires `Unified Score >= 0.85`) |
 
 Full command details: [commands/](../commands/)

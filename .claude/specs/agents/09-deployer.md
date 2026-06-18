@@ -1,6 +1,6 @@
 # Agent 9: Deployer
 
-**Status**: Spec | **Phase**: P10-2 | **Team**: Team 1 + Team 10
+**Status**: Spec | **Phase**: F-2 | **Team**: Team 1 + Team 10
 
 ---
 

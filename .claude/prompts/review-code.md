@@ -13,7 +13,7 @@
 
 ---
 
-# Review Code — AutoRAG Architect v2.4
+# Review Code — AutoRAG Architect v3.0
 
 Production code review prompt for AutoRAG Architect. Use this before every PR merge into `development` or `main`.
 

@@ -1,6 +1,6 @@
 # Agent 4: Context Compressor
 
-**Status**: Spec | **Phase**: P4-5, P6 | **Team**: Team 8
+**Status**: Spec | **Phase**: D-14, D-7 | **Team**: Team 8
 
 ---
 

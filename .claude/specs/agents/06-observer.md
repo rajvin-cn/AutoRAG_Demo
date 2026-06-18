@@ -1,6 +1,6 @@
 # Agent 6: Observer
 
-**Status**: Spec | **Phase**: P10-4 | **Team**: Team 10
+**Status**: Spec | **Phase**: F-4 | **Team**: Team 10
 
 ---
 

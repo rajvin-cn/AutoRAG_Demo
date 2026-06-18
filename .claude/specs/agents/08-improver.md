@@ -1,6 +1,6 @@
 # Agent 8: Improver
 
-**Status**: Spec | **Phase**: P8-2 | **Team**: Team 4 + Team 3
+**Status**: Spec | **Phase**: E-2 | **Team**: Team 4 + Team 3
 
 ---
 
@@ -139,5 +139,5 @@ All cost limit violations that reach the guardrail are automatically written to 
 - `app/services/token_guardrail.py` — `TokenGuardrail` (Rule 86 — mandatory)
 - `config/model_pricing.yaml` — provider pricing for cost projection
 - `config/token_budgets.yaml` — token limits for context expansion guard
-- Claude API (LLM-assisted variant suggestion — primary)
+- Gemini Flash 3.5 API (LLM-assisted variant suggestion — primary)
 - Deterministic grid search fallback (rule-based — no LLM dependency)
