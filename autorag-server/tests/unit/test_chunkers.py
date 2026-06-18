@@ -135,12 +135,15 @@ class TestHierarchicalChunker:
             assert r.chunk_embedding is None
             assert r.full_page_embedding is None
 
-    def test_small_parent_no_children(self) -> None:
+    def test_small_parent_gets_child(self) -> None:
         chunker = HierarchicalChunker(chunk_size=1024, child_chunk_size=128)
         page = _make_page("ECS Fargate is serverless.")
         results = chunker.chunk([page])
-        assert len(results) == 1
+        assert len(results) == 2
         assert results[0].parent_chunk_id is None
+        assert results[1].parent_chunk_id is not None
+        assert results[1].chunk_text == results[0].chunk_text
+        assert results[1].parent_chunk_id == f"parent_{results[0].chunk_index}"
 
     def test_empty_page(self) -> None:
         chunker = HierarchicalChunker()
@@ -161,7 +164,8 @@ class TestLateChunker:
         assert len(results) >= 1
         assert all(r.chunk_strategy == "late" for r in results)
 
-    def test_full_page_embedding_same(self, embedder: Embedder) -> None:
+    def test_full_doc_embedding_shared_within_page(self, embedder: Embedder) -> None:
+        """Chunks from the same page share the full-document embedding."""
         chunker = LateChunker(embedder=embedder)
         page = _make_page(
             "ECS Fargate is serverless. It handles auto-scaling. "
@@ -447,21 +451,19 @@ class TestLateEmbeddingIntegrity:
                 "Chunk embeddings are not unique"
             )
 
-    def test_full_page_embedding_differs_across_pages(self, embedder: Embedder) -> None:
-        """Different pages produce different full_page_embedding."""
+    def test_full_doc_embedding_shared_across_pages(self, embedder: Embedder) -> None:
+        """All chunks across all pages share the same full-document embedding."""
         chunker = LateChunker(embedder=embedder)
         page1 = _make_page("ECS Fargate is serverless. It handles auto-scaling.", page_number=1)
         page2 = _make_page("The Unified Score gate is 0.85. Faithfulness blocks at 0.5.", page_number=2)
         results = chunker.chunk([page1, page2])
+        assert len(results) >= 2
 
-        page1_vecs = [r.full_page_embedding for r in results if r.page_number == 1]
-        page2_vecs = [r.full_page_embedding for r in results if r.page_number == 2]
-
-        assert page1_vecs
-        assert page2_vecs
-        assert page1_vecs[0] != page2_vecs[0], (
-            "full_page_embedding should differ between pages"
-        )
+        first_vec = results[0].full_page_embedding
+        for r in results[1:]:
+            assert r.full_page_embedding == first_vec, (
+                "All chunks must share the same full-document embedding"
+            )
 
     def test_chunk_text_is_subset_of_page(self, sample_page: ParsedPage, embedder: Embedder) -> None:
         """Each chunk's sentences all appear in the original page content."""

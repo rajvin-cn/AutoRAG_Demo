@@ -48,6 +48,18 @@ class HierarchicalChunker(BaseChunker):
         if len(sentences) == 1:
             token_count = self.count_tokens(sentences[0])
             if token_count <= self.child_chunk_size:
+                children.append(
+                    ChunkResult(
+                        chunk_text=sentences[0],
+                        token_count=token_count,
+                        chunk_index=chunk_index,
+                        page_number=page_number,
+                        source_uri=source_uri,
+                        chunk_strategy="hierarchical",
+                        parent_chunk_id=parent_id,
+                    )
+                )
+                chunk_index += 1
                 return children, chunk_index
 
         i = 0

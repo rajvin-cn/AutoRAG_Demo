@@ -9,9 +9,9 @@ from .base_chunker import BaseChunker, Embedder
 
 class LateChunker(BaseChunker):
     """
-    Embeds the full page first, then splits into sentence-boundary chunks.
-    Each chunk carries both its own embedding and the full-page embedding
-    for context-aware retrieval fusion.
+    Embeds the full document first (all pages concatenated), then splits into
+    sentence-boundary chunks. Every chunk carries both its own embedding and
+    the full-document embedding for cross-page context-aware retrieval.
     """
 
     def __init__(
@@ -23,10 +23,11 @@ class LateChunker(BaseChunker):
         super().__init__(encoding_name=encoding_name, embedder=embedder)
         self.chunk_size = chunk_size
 
-    def _embed_full_page(self, text: str) -> list[float]:
+    def _embed_full_document(self, text: str) -> list[float]:
         """
-        Embed the full page text. If it exceeds ~2048 tokens, split into
-        sub-pages, embed each, and average the vectors.
+        Embed the full document text. If it exceeds ~2048 tokens, split into
+        sub-segments along sentence boundaries, embed each, and average the
+        vectors into a single document-level embedding.
         """
         if self._embedder is None:
             raise ValueError("LateChunker requires an embedder")
@@ -35,14 +36,14 @@ class LateChunker(BaseChunker):
             return self._embedder.embed([text])[0]
 
         sentences = self._split_sentences(text)
-        sub_pages: list[str] = []
+        sub_segments: list[str] = []
         buffer: list[str] = []
         buffer_tokens = 0
 
         for sent in sentences:
             sent_tokens = self.count_tokens(sent)
             if buffer_tokens + sent_tokens > 2048 and buffer:
-                sub_pages.append(" ".join(buffer))
+                sub_segments.append(" ".join(buffer))
                 buffer = [sent]
                 buffer_tokens = sent_tokens
             else:
@@ -50,9 +51,9 @@ class LateChunker(BaseChunker):
                 buffer_tokens += sent_tokens
 
         if buffer:
-            sub_pages.append(" ".join(buffer))
+            sub_segments.append(" ".join(buffer))
 
-        vecs = self._embedder.embed(sub_pages)
+        vecs = self._embedder.embed(sub_segments)
         dim = len(vecs[0])
         return [sum(v[i] for v in vecs) / len(vecs) for i in range(dim)]
 
@@ -60,13 +61,19 @@ class LateChunker(BaseChunker):
         """
         Segment pages into context-aware chunks.
 
-        1. Embed full page once (carries full-document context).
-        2. Split into sentence-boundary chunks capped at chunk_size tokens.
+        1. Embed the full document once (all pages concatenated).
+        2. Split each page into sentence-boundary chunks capped at chunk_size tokens.
         3. Embed each chunk separately.
-        4. Return both vectors on each ChunkResult.
+        4. Every chunk carries the same full-document embedding for cross-page retrieval.
         """
         if self._embedder is None:
             raise ValueError("LateChunker requires an embedder")
+
+        if not pages:
+            return []
+
+        full_doc_text = "\n\n".join(p.content for p in pages)
+        full_doc_vec = self._embed_full_document(full_doc_text)
 
         results: list[ChunkResult] = []
         chunk_index = 0
@@ -75,8 +82,6 @@ class LateChunker(BaseChunker):
             sentences = self._split_sentences(page.content)
             if not sentences:
                 continue
-
-            full_page_vec = self._embed_full_page(page.content)
 
             if len(sentences) == 1:
                 chunk_text = sentences[0]
@@ -92,7 +97,7 @@ class LateChunker(BaseChunker):
                         chunk_strategy="late",
                         parent_chunk_id=None,
                         chunk_embedding=chunk_vec,
-                        full_page_embedding=full_page_vec,
+                        full_page_embedding=full_doc_vec,
                     )
                 )
                 chunk_index += 1
@@ -118,7 +123,7 @@ class LateChunker(BaseChunker):
                             chunk_strategy="late",
                             parent_chunk_id=None,
                             chunk_embedding=chunk_vec,
-                            full_page_embedding=full_page_vec,
+                            full_page_embedding=full_doc_vec,
                         )
                     )
                     chunk_index += 1
@@ -143,7 +148,7 @@ class LateChunker(BaseChunker):
                         chunk_strategy="late",
                         parent_chunk_id=None,
                         chunk_embedding=chunk_vec,
-                        full_page_embedding=full_page_vec,
+                        full_page_embedding=full_doc_vec,
                     )
                 )
                 chunk_index += 1
