@@ -714,7 +714,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <div class="sprint-task"><span class="sprint-task-id s2-id">D-13</span> Dense + BM25 hybrid search</div>
         <div class="sprint-task"><span class="sprint-task-id s2-id">D-14</span> Cohere Rerank (fallback: BGE)</div>
         <div class="sprint-task"><span class="sprint-task-id s2-id">D-15</span> Unified Score (0.25R + 0.35Q + 0.25F − 0.10L − 0.05C)</div>
-        <div class="sprint-task"><span class="sprint-task-id s2-id">D-16</span> RAGAS metrics (Faithfulness, Precision, Recall)</div>
+        <div class="sprint-task"><span class="sprint-task-id s2-id">D-16</span> RAGAS metrics (Faithfulness, Precision, Recall, MRR, nDCG, Recall@5, Recall@10, Search Latency)</div>
         <div class="sprint-task"><span class="sprint-task-id s2-id">D-17</span> Adversarial Q&amp;A suite (10 unanswerable questions)</div>
         <div class="sprint-task"><span class="sprint-task-id s2-id">D-18</span> Deploy eligibility gate (Unified Score ≥ 0.85)</div>
       </div>
@@ -1305,6 +1305,23 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     });
   });
 </script>
+
+<div style="background:#1e293b;color:#f8fafc;padding:20px 40px;font-family:'JetBrains Mono',monospace;font-size:12px;border-top:3px solid #7c3aed;margin-top:40px;">
+  <div style="font-weight:700;font-size:14px;margin-bottom:8px;">📋 Documentation Audit Status</div>
+  <div style="color:#94a3b8;">Last Audit: 18-Jun-2026</div>
+  <div style="margin-top:10px;font-weight:700;color:#4ade80;">Issues Fixed:</div>
+  <div>✓ Team 3 E-task mismatch (E-2=Improver, E-7=Query Rewriter)</div>
+  <div>✓ Phase D range corrected (D-1 to D-29)</div>
+  <div>✓ Old project_docs/7_Tasks/ paths → project-guides/ (all 10 starter kits + ONBOARDING)</div>
+  <div>✓ Team count frozen at 28 engineers / 10 teams</div>
+  <div>✓ Team 3 MLflow llm_provider → log_param (not log_metric)</div>
+  <div>✓ D-7 GraphState expanded: user_id, session_id, created_at, updated_at, deployment_id</div>
+  <div>✓ D-16 RAGAS expanded: MRR, nDCG, Recall@5, Recall@10, Search Latency</div>
+  <div style="margin-top:10px;font-weight:700;color:#f59e0b;">Pending Architecture Review:</div>
+  <div>⏸ Team 5 Storage bucket strategy (autorag-{org_id} vs single documents/ bucket)</div>
+  <div>⏸ F-5 Security Hardening owner clarification (currently Team 8 / Gopinadh Bapatla)</div>
+</div>
+
 </body>
 </html>
 

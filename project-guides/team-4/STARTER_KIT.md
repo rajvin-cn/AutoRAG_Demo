@@ -185,7 +185,11 @@ class GraphState(TypedDict):
     retry_count: int
     max_retries: int                # always 3
     llm_provider_used: Optional[str]
-    execution_trace: List[dict]
+    execution_trace: List[dict]     # Rule 86 — each entry must contain:
+    # { "node": str, "timestamp": str, "x_trace_id": str,
+    #   "graph_state_version": str, "latency_ms": int, "status": str,
+    #   "retry_count": int, "cost_usd": float, "provider": str,
+    #   "prompt_tokens": int, "completion_tokens": int }
 
     # Deploy
     deploy_status: Optional[str]
