@@ -157,11 +157,15 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
 .sprint-1 { background: var(--blue-xlight); border-color: #bfdbfe; }
 .sprint-1-5 { background: #f0fdf4; border-color: #bbf7d0; }
 .sprint-2 { background: var(--purple-light); border-color: #c4b5fd; }
+.sprint-4 { background: #fdf4ff; border-color: #e9d5ff; }
+.sprint-5 { background: #fff7ed; border-color: #fed7aa; }
 .sprint-header { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
 .sprint-0 .sprint-header { color: #b91c1c; }
 .sprint-1 .sprint-header { color: #1d4ed8; }
 .sprint-1-5 .sprint-header { color: #15803d; }
 .sprint-2 .sprint-header { color: #5b21b6; }
+.sprint-4 .sprint-header { color: #6b21a8; }
+.sprint-5 .sprint-header { color: #92400e; }
 .sprint-desc { font-size: 11px; color: #334155; font-weight: 500; margin-bottom: 10px; }
 .sprint-tasks { display: flex; flex-direction: column; gap: 5px; }
 .sprint-task { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #1e293b; font-weight: 500; }
@@ -170,6 +174,8 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
 .s1-id { background: #dbeafe; color: #1d4ed8; }
 .s15-id { background: #dcfce7; color: #15803d; }
 .s2-id { background: #ede9fe; color: #6d28d9; }
+.s4-id { background: #f3e8ff; color: #6d28d9; }
+.s5-id { background: #ffedd5; color: #c2410c; }
 
 /* ── RISK PANEL ─────────────────────────── */
 .risk-grid { display: flex; flex-direction: column; gap: 8px; }
@@ -387,7 +393,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     </div>
     <div class="kpi-card green">
       <div class="kpi-label">Completed</div>
-      <div class="kpi-value green">27</div>
+      <div class="kpi-value green">34</div>
       <div class="kpi-sub">38% of total</div>
     </div>
     <div class="kpi-card blue">
@@ -397,8 +403,8 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     </div>
     <div class="kpi-card amber">
       <div class="kpi-label">Blockers</div>
-      <div class="kpi-value amber">4</div>
-      <div class="kpi-sub">D-20, D-21, D-23–24</div>
+      <div class="kpi-value amber">1</div>
+      <div class="kpi-sub">D-24 ECS Fargate</div>
     </div>
     <div class="kpi-card amber">
       <div class="kpi-label">At Risk</div>
@@ -443,8 +449,8 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         </div>
         <div class="pt-row">
           <div class="pt-label">Phase D</div>
-          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="6"></div></div>
-          <div class="pt-pct progress">6%</div>
+          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="31"></div></div>
+          <div class="pt-pct progress">31%</div>
           <div class="pt-badge progress">ACTIVE</div>
         </div>
         <div class="pt-row">
@@ -462,7 +468,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
       </div>
       <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
         <span style="font-size:12px;color:var(--text3)">Overall completion</span>
-        <span style="font-size:20px;font-weight:800;color:var(--blue)">50%</span>
+        <span style="font-size:20px;font-weight:800;color:var(--blue)">47%</span>
       </div>
     </div>
 
@@ -666,69 +672,90 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     </div>
     <div class="sprint-card sprint-1">
       <div class="sprint-header">🏗️ Sprint 1 — NOW</div>
-      <div class="sprint-desc">Core infrastructure</div>
+      <div class="sprint-desc">Core infrastructure + audit fixes</div>
       <div class="sprint-tasks">
         <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">D-1</span> FastAPI shell ✅</div>
         <div class="sprint-task"><span class="sprint-task-id s1-id">D-3</span> Core SQL tables</div>
-        <div class="sprint-task"><span class="sprint-task-id s1-id">D-4</span> Audit log</div>
+        <div class="sprint-task" style="background:#eff6ff;border-radius:5px;padding:2px 5px;"><span class="sprint-task-id s1-id">D-4</span> Audit log <span style="font-size:9px;font-weight:700;color:#1d4ed8;margin-left:4px;">▶ ACTIVE</span></div>
         <div class="sprint-task"><span class="sprint-task-id s1-id">D-5</span> Document parser</div>
         <div class="sprint-task"><span class="sprint-task-id s1-id">D-6</span> PII masking</div>
-        <div class="sprint-task"><span class="sprint-task-id s1-id">D-7</span> LangGraph state</div>
+        <div class="sprint-task" style="background:#fef3c7;border-radius:5px;padding:2px 5px;"><span class="sprint-task-id s1-id">D-7</span> LangGraph state <span style="font-size:9px;font-weight:700;color:#d97706;margin-left:4px;">⚠ AT RISK</span></div>
+        <div style="margin:8px 0 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#64748b;border-top:1px dashed #e2e8f0;padding-top:8px;">Audit Fixes (17-Jun-2026)</div>
+        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">D-19</span> audit_log CheckConstraint ✅</div>
+        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">D-20</span> Remove hardcoded secrets ✅</div>
+        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">D-21</span> Frontend page docstrings ✅</div>
+        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">D-22</span> X-Trace-ID + types ✅</div>
+        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">D-23</span> Terraform var naming ✅</div>
+        <div class="sprint-task" style="color:#dc2626;font-weight:700;"><span class="sprint-task-id" style="background:#fee2e2;color:#991b1b;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:800;">D-24</span> ECS Fargate task defs 🔴 AT RISK</div>
+        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">D-25</span> S3 state bucket security ✅</div>
+        <div class="sprint-task"><span class="sprint-task-id s1-id">D-26</span> IAM policies ECS role</div>
+        <div class="sprint-task"><span class="sprint-task-id s1-id">D-27</span> ALB security group</div>
+        <div class="sprint-task"><span class="sprint-task-id s1-id">D-28</span> VPC AZ defaults fix</div>
+        <div class="sprint-task" style="text-decoration:line-through;color:#94a3b8;"><span class="sprint-task-id s0-id">D-29</span> Bootstrap outputs ✅</div>
       </div>
     </div>
     <div class="sprint-card sprint-1-5">
-      <div class="sprint-header">🔄 Sprint 2</div>
-      <div class="sprint-desc">Vector DB + retrieval pipeline</div>
+      <div class="sprint-header">🔄 Sprint 2 — QUEUED</div>
+      <div class="sprint-desc">Vector DB + chunking adapters + embeddings (D-8 to D-12)</div>
+      <div style="font-size:10px;font-weight:700;color:#d97706;background:#fef3c7;border-radius:4px;padding:3px 8px;margin-bottom:8px;">⏳ Blocked by: D-7 LangGraph state</div>
       <div class="sprint-tasks">
-        <div class="sprint-task"><span class="sprint-task-id s15-id">D-8</span> Graph checkpointing</div>
-        <div class="sprint-task"><span class="sprint-task-id s15-id">D-9</span> Retry edges</div>
-        <div class="sprint-task"><span class="sprint-task-id s15-id">D-10</span> Vector client</div>
-        <div class="sprint-task"><span class="sprint-task-id s15-id">D-11</span> Chunking adapters</div>
-        <div class="sprint-task"><span class="sprint-task-id s15-id">D-12</span> Gemini embeddings</div>
+        <div class="sprint-task"><span class="sprint-task-id s15-id">D-8</span> PostgreSQL graph checkpointing</div>
+        <div class="sprint-task"><span class="sprint-task-id s15-id">D-9</span> Explicit retry graph edges</div>
+        <div class="sprint-task"><span class="sprint-task-id s15-id">D-10</span> Supabase Vector client wrapper</div>
+        <div class="sprint-task"><span class="sprint-task-id s15-id">D-11</span> Chunking adapters (Semantic, Hierarchical, Late)</div>
+        <div class="sprint-task"><span class="sprint-task-id s15-id">D-12</span> Gemini Embedding 2 batch</div>
       </div>
     </div>
     <div class="sprint-card sprint-2">
-      <div class="sprint-header">⚙ Sprint 3</div>
-      <div class="sprint-desc">Evaluation + deploy gate (Phase D)</div>
+      <div class="sprint-header">⚙️ Sprint 3 — QUEUED</div>
+      <div class="sprint-desc">Hybrid search + reranking + evaluation stack + deploy gate (D-13 to D-18)</div>
+      <div style="font-size:10px;font-weight:700;color:#d97706;background:#fef3c7;border-radius:4px;padding:3px 8px;margin-bottom:8px;">⏳ Blocked by: D-10 chain (Vector client → D-13)</div>
       <div class="sprint-tasks">
-        <div class="sprint-task"><span class="sprint-task-id s2-id">D-13</span> Hybrid search</div>
-        <div class="sprint-task"><span class="sprint-task-id s2-id">D-14</span> Cohere rerank</div>
-        <div class="sprint-task"><span class="sprint-task-id s2-id">D-15</span> Unified Score</div>
-        <div class="sprint-task"><span class="sprint-task-id s2-id">D-16</span> RAGAS metrics</div>
-        <div class="sprint-task"><span class="sprint-task-id s2-id">D-17</span> Adversarial tests</div>
-        <div class="sprint-task"><span class="sprint-task-id s2-id">D-18</span> Deploy gate</div>
+        <div class="sprint-task"><span class="sprint-task-id s2-id">D-13</span> Dense + BM25 hybrid search</div>
+        <div class="sprint-task"><span class="sprint-task-id s2-id">D-14</span> Cohere Rerank (fallback: BGE)</div>
+        <div class="sprint-task"><span class="sprint-task-id s2-id">D-15</span> Unified Score (0.25R + 0.35Q + 0.25F − 0.10L − 0.05C)</div>
+        <div class="sprint-task"><span class="sprint-task-id s2-id">D-16</span> RAGAS metrics (Faithfulness, Precision, Recall)</div>
+        <div class="sprint-task"><span class="sprint-task-id s2-id">D-17</span> Adversarial Q&amp;A suite (10 unanswerable questions)</div>
+        <div class="sprint-task"><span class="sprint-task-id s2-id">D-18</span> Deploy eligibility gate (Unified Score ≥ 0.85)</div>
       </div>
     </div>
 
     <div class="sprint-card sprint-4">
-      <div class="sprint-header">🔗 Sprint 4 — Phase E</div>
-      <div class="sprint-desc">Closed-loop agents + Frontend + Integrations</div>
+      <div class="sprint-header">🔗 Sprint 4 — Phase E — QUEUED</div>
+      <div class="sprint-desc">Closed-loop agents + Next.js dashboard + integrations (E-1 to E-8)</div>
+      <div style="font-size:10px;font-weight:700;color:#d97706;background:#fef3c7;border-radius:4px;padding:3px 8px;margin-bottom:8px;">⏳ Blocked by: D-3 stable + D-7 stable (agent chain + dashboard data)</div>
       <div class="sprint-tasks">
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-1</span> Diagnoser agent</div>
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-2</span> Improver agent</div>
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-3</span> MLflow telemetry</div>
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-4</span> Next.js dashboard</div>
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-5</span> Configurator wizard</div>
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-6</span> Real-time charts</div>
+        <div style="margin:0 0 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#5b21b6;">Agent Chain</div>
+        <div class="sprint-task"><span class="sprint-task-id s4-id">E-1</span> Diagnoser agent (5-type failure classification)</div>
+        <div class="sprint-task"><span class="sprint-task-id s4-id">E-2</span> Improver agent (hyperparameter variant generation)</div>
+        <div class="sprint-task"><span class="sprint-task-id s4-id">E-3</span> MLflow experiment logging</div>
         <div class="sprint-task"><span class="sprint-task-id s4-id">E-7</span> Query Rewriter agent</div>
-        <div class="sprint-task"><span class="sprint-task-id s4-id">E-8</span> Compressor agent</div>
+        <div class="sprint-task"><span class="sprint-task-id s4-id">E-8</span> Context Compressor agent</div>
+        <div style="margin:8px 0 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#5b21b6;border-top:1px dashed #ede9fe;padding-top:8px;">Dashboard</div>
+        <div class="sprint-task"><span class="sprint-task-id s4-id">E-4</span> Next.js 16 dashboard shell</div>
+        <div class="sprint-task"><span class="sprint-task-id s4-id">E-5</span> Configurator wizard (6-step UI)</div>
+        <div class="sprint-task"><span class="sprint-task-id s4-id">E-6</span> Real-time agent progress charts</div>
       </div>
     </div>
 
     <div class="sprint-card sprint-5">
-      <div class="sprint-header">🚀 Sprint 5 — Phase F</div>
-      <div class="sprint-desc">Production hardening + Blue-Green + Launch</div>
+      <div class="sprint-header">🚀 Sprint 5 — Phase F — QUEUED</div>
+      <div class="sprint-desc">Production hardening + Blue-Green ECS + Launch + VS Code Extension (F-10 backlog)</div>
+      <div style="font-size:10px;font-weight:700;color:#d97706;background:#fef3c7;border-radius:4px;padding:3px 8px;margin-bottom:8px;">⏳ Blocked by: Phase D + Phase E complete</div>
       <div class="sprint-tasks">
-        <div class="sprint-task"><span class="sprint-task-id s5-id">F-1</span> Blue-Green ECS deploy</div>
-        <div class="sprint-task"><span class="sprint-task-id s5-id">F-2</span> Auto-rollback canary</div>
-        <div class="sprint-task"><span class="sprint-task-id s5-id">F-3</span> Prometheus + Grafana</div>
-        <div class="sprint-task"><span class="sprint-task-id s5-id">F-4</span> Load testing</div>
-        <div class="sprint-task"><span class="sprint-task-id s5-id">F-5</span> Security hardening</div>
-        <div class="sprint-task"><span class="sprint-task-id s5-id">F-6</span> Terraform infra finalization</div>
-        <div class="sprint-task"><span class="sprint-task-id s5-id">F-7</span> E2E smoke tests (Playwright)</div>
-        <div class="sprint-task"><span class="sprint-task-id s5-id">F-8</span> Production launch</div>
-        <div class="sprint-task"><span class="sprint-task-id s5-id">F-9</span> Observer agent</div>
-        <div class="sprint-task"><span class="sprint-task-id s5-id">F-10</span> VS Code Extension (backlog)</div>
+        <div style="margin:0 0 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#0f172a;">Infrastructure</div>
+        <div class="sprint-task"><span class="sprint-task-id s5-id">F-1</span> Blue-Green ECS Fargate deploy</div>
+        <div class="sprint-task"><span class="sprint-task-id s5-id">F-2</span> Auto-rollback canary (error &gt; 1%, p95 &gt; 3s)</div>
+        <div class="sprint-task"><span class="sprint-task-id s5-id">F-3</span> Prometheus + Grafana dashboards</div>
+        <div class="sprint-task"><span class="sprint-task-id s5-id">F-6</span> Terraform infra finalization (ECS, ALB, WAF)</div>
+        <div style="margin:8px 0 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#0f172a;border-top:1px dashed #e2e8f0;padding-top:8px;">Quality &amp; Launch</div>
+        <div class="sprint-task"><span class="sprint-task-id s5-id">F-4</span> Load testing + performance validation</div>
+        <div class="sprint-task"><span class="sprint-task-id s5-id">F-5</span> Security hardening + gitleaks + bandit</div>
+        <div class="sprint-task"><span class="sprint-task-id s5-id">F-7</span> E2E smoke tests — all 14 endpoints (Playwright)</div>
+        <div class="sprint-task"><span class="sprint-task-id s5-id">F-9</span> Observer agent (latency + cost + quality loop)</div>
+        <div class="sprint-task"><span class="sprint-task-id s5-id">F-8</span> Production launch + post-launch monitoring</div>
+        <div style="margin:8px 0 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#64748b;border-top:1px dashed #e2e8f0;padding-top:8px;">Backlog</div>
+        <div class="sprint-task" style="opacity:0.6;"><span class="sprint-task-id" style="background:#f1f5f9;color:#475569;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:800;">F-10</span> VS Code Extension (after F-7 + F-8 stable)</div>
       </div>
     </div>
   </div>
@@ -754,7 +781,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <div class="risk-row warn">
           <div class="risk-icon">🟠</div>
           <div class="risk-id warn">D-7</div>
-          <div class="risk-name">LangGraph GraphState — UNBLOCKED (D-1 ✅ DONE)<br/><span style="font-size:11px;color:#334155;font-weight:600">Blocks D-8, D-9, E-1, E-2 — Start now</span></div>
+          <div class="risk-name">LangGraph GraphState — UNBLOCKED (D-1 ✅ DONE)<br/><span style="font-size:11px;color:#334155;font-weight:600">Blocks D-8, D-9, E-1, E-2, E-7, E-8 — AT RISK: start immediately</span></div>
           <div class="risk-badge badge-high">HIGH</div>
         </div>
         <div class="risk-row warn">
@@ -764,17 +791,23 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <div class="risk-badge badge-high">HIGH</div>
         </div>
         <div class="risk-row" style="background:#f0fdf4;border-left:3px solid #22c55e;"><div class="risk-icon">✅</div><div class="risk-id" style="color:#16a34a;">C-9b</div><div class="risk-name">Frontend .env.dev verified — RESOLVED<br/><span style="font-size:11px;color:#334155;font-weight:600">C-9b + C-Final DONE. Phase C 100% complete.</span></div><div class="risk-badge" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">RESOLVED</div></div>
-        <div class="risk-row warn">
+        <div class="risk-row" style="background:#f0fdf4;border-left:3px solid #22c55e;">
+          <div class="risk-icon">✅</div>
+          <div class="risk-id" style="color:#16a34a;">D-23</div>
+          <div class="risk-name">Terraform variable naming mismatch — RESOLVED<br/><span style="font-size:11px;color:#334155;font-weight:600">main.tf variable names aligned with module declarations (env→environment, api_image→backend_image_url). terraform plan unblocked. D-24 can proceed.</span></div>
+          <div class="risk-badge" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">RESOLVED</div>
+        </div>
+        <div class="risk-row crit">
           <div class="risk-icon">🔴</div>
-          <div class="risk-id warn">D-23</div>
-          <div class="risk-name">Terraform variable naming mismatch — BLOCKS INFRA<br/><span style="font-size:11px;color:#334155;font-weight:600">main.tf passes env/api_image but modules expect environment/backend_image_url. terraform plan fails. Fix before D-24.</span></div>
-          <div class="risk-badge badge-high">CRITICAL</div>
+          <div class="risk-id crit">D-24</div>
+          <div class="risk-name">ECS Fargate module unimplemented — BLOCKS PRODUCTION<br/><span style="font-size:11px;color:#334155;font-weight:600">Only empty ECS cluster exists. Missing task defs, Blue/Green CodeDeploy, rollback alarms, Secrets Manager injection. Owned by Team 1.</span></div>
+          <div class="risk-badge badge-critical">CRITICAL</div>
         </div>
         <div class="risk-row warn">
-          <div class="risk-icon">🔴</div>
-          <div class="risk-id warn">D-24</div>
-          <div class="risk-name">ECS Fargate module unimplemented — BLOCKS PRODUCTION<br/><span style="font-size:11px;color:#334155;font-weight:600">Only empty ECS cluster exists. Missing task defs, Blue/Green CodeDeploy, rollback alarms, Secrets Manager injection. Owned by Team 1.</span></div>
-          <div class="risk-badge badge-high">CRITICAL</div>
+          <div class="risk-icon">🟠</div>
+          <div class="risk-id warn">D-26–28</div>
+          <div class="risk-name">Terraform IAM / ALB SG / VPC AZ gaps — cascade blockers<br/><span style="font-size:11px;color:#334155;font-weight:600">D-26 (IAM roles), D-27 (ALB security groups), D-28 (VPC AZ config) — all block Phase F. Proceed after D-24.</span></div>
+          <div class="risk-badge badge-high">MEDIUM</div>
         </div>
       </div>
     </div>
@@ -910,7 +943,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           </div>
 
           <!-- E-4 → E-5 → E-6 dashboard chain -->
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
             <div style="font-size:10px;font-weight:700;color:#5b21b6;min-width:80px;">Dashboard:</div>
             <div class="df-box gray"><span class="df-id">D-15</span><span class="df-lbl">Score</span></div>
             <span style="font-size:11px;color:#64748b;">+</span>
@@ -921,6 +954,35 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
             <div class="df-box purple"><span class="df-id">E-5</span><span class="df-lbl">Configurator</span></div>
             <div class="df-arr">→</div>
             <div class="df-box purple"><span class="df-id">E-6</span><span class="df-lbl">Live Charts</span></div>
+          </div>
+
+          <!-- E-7, E-8 retrieval agents (also blocked by D-7) -->
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <div style="font-size:10px;font-weight:700;color:#5b21b6;min-width:80px;">Retrieval:</div>
+            <div class="df-box amber"><span class="df-id">D-7</span><span class="df-lbl">LangGraph ⚠</span></div>
+            <div class="df-arr">→</div>
+            <div class="df-box purple"><span class="df-id">E-7</span><span class="df-lbl">Query Rewriter</span></div>
+            <span style="font-size:11px;color:#64748b;">+</span>
+            <div class="df-box purple"><span class="df-id">E-8</span><span class="df-lbl">Compressor</span></div>
+          </div>
+        </div>
+
+        <!-- ROW 5: Terraform Fix Chain -->
+        <div class="df-section">
+          <div class="df-section-title">🔴 Terraform Fix Chain — Phase F Gate (Team 1)</div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <div style="font-size:10px;font-weight:700;color:#b91c1c;min-width:80px;">Infra Chain:</div>
+            <div class="df-box green"><span class="df-id">D-23</span><span class="df-lbl">Var fix ✅</span></div>
+            <div class="df-arr">→</div>
+            <div class="df-box red" style="background:#fee2e2;border-color:#fca5a5;"><span class="df-id" style="color:#dc2626;">D-24</span><span class="df-lbl" style="color:#dc2626;">ECS Fargate 🔴</span></div>
+            <div class="df-arr">→</div>
+            <div class="df-box amber"><span class="df-id">D-26</span><span class="df-lbl">IAM Roles</span></div>
+            <span style="font-size:11px;color:#64748b;">+</span>
+            <div class="df-box amber"><span class="df-id">D-27</span><span class="df-lbl">ALB SG</span></div>
+            <span style="font-size:11px;color:#64748b;">+</span>
+            <div class="df-box amber"><span class="df-id">D-28</span><span class="df-lbl">VPC AZ</span></div>
+            <div class="df-arr">→</div>
+            <div class="df-box green"><span class="df-id">Phase F</span><span class="df-lbl">Production</span></div>
           </div>
         </div>
 
@@ -994,7 +1056,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td class="t-id">C-8</td><td class="t-name">Generate API keys + populate autorag-server/.env.dev</td><td class="t-branch">—</td><td class="t-lead">Mahesh/Bhavesh delegate</td><td class="t-team">EURI Team</td><td><div class="deps"><span class="dep-label">blocks:</span><span class="dep-tag">C-9a</span><span class="dep-tag">C-9b</span><span class="dep-tag">D-1</span><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">C-9a</td><td class="t-name">Verify API keys + Supabase DB URL</td><td class="t-branch">—</td><td class="t-lead">Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">C-8</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">C-9b</td><td class="t-name">Populate autorag-client/.env.dev</td><td class="t-branch">—</td><td class="t-lead">Vansh</td><td class="t-team">Team 3</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9a</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td class="t-id">C-Final</td><td class="t-name">Create Sprint 1 Starter Kits (All 10 Teams)</td><td class="t-branch">project_docs/7_Tasks/</td><td class="t-lead">Mahesh Kumar (coords)</td><td class="t-team">All Leads</td><td><div class="deps"><span class="dep-tag">C-9a</span><span class="dep-tag">C-9b</span><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">C-Final</td><td class="t-name">Create Sprint 1 Starter Kits (All 10 Teams)</td><td class="t-branch">project-guides/team-*/</td><td class="t-lead">Mahesh Kumar (coords)</td><td class="t-team">All Leads</td><td><div class="deps"><span class="dep-tag">C-9a</span><span class="dep-tag">C-9b</span><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
       </tbody></table>
     </div>
   </div>
@@ -1004,7 +1066,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="phase-header" onclick="tog('pd')">
       <div class="phase-pill pill-amber">D</div>
       <div class="phase-title"><h3>Phase D — Core Implementation (29 Tasks)</h3><p>FastAPI, database, LangGraph, vector DB, retrieval, evaluation + audit fixes</p></div>
-      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">2 / 29</span><span class="phase-toggle">▼</span></div>
+      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">9 / 29</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
       <div class="phase-note"><strong>✅ Gate 5/5 Clear — Phase C COMPLETE:</strong> C-8 + C-9a + C-9b + D-2 + C-Final ALL DONE. Phase D ACTIVE.</div>
@@ -1012,10 +1074,10 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td class="t-id">D-1</td><td class="t-name">FastAPI shell, health check, OpenAPI</td><td class="t-branch">feature/fastapi-shell</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-2</td><td class="t-name">Alembic migrations bootstrap</td><td class="t-branch">feature/alembic-bootstrap</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-3</td><td class="t-name">Core SQL tables (pipelines, runs, evals, deploys)</td><td class="t-branch">feature/backend-core-schema</td><td class="t-lead">Vikash Kumar</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">D-4</td><td class="t-name">audit_log table (INSERT ONLY)</td><td class="t-branch">feature/immutable-audit-log</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">D-4</td><td class="t-name">audit_log table (INSERT ONLY)</td><td class="t-branch">feature/immutable-audit-log</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
         <tr><td class="t-id">D-5</td><td class="t-name">Document parser + Supabase Storage</td><td class="t-branch">feature/ingest-document-parser</td><td class="t-lead">Vikash Kumar + Santosh V</td><td class="t-team">Team 5 + 7</td><td><div class="deps"><span class="dep-tag">D-3</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-6</td><td class="t-name">Custom PII Detection &amp; Masking</td><td class="t-branch">feature/ingest-pii-masking</td><td class="t-lead">Santosh V</td><td class="t-team">Team 7</td><td><div class="deps"><span class="dep-tag">D-5</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">D-7</td><td class="t-name">LangGraph + GraphState schema</td><td class="t-branch">feature/langgraph-runtime</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-1 ✅</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">D-7</td><td class="t-name">LangGraph + GraphState schema</td><td class="t-branch">feature/langgraph-runtime</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-1 ✅</span></div></td><td><span class="badge badge-atrisk">AT RISK</span></td></tr>
         <tr><td class="t-id">D-8</td><td class="t-name">PostgreSQL graph checkpointing</td><td class="t-branch">feature/graph-checkpointing</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-9</td><td class="t-name">Explicit retry graph edges</td><td class="t-branch">feature/retry-routing</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-10</td><td class="t-name">Supabase Vector client wrapper</td><td class="t-branch">feature/supabase-vector-client</td><td class="t-lead">Sohail Sheikh</td><td class="t-team">Team 6</td><td><div class="deps"><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
@@ -1027,17 +1089,17 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td class="t-id">D-16</td><td class="t-name">RAGAS metrics (Faithfulness, Precision, Recall)</td><td class="t-branch">feature/ragas-metrics</td><td class="t-lead">Mrityunjay</td><td class="t-team">Team 2</td><td><div class="deps"><span class="dep-tag">D-15</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-17</td><td class="t-name">Adversarial Q&amp;A suite (10 unanswerable questions)</td><td class="t-branch">feature/adversarial-tests</td><td class="t-lead">Mrityunjay</td><td class="t-team">Team 2</td><td><div class="deps"><span class="dep-tag">D-15</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-18</td><td class="t-name">Deploy eligibility gate (Unified Score ≥ 0.85)</td><td class="t-branch">feature/deploy-gate</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-15</span><span class="dep-tag">D-16</span><span class="dep-tag">D-17</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">D-19</td><td class="t-name">✅ Fix audit_log CheckConstraint — add cost_limit_exceeded event type (Rule 86)</td><td class="t-branch">fix/d19-audit-log-constraint</td><td class="t-lead">Vikash Kumar</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-4</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr style="background:#fff7f7"><td class="t-id">D-20</td><td class="t-name">🔴 Remove hardcoded secrets from config.py — JWT default, DB URL creds, Docker creds</td><td class="t-branch">fix/config-hardcoded-secrets</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-atrisk">AT RISK</span></td></tr>
-        <tr style="background:#fff7f7"><td class="t-id">D-21</td><td class="t-name">🔴 Fix wrong /settings docstrings in pipelines, experiments, audit-log page files</td><td class="t-branch">fix/frontend-page-docstrings</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span></div></td><td><span class="badge badge-atrisk">AT RISK</span></td></tr>
-        <tr><td class="t-id">D-22</td><td class="t-name">Type unknown params + implement X-Trace-ID header injection in api-client.ts</td><td class="t-branch">fix/api-client-types-trace-id</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr style="background:#fff7f7"><td class="t-id">D-23</td><td class="t-name">🔴 Fix Terraform module variable naming mismatch (env→environment, api_image→backend_image_url) — terraform plan fails</td><td class="t-branch">fix/terraform-variable-naming</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td>—</td><td><span class="badge badge-atrisk">AT RISK</span></td></tr>
-        <tr style="background:#fff7f7"><td class="t-id">D-24</td><td class="t-name">🔴 Implement ECS Fargate task definitions + Blue/Green CodeDeploy + CloudWatch rollback alarms</td><td class="t-branch">feat/ecs-fargate-task-definitions</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-atrisk">AT RISK</span></td></tr>
-        <tr><td class="t-id">D-25</td><td class="t-name">Add S3 state bucket versioning, AES256 encryption, block-public-access</td><td class="t-branch">fix/terraform-s3-security</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">D-26</td><td class="t-name">Attach IAM policies to ECS task execution role (ECR pull + Secrets Manager + CloudWatch Logs)</td><td class="t-branch">fix/terraform-iam-policies</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">D-27</td><td class="t-name">Add explicit security group to ALB module (ports 80/443)</td><td class="t-branch">fix/terraform-alb-security-group</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">D-28</td><td class="t-name">Fix VPC default availability zones from us-east-1 to ap-south-1</td><td class="t-branch">fix/terraform-vpc-az-defaults</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">D-29</td><td class="t-name">Create Terraform bootstrap outputs (state_bucket_name, lock_table_name) for auto-wiring</td><td class="t-branch">fix/terraform-bootstrap-outputs</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td>—</td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">D-19</td><td class="t-name">✅ Fix audit_log CheckConstraint — add cost_limit_exceeded event type (Rule 86)</td><td class="t-branch">feature/audit-log-fix-cost-limit-event</td><td class="t-lead">Vikash Kumar</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-4</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">D-20</td><td class="t-name">✅ Remove hardcoded secrets from config.py — JWT default, DB URL creds, Docker creds</td><td class="t-branch">feature/config-remove-hardcoded-secrets</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">D-21</td><td class="t-name">✅ Fix wrong /settings docstrings in pipelines, experiments, audit-log page files</td><td class="t-branch">feature/frontend-fix-page-docstrings</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">E-4</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">D-22</td><td class="t-name">✅ Type unknown params + implement X-Trace-ID header injection in api-client.ts</td><td class="t-branch">feature/api-client-types-trace-id</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">E-4</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">D-23</td><td class="t-name">✅ Fix Terraform module variable naming mismatch (env→environment, api_image→backend_image_url)</td><td class="t-branch">feature/terraform-fix-variable-naming</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td>—</td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr style="background:#fff7f7"><td class="t-id">D-24</td><td class="t-name">🔴 Implement ECS Fargate task definitions + Blue/Green CodeDeploy + CloudWatch rollback alarms</td><td class="t-branch">feature/ecs-fargate-task-definitions</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-atrisk">AT RISK</span></td></tr>
+        <tr><td class="t-id">D-25</td><td class="t-name">✅ Add S3 state bucket versioning, AES256 encryption, block-public-access</td><td class="t-branch">feature/terraform-s3-state-security</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">D-26</td><td class="t-name">Attach IAM policies to ECS task execution role (ECR pull + Secrets Manager + CloudWatch Logs)</td><td class="t-branch">feature/terraform-iam-policies</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">D-27</td><td class="t-name">Add explicit security group to ALB module (ports 80/443)</td><td class="t-branch">feature/terraform-alb-security-group</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">D-28</td><td class="t-name">Fix VPC default availability zones from us-east-1 to ap-south-1</td><td class="t-branch">feature/terraform-vpc-az-defaults</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">D-29</td><td class="t-name">✅ Create Terraform bootstrap outputs (state_bucket_name, lock_table_name) for auto-wiring</td><td class="t-branch">feature/terraform-bootstrap-outputs</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td>—</td><td><span class="badge badge-done">DONE</span></td></tr>
       </tbody></table>
     </div>
   </div>
@@ -1097,10 +1159,10 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td><strong>A</strong></td><td>Architecture &amp; Design</td><td>6</td><td>6</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td><strong>B</strong></td><td>Foundation &amp; Governance</td><td>7</td><td>7</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td><strong>C</strong></td><td>Platform Setup</td><td>12</td><td>12</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td><strong>D</strong></td><td>Core Implementation + Audit Fixes</td><td>29</td><td>2</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="7"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
+        <tr><td><strong>D</strong></td><td>Core Implementation + Audit Fixes</td><td>29</td><td>9</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="31"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
         <tr><td><strong>E</strong></td><td>Integration &amp; Testing</td><td>8</td><td>0</td><td><div class="mini-track"><div class="mini-fill mini-idle" data-pct="0"></div></div></td><td><span class="badge badge-pending">QUEUED</span></td></tr>
         <tr><td><strong>F</strong></td><td>Production Launch</td><td>10</td><td>0</td><td><div class="mini-track"><div class="mini-fill mini-idle" data-pct="0"></div></div></td><td><span class="badge badge-notstarted">NOT STARTED</span></td></tr>
-        <tr><td><strong>Total</strong></td><td></td><td><strong>72</strong></td><td><strong>27</strong></td><td><div class="mini-track" style="min-width:120px"><div class="mini-fill mini-progress" data-pct="38"></div></div></td><td><strong style="color:var(--blue)">38% complete</strong></td></tr>
+        <tr><td><strong>Total</strong></td><td></td><td><strong>72</strong></td><td><strong>34</strong></td><td><div class="mini-track" style="min-width:120px"><div class="mini-fill mini-progress" data-pct="47"></div></div></td><td><strong style="color:var(--blue)">47% complete</strong></td></tr>
       </tbody>
     </table>
   </div>
@@ -1177,7 +1239,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     'C-8': ['autorag-server/.env.dev.example', 'autorag-client/.env.dev.example'],
     'C-9a': ['autorag-server/.env.dev.example'],
     'C-9b': ['autorag-client/.env.dev.example'],
-    'C-Final': ['project_docs/7_Tasks/sprint-1/', 'project_docs/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM1.md', 'project_docs/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM4.md', 'project_docs/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM7.md', 'project_docs/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM9.md'],
+    'C-Final': ['project-guides/team-1/STARTER_KIT.md', 'project-guides/team-2/STARTER_KIT.md', 'project-guides/team-3/STARTER_KIT.md', 'project-guides/team-4/STARTER_KIT.md', 'project-guides/team-5/STARTER_KIT.md', 'project-guides/team-6/STARTER_KIT.md', 'project-guides/team-7/STARTER_KIT.md', 'project-guides/team-8/STARTER_KIT.md', 'project-guides/team-9/STARTER_KIT.md', 'project-guides/team-10/STARTER_KIT.md'],
     'D-1': ['autorag-server/app/main.py', 'autorag-server/app/api/v1/health.py'],
     'D-2': ['autorag-server/alembic/', 'autorag-server/alembic.ini'],
     'D-3': ['autorag-server/app/db/models/', '.claude/docs/DB_SCHEMA.md'],

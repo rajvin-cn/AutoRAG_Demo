@@ -7,8 +7,8 @@ terraform {
     aws = { source = "hashicorp/aws", version = "~> 5.0" }
   }
   backend "s3" {
-    # TODO: bucket, key, region, dynamodb_table from bootstrap outputs
-    bucket         = "<state-bucket-name>"
+    # Get bucket name from: terraform -chdir=infra/bootstrap output state_bucket_name
+    bucket         = "autorag-tf-state"
     key            = "autorag/terraform.tfstate"
     region         = "ap-south-1"
     dynamodb_table = "autorag-tf-lock"
@@ -21,40 +21,44 @@ provider "aws" {
 }
 
 module "vpc" {
-  source = "./modules/vpc"
-  env    = var.env
+  source      = "./modules/vpc"
+  environment = var.environment
 }
 
 module "ecr" {
-  source = "./modules/ecr"
-  env    = var.env
+  source      = "./modules/ecr"
+  environment = var.environment
 }
 
 module "alb" {
   source            = "./modules/alb"
-  env               = var.env
+  environment       = var.environment
   vpc_id            = module.vpc.vpc_id
   public_subnet_ids = module.vpc.public_subnet_ids
   certificate_arn   = var.certificate_arn
 }
 
 module "iam_core" {
-  source = "./modules/iam_core"
-  env    = var.env
+  source      = "./modules/iam_core"
+  environment = var.environment
 }
 
 module "ecs_fargate" {
-  source               = "./modules/ecs_fargate"
-  env                  = var.env
-  api_image            = var.api_image
-  worker_image         = var.worker_image
-  execution_role_arn   = module.iam_core.execution_role_arn
-  private_subnet_ids   = module.vpc.private_subnet_ids
-  alb_arn              = module.alb.alb_arn
+  source                = "./modules/ecs_fargate"
+  environment           = var.environment
+  backend_image_url     = var.backend_image_url
+  worker_image_url      = var.worker_image_url
+  execution_role_arn    = module.iam_core.execution_role_arn
+  private_subnet_ids    = module.vpc.private_subnet_ids
+  alb_arn               = module.alb.alb_arn
 }
 
-variable "env"             { type = string }
-variable "aws_region"      { type = string; default = "ap-south-1" }
-variable "certificate_arn" { type = string }
-variable "api_image"       { type = string }
-variable "worker_image"    { type = string }
+variable "environment"       { type = string }
+variable "certificate_arn"   { type = string }
+variable "backend_image_url" { type = string }
+variable "worker_image_url"  { type = string }
+
+variable "aws_region" {
+  type    = string
+  default = "ap-south-1"
+}

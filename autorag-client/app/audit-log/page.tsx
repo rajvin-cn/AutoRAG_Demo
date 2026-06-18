@@ -1,6 +1,6 @@
 /**
- * /settings — organization and platform settings.
- * TODO: implement settings management UI
+ * /audit-log — immutable audit event log viewer.
+ * TODO: wire up audit event list from /api/v1/audit-log
  */
 
 export default function SettingsPage() {

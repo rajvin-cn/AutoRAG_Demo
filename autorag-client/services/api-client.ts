@@ -1,21 +1,43 @@
 /**
  * Centralized API client — all 14 backend endpoints via fetch.
- * TODO (Team 9): implement — Spec: .claude/specs/api-design.md § endpoints
+ * Spec: .claude/specs/api-design.md § endpoints
  * All calls inject X-Trace-ID header; all responses unwrapped from APIResponse<T>
  */
 
-import type { APIResponse, Pipeline, ScoreResult, AuditEvent } from "@/types";
+import type {
+  APIResponse,
+  Pipeline,
+  ScoreResult,
+  AuditEvent,
+  CreatePipelineRequest,
+  JobStatusResponse,
+} from "@/types";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  // TODO: inject X-Trace-ID, handle 4xx/5xx with ErrorDetail
-  throw new Error("Not implemented");
+  const res = await fetch(`${BASE_URL}${path}`, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      "X-Trace-ID": crypto.randomUUID(),
+      ...init?.headers,
+    },
+  });
+
+  const envelope: APIResponse<T> = await res.json();
+
+  if (!res.ok || envelope.status === "error") {
+    const msg = envelope.error?.message ?? `HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+
+  return envelope.data;
 }
 
 export const apiClient = {
   // Pipelines
-  createPipeline: (body: unknown): Promise<Pipeline> =>
+  createPipeline: (body: CreatePipelineRequest): Promise<Pipeline> =>
     apiFetch("/api/v1/pipelines", { method: "POST", body: JSON.stringify(body) }),
 
   listPipelines: (orgId: string): Promise<Pipeline[]> =>
@@ -40,6 +62,6 @@ export const apiClient = {
     apiFetch(`/api/v1/audit-log?org_id=${orgId}`),
 
   // Job polling
-  pollJob: (jobId: string): Promise<{ status: string; result: unknown }> =>
+  pollJob: (jobId: string): Promise<JobStatusResponse> =>
     apiFetch(`/api/v1/jobs/${jobId}`),
 };

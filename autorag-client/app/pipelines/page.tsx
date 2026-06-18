@@ -1,6 +1,6 @@
 /**
- * /settings — organization and platform settings.
- * TODO: implement settings management UI
+ * /pipelines — pipeline listing and management.
+ * TODO: wire up real pipeline data from /api/v1/pipelines
  */
 
 export default function SettingsPage() {

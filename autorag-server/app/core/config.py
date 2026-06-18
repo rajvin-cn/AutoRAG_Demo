@@ -56,9 +56,7 @@ class Settings(BaseSettings):
     # Database
     # ─────────────────────────────────────────────────────────────
 
-    database_url: str = Field(
-        default="postgresql+asyncpg://postgres:postgres@localhost:5432/autorag"
-    )
+    database_url: str = Field(...)  # required — set DATABASE_URL in .env
 
     db_pool_size: int = 20
     db_max_overflow: int = 10
@@ -83,7 +81,7 @@ class Settings(BaseSettings):
     # Authentication / Security
     # ─────────────────────────────────────────────────────────────
 
-    jwt_secret_key: str = "CHANGE_ME"
+    jwt_secret_key: str = Field(...)  # required — min 32 chars; set JWT_SECRET_KEY in .env
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
 
@@ -156,10 +154,10 @@ class Settings(BaseSettings):
     # Local Docker — only used by docker-compose (local env)
     # ─────────────────────────────────────────────────────────────
 
-    grafana_password: str = "admin"
-    postgres_user: str = "postgres"
-    postgres_password: str = "postgres"
-    postgres_db: str = "autorag"
+    grafana_password: str = "admin"    # local Docker only — override via env in staging/prod
+    postgres_user: str = "postgres"    # local Docker only — override via env in staging/prod
+    postgres_password: str = "postgres"  # local Docker only — override via env in staging/prod
+    postgres_db: str = "autorag"       # local Docker only — override via env in staging/prod
 
     # ─────────────────────────────────────────────────────────────
     # Cost Budgets — Rule 86 (loaded per environment via env vars)
