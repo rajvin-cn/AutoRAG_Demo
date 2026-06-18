@@ -130,7 +130,7 @@ Nine core agents coordinated via **LangGraph**:
 - `workflow.requires_approval` — Pipeline evaluation falls in the medium risk tier.
 - `workflow.completed` — Pipeline successfully deployed to production.
 - `cost.threshold_exceeded` — LLM query spend exceeds budget rules.
-- `agent.health_degraded` — Sentry exception or p95 latency spike detected.
+- `agent.health_degraded` — Prometheus alert or p95 latency spike detected.
 
 ---
 
@@ -141,7 +141,7 @@ Nine core agents coordinated via **LangGraph**:
 3. **Retrieval:** Dense collection isolation.
 4. **Tool Execution:** LangGraph worker container sandbox bounds.
 5. **Output:** JSON schema validation.
-6. **Monitoring:** Continuous Prometheus/Grafana + Sentry error checks.
+6. **Monitoring:** Continuous Prometheus + Grafana dashboards + alert rules.
 
 ---
 
@@ -270,6 +270,15 @@ Patterns discovered to cause failures — do not repeat:
 **Problem:** The `project_docs/` folder is human-facing formal documents (BRD, PRD, Architecture). Starter kits are operational dev guides — wrong location. Also, old kits were missing PR workflow, CI gate, resources, and master checklist sections.
 **Resolution:** All 10 kits consolidated into `project-guides/team-*/STARTER_KIT.md` with sections 1–17. Old sprint-1/ folder and README deleted. HTML tracker moved from `project_docs/7_Tasks/` to `project-guides/`.
 **Prevention:** All operational guides (starter kits, how-to docs, team sync guides) belong in `project-guides/`. Formal signed-off documents (BRD, PRD, Architecture) belong in `project_docs/`. Never mix.
+
+---
+
+### L-006: Frontend Color Governance + Design System SOT (18-Jun-2026)
+
+**Context:** Introducing E-9 to E-14 frontend tasks (Auth UI, Retrieval, Evaluation, Deployment, Audit, Settings pages) for Team 9 Sprint 4.
+**Problem:** The user's original UI spec used `#6D4AFF` as the accent color. Rule 25 mandates `#7C3AED` (Deep Purple). Additionally, the spec included Storybook in the DoD, but Storybook is not in the approved stack (Vitest + Playwright is). Two competing color values and a unapproved dependency would have created divergence across 10+ files.
+**Resolution:** Standardized on `#7C3AED` throughout. Created `project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md` as the single frontend SOT (colors, typography, spacing, all 9 page specs, component map, DoD). Storybook explicitly excluded in SOT Section 16. Cross-referenced from `.claude/specs/frontend.md` so AI agents auto-discover it.
+**Prevention:** For any new UI feature: check Rule 25 for the canonical accent color (`#7C3AED`) before writing any component. Check `project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md` for the full Design System before generating any page spec. Never add testing tools (Storybook, Jest, etc.) to the DoD without verifying against the approved stack in `specs/stack.md`.
 
 ---
 

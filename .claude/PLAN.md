@@ -23,7 +23,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | ------------------ | ------------------------------------------------------------------------------------------------------ |
 | **Trust & Safety** | Custom PII Detection & Masking; adversarial unanswerable test suites; `Faithfulness < 0.5` hard block |
 | **Correctness**    | Hybrid dense/keyword retrieval; RAGAS metrics; MRR and context precision tracking                      |
-| **Operability**    | ECS Fargate dashboards; Sentry triggers; automated ALB target group rollback                           |
+| **Operability**    | ECS Fargate dashboards; Prometheus + Grafana alerts; automated ALB target group rollback               |
 | **Reach**          | Next.js 16 Dashboard & Configurator; VS Code Productivity Extension                                    |
 
 ---
