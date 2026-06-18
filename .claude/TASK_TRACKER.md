@@ -159,7 +159,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **C-8** | **Generate API keys + populate autorag-server/.env.dev** | **Team 10** | **Mahesh/Bhavesh delegate** | **--** | **DONE** | **--** | **--** | **--** | **DONE. Unblocked C-9a, C-9b, D-2** |
 | **C-9a** | **Verify C-8 completion (API keys + DB URL)** | **Team 10** | **Bhavesh Patel** | **--** | **DONE** | **--** | **--** | **C-8** | **DONE. API keys + Supabase DB URL verified** |
 | **C-9b** | **Populate autorag-client/.env.dev (frontend)** | **Team 3** | **Vansh** | **--** | **DONE** | **--** | **--** | **C-8, C-9a** | **DONE. Supabase URL + anon key populated** |
-| **D-2** | **Alembic migrations bootstrap** | **Team 1** | **Ashish Singh** | **Sprint 1** | **DONE** | **feature/alembic-bootstrap** | **SPRINT1_STARTER_KIT_TEAM1** | **C-8, C-9a** | **DONE. Upgrade + downgrade tested. Unblocks D-3, D-4, D-5, D-6** |
+| **D-2** | **Alembic migrations bootstrap** | **Team 1** | **Ashish Singh** | **Sprint 1** | **DONE** | **feature/alembic-bootstrap** | **project-guides/team-1/STARTER_KIT.md** | **C-8, C-9a** | **DONE. Upgrade + downgrade tested. Unblocks D-3, D-4, D-5, D-6** |
 | **C-Final** | **Create Sprint 1 Starter Kits (All 10 Teams)** | **Team Leads** | **Mahesh coords** | **--** | **DONE** | **--** | **project-guides/team-*/STARTER_KIT.md** | **C-9a, C-9b, D-2** | **DONE. 10 kits moved to project-guides/team-X/STARTER_KIT.md with sections 1–17 (18-Jun-2026). Phase C = 100%** |
 
 ---
@@ -178,11 +178,11 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| D-1 | FastAPI shell, health check, OpenAPI | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/fastapi-shell | SPRINT1_STARTER_KIT_TEAM10 | C-8, C-9 |
-| D-2 | Alembic migrations bootstrap | Team 1 | Ashish Singh | Sprint 1 | ✅ DONE | feature/alembic-bootstrap | SPRINT1_STARTER_KIT_TEAM1 | C-8, C-9 |
-| D-3 | Core SQL tables (pipelines, runs, evals, deploys) | Team 5 | Vikash Kumar | Sprint 1 | PENDING | feature/backend-core-schema | SPRINT1_STARTER_KIT_TEAM5 | D-2 |
+| D-1 | FastAPI shell, health check, OpenAPI | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/fastapi-shell | project-guides/team-1/STARTER_KIT.md0 | C-8, C-9 |
+| D-2 | Alembic migrations bootstrap | Team 1 | Ashish Singh | Sprint 1 | ✅ DONE | feature/alembic-bootstrap | project-guides/team-1/STARTER_KIT.md | C-8, C-9 |
+| D-3 | Core SQL tables (pipelines, runs, evals, deploys) | Team 5 | Vikash Kumar | Sprint 1 | PENDING | feature/backend-core-schema | project-guides/team-5/STARTER_KIT.md | D-2 |
 | D-4 | audit_log table (INSERT ONLY) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | IN PROGRESS | feature/immutable-audit-log | project-guides/team-10/STARTER_KIT.md | D-2 |
-| D-5 | Document parser + Supabase Storage | Team 5 + Team 7 | Vikash Kumar + Santosh V | Sprint 1 | PENDING | feature/ingest-document-parser | SPRINT1_STARTER_KIT_TEAM5 | D-3 |
+| D-5 | Document parser + Supabase Storage | Team 5 + Team 7 | Vikash Kumar + Santosh V | Sprint 1 | PENDING | feature/ingest-document-parser | project-guides/team-5/STARTER_KIT.md | D-3 |
 | D-6 | Custom PII Detection & Masking | Team 7 | Santosh V | Sprint 1 | PENDING | feature/ingest-pii-masking | -- | D-5 |
 
 ---
@@ -202,7 +202,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
 | D-10 | Supabase Vector client wrapper | Team 6 | Sohail Sheikh | Sprint 2 | PENDING | feature/supabase-vector-client | -- | D-1 |
-| D-11 | Chunking adapters (Semantic, Hierarchical, Late) | Team 6 + Team 8 | Sohail Sheikh + Gopinadh Bapatla | Sprint 2 | PENDING | feature/chunking-adapters | SPRINT1_STARTER_KIT_TEAM6 | D-10 |
+| D-11 | Chunking adapters (Semantic, Hierarchical, Late) | Team 6 + Team 8 | Sohail Sheikh + Gopinadh Bapatla | Sprint 2 | PENDING | feature/chunking-adapters | project-guides/team-6/STARTER_KIT.md | D-10 |
 | D-12 | Gemini Embedding 2 batch | Team 5 | Vikash Kumar | Sprint 2 | PENDING | feature/gemini-embeddings | -- | D-10, D-6 |
 | D-13 | Dense + BM25 hybrid search | Team 6 | Sohail Sheikh | Sprint 3 | PENDING | feature/hybrid-search | -- | D-10 |
 | D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Sprint 3 | PENDING | feature/cohere-rerank | -- | D-10 |
@@ -326,7 +326,7 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ## References
 
-- **Detailed acceptance criteria**: See Starter Kit column (e.g., SPRINT1_STARTER_KIT_TEAM1.md)
+- **Detailed acceptance criteria**: See Starter Kit column (e.g., project-guides/team-1/STARTER_KIT.md.md)
 - **Phase strategy**: [PLAN.md](PLAN.md)
 - **Engineering rules**: [CLAUDE.md](CLAUDE.md)
 - **Institutional memory**: [MEMORY.md](MEMORY.md)

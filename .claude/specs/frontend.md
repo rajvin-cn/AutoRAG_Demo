@@ -21,7 +21,7 @@ This document details the architecture, design themes, and routing configuration
 
 ## 1. Project Organization (`/autorag-client/`)
 
-The frontend application uses the **Next.js 14 App Router** structure:
+The frontend application uses the **Next.js 16 App Router** structure:
 
 ```
 autorag-client/

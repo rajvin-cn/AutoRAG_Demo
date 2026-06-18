@@ -17,7 +17,7 @@
 
 ## Purpose
 
-Build the **Next.js 14** frontend for the AutoRAG platform, following the **Glassmorphism Design System (Rule 25)** and implementing the visual requirements for the Configurator Wizard and Agent Monitoring.
+Build the **Next.js 16** frontend for the AutoRAG platform, following the **Glassmorphism Design System (Rule 25)** and implementing the visual requirements for the Configurator Wizard and Agent Monitoring.
 
 ## 📐 Functional UI Requirements (Internal Reference)
 

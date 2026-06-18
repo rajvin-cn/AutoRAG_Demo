@@ -24,7 +24,7 @@ UI/UX standards for the AutoRAG Architect dashboard and configurator. All fronte
 ## Stack (mandatory)
 
 ```
-Next.js 14 (App Router) + TypeScript + Tailwind CSS + shadcn/ui
+Next.js 16 (App Router) + TypeScript + Tailwind CSS + shadcn/ui
 ```
 
 ```bash
