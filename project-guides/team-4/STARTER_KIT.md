@@ -155,6 +155,13 @@ class GraphState(TypedDict):
     graph_state_version: str        # always "v1.0"
     organization_id: str
 
+    # User / Session identity (set at API boundary — never mutated downstream)
+    user_id: Optional[str]          # requesting user → cost attribution + HITL routing
+    session_id: Optional[str]       # groups runs in one session → analytics + debugging
+    created_at: Optional[str]       # ISO 8601 run initiation timestamp → SLA baseline
+    updated_at: Optional[str]       # ISO 8601 last state mutation → Observer staleness
+    deployment_id: Optional[str]    # ECS deployment that produced this run → rollback attribution
+
     # Query
     raw_query: str
     rewritten_query: Optional[str]

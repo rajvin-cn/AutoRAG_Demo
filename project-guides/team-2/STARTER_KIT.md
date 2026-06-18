@@ -215,7 +215,17 @@ RAGAS answer_relevancy  → quality input
 RAGAS context_precision → diagnostic only (not in formula)
 ```
 
-### MLflow Metrics (Rule 86 — Mandatory — 7 metrics)
+### Extended Retrieval Metrics (approved 18-Jun-2026)
+
+```
+MRR                 (Mean Reciprocal Rank)      → ranking quality — detects failures recall alone misses
+nDCG                (Norm. Discounted CG)       → rewards top-ranked docs over lower-ranked ones
+Recall@5            fraction of relevant docs in top 5  → primary UX signal
+Recall@10           fraction of relevant docs in top 10 → sparse-query degradation detection
+search_latency_ms   end-to-end retrieval time   → feeds Unified Score −0.10×Latency penalty term
+```
+
+### MLflow Metrics (Rule 86 — Mandatory — 12 metrics + 1 param)
 
 ```python
 mlflow.log_metrics({
@@ -223,21 +233,26 @@ mlflow.log_metrics({
     "cost_per_query_usd": ...,
     "latency_p95_ms": ...,
     "total_tokens": ...,
-    "llm_provider_used": ...,
     "faithfulness": ...,
     "context_recall": ...,
+    "mrr": ...,
+    "ndcg": ...,
+    "recall_at_5": ...,
+    "recall_at_10": ...,
+    "search_latency_ms": ...,
 })
+mlflow.log_param("llm_provider", provider)      # string — must be log_param not log_metric
 ```
 
 ### Acceptance Criteria
 
 ```
 ✓ RAGASService in app/services/ragas_service.py
-✓ Returns all 4 RAGAS metrics per evaluation run
+✓ Returns all 9 RAGAS metrics per evaluation run (4 original + 5 extended)
 ✓ RAGAS outputs feed into UnifiedScoreService.compute()
 ✓ MLflow run opened per evaluation call
-✓ 7 mandatory MLflow metrics logged (Rule 86)
-✓ Integration test: 3 Q&A pairs → 4 metrics returned
+✓ 11 mandatory MLflow metrics + 1 param logged (Rule 86)
+✓ Integration test: 3 Q&A pairs → 9 metrics returned
 ✓ make lint + make test pass
 ```
 

@@ -191,7 +191,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| D-7 | LangGraph + GraphState schema | Team 4 | Vanishree | Sprint 1 | AT RISK — D-1 ✅ DONE; Vanishree to start implementation immediately — blocks E-1/E-2/E-7/E-8 | feature/langgraph-runtime | project-guides/team-4/STARTER_KIT.md | D-1 |
+| D-7 | LangGraph + GraphState schema (36+ fields incl. user_id, session_id, created_at, updated_at, deployment_id) | Team 4 | Vanishree | Sprint 1 | AT RISK — D-1 ✅ DONE; Vanishree to start implementation immediately — blocks E-1/E-2/E-7/E-8 | feature/langgraph-runtime | project-guides/team-4/STARTER_KIT.md | D-1 |
 | D-8 | PostgreSQL graph checkpointing | Team 4 | Vanishree | Sprint 2 | PENDING | feature/graph-checkpointing | -- | D-7 |
 | D-9 | Explicit retry graph edges | Team 4 | Vanishree | Sprint 2 | PENDING | feature/retry-routing | -- | D-7 |
 
@@ -214,7 +214,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
 | D-15 | Unified Score formula | Team 2 | Mrityunjay | Sprint 3 | PENDING | feature/unified-score | -- | D-1 through D-14 |
-| D-16 | RAGAS metrics (Faithfulness, Precision, Recall) | Team 2 | Mrityunjay | Sprint 3 | PENDING | feature/ragas-metrics | -- | D-1 through D-14 |
+| D-16 | RAGAS metrics (Faithfulness, Precision, Recall, MRR, nDCG, Recall@5, Recall@10, Search Latency) | Team 2 | Mrityunjay | Sprint 3 | PENDING | feature/ragas-metrics | -- | D-1 through D-14 |
 | D-17 | Adversarial Q&A suite (10 questions) | Team 2 | Mrityunjay | Sprint 3 | PENDING | feature/adversarial-tests | -- | D-15 |
 | D-18 | Deploy eligibility gate (Unified Score >= 0.85) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 3 | PENDING | feature/deploy-gate | -- | D-15, D-16, D-17 |
 

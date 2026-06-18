@@ -48,6 +48,11 @@ Violating immutability breaks traceability and auditability. Enforcement: type s
 | organization_id | API boundary | UUID v7 | Initial | ❌ NO |
 | x_trace_id | API boundary | UUID v7 | Initial | ❌ NO |
 | graph_state_version | API boundary | TEXT | Initial | ❌ NO |
+| user_id | API boundary | UUID v7 | Initial | ❌ NO |
+| session_id | API boundary | UUID v7 | Initial | ❌ NO |
+| created_at | API boundary | ISO 8601 TEXT | Initial | ❌ NO |
+| updated_at | Last mutating node | ISO 8601 TEXT | All phases | ✅ YES |
+| deployment_id | Deployer | UUID v7 | 9. Deploy | ✅ YES |
 | execution_trace | API boundary | ARRAY[dict] | All phases | ✅ YES (append-only) |
 
 ### Retrieval Lifecycle
