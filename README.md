@@ -2,7 +2,7 @@
 
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Mentor**: Vikas Kumar | **Guide**: Sudhanshu Kumar, Euron Consulting
-**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 18-Jun-2026 (IST)
+**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 19-Jun-2026 (IST)
 **Phase Status**: 🔵 **Phase D ACTIVE — Sprint 1** (kickoff 09-Jun-2026) | Phases A ✅ B ✅ C ✅ 100% DONE
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
@@ -158,12 +158,12 @@ User uploads documents
 | ⬛ **Team 1** | Ashish Singh | 3 | AWS cloud setup — network, containers, security, Redis queue | D-2 ✅, F-1, F-2, F-3, F-4, F-6, F-9 |
 | 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests | D-15, D-16, D-17 |
 | 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging | C-9b, E-2, E-3, E-7 (Sprint 4) |
-| 🔵 **Team 4** | Vanishree | 3 | LangGraph flowchart that controls all 9 agents and saves their progress | D-7, D-8, D-9 |
+| 🔵 **Team 4** | Vanishree | 2 | LangGraph flowchart that controls all 9 agents and saves their progress | D-7, D-8, D-9, E-1, E-2 |
 | 🔵 **Team 5** | Vikash Kumar | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3, D-5, D-12 |
-| 🔵 **Team 6** | Sohail Sheikh | 3 | Vector search tables + hybrid search pipeline (finds the right document chunks) | D-10, D-11, D-13 |
+| 🔵 **Team 6** | Sohail Sheikh | 3 | Vector search tables + hybrid search pipeline (finds the right document chunks) | D-10, D-11, D-13, D-14, E-8 |
 | 🔵 **Team 7** | Santosh V | 3 | PII detector & masker + document parser (PDF, Word, HTML) | D-5, D-6 |
 | 🔵 **Team 8** | Gopinadh Bapatla | 2 | Document splitter + Cohere reranker + Compressor agent | D-11, D-14 |
-| 🟢 **Team 9** | Saurabh Kumar | 2 | Web dashboard, setup wizard, live agent progress charts, VS Code Extension (Phase F backlog) | E-4, E-5, E-6, F-7 (F-10 backlog) |
+| 🟢 **Team 9** | Saurabh Kumar | 2 | Web dashboard, setup wizard, live agent progress charts, VS Code Extension (Phase F backlog) | E-4, E-5, E-6, F-7, D-21, D-22 (F-10 backlog) |
 
 [↑ Back to Table of Contents](#-table-of-contents)
 
@@ -191,7 +191,7 @@ The project is structured in **6 phases** (A–F) executed sequentially:
 > **📋 Phase D is ACTIVE — Sprint 1 live (09-Jun-2026).**
 > For full task details, sprint assignments, and per-team acceptance criteria see:
 > **[`project-guides/`](project-guides/)** — starter kits for all 10 teams
-> 📊 **[Live HTML Task Tracker →](project-guides/autorag-task-tracker.html)** — all 70+ tasks, sprint boards, team assignments
+> 📊 **[Live HTML Task Tracker →](project-guides/autorag-task-tracker.html)** — all 78 tasks, sprint boards, team assignments
 > Full execution board: [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
 
 [↑ Back to Table of Contents](#-table-of-contents)
@@ -1445,4 +1445,4 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 
 *This README is the first file any new team member reads. It is kept up to date with every project change.*
 *For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md). For active contributors see [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md).*
-*Last updated: 18-Jun-2026 — project_docs/7_Tasks/ paths → project-guides/, archive ref removed, Next.js 16 corrected throughout, HTML tracker link fixed*
+*Last updated: 19-Jun-2026 — team table SOT audit: Team 4 size/tasks, Team 6 D-14+E-8, Team 9 D-21+D-22; task count 70+→78*
