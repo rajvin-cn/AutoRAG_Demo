@@ -170,7 +170,7 @@ flowchart TB
         ──────────────────
         Builds Query Rewriter
         Builds Improver agent
-        Generates better settings"]
+        LLM cost tracking (Rule 86)"]
 
         T5["Team 5
         Lead: Vikash Kumar
