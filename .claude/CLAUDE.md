@@ -1,6 +1,6 @@
 # AutoRAG Architect — Master AI Engineering Operating Contract
 
-**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 18-Jun-2026 (IST)
+**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 19-Jun-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar | **Project Guide**: Sudhanshu Kumar, Euron Consulting
 
@@ -23,7 +23,7 @@
 | Retrieval Engineer (Teams 2, 7) | Fast pipeline indexing, evaluation iterations | Upload → chunking strategy → metric tracking      |
 | Agent Lead (Teams 3, 4)         | High-fidelity LangGraph state transitions     | Node building → state evaluation → retry tracking |
 | Compliance / Security (Team 8)  | PII masking, safety validations               | Custom PII scan → adversarial testing               |
-| Pipeline Deployer (Teams 1, 10) | Rollback-safe ECS deployments                 | Blue-green weight swap → Sentry monitoring        |
+| Pipeline Deployer (Teams 1, 10) | Rollback-safe ECS deployments                 | Blue-green weight swap → Grafana monitoring        |
 
 ### 9-Agent Loop
 
@@ -202,7 +202,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | Code Review     | [prompts/review-code.md](prompts/review-code.md)                     | Before every PR merge       |
 | Refactor Guide  | [prompts/refactor-messy-code.md](prompts/refactor-messy-code.md)     | Behavior-preserving cleanup |
 | Debug Guide     | [prompts/debug-any-bug.md](prompts/debug-any-bug.md)                 | Systematic bug fixing       |
-| Frontend Design | [prompts/autorag-client-design-guide.md](prompts/autorag-client-design-guide.md) | UI/UX standards             |
+| Frontend Design | [prompts/frontend-design-guide.md](prompts/frontend-design-guide.md) | UI/UX standards             |
 
 ### Repository Layout
 

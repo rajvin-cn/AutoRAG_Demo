@@ -51,6 +51,7 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 │
 ├── adr/                     # Architectural Decision Records
 │   ├── 001-langgraph.md     # Why LangGraph for orchestration
+│   ├── 002-gemini.md        # Why Gemini Flash 3.5 + KiMi K2.6 failover chain
 │   ├── 003-fargate.md       # Why ECS Fargate for Phase 1
 │   ├── 004-unified-score.md # Why weighted Unified Score for gating
 │   └── 005-supabase.md      # Why Supabase replaces RDS + Qdrant + S3
