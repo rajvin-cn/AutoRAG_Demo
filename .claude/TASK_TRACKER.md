@@ -229,7 +229,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | D-21 | Fix wrong /settings docstrings in pipelines, experiments, audit-log page files | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/frontend-fix-page-docstrings | project-guides/team-10/STARTER_KIT.md | E-4 |
 | D-22 | Type unknown params + implement X-Trace-ID header injection in api-client.ts | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/api-client-types-trace-id | project-guides/team-10/STARTER_KIT.md | E-4 |
 | D-23 | Fix Terraform module variable naming mismatch (env→environment, api_image→backend_image_url) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/terraform-fix-variable-naming | project-guides/team-10/STARTER_KIT.md | -- |
-| D-24 | Implement ECS Fargate task definitions + Blue/Green CodeDeploy + CloudWatch rollback alarms | Team 1 | Ashish Singh | Sprint 1 | 🔴 AT RISK | feature/ecs-fargate-task-definitions | project-guides/team-1/STARTER_KIT.md | D-23 |
+| D-24 | Implement ECS Fargate task definitions + Blue/Green CodeDeploy + CloudWatch rollback alarms | Team 10 | Mahesh Kumar | Sprint 1 | 🔴 AT RISK | feature/ecs-fargate-task-definitions | project-guides/team-10/STARTER_KIT.md | D-23 |
 | D-25 | Add S3 state bucket versioning, AES256 encryption, block-public-access | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/terraform-s3-state-security | project-guides/team-10/STARTER_KIT.md | D-23 |
 | D-26 | Attach IAM policies to ECS task execution role (ECR pull + Secrets Manager + CloudWatch Logs) | Team 1 | Ashish Singh | Sprint 2 | PENDING | feature/terraform-iam-policies | project-guides/team-1/STARTER_KIT.md | D-23 |
 | D-27 | Add explicit security group to ALB module (ports 80/443) | Team 1 | Ashish Singh | Sprint 2 | PENDING | feature/terraform-alb-security-group | project-guides/team-1/STARTER_KIT.md | D-23 |
@@ -306,7 +306,7 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 | Priority | Task | Owner | Status | Urgency |
 |----------|------|-------|--------|---------|
 | 🔴 1 | **D-7**: LangGraph + GraphState schema | Team 4 (Vanishree) | AT RISK | CRITICAL — blocks E-1/E-2/E-7/E-8 |
-| 🔴 2 | **D-24**: ECS Fargate task definitions + Blue/Green | Team 1 (Ashish Singh) | AT RISK | CRITICAL — blocks Phase F |
+| 🔴 2 | **D-24**: ECS Fargate task definitions + Blue/Green | Team 10 (Mahesh Kumar) | AT RISK | CRITICAL — blocks Phase F |
 | 🟡 3 | **D-4**: audit_log table (INSERT ONLY) | Team 10 (Mahesh/Bhavesh) | IN PROGRESS | Finish this sprint |
 | 🟡 4 | **D-3**: Core SQL tables (pipelines, runs, evals) | Team 5 (Vikash Kumar) | PENDING | Unblocks D-5, D-12 |
 | 🟡 5 | **D-26/D-27/D-28**: Terraform IAM + ALB + VPC fixes | Team 1 (Ashish Singh) | PENDING | Unblocks Phase F |
