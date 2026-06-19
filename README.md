@@ -155,11 +155,11 @@ User uploads documents
 | Team | Lead(s) | Size | What They Build | Phase D Tasks |
 |------|---------|------|----------------|--------------|
 | 🟣 **Team 10** | Mahesh Kumar, Bhavesh Patel | 2 | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management | D-1, D-4, D-18 |
-| ⬛ **Team 1** | Ashish Singh | 3 | AWS cloud setup — network, containers, security, Redis queue | D-2 ✅, F-1, F-2, F-3, F-4, F-6, F-9 |
+| ⬛ **Team 1** | Ashish Singh | 3 | AWS cloud setup — network, containers, security, Redis queue | D-2 ✅, F-1, F-2, F-3, F-4, F-6, F-9, F-11 ✅, F-13 ✅ |
 | 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests | D-15, D-16, D-17 |
-| 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging | C-9b, E-2, E-3, E-7 (Sprint 4) |
+| 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging + LLM cost tracking | C-9b, E-2, E-3, E-7, E-15 ✅, E-16, E-17 (Sprint 4) |
 | 🔵 **Team 4** | Vanishree | 2 | LangGraph flowchart that controls all 9 agents and saves their progress | D-7, D-8, D-9, E-1, E-2 |
-| 🔵 **Team 5** | Vikash Kumar | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3, D-5, D-12 |
+| 🔵 **Team 5** | Vikash Kumar | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3, D-5, D-12, F-12 ⏸ |
 | 🔵 **Team 6** | Sohail Sheikh | 3 | Vector search tables + hybrid search pipeline (finds the right document chunks) | D-10, D-11, D-13, D-14, E-8 |
 | 🔵 **Team 7** | Santosh V | 3 | PII detector & masker + document parser (PDF, Word, HTML) | D-5, D-6 |
 | 🔵 **Team 8** | Gopinadh Bapatla | 2 | Document splitter + Cohere reranker + Compressor agent | D-11, D-14 |
@@ -1232,7 +1232,7 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract — 18 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
 | [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap (Phase A–F), phase goals, 28-engineer team assignments | At the start of each phase |
 | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 28 team members. Shows Phase (A-F), Task ID (D-1, D-2), Team, Status, Blockers, Task naming convention | **Every day** — your task status, phase, and current blockers |
-| [project-guides/autorag-task-tracker.html](project-guides/autorag-task-tracker.html) | **Live visual task tracker** — all 70+ tasks across phases A–F, sprint boards, team assignments, dependency flow | **Any time** — visual overview of all sprint progress |
+| [project-guides/autorag-task-tracker.html](project-guides/autorag-task-tracker.html) | **Live visual task tracker** — all 84 tasks across phases A–F, sprint boards, team assignments, dependency flow | **Any time** — visual overview of all sprint progress |
 | [.claude/MEMORY.md](.claude/MEMORY.md) | Frozen technical contracts, lessons learned, anti-patterns to avoid | When something feels unclear |
 | [.claude/specs/stack.md](.claude/specs/stack.md) | Complete technology stack with exact versions and rationale | Before adding any new dependency |
 | [.claude/specs/database.md](.claude/specs/database.md) | All 9 database table definitions, naming rules, index strategy | Before any database work |
@@ -1445,4 +1445,4 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 
 *This README is the first file any new team member reads. It is kept up to date with every project change.*
 *For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md). For active contributors see [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md).*
-*Last updated: 19-Jun-2026 — team table SOT audit: Team 4 size/tasks, Team 6 D-14+E-8, Team 9 D-21+D-22; task count 70+→78*
+*Last updated: 19-Jun-2026 — Rule 86 tasks added: E-15 ✅, E-16, E-17 (Team 3); F-11 ✅, F-12 ⏸, F-13 ✅ (Teams 1/5); task count 78→84; team table updated*

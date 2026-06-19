@@ -2,7 +2,7 @@
 
 **Team:** Team 5 | **Lead:** Vikash Kumar | **Members:** Vishal Prasad, Ramgopal Gupta
 **Phase:** D | **Sprint:** Sprint 1 (D-3) → Sprint 2 (D-5, D-12)
-**Updated:** 18-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Updated:** 19-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -45,7 +45,7 @@
 D-3   ⏳ SQLAlchemy Async Models (Sprint 1)
 D-5   ⏳ Supabase Storage (Sprint 2 — shared with Team 7)
 D-12  ⏳ Gemini Embedding 2 Batch Service (Sprint 2)
-F-12  ⏳ agent_metrics Alembic migration — UUID v7, org scoping, cost/token fields (pending Architecture Review)
+F-12  ⏸ agent_metrics Alembic migration — stub in migrations/versions/0006_add_agent_metrics.py — DO NOT apply until Architecture Review
 ```
 
 [↑ Back to top](#-table-of-contents)

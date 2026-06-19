@@ -2,7 +2,7 @@
 
 **Team:** Team 3 | **Lead:** Vansh | **Members:** Pradeep Kumar, Kaushlendra Kumar Gupta
 **Phase:** C → E | **Sprint:** Sprint 4 (C-9b ✅ DONE) → Phase E
-**Updated:** 18-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Updated:** 19-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -46,9 +46,9 @@ C-9b  ✅ DONE — Frontend env setup
 E-7   ⏳ Query Rewriter Agent
 E-3   ⏳ MLflow Telemetry
 E-2   ⏳ Improver Agent (with CostGuardrail + TokenGuardrail)
-E-15  ⏳ LLM Service wrapper — LLMResponse, cost calc, failover chain (Rule 86)
-E-16  ⏳ CostGuardrail service — budget enforcement + audit_log (Rule 86)
-E-17  ⏳ TokenGuardrail service — pre-call token enforcement (Rule 86)
+E-15  ✅ DONE — LLM Service wrapper (LLMResponse, model_pricing.yaml, failover chain)
+E-16  ⏳ CostGuardrail service — wire into Improver node call site (Rule 86)
+E-17  ⏳ TokenGuardrail service — wire into Compressor node call site (Rule 86)
 ```
 
 [↑ Back to top](#-table-of-contents)

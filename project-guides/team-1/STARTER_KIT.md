@@ -2,7 +2,7 @@
 
 **Team:** Team 1 | **Lead:** Ashish Singh | **Members:** Ashish Singh
 **Phase:** D → F | **Sprint:** Sprint 1 (D-2 ✅ DONE) → Sprint 5 (F-1 to F-9)
-**Updated:** 18-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Updated:** 19-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -52,8 +52,8 @@ Phase F  ⏳ Team 1 Main Sprint 5 Work
   F-4   Secrets Manager
   F-6   CloudWatch + Prometheus
   F-9   Blue/Green deployment scripts
-  F-11  Prometheus metric definitions — 12 cost/latency metrics in app/metrics.py (Rule 86)
-  F-13  Cost/latency alert rules — AgentCostSpike, AgentLatencyBreach, TokenExplosion (Rule 86)
+  F-11  ✅ DONE — Prometheus metrics (autorag_cost_per_query_usd Gauge + 10 others in app/metrics.py)
+  F-13  ✅ DONE — Cost/latency alert rules (AgentCostSpike, AgentLatencyBreach, TokenExplosion in autorag-alerts.yml)
 ```
 
 [↑ Back to top](#-table-of-contents)
