@@ -1,6 +1,6 @@
 # 👋 Welcome to AutoRAG Architect — New Team Member Guide
 
-**Version**: v3.0 | **Updated**: 17-Jun-2026
+**Version**: v3.0 | **Updated**: 19-Jun-2026
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Mentor**: Vikas Kumar | **Guide**: Sudhanshu Kumar, Euron Consulting
 
@@ -150,7 +150,7 @@ flowchart TB
 
     subgraph Orchestration["🤖 Agent Brain"]
         T4["Team 4
-        Lead: Dandothkar Manik Prabhu
+        Lead: Vanishree
         ──────────────────────────────
         Builds the LangGraph flowchart
         Controls how agents talk to each other
@@ -159,14 +159,14 @@ flowchart TB
 
     subgraph AgentWork["⚙️ Agent Workers"]
         T2["Team 2
-        Lead: TBD
+        Lead: Mrityunjay
         ──────────────────
         Builds the Evaluator agent
         Measures AI accuracy scores
         Runs hallucination tests"]
 
         T3["Team 3
-        Lead: TBD
+        Lead: Vansh
         ──────────────────
         Builds Query Rewriter
         Builds Improver agent
@@ -248,7 +248,7 @@ flowchart LR
 | # | Document | Link | Time to Read | What You Will Learn |
 |---|----------|------|-------------|-------------------|
 | 1 | **Business Requirements (BRD)** | [project_docs/2_BRD/AutoRAG_BRD_v3_0.md](../project_docs/2_BRD/AutoRAG_BRD_v3_0.md) | 15 min | Why this project exists, the business goals, what success looks like |
-| 2 | **Execution Board** | [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) | 10 min | Your team assignment, task phase, current status, dependencies (unified for 28 members, 72 tasks) |
+| 2 | **Execution Board** | [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) | 10 min | Your team assignment, task phase, current status, dependencies (unified for 28 members, 78 tasks) |
 | 3 | **README** | [README.md](../README.md) | 20 min | How to install everything and run the project on your laptop |
 | 4 | **Sprint 1 Starter Kit** | [project-guides/](../project-guides/) | 10 min | Find your team's starter kit — task details, checklist, and acceptance criteria |
 | 5 | **Engineering Contract** | [.claude/CLAUDE.md](../.claude/CLAUDE.md) | 30 min | All 18 rules the team follows, forbidden patterns, the 9-agent system design |
