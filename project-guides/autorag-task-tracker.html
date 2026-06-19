@@ -108,10 +108,10 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
 .kpi-card.slate  { border-top-color: var(--slate);  background: linear-gradient(135deg, #1e293b, #0f1827); border-color: #33415540; }
 .kpi-icon { font-size: 18px; margin-bottom: 6px; display: block; opacity: 0.80; }
 @keyframes phase-d-glow {
-  0%,100% { box-shadow: 0 0 12px 4px rgba(124,58,237,0.55), 0 0 4px 1px rgba(167,139,250,0.4); border-top-color: #7c3aed; }
-  50%     { box-shadow: 0 0 24px 9px rgba(124,58,237,0.85), 0 0 8px 3px rgba(167,139,250,0.65); border-top-color: #a78bfa; }
+  0%,100% { box-shadow: 0 0 12px 4px rgba(16,185,129,0.55), 0 0 4px 1px rgba(52,211,153,0.4); border-top-color: #10b981; }
+  50%     { box-shadow: 0 0 24px 9px rgba(16,185,129,0.85), 0 0 8px 3px rgba(52,211,153,0.65); border-top-color: #34d399; }
 }
-.kpi-card.phase-active { animation: phase-d-glow 2.4s ease-in-out infinite; border-top-color: #7c3aed !important; }
+.kpi-card.phase-active { animation: phase-d-glow 2.4s ease-in-out infinite; border-top-color: #10b981 !important; }
 @keyframes blocker-glow {
   0%,100% { box-shadow: 0 0 10px 3px rgba(220,38,38,0.50), 0 0 4px 1px rgba(248,113,113,0.35); border-top-color: #dc2626; }
   50%     { box-shadow: 0 0 22px 8px rgba(220,38,38,0.80), 0 0 8px 3px rgba(248,113,113,0.60); border-top-color: #f87171; }
@@ -1209,12 +1209,12 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     </div>
   </div>
   <!-- ── FULL TASK TRACKER ── -->
-  <div id="tasks" class="section-title section-title-active" style="margin-top:8px;">📁 Full Task Tracker</div>
+  <div id="tasks" class="section-title" style="margin-top:8px;">📁 Full Task Tracker</div>
 
   <!-- Phase A -->
   <div class="phase-section" id="pa">
     <div class="phase-header" onclick="tog('pa')">
-      <div class="phase-pill pill-green">A</div>
+      <div class="phase-pill pill-amber">A</div>
       <div class="phase-title"><h3>Phase A — Architecture &amp; Design</h3><p>Governance contracts, ADRs, 18 coding rules</p></div>
       <div class="phase-meta"><span class="badge badge-done">DONE</span><span style="font-size:11px;color:#334155;font-weight:600">6 / 6</span><span class="phase-toggle">▼</span></div>
     </div>
@@ -1234,7 +1234,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   <!-- Phase B -->
   <div class="phase-section" id="pb">
     <div class="phase-header" onclick="tog('pb')">
-      <div class="phase-pill pill-green">B</div>
+      <div class="phase-pill pill-amber">B</div>
       <div class="phase-title"><h3>Phase B — Foundation &amp; Governance</h3><p>Monorepo, Docker, Terraform, linting, developer tooling</p></div>
       <div class="phase-meta"><span class="badge badge-done">DONE</span><span style="font-size:11px;color:#334155;font-weight:600">7 / 7</span><span class="phase-toggle">▼</span></div>
     </div>
@@ -1255,7 +1255,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   <!-- Phase C -->
   <div class="phase-section" id="pc">
     <div class="phase-header" onclick="tog('pc')">
-      <div class="phase-pill pill-green">C</div>
+      <div class="phase-pill pill-amber">C</div>
       <div class="phase-title"><h3>Phase C — Platform Setup &amp; Team Readiness</h3><p>Infra, API keys, env files, Sprint 1 starter kits</p></div>
       <div class="phase-meta"><span class="badge badge-done">DONE</span><span style="font-size:11px;color:#334155;font-weight:600">12 / 12</span><span class="phase-toggle">▼</span></div>
     </div>
