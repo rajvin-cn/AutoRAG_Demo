@@ -1019,6 +1019,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <div class="df-box blue"><span class="df-id">D-11</span><span class="df-lbl">Chunking</span></div>
           <span style="font-size:11px;color:#64748b;">+</span>
           <div class="df-box blue"><span class="df-id">D-12</span><span class="df-lbl">Embeddings</span></div>
+          <span style="font-size:10px;color:#d97706;font-weight:700;">(+ D-6 PII)</span>
           <span style="font-size:10px;color:#64748b;font-style:italic;">(Sprint 3: D-13 D-14 →)</span>
         </div>
 
@@ -1067,7 +1068,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <!-- D-15 → D-17 → D-18 → Phase F -->
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <span style="font-size:10px;width:72px;flex-shrink:0;"></span>
-          <span style="font-size:10px;color:#64748b;font-style:italic;">D-15 →</span>
+          <span style="font-size:10px;color:#64748b;font-style:italic;">D-15 + D-16 →</span>
           <div class="df-box gray"><span class="df-id">D-17</span><span class="df-lbl">Adversarial QA</span></div>
           <div class="df-arr">→</div>
           <div class="df-box gray"><span class="df-id">D-18</span><span class="df-lbl">Deploy Gate ≥0.85</span></div>
@@ -1101,10 +1102,11 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <div class="df-box purple"><span class="df-id">E-7</span><span class="df-lbl">Query Rewriter</span></div>
           <span style="font-size:11px;color:#64748b;">+</span>
           <div class="df-box purple"><span class="df-id">E-8</span><span class="df-lbl">Compressor</span></div>
+          <span style="font-size:10px;color:#d97706;font-weight:700;">(E-8 + D-10)</span>
         </div>
 
-        <!-- Dashboard: D-1 + D-15 → E-4 → E-5 + E-6 -->
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+        <!-- Dashboard: D-1 + D-15 → E-4 → E-6 | D-1 → E-5 (parallel) -->
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
           <span style="font-size:10px;font-weight:700;color:#5b21b6;width:72px;flex-shrink:0;">Dashboard</span>
           <div class="df-box green"><span class="df-id">D-1</span><span class="df-lbl">FastAPI ✅</span></div>
           <span style="font-size:11px;color:#64748b;">+</span>
@@ -1112,18 +1114,26 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <div class="df-arr">→</div>
           <div class="df-box purple"><span class="df-id">E-4</span><span class="df-lbl">Dashboard Shell</span></div>
           <div class="df-arr">→</div>
-          <div class="df-box purple"><span class="df-id">E-5</span><span class="df-lbl">Configurator</span></div>
-          <span style="font-size:11px;color:#64748b;">+</span>
           <div class="df-box purple"><span class="df-id">E-6</span><span class="df-lbl">Live Charts</span></div>
         </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <span style="font-size:10px;width:72px;flex-shrink:0;"></span>
+          <div class="df-box green"><span class="df-id">D-1</span><span class="df-lbl">FastAPI ✅</span></div>
+          <div class="df-arr">→</div>
+          <div class="df-box purple"><span class="df-id">E-5</span><span class="df-lbl">Configurator</span></div>
+          <span style="font-size:10px;color:#64748b;font-style:italic;">(parallel — deps D-1 only, not E-4)</span>
+        </div>
 
-        <!-- Auth + UI: D-1 + E-4 → E-9 → E-10 + E-11 + E-12 + E-13 + E-14 -->
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <span style="font-size:10px;font-weight:700;color:#5b21b6;width:72px;flex-shrink:0;">Auth + UI</span>
+        <!-- Auth: D-1 → E-9 (standalone); UI pages: E-4 → E-10 … E-14 -->
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+          <span style="font-size:10px;font-weight:700;color:#5b21b6;width:72px;flex-shrink:0;">Auth</span>
           <div class="df-box green"><span class="df-id">D-1</span><span class="df-lbl">FastAPI ✅</span></div>
           <div class="df-arr">→</div>
           <div class="df-box purple"><span class="df-id">E-9</span><span class="df-lbl">Auth UI</span></div>
-          <span style="font-size:11px;color:#64748b;">+</span>
+          <span style="font-size:10px;color:#64748b;font-style:italic;">(standalone — deps D-1 only)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:10px;font-weight:700;color:#5b21b6;width:72px;flex-shrink:0;">UI Pages</span>
           <div class="df-box purple"><span class="df-id">E-4</span><span class="df-lbl">Dashboard</span></div>
           <div class="df-arr">→</div>
           <div class="df-box purple"><span class="df-id">E-10</span><span class="df-lbl">Retrieval UI</span></div>
