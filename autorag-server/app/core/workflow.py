@@ -99,7 +99,7 @@ def _route_after_evaluator(state: GraphState) -> str:
     if score is None:
         return "observer"
 
-    if score >= 0.85 and state.get("adversarial_passed"):
+    if score >= 0.85 and state.get("adversarial_pass_rate", 0.0) >= 1.0:
         # TODO: Auto-approve path → deployer (state["deploy_approved"] = True set in evaluator)
         return "deployer"
     elif score >= 0.70:

@@ -1,4 +1,4 @@
-# 🎨 autorag-client — Next.js 14 Dashboard Frontend
+# 🎨 autorag-client — Next.js 16 Dashboard Frontend
 
 This folder contains the React UI dashboard for AutoRAG — where users configure pipelines, monitor runs, and approve deployments.
 
@@ -27,7 +27,7 @@ This folder contains the React UI dashboard for AutoRAG — where users configur
 - Run the frontend locally → `npm run dev` (see [project root README](../README.md#step-5--start-autorag-server))
 - Build a new page → Check `app/` structure + [Rule 20: Frontend Next.js](../.claude/rules/20-frontend-nextjs.md)
 - Create a reusable component → Follow patterns in `components/` (check `components/layout/` for examples)
-- Connect to the backend API → Use `lib/api.ts` + `hooks/useApi.ts`
+- Connect to the backend API → Use `services/api-client.ts` + `hooks/use-health.ts` / `use-pipelines.ts`
 - Check UI design system → See [Rule 25: Frontend UI Design](../.claude/rules/25-frontend-ui-design.md)
 
 ## Structure
@@ -35,7 +35,7 @@ This folder contains the React UI dashboard for AutoRAG — where users configur
 ```
 autorag-client/
 │
-├── app/                     # Next.js 14 App Router (server components by default)
+├── app/                     # Next.js 16 App Router (server components by default)
 │   ├── page.tsx             # Home page
 │   ├── layout.tsx           # Root layout (Tailwind, dark mode, providers)
 │   ├── (auth)/              # Authentication routes
@@ -49,13 +49,12 @@ autorag-client/
 │   └── ...
 │
 ├── hooks/                   # Custom React hooks
-│   ├── useApi.ts            # API call wrapper with auth + error handling
-│   ├── usePipeline.ts       # Pipeline state management
+│   ├── use-health.ts        # API health check hook
+│   ├── use-pipelines.ts     # Pipeline list + state management
 │   └── ...
 │
 ├── lib/                     # Utilities (API clients, helpers)
-│   ├── api.ts               # Fetch wrapper + type-safe endpoints
-│   ├── auth.ts              # Supabase auth helpers
+│   ├── api.ts               # Fetch wrapper + type-safe endpoints (planned)
 │   └── ...
 │
 ├── types/                   # Shared TypeScript types
@@ -73,9 +72,10 @@ autorag-client/
 |------|---------|
 | `app/layout.tsx` | Root layout (Tailwind setup, dark mode, providers) |
 | `components/` | All UI components (keep <200 lines each, single responsibility) |
-| `hooks/useApi.ts` | Centralized API calls (handles auth, errors, retries) |
+| `hooks/use-health.ts` | Health check hook (wraps API health endpoint) |
+| `hooks/use-pipelines.ts` | Pipeline list + state management hook |
+| `services/api-client.ts` | Typed API client — all backend calls go through here |
 | `types/index.ts` | TypeScript types for API responses (OpenAPI-generated preferred) |
-| `lib/api.ts` | Fetch wrapper + strongly-typed endpoint URLs |
 
 ## Getting Started
 

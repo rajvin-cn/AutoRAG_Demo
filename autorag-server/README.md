@@ -28,7 +28,7 @@ This folder contains the Python backend API and the 9-agent autonomous orchestra
 
 **I want to...**
 - Run the backend locally → `docker compose up` (see [project root README](../README.md#step-3--start-everything-with-docker))
-- Understand the 9-agent loop → Read [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md)
+- Understand the 9-agent loop → Read [docs/ARCHITECTURE.md](../.claude/docs/ARCHITECTURE.md)
 - Add a new API endpoint → Check [Rules/Rule 10](../.claude/rules/10-backend-fastapi.md) + read `routes/` examples
 - Debug a failing agent → See [.claude/specs/agents/](../.claude/specs/agents/)
 - Run tests → `make test` (from project root)
