@@ -114,12 +114,11 @@ class Settings(BaseSettings):
     retrieval_outlier_threshold: float = 0.4
 
     # ─────────────────────────────────────────────────────────────
-    # Observability
+    # Observability — Prometheus + Grafana + CloudWatch (approved stack)
     # ─────────────────────────────────────────────────────────────
 
-    sentry_dsn: str = ""
-    sentry_environment: str = "local"
-    sentry_traces_sample_rate: float = 0.0
+    # Note: Sentry is NOT in the approved observability stack for this project.
+    # Use Prometheus metrics + Grafana dashboards + CloudWatch logs instead.
 
     # ─────────────────────────────────────────────────────────────
     # Notifications — SendGrid (email) + Twilio / Wati (WhatsApp)
