@@ -179,7 +179,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | `skills/`                   | Reusable task playbooks (one skill per agent/feature)              |
 | `hooks/`                    | Claude Code PostToolUse hooks (lint-on-edit)                       |
 | `scripts/`                  | Utility scripts (post-edit-check)                                  |
-| `PLAN.md`                   | 6-Phase roadmap (Phase A–F) + 28-engineer specialist matrix |
+| `PLAN.md`                   | 6-Phase roadmap (Phase A–F) + 24-engineer specialist matrix |
 | `MEMORY.md`                 | Operational learnings, recurring issues, institutional memory      |
 
 ### Detailed Specifications
@@ -257,7 +257,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 │
 ├── .claude/                ← AI Engineering Operating System (this directory)
 │   ├── CLAUDE.md           ← master governance contract (this file)
-│   ├── PLAN.md             ← 6-phase roadmap (Phase A–F) + 28-engineer team assignments
+│   ├── PLAN.md             ← 6-phase roadmap (Phase A–F) + 24-engineer team assignments
 │   ├── TASK_TRACKER.md     ← unified execution board (includes task naming convention)
 │   ├── MEMORY.md           ← institutional memory index
 │   ├── adr/                ← 5 Architectural Decision Records

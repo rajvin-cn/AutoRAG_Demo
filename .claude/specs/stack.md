@@ -69,7 +69,7 @@ PROJECT-6-AutoRAG-Architect/
 
 ## 3. Python Standards & Tooling
 
-To ensure elite code quality across all **28 contributors**, the python backend enforces strict linting and formatting gates:
+To ensure elite code quality across all **24 contributors**, the python backend enforces strict linting and formatting gates:
 
 ### Automated Formatters
 

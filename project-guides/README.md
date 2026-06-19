@@ -90,7 +90,7 @@ Each team has a `STARTER_KIT.md` that includes: ownership scope, sprint tasks wi
 ## Related Docs
 
 - [.claude/CLAUDE.md](../.claude/CLAUDE.md) — Master engineering governance contract (18 coding rules, forbidden patterns, deployment gate)
-- [.claude/PLAN.md](../.claude/PLAN.md) — 6-phase roadmap (Phase A–F) + 28-engineer team matrix
+- [.claude/PLAN.md](../.claude/PLAN.md) — 6-phase roadmap (Phase A–F) + 24-engineer team matrix
 - [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) — Single SOT for all task statuses (machine-readable)
 - [README.md](../README.md) — Full project documentation (setup, architecture, team table)
 

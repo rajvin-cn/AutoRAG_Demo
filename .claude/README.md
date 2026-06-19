@@ -171,4 +171,4 @@ Then reference as needed:
 | **System monitoring** | [../observability/README.md](../observability/README.md) | Prometheus, Grafana, alerts, SLOs |
 | **Architecture** | [../architecture/README.md](../architecture/README.md) | System design, decision records, diagrams |
 | **Onboarding** | [../project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) | New team member setup, day-1 tasks |
-| **Team roster** | [./memory/active_contributors.md](./memory/active_contributors.md) | All 28 contributors, roles, assignments |
+| **Team roster** | [./memory/active_contributors.md](./memory/active_contributors.md) | All 24 contributors, roles, assignments |

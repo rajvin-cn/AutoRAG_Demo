@@ -3,7 +3,7 @@
 **Version**: v3.0 | **Updated**: 29-May-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 
-> Day-to-day development workflow for all 28 engineers.
+> Day-to-day development workflow for all 24 engineers.
 > Governance rules → [CLAUDE.md](../CLAUDE.md) | Phase execution → [PLAN.md](../PLAN.md)
 
 ---

@@ -30,7 +30,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 ## 3. Workstreams & Team Allocations
 
-**28 engineers across 10 specialist teams**
+**24 engineers across 10 specialist teams**
 
 | Team    | Lead                    | Focus Area                                                                                    |
 | ------- | ----------------------- | --------------------------------------------------------------------------------------------- |
