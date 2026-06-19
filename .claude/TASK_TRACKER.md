@@ -84,8 +84,8 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **B** | Foundation & Governance | DONE | 100% | -- |
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
 | **D** | Core Implementation | IN PROGRESS | 31% (9/29 done) | D-7 AT RISK — blocks all agents |
-| **E** | Integration & Testing | QUEUED | 0% (0/8 done) | Awaits Phase D completion |
-| **F** | Production Readiness & Launch | NOT STARTED | 0% (0/9 done) | Awaits Phase E completion |
+| **E** | Integration & Testing | QUEUED | 0% (0/17 done) | Awaits Phase D completion |
+| **F** | Production Readiness & Launch | NOT STARTED | 0% (0/13 done) | Awaits Phase E completion |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
 

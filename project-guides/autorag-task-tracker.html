@@ -1325,7 +1325,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="phase-header" onclick="tog('pe')">
       <div class="phase-pill pill-amber">E</div>
       <div class="phase-title"><h3>Phase E — Integration &amp; Testing</h3><p>Diagnoser, Improver, MLflow, Dashboard, Configurator</p></div>
-      <div class="phase-meta"><span class="badge badge-pending">QUEUED</span><span style="font-size:11px;color:#334155;font-weight:600">0 / 14</span><span class="phase-toggle">▼</span></div>
+      <div class="phase-meta"><span class="badge badge-pending">QUEUED</span><span style="font-size:11px;color:#334155;font-weight:600">0 / 17</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
       <div class="phase-note">Starts after D-3 + D-7 stable. Dashboard (E-4–E-6) starts after D-15 + D-7.</div>
@@ -1356,7 +1356,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="phase-header" onclick="tog('pf')">
       <div class="phase-pill pill-gray">F</div>
       <div class="phase-title"><h3>Phase F — Production Readiness &amp; Launch</h3><p>Blue-green deployment, hardening, production GA — F-10 (VS Code Extension) in backlog</p></div>
-      <div class="phase-meta"><span class="badge badge-notstarted">NOT STARTED</span><span style="font-size:11px;color:#334155;font-weight:600">0 / 10</span><span class="phase-toggle">▼</span></div>
+      <div class="phase-meta"><span class="badge badge-notstarted">NOT STARTED</span><span style="font-size:11px;color:#334155;font-weight:600">0 / 13</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
       <div class="phase-note"><strong>F-1→F-9 scoped. F-10 (VS Code Extension) is backlog.</strong> Starts after Phase E Unified Score gate clears (D-18 ≥ 0.85). Depends on: E-1 → E-6.</div>
@@ -1541,7 +1541,13 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     'F-7':  ['autorag-client/tests/e2e/', '.github/workflows/test.yml'],
     'F-8':  ['.github/workflows/deploy.yml', 'infra/environments/'],
     'F-9':  ['autorag-server/app/graph/nodes/observer.py', 'observability/'],
-    'F-10': ['vscode-extension/', 'autorag-client/services/api-client.ts'],  };
+    'F-10': ['vscode-extension/', 'autorag-client/services/api-client.ts'],
+    'E-15': ['autorag-server/app/services/llm_service.py', 'autorag-server/config/model_pricing.yaml'],
+    'E-16': ['autorag-server/app/services/cost_guardrail.py', 'autorag-server/app/repositories/audit_log.py'],
+    'E-17': ['autorag-server/app/services/token_guardrail.py', 'autorag-server/config/token_budgets.yaml'],
+    'F-11': ['autorag-server/app/metrics.py', 'observability/prometheus/prometheus.yml'],
+    'F-12': ['autorag-server/alembic/versions/', '.claude/docs/DB_SCHEMA.md'],
+    'F-13': ['observability/alerts/autorag-alerts.yml'],  };
 
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('td.t-id').forEach(idCell => {
