@@ -247,6 +247,9 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | E-3 | MLflow experiment logging | Team 3 | Vansh | Sprint 4 | PENDING | feature/mlflow-telemetry | -- | E-1 |
 | E-7 | Query Rewriter agent (LLM-based query reformulation) | Team 3 | Vansh | Sprint 4 | PENDING | feature/query-rewriter-agent | -- | D-7 |
 | E-8 | Context Compressor agent (token-budget context reduction) | Team 6 | Sohail Sheikh | Sprint 4 | PENDING | feature/compressor-agent | -- | D-7, D-10 |
+| E-15 | LLM Service wrapper — LLMResponse dataclass, cost calc from model_pricing.yaml, Gemini→KiMi→Gemini failover chain | Team 3 | Vansh | Sprint 4 | PENDING | feature/llm-service-cost-tracking | -- | D-7 |
+| E-16 | CostGuardrail service — env-var budgets (MAX_QUERY_COST_USD etc.), audit_log INSERT on breach (cost_limit_exceeded) | Team 3 | Vansh | Sprint 4 | PENDING | feature/cost-guardrail | -- | E-15, D-19 |
+| E-17 | TokenGuardrail service — token_budgets.yaml limits, pre-LLM-call enforcement, prevents token explosions | Team 3 | Vansh | Sprint 4 | PENDING | feature/token-guardrail | -- | E-15 |
 
 ---
 
@@ -282,6 +285,9 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | F-8 | Production launch + post-launch monitoring | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 5 | PENDING | feature/prod-launch | -- | F-1 to F-7 |
 | F-9 | Observer agent (latency, cost, quality monitoring loop) | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/observer-agent | -- | E-1, F-3 |
 | F-10 | VS Code Extension — full IDE client implementation | Team 9 | Saurabh Kumar | Backlog | BACKLOG | feature/vscode-extension | -- | F-7, F-8 |
+| F-11 | Prometheus metric definitions — 12 counters/histograms in app/metrics.py (cost, latency, tokens, cache, failover) | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/prometheus-metrics | -- | E-15, F-3 |
+| F-12 | agent_metrics Alembic migration — UUID v7, organization_id, token + cost fields, soft-delete (pending Architecture Review) | Team 5 | Vikash Kumar | Sprint 5 | PENDING | feature/agent-metrics-migration | -- | D-2 |
+| F-13 | Cost/latency alert rules — AgentCostSpike, AgentLatencyBreach, TokenExplosion in observability/alerts/autorag-alerts.yml | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/cost-latency-alerts | -- | F-11, F-3 |
 
 ---
 
@@ -299,7 +305,7 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 
 ---
 
-## Next Actions (as of 18-Jun-2026)
+## Next Actions (as of 19-Jun-2026)
 
 **Sprint 1 Gate Status**: ✅ ACTIVE — D-1 ✅ D-2 ✅ D-19–D-23 ✅ D-25 ✅ D-29 ✅
 
