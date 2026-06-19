@@ -110,6 +110,21 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   50%     { box-shadow: 0 0 22px 8px rgba(220,38,38,0.80), 0 0 8px 3px rgba(248,113,113,0.60); border-top-color: #f87171; }
 }
 .kpi-card.blocker-active { animation: blocker-glow 2.0s ease-in-out infinite; border-top-color: #dc2626 !important; }
+@keyframes sprint-phase-glow {
+  0%,100% { box-shadow: inset 0 0 10px 3px rgba(217,119,6,0.40), 0 0 8px 2px rgba(217,119,6,0.30); }
+  50%     { box-shadow: inset 0 0 20px 7px rgba(217,119,6,0.70), 0 0 16px 5px rgba(217,119,6,0.55); }
+}
+.sprint-phase-active { animation: sprint-phase-glow 2.2s ease-in-out infinite; }
+@keyframes critical-row-glow {
+  0%,100% { box-shadow: 0 0 8px 2px rgba(220,38,38,0.45), inset 0 0 6px 1px rgba(220,38,38,0.15); }
+  50%     { box-shadow: 0 0 20px 7px rgba(220,38,38,0.78), inset 0 0 10px 3px rgba(220,38,38,0.28); }
+}
+.risk-row-critical { animation: critical-row-glow 1.8s ease-in-out infinite; }
+@keyframes phase-header-glow {
+  0%,100% { box-shadow: 0 0 8px 2px rgba(124,58,237,0.32); }
+  50%     { box-shadow: 0 0 20px 7px rgba(124,58,237,0.62); }
+}
+.phase-header-active { animation: phase-header-glow 2.6s ease-in-out infinite; }
 .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #e2e8f0; margin-bottom: 8px; }
 .kpi-value { font-size: 32px; font-weight: 800; line-height: 1; letter-spacing: -1px; }
 .kpi-value.blue { color: #93c5fd; }
@@ -763,7 +778,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
 
         <!-- Phase D — Sprint 1 (rowspan=3) -->
         <tr>
-          <td class="spt-phase" rowspan="3" style="border-right:2px solid #fde68a;background:#fffbeb;">
+          <td class="spt-phase sprint-phase-active" rowspan="3" style="border-right:2px solid #fde68a;background:#fffbeb;">
             <div class="spt-phase-pill" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;">Phase D</div>
             <div style="font-size:10px;color:#d97706;font-weight:600;margin-top:6px;">Active</div>
           </td>
@@ -905,7 +920,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <div class="risk-name">Terraform variable naming mismatch — RESOLVED<br/><span style="font-size:11px;color:#334155;font-weight:600">main.tf variable names aligned with module declarations (env→environment, api_image→backend_image_url). terraform plan unblocked. D-24 can proceed.</span></div>
           <div class="risk-badge" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">RESOLVED</div>
         </div>
-        <div class="risk-row crit">
+        <div class="risk-row crit risk-row-critical">
           <div class="risk-icon">🔴</div>
           <div class="risk-id crit">D-24</div>
           <div class="risk-name">ECS Fargate module unimplemented — BLOCKS PRODUCTION<br/><span style="font-size:11px;color:#334155;font-weight:600">Only empty ECS cluster exists. Missing task defs, Blue/Green CodeDeploy, rollback alarms, Secrets Manager injection. Owned by Team 1.</span></div>
@@ -1228,7 +1243,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
 
   <!-- Phase D -->
   <div class="phase-section open" id="pd">
-    <div class="phase-header" onclick="tog('pd')">
+    <div class="phase-header phase-header-active" onclick="tog('pd')">
       <div class="phase-pill pill-amber">D</div>
       <div class="phase-title"><h3>Phase D — Core Implementation (29 Tasks)</h3><p>FastAPI, database, LangGraph, vector DB, retrieval, evaluation + audit fixes</p></div>
       <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">9 / 29</span><span class="phase-toggle">▼</span></div>
