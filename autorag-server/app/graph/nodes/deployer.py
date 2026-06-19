@@ -13,8 +13,8 @@ async def deployer_node(state: GraphState) -> GraphState:
     # Pre-deploy gates (ALL must pass — non-bypassable):
     # - unified_score >= 0.85
     # - faithfulness >= 0.5
-    # - adversarial_passed == True
-    # - hitl_approved == True (if score 0.70–0.84)
+    # - adversarial_pass_rate >= 1.0
+    # - approval_token is not None (if approval_required == True, i.e. score 0.70–0.84)
     # - image tag is immutable SHA (never "latest")
     # Steps:
     # 1. Validate all gates — raise DeployBlockedError if any fail
@@ -22,5 +22,5 @@ async def deployer_node(state: GraphState) -> GraphState:
     # 3. Trigger CodeDeploy Blue/Green (ALB weight 0% → 100% over 10 min)
     # 4. Monitor 10-min canary window via Observer metrics
     # 5. Auto-rollback if error_rate > 1% or p95 > 3s or score drop > 0.10
-    # 6. Set state["deployed_task_arn"], state["deployment_status"]
+    # 6. Set state["active_task_arn"], state["deploy_status"]
     raise NotImplementedError
