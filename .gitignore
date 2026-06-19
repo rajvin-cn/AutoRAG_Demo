@@ -278,3 +278,4 @@ coverage/
 *.tmp
 *.orig
 jay_project_observations
+.env.*
