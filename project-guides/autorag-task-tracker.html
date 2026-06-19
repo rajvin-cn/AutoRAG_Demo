@@ -128,8 +128,8 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
 }
 .risk-row-critical { animation: critical-row-glow 1.8s ease-in-out infinite; }
 @keyframes phase-header-glow {
-  0%,100% { box-shadow: 0 0 8px 2px rgba(124,58,237,0.32); }
-  50%     { box-shadow: 0 0 20px 7px rgba(124,58,237,0.62); }
+  0%,100% { box-shadow: 0 0 8px 2px rgba(16,185,129,0.38); }
+  50%     { box-shadow: 0 0 20px 7px rgba(16,185,129,0.70); }
 }
 .phase-header-active { animation: phase-header-glow 2.6s ease-in-out infinite; }
 @keyframes df-sprint-glow {
@@ -143,13 +143,13 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
 }
 .df-box-critical { animation: df-box-critical 1.8s ease-in-out infinite; }
 @keyframes section-title-glow {
-  0%,100% { text-shadow: 0 0 8px rgba(124,58,237,0.45); color: #6d28d9; }
-  50%     { text-shadow: 0 0 18px rgba(124,58,237,0.80); color: #7c3aed; }
+  0%,100% { text-shadow: 0 0 8px rgba(16,185,129,0.50); color: #059669; }
+  50%     { text-shadow: 0 0 18px rgba(16,185,129,0.85); color: #10b981; }
 }
 .section-title-active { animation: section-title-glow 2.6s ease-in-out infinite; }
 @keyframes phase-section-glow {
-  0%,100% { box-shadow: 0 0 10px 2px rgba(124,58,237,0.30), 0 1px 3px rgba(0,0,0,0.04); border-color: #7c3aed40; }
-  50%     { box-shadow: 0 0 22px 7px rgba(124,58,237,0.58), 0 1px 3px rgba(0,0,0,0.04); border-color: #7c3aed80; }
+  0%,100% { box-shadow: 0 0 10px 2px rgba(16,185,129,0.30), 0 1px 3px rgba(0,0,0,0.04); border-color: #10b98140; }
+  50%     { box-shadow: 0 0 22px 7px rgba(16,185,129,0.58), 0 1px 3px rgba(0,0,0,0.04); border-color: #10b98180; }
 }
 .phase-section-active { animation: phase-section-glow 2.6s ease-in-out infinite; }
 .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #e2e8f0; margin-bottom: 8px; }
@@ -452,6 +452,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <a href="#risks">Risks</a>
     <a href="#depflow">Dependency Flow</a>
     <a href="#tasks">Full Task Tracker</a>
+    <a href="#summary">📋 Progress Summary</a>
     <a href="#audit">Audit Log</a>
   </div>
 </div>
@@ -1211,7 +1212,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   <div id="tasks" class="section-title section-title-active" style="margin-top:8px;">📁 Full Task Tracker</div>
 
   <!-- Phase A -->
-  <div class="phase-section open" id="pa">
+  <div class="phase-section" id="pa">
     <div class="phase-header" onclick="tog('pa')">
       <div class="phase-pill pill-green">A</div>
       <div class="phase-title"><h3>Phase A — Architecture &amp; Design</h3><p>Governance contracts, ADRs, 18 coding rules</p></div>
@@ -1231,7 +1232,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   </div>
 
   <!-- Phase B -->
-  <div class="phase-section open" id="pb">
+  <div class="phase-section" id="pb">
     <div class="phase-header" onclick="tog('pb')">
       <div class="phase-pill pill-green">B</div>
       <div class="phase-title"><h3>Phase B — Foundation &amp; Governance</h3><p>Monorepo, Docker, Terraform, linting, developer tooling</p></div>
@@ -1252,7 +1253,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   </div>
 
   <!-- Phase C -->
-  <div class="phase-section open" id="pc">
+  <div class="phase-section" id="pc">
     <div class="phase-header" onclick="tog('pc')">
       <div class="phase-pill pill-green">C</div>
       <div class="phase-title"><h3>Phase C — Platform Setup &amp; Team Readiness</h3><p>Infra, API keys, env files, Sprint 1 starter kits</p></div>
@@ -1278,7 +1279,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   </div>
 
   <!-- Phase D -->
-  <div class="phase-section open phase-section-active" id="pd">
+  <div class="phase-section phase-section-active" id="pd">
     <div class="phase-header phase-header-active" onclick="tog('pd')">
       <div class="phase-pill pill-amber">D</div>
       <div class="phase-title"><h3>Phase D — Core Implementation (29 Tasks)</h3><p>FastAPI, database, LangGraph, vector DB, retrieval, evaluation + audit fixes</p></div>
@@ -1379,7 +1380,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   </div>
 
   <!-- SUMMARY TABLE -->
-  <div class="card" style="margin-top:20px;">
+  <div class="card" id="summary" style="margin-top:20px;">
     <div class="card-title">📋 Progress Summary</div>
     <table class="sum-table">
       <thead><tr><th>Phase</th><th>Name</th><th>Tasks</th><th>Done</th><th>Progress</th><th>Status</th></tr></thead>
@@ -1638,6 +1639,9 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <div>✓ F-12 → PENDING (migration stub written — awaiting Architecture Review to apply)</div>
         <div>✓ F-13 → DONE (observability/alerts/autorag-alerts.yml: 10 alerts complete)</div>
         <div>✓ Frontend: ScoreResult types + CostLatencyPanel + evaluate/page.tsx</div>
+        <div>✓ Nav bar: 📋 Progress Summary link added; all phases collapsed by default</div>
+        <div>✓ Glow: current phase (Phase D) glow changed from purple to green (#10b981)</div>
+        <div>✓ README.md + project-guides/ synced — 84 tasks, Rule 86 task statuses, Team 10 audit sweep</div>
       </div>
       <div style="font-size:11px;font-weight:700;color:#f59e0b;letter-spacing:0.5px;margin-bottom:6px;margin-top:14px;border-bottom:1px solid #334155;padding-bottom:4px;">⏸ PENDING ARCHITECTURE REVIEW</div>
       <div style="line-height:2;color:#fde68a;">
