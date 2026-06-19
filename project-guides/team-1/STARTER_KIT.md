@@ -52,6 +52,8 @@ Phase F  ⏳ Team 1 Main Sprint 5 Work
   F-4   Secrets Manager
   F-6   CloudWatch + Prometheus
   F-9   Blue/Green deployment scripts
+  F-11  Prometheus metric definitions — 12 cost/latency metrics in app/metrics.py (Rule 86)
+  F-13  Cost/latency alert rules — AgentCostSpike, AgentLatencyBreach, TokenExplosion (Rule 86)
 ```
 
 [↑ Back to top](#-table-of-contents)

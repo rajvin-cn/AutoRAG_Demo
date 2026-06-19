@@ -46,6 +46,9 @@ C-9b  ✅ DONE — Frontend env setup
 E-7   ⏳ Query Rewriter Agent
 E-3   ⏳ MLflow Telemetry
 E-2   ⏳ Improver Agent (with CostGuardrail + TokenGuardrail)
+E-15  ⏳ LLM Service wrapper — LLMResponse, cost calc, failover chain (Rule 86)
+E-16  ⏳ CostGuardrail service — budget enforcement + audit_log (Rule 86)
+E-17  ⏳ TokenGuardrail service — pre-call token enforcement (Rule 86)
 ```
 
 [↑ Back to top](#-table-of-contents)

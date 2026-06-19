@@ -47,7 +47,7 @@ project_docs/
 | Sprint 4 | E | E-1 to E-14 | Closed-loop agents + Dashboard + Auth UI + MLflow | ⏳ Queued |
 | Sprint 5 | F | F-1 to F-10 | Production hardening + Blue-Green + Observer + Launch | ⏳ Queued |
 
-**Live tracker:** [`project-guides/autorag-task-tracker.html`](../project-guides/autorag-task-tracker.html) — all 78 tasks, phases A–F
+**Live tracker:** [`project-guides/autorag-task-tracker.html`](../project-guides/autorag-task-tracker.html) — all 84 tasks, phases A–F
 **Team starter kits:** [`project-guides/`](../project-guides/) — `team-1/` through `team-10/STARTER_KIT.md`
 **Execution board:** [`.claude/TASK_TRACKER.md`](../.claude/TASK_TRACKER.md)
 
@@ -118,7 +118,7 @@ project_docs/
 - [.claude/specs/](../.claude/specs/) — Frozen technical contracts (API, DB, GraphState)
 - [README.md](../README.md) — Full project setup guide
 - [project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) — New joiner guide
-- [project-guides/autorag-task-tracker.html](../project-guides/autorag-task-tracker.html) — Live HTML task board (78 tasks)
+- [project-guides/autorag-task-tracker.html](../project-guides/autorag-task-tracker.html) — Live HTML task board (84 tasks)
 
 ## Notes
 

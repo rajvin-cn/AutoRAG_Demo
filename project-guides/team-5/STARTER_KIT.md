@@ -45,6 +45,7 @@
 D-3   ⏳ SQLAlchemy Async Models (Sprint 1)
 D-5   ⏳ Supabase Storage (Sprint 2 — shared with Team 7)
 D-12  ⏳ Gemini Embedding 2 Batch Service (Sprint 2)
+F-12  ⏳ agent_metrics Alembic migration — UUID v7, org scoping, cost/token fields (pending Architecture Review)
 ```
 
 [↑ Back to top](#-table-of-contents)
