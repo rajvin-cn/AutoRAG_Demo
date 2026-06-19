@@ -38,7 +38,7 @@ Usage for provider failover (LLMService only):
     PROVIDER_SWITCHES.labels(from_provider="gemini-flash-3.5", to_provider="kimi-k2.6").inc()
 """
 
-from prometheus_client import Counter, Histogram
+from prometheus_client import Counter, Gauge, Histogram
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 1. Core Agent Metrics (Rule 86 §7, primary 3)
@@ -116,3 +116,15 @@ PROVIDER_TIMEOUTS = Counter(
     "Total provider call timeouts",
     ["provider"],
 )
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 4. Per-Query Cost Gauge (F-11 / Rule 86 §7 — referenced by autorag-alerts.yml)
+# ─────────────────────────────────────────────────────────────────────────────
+
+QUERY_COST = Gauge(
+    "autorag_cost_per_query_usd",
+    "Most recent LLM cost in USD for the last completed query, per provider",
+    ["provider"],
+)
+# Note: Gauge (not Counter) — represents the LAST observed cost for alert thresholds.
+# Referenced by ExpensiveLowQualityPipeline alert in observability/alerts/autorag-alerts.yml.

@@ -28,14 +28,18 @@ export interface Pipeline {
 
 export interface ScoreResult {
   run_id: string;
-  unified_score: number;   // gate: >= 0.85
+  unified_score: number;        // gate: >= 0.85
   recall: number;
   quality: number;
-  faithfulness: number;    // < 0.5 = hard block
-  latency_p95_ms: number;  // < 3000 required
+  faithfulness: number;         // < 0.5 = hard block
+  latency_p95_ms: number;       // < 3000ms required
   adversarial_passed: boolean;
   ragas_metrics: Record<string, number>;
   failure_taxonomy: string[];
+  // Rule 86 cost fields — populated by LLMService, aggregated by Evaluator
+  cost_per_query_usd: number;
+  total_tokens: number;
+  llm_provider_used: "gemini-flash-3.5" | "kimi-k2.6" | "gemini-3.5";
 }
 
 export interface AuditEvent {
