@@ -1,6 +1,6 @@
 ﻿# PLAN.md — AutoRAG Architect
 
-**Version**: v3.1 | **Status**: SOT Aligned | **Updated**: 18-Jun-2026 (IST)
+**Version**: v3.1 | **Status**: SOT Aligned | **Updated**: 19-Jun-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar | **Project Guide**: Sudhanshu Kumar, Euron Consulting
 
@@ -36,7 +36,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | ------- | ----------------------- | --------------------------------------------------------------------------------------------- |
 | Team 1  | Ashish Singh            | VPC infrastructure, ECS Fargate cluster, IAM execution roles, Redis worker orchestration       |
 | Team 2  | Mrityunjay              | 3-Layer Evaluator (Unified Score, RAGAS, Adversarial)                                         |
-| Team 3  | Vansh                   | Query Rewriter, Improver support                                                              |
+| Team 3  | Vansh                   | Query Rewriter, Improver support, LLM Service wrapper (E-15 ✅), CostGuardrail/TokenGuardrail wiring (E-16/E-17) |
 | Team 4  | Vanishree               | LangGraph state machine, typed state transitions, PostgreSQL checkpointing                    |
 | Team 5  | Vikash Kumar            | Document ingestion pipeline, Builder agent                                                    |
 | Team 6  | Sohail Sheikh           | Supabase Vector table isolation, hybrid retrieval                                                 |
@@ -55,8 +55,8 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | **Phase B** | LangGraph Orchestration & Config         | ✅ Complete      |
 | **Phase C** | Platform Setup & Team Readiness          | ✅ Complete       |
 | **Phase D** | Core Implementation — 9-Agent Loop       | 🔵 ACTIVE         |
-| **Phase E** | Integration & Testing                    | ⏳ Not Started    |
-| **Phase F** | Production Readiness & Launch            | ⏳ Not Started    |
+| **Phase E** | Integration & Testing                    | 🔵 Partially Started (E-15 ✅ DONE — Rule 86 LLM service) |
+| **Phase F** | Production Readiness & Launch            | 🔵 Partially Started (F-11 ✅ DONE, F-13 ✅ DONE — Rule 86 metrics + alerts) |
 
 ```
 [Phase A] ──► [Phase B] ──► [Phase C] ──► [Phase D] ──► [Phase E] ──► [Phase F]

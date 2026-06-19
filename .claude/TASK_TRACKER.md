@@ -84,8 +84,8 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **B** | Foundation & Governance | DONE | 100% | -- |
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
 | **D** | Core Implementation | IN PROGRESS | 31% (9/29 done) | D-7 AT RISK — blocks all agents |
-| **E** | Integration & Testing | QUEUED | 0% (0/17 done) | Awaits Phase D completion |
-| **F** | Production Readiness & Launch | NOT STARTED | 0% (0/13 done) | Awaits Phase E completion |
+| **E** | Integration & Testing | PARTIALLY STARTED | 6% (1/17 done) | E-15 ✅ DONE; awaits D-7 for remaining agents |
+| **F** | Production Readiness & Launch | PARTIALLY STARTED | 15% (2/13 done) | F-11 ✅ DONE, F-13 ✅ DONE, F-12 ⏸ Arch Review |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
 
@@ -95,18 +95,18 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Team No | Team Lead | Members | Tech Stack | Tasks |
 |---------|-----------|---------|-----------|-------|
-| **1** | Ashish Singh | Ashish Singh, Mandeep Sharma, Ganesh Sahu | AWS, Terraform, Docker, ECS Fargate, PostgreSQL, Redis, Prometheus, Grafana | B-3, B-7, C-1, C-2, C-3, C-4, C-5, D-2, F-1, F-2, F-3, F-4, F-6, F-9 |
+| **1** | Ashish Singh | Ashish Singh, Mandeep Sharma, Ganesh Sahu | AWS, Terraform, Docker, ECS Fargate, PostgreSQL, Redis, Prometheus, Grafana | B-3, B-7, C-1, C-2, C-3, C-4, C-5, D-2, F-1, F-2, F-3, F-4, F-6, F-9, F-11 ✅, F-13 ✅ |
 | **2** | Mrityunjay | Mrityunjay, Dorababu, Mandar Aarondekar | Python, RAGAS, Gemini API, LLM APIs, Langsmith | D-15, D-16, D-17, D-18 |
-| **3** | Vansh | Vansh, Pradeep Kumar, Kaushlendra Kumar Gupta | Python, FastAPI, LangChain, LangGraph, MLflow, GitHub Actions | C-9b, E-2, E-3, E-7 |
+| **3** | Vansh | Vansh, Pradeep Kumar, Kaushlendra Kumar Gupta | Python, FastAPI, LangChain, LangGraph, MLflow, GitHub Actions | C-9b, E-2, E-3, E-7, E-15 ✅, E-16, E-17 |
 | **4** | Vanishree | Vanishree, Rajesh S | Python, LangGraph, PostgreSQL, Redis, Langsmith | D-7, D-8, D-9, E-1, E-2 |
-| **5** | Vikash Kumar | Vikash Kumar, Vishal Prasad, Ramgopal Gupta | Python, FastAPI, Supabase PostgreSQL, Supabase Storage, Gemini Embeddings | D-3, D-5, D-12 |
+| **5** | Vikash Kumar | Vikash Kumar, Vishal Prasad, Ramgopal Gupta | Python, FastAPI, Supabase PostgreSQL, Supabase Storage, Gemini Embeddings | D-3, D-5, D-12, F-12 ⏸ |
 | **6** | Sohail Sheikh | Sohail Sheikh, Raj K, Mayuesh | Python, Supabase Vector, pgvector, Cohere Rerank, BM25 | D-10, D-11, D-13, D-14, E-8 |
 | **7** | Santosh V | Santosh V, Santosh Kumar Biswal, Abhinit Binod | Python, Unstructured.io, Docling, LangChain, PII Masking | D-5, D-6 |
 | **8** | Gopinadh Bapatla | Gopinadh Bapatla, Adithya Boyapati | Python, Cohere Rerank, BGE Reranker, LangGraph, Supabase Vector | D-11, D-14 |
 | **9** | Saurabh Kumar | Saurabh Kumar, Manju Yadav | Next.js 16, TypeScript, React, Tailwind CSS, Shadcn/UI, VS Code Extension API | E-4, E-5, E-6, F-7, D-21, D-22, F-10 (backlog) |
 | **10** | Mahesh Kumar | Mahesh Kumar, Bhavesh Patel | Python, FastAPI, PostgreSQL, Redis, GitHub Actions, Supabase | D-1, D-4, D-18, C-6, C-9a |
 
-**Summary**: 10 Teams | 28 Members | 61 Tasks (Phases A-F) | Sprint 1 Kickoff: pending C-8
+**Summary**: 10 Teams | 28 Members | 84 Tasks (Phases A-F, incl. Rule 86 E-15/E-16/E-17/F-11/F-12/F-13) | Sprint 1 ACTIVE
 
 ---
 
@@ -247,9 +247,9 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | E-3 | MLflow experiment logging | Team 3 | Vansh | Sprint 4 | PENDING | feature/mlflow-telemetry | -- | E-1 |
 | E-7 | Query Rewriter agent (LLM-based query reformulation) | Team 3 | Vansh | Sprint 4 | PENDING | feature/query-rewriter-agent | -- | D-7 |
 | E-8 | Context Compressor agent (token-budget context reduction) | Team 6 | Sohail Sheikh | Sprint 4 | PENDING | feature/compressor-agent | -- | D-7, D-10 |
-| E-15 | LLM Service wrapper — LLMResponse dataclass, cost calc from model_pricing.yaml, Gemini→KiMi→Gemini failover chain | Team 3 | Vansh | Sprint 4 | PENDING | feature/llm-service-cost-tracking | -- | D-7 |
-| E-16 | CostGuardrail service — env-var budgets (MAX_QUERY_COST_USD etc.), audit_log INSERT on breach (cost_limit_exceeded) | Team 3 | Vansh | Sprint 4 | PENDING | feature/cost-guardrail | -- | E-15, D-19 |
-| E-17 | TokenGuardrail service — token_budgets.yaml limits, pre-LLM-call enforcement, prevents token explosions | Team 3 | Vansh | Sprint 4 | PENDING | feature/token-guardrail | -- | E-15 |
+| E-15 | LLM Service wrapper — LLMResponse dataclass, cost calc from model_pricing.yaml, Gemini→KiMi→Gemini failover chain | Team 3 | Vansh | Sprint 4 | ✅ DONE | feature/llm-service-cost-tracking | project-guides/team-3/STARTER_KIT.md | D-7 |
+| E-16 | CostGuardrail service — wire into Improver node call site (guardrail code already complete) | Team 3 | Vansh | Sprint 4 | PENDING | feature/cost-guardrail | project-guides/team-3/STARTER_KIT.md | E-15, D-19 |
+| E-17 | TokenGuardrail service — wire into Compressor node call site (guardrail code already complete) | Team 3 | Vansh | Sprint 4 | PENDING | feature/token-guardrail | project-guides/team-3/STARTER_KIT.md | E-15 |
 
 ---
 
@@ -285,9 +285,9 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | F-8 | Production launch + post-launch monitoring | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 5 | PENDING | feature/prod-launch | -- | F-1 to F-7 |
 | F-9 | Observer agent (latency, cost, quality monitoring loop) | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/observer-agent | -- | E-1, F-3 |
 | F-10 | VS Code Extension — full IDE client implementation | Team 9 | Saurabh Kumar | Backlog | BACKLOG | feature/vscode-extension | -- | F-7, F-8 |
-| F-11 | Prometheus metric definitions — 12 counters/histograms in app/metrics.py (cost, latency, tokens, cache, failover) | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/prometheus-metrics | -- | E-15, F-3 |
-| F-12 | agent_metrics Alembic migration — UUID v7, organization_id, token + cost fields, soft-delete (pending Architecture Review) | Team 5 | Vikash Kumar | Sprint 5 | PENDING | feature/agent-metrics-migration | -- | D-2 |
-| F-13 | Cost/latency alert rules — AgentCostSpike, AgentLatencyBreach, TokenExplosion in observability/alerts/autorag-alerts.yml | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/cost-latency-alerts | -- | F-11, F-3 |
+| F-11 | Prometheus metric definitions — 11 metrics in app/metrics.py incl. autorag_cost_per_query_usd Gauge (Rule 86) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/prometheus-metrics | project-guides/team-1/STARTER_KIT.md | E-15, F-3 |
+| F-12 | agent_metrics Alembic migration — stub in migrations/versions/0006_add_agent_metrics.py — ⚠️ DO NOT apply until Architecture Review | Team 5 | Vikash Kumar | Sprint 5 | ⏸ PENDING ARCH REVIEW | feature/agent-metrics-migration | project-guides/team-5/STARTER_KIT.md | D-2 |
+| F-13 | Cost/latency alert rules — 10 alerts in observability/alerts/autorag-alerts.yml (AgentCostSpike, AgentLatencyBreach, TokenExplosion) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/cost-latency-alerts | project-guides/team-1/STARTER_KIT.md | F-11, F-3 |
 
 ---
 
