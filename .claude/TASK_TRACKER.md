@@ -99,9 +99,9 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **2** | Mrityunjay | Mrityunjay, Dorababu, Mandar Aarondekar | Python, RAGAS, Gemini API, LLM APIs, Langsmith | D-15, D-16, D-17, D-18 |
 | **3** | Vansh | Vansh, Pradeep Kumar, Kaushlendra Kumar Gupta | Python, FastAPI, LangChain, LangGraph, MLflow, GitHub Actions | C-9b, E-2, E-3, E-7, E-15 ✅, E-16, E-17 |
 | **4** | Vanishree | Vanishree, Rajesh S | Python, LangGraph, PostgreSQL, Redis, Langsmith | D-7, D-8, D-9, E-1, E-2 |
-| **5** | Vikash Kumar | Vikash Kumar, Vishal Prasad, Ramgopal Gupta | Python, FastAPI, Supabase PostgreSQL, Supabase Storage, Gemini Embeddings | D-3, D-5, D-12, F-12 ⏸ |
+| **5** | Vishal Prasad | Vishal Prasad, Ramgopal Gupta | Python, FastAPI, Supabase PostgreSQL, Supabase Storage, Gemini Embeddings | D-3, D-5, D-12, F-12 ⏸ |
 | **6** | Sohail Sheikh | Sohail Sheikh, Raj K, Mayuesh | Python, Supabase Vector, pgvector, Cohere Rerank, BM25 | D-10, D-11, D-13, D-14, E-8 |
-| **7** | Santosh V | Santosh V, Santosh Kumar Biswal, Abhinit Binod | Python, Unstructured.io, Docling, LangChain, PII Masking | D-5, D-6 |
+| **7** | Santosh Kumar Biswal | Santosh Kumar Biswal, Santosh Kumar Biswal, Abhinit Binod | Python, Unstructured.io, Docling, LangChain, PII Masking | D-5, D-6 |
 | **8** | Gopinadh Bapatla | Gopinadh Bapatla, Adithya Boyapati | Python, Cohere Rerank, BGE Reranker, LangGraph, Supabase Vector | D-11, D-14 |
 | **9** | Saurabh Kumar | Saurabh Kumar, Manju Yadav | Next.js 16, TypeScript, React, Tailwind CSS, Shadcn/UI, VS Code Extension API | E-4, E-5, E-6, F-7, D-21, D-22, F-10 (backlog) |
 | **10** | Mahesh Kumar | Mahesh Kumar, Bhavesh Patel | Python, FastAPI, PostgreSQL, Redis, GitHub Actions, Supabase | D-1, D-4, D-18, C-6, C-9a |
@@ -180,10 +180,10 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
 | D-1 | FastAPI shell, health check, OpenAPI | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/fastapi-shell | project-guides/team-1/STARTER_KIT.md0 | C-8, C-9 |
 | D-2 | Alembic migrations bootstrap | Team 1 | Ashish Singh | Sprint 1 | ✅ DONE | feature/alembic-bootstrap | project-guides/team-1/STARTER_KIT.md | C-8, C-9 |
-| D-3 | Core SQL tables (pipelines, runs, evals, deploys) | Team 5 | Vikash Kumar | Sprint 1 | PENDING | feature/backend-core-schema | project-guides/team-5/STARTER_KIT.md | D-2 |
+| D-3 | Core SQL tables (pipelines, runs, evals, deploys) | Team 5 | Vishal Prasad | Sprint 1 | PENDING | feature/backend-core-schema | project-guides/team-5/STARTER_KIT.md | D-2 |
 | D-4 | audit_log table (INSERT ONLY) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | IN PROGRESS | feature/immutable-audit-log | project-guides/team-10/STARTER_KIT.md | D-2 |
-| D-5 | Document parser + Supabase Storage | Team 5 + Team 7 | Vikash Kumar + Santosh V | Sprint 1 | PENDING | feature/ingest-document-parser | project-guides/team-5/STARTER_KIT.md | D-3 |
-| D-6 | Custom PII Detection & Masking | Team 7 | Santosh V | Sprint 1 | PENDING | feature/ingest-pii-masking | -- | D-5 |
+| D-5 | Document parser + Supabase Storage | Team 5 + Team 7 | Vishal Prasad + Santosh Kumar Biswal | Sprint 1 | PENDING | feature/ingest-document-parser | project-guides/team-5/STARTER_KIT.md | D-3 |
+| D-6 | Custom PII Detection & Masking | Team 7 | Santosh Kumar Biswal | Sprint 1 | PENDING | feature/ingest-pii-masking | -- | D-5 |
 
 ---
 
@@ -203,7 +203,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
 | D-10 | Supabase Vector client wrapper | Team 6 | Sohail Sheikh | Sprint 2 | PENDING | feature/supabase-vector-client | -- | D-1 |
 | D-11 | Chunking adapters (Semantic, Hierarchical, Late) | Team 6 + Team 8 | Sohail Sheikh + Gopinadh Bapatla | Sprint 2 | PENDING | feature/chunking-adapters | project-guides/team-6/STARTER_KIT.md | D-10 |
-| D-12 | Gemini Embedding 2 batch | Team 5 | Vikash Kumar | Sprint 2 | PENDING | feature/gemini-embeddings | -- | D-10, D-6 |
+| D-12 | Gemini Embedding 2 batch | Team 5 | Vishal Prasad | Sprint 2 | PENDING | feature/gemini-embeddings | -- | D-10, D-6 |
 | D-13 | Dense + BM25 hybrid search | Team 6 | Sohail Sheikh | Sprint 3 | PENDING | feature/hybrid-search | -- | D-10 |
 | D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Sprint 3 | PENDING | feature/cohere-rerank | -- | D-10 |
 
@@ -224,7 +224,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| D-19 | Fix audit_log CheckConstraint — add cost_limit_exceeded event type (Rule 86) | Team 5 | Vikash Kumar | Sprint 1 | ✅ DONE | feature/audit-log-fix-cost-limit-event | project-guides/team-5/STARTER_KIT.md | D-4 |
+| D-19 | Fix audit_log CheckConstraint — add cost_limit_exceeded event type (Rule 86) | Team 5 | Vishal Prasad | Sprint 1 | ✅ DONE | feature/audit-log-fix-cost-limit-event | project-guides/team-5/STARTER_KIT.md | D-4 |
 | D-20 | Remove hardcoded secrets from config.py (JWT default, DB URL, Docker creds) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/config-remove-hardcoded-secrets | project-guides/team-10/STARTER_KIT.md | D-1 |
 | D-21 | Fix wrong /settings docstrings in pipelines, experiments, audit-log page files | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/frontend-fix-page-docstrings | project-guides/team-10/STARTER_KIT.md | E-4 |
 | D-22 | Type unknown params + implement X-Trace-ID header injection in api-client.ts | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/api-client-types-trace-id | project-guides/team-10/STARTER_KIT.md | E-4 |
@@ -286,7 +286,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | F-9 | Observer agent (latency, cost, quality monitoring loop) | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/observer-agent | -- | E-1, F-3 |
 | F-10 | VS Code Extension — full IDE client implementation | Team 9 | Saurabh Kumar | Backlog | BACKLOG | feature/vscode-extension | -- | F-7, F-8 |
 | F-11 | Prometheus metric definitions — 11 metrics in app/metrics.py incl. autorag_cost_per_query_usd Gauge (Rule 86) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/prometheus-metrics | project-guides/team-1/STARTER_KIT.md | E-15, F-3 |
-| F-12 | agent_metrics Alembic migration — stub in migrations/versions/0006_add_agent_metrics.py — ⚠️ DO NOT apply until Architecture Review | Team 5 | Vikash Kumar | Sprint 5 | ⏸ PENDING ARCH REVIEW | feature/agent-metrics-migration | project-guides/team-5/STARTER_KIT.md | D-2 |
+| F-12 | agent_metrics Alembic migration — stub in migrations/versions/0006_add_agent_metrics.py — ⚠️ DO NOT apply until Architecture Review | Team 5 | Vishal Prasad | Sprint 5 | ⏸ PENDING ARCH REVIEW | feature/agent-metrics-migration | project-guides/team-5/STARTER_KIT.md | D-2 |
 | F-13 | Cost/latency alert rules — 10 alerts in observability/alerts/autorag-alerts.yml (AgentCostSpike, AgentLatencyBreach, TokenExplosion) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/cost-latency-alerts | project-guides/team-1/STARTER_KIT.md | F-11, F-3 |
 
 ---
@@ -314,7 +314,7 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 | 🔴 1 | **D-7**: LangGraph + GraphState schema | Team 4 (Vanishree) | AT RISK | CRITICAL — blocks E-1/E-2/E-7/E-8/E-15 |
 | 🔴 2 | **D-24**: ECS Fargate task definitions + Blue/Green | Team 10 (Mahesh Kumar) | AT RISK | CRITICAL — blocks Phase F |
 | 🟡 3 | **D-4**: audit_log table (INSERT ONLY) | Team 10 (Mahesh/Bhavesh) | IN PROGRESS | Finish this sprint |
-| 🟡 4 | **D-3**: Core SQL tables (pipelines, runs, evals) | Team 5 (Vikash Kumar) | PENDING | Unblocks D-5, D-12 |
+| 🟡 4 | **D-3**: Core SQL tables (pipelines, runs, evals) | Team 5 (Vishal Prasad) | PENDING | Unblocks D-5, D-12 |
 | 🟡 5 | **D-26/D-27/D-28**: Terraform IAM + ALB + VPC fixes | Team 1 (Ashish Singh) | PENDING | Unblocks Phase F |
 | ⬜ 6 | **D-10**: Supabase Vector client wrapper | Team 6 (Sohail Sheikh) | PENDING | Unblocks D-11, D-13, D-14 |
 

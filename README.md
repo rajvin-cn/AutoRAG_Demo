@@ -159,9 +159,9 @@ User uploads documents
 | 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests | D-15, D-16, D-17 |
 | 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging + LLM cost tracking | C-9b, E-2, E-3, E-7, E-15 ✅, E-16, E-17 (Sprint 4) |
 | 🔵 **Team 4** | Vanishree | 2 | LangGraph flowchart that controls all 9 agents and saves their progress | D-7, D-8, D-9, E-1, E-2 |
-| 🔵 **Team 5** | Vikash Kumar | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3, D-5, D-12, F-12 ⏸ |
+| 🔵 **Team 5** | Vishal Prasad | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3, D-5, D-12, F-12 ⏸ |
 | 🔵 **Team 6** | Sohail Sheikh | 3 | Vector search tables + hybrid search pipeline (finds the right document chunks) | D-10, D-11, D-13, D-14, E-8 |
-| 🔵 **Team 7** | Santosh V | 3 | PII detector & masker + document parser (PDF, Word, HTML) | D-5, D-6 |
+| 🔵 **Team 7** | Santosh Kumar Biswal | 3 | PII detector & masker + document parser (PDF, Word, HTML) | D-5, D-6 |
 | 🔵 **Team 8** | Gopinadh Bapatla | 2 | Document splitter + Cohere reranker + Compressor agent | D-11, D-14 |
 | 🟢 **Team 9** | Saurabh Kumar | 2 | Web dashboard, setup wizard, live agent progress charts, VS Code Extension (Phase F backlog) | E-4, E-5, E-6, F-7, D-21, D-22 (F-10 backlog) |
 

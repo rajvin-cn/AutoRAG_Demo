@@ -173,7 +173,7 @@ flowchart TB
         LLM cost tracking (Rule 86)"]
 
         T5["Team 5
-        Lead: Vikash Kumar
+        Lead: Vishal Prasad
         ──────────────────
         Builds document uploader
         Builds the Builder agent
@@ -187,7 +187,7 @@ flowchart TB
         Handles retrieval accuracy"]
 
         T7["Team 7
-        Lead: Santosh V
+        Lead: Santosh Kumar Biswal
         ──────────────────
         Builds PII detector & masker
         Parses PDF Word HTML files

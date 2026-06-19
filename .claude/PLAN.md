@@ -38,9 +38,9 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | Team 2  | Mrityunjay              | 3-Layer Evaluator (Unified Score, RAGAS, Adversarial)                                         |
 | Team 3  | Vansh                   | Query Rewriter, Improver support, LLM Service wrapper (E-15 ✅), CostGuardrail/TokenGuardrail wiring (E-16/E-17) |
 | Team 4  | Vanishree               | LangGraph state machine, typed state transitions, PostgreSQL checkpointing                    |
-| Team 5  | Vikash Kumar            | Document ingestion pipeline, Builder agent                                                    |
+| Team 5  | Vishal Prasad           | Document ingestion pipeline, Builder agent                                                    |
 | Team 6  | Sohail Sheikh           | Supabase Vector table isolation, hybrid retrieval                                                 |
-| Team 7  | Santosh V               | Custom PII Detection & Masking, document parsing (Unstructured/Docling)                           |
+| Team 7  | Santosh Kumar Biswal    | Custom PII Detection & Masking, document parsing (Unstructured/Docling)                           |
 | Team 8  | Gopinadh Bapatla        | Hierarchical chunking, Cohere reranker, Compressor agent                                      |
 | Team 9  | Saurabh Kumar           | Next.js 16 Dashboard & Configurator UI, real-time agent maps, latency charts                  |
 | Team 10 | Mahesh Kumar · Bhavesh Patel · Vikas Kumar | Platform coordination, deployment quality gates, immutable audit log, scrum tracking          |

@@ -1,6 +1,6 @@
 # 🚀 Starter Kit — Team 7
 
-**Team:** Team 7 | **Lead:** Santosh V | **Members:** Santosh Kumar Biswal, Abhinit Binod
+**Team:** Team 7 | **Lead:** Santosh Kumar Biswal | **Members:** Santosh Kumar Biswal, Abhinit Binod
 **Phase:** D | **Sprint:** Sprint 1 (D-5, D-6)
 **Updated:** 18-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
@@ -35,7 +35,7 @@
 
 | Name | Role | Responsibility |
 |------|------|---------------|
-| Santosh V | Lead | Document Parser + ingestion pipeline |
+| Santosh Kumar Biswal | Lead | Document Parser + ingestion pipeline |
 | Santosh Kumar Biswal | Engineer | Multi-format parser (PDF, DOCX, TXT) |
 | Abhinit Binod | Engineer | PII Detection + Masking functions |
 
@@ -447,8 +447,8 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 
 | Issue | Contact |
 |---|---|
-| Team Blocker | Santosh V |
-| D-5 Coordination | Vikash Kumar (Team 5 lead) |
+| Team Blocker | Santosh Kumar Biswal |
+| D-5 Coordination | Vishal Prasad (Team 5 lead) |
 | PII Policy | Mahesh Kumar |
 | Architecture | Mahesh Kumar |
 | Security Review | Bhavesh Patel |
@@ -467,7 +467,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ### Step 1 — Create branch (coordinate with Team 5 first)
 
 ```bash
-# Message Vikash Kumar (Team 5) BEFORE creating the branch
+# Message Vishal Prasad (Team 5) BEFORE creating the branch
 # Agree on ParsedPage interface BEFORE writing code
 
 git checkout development
@@ -491,7 +491,7 @@ git commit -m "feat(ingestion): D-5 Document parser (PDF/DOCX/TXT)
 - ValueError on unsupported format
 - Unit tests: PDF + DOCX + TXT → ParsedPage list
 
-Co-authored-by: Vikash Kumar (Team 5)"
+Co-authored-by: Vishal Prasad (Team 5)"
 ```
 
 ### Step 3 — Push and open PR
@@ -536,8 +536,8 @@ Related: Team 5 StorageService on same branch
 
 ### Step 5 — Request review
 
-- Assign **Santosh V** as reviewer
-- Add **Vikash Kumar** as co-reviewer (shared branch)
+- Assign **Santosh Kumar Biswal** as reviewer
+- Add **Vishal Prasad** as co-reviewer (shared branch)
 - Post in team channel: "D-5 PR raised — coordinated with Team 5"
 
 ### Step 6 — After merge
@@ -616,7 +616,7 @@ Closes D-6 — feature/pii-masking
 
 ### Step 5 — Reviewers
 
-- Assign **Santosh V**, co-review **Bhavesh Patel** (security)
+- Assign **Santosh Kumar Biswal**, co-review **Bhavesh Patel** (security)
 - Mark as **high priority** — all teams blocked until merged
 
 ### Step 6 — After merge
@@ -711,8 +711,8 @@ git push origin development
 | GraphState PII rules | [`.claude/rules/graph-state-governance.md`](../../.claude/rules/graph-state-governance.md) (Rule 6) |
 | Graph state contract | [`.claude/docs/GRAPH_STATE.md`](../../.claude/docs/GRAPH_STATE.md) |
 | Architecture overview | [`.claude/docs/ARCHITECTURE.md`](../../.claude/docs/ARCHITECTURE.md) |
-| Team blocker | Santosh V (lead) |
-| D-5 coordination | Vikash Kumar (Team 5 lead) |
+| Team blocker | Santosh Kumar Biswal (lead) |
+| D-5 coordination | Vishal Prasad (Team 5 lead) |
 | PII policy | Mahesh Kumar |
 | Security review | Bhavesh Patel |
 

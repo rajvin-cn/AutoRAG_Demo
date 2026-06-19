@@ -1,6 +1,6 @@
 # 🚀 Starter Kit — Team 5
 
-**Team:** Team 5 | **Lead:** Vikash Kumar | **Members:** Vishal Prasad, Ramgopal Gupta
+**Team:** Team 5 | **Lead:** Vishal Prasad | **Members:** Vishal Prasad, Ramgopal Gupta
 **Phase:** D | **Sprint:** Sprint 1 (D-3) → Sprint 2 (D-5, D-12)
 **Updated:** 19-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
@@ -35,7 +35,7 @@
 
 | Name | Role | Responsibility |
 |------|------|---------------|
-| Vikash Kumar | Lead | SQLAlchemy models + Gemini embeddings |
+| Vishal Prasad | Lead | SQLAlchemy models + Gemini embeddings |
 | Vishal Prasad | Engineer | Supabase Storage upload (D-5) |
 | Ramgopal Gupta | Engineer | Builder node integration |
 
@@ -175,7 +175,7 @@ experiment_runs   deployments       audit_log
 feature/ingest-document-parser
 ```
 
-> **COORDINATE WITH TEAM 7 FIRST** — Team 7 (Santosh V) owns the parser side of this branch.
+> **COORDINATE WITH TEAM 7 FIRST** — Team 7 (Santosh Kumar Biswal) owns the parser side of this branch.
 > Agree on the `ParsedPage` interface before writing code.
 
 > ⚠️ **Architecture Decision Needed before implementation** — Confirm Supabase Storage bucket naming strategy with Mahesh / Bhavesh before writing `upload_document()`:
@@ -441,8 +441,8 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 
 | Issue | Contact |
 |---|---|
-| Team Blocker | Vikash Kumar |
-| D-5 Coordination | Santosh V (Team 7 lead) |
+| Team Blocker | Vishal Prasad |
+| D-5 Coordination | Santosh Kumar Biswal (Team 7 lead) |
 | Architecture | Mahesh Kumar |
 | Supabase Storage | Bhavesh Patel |
 | Production Issue | Mahesh + Bhavesh |
@@ -523,7 +523,7 @@ Closes D-3 — feature/backend-core-schema
 
 ### Step 5 — Reviewers
 
-Assign **Vikash Kumar**, tag **Mahesh Kumar** (D-3 is foundation for all other teams).
+Assign **Vishal Prasad**, tag **Mahesh Kumar** (D-3 is foundation for all other teams).
 
 ### Step 6 — After merge
 
@@ -537,7 +537,7 @@ Update TASK_TRACKER.md D-3 → DONE. Notify Teams 2, 4, 6, 7, 8, 10 — models a
 
 ## D-5 — Supabase Storage (shared with Team 7)
 
-> **BEFORE BRANCHING**: Message Santosh V (Team 7 lead). Agree on `ParsedPage` interface.
+> **BEFORE BRANCHING**: Message Santosh Kumar Biswal (Team 7 lead). Agree on `ParsedPage` interface.
 > Both teams push to the same branch: `feature/ingest-document-parser`.
 
 ### Step 1 — Coordinate FIRST, then branch
@@ -561,7 +561,7 @@ git commit -m "feat(ingestion): D-5 Supabase Storage upload service
 - SUPABASE_SERVICE_ROLE_KEY from env
 - Integration test: upload → retrieve URL
 
-Co-authored-by: Santosh V <santosh@team7>"
+Co-authored-by: Santosh Kumar Biswal <santosh@team7>"
 ```
 
 ### Step 3 — Push and PR
@@ -662,7 +662,7 @@ Closes D-12 — feature/gemini-embeddings
 
 ### Reviewers for all D-tasks
 
-Assign **Vikash Kumar**, tag **Mahesh Kumar**.
+Assign **Vishal Prasad**, tag **Mahesh Kumar**.
 
 [↑ Back to top](#-table-of-contents)
 
@@ -747,8 +747,8 @@ git push origin development
 | Database schema (all 9 tables) | [`.claude/docs/DB_SCHEMA.md`](../../.claude/docs/DB_SCHEMA.md) |
 | GraphState fields | [`.claude/docs/GRAPH_STATE.md`](../../.claude/docs/GRAPH_STATE.md) |
 | Architecture overview | [`.claude/docs/ARCHITECTURE.md`](../../.claude/docs/ARCHITECTURE.md) |
-| Team blocker | Vikash Kumar (lead) |
-| D-5 coordination | Santosh V (Team 7 lead) |
+| Team blocker | Vishal Prasad (lead) |
+| D-5 coordination | Santosh Kumar Biswal (Team 7 lead) |
 | Supabase Storage | Bhavesh Patel |
 | Architecture | Mahesh Kumar |
 

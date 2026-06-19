@@ -645,10 +645,10 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         </tr>
         <tr>
           <td class="t-id">Team 5</td>
-          <td><strong>Vikash Kumar</strong></td>
-          <td class="t-lead">Vikash Kumar · Vishal Prasad · Ramgopal Gupta</td>
+          <td><strong>Vishal Prasad</strong></td>
+          <td class="t-lead">Vishal Prasad · Ramgopal Gupta</td>
           <td class="t-team">Ingestion &amp; Backend</td>
-          <td style="text-align:center;font-weight:700;color:var(--blue);">3</td>
+          <td style="text-align:center;font-weight:700;color:var(--blue);">2</td>
         </tr>
         <tr>
           <td class="t-id">Team 6</td>
@@ -659,10 +659,10 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         </tr>
         <tr>
           <td class="t-id">Team 7</td>
-          <td><strong>Santosh V</strong></td>
-          <td class="t-lead">Santosh V · Santosh Kumar Biswal · Abhinit Binod</td>
+          <td><strong>Santosh Kumar Biswal</strong></td>
+          <td class="t-lead">Santosh Kumar Biswal · Abhinit Binod</td>
           <td class="t-team">PII &amp; Security</td>
-          <td style="text-align:center;font-weight:700;color:var(--blue);">3</td>
+          <td style="text-align:center;font-weight:700;color:var(--blue);">2</td>
         </tr>
         <tr>
           <td class="t-id">Team 8</td>
@@ -718,7 +718,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     </div>
     <div class="team-card" style="background:#fff7ed;">
       <div class="team-dot dot-green"></div>
-      <div class="team-info"><div class="t-name">Team 5 — Ingestion</div><div class="t-lead">Vikash Kumar</div></div>
+      <div class="team-info"><div class="t-name">Team 5 — Ingestion</div><div class="t-lead">Vishal Prasad</div></div>
       <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-3 / D-5 next</div></div>
     </div>
     <div class="team-card" style="background:#eff6ff;">
@@ -728,7 +728,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     </div>
     <div class="team-card" style="background:#f0fdf4;">
       <div class="team-dot dot-green"></div>
-      <div class="team-info"><div class="t-name">Team 7 — PII &amp; Security</div><div class="t-lead">Santosh V</div></div>
+      <div class="team-info"><div class="t-name">Team 7 — PII &amp; Security</div><div class="t-lead">Santosh Kumar Biswal</div></div>
       <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-5 / D-6 next</div></div>
     </div>
     <div class="team-card" style="background:#fdf4ff;">
@@ -1290,23 +1290,23 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
       <table class="task-table"><thead><tr><th>ID</th><th>Description</th><th>Branch</th><th>Lead</th><th>Team</th><th>Depends On</th><th>Status</th></tr></thead><tbody>
         <tr><td class="t-id">D-1</td><td class="t-name">FastAPI shell, health check, OpenAPI</td><td class="t-branch">feature/fastapi-shell</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-2</td><td class="t-name">Alembic migrations bootstrap</td><td class="t-branch">feature/alembic-bootstrap</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td class="t-id">D-3</td><td class="t-name">Core SQL tables (pipelines, runs, evals, deploys)</td><td class="t-branch">feature/backend-core-schema</td><td class="t-lead">Vikash Kumar</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">D-3</td><td class="t-name">Core SQL tables (pipelines, runs, evals, deploys)</td><td class="t-branch">feature/backend-core-schema</td><td class="t-lead">Vishal Prasad</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-4</td><td class="t-name">audit_log table (INSERT ONLY)</td><td class="t-branch">feature/immutable-audit-log</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
-        <tr><td class="t-id">D-5</td><td class="t-name">Document parser + Supabase Storage</td><td class="t-branch">feature/ingest-document-parser</td><td class="t-lead">Vikash Kumar + Santosh V</td><td class="t-team">Team 5 + 7</td><td><div class="deps"><span class="dep-tag">D-3</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">D-6</td><td class="t-name">Custom PII Detection &amp; Masking</td><td class="t-branch">feature/ingest-pii-masking</td><td class="t-lead">Santosh V</td><td class="t-team">Team 7</td><td><div class="deps"><span class="dep-tag">D-5</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">D-5</td><td class="t-name">Document parser + Supabase Storage</td><td class="t-branch">feature/ingest-document-parser</td><td class="t-lead">Vishal Prasad + Santosh Kumar Biswal</td><td class="t-team">Team 5 + 7</td><td><div class="deps"><span class="dep-tag">D-3</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">D-6</td><td class="t-name">Custom PII Detection &amp; Masking</td><td class="t-branch">feature/ingest-pii-masking</td><td class="t-lead">Santosh Kumar Biswal</td><td class="t-team">Team 7</td><td><div class="deps"><span class="dep-tag">D-5</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-7</td><td class="t-name">LangGraph + GraphState schema</td><td class="t-branch">feature/langgraph-runtime</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-1 ✅</span></div></td><td><span class="badge badge-atrisk">AT RISK</span></td></tr>
         <tr><td class="t-id">D-8</td><td class="t-name">PostgreSQL graph checkpointing</td><td class="t-branch">feature/graph-checkpointing</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-9</td><td class="t-name">Explicit retry graph edges</td><td class="t-branch">feature/retry-routing</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-10</td><td class="t-name">Supabase Vector client wrapper</td><td class="t-branch">feature/supabase-vector-client</td><td class="t-lead">Sohail Sheikh</td><td class="t-team">Team 6</td><td><div class="deps"><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-11</td><td class="t-name">Chunking adapters (Semantic, Hierarchical, Late)</td><td class="t-branch">feature/chunking-adapters</td><td class="t-lead">Sohail Sheikh + Gopinadh Bapatla</td><td class="t-team">Team 6 + 8</td><td><div class="deps"><span class="dep-tag">D-10</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">D-12</td><td class="t-name">Gemini Embedding 2 batch</td><td class="t-branch">feature/gemini-embeddings</td><td class="t-lead">Vikash Kumar</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-10</span><span class="dep-tag">D-6</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">D-12</td><td class="t-name">Gemini Embedding 2 batch</td><td class="t-branch">feature/gemini-embeddings</td><td class="t-lead">Vishal Prasad</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-10</span><span class="dep-tag">D-6</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-13</td><td class="t-name">Dense + BM25 hybrid search</td><td class="t-branch">feature/hybrid-search</td><td class="t-lead">Sohail Sheikh</td><td class="t-team">Team 6</td><td><div class="deps"><span class="dep-tag">D-10</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-14</td><td class="t-name">Cohere Rerank (fallback: BGE)</td><td class="t-branch">feature/cohere-rerank</td><td class="t-lead">Gopinadh Bapatla</td><td class="t-team">Team 8</td><td><div class="deps"><span class="dep-tag">D-10</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-15</td><td class="t-name">Unified Score formula (0.25R + 0.35Q + 0.25F − 0.10L − 0.05C)</td><td class="t-branch">feature/unified-score</td><td class="t-lead">Mrityunjay</td><td class="t-team">Team 2</td><td><div class="deps"><span class="dep-tag">D-1 → D-14</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-16</td><td class="t-name">RAGAS metrics (Faithfulness, Precision, Recall, MRR, nDCG, Recall@5, Recall@10, Search Latency)</td><td class="t-branch">feature/ragas-metrics</td><td class="t-lead">Mrityunjay</td><td class="t-team">Team 2</td><td><div class="deps"><span class="dep-tag">D-1 → D-14</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-17</td><td class="t-name">Adversarial Q&amp;A suite (10 unanswerable questions)</td><td class="t-branch">feature/adversarial-tests</td><td class="t-lead">Mrityunjay</td><td class="t-team">Team 2</td><td><div class="deps"><span class="dep-tag">D-15</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-18</td><td class="t-name">Deploy eligibility gate (Unified Score ≥ 0.85)</td><td class="t-branch">feature/deploy-gate</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-15</span><span class="dep-tag">D-16</span><span class="dep-tag">D-17</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">D-19</td><td class="t-name">✅ Fix audit_log CheckConstraint — add cost_limit_exceeded event type (Rule 86)</td><td class="t-branch">feature/audit-log-fix-cost-limit-event</td><td class="t-lead">Vikash Kumar</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-4</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">D-19</td><td class="t-name">✅ Fix audit_log CheckConstraint — add cost_limit_exceeded event type (Rule 86)</td><td class="t-branch">feature/audit-log-fix-cost-limit-event</td><td class="t-lead">Vishal Prasad</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-4</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-20</td><td class="t-name">✅ Remove hardcoded secrets from config.py — JWT default, DB URL creds, Docker creds</td><td class="t-branch">feature/config-remove-hardcoded-secrets</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-21</td><td class="t-name">✅ Fix wrong /settings docstrings in pipelines, experiments, audit-log page files</td><td class="t-branch">feature/frontend-fix-page-docstrings</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">E-4</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-22</td><td class="t-name">✅ Type unknown params + implement X-Trace-ID header injection in api-client.ts</td><td class="t-branch">feature/api-client-types-trace-id</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">E-4</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
@@ -1373,7 +1373,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td class="t-id">F-9</td><td class="t-name">Observer agent (latency, cost, quality monitoring loop)</td><td class="t-branch">feature/observer-agent</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">E-1</span><span class="dep-tag">F-3</span></div></td><td><span class="badge badge-notstarted">NOT STARTED</span></td></tr>
         <tr><td class="t-id">F-10</td><td class="t-name">VS Code Extension — full IDE client implementation</td><td class="t-branch">feature/vscode-extension</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">F-7</span><span class="dep-tag">F-8</span></div></td><td><span class="badge badge-notstarted">BACKLOG</span></td></tr>
         <tr><td class="t-id">F-11</td><td class="t-name">Prometheus metric definitions — 12 counters/histograms in app/metrics.py (cost, latency, tokens, cache, failover)</td><td class="t-branch">feature/prometheus-metrics</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">E-15</span><span class="dep-tag">F-3</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td class="t-id">F-12</td><td class="t-name">agent_metrics Alembic migration — UUID v7, organization_id, token + cost fields, soft-delete (pending Architecture Review)</td><td class="t-branch">feature/agent-metrics-migration</td><td class="t-lead">Vikash Kumar</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">F-12</td><td class="t-name">agent_metrics Alembic migration — UUID v7, organization_id, token + cost fields, soft-delete (pending Architecture Review)</td><td class="t-branch">feature/agent-metrics-migration</td><td class="t-lead">Vishal Prasad</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">F-13</td><td class="t-name">Cost/latency alert rules — AgentCostSpike, AgentLatencyBreach, TokenExplosion in observability/alerts/autorag-alerts.yml</td><td class="t-branch">feature/cost-latency-alerts</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">F-11</span><span class="dep-tag">F-3</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
       </tbody></table>
     </div>
