@@ -36,37 +36,37 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
 
 /* ── HEADER ─────────────────────────────── */
 .header {
-  background: #0f172a;
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
   padding: 0;
   position: sticky; top: 0; z-index: 100;
   box-shadow: 0 1px 6px rgba(0,0,0,0.3);
 }
 .header-inner {
-  max-width: 1400px; margin: 0 auto; padding: 7px 40px 6px;
+  max-width: 1400px; margin: 0 auto; padding: 14px 40px 12px;
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
 }
 .header-brand { display: flex; align-items: center; gap: 10px; }
 .header-icon {
-  width: 28px; height: 28px; border-radius: 6px;
-  background: #2563eb;
+  width: 34px; height: 34px; border-radius: 8px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
   display: flex; align-items: center; justify-content: center;
-  font-size: 14px; flex-shrink: 0;
+  font-size: 15px; flex-shrink: 0;
 }
-.header-brand h1 { font-size: 17px; font-weight: 800; color: #fff; letter-spacing: -0.3px; }
-.header-brand p { font-size: 11px; color: #93c5fd; margin-top: 1px; }
+.header-brand h1 { font-size: 19px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+.header-brand p { font-size: 11px; color: #bfdbfe; margin-top: 1px; }
 .header-meta { text-align: right; }
-.header-meta .meta-row { font-size: 11px; color: #93c5fd; }
+.header-meta .meta-row { font-size: 11px; color: #bfdbfe; }
 .header-meta .meta-row strong { color: #fff; }
 .header-nav {
   max-width: 1400px; margin: 0 auto; padding: 0 40px;
-  display: flex; gap: 0; border-top: 1px solid rgba(255,255,255,0.08);
+  display: flex; gap: 0; border-top: 1px solid rgba(255,255,255,0.12);
 }
 .header-nav a {
-  color: #93c5fd; text-decoration: none; font-size: 13px; font-weight: 500;
+  color: #bfdbfe; text-decoration: none; font-size: 13px; font-weight: 500;
   padding: 5px 16px; transition: all 0.2s; border-bottom: 2px solid transparent;
 }
-.header-nav a:hover { color: #fff; border-bottom-color: #60a5fa; }
-.nav-active { color: #fff !important; border-bottom-color: #3b82f6 !important; }
+.header-nav a:hover { color: #fff; border-bottom-color: #818cf8; }
+.nav-active { color: #fff !important; border-bottom-color: #818cf8 !important; }
 
 /* ── LAYOUT ────────────────────────────── */
 .main { max-width: 1400px; margin: 0 auto; padding: 28px 40px 60px; }
@@ -90,16 +90,23 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
 .kpi-card {
   background: var(--card); border: 1px solid var(--border); border-radius: 12px;
   padding: 18px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-  border-top: 3px solid var(--border);
+  border-top: 4px solid var(--border);
   transition: transform 0.15s, box-shadow 0.15s;
+  position: relative; overflow: hidden;
 }
-.kpi-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-.kpi-card.blue   { border-top-color: var(--blue);   background: #1e3a5f; border-color: #2563eb40; }
-.kpi-card.green  { border-top-color: var(--green);  background: #14532d; border-color: #16a34a40; }
-.kpi-card.amber  { border-top-color: var(--amber);  background: #451a03; border-color: #d9770640; }
-.kpi-card.red    { border-top-color: var(--red);    background: #450a0a; border-color: #dc262640; }
-.kpi-card.purple { border-top-color: var(--purple); background: #2e1065; border-color: #7c3aed40; }
-.kpi-card.slate  { border-top-color: var(--slate);  background: #1e293b; border-color: #33415540; }
+.kpi-card::before {
+  content: ''; position: absolute; inset: 0; border-radius: 11px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0) 60%);
+  pointer-events: none;
+}
+.kpi-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.28); }
+.kpi-card.blue   { border-top-color: var(--blue);   background: linear-gradient(135deg, #1e3a5f, #0f2744); border-color: #2563eb40; }
+.kpi-card.green  { border-top-color: var(--green);  background: linear-gradient(135deg, #14532d, #0a3320); border-color: #16a34a40; }
+.kpi-card.amber  { border-top-color: var(--amber);  background: linear-gradient(135deg, #451a03, #2d1002); border-color: #d9770640; }
+.kpi-card.red    { border-top-color: var(--red);    background: linear-gradient(135deg, #450a0a, #2d0505); border-color: #dc262640; }
+.kpi-card.purple { border-top-color: var(--purple); background: linear-gradient(135deg, #2e1065, #1a0840); border-color: #7c3aed40; }
+.kpi-card.slate  { border-top-color: var(--slate);  background: linear-gradient(135deg, #1e293b, #0f1827); border-color: #33415540; }
+.kpi-icon { font-size: 18px; margin-bottom: 6px; display: block; opacity: 0.80; }
 @keyframes phase-d-glow {
   0%,100% { box-shadow: 0 0 12px 4px rgba(124,58,237,0.55), 0 0 4px 1px rgba(167,139,250,0.4); border-top-color: #7c3aed; }
   50%     { box-shadow: 0 0 24px 9px rgba(124,58,237,0.85), 0 0 8px 3px rgba(167,139,250,0.65); border-top-color: #a78bfa; }
@@ -179,16 +186,18 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
 .team-card {
   background: var(--card2); border: 1px solid var(--border); border-radius: 10px;
   padding: 12px 14px; display: flex; align-items: center; gap: 12px;
+  transition: transform 0.15s, box-shadow 0.15s;
 }
+.team-card:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,0.11); }
 .team-card > div:last-child { flex-shrink: 0; min-width: 96px; text-align: right; }
-.team-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.team-dot { width: 15px; height: 15px; border-radius: 50%; flex-shrink: 0; }
 .dot-green { background: var(--green); box-shadow: 0 0 0 3px rgba(22,163,74,0.15); }
 .dot-amber { background: var(--amber); box-shadow: 0 0 0 3px rgba(217,119,6,0.15); }
 .dot-red { background: var(--red); box-shadow: 0 0 0 3px rgba(220,38,38,0.15); animation: pulse-dot 1.5s infinite; }
 .dot-blue { background: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
 @keyframes pulse-dot { 0%,100%{box-shadow:0 0 0 3px rgba(220,38,38,0.15)} 50%{box-shadow:0 0 0 6px rgba(220,38,38,0.08)} }
 .team-info { flex: 1; min-width: 0; }
-.team-info .t-name { font-size: 12px; font-weight: 700; color: var(--text); }
+.team-info .t-name { font-size: 13px; font-weight: 700; color: var(--text); }
 .team-info .t-lead { font-size: 11px; color: #334155; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .team-status-tag { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 8px; white-space: nowrap; }
 .tag-ready { background: var(--green-light); color: #15803d; }
@@ -291,7 +300,11 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
 /* ── PHASE ACCORDION ────────────────────── */
 .phase-section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
 .phase-header { display: flex; align-items: center; gap: 14px; padding: 16px 20px; cursor: pointer; user-select: none; transition: background 0.2s; }
-.phase-header:hover { background: #f8fafc; }
+.phase-header:has(.pill-green)  { background: linear-gradient(90deg, #f0fdf4 0%, #ffffff 55%); }
+.phase-header:has(.pill-blue)   { background: linear-gradient(90deg, #eff6ff 0%, #ffffff 55%); }
+.phase-header:has(.pill-amber)  { background: linear-gradient(90deg, #fffbeb 0%, #ffffff 55%); }
+.phase-header:has(.pill-gray)   { background: linear-gradient(90deg, #f1f5f9 0%, #ffffff 55%); }
+.phase-header:hover { background: #f0f4f8; }
 .phase-pill { width: 38px; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; flex-shrink: 0; }
 .pill-green { background: var(--green-light); color: #15803d; border: 1px solid #bbf7d0; }
 .pill-blue { background: var(--blue-light); color: #1d4ed8; border: 1px solid #bfdbfe; }
@@ -309,10 +322,13 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
 
 /* ── TASK TABLE ─────────────────────────── */
 .task-table { width: 100%; border-collapse: collapse; }
-.task-table th { background: #f1f5f9; color: #334155; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 14px; text-align: left; border-bottom: 1px solid var(--border); font-weight: 700; }
-.task-table td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.task-table th { background: #f1f5f9; color: #334155; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 16px; text-align: left; border-bottom: 1px solid var(--border); font-weight: 700; }
+.task-table td { padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; transition: background 0.12s; }
 .task-table tr:last-child td { border-bottom: none; }
-.task-table tr:hover td { background: #f8fafc; }
+.task-table tbody tr:nth-child(even) td { background: #f8fafc; }
+.task-table tbody tr:hover td { background: #eff6ff !important; border-left: 2px solid #93c5fd; }
+.tr-blocked:hover td { background: #fee2e2 !important; border-left: 2px solid #fca5a5; }
+.tr-atrisk:hover  td { background: #fef9c3 !important; border-left: 2px solid #fcd34d; }
 .t-id { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--blue); white-space: nowrap; }
 .t-name { font-size: 13px; font-weight: 500; color: var(--text); }
 .t-branch { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #166534; font-weight: 600; }
@@ -679,55 +695,55 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   <!-- TEAM READINESS CARDS -->
   <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:10px;">👥 Team Readiness Status</div>
   <div class="team-grid" style="margin-bottom:24px;">
-    <div class="team-card">
+    <div class="team-card" style="background:#eff6ff;">
       <div class="team-dot dot-amber"></div>
       <div class="team-info"><div class="t-name">Team 1 — Infrastructure</div><div class="t-lead">Ashish Singh</div></div>
-      <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-24 🔴 AT RISK · D-3 next</div></div>
+      <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-3 next</div></div>
     </div>
-    <div class="team-card">
+    <div class="team-card" style="background:#f0fdf4;">
       <div class="team-dot dot-green"></div>
       <div class="team-info"><div class="t-name">Team 2 — Evaluation</div><div class="t-lead">Mrityunjay</div></div>
       <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-15 prep</div></div>
     </div>
-    <div class="team-card">
+    <div class="team-card" style="background:#faf5ff;">
       <div class="team-dot dot-green"></div>
       <div class="team-info"><div class="t-name">Team 3 — Query / MLflow</div><div class="t-lead">Vansh</div></div>
       <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">E-3 / E-7 next</div></div>
     </div>
-    <div class="team-card">
+    <div class="team-card" style="background:#fffbeb;">
       <div class="team-dot dot-amber"></div>
       <div class="team-info"><div class="t-name">Team 4 — LangGraph</div><div class="t-lead">Vanishree</div></div>
       <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-7 🔴 NOW</div></div>
     </div>
-    <div class="team-card">
+    <div class="team-card" style="background:#fff7ed;">
       <div class="team-dot dot-green"></div>
       <div class="team-info"><div class="t-name">Team 5 — Ingestion</div><div class="t-lead">Vikash Kumar</div></div>
       <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-3 / D-5 next</div></div>
     </div>
-    <div class="team-card">
+    <div class="team-card" style="background:#eff6ff;">
       <div class="team-dot dot-green"></div>
       <div class="team-info"><div class="t-name">Team 6 — Vector DB</div><div class="t-lead">Sohail Sheikh</div></div>
       <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-10 prep</div></div>
     </div>
-    <div class="team-card">
+    <div class="team-card" style="background:#f0fdf4;">
       <div class="team-dot dot-green"></div>
       <div class="team-info"><div class="t-name">Team 7 — PII &amp; Security</div><div class="t-lead">Santosh V</div></div>
       <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-5 / D-6 next</div></div>
     </div>
-    <div class="team-card">
+    <div class="team-card" style="background:#fdf4ff;">
       <div class="team-dot dot-green"></div>
       <div class="team-info"><div class="t-name">Team 8 — Reranking</div><div class="t-lead">Gopinadh Bapatla</div></div>
       <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-14 prep</div></div>
     </div>
-    <div class="team-card">
+    <div class="team-card" style="background:#fff7ed;">
       <div class="team-dot dot-green"></div>
       <div class="team-info"><div class="t-name">Team 9 — Dashboard</div><div class="t-lead">Saurabh Kumar</div></div>
       <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">E-4 / E-9 prep</div></div>
     </div>
-    <div class="team-card">
+    <div class="team-card" style="background:#f8fafc;">
       <div class="team-dot dot-green"></div>
       <div class="team-info"><div class="t-name">Team 10 — Platform</div><div class="t-lead">Mahesh Kumar</div></div>
-      <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-4 NOW</div></div>
+      <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-4 NOW · D-24 🔴 AT RISK</div></div>
     </div>
   </div>
 
@@ -1294,7 +1310,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td class="t-id">D-21</td><td class="t-name">✅ Fix wrong /settings docstrings in pipelines, experiments, audit-log page files</td><td class="t-branch">feature/frontend-fix-page-docstrings</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">E-4</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-22</td><td class="t-name">✅ Type unknown params + implement X-Trace-ID header injection in api-client.ts</td><td class="t-branch">feature/api-client-types-trace-id</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">E-4</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-23</td><td class="t-name">✅ Fix Terraform module variable naming mismatch (env→environment, api_image→backend_image_url)</td><td class="t-branch">feature/terraform-fix-variable-naming</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td>—</td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr style="background:#fff7f7"><td class="t-id">D-24</td><td class="t-name">🔴 Implement ECS Fargate task definitions + Blue/Green CodeDeploy + CloudWatch rollback alarms</td><td class="t-branch">feature/ecs-fargate-task-definitions</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-atrisk">AT RISK</span></td></tr>
+        <tr style="background:#fff7f7"><td class="t-id">D-24</td><td class="t-name">🔴 Implement ECS Fargate task definitions + Blue/Green CodeDeploy + CloudWatch rollback alarms</td><td class="t-branch">feature/ecs-fargate-task-definitions</td><td class="t-lead">Mahesh Kumar</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-atrisk">AT RISK</span></td></tr>
         <tr><td class="t-id">D-25</td><td class="t-name">✅ Add S3 state bucket versioning, AES256 encryption, block-public-access</td><td class="t-branch">feature/terraform-s3-state-security</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-26</td><td class="t-name">Attach IAM policies to ECS task execution role (ECR pull + Secrets Manager + CloudWatch Logs)</td><td class="t-branch">feature/terraform-iam-policies</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-27</td><td class="t-name">Add explicit security group to ALB module (ports 80/443)</td><td class="t-branch">feature/terraform-alb-security-group</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
