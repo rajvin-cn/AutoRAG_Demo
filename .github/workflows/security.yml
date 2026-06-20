@@ -75,13 +75,13 @@ jobs:
       - name: Run pip-audit
         run: |
           cd autorag-server
-          pip-audit --requirement <(uv pip freeze) \
+          uv pip freeze | pip-audit --requirement /dev/stdin \
             --format json \
-            --output pip-audit-report.json
+            --output "$GITHUB_WORKSPACE/pip-audit-report.json"
       - name: Upload pip-audit report
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: pip-audit-report
-          path: autorag-server/pip-audit-report.json
+          path: pip-audit-report.json
           retention-days: 7

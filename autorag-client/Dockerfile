@@ -22,7 +22,7 @@ WORKDIR /app
 COPY package.json ./
 
 # ci install: reproducible, faster than npm install, honours package-lock.json
-RUN npm install
+RUN npm ci
 # ─────────────────────────────────────────────────────────────────────────────
 # Stage 2 — builder
 # Runs next build and produces the standalone output + static assets.

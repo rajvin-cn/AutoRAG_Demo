@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 # FRONTEND DOCKERIGNORE v3.0
-# Rule 70: secrets never enter the build context | Rule 20: Next.js 14
+# Rule 70: secrets never enter the build context | Rule 20: Next.js 16
 
 # Git
 .git

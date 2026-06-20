@@ -40,6 +40,13 @@ jobs:
       - name: Install UV
         run: pip install uv
 
+      - name: Cache uv dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ hashFiles('autorag-server/uv.lock') }}
+          restore-keys: uv-${{ runner.os }}-
+
       - name: Install Backend Dependencies
         run: |
           cd autorag-server
@@ -65,11 +72,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+          cache-dependency-path: autorag-client/package-lock.json
 
       - name: Install Frontend Dependencies
         run: |
           cd autorag-client
-          npm install
+          npm ci
 
       - name: Run Frontend Tests
         run: |
