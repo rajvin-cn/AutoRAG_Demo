@@ -162,7 +162,7 @@ Created:
 ### Branch
 
 ```
-feature/terraform-ecs-fargate
+feature/F-1-blue-green-deploy
 ```
 
 ### Objective
@@ -189,7 +189,7 @@ Create reusable Terraform module for ECS Fargate tasks (API + Worker).
 ### Branch
 
 ```
-feature/terraform-ecr
+feature/F-2-auto-rollback
 ```
 
 ### Acceptance Criteria
@@ -209,7 +209,7 @@ feature/terraform-ecr
 ### Branch
 
 ```
-feature/terraform-alb-waf
+feature/F-3-observability
 ```
 
 ### Acceptance Criteria
@@ -229,7 +229,7 @@ feature/terraform-alb-waf
 ### Branch
 
 ```
-feature/terraform-secrets
+feature/F-4-load-testing
 ```
 
 ### Acceptance Criteria
@@ -342,7 +342,7 @@ terraform validate
 ✅ terraform validate — configuration is valid
 ✅ No AWS credentials in any .tf or .tfvars file
 ✅ Branch → development (never main or staging)
-✅ Branch name: feature/terraform-<component>
+✅ Branch name: feature/F-N-<task-slug>
 ```
 
 ### 🏁 One-Line Gate
@@ -411,7 +411,7 @@ cd infra && terraform fmt && terraform validate
 ```bash
 git checkout development
 git pull origin development
-git checkout -b feature/terraform-ecs-fargate
+git checkout -b feature/F-1-blue-green-deploy
 ```
 
 ### Step 2 — Work and commit incrementally
@@ -439,12 +439,12 @@ cd infra && terraform fmt && terraform validate
 ### Step 4 — Push and open PR
 
 ```bash
-git push origin feature/terraform-ecs-fargate
+git push origin feature/F-1-blue-green-deploy
 ```
 
 Go to **GitHub → Pull Requests → New Pull Request**:
 - **Base**: `development` ← **never `main` or `staging`**
-- **Compare**: `feature/terraform-ecs-fargate`
+- **Compare**: `feature/F-1-blue-green-deploy`
 
 ### Step 5 — PR title and body
 
@@ -459,7 +459,7 @@ Go to **GitHub → Pull Requests → New Pull Request**:
 - Secrets from AWS Secrets Manager
 
 ## Task
-Closes F-1 — feature/terraform-ecs-fargate
+Closes F-1 — feature/F-1-blue-green-deploy
 
 ## Testing
 - [ ] terraform fmt — no errors
@@ -495,14 +495,14 @@ For each Terraform task, follow the same flow:
 ```bash
 # Step 1 — Branch
 git checkout development && git pull origin development
-git checkout -b feature/terraform-<component>
+git checkout -b feature/F-N-<task-slug>
 
 # Step 2 — Implement + commit
 terraform fmt && terraform validate
 git add infra/ && git commit -m "feat(infra): <F-X> <description>"
 
 # Step 3 — Push + PR
-git push origin feature/terraform-<component>
+git push origin feature/F-N-<task-slug>
 # GitHub → New PR → base: development
 
 # Title format
@@ -513,11 +513,11 @@ feat(infra): F-X <component name>
 
 | Task | Branch | PR Title |
 |---|---|---|
-| F-2 | `feature/terraform-ecr` | `feat(infra): F-2 ECR repositories` |
-| F-3 | `feature/terraform-alb-waf` | `feat(infra): F-3 ALB + WAF` |
-| F-4 | `feature/terraform-secrets` | `feat(infra): F-4 Secrets Manager wiring` |
-| F-6 | `feature/terraform-monitoring` | `feat(infra): F-6 CloudWatch + Prometheus` |
-| F-9 | `feature/terraform-blue-green` | `feat(infra): F-9 Blue/Green deploy scripts` |
+| F-2 | `feature/F-2-auto-rollback` | `feat(infra): F-2 ECR repositories` |
+| F-3 | `feature/F-3-observability` | `feat(infra): F-3 ALB + WAF` |
+| F-4 | `feature/F-4-load-testing` | `feat(infra): F-4 Secrets Manager wiring` |
+| F-6 | `feature/F-6-terraform-prod` | `feat(infra): F-6 CloudWatch + Prometheus` |
+| F-9 | `feature/F-9-observer-agent` | `feat(infra): F-9 Blue/Green deploy scripts` |
 
 [↑ Back to top](#-table-of-contents)
 
@@ -558,7 +558,7 @@ terraform plan -var-file=environments/dev.tfvars.example
 | ✅ DO | ❌ NEVER |
 |---|---|
 | PR → `development` | PR → `main` |
-| Branch: `feature/terraform-<component>` | PR → `staging` |
+| Branch: `feature/F-N-<task-slug>` | PR → `staging` |
 | Immutable SHA image tags | Use `latest` image tags |
 | Secrets from AWS Secrets Manager | Hardcode secrets in .tf files |
 

@@ -32,12 +32,12 @@ feature/team-N-description   ← your working branch (always branch from develop
 ### Branch Naming Convention
 
 ```
-feature/team-<N>-<short-description>
+feature/[TASK-ID]-<short-description>
 
 Examples:
-  feature/team-4-langgraph-state
-  feature/team-7-Custom PII Functions-ingestion
-  feature/team-9-dashboard-score-chart
+  feature/D-7-langgraph-runtime
+  feature/D-6-ingest-pii-masking
+  feature/E-4-nextjs-dashboard
 ```
 
 ---

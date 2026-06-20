@@ -206,7 +206,7 @@ Every animation and transition in the codebase MUST be wrapped with a `prefers-r
 
 ## 6. Page — Auth (E-9)
 
-**Task**: E-9 | **Branch**: `feature/team-9-auth-ui` | **Depends on**: D-1
+**Task**: E-9 | **Branch**: `feature/E-9-auth-ui` | **Depends on**: D-1
 
 ### Scope
 
@@ -256,7 +256,7 @@ components/auth/
 
 ## 7. Page — Dashboard (E-4)
 
-**Task**: E-4 | **Branch**: `feature/team-9-dashboard` | **Depends on**: D-1, D-15
+**Task**: E-4 | **Branch**: `feature/E-4-nextjs-dashboard` | **Depends on**: D-1, D-15
 
 ### Routes
 
@@ -303,7 +303,7 @@ faithfulness < 0.50 → text-red-600 + "HARD BLOCK" label
 
 ## 8. Page — Pipeline Progress (E-6)
 
-**Task**: E-6 | **Branch**: `feature/team-9-pipeline-progress` | **Depends on**: E-4, D-15
+**Task**: E-6 | **Branch**: `feature/E-6-realtime-charts` | **Depends on**: E-4, D-15
 
 ### Routes
 
@@ -335,7 +335,7 @@ components/charts/
 
 ## 9. Page — Configurator Wizard (E-5)
 
-**Task**: E-5 | **Branch**: `feature/team-9-configurator` | **Depends on**: D-1
+**Task**: E-5 | **Branch**: `feature/E-5-configurator-wizard` | **Depends on**: D-1
 
 ### Route
 
@@ -371,7 +371,7 @@ components/wizard/
 
 ## 10. Page — Retrieval (E-10)
 
-**Task**: E-10 | **Branch**: `feature/team-9-retrieval-ui` | **Depends on**: E-4, D-13
+**Task**: E-10 | **Branch**: `feature/E-10-retrieval-ui` | **Depends on**: E-4, D-13
 
 ### Route
 
@@ -411,7 +411,7 @@ GET /api/v1/retrieve?query=...&pipeline_id=...
 
 ## 11. Page — Evaluation (E-11)
 
-**Task**: E-11 | **Branch**: `feature/team-9-evaluation-ui` | **Depends on**: E-4, D-15, D-16
+**Task**: E-11 | **Branch**: `feature/E-11-evaluation-ui` | **Depends on**: E-4, D-15, D-16
 
 ### Route
 
@@ -451,7 +451,7 @@ components/evaluation/
 
 ## 12. Page — Deployment (E-12)
 
-**Task**: E-12 | **Branch**: `feature/team-9-deployment-ui` | **Depends on**: E-4, D-18
+**Task**: E-12 | **Branch**: `feature/E-12-deployment-ui` | **Depends on**: E-4, D-18
 
 ### Route
 
@@ -507,7 +507,7 @@ components/deployment/
 
 ## 13. Page — Audit Logs (E-13)
 
-**Task**: E-13 | **Branch**: `feature/team-9-audit-logs-ui` | **Depends on**: E-4, D-4
+**Task**: E-13 | **Branch**: `feature/E-13-audit-logs-ui` | **Depends on**: E-4, D-4
 
 ### Route
 
@@ -558,7 +558,7 @@ components/audit/
 
 ## 14. Page — Settings (E-14)
 
-**Task**: E-14 | **Branch**: `feature/team-9-settings-ui` | **Depends on**: E-4, D-1
+**Task**: E-14 | **Branch**: `feature/E-14-settings-ui` | **Depends on**: E-4, D-1
 
 ### Routes
 
@@ -714,12 +714,12 @@ A page is **not done** until ALL of the following pass:
 ### Branch Naming Enforcement
 
 ```
-✅ feature/team-9-auth-ui
-✅ feature/team-9-retrieval-ui
-✅ feature/team-9-evaluation-ui
-✅ feature/team-9-deployment-ui
-✅ feature/team-9-audit-logs-ui
-✅ feature/team-9-settings-ui
+✅ feature/E-9-auth-ui
+✅ feature/E-10-retrieval-ui
+✅ feature/E-11-evaluation-ui
+✅ feature/E-12-deployment-ui
+✅ feature/E-13-audit-logs-ui
+✅ feature/E-14-settings-ui
 
 ❌ feature/auth-ui          ← missing team prefix — rejected at PR review
 ❌ feature/login-page       ← wrong format — rejected

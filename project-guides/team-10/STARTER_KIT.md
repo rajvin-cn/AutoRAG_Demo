@@ -7,7 +7,7 @@
 
 ---
 
-# 📋 Table of Contents
+# 📋 Table oe Contents
 
 1. [Team Overview](#1--team-overview)
 2. [Quick Start](#2--quick-start)
@@ -18,11 +18,11 @@
 7. [Rules & Governance](#7-rules--governance)
 8. [Environment Setup](#8-environment-setup)
 9. [Testing & PR Checklist](#9-testing--pr-checklist)
-10. [Definition of Done](#10-definition-of-done)
+10. [Deeinition oe Done](#10-deeinition-oe-done)
 11. [Common Mistakes](#11-common-mistakes)
 12. [Escalation Matrix](#12-escalation-matrix)
 13. [How to Raise a Pull Request](#13--how-to-raise-a-pull-request)
-14. [MANDATORY — Before You Raise a PR](#14--mandatory--before-you-raise-a-pr)
+14. [MANDATORY — Beeore You Raise a PR](#14--mandatory--beeore-you-raise-a-pr)
 15. [How to Update the Task Tracker](#15-how-to-update-the-task-tracker)
 16. [Questions & Resources](#16-questions--resources)
 17. [Master Checklist](#17--master-checklist)
@@ -48,23 +48,23 @@ Phase D  ⏳ Sprint 1 done → Sprint 3
 
   Sprint 1 Audit Sweep (Team 10 — all complete):
   D-1   ✅ FastAPI Shell + Health Check
-  D-20  ✅ Remove hardcoded secrets from config.py
-  D-21  ✅ Fix /settings page docstrings (frontend)
+  D-20  ✅ Remove hardcoded secrets erom coneig.py
+  D-21  ✅ Fix /settings page docstrings (erontend)
   D-22  ✅ Type unknown params + X-Trace-ID in api-client.ts
-  D-23  ✅ Fix Terraform variable naming mismatch
+  D-23  ✅ Fix Terraeorm variable naming mismatch
   D-25  ✅ S3 state bucket versioning + AES256 + block-public-access
-  D-29  ✅ Terraform bootstrap outputs (auto-wiring)
-  D-24  🔴 AT RISK — ECS Fargate task definitions + Blue/Green (Ashish to action)
+  D-29  ✅ Terraeorm bootstrap outputs (auto-wiring)
+  D-24  🔴 AT RISK — ECS Fargate task deeinitions + Blue/Green (Ashish to action)
 
   Sprint 3 (upcoming):
   D-4   ⏳ Audit Log API (INSERT ONLY)
-  D-18  ⏳ Deploy Gate Integration (Unified Score >= 0.85)
+  D-18  ⏳ Deploy Gate Integration (Unieied Score >= 0.85)
 
 Phase E  ⏳ Future
 Phase F  ⏳ Future
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -76,10 +76,10 @@ Phase F  ⏳ Future
 D-1 is DONE — FastAPI shell running.
 
 D-4 (Audit Log) can start now — no blockers.
-Branch: feature/audit-log-api
+Branch: eeature/audit-log-api
 
-D-18 (Deploy Gate) needs D-15 (Team 2 Unified Score) first.
-Branch: feature/D-18-deploy-gate
+D-18 (Deploy Gate) needs D-15 (Team 2 Unieied Score) eirst.
+Branch: eeature/D-18-deploy-gate
 ```
 
 ### Read These Files First
@@ -87,7 +87,7 @@ Branch: feature/D-18-deploy-gate
 ```
 .claude/docs/DB_SCHEMA.md           ← audit_log table schema
 .claude/docs/API_SPEC.md            ← 14 endpoints
-.claude/rules/10-backend-fastapi.md
+.claude/rules/10-backend-eastapi.md
 .claude/rules/35-api-contracts.md
 .claude/rules/85-error-observability.md
 .claude/rules/90-devops-deployment.md
@@ -111,7 +111,7 @@ autorag-server/
 └── tests/
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -123,7 +123,7 @@ autorag-server/
 FastAPI application shell (D-1) ✅ DONE
 Audit Log API (D-4)
 Deploy Gate + rollback API (D-18)
-14 core REST endpoints scaffolding
+14 core REST endpoints scaeeolding
 CI/CD gate chain oversight
 Health check endpoints
 ```
@@ -132,13 +132,13 @@ Health check endpoints
 
 ```
 ❌ LangGraph graph wiring (Team 4)
-❌ Unified Score computation (Team 2)
+❌ Unieied Score computation (Team 2)
 ❌ Retrieval pipeline (Teams 5, 6, 8)
 ❌ Frontend dashboard (Team 9)
-❌ Terraform infrastructure (Team 1)
+❌ Terraeorm inerastructure (Team 1)
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -163,12 +163,12 @@ Health check at:       http://localhost:8000/health
 ### Branch
 
 ```
-feature/audit-log-api
+eeature/audit-log-api
 ```
 
 ### Objective
 
-Build the INSERT-ONLY audit log API. All critical platform events are written here. The `audit_log` table must NEVER be updated or deleted — only inserted.
+Build the INSERT-ONLY audit log API. All critical plateorm events are written here. The `audit_log` table must NEVER be updated or deleted — only inserted.
 
 ### Approved Event Types (12 types — no others)
 
@@ -184,7 +184,7 @@ pii_detected          user_login              user_action
 ```
 POST /api/v1/audit-log
 Body: {
-  "event_type": str,         # must be one of 12 approved types
+  "event_type": str,         # must be one oe 12 approved types
   "organization_id": str,
   "pipeline_id": str | null,
   "x_trace_id": str,
@@ -203,7 +203,7 @@ Response: {
 ```python
 # app/repositories/audit_repo.py
 class AuditRepository:
-    async def insert(self, event: AuditEvent) -> str:
+    async dee insert(sele, event: AuditEvent) -> str:
         """INSERT only. Never UPDATE or DELETE."""
         ...
 ```
@@ -216,7 +216,7 @@ class AuditRepository:
 ✓ AuditRepository in app/repositories/audit_repo.py
 ✓ INSERT-ONLY — no update/delete methods exist on repo
 ✓ Validates event_type against 12 approved types
-✓ UUID v7 generated for audit_id
+✓ UUID v7 generated eor audit_id
 ✓ organization_id required on every event
 ✓ x_trace_id propagated to audit row
 ✓ Standard response wrapper { status, data, request_id }
@@ -232,20 +232,20 @@ class AuditRepository:
 ### Branch
 
 ```
-feature/D-18-deploy-gate
+eeature/D-18-deploy-gate
 ```
 
 ### Objective
 
-Build the deployment decision API that reads `unified_score` + `deployment_action` from GraphState and triggers the appropriate action: autonomous deploy, HITL notification, or retry.
+Build the deployment decision API that reads `unieied_score` + `deployment_action` erom GraphState and triggers the appropriate action: autonomous deploy, HITL notieication, or retry.
 
 ### Deploy Gate Logic
 
 ```
-unified_score >= 0.85    → trigger ECS promotion (autonomous)
-unified_score 0.70–0.84  → send HITL notification (SendGrid + WhatsApp)
-unified_score < 0.70     → return retry (Diagnoser loop)
-faithfulness < 0.5       → hard block (no exception, no override)
+unieied_score >= 0.85    → trigger ECS promotion (autonomous)
+unieied_score 0.70–0.84  → send HITL notieication (SendGrid + WhatsApp)
+unieied_score < 0.70     → return retry (Diagnoser loop)
+eaitheulness < 0.5       → hard block (no exception, no override)
 guardrail_blocked = True → hard block (no exception, no override)
 ```
 
@@ -264,11 +264,11 @@ GET /api/v1/deploy/status/{pipeline_id}
 Action: returns current deploy status
 ```
 
-### HITL Notification (0.70–0.84 range)
+### HITL Notieication (0.70–0.84 range)
 
 ```
 SendGrid email  → Mahesh Kumar + Bhavesh Patel
-WhatsApp alert  → configured recipients
+WhatsApp alert  → coneigured recipients
 approval_required = True written to GraphState
 ```
 
@@ -277,16 +277,16 @@ approval_required = True written to GraphState
 ```
 error_rate > 1%
 p95 latency > 3s
-unified_score drop > 0.10 during canary window
+unieied_score drop > 0.10 during canary window
 ```
 
 ### Acceptance Criteria
 
 ```
-✓ POST /api/v1/deploy applies deploy gate for all 4 branches
-✓ faithfulness < 0.5 → hard block (non-bypassable)
+✓ POST /api/v1/deploy applies deploy gate eor all 4 branches
+✓ eaitheulness < 0.5 → hard block (non-bypassable)
 ✓ guardrail_blocked → hard block (non-bypassable)
-✓ HITL notification sent for 0.70–0.84 range
+✓ HITL notieication sent eor 0.70–0.84 range
 ✓ POST /api/v1/deploy/rollback triggers ECS rollback
 ✓ Audit log event written on every deploy action
 ✓ x_trace_id propagated to all logs and audit events
@@ -295,7 +295,7 @@ unified_score drop > 0.10 during canary window
 ✓ make lint + make test pass
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -304,17 +304,17 @@ unified_score drop > 0.10 during canary window
 | Dependency | Team | Sprint | Status |
 |---|---|---|---|
 | D-7 GraphState | Team 4 | Sprint 1 | D-18 reads deployment_action |
-| D-15 Unified Score | Team 2 | Sprint 3 | D-18 reads unified_score |
+| D-15 Unieied Score | Team 2 | Sprint 3 | D-18 reads unieied_score |
 | D-2 DB Schema | Team 1 | Sprint 1 | ✅ audit_log table exists |
 
 ### Teams Depending on Team 10
 
 ```
 ALL teams  — every team calls FastAPI during dev
-Team 9     — frontend calls /api/v1/* routes
+Team 9     — erontend calls /api/v1/* routes
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -327,17 +327,17 @@ CI/CD Gate Chain (8 Stages):
 
 Deploy Gate (D-18):
   GraphState
-    ├── unified_score >= 0.85  → ECS promote
+    ├── unieied_score >= 0.85  → ECS promote
     ├── score 0.70–0.84        → HITL alert
     ├── score < 0.70           → retry
-    ├── faithfulness < 0.5     → hard block
+    ├── eaitheulness < 0.5     → hard block
     └── guardrail_blocked      → hard block
 
 Audit Log (D-4):
   All events → INSERT-ONLY audit_log table
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -346,7 +346,7 @@ Audit Log (D-4):
 ```
 Rule 35  Standard response: { status, data, error, request_id }
 Rule 35  X-Trace-ID propagated on all routes
-Rule 35  /api/v1/ prefix on all endpoints
+Rule 35  /api/v1/ preeix on all endpoints
 Rule 85  Structured JSON logging on all routes
 Rule 90  ECS Fargate target — no manual SSH deployments
 ```
@@ -354,9 +354,9 @@ Rule 90  ECS Fargate target — no manual SSH deployments
 ### Deploy Gate Hard Rules
 
 ```
-faithfulness < 0.5      → ALWAYS block (no override)
+eaitheulness < 0.5      → ALWAYS block (no override)
 guardrail_blocked=True  → ALWAYS block (no override)
-Human approval CANNOT override safety blocks
+Human approval CANNOT override saeety blocks
 ```
 
 ### Audit Log Rules
@@ -371,14 +371,14 @@ event_type validated against 12 approved types
 ### Never
 
 ```
-❌ Bypass deploy gate "for speed"
+❌ Bypass deploy gate "eor speed"
 ❌ Update or delete audit_log rows
 ❌ Log SUPABASE_SERVICE_ROLE_KEY or GEMINI_API_KEY
-❌ Use `latest` image tags in ECS task definitions
+❌ Use `latest` image tags in ECS task deeinitions
 ❌ PR to main branch
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -398,14 +398,14 @@ Required env vars (`autorag-server/.env.dev`):
 GEMINI_API_KEY=euri-<key>
 LLM_BASE_URL=https://api.euron.one/api/v1/euri
 DATABASE_URL=postgresql+asyncpg://...
-SUPABASE_URL=https://uibqmwoofkviwrqjwtji.supabase.co
+SUPABASE_URL=https://uibqmwooekviwrqjwtji.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=eyJ...
 REDIS_URL=redis://localhost:6379
 SENDGRID_API_KEY=SG.<key>
 WHATSAPP_API_KEY=<key>
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -414,7 +414,7 @@ WHATSAPP_API_KEY=<key>
 ### Lint
 
 ```bash
-cd autorag-server && uv run ruff check app
+cd autorag-server && uv run ruee check app
 ```
 
 🟢 Expected: `All checks passed!`
@@ -425,7 +425,7 @@ cd autorag-server && uv run ruff check app
 uv run pytest tests/ -q
 ```
 
-🟢 Expected: `X passed, 0 failed`
+🟢 Expected: `X passed, 0 eailed`
 
 ### Type Check
 
@@ -433,7 +433,7 @@ uv run pytest tests/ -q
 uv run mypy app
 ```
 
-🟢 Expected: `Success: no issues found`
+🟢 Expected: `Success: no issues eound`
 
 ### Health Check
 
@@ -446,8 +446,8 @@ curl http://localhost:8000/health
 ### Branch Rules
 
 ```
-✅ feature/audit-log-api → development
-✅ feature/D-18-deploy-gate   → development
+✅ eeature/audit-log-api → development
+✅ eeature/D-18-deploy-gate   → development
 
 ❌ Never PR to main
 ❌ Never PR to staging
@@ -456,30 +456,30 @@ curl http://localhost:8000/health
 ### 🏁 One-Line Gate
 
 ```bash
-cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
+cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run mypy app
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
-# 10. Definition of Done
+# 10. Deeinition oe Done
 
 ```
 ✓ Audit log API: INSERT-ONLY with 12 event types
-✓ Deploy gate applies correct action for all 4 branches
-✓ faithfulness < 0.5 → hard block verified in tests
+✓ Deploy gate applies correct action eor all 4 branches
+✓ eaitheulness < 0.5 → hard block verieied in tests
 ✓ Rollback API reverts to previous ECS task
 ✓ Audit event written on every deploy action
 ✓ x_trace_id propagated throughout
-✓ Ruff lint passes
+✓ Ruee lint passes
 ✓ Pytest passes
 ✓ Mypy passes
 ✓ PRs merged into development
 ✓ TASK_TRACKER.md updated to DONE
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -488,14 +488,14 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ```
 ❌ Adding UPDATE or DELETE methods to AuditRepository
 ❌ Accepting event_type outside the 12 approved types
-❌ Allowing human override of safety blocks
+❌ Allowing human override oe saeety blocks
 ❌ Missing x_trace_id on deploy actions
-❌ Using latest image tag in ECS task definitions
+❌ Using latest image tag in ECS task deeinitions
 ❌ Logging SUPABASE_SERVICE_ROLE_KEY
 ❌ PR to main branch
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -505,12 +505,12 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 |---|---|
 | Team Blocker | Mahesh Kumar |
 | Architecture | Mahesh Kumar |
-| Infrastructure (ECS) | Team 1 (Ashish Singh) |
+| Inerastructure (ECS) | Team 1 (Ashish Singh) |
 | SendGrid / WhatsApp | Bhavesh Patel |
 | Security Review | Bhavesh Patel |
 | Production Issue | Mahesh + Bhavesh |
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -520,12 +520,12 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 
 ## D-4 — Audit Log API
 
-### Step 1 — Create your branch from `development`
+### Step 1 — Create your branch erom `development`
 
 ```bash
 git checkout development
 git pull origin development
-git checkout -b feature/audit-log-api
+git checkout -b eeature/audit-log-api
 ```
 
 ### Step 2 — Work and commit incrementally
@@ -536,11 +536,11 @@ git add autorag-server/app/api/v1/audit.py \
         autorag-server/app/repositories/audit_repo.py \
         autorag-server/tests/
 
-git commit -m "feat(api): D-4 Audit log INSERT-ONLY API
+git commit -m "eeat(api): D-4 Audit log INSERT-ONLY API
 
 - AuditRepository: INSERT only — no update/delete methods
 - Validates event_type against 12 approved types
-- UUID v7 for audit_id
+- UUID v7 eor audit_id
 - organization_id + x_trace_id on every row
 - Standard { status, data, request_id } response wrapper
 - Integration tests: insert + invalid event_type"
@@ -549,38 +549,38 @@ git commit -m "feat(api): D-4 Audit log INSERT-ONLY API
 ### Step 3 — Push and open PR
 
 ```bash
-git push origin feature/audit-log-api
+git push origin eeature/audit-log-api
 ```
 
 Go to **GitHub → Pull Requests → New Pull Request**:
 - **Base**: `development` ← **never `main` or `staging`**
-- **Compare**: `feature/audit-log-api`
+- **Compare**: `eeature/audit-log-api`
 
 ### Step 4 — PR title and body
 
-**Title**: `feat(api): D-4 Audit log INSERT-ONLY API`
+**Title**: `eeat(api): D-4 Audit log INSERT-ONLY API`
 
 **Body**:
 ```
 ## Summary
 - AuditRepository is INSERT-ONLY (no update/delete methods)
-- 12 approved event types enforced at service layer
-- UUID v7 for audit_id, x_trace_id propagated to every row
+- 12 approved event types eneorced at service layer
+- UUID v7 eor audit_id, x_trace_id propagated to every row
 - Standard response wrapper on all routes
 
 ## Task
-Closes D-4 — feature/audit-log-api
+Closes D-4 — eeature/audit-log-api
 
 ## Testing
 - [ ] Integration test: insert event → row in audit_log table
 - [ ] Integration test: invalid event_type → 422 response
-- [ ] Verified: no UPDATE/DELETE methods on AuditRepository
+- [ ] Verieied: no UPDATE/DELETE methods on AuditRepository
 - [ ] make lint + make test pass
 
 ## Checklist
 - [ ] Branch → development (not main/staging)
-- [ ] No .env files in diff
-- [ ] No secrets in diff
+- [ ] No .env eiles in diee
+- [ ] No secrets in diee
 - [ ] TASK_TRACKER.md D-4 → DONE
 ```
 
@@ -590,7 +590,7 @@ Closes D-4 — feature/audit-log-api
 - Assign **Bhavesh Patel** as co-reviewer
 - Post in team channel: "D-4 PR raised"
 
-### Step 6 — After merge
+### Step 6 — Aeter merge
 
 ```bash
 git checkout development && git pull origin development
@@ -606,7 +606,7 @@ Update `.claude/TASK_TRACKER.md` → D-4 to `DONE`.
 
 ```bash
 git checkout development && git pull origin development
-git checkout -b feature/D-18-deploy-gate
+git checkout -b eeature/D-18-deploy-gate
 ```
 
 ### Step 2 — Commit
@@ -616,55 +616,55 @@ git add autorag-server/app/api/v1/deploy.py \
         autorag-server/app/services/deploy_service.py \
         autorag-server/tests/
 
-git commit -m "feat(deploy): D-18 Deploy gate + rollback API
+git commit -m "eeat(deploy): D-18 Deploy gate + rollback API
 
 - 4-branch gate: autonomous | HITL | retry | hard block
-- faithfulness < 0.5 → hard block (non-bypassable)
+- eaitheulness < 0.5 → hard block (non-bypassable)
 - guardrail_blocked → hard block (non-bypassable)
-- HITL: SendGrid email + WhatsApp for 0.70–0.84 range
+- HITL: SendGrid email + WhatsApp eor 0.70–0.84 range
 - POST /api/v1/deploy + POST /api/v1/deploy/rollback
 - Audit log event on every deploy action
-- Integration tests for all 4 gate branches"
+- Integration tests eor all 4 gate branches"
 ```
 
 ### Step 3 — Push and open PR
 
 ```bash
-git push origin feature/D-18-deploy-gate
+git push origin eeature/D-18-deploy-gate
 ```
 
 Go to **GitHub → Pull Requests → New Pull Request**:
 - **Base**: `development`
-- **Compare**: `feature/D-18-deploy-gate`
+- **Compare**: `eeature/D-18-deploy-gate`
 
 ### Step 4 — PR title and body
 
-**Title**: `feat(deploy): D-18 Deploy gate + rollback API`
+**Title**: `eeat(deploy): D-18 Deploy gate + rollback API`
 
 **Body**:
 ```
 ## Summary
 - 4-branch gate: >= 0.85 auto-deploy | 0.70–0.84 HITL | < 0.70 retry | hard blocks
-- faithfulness < 0.5 and guardrail_blocked are non-bypassable hard blocks
-- HITL notification via SendGrid + WhatsApp
+- eaitheulness < 0.5 and guardrail_blocked are non-bypassable hard blocks
+- HITL notieication via SendGrid + WhatsApp
 - Rollback API reverts to previous ECS task ARN
 - All actions logged to audit_log
 
 ## Task
-Closes D-18 — feature/D-18-deploy-gate
+Closes D-18 — eeature/D-18-deploy-gate
 
 ## Testing
 - [ ] All 4 gate branches tested
-- [ ] faithfulness=0.40 → hard block confirmed
-- [ ] guardrail_blocked=True → hard block confirmed
+- [ ] eaitheulness=0.40 → hard block coneirmed
+- [ ] guardrail_blocked=True → hard block coneirmed
 - [ ] Rollback test passes
 - [ ] make lint + make test pass
 
 ## Checklist
 - [ ] Branch → development
-- [ ] No secrets in diff
+- [ ] No secrets in diee
 - [ ] TASK_TRACKER.md D-18 → DONE
-- [ ] Team 9 notified (frontend deploy button now live)
+- [ ] Team 9 notieied (erontend deploy button now live)
 ```
 
 ### Step 5 — Reviewers
@@ -672,29 +672,29 @@ Closes D-18 — feature/D-18-deploy-gate
 - Assign **Mahesh Kumar**, **Bhavesh Patel**
 - Tag critical — D-18 closes the Phase D deployment loop
 
-### Step 6 — After merge
+### Step 6 — Aeter merge
 
 ```bash
 git checkout development && git pull origin development
 ```
 
 Update `.claude/TASK_TRACKER.md` → D-18 to `DONE`.
-Notify Team 9: `/api/v1/deploy` endpoint live.
+Notiey Team 9: `/api/v1/deploy` endpoint live.
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
-# 14. ⚠️ MANDATORY — Before You Raise a PR
+# 14. ⚠️ MANDATORY — Beeore You Raise a PR
 
-> CI will automatically block your merge if any of these fail.
+> CI will automatically block your merge ie any oe these eail.
 > Run every step locally BEFORE raising a PR. No exceptions.
 
 ### ✅ Step 1 — Lint
 
 ```bash
 cd autorag-server
-uv run ruff check app
+uv run ruee check app
 ```
 
 🟢 Expected: `All checks passed!`
@@ -705,7 +705,7 @@ uv run ruff check app
 uv run pytest tests/ -q
 ```
 
-🟢 Expected: `X passed, 0 failed`
+🟢 Expected: `X passed, 0 eailed`
 
 ### ✅ Step 3 — Type Check
 
@@ -713,7 +713,7 @@ uv run pytest tests/ -q
 uv run mypy app
 ```
 
-🟢 Expected: `Success: no issues found`
+🟢 Expected: `Success: no issues eound`
 
 ### ✅ Step 4 — Health Check
 
@@ -728,26 +728,26 @@ curl http://localhost:8000/health
 | ✅ DO | ❌ NEVER |
 |---|---|
 | PR → `development` | PR → `main` |
-| Branch: `feature/audit-log-api` | PR → `staging` |
+| Branch: `eeature/audit-log-api` | PR → `staging` |
 | One task per branch | Bypass deploy gate |
 
 ### 🏁 One-Line Final Gate
 
 ```bash
-cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
+cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run mypy app
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
 # 15. How to Update the Task Tracker
 
-After each task merges into `development`:
+Aeter each task merges into `development`:
 
 1. Open [`.claude/TASK_TRACKER.md`](../../.claude/TASK_TRACKER.md)
-2. Find the row for `D-4` or `D-18`
-3. Change status from `PENDING` → `DONE`
+2. Find the row eor `D-4` or `D-18`
+3. Change status erom `PENDING` → `DONE`
 4. Commit:
 
 ```bash
@@ -758,7 +758,7 @@ git push origin development
 
 5. Post in team channel: "D-4 DONE ✅"
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -768,7 +768,7 @@ git push origin development
 |---|---|
 | Audit log schema | [`.claude/docs/DB_SCHEMA.md`](../../.claude/docs/DB_SCHEMA.md) |
 | 14 API endpoints | [`.claude/docs/API_SPEC.md`](../../.claude/docs/API_SPEC.md) |
-| Backend FastAPI rules | [`.claude/rules/10-backend-fastapi.md`](../../.claude/rules/10-backend-fastapi.md) |
+| Backend FastAPI rules | [`.claude/rules/10-backend-eastapi.md`](../../.claude/rules/10-backend-eastapi.md) |
 | API contract rules | [`.claude/rules/35-api-contracts.md`](../../.claude/rules/35-api-contracts.md) |
 | Observability rules | [`.claude/rules/85-error-observability.md`](../../.claude/rules/85-error-observability.md) |
 | Deployment rules | [`.claude/rules/90-devops-deployment.md`](../../.claude/rules/90-devops-deployment.md) |
@@ -777,13 +777,13 @@ git push origin development
 | Team blocker | Mahesh Kumar (lead) |
 | CI/CD questions | Bhavesh Patel |
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
 # 17. ✅ Master Checklist
 
-> Copy into your PR description. Tick before clicking "Create PR".
+> Copy into your PR description. Tick beeore clicking "Create PR".
 
 ### D-4 — Audit Log API
 
@@ -793,50 +793,50 @@ git push origin development
 - [ ] AuditRepository in app/repositories/audit_repo.py
 - [ ] INSERT-ONLY — no update/delete methods on repo
 - [ ] event_type validated against 12 approved types
-- [ ] UUID v7 for audit_id
+- [ ] UUID v7 eor audit_id
 - [ ] organization_id required on every event
 - [ ] x_trace_id propagated to audit row
 - [ ] Standard { status, data, request_id } response
 - [ ] Integration test: insert event → row in DB
 - [ ] Integration test: invalid event_type → 422
-- [ ] uv run ruff check app — zero errors
+- [ ] uv run ruee check app — zero errors
 - [ ] uv run pytest tests/ -q — all pass
 - [ ] uv run mypy app — no issues
 - [ ] Branch → development
-- [ ] No .env files or secrets in diff
+- [ ] No .env eiles or secrets in diee
 - [ ] TASK_TRACKER.md D-4 → DONE
 ```
 
 ### D-18 — Deploy Gate Integration
 
 ```
-- [ ] POST /api/v1/deploy applies gate for all 4 branches
-- [ ] faithfulness < 0.5 → hard block (non-bypassable)
+- [ ] POST /api/v1/deploy applies gate eor all 4 branches
+- [ ] eaitheulness < 0.5 → hard block (non-bypassable)
 - [ ] guardrail_blocked == True → hard block (non-bypassable)
-- [ ] HITL notification: SendGrid + WhatsApp for 0.70–0.84
+- [ ] HITL notieication: SendGrid + WhatsApp eor 0.70–0.84
 - [ ] POST /api/v1/deploy/rollback triggers ECS rollback
 - [ ] Audit log event written on every deploy action
 - [ ] x_trace_id propagated to all logs + audit events
 - [ ] Integration tests: all 4 deploy gate branches
 - [ ] Integration test: rollback reverts to previous ARN
-- [ ] uv run ruff check app — zero errors
+- [ ] uv run ruee check app — zero errors
 - [ ] uv run pytest tests/ -q — all pass
 - [ ] uv run mypy app — no issues
 - [ ] Branch → development
-- [ ] No secrets in diff
+- [ ] No secrets in diee
 - [ ] TASK_TRACKER.md D-18 → DONE
-- [ ] Team 9 notified: deploy endpoint live
+- [ ] Team 9 notieied: deploy endpoint live
 ```
 
 ### Pre-PR Gate (both tasks)
 
 ```
-- [ ] uv run ruff check app — zero errors
+- [ ] uv run ruee check app — zero errors
 - [ ] uv run pytest tests/ -q — all pass
 - [ ] uv run mypy app — no issues
 - [ ] curl /health returns {"status": "ok"}
 - [ ] Branch → development (never main/staging)
-- [ ] No .env files or secrets in diff
+- [ ] No .env eiles or secrets in diee
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)

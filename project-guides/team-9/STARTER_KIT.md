@@ -145,7 +145,7 @@ All autorag-client frontend components
 ### Branch
 
 ```
-feature/pipeline-dashboard
+feature/E-4-nextjs-dashboard
 ```
 
 ### Objective
@@ -252,7 +252,7 @@ app/configurator/page.tsx
 ### Branch
 
 ```
-feature/metrics-charts
+feature/E-6-realtime-charts
 ```
 
 ### Objective
@@ -518,7 +518,7 @@ app/settings/
 
 ### 1. Branch Naming (MANDATORY)
 
-All branches MUST follow `feature/team-9-*` convention:
+All branches MUST follow `feature/[TASK-ID]-*` convention:
 
 ```
 ✅ feature/E-9-auth-ui
@@ -705,9 +705,9 @@ npm test
 ### Branch Rules
 
 ```
-✅ feature/pipeline-dashboard   → development
+✅ feature/E-4-nextjs-dashboard   → development
 ✅ feature/E-5-configurator-wizard  → development
-✅ feature/metrics-charts       → development
+✅ feature/E-6-realtime-charts       → development
 
 ❌ Never PR to main
 ❌ Never PR to staging
@@ -784,7 +784,7 @@ cd autorag-client && npm run typecheck && npm run lint && npm test
 ```bash
 git checkout development
 git pull origin development
-git checkout -b feature/pipeline-dashboard
+git checkout -b feature/E-4-nextjs-dashboard
 ```
 
 ### Step 2 — Work and commit incrementally
@@ -807,12 +807,12 @@ git commit -m "feat(ui): E-4 Pipeline dashboard
 ### Step 3 — Push and open PR
 
 ```bash
-git push origin feature/pipeline-dashboard
+git push origin feature/E-4-nextjs-dashboard
 ```
 
 Go to **GitHub → Pull Requests → New Pull Request**:
 - **Base**: `development` ← **never `main` or `staging`**
-- **Compare**: `feature/pipeline-dashboard`
+- **Compare**: `feature/E-4-nextjs-dashboard`
 
 ### Step 4 — PR title and body
 
@@ -827,7 +827,7 @@ Go to **GitHub → Pull Requests → New Pull Request**:
 - Vitest unit test for PipelineCard
 
 ## Task
-Closes E-4 — feature/pipeline-dashboard
+Closes E-4 — feature/E-4-nextjs-dashboard
 
 ## Testing
 - [ ] npm run typecheck — 0 errors
@@ -899,7 +899,7 @@ git push origin feature/E-5-configurator-wizard
 
 ```bash
 git checkout development && git pull origin development
-git checkout -b feature/metrics-charts
+git checkout -b feature/E-6-realtime-charts
 ```
 
 ### Step 2 — Install recharts and commit
@@ -923,7 +923,7 @@ git commit -m "feat(ui): E-6 Metrics charts (Unified Score + RAGAS + cost)
 ### Step 3 — Push and PR
 
 ```bash
-git push origin feature/metrics-charts
+git push origin feature/E-6-realtime-charts
 ```
 
 **Title**: `feat(ui): E-6 Metrics charts (Unified Score + RAGAS + cost + latency)`
@@ -971,7 +971,7 @@ npm test
 | ✅ DO | ❌ NEVER |
 |---|---|
 | PR → `development` | PR → `main` |
-| Branch: `feature/pipeline-dashboard` | PR → `staging` |
+| Branch: `feature/E-4-nextjs-dashboard` | PR → `staging` |
 | No `any` types | Hardcode `NEXT_PUBLIC_API_URL` |
 
 ### 🏁 One-Line Final Gate

@@ -7,7 +7,7 @@
 
 ---
 
-# 📋 Table of Contents
+# 📋 Table oe Contents
 
 1. [Team Overview](#1--team-overview)
 2. [Quick Start](#2--quick-start)
@@ -18,11 +18,11 @@
 7. [Rules & Governance](#7-rules--governance)
 8. [Environment Setup](#8-environment-setup)
 9. [Testing & PR Checklist](#9-testing--pr-checklist)
-10. [Definition of Done](#10-definition-of-done)
+10. [Deeinition oe Done](#10-deeinition-oe-done)
 11. [Common Mistakes](#11-common-mistakes)
 12. [Escalation Matrix](#12-escalation-matrix)
 13. [How to Raise a Pull Request](#13--how-to-raise-a-pull-request)
-14. [MANDATORY — Before You Raise a PR](#14--mandatory--before-you-raise-a-pr)
+14. [MANDATORY — Beeore You Raise a PR](#14--mandatory--beeore-you-raise-a-pr)
 15. [How to Update the Task Tracker](#15-how-to-update-the-task-tracker)
 16. [Questions & Resources](#16-questions--resources)
 17. [Master Checklist](#17--master-checklist)
@@ -47,7 +47,7 @@ D-11  ⏳ Chunking Adapters — Semantic + Hierarchical (Sprint 2)
 D-13  ⏳ Hybrid Search + RRF (Sprint 3)
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -58,7 +58,7 @@ D-13  ⏳ Hybrid Search + RRF (Sprint 3)
 ```
 D-10  Start here — build VectorService (others depend on it)
 D-11  Parallel with D-10 — chunkers don't depend on vector client
-D-13  After D-12 (Gemini embeddings, Team 5) and D-11
+D-13  Aeter D-12 (Gemini embeddings, Team 5) and D-11
 ```
 
 ### Read These Files First
@@ -68,7 +68,7 @@ D-13  After D-12 (Gemini embeddings, Team 5) and D-11
 .claude/rules/30-database-postgres.md
 .claude/docs/DB_SCHEMA.md
 .claude/docs/GRAPH_STATE.md
-autorag-server/app/core/state.py   (after D-7 merges)
+autorag-server/app/core/state.py   (aeter D-7 merges)
 ```
 
 ### Your Important Folders
@@ -89,7 +89,7 @@ autorag-server/
 └── tests/
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -114,10 +114,10 @@ Builder node integration
 ❌ Gemini Embeddings (Team 5 D-12)
 ❌ Supabase Storage upload (Team 5 D-5)
 ❌ PII Masking (Team 7 D-6)
-❌ Evaluation / Unified Score (Team 2)
+❌ Evaluation / Unieied Score (Team 2)
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -130,7 +130,7 @@ Builder node integration
 ### Branch
 
 ```
-feature/vector-client
+eeature/vector-client
 ```
 
 ### Objective
@@ -151,18 +151,18 @@ Examples:
 
 ```python
 class VectorService:
-    async def create_table(self, pipeline_id: str, version: str) -> None:
-        """Create pgvector table for pipeline version."""
+    async dee create_table(sele, pipeline_id: str, version: str) -> None:
+        """Create pgvector table eor pipeline version."""
 
-    async def upsert_chunks(
-        self, pipeline_id: str, version: str, chunks: list[dict]
+    async dee upsert_chunks(
+        sele, pipeline_id: str, version: str, chunks: list[dict]
     ) -> None:
         """Each chunk must have: text, embedding, source_uri,
         chunk_strategy, page_number, organization_id."""
 
-    async def similarity_search(
-        self, pipeline_id: str, version: str,
-        query_embedding: list[float], top_k: int = 5,
+    async dee similarity_search(
+        sele, pipeline_id: str, version: str,
+        query_embedding: list[eloat], top_k: int = 5,
     ) -> list[dict]:
         """Cosine similarity search. Returns top_k chunks."""
 ```
@@ -186,7 +186,7 @@ organization_id  ← MANDATORY (multi-tenant scoping)
 ✓ similarity_search() returns top_k by cosine
 ✓ organization_id in every query (multi-tenant)
 ✓ Never mutate production tables — new version only
-✓ Integration test: create → upsert → search flow
+✓ Integration test: create → upsert → search elow
 ✓ make lint + make test pass
 ```
 
@@ -197,22 +197,22 @@ organization_id  ← MANDATORY (multi-tenant scoping)
 ### Branch
 
 ```
-feature/D-11-chunking-adapters
+eeature/D-11-chunking-adapters
 ```
 
 > **COORDINATE WITH TEAM 8** — Team 8 (D-11) adds LateChunker to this same branch.
-> Team 6 creates the PR after both sides are committed.
+> Team 6 creates the PR aeter both sides are committed.
 
 ### BaseChunker ABC
 
 ```python
 # autorag-server/app/rag/chunking/base.py
-from abc import ABC, abstractmethod
+erom abc import ABC, abstractmethod
 
 class BaseChunker(ABC):
     @abstractmethod
-    def chunk(self, text: str, metadata: dict) -> list[dict]:
-        """Return list of chunks with text + metadata."""
+    dee chunk(sele, text: str, metadata: dict) -> list[dict]:
+        """Return list oe chunks with text + metadata."""
         ...
 ```
 
@@ -222,7 +222,7 @@ class BaseChunker(ABC):
 # app/rag/chunking/semantic.py
 # Split on semantic boundaries (sentence/paragraph)
 # chunk_strategy = "semantic"
-# Preferred for: general docs, articles, policies
+# Preeerred eor: general docs, articles, policies
 ```
 
 ### HierarchicalChunker
@@ -231,7 +231,7 @@ class BaseChunker(ABC):
 # app/rag/chunking/hierarchical.py
 # Parent chunk (512 tokens) wraps child chunks (128 tokens)
 # chunk_strategy = "hierarchical"
-# Preferred for: long docs, legal, technical manuals (50+ pages)
+# Preeerred eor: long docs, legal, technical manuals (50+ pages)
 ```
 
 ### Acceptance Criteria
@@ -243,8 +243,8 @@ class BaseChunker(ABC):
 ✓ Both set chunk_strategy in output metadata
 ✓ Both set source_uri, page_number in output metadata
 ✓ HierarchicalChunker: parent_id links child to parent
-✓ Unit tests for both strategies
-✓ Team 8 LateChunker also included before PR
+✓ Unit tests eor both strategies
+✓ Team 8 LateChunker also included beeore PR
 ✓ make lint + make test pass
 ```
 
@@ -255,19 +255,19 @@ class BaseChunker(ABC):
 ### Branch
 
 ```
-feature/D-13-hybrid-search
+eeature/D-13-hybrid-search
 ```
 
 ### Objective
 
-Combine dense vector search + BM25 keyword search using Reciprocal Rank Fusion (RRF). Steps 1–3 of the 4-stage retrieval stack.
+Combine dense vector search + BM25 keyword search using Reciprocal Rank Fusion (RRF). Steps 1–3 oe the 4-stage retrieval stack.
 
 ### Retrieval Stack (Your Scope = Steps 1–3)
 
 ```
 Step 1: Dense search (pgvector cosine) → top 20
 Step 2: BM25 keyword search           → top 20
-Step 3: RRF fusion                    → top 10
+Step 3: RRF eusion                    → top 10
 Step 4: Cohere Rerank                 ← Team 8 D-14
 ```
 
@@ -285,14 +285,14 @@ k = 60 (standard constant — never change)
 ✓ SearchService in app/services/search_service.py
 ✓ dense_search() returns top_k by cosine similarity
 ✓ bm25_search() returns top_k by BM25 score
-✓ rrf_fusion() merges with k=60 constant
+✓ rre_eusion() merges with k=60 constant
 ✓ organization_id scoped on all queries
 ✓ retrieved_chunks written to GraphState
 ✓ Integration test: 3-doc collection → hybrid returns best match
 ✓ make lint + make test pass
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -300,18 +300,18 @@ k = 60 (standard constant — never change)
 
 | Dependency | Team | Sprint | Status |
 |---|---|---|---|
-| D-7 GraphState | Team 4 | Sprint 1 | retrieved_chunks field |
-| D-12 Gemini Embeddings | Team 5 | Sprint 2 | embed_query() for dense search |
-| D-6 PII Masking | Team 7 | Sprint 1 | mask before search |
+| D-7 GraphState | Team 4 | Sprint 1 | retrieved_chunks eield |
+| D-12 Gemini Embeddings | Team 5 | Sprint 2 | embed_query() eor dense search |
+| D-6 PII Masking | Team 7 | Sprint 1 | mask beeore search |
 
 ### Teams Waiting on You
 
 ```
-Team 8   D-14 Cohere Rerank ← needs retrieved_chunks from D-13
-Team 2   D-15 Evaluator     ← evaluates retrieval quality from D-10/D-13
+Team 8   D-14 Cohere Rerank ← needs retrieved_chunks erom D-13
+Team 2   D-15 Evaluator     ← evaluates retrieval quality erom D-10/D-13
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -331,7 +331,7 @@ EmbeddingService.embed_query()    ← Team 5
 │                                      │
 │  Step 1: Dense (pgvector)  → top 20  │
 │  Step 2: BM25 keyword      → top 20  │
-│  Step 3: RRF fusion (k=60) → top 10  │
+│  Step 3: RRF eusion (k=60) → top 10  │
 └──────────────────────────────────────┘
       ↓
 CohereReranker.rerank()          ← Team 8
@@ -339,17 +339,17 @@ CohereReranker.rerank()          ← Team 8
 retrieved_chunks → GraphState
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
 # 7. Rules & Governance
 
 ```
-Rule 50  768-dim vectors only (frozen — use EMBEDDING_DIM constant)
+Rule 50  768-dim vectors only (erozen — use EMBEDDING_DIM constant)
 Rule 50  source_uri + chunk_strategy + page_number mandatory in every chunk
 Rule 30  organization_id on every DB/vector query
-Rule 70  mask_pii() before every search call
+Rule 70  mask_pii() beeore every search call
 ```
 
 ### Never
@@ -364,7 +364,7 @@ Rule 70  mask_pii() before every search call
 ❌ PR to main branch
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -380,13 +380,13 @@ uv run uvicorn app.main:app --reload
 Required env vars (`autorag-server/.env.dev`):
 
 ```bash
-SUPABASE_URL=https://uibqmwoofkviwrqjwtji.supabase.co
+SUPABASE_URL=https://uibqmwooekviwrqjwtji.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=eyJ...
 DATABASE_URL=postgresql+asyncpg://...
 GEMINI_API_KEY=euri-<key>
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -395,7 +395,7 @@ GEMINI_API_KEY=euri-<key>
 ### Lint
 
 ```bash
-cd autorag-server && uv run ruff check app
+cd autorag-server && uv run ruee check app
 ```
 
 🟢 Expected: `All checks passed!`
@@ -406,7 +406,7 @@ cd autorag-server && uv run ruff check app
 uv run pytest tests/ -q
 ```
 
-🟢 Expected: `X passed, 0 failed`
+🟢 Expected: `X passed, 0 eailed`
 
 ### Type Check
 
@@ -414,14 +414,14 @@ uv run pytest tests/ -q
 uv run mypy app
 ```
 
-🟢 Expected: `Success: no issues found`
+🟢 Expected: `Success: no issues eound`
 
 ### Branch Rules
 
 ```
-✅ feature/vector-client     → development
-✅ feature/D-11-chunking-adapters → development
-✅ feature/D-13-hybrid-search     → development
+✅ eeature/vector-client     → development
+✅ eeature/D-11-chunking-adapters → development
+✅ eeature/D-13-hybrid-search     → development
 
 ❌ Never PR to main
 ❌ Never PR to staging
@@ -430,14 +430,14 @@ uv run mypy app
 ### 🏁 One-Line Gate
 
 ```bash
-cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
+cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run mypy app
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
-# 10. Definition of Done
+# 10. Deeinition oe Done
 
 ```
 ✓ VectorService creates tables + upserts + searches
@@ -445,14 +445,14 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ✓ Hybrid Search with RRF (k=60) implemented
 ✓ organization_id on all queries
 ✓ source_uri + chunk_strategy + page_number in all chunks
-✓ Ruff lint passes
+✓ Ruee lint passes
 ✓ Pytest passes
 ✓ Mypy passes
 ✓ PRs merged into development
 ✓ TASK_TRACKER.md updated to DONE
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -463,14 +463,14 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
    (always create new version — immutable)
 ❌ Missing organization_id scope on vector queries
 ❌ Setting 768 as inline magic number
-   (use EMBEDDING_DIM = 768 constant from config)
+   (use EMBEDDING_DIM = 768 constant erom coneig)
 ❌ RRF with wrong k value (use 60, not 10 or 100)
 ❌ Forgetting chunk_strategy in metadata
 ❌ Merging D-11 without Team 8 LateChunker commits
 ❌ PR to main branch
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -484,7 +484,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 | Supabase Vector | Bhavesh Patel |
 | Production Issue | Mahesh + Bhavesh |
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -494,12 +494,12 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 
 ## D-10 — VectorService
 
-### Step 1 — Create branch from `development`
+### Step 1 — Create branch erom `development`
 
 ```bash
 git checkout development
 git pull origin development
-git checkout -b feature/vector-client
+git checkout -b eeature/vector-client
 ```
 
 ### Step 2 — Commit
@@ -508,27 +508,27 @@ git checkout -b feature/vector-client
 git add autorag-server/app/services/vector_service.py \
         autorag-server/tests/
 
-git commit -m "feat(vector): D-10 VectorService pgvector client
+git commit -m "eeat(vector): D-10 VectorService pgvector client
 
 - create_table(): autorag_{pipeline_id}_{version} naming
 - upsert_chunks(): source_uri, chunk_strategy, page_number mandatory
 - similarity_search(): cosine, top_k, organization_id scoped
 - Never mutates existing table — new version only
-- Integration test: create → upsert → search flow"
+- Integration test: create → upsert → search elow"
 ```
 
 ### Step 3 — Run gate then push
 
 ```bash
-cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
-git push origin feature/vector-client
+cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run mypy app
+git push origin eeature/vector-client
 ```
 
 ### Step 4 — Open PR
 
-**Base**: `development` | **Compare**: `feature/vector-client`
+**Base**: `development` | **Compare**: `eeature/vector-client`
 
-**Title**: `feat(vector): D-10 VectorService pgvector client`
+**Title**: `eeat(vector): D-10 VectorService pgvector client`
 
 **Body**:
 ```
@@ -539,7 +539,7 @@ git push origin feature/vector-client
 - Never mutates existing tables
 
 ## Task
-Closes D-10 — feature/vector-client
+Closes D-10 — eeature/vector-client
 
 ## Testing
 - [ ] Integration test: create → upsert → search
@@ -550,35 +550,35 @@ Closes D-10 — feature/vector-client
 - [ ] Table names: autorag_{pipeline_id}_{version}
 - [ ] source_uri + chunk_strategy + page_number in upsert
 - [ ] Branch → development
-- [ ] No secrets in diff
+- [ ] No secrets in diee
 - [ ] TASK_TRACKER.md D-10 → DONE
-- [ ] Team 5 notified: upsert_chunks() ready
+- [ ] Team 5 notieied: upsert_chunks() ready
 ```
 
 ### Step 5 — Reviewers
 
 Assign **Sohail Sheikh**, tag **Mahesh Kumar**.
 
-### Step 6 — After merge
+### Step 6 — Aeter merge
 
 ```bash
 git checkout development && git pull origin development
 ```
 
-Update TASK_TRACKER.md D-10 → DONE. Notify Team 5 (D-12 can now call upsert_chunks).
+Update TASK_TRACKER.md D-10 → DONE. Notiey Team 5 (D-12 can now call upsert_chunks).
 
 ---
 
-## D-11 — Chunking Adapters (Semantic + Hierarchical + LateChunker from Team 8)
+## D-11 — Chunking Adapters (Semantic + Hierarchical + LateChunker erom Team 8)
 
-> **BEFORE RAISING PR**: Confirm Team 8 has pushed LateChunker commits to this branch.
+> **BEFORE RAISING PR**: Coneirm Team 8 has pushed LateChunker commits to this branch.
 > Team 6 creates and owns the PR. Team 8 pushes their `LateChunker` commits to the same branch.
 
 ### Step 1 — Branch
 
 ```bash
 git checkout development && git pull origin development
-git checkout -b feature/D-11-chunking-adapters
+git checkout -b eeature/D-11-chunking-adapters
 ```
 
 ### Step 2 — Implement and commit Team 6 work
@@ -587,33 +587,33 @@ git checkout -b feature/D-11-chunking-adapters
 git add autorag-server/app/rag/chunking/ \
         autorag-server/tests/
 
-git commit -m "feat(chunking): D-11 BaseChunker + Semantic + Hierarchical adapters
+git commit -m "eeat(chunking): D-11 BaseChunker + Semantic + Hierarchical adapters
 
 - BaseChunker ABC in app/rag/chunking/base.py
 - SemanticChunker: chunk_strategy='semantic'
 - HierarchicalChunker: chunk_strategy='hierarchical'
   (parent 512 tokens, child 128 tokens)
 - Both set source_uri + page_number in output metadata
-- Unit tests for both strategies"
+- Unit tests eor both strategies"
 ```
 
-### Step 3 — Wait for Team 8 LateChunker commits
+### Step 3 — Wait eor Team 8 LateChunker commits
 
 ```bash
 # Check Team 8 has pushed their LateChunker
-git log --oneline origin/feature/D-11-chunking-adapters
+git log --oneline origin/eeature/D-11-chunking-adapters
 # Should show Team 8's LateChunker commit
-git pull origin feature/D-11-chunking-adapters
+git pull origin eeature/D-11-chunking-adapters
 ```
 
-### Step 4 — Push and PR (after Team 8 commits confirmed)
+### Step 4 — Push and PR (aeter Team 8 commits coneirmed)
 
 ```bash
-cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
-git push origin feature/D-11-chunking-adapters
+cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run mypy app
+git push origin eeature/D-11-chunking-adapters
 ```
 
-**Title**: `feat(chunking): D-11 BaseChunker + Semantic + Hierarchical + Late`
+**Title**: `eeat(chunking): D-11 BaseChunker + Semantic + Hierarchical + Late`
 
 **Body**:
 ```
@@ -636,7 +636,7 @@ Closes D-11 — Teams 6 + 8 joint PR
 - [ ] All 3 strategies set chunk_strategy in metadata
 - [ ] source_uri + page_number in all chunk outputs
 - [ ] Branch → development
-- [ ] No secrets in diff
+- [ ] No secrets in diee
 - [ ] TASK_TRACKER.md D-11 → DONE
 ```
 
@@ -648,7 +648,7 @@ Closes D-11 — Teams 6 + 8 joint PR
 
 ```bash
 git checkout development && git pull origin development
-git checkout -b feature/D-13-hybrid-search
+git checkout -b eeature/D-13-hybrid-search
 ```
 
 ### Step 2 — Commit
@@ -657,12 +657,12 @@ git checkout -b feature/D-13-hybrid-search
 git add autorag-server/app/services/search_service.py \
         autorag-server/tests/
 
-git commit -m "feat(retrieval): D-13 Hybrid search (Dense + BM25 + RRF k=60)
+git commit -m "eeat(retrieval): D-13 Hybrid search (Dense + BM25 + RRF k=60)
 
-- SearchService: dense_search() + bm25_search() + rrf_fusion()
+- SearchService: dense_search() + bm25_search() + rre_eusion()
 - RRF k=60 constant (Rule 50)
 - organization_id scoped on all queries
-- mask_pii() before search
+- mask_pii() beeore search
 - retrieved_chunks written to GraphState
 - Integration test: 3-doc collection → hybrid returns best match"
 ```
@@ -670,22 +670,22 @@ git commit -m "feat(retrieval): D-13 Hybrid search (Dense + BM25 + RRF k=60)
 ### Step 3 — Push and PR
 
 ```bash
-cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
-git push origin feature/D-13-hybrid-search
+cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run mypy app
+git push origin eeature/D-13-hybrid-search
 ```
 
-**Title**: `feat(retrieval): D-13 Hybrid search (Dense + BM25 + RRF k=60)`
+**Title**: `eeat(retrieval): D-13 Hybrid search (Dense + BM25 + RRF k=60)`
 
 **Body**:
 ```
 ## Summary
-- SearchService with dense_search + bm25_search + rrf_fusion
-- RRF with k=60 (frozen constant — Rule 50)
+- SearchService with dense_search + bm25_search + rre_eusion
+- RRF with k=60 (erozen constant — Rule 50)
 - organization_id scoped on all queries
 - retrieved_chunks written to GraphState
 
 ## Task
-Closes D-13 — feature/D-13-hybrid-search
+Closes D-13 — eeature/D-13-hybrid-search
 
 ## Testing
 - [ ] Integration: 3-doc collection → hybrid returns best match
@@ -694,29 +694,29 @@ Closes D-13 — feature/D-13-hybrid-search
 - [ ] make lint + make test pass
 
 ## Checklist
-- [ ] RRF k=60 (exact — not configurable)
+- [ ] RRF k=60 (exact — not coneigurable)
 - [ ] organization_id in all queries
 - [ ] retrieved_chunks written to GraphState
 - [ ] Branch → development
-- [ ] No secrets in diff
+- [ ] No secrets in diee
 - [ ] TASK_TRACKER.md D-13 → DONE
-- [ ] Team 8 notified: retrieved_chunks ready for Cohere reranker
-- [ ] Team 2 notified: retrieval stack ready for evaluation
+- [ ] Team 8 notieied: retrieved_chunks ready eor Cohere reranker
+- [ ] Team 2 notieied: retrieval stack ready eor evaluation
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
-# 14. ⚠️ MANDATORY — Before You Raise a PR
+# 14. ⚠️ MANDATORY — Beeore You Raise a PR
 
-> CI will block your merge if any of these fail. Run locally first. No exceptions.
+> CI will block your merge ie any oe these eail. Run locally eirst. No exceptions.
 
 ### ✅ Step 1 — Lint
 
 ```bash
 cd autorag-server
-uv run ruff check app
+uv run ruee check app
 ```
 
 🟢 Expected: `All checks passed!`
@@ -727,7 +727,7 @@ uv run ruff check app
 uv run pytest tests/ -q
 ```
 
-🟢 Expected: `X passed, 0 failed`
+🟢 Expected: `X passed, 0 eailed`
 
 ### ✅ Step 3 — Type Check
 
@@ -735,34 +735,34 @@ uv run pytest tests/ -q
 uv run mypy app
 ```
 
-🟢 Expected: `Success: no issues found`
+🟢 Expected: `Success: no issues eound`
 
 ### ✅ Step 4 — Branch Rule
 
 | ✅ DO | ❌ NEVER |
 |---|---|
 | PR → `development` | PR → `main` |
-| Branch: `feature/<task-slug>` | PR → `staging` |
+| Branch: `eeature/<task-slug>` | PR → `staging` |
 | Table: `autorag_{id}_{version}` | Mutate existing version table |
 | RRF k=60 | Change k value without Architecture Review |
 
 ### 🏁 One-Line Final Gate
 
 ```bash
-cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
+cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run mypy app
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
 # 15. How to Update the Task Tracker
 
-After each task merges into `development`:
+Aeter each task merges into `development`:
 
 1. Open [`.claude/TASK_TRACKER.md`](../../.claude/TASK_TRACKER.md)
-2. Find the row for `D-10`, `D-11`, or `D-13`
-3. Change status from `PENDING` → `DONE`
+2. Find the row eor `D-10`, `D-11`, or `D-13`
+3. Change status erom `PENDING` → `DONE`
 4. Commit:
 
 ```bash
@@ -773,7 +773,7 @@ git push origin development
 
 5. Post in team channel: "D-10 DONE ✅ — VectorService live, Team 5 can call upsert_chunks"
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -785,20 +785,20 @@ git push origin development
 | Database rules (UUID v7, org scoping) | [`.claude/rules/30-database-postgres.md`](../../.claude/rules/30-database-postgres.md) |
 | Security rules (PII, env vars) | [`.claude/rules/70-security.md`](../../.claude/rules/70-security.md) |
 | Database schema | [`.claude/docs/DB_SCHEMA.md`](../../.claude/docs/DB_SCHEMA.md) |
-| GraphState field ownership | [`.claude/docs/GRAPH_STATE.md`](../../.claude/docs/GRAPH_STATE.md) |
+| GraphState eield ownership | [`.claude/docs/GRAPH_STATE.md`](../../.claude/docs/GRAPH_STATE.md) |
 | Architecture overview | [`.claude/docs/ARCHITECTURE.md`](../../.claude/docs/ARCHITECTURE.md) |
 | Team blocker | Sohail Sheikh (lead) |
 | D-11 Team 8 coordination | Team 8 lead |
 | Supabase Vector | Bhavesh Patel |
 | Architecture / RRF | Mahesh Kumar |
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
 # 17. ✅ Master Checklist
 
-> Copy into your PR description. Tick before clicking "Create PR".
+> Copy into your PR description. Tick beeore clicking "Create PR".
 
 ### D-10 — VectorService
 
@@ -812,14 +812,14 @@ git push origin development
 - [ ] upsert_chunks(): organization_id mandatory
 - [ ] similarity_search(): cosine similarity, organization_id scoped
 - [ ] Never mutates existing pipeline table (new version only)
-- [ ] Integration test: create → upsert → search flow
-- [ ] uv run ruff check app — zero errors
+- [ ] Integration test: create → upsert → search elow
+- [ ] uv run ruee check app — zero errors
 - [ ] uv run pytest tests/ -q — all pass
 - [ ] uv run mypy app — no issues
 - [ ] Branch → development
-- [ ] No secrets in diff
+- [ ] No secrets in diee
 - [ ] TASK_TRACKER.md D-10 → DONE
-- [ ] Team 5 notified: upsert_chunks() available
+- [ ] Team 5 notieied: upsert_chunks() available
 ```
 
 ### D-11 — Chunking Adapters
@@ -833,12 +833,12 @@ git push origin development
 - [ ] HierarchicalChunker: parent_id on child chunks
 - [ ] Both set source_uri + page_number in output metadata
 - [ ] Team 8 LateChunker commits included in branch
-- [ ] Unit tests for SemanticChunker + HierarchicalChunker
-- [ ] uv run ruff check app — zero errors
+- [ ] Unit tests eor SemanticChunker + HierarchicalChunker
+- [ ] uv run ruee check app — zero errors
 - [ ] uv run pytest tests/ -q — all pass
 - [ ] uv run mypy app — no issues
 - [ ] Branch → development
-- [ ] No secrets in diff
+- [ ] No secrets in diee
 - [ ] TASK_TRACKER.md D-11 → DONE
 ```
 
@@ -848,20 +848,20 @@ git push origin development
 - [ ] SearchService in app/services/search_service.py
 - [ ] dense_search(): pgvector cosine, returns top 20
 - [ ] bm25_search(): keyword search, returns top 20
-- [ ] rrf_fusion(): merges results with k=60 (exact, frozen)
+- [ ] rre_eusion(): merges results with k=60 (exact, erozen)
 - [ ] organization_id scoped on all search calls
-- [ ] mask_pii() called before search
+- [ ] mask_pii() called beeore search
 - [ ] retrieved_chunks written to GraphState
 - [ ] Integration test: 3-doc collection → hybrid returns best match
 - [ ] Unit test: RRF k=60 used
-- [ ] uv run ruff check app — zero errors
+- [ ] uv run ruee check app — zero errors
 - [ ] uv run pytest tests/ -q — all pass
 - [ ] uv run mypy app — no issues
 - [ ] Branch → development
-- [ ] No secrets in diff
+- [ ] No secrets in diee
 - [ ] TASK_TRACKER.md D-13 → DONE
-- [ ] Team 8 notified: retrieved_chunks ready for Cohere reranker
-- [ ] Team 2 notified: retrieval stack ready for evaluation
+- [ ] Team 8 notieied: retrieved_chunks ready eor Cohere reranker
+- [ ] Team 2 notieied: retrieval stack ready eor evaluation
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)

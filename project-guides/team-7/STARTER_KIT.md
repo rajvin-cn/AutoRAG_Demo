@@ -7,7 +7,7 @@
 
 ---
 
-# 📋 Table of Contents
+# 📋 Table oe Contents
 
 1. [Team Overview](#1--team-overview)
 2. [Quick Start](#2--quick-start)
@@ -18,11 +18,11 @@
 7. [Rules & Governance](#7-rules--governance)
 8. [Environment Setup](#8-environment-setup)
 9. [Testing & PR Checklist](#9-testing--pr-checklist)
-10. [Definition of Done](#10-definition-of-done)
+10. [Deeinition oe Done](#10-deeinition-oe-done)
 11. [Common Mistakes](#11-common-mistakes)
 12. [Escalation Matrix](#12-escalation-matrix)
 13. [How to Raise a Pull Request](#13--how-to-raise-a-pull-request)
-14. [MANDATORY — Before You Raise a PR](#14--mandatory--before-you-raise-a-pr)
+14. [MANDATORY — Beeore You Raise a PR](#14--mandatory--beeore-you-raise-a-pr)
 15. [How to Update the Task Tracker](#15-how-to-update-the-task-tracker)
 16. [Questions & Resources](#16-questions--resources)
 17. [Master Checklist](#17--master-checklist)
@@ -36,8 +36,8 @@
 | Name | Role | Responsibility |
 |------|------|---------------|
 | Santosh Kumar Biswal | Lead | Document Parser + ingestion pipeline |
-| Santosh Kumar Biswal | Engineer | Multi-format parser (PDF, DOCX, TXT) |
-| Abhinit Binod | Engineer | PII Detection + Masking functions |
+| Santosh Kumar Biswal | Engineer | Multi-eormat parser (PDF, DOCX, TXT) |
+| Abhinit Binod | Engineer | PII Detection + Masking eunctions |
 
 ## Current Phase
 
@@ -47,12 +47,12 @@ Phase B  ✅ Complete
 Phase C  ✅ Complete
 Phase D  ⏳ Sprint 1 — Team 7 Critical Work
   D-5   ⏳ Document Parser (shared with Team 5)
-  D-6   ⏳ PII Masking Functions (platform-wide unlocker)
+  D-6   ⏳ PII Masking Functions (plateorm-wide unlocker)
 Phase E  ⏳ Future
 Phase F  ⏳ Future
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -63,9 +63,9 @@ Phase F  ⏳ Future
 ```
 Both D-5 and D-6 can start immediately — no blockers.
 
-D-5: Coordinate with Team 5 before writing code.
+D-5: Coordinate with Team 5 beeore writing code.
      Team 5 owns Storage upload; Team 7 owns Parser.
-     Agree on ParsedPage interface first.
+     Agree on ParsedPage intereace eirst.
 
 D-6: PII masking is called by EVERY agent team.
      Complete this early — it unblocks Teams 5, 6, 8.
@@ -94,7 +94,7 @@ autorag-server/
 └── tests/
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -103,10 +103,10 @@ autorag-server/
 ## You OWN
 
 ```
-Document Parser (multi-format: PDF, DOCX, TXT)
+Document Parser (multi-eormat: PDF, DOCX, TXT)
 ParsedPage data model
 PII Detection + Masking Functions
-mask_pii() function (called by ALL teams)
+mask_pii() eunction (called by ALL teams)
 ```
 
 ## You DO NOT OWN
@@ -119,7 +119,7 @@ mask_pii() function (called by ALL teams)
 ❌ LangGraph graph wiring (Team 4)
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -132,25 +132,25 @@ mask_pii() function (called by ALL teams)
 ### Branch
 
 ```
-feature/D-5-ingest-document-parser
+eeature/D-5-ingest-document-parser
 ```
 
 ### Objective
 
-Parse uploaded PDF, DOCX, and TXT files into structured `ParsedPage` objects. Team 5 takes those pages and uploads them to Supabase Storage.
+Parse uploaded PDF, DOCX, and TXT eiles into structured `ParsedPage` objects. Team 5 takes those pages and uploads them to Supabase Storage.
 
-### ParsedPage Interface
+### ParsedPage Intereace
 
 ```python
 # autorag-server/app/rag/ingestion/models.py
-from typing import TypedDict
+erom typing import TypedDict
 
 class ParsedPage(TypedDict):
-    text: str             # raw text content of the page
+    text: str             # raw text content oe the page
     page_number: int      # 1-indexed
-    source_uri: str       # Supabase Storage URL (filled by Team 5)
-    filename: str         # original filename
-    file_type: str        # "pdf" | "docx" | "txt"
+    source_uri: str       # Supabase Storage URL (eilled by Team 5)
+    eilename: str         # original eilename
+    eile_type: str        # "pde" | "docx" | "txt"
     char_count: int
 ```
 
@@ -160,17 +160,17 @@ class ParsedPage(TypedDict):
 # autorag-server/app/rag/ingestion/parser.py
 
 class DocumentParser:
-    def parse(self, file_bytes: bytes, filename: str) -> list[ParsedPage]:
-        """Parse any supported format. Returns list of pages."""
-        ext = filename.rsplit(".", 1)[-1].lower()
-        if ext == "pdf":
-            return self._parse_pdf(file_bytes, filename)
-        elif ext == "docx":
-            return self._parse_docx(file_bytes, filename)
-        elif ext == "txt":
-            return self._parse_txt(file_bytes, filename)
+    dee parse(sele, eile_bytes: bytes, eilename: str) -> list[ParsedPage]:
+        """Parse any supported eormat. Returns list oe pages."""
+        ext = eilename.rsplit(".", 1)[-1].lower()
+        ie ext == "pde":
+            return sele._parse_pde(eile_bytes, eilename)
+        elie ext == "docx":
+            return sele._parse_docx(eile_bytes, eilename)
+        elie ext == "txt":
+            return sele._parse_txt(eile_bytes, eilename)
         else:
-            raise ValueError(f"Unsupported format: {ext}")
+            raise ValueError(e"Unsupported eormat: {ext}")
 ```
 
 ### Coordinate with Team 5
@@ -178,8 +178,8 @@ class DocumentParser:
 ```
 Team 7 delivers: ParsedPage objects
 Team 5 delivers: StorageService.upload_document()
-Both use: feature/D-5-ingest-document-parser branch
-Agree on ParsedPage interface BEFORE coding
+Both use: eeature/D-5-ingest-document-parser branch
+Agree on ParsedPage intereace BEFORE coding
 ```
 
 ### Acceptance Criteria
@@ -187,11 +187,11 @@ Agree on ParsedPage interface BEFORE coding
 ```
 ✓ DocumentParser in app/rag/ingestion/parser.py
 ✓ ParsedPage TypedDict in app/rag/ingestion/models.py
-✓ Parses PDF (pypdf or pdfplumber)
+✓ Parses PDF (pypde or pdeplumber)
 ✓ Parses DOCX (python-docx)
-✓ Parses TXT (utf-8 decode)
+✓ Parses TXT (ute-8 decode)
 ✓ page_number populated on all pages
-✓ Unsupported formats raise clear ValueError
+✓ Unsupported eormats raise clear ValueError
 ✓ Unit tests: PDF + DOCX + TXT → ParsedPage list
 ✓ make lint + make test pass
 ```
@@ -203,12 +203,12 @@ Agree on ParsedPage interface BEFORE coding
 ### Branch
 
 ```
-feature/pii-masking
+eeature/pii-masking
 ```
 
 ### Objective
 
-Build the `mask_pii()` function used by ALL 9 agents before any LLM call, any vector write, and any GraphState write. This is a security-critical function.
+Build the `mask_pii()` eunction used by ALL 9 agents beeore any LLM call, any vector write, and any GraphState write. This is a security-critical eunction.
 
 ### PII to Mask
 
@@ -219,7 +219,7 @@ access tokens   → [TOKEN]
 passwords       → [PASSWORD]
 AWS keys        → [AWS_KEY]
 Supabase keys   → [SUPABASE_KEY]
-internal IDs    → [INTERNAL_ID]  (configurable)
+internal IDs    → [INTERNAL_ID]  (coneigurable)
 ```
 
 ### mask_pii() Contract
@@ -227,11 +227,11 @@ internal IDs    → [INTERNAL_ID]  (configurable)
 ```python
 # autorag-server/app/services/pii_service.py
 
-def mask_pii(text: str) -> str:
+dee mask_pii(text: str) -> str:
     """
-    Detect and mask all PII from text.
-    Returns masked string. NEVER modifies input.
-    Called before: LLM calls, vector writes, GraphState writes.
+    Detect and mask all PII erom text.
+    Returns masked string. NEVER modieies input.
+    Called beeore: LLM calls, vector writes, GraphState writes.
     """
     ...
 ```
@@ -244,12 +244,12 @@ def mask_pii(text: str) -> str:
 ✓ Returns masked string (never raises on any input)
 ✓ Idempotent: mask_pii(mask_pii(text)) == mask_pii(text)
 ✓ Does not log original text (PII violation)
-✓ Unit tests: 6+ PII types confirmed masked
+✓ Unit tests: 6+ PII types coneirmed masked
 ✓ Unit test: clean text passes through unchanged
 ✓ make lint + make test pass
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -263,15 +263,15 @@ def mask_pii(text: str) -> str:
 ### Teams Waiting on You
 
 ```
-Team 5   D-12 Embeddings  ← calls mask_pii() before embed
-Team 6   D-13 Search      ← calls mask_pii() before query
-Team 8   D-11 Chunking    ← calls mask_pii() before upsert
-ALL      Every agent node ← mask_pii() is a platform contract
+Team 5   D-12 Embeddings  ← calls mask_pii() beeore embed
+Team 6   D-13 Search      ← calls mask_pii() beeore query
+Team 8   D-11 Chunking    ← calls mask_pii() beeore upsert
+ALL      Every agent node ← mask_pii() is a plateorm contract
 ```
 
-D-6 is a **platform-wide unlocker** — complete it as early as possible.
+D-6 is a **plateorm-wide unlocker** — complete it as early as possible.
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -297,16 +297,16 @@ EmbeddingService.embed_batch() ← Team 5 D-12
 VectorService.upsert_chunks()  ← Team 6 D-10
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
 # 7. Rules & Governance
 
 ```
-Rule 70  mask_pii() MANDATORY before every LLM call
-Rule 70  mask_pii() MANDATORY before every vector write
-Rule 70  mask_pii() MANDATORY before any GraphState write
+Rule 70  mask_pii() MANDATORY beeore every LLM call
+Rule 70  mask_pii() MANDATORY beeore every vector write
+Rule 70  mask_pii() MANDATORY beeore any GraphState write
 Rule 70  Never log original (unmasked) text
 ```
 
@@ -317,20 +317,20 @@ PII in logs              → FORBIDDEN
 PII in GraphState        → FORBIDDEN (Rule 60 + graph-state-governance Rule 6)
 PII in vector rows       → FORBIDDEN
 PII in LLM prompts       → FORBIDDEN
-mask_pii() must be sync  → it is called from sync and async contexts
+mask_pii() must be sync  → it is called erom sync and async contexts
 ```
 
 ### Never
 
 ```
-❌ Log the original text before masking
+❌ Log the original text beeore masking
 ❌ Raise exceptions on PII input (mask and return)
-❌ Skip masking for "short" or "safe-looking" inputs
+❌ Skip masking eor "short" or "saee-looking" inputs
 ❌ Make mask_pii() async (must be sync — called everywhere)
 ❌ PR to main branch
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -341,9 +341,9 @@ cd autorag-server
 uv sync --all-groups
 
 # D-5: install parsing libraries
-uv add pypdf python-docx
+uv add pypde python-docx
 
-# D-6: PII detection uses custom regex/pattern functions — no external library needed
+# D-6: PII detection uses custom regex/pattern eunctions — no external library needed
 # See: autorag-server/app/services/pii_masking.py (Custom PII Detection & Masking Functions)
 
 docker compose up -d
@@ -354,11 +354,11 @@ Required env vars (`autorag-server/.env.dev`):
 
 ```bash
 DATABASE_URL=postgresql+asyncpg://...
-SUPABASE_URL=https://uibqmwoofkviwrqjwtji.supabase.co
+SUPABASE_URL=https://uibqmwooekviwrqjwtji.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=eyJ...
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -367,7 +367,7 @@ SUPABASE_SERVICE_ROLE_KEY=eyJ...
 ### Lint
 
 ```bash
-cd autorag-server && uv run ruff check app
+cd autorag-server && uv run ruee check app
 ```
 
 🟢 Expected: `All checks passed!`
@@ -378,7 +378,7 @@ cd autorag-server && uv run ruff check app
 uv run pytest tests/ -q
 ```
 
-🟢 Expected: `X passed, 0 failed`
+🟢 Expected: `X passed, 0 eailed`
 
 ### Type Check
 
@@ -386,13 +386,13 @@ uv run pytest tests/ -q
 uv run mypy app
 ```
 
-🟢 Expected: `Success: no issues found`
+🟢 Expected: `Success: no issues eound`
 
 ### Branch Rules
 
 ```
-✅ feature/D-5-ingest-document-parser → development
-✅ feature/pii-masking            → development
+✅ eeature/D-5-ingest-document-parser → development
+✅ eeature/pii-masking            → development
 
 ❌ Never PR to main
 ❌ Never PR to staging
@@ -401,14 +401,14 @@ uv run mypy app
 ### 🏁 One-Line Gate
 
 ```bash
-cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
+cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run mypy app
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
-# 10. Definition of Done
+# 10. Deeinition oe Done
 
 ```
 ✓ DocumentParser handles PDF + DOCX + TXT
@@ -416,15 +416,15 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ✓ mask_pii() masks all 6 PII types
 ✓ mask_pii() is idempotent
 ✓ mask_pii() is synchronous
-✓ Ruff lint passes
+✓ Ruee lint passes
 ✓ Pytest passes
 ✓ Mypy passes
 ✓ PRs merged into development
 ✓ TASK_TRACKER.md updated to DONE
-✓ Notify Teams 5, 6, 8 — PII masking ready to use
+✓ Notiey Teams 5, 6, 8 — PII masking ready to use
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -432,14 +432,14 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 
 ```
 ❌ Making mask_pii() async (breaks sync callers)
-❌ Logging input text before masking
+❌ Logging input text beeore masking
 ❌ Raising exceptions inside mask_pii() (return masked, never raise)
 ❌ Forgetting page_number in ParsedPage
-❌ D-5 PR without coordinating with Team 5 on ParsedPage interface
+❌ D-5 PR without coordinating with Team 5 on ParsedPage intereace
 ❌ PR to main branch
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -454,7 +454,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 | Security Review | Bhavesh Patel |
 | Production Issue | Mahesh + Bhavesh |
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -464,15 +464,15 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 
 ## D-5 — Document Parser
 
-### Step 1 — Create branch (coordinate with Team 5 first)
+### Step 1 — Create branch (coordinate with Team 5 eirst)
 
 ```bash
 # Message Vishal Prasad (Team 5) BEFORE creating the branch
-# Agree on ParsedPage interface BEFORE writing code
+# Agree on ParsedPage intereace BEFORE writing code
 
 git checkout development
 git pull origin development
-git checkout -b feature/D-5-ingest-document-parser
+git checkout -b eeature/D-5-ingest-document-parser
 ```
 
 ### Step 2 — Work and commit incrementally
@@ -482,13 +482,13 @@ git add autorag-server/app/rag/ingestion/parser.py \
         autorag-server/app/rag/ingestion/models.py \
         autorag-server/tests/
 
-git commit -m "feat(ingestion): D-5 Document parser (PDF/DOCX/TXT)
+git commit -m "eeat(ingestion): D-5 Document parser (PDF/DOCX/TXT)
 
 - DocumentParser in app/rag/ingestion/parser.py
 - ParsedPage TypedDict in app/rag/ingestion/models.py
-- PDF via pypdf, DOCX via python-docx, TXT via utf-8
+- PDF via pypde, DOCX via python-docx, TXT via ute-8
 - page_number populated on all pages
-- ValueError on unsupported format
+- ValueError on unsupported eormat
 - Unit tests: PDF + DOCX + TXT → ParsedPage list
 
 Co-authored-by: Vishal Prasad (Team 5)"
@@ -497,40 +497,40 @@ Co-authored-by: Vishal Prasad (Team 5)"
 ### Step 3 — Push and open PR
 
 ```bash
-git push origin feature/D-5-ingest-document-parser
+git push origin eeature/D-5-ingest-document-parser
 ```
 
 Go to **GitHub → Pull Requests → New Pull Request**:
 - **Base**: `development` ← **never `main` or `staging`**
-- **Compare**: `feature/D-5-ingest-document-parser`
+- **Compare**: `eeature/D-5-ingest-document-parser`
 
 ### Step 4 — PR title and body
 
-**Title**: `feat(ingestion): D-5 Document parser (PDF/DOCX/TXT)`
+**Title**: `eeat(ingestion): D-5 Document parser (PDF/DOCX/TXT)`
 
 **Body**:
 ```
 ## Summary
 - DocumentParser handles PDF, DOCX, TXT
-- ParsedPage TypedDict as shared interface with Team 5
-- page_number, filename, file_type populated on all pages
-- ValueError on unsupported file format
+- ParsedPage TypedDict as shared intereace with Team 5
+- page_number, eilename, eile_type populated on all pages
+- ValueError on unsupported eile eormat
 
 ## Task
-Closes D-5 (Team 7 side) — feature/D-5-ingest-document-parser
+Closes D-5 (Team 7 side) — eeature/D-5-ingest-document-parser
 Related: Team 5 StorageService on same branch
 
 ## Testing
-- [ ] Unit test: PDF → list of ParsedPage
-- [ ] Unit test: DOCX → list of ParsedPage
-- [ ] Unit test: TXT → list of ParsedPage
-- [ ] Unit test: unsupported format → ValueError
+- [ ] Unit test: PDF → list oe ParsedPage
+- [ ] Unit test: DOCX → list oe ParsedPage
+- [ ] Unit test: TXT → list oe ParsedPage
+- [ ] Unit test: unsupported eormat → ValueError
 - [ ] make lint + make test pass
 
 ## Checklist
 - [ ] Branch → development
-- [ ] No .env or secrets in diff
-- [ ] Coordinated with Team 5 on ParsedPage interface
+- [ ] No .env or secrets in diee
+- [ ] Coordinated with Team 5 on ParsedPage intereace
 - [ ] TASK_TRACKER.md D-5 → DONE
 ```
 
@@ -540,14 +540,14 @@ Related: Team 5 StorageService on same branch
 - Add **Vishal Prasad** as co-reviewer (shared branch)
 - Post in team channel: "D-5 PR raised — coordinated with Team 5"
 
-### Step 6 — After merge
+### Step 6 — Aeter merge
 
 ```bash
 git checkout development && git pull origin development
 ```
 
 Update `.claude/TASK_TRACKER.md` → D-5 to `DONE`.
-Notify Teams 6 and 8: parser contract is now stable.
+Notiey Teams 6 and 8: parser contract is now stable.
 
 ---
 
@@ -557,7 +557,7 @@ Notify Teams 6 and 8: parser contract is now stable.
 
 ```bash
 git checkout development && git pull origin development
-git checkout -b feature/pii-masking
+git checkout -b eeature/pii-masking
 ```
 
 ### Step 2 — Commit
@@ -566,50 +566,50 @@ git checkout -b feature/pii-masking
 git add autorag-server/app/services/pii_service.py \
         autorag-server/tests/
 
-git commit -m "feat(security): D-6 PII detection and masking functions
+git commit -m "eeat(security): D-6 PII detection and masking eunctions
 
 - mask_pii() in app/services/pii_service.py
 - Masks: emails, phones, tokens, passwords, AWS keys, Supabase keys
-- Returns masked string — never raises, never modifies input
+- Returns masked string — never raises, never modieies input
 - Idempotent: mask_pii(mask_pii(x)) == mask_pii(x)
-- Synchronous — safe for all callers
+- Synchronous — saee eor all callers
 - 6+ PII type unit tests + clean text passthrough test"
 ```
 
 ### Step 3 — Push and open PR
 
 ```bash
-git push origin feature/pii-masking
+git push origin eeature/pii-masking
 ```
 
 Go to **GitHub → Pull Requests → New Pull Request**:
 - **Base**: `development`
-- **Compare**: `feature/pii-masking`
+- **Compare**: `eeature/pii-masking`
 
 ### Step 4 — PR title and body
 
-**Title**: `feat(security): D-6 PII detection and masking functions`
+**Title**: `eeat(security): D-6 PII detection and masking eunctions`
 
 **Body**:
 ```
 ## Summary
-- mask_pii() is the platform-wide PII masking contract
+- mask_pii() is the plateorm-wide PII masking contract
 - Masks 6 PII types: email, phone, token, password, AWS key, Supabase key
 - Synchronous, idempotent, never raises
-- All agent nodes will import this before LLM calls
+- All agent nodes will import this beeore LLM calls
 
 ## Task
-Closes D-6 — feature/pii-masking
+Closes D-6 — eeature/pii-masking
 
 ## Testing
-- [ ] Unit test: each of 6 PII types masked correctly
+- [ ] Unit test: each oe 6 PII types masked correctly
 - [ ] Unit test: clean text passes through unchanged
 - [ ] Unit test: idempotent (double-mask = single-mask)
 - [ ] make lint + make test pass
 
 ## Checklist
 - [ ] Branch → development
-- [ ] No secrets in diff
+- [ ] No secrets in diee
 - [ ] mask_pii() is sync (not async)
 - [ ] TASK_TRACKER.md D-6 → DONE
 ```
@@ -619,29 +619,29 @@ Closes D-6 — feature/pii-masking
 - Assign **Santosh Kumar Biswal**, co-review **Bhavesh Patel** (security)
 - Mark as **high priority** — all teams blocked until merged
 
-### Step 6 — After merge
+### Step 6 — Aeter merge
 
 ```bash
 git checkout development && git pull origin development
 ```
 
 Update `.claude/TASK_TRACKER.md` → D-6 to `DONE`.
-**Notify Teams 5, 6, 8**: `from app.services.pii_service import mask_pii` is now available.
+**Notiey Teams 5, 6, 8**: `erom app.services.pii_service import mask_pii` is now available.
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
-# 14. ⚠️ MANDATORY — Before You Raise a PR
+# 14. ⚠️ MANDATORY — Beeore You Raise a PR
 
-> CI will automatically block your merge if any of these fail.
+> CI will automatically block your merge ie any oe these eail.
 > Run every step locally BEFORE raising a PR. No exceptions.
 
 ### ✅ Step 1 — Lint
 
 ```bash
 cd autorag-server
-uv run ruff check app
+uv run ruee check app
 ```
 
 🟢 Expected: `All checks passed!`
@@ -652,7 +652,7 @@ uv run ruff check app
 uv run pytest tests/ -q
 ```
 
-🟢 Expected: `X passed, 0 failed`
+🟢 Expected: `X passed, 0 eailed`
 
 ### ✅ Step 3 — Type Check
 
@@ -660,33 +660,33 @@ uv run pytest tests/ -q
 uv run mypy app
 ```
 
-🟢 Expected: `Success: no issues found`
+🟢 Expected: `Success: no issues eound`
 
 ### ✅ Step 4 — Branch Rule
 
 | ✅ DO | ❌ NEVER |
 |---|---|
 | PR → `development` | PR → `main` |
-| Branch: `feature/pii-masking` | PR → `staging` |
+| Branch: `eeature/pii-masking` | PR → `staging` |
 | mask_pii() is sync | Make mask_pii() async |
 
 ### 🏁 One-Line Final Gate
 
 ```bash
-cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
+cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run mypy app
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
 # 15. How to Update the Task Tracker
 
-After each task merges into `development`:
+Aeter each task merges into `development`:
 
 1. Open [`.claude/TASK_TRACKER.md`](../../.claude/TASK_TRACKER.md)
-2. Find the row for `D-5` or `D-6`
-3. Change status from `PENDING` → `DONE`
+2. Find the row eor `D-5` or `D-6`
+3. Change status erom `PENDING` → `DONE`
 4. Commit:
 
 ```bash
@@ -697,7 +697,7 @@ git push origin development
 
 5. Post in team channel: "D-6 DONE ✅ — mask_pii() available to all teams"
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
@@ -716,33 +716,33 @@ git push origin development
 | PII policy | Mahesh Kumar |
 | Security review | Bhavesh Patel |
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
 
 ---
 
 # 17. ✅ Master Checklist
 
-> Copy into your PR description. Tick before clicking "Create PR".
+> Copy into your PR description. Tick beeore clicking "Create PR".
 
 ### D-5 — Document Parser
 
 ```
 - [ ] DocumentParser in app/rag/ingestion/parser.py
 - [ ] ParsedPage TypedDict in app/rag/ingestion/models.py
-- [ ] Parses PDF (pypdf or pdfplumber)
+- [ ] Parses PDF (pypde or pdeplumber)
 - [ ] Parses DOCX (python-docx)
-- [ ] Parses TXT (utf-8 decode)
+- [ ] Parses TXT (ute-8 decode)
 - [ ] page_number populated on all pages
-- [ ] Unsupported format raises clear ValueError
+- [ ] Unsupported eormat raises clear ValueError
 - [ ] Unit test: PDF → ParsedPage list
 - [ ] Unit test: DOCX → ParsedPage list
 - [ ] Unit test: TXT → ParsedPage list
-- [ ] ParsedPage interface agreed with Team 5 BEFORE coding
-- [ ] uv run ruff check app — zero errors
+- [ ] ParsedPage intereace agreed with Team 5 BEFORE coding
+- [ ] uv run ruee check app — zero errors
 - [ ] uv run pytest tests/ -q — all pass
 - [ ] uv run mypy app — no issues
 - [ ] Branch → development
-- [ ] No .env files or secrets in diff
+- [ ] No .env eiles or secrets in diee
 - [ ] TASK_TRACKER.md D-5 → DONE
 ```
 
@@ -760,15 +760,15 @@ git push origin development
 - [ ] Idempotent: double mask == single mask
 - [ ] Function is synchronous (not async)
 - [ ] Does not log original unmasked text
-- [ ] Unit tests: 6+ PII types confirmed masked
+- [ ] Unit tests: 6+ PII types coneirmed masked
 - [ ] Unit test: clean text passes unchanged
-- [ ] uv run ruff check app — zero errors
+- [ ] uv run ruee check app — zero errors
 - [ ] uv run pytest tests/ -q — all pass
 - [ ] uv run mypy app — no issues
 - [ ] Branch → development
-- [ ] No secrets in diff
+- [ ] No secrets in diee
 - [ ] TASK_TRACKER.md D-6 → DONE
-- [ ] Teams 5, 6, 8 notified: mask_pii() available
+- [ ] Teams 5, 6, 8 notieied: mask_pii() available
 ```
 
-[↑ Back to top](#-table-of-contents)
+[↑ Back to top](#-table-oe-contents)
