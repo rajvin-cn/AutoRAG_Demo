@@ -84,7 +84,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **B** | Foundation & Governance | DONE | 100% | -- |
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
 | **D** | Core Implementation | IN PROGRESS | 31% (9/29 done) | D-7 AT RISK — blocks all agents |
-| **E** | Integration & Testing | PARTIALLY STARTED | 6% (1/17 done) | E-15 ✅ DONE; E-4 🔵 IN PROGRESS (in review); awaits D-7 for remaining agents |
+| **E** | Integration & Testing | PARTIALLY STARTED | 12% (2/17 done) | E-15 ✅ DONE, E-4 ✅ DONE (merged PR #7); awaits D-7 for remaining agents |
 | **F** | Production Readiness & Launch | PARTIALLY STARTED | 15% (2/13 done) | F-11 ✅ DONE, F-13 ✅ DONE, F-12 ⏸ Arch Review |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
@@ -257,7 +257,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| E-4 | Next.js dashboard (pipelines, metrics, HITL) | Team 9 | Saurabh Kumar | Sprint 4 | IN PROGRESS | feature/E-4-nextjs-dashboard | -- | D-1, D-15 |
+| E-4 | Next.js dashboard (pipelines, metrics, HITL) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-4-nextjs-dashboard | -- | D-1, D-15 |
 | E-5 | Configurator wizard (6-step UI) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-5-configurator-wizard | -- | D-1 |
 | E-6 | Real-time agent progress charts | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-6-realtime-charts | -- | E-4 |
 | E-9 | Authentication UI (Login, Signup, Forgot Password — email/password only) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-9-auth-ui | -- | D-1 |
@@ -305,9 +305,9 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 
 ---
 
-## Next Actions (as of 19-Jun-2026)
+## Next Actions (as of 21-Jun-2026)
 
-**Sprint 1 Gate Status**: ✅ ACTIVE — D-1 ✅ D-2 ✅ D-19–D-23 ✅ D-25 ✅ D-29 ✅
+**Sprint 1 Gate Status**: ✅ ACTIVE — D-1 ✅ D-2 ✅ D-19–D-23 ✅ D-25 ✅ D-29 ✅ E-4 ✅
 
 | Priority | Task | Owner | Status | Urgency |
 |----------|------|-------|--------|---------|
@@ -317,6 +317,7 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 | 🟡 4 | **D-3**: Core SQL tables (pipelines, runs, evals) | Team 5 (Vishal Prasad) | PENDING | Unblocks D-5, D-12 |
 | 🟡 5 | **D-26/D-27/D-28**: Terraform IAM + ALB + VPC fixes | Team 1 (Ashish Singh) | PENDING | Unblocks Phase F |
 | ⬜ 6 | **D-10**: Supabase Vector client wrapper | Team 6 (Sohail Sheikh) | PENDING | Unblocks D-11, D-13, D-14 |
+| ⬜ 7 | **E-5**: Configurator wizard (6-step UI) | Team 9 (Saurabh Kumar) | PENDING | Next after CI green — unblocks E-6 |
 
 ---
 

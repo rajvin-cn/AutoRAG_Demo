@@ -485,8 +485,8 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     </div>
     <div class="kpi-card green">
       <div class="kpi-label">Completed</div>
-      <div class="kpi-value green">37</div>
-      <div class="kpi-sub">44% of total</div>
+      <div class="kpi-value green">38</div>
+      <div class="kpi-sub">45% of total</div>
     </div>
     <div class="kpi-card blue">
       <div class="kpi-label">In Progress</div>
@@ -547,9 +547,9 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         </div>
         <div class="pt-row">
           <div class="pt-label">Phase E</div>
-          <div class="pt-track"><div class="pt-fill pt-fill-idle" data-pct="0"></div></div>
-          <div class="pt-pct idle">0%</div>
-          <div class="pt-badge queued">QUEUED</div>
+          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="12"></div></div>
+          <div class="pt-pct progress">12%</div>
+          <div class="pt-badge progress">STARTED</div>
         </div>
         <div class="pt-row">
           <div class="pt-label">Phase F</div>
@@ -1326,7 +1326,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="phase-header" onclick="tog('pe')">
       <div class="phase-pill pill-amber">E</div>
       <div class="phase-title"><h3>Phase E — Integration &amp; Testing</h3><p>Diagnoser, Improver, MLflow, Dashboard, Configurator</p></div>
-      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">1 / 17</span><span class="phase-toggle">▼</span></div>
+      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">2 / 17</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
       <div class="phase-note">Starts after D-3 + D-7 stable. Dashboard (E-4–E-6) starts after D-15 + D-7.</div>
@@ -1334,7 +1334,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td class="t-id">E-1</td><td class="t-name">Diagnoser agent (5-type failure classification: F-01 to F-05)</td><td class="t-branch">feature/E-1-diagnoser-agent</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">E-2</td><td class="t-name">Improver agent (variant hyperparameter generation)</td><td class="t-branch">feature/E-2-improver-agent</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4 + 3</td><td><div class="deps"><span class="dep-tag">D-7</span><span class="dep-tag">E-1</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">E-3</td><td class="t-name">MLflow experiment logging</td><td class="t-branch">feature/E-3-mlflow-telemetry</td><td class="t-lead">Vansh</td><td class="t-team">Team 3</td><td><div class="deps"><span class="dep-tag">E-1</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">E-4</td><td class="t-name">Next.js 16 Dashboard shell</td><td class="t-branch">feature/E-4-nextjs-dashboard</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">D-1</span><span class="dep-tag">D-15</span></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
+        <tr><td class="t-id">E-4</td><td class="t-name">✅ Next.js 16 Dashboard shell</td><td class="t-branch">feature/E-4-nextjs-dashboard</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">D-1</span><span class="dep-tag">D-15</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">E-5</td><td class="t-name">Configurator wizard (6-step UI)</td><td class="t-branch">feature/E-5-configurator-wizard</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">E-6</td><td class="t-name">Real-time agent progress charts</td><td class="t-branch">feature/E-6-realtime-charts</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">E-7</td><td class="t-name">Query Rewriter agent (LLM-based query reformulation)</td><td class="t-branch">feature/E-7-query-rewriter-agent</td><td class="t-lead">Vansh</td><td class="t-team">Team 3</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
@@ -1635,7 +1635,8 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <div>✓ Footer nav + live timestamp + bottom scroll arrow</div>
         <div>✓ Audit Log added to nav bar</div>
         <div>✓ E-15 → DONE (llm_service.py implemented, LLMResponse + failover + cost)</div>
-        <div>✓ E-4 → IN PROGRESS (dashboard implemented; typecheck/lint/test green; in review)</div>
+        <div>✓ E-4 → DONE (PR #7 merged; Next.js 16 dashboard shell, 39/39 tests green)</div>
+        <div>✓ CI stabilized: pip-audit path fix, npm ci, uv+npm caching, legacy .eslintrc.json removed</div>
         <div>✓ F-11 → DONE (metrics.py: autorag_cost_per_query_usd Gauge added, 11/11 metrics)</div>
         <div>✓ F-12 → PENDING (migration stub written — awaiting Architecture Review to apply)</div>
         <div>✓ F-13 → DONE (observability/alerts/autorag-alerts.yml: 10 alerts complete)</div>
