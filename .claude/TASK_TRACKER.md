@@ -1,6 +1,6 @@
 # AutoRAG TASK_TRACKER.md -- Unified Execution Board
 
-**Version**: v1.1 | **Status**: Phase D ACTIVE | **Updated**: 19-Jun-2026 (IST)
+**Version**: v1.1 | **Status**: Phase D ACTIVE | **Updated**: 20-Jun-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Authority**: Single source of truth for all task tracking (consolidated from TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md)
 
@@ -84,7 +84,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **B** | Foundation & Governance | DONE | 100% | -- |
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
 | **D** | Core Implementation | IN PROGRESS | 31% (9/29 done) | D-7 AT RISK — blocks all agents |
-| **E** | Integration & Testing | PARTIALLY STARTED | 6% (1/17 done) | E-15 ✅ DONE; awaits D-7 for remaining agents |
+| **E** | Integration & Testing | PARTIALLY STARTED | 6% (1/17 done) | E-15 ✅ DONE; E-4 🔵 IN PROGRESS (in review); awaits D-7 for remaining agents |
 | **F** | Production Readiness & Launch | PARTIALLY STARTED | 15% (2/13 done) | F-11 ✅ DONE, F-13 ✅ DONE, F-12 ⏸ Arch Review |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
@@ -257,7 +257,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| E-4 | Next.js dashboard (pipelines, metrics, HITL) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-4-nextjs-dashboard | -- | D-1, D-15 |
+| E-4 | Next.js dashboard (pipelines, metrics, HITL) | Team 9 | Saurabh Kumar | Sprint 4 | IN PROGRESS | feature/E-4-nextjs-dashboard | -- | D-1, D-15 |
 | E-5 | Configurator wizard (6-step UI) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-5-configurator-wizard | -- | D-1 |
 | E-6 | Real-time agent progress charts | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-6-realtime-charts | -- | E-4 |
 | E-9 | Authentication UI (Login, Signup, Forgot Password — email/password only) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-9-auth-ui | -- | D-1 |

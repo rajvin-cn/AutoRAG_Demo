@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 19-Jun-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 20-Jun-2026 (IST)
 
 ---
 
@@ -282,6 +282,15 @@ Patterns discovered to cause failures — do not repeat:
 
 ---
 
+### L-007: Next.js 16 Frontend Tooling — ESLint flat config + case-sensitive renames (20-Jun-2026)
+
+**Context:** Implementing E-4 (Next.js dashboard) — first real frontend feature with the full DoD gate (`npm run typecheck && npm run lint && npm test`).
+**Problem:** Two Next.js-16 toolchain breakages surfaced that made `npm run lint` impossible: (1) Next 16 **removed `next lint`** — the existing `"lint": "next lint"` script now treats `lint` as a directory arg and errors. (2) The legacy `.eslintrc.json` is incompatible with ESLint 9 + `eslint-config-next@16`, which ships **flat-config only** — running it throws `Converting circular structure to JSON`. Separately, the SOT mandates PascalCase components (`components/layout/Sidebar.tsx`) but old stubs used `sidebar.tsx`/`topbar.tsx`; on Windows' case-insensitive filesystem these **collide**.
+**Resolution:** Added `autorag-client/eslint.config.mjs` (flat config importing `eslint-config-next/core-web-vitals`, preserving the team's rules); changed `"lint"` → `"eslint ."`. The custom rules object must be scoped with `files: ["**/*.ts","**/*.tsx"]` or the `@typescript-eslint` plugin (registered by next only for TS files) is "not found" on `.js`/`.mjs` files. Deleted the old kebab `sidebar.tsx`/`topbar.tsx` and created `Sidebar.tsx`/`Header.tsx`. The new `react-hooks/set-state-in-effect` rule (eslint-config-next@16) flags fetch-on-mount; it's a false positive when `setState` runs after an `await` — use a justified `eslint-disable-next-line`.
+**Prevention:** All `autorag-client/` lint runs go through `eslint .` + `eslint.config.mjs` (flat) — do NOT reintroduce `.eslintrc.json` or `next lint`. When renaming a component's case on Windows, delete the old file (or `git mv`) — never leave both casings in one folder.
+
+---
+
 ## 14. Incident Learnings
 
 > Record production incidents here. Use this template:
@@ -331,5 +340,6 @@ Key structure decisions made during Week 1 setup — record here so they are not
 | 2026-06-09 | **Repo Cleanup**: Removed `.github/README.md` — was causing confusion on GitHub (showing as folder README instead of root README.md); root README.md is the single project readme; updated date stamps across CLAUDE.md, PLAN.md, TASK_TRACKER.md, MEMORY.md |
 | 2026-05-31 | **Documentation Consistency Audit Complete**: Updated team count across all docs (29→30 engineers); Fixed phase naming references (Phase A-F alignment); Updated all doc links in CLAUDE.md and MEMORY.md to point to v3.0 markdown files (PRD v2_4.docx → v3_0.md, Architecture v1_1.docx → v3_0.md); Fixed date stamps (29-May → 31-May); Updated project-guides/ (6 team count fixes in AutoRAG_Complete_Infrastructure_Setup_Guide.md and ONBOARDING.md); All documentation now v3.0 SOT aligned and internally consistent |
 | 2026-06-18 | **Audit Sweep D-19 to D-29 (Team 10)**: Merged PR #6 — 9 tasks DONE: D-19 (audit_log constraint), D-20 (config secrets), D-21 (page docstrings), D-22 (X-Trace-ID), D-23 (Terraform var naming), D-25 (S3 security), D-29 (bootstrap outputs). D-24 (ECS Fargate) AT RISK — Ashish to action. All 10 starter kits moved from `project_docs/7_Tasks/sprint-1/` → `project-guides/team-*/STARTER_KIT.md` with sections 1–17 added. HTML task tracker moved to `project-guides/autorag-task-tracker.html`. Next.js 14→16 corrected across all docs. TASK_TRACKER.md updated to v1.1 with D-19–D-29 rows added. |
+| 2026-06-20 | **E-4 Dashboard implemented (IN PROGRESS → review)**: Full Next.js 16 dashboard vertical slice — design-system foundation (Tailwind tokens + `prefers-reduced-motion` + `next/font`), api-client/types reconciled to frozen `API_SPEC.md` (`?project_id=`, `/deploy/rollback`, `/approve`, `getPipeline`), `usePipelines`/`useHealth` hooks, layout shell, 4 dashboard components, `/dashboard` + root redirect, 39 Vitest tests + Playwright E2E. Added L-007 (Next 16 ESLint flat-config + case-sensitive rename). Trackers updated: TASK_TRACKER.md + both HTML trackers E-4 → IN PROGRESS. typecheck/lint/test/build all green. |
 | 2026-06-19 | **Rule 86 Implementation (E-15/F-11/F-13 DONE; F-12 blocked)**: E-15 ✅ — `llm_service.py` fully implemented: `LLMResponse` dataclass (6 fields), Gemini→KiMi→Gemini failover, cost from `model_pricing.yaml`, Prometheus push via `_push_metrics()`. F-11 ✅ — `app/metrics.py` now has 11 metrics incl. `autorag_cost_per_query_usd` Gauge. F-13 ✅ — `observability/alerts/autorag-alerts.yml` has 10 alerts. F-12 ⏸ — migration stub `0006_add_agent_metrics.py` written but blocked pending Architecture Review (`DB_SCHEMA.md` v1.0 frozen). E-16/E-17 wiring tasks remain for Team 3. Frontend: `ScoreResult` type extended with cost fields; `CostLatencyPanel.tsx` + `evaluate/page.tsx` created (Team 9 / Saurabh Kumar owns full UI). Task count: 78→84. |
 

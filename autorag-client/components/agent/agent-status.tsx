@@ -14,6 +14,6 @@ interface AgentStatusProps {
   jobId: string;
 }
 
-export function AgentStatus({ jobId }: AgentStatusProps): JSX.Element {
+export function AgentStatus(_props: AgentStatusProps): JSX.Element {
   throw new Error("Not implemented");
 }

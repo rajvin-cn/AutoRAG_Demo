@@ -1,23 +1,29 @@
-import React from 'react';
+import type { Metadata } from "next";
+import { Inter, JetBrains_Mono } from "next/font/google";
 
-export const metadata = {
-  title: '🛡️ AutoRAG Architect Dashboard',
-  description: 'Enterprise multi-agent RAG visualization and evaluation console.',
+import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "🛡️ AutoRAG Architect Dashboard",
+  description: "Enterprise multi-agent RAG visualization and evaluation console.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body
-        style={{
-          margin: 0,
-          padding: 0,
-          fontFamily:
-            "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif",
-          background: '#0a0a0c',
-          color: '#f8f9fa',
-        }}
-      >
+    <html lang="en" className={`dark ${inter.variable} ${jetbrainsMono.variable}`}>
+      <body className="min-h-screen bg-bg-main font-sans text-slate-50 antialiased">
         {children}
       </body>
     </html>
