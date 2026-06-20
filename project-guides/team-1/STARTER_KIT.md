@@ -143,7 +143,7 @@ CI/CD pipeline (deploy.yml + infra.yml)
 
 ```
 COMPLETE — executed via SQL workaround
-Branch: feature/alembic-bootstrap (merged)
+Branch: feature/D-2-alembic-bootstrap (merged)
 Schema bootstrapped via: autorag-server/migrations/autorag_schema_supabase.sql
 
 Created:

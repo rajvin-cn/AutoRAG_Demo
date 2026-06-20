@@ -132,7 +132,7 @@ mask_pii() function (called by ALL teams)
 ### Branch
 
 ```
-feature/ingest-document-parser
+feature/D-5-ingest-document-parser
 ```
 
 ### Objective
@@ -178,7 +178,7 @@ class DocumentParser:
 ```
 Team 7 delivers: ParsedPage objects
 Team 5 delivers: StorageService.upload_document()
-Both use: feature/ingest-document-parser branch
+Both use: feature/D-5-ingest-document-parser branch
 Agree on ParsedPage interface BEFORE coding
 ```
 
@@ -391,7 +391,7 @@ uv run mypy app
 ### Branch Rules
 
 ```
-✅ feature/ingest-document-parser → development
+✅ feature/D-5-ingest-document-parser → development
 ✅ feature/pii-masking            → development
 
 ❌ Never PR to main
@@ -472,7 +472,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 
 git checkout development
 git pull origin development
-git checkout -b feature/ingest-document-parser
+git checkout -b feature/D-5-ingest-document-parser
 ```
 
 ### Step 2 — Work and commit incrementally
@@ -497,12 +497,12 @@ Co-authored-by: Vishal Prasad (Team 5)"
 ### Step 3 — Push and open PR
 
 ```bash
-git push origin feature/ingest-document-parser
+git push origin feature/D-5-ingest-document-parser
 ```
 
 Go to **GitHub → Pull Requests → New Pull Request**:
 - **Base**: `development` ← **never `main` or `staging`**
-- **Compare**: `feature/ingest-document-parser`
+- **Compare**: `feature/D-5-ingest-document-parser`
 
 ### Step 4 — PR title and body
 
@@ -517,7 +517,7 @@ Go to **GitHub → Pull Requests → New Pull Request**:
 - ValueError on unsupported file format
 
 ## Task
-Closes D-5 (Team 7 side) — feature/ingest-document-parser
+Closes D-5 (Team 7 side) — feature/D-5-ingest-document-parser
 Related: Team 5 StorageService on same branch
 
 ## Testing

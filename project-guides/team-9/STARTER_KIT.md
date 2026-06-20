@@ -199,7 +199,7 @@ app/dashboard/page.tsx
 ### Branch
 
 ```
-feature/configurator-wizard
+feature/E-5-configurator-wizard
 ```
 
 ### Objective
@@ -295,7 +295,7 @@ GET /api/v1/eval/runs?pipeline_id=<id>
 ### Branch
 
 ```
-feature/team-9-auth-ui
+feature/E-9-auth-ui
 ```
 
 ### Objective
@@ -332,7 +332,7 @@ components/auth/*
 ### Branch
 
 ```
-feature/team-9-retrieval-ui
+feature/E-10-retrieval-ui
 ```
 
 ### Objective
@@ -369,7 +369,7 @@ app/retrieve/page.tsx
 ### Branch
 
 ```
-feature/team-9-evaluation-ui
+feature/E-11-evaluation-ui
 ```
 
 ### Objective
@@ -406,7 +406,7 @@ app/evaluation/page.tsx
 ### Branch
 
 ```
-feature/team-9-deployment-ui
+feature/E-12-deployment-ui
 ```
 
 ### Objective
@@ -443,7 +443,7 @@ app/deploy/page.tsx
 ### Branch
 
 ```
-feature/team-9-audit-logs-ui
+feature/E-13-audit-logs-ui
 ```
 
 ### Objective
@@ -480,7 +480,7 @@ app/audit/page.tsx
 ### Branch
 
 ```
-feature/team-9-settings-ui
+feature/E-14-settings-ui
 ```
 
 ### Objective
@@ -521,8 +521,8 @@ app/settings/
 All branches MUST follow `feature/team-9-*` convention:
 
 ```
-✅ feature/team-9-auth-ui
-✅ feature/team-9-retrieval-ui
+✅ feature/E-9-auth-ui
+✅ feature/E-10-retrieval-ui
 ❌ feature/auth-ui           ← rejected at PR review
 ❌ feature/login-page        ← rejected at PR review
 ```
@@ -706,7 +706,7 @@ npm test
 
 ```
 ✅ feature/pipeline-dashboard   → development
-✅ feature/configurator-wizard  → development
+✅ feature/E-5-configurator-wizard  → development
 ✅ feature/metrics-charts       → development
 
 ❌ Never PR to main
@@ -865,7 +865,7 @@ Update `.claude/TASK_TRACKER.md` → E-4 to `DONE`.
 
 ```bash
 git checkout development && git pull origin development
-git checkout -b feature/configurator-wizard
+git checkout -b feature/E-5-configurator-wizard
 ```
 
 ### Step 2 — Commit
@@ -886,7 +886,7 @@ git commit -m "feat(ui): E-5 Configurator 6-step wizard
 ### Step 3 — Push and PR
 
 ```bash
-git push origin feature/configurator-wizard
+git push origin feature/E-5-configurator-wizard
 ```
 
 **Title**: `feat(ui): E-5 Configurator 6-step wizard`

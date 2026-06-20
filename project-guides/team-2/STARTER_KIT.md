@@ -138,7 +138,7 @@ Deployment Gate Logic (reads unified_score)
 ### Branch
 
 ```
-feature/unified-score
+feature/D-15-unified-score
 ```
 
 ### Objective
@@ -199,7 +199,7 @@ GraphState.approval_required   # True if hitl
 ### Branch
 
 ```
-feature/ragas-metrics
+feature/D-16-ragas-metrics
 ```
 
 ### Objective
@@ -263,7 +263,7 @@ mlflow.log_param("llm_provider", provider)      # string — must be log_param n
 ### Branch
 
 ```
-feature/adversarial-tests
+feature/D-17-adversarial-tests
 ```
 
 ### Objective
@@ -436,9 +436,9 @@ uv run mypy app
 ### Branch Rules
 
 ```
-✅ feature/unified-score     → development
-✅ feature/ragas-metrics     → development
-✅ feature/adversarial-tests → development
+✅ feature/D-15-unified-score     → development
+✅ feature/D-16-ragas-metrics     → development
+✅ feature/D-17-adversarial-tests → development
 
 ❌ Never PR to main
 ❌ Never PR to staging
@@ -513,7 +513,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ```bash
 git checkout development
 git pull origin development
-git checkout -b feature/unified-score
+git checkout -b feature/D-15-unified-score
 ```
 
 ### Step 2 — Work and commit incrementally
@@ -535,12 +535,12 @@ git commit -m "feat(eval): D-15 Unified Score computation service
 ### Step 3 — Push and open PR
 
 ```bash
-git push origin feature/unified-score
+git push origin feature/D-15-unified-score
 ```
 
 Go to **GitHub → Pull Requests → New Pull Request**:
 - **Base**: `development` ← **never `main` or `staging`**
-- **Compare**: `feature/unified-score`
+- **Compare**: `feature/D-15-unified-score`
 
 ### Step 4 — PR title and body
 
@@ -554,7 +554,7 @@ Go to **GitHub → Pull Requests → New Pull Request**:
 - deployment_action written to GraphState
 
 ## Task
-Closes D-15 — feature/unified-score
+Closes D-15 — feature/D-15-unified-score
 
 ## Testing
 - [ ] Unit test: score >= 0.85 → deploy
@@ -593,7 +593,7 @@ Notify Team 10: `unified_score` + `deployment_action` now available.
 
 ```bash
 git checkout development && git pull origin development
-git checkout -b feature/ragas-metrics
+git checkout -b feature/D-16-ragas-metrics
 ```
 
 ### Step 2 — Install and commit
@@ -616,7 +616,7 @@ git commit -m "feat(eval): D-16 RAGAS metrics + MLflow logging (Rule 86)
 ### Step 3 — Push and PR
 
 ```bash
-git push origin feature/ragas-metrics
+git push origin feature/D-16-ragas-metrics
 ```
 
 **Title**: `feat(eval): D-16 RAGAS metrics + MLflow logging`
@@ -629,7 +629,7 @@ git push origin feature/ragas-metrics
 - 7 MLflow metrics logged per run (Rule 86)
 
 ## Task
-Closes D-16 — feature/ragas-metrics
+Closes D-16 — feature/D-16-ragas-metrics
 
 ## Testing
 - [ ] Integration test: 3 Q&A pairs → 4 metrics
@@ -651,7 +651,7 @@ Closes D-16 — feature/ragas-metrics
 
 ```bash
 git checkout development && git pull origin development
-git checkout -b feature/adversarial-tests
+git checkout -b feature/D-17-adversarial-tests
 ```
 
 ### Step 2 — Commit
@@ -672,7 +672,7 @@ git commit -m "feat(eval): D-17 Adversarial Q&A benchmark runner
 ### Step 3 — Push and PR
 
 ```bash
-git push origin feature/adversarial-tests
+git push origin feature/D-17-adversarial-tests
 ```
 
 **Title**: `feat(eval): D-17 Adversarial Q&A benchmark runner`
@@ -685,7 +685,7 @@ git push origin feature/adversarial-tests
 - Any fabrication = hard block
 
 ## Task
-Closes D-17 — feature/adversarial-tests
+Closes D-17 — feature/D-17-adversarial-tests
 
 ## Testing
 - [ ] Fabricating pipeline → passed=False
@@ -747,7 +747,7 @@ uv run mypy app
 | ✅ DO | ❌ NEVER |
 |---|---|
 | PR → `development` | PR → `main` |
-| Branch: `feature/unified-score` | PR → `staging` |
+| Branch: `feature/D-15-unified-score` | PR → `staging` |
 | Formula weights unchanged | Modify weights without review |
 
 ### 🏁 One-Line Final Gate

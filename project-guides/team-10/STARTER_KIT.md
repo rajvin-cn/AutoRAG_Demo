@@ -79,7 +79,7 @@ D-4 (Audit Log) can start now — no blockers.
 Branch: feature/audit-log-api
 
 D-18 (Deploy Gate) needs D-15 (Team 2 Unified Score) first.
-Branch: feature/deploy-gate
+Branch: feature/D-18-deploy-gate
 ```
 
 ### Read These Files First
@@ -232,7 +232,7 @@ class AuditRepository:
 ### Branch
 
 ```
-feature/deploy-gate
+feature/D-18-deploy-gate
 ```
 
 ### Objective
@@ -447,7 +447,7 @@ curl http://localhost:8000/health
 
 ```
 ✅ feature/audit-log-api → development
-✅ feature/deploy-gate   → development
+✅ feature/D-18-deploy-gate   → development
 
 ❌ Never PR to main
 ❌ Never PR to staging
@@ -606,7 +606,7 @@ Update `.claude/TASK_TRACKER.md` → D-4 to `DONE`.
 
 ```bash
 git checkout development && git pull origin development
-git checkout -b feature/deploy-gate
+git checkout -b feature/D-18-deploy-gate
 ```
 
 ### Step 2 — Commit
@@ -630,12 +630,12 @@ git commit -m "feat(deploy): D-18 Deploy gate + rollback API
 ### Step 3 — Push and open PR
 
 ```bash
-git push origin feature/deploy-gate
+git push origin feature/D-18-deploy-gate
 ```
 
 Go to **GitHub → Pull Requests → New Pull Request**:
 - **Base**: `development`
-- **Compare**: `feature/deploy-gate`
+- **Compare**: `feature/D-18-deploy-gate`
 
 ### Step 4 — PR title and body
 
@@ -651,7 +651,7 @@ Go to **GitHub → Pull Requests → New Pull Request**:
 - All actions logged to audit_log
 
 ## Task
-Closes D-18 — feature/deploy-gate
+Closes D-18 — feature/D-18-deploy-gate
 
 ## Testing
 - [ ] All 4 gate branches tested

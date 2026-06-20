@@ -147,7 +147,7 @@ Next.js dashboard confirmed at http://localhost:3000
 ### Branch
 
 ```
-feature/query-rewriter-agent
+feature/E-7-query-rewriter-agent
 ```
 
 ### Objective
@@ -197,7 +197,7 @@ async def query_rewriter_node(state: GraphState) -> GraphState:
 ### Branch
 
 ```
-feature/mlflow-telemetry
+feature/E-3-mlflow-telemetry
 ```
 
 ### Objective
@@ -235,7 +235,7 @@ mlflow.log_metrics({
 ### Branch
 
 ```
-feature/improver-agent
+feature/E-2-improver-agent
 ```
 
 ### Objective
@@ -399,9 +399,9 @@ uv run mypy app
 ### Branch Rules
 
 ```
-✅ feature/query-rewriter-agent → development
-✅ feature/mlflow-telemetry     → development
-✅ feature/improver-agent       → development
+✅ feature/E-7-query-rewriter-agent → development
+✅ feature/E-3-mlflow-telemetry     → development
+✅ feature/E-2-improver-agent       → development
 
 ❌ Never PR to main
 ❌ Never PR to staging
@@ -477,7 +477,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ```bash
 git checkout development
 git pull origin development
-git checkout -b feature/query-rewriter-agent
+git checkout -b feature/E-7-query-rewriter-agent
 ```
 
 ### Step 2 — Commit
@@ -499,12 +499,12 @@ git commit -m "feat(agent): E-7 Query Rewriter agent node
 
 ```bash
 cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
-git push origin feature/query-rewriter-agent
+git push origin feature/E-7-query-rewriter-agent
 ```
 
 ### Step 4 — Open PR
 
-**Base**: `development` | **Compare**: `feature/query-rewriter-agent`
+**Base**: `development` | **Compare**: `feature/E-7-query-rewriter-agent`
 
 **Title**: `feat(agent): E-7 Query Rewriter agent node`
 
@@ -516,7 +516,7 @@ git push origin feature/query-rewriter-agent
 - x_trace_id propagated, execution_trace updated (Rule 86)
 
 ## Task
-Closes E-7 — feature/query-rewriter-agent
+Closes E-7 — feature/E-7-query-rewriter-agent
 
 ## Testing
 - [ ] Unit test: rewritten_query differs from raw_query
@@ -552,7 +552,7 @@ Update TASK_TRACKER.md E-7 → DONE.
 
 ```bash
 git checkout development && git pull origin development
-git checkout -b feature/mlflow-telemetry
+git checkout -b feature/E-3-mlflow-telemetry
 ```
 
 ### Step 2 — Commit
@@ -576,7 +576,7 @@ git commit -m "feat(observability): E-3 MLflow telemetry integration (Rule 86)
 ### Step 3 — Push and PR
 
 ```bash
-git push origin feature/mlflow-telemetry
+git push origin feature/E-3-mlflow-telemetry
 ```
 
 **Title**: `feat(observability): E-3 MLflow telemetry integration`
@@ -589,7 +589,7 @@ git push origin feature/mlflow-telemetry
 - MLFLOW_TRACKING_URI from env var
 
 ## Task
-Closes E-3 — feature/mlflow-telemetry
+Closes E-3 — feature/E-3-mlflow-telemetry
 
 ## Testing
 - [ ] MLflow run contains 5 required metrics
@@ -610,7 +610,7 @@ Closes E-3 — feature/mlflow-telemetry
 
 ```bash
 git checkout development && git pull origin development
-git checkout -b feature/improver-agent
+git checkout -b feature/E-2-improver-agent
 ```
 
 ### Step 2 — Commit
@@ -632,7 +632,7 @@ git commit -m "feat(agent): E-2 Improver agent with cost+token guardrails
 ### Step 3 — Push and PR
 
 ```bash
-git push origin feature/improver-agent
+git push origin feature/E-2-improver-agent
 ```
 
 **Title**: `feat(agent): E-2 Improver agent with cost+token guardrails`
@@ -646,7 +646,7 @@ git push origin feature/improver-agent
 - Budget from env vars
 
 ## Task
-Closes E-2 — feature/improver-agent
+Closes E-2 — feature/E-2-improver-agent
 
 ## Testing
 - [ ] CostGuardrail.check() called — verified in test

@@ -65,7 +65,7 @@ D-7 is the HIGHEST PRIORITY task on the board.
 It blocks: D-8, D-9, E-1, E-2 and every agent team.
 
 Start immediately.
-Branch: feature/langgraph-runtime
+Branch: feature/D-7-langgraph-runtime
 ```
 
 ### Read These Files First
@@ -135,7 +135,7 @@ _route_after_observer() routing function
 ### Branch
 
 ```
-feature/langgraph-runtime
+feature/D-7-langgraph-runtime
 ```
 
 ### Objective
@@ -245,7 +245,7 @@ def build_autorag_graph():
 ### Branch
 
 ```
-feature/graph-checkpointing
+feature/D-8-graph-checkpointing
 ```
 
 ### Objective
@@ -292,7 +292,7 @@ config = {
 ### Branch
 
 ```
-feature/retry-routing
+feature/D-9-retry-routing
 ```
 
 ### Objective
@@ -473,9 +473,9 @@ Expected: `Success: no issues found`
 ### Branch Rules
 
 ```
-✅ feature/langgraph-runtime   → development
-✅ feature/graph-checkpointing → development
-✅ feature/retry-routing       → development
+✅ feature/D-7-langgraph-runtime   → development
+✅ feature/D-8-graph-checkpointing → development
+✅ feature/D-9-retry-routing       → development
 
 ❌ Never PR to main
 ❌ Never PR to staging
@@ -552,7 +552,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ```bash
 git checkout development
 git pull origin development
-git checkout -b feature/langgraph-runtime
+git checkout -b feature/D-7-langgraph-runtime
 ```
 
 ### Step 2 — Work and commit incrementally
@@ -571,12 +571,12 @@ git commit -m "feat(orchestration): D-7 LangGraph runtime + GraphState schema
 ### Step 3 — Push and open PR
 
 ```bash
-git push origin feature/langgraph-runtime
+git push origin feature/D-7-langgraph-runtime
 ```
 
 Go to **GitHub → Pull Requests → New Pull Request**:
 - **Base**: `development` ← **never `main` or `staging`**
-- **Compare**: `feature/langgraph-runtime`
+- **Compare**: `feature/D-7-langgraph-runtime`
 
 ### Step 4 — PR title and body
 
@@ -591,7 +591,7 @@ Go to **GitHub → Pull Requests → New Pull Request**:
 - initial_state() factory for test scaffolding
 
 ## Task
-Closes D-7 — feature/langgraph-runtime
+Closes D-7 — feature/D-7-langgraph-runtime
 
 ## Testing
 - [ ] Graph initialises without ImportError
@@ -629,7 +629,7 @@ Update `.claude/TASK_TRACKER.md` → D-7 status to `DONE`.
 
 ```bash
 git checkout development && git pull origin development
-git checkout -b feature/graph-checkpointing
+git checkout -b feature/D-8-graph-checkpointing
 ```
 
 ### Step 2 — Commit
@@ -647,7 +647,7 @@ git commit -m "feat(orchestration): D-8 PostgreSQL graph checkpointing
 ### Step 3 — Push and open PR
 
 ```bash
-git push origin feature/graph-checkpointing
+git push origin feature/D-8-graph-checkpointing
 ```
 
 **Title**: `feat(orchestration): D-8 PostgreSQL graph checkpointing`
@@ -660,7 +660,7 @@ git push origin feature/graph-checkpointing
 - x_trace_id preserved across checkpoint save/restore
 
 ## Task
-Closes D-8 — feature/graph-checkpointing
+Closes D-8 — feature/D-8-graph-checkpointing
 
 ## Testing
 - [ ] Checkpoint row in Supabase `checkpoints` table after each node
@@ -681,7 +681,7 @@ Closes D-8 — feature/graph-checkpointing
 
 ```bash
 git checkout development && git pull origin development
-git checkout -b feature/retry-routing
+git checkout -b feature/D-9-retry-routing
 ```
 
 ### Step 2 — Commit
@@ -700,7 +700,7 @@ git commit -m "feat(orchestration): D-9 Explicit retry graph edges
 ### Step 3 — Push and open PR
 
 ```bash
-git push origin feature/retry-routing
+git push origin feature/D-9-retry-routing
 ```
 
 **Title**: `feat(orchestration): D-9 Explicit retry graph edges`
@@ -748,7 +748,7 @@ uv run mypy app
 | ✅ DO | ❌ NEVER |
 |---|---|
 | PR → `development` | PR → `main` |
-| Branch: `feature/langgraph-runtime` | PR → `staging` |
+| Branch: `feature/D-7-langgraph-runtime` | PR → `staging` |
 | One task per branch | Inline retry loops inside nodes |
 
 ### 🏁 One-Line Final Gate

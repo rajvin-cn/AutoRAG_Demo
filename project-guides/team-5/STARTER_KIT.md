@@ -128,7 +128,7 @@ Builder node — embedding → vector upsert
 ### Branch
 
 ```
-feature/backend-core-schema
+feature/D-3-backend-core-schema
 ```
 
 ### Objective
@@ -172,7 +172,7 @@ experiment_runs   deployments       audit_log
 ### Branch
 
 ```
-feature/ingest-document-parser
+feature/D-5-ingest-document-parser
 ```
 
 > **COORDINATE WITH TEAM 7 FIRST** — Team 7 (Santosh Kumar Biswal) owns the parser side of this branch.
@@ -223,7 +223,7 @@ class StorageService:
 ### Branch
 
 ```
-feature/gemini-embeddings
+feature/D-12-gemini-embeddings
 ```
 
 ### Objective
@@ -386,9 +386,9 @@ uv run mypy app
 ### Branch Rules
 
 ```
-✅ feature/backend-core-schema    → development
-✅ feature/ingest-document-parser → development
-✅ feature/gemini-embeddings      → development
+✅ feature/D-3-backend-core-schema    → development
+✅ feature/D-5-ingest-document-parser → development
+✅ feature/D-12-gemini-embeddings      → development
 
 ❌ Never PR to main
 ❌ Never PR to staging
@@ -462,7 +462,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ```bash
 git checkout development
 git pull origin development
-git checkout -b feature/backend-core-schema
+git checkout -b feature/D-3-backend-core-schema
 ```
 
 ### Step 2 — Commit incrementally
@@ -487,12 +487,12 @@ git commit -m "feat(db): D-3 SQLAlchemy async models for all 9 tables
 
 ```bash
 cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
-git push origin feature/backend-core-schema
+git push origin feature/D-3-backend-core-schema
 ```
 
 ### Step 4 — Open PR
 
-**Base**: `development` | **Compare**: `feature/backend-core-schema`
+**Base**: `development` | **Compare**: `feature/D-3-backend-core-schema`
 
 **Title**: `feat(db): D-3 SQLAlchemy async models for all 9 tables`
 
@@ -504,7 +504,7 @@ git push origin feature/backend-core-schema
 - AsyncSession factory in app/core/database.py
 
 ## Task
-Closes D-3 — feature/backend-core-schema
+Closes D-3 — feature/D-3-backend-core-schema
 
 ## Testing
 - [ ] Unit test: model creation succeeds
@@ -538,14 +538,14 @@ Update TASK_TRACKER.md D-3 → DONE. Notify Teams 2, 4, 6, 7, 8, 10 — models a
 ## D-5 — Supabase Storage (shared with Team 7)
 
 > **BEFORE BRANCHING**: Message Santosh Kumar Biswal (Team 7 lead). Agree on `ParsedPage` interface.
-> Both teams push to the same branch: `feature/ingest-document-parser`.
+> Both teams push to the same branch: `feature/D-5-ingest-document-parser`.
 
 ### Step 1 — Coordinate FIRST, then branch
 
 ```bash
 # Only after Team 7 confirms interface agreement:
 git checkout development && git pull origin development
-git checkout -b feature/ingest-document-parser
+git checkout -b feature/D-5-ingest-document-parser
 ```
 
 ### Step 2 — Commit Team 5 work
@@ -568,7 +568,7 @@ Co-authored-by: Santosh Kumar Biswal <santosh@team7>"
 
 ```bash
 cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
-git push origin feature/ingest-document-parser
+git push origin feature/D-5-ingest-document-parser
 ```
 
 **Title**: `feat(ingestion): D-5 Document parser + Supabase Storage`
@@ -578,7 +578,7 @@ git push origin feature/ingest-document-parser
 ## Summary
 - Team 5: StorageService upload + signed URL (storage_service.py)
 - Team 7: DocumentParser PDF/DOCX/TXT (document_parser.py)
-- Shared branch: feature/ingest-document-parser
+- Shared branch: feature/D-5-ingest-document-parser
 
 ## Task
 Closes D-5 — Teams 5 + 7 joint PR
@@ -604,7 +604,7 @@ Closes D-5 — Teams 5 + 7 joint PR
 
 ```bash
 git checkout development && git pull origin development
-git checkout -b feature/gemini-embeddings
+git checkout -b feature/D-12-gemini-embeddings
 ```
 
 ### Step 2 — Commit
@@ -629,7 +629,7 @@ git commit -m "feat(embeddings): D-12 Gemini Embedding 2 batch service (768-dim)
 
 ```bash
 cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
-git push origin feature/gemini-embeddings
+git push origin feature/D-12-gemini-embeddings
 ```
 
 **Title**: `feat(embeddings): D-12 Gemini Embedding 2 batch service (768-dim)`
@@ -643,7 +643,7 @@ git push origin feature/gemini-embeddings
 - Builder node integrated
 
 ## Task
-Closes D-12 — feature/gemini-embeddings
+Closes D-12 — feature/D-12-gemini-embeddings
 
 ## Testing
 - [ ] Unit test: len(vector) == 768

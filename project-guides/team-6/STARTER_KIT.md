@@ -197,7 +197,7 @@ organization_id  ← MANDATORY (multi-tenant scoping)
 ### Branch
 
 ```
-feature/chunking-adapters
+feature/D-11-chunking-adapters
 ```
 
 > **COORDINATE WITH TEAM 8** — Team 8 (D-11) adds LateChunker to this same branch.
@@ -255,7 +255,7 @@ class BaseChunker(ABC):
 ### Branch
 
 ```
-feature/hybrid-search
+feature/D-13-hybrid-search
 ```
 
 ### Objective
@@ -420,8 +420,8 @@ uv run mypy app
 
 ```
 ✅ feature/vector-client     → development
-✅ feature/chunking-adapters → development
-✅ feature/hybrid-search     → development
+✅ feature/D-11-chunking-adapters → development
+✅ feature/D-13-hybrid-search     → development
 
 ❌ Never PR to main
 ❌ Never PR to staging
@@ -578,7 +578,7 @@ Update TASK_TRACKER.md D-10 → DONE. Notify Team 5 (D-12 can now call upsert_ch
 
 ```bash
 git checkout development && git pull origin development
-git checkout -b feature/chunking-adapters
+git checkout -b feature/D-11-chunking-adapters
 ```
 
 ### Step 2 — Implement and commit Team 6 work
@@ -601,16 +601,16 @@ git commit -m "feat(chunking): D-11 BaseChunker + Semantic + Hierarchical adapte
 
 ```bash
 # Check Team 8 has pushed their LateChunker
-git log --oneline origin/feature/chunking-adapters
+git log --oneline origin/feature/D-11-chunking-adapters
 # Should show Team 8's LateChunker commit
-git pull origin feature/chunking-adapters
+git pull origin feature/D-11-chunking-adapters
 ```
 
 ### Step 4 — Push and PR (after Team 8 commits confirmed)
 
 ```bash
 cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
-git push origin feature/chunking-adapters
+git push origin feature/D-11-chunking-adapters
 ```
 
 **Title**: `feat(chunking): D-11 BaseChunker + Semantic + Hierarchical + Late`
@@ -648,7 +648,7 @@ Closes D-11 — Teams 6 + 8 joint PR
 
 ```bash
 git checkout development && git pull origin development
-git checkout -b feature/hybrid-search
+git checkout -b feature/D-13-hybrid-search
 ```
 
 ### Step 2 — Commit
@@ -671,7 +671,7 @@ git commit -m "feat(retrieval): D-13 Hybrid search (Dense + BM25 + RRF k=60)
 
 ```bash
 cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
-git push origin feature/hybrid-search
+git push origin feature/D-13-hybrid-search
 ```
 
 **Title**: `feat(retrieval): D-13 Hybrid search (Dense + BM25 + RRF k=60)`
@@ -685,7 +685,7 @@ git push origin feature/hybrid-search
 - retrieved_chunks written to GraphState
 
 ## Task
-Closes D-13 — feature/hybrid-search
+Closes D-13 — feature/D-13-hybrid-search
 
 ## Testing
 - [ ] Integration: 3-doc collection → hybrid returns best match

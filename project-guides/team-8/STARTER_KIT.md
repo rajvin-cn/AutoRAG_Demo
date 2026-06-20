@@ -61,7 +61,7 @@ Phase F  ⏳ Future
 
 ```
 D-11 LateChunker runs in parallel with Team 6's chunkers.
-Branch: feature/chunking-adapters (shared with Team 6)
+Branch: feature/D-11-chunking-adapters (shared with Team 6)
 Coordinate with Sohail Sheikh BEFORE starting.
 
 D-14 Cohere Rerank depends on D-13 (Team 6 Hybrid Search).
@@ -131,7 +131,7 @@ Compressor node integration
 ### Branch
 
 ```
-feature/chunking-adapters
+feature/D-11-chunking-adapters
 ```
 
 **(shared with Team 6 — coordinate with Sohail Sheikh before merging)**
@@ -188,7 +188,7 @@ class LateChunker(BaseChunker):
 ### Branch
 
 ```
-feature/cohere-reranker
+feature/D-14-cohere-reranker
 ```
 
 ### Objective
@@ -372,8 +372,8 @@ uv run mypy app
 ### Branch Rules
 
 ```
-✅ feature/chunking-adapters → development (coordinate with Team 6)
-✅ feature/cohere-reranker   → development
+✅ feature/D-11-chunking-adapters → development (coordinate with Team 6)
+✅ feature/D-14-cohere-reranker   → development
 
 ❌ Never PR to main
 ❌ Never PR to staging
@@ -451,8 +451,8 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 
 # Pull their latest work before adding yours
 git checkout development && git pull origin development
-git checkout feature/chunking-adapters
-git pull origin feature/chunking-adapters
+git checkout feature/D-11-chunking-adapters
+git pull origin feature/D-11-chunking-adapters
 ```
 
 ### Step 2 — Add LateChunker and commit
@@ -472,7 +472,7 @@ git commit -m "feat(chunking): D-11 LateChunker implementation
 ### Step 3 — Push
 
 ```bash
-git push origin feature/chunking-adapters
+git push origin feature/D-11-chunking-adapters
 ```
 
 > **Note:** Team 6 creates the PR since they own the branch. You push your commits to the shared branch and they include your changes in their merge.
@@ -505,7 +505,7 @@ Update `.claude/TASK_TRACKER.md` → D-11 to `DONE`.
 
 ```bash
 git checkout development && git pull origin development
-git checkout -b feature/cohere-reranker
+git checkout -b feature/D-14-cohere-reranker
 ```
 
 ### Step 2 — Install dependencies and commit
@@ -532,12 +532,12 @@ git commit -m "feat(retrieval): D-14 Cohere Rerank v3 + BGE fallback
 ### Step 3 — Push and open PR
 
 ```bash
-git push origin feature/cohere-reranker
+git push origin feature/D-14-cohere-reranker
 ```
 
 Go to **GitHub → Pull Requests → New Pull Request**:
 - **Base**: `development` ← **never `main` or `staging`**
-- **Compare**: `feature/cohere-reranker`
+- **Compare**: `feature/D-14-cohere-reranker`
 
 ### Step 4 — PR title and body
 
@@ -552,7 +552,7 @@ Go to **GitHub → Pull Requests → New Pull Request**:
 - Logs provider used per call for observability
 
 ## Task
-Closes D-14 — feature/cohere-reranker
+Closes D-14 — feature/D-14-cohere-reranker
 Depends on: D-13 (Team 6 Hybrid Search) — must be merged first
 
 ## Testing
