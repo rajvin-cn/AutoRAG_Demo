@@ -3,6 +3,7 @@ Input Validators — AutoRAG v3.0
 Schema-level and content-level validation at the FastAPI route boundary.
 Called before any PII masking or LangGraph dispatch.
 """
+
 from __future__ import annotations
 
 from pydantic import BaseModel, Field, field_validator

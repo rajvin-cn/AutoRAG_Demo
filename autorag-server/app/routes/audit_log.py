@@ -1,4 +1,5 @@
 """GET /api/v1/audit-log — Fetch immutable audit events."""
+
 from fastapi import APIRouter, Depends
 
 from app.core.dependencies import get_organization_id, get_trace_id

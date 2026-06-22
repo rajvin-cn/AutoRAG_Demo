@@ -1,4 +1,5 @@
 """POST /api/v1/rollback — Revert to prior ECS task ARN."""
+
 from fastapi import APIRouter, Depends
 
 from app.core.dependencies import get_trace_id

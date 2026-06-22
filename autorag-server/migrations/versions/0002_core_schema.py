@@ -22,6 +22,7 @@ All tables:
   - deleted_at TIMESTAMPTZ nullable (soft-delete, NULL = active)
   - updated_at TIMESTAMPTZ where applicable
 """
+
 from __future__ import annotations
 
 import sqlalchemy as sa
@@ -67,7 +68,10 @@ def upgrade() -> None:
         sa.Column("email", sa.String(255), nullable=False),
         sa.Column("full_name", sa.String(255), nullable=True),
         sa.Column(
-            "role", sa.String(50), nullable=False, server_default="viewer"
+            "role",
+            sa.String(50),
+            nullable=False,
+            server_default="viewer",
             # values: admin | viewer
         ),
         sa.Column("hashed_password", sa.String(255), nullable=True),
@@ -183,8 +187,14 @@ def upgrade() -> None:
             server_default=sa.text("NOW()"),
         ),
         # Immutable after creation — no updated_at, no deleted_at
-        sa.UniqueConstraint("pipeline_id", "version_number", name="uq_pipeline_versions_pipeline_version"),
-        sa.UniqueConstraint("vector_table_name", name="uq_pipeline_versions_vector_table"),
+        sa.UniqueConstraint(
+            "pipeline_id",
+            "version_number",
+            name="uq_pipeline_versions_pipeline_version",
+        ),
+        sa.UniqueConstraint(
+            "vector_table_name", name="uq_pipeline_versions_vector_table"
+        ),
     )
 
     # ── 5. evaluation_runs ───────────────────────────────────────────────────
@@ -213,7 +223,9 @@ def upgrade() -> None:
         sa.Column("latency_p95_ms", sa.Integer(), nullable=True),
         sa.Column("cost_usd", sa.Numeric(10, 6), nullable=True),
         # RAGAS + Adversarial
-        sa.Column("adversarial_passed", sa.Boolean(), nullable=False, server_default="false"),
+        sa.Column(
+            "adversarial_passed", sa.Boolean(), nullable=False, server_default="false"
+        ),
         sa.Column("ragas_metrics", JSONB, nullable=True),
         sa.Column("failure_taxonomy", JSONB, nullable=True),
         sa.Column(

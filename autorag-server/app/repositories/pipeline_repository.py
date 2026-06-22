@@ -12,14 +12,15 @@ Pattern:
 Team 3 owns this file.
 Spec: .claude/specs/database.md § pipelines table
 """
+
 from __future__ import annotations
 
 import uuid
 from collections.abc import Sequence
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, cast
 
-from sqlalchemy import select, update
+from sqlalchemy import CursorResult, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.pipeline import Pipeline
@@ -37,7 +38,13 @@ class PipelineRepository:
 
     # ── Write operations ──────────────────────────────────────────────────────
 
-    async def create(self, *, organization_id: uuid.UUID, name: str, **kwargs: Any) -> Pipeline:  # noqa: ANN401
+    async def create(
+        self,
+        *,
+        organization_id: uuid.UUID,
+        name: str,
+        **kwargs: Any,  # noqa: ANN401
+    ) -> Pipeline:
         """Insert a new pipeline row and return the ORM instance.
 
         Args:
@@ -84,7 +91,7 @@ class PipelineRepository:
             )
             .values(status=status, updated_at=datetime.now(UTC))
         )
-        result = await self._session.execute(stmt)
+        result = cast("CursorResult[Any]", await self._session.execute(stmt))
         if result.rowcount == 0:
             raise ValueError(
                 f"Pipeline {pipeline_id} not found in org {organization_id} or already deleted."
@@ -136,7 +143,7 @@ class PipelineRepository:
             )
             .values(deleted_at=datetime.now(UTC))
         )
-        result = await self._session.execute(stmt)
+        result = cast("CursorResult[Any]", await self._session.execute(stmt))
         if result.rowcount == 0:
             raise ValueError(f"Pipeline {pipeline_id} not found or already deleted.")
 

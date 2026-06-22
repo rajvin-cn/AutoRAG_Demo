@@ -1,4 +1,5 @@
 """ORM model — experiment_runs table (Improver Agent variants + MLflow tracking)."""
+
 from __future__ import annotations
 
 import uuid
@@ -16,7 +17,9 @@ class ExperimentRun(Base):
     __table_args__ = (
         Index("ix_experiment_runs_pipeline_id", "pipeline_id"),
         Index("ix_experiment_runs_organization_id", "organization_id"),
-        Index("ix_experiment_runs_parent_evaluation_run_id", "parent_evaluation_run_id"),
+        Index(
+            "ix_experiment_runs_parent_evaluation_run_id", "parent_evaluation_run_id"
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
@@ -45,7 +48,9 @@ class ExperimentRun(Base):
     # score_delta = this_score - parent_score (positive = improvement)
 
     status: Mapped[str] = mapped_column(
-        String(50), nullable=False, server_default="pending"
+        String(50),
+        nullable=False,
+        server_default="pending",
         # values: pending | running | completed | failed
     )
 

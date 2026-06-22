@@ -49,26 +49,26 @@ class GraphState(TypedDict, total=False):
     # Schema Metadata
     # ─────────────────────────────────────────────────────────────
 
-    state_version: str                  # e.g. "v1"
+    state_version: str  # e.g. "v1"
 
     # ─────────────────────────────────────────────────────────────
     # Identity & Tracing  [API boundary — read-only for all nodes]
     # ─────────────────────────────────────────────────────────────
 
-    run_id: str                         # UUID v7 — unique per pipeline run
-    pipeline_id: str                    # UUID v7 — which pipeline config
-    pipeline_version: str               # e.g. "v1.3"
+    run_id: str  # UUID v7 — unique per pipeline run
+    pipeline_id: str  # UUID v7 — which pipeline config
+    pipeline_version: str  # e.g. "v1.3"
 
-    organization_id: str                # UUID v7 — multi-tenant scoping
+    organization_id: str  # UUID v7 — multi-tenant scoping
 
-    x_trace_id: str                     # propagated FastAPI X-Trace-ID header
+    x_trace_id: str  # propagated FastAPI X-Trace-ID header
 
     # ─────────────────────────────────────────────────────────────
     # Checkpoint Metadata
     # ─────────────────────────────────────────────────────────────
 
-    checkpoint_id: str                  # checkpoint identifier
-    checkpoint_timestamp: str           # ISO 8601 UTC timestamp
+    checkpoint_id: str  # checkpoint identifier
+    checkpoint_timestamp: str  # ISO 8601 UTC timestamp
 
     # ─────────────────────────────────────────────────────────────
     # Execution Trace  [appended by EVERY node — Rule 5]
@@ -90,10 +90,10 @@ class GraphState(TypedDict, total=False):
     # Input  [Agent 2 — Query Rewriter]
     # ─────────────────────────────────────────────────────────────
 
-    raw_query: str                      # original user query (PII-masked before insertion)
-    rewritten_query: str                # improved query from Query Rewriter
+    raw_query: str  # original user query (PII-masked before insertion)
+    rewritten_query: str  # improved query from Query Rewriter
 
-    query_embedding: list[float]        # embedding vector (768-dim, gemini-embedding-2)
+    query_embedding: list[float]  # embedding vector (768-dim, gemini-embedding-2)
 
     # ─────────────────────────────────────────────────────────────
     # Retrieval  [Agent 3 — Builder — 4-stage retrieval stack]
@@ -101,7 +101,7 @@ class GraphState(TypedDict, total=False):
 
     retrieved_chunks: list[dict[str, Any]]  # top-k ranked chunks with scores
 
-    hyde_document: str                  # hypothetical document (HyDE stage)
+    hyde_document: str  # hypothetical document (HyDE stage)
 
     retrieval_strategy: Literal[
         "dense",
@@ -114,15 +114,15 @@ class GraphState(TypedDict, total=False):
     # Context Compression  [Agent 4 — Compressor]
     # ─────────────────────────────────────────────────────────────
 
-    compressed_context: str             # token-budget-trimmed context string
+    compressed_context: str  # token-budget-trimmed context string
 
-    token_count: int                    # total tokens in compressed context
+    token_count: int  # total tokens in compressed context
 
     # ─────────────────────────────────────────────────────────────
     # Generation
     # ─────────────────────────────────────────────────────────────
 
-    generated_answer: str               # LLM-generated answer
+    generated_answer: str  # LLM-generated answer
 
     llm_provider_used: Literal[
         "gemini-flash-3.5",
@@ -134,25 +134,25 @@ class GraphState(TypedDict, total=False):
     # Evaluation  [Agent 5 — Evaluator — 3-layer stack]
     # ─────────────────────────────────────────────────────────────
 
-    unified_score: float                # 0.0–1.0 composite score
-                                        # formula: 0.25R + 0.35Q + 0.25F - 0.10L - 0.05C
+    unified_score: float  # 0.0–1.0 composite score
+    # formula: 0.25R + 0.35Q + 0.25F - 0.10L - 0.05C
 
-    ragas_metrics: dict[str, float]     # full RAGAS metric breakdown
+    ragas_metrics: dict[str, float]  # full RAGAS metric breakdown
 
-    faithfulness: float                 # RAGAS faithfulness — < 0.5 = hard block
-                                        # Non-bypassable. See: evaluator-standards.md Rule 6
+    faithfulness: float  # RAGAS faithfulness — < 0.5 = hard block
+    # Non-bypassable. See: evaluator-standards.md Rule 6
 
-    adversarial_pass_rate: float        # 1.0 = all 10 adversarial Q&A passed
+    adversarial_pass_rate: float  # 1.0 = all 10 adversarial Q&A passed
 
-    latency_p95_ms: int                 # p95 query latency in milliseconds
+    latency_p95_ms: int  # p95 query latency in milliseconds
 
-    cost_per_query_usd: float           # estimated cost per query (USD)
+    cost_per_query_usd: float  # estimated cost per query (USD)
 
     # ─────────────────────────────────────────────────────────────
     # Observation  [Agent 6 — Observer]
     # ─────────────────────────────────────────────────────────────
 
-    error_rate: float                   # rolling error rate (> 1% triggers rollback)
+    error_rate: float  # rolling error rate (> 1% triggers rollback)
 
     quality_trend: Literal[
         "improving",
@@ -160,42 +160,42 @@ class GraphState(TypedDict, total=False):
         "degrading",
     ]
 
-    alert_triggered: bool               # True if any alert threshold breached
+    alert_triggered: bool  # True if any alert threshold breached
 
     # ─────────────────────────────────────────────────────────────
     # Diagnosis  [Agent 7 — Diagnoser]
     # ─────────────────────────────────────────────────────────────
 
     failure_type: Literal[
-        "F-01",   # Retrieval Miss — low recall
-        "F-02",   # Context Overflow — truncated context
-        "F-03",   # Hallucination — low faithfulness
-        "F-04",   # Answer Incompleteness — low quality
-        "F-05",   # Latency Spike — p95 > 3s
+        "F-01",  # Retrieval Miss — low recall
+        "F-02",  # Context Overflow — truncated context
+        "F-03",  # Hallucination — low faithfulness
+        "F-04",  # Answer Incompleteness — low quality
+        "F-05",  # Latency Spike — p95 > 3s
     ]
 
-    confidence: float                   # Diagnoser confidence in failure_type
+    confidence: float  # Diagnoser confidence in failure_type
 
-    remediation_hint: str               # Suggested fix for the Improver
+    remediation_hint: str  # Suggested fix for the Improver
 
-    root_cause_analysis: str            # Human-readable explanation
+    root_cause_analysis: str  # Human-readable explanation
 
     # ─────────────────────────────────────────────────────────────
     # Improvement  [Agent 8 — Improver]
     # ─────────────────────────────────────────────────────────────
 
-    variant_config: dict[str, Any]      # improved hyperparameter config delta
+    variant_config: dict[str, Any]  # improved hyperparameter config delta
 
-    variant_id: str                     # UUID v7 for the new pipeline variant
+    variant_id: str  # UUID v7 for the new pipeline variant
 
     # ─────────────────────────────────────────────────────────────
     # Deployment  [Agent 9 — Deployer]
     # ─────────────────────────────────────────────────────────────
 
-    ecr_image_uri: str                  # immutable SHA-tagged ECR image URI
+    ecr_image_uri: str  # immutable SHA-tagged ECR image URI
 
-    blue_task_arn: str                  # currently live ECS task ARN
-    green_task_arn: str                 # new ECS task ARN being promoted
+    blue_task_arn: str  # currently live ECS task ARN
+    green_task_arn: str  # new ECS task ARN being promoted
 
     deploy_status: Literal[
         "success",
@@ -203,32 +203,35 @@ class GraphState(TypedDict, total=False):
         "failed",
     ]
 
-    active_task_arn: str                # ARN of the currently serving task
+    active_task_arn: str  # ARN of the currently serving task
 
-    rollback_reason: str | None         # Populated if deploy_status == "rolled_back"
+    rollback_reason: str | None  # Populated if deploy_status == "rolled_back"
 
     # ─────────────────────────────────────────────────────────────
     # Human-in-the-Loop Gate
     # ─────────────────────────────────────────────────────────────
 
-    approval_required: bool             # True when 0.70 <= score < 0.85
+    approval_required: bool  # True when 0.70 <= score < 0.85
 
-    approval_token: str | None          # Signed approval token from HITL reviewer
+    approval_token: str | None  # Signed approval token from HITL reviewer
 
     # ─────────────────────────────────────────────────────────────
     # Safety & Guardrails  [blocks propagate across all nodes]
     # ─────────────────────────────────────────────────────────────
 
-    guardrail_blocked: bool             # If True — STOP. No output delivered.
-                                        # See: ai-guardrails.md Rule 1
+    guardrail_blocked: bool  # If True — STOP. No output delivered.
+    # See: ai-guardrails.md Rule 1
 
-    guardrail_block_reason: Literal[
-        "prompt_injection",
-        "hallucination",
-        "unsafe_output",
-        "policy_violation",
-        "pii_detected",
-    ] | None
+    guardrail_block_reason: (
+        Literal[
+            "prompt_injection",
+            "hallucination",
+            "unsafe_output",
+            "policy_violation",
+            "pii_detected",
+        ]
+        | None
+    )
 
 
 def initial_state(

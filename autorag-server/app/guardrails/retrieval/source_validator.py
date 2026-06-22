@@ -3,6 +3,7 @@ Source Validator — AutoRAG v3.0
 Validates that retrieved chunk source URIs belong to the correct pipeline's allowed sources.
 Prevents cross-pipeline data leakage and unauthorized document access.
 """
+
 from __future__ import annotations
 
 import logging
@@ -38,7 +39,11 @@ async def validate_sources(
             invalid.append(source)
             logger.warning(
                 "Chunk source URI failed validation",
-                extra={"trace_id": trace_id, "source_uri": source, "pipeline_id": pipeline_id},
+                extra={
+                    "trace_id": trace_id,
+                    "source_uri": source,
+                    "pipeline_id": pipeline_id,
+                },
             )
 
     return SourceValidationResult(valid=len(invalid) == 0, invalid_sources=invalid)

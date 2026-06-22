@@ -1,8 +1,7 @@
 """Central API router aggregation."""
 
-from typing import Any
-
 from fastapi import APIRouter, Depends
+from fastapi.responses import JSONResponse
 
 from app.core.dependencies import get_trace_id
 from app.routes import (
@@ -25,15 +24,14 @@ api_router = APIRouter()
 # /api/v1/health — deep health with dependency probes
 # ─────────────────────────────────────────────────────────────
 
+
 @api_router.get("/health", tags=["Operational"], summary="Deep health check")
-async def api_health(trace_id: str = Depends(get_trace_id)) -> dict[str, Any]:
+async def api_health(trace_id: str = Depends(get_trace_id)) -> JSONResponse:
     """
     Deep health check — probes DB and Redis connectivity.
     Returns 200 when all critical dependencies are reachable.
     Returns 503 when any dependency is unavailable.
     """
-
-    from fastapi.responses import JSONResponse
 
     from app.core.config import settings
 
@@ -42,6 +40,7 @@ async def api_health(trace_id: str = Depends(get_trace_id)) -> dict[str, Any]:
     # DB probe
     try:
         from app.db.session import async_session_factory
+
         async with async_session_factory() as session:
             await session.execute(__import__("sqlalchemy").text("SELECT 1"))
         checks["database"] = "ok"
@@ -51,9 +50,10 @@ async def api_health(trace_id: str = Depends(get_trace_id)) -> dict[str, Any]:
     # Redis probe
     try:
         import redis.asyncio as aioredis
+
         r = aioredis.from_url(settings.redis_url, socket_connect_timeout=2)
         await r.ping()
-        await r.aclose()
+        await r.aclose()  # type: ignore[attr-defined]  # aclose() missing from types-redis 4.6 stub
         checks["redis"] = "ok"
     except Exception:
         checks["redis"] = "unreachable"
@@ -73,6 +73,7 @@ async def api_health(trace_id: str = Depends(get_trace_id)) -> dict[str, Any]:
         "request_id": trace_id,
     }
     return JSONResponse(content=body, status_code=status_code)
+
 
 # ─────────────────────────────────────────────────────────────
 # Core Platform Routes

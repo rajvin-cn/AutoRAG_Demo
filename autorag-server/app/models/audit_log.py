@@ -11,6 +11,7 @@ Approved event_types (12 — do not add without architect approval):
   rollback_triggered, hitl_approved, hitl_rejected,
   cost_limit_exceeded
 """
+
 from __future__ import annotations
 
 import uuid
@@ -23,20 +24,22 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.models.base import Base, uuid7
 
 # 12 approved event types — do not add without architect approval.
-APPROVED_EVENT_TYPES: frozenset[str] = frozenset({
-    "pipeline_created",
-    "pipeline_updated",
-    "ingest_started",
-    "ingest_completed",
-    "eval_started",
-    "eval_completed",
-    "deploy_started",
-    "deploy_completed",
-    "rollback_triggered",
-    "hitl_approved",
-    "hitl_rejected",
-    "cost_limit_exceeded",  # Rule 86 — CostGuardrail budget breach
-})
+APPROVED_EVENT_TYPES: frozenset[str] = frozenset(
+    {
+        "pipeline_created",
+        "pipeline_updated",
+        "ingest_started",
+        "ingest_completed",
+        "eval_started",
+        "eval_completed",
+        "deploy_started",
+        "deploy_completed",
+        "rollback_triggered",
+        "hitl_approved",
+        "hitl_rejected",
+        "cost_limit_exceeded",  # Rule 86 — CostGuardrail budget breach
+    }
+)
 
 
 class AuditLog(Base):

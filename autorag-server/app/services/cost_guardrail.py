@@ -9,6 +9,7 @@ Rule 86 enforcement:
 Guardrail chain order (MUST be respected by callers):
   TokenGuardrail.check() → CostGuardrail.check() → LLMService.call()
 """
+
 from __future__ import annotations
 
 import logging
