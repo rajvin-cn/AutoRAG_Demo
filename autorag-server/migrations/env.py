@@ -33,6 +33,7 @@ target_metadata = Base.metadata
 # Offline Migrations
 # ─────────────────────────────────────────────────────────────
 
+
 def run_migrations_offline() -> None:
     """Run migrations in offline mode."""
 
@@ -48,9 +49,11 @@ def run_migrations_offline() -> None:
     with context.begin_transaction():
         context.run_migrations()
 
+
 # ─────────────────────────────────────────────────────────────
 # Online Migrations
 # ─────────────────────────────────────────────────────────────
+
 
 def do_run_migrations(connection) -> None:  # type: ignore[no-untyped-def]
     """Execute migrations."""
@@ -84,6 +87,7 @@ def run_migrations_online() -> None:
     """Run migrations online."""
 
     asyncio.run(run_async_migrations())
+
 
 # ─────────────────────────────────────────────────────────────
 # Entrypoint

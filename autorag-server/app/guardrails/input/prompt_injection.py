@@ -4,6 +4,7 @@ Detects attempts to override system instructions, exfiltrate data, or hijack age
 
 Heuristic patterns + optional LLM-based classification for high-confidence blocking.
 """
+
 from __future__ import annotations
 
 import logging
@@ -48,6 +49,8 @@ async def detect_injection(query: str, trace_id: str) -> InjectionResult:
                 "Prompt injection detected",
                 extra={"trace_id": trace_id, "pattern": pattern},
             )
-            return InjectionResult(detected=True, confidence=0.95, matched_pattern=pattern)
+            return InjectionResult(
+                detected=True, confidence=0.95, matched_pattern=pattern
+            )
 
     return InjectionResult(detected=False, confidence=0.0, matched_pattern=None)

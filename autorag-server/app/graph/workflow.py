@@ -1,4 +1,4 @@
-﻿"""
+"""
 AutoRAG LangGraph Workflow — 9-Agent Loop
 ==========================================
 Defines the state machine graph connecting all 9 agents.
@@ -12,6 +12,7 @@ Architecture rules:
 
 Spec: .claude/adr/001-langgraph.md | .claude/specs/agents/
 """
+
 from __future__ import annotations
 
 from langgraph.graph import END, StateGraph
@@ -33,6 +34,7 @@ from app.core.state import GraphState
 
 # ── Conditional Edge Functions ────────────────────────────────────────────────
 
+
 def route_after_evaluation(state: GraphState) -> str:
     """
     Routes from Evaluator based on Unified Score.
@@ -50,7 +52,7 @@ def route_after_evaluation(state: GraphState) -> str:
         return "diagnose"
 
     if score >= 0.85:
-        return "approve"   # may auto-approve or request HITL
+        return "approve"  # may auto-approve or request HITL
     elif score >= 0.70:
         return "hitl_approval"
     else:
@@ -87,6 +89,7 @@ def route_after_deployment(state: GraphState) -> str:
 
 # ── Graph Assembly ─────────────────────────────────────────────────────────────
 
+
 def build_workflow() -> StateGraph:
     """
     Assembles the 9-agent LangGraph state machine.
@@ -102,34 +105,34 @@ def build_workflow() -> StateGraph:
 
     # ── Register nodes ────────────────────────────────────────────────────
     # Replace lambda stubs with real node functions:
-    graph.add_node("query_rewriter",  lambda s: s)  # Agent 2 — Team 2
-    graph.add_node("builder",         lambda s: s)  # Agent 3 — Team 3
-    graph.add_node("compressor",      lambda s: s)  # Agent 4 — Team 4
-    graph.add_node("evaluator",       lambda s: s)  # Agent 5 — Team 5
-    graph.add_node("observer",        lambda s: s)  # Agent 6 — Team 6
-    graph.add_node("diagnoser",       lambda s: s)  # Agent 7 — Team 7
-    graph.add_node("re_diagnose",     lambda s: s)  # retry edge (Team 7)
-    graph.add_node("improver",        lambda s: s)  # Agent 8 — Team 8
-    graph.add_node("deployer",        lambda s: s)  # Agent 9 — Team 9
-    graph.add_node("hitl_approval",   lambda s: s)  # HITL gate — Team 1
-    graph.add_node("hitl_review",     lambda s: s)  # Hallucination HITL — Team 1
+    graph.add_node("query_rewriter", lambda s: s)  # Agent 2 — Team 2
+    graph.add_node("builder", lambda s: s)  # Agent 3 — Team 3
+    graph.add_node("compressor", lambda s: s)  # Agent 4 — Team 4
+    graph.add_node("evaluator", lambda s: s)  # Agent 5 — Team 5
+    graph.add_node("observer", lambda s: s)  # Agent 6 — Team 6
+    graph.add_node("diagnoser", lambda s: s)  # Agent 7 — Team 7
+    graph.add_node("re_diagnose", lambda s: s)  # retry edge (Team 7)
+    graph.add_node("improver", lambda s: s)  # Agent 8 — Team 8
+    graph.add_node("deployer", lambda s: s)  # Agent 9 — Team 9
+    graph.add_node("hitl_approval", lambda s: s)  # HITL gate — Team 1
+    graph.add_node("hitl_review", lambda s: s)  # Hallucination HITL — Team 1
     graph.add_node("notify_rollback", lambda s: s)  # rollback notification — Team 9
 
     # ── Define edges ──────────────────────────────────────────────────────
     graph.set_entry_point("query_rewriter")
 
     graph.add_edge("query_rewriter", "builder")
-    graph.add_edge("builder",        "compressor")
-    graph.add_edge("compressor",     "evaluator")
+    graph.add_edge("builder", "compressor")
+    graph.add_edge("compressor", "evaluator")
 
     # Evaluator → conditional routing
     graph.add_conditional_edges(
         "evaluator",
         route_after_evaluation,
         {
-            "approve":        "deployer",
-            "hitl_approval":  "hitl_approval",
-            "diagnose":       "diagnoser",
+            "approve": "deployer",
+            "hitl_approval": "hitl_approval",
+            "diagnose": "diagnoser",
         },
     )
 
@@ -140,22 +143,22 @@ def build_workflow() -> StateGraph:
         "diagnoser",
         route_after_diagnosis,
         {
-            "improve":     "improver",
+            "improve": "improver",
             "hitl_review": "hitl_review",
             "re_diagnose": "re_diagnose",  # explicit retry edge — NOT inline try/except
         },
     )
 
     graph.add_edge("re_diagnose", "diagnoser")  # loops back once
-    graph.add_edge("improver",    "evaluator")  # re-evaluate after improvement
-    graph.add_edge("hitl_review", END)          # human resolves; no auto-continue
+    graph.add_edge("improver", "evaluator")  # re-evaluate after improvement
+    graph.add_edge("hitl_review", END)  # human resolves; no auto-continue
 
     # Deployer → conditional routing
     graph.add_conditional_edges(
         "deployer",
         route_after_deployment,
         {
-            END:               END,
+            END: END,
             "notify_rollback": "notify_rollback",
         },
     )

@@ -14,6 +14,8 @@ Teams implement each node in their respective module under app/graph/nodes/.
 
 from __future__ import annotations
 
+from typing import cast
+
 from langgraph.graph import END, StateGraph
 
 from app.core.state import GraphState
@@ -34,6 +36,7 @@ from app.core.state import GraphState
 # ──────────────────────────────────────────────────────────────────────────────
 # Placeholder node stubs — replace with real imports above when available
 # ──────────────────────────────────────────────────────────────────────────────
+
 
 async def _stub_ingestion_node(state: GraphState) -> GraphState:
     """TODO(Team 5): Implement in app/graph/nodes/ingestion.py."""
@@ -84,6 +87,7 @@ async def _stub_deployer_node(state: GraphState) -> GraphState:
 # Conditional edge routing functions
 # ──────────────────────────────────────────────────────────────────────────────
 
+
 def _route_after_evaluator(state: GraphState) -> str:
     """
     Primary routing decision after the Evaluator node.
@@ -112,7 +116,7 @@ def _route_after_evaluator(state: GraphState) -> str:
 
 def _route_after_observer(state: GraphState) -> str:
     """Route from observer: diagnoser for analysis, or end if max retries reached."""
-    if state.get("retry_count", 0) >= 3:
+    if cast(int, state.get("retry_count", 0)) >= 3:
         return END  # type: ignore[return-value]
     return "diagnoser"
 
@@ -125,6 +129,7 @@ def _route_after_improver(state: GraphState) -> str:
 # ──────────────────────────────────────────────────────────────────────────────
 # Graph assembly
 # ──────────────────────────────────────────────────────────────────────────────
+
 
 def build_autorag_graph() -> StateGraph:
     """
@@ -142,24 +147,24 @@ def build_autorag_graph() -> StateGraph:
 
     # ── Nodes ─────────────────────────────────────────────────────────────────
     # Replace _stub_* with real imports as teams complete their agent nodes.
-    graph.add_node("ingestion",     _stub_ingestion_node)
+    graph.add_node("ingestion", _stub_ingestion_node)
     graph.add_node("query_rewriter", _stub_query_rewriter_node)
-    graph.add_node("builder",       _stub_builder_node)
-    graph.add_node("compressor",    _stub_compressor_node)
-    graph.add_node("evaluator",     _stub_evaluator_node)
-    graph.add_node("observer",      _stub_observer_node)
-    graph.add_node("diagnoser",     _stub_diagnoser_node)
-    graph.add_node("improver",      _stub_improver_node)
-    graph.add_node("deployer",      _stub_deployer_node)
+    graph.add_node("builder", _stub_builder_node)
+    graph.add_node("compressor", _stub_compressor_node)
+    graph.add_node("evaluator", _stub_evaluator_node)
+    graph.add_node("observer", _stub_observer_node)
+    graph.add_node("diagnoser", _stub_diagnoser_node)
+    graph.add_node("improver", _stub_improver_node)
+    graph.add_node("deployer", _stub_deployer_node)
 
     # ── Entry point ────────────────────────────────────────────────────────────
     graph.set_entry_point("ingestion")
 
     # ── Linear edges (happy path) ──────────────────────────────────────────────
-    graph.add_edge("ingestion",      "query_rewriter")
+    graph.add_edge("ingestion", "query_rewriter")
     graph.add_edge("query_rewriter", "builder")
-    graph.add_edge("builder",        "compressor")
-    graph.add_edge("compressor",     "evaluator")
+    graph.add_edge("builder", "compressor")
+    graph.add_edge("compressor", "evaluator")
 
     # ── Conditional edges (score-driven routing) ───────────────────────────────
     graph.add_conditional_edges(

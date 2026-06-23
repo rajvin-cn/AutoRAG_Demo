@@ -59,6 +59,8 @@ jobs:
         env:
           DATABASE_URL: "sqlite:///:memory:"
           REDIS_URL: "redis://localhost:6379"
+          # Required by app.core.config.Settings (fail-fast). CI-only throwaway value — never a real secret.
+          JWT_SECRET_KEY: "ci-test-jwt-secret-not-a-real-secret-0123456789"
 
   frontend-tests:
     name: Frontend Tests

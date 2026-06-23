@@ -3,6 +3,7 @@
 UUID v7 = time-sortable, monotonically increasing — required by Rule 30.
 All models import Base and uuid7 from here.
 """
+
 from __future__ import annotations
 
 import time
@@ -13,6 +14,7 @@ from sqlalchemy.orm import DeclarativeBase
 
 class Base(DeclarativeBase):
     """Shared declarative base — imported by all 9 ORM models."""
+
     pass
 
 

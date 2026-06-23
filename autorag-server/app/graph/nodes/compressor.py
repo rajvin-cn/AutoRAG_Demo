@@ -1,4 +1,4 @@
-﻿"""Agent 4 — Compressor node: reduce context to fit LLM token budget."""
+"""Agent 4 — Compressor node: reduce context to fit LLM token budget."""
 # TODO (Team 4): implement — Spec: .claude/specs/agents/compressor.md
 # Must: stay within token_budget; preserve highest-scored chunks
 

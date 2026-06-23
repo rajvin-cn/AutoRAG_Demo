@@ -1,4 +1,5 @@
 """POST /api/v1/deploy/{run_id} — Blue/Green ECS Fargate deployment."""
+
 from fastapi import APIRouter, Depends
 
 from app.core.dependencies import get_trace_id
