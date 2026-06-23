@@ -485,13 +485,13 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     </div>
     <div class="kpi-card green">
       <div class="kpi-label">Completed</div>
-      <div class="kpi-value green">38</div>
-      <div class="kpi-sub">45% of total</div>
+      <div class="kpi-value green">39</div>
+      <div class="kpi-sub">46% of total</div>
     </div>
     <div class="kpi-card blue">
       <div class="kpi-label">In Progress</div>
-      <div class="kpi-value blue">1</div>
-      <div class="kpi-sub">D-4 active</div>
+      <div class="kpi-value blue">0</div>
+      <div class="kpi-sub">D-18 next</div>
     </div>
     <div class="kpi-card red blocker-active">
       <div class="kpi-label">Blockers</div>
@@ -744,7 +744,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="team-card" style="background:#f8fafc;">
       <div class="team-dot dot-green"></div>
       <div class="team-info"><div class="t-name">Team 10 — Platform</div><div class="t-lead">Mahesh Kumar</div></div>
-      <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-4 NOW · D-24 🔴 AT RISK</div></div>
+      <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-24 🔴 AT RISK · D-18 NEXT</div></div>
     </div>
   </div>
 
@@ -1283,7 +1283,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="phase-header phase-header-active" onclick="tog('pd')">
       <div class="phase-pill pill-amber">D</div>
       <div class="phase-title"><h3>Phase D — Core Implementation (29 Tasks)</h3><p>FastAPI, database, LangGraph, vector DB, retrieval, evaluation + audit fixes</p></div>
-      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">9 / 29</span><span class="phase-toggle">▼</span></div>
+      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">10 / 29</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
       <div class="phase-note"><strong>✅ Gate 5/5 Clear — Phase C COMPLETE:</strong> C-8 + C-9a + C-9b + D-2 + C-Final ALL DONE. Phase D ACTIVE.</div>
@@ -1291,7 +1291,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td class="t-id">D-1</td><td class="t-name">FastAPI shell, health check, OpenAPI</td><td class="t-branch">feature/D-1-fastapi-shell</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-2</td><td class="t-name">Alembic migrations bootstrap</td><td class="t-branch">feature/D-2-alembic-bootstrap</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-3</td><td class="t-name">Core SQL tables (pipelines, runs, evals, deploys)</td><td class="t-branch">feature/D-3-backend-core-schema</td><td class="t-lead">Vishal Prasad</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">D-4</td><td class="t-name">audit_log table (INSERT ONLY)</td><td class="t-branch">feature/D-4-immutable-audit-log</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
+        <tr><td class="t-id">D-4</td><td class="t-name">✅ audit_log table (INSERT ONLY)</td><td class="t-branch">feature/D-4-immutable-audit-log</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-5</td><td class="t-name">Document parser + Supabase Storage</td><td class="t-branch">feature/D-5-ingest-document-parser</td><td class="t-lead">Vishal Prasad + Santosh Kumar Biswal</td><td class="t-team">Team 5 + 7</td><td><div class="deps"><span class="dep-tag">D-3</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-6</td><td class="t-name">Custom PII Detection &amp; Masking</td><td class="t-branch">feature/D-6-ingest-pii-masking</td><td class="t-lead">Santosh Kumar Biswal</td><td class="t-team">Team 7</td><td><div class="deps"><span class="dep-tag">D-5</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-7</td><td class="t-name">LangGraph + GraphState schema</td><td class="t-branch">feature/D-7-langgraph-runtime</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-1 ✅</span></div></td><td><span class="badge badge-atrisk">AT RISK</span></td></tr>
@@ -1388,10 +1388,10 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td><strong>A</strong></td><td>Architecture &amp; Design</td><td>6</td><td>6</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td><strong>B</strong></td><td>Foundation &amp; Governance</td><td>7</td><td>7</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td><strong>C</strong></td><td>Platform Setup</td><td>12</td><td>12</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td><strong>D</strong></td><td>Core Implementation + Audit Fixes</td><td>29</td><td>9</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="31"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
-        <tr><td><strong>E</strong></td><td>Integration &amp; Testing</td><td>17</td><td>1</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="6"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
+        <tr><td><strong>D</strong></td><td>Core Implementation + Audit Fixes</td><td>29</td><td>10</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="34"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
+        <tr><td><strong>E</strong></td><td>Integration &amp; Testing</td><td>17</td><td>2</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="12"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
         <tr><td><strong>F</strong></td><td>Production Launch</td><td>13</td><td>2</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="15"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
-        <tr><td><strong>Total</strong></td><td></td><td><strong>84</strong></td><td><strong>37</strong></td><td><div class="mini-track" style="min-width:120px"><div class="mini-fill mini-progress" data-pct="44"></div></div></td><td><strong style="color:var(--blue)">44% complete</strong></td></tr>
+        <tr><td><strong>Total</strong></td><td></td><td><strong>84</strong></td><td><strong>39</strong></td><td><div class="mini-track" style="min-width:120px"><div class="mini-fill mini-progress" data-pct="46"></div></div></td><td><strong style="color:var(--blue)">46% complete</strong></td></tr>
       </tbody>
     </table>
   </div>
