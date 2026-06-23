@@ -9,7 +9,6 @@ from typing import Any
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
-from httpx import Client as HttpxClient
 
 from app.main import app
 from app.schemas.document import ParsedPage
@@ -20,15 +19,17 @@ from app.schemas.document import ParsedPage
 
 
 class MockEmbedder:
-    """Deterministic mock embedder — returns unique 768-dim vectors per text."""
+    """Deterministic mock embedder — returns unique 768-dim vectors per text.
 
-    def embed(self, texts: list[str]) -> list[list[float]]:
-        vectors = []
-        for i, text in enumerate(texts):
-            seed = abs(hash(text)) % 1000
-            base = (seed + i) / 1000.0 + 0.01
-            vectors.append([base] * 768)
-        return vectors
+    Satisfies the Embedder Protocol: async def embed(text: str, x_trace_id: str).
+    Seed is derived from text content so identical sentences get identical vectors —
+    this allows the cosine similarity logic in chunkers to behave deterministically in tests.
+    """
+
+    async def embed(self, text: str, x_trace_id: str) -> list[float]:
+        seed = abs(hash(text)) % 1000
+        base = seed / 1000.0 + 0.01
+        return [base] * 768
 
 
 class RealEmbedder:
@@ -37,6 +38,7 @@ class RealEmbedder:
 
     Uses EURI_API_KEY, EURI_BASE_URL, EURI_EMBEDDING_MODEL from environment.
     EURI endpoint is OpenAI-compatible: POST {base}/embeddings
+    Satisfies the Embedder Protocol: async def embed(text: str, x_trace_id: str).
     """
 
     def __init__(self) -> None:
@@ -44,30 +46,24 @@ class RealEmbedder:
         base_url = os.environ.get("EURI_BASE_URL", "https://api.euron.one/api/v1/euri")
         self._url = f"{base_url.rstrip('/')}/embeddings"
         self._model = os.environ.get("EURI_EMBEDDING_MODEL", "gemini-embedding-2")
-        self._client: HttpxClient | None = None
 
-    def embed(self, texts: list[str]) -> list[list[float]]:
-        """Batch-embed texts via EURI OpenAI-compatible embeddings endpoint."""
-        if self._client is None:
-            self._client = HttpxClient(timeout=30.0)
+    async def embed(self, text: str, x_trace_id: str) -> list[float]:
+        """Embed a single text via EURI OpenAI-compatible embeddings endpoint."""
+        import httpx as _httpx
 
-        response = self._client.post(
-            self._url,
-            json={"input": texts, "model": self._model},
-            headers={
-                "Authorization": f"Bearer {self._api_key}",
-                "Content-Type": "application/json",
-            },
-        )
+        async with _httpx.AsyncClient(timeout=30.0) as client:
+            response = await client.post(
+                self._url,
+                json={"input": [text], "model": self._model},
+                headers={
+                    "Authorization": f"Bearer {self._api_key}",
+                    "Content-Type": "application/json",
+                },
+            )
         response.raise_for_status()
         body: dict[str, Any] = response.json()
         data: list[dict[str, Any]] = body["data"]
-        data.sort(key=lambda d: d["index"])
-        return [d["embedding"] for d in data]
-
-    def close(self) -> None:
-        if self._client is not None:
-            self._client.close()
+        return data[0]["embedding"]
 
 
 @pytest.fixture(scope="session")
@@ -81,9 +77,7 @@ def embedder() -> MockEmbedder | RealEmbedder:
         USE_REAL_EMBEDDINGS=1 uv run pytest -q            # real EURI API
     """
     if os.getenv("USE_REAL_EMBEDDINGS") == "1":
-        real = RealEmbedder()
-        yield real
-        real.close()
+        yield RealEmbedder()
     else:
         yield MockEmbedder()
 

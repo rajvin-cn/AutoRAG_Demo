@@ -1,24 +1,36 @@
-"""Unit tests for chunking adapters — semantic, hierarchical, late."""
+"""Unit tests for chunking adapters — semantic, hierarchical, late (D-11)."""
 
 from __future__ import annotations
 
 import pytest
 
-from app.schemas.document import ParsedPage
-from app.services.chunking import (
+from app.rag.chunking import (
     Embedder,
     HierarchicalChunker,
     LateChunker,
     SemanticChunker,
 )
+from app.schemas.document import ParsedPage
+
+ORG_ID = "org-test-123"
+TRACE_ID = "test-trace-id"
 
 
-def _make_page(content: str, page_number: int = 1, source_uri: str = "s3://test-bucket/test-doc.pdf") -> ParsedPage:
-    return ParsedPage(
-        page_number=page_number,
-        content=content,
-        source_uri=source_uri,
-    )
+def _make_page(
+    content: str,
+    page_number: int = 1,
+    source_uri: str = "s3://test-bucket/test-doc.pdf",
+) -> ParsedPage:
+    return ParsedPage(page_number=page_number, content=content, source_uri=source_uri)
+
+
+def _meta(page: ParsedPage, org_id: str = ORG_ID) -> dict:
+    """Build metadata dict from a ParsedPage for chunker.chunk() calls."""
+    return {
+        "source_uri": page.source_uri,
+        "page_number": page.page_number,
+        "organization_id": org_id,
+    }
 
 
 # ──────────────────────────────────────────────────────────────
@@ -27,32 +39,36 @@ def _make_page(content: str, page_number: int = 1, source_uri: str = "s3://test-
 
 
 class TestSemanticChunker:
-    def test_basic_chunking(self, sample_page: ParsedPage, embedder: Embedder) -> None:
+    @pytest.mark.asyncio
+    async def test_basic_chunking(self, sample_page: ParsedPage, embedder: Embedder) -> None:
         chunker = SemanticChunker(embedder=embedder, chunk_size=512)
-        results = chunker.chunk([sample_page])
+        results = await chunker.chunk(sample_page.content, _meta(sample_page), x_trace_id=TRACE_ID)
         assert len(results) >= 1
         assert all(r.chunk_strategy == "semantic" for r in results)
 
-    def test_single_sentence(self, embedder: Embedder) -> None:
+    @pytest.mark.asyncio
+    async def test_single_sentence(self, embedder: Embedder) -> None:
         chunker = SemanticChunker(embedder=embedder)
         page = _make_page("ECS Fargate is serverless.")
-        results = chunker.chunk([page])
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
         assert len(results) == 1
         assert results[0].chunk_text == "ECS Fargate is serverless."
 
-    def test_empty_page(self, embedder: Embedder) -> None:
+    @pytest.mark.asyncio
+    async def test_empty_page(self, embedder: Embedder) -> None:
         chunker = SemanticChunker(embedder=embedder)
         page = _make_page("")
-        results = chunker.chunk([page])
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
         assert len(results) == 0
 
-    def test_metadata_completeness(self, embedder: Embedder) -> None:
+    @pytest.mark.asyncio
+    async def test_metadata_completeness(self, embedder: Embedder) -> None:
         chunker = SemanticChunker(embedder=embedder)
         page = _make_page(
             "ECS Fargate is serverless. It handles auto-scaling. "
             "The Unified Score gate is 0.85. Faithfulness blocks at 0.5."
         )
-        results = chunker.chunk([page])
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
         for r in results:
             assert r.chunk_strategy == "semantic"
             assert r.parent_chunk_id is None
@@ -60,23 +76,27 @@ class TestSemanticChunker:
             assert r.full_page_embedding is None
             assert r.page_number == 1
             assert r.source_uri == "s3://test-bucket/test-doc.pdf"
+            assert r.organization_id == ORG_ID
             assert r.token_count > 0
+            assert r.chunk_id is not None and len(r.chunk_id) > 0
 
-    def test_chunk_index_sequential(self, embedder: Embedder) -> None:
+    @pytest.mark.asyncio
+    async def test_chunk_index_sequential(self, embedder: Embedder) -> None:
         chunker = SemanticChunker(embedder=embedder)
         page = _make_page(
             "Sentence one here. Sentence two here. "
             "Sentence three here. Sentence four here. "
             "Sentence five here. Sentence six here."
         )
-        results = chunker.chunk([page])
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
         for i, r in enumerate(results):
             assert r.chunk_index == i
 
-    def test_token_count_matches(self, embedder: Embedder) -> None:
+    @pytest.mark.asyncio
+    async def test_token_count_matches(self, embedder: Embedder) -> None:
         chunker = SemanticChunker(embedder=embedder)
         page = _make_page("ECS Fargate is serverless. It handles auto-scaling.")
-        results = chunker.chunk([page])
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
         for r in results:
             assert r.token_count == chunker.count_tokens(r.chunk_text)
 
@@ -87,23 +107,26 @@ class TestSemanticChunker:
 
 
 class TestHierarchicalChunker:
-    def test_basic_chunking(self, sample_page: ParsedPage) -> None:
-        chunker = HierarchicalChunker(chunk_size=1024, child_chunk_size=128)
-        results = chunker.chunk([sample_page])
+    @pytest.mark.asyncio
+    async def test_basic_chunking(self, sample_page: ParsedPage) -> None:
+        chunker = HierarchicalChunker(chunk_size=512, child_chunk_size=128)
+        results = await chunker.chunk(sample_page.content, _meta(sample_page), x_trace_id=TRACE_ID)
         assert len(results) >= 1
 
-    def test_parent_ids(self, sample_page: ParsedPage) -> None:
-        chunker = HierarchicalChunker(chunk_size=1024, child_chunk_size=128)
-        results = chunker.chunk([sample_page])
+    @pytest.mark.asyncio
+    async def test_parent_ids(self, sample_page: ParsedPage) -> None:
+        chunker = HierarchicalChunker(chunk_size=512, child_chunk_size=128)
+        results = await chunker.chunk(sample_page.content, _meta(sample_page), x_trace_id=TRACE_ID)
         parents = [r for r in results if r.parent_chunk_id is None]
         children = [r for r in results if r.parent_chunk_id is not None]
         assert len(parents) >= 1
-        for c in children:
-            assert c.parent_chunk_id is not None
-            assert c.parent_chunk_id.startswith("parent_")
+        parent_ids = {p.chunk_id for p in parents}
+        for child in children:
+            assert child.parent_chunk_id in parent_ids
 
-    def test_chunk_index_sequential(self) -> None:
-        chunker = HierarchicalChunker(chunk_size=1024, child_chunk_size=128)
+    @pytest.mark.asyncio
+    async def test_chunk_index_sequential(self) -> None:
+        chunker = HierarchicalChunker(chunk_size=512, child_chunk_size=128)
         page = _make_page(
             "ECS Fargate is serverless. It handles auto-scaling and load balancing. "
             "Task definitions specify container images, CPU allocation, and memory limits. "
@@ -115,40 +138,46 @@ class TestHierarchicalChunker:
             "Step scaling applies predefined adjustments. "
             "Scheduled scaling follows time-based rules."
         )
-        results = chunker.chunk([page])
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
         for i, r in enumerate(results):
             assert r.chunk_index == i
 
-    def test_metadata_completeness(self) -> None:
-        chunker = HierarchicalChunker(chunk_size=1024, child_chunk_size=128)
+    @pytest.mark.asyncio
+    async def test_metadata_completeness(self) -> None:
+        chunker = HierarchicalChunker(chunk_size=512, child_chunk_size=128)
         page = _make_page(
             "ECS Fargate is serverless. It handles auto-scaling and load balancing. "
             "Task definitions specify container images, CPU allocation, and memory limits. "
             "Each task runs in isolation with its own ENI."
         )
-        results = chunker.chunk([page])
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
         for r in results:
             assert r.chunk_strategy == "hierarchical"
             assert r.page_number == 1
             assert r.source_uri == "s3://test-bucket/test-doc.pdf"
+            assert r.organization_id == ORG_ID
             assert r.token_count > 0
             assert r.chunk_embedding is None
             assert r.full_page_embedding is None
+            assert r.chunk_id is not None and len(r.chunk_id) > 0
 
-    def test_small_parent_gets_child(self) -> None:
-        chunker = HierarchicalChunker(chunk_size=1024, child_chunk_size=128)
+    @pytest.mark.asyncio
+    async def test_small_parent_gets_child(self) -> None:
+        chunker = HierarchicalChunker(chunk_size=512, child_chunk_size=128)
         page = _make_page("ECS Fargate is serverless.")
-        results = chunker.chunk([page])
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
         assert len(results) == 2
-        assert results[0].parent_chunk_id is None
-        assert results[1].parent_chunk_id is not None
-        assert results[1].chunk_text == results[0].chunk_text
-        assert results[1].parent_chunk_id == f"parent_{results[0].chunk_index}"
+        parent = results[0]
+        child = results[1]
+        assert parent.parent_chunk_id is None
+        assert child.parent_chunk_id == parent.chunk_id
+        assert child.chunk_text == parent.chunk_text
 
-    def test_empty_page(self) -> None:
+    @pytest.mark.asyncio
+    async def test_empty_page(self) -> None:
         chunker = HierarchicalChunker()
         page = _make_page("")
-        results = chunker.chunk([page])
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
         assert len(results) == 0
 
 
@@ -158,79 +187,86 @@ class TestHierarchicalChunker:
 
 
 class TestLateChunker:
-    def test_basic_chunking(self, sample_page: ParsedPage, embedder: Embedder) -> None:
+    @pytest.mark.asyncio
+    async def test_basic_chunking(self, sample_page: ParsedPage, embedder: Embedder) -> None:
         chunker = LateChunker(embedder=embedder, chunk_size=512)
-        results = chunker.chunk([sample_page])
+        results = await chunker.chunk(sample_page.content, _meta(sample_page), x_trace_id=TRACE_ID)
         assert len(results) >= 1
         assert all(r.chunk_strategy == "late" for r in results)
 
-    def test_full_doc_embedding_shared_within_page(self, embedder: Embedder) -> None:
-        """Chunks from the same page share the full-document embedding."""
-        chunker = LateChunker(embedder=embedder)
-        page = _make_page(
-            "ECS Fargate is serverless. It handles auto-scaling. "
-            "The Unified Score gate is 0.85. Faithfulness blocks at 0.5."
-        )
-        results = chunker.chunk([page])
-        if len(results) > 1:
-            first_vec = results[0].full_page_embedding
-            for r in results[1:]:
-                assert r.full_page_embedding == first_vec
-
-    def test_chunk_embedding_populated(self, embedder: Embedder) -> None:
+    @pytest.mark.asyncio
+    async def test_embeddings_are_none(self, embedder: Embedder) -> None:
+        """Builder (D-12) populates embeddings — chunker leaves them as None."""
         chunker = LateChunker(embedder=embedder)
         page = _make_page("ECS Fargate is serverless. It handles auto-scaling.")
-        results = chunker.chunk([page])
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
         for r in results:
-            assert r.chunk_embedding is not None
-            assert r.full_page_embedding is not None
-            assert len(r.chunk_embedding) == 768
-            assert len(r.full_page_embedding) == 768
+            assert r.chunk_embedding is None
+            assert r.full_page_embedding is None
 
-    def test_metadata_completeness(self, embedder: Embedder) -> None:
+    @pytest.mark.asyncio
+    async def test_metadata_completeness(self, embedder: Embedder) -> None:
         chunker = LateChunker(embedder=embedder)
         page = _make_page("ECS Fargate is serverless. It handles auto-scaling.")
-        results = chunker.chunk([page])
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
         for r in results:
             assert r.chunk_strategy == "late"
             assert r.parent_chunk_id is None
             assert r.page_number == 1
             assert r.source_uri == "s3://test-bucket/test-doc.pdf"
+            assert r.organization_id == ORG_ID
             assert r.token_count > 0
+            assert r.chunk_id is not None and len(r.chunk_id) > 0
 
-    def test_empty_page(self, embedder: Embedder) -> None:
+    @pytest.mark.asyncio
+    async def test_empty_page(self, embedder: Embedder) -> None:
         chunker = LateChunker(embedder=embedder)
         page = _make_page("")
-        results = chunker.chunk([page])
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
         assert len(results) == 0
 
-    def test_token_count_matches(self, embedder: Embedder) -> None:
+    @pytest.mark.asyncio
+    async def test_token_count_matches(self, embedder: Embedder) -> None:
         chunker = LateChunker(embedder=embedder)
         page = _make_page("ECS Fargate is serverless. It handles auto-scaling.")
-        results = chunker.chunk([page])
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
         for r in results:
             assert r.token_count == chunker.count_tokens(r.chunk_text)
 
+    @pytest.mark.asyncio
+    async def test_chunk_index_sequential(self, embedder: Embedder) -> None:
+        chunker = LateChunker(embedder=embedder)
+        page = _make_page(
+            "Sentence one. Sentence two. Sentence three. "
+            "Sentence four. Sentence five. Sentence six. "
+            "Sentence seven. Sentence eight. Sentence nine."
+        )
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
+        for i, r in enumerate(results):
+            assert r.chunk_index == i
+
 
 # ──────────────────────────────────────────────────────────────
-# Shared tests
+# Shared — chunk_index sequential
 # ──────────────────────────────────────────────────────────────
 
 
 class TestChunkIndexSequential:
-    def test_semantic_sequential(self, embedder: Embedder) -> None:
+    @pytest.mark.asyncio
+    async def test_semantic_sequential(self, embedder: Embedder) -> None:
         chunker = SemanticChunker(embedder=embedder)
         page = _make_page(
             "Sentence one. Sentence two. Sentence three. "
             "Sentence four. Sentence five. Sentence six. "
             "Sentence seven. Sentence eight. Sentence nine."
         )
-        results = chunker.chunk([page])
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
         for i, r in enumerate(results):
             assert r.chunk_index == i
 
-    def test_hierarchical_sequential(self) -> None:
-        chunker = HierarchicalChunker(chunk_size=1024, child_chunk_size=128)
+    @pytest.mark.asyncio
+    async def test_hierarchical_sequential(self) -> None:
+        chunker = HierarchicalChunker(chunk_size=512, child_chunk_size=128)
         page = _make_page(
             "ECS Fargate is serverless. It handles auto-scaling and load balancing. "
             "Task definitions specify container images, CPU allocation, and memory limits. "
@@ -242,31 +278,28 @@ class TestChunkIndexSequential:
             "Step scaling applies predefined adjustments. "
             "Scheduled scaling follows time-based rules."
         )
-        results = chunker.chunk([page])
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
         for i, r in enumerate(results):
             assert r.chunk_index == i
 
-    def test_late_sequential(self, embedder: Embedder) -> None:
-        chunker = LateChunker(embedder=embedder)
-        page = _make_page(
-            "Sentence one. Sentence two. Sentence three. "
-            "Sentence four. Sentence five. Sentence six. "
-            "Sentence seven. Sentence eight. Sentence nine."
-        )
-        results = chunker.chunk([page])
-        for i, r in enumerate(results):
-            assert r.chunk_index == i
+
+# ──────────────────────────────────────────────────────────────
+# Shared — page_number and source_uri preserved
+# ──────────────────────────────────────────────────────────────
 
 
 class TestPageNumberPreserved:
-    def test_multi_page(self, embedder: Embedder) -> None:
+    @pytest.mark.asyncio
+    async def test_multi_page(self, embedder: Embedder) -> None:
         chunker = SemanticChunker(embedder=embedder)
         pages = [
             _make_page("Page one sentence one. Page one sentence two.", page_number=1),
             _make_page("Page two sentence one. Page two sentence two.", page_number=2),
             _make_page("Page three sentence one. Page three sentence two.", page_number=3),
         ]
-        results = chunker.chunk(pages)
+        results = []
+        for page in pages:
+            results.extend(await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID))
         page_nums = [r.page_number for r in results]
         assert 1 in page_nums
         assert 2 in page_nums
@@ -274,12 +307,31 @@ class TestPageNumberPreserved:
 
 
 class TestSourceURIPreserved:
-    def test_source_uri(self, embedder: Embedder) -> None:
+    @pytest.mark.asyncio
+    async def test_source_uri(self, embedder: Embedder) -> None:
         chunker = SemanticChunker(embedder=embedder)
         uri = "supabase://storage/org1/pipeline1/doc.pdf"
         page = _make_page("ECS Fargate is serverless.", source_uri=uri)
-        results = chunker.chunk([page])
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
         assert all(r.source_uri == uri for r in results)
+
+
+class TestOrganizationIdPreserved:
+    @pytest.mark.asyncio
+    async def test_organization_id_all_strategies(self, embedder: Embedder) -> None:
+        page = _make_page("ECS Fargate is serverless. It handles auto-scaling.")
+        org = "org-prod-abc123"
+        meta = _meta(page, org_id=org)
+
+        for chunker in [
+            SemanticChunker(embedder=embedder),
+            HierarchicalChunker(),
+            LateChunker(embedder=embedder),
+        ]:
+            results = await chunker.chunk(page.content, meta, x_trace_id=TRACE_ID)
+            assert all(r.organization_id == org for r in results), (
+                f"{chunker.__class__.__name__} did not preserve organization_id"
+            )
 
 
 # ──────────────────────────────────────────────────────────────
@@ -288,10 +340,11 @@ class TestSourceURIPreserved:
 
 
 class TestSemanticTokenBudget:
-    def test_token_budget_flush(self, sample_page: ParsedPage, embedder: Embedder) -> None:
+    @pytest.mark.asyncio
+    async def test_token_budget_flush(self, sample_page: ParsedPage, embedder: Embedder) -> None:
         """Even without topic shifts, chunks are split at chunk_size."""
         chunker = SemanticChunker(embedder=embedder, chunk_size=256)
-        results = chunker.chunk([sample_page])
+        results = await chunker.chunk(sample_page.content, _meta(sample_page), x_trace_id=TRACE_ID)
         assert len(results) >= 3
         for r in results:
             assert r.token_count <= 256 or len(r.chunk_text.split(". ")) <= 1
@@ -303,46 +356,39 @@ class TestSemanticTokenBudget:
 
 
 class TestHierarchicalRelationship:
-    def test_children_contained_in_parent(self, sample_page: ParsedPage) -> None:
+    @pytest.mark.asyncio
+    async def test_children_contained_in_parent(self, sample_page: ParsedPage) -> None:
         """Each child's text is a substring of its parent's text."""
-        chunker = HierarchicalChunker(chunk_size=1024, child_chunk_size=128)
-        results = chunker.chunk([sample_page])
+        chunker = HierarchicalChunker(chunk_size=512, child_chunk_size=128)
+        results = await chunker.chunk(sample_page.content, _meta(sample_page), x_trace_id=TRACE_ID)
 
-        parents: dict[int, str] = {}
-        for r in results:
-            if r.parent_chunk_id is None and r.chunk_index is not None:
-                parents[r.chunk_index] = r.chunk_text
-
+        parents: dict[str, str] = {r.chunk_id: r.chunk_text for r in results if r.parent_chunk_id is None}
         children = [r for r in results if r.parent_chunk_id is not None]
+
         for child in children:
-            assert child.parent_chunk_id is not None
-            parent_idx = int(child.parent_chunk_id.split("_")[1])
-            assert parent_idx in parents
-            parent_text = parents[parent_idx]
-            assert child.chunk_text in parent_text, (
-                f"Child '{child.chunk_text[:80]}...' not in parent {parent_idx}"
+            assert child.parent_chunk_id in parents
+            assert child.chunk_text in parents[child.parent_chunk_id], (
+                f"Child '{child.chunk_text[:80]}' not found in parent"
             )
 
-    def test_parent_id_references_valid_parent(self, sample_page: ParsedPage) -> None:
-        """Each child's parent_chunk_id maps to an existing parent."""
-        chunker = HierarchicalChunker(chunk_size=1024, child_chunk_size=128)
-        results = chunker.chunk([sample_page])
+    @pytest.mark.asyncio
+    async def test_parent_id_references_valid_parent(self, sample_page: ParsedPage) -> None:
+        """Each child's parent_chunk_id maps to an existing parent's chunk_id."""
+        chunker = HierarchicalChunker(chunk_size=512, child_chunk_size=128)
+        results = await chunker.chunk(sample_page.content, _meta(sample_page), x_trace_id=TRACE_ID)
 
-        parent_indices = {
-            r.chunk_index for r in results if r.parent_chunk_id is None
-        }
+        parent_ids = {r.chunk_id for r in results if r.parent_chunk_id is None}
         children = [r for r in results if r.parent_chunk_id is not None]
         for child in children:
-            assert child.parent_chunk_id is not None
-            ref_idx = int(child.parent_chunk_id.split("_")[1])
-            assert ref_idx in parent_indices, (
-                f"Child references parent_{ref_idx} which does not exist"
+            assert child.parent_chunk_id in parent_ids, (
+                f"Child references unknown parent_chunk_id: {child.parent_chunk_id}"
             )
 
-    def test_children_have_overlap(self, sample_page: ParsedPage) -> None:
+    @pytest.mark.asyncio
+    async def test_children_have_overlap(self, sample_page: ParsedPage) -> None:
         """Consecutive children from the same parent share common text."""
-        chunker = HierarchicalChunker(chunk_size=1024, child_chunk_size=128)
-        results = chunker.chunk([sample_page])
+        chunker = HierarchicalChunker(chunk_size=512, child_chunk_size=128)
+        results = await chunker.chunk(sample_page.content, _meta(sample_page), x_trace_id=TRACE_ID)
 
         children_by_parent: dict[str, list] = {}
         for r in results:
@@ -365,10 +411,11 @@ class TestHierarchicalRelationship:
                         f"{children_list[i].chunk_index} of {parent_id}"
                     )
 
-    def test_child_token_range(self, sample_page: ParsedPage) -> None:
-        """Children are at most ~148 tokens (except last child per parent)."""
-        chunker = HierarchicalChunker(chunk_size=1024, child_chunk_size=128)
-        results = chunker.chunk([sample_page])
+    @pytest.mark.asyncio
+    async def test_child_token_range(self, sample_page: ParsedPage) -> None:
+        """Non-last children are at most ~148 tokens."""
+        chunker = HierarchicalChunker(chunk_size=512, child_chunk_size=128)
+        results = await chunker.chunk(sample_page.content, _meta(sample_page), x_trace_id=TRACE_ID)
 
         children_by_parent: dict[str, list] = {}
         for r in results:
@@ -387,106 +434,25 @@ class TestHierarchicalRelationship:
 
 
 # ──────────────────────────────────────────────────────────────
-# Hierarchical — multi-page parent ID uniqueness
+# Hierarchical — chunk_id uniqueness
 # ──────────────────────────────────────────────────────────────
 
 
-class TestMultiPageParentIds:
-    def test_multi_page_parent_ids_unique(self) -> None:
-        """Across two pages, parent IDs are unique and children reference correctly."""
-        chunker = HierarchicalChunker(chunk_size=1024, child_chunk_size=128)
-        page1 = _make_page(
-            "ECS Fargate is serverless. It handles auto-scaling and load balancing. "
-            "Task definitions specify container images, CPU allocation, and memory limits. "
-            "Each task runs in isolation with its own ENI. "
-            "Service auto-scaling uses CPU metrics. "
-            "Scale-out triggers when CPU exceeds 70 percent. "
-            "Scale-in occurs after 5 minutes of cool-down. "
-            "Target tracking maintains desired metrics. "
-            "Step scaling applies predefined adjustments. "
-            "Scheduled scaling follows time-based rules.",
-            page_number=1,
-        )
-        page2 = _make_page(
-            "The Unified Score combines five weighted components. "
-            "Retrieval quality contributes 0.25 to the score. "
-            "Answer quality adds 0.35 weight to the total. "
-            "Faithfulness is weighted at 0.25. "
-            "Latency penalty subtracts 0.10 from the final value. "
-            "Cost penalty subtracts 0.05 from the composite score. "
-            "The hard block at 0.5 faithfulness is non-bypassable.",
-            page_number=2,
-        )
-        results = chunker.chunk([page1, page2])
+class TestChunkIdUniqueness:
+    @pytest.mark.asyncio
+    async def test_all_chunk_ids_unique(self, sample_page: ParsedPage) -> None:
+        """Every ChunkResult across parents and children has a unique chunk_id."""
+        chunker = HierarchicalChunker(chunk_size=512, child_chunk_size=128)
+        results = await chunker.chunk(sample_page.content, _meta(sample_page), x_trace_id=TRACE_ID)
+        ids = [r.chunk_id for r in results]
+        assert len(ids) == len(set(ids)), "Duplicate chunk_ids detected"
 
-        parent_ids = {r.parent_chunk_id for r in results if r.parent_chunk_id is None}
-        child_parent_refs = {r.parent_chunk_id for r in results if r.parent_chunk_id is not None}
-
-        assert None in parent_ids or any(r.parent_chunk_id is None for r in results)
-        for ref in child_parent_refs:
-            assert ref is not None
-            ref_idx = int(ref.split("_")[1])
-            matching_parent = [
-                r for r in results
-                if r.parent_chunk_id is None and r.chunk_index == ref_idx
-            ]
-            assert len(matching_parent) == 1, (
-                f"Child references parent at index {ref_idx} which was not found"
-            )
-
-
-# ──────────────────────────────────────────────────────────────
-# Late — embedding integrity
-# ──────────────────────────────────────────────────────────────
-
-
-class TestLateEmbeddingIntegrity:
-    def test_chunk_embeddings_are_unique(self, sample_page: ParsedPage, embedder: Embedder) -> None:
-        """Each chunk has a distinct chunk_embedding."""
-        chunker = LateChunker(embedder=embedder)
-        results = chunker.chunk([sample_page])
-        if len(results) > 1:
-            chunk_vecs = [tuple(r.chunk_embedding) for r in results]  # type: ignore[arg-type]
-            assert len(set(chunk_vecs)) == len(chunk_vecs), (
-                "Chunk embeddings are not unique"
-            )
-
-    def test_full_doc_embedding_shared_across_pages(self, embedder: Embedder) -> None:
-        """All chunks across all pages share the same full-document embedding."""
-        chunker = LateChunker(embedder=embedder)
-        page1 = _make_page("ECS Fargate is serverless. It handles auto-scaling.", page_number=1)
-        page2 = _make_page("The Unified Score gate is 0.85. Faithfulness blocks at 0.5.", page_number=2)
-        results = chunker.chunk([page1, page2])
-        assert len(results) >= 2
-
-        first_vec = results[0].full_page_embedding
-        for r in results[1:]:
-            assert r.full_page_embedding == first_vec, (
-                "All chunks must share the same full-document embedding"
-            )
-
-    def test_chunk_text_is_subset_of_page(self, sample_page: ParsedPage, embedder: Embedder) -> None:
-        """Each chunk's sentences all appear in the original page content."""
-        chunker = LateChunker(embedder=embedder)
-        results = chunker.chunk([sample_page])
-        for r in results:
-            chunk_sentences = r.chunk_text.split(". ")
-            for sent in chunk_sentences:
-                clean = sent.strip()
-                if clean:
-                    assert clean in sample_page.content, (
-                        f"Chunk sentence not found in page: {clean[:80]}..."
-                    )
-
-    def test_late_sub_page_fallback(self, sample_page: ParsedPage, embedder: Embedder) -> None:
-        """Embedding fallback for long pages produces valid 768-dim vectors."""
-        chunker = LateChunker(embedder=embedder)
-        results = chunker.chunk([sample_page])
-        for r in results:
-            assert r.full_page_embedding is not None
-            assert r.chunk_embedding is not None
-            assert len(r.full_page_embedding) == 768
-            assert len(r.chunk_embedding) == 768
+    @pytest.mark.asyncio
+    async def test_semantic_chunk_ids_unique(self, sample_page: ParsedPage, embedder: Embedder) -> None:
+        chunker = SemanticChunker(embedder=embedder)
+        results = await chunker.chunk(sample_page.content, _meta(sample_page), x_trace_id=TRACE_ID)
+        ids = [r.chunk_id for r in results]
+        assert len(ids) == len(set(ids)), "Duplicate chunk_ids detected"
 
 
 # ──────────────────────────────────────────────────────────────
@@ -495,14 +461,18 @@ class TestLateEmbeddingIntegrity:
 
 
 class TestMissingEmbedder:
-    def test_semantic_raises_without_embedder(self) -> None:
+    @pytest.mark.asyncio
+    async def test_semantic_raises_without_embedder(self) -> None:
         """SemanticChunker raises ValueError when embedder is None."""
+        chunker = SemanticChunker(embedder=None)  # type: ignore[arg-type]
+        page = _make_page("Test content.")
         with pytest.raises(ValueError, match="embedder"):
-            chunker = SemanticChunker(embedder=None)  # type: ignore[arg-type]
-            chunker.chunk([_make_page("Test content.")])
+            await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
 
-    def test_late_raises_without_embedder(self) -> None:
+    @pytest.mark.asyncio
+    async def test_late_raises_without_embedder(self) -> None:
         """LateChunker raises ValueError when embedder is None."""
+        chunker = LateChunker(embedder=None)  # type: ignore[arg-type]
+        page = _make_page("Test content.")
         with pytest.raises(ValueError, match="embedder"):
-            chunker = LateChunker(embedder=None)  # type: ignore[arg-type]
-            chunker.chunk([_make_page("Test content.")])
+            await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
