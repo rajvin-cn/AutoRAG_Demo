@@ -9,6 +9,7 @@ import { PipelineTable } from "@/components/dashboard/PipelineTable";
 import { usePipelines } from "@/hooks/use-pipelines";
 import { computeDashboardKpis } from "@/lib/kpi";
 import { formatScore, scoreColorClasses } from "@/lib/score";
+import { RealtimeCharts } from "./RealtimeCharts";
 
 /** Client-side dashboard: KPI row + pipeline table + HITL queue, all live-polled. */
 export function DashboardView() {
@@ -39,6 +40,9 @@ export function DashboardView() {
         <KPICard title="Evaluations Today" value={kpis.evaluationsToday} icon={CheckCircle2} />
         <KPICard title="Pending HITL Approvals" value={kpis.pendingHitl} icon={ListChecks} />
       </div>
+
+      {/* Realtime Charts */}
+      <RealtimeCharts pipelines={pipelines} />
 
       {/* HITL queue */}
       <HITLApprovalQueue pipelines={pipelines} onActionComplete={refetch} />
