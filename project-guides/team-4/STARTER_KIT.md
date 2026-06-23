@@ -32,13 +32,13 @@
 
 ## Your 3 tasks
 
-| Task | What | Sprint | Blocks |
+| Task | What | Sprint | Status |
 |------|------|--------|--------|
-| **D-7** | GraphState schema + 9-node graph | Sprint 1 | EVERYTHING — 7 tasks across 4 teams |
-| **D-8** | PostgreSQL checkpointing | Sprint 2 | D-9, E-1, E-2 |
-| **D-9** | Retry routing edges | Sprint 2 | E-1, E-7, E-8 |
+| **D-7** | GraphState schema + 9-node graph | Sprint 1 | ✅ DONE — merged PR #9 (23-Jun-2026) |
+| **D-8** | PostgreSQL checkpointing | Sprint 2 | ✅ DONE — merged PR #9 (23-Jun-2026) |
+| **D-9** | Retry routing edges | Sprint 2 | ✅ DONE — merged PR #9 (23-Jun-2026) |
 
-> **D-7 is the #1 priority on the entire board. Start today. Every other agent team is waiting.**
+> **All 3 Team 4 core tasks are DONE. E-1 (Diagnoser) and E-2 (Improver) also DONE. Next: support E-7 (Query Rewriter) and E-8 (Compressor) teams.**
 
 ---
 

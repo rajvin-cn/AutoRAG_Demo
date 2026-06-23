@@ -191,7 +191,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| D-7 | LangGraph + GraphState schema (36+ fields incl. user_id, session_id, created_at, updated_at, deployment_id) | Team 4 | Vanishree | Sprint 1 | AT RISK — D-1 ✅ DONE; Vanishree to start implementation immediately — blocks E-1/E-2/E-7/E-8/E-15 | feature/D-7-langgraph-runtime | project-guides/team-4/STARTER_KIT.md | D-1 |
+| D-7 | LangGraph + GraphState schema (36+ fields incl. user_id, session_id, created_at, updated_at, deployment_id) | Team 4 | Vanishree | Sprint 1 | ✅ DONE | feature/D-7-langgraph-runtime | project-guides/team-4/STARTER_KIT.md | D-1 |
 | D-8 | PostgreSQL graph checkpointing | Team 4 | Vanishree | Sprint 2 | ✅ DONE | feature/D-8-graph-checkpointing | -- | D-7 |
 | D-9 | Explicit retry graph edges | Team 4 | Vanishree | Sprint 2 | ✅ DONE | feature/D-9-retry-routing | -- | D-7 |
 
@@ -305,18 +305,18 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 
 ---
 
-## Next Actions (as of 21-Jun-2026)
+## Next Actions (as of 23-Jun-2026)
 
-**Sprint 1 Gate Status**: ✅ ACTIVE — D-1 ✅ D-2 ✅ D-19–D-23 ✅ D-25 ✅ D-29 ✅ E-4 ✅
+**Sprint 1/2 Gate Status**: ✅ ACTIVE — D-1 ✅ D-2 ✅ D-7 ✅ D-8 ✅ D-9 ✅ D-19–D-23 ✅ D-25 ✅ D-29 ✅ E-1 ✅ E-2 ✅ E-4 ✅ E-5 ✅
 
 | Priority | Task | Owner | Status | Urgency |
 |----------|------|-------|--------|---------|
-| 🔴 1 | **D-7**: LangGraph + GraphState schema | Team 4 (Vanishree) | AT RISK | CRITICAL — blocks E-1/E-2/E-7/E-8/E-15 |
-| 🔴 2 | **D-24**: ECS Fargate task definitions + Blue/Green | Team 10 (Mahesh Kumar) | AT RISK | CRITICAL — blocks Phase F |
-| 🟡 3 | **D-3**: Core SQL tables (pipelines, runs, evals) | Team 5 (Vishal Prasad) | PENDING | Unblocks D-5, D-12 |
-| 🟡 4 | **D-26/D-27/D-28**: Terraform IAM + ALB + VPC fixes | Team 1 (Ashish Singh) | PENDING | Unblocks Phase F |
-| ⬜ 5 | **D-10**: Supabase Vector client wrapper | Team 6 (Sohail Sheikh) | PENDING | Unblocks D-11, D-13, D-14 |
-| ✅ 6 | **E-5**: Configurator wizard (6-step UI) | Team 9 (Saurabh Kumar) | DONE | Merged PR #8 — unblocks E-6 |
+| 🔴 1 | **D-24**: ECS Fargate task definitions + Blue/Green | Team 10 (Mahesh Kumar) | AT RISK | CRITICAL — blocks Phase F |
+| 🟡 2 | **D-3**: Core SQL tables (pipelines, runs, evals) | Team 5 (Vishal Prasad) | PENDING | Unblocks D-5, D-12 |
+| 🟡 3 | **D-26/D-27/D-28**: Terraform IAM + ALB + VPC fixes | Team 1 (Ashish Singh) | PENDING | Unblocks Phase F |
+| 🟡 4 | **D-10**: Supabase Vector client wrapper | Team 6 (Sohail Sheikh) | PENDING | Unblocks D-11, D-13, D-14 |
+| 🟡 5 | **E-16**: CostGuardrail wiring into Improver node | Team 3 (Vansh) | PENDING | Unblocks Rule 86 compliance |
+| ✅ 6 | **D-7/D-8/D-9**: LangGraph + GraphState + Retry | Team 4 (Vanishree) | DONE | Merged PR #9 — unblocks E-7/E-8 |
 
 ---
 

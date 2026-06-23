@@ -55,8 +55,8 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | **Phase B** | LangGraph Orchestration & Config         | ✅ Complete      |
 | **Phase C** | Platform Setup & Team Readiness          | ✅ Complete       |
 | **Phase D** | Core Implementation — 9-Agent Loop       | 🔵 ACTIVE         |
-| **Phase E** | Integration & Testing                    | 🔵 Partially Started (E-15 ✅ DONE — Rule 86 LLM service) |
-| **Phase F** | Production Readiness & Launch            | 🔵 Partially Started (F-11 ✅ DONE, F-13 ✅ DONE — Rule 86 metrics + alerts) |
+| **Phase E** | Integration & Testing                    | 🔵 Partially Started (E-1 ✅ E-2 ✅ E-4 ✅ E-5 ✅ E-15 ✅ — 5/17 done, 29%) |
+| **Phase F** | Production Readiness & Launch            | 🔵 Partially Started (F-11 ✅ DONE, F-13 ✅ DONE — 2/13 done, 15%) |
 
 ```
 [Phase A] ──► [Phase B] ──► [Phase C] ──► [Phase D] ──► [Phase E] ──► [Phase F]
@@ -346,6 +346,7 @@ The following are explicitly deferred to future phases. Do not implement or desi
 | 2026-05-16 | Initial PLAN_PHASE.md created — detailed phase checklists and exit gates                                                                                                                              |
 | 2026-05-17 | Merged PLAN.md + PLAN_PHASE.md into single canonical document                                                                                                                                         |
 | 2026-05-17 | Added Out of Scope section, Success Metrics table, normalized threshold formatting to inline code, fixed TBD team leads, moved workflow detail to docs/engineering-workflow.md, PLAN_PHASE.md retired |
+| 2026-06-23 | **D-7/D-8/D-9/E-1/E-2/E-5 DONE**: LangGraph GraphState (36 fields) + PostgreSQL checkpointing + retry routing edges merged (PR #9); Diagnoser + Improver agents merged (PRs #11, #12); Configurator wizard (6-step UI) merged (PR #8). Phase D: 12/29 tasks (41%). Phase E: 5/17 tasks (29%). Phase F: 2/13 tasks (15%). |
 | 2026-06-23 | **D-4 DONE**: audit_log GET /api/v1/audit-log implemented (org scoping, event_type/run_id filters, pagination); double-prefix bug in api.py fixed; 9 integration tests (repo + API layer) covering all acceptance criteria merged to `development`. Phase D: 10/29 tasks complete (34%). |
 | 2026-06-09 | **Sprint 1 Kickoff**: All Phase C gates cleared; Sprint 1 starter kits created for all 10 teams (`project-guides/team-*/STARTER_KIT.md`); HTML task tracker audited and fixed (engineer count 27→28, Phase E done count, sprint refs, C-Final paths); `project_docs/README.md` updated with `7_Tasks/` structure and Phase D ACTIVE status; TASK_TRACKER.md and PLAN.md Phase C status updated to 100% COMPLETE; Phase D now ACTIVE |
 | 2026-06-08 | **Sprint Board Cleanup**: Renamed Sprint 1.5→Sprint 2, Sprint 2→Sprint 3; Phase E = Sprint 4, Phase F = Sprint 5; marked C-6 DONE; removed TEAM_SYNC_HOW_TO_PULL.md (content embedded in kits) |
