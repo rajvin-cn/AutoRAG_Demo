@@ -2,270 +2,610 @@
 
 **Team:** Team 4 | **Lead:** Vanishree | **Members:** Rajesh S
 **Phase:** D | **Sprint:** Sprint 1 (D-7) → Sprint 2 (D-8, D-9)
-**Updated:** 18-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Updated:** 23-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
 
 # 📋 Table of Contents
 
-1. [Team Overview](#1--team-overview)
-2. [Quick Start](#2--quick-start)
-3. [Team Ownership](#3--team-ownership)
-4. [Sprint Tasks](#4-️-sprint-tasks)
-5. [Dependencies](#5-dependencies)
-6. [Architecture Overview](#6-architecture-overview)
-7. [Rules & Governance](#7-rules--governance)
-8. [Environment Setup](#8-environment-setup)
-9. [Testing & PR Checklist](#9-testing--pr-checklist)
-10. [Definition of Done](#10-definition-of-done)
-11. [Common Mistakes](#11-common-mistakes)
-12. [Escalation Matrix](#12-escalation-matrix)
-13. [How to Raise a Pull Request](#13--how-to-raise-a-pull-request)
-14. [MANDATORY — Before You Raise a PR](#14--mandatory--before-you-raise-a-pr)
-15. [How to Update the Task Tracker](#15-how-to-update-the-task-tracker)
-16. [Questions & Resources](#16-questions--resources)
-17. [Master Checklist](#17--master-checklist)
+1. [Team Overview](#1-team-overview)
+2. [Day 1 Setup](#2-day-1-setup)
+3. [What You Own](#3-what-you-own)
+4. [D-7 Step-by-Step](#4-d-7-step-by-step)
+5. [D-8 Step-by-Step](#5-d-8-step-by-step)
+6. [D-9 Step-by-Step](#6-d-9-step-by-step)
+7. [How to Push Code and Raise a PR](#7-how-to-push-code-and-raise-a-pr)
+8. [Quality Gate — What to Check Before Every PR](#8-quality-gate--what-to-check-before-every-pr)
+9. [Rules You Must Follow](#9-rules-you-must-follow)
+10. [What Not to Do](#10-what-not-to-do)
+11. [Who to Ask for Help](#11-who-to-ask-for-help)
 
 ---
 
-# 1. 👨‍💻 Team Overview
+# 1. Team Overview
 
-## Team Members
+| Name | Role | Main Responsibility |
+|------|------|---------------------|
+| Vanishree | Lead | LangGraph graph wiring, code review, PR approval |
+| Rajesh S | Engineer | State schema, routing functions, tests |
 
-| Name | Role | Responsibility |
-|------|------|----------------|
-| Vanishree | Lead | LangGraph orchestration + checkpointing |
-| Rajesh S | Engineer | State transitions + retry routing |
+## Your 3 tasks
 
-## Current Phase
+| Task | What | Sprint | Blocks |
+|------|------|--------|--------|
+| **D-7** | GraphState schema + 9-node graph | Sprint 1 | EVERYTHING — 7 tasks across 4 teams |
+| **D-8** | PostgreSQL checkpointing | Sprint 2 | D-9, E-1, E-2 |
+| **D-9** | Retry routing edges | Sprint 2 | E-1, E-7, E-8 |
 
-```
-Phase A  ✅ Complete
-Phase B  ✅ Complete
-Phase C  ✅ Complete
-Phase D  ⏳ CRITICAL PATH — Sprint 1 + Sprint 2
-  D-7   ⏳ LangGraph Runtime + GraphState (Sprint 1)
-  D-8   🔜 PostgreSQL Checkpointing (Sprint 2)
-  D-9   🔜 Retry Routing Edges (Sprint 2)
-Phase E  ⏳ Future
-Phase F  ⏳ Future
-```
-
-[↑ Back to top](#-table-of-contents)
+> **D-7 is the #1 priority on the entire board. Start today. Every other agent team is waiting.**
 
 ---
 
-# 2. 🚀 Quick Start
+# 2. Day 1 Setup
 
-### Your Current Goal
+Run these commands in order. Do not skip any step.
+
+```bash
+# Step 1 — Clone the repo (skip if already cloned)
+git clone https://github.com/your-org/autorag-architect.git
+cd autorag-architect
+
+# Step 2 — Get your .env file from Mahesh. Then copy it:
+cp autorag-server/.env.example autorag-server/.env
+# Fill in the values Mahesh gave you — do NOT create your own values
+
+# Step 3 — Install Python dependencies
+cd autorag-server
+uv sync --all-groups
+
+# Step 4 — Install pre-commit hooks (MANDATORY — runs lint before every commit)
+uv add --group=dev pre-commit
+pre-commit install
+
+# Step 5 — Start local services (PostgreSQL + Redis)
+cd ..
+docker compose up -d
+
+# Step 6 — Verify the server starts
+cd autorag-server
+uv run uvicorn app.main:app --reload
+# Visit http://localhost:8000/health — should return {"status": "ok"}
+```
+
+**Read these files before writing any code:**
 
 ```
-D-7 is the HIGHEST PRIORITY task on the board.
-It blocks: D-8, D-9, E-1, E-2 and every agent team.
-
-Start immediately.
-Branch: feature/D-7-langgraph-runtime
-```
-
-### Read These Files First
-
-```
-.claude/docs/GRAPH_STATE.md           ← 32-field ownership registry
-.claude/docs/ARCHITECTURE.md
+autorag-server/app/core/state.py        ← your main file for D-7
+autorag-server/app/core/workflow.py     ← your main file for D-7
 .claude/rules/60-agents.md
 .claude/rules/graph-state-governance.md
 .claude/rules/workflow-contracts.md
-autorag-server/app/core/state.py      ← implement here
-autorag-server/app/core/workflow.py   ← implement here
 ```
-
-### Your Important Folders
-
-```
-autorag-server/
-├── app/
-│   ├── core/
-│   │   ├── state.py        ⭐ GraphState TypedDict (D-7)
-│   │   └── workflow.py     ⭐ build_autorag_graph() (D-7, D-8, D-9)
-│   └── graph/
-│       ├── state.py        ⭐ backward-compat shim (re-exports core/state)
-│       └── nodes/          ← all 9 agent nodes live here
-└── tests/
-```
-
-[↑ Back to top](#-table-of-contents)
 
 ---
 
-# 3. 🎯 Team Ownership
-
-## You OWN
+# 3. What You Own
 
 ```
-GraphState TypedDict (authoritative: app/core/state.py)
-build_autorag_graph() function
-All graph edges and conditional routing
-PostgresSaver checkpointing
-Retry loop edges (observer → diagnoser → improver → ingestion)
-_route_after_evaluator() routing function
-_route_after_observer() routing function
-```
+✅ YOU OWN:
+  app/core/state.py          — GraphState TypedDict (all field definitions)
+  app/core/workflow.py       — build_autorag_graph(), all edges, routing functions
+  app/graph/state.py         — backward-compat shim (re-exports from core/state)
+  app/graph/nodes/*.py       — node SIGNATURES only (stubs are fine for Sprint 1)
+  tests/test_graph_init.py   — integration tests for graph transitions
 
-## You DO NOT OWN
-
+❌ YOU DO NOT OWN:
+  Agent node implementations (Teams 2, 3, 5, 6, 7, 8 own their nodes)
+  Evaluation logic (Team 2)
+  Vector retrieval (Team 6)
+  PII masking (Team 7)
+  ECS deployment (Team 10)
 ```
-❌ Agent node implementations (Teams 2, 3, 5, 6, 7, 8)
-❌ Evaluation logic (Team 2)
-❌ Vector retrieval (Team 6)
-❌ PII masking (Team 7)
-❌ ECS deployment (Team 10)
-```
-
-[↑ Back to top](#-table-of-contents)
 
 ---
 
-# 4. 🛠️ Sprint Tasks
+# 4. D-7 Step-by-Step
+
+**Branch:** `feature/D-7-langgraph-runtime`
+
+```bash
+git checkout development
+git pull origin development
+git checkout -b feature/D-7-langgraph-runtime
+```
 
 ---
 
-## D-7 — LangGraph Runtime + GraphState (CRITICAL PATH)
+## Step 4.1 — Update `app/core/state.py`
 
-### Branch
+The file already exists but is missing ~22 fields and has a wrong field name (`state_version` instead of `graph_state_version`).
 
-```
-feature/D-7-langgraph-runtime
-```
-
-### Objective
-
-Build the GraphState TypedDict and wire the 9-node LangGraph graph. This is the foundation every other team builds on.
-
-### GraphState (authoritative location)
+**Replace the entire contents of `autorag-server/app/core/state.py` with this:**
 
 ```python
-# autorag-server/app/core/state.py
-from typing import TypedDict, List, Optional
+"""GraphState — authoritative state contract for the 9-node LangGraph graph.
 
-class GraphState(TypedDict):
-    # Pipeline identity
-    pipeline_id: str
-    x_trace_id: str
-    graph_state_version: str        # always "v1.0"
-    organization_id: str
+Governance: .claude/rules/graph-state-governance.md
+Ownership:  .claude/docs/GRAPH_STATE.md
+Import:     from app.core.state import GraphState, initial_state
+"""
+from __future__ import annotations
 
-    # User / Session identity (set at API boundary — never mutated downstream)
-    user_id: Optional[str]          # requesting user → cost attribution + HITL routing
-    session_id: Optional[str]       # groups runs in one session → analytics + debugging
-    created_at: Optional[str]       # ISO 8601 run initiation timestamp → SLA baseline
-    updated_at: Optional[str]       # ISO 8601 last state mutation → Observer staleness
-    deployment_id: Optional[str]    # ECS deployment that produced this run → rollback attribution
+from datetime import datetime, timezone
+from typing import Any
 
-    # Query
-    raw_query: str
-    rewritten_query: Optional[str]
+from typing_extensions import TypedDict
 
-    # Ingestion
-    chunks: List[dict]
-    chunk_strategy: str             # semantic | hierarchical | late
 
-    # Retrieval
-    retrieved_chunks: List[dict]
-    compressed_context: Optional[str]
+class GraphState(TypedDict, total=False):
+    # ── Schema metadata ───────────────────────────────────────────────────────
+    graph_state_version: str        # always "v1.0" — never change at runtime
 
-    # Evaluation
-    unified_score: Optional[float]
-    faithfulness: Optional[float]
-    deployment_action: Optional[str]
-    approval_required: bool
-    adversarial_pass_rate: Optional[float]
+    # ── Orchestration boundary (set at API boundary — NEVER mutated by nodes) ─
+    run_id: str                     # UUID v7 — unique per pipeline run
+    pipeline_id: str                # UUID v7 — which pipeline config
+    pipeline_version: str           # e.g. "v1.2"
+    organization_id: str            # UUID v7 — multi-tenant scoping (required)
+    x_trace_id: str                 # UUID v7 — distributed trace (never mutate)
+    user_id: str | None             # UUID v7 — cost attribution + HITL routing
+    session_id: str | None          # UUID v7 — groups runs in one session
+    created_at: str                 # ISO 8601 — run initiation timestamp
+    updated_at: str                 # ISO 8601 — last state mutation
+    deployment_id: str | None       # UUID v7 — ECS deployment for rollback attribution
 
-    # Orchestration
-    retry_count: int
-    max_retries: int                # always 3
-    llm_provider_used: Optional[str]
-    execution_trace: List[dict]     # Rule 86 — each entry must contain:
+    # ── Execution trace (append-only — Rule 86) ───────────────────────────────
+    execution_trace: list[dict[str, Any]]
+    # Each entry shape:
     # { "node": str, "timestamp": str, "x_trace_id": str,
     #   "graph_state_version": str, "latency_ms": int, "status": str,
     #   "retry_count": int, "cost_usd": float, "provider": str,
     #   "prompt_tokens": int, "completion_tokens": int }
 
-    # Deploy
-    deploy_status: Optional[str]
+    # ── Query rewriter (owned by Team 3) ──────────────────────────────────────
+    raw_query: str
+    rewritten_query: str | None
+
+    # ── Builder / Retrieval (owned by Team 6) ─────────────────────────────────
+    query_embedding: list[float] | None
+    retrieved_chunks: list[dict[str, Any]]
+    retrieved_document_count: int | None
+    retrieval_latency_ms: int | None
+    retrieval_strategy: str | None  # "dense" | "hybrid" | "hyde"
+    hyde_document: str | None
+
+    # ── Compressor (owned by Team 3) ──────────────────────────────────────────
+    compressed_context: str | None
+    token_count: int | None
+    chunks: list[dict[str, Any]]
+    chunk_strategy: str | None      # "semantic" | "hierarchical" | "late"
+
+    # ── Generation (owned by Team 3) ──────────────────────────────────────────
+    generated_answer: str | None
+    llm_provider_used: str | None
+    generation_latency_ms: int | None
+
+    # ── Evaluation (owned by Team 2) ──────────────────────────────────────────
+    unified_score: float | None
+    faithfulness: float | None
+    groundedness_score: float | None
+    relevance_score: float | None
+    ragas_metrics: dict[str, Any] | None
+    adversarial_pass_rate: float | None
+    adversarial_pass: bool | None
+    latency_p95_ms: float | None
+    cost_per_query_usd: float | None
+
+    # ── Observation (owned by Observer node) ──────────────────────────────────
+    error_rate: float | None
+    quality_trend: str | None
+    alert_triggered: bool | None
+
+    # ── Diagnosis (owned by Team 7 Diagnoser) ────────────────────────────────
+    failure_type: str | None        # F-01..F-05
+    failure_analysis: str | None
+    confidence: float | None
+    remediation_hint: str | None
+    root_cause_analysis: str | None
+    retry_count: int                # starts at 0 — incremented by observer
+    max_retries: int                # always 3 — never change at runtime
+
+    # ── Improvement (owned by Team 8) ─────────────────────────────────────────
+    variant_config: dict[str, Any] | None
+    variant_id: str | None
+    improvement_attempt: int | None
+    score_delta: float | None
+
+    # ── HITL gate ─────────────────────────────────────────────────────────────
+    approval_required: bool
+    approval_status: str | None     # "pending" | "approved" | "rejected"
+    approved_by: str | None
+    approval_token: str | None
+
+    # ── Deployment (owned by Team 10) ─────────────────────────────────────────
+    deployment_decision: str | None
+    deploy_status: str | None
+    ecs_task_arn: str | None
+    blue_task_arn: str | None
+    green_task_arn: str | None
+    active_task_arn: str | None
+    rollback_reason: str | None
+    ecr_image_uri: str | None
+
+    # ── Safety / guardrails ───────────────────────────────────────────────────
     guardrail_blocked: bool
-    guardrail_block_reason: Optional[str]
-```
+    guardrail_block_reason: str | None
 
-### Graph Wiring (9 nodes)
 
-```python
-# autorag-server/app/core/workflow.py
-def build_autorag_graph():
-    graph = StateGraph(GraphState)
-    graph.add_node("ingestion", ingestion_node)
-    graph.add_node("query_rewriter", query_rewriter_node)
-    graph.add_node("builder", builder_node)
-    graph.add_node("compressor", compressor_node)
-    graph.add_node("evaluator", evaluator_node)
-    graph.add_node("observer", observer_node)
-    graph.add_node("diagnoser", diagnoser_node)
-    graph.add_node("improver", improver_node)
-    graph.add_node("deployer", deployer_node)
-
-    graph.set_entry_point("ingestion")
-    graph.add_edge("ingestion", "query_rewriter")
-    graph.add_edge("query_rewriter", "builder")
-    graph.add_edge("builder", "compressor")
-    graph.add_edge("compressor", "evaluator")
-    graph.add_conditional_edges("evaluator", _route_after_evaluator)
-    graph.add_edge("observer", "diagnoser")
-    graph.add_edge("diagnoser", "improver")
-    graph.add_edge("improver", "ingestion")
-    return graph.compile()
-```
-
-### Acceptance Criteria
-
-```
-✓ GraphState TypedDict in app/core/state.py
-✓ Backward-compat shim in app/graph/state.py
-✓ initial_state() factory function
-✓ build_autorag_graph() in app/core/workflow.py
-✓ All 9 nodes declared (stubs accepted for Sprint 1)
-✓ _route_after_evaluator() stub routing function
-✓ Integration test: graph initialises without errors
-✓ make lint + make test pass
+def initial_state(
+    *,
+    run_id: str,
+    pipeline_id: str,
+    organization_id: str,
+    x_trace_id: str,
+    user_id: str,
+    session_id: str,
+    raw_query: str = "",
+    pipeline_version: str = "v1.0",
+    deployment_id: str | None = None,
+) -> GraphState:
+    """Factory — creates a clean GraphState for a new pipeline run."""
+    now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    return GraphState(
+        graph_state_version="v1.0",
+        run_id=run_id,
+        pipeline_id=pipeline_id,
+        pipeline_version=pipeline_version,
+        organization_id=organization_id,
+        x_trace_id=x_trace_id,
+        user_id=user_id,
+        session_id=session_id,
+        created_at=now,
+        updated_at=now,
+        deployment_id=deployment_id,
+        execution_trace=[],
+        raw_query=raw_query,
+        rewritten_query=None,
+        query_embedding=None,
+        retrieved_chunks=[],
+        retrieved_document_count=None,
+        retrieval_latency_ms=None,
+        retrieval_strategy=None,
+        hyde_document=None,
+        compressed_context=None,
+        token_count=None,
+        chunks=[],
+        chunk_strategy=None,
+        generated_answer=None,
+        llm_provider_used=None,
+        generation_latency_ms=None,
+        unified_score=None,
+        faithfulness=None,
+        groundedness_score=None,
+        relevance_score=None,
+        ragas_metrics=None,
+        adversarial_pass_rate=None,
+        adversarial_pass=None,
+        latency_p95_ms=None,
+        cost_per_query_usd=None,
+        error_rate=None,
+        quality_trend=None,
+        alert_triggered=None,
+        failure_type=None,
+        failure_analysis=None,
+        confidence=None,
+        remediation_hint=None,
+        root_cause_analysis=None,
+        retry_count=0,
+        max_retries=3,
+        variant_config=None,
+        variant_id=None,
+        improvement_attempt=None,
+        score_delta=None,
+        approval_required=False,
+        approval_status=None,
+        approved_by=None,
+        approval_token=None,
+        deployment_decision=None,
+        deploy_status=None,
+        ecs_task_arn=None,
+        blue_task_arn=None,
+        green_task_arn=None,
+        active_task_arn=None,
+        rollback_reason=None,
+        ecr_image_uri=None,
+        guardrail_blocked=False,
+        guardrail_block_reason=None,
+    )
 ```
 
 ---
 
-## D-8 — PostgreSQL Graph Checkpointing
+## Step 4.2 — Verify `app/graph/state.py` (backward-compat shim)
 
-### Branch
+Open `autorag-server/app/graph/state.py`. It must contain exactly this — nothing else:
 
+```python
+from app.core.state import GraphState, initial_state  # noqa: F401
+
+__all__ = ["GraphState", "initial_state"]
 ```
-feature/D-8-graph-checkpointing
+
+If it already says this — no change needed. If different — replace it.
+
+---
+
+## Step 4.3 — Fix routing functions in `app/core/workflow.py`
+
+The file already exists. You need to fix the `_route_after_evaluator()` function — it currently has the wrong logic (missing guardrail check, wrong HITL path, wrong faithfulness handling).
+
+**Find `_route_after_evaluator` in `workflow.py` and replace it with this exact function:**
+
+```python
+def _route_after_evaluator(state: GraphState) -> str:
+    """Route after Evaluator. Priority order is FIXED — do not reorder.
+
+    1. Safety override (guardrail_blocked) — highest priority
+    2. Faithfulness hard block (< 0.5) — non-bypassable
+    3. Adversarial block (pass_rate < 1.0)
+    4. Deploy gate (>= 0.85)
+    5. HITL gate (0.70–0.84)
+    6. Retry loop (< 0.70)
+    """
+    from langgraph.graph import END
+
+    if state.get("guardrail_blocked"):
+        return END
+
+    if (state.get("faithfulness") or 1.0) < 0.5:
+        return END
+
+    if (state.get("adversarial_pass_rate") or 1.0) < 1.0:
+        return END
+
+    score = state.get("unified_score") or 0.0
+
+    if score >= 0.85:
+        return "deployer"
+    if score >= 0.70:
+        return "hitl"
+    return "observer"
 ```
 
-### Objective
+**Also find `_route_after_observer` and replace it with:**
 
-Wire AsyncPostgresSaver into build_autorag_graph() so every node completion is checkpointed to Supabase PostgreSQL. Enables crash recovery.
+```python
+def _route_after_observer(state: GraphState) -> str:
+    """End the retry loop after max_retries attempts."""
+    from langgraph.graph import END
 
-### Key Change
+    if (state.get("retry_count") or 0) >= (state.get("max_retries") or 3):
+        return END
+    return "diagnoser"
+```
+
+**Then add the missing `hitl` stub node near the other node stubs in `workflow.py`:**
+
+```python
+async def _stub_hitl_node(state: GraphState) -> GraphState:
+    """HITL approval gate — TODO(Team 10): wire SendGrid + Twilio in F-8."""
+    raise NotImplementedError("HITL node — see task F-8")
+```
+
+**Then in `build_autorag_graph()`, register the hitl node and its edge:**
+
+```python
+graph.add_node("hitl", _stub_hitl_node)
+graph.add_edge("hitl", "deployer")
+
+# Make sure the evaluator conditional edge map includes "hitl":
+graph.add_conditional_edges(
+    "evaluator",
+    _route_after_evaluator,
+    {"deployer": "deployer", "hitl": "hitl", "observer": "observer", END: END},
+)
+```
+
+---
+
+## Step 4.4 — Verify all 9 node stubs have correct signatures
+
+Open each file in `autorag-server/app/graph/nodes/`. Every function must match this pattern:
+
+```python
+from app.core.state import GraphState
+
+async def ingestion_node(state: GraphState) -> GraphState:
+    raise NotImplementedError("Ingestion node — owned by Team 7 (D-5, D-6)")
+```
+
+The `async def` keyword and `-> GraphState` return type are mandatory.
+Stubs that `raise NotImplementedError` are accepted for Sprint 1.
+
+Files to check — each must have the correct function name:
+
+| File | Function name |
+|------|---------------|
+| `ingestion.py` | `ingestion_node` |
+| `query_rewriter.py` | `query_rewriter_node` |
+| `builder.py` | `builder_node` |
+| `compressor.py` | `compressor_node` |
+| `evaluator.py` | `evaluator_node` |
+| `observer.py` | `observer_node` |
+| `diagnoser.py` | `diagnoser_node` |
+| `improver.py` | `improver_node` |
+| `deployer.py` | `deployer_node` |
+
+---
+
+## Step 4.5 — Write integration tests
+
+Create `autorag-server/tests/test_graph_init.py` with these 7 tests. All 7 must pass before you raise the PR.
+
+```python
+"""Integration tests for D-7 — GraphState schema + graph wiring.
+
+AC-7 requirement: all 7 tests must pass before PR is raised.
+"""
+from __future__ import annotations
+
+import pytest
+from langgraph.graph import END
+
+from app.core.state import GraphState, initial_state
+from app.core.workflow import _route_after_evaluator, _route_after_observer, build_autorag_graph
+
+SAMPLE_IDS = {
+    "run_id": "01900000-0000-7000-8000-000000000001",
+    "pipeline_id": "01900000-0000-7000-8000-000000000002",
+    "organization_id": "01900000-0000-7000-8000-000000000003",
+    "x_trace_id": "01900000-0000-7000-8000-000000000004",
+    "user_id": "01900000-0000-7000-8000-000000000005",
+    "session_id": "01900000-0000-7000-8000-000000000006",
+}
+
+
+def test_graph_compiles_without_error() -> None:
+    """[AC-7.1] build_autorag_graph() must compile with no ImportError or TypeError."""
+    graph = build_autorag_graph()
+    assert graph is not None
+
+
+def test_initial_state_has_all_identity_fields() -> None:
+    """[AC-7.2] initial_state() must return state with all 5 identity fields."""
+    state = initial_state(**SAMPLE_IDS)
+    assert state["user_id"] == SAMPLE_IDS["user_id"]
+    assert state["session_id"] == SAMPLE_IDS["session_id"]
+    assert state["created_at"].endswith("Z")
+    assert state["updated_at"].endswith("Z")
+    assert state.get("deployment_id") is None
+
+
+def test_initial_state_graph_state_version() -> None:
+    """[AC-7.3] graph_state_version must be 'v1.0'."""
+    state = initial_state(**SAMPLE_IDS)
+    assert state["graph_state_version"] == "v1.0"
+
+
+def test_initial_state_retry_defaults() -> None:
+    """[AC-7.4] retry_count=0 and max_retries=3 on fresh state."""
+    state = initial_state(**SAMPLE_IDS)
+    assert state["retry_count"] == 0
+    assert state["max_retries"] == 3
+
+
+def test_route_after_evaluator_faithfulness_hard_block() -> None:
+    """[AC-7.5] faithfulness < 0.5 must return END regardless of score."""
+    state = initial_state(**SAMPLE_IDS)
+    state["faithfulness"] = 0.3
+    state["unified_score"] = 0.90        # would normally deploy — faithfulness overrides
+    state["adversarial_pass_rate"] = 1.0
+    state["guardrail_blocked"] = False
+    assert _route_after_evaluator(state) == END
+
+
+def test_route_after_evaluator_guardrail_blocked() -> None:
+    """[AC-7.6] guardrail_blocked=True must return END — highest priority."""
+    state = initial_state(**SAMPLE_IDS)
+    state["guardrail_blocked"] = True
+    state["unified_score"] = 0.95
+    state["faithfulness"] = 0.9
+    assert _route_after_evaluator(state) == END
+
+
+def test_route_after_observer_ends_at_max_retries() -> None:
+    """[AC-7.7] retry_count >= max_retries must return END."""
+    state = initial_state(**SAMPLE_IDS)
+    state["retry_count"] = 3
+    state["max_retries"] = 3
+    assert _route_after_observer(state) == END
+```
+
+---
+
+## Step 4.6 — Run quality gate
+
+Before committing:
+
+```bash
+cd autorag-server
+uv run ruff check app          # must be zero errors
+uv run mypy app                # must be zero errors
+uv run pytest tests/test_graph_init.py -v   # all 7 must pass
+```
+
+---
+
+# 5. D-8 Step-by-Step
+
+**Branch:** `feature/D-8-graph-checkpointing`
+
+> Only start D-8 after D-7 is **merged** into `development`.
+
+```bash
+git checkout development
+git pull origin development
+git checkout -b feature/D-8-graph-checkpointing
+```
+
+## What to change
+
+Open `autorag-server/app/core/workflow.py`.
+
+Change `build_autorag_graph()` to `async` and wire `AsyncPostgresSaver`:
 
 ```python
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from langgraph.graph import END, StateGraph
+
+from app.core.config import settings
+from app.core.state import GraphState
+from app.graph.nodes.ingestion import ingestion_node
+# ... import all 9 nodes ...
+
 
 async def build_autorag_graph():
-    async with AsyncPostgresSaver.from_conn_string(
-        settings.database_url
-    ) as checkpointer:
+    """Build and compile the 9-node LangGraph with PostgreSQL checkpointing."""
+    async with AsyncPostgresSaver.from_conn_string(settings.database_url) as checkpointer:
         graph = StateGraph(GraphState)
-        # ... add nodes ...
-        return graph.compile(checkpointer=checkpointer)
 
-# Per-run config
+        graph.add_node("ingestion", ingestion_node)
+        graph.add_node("query_rewriter", query_rewriter_node)
+        graph.add_node("builder", builder_node)
+        graph.add_node("compressor", compressor_node)
+        graph.add_node("evaluator", evaluator_node)
+        graph.add_node("observer", observer_node)
+        graph.add_node("diagnoser", diagnoser_node)
+        graph.add_node("improver", improver_node)
+        graph.add_node("deployer", deployer_node)
+        graph.add_node("hitl", _stub_hitl_node)
+
+        graph.set_entry_point("ingestion")
+        graph.add_edge("ingestion", "query_rewriter")
+        graph.add_edge("query_rewriter", "builder")
+        graph.add_edge("builder", "compressor")
+        graph.add_edge("compressor", "evaluator")
+        graph.add_conditional_edges(
+            "evaluator",
+            _route_after_evaluator,
+            {"deployer": "deployer", "hitl": "hitl", "observer": "observer", END: END},
+        )
+        graph.add_conditional_edges(
+            "observer",
+            _route_after_observer,
+            {"diagnoser": "diagnoser", END: END},
+        )
+        graph.add_edge("diagnoser", "improver")
+        graph.add_edge("improver", "ingestion")
+        graph.add_edge("hitl", "deployer")
+        graph.add_edge("deployer", END)
+
+        return graph.compile(checkpointer=checkpointer)
+```
+
+Every graph invocation must pass this per-run config:
+
+```python
 config = {
     "configurable": {
         "thread_id": state["pipeline_id"],
@@ -274,587 +614,276 @@ config = {
 }
 ```
 
-### Acceptance Criteria
+## D-8 acceptance criteria
 
 ```
 ✓ AsyncPostgresSaver wired in build_autorag_graph()
 ✓ thread_id = pipeline_id in every invocation config
-✓ Checkpoint row saved after each node completes
-✓ Crash-resume test: kill at node 3, restart, resumes at node 4
+✓ Checkpoint row saved to Supabase PostgreSQL after each node completes
 ✓ x_trace_id unchanged across checkpoint save/restore
 ✓ make lint + make test pass
 ```
 
 ---
 
-## D-9 — Explicit Retry Graph Edges
+# 6. D-9 Step-by-Step
 
-### Branch
+**Branch:** `feature/D-9-retry-routing`
 
-```
-feature/D-9-retry-routing
-```
-
-### Objective
-
-Implement the autonomous retry loop as explicit graph edges. No inline try/except loops inside any node.
-
-### Routing Functions
-
-```python
-def _route_after_evaluator(state: GraphState) -> str:
-    if state.get("guardrail_blocked"):
-        return END
-    if state.get("faithfulness", 1.0) < 0.5:
-        return END                    # hard block
-    score = state.get("unified_score", 0.0)
-    if score >= 0.85:
-        return "deployer"
-    if score >= 0.70:
-        return "hitl"
-    return "observer"
-
-def _route_after_observer(state: GraphState) -> str:
-    if state.get("retry_count", 0) >= state.get("max_retries", 3):
-        return END
-    return "diagnoser"
-```
-
-### Acceptance Criteria
-
-```
-✓ _route_after_evaluator() correct for all 4 branches
-✓ _route_after_observer() terminates at retry_count >= 3
-✓ faithfulness < 0.5 → END regardless of score
-✓ guardrail_blocked → END regardless of score
-✓ Observer increments retry_count before routing
-✓ Zero inline try/except retry loops in any node
-✓ Integration test: 3× score=0.60 → loop ends at END
-✓ Integration test: faithfulness=0.40 → immediate END
-✓ make lint + make test pass
-```
-
-[↑ Back to top](#-table-of-contents)
-
----
-
-# 5. Dependencies
-
-| Dependency | Team | Sprint | Status |
-|---|---|---|---|
-| D-1 FastAPI Shell | Team 10 | Sprint 1 | ✅ DONE |
-| D-2 DB Schema | Team 1 | Sprint 1 | ✅ DONE (checkpoints table exists) |
-
-### Teams Waiting on D-7
-
-```
-Team 3   E-2 Query Rewriter
-Team 5   D-12 Gemini Embeddings
-Team 6   D-10 Vector Client
-Team 7   D-5/D-6 Ingestion
-Team 8   D-11 Chunking
-Team 2   D-15 Evaluator
-ALL teams — every agent node uses GraphState
-```
-
-[↑ Back to top](#-table-of-contents)
-
----
-
-# 6. Architecture Overview
-
-```
-autorag-server/app/core/
-├── state.py       ← GraphState TypedDict (authoritative)
-└── workflow.py    ← build_autorag_graph() + routing functions
-
-autorag-server/app/graph/
-├── state.py       ← backward-compat shim (re-exports core/state)
-└── nodes/
-    ├── ingestion.py
-    ├── query_rewriter.py
-    ├── builder.py
-    ├── compressor.py
-    ├── evaluator.py
-    ├── observer.py
-    ├── diagnoser.py
-    ├── improver.py
-    └── deployer.py
-```
-
-[↑ Back to top](#-table-of-contents)
-
----
-
-# 7. Rules & Governance
-
-```
-Rule 60  All nodes: async def, stateless, GraphState only
-Rule 60  No hidden mutable state outside GraphState
-Rule 60  No inline retry loops — retries = explicit edges
-```
-
-### Forbidden Patterns
-
-```python
-# ❌ FORBIDDEN — inline retry inside node
-async def my_node(state):
-    for attempt in range(3):    # NEVER
-        try: ...
-        except: continue
-
-# ✅ CORRECT — retry as explicit edge in workflow.py
-# observer → diagnoser → improver → ingestion
-```
-
-### GraphState Rules
-
-```
-✓ Add field → Architecture Review required
-✓ x_trace_id must be propagated unchanged
-✓ PII must NEVER enter GraphState unmasked
-✓ graph_state_version = "v1.0" always
-```
-
-[↑ Back to top](#-table-of-contents)
-
----
-
-# 8. Environment Setup
-
-```bash
-cd autorag-server
-uv add langgraph langgraph-checkpoint-postgres
-uv sync --all-groups
-
-docker compose up -d
-uv run uvicorn app.main:app --reload
-```
-
-Required env vars (`autorag-server/.env.dev`):
-
-```bash
-DATABASE_URL=postgresql+asyncpg://...
-GEMINI_API_KEY=euri-<key>
-LLM_BASE_URL=https://api.euron.one/api/v1/euri
-REDIS_URL=redis://localhost:6379
-```
-
-[↑ Back to top](#-table-of-contents)
-
----
-
-# 9. Testing & PR Checklist
-
-### Lint
-
-```bash
-cd autorag-server && uv run ruff check app
-```
-
-Expected: `All checks passed!`
-
-### Tests
-
-```bash
-uv run pytest tests/ -q
-```
-
-Expected: `X passed, 0 failed`
-
-### Type Check
-
-```bash
-uv run mypy app
-```
-
-Expected: `Success: no issues found`
-
-### Branch Rules
-
-```
-✅ feature/D-7-langgraph-runtime   → development
-✅ feature/D-8-graph-checkpointing → development
-✅ feature/D-9-retry-routing       → development
-
-❌ Never PR to main
-❌ Never PR to staging
-```
-
-### 🏁 One-Line Gate
-
-```bash
-cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
-```
-
-[↑ Back to top](#-table-of-contents)
-
----
-
-# 10. Definition of Done
-
-```
-✓ GraphState TypedDict complete with all fields
-✓ build_autorag_graph() wires all 9 nodes
-✓ Checkpointing saves state after every node
-✓ Retry loop terminates at max_retries = 3
-✓ faithfulness < 0.5 → hard block verified
-✓ Ruff lint passes
-✓ Pytest passes
-✓ Mypy passes
-✓ PR merged into development
-✓ TASK_TRACKER.md updated to DONE
-✓ Notify all downstream teams (3, 5, 6, 7, 8, 2)
-```
-
-[↑ Back to top](#-table-of-contents)
-
----
-
-# 11. Common Mistakes
-
-```
-❌ Inline retry loops inside node functions
-❌ Storing mutable state outside GraphState
-❌ Adding GraphState fields without Architecture Review
-❌ Using trace_id instead of x_trace_id
-❌ Importing GraphState from anywhere other than
-   app.core.state or app.graph.state (shim)
-❌ PR to main branch
-```
-
-[↑ Back to top](#-table-of-contents)
-
----
-
-# 12. Escalation Matrix
-
-| Issue | Contact |
-|---|---|
-| Team Blocker | Vanishree |
-| GraphState Architecture | Mahesh Kumar |
-| LangGraph Questions | Vanishree |
-| Checkpoint Issues | Rajesh S |
-| Production Issue | Mahesh + Bhavesh |
-
-[↑ Back to top](#-table-of-contents)
-
----
-
-# 13. 🔀 How to Raise a Pull Request
-
----
-
-## D-7 — LangGraph Runtime + GraphState
-
-### Step 1 — Create your branch from `development`
+> Only start D-9 after D-8 is **merged** into `development`.
 
 ```bash
 git checkout development
 git pull origin development
-git checkout -b feature/D-7-langgraph-runtime
-```
-
-### Step 2 — Work and commit incrementally
-
-```bash
-git add autorag-server/app/core/state.py autorag-server/app/core/workflow.py autorag-server/tests/
-git commit -m "feat(orchestration): D-7 LangGraph runtime + GraphState schema
-
-- GraphState TypedDict with 27 fields in app/core/state.py
-- build_autorag_graph() wires all 9 nodes in app/core/workflow.py
-- Backward-compat shim in app/graph/state.py
-- initial_state() factory function
-- Integration test: graph initialises without errors"
-```
-
-### Step 3 — Push and open PR
-
-```bash
-git push origin feature/D-7-langgraph-runtime
-```
-
-Go to **GitHub → Pull Requests → New Pull Request**:
-- **Base**: `development` ← **never `main` or `staging`**
-- **Compare**: `feature/D-7-langgraph-runtime`
-
-### Step 4 — PR title and body
-
-**Title**: `feat(orchestration): D-7 LangGraph runtime + GraphState schema`
-
-**Body**:
-```
-## Summary
-- GraphState TypedDict (authoritative) in app/core/state.py
-- build_autorag_graph() wires all 9 nodes with stubs
-- Backward-compat shim re-exports from app.core.state
-- initial_state() factory for test scaffolding
-
-## Task
-Closes D-7 — feature/D-7-langgraph-runtime
-
-## Testing
-- [ ] Graph initialises without ImportError
-- [ ] All 9 node stubs callable from workflow
-- [ ] make lint passes (ruff + mypy)
-- [ ] make test passes (pytest)
-
-## Checklist
-- [ ] Branch → development (not main/staging)
-- [ ] No .env files in diff
-- [ ] No secrets or PII in diff
-- [ ] TASK_TRACKER.md updated to DONE
-```
-
-### Step 5 — Request review
-
-- Assign **Vanishree** as reviewer
-- Tag **Mahesh Kumar** — D-7 is critical path, notify immediately on merge
-- Post in team channel: "D-7 PR raised — all agent teams unblocked on merge"
-
-### Step 6 — After merge
-
-```bash
-git checkout development && git pull origin development
-```
-
-Update `.claude/TASK_TRACKER.md` → D-7 status to `DONE`.
-**Notify all teams**: Teams 2, 3, 5, 6, 7, 8 can now import `GraphState`.
-
----
-
-## D-8 — PostgreSQL Checkpointing
-
-### Step 1 — Create branch
-
-```bash
-git checkout development && git pull origin development
-git checkout -b feature/D-8-graph-checkpointing
-```
-
-### Step 2 — Commit
-
-```bash
-git add autorag-server/app/core/workflow.py autorag-server/tests/
-git commit -m "feat(orchestration): D-8 PostgreSQL graph checkpointing
-
-- AsyncPostgresSaver from langgraph-checkpoint-postgres
-- thread_id = pipeline_id for per-run checkpoint isolation
-- x_trace_id propagated unchanged through checkpoint save/restore
-- Integration test: crash-resume verified on node 3 → node 4"
-```
-
-### Step 3 — Push and open PR
-
-```bash
-git push origin feature/D-8-graph-checkpointing
-```
-
-**Title**: `feat(orchestration): D-8 PostgreSQL graph checkpointing`
-
-**Body**:
-```
-## Summary
-- AsyncPostgresSaver wired in build_autorag_graph()
-- thread_id = pipeline_id for checkpoint isolation
-- x_trace_id preserved across checkpoint save/restore
-
-## Task
-Closes D-8 — feature/D-8-graph-checkpointing
-
-## Testing
-- [ ] Checkpoint row in Supabase `checkpoints` table after each node
-- [ ] Crash-resume: kill at node 3, restart, resumes at node 4
-- [ ] make lint + make test pass
-
-## Checklist
-- [ ] Branch → development
-- [ ] No secrets in diff
-- [ ] TASK_TRACKER.md D-8 → DONE
-```
-
----
-
-## D-9 — Retry Routing Edges
-
-### Step 1 — Create branch
-
-```bash
-git checkout development && git pull origin development
 git checkout -b feature/D-9-retry-routing
 ```
 
-### Step 2 — Commit
+## What to verify
 
-```bash
-git add autorag-server/app/core/workflow.py autorag-server/tests/
-git commit -m "feat(orchestration): D-9 Explicit retry graph edges
+The routing functions were written in D-7. D-9 work is:
 
-- _route_after_evaluator(): deploy | hitl | observer | END
-- _route_after_observer(): diagnoser or END (max 3 retries)
-- faithfulness < 0.5 → hard block END (non-bypassable)
-- Observer increments retry_count before routing
-- Integration test: 3× score=0.60 → terminates at END"
+1. Confirm `_route_after_evaluator` handles all 6 branches (see Step 4.3 above)
+2. Confirm `_route_after_observer` ends at `retry_count >= max_retries`
+3. Write 4 additional integration tests for the full retry loop
+
+## Additional D-9 tests to add to `tests/test_graph_init.py`
+
+```python
+def test_route_after_evaluator_hitl_path() -> None:
+    """[D-9] score 0.70–0.84 must route to hitl (not deployer)."""
+    state = initial_state(**SAMPLE_IDS)
+    state["unified_score"] = 0.78
+    state["faithfulness"] = 0.85
+    state["adversarial_pass_rate"] = 1.0
+    state["guardrail_blocked"] = False
+    assert _route_after_evaluator(state) == "hitl"
+
+
+def test_route_after_evaluator_deploy_path() -> None:
+    """[D-9] score >= 0.85 must route to deployer."""
+    state = initial_state(**SAMPLE_IDS)
+    state["unified_score"] = 0.90
+    state["faithfulness"] = 0.85
+    state["adversarial_pass_rate"] = 1.0
+    state["guardrail_blocked"] = False
+    assert _route_after_evaluator(state) == "deployer"
+
+
+def test_route_after_evaluator_retry_path() -> None:
+    """[D-9] score < 0.70 must route to observer (retry loop)."""
+    state = initial_state(**SAMPLE_IDS)
+    state["unified_score"] = 0.55
+    state["faithfulness"] = 0.85
+    state["adversarial_pass_rate"] = 1.0
+    state["guardrail_blocked"] = False
+    assert _route_after_evaluator(state) == "observer"
+
+
+def test_route_after_observer_continues_under_max() -> None:
+    """[D-9] retry_count < max_retries must route to diagnoser."""
+    state = initial_state(**SAMPLE_IDS)
+    state["retry_count"] = 1
+    state["max_retries"] = 3
+    assert _route_after_observer(state) == "diagnoser"
 ```
 
-### Step 3 — Push and open PR
+## D-9 acceptance criteria
 
-```bash
-git push origin feature/D-9-retry-routing
 ```
-
-**Title**: `feat(orchestration): D-9 Explicit retry graph edges`
-
-**Step 5 — Reviewers**: Assign **Vanishree**, tag **Mahesh Kumar** (critical path).
-
-**Step 6 — After merge**: Notify Team 2 (evaluator) and Team 3 (improver) — retry loop is live.
-
-[↑ Back to top](#-table-of-contents)
+✓ _route_after_evaluator() correct for all 6 branches
+✓ _route_after_observer() terminates at retry_count >= 3
+✓ faithfulness < 0.5 → END regardless of score
+✓ guardrail_blocked → END regardless of score
+✓ adversarial_pass_rate < 1.0 → END
+✓ Zero inline try/except retry loops in any node
+✓ All integration tests pass
+✓ make lint + make test pass
+```
 
 ---
 
-# 14. ⚠️ MANDATORY — Before You Raise a PR
+# 7. How to Push Code and Raise a PR
 
-> CI will automatically block your merge if any of these fail.
-> Run every step locally BEFORE raising a PR. No exceptions.
+## Saving your work (commit as you go)
 
-### ✅ Step 1 — Lint
+```bash
+# Check which files you changed
+git status
+
+# Stage ONLY your files (never stage unrelated files)
+git add autorag-server/app/core/state.py
+git add autorag-server/app/core/workflow.py
+git add autorag-server/app/graph/state.py
+git add autorag-server/tests/test_graph_init.py
+
+# Commit with a clear message — include task ID
+git commit -m "feat(D-7): add 22 missing GraphState fields + fix routing logic"
+
+# Push to your feature branch
+git push origin feature/D-7-langgraph-runtime
+```
+
+## Raising the PR when D-7 is done
+
+```bash
+# Step 1 — Make sure you have the latest changes from development
+git fetch origin
+git rebase origin/development
+
+# Step 2 — Run quality gate (Section 8 below) — all 3 must pass before next step
+
+# Step 3 — Push final version
+git push origin feature/D-7-langgraph-runtime
+
+# Step 4 — Go to GitHub
+#   Click: Pull Requests → New Pull Request
+#   Base branch:    development    ← ALWAYS (never main, never staging)
+#   Compare branch: feature/D-7-langgraph-runtime
+
+# Step 5 — PR title
+#   feat(D-7): LangGraph + GraphState — 36-field TypedDict, graph wiring, routing fix
+
+# Step 6 — PR description must include:
+#   - Summary: new fields added, routing fixed, hitl node added
+#   - How to test: cd autorag-server && uv run pytest tests/test_graph_init.py -v
+#   - What it unblocks: D-8, D-9, and all 7 agent teams
+
+# Step 7 — Add Mahesh Kumar as reviewer
+
+# Step 8 — Do NOT merge yourself — wait for Mahesh approval
+```
+
+## Hard rules for git
+
+```
+❌ Never:  git push origin development      — push directly to shared branch
+❌ Never:  git push origin main             — never push to main
+❌ Never:  git commit -m "fix"              — meaningless commit message
+❌ Never:  git add -A                       — may accidentally stage .env
+❌ Never:  commit any .env file             — blocked by .gitignore, but double-check
+```
+
+---
+
+# 8. Quality Gate — What to Check Before Every PR
+
+All 3 commands must pass with zero errors. Run from inside `autorag-server/`.
 
 ```bash
 cd autorag-server
+
+# 1. Lint — Python style + type check
 uv run ruff check app
-```
-
-🟢 Expected: `All checks passed!`
-
-### ✅ Step 2 — Tests
-
-```bash
-uv run pytest tests/ -q
-```
-
-🟢 Expected: `X passed, 0 failed`
-
-### ✅ Step 3 — Type Check
-
-```bash
 uv run mypy app
+# Expected: no output = all clear. Any line of output = fix before PR.
+
+# 2. Tests
+uv run pytest tests/test_graph_init.py -v
+# Expected: 7 passed (D-7), or 11 passed (D-9). Zero failures, zero errors.
+
+# 3. Import check — graph must compile
+uv run python -c "from app.core.workflow import build_autorag_graph; print('Graph OK')"
+# Expected: prints "Graph OK"
 ```
 
-🟢 Expected: `Success: no issues found`
+## Manual checklist before every PR
 
-### ✅ Step 4 — Branch Rule
-
-| ✅ DO | ❌ NEVER |
-|---|---|
-| PR → `development` | PR → `main` |
-| Branch: `feature/D-7-langgraph-runtime` | PR → `staging` |
-| One task per branch | Inline retry loops inside nodes |
-
-### 🏁 One-Line Final Gate
-
-```bash
-cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
 ```
-
-[↑ Back to top](#-table-of-contents)
+[ ] ruff check app        → zero errors
+[ ] mypy app              → zero errors
+[ ] pytest tests/ -q      → all tests pass
+[ ] Graph import check    → prints "Graph OK"
+[ ] No .env in diff       → git diff --name-only | grep "\.env"  must return nothing
+[ ] No hardcoded keys     → grep -r "AIza" app/   must return nothing
+[ ] Branch is current     → git fetch && git rebase origin/development
+[ ] PR title has task ID  → starts with feat(D-7): or feat(D-8): or feat(D-9):
+[ ] Base branch shown as  → "development" in GitHub PR form (not main)
+[ ] Mahesh added as reviewer
+[ ] TASK_TRACKER.md D-7 status updated to DONE after merge (Vanishree does this)
+[ ] Notify downstream teams after merge: Teams 2, 3, 5, 6, 7, 8
+```
 
 ---
 
-# 15. How to Update the Task Tracker
+# 9. Rules You Must Follow
 
-After each task merges into `development`:
-
-1. Open `.claude/TASK_TRACKER.md`
-2. Find the row for `D-7`, `D-8`, or `D-9`
-3. Change status column from `PENDING` → `DONE`
-4. Commit:
-
-```bash
-git add .claude/TASK_TRACKER.md
-git commit -m "docs(tracker): update D-7 status to DONE"
-git push origin development
-```
-
-5. Post in team channel: "D-7 DONE ✅ — Teams 2, 3, 5, 6, 7, 8 can now use GraphState"
-
-[↑ Back to top](#-table-of-contents)
+| Rule | What it means for your code |
+|------|-----------------------------|
+| **Rule 60** | Every node must be `async def` — never `def` (synchronous) |
+| **Rule 60** | Nodes are stateless — no instance variables, no globals |
+| **Rule 60** | No `try/except` retry loops inside nodes — retries are graph edges only |
+| **graph-state-governance Rule 2** | Each node only writes fields it owns — never overwrite another team's fields |
+| **graph-state-governance Rule 5** | Every node must append an entry to `execution_trace` |
+| **graph-state-governance Rule 6** | PII must be masked BEFORE writing to GraphState — no raw emails/phones/tokens |
+| **graph-state-governance Rule 7** | `x_trace_id` propagates unchanged through every node — never reassign it |
+| **graph-state-governance Rule 8** | Adding a new GraphState field requires Architecture Review from Mahesh |
+| **Rule 86** | Cost/token data goes in `execution_trace` only — never add `agent_metrics` to GraphState |
 
 ---
 
-# 16. Questions & Resources
+# 10. What Not to Do
 
-| Question | Where to look |
-|---|---|
-| LangGraph node rules | `.claude/rules/60-agents.md` |
-| GraphState field ownership | `.claude/docs/GRAPH_STATE.md` |
-| Retry / routing contracts | `.claude/rules/workflow-contracts.md` |
-| GraphState governance | `.claude/rules/graph-state-governance.md` |
-| Checkpoint spec | `.claude/specs/agents/` |
-| Architecture overview | `.claude/docs/ARCHITECTURE.md` |
-| Team blocker | Vanishree (lead) |
-| Architecture decisions | Mahesh Kumar |
+```python
+# ❌ FORBIDDEN — inline retry loop inside node
+async def my_node(state: GraphState) -> GraphState:
+    for attempt in range(3):           # NEVER — this is hidden state
+        try:
+            result = await call_llm()
+        except Exception:
+            continue
+    return state
 
-[↑ Back to top](#-table-of-contents)
+# ✅ CORRECT — retry is an explicit graph edge in workflow.py
+# observer → diagnoser → improver → ingestion  (the loop IS the graph)
+```
+
+```python
+# ❌ FORBIDDEN — synchronous node (missing async)
+def evaluator_node(state: GraphState) -> GraphState:
+    ...
+
+# ✅ CORRECT
+async def evaluator_node(state: GraphState) -> GraphState:
+    ...
+```
+
+```python
+# ❌ FORBIDDEN — writing to another team's field
+async def query_rewriter_node(state: GraphState) -> GraphState:
+    return {**state, "unified_score": 0.9}   # unified_score is Team 2's field
+
+# ✅ CORRECT — only write fields you own
+async def query_rewriter_node(state: GraphState) -> GraphState:
+    return {**state, "rewritten_query": "improved query text"}
+```
+
+```python
+# ❌ FORBIDDEN — hardcoded credentials
+GEMINI_API_KEY = "AIzaSyXXXXXX"    # NEVER — violates Rule 70
+
+# ✅ CORRECT — read from environment
+from app.core.config import settings
+key = settings.gemini_api_key
+```
 
 ---
 
-# 17. ✅ Master Checklist
+# 11. Who to Ask for Help
 
-> Copy into your PR description. Tick before clicking "Create PR".
+| Question | Who |
+|----------|-----|
+| GraphState field ownership dispute | Mahesh Kumar |
+| LangGraph graph compile error | Vanishree (team lead) |
+| Environment variables / .env values | Mahesh Kumar |
+| Node implementation help (Teams 2, 3, 5–8) | That team's lead |
+| PR review / merge approval | Mahesh Kumar |
+| Task tracker update after merge | Vanishree |
+| Architecture Review for new field | Mahesh Kumar — raise a GitHub issue first |
 
-### D-7 — LangGraph Runtime + GraphState
+**For blockers:** Tag @Mahesh in Slack/WhatsApp. Response within 4 hours during working hours.
+**For PR reviews:** Tag `@mahesh-kumar` in GitHub.
 
-```
-- [ ] GraphState TypedDict in app/core/state.py
-- [ ] Backward-compat shim in app/graph/state.py
-- [ ] initial_state() factory function exists
-- [ ] build_autorag_graph() wires all 9 nodes (stubs OK)
-- [ ] _route_after_evaluator() stub present
-- [ ] Integration test: graph initialises without errors
-- [ ] uv run ruff check app — zero errors
-- [ ] uv run pytest tests/ -q — all pass
-- [ ] uv run mypy app — no issues
-- [ ] Branch → development (not main/staging)
-- [ ] No .env files or secrets in diff
-- [ ] TASK_TRACKER.md D-7 → DONE
-- [ ] All downstream teams notified
-```
+---
 
-### D-8 — PostgreSQL Checkpointing
-
-```
-- [ ] AsyncPostgresSaver wired in build_autorag_graph()
-- [ ] thread_id = pipeline_id in every invocation config
-- [ ] Checkpoint row saved after each node completes
-- [ ] Crash-resume: kill at node 3, restart → resumes at node 4
-- [ ] x_trace_id unchanged across checkpoint boundaries
-- [ ] uv run ruff check app — zero errors
-- [ ] uv run pytest tests/ -q — all pass
-- [ ] uv run mypy app — no issues
-- [ ] Branch → development
-- [ ] No secrets in diff
-- [ ] TASK_TRACKER.md D-8 → DONE
-```
-
-### D-9 — Retry Routing Edges
-
-```
-- [ ] _route_after_evaluator() routes: deploy | hitl | observer | END
-- [ ] _route_after_observer() returns END when retry_count >= 3
-- [ ] faithfulness < 0.5 → END regardless of unified_score
-- [ ] guardrail_blocked == True → END regardless of score
-- [ ] Observer increments retry_count before routing
-- [ ] Zero inline try/except retry loops in any node function
-- [ ] Integration test: 3× score=0.60 → loop terminates at END
-- [ ] Integration test: faithfulness=0.40 → immediate END
-- [ ] uv run ruff check app — zero errors
-- [ ] uv run pytest tests/ -q — all pass
-- [ ] uv run mypy app — no issues
-- [ ] Branch → development
-- [ ] No secrets in diff
-- [ ] TASK_TRACKER.md D-9 → DONE
-- [ ] Notify Team 2 + Team 3: retry loop live
-```
-
-[↑ Back to top](#-table-of-contents)
+*Prepared by Mahesh Kumar | Updated 23-Jun-2026 | Version 2.0*
+*Supersedes v1.0 (18-Jun-2026) — added full AC-1 field list, AC-2 factory, AC-5 routing fix, AC-7 tests, git workflow*
