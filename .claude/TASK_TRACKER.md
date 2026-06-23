@@ -84,7 +84,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **B** | Foundation & Governance | DONE | 100% | -- |
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
 | **D** | Core Implementation | IN PROGRESS | 41% (12/29 done) | D-7 ✅ D-8 ✅ D-9 ✅ DONE; D-10 next |
-| **E** | Integration & Testing | IN PROGRESS | 24% (4/17 done) | E-1 ✅ E-2 ✅ E-4 ✅ E-15 ✅ DONE; Diagnoser+Improver agents complete |
+| **E** | Integration & Testing | IN PROGRESS | 29% (5/17 done) | E-1 ✅ E-2 ✅ E-4 ✅ E-5 ✅ E-15 ✅ DONE |
 | **F** | Production Readiness & Launch | PARTIALLY STARTED | 15% (2/13 done) | F-11 ✅ DONE, F-13 ✅ DONE, F-12 ⏸ Arch Review |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
@@ -258,7 +258,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
 | E-4 | Next.js dashboard (pipelines, metrics, HITL) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-4-nextjs-dashboard | -- | D-1, D-15 |
-| E-5 | Configurator wizard (6-step UI) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-5-configurator-wizard | -- | D-1 |
+| E-5 | Configurator wizard (6-step UI) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-5-configurator-wizard | -- | D-1 |
 | E-6 | Real-time agent progress charts | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-6-realtime-charts | -- | E-4 |
 | E-9 | Authentication UI (Login, Signup, Forgot Password — email/password only) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-9-auth-ui | -- | D-1 |
 | E-10 | Retrieval page UI (query → rewrite → chunks display + scores) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-10-retrieval-ui | -- | E-4, D-13 |
@@ -316,7 +316,7 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 | 🟡 3 | **D-3**: Core SQL tables (pipelines, runs, evals) | Team 5 (Vishal Prasad) | PENDING | Unblocks D-5, D-12 |
 | 🟡 4 | **D-26/D-27/D-28**: Terraform IAM + ALB + VPC fixes | Team 1 (Ashish Singh) | PENDING | Unblocks Phase F |
 | ⬜ 5 | **D-10**: Supabase Vector client wrapper | Team 6 (Sohail Sheikh) | PENDING | Unblocks D-11, D-13, D-14 |
-| ⬜ 6 | **E-5**: Configurator wizard (6-step UI) | Team 9 (Saurabh Kumar) | PENDING | Next after CI green — unblocks E-6 |
+| ✅ 6 | **E-5**: Configurator wizard (6-step UI) | Team 9 (Saurabh Kumar) | DONE | Merged PR #8 — unblocks E-6 |
 
 ---
 
