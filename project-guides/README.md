@@ -1,7 +1,7 @@
 # project-guides — Core Team Documentation
 
-**Version:** v3.0 | **Updated:** 19-Jun-2026
-**Project:** AutoRAG Architect | **Teams:** 10 | **Contributors:** 28
+**Version:** v3.0 | **Updated:** 23-Jun-2026
+**Project:** AutoRAG Architect | **Teams:** 10 | **Contributors:** 24
 
 This folder is the **team knowledge hub** — onboarding guides, git workflow, task tracking, UI design system, and per-team starter kits.
 
@@ -50,14 +50,14 @@ Each team has a `STARTER_KIT.md` that includes: ownership scope, sprint tasks wi
 |--------|-----------|-------|
 | `team-1/` | Terraform IaC, ECS Fargate, CI/CD pipelines, Prometheus metrics | D-2 ✅, F-1 to F-4, F-6, F-9, F-11 ✅, F-13 ✅ |
 | `team-2/` | Unified Score, RAGAS metrics, adversarial eval | D-15, D-16, D-17 |
-| `team-3/` | Query Rewriter agent, MLflow tracking, LLM cost tracking | E-2, E-3, E-7, E-15 ✅, E-16, E-17 |
-| `team-4/` | LangGraph workflow graph, GraphState, checkpoints | D-7, D-8, D-9, E-1, E-2 |
+| `team-3/` | Query Rewriter agent, MLflow tracking, LLM cost tracking | E-3, E-7, E-15 ✅, E-16, E-17 |
+| `team-4/` | LangGraph workflow graph, GraphState, checkpoints | D-7 ✅, D-8 ✅, D-9 ✅, E-1 ✅, E-2 ✅ |
 | `team-5/` | Ingestion pipeline, Gemini embeddings, Storage | D-3, D-5, D-12, F-12 ⏸ |
 | `team-6/` | pgvector client, chunking adapters, hybrid search | D-10, D-11, D-13, D-14, E-8 |
 | `team-7/` | Document parser (PDF/DOCX/TXT), PII masking | D-5, D-6 |
 | `team-8/` | LateChunker, Cohere Rerank v3 + BGE fallback | D-11, D-14 |
-| `team-9/` | Next.js dashboard, Configurator wizard, auth UI | E-4, E-5, E-6, E-9 to E-14 |
-| `team-10/` | FastAPI shell, Audit Log API, Deploy Gate, Sprint 1 audit sweep | D-1 ✅, D-4, D-18, D-20 ✅, D-21 ✅, D-22 ✅, D-23 ✅, D-24 🔴, D-25 ✅, D-29 ✅ |
+| `team-9/` | Next.js dashboard, Configurator wizard, auth UI | E-4 ✅, E-5 ✅, E-6, E-9 to E-14 |
+| `team-10/` | FastAPI shell, Audit Log API, Deploy Gate, Sprint 1 audit sweep | D-1 ✅, D-4 ✅, D-18, D-20 ✅, D-21 ✅, D-22 ✅, D-23 ✅, D-24 🔴, D-25 ✅, D-29 ✅ |
 
 ---
 
@@ -96,4 +96,4 @@ Each team has a `STARTER_KIT.md` that includes: ownership scope, sprint tasks wi
 
 ---
 
-*AutoRAG Architect v3.0 — Euron Consulting | 19-Jun-2026*
+*AutoRAG Architect v3.0 — Euron Consulting | 23-Jun-2026*

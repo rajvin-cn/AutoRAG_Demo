@@ -43,12 +43,12 @@
 
 ```
 C-9b  ✅ DONE — Frontend env setup
-E-7   ⏳ Query Rewriter Agent
-E-3   ⏳ MLflow Telemetry
-E-2   ⏳ Improver Agent (with CostGuardrail + TokenGuardrail)
+E-2   ✅ DONE — Improver Agent merged PR #12 (23-Jun-2026) — TokenGuardrail wired in improver.py
 E-15  ✅ DONE — LLM Service wrapper (LLMResponse, model_pricing.yaml, failover chain)
-E-16  ⏳ CostGuardrail service — wire into Improver node call site (Rule 86)
-E-17  ⏳ TokenGuardrail service — wire into Compressor node call site (Rule 86)
+E-7   ⏳ Query Rewriter Agent — NEXT
+E-3   ⏳ MLflow Telemetry
+E-16  ⏳ CostGuardrail wiring — call CostGuardrail.check() in Improver node (Rule 86)
+E-17  ⏳ TokenGuardrail wiring — call TokenGuardrail.check() in Compressor node (Rule 86)
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -60,14 +60,13 @@ E-17  ⏳ TokenGuardrail service — wire into Compressor node call site (Rule 8
 ### Your Current Goal
 
 ```
-Wait for:
-  - D-7  GraphState (Team 4) to merge
-  - D-15 Unified Score (Team 2) to merge (E-2 needs it)
+E-2 is DONE (PR #12 merged 23-Jun-2026). D-7 is also DONE.
 
-Then build in order:
-  E-7  Query Rewriter Agent (start here)
+Build in order:
+  E-7  Query Rewriter Agent (start here — D-7 unblocked)
   E-3  MLflow Telemetry
-  E-2  Improver Agent (with CostGuardrail + TokenGuardrail)
+  E-16 CostGuardrail wiring into Improver (Rule 86)
+  E-17 TokenGuardrail wiring into Compressor (Rule 86)
 ```
 
 ### Read These Files First

@@ -53,18 +53,18 @@ Phase D  ⏳ Sprint 1 done → Sprint 3
   D-22  ✅ Type unknown params + X-Trace-ID in api-client.ts
   D-23  ✅ Fix Terraeorm variable naming mismatch
   D-25  ✅ S3 state bucket versioning + AES256 + block-public-access
-  D-29  ✅ Terraeorm bootstrap outputs (auto-wiring)
-  D-24  🔴 AT RISK — ECS Fargate task deeinitions + Blue/Green (Ashish to action)
+  D-29  ✅ Terraform bootstrap outputs (auto-wiring)
+  D-24  🔴 AT RISK — ECS Fargate task definitions + Blue/Green (Ashish to action)
 
-  Sprint 3 (upcoming):
-  D-4   ⏳ Audit Log API (INSERT ONLY)
-  D-18  ⏳ Deploy Gate Integration (Unieied Score >= 0.85)
+  Sprint 3 (active):
+  D-4   ✅ DONE — Audit Log API (INSERT ONLY) — routes/audit_log.py merged
+  D-18  ⏳ Deploy Gate Integration (Unified Score >= 0.85)
 
 Phase E  ⏳ Future
 Phase F  ⏳ Future
 ```
 
-[↑ Back to top](#-table-oe-contents)
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -111,7 +111,7 @@ autorag-server/
 └── tests/
 ```
 
-[↑ Back to top](#-table-oe-contents)
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -138,7 +138,7 @@ Health check endpoints
 ❌ Terraeorm inerastructure (Team 1)
 ```
 
-[↑ Back to top](#-table-oe-contents)
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -295,7 +295,7 @@ unieied_score drop > 0.10 during canary window
 ✓ make lint + make test pass
 ```
 
-[↑ Back to top](#-table-oe-contents)
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -314,7 +314,7 @@ ALL teams  — every team calls FastAPI during dev
 Team 9     — erontend calls /api/v1/* routes
 ```
 
-[↑ Back to top](#-table-oe-contents)
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -337,7 +337,7 @@ Audit Log (D-4):
   All events → INSERT-ONLY audit_log table
 ```
 
-[↑ Back to top](#-table-oe-contents)
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -378,7 +378,7 @@ event_type validated against 12 approved types
 ❌ PR to main branch
 ```
 
-[↑ Back to top](#-table-oe-contents)
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -405,7 +405,7 @@ SENDGRID_API_KEY=SG.<key>
 WHATSAPP_API_KEY=<key>
 ```
 
-[↑ Back to top](#-table-oe-contents)
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -459,7 +459,7 @@ curl http://localhost:8000/health
 cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run mypy app
 ```
 
-[↑ Back to top](#-table-oe-contents)
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -479,7 +479,7 @@ cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run 
 ✓ TASK_TRACKER.md updated to DONE
 ```
 
-[↑ Back to top](#-table-oe-contents)
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -495,7 +495,7 @@ cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run 
 ❌ PR to main branch
 ```
 
-[↑ Back to top](#-table-oe-contents)
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -510,7 +510,7 @@ cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run 
 | Security Review | Bhavesh Patel |
 | Production Issue | Mahesh + Bhavesh |
 
-[↑ Back to top](#-table-oe-contents)
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -681,7 +681,7 @@ git checkout development && git pull origin development
 Update `.claude/TASK_TRACKER.md` → D-18 to `DONE`.
 Notiey Team 9: `/api/v1/deploy` endpoint live.
 
-[↑ Back to top](#-table-oe-contents)
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -737,7 +737,7 @@ curl http://localhost:8000/health
 cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run mypy app
 ```
 
-[↑ Back to top](#-table-oe-contents)
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -758,7 +758,7 @@ git push origin development
 
 5. Post in team channel: "D-4 DONE ✅"
 
-[↑ Back to top](#-table-oe-contents)
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -777,7 +777,7 @@ git push origin development
 | Team blocker | Mahesh Kumar (lead) |
 | CI/CD questions | Bhavesh Patel |
 
-[↑ Back to top](#-table-oe-contents)
+[↑ Back to top](#-table-of-contents)
 
 ---
 
@@ -839,4 +839,4 @@ git push origin development
 - [ ] No .env eiles or secrets in diee
 ```
 
-[↑ Back to top](#-table-oe-contents)
+[↑ Back to top](#-table-of-contents)
