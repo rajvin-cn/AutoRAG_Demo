@@ -1,50 +1,29 @@
-"""Semantic chunker — splits at sentence boundary transitions using embedding similarity."""
+"""Semantic chunker — sentence/paragraph boundary splitting by token budget."""
 
 from __future__ import annotations
 
 import uuid
 
-import numpy as np
-from numpy.linalg import norm
-
 from app.schemas.document import ChunkResult
 
-from .base import BaseChunker, Embedder
+from .base import BaseChunker
 
 
 class SemanticChunker(BaseChunker):
-    """Sentence-boundary aware chunker using buffer-centroid cosine similarity.
+    """Sentence-boundary chunker that flushes on token budget.
 
-    Flushes the current chunk when:
-    - token budget is exceeded, OR
-    - cosine similarity between the new sentence and the running centroid drops
-      below similarity_threshold (topic shift detected).
+    Pure text processing — no embedder dependency (Rule 50 / spec D-11).
+    Preferred for: general docs, articles, policies.
+    chunk_strategy = 'semantic'
     """
 
     def __init__(
         self,
-        embedder: Embedder,
         chunk_size: int = 512,
-        similarity_threshold: float = 0.5,
         encoding_name: str = "cl100k_base",
     ) -> None:
-        super().__init__(encoding_name=encoding_name, embedder=embedder)
+        super().__init__(encoding_name=encoding_name)
         self.chunk_size = chunk_size
-        self.similarity_threshold = similarity_threshold
-
-    def _cosine_similarity(self, a: list[float], b: list[float]) -> float:
-        a_arr = np.array(a, dtype=np.float64)
-        b_arr = np.array(b, dtype=np.float64)
-        dot = float(np.dot(a_arr, b_arr))
-        norm_a = float(norm(a_arr))
-        norm_b = float(norm(b_arr))
-        if norm_a == 0 or norm_b == 0:
-            return 0.0
-        return dot / (norm_a * norm_b)
-
-    def _compute_centroid(self, vectors: list[list[float]]) -> list[float]:
-        arr = np.array(vectors, dtype=np.float64)
-        return list(np.mean(arr, axis=0))
 
     async def chunk(
         self,
@@ -52,10 +31,7 @@ class SemanticChunker(BaseChunker):
         metadata: dict,
         x_trace_id: str,
     ) -> list[ChunkResult]:
-        """Segment a single page's text into semantically coherent chunks."""
-        if self._embedder is None:
-            raise ValueError("SemanticChunker requires an embedder")
-
+        """Segment a page into chunks by accumulating sentences up to the token budget."""
         source_uri: str = metadata["source_uri"]
         page_number: int = metadata["page_number"]
         organization_id: str = metadata["organization_id"]
@@ -68,37 +44,13 @@ class SemanticChunker(BaseChunker):
         if not sentences:
             return results
 
-        if len(sentences) == 1:
-            results.append(
-                ChunkResult(
-                    chunk_id=str(uuid.uuid4()),
-                    chunk_text=sentences[0],
-                    token_count=self.count_tokens(sentences[0]),
-                    chunk_index=chunk_index,
-                    page_number=page_number,
-                    source_uri=source_uri,
-                    organization_id=organization_id,
-                    chunk_strategy="semantic",
-                    parent_chunk_id=None,
-                )
-            )
-            self._log_timing("semantic", 1, results[0].token_count, self._elapsed_ms(start), x_trace_id)
-            return results
+        buffer: list[str] = []
+        buffer_tokens = 0
 
-        vecs = [await self._embedder.embed(s, x_trace_id) for s in sentences]
+        for sentence in sentences:
+            sent_tokens = self.count_tokens(sentence)
 
-        buffer: list[str] = [sentences[0]]
-        buffer_vectors: list[list[float]] = [vecs[0]]
-        centroid = list(vecs[0])
-        buffer_tokens = self.count_tokens(sentences[0])
-
-        for i in range(1, len(sentences)):
-            sent = sentences[i]
-            sent_tokens = self.count_tokens(sent)
-            budget_exceeded = buffer_tokens + sent_tokens > self.chunk_size
-            topic_shift = self._cosine_similarity(vecs[i], centroid) < self.similarity_threshold
-
-            if budget_exceeded or topic_shift:
+            if buffer and buffer_tokens + sent_tokens > self.chunk_size:
                 chunk_text = " ".join(buffer)
                 results.append(
                     ChunkResult(
@@ -114,14 +66,10 @@ class SemanticChunker(BaseChunker):
                     )
                 )
                 chunk_index += 1
-                buffer = [sent]
-                buffer_vectors = [vecs[i]]
-                centroid = list(vecs[i])
+                buffer = [sentence]
                 buffer_tokens = sent_tokens
             else:
-                buffer.append(sent)
-                buffer_vectors.append(vecs[i])
-                centroid = self._compute_centroid(buffer_vectors)
+                buffer.append(sentence)
                 buffer_tokens += sent_tokens
 
         if buffer:
