@@ -89,7 +89,7 @@ Foundation     Orchestration  Hardening    Core Impl   Integration   Go-Live
 #### A2 — API Shell & PostgreSQL Schema
 
 - [ ] PostgreSQL 15 DDL: `pipelines`, `pipeline_runs`, `evaluations`, `deployments`, `audit_log` tables
-- [ ] `audit_log` configured as **INSERT ONLY** — no UPDATE, DELETE, or TRUNCATE permitted at DB level
+- [x] `audit_log` configured as **INSERT ONLY** — no UPDATE, DELETE, or TRUNCATE permitted at DB level (D-4 ✅ DONE 23-Jun-2026)
 - [ ] UUID v7 primary keys on all tables
 - [ ] FastAPI skeleton with all 14 endpoints (see [specs/api-design.md](specs/api-design.md))
 - [ ] Standard response wrapper: `{ status, data, error, request_id }` enforced on all routes
@@ -346,6 +346,7 @@ The following are explicitly deferred to future phases. Do not implement or desi
 | 2026-05-16 | Initial PLAN_PHASE.md created — detailed phase checklists and exit gates                                                                                                                              |
 | 2026-05-17 | Merged PLAN.md + PLAN_PHASE.md into single canonical document                                                                                                                                         |
 | 2026-05-17 | Added Out of Scope section, Success Metrics table, normalized threshold formatting to inline code, fixed TBD team leads, moved workflow detail to docs/engineering-workflow.md, PLAN_PHASE.md retired |
+| 2026-06-23 | **D-4 DONE**: audit_log GET /api/v1/audit-log implemented (org scoping, event_type/run_id filters, pagination); double-prefix bug in api.py fixed; 9 integration tests (repo + API layer) covering all acceptance criteria merged to `development`. Phase D: 10/29 tasks complete (34%). |
 | 2026-06-09 | **Sprint 1 Kickoff**: All Phase C gates cleared; Sprint 1 starter kits created for all 10 teams (`project-guides/team-*/STARTER_KIT.md`); HTML task tracker audited and fixed (engineer count 27→28, Phase E done count, sprint refs, C-Final paths); `project_docs/README.md` updated with `7_Tasks/` structure and Phase D ACTIVE status; TASK_TRACKER.md and PLAN.md Phase C status updated to 100% COMPLETE; Phase D now ACTIVE |
 | 2026-06-08 | **Sprint Board Cleanup**: Renamed Sprint 1.5→Sprint 2, Sprint 2→Sprint 3; Phase E = Sprint 4, Phase F = Sprint 5; marked C-6 DONE; removed TEAM_SYNC_HOW_TO_PULL.md (content embedded in kits) |
 | 2026-06-08 | **Team Roster Update**: Ranjith Kumar V dropout → Vansh appointed Team 3 lead; Kaushlendra moved Team 6→Team 3; Vanishree replaces Rajnish Maurya as Team 4 lead; active engineer count confirmed at 28 |
