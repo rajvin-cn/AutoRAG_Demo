@@ -14,11 +14,23 @@ Teams implement each node in their respective module under app/graph/nodes/.
 
 from __future__ import annotations
 
-from typing import cast
+import logging
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+from typing import TYPE_CHECKING, Any
 
+from langgraph.checkpoint.base import BaseCheckpointSaver
+from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, StateGraph
+from langgraph.graph.state import CompiledStateGraph
 
+from app.core.config import settings
 from app.core.state import GraphState
+
+if TYPE_CHECKING:
+    from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver  # noqa: F401
+
+logger = logging.getLogger(__name__)
 
 # TODO: Import agent nodes once implemented by their respective teams.
 # Example:
@@ -36,7 +48,6 @@ from app.core.state import GraphState
 # ──────────────────────────────────────────────────────────────────────────────
 # Placeholder node stubs — replace with real imports above when available
 # ──────────────────────────────────────────────────────────────────────────────
-
 
 async def _stub_ingestion_node(state: GraphState) -> GraphState:
     """TODO(Team 5): Implement in app/graph/nodes/ingestion.py."""
@@ -83,40 +94,49 @@ async def _stub_deployer_node(state: GraphState) -> GraphState:
     raise NotImplementedError("Deployer node not implemented yet")
 
 
+async def _stub_hitl_node(state: GraphState) -> GraphState:
+    """TODO(Team 10): HITL approval gate — wire SendGrid + Twilio in task F-8."""
+    raise NotImplementedError("HITL node not implemented yet — see task F-8")
+
+
 # ──────────────────────────────────────────────────────────────────────────────
 # Conditional edge routing functions
 # ──────────────────────────────────────────────────────────────────────────────
 
-
 def _route_after_evaluator(state: GraphState) -> str:
+    """Route after Evaluator. Priority order is FIXED — do not reorder (AC-5).
+
+    1. Safety override (guardrail_blocked) — highest priority
+    2. Faithfulness hard block (< 0.5) — non-bypassable (evaluator-standards.md Rule 6)
+    3. Adversarial block (pass_rate < 1.0)
+    4. Deploy gate (>= 0.85)
+    5. HITL gate (0.70–0.84)
+    6. Retry loop (< 0.70)
     """
-    Primary routing decision after the Evaluator node.
+    # 1. Safety override — highest priority (ai-guardrails.md Rule 1)
+    if state.get("guardrail_blocked"):
+        return END  # type: ignore[return-value]
 
-    Returns the next node name based on Unified Score and safety gates.
-    See evaluator-standards.md for threshold definitions.
-    """
-    # Faithfulness hard block — non-bypassable (Rule 6: evaluator-standards.md)
-    if state.get("faithfulness") is not None and state["faithfulness"] < 0.5:
-        return "observer"  # Trigger Diagnoser → Improver loop
+    # 2. Faithfulness hard block — non-bypassable
+    if (state.get("faithfulness") or 1.0) < 0.5:
+        return END  # type: ignore[return-value]
 
-    score = state.get("unified_score")
-    if score is None:
-        return "observer"
+    # 3. Adversarial block
+    if (state.get("adversarial_pass_rate") or 1.0) < 1.0:
+        return END  # type: ignore[return-value]
 
-    if score >= 0.85 and state.get("adversarial_pass_rate", 0.0) >= 1.0:
-        # TODO: Auto-approve path → deployer (state["deploy_approved"] = True set in evaluator)
+    score = state.get("unified_score") or 0.0
+
+    if score >= 0.85:
         return "deployer"
-    elif score >= 0.70:
-        # TODO: HITL path — SendGrid + Twilio notification (state["hitl_required"] = True)
-        return "deployer"  # Deployer checks hitl_required and pauses for approval
-    else:
-        # Retry/improve path
-        return "observer"
+    if score >= 0.70:
+        return "hitl"   # human approval required (SendGrid + Twilio — task F-8)
+    return "observer"   # retry loop: observer → diagnoser → improver → ingestion
 
 
 def _route_after_observer(state: GraphState) -> str:
     """Route from observer: diagnoser for analysis, or end if max retries reached."""
-    if cast(int, state.get("retry_count", 0)) >= 3:
+    if state.get("retry_count", 0) >= 3:
         return END  # type: ignore[return-value]
     return "diagnoser"
 
@@ -130,41 +150,43 @@ def _route_after_improver(state: GraphState) -> str:
 # Graph assembly
 # ──────────────────────────────────────────────────────────────────────────────
 
+def build_autorag_graph(
+    checkpointer: BaseCheckpointSaver[Any] | None = None,
+) -> CompiledStateGraph:
+    """Assemble and compile the AutoRAG 9-agent LangGraph.
 
-def build_autorag_graph() -> StateGraph:
-    """
-    Assemble and compile the AutoRAG 9-agent LangGraph.
+    Args:
+        checkpointer: Optional LangGraph checkpoint saver. In production this is
+            an AsyncPostgresSaver wired by create_workflow_with_checkpointer().
+            If None, the graph runs without persistence (local/testing only).
 
-    Nodes are added in the order they appear in the pipeline.
-    Conditional edges implement the Unified Score routing logic.
-
-    TODO: Wire PostgresSaver checkpointer once DB session layer is complete.
-      from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
-      checkpointer = AsyncPostgresSaver(conn)
-      return graph.compile(checkpointer=checkpointer)
+    Returns:
+        CompiledStateGraph — ready for invocation.
+        Pass config={"configurable": {"thread_id": pipeline_id}} on every call.
     """
     graph = StateGraph(GraphState)
 
     # ── Nodes ─────────────────────────────────────────────────────────────────
     # Replace _stub_* with real imports as teams complete their agent nodes.
-    graph.add_node("ingestion", _stub_ingestion_node)
+    graph.add_node("ingestion",      _stub_ingestion_node)
     graph.add_node("query_rewriter", _stub_query_rewriter_node)
-    graph.add_node("builder", _stub_builder_node)
-    graph.add_node("compressor", _stub_compressor_node)
-    graph.add_node("evaluator", _stub_evaluator_node)
-    graph.add_node("observer", _stub_observer_node)
-    graph.add_node("diagnoser", _stub_diagnoser_node)
-    graph.add_node("improver", _stub_improver_node)
-    graph.add_node("deployer", _stub_deployer_node)
+    graph.add_node("builder",        _stub_builder_node)
+    graph.add_node("compressor",     _stub_compressor_node)
+    graph.add_node("evaluator",      _stub_evaluator_node)
+    graph.add_node("observer",       _stub_observer_node)
+    graph.add_node("diagnoser",      _stub_diagnoser_node)
+    graph.add_node("improver",       _stub_improver_node)
+    graph.add_node("deployer",       _stub_deployer_node)
+    graph.add_node("hitl",           _stub_hitl_node)
 
     # ── Entry point ────────────────────────────────────────────────────────────
     graph.set_entry_point("ingestion")
 
     # ── Linear edges (happy path) ──────────────────────────────────────────────
-    graph.add_edge("ingestion", "query_rewriter")
+    graph.add_edge("ingestion",      "query_rewriter")
     graph.add_edge("query_rewriter", "builder")
-    graph.add_edge("builder", "compressor")
-    graph.add_edge("compressor", "evaluator")
+    graph.add_edge("builder",        "compressor")
+    graph.add_edge("compressor",     "evaluator")
 
     # ── Conditional edges (score-driven routing) ───────────────────────────────
     graph.add_conditional_edges(
@@ -172,9 +194,13 @@ def build_autorag_graph() -> StateGraph:
         _route_after_evaluator,
         {
             "deployer": "deployer",
+            "hitl": "hitl",
             "observer": "observer",
+            END: END,
         },
     )
+
+    graph.add_edge("hitl", "deployer")
 
     graph.add_conditional_edges(
         "observer",
@@ -198,13 +224,49 @@ def build_autorag_graph() -> StateGraph:
     # ── Terminal node ──────────────────────────────────────────────────────────
     graph.add_edge("deployer", END)
 
-    return graph
+    return graph.compile(checkpointer=checkpointer)
 
 
 # ──────────────────────────────────────────────────────────────────────────────
-# Compiled graph — import this in FastAPI startup
+# Async factory — used in FastAPI lifespan (app/main.py)
 # ──────────────────────────────────────────────────────────────────────────────
 
-# TODO: Replace with compiled graph + PostgresSaver when DB layer is ready.
-# autorag_workflow = build_autorag_graph().compile(checkpointer=...)
-autorag_workflow = build_autorag_graph()  # Uncompiled stub for now
+@asynccontextmanager
+async def create_workflow_with_checkpointer() -> AsyncGenerator[CompiledStateGraph, None]:
+    """Context manager that wires AsyncPostgresSaver and yields a compiled graph.
+
+    Usage in FastAPI lifespan:
+        async with create_workflow_with_checkpointer() as workflow:
+            app.state.workflow = workflow
+            yield
+
+    In local/testing environments (no SUPABASE_DB_URL) falls back to MemorySaver
+    so the graph still runs without a database connection.
+
+    Every graph invocation must pass:
+        config={"configurable": {"thread_id": pipeline_id, "x_trace_id": x_trace_id}}
+    """
+    db_url = settings.supabase_db_url
+    if not db_url:
+        logger.warning(
+            "SUPABASE_DB_URL not set — using MemorySaver (no persistence). "
+            "This is only acceptable in local/testing environments."
+        )
+        yield build_autorag_graph(checkpointer=MemorySaver())
+        return
+
+    # Late import — psycopg/libpq only needed when SUPABASE_DB_URL is set
+    from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver  # noqa: PLC0415
+
+    async with AsyncPostgresSaver.from_conn_string(db_url) as checkpointer:
+        await checkpointer.setup()
+        logger.info("AsyncPostgresSaver ready — checkpointing to Supabase PostgreSQL")
+        yield build_autorag_graph(checkpointer=checkpointer)
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Module-level graph — no checkpointer (local dev / import-time use only)
+# For production, use create_workflow_with_checkpointer() in FastAPI lifespan.
+# ──────────────────────────────────────────────────────────────────────────────
+
+autorag_workflow = build_autorag_graph()
