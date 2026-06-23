@@ -229,6 +229,9 @@ mediaStorage/
 # Local reference docs (not committed)
 mydocs/
 
+# Claude Code auto-memory — never committed (MEMORY.md security rule)
+memory/
+
 
 # ════════════════════════════════════════════════════════════════════════
 # TERRAFORM / INFRASTRUCTURE
@@ -274,3 +277,6 @@ coverage/
 *.swp
 *.tmp
 *.orig
+jay_project_observations
+.env.*
+.env.example

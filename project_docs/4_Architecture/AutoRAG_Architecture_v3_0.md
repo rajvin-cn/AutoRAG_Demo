@@ -121,16 +121,16 @@ Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
 | API Service | FastAPI (Python 3.11) | 14 endpoints; auth; dispatch to LangGraph | 3–10 ECS tasks (auto-scaling) |
 | LangGraph Engine | LangGraph + Celery | 9-node state machine; conditional edges; checkpoints | Within Celery worker |
 | Celery Workers | Celery 5 + Redis 7 | Async LangGraph node execution | 5–20 ECS tasks (queue depth scaling) |
-| Query Rewriter | Python + Gemini Haiku | Rewrite ambiguous queries | LangGraph node — <50ms |
+| Query Rewriter | Python + Gemini Flash 3.5 | Rewrite ambiguous queries | LangGraph node — <50ms |
 | Ingestion Agent | Python + pypdf | Load + classify + chunk (3 strategies) + PII scan | Celery — 4 concurrent |
 | Builder Agent | Python + Gemini + Supabase Vector | Embed + index; hybrid retrieval + reranker + HyDE | Celery — 2 concurrent |
-| Context Compressor | Python + Gemini Haiku | Compress retrieved context before LLM | LangGraph node — <100ms |
+| Context Compressor | Python + Gemini Flash 3.5 | Compress retrieved context before LLM | LangGraph node — <100ms |
 | Evaluator Agent | Python + RAGAS | 3-layer eval: Unified Score + RAGAS + Adversarial | Celery — parallel layers |
 | Observer Agent | Python + PostgreSQL | Score trends; alerts; cost vs quality | Celery beat + on-demand |
 | Diagnoser Agent | Python + LLM | 5-type classification + RAGAS signal interpretation | Celery — 4 concurrent |
 | Improver Agent | Python + Celery | 3–5 variants; approval gate | Celery — 1 concurrent (expensive) |
 | Deployer Agent | Python + AWS ECS | ECS task definition update; health check; rollback | Celery — 1 concurrent (serial) |
-| Dashboard | Next.js 14 + Tailwind | 20-screen UI; real-time score cards | 3–8 ECS tasks; CloudFront |
+| Dashboard | Next.js 16 + Tailwind | 20-screen UI; real-time score cards | 3–8 ECS tasks; CloudFront |
 | Supabase | PostgreSQL 15 | 9 core tables; audit_log; LangGraph checkpoints | Multi-AZ managed service |
 | Supabase Vector | pgvector (HNSW) | Vector similarity search; 1 table per pipeline version | Managed within PostgreSQL |
 | Supabase Storage | Cloud Object Store | Raw docs + chunks + ML artifacts | Unlimited scale; managed |
@@ -294,7 +294,7 @@ Try: Gemini 3.5 (last resort)
 ```
 
 **Cost Optimization:**
-- Haiku models for fast tasks (Query Rewriter, Context Compressor, adversarial Q&A)
+- Gemini Flash 3.5 for fast tasks (Query Rewriter, Context Compressor, adversarial Q&A)
 - Flash models for quality tasks (generation, evaluation)
 - Cohere Rerank v3 for retrieval (cross-encoder)
 
@@ -345,14 +345,14 @@ Masked Document (never PII exposed downstream)
 
 ### Audit Log — INSERT-ONLY
 
-11 event types recorded, never modified or deleted:
+12 event types recorded, never modified or deleted:
 
 ```sql
 CREATE RULE audit_log_no_update AS ON UPDATE TO audit_log DO INSTEAD NOTHING;
 CREATE RULE audit_log_no_delete AS ON DELETE TO audit_log DO INSTEAD NOTHING;
 ```
 
-Event types: pipeline.created, pipeline.evaluated, pipeline.improved, pipeline.approved, pipeline.deployed, pipeline.rolled_back, document.ingested, document.deleted, agent.fallback_triggered, agent.retry_succeeded, agent.circuit_open
+Event types: pipeline.created, pipeline.evaluated, pipeline.improved, pipeline.approved, pipeline.deployed, pipeline.rolled_back, document.ingested, document.deleted, agent.fallback_triggered, agent.retry_succeeded, agent.circuit_open, cost.limit_exceeded
 
 ---
 
@@ -415,6 +415,25 @@ Auto-Cleanup: Shut down Blue after success
 - AgentRetries (count, success rate)
 ```
 
+### Rule 86 Prometheus Metrics (app/metrics.py)
+
+10 agent cost/latency metrics exported by the FastAPI service:
+
+```
+autorag_agent_cost_usd_total{agent_name, provider}       — cumulative cost per agent
+autorag_agent_latency_ms{agent_name}                      — histogram (p50/p95/p99)
+autorag_agent_tokens_total{agent_name, provider, token_type} — prompt/completion tokens
+autorag_cache_hits_total{agent_name}                      — cache hit counter
+autorag_cache_misses_total{agent_name}                    — cache miss counter
+autorag_cache_latency_ms{agent_name}                      — cache retrieval latency
+autorag_provider_failures_total{provider}                 — LLM provider error count
+autorag_provider_switch_total{from_provider, to_provider} — failover events
+autorag_provider_rate_limit_total{provider}               — rate limit hit counter
+autorag_provider_timeout_total{provider}                  — timeout counter
+```
+
+> Observer Agent reads these metrics to detect cost regression and trigger rollback. Full scrape config: `observability/prometheus/prometheus.yml.example`
+
 ---
 
 ## 13. Resilience & Failover Design
@@ -456,7 +475,7 @@ If all fail: escalate error
 | --- | --- | --- |
 | **Backend** | Python 3.11 + FastAPI + Uvicorn | Async-first, type-safe, production-grade |
 | **Orchestration** | LangGraph + Celery + Redis | Explicit state machine; async coordination |
-| **Frontend** | Next.js 14 + TypeScript + Tailwind | App Router; component-driven; dark mode |
+| **Frontend** | Next.js 16 + TypeScript + Tailwind | App Router; component-driven; dark mode |
 | **Database** | Supabase PostgreSQL 15 | Managed; UUID v7 PKs; audit log support |
 | **Vectors** | Supabase Vector (pgvector) | HNSW indexing; 768-dim Gemini embeddings |
 | **File Storage** | Supabase Storage | Managed; unified with DB |

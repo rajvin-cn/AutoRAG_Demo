@@ -20,8 +20,8 @@ Summarizes progress for the AutoRAG engineering team.
 ## Instructions
 
 1. **Roadmap Alignment**:
-   - Check `plan.md` to see which Phase 1 goal is current.
-   - Compare `Memory.md` ADRs against recent commits.
+   - Check `PLAN.md` to see which Phase 1 goal is current.
+   - Compare `MEMORY.md` ADRs against recent commits.
 2. **Progress Analysis**:
    - Summarize agent-specific completions (e.g., "Evaluator node finalized").
    - List any failed quality gates (Unified Score < 0.85).

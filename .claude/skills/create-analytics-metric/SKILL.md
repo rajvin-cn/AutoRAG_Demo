@@ -54,3 +54,7 @@ Add a new metric, dashboard component, or analytics endpoint to the reporting sy
 - Apply PII masking in all analytics pipelines.
 - Keep metric definitions documented and versioned.
 - Never expose individual customer data in aggregate views.
+
+## Rule 86 — Cost & Token Metrics
+
+> If adding cost or token metrics, source them from `execution_trace` entries written by `LLMService` — never re-derive from raw token counts. Prometheus metrics for cost/latency must follow the names defined in `app/metrics.py`: `autorag_agent_cost_usd_total`, `autorag_agent_latency_ms`, `autorag_agent_tokens_total`. No new metric name may duplicate these counters. See `rules/86-cost-latency-monitoring.md`.

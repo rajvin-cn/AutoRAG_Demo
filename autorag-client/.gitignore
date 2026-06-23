@@ -4,6 +4,7 @@
 # Secrets
 .env
 .env.*
+!.env.example
 
 # Dependencies
 node_modules/
@@ -12,6 +13,13 @@ node_modules/
 # Next.js build output
 .next/
 out/
+*.tsbuildinfo
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+playwright/.cache/
 
 # Logs
 npm-debug.log*

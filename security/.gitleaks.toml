@@ -1,5 +1,5 @@
 # AutoRAG Architect — Gitleaks Secret Scanning Config
-# Version: v3.0 | Updated: 25-May-2026
+# Version: v3.1 | Updated: 18-Jun-2026
 #
 # Gitleaks scans git history and staged files for accidentally committed secrets.
 # Run locally: gitleaks detect --source . --config security/.gitleaks.toml
@@ -13,6 +13,8 @@
     '''your[-_].*[-_]here''',
     # Terraform example variable values
     '''your-.*-project-id''',
+    # CHANGE_ME is allowed only in .env.example files (checked via path allowlist)
+    # CHANGE_ME in Python source code is caught by the hardcoded-jwt-default rule
   ]
   paths = [
     # Example files are safe — they contain no real values
@@ -35,6 +37,12 @@
   tags = ["supabase", "jwt", "high"]
 
 [[rules]]
+  id = "supabase-service-role-sbp"
+  description = "Supabase service-role API key (sbp_ prefix — personal access token format)"
+  regex = '''sbp_[a-zA-Z0-9\-_]{40,}'''
+  tags = ["supabase", "critical"]
+
+[[rules]]
   id = "supabase-url"
   description = "Supabase project URL with embedded credentials"
   regex = '''postgresql://postgres:[^@\s]{8,}@db\.[a-z0-9]+\.supabase\.co'''
@@ -46,6 +54,13 @@
   description = "Google API key (Gemini, Maps, etc.)"
   regex = '''AIza[0-9A-Za-z\-_]{35}'''
   tags = ["google", "gemini", "high"]
+
+# ── EURI Unified Gateway ──────────────────────────────────────────────
+[[rules]]
+  id = "euri-api-key"
+  description = "EURI unified gateway API key (budget-controlled Gemini + KiMi access)"
+  regex = '''euri-[0-9a-f]{40,}'''
+  tags = ["euri", "critical"]
 
 # ── AWS ───────────────────────────────────────────────────────────────
 [[rules]]
@@ -83,3 +98,22 @@
   tags = ["cohere", "medium"]
   [rules.allowlist]
     regexes = ['''[a-f0-9]{40}''']  # git SHAs are 40-char hex — exclude
+
+# ── Hardcoded Defaults (Rule 70 + D-20 audit finding) ─────────────────
+[[rules]]
+  id = "hardcoded-jwt-default"
+  description = "Hardcoded JWT secret placeholder in Python source — violates Rule 70 (D-20)"
+  regex = '''jwt[_-]?secret[_-]?key\s*[=:]\s*["']CHANGE_ME["']'''
+  tags = ["jwt", "hardcoded", "high"]
+
+[[rules]]
+  id = "hardcoded-grafana-password"
+  description = "Hardcoded Grafana admin password default in Python config — violates Rule 70 (D-20)"
+  regex = '''grafana[_-]?password\s*[=:]\s*["']admin["']'''
+  tags = ["grafana", "hardcoded", "medium"]
+
+[[rules]]
+  id = "hardcoded-postgres-password"
+  description = "Hardcoded PostgreSQL password default in Python config — violates Rule 70 (D-20)"
+  regex = '''postgres[_-]?password\s*[=:]\s*["']postgres["']'''
+  tags = ["postgres", "hardcoded", "medium"]

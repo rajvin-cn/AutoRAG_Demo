@@ -48,6 +48,11 @@ Violating immutability breaks traceability and auditability. Enforcement: type s
 | organization_id | API boundary | UUID v7 | Initial | ❌ NO |
 | x_trace_id | API boundary | UUID v7 | Initial | ❌ NO |
 | graph_state_version | API boundary | TEXT | Initial | ❌ NO |
+| user_id | API boundary | UUID v7 | Initial | ❌ NO |
+| session_id | API boundary | UUID v7 | Initial | ❌ NO |
+| created_at | API boundary | ISO 8601 TEXT | Initial | ❌ NO |
+| updated_at | Last mutating node | ISO 8601 TEXT | All phases | ✅ YES |
+| deployment_id | Deployer | UUID v7 | 9. Deploy | ✅ YES |
 | execution_trace | API boundary | ARRAY[dict] | All phases | ✅ YES (append-only) |
 
 ### Retrieval Lifecycle
@@ -240,15 +245,23 @@ Every node MUST append to `execution_trace` array:
 {
   "node": "builder",
   "timestamp": "2026-05-29T14:30:22Z",
-  "trace_id": "018fcf7c-0d73-7e8a-b4f5-5e4f8f3a1b2c",
+  "x_trace_id": "018fcf7c-0d73-7e8a-b4f5-5e4f8f3a1b2c",
   "graph_state_version": "v1.0",
   "latency_ms": 287,
   "status": "success",
-  "retry_count": 0
+  "retry_count": 0,
+  "cost_usd": 0.00014,
+  "provider": "gemini-flash-3.5",
+  "prompt_tokens": 120,
+  "completion_tokens": 35
 }
 ```
 
+**Cost fields** (`cost_usd`, `provider`, `prompt_tokens`, `completion_tokens`) are populated by `LLMService` only — never by agent nodes directly. Nodes without LLM calls omit these fields.
+
 **Trace is APPEND-ONLY — never delete or modify historical entries.**
+
+> ⚠️ **Prohibited:** Do NOT add `agent_metrics: List[AgentMetric]` to `GraphState` without Architecture Review. Extend `execution_trace` entries instead (Rule 86 — `docs/AGENT_COST_AND_LATENCY_GUIDE.md`).
 
 Purpose: enables distributed tracing, checkpoint replay, incident forensics, observability.
 

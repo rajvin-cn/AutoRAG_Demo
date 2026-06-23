@@ -13,7 +13,7 @@
 
 ---
 
-# Review Code — AutoRAG Architect v2.4
+# Review Code — AutoRAG Architect v3.0
 
 Production code review prompt for AutoRAG Architect. Use this before every PR merge into `development` or `main`.
 
@@ -82,7 +82,7 @@ If diff is incomplete, list missing files and stop — do not guess at unshown c
 
 - [ ] **Custom PII masking** called BEFORE any LLM call in ingestion path
 - [ ] **audit_log** — only INSERT operations, never UPDATE or DELETE
-- [ ] **audit_log event_type** — only the 11 approved types used
+- [ ] **audit_log event_type** — only the 12 approved types used
 - [ ] **Supabase Vector table naming** — strictly `autorag_{pipeline_id}_{version}`, no exceptions
 - [ ] **Unified Score gate** — deploy path checks score ≥ 0.85 before ECS deploy
 - [ ] **Faithfulness gate** — faithfulness < 0.5 must hard-block deployment

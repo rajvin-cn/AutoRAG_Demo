@@ -2,12 +2,12 @@
 
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Mentor**: Vikas Kumar | **Guide**: Sudhanshu Kumar, Euron Consulting
-**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 09-Jun-2026 (IST)
-**Phase Status**: 🔵 **Phase D ACTIVE — Sprint 1** (09-Jun-2026) | Phases A ✅ B ✅ C ✅ 100% DONE
+**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 19-Jun-2026 (IST)
+**Phase Status**: 🔵 **Phase D ACTIVE — Sprint 1** (kickoff 09-Jun-2026) · 31% complete (9/29 done) | E-15 ✅ F-11 ✅ F-13 ✅ (Rule 86 early) | Phases A ✅ B ✅ C ✅ 100% DONE | 84 tasks total
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green?logo=fastapi)
-![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
 ![LangGraph](https://img.shields.io/badge/LangGraph-0.2+-orange)
 ![Supabase](https://img.shields.io/badge/Supabase-Database%20%2B%20Vector%20%2B%20Storage-3ECF8E?logo=supabase)
 ![AWS ECS](https://img.shields.io/badge/AWS-ECS_Fargate-yellow?logo=amazon-aws)
@@ -148,22 +148,22 @@ User uploads documents
 
 ## 3. Team Responsibilities
 
-> 💡 **28 engineers · 10 teams.** Each team owns one slice of the system. Read your row, find your lead, know your job.
+> 💡 **24 engineers · 10 teams.** Each team owns one slice of the system. Read your row, find your lead, know your job.
 
 ### Who Leads What
 
 | Team | Lead(s) | Size | What They Build | Phase D Tasks |
 |------|---------|------|----------------|--------------|
-| 🟣 **Team 10** | Mahesh Kumar, Bhavesh Patel | 2 | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management | D-1, D-4, D-18 |
-| ⬛ **Team 1** | Ashish Singh | 3 | AWS cloud setup — network, containers, security, Redis queue | D-2 ✅, F-1, F-2, F-3, F-4, F-6, F-9 |
+| 🟣 **Team 10** | Mahesh Kumar, Bhavesh Patel | 2 | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management | D-1 ✅, D-4, D-18, D-20 ✅, D-21 ✅, D-22 ✅, D-23 ✅, D-24 🔴, D-25 ✅, D-29 ✅ |
+| ⬛ **Team 1** | Ashish Singh | 3 | AWS cloud setup — network, containers, security, Redis queue | D-2 ✅, F-1, F-2, F-3, F-4, F-6, F-9, F-11 ✅, F-13 ✅ |
 | 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests | D-15, D-16, D-17 |
-| 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging | E-2, E-3, E-7 (Sprint 4) |
-| 🔵 **Team 4** | Vanishree | 3 | LangGraph flowchart that controls all 9 agents and saves their progress | D-7, D-8, D-9 |
-| 🔵 **Team 5** | Vikash Kumar | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3, D-5, D-12 |
-| 🔵 **Team 6** | Sohail Sheikh | 3 | Vector search tables + hybrid search pipeline (finds the right document chunks) | D-10, D-11, D-13 |
-| 🔵 **Team 7** | Santosh V | 3 | PII detector & masker + document parser (PDF, Word, HTML) | D-5, D-6 |
+| 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging + LLM cost tracking | C-9b, E-2, E-3, E-7, E-15 ✅, E-16, E-17 (Sprint 4) |
+| 🔵 **Team 4** | Vanishree | 2 | LangGraph flowchart that controls all 9 agents and saves their progress | D-7, D-8, D-9, E-1, E-2 |
+| 🔵 **Team 5** | Vishal Prasad | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3, D-5, D-12, F-12 ⏸ |
+| 🔵 **Team 6** | Sohail Sheikh | 3 | Vector search tables + hybrid search pipeline (finds the right document chunks) | D-10, D-11, D-13, D-14, E-8 |
+| 🔵 **Team 7** | Santosh Kumar Biswal | 3 | PII detector & masker + document parser (PDF, Word, HTML) | D-5, D-6 |
 | 🔵 **Team 8** | Gopinadh Bapatla | 2 | Document splitter + Cohere reranker + Compressor agent | D-11, D-14 |
-| 🟢 **Team 9** | Saurabh Kumar | 2 | Web dashboard, setup wizard, live agent progress charts | E-4, E-5, E-6 (Sprint 4) |
+| 🟢 **Team 9** | Saurabh Kumar | 2 | Web dashboard, setup wizard, live agent progress charts, VS Code Extension (Phase F backlog) | E-4, E-5, E-6, F-7, D-21, D-22 (F-10 backlog) |
 
 [↑ Back to Table of Contents](#-table-of-contents)
 
@@ -179,8 +179,8 @@ The project is structured in **6 phases** (A–F) executed sequentially:
 | **Phase B** | LangGraph Orchestration & Config | 9-agent state machine, Redis workers, Next.js Configurator, Diagnoser/Improver loop | ✅ Complete |
 | **Phase C** | Platform Setup & Team Readiness | Docker environment, Supabase setup, Prometheus/Grafana, API keys, starter kits | ✅ Complete (09-Jun-2026) |
 | **Phase D** | Core Implementation — 9-Agent Loop | Implement all 9 agents, vector DB isolation, retrieval pipeline, evaluation metrics | 🔵 **ACTIVE — Sprint 1 live** |
-| **Phase E** | Integration & Testing | End-to-end testing, security validation, performance tuning, UAT completion | ⏳ After Phase D |
-| **Phase F** | Production Readiness & Launch | ECS Fargate deployment, blue/green strategy, monitoring/alerts, go-live checklist | ⏳ After Phase E |
+| **Phase E** | Integration & Testing | End-to-end testing, security validation, performance tuning, UAT completion | 🔵 Partially Started — E-15 ✅ (Rule 86 LLM service); E-16/E-17 pending wiring |
+| **Phase F** | Production Readiness & Launch | ECS Fargate deployment, blue/green strategy, monitoring/alerts, go-live checklist (F-1 to F-10) | 🔵 Partially Started — F-11 ✅ F-13 ✅ (Rule 86 metrics + alerts); F-12 ⏸ Arch Review |
 
 > 💡 **Sequential execution with parallel team work:** Each phase gates the next. Within a phase, all 10 teams work in parallel on their components. See [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) for detailed task breakdown and team assignments.
 
@@ -190,8 +190,8 @@ The project is structured in **6 phases** (A–F) executed sequentially:
 
 > **📋 Phase D is ACTIVE — Sprint 1 live (09-Jun-2026).**
 > For full task details, sprint assignments, and per-team acceptance criteria see:
-> **[`project_docs/7_Tasks/`](project_docs/7_Tasks/)** — starter kits for all 10 teams
-> 📊 **[Live HTML Task Tracker →](project_docs/7_Tasks/autorag-task-tracker.html)** — all 61 tasks, sprint boards, team assignments
+> **[`project-guides/`](project-guides/)** — starter kits for all 10 teams
+> 📊 **[Live HTML Task Tracker →](project-guides/autorag-task-tracker.html)** — all 84 tasks, sprint boards, team assignments
 > Full execution board: [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
 
 [↑ Back to Table of Contents](#-table-of-contents)
@@ -261,7 +261,7 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 |-------------|----------------|--------------------------|
 | **Backend API** | Python 3.11 + FastAPI | The engine that runs all 9 agents and exposes the 14 web endpoints |
 | **Agent Orchestration** | LangGraph + Redis | LangGraph = the flowchart that controls agent order and decisions. Redis = fast in-memory queue between agents |
-| **Frontend Dashboard** | Next.js 14 + TypeScript + Tailwind CSS | The web interface your team uses to monitor pipelines, scores, and deployments |
+| **Frontend Dashboard** | Next.js 16 + TypeScript + Tailwind CSS | The web interface your team uses to monitor pipelines, scores, and deployments |
 | **Developer Tool** | VS Code Extension | Optional tool that lets engineers query the system from their code editor |
 
 ### Data & Storage — All via Supabase
@@ -316,6 +316,34 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 | **Playwright** | End-to-End tests | Simulates a real user going through all 14 API endpoints |
 | **pre-commit** | Git | Runs quality checks automatically before any code is committed |
 
+### Frontend Design System
+
+> 💡 **Full spec**: [project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md](project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md) — colors, typography, components, DoD checklist.
+
+| Property | Standard |
+|----------|----------|
+| **Theme** | Dark-first Enterprise AI Command Center |
+| **Framework** | Next.js 16 + TypeScript + Tailwind CSS + shadcn/ui |
+| **Accent color** | `#7C3AED` Deep Purple |
+| **Background** | `#030712` |
+| **Card background** | `#0F172A` |
+| **Fonts** | Inter (UI) + JetBrains Mono (code + trace IDs) |
+| **Animations** | `prefers-reduced-motion` guard required on all CSS transitions |
+
+### Frontend Pages (Sprint 4 — Team 9)
+
+| Page | Route | Sprint Task |
+|------|-------|-------------|
+| Login / Signup / Forgot Password | `/(auth)/*` | E-9 |
+| Dashboard (pipelines + HITL queue) | `/dashboard` | E-4 |
+| Configurator Wizard (6-step) | `/configurator` | E-5 |
+| Real-time Agent Progress | `/dashboard/[id]` | E-6 |
+| Retrieval Explorer | `/retrieve` | E-10 |
+| Evaluation Dashboard | `/evaluation` | E-11 |
+| Deployment Control (Blue/Green) | `/deploy` | E-12 |
+| Audit Logs | `/audit` | E-13 |
+| Settings | `/settings/*` | E-14 |
+
 [↑ Back to Table of Contents](#-table-of-contents)
 
 ---
@@ -329,12 +357,12 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │
 ├── 📁 .claude/                        ← AI ENGINEERING OPERATING SYSTEM
 │   │                                    (AI coding assistants read this before writing any code)
-│   ├── CLAUDE.md                      ← Master rules — 17 coding standards, forbidden patterns
-│   ├── PLAN.md                        ← 6-phase roadmap (A-F) + 28-engineer team assignments
+│   ├── CLAUDE.md                      ← Master rules — 18 coding rules, forbidden patterns
+│   ├── PLAN.md                        ← 6-phase roadmap (A-F) + 24-engineer team assignments
 │   ├── TASK_TRACKER.md                ← Unified execution board — canonical status for all 28 team members (Phase, Task ID, Team, Status, Task naming format)
 │   ├── MEMORY.md                      ← Frozen contracts, lessons learned, anti-patterns
 │   ├── adr/                           ← Architecture Decision Records — WHY we chose each technology
-│   ├── rules/                         ← 17 numbered coding policies (one file each)
+│   ├── rules/                         ← 18 numbered coding policies (one file each)
 │   ├── specs/                         ← Deep technical specifications (database, API, agents)
 │   │   └── agents/                    ← Interface contracts for each of the 9 agents
 │   ├── prompts/                       ← AI prompts for code review, debugging, refactoring
@@ -374,7 +402,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │   ├── pyproject.toml                 ← Python project config (ruff, mypy, pytest settings)
 │   └── .env.example                   ← Template showing every required environment variable
 │
-├── 📁 autorag-client/                 ← WEB DASHBOARD (Next.js 14)
+├── 📁 autorag-client/                 ← WEB DASHBOARD (Next.js 16)
 │   ├── app/                           ← Pages (pipelines, evaluate, experiments, audit log, settings)
 │   ├── components/                    ← Reusable UI pieces (cards, charts, tables, navigation)
 │   ├── features/                      ← Feature modules (pipeline, evaluation, deployment)
@@ -450,8 +478,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 ### 📌 Project Files Explained (for beginners)
 
 - **TASK_TRACKER.md**: Your daily reference for Phase (A-F), task ID (e.g., "D-2" = Phase D Task 2), team assignment, and status. Includes task naming convention guide. Single source of truth for all 28 team members.
-- **.claude/memory/**: Institutional memory, team rosters, and operational learnings (team_allocations.md, complete_team_roster_deduplicated.md, MEMORY.md).
-- **.claude/archive/**: Historical files from previous consolidations (TASKS.md.old, etc.) are kept here for 1-2 weeks for reference, then removed.
+- **.claude/memory/**: Institutional memory, team rosters, and operational learnings (team_allocations.md, MEMORY.md).
 
 ### 📋 Navigation & Cross-Links
 
@@ -675,7 +702,7 @@ You should see all 7 services start:
 
 ```
 autorag-server    | INFO:     Uvicorn running on http://127.0.0.1:8000
-autorag-client    | ▲ Next.js 14.x.x
+autorag-client    | ▲ Next.js 16.x.x
 autorag-client    | ✓ Ready in 2.1s
 autorag-postgres  | [1] LOG:  database system is ready to accept connections
 autorag-redis     | * Ready to accept connections
@@ -760,6 +787,7 @@ make lint          # Check Python + TypeScript for errors and style issues
 make format        # Auto-fix formatting across Python + TypeScript
 make typecheck     # Verify all data types are used correctly (catches bugs early)
 make sync-check    # Scan for stale technology references (old tool names)
+make security      # Run bandit SAST + gitleaks secret scan locally
 ```
 
 > 💡 These use `make` which works locally without Docker. Fast to run while coding.
@@ -1153,7 +1181,7 @@ When you type `git commit`, these checks run automatically and can block the com
 | `ruff` | Checks Python code style and auto-fixes formatting issues | ✅ Auto-fixes issues; commit still goes through |
 | `pre-commit-hooks` | Validates YAML/JSON syntax, checks for merge conflicts, blocks hardcoded secrets | ❌ Blocks commit; tells you what's wrong |
 
-**One-time setup:**
+**One-time setup** (if not already done via `make setup`):
 ```bash
 uv run pre-commit install
 ```
@@ -1201,21 +1229,21 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 
 | File or Folder | What It Is | When You Should Read It |
 |---------------|-----------|------------------------|
-| [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract — 17 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
-| [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap (Phase A–F), phase goals, 28-engineer team assignments | At the start of each phase |
+| [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract — 18 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
+| [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap (Phase A–F), phase goals, 24-engineer team assignments | At the start of each phase |
 | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 28 team members. Shows Phase (A-F), Task ID (D-1, D-2), Team, Status, Blockers, Task naming convention | **Every day** — your task status, phase, and current blockers |
-| [project_docs/7_Tasks/autorag-task-tracker.html](project_docs/7_Tasks/autorag-task-tracker.html) | **Live visual task tracker** — all 61 tasks across phases A–F, sprint boards, team assignments, dependency flow | **Any time** — visual overview of all sprint progress |
+| [project-guides/autorag-task-tracker.html](project-guides/autorag-task-tracker.html) | **Live visual task tracker** — all 84 tasks across phases A–F, sprint boards, team assignments, dependency flow | **Any time** — visual overview of all sprint progress |
 | [.claude/MEMORY.md](.claude/MEMORY.md) | Frozen technical contracts, lessons learned, anti-patterns to avoid | When something feels unclear |
 | [.claude/specs/stack.md](.claude/specs/stack.md) | Complete technology stack with exact versions and rationale | Before adding any new dependency |
 | [.claude/specs/database.md](.claude/specs/database.md) | All 9 database table definitions, naming rules, index strategy | Before any database work |
 | [.claude/specs/agents/](.claude/specs/agents/) | Interface contracts for each of the 9 AI agents | When building or modifying agent nodes |
 | [.claude/adr/](.claude/adr/) | Architecture Decision Records — why each major technology was chosen | When you wonder "why are we using X?" |
-| [.claude/rules/coding-standards.md](.claude/rules/coding-standards.md) | Full 17-rule enforcement detail — the complete reference | During code reviews |
+| [.claude/rules/coding-standards.md](.claude/rules/coding-standards.md) | Full 18-rule enforcement detail — the complete reference | During code reviews |
 | [architecture/README.md](architecture/README.md) | Human-readable architecture index (links into specs/) | When reviewing the overall system design |
 | [security/README.md](security/README.md) | Security scanning tools + how to run them locally | Before any security-sensitive work |
 | [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md) | New joiner guide — Day 1 reading order and account setup checklist | Your first day on the project |
 | [project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md](project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md) | Git branching strategy, developer workflow, PR process, branch protection rules | Any git or GitHub workflow question |
-| [project-guides/AutoRAG_Complete_Infrastructure_Setup_Guide.md](project-guides/AutoRAG_Complete_Infrastructure_Setup_Guide.md) | Definitive infra, CI/CD, Docker (7 services), all 9 agents, guardrails, troubleshooting, Day 1 roadmap | Deep technical setup or debugging |
+| [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md) | Infra setup, Docker (7 services), all 9 agents, guardrails, troubleshooting, Day 1 roadmap | Deep technical setup or debugging |
 
 ### When Files Conflict — This Order Wins
 
@@ -1365,7 +1393,8 @@ make lint       # Run again — fewer errors now
 **Phase Structure (v3.0):**
 - **Phase A-B-C:** ✅ Complete (Architecture + Governance + Platform Setup)
 - **Phase D:** 🔵 **ACTIVE — Sprint 1 live** (09-Jun-2026)
-- **Phase E–F:** ⏳ Queued (After Phase D)
+- **Phase E:** 🔵 Partially Started — E-15 ✅ DONE (Rule 86 LLM service); rest queued after D-7
+- **Phase F:** 🔵 Partially Started — F-11 ✅ F-13 ✅ DONE (Rule 86 metrics + alerts); F-12 ⏸ pending Arch Review
 
 **See [TASK_TRACKER.md](.claude/TASK_TRACKER.md) for your task ID, phase, team, and status.**
 
@@ -1399,8 +1428,8 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 |---------|---------|---------|
 | **New team member setup** | [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md) | Step-by-step first-day guide, team assignments, learning paths |
 | **Git & GitHub workflow** | [project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md](project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md) | Branching strategy, PR process, branch protection rules |
-| **Team & role assignments** | [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md) | All 28 contributors, roles, Sprint 1 kickoff schedule |
-| **AI coding standards** | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract, 17 rules, forbidden patterns |
+| **Team & role assignments** | [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md) | All 24 contributors, roles, Sprint 1 kickoff schedule |
+| **AI coding standards** | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract, 18 rules, forbidden patterns |
 | **Current roadmap** | [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap, team allocations, current phase status |
 | **Your task details** | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | Find your task ID, acceptance criteria, blockers |
 | **Backend implementation** | [autorag-server/README.md](autorag-server/README.md) | FastAPI routes, LangGraph agents, database setup |
@@ -1408,7 +1437,7 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 | **Infrastructure setup** | [infra/README.md](infra/README.md) | Terraform modules, AWS provisioning, environment config |
 | **System monitoring** | [observability/README.md](observability/README.md) | Prometheus, Grafana, alerts, SLO targets |
 | **Architecture deep dive** | [architecture/README.md](architecture/README.md) | System design, 9-agent loop specs, decision records |
-| **Engineering rules** | [.claude/rules/](.claude/rules/) | 17 numbered coding standards (read by AI agents) |
+| **Engineering rules** | [.claude/rules/](.claude/rules/) | 18 numbered coding standards (read by AI agents) |
 | **Institutional knowledge** | [.claude/MEMORY.md](.claude/MEMORY.md) | Team learnings, anti-patterns, operational decisions |
 
 [↑ Back to Table of Contents](#-table-of-contents)
@@ -1417,4 +1446,4 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 
 *This README is the first file any new team member reads. It is kept up to date with every project change.*
 *For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md). For active contributors see [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md).*
-*Last updated: 09-Jun-2026 — Phase D ACTIVE, Sprint 1 live, team task highlights added*
+*Last updated: 19-Jun-2026 — Rule 86 tasks added: E-15 ✅, E-16, E-17 (Team 3); F-11 ✅, F-12 ⏸, F-13 ✅ (Teams 1/5); task count 78→84; team table updated*

@@ -1,6 +1,6 @@
 # Agent 7: Diagnoser
 
-**Status**: Spec | **Phase**: P8-1 | **Team**: Team 4
+**Status**: Spec | **Phase**: E-1 | **Team**: Team 4
 
 ---
 
@@ -83,9 +83,14 @@ class DiagnoserOutput(BaseModel):
 
 ## Dependencies
 
-- Claude API (LLM-assisted classification — primary)
+- Google Gemini Flash 3.5 API (LLM-assisted classification — primary)
 - KiMi K2.6 (fallback)
+- Gemini 3.5 (last resort)
 - Observer output (`MetricsSnapshot`)
 - Evaluator output (`EvaluatorOutput`) — optional but improves classification accuracy
 - PostgreSQL `pipeline_runs` table (writes `failure_type`)
 - Improver agent (triggered when `trigger_improver = True`)
+
+## Rule 86 — Cost & Latency
+
+Every LLM call (Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5) routes through `LLMService`, which records `prompt_tokens`, `completion_tokens`, `cost_usd`, `latency_ms`, and `provider` into `execution_trace`. The Diagnoser node must NOT compute `cost_usd` independently. `CostGuardrail.check()` fires inside `LLMService`.

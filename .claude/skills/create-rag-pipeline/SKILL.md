@@ -33,7 +33,7 @@ Build or extend an AutoRAG pipeline component following the v1.1 separation of c
 3. For **embedding**: use Gemini Embedding 2 (768-dim) — the only approved embedding model.
 4. For **retrieval**: implement the 4-stage method: Dense -> Hybrid -> Cross-encoder Reranker -> HyDE.
 5. For **generation**: wrap all generation inside the 3-layer evaluation stack (Unified Score, RAGAS, Adversarial).
-6. Log all events to the `audit_log` with one of the 11 approved event types.
+6. Log all events to the `audit_log` with one of the 12 approved event types.
 7. Add unit tests: minimum 80% coverage.
 
 ## Quality rules

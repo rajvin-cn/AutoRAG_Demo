@@ -13,6 +13,7 @@
 
 - **Response Wrapper**: All responses use `{ status: "success"|"error", data: {...}, error: {...}, request_id: UUID v7 }`
 - **Tracing**: `X-Trace-ID` header mandatory (UUID v7, propagated to LangGraph)
+  > **Naming clarification**: HTTP request/response header = `X-Trace-ID` (capitalized). GraphState field = `x_trace_id` (lowercase). DB column = `trace_id`. All three carry the same UUID value — the name differs by layer boundary. Rule 86 mandates `x_trace_id` in all Python/GraphState code.
 - **Authentication**: Bearer token in `Authorization: Bearer <token>` header
 - **Content-Type**: `application/json`
 - **Status Codes**:

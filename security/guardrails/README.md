@@ -2,7 +2,7 @@
 
 **Owner**: Team 8 (Compliance / Security)
 **Runtime implementation**: `autorag-server/app/guardrails/`
-**Status**: v3.0 | **Updated**: 26-May-2026
+**Status**: v3.0 | **Updated**: 17-Jun-2026
 
 ---
 
@@ -60,13 +60,11 @@ Response to Client
 security/guardrails/
 ├── README.md                          ← this file
 ├── policies/
-│   ├── pii-policy.md
-│   ├── prompt-injection-policy.md
-│   ├── hallucination-policy.md
-│   ├── jailbreak-policy.md
-│   └── compliance-policy.md
+│   ├── pii-policy.md                  ← PII detection, masking, enforcement points
+│   ├── hallucination-policy.md        ← Faithfulness hard block (< 0.5), adversarial gate
+│   └── compliance-policy.md           ← Audit log, SOC2 readiness, data residency
 └── test-datasets/
-    ├── jailbreak-prompts.json
-    ├── injection-prompts.json
-    └── adversarial-qa.json
+    └── adversarial-qa.json            ← 10 unanswerable questions (hallucination gate)
 ```
+
+> **Note (17-Jun-2026 audit):** `jailbreak-prompts.json` and `injection-prompts.json` are listed in the governance directory layout but not yet committed — these are Team 8 deliverables in Phase D. See task D-11 in TASK_TRACKER.md.

@@ -14,6 +14,6 @@ interface ScoreGaugeProps {
 // Amber: 0.70 <= score < 0.85 (HITL required)
 // Red:   score < 0.70 (hard block)
 
-export function ScoreGauge({ score, label }: ScoreGaugeProps): JSX.Element {
+export function ScoreGauge(_props: ScoreGaugeProps): JSX.Element {
   throw new Error("Not implemented");
 }

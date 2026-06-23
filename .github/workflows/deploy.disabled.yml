@@ -1,7 +1,7 @@
 name: Deploy — AutoRAG Architect v3.0
 
 # Stages 4–8 of the 8-stage CI/CD gate chain
-# Only triggers on push to testing or main branches
+# Only triggers on push to staging or main branches
 # Feature branches: never deploy — only lint + test
 #
 # REQUIRED UPSTREAM WORKFLOWS (configure as required status checks in GitHub):
@@ -16,7 +16,7 @@ name: Deploy — AutoRAG Architect v3.0
 
 on:
   push:
-    branches: [testing, main]
+    branches: [staging, main]
 
 env:
   PYTHON_VERSION: "3.11"

@@ -166,7 +166,7 @@ CREATE TABLE IF NOT EXISTS audit_log (
             'ingest_started','ingest_completed',
             'eval_started','eval_completed',
             'deploy_started','deploy_completed',
-            'rollback_triggered','hitl_approved','hitl_rejected'
+            'rollback_triggered','hitl_approved','hitl_rejected','cost_limit_exceeded'
         )
     )
 );

@@ -9,7 +9,7 @@ Use AWS ECS Fargate (serverless containers) for all backend and LangGraph worker
 
 ## Rationale
 
-- Fargate eliminates node management overhead — no EC2 fleet patching, no cluster autoscaler tuning — reducing operational burden for a 29-person team focused on RAG quality
+- Fargate eliminates node management overhead — no EC2 fleet patching, no cluster autoscaler tuning — reducing operational burden for a 28-engineer team focused on RAG quality
 - Blue/Green deployments via ALB target group weight swaps are natively supported and integrate directly with the Deployer agent's rollback logic
 - AWS-native observability (Prometheus + Grafana provide application-level observability on ECS
 - ECS task definitions provide sufficient isolation between the FastAPI service and LangGraph worker tasks without the complexity of Kubernetes namespaces and RBAC

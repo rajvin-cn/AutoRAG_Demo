@@ -31,5 +31,5 @@ variable "private_subnet_cidrs" {
 variable "availability_zones" {
   description = "AZs to deploy subnets into"
   type        = list(string)
-  default     = ["us-east-1a", "us-east-1b"]
+  default     = ["ap-south-1a", "ap-south-1b"]
 }

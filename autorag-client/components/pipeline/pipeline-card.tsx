@@ -16,6 +16,6 @@ interface PipelineCardProps {
 // Status colors: pending=gray, running=blue, ready=green, failed=red
 // Score display: show "—" when null; red text when < 0.85
 
-export function PipelineCard({ pipeline, onEvaluate, onDeploy }: PipelineCardProps): JSX.Element {
+export function PipelineCard(_props: PipelineCardProps): JSX.Element {
   throw new Error("Not implemented");
 }

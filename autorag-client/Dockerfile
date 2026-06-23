@@ -1,11 +1,11 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 # FRONTEND DOCKERFILE v3.0
-# Multi-stage build — Next.js 14 standalone output, non-root runtime.
+# Multi-stage build — Next.js 16 standalone output, non-root runtime.
 #
 # Build:  docker build -t autorag-client:<sha> ./autorag-client
 # Run:    docker run -p 3000:3000 --env-file ../.env autorag-client:<sha>
 #
-# Rule 20: Next.js 14 App Router | Rule 70: non-root user | Rule 90: multi-stage build
+# Rule 20: Next.js 16 App Router | Rule 70: non-root user | Rule 90: multi-stage build
 #
 # Required in next.config.js / next.config.ts:
 #   output: 'standalone'   ← enables .next/standalone (smallest production image)
@@ -22,7 +22,7 @@ WORKDIR /app
 COPY package.json ./
 
 # ci install: reproducible, faster than npm install, honours package-lock.json
-RUN npm install
+RUN npm ci
 # ─────────────────────────────────────────────────────────────────────────────
 # Stage 2 — builder
 # Runs next build and produces the standalone output + static assets.

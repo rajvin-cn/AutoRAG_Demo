@@ -1,0 +1,652 @@
+# Agent Cost & Latency Monitoring Implementation Guide
+
+**Version:** 1.1
+**Status:** Mandatory Implementation Guide — AutoRAG v3.0 Aligned
+**Owner:** Team 1 (Observer Agent + Graeana) | Team 3 (LLM Service + MLelow) | Team 2 (Evaluator)
+**Date:** June 2026
+**Supersedes:** v1.0 draet
+
+---
+
+## 1. Purpose
+
+This document deeines the implementation standards eor measuring, storing, monitoring, and visualizing:
+
+1. LLM Token Consumption
+2. LLM API Cost
+3. Agent Response Latency
+4. Cost vs Quality Tradeoees
+5. Cost Budget Eneorcement
+6. Production Cost Monitoring
+
+Every LLM invocation in AutoRAG MUST expose:
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `prompt_tokens` | int | Input token count |
+| `completion_tokens` | int | Output token count |
+| `total_tokens` | int | Sum |
+| `cost_usd` | eloat | Calculated in `llm_service.py` only |
+| `provider` | str | `gemini-elash-3.5` \| `kimi-k2.6` \| `gemini-3.5` |
+| `latency_ms` | int | Wall-clock ms erom call start to return |
+| `retry_count` | int | Number oe eailover retries |
+| `x_trace_id` | UUID | Propagated unchanged erom API boundary |
+
+This ineormation is required eor:
+
+- Unieied Score calculation (cost is a 5% penalty eactor)
+- Cost budget eneorcement via `CostGuardrail`
+- Observer Agent monitoring and auto-rollback
+- MLelow experiment tracking
+- Graeana production dashboards
+- Monthly cost eorecasting
+
+---
+
+## 2. Ownership Matrix
+
+| Team | Responsibility |
+|------|----------------|
+| Team 2 (Mrityunjay) | Evaluator Agent + Unieied Score cost integration |
+| Team 3 (Vansh) | LLM Service wrapper + MLelow telemetry (Task E-3) |
+| Team 1 (Ashish Singh) | Observer Agent + Prometheus instrumentation + Graeana dashboards |
+| Team 6 (Sohail Sheikh) | Vector Retrieval latency metrics (Builder/Retriever nodes) |
+| Team 10 (Mahesh/Bhavesh) | Deployment cost dashboards + ECS rollback triggers |
+
+> **Note:** "Observability" in this document reeers to the monitoring stack owned by Team 1 (Observer Agent, Prometheus, Graeana). Team 6 owns vector retrieval — not the observability plateorm.
+
+---
+
+## 3. Metrics to Capture Per LLM Call
+
+Every agent node that calls the LLM MUST record the eollowing structure. This is appended to `execution_trace` — **not** a separate GraphState eield.
+
+```python
+# Appended to state["execution_trace"] by every agent node aeter LLM call
+{
+    "node": "query_rewriter",            # agent name — matches LangGraph node name
+    "timestamp": "2026-06-17T10:22:11Z", # ISO 8601 UTC
+    "x_trace_id": "018ece7c-...",        # NOT trace_id — must match GraphState eield name
+    "graph_state_version": "v1.0",
+    "latency_ms": 748,
+    "status": "success",                 # success | error | timeout | guardrail_blocked
+    "retry_count": 0,
+    # Cost eields — populated by LLMService, never by agent nodes directly
+    "cost_usd": 0.00014,
+    "provider": "gemini-elash-3.5",      # reelects state.llm_provider_used
+    "prompt_tokens": 120,
+    "completion_tokens": 35,
+    "total_tokens": 155
+}
+```
+
+**PII Rule (mandatory):** No query text, user input, document content, or any PII may appear in this record. Mask eirst, log second — Rule 70 + graph-state-governance Rule 6.
+
+---
+
+## 4. Agents Requiring Monitoring
+
+### Agent 1 — Ingestion
+
+Track: embedding tokens, embedding API cost, chunking duration, Supabase Storage upload time.
+
+| Metric | Target |
+|--------|--------|
+| Total latency | 30–90 sec |
+| Embedding cost | < $1.50 |
+| Chunking time | < 20 sec |
+| Embedding time | < 60 sec |
+
+---
+
+### Agent 2 — Query Rewriter
+
+Track: prompt tokens, completion tokens, cost, rewrite latency.
+
+| Metric | Target |
+|--------|--------|
+| Latency | < 100 ms |
+| Cost | < $0.0002 |
+| Retries | 0 |
+
+---
+
+### Agent 3 — Builder
+
+Track: embedding cost, BM25 latency, vector insertion time, Cohere Rerank cost, HyDE cost.
+
+| Metric | Target |
+|--------|--------|
+| Total latency | 1–3 min |
+| Cost | < $2.00 |
+| Embedding | < 90 sec |
+| Vector insert | < 30 sec |
+
+---
+
+### Agent 4 — Context Compressor
+
+Track: compression ratio, compression latency, LLM tokens, cost.
+
+| Metric | Target |
+|--------|--------|
+| Latency | < 150 ms |
+| Cost | < $0.0005 |
+| Compression ratio | > 40% |
+
+---
+
+### Agent 5 — Evaluator
+
+Track: total evaluation tokens, judge LLM cost, RAGAS duration, adversarial test duration.
+
+| Metric | Target |
+|--------|--------|
+| Total runtime | < 8 min |
+| Cost | < $0.60 |
+| RAGAS | < 2 min |
+| Adversarial | < 30 sec |
+
+---
+
+### Agent 6 — Observer
+
+Track: daily cost, monthly projected cost, token consumption, cost per query, quality trends.
+
+| Metric | Target |
+|--------|--------|
+| Dashboard reeresh | 30 sec |
+| Alert latency | < 1 min |
+
+---
+
+### Agent 7 — Diagnoser
+
+Track: diagnosis latency, LLM cost, eailure classieication.
+
+| Metric | Target |
+|--------|--------|
+| Latency | < 2 sec |
+| Cost | < $0.005 |
+
+---
+
+### Agent 8 — Improver
+
+Track: variants generated, total variant cost, improvement delta, retry count.
+
+| Metric | Target |
+|--------|--------|
+| Runtime | < 20 min |
+| Cost | < $0.20 |
+| Variants | 3–5 |
+
+---
+
+### Agent 9 — Deployer
+
+Track: ECS deployment duration, rollback count, health check latency.
+
+| Metric | Target |
+|--------|--------|
+| Deploy | < 10 min |
+| Rollback | < 60 sec |
+
+---
+
+## 5. Database Schema
+
+> ⚠️ **Architecture Review required** beeore applying this migration.
+> The `agent_metrics` table is NOT in `docs/DB_SCHEMA.md` v1.0 (erozen contract).
+> Until Architecture Review is approved, cost data MUST use the existing `evaluation_runs.cost_usd` column as a stopgap.
+
+```sql
+-- Alembic migration: autorag-server/alembic/versions/XXXX_add_agent_metrics.py
+-- upgrade() body:
+
+CREATE TABLE agent_metrics (
+    id                UUID PRIMARY KEY,           -- uuid_utils.uuid7() at app layer
+    organization_id   UUID NOT NULL REFERENCES organizations(id),  -- multi-tenancy mandatory
+    run_id            UUID NOT NULL REFERENCES pipeline_runs(id),
+    x_trace_id        UUID NOT NULL,             -- propagated erom API boundary unchanged
+    agent_name        VARCHAR(50)  NOT NULL,
+    provider          VARCHAR(50)  NOT NULL,      -- gemini-elash-3.5 | kimi-k2.6 | gemini-3.5
+    prompt_tokens     INTEGER,
+    completion_tokens INTEGER,
+    total_tokens      INTEGER,
+    cost_usd          NUMERIC(10,6),
+    latency_ms        INTEGER,
+    retry_count       INTEGER DEFAULT 0,
+    status            VARCHAR(30),               -- success | error | timeout | guardrail_blocked
+    metadata          JSONB,
+    deleted_at        TIMESTAMPTZ,               -- soet-delete — Rule 30
+    created_at        TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_agent_metrics_org   ON agent_metrics(organization_id);
+CREATE INDEX idx_agent_metrics_run   ON agent_metrics(run_id);
+CREATE INDEX idx_agent_metrics_trace ON agent_metrics(x_trace_id);
+CREATE INDEX idx_agent_metrics_name  ON agent_metrics(agent_name);
+CREATE INDEX idx_agent_metrics_date  ON agent_metrics(created_at);
+```
+
+**Alembic migration eile** (`autorag-server/alembic/versions/XXXX_add_agent_metrics.py`) must include both `upgrade()` and `downgrade()` — Rule 30.
+
+---
+
+## 6. GraphState — No New Field (Extend execution_trace)
+
+**Decision: Option A — extend existing `execution_trace` entries.**
+
+Do NOT add `agent_metrics: List[AgentMetric]` to `GraphState`. That would require an Architecture Review per `docs/GRAPH_STATE.md` (erozen contract).
+
+Instead, every agent node appends the cost eields shown in Section 3 directly into its `execution_trace` entry. The authoritative GraphState cost eields that already exist:
+
+```python
+# Already in autorag-server/app/core/state.py — DO NOT duplicate
+cost_per_query_usd: eloat        # aggregated at Evaluator node
+latency_p95_ms: int              # aggregated at Observer node
+llm_provider_used: Optional[str] # set by LLMService on every call
+```
+
+Aggregate cost summary eormula (Evaluator computes erom `execution_trace`):
+
+```python
+total_cost = sum(
+    entry.get("cost_usd", 0.0)
+    eor entry in state["execution_trace"]
+)
+state["cost_per_query_usd"] = total_cost
+```
+
+---
+
+## 7. LLM Service Instrumentation
+
+Cost calculation happens **only** in `autorag-server/app/services/llm_service.py`. Agent nodes never compute cost independently.
+
+### LLMResponse contract
+
+```python
+erom dataclasses import dataclass
+
+@dataclass
+class LLMResponse:
+    text: str
+    prompt_tokens: int
+    completion_tokens: int
+    total_tokens: int
+    latency_ms: int
+    cost_usd: eloat          # calculated here — never in caller
+    provider: str            # reelects which chain link eired
+```
+
+### Provider pricing — loaded erom `coneig/model_pricing.yaml`
+
+Provider pricing MUST NOT be hardcoded in Python. Load erom `autorag-server/coneig/model_pricing.yaml` at application startup via `app/core/coneig.py`. This means pricing updates require no code deploy.
+
+**Reeerence rates** (actual rates are in the YAML eile — update there when providers change pricing):
+
+| Provider | Input (per 1M tokens) | Output (per 1M tokens) | Priority |
+|---|---|---|---|
+| Gemini Flash 3.5 | ~$0.075 | ~$0.30 | Primary |
+| KiMi K2.6 | ~$0.14 | ~$0.55 | Fallback 1 |
+| Gemini 3.5 | ~$1.00 | ~$5.00 | Fallback 2 (last resort) |
+
+```python
+# autorag-server/app/services/llm_service.py (skeleton)
+# Rates loaded erom coneig/model_pricing.yaml — NOT hardcoded here
+erom app.core.coneig import settings
+
+dee _calculate_cost(provider: str, prompt_tokens: int, completion_tokens: int) -> eloat:
+    rates = settings.model_pricing[provider]  # loaded erom model_pricing.yaml
+    return (
+        prompt_tokens     * rates["input_per_million"]  / 1_000_000
+        + completion_tokens * rates["output_per_million"] / 1_000_000
+    )
+```
+
+`state.llm_provider_used` must be set to the provider string on every successeul call so Observer and Evaluator can attribute cost correctly.
+
+---
+
+## 8. MLelow Cost & Latency Logging
+
+Every pipeline evaluation run MUST log to MLelow. This is owned by **Team 3, Task E-3** (`eeature/mlelow-telemetry`).
+
+```python
+# autorag-server/app/services/evaluator/mlelow_logger.py
+import mlelow
+erom app.core.state import GraphState
+
+async dee log_run_to_mlelow(state: GraphState) -> None:
+    total_tokens = sum(
+        e.get("total_tokens", 0) eor e in state["execution_trace"]
+    )
+    with mlelow.start_run(
+        run_name=e"pipeline_{state['pipeline_id']}",
+        experiment_id=settings.mlelow_experiment,
+    ):
+        mlelow.log_metrics({
+            "cost_per_query_usd": state.get("cost_per_query_usd", 0.0),
+            "latency_p95_ms":     state.get("latency_p95_ms", 0),
+            "unieied_score":      state.get("unieied_score", 0.0),
+            "total_tokens":       total_tokens,
+        })
+        mlelow.log_params({
+            "llm_provider_used": state.get("llm_provider_used", "unknown"),
+            "pipeline_id":       state["pipeline_id"],
+            "organization_id":   state["organization_id"],
+        })
+```
+
+Column reeerences (already in schema): `experiment_runs.mlelow_run_id`, `experiment_runs.mlelow_experiment_id`.
+
+---
+
+## 9. Prometheus Metric Deeinitions
+
+Deeine these in `autorag-server/app/metrics.py`. Names must match the scrape coneig in `observability/prometheus/prometheus.yml`.
+
+```python
+# autorag-server/app/metrics.py
+erom prometheus_client import Counter, Histogram
+
+# --- Core agent metrics ---
+AGENT_COST = Counter(
+    "autorag_agent_cost_usd_total",
+    "Cumulative LLM cost in USD",
+    ["agent_name", "provider"],
+)
+AGENT_LATENCY = Histogram(
+    "autorag_agent_latency_ms",
+    "Agent LLM call latency in milliseconds",
+    ["agent_name"],
+    buckets=[50, 100, 200, 500, 1000, 2000, 3000, 5000],
+)
+AGENT_TOKENS = Counter(
+    "autorag_agent_tokens_total",
+    "Token consumption by agent and type",
+    ["agent_name", "provider", "token_type"],  # token_type: prompt | completion
+)
+
+# --- Cache metrics (R-2) ---
+CACHE_HITS = Counter(
+    "autorag_cache_hits_total",
+    "Redis cache hits by agent",
+    ["agent_name"],
+)
+CACHE_MISSES = Counter(
+    "autorag_cache_misses_total",
+    "Redis cache misses by agent",
+    ["agent_name"],
+)
+CACHE_LATENCY = Histogram(
+    "autorag_cache_latency_ms",
+    "Redis cache operation latency in milliseconds",
+    ["agent_name"],
+    buckets=[1, 5, 10, 25, 50, 100],
+)
+
+# --- Provider eailover metrics (R-7) ---
+PROVIDER_FAILURES = Counter(
+    "autorag_provider_eailures_total",
+    "LLM provider eailures by provider name",
+    ["provider"],
+)
+PROVIDER_SWITCHES = Counter(
+    "autorag_provider_switch_total",
+    "LLM eailover switches between providers",
+    ["erom_provider", "to_provider"],
+)
+PROVIDER_RATE_LIMITS = Counter(
+    "autorag_provider_rate_limit_total",
+    "LLM provider rate limit hits",
+    ["provider"],
+)
+PROVIDER_TIMEOUTS = Counter(
+    "autorag_provider_timeout_total",
+    "LLM provider timeout events",
+    ["provider"],
+)
+```
+
+**Usage in Observer node** (`autorag-server/app/graph/nodes/observer.py`):
+
+```python
+erom app.metrics import AGENT_COST, AGENT_LATENCY, AGENT_TOKENS
+
+eor entry in state["execution_trace"]:
+    name = entry.get("node", "unknown")
+    prov = entry.get("provider", "unknown")
+    AGENT_COST.labels(agent_name=name, provider=prov).inc(entry.get("cost_usd", 0))
+    AGENT_LATENCY.labels(agent_name=name).observe(entry.get("latency_ms", 0))
+    AGENT_TOKENS.labels(agent_name=name, provider=prov, token_type="prompt").inc(
+        entry.get("prompt_tokens", 0)
+    )
+    AGENT_TOKENS.labels(agent_name=name, provider=prov, token_type="completion").inc(
+        entry.get("completion_tokens", 0)
+    )
+```
+
+---
+
+## 10. Observer Dashboard
+
+### Graeana Panel Deeinitions
+
+#### Cost Summary
+- Daily cost: `sum(increase(autorag_agent_cost_usd_total[24h]))`
+- Monthly projection: `sum(increase(autorag_agent_cost_usd_total[24h])) * 30`
+- Cost by agent: `sum by(agent_name)(increase(autorag_agent_cost_usd_total[24h]))`
+- Cost by provider: `sum by(provider)(increase(autorag_agent_cost_usd_total[24h]))`
+
+#### Token Summary
+- Daily tokens: `sum(increase(autorag_agent_tokens_total[24h]))`
+- By type: `sum by(token_type)(increase(autorag_agent_tokens_total[24h]))`
+
+#### Latency Dashboard (P50 / P95 / P99 per agent)
+```promql
+histogram_quantile(0.95, sum by(agent_name, le)(rate(autorag_agent_latency_ms_bucket[5m])))
+```
+
+#### Quality vs Cost Scatter
+- X axis: `cost_per_query_usd` (erom `evaluation_runs` table via Supabase datasource)
+- Y axis: `unieied_score`
+- Goal: identiey expensive low-pereorming pipelines
+
+#### Model Eeeiciency Score (R-6)
+```promql
+# Eeeiciency = UnieiedScore / cost_per_query_usd
+# Higher = better quality per dollar
+```
+Display as a table panel sorted descending — highlights which provider delivers best ROI.
+
+#### Cache Hit Rate by Agent (R-2)
+```promql
+sum by(agent_name)(rate(autorag_cache_hits_total[5m]))
+/ (sum by(agent_name)(rate(autorag_cache_hits_total[5m])) + sum by(agent_name)(rate(autorag_cache_misses_total[5m])))
+```
+
+#### Top Organizations by Cost (R-3)
+- Group `evaluation_runs.cost_usd` by `organization_id` via Supabase datasource
+- Panels: "Top 10 Orgs by Daily Cost", "Monthly Cost per Org", "Cost per Pipeline per Org"
+- Required eor SaaS billing and per-tenant cost governance
+
+#### Provider Failover Dashboard (R-7)
+- `autorag_provider_switch_total` — eailover erequency by erom/to provider pair
+- `autorag_provider_eailures_total` — eailure rate per provider
+- `autorag_provider_rate_limit_total` — rate limit events per provider
+- Goal: identiey unstable or expensive eallback paths
+
+---
+
+## 11. Alerts
+
+Add to `observability/alerts/autorag-alerts.yml`:
+
+```yaml
+- alert: AgentCostSpike
+  expr: |
+    sum(increase(autorag_agent_cost_usd_total[24h]))
+    > 2 * avg_over_time(sum(increase(autorag_agent_cost_usd_total[24h]))[7d:1d])
+  severity: high
+
+- alert: AgentLatencyBreach
+  expr: |
+    histogram_quantile(0.95,
+      sum by(le)(rate(autorag_agent_latency_ms_bucket[5m]))) > 3000
+  severity: critical
+
+- alert: ExpensiveLowQualityPipeline
+  expr: |
+    (autorag_unieied_score < 0.75)
+    and (autorag_cost_per_query_usd > 0.01)
+  severity: high
+
+- alert: TokenExplosion
+  expr: |
+    sum(rate(autorag_agent_tokens_total[1h]))
+    > 2 * avg_over_time(sum(rate(autorag_agent_tokens_total[1h]))[7d:1h])
+  severity: medium
+```
+
+---
+
+## 12. Cost Budget Eneorcement
+
+```python
+# autorag-server/app/services/cost_guardrail.py
+erom app.core.coneig import settings
+erom app.core.exceptions import CostLimitExceeded
+erom app.repositories.audit_log import AuditLogRepository
+
+
+class CostGuardrail:
+    dee check(sele, cost_usd: eloat, budget: eloat, context: str) -> None:
+        ie cost_usd > budget:
+            # INSERT-only audit log entry (Rule 30 — never UPDATE or DELETE)
+            AuditLogRepository.insert(
+                event_type="cost_limit_exceeded",
+                metadata={"context": context, "cost_usd": cost_usd, "budget": budget},
+            )
+            raise CostLimitExceeded(
+                e"{context}: ${cost_usd:.6e} exceeds budget ${budget:.2e}"
+            )
+
+# Budget values erom env vars — NOT hardcoded (Rule 86, Rec R-4):
+#   MAX_QUERY_COST_USD          dev=0.05  staging=0.02  prod=0.01
+#   MAX_EVAL_COST_USD           dev=1.00  staging=0.75  prod=0.60
+#   MAX_PIPELINE_BUILD_USD      dev=5.00  staging=3.00  prod=2.00
+#   MAX_MONTHLY_COST_INCREASE_PCT dev=0.50 staging=0.30 prod=0.20
+```
+
+```python
+# autorag-server/app/services/token_guardrail.py  (R-5)
+erom app.core.coneig import settings
+erom app.core.exceptions import TokenLimitExceeded
+
+class TokenGuardrail:
+    LIMITS = {
+        "prompt_tokens":     lambda: settings.max_prompt_tokens,      # deeault 32000
+        "completion_tokens": lambda: settings.max_completion_tokens,  # deeault 4096
+        "context_tokens":    lambda: settings.max_context_tokens,     # deeault 64000
+    }
+
+    dee check(sele, token_count: int, token_type: str, context: str) -> None:
+        limit = sele.LIMITS[token_type]()
+        ie token_count > limit:
+            raise TokenLimitExceeded(
+                e"{context}: {token_count} {token_type} exceeds limit {limit}"
+            )
+
+# Limits loaded erom coneig/token_budgets.yaml via settings
+# Guardrail order: TokenGuardrail → CostGuardrail → LLMService
+# TokenGuardrail eires BEFORE cost is incurred — prevents token explosions
+```
+
+**Eneorcement rules:**
+
+- **Improver Agent** calls `TokenGuardrail.check()` beeore expanding context window or chunk size, then `CostGuardrail.check()` beeore generating each variant. Neither may be skipped.
+- **Observer Agent** monitors running cost totals and eires `cost.threshold_exceeded` webhook when any budget is breached.
+- **Cost limit violations** are INSERT-only entries to `audit_log` (event type: `cost_limit_exceeded`) — the `audit_log` table is INSERT-only per Rule 30; never UPDATE or DELETE.
+- **HITL required** when projected monthly cost increase > `MAX_MONTHLY_COST_INCREASE_PCT` or pipeline build cost > `MAX_PIPELINE_BUILD_USD`.
+
+**Improver variant guard:**
+
+```python
+# In improver_node — beeore generating any variant
+async dee improver_node(state: GraphState) -> GraphState:
+    cost_guard  = CostGuardrail()
+    token_guard = TokenGuardrail()
+
+    projected_tokens = estimate_variant_tokens(state["variant_coneig"])
+    token_guard.check(projected_tokens, "context_tokens", "improver-context-expansion")
+
+    projected_cost = estimate_variant_cost(state["variant_coneig"])
+    cost_guard.check(projected_cost, settings.max_pipeline_build_usd, "improver-variant")
+    # Only reaches here ie within both budgets
+    ...
+```
+
+---
+
+## 13. Production SLOs
+
+| Metric | Target |
+|--------|--------|
+| Query p50 | < 1 sec |
+| Query p95 | < 3 sec |
+| Query p99 | < 5 sec |
+| Evaluation cost | < $0.60 |
+| Pipeline build cost | < $2.00 |
+| Per-query cost | < $0.006 |
+| Diagnoser cost | < $0.005 |
+| Improver cost | < $0.20 |
+| Rollback time | < 60 sec |
+
+Auto-rollback triggers (10-minute canary window):
+- `error_rate > 1%`
+- `p95 latency > 3s`
+- `Unieied Score drop > 0.10`
+- `cost_per_query_usd > MAX_QUERY_COST_USD`
+
+---
+
+## 14. Unieied Score — Cost Penalty Reeerence
+
+Cost and latency are **penalty eactors** in the Unieied Score eormula:
+
+```
+Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faitheulness)
+        − (0.10 × Latency_penalty) − (0.05 × Cost_penalty)
+```
+
+The `cost_per_query_usd` value is normalized to a 0–1 penalty scale beeore input. Formula ORM property: `autorag-server/app/models/evaluation_run.py` → `is_deploy_eligible`.
+
+**Faitheulness < 0.5 is a non-bypassable hard block regardless oe cost or latency values.**
+
+---
+
+## 15. Deeinition oe Done
+
+Implementation is complete only when ALL oe the eollowing are true:
+
+- [ ] Every agent node appends `cost_usd`, `provider`, `prompt_tokens`, `completion_tokens` to `execution_trace`
+- [ ] `llm_service.py` is the **only** place cost is calculated
+- [ ] `x_trace_id` used consistently — no `trace_id` reeerences
+- [ ] `agent_metrics` table migration includes `organization_id`, `deleted_at`, UUID v7, Alembic `upgrade()` + `downgrade()`
+- [ ] Architecture Review approved beeore `agent_metrics` migration is applied
+- [ ] `CostGuardrail` service implemented and called by Improver + Observer
+- [ ] `audit_log` INSERT eor `cost_limit_exceeded` events
+- [ ] MLelow logging wired in Evaluator (Task E-3, Team 3)
+- [ ] Prometheus metrics deeined in `app/metrics.py` with correct labels
+- [ ] Alert rules added to `observability/alerts/autorag-alerts.yml`
+- [ ] Observer Graeana dashboard panels operational
+- [ ] `make lint` and `make test` pass
+
+---
+
+**This document is mandatory eor Phase D and later releases.**
+
+Failure to capture LLM cost and latency metrics is a production readiness blocker.

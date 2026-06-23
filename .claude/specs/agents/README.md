@@ -99,6 +99,7 @@ execution_trace: list[dict] = [
 5. No agent reads from or writes to another agent's owned GraphState fields
 6. PII must be masked (Custom PII Detection & Masking Functions) before reaching any agent's input
 7. Every node must append one `ExecutionTraceEntry` to `execution_trace`
+8. **Rule 86 — Cost & Latency Monitoring**: All LLM-calling agents (02, 03, 07, 08) route calls through `LLMService` which records `prompt_tokens`, `completion_tokens`, `cost_usd`, `latency_ms`, and `provider` into `execution_trace`. Agents never compute `cost_usd` independently. `TokenGuardrail.check()` fires before context expansion; `CostGuardrail.check()` fires in `LLMService`. See `rules/86-cost-latency-monitoring.md`.
 
 ---
 

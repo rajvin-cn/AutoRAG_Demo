@@ -35,7 +35,7 @@
 | **AWS Infrastructure** | [.claude/specs/aws-infrastructure.md](../.claude/specs/aws-infrastructure.md) | VPC, ECS Fargate, ECR, ALB, Secrets Manager layout |
 | **Database Schema** | [.claude/specs/database.md](../.claude/specs/database.md) | PostgreSQL tables, pgvector tables, audit log design |
 | **API Design** | [.claude/specs/api-design.md](../.claude/specs/api-design.md) | 14 REST endpoints, request/response contracts |
-| **Frontend App** | [.claude/specs/frontend.md](../.claude/specs/frontend.md) | Next.js dashboard structure, component map |
+| **Frontend App** | [.claude/specs/autorag-client.md](../.claude/specs/autorag-client.md) | Next.js dashboard structure, component map |
 | **Deployment & Operations** | [.claude/specs/deployment.md](../.claude/specs/deployment.md) | ECS deploy process, Blue/Green, rollback policy |
 | **Third-Party Integrations** | [.claude/specs/integrations.md](../.claude/specs/integrations.md) | SendGrid, WhatsApp, MLflow |
 
@@ -64,6 +64,7 @@ See [adr-index.md](adr-index.md) for a summary of all decisions.
 | ADR | Decision | Status |
 |-----|----------|--------|
 | [ADR-001](../.claude/adr/001-langgraph.md) | LangGraph as agent orchestration framework | ✅ Accepted |
+| [ADR-002](../.claude/adr/002-gemini.md) | Gemini Flash 3.5 as primary LLM with KiMi K2.6 fallback | ✅ Accepted |
 | [ADR-003](../.claude/adr/003-fargate.md) | AWS ECS Fargate for container hosting | ✅ Accepted |
 | [ADR-004](../.claude/adr/004-unified-score.md) | Unified Score as deployment quality gate | ✅ Accepted |
 | [ADR-005](../.claude/adr/005-supabase.md) | Supabase as unified data platform (PostgreSQL + Vector + Storage) | ✅ Accepted |
@@ -182,7 +183,7 @@ Response to Client
 |--------|---------|
 | [`autorag-server/`](../autorag-server/) | FastAPI + LangGraph workers (Python 3.11 + uv) |
 | [`autorag-server/app/guardrails/`](../autorag-server/app/guardrails/) | 3-layer runtime AI safety pipeline |
-| [`autorag-client/`](../autorag-client/) | Next.js 14 dashboard (TypeScript + Tailwind) |
+| [`autorag-client/`](../autorag-client/) | Next.js 16 dashboard (TypeScript + Tailwind) |
 | [`infra/`](../infra/) | Terraform — VPC, ECS Fargate, ECR, ALB, IAM |
 | [`observability/`](../observability/) | Prometheus configs, Grafana dashboards, alert rules, SLOs |
 | [`security/`](../security/) | gitleaks, bandit, dependency policy |

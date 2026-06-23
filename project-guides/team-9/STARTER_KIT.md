@@ -1,0 +1,1089 @@
+# 🚀 Starter Kit — Team 9
+
+**Team:** Team 9 | **Lead:** Saurabh Kumar | **Members:** Manju Yadav
+**Phase:** E | **Sprint:** Sprint 4 (main work)
+**Updated:** 18-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
+
+---
+
+# 📋 Table of Contents
+
+1. [Team Overview](#1--team-overview)
+2. [Quick Start](#2--quick-start)
+3. [Team Ownership](#3--team-ownership)
+4. [Sprint Tasks](#4-sprint-tasks)
+5. [Dependencies](#5-dependencies)
+6. [Architecture Overview](#6-architecture-overview)
+7. [Rules & Governance](#7-rules--governance)
+8. [Environment Setup](#8-environment-setup)
+9. [Testing & PR Checklist](#9-testing--pr-checklist)
+10. [Definition of Done](#10-definition-of-done)
+11. [Common Mistakes](#11-common-mistakes)
+12. [Escalation Matrix](#12-escalation-matrix)
+13. [How to Raise a Pull Request](#13--how-to-raise-a-pull-request)
+14. [MANDATORY — Before You Raise a PR](#14--mandatory--before-you-raise-a-pr)
+15. [How to Update the Task Tracker](#15-how-to-update-the-task-tracker)
+16. [Questions & Resources](#16-questions--resources)
+17. [Master Checklist](#17--master-checklist)
+
+---
+
+# 1. 👨‍💻 Team Overview
+
+## Team Members
+
+| Name | Role | Responsibility |
+|------|------|---------------|
+| Saurabh Kumar | Lead | Next.js dashboard + Configurator |
+| Manju Yadav | Engineer | Charts + metrics visualisation |
+
+## Current Phase
+
+```
+Phase A  ✅ Complete
+Phase B  ✅ Complete
+Phase C  ✅ Complete
+Phase D  ⏳ Monitoring — Sprint 1–3 runs without Team 9 coding
+Phase E  🔜 Sprint 4 — Team 9 Main Work
+  E-4   🔜 Next.js Dashboard shell (pipelines, metrics, HITL)
+  E-5   🔜 Configurator Wizard (6-step UI)
+  E-6   🔜 Real-time agent progress charts
+  E-9   🔜 Authentication UI (Login / Signup / Forgot Password)
+  E-10  🔜 Retrieval page UI
+  E-11  🔜 Evaluation page UI (Unified Score + RAGAS + hallucination)
+  E-12  🔜 Deployment page UI (Blue/Green + Promote/Rollback)
+  E-13  🔜 Audit Logs UI
+  E-14  🔜 Settings UI (Profile / Org / Theme / Notifications / API Keys / Members)
+Phase F  ⏳ Future
+```
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+# 2. 🚀 Quick Start
+
+### Your Current Goal
+
+```
+Sprint 4 starts after Phase D backend is complete.
+
+While waiting:
+1. Read the API spec for the endpoints you'll call
+2. Set up autorag-client dev environment
+3. Design component breakdown for E-4, E-5, E-6
+4. Confirm NEXT_PUBLIC_API_URL points to dev backend
+```
+
+### Read These Files First
+
+```
+.claude/docs/API_SPEC.md
+.claude/rules/20-frontend-nextjs.md
+.claude/rules/25-frontend-ui-design.md
+.claude/specs/frontend.md
+autorag-client/.env.example
+```
+
+### Your Important Folders
+
+```
+autorag-client/
+├── app/
+│   ├── dashboard/
+│   │   └── page.tsx          ⭐ (E-4)
+│   ├── configurator/
+│   │   └── page.tsx          ⭐ (E-5)
+│   └── metrics/
+│       └── page.tsx          ⭐ (E-6)
+├── components/
+│   ├── pipeline/             ⭐ (E-4 cards)
+│   ├── configurator/         ⭐ (E-5 wizard steps)
+│   └── charts/               ⭐ (E-6 recharts)
+├── services/
+│   └── api-client.ts         ⭐ (already exists — extend, don't rewrite)
+└── types/
+    └── index.ts              ⭐ (shared types)
+```
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+# 3. 🎯 Team Ownership
+
+## You OWN
+
+```
+Next.js Dashboard pages (E-4)
+Configurator Wizard UI (E-5)
+Metrics Chart components (E-6)
+All autorag-client frontend components
+```
+
+## You DO NOT OWN
+
+```
+❌ FastAPI backend routes
+❌ GraphState
+❌ LangGraph agents
+❌ Evaluation logic
+❌ api-client.ts base fetch (already exists — extend, don't rewrite)
+```
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+# 4. Sprint Tasks
+
+---
+
+## E-4 — Pipeline Dashboard
+
+### Branch
+
+```
+feature/E-4-nextjs-dashboard
+```
+
+### Objective
+
+Build the main pipeline listing page. Shows all pipelines for the organisation, their status, Unified Score, and last run time.
+
+### API Endpoint
+
+```
+GET /api/v1/pipelines
+→ returns list of pipelines with status + unified_score
+```
+
+### Component Breakdown
+
+```
+app/dashboard/page.tsx
+  └── PipelineList (components/pipeline/PipelineList.tsx)
+        └── PipelineCard (components/pipeline/PipelineCard.tsx)
+              └── StatusBadge (components/ui/StatusBadge.tsx)
+              └── ScoreGauge (components/ui/ScoreGauge.tsx)
+```
+
+### Score Colour Coding
+
+```
+>= 0.85   → green  (deploy eligible)
+0.70–0.84 → amber  (HITL required)
+< 0.70    → red    (retry)
+```
+
+### Acceptance Criteria
+
+```
+✓ Dashboard page at /dashboard (App Router)
+✓ Server component fetches from /api/v1/pipelines
+✓ Loading skeleton shown while fetching
+✓ Empty state shown if no pipelines
+✓ Score colour coding matches gates
+✓ TypeScript: no `any` types
+✓ Dark mode supported
+✓ Mobile-first responsive
+✓ npm run typecheck passes
+✓ Vitest unit test for PipelineCard
+```
+
+---
+
+## E-5 — Configurator Wizard
+
+### Branch
+
+```
+feature/E-5-configurator-wizard
+```
+
+### Objective
+
+Build the 6-step Configurator UI wizard (`/configurator`). Each step calls a dedicated API endpoint. The Configurator is NOT a LangGraph agent — it is a UI workflow.
+
+### 6 Steps
+
+```
+Step 1  Upload Documents       POST /api/v1/configurator/upload
+Step 2  Choose Chunk Strategy  POST /api/v1/configurator/chunk
+Step 3  Embed                  POST /api/v1/configurator/embed
+Step 4  Configure Retrieval    POST /api/v1/configurator/retrieve
+Step 5  Evaluate               POST /api/v1/configurator/evaluate
+Step 6  Deploy                 POST /api/v1/configurator/deploy
+```
+
+### Component Pattern
+
+```
+app/configurator/page.tsx
+  └── ConfiguratorWizard
+        ├── StepIndicator (shows step 1–6 + current)
+        ├── Step1Upload
+        ├── Step2Chunk
+        ├── Step3Embed
+        ├── Step4Retrieve
+        ├── Step5Evaluate
+        └── Step6Deploy
+```
+
+### Acceptance Criteria
+
+```
+✓ 6 steps rendered in order
+✓ Cannot advance if current step fails (API error)
+✓ Step indicator shows progress
+✓ File upload works (Step 1)
+✓ Loading spinner during API calls
+✓ Error messages displayed per step
+✓ TypeScript: no `any` types
+✓ Dark mode supported
+✓ npm run typecheck passes
+```
+
+---
+
+## E-6 — Metrics Charts
+
+### Branch
+
+```
+feature/E-6-realtime-charts
+```
+
+### Objective
+
+Build charts showing Unified Score history, RAGAS metrics, and cost/latency over time for each pipeline run.
+
+### Charts Required
+
+```
+Unified Score trend    → Line chart (over time)
+RAGAS breakdown        → Bar chart (4 metrics per run)
+Cost per query         → Area chart (trend)
+Latency p95            → Line chart
+```
+
+### API Endpoint
+
+```
+GET /api/v1/eval/runs?pipeline_id=<id>
+→ returns list of evaluation runs with all metrics
+```
+
+### Acceptance Criteria
+
+```
+✓ Charts page at /metrics
+✓ Uses recharts library
+✓ Unified Score chart shows deploy gate line at 0.85
+✓ All 4 RAGAS metrics shown per run
+✓ Cost + latency trends visible
+✓ TypeScript: no `any` types
+✓ Dark mode supported
+✓ npm run typecheck passes
+```
+
+---
+
+## E-9 — Authentication UI
+
+### Branch
+
+```
+feature/E-9-auth-ui
+```
+
+### Objective
+
+Build Login, Signup, and Forgot Password pages using Supabase Auth (email/password only). Social Login (OAuth) is explicitly **out of scope for Sprint 4** — backlog post-launch.
+
+### Pages
+
+```
+app/(auth)/login/page.tsx           → Email + password + Remember Me
+app/(auth)/signup/page.tsx          → Name, Email, Password, Org, Role
+app/(auth)/forgot-password/page.tsx → Email → Send Reset Link
+components/auth/*
+```
+
+### Acceptance Criteria
+
+```
+✓ Login page at /(auth)/login
+✓ Supabase Auth email/password flow wired
+✓ Error states: wrong password, account not found, expired link
+✓ Forgot password sends reset email via Supabase
+✓ Redirect to /dashboard on success
+✓ No Social Login buttons (backlog)
+✓ TypeScript: no `any` types
+✓ Dark mode supported
+✓ Mobile-first responsive
+```
+
+---
+
+## E-10 — Retrieval Page UI
+
+### Branch
+
+```
+feature/E-10-retrieval-ui
+```
+
+### Objective
+
+Build the Retrieval page showing the 4-stage retrieval pipeline for a given query: original query → rewritten query → retrieved chunks with scores → latency.
+
+### Component Pattern
+
+```
+app/retrieve/page.tsx
+  └── RetrievalPanel
+        ├── QueryInput
+        ├── RewrittenQueryDisplay
+        ├── ChunkList (with similarity scores)
+        └── LatencyBadge
+```
+
+### Acceptance Criteria
+
+```
+✓ Retrieval page at /retrieve
+✓ Query input triggers GET /api/v1/retrieve
+✓ Shows original + rewritten query side by side
+✓ Chunks listed with source_uri, score, chunk_strategy
+✓ Latency displayed per retrieval stage
+✓ TypeScript: no `any` types
+✓ Dark mode supported
+```
+
+---
+
+## E-11 — Evaluation Page UI
+
+### Branch
+
+```
+feature/E-11-evaluation-ui
+```
+
+### Objective
+
+Build the Evaluation page showing Unified Score gauge, all RAGAS metrics, hallucination score, and evaluation history trend. Depends on D-15 (Unified Score) AND D-16 (RAGAS) both being complete.
+
+### Component Pattern
+
+```
+app/evaluation/page.tsx
+  └── EvaluationDashboard
+        ├── UnifiedScoreGauge    (radial gauge — green ≥0.85 / amber 0.70–0.84 / red <0.70)
+        ├── RAGASMetrics         (Faithfulness, Answer Relevance, Context Recall, Context Precision)
+        ├── HallucinationScore   (pass/fail + confidence)
+        └── EvalHistoryChart     (line chart over runs)
+```
+
+### Acceptance Criteria
+
+```
+✓ Evaluation page at /evaluation
+✓ Unified Score gauge colour-coded to deployment gate thresholds
+✓ Faithfulness < 0.5 shown as hard block (red critical badge)
+✓ All 4 RAGAS metrics visible per run
+✓ Hallucination score shown with pass/fail indicator
+✓ TypeScript: no `any` types
+✓ Dark mode supported
+```
+
+---
+
+## E-12 — Deployment Page UI
+
+### Branch
+
+```
+feature/E-12-deployment-ui
+```
+
+### Objective
+
+Build the Deployment page with Blue/Green traffic split visualisation and Promote/Rollback/Pause/Stop controls. Wires to the Deployer agent API.
+
+### Component Pattern
+
+```
+app/deploy/page.tsx
+  └── DeploymentPanel
+        ├── BlueGreenBar       (dual progress bars showing traffic %)
+        ├── TrafficSplitControl (80/20 → 100/0 slider)
+        ├── DeployActionButtons (Promote, Rollback, Pause, Stop)
+        └── DeploymentHistory
+```
+
+### Acceptance Criteria
+
+```
+✓ Deployment page at /deploy
+✓ Blue/Green bars show live traffic split
+✓ Promote triggers POST /api/v1/deploy/promote
+✓ Rollback triggers POST /api/v1/deploy/rollback
+✓ Confirmation dialog before Rollback/Stop
+✓ TypeScript: no `any` types
+✓ Dark mode supported
+```
+
+---
+
+## E-13 — Audit Logs UI
+
+### Branch
+
+```
+feature/E-13-audit-logs-ui
+```
+
+### Objective
+
+Build the Audit Logs page — a filterable, paginated table of all audit events with CSV export.
+
+### Component Pattern
+
+```
+app/audit/page.tsx
+  └── AuditLogsTable
+        ├── FilterBar      (User, Event, Severity, Date range, Pipeline)
+        ├── LogsTable      (Timestamp, User, Pipeline, Event, Status, Trace ID)
+        ├── Pagination
+        └── ExportCSVButton
+```
+
+### Acceptance Criteria
+
+```
+✓ Audit logs page at /audit
+✓ Table fetches GET /api/v1/audit-logs with filter params
+✓ Trace ID is monospace (JetBrains Mono) and copyable
+✓ CSV export downloads filtered results
+✓ Pagination: 25 rows per page
+✓ TypeScript: no `any` types
+✓ Dark mode supported
+```
+
+---
+
+## E-14 — Settings UI
+
+### Branch
+
+```
+feature/E-14-settings-ui
+```
+
+### Objective
+
+Build the Settings pages for Profile, Organisation, Theme, Notifications, API Keys, and Members. **Billing is explicitly excluded** — backlog post-launch.
+
+### Pages
+
+```
+app/settings/
+  ├── profile/page.tsx
+  ├── organization/page.tsx
+  ├── theme/page.tsx
+  ├── notifications/page.tsx
+  ├── api-keys/page.tsx
+  └── members/page.tsx
+```
+
+### Acceptance Criteria
+
+```
+✓ Settings nav at /settings with 6 sub-pages (NO Billing page)
+✓ API Keys page: show masked key + copy + revoke
+✓ Theme toggle: dark/light (persisted to localStorage)
+✓ Members list with role badges
+✓ TypeScript: no `any` types
+✓ Dark mode supported
+```
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+## ⚠️ Governance Notes for All E-9 to E-14 Tasks
+
+### 1. Branch Naming (MANDATORY)
+
+All branches MUST follow `feature/[TASK-ID]-*` convention:
+
+```
+✅ feature/E-9-auth-ui
+✅ feature/E-10-retrieval-ui
+❌ feature/auth-ui           ← rejected at PR review
+❌ feature/login-page        ← rejected at PR review
+```
+
+### 2. Accent Color Standard (Rule 25)
+
+Use `#7C3AED` (Rule 25 SOT) as the accent purple — NOT `#6D4AFF`.
+
+```css
+/* ✅ Correct */
+--color-accent: #7C3AED;
+
+/* ❌ Wrong — do not use */
+--color-accent: #6D4AFF;
+```
+
+### 3. Definition of Done (Corrected)
+
+Storybook is NOT in the approved stack. Use these instead:
+
+```
+✓ Vitest unit tests       (replaces Storybook stories)
+✓ Playwright E2E tests    (critical user flows)
+✓ npm run typecheck       (zero TS errors)
+✓ make lint               (zero ESLint errors)
+✓ Lighthouse > 90         (all 4 metrics)
+✓ prefers-reduced-motion  (required on ALL CSS animations/transitions)
+✓ Mobile responsive       (375px breakpoint minimum)
+✓ Dark mode               (default — no light-only components)
+```
+
+### 4. Animations Safety Rule
+
+Every CSS animation and transition MUST respect `prefers-reduced-motion`:
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+```
+
+Failure to include this will block Lighthouse accessibility score and cause PR rejection.
+
+### 5. Backlog (Do NOT implement in Sprint 4)
+
+```
+❌ Social Login (Google / Microsoft / GitHub OAuth)
+❌ Billing page
+❌ VS Code Extension (F-10)
+```
+
+---
+
+# 5. Dependencies
+
+| Dependency | Team | Sprint | Status |
+|---|---|---|---|
+| D-1 FastAPI Shell | Team 10 | Sprint 1 | ✅ DONE — API running |
+| D-4 Audit Log model | Team 2 | Sprint 3 | E-13 reads audit_log table |
+| D-13 Retrieval service | Team 7 | Sprint 3 | E-10 calls retrieval API |
+| D-15 Unified Score | Team 2 | Sprint 3 | E-4, E-11 read unified_score |
+| D-16 RAGAS | Team 2 | Sprint 3 | E-6, E-11 display RAGAS metrics |
+| D-18 Deploy Gate | Team 10 | Sprint 3 | E-5 Step 6, E-12 call deploy API |
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+# 6. Architecture Overview
+
+```
+autorag-client (Next.js 16)
+
+/dashboard    ← E-4 Pipeline list + score + status
+/configurator ← E-5 6-step wizard
+/metrics      ← E-6 Charts
+
+        ↓ (server components fetch)
+
+FastAPI /api/v1/*
+  /pipelines
+  /configurator/*
+  /eval/runs
+  /deploy
+```
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+# 7. Rules & Governance
+
+```
+Rule 20  TypeScript everywhere — no `any`
+Rule 20  Server components by default
+Rule 20  Client components only when needed (useState, events)
+Rule 25  Dark mode by default
+Rule 25  Mobile-first responsive
+Rule 25  Tailwind spacing scale (never arbitrary px values)
+Rule 35  X-Trace-ID injected on all API calls (api-client.ts handles this)
+```
+
+### Brand Rule (Rule 25 — Mandatory)
+
+```tsx
+// All "AutoRAG" text uses orange-500
+<span className="font-bold text-orange-500">AutoRAG</span>
+```
+
+### Never
+
+```
+❌ Hardcode API URLs in components (use NEXT_PUBLIC_API_URL)
+❌ Use TypeScript `any`
+❌ Mix API logic into visual components
+❌ Duplicate api-client.ts fetch logic
+❌ PR to main branch
+```
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+# 8. Environment Setup
+
+```bash
+cd autorag-client
+npm install
+```
+
+Required env vars (`autorag-client/.env.dev`):
+
+```bash
+NEXT_PUBLIC_API_URL=http://localhost:8000
+NEXT_PUBLIC_SUPABASE_URL=https://uibqmwoofkviwrqjwtji.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
+```
+
+### Run Frontend
+
+```bash
+npm run dev
+```
+
+Open: http://localhost:3000
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+# 9. Testing & PR Checklist
+
+### Type Check
+
+```bash
+cd autorag-client && npm run typecheck
+```
+
+🟢 Expected: `Found 0 errors.`
+
+### Lint
+
+```bash
+npm run lint
+```
+
+🟢 Expected: `✔ No ESLint warnings or errors`
+
+### Tests
+
+```bash
+npm test
+```
+
+🟢 Expected: `X tests passed`
+
+### Branch Rules
+
+```
+✅ feature/E-4-nextjs-dashboard   → development
+✅ feature/E-5-configurator-wizard  → development
+✅ feature/E-6-realtime-charts       → development
+
+❌ Never PR to main
+❌ Never PR to staging
+```
+
+### 🏁 One-Line Gate
+
+```bash
+cd autorag-client && npm run typecheck && npm run lint && npm test
+```
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+# 10. Definition of Done
+
+```
+✓ Dashboard lists pipelines with score + status
+✓ Configurator wizard completes 6 steps
+✓ Charts display Unified Score + RAGAS + cost
+✓ TypeScript: no `any` — typecheck passes
+✓ ESLint passes
+✓ Vitest tests pass
+✓ Dark mode verified
+✓ Mobile layout verified
+✓ PRs merged into development
+✓ TASK_TRACKER.md updated to DONE
+```
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+# 11. Common Mistakes
+
+```
+❌ Hardcoding API URL (use NEXT_PUBLIC_API_URL)
+❌ TypeScript `any` types
+❌ Forgetting loading + error + empty states
+❌ Client component when server component suffices
+❌ No dark mode on new components
+❌ X-Trace-ID not propagated (already in api-client.ts — don't bypass it)
+❌ PR to main branch
+```
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+# 12. Escalation Matrix
+
+| Issue | Contact |
+|---|---|
+| Team Blocker | Saurabh Kumar |
+| API Contract | Mahesh Kumar |
+| UI Design | Bhavesh Patel |
+| Backend Endpoints | Team 10 (D-1 FastAPI) |
+| Architecture | Mahesh Kumar |
+| Production Issue | Mahesh + Bhavesh |
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+# 13. 🔀 How to Raise a Pull Request
+
+---
+
+## E-4 — Pipeline Dashboard
+
+### Step 1 — Create your branch from `development`
+
+```bash
+git checkout development
+git pull origin development
+git checkout -b feature/E-4-nextjs-dashboard
+```
+
+### Step 2 — Work and commit incrementally
+
+```bash
+git add autorag-client/app/dashboard/ \
+        autorag-client/components/pipeline/ \
+        autorag-client/tests/
+
+git commit -m "feat(ui): E-4 Pipeline dashboard
+
+- PipelineList server component fetches /api/v1/pipelines
+- PipelineCard with score colour coding (green/amber/red)
+- StatusBadge + ScoreGauge components
+- Loading skeleton + empty state
+- Vitest unit test for PipelineCard
+- Dark mode + mobile-first responsive"
+```
+
+### Step 3 — Push and open PR
+
+```bash
+git push origin feature/E-4-nextjs-dashboard
+```
+
+Go to **GitHub → Pull Requests → New Pull Request**:
+- **Base**: `development` ← **never `main` or `staging`**
+- **Compare**: `feature/E-4-nextjs-dashboard`
+
+### Step 4 — PR title and body
+
+**Title**: `feat(ui): E-4 Pipeline dashboard`
+
+**Body**:
+```
+## Summary
+- Dashboard at /dashboard — server component, App Router
+- PipelineCard shows unified_score with green/amber/red
+- Loading skeleton + empty state for zero pipelines
+- Vitest unit test for PipelineCard
+
+## Task
+Closes E-4 — feature/E-4-nextjs-dashboard
+
+## Testing
+- [ ] npm run typecheck — 0 errors
+- [ ] npm run lint — no ESLint warnings
+- [ ] npm test — Vitest passes
+- [ ] Dark mode verified in browser
+- [ ] Mobile layout verified (375px)
+
+## Checklist
+- [ ] Branch → development (not main/staging)
+- [ ] No .env files in diff
+- [ ] No `any` types
+- [ ] TASK_TRACKER.md E-4 → DONE
+```
+
+### Step 5 — Request review
+
+- Assign **Saurabh Kumar** as reviewer
+- Tag **Mahesh Kumar** for sign-off
+- Post in team channel: "E-4 PR raised — dashboard ready"
+
+### Step 6 — After merge
+
+```bash
+git checkout development && git pull origin development
+```
+
+Update `.claude/TASK_TRACKER.md` → E-4 to `DONE`.
+
+---
+
+## E-5 — Configurator Wizard
+
+### Step 1 — Create branch
+
+```bash
+git checkout development && git pull origin development
+git checkout -b feature/E-5-configurator-wizard
+```
+
+### Step 2 — Commit
+
+```bash
+git add autorag-client/app/configurator/ \
+        autorag-client/components/configurator/
+
+git commit -m "feat(ui): E-5 Configurator 6-step wizard
+
+- ConfiguratorWizard with StepIndicator
+- Step1Upload through Step6Deploy
+- Cannot advance on API error per step
+- Loading spinner + per-step error messages
+- Dark mode + TypeScript strict"
+```
+
+### Step 3 — Push and PR
+
+```bash
+git push origin feature/E-5-configurator-wizard
+```
+
+**Title**: `feat(ui): E-5 Configurator 6-step wizard`
+
+---
+
+## E-6 — Metrics Charts
+
+### Step 1 — Create branch
+
+```bash
+git checkout development && git pull origin development
+git checkout -b feature/E-6-realtime-charts
+```
+
+### Step 2 — Install recharts and commit
+
+```bash
+npm install recharts
+git add autorag-client/app/metrics/ \
+        autorag-client/components/charts/ \
+        autorag-client/package.json \
+        autorag-client/package-lock.json
+
+git commit -m "feat(ui): E-6 Metrics charts (Unified Score + RAGAS + cost)
+
+- recharts: Unified Score line, RAGAS bar, cost area, latency line
+- Score chart shows 0.85 deploy gate line
+- All 4 RAGAS metrics per run
+- Fetches from /api/v1/eval/runs?pipeline_id=<id>
+- Dark mode + TypeScript strict"
+```
+
+### Step 3 — Push and PR
+
+```bash
+git push origin feature/E-6-realtime-charts
+```
+
+**Title**: `feat(ui): E-6 Metrics charts (Unified Score + RAGAS + cost + latency)`
+
+**Step 5 — Reviewers**: Assign **Saurabh Kumar**, tag **Mahesh Kumar**.
+
+**Step 6 — After merge**: Update TASK_TRACKER.md E-6 → DONE.
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+# 14. ⚠️ MANDATORY — Before You Raise a PR
+
+> CI will automatically block your merge if any of these fail.
+> Run every step locally BEFORE raising a PR. No exceptions.
+
+### ✅ Step 1 — Type Check
+
+```bash
+cd autorag-client
+npm run typecheck
+```
+
+🟢 Expected: `Found 0 errors.`
+
+### ✅ Step 2 — Lint
+
+```bash
+npm run lint
+```
+
+🟢 Expected: `✔ No ESLint warnings or errors`
+
+### ✅ Step 3 — Tests
+
+```bash
+npm test
+```
+
+🟢 Expected: `X tests passed`
+
+### ✅ Step 4 — Branch Rule
+
+| ✅ DO | ❌ NEVER |
+|---|---|
+| PR → `development` | PR → `main` |
+| Branch: `feature/E-4-nextjs-dashboard` | PR → `staging` |
+| No `any` types | Hardcode `NEXT_PUBLIC_API_URL` |
+
+### 🏁 One-Line Final Gate
+
+```bash
+cd autorag-client && npm run typecheck && npm run lint && npm test
+```
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+# 15. How to Update the Task Tracker
+
+After each task merges into `development`:
+
+1. Open [`.claude/TASK_TRACKER.md`](../../.claude/TASK_TRACKER.md)
+2. Find the row for `E-4`, `E-5`, or `E-6`
+3. Change status from `PENDING` → `DONE`
+4. Commit:
+
+```bash
+git add .claude/TASK_TRACKER.md
+git commit -m "docs(tracker): update E-4 status to DONE"
+git push origin development
+```
+
+5. Post in team channel: "E-4 DONE ✅"
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+# 16. Questions & Resources
+
+| Question | Resource |
+|---|---|
+| API endpoints | [`.claude/docs/API_SPEC.md`](../../.claude/docs/API_SPEC.md) |
+| Frontend architecture rules | [`.claude/rules/20-frontend-nextjs.md`](../../.claude/rules/20-frontend-nextjs.md) |
+| UI design system (colors, dark mode) | [`.claude/rules/25-frontend-ui-design.md`](../../.claude/rules/25-frontend-ui-design.md) |
+| API contract + response format | [`.claude/rules/35-api-contracts.md`](../../.claude/rules/35-api-contracts.md) |
+| Frontend spec | [`.claude/specs/frontend.md`](../../.claude/specs/frontend.md) |
+| Architecture overview | [`.claude/docs/ARCHITECTURE.md`](../../.claude/docs/ARCHITECTURE.md) |
+| Unified Score formula | [`.claude/rules/evaluator-standards.md`](../../.claude/rules/evaluator-standards.md) |
+| Team blocker | Saurabh Kumar (lead) |
+| API contract questions | Mahesh Kumar |
+| UI/design questions | Bhavesh Patel |
+
+[↑ Back to top](#-table-of-contents)
+
+---
+
+# 17. ✅ Master Checklist
+
+> Copy into your PR description. Tick before clicking "Create PR".
+
+### E-4 — Pipeline Dashboard
+
+```
+- [ ] Dashboard page at /dashboard (App Router, server component)
+- [ ] Fetches from GET /api/v1/pipelines
+- [ ] PipelineCard shows unified_score + status
+- [ ] Score colour: green >= 0.85, amber 0.70–0.84, red < 0.70
+- [ ] Loading skeleton while fetching
+- [ ] Empty state when no pipelines
+- [ ] TypeScript: no `any` types
+- [ ] Dark mode supported
+- [ ] Mobile-first responsive (375px tested)
+- [ ] Vitest unit test for PipelineCard
+- [ ] npm run typecheck — 0 errors
+- [ ] npm run lint — no ESLint warnings
+- [ ] npm test — all pass
+- [ ] Branch → development
+- [ ] No .env files in diff
+- [ ] TASK_TRACKER.md E-4 → DONE
+```
+
+### E-5 — Configurator Wizard
+
+```
+- [ ] 6 steps rendered in order at /configurator
+- [ ] StepIndicator shows current step
+- [ ] Cannot advance if step API call fails
+- [ ] File upload works (Step 1)
+- [ ] Loading spinner during API calls
+- [ ] Error messages displayed per step
+- [ ] TypeScript: no `any` types
+- [ ] Dark mode supported
+- [ ] npm run typecheck — 0 errors
+- [ ] npm run lint — no ESLint warnings
+- [ ] npm test — all pass
+- [ ] Branch → development
+- [ ] TASK_TRACKER.md E-5 → DONE
+```
+
+### E-6 — Metrics Charts
+
+```
+- [ ] Charts page at /metrics
+- [ ] recharts installed (not D3 or Chart.js)
+- [ ] Unified Score line chart with 0.85 gate line
+- [ ] RAGAS bar chart (4 metrics per run)
+- [ ] Cost area chart trend
+- [ ] Latency p95 line chart
+- [ ] Fetches from GET /api/v1/eval/runs?pipeline_id=<id>
+- [ ] TypeScript: no `any` types
+- [ ] Dark mode supported
+- [ ] npm run typecheck — 0 errors
+- [ ] npm run lint — no ESLint warnings
+- [ ] npm test — all pass
+- [ ] Branch → development
+- [ ] TASK_TRACKER.md E-6 → DONE
+```
+
+[↑ Back to top](#-table-of-contents)

@@ -13,7 +13,7 @@
 
 ---
 
-# Refactor Messy Code — AutoRAG Architect v2.4
+# Refactor Messy Code — AutoRAG Architect v3.0
 
 Behavior-preserving refactor prompt for AutoRAG. Use when code structure blocks safe review or violates layering rules.
 
@@ -141,7 +141,7 @@ These must work identically before and after any refactor:
 
 - Custom PII masking called before every LLM dispatch
 - `audit_log` only ever receives INSERT — no UPDATE or DELETE
-- `audit_log` event_type is one of the 11 approved types
+- `audit_log` event_type is one of the 12 approved types
 - Unified Score gate (≥ 0.85) still enforced before ECS deploy
 - Faithfulness gate (< 0.5 = block) still enforced in EvaluationService
 - Adversarial gate (pass_rate < 1.0 = block) still enforced

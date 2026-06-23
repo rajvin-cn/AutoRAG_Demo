@@ -3,7 +3,7 @@
 **Version**: v3.0 | **Updated**: 29-May-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 
-> Day-to-day development workflow for all 29 engineers.
+> Day-to-day development workflow for all 24 engineers.
 > Governance rules → [CLAUDE.md](../CLAUDE.md) | Phase execution → [PLAN.md](../PLAN.md)
 
 ---
@@ -17,27 +17,27 @@ feature/team-N-description   ← your working branch (always branch from develop
          │
     development              ← integration branch (all PRs target here)
          │
-      testing                ← QA / staging validation (Tech Leads promote here)
+      staging                ← QA / staging validation (Tech Leads promote here)
          │
        main                  ← production only (Tech Leads merge here after ECS gate)
 ```
 
 ### Rules
 
-1. Never push directly to `development`, `testing`, or `main`
-2. Always branch from `development` — never from `main` or `testing`
+1. Never push directly to `development`, `staging`, or `main`
+2. Always branch from `development` — never from `main` or `staging`
 3. Every PR must target `development` as the base branch
-4. Only Mahesh Kumar / Bhavesh Patel merge `testing` → `main`
+4. Only Mahesh Kumar / Bhavesh Patel merge `staging` → `main`
 
 ### Branch Naming Convention
 
 ```
-feature/team-<N>-<short-description>
+feature/[TASK-ID]-<short-description>
 
 Examples:
-  feature/team-4-langgraph-state
-  feature/team-7-Custom PII Functions-ingestion
-  feature/team-9-dashboard-score-chart
+  feature/D-7-langgraph-runtime
+  feature/D-6-ingest-pii-masking
+  feature/E-4-nextjs-dashboard
 ```
 
 ---
@@ -93,9 +93,9 @@ These Claude Code commands automate common workflows:
 | Command              | What It Does                                                       |
 | -------------------- | ------------------------------------------------------------------ |
 | `/project:standup`   | Reports your daily progress against PLAN.md phase                  |
-| `/project:review`    | Runs AI code audit against the 17 coding rules                     |
+| `/project:review`    | Runs AI code audit against the 18 coding rules                     |
 | `/project:fix-issue` | Helps debug a specific error with AutoRAG context                  |
-| `/project:commit`    | Prepares a v2.4-compliant commit message                           |
+| `/project:commit`    | Prepares a v3.0-compliant commit message                           |
 | `/project:deploy`    | Triggers ECS Fargate deployment (requires `Unified Score >= 0.85`) |
 
 Full command details: [commands/](../commands/)
@@ -109,7 +109,7 @@ feature/* ──► development (daily PRs)
                    │
               Code freeze
                    │
-              testing (Tech Lead promotes after all Phase exit gates pass)
+              staging (Tech Lead promotes after all Phase exit gates pass)
                    │
               QA validation + smoke tests
                    │
@@ -118,7 +118,7 @@ feature/* ──► development (daily PRs)
               AutoRAG vX.Y.Z tag created
 ```
 
-### Phase Exit Gates Required Before `testing` Promotion
+### Phase Exit Gates Required Before `staging` Promotion
 
 | Phase            | Gate                                                                  |
 | ---------------- | --------------------------------------------------------------------- |
@@ -145,7 +145,7 @@ See [PLAN.md](../PLAN.md) for detailed exit gate checklists per phase task.
 
 ## See Also
 
-- [CLAUDE.md](../CLAUDE.md) — engineering constitution and 17 coding rules
+- [CLAUDE.md](../CLAUDE.md) — engineering constitution and 18 coding rules
 - [rules/coding-standards.md](../rules/coding-standards.md) — full enforcement spec
 - [PLAN.md](../PLAN.md) — phase execution and team ownership
 

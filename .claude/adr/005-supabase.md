@@ -17,7 +17,7 @@
 
 **Status**: Accepted | **Date**: 29-May-2026
 **Deciders**: Mahesh Kumar, Bhavesh Patel
-**Supersedes**: ADR-002 (Qdrant), implicit RDS PostgreSQL and S3 decisions
+**Supersedes**: Previous v2.4 Qdrant vector database ADR (now archived), implicit RDS PostgreSQL and S3 decisions. Note: ADR-002 now refers to the Gemini LLM provider decision (v3.0).
 
 ---
 
@@ -87,7 +87,7 @@ Redis is **not replaced** by Supabase. Redis remains as the async task queue for
 
 ### Migration Notes
 
-- Existing ADR-002 (Qdrant) is **Superseded** by this decision.
+- The previous v2.4 Qdrant vector database ADR is **Superseded** by this decision. ADR-002 has been re-assigned to the Gemini LLM provider decision in v3.0.
 - All `qdrant_client` SDK imports must be removed and replaced with Supabase client calls.
 - All S3 boto3 storage calls must be replaced with Supabase Storage SDK.
 - All `asyncpg` / SQLAlchemy RDS connection strings must point to Supabase PostgreSQL.

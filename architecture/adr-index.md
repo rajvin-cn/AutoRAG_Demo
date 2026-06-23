@@ -19,6 +19,20 @@
 
 ---
 
+## ADR-002 — Gemini Flash 3.5 as Primary LLM
+
+**File**: [.claude/adr/002-gemini.md](../.claude/adr/002-gemini.md)
+**Status**: ✅ Accepted
+**Decision**: Replace OpenAI / Claude / Ollama with Gemini Flash 3.5 (primary) → KiMi K2.6 (fallback) → Gemini 3.5 (last resort) as the LLM failover chain.
+**Why**: Cost-per-token advantage, multimodal capability, 1M-token context window for RAG workloads, and EURI API compatibility for budget-controlled access. Eliminates three separate LLM vendor integrations.
+**Constraints**:
+- Failover chain is mandatory: Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 — no skipping steps
+- `llm_provider_used` field in `GraphState` reflects active provider per run
+- Gemini Embedding 2 (768-dim) is the production embedding standard — OpenAI 1536-dim embeddings removed
+- Model upgrades are a Mandatory Gate change requiring architecture review
+
+---
+
 ## ADR-003 — AWS ECS Fargate for Container Hosting
 
 **File**: [.claude/adr/003-fargate.md](../.claude/adr/003-fargate.md)
@@ -80,7 +94,7 @@ Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
 | Celery | LangGraph workers + Redis directly | Deterministic state machine; no separate broker needed |
 | AWS RDS PostgreSQL | Supabase PostgreSQL | Single managed platform (ADR-005) |
 | Amazon S3 | Supabase Storage | Unified with DB and vector store |
-| Qdrant | Supabase Vector (pgvector) | Unified with PostgreSQL (ADR-002) |
+| Qdrant | Supabase Vector (pgvector) | Unified with PostgreSQL (ADR-005) |
 | OpenAI / Claude / Ollama | Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 | Cost + performance for RAG workloads |
 | OpenAI Embeddings (1536-dim) | Gemini Embedding 2 (768-dim) | Production embedding standard |
 | Presidio (PII) | Custom PII Detection & Masking Functions | No external dependency; full control |

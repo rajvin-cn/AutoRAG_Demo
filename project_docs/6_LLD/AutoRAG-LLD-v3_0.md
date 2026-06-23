@@ -39,7 +39,7 @@ The HLD defines WHAT the system looks like — layers, components, data flow. Th
 ### 1.3 Scope
 
 - **Backend**: FastAPI + LangGraph (Python 3.11)
-- **Frontend**: Next.js 14 (TypeScript) — UI contracts only
+- **Frontend**: Next.js 16 (TypeScript) — UI contracts only
 - **Data stores**: Supabase (PostgreSQL 15, pgvector, Storage), Redis 7, MLflow
 - **Deployment**: AWS ECS Fargate (Phase 1)
 
@@ -395,7 +395,7 @@ class GraphState(BaseModel):
     pipeline_id: UUID
     organization_id: UUID
     run_id: UUID
-    trace_id: UUID
+    x_trace_id: UUID
     
     # Input
     original_question: str
@@ -490,6 +490,20 @@ Three main services abstract business logic:
 - `generate_answer(prompt, temperature)` → str
 - `evaluate_faithfulness(context, answer)` → float
 - With automatic failover: Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5
+- Records `prompt_tokens`, `completion_tokens`, `cost_usd`, `latency_ms`, `provider` into `execution_trace` (Rule 86)
+- Pricing loaded from `autorag-server/config/model_pricing.yaml` at startup
+
+**CostGuardrail** (Rule 86 — single enforcement point for cost budgets)
+- Source: `app/services/cost_guardrail.py`
+- `async check(cost_usd, budget_type, context, x_trace_id, organization_id)` → None
+- Raises `CostLimitExceeded` + inserts `cost.limit_exceeded` into `audit_log` on breach
+- Budget limits loaded from env vars: `MAX_QUERY_COST_USD`, `MAX_EVAL_COST_USD`, `MAX_PIPELINE_BUILD_USD`
+
+**TokenGuardrail** (Rule 86 — token budget enforcement, fires before CostGuardrail)
+- Source: `app/services/token_guardrail.py` — stateless, no DB dependency
+- `check(token_count, budget_type, context, x_trace_id)` → None — raises `TokenLimitExceeded`
+- `check_expansion_safe(current, proposed_increase, budget_type, x_trace_id)` → None
+- Used by Improver Agent before increasing `chunk_size`, `context_window`, or `max_prompt_tokens`
 
 ---
 
@@ -898,6 +912,57 @@ autorag-server/
     ├── test_api.py              # FastAPI endpoint tests
     └── test_services.py         # Service layer tests
 ```
+
+### autorag-client/ — Frontend Module Structure
+
+Next.js 16 App Router structure for all Sprint 4 tasks (E-4, E-5, E-6, E-9 → E-14). Team 9 owns this entire package.
+
+```
+autorag-client/
+├── app/
+│   ├── layout.tsx                      Root layout (Tailwind, dark mode, providers)
+│   ├── (auth)/                         Auth routes — no sidebar layout
+│   │   ├── layout.tsx
+│   │   ├── login/page.tsx              E-9
+│   │   ├── signup/page.tsx             E-9
+│   │   └── forgot-password/page.tsx    E-9
+│   ├── dashboard/
+│   │   ├── page.tsx                    E-4 (KPI cards + pipeline list + HITL queue)
+│   │   └── [id]/page.tsx               E-6 (real-time 9-agent node map)
+│   ├── configurator/page.tsx           E-5 (6-step wizard)
+│   ├── retrieve/page.tsx               E-10 (query → rewrite → chunks → scores)
+│   ├── evaluation/page.tsx             E-11 (Unified Score gauge + RAGAS + hallucination)
+│   ├── deploy/page.tsx                 E-12 (Blue/Green traffic + Promote/Rollback)
+│   ├── audit/page.tsx                  E-13 (filterable table + CSV export)
+│   └── settings/
+│       ├── layout.tsx                  Settings sidebar navigation
+│       ├── profile/page.tsx            E-14
+│       ├── organization/page.tsx       E-14
+│       ├── theme/page.tsx              E-14
+│       ├── notifications/page.tsx      E-14
+│       ├── api-keys/page.tsx           E-14
+│       └── members/page.tsx            E-14
+│
+├── components/
+│   ├── layout/                         Sidebar, Header, Navigation
+│   ├── auth/                           E-9: LoginForm, SignupForm, ForgotPasswordForm
+│   ├── dashboard/                      E-4: KPICard, PipelineTable, HITLApprovalQueue
+│   ├── charts/                         E-6: AgentNodeMap, UnifiedScoreChart, CostLatencyTrend
+│   ├── wizard/                         E-5: WizardShell, Step1_Upload … Step6_Deploy
+│   ├── retrieval/                      E-10: QueryInput, ChunkList, LatencyBadge
+│   ├── evaluation/                     E-11: UnifiedScoreGauge, RAGASMetrics, EvalHistoryChart
+│   ├── deployment/                     E-12: BlueGreenBar, TrafficSplitControl, DeployActionButtons
+│   ├── audit/                          E-13: FilterBar, AuditLogsTable, Pagination, ExportCSVButton
+│   └── settings/                       E-14: ProfileForm, ThemeToggle, APIKeysList, MembersList
+│
+├── services/
+│   └── api-client.ts                   Typed fetch wrapper — all pages call FastAPI through this
+│
+└── types/
+    └── index.ts                        Shared TypeScript types (no `any` types allowed)
+```
+
+> **Full UI/UX spec**: `project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md`
 
 ---
 

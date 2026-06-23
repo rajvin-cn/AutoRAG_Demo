@@ -29,3 +29,7 @@ Build the agent that generates optimized pipeline variants based on diagnosis.
 
 - **Random Mutation**: Changing parameters without reading the `remediation_hint` from the Diagnoser.
 - **Prompt Bloat**: Making prompt templates excessively long to fix a retrieval issue.
+
+## Rule 86 Compliance
+
+> **Mandatory before generating variants**: Call `TokenGuardrail.check_expansion_safe(current=current_tokens, increase=delta, budget_type=TokenBudgetType.CONTEXT, x_trace_id=x_trace_id)` before increasing `chunk_size` or `context_window`. Then call `CostGuardrail.check()` with estimated variant cost before dispatching. The Cost Guardrail (not the Improver node) computes `cost_usd` from `LLMService` telemetry. Violations write `cost_limit_exceeded` to `audit_log`. See `rules/86-cost-latency-monitoring.md`.

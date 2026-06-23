@@ -1,6 +1,6 @@
 ﻿# PLAN.md — AutoRAG Architect
 
-**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 09-Jun-2026 (IST)
+**Version**: v3.1 | **Status**: SOT Aligned | **Updated**: 19-Jun-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar | **Project Guide**: Sudhanshu Kumar, Euron Consulting
 
@@ -23,26 +23,26 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | ------------------ | ------------------------------------------------------------------------------------------------------ |
 | **Trust & Safety** | Custom PII Detection & Masking; adversarial unanswerable test suites; `Faithfulness < 0.5` hard block |
 | **Correctness**    | Hybrid dense/keyword retrieval; RAGAS metrics; MRR and context precision tracking                      |
-| **Operability**    | ECS Fargate dashboards; Sentry triggers; automated ALB target group rollback                           |
-| **Reach**          | Next.js 14 Dashboard & Configurator; VS Code Productivity Extension                                    |
+| **Operability**    | ECS Fargate dashboards; Prometheus + Grafana alerts; automated ALB target group rollback               |
+| **Reach**          | Next.js 16 Dashboard & Configurator; VS Code Productivity Extension                                    |
 
 ---
 
 ## 3. Workstreams & Team Allocations
 
-**28 engineers across 10 specialist teams**
+**24 engineers across 10 specialist teams**
 
 | Team    | Lead                    | Focus Area                                                                                    |
 | ------- | ----------------------- | --------------------------------------------------------------------------------------------- |
 | Team 1  | Ashish Singh            | VPC infrastructure, ECS Fargate cluster, IAM execution roles, Redis worker orchestration       |
 | Team 2  | Mrityunjay              | 3-Layer Evaluator (Unified Score, RAGAS, Adversarial)                                         |
-| Team 3  | Vansh                   | Query Rewriter, Improver support                                                              |
+| Team 3  | Vansh                   | Query Rewriter, Improver support, LLM Service wrapper (E-15 ✅), CostGuardrail/TokenGuardrail wiring (E-16/E-17) |
 | Team 4  | Vanishree               | LangGraph state machine, typed state transitions, PostgreSQL checkpointing                    |
-| Team 5  | Vikash Kumar            | Document ingestion pipeline, Builder agent                                                    |
+| Team 5  | Vishal Prasad           | Document ingestion pipeline, Builder agent                                                    |
 | Team 6  | Sohail Sheikh           | Supabase Vector table isolation, hybrid retrieval                                                 |
-| Team 7  | Santosh V               | Custom PII Detection & Masking, document parsing (Unstructured/Docling)                           |
+| Team 7  | Santosh Kumar Biswal    | Custom PII Detection & Masking, document parsing (Unstructured/Docling)                           |
 | Team 8  | Gopinadh Bapatla        | Hierarchical chunking, Cohere reranker, Compressor agent                                      |
-| Team 9  | Saurabh Kumar           | Next.js 14 Dashboard & Configurator UI, real-time agent maps, latency charts                  |
+| Team 9  | Saurabh Kumar           | Next.js 16 Dashboard & Configurator UI, real-time agent maps, latency charts                  |
 | Team 10 | Mahesh Kumar · Bhavesh Patel · Vikas Kumar | Platform coordination, deployment quality gates, immutable audit log, scrum tracking          |
 
 ---
@@ -55,8 +55,8 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | **Phase B** | LangGraph Orchestration & Config         | ✅ Complete      |
 | **Phase C** | Platform Setup & Team Readiness          | ✅ Complete       |
 | **Phase D** | Core Implementation — 9-Agent Loop       | 🔵 ACTIVE         |
-| **Phase E** | Integration & Testing                    | ⏳ Not Started    |
-| **Phase F** | Production Readiness & Launch            | ⏳ Not Started    |
+| **Phase E** | Integration & Testing                    | 🔵 Partially Started (E-15 ✅ DONE — Rule 86 LLM service) |
+| **Phase F** | Production Readiness & Launch            | 🔵 Partially Started (F-11 ✅ DONE, F-13 ✅ DONE — Rule 86 metrics + alerts) |
 
 ```
 [Phase A] ──► [Phase B] ──► [Phase C] ──► [Phase D] ──► [Phase E] ──► [Phase F]
@@ -190,7 +190,7 @@ Foundation     Orchestration  Hardening    Core Impl   Integration   Go-Live
 - **C-9a** ✅ Team 10 verified API keys + Supabase DB URL
 - **C-9b** ✅ Vansh populated `autorag-client/.env.dev`
 - **D-2** ✅ Ashish tested Alembic migrations (upgrade + downgrade)
-- **C-Final** ✅ Sprint 1 starter kits created for all 10 teams (`project_docs/7_Tasks/sprint-1/`)
+- **C-Final** ✅ Sprint 1 starter kits created for all 10 teams (`project-guides/team-*/STARTER_KIT.md`)
 
 **Phase D is now ACTIVE.** D-1 (FastAPI shell) starts immediately.
 
@@ -299,9 +299,9 @@ A feature is MVP-complete when ALL of the following are true:
 
 | Document                                                     | Purpose                                                         | When to Consult                              |
 | ------------------------------------------------------------ | --------------------------------------------------------------- | -------------------------------------------- |
-| [CLAUDE.md](CLAUDE.md)                                       | Engineering constitution — 17 rules, deployment gates, security | Before any implementation                    |
+| [CLAUDE.md](CLAUDE.md)                                       | Engineering constitution — 18 rules, deployment gates, security | Before any implementation                    |
 | [adr/](adr/)                                                 | Architecture decisions with rationale                           | Before choosing technology or changing stack |
-| [rules/coding-standards.md](rules/coding-standards.md)       | Full 17-rule enforcement spec                                   | Before writing any new module                |
+| [rules/coding-standards.md](rules/coding-standards.md)       | Full 18-rule enforcement spec                                   | Before writing any new module                |
 | [specs/](specs/)                                             | Deep technical SoT per layer                                    | Before building a feature                    |
 | [MEMORY.md](MEMORY.md)                                       | Operational learnings, anti-patterns, known good defaults       | When debugging or designing                  |
 | [docs/engineering-workflow.md](docs/engineering-workflow.md) | Branch strategy, commit workflow, PR process, release flow      | Daily development                            |
@@ -346,7 +346,7 @@ The following are explicitly deferred to future phases. Do not implement or desi
 | 2026-05-16 | Initial PLAN_PHASE.md created — detailed phase checklists and exit gates                                                                                                                              |
 | 2026-05-17 | Merged PLAN.md + PLAN_PHASE.md into single canonical document                                                                                                                                         |
 | 2026-05-17 | Added Out of Scope section, Success Metrics table, normalized threshold formatting to inline code, fixed TBD team leads, moved workflow detail to docs/engineering-workflow.md, PLAN_PHASE.md retired |
-| 2026-06-09 | **Sprint 1 Kickoff**: All Phase C gates cleared; Sprint 1 starter kits created for all 10 teams (`project_docs/7_Tasks/sprint-1/`); HTML task tracker audited and fixed (engineer count 27→28, Phase E done count, sprint refs, C-Final paths); `project_docs/README.md` updated with `7_Tasks/` structure and Phase D ACTIVE status; TASK_TRACKER.md and PLAN.md Phase C status updated to 100% COMPLETE; Phase D now ACTIVE |
+| 2026-06-09 | **Sprint 1 Kickoff**: All Phase C gates cleared; Sprint 1 starter kits created for all 10 teams (`project-guides/team-*/STARTER_KIT.md`); HTML task tracker audited and fixed (engineer count 27→28, Phase E done count, sprint refs, C-Final paths); `project_docs/README.md` updated with `7_Tasks/` structure and Phase D ACTIVE status; TASK_TRACKER.md and PLAN.md Phase C status updated to 100% COMPLETE; Phase D now ACTIVE |
 | 2026-06-08 | **Sprint Board Cleanup**: Renamed Sprint 1.5→Sprint 2, Sprint 2→Sprint 3; Phase E = Sprint 4, Phase F = Sprint 5; marked C-6 DONE; removed TEAM_SYNC_HOW_TO_PULL.md (content embedded in kits) |
 | 2026-06-08 | **Team Roster Update**: Ranjith Kumar V dropout → Vansh appointed Team 3 lead; Kaushlendra moved Team 6→Team 3; Vanishree replaces Rajnish Maurya as Team 4 lead; active engineer count confirmed at 28 |
 | 2026-05-31 | **v3.0 Documentation Consistency Audit Complete**: Updated date stamp (29-May → 31-May-2026); Updated PRD reference from `AutoRAG_PRD_v2_4.docx` to `project_docs/3_PRD/AutoRAG_PRD_v3_0.md`; Confirmed 28 active engineers; All .claude/ governance files synchronized; Confirmed full v3.0 SOT alignment across all documentation |

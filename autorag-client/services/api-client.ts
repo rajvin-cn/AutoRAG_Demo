@@ -1,45 +1,118 @@
 /**
- * Centralized API client — all 14 backend endpoints via fetch.
- * TODO (Team 9): implement — Spec: .claude/specs/api-design.md § endpoints
- * All calls inject X-Trace-ID header; all responses unwrapped from APIResponse<T>
+ * Centralized API client — every backend call goes through here (Rule 35).
+ * Contract: .claude/docs/API_SPEC.md (v1.0 FROZEN).
+ *
+ * - All enveloped calls inject `X-Trace-ID` and unwrap `APIResponse<T>.data`.
+ * - `GET /health` is NON-enveloped, so it has a dedicated raw method.
+ * - Zero raw `fetch` is allowed in components — import `apiClient` instead.
  */
 
-import type { APIResponse, Pipeline, ScoreResult, AuditEvent } from "@/types";
+import type {
+  APIResponse,
+  ApproveResponse,
+  ApprovalDecision,
+  AuditEvent,
+  CreatePipelineRequest,
+  HealthResponse,
+  JobStatusResponse,
+  PaginatedPipelines,
+  PaginatedProjects,
+  Pipeline,
+  PipelineDetail,
+  Project,
+  ScoreResult,
+} from "@/types";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
+/** Performs an enveloped request and returns the unwrapped `data` payload. */
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  // TODO: inject X-Trace-ID, handle 4xx/5xx with ErrorDetail
-  throw new Error("Not implemented");
+  const res = await fetch(`${BASE_URL}${path}`, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      "X-Trace-ID": crypto.randomUUID(),
+      ...init?.headers,
+    },
+  });
+
+  const envelope: APIResponse<T> = await res.json();
+
+  if (!res.ok || envelope.status === "error") {
+    const msg = envelope.error?.message ?? `HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+
+  return envelope.data;
 }
 
 export const apiClient = {
-  // Pipelines
-  createPipeline: (body: unknown): Promise<Pipeline> =>
+  // ── Projects ───────────────────────────────────────────────────────────────
+  listProjects: async (status?: "active" | "archived"): Promise<Project[]> => {
+    const qs = status ? `?status=${status}` : "";
+    const data = await apiFetch<PaginatedProjects>(`/api/v1/projects${qs}`);
+    return data.projects;
+  },
+
+  // ── Pipelines ────────────────────────────────────────────────────────────────
+  createPipeline: (body: CreatePipelineRequest): Promise<Pipeline> =>
     apiFetch("/api/v1/pipelines", { method: "POST", body: JSON.stringify(body) }),
 
-  listPipelines: (orgId: string): Promise<Pipeline[]> =>
-    apiFetch(`/api/v1/pipelines?org_id=${orgId}`),
+  /** GET /pipelines?project_id= — unwraps the paginated `{ pipelines, ... }` envelope. */
+  listPipelines: async (projectId?: string): Promise<Pipeline[]> => {
+    const qs = projectId ? `?project_id=${encodeURIComponent(projectId)}` : "";
+    const data = await apiFetch<PaginatedPipelines>(`/api/v1/pipelines${qs}`);
+    return data.pipelines;
+  },
 
-  // Evaluation
-  startEvaluation: (pipelineId: string): Promise<{ job_id: string }> =>
-    apiFetch("/api/v1/evaluate", { method: "POST", body: JSON.stringify({ pipeline_id: pipelineId }) }),
+  /** GET /pipelines/{id} — pipeline + latest_run + version_count. */
+  getPipeline: (pipelineId: string): Promise<PipelineDetail> =>
+    apiFetch(`/api/v1/pipelines/${pipelineId}`),
 
-  getScore: (runId: string): Promise<ScoreResult> =>
-    apiFetch(`/api/v1/score/${runId}`),
+  // ── Evaluation ──────────────────────────────────────────────────────────────
+  startEvaluation: (pipelineId: string): Promise<{ run_id: string; job_id: string }> =>
+    apiFetch(`/api/v1/pipelines/${pipelineId}/evaluate`, {
+      method: "POST",
+      body: JSON.stringify({ pipeline_id: pipelineId }),
+    }),
 
-  // Deployment
-  deploy: (runId: string): Promise<{ task_arn: string }> =>
+  getScore: (runId: string): Promise<ScoreResult> => apiFetch(`/api/v1/score/${runId}`),
+
+  // ── HITL approval (API_SPEC #11) ─────────────────────────────────────────────
+  approve: (
+    runId: string,
+    decision: ApprovalDecision,
+    notes?: string,
+  ): Promise<ApproveResponse> =>
+    apiFetch("/api/v1/approve", {
+      method: "POST",
+      body: JSON.stringify({ run_id: runId, decision, notes }),
+    }),
+
+  // ── Deployment ───────────────────────────────────────────────────────────────
+  deploy: (runId: string): Promise<{ deployment_id: string; job_id: string }> =>
     apiFetch(`/api/v1/deploy/${runId}`, { method: "POST" }),
 
-  rollback: (): Promise<void> =>
-    apiFetch("/api/v1/rollback", { method: "POST" }),
+  /** Canonical frozen endpoint: POST /deploy/rollback (NOT /rollback). */
+  rollback: (pipelineId: string, rollbackReason: string): Promise<{ deployment_id: string; job_id: string }> =>
+    apiFetch("/api/v1/deploy/rollback", {
+      method: "POST",
+      body: JSON.stringify({ pipeline_id: pipelineId, rollback_reason: rollbackReason }),
+    }),
 
-  // Audit log
+  // ── Audit log (E-13 owns the page; left as-is for that story) ─────────────────
   listAuditLog: (orgId: string): Promise<AuditEvent[]> =>
     apiFetch(`/api/v1/audit-log?org_id=${orgId}`),
 
-  // Job polling
-  pollJob: (jobId: string): Promise<{ status: string; result: unknown }> =>
-    apiFetch(`/api/v1/jobs/${jobId}`),
+  // ── Jobs ──────────────────────────────────────────────────────────────────────
+  pollJob: (jobId: string): Promise<JobStatusResponse> => apiFetch(`/api/v1/jobs/${jobId}`),
+
+  // ── Health (NON-enveloped; used for the Header connectivity dot) ──────────────
+  checkHealth: async (): Promise<HealthResponse> => {
+    const res = await fetch(`${BASE_URL}/health`, {
+      headers: { "X-Trace-ID": crypto.randomUUID() },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()) as HealthResponse;
+  },
 };

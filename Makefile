@@ -4,15 +4,16 @@
 # Requires: uv (Python), node/npm (TypeScript)
 # Install uv: https://docs.astral.sh/uv/getting-started/installation/
 
-.PHONY: help setup lint format typecheck test clean sync-check verify-contracts dev
+.PHONY: help setup lint format typecheck test clean sync-check verify-contracts dev security
 
 help:
 	@echo "AutoRAG Architect v3.0 - Available Targets"
 	@echo ""
 	@echo "Setup & Verification:"
-	@echo "  make setup           Install all Python dev dependencies via uv"
+	@echo "  make setup           Install Python deps (uv), Node deps (npm), pre-commit hooks"
 	@echo "  make verify-contracts Check frozen contracts (DB_SCHEMA, GRAPH_STATE, API_SPEC)"
 	@echo "  make sync-check      Scan for stale v2.4 stack refs (blocks on failure)"
+	@echo "  make security        Run bandit SAST + gitleaks secret scan locally"
 	@echo ""
 	@echo "Development:"
 	@echo "  make dev             Full workflow: lint → typecheck → test"
@@ -28,6 +29,8 @@ help:
 setup:
 	@echo "==> Installing Python dev dependencies (uv)"
 	cd autorag-server && uv sync --all-groups
+	@echo "==> Installing pre-commit hooks"
+	cd autorag-server && uv run pre-commit install
 	@echo "==> Installing Node dependencies (npm workspaces)"
 	npm install
 	@echo "==> Setup complete. Run: make verify-contracts && make dev"
@@ -89,6 +92,13 @@ typecheck-autorag-client:
 # ── Test ─────────────────────────────────────────────────────────────────────
 test:
 	cd autorag-server && uv run pytest -q
+
+# ── Security Scan (local mirror of CI security.yml) ──────────────────────────
+security:
+	@echo "==> bandit SAST scan (autorag-server)"
+	cd autorag-server && uv run bandit -r app -c ../security/bandit.yaml -q
+	@echo "==> gitleaks secret scan"
+	gitleaks detect --config security/.gitleaks.toml --source . --no-banner
 
 # ── Stack Sync Check ─────────────────────────────────────────────────────────
 sync-check:

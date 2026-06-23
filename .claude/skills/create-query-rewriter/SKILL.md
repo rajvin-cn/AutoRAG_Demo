@@ -29,3 +29,7 @@ Build the Query Rewriter node to optimize user queries before they hit the embed
 
 - **Over-Writing**: Changing the core meaning of a user's specific query.
 - **Using Sonnet**: Using expensive models for simple rewriting (violates Cost SLO).
+
+## Rule 86 Compliance
+
+> Route all Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 calls through `LLMService`. Token usage (`prompt_tokens`, `completion_tokens`, `cost_usd`, `latency_ms`) is recorded automatically into `execution_trace`. The node must not compute cost independently. Provider pricing is loaded from `config/model_pricing.yaml`. See `rules/86-cost-latency-monitoring.md`.

@@ -32,3 +32,27 @@ class EvaluationFailedError(AutoRAGError):
 
 class LLMProviderError(AutoRAGError):
     """Raised when all LLM providers in the failover chain are unavailable."""
+
+
+class CostLimitExceeded(AutoRAGError):
+    """Raised by CostGuardrail when a call would exceed the configured budget."""
+    def __init__(self, context: str, cost_usd: float, budget_usd: float) -> None:
+        self.context = context
+        self.cost_usd = cost_usd
+        self.budget_usd = budget_usd
+        super().__init__(
+            f"Cost limit exceeded [{context}]: "
+            f"${cost_usd:.6f} > budget ${budget_usd:.2f}"
+        )
+
+
+class TokenLimitExceeded(AutoRAGError):
+    """Raised by TokenGuardrail when token count exceeds the configured budget."""
+    def __init__(self, token_type: str, count: int, limit: int, context: str = "") -> None:
+        self.token_type = token_type
+        self.count = count
+        self.limit = limit
+        super().__init__(
+            f"Token limit exceeded [{token_type}]: {count} > {limit}"
+            + (f" ({context})" if context else "")
+        )

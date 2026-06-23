@@ -1,6 +1,6 @@
 # 🔧 scripts — Bootstrap & Utility Scripts
 
-**Version**: v3.0 | **Updated**: 31-May-2026  
+**Version**: v3.0 | **Updated**: 17-Jun-2026  
 **Owner**: All Teams (shared development utilities)
 
 > This folder contains shell scripts for local development setup, infrastructure checks, and maintenance tasks.
@@ -33,38 +33,50 @@ scripts/
 
 | Script | Purpose | OS |
 |--------|---------|-----|
-| `dev-setup.sh` | Install all dependencies, copy `.env.example` | Linux/macOS |
-| `dev-setup.ps1` | Install all dependencies, copy `.env.example` | Windows |
-| `check-stack-sync.sh` | Verify Docker stack running (containers up, ports open) | Linux/macOS |
-| `check-stack-sync.ps1` | Verify Docker stack running | Windows |
+| `dev-setup.sh` | Install all dependencies, copy env templates, install pre-commit hooks | Linux/macOS |
+| `dev-setup.ps1` | Same as above for Windows | Windows |
+| `check-stack-sync.sh` | Scan for stale v2.4 stack references + Rule 86 governance violations | Linux/macOS |
+| `check-stack-sync.ps1` | Same for Windows | Windows |
 
 ## Getting Started
 
 **New developer (macOS/Linux):**
 ```bash
-bash scripts/dev-setup.sh      # Installs uv, npm, Python deps, creates .env
-docker compose up -d            # Start local services (PostgreSQL + Redis)
-bash scripts/check-stack-sync.sh # Verify everything running
+bash scripts/dev-setup.sh       # Installs uv, npm, Python deps, creates .env, installs pre-commit
+docker compose up -d             # Start local services (PostgreSQL + Redis)
+bash scripts/check-stack-sync.sh # Verify no stale v2.4 terms in codebase
 ```
 
 **New developer (Windows):**
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/dev-setup.ps1
 docker compose up -d
-powershell scripts/check-stack-sync.ps1
+powershell -File scripts/check-stack-sync.ps1
 ```
 
-**Existing developer:**
+**Existing developer — verify stack health:**
 ```bash
-bash scripts/check-stack-sync.sh   # Verify stack is healthy
-# If services down: docker compose up -d && alembic upgrade head
+bash scripts/check-stack-sync.sh
+# If services down: docker compose up -d
+# If schema missing: cd autorag-server && uv run alembic upgrade head
 ```
 
 ## Key Rules
 
-- **Always run dev-setup first** — sets up `.env` and installs dependencies
-- **Never commit `.env`** — only `.env.example` is committed
-- **Docker must be running** — all local services run via `docker-compose.yml`
+- **Always run dev-setup first** — sets up `.env` files, installs deps, and wires pre-commit hooks
+- **Get real `.env` values from your lead** — scripts copy templates only; fill in SUPABASE_URL, GEMINI_API_KEY etc. from Mahesh/Bhavesh
+- **Never commit `.env`** — only `.env.example`, `.env.dev.example`, `.env.staging.example` are committed
+- **Docker must be running** — all local services (PostgreSQL, Redis) run via `docker-compose.yml`
+- **`check-stack-sync` runs in CI** — banned v2.4 terms (Presidio, GPT-4o, pnpm, boto3, qdrant) will block your PR
+
+## What `check-stack-sync` Detects
+
+| Category | What It Catches |
+|----------|----------------|
+| **v2.4 stack** | `Presidio`, `GPT-4o`, `text-embedding-3-large`, `pnpm *`, `import boto3`, `from qdrant_client`, `import openai` |
+| **Qdrant** | Any reference outside `.claude/adr/` ADR files |
+| **Rule 86** | Token cost arithmetic (`prompt_tokens * ...`) outside `llm_service.py` |
+| **Trace naming** | `trace_id` field name (must be `x_trace_id` per all GraphState fields and Rule 86) |
 
 ---
 

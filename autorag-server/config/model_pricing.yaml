@@ -1,0 +1,20 @@
+# model_pricing.yaml — Provider pricing rates for LLM cost calculation
+# Update rates HERE when providers change pricing — no code deploy needed.
+# Loaded at startup via app/core/config.py → settings.model_pricing
+# Used exclusively by app/services/llm_service.py._calculate_cost()
+
+providers:
+  gemini-flash-3.5:
+    input_per_million: 0.075
+    output_per_million: 0.30
+    priority: 1  # primary provider (attempt first)
+
+  kimi-k2.6:
+    input_per_million: 0.14
+    output_per_million: 0.55
+    priority: 2  # fallback 1
+
+  gemini-3.5:
+    input_per_million: 1.00
+    output_per_million: 5.00
+    priority: 3  # fallback 2 (last resort — most expensive)

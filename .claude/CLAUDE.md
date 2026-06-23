@@ -1,6 +1,6 @@
 # AutoRAG Architect — Master AI Engineering Operating Contract
 
-**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 09-Jun-2026 (IST)
+**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 19-Jun-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar | **Project Guide**: Sudhanshu Kumar, Euron Consulting
 
@@ -23,7 +23,7 @@
 | Retrieval Engineer (Teams 2, 7) | Fast pipeline indexing, evaluation iterations | Upload → chunking strategy → metric tracking      |
 | Agent Lead (Teams 3, 4)         | High-fidelity LangGraph state transitions     | Node building → state evaluation → retry tracking |
 | Compliance / Security (Team 8)  | PII masking, safety validations               | Custom PII scan → adversarial testing               |
-| Pipeline Deployer (Teams 1, 10) | Rollback-safe ECS deployments                 | Blue-green weight swap → Sentry monitoring        |
+| Pipeline Deployer (Teams 1, 10) | Rollback-safe ECS deployments                 | Blue-green weight swap → Grafana monitoring        |
 
 ### 9-Agent Loop
 
@@ -113,7 +113,7 @@ flowchart TB
 | Backend                    | Python 3.11, FastAPI, Uvicorn                                           | Async-first API, standard typing                 |
 | Agent Orchestration        | LangGraph + Redis                                                       | Deterministic state machine + async workers      |
 | LLMOps                     | Grafana                                                                 | LLM performance dashboards + pipeline monitoring |
-| Frontend                   | Next.js 14 + TypeScript + Tailwind CSS, App Router                      | Dashboard + server components                    |
+| Frontend                   | Next.js 16 + TypeScript + Tailwind CSS, App Router                      | Dashboard + server components                    |
 | IDE Extension              | VS Code (TypeScript)                                                    | Developer productivity surface                   |
 | Relational Database        | Supabase PostgreSQL                                                     | Managed PostgreSQL — operational SoR             |
 | Vector Database            | Supabase Vector (pgvector)                                              | Per-pipeline table isolation                     |
@@ -133,7 +133,7 @@ flowchart TB
 
 ---
 
-## 3. Engineering Governance — 17 Coding Rules
+## 3. Engineering Governance — 18 Coding Rules
 
 All code suggestions follow these non-negotiable rules. Full enforcement detail: **[rules/coding-standards.md](rules/coding-standards.md)**
 
@@ -153,6 +153,7 @@ All code suggestions follow these non-negotiable rules. Full enforcement detail:
 | 70  | Security                | No hardcoded secrets, injection resistance, validation                                                                          |
 | 80  | Testing & Quality       | All production graph transitions must have integration tests; no critical hallucination on approved adversarial benchmark suite |
 | 85  | Error & Observability   | Structured logs, tracing, health checks                                                                                         |
+| 86  | Agent Cost & Latency    | Token capture per LLM call, cost only in `llm_service.py`, `x_trace_id` naming, `CostGuardrail` + `TokenGuardrail`, env-specific budgets, MLflow + Prometheus export |
 | 90  | DevOps & Deployment     | ECS Fargate, 8-stage CI/CD, auto-rollback                                                                                       |
 | 95  | Documentation Standards | Saffronyx Elite format, stage-folder exports                                                                                    |
 | 99  | Response Style          | Minimal changes, production code only, no fluff                                                                                 |
@@ -169,7 +170,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | `CLAUDE.md`                 | **This file** — master governance contract                         |
 | `adr/`                      | Architectural Decision Records — technology choices with rationale |
 | `rules/`                    | Numbered engineering policies (00–99)                              |
-| `rules/coding-standards.md` | Full 17-rule enforcement specification                             |
+| `rules/coding-standards.md` | Full 18-rule enforcement specification                             |
 | `specs/`                    | Deep technical implementation SoT                                  |
 | `docs/`                     | Human-readable project knowledge base                              |
 | `prompts/`                  | AI workflow prompts (review, refactor, debug, UI)                  |
@@ -178,7 +179,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | `skills/`                   | Reusable task playbooks (one skill per agent/feature)              |
 | `hooks/`                    | Claude Code PostToolUse hooks (lint-on-edit)                       |
 | `scripts/`                  | Utility scripts (post-edit-check)                                  |
-| `PLAN.md`                   | 6-Phase roadmap (Phase A–F) + 28-engineer specialist matrix |
+| `PLAN.md`                   | 6-Phase roadmap (Phase A–F) + 24-engineer specialist matrix |
 | `MEMORY.md`                 | Operational learnings, recurring issues, institutional memory      |
 
 ### Detailed Specifications
@@ -191,7 +192,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | API Design                       | [specs/api-design.md](specs/api-design.md)                 |
 | Third-Party Integrations         | [specs/integrations.md](specs/integrations.md)             |
 | Deployment & Operations          | [specs/deployment.md](specs/deployment.md)                 |
-| Frontend App                     | [specs/autorag-client.md](specs/autorag-client.md)                     |
+| Frontend App                     | [specs/frontend.md](specs/frontend.md)                                 |
 | **Agent Interface Contracts**    | [specs/agents/](specs/agents/) — one file per agent        |
 
 ### Development Workflow Prompts
@@ -201,7 +202,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | Code Review     | [prompts/review-code.md](prompts/review-code.md)                     | Before every PR merge       |
 | Refactor Guide  | [prompts/refactor-messy-code.md](prompts/refactor-messy-code.md)     | Behavior-preserving cleanup |
 | Debug Guide     | [prompts/debug-any-bug.md](prompts/debug-any-bug.md)                 | Systematic bug fixing       |
-| Frontend Design | [prompts/autorag-client-design-guide.md](prompts/autorag-client-design-guide.md) | UI/UX standards             |
+| Frontend Design | [prompts/frontend-design-guide.md](prompts/frontend-design-guide.md) | UI/UX standards             |
 
 ### Repository Layout
 
@@ -211,7 +212,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 ├── project-guides/         ← ALL GUIDANCE DOCUMENTS
 │   ├── ONBOARDING.md       ← new joiner start here (reading order + Day 1 setup)
 │   ├── PROJECT_TREE.md     ← every folder and file explained
-│   └── AutoRAG_Complete_Infrastructure_Setup_Guide.md ← definitive infra + CI/CD + agents + troubleshooting (25 sections)
+│   └── Git_Branching_Strategy_and_Team_Workflow_Guide.md ← git workflow, branching, PR process
 ├── Makefile                ← make lint / test / format / setup / sync-check
 ├── docker-compose.yml      ← local dev: PostgreSQL (local mirror) + Redis
 ├── .env.example            ← root env template (docker-compose — all 7 services read this)
@@ -221,7 +222,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 │   ├── .env.dev.example    ← backend dev template
 │   ├── .env.staging.example ← backend staging template
 │   └── .env.prod.example   ← backend production template (leads only)
-├── autorag-client/               ← Next.js 14 dashboard (TypeScript)
+├── autorag-client/               ← Next.js 16 dashboard (TypeScript)
 │   ├── .env.example        ← NEXT_PUBLIC_* vars only (Supabase anon key + API URL)
 │   ├── .env.dev.example    ← frontend dev template
 │   ├── .env.staging.example ← frontend staging template
@@ -256,11 +257,11 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 │
 ├── .claude/                ← AI Engineering Operating System (this directory)
 │   ├── CLAUDE.md           ← master governance contract (this file)
-│   ├── PLAN.md             ← 6-phase roadmap (Phase A–F) + 28-engineer team assignments
+│   ├── PLAN.md             ← 6-phase roadmap (Phase A–F) + 24-engineer team assignments
 │   ├── TASK_TRACKER.md     ← unified execution board (includes task naming convention)
 │   ├── MEMORY.md           ← institutional memory index
 │   ├── adr/                ← 5 Architectural Decision Records
-│   ├── rules/              ← 17 numbered coding rules
+│   ├── rules/              ← 18 numbered coding rules
 │   ├── specs/              ← deep technical implementation SoT (AI reads these)
 │   ├── docs/               ← human-readable knowledge base
 │   ├── prompts/            ← AI workflow prompts
@@ -326,7 +327,7 @@ npm run dev --workspace=autorag-client
 | ------------ | -------------------------------------------- | -------------------------------------------------------- | -------------------------------- | -------------------------- | ------------------------------------------------------------------ |
 | `local`      | Individual developer workstation             | Gemini 3.5 (last resort)                                 | PostgreSQL (Docker, local only)  | Supabase Vector (dev tier) | No real AWS; PostgreSQL + Redis via `docker compose up`            |
 | `dev`        | Shared integration branch (`development`)    | Gemini API (real)                                        | Supabase PostgreSQL (dev)        | Supabase Vector dev        | Real APIs; synthetic data only — never real customer docs          |
-| `staging`    | Pre-production validation (`testing` branch) | Gemini API (real)                                        | Supabase PostgreSQL (staging)    | Supabase Vector staging    | Mirrors production config; runs full 8-stage CI gate + smoke tests |
+| `staging`    | Pre-production validation (`staging` branch) | Gemini API (real)                                        | Supabase PostgreSQL (staging)    | Supabase Vector staging    | Mirrors production config; runs full 8-stage CI gate + smoke tests |
 | `production` | Live system (`main` branch)                  | Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 failover      | Supabase PostgreSQL (production) | Supabase Vector production | ECS Fargate; immutable SHA tags; auto-rollback enabled             |
 
 | Config               | `local`        | `dev`          | `staging`   | `production`           |
@@ -434,7 +435,7 @@ A **task** (TASK_TRACKER.md row) is complete only when ALL of the following are 
 - [ ] `npm run typecheck` passes — no TypeScript errors
 - [ ] Code reviewed by at least one peer and approved in GitHub
 - [ ] No `.env` files, secrets, or PII in the diff
-- [ ] Branch merged into `development` (not `main` or `testing` directly)
+- [ ] Branch merged into `development` (not `main` or `staging` directly)
 - [ ] Task status updated to ✅ in TASK_TRACKER.md
 
 ### Definition of Done — Feature / PR Level
@@ -518,7 +519,22 @@ Auto-rollback if within 10-minute canary window:
 | 6-Phase Roadmap (Phase A–F)                  | [PLAN.md](PLAN.md)                                     |
 | Operational Learnings & Institutional Memory | [MEMORY.md](MEMORY.md)                                 |
 | Architectural Decision Records               | [adr/](adr/)                                           |
-| 17 Coding Rules (full detail)                | [rules/coding-standards.md](rules/coding-standards.md) |
+| 18 Coding Rules (full detail)                | [rules/coding-standards.md](rules/coding-standards.md) |
 | PRD v3.0                                     | [project_docs/3_PRD/AutoRAG_PRD_v3_0.md](../project_docs/3_PRD/AutoRAG_PRD_v3_0.md) |
 | Architecture v3.0                            | [project_docs/4_Architecture/AutoRAG_Architecture_v3_0.md](../project_docs/4_Architecture/AutoRAG_Architecture_v3_0.md) |
 | Team Assignments                             | `project_docs/Project_Team_Allocation-1.pdf` (internal) |
+
+---
+
+## 12. Standard AI Maintenance Commands
+
+Use these exact phrases with Claude Code to trigger standard maintenance workflows.
+
+| Task | Command to say |
+| ---- | -------------- |
+| Deep audit entire project (all folders) | "Deep audit the entire project — every file, every subfolder. Fix stale refs, wrong versions, wrong LLM names, wrong task IDs, broken markdown links, outdated paths. Push to development when done." |
+| Deep audit `.claude/` only | "Do a deep audit of all files and subfolders in `.claude/` — read every file, fix all stale references, and push to development." |
+| Audit a single subfolder | "Deep audit `.claude/specs/agents/` — read every file, fix stale references, push to development." |
+| Audit + check broken links only | "Scan all markdown files in `.claude/` for broken internal links — any `[text](path)` where the target file does not exist. Report and fix, then push to development." |
+
+> **Why these work:** The phrase "deep audit" + "read every file" forces Claude Code to open and read each file individually rather than grep-scanning. "Push to development" ensures fixes are committed.

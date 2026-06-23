@@ -17,7 +17,7 @@
 
 ## Purpose
 
-Build the **Next.js 14** frontend for the AutoRAG platform, following the **Glassmorphism Design System (Rule 25)** and implementing the visual requirements for the Configurator Wizard and Agent Monitoring.
+Build the **Next.js 16** frontend for the AutoRAG platform, following the **Glassmorphism Design System (Rule 25)** and implementing the visual requirements for the Configurator Wizard and Agent Monitoring.
 
 ## 📐 Functional UI Requirements (Internal Reference)
 
@@ -28,7 +28,7 @@ _Note: Visual mockups are proprietary. Refer to the Architecture DOCX for visual
 - **Requirement**: A grid-based selection interface for data ingestion.
 - **Connectors**:
   - File Upload (PDF, DOCX, TXT)
-  - Cloud Storage (S3, GCS, Azure Blob)
+  - Cloud Storage (Supabase Storage)
   - Web (URL crawling)
   - Structured (Database, HTTP API)
 
@@ -58,7 +58,7 @@ _Note: Visual mockups are proprietary. Refer to the Architecture DOCX for visual
 - **Templates**:
   - **FAQ Chatbot**: Beginner-level, cost-optimized.
   - **Documentation Q&A**: Intermediate, high-accuracy (Hybrid + Rerank).
-  - **Code Assistant**: Intermediate, code-aware chunking (Claude-optimized).
+  - **Code Assistant**: Intermediate, code-aware chunking (model-agnostic).
 
 ---
 

@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 09-Jun-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 20-Jun-2026 (IST)
 
 ---
 
@@ -45,7 +45,7 @@ All operational learning entries (`L-NNN`) must follow this structure:
 | **Product**        | AutoRAG Architect                                                                                                                                  |
 | **Elevator pitch** | Closed-loop autonomous platform that builds, evaluates, observes, diagnoses, improves, and deploys RAG pipelines with minimal manual intervention. |
 | **Wedge use case** | Self-improving RAG pipeline orchestration: document chunking → evaluation → optimization recommendations → safe deployments.                       |
-| **MVP Stack**      | Python 3.11 (`autorag-server/`), Next.js 14 (`autorag-client/`), TypeScript (`vscode-extension/`). |
+| **MVP Stack**      | Python 3.11 (`autorag-server/`), Next.js 16 (`autorag-client/`), TypeScript (`vscode-extension/`). |
 
 ---
 
@@ -102,7 +102,7 @@ Nine core agents coordinated via **LangGraph**:
 | **Embeddings**             | Gemini Embedding 2                                                        |
 | **Reranking**              | Cohere Rerank v3 → BGE-Reranker (fallback)                               |
 | **PII Masking**            | Custom PII Detection & Masking Functions                                  |
-| **Web UI**                 | Next.js 14 App Router + TypeScript + Tailwind CSS                         |
+| **Web UI**                 | Next.js 16 App Router + TypeScript + Tailwind CSS                         |
 | **IDE**                    | VS Code Extension (TypeScript)                                            |
 | **Experiment Tracking**    | MLflow                                                                    |
 | **Notifications**          | SendGrid (email) + WhatsApp (Wati/Twilio)                                |
@@ -130,7 +130,7 @@ Nine core agents coordinated via **LangGraph**:
 - `workflow.requires_approval` — Pipeline evaluation falls in the medium risk tier.
 - `workflow.completed` — Pipeline successfully deployed to production.
 - `cost.threshold_exceeded` — LLM query spend exceeds budget rules.
-- `agent.health_degraded` — Sentry exception or p95 latency spike detected.
+- `agent.health_degraded` — Prometheus alert or p95 latency spike detected.
 
 ---
 
@@ -141,7 +141,7 @@ Nine core agents coordinated via **LangGraph**:
 3. **Retrieval:** Dense collection isolation.
 4. **Tool Execution:** LangGraph worker container sandbox bounds.
 5. **Output:** JSON schema validation.
-6. **Monitoring:** Continuous Prometheus/Grafana + Sentry error checks.
+6. **Monitoring:** Continuous Prometheus + Grafana dashboards + alert rules.
 
 ---
 
@@ -152,6 +152,7 @@ Technology decisions and their rationale live in dedicated ADR files:
 | ADR                                              | Decision                                           |
 | ------------------------------------------------ | -------------------------------------------------- |
 | [001-langgraph.md](adr/001-langgraph.md)         | LangGraph over raw task chains for orchestration   |
+| [002-gemini.md](adr/002-gemini.md)               | Gemini Flash 3.5 as primary LLM with KiMi K2.6 fallback |
 | [003-fargate.md](adr/003-fargate.md)             | ECS Fargate over Kubernetes for Phase 1            |
 | [004-unified-score.md](adr/004-unified-score.md) | Weighted Unified Score formula as deployment gate  |
 | [005-supabase.md](adr/005-supabase.md)           | Supabase (PostgreSQL + Vector + Storage) over RDS + Qdrant + S3 (v3.0) |
@@ -263,6 +264,33 @@ Patterns discovered to cause failures — do not repeat:
 
 ---
 
+### L-005: Starter Kit Path Migration — project_docs → project-guides (18-Jun-2026)
+
+**Context:** Sprint 1 starter kits were originally created in `project_docs/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM*.md`.
+**Problem:** The `project_docs/` folder is human-facing formal documents (BRD, PRD, Architecture). Starter kits are operational dev guides — wrong location. Also, old kits were missing PR workflow, CI gate, resources, and master checklist sections.
+**Resolution:** All 10 kits consolidated into `project-guides/team-*/STARTER_KIT.md` with sections 1–17. Old sprint-1/ folder and README deleted. HTML tracker moved from `project_docs/7_Tasks/` to `project-guides/`.
+**Prevention:** All operational guides (starter kits, how-to docs, team sync guides) belong in `project-guides/`. Formal signed-off documents (BRD, PRD, Architecture) belong in `project_docs/`. Never mix.
+
+---
+
+### L-006: Frontend Color Governance + Design System SOT (18-Jun-2026)
+
+**Context:** Introducing E-9 to E-14 frontend tasks (Auth UI, Retrieval, Evaluation, Deployment, Audit, Settings pages) for Team 9 Sprint 4.
+**Problem:** The user's original UI spec used `#6D4AFF` as the accent color. Rule 25 mandates `#7C3AED` (Deep Purple). Additionally, the spec included Storybook in the DoD, but Storybook is not in the approved stack (Vitest + Playwright is). Two competing color values and a unapproved dependency would have created divergence across 10+ files.
+**Resolution:** Standardized on `#7C3AED` throughout. Created `project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md` as the single frontend SOT (colors, typography, spacing, all 9 page specs, component map, DoD). Storybook explicitly excluded in SOT Section 16. Cross-referenced from `.claude/specs/frontend.md` so AI agents auto-discover it.
+**Prevention:** For any new UI feature: check Rule 25 for the canonical accent color (`#7C3AED`) before writing any component. Check `project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md` for the full Design System before generating any page spec. Never add testing tools (Storybook, Jest, etc.) to the DoD without verifying against the approved stack in `specs/stack.md`.
+
+---
+
+### L-007: Next.js 16 Frontend Tooling — ESLint flat config + case-sensitive renames (20-Jun-2026)
+
+**Context:** Implementing E-4 (Next.js dashboard) — first real frontend feature with the full DoD gate (`npm run typecheck && npm run lint && npm test`).
+**Problem:** Two Next.js-16 toolchain breakages surfaced that made `npm run lint` impossible: (1) Next 16 **removed `next lint`** — the existing `"lint": "next lint"` script now treats `lint` as a directory arg and errors. (2) The legacy `.eslintrc.json` is incompatible with ESLint 9 + `eslint-config-next@16`, which ships **flat-config only** — running it throws `Converting circular structure to JSON`. Separately, the SOT mandates PascalCase components (`components/layout/Sidebar.tsx`) but old stubs used `sidebar.tsx`/`topbar.tsx`; on Windows' case-insensitive filesystem these **collide**.
+**Resolution:** Added `autorag-client/eslint.config.mjs` (flat config importing `eslint-config-next/core-web-vitals`, preserving the team's rules); changed `"lint"` → `"eslint ."`. The custom rules object must be scoped with `files: ["**/*.ts","**/*.tsx"]` or the `@typescript-eslint` plugin (registered by next only for TS files) is "not found" on `.js`/`.mjs` files. Deleted the old kebab `sidebar.tsx`/`topbar.tsx` and created `Sidebar.tsx`/`Header.tsx`. The new `react-hooks/set-state-in-effect` rule (eslint-config-next@16) flags fetch-on-mount; it's a false positive when `setState` runs after an `await` — use a justified `eslint-disable-next-line`.
+**Prevention:** All `autorag-client/` lint runs go through `eslint .` + `eslint.config.mjs` (flat) — do NOT reintroduce `.eslintrc.json` or `next lint`. When renaming a component's case on Windows, delete the old file (or `git mv`) — never leave both casings in one folder.
+
+---
+
 ## 14. Incident Learnings
 
 > Record production incidents here. Use this template:
@@ -311,4 +339,7 @@ Key structure decisions made during Week 1 setup — record here so they are not
 | 2026-06-09 | **Sprint 1 Kickoff Complete**: Sprint 1 starter kits created for all 10 teams (`project_docs/7_Tasks/sprint-1/`); `project_docs/README.md` rewritten with `7_Tasks/` structure, Phase D ACTIVE status, correct tech stack; HTML task tracker audited — fixed engineer count (27→28), Phase E done count (1→0), C-Final paths (5 teams→10 teams + sprint-1/ subfolder), sprint refs; TASK_TRACKER.md updated — Phase C 100% DONE, C-8/C-9a/C-9b/D-2 marked DONE, D-7/D-11 starter kit columns corrected, D-13/D-14 sprint corrected, Team 8 Qdrant removed, Next Actions updated for Phase D, footer date updated; PLAN.md Phase C status updated to 100% COMPLETE, changelog updated with Jun-2026 entries |
 | 2026-06-09 | **Repo Cleanup**: Removed `.github/README.md` — was causing confusion on GitHub (showing as folder README instead of root README.md); root README.md is the single project readme; updated date stamps across CLAUDE.md, PLAN.md, TASK_TRACKER.md, MEMORY.md |
 | 2026-05-31 | **Documentation Consistency Audit Complete**: Updated team count across all docs (29→30 engineers); Fixed phase naming references (Phase A-F alignment); Updated all doc links in CLAUDE.md and MEMORY.md to point to v3.0 markdown files (PRD v2_4.docx → v3_0.md, Architecture v1_1.docx → v3_0.md); Fixed date stamps (29-May → 31-May); Updated project-guides/ (6 team count fixes in AutoRAG_Complete_Infrastructure_Setup_Guide.md and ONBOARDING.md); All documentation now v3.0 SOT aligned and internally consistent |
+| 2026-06-18 | **Audit Sweep D-19 to D-29 (Team 10)**: Merged PR #6 — 9 tasks DONE: D-19 (audit_log constraint), D-20 (config secrets), D-21 (page docstrings), D-22 (X-Trace-ID), D-23 (Terraform var naming), D-25 (S3 security), D-29 (bootstrap outputs). D-24 (ECS Fargate) AT RISK — Ashish to action. All 10 starter kits moved from `project_docs/7_Tasks/sprint-1/` → `project-guides/team-*/STARTER_KIT.md` with sections 1–17 added. HTML task tracker moved to `project-guides/autorag-task-tracker.html`. Next.js 14→16 corrected across all docs. TASK_TRACKER.md updated to v1.1 with D-19–D-29 rows added. |
+| 2026-06-20 | **E-4 Dashboard implemented (IN PROGRESS → review)**: Full Next.js 16 dashboard vertical slice — design-system foundation (Tailwind tokens + `prefers-reduced-motion` + `next/font`), api-client/types reconciled to frozen `API_SPEC.md` (`?project_id=`, `/deploy/rollback`, `/approve`, `getPipeline`), `usePipelines`/`useHealth` hooks, layout shell, 4 dashboard components, `/dashboard` + root redirect, 39 Vitest tests + Playwright E2E. Added L-007 (Next 16 ESLint flat-config + case-sensitive rename). Trackers updated: TASK_TRACKER.md + both HTML trackers E-4 → IN PROGRESS. typecheck/lint/test/build all green. |
+| 2026-06-19 | **Rule 86 Implementation (E-15/F-11/F-13 DONE; F-12 blocked)**: E-15 ✅ — `llm_service.py` fully implemented: `LLMResponse` dataclass (6 fields), Gemini→KiMi→Gemini failover, cost from `model_pricing.yaml`, Prometheus push via `_push_metrics()`. F-11 ✅ — `app/metrics.py` now has 11 metrics incl. `autorag_cost_per_query_usd` Gauge. F-13 ✅ — `observability/alerts/autorag-alerts.yml` has 10 alerts. F-12 ⏸ — migration stub `0006_add_agent_metrics.py` written but blocked pending Architecture Review (`DB_SCHEMA.md` v1.0 frozen). E-16/E-17 wiring tasks remain for Team 3. Frontend: `ScoreResult` type extended with cost fields; `CostLatencyPanel.tsx` + `evaluate/page.tsx` created (Team 9 / Saurabh Kumar owns full UI). Task count: 78→84. |
 

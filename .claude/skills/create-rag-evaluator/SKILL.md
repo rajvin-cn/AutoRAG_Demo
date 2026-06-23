@@ -36,3 +36,7 @@ Build the Evaluator Agent node responsible for the 3-layer quality gate.
 - **Bypassing Hallucination**: Allowing a deploy when Adversarial Pass is False.
 - **Serial Execution**: Running evaluation layers sequentially (violates 8-minute SLO).
 - **Hardcoded Haiku**: Using low-fidelity models for the primary Quality/Faithfulness judge.
+
+## Rule 86 Compliance
+
+> The Evaluator reads `cost_usd` and `latency_ms` from `execution_trace` entries written by `LLMService` — it does NOT re-calculate cost. The `cost_per_query_usd` field fed into the Unified Score formula (`-0.05×Cost`) comes from `execution_trace` aggregation. Every evaluation run must log `cost_per_query_usd`, `latency_p95_ms`, `unified_score`, `total_tokens`, and `llm_provider_used` to MLflow. See `rules/86-cost-latency-monitoring.md`.

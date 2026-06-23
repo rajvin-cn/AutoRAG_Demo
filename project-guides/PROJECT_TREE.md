@@ -1,6 +1,6 @@
 # AutoRAG Architect -- Complete Project Tree
 
-**Version**: v3.0 | **Updated**: 05-Jun-2026
+**Version**: v3.0 | **Updated**: 19-Jun-2026
 **Purpose**: Master reference for repository folder structure, file organization, and what each component does
 
 > **Use this guide to:**
@@ -63,7 +63,7 @@ The four main application components.
 
 ```
 autorag-server/                       <- FastAPI backend + LangGraph orchestration (Python 3.11)
-autorag-client/                       <- Next.js 14 frontend dashboard (TypeScript)
+autorag-client/                       <- Next.js 16 frontend dashboard (TypeScript)
 vscode-extension/                     <- VS Code extension (TypeScript)
 infra/                                <- Infrastructure as Code (Terraform)
 ```
@@ -73,7 +73,7 @@ infra/                                <- Infrastructure as Code (Terraform)
 | Folder | Tech Stack | Team | Purpose |
 |--------|-----------|------|---------|
 | **autorag-server** | Python 3.11, FastAPI, LangGraph | Teams 2-8 | Core API + agent orchestration |
-| **autorag-client** | Next.js 14, TypeScript, Tailwind | Team 9 | Web dashboard UI |
+| **autorag-client** | Next.js 16, TypeScript, Tailwind | Team 9 | Web dashboard UI |
 | **vscode-extension** | TypeScript, VS Code API | Team 9 | IDE integration |
 | **infra** | Terraform, AWS | Team 1, 10 | Cloud provisioning |
 
@@ -211,35 +211,79 @@ autorag-server/
 
 ## 4. Frontend (autorag-client)
 
-The Next.js 14 dashboard where users configure and monitor pipelines.
+The Next.js 16 dashboard where users configure and monitor pipelines. All pages owned by **Team 9** (Lead: Saurabh Kumar). Sprint 4 tasks: E-4, E-5, E-6, E-9 → E-14.
+
+> **UI/UX Design System SOT**: [AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md](AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md)
 
 ```
 autorag-client/
 |
 |-- README.md                          <- Frontend setup, component structure, quick start
 |
-|-- app/                               <- Next.js 14 App Router (server components by default)
+|-- app/                               <- Next.js 16 App Router (server components by default)
 |   |-- layout.tsx                     <- Root layout (Tailwind, dark mode, providers)
-|   |-- page.tsx                       <- Home page
+|   |-- page.tsx                       <- Home redirect
 |   |
-|   |-- (auth)/                        <- Authentication routes
-|   |   |-- login/page.tsx
-|   |   |-- signup/page.tsx
-|   |   `-- layout.tsx
+|   |-- (auth)/                        <- Auth routes — NO sidebar layout
+|   |   |-- layout.tsx                 <- Auth-only layout (centered card, no sidebar)
+|   |   |-- login/page.tsx             <- E-9: email/password login
+|   |   |-- signup/page.tsx            <- E-9: name, email, password, org, role
+|   |   `-- forgot-password/page.tsx   <- E-9: send reset link via Supabase
 |   |
-|   `-- (dashboard)/                   <- Main dashboard routes
-|       |-- pipelines/
-|       |   |-- page.tsx               <- Pipeline list
-|       |   |-- [id]/page.tsx          <- Pipeline detail + control
-|       |   `-- create/page.tsx        <- New pipeline wizard
-|       |
-|       |-- experiments/page.tsx       <- Experiment history
-|       |-- evaluate/page.tsx          <- Evaluation results + charts
-|       |-- deploy/page.tsx            <- Deployment status
-|       `-- settings/page.tsx          <- User preferences
+|   |-- dashboard/                     <- Main dashboard
+|   |   |-- page.tsx                   <- E-4: pipeline list + KPI cards + HITL queue
+|   |   `-- [id]/page.tsx              <- E-6: real-time 9-agent node map
+|   |
+|   |-- configurator/                  <- 6-step setup wizard
+|   |   `-- page.tsx                   <- E-5: Upload → Chunking → Retrieval → Gen → Eval → Deploy
+|   |
+|   |-- retrieve/                      <- Retrieval explorer
+|   |   `-- page.tsx                   <- E-10: query → rewrite → chunks + scores + latency
+|   |
+|   |-- evaluation/                    <- Evaluation dashboard
+|   |   `-- page.tsx                   <- E-11: Unified Score gauge + RAGAS + hallucination
+|   |
+|   |-- deploy/                        <- Deployment control
+|   |   `-- page.tsx                   <- E-12: Blue/Green bars + Promote/Rollback
+|   |
+|   |-- audit/                         <- Audit log viewer
+|   |   `-- page.tsx                   <- E-13: filterable table + CSV export + pagination
+|   |
+|   `-- settings/                      <- Settings section
+|       |-- layout.tsx                 <- Settings sidebar navigation
+|       |-- profile/page.tsx           <- E-14: name, email, avatar
+|       |-- organization/page.tsx      <- E-14: org name, slug, plan
+|       |-- theme/page.tsx             <- E-14: dark/light toggle (localStorage)
+|       |-- notifications/page.tsx     <- E-14: email + WhatsApp preferences
+|       |-- api-keys/page.tsx          <- E-14: masked keys, copy, revoke
+|       `-- members/page.tsx           <- E-14: team list, roles, invite
 |
 |-- components/                        <- Reusable React components (<200 lines each)
-|   |-- configurator/                  <- 6-step wizard UI
+|   |-- layout/                        <- Shared page structure
+|   |   |-- Sidebar.tsx                <- 260px sidebar with navigation
+|   |   |-- Header.tsx                 <- Pipeline selector + user menu
+|   |   `-- Navigation.tsx             <- Nav item definitions
+|   |
+|   |-- auth/                          <- E-9: auth forms
+|   |   |-- LoginForm.tsx
+|   |   |-- SignupForm.tsx
+|   |   |-- ForgotPasswordForm.tsx
+|   |   `-- AuthCard.tsx               <- Shared card wrapper (logo + card)
+|   |
+|   |-- dashboard/                     <- E-4: dashboard cards + pipeline table
+|   |   |-- KPICard.tsx
+|   |   |-- PipelineTable.tsx
+|   |   |-- HITLApprovalQueue.tsx
+|   |   `-- PipelineStatusBadge.tsx
+|   |
+|   |-- charts/                        <- E-6: real-time agent progress charts
+|   |   |-- AgentNodeMap.tsx           <- 9-node DAG visualization
+|   |   |-- ExecutionTimeline.tsx      <- Horizontal Gantt-style bar
+|   |   |-- UnifiedScoreChart.tsx      <- Line chart over runs
+|   |   `-- CostLatencyTrend.tsx       <- Dual-axis cost + latency chart
+|   |
+|   |-- wizard/                        <- E-5: 6-step configurator
+|   |   |-- WizardShell.tsx            <- Step indicator + navigation
 |   |   |-- Step1_Upload.tsx
 |   |   |-- Step2_Chunking.tsx
 |   |   |-- Step3_Retrieval.tsx
@@ -247,30 +291,37 @@ autorag-client/
 |   |   |-- Step5_Evaluation.tsx
 |   |   `-- Step6_Deploy.tsx
 |   |
-|   |-- pipeline/                      <- Pipeline-related components
-|   |   |-- PipelineCard.tsx
-|   |   |-- PipelineStatus.tsx
-|   |   |-- PipelineMetrics.tsx
-|   |   `-- PipelineDetail.tsx
+|   |-- retrieval/                     <- E-10: retrieval explorer
+|   |   |-- QueryInput.tsx
+|   |   |-- RewrittenQueryDisplay.tsx
+|   |   |-- ChunkList.tsx
+|   |   `-- LatencyBadge.tsx
 |   |
-|   |-- evaluation/                    <- Evaluation display
-|   |   |-- EvaluationChart.tsx
-|   |   |-- ScoreGauge.tsx
-|   |   `-- MetricsTable.tsx
+|   |-- evaluation/                    <- E-11: evaluation display
+|   |   |-- UnifiedScoreGauge.tsx      <- Radial gauge (green/amber/red thresholds)
+|   |   |-- RAGASMetrics.tsx           <- 4 mini gauges
+|   |   |-- HallucinationScore.tsx     <- Pass/fail + confidence
+|   |   `-- EvalHistoryChart.tsx       <- Line chart over eval runs
 |   |
-|   |-- layout/                        <- Page structure
-|   |   |-- Sidebar.tsx
-|   |   |-- Header.tsx
-|   |   |-- Footer.tsx
-|   |   `-- Navigation.tsx
+|   |-- deployment/                    <- E-12: Blue/Green deployment controls
+|   |   |-- BlueGreenBar.tsx
+|   |   |-- TrafficSplitControl.tsx
+|   |   |-- DeployActionButtons.tsx
+|   |   `-- DeploymentHistory.tsx
 |   |
-|   `-- common/                        <- Reusable UI primitives
-|       |-- Button.tsx
-|       |-- Card.tsx
-|       |-- Modal.tsx
-|       |-- Loading.tsx
-|       |-- Error.tsx
-|       `-- Spinner.tsx
+|   |-- audit/                         <- E-13: audit log viewer
+|   |   |-- FilterBar.tsx
+|   |   |-- AuditLogsTable.tsx
+|   |   |-- Pagination.tsx
+|   |   `-- ExportCSVButton.tsx
+|   |
+|   `-- settings/                      <- E-14: settings forms
+|       |-- ProfileForm.tsx
+|       |-- OrganizationForm.tsx
+|       |-- ThemeToggle.tsx
+|       |-- NotificationsForm.tsx
+|       |-- APIKeysList.tsx
+|       `-- MembersList.tsx
 |
 |-- hooks/                             <- Custom React hooks
 |   |-- useApi.ts                      <- API call wrapper (auth + error + retry)
@@ -404,7 +455,7 @@ Governance, rules, specifications, and architectural decisions for the entire pr
 |
 |-- CLAUDE.md                          <- MASTER CONTRACT (read this before writing any code)
 |-- PLAN.md                            <- 6-phase roadmap + team assignments (Phase A-F)
-|-- TASK_TRACKER.md                    <- Unified execution board (29 team members, Phase/Task/Status)
+|-- TASK_TRACKER.md                    <- Unified execution board (28 team members, Phase/Task/Status)
 |-- MEMORY.md                          <- Institutional memory index
 |
 |-- adr/                               <- Architectural Decision Records (5 records)
@@ -413,7 +464,7 @@ Governance, rules, specifications, and architectural decisions for the entire pr
 |   |-- 004-unified-score.md           <- Why weighted Unified Score
 |   `-- 005-supabase.md                <- Why Supabase (PostgreSQL + Vector + Storage)
 |
-|-- rules/                             <- 17 CODING STANDARDS (read before coding)
+|-- rules/                             <- 18 CODING STANDARDS (read before coding)
 |   |-- 00-global-architect.md         <- Clean architecture, modularity
 |   |-- 10-backend-fastapi.md          <- FastAPI patterns, async, services
 |   |-- 20-frontend-nextjs.md          <- Next.js App Router, components
@@ -433,7 +484,7 @@ Governance, rules, specifications, and architectural decisions for the entire pr
 |   |-- 99-response-style.md           <- Minimal changes, production code only
 |   |-- ai-guardrails.md               <- Input/output AI safety pipeline (14 rules)
 |   |-- ai-safety.md                   <- Faithfulness gate, prompt safety
-|   |-- coding-standards.md            <- Full enforcement detail (all 17 rules)
+|   |-- coding-standards.md            <- Full enforcement detail (all 18 rules)
 |   |-- deployment-policies.md         <- Deployment approval, rollback control
 |   |-- evaluator-standards.md         <- Unified Score, quality gates
 |   |-- graph-state-governance.md      <- GraphState ownership, field isolation
@@ -446,7 +497,7 @@ Governance, rules, specifications, and architectural decisions for the entire pr
 |   |-- api-design.md                  <- All 14 REST endpoints, request/response
 |   |-- deployment.md                  <- ECS Blue/Green process, rollback triggers
 |   |-- integrations.md                <- SendGrid, WhatsApp, MLflow setup
-|   |-- autorag-client.md              <- Frontend app component map
+|   |-- frontend.md                    <- Frontend app component map
 |   |
 |   `-- agents/                        <- 9-agent interface contracts (one file per agent)
 |       |-- 01-ingestion.md
@@ -502,7 +553,7 @@ Governance, rules, specifications, and architectural decisions for the entire pr
 |
 `-- memory/                            <- Team memory + institutional knowledge
     |-- MEMORY.md                      <- Index of all memory files
-    |-- active_contributors.md         <- 29 contributors, roles, team assignments
+    |-- active_contributors.md         <- 24 contributors, roles, team assignments
     |-- teams_and_members.md           <- All 10 teams with members
     |-- team_allocations.md            <- Current assignments + Sprint schedule
     |-- v3-stack-migration.md          <- v2.4->v3.0 migration summary
@@ -514,7 +565,7 @@ Governance, rules, specifications, and architectural decisions for the entire pr
 
 | Role | Start With | Purpose |
 |------|-----------|---------|
-| **All Engineers** | CLAUDE.md (Section 3) | Understand the 17 coding rules |
+| **All Engineers** | CLAUDE.md (Section 3) | Understand the 18 coding rules |
 | **AI Coding Agents** | CLAUDE.md (Section 6) | AI operational instructions |
 | **Team Leads** | PLAN.md + TASK_TRACKER.md | Roadmap + assignments |
 | **New Joiners** | memory/active_contributors.md | Who does what |
@@ -532,8 +583,7 @@ project-guides/
 |-- README.md                          <- Navigation index for project guides
 |-- PROJECT_TREE.md                    <- THIS FILE (complete folder reference)
 |-- ONBOARDING.md                      <- New team member setup (Day 1-3)
-|-- Git_Branching_Strategy_and_Team_Workflow_Guide.md  <- Git commands, branching, PR process
-`-- AutoRAG_Complete_Infrastructure_Setup_Guide.md     <- Full infra + CI/CD + agents (25 sections)
+`-- Git_Branching_Strategy_and_Team_Workflow_Guide.md  <- Git commands, branching, PR process
 
 architecture/
 |
@@ -727,8 +777,8 @@ vscode-extension/                     <- VS Code IDE extension (TypeScript)
 |--------|-------|
 | **LangGraph agents** | 9 (ingestion -> deployment) |
 | **API endpoints** | 14 (core REST) |
-| **Coding rules** | 17 (numbered 00-99) |
-| **Team members** | 29 (across 10 teams) |
+| **Coding rules** | 18 (numbered 00-99) |
+| **Team members** | 28 (across 10 teams) |
 | **Architectural Decision Records** | 5 |
 | **CI/CD stages** | 8 (lint -> production) |
 | **Terraform modules** | 6 (VPC, ECS, ECR, ALB, IAM, legacy stubs) |
@@ -747,4 +797,4 @@ vscode-extension/                     <- VS Code IDE extension (TypeScript)
 ---
 
 *This project tree is maintained as the Single Source of Truth for repository structure.*
-*Last updated: 05-Jun-2026 | Version: v3.0*
+*Last updated: 19-Jun-2026 | Version: v3.0*

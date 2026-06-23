@@ -5,10 +5,11 @@
   2. AuditLogRepository has no update/delete methods
   3. DB-level trigger (migration 0004) raises EXCEPTION on UPDATE/DELETE
 
-Approved event_types (exactly 11 — do not add without architect approval):
+Approved event_types (12 — do not add without architect approval):
   pipeline_created, pipeline_updated, ingest_started, ingest_completed,
   eval_started, eval_completed, deploy_started, deploy_completed,
-  rollback_triggered, hitl_approved, hitl_rejected
+  rollback_triggered, hitl_approved, hitl_rejected,
+  cost_limit_exceeded
 """
 from __future__ import annotations
 
@@ -21,7 +22,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, uuid7
 
-# Frozen set — only these 11 values are valid
+# 12 approved event types — do not add without architect approval.
 APPROVED_EVENT_TYPES: frozenset[str] = frozenset({
     "pipeline_created",
     "pipeline_updated",
@@ -34,6 +35,7 @@ APPROVED_EVENT_TYPES: frozenset[str] = frozenset({
     "rollback_triggered",
     "hitl_approved",
     "hitl_rejected",
+    "cost_limit_exceeded",  # Rule 86 — CostGuardrail budget breach
 })
 
 
@@ -48,7 +50,7 @@ class AuditLog(Base):
             "event_type IN ("
             "'pipeline_created','pipeline_updated','ingest_started','ingest_completed',"
             "'eval_started','eval_completed','deploy_started','deploy_completed',"
-            "'rollback_triggered','hitl_approved','hitl_rejected'"
+            "'rollback_triggered','hitl_approved','hitl_rejected','cost_limit_exceeded'"
             ")",
             name="ck_audit_log_event_type",
         ),

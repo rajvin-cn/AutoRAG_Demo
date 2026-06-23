@@ -1,6 +1,6 @@
 # Agent 4: Context Compressor
 
-**Status**: Spec | **Phase**: P4-5, P6 | **Team**: Team 8
+**Status**: Spec | **Phase**: D-14, D-7 | **Team**: Team 8
 
 ---
 
@@ -85,3 +85,7 @@ Cohere fallback to BGE-Reranker is an explicit conditional graph edge. If both a
 - BGE-Reranker (local fallback — must be available in ECS container)
 - Retrieval output from hybrid search (Dense + BM25 fusion)
 - `token_budget` is set per LLM provider — Gemini Flash 3.5, KiMi K2.6, and Gemini 3.5 have different context windows
+
+## Rule 86 — Cost & Latency
+
+Before passing `compressed_context` into the generation step, call `TokenGuardrail.check(token_count=tokens_used, budget_type=TokenBudgetType.CONTEXT, x_trace_id=state["x_trace_id"])`. The `token_budget` input field must never exceed `MAX_CONTEXT_TOKENS` from environment variables — `TokenGuardrail.check_expansion_safe()` guards this. Cost for the downstream LLM generation call is tracked by `LLMService`, not by this node.

@@ -1,6 +1,6 @@
 # AutoRAG TASK_TRACKER.md -- Unified Execution Board
 
-**Version**: v1.0 | **Status**: Phase D ACTIVE | **Updated**: 09-Jun-2026 (IST)
+**Version**: v1.1 | **Status**: Phase D ACTIVE | **Updated**: 20-Jun-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Authority**: Single source of truth for all task tracking (consolidated from TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md)
 
@@ -30,9 +30,9 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **A** | Architecture & Design | A-1 to A-6 | DONE |
 | **B** | Foundation & Governance | B-1 to B-7 | DONE |
 | **C** | Platform Setup & Team Readiness | C-1 to C-9 | 100% COMPLETE (C-8, C-9a, C-9b, D-2, C-Final all DONE) |
-| **D** | Core Implementation | D-1 to D-18 | After Phase C gates clear |
+| **D** | Core Implementation | D-1 to D-29 | After Phase C gates clear |
 | **E** | Integration & Testing | E-1 to E-6+ | After Phase D complete |
-| **F** | Production Readiness & Launch | F-1 to F-8+ | After Phase E complete |
+| **F** | Production Readiness & Launch | F-1 to F-9 (+ F-10 Backlog) | After Phase E complete |
 
 ### Sprint Schedule (5 Sprints across Phases D–F)
 
@@ -42,7 +42,8 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **Sprint 2** | D | D-8 to D-12 | Vector DB, chunking adapters, embeddings |
 | **Sprint 3** | D | D-13 to D-18 | Hybrid search + reranking + evaluation stack + deploy gate |
 | **Sprint 4** | E | E-1 to E-6 | Closed-loop agents + Frontend + Integrations |
-| **Sprint 5** | F | F-1 to F-8 | Production hardening + Blue-Green + Launch |
+| **Sprint 5** | F | F-1 to F-9 | Production hardening + Blue-Green + Launch |
+| **Backlog** | F | F-10 | VS Code Extension (after platform stable) |
 
 **Sprint 1 starts after**: C-8 ✅, C-9 ✅, D-2 ✅ — all gates clear
 
@@ -50,7 +51,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | Blocker | Task | Reason | Unblocks |
 |---------|------|--------|----------|
 | **D-2** | Alembic migrations | All schema DDL depends on this | D-3, D-4, D-5, D-6 |
-| **D-7** | LangGraph GraphState | All agent nodes depend on this | D-8, D-9, E-1, E-2 |
+| **D-7** | LangGraph GraphState | All agent nodes depend on this | D-8, D-9, E-1, E-2, E-15 |
 | **D-15** | Unified Score gate | Evaluation and deployment depend | D-16, D-17, D-18 |
 
 ### Old -> New ID Mapping (Reference)
@@ -82,9 +83,9 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **A** | Architecture & Design | DONE | 100% | -- |
 | **B** | Foundation & Governance | DONE | 100% | -- |
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
-| **D** | Core Implementation | IN PROGRESS | 6% (1/18 done) | D-1 critical path — starts now |
-| **E** | Integration & Testing | QUEUED | 0% (0/8 done) | Awaits Phase D completion |
-| **F** | Production Readiness & Launch | NOT STARTED | 0% (0/9 done) | Awaits Phase E completion |
+| **D** | Core Implementation | IN PROGRESS | 31% (9/29 done) | D-7 AT RISK — blocks all agents |
+| **E** | Integration & Testing | PARTIALLY STARTED | 12% (2/17 done) | E-15 ✅ DONE, E-4 ✅ DONE (merged PR #7); awaits D-7 for remaining agents |
+| **F** | Production Readiness & Launch | PARTIALLY STARTED | 15% (2/13 done) | F-11 ✅ DONE, F-13 ✅ DONE, F-12 ⏸ Arch Review |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
 
@@ -94,18 +95,18 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Team No | Team Lead | Members | Tech Stack | Tasks |
 |---------|-----------|---------|-----------|-------|
-| **1** | Ashish Singh | Ashish Singh, Mandeep Sharma, Ganesh Sahu | AWS, Terraform, Docker, ECS Fargate, PostgreSQL, Redis, Prometheus, Grafana | B-3, B-7, C-1, C-2, C-3, C-4, C-5, D-2, F-1, F-2, F-3, F-4, F-6, F-9 |
+| **1** | Ashish Singh | Ashish Singh, Mandeep Sharma, Ganesh Sahu | AWS, Terraform, Docker, ECS Fargate, PostgreSQL, Redis, Prometheus, Grafana | B-3, B-7, C-1, C-2, C-3, C-4, C-5, D-2, F-1, F-2, F-3, F-4, F-6, F-9, F-11 ✅, F-13 ✅ |
 | **2** | Mrityunjay | Mrityunjay, Dorababu, Mandar Aarondekar | Python, RAGAS, Gemini API, LLM APIs, Langsmith | D-15, D-16, D-17, D-18 |
-| **3** | Vansh | Vansh, Pradeep Kumar, Kaushlendra Kumar Gupta | Python, FastAPI, LangChain, LangGraph, MLflow, GitHub Actions | C-9b, E-2, E-3, E-7 |
+| **3** | Vansh | Vansh, Pradeep Kumar, Kaushlendra Kumar Gupta | Python, FastAPI, LangChain, LangGraph, MLflow, GitHub Actions | C-9b, E-2, E-3, E-7, E-15 ✅, E-16, E-17 |
 | **4** | Vanishree | Vanishree, Rajesh S | Python, LangGraph, PostgreSQL, Redis, Langsmith | D-7, D-8, D-9, E-1, E-2 |
-| **5** | Vikash Kumar | Vikash Kumar, Vishal Prasad, Ramgopal Gupta | Python, FastAPI, Supabase PostgreSQL, Supabase Storage, Gemini Embeddings | D-3, D-5, D-12 |
+| **5** | Vishal Prasad | Vishal Prasad, Ramgopal Gupta | Python, FastAPI, Supabase PostgreSQL, Supabase Storage, Gemini Embeddings | D-3, D-5, D-12, F-12 ⏸ |
 | **6** | Sohail Sheikh | Sohail Sheikh, Raj K, Mayuesh | Python, Supabase Vector, pgvector, Cohere Rerank, BM25 | D-10, D-11, D-13, D-14, E-8 |
-| **7** | Santosh V | Santosh V, Santosh Kumar Biswal, Abhinit Binod | Python, Unstructured.io, Docling, LangChain, PII Masking | D-5, D-6 |
+| **7** | Santosh Kumar Biswal | Santosh Kumar Biswal, Santosh Kumar Biswal, Abhinit Binod | Python, Unstructured.io, Docling, LangChain, PII Masking | D-5, D-6 |
 | **8** | Gopinadh Bapatla | Gopinadh Bapatla, Adithya Boyapati | Python, Cohere Rerank, BGE Reranker, LangGraph, Supabase Vector | D-11, D-14 |
-| **9** | Saurabh Kumar | Saurabh Kumar, Manju Yadav | Next.js 14, TypeScript, React, Tailwind CSS, Shadcn/UI | E-4, E-5, E-6 |
+| **9** | Saurabh Kumar | Saurabh Kumar, Manju Yadav | Next.js 16, TypeScript, React, Tailwind CSS, Shadcn/UI, VS Code Extension API | E-4, E-5, E-6, F-7, D-21, D-22, F-10 (backlog) |
 | **10** | Mahesh Kumar | Mahesh Kumar, Bhavesh Patel | Python, FastAPI, PostgreSQL, Redis, GitHub Actions, Supabase | D-1, D-4, D-18, C-6, C-9a |
 
-**Summary**: 10 Teams | 28 Members | 61 Tasks (Phases A-F) | Sprint 1 Kickoff: pending C-8
+**Summary**: 10 Teams | 28 Members | 84 Tasks (Phases A-F, incl. Rule 86 E-15/E-16/E-17/F-11/F-12/F-13) | Sprint 1 ACTIVE
 
 ---
 
@@ -113,12 +114,12 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| A-1 | Architecture v1.0 finalization | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/arch-v1 | -- | -- |
-| A-2 | PLAN.md 6-phase roadmap | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/plan-roadmap | -- | A-1 |
-| A-3 | CLAUDE.md master contract | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/claude-master | -- | A-1 |
-| A-4 | Frozen contracts (DB, API, GraphState) | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/contracts-frozen | -- | A-1 |
-| A-5 | ADRs (5 decision records) | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/adr-stack | -- | A-1 |
-| A-6 | 17 Coding rules + rule enforcement | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/rules-17-standards | -- | A-1 |
+| A-1 | Architecture v1.0 finalization | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/A-1-arch-v1 | -- | -- |
+| A-2 | PLAN.md 6-phase roadmap | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/A-2-plan-roadmap | -- | A-1 |
+| A-3 | CLAUDE.md master contract | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/A-3-claude-master | -- | A-1 |
+| A-4 | Frozen contracts (DB, API, GraphState) | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/A-4-contracts-frozen | -- | A-1 |
+| A-5 | ADRs (5 decision records) | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/A-5-adr-stack | -- | A-1 |
+| A-6 | 18 Coding rules + rule enforcement (incl. Rule 86 — Cost & Latency) | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/A-6-rules-17-standards | -- | A-1 |
 
 ---
 
@@ -126,13 +127,13 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| B-1 | Monorepo directories scaffold | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/monorepo-root | -- | A-1 |
-| B-2 | npm workspaces + Turborepo | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/workspace-turborepo | -- | B-1 |
-| B-3 | Docker Compose (7-service local stack) | Team 1 | Ashish Singh | -- | DONE | feature/docker-compose-local | -- | B-1 |
-| B-4 | Dev setup scripts + `.env.example` | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/dev-setup-scripts | -- | B-1 |
-| B-5 | Ruff + mypy + Prettier + pre-commit | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/editor-lint-baseline | -- | B-1 |
-| B-6 | README quickstart | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/readme-quickstart | -- | B-1 |
-| B-7 | Terraform modules layout + S3 remote state | Team 1 | Ashish Singh | -- | DONE | feature/infra-terraform-bootstrap | -- | B-1 |
+| B-1 | Monorepo directories scaffold | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/B-1-monorepo-root | -- | A-1 |
+| B-2 | npm workspaces + Turborepo | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/B-2-workspace-turborepo | -- | B-1 |
+| B-3 | Docker Compose (7-service local stack) | Team 1 | Ashish Singh | -- | DONE | feature/B-3-docker-compose-local | -- | B-1 |
+| B-4 | Dev setup scripts + `.env.example` | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/B-4-dev-setup-scripts | -- | B-1 |
+| B-5 | Ruff + mypy + Prettier + pre-commit | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/B-5-editor-lint-baseline | -- | B-1 |
+| B-6 | README quickstart | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/B-6-readme-quickstart | -- | B-1 |
+| B-7 | Terraform modules layout + S3 remote state | Team 1 | Ashish Singh | -- | DONE | feature/B-7-infra-terraform-bootstrap | -- | B-1 |
 
 ---
 
@@ -142,24 +143,24 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| C-1 | Supabase DEV project + pgvector | Team 1 | Ashish Singh | -- | DONE | feature/supabase-dev | -- | B-3 |
-| C-2 | Redis (ElastiCache or local) | Team 1 | Ashish Singh | -- | DONE | feature/redis-setup | -- | B-3 |
-| C-3 | Prometheus + Grafana observability | Team 1 | Ashish Singh | -- | DONE | feature/prometheus-grafana | -- | B-3 |
-| C-4 | GitHub Actions CI/CD pipeline (8-stage) | Team 1 | Ashish Singh | -- | DONE | feature/ci-cd-8stage | -- | B-1 |
-| C-5 | ECR + Dockerfile (backend + frontend) | Team 1 | Ashish Singh | -- | DONE | feature/ecr-dockerfiles | -- | B-1 |
+| C-1 | Supabase DEV project + pgvector | Team 1 | Ashish Singh | -- | DONE | feature/C-1-supabase-dev | -- | B-3 |
+| C-2 | Redis (ElastiCache or local) | Team 1 | Ashish Singh | -- | DONE | feature/C-2-redis-setup | -- | B-3 |
+| C-3 | Prometheus + Grafana observability | Team 1 | Ashish Singh | -- | DONE | feature/C-3-prometheus-grafana | -- | B-3 |
+| C-4 | GitHub Actions CI/CD pipeline (8-stage) | Team 1 | Ashish Singh | -- | DONE | feature/C-4-ci-cd-8stage | -- | B-1 |
+| C-5 | ECR + Dockerfile (backend + frontend) | Team 1 | Ashish Singh | -- | DONE | feature/C-5-ecr-dockerfiles | -- | B-1 |
 
 ### Phase C Section 2: Team Readiness & Blockers (BLOCKED)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies | Notes |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|-------|
-| C-6 | TASK_TRACKER.md (this file) | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/task-tracker | -- | C-1 to C-5 | Completed. Unified board active as SOT (05-Jun-2026). Consolidates TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md |
+| C-6 | TASK_TRACKER.md (this file) | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | feature/C-6-task-tracker | -- | C-1 to C-5 | Completed. Unified board active as SOT (05-Jun-2026). Consolidates TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md |
 | C-7 | Archive old tracking files | Team 10 | Mahesh Kumar, Bhavesh Patel | -- | DONE | -- | -- | C-6 | `.claude/archive/` deleted per lead instruction (05-Jun-2026) |
 | **C-Doc-Update** | **Update project_docs to v3.0 (PRD, Architecture, HLD, LLD)** | **Team 10** | **Mahesh Kumar, Bhavesh Patel** | **--** | **DONE** | **--** | **--** | **C-1 to C-5** | **All 4 docs migrated to v3.0 markdown; project_docs/README.md updated (31-May-2026)** |
 | **C-8** | **Generate API keys + populate autorag-server/.env.dev** | **Team 10** | **Mahesh/Bhavesh delegate** | **--** | **DONE** | **--** | **--** | **--** | **DONE. Unblocked C-9a, C-9b, D-2** |
 | **C-9a** | **Verify C-8 completion (API keys + DB URL)** | **Team 10** | **Bhavesh Patel** | **--** | **DONE** | **--** | **--** | **C-8** | **DONE. API keys + Supabase DB URL verified** |
 | **C-9b** | **Populate autorag-client/.env.dev (frontend)** | **Team 3** | **Vansh** | **--** | **DONE** | **--** | **--** | **C-8, C-9a** | **DONE. Supabase URL + anon key populated** |
-| **D-2** | **Alembic migrations bootstrap** | **Team 1** | **Ashish Singh** | **Sprint 1** | **DONE** | **feature/alembic-bootstrap** | **SPRINT1_STARTER_KIT_TEAM1** | **C-8, C-9a** | **DONE. Upgrade + downgrade tested. Unblocks D-3, D-4, D-5, D-6** |
-| **C-Final** | **Create Sprint 1 Starter Kits (All 10 Teams)** | **Team Leads** | **Mahesh coords** | **--** | **DONE** | **--** | **project_docs/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM*.md** | **C-9a, C-9b, D-2** | **DONE. 10 kits in sprint-1/ (09-Jun-2026). Phase C = 100%** |
+| **D-2** | **Alembic migrations bootstrap** | **Team 1** | **Ashish Singh** | **Sprint 1** | **DONE** | **feature/D-2-alembic-bootstrap** | **project-guides/team-1/STARTER_KIT.md** | **C-8, C-9a** | **DONE. Upgrade + downgrade tested. Unblocks D-3, D-4, D-5, D-6** |
+| **C-Final** | **Create Sprint 1 Starter Kits (All 10 Teams)** | **Team Leads** | **Mahesh coords** | **--** | **DONE** | **--** | **project-guides/team-*/STARTER_KIT.md** | **C-9a, C-9b, D-2** | **DONE. 10 kits moved to project-guides/team-X/STARTER_KIT.md with sections 1–17 (18-Jun-2026). Phase C = 100%** |
 
 ---
 
@@ -177,12 +178,12 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| D-1 | FastAPI shell, health check, OpenAPI | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/fastapi-shell | SPRINT1_STARTER_KIT_TEAM10 | C-8, C-9 |
-| D-2 | Alembic migrations bootstrap | Team 1 | Ashish Singh | Sprint 1 | ✅ DONE | feature/alembic-bootstrap | SPRINT1_STARTER_KIT_TEAM1 | C-8, C-9 |
-| D-3 | Core SQL tables (pipelines, runs, evals, deploys) | Team 5 | Vikash Kumar | Sprint 1 | PENDING | feature/backend-core-schema | SPRINT1_STARTER_KIT_TEAM5 | D-2 |
-| D-4 | audit_log table (INSERT ONLY) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | PENDING | feature/immutable-audit-log | SPRINT1_STARTER_KIT_TEAM10 | D-2 |
-| D-5 | Document parser + Supabase Storage | Team 5 + Team 7 | Vikash Kumar + Santosh V | Sprint 1 | PENDING | feature/ingest-document-parser | SPRINT1_STARTER_KIT_TEAM5 | D-3 |
-| D-6 | Custom PII Detection & Masking | Team 7 | Santosh V | Sprint 1 | PENDING | feature/ingest-pii-masking | -- | D-5 |
+| D-1 | FastAPI shell, health check, OpenAPI | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/D-1-fastapi-shell | project-guides/team-1/STARTER_KIT.md0 | C-8, C-9 |
+| D-2 | Alembic migrations bootstrap | Team 1 | Ashish Singh | Sprint 1 | ✅ DONE | feature/D-2-alembic-bootstrap | project-guides/team-1/STARTER_KIT.md | C-8, C-9 |
+| D-3 | Core SQL tables (pipelines, runs, evals, deploys) | Team 5 | Vishal Prasad | Sprint 1 | PENDING | feature/D-3-backend-core-schema | project-guides/team-5/STARTER_KIT.md | D-2 |
+| D-4 | audit_log table (INSERT ONLY) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | IN PROGRESS | feature/D-4-immutable-audit-log | project-guides/team-10/STARTER_KIT.md | D-2 |
+| D-5 | Document parser + Supabase Storage | Team 5 + Team 7 | Vishal Prasad + Santosh Kumar Biswal | Sprint 1 | PENDING | feature/D-5-ingest-document-parser | project-guides/team-5/STARTER_KIT.md | D-3 |
+| D-6 | Custom PII Detection & Masking | Team 7 | Santosh Kumar Biswal | Sprint 1 | PENDING | feature/D-6-ingest-pii-masking | -- | D-5 |
 
 ---
 
@@ -190,9 +191,9 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| D-7 | LangGraph + GraphState schema | Team 4 | Vanishree | Sprint 1 | AT RISK — D-1 not yet merged; Vanishree to start design review now | feature/langgraph-runtime | SPRINT1_STARTER_KIT_TEAM4 | D-1 |
-| D-8 | PostgreSQL graph checkpointing | Team 4 | Vanishree | Sprint 2 | PENDING | feature/graph-checkpointing | -- | D-7 |
-| D-9 | Explicit retry graph edges | Team 4 | Vanishree | Sprint 2 | PENDING | feature/retry-routing | -- | D-7 |
+| D-7 | LangGraph + GraphState schema (36+ fields incl. user_id, session_id, created_at, updated_at, deployment_id) | Team 4 | Vanishree | Sprint 1 | AT RISK — D-1 ✅ DONE; Vanishree to start implementation immediately — blocks E-1/E-2/E-7/E-8/E-15 | feature/D-7-langgraph-runtime | project-guides/team-4/STARTER_KIT.md | D-1 |
+| D-8 | PostgreSQL graph checkpointing | Team 4 | Vanishree | Sprint 2 | PENDING | feature/D-8-graph-checkpointing | -- | D-7 |
+| D-9 | Explicit retry graph edges | Team 4 | Vanishree | Sprint 2 | PENDING | feature/D-9-retry-routing | -- | D-7 |
 
 ---
 
@@ -200,11 +201,11 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| D-10 | Supabase Vector client wrapper | Team 6 | Sohail Sheikh | Sprint 2 | PENDING | feature/supabase-vector-client | -- | D-1 |
-| D-11 | Chunking adapters (Semantic, Hierarchical, Late) | Team 6 + Team 8 | Sohail Sheikh + Gopinadh Bapatla | Sprint 2 | PENDING | feature/chunking-adapters | SPRINT1_STARTER_KIT_TEAM6 | D-10 |
-| D-12 | Gemini Embedding 2 batch | Team 5 | Vikash Kumar | Sprint 2 | PENDING | feature/gemini-embeddings | -- | D-10, D-6 |
-| D-13 | Dense + BM25 hybrid search | Team 6 | Sohail Sheikh | Sprint 3 | PENDING | feature/hybrid-search | -- | D-10 |
-| D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Sprint 3 | PENDING | feature/cohere-rerank | -- | D-10 |
+| D-10 | Supabase Vector client wrapper | Team 6 | Sohail Sheikh | Sprint 2 | PENDING | feature/D-10-supabase-vector-client | -- | D-1 |
+| D-11 | Chunking adapters (Semantic, Hierarchical, Late) | Team 6 + Team 8 | Sohail Sheikh + Gopinadh Bapatla | Sprint 2 | PENDING | feature/D-11-chunking-adapters | project-guides/team-6/STARTER_KIT.md | D-10 |
+| D-12 | Gemini Embedding 2 batch | Team 5 | Vishal Prasad | Sprint 2 | PENDING | feature/D-12-gemini-embeddings | -- | D-10, D-6 |
+| D-13 | Dense + BM25 hybrid search | Team 6 | Sohail Sheikh | Sprint 3 | PENDING | feature/D-13-hybrid-search | -- | D-10 |
+| D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Sprint 3 | PENDING | feature/D-14-cohere-rerank | -- | D-10 |
 
 ---
 
@@ -212,10 +213,28 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| D-15 | Unified Score formula | Team 2 | Mrityunjay | Sprint 3 | PENDING | feature/unified-score | -- | D-1 through D-14 |
-| D-16 | RAGAS metrics (Faithfulness, Precision, Recall) | Team 2 | Mrityunjay | Sprint 3 | PENDING | feature/ragas-metrics | -- | D-1 through D-14 |
-| D-17 | Adversarial Q&A suite (10 questions) | Team 2 | Mrityunjay | Sprint 3 | PENDING | feature/adversarial-tests | -- | D-15 |
-| D-18 | Deploy eligibility gate (Unified Score >= 0.85) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 3 | PENDING | feature/deploy-gate | -- | D-15, D-16, D-17 |
+| D-15 | Unified Score formula | Team 2 | Mrityunjay | Sprint 3 | PENDING | feature/D-15-unified-score | -- | D-1 through D-14 |
+| D-16 | RAGAS metrics (Faithfulness, Precision, Recall, MRR, nDCG, Recall@5, Recall@10, Search Latency) | Team 2 | Mrityunjay | Sprint 3 | PENDING | feature/D-16-ragas-metrics | -- | D-1 through D-14 |
+| D-17 | Adversarial Q&A suite (10 questions) | Team 2 | Mrityunjay | Sprint 3 | PENDING | feature/D-17-adversarial-tests | -- | D-15 |
+| D-18 | Deploy eligibility gate (Unified Score >= 0.85) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 3 | PENDING | feature/D-18-deploy-gate | -- | D-15, D-16, D-17 |
+
+---
+
+### Phase D.1.5 -- Audit Sweep Fixes (Team 10 — 18-Jun-2026)
+
+| Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
+|---------|------|------|------|--------|--------|--------|-------------|--------------|
+| D-19 | Fix audit_log CheckConstraint — add cost_limit_exceeded event type (Rule 86) | Team 5 | Vishal Prasad | Sprint 1 | ✅ DONE | feature/D-19-audit-log-fix-cost-limit-event | project-guides/team-5/STARTER_KIT.md | D-4 |
+| D-20 | Remove hardcoded secrets from config.py (JWT default, DB URL, Docker creds) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/D-20-config-remove-hardcoded-secrets | project-guides/team-10/STARTER_KIT.md | D-1 |
+| D-21 | Fix wrong /settings docstrings in pipelines, experiments, audit-log page files | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/D-21-frontend-fix-page-docstrings | project-guides/team-10/STARTER_KIT.md | E-4 |
+| D-22 | Type unknown params + implement X-Trace-ID header injection in api-client.ts | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/D-22-api-client-types-trace-id | project-guides/team-10/STARTER_KIT.md | E-4 |
+| D-23 | Fix Terraform module variable naming mismatch (env→environment, api_image→backend_image_url) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/D-23-terraform-fix-variable-naming | project-guides/team-10/STARTER_KIT.md | -- |
+| D-24 | Implement ECS Fargate task definitions + Blue/Green CodeDeploy + CloudWatch rollback alarms | Team 10 | Mahesh Kumar | Sprint 1 | 🔴 AT RISK | feature/D-24-ecs-fargate-task-definitions | project-guides/team-10/STARTER_KIT.md | D-23 |
+| D-25 | Add S3 state bucket versioning, AES256 encryption, block-public-access | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/D-25-terraform-s3-state-security | project-guides/team-10/STARTER_KIT.md | D-23 |
+| D-26 | Attach IAM policies to ECS task execution role (ECR pull + Secrets Manager + CloudWatch Logs) | Team 1 | Ashish Singh | Sprint 2 | PENDING | feature/D-26-terraform-iam-policies | project-guides/team-1/STARTER_KIT.md | D-23 |
+| D-27 | Add explicit security group to ALB module (ports 80/443) | Team 1 | Ashish Singh | Sprint 2 | PENDING | feature/D-27-terraform-alb-security-group | project-guides/team-1/STARTER_KIT.md | D-23 |
+| D-28 | Fix VPC default availability zones from us-east-1 to ap-south-1 | Team 1 | Ashish Singh | Sprint 2 | PENDING | feature/D-28-terraform-vpc-az-defaults | project-guides/team-1/STARTER_KIT.md | D-23 |
+| D-29 | Create Terraform bootstrap outputs (state_bucket_name, lock_table_name) for auto-wiring | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/D-29-terraform-bootstrap-outputs | project-guides/team-10/STARTER_KIT.md | -- |
 
 ---
 
@@ -223,11 +242,14 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| E-1 | Diagnoser (5-type failure classification) | Team 4 | Vanishree | Sprint 4 | PENDING | feature/diagnoser-agent | -- | D-7 |
-| E-2 | Improver (variant generation) | Team 4 + Team 3 | Vanishree | Sprint 4 | PENDING | feature/improver-agent | -- | D-7, E-1 |
-| E-3 | MLflow experiment logging | Team 3 | Vansh | Sprint 4 | PENDING | feature/mlflow-telemetry | -- | E-1 |
-| E-7 | Query Rewriter agent (LLM-based query reformulation) | Team 3 | Vansh | Sprint 4 | PENDING | feature/query-rewriter-agent | -- | D-7 |
-| E-8 | Context Compressor agent (token-budget context reduction) | Team 6 | Sohail Sheikh | Sprint 4 | PENDING | feature/compressor-agent | -- | D-7, D-10 |
+| E-1 | Diagnoser (5-type failure classification) | Team 4 | Vanishree | Sprint 4 | PENDING | feature/E-1-diagnoser-agent | -- | D-7 |
+| E-2 | Improver (variant generation) | Team 4 + Team 3 | Vanishree | Sprint 4 | PENDING | feature/E-2-improver-agent | -- | D-7, E-1 |
+| E-3 | MLflow experiment logging | Team 3 | Vansh | Sprint 4 | PENDING | feature/E-3-mlflow-telemetry | -- | E-1 |
+| E-7 | Query Rewriter agent (LLM-based query reformulation) | Team 3 | Vansh | Sprint 4 | PENDING | feature/E-7-query-rewriter-agent | -- | D-7 |
+| E-8 | Context Compressor agent (token-budget context reduction) | Team 6 | Sohail Sheikh | Sprint 4 | PENDING | feature/E-8-compressor-agent | -- | D-7, D-10 |
+| E-15 | LLM Service wrapper — LLMResponse dataclass, cost calc from model_pricing.yaml, Gemini→KiMi→Gemini failover chain | Team 3 | Vansh | Sprint 4 | ✅ DONE | feature/E-15-llm-service-cost-tracking | project-guides/team-3/STARTER_KIT.md | D-7 |
+| E-16 | CostGuardrail service — wire into Improver node call site (guardrail code already complete) | Team 3 | Vansh | Sprint 4 | PENDING | feature/E-16-cost-guardrail | project-guides/team-3/STARTER_KIT.md | E-15, D-19 |
+| E-17 | TokenGuardrail service — wire into Compressor node call site (guardrail code already complete) | Team 3 | Vansh | Sprint 4 | PENDING | feature/E-17-token-guardrail | project-guides/team-3/STARTER_KIT.md | E-15 |
 
 ---
 
@@ -235,9 +257,17 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| E-4 | Next.js dashboard (pipelines, metrics, HITL) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/nextjs-dashboard | -- | D-1, D-15 |
-| E-5 | Configurator wizard (6-step UI) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/configurator-wizard | -- | D-1 |
-| E-6 | Real-time agent progress charts | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/realtime-charts | -- | E-4 |
+| E-4 | Next.js dashboard (pipelines, metrics, HITL) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-4-nextjs-dashboard | -- | D-1, D-15 |
+| E-5 | Configurator wizard (6-step UI) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-5-configurator-wizard | -- | D-1 |
+| E-6 | Real-time agent progress charts | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-6-realtime-charts | -- | E-4 |
+| E-9 | Authentication UI (Login, Signup, Forgot Password — email/password only) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-9-auth-ui | -- | D-1 |
+| E-10 | Retrieval page UI (query → rewrite → chunks display + scores) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-10-retrieval-ui | -- | E-4, D-13 |
+| E-11 | Evaluation page UI (Unified Score gauge, RAGAS metrics, hallucination score) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-11-evaluation-ui | -- | E-4, D-15, D-16 |
+| E-12 | Deployment page UI (Blue/Green traffic split, Promote/Rollback buttons) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-12-deployment-ui | -- | E-4, D-18 |
+| E-13 | Audit Logs UI (table + filters + CSV export + pagination) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-13-audit-logs-ui | -- | E-4, D-4 |
+| E-14 | Settings UI (Profile, Org, Theme, Notifications, API Keys, Members) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-14-settings-ui | -- | E-4, D-1 |
+
+> **Backlog (post-launch):** Social Login (OAuth — Google/Microsoft/GitHub), Billing page, VS Code Extension (F-10)
 
 ---
 
@@ -245,15 +275,19 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| F-1 | Blue-Green ECS Fargate deploy | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/blue-green-deploy | -- | E-1 to E-6 |
-| F-2 | Auto-rollback canary (error > 1%, p95 > 3s) | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/auto-rollback | -- | F-1 |
-| F-3 | Prometheus + Grafana dashboards | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/observability | -- | D-1 |
-| F-4 | Load testing + performance validation | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/load-testing | -- | F-1 |
-| F-5 | Security hardening + gitleaks + bandit | Team 8 | Gopinadh Bapatla | Sprint 5 | PENDING | feature/security-hardening | -- | E-6 |
-| F-6 | Terraform infra finalization (ECS, ALB, WAF) | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/terraform-prod | -- | F-1 |
-| F-7 | End-to-end smoke test (all 14 endpoints) | Team 9 | Saurabh Kumar | Sprint 5 | PENDING | feature/e2e-smoke | -- | F-1, E-6 |
-| F-8 | Production launch + post-launch monitoring | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 5 | PENDING | feature/prod-launch | -- | F-1 to F-7 |
-| F-9 | Observer agent (latency, cost, quality monitoring loop) | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/observer-agent | -- | E-1, F-3 |
+| F-1 | Blue-Green ECS Fargate deploy | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/F-1-blue-green-deploy | -- | E-1 to E-6 |
+| F-2 | Auto-rollback canary (error > 1%, p95 > 3s) | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/F-2-auto-rollback | -- | F-1 |
+| F-3 | Prometheus + Grafana dashboards | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/F-3-observability | -- | D-1 |
+| F-4 | Load testing + performance validation | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/F-4-load-testing | -- | F-1 |
+| F-5 | Security hardening + gitleaks + bandit | Team 8 | Gopinadh Bapatla | Sprint 5 | PENDING | feature/F-5-security-hardening | -- | E-6 |
+| F-6 | Terraform infra finalization (ECS, ALB, WAF) | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/F-6-terraform-prod | -- | F-1 |
+| F-7 | End-to-end smoke test (all 14 endpoints) | Team 9 | Saurabh Kumar | Sprint 5 | PENDING | feature/F-7-e2e-smoke | -- | F-1, E-6 |
+| F-8 | Production launch + post-launch monitoring | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 5 | PENDING | feature/F-8-prod-launch | -- | F-1 to F-7 |
+| F-9 | Observer agent (latency, cost, quality monitoring loop) | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/F-9-observer-agent | -- | E-1, F-3 |
+| F-10 | VS Code Extension — full IDE client implementation | Team 9 | Saurabh Kumar | Backlog | BACKLOG | feature/F-10-vscode-extension | -- | F-7, F-8 |
+| F-11 | Prometheus metric definitions — 11 metrics in app/metrics.py incl. autorag_cost_per_query_usd Gauge (Rule 86) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-11-prometheus-metrics | project-guides/team-1/STARTER_KIT.md | E-15, F-3 |
+| F-12 | agent_metrics Alembic migration — stub in migrations/versions/0006_add_agent_metrics.py — ⚠️ DO NOT apply until Architecture Review | Team 5 | Vishal Prasad | Sprint 5 | ⏸ PENDING ARCH REVIEW | feature/F-12-agent-metrics-migration | project-guides/team-5/STARTER_KIT.md | D-2 |
+| F-13 | Cost/latency alert rules — 10 alerts in observability/alerts/autorag-alerts.yml (AgentCostSpike, AgentLatencyBreach, TokenExplosion) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-13-cost-latency-alerts | project-guides/team-1/STARTER_KIT.md | F-11, F-3 |
 
 ---
 
@@ -266,22 +300,24 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 | **C-8 (API Keys)** | C-9, D-1, D-2, all Sprint 1 | 12+ tasks |
 | **C-9 (Frontend .env)** | D-1, D-2, Phase D entry | 10+ tasks |
 | **D-2 (Alembic)** | D-3, D-4, D-5, D-6 | 4 tasks (core schemas) |
-| **D-7 (GraphState)** | D-8, D-9, E-1, E-2 | 4 tasks (all agents) |
+| **D-7 (GraphState)** | D-8, D-9, E-1, E-2, E-15 | 5 tasks (all agents + LLM service) |
 | **D-15 (Unified Score)** | D-16, D-17, D-18 | 3 tasks (deployment gate) |
 
 ---
 
-## Next Actions (as of 09-Jun-2026)
+## Next Actions (as of 21-Jun-2026)
 
-**Sprint 1 Gate Status**: ✅ ALL CLEAR — Phase D ACTIVE
+**Sprint 1 Gate Status**: ✅ ACTIVE — D-1 ✅ D-2 ✅ D-19–D-23 ✅ D-25 ✅ D-29 ✅ E-4 ✅
 
-| Step | Task | Owner | Status |
-|------|------|-------|--------|
-| 1 | D-1: FastAPI shell, health check, OpenAPI scaffold | Team 10 (Mahesh / Bhavesh) | ⚡ START NOW — critical path |
-| 2 | D-7: LangGraph + GraphState schema | Team 4 (Vanishree) | ⚡ Start after D-1 — blocks all agents |
-| 3 | D-3: Core SQLAlchemy models | Team 5 (Vikash Kumar) | Pending D-2 ✅ |
-| 4 | D-5: Document parser + Supabase Storage | Teams 5 + 7 | Pending D-3 |
-| 5 | D-10: Supabase Vector client wrapper | Team 6 (Sohail Sheikh) | Pending D-1 |
+| Priority | Task | Owner | Status | Urgency |
+|----------|------|-------|--------|---------|
+| 🔴 1 | **D-7**: LangGraph + GraphState schema | Team 4 (Vanishree) | AT RISK | CRITICAL — blocks E-1/E-2/E-7/E-8/E-15 |
+| 🔴 2 | **D-24**: ECS Fargate task definitions + Blue/Green | Team 10 (Mahesh Kumar) | AT RISK | CRITICAL — blocks Phase F |
+| 🟡 3 | **D-4**: audit_log table (INSERT ONLY) | Team 10 (Mahesh/Bhavesh) | IN PROGRESS | Finish this sprint |
+| 🟡 4 | **D-3**: Core SQL tables (pipelines, runs, evals) | Team 5 (Vishal Prasad) | PENDING | Unblocks D-5, D-12 |
+| 🟡 5 | **D-26/D-27/D-28**: Terraform IAM + ALB + VPC fixes | Team 1 (Ashish Singh) | PENDING | Unblocks Phase F |
+| ⬜ 6 | **D-10**: Supabase Vector client wrapper | Team 6 (Sohail Sheikh) | PENDING | Unblocks D-11, D-13, D-14 |
+| ⬜ 7 | **E-5**: Configurator wizard (6-step UI) | Team 9 (Saurabh Kumar) | PENDING | Next after CI green — unblocks E-6 |
 
 ---
 
@@ -305,11 +341,11 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ## References
 
-- **Detailed acceptance criteria**: See Starter Kit column (e.g., SPRINT1_STARTER_KIT_TEAM1.md)
+- **Detailed acceptance criteria**: See Starter Kit column (e.g., project-guides/team-1/STARTER_KIT.md.md)
 - **Phase strategy**: [PLAN.md](PLAN.md)
 - **Engineering rules**: [CLAUDE.md](CLAUDE.md)
 - **Institutional memory**: [MEMORY.md](MEMORY.md)
 
 ---
 
-**Last Updated**: 09-Jun-2026 (IST) | **Next Review**: After D-1 (FastAPI shell) merges to `development`
+**Last Updated**: 18-Jun-2026 (IST) | **Next Review**: After D-4 (audit_log) + D-7 (LangGraph) merge to `development`

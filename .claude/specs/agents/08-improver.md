@@ -1,6 +1,6 @@
 # Agent 8: Improver
 
-**Status**: Spec | **Phase**: P8-2 | **Team**: Team 4 + Team 3
+**Status**: Spec | **Phase**: E-2 | **Team**: Team 4 + Team 3
 
 ---
 
@@ -97,10 +97,47 @@ class PipelineVariant(BaseModel):
 
 ---
 
+## Cost & Token Enforcement (Rule 86 — Mandatory)
+
+Before generating any variant, Improver MUST call both guardrails:
+
+```python
+from app.services.cost_guardrail import CostGuardrail, CostBudget
+from app.services.token_guardrail import TokenGuardrail
+
+async def improver_node(state: GraphState) -> GraphState:
+    cost_guard  = CostGuardrail()
+    token_guard = TokenGuardrail()
+
+    projected_cost = estimate_variant_cost(state["variant_config"])
+    cost_guard.check(projected_cost, settings.max_pipeline_build_usd, "improver-variant")
+
+    projected_tokens = estimate_variant_tokens(state["variant_config"])
+    token_guard.check(projected_tokens, "context_tokens", "improver-context-expansion")
+    ...
+```
+
+**HITL escalation required when:**
+- Projected monthly cost increase > 20% (`MAX_MONTHLY_COST_INCREASE_PCT` env var)
+- Pipeline build cost > `MAX_PIPELINE_BUILD_USD` env var
+
+**Improver MUST NOT:**
+- Auto-upgrade to a more expensive LLM provider model
+- Increase `max_prompt_tokens` beyond the limit in `config/token_budgets.yaml`
+- Bypass `CostGuardrail.check()` for any variant — no exceptions
+
+All cost limit violations that reach the guardrail are automatically written to `audit_log` (`cost_limit_exceeded` event) by `CostGuardrail`.
+
+---
+
 ## Dependencies
 
 - Diagnoser output (`failure_type`, `current_config`)
 - Evaluator agent (scores each generated variant)
 - MLflow tracking server (logs all variants)
-- Claude API (LLM-assisted variant suggestion — primary)
+- `app/services/cost_guardrail.py` — `CostGuardrail` (Rule 86 — mandatory)
+- `app/services/token_guardrail.py` — `TokenGuardrail` (Rule 86 — mandatory)
+- `config/model_pricing.yaml` — provider pricing for cost projection
+- `config/token_budgets.yaml` — token limits for context expansion guard
+- Gemini Flash 3.5 API (LLM-assisted variant suggestion — primary)
 - Deterministic grid search fallback (rule-based — no LLM dependency)
