@@ -3,6 +3,7 @@ Jailbreak Detection — AutoRAG v3.0
 Detects attempts to bypass content policies, safety rules, or governance constraints.
 Uses heuristic patterns aligned with known jailbreak taxonomies.
 """
+
 from __future__ import annotations
 
 import logging

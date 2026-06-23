@@ -3,6 +3,7 @@
 Immutable after creation — one row per pipeline version.
 Links to the Supabase Vector table: autorag_{pipeline_id}_{version}
 """
+
 from __future__ import annotations
 
 import uuid
@@ -31,10 +32,14 @@ class PipelineVersion(Base):
 
     version_number: Mapped[int] = mapped_column(Integer, nullable=False)
     # Frozen vector table name — autorag_{pipeline_id}_{version_number}
-    vector_table_name: Mapped[str] = mapped_column(String(500), nullable=False, unique=True)
+    vector_table_name: Mapped[str] = mapped_column(
+        String(500), nullable=False, unique=True
+    )
     chunk_strategy: Mapped[str] = mapped_column(String(100), nullable=False)
     embedding_model: Mapped[str] = mapped_column(String(255), nullable=False)
-    config_snapshot: Mapped[str | None] = mapped_column(Text, nullable=True)  # YAML snapshot at creation
+    config_snapshot: Mapped[str | None] = mapped_column(
+        Text, nullable=True
+    )  # YAML snapshot at creation
 
     # Timestamps — immutable after insert (no updated_at)
     created_at: Mapped[datetime] = mapped_column(

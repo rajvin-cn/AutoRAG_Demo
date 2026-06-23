@@ -17,6 +17,7 @@ and CONCURRENTLY cannot run inside a transaction block. If this migration is
 applied to a live production table with millions of rows, run index creation
 manually with CONCURRENTLY and mark the migration as already applied.
 """
+
 from __future__ import annotations
 
 from alembic import op
@@ -57,14 +58,26 @@ def upgrade() -> None:
     )
 
     # ── pipeline_versions ────────────────────────────────────────────────────
-    op.create_index("ix_pipeline_versions_pipeline_id", "pipeline_versions", ["pipeline_id"])
-    op.create_index("ix_pipeline_versions_organization_id", "pipeline_versions", ["organization_id"])
-    op.create_index("ix_pipeline_versions_created_at", "pipeline_versions", ["created_at"])
+    op.create_index(
+        "ix_pipeline_versions_pipeline_id", "pipeline_versions", ["pipeline_id"]
+    )
+    op.create_index(
+        "ix_pipeline_versions_organization_id", "pipeline_versions", ["organization_id"]
+    )
+    op.create_index(
+        "ix_pipeline_versions_created_at", "pipeline_versions", ["created_at"]
+    )
 
     # ── evaluation_runs ──────────────────────────────────────────────────────
-    op.create_index("ix_evaluation_runs_pipeline_id", "evaluation_runs", ["pipeline_id"])
-    op.create_index("ix_evaluation_runs_organization_id", "evaluation_runs", ["organization_id"])
-    op.create_index("ix_evaluation_runs_run_id", "evaluation_runs", ["run_id"], unique=True)
+    op.create_index(
+        "ix_evaluation_runs_pipeline_id", "evaluation_runs", ["pipeline_id"]
+    )
+    op.create_index(
+        "ix_evaluation_runs_organization_id", "evaluation_runs", ["organization_id"]
+    )
+    op.create_index(
+        "ix_evaluation_runs_run_id", "evaluation_runs", ["run_id"], unique=True
+    )
     op.create_index("ix_evaluation_runs_status", "evaluation_runs", ["status"])
     op.create_index("ix_evaluation_runs_created_at", "evaluation_runs", ["created_at"])
     op.create_index(
@@ -88,18 +101,44 @@ def upgrade() -> None:
     )
 
     # ── retrieval_chunks ─────────────────────────────────────────────────────
-    op.create_index("ix_retrieval_chunks_pipeline_version_id", "retrieval_chunks", ["pipeline_version_id"])
-    op.create_index("ix_retrieval_chunks_organization_id", "retrieval_chunks", ["organization_id"])
-    op.create_index("ix_retrieval_chunks_evaluation_run_id", "retrieval_chunks", ["evaluation_run_id"])
-    op.create_index("ix_retrieval_chunks_source_uri", "retrieval_chunks", ["source_uri"])
-    op.create_index("ix_retrieval_chunks_chunk_strategy", "retrieval_chunks", ["chunk_strategy"])
-    op.create_index("ix_retrieval_chunks_parent_chunk_id", "retrieval_chunks", ["parent_chunk_id"])
-    op.create_index("ix_retrieval_chunks_created_at", "retrieval_chunks", ["created_at"])
+    op.create_index(
+        "ix_retrieval_chunks_pipeline_version_id",
+        "retrieval_chunks",
+        ["pipeline_version_id"],
+    )
+    op.create_index(
+        "ix_retrieval_chunks_organization_id", "retrieval_chunks", ["organization_id"]
+    )
+    op.create_index(
+        "ix_retrieval_chunks_evaluation_run_id",
+        "retrieval_chunks",
+        ["evaluation_run_id"],
+    )
+    op.create_index(
+        "ix_retrieval_chunks_source_uri", "retrieval_chunks", ["source_uri"]
+    )
+    op.create_index(
+        "ix_retrieval_chunks_chunk_strategy", "retrieval_chunks", ["chunk_strategy"]
+    )
+    op.create_index(
+        "ix_retrieval_chunks_parent_chunk_id", "retrieval_chunks", ["parent_chunk_id"]
+    )
+    op.create_index(
+        "ix_retrieval_chunks_created_at", "retrieval_chunks", ["created_at"]
+    )
 
     # ── experiment_runs ──────────────────────────────────────────────────────
-    op.create_index("ix_experiment_runs_pipeline_id", "experiment_runs", ["pipeline_id"])
-    op.create_index("ix_experiment_runs_organization_id", "experiment_runs", ["organization_id"])
-    op.create_index("ix_experiment_runs_parent_evaluation_run_id", "experiment_runs", ["parent_evaluation_run_id"])
+    op.create_index(
+        "ix_experiment_runs_pipeline_id", "experiment_runs", ["pipeline_id"]
+    )
+    op.create_index(
+        "ix_experiment_runs_organization_id", "experiment_runs", ["organization_id"]
+    )
+    op.create_index(
+        "ix_experiment_runs_parent_evaluation_run_id",
+        "experiment_runs",
+        ["parent_evaluation_run_id"],
+    )
     op.create_index("ix_experiment_runs_status", "experiment_runs", ["status"])
     op.create_index("ix_experiment_runs_created_at", "experiment_runs", ["created_at"])
     # GIN on variant_config — enables querying by hyperparameter values
@@ -112,8 +151,12 @@ def upgrade() -> None:
 
     # ── deployments ──────────────────────────────────────────────────────────
     op.create_index("ix_deployments_pipeline_id", "deployments", ["pipeline_id"])
-    op.create_index("ix_deployments_organization_id", "deployments", ["organization_id"])
-    op.create_index("ix_deployments_evaluation_run_id", "deployments", ["evaluation_run_id"])
+    op.create_index(
+        "ix_deployments_organization_id", "deployments", ["organization_id"]
+    )
+    op.create_index(
+        "ix_deployments_evaluation_run_id", "deployments", ["evaluation_run_id"]
+    )
     op.create_index("ix_deployments_status", "deployments", ["status"])
     op.create_index("ix_deployments_created_at", "deployments", ["created_at"])
     op.create_index(
@@ -163,7 +206,9 @@ def downgrade() -> None:
     op.drop_index("ix_experiment_runs_variant_config_gin", table_name="experiment_runs")
     op.drop_index("ix_experiment_runs_created_at", table_name="experiment_runs")
     op.drop_index("ix_experiment_runs_status", table_name="experiment_runs")
-    op.drop_index("ix_experiment_runs_parent_evaluation_run_id", table_name="experiment_runs")
+    op.drop_index(
+        "ix_experiment_runs_parent_evaluation_run_id", table_name="experiment_runs"
+    )
     op.drop_index("ix_experiment_runs_organization_id", table_name="experiment_runs")
     op.drop_index("ix_experiment_runs_pipeline_id", table_name="experiment_runs")
 
@@ -172,12 +217,18 @@ def downgrade() -> None:
     op.drop_index("ix_retrieval_chunks_parent_chunk_id", table_name="retrieval_chunks")
     op.drop_index("ix_retrieval_chunks_chunk_strategy", table_name="retrieval_chunks")
     op.drop_index("ix_retrieval_chunks_source_uri", table_name="retrieval_chunks")
-    op.drop_index("ix_retrieval_chunks_evaluation_run_id", table_name="retrieval_chunks")
+    op.drop_index(
+        "ix_retrieval_chunks_evaluation_run_id", table_name="retrieval_chunks"
+    )
     op.drop_index("ix_retrieval_chunks_organization_id", table_name="retrieval_chunks")
-    op.drop_index("ix_retrieval_chunks_pipeline_version_id", table_name="retrieval_chunks")
+    op.drop_index(
+        "ix_retrieval_chunks_pipeline_version_id", table_name="retrieval_chunks"
+    )
 
     # evaluation_runs
-    op.drop_index("ix_evaluation_runs_failure_taxonomy_gin", table_name="evaluation_runs")
+    op.drop_index(
+        "ix_evaluation_runs_failure_taxonomy_gin", table_name="evaluation_runs"
+    )
     op.drop_index("ix_evaluation_runs_ragas_metrics_gin", table_name="evaluation_runs")
     op.drop_index("ix_evaluation_runs_org_pipeline", table_name="evaluation_runs")
     op.drop_index("ix_evaluation_runs_created_at", table_name="evaluation_runs")
@@ -188,7 +239,9 @@ def downgrade() -> None:
 
     # pipeline_versions
     op.drop_index("ix_pipeline_versions_created_at", table_name="pipeline_versions")
-    op.drop_index("ix_pipeline_versions_organization_id", table_name="pipeline_versions")
+    op.drop_index(
+        "ix_pipeline_versions_organization_id", table_name="pipeline_versions"
+    )
     op.drop_index("ix_pipeline_versions_pipeline_id", table_name="pipeline_versions")
 
     # pipelines

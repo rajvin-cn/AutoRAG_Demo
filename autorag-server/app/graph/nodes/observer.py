@@ -1,4 +1,4 @@
-﻿"""Agent 6 — Observer node: watch production latency, cost, quality."""
+"""Agent 6 — Observer node: watch production latency, cost, quality."""
 # TODO (Team 6): implement — Spec: .claude/specs/agents/observer.md
 # Pushes metrics to Prometheus; triggers diagnosis if thresholds breached
 

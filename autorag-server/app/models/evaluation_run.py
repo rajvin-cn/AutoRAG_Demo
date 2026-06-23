@@ -6,10 +6,12 @@ Critical rules (CLAUDE.md § Deployment Governance):
 - adversarial_passed must be TRUE for deploy eligibility
 - organization_id index mandatory for org-scoped queries
 """
+
 from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     Boolean,
@@ -25,6 +27,10 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, uuid7
+
+if TYPE_CHECKING:
+    from app.models.deployment import Deployment
+    from app.models.pipeline import Pipeline
 
 
 class EvaluationRun(Base):
@@ -47,15 +53,23 @@ class EvaluationRun(Base):
     organization_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False
     )
-    run_id: Mapped[uuid.UUID] = mapped_column(default=uuid7, nullable=False, unique=True)
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        default=uuid7, nullable=False, unique=True
+    )
 
     # Unified Score components — Rule 50 formula:
     # 0.25*recall + 0.35*quality + 0.25*faithfulness - 0.10*latency - 0.05*cost
     unified_score: Mapped[float | None] = mapped_column(Numeric(4, 3), nullable=True)
-    recall: Mapped[float | None] = mapped_column(Numeric(4, 3), nullable=True)       # >= 0.85 required
+    recall: Mapped[float | None] = mapped_column(
+        Numeric(4, 3), nullable=True
+    )  # >= 0.85 required
     quality: Mapped[float | None] = mapped_column(Numeric(4, 3), nullable=True)
-    faithfulness: Mapped[float | None] = mapped_column(Numeric(4, 3), nullable=True) # < 0.5 = hard block
-    latency_p95_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)       # < 3000 required
+    faithfulness: Mapped[float | None] = mapped_column(
+        Numeric(4, 3), nullable=True
+    )  # < 0.5 = hard block
+    latency_p95_ms: Mapped[int | None] = mapped_column(
+        Integer, nullable=True
+    )  # < 3000 required
     cost_usd: Mapped[float | None] = mapped_column(Numeric(10, 6), nullable=True)
 
     # Adversarial gate — must be TRUE for deploy eligibility
@@ -70,7 +84,9 @@ class EvaluationRun(Base):
     # e.g. ["F-01", "F-03"] — from Diagnoser Agent
 
     status: Mapped[str] = mapped_column(
-        String(50), nullable=False, server_default="pending"
+        String(50),
+        nullable=False,
+        server_default="pending",
         # values: pending | running | completed | blocked
     )
     dataset_version: Mapped[str | None] = mapped_column(String(50), nullable=True)
@@ -81,14 +97,16 @@ class EvaluationRun(Base):
     )
 
     # Relationships
-    pipeline: Mapped[Pipeline] = relationship(back_populates="evaluation_runs")  # type: ignore[name-defined]  # noqa: F821
-    deployment: Mapped[Deployment | None] = relationship(back_populates="evaluation_run")  # type: ignore[name-defined]  # noqa: F821
+    pipeline: Mapped[Pipeline] = relationship(back_populates="evaluation_runs")
+    deployment: Mapped[Deployment | None] = relationship(
+        back_populates="evaluation_run"
+    )
 
     @property
     def is_deploy_eligible(self) -> bool:
         """True only when all 3 gates pass."""
         if self.faithfulness is not None and self.faithfulness < 0.5:
-            return False   # hard block — non-bypassable
+            return False  # hard block — non-bypassable
         if not self.adversarial_passed:
             return False
         return (self.unified_score or 0.0) >= 0.85

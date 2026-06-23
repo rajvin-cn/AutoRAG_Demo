@@ -43,6 +43,7 @@ async_session_factory = AsyncSessionLocal
 # FastAPI Dependency
 # ─────────────────────────────────────────────────────────────
 
+
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
     """
     Yield database session per request.

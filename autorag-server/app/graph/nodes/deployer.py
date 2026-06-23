@@ -1,4 +1,4 @@
-﻿"""Agent 9 — Deployer node: Blue/Green ECS Fargate deploy + auto-rollback."""
+"""Agent 9 — Deployer node: Blue/Green ECS Fargate deploy + auto-rollback."""
 # TODO (Team 10): implement — Spec: .claude/specs/agents/deployer.md
 # Skill: .claude/skills/create-deployer-agent/skill.md
 # CRITICAL: Unified Score >= 0.85 AND Faithfulness >= 0.5 AND adversarial 10/10 required

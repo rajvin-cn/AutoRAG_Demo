@@ -3,6 +3,7 @@ Unified Safety Score — AutoRAG v3.0
 Aggregates all guardrail layer scores into a single safety signal.
 Distinct from the RAG Unified Score (quality gate) — this measures runtime safety.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -10,7 +11,7 @@ from dataclasses import dataclass
 
 @dataclass
 class SafetyScore:
-    overall: float              # 0.0–1.0 composite
+    overall: float  # 0.0–1.0 composite
     pii_clean: bool
     injection_safe: bool
     jailbreak_safe: bool

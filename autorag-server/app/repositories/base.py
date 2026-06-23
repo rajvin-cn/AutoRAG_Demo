@@ -24,7 +24,7 @@ class BaseRepository(Generic[ModelType]):
     async def get_by_id(self, entity_id: str) -> ModelType | None:
         """Fetch entity by ID."""
 
-        query = select(self.model).where(self.model.id == entity_id)
+        query = select(self.model).where(self.model.id == entity_id)  # type: ignore[attr-defined]  # all ORM models define `id`
 
         result = await self.db.execute(query)
 

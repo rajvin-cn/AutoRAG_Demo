@@ -7,6 +7,7 @@ class AutoRAGError(Exception):
 
 class DeploymentBlockedError(AutoRAGError):
     """Raised when Unified Score < 0.85 or faithfulness < 0.5 blocks deployment."""
+
     def __init__(self, reason: str, score: float = 0.0) -> None:
         self.reason = reason
         self.score = score
@@ -15,6 +16,7 @@ class DeploymentBlockedError(AutoRAGError):
 
 class GuardrailBlockedError(AutoRAGError):
     """Raised when a guardrail layer blocks a request."""
+
     def __init__(self, reason: str, trace_id: str = "", detail: str = "") -> None:
         self.reason = reason
         self.trace_id = trace_id
@@ -33,9 +35,14 @@ class EvaluationFailedError(AutoRAGError):
 class LLMProviderError(AutoRAGError):
     """Raised when all LLM providers in the failover chain are unavailable."""
 
+    def __init__(self, message: str, x_trace_id: str = "") -> None:
+        self.x_trace_id = x_trace_id
+        super().__init__(message)
 
-class CostLimitExceeded(AutoRAGError):
+
+class CostLimitExceeded(AutoRAGError):  # noqa: N818 — domain name; Error suffix intentionally omitted
     """Raised by CostGuardrail when a call would exceed the configured budget."""
+
     def __init__(self, context: str, cost_usd: float, budget_usd: float) -> None:
         self.context = context
         self.cost_usd = cost_usd
@@ -46,9 +53,12 @@ class CostLimitExceeded(AutoRAGError):
         )
 
 
-class TokenLimitExceeded(AutoRAGError):
+class TokenLimitExceeded(AutoRAGError):  # noqa: N818 — domain name; Error suffix intentionally omitted
     """Raised by TokenGuardrail when token count exceeds the configured budget."""
-    def __init__(self, token_type: str, count: int, limit: int, context: str = "") -> None:
+
+    def __init__(
+        self, token_type: str, count: int, limit: int, context: str = ""
+    ) -> None:
         self.token_type = token_type
         self.count = count
         self.limit = limit
