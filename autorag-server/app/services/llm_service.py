@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import logging
 import time
-import uuid
 from dataclasses import dataclass
 from typing import Any
 
@@ -239,7 +238,7 @@ class LLMService:
         prompt: str,
         max_tokens: int,
         x_trace_id: str,
-    ) -> "_RawResponse":
+    ) -> _RawResponse:
         if provider in _GEMINI_MODEL_MAP:
             return await self._call_gemini(
                 model_name=_GEMINI_MODEL_MAP[provider],
@@ -261,7 +260,7 @@ class LLMService:
         prompt: str,
         max_tokens: int,
         x_trace_id: str,
-    ) -> "_RawResponse":
+    ) -> _RawResponse:
         try:
             start = time.monotonic()
             model = genai.GenerativeModel(model_name)
@@ -290,7 +289,7 @@ class LLMService:
         prompt: str,
         max_tokens: int,
         x_trace_id: str,
-    ) -> "_RawResponse":
+    ) -> _RawResponse:
         if not settings.kimi_api_key:
             raise LLMProviderError("KIMI_API_KEY not set", x_trace_id=x_trace_id)
         try:
