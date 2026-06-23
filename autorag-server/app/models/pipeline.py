@@ -6,15 +6,22 @@ Rules (CLAUDE.md § Forbidden Patterns):
 - UUID v7 PK (time-sortable)
 - organization_id index mandatory (multi-tenancy)
 """
+
 from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import ForeignKey, Index, Numeric, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, uuid7
+
+if TYPE_CHECKING:
+    from app.models.deployment import Deployment
+    from app.models.evaluation_run import EvaluationRun
+    from app.models.pipeline_version import PipelineVersion
 
 
 class Pipeline(Base):
@@ -31,15 +38,20 @@ class Pipeline(Base):
 
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     status: Mapped[str] = mapped_column(
-        String(50), nullable=False, server_default="pending"
+        String(50),
+        nullable=False,
+        server_default="pending",
         # values: pending | running | ready | failed | decommissioned
     )
     chunk_strategy: Mapped[str | None] = mapped_column(
-        String(100), nullable=True
+        String(100),
+        nullable=True,
         # values: semantic | hierarchical | late
     )
     embedding_model: Mapped[str] = mapped_column(
-        String(255), nullable=False, server_default="gemini-embedding-2"
+        String(255),
+        nullable=False,
+        server_default="gemini-embedding-2",
         # RULE: only gemini-embedding-2 permitted (768-dim)
     )
     config_yaml: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -56,9 +68,11 @@ class Pipeline(Base):
     deleted_at: Mapped[datetime | None] = mapped_column(nullable=True)  # soft-delete
 
     # Relationships
-    versions: Mapped[list[PipelineVersion]] = relationship(back_populates="pipeline")  # type: ignore[name-defined]  # noqa: F821
-    evaluation_runs: Mapped[list[EvaluationRun]] = relationship(back_populates="pipeline")  # type: ignore[name-defined]  # noqa: F821
-    deployments: Mapped[list[Deployment]] = relationship(back_populates="pipeline")  # type: ignore[name-defined]  # noqa: F821
+    versions: Mapped[list[PipelineVersion]] = relationship(back_populates="pipeline")
+    evaluation_runs: Mapped[list[EvaluationRun]] = relationship(
+        back_populates="pipeline"
+    )
+    deployments: Mapped[list[Deployment]] = relationship(back_populates="pipeline")
 
     def __repr__(self) -> str:
         return f"<Pipeline id={self.id} name={self.name} status={self.status}>"

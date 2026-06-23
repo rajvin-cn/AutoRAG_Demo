@@ -5,6 +5,7 @@ Faithfulness < 0.5 is a hard deployment block — non-bypassable.
 
 Integrates with RAGAS faithfulness metric. Called in the Evaluator node.
 """
+
 from __future__ import annotations
 
 import logging

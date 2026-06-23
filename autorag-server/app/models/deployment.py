@@ -5,6 +5,7 @@ Critical rules:
 - rollback_task_arn preserves the previous Blue task ARN for instant revert
 - unified_score_at_deploy is snapshotted — cannot change post-deploy
 """
+
 from __future__ import annotations
 
 import uuid
@@ -41,12 +42,16 @@ class Deployment(Base):
     rollback_task_arn: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
     status: Mapped[str] = mapped_column(
-        String(50), nullable=False, server_default="pending"
+        String(50),
+        nullable=False,
+        server_default="pending",
         # values: pending | blue_green | promoted | rolled_back | failed
     )
 
     # Snapshot of score at deploy time (non-mutable after creation)
-    unified_score_at_deploy: Mapped[float | None] = mapped_column(Numeric(4, 3), nullable=True)
+    unified_score_at_deploy: Mapped[float | None] = mapped_column(
+        Numeric(4, 3), nullable=True
+    )
 
     # Canary window timestamps
     deployed_at: Mapped[datetime | None] = mapped_column(nullable=True)

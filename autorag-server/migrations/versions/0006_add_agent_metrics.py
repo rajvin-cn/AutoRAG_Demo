@@ -14,6 +14,7 @@ Create Date: 2026-06-19
     To roll back:
         cd autorag-server && uv run alembic downgrade 0005
 """
+
 from __future__ import annotations
 
 import sqlalchemy as sa
@@ -41,10 +42,17 @@ def upgrade() -> None:
         sa.Column("provider", sa.Text(), nullable=False),
         # Token counts (Rule 86 §1)
         sa.Column("prompt_tokens", sa.Integer(), nullable=False, server_default="0"),
-        sa.Column("completion_tokens", sa.Integer(), nullable=False, server_default="0"),
+        sa.Column(
+            "completion_tokens", sa.Integer(), nullable=False, server_default="0"
+        ),
         sa.Column("total_tokens", sa.Integer(), nullable=False, server_default="0"),
         # Cost in USD — 8 decimal places (Rule 86 §1)
-        sa.Column("cost_usd", sa.Numeric(precision=12, scale=8), nullable=False, server_default="0"),
+        sa.Column(
+            "cost_usd",
+            sa.Numeric(precision=12, scale=8),
+            nullable=False,
+            server_default="0",
+        ),
         # Latency in milliseconds
         sa.Column("latency_ms", sa.Integer(), nullable=False, server_default="0"),
         # Soft-delete (Rule 30 — never hard-delete audit-related rows)

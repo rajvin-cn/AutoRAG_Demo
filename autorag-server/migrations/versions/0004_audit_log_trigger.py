@@ -17,6 +17,7 @@ Approved event_types (frozen — do not add without architect approval):
   eval_started, eval_completed, deploy_started, deploy_completed,
   rollback_triggered, hitl_approved, hitl_rejected
 """
+
 from __future__ import annotations
 
 from alembic import op
@@ -59,8 +60,12 @@ BEFORE DELETE ON audit_log
 FOR EACH ROW EXECUTE FUNCTION block_audit_log_mutation();
 """
 
-_DROP_UPDATE_TRIGGER_SQL = "DROP TRIGGER IF EXISTS trg_audit_log_block_update ON audit_log;"
-_DROP_DELETE_TRIGGER_SQL = "DROP TRIGGER IF EXISTS trg_audit_log_block_delete ON audit_log;"
+_DROP_UPDATE_TRIGGER_SQL = (
+    "DROP TRIGGER IF EXISTS trg_audit_log_block_update ON audit_log;"
+)
+_DROP_DELETE_TRIGGER_SQL = (
+    "DROP TRIGGER IF EXISTS trg_audit_log_block_delete ON audit_log;"
+)
 
 
 def upgrade() -> None:

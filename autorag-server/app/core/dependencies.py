@@ -1,4 +1,5 @@
 """FastAPI dependency injection — shared across all routes."""
+
 import uuid
 
 from fastapi import Header

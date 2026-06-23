@@ -44,11 +44,11 @@
 Phase A  ✅ Complete
 Phase B  ✅ Complete
 Phase C  ✅ Complete
-Phase D  ⏳ Monitoring — Sprint 1–3 runs without Team 9 coding
-Phase E  🔜 Sprint 4 — Team 9 Main Work
-  E-4   🔜 Next.js Dashboard shell (pipelines, metrics, HITL)
-  E-5   🔜 Configurator Wizard (6-step UI)
-  E-6   🔜 Real-time agent progress charts
+Phase D  ✅ Complete (monitoring only — no Team 9 coding required)
+Phase E  🔵 Sprint 4 — Team 9 Active
+  E-4   ✅ DONE — Next.js Dashboard shell merged PR #7 (23-Jun-2026)
+  E-5   ✅ DONE — Configurator Wizard (6-step UI) merged PR #8 (23-Jun-2026)
+  E-6   🔜 Real-time agent progress charts — NEXT
   E-9   🔜 Authentication UI (Login / Signup / Forgot Password)
   E-10  🔜 Retrieval page UI
   E-11  🔜 Evaluation page UI (Unified Score + RAGAS + hallucination)

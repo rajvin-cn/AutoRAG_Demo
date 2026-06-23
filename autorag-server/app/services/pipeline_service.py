@@ -1,4 +1,5 @@
 """Business logic for pipeline lifecycle — create, version, retrieve."""
+
 from __future__ import annotations
 
 
@@ -13,6 +14,8 @@ class PipelineService:
         # TODO: fetch from PipelineRepository with org scoping
         raise NotImplementedError
 
-    async def create_version(self, pipeline_id: str, config: dict, trace_id: str) -> dict:
+    async def create_version(
+        self, pipeline_id: str, config: dict, trace_id: str
+    ) -> dict:
         # TODO: increment version, create new Supabase Vector table autorag_{id}_{version}
         raise NotImplementedError

@@ -18,6 +18,8 @@ export type ApprovalMode = "auto" | "hitl";
 /** PipelineRun lifecycle (from GRAPH_STATE.md). */
 export type RunStatus = "running" | "completed" | "failed" | "rolled_back";
 export type ChunkStrategy = "semantic" | "hierarchical" | "late-chunking";
+/** LLM generation provider — failover chain order (CLAUDE.md §1). */
+export type LLMProvider = "gemini-flash-3.5" | "kimi-k2.6" | "gemini-3.5";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Response envelope (API_SPEC.md § Global Requirements)
@@ -173,4 +175,34 @@ export interface JobStatusResponse {
   error?: string | null;
   started_at?: string;
   finished_at?: string | null;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Configurator wizard (E-5) — API_SPEC.md #1 POST /configurator, #2 POST /ingest
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** POST /ingest (multipart) response — Step 1 document upload (API_SPEC #2). */
+export interface IngestResponse {
+  document_id: string;
+  chunk_count: number;
+  /** Categories of PII the masker flagged at ingestion (never the raw values). */
+  pii_detected: string[];
+  job_id: string;
+  status: JobStatus;
+}
+
+/** POST /configurator request — one step at a time (API_SPEC #1). */
+export interface ConfiguratorStepRequest {
+  step: number;
+  project_id: string;
+  data: Record<string, unknown>;
+}
+
+/** POST /configurator response — threads pipeline_id + drives next step. */
+export interface ConfiguratorStepResponse {
+  step: number;
+  pipeline_id: string;
+  /** Backend-driven next step; null signals the wizard is complete. */
+  next_step: number | null;
+  yaml_preview: string;
 }

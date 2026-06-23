@@ -5,6 +5,7 @@ Rule 86: This is the ONLY module allowed to calculate cost_usd.
   - Pushes Prometheus metrics (AGENT_COST, AGENT_LATENCY, AGENT_TOKENS, PROVIDER_*)
   - Returns LLMResponse — callers append to execution_trace, never compute cost themselves
 """
+
 from __future__ import annotations
 
 import logging
@@ -105,9 +106,7 @@ class LLMService:
         for i, provider in enumerate(_PROVIDER_CHAIN):
             if i > 0:
                 prev = _PROVIDER_CHAIN[i - 1]
-                PROVIDER_SWITCHES.labels(
-                    from_provider=prev, to_provider=provider
-                ).inc()
+                PROVIDER_SWITCHES.labels(from_provider=prev, to_provider=provider).inc()
                 logger.warning(
                     "LLM provider switch",
                     extra={
@@ -339,11 +338,13 @@ class LLMService:
         """Calculate cost in USD. Rates from config/model_pricing.yaml — never hardcoded."""
         pricing = self._pricing.get(provider)
         if not pricing:
-            logger.warning("No pricing config for provider %s — cost reported as 0", provider)
+            logger.warning(
+                "No pricing config for provider %s — cost reported as 0", provider
+            )
             return 0.0
         input_cost = (prompt_tokens / 1_000_000) * pricing["input_per_million"]
         output_cost = (completion_tokens / 1_000_000) * pricing["output_per_million"]
-        return round(input_cost + output_cost, 8)
+        return float(round(input_cost + output_cost, 8))
 
     # ─────────────────────────────────────────────────────────────────
     # Internal: Prometheus push
@@ -351,9 +352,9 @@ class LLMService:
 
     def _push_metrics(self, agent_name: str, result: LLMResponse) -> None:
         """Push all Rule 86 §7 metrics for a completed LLM call."""
-        AGENT_COST.labels(
-            agent_name=agent_name, provider=result.provider
-        ).inc(result.cost_usd)
+        AGENT_COST.labels(agent_name=agent_name, provider=result.provider).inc(
+            result.cost_usd
+        )
         AGENT_LATENCY.labels(agent_name=agent_name).observe(result.latency_ms)
         AGENT_TOKENS.labels(
             agent_name=agent_name,
@@ -371,6 +372,7 @@ class LLMService:
 # ─────────────────────────────────────────────────────────────────────────────
 # Internal helper types (not exported)
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 @dataclass
 class _RawResponse:

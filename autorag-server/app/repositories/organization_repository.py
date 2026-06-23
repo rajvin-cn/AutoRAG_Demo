@@ -16,9 +16,7 @@ class OrganizationRepository(BaseRepository[Organization]):
     async def get_by_slug(self, slug: str) -> Organization | None:
         """Fetch organization by slug."""
 
-        query = select(Organization).where(
-            Organization.slug == slug
-        )
+        query = select(Organization).where(Organization.slug == slug)
 
         result = await self.db.execute(query)
 

@@ -22,11 +22,13 @@ from pydantic import BaseModel
 from starlette.responses import Response
 
 from app.core.config import settings
+from app.core.workflow import create_workflow_with_checkpointer
 from app.routes.api import api_router
 
 # ─────────────────────────────────────────────────────────────
-# Startup Validation — fail fast on missing critical config
+# Startup Validation + LangGraph Checkpointer Init
 # ─────────────────────────────────────────────────────────────
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
@@ -41,7 +43,11 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             f"Missing required env vars: {', '.join(missing)}. "
             "Set them in .env or AWS Secrets Manager before starting."
         )
-    yield
+
+    # Wire AsyncPostgresSaver (falls back to MemorySaver if SUPABASE_DB_URL unset)
+    async with create_workflow_with_checkpointer() as workflow:
+        app.state.workflow = workflow
+        yield
 
 
 # ─────────────────────────────────────────────────────────────
@@ -77,8 +83,11 @@ app.add_middleware(
 # X-Trace-ID Middleware — echo or generate on every response
 # ─────────────────────────────────────────────────────────────
 
+
 @app.middleware("http")
-async def trace_id_middleware(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+async def trace_id_middleware(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
     trace_id = request.headers.get("X-Trace-ID") or str(uuid.uuid4())
     response = await call_next(request)
     response.headers["X-Trace-ID"] = trace_id
@@ -104,6 +113,7 @@ Instrumentator().instrument(app).expose(app)
 # Standard Response Wrapper
 # ─────────────────────────────────────────────────────────────
 
+
 def ok(data: object, request_id: str = "") -> dict[str, Any]:
     """Standard success response envelope."""
 
@@ -114,9 +124,11 @@ def ok(data: object, request_id: str = "") -> dict[str, Any]:
         "request_id": request_id,
     }
 
+
 # ─────────────────────────────────────────────────────────────
 # Health Check
 # ─────────────────────────────────────────────────────────────
+
 
 @app.get(
     "/health",
@@ -133,16 +145,20 @@ async def health_check() -> dict[str, Any]:
     - monitoring systems
     """
 
-    return ok({
-        "service": "autorag-server",
-        "version": settings.app_version,
-        "environment": settings.environment,
-        "status": "healthy",
-    })
+    return ok(
+        {
+            "service": "autorag-server",
+            "version": settings.app_version,
+            "environment": settings.environment,
+            "status": "healthy",
+        }
+    )
+
 
 # ─────────────────────────────────────────────────────────────
 # Placeholder Agent Endpoint
 # ─────────────────────────────────────────────────────────────
+
 
 class AgentQuery(BaseModel):
     query: str
@@ -171,19 +187,22 @@ async def execute_agent_loop(
             detail="Query cannot be empty.",
         )
 
-    return ok({
-        "query": payload.query,
-        "pipeline_id": payload.pipeline_id,
-        "organization_id": payload.organization_id,
-        "unified_score": 0.88,
-        "response": (
-            f"[STUB] Query '{payload.query}' received."
-        ),
-    }, request_id=trace_id)
+    return ok(
+        {
+            "query": payload.query,
+            "pipeline_id": payload.pipeline_id,
+            "organization_id": payload.organization_id,
+            "unified_score": 0.88,
+            "response": (f"[STUB] Query '{payload.query}' received."),
+        },
+        request_id=trace_id,
+    )
+
 
 # ─────────────────────────────────────────────────────────────
 # Global Exception Handler
 # ─────────────────────────────────────────────────────────────
+
 
 @app.exception_handler(Exception)
 async def global_exception_handler(
@@ -208,6 +227,7 @@ async def global_exception_handler(
             "request_id": trace_id,
         },
     )
+
 
 # ─────────────────────────────────────────────────────────────
 # Development Entry Point

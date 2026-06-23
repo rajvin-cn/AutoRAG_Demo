@@ -9,6 +9,7 @@ event_type='cost_limit_exceeded'. The APPROVED_EVENT_TYPES frozenset in
 app/models/audit_log.py already includes this value; this migration syncs
 the DB-level CHECK constraint to match (was 11 values, now 12).
 """
+
 from alembic import op
 
 revision = "0005"
