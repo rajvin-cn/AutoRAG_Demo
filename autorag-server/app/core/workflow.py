@@ -14,10 +14,23 @@ Teams implement each node in their respective module under app/graph/nodes/.
 
 from __future__ import annotations
 
+import logging
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+from typing import TYPE_CHECKING, Any
+
+from langgraph.checkpoint.base import BaseCheckpointSaver
+from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
+from app.core.config import settings
 from app.core.state import GraphState
+
+if TYPE_CHECKING:
+    from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+
+logger = logging.getLogger(__name__)
 
 # TODO: Import agent nodes once implemented by their respective teams.
 # Example:
@@ -137,11 +150,19 @@ def _route_after_improver(state: GraphState) -> str:
 # Graph assembly
 # ──────────────────────────────────────────────────────────────────────────────
 
-def build_autorag_graph() -> CompiledStateGraph:
+def build_autorag_graph(
+    checkpointer: BaseCheckpointSaver[Any] | None = None,
+) -> CompiledStateGraph:
     """Assemble and compile the AutoRAG 9-agent LangGraph.
 
-    Returns a compiled CompiledStateGraph ready for invocation.
-    D-8 will convert this to async and wire AsyncPostgresSaver checkpointing.
+    Args:
+        checkpointer: Optional LangGraph checkpoint saver. In production this is
+            an AsyncPostgresSaver wired by create_workflow_with_checkpointer().
+            If None, the graph runs without persistence (local/testing only).
+
+    Returns:
+        CompiledStateGraph — ready for invocation.
+        Pass config={"configurable": {"thread_id": pipeline_id}} on every call.
     """
     graph = StateGraph(GraphState)
 
@@ -203,12 +224,49 @@ def build_autorag_graph() -> CompiledStateGraph:
     # ── Terminal node ──────────────────────────────────────────────────────────
     graph.add_edge("deployer", END)
 
-    return graph.compile()
+    return graph.compile(checkpointer=checkpointer)
 
 
 # ──────────────────────────────────────────────────────────────────────────────
-# Compiled graph — import this in FastAPI startup
-# TODO (D-8): Replace with async build + AsyncPostgresSaver when DB layer ready.
+# Async factory — used in FastAPI lifespan (app/main.py)
+# ──────────────────────────────────────────────────────────────────────────────
+
+@asynccontextmanager
+async def create_workflow_with_checkpointer() -> AsyncGenerator[CompiledStateGraph, None]:
+    """Context manager that wires AsyncPostgresSaver and yields a compiled graph.
+
+    Usage in FastAPI lifespan:
+        async with create_workflow_with_checkpointer() as workflow:
+            app.state.workflow = workflow
+            yield
+
+    In local/testing environments (no SUPABASE_DB_URL) falls back to MemorySaver
+    so the graph still runs without a database connection.
+
+    Every graph invocation must pass:
+        config={"configurable": {"thread_id": pipeline_id, "x_trace_id": x_trace_id}}
+    """
+    db_url = settings.supabase_db_url
+    if not db_url:
+        logger.warning(
+            "SUPABASE_DB_URL not set — using MemorySaver (no persistence). "
+            "This is only acceptable in local/testing environments."
+        )
+        yield build_autorag_graph(checkpointer=MemorySaver())
+        return
+
+    # Late import — psycopg/libpq only needed when SUPABASE_DB_URL is set
+    from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver  # noqa: PLC0415
+
+    async with AsyncPostgresSaver.from_conn_string(db_url) as checkpointer:
+        await checkpointer.setup()
+        logger.info("AsyncPostgresSaver ready — checkpointing to Supabase PostgreSQL")
+        yield build_autorag_graph(checkpointer=checkpointer)
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Module-level graph — no checkpointer (local dev / import-time use only)
+# For production, use create_workflow_with_checkpointer() in FastAPI lifespan.
 # ──────────────────────────────────────────────────────────────────────────────
 
 autorag_workflow = build_autorag_graph()

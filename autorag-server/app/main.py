@@ -22,10 +22,11 @@ from pydantic import BaseModel
 from starlette.responses import Response
 
 from app.core.config import settings
+from app.core.workflow import create_workflow_with_checkpointer
 from app.routes.api import api_router
 
 # ─────────────────────────────────────────────────────────────
-# Startup Validation — fail fast on missing critical config
+# Startup Validation + LangGraph Checkpointer Init
 # ─────────────────────────────────────────────────────────────
 
 @asynccontextmanager
@@ -41,7 +42,11 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             f"Missing required env vars: {', '.join(missing)}. "
             "Set them in .env or AWS Secrets Manager before starting."
         )
-    yield
+
+    # Wire AsyncPostgresSaver (falls back to MemorySaver if SUPABASE_DB_URL unset)
+    async with create_workflow_with_checkpointer() as workflow:
+        app.state.workflow = workflow
+        yield
 
 
 # ─────────────────────────────────────────────────────────────
