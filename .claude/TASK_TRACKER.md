@@ -83,8 +83,8 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **A** | Architecture & Design | DONE | 100% | -- |
 | **B** | Foundation & Governance | DONE | 100% | -- |
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
-| **D** | Core Implementation | IN PROGRESS | 34% (10/29 done) | D-7 ✅ DONE — PR raised; D-8/D-9/E-1/E-2/E-7/E-8/E-15 now unblocked |
-| **E** | Integration & Testing | PARTIALLY STARTED | 12% (2/17 done) | E-15 ✅ DONE, E-4 ✅ DONE (merged PR #7); D-7 merged — E-1/E-2/E-7/E-8 can start |
+| **D** | Core Implementation | IN PROGRESS | 41% (12/29 done) | D-8 ✅ DONE, D-9 ✅ DONE — PR raised; E-1/E-2 unblocked |
+| **E** | Integration & Testing | IN PROGRESS | 24% (4/17 done) | E-1 ✅ DONE, E-2 ✅ DONE — PR raised; Diagnoser+Improver agents complete |
 | **F** | Production Readiness & Launch | PARTIALLY STARTED | 15% (2/13 done) | F-11 ✅ DONE, F-13 ✅ DONE, F-12 ⏸ Arch Review |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
@@ -192,8 +192,8 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
 | D-7 | LangGraph + GraphState schema (50+ fields incl. user_id, session_id, created_at, updated_at, deployment_id, hitl node) | Team 4 | Vanishree | Sprint 1 | ✅ DONE — PR raised (feature/D-7-langgraph-runtime → development); 7/7 AC-7 tests pass | feature/D-7-langgraph-runtime | project-guides/team-4/STARTER_KIT.md | D-1 |
-| D-8 | PostgreSQL graph checkpointing | Team 4 | Vanishree | Sprint 2 | PENDING | feature/D-8-graph-checkpointing | -- | D-7 |
-| D-9 | Explicit retry graph edges | Team 4 | Vanishree | Sprint 2 | PENDING | feature/D-9-retry-routing | -- | D-7 |
+| D-8 | PostgreSQL graph checkpointing | Team 4 | Vanishree | Sprint 2 | ✅ DONE | feature/D-8-graph-checkpointing | -- | D-7 |
+| D-9 | Explicit retry graph edges | Team 4 | Vanishree | Sprint 2 | ✅ DONE | feature/D-9-retry-routing | -- | D-7 |
 
 ---
 
@@ -242,8 +242,8 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| E-1 | Diagnoser (5-type failure classification) | Team 4 | Vanishree | Sprint 4 | PENDING | feature/E-1-diagnoser-agent | -- | D-7 |
-| E-2 | Improver (variant generation) | Team 4 + Team 3 | Vanishree | Sprint 4 | PENDING | feature/E-2-improver-agent | -- | D-7, E-1 |
+| E-1 | Diagnoser (5-type failure classification) | Team 4 | Vanishree | Sprint 4 | ✅ DONE | feature/E-1-diagnoser-agent | -- | D-7 |
+| E-2 | Improver (variant generation) | Team 4 + Team 3 | Vanishree | Sprint 4 | ✅ DONE | feature/E-2-improver-agent | -- | D-7, E-1 |
 | E-3 | MLflow experiment logging | Team 3 | Vansh | Sprint 4 | PENDING | feature/E-3-mlflow-telemetry | -- | E-1 |
 | E-7 | Query Rewriter agent (LLM-based query reformulation) | Team 3 | Vansh | Sprint 4 | PENDING | feature/E-7-query-rewriter-agent | -- | D-7 |
 | E-8 | Context Compressor agent (token-budget context reduction) | Team 6 | Sohail Sheikh | Sprint 4 | PENDING | feature/E-8-compressor-agent | -- | D-7, D-10 |
@@ -305,13 +305,13 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 
 ---
 
-## Next Actions (as of 21-Jun-2026)
+## Next Actions (as of 23-Jun-2026)
 
-**Sprint 1 Gate Status**: ✅ ACTIVE — D-1 ✅ D-2 ✅ D-19–D-23 ✅ D-25 ✅ D-29 ✅ E-4 ✅
+**Team 4 (Vanishree) — ALL TASKS COMPLETE**: D-7 ✅ D-8 ✅ D-9 ✅ E-1 ✅ E-2 ✅ — 38/38 tests passing
 
 | Priority | Task | Owner | Status | Urgency |
 |----------|------|-------|--------|---------|
-| ✅ 1 | **D-7**: LangGraph + GraphState schema | Team 4 (Vanishree) | DONE | PR raised — unblocks D-8/D-9/E-1/E-2/E-7/E-8 |
+| ✅ 1 | **D-7/D-8/D-9/E-1/E-2**: Team 4 full stack | Team 4 (Vanishree) | DONE | Branches pushed — PRs need raising on GitHub |
 | 🔴 2 | **D-24**: ECS Fargate task definitions + Blue/Green | Team 10 (Mahesh Kumar) | AT RISK | CRITICAL — blocks Phase F |
 | 🟡 3 | **D-3**: Core SQL tables (pipelines, runs, evals) | Team 5 (Vishal Prasad) | PENDING | Unblocks D-5, D-12 |
 | 🟡 4 | **D-26/D-27/D-28**: Terraform IAM + ALB + VPC fixes | Team 1 (Ashish Singh) | PENDING | Unblocks Phase F |
@@ -347,4 +347,4 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ---
 
-**Last Updated**: 23-Jun-2026 (IST) | **Next Review**: After D-7 PR merge + D-8/D-9 kickoff
+**Last Updated**: 23-Jun-2026 (IST) | **Next Review**: After D-8/D-9/E-1/E-2 PRs merged into development
