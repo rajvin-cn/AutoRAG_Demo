@@ -86,8 +86,9 @@ async def _stub_diagnoser_node(state: GraphState) -> GraphState:
 
 
 async def _stub_improver_node(state: GraphState) -> GraphState:
-    """TODO(Team 4): Implement in app/graph/nodes/improver.py."""
-    raise NotImplementedError("Improver node not implemented yet")
+    """Forwarded to app/graph/nodes/improver.py — implemented in E-2."""
+    from app.graph.nodes.improver import improver_node  # noqa: PLC0415
+    return await improver_node(state)
 
 
 async def _stub_deployer_node(state: GraphState) -> GraphState:
