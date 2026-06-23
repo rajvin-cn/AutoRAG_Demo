@@ -12,14 +12,15 @@ Critical rules:
 Team 5 owns this file.
 Spec: .claude/specs/database.md § evaluation_runs table
 """
+
 from __future__ import annotations
 
 import uuid
 from collections.abc import Sequence
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, cast
 
-from sqlalchemy import select, update
+from sqlalchemy import CursorResult, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.evaluation_run import EvaluationRun
@@ -129,7 +130,7 @@ class EvaluationRepository:
             )
             .values(**values)
         )
-        result = await self._session.execute(stmt)
+        result = cast("CursorResult[Any]", await self._session.execute(stmt))
         if result.rowcount == 0:
             raise ValueError(
                 f"EvaluationRun run_id={run_id} not found in org {organization_id}."

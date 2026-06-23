@@ -1,4 +1,5 @@
 """POST /api/v1/improve — Generate better hyperparameter variants via Improver Agent."""
+
 from fastapi import APIRouter, Depends
 
 from app.core.dependencies import get_trace_id

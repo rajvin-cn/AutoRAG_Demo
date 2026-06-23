@@ -3,6 +3,7 @@ Citation Validator — AutoRAG v3.0
 Verifies that factual claims in the generated answer can be traced to a retrieved chunk.
 Supports the faithfulness gate — unsupported citations are flagged as potential hallucinations.
 """
+
 from __future__ import annotations
 
 import logging
@@ -31,4 +32,6 @@ async def validate_citations(
     """
     # TODO: extract claims from answer, match against chunk content
     logger.debug("Citation validation ran", extra={"trace_id": trace_id})
-    return CitationValidationResult(all_cited=True, uncited_claims=[], citation_coverage=1.0)
+    return CitationValidationResult(
+        all_cited=True, uncited_claims=[], citation_coverage=1.0
+    )

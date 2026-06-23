@@ -18,6 +18,7 @@ Usage:
     # Layer 3 — inside Evaluator node, after LLM generation
     safe_answer = await pipeline.run_output_guards(answer, context_chunks, trace_id)
 """
+
 from __future__ import annotations
 
 import logging
@@ -55,13 +56,17 @@ class GuardrailPipeline:
         # Step 2: Prompt injection
         injection = await detect_injection(clean_query, trace_id=trace_id)
         if injection.detected and injection.confidence >= 0.9:
-            logger.error("Input blocked: prompt injection", extra={"trace_id": trace_id})
+            logger.error(
+                "Input blocked: prompt injection", extra={"trace_id": trace_id}
+            )
             raise GuardrailBlockedError("prompt_injection", trace_id=trace_id)
 
         # Step 3: Jailbreak
         jailbreak = await detect_jailbreak(clean_query, trace_id=trace_id)
         if jailbreak.detected:
-            logger.error("Input blocked: jailbreak attempt", extra={"trace_id": trace_id})
+            logger.error(
+                "Input blocked: jailbreak attempt", extra={"trace_id": trace_id}
+            )
             raise GuardrailBlockedError("jailbreak", trace_id=trace_id)
 
         return clean_query
@@ -79,12 +84,21 @@ class GuardrailPipeline:
         Returns validated chunks. Raises GuardrailBlockedError on poisoning.
         """
         # Source validation
-        source_result = await validate_sources(chunks, pipeline_id, organization_id, trace_id)
+        source_result = await validate_sources(
+            chunks, pipeline_id, organization_id, trace_id
+        )
         if not source_result.valid:
-            valid_chunks = [c for c in chunks if c.get("source_uri", "") not in source_result.invalid_sources]
+            valid_chunks = [
+                c
+                for c in chunks
+                if c.get("source_uri", "") not in source_result.invalid_sources
+            ]
             logger.warning(
                 "Invalid source chunks filtered",
-                extra={"trace_id": trace_id, "removed": len(source_result.invalid_sources)},
+                extra={
+                    "trace_id": trace_id,
+                    "removed": len(source_result.invalid_sources),
+                },
             )
             chunks = valid_chunks
 

@@ -55,20 +55,20 @@ async def list_audit_log(
     if run_id is not None:
         try:
             run_uuid = uuid.UUID(run_id)
-        except ValueError:
+        except ValueError as exc:
             raise HTTPException(
                 status_code=400,
                 detail={"code": "INVALID_RUN_ID", "message": "run_id must be a valid UUID."},
-            )
+            ) from exc
 
     org_uuid: uuid.UUID
     try:
         org_uuid = uuid.UUID(organization_id)
-    except ValueError:
+    except ValueError as exc:
         raise HTTPException(
             status_code=400,
             detail={"code": "INVALID_ORG_ID", "message": "X-Organization-ID must be a valid UUID."},
-        )
+        ) from exc
 
     repo = AuditLogRepository(db)
     entries = await repo.list_by_org(

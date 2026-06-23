@@ -5,7 +5,9 @@
 from __future__ import annotations
 
 
-async def dense_retrieve(query_embedding: list[float], pipeline_id: str, version: str, k: int) -> list[dict]:
+async def dense_retrieve(
+    query_embedding: list[float], pipeline_id: str, version: str, k: int
+) -> list[dict]:
     """Query autorag_{pipeline_id}_{version} via pgvector cosine similarity."""
     # Returns: [{ "chunk_id": str, "text": str, "score": float, "metadata": dict }]
     raise NotImplementedError

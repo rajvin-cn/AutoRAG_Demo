@@ -1,4 +1,5 @@
 """ORM model — users table (belongs to organization; roles: admin, viewer)."""
+
 from __future__ import annotations
 
 import uuid
@@ -24,7 +25,9 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     full_name: Mapped[str] = mapped_column(String(255), nullable=False)
     role: Mapped[str] = mapped_column(
-        String(50), nullable=False, server_default="viewer"
+        String(50),
+        nullable=False,
+        server_default="viewer",
         # values: admin | viewer
     )
 

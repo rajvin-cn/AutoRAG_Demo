@@ -28,7 +28,7 @@ from app.core.config import settings
 from app.core.state import GraphState
 
 if TYPE_CHECKING:
-    from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+    from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver  # noqa: F401
 
 logger = logging.getLogger(__name__)
 

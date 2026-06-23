@@ -12,8 +12,12 @@ import type {
   ApproveResponse,
   ApprovalDecision,
   AuditEvent,
+  ChunkStrategy,
+  ConfiguratorStepRequest,
+  ConfiguratorStepResponse,
   CreatePipelineRequest,
   HealthResponse,
+  IngestResponse,
   JobStatusResponse,
   PaginatedPipelines,
   PaginatedProjects,
@@ -68,6 +72,43 @@ export const apiClient = {
   /** GET /pipelines/{id} — pipeline + latest_run + version_count. */
   getPipeline: (pipelineId: string): Promise<PipelineDetail> =>
     apiFetch(`/api/v1/pipelines/${pipelineId}`),
+
+  // ── Configurator wizard (E-5; API_SPEC #1, #2) ───────────────────────────────
+  /** POST /configurator — persist one wizard step; returns pipeline_id + next_step. */
+  submitConfiguratorStep: (
+    body: ConfiguratorStepRequest,
+  ): Promise<ConfiguratorStepResponse> =>
+    apiFetch("/api/v1/configurator", { method: "POST", body: JSON.stringify(body) }),
+
+  /**
+   * POST /ingest — Step 1 document upload as multipart/form-data (API_SPEC #2).
+   * Deliberately bypasses `apiFetch`: that helper forces `Content-Type: application/json`
+   * + `JSON.stringify`, which corrupts a multipart body. Here the browser sets the
+   * multipart boundary itself, so `Content-Type` is intentionally omitted. X-Trace-ID
+   * is still injected; the standard envelope is still unwrapped (mirrors `checkHealth`).
+   */
+  ingestDocument: async (
+    file: File,
+    projectId: string,
+    chunkStrategy?: ChunkStrategy,
+  ): Promise<IngestResponse> => {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("project_id", projectId);
+    if (chunkStrategy) form.append("chunk_strategy", chunkStrategy);
+
+    const res = await fetch(`${BASE_URL}/api/v1/ingest`, {
+      method: "POST",
+      headers: { "X-Trace-ID": crypto.randomUUID() }, // NO Content-Type — browser sets boundary
+      body: form,
+    });
+
+    const envelope: APIResponse<IngestResponse> = await res.json();
+    if (!res.ok || envelope.status === "error") {
+      throw new Error(envelope.error?.message ?? `HTTP ${res.status}`);
+    }
+    return envelope.data;
+  },
 
   // ── Evaluation ──────────────────────────────────────────────────────────────
   startEvaluation: (pipelineId: string): Promise<{ run_id: string; job_id: string }> =>

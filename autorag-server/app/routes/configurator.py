@@ -1,4 +1,5 @@
 """POST /api/v1/configurator — 6-step wizard → pipeline YAML config."""
+
 from fastapi import APIRouter, Depends
 
 from app.core.dependencies import get_trace_id
