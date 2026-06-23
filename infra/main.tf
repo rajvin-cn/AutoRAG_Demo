@@ -21,17 +21,20 @@ provider "aws" {
 }
 
 module "vpc" {
-  source      = "./modules/vpc"
-  environment = var.environment
+  source       = "./modules/vpc"
+  project_name = var.project_name
+  environment  = var.environment
 }
 
 module "ecr" {
-  source      = "./modules/ecr"
-  environment = var.environment
+  source       = "./modules/ecr"
+  project_name = var.project_name
+  environment  = var.environment
 }
 
 module "alb" {
   source            = "./modules/alb"
+  project_name      = var.project_name
   environment       = var.environment
   vpc_id            = module.vpc.vpc_id
   public_subnet_ids = module.vpc.public_subnet_ids
@@ -39,24 +42,35 @@ module "alb" {
 }
 
 module "iam_core" {
-  source      = "./modules/iam_core"
-  environment = var.environment
+  source       = "./modules/iam_core"
+  project_name = var.project_name
+  environment  = var.environment
 }
 
 module "ecs_fargate" {
-  source                = "./modules/ecs_fargate"
-  environment           = var.environment
-  backend_image_url     = var.backend_image_url
-  worker_image_url      = var.worker_image_url
-  execution_role_arn    = module.iam_core.execution_role_arn
-  private_subnet_ids    = module.vpc.private_subnet_ids
-  alb_arn               = module.alb.alb_arn
+  source                  = "./modules/ecs_fargate"
+  project_name            = var.project_name
+  environment             = var.environment
+  vpc_id                  = module.vpc.vpc_id
+  private_subnet_ids      = module.vpc.private_subnet_ids
+  alb_security_group_id   = module.alb.alb_security_group_id
+  api_target_group_arn    = module.alb.api_target_group_arn
+  alb_listener_arn        = module.alb.https_listener_arn
+  backend_image_url       = var.backend_image_url
+  worker_image_url        = var.worker_image_url
+  task_execution_role_arn = module.iam_core.ecs_task_execution_role_arn
+  task_role_arn           = module.iam_core.ecs_task_role_arn
 }
 
-variable "environment"       { type = string }
-variable "certificate_arn"   { type = string }
+variable "project_name" {
+  type    = string
+  default = "autorag"
+}
+
+variable "environment" { type = string }
+variable "certificate_arn" { type = string }
 variable "backend_image_url" { type = string }
-variable "worker_image_url"  { type = string }
+variable "worker_image_url" { type = string }
 
 variable "aws_region" {
   type    = string

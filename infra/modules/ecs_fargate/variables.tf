@@ -91,3 +91,8 @@ variable "secret_arns" {
   type        = map(string)
   default     = {}
 }
+
+variable "alb_listener_arn" {
+  description = "ARN of the ALB listener"
+  type        = string
+}
