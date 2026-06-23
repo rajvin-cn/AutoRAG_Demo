@@ -7,6 +7,7 @@ Usage:
 
     clean_text = await mask_pii(raw_text, trace_id=x_trace_id)
 """
+
 from __future__ import annotations
 
 import logging
@@ -21,7 +22,10 @@ _PII_PATTERNS: list[tuple[str, str]] = [
     (r"\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b", "[PHONE]"),
     (r"\b\d{3}-\d{2}-\d{4}\b", "[SSN]"),
     (r"\b(?:\d[ -]*?){13,16}\b", "[CREDIT_CARD]"),
-    (r"\b\d{1,5}\s+\w+\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd)\b", "[ADDRESS]"),
+    (
+        r"\b\d{1,5}\s+\w+\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd)\b",
+        "[ADDRESS]",
+    ),
 ]
 
 

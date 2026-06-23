@@ -1,4 +1,4 @@
-﻿"""Agent 2 — Query Rewriter node: improve vague or ambiguous user queries."""
+"""Agent 2 — Query Rewriter node: improve vague or ambiguous user queries."""
 # TODO (Team 4): implement — Spec: .claude/specs/agents/query_rewriter.md
 # Must: call LLMService.call(); log X-Trace-ID; PII-mask rewritten query
 

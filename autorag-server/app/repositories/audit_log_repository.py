@@ -16,6 +16,7 @@ Approved event_types — EXACTLY 12, frozen (see APPROVED_EVENT_TYPES in models)
 Team 1 owns this file.
 Spec: .claude/specs/database.md § audit_log table
 """
+
 from __future__ import annotations
 
 import uuid

@@ -66,10 +66,10 @@ class Settings(BaseSettings):
     # ─────────────────────────────────────────────────────────────
 
     supabase_url: str = ""
-    supabase_key: str = ""                  # anon key — limited RLS-scoped access
-    supabase_service_role_key: str = ""     # BACKEND ONLY — never log or expose
-    supabase_db_url: str = ""              # direct DB connection (asyncpg)
-    supabase_jwt_secret: str = ""           # for verifying Supabase-issued JWTs
+    supabase_key: str = ""  # anon key — limited RLS-scoped access
+    supabase_service_role_key: str = ""  # BACKEND ONLY — never log or expose
+    supabase_db_url: str = ""  # direct DB connection (asyncpg)
+    supabase_jwt_secret: str = ""  # for verifying Supabase-issued JWTs
 
     # ─────────────────────────────────────────────────────────────
     # Redis
@@ -81,7 +81,9 @@ class Settings(BaseSettings):
     # Authentication / Security
     # ─────────────────────────────────────────────────────────────
 
-    jwt_secret_key: str = Field(...)  # required — min 32 chars; set JWT_SECRET_KEY in .env
+    jwt_secret_key: str = Field(
+        ...
+    )  # required — min 32 chars; set JWT_SECRET_KEY in .env
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
 
@@ -153,10 +155,16 @@ class Settings(BaseSettings):
     # Local Docker — only used by docker-compose (local env)
     # ─────────────────────────────────────────────────────────────
 
-    grafana_password: str = "admin"    # local Docker only — override via env in staging/prod
-    postgres_user: str = "postgres"    # local Docker only — override via env in staging/prod
-    postgres_password: str = "postgres"  # local Docker only — override via env in staging/prod
-    postgres_db: str = "autorag"       # local Docker only — override via env in staging/prod
+    grafana_password: str = (
+        "admin"  # local Docker only — override via env in staging/prod
+    )
+    postgres_user: str = (
+        "postgres"  # local Docker only — override via env in staging/prod
+    )
+    postgres_password: str = (
+        "postgres"  # local Docker only — override via env in staging/prod
+    )
+    postgres_db: str = "autorag"  # local Docker only — override via env in staging/prod
 
     # ─────────────────────────────────────────────────────────────
     # Cost Budgets — Rule 86 (loaded per environment via env vars)
@@ -165,8 +173,12 @@ class Settings(BaseSettings):
 
     max_query_cost_usd: float = Field(0.01, validation_alias="max_query_cost_usd")
     max_eval_cost_usd: float = Field(0.60, validation_alias="max_eval_cost_usd")
-    max_pipeline_build_usd: float = Field(2.00, validation_alias="max_pipeline_build_usd")
-    max_monthly_cost_increase_pct: float = Field(0.20, validation_alias="max_monthly_cost_increase_pct")
+    max_pipeline_build_usd: float = Field(
+        2.00, validation_alias="max_pipeline_build_usd"
+    )
+    max_monthly_cost_increase_pct: float = Field(
+        0.20, validation_alias="max_monthly_cost_increase_pct"
+    )
 
     # ─────────────────────────────────────────────────────────────
     # Token Budgets — Rule 86 (env vars override token_budgets.yaml)

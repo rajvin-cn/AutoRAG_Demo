@@ -5,7 +5,9 @@
 from __future__ import annotations
 
 
-async def hierarchical_chunk(text: str, parent_size: int, child_size: int) -> list[dict]:
+async def hierarchical_chunk(
+    text: str, parent_size: int, child_size: int
+) -> list[dict]:
     """Split text into parent + child chunk pairs."""
     # Returns: [{ "text": str, "chunk_strategy": "hierarchical",
     #             "parent_id": str, "page_number": int }]

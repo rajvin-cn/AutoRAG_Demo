@@ -3,7 +3,11 @@
 # 90% coverage of all conditional edges required
 
 import pytest
-from app.graph.workflow import route_after_evaluation, route_after_diagnosis, route_after_deployment
+from app.graph.workflow import (
+    route_after_evaluation,
+    route_after_diagnosis,
+    route_after_deployment,
+)
 
 
 class TestRouteAfterEvaluation:

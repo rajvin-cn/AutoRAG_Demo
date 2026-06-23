@@ -1,4 +1,5 @@
 """POST /api/v1/diagnose — Classify failure root cause into 5 failure types."""
+
 from fastapi import APIRouter, Depends
 
 from app.core.dependencies import get_trace_id

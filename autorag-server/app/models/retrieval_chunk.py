@@ -3,6 +3,7 @@
 Each row maps to one chunk in autorag_{pipeline_id}_{version}.
 Mandatory metadata columns per Rule 50: source_uri, chunk_strategy, page_number.
 """
+
 from __future__ import annotations
 
 import uuid

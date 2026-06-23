@@ -1,4 +1,5 @@
 """Business logic for evaluation runs — Unified Score, RAGAS, Adversarial gate."""
+
 from __future__ import annotations
 
 
@@ -14,8 +15,12 @@ class EvaluationService:
         raise NotImplementedError
 
     def compute_unified_score(
-        self, recall: float, quality: float, faithfulness: float,
-        latency: float, cost: float
+        self,
+        recall: float,
+        quality: float,
+        faithfulness: float,
+        latency: float,
+        cost: float,
     ) -> float:
         """Score = (0.25×Recall) + (0.35×Quality) + (0.25×Faithfulness) - (0.10×Latency) - (0.05×Cost)"""
         # TODO: implement formula, enforce faithfulness hard block (< 0.5 → block)

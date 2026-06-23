@@ -3,6 +3,7 @@ Retrieval Poisoning Detector — AutoRAG v3.0
 Detects anomalous chunks that may indicate vector store poisoning or adversarial injection.
 Called between retrieval and LLM generation in the Builder/Evaluator nodes.
 """
+
 from __future__ import annotations
 
 import logging
@@ -41,7 +42,9 @@ async def detect_retrieval_poisoning(
         PoisoningResult with suspicious=True if outlier fraction exceeds threshold.
     """
     if not chunks:
-        return PoisoningResult(suspicious=False, outlier_count=0, total_chunks=0, reason=None)
+        return PoisoningResult(
+            suspicious=False, outlier_count=0, total_chunks=0, reason=None
+        )
 
     outliers = [c for c in chunks if c.get("similarity_score", 1.0) < _SIMILARITY_FLOOR]
     outlier_fraction = len(outliers) / len(chunks)
