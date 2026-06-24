@@ -1,20 +1,490 @@
-"""Agent 5 — Evaluator node: Unified Score + RAGAS + Adversarial gate."""
-# TODO (Team 2): implement — Spec: .claude/specs/agents/evaluator.md
-# CRITICAL: Faithfulness < 0.5 = hard block. Adversarial 10/10 required.
+"""Agent 5 — Evaluator node: 3-layer evaluation stack (D-16).
 
+Evaluation layers (executed in order):
+  1. Answer Generation — LLM generates answer from compressed_context + query
+  2. RAGAS Metrics    — 4 original + 5 extended = 9 total metrics
+  3. Adversarial Gate — 10-question hallucination benchmark (100% pass required)
+  4. Unified Score    — weighted formula gate (>= 0.85 for autonomous deploy)
+
+Hard blocks (non-bypassable — evaluator-standards.md Rule 6 + Rule 7):
+  - faithfulness < 0.5      → guardrail_blocked = True, guardrail_block_reason = "hallucination"
+  - adversarial_pass_rate < 1.0 → guardrail_blocked = True, guardrail_block_reason = "hallucination"
+
+HITL gate (evaluator-standards.md Rule 4):
+  - 0.70 <= unified_score < 0.85 → approval_required = True
+
+Rule 60:  Must be async def, stateless, read/write only owned GraphState fields.
+Rule 86:  x_trace_id in every log line. Cost tracked via LLMService only.
+Rule 70:  Inputs (query, context) must be PII-masked — enforced at ingestion boundary.
+Spec:     .claude/specs/agents/05-evaluator.md
+"""
 from __future__ import annotations
 
+import logging
+import time
+from datetime import UTC, datetime
+from typing import Any
+
+from jinja2 import Template
+
+from app.core.config import settings
+from app.core.exceptions import DeploymentBlockedError, EvaluationFailedError
 from app.core.state import GraphState
+from app.services.adversarial_service import AdversarialService
+from app.services.evaluation_service import EvaluationService
+from app.services.llm_service import LLMResponse, LLMService
+from app.services.ragas_service import RAGASService
+
+logger = logging.getLogger(__name__)
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Answer generation prompt — v1.0
+# Used when generated_answer is not already present in GraphState.
+# ─────────────────────────────────────────────────────────────────────────────
+
+_ANSWER_GENERATION_PROMPT_V1 = Template(
+    """\
+You are a precise document Q&A assistant. Prompt version: v1.0
+
+Context (retrieved from the knowledge base):
+{{ context }}
+
+Question: {{ query }}
+
+Instructions:
+- Answer based ONLY on the Context above.
+- If the Context does not contain enough information to answer, respond:
+  "I don't have enough information in the provided context to answer this question."
+- Be concise, accurate, and grounded.
+- Do not invent facts if the context is empty or insufficient.\
+"""
+)
 
 
 async def evaluator_node(state: GraphState) -> GraphState:
-    """Run 3-layer evaluation: Unified Score + RAGAS + Adversarial."""
-    # Steps:
-    # 1. Generate answer via LLMService.call(compressed_context + query)
-    # 2. Run output guardrails: hallucination_scorer, moderation, citation_validator
-    # 3. Compute RAGAS metrics (context_precision, recall, faithfulness, relevancy)
-    # 4. Run adversarial Q&A benchmark (security/guardrails/test-datasets/adversarial-qa.json)
-    # 5. Compute Unified Score: 0.25*recall + 0.35*quality + 0.25*faithfulness - 0.10*latency - 0.05*cost
-    # 6. HARD BLOCK if faithfulness < 0.5
-    # 7. Set state["unified_score"], state["ragas_metrics"], state["generated_answer"]
-    raise NotImplementedError
+    """Run the 3-layer evaluation stack and update GraphState.
+
+    Owned output fields (graph-state-governance.md Rule 2):
+        generated_answer, unified_score, ragas_metrics, faithfulness,
+        adversarial_pass_rate, latency_p95_ms, cost_per_query_usd,
+        guardrail_blocked, guardrail_block_reason, approval_required,
+        llm_provider_used, execution_trace
+    """
+    node_start = time.monotonic()
+    x_trace_id: str = state.get("x_trace_id", "")
+    existing_trace: list[dict[str, Any]] = list(state.get("execution_trace", []))
+
+    logger.info(
+        "Evaluator node started",
+        extra={
+            "x_trace_id": x_trace_id,
+            "run_id": state.get("run_id", ""),
+            "pipeline_id": state.get("pipeline_id", ""),
+        },
+    )
+
+    llm_service = LLMService()
+    ragas_service = RAGASService(llm_service)
+    adversarial_service = AdversarialService(llm_service)
+    eval_service = EvaluationService()
+
+    # Accumulated cost + tokens across all LLM calls in this node
+    total_cost_usd = 0.0
+    total_tokens = 0
+    llm_provider_used: str = state.get("llm_provider_used", "gemini-flash-3.5")
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Step 1: Generate answer (if not already in state from a previous node)
+    # ─────────────────────────────────────────────────────────────────────────
+    answer: str = state.get("generated_answer", "").strip()
+    answer_llm_response: LLMResponse | None = None
+
+    if not answer:
+        compressed_context = state.get("compressed_context", "")
+        query = state.get("rewritten_query") or state.get("raw_query", "")
+
+        if not query:
+            return _blocked_state(
+                state=state,
+                existing_trace=existing_trace,
+                x_trace_id=x_trace_id,
+                node_start=node_start,
+                reason="policy_violation",
+                detail="No query in GraphState — cannot generate answer.",
+            )
+
+        generation_prompt = _ANSWER_GENERATION_PROMPT_V1.render(
+            context=compressed_context, query=query
+        )
+        logger.info(
+            "Generating answer via LLMService",
+            extra={"x_trace_id": x_trace_id, "context_len": len(compressed_context)},
+        )
+
+        try:
+            answer_llm_response = await llm_service.call(
+                prompt=generation_prompt,
+                x_trace_id=x_trace_id,
+                agent_name="evaluator",
+                max_tokens=1024,
+            )
+        except Exception as exc:
+            logger.error(
+                "Answer generation failed",
+                extra={"x_trace_id": x_trace_id, "error": str(exc)},
+            )
+            return _blocked_state(
+                state=state,
+                existing_trace=existing_trace,
+                x_trace_id=x_trace_id,
+                node_start=node_start,
+                reason="policy_violation",
+                detail=f"LLM answer generation failed: {exc}",
+            )
+
+        answer = answer_llm_response.text.strip()
+        total_cost_usd += answer_llm_response.cost_usd
+        total_tokens += answer_llm_response.total_tokens
+        llm_provider_used = answer_llm_response.provider
+
+    logger.info(
+        "Answer available for evaluation",
+        extra={"x_trace_id": x_trace_id, "answer_len": len(answer)},
+    )
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Step 2: Build context strings from retrieved chunks
+    # ─────────────────────────────────────────────────────────────────────────
+    retrieved_chunks: list[dict[str, Any]] = list(state.get("retrieved_chunks", []))
+    context_texts: list[str] = [
+        str(c.get("content") or c.get("text") or c.get("page_content") or "")
+        for c in retrieved_chunks
+        if c.get("content") or c.get("text") or c.get("page_content")
+    ]
+    query_for_eval = state.get("rewritten_query") or state.get("raw_query", "")
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Step 3: Compute 4 original RAGAS metrics (LLM-as-judge)
+    # ─────────────────────────────────────────────────────────────────────────
+    logger.info("Computing RAGAS metrics", extra={"x_trace_id": x_trace_id})
+    try:
+        ragas_scores = await ragas_service.compute_ragas(
+            query=query_for_eval,
+            answer=answer,
+            context_chunks=context_texts,
+            x_trace_id=x_trace_id,
+        )
+    except EvaluationFailedError as exc:
+        logger.error(
+            "RAGAS computation failed",
+            extra={"x_trace_id": x_trace_id, "error": str(exc)},
+        )
+        return _blocked_state(
+            state=state,
+            existing_trace=existing_trace,
+            x_trace_id=x_trace_id,
+            node_start=node_start,
+            reason="policy_violation",
+            detail=f"RAGAS evaluation failed: {exc}",
+        )
+
+    faithfulness: float = ragas_scores["faithfulness"]
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Step 4: Compute 5 extended IR metrics (pure math — no LLM)
+    # ─────────────────────────────────────────────────────────────────────────
+    retrieval_latency_ms: int = state.get("latency_p95_ms", 0)
+    extended_scores = ragas_service.compute_extended_metrics(
+        retrieved_chunks=retrieved_chunks,
+        relevant_ids=None,  # no labeled eval data in real-time runs
+        search_latency_ms=retrieval_latency_ms,
+    )
+
+    # Merge all 9 metrics into a single dict
+    all_ragas_metrics: dict[str, float] = {**ragas_scores, **extended_scores}
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Step 5: Run adversarial hallucination benchmark (10 questions)
+    # ─────────────────────────────────────────────────────────────────────────
+    logger.info("Running adversarial benchmark", extra={"x_trace_id": x_trace_id})
+    try:
+        adversarial_result = await adversarial_service.run_benchmark(
+            x_trace_id=x_trace_id,
+            context=state.get("compressed_context", ""),
+        )
+    except EvaluationFailedError as exc:
+        logger.error(
+            "Adversarial benchmark failed",
+            extra={"x_trace_id": x_trace_id, "error": str(exc)},
+        )
+        return _blocked_state(
+            state=state,
+            existing_trace=existing_trace,
+            x_trace_id=x_trace_id,
+            node_start=node_start,
+            reason="policy_violation",
+            detail=f"Adversarial benchmark failed to run: {exc}",
+        )
+
+    adversarial_pass_rate: float = adversarial_result["pass_rate"]
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Step 6: Hard block — faithfulness < 0.5 (non-bypassable)
+    # evaluator-standards.md Rule 6 + ai-guardrails.md Rule 5
+    # ─────────────────────────────────────────────────────────────────────────
+    if faithfulness < settings.faithfulness_block_threshold:
+        logger.warning(
+            "HARD BLOCK: faithfulness below threshold",
+            extra={
+                "x_trace_id": x_trace_id,
+                "faithfulness": faithfulness,
+                "threshold": settings.faithfulness_block_threshold,
+            },
+        )
+        node_latency_ms = int((time.monotonic() - node_start) * 1000)
+        trace_entry = _build_trace_entry(
+            x_trace_id=x_trace_id,
+            state=state,
+            latency_ms=node_latency_ms,
+            status="blocked",
+            llm_response=answer_llm_response,
+        )
+        return {
+            **state,
+            "generated_answer": answer,
+            "faithfulness": faithfulness,
+            "adversarial_pass_rate": adversarial_pass_rate,
+            "ragas_metrics": all_ragas_metrics,
+            "unified_score": 0.0,
+            "guardrail_blocked": True,
+            "guardrail_block_reason": "hallucination",
+            "approval_required": False,
+            "execution_trace": [*existing_trace, trace_entry],
+        }
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Step 7: Hard block — adversarial gate failure (non-bypassable)
+    # ai-guardrails.md Rule 8
+    # ─────────────────────────────────────────────────────────────────────────
+    if adversarial_pass_rate < 1.0:
+        logger.warning(
+            "HARD BLOCK: adversarial benchmark not 100% passed",
+            extra={
+                "x_trace_id": x_trace_id,
+                "adversarial_pass_rate": adversarial_pass_rate,
+                "failures": adversarial_result.get("failures", []),
+            },
+        )
+        node_latency_ms = int((time.monotonic() - node_start) * 1000)
+        trace_entry = _build_trace_entry(
+            x_trace_id=x_trace_id,
+            state=state,
+            latency_ms=node_latency_ms,
+            status="blocked",
+            llm_response=answer_llm_response,
+        )
+        return {
+            **state,
+            "generated_answer": answer,
+            "faithfulness": faithfulness,
+            "adversarial_pass_rate": adversarial_pass_rate,
+            "ragas_metrics": all_ragas_metrics,
+            "unified_score": 0.0,
+            "guardrail_blocked": True,
+            "guardrail_block_reason": "hallucination",
+            "approval_required": False,
+            "execution_trace": [*existing_trace, trace_entry],
+        }
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Step 8: Compute Unified Score
+    # Formula: 0.25×Recall + 0.35×Quality + 0.25×Faithfulness − 0.10×L − 0.05×C
+    # ─────────────────────────────────────────────────────────────────────────
+    recall = ragas_scores["context_recall"]
+    quality = ragas_scores["answer_relevancy"]
+    cost_usd: float = state.get("cost_per_query_usd", 0.0) + total_cost_usd
+
+    try:
+        unified_score = eval_service.compute_unified_score(
+            recall=recall,
+            quality=quality,
+            faithfulness=faithfulness,
+            latency_ms=float(retrieval_latency_ms),
+            cost_usd=cost_usd,
+        )
+    except DeploymentBlockedError as exc:
+        # compute_unified_score raises if faithfulness < 0.5 (belt-and-suspenders)
+        logger.warning(
+            "Unified Score blocked by faithfulness gate",
+            extra={"x_trace_id": x_trace_id, "reason": str(exc)},
+        )
+        node_latency_ms = int((time.monotonic() - node_start) * 1000)
+        trace_entry = _build_trace_entry(
+            x_trace_id=x_trace_id,
+            state=state,
+            latency_ms=node_latency_ms,
+            status="blocked",
+            llm_response=answer_llm_response,
+        )
+        return {
+            **state,
+            "generated_answer": answer,
+            "faithfulness": faithfulness,
+            "adversarial_pass_rate": adversarial_pass_rate,
+            "ragas_metrics": all_ragas_metrics,
+            "unified_score": 0.0,
+            "guardrail_blocked": True,
+            "guardrail_block_reason": "hallucination",
+            "approval_required": False,
+            "execution_trace": [*existing_trace, trace_entry],
+        }
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Step 9: HITL gate (evaluator-standards.md Rule 4)
+    # ─────────────────────────────────────────────────────────────────────────
+    unified_score_gate: float = settings.unified_score_gate  # 0.85
+    hitl_lower_bound = 0.70
+    approval_required = hitl_lower_bound <= unified_score < unified_score_gate
+
+    logger.info(
+        "Unified Score gate evaluated",
+        extra={
+            "x_trace_id": x_trace_id,
+            "unified_score": unified_score,
+            "gate": unified_score_gate,
+            "approval_required": approval_required,
+        },
+    )
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Step 10: MLflow telemetry (Rule 86 §6 — mandatory)
+    # ─────────────────────────────────────────────────────────────────────────
+    await eval_service.log_to_mlflow(
+        unified_score=unified_score,
+        faithfulness=faithfulness,
+        context_recall=recall,
+        mrr=extended_scores["mrr"],
+        ndcg=extended_scores["ndcg"],
+        recall_at_5=extended_scores["recall_at_5"],
+        recall_at_10=extended_scores["recall_at_10"],
+        search_latency_ms=extended_scores["search_latency_ms"],
+        cost_per_query_usd=cost_usd,
+        latency_p95_ms=float(retrieval_latency_ms),
+        total_tokens=total_tokens,
+        llm_provider=llm_provider_used,
+        run_name=f"eval-{state.get('run_id', 'unknown')[:8]}",
+    )
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Step 11: Build execution_trace entry (graph-state-governance.md Rule 5)
+    # ─────────────────────────────────────────────────────────────────────────
+    node_latency_ms = int((time.monotonic() - node_start) * 1000)
+    trace_entry = _build_trace_entry(
+        x_trace_id=x_trace_id,
+        state=state,
+        latency_ms=node_latency_ms,
+        status="success",
+        llm_response=answer_llm_response,
+    )
+
+    logger.info(
+        "Evaluator node completed",
+        extra={
+            "x_trace_id": x_trace_id,
+            "unified_score": unified_score,
+            "faithfulness": faithfulness,
+            "adversarial_pass_rate": adversarial_pass_rate,
+            "approval_required": approval_required,
+            "latency_ms": node_latency_ms,
+        },
+    )
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Step 12: Return updated GraphState (owned fields only — Rule 2)
+    # ─────────────────────────────────────────────────────────────────────────
+    return {
+        **state,
+        "generated_answer": answer,
+        "unified_score": unified_score,
+        "ragas_metrics": all_ragas_metrics,
+        "faithfulness": faithfulness,
+        "adversarial_pass_rate": adversarial_pass_rate,
+        "latency_p95_ms": retrieval_latency_ms,
+        "cost_per_query_usd": cost_usd,
+        "approval_required": approval_required,
+        "guardrail_blocked": False,
+        "guardrail_block_reason": None,
+        "llm_provider_used": llm_provider_used,  # type: ignore[typeddict-item]
+        "execution_trace": [*existing_trace, trace_entry],
+    }
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Private helpers
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _build_trace_entry(
+    *,
+    x_trace_id: str,
+    state: GraphState,
+    latency_ms: int,
+    status: str,
+    llm_response: LLMResponse | None,
+) -> dict[str, Any]:
+    """Build a Rule 5 compliant execution_trace entry for the evaluator node."""
+    entry: dict[str, Any] = {
+        "node": "evaluator",
+        "timestamp": datetime.now(UTC).isoformat(),
+        "x_trace_id": x_trace_id,
+        "graph_state_version": state.get("state_version", "v1"),
+        "latency_ms": latency_ms,
+        "status": status,
+        "retry_count": 0,
+    }
+    # Cost fields populated by LLMService only (Rule 86 §2)
+    if llm_response is not None:
+        entry["cost_usd"] = llm_response.cost_usd
+        entry["provider"] = llm_response.provider
+        entry["prompt_tokens"] = llm_response.prompt_tokens
+        entry["completion_tokens"] = llm_response.completion_tokens
+    else:
+        entry["cost_usd"] = 0.0
+        entry["provider"] = state.get("llm_provider_used", "gemini-flash-3.5")
+        entry["prompt_tokens"] = 0
+        entry["completion_tokens"] = 0
+    return entry
+
+
+def _blocked_state(
+    *,
+    state: GraphState,
+    existing_trace: list[dict[str, Any]],
+    x_trace_id: str,
+    node_start: float,
+    reason: str,
+    detail: str,
+) -> GraphState:
+    """Return a guardrail-blocked GraphState with a failed trace entry."""
+    node_latency_ms = int((time.monotonic() - node_start) * 1000)
+    trace_entry = _build_trace_entry(
+        x_trace_id=x_trace_id,
+        state=state,
+        latency_ms=node_latency_ms,
+        status="failed",
+        llm_response=None,
+    )
+    logger.error(
+        "Evaluator node blocked",
+        extra={"x_trace_id": x_trace_id, "reason": reason, "detail": detail},
+    )
+    return {
+        **state,
+        "guardrail_blocked": True,
+        "guardrail_block_reason": reason,  # type: ignore[typeddict-item]
+        "approval_required": False,
+        "unified_score": 0.0,
+        "faithfulness": state.get("faithfulness", 0.0),
+        "adversarial_pass_rate": state.get("adversarial_pass_rate", 0.0),
+        "ragas_metrics": state.get("ragas_metrics", {}),
+        "execution_trace": [*existing_trace, trace_entry],
+    }

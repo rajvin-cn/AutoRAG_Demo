@@ -26,6 +26,8 @@ dependencies = [
     "cohere>=5.5.0",
     # Evaluation
     "ragas>=0.1.0",
+    "mlflow>=2.14.0",
+    "datasets>=2.19.0",
     # Observability (Prometheus + Grafana + CloudWatch per approved stack — no Sentry)
     "prometheus-fastapi-instrumentator>=7.0.0",
     "structlog>=24.0.0",

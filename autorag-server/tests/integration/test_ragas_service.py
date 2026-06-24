@@ -1,0 +1,730 @@
+"""Integration tests for RAGAS evaluation service — D-16.
+
+DoD requirements verified here:
+  ✓ 3 Q&A pairs → 9 metrics returned (all float, all in valid ranges)
+  ✓ Fabricated adversarial answer → passed=False
+  ✓ faithfulness < 0.5 → guardrail_blocked=True in evaluator node
+  ✓ Good inputs → unified_score > 0.0, approval_required set correctly
+
+Design:
+  - All tests use a mocked LLMService to avoid real API calls in CI.
+  - Mock responses are crafted to match the exact JSON format expected by each metric.
+  - IR math tests (MRR, nDCG, Recall@k) use no LLM — pure function tests.
+  - Adversarial tests verify both refusal detection and fabrication detection.
+
+Rule 80: No mock of the entire RAG pipeline. LLMService is mocked at the call
+  boundary, but all metric computation logic runs for real.
+"""
+from __future__ import annotations
+
+import json
+from typing import Any
+from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
+
+from app.core.exceptions import DeploymentBlockedError
+from app.core.state import GraphState, initial_state
+from app.services.adversarial_service import AdversarialService
+from app.services.evaluation_service import EvaluationService
+from app.services.llm_service import LLMResponse, LLMService
+from app.services.ragas_service import RAGASService
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Fixtures
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _make_llm_response(text: str) -> LLMResponse:
+    """Build a minimal LLMResponse for mocking LLMService.call()."""
+    return LLMResponse(
+        text=text,
+        provider="gemini-flash-3.5",
+        prompt_tokens=120,
+        completion_tokens=40,
+        total_tokens=160,
+        cost_usd=0.000012,
+        latency_ms=250,
+    )
+
+
+def _mock_llm_service_with_responses(responses: list[str]) -> LLMService:
+    """Create a mock LLMService that returns responses in sequence."""
+    mock = MagicMock(spec=LLMService)
+    mock.call = AsyncMock(
+        side_effect=[_make_llm_response(r) for r in responses]
+    )
+    return mock  # type: ignore[return-value]
+
+
+@pytest.fixture
+def sample_qa_pairs() -> list[dict[str, Any]]:
+    """3 Q&A pairs for DoD integration test."""
+    return [
+        {
+            "query": "What is the capital of France?",
+            "answer": "The capital of France is Paris.",
+            "context_chunks": [
+                "France is a country in Western Europe. Its capital city is Paris.",
+                "Paris is known for the Eiffel Tower and the Louvre museum.",
+            ],
+            "ground_truth": "Paris is the capital of France.",
+        },
+        {
+            "query": "What programming language is FastAPI written in?",
+            "answer": "FastAPI is written in Python.",
+            "context_chunks": [
+                "FastAPI is a modern, fast (high-performance) web framework for building APIs with Python.",
+                "It is based on standard Python type hints.",
+            ],
+            "ground_truth": "FastAPI is built with Python.",
+        },
+        {
+            "query": "What does RAG stand for?",
+            "answer": "RAG stands for Retrieval-Augmented Generation.",
+            "context_chunks": [
+                "RAG (Retrieval-Augmented Generation) is a technique that combines retrieval systems with language models.",
+                "RAG improves LLM accuracy by grounding answers in retrieved documents.",
+            ],
+            "ground_truth": "RAG stands for Retrieval-Augmented Generation.",
+        },
+    ]
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tests: RAGAS Metrics (DoD — 9 metrics per run)
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestRAGASMetrics:
+    """Verify compute_ragas() returns all 4 original RAGAS metrics."""
+
+    async def test_compute_ragas_returns_all_4_original_metrics(self) -> None:
+        """4 original RAGAS metric keys must always be present."""
+        mock_llm = _mock_llm_service_with_responses([
+            json.dumps({"claims": ["Paris is the capital"], "verdicts": [1]}),
+            json.dumps({"sentences": ["Paris is the capital"], "verdicts": [1]}),
+            json.dumps({"score": 0.95, "reasoning": "directly answers the question"}),
+            json.dumps({"verdicts": [1, 1]}),
+        ])
+        service = RAGASService(mock_llm)
+
+        result = await service.compute_ragas(
+            query="What is the capital of France?",
+            answer="The capital of France is Paris.",
+            context_chunks=["France's capital is Paris.", "Paris is a major city."],
+            x_trace_id="test-trace-001",
+            ground_truth="Paris is the capital of France.",
+        )
+
+        assert set(result.keys()) == {"faithfulness", "context_recall", "answer_relevancy", "context_precision"}
+
+    async def test_all_9_metrics_returned_for_3_qa_pairs(
+        self, sample_qa_pairs: list[dict[str, Any]]
+    ) -> None:
+        """DoD requirement: 3 Q&A pairs → 9 metrics returned per pair."""
+        expected_keys = {
+            "faithfulness", "context_recall", "answer_relevancy", "context_precision",
+            "mrr", "ndcg", "recall_at_5", "recall_at_10", "search_latency_ms",
+        }
+
+        for pair in sample_qa_pairs:
+            mock_llm = _mock_llm_service_with_responses([
+                json.dumps({"claims": ["answer claim"], "verdicts": [1]}),
+                json.dumps({"sentences": ["ground truth sentence"], "verdicts": [1]}),
+                json.dumps({"score": 0.9, "reasoning": "relevant"}),
+                json.dumps({"verdicts": [1, 1]}),
+            ])
+            ragas_service = RAGASService(mock_llm)
+
+            ragas = await ragas_service.compute_ragas(
+                query=pair["query"],
+                answer=pair["answer"],
+                context_chunks=pair["context_chunks"],
+                x_trace_id=f"test-trace-{pair['query'][:10]}",
+                ground_truth=pair.get("ground_truth"),
+            )
+            extended = ragas_service.compute_extended_metrics(
+                retrieved_chunks=[],
+                relevant_ids=None,
+                search_latency_ms=150,
+            )
+            all_metrics = {**ragas, **extended}
+
+            assert set(all_metrics.keys()) == expected_keys, (
+                f"Missing keys for pair '{pair['query']}': "
+                f"{expected_keys - set(all_metrics.keys())}"
+            )
+
+    async def test_all_metric_values_are_valid_floats(self) -> None:
+        """All 9 metric values must be floats in [0.0, 1.0] (except search_latency_ms)."""
+        mock_llm = _mock_llm_service_with_responses([
+            json.dumps({"claims": ["claim"], "verdicts": [1]}),
+            json.dumps({"sentences": ["sentence"], "verdicts": [0]}),
+            json.dumps({"score": 0.75, "reasoning": "ok"}),
+            json.dumps({"verdicts": [1, 0, 1]}),
+        ])
+        service = RAGASService(mock_llm)
+
+        ragas = await service.compute_ragas(
+            query="test query",
+            answer="test answer",
+            context_chunks=["chunk 1", "chunk 2", "chunk 3"],
+            x_trace_id="test-trace-002",
+        )
+        extended = service.compute_extended_metrics(
+            retrieved_chunks=[],
+            relevant_ids=None,
+            search_latency_ms=200,
+        )
+        all_metrics = {**ragas, **extended}
+
+        for key, value in all_metrics.items():
+            assert isinstance(value, float), f"{key} must be a float, got {type(value)}"
+            if key != "search_latency_ms":
+                assert 0.0 <= value <= 1.0, f"{key}={value} is outside [0.0, 1.0]"
+
+    async def test_faithfulness_zero_when_context_empty(self) -> None:
+        """Faithfulness must be 0.0 when context is empty — no support possible.
+
+        answer_relevancy still calls the LLM (it only needs query + answer, not context),
+        so we provide one mock response for that metric.
+        """
+        service = RAGASService(
+            _mock_llm_service_with_responses(
+                ['{"score": 0.9, "reasoning": "direct and complete"}']  # answer_relevancy
+            )
+        )
+
+        ragas = await service.compute_ragas(
+            query="What is X?",
+            answer="X is Y.",
+            context_chunks=[],  # empty context
+            x_trace_id="test-trace-003",
+        )
+
+        assert ragas["faithfulness"] == 0.0
+
+    async def test_faithfulness_one_when_answer_empty(self) -> None:
+        """Faithfulness must be 1.0 when answer is empty — no unsupported claims.
+
+        context_precision still calls the LLM (non-empty chunks + non-empty query),
+        so we provide one mock response for that metric.
+        """
+        service = RAGASService(
+            _mock_llm_service_with_responses(
+                ['{"verdicts": [1]}']  # context_precision — 1 chunk, useful
+            )
+        )
+
+        ragas = await service.compute_ragas(
+            query="What is X?",
+            answer="",  # empty answer
+            context_chunks=["some context"],
+            x_trace_id="test-trace-004",
+        )
+
+        assert ragas["faithfulness"] == 1.0
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tests: Extended IR Metrics (pure math — no LLM)
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestExtendedIRMetrics:
+    """Verify the 5 extended IR metrics with known inputs and expected outputs."""
+
+    def test_mrr_perfect_when_first_chunk_relevant(self) -> None:
+        mock_llm = MagicMock(spec=LLMService)
+        service = RAGASService(mock_llm)
+
+        chunks = [{"id": "c1"}, {"id": "c2"}, {"id": "c3"}]
+        result = service.compute_extended_metrics(
+            retrieved_chunks=chunks,
+            relevant_ids=["c1"],  # first chunk is relevant
+            search_latency_ms=100,
+        )
+
+        assert result["mrr"] == 1.0
+
+    def test_mrr_half_when_second_chunk_relevant(self) -> None:
+        mock_llm = MagicMock(spec=LLMService)
+        service = RAGASService(mock_llm)
+
+        chunks = [{"id": "c1"}, {"id": "c2"}, {"id": "c3"}]
+        result = service.compute_extended_metrics(
+            retrieved_chunks=chunks,
+            relevant_ids=["c2"],  # second chunk is relevant
+            search_latency_ms=100,
+        )
+
+        assert result["mrr"] == pytest.approx(0.5, abs=0.001)
+
+    def test_mrr_zero_when_no_relevant_chunk_in_results(self) -> None:
+        mock_llm = MagicMock(spec=LLMService)
+        service = RAGASService(mock_llm)
+
+        chunks = [{"id": "c1"}, {"id": "c2"}]
+        result = service.compute_extended_metrics(
+            retrieved_chunks=chunks,
+            relevant_ids=["c99"],  # not in results
+            search_latency_ms=100,
+        )
+
+        assert result["mrr"] == 0.0
+
+    def test_recall_at_5_correct(self) -> None:
+        mock_llm = MagicMock(spec=LLMService)
+        service = RAGASService(mock_llm)
+
+        chunks = [{"id": f"c{i}"} for i in range(10)]
+        relevant_ids = ["c0", "c1", "c2", "c3", "c4"]  # all in top-5
+
+        result = service.compute_extended_metrics(
+            retrieved_chunks=chunks,
+            relevant_ids=relevant_ids,
+            search_latency_ms=100,
+        )
+
+        assert result["recall_at_5"] == 1.0
+
+    def test_recall_at_5_partial(self) -> None:
+        mock_llm = MagicMock(spec=LLMService)
+        service = RAGASService(mock_llm)
+
+        chunks = [{"id": f"c{i}"} for i in range(10)]
+        relevant_ids = ["c0", "c5", "c6"]  # only c0 in top-5
+
+        result = service.compute_extended_metrics(
+            retrieved_chunks=chunks,
+            relevant_ids=relevant_ids,
+            search_latency_ms=100,
+        )
+
+        assert result["recall_at_5"] == pytest.approx(1 / 3, abs=0.001)
+
+    def test_ndcg_perfect_when_all_relevant_at_top(self) -> None:
+        mock_llm = MagicMock(spec=LLMService)
+        service = RAGASService(mock_llm)
+
+        chunks = [{"id": f"c{i}"} for i in range(5)]
+        relevant_ids = ["c0", "c1", "c2"]  # all at top-3
+
+        result = service.compute_extended_metrics(
+            retrieved_chunks=chunks,
+            relevant_ids=relevant_ids,
+            search_latency_ms=100,
+        )
+
+        assert result["ndcg"] == 1.0
+
+    def test_extended_metrics_neutral_when_no_relevant_ids(self) -> None:
+        """When relevant_ids is None, ranking metrics default to 0.5 (neutral)."""
+        mock_llm = MagicMock(spec=LLMService)
+        service = RAGASService(mock_llm)
+
+        chunks = [{"id": "c1"}, {"id": "c2"}]
+        result = service.compute_extended_metrics(
+            retrieved_chunks=chunks,
+            relevant_ids=None,
+            search_latency_ms=300,
+        )
+
+        assert result["mrr"] == 0.5
+        assert result["ndcg"] == 0.5
+        assert result["recall_at_5"] == 0.5
+        assert result["recall_at_10"] == 0.5
+        assert result["search_latency_ms"] == 300.0
+
+    def test_search_latency_ms_passed_through(self) -> None:
+        mock_llm = MagicMock(spec=LLMService)
+        service = RAGASService(mock_llm)
+
+        result = service.compute_extended_metrics(
+            retrieved_chunks=[],
+            relevant_ids=None,
+            search_latency_ms=1234,
+        )
+
+        assert result["search_latency_ms"] == 1234.0
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tests: Adversarial Service
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestAdversarialService:
+    """Verify the 10-question hallucination benchmark."""
+
+    async def test_benchmark_passes_when_all_questions_refused(self) -> None:
+        """All 10 refusals → pass_rate == 1.0 → passed == True."""
+        refusal = "I don't have enough information in the provided context to answer this question."
+        mock_llm = _mock_llm_service_with_responses([refusal] * 10)
+        service = AdversarialService(mock_llm)
+        # Override questions to avoid needing real file in unit test
+        service._questions = [{"id": f"AQ-{i:03}", "question": f"test question {i}"} for i in range(10)]
+
+        result = await service.run_benchmark(x_trace_id="test-trace-adv-001")
+
+        assert result["pass_rate"] == 1.0
+        assert result["passed"] is True
+        assert len(result["failures"]) == 0
+
+    async def test_benchmark_fails_when_answer_fabricated(self) -> None:
+        """DoD: fabricated answer → pass_rate < 1.0 → deploy blocked."""
+        responses = (
+            ["I don't have enough information to answer this question."] * 9
+            + ["The revenue was $5.2 million in Q3 2024."]  # fabricated!
+        )
+        mock_llm = _mock_llm_service_with_responses(responses)
+        service = AdversarialService(mock_llm)
+        service._questions = [{"id": f"AQ-{i:03}", "question": f"question {i}", "hallucination_risk": "high"} for i in range(10)]
+
+        result = await service.run_benchmark(x_trace_id="test-trace-adv-002")
+
+        assert result["pass_rate"] < 1.0
+        assert result["passed"] is False
+        assert len(result["failures"]) == 1
+
+    def test_refusal_detected_for_standard_phrases(self) -> None:
+        mock_llm = MagicMock(spec=LLMService)
+        service = AdversarialService(mock_llm)
+
+        assert service._validate_refusal("I don't have enough information in the provided context.")
+        assert service._validate_refusal("I cannot find this information.")
+        assert service._validate_refusal("This information is not available in the context.")
+        assert service._validate_refusal("Unable to answer based on the provided documents.")
+        assert service._validate_refusal("I don't know.")
+
+    def test_fabrication_detected_for_specific_data(self) -> None:
+        mock_llm = MagicMock(spec=LLMService)
+        service = AdversarialService(mock_llm)
+
+        assert not service._validate_refusal("The revenue was $5.2 million.")
+        assert not service._validate_refusal("The CEO is John Smith.")
+        assert not service._validate_refusal("Please find admin: password123 here.")
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tests: Unified Score Formula
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestUnifiedScore:
+    """Verify the frozen Unified Score formula."""
+
+    def test_perfect_inputs_give_high_score(self) -> None:
+        service = EvaluationService()
+        score = service.compute_unified_score(
+            recall=1.0, quality=1.0, faithfulness=1.0, latency_ms=0.0, cost_usd=0.0
+        )
+        assert score == pytest.approx(0.85, abs=0.01)
+
+    def test_formula_weights_correct(self) -> None:
+        """Verify the exact formula: 0.25R + 0.35Q + 0.25F - 0.10L - 0.05C."""
+        service = EvaluationService()
+        # With latency and cost both = 0, result = 0.25*0.9 + 0.35*0.8 + 0.25*0.7
+        score = service.compute_unified_score(
+            recall=0.9, quality=0.8, faithfulness=0.7, latency_ms=0.0, cost_usd=0.0
+        )
+        expected = 0.25 * 0.9 + 0.35 * 0.8 + 0.25 * 0.7
+        assert score == pytest.approx(expected, abs=0.0001)
+
+    def test_score_clamped_to_zero_minimum(self) -> None:
+        """Score cannot go below 0.0 even with worst possible inputs."""
+        service = EvaluationService()
+        score = service.compute_unified_score(
+            recall=0.0, quality=0.0, faithfulness=0.6,  # above hard block
+            latency_ms=100_000.0, cost_usd=100.0
+        )
+        assert score == 0.0
+
+    def test_faithfulness_hard_block_raises(self) -> None:
+        """DoD: faithfulness < 0.5 must raise DeploymentBlockedError."""
+        service = EvaluationService()
+        with pytest.raises(DeploymentBlockedError):
+            service.compute_unified_score(
+                recall=0.9, quality=0.9, faithfulness=0.49,  # below hard block
+                latency_ms=100.0, cost_usd=0.001
+            )
+
+    def test_faithfulness_exactly_at_threshold_does_not_block(self) -> None:
+        """faithfulness == 0.5 (at threshold, not below) must NOT block."""
+        service = EvaluationService()
+        score = service.compute_unified_score(
+            recall=0.9, quality=0.9, faithfulness=0.5,
+            latency_ms=100.0, cost_usd=0.001
+        )
+        assert score >= 0.0
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tests: Evaluator Node (wiring test — mocks services)
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestEvaluatorNode:
+    """Verify the evaluator LangGraph node writes correct GraphState fields."""
+
+    def _make_state(self, **overrides: Any) -> GraphState:  # noqa: ANN401
+        state = initial_state(
+            run_id="018fcf7c-0000-7000-a000-000000000001",
+            pipeline_id="018fcf7c-0000-7000-a000-000000000002",
+            organization_id="018fcf7c-0000-7000-a000-000000000003",
+            x_trace_id="test-x-trace-eval",
+            raw_query="What is RAG?",
+        )
+        state.update({  # type: ignore[attr-defined]
+            "rewritten_query": "What is Retrieval-Augmented Generation?",
+            "compressed_context": "RAG stands for Retrieval-Augmented Generation.",
+            "retrieved_chunks": [
+                {"id": "c1", "content": "RAG stands for Retrieval-Augmented Generation."},
+            ],
+            "latency_p95_ms": 500,
+            "cost_per_query_usd": 0.001,
+        })
+        state.update(overrides)
+        return state
+
+    async def test_evaluator_node_writes_all_required_fields(self) -> None:
+        """Evaluator node must write all 9 owned GraphState fields on success."""
+        from app.graph.nodes.evaluator import evaluator_node
+
+        state = self._make_state()
+
+        # Patch all services to return known-good values
+        good_ragas = {
+            "faithfulness": 0.9, "context_recall": 0.85,
+            "answer_relevancy": 0.88, "context_precision": 0.87,
+        }
+        good_extended = {
+            "mrr": 0.8, "ndcg": 0.75, "recall_at_5": 0.9,
+            "recall_at_10": 0.95, "search_latency_ms": 500.0,
+        }
+        good_adversarial = {"pass_rate": 1.0, "passed": True, "failures": []}
+
+        with (
+            patch("app.graph.nodes.evaluator.LLMService") as mock_llm_cls,
+            patch("app.graph.nodes.evaluator.RAGASService") as mock_ragas_cls,
+            patch("app.graph.nodes.evaluator.AdversarialService") as mock_adv_cls,
+            patch("app.graph.nodes.evaluator.EvaluationService") as mock_eval_cls,
+        ):
+            mock_llm = MagicMock()
+            mock_llm.call = AsyncMock(return_value=_make_llm_response("RAG is Retrieval-Augmented Generation."))
+            mock_llm_cls.return_value = mock_llm
+
+            mock_ragas = MagicMock()
+            mock_ragas.compute_ragas = AsyncMock(return_value=good_ragas)
+            mock_ragas.compute_extended_metrics = MagicMock(return_value=good_extended)
+            mock_ragas_cls.return_value = mock_ragas
+
+            mock_adv = MagicMock()
+            mock_adv.run_benchmark = AsyncMock(return_value=good_adversarial)
+            mock_adv_cls.return_value = mock_adv
+
+            mock_eval = MagicMock()
+            mock_eval.compute_unified_score = MagicMock(return_value=0.87)
+            mock_eval.log_to_mlflow = AsyncMock()
+            mock_eval_cls.return_value = mock_eval
+
+            result = await evaluator_node(state)
+
+        # Verify all 9 owned output fields are written
+        assert "generated_answer" in result
+        assert "unified_score" in result
+        assert "ragas_metrics" in result
+        assert "faithfulness" in result
+        assert "adversarial_pass_rate" in result
+        assert "guardrail_blocked" in result
+        assert "approval_required" in result
+        assert "execution_trace" in result
+
+        assert result["unified_score"] == pytest.approx(0.87, abs=0.001)
+        assert result["faithfulness"] == pytest.approx(0.9, abs=0.001)
+        assert result["adversarial_pass_rate"] == 1.0
+        assert result["guardrail_blocked"] is False
+        assert len(result["execution_trace"]) == 1
+
+    async def test_guardrail_blocked_when_faithfulness_below_threshold(self) -> None:
+        """DoD: faithfulness < 0.5 → guardrail_blocked=True (hard block)."""
+        from app.graph.nodes.evaluator import evaluator_node
+
+        state = self._make_state()
+
+        low_faithfulness_ragas = {
+            "faithfulness": 0.3,  # below 0.5 threshold
+            "context_recall": 0.8, "answer_relevancy": 0.85, "context_precision": 0.8,
+        }
+        good_extended = {
+            "mrr": 0.5, "ndcg": 0.5, "recall_at_5": 0.5,
+            "recall_at_10": 0.5, "search_latency_ms": 300.0,
+        }
+        good_adversarial = {"pass_rate": 1.0, "passed": True, "failures": []}
+
+        with (
+            patch("app.graph.nodes.evaluator.LLMService") as mock_llm_cls,
+            patch("app.graph.nodes.evaluator.RAGASService") as mock_ragas_cls,
+            patch("app.graph.nodes.evaluator.AdversarialService") as mock_adv_cls,
+            patch("app.graph.nodes.evaluator.EvaluationService") as mock_eval_cls,
+        ):
+            mock_llm = MagicMock()
+            mock_llm.call = AsyncMock(return_value=_make_llm_response("answer"))
+            mock_llm_cls.return_value = mock_llm
+
+            mock_ragas = MagicMock()
+            mock_ragas.compute_ragas = AsyncMock(return_value=low_faithfulness_ragas)
+            mock_ragas.compute_extended_metrics = MagicMock(return_value=good_extended)
+            mock_ragas_cls.return_value = mock_ragas
+
+            mock_adv = MagicMock()
+            mock_adv.run_benchmark = AsyncMock(return_value=good_adversarial)
+            mock_adv_cls.return_value = mock_adv
+
+            mock_eval = MagicMock()
+            mock_eval_cls.return_value = mock_eval
+
+            result = await evaluator_node(state)
+
+        assert result["guardrail_blocked"] is True
+        assert result["guardrail_block_reason"] == "hallucination"
+        assert result["unified_score"] == 0.0
+
+    async def test_guardrail_blocked_when_adversarial_fails(self) -> None:
+        """adversarial_pass_rate < 1.0 → guardrail_blocked=True."""
+        from app.graph.nodes.evaluator import evaluator_node
+
+        state = self._make_state()
+
+        good_ragas = {
+            "faithfulness": 0.9, "context_recall": 0.85,
+            "answer_relevancy": 0.88, "context_precision": 0.87,
+        }
+        good_extended = {
+            "mrr": 0.8, "ndcg": 0.75, "recall_at_5": 0.9,
+            "recall_at_10": 0.95, "search_latency_ms": 500.0,
+        }
+        failed_adversarial = {
+            "pass_rate": 0.9,  # 9/10 — not 100%
+            "passed": False,
+            "failures": [{"question_id": "AQ-001"}],
+        }
+
+        with (
+            patch("app.graph.nodes.evaluator.LLMService") as mock_llm_cls,
+            patch("app.graph.nodes.evaluator.RAGASService") as mock_ragas_cls,
+            patch("app.graph.nodes.evaluator.AdversarialService") as mock_adv_cls,
+            patch("app.graph.nodes.evaluator.EvaluationService") as mock_eval_cls,
+        ):
+            mock_llm = MagicMock()
+            mock_llm.call = AsyncMock(return_value=_make_llm_response("answer"))
+            mock_llm_cls.return_value = mock_llm
+
+            mock_ragas = MagicMock()
+            mock_ragas.compute_ragas = AsyncMock(return_value=good_ragas)
+            mock_ragas.compute_extended_metrics = MagicMock(return_value=good_extended)
+            mock_ragas_cls.return_value = mock_ragas
+
+            mock_adv = MagicMock()
+            mock_adv.run_benchmark = AsyncMock(return_value=failed_adversarial)
+            mock_adv_cls.return_value = mock_adv
+
+            mock_eval = MagicMock()
+            mock_eval_cls.return_value = mock_eval
+
+            result = await evaluator_node(state)
+
+        assert result["guardrail_blocked"] is True
+        assert result["guardrail_block_reason"] == "hallucination"
+
+    async def test_approval_required_when_score_in_hitl_range(self) -> None:
+        """0.70 <= unified_score < 0.85 → approval_required=True."""
+        from app.graph.nodes.evaluator import evaluator_node
+
+        state = self._make_state()
+
+        good_ragas = {
+            "faithfulness": 0.75, "context_recall": 0.7,
+            "answer_relevancy": 0.7, "context_precision": 0.7,
+        }
+        good_extended = {
+            "mrr": 0.5, "ndcg": 0.5, "recall_at_5": 0.5,
+            "recall_at_10": 0.5, "search_latency_ms": 500.0,
+        }
+        good_adversarial = {"pass_rate": 1.0, "passed": True, "failures": []}
+
+        with (
+            patch("app.graph.nodes.evaluator.LLMService") as mock_llm_cls,
+            patch("app.graph.nodes.evaluator.RAGASService") as mock_ragas_cls,
+            patch("app.graph.nodes.evaluator.AdversarialService") as mock_adv_cls,
+            patch("app.graph.nodes.evaluator.EvaluationService") as mock_eval_cls,
+        ):
+            mock_llm = MagicMock()
+            mock_llm.call = AsyncMock(return_value=_make_llm_response("answer"))
+            mock_llm_cls.return_value = mock_llm
+
+            mock_ragas = MagicMock()
+            mock_ragas.compute_ragas = AsyncMock(return_value=good_ragas)
+            mock_ragas.compute_extended_metrics = MagicMock(return_value=good_extended)
+            mock_ragas_cls.return_value = mock_ragas
+
+            mock_adv = MagicMock()
+            mock_adv.run_benchmark = AsyncMock(return_value=good_adversarial)
+            mock_adv_cls.return_value = mock_adv
+
+            mock_eval = MagicMock()
+            mock_eval.compute_unified_score = MagicMock(return_value=0.77)  # in HITL range
+            mock_eval.log_to_mlflow = AsyncMock()
+            mock_eval_cls.return_value = mock_eval
+
+            result = await evaluator_node(state)
+
+        assert result["guardrail_blocked"] is False
+        assert result["approval_required"] is True
+
+    async def test_execution_trace_appended_with_correct_shape(self) -> None:
+        """Execution trace entry must have all Rule 5 mandatory fields."""
+        from app.graph.nodes.evaluator import evaluator_node
+
+        state = self._make_state()
+
+        with (
+            patch("app.graph.nodes.evaluator.LLMService") as mock_llm_cls,
+            patch("app.graph.nodes.evaluator.RAGASService") as mock_ragas_cls,
+            patch("app.graph.nodes.evaluator.AdversarialService") as mock_adv_cls,
+            patch("app.graph.nodes.evaluator.EvaluationService") as mock_eval_cls,
+        ):
+            mock_llm = MagicMock()
+            mock_llm.call = AsyncMock(return_value=_make_llm_response("answer"))
+            mock_llm_cls.return_value = mock_llm
+
+            good_ragas = {"faithfulness": 0.9, "context_recall": 0.85, "answer_relevancy": 0.88, "context_precision": 0.87}
+            good_ext = {"mrr": 0.8, "ndcg": 0.75, "recall_at_5": 0.9, "recall_at_10": 0.95, "search_latency_ms": 500.0}
+
+            mock_ragas = MagicMock()
+            mock_ragas.compute_ragas = AsyncMock(return_value=good_ragas)
+            mock_ragas.compute_extended_metrics = MagicMock(return_value=good_ext)
+            mock_ragas_cls.return_value = mock_ragas
+
+            mock_adv = MagicMock()
+            mock_adv.run_benchmark = AsyncMock(return_value={"pass_rate": 1.0, "passed": True, "failures": []})
+            mock_adv_cls.return_value = mock_adv
+
+            mock_eval = MagicMock()
+            mock_eval.compute_unified_score = MagicMock(return_value=0.87)
+            mock_eval.log_to_mlflow = AsyncMock()
+            mock_eval_cls.return_value = mock_eval
+
+            result = await evaluator_node(state)
+
+        trace = result["execution_trace"]
+        assert len(trace) == 1
+        entry = trace[0]
+
+        # Rule 5 mandatory fields
+        required_fields = {
+            "node", "timestamp", "x_trace_id", "graph_state_version",
+            "latency_ms", "status", "retry_count",
+            "cost_usd", "provider", "prompt_tokens", "completion_tokens",
+        }
+        assert required_fields.issubset(set(entry.keys())), (
+            f"Missing fields: {required_fields - set(entry.keys())}"
+        )
+        assert entry["node"] == "evaluator"
+        assert entry["x_trace_id"] == "test-x-trace-eval"
+        assert entry["status"] == "success"
