@@ -128,6 +128,9 @@ python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
 pythonpath = ["."]
+markers = [
+    "integration: integration tests requiring live database (skipped when DATABASE_URL unset)",
+]
 filterwarnings = [
     "ignore::DeprecationWarning",
 ]
