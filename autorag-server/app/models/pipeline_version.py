@@ -1,7 +1,10 @@
 """ORM model — pipeline_versions table.
 
 Immutable after creation — one row per pipeline version.
-Links to the Supabase Vector table: autorag_{pipeline_id}_{version}
+Links to the Supabase Vector table: autorag_{pipeline_id}_{version_number}
+
+Mirrors migrations 0002 (table + uq_pipeline_versions_pipeline_version +
+uq_pipeline_versions_vector_table) and 0003 (indexes).
 """
 
 from __future__ import annotations
@@ -9,7 +12,16 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, Index, Integer, String, Text, func
+from sqlalchemy import (
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, uuid7
@@ -18,8 +30,17 @@ from app.models.base import Base, uuid7
 class PipelineVersion(Base):
     __tablename__ = "pipeline_versions"
     __table_args__ = (
+        UniqueConstraint(
+            "pipeline_id",
+            "version_number",
+            name="uq_pipeline_versions_pipeline_version",
+        ),
+        UniqueConstraint(
+            "vector_table_name", name="uq_pipeline_versions_vector_table"
+        ),
         Index("ix_pipeline_versions_pipeline_id", "pipeline_id"),
         Index("ix_pipeline_versions_organization_id", "organization_id"),
+        Index("ix_pipeline_versions_created_at", "created_at"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
@@ -32,18 +53,23 @@ class PipelineVersion(Base):
 
     version_number: Mapped[int] = mapped_column(Integer, nullable=False)
     # Frozen vector table name — autorag_{pipeline_id}_{version_number}
-    vector_table_name: Mapped[str] = mapped_column(
-        String(500), nullable=False, unique=True
+    vector_table_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    chunk_strategy: Mapped[str] = mapped_column(
+        String(100), nullable=False, server_default="semantic"
     )
-    chunk_strategy: Mapped[str] = mapped_column(String(100), nullable=False)
-    embedding_model: Mapped[str] = mapped_column(String(255), nullable=False)
-    config_snapshot: Mapped[str | None] = mapped_column(
-        Text, nullable=True
-    )  # YAML snapshot at creation
+    chunk_size: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    chunk_overlap: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    embedding_model: Mapped[str] = mapped_column(
+        String(255), nullable=False, server_default="gemini-embedding-2"
+    )
+    retrieval_k: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    config_snapshot: Mapped[dict | None] = mapped_column(
+        JSONB, nullable=True
+    )  # config snapshot at creation
 
     # Timestamps — immutable after insert (no updated_at)
     created_at: Mapped[datetime] = mapped_column(
-        nullable=False, server_default=func.now()
+        DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
     # Relationships

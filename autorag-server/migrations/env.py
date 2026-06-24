@@ -9,10 +9,10 @@ from alembic import context
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.core.config import settings
-from app.db.base import Base
 
-# Import ORM models for Alembic auto-discovery
-from app.db.models import *  # noqa: F403,F401
+# Importing the package registers all 9 ORM models on Base.metadata,
+# so autogenerate sees the full schema (single canonical metadata).
+from app.models import Base  # noqa: F401
 
 # ─────────────────────────────────────────────────────────────
 # Alembic Config

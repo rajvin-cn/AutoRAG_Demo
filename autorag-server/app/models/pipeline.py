@@ -5,6 +5,9 @@ Rules (CLAUDE.md § Forbidden Patterns):
 - status='decommissioned' + audit_log entry before dropping vector table
 - UUID v7 PK (time-sortable)
 - organization_id index mandatory (multi-tenancy)
+
+Mirrors migrations 0002 (table + uq_pipelines_org_name + ck_pipelines_status)
+and 0003 (indexes).
 """
 
 from __future__ import annotations
@@ -13,7 +16,18 @@ import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import ForeignKey, Index, Numeric, String, Text, UniqueConstraint, func
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, uuid7
@@ -27,8 +41,16 @@ if TYPE_CHECKING:
 class Pipeline(Base):
     __tablename__ = "pipelines"
     __table_args__ = (
-        Index("ix_pipelines_organization_id", "organization_id"),
         UniqueConstraint("organization_id", "name", name="uq_pipelines_org_name"),
+        CheckConstraint(
+            "status IN ('pending','running','ready','failed','decommissioned')",
+            name="ck_pipelines_status",
+        ),
+        Index("ix_pipelines_organization_id", "organization_id"),
+        Index("ix_pipelines_status", "status"),
+        Index("ix_pipelines_deleted_at", "deleted_at"),
+        Index("ix_pipelines_created_at", "created_at"),
+        Index("ix_pipelines_org_status", "organization_id", "status"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
@@ -56,16 +78,23 @@ class Pipeline(Base):
     )
     config_yaml: Mapped[str | None] = mapped_column(Text, nullable=True)
     unified_score: Mapped[float | None] = mapped_column(Numeric(4, 3), nullable=True)
-    current_version: Mapped[int] = mapped_column(nullable=False, server_default="1")
+    current_version: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default="1"
+    )
 
     # Timestamps
     created_at: Mapped[datetime] = mapped_column(
-        nullable=False, server_default=func.now()
+        DateTime(timezone=True), nullable=False, server_default=func.now()
     )
     updated_at: Mapped[datetime] = mapped_column(
-        nullable=False, server_default=func.now(), onupdate=func.now()
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
     )
-    deleted_at: Mapped[datetime | None] = mapped_column(nullable=True)  # soft-delete
+    deleted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )  # soft-delete
 
     # Relationships
     versions: Mapped[list[PipelineVersion]] = relationship(back_populates="pipeline")

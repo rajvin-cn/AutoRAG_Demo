@@ -3,7 +3,7 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.organization import Organization
+from app.models.organization import Organization
 from app.repositories.base import BaseRepository
 
 
