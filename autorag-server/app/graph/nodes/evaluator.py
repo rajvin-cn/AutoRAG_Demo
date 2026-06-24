@@ -27,8 +27,7 @@ from typing import Any
 
 from jinja2 import Template
 
-from app.core.config import settings
-from app.core.exceptions import DeploymentBlockedError, EvaluationFailedError
+from app.core.exceptions import EvaluationFailedError
 from app.core.state import GraphState
 from app.services.adversarial_service import AdversarialService
 from app.services.evaluation_service import EvaluationService
@@ -229,49 +228,39 @@ async def evaluator_node(state: GraphState) -> GraphState:
     adversarial_pass_rate: float = adversarial_result["pass_rate"]
 
     # ─────────────────────────────────────────────────────────────────────────
-    # Step 6: Hard block — faithfulness < 0.5 (non-bypassable)
-    # evaluator-standards.md Rule 6 + ai-guardrails.md Rule 5
+    # Step 6: Compute Unified Score
+    # Formula: 0.25×Recall + 0.35×Quality + 0.25×Faithfulness − 0.10×L − 0.05×C
     # ─────────────────────────────────────────────────────────────────────────
-    if faithfulness < settings.faithfulness_block_threshold:
+    recall = ragas_scores["context_recall"]
+    quality = ragas_scores["answer_relevancy"]
+    cost_usd: float = state.get("cost_per_query_usd", 0.0) + total_cost_usd
+
+    unified_score = eval_service.compute_unified_score(
+        recall=recall,
+        quality=quality,
+        faithfulness=faithfulness,
+        latency_p95_ms=retrieval_latency_ms,
+        cost_usd=cost_usd,
+    )
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Step 7: Determine deployment gate — hard blocks + HITL routing
+    # evaluator-standards.md Rules 3–7 + ai-guardrails.md Rules 5, 8
+    # ─────────────────────────────────────────────────────────────────────────
+    gate, approval_required = eval_service.get_deployment_gate(
+        unified_score=unified_score,
+        faithfulness=faithfulness,
+        adversarial_pass_rate=adversarial_pass_rate,
+    )
+
+    if gate == "hard_block":
         logger.warning(
-            "HARD BLOCK: faithfulness below threshold",
+            "HARD BLOCK: deployment gate blocked",
             extra={
                 "x_trace_id": x_trace_id,
                 "faithfulness": faithfulness,
-                "threshold": settings.faithfulness_block_threshold,
-            },
-        )
-        node_latency_ms = int((time.monotonic() - node_start) * 1000)
-        trace_entry = _build_trace_entry(
-            x_trace_id=x_trace_id,
-            state=state,
-            latency_ms=node_latency_ms,
-            status="blocked",
-            llm_response=answer_llm_response,
-        )
-        return {
-            **state,
-            "generated_answer": answer,
-            "faithfulness": faithfulness,
-            "adversarial_pass_rate": adversarial_pass_rate,
-            "ragas_metrics": all_ragas_metrics,
-            "unified_score": 0.0,
-            "guardrail_blocked": True,
-            "guardrail_block_reason": "hallucination",
-            "approval_required": False,
-            "execution_trace": [*existing_trace, trace_entry],
-        }
-
-    # ─────────────────────────────────────────────────────────────────────────
-    # Step 7: Hard block — adversarial gate failure (non-bypassable)
-    # ai-guardrails.md Rule 8
-    # ─────────────────────────────────────────────────────────────────────────
-    if adversarial_pass_rate < 1.0:
-        logger.warning(
-            "HARD BLOCK: adversarial benchmark not 100% passed",
-            extra={
-                "x_trace_id": x_trace_id,
                 "adversarial_pass_rate": adversarial_pass_rate,
+                "unified_score": unified_score,
                 "failures": adversarial_result.get("failures", []),
             },
         )
@@ -289,75 +278,25 @@ async def evaluator_node(state: GraphState) -> GraphState:
             "faithfulness": faithfulness,
             "adversarial_pass_rate": adversarial_pass_rate,
             "ragas_metrics": all_ragas_metrics,
-            "unified_score": 0.0,
+            "unified_score": unified_score,
             "guardrail_blocked": True,
             "guardrail_block_reason": "hallucination",
             "approval_required": False,
             "execution_trace": [*existing_trace, trace_entry],
         }
-
-    # ─────────────────────────────────────────────────────────────────────────
-    # Step 8: Compute Unified Score
-    # Formula: 0.25×Recall + 0.35×Quality + 0.25×Faithfulness − 0.10×L − 0.05×C
-    # ─────────────────────────────────────────────────────────────────────────
-    recall = ragas_scores["context_recall"]
-    quality = ragas_scores["answer_relevancy"]
-    cost_usd: float = state.get("cost_per_query_usd", 0.0) + total_cost_usd
-
-    try:
-        unified_score = eval_service.compute_unified_score(
-            recall=recall,
-            quality=quality,
-            faithfulness=faithfulness,
-            latency_ms=float(retrieval_latency_ms),
-            cost_usd=cost_usd,
-        )
-    except DeploymentBlockedError as exc:
-        # compute_unified_score raises if faithfulness < 0.5 (belt-and-suspenders)
-        logger.warning(
-            "Unified Score blocked by faithfulness gate",
-            extra={"x_trace_id": x_trace_id, "reason": str(exc)},
-        )
-        node_latency_ms = int((time.monotonic() - node_start) * 1000)
-        trace_entry = _build_trace_entry(
-            x_trace_id=x_trace_id,
-            state=state,
-            latency_ms=node_latency_ms,
-            status="blocked",
-            llm_response=answer_llm_response,
-        )
-        return {
-            **state,
-            "generated_answer": answer,
-            "faithfulness": faithfulness,
-            "adversarial_pass_rate": adversarial_pass_rate,
-            "ragas_metrics": all_ragas_metrics,
-            "unified_score": 0.0,
-            "guardrail_blocked": True,
-            "guardrail_block_reason": "hallucination",
-            "approval_required": False,
-            "execution_trace": [*existing_trace, trace_entry],
-        }
-
-    # ─────────────────────────────────────────────────────────────────────────
-    # Step 9: HITL gate (evaluator-standards.md Rule 4)
-    # ─────────────────────────────────────────────────────────────────────────
-    unified_score_gate: float = settings.unified_score_gate  # 0.85
-    hitl_lower_bound = 0.70
-    approval_required = hitl_lower_bound <= unified_score < unified_score_gate
 
     logger.info(
-        "Unified Score gate evaluated",
+        "Deployment gate evaluated",
         extra={
             "x_trace_id": x_trace_id,
             "unified_score": unified_score,
-            "gate": unified_score_gate,
+            "gate": gate,
             "approval_required": approval_required,
         },
     )
 
     # ─────────────────────────────────────────────────────────────────────────
-    # Step 10: MLflow telemetry (Rule 86 §6 — mandatory)
+    # Step 8: MLflow telemetry (Rule 86 §6 — mandatory)
     # ─────────────────────────────────────────────────────────────────────────
     await eval_service.log_to_mlflow(
         unified_score=unified_score,
@@ -376,7 +315,7 @@ async def evaluator_node(state: GraphState) -> GraphState:
     )
 
     # ─────────────────────────────────────────────────────────────────────────
-    # Step 11: Build execution_trace entry (graph-state-governance.md Rule 5)
+    # Step 9: Build execution_trace entry (graph-state-governance.md Rule 5)
     # ─────────────────────────────────────────────────────────────────────────
     node_latency_ms = int((time.monotonic() - node_start) * 1000)
     trace_entry = _build_trace_entry(
@@ -400,7 +339,7 @@ async def evaluator_node(state: GraphState) -> GraphState:
     )
 
     # ─────────────────────────────────────────────────────────────────────────
-    # Step 12: Return updated GraphState (owned fields only — Rule 2)
+    # Step 10: Return updated GraphState (owned fields only — Rule 2)
     # ─────────────────────────────────────────────────────────────────────────
     return {
         **state,

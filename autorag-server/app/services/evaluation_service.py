@@ -5,6 +5,11 @@ Rule 50: Unified Score formula is frozen — 0.25R + 0.35Q + 0.25F - 0.10L - 0.0
 Rule evaluator-standards.md §3: Faithfulness < 0.5 and adversarial_pass_rate < 1.0
   are hard deployment blocks. No override possible.
 
+D-15 + D-16 merged:
+  - compute_unified_score(): pure math, input validation, no side effects
+  - get_deployment_gate(): 4-gate routing oracle (D-15 design)
+  - log_to_mlflow(): Rule 86 §6 telemetry (D-16 addition)
+
 Spec: .claude/specs/agents/05-evaluator.md
 """
 from __future__ import annotations
@@ -14,7 +19,7 @@ import logging
 import mlflow
 
 from app.core.config import settings
-from app.core.exceptions import DeploymentBlockedError, EvaluationFailedError
+from app.core.exceptions import EvaluationFailedError
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +44,7 @@ class EvaluationService:
     """
 
     # ─────────────────────────────────────────────────────────────────────────
-    # Public: Unified Score (frozen formula)
+    # Public: Unified Score (frozen formula) — pure computation, no side effects
     # ─────────────────────────────────────────────────────────────────────────
 
     def compute_unified_score(
@@ -48,7 +53,7 @@ class EvaluationService:
         recall: float,
         quality: float,
         faithfulness: float,
-        latency_ms: float,
+        latency_p95_ms: int | float,
         cost_usd: float,
     ) -> float:
         """Compute the Unified Score using the frozen weighted formula.
@@ -57,39 +62,48 @@ class EvaluationService:
             Score = 0.25×Recall + 0.35×Quality + 0.25×Faithfulness
                     − 0.10×Latency_norm − 0.05×Cost_norm
 
-        Latency_norm = min(latency_ms / 3000, 1.0)  — 3 s = SLO ceiling
+        Latency_norm = min(latency_p95_ms / 3000, 1.0)  — 3 s = SLO ceiling
         Cost_norm    = min(cost_usd / max_query_cost_usd, 1.0) — from env config
+
+        Scores can be negative with extreme latency + cost penalties. Minimum
+        theoretical value is −0.15 (zero quality, max penalties). Use
+        get_deployment_gate() to translate the score into routing decisions.
 
         Args:
             recall: context_recall metric (0.0–1.0).
             quality: answer_relevancy metric (0.0–1.0).
             faithfulness: faithfulness metric (0.0–1.0).
-            latency_ms: p95 query latency in milliseconds.
-            cost_usd: estimated cost per query in USD.
+            latency_p95_ms: p95 query latency in milliseconds (non-negative).
+            cost_usd: estimated cost per query in USD (non-negative).
 
         Returns:
-            Unified Score clamped to [0.0, 1.0].
+            Unified Score (range ≈ −0.15 to 0.85 in practice).
 
         Raises:
-            DeploymentBlockedError: If faithfulness < 0.5 (hard block, non-bypassable).
+            ValueError: If any metric input is out of valid bounds.
         """
-        if faithfulness < _FAITHFULNESS_HARD_BLOCK:
-            raise DeploymentBlockedError(
-                reason=f"faithfulness={faithfulness:.4f} < hard_block_threshold={_FAITHFULNESS_HARD_BLOCK}",
-                score=faithfulness,
-            )
+        if not (0.0 <= recall <= 1.0):
+            raise ValueError("recall must be between 0.0 and 1.0")
+        if not (0.0 <= quality <= 1.0):
+            raise ValueError("quality must be between 0.0 and 1.0")
+        if not (0.0 <= faithfulness <= 1.0):
+            raise ValueError("faithfulness must be between 0.0 and 1.0")
+        if latency_p95_ms < 0:
+            raise ValueError("latency_p95_ms cannot be negative")
+        if cost_usd < 0:
+            raise ValueError("cost_usd cannot be negative")
 
-        latency_norm = min(latency_ms / _LATENCY_MAX_MS, 1.0)
+        latency_norm = min(latency_p95_ms / _LATENCY_MAX_MS, 1.0)
         cost_norm = min(cost_usd / max(settings.max_query_cost_usd, 1e-9), 1.0)
 
-        raw_score = (
+        score = round(
             _W_RECALL * recall
             + _W_QUALITY * quality
             + _W_FAITHFULNESS * faithfulness
             - _W_LATENCY * latency_norm
-            - _W_COST * cost_norm
+            - _W_COST * cost_norm,
+            4,
         )
-        score = round(max(0.0, min(1.0, raw_score)), 4)
 
         logger.info(
             "Unified Score computed",
@@ -98,13 +112,58 @@ class EvaluationService:
                 "recall": recall,
                 "quality": quality,
                 "faithfulness": faithfulness,
-                "latency_ms": latency_ms,
+                "latency_p95_ms": latency_p95_ms,
                 "cost_usd": cost_usd,
                 "latency_norm": latency_norm,
                 "cost_norm": cost_norm,
             },
         )
         return score
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Public: Deployment gate routing (D-15 design — clean 4-gate oracle)
+    # ─────────────────────────────────────────────────────────────────────────
+
+    def get_deployment_gate(
+        self,
+        *,
+        unified_score: float,
+        faithfulness: float,
+        adversarial_pass_rate: float,
+    ) -> tuple[str, bool]:
+        """Determine deployment gate from evaluation results.
+
+        4 gates (CLAUDE.md §9 + evaluator-standards.md §3–5):
+            deploy      — score ≥ 0.85, faithfulness ≥ 0.5, adversarial pass
+            hitl        — 0.70 ≤ score < 0.85, requires human approval
+            retry       — score < 0.70, triggers Diagnoser → Improver loop
+            hard_block  — faithfulness < 0.5 OR adversarial_pass_rate < 1.0
+
+        Hard blocks have highest precedence. A score of 0.95 with
+        faithfulness 0.42 → hard_block, not deploy. Non-bypassable.
+
+        Args:
+            unified_score: Weighted composite score from compute_unified_score().
+            faithfulness: RAGAS faithfulness metric (0.0–1.0).
+            adversarial_pass_rate: Fraction of adversarial questions passed (0.0–1.0).
+
+        Returns:
+            Tuple of (gate_name, approval_required):
+              gate_name: "deploy" | "hitl" | "retry" | "hard_block"
+              approval_required: True only for the "hitl" gate.
+        """
+        # Hard blocks take precedence (evaluator-standards.md §6, §7)
+        if faithfulness < _FAITHFULNESS_HARD_BLOCK:
+            return ("hard_block", False)
+        if adversarial_pass_rate < 1.0:
+            return ("hard_block", False)
+
+        # Standard routing gates
+        if unified_score >= 0.85:
+            return ("deploy", False)
+        if 0.70 <= unified_score < 0.85:
+            return ("hitl", True)
+        return ("retry", False)
 
     # ─────────────────────────────────────────────────────────────────────────
     # Public: MLflow telemetry (Rule 86 §6 — mandatory per evaluation run)

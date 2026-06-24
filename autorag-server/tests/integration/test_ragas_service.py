@@ -23,7 +23,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from app.core.exceptions import DeploymentBlockedError
+from app.core.exceptions import DeploymentBlockedError  # noqa: F401 — kept for clarity
 from app.core.state import GraphState, initial_state
 from app.services.adversarial_service import AdversarialService
 from app.services.evaluation_service import EvaluationService
@@ -413,7 +413,7 @@ class TestUnifiedScore:
     def test_perfect_inputs_give_high_score(self) -> None:
         service = EvaluationService()
         score = service.compute_unified_score(
-            recall=1.0, quality=1.0, faithfulness=1.0, latency_ms=0.0, cost_usd=0.0
+            recall=1.0, quality=1.0, faithfulness=1.0, latency_p95_ms=0, cost_usd=0.0
         )
         assert score == pytest.approx(0.85, abs=0.01)
 
@@ -422,37 +422,49 @@ class TestUnifiedScore:
         service = EvaluationService()
         # With latency and cost both = 0, result = 0.25*0.9 + 0.35*0.8 + 0.25*0.7
         score = service.compute_unified_score(
-            recall=0.9, quality=0.8, faithfulness=0.7, latency_ms=0.0, cost_usd=0.0
+            recall=0.9, quality=0.8, faithfulness=0.7, latency_p95_ms=0, cost_usd=0.0
         )
         expected = 0.25 * 0.9 + 0.35 * 0.8 + 0.25 * 0.7
         assert score == pytest.approx(expected, abs=0.0001)
 
-    def test_score_clamped_to_zero_minimum(self) -> None:
-        """Score cannot go below 0.0 even with worst possible inputs."""
+    def test_score_can_go_negative_with_extreme_penalties(self) -> None:
+        """Score can be negative with max latency + cost penalty (D-15 design)."""
         service = EvaluationService()
         score = service.compute_unified_score(
-            recall=0.0, quality=0.0, faithfulness=0.6,  # above hard block
-            latency_ms=100_000.0, cost_usd=100.0
+            recall=0.0, quality=0.0, faithfulness=0.0,  # zero positive weight
+            latency_p95_ms=100_000, cost_usd=100.0
         )
-        assert score == 0.0
+        # 0 positive weight + max penalties (-0.10 − 0.05) = -0.15
+        assert score < 0.0
 
-    def test_faithfulness_hard_block_raises(self) -> None:
-        """DoD: faithfulness < 0.5 must raise DeploymentBlockedError."""
+    def test_faithfulness_hard_block_via_gate(self) -> None:
+        """DoD: faithfulness < 0.5 → get_deployment_gate returns 'hard_block'."""
         service = EvaluationService()
-        with pytest.raises(DeploymentBlockedError):
-            service.compute_unified_score(
-                recall=0.9, quality=0.9, faithfulness=0.49,  # below hard block
-                latency_ms=100.0, cost_usd=0.001
-            )
+        # compute_unified_score still works (pure math)
+        score = service.compute_unified_score(
+            recall=0.9, quality=0.9, faithfulness=0.49,
+            latency_p95_ms=100, cost_usd=0.001
+        )
+        # Gate routing detects the hard block
+        gate, approval_required = service.get_deployment_gate(
+            unified_score=score,
+            faithfulness=0.49,
+            adversarial_pass_rate=1.0,
+        )
+        assert gate == "hard_block"
+        assert approval_required is False
 
     def test_faithfulness_exactly_at_threshold_does_not_block(self) -> None:
-        """faithfulness == 0.5 (at threshold, not below) must NOT block."""
+        """faithfulness == 0.5 (at threshold, not below) must NOT hard-block."""
         service = EvaluationService()
         score = service.compute_unified_score(
             recall=0.9, quality=0.9, faithfulness=0.5,
-            latency_ms=100.0, cost_usd=0.001
+            latency_p95_ms=100, cost_usd=0.001
         )
-        assert score >= 0.0
+        gate, _ = service.get_deployment_gate(
+            unified_score=score, faithfulness=0.5, adversarial_pass_rate=1.0
+        )
+        assert gate != "hard_block"
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -520,6 +532,7 @@ class TestEvaluatorNode:
 
             mock_eval = MagicMock()
             mock_eval.compute_unified_score = MagicMock(return_value=0.87)
+            mock_eval.get_deployment_gate = MagicMock(return_value=("deploy", False))
             mock_eval.log_to_mlflow = AsyncMock()
             mock_eval_cls.return_value = mock_eval
 
@@ -577,13 +590,15 @@ class TestEvaluatorNode:
             mock_adv_cls.return_value = mock_adv
 
             mock_eval = MagicMock()
+            mock_eval.compute_unified_score = MagicMock(return_value=0.62)
+            mock_eval.get_deployment_gate = MagicMock(return_value=("hard_block", False))
             mock_eval_cls.return_value = mock_eval
 
             result = await evaluator_node(state)
 
         assert result["guardrail_blocked"] is True
         assert result["guardrail_block_reason"] == "hallucination"
-        assert result["unified_score"] == 0.0
+        assert isinstance(result["unified_score"], float)
 
     async def test_guardrail_blocked_when_adversarial_fails(self) -> None:
         """adversarial_pass_rate < 1.0 → guardrail_blocked=True."""
@@ -625,6 +640,8 @@ class TestEvaluatorNode:
             mock_adv_cls.return_value = mock_adv
 
             mock_eval = MagicMock()
+            mock_eval.compute_unified_score = MagicMock(return_value=0.80)
+            mock_eval.get_deployment_gate = MagicMock(return_value=("hard_block", False))
             mock_eval_cls.return_value = mock_eval
 
             result = await evaluator_node(state)
@@ -669,6 +686,7 @@ class TestEvaluatorNode:
 
             mock_eval = MagicMock()
             mock_eval.compute_unified_score = MagicMock(return_value=0.77)  # in HITL range
+            mock_eval.get_deployment_gate = MagicMock(return_value=("hitl", True))
             mock_eval.log_to_mlflow = AsyncMock()
             mock_eval_cls.return_value = mock_eval
 
@@ -707,6 +725,7 @@ class TestEvaluatorNode:
 
             mock_eval = MagicMock()
             mock_eval.compute_unified_score = MagicMock(return_value=0.87)
+            mock_eval.get_deployment_gate = MagicMock(return_value=("deploy", False))
             mock_eval.log_to_mlflow = AsyncMock()
             mock_eval_cls.return_value = mock_eval
 
