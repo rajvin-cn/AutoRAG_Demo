@@ -99,6 +99,7 @@ api_router.include_router(
 
 api_router.include_router(
     audit_log.router,
+    prefix="/audit-log",
     tags=["Audit Log"],
 )
 
