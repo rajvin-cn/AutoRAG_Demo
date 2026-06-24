@@ -5,12 +5,15 @@ Test coverage:
   - Deployment gate logic (deploy/hitl/retry/hard_block) — D-15 get_deployment_gate()
   - Input validation (bounds checking 0.0 - 1.0, negative latency/cost)
   - Latency/cost normalization (raw → 0.0-1.0 scale, cap at 1.0)
+  - MLflow telemetry (Rule 86 §6 — 11 metrics + 1 param, graceful degradation)
 
 All tests are pure unit tests — no database or LLM calls required.
 Real wiring tests belong in tests/integration/test_ragas_service.py.
 """
 
 from __future__ import annotations
+
+from unittest.mock import MagicMock, call, patch
 
 import pytest
 
@@ -296,3 +299,141 @@ class TestNormalization:
         # Both: 0.68 - 0.05 = 0.63
         assert score_002_usd == pytest.approx(0.63, abs=0.01)
         assert score_005_usd == pytest.approx(0.63, abs=0.01)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Test Class 4: log_to_mlflow() — Rule 86 §6 MLflow Telemetry
+# ══════════════════════════════════════════════════════════════════════════════
+
+_MLFLOW_MODULE = "app.services.evaluation_service.mlflow"
+
+_SAMPLE_KWARGS: dict[str, object] = {
+    "unified_score": 0.87,
+    "faithfulness": 0.80,
+    "context_recall": 0.85,
+    "mrr": 0.90,
+    "ndcg": 0.88,
+    "recall_at_5": 0.92,
+    "recall_at_10": 0.95,
+    "search_latency_ms": 450.0,
+    "cost_per_query_usd": 0.003,
+    "latency_p95_ms": 1500.0,
+    "total_tokens": 512,
+    "llm_provider": "gemini-flash-3.5",
+}
+
+_MANDATORY_METRICS = {
+    "unified_score",
+    "faithfulness",
+    "context_recall",
+    "mrr",
+    "ndcg",
+    "recall_at_5",
+    "recall_at_10",
+    "search_latency_ms",
+    "cost_per_query_usd",
+    "latency_p95_ms",
+    "total_tokens",
+}
+
+
+class TestMLflowTelemetry:
+    """Tests for log_to_mlflow() — Rule 86 §6 compliance.
+
+    Patches `mlflow` at the evaluation_service module level so no real
+    MLflow server is needed. Tests verify the exact 11 metrics + 1 param
+    contract defined in Rule 86 §6.
+    """
+
+    @pytest.fixture
+    def service(self) -> EvaluationService:
+        return EvaluationService()
+
+    @pytest.mark.asyncio
+    async def test_logs_all_11_mandatory_metrics(
+        self, service: EvaluationService
+    ) -> None:
+        """Rule 86 §6: exactly 11 log_metric() calls, one per mandatory key."""
+        with patch(_MLFLOW_MODULE) as mock_mlflow:
+            mock_mlflow.start_run.return_value.__enter__ = MagicMock(return_value=None)
+            mock_mlflow.start_run.return_value.__exit__ = MagicMock(return_value=False)
+
+            await service.log_to_mlflow(**_SAMPLE_KWARGS)
+
+        logged_keys = {
+            c.args[0] for c in mock_mlflow.log_metric.call_args_list
+        }
+        assert logged_keys == _MANDATORY_METRICS, (
+            f"Missing metrics: {_MANDATORY_METRICS - logged_keys}\n"
+            f"Extra metrics: {logged_keys - _MANDATORY_METRICS}"
+        )
+
+    @pytest.mark.asyncio
+    async def test_logs_exactly_1_param_llm_provider(
+        self, service: EvaluationService
+    ) -> None:
+        """Rule 86 §6: exactly 1 log_param() call for llm_provider."""
+        with patch(_MLFLOW_MODULE) as mock_mlflow:
+            mock_mlflow.start_run.return_value.__enter__ = MagicMock(return_value=None)
+            mock_mlflow.start_run.return_value.__exit__ = MagicMock(return_value=False)
+
+            await service.log_to_mlflow(**_SAMPLE_KWARGS)
+
+        assert mock_mlflow.log_param.call_count == 1
+        assert mock_mlflow.log_param.call_args == call("llm_provider", "gemini-flash-3.5")
+
+    @pytest.mark.asyncio
+    async def test_metric_values_match_inputs(
+        self, service: EvaluationService
+    ) -> None:
+        """Metric values logged must match the inputs — no silent rounding."""
+        with patch(_MLFLOW_MODULE) as mock_mlflow:
+            mock_mlflow.start_run.return_value.__enter__ = MagicMock(return_value=None)
+            mock_mlflow.start_run.return_value.__exit__ = MagicMock(return_value=False)
+
+            await service.log_to_mlflow(**_SAMPLE_KWARGS)
+
+        logged = {c.args[0]: c.args[1] for c in mock_mlflow.log_metric.call_args_list}
+        assert logged["unified_score"] == pytest.approx(0.87)
+        assert logged["faithfulness"] == pytest.approx(0.80)
+        assert logged["total_tokens"] == pytest.approx(512.0)
+        assert logged["cost_per_query_usd"] == pytest.approx(0.003)
+
+    @pytest.mark.asyncio
+    async def test_mlflow_failure_does_not_raise(
+        self, service: EvaluationService
+    ) -> None:
+        """MLflow outage must not block the evaluation result (graceful degradation)."""
+        with patch(_MLFLOW_MODULE) as mock_mlflow:
+            mock_mlflow.set_tracking_uri.side_effect = ConnectionError("MLflow unreachable")
+
+            # Must complete without raising — failure is logged and swallowed
+            await service.log_to_mlflow(**_SAMPLE_KWARGS)
+
+    @pytest.mark.asyncio
+    async def test_run_name_passed_to_start_run(
+        self, service: EvaluationService
+    ) -> None:
+        """Optional run_name is forwarded to mlflow.start_run()."""
+        with patch(_MLFLOW_MODULE) as mock_mlflow:
+            mock_mlflow.start_run.return_value.__enter__ = MagicMock(return_value=None)
+            mock_mlflow.start_run.return_value.__exit__ = MagicMock(return_value=False)
+
+            await service.log_to_mlflow(**_SAMPLE_KWARGS, run_name="pipeline-v2-eval")
+
+        mock_mlflow.start_run.assert_called_once_with(run_name="pipeline-v2-eval")
+
+    @pytest.mark.asyncio
+    async def test_log_metric_count_is_exactly_11(
+        self, service: EvaluationService
+    ) -> None:
+        """Guard against accidental metric additions or omissions."""
+        with patch(_MLFLOW_MODULE) as mock_mlflow:
+            mock_mlflow.start_run.return_value.__enter__ = MagicMock(return_value=None)
+            mock_mlflow.start_run.return_value.__exit__ = MagicMock(return_value=False)
+
+            await service.log_to_mlflow(**_SAMPLE_KWARGS)
+
+        assert mock_mlflow.log_metric.call_count == 11, (
+            f"Expected exactly 11 log_metric calls, got {mock_mlflow.log_metric.call_count}"
+        )
