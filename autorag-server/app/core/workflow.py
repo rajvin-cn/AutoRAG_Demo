@@ -138,7 +138,7 @@ def _route_after_evaluator(state: GraphState) -> str:
 
 def _route_after_observer(state: GraphState) -> str:
     """Route from observer: diagnoser for analysis, or end if max retries reached."""
-    if state.get("retry_count", 0) >= 3:
+    if (state.get("retry_count") or 0) >= 3:  # type: ignore[operator]
         return END  # type: ignore[return-value]
     return "diagnoser"
 
