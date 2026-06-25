@@ -102,7 +102,8 @@ class Settings(BaseSettings):
     # ─────────────────────────────────────────────────────────────
 
     embedding_model: str = "gemini-embedding-2"
-    embedding_dim: int = 768
+    embedding_dim: int = 768  # FROZEN contract (docs/DB_SCHEMA.md) — never change
+    embedding_batch_size: int = 100  # chunks per Gemini embed_content call (D-12)
 
     # ─────────────────────────────────────────────────────────────
     # Guardrails / Evaluation
