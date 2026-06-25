@@ -98,6 +98,33 @@ class Settings(BaseSettings):
     cohere_api_key: str = ""
 
     # ─────────────────────────────────────────────────────────────
+    # Cost Guardrail Budgets (Rule 86 §13 — loaded from env vars)
+    # ─────────────────────────────────────────────────────────────
+
+    max_query_cost_usd: float = 0.05        # per single query
+    max_eval_cost_usd: float = 1.00         # per evaluation run
+    max_pipeline_build_usd: float = 5.00    # per full pipeline build
+
+    # ─────────────────────────────────────────────────────────────
+    # Token Guardrail Limits (Rule 86 §9 — loaded from env vars)
+    # ─────────────────────────────────────────────────────────────
+
+    max_prompt_tokens: int = 32000
+    max_completion_tokens: int = 4096
+    max_context_tokens: int = 64000
+
+    # ─────────────────────────────────────────────────────────────
+    # LLM endpoint (EURI OpenAI-compatible gateway)
+    # ─────────────────────────────────────────────────────────────
+
+    llm_base_url: str = "https://api.euron.one/api/v1/euri"
+    llm_primary_model: str = "gemini-2.0-flash"
+    llm_fallback_model: str = "moonshot-v1-8k"
+    llm_last_resort_model: str = "gemini-2.0-flash-lite"
+    llm_timeout_seconds: float = 30.0
+    llm_max_tokens: int = 2048
+
+    # ─────────────────────────────────────────────────────────────
     # Embeddings
     # ─────────────────────────────────────────────────────────────
 

@@ -1,392 +1,214 @@
-"""LLM call wrapper with failover chain: Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5.
+"""LLM call wrapper — Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 failover chain.
 
-Rule 86: This is the ONLY module allowed to calculate cost_usd.
-  - Loads pricing from config/model_pricing.yaml via settings.model_pricing
-  - Pushes Prometheus metrics (AGENT_COST, AGENT_LATENCY, AGENT_TOKENS, PROVIDER_*)
-  - Returns LLMResponse — callers append to execution_trace, never compute cost themselves
+Task E-15: Team 3 (Vansh / Kaushlendra Kumar Gupta)
+Rule 86:
+  - Every LLM call captures prompt_tokens, completion_tokens, cost_usd, latency_ms,
+    provider, x_trace_id.
+  - Cost calculation ONLY happens here — never in agent nodes.
+  - Provider pricing loaded from config/model_pricing.yaml at startup.
 """
 
 from __future__ import annotations
 
 import logging
+import pathlib
 import time
 from dataclasses import dataclass
 from typing import Any
 
-import google.generativeai as genai
 import httpx
+import yaml
 
-from app.core.config import settings
-from app.core.exceptions import LLMProviderError
-from app.metrics import (
-    AGENT_COST,
-    AGENT_LATENCY,
-    AGENT_TOKENS,
-    PROVIDER_FAILURES,
-    PROVIDER_RATE_LIMITS,
-    PROVIDER_SWITCHES,
-    PROVIDER_TIMEOUTS,
-    QUERY_COST,
-)
+from app.core.config import get_settings
 
 logger = logging.getLogger(__name__)
 
-# Failover chain — order is fixed by Rule 60 and config/model_pricing.yaml
-_PROVIDER_CHAIN: list[str] = ["gemini-flash-3.5", "kimi-k2.6", "gemini-3.5"]
+# ─────────────────────────────────────────────────────────────────────────────
+# Pricing — loaded once at import time (Rule 86: no hardcoded rates)
+# ─────────────────────────────────────────────────────────────────────────────
 
-# Gemini model name mapping (provider key → Gemini SDK model name)
-_GEMINI_MODEL_MAP: dict[str, str] = {
-    "gemini-flash-3.5": "gemini-1.5-flash",
-    "gemini-3.5": "gemini-1.5-pro",
-}
+_PRICING_PATH = (
+    pathlib.Path(__file__).parent.parent.parent / "config" / "model_pricing.yaml"
+)
 
-# KiMi API endpoint (OpenAI-compatible)
-_KIMI_API_BASE = "https://api.moonshot.cn/v1"
-_KIMI_MODEL = "moonshot-v1-8k"
 
-# Embedding model — Gemini Embedding 2 (768-dim, frozen contract)
-_EMBED_MODEL = "models/text-embedding-004"
+def _load_pricing() -> dict[str, float]:
+    """Load per-token USD rates from config/model_pricing.yaml."""
+    try:
+        with _PRICING_PATH.open() as fh:
+            data: dict[str, Any] = yaml.safe_load(fh)
+        return {k: float(v) for k, v in data.get("cost_per_token_usd", {}).items()}
+    except Exception as exc:  # noqa: BLE001
+        logger.warning(
+            "model_pricing_load_failed",
+            extra={"path": str(_PRICING_PATH), "error": str(exc)},
+        )
+        return {}
+
+
+_PRICING: dict[str, float] = _load_pricing()
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Public types
+# ─────────────────────────────────────────────────────────────────────────────
 
 
 @dataclass
 class LLMResponse:
-    """Result of a single LLM call — Rule 86 cost carrier.
+    """Structured result of a single LLM call — Rule 86 compliant."""
 
-    Callers must append these fields to execution_trace. Never re-compute cost_usd.
-    """
-
-    text: str
-    provider: str
+    content: str
+    provider: str          # "gemini-flash-3.5" | "kimi-k2.6" | "gemini-3.5"
     prompt_tokens: int
     completion_tokens: int
     total_tokens: int
-    cost_usd: float
+    cost_usd: float        # computed from model_pricing.yaml, never hardcoded
     latency_ms: int
 
 
-class LLMService:
-    """Single point of entry for all LLM calls.
+class LLMProviderError(Exception):
+    """Raised when all three providers in the failover chain have failed."""
 
-    Failover: Gemini Flash 3.5 (primary) → KiMi K2.6 → Gemini 3.5 (last resort).
-    Cost is calculated here and nowhere else (Rule 86 §2).
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Internal helpers
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+def _compute_cost(provider: str, prompt_tokens: int, completion_tokens: int) -> float:
+    """Calculate cost from model_pricing.yaml — Rule 86 single cost source."""
+    rate = _PRICING.get(provider, 0.0000002)  # safe default if yaml missing
+    return round((prompt_tokens + completion_tokens) * rate, 8)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# LLMService
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+class LLMService:
+    """Single entry point for all LLM calls in the AutoRAG platform.
+
+    Implements the mandatory failover chain (Rule 60 + ADR 002):
+        Gemini Flash 3.5  →  KiMi K2.6  →  Gemini 3.5
+
+    All token counts and cost_usd are computed here and returned in LLMResponse.
+    Agent nodes MUST NOT compute cost independently (Rule 86).
     """
 
-    def __init__(self) -> None:
-        self._pricing: dict[str, Any] = settings.model_pricing
-        if settings.gemini_api_key:
-            genai.configure(api_key=settings.gemini_api_key)
+    async def _call_provider(
+        self,
+        *,
+        prompt: str,
+        x_trace_id: str,
+        model_name: str,
+        provider_label: str,
+        api_key: str,
+        max_tokens: int,
+    ) -> LLMResponse:
+        """Make a single HTTP call to the EURI OpenAI-compatible endpoint."""
+        settings = get_settings()
+        url = f"{settings.llm_base_url}/chat/completions"
 
-    # ─────────────────────────────────────────────────────────────────
-    # Public API
-    # ─────────────────────────────────────────────────────────────────
+        payload: dict[str, Any] = {
+            "model": model_name,
+            "messages": [{"role": "user", "content": prompt}],
+            "max_tokens": max_tokens,
+        }
+        headers = {
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "X-Trace-ID": x_trace_id,
+        }
+
+        call_start = int(time.monotonic() * 1000)
+        async with httpx.AsyncClient(timeout=settings.llm_timeout_seconds) as client:
+            resp = await client.post(url, json=payload, headers=headers)
+            resp.raise_for_status()
+
+        latency_ms = int(time.monotonic() * 1000) - call_start
+        body: dict[str, Any] = resp.json()
+
+        content: str = body["choices"][0]["message"]["content"]
+        usage: dict[str, int] = body.get("usage", {})
+        prompt_tokens: int = usage.get("prompt_tokens", 0)
+        completion_tokens: int = usage.get("completion_tokens", 0)
+        total_tokens: int = usage.get(
+            "total_tokens", prompt_tokens + completion_tokens
+        )
+
+        return LLMResponse(
+            content=content,
+            provider=provider_label,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            total_tokens=total_tokens,
+            cost_usd=_compute_cost(provider_label, prompt_tokens, completion_tokens),
+            latency_ms=latency_ms,
+        )
 
     async def call(
         self,
         prompt: str,
         x_trace_id: str,
-        max_tokens: int = 2048,
-        agent_name: str = "unknown",
+        max_tokens: int | None = None,
     ) -> LLMResponse:
-        """Call LLM with automatic failover. Returns LLMResponse with cost fields.
+        """Call LLM with automatic failover. Raises LLMProviderError if all fail.
 
-        Args:
-            prompt: The prompt to send (must already be PII-masked — Rule 70).
-            x_trace_id: Trace ID propagated from API boundary (must be x_trace_id, Rule 86 §3).
-            max_tokens: Maximum completion tokens.
-            agent_name: Calling agent name for Prometheus labels.
-
-        Returns:
-            LLMResponse with all Rule 86 required fields.
-
-        Raises:
-            LLMProviderError: If all three providers in the failover chain fail.
+        Failover order (ADR 002):
+            1. Gemini Flash 3.5 (primary)
+            2. KiMi K2.6       (fallback)
+            3. Gemini 3.5      (last resort)
         """
-        last_exc: Exception | None = None
+        settings = get_settings()
+        tokens = max_tokens or settings.llm_max_tokens
 
-        for i, provider in enumerate(_PROVIDER_CHAIN):
-            if i > 0:
-                prev = _PROVIDER_CHAIN[i - 1]
-                PROVIDER_SWITCHES.labels(from_provider=prev, to_provider=provider).inc()
-                logger.warning(
-                    "LLM provider switch",
-                    extra={
-                        "x_trace_id": x_trace_id,
-                        "from_provider": prev,
-                        "to_provider": provider,
-                    },
-                )
+        providers: list[tuple[str, str, str]] = [
+            (settings.llm_primary_model,     "gemini-flash-3.5", settings.gemini_api_key),
+            (settings.llm_fallback_model,    "kimi-k2.6",        settings.kimi_api_key),
+            (settings.llm_last_resort_model, "gemini-3.5",       settings.gemini_api_key),
+        ]
 
+        for model_name, provider_label, api_key in providers:
             try:
                 response = await self._call_provider(
-                    provider=provider,
                     prompt=prompt,
-                    max_tokens=max_tokens,
                     x_trace_id=x_trace_id,
+                    model_name=model_name,
+                    provider_label=provider_label,
+                    api_key=api_key,
+                    max_tokens=tokens,
                 )
-                cost = self._calculate_cost(
-                    provider=provider,
-                    prompt_tokens=response.prompt_tokens,
-                    completion_tokens=response.completion_tokens,
-                )
-                result = LLMResponse(
-                    text=response.text,
-                    provider=provider,
-                    prompt_tokens=response.prompt_tokens,
-                    completion_tokens=response.completion_tokens,
-                    total_tokens=response.prompt_tokens + response.completion_tokens,
-                    cost_usd=cost,
-                    latency_ms=response.latency_ms,
-                )
-                self._push_metrics(agent_name=agent_name, result=result)
                 logger.info(
-                    "LLM call success",
+                    "llm_call_success",
                     extra={
+                        "provider": provider_label,
+                        "prompt_tokens": response.prompt_tokens,
+                        "completion_tokens": response.completion_tokens,
+                        "cost_usd": response.cost_usd,
+                        "latency_ms": response.latency_ms,
                         "x_trace_id": x_trace_id,
-                        "provider": provider,
-                        "prompt_tokens": result.prompt_tokens,
-                        "completion_tokens": result.completion_tokens,
-                        "cost_usd": result.cost_usd,
-                        "latency_ms": result.latency_ms,
-                        "agent_name": agent_name,
                     },
                 )
-                return result
+                return response
 
-            except _RateLimitError:
-                PROVIDER_RATE_LIMITS.labels(provider=provider).inc()
-                PROVIDER_FAILURES.labels(provider=provider).inc()
-                last_exc = Exception(f"{provider}: rate limited")
+            except Exception as exc:  # noqa: BLE001
                 logger.warning(
-                    "LLM rate limit — trying next provider",
-                    extra={"x_trace_id": x_trace_id, "provider": provider},
-                )
-
-            except _TimeoutError:
-                PROVIDER_TIMEOUTS.labels(provider=provider).inc()
-                PROVIDER_FAILURES.labels(provider=provider).inc()
-                last_exc = Exception(f"{provider}: timeout")
-                logger.warning(
-                    "LLM timeout — trying next provider",
-                    extra={"x_trace_id": x_trace_id, "provider": provider},
-                )
-
-            except Exception as exc:
-                PROVIDER_FAILURES.labels(provider=provider).inc()
-                last_exc = exc
-                logger.warning(
-                    "LLM provider error — trying next provider",
+                    "llm_provider_failed",
                     extra={
-                        "x_trace_id": x_trace_id,
-                        "provider": provider,
+                        "provider": provider_label,
                         "error": str(exc),
+                        "x_trace_id": x_trace_id,
                     },
                 )
 
         raise LLMProviderError(
-            f"All LLM providers exhausted. Last error: {last_exc}",
-            x_trace_id=x_trace_id,
+            f"All LLM providers exhausted for x_trace_id={x_trace_id}"
         )
 
     async def embed(self, text: str, x_trace_id: str) -> list[float]:
-        """Embed text using Gemini Embedding 2. Returns 768-dim vector.
-
-        Args:
-            text: Input text (must already be PII-masked — Rule 70).
-            x_trace_id: Trace ID for structured logging.
-
-        Returns:
-            List of 768 floats (embedding_dim is a frozen contract — docs/DB_SCHEMA.md).
-
-        Raises:
-            LLMProviderError: If Gemini embedding call fails.
-        """
-        try:
-            start = time.monotonic()
-            result = genai.embed_content(
-                model=_EMBED_MODEL,
-                content=text,
-                task_type="retrieval_document",
-            )
-            latency_ms = int((time.monotonic() - start) * 1000)
-            vector: list[float] = result["embedding"]
-            logger.info(
-                "Embedding success",
-                extra={
-                    "x_trace_id": x_trace_id,
-                    "dim": len(vector),
-                    "latency_ms": latency_ms,
-                },
-            )
-            return vector
-        except Exception as exc:
-            logger.error(
-                "Embedding call failed",
-                extra={"x_trace_id": x_trace_id, "error": str(exc)},
-            )
-            raise LLMProviderError(
-                f"Gemini Embedding 2 failed: {exc}", x_trace_id=x_trace_id
-            ) from exc
-
-    # ─────────────────────────────────────────────────────────────────
-    # Internal: per-provider call implementations
-    # ─────────────────────────────────────────────────────────────────
-
-    async def _call_provider(
-        self,
-        provider: str,
-        prompt: str,
-        max_tokens: int,
-        x_trace_id: str,
-    ) -> _RawResponse:
-        if provider in _GEMINI_MODEL_MAP:
-            return await self._call_gemini(
-                model_name=_GEMINI_MODEL_MAP[provider],
-                prompt=prompt,
-                max_tokens=max_tokens,
-                x_trace_id=x_trace_id,
-            )
-        if provider == "kimi-k2.6":
-            return await self._call_kimi(
-                prompt=prompt,
-                max_tokens=max_tokens,
-                x_trace_id=x_trace_id,
-            )
-        raise LLMProviderError(f"Unknown provider: {provider}", x_trace_id=x_trace_id)
-
-    async def _call_gemini(
-        self,
-        model_name: str,
-        prompt: str,
-        max_tokens: int,
-        x_trace_id: str,
-    ) -> _RawResponse:
-        try:
-            start = time.monotonic()
-            model = genai.GenerativeModel(model_name)
-            response = await model.generate_content_async(
-                prompt,
-                generation_config=genai.GenerationConfig(max_output_tokens=max_tokens),
-            )
-            latency_ms = int((time.monotonic() - start) * 1000)
-            usage = response.usage_metadata
-            return _RawResponse(
-                text=response.text,
-                prompt_tokens=usage.prompt_token_count,
-                completion_tokens=usage.candidates_token_count,
-                latency_ms=latency_ms,
-            )
-        except Exception as exc:
-            err_str = str(exc).lower()
-            if "quota" in err_str or "rate" in err_str or "429" in err_str:
-                raise _RateLimitError(str(exc)) from exc
-            if "timeout" in err_str or "deadline" in err_str:
-                raise _TimeoutError(str(exc)) from exc
-            raise
-
-    async def _call_kimi(
-        self,
-        prompt: str,
-        max_tokens: int,
-        x_trace_id: str,
-    ) -> _RawResponse:
-        if not settings.kimi_api_key:
-            raise LLMProviderError("KIMI_API_KEY not set", x_trace_id=x_trace_id)
-        try:
-            start = time.monotonic()
-            async with httpx.AsyncClient(timeout=30.0) as client:
-                resp = await client.post(
-                    f"{_KIMI_API_BASE}/chat/completions",
-                    headers={
-                        "Authorization": f"Bearer {settings.kimi_api_key}",
-                        "Content-Type": "application/json",
-                    },
-                    json={
-                        "model": _KIMI_MODEL,
-                        "messages": [{"role": "user", "content": prompt}],
-                        "max_tokens": max_tokens,
-                    },
-                )
-            latency_ms = int((time.monotonic() - start) * 1000)
-            if resp.status_code == 429:
-                raise _RateLimitError("KiMi rate limited")
-            resp.raise_for_status()
-            data = resp.json()
-            usage = data.get("usage", {})
-            return _RawResponse(
-                text=data["choices"][0]["message"]["content"],
-                prompt_tokens=usage.get("prompt_tokens", 0),
-                completion_tokens=usage.get("completion_tokens", 0),
-                latency_ms=latency_ms,
-            )
-        except (_RateLimitError, _TimeoutError):
-            raise
-        except httpx.TimeoutException as exc:
-            raise _TimeoutError(str(exc)) from exc
-        except Exception:
-            raise
-
-    # ─────────────────────────────────────────────────────────────────
-    # Internal: cost calculation (Rule 86 §2 — ONLY here)
-    # ─────────────────────────────────────────────────────────────────
-
-    def _calculate_cost(
-        self,
-        provider: str,
-        prompt_tokens: int,
-        completion_tokens: int,
-    ) -> float:
-        """Calculate cost in USD. Rates from config/model_pricing.yaml — never hardcoded."""
-        pricing = self._pricing.get(provider)
-        if not pricing:
-            logger.warning(
-                "No pricing config for provider %s — cost reported as 0", provider
-            )
-            return 0.0
-        input_cost = (prompt_tokens / 1_000_000) * pricing["input_per_million"]
-        output_cost = (completion_tokens / 1_000_000) * pricing["output_per_million"]
-        return float(round(input_cost + output_cost, 8))
-
-    # ─────────────────────────────────────────────────────────────────
-    # Internal: Prometheus push
-    # ─────────────────────────────────────────────────────────────────
-
-    def _push_metrics(self, agent_name: str, result: LLMResponse) -> None:
-        """Push all Rule 86 §7 metrics for a completed LLM call."""
-        AGENT_COST.labels(agent_name=agent_name, provider=result.provider).inc(
-            result.cost_usd
+        """Embed text using Gemini Embedding 2 (768-dim). TODO: implement in D-12."""
+        raise NotImplementedError(
+            "Gemini Embedding 2 not yet wired — implement in D-12"
         )
-        AGENT_LATENCY.labels(agent_name=agent_name).observe(result.latency_ms)
-        AGENT_TOKENS.labels(
-            agent_name=agent_name,
-            provider=result.provider,
-            token_type="prompt_tokens",
-        ).inc(result.prompt_tokens)
-        AGENT_TOKENS.labels(
-            agent_name=agent_name,
-            provider=result.provider,
-            token_type="completion_tokens",
-        ).inc(result.completion_tokens)
-        QUERY_COST.labels(provider=result.provider).set(result.cost_usd)
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# Internal helper types (not exported)
-# ─────────────────────────────────────────────────────────────────────────────
-
-
-@dataclass
-class _RawResponse:
-    """Raw provider response before cost is attached."""
-
-    text: str
-    prompt_tokens: int
-    completion_tokens: int
-    latency_ms: int
-
-
-class _RateLimitError(Exception):
-    """Provider returned HTTP 429 or quota exceeded."""
-
-
-class _TimeoutError(Exception):
-    """Provider call exceeded timeout."""

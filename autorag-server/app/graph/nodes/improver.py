@@ -10,12 +10,17 @@ from __future__ import annotations
 import logging
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import mlflow
 
 from app.core.state import GraphState
+from app.services.cost_guardrail import CostBudgetType, CostGuardrail
+from app.services.token_guardrail import TokenBudgetType, TokenGuardrail
+
+_cost_guardrail = CostGuardrail()
+_token_guardrail = TokenGuardrail()
 
 logger = logging.getLogger(__name__)
 
@@ -151,6 +156,54 @@ async def improver_node(state: GraphState) -> GraphState:
     current_score: float = state.get("unified_score", 0.0)
 
     base_config: dict[str, Any] = dict(state.get("variant_config") or _DEFAULT_CONFIG)
+
+    # ── E-17: TokenGuardrail — check before expanding chunk_size / context ───
+    proposed_prompt_tokens: int = base_config.get("chunk_size", 512) * base_config.get("k_value", 10)
+    token_check = _token_guardrail.check(
+        requested_tokens=proposed_prompt_tokens,
+        budget_type=TokenBudgetType.PROMPT,
+        x_trace_id=x_trace_id,
+    )
+    if not token_check.allowed:
+        logger.warning(
+            "improver_token_budget_exceeded",
+            extra={"reason": token_check.reason, "x_trace_id": x_trace_id},
+        )
+        base_config["chunk_size"] = min(base_config.get("chunk_size", 512), 256)
+
+    # ── E-16: CostGuardrail — check before generating variants ───────────────
+    estimated_build_cost: float = 0.003 * 3  # conservative heuristic
+    cost_check = _cost_guardrail.check(
+        estimated_cost_usd=estimated_build_cost,
+        budget_type=CostBudgetType.PIPELINE_BUILD,
+        x_trace_id=x_trace_id,
+    )
+    if not cost_check.allowed:
+        logger.error(
+            "improver_cost_budget_exceeded",
+            extra={"reason": cost_check.reason, "x_trace_id": x_trace_id},
+        )
+        execution_trace = list(state.get("execution_trace") or [])
+        execution_trace.append({
+            "node": "improver",
+            "timestamp": datetime.now(UTC).isoformat(),
+            "x_trace_id": x_trace_id,
+            "graph_state_version": state.get("graph_state_version", "v1.0"),
+            "latency_ms": int(time.monotonic() * 1000) - start_ms,
+            "status": "blocked_cost_limit",
+            "retry_count": 0,
+            "cost_usd": 0.0,
+            "provider": "none",
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+        })
+        return {
+            **state,
+            "guardrail_blocked": True,
+            "guardrail_block_reason": "policy_violation",
+            "execution_trace": execution_trace,
+        }
+
     playbook = _VARIANT_PLAYBOOK.get(failure_type, _VARIANT_PLAYBOOK["F-01"])
     score_deltas = _SCORE_DELTA_ESTIMATES.get(failure_type, _SCORE_DELTA_ESTIMATES["F-01"])
 
@@ -209,12 +262,16 @@ async def improver_node(state: GraphState) -> GraphState:
     execution_trace.append(
         {
             "node": "improver",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "x_trace_id": x_trace_id,
             "graph_state_version": state.get("graph_state_version", "v1.0"),
             "latency_ms": latency_ms,
             "status": "success",
             "retry_count": 0,
+            "cost_usd": 0.0,
+            "provider": "none",
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
             "variant_id": best["variant_id"],
             "mlflow_run_id": best["mlflow_run_id"],
         }

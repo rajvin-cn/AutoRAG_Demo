@@ -2,13 +2,6 @@
 AutoRAG LangGraph Workflow — 9-Agent Loop
 ==========================================
 Defines the state machine graph connecting all 9 agents.
-
-Architecture rules:
-- Every node must be a stateless async def — no instance state
-- Retry logic is explicit graph edges — no inline try/except loops
-- PII masking happens BEFORE graph entry (GuardrailPipeline.run_input_guards)
-- x_trace_id propagated through every node
-- PostgresSaver checkpoints in-flight state to Supabase PostgreSQL
 """
 
 from __future__ import annotations
@@ -17,6 +10,7 @@ from langgraph.graph import END, StateGraph
 
 from app.core.state import GraphState
 from app.graph.nodes.improver import improver_node
+from app.graph.nodes.query_rewriter import query_rewriter_node
 
 
 # ── Conditional Edge Functions ────────────────────────────────────────────────
@@ -92,8 +86,8 @@ def build_workflow() -> StateGraph:
 
     # ── Register nodes ────────────────────────────────────────────────────
     # Rule 60: all nodes must be async def (not sync lambdas).
-    graph.add_node("query_rewriter", _noop_node)  # Agent 2 — Team 2
-    graph.add_node("builder", _noop_node)  # Agent 3 — Team 3
+    graph.add_node("query_rewriter", query_rewriter_node)  # E-7 ✅ Team 3
+    graph.add_node("builder", _noop_node)  # Agent 3 — Team 6
     graph.add_node("compressor", _noop_node)  # Agent 4 — Team 4
     graph.add_node("evaluator", _noop_node)  # Agent 5 — Team 5
     graph.add_node("observer", _noop_node)  # Agent 6 — Team 6

@@ -1,136 +1,90 @@
-"""TokenGuardrail — enforces token budget limits before LLM calls.
-
-Rule 86 enforcement:
-  - Fires BEFORE CostGuardrail (token explosions are caught before cost explosions)
-  - Guards context expansion in Improver Agent (chunk size, max_prompt_tokens)
-  - Limits loaded from settings (env vars override config/token_budgets.yaml defaults)
-
-Guardrail chain order (MUST be respected by callers):
-  TokenGuardrail.check() → CostGuardrail.check() → LLMService.call()
-"""
+"""TokenGuardrail — guards against context window expansion that exceeds token budgets."""
 
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
 from enum import StrEnum
-from typing import Literal
 
-from app.core.config import settings
-from app.core.exceptions import TokenLimitExceeded
+from app.core.config import get_settings
 
 logger = logging.getLogger(__name__)
 
-TokenType = Literal["prompt_tokens", "completion_tokens", "context_tokens"]
-
 
 class TokenBudgetType(StrEnum):
-    """Token budget types — each maps to a settings field."""
+    """Token budget scope — each maps to a distinct env var."""
+    PROMPT = "prompt"
+    COMPLETION = "completion"
+    CONTEXT = "context"
 
-    PROMPT = "prompt_tokens"
-    COMPLETION = "completion_tokens"
-    CONTEXT = "context_tokens"
+
+@dataclass
+class TokenCheckResult:
+    """Result of a TokenGuardrail.check() call."""
+    allowed: bool
+    budget_type: TokenBudgetType
+    requested_tokens: int
+    budget_limit: int
+    reason: str
 
 
-_TOKEN_LIMIT_MAP: dict[TokenBudgetType, str] = {
-    TokenBudgetType.PROMPT: "max_prompt_tokens",
-    TokenBudgetType.COMPLETION: "max_completion_tokens",
-    TokenBudgetType.CONTEXT: "max_context_tokens",
-}
+class TokenGuardrailError(Exception):
+    """Raised when a token budget would be exceeded."""
 
 
 class TokenGuardrail:
-    """Enforces per-call token limits from Rule 86.
+    """Enforces per-operation token limits loaded from environment variables."""
 
-    Stateless — no DB session required (no audit_log for token events).
-    Instantiate once per request or reuse as a singleton.
-
-    Usage (Improver Agent before generating a variant):
-        guardrail = TokenGuardrail()
-        guardrail.check(
-            token_count=estimated_prompt_tokens,
-            budget_type=TokenBudgetType.PROMPT,
-            context="Improver variant prompt",
-            x_trace_id=state["x_trace_id"],
-        )
-
-    Usage (Compressor Agent before expanding context window):
-        guardrail.check(
-            token_count=compressed_context_tokens,
-            budget_type=TokenBudgetType.CONTEXT,
-            context="Compressor context window",
-            x_trace_id=state["x_trace_id"],
-        )
-    """
-
-    def get_limit(self, budget_type: TokenBudgetType) -> int:
-        """Return the current token limit from settings (env var or yaml default)."""
-        field = _TOKEN_LIMIT_MAP[budget_type]
-        return int(getattr(settings, field))
+    def _get_limit(self, budget_type: TokenBudgetType) -> int:
+        """Read token limit from env vars — never hardcoded (Rule 86 §13)."""
+        settings = get_settings()
+        mapping: dict[TokenBudgetType, str] = {
+            TokenBudgetType.PROMPT: "max_prompt_tokens",
+            TokenBudgetType.COMPLETION: "max_completion_tokens",
+            TokenBudgetType.CONTEXT: "max_context_tokens",
+        }
+        attr = mapping[budget_type]
+        return int(getattr(settings, attr, _SAFE_DEFAULTS[budget_type]))
 
     def check(
         self,
-        *,
-        token_count: int,
+        requested_tokens: int,
         budget_type: TokenBudgetType,
-        context: str = "",
-        x_trace_id: str = "",
-    ) -> None:
-        """Raise TokenLimitExceeded if token_count exceeds the configured limit.
+        x_trace_id: str,
+    ) -> TokenCheckResult:
+        """Check whether requested_tokens fits within the configured limit."""
+        limit = self._get_limit(budget_type)
+        allowed = requested_tokens <= limit
 
-        Args:
-            token_count: Number of tokens in the pending operation.
-            budget_type: Which token budget to check.
-            context: Human-readable label for logging (no PII — Rule 70).
-            x_trace_id: Propagated trace ID for correlation.
-
-        Raises:
-            TokenLimitExceeded: If token_count exceeds the configured limit.
-        """
-        limit = self.get_limit(budget_type)
-        if token_count > limit:
-            logger.warning(
-                "Token budget exceeded",
-                extra={
-                    "x_trace_id": x_trace_id,
-                    "budget_type": budget_type,
-                    "token_count": token_count,
-                    "token_limit": limit,
-                    "context": context,
-                },
-            )
-            raise TokenLimitExceeded(
-                token_type=budget_type,
-                count=token_count,
-                limit=limit,
-                context=context,
-            )
-
-    def check_expansion_safe(
-        self,
-        *,
-        current_tokens: int,
-        proposed_increase: int,
-        budget_type: TokenBudgetType,
-        context: str = "",
-        x_trace_id: str = "",
-    ) -> None:
-        """Convenience: check if expanding by proposed_increase stays within budget.
-
-        Used by Improver Agent when increasing chunk_size or context_window.
-
-        Args:
-            current_tokens: Current token count before expansion.
-            proposed_increase: Additional tokens the variant would add.
-            budget_type: Which budget to validate against.
-            context: Human-readable label for logging.
-            x_trace_id: Propagated trace ID.
-
-        Raises:
-            TokenLimitExceeded: If the post-expansion total would exceed the limit.
-        """
-        self.check(
-            token_count=current_tokens + proposed_increase,
+        result = TokenCheckResult(
+            allowed=allowed,
             budget_type=budget_type,
-            context=context or f"expansion +{proposed_increase}",
-            x_trace_id=x_trace_id,
+            requested_tokens=requested_tokens,
+            budget_limit=limit,
+            reason=(
+                "within token budget"
+                if allowed
+                else f"{budget_type.value} tokens {requested_tokens} exceeds limit {limit}"
+            ),
         )
+
+        log_level = logger.info if allowed else logger.warning
+        log_level(
+            "token_guardrail_check",
+            extra={
+                "allowed": allowed,
+                "budget_type": budget_type.value,
+                "requested_tokens": requested_tokens,
+                "budget_limit": limit,
+                "x_trace_id": x_trace_id,
+            },
+        )
+
+        return result
+
+
+_SAFE_DEFAULTS: dict[TokenBudgetType, int] = {
+    TokenBudgetType.PROMPT: 32000,
+    TokenBudgetType.COMPLETION: 4096,
+    TokenBudgetType.CONTEXT: 64000,
+}
