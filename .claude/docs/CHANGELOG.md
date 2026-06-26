@@ -5,6 +5,43 @@
 
 ---
 
+## [26-Jun-2026] — infra/observability/scripts/security/vscode + all READMEs (commit ac738fc)
+
+### Fixes Applied
+
+| File | Fix |
+|------|-----|
+| `infra/bootstrap/variables.tf` | `gemini_api_key`+`kimi_api_key` → single `euri_api_key` (v3.0 EURI unified gateway) |
+| `infra/bootstrap/outputs.tf` | `secret_arn_gemini/kimi` → `secret_arn_euri_api_key` |
+| `infra/bootstrap/main.tf` | Added missing `aws_secretsmanager_secret` resources for all 5 secrets (was causing terraform apply to fail — outputs referenced undeclared resources) |
+| `infra/bootstrap/versions.tf` | `us-east-1` → `ap-south-1` in commented backend block |
+| `infra/ci/github_actions.ecs-deploy.yaml` | 3× `us-east-1` → `ap-south-1` |
+| `observability/README.md` | Removed Sentry (not in v3.0 stack); Errors row → AWS CloudWatch; metrics target `autorag-server` → `autorag-api`; date updated |
+| `scripts/dev-setup.sh` | `GEMINI_API_KEY` → `EURI_API_KEY` in setup message |
+| `scripts/dev-setup.ps1` | Same |
+| `scripts/README.md` | Same in onboarding note |
+| `security/guardrails/README.md` | Removed stale Phase D task ref for jailbreak/injection prompts |
+| `vscode-extension/README.md` | Fixed systematic f→e OCR corruption (Scaffold, deferred, folder, functionality, platform, surface, Unified, faithfulness, features, feature/, after, from, for, useful, manifest, config, file) |
+| `autorag-server/README.md` | `.env.dev` → `.env`; `alembic` → `uv run alembic` |
+| `autorag-client/README.md` | `via Vercel or CDN` → `via ECS Fargate` |
+
+### Verified Clean
+- `infra/modules/` (all 5 modules: vpc, ecr, alb, iam_core, ecs_fargate) — region and tags correct
+- `infra/environments/dev.tfvars.example`, `staging.tfvars.example` — clean
+- `infra/README.md` — clean
+- `observability/prometheus/prometheus.yml`, `prometheus.yml.example` — region ap-south-1 correct
+- `observability/alerts/autorag-alerts.yml` — thresholds correct (1%, 3s, 0.85, 0.5)
+- `observability/slo/slo-definitions.md` — deployment gates correct
+- `observability/grafana/` — dashboards and provisioning clean
+- `scripts/check-stack-sync.sh`, `check-stack-sync.ps1` — clean
+- `security/.gitleaks.toml`, `bandit.yaml`, `dependency-policy.md` — clean
+- `security/guardrails/policies/` (pii, hallucination, compliance) — all correct
+- `security/guardrails/test-datasets/adversarial-qa.json` — 10 questions, 100% pass rate
+- `autorag-server/README.md` — otherwise clean
+- `autorag-client/README.md` — otherwise clean
+
+---
+
 ## [26-Jun-2026] — project_docs/ Audit (commit 4617e3c)
 
 ### Fixes Applied
