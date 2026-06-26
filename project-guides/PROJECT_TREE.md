@@ -1,6 +1,6 @@
 # AutoRAG Architect -- Complete Project Tree
 
-**Version**: v3.0 | **Updated**: 19-Jun-2026
+**Version**: v3.0 | **Updated**: 26-Jun-2026
 **Purpose**: Master reference for repository folder structure, file organization, and what each component does
 
 > **Use this guide to:**
@@ -50,7 +50,7 @@ PROJECT-6-AutoRAG-Architect/
 | File | Purpose | Who Uses |
 |------|---------|----------|
 | **README.md** | Overview, quick start, team structure, tech stack | Everyone -- start here |
-| **Makefile** | `make setup`, `make lint`, `make test`, `make sync-check` | All developers |
+| **Makefile** | `make setup`, `make lint`, `make test`, `make sync-check`, `make check-kits` | All developers |
 | **docker-compose.yml** | PostgreSQL + Redis for local development | Backend + DevOps |
 | **.env.example** | Template for environment variables (never commit real .env) | Everyone |
 | **.gitignore** | Blocks secrets, compiled code, dependencies | Git automation |
@@ -797,4 +797,4 @@ vscode-extension/                     <- VS Code IDE extension (TypeScript)
 ---
 
 *This project tree is maintained as the Single Source of Truth for repository structure.*
-*Last updated: 19-Jun-2026 | Version: v3.0*
+*Last updated: 26-Jun-2026 | Version: v3.0*
