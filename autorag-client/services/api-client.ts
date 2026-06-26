@@ -141,9 +141,14 @@ export const apiClient = {
       body: JSON.stringify({ pipeline_id: pipelineId, rollback_reason: rollbackReason }),
     }),
 
-  // ── Audit log (E-13 owns the page; left as-is for that story) ─────────────────
-  listAuditLog: (orgId: string): Promise<AuditEvent[]> =>
-    apiFetch(`/api/v1/audit-log?org_id=${orgId}`),
+  // ── Audit log (E-13 owns the page; API_SPEC params: event_type, days, limit) ──
+  listAuditLog: (days?: number, limit?: number): Promise<AuditEvent[]> => {
+    const params = new URLSearchParams();
+    if (days !== undefined) params.set("days", String(days));
+    if (limit !== undefined) params.set("limit", String(limit));
+    const qs = params.toString() ? `?${params.toString()}` : "";
+    return apiFetch(`/api/v1/audit-log${qs}`);
+  },
 
   // ── Jobs ──────────────────────────────────────────────────────────────────────
   pollJob: (jobId: string): Promise<JobStatusResponse> => apiFetch(`/api/v1/jobs/${jobId}`),

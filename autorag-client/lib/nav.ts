@@ -25,11 +25,11 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, match: "/dashboard" },
   { label: "Configurator", href: "/configurator", icon: Wand2, match: "/configurator" },
-  { label: "Retrieval", href: "/retrieve", icon: Search, match: "/retrieve" },
-  { label: "Evaluation", href: "/evaluation", icon: Gauge, match: "/evaluation" },
-  { label: "Deployment", href: "/deploy", icon: Rocket, match: "/deploy" },
-  { label: "Audit Logs", href: "/audit", icon: ScrollText, match: "/audit" },
-  { label: "Settings", href: "/settings/profile", icon: Settings, match: "/settings" },
+  { label: "Retrieval", href: "/retrieve", icon: Search, match: "/retrieve" },      // E-10 placeholder
+  { label: "Evaluation", href: "/evaluate", icon: Gauge, match: "/evaluate" },
+  { label: "Deployment", href: "/deploy", icon: Rocket, match: "/deploy" },         // E-11 placeholder
+  { label: "Audit Logs", href: "/audit-log", icon: ScrollText, match: "/audit-log" },
+  { label: "Settings", href: "/settings/profile", icon: Settings, match: "/settings" }, // E-12 placeholder
 ];
 
 export function isActive(pathname: string, item: NavItem): boolean {
