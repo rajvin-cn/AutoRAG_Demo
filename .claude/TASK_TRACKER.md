@@ -213,7 +213,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| D-15 | Unified Score formula | Team 2 | Mrityunjay | Sprint 3 | PENDING | feature/D-15-unified-score | -- | D-1 through D-14 |
+| D-15 | Unified Score formula | Team 2 | Mrityunjay | Sprint 3 | ✅ DONE | feature/D-15-unified-score | -- | D-1 through D-14 |
 | D-16 | RAGAS metrics (Faithfulness, Precision, Recall, MRR, nDCG, Recall@5, Recall@10, Search Latency) | Team 2 | Mrityunjay | Sprint 3 | ✅ DONE | feature/D-16-ragas-metrics | -- | D-1 through D-14 |
 | D-17 | Adversarial Q&A suite (10 questions) | Team 2 | Mrityunjay | Sprint 3 | PENDING | feature/D-17-adversarial-tests | -- | D-15 |
 | D-18 | Deploy eligibility gate (Unified Score >= 0.85) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 3 | PENDING | feature/D-18-deploy-gate | -- | D-15, D-16, D-17 |
