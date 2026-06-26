@@ -354,8 +354,7 @@ uv run uvicorn app.main:app --reload
 Required env vars (`autorag-server/.env.dev`):
 
 ```bash
-GEMINI_API_KEY=euri-<key>
-KIMI_API_KEY=euri-<key>
+EURI_API_KEY=euri-<key>
 LLM_BASE_URL=https://api.euron.one/api/v1/euri
 DATABASE_URL=postgresql+asyncpg://...
 SUPABASE_URL=https://uibqmwoofkviwrqjwtji.supabase.co

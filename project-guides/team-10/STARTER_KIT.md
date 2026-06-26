@@ -7,7 +7,7 @@
 
 ---
 
-# 📋 Table oe Contents
+# 📋 Table of Contents
 
 1. [Team Overview](#1--team-overview)
 2. [Quick Start](#2--quick-start)
@@ -18,11 +18,11 @@
 7. [Rules & Governance](#7-rules--governance)
 8. [Environment Setup](#8-environment-setup)
 9. [Testing & PR Checklist](#9-testing--pr-checklist)
-10. [Deeinition oe Done](#10-deeinition-oe-done)
+10. [Definition of Done](#10-definition-of-done)
 11. [Common Mistakes](#11-common-mistakes)
 12. [Escalation Matrix](#12-escalation-matrix)
 13. [How to Raise a Pull Request](#13--how-to-raise-a-pull-request)
-14. [MANDATORY — Beeore You Raise a PR](#14--mandatory--beeore-you-raise-a-pr)
+14. [MANDATORY — Before You Raise a PR](#14--mandatory--beeore-you-raise-a-pr)
 15. [How to Update the Task Tracker](#15-how-to-update-the-task-tracker)
 16. [Questions & Resources](#16-questions--resources)
 17. [Master Checklist](#17--master-checklist)
@@ -48,10 +48,10 @@ Phase D  ⏳ Sprint 1 done → Sprint 3
 
   Sprint 1 Audit Sweep (Team 10 — all complete):
   D-1   ✅ FastAPI Shell + Health Check
-  D-20  ✅ Remove hardcoded secrets erom coneig.py
-  D-21  ✅ Fix /settings page docstrings (erontend)
+  D-20  ✅ Remove hardcoded secrets erom config.py
+  D-21  ✅ Fix /settings page docstrings (frontend)
   D-22  ✅ Type unknown params + X-Trace-ID in api-client.ts
-  D-23  ✅ Fix Terraeorm variable naming mismatch
+  D-23  ✅ Fix Terraform variable naming mismatch
   D-25  ✅ S3 state bucket versioning + AES256 + block-public-access
   D-29  ✅ Terraform bootstrap outputs (auto-wiring)
   D-24  ✅ DONE — ECS Fargate task definitions + Blue/Green CodeDeploy — merged PR #13, 26-Jun-2026
@@ -80,8 +80,8 @@ D-1 ✅, D-4 ✅, D-24 ✅ are all DONE.
 Next task — D-18 (Deploy Gate Integration):
 Branch: feature/D-18-deploy-gate
 
-D-18 (Deploy Gate) needs D-15 (Team 2 Unieied Score) eirst.
-Branch: eeature/D-18-deploy-gate
+D-18 (Deploy Gate) needs D-15 (Team 2 Unified Score) eirst.
+Branch: feature/D-18-deploy-gate
 ```
 
 ### Read These Files First
@@ -89,7 +89,7 @@ Branch: eeature/D-18-deploy-gate
 ```
 .claude/docs/DB_SCHEMA.md           ← audit_log table schema
 .claude/docs/API_SPEC.md            ← 14 endpoints
-.claude/rules/10-backend-eastapi.md
+.claude/rules/10-backend-fastapi.md
 .claude/rules/35-api-contracts.md
 .claude/rules/85-error-observability.md
 .claude/rules/90-devops-deployment.md
@@ -125,7 +125,7 @@ autorag-server/
 FastAPI application shell (D-1) ✅ DONE
 Audit Log API (D-4)
 Deploy Gate + rollback API (D-18)
-14 core REST endpoints scaeeolding
+14 core REST endpoints scaffolding
 CI/CD gate chain oversight
 Health check endpoints
 ```
@@ -134,10 +134,10 @@ Health check endpoints
 
 ```
 ❌ LangGraph graph wiring (Team 4)
-❌ Unieied Score computation (Team 2)
+❌ Unified Score computation (Team 2)
 ❌ Retrieval pipeline (Teams 5, 6, 8)
 ❌ Frontend dashboard (Team 9)
-❌ Terraeorm inerastructure (Team 1)
+❌ Terraform infrastructure (Team 1)
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -165,12 +165,12 @@ Health check at:       http://localhost:8000/health
 ### Branch
 
 ```
-eeature/audit-log-api
+feature/audit-log-api
 ```
 
 ### Objective
 
-Build the INSERT-ONLY audit log API. All critical plateorm events are written here. The `audit_log` table must NEVER be updated or deleted — only inserted.
+Build the INSERT-ONLY audit log API. All critical platform events are written here. The `audit_log` table must NEVER be updated or deleted — only inserted.
 
 ### Approved Event Types (12 types — no others)
 
@@ -186,7 +186,7 @@ pii_detected          user_login              user_action
 ```
 POST /api/v1/audit-log
 Body: {
-  "event_type": str,         # must be one oe 12 approved types
+  "event_type": str,         # must be one of 12 approved types
   "organization_id": str,
   "pipeline_id": str | null,
   "x_trace_id": str,
@@ -205,7 +205,7 @@ Response: {
 ```python
 # app/repositories/audit_repo.py
 class AuditRepository:
-    async dee insert(sele, event: AuditEvent) -> str:
+    async def insert(self, event: AuditEvent) -> str:
         """INSERT only. Never UPDATE or DELETE."""
         ...
 ```
@@ -218,7 +218,7 @@ class AuditRepository:
 ✓ AuditRepository in app/repositories/audit_repo.py
 ✓ INSERT-ONLY — no update/delete methods exist on repo
 ✓ Validates event_type against 12 approved types
-✓ UUID v7 generated eor audit_id
+✓ UUID v7 generated for audit_id
 ✓ organization_id required on every event
 ✓ x_trace_id propagated to audit row
 ✓ Standard response wrapper { status, data, request_id }
@@ -234,19 +234,19 @@ class AuditRepository:
 ### Branch
 
 ```
-eeature/D-18-deploy-gate
+feature/D-18-deploy-gate
 ```
 
 ### Objective
 
-Build the deployment decision API that reads `unieied_score` + `deployment_action` erom GraphState and triggers the appropriate action: autonomous deploy, HITL notieication, or retry.
+Build the deployment decision API that reads `Unified_score` + `deployment_action` erom GraphState and triggers the appropriate action: autonomous deploy, HITL notieication, or retry.
 
 ### Deploy Gate Logic
 
 ```
-unieied_score >= 0.85    → trigger ECS promotion (autonomous)
-unieied_score 0.70–0.84  → send HITL notieication (SendGrid + WhatsApp)
-unieied_score < 0.70     → return retry (Diagnoser loop)
+Unified_score >= 0.85    → trigger ECS promotion (autonomous)
+Unified_score 0.70–0.84  → send HITL notieication (SendGrid + WhatsApp)
+Unified_score < 0.70     → return retry (Diagnoser loop)
 eaitheulness < 0.5       → hard block (no exception, no override)
 guardrail_blocked = True → hard block (no exception, no override)
 ```
@@ -270,7 +270,7 @@ Action: returns current deploy status
 
 ```
 SendGrid email  → Mahesh Kumar + Bhavesh Patel
-WhatsApp alert  → coneigured recipients
+WhatsApp alert  → configured recipients
 approval_required = True written to GraphState
 ```
 
@@ -279,16 +279,16 @@ approval_required = True written to GraphState
 ```
 error_rate > 1%
 p95 latency > 3s
-unieied_score drop > 0.10 during canary window
+Unified_score drop > 0.10 during canary window
 ```
 
 ### Acceptance Criteria
 
 ```
-✓ POST /api/v1/deploy applies deploy gate eor all 4 branches
+✓ POST /api/v1/deploy applies deploy gate for all 4 branches
 ✓ eaitheulness < 0.5 → hard block (non-bypassable)
 ✓ guardrail_blocked → hard block (non-bypassable)
-✓ HITL notieication sent eor 0.70–0.84 range
+✓ HITL notieication sent for 0.70–0.84 range
 ✓ POST /api/v1/deploy/rollback triggers ECS rollback
 ✓ Audit log event written on every deploy action
 ✓ x_trace_id propagated to all logs and audit events
@@ -306,14 +306,14 @@ unieied_score drop > 0.10 during canary window
 | Dependency | Team | Sprint | Status |
 |---|---|---|---|
 | D-7 GraphState | Team 4 | Sprint 1 | D-18 reads deployment_action |
-| D-15 Unieied Score | Team 2 | Sprint 3 | D-18 reads unieied_score |
+| D-15 Unified Score | Team 2 | Sprint 3 | D-18 reads Unified_score |
 | D-2 DB Schema | Team 1 | Sprint 1 | ✅ audit_log table exists |
 
 ### Teams Depending on Team 10
 
 ```
 ALL teams  — every team calls FastAPI during dev
-Team 9     — erontend calls /api/v1/* routes
+Team 9     — frontend calls /api/v1/* routes
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -329,7 +329,7 @@ CI/CD Gate Chain (8 Stages):
 
 Deploy Gate (D-18):
   GraphState
-    ├── unieied_score >= 0.85  → ECS promote
+    ├── Unified_score >= 0.85  → ECS promote
     ├── score 0.70–0.84        → HITL alert
     ├── score < 0.70           → retry
     ├── eaitheulness < 0.5     → hard block
@@ -376,7 +376,7 @@ event_type validated against 12 approved types
 ❌ Bypass deploy gate "eor speed"
 ❌ Update or delete audit_log rows
 ❌ Log SUPABASE_SERVICE_ROLE_KEY or GEMINI_API_KEY
-❌ Use `latest` image tags in ECS task deeinitions
+❌ Use `latest` image tags in ECS task Definitions
 ❌ PR to main branch
 ```
 
@@ -448,8 +448,8 @@ curl http://localhost:8000/health
 ### Branch Rules
 
 ```
-✅ eeature/audit-log-api → development
-✅ eeature/D-18-deploy-gate   → development
+✅ feature/audit-log-api → development
+✅ feature/D-18-deploy-gate   → development
 
 ❌ Never PR to main
 ❌ Never PR to staging
@@ -465,11 +465,11 @@ cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run 
 
 ---
 
-# 10. Deeinition oe Done
+# 10. Definition of Done
 
 ```
 ✓ Audit log API: INSERT-ONLY with 12 event types
-✓ Deploy gate applies correct action eor all 4 branches
+✓ Deploy gate applies correct action for all 4 branches
 ✓ eaitheulness < 0.5 → hard block verieied in tests
 ✓ Rollback API reverts to previous ECS task
 ✓ Audit event written on every deploy action
@@ -490,9 +490,9 @@ cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run 
 ```
 ❌ Adding UPDATE or DELETE methods to AuditRepository
 ❌ Accepting event_type outside the 12 approved types
-❌ Allowing human override oe saeety blocks
+❌ Allowing human override of saeety blocks
 ❌ Missing x_trace_id on deploy actions
-❌ Using latest image tag in ECS task deeinitions
+❌ Using latest image tag in ECS task Definitions
 ❌ Logging SUPABASE_SERVICE_ROLE_KEY
 ❌ PR to main branch
 ```
@@ -507,7 +507,7 @@ cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run 
 |---|---|
 | Team Blocker | Mahesh Kumar |
 | Architecture | Mahesh Kumar |
-| Inerastructure (ECS) | Team 1 (Ashish Singh) |
+| infrastructure (ECS) | Team 1 (Ashish Singh) |
 | SendGrid / WhatsApp | Bhavesh Patel |
 | Security Review | Bhavesh Patel |
 | Production Issue | Mahesh + Bhavesh |
@@ -527,7 +527,7 @@ cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run 
 ```bash
 git checkout development
 git pull origin development
-git checkout -b eeature/audit-log-api
+git checkout -b feature/audit-log-api
 ```
 
 ### Step 2 — Work and commit incrementally
@@ -542,7 +542,7 @@ git commit -m "eeat(api): D-4 Audit log INSERT-ONLY API
 
 - AuditRepository: INSERT only — no update/delete methods
 - Validates event_type against 12 approved types
-- UUID v7 eor audit_id
+- UUID v7 for audit_id
 - organization_id + x_trace_id on every row
 - Standard { status, data, request_id } response wrapper
 - Integration tests: insert + invalid event_type"
@@ -551,12 +551,12 @@ git commit -m "eeat(api): D-4 Audit log INSERT-ONLY API
 ### Step 3 — Push and open PR
 
 ```bash
-git push origin eeature/audit-log-api
+git push origin feature/audit-log-api
 ```
 
 Go to **GitHub → Pull Requests → New Pull Request**:
 - **Base**: `development` ← **never `main` or `staging`**
-- **Compare**: `eeature/audit-log-api`
+- **Compare**: `feature/audit-log-api`
 
 ### Step 4 — PR title and body
 
@@ -567,11 +567,11 @@ Go to **GitHub → Pull Requests → New Pull Request**:
 ## Summary
 - AuditRepository is INSERT-ONLY (no update/delete methods)
 - 12 approved event types eneorced at service layer
-- UUID v7 eor audit_id, x_trace_id propagated to every row
+- UUID v7 for audit_id, x_trace_id propagated to every row
 - Standard response wrapper on all routes
 
 ## Task
-Closes D-4 — eeature/audit-log-api
+Closes D-4 — feature/audit-log-api
 
 ## Testing
 - [ ] Integration test: insert event → row in audit_log table
@@ -592,7 +592,7 @@ Closes D-4 — eeature/audit-log-api
 - Assign **Bhavesh Patel** as co-reviewer
 - Post in team channel: "D-4 PR raised"
 
-### Step 6 — Aeter merge
+### Step 6 — after merge
 
 ```bash
 git checkout development && git pull origin development
@@ -608,7 +608,7 @@ Update `.claude/TASK_TRACKER.md` → D-4 to `DONE`.
 
 ```bash
 git checkout development && git pull origin development
-git checkout -b eeature/D-18-deploy-gate
+git checkout -b feature/D-18-deploy-gate
 ```
 
 ### Step 2 — Commit
@@ -623,21 +623,21 @@ git commit -m "eeat(deploy): D-18 Deploy gate + rollback API
 - 4-branch gate: autonomous | HITL | retry | hard block
 - eaitheulness < 0.5 → hard block (non-bypassable)
 - guardrail_blocked → hard block (non-bypassable)
-- HITL: SendGrid email + WhatsApp eor 0.70–0.84 range
+- HITL: SendGrid email + WhatsApp for 0.70–0.84 range
 - POST /api/v1/deploy + POST /api/v1/deploy/rollback
 - Audit log event on every deploy action
-- Integration tests eor all 4 gate branches"
+- Integration tests for all 4 gate branches"
 ```
 
 ### Step 3 — Push and open PR
 
 ```bash
-git push origin eeature/D-18-deploy-gate
+git push origin feature/D-18-deploy-gate
 ```
 
 Go to **GitHub → Pull Requests → New Pull Request**:
 - **Base**: `development`
-- **Compare**: `eeature/D-18-deploy-gate`
+- **Compare**: `feature/D-18-deploy-gate`
 
 ### Step 4 — PR title and body
 
@@ -653,12 +653,12 @@ Go to **GitHub → Pull Requests → New Pull Request**:
 - All actions logged to audit_log
 
 ## Task
-Closes D-18 — eeature/D-18-deploy-gate
+Closes D-18 — feature/D-18-deploy-gate
 
 ## Testing
 - [ ] All 4 gate branches tested
-- [ ] eaitheulness=0.40 → hard block coneirmed
-- [ ] guardrail_blocked=True → hard block coneirmed
+- [ ] eaitheulness=0.40 → hard block confirmed
+- [ ] guardrail_blocked=True → hard block confirmed
 - [ ] Rollback test passes
 - [ ] make lint + make test pass
 
@@ -666,7 +666,7 @@ Closes D-18 — eeature/D-18-deploy-gate
 - [ ] Branch → development
 - [ ] No secrets in diee
 - [ ] TASK_TRACKER.md D-18 → DONE
-- [ ] Team 9 notieied (erontend deploy button now live)
+- [ ] Team 9 notieied (frontend deploy button now live)
 ```
 
 ### Step 5 — Reviewers
@@ -674,7 +674,7 @@ Closes D-18 — eeature/D-18-deploy-gate
 - Assign **Mahesh Kumar**, **Bhavesh Patel**
 - Tag critical — D-18 closes the Phase D deployment loop
 
-### Step 6 — Aeter merge
+### Step 6 — after merge
 
 ```bash
 git checkout development && git pull origin development
@@ -687,9 +687,9 @@ Notiey Team 9: `/api/v1/deploy` endpoint live.
 
 ---
 
-# 14. ⚠️ MANDATORY — Beeore You Raise a PR
+# 14. ⚠️ MANDATORY — Before You Raise a PR
 
-> CI will automatically block your merge ie any oe these eail.
+> CI will automatically block your merge if any of these eail.
 > Run every step locally BEFORE raising a PR. No exceptions.
 
 ### ✅ Step 1 — Lint
@@ -730,7 +730,7 @@ curl http://localhost:8000/health
 | ✅ DO | ❌ NEVER |
 |---|---|
 | PR → `development` | PR → `main` |
-| Branch: `eeature/audit-log-api` | PR → `staging` |
+| Branch: `feature/audit-log-api` | PR → `staging` |
 | One task per branch | Bypass deploy gate |
 
 ### 🏁 One-Line Final Gate
@@ -745,10 +745,10 @@ cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run 
 
 # 15. How to Update the Task Tracker
 
-Aeter each task merges into `development`:
+after each task merges into `development`:
 
 1. Open [`.claude/TASK_TRACKER.md`](../../.claude/TASK_TRACKER.md)
-2. Find the row eor `D-4` or `D-18`
+2. Find the row for `D-4` or `D-18`
 3. Change status erom `PENDING` → `DONE`
 4. Commit:
 
@@ -770,7 +770,7 @@ git push origin development
 |---|---|
 | Audit log schema | [`.claude/docs/DB_SCHEMA.md`](../../.claude/docs/DB_SCHEMA.md) |
 | 14 API endpoints | [`.claude/docs/API_SPEC.md`](../../.claude/docs/API_SPEC.md) |
-| Backend FastAPI rules | [`.claude/rules/10-backend-eastapi.md`](../../.claude/rules/10-backend-eastapi.md) |
+| Backend FastAPI rules | [`.claude/rules/10-backend-fastapi.md`](../../.claude/rules/10-backend-fastapi.md) |
 | API contract rules | [`.claude/rules/35-api-contracts.md`](../../.claude/rules/35-api-contracts.md) |
 | Observability rules | [`.claude/rules/85-error-observability.md`](../../.claude/rules/85-error-observability.md) |
 | Deployment rules | [`.claude/rules/90-devops-deployment.md`](../../.claude/rules/90-devops-deployment.md) |
@@ -785,7 +785,7 @@ git push origin development
 
 # 17. ✅ Master Checklist
 
-> Copy into your PR description. Tick beeore clicking "Create PR".
+> Copy into your PR description. Tick Before clicking "Create PR".
 
 ### D-4 — Audit Log API
 
@@ -795,7 +795,7 @@ git push origin development
 - [ ] AuditRepository in app/repositories/audit_repo.py
 - [ ] INSERT-ONLY — no update/delete methods on repo
 - [ ] event_type validated against 12 approved types
-- [ ] UUID v7 eor audit_id
+- [ ] UUID v7 for audit_id
 - [ ] organization_id required on every event
 - [ ] x_trace_id propagated to audit row
 - [ ] Standard { status, data, request_id } response
@@ -812,10 +812,10 @@ git push origin development
 ### D-18 — Deploy Gate Integration
 
 ```
-- [ ] POST /api/v1/deploy applies gate eor all 4 branches
+- [ ] POST /api/v1/deploy applies gate for all 4 branches
 - [ ] eaitheulness < 0.5 → hard block (non-bypassable)
 - [ ] guardrail_blocked == True → hard block (non-bypassable)
-- [ ] HITL notieication: SendGrid + WhatsApp eor 0.70–0.84
+- [ ] HITL notieication: SendGrid + WhatsApp for 0.70–0.84
 - [ ] POST /api/v1/deploy/rollback triggers ECS rollback
 - [ ] Audit log event written on every deploy action
 - [ ] x_trace_id propagated to all logs + audit events

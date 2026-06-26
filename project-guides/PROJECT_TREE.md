@@ -240,13 +240,13 @@ autorag-client/
 |   |-- retrieve/                      <- Retrieval explorer
 |   |   `-- page.tsx                   <- E-10: query → rewrite → chunks + scores + latency
 |   |
-|   |-- evaluation/                    <- Evaluation dashboard
+|   |-- evaluate/                      <- Evaluation dashboard
 |   |   `-- page.tsx                   <- E-11: Unified Score gauge + RAGAS + hallucination
 |   |
 |   |-- deploy/                        <- Deployment control
 |   |   `-- page.tsx                   <- E-12: Blue/Green bars + Promote/Rollback
 |   |
-|   |-- audit/                         <- Audit log viewer
+|   |-- audit-log/                     <- Audit log viewer
 |   |   `-- page.tsx                   <- E-13: filterable table + CSV export + pagination
 |   |
 |   `-- settings/                      <- Settings section
