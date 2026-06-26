@@ -64,7 +64,7 @@ bash scripts/check-stack-sync.sh
 ## Key Rules
 
 - **Always run dev-setup first** — sets up `.env` files, installs deps, and wires pre-commit hooks
-- **Get real `.env` values from your lead** — scripts copy templates only; fill in SUPABASE_URL, GEMINI_API_KEY etc. from Mahesh/Bhavesh
+- **Get real `.env` values from your lead** — scripts copy templates only; fill in SUPABASE_URL, EURI_API_KEY etc. from Mahesh/Bhavesh
 - **Never commit `.env`** — only `.env.example`, `.env.dev.example`, `.env.staging.example` are committed
 - **Docker must be running** — all local services (PostgreSQL, Redis) run via `docker-compose.yml`
 - **`check-stack-sync` runs in CI** — banned v2.4 terms (Presidio, GPT-4o, pnpm, boto3, qdrant) will block your PR

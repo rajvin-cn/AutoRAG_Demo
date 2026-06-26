@@ -24,7 +24,7 @@
 # ────────────────────────
 # AWS_ACCESS_KEY_ID          — IAM user with ECR push + ECS deploy permissions
 # AWS_SECRET_ACCESS_KEY      — Corresponding secret key
-# AWS_REGION                 — e.g., us-east-1
+# AWS_REGION                 — e.g., ap-south-1
 # ECR_API_REPOSITORY_URL     — from ecr module output: api_repository_url
 # ECR_WORKER_REPOSITORY_URL  — from ecr module output: worker_repository_url
 # ECS_CLUSTER_NAME           — from ecs_fargate module output: cluster_name
@@ -47,11 +47,11 @@
 # aws deploy stop-deployment \
 #   --deployment-id <deployment-id> \
 #   --auto-rollback-enabled \
-#   --region us-east-1
+#   --region ap-south-1
 #
 # Or via ECS directly (reverts to previous task definition):
 # aws ecs update-service \
 #   --cluster autorag-production-cluster \
 #   --service autorag-production-api \
 #   --task-definition autorag-production-api:<previous-revision> \
-#   --region us-east-1
+#   --region ap-south-1

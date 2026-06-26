@@ -32,14 +32,9 @@ output "secret_arn_supabase_db_url" {
   value       = aws_secretsmanager_secret.supabase_db_url.arn
 }
 
-output "secret_arn_gemini_api_key" {
-  description = "ARN of the Gemini API key secret in Secrets Manager"
-  value       = aws_secretsmanager_secret.gemini_api_key.arn
-}
-
-output "secret_arn_kimi_api_key" {
-  description = "ARN of the KiMi API key secret in Secrets Manager"
-  value       = aws_secretsmanager_secret.kimi_api_key.arn
+output "secret_arn_euri_api_key" {
+  description = "ARN of the EURI unified API key secret in Secrets Manager (covers Gemini + KiMi failover)"
+  value       = aws_secretsmanager_secret.euri_api_key.arn
 }
 
 output "secret_arn_cohere_api_key" {

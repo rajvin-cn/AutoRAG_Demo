@@ -20,7 +20,7 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
 # These copies only create local templates — fill in real values before running.
 if ((-not (Test-Path ".env")) -and (Test-Path ".env.example")) {
   Copy-Item ".env.example" ".env"
-  Write-Host "Created .env from .env.example — fill in SUPABASE_URL, GEMINI_API_KEY etc." -ForegroundColor Green
+  Write-Host "Created .env from .env.example — fill in SUPABASE_URL, EURI_API_KEY etc." -ForegroundColor Green
 }
 
 if (-not (Test-Path "autorag-server/.env")) {

@@ -51,3 +51,52 @@ resource "aws_dynamodb_table" "tf_lock" {
     type = "S"
   }
 }
+
+# ── AWS Secrets Manager — placeholder secrets ─────────────────────────────────
+# ARNs output here are referenced by ecs_fargate + iam_core modules.
+# Team 10: fill values after bootstrap with: aws secretsmanager put-secret-value
+
+resource "aws_secretsmanager_secret" "supabase_url" {
+  name = "autorag/${var.environment}/supabase_url"
+}
+
+resource "aws_secretsmanager_secret_version" "supabase_url" {
+  secret_id     = aws_secretsmanager_secret.supabase_url.id
+  secret_string = var.supabase_url
+}
+
+resource "aws_secretsmanager_secret" "supabase_key" {
+  name = "autorag/${var.environment}/supabase_key"
+}
+
+resource "aws_secretsmanager_secret_version" "supabase_key" {
+  secret_id     = aws_secretsmanager_secret.supabase_key.id
+  secret_string = var.supabase_key
+}
+
+resource "aws_secretsmanager_secret" "supabase_db_url" {
+  name = "autorag/${var.environment}/supabase_db_url"
+}
+
+resource "aws_secretsmanager_secret_version" "supabase_db_url" {
+  secret_id     = aws_secretsmanager_secret.supabase_db_url.id
+  secret_string = var.supabase_db_url
+}
+
+resource "aws_secretsmanager_secret" "euri_api_key" {
+  name = "autorag/${var.environment}/euri_api_key"
+}
+
+resource "aws_secretsmanager_secret_version" "euri_api_key" {
+  secret_id     = aws_secretsmanager_secret.euri_api_key.id
+  secret_string = var.euri_api_key
+}
+
+resource "aws_secretsmanager_secret" "cohere_api_key" {
+  name = "autorag/${var.environment}/cohere_api_key"
+}
+
+resource "aws_secretsmanager_secret_version" "cohere_api_key" {
+  secret_id     = aws_secretsmanager_secret.cohere_api_key.id
+  secret_string = var.cohere_api_key
+}

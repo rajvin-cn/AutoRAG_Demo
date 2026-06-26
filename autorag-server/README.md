@@ -94,13 +94,13 @@ autorag-server/
 1. **Setup environment**
    ```bash
     uv sync                           # Install Python dependencies
-   cp .env.example .env.dev          # Edit with your API keys
+   cp .env.example .env              # Edit with your API keys (get values from lead)
    ```
 
 2. **Start local database & cache**
    ```bash
    docker compose up -d              # PostgreSQL + Redis (from repo root)
-   alembic upgrade head              # Apply all migrations 
+   uv run alembic upgrade head       # Apply all migrations
    ```
 
 3. **Run the API**

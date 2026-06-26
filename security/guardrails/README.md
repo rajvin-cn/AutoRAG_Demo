@@ -67,4 +67,4 @@ security/guardrails/
     └── adversarial-qa.json            ← 10 unanswerable questions (hallucination gate)
 ```
 
-> **Note (17-Jun-2026 audit):** `jailbreak-prompts.json` and `injection-prompts.json` are listed in the governance directory layout but not yet committed — these are Team 8 deliverables in Phase D. See task D-11 in TASK_TRACKER.md.
+> **Note:** `jailbreak-prompts.json` and `injection-prompts.json` are Team 8 deliverables (Phase E/F backlog). Until committed, only `adversarial-qa.json` (10-question hallucination gate) is the active test dataset.

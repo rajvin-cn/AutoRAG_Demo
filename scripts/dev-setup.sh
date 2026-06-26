@@ -21,7 +21,7 @@ fi
 # These copies only create local templates — fill in real values before running.
 if [ ! -f .env ] && [ -f .env.example ]; then
   cp .env.example .env
-  echo "Created .env from .env.example — fill in SUPABASE_URL, GEMINI_API_KEY etc."
+  echo "Created .env from .env.example — fill in SUPABASE_URL, EURI_API_KEY etc."
 fi
 
 if [ ! -f autorag-server/.env ] && [ -f autorag-server/.env.dev.example ]; then

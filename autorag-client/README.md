@@ -125,5 +125,5 @@ autorag-client/
 | **Component design** | [../.claude/rules/25-frontend-ui-design.md](../.claude/rules/25-frontend-ui-design.md) | Design system, colors, typography, spacing |
 | **Next.js standards** | [../.claude/rules/20-frontend-nextjs.md](../.claude/rules/20-frontend-nextjs.md) | Component patterns, server/client rules |
 | **Database schema** | [../.claude/specs/database.md](../.claude/specs/database.md) | Data models, what the API returns |
-| **Infrastructure** | [../infra/README.md](../infra/README.md) | How frontend is deployed via Vercel or CDN |
+| **Infrastructure** | [../infra/README.md](../infra/README.md) | How frontend is deployed via ECS Fargate |
 | **Architecture** | [../architecture/README.md](../architecture/README.md) | System design, data flow, UI state management

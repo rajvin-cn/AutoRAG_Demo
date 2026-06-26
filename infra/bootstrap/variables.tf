@@ -50,14 +50,8 @@ variable "supabase_db_url" {
   sensitive   = true
 }
 
-variable "gemini_api_key" {
-  description = "Google Gemini API key (stored in Secrets Manager)"
-  type        = string
-  sensitive   = true
-}
-
-variable "kimi_api_key" {
-  description = "KiMi K2.6 API key — LLM fallback (stored in Secrets Manager)"
+variable "euri_api_key" {
+  description = "EURI unified API key — provides Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 failover (stored in Secrets Manager)"
   type        = string
   sensitive   = true
 }

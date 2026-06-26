@@ -15,7 +15,7 @@ terraform {
   # backend "s3" {
   #   bucket         = "autorag-terraform-state"
   #   key            = "bootstrap/terraform.tfstate"
-  #   region         = "us-east-1"
+  #   region         = "ap-south-1"
   #   dynamodb_table = "autorag-terraform-locks"
   #   encrypt        = true
   # }
