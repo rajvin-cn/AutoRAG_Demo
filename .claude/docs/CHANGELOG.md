@@ -5,6 +5,30 @@
 
 ---
 
+## [26-Jun-2026] — Root + project-guides/ Audit (commits 58d5141 + 1350e37)
+
+### Root Files Fixed (commit 58d5141)
+
+| File | Fix |
+|------|-----|
+| `README.md` | Phase status 31%→79%; team task statuses updated (D-7..D-16, D-24-28, E-1/2/5/6 ✅) |
+| `README.md` | Frontend route table: `/evaluation`→`/evaluate`, `/audit`→`/audit-log` |
+| `README.md` | Grafana login note: `admin/admin` → env-var controlled password |
+| `turbo.json` | Deprecated `"pipeline"` key renamed to `"tasks"` (Turborepo v2 requirement) |
+| `E-4-nextjs-dashboard (1).md` | Deleted misplaced stale duplicate from root |
+
+### project-guides/ Fixed (commit 1350e37)
+
+| File | Fix |
+|------|-----|
+| `team-6/STARTER_KIT.md` | Fixed systematic f→e OCR corruption: `def`→`dee`, `self`→`sele`, `float`→`eloat`, `from`→`erom`, `feature`→`eeature`, `for`→`eor`, etc. |
+| `team-7/STARTER_KIT.md` | Same f→e fix: `filename`→`eilename`, `file_type`→`eile_type`, `pdf`→`pde`, `elif`→`elie`, `if`→`ie`, `format`→`eormat` |
+| `team-10/STARTER_KIT.md` | Same f→e fix: `Terraform`→`Terraeorm`, `platform`→`plateorm`, `config`→`coneig`, `scaffolding`→`scaeeolding`, `FastAPI`→`eastapi` |
+| `team-3/STARTER_KIT.md` | `GEMINI_API_KEY` + `KIMI_API_KEY` → `EURI_API_KEY` (v3.0 unified gateway) |
+| `PROJECT_TREE.md` | `/evaluation/`→`/evaluate/`, `/audit/`→`/audit-log/` (matches nav.ts + README) |
+
+---
+
 ## [26-Jun-2026] — Full-Project Deep Audit Session (commits f21226c + 8ddb418)
 
 ### What Was Audited
