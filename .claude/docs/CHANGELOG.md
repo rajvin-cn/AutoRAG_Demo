@@ -5,6 +5,24 @@
 
 ---
 
+## [26-Jun-2026] — project_docs/ Audit (commit 4617e3c)
+
+### Fixes Applied
+
+| File | Fix |
+|------|-----|
+| `3_PRD/AutoRAG_PRD_v3_0.md` | `/evaluation`→`/evaluate`, `/audit`→`/audit-log` in §15.1 Frontend Screens table |
+| `5_HLD/AutoRAG-HLD-v3_0.md` | Same route fixes in Frontend Page Architecture table |
+| `README.md` | Phase status D 79% / E 35% / F 15%; sprint table reflects actual progress; date updated to 26-Jun-2026 |
+
+### Verified Clean (no changes needed)
+- `1_Introduction/Introduction.md` — LLMs, PII, Supabase, EURI all correct
+- `2_BRD/AutoRAG_BRD_v3_0.md` — all tech references current
+- `4_Architecture/AutoRAG_Architecture_v3_0.md` — EURI gateway, PII masking, vectors all correct
+- `6_LLD/AutoRAG-LLD-v3_0.md` — DB schema, CostGuardrail, TokenGuardrail all correct
+
+---
+
 ## [26-Jun-2026] — Root + project-guides/ Audit (commits 58d5141 + 1350e37)
 
 ### Root Files Fixed (commit 58d5141)
