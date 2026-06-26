@@ -4,7 +4,7 @@
 # Requires: uv (Python), node/npm (TypeScript)
 # Install uv: https://docs.astral.sh/uv/getting-started/installation/
 
-.PHONY: help setup lint format typecheck test clean sync-check verify-contracts dev security
+.PHONY: help setup lint format typecheck test clean sync-check verify-contracts dev security check-kits
 
 help:
 	@echo "AutoRAG Architect v3.0 - Available Targets"
@@ -24,6 +24,7 @@ help:
 	@echo ""
 	@echo "Maintenance:"
 	@echo "  make clean           Remove __pycache__, .mypy_cache, .ruff_cache"
+	@echo "  make check-kits      Scan starter kits for OCR corruption (f→e pattern)"
 
 # ── Setup (one-time, run after cloning) ──────────────────────────────────────
 setup:
@@ -104,6 +105,23 @@ security:
 sync-check:
 	@echo "==> Stack drift check (banned v2.4 terms)"
 	@bash scripts/check-stack-sync.sh
+
+# ── Starter Kit OCR Corruption Check ────────────────────────────────────────
+# Detects the known f→e OCR corruption pattern from original PDF extraction.
+# Run: make check-kits  (fails if any corrupted terms found in project-guides/)
+check-kits:
+	@echo "==> Scanning starter kits for OCR corruption (f→e pattern)"
+	@FOUND=0; \
+	for term in ruee eeat erom erozen eailed eound beeore notieied Notiey Coneirm eaitheulness eield eirst eiles notieication saeety preeix eneorced verieied; do \
+	  MATCHES=$$(grep -rl "$$term" project-guides/ 2>/dev/null | grep "STARTER_KIT.md" | wc -l | tr -d ' '); \
+	  if [ "$$MATCHES" -gt "0" ]; then \
+	    echo "❌ OCR corruption '$$term' found in:"; \
+	    grep -rl "$$term" project-guides/ 2>/dev/null | grep "STARTER_KIT.md"; \
+	    FOUND=1; \
+	  fi; \
+	done; \
+	if [ "$$FOUND" -eq "0" ]; then echo "✅ No OCR corruption found in starter kits"; fi; \
+	exit $$FOUND
 
 # ── Clean ─────────────────────────────────────────────────────────────────────
 clean:
