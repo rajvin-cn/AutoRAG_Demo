@@ -5,6 +5,27 @@
 
 ---
 
+## [26-Jun-2026] — Root folder audit (commit 7863072)
+
+### Fixes Applied
+
+| File | Fix |
+|------|-----|
+| `package.json` | `turbo: "^1.10.14"` → `"^2.0.0"` — v1.x does not recognize the `"tasks"` key already in turbo.json; would silently find zero pipelines |
+| `.pre-commit-config.yaml` | Date 18-Jun-2026 → 26-Jun-2026 |
+
+### Verified CLEAN (no changes needed)
+- `.env.example` — v3.0, EURI_API_KEY correct, date 26-Jun-2026
+- `.gitattributes` — LF normalization, binary declarations all correct
+- `.gitignore` — v3.1, `!.env.example` exception in place, `mydocs/` and `memory/` excluded
+- `.prettierrc` — standard config, `endOfLine: lf` matches gitattributes
+- `.python-version` — `3.11` correct
+- `docker-compose.yml` — pgvector, Redis, Prometheus, Grafana all correct; Grafana password env-var controlled
+- `Makefile` — all targets correct (lint, test, typecheck, verify-contracts, sync-check, security)
+- `turbo.json` — already uses `"tasks"` key (fixed commit 58d5141)
+
+---
+
 ## [26-Jun-2026] — infra/observability/scripts/security/vscode + all READMEs (commit ac738fc)
 
 ### Fixes Applied
