@@ -290,8 +290,8 @@ The Next.js 16 dashboard (`autorag-client/`) is structured as a set of route gro
 | Auth | `/(auth)/login`, `/signup`, `/forgot-password` | E-9 | Email/password only — no sidebar layout |
 | Core | `/dashboard`, `/configurator` | E-4, E-5 | Main pipeline management |
 | Live | `/dashboard/[id]` | E-6 | Real-time 9-agent progress |
-| RAG | `/retrieve`, `/evaluation` | E-10, E-11 | Retrieval + evaluation results |
-| Ops | `/deploy`, `/audit`, `/settings/*` | E-12, E-13, E-14 | Deployment, audit, and configuration |
+| RAG | `/retrieve`, `/evaluate` | E-10, E-11 | Retrieval + evaluation results |
+| Ops | `/deploy`, `/audit-log`, `/settings/*` | E-12, E-13, E-14 | Deployment, audit, and configuration |
 
 ### Component Hierarchy
 

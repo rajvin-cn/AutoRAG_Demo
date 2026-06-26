@@ -593,9 +593,9 @@ All 11 screens ship across Sprint 4 (Phase E). Team 9 owns all routes under `aut
 | Configurator Wizard | `/configurator` | E-5 | 6-step wizard: Upload → Chunking → Retrieval → Generation → Eval → Deploy |
 | Pipeline Progress | `/dashboard/[id]` | E-6 | Real-time 9-agent node map with live status |
 | Retrieval | `/retrieve` | E-10 | Query → Rewrite → Chunks with scores → Latency breakdown |
-| Evaluation | `/evaluation` | E-11 | Unified Score gauge + RAGAS metrics + hallucination score |
+| Evaluation | `/evaluate` | E-11 | Unified Score gauge + RAGAS metrics + hallucination score |
 | Deployment | `/deploy` | E-12 | Blue/Green traffic split + Promote/Rollback controls |
-| Audit Logs | `/audit` | E-13 | Filterable, paginated table + CSV export |
+| Audit Logs | `/audit-log` | E-13 | Filterable, paginated table + CSV export |
 | Settings | `/settings/*` | E-14 | Profile, Org, Theme, Notifications, API Keys, Members |
 
 > **Backlog (post-launch)**: Social Login (OAuth), Billing page — not in PRD v3.0 scope.

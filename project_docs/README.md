@@ -1,6 +1,6 @@
 # project_docs — Formal Specifications & Sign-Offs
 
-**Updated**: 19-Jun-2026 | **Version**: v3.0
+**Updated**: 26-Jun-2026 | **Version**: v3.0
 
 This folder contains official project documents — Business Requirements, Product Requirements, Architecture Specs, High-Level Design, and Low-Level Design. These are the formal signed-off deliverables for AutoRAG Architect v3.0.
 
@@ -33,19 +33,18 @@ project_docs/
 
 ---
 
-## Status — Phase D ACTIVE (19-Jun-2026)
+## Status — Phase D 79% DONE (26-Jun-2026)
 
-✅ **Phases A, B, C — 100% COMPLETE.** 27 tasks done (A=6, B=7, C=12, D-1=1, D-2=1). Phase D now active — 11 audit-fix tasks added (D-19 to D-29).
+✅ **Phases A, B, C — 100% COMPLETE.** Phase D: 23/29 tasks done (79%). Phase E: 6/17 (35%). Phase F: 2/13 (15%).
 
-**Sprint Schedule:**
+**Sprint Progress:**
 
-| Sprint | Phase | Tasks | Description | Status |
-|--------|-------|-------|-------------|--------|
-| Sprint 1 | D | D-1 to D-7 + D-19 to D-29 | FastAPI shell, DB schema, LangGraph core + audit fixes (infra, backend, frontend) | 🔵 ACTIVE |
-| Sprint 2 | D | D-8 to D-14 | Vector DB, chunking, embeddings, reranking | ⏳ Queued |
-| Sprint 3 | D | D-15 to D-18 | Evaluation stack + deploy gate | ⏳ Queued |
-| Sprint 4 | E | E-1 to E-14 | Closed-loop agents + Dashboard + Auth UI + MLflow | ⏳ Queued |
-| Sprint 5 | F | F-1 to F-10 | Production hardening + Blue-Green + Observer + Launch | ⏳ Queued |
+| Sprint | Phase | Key Tasks | Description | Status |
+|--------|-------|-----------|-------------|--------|
+| Sprint 1+2 | D | D-1 to D-16, D-20 to D-29 | FastAPI shell, LangGraph, vector DB, chunking, eval stack, infra, ECS | ✅ DONE (23/29) |
+| Sprint 3 | D | D-5, D-6, D-18 | Document parser, PII masking, deploy gate | 🔵 ACTIVE |
+| Sprint 4 | E | E-1 to E-17 | Closed-loop agents + Dashboard + Auth UI + MLflow | 🔵 35% done (6/17) |
+| Sprint 5 | F | F-1 to F-13 | Production hardening + Blue-Green + Observer + Launch | 🔵 15% done (2/13) |
 
 **Live tracker:** [`project-guides/autorag-task-tracker.html`](../project-guides/autorag-task-tracker.html) — all 84 tasks, phases A–F
 **Team starter kits:** [`project-guides/`](../project-guides/) — `team-1/` through `team-10/STARTER_KIT.md`
