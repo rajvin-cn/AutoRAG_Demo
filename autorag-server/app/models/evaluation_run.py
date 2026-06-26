@@ -1,10 +1,14 @@
 """ORM model — evaluation_runs table.
 
 Critical rules (CLAUDE.md § Deployment Governance):
-- faithfulness < 0.5 → hard block (enforced in service layer + CHECK constraint)
+- faithfulness < 0.5 → hard block (enforced in service layer)
 - unified_score >= 0.85 → deploy eligible
 - adversarial_passed must be TRUE for deploy eligibility
 - organization_id index mandatory for org-scoped queries
+
+Mirrors migrations 0002 (table + uq_evaluation_runs_run_id +
+ck_evaluation_runs_faithfulness_nonneg + ck_evaluation_runs_status) and
+0003 (indexes, incl. unique run_id index + GIN on the JSONB columns).
 """
 
 from __future__ import annotations
@@ -16,11 +20,13 @@ from typing import TYPE_CHECKING
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    DateTime,
     ForeignKey,
     Index,
     Integer,
     Numeric,
     String,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -36,13 +42,34 @@ if TYPE_CHECKING:
 class EvaluationRun(Base):
     __tablename__ = "evaluation_runs"
     __table_args__ = (
+        UniqueConstraint("run_id", name="uq_evaluation_runs_run_id"),
+        # Hard block: faithfulness < 0.5 is non-bypassable (enforced in service);
+        # this CHECK only guards against negative scores at the DB boundary.
+        CheckConstraint(
+            "faithfulness IS NULL OR faithfulness >= 0",
+            name="ck_evaluation_runs_faithfulness_nonneg",
+        ),
+        CheckConstraint(
+            "status IN ('pending','running','completed','blocked')",
+            name="ck_evaluation_runs_status",
+        ),
         Index("ix_evaluation_runs_pipeline_id", "pipeline_id"),
         Index("ix_evaluation_runs_organization_id", "organization_id"),
-        Index("ix_evaluation_runs_run_id", "run_id"),
-        # Hard block: faithfulness < 0.5 is non-bypassable
-        CheckConstraint(
-            "faithfulness IS NULL OR faithfulness >= 0.0",
-            name="ck_evaluation_runs_faithfulness_non_negative",
+        Index("ix_evaluation_runs_run_id", "run_id", unique=True),
+        Index("ix_evaluation_runs_status", "status"),
+        Index("ix_evaluation_runs_created_at", "created_at"),
+        Index(
+            "ix_evaluation_runs_org_pipeline", "organization_id", "pipeline_id"
+        ),
+        Index(
+            "ix_evaluation_runs_ragas_metrics_gin",
+            "ragas_metrics",
+            postgresql_using="gin",
+        ),
+        Index(
+            "ix_evaluation_runs_failure_taxonomy_gin",
+            "failure_taxonomy",
+            postgresql_using="gin",
         ),
     )
 
@@ -53,9 +80,9 @@ class EvaluationRun(Base):
     organization_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False
     )
-    run_id: Mapped[uuid.UUID] = mapped_column(
-        default=uuid7, nullable=False, unique=True
-    )
+    # Correlation ID shared with the LangGraph run (caller-supplied; uuid7
+    # default is a safety net only).
+    run_id: Mapped[uuid.UUID] = mapped_column(default=uuid7, nullable=False)
 
     # Unified Score components — Rule 50 formula:
     # 0.25*recall + 0.35*quality + 0.25*faithfulness - 0.10*latency - 0.05*cost
@@ -93,7 +120,13 @@ class EvaluationRun(Base):
 
     # Timestamps
     created_at: Mapped[datetime] = mapped_column(
-        nullable=False, server_default=func.now()
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
     )
 
     # Relationships

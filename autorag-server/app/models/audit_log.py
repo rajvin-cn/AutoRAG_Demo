@@ -17,7 +17,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, Index, String, func
+from sqlalchemy import CheckConstraint, DateTime, Index, String, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -49,6 +49,8 @@ class AuditLog(Base):
         Index("ix_audit_log_event_type", "event_type"),
         Index("ix_audit_log_run_id", "run_id"),
         Index("ix_audit_log_created_at", "created_at"),
+        Index("ix_audit_log_payload_gin", "payload", postgresql_using="gin"),
+        Index("ix_audit_log_org_event_type", "organization_id", "event_type"),
         CheckConstraint(
             "event_type IN ("
             "'pipeline_created','pipeline_updated','ingest_started','ingest_completed',"
@@ -68,7 +70,7 @@ class AuditLog(Base):
 
     # No updated_at — INSERT ONLY, rows are immutable
     created_at: Mapped[datetime] = mapped_column(
-        nullable=False, server_default=func.now()
+        DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
     def __repr__(self) -> str:
