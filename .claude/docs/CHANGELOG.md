@@ -5,6 +5,26 @@
 
 ---
 
+## [26-Jun-2026] — HTML tracker sync (commit bf5a508)
+
+### Updates Applied to `project-guides/autorag-task-tracker.html`
+
+| Section | Change |
+|---------|--------|
+| KPI cards | At Risk: 1/D-24 → 0; Current Phase sub-text updated |
+| Phase timeline | Phase D 41%→79%; Phase E 29%→35% |
+| Team readiness | T1: D-14 next; T2: D-17 next; T6: E-8 next (D-10–13 ✅); T9: E-9 next (E-6 ✅); T10: D-18 next (D-24 ✅) |
+| Sprint Board | D-7/10/11/12/13/15/16/24/26/27/28 + E-6 → ✅ chips; Phase F → STARTED |
+| Risk panel | D-7, D-15, D-24, D-26–28 → RESOLVED (green rows) |
+| Dependency Flow | D-10/11/12/13/15/16/24/26/27/28 + E-6 → green boxes |
+| Phase D accordion | 13/29 → 23/29 |
+| Phase E accordion | 5/17 → 6/17 |
+| Task badges | 11 badges: badge-pending/badge-atrisk → badge-done |
+| Summary table | D: 13/41% → 23/79%; E: 5/29% → 6/35% |
+| Audit log | Added 26-Jun-2026 column (3-column grid) with 24 items |
+
+---
+
 ## [26-Jun-2026] — Root folder audit (commit 7863072)
 
 ### Fixes Applied
