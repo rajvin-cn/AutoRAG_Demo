@@ -2,12 +2,6 @@
 # TODO (Team 3): implement — Spec: .claude/rules/80-testing-quality.md
 # 90% coverage of all conditional edges required
 
-import pytest
-from app.graph.workflow import (
-    route_after_evaluation,
-    route_after_diagnosis,
-    route_after_deployment,
-)
 
 
 class TestRouteAfterEvaluation:

@@ -20,14 +20,12 @@ from __future__ import annotations
 import uuid
 
 import pytest
-import pytest_asyncio
 from httpx import AsyncClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.audit_log import APPROVED_EVENT_TYPES
 from app.repositories.audit_log_repository import AuditLogRepository
-
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
