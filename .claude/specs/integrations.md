@@ -44,11 +44,11 @@ No agent node is allowed to directly invoke a raw provider SDK. All LLM interact
 
 All relational data, vector data, and file storage are consolidated in **Supabase**:
 
-| Supabase Service      | Replaces         | Purpose                                            |
-| --------------------- | ---------------- | -------------------------------------------------- |
-| **Supabase PostgreSQL** | AWS RDS PostgreSQL 15 | Operational system of record, pipeline configs, audit log |
-| **Supabase Vector**   | Qdrant                               | pgvector — per-pipeline table `autorag_{pipeline_id}_{version}` |
-| **Supabase Storage**  | Amazon S3        | Raw document ingestion + pipeline snapshots        |
+| Supabase Service      | Purpose                                            |
+| --------------------- | -------------------------------------------------- |
+| **Supabase PostgreSQL** | Operational system of record, pipeline configs, audit log |
+| **Supabase Vector (pgvector)** | Per-pipeline vector table `autorag_{pipeline_id}_{version}` |
+| **Supabase Storage**  | Raw document ingestion + pipeline snapshots        |
 
 ### Supabase Vector Table Naming
 
@@ -64,7 +64,6 @@ This naming is **frozen** — do not change without architect approval.
 
 ### Custom PII Detection & Masking Functions
 
-- **Replaces**: Presidio (third-party PII detection library)
 - **Execution**: Runs at the ingestion boundary before any document reaches the LLM or Supabase Vector
 - **Scan Targets**: SSN, Credit Cards, API Keys, Private Emails, Password hashes, phone numbers
 - **Failover**: If the custom PII function errors, ingestion fails-safe — stops processing and logs an alert
@@ -83,7 +82,7 @@ This naming is **frozen** — do not change without architect approval.
 
 - **Prometheus**: Scrapes metrics from FastAPI and LangGraph workers — latency, error rate, queue depth, LLM inference time
 - **Grafana**: Dashboards for both LLMOps (model performance, token usage, score trends) and system observability (CPU, memory, throughput)
-- **Replaces**: Prometheus + Grafana for application-level monitoring
+- **Scope**: Application-level LLMOps monitoring + system observability (CPU, memory, throughput)
 
 ---
 

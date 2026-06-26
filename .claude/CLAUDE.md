@@ -1,6 +1,6 @@
 # AutoRAG Architect — Master AI Engineering Operating Contract
 
-**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 19-Jun-2026 (IST)
+**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 26-Jun-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar | **Project Guide**: Sudhanshu Kumar, Euron Consulting
 

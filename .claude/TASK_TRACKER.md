@@ -83,8 +83,8 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **A** | Architecture & Design | DONE | 100% | -- |
 | **B** | Foundation & Governance | DONE | 100% | -- |
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
-| **D** | Core Implementation | IN PROGRESS | 41% (12/29 done) | D-7 ✅ D-8 ✅ D-9 ✅ DONE; D-10 next |
-| **E** | Integration & Testing | IN PROGRESS | 29% (5/17 done) | E-1 ✅ E-2 ✅ E-4 ✅ E-5 ✅ E-15 ✅ DONE |
+| **D** | Core Implementation | IN PROGRESS | 79% (23/29 done) | D-7 ✅ D-8 ✅ D-9 ✅ D-10 ✅ D-11 ✅ D-12 ✅ D-13 ✅ D-15 ✅ D-16 ✅ D-24 ✅ D-26 ✅ D-27 ✅ D-28 ✅ + earlier ✅ DONE |
+| **E** | Integration & Testing | IN PROGRESS | 35% (6/17 done) | E-1 ✅ E-2 ✅ E-4 ✅ E-5 ✅ E-6 ✅ E-15 ✅ DONE |
 | **F** | Production Readiness & Launch | PARTIALLY STARTED | 15% (2/13 done) | F-11 ✅ DONE, F-13 ✅ DONE, F-12 ⏸ Arch Review |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
@@ -305,18 +305,20 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 
 ---
 
-## Next Actions (as of 23-Jun-2026)
+## Next Actions (as of 26-Jun-2026)
 
-**Sprint 1/2 Gate Status**: ✅ ACTIVE — D-1 ✅ D-2 ✅ D-7 ✅ D-8 ✅ D-9 ✅ D-19–D-23 ✅ D-25 ✅ D-29 ✅ E-1 ✅ E-2 ✅ E-4 ✅ E-5 ✅
+**Sprint 1–3 Gate Status**: ✅ ACTIVE — D-1 ✅ D-2 ✅ D-7 ✅ D-8 ✅ D-9 ✅ D-10 ✅ D-11 ✅ D-12 ✅ D-13 ✅ D-15 ✅ D-16 ✅ D-19–D-23 ✅ D-24 ✅ D-25 ✅ D-26 ✅ D-27 ✅ D-28 ✅ D-29 ✅ E-1 ✅ E-2 ✅ E-4 ✅ E-5 ✅ E-6 ✅ E-15 ✅
 
 | Priority | Task | Owner | Status | Urgency |
 |----------|------|-------|--------|---------|
-| 🔴 1 | **D-24**: ECS Fargate task definitions + Blue/Green | Team 10 (Mahesh Kumar) | AT RISK | CRITICAL — blocks Phase F |
-| 🟡 2 | **D-3**: Core SQL tables (pipelines, runs, evals) | Team 5 (Vishal Prasad) | PENDING | Unblocks D-5, D-12 |
-| 🟡 3 | **D-26/D-27/D-28**: Terraform IAM + ALB + VPC fixes | Team 1 (Ashish Singh) | PENDING | Unblocks Phase F |
-| 🟡 4 | **D-10**: Supabase Vector client wrapper | Team 6 (Sohail Sheikh) | PENDING | Unblocks D-11, D-13, D-14 |
-| 🟡 5 | **E-16**: CostGuardrail wiring into Improver node | Team 3 (Vansh) | PENDING | Unblocks Rule 86 compliance |
-| ✅ 6 | **D-7/D-8/D-9**: LangGraph + GraphState + Retry | Team 4 (Vanishree) | DONE | Merged PR #9 — unblocks E-7/E-8 |
+| 🔴 1 | **D-5**: Document Parser (Unstructured/Docling) | Team 7 (Santosh Kumar) | PENDING | CRITICAL — D-12 embedding DONE; D-5 now on critical path |
+| 🔴 2 | **D-6**: PII Masking Service | Team 7 (Santosh Kumar) | PENDING | CRITICAL — blocks ingestion end-to-end; Teams 5/6/8 waiting |
+| 🟡 3 | **D-3**: Core SQL tables (pipelines, runs, evals) | Team 5 (Vishal Prasad) | PENDING | Unblocks D-5 |
+| 🟡 4 | **D-14**: Cohere Rerank v3 + BGE fallback | Team 8 (Gopi) | PENDING | Unblocked — D-13 Hybrid Search DONE |
+| 🟡 5 | **D-17**: Adversarial Q&A suite (10 questions) | Team 2 (Mrityunjay) | PENDING | Unblocks D-18 deploy gate |
+| 🟡 6 | **D-18**: Deploy Gate Integration (Unified Score >= 0.85) | Team 10 (Mahesh) | PENDING | Unblocked — D-15 + D-16 DONE |
+| 🟡 7 | **E-16**: CostGuardrail wiring into Improver node | Team 3 (Vansh) | PENDING | Rule 86 compliance |
+| ✅ done | **D-10/11/12/13/15/16/24/26/27/28 + E-6** | Teams 2/5/6/9/10 | DONE | Merged 26-Jun-2026 — see docs/CHANGELOG.md |
 
 ---
 
@@ -347,4 +349,4 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ---
 
-**Last Updated**: 23-Jun-2026 (IST) | **Next Review**: After D-7 (LangGraph + GraphState) merge to `development`
+**Last Updated**: 26-Jun-2026 (IST) | **Next Review**: After D-3 + D-5 merge (critical path — D-5 is the current blocker)
