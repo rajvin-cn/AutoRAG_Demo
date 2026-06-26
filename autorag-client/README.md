@@ -48,6 +48,9 @@ autorag-client/
 │   ├── layout/              # Sidebar, header, footer
 │   └── ...
 │
+├── ui/                      # General-purpose UI components
+│   └── Card.tsx             # Card component
+│
 ├── hooks/                   # Custom React hooks
 │   ├── use-health.ts        # API health check hook
 │   ├── use-pipelines.ts     # Pipeline list + state management
@@ -72,6 +75,7 @@ autorag-client/
 |------|---------|
 | `app/layout.tsx` | Root layout (Tailwind setup, dark mode, providers) |
 | `components/` | All UI components (keep <200 lines each, single responsibility) |
+| `ui/` | General-purpose UI components |
 | `hooks/use-health.ts` | Health check hook (wraps API health endpoint) |
 | `hooks/use-pipelines.ts` | Pipeline list + state management hook |
 | `services/api-client.ts` | Typed API client — all backend calls go through here |

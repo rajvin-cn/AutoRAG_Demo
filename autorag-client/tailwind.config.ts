@@ -12,6 +12,7 @@ const config: Config = {
     "./components/**/*.{ts,tsx}",
     "./hooks/**/*.{ts,tsx}",
     "./lib/**/*.{ts,tsx}",
+    "./ui/**/*.{ts,tsx}",
   ],
   theme: {
     extend: {
