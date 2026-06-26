@@ -3,7 +3,7 @@
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Mentor**: Vikas Kumar | **Guide**: Sudhanshu Kumar, Euron Consulting
 **Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 19-Jun-2026 (IST)
-**Phase Status**: 🔵 **Phase D ACTIVE — Sprint 1** (kickoff 09-Jun-2026) · 31% complete (9/29 done) | E-15 ✅ F-11 ✅ F-13 ✅ (Rule 86 early) | Phases A ✅ B ✅ C ✅ 100% DONE | 84 tasks total
+**Phase Status**: 🔵 **Phase D 79% DONE** (23/29) | **Phase E 35%** (6/17) | **Phase F 15%** (2/13) | Phases A ✅ B ✅ C ✅ 100% DONE | 84 tasks total | Updated: 26-Jun-2026
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green?logo=fastapi)
@@ -154,16 +154,16 @@ User uploads documents
 
 | Team | Lead(s) | Size | What They Build | Phase D Tasks |
 |------|---------|------|----------------|--------------|
-| 🟣 **Team 10** | Mahesh Kumar, Bhavesh Patel | 2 | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management | D-1 ✅, D-4, D-18, D-20 ✅, D-21 ✅, D-22 ✅, D-23 ✅, D-24 🔴, D-25 ✅, D-29 ✅ |
-| ⬛ **Team 1** | Ashish Singh | 3 | AWS cloud setup — network, containers, security, Redis queue | D-2 ✅, F-1, F-2, F-3, F-4, F-6, F-9, F-11 ✅, F-13 ✅ |
-| 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests | D-15, D-16, D-17 |
-| 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging + LLM cost tracking | C-9b, E-2, E-3, E-7, E-15 ✅, E-16, E-17 (Sprint 4) |
-| 🔵 **Team 4** | Vanishree | 2 | LangGraph flowchart that controls all 9 agents and saves their progress | D-7, D-8, D-9, E-1, E-2 |
-| 🔵 **Team 5** | Vishal Prasad | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3, D-5, D-12, F-12 ⏸ |
-| 🔵 **Team 6** | Sohail Sheikh | 3 | Vector search tables + hybrid search pipeline (finds the right document chunks) | D-10, D-11, D-13, D-14, E-8 |
+| 🟣 **Team 10** | Mahesh Kumar, Bhavesh Patel | 2 | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management | D-1 ✅, D-4, D-18, D-20 ✅, D-21 ✅, D-22 ✅, D-23 ✅, D-24 ✅, D-25 ✅, D-29 ✅ |
+| ⬛ **Team 1** | Ashish Singh | 3 | AWS cloud setup — network, containers, security, Redis queue | D-2 ✅, D-26 ✅, D-27 ✅, D-28 ✅, F-1, F-2, F-3, F-4, F-6, F-9, F-11 ✅, F-13 ✅ |
+| 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests | D-15 ✅, D-16 ✅, D-17 |
+| 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging + LLM cost tracking | C-9b, E-3, E-7, E-15 ✅, E-16, E-17 (Sprint 4) |
+| 🔵 **Team 4** | Vanishree / Rajnish Maurya | 2 | LangGraph flowchart that controls all 9 agents and saves their progress | D-7 ✅, D-8 ✅, D-9 ✅, E-1 ✅, E-2 ✅ |
+| 🔵 **Team 5** | Vishal Prasad | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3, D-5, D-12 ✅, F-12 ⏸ |
+| 🔵 **Team 6** | Sohail Sheikh | 3 | Vector search tables + hybrid search pipeline (finds the right document chunks) | D-10 ✅, D-11 ✅, D-13 ✅, D-14, E-8 |
 | 🔵 **Team 7** | Santosh Kumar Biswal | 3 | PII detector & masker + document parser (PDF, Word, HTML) | D-5, D-6 |
-| 🔵 **Team 8** | Gopinadh Bapatla | 2 | Document splitter + Cohere reranker + Compressor agent | D-11, D-14 |
-| 🟢 **Team 9** | Saurabh Kumar | 2 | Web dashboard, setup wizard, live agent progress charts, VS Code Extension (Phase F backlog) | E-4, E-5, E-6, F-7, D-21, D-22 (F-10 backlog) |
+| 🔵 **Team 8** | Gopinadh Bapatla | 2 | Document splitter + Cohere reranker + Compressor agent | D-11 ✅, D-14 |
+| 🟢 **Team 9** | Saurabh Kumar | 2 | Web dashboard, setup wizard, live agent progress charts, VS Code Extension (Phase F backlog) | E-4, E-5 ✅, E-6 ✅, F-7, D-21 ✅, D-22 ✅ (F-10 backlog) |
 
 [↑ Back to Table of Contents](#-table-of-contents)
 
@@ -178,7 +178,7 @@ The project is structured in **6 phases** (A–F) executed sequentially:
 | **Phase A** | Core MVP & Evaluation Runtime | Backend API shell, Custom PII masking, 3-layer evaluator gate (score ≥ 0.85) | ✅ Complete |
 | **Phase B** | LangGraph Orchestration & Config | 9-agent state machine, Redis workers, Next.js Configurator, Diagnoser/Improver loop | ✅ Complete |
 | **Phase C** | Platform Setup & Team Readiness | Docker environment, Supabase setup, Prometheus/Grafana, API keys, starter kits | ✅ Complete (09-Jun-2026) |
-| **Phase D** | Core Implementation — 9-Agent Loop | Implement all 9 agents, vector DB isolation, retrieval pipeline, evaluation metrics | 🔵 **ACTIVE — Sprint 1 live** |
+| **Phase D** | Core Implementation — 9-Agent Loop | Implement all 9 agents, vector DB isolation, retrieval pipeline, evaluation metrics | 🔵 **ACTIVE — 79% done (23/29)** |
 | **Phase E** | Integration & Testing | End-to-end testing, security validation, performance tuning, UAT completion | 🔵 Partially Started — E-15 ✅ (Rule 86 LLM service); E-16/E-17 pending wiring |
 | **Phase F** | Production Readiness & Launch | ECS Fargate deployment, blue/green strategy, monitoring/alerts, go-live checklist (F-1 to F-10) | 🔵 Partially Started — F-11 ✅ F-13 ✅ (Rule 86 metrics + alerts); F-12 ⏸ Arch Review |
 
@@ -339,9 +339,9 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 | Configurator Wizard (6-step) | `/configurator` | E-5 |
 | Real-time Agent Progress | `/dashboard/[id]` | E-6 |
 | Retrieval Explorer | `/retrieve` | E-10 |
-| Evaluation Dashboard | `/evaluation` | E-11 |
+| Evaluation Dashboard | `/evaluate` | E-11 |
 | Deployment Control (Blue/Green) | `/deploy` | E-12 |
-| Audit Logs | `/audit` | E-13 |
+| Audit Logs | `/audit-log` | E-13 |
 | Settings | `/settings/*` | E-14 |
 
 [↑ Back to Table of Contents](#-table-of-contents)
@@ -749,7 +749,7 @@ Once `docker compose up` is running, open these URLs in your browser:
 | [http://localhost:8000/health](http://localhost:8000/health) | `{"status": "ok", "version": "3.0"}` | ✅ Backend API is working |
 | [http://localhost:8000/docs](http://localhost:8000/docs) | Interactive Swagger API documentation | ✅ API docs are live |
 | [http://localhost:9090](http://localhost:9090) | Prometheus — shows all metrics | ✅ Metrics collection is running |
-| [http://localhost:3001](http://localhost:3001) | Grafana — pre-configured dashboards | ✅ Observability is running (login: admin/admin) |
+| [http://localhost:3001](http://localhost:3001) | Grafana — pre-configured dashboards | ✅ Observability is running (login: admin / value of `GRAFANA_PASSWORD` in .env) |
 | [https://app.supabase.com](https://app.supabase.com) | Your Supabase project dashboard | ✅ Remote database is connected |
 
 > 🎉 All six working? Your setup is complete. You're ready to start development.
