@@ -1,19 +1,68 @@
 # Module: ecr — ECR repositories for api + worker images
-# TODO (Team 10): implement — Spec: .claude/specs/aws-infrastructure.md § ECR
-# CRITICAL: immutable image tags only (no "latest" allowed in task defs)
-
-variable "env" { type = string }
+# Spec: .claude/specs/aws-infrastructure.md § ECR
 
 resource "aws_ecr_repository" "api" {
-  name                 = "autorag-api-${var.env}"
+  name                 = "${var.project_name}-api-${var.environment}"
   image_tag_mutability = "IMMUTABLE"
-  # TODO: lifecycle policy (keep last 10 images), image scanning on push
+
+  image_scanning_configuration {
+    scan_on_push = true
+  }
+
+  tags = {
+    Name        = "${var.project_name}-api-${var.environment}"
+    Environment = var.environment
+  }
 }
 
 resource "aws_ecr_repository" "worker" {
-  name                 = "autorag-worker-${var.env}"
+  name                 = "${var.project_name}-worker-${var.environment}"
   image_tag_mutability = "IMMUTABLE"
+
+  image_scanning_configuration {
+    scan_on_push = true
+  }
+
+  tags = {
+    Name        = "${var.project_name}-worker-${var.environment}"
+    Environment = var.environment
+  }
 }
 
-output "api_repo_url"    { value = aws_ecr_repository.api.repository_url }
-output "worker_repo_url" { value = aws_ecr_repository.worker.repository_url }
+resource "aws_ecr_lifecycle_policy" "api" {
+  repository = aws_ecr_repository.api.name
+
+  policy = jsonencode({
+    rules = [{
+      rulePriority = 1
+      description  = "Keep last 10 images"
+      selection = {
+        tagStatus   = "any"
+        countType   = "imageCountMoreThan"
+        countNumber = var.image_retention_count
+      }
+      action = {
+        type = "expire"
+      }
+    }]
+  })
+}
+
+resource "aws_ecr_lifecycle_policy" "worker" {
+  repository = aws_ecr_repository.worker.name
+
+  policy = jsonencode({
+    rules = [{
+      rulePriority = 1
+      description  = "Keep last 10 images"
+      selection = {
+        tagStatus   = "any"
+        countType   = "imageCountMoreThan"
+        countNumber = var.image_retention_count
+      }
+      action = {
+        type = "expire"
+      }
+    }]
+  })
+}

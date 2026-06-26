@@ -19,3 +19,8 @@ output "alb_security_group_id" {
   description = "Security group ID of the ALB (ECS SG must allow inbound from this)"
   value       = aws_security_group.alb.id
 }
+
+output "https_listener_arn" {
+  description = "ARN of the HTTPS listener"
+  value       = aws_lb_listener.https.arn
+}
