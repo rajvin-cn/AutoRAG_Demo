@@ -5,6 +5,33 @@
 
 ---
 
+## [26-Jun-2026] — Full-Project Deep Audit Session (commits f21226c + 8ddb418)
+
+### What Was Audited
+Three parallel agents read 281 files across all project directories: `autorag-server/` (108 files — clean, no changes), `autorag-client/` (54 files), `vscode-extension/`, `architecture/`, `.github/workflows/`, `observability/`, `security/`, `infra/`, `scripts/`, `docker-compose.yml`, root env files.
+
+### Fixes Applied
+
+| Commit | File | Fix |
+|--------|------|-----|
+| `f21226c` | `autorag-client/lib/nav.ts` | `/evaluation` → `/evaluate`, `/audit` → `/audit-log` (wrong route paths) |
+| `f21226c` | `autorag-client/services/api-client.ts` | `listAuditLog(orgId)` → `listAuditLog(days?, limit?)` — API_SPEC params were wrong |
+| `f21226c` | `infra/bootstrap/terraform.tfvars.example` | Region `us-east-1` → `ap-south-1`; replaced `gemini_api_key`+`kimi_api_key` with `euri_api_key` (v3.0) |
+| `f21226c` | `.github/workflows/deploy.disabled.yml` | `AWS_REGION` + ECR registry URL fixed `us-east-1` → `ap-south-1` |
+| `f21226c` | `observability/prometheus/prometheus.local.yml` | Label `service: autorag-server` → `autorag-api` (matches production Grafana queries) |
+| `f21226c` | `docker-compose.yml` | Grafana default password fallback `admin` → `changeme_in_env` |
+| `8ddb418` | `.env.example` (root) | CREATED — committed the missing root template (454 lines, all placeholders) |
+| `8ddb418` | `.gitignore` | Removed duplicate `.env.*` + `.env.example` lines 281-282 (overriding the correct `!.env.example` exception at line 72) |
+
+### Not Changed (intentional)
+- `autorag-server/` — 108 files, all clean
+- Missing API client methods (`/diagnose`, `/improve`, `/observe`) — owned by E-7/E-8/E-9 stories
+- `security/.gitleaks.toml` patterns — needs security team sign-off
+- Grafana dashboard datasource UID — needs Team 6 to verify provisioned UID
+- UUID v7 for X-Trace-ID — architectural decision for Team 9
+
+---
+
 ## [26-Jun-2026] — Sprint 2/3 Bulk Merge Session (12 tasks)
 
 ### Merged PRs
