@@ -689,7 +689,7 @@ Notify Team 9: `/api/v1/deploy` endpoint live.
 
 # 14. ⚠️ MANDATORY — Before You Raise a PR
 
-> CI will automatically block your merge if any of these eail.
+> CI will automatically block your merge if any of these fail.
 > Run every step locally BEFORE raising a PR. No exceptions.
 
 ### ✅ Step 1 — Lint

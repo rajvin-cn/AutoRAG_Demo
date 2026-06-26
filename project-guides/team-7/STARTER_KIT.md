@@ -425,7 +425,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ✓ Mypy passes
 ✓ PRs merged into development
 ✓ TASK_TRACKER.md updated to DONE
-✓ Notiey Teams 5, 6, 8 — PII masking ready to use
+✓ Notify Teams 5, 6, 8 — PII masking ready to use
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -518,7 +518,7 @@ Go to **GitHub → Pull Requests → New Pull Request**:
 - DocumentParser handles PDF, DOCX, TXT
 - ParsedPage TypedDict as shared interface with Team 5
 - page_number, filename, file_type populated on all pages
-- ValueError on unsupported eile format
+- ValueError on unsupported file format
 
 ## Task
 Closes D-5 (Team 7 side) — feature/D-5-ingest-document-parser
@@ -551,7 +551,7 @@ git checkout development && git pull origin development
 ```
 
 Update `.claude/TASK_TRACKER.md` → D-5 to `DONE`.
-Notiey Teams 6 and 8: parser contract is now stable.
+Notify Teams 6 and 8: parser contract is now stable.
 
 ---
 
@@ -630,7 +630,7 @@ git checkout development && git pull origin development
 ```
 
 Update `.claude/TASK_TRACKER.md` → D-6 to `DONE`.
-**Notiey Teams 5, 6, 8**: `from app.services.pii_service import mask_pii` is now available.
+**Notify Teams 5, 6, 8**: `from app.services.pii_service import mask_pii` is now available.
 
 [↑ Back to top](#-table-of-contents)
 
@@ -638,7 +638,7 @@ Update `.claude/TASK_TRACKER.md` → D-6 to `DONE`.
 
 # 14. ⚠️ MANDATORY — Before You Raise a PR
 
-> CI will automatically block your merge if any of these eail.
+> CI will automatically block your merge if any of these fail.
 > Run every step locally BEFORE raising a PR. No exceptions.
 
 ### ✅ Step 1 — Lint

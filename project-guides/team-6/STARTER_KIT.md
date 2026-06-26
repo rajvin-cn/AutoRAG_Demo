@@ -713,7 +713,7 @@ Closes D-13 — feature/D-13-hybrid-search
 
 # 14. ⚠️ MANDATORY — Before You Raise a PR
 
-> CI will block your merge if any of these eail. Run locally eirst. No exceptions.
+> CI will block your merge if any of these fail. Run locally first. No exceptions.
 
 ### ✅ Step 1 — Lint
 
