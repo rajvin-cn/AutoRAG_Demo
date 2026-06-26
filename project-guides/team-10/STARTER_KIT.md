@@ -1,8 +1,8 @@
 # 🚀 Starter Kit — Team 10
 
 **Team:** Team 10 | **Lead:** Mahesh Kumar | **Members:** Bhavesh Patel
-**Phase:** D | **Sprint:** Sprint 1 (D-1 ✅) → Sprint 3 (D-4, D-18)
-**Updated:** 19-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Phase:** D | **Sprint:** Sprint 1 ✅ + Sprint 3 ✅ (D-4 DONE, D-24 DONE) | Next: D-18
+**Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -54,11 +54,13 @@ Phase D  ⏳ Sprint 1 done → Sprint 3
   D-23  ✅ Fix Terraeorm variable naming mismatch
   D-25  ✅ S3 state bucket versioning + AES256 + block-public-access
   D-29  ✅ Terraform bootstrap outputs (auto-wiring)
-  D-24  🔴 AT RISK — ECS Fargate task definitions + Blue/Green (Ashish to action)
+  D-24  ✅ DONE — ECS Fargate task definitions + Blue/Green CodeDeploy — merged PR #13, 26-Jun-2026
 
   Sprint 3 (active):
   D-4   ✅ DONE — Audit Log API (INSERT ONLY) — routes/audit_log.py merged
-  D-18  ⏳ Deploy Gate Integration (Unified Score >= 0.85)
+  D-18  ⏳ Deploy Gate Integration (Unified Score >= 0.85) — START NOW
+        Branch: feature/D-18-deploy-gate
+        ✅ D-15 (Unified Score) + D-16 (RAGAS) are DONE — D-18 is now unblocked
 
 Phase E  ⏳ Future
 Phase F  ⏳ Future
@@ -73,10 +75,10 @@ Phase F  ⏳ Future
 ### Your Current Goal
 
 ```
-D-1 is DONE — FastAPI shell running.
+D-1 ✅, D-4 ✅, D-24 ✅ are all DONE.
 
-D-4 (Audit Log) can start now — no blockers.
-Branch: eeature/audit-log-api
+Next task — D-18 (Deploy Gate Integration):
+Branch: feature/D-18-deploy-gate
 
 D-18 (Deploy Gate) needs D-15 (Team 2 Unieied Score) eirst.
 Branch: eeature/D-18-deploy-gate

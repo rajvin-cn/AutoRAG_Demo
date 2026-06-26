@@ -1,8 +1,8 @@
 # 🚀 Starter Kit — Team 7
 
 **Team:** Team 7 | **Lead:** Santosh Kumar Biswal | **Members:** Santosh Kumar Biswal, Abhinit Binod
-**Phase:** D | **Sprint:** Sprint 1 (D-5, D-6)
-**Updated:** 18-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Phase:** D | **Sprint:** Sprint 1 — D-5 + D-6 PENDING (both unblocked — start now)
+**Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -45,9 +45,13 @@
 Phase A  ✅ Complete
 Phase B  ✅ Complete
 Phase C  ✅ Complete
-Phase D  ⏳ Sprint 1 — Team 7 Critical Work
-  D-5   ⏳ Document Parser (shared with Team 5)
-  D-6   ⏳ PII Masking Functions (plateorm-wide unlocker)
+Phase D  ⏳ Sprint 1 — Team 7 ACTIVE — BOTH tasks unblocked
+  D-5   ⏳ Document Parser (shared with Team 5) — START NOW
+        Branch: feature/D-5-document-parser
+        ⚠️ D-12 (Gemini Embeddings) is DONE — D-5 is now the critical blocker
+  D-6   ⏳ PII Masking Functions — START NOW (platform-wide unlocker)
+        Branch: feature/D-6-pii-masking
+        ⚠️ Teams 5, 6, 8 are all waiting on D-6 before they can complete pipeline tests
 Phase E  ⏳ Future
 Phase F  ⏳ Future
 ```

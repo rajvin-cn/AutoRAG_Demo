@@ -1,8 +1,8 @@
 # 🚀 Starter Kit — Team 8
 
 **Team:** Team 8 | **Lead:** Gopinadh Bapatla | **Members:** Adithya Boyapati
-**Phase:** D | **Sprint:** Sprint 2 (D-11) → Sprint 3 (D-14)
-**Updated:** 18-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Phase:** D | **Sprint:** Sprint 2 ✅ D-11 DONE | Next: D-14 (Sprint 3)
+**Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -44,9 +44,12 @@
 Phase A  ✅ Complete
 Phase B  ✅ Complete
 Phase C  ✅ Complete
-Phase D  ⏳ Sprint 2 + Sprint 3
-  D-11  ⏳ LateChunker (Sprint 2)
-  D-14  🔜 Cohere Rerank v3 + BGE fallback (Sprint 3)
+Phase D  Sprint 2 ✅ → Sprint 3 ACTIVE
+  D-11  ✅ DONE — LateChunker merged PR #16, 26-Jun-2026
+        → app/rag/chunking/ — BaseChunker, SemanticChunker, HierarchicalChunker
+  D-14  ⏳ Cohere Rerank v3 + BGE fallback — START NOW
+        Branch: feature/D-14-cohere-rerank
+        ✅ D-13 Hybrid Search is DONE — D-14 is now unblocked
 Phase E  ⏳ Future
 Phase F  ⏳ Future
 ```
@@ -60,12 +63,12 @@ Phase F  ⏳ Future
 ### Your Current Goal
 
 ```
-D-11 LateChunker runs in parallel with Team 6's chunkers.
-Branch: feature/D-11-chunking-adapters (shared with Team 6)
-Coordinate with Sohail Sheikh BEFORE starting.
+D-11 ✅ is DONE. D-13 Hybrid Search ✅ is DONE. Build now:
 
-D-14 Cohere Rerank depends on D-13 (Team 6 Hybrid Search).
-Wait for D-13 to merge before starting D-14.
+D-14  Cohere Rerank v3 + BGE fallback (unblocked)
+      Branch: feature/D-14-cohere-rerank
+      Takes RRF top-10 from D-13, returns reranked top-5
+      Fallback: BGE-Reranker if Cohere unavailable
 ```
 
 ### Read These Files First

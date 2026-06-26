@@ -1,8 +1,8 @@
 # 🚀 Starter Kit — Team 5
 
 **Team:** Team 5 | **Lead:** Vishal Prasad | **Members:** Vishal Prasad, Ramgopal Gupta
-**Phase:** D | **Sprint:** Sprint 1 (D-3) → Sprint 2 (D-5, D-12)
-**Updated:** 19-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Phase:** D | **Sprint:** Sprint 2 ✅ D-12 DONE | Next: D-3, D-5
+**Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -42,9 +42,10 @@
 ## Current Phase
 
 ```
-D-3   ⏳ SQLAlchemy Async Models (Sprint 1)
-D-5   ⏳ Supabase Storage (Sprint 2 — shared with Team 7)
-D-12  ⏳ Gemini Embedding 2 Batch Service (Sprint 2)
+D-3   ⏳ SQLAlchemy Async Models — PENDING (no blockers — start now)
+D-5   ⏳ Supabase Storage — PENDING (coordinate with Team 7 on ParsedPage interface first)
+D-12  ✅ DONE — Gemini Embedding 2 Batch Service — merged PR #22, 26-Jun-2026
+        → embedding_service.py: 768-dim, batch up to 100 chunks, x_trace_id propagated
 F-12  ⏸ agent_metrics Alembic migration — stub in migrations/versions/0006_add_agent_metrics.py — DO NOT apply until Architecture Review
 ```
 
@@ -57,9 +58,12 @@ F-12  ⏸ agent_metrics Alembic migration — stub in migrations/versions/0006_a
 ### Your Current Goal
 
 ```
-D-3   Start here — build SQLAlchemy models for all 9 tables
-D-5   After D-3: coordinate with Team 7 (shared branch)
-D-12  After D-6 (PII masking) + D-10 (Vector Client)
+D-12 ✅ is DONE. Build next in order:
+
+D-3   SQLAlchemy Async Models — no blockers, start now
+      Branch: feature/D-3-sqlalchemy-models
+D-5   Supabase Storage upload — after D-3 (shared with Team 7)
+      Coordinate with Santosh on ParsedPage interface FIRST
 ```
 
 ### Read These Files First

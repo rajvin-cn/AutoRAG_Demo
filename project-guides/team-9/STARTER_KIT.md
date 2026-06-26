@@ -67,13 +67,15 @@ Phase F  ⏳ Future
 ### Your Current Goal
 
 ```
-Sprint 4 starts after Phase D backend is complete.
+E-4 ✅, E-5 ✅, E-6 ✅ are DONE. Build next:
 
-While waiting:
-1. Read the API spec for the endpoints you'll call
-2. Set up autorag-client dev environment
-3. Design component breakdown for E-4, E-5, E-6
-4. Confirm NEXT_PUBLIC_API_URL points to dev backend
+E-9   Authentication UI (Login / Signup / Forgot Password)
+      Branch: feature/E-9-auth-ui
+      Supabase Auth — use @supabase/auth-helpers-nextjs
+E-10  Retrieval page UI (after E-9)
+      Branch: feature/E-10-retrieval-ui
+
+Read API spec before starting — confirm NEXT_PUBLIC_API_URL in autorag-client/.env.dev
 ```
 
 ### Read These Files First
