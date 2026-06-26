@@ -229,11 +229,11 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | D-21 | Fix wrong /settings docstrings in pipelines, experiments, audit-log page files | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/D-21-frontend-fix-page-docstrings | project-guides/team-10/STARTER_KIT.md | E-4 |
 | D-22 | Type unknown params + implement X-Trace-ID header injection in api-client.ts | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/D-22-api-client-types-trace-id | project-guides/team-10/STARTER_KIT.md | E-4 |
 | D-23 | Fix Terraform module variable naming mismatch (env→environment, api_image→backend_image_url) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/D-23-terraform-fix-variable-naming | project-guides/team-10/STARTER_KIT.md | -- |
-| D-24 | Implement ECS Fargate task definitions + Blue/Green CodeDeploy + CloudWatch rollback alarms | Team 10 | Mahesh Kumar | Sprint 1 | 🔴 AT RISK | feature/D-24-ecs-fargate-task-definitions | project-guides/team-10/STARTER_KIT.md | D-23 |
+| D-24 | Implement ECS Fargate task definitions + Blue/Green CodeDeploy + CloudWatch rollback alarms | Team 10 | Mahesh Kumar | Sprint 1 | ✅ DONE | feature/D-24-ecs-fargate-task-definitions | project-guides/team-10/STARTER_KIT.md | D-23 |
 | D-25 | Add S3 state bucket versioning, AES256 encryption, block-public-access | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/D-25-terraform-s3-state-security | project-guides/team-10/STARTER_KIT.md | D-23 |
-| D-26 | Attach IAM policies to ECS task execution role (ECR pull + Secrets Manager + CloudWatch Logs) | Team 1 | Ashish Singh | Sprint 2 | PENDING | feature/D-26-terraform-iam-policies | project-guides/team-1/STARTER_KIT.md | D-23 |
-| D-27 | Add explicit security group to ALB module (ports 80/443) | Team 1 | Ashish Singh | Sprint 2 | PENDING | feature/D-27-terraform-alb-security-group | project-guides/team-1/STARTER_KIT.md | D-23 |
-| D-28 | Fix VPC default availability zones from us-east-1 to ap-south-1 | Team 1 | Ashish Singh | Sprint 2 | PENDING | feature/D-28-terraform-vpc-az-defaults | project-guides/team-1/STARTER_KIT.md | D-23 |
+| D-26 | Attach IAM policies to ECS task execution role (ECR pull + Secrets Manager + CloudWatch Logs) | Team 1 | Ashish Singh | Sprint 2 | ✅ DONE | feature/D-26-terraform-iam-policies | project-guides/team-1/STARTER_KIT.md | D-23 |
+| D-27 | Add explicit security group to ALB module (ports 80/443) | Team 1 | Ashish Singh | Sprint 2 | ✅ DONE | feature/D-27-terraform-alb-security-group | project-guides/team-1/STARTER_KIT.md | D-23 |
+| D-28 | Fix VPC default availability zones from us-east-1 to ap-south-1 | Team 1 | Ashish Singh | Sprint 2 | ✅ DONE | feature/D-28-terraform-vpc-az-defaults | project-guides/team-1/STARTER_KIT.md | D-23 |
 | D-29 | Create Terraform bootstrap outputs (state_bucket_name, lock_table_name) for auto-wiring | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/D-29-terraform-bootstrap-outputs | project-guides/team-10/STARTER_KIT.md | -- |
 
 ---
