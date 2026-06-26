@@ -84,7 +84,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **B** | Foundation & Governance | DONE | 100% | -- |
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
 | **D** | Core Implementation | IN PROGRESS | 79% (23/29 done) | D-7 ✅ D-8 ✅ D-9 ✅ D-10 ✅ D-11 ✅ D-12 ✅ D-13 ✅ D-15 ✅ D-16 ✅ D-24 ✅ D-26 ✅ D-27 ✅ D-28 ✅ + earlier ✅ DONE |
-| **E** | Integration & Testing | IN PROGRESS | 35% (6/17 done) | E-1 ✅ E-2 ✅ E-4 ✅ E-5 ✅ E-6 ✅ E-15 ✅ DONE |
+| **E** | Integration & Testing | IN PROGRESS | 41% (7/17 done) | E-1 ✅ E-2 ✅ E-4 ✅ E-5 ✅ E-6 ✅ E-8 ✅ E-15 ✅ DONE |
 | **F** | Production Readiness & Launch | PARTIALLY STARTED | 15% (2/13 done) | F-11 ✅ DONE, F-13 ✅ DONE, F-12 ⏸ Arch Review |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
@@ -246,7 +246,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | E-2 | Improver (variant generation) | Team 4 + Team 3 | Vanishree | Sprint 4 | ✅ DONE | feature/E-2-improver-agent | -- | D-7, E-1 |
 | E-3 | MLflow experiment logging | Team 3 | Vansh | Sprint 4 | PENDING | feature/E-3-mlflow-telemetry | -- | E-1 |
 | E-7 | Query Rewriter agent (LLM-based query reformulation) | Team 3 | Vansh | Sprint 4 | PENDING | feature/E-7-query-rewriter-agent | -- | D-7 |
-| E-8 | Context Compressor agent (token-budget context reduction) | Team 6 | Sohail Sheikh | Sprint 4 | PENDING | feature/E-8-compressor-agent | -- | D-7, D-10 |
+| E-8 | Context Compressor agent (token-budget context reduction) | Team 6 | Sohail Sheikh | Sprint 4 | ✅ DONE | feature/E-8-compressor-agent | -- | D-7, D-10 |
 | E-15 | LLM Service wrapper — LLMResponse dataclass, cost calc from model_pricing.yaml, Gemini→KiMi→Gemini failover chain | Team 3 | Vansh | Sprint 4 | ✅ DONE | feature/E-15-llm-service-cost-tracking | project-guides/team-3/STARTER_KIT.md | D-7 |
 | E-16 | CostGuardrail service — wire into Improver node call site (guardrail code already complete) | Team 3 | Vansh | Sprint 4 | PENDING | feature/E-16-cost-guardrail | project-guides/team-3/STARTER_KIT.md | E-15, D-19 |
 | E-17 | TokenGuardrail service — wire into Compressor node call site (guardrail code already complete) | Team 3 | Vansh | Sprint 4 | PENDING | feature/E-17-token-guardrail | project-guides/team-3/STARTER_KIT.md | E-15 |
@@ -318,7 +318,7 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 | 🟡 5 | **D-17**: Adversarial Q&A suite (10 questions) | Team 2 (Mrityunjay) | PENDING | Unblocks D-18 deploy gate |
 | 🟡 6 | **D-18**: Deploy Gate Integration (Unified Score >= 0.85) | Team 10 (Mahesh) | PENDING | Unblocked — D-15 + D-16 DONE |
 | 🟡 7 | **E-16**: CostGuardrail wiring into Improver node | Team 3 (Vansh) | PENDING | Rule 86 compliance |
-| ✅ done | **D-10/11/12/13/15/16/24/26/27/28 + E-6** | Teams 2/5/6/9/10 | DONE | Merged 26-Jun-2026 — see docs/CHANGELOG.md |
+| ✅ done | **D-10/11/12/13/15/16/24/26/27/28 + E-6 + E-8** | Teams 2/5/6/9/10 | DONE | Merged 26-Jun-2026 — see docs/CHANGELOG.md |
 
 ---
 
