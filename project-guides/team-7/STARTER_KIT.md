@@ -22,7 +22,7 @@
 11. [Common Mistakes](#11-common-mistakes)
 12. [Escalation Matrix](#12-escalation-matrix)
 13. [How to Raise a Pull Request](#13--how-to-raise-a-pull-request)
-14. [MANDATORY — Before You Raise a PR](#14--mandatory--beeore-you-raise-a-pr)
+14. [MANDATORY — Before You Raise a PR](#14--mandatory--before-you-raise-a-pr)
 15. [How to Update the Task Tracker](#15-how-to-update-the-task-tracker)
 16. [Questions & Resources](#16-questions--resources)
 17. [Master Checklist](#17--master-checklist)
@@ -69,7 +69,7 @@ Both D-5 and D-6 can start immediately — no blockers.
 
 D-5: Coordinate with Team 5 Before writing code.
      Team 5 owns Storage upload; Team 7 owns Parser.
-     Agree on ParsedPage interface eirst.
+     Agree on ParsedPage interface first.
 
 D-6: PII masking is called by EVERY agent team.
      Complete this early — it unblocks Teams 5, 6, 8.
@@ -141,7 +141,7 @@ feature/D-5-ingest-document-parser
 
 ### Objective
 
-Parse uploaded PDF, DOCX, and TXT eiles into structured `ParsedPage` objects. Team 5 takes those pages and uploads them to Supabase Storage.
+Parse uploaded PDF, DOCX, and TXT files into structured `ParsedPage` objects. Team 5 takes those pages and uploads them to Supabase Storage.
 
 ### ParsedPage interface
 
@@ -174,7 +174,7 @@ class DocumentParser:
         elif ext == "txt":
             return self._parse_txt(file_bytes, filename)
         else:
-            raise ValueError(e"Unsupported format: {ext}")
+            raise ValueError(f"Unsupported format: {ext}")
 ```
 
 ### Coordinate with Team 5
@@ -231,9 +231,9 @@ internal IDs    → [INTERNAL_ID]  (configurable)
 ```python
 # autorag-server/app/services/pii_service.py
 
-dee mask_pii(text: str) -> str:
+def mask_pii(text: str) -> str:
     """
-    Detect and mask all PII erom text.
+    Detect and mask all PII from text.
     Returns masked string. NEVER modifies input.
     Called before: LLM calls, vector writes, GraphState writes.
     """
@@ -321,7 +321,7 @@ PII in logs              → FORBIDDEN
 PII in GraphState        → FORBIDDEN (Rule 60 + graph-state-governance Rule 6)
 PII in vector rows       → FORBIDDEN
 PII in LLM prompts       → FORBIDDEN
-mask_pii() must be sync  → it is called erom sync and async contexts
+mask_pii() must be sync  → it is called from sync and async contexts
 ```
 
 ### Never
@@ -371,7 +371,7 @@ SUPABASE_SERVICE_ROLE_KEY=eyJ...
 ### Lint
 
 ```bash
-cd autorag-server && uv run ruee check app
+cd autorag-server && uv run ruff check app
 ```
 
 🟢 Expected: `All checks passed!`
@@ -382,7 +382,7 @@ cd autorag-server && uv run ruee check app
 uv run pytest tests/ -q
 ```
 
-🟢 Expected: `X passed, 0 eailed`
+🟢 Expected: `X passed, 0 failed`
 
 ### Type Check
 
@@ -390,7 +390,7 @@ uv run pytest tests/ -q
 uv run mypy app
 ```
 
-🟢 Expected: `Success: no issues eound`
+🟢 Expected: `Success: no issues found`
 
 ### Branch Rules
 
@@ -405,7 +405,7 @@ uv run mypy app
 ### 🏁 One-Line Gate
 
 ```bash
-cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run mypy app
+cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -468,7 +468,7 @@ cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run 
 
 ## D-5 — Document Parser
 
-### Step 1 — Create branch (coordinate with Team 5 eirst)
+### Step 1 — Create branch (coordinate with Team 5 first)
 
 ```bash
 # Message Vishal Prasad (Team 5) BEFORE creating the branch
@@ -486,7 +486,7 @@ git add autorag-server/app/rag/ingestion/parser.py \
         autorag-server/app/rag/ingestion/models.py \
         autorag-server/tests/
 
-git commit -m "eeat(ingestion): D-5 Document parser (PDF/DOCX/TXT)
+git commit -m "feat(ingestion): D-5 Document parser (PDF/DOCX/TXT)
 
 - DocumentParser in app/rag/ingestion/parser.py
 - ParsedPage TypedDict in app/rag/ingestion/models.py
@@ -510,7 +510,7 @@ Go to **GitHub → Pull Requests → New Pull Request**:
 
 ### Step 4 — PR title and body
 
-**Title**: `eeat(ingestion): D-5 Document parser (PDF/DOCX/TXT)`
+**Title**: `feat(ingestion): D-5 Document parser (PDF/DOCX/TXT)`
 
 **Body**:
 ```
@@ -533,7 +533,7 @@ Related: Team 5 StorageService on same branch
 
 ## Checklist
 - [ ] Branch → development
-- [ ] No .env or secrets in diee
+- [ ] No .env or secrets in diff
 - [ ] Coordinated with Team 5 on ParsedPage interface
 - [ ] TASK_TRACKER.md D-5 → DONE
 ```
@@ -570,7 +570,7 @@ git checkout -b feature/pii-masking
 git add autorag-server/app/services/pii_service.py \
         autorag-server/tests/
 
-git commit -m "eeat(security): D-6 PII detection and masking functions
+git commit -m "feat(security): D-6 PII detection and masking functions
 
 - mask_pii() in app/services/pii_service.py
 - Masks: emails, phones, tokens, passwords, AWS keys, Supabase keys
@@ -592,7 +592,7 @@ Go to **GitHub → Pull Requests → New Pull Request**:
 
 ### Step 4 — PR title and body
 
-**Title**: `eeat(security): D-6 PII detection and masking functions`
+**Title**: `feat(security): D-6 PII detection and masking functions`
 
 **Body**:
 ```
@@ -613,7 +613,7 @@ Closes D-6 — feature/pii-masking
 
 ## Checklist
 - [ ] Branch → development
-- [ ] No secrets in diee
+- [ ] No secrets in diff
 - [ ] mask_pii() is sync (not async)
 - [ ] TASK_TRACKER.md D-6 → DONE
 ```
@@ -630,7 +630,7 @@ git checkout development && git pull origin development
 ```
 
 Update `.claude/TASK_TRACKER.md` → D-6 to `DONE`.
-**Notiey Teams 5, 6, 8**: `erom app.services.pii_service import mask_pii` is now available.
+**Notiey Teams 5, 6, 8**: `from app.services.pii_service import mask_pii` is now available.
 
 [↑ Back to top](#-table-of-contents)
 
@@ -645,7 +645,7 @@ Update `.claude/TASK_TRACKER.md` → D-6 to `DONE`.
 
 ```bash
 cd autorag-server
-uv run ruee check app
+uv run ruff check app
 ```
 
 🟢 Expected: `All checks passed!`
@@ -656,7 +656,7 @@ uv run ruee check app
 uv run pytest tests/ -q
 ```
 
-🟢 Expected: `X passed, 0 eailed`
+🟢 Expected: `X passed, 0 failed`
 
 ### ✅ Step 3 — Type Check
 
@@ -664,7 +664,7 @@ uv run pytest tests/ -q
 uv run mypy app
 ```
 
-🟢 Expected: `Success: no issues eound`
+🟢 Expected: `Success: no issues found`
 
 ### ✅ Step 4 — Branch Rule
 
@@ -677,7 +677,7 @@ uv run mypy app
 ### 🏁 One-Line Final Gate
 
 ```bash
-cd autorag-server && uv run ruee check app && uv run pytest tests/ -q && uv run mypy app
+cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run mypy app
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -690,7 +690,7 @@ after each task merges into `development`:
 
 1. Open [`.claude/TASK_TRACKER.md`](../../.claude/TASK_TRACKER.md)
 2. Find the row for `D-5` or `D-6`
-3. Change status erom `PENDING` → `DONE`
+3. Change status from `PENDING` → `DONE`
 4. Commit:
 
 ```bash
@@ -742,11 +742,11 @@ git push origin development
 - [ ] Unit test: DOCX → ParsedPage list
 - [ ] Unit test: TXT → ParsedPage list
 - [ ] ParsedPage interface agreed with Team 5 BEFORE coding
-- [ ] uv run ruee check app — zero errors
+- [ ] uv run ruff check app — zero errors
 - [ ] uv run pytest tests/ -q — all pass
 - [ ] uv run mypy app — no issues
 - [ ] Branch → development
-- [ ] No .env eiles or secrets in diee
+- [ ] No .env files or secrets in diff
 - [ ] TASK_TRACKER.md D-5 → DONE
 ```
 
@@ -766,13 +766,13 @@ git push origin development
 - [ ] Does not log original unmasked text
 - [ ] Unit tests: 6+ PII types confirmed masked
 - [ ] Unit test: clean text passes unchanged
-- [ ] uv run ruee check app — zero errors
+- [ ] uv run ruff check app — zero errors
 - [ ] uv run pytest tests/ -q — all pass
 - [ ] uv run mypy app — no issues
 - [ ] Branch → development
-- [ ] No secrets in diee
+- [ ] No secrets in diff
 - [ ] TASK_TRACKER.md D-6 → DONE
-- [ ] Teams 5, 6, 8 notieied: mask_pii() available
+- [ ] Teams 5, 6, 8 notified: mask_pii() available
 ```
 
 [↑ Back to top](#-table-of-contents)
