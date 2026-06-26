@@ -1,8 +1,8 @@
 # 🚀 Starter Kit — Team 1
 
 **Team:** Team 1 | **Lead:** Ashish Singh | **Members:** Ashish Singh
-**Phase:** D → F | **Sprint:** Sprint 1 (D-2 ✅ DONE) → Sprint 5 (F-1 to F-9)
-**Updated:** 19-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Phase:** D → F | **Sprint:** Sprint 2 ✅ DONE (D-26, D-27, D-28) → Sprint 5 (F-1 to F-9)
+**Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -43,9 +43,13 @@
 Phase A  ✅ Complete
 Phase B  ✅ Complete
 Phase C  ✅ Complete
-Phase D  ✅ Sprint 1 Complete (D-2 DONE)
+Phase D  ✅ Sprint 1 + Sprint 2 Complete
+  D-2   ✅ DONE — Alembic migrations
+  D-26  ✅ DONE — IAM policies (ECR pull + Secrets Manager + CloudWatch) — merged PR #13, 26-Jun-2026
+  D-27  ✅ DONE — ALB security group (ports 80/443) — merged PR #13, 26-Jun-2026
+  D-28  ✅ DONE — VPC AZ defaults (us-east-1 → ap-south-1) — merged PR #13, 26-Jun-2026
 Phase E  🔜 Monitoring
-Phase F  ⏳ Team 1 Main Sprint 5 Work
+Phase F  ⏳ Team 1 Main Sprint 5 Work — NEXT
   F-1   ECS Fargate module
   F-2   ECR repositories
   F-3   ALB + WAF

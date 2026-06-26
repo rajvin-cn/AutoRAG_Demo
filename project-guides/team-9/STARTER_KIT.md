@@ -2,7 +2,7 @@
 
 **Team:** Team 9 | **Lead:** Saurabh Kumar | **Members:** Manju Yadav
 **Phase:** E | **Sprint:** Sprint 4 (main work)
-**Updated:** 18-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -48,8 +48,8 @@ Phase D  ✅ Complete (monitoring only — no Team 9 coding required)
 Phase E  🔵 Sprint 4 — Team 9 Active
   E-4   ✅ DONE — Next.js Dashboard shell merged PR #7 (23-Jun-2026)
   E-5   ✅ DONE — Configurator Wizard (6-step UI) merged PR #8 (23-Jun-2026)
-  E-6   🔜 Real-time agent progress charts — NEXT
-  E-9   🔜 Authentication UI (Login / Signup / Forgot Password)
+  E-6   ✅ DONE — Real-time agent progress charts — merged PR #15, 26-Jun-2026
+  E-9   🔜 Authentication UI (Login / Signup / Forgot Password) — NEXT
   E-10  🔜 Retrieval page UI
   E-11  🔜 Evaluation page UI (Unified Score + RAGAS + hallucination)
   E-12  🔜 Deployment page UI (Blue/Green + Promote/Rollback)

@@ -2,7 +2,7 @@
 
 **Team:** Team 2 | **Lead:** Mrityunjay | **Members:** Dorababu, Mandar Aarondekar
 **Phase:** D → E | **Sprint:** Sprint 3 (main implementation)
-**Updated:** 18-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -45,10 +45,10 @@
 Phase A  ✅ Complete
 Phase B  ✅ Complete
 Phase C  ✅ Complete
-Phase D  ⏳ Sprint 3 — Team 2 Main Work
-  D-15  ⏳ Unified Score Formula
-  D-16  ⏳ RAGAS Metrics Integration
-  D-17  ⏳ Adversarial Q&A Benchmark
+Phase D  ✅ Sprint 3 — Team 2 Core Evaluation Done
+  D-15  ✅ DONE — Unified Score Formula (superseded by D-16, 26-Jun-2026)
+  D-16  ✅ DONE — RAGAS Metrics Integration — cherry-picked from PR #21, 26-Jun-2026
+  D-17  ⏳ Adversarial Q&A Benchmark — NEXT (branch: feature/D-17-adversarial-tests)
 Phase E  🔜 E-1 Diagnoser Agent
 Phase F  ⏳ Future
 ```
@@ -62,12 +62,10 @@ Phase F  ⏳ Future
 ### Your Current Goal
 
 ```
-Wait for D-12 + D-13 + D-14 to merge.
-Then build in order:
+D-15 ✅ and D-16 ✅ are merged. Build next:
 
-D-15  Unified Score Formula (start here)
-D-16  RAGAS Metrics Integration
-D-17  Adversarial Benchmark Runner
+D-17  Adversarial Benchmark Runner (branch: feature/D-17-adversarial-tests)
+      10 unanswerable questions — adversarial_pass_rate must == 1.0
 ```
 
 ### Read These Files First

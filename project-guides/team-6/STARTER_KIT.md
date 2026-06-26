@@ -1,8 +1,8 @@
 # 🚀 Starter Kit — Team 6
 
 **Team:** Team 6 | **Lead:** Sohail Sheikh | **Members:** Raj K, Mayuesh
-**Phase:** D | **Sprint:** Sprint 2 (D-10, D-11) → Sprint 3 (D-13)
-**Updated:** 18-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Phase:** D | **Sprint:** Sprint 2 ✅ (D-10, D-11) + Sprint 3 ✅ (D-13) → Next: D-14
+**Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -42,9 +42,10 @@
 ## Current Phase
 
 ```
-D-10  ⏳ VectorService — Supabase pgvector client (Sprint 2)
-D-11  ⏳ Chunking Adapters — Semantic + Hierarchical (Sprint 2)
-D-13  ⏳ Hybrid Search + RRF (Sprint 3)
+D-10  ✅ DONE — VectorService pgvector client — merged PR #17, 26-Jun-2026
+D-11  ✅ DONE — Chunking Adapters (Semantic + Hierarchical) — merged PR #16, 26-Jun-2026
+D-13  ✅ DONE — Hybrid Search + RRF (dense+BM25, k=60) — merged PR #18, 26-Jun-2026
+D-14  ⏳ Cohere Rerank v3 + BGE fallback — NEXT (branch: feature/D-14-cohere-rerank)
 ```
 
 [↑ Back to top](#-table-oe-contents)
@@ -56,9 +57,10 @@ D-13  ⏳ Hybrid Search + RRF (Sprint 3)
 ### Your Current Goal
 
 ```
-D-10  Start here — build VectorService (others depend on it)
-D-11  Parallel with D-10 — chunkers don't depend on vector client
-D-13  Aeter D-12 (Gemini embeddings, Team 5) and D-11
+D-10, D-11, D-13 are ✅ DONE. Next task:
+
+D-14  Cohere Rerank v3 + BGE fallback (branch: feature/D-14-cohere-rerank)
+      Cross-encoder reranking — takes RRF top-10, returns reranked top-5
 ```
 
 ### Read These Files First
