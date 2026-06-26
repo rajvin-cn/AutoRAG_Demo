@@ -259,7 +259,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
 | E-4 | Next.js dashboard (pipelines, metrics, HITL) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-4-nextjs-dashboard | -- | D-1, D-15 |
 | E-5 | Configurator wizard (6-step UI) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-5-configurator-wizard | -- | D-1 |
-| E-6 | Real-time agent progress charts | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-6-realtime-charts | -- | E-4 |
+| E-6 | Real-time agent progress charts | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-6-realtime-charts | -- | E-4 |
 | E-9 | Authentication UI (Login, Signup, Forgot Password — email/password only) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-9-auth-ui | -- | D-1 |
 | E-10 | Retrieval page UI (query → rewrite → chunks display + scores) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-10-retrieval-ui | -- | E-4, D-13 |
 | E-11 | Evaluation page UI (Unified Score gauge, RAGAS metrics, hallucination score) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-11-evaluation-ui | -- | E-4, D-15, D-16 |
