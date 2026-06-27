@@ -18,6 +18,7 @@ Rule 86:  x_trace_id in every log line. Cost tracked via LLMService only.
 Rule 70:  Inputs (query, context) must be PII-masked — enforced at ingestion boundary.
 Spec:     .claude/specs/agents/05-evaluator.md
 """
+
 from __future__ import annotations
 
 import logging
@@ -90,16 +91,16 @@ async def evaluator_node(state: GraphState) -> GraphState:
     # Accumulated cost + tokens across all LLM calls in this node
     total_cost_usd = 0.0
     total_tokens = 0
-    llm_provider_used: str = state.get("llm_provider_used", "gemini-flash-3.5")
+    llm_provider_used: str = state.get("llm_provider_used") or "gemini-flash-3.5"
 
     # ─────────────────────────────────────────────────────────────────────────
     # Step 1: Generate answer (if not already in state from a previous node)
     # ─────────────────────────────────────────────────────────────────────────
-    answer: str = state.get("generated_answer", "").strip()
+    answer: str = (state.get("generated_answer") or "").strip()
     answer_llm_response: LLMResponse | None = None
 
     if not answer:
-        compressed_context = state.get("compressed_context", "")
+        compressed_context = state.get("compressed_context") or ""
         query = state.get("rewritten_query") or state.get("raw_query", "")
 
         if not query:
@@ -192,7 +193,7 @@ async def evaluator_node(state: GraphState) -> GraphState:
     # ─────────────────────────────────────────────────────────────────────────
     # Step 4: Compute 5 extended IR metrics (pure math — no LLM)
     # ─────────────────────────────────────────────────────────────────────────
-    retrieval_latency_ms: int = state.get("latency_p95_ms", 0)
+    retrieval_latency_ms: int = state.get("latency_p95_ms") or 0
     extended_scores = ragas_service.compute_extended_metrics(
         retrieved_chunks=retrieved_chunks,
         relevant_ids=None,  # no labeled eval data in real-time runs
@@ -209,7 +210,7 @@ async def evaluator_node(state: GraphState) -> GraphState:
     try:
         adversarial_result = await adversarial_service.run_benchmark(
             x_trace_id=x_trace_id,
-            context=state.get("compressed_context", ""),
+            context=state.get("compressed_context") or "",
         )
     except EvaluationFailedError as exc:
         logger.error(
@@ -233,7 +234,7 @@ async def evaluator_node(state: GraphState) -> GraphState:
     # ─────────────────────────────────────────────────────────────────────────
     recall = ragas_scores["context_recall"]
     quality = ragas_scores["answer_relevancy"]
-    cost_usd: float = state.get("cost_per_query_usd", 0.0) + total_cost_usd
+    cost_usd: float = (state.get("cost_per_query_usd") or 0.0) + total_cost_usd
 
     unified_score = eval_service.compute_unified_score(
         recall=recall,
@@ -362,6 +363,7 @@ async def evaluator_node(state: GraphState) -> GraphState:
 # Private helpers
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 def _build_trace_entry(
     *,
     x_trace_id: str,
@@ -375,10 +377,10 @@ def _build_trace_entry(
         "node": "evaluator",
         "timestamp": datetime.now(UTC).isoformat(),
         "x_trace_id": x_trace_id,
-        "graph_state_version": state.get("state_version", "v1"),
+        "graph_state_version": state.get("graph_state_version", "v1.0"),
         "latency_ms": latency_ms,
         "status": status,
-        "retry_count": 0,
+        "retry_count": state.get("retry_count") or 0,
     }
     # Cost fields populated by LLMService only (Rule 86 §2)
     if llm_response is not None:
@@ -388,7 +390,7 @@ def _build_trace_entry(
         entry["completion_tokens"] = llm_response.completion_tokens
     else:
         entry["cost_usd"] = 0.0
-        entry["provider"] = state.get("llm_provider_used", "gemini-flash-3.5")
+        entry["provider"] = state.get("llm_provider_used") or "gemini-flash-3.5"
         entry["prompt_tokens"] = 0
         entry["completion_tokens"] = 0
     return entry

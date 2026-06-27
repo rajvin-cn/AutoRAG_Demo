@@ -43,9 +43,9 @@ def route_after_evaluation(state: GraphState) -> str:
     Score 0.70–0.84                                → hitl_approval
     Score < 0.70  OR  faithfulness < 0.5          → diagnose
     """
-    faithfulness = state.get("faithfulness", 0.0)
-    score = state.get("unified_score", 0.0)
-    pass_rate = state.get("adversarial_pass_rate", 0.0)
+    faithfulness = state.get("faithfulness") or 0.0
+    score = state.get("unified_score") or 0.0
+    pass_rate = state.get("adversarial_pass_rate") or 0.0
 
     # Hard block: faithfulness or adversarial failure
     if faithfulness < 0.5 or pass_rate < 1.0:
@@ -67,8 +67,8 @@ def route_after_diagnosis(state: GraphState) -> str:
     Hallucination (F-03)                        → hitl_review (always requires human)
     Low confidence                              → re_diagnose (explicit edge, not inline retry)
     """
-    failure_type = state.get("failure_type", "")
-    confidence = state.get("confidence", 0.0)
+    failure_type = state.get("failure_type") or ""
+    confidence = state.get("confidence") or 0.0
 
     if failure_type == "F-03":  # Hallucination — always HITL
         return "hitl_review"
@@ -90,33 +90,38 @@ def route_after_deployment(state: GraphState) -> str:
 # ── Graph Assembly ─────────────────────────────────────────────────────────────
 
 
+async def _noop_node(state: GraphState) -> GraphState:
+    """Async passthrough stub — Rule 60: all nodes must be async def."""
+    return state
+
+
 def build_workflow() -> StateGraph:
     """
     Assembles the 9-agent LangGraph state machine.
 
     Returns a compiled graph ready to be invoked via:
         workflow = build_workflow()
-        result = await workflow.ainvoke(initial_state)
+        result = await workflow.compile().ainvoke(initial_state)
 
-    Nodes are registered as placeholders — replace with real node functions
-    as each team completes their implementation.
+    Nodes are async passthrough stubs — replace with real imports from
+    app/graph/nodes/ as each team completes their implementation.
     """
     graph = StateGraph(GraphState)
 
     # ── Register nodes ────────────────────────────────────────────────────
-    # Replace lambda stubs with real node functions:
-    graph.add_node("query_rewriter", lambda s: s)  # Agent 2 — Team 2
-    graph.add_node("builder", lambda s: s)  # Agent 3 — Team 3
-    graph.add_node("compressor", lambda s: s)  # Agent 4 — Team 4
-    graph.add_node("evaluator", lambda s: s)  # Agent 5 — Team 5
-    graph.add_node("observer", lambda s: s)  # Agent 6 — Team 6
-    graph.add_node("diagnoser", lambda s: s)  # Agent 7 — Team 7
-    graph.add_node("re_diagnose", lambda s: s)  # retry edge (Team 7)
-    graph.add_node("improver", lambda s: s)  # Agent 8 — Team 8
-    graph.add_node("deployer", lambda s: s)  # Agent 9 — Team 9
-    graph.add_node("hitl_approval", lambda s: s)  # HITL gate — Team 1
-    graph.add_node("hitl_review", lambda s: s)  # Hallucination HITL — Team 1
-    graph.add_node("notify_rollback", lambda s: s)  # rollback notification — Team 9
+    # Rule 60: all nodes must be async def (not sync lambdas).
+    graph.add_node("query_rewriter", _noop_node)  # Agent 2 — Team 2
+    graph.add_node("builder", _noop_node)  # Agent 3 — Team 3
+    graph.add_node("compressor", _noop_node)  # Agent 4 — Team 4
+    graph.add_node("evaluator", _noop_node)  # Agent 5 — Team 5
+    graph.add_node("observer", _noop_node)  # Agent 6 — Team 6
+    graph.add_node("diagnoser", _noop_node)  # Agent 7 — Team 7
+    graph.add_node("re_diagnose", _noop_node)  # retry edge (Team 7)
+    graph.add_node("improver", _noop_node)  # Agent 8 — Team 8
+    graph.add_node("deployer", _noop_node)  # Agent 9 — Team 9
+    graph.add_node("hitl_approval", _noop_node)  # HITL gate — Team 1
+    graph.add_node("hitl_review", _noop_node)  # Hallucination HITL — Team 1
+    graph.add_node("notify_rollback", _noop_node)  # rollback notification — Team 9
 
     # ── Define edges ──────────────────────────────────────────────────────
     graph.set_entry_point("query_rewriter")

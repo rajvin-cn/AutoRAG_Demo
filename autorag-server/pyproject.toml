@@ -99,7 +99,7 @@ indent-style = "space"
 skip-magic-trailing-comma = false
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.13"
 strict = false
 warn_return_any = true
 warn_unused_configs = true
@@ -123,9 +123,16 @@ module = [
     "ragas.*",
     "prometheus_fastapi_instrumentator.*",
     "uuid_utils.*",
-    "numpy.*",
 ]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# numpy ships stubs that use the `type` statement (Python 3.12 syntax).
+# Skip following its imports so mypy does not parse the incompatible stubs.
+module = ["numpy", "numpy.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

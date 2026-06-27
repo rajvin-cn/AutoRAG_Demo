@@ -49,6 +49,7 @@ logger = logging.getLogger(__name__)
 # Placeholder node stubs — replace with real imports above when available
 # ──────────────────────────────────────────────────────────────────────────────
 
+
 async def _stub_ingestion_node(state: GraphState) -> GraphState:
     """TODO(Team 5): Implement in app/graph/nodes/ingestion.py."""
     raise NotImplementedError("Ingestion node not implemented yet")
@@ -82,12 +83,14 @@ async def _stub_observer_node(state: GraphState) -> GraphState:
 async def _stub_diagnoser_node(state: GraphState) -> GraphState:
     """Forwarded to app/graph/nodes/diagnoser.py — implemented in E-1."""
     from app.graph.nodes.diagnoser import diagnoser_node  # noqa: PLC0415
+
     return await diagnoser_node(state)
 
 
 async def _stub_improver_node(state: GraphState) -> GraphState:
     """Forwarded to app/graph/nodes/improver.py — implemented in E-2."""
     from app.graph.nodes.improver import improver_node  # noqa: PLC0415
+
     return await improver_node(state)
 
 
@@ -105,6 +108,7 @@ async def _stub_hitl_node(state: GraphState) -> GraphState:
 # Conditional edge routing functions
 # ──────────────────────────────────────────────────────────────────────────────
 
+
 def _route_after_evaluator(state: GraphState) -> str:
     """Route after Evaluator. Priority order is FIXED — do not reorder (AC-5).
 
@@ -119,12 +123,14 @@ def _route_after_evaluator(state: GraphState) -> str:
     if state.get("guardrail_blocked"):
         return END  # type: ignore[return-value]
 
-    # 2. Faithfulness hard block — non-bypassable
-    if (state.get("faithfulness") or 1.0) < 0.5:
+    # 2. Faithfulness hard block — non-bypassable (ai-guardrails.md Rule 13: fail closed)
+    faithfulness = state.get("faithfulness")
+    if faithfulness is None or faithfulness < 0.5:
         return END  # type: ignore[return-value]
 
-    # 3. Adversarial block
-    if (state.get("adversarial_pass_rate") or 1.0) < 1.0:
+    # 3. Adversarial block (ai-guardrails.md Rule 13: fail closed)
+    adversarial_pass_rate = state.get("adversarial_pass_rate")
+    if adversarial_pass_rate is None or adversarial_pass_rate < 1.0:
         return END  # type: ignore[return-value]
 
     score = state.get("unified_score") or 0.0
@@ -132,13 +138,16 @@ def _route_after_evaluator(state: GraphState) -> str:
     if score >= 0.85:
         return "deployer"
     if score >= 0.70:
-        return "hitl"   # human approval required (SendGrid + Twilio — task F-8)
-    return "observer"   # retry loop: observer → diagnoser → improver → ingestion
+        return "hitl"  # human approval required (SendGrid + Twilio — task F-8)
+    return "observer"  # retry loop: observer → diagnoser → improver → ingestion
 
 
 def _route_after_observer(state: GraphState) -> str:
     """Route from observer: diagnoser for analysis, or end if max retries reached."""
-    if (state.get("retry_count") or 0) >= 3:  # type: ignore[operator]
+    retry_count = state.get("retry_count") or 0
+    max_retries_val = state.get("max_retries")
+    limit = 3 if max_retries_val is None else max_retries_val
+    if retry_count >= limit:
         return END  # type: ignore[return-value]
     return "diagnoser"
 
@@ -151,6 +160,7 @@ def _route_after_improver(state: GraphState) -> str:
 # ──────────────────────────────────────────────────────────────────────────────
 # Graph assembly
 # ──────────────────────────────────────────────────────────────────────────────
+
 
 def build_autorag_graph(
     checkpointer: BaseCheckpointSaver[Any] | None = None,
@@ -170,25 +180,25 @@ def build_autorag_graph(
 
     # ── Nodes ─────────────────────────────────────────────────────────────────
     # Replace _stub_* with real imports as teams complete their agent nodes.
-    graph.add_node("ingestion",      _stub_ingestion_node)
+    graph.add_node("ingestion", _stub_ingestion_node)
     graph.add_node("query_rewriter", _stub_query_rewriter_node)
-    graph.add_node("builder",        _stub_builder_node)
-    graph.add_node("compressor",     _stub_compressor_node)
-    graph.add_node("evaluator",      _stub_evaluator_node)
-    graph.add_node("observer",       _stub_observer_node)
-    graph.add_node("diagnoser",      _stub_diagnoser_node)
-    graph.add_node("improver",       _stub_improver_node)
-    graph.add_node("deployer",       _stub_deployer_node)
-    graph.add_node("hitl",           _stub_hitl_node)
+    graph.add_node("builder", _stub_builder_node)
+    graph.add_node("compressor", _stub_compressor_node)
+    graph.add_node("evaluator", _stub_evaluator_node)
+    graph.add_node("observer", _stub_observer_node)
+    graph.add_node("diagnoser", _stub_diagnoser_node)
+    graph.add_node("improver", _stub_improver_node)
+    graph.add_node("deployer", _stub_deployer_node)
+    graph.add_node("hitl", _stub_hitl_node)
 
     # ── Entry point ────────────────────────────────────────────────────────────
     graph.set_entry_point("ingestion")
 
     # ── Linear edges (happy path) ──────────────────────────────────────────────
-    graph.add_edge("ingestion",      "query_rewriter")
+    graph.add_edge("ingestion", "query_rewriter")
     graph.add_edge("query_rewriter", "builder")
-    graph.add_edge("builder",        "compressor")
-    graph.add_edge("compressor",     "evaluator")
+    graph.add_edge("builder", "compressor")
+    graph.add_edge("compressor", "evaluator")
 
     # ── Conditional edges (score-driven routing) ───────────────────────────────
     graph.add_conditional_edges(
@@ -233,8 +243,11 @@ def build_autorag_graph(
 # Async factory — used in FastAPI lifespan (app/main.py)
 # ──────────────────────────────────────────────────────────────────────────────
 
+
 @asynccontextmanager
-async def create_workflow_with_checkpointer() -> AsyncGenerator[CompiledStateGraph, None]:
+async def create_workflow_with_checkpointer() -> (
+    AsyncGenerator[CompiledStateGraph, None]
+):
     """Context manager that wires AsyncPostgresSaver and yields a compiled graph.
 
     Usage in FastAPI lifespan:
