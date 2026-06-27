@@ -1,6 +1,6 @@
 # AutoRAG Architect — UI/UX Design System v1.0
 
-**Version**: v1.0 | **Status**: Official SOT | **Updated**: 18-Jun-2026 (IST)
+**Version**: v1.1 | **Status**: Official SOT | **Updated**: 27-Jun-2026 (IST)
 **Owner**: Team 9 (Saurabh Kumar) | **Reviewed by**: Mahesh Kumar
 **Applies to**: All `autorag-client/` pages (E-4, E-5, E-6, E-9 → E-14)
 
@@ -28,6 +28,57 @@
 15. [Component Folder Map](#15-component-folder-map)
 16. [Definition of Done](#16-definition-of-done)
 17. [Backlog (Do Not Implement in Sprint 4)](#17-backlog-do-not-implement-in-sprint-4)
+
+---
+
+## 0. Current Build Status (as of 27-Jun-2026)
+
+> This section is updated after every merge. Check before starting any task.
+
+| Task | Page(s) | Status | Branch Merged | Notes |
+|------|---------|--------|---------------|-------|
+| **E-4** | `/dashboard` | ✅ DONE | feature/E-4-nextjs-dashboard | Pipeline list, KPI cards, HITL queue |
+| **E-5** | `/configurator` | ✅ DONE | feature/E-5-configurator-wizard | All 6 steps including document upload (Step 1) |
+| **E-6** | `/dashboard/[id]` | ✅ DONE | feature/E-6-realtime-charts | Real-time agent progress charts |
+| **E-9** | `/(auth)/login`, `/(auth)/signup`, `/(auth)/forgot-password` | ⏳ PENDING | feature/E-9-auth-ui | Start here — blocks all protected routes |
+| **E-10** | `/retrieve` | ⏳ PENDING | feature/E-10-retrieval-ui | Depends on D-13 ✅ |
+| **E-11** | `/evaluation` | ⏳ PENDING | feature/E-11-evaluation-ui | Depends on D-15 ✅ D-16 ✅ |
+| **E-12** | `/deploy` | ⏳ PENDING | feature/E-12-deployment-ui | Depends on D-18 (in progress) |
+| **E-13** | `/audit` | ⏳ PENDING | feature/E-13-audit-logs-ui | Depends on D-4 ✅ |
+| **E-14** | `/settings/*` (6 pages) | ⏳ PENDING | feature/E-14-settings-ui | Depends on D-1 ✅ |
+| **F-7** | E2E smoke test | ⏳ PENDING | feature/F-7-e2e-smoke | Depends on F-1 (Phase F) |
+
+### ⚠️ Route Naming — Canonical Routes (Design System Wins)
+
+The design system defines the correct routes. Implementation files must match exactly:
+
+| Correct route (this file) | ❌ Wrong route (do not use) |
+|---|---|
+| `/evaluation/page.tsx` | `/evaluate/page.tsx` |
+| `/audit/page.tsx` | `/audit-log/page.tsx` |
+| `/(auth)/login/page.tsx` | `/login/page.tsx` |
+
+If you find a file at the wrong path, move it — the design system is the SOT.
+
+---
+
+## 0.1 Ingestion Flow — No Standalone Screen
+
+> **PRD confirmation**: Document upload/ingestion is NOT a separate page. It is **Step 1 of the 6-step Configurator Wizard** (`/configurator`).
+
+The full ingestion flow is handled by `components/wizard/Step1_Upload.tsx` (already built in E-5):
+
+```
+Configurator Wizard (/configurator)
+  Step 1 — Document Upload    ← drag-and-drop + file picker, POST /api/v1/ingest
+  Step 2 — Chunking Strategy  ← Semantic / Hierarchical / Late
+  Step 3 — Retrieval Config   ← Dense weight, hybrid ratio, reranker toggle
+  Step 4 — Generation Config  ← LLM provider, max tokens, temperature
+  Step 5 — Evaluation         ← Unified Score gate, RAGAS weights
+  Step 6 — Review & Deploy    ← Summary + confirm
+```
+
+**Do NOT create a standalone `/ingest` page.** If a user needs to upload documents, they use `/configurator`.
 
 ---
 
@@ -323,8 +374,14 @@ faithfulness < 0.50 → text-red-600 + "HARD BLOCK" label
 
 ### Components
 
+> **Current build (E-6 merged)**: charts are currently in `components/dashboard/RealtimeCharts.tsx`.
+> The target split below is the correct long-term structure. Refactor into `components/charts/` when E-11 work begins.
+
 ```
-components/charts/
+components/dashboard/
+  └── RealtimeCharts.tsx        — CURRENT: unified chart component (merged E-6)
+
+components/charts/              — TARGET: split per component (refactor during E-11)
   ├── AgentNodeMap.tsx          — 9-node DAG visualization
   ├── ExecutionTimeline.tsx     — Horizontal Gantt-style bar
   ├── UnifiedScoreChart.tsx     — Line chart over runs
@@ -406,6 +463,8 @@ components/retrieval/
 ```
 GET /api/v1/retrieve?query=...&pipeline_id=...
 ```
+
+> **Backend status**: Route file `autorag-server/app/routes/query.py` exists. Endpoint is registered in `api_router`. Implementation is a stub — returns placeholder data until D-5 (Document Parser) and D-6 (PII Masking) merge. Build the UI against the interface; use mock data for local dev.
 
 ---
 
@@ -493,6 +552,8 @@ POST /api/v1/deploy/promote
 POST /api/v1/deploy/rollback
 ```
 
+> **Backend status**: Both route files exist and are registered. Implementations are stubs until F-1 (Blue-Green ECS deploy) merges. Use mock state for local dev. E-12 UI can be built now — wire to real API after F-1.
+
 ### Components
 
 ```
@@ -543,6 +604,8 @@ All `x_trace_id` values must be displayed in JetBrains Mono with a copy-to-clipb
 ```
 GET /api/v1/audit-logs?user=&event=&severity=&pipeline_id=&from=&to=&page=&limit=25
 ```
+
+> **Backend status**: Route registered and D-4 (audit log schema) is ✅ DONE. This endpoint is ready to use. CSV export is client-side — no additional backend needed.
 
 ### Components
 
