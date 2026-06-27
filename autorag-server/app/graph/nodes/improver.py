@@ -13,14 +13,18 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-import mlflow
-
 from app.core.state import GraphState
 from app.services.cost_guardrail import CostBudgetType, CostGuardrail
+from app.services.mlflow_service import (
+    EvalRunMetrics,
+    MLflowService,
+    PipelineRunParams,
+)
 from app.services.token_guardrail import TokenBudgetType, TokenGuardrail
 
 _cost_guardrail = CostGuardrail()
 _token_guardrail = TokenGuardrail()
+_mlflow_service = MLflowService()
 
 logger = logging.getLogger(__name__)
 
@@ -99,51 +103,36 @@ def _log_to_mlflow(
     failure_type: str,
     pipeline_id: str,
     x_trace_id: str,
+    latency_ms: int = 0,
 ) -> str:
-    """Log one variant run to MLflow. Returns mlflow run_id or '' on failure."""
-    params = {
-        "chunk_strategy": str(config.get("chunk_strategy", "semantic")),
-        "chunk_size": config.get("chunk_size", 512),
-        "child_chunk_size": config.get("child_chunk_size", 128),
-        "overlap": config.get("overlap", 64),
-        "k_value": config.get("k_value", 10),
-        "rerank_top_k": config.get("rerank_top_k", 5),
-        "embedding_model": str(config.get("embedding_model", "gemini-embedding-2")),
-        "prompt_template_version": str(config.get("prompt_template_version", "v1")),
-    }
-    metrics = {"unified_score": unified_score, "score_delta": score_delta}
-    tags = {
-        "variant_id": variant_id,
-        "pipeline_id": pipeline_id,
-        "failure_type": failure_type,
-        "x_trace_id": x_trace_id,
-    }
-
-    for attempt in range(2):
-        try:
-            mlflow.set_experiment(f"autorag-pipeline-{pipeline_id}")
-            suffix = "" if attempt == 0 else "-retry"
-            with mlflow.start_run(run_name=f"variant-{variant_id[:8]}{suffix}") as run:
-                mlflow.log_params(params)
-                mlflow.log_metrics(metrics)
-                mlflow.set_tags(tags)
-                return run.info.run_id
-        except Exception as exc:  # noqa: BLE001
-            logger.warning(
-                "mlflow_log_attempt_failed",
-                extra={
-                    "attempt": attempt + 1,
-                    "variant_id": variant_id,
-                    "error": str(exc),
-                    "x_trace_id": x_trace_id,
-                },
-            )
-
-    logger.error(
-        "mlflow_log_failed_all_attempts",
-        extra={"variant_id": variant_id, "x_trace_id": x_trace_id},
+    """Log one variant run to MLflow via MLflowService. Returns run_id or '' on failure."""
+    metrics = EvalRunMetrics(
+        unified_score=unified_score,
+        cost_per_query_usd=0.0,       # improver generates variants, no direct LLM call
+        latency_p95_ms=float(latency_ms),
+        total_tokens=0,               # no LLM tokens consumed by improver itself
+        llm_provider_used="none",
+        score_delta=score_delta,
+        failure_type=failure_type,
     )
-    return ""
+    params = PipelineRunParams(
+        chunk_strategy=str(config.get("chunk_strategy", "semantic")),
+        chunk_size=int(config.get("chunk_size", 512)),
+        child_chunk_size=int(config.get("child_chunk_size", 128)),
+        overlap=int(config.get("overlap", 64)),
+        k_value=int(config.get("k_value", 10)),
+        rerank_top_k=int(config.get("rerank_top_k", 5)),
+        embedding_model=str(config.get("embedding_model", "gemini-embedding-2")),
+        prompt_template_version=str(config.get("prompt_template_version", "v1")),
+    )
+    result = _mlflow_service.log_eval_run(
+        pipeline_id=pipeline_id,
+        variant_id=variant_id,
+        metrics=metrics,
+        params=params,
+        x_trace_id=x_trace_id,
+    )
+    return result.run_id
 
 
 async def improver_node(state: GraphState) -> GraphState:
