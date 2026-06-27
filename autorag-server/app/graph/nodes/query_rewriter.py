@@ -49,9 +49,9 @@ async def query_rewriter_node(state: GraphState) -> GraphState:
 
     start_ms = int(time.monotonic() * 1000)
 
-    x_trace_id: str = state.get("x_trace_id", "")
-    raw_query: str = state.get("raw_query", "")
-    failure_type: str = state.get("failure_type", "")
+    x_trace_id: str = state.get("x_trace_id") or ""
+    raw_query: str = state.get("raw_query") or ""
+    failure_type: str = state.get("failure_type") or ""
     rewrite_mode = _derive_rewrite_mode(failure_type)
 
     logger.info(

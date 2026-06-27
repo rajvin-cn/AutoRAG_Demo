@@ -10,14 +10,13 @@ from unittest.mock import patch
 
 import pytest
 
+from app.core.state import GraphState
 from app.graph.nodes.compressor import compressor_node
 from app.services.token_guardrail import TokenBudgetType, TokenCheckResult
 
 
-def _make_state(**overrides):
+def _make_state(**overrides: object) -> GraphState:
     """Minimal GraphState for compressor tests."""
-    from app.core.state import GraphState
-
     base = GraphState(
         state_version="v1",
         run_id="run-001",

@@ -98,22 +98,6 @@ class Settings(BaseSettings):
     cohere_api_key: str = ""
 
     # ─────────────────────────────────────────────────────────────
-    # Cost Guardrail Budgets (Rule 86 §13 — loaded from env vars)
-    # ─────────────────────────────────────────────────────────────
-
-    max_query_cost_usd: float = 0.05        # per single query
-    max_eval_cost_usd: float = 1.00         # per evaluation run
-    max_pipeline_build_usd: float = 5.00    # per full pipeline build
-
-    # ─────────────────────────────────────────────────────────────
-    # Token Guardrail Limits (Rule 86 §9 — loaded from env vars)
-    # ─────────────────────────────────────────────────────────────
-
-    max_prompt_tokens: int = 32000
-    max_completion_tokens: int = 4096
-    max_context_tokens: int = 64000
-
-    # ─────────────────────────────────────────────────────────────
     # LLM endpoint (EURI OpenAI-compatible gateway)
     # ─────────────────────────────────────────────────────────────
 

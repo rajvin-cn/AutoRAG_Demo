@@ -139,10 +139,10 @@ async def improver_node(state: GraphState) -> GraphState:
     """Generate pipeline hyperparameter variants and persist the best to state."""
     start_ms = int(time.monotonic() * 1000)
 
-    x_trace_id: str = state.get("x_trace_id", "")
-    pipeline_id: str = state.get("pipeline_id", "")
-    failure_type: str = state.get("failure_type", "F-01")
-    current_score: float = state.get("unified_score", 0.0)
+    x_trace_id: str = state.get("x_trace_id") or ""
+    pipeline_id: str = state.get("pipeline_id") or ""
+    failure_type: str = state.get("failure_type") or "F-01"
+    current_score: float = state.get("unified_score") or 0.0
 
     base_config: dict[str, Any] = dict(state.get("variant_config") or _DEFAULT_CONFIG)
 
