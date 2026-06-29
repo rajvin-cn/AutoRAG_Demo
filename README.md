@@ -159,11 +159,11 @@ User uploads documents
 | 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests | D-15 ✅, D-16 ✅, D-17 |
 | 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging + LLM cost tracking | C-9b, E-3, E-7, E-15 ✅, E-16, E-17 (Sprint 4) |
 | 🔵 **Team 4** | Vanishree | 2 | LangGraph flowchart that controls all 9 agents and saves their progress | D-7 ✅, D-8 ✅, D-9 ✅, E-1 ✅, E-2 ✅ |
-| 🔵 **Team 5** | Vishal Prasad | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3, D-5, D-12 ✅, F-12 ⏸ |
-| 🔵 **Team 6** | Sohail Sheikh | 3 | Vector search tables + hybrid search pipeline (finds the right document chunks) | D-10 ✅, D-11 ✅, D-13 ✅, D-14, E-8 |
-| 🔵 **Team 7** | Santosh Kumar Biswal | 3 | PII detector & masker + document parser (PDF, Word, HTML) | D-5, D-6 |
+| 🔵 **Team 5** | Vishal Prasad | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3, D-5 ✅, D-12 ✅, F-12 ⏸ |
+| 🔵 **Team 6** | Sohail Sheikh | 3 | Vector search tables + hybrid search pipeline (finds the right document chunks) | D-10 ✅, D-11 ✅, D-13 ✅, D-14, E-8 ✅ |
+| 🔵 **Team 7** | Santosh Kumar Biswal | 3 | PII detector & masker + document parser (PDF, Word, HTML) | D-5 ✅, D-6 ✅ |
 | 🔵 **Team 8** | Gopinadh Bapatla | 2 | Document splitter + Cohere reranker + Compressor agent | D-11 ✅, D-14 |
-| 🟢 **Team 9** | Saurabh Kumar | 2 | Web dashboard, setup wizard, live agent progress charts, VS Code Extension (Phase F backlog) | E-4, E-5 ✅, E-6 ✅, F-7, D-21 ✅, D-22 ✅ (F-10 backlog) |
+| 🟢 **Team 9** | Saurabh Kumar | 2 | Web dashboard, setup wizard, live agent progress charts, VS Code Extension (Phase F backlog) | E-4 ✅, E-5 ✅, E-6 ✅, F-7, D-21 ✅, D-22 ✅ (F-10 backlog) |
 
 [↑ Back to Table of Contents](#-table-of-contents)
 
@@ -1394,7 +1394,7 @@ make lint       # Run again — fewer errors now
 **Phase Structure (v3.0):**
 - **Phase A-B-C:** ✅ Complete (Architecture + Governance + Platform Setup)
 - **Phase D:** 🔵 **ACTIVE — Sprint 1 live** (09-Jun-2026)
-- **Phase E:** 🔵 Active — E-1 ✅ E-2 ✅ E-5 ✅ E-6 ✅ E-8 ✅ E-15 ✅ DONE (6/17 = 35%); E-16/E-17 pending wiring
+- **Phase E:** 🔵 Active — E-1 ✅ E-2 ✅ E-4 ✅ E-5 ✅ E-6 ✅ E-8 ✅ E-9 ✅ E-15 ✅ E-16 ✅ E-17 ✅ DONE (10/17 = 59%)
 - **Phase F:** 🔵 Partially Started — F-11 ✅ F-13 ✅ DONE (Rule 86 metrics + alerts); F-12 ⏸ pending Arch Review
 
 **See [TASK_TRACKER.md](.claude/TASK_TRACKER.md) for your task ID, phase, team, and status.**
@@ -1447,4 +1447,4 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 
 *This README is the first file any new team member reads. It is kept up to date with every project change.*
 *For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md). For active contributors see [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md).*
-*Last updated: 29-Jun-2026 — Phase E progress updated (E-1/2/5/6/8/15 ✅); Next.js badge corrected to v15; post_pr_update.py added to scripts listing*
+*Last updated: 29-Jun-2026 — D-5 + D-6 ✅ (PR #29 merged); Phase D 86% (25/29); Phase E 59% (10/17); team task badges synced; E-4/E-8/E-9/E-16/E-17 marked DONE*
