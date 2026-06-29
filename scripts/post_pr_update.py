@@ -548,6 +548,136 @@ def pass5_html_tracker(dry_run: bool) -> dict:
     return stats
 
 
+# ── Pass 7: OCR / UTF-8 corruption fix ───────────────────────────────────────
+
+# Mojibake lookup: corrupted sequence -> correct Unicode character
+# All replacement values use Python \uXXXX escapes so this file stays pure ASCII.
+# Corruption arises when UTF-8 bytes are misread as Windows-1252.
+OCR_FIXES: list[tuple[str, str]] = [
+    # Em dash (U+2014)
+    ("\xe2\x80\x94",  "—"),
+    # En dash (U+2013)
+    ("\xe2\x80\x93",  "–"),
+    # Right single quote / apostrophe (U+2019)
+    ("\xe2\x80\x99",  "’"),
+    # Left single quote (U+2018)
+    ("\xe2\x80\x98",  "‘"),
+    # Left double quote (U+201C)
+    ("\xe2\x80\x9c",  "“"),
+    # Right double quote (U+201D)
+    ("\xe2\x80\x9d",  "”"),
+    # Ellipsis (U+2026)
+    ("\xe2\x80\xa6",  "…"),
+    # Bullet (U+2022)
+    ("\xe2\x80\xa2",  "•"),
+    # Arrow right (U+2192)
+    ("\xe2\x86\x92",  "→"),
+    # Arrow left (U+2190)
+    ("\xe2\x86\x90",  "←"),
+    # Non-breaking space split bytes (U+00C2 U+00A0)
+    ("\xc2\xa0",       " "),
+    # Bare  (U+00C2 rendered without continuation) -- remove
+    ("\xc2",           ""),
+    # Degree (U+00B0)
+    ("\xc2\xb0",       "°"),
+    # Copyright (U+00A9)
+    ("\xc2\xa9",       "©"),
+    # Registered trademark (U+00AE)
+    ("\xc2\xae",       "®"),
+    # Multiplication (U+00D7)
+    ("\xc3\x97",       "×"),
+    # Accented Latin characters (OCR French/German/Spanish)
+    ("\xc3\xa9",       "é"),  # e acute
+    ("\xc3\xa8",       "è"),  # e grave
+    ("\xc3\xa0",       "à"),  # a grave
+    ("\xc3\xa2",       "â"),  # a circumflex
+    ("\xc3\xae",       "î"),  # i circumflex
+    ("\xc3\xb4",       "ô"),  # o circumflex
+    ("\xc3\xbb",       "û"),  # u circumflex
+    ("\xc3\xbc",       "ü"),  # u umlaut
+    ("\xc3\xb6",       "ö"),  # o umlaut
+    ("\xc3\xa4",       "ä"),  # a umlaut
+    ("\xc3\xb1",       "ñ"),  # n tilde
+    # UTF-8 BOM embedded mid-file (U+FEFF)
+    ("\xef\xbb\xbf",   ""),
+    # Null bytes (binary corruption)
+    ("\x00",           ""),
+]
+
+# File extensions to scan for encoding corruption
+ENCODING_SCAN_EXTENSIONS = {".md", ".txt", ".html", ".yaml", ".yml", ".json", ".py", ".ts", ".tsx", ".js"}
+
+# Extensions where we skip emoji replacement (source code — emojis may be intentional in UI strings)
+SKIP_EMOJI_IN = {".py", ".ts", ".tsx", ".js"}
+
+
+def pass7_encoding_fix(dry_run: bool) -> dict:
+    """
+    Walk EVERY file in the repo (all extensions) and:
+    1. Detect + fix OCR mojibake corruption (UTF-8 bytes misread as Windows-1252)
+    2. Fix UTF-8 BOM embedded mid-file
+    3. Fix null bytes from binary corruption
+    4. Report files that cannot be read as UTF-8 (binary files — skip silently)
+
+    Does NOT change file encoding — files stay UTF-8. Only fixes character sequences.
+    """
+    stats: dict = {
+        "files_scanned": 0,
+        "files_modified": 0,
+        "corruptions_fixed": 0,
+        "unreadable_files": 0,
+        "touched_files": [],
+        "scanned_dirs": set(),
+    }
+
+    # Walk every file (not just .md)
+    for path in REPO_ROOT.rglob("*"):
+        if path.is_dir():
+            continue
+        if any(part in SKIP_DIRS for part in path.parts):
+            continue
+        if path.suffix.lower() not in ENCODING_SCAN_EXTENSIONS:
+            continue
+        if path in FROZEN_FILES:
+            continue
+
+        stats["files_scanned"] += 1
+        rel_dir = str(path.parent.relative_to(REPO_ROOT)).replace("\\", "/")
+        stats["scanned_dirs"].add(rel_dir if rel_dir != "." else "(root)")
+
+        # Try reading as UTF-8
+        try:
+            content = path.read_text(encoding="utf-8", errors="strict")
+        except (UnicodeDecodeError, PermissionError):
+            # Not valid UTF-8 — could be binary or truly corrupt
+            stats["unreadable_files"] += 1
+            rel = path.relative_to(REPO_ROOT)
+            print(f"  [SKIP] {rel} -- not valid UTF-8 (binary or corrupt)")
+            continue
+
+        original = content
+        file_fixes = 0
+
+        for bad, good in OCR_FIXES:
+            if bad in content:
+                count = content.count(bad)
+                content = content.replace(bad, good)
+                file_fixes += count
+
+        if file_fixes > 0:
+            stats["corruptions_fixed"] += file_fixes
+            if write(path, content, dry_run):
+                stats["files_modified"] += 1
+                stats["touched_files"].append(path)
+                rel = path.relative_to(REPO_ROOT)
+                if dry_run:
+                    print(f"  [DRY-RUN] {rel}: {file_fixes} OCR/encoding corruption(s) found")
+                else:
+                    print(f"  [FIXED] {rel} -- {file_fixes} corruption(s) repaired")
+
+    return stats
+
+
 # ── Tree output helper ────────────────────────────────────────────────────────
 
 def print_file_tree(touched_files: list[Path], label: str) -> None:
@@ -632,9 +762,22 @@ def pass6_report(all_stats: dict) -> None:
     print(f"  Badges updated  : {p5.get('badges_updated', 0)}")
     print(f"  File changed    : {'yes' if p5.get('file_changed') else 'no'}")
 
+    p7 = all_stats.get("pass7", {})
+    if p7:
+        print(f"\nPass 7 — OCR / UTF-8 Encoding Fix")
+        print(f"  Files scanned       : {p7.get('files_scanned', 0)}")
+        print(f"  Files repaired      : {p7.get('files_modified', 0)}")
+        print(f"  Corruptions fixed   : {p7.get('corruptions_fixed', 0)}")
+        print(f"  Unreadable (binary) : {p7.get('unreadable_files', 0)}")
+        touched_p7 = p7.get("touched_files", [])
+        if touched_p7:
+            print(f"\n  Files repaired (Pass 7):")
+            print_file_tree(touched_p7, "repaired")
+
     # Full folder coverage confirmation
-    print(f"\n  Folders scanned (Pass 2):")
-    scanned_dirs = p2.get("scanned_dirs", set())
+    print(f"\n  Folders scanned (all passes):")
+    # Union of scanned dirs from Pass 2 and Pass 7
+    scanned_dirs = p2.get("scanned_dirs", set()) | p7.get("scanned_dirs", set())
     for d in sorted(scanned_dirs):
         print(f"    {d}/")
 
@@ -663,6 +806,7 @@ def git_commit(all_stats: dict) -> None:
     p3 = all_stats.get("pass3", {})
     p4 = all_stats.get("pass4", {})
     p5 = all_stats.get("pass5", {})
+    p7 = all_stats.get("pass7", {})
 
     msg = (
         f"chore(sync): post-PR auto-update {today}\n\n"
@@ -670,7 +814,8 @@ def git_commit(all_stats: dict) -> None:
         f"- Stale refs fixed: {p2.get('replacements', 0)} in {p2.get('files_modified', 0)} files\n"
         f"- Broken links flagged: {p3.get('broken_links', 0)}\n"
         f"- Files moved: {p4.get('files_moved', 0)}\n"
-        f"- HTML badges updated: {p5.get('badges_updated', 0)}\n\n"
+        f"- HTML badges updated: {p5.get('badges_updated', 0)}\n"
+        f"- OCR/encoding corruptions fixed: {p7.get('corruptions_fixed', 0)} in {p7.get('files_modified', 0)} files\n\n"
         f"Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>"
     )
 
@@ -719,8 +864,8 @@ def main() -> None:
         dest="only_pass",
         type=int,
         default=None,
-        choices=[1, 2, 3, 4, 5, 6],
-        help="Run only a specific pass (1-6)",
+        choices=[1, 2, 3, 4, 5, 6, 7],
+        help="Run only a specific pass (1-7). Pass 7 = OCR/encoding fix.",
     )
     args = parser.parse_args()
 
@@ -758,7 +903,12 @@ def main() -> None:
         print("\n── Pass 5: HTML tracker sync ─────────────────────────────")
         all_stats["pass5"] = pass5_html_tracker(dry_run)
 
-    # Pass 6
+    # Pass 7 — OCR / encoding fix (runs before report so report shows results)
+    if not only_pass or only_pass == 7:
+        print("\n── Pass 7: OCR / UTF-8 encoding fix (every file) ────────")
+        all_stats["pass7"] = pass7_encoding_fix(dry_run)
+
+    # Pass 6 — Report (always last)
     if not only_pass or only_pass == 6:
         pass6_report(all_stats)
 

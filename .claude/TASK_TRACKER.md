@@ -204,7 +204,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | D-11 | Chunking adapters (Semantic, Hierarchical, Late) | Team 6 + Team 8 | Sohail Sheikh + Gopinadh Bapatla | Sprint 2 | ✅ DONE | feature/D-11-chunking-adapters | project-guides/team-6/STARTER_KIT.md | D-10 |
 | D-12 | Gemini Embedding 2 batch | Team 5 | Vishal Prasad | Sprint 2 | ✅ DONE | feature/D-12-gemini-embeddings | -- | D-10, D-6 |
 | D-13 | Dense + BM25 hybrid search | Team 6 | Sohail Sheikh | Sprint 3 | ✅ DONE | feature/D-13-hybrid-search | -- | D-10 |
-| D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Sprint 3 | PENDING | feature/D-14-cohere-rerank | -- | D-10 |
+| D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Sprint 3 | ✅ DONE | feature/D-14-cohere-rerank | -- | D-10 |
 
 ---
 
