@@ -1,7 +1,7 @@
 # 🚀 Starter Kit — Team 5
 
 **Team:** Team 5 | **Lead:** Vishal Prasad | **Members:** Vishal Prasad, Ramgopal Gupta
-**Phase:** D | **Sprint:** Sprint 2 ✅ D-12 DONE | Next: D-3, D-5
+**Phase:** D | **Sprint:** Sprint 2 ✅ D-12 ✅ DONE | Next: D-3, D-5
 **Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
@@ -87,9 +87,9 @@ autorag-server/
 │   │   └── ...                  ⭐ (D-3 — all 9 tables)
 │   ├── services/
 │   │   ├── storage_service.py   ⭐ (D-5 — Supabase Storage)
-│   │   └── embedding_service.py ⭐ (D-12)
+│   │   └── embedding_service.py ⭐ (D-12 ✅)
 │   └── graph/nodes/
-│       └── builder.py           ⭐ (D-12 integration)
+│       └── builder.py           ⭐ (D-12 ✅ integration)
 ├── migrations/
 └── tests/
 ```
@@ -105,7 +105,7 @@ autorag-server/
 ```
 SQLAlchemy async models — all 9 tables (D-3)
 Supabase Storage upload integration (D-5)
-Gemini Embedding 2 batch service (D-12)
+Gemini Embedding 2 batch service (D-12 ✅)
 Builder node — embedding → vector upsert
 ```
 
@@ -114,9 +114,9 @@ Builder node — embedding → vector upsert
 ```
 ❌ Document parsing PDF/text extraction (Team 7 owns parser)
 ❌ PII masking (Team 7 D-6)
-❌ Vector table creation (Team 6 D-10)
+❌ Vector table creation (Team 6 D-10 ✅)
 ❌ Chunking strategies (Teams 6, 8)
-❌ Hybrid search (Team 6 D-13)
+❌ Hybrid search (Team 6 D-13 ✅)
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -222,7 +222,7 @@ class StorageService:
 
 ---
 
-## D-12 — Gemini Embedding 2 Batch Service
+## D-12 ✅ — Gemini Embedding 2 Batch Service
 
 ### Branch
 
@@ -282,8 +282,8 @@ class EmbeddingService:
 |---|---|---|---|
 | D-2 DB Schema | Team 1 | Sprint 1 | ✅ DONE — tables exist |
 | D-1 FastAPI Shell | Team 10 | Sprint 1 | ✅ DONE |
-| D-6 PII Masking | Team 7 | Sprint 1 | D-12 calls mask_pii() |
-| D-10 Vector Client | Team 6 | Sprint 2 | D-12 calls upsert_chunks() |
+| D-6 PII Masking | Team 7 | Sprint 1 | D-12 ✅ calls mask_pii() |
+| D-10 ✅ Vector Client | Team 6 | Sprint 2 | D-12 ✅ calls upsert_chunks() |
 
 [↑ Back to top](#-table-of-contents)
 
@@ -304,7 +304,7 @@ Team 5: StorageService.upload_document()    ← D-5
      ↓
 Chunking (Teams 6, 8)
      ↓
-Team 5: EmbeddingService.embed_batch()      ← D-12
+Team 5: EmbeddingService.embed_batch()      ← D-12 ✅
      ↓
 Team 6: VectorService.upsert_chunks()
 ```
@@ -602,7 +602,7 @@ Closes D-5 — Teams 5 + 7 joint PR
 
 ---
 
-## D-12 — Gemini Embedding 2
+## D-12 ✅ — Gemini Embedding 2
 
 ### Step 1 — Create branch
 
@@ -618,7 +618,7 @@ git add autorag-server/app/services/embedding_service.py \
         autorag-server/app/graph/nodes/builder.py \
         autorag-server/tests/
 
-git commit -m "feat(embeddings): D-12 Gemini Embedding 2 batch service (768-dim)
+git commit -m "feat(embeddings): D-12 ✅ Gemini Embedding 2 batch service (768-dim)
 
 - EmbeddingService: embed_batch() + embed_query()
 - text-embedding-004 model, 768-dim (frozen contract)
@@ -636,7 +636,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 git push origin feature/D-12-gemini-embeddings
 ```
 
-**Title**: `feat(embeddings): D-12 Gemini Embedding 2 batch service (768-dim)`
+**Title**: `feat(embeddings): D-12 ✅ Gemini Embedding 2 batch service (768-dim)`
 
 **Body**:
 ```
@@ -647,7 +647,7 @@ git push origin feature/D-12-gemini-embeddings
 - Builder node integrated
 
 ## Task
-Closes D-12 — feature/D-12-gemini-embeddings
+Closes D-12 ✅ — feature/D-12-gemini-embeddings
 
 ## Testing
 - [ ] Unit test: len(vector) == 768
@@ -660,7 +660,7 @@ Closes D-12 — feature/D-12-gemini-embeddings
 - [ ] task_type correct for chunks vs queries
 - [ ] Branch → development
 - [ ] No secrets in diff
-- [ ] TASK_TRACKER.md D-12 → DONE
+- [ ] TASK_TRACKER.md D-12 ✅ → DONE
 - [ ] Team 2 notified: embeddings ready for RAGAS
 ```
 
@@ -803,7 +803,7 @@ git push origin development
 - [ ] TASK_TRACKER.md D-5 → DONE
 ```
 
-### D-12 — Gemini Embedding 2
+### D-12 ✅ — Gemini Embedding 2
 
 ```
 - [ ] EmbeddingService in app/services/embedding_service.py
@@ -824,7 +824,7 @@ git push origin development
 - [ ] uv run mypy app — no issues
 - [ ] Branch → development
 - [ ] No secrets in diff
-- [ ] TASK_TRACKER.md D-12 → DONE
+- [ ] TASK_TRACKER.md D-12 ✅ → DONE
 - [ ] Team 2 notified: embeddings ready for RAGAS evaluation
 ```
 

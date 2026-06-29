@@ -1,7 +1,7 @@
 # 🚀 Starter Kit — Team 6
 
 **Team:** Team 6 | **Lead:** Sohail Sheikh | **Members:** Raj K, Mayuesh
-**Phase:** D + E | **Sprint:** Sprint 2 ✅ (D-10, D-11) + Sprint 3 ✅ (D-13) + Sprint 4 ✅ (E-8) → Next: D-14
+**Phase:** D + E | **Sprint:** Sprint 2 ✅ (D-10 ✅, D-11) + Sprint 3 ✅ (D-13 ✅) + Sprint 4 ✅ (E-8) → Next: D-14
 **Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
@@ -58,7 +58,7 @@ D-14  ⏳ Cohere Rerank v3 + BGE fallback — NEXT (branch: feature/D-14-cohere-
 ### Your Current Goal
 
 ```
-D-10, D-11, D-13 are ✅ DONE. Next task:
+D-10 ✅, D-11, D-13 ✅ are ✅ DONE. Next task:
 
 D-14  Cohere Rerank v3 + BGE fallback (branch: feature/D-14-cohere-rerank)
       Cross-encoder reranking — takes RRF top-10, returns reranked top-5
@@ -80,8 +80,8 @@ autorag-server/app/core/state.py   (after D-7 merges)
 autorag-server/
 ├── app/
 │   ├── services/
-│   │   ├── vector_service.py      ⭐ (D-10)
-│   │   └── search_service.py      ⭐ (D-13)
+│   │   ├── vector_service.py      ⭐ (D-10 ✅)
+│   │   └── search_service.py      ⭐ (D-13 ✅)
 │   ├── rag/
 │   │   └── chunking/
 │   │       ├── base.py            ⭐ (D-11 ABC)
@@ -101,11 +101,11 @@ autorag-server/
 ## You OWN
 
 ```
-VectorService — Supabase pgvector client (D-10)
+VectorService — Supabase pgvector client (D-10 ✅)
 BaseChunker ABC (D-11)
 SemanticChunker (D-11)
 HierarchicalChunker (D-11)
-Hybrid Search — Dense + BM25 + RRF (D-13)
+Hybrid Search — Dense + BM25 + RRF (D-13 ✅)
 Builder node integration
 ```
 
@@ -114,7 +114,7 @@ Builder node integration
 ```
 ❌ LateChunker (Team 8 D-11 — shared branch)
 ❌ Cohere Reranker (Team 8 D-14)
-❌ Gemini Embeddings (Team 5 D-12)
+❌ Gemini Embeddings (Team 5 D-12 ✅)
 ❌ Supabase Storage upload (Team 5 D-5)
 ❌ PII Masking (Team 7 D-6)
 ❌ Evaluation / Unified Score (Team 2)
@@ -128,7 +128,7 @@ Builder node integration
 
 ---
 
-## D-10 — Vector Client (VectorService)
+## D-10 ✅ — Vector Client (VectorService)
 
 ### Branch
 
@@ -253,7 +253,7 @@ class BaseChunker(ABC):
 
 ---
 
-## D-13 — Hybrid Search + RRF
+## D-13 ✅ — Hybrid Search + RRF
 
 ### Branch
 
@@ -304,13 +304,13 @@ k = 60 (standard constant — never change)
 | Dependency | Team | Sprint | Status |
 |---|---|---|---|
 | D-7 GraphState | Team 4 | Sprint 1 | retrieved_chunks field |
-| D-12 Gemini Embeddings | Team 5 | Sprint 2 | embed_query() for dense search |
+| D-12 ✅ Gemini Embeddings | Team 5 | Sprint 2 | embed_query() for dense search |
 | D-6 PII Masking | Team 7 | Sprint 1 | mask Before search |
 
 ### Teams Waiting on You
 
 ```
-Team 8   D-14 Cohere Rerank ← needs retrieved_chunks from D-13
+Team 8   D-14 Cohere Rerank ← needs retrieved_chunks from D-13 ✅
 Team 2   D-15 Evaluator     ← evaluates retrieval quality from D-10/D-13
 ```
 
@@ -495,7 +495,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 
 ---
 
-## D-10 — VectorService
+## D-10 ✅ — VectorService
 
 ### Step 1 — Create branch from `development`
 
@@ -511,7 +511,7 @@ git checkout -b feature/vector-client
 git add autorag-server/app/services/vector_service.py \
         autorag-server/tests/
 
-git commit -m "feat(vector): D-10 VectorService pgvector client
+git commit -m "feat(vector): D-10 ✅ VectorService pgvector client
 
 - create_table(): autorag_{pipeline_id}_{version} naming
 - upsert_chunks(): source_uri, chunk_strategy, page_number mandatory
@@ -531,7 +531,7 @@ git push origin feature/vector-client
 
 **Base**: `development` | **Compare**: `feature/vector-client`
 
-**Title**: `feat(vector): D-10 VectorService pgvector client`
+**Title**: `feat(vector): D-10 ✅ VectorService pgvector client`
 
 **Body**:
 ```
@@ -542,7 +542,7 @@ git push origin feature/vector-client
 - Never mutates existing tables
 
 ## Task
-Closes D-10 — feature/vector-client
+Closes D-10 ✅ — feature/vector-client
 
 ## Testing
 - [ ] Integration test: create → upsert → search
@@ -554,7 +554,7 @@ Closes D-10 — feature/vector-client
 - [ ] source_uri + chunk_strategy + page_number in upsert
 - [ ] Branch → development
 - [ ] No secrets in diff
-- [ ] TASK_TRACKER.md D-10 → DONE
+- [ ] TASK_TRACKER.md D-10 ✅ → DONE
 - [ ] Team 5 notified: upsert_chunks() ready
 ```
 
@@ -568,7 +568,7 @@ Assign **Sohail Sheikh**, tag **Mahesh Kumar**.
 git checkout development && git pull origin development
 ```
 
-Update TASK_TRACKER.md D-10 → DONE. Notify Team 5 (D-12 can now call upsert_chunks).
+Update TASK_TRACKER.md D-10 ✅ → DONE. Notify Team 5 (D-12 ✅ can now call upsert_chunks).
 
 ---
 
@@ -645,7 +645,7 @@ Closes D-11 — Teams 6 + 8 joint PR
 
 ---
 
-## D-13 — Hybrid Search + RRF
+## D-13 ✅ — Hybrid Search + RRF
 
 ### Step 1 — Branch
 
@@ -660,7 +660,7 @@ git checkout -b feature/D-13-hybrid-search
 git add autorag-server/app/services/search_service.py \
         autorag-server/tests/
 
-git commit -m "feat(retrieval): D-13 Hybrid search (Dense + BM25 + RRF k=60)
+git commit -m "feat(retrieval): D-13 ✅ Hybrid search (Dense + BM25 + RRF k=60)
 
 - SearchService: dense_search() + bm25_search() + rrf_fusion()
 - RRF k=60 constant (Rule 50)
@@ -677,7 +677,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 git push origin feature/D-13-hybrid-search
 ```
 
-**Title**: `feat(retrieval): D-13 Hybrid search (Dense + BM25 + RRF k=60)`
+**Title**: `feat(retrieval): D-13 ✅ Hybrid search (Dense + BM25 + RRF k=60)`
 
 **Body**:
 ```
@@ -688,7 +688,7 @@ git push origin feature/D-13-hybrid-search
 - retrieved_chunks written to GraphState
 
 ## Task
-Closes D-13 — feature/D-13-hybrid-search
+Closes D-13 ✅ — feature/D-13-hybrid-search
 
 ## Testing
 - [ ] Integration: 3-doc collection → hybrid returns best match
@@ -702,7 +702,7 @@ Closes D-13 — feature/D-13-hybrid-search
 - [ ] retrieved_chunks written to GraphState
 - [ ] Branch → development
 - [ ] No secrets in diff
-- [ ] TASK_TRACKER.md D-13 → DONE
+- [ ] TASK_TRACKER.md D-13 ✅ → DONE
 - [ ] Team 8 notified: retrieved_chunks ready for Cohere reranker
 - [ ] Team 2 notified: retrieval stack ready for evaluation
 ```
@@ -770,7 +770,7 @@ after each task merges into `development`:
 
 ```bash
 git add .claude/TASK_TRACKER.md
-git commit -m "docs(tracker): update D-10 status to DONE"
+git commit -m "docs(tracker): update D-10 ✅ status to DONE"
 git push origin development
 ```
 
@@ -803,7 +803,7 @@ git push origin development
 
 > Copy into your PR description. Tick Before clicking "Create PR".
 
-### D-10 — VectorService
+### D-10 ✅ — VectorService
 
 ```
 - [ ] VectorService in app/services/vector_service.py
@@ -821,7 +821,7 @@ git push origin development
 - [ ] uv run mypy app — no issues
 - [ ] Branch → development
 - [ ] No secrets in diff
-- [ ] TASK_TRACKER.md D-10 → DONE
+- [ ] TASK_TRACKER.md D-10 ✅ → DONE
 - [ ] Team 5 notified: upsert_chunks() available
 ```
 
@@ -845,7 +845,7 @@ git push origin development
 - [ ] TASK_TRACKER.md D-11 → DONE
 ```
 
-### D-13 — Hybrid Search + RRF
+### D-13 ✅ — Hybrid Search + RRF
 
 ```
 - [ ] SearchService in app/services/search_service.py
@@ -862,7 +862,7 @@ git push origin development
 - [ ] uv run mypy app — no issues
 - [ ] Branch → development
 - [ ] No secrets in diff
-- [ ] TASK_TRACKER.md D-13 → DONE
+- [ ] TASK_TRACKER.md D-13 ✅ → DONE
 - [ ] Team 8 notified: retrieved_chunks ready for Cohere reranker
 - [ ] Team 2 notified: retrieval stack ready for evaluation
 ```

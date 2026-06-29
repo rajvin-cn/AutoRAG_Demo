@@ -49,7 +49,7 @@ Phase E  🔵 Sprint 4 — Team 9 Active
   E-4   ✅ DONE — Next.js Dashboard shell merged PR #7 (23-Jun-2026)
   E-5   ✅ DONE — Configurator Wizard (6-step UI) merged PR #8 (23-Jun-2026)
   E-6   ✅ DONE — Real-time agent progress charts — merged PR #15, 26-Jun-2026
-  E-9   🔜 Authentication UI (Login / Signup / Forgot Password) — NEXT
+  E-9 ✅   🔜 Authentication UI (Login / Signup / Forgot Password) — NEXT
   E-10  🔜 Retrieval page UI
   E-11  🔜 Evaluation page UI (Unified Score + RAGAS + hallucination)
   E-12  🔜 Deployment page UI (Blue/Green + Promote/Rollback)
@@ -69,10 +69,10 @@ Phase F  ⏳ Future
 ```
 E-4 ✅, E-5 ✅, E-6 ✅ are DONE. Build next:
 
-E-9   Authentication UI (Login / Signup / Forgot Password)
+E-9 ✅   Authentication UI (Login / Signup / Forgot Password)
       Branch: feature/E-9-auth-ui
       Supabase Auth — use @supabase/auth-helpers-nextjs
-E-10  Retrieval page UI (after E-9)
+E-10  Retrieval page UI (after E-9 ✅)
       Branch: feature/E-10-retrieval-ui
 
 Read API spec before starting — confirm NEXT_PUBLIC_API_URL in autorag-client/.env.dev
@@ -96,13 +96,13 @@ autorag-client/
 │   ├── dashboard/
 │   │   └── page.tsx          ⭐ (E-4)
 │   ├── configurator/
-│   │   └── page.tsx          ⭐ (E-5)
+│   │   └── page.tsx          ⭐ (E-5 ✅)
 │   └── metrics/
-│       └── page.tsx          ⭐ (E-6)
+│       └── page.tsx          ⭐ (E-6 ✅)
 ├── components/
 │   ├── pipeline/             ⭐ (E-4 cards)
-│   ├── configurator/         ⭐ (E-5 wizard steps)
-│   └── charts/               ⭐ (E-6 recharts)
+│   ├── configurator/         ⭐ (E-5 ✅ wizard steps)
+│   └── charts/               ⭐ (E-6 ✅ recharts)
 ├── services/
 │   └── api-client.ts         ⭐ (already exists — extend, don't rewrite)
 └── types/
@@ -119,8 +119,8 @@ autorag-client/
 
 ```
 Next.js Dashboard pages (E-4)
-Configurator Wizard UI (E-5)
-Metrics Chart components (E-6)
+Configurator Wizard UI (E-5 ✅)
+Metrics Chart components (E-6 ✅)
 All autorag-client frontend components
 ```
 
@@ -196,7 +196,7 @@ app/dashboard/page.tsx
 
 ---
 
-## E-5 — Configurator Wizard
+## E-5 ✅ — Configurator Wizard
 
 ### Branch
 
@@ -249,7 +249,7 @@ app/configurator/page.tsx
 
 ---
 
-## E-6 — Metrics Charts
+## E-6 ✅ — Metrics Charts
 
 ### Branch
 
@@ -292,7 +292,7 @@ GET /api/v1/eval/runs?pipeline_id=<id>
 
 ---
 
-## E-9 — Authentication UI
+## E-9 ✅ — Authentication UI
 
 ### Branch
 
@@ -304,7 +304,7 @@ feature/E-9-auth-ui
 
 Build Login, Signup, and Forgot Password pages using Supabase Auth (email/password only). Social Login (OAuth) is explicitly **out of scope for Sprint 4** — backlog post-launch.
 
-> **Critical**: This task gates all protected routes. The middleware auth guard blocks `/dashboard`, `/configurator`, `/retrieve`, `/evaluation`, `/deploy`, `/audit`, and `/settings` until E-9 merges. **Start this before any other pending E-task.**
+> **Critical**: This task gates all protected routes. The middleware auth guard blocks `/dashboard`, `/configurator`, `/retrieve`, `/evaluation`, `/deploy`, `/audit`, and `/settings` until E-9 ✅ merges. **Start this before any other pending E-task.**
 
 ### User Stories
 
@@ -632,7 +632,7 @@ app/settings/
 
 ---
 
-## ⚠️ Governance Notes for All E-9 to E-14 Tasks
+## ⚠️ Governance Notes for All E-9 ✅ to E-14 Tasks
 
 ### 1. Branch Naming (MANDATORY)
 
@@ -703,10 +703,10 @@ Failure to include this will block Lighthouse accessibility score and cause PR r
 |---|---|---|---|
 | D-1 FastAPI Shell | Team 10 | Sprint 1 | ✅ DONE — API running |
 | D-4 Audit Log model | Team 2 | Sprint 3 | E-13 reads audit_log table |
-| D-13 Retrieval service | Team 7 | Sprint 3 | E-10 calls retrieval API |
+| D-13 ✅ Retrieval service | Team 7 | Sprint 3 | E-10 calls retrieval API |
 | D-15 Unified Score | Team 2 | Sprint 3 | E-4, E-11 read unified_score |
-| D-16 RAGAS | Team 2 | Sprint 3 | E-6, E-11 display RAGAS metrics |
-| D-18 Deploy Gate | Team 10 | Sprint 3 | E-5 Step 6, E-12 call deploy API |
+| D-16 RAGAS | Team 2 | Sprint 3 | E-6 ✅, E-11 display RAGAS metrics |
+| D-18 Deploy Gate | Team 10 | Sprint 3 | E-5 ✅ Step 6, E-12 call deploy API |
 
 [↑ Back to top](#-table-of-contents)
 
@@ -718,8 +718,8 @@ Failure to include this will block Lighthouse accessibility score and cause PR r
 autorag-client (Next.js 15)
 
 /dashboard    ← E-4 Pipeline list + score + status
-/configurator ← E-5 6-step wizard
-/metrics      ← E-6 Charts
+/configurator ← E-5 ✅ 6-step wizard
+/metrics      ← E-6 ✅ Charts
 
         ↓ (server components fetch)
 
@@ -977,7 +977,7 @@ Update `.claude/TASK_TRACKER.md` → E-4 to `DONE`.
 
 ---
 
-## E-5 — Configurator Wizard
+## E-5 ✅ — Configurator Wizard
 
 ### Step 1 — Create branch
 
@@ -992,7 +992,7 @@ git checkout -b feature/E-5-configurator-wizard
 git add autorag-client/app/configurator/ \
         autorag-client/components/configurator/
 
-git commit -m "feat(ui): E-5 Configurator 6-step wizard
+git commit -m "feat(ui): E-5 ✅ Configurator 6-step wizard
 
 - ConfiguratorWizard with StepIndicator
 - Step1Upload through Step6Deploy
@@ -1007,11 +1007,11 @@ git commit -m "feat(ui): E-5 Configurator 6-step wizard
 git push origin feature/E-5-configurator-wizard
 ```
 
-**Title**: `feat(ui): E-5 Configurator 6-step wizard`
+**Title**: `feat(ui): E-5 ✅ Configurator 6-step wizard`
 
 ---
 
-## E-6 — Metrics Charts
+## E-6 ✅ — Metrics Charts
 
 ### Step 1 — Create branch
 
@@ -1029,7 +1029,7 @@ git add autorag-client/app/metrics/ \
         autorag-client/package.json \
         autorag-client/package-lock.json
 
-git commit -m "feat(ui): E-6 Metrics charts (Unified Score + RAGAS + cost)
+git commit -m "feat(ui): E-6 ✅ Metrics charts (Unified Score + RAGAS + cost)
 
 - recharts: Unified Score line, RAGAS bar, cost area, latency line
 - Score chart shows 0.85 deploy gate line
@@ -1044,15 +1044,15 @@ git commit -m "feat(ui): E-6 Metrics charts (Unified Score + RAGAS + cost)
 git push origin feature/E-6-realtime-charts
 ```
 
-**Title**: `feat(ui): E-6 Metrics charts (Unified Score + RAGAS + cost + latency)`
+**Title**: `feat(ui): E-6 ✅ Metrics charts (Unified Score + RAGAS + cost + latency)`
 
 **Step 5 — Reviewers**: Assign **Saurabh Kumar**, tag **Mahesh Kumar**.
 
-**Step 6 — After merge**: Update TASK_TRACKER.md E-6 → DONE.
+**Step 6 — After merge**: Update TASK_TRACKER.md E-6 ✅ → DONE.
 
 ---
 
-## E-9 — Authentication UI
+## E-9 ✅ — Authentication UI
 
 ### Step 1 — Create branch from `development`
 
@@ -1079,7 +1079,7 @@ git add autorag-client/app/\(auth\)/ \
         autorag-client/package.json \
         autorag-client/package-lock.json
 
-git commit -m "feat(ui): E-9 Authentication UI — Login, Signup, Forgot Password
+git commit -m "feat(ui): E-9 ✅ Authentication UI — Login, Signup, Forgot Password
 
 - app/(auth)/layout.tsx — no-sidebar auth layout, centered card
 - app/(auth)/login/page.tsx — email/password + Remember Me
@@ -1110,7 +1110,7 @@ Go to **GitHub → Pull Requests → New Pull Request**:
 
 ### Step 5 — PR title and body
 
-**Title**: `feat(ui): E-9 Authentication UI — Login, Signup, Forgot Password`
+**Title**: `feat(ui): E-9 ✅ Authentication UI — Login, Signup, Forgot Password`
 
 **Body**:
 ```
@@ -1123,10 +1123,10 @@ Go to **GitHub → Pull Requests → New Pull Request**:
 - prefers-reduced-motion on all transitions
 
 ## Task
-Closes E-9 — feature/E-9-auth-ui
+Closes E-9 ✅ — feature/E-9-auth-ui
 
 ## Design Reference
-project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md §6 — Auth (E-9)
+project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md §6 — Auth (E-9 ✅)
 
 ## Testing
 - [ ] npm run typecheck — 0 errors
@@ -1145,7 +1145,7 @@ project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md §6 — Auth (E-9)
 - [ ] No .env files in diff
 - [ ] No `any` types
 - [ ] No Social Login buttons
-- [ ] TASK_TRACKER.md E-9 → DONE
+- [ ] TASK_TRACKER.md E-9 ✅ → DONE
 ```
 
 ### Step 6 — Request review
@@ -1160,7 +1160,7 @@ project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md §6 — Auth (E-9)
 git checkout development && git pull origin development
 ```
 
-Update `.claude/TASK_TRACKER.md` → E-9 to `DONE`.
+Update `.claude/TASK_TRACKER.md` → E-9 ✅ to `DONE`.
 
 [↑ Back to top](#-table-of-contents)
 
@@ -1279,7 +1279,7 @@ git push origin development
 - [ ] TASK_TRACKER.md E-4 → DONE
 ```
 
-### E-5 — Configurator Wizard
+### E-5 ✅ — Configurator Wizard
 
 ```
 - [ ] 6 steps rendered in order at /configurator
@@ -1294,10 +1294,10 @@ git push origin development
 - [ ] npm run lint — no ESLint warnings
 - [ ] npm test — all pass
 - [ ] Branch → development
-- [ ] TASK_TRACKER.md E-5 → DONE
+- [ ] TASK_TRACKER.md E-5 ✅ → DONE
 ```
 
-### E-6 — Metrics Charts
+### E-6 ✅ — Metrics Charts
 
 ```
 - [ ] Charts page at /metrics
@@ -1313,10 +1313,10 @@ git push origin development
 - [ ] npm run lint — no ESLint warnings
 - [ ] npm test — all pass
 - [ ] Branch → development
-- [ ] TASK_TRACKER.md E-6 → DONE
+- [ ] TASK_TRACKER.md E-6 ✅ → DONE
 ```
 
-### E-9 — Authentication UI
+### E-9 ✅ — Authentication UI
 
 ```
 - [ ] Login page at /(auth)/login (App Router, client component)
@@ -1344,7 +1344,7 @@ git push origin development
 - [ ] npm test — all pass
 - [ ] Branch → development (not main/staging)
 - [ ] No .env files in diff
-- [ ] TASK_TRACKER.md E-9 → DONE
+- [ ] TASK_TRACKER.md E-9 ✅ → DONE
 ```
 
 [↑ Back to top](#-table-of-contents)

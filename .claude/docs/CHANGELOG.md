@@ -49,10 +49,10 @@
 |---------|--------|
 | KPI cards | At Risk: 1/D-24 → 0; Current Phase sub-text updated |
 | Phase timeline | Phase D 41%→79%; Phase E 29%→35% |
-| Team readiness | T1: D-14 next; T2: D-17 next; T6: E-8 next (D-10–13 ✅); T9: E-9 next (E-6 ✅); T10: D-18 next (D-24 ✅) |
-| Sprint Board | D-7/10/11/12/13/15/16/24/26/27/28 + E-6 → ✅ chips; Phase F → STARTED |
+| Team readiness | T1: D-14 next; T2: D-17 ✅ next; T6: E-8 next (D-10–13 ✅); T9: E-9 ✅ next (E-6 ✅); T10: D-18 next (D-24 ✅) |
+| Sprint Board | D-7/10/11/12/13/15/16/24/26/27/28 + E-6 ✅ → ✅ chips; Phase F → STARTED |
 | Risk panel | D-7, D-15, D-24, D-26–28 → RESOLVED (green rows) |
-| Dependency Flow | D-10/11/12/13/15/16/24/26/27/28 + E-6 → green boxes |
+| Dependency Flow | D-10/11/12/13/15/16/24/26/27/28 + E-6 ✅ → green boxes |
 | Phase D accordion | 13/29 → 23/29 |
 | Phase E accordion | 5/17 → 6/17 |
 | Task badges | 11 badges: badge-pending/badge-atrisk → badge-done |
@@ -410,13 +410,13 @@ Three parallel agents read 281 files across all project directories: `autorag-se
 
 | PR | Task | Team | Lead | What it delivers | Merge commit |
 |----|------|------|------|-----------------|--------------|
-| #22 | D-12 | Team 5 | Vishal Prasad | Gemini Embedding 2 batch service (`embedding_service.py`) — 768-dim, batch up to 100 chunks | `58dfdc0` |
+| #22 | D-12 ✅ | Team 5 | Vishal Prasad | Gemini Embedding 2 batch service (`embedding_service.py`) — 768-dim, batch up to 100 chunks | `58dfdc0` |
 | #21→cherry | D-16 | Team 2 | Mrityunjay | RAGAS metrics engine: `ragas_service.py` + `adversarial_service.py` + evaluator node (430 lines, full 3-layer eval) + MLflow Rule 86 telemetry | `d615113` |
 | #19→closed | D-15 | Team 2 | Mrityunjay | Unified Score formula — superseded by D-16 (already included). PR closed without merge | N/A |
-| #18 | D-13 | Team 6 | Sohail Sheikh | Hybrid Search: `search_service.py` — dense+BM25+RRF (k=60), top_k=10, 21 unit tests | `68ad367` |
-| #17 | D-10 | Team 6 | Raj K | VectorService pgvector: `vector_service.py` — HNSW m=16, per-pipeline table, 768-dim, org-scoped | `55a9adc` |
+| #18 | D-13 ✅ | Team 6 | Sohail Sheikh | Hybrid Search: `search_service.py` — dense+BM25+RRF (k=60), top_k=10, 21 unit tests | `68ad367` |
+| #17 | D-10 ✅ | Team 6 | Raj K | VectorService pgvector: `vector_service.py` — HNSW m=16, per-pipeline table, 768-dim, org-scoped | `55a9adc` |
 | #16 | D-11 | Team 6 | Raj K | Chunking adapters: `app/rag/chunking/` — SemanticChunker (512t), HierarchicalChunker (512t parent/128t child), EmbeddedChunk schema | `b5a3dc1` |
-| #15 | E-6 | Team 9 | Saurabh Kumar | Realtime Charts: `RealtimeCharts.tsx`, `DashboardView.tsx`, `Card.tsx`, `lib/charts.ts` — Recharts | `013f5df` |
+| #15 | E-6 ✅ | Team 9 | Saurabh Kumar | Realtime Charts: `RealtimeCharts.tsx`, `DashboardView.tsx`, `Card.tsx`, `lib/charts.ts` — Recharts | `013f5df` |
 | #13 | D-24 | Team 10 | Mahesh Kumar | ECS Fargate task definitions + Blue/Green CodeDeploy + CloudWatch rollback alarms | `71d7ee8` |
 | #13 | D-26 | Team 1 | Ashish Singh | IAM policies: ECR pull + Secrets Manager + CloudWatch Logs attached to ECS task execution role | `71d7ee8` |
 | #13 | D-27 | Team 1 | Ashish Singh | ALB security group with explicit ingress ports 80/443 | `71d7ee8` |
@@ -437,11 +437,11 @@ Three parallel agents read 281 files across all project directories: `autorag-se
 | PR | Task | Team | Lead | What it delivers | Merge commit |
 |----|------|------|------|-----------------|--------------|
 | #8 | D-7 | Team 4 | Vanishree | LangGraph workflow graph `build_autorag_graph()` — 9 nodes, conditional edges | `d7xxxxx` |
-| #9 | D-8 | Team 4 | Vanishree | PostgresSaver checkpointing wired into workflow | `d8xxxxx` |
-| #11 | E-1 | Team 4 | Rajnish Maurya | Diagnoser Agent — 5 failure types (F-01 to F-05), root cause classification | PR #11 |
-| #12 | E-2 | Team 4 | Rajnish Maurya | Improver Agent — variant_config generation, CostGuardrail + TokenGuardrail | PR #12 |
-| — | D-9 | Team 4 | Vanishree | Retry routing (`_route_after_observer`, max 3 retries → END) | bundled |
-| — | E-5 | Team 9 | Saurabh Kumar | Configurator Wizard (6-step UI) | PR #8 |
+| #9 | D-8 ✅ | Team 4 | Vanishree | PostgresSaver checkpointing wired into workflow | `d8xxxxx` |
+| #11 | E-1 ✅ | Team 4 | Rajnish Maurya | Diagnoser Agent — 5 failure types (F-01 to F-05), root cause classification | PR #11 |
+| #12 | E-2 ✅ | Team 4 | Rajnish Maurya | Improver Agent — variant_config generation, CostGuardrail + TokenGuardrail | PR #12 |
+| — | D-9 ✅ | Team 4 | Vanishree | Retry routing (`_route_after_observer`, max 3 retries → END) | bundled |
+| — | E-5 ✅ | Team 9 | Saurabh Kumar | Configurator Wizard (6-step UI) | PR #8 |
 
 ---
 

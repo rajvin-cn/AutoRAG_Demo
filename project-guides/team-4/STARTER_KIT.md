@@ -38,7 +38,7 @@
 | **D-8** | PostgreSQL checkpointing | Sprint 2 | ✅ DONE — merged PR #9 (23-Jun-2026) |
 | **D-9** | Retry routing edges | Sprint 2 | ✅ DONE — merged PR #9 (23-Jun-2026) |
 
-> **All 3 Team 4 core tasks are DONE. E-1 (Diagnoser) and E-2 (Improver) also DONE. Next: support E-7 (Query Rewriter) and E-8 (Compressor) teams.**
+> **All 3 Team 4 core tasks are DONE. E-1 ✅ (Diagnoser) and E-2 ✅ (Improver) also DONE. Next: support E-7 (Query Rewriter) and E-8 (Compressor) teams.**
 
 ---
 
@@ -536,11 +536,11 @@ uv run pytest tests/test_graph_init.py -v   # all 7 must pass
 
 ---
 
-# 5. D-8 Step-by-Step
+# 5. D-8 ✅ Step-by-Step
 
 **Branch:** `feature/D-8-graph-checkpointing`
 
-> Only start D-8 after D-7 is **merged** into `development`.
+> Only start D-8 ✅ after D-7 is **merged** into `development`.
 
 ```bash
 git checkout development
@@ -614,7 +614,7 @@ config = {
 }
 ```
 
-## D-8 acceptance criteria
+## D-8 ✅ acceptance criteria
 
 ```
 ✓ AsyncPostgresSaver wired in build_autorag_graph()
@@ -626,11 +626,11 @@ config = {
 
 ---
 
-# 6. D-9 Step-by-Step
+# 6. D-9 ✅ Step-by-Step
 
 **Branch:** `feature/D-9-retry-routing`
 
-> Only start D-9 after D-8 is **merged** into `development`.
+> Only start D-9 ✅ after D-8 ✅ is **merged** into `development`.
 
 ```bash
 git checkout development
@@ -640,13 +640,13 @@ git checkout -b feature/D-9-retry-routing
 
 ## What to verify
 
-The routing functions were written in D-7. D-9 work is:
+The routing functions were written in D-7. D-9 ✅ work is:
 
 1. Confirm `_route_after_evaluator` handles all 6 branches (see Step 4.3 above)
 2. Confirm `_route_after_observer` ends at `retry_count >= max_retries`
 3. Write 4 additional integration tests for the full retry loop
 
-## Additional D-9 tests to add to `tests/test_graph_init.py`
+## Additional D-9 ✅ tests to add to `tests/test_graph_init.py`
 
 ```python
 def test_route_after_evaluator_hitl_path() -> None:
@@ -687,7 +687,7 @@ def test_route_after_observer_continues_under_max() -> None:
     assert _route_after_observer(state) == "diagnoser"
 ```
 
-## D-9 acceptance criteria
+## D-9 ✅ acceptance criteria
 
 ```
 ✓ _route_after_evaluator() correct for all 6 branches
@@ -746,7 +746,7 @@ git push origin feature/D-7-langgraph-runtime
 # Step 6 — PR description must include:
 #   - Summary: new fields added, routing fixed, hitl node added
 #   - How to test: cd autorag-server && uv run pytest tests/test_graph_init.py -v
-#   - What it unblocks: D-8, D-9, and all 7 agent teams
+#   - What it unblocks: D-8 ✅, D-9 ✅, and all 7 agent teams
 
 # Step 7 — Add Mahesh Kumar as reviewer
 
@@ -779,7 +779,7 @@ uv run mypy app
 
 # 2. Tests
 uv run pytest tests/test_graph_init.py -v
-# Expected: 7 passed (D-7), or 11 passed (D-9). Zero failures, zero errors.
+# Expected: 7 passed (D-7), or 11 passed (D-9 ✅). Zero failures, zero errors.
 
 # 3. Import check — graph must compile
 uv run python -c "from app.core.workflow import build_autorag_graph; print('Graph OK')"
@@ -796,7 +796,7 @@ uv run python -c "from app.core.workflow import build_autorag_graph; print('Grap
 [ ] No .env in diff       → git diff --name-only | grep "\.env"  must return nothing
 [ ] No hardcoded keys     → grep -r "AIza" app/   must return nothing
 [ ] Branch is current     → git fetch && git rebase origin/development
-[ ] PR title has task ID  → starts with feat(D-7): or feat(D-8): or feat(D-9):
+[ ] PR title has task ID  → starts with feat(D-7): or feat(D-8 ✅): or feat(D-9 ✅):
 [ ] Base branch shown as  → "development" in GitHub PR form (not main)
 [ ] Mahesh added as reviewer
 [ ] TASK_TRACKER.md D-7 status updated to DONE after merge (Vanishree does this)

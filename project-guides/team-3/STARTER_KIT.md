@@ -60,7 +60,7 @@ E-17  ⏳ TokenGuardrail wiring — call TokenGuardrail.check() in Compressor no
 ### Your Current Goal
 
 ```
-E-2 is DONE (PR #12 merged 23-Jun-2026). D-7 is also DONE.
+E-2 ✅ is DONE (PR #12 merged 23-Jun-2026). D-7 is also DONE.
 
 Build in order:
   E-7  Query Rewriter Agent (start here — D-7 unblocked)
@@ -87,11 +87,11 @@ autorag-server/
 ├── app/
 │   ├── graph/nodes/
 │   │   ├── query_rewriter.py   ⭐ (E-7)
-│   │   └── improver.py         ⭐ (E-2)
+│   │   └── improver.py         ⭐ (E-2 ✅)
 │   ├── services/
 │   │   ├── llm_service.py      ⭐ (cost lives here — read only)
-│   │   ├── cost_guardrail.py   ⭐ (E-2 must call this)
-│   │   └── token_guardrail.py  ⭐ (E-2 must call this)
+│   │   ├── cost_guardrail.py   ⭐ (E-2 ✅ must call this)
+│   │   └── token_guardrail.py  ⭐ (E-2 ✅ must call this)
 │   └── core/
 │       └── state.py            ⭐ (GraphState — read only)
 └── tests/
@@ -108,7 +108,7 @@ autorag-server/
 ```
 Agent 2 — Query Rewriter (E-7)
 MLflow Telemetry (E-3)
-Agent 8 — Improver (E-2)
+Agent 8 — Improver (E-2 ✅)
 Notification integrations (SendGrid + WhatsApp)
 ```
 
@@ -229,7 +229,7 @@ mlflow.log_metrics({
 
 ---
 
-## E-2 — Improver Agent
+## E-2 ✅ — Improver Agent
 
 ### Branch
 
@@ -279,9 +279,9 @@ Ingestion (retry loop back to start)
 
 | Dependency | Team | Sprint | Status |
 |---|---|---|---|
-| D-7 GraphState | Team 4 | Sprint 1 | E-7 + E-2 read state |
-| D-15 Unified Score | Team 2 | Sprint 3 | E-2 triggers when score < 0.85 |
-| D-13 Hybrid Search | Team 6 | Sprint 3 | Full pipeline before Query Rewriter test |
+| D-7 GraphState | Team 4 | Sprint 1 | E-7 + E-2 ✅ read state |
+| D-15 Unified Score | Team 2 | Sprint 3 | E-2 ✅ triggers when score < 0.85 |
+| D-13 ✅ Hybrid Search | Team 6 | Sprint 3 | Full pipeline before Query Rewriter test |
 
 [↑ Back to top](#-table-of-contents)
 
@@ -297,7 +297,7 @@ Ingestion (retry loop back to start)
    User Query                       Retry Loop
         │                                 │
    Query Rewriter ⭐              Improver ⭐
-   (Team 3 E-7)                  (Team 3 E-2)
+   (Team 3 E-7)                  (Team 3 E-2 ✅)
         │                                 │
    Rewritten Query              Variant Config
         │                                 │
@@ -425,7 +425,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ✓ Rule 86 followed (cost fields in execution_trace)
 ✓ GraphState not modified outside owned fields
 ✓ PII masked before every LLM call
-✓ CostGuardrail + TokenGuardrail called in E-2
+✓ CostGuardrail + TokenGuardrail called in E-2 ✅
 ✓ PR merged into development
 ✓ TASK_TRACKER.md updated to DONE
 ```
@@ -440,7 +440,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 ❌ Computing cost inside agent node (cost_usd = prompt_tokens * rate)
 ❌ Using trace_id instead of x_trace_id
 ❌ Skipping mask_pii() before LLM call
-❌ Forgetting to call CostGuardrail in E-2
+❌ Forgetting to call CostGuardrail in E-2 ✅
 ❌ Hardcoding MLFLOW_TRACKING_URI or budget values
 ❌ PR to main branch
 ```
@@ -602,7 +602,7 @@ Closes E-3 — feature/E-3-mlflow-telemetry
 
 ---
 
-## E-2 — Improver Agent
+## E-2 ✅ — Improver Agent
 
 ### Step 1 — Create branch
 
@@ -617,7 +617,7 @@ git checkout -b feature/E-2-improver-agent
 git add autorag-server/app/graph/nodes/improver.py \
         autorag-server/tests/
 
-git commit -m "feat(agent): E-2 Improver agent with cost+token guardrails
+git commit -m "feat(agent): E-2 ✅ Improver agent with cost+token guardrails
 
 - improver_node reads failure_type from GraphState (Diagnoser output)
 - TokenGuardrail.check() called before expanding context/chunk size
@@ -633,7 +633,7 @@ git commit -m "feat(agent): E-2 Improver agent with cost+token guardrails
 git push origin feature/E-2-improver-agent
 ```
 
-**Title**: `feat(agent): E-2 Improver agent with cost+token guardrails`
+**Title**: `feat(agent): E-2 ✅ Improver agent with cost+token guardrails`
 
 **Body**:
 ```
@@ -644,7 +644,7 @@ git push origin feature/E-2-improver-agent
 - Budget from env vars
 
 ## Task
-Closes E-2 — feature/E-2-improver-agent
+Closes E-2 ✅ — feature/E-2-improver-agent
 
 ## Testing
 - [ ] CostGuardrail.check() called — verified in test
@@ -656,7 +656,7 @@ Closes E-2 — feature/E-2-improver-agent
 ## Checklist
 - [ ] Branch → development
 - [ ] No secrets in diff
-- [ ] TASK_TRACKER.md E-2 → DONE
+- [ ] TASK_TRACKER.md E-2 ✅ → DONE
 - [ ] Teams 2, 4 notified: improver loop wired
 ```
 
@@ -796,7 +796,7 @@ git push origin development
 - [ ] TASK_TRACKER.md E-3 → DONE
 ```
 
-### E-2 — Improver Agent
+### E-2 ✅ — Improver Agent
 
 ```
 - [ ] improver_node in app/graph/nodes/improver.py
@@ -814,7 +814,7 @@ git push origin development
 - [ ] uv run mypy app — no issues
 - [ ] Branch → development
 - [ ] No secrets in diff
-- [ ] TASK_TRACKER.md E-2 → DONE
+- [ ] TASK_TRACKER.md E-2 ✅ → DONE
 - [ ] Teams 2, 4 notified: improver loop ready
 ```
 

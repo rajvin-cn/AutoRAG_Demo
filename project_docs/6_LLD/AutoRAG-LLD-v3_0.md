@@ -915,7 +915,7 @@ autorag-server/
 
 ### autorag-client/ — Frontend Module Structure
 
-Next.js 15 App Router structure for all Sprint 4 tasks (E-4, E-5, E-6, E-9 → E-14). Team 9 owns this entire package.
+Next.js 15 App Router structure for all Sprint 4 tasks (E-4, E-5 ✅, E-6 ✅, E-9 ✅ → E-14). Team 9 owns this entire package.
 
 ```
 autorag-client/
@@ -923,13 +923,13 @@ autorag-client/
 │   ├── layout.tsx                      Root layout (Tailwind, dark mode, providers)
 │   ├── (auth)/                         Auth routes — no sidebar layout
 │   │   ├── layout.tsx
-│   │   ├── login/page.tsx              E-9
-│   │   ├── signup/page.tsx             E-9
-│   │   └── forgot-password/page.tsx    E-9
+│   │   ├── login/page.tsx              E-9 ✅
+│   │   ├── signup/page.tsx             E-9 ✅
+│   │   └── forgot-password/page.tsx    E-9 ✅
 │   ├── dashboard/
 │   │   ├── page.tsx                    E-4 (KPI cards + pipeline list + HITL queue)
-│   │   └── [id]/page.tsx               E-6 (real-time 9-agent node map)
-│   ├── configurator/page.tsx           E-5 (6-step wizard)
+│   │   └── [id]/page.tsx               E-6 ✅ (real-time 9-agent node map)
+│   ├── configurator/page.tsx           E-5 ✅ (6-step wizard)
 │   ├── retrieve/page.tsx               E-10 (query → rewrite → chunks → scores)
 │   ├── evaluation/page.tsx             E-11 (Unified Score gauge + RAGAS + hallucination)
 │   ├── deploy/page.tsx                 E-12 (Blue/Green traffic + Promote/Rollback)

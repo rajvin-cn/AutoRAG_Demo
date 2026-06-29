@@ -48,7 +48,7 @@ Phase C  ✅ Complete
 Phase D  ⏳ Sprint 1 — Team 7 ACTIVE — BOTH tasks unblocked
   D-5   ⏳ Document Parser (shared with Team 5) — START NOW
         Branch: feature/D-5-document-parser
-        ✅ D-12 (Gemini Embeddings) DONE — D-5 ✅ DONE, D-6 ✅ DONE (PR #29 merged)
+        ✅ D-12 ✅ (Gemini Embeddings) DONE — D-5 ✅ DONE, D-6 ✅ DONE (PR #29 merged)
   D-6   ✅ PII Masking Functions — DONE (PR #29 merged)
         Branch: feature/D-6-pii-masking
         ✅ Teams 5, 6, 8 unblocked
@@ -118,8 +118,8 @@ mask_pii() function (called by ALL teams)
 ```
 ❌ Supabase Storage upload (Team 5 D-5)
 ❌ Chunking strategies (Teams 6, 8)
-❌ Embeddings (Team 5 D-12)
-❌ Vector search (Team 6 D-10)
+❌ Embeddings (Team 5 D-12 ✅)
+❌ Vector search (Team 6 D-10 ✅)
 ❌ LangGraph graph wiring (Team 4)
 ```
 
@@ -267,8 +267,8 @@ def mask_pii(text: str) -> str:
 ### Teams Waiting on You
 
 ```
-Team 5   D-12 Embeddings  ← calls mask_pii() Before embed
-Team 6   D-13 Search      ← calls mask_pii() Before query
+Team 5   D-12 ✅ Embeddings  ← calls mask_pii() Before embed
+Team 6   D-13 ✅ Search      ← calls mask_pii() Before query
 Team 8   D-11 Chunking    ← calls mask_pii() Before upsert
 ALL      Every agent node ← mask_pii() is a platform contract
 ```
@@ -296,9 +296,9 @@ StorageService.upload()        ← Team 5 D-5
       ↓
 ChunkingStrategy.chunk()       ← Teams 6, 8
       ↓
-EmbeddingService.embed_batch() ← Team 5 D-12
+EmbeddingService.embed_batch() ← Team 5 D-12 ✅
       ↓
-VectorService.upsert_chunks()  ← Team 6 D-10
+VectorService.upsert_chunks()  ← Team 6 D-10 ✅
 ```
 
 [↑ Back to top](#-table-of-contents)

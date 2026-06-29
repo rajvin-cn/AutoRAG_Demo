@@ -12,7 +12,7 @@ Status: ready-for-dev
 | **Sprint** | Sprint 4 (Phase E — Integration & Testing) |
 | **Branch** | `feature/E-4-nextjs-dashboard` (merge → `development` only) |
 | **Depends on** | D-1 (FastAPI shell — `/pipelines` endpoint), D-15 (Unified Score) |
-| **Blocks** | E-6 (real-time charts), E-10/E-11/E-12/E-13/E-14 (all dashboard sub-pages share this shell) |
+| **Blocks** | E-6 ✅ (real-time charts), E-10/E-11/E-12/E-13/E-14 (all dashboard sub-pages share this shell) |
 
 ## Story
 

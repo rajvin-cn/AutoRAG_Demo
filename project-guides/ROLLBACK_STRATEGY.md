@@ -27,20 +27,20 @@ git push origin development
 
 | Date | Task | PR | Team | Merge Commit | Rollback Command |
 |------|------|----|------|-------------|-----------------|
-| 26-Jun-2026 | D-12 (Gemini Embeddings) | #22 | Team 5 | `58dfdc0` | `git revert 58dfdc0 --no-edit` |
+| 26-Jun-2026 | D-12 ✅ (Gemini Embeddings) | #22 | Team 5 | `58dfdc0` | `git revert 58dfdc0 --no-edit` |
 | 26-Jun-2026 | D-16 (RAGAS Metrics) | #21→cherry | Team 2 | `d615113` | `git revert d615113 --no-edit` |
-| 26-Jun-2026 | D-13 (Hybrid Search) | #18 | Team 6 | `68ad367` | `git revert 68ad367 --no-edit` |
-| 26-Jun-2026 | D-10 (VectorService) | #17 | Team 6 | `55a9adc` | `git revert 55a9adc --no-edit` |
+| 26-Jun-2026 | D-13 ✅ (Hybrid Search) | #18 | Team 6 | `68ad367` | `git revert 68ad367 --no-edit` |
+| 26-Jun-2026 | D-10 ✅ (VectorService) | #17 | Team 6 | `55a9adc` | `git revert 55a9adc --no-edit` |
 | 26-Jun-2026 | D-11 (Chunking Adapters) | #16 | Team 6 | `b5a3dc1` | `git revert b5a3dc1 --no-edit` |
-| 26-Jun-2026 | E-6 (Realtime Charts) | #15 | Team 9 | `013f5df` | `git revert 013f5df --no-edit` |
+| 26-Jun-2026 | E-6 ✅ (Realtime Charts) | #15 | Team 9 | `013f5df` | `git revert 013f5df --no-edit` |
 | 26-Jun-2026 | D-24/26/27/28 (Infra) | #13 | Team 1+10 | `71d7ee8` | `git revert 71d7ee8 --no-edit` |
 | 23-Jun-2026 | D-7 (LangGraph graph) | #8 | Team 4 | see git log | `git revert <sha> --no-edit` |
-| 23-Jun-2026 | D-8 (Checkpointing) | #9 | Team 4 | see git log | `git revert <sha> --no-edit` |
-| 23-Jun-2026 | E-1 (Diagnoser Agent) | #11 | Team 4 | see git log | `git revert <sha> --no-edit` |
-| 23-Jun-2026 | E-2 (Improver Agent) | #12 | Team 4 | see git log | `git revert <sha> --no-edit` |
-| 23-Jun-2026 | E-5 (Configurator Wizard) | #8 | Team 9 | see git log | `git revert <sha> --no-edit` |
+| 23-Jun-2026 | D-8 ✅ (Checkpointing) | #9 | Team 4 | see git log | `git revert <sha> --no-edit` |
+| 23-Jun-2026 | E-1 ✅ (Diagnoser Agent) | #11 | Team 4 | see git log | `git revert <sha> --no-edit` |
+| 23-Jun-2026 | E-2 ✅ (Improver Agent) | #12 | Team 4 | see git log | `git revert <sha> --no-edit` |
+| 23-Jun-2026 | E-5 ✅ (Configurator Wizard) | #8 | Team 9 | see git log | `git revert <sha> --no-edit` |
 
-> For 23-Jun-2026 SHAs: `git log --oneline development | grep -E "D-7|D-8|E-1|E-2|E-5"`
+> For 23-Jun-2026 SHAs: `git log --oneline development | grep -E "D-7|D-8 ✅|E-1 ✅|E-2 ✅|E-5"`
 
 ---
 
@@ -71,7 +71,7 @@ git revert d615113 --no-edit
 git push origin development
 
 # D-15 was closed without merge (superseded by D-16) — nothing to revert
-# If D-17 causes issues in future:
+# If D-17 ✅ causes issues in future:
 # git revert <D-17 sha> --no-edit
 ```
 
@@ -80,10 +80,10 @@ git push origin development
 **Files owned:** `autorag-server/app/core/workflow.py`, `autorag-server/app/core/state.py`, `autorag-server/app/graph/nodes/`
 
 ```bash
-# Find the merge SHAs for D-7, D-8, D-9, E-1, E-2
+# Find the merge SHAs for D-7, D-8 ✅, D-9 ✅, E-1 ✅, E-2 ✅
 git log --oneline development | head -30
 
-# Rollback E-2 (Improver) without touching E-1 (Diagnoser):
+# Rollback E-2 ✅ (Improver) without touching E-1 ✅ (Diagnoser):
 git revert <E-2 sha> --no-edit
 
 # Rollback entire LangGraph stack (careful — removes all orchestration):
@@ -100,7 +100,7 @@ git push origin development
 **Files owned:** `autorag-server/app/services/embedding_service.py`, `autorag-server/app/services/ingestion_service.py`
 
 ```bash
-# Rollback D-12 (Gemini Embedding 2 batch service)
+# Rollback D-12 ✅ (Gemini Embedding 2 batch service)
 git revert 58dfdc0 --no-edit
 git push origin development
 ```
@@ -111,12 +111,12 @@ git push origin development
 
 ```bash
 # Rollback all three (they depend on each other — revert in reverse order):
-git revert 68ad367 --no-edit  # D-13 hybrid search (revert first — depends on D-10, D-11)
+git revert 68ad367 --no-edit  # D-13 ✅ hybrid search (revert first — depends on D-10 ✅, D-11)
 git revert b5a3dc1 --no-edit  # D-11 chunking adapters
-git revert 55a9adc --no-edit  # D-10 vector service (revert last)
+git revert 55a9adc --no-edit  # D-10 ✅ vector service (revert last)
 git push origin development
 
-# Rollback only D-13 (keep D-10 and D-11):
+# Rollback only D-13 ✅ (keep D-10 ✅ and D-11):
 git revert 68ad367 --no-edit
 git push origin development
 ```
@@ -126,11 +126,11 @@ git push origin development
 **Files owned:** `autorag-client/components/`, `autorag-client/features/`, `autorag-client/app/`
 
 ```bash
-# Rollback E-6 (Realtime Charts)
+# Rollback E-6 ✅ (Realtime Charts)
 git revert 013f5df --no-edit
 git push origin development
 
-# Rollback E-5 (Configurator Wizard — 23-Jun):
+# Rollback E-5 ✅ (Configurator Wizard — 23-Jun):
 git revert <E-5 sha> --no-edit
 git push origin development
 ```

@@ -6,13 +6,13 @@ Status: done
 
 | Field | Value |
 |-------|-------|
-| **Task ID** | E-6 |
+| **Task ID** | E-6 ✅ |
 | **Team** | Team 9 (Frontend — Next.js Dashboard + UI) |
 | **Owner** | Saurabh Kumar (lead), Manju Yadav |
 | **Sprint** | Sprint 4 (Phase E — Integration & Testing) |
 | **Branch** | `feature/E-6-realtime-charts` (merge → `development` only) |
 | **Depends on** | E-4 (hard — AppShell, api-client, design-system foundation, types); D-15 (soft — Unified Score data for charts) |
-| **Blocks** | F-7 (E2E smoke test covers `/dashboard/[id]`); F-5 (security hardening depends on E-6 landing) |
+| **Blocks** | F-7 (E2E smoke test covers `/dashboard/[id]`); F-5 (security hardening depends on E-6 ✅ landing) |
 
 ## Story
 
@@ -22,16 +22,16 @@ so that **I can monitor pipeline health and catch failures while the autonomous 
 
 ## Scope Boundary (READ FIRST — prevents scope creep)
 
-> ⚠️ The authoritative scope is **UI/UX Design System SOT §8 (Page — Pipeline Progress E-6)**. Build ONLY what is listed under "In Scope". The `/dashboard/[id]` route is a **read-only monitoring view** — it calls `GET` endpoints only; it does not trigger agent runs or control deployments.
+> ⚠️ The authoritative scope is **UI/UX Design System SOT §8 (Page — Pipeline Progress E-6 ✅)**. Build ONLY what is listed under "In Scope". The `/dashboard/[id]` route is a **read-only monitoring view** — it calls `GET` endpoints only; it does not trigger agent runs or control deployments.
 
-**In Scope (E-6):**
+**In Scope (E-6 ✅):**
 1. `app/dashboard/[id]/page.tsx` — server component dynamic route for pipeline detail.
 2. `components/charts/AgentNodeMap.tsx` — CSS flexbox DAG of all 9 LangGraph agent nodes with status colours from SOT §8.
 3. `components/charts/ExecutionTimeline.tsx` — horizontal Gantt-style bar chart showing per-agent elapsed time.
 4. `components/charts/UnifiedScoreChart.tsx` — Recharts `LineChart` plotting Unified Score over historical evaluation runs.
 5. `components/charts/CostLatencyTrend.tsx` — Recharts `ComposedChart` with dual Y-axes: `cost_per_query_usd` (bar) + `latency_p95_ms` (line).
 6. `hooks/useJobPolling.ts` — custom hook that polls `GET /api/v1/jobs/{job_id}` every 3 seconds and auto-stops on terminal status.
-7. **Finish `components/agent/agent-status.tsx`** — the existing stub throws `new Error("Not implemented")`; E-6 replaces it with the real implementation wired to `useJobPolling`.
+7. **Finish `components/agent/agent-status.tsx`** — the existing stub throws `new Error("Not implemented")`; E-6 ✅ replaces it with the real implementation wired to `useJobPolling`.
 8. **API client additions** in `services/api-client.ts`: `getObserve(pipelineId?, days?)` and `listExperiments(pipelineId?)`.
 9. **Type additions** in `types/index.ts`: `AgentName`, `AgentNodeStatus`, `AgentExecutionState`, `ObserveMetrics`, `DailyMetric`, `ExperimentRun`.
 10. **PipelineTable link** — add `<Link href="/dashboard/{p.id}">` wrapper to the pipeline name cell in `components/dashboard/PipelineTable.tsx` (line 151, currently a plain `<td>` with no navigation).
@@ -148,13 +148,13 @@ Derived from UI/UX Design System SOT §8 + §16 (Definition of Done) + frozen `A
 
 E-4 (currently merged on `development`) landed the entire frontend foundation. **Reuse it; do not recreate it:**
 
-| Asset from E-4 | Reuse for E-6 |
+| Asset from E-4 | Reuse for E-6 ✅ |
 |----------------|---------------|
 | `tailwind.config.ts`, `app/globals.css` (tokens + `prefers-reduced-motion`) | Use tokens (`bg-bg-card`, `text-accent-light`, `border-line`, etc.). Do NOT add a second Tailwind config. |
 | `app/layout.tsx` (Inter + JetBrains Mono via `next/font`) | Already global. |
 | `components/layout/AppShell.tsx` | Wrap the `[id]` page in it. |
 | `services/api-client.ts` (`apiFetch` envelope unwrap + `X-Trace-ID`) | Extend with `getObserve` + `listExperiments`; reuse `pollJob` as the polling target. |
-| `types/index.ts` (`JobStatusResponse`, `PipelineDetail`, `ExperimentRun`… base types) | Extend with E-6 types; never duplicate. |
+| `types/index.ts` (`JobStatusResponse`, `PipelineDetail`, `ExperimentRun`… base types) | Extend with E-6 ✅ types; never duplicate. |
 | `eslint.config.mjs` (flat config), `vitest.config.ts`, `vitest.setup.ts` | Test toolchain ready — just add specs. |
 | `lib/score.ts`, `lib/format.ts` | Use `scoreColorClasses()` for score display in charts. |
 
@@ -184,7 +184,7 @@ The `[id]` segment is `pipeline_id` (from the pipeline table row link added in T
 
 ### 🚨 Critical Gap #4 — Per-agent states in `GET /jobs/{job_id}`
 
-`GET /jobs/{job_id}` returns `result: Record<string, unknown> | null` (opaque per frozen spec). For E-6, we need per-agent execution state. **Assumed convention (confirm with Team 4 — D-8 PostgreSQL checkpointing owners):**
+`GET /jobs/{job_id}` returns `result: Record<string, unknown> | null` (opaque per frozen spec). For E-6 ✅, we need per-agent execution state. **Assumed convention (confirm with Team 4 — D-8 ✅ PostgreSQL checkpointing owners):**
 
 ```json
 {
@@ -222,14 +222,14 @@ If the backend returns a different shape, the `CostLatencyTrend` component's `da
 
 ### 🚨 Critical Gap #6 — PipelineTable cross-task touch
 
-`components/dashboard/PipelineTable.tsx` line 151 renders a plain `<tr>` with no navigation. E-6 **must add the `<Link>` wrapper** to enable drill-down navigation. This is a minimal one-line change to an E-4 file. Coordinate with the E-4 PR reviewer; add a note in the PR description explaining the dependency.
+`components/dashboard/PipelineTable.tsx` line 151 renders a plain `<tr>` with no navigation. E-6 ✅ **must add the `<Link>` wrapper** to enable drill-down navigation. This is a minimal one-line change to an E-4 file. Coordinate with the E-4 PR reviewer; add a note in the PR description explaining the dependency.
 
 ### Open Questions (resolve before PR merge; record answers in Completion Notes)
 
 1. **`latest_run.id` as job handle** — does `GET /jobs/{latest_run.id}` work, or is there a separate `active_job_id` field? Confirm with Team 10 / D-1.
-2. **`result.agent_states` convention** — confirm shape with Team 4 (D-8 PostgreSQL checkpointing owners). Until confirmed, render "Awaiting agent data…" in AgentNodeMap if `agent_states` is absent.
+2. **`result.agent_states` convention** — confirm shape with Team 4 (D-8 ✅ PostgreSQL checkpointing owners). Until confirmed, render "Awaiting agent data…" in AgentNodeMap if `agent_states` is absent.
 3. **`daily_metrics` shape** — confirm with Team 10 (D-1). Until confirmed, `CostLatencyTrend` renders "No trend data available" empty state if `daily_metrics` is empty or malformed.
-4. **`listExperiments` return shape** — `GET /experiments` returns `data.experiments: [{ id, unified_score, faithfulness_score, started_at, finished_at }]`. Confirm that `pipeline_id` filter works (i.e., `?pipeline_id=…` is supported on the backend) before E-6 merges.
+4. **`listExperiments` return shape** — `GET /experiments` returns `data.experiments: [{ id, unified_score, faithfulness_score, started_at, finished_at }]`. Confirm that `pipeline_id` filter works (i.e., `?pipeline_id=…` is supported on the backend) before E-6 ✅ merges.
 
 ### Architecture & rule compliance (the dev MUST follow)
 
@@ -245,7 +245,7 @@ If the backend returns a different shape, the `CostLatencyTrend` component's `da
 - Path alias `@/*` → `autorag-client` root. All imports use `@/` aliases.
 - `next.config.ts` uses `output: "standalone"` — do not change.
 - The sidebar (`lib/nav.ts`) already links to `/dashboard` — the `[id]` sub-route does not need a separate nav entry; it is reachable via table row clicks only.
-- Hooks live in `autorag-client/hooks/` — this directory does not yet exist; E-6 creates it.
+- Hooks live in `autorag-client/hooks/` — this directory does not yet exist; E-6 ✅ creates it.
 
 ### Testing Standards
 
@@ -262,7 +262,7 @@ If the backend returns a different shape, the `CostLatencyTrend` component's `da
 - [Source: autorag-client/components/dashboard/PipelineTable.tsx:151] — row link gap (plain `<tr>`, no `<Link>`)
 - [Source: .claude/E-5-configurator-wizard.md] — predecessor story: format reference + E-4 foundation patterns
 - [Source: .claude/MEMORY.md §2] — frozen agent names (9 agents, exact casing)
-- [Source: .claude/TASK_TRACKER.md] — E-6 row, dep E-4, blocks F-7
+- [Source: .claude/TASK_TRACKER.md] — E-6 ✅ row, dep E-4, blocks F-7
 
 ### Git Intelligence (recent Team 9 work to build on)
 
@@ -283,7 +283,7 @@ _TBD by dev-story_
 
 ### File List
 
-**New files (E-6 creates):**
+**New files (E-6 ✅ creates):**
 ```
 autorag-client/app/dashboard/[id]/page.tsx
 autorag-client/components/charts/AgentNodeMap.tsx
@@ -297,7 +297,7 @@ autorag-client/components/charts/ExecutionTimeline.test.tsx
 autorag-client/tests/e2e/dashboard-progress.spec.ts
 ```
 
-**Modified files (E-6 extends):**
+**Modified files (E-6 ✅ extends):**
 ```
 autorag-client/types/index.ts                          ← add AgentName, AgentNodeStatus, AgentExecutionState, ObserveMetrics, DailyMetric, ExperimentRun
 autorag-client/services/api-client.ts                  ← add getObserve(), listExperiments()

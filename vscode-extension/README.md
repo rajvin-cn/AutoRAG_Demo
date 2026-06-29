@@ -58,7 +58,7 @@ All features call the existing 14 `/api/v1/` endpoints — no new backend routes
 Do not engineer this extension now. The critical path is:
 
 ```
-D-7 LangGraph core → D-13 Hybrid Search → D-15 Unified Score →
+D-7 LangGraph core → D-13 ✅ Hybrid Search → D-15 Unified Score →
 E-series (agents + dashboard) → F-3 Observability → F-8 Production launch →
 F-10 VS Code Extension (BACKLOG)
 ```

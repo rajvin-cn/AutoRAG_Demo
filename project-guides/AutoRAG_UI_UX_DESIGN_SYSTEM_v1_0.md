@@ -2,7 +2,7 @@
 
 **Version**: v1.1 | **Status**: Official SOT | **Updated**: 29-Jun-2026 (IST)
 **Owner**: Team 9 (Saurabh Kumar) | **Reviewed by**: Mahesh Kumar
-**Applies to**: All `autorag-client/` pages (E-4, E-5, E-6, E-9 → E-14)
+**Applies to**: All `autorag-client/` pages (E-4, E-5 ✅, E-6 ✅, E-9 ✅ → E-14)
 
 > This is the **Single Source of Truth** for all frontend UI/UX decisions in AutoRAG Architect.
 > All colors, typography, spacing, animations, component patterns, and DoD checklists defined here override any prior spec.
@@ -16,10 +16,10 @@
 3. [Typography](#3-typography)
 4. [Spacing & Layout](#4-spacing--layout)
 5. [Animation Standards](#5-animation-standards)
-6. [Page — Auth (E-9)](#6-page--auth-e-9)
+6. [Page — Auth (E-9 ✅)](#6-page--auth-e-9)
 7. [Page — Dashboard (E-4)](#7-page--dashboard-e-4)
-8. [Page — Pipeline Progress (E-6)](#8-page--pipeline-progress-e-6)
-9. [Page — Configurator Wizard (E-5)](#9-page--configurator-wizard-e-5)
+8. [Page — Pipeline Progress (E-6 ✅)](#8-page--pipeline-progress-e-6)
+9. [Page — Configurator Wizard (E-5 ✅)](#9-page--configurator-wizard-e-5)
 10. [Page — Retrieval (E-10)](#10-page--retrieval-e-10)
 11. [Page — Evaluation (E-11)](#11-page--evaluation-e-11)
 12. [Page — Deployment (E-12)](#12-page--deployment-e-12)
@@ -66,7 +66,7 @@ If you find a file at the wrong path, move it — the design system is the SOT.
 
 > **PRD confirmation**: Document upload/ingestion is NOT a separate page. It is **Step 1 of the 6-step Configurator Wizard** (`/configurator`).
 
-The full ingestion flow is handled by `components/wizard/Step1_Upload.tsx` (already built in E-5):
+The full ingestion flow is handled by `components/wizard/Step1_Upload.tsx` (already built in E-5 ✅):
 
 ```
 Configurator Wizard (/configurator)
@@ -255,9 +255,9 @@ Every animation and transition in the codebase MUST be wrapped with a `prefers-r
 
 ---
 
-## 6. Page — Auth (E-9)
+## 6. Page — Auth (E-9 ✅)
 
-**Task**: E-9 | **Branch**: `feature/E-9-auth-ui` | **Depends on**: D-1
+**Task**: E-9 ✅ | **Branch**: `feature/E-9-auth-ui` | **Depends on**: D-1
 
 ### Scope
 
@@ -352,9 +352,9 @@ faithfulness < 0.50 → text-red-600 + "HARD BLOCK" label
 
 ---
 
-## 8. Page — Pipeline Progress (E-6)
+## 8. Page — Pipeline Progress (E-6 ✅)
 
-**Task**: E-6 | **Branch**: `feature/E-6-realtime-charts` | **Depends on**: E-4, D-15
+**Task**: E-6 ✅ | **Branch**: `feature/E-6-realtime-charts` | **Depends on**: E-4, D-15
 
 ### Routes
 
@@ -374,12 +374,12 @@ faithfulness < 0.50 → text-red-600 + "HARD BLOCK" label
 
 ### Components
 
-> **Current build (E-6 merged)**: charts are currently in `components/dashboard/RealtimeCharts.tsx`.
+> **Current build (E-6 ✅ merged)**: charts are currently in `components/dashboard/RealtimeCharts.tsx`.
 > The target split below is the correct long-term structure. Refactor into `components/charts/` when E-11 work begins.
 
 ```
 components/dashboard/
-  └── RealtimeCharts.tsx        — CURRENT: unified chart component (merged E-6)
+  └── RealtimeCharts.tsx        — CURRENT: unified chart component (merged E-6 ✅)
 
 components/charts/              — TARGET: split per component (refactor during E-11)
   ├── AgentNodeMap.tsx          — 9-node DAG visualization
@@ -390,9 +390,9 @@ components/charts/              — TARGET: split per component (refactor during
 
 ---
 
-## 9. Page — Configurator Wizard (E-5)
+## 9. Page — Configurator Wizard (E-5 ✅)
 
-**Task**: E-5 | **Branch**: `feature/E-5-configurator-wizard` | **Depends on**: D-1
+**Task**: E-5 ✅ | **Branch**: `feature/E-5-configurator-wizard` | **Depends on**: D-1
 
 ### Route
 
@@ -428,7 +428,7 @@ components/wizard/
 
 ## 10. Page — Retrieval (E-10)
 
-**Task**: E-10 | **Branch**: `feature/E-10-retrieval-ui` | **Depends on**: E-4, D-13
+**Task**: E-10 | **Branch**: `feature/E-10-retrieval-ui` | **Depends on**: E-4, D-13 ✅
 
 ### Route
 
@@ -671,13 +671,13 @@ autorag-client/
 │   ├── layout.tsx                     Root layout (providers, dark mode)
 │   ├── (auth)/                        No sidebar — separate layout
 │   │   ├── layout.tsx
-│   │   ├── login/page.tsx             E-9
-│   │   ├── signup/page.tsx            E-9
-│   │   └── forgot-password/page.tsx   E-9
+│   │   ├── login/page.tsx             E-9 ✅
+│   │   ├── signup/page.tsx            E-9 ✅
+│   │   └── forgot-password/page.tsx   E-9 ✅
 │   ├── dashboard/
 │   │   ├── page.tsx                   E-4
-│   │   └── [id]/page.tsx              E-6 (agent progress)
-│   ├── configurator/page.tsx          E-5
+│   │   └── [id]/page.tsx              E-6 ✅ (agent progress)
+│   ├── configurator/page.tsx          E-5 ✅
 │   ├── retrieve/page.tsx              E-10
 │   ├── evaluation/page.tsx            E-11
 │   ├── deploy/page.tsx                E-12
@@ -696,7 +696,7 @@ autorag-client/
 │   │   ├── Sidebar.tsx
 │   │   ├── Header.tsx
 │   │   └── Navigation.tsx
-│   ├── auth/                          E-9
+│   ├── auth/                          E-9 ✅
 │   │   ├── LoginForm.tsx
 │   │   ├── SignupForm.tsx
 │   │   ├── ForgotPasswordForm.tsx
@@ -706,12 +706,12 @@ autorag-client/
 │   │   ├── PipelineTable.tsx
 │   │   ├── HITLApprovalQueue.tsx
 │   │   └── PipelineStatusBadge.tsx
-│   ├── charts/                        E-6
+│   ├── charts/                        E-6 ✅
 │   │   ├── AgentNodeMap.tsx
 │   │   ├── ExecutionTimeline.tsx
 │   │   ├── UnifiedScoreChart.tsx
 │   │   └── CostLatencyTrend.tsx
-│   ├── wizard/                        E-5
+│   ├── wizard/                        E-5 ✅
 │   │   ├── WizardShell.tsx
 │   │   ├── Step1_Upload.tsx
 │   │   ├── Step2_Chunking.tsx
@@ -793,7 +793,7 @@ A page is **not done** until ALL of the following pass:
 
 ## 17. Backlog (Do Not Implement in Sprint 4)
 
-These items were explicitly excluded from E-9 to E-14 scope. They are registered as backlog for post-launch.
+These items were explicitly excluded from E-9 ✅ to E-14 scope. They are registered as backlog for post-launch.
 
 | Feature | Why Excluded | When |
 |---------|-------------|------|

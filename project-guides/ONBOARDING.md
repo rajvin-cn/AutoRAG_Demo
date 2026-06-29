@@ -206,9 +206,9 @@ flowchart TB
         Lead: Saurabh Kumar
         ──────────────────
         E-4  Dashboard (pipelines + HITL queue)
-        E-5  Configurator Wizard (6-step)
-        E-6  Real-time 9-agent progress charts
-        E-9  Auth UI (Login / Signup / Forgot PW)
+        E-5 ✅  Configurator Wizard (6-step)
+        E-6 ✅  Real-time 9-agent progress charts
+        E-9 ✅  Auth UI (Login / Signup / Forgot PW)
         E-10 Retrieval page (query → chunks)
         E-11 Evaluation page (Score + RAGAS)
         E-12 Deployment page (Blue/Green)
@@ -735,7 +735,7 @@ flowchart TD
 | What AI model do we use? | Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 (failover chain) |
 | What embedding model do we use? | **Gemini Embedding 2** — the only approved one |
 | How do I name a vector search table? | `autorag_{pipeline_id}_{version}` — frozen format, never change it |
-| What's the new task numbering? | Phase-based format (e.g., D-1, E-2, F-3). See [TASK_TRACKER.md](../.claude/TASK_TRACKER.md) for old P-number mapping |
+| What's the new task numbering? | Phase-based format (e.g., D-1, E-2 ✅, F-3). See [TASK_TRACKER.md](../.claude/TASK_TRACKER.md) for old P-number mapping |
 
 ---
 

@@ -156,7 +156,7 @@ User uploads documents
 |------|---------|------|----------------|--------------|
 | 🟣 **Team 10** | Mahesh Kumar, Bhavesh Patel | 2 | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management | D-1 ✅, D-4, D-18, D-20 ✅, D-21 ✅, D-22 ✅, D-23 ✅, D-24 ✅, D-25 ✅, D-29 ✅ |
 | ⬛ **Team 1** | Ashish Singh | 3 | AWS cloud setup — network, containers, security, Redis queue | D-2 ✅, D-26 ✅, D-27 ✅, D-28 ✅, F-1, F-2, F-3, F-4, F-6, F-9, F-11 ✅, F-13 ✅ |
-| 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests | D-15 ✅, D-16 ✅, D-17 |
+| 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests | D-15 ✅, D-16 ✅, D-17 ✅ |
 | 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging + LLM cost tracking | C-9b, E-3, E-7, E-15 ✅, E-16, E-17 (Sprint 4) |
 | 🔵 **Team 4** | Vanishree | 2 | LangGraph flowchart that controls all 9 agents and saves their progress | D-7 ✅, D-8 ✅, D-9 ✅, E-1 ✅, E-2 ✅ |
 | 🔵 **Team 5** | Vishal Prasad | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3, D-5 ✅, D-12 ✅, F-12 ⏸ |
@@ -334,10 +334,10 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 
 | Page | Route | Sprint Task |
 |------|-------|-------------|
-| Login / Signup / Forgot Password | `/(auth)/*` | E-9 |
+| Login / Signup / Forgot Password | `/(auth)/*` | E-9 ✅ |
 | Dashboard (pipelines + HITL queue) | `/dashboard` | E-4 |
-| Configurator Wizard (6-step) | `/configurator` | E-5 |
-| Real-time Agent Progress | `/dashboard/[id]` | E-6 |
+| Configurator Wizard (6-step) | `/configurator` | E-5 ✅ |
+| Real-time Agent Progress | `/dashboard/[id]` | E-6 ✅ |
 | Retrieval Explorer | `/retrieve` | E-10 |
 | Evaluation Dashboard | `/evaluate` | E-11 |
 | Deployment Control (Blue/Green) | `/deploy` | E-12 |

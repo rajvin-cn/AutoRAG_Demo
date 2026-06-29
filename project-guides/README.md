@@ -39,7 +39,7 @@ project-guides/
 | `ONBOARDING.md` | **⭐ START HERE** — Join the team in 30 min. Account setup, repo access, dev environment, first commit, team reading order. |
 | `PROJECT_TREE.md` | Full annotated map of every folder and file in the repository. Essential for navigating the codebase. |
 | `Git_Branching_Strategy_and_Team_Workflow_Guide.md` | Git workflow reference: branch model (`feature → development → staging → main`), PR process, branch naming, commit message format, merge strategy. |
-| `AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md` | Frontend SOT: color palette (`#7C3AED` accent, `#030712` bg), typography (Inter + JetBrains Mono), spacing, animation standards, all 9 page specs (E-4, E-5, E-6, E-9 → E-14), component folder map, Definition of Done. |
+| `AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md` | Frontend SOT: color palette (`#7C3AED` accent, `#030712` bg), typography (Inter + JetBrains Mono), spacing, animation standards, all 9 page specs (E-4, E-5 ✅, E-6 ✅, E-9 ✅ → E-14), component folder map, Definition of Done. |
 | `autorag-task-tracker.html` | Live HTML task board — open in any browser. Shows all 84 tasks across Phase A–F, sprint boards, team assignments, KPI gates, dependency flow. |
 
 ### Team Starter Kits
@@ -49,14 +49,14 @@ Each team has a `STARTER_KIT.md` that includes: ownership scope, sprint tasks wi
 | Folder | Team Focus | Tasks |
 |--------|-----------|-------|
 | `team-1/` | Terraform IaC, ECS Fargate, CI/CD pipelines, Prometheus metrics | D-2 ✅, D-26 ✅, D-27 ✅, D-28 ✅, F-1 to F-4, F-6, F-9, F-11 ✅, F-13 ✅ |
-| `team-2/` | Unified Score, RAGAS metrics, adversarial eval | D-15 ✅, D-16 ✅, D-17 |
+| `team-2/` | Unified Score, RAGAS metrics, adversarial eval | D-15 ✅, D-16 ✅, D-17 ✅ |
 | `team-3/` | Query Rewriter agent, MLflow tracking, LLM cost tracking | E-3, E-7, E-15 ✅, E-16, E-17 |
 | `team-4/` | LangGraph workflow graph, GraphState, checkpoints | D-7 ✅, D-8 ✅, D-9 ✅, E-1 ✅, E-2 ✅ |
 | `team-5/` | Ingestion pipeline, Gemini embeddings, Storage | D-3, D-5, D-12 ✅, F-12 ⏸ |
 | `team-6/` | pgvector client, chunking adapters, hybrid search | D-10 ✅, D-11 ✅, D-13 ✅, D-14, E-8 |
 | `team-7/` | Document parser (PDF/DOCX/TXT), PII masking | D-5, D-6 |
 | `team-8/` | LateChunker, Cohere Rerank v3 + BGE fallback | D-11 ✅, D-14 |
-| `team-9/` | Next.js dashboard, Configurator wizard, auth UI | E-4 ✅, E-5 ✅, E-6 ✅, E-9 to E-14 |
+| `team-9/` | Next.js dashboard, Configurator wizard, auth UI | E-4 ✅, E-5 ✅, E-6 ✅, E-9 ✅ to E-14 |
 | `team-10/` | FastAPI shell, Audit Log API, Deploy Gate, Sprint 1 audit sweep | D-1 ✅, D-4 ✅, D-18, D-20 ✅, D-21 ✅, D-22 ✅, D-23 ✅, D-24 ✅, D-25 ✅, D-29 ✅ |
 
 ---

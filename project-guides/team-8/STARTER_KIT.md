@@ -49,7 +49,7 @@ Phase D  Sprint 2 ✅ → Sprint 3 ACTIVE
         → app/rag/chunking/ — BaseChunker, SemanticChunker, HierarchicalChunker
   D-14  ⏳ Cohere Rerank v3 + BGE fallback — START NOW
         Branch: feature/D-14-cohere-rerank
-        ✅ D-13 Hybrid Search is DONE — D-14 is now unblocked
+        ✅ D-13 ✅ Hybrid Search is DONE — D-14 is now unblocked
 Phase E  ⏳ Future
 Phase F  ⏳ Future
 ```
@@ -63,11 +63,11 @@ Phase F  ⏳ Future
 ### Your Current Goal
 
 ```
-D-11 ✅ is DONE. D-13 Hybrid Search ✅ is DONE. Build now:
+D-11 ✅ is DONE. D-13 ✅ Hybrid Search ✅ is DONE. Build now:
 
 D-14  Cohere Rerank v3 + BGE fallback (unblocked)
       Branch: feature/D-14-cohere-rerank
-      Takes RRF top-10 from D-13, returns reranked top-5
+      Takes RRF top-10 from D-13 ✅, returns reranked top-5
       Fallback: BGE-Reranker if Cohere unavailable
 ```
 
@@ -116,8 +116,8 @@ Compressor node integration
 ❌ SemanticChunker (Team 6 D-11)
 ❌ HierarchicalChunker (Team 6 D-11)
 ❌ BaseChunker ABC (Team 6 D-11)
-❌ Dense / BM25 / RRF search (Team 6 D-13)
-❌ Gemini Embeddings (Team 5 D-12)
+❌ Dense / BM25 / RRF search (Team 6 D-13 ✅)
+❌ Gemini Embeddings (Team 5 D-12 ✅)
 ❌ PII masking (Team 7 D-6)
 ```
 
@@ -201,9 +201,9 @@ Add cross-encoder reranking as Stage 4 of the 4-stage retrieval stack. Cohere Re
 ### 4-Stage Retrieval (Full Stack)
 
 ```
-Stage 1: Dense search  (Team 6 D-13)
-Stage 2: BM25 search   (Team 6 D-13)
-Stage 3: RRF fusion    (Team 6 D-13)
+Stage 1: Dense search  (Team 6 D-13 ✅)
+Stage 2: BM25 search   (Team 6 D-13 ✅)
+Stage 3: RRF fusion    (Team 6 D-13 ✅)
 Stage 4: Reranker      ← Team 8 D-14 (YOU ARE HERE)
               ↓
       retrieved_chunks → GraphState
@@ -263,7 +263,7 @@ class RerankService:
 |---|---|---|---|
 | D-6 PII Masking | Team 7 | Sprint 1 | mask query before rerank |
 | D-11 BaseChunker | Team 6 | Sprint 2 | LateChunker extends it |
-| D-13 Hybrid Search | Team 6 | Sprint 3 | provides chunks to rerank |
+| D-13 ✅ Hybrid Search | Team 6 | Sprint 3 | provides chunks to rerank |
 
 ### Teams Waiting on You
 
@@ -281,7 +281,7 @@ Team 2   D-15 Evaluator ← RAGAS runs on final retrieved_chunks
 ```
 4-Stage Retrieval Stack:
 
-Dense → BM25 → RRF     ← Team 6 D-13
+Dense → BM25 → RRF     ← Team 6 D-13 ✅
                 ↓
         top 10 chunks
                 ↓
@@ -504,7 +504,7 @@ Update `.claude/TASK_TRACKER.md` → D-11 to `DONE`.
 
 ## D-14 — Cohere Rerank v3 + BGE Fallback
 
-### Step 1 — Create branch (after D-13 merges)
+### Step 1 — Create branch (after D-13 ✅ merges)
 
 ```bash
 git checkout development && git pull origin development
@@ -556,7 +556,7 @@ Go to **GitHub → Pull Requests → New Pull Request**:
 
 ## Task
 Closes D-14 — feature/D-14-cohere-reranker
-Depends on: D-13 (Team 6 Hybrid Search) — must be merged first
+Depends on: D-13 ✅ (Team 6 Hybrid Search) — must be merged first
 
 ## Testing
 - [ ] Integration test: Cohere reranks correctly

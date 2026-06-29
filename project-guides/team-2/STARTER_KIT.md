@@ -48,8 +48,8 @@ Phase C  ✅ Complete
 Phase D  ✅ Sprint 3 — Team 2 Core Evaluation Done
   D-15  ✅ DONE — Unified Score Formula (superseded by D-16, 26-Jun-2026)
   D-16  ✅ DONE — RAGAS Metrics Integration — cherry-picked from PR #21, 26-Jun-2026
-  D-17  ⏳ Adversarial Q&A Benchmark — NEXT (branch: feature/D-17-adversarial-tests)
-Phase E  🔜 E-1 Diagnoser Agent
+  D-17 ✅  ⏳ Adversarial Q&A Benchmark — NEXT (branch: feature/D-17-adversarial-tests)
+Phase E  🔜 E-1 ✅ Diagnoser Agent
 Phase F  ⏳ Future
 ```
 
@@ -64,7 +64,7 @@ Phase F  ⏳ Future
 ```
 D-15 ✅ and D-16 ✅ are merged. Build next:
 
-D-17  Adversarial Benchmark Runner (branch: feature/D-17-adversarial-tests)
+D-17 ✅  Adversarial Benchmark Runner (branch: feature/D-17-adversarial-tests)
       10 unanswerable questions — adversarial_pass_rate must == 1.0
 ```
 
@@ -87,7 +87,7 @@ autorag-server/
 │   ├── services/
 │   │   ├── evaluation_service.py   ⭐ (D-15 — Unified Score)
 │   │   ├── ragas_service.py        ⭐ (D-16)
-│   │   └── adversarial_service.py  ⭐ (D-17)
+│   │   └── adversarial_service.py  ⭐ (D-17 ✅)
 │   └── graph/nodes/
 │       └── evaluator.py            ⭐
 ├── tests/
@@ -107,7 +107,7 @@ autorag-server/
 Agent 5 — Evaluator
 Unified Score Formula (D-15)
 RAGAS Metrics — Faithfulness, Recall, Precision, Relevancy (D-16)
-Adversarial Q&A Benchmark (D-17)
+Adversarial Q&A Benchmark (D-17 ✅)
 MLflow Evaluation Telemetry
 Deployment Gate Logic (reads unified_score)
 ```
@@ -256,7 +256,7 @@ mlflow.log_param("llm_provider", provider)      # string — must be log_param n
 
 ---
 
-## D-17 — Adversarial Q&A Benchmark
+## D-17 ✅ — Adversarial Q&A Benchmark
 
 ### Branch
 
@@ -301,15 +301,15 @@ security/guardrails/test-datasets/adversarial-qa.json (10 questions)
 
 | Dependency | Team | Sprint | Status |
 |---|---|---|---|
-| D-12 Gemini Embeddings | Team 5 | Sprint 2 | RAGAS vector comparison |
-| D-13 Hybrid Search | Team 6 | Sprint 3 | Retrieval pipeline to score |
+| D-12 ✅ Gemini Embeddings | Team 5 | Sprint 2 | RAGAS vector comparison |
+| D-13 ✅ Hybrid Search | Team 6 | Sprint 3 | Retrieval pipeline to score |
 | D-14 Cohere Rerank | Team 8 | Sprint 3 | Full 4-stage stack before eval |
 
 ### Teams Waiting on You
 
 ```
 Team 10  D-18 Deploy Gate  ← reads unified_score + deployment_action
-Team 4   D-9 Retry Edges   ← routes on deployment_action
+Team 4   D-9 ✅ Retry Edges   ← routes on deployment_action
 All Sprint 4 teams         ← evaluator drives the autonomous loop
 ```
 
@@ -326,10 +326,10 @@ All Sprint 4 teams         ← evaluator drives the autonomous loop
         │                                 │
    Retrieval Stack                  Evaluation Stack ⭐
         │                                 │
-   D-10 Vector Client            D-15 Unified Score
+   D-10 ✅ Vector Client            D-15 Unified Score
    D-11 Chunking                 D-16 RAGAS Metrics
-   D-12 Embeddings               D-17 Adversarial Tests
-   D-13 Hybrid Search                     │
+   D-12 ✅ Embeddings               D-17 ✅ Adversarial Tests
+   D-13 ✅ Hybrid Search                     │
    D-14 Cohere Rerank            D-18 Deploy Gate
                                          │
                               deploy | hitl | retry | hard_block
@@ -643,7 +643,7 @@ Closes D-16 — feature/D-16-ragas-metrics
 
 ---
 
-## D-17 — Adversarial Q&A Benchmark
+## D-17 ✅ — Adversarial Q&A Benchmark
 
 ### Step 1 — Create branch
 
@@ -658,7 +658,7 @@ git checkout -b feature/D-17-adversarial-tests
 git add autorag-server/app/services/adversarial_service.py \
         autorag-server/tests/
 
-git commit -m "feat(eval): D-17 Adversarial Q&A benchmark runner
+git commit -m "feat(eval): D-17 ✅ Adversarial Q&A benchmark runner
 
 - AdversarialService loads security/guardrails/test-datasets/adversarial-qa.json
 - pass_rate == 1.0 required (not >= 0.9)
@@ -673,7 +673,7 @@ git commit -m "feat(eval): D-17 Adversarial Q&A benchmark runner
 git push origin feature/D-17-adversarial-tests
 ```
 
-**Title**: `feat(eval): D-17 Adversarial Q&A benchmark runner`
+**Title**: `feat(eval): D-17 ✅ Adversarial Q&A benchmark runner`
 
 **Body**:
 ```
@@ -683,7 +683,7 @@ git push origin feature/D-17-adversarial-tests
 - Any fabrication = hard block
 
 ## Task
-Closes D-17 — feature/D-17-adversarial-tests
+Closes D-17 ✅ — feature/D-17-adversarial-tests
 
 ## Testing
 - [ ] Fabricating pipeline → passed=False
@@ -694,16 +694,16 @@ Closes D-17 — feature/D-17-adversarial-tests
 ## Checklist
 - [ ] Branch → development
 - [ ] No secrets in diff
-- [ ] TASK_TRACKER.md D-17 → DONE
+- [ ] TASK_TRACKER.md D-17 ✅ → DONE
 ```
 
 ### Step 5 — Reviewers
 
 All three tasks: assign **Mrityunjay**, tag **Mahesh Kumar**.
 
-### Step 6 — After D-17 merge
+### Step 6 — After D-17 ✅ merge
 
-Update TASK_TRACKER.md D-17 → DONE.
+Update TASK_TRACKER.md D-17 ✅ → DONE.
 Notify Teams 4, 10: full evaluation stack complete — retry routing + deploy gate live.
 
 [↑ Back to top](#-table-of-contents)
@@ -845,7 +845,7 @@ git push origin development
 - [ ] TASK_TRACKER.md D-16 → DONE
 ```
 
-### D-17 — Adversarial Benchmark
+### D-17 ✅ — Adversarial Benchmark
 
 ```
 - [ ] AdversarialService in app/services/adversarial_service.py
@@ -860,7 +860,7 @@ git push origin development
 - [ ] uv run pytest tests/ -q — all pass
 - [ ] uv run mypy app — no issues
 - [ ] Branch → development
-- [ ] TASK_TRACKER.md D-17 → DONE
+- [ ] TASK_TRACKER.md D-17 ✅ → DONE
 - [ ] Teams 4, 10 notified: full eval stack complete
 ```
 

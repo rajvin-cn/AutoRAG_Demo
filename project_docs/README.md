@@ -43,7 +43,7 @@ project_docs/
 |--------|-------|-----------|-------------|--------|
 | Sprint 1+2 | D | D-1 to D-16, D-20 to D-29 | FastAPI shell, LangGraph, vector DB, chunking, eval stack, infra, ECS | ✅ DONE (28/29) |
 | Sprint 3 | D | D-5, D-6, D-18 | Document parser, PII masking, deploy gate | ✅ DONE |
-| Sprint 4 | E | E-1 to E-17 | Closed-loop agents + Dashboard + Auth UI + MLflow | ✅ DONE (17/17) |
+| Sprint 4 | E | E-1 ✅ to E-17 | Closed-loop agents + Dashboard + Auth UI + MLflow | ✅ DONE (17/17) |
 | Sprint 5 | F | F-1 to F-13 | Production hardening + Blue-Green + Observer + Launch | 🔵 85% done (11/13) |
 
 **Live tracker:** [`project-guides/autorag-task-tracker.html`](../project-guides/autorag-task-tracker.html) — all 84 tasks, phases A–F

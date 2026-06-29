@@ -6,7 +6,7 @@ Status: ready-for-dev
 
 | Field | Value |
 |-------|-------|
-| **Task ID** | E-5 |
+| **Task ID** | E-5 ✅ |
 | **Team** | Team 9 (Frontend — Next.js Dashboard + UI) |
 | **Owner** | Saurabh Kumar (lead), Manju Yadav |
 | **Sprint** | Sprint 4 (Phase E — Integration & Testing) |
@@ -22,9 +22,9 @@ so that **I can create a fully-configured, deployment-ready pipeline without han
 
 ## Scope Boundary (READ FIRST — prevents scope creep)
 
-> ⚠️ The authoritative scope is the **UI/UX Design System SOT §9 (Page — Configurator Wizard E-5)**. Build ONLY what is listed under "In Scope". The Configurator is a **UI wizard, NOT a LangGraph agent** (CLAUDE.md §1) — it calls `POST /api/v1/configurator` step-by-step; it does not orchestrate agents.
+> ⚠️ The authoritative scope is the **UI/UX Design System SOT §9 (Page — Configurator Wizard E-5 ✅)**. Build ONLY what is listed under "In Scope". The Configurator is a **UI wizard, NOT a LangGraph agent** (CLAUDE.md §1) — it calls `POST /api/v1/configurator` step-by-step; it does not orchestrate agents.
 
-**In Scope (E-5):**
+**In Scope (E-5 ✅):**
 1. `app/configurator/page.tsx` — the wizard page, rendered inside the shared `AppShell` (from E-4).
 2. `components/wizard/WizardShell.tsx` — step indicator (1–6) + Back/Next/Finish navigation + per-step validation gating.
 3. The 6 step components: `Step1_Upload`, `Step2_Chunking`, `Step3_Retrieval`, `Step4_Generation`, `Step5_Evaluation`, `Step6_Deploy`.
@@ -91,7 +91,7 @@ Derived from UI/UX Design System SOT §9 + §16 (Definition of Done) + frozen `A
 
 E-4 (story `E-5`'s predecessor, currently in review on `feature/E-4-nextjs-dashboard`) landed the entire frontend foundation. **Reuse it; do not recreate it:**
 
-| Asset from E-4 | Reuse for E-5 |
+| Asset from E-4 | Reuse for E-5 ✅ |
 |----------------|---------------|
 | `tailwind.config.ts`, `app/globals.css` (tokens + `prefers-reduced-motion`) | Use the tokens (`bg-bg-card`, `text-accent-light`, `border-line`, etc.). Do NOT add a second Tailwind config. |
 | `app/layout.tsx` (Inter + JetBrains Mono via `next/font`) | Already global. |
@@ -103,7 +103,7 @@ E-4 (story `E-5`'s predecessor, currently in review on `feature/E-4-nextjs-dashb
 
 ### 🚨 Critical Gap #1 — Branch coordination with E-4 (UNMERGED)
 
-E-4 is **not yet merged to `development`**. If you branch `feature/E-5-configurator-wizard` from `development` before E-4 merges, none of the foundation above will exist and you'll be tempted to recreate it (causing conflicts when E-4 lands). **Resolution:** branch E-5 **from E-4's branch**, or wait until E-4 merges, or rebase E-5 onto `development` after E-4 lands. Record which you chose in Completion Notes. Do NOT duplicate the Tailwind/AppShell/api-client foundation.
+E-4 is **not yet merged to `development`**. If you branch `feature/E-5-configurator-wizard` from `development` before E-4 merges, none of the foundation above will exist and you'll be tempted to recreate it (causing conflicts when E-4 lands). **Resolution:** branch E-5 ✅ **from E-4's branch**, or wait until E-4 merges, or rebase E-5 ✅ onto `development` after E-4 lands. Record which you chose in Completion Notes. Do NOT duplicate the Tailwind/AppShell/api-client foundation.
 
 ### 🚨 Critical Gap #2 — `/ingest` is multipart, not JSON
 
@@ -123,7 +123,7 @@ E-4 is **not yet merged to `development`**. If you branch `feature/E-5-configura
 
 ### Open Questions (resolve with Team 10 / D-1 owner; record answers in Completion Notes)
 
-1. **`project_id` source** — same open item as E-4: no project selector in scope (auth is E-9). Use the first project from `GET /projects` or a documented default. Confirm whether D-1 expects a real `project_id` for `/configurator` step 1.
+1. **`project_id` source** — same open item as E-4: no project selector in scope (auth is E-9 ✅). Use the first project from `GET /projects` or a documented default. Confirm whether D-1 expects a real `project_id` for `/configurator` step 1.
 2. **Step 6 finalization** — does the final `POST /configurator` (step 6) create/activate the pipeline, or must the UI call `POST /pipelines` explicitly? Default to the configurator-finalizes interpretation; confirm.
 3. **Ingest async** — `/ingest` returns a `job_id` with `status: queued`. Does the wizard need to poll `GET /jobs/{job_id}` before allowing Next, or is a queued upload sufficient to proceed? Default: allow Next once upload is accepted (queued); note this.
 
@@ -151,7 +151,7 @@ E-4 is **not yet merged to `development`**. If you branch `feature/E-5-configura
 - [Source: project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md#9-page--configurator-wizard-e-5] — authoritative 6-step layout + component map
 - [Source: .claude/docs/API_SPEC.md] — frozen: `POST /configurator` (#1), `POST /ingest` (#2), `POST /pipelines` (#3)
 - [Source: _bmad-output/implementation-artifacts/E-4-nextjs-dashboard.md] — predecessor story: foundation to reuse + patterns + lessons
-- [Source: .claude/TASK_TRACKER.md] — E-5 row, dep D-1
+- [Source: .claude/TASK_TRACKER.md] — E-5 ✅ row, dep D-1
 - [Source: project-guides/team-9/STARTER_KIT.md] — Team 9 setup, env vars, pre-PR gate
 - [Source: .claude/rules/20-frontend-nextjs.md, 25-frontend-ui-design.md, 35-api-contracts.md, 70-security.md] — governance
 

@@ -586,12 +586,12 @@ All 11 screens ship across Sprint 4 (Phase E). Team 9 owns all routes under `aut
 
 | Screen | Route | Task | Description |
 | --- | --- | --- | --- |
-| Login | `/(auth)/login` | E-9 | Email/password auth via Supabase (no Social Login in Sprint 4) |
-| Signup | `/(auth)/signup` | E-9 | Name, Email, Password, Organisation, Role |
-| Forgot Password | `/(auth)/forgot-password` | E-9 | Reset link sent via Supabase Auth |
+| Login | `/(auth)/login` | E-9 ✅ | Email/password auth via Supabase (no Social Login in Sprint 4) |
+| Signup | `/(auth)/signup` | E-9 ✅ | Name, Email, Password, Organisation, Role |
+| Forgot Password | `/(auth)/forgot-password` | E-9 ✅ | Reset link sent via Supabase Auth |
 | Dashboard | `/dashboard` | E-4 | Pipeline list, KPI cards, HITL approval queue |
-| Configurator Wizard | `/configurator` | E-5 | 6-step wizard: Upload → Chunking → Retrieval → Generation → Eval → Deploy |
-| Pipeline Progress | `/dashboard/[id]` | E-6 | Real-time 9-agent node map with live status |
+| Configurator Wizard | `/configurator` | E-5 ✅ | 6-step wizard: Upload → Chunking → Retrieval → Generation → Eval → Deploy |
+| Pipeline Progress | `/dashboard/[id]` | E-6 ✅ | Real-time 9-agent node map with live status |
 | Retrieval | `/retrieve` | E-10 | Query → Rewrite → Chunks with scores → Latency breakdown |
 | Evaluation | `/evaluate` | E-11 | Unified Score gauge + RAGAS metrics + hallucination score |
 | Deployment | `/deploy` | E-12 | Blue/Green traffic split + Promote/Rollback controls |

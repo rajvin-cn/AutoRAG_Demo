@@ -275,7 +275,7 @@ Patterns discovered to cause failures — do not repeat:
 
 ### L-006: Frontend Color Governance + Design System SOT (18-Jun-2026)
 
-**Context:** Introducing E-9 to E-14 frontend tasks (Auth UI, Retrieval, Evaluation, Deployment, Audit, Settings pages) for Team 9 Sprint 4.
+**Context:** Introducing E-9 ✅ to E-14 frontend tasks (Auth UI, Retrieval, Evaluation, Deployment, Audit, Settings pages) for Team 9 Sprint 4.
 **Problem:** The user's original UI spec used `#6D4AFF` as the accent color. Rule 25 mandates `#7C3AED` (Deep Purple). Additionally, the spec included Storybook in the DoD, but Storybook is not in the approved stack (Vitest + Playwright is). Two competing color values and a unapproved dependency would have created divergence across 10+ files.
 **Resolution:** Standardized on `#7C3AED` throughout. Created `project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md` as the single frontend SOT (colors, typography, spacing, all 9 page specs, component map, DoD). Storybook explicitly excluded in SOT Section 16. Cross-referenced from `.claude/specs/frontend.md` so AI agents auto-discover it.
 **Prevention:** For any new UI feature: check Rule 25 for the canonical accent color (`#7C3AED`) before writing any component. Check `project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md` for the full Design System before generating any page spec. Never add testing tools (Storybook, Jest, etc.) to the DoD without verifying against the approved stack in `specs/stack.md`.
