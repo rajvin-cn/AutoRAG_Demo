@@ -49,9 +49,9 @@ Phase D  ⏳ Sprint 1 — Team 7 ACTIVE — BOTH tasks unblocked
   D-5   ⏳ Document Parser (shared with Team 5) — START NOW
         Branch: feature/D-5-document-parser
         ✅ D-12 (Gemini Embeddings) DONE — D-5 ✅ DONE, D-6 ✅ DONE (PR #29 merged)
-  D-6   ⏳ PII Masking Functions — START NOW (platform-wide unlocker)
+  D-6   ✅ PII Masking Functions — DONE (PR #29 merged)
         Branch: feature/D-6-pii-masking
-        ⚠️ Teams 5, 6, 8 are all waiting on D-6 before they can complete pipeline tests
+        ✅ Teams 5, 6, 8 unblocked
 Phase E  ⏳ Future
 Phase F  ⏳ Future
 ```

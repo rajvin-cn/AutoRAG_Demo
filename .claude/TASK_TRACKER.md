@@ -83,9 +83,9 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **A** | Architecture & Design | DONE | 100% | -- |
 | **B** | Foundation & Governance | DONE | 100% | -- |
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
-| **D** | Core Implementation | IN PROGRESS | 86% (25/29 done) | D-7 ✅ D-8 ✅ D-9 ✅ D-10 ✅ D-11 ✅ D-12 ✅ D-13 ✅ D-15 ✅ D-16 ✅ D-24 ✅ D-26 ✅ D-27 ✅ D-28 ✅ + earlier ✅ DONE |
-| **E** | Integration & Testing | IN PROGRESS | 41% (7/17 done) | E-1 ✅ E-2 ✅ E-4 ✅ E-5 ✅ E-6 ✅ E-8 ✅ E-15 ✅ DONE |
-| **F** | Production Readiness & Launch | PARTIALLY STARTED | 15% (2/13 done) | F-11 ✅ DONE, F-13 ✅ DONE, F-12 ⏸ Arch Review |
+| **D** | Core Implementation | IN PROGRESS | 97% (28/29 done) | Only D-3 remaining; all other D tasks ✅ DONE |
+| **E** | Integration & Testing | DONE | 100% (17/17 done) | All E-1 through E-17 ✅ DONE |
+| **F** | Production Readiness & Launch | IN PROGRESS | 85% (11/13 done) | F-10 BACKLOG, F-12 ⏸ Arch Review; all others ✅ DONE |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
 
@@ -304,14 +304,14 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 
 ---
 
-## Next Actions (as of 26-Jun-2026)
+## Next Actions (as of 29-Jun-2026)
 
 **Sprint 1–4 Gate Status**: ✅ ACTIVE — D-1 ✅ D-2 ✅ D-7 ✅ D-8 ✅ D-9 ✅ D-10 ✅ D-11 ✅ D-12 ✅ D-13 ✅ D-15 ✅ D-16 ✅ D-17 ✅ D-19–D-23 ✅ D-24 ✅ D-25 ✅ D-26 ✅ D-27 ✅ D-28 ✅ D-29 ✅ E-1 ✅ E-2 ✅ E-3 ✅ E-4 ✅ E-5 ✅ E-6 ✅ E-7 ✅ E-8 ✅ E-9 ✅ E-15 ✅ E-16 ✅ E-17 ✅
 
 | Priority | Task | Owner | Status | Urgency |
 |----------|------|-------|--------|---------|
-| 🔴 1 | **D-5**: Document Parser (Unstructured/Docling) | Team 7 (Santosh Kumar) | ✅ DONE | CRITICAL — D-12 embedding DONE; D-5 now on critical path |
-| 🔴 2 | **D-6**: PII Masking Service | Team 7 (Santosh Kumar) | ✅ DONE | CRITICAL — blocks ingestion end-to-end; Teams 5/6/8 waiting |
+| ✅ | **D-5**: Document Parser (Unstructured/Docling) | Team 7 (Santosh Kumar) | ✅ DONE | Merged PR #29 |
+| ✅ | **D-6**: PII Masking Service | Team 7 (Santosh Kumar) | ✅ DONE | Merged PR #29 |
 | 🟡 3 | **D-3**: Core SQL tables (pipelines, runs, evals) | Team 5 (Vishal Prasad) | ✅ DONE | Unblocks D-5 |
 | 🟡 4 | **D-14**: Cohere Rerank v3 + BGE fallback | Team 8 (Gopi) | ✅ DONE | Unblocked — D-13 Hybrid Search DONE |
 | 🟡 3 | **D-18**: Deploy Gate Integration (Unified Score >= 0.85) | Team 10 (Mahesh) | ✅ DONE | Unblocked — D-15 + D-16 + D-17 DONE |
@@ -346,4 +346,4 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ---
 
-**Last Updated**: 29-Jun-2026 (IST) | **Next Review**: After D-3 merge; D-5 ✅ D-6 ✅ DONE (PR #29 merged)
+**Last Updated**: 29-Jun-2026 (IST) | **Next Review**: After D-3 merge; Phase E 100% DONE; Phase F 85% (11/13)

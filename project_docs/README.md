@@ -33,18 +33,18 @@ project_docs/
 
 ---
 
-## Status — Phase D 86% DONE (29-Jun-2026)
+## Status — Phase D 97% / Phase E 100% (29-Jun-2026)
 
-✅ **Phases A, B, C — 100% COMPLETE.** Phase D: 25/29 tasks done (86%). Phase E: 7/17 (41%). Phase F: 2/13 (15%).
+✅ **Phases A, B, C — 100% COMPLETE.** Phase D: 28/29 tasks done (97%). Phase E: 17/17 (100%). Phase F: 11/13 (85%).
 
 **Sprint Progress:**
 
 | Sprint | Phase | Key Tasks | Description | Status |
 |--------|-------|-----------|-------------|--------|
-| Sprint 1+2 | D | D-1 to D-16, D-20 to D-29 | FastAPI shell, LangGraph, vector DB, chunking, eval stack, infra, ECS | ✅ DONE (25/29) |
-| Sprint 3 | D | D-5, D-6, D-18 | Document parser, PII masking, deploy gate | 🔵 ACTIVE |
-| Sprint 4 | E | E-1 to E-17 | Closed-loop agents + Dashboard + Auth UI + MLflow | 🔵 35% done (6/17) |
-| Sprint 5 | F | F-1 to F-13 | Production hardening + Blue-Green + Observer + Launch | 🔵 15% done (2/13) |
+| Sprint 1+2 | D | D-1 to D-16, D-20 to D-29 | FastAPI shell, LangGraph, vector DB, chunking, eval stack, infra, ECS | ✅ DONE (28/29) |
+| Sprint 3 | D | D-5, D-6, D-18 | Document parser, PII masking, deploy gate | ✅ DONE |
+| Sprint 4 | E | E-1 to E-17 | Closed-loop agents + Dashboard + Auth UI + MLflow | ✅ DONE (17/17) |
+| Sprint 5 | F | F-1 to F-13 | Production hardening + Blue-Green + Observer + Launch | 🔵 85% done (11/13) |
 
 **Live tracker:** [`project-guides/autorag-task-tracker.html`](../project-guides/autorag-task-tracker.html) — all 84 tasks, phases A–F
 **Team starter kits:** [`project-guides/`](../project-guides/) — `team-1/` through `team-10/STARTER_KIT.md`

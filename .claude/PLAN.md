@@ -36,7 +36,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | ------- | ----------------------- | --------------------------------------------------------------------------------------------- |
 | Team 1  | Ashish Singh            | VPC infrastructure, ECS Fargate cluster, IAM execution roles, Redis worker orchestration       |
 | Team 2  | Mrityunjay              | 3-Layer Evaluator (Unified Score, RAGAS, Adversarial)                                         |
-| Team 3  | Vansh                   | Query Rewriter, Improver support, LLM Service wrapper (E-15 ✅), CostGuardrail/TokenGuardrail wiring (E-16/E-17) |
+| Team 3  | Vansh                   | Query Rewriter, Improver support, LLM Service wrapper (E-15 ✅), CostGuardrail/TokenGuardrail wiring (E-16 ✅/E-17 ✅) |
 | Team 4  | Vanishree               | LangGraph state machine, typed state transitions, PostgreSQL checkpointing                    |
 | Team 5  | Vishal Prasad           | Document ingestion pipeline, Builder agent                                                    |
 | Team 6  | Sohail Sheikh           | Supabase Vector table isolation, hybrid retrieval                                                 |
@@ -54,9 +54,9 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | **Phase A** | Core MVP & Evaluation Runtime            | ✅ Complete      |
 | **Phase B** | LangGraph Orchestration & Config         | ✅ Complete      |
 | **Phase C** | Platform Setup & Team Readiness          | ✅ Complete       |
-| **Phase D** | Core Implementation — 9-Agent Loop       | 🔵 ACTIVE (D-5 ✅ D-6 ✅ D-10 ✅ D-11 ✅ D-12 ✅ D-13 ✅ D-15 ✅ D-16 ✅ D-24 ✅ D-26/27/28 ✅ — 86% done; D-3 remaining) |
-| **Phase E** | Integration & Testing                    | 🔵 Partially Started (E-1 ✅ E-2 ✅ E-4 ✅ E-5 ✅ E-6 ✅ E-8 ✅ E-15 ✅ — 7/17 done, 41%) |
-| **Phase F** | Production Readiness & Launch            | 🔵 Partially Started (F-11 ✅ DONE, F-13 ✅ DONE — 2/13 done, 15%) |
+| **Phase D** | Core Implementation — 9-Agent Loop       | 🔵 ACTIVE (28/29 done, 97%; only D-3 remaining) |
+| **Phase E** | Integration & Testing                    | ✅ Complete (17/17 done, 100%) |
+| **Phase F** | Production Readiness & Launch            | 🔵 ACTIVE (11/13 done, 85%; F-10 BACKLOG, F-12 ⏸ Arch Review) |
 
 ```
 [Phase A] ──► [Phase B] ──► [Phase C] ──► [Phase D] ──► [Phase E] ──► [Phase F]
