@@ -303,7 +303,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | F-18 | Knowledge Base UI `/knowledge` — chunk browser, embedding inspector, semantic search test, collection health cards, vector index status (Ch 32) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-18-knowledge-base-ui | project-guides/team-9/STARTER_KIT.md | D-5, E-8, F-17 |
 | F-19 | System Health Dashboard UI `/health` — real-time infra health (FastAPI, Redis, Supabase, Gemini, Cohere, ECS), p95 latency, error rate, alert feed (Ch 33) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-19-health-dashboard-ui | project-guides/team-9/STARTER_KIT.md | F-3, F-9, F-11 |
 | F-20 | Pipeline Version History UI `/pipelines/[id]/history` — per-pipeline version timeline, config diff viewer, restore previous version, deployment history per version (Ch 34) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-20-pipeline-history-ui | project-guides/team-9/STARTER_KIT.md | D-2, E-4, E-12 |
-| F-21 | Observer Dashboard UI `/observe` — Ch 27 (MISSING from handbook). Blocked until Ch 27 is written by handbook lead. Expected: live pipeline health feed, cost-per-query trend, quality degradation alerts, observer loop status | Team 9 | Saurabh Kumar | Sprint 6 | ⚠️ BLOCKED — AWAITING HANDBOOK CH 27 | feature/F-21-observer-dashboard-ui | project-guides/team-9/STARTER_KIT.md | F-9, E-11 |
+| F-21 | Observer Dashboard UI `/observe` — live KPI grid, production query stream, Unified Score trends, retrieval health per stage, latency/token analytics, drift detection (6 types), alert center, recommendation panel (Ch 27) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-21-observer-dashboard-ui | project-guides/team-9/STARTER_KIT.md | F-9, E-11, E-12 |
 
 ---
 
@@ -363,4 +363,4 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ---
 
-**Last Updated**: 30-Jun-2026 (IST) | **Next Review**: Phase D 100% DONE ✅; Phase E 100% DONE ✅; Phase F Sprint 5: 85% (11/13) — F-10 backlog, F-12 Arch Review; Phase F Sprint 6: 8 new tasks (F-14–F-21) — 7 PENDING, F-21 BLOCKED awaiting Handbook Ch 27
+**Last Updated**: 30-Jun-2026 (IST) | **Next Review**: Phase D 100% DONE ✅; Phase E 100% DONE ✅; Phase F Sprint 5: 85% (11/13) — F-10 backlog, F-12 Arch Review; Phase F Sprint 6: 8 tasks (F-14–F-21) — all 8 PENDING (F-21 unblocked, Ch 27 added to handbook 30-Jun-2026)

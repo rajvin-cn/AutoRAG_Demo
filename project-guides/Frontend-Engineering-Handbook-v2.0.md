@@ -15387,6 +15387,345 @@ Future versions may include:
 
 The Settings & Administration Center is the central management interface for AutoRAG Architect. It consolidates user management, AI provider configuration, security, integrations, billing, and platform settings into a single enterprise administration console. By providing modular configuration, secure management, and extensible integrations, it enables organizations to operate and govern the platform efficiently while maintaining consistency and security.
 
+# Chapter 27
+
+# Observer Dashboard
+
+---
+
+## 27.1 Introduction
+
+The Observer Dashboard is the real-time operational intelligence center of AutoRAG Architect.
+
+Once a pipeline has been deployed into production, the Observer continuously monitors user interactions, retrieval quality, system performance, latency, infrastructure health, and AI quality metrics. It serves as the first stage of the autonomous improvement loop by collecting operational telemetry and identifying signals that indicate degradation or optimization opportunities.
+
+Unlike the Enterprise Dashboard, which focuses on business workflows, the Observer Dashboard is an engineering-focused monitoring console designed for production AI systems.
+
+The Observer **does not modify pipelines**. Its responsibility is to continuously observe, measure, detect, and report.
+
+---
+
+## 27.2 Business Objectives
+
+The Observer Dashboard enables engineers to:
+
+- Monitor deployed pipelines
+- Observe production queries
+- Measure retrieval quality
+- Track Unified Score trends
+- Detect performance degradation
+- Monitor latency
+- Track token consumption
+- Detect anomalies
+- Generate optimization signals
+- Feed observations into the Diagnoser Agent
+
+---
+
+## 27.3 User Personas
+
+| Persona | Access |
+|---------|--------|
+| AI Engineer | Full |
+| Platform Administrator | Full |
+| ML Engineer | Read Only |
+| DevOps Engineer | Read Only |
+| Executive | Summary |
+
+---
+
+## 27.4 Navigation Flow
+
+```
+Deployment Center
+↓
+Observer Dashboard
+↓
+Diagnoser Workspace
+↓
+Improver Workspace
+```
+
+---
+
+## 27.5 Screen Layout
+
+```
+┌──────────────────────────────────────────────────────────┐
+│ Header                                                   │
+├──────────────────────────────────────────────────────────┤
+│ Environment | Pipeline | Time Range | Auto Refresh       │
+├──────────────────────────────────────────────────────────┤
+│ Live KPIs | Unified Score | Active Queries | Alerts      │
+├──────────────────────────────────────────────────────────┤
+│ Production Query Stream | Quality Trends                 │
+├──────────────────────────────────────────────────────────┤
+│ Retrieval Health | Latency | Token Usage                 │
+├──────────────────────────────────────────────────────────┤
+│ Drift Detection | Recommendations | Alert Center         │
+└──────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 27.6 Major Sections
+
+- Platform Overview
+- Live Metrics
+- Query Stream
+- Unified Score Trends
+- Retrieval Health
+- Latency Monitoring
+- Token Analytics
+- Drift Detection
+- Alert Center
+- Recommendations
+
+---
+
+## 27.7 Live KPI Cards
+
+Display:
+
+- Active Pipelines
+- Active Queries
+- Queries Per Minute
+- Average Latency
+- Average Unified Score
+- Error Rate
+- Success Rate
+- Active Alerts
+
+Each KPI displays current value, trend, and previous period comparison.
+
+---
+
+## 27.8 Production Query Stream
+
+Display every production query.
+
+Columns: Timestamp, User, Pipeline, Query, Response Time, Unified Score, Retrieval Score, Status
+
+Actions: View Details, Open Retrieval Trace, View Evaluation, View Logs
+
+Support: Live Streaming, Filtering, Search, Export
+
+---
+
+## 27.9 Unified Score Trends
+
+Visualize: Hourly, Daily, Weekly, Monthly
+
+Display: Average Score, Highest Score, Lowest Score, Trend Direction
+
+Highlight pipelines falling below deployment thresholds.
+
+---
+
+## 27.10 Retrieval Health
+
+Monitor: Query Rewriter, Dense Retrieval, BM25, Hybrid Search, Reranker, Context Compression
+
+Display: Latency, Success Rate, Failure Rate, Average Retrieval Score
+
+---
+
+## 27.11 Performance Monitoring
+
+Monitor: Total Response Time, Retrieval Latency, LLM Latency, Average Tokens, Throughput, Queue Length
+
+Visualize: Line Charts, Heat Maps, Trend Graphs
+
+---
+
+## 27.12 Token Analytics
+
+Display: Prompt Tokens, Completion Tokens, Total Tokens, Cost, Average Cost Per Query
+
+Filter by: Pipeline, Time, Environment
+
+---
+
+## 27.13 Drift Detection
+
+Automatically detect: Retrieval Drift, Embedding Drift, Query Drift, Latency Drift, Quality Drift, Cost Drift
+
+Each drift event displays: Severity, Confidence, First Detected, Current Impact
+
+---
+
+## 27.14 Alert Center
+
+Alert Categories: High Latency, Retrieval Failure, Unified Score Drop, AI Provider Failure, Infrastructure Issues, Database Errors, Deployment Problems
+
+Severity Levels: Critical, High, Medium, Low, Informational
+
+---
+
+## 27.15 Recommendation Engine
+
+Generates recommendations based on production telemetry.
+
+Examples: Re-run Evaluation, Review Chunk Size, Increase Top-K, Enable Hybrid Retrieval, Update Prompt Template, Review Embedding Model, Investigate High Latency
+
+Recommendations are informational only. The Observer never modifies production pipelines.
+
+---
+
+## 27.16 Component Hierarchy
+
+```
+ObserverDashboard
+├── KPIGrid
+├── QueryStream
+├── UnifiedScoreChart
+├── RetrievalHealth
+├── PerformanceDashboard
+├── TokenAnalytics
+├── DriftDetection
+├── AlertCenter
+└── RecommendationPanel
+```
+
+---
+
+## 27.17 API Integration
+
+```
+GET /api/v1/observer/metrics
+GET /api/v1/observer/queries
+GET /api/v1/observer/alerts
+GET /api/v1/observer/drift
+GET /api/v1/observer/recommendations
+GET /api/v1/observer/performance
+GET /api/v1/observer/tokens
+```
+
+---
+
+## 27.18 State Management
+
+TanStack Query: Metrics, Queries, Alerts, Drift, Recommendations
+
+Zustand: Selected Pipeline, Time Range, Live Mode, Selected Query
+
+---
+
+## 27.19 Loading States
+
+Skeleton KPI Cards, Query Stream Loader, Chart Loader, Alert Loader, Recommendation Loader
+
+---
+
+## 27.20 Empty States
+
+No Active Queries, No Alerts, No Drift Detected, No Recommendations
+
+Display positive confirmation when the system is operating normally.
+
+---
+
+## 27.21 Error States
+
+Metrics Service Unavailable, Query Stream Disconnected, Monitoring Timeout, Alert Service Failure
+
+Provide retry and refresh actions.
+
+---
+
+## 27.22 Accessibility
+
+- Keyboard Navigation
+- Accessible Charts
+- Screen Readers
+- Focus Management
+- High Contrast
+- Reduced Motion
+
+---
+
+## 27.23 Responsive Behaviour
+
+Desktop: Three-column monitoring workspace
+
+Laptop: Adaptive dashboard
+
+Tablet: Stacked monitoring panels
+
+Mobile (future): Read-only operational dashboard
+
+---
+
+## 27.24 Performance Requirements
+
+Dashboard Refresh: Every 5-30 seconds (configurable)
+
+Query Stream: Real-time updates
+
+Charts: Lazy Loaded
+
+Support virtualization for large datasets.
+
+---
+
+## 27.25 Security Requirements
+
+Only authorized users may view production telemetry, access query details, view recommendations, or export monitoring data.
+
+Every monitoring session must be logged in the Audit Logs module.
+
+---
+
+## 27.26 Acceptance Criteria
+
+```
+checkmark Live KPIs update automatically
+checkmark Query stream displays production traffic
+checkmark Unified Score trends visible
+checkmark Drift detection operational
+checkmark Alerts generated correctly
+checkmark Recommendations displayed
+checkmark Responsive
+checkmark Accessible
+```
+
+---
+
+## 27.27 Claude Code Implementation
+
+Generate:
+- ObserverDashboard
+- KPIGrid
+- QueryStream
+- UnifiedScoreChart
+- RetrievalHealth
+- PerformanceDashboard
+- TokenAnalytics
+- DriftDetection
+- AlertCenter
+- RecommendationPanel
+
+Requirements: Shared Cards, Shared Charts, Shared Tables, TanStack Query, Zustand, Design Tokens, Responsive, Accessible
+
+---
+
+## 27.28 Future Enhancements
+
+- Predictive anomaly detection
+- AI-generated operational insights
+- Capacity forecasting
+- Multi-region monitoring
+- Automatic issue correlation
+- Live WebSocket streaming
+- Grafana integration
+- CloudWatch integration
+
+---
+
+# Chapter Summary
+
+The Observer Dashboard is the operational intelligence layer of AutoRAG Architect. It continuously monitors production pipelines, user interactions, retrieval quality, latency, token consumption, and system health to generate actionable observations. As the first stage of the autonomous improvement loop, it provides the telemetry required by the Diagnoser Agent to identify root causes and initiate continuous optimization while maintaining complete visibility into production AI operations.
+
 # Chapter 28
 
 # Diagnoser Workspace

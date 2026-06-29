@@ -1183,7 +1183,7 @@ apiClient.restorePipelineVersion(pipelineId: string, version: string): Promise<P
 
 ---
 
-## F-21 — Observer Dashboard ⚠️ HANDBOOK CONTENT MISSING
+## F-21 — Observer Dashboard `/observe` (Ch 27)
 
 ### Branch
 
@@ -1191,35 +1191,67 @@ apiClient.restorePipelineVersion(pipelineId: string, version: string): Promise<P
 feature/F-21-observer-dashboard-ui
 ```
 
-### Status
+### Objective
 
-**BLOCKED — Handbook content missing.**
+Real-time operational intelligence console for deployed pipelines. Continuously monitors production queries, retrieval quality, latency, token usage, and drift — then feeds observations into the Diagnoser. The Observer **never modifies pipelines**; it only observes, measures, detects, and reports.
 
-The handbook completion checklist (line 18537 of `Frontend-Engineering-Handbook-v2.0.md`) lists:
-`✅ Ch.27 – Observer Dashboard`
-
-But the actual Chapter 27 content is absent from the file — the handbook jumps directly from Chapter 26 (Settings) to Chapter 28 (Diagnoser). This chapter must be added to the handbook before F-21 can be built.
-
-### Route
+### Components (from Ch 27.16 Component Hierarchy)
 
 ```
-/observe
+components/observer/
+  KPIGrid.tsx               # 8 live KPI cards: Active Pipelines, Active Queries, QPM, Avg Latency, Avg Unified Score, Error Rate, Success Rate, Active Alerts; current value + trend + prev period comparison
+  QueryStream.tsx           # live production query table: Timestamp, User, Pipeline, Query, Response Time, Unified Score, Retrieval Score, Status; actions: View Details / Retrieval Trace / Evaluation / Logs; supports live streaming, filter, search, export
+  UnifiedScoreChart.tsx     # score trends: hourly/daily/weekly/monthly; avg/high/low/trend; highlight pipelines below 0.85 threshold (Recharts)
+  RetrievalHealth.tsx       # per-service status: Query Rewriter, Dense Retrieval, BM25, Hybrid Search, Reranker, Compressor; latency + success/failure rate + avg retrieval score
+  PerformanceDashboard.tsx  # Total Response Time, Retrieval Latency, LLM Latency, Tokens, Throughput, Queue Length; line charts + heat maps + trend graphs (Recharts)
+  TokenAnalytics.tsx        # Prompt/Completion/Total Tokens, Cost, Avg Cost Per Query; filter by pipeline/time/environment; cost trend chart
+  DriftDetection.tsx        # auto-detect Retrieval/Embedding/Query/Latency/Quality/Cost drift; per event: Severity, Confidence, First Detected, Current Impact
+  AlertCenter.tsx           # alerts by category (High Latency/Retrieval Failure/Score Drop/Provider Failure/Infra/DB/Deployment); severity: Critical/High/Medium/Low/Info; acknowledge/resolve actions
+  RecommendationPanel.tsx   # informational suggestions: Re-run Evaluation, Review Chunk Size, Increase Top-K, Enable Hybrid, Update Prompt, Review Embedding, Investigate High Latency; linked to Diagnoser
 ```
 
-### Expected Content (inferred from 9-agent loop and related chapters)
+### Acceptance Criteria (from Ch 27.26)
 
-The Observer Agent (Agent #6) watches production latency, cost, and quality. The UI should show:
-- Live pipeline health feed (latency, error rate, unified score over time)
-- Cost-per-query trend
-- Quality degradation alerts that trigger the Diagnoser
-- Current observer loop status (watching / alerting / triggering diagnose)
-- Link: "Diagnose Now" → /diagnose
+```
+checkmark /observe route renders inside AppShell
+checkmark Environment selector + Pipeline selector + Time Range selector + Auto-refresh (5-30s configurable)
+checkmark KPIGrid -- 8 live KPIs auto-update; current value + trend + prev period comparison
+checkmark QueryStream -- live production traffic; filter/search/export; drill-down to retrieval trace and eval
+checkmark UnifiedScoreChart -- hourly/daily/weekly/monthly tabs; pipelines below 0.85 highlighted in red
+checkmark RetrievalHealth -- per-service latency, success/failure rate, avg retrieval score
+checkmark PerformanceDashboard -- response/retrieval/LLM latency, throughput, queue depth; charts (Recharts)
+checkmark TokenAnalytics -- prompt/completion/total tokens, cost per query, trend chart; filter by pipeline/time/env
+checkmark DriftDetection -- 6 drift types detected; severity/confidence/first-detected/impact per event
+checkmark AlertCenter -- 7 alert categories; 5 severity levels; acknowledge/resolve actions
+checkmark RecommendationPanel -- informational only; observer NEVER modifies pipeline
+checkmark Empty states: "No Active Queries", "No Alerts", "No Drift Detected", "No Recommendations"
+checkmark Error states: "Metrics Service Unavailable", "Query Stream Disconnected"; retry actions
+checkmark Every monitoring session logged in Audit Logs module
+checkmark TanStack Query for server state; Zustand for selected pipeline/time range/live mode/selected query
+checkmark TypeScript: zero any types | Dark mode | Mobile responsive (375px) | prefers-reduced-motion
+```
 
-### Action Required
+### API calls (from Ch 27.17)
 
-> **Handbook lead (Mahesh / Bhavesh)**: Add Chapter 27 content to `Frontend-Engineering-Handbook-v2.0.md` before Sprint 6 starts. F-21 build starts only after Chapter 27 is written.
+```typescript
+// GET /api/v1/observer/metrics?pipeline_id=&time_range=
+// GET /api/v1/observer/queries?pipeline_id=&limit=&offset=
+// GET /api/v1/observer/alerts?pipeline_id=&severity=
+// GET /api/v1/observer/drift?pipeline_id=
+// GET /api/v1/observer/recommendations?pipeline_id=
+// GET /api/v1/observer/performance?pipeline_id=&time_range=
+// GET /api/v1/observer/tokens?pipeline_id=&time_range=
+apiClient.getObserverMetrics(pipelineId: string, timeRange: string): Promise<ObserverMetrics>
+apiClient.getObserverQueries(pipelineId: string, params): Promise<QueryStreamEntry[]>
+apiClient.getObserverAlerts(pipelineId: string): Promise<ObserverAlert[]>
+apiClient.getObserverDrift(pipelineId: string): Promise<DriftEvent[]>
+```
 
-> **Task ID F-21**: Added to TASK_TRACKER.md as `BLOCKED — AWAITING HANDBOOK CH 27`.
+### Navigation (Ch 27.4)
+
+```
+Deployment Center /deploy → Observer /observe → Diagnoser /diagnose → Improver /improve
+```
 
 ---
 

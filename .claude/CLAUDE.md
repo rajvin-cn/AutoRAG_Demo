@@ -377,6 +377,7 @@ When implementing or modifying this codebase, agents MUST:
    | `/deploy` | Chapter 24 — Deployment Center |
    | `/audit` | Chapter 25 — Audit Logs |
    | `/settings/*` | Chapter 26 — Settings & Administration Center |
+   | `/observe` | Chapter 27 — Observer Dashboard |
    | `/diagnose` | Chapter 28 — Diagnoser Workspace |
    | `/improve` | Chapter 29 — Improver Workspace |
    | `/experiments` | Chapter 30 — Experiments |
