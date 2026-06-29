@@ -130,7 +130,7 @@ services:
         "--reload"
       ]
 
-  # Frontend — Next.js 16 dashboard
+  # Frontend — Next.js 15 dashboard
   autorag-client:
     build:
       context: ./autorag-client

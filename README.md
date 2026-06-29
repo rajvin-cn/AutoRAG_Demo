@@ -3,7 +3,7 @@
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Mentor**: Vikas Kumar | **Guide**: Sudhanshu Kumar, Euron Consulting
 **Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 29-Jun-2026 (IST)
-**Phase Status**: 🔵 **Phase D 97% DONE** (28/29) | **Phase E 100%** (17/17) | **Phase F 85%** (11/13) | Phases A ✅ B ✅ C ✅ 100% DONE | 84 tasks total | Updated: 29-Jun-2026
+**Phase Status**: ✅ **Phase D 100% DONE** (29/29) | **Phase E 100%** (17/17) | **Phase F 85%** (11/13) | Phases A ✅ B ✅ C ✅ D ✅ 100% DONE | 84 tasks total | Updated: 29-Jun-2026
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green?logo=fastapi)
@@ -178,7 +178,7 @@ The project is structured in **6 phases** (A–F) executed sequentially:
 | **Phase A** | Core MVP & Evaluation Runtime | Backend API shell, Custom PII masking, 3-layer evaluator gate (score ≥ 0.85) | ✅ Complete |
 | **Phase B** | LangGraph Orchestration & Config | 9-agent state machine, Redis workers, Next.js Configurator, Diagnoser/Improver loop | ✅ Complete |
 | **Phase C** | Platform Setup & Team Readiness | Docker environment, Supabase setup, Prometheus/Grafana, API keys, starter kits | ✅ Complete (09-Jun-2026) |
-| **Phase D** | Core Implementation — 9-Agent Loop | Implement all 9 agents, vector DB isolation, retrieval pipeline, evaluation metrics | 🔵 **ACTIVE — 97% done (28/29)** |
+| **Phase D** | Core Implementation — 9-Agent Loop | Implement all 9 agents, vector DB isolation, retrieval pipeline, evaluation metrics | ✅ **Complete — 29/29 done (100%)** |
 | **Phase E** | Integration & Testing | End-to-end testing, security validation, performance tuning, UAT completion | ✅ **Complete — 17/17 done (100%)** |
 | **Phase F** | Production Readiness & Launch | ECS Fargate deployment, blue/green strategy, monitoring/alerts, go-live checklist (F-1 to F-13) | 🔵 **ACTIVE — 85% done (11/13)**; F-10 BACKLOG, F-12 ⏸ Arch Review |
 
@@ -1435,6 +1435,7 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 | **Your task details** | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | Find your task ID, acceptance criteria, blockers |
 | **Backend implementation** | [autorag-server/README.md](autorag-server/README.md) | FastAPI routes, LangGraph agents, database setup |
 | **Frontend/UI development** | [autorag-client/README.md](autorag-client/README.md) | Next.js pages, components, design system, Tailwind |
+| **Frontend screen specs** | [project-guides/Frontend-Engineering-Handbook-v2.0.md](project-guides/Frontend-Engineering-Handbook-v2.0.md) | 36-chapter UI handbook — read before building any page (Ch 22–26 = Retrieve/Eval/Deploy/Audit/Settings) |
 | **Infrastructure setup** | [infra/README.md](infra/README.md) | Terraform modules, AWS provisioning, environment config |
 | **System monitoring** | [observability/README.md](observability/README.md) | Prometheus, Grafana, alerts, SLO targets |
 | **Architecture deep dive** | [architecture/README.md](architecture/README.md) | System design, 9-agent loop specs, decision records |
@@ -1447,4 +1448,4 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 
 *This README is the first file any new team member reads. It is kept up to date with every project change.*
 *For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md). For active contributors see [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md).*
-*Last updated: 29-Jun-2026 — Phase D 97% (28/29); Phase E 100% (17/17); Phase F 85% (11/13); all E and F tasks synced to DONE*
+*Last updated: 29-Jun-2026 — Phase D 100% (29/29) COMPLETE; Phase E 100% (17/17); Phase F 85% (11/13); Frontend Handbook v2.0 published; all E/F tasks synced*
