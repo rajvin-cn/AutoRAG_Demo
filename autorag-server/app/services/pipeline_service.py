@@ -10,7 +10,6 @@ Rule 30: UUID v7 PKs, org-scoped queries, soft-delete pattern.
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
 
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -50,7 +49,7 @@ class PipelineService(BaseService):
             organization_id: Tenant UUID string -- mandatory.
             x_trace_id: Request correlation ID (propagated from API header).
             chunk_strategy: semantic | hierarchical | late -- optional.
-            embedding_model: Must be gemini-embedding-2 (768-dim fixed contract).
+            embedding_model: Must be gemini-embedding-2 (768-dim frozen contract).
 
         Returns:
             Dict representation of the created Pipeline.
@@ -83,12 +82,11 @@ class PipelineService(BaseService):
 
         await self.db.commit()
 
-        log = logger.bind(
+        logger.bind(
             pipeline_id=str(pipeline.id),
             org_id=organization_id,
             x_trace_id=x_trace_id,
-        )
-        log.info("pipeline.created")
+        ).info("pipeline.created")
 
         return _pipeline_to_dict(pipeline)
 
@@ -159,7 +157,7 @@ class PipelineService(BaseService):
         """Increment pipeline version and return version metadata.
 
         The new Supabase Vector table name follows the convention:
-            autorag_{pipeline_id}_{version_number}
+            autorag_{pipeline_id_no_hyphens}_{version_number}
         Table creation itself is deferred to the Builder Agent (D-12).
 
         Args:
