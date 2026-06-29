@@ -735,7 +735,7 @@ flowchart TD
 | What AI model do we use? | Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 (failover chain) |
 | What embedding model do we use? | **Gemini Embedding 2** — the only approved one |
 | How do I name a vector search table? | `autorag_{pipeline_id}_{version}` — frozen format, never change it |
-| What's the new task numbering? | Phase-based format (e.g., D-1, E-2, F-3). See [TASK_TRACKER.md](.claude/TASK_TRACKER.md) for old P-number mapping |
+| What's the new task numbering? | Phase-based format (e.g., D-1, E-2, F-3). See [TASK_TRACKER.md](../.claude/TASK_TRACKER.md) for old P-number mapping |
 
 ---
 
@@ -744,14 +744,14 @@ flowchart TD
 | Resource | Link |
 |----------|------|
 | Engineering rules (all 18) | [.claude/rules/coding-standards.md](../.claude/rules/coding-standards.md) |
-| API endpoints (all 14) | [.claude/rules/api-conventions.md](../.claude/rules/api-conventions.md) |
+| API endpoints (all 14) | [.claude/docs/API_SPEC.md](../.claude/docs/API_SPEC.md) |
 | Agent contracts | [.claude/specs/agents/](../.claude/specs/agents/) |
 | Database schema | [.claude/specs/database.md](../.claude/specs/database.md) |
 | Full tech stack | [.claude/specs/stack.md](../.claude/specs/stack.md) |
 | AWS infrastructure | [.claude/specs/aws-infrastructure.md](../.claude/specs/aws-infrastructure.md) |
 | 7-week roadmap | [.claude/PLAN.md](../.claude/PLAN.md) |
 | Sprint tasks (unified board) | [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) |
-| Task ID reference (old P-numbers) | [TASK_TRACKER.md](.claude/TASK_TRACKER.md) |
+| Task ID reference (old P-numbers) | [TASK_TRACKER.md](../.claude/TASK_TRACKER.md) |
 | Architecture decisions (why we chose each tool) | [.claude/adr/](../.claude/adr/) |
 | Architecture overview | [architecture/README.md](../architecture/README.md) |
 | Security tool guide | [security/README.md](../security/README.md) |

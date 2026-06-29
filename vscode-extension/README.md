@@ -72,4 +72,4 @@ The extension is only useful once there is a running platform to connect to.
 - [autorag-client/](../autorag-client/) — Next.js dashboard (primary UI surface)
 - [autorag-server/](../autorag-server/) — FastAPI backend (14 endpoints the extension calls)
 - [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) — Task F-10 tracking entry
-- [.claude/specs/autorag-client.md](../.claude/specs/autorag-client.md) — Frontend spec (shared type contracts)
+- [.claude/specs/frontend.md](../.claude/specs/frontend.md) — Frontend spec (shared type contracts)

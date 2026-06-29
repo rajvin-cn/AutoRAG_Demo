@@ -215,7 +215,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | D-15 | Unified Score formula | Team 2 | Mrityunjay | Sprint 3 | ✅ DONE | feature/D-15-unified-score | -- | D-1 through D-14 |
 | D-16 | RAGAS metrics (Faithfulness, Precision, Recall, MRR, nDCG, Recall@5, Recall@10, Search Latency) | Team 2 | Mrityunjay | Sprint 3 | ✅ DONE | feature/D-16-ragas-metrics | -- | D-1 through D-14 |
 | D-17 | Adversarial Q&A suite (10 questions) | Team 2 | Mrityunjay | Sprint 3 | ✅ DONE | feature/D-17-adversarial-tests | -- | D-15 |
-| D-18 | Deploy eligibility gate (Unified Score >= 0.85) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 3 | PENDING | feature/D-18-deploy-gate | -- | D-15, D-16, D-17 |
+| D-18 | Deploy eligibility gate (Unified Score >= 0.85) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 3 | ✅ DONE | feature/D-18-deploy-gate | -- | D-15, D-16, D-17 |
 
 ---
 
@@ -260,11 +260,11 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | E-5 | Configurator wizard (6-step UI) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-5-configurator-wizard | -- | D-1 |
 | E-6 | Real-time agent progress charts | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-6-realtime-charts | -- | E-4 |
 | E-9 | Authentication UI (Login, Signup, Forgot Password — email/password only) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-9-auth-ui | project-guides/team-9/STARTER_KIT.md | D-1 |
-| E-10 | Retrieval page UI (query → rewrite → chunks display + scores) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-10-retrieval-ui | -- | E-4, D-13 |
-| E-11 | Evaluation page UI (Unified Score gauge, RAGAS metrics, hallucination score) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-11-evaluation-ui | -- | E-4, D-15, D-16 |
-| E-12 | Deployment page UI (Blue/Green traffic split, Promote/Rollback buttons) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-12-deployment-ui | -- | E-4, D-18 |
-| E-13 | Audit Logs UI (table + filters + CSV export + pagination) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-13-audit-logs-ui | -- | E-4, D-4 |
-| E-14 | Settings UI (Profile, Org, Theme, Notifications, API Keys, Members) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-14-settings-ui | -- | E-4, D-1 |
+| E-10 | Retrieval page UI (query → rewrite → chunks display + scores) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-10-retrieval-ui | -- | E-4, D-13 |
+| E-11 | Evaluation page UI (Unified Score gauge, RAGAS metrics, hallucination score) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-11-evaluation-ui | -- | E-4, D-15, D-16 |
+| E-12 | Deployment page UI (Blue/Green traffic split, Promote/Rollback buttons) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-12-deployment-ui | -- | E-4, D-18 |
+| E-13 | Audit Logs UI (table + filters + CSV export + pagination) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-13-audit-logs-ui | -- | E-4, D-4 |
+| E-14 | Settings UI (Profile, Org, Theme, Notifications, API Keys, Members) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-14-settings-ui | -- | E-4, D-1 |
 
 > **Backlog (post-launch):** Social Login (OAuth — Google/Microsoft/GitHub), Billing page, VS Code Extension (F-10)
 
@@ -274,9 +274,9 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| F-1 | Blue-Green ECS Fargate deploy | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/F-1-blue-green-deploy | -- | E-1 to E-6 |
-| F-2 | Auto-rollback canary (error > 1%, p95 > 3s) | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/F-2-auto-rollback | -- | F-1 |
-| F-3 | Prometheus + Grafana dashboards | Team 1 | Ashish Singh | Sprint 5 | PENDING | feature/F-3-observability | -- | D-1 |
+| F-1 | Blue-Green ECS Fargate deploy | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-1-blue-green-deploy | -- | E-1 to E-6 |
+| F-2 | Auto-rollback canary (error > 1%, p95 > 3s) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-2-auto-rollback | -- | F-1 |
+| F-3 | Prometheus + Grafana dashboards | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-3-observability | -- | D-1 |
 | F-4 | Load testing + performance validation | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-4-load-testing | -- | F-1 |
 | F-5 | Security hardening + gitleaks + bandit | Team 8 | Gopinadh Bapatla | Sprint 5 | ✅ DONE | feature/F-5-security-hardening | -- | E-6 |
 | F-6 | Terraform infra finalization (ECS, ALB, WAF) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-6-terraform-prod | -- | F-1 |

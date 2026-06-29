@@ -105,4 +105,4 @@ execution_trace: list[dict] = [
 
 > Full orchestration: `autorag-server/app/core/workflow.py`
 > GraphState schema: `autorag-server/app/core/state.py`
-> CLAUDE.md §1 9-Agent Loop | [TASK_TRACKER.md D-7 through D-9](../../../TASK_TRACKER.md) (see [TASK_TRACKER.md](.claude/TASK_TRACKER.md))
+> CLAUDE.md §1 9-Agent Loop | [TASK_TRACKER.md D-7 through D-9](../../TASK_TRACKER.md)

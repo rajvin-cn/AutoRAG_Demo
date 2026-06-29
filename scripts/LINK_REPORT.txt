@@ -1,19 +1,5 @@
 AutoRAG Link Validation Report — 29-Jun-2026
-Scanned: 157 files | Checked: 447 links | Broken: 15
+Scanned: 157 files | Checked: 446 links | Broken: 1
 
 BROKEN LINKS (fix manually):
-  BROKEN .claude\CLAUDE.md:538 → path
-  BROKEN architecture\README.md:38 → ../.claude/specs/autorag-client.md
-  BROKEN architecture\README.md:211 → ../project-guides/AutoRAG_Complete_Infrastructure_Setup_Guide.md
-  BROKEN project-guides\ONBOARDING.md:738 → .claude/TASK_TRACKER.md
-  BROKEN project-guides\ONBOARDING.md:747 → ../.claude/rules/api-conventions.md
-  BROKEN project-guides\ONBOARDING.md:754 → .claude/TASK_TRACKER.md
-  BROKEN scripts\README.md:91 → ../project-guides/AutoRAG_Complete_Infrastructure_Setup_Guide.md
-  BROKEN vscode-extension\README.md:75 → ../.claude/specs/autorag-client.md
-  BROKEN project-guides\team-3\STARTER_KIT.md:748 → ../../.claude/specs/agents/query_rewriter.md
-  BROKEN project-guides\team-3\STARTER_KIT.md:749 → ../../.claude/specs/agents/improver.md
-  BROKEN .claude\prompts\refactor-messy-code.md:158 → .claude/TASK_TRACKER.md
-  BROKEN .claude\prompts\review-code.md:164 → .claude/TASK_TRACKER.md
-  BROKEN .claude\rules\86-cost-latency-monitoring.md:87 → AGENT_COST_AND_LATENCY_GUIDE.md
-  BROKEN .claude\specs\agents\README.md:108 → ../../../TASK_TRACKER.md
-  BROKEN .claude\specs\agents\README.md:108 → .claude/TASK_TRACKER.md
+  BROKEN .claude/CLAUDE.md:538 -> path

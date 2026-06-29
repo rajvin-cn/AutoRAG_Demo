@@ -84,4 +84,4 @@ High-cost pipelines directly reduce deployment eligibility. Monitor cost not jus
 
 ## Reference:
 
-Full implementation guide: [`docs/AGENT_COST_AND_LATENCY_GUIDE.md`](AGENT_COST_AND_LATENCY_GUIDE.md)
+Full implementation guide: [`docs/AGENT_COST_AND_LATENCY_GUIDE.md`](../docs/AGENT_COST_AND_LATENCY_GUIDE.md)

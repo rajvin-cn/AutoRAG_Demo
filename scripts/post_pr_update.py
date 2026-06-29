@@ -25,6 +25,7 @@ Dependencies: stdlib only (pathlib, re, subprocess, datetime, argparse)
 from __future__ import annotations
 
 import argparse
+import collections
 import os
 import re
 import subprocess
@@ -310,19 +311,26 @@ def pass1_task_tracker(dry_run: bool, limit_tasks: list[str] | None) -> dict:
 
 def pass2_stale_refs(dry_run: bool) -> dict:
     """Walk every .md file and apply stale reference replacements."""
-    stats = {"files_scanned": 0, "files_modified": 0, "replacements": 0}
+    stats: dict = {
+        "files_scanned": 0,
+        "files_modified": 0,
+        "replacements": 0,
+        "touched_files": [],   # Path objects for tree output
+        "scanned_dirs": set(), # folder names for coverage proof
+    }
     md_files = all_md_files()
 
     for path in md_files:
         stats["files_scanned"] += 1
+        # Track every unique folder visited (proves exhaustive coverage)
+        rel_dir = str(path.parent.relative_to(REPO_ROOT)).replace("\\", "/")
+        stats["scanned_dirs"].add(rel_dir if rel_dir != "." else "(root)")
+
         content = read(path)
-        original = content
         file_changes = 0
 
         for pattern, replacement, reason in STALE_REPLACEMENTS:
-            # Skip empty replacements for lines (remove entire line logic)
             if replacement == "":
-                # Remove lines containing the pattern
                 lines = content.splitlines(keepends=True)
                 new_lines = []
                 for line in lines:
@@ -330,7 +338,7 @@ def pass2_stale_refs(dry_run: bool) -> dict:
                         file_changes += 1
                         if dry_run:
                             rel = path.relative_to(REPO_ROOT)
-                            print(f"  [DRY-RUN] {rel}: remove line matching '{pattern[:40]}...'")
+                            print(f"  [DRY-RUN] {rel}: remove line matching '{pattern[:40]}'")
                     else:
                         new_lines.append(line)
                 content = "".join(new_lines)
@@ -341,12 +349,13 @@ def pass2_stale_refs(dry_run: bool) -> dict:
                     content = new_content
                     if dry_run:
                         rel = path.relative_to(REPO_ROOT)
-                        print(f"  [DRY-RUN] {rel}: {n}x '{reason}'")
+                        print(f"  [DRY-RUN] {rel}: {n}x {reason}")
 
         if file_changes > 0:
             stats["replacements"] += file_changes
             if write(path, content, dry_run):
                 stats["files_modified"] += 1
+                stats["touched_files"].append(path)
                 rel = path.relative_to(REPO_ROOT)
                 if not dry_run:
                     print(f"  [EDIT] {rel} -- {file_changes} fix(es)")
@@ -358,7 +367,7 @@ def pass2_stale_refs(dry_run: bool) -> dict:
 
 def pass3_link_validation() -> dict:
     """Check every [text](path) internal link in every .md file."""
-    stats = {"files_scanned": 0, "links_checked": 0, "broken_links": 0}
+    stats: dict = {"files_scanned": 0, "links_checked": 0, "broken_links": 0, "broken_list": []}
     broken: list[str] = []
     md_files = all_md_files()
 
@@ -386,8 +395,10 @@ def pass3_link_validation() -> dict:
 
                 if not target.exists():
                     rel_path = path.relative_to(REPO_ROOT)
-                    msg = f"  BROKEN {rel_path}:{i} → {href}"
+                    rel_str = str(rel_path).replace("\\", "/")
+                    msg = f"  BROKEN {rel_str}:{i} -> {href}"
                     broken.append(msg)
+                    stats["broken_list"].append(msg)
                     stats["broken_links"] += 1
 
     # Write report
@@ -537,10 +548,43 @@ def pass5_html_tracker(dry_run: bool) -> dict:
     return stats
 
 
+# ── Tree output helper ────────────────────────────────────────────────────────
+
+def print_file_tree(touched_files: list[Path], label: str) -> None:
+    """
+    Print touched files in a project-tree style view.
+    Groups files by folder, sorted alphabetically, using ASCII tree lines.
+    Only shows files the script actually modified.
+    """
+    if not touched_files:
+        print(f"  (no files {label})")
+        return
+
+    # Group by parent folder relative to REPO_ROOT
+    by_folder: dict[str, list[str]] = collections.defaultdict(list)
+    for p in sorted(touched_files):
+        rel = p.relative_to(REPO_ROOT)
+        folder = str(rel.parent).replace("\\", "/")
+        by_folder[folder].append(rel.name)
+
+    folders = sorted(by_folder.keys())
+    for fi, folder in enumerate(folders):
+        is_last_folder = fi == len(folders) - 1
+        folder_prefix = "    " if is_last_folder else "|   "
+        folder_connector = "`-- " if is_last_folder else "|-- "
+
+        print(f"  {folder_connector}{folder}/")
+        files = sorted(by_folder[folder])
+        for i, fname in enumerate(files):
+            is_last = i == len(files) - 1
+            file_connector = "`-- " if is_last else "|-- "
+            print(f"  {folder_prefix}{file_connector}{fname}")
+
+
 # ── Pass 6: Consistency report ────────────────────────────────────────────────
 
 def pass6_report(all_stats: dict) -> None:
-    """Print a consolidated summary."""
+    """Print a consolidated summary with project-tree style file view."""
     print("\n" + "=" * 60)
     print("  AutoRAG Post-PR Update — Summary")
     print("=" * 60)
@@ -561,10 +605,24 @@ def pass6_report(all_stats: dict) -> None:
     print(f"  Files modified  : {p2.get('files_modified', 0)}")
     print(f"  Replacements    : {p2.get('replacements', 0)}")
 
+    touched_p2 = p2.get("touched_files", [])
+    if touched_p2:
+        print(f"\n  Files modified (Pass 2):")
+        print_file_tree(touched_p2, "modified")
+
     print(f"\nPass 3 — Link Validation")
     print(f"  Files scanned   : {p3.get('files_scanned', 0)}")
     print(f"  Links checked   : {p3.get('links_checked', 0)}")
     print(f"  Broken links    : {p3.get('broken_links', 0)}")
+
+    broken_files = list({
+        REPO_ROOT / b.split(" ")[2].split(":")[0]
+        for b in p3.get("broken_list", [])
+        if len(b.split(" ")) > 2
+    })
+    if broken_files:
+        print(f"\n  Files with broken links (Pass 3):")
+        print_file_tree(broken_files, "with broken links")
 
     print(f"\nPass 4 — Misplaced Files")
     print(f"  Files moved     : {p4.get('files_moved', 0)}")
@@ -573,6 +631,12 @@ def pass6_report(all_stats: dict) -> None:
     print(f"\nPass 5 — HTML Tracker")
     print(f"  Badges updated  : {p5.get('badges_updated', 0)}")
     print(f"  File changed    : {'yes' if p5.get('file_changed') else 'no'}")
+
+    # Full folder coverage confirmation
+    print(f"\n  Folders scanned (Pass 2):")
+    scanned_dirs = p2.get("scanned_dirs", set())
+    for d in sorted(scanned_dirs):
+        print(f"    {d}/")
 
     print("\n" + "=" * 60)
 
