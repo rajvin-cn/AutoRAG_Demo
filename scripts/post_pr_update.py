@@ -50,11 +50,14 @@ LINK_REPORT = REPO_ROOT / "scripts" / "LINK_REPORT.txt"
 # Folders skipped during recursive walks
 SKIP_DIRS = {".git", "node_modules", ".venv", ".turbo", "__pycache__", "mydocs"}
 
-# Frozen files — never modified (frozen contracts per CLAUDE.md)
+# Frozen files — never modified (frozen contracts per CLAUDE.md + self-exclusion)
 FROZEN_FILES = {
     REPO_ROOT / ".claude" / "docs" / "DB_SCHEMA.md",
     REPO_ROOT / ".claude" / "docs" / "API_SPEC.md",
     REPO_ROOT / ".claude" / "docs" / "GRAPH_STATE.md",
+    # Self-exclusion: this script contains pattern strings like "Next.js 16"
+    # in reason text — applying SOURCE_STALE_REPLACEMENTS to itself would corrupt them.
+    Path(__file__).resolve(),
 }
 
 # Statuses that must NEVER be auto-overwritten
@@ -138,7 +141,36 @@ STALE_REPLACEMENTS = [
     ),
 ]
 
-# ── Pass 2b: date-stamp updates in shell/PowerShell scripts ──────────────────
+# ── Pass 2b: stale refs safe for source code (.py/.ts/.tsx/.js/.tf) ──────────
+# Only version strings and badge values — never path replacements or markdown links.
+# These patterns are safe because they only appear in comments or string literals.
+SOURCE_STALE_REPLACEMENTS = [
+    (
+        r"\bNext\.js 16\b",
+        "Next.js 15",
+        "Next.js 16 in source comment/string -- correct version is 15",
+    ),
+    (
+        r"Next\.js-16\b",
+        "Next.js-15",
+        "Next.js-16 badge string in source -- correct version is 15",
+    ),
+    (
+        r"\bnext@\^16\b",
+        "next@^15",
+        "next@^16 in source -- correct version is ^15",
+    ),
+    (
+        r"\bNext\.js 14\b",
+        "Next.js 15",
+        "Next.js 14 in source -- v3.0 stack uses 15",
+    ),
+]
+
+# Source file extensions where SOURCE_STALE_REPLACEMENTS are applied
+SOURCE_CODE_EXTENSIONS = {".py", ".ts", ".tsx", ".js", ".tf"}
+
+# ── Pass 2c: date-stamp updates in shell/PowerShell scripts ──────────────────
 # Patterns applied only to .sh and .ps1 files in scripts/
 # Each entry: (pattern, replacement, reason)
 SCRIPT_DATE_REPLACEMENTS = [
@@ -381,7 +413,8 @@ def _apply_replacements(
 def pass2_stale_refs(dry_run: bool) -> dict:
     """
     Walk every .md file for stale reference fixes (STALE_REPLACEMENTS).
-    Also walks .sh, .ps1, and scripts/README.md for date-stamp updates (SCRIPT_DATE_REPLACEMENTS).
+    Also walks .sh/.ps1/scripts/README.md for date-stamp updates (SCRIPT_DATE_REPLACEMENTS).
+    Also walks .py/.ts/.tsx/.js/.tf for safe version-string fixes (SOURCE_STALE_REPLACEMENTS).
     """
     stats: dict = {
         "files_scanned": 0,
@@ -437,6 +470,36 @@ def pass2_stale_refs(dry_run: bool) -> dict:
                     stats["touched_files"].append(path)
                 if not dry_run:
                     print(f"  [EDIT] {path.relative_to(REPO_ROOT)} -- {n} date fix(es)")
+
+    # --- Part C: version-string fixes in source code (.py/.ts/.tsx/.js/.tf) ---
+    for path in REPO_ROOT.rglob("*"):
+        if path.is_dir():
+            continue
+        if any(part in SKIP_DIRS for part in path.parts):
+            continue
+        if path.suffix.lower() not in SOURCE_CODE_EXTENSIONS:
+            continue
+        if path in FROZEN_FILES:
+            continue
+        try:
+            content = path.read_text(encoding="utf-8", errors="strict")
+        except (UnicodeDecodeError, PermissionError):
+            continue
+
+        stats["files_scanned"] += 1
+        rel_dir = str(path.parent.relative_to(REPO_ROOT)).replace("\\", "/")
+        stats["scanned_dirs"].add(rel_dir if rel_dir != "." else "(root)")
+
+        content, n = _apply_replacements(path, content, SOURCE_STALE_REPLACEMENTS, dry_run)
+
+        if n > 0:
+            stats["replacements"] += n
+            if write(path, content, dry_run):
+                stats["files_modified"] += 1
+                if path not in stats["touched_files"]:
+                    stats["touched_files"].append(path)
+                if not dry_run:
+                    print(f"  [EDIT] {path.relative_to(REPO_ROOT)} -- {n} source fix(es)")
 
     return stats
 
