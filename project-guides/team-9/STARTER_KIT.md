@@ -748,6 +748,322 @@ Permanently excluded from scope:
 
 ---
 
+## Phase F Sprint 6 — Advanced Frontend Workspaces
+
+> **Source**: Frontend Engineering Handbook v2.0 — Chapters 28–34
+> **Sprint 6 tasks**: F-14 through F-20 — all owned by Team 9
+
+### Sprint 6 Task Overview
+
+| Task | Route | Handbook Chapter | Status |
+|------|-------|-----------------|--------|
+| F-14 | `/diagnose` | Ch 28 — Diagnoser Workspace | PENDING |
+| F-15 | `/improve` | Ch 29 — Improver Workspace | PENDING |
+| F-16 | `/experiments` | Ch 30 — Experiments | PENDING |
+| F-17 | `/documents` | Ch 31 — Documents Management | PENDING |
+| F-18 | `/knowledge` | Ch 32 — Knowledge Base | PENDING |
+| F-19 | `/health` | Ch 33 — System Health Dashboard | PENDING |
+| F-20 | `/pipelines/[id]/history` | Ch 34 — Pipeline Version History | PENDING |
+
+### Sprint 6 New Routes (add to sidebar nav)
+
+```
+app/
+  diagnose/page.tsx
+  improve/page.tsx
+  experiments/page.tsx
+  documents/page.tsx
+  knowledge/page.tsx
+  health/page.tsx
+  pipelines/[id]/history/page.tsx
+```
+
+### Sprint 6 New Components
+
+```
+components/
+  diagnoser/
+    FailureClassificationCard.tsx      # F-01..F-05 codes with icons + severity
+    RootCausePanel.tsx                 # analysis text + recommended fix CTA
+    CorrelationHeatmap.tsx             # metric × failure type heatmap (Recharts)
+  improver/
+    VariantCard.tsx                    # config delta + predicted score improvement
+    ConfigCompareTable.tsx             # side-by-side current vs variant params
+    ApproveRejectButtons.tsx           # approve (sends to eval) / reject variant
+  experiments/
+    ExperimentTable.tsx                # sortable list with score/latency/cost cols
+    RunComparePanel.tsx                # diff view for two selected runs
+    PromoteButton.tsx                  # promote winning experiment → evaluation
+  documents/
+    UploadDropzone.tsx                 # drag-drop + click, multi-file, progress bar
+    DocumentsTable.tsx                 # list with status badge + metadata drawer
+    IngestionStatusBadge.tsx           # pending/processing/indexed/failed
+  knowledge/
+    ChunkBrowser.tsx                   # paginated chunk list with metadata sidebar
+    SemanticSearchTest.tsx             # query input + ranked result list
+    CollectionHealthCard.tsx           # vector index stats (count, size, freshness)
+  health/
+    ServiceStatusGrid.tsx              # FastAPI/Redis/Supabase/Gemini/Cohere/ECS cards
+    AlertFeed.tsx                      # live scrolling alert list (last 25)
+    MetricGauge.tsx                    # p95 latency + error rate radial gauges
+  pipeline-history/
+    VersionTimeline.tsx                # chronological list of versions
+    ConfigDiffViewer.tsx               # key → old value / new value diff table
+    RestoreVersionButton.tsx           # confirm dialog → POST /api/v1/pipelines/{id}/restore
+```
+
+---
+
+## F-14 — Diagnoser Workspace
+
+### Branch
+
+```
+feature/F-14-diagnoser-ui
+```
+
+### Objective
+
+Build the Diagnoser Workspace at `/diagnose` — shows failure classification (F-01..F-05), root cause analysis from the Diagnoser agent, recommended corrective actions, and correlation between metrics and failure types.
+
+**Handbook reference**: Chapter 28 — Diagnoser Workspace
+
+### Acceptance Criteria
+
+```
+✓ /diagnose route renders inside AppShell
+✓ Pipeline selector at top — loads active pipelines from GET /api/v1/pipelines
+✓ Failure classification card — F-01 to F-05 codes with label + severity colour
+✓ Root cause analysis panel — diagnosis text + recommended fix
+✓ Correlation heatmap — failure type vs metric (Recharts HeatMap or custom SVG)
+✓ "Send to Improver" CTA button — navigates to /improve with pipeline_id
+✓ TypeScript: zero `any` types
+✓ Dark mode supported — bg-bg-main / bg-bg-card tokens only
+✓ Mobile responsive (375px minimum)
+✓ prefers-reduced-motion on all animations
+```
+
+### API calls
+
+```typescript
+// GET /api/v1/diagnose?pipeline_id=xxx
+// Returns: { failure_type, root_cause, remediation_hint, x_trace_id }
+apiClient.getDiagnosis(pipelineId: string): Promise<DiagnosisResult>
+```
+
+---
+
+## F-15 — Improver Workspace
+
+### Branch
+
+```
+feature/F-15-improver-ui
+```
+
+### Objective
+
+Build the Improver Workspace at `/improve` — shows AI-generated pipeline variant configs, predicted score improvements, side-by-side parameter comparison, and approve/reject controls.
+
+**Handbook reference**: Chapter 29 — Improver Workspace
+
+### Acceptance Criteria
+
+```
+✓ /improve route renders inside AppShell
+✓ Pipeline selector — loads active pipelines
+✓ Variant cards — each card shows: params changed, predicted unified_score delta (+/-), confidence level
+✓ Side-by-side compare table — current config vs variant config (key + old value + new value)
+✓ Approve button — sends variant to evaluation (POST /api/v1/evaluate)
+✓ Reject button — removes variant from view (no API call needed)
+✓ History panel — last 5 accepted variants with scores
+✓ TypeScript: zero `any` types
+✓ Dark mode + mobile responsive + prefers-reduced-motion
+```
+
+---
+
+## F-16 — Experiments
+
+### Branch
+
+```
+feature/F-16-experiments-ui
+```
+
+### Objective
+
+Build the Experiments module at `/experiments` — MLflow-backed experiment list, compare runs by score/latency/cost, and promote winning experiments to evaluation.
+
+**Handbook reference**: Chapter 30 — Experiments
+
+### Acceptance Criteria
+
+```
+✓ /experiments route renders inside AppShell
+✓ Experiment table — sortable by unified_score, latency_p95_ms, cost_per_query_usd
+✓ Row selection (checkboxes) — select 2 runs to compare
+✓ Compare panel — side-by-side metric diff for selected runs
+✓ "Promote to Evaluation" button on best run row
+✓ Status badge per experiment: running / completed / failed / archived
+✓ TypeScript: zero `any` types
+✓ Dark mode + mobile responsive + prefers-reduced-motion
+```
+
+### API calls
+
+```typescript
+// GET /api/v1/experiments?pipeline_id=&limit=&offset=
+apiClient.listExperiments(params): Promise<ExperimentRun[]>
+```
+
+---
+
+## F-17 — Documents Management
+
+### Branch
+
+```
+feature/F-17-documents-ui
+```
+
+### Objective
+
+Build the Documents Management module at `/documents` — upload, list, reprocess, and archive knowledge source documents used by RAG pipelines.
+
+**Handbook reference**: Chapter 31 — Documents Management
+
+### Acceptance Criteria
+
+```
+✓ /documents route renders inside AppShell
+✓ Drag-drop upload zone — multi-file, shows upload progress per file
+✓ Documents table — columns: filename, size, type, status badge, uploaded_at, actions
+✓ Status badge: pending / processing / indexed / failed (colour coded)
+✓ Metadata drawer — slide-in panel with chunk_count, page_count, strategy, source_uri
+✓ Reprocess button — per-row action for failed/stale docs
+✓ Archive button — soft-delete with confirm dialog
+✓ Search bar — filter by filename or status
+✓ TypeScript: zero `any` types
+✓ Dark mode + mobile responsive + prefers-reduced-motion
+```
+
+### API calls
+
+```typescript
+// POST /api/v1/ingest (multipart/form-data)
+apiClient.uploadDocuments(files: File[], pipelineId: string): Promise<IngestResult>
+
+// GET /api/v1/documents?pipeline_id=
+apiClient.listDocuments(pipelineId: string): Promise<Document[]>
+```
+
+---
+
+## F-18 — Knowledge Base
+
+### Branch
+
+```
+feature/F-18-knowledge-base-ui
+```
+
+### Objective
+
+Build the Knowledge Base module at `/knowledge` — browse indexed chunks, run semantic search tests, inspect embeddings, and monitor vector collection health.
+
+**Handbook reference**: Chapter 32 — Knowledge Base
+
+### Acceptance Criteria
+
+```
+✓ /knowledge route renders inside AppShell
+✓ Collection health cards — chunk count, embedding dimensions (768), index size, freshness
+✓ Chunk browser — paginated list (25/page), each row: text excerpt, source_uri, chunk_strategy badge, score
+✓ Semantic search test panel — query input → ranked result list with similarity scores
+✓ Filter by chunk_strategy (semantic / hierarchical / late)
+✓ TypeScript: zero `any` types
+✓ Dark mode + mobile responsive + prefers-reduced-motion
+```
+
+---
+
+## F-19 — System Health Dashboard
+
+### Branch
+
+```
+feature/F-19-health-dashboard-ui
+```
+
+### Objective
+
+Build the System Health Dashboard at `/health` — real-time visibility into infra component health, p95 latency, error rate, and live alert feed.
+
+**Handbook reference**: Chapter 33 — System Health Dashboard
+
+### Acceptance Criteria
+
+```
+✓ /health route renders inside AppShell
+✓ Service status grid — cards for: FastAPI, Redis, Supabase DB, Supabase Vector, Gemini, Cohere, ECS
+✓ Each card: UP/DOWN/DEGRADED badge + last-checked timestamp
+✓ p95 latency gauge (Recharts RadialBarChart) — green <1s, amber 1–3s, red >3s
+✓ Error rate gauge — green <0.5%, amber 0.5–1%, red >1%
+✓ Alert feed — last 25 alerts, colour by severity (info/warn/error)
+✓ Auto-refresh every 30 seconds (useInterval hook)
+✓ TypeScript: zero `any` types
+✓ Dark mode + mobile responsive + prefers-reduced-motion
+```
+
+### API calls
+
+```typescript
+// GET /api/v1/health/components
+apiClient.getComponentHealth(): Promise<ComponentHealth[]>
+```
+
+---
+
+## F-20 — Pipeline Version History
+
+### Branch
+
+```
+feature/F-20-pipeline-history-ui
+```
+
+### Objective
+
+Build the Pipeline Version History module at `/pipelines/[id]/history` — complete version timeline per pipeline, config diff viewer, and restore controls.
+
+**Handbook reference**: Chapter 34 — Pipeline Version History
+
+### Acceptance Criteria
+
+```
+✓ /pipelines/[id]/history route renders inside AppShell
+✓ Version timeline — chronological list, each row: version label, timestamp, triggered_by, unified_score
+✓ Config diff viewer — select two versions → key / old value / new value table (added/removed/changed)
+✓ Restore button — ConfirmDialog → POST /api/v1/pipelines/{id}/restore?version=xxx
+✓ Deployment history badge per version — shows deploy status (deployed / rolled-back / skipped)
+✓ Export diff as CSV
+✓ TypeScript: zero `any` types
+✓ Dark mode + mobile responsive + prefers-reduced-motion
+```
+
+### API calls
+
+```typescript
+// GET /api/v1/pipelines/{id}/versions
+apiClient.getPipelineVersions(pipelineId: string): Promise<PipelineVersion[]>
+
+// POST /api/v1/pipelines/{id}/restore?version=xxx
+apiClient.restorePipelineVersion(pipelineId: string, version: string): Promise<void>
+```
+
+---
+
 # 5. Dependencies
 
 | Dependency | Team | Sprint | Status |

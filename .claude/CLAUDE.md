@@ -377,6 +377,13 @@ When implementing or modifying this codebase, agents MUST:
    | `/deploy` | Chapter 24 — Deployment Center |
    | `/audit` | Chapter 25 — Audit Logs |
    | `/settings/*` | Chapter 26 — Settings & Administration Center |
+   | `/diagnose` | Chapter 28 — Diagnoser Workspace |
+   | `/improve` | Chapter 29 — Improver Workspace |
+   | `/experiments` | Chapter 30 — Experiments |
+   | `/documents` | Chapter 31 — Documents Management |
+   | `/knowledge` | Chapter 32 — Knowledge Base |
+   | `/health` | Chapter 33 — System Health Dashboard |
+   | `/pipelines/[id]/history` | Chapter 34 — Pipeline Version History |
    | Dashboard, Auth, Configurator | Chapters 19–21 |
    | Component Library | Chapters 15–18 |
    | Design Tokens, Color, Typography | Chapters 10–14 |

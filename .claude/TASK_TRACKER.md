@@ -290,6 +290,22 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 ---
 
+### Phase F.2 -- Sprint 6: Advanced Frontend Workspaces (Team 9)
+
+> Source: Frontend Engineering Handbook v2.0 — Chapters 28–34. All 7 tasks assigned to Team 9 (Saurabh Kumar).
+
+| Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
+|---------|------|------|------|--------|--------|--------|-------------|--------------|
+| F-14 | Diagnoser Workspace UI `/diagnose` — failure classification (F-01..F-05), root cause analysis, recommended fix panel, correlation heatmap (Ch 28) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-14-diagnoser-ui | project-guides/team-9/STARTER_KIT.md | E-1, E-11, F-7 |
+| F-15 | Improver Workspace UI `/improve` — pipeline variant cards, predicted score delta, side-by-side config compare, approve/reject variant (Ch 29) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-15-improver-ui | project-guides/team-9/STARTER_KIT.md | E-2, E-11, F-14 |
+| F-16 | Experiments UI `/experiments` — MLflow-backed experiment list, compare runs table, score/latency/cost per run, promote winning experiment (Ch 30) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-16-experiments-ui | project-guides/team-9/STARTER_KIT.md | E-3, E-11, F-16 |
+| F-17 | Documents Management UI `/documents` — upload (drag-drop), list, reprocess, archive, per-doc ingestion status, metadata drawer (Ch 31) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-17-documents-ui | project-guides/team-9/STARTER_KIT.md | E-8, D-5, F-7 |
+| F-18 | Knowledge Base UI `/knowledge` — chunk browser, embedding inspector, semantic search test, collection health cards, vector index status (Ch 32) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-18-knowledge-base-ui | project-guides/team-9/STARTER_KIT.md | D-5, E-8, F-17 |
+| F-19 | System Health Dashboard UI `/health` — real-time infra health (FastAPI, Redis, Supabase, Gemini, Cohere, ECS), p95 latency, error rate, alert feed (Ch 33) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-19-health-dashboard-ui | project-guides/team-9/STARTER_KIT.md | F-3, F-9, F-11 |
+| F-20 | Pipeline Version History UI `/pipelines/[id]/history` — per-pipeline version timeline, config diff viewer, restore previous version, deployment history per version (Ch 34) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-20-pipeline-history-ui | project-guides/team-9/STARTER_KIT.md | D-2, E-4, E-12 |
+
+---
+
 ## Critical Dependencies
 
 These tasks block multiple downstream items. **Mark DONE immediately after merge.**
@@ -346,4 +362,4 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ---
 
-**Last Updated**: 29-Jun-2026 (IST) | **Next Review**: Phase D 100% DONE ✅; Phase E 100% DONE ✅; Phase F 85% (11/13) -- F-10 backlog, F-12 Arch Review
+**Last Updated**: 30-Jun-2026 (IST) | **Next Review**: Phase D 100% DONE ✅; Phase E 100% DONE ✅; Phase F Sprint 5: 85% (11/13) — F-10 backlog, F-12 Arch Review; Phase F Sprint 6: 7 new tasks (F-14–F-20) PENDING — Team 9
