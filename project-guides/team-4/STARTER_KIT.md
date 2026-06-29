@@ -1,7 +1,7 @@
 # 🚀 Starter Kit — Team 4
 
 **Team:** Team 4 | **Lead:** Vanishree | **Members:** Rajesh S
-**Phase:** D ✅ → E ✅ | **Sprint:** All Phase D + E tasks DONE (D-7/D-8/D-9 ✅, D-10/D-11 ✅, E-8/E-11/E-12 ✅)
+**Phase:** D ✅ → E ✅ | **Sprint:** All Phase D + E tasks DONE (D-7/D-8/D-9 ✅, D-10/D-11 ✅, E-1/E-2 ✅)
 **Updated:** 29-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
@@ -97,9 +97,11 @@ autorag-server/app/core/workflow.py     ← your main file for D-7
   app/core/state.py          — GraphState TypedDict (all field definitions) [D-7 ✅]
   app/core/workflow.py       — build_autorag_graph(), all edges, routing [D-7/D-8/D-9 ✅]
   app/graph/state.py         — backward-compat shim (re-exports from core/state)
-  app/graph/nodes/builder.py     — Builder agent (vector upsert) [D-10 ✅]
-  app/graph/nodes/compressor.py  — Compressor agent (context reduction) [D-11 ✅, E-8 ✅]
-  app/graph/nodes/query_rewriter.py — Query rewriter wiring [E-12 ✅]
+  app/graph/nodes/builder.py     — Builder agent node stub (wired in D-7 ✅; impl by Team 6)
+  app/graph/nodes/compressor.py  — Compressor agent node stub (wired in D-7 ✅; impl by Team 6 E-8)
+  app/graph/nodes/query_rewriter.py — Query rewriter node stub (wired in D-7 ✅; impl by Team 3 E-7)
+  app/graph/nodes/diagnoser.py   — Diagnoser Agent (5-type failure classification) [E-1 ✅]
+  app/graph/nodes/improver.py    — Improver Agent (variant generation) [E-2 ✅]
   tests/test_graph_init.py   — integration tests for graph transitions [D-9 ✅]
 
 ❌ YOU DO NOT OWN:
@@ -892,4 +894,4 @@ key = settings.gemini_api_key
 ---
 
 *Prepared by Mahesh Kumar | Updated 29-Jun-2026 | Version 3.0*
-*Supersedes v2.0 (23-Jun-2026) — all Phase D+E tasks complete; D-10/D-11/E-8/E-11/E-12 added to ownership table*
+*Supersedes v2.0 (23-Jun-2026) — all Phase D+E tasks complete; D-7/D-8/D-9/E-1/E-2 complete; node stubs wired (builder, compressor, query_rewriter) — impl by Teams 6, 3*

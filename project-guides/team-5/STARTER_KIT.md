@@ -1,7 +1,7 @@
 # 🚀 Starter Kit — Team 5
 
 **Team:** Team 5 | **Lead:** Vishal Prasad | **Members:** Vishal Prasad, Ramgopal Gupta
-**Phase:** D → E | **Sprint:** D-5 ✅, D-12 ✅, D-15 ✅, D-16 ✅, E-13 ✅, E-14 ✅ DONE | D-3 ⏸ PENDING
+**Phase:** D ✅ → E ✅ | **Sprint:** D-3 ✅, D-5 ✅, D-12 ✅, D-15 ✅, D-16 ✅, E-13 ✅, E-14 ✅ — All DONE
 **Updated:** 29-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
@@ -42,7 +42,7 @@
 ## Current Phase
 
 ```
-D-3   ⏸ SQLAlchemy Async Models — PENDING (only remaining Phase D task — start now)
+D-3   ✅ DONE — SQLAlchemy Async Models (feature/D-3-backend-core-schema, 29-Jun-2026)
 D-5   ✅ DONE — Supabase Storage (PR #29 merged)
 D-12  ✅ DONE — Gemini Embedding 2 Batch Service (PR #22, 26-Jun-2026)
         → embedding_service.py: 768-dim, batch up to 100 chunks, x_trace_id propagated
@@ -62,12 +62,17 @@ F-12  ⏸ agent_metrics Alembic migration — stub in migrations/versions/0006_a
 ### Your Current Goal
 
 ```
-D-5 ✅, D-12 ✅, D-15 ✅, D-16 ✅, E-13 ✅, E-14 ✅ are all DONE.
+All Team 5 tasks are DONE:
 
-One remaining task:
-D-3   SQLAlchemy Async Models — PENDING, no blockers
-      Branch: feature/D-3-sqlalchemy-models
-      This is the only remaining Phase D task across all teams.
+D-3   ✅ SQLAlchemy Async Models — DONE (29-Jun-2026)
+D-5   ✅ Supabase Storage upload — DONE
+D-12  ✅ Gemini Embedding 2 Batch Service — DONE
+D-15  ✅ Redis task queue — DONE
+D-16  ✅ Task polling endpoint — DONE
+E-13  ✅ Observer Agent — DONE
+E-14  ✅ Diagnoser Agent — DONE
+
+Team 5 is in maintenance/support mode.
 ```
 
 ### Read These Files First
@@ -107,7 +112,7 @@ autorag-server/
 ## You OWN
 
 ```
-SQLAlchemy async models — all 9 tables (D-3 ⏸ PENDING)
+SQLAlchemy async models — all 9 tables (D-3 ✅ DONE)
 Supabase Storage upload integration (D-5 ✅ DONE)
 Gemini Embedding 2 batch service (D-12 ✅ DONE)
 Redis task queue — async worker coordination (D-15 ✅ DONE)
@@ -732,22 +737,22 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 
 After each task merges into `development`:
 
-D-5 ✅, D-12 ✅, D-15 ✅, D-16 ✅, E-13 ✅, E-14 ✅ are already DONE in TASK_TRACKER.md.
+All Team 5 tasks are already DONE in TASK_TRACKER.md:
+D-3 ✅, D-5 ✅, D-12 ✅, D-15 ✅, D-16 ✅, E-13 ✅, E-14 ✅
 
-After D-3 merges into `development`:
+For any future support commits:
 
 1. Open [`.claude/TASK_TRACKER.md`](../../.claude/TASK_TRACKER.md)
-2. Find the row for `D-3`
-3. Change status from `PENDING` → `DONE`
-4. Commit:
+2. Verify all Team 5 rows show `DONE`
+3. For any support-related commits:
 
 ```bash
 git add .claude/TASK_TRACKER.md
-git commit -m "docs(tracker): update D-3 status to DONE"
+git commit -m "docs(tracker): Team 5 support update"
 git push origin development
 ```
 
-5. Post in team channel: "D-3 DONE ✅ — SQLAlchemy models live, all teams can use"
+5. Post in team channel with context
 
 [↑ Back to top](#-table-of-contents)
 

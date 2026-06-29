@@ -1,7 +1,7 @@
 # 🚀 Starter Kit — Team 2
 
 **Team:** Team 2 | **Lead:** Mrityunjay | **Members:** Dorababu, Mandar Aarondekar
-**Phase:** D ✅ → E ✅ | **Sprint:** Sprint 3 ✅ DONE | Sprint 4 ✅ DONE (E-9 ✅, E-10)
+**Phase:** D ✅ → E ✅ | **Sprint:** Sprint 3 ✅ DONE (D-15, D-16, D-17) | All Team 2 tasks DONE
 **Updated:** 29-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
@@ -49,9 +49,7 @@ Phase D  ✅ Sprint 3 — All Team 2 Phase D tasks DONE
   D-15  ✅ DONE — Unified Score Formula (merged 26-Jun-2026)
   D-16  ✅ DONE — RAGAS Metrics Integration (cherry-picked from PR #21, 26-Jun-2026)
   D-17  ✅ DONE — Adversarial Q&A Benchmark
-Phase E  ✅ Complete (100%) — all Team 2 Phase E tasks DONE
-  E-9   ✅ DONE — Ingestion Agent
-  E-10  ✅ DONE — Query Rewriter Agent
+Phase E  ✅ No Phase E tasks assigned to Team 2 — maintenance/support mode
 Phase F  ✅ Phase F monitoring (F-11 ✅, F-13 ✅ via shared infra)
 ```
 
@@ -69,8 +67,6 @@ All Team 2 tasks are DONE:
 D-15 ✅  Unified Score Formula — merged
 D-16 ✅  RAGAS Metrics + MLflow Integration — merged
 D-17 ✅  Adversarial Q&A Benchmark Runner — merged
-E-9  ✅  Ingestion Agent — merged
-E-10 ✅  Query Rewriter Agent — merged
 
 Team 2 is now in maintenance/support mode.
 Support other teams with evaluation integration queries.

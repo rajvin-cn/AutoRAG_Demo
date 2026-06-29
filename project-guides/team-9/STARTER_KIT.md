@@ -109,20 +109,46 @@ autorag-client/.env.example
 ```
 autorag-client/
 ├── app/
+│   ├── (auth)/
+│   │   ├── login/page.tsx          ⭐ (E-9 ✅)
+│   │   ├── signup/page.tsx         ⭐ (E-9 ✅)
+│   │   └── forgot-password/page.tsx⭐ (E-9 ✅)
 │   ├── dashboard/
-│   │   └── page.tsx          ⭐ (E-4)
+│   │   └── page.tsx                ⭐ (E-4 ✅)
 │   ├── configurator/
-│   │   └── page.tsx          ⭐ (E-5 ✅)
-│   └── metrics/
-│       └── page.tsx          ⭐ (E-6 ✅)
+│   │   └── page.tsx                ⭐ (E-5 ✅)
+│   ├── metrics/
+│   │   └── page.tsx                ⭐ (E-6 ✅)
+│   ├── retrieve/
+│   │   └── page.tsx                ⭐ (E-10 ✅)
+│   ├── evaluation/
+│   │   └── page.tsx                ⭐ (E-11 ✅)
+│   ├── deploy/
+│   │   └── page.tsx                ⭐ (E-12 ✅)
+│   ├── audit/
+│   │   └── page.tsx                ⭐ (E-13 ✅)
+│   └── settings/
+│       ├── layout.tsx              ⭐ (E-14 ✅ sub-nav)
+│       ├── profile/page.tsx        ⭐ (E-14 ✅)
+│       ├── organization/page.tsx   ⭐ (E-14 ✅)
+│       ├── theme/page.tsx          ⭐ (E-14 ✅)
+│       ├── notifications/page.tsx  ⭐ (E-14 ✅)
+│       ├── api-keys/page.tsx       ⭐ (E-14 ✅)
+│       └── members/page.tsx        ⭐ (E-14 ✅)
 ├── components/
-│   ├── pipeline/             ⭐ (E-4 cards)
-│   ├── configurator/         ⭐ (E-5 ✅ wizard steps)
-│   └── charts/               ⭐ (E-6 ✅ recharts)
+│   ├── auth/                       ⭐ (E-9 ✅ AuthCard, LoginForm, SignupForm)
+│   ├── pipeline/                   ⭐ (E-4 ✅ PipelineList, PipelineCard)
+│   ├── configurator/               ⭐ (E-5 ✅ wizard steps)
+│   ├── charts/                     ⭐ (E-6 ✅ recharts)
+│   ├── retrieval/                  ⭐ (E-10 ✅ QueryInput, ChunkList)
+│   ├── evaluation/                 ⭐ (E-11 ✅ UnifiedScoreGauge, RAGASMetrics)
+│   ├── deployment/                 ⭐ (E-12 ✅ BlueGreenBar, DeployActionButtons)
+│   ├── audit/                      ⭐ (E-13 ✅ FilterBar, AuditLogsTable)
+│   └── settings/                   ⭐ (E-14 ✅ ProfileForm, APIKeysList)
 ├── services/
-│   └── api-client.ts         ⭐ (already exists — extend, don't rewrite)
+│   └── api-client.ts               ⭐ (extend with queryRetrieval, getObserve, listAuditLog)
 └── types/
-    └── index.ts              ⭐ (shared types)
+    └── index.ts                    ⭐ (QueryResult, ObserveResult, DeploymentRecord)
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -134,9 +160,15 @@ autorag-client/
 ## You OWN
 
 ```
-Next.js Dashboard pages (E-4)
+Next.js Dashboard pages (E-4 ✅)
 Configurator Wizard UI (E-5 ✅)
 Metrics Chart components (E-6 ✅)
+Authentication UI — Login / Signup / Forgot Password (E-9 ✅)
+Retrieval Explorer page /retrieve (E-10 ✅)
+Evaluation Dashboard page /evaluation (E-11 ✅)
+Deployment Control page /deploy (E-12 ✅)
+Audit Logs page /audit (E-13 ✅)
+Settings pages /settings/* — 6 sub-pages (E-14 ✅)
 All autorag-client frontend components
 ```
 

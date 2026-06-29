@@ -47,7 +47,7 @@ D-11  ✅ DONE — Chunking Adapters (Semantic + Hierarchical) — merged PR #16
 D-13  ✅ DONE — Hybrid Search + RRF (dense+BM25, k=60) — merged PR #18, 26-Jun-2026
 E-8   ✅ DONE — Context Compressor agent (token-budget) — merged af2f6a3, 26-Jun-2026
 
-Phase D = 97% complete (28/29 tasks done)
+Phase D = 100% complete (29/29 tasks done)
 Phase E = 100% complete (17/17 tasks done)
 Phase F = 85% complete (11/13 tasks done)
 
