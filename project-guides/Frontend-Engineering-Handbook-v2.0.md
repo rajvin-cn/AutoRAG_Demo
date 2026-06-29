@@ -18582,7 +18582,7 @@ Every frontend implementation must follow these principles:
 
 Frontend
 
-- Next.js 16
+- Next.js 15
 - React 19
 - TypeScript
 - Tailwind CSS

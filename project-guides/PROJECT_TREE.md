@@ -213,7 +213,7 @@ autorag-server/
 
 The Next.js 15 dashboard where users configure and monitor pipelines. All pages owned by **Team 9** (Lead: Saurabh Kumar). Sprint 4 tasks: E-4, E-5 ✅, E-6 ✅, E-9 ✅ → E-14.
 
-> **UI/UX Design System SOT**: [AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md](AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md)
+> **UI/UX Design System SOT**: [Frontend-Engineering-Handbook-v2.0.md](Frontend-Engineering-Handbook-v2.0.md)
 
 ```
 autorag-client/

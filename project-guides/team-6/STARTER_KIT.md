@@ -71,7 +71,7 @@ D-13  ✅ DONE — Hybrid Search + RRF (dense+BM25, k=60)
 E-8   ✅ DONE — Context Compressor agent (token-budget)
 
 No further sprint work assigned to Team 6.
-The 4-stage retrieval foundation (D-10, D-11, D-13) is live in development.
+The 4-stage retrieval foundation (D-10 ✅, D-11, D-13 ✅) is live in development.
 Downstream teams (Team 8 Reranker, Team 2 Evaluator) are unblocked.
 ```
 

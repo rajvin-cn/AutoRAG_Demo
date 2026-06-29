@@ -4,7 +4,7 @@
 **Epic**: Sprint 4 — Frontend Integration
 **Team**: Team 9 | **Lead**: Saurabh Kumar | **Member**: Manju Yadav
 **Branch**: `feature/E-9-auth-ui`
-**Design Reference**: [AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md §6](../AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md)
+**Design Reference**: [AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md §6](../Frontend-Engineering-Handbook-v2.0.md)
 **Status**: ✅ DONE
 **Priority**: 🔴 CRITICAL — blocks all protected routes (E-10, E-11, E-12, E-13, E-14)
 **Updated**: 29-Jun-2026
@@ -181,7 +181,7 @@ The following are **explicitly excluded** from this task. Any PR including these
 
 ## Design Specifications
 
-Source: [AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md §6](../AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md#6-page--auth-e-9)
+Source: [AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md §6](../Frontend-Engineering-Handbook-v2.0.md#6-page--auth-e-9)
 
 ### Layout
 
@@ -416,7 +416,7 @@ describe('LoginForm', () => {
 
 | Document | Link |
 |----------|------|
-| Design System (full auth spec §6) | [AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md](../AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md) |
+| Design System (full auth spec §6) | [AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md](../Frontend-Engineering-Handbook-v2.0.md) |
 | Team 9 Starter Kit | [STARTER_KIT.md](./STARTER_KIT.md) |
 | Task Tracker | [.claude/TASK_TRACKER.md](../../.claude/TASK_TRACKER.md) |
 | Frontend Rules (Rule 20) | [.claude/rules/20-frontend-nextjs.md](../../.claude/rules/20-frontend-nextjs.md) |

@@ -318,7 +318,7 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 
 ### Frontend Design System
 
-> 💡 **Full spec**: [project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md](project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md) — colors, typography, components, DoD checklist.
+> 💡 **Full spec**: [project-guides/Frontend-Engineering-Handbook-v2.0.md](project-guides/Frontend-Engineering-Handbook-v2.0.md) — colors, typography, components, DoD checklist.
 
 | Property | Standard |
 |----------|----------|

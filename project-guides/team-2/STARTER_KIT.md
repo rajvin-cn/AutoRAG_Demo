@@ -1,7 +1,7 @@
 # 🚀 Starter Kit — Team 2
 
 **Team:** Team 2 | **Lead:** Mrityunjay | **Members:** Dorababu, Mandar Aarondekar
-**Phase:** D ✅ → E ✅ | **Sprint:** Sprint 3 ✅ DONE | Sprint 4 ✅ DONE (E-9, E-10)
+**Phase:** D ✅ → E ✅ | **Sprint:** Sprint 3 ✅ DONE | Sprint 4 ✅ DONE (E-9 ✅, E-10)
 **Updated:** 29-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
@@ -774,7 +774,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 
 After each task merges into `development`:
 
-All Team 2 tasks (D-15, D-16, D-17, E-9, E-10) are already marked DONE in TASK_TRACKER.md.
+All Team 2 tasks (D-15, D-16, D-17 ✅, E-9 ✅, E-10) are already marked DONE in TASK_TRACKER.md.
 
 If supporting another team's integration, update the relevant task row:
 

@@ -730,7 +730,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 
 After each task merges into `development`:
 
-All Team 3 tasks (D-7, D-8, D-9, E-2, E-3, E-15, E-16, E-17) are already marked DONE in TASK_TRACKER.md.
+All Team 3 tasks (D-7, D-8 ✅, D-9 ✅, E-2 ✅, E-3, E-15, E-16, E-17) are already marked DONE in TASK_TRACKER.md.
 
 For any future support commits:
 
