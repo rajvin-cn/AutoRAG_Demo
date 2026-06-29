@@ -376,7 +376,53 @@ def pass1_task_tracker(dry_run: bool, limit_tasks: list[str] | None) -> dict:
     )
 
     stats["file_changed"] = write(TASK_TRACKER, content, dry_run)
+
+    # Pass 1b: propagate DONE status to all other .md files
+    done_ids = [tid for tid in task_ids if tid in content and "✅ DONE" in content]
+    stats["md_files_updated"] = _propagate_done_to_md(done_ids, dry_run)
+
     return stats
+
+
+def _propagate_done_to_md(done_ids: list[str], dry_run: bool) -> int:
+    """
+    For each task_id that is now DONE, update all other .md files:
+    - In markdown table cells: bare `D-5` or `D-5,` or `D-5)` -> `D-5 ✅`
+    - Patterns matched: table cell context only (surrounded by `|`, `,`, space, `)`)
+    - Never modifies TASK_TRACKER.md (already done in Pass 1) or frozen files.
+    """
+    if not done_ids:
+        return 0
+
+    updated = 0
+    skip = FROZEN_FILES | {TASK_TRACKER}
+
+    for path in all_md_files():
+        if path in skip:
+            continue
+
+        content = read(path)
+        original = content
+        file_changed = False
+
+        for tid in done_ids:
+            esc = re.escape(tid)
+            # Match task ID in table-like context (after |, space, comma)
+            # that is NOT already followed by ✅
+            pattern = rf"(?<=[|,\s(]){esc}(?!\s*✅)(?=[|,\s)\n])"
+            replacement = f"{tid} ✅"
+            new_content, n = re.subn(pattern, replacement, content)
+            if n > 0:
+                content = new_content
+                file_changed = True
+
+        if file_changed and write(path, content, dry_run):
+            updated += 1
+            rel = path.relative_to(REPO_ROOT)
+            action = "[DRY-RUN]" if dry_run else "[EDIT]"
+            print(f"  {action} {rel} -- task badges updated")
+
+    return updated
 
 
 # ── Pass 2: Stale reference fix ───────────────────────────────────────────────
@@ -898,10 +944,11 @@ def pass6_report(all_stats: dict) -> None:
     p4 = all_stats.get("pass4", {})
     p5 = all_stats.get("pass5", {})
 
-    print(f"\nPass 1 — TASK_TRACKER.md")
+    print(f"\nPass 1 — TASK_TRACKER.md + all .md files")
     print(f"  Tasks marked DONE : {p1.get('tasks_marked_done', 0)}")
     print(f"  Tasks skipped     : {p1.get('tasks_skipped', 0)}")
     print(f"  File changed      : {'yes' if p1.get('file_changed') else 'no'}")
+    print(f"  Other .md updated : {p1.get('md_files_updated', 0)} (Pass 1b badge propagation)")
 
     print(f"\nPass 2 — Stale References")
     print(f"  Files scanned   : {p2.get('files_scanned', 0)}")
@@ -986,7 +1033,7 @@ def git_commit(all_stats: dict) -> None:
 
     msg = (
         f"chore(sync): post-PR auto-update {today}\n\n"
-        f"- Tasks marked DONE: {p1.get('tasks_marked_done', 0)}\n"
+        f"- Tasks marked DONE: {p1.get('tasks_marked_done', 0)} (+ {p1.get('md_files_updated', 0)} .md files updated)\n"
         f"- Stale refs fixed: {p2.get('replacements', 0)} in {p2.get('files_modified', 0)} files\n"
         f"- Broken links flagged: {p3.get('broken_links', 0)}\n"
         f"- Files moved: {p4.get('files_moved', 0)}\n"
