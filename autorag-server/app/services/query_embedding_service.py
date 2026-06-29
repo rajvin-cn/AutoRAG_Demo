@@ -2,7 +2,7 @@
 # CONTRACT ENFORCEMENT (Query Path): APPLYING THE DECORATOR
 # -----------------------------------------------------------
 
-from ..utils.decorators import security_masker  # <-- IMPORT STRUCTURAL GUARD
+from app.utils.decorators import security_masker  # <-- IMPORT STRUCTURAL GUARD
 
 
 class QueryEmbeddingService:
