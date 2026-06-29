@@ -136,7 +136,6 @@ Governs retention, archival, deletion, and GDPR compliance for all data stores i
 | LangGraph checkpoints      | Supabase PostgreSQL `checkpoints`                 | Deleted 7 days after pipeline run completes | Automated cleanup job     | Agent team  |
 | MLflow experiment runs     | MLflow server                                     | 1 year; pruned if score < 0.50         | Manual pruning gate            | Eval team   |
 | Prometheus metrics         | Prometheus TSDB                                   | 15 days (default retention)            | Prometheus config              | Infra team  |
-| Sentry error events        | Sentry                                            | 90 days (Sentry SaaS default)          | Sentry project config          | Platform    |
 
 ### 3.2 GDPR & PII Handling
 
@@ -145,7 +144,7 @@ Governs retention, archival, deletion, and GDPR compliance for all data stores i
 | PII never stored raw | Custom PII Detection & Masking Functions mask all PII before any write to Supabase Storage, Supabase Vector, Supabase PostgreSQL, or LangGraph state |
 | Right to erasure     | Customer data deletion request → delete Supabase Storage objects + drop Supabase Vector table for that `organization_id` + soft-delete `pipelines` rows; `audit_log` entries are retained (legal obligation) |
 | Data residency       | All stores inside AWS `ap-south-1` (or region agreed with customer) — no cross-region replication of customer data                                                                         |
-| PII in logs          | Sentry scrub rules block PII fields; CloudWatch log groups have no structured PII fields                                                                                                   |
+| PII in logs          | CloudWatch log groups have no structured PII fields; structured logging ensures PII fields are masked before any write                                                                        |
 | Consent scope        | Documents ingested only after explicit API call from authenticated `organization_id` owner                                                                                                 |
 
 ### 3.3 Supabase Storage Lifecycle

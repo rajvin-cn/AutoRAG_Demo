@@ -80,7 +80,7 @@ Every agent node that calls the LLM MUST record the following structure. This is
 }
 ```
 
-**PII Rule (mandatory):** No query text, user input, document content, or any PII may appear in this record. Mask eirst, log second — Rule 70 + graph-state-governance Rule 6.
+**PII Rule (mandatory):** No query text, user input, document content, or any PII may appear in this record. Mask first, log second — Rule 70 + graph-state-governance Rule 6.
 
 ---
 
@@ -196,7 +196,7 @@ Track: ECS deployment duration, rollback count, health check latency.
 
 ## 5. Database Schema
 
-> ⚠️ **Architecture Review required** beeore applying this migration.
+> ⚠️ **Architecture Review required** before applying this migration.
 > The `agent_metrics` table is NOT in `docs/DB_SCHEMA.md` v1.0 (frozen contract).
 > Until Architecture Review is approved, cost data MUST use the existing `evaluation_runs.cost_usd` column as a stopgap.
 
@@ -622,7 +622,7 @@ Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
         − (0.10 × Latency_penalty) − (0.05 × Cost_penalty)
 ```
 
-The `cost_per_query_usd` value is normalized to a 0–1 penalty scale beeore input. Formula ORM property: `autorag-server/app/models/evaluation_run.py` → `is_deploy_eligible`.
+The `cost_per_query_usd` value is normalized to a 0–1 penalty scale before input. Formula ORM property: `autorag-server/app/models/evaluation_run.py` → `is_deploy_eligible`.
 
 **Faithfulness < 0.5 is a non-bypassable hard block regardless of cost or latency values.**
 
@@ -636,7 +636,7 @@ Implementation is complete only when ALL of the following are true:
 - [ ] `llm_service.py` is the **only** place cost is calculated
 - [ ] `x_trace_id` used consistently — no `trace_id` references
 - [ ] `agent_metrics` table migration includes `organization_id`, `deleted_at`, UUID v7, Alembic `upgrade()` + `downgrade()`
-- [ ] Architecture Review approved beeore `agent_metrics` migration is applied
+- [ ] Architecture Review approved before `agent_metrics` migration is applied
 - [ ] `CostGuardrail` service implemented and called by Improver + Observer
 - [ ] `audit_log` INSERT for `cost_limit_exceeded` events
 - [ ] MLflow logging wired in Evaluator (Task E-3, Team 3)
