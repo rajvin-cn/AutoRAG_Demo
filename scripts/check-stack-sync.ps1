@@ -5,7 +5,7 @@
 # Run manually:  pwsh -File scripts/check-stack-sync.ps1
 # Runs via:      make sync-check
 #
-# Updated: 18-Jun-2026
+# Updated: 29-Jun-2026
 # - Removed 'uv sync' from banned list (it is the correct install command)
 # - Added Rule 86 governance terms: import boto3, from qdrant_client, import openai
 # - Added 'trace_id' (must be 'x_trace_id' per all GraphState fields)
@@ -46,7 +46,7 @@ $extensions = @('*.md','*.yml','*.yaml','*.py','*.ts','*.tsx','*.tf','*.sh','*.p
 
 $found = $false
 
-Write-Host "AutoRAG v3.0 — Stack Sync Check (18-Jun-2026)" -ForegroundColor Cyan
+Write-Host "AutoRAG v3.0 — Stack Sync Check (29-Jun-2026)" -ForegroundColor Cyan
 Write-Host "===============================================" -ForegroundColor Cyan
 
 function Test-Excluded($filePath) {

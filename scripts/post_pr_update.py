@@ -377,8 +377,17 @@ def pass3_link_validation() -> dict:
         stats["files_scanned"] += 1
         content = read(path)
 
+        in_fence = False
         for i, line in enumerate(content.splitlines(), 1):
-            for match in link_re.finditer(line):
+            # Skip fenced code blocks (``` or ~~~)
+            stripped = line.strip()
+            if stripped.startswith("```") or stripped.startswith("~~~"):
+                in_fence = not in_fence
+            if in_fence:
+                continue
+            # Strip inline code spans before scanning (avoids false positives like `[text](path)`)
+            scan_line = re.sub(r"`[^`]+`", "", line)
+            for match in link_re.finditer(scan_line):
                 href = match.group(2).strip()
 
                 # Skip external URLs and mailto

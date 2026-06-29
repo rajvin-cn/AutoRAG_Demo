@@ -1,5 +1,4 @@
 AutoRAG Link Validation Report — 29-Jun-2026
-Scanned: 157 files | Checked: 446 links | Broken: 1
+Scanned: 157 files | Checked: 330 links | Broken: 0
 
-BROKEN LINKS (fix manually):
-  BROKEN .claude/CLAUDE.md:538 -> path
+All internal links are valid [OK]

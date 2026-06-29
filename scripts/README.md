@@ -1,6 +1,6 @@
 # 🔧 scripts — Bootstrap & Utility Scripts
 
-**Version**: v3.0 | **Updated**: 17-Jun-2026  
+**Version**: v3.0 | **Updated**: 29-Jun-2026  
 **Owner**: All Teams (shared development utilities)
 
 > This folder contains shell scripts for local development setup, infrastructure checks, and maintenance tasks.
@@ -24,9 +24,10 @@ scripts/
 │
 ├── dev-setup.sh             # Bash: Install uv, npm, dependencies; setup .env
 ├── dev-setup.ps1            # PowerShell: Same as above for Windows
-├── check-stack-sync.sh       # Bash: Verify all services running (Docker, PostgreSQL, Redis)
-├── check-stack-sync.ps1      # PowerShell: Same for Windows
-└── ...
+├── check-stack-sync.sh      # Bash: Scan for stale v2.4 stack references + Rule 86 violations
+├── check-stack-sync.ps1     # PowerShell: Same for Windows
+├── post_pr_update.py        # Python: 7-pass post-PR auto-update (stdlib only)
+└── LINK_REPORT.txt          # Generated: broken internal link report (gitignored)
 ```
 
 ## Key Scripts
@@ -37,6 +38,7 @@ scripts/
 | `dev-setup.ps1` | Same as above for Windows | Windows |
 | `check-stack-sync.sh` | Scan for stale v2.4 stack references + Rule 86 governance violations | Linux/macOS |
 | `check-stack-sync.ps1` | Same for Windows | Windows |
+| `post_pr_update.py` | 7-pass post-PR sync: task status, stale refs, link validation, misplaced files, HTML tracker, OCR/encoding fix | All |
 
 ## Getting Started
 
@@ -59,6 +61,13 @@ powershell -File scripts/check-stack-sync.ps1
 bash scripts/check-stack-sync.sh
 # If services down: docker compose up -d
 # If schema missing: cd autorag-server && uv run alembic upgrade head
+```
+
+**After merging a PR (lead only):**
+```bash
+python scripts/post_pr_update.py --dry-run   # preview all changes
+python scripts/post_pr_update.py --commit    # apply + commit to development
+python scripts/post_pr_update.py --pass 7   # OCR/encoding scan only
 ```
 
 ## Key Rules
