@@ -83,7 +83,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **A** | Architecture & Design | DONE | 100% | -- |
 | **B** | Foundation & Governance | DONE | 100% | -- |
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
-| **D** | Core Implementation | IN PROGRESS | 97% (28/29 done) | Only D-3 remaining; all other D tasks ✅ DONE |
+| **D** | Core Implementation | DONE | 100% (29/29 done) | All D tasks ✅ DONE |
 | **E** | Integration & Testing | DONE | 100% (17/17 done) | All E-1 through E-17 ✅ DONE |
 | **F** | Production Readiness & Launch | IN PROGRESS | 85% (11/13 done) | F-10 BACKLOG, F-12 ⏸ Arch Review; all others ✅ DONE |
 
@@ -179,7 +179,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
 | D-1 | FastAPI shell, health check, OpenAPI | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/D-1-fastapi-shell | project-guides/team-1/STARTER_KIT.md | C-8, C-9 |
 | D-2 | Alembic migrations bootstrap | Team 1 | Ashish Singh | Sprint 1 | ✅ DONE | feature/D-2-alembic-bootstrap | project-guides/team-1/STARTER_KIT.md | C-8, C-9 |
-| D-3 | Core SQL tables (pipelines, runs, evals, deploys) | Team 5 | Vishal Prasad | Sprint 1 | PENDING | feature/D-3-backend-core-schema | project-guides/team-5/STARTER_KIT.md | D-2 |
+| D-3 | Core SQL tables (pipelines, runs, evals, deploys) | Team 5 | Vishal Prasad | Sprint 1 | ✅ DONE | feature/D-3-backend-core-schema | project-guides/team-5/STARTER_KIT.md | D-2 |
 | D-4 | audit_log table (INSERT ONLY) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/D-4-immutable-audit-log | project-guides/team-10/STARTER_KIT.md | D-2 |
 | D-5 | Document parser + Supabase Storage | Team 5 + Team 7 | Vishal Prasad + Santosh Kumar Biswal | Sprint 1 | ✅ DONE | feature/D-5-ingest-document-parser | project-guides/team-5/STARTER_KIT.md | D-3 |
 | D-6 | Custom PII Detection & Masking | Team 7 | Santosh Kumar Biswal | Sprint 1 | ✅ DONE | feature/D-6-ingest-pii-masking | -- | D-5 |
@@ -346,4 +346,4 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ---
 
-**Last Updated**: 29-Jun-2026 (IST) | **Next Review**: After D-3 merge; Phase E 100% DONE; Phase F 85% (11/13)
+**Last Updated**: 29-Jun-2026 (IST) | **Next Review**: Phase D 100% DONE ✅; Phase E 100% DONE ✅; Phase F 85% (11/13) -- F-10 backlog, F-12 Arch Review
