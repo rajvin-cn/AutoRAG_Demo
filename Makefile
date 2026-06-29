@@ -4,7 +4,7 @@
 # Requires: uv (Python), node/npm (TypeScript)
 # Install uv: https://docs.astral.sh/uv/getting-started/installation/
 
-.PHONY: help setup lint format typecheck test clean sync-check verify-contracts dev security check-kits
+.PHONY: help setup lint format typecheck test clean sync-check verify-contracts dev security check-kits post-merge audit-mechanical audit-semantic
 
 help:
 	@echo "AutoRAG Architect v3.0 - Available Targets"
@@ -25,6 +25,11 @@ help:
 	@echo "Maintenance:"
 	@echo "  make clean           Remove __pycache__, .mypy_cache, .ruff_cache"
 	@echo "  make check-kits      Scan starter kits for OCR corruption (f→e pattern)"
+	@echo ""
+	@echo "Post-PR Housekeeping (run after every PR merge):"
+	@echo "  make post-merge      Step 1 (mechanical) + Step 2 (semantic audit) in sequence"
+	@echo "  make audit-mechanical  Step 1 only: dates, paths, versions, HTML tracker, OCR"
+	@echo "  make audit-semantic    Step 2 only: deep Claude audit of entire project"
 
 # ── Setup (one-time, run after cloning) ──────────────────────────────────────
 setup:
@@ -122,6 +127,37 @@ check-kits:
 	done; \
 	if [ "$$FOUND" -eq "0" ]; then echo "✅ No OCR corruption found in starter kits"; fi; \
 	exit $$FOUND
+
+# ── Post-PR Housekeeping ──────────────────────────────────────────────────────
+# Run after every PR merge to development.
+# Step 1 (mechanical): fixes dates, paths, versions, HTML tracker, OCR encoding.
+# Step 2 (semantic):   deep Claude audit — reads every file, fixes stale content.
+#
+# Requires: claude CLI installed and authenticated (claude --version to verify)
+#   Install: https://claude.ai/code
+#
+# Usage:
+#   make post-merge           # both steps in sequence
+#   make audit-mechanical     # Step 1 only (fast, ~10s, no claude needed)
+#   make audit-semantic       # Step 2 only (slower, requires claude CLI)
+
+audit-mechanical:
+	@echo "==> Step 1: Mechanical fixes (dates, paths, versions, HTML tracker, OCR)"
+	python scripts/post_pr_update.py --commit --history
+	@echo "✅ Step 1 complete"
+
+audit-semantic:
+	@echo "==> Step 2: Semantic audit (Claude reads every file, fixes stale content)"
+	@if ! command -v claude >/dev/null 2>&1; then \
+	  echo "❌ claude CLI not found. Install from https://claude.ai/code then re-run."; \
+	  exit 1; \
+	fi
+	claude -p "Deep audit the entire project -- every file, every subfolder. Fix stale refs, wrong versions, wrong LLM names, wrong task IDs, broken markdown links, outdated paths. Push to development when done."
+	@echo "✅ Step 2 complete"
+
+post-merge: audit-mechanical audit-semantic
+	@echo ""
+	@echo "✅ Post-merge housekeeping complete (mechanical + semantic)."
 
 # ── Clean ─────────────────────────────────────────────────────────────────────
 clean:
