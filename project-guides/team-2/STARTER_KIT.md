@@ -1,8 +1,8 @@
 # 🚀 Starter Kit — Team 2
 
 **Team:** Team 2 | **Lead:** Mrityunjay | **Members:** Dorababu, Mandar Aarondekar
-**Phase:** D → E | **Sprint:** Sprint 3 (main implementation)
-**Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Phase:** D ✅ → E ✅ | **Sprint:** Sprint 3 ✅ DONE | Sprint 4 ✅ DONE (E-9, E-10)
+**Updated:** 29-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -45,12 +45,14 @@
 Phase A  ✅ Complete
 Phase B  ✅ Complete
 Phase C  ✅ Complete
-Phase D  ✅ Sprint 3 — Team 2 Core Evaluation Done
-  D-15  ✅ DONE — Unified Score Formula (superseded by D-16, 26-Jun-2026)
-  D-16  ✅ DONE — RAGAS Metrics Integration — cherry-picked from PR #21, 26-Jun-2026
-  D-17 ✅  ⏳ Adversarial Q&A Benchmark — NEXT (branch: feature/D-17-adversarial-tests)
-Phase E  🔜 E-1 ✅ Diagnoser Agent
-Phase F  ⏳ Future
+Phase D  ✅ Sprint 3 — All Team 2 Phase D tasks DONE
+  D-15  ✅ DONE — Unified Score Formula (merged 26-Jun-2026)
+  D-16  ✅ DONE — RAGAS Metrics Integration (cherry-picked from PR #21, 26-Jun-2026)
+  D-17  ✅ DONE — Adversarial Q&A Benchmark
+Phase E  ✅ Complete (100%) — all Team 2 Phase E tasks DONE
+  E-9   ✅ DONE — Ingestion Agent
+  E-10  ✅ DONE — Query Rewriter Agent
+Phase F  ✅ Phase F monitoring (F-11 ✅, F-13 ✅ via shared infra)
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -59,13 +61,19 @@ Phase F  ⏳ Future
 
 # 2. 🚀 Quick Start
 
-### Your Current Goal
+### Current State
 
 ```
-D-15 ✅ and D-16 ✅ are merged. Build next:
+All Team 2 tasks are DONE:
 
-D-17 ✅  Adversarial Benchmark Runner (branch: feature/D-17-adversarial-tests)
-      10 unanswerable questions — adversarial_pass_rate must == 1.0
+D-15 ✅  Unified Score Formula — merged
+D-16 ✅  RAGAS Metrics + MLflow Integration — merged
+D-17 ✅  Adversarial Q&A Benchmark Runner — merged
+E-9  ✅  Ingestion Agent — merged
+E-10 ✅  Query Rewriter Agent — merged
+
+Team 2 is now in maintenance/support mode.
+Support other teams with evaluation integration queries.
 ```
 
 ### Read These Files First
@@ -85,11 +93,13 @@ security/guardrails/test-datasets/adversarial-qa.json
 autorag-server/
 ├── app/
 │   ├── services/
-│   │   ├── evaluation_service.py   ⭐ (D-15 — Unified Score)
-│   │   ├── ragas_service.py        ⭐ (D-16)
+│   │   ├── evaluation_service.py   ⭐ (D-15 ✅ — Unified Score)
+│   │   ├── ragas_service.py        ⭐ (D-16 ✅)
 │   │   └── adversarial_service.py  ⭐ (D-17 ✅)
 │   └── graph/nodes/
-│       └── evaluator.py            ⭐
+│       ├── evaluator.py            ⭐ (E-3 ✅)
+│       ├── ingestion.py            ⭐ (E-9 ✅)
+│       └── query_rewriter.py       ⭐ (E-10 ✅)
 ├── tests/
 └── config/
     └── model_pricing.yaml          ⭐
@@ -104,9 +114,11 @@ autorag-server/
 ## You OWN
 
 ```
+Agent 1 — Ingestion Agent (E-9 ✅)
+Agent 2 — Query Rewriter Agent (E-10 ✅)
 Agent 5 — Evaluator
-Unified Score Formula (D-15)
-RAGAS Metrics — Faithfulness, Recall, Precision, Relevancy (D-16)
+Unified Score Formula (D-15 ✅)
+RAGAS Metrics — Faithfulness, Recall, Precision, Relevancy (D-16 ✅)
 Adversarial Q&A Benchmark (D-17 ✅)
 MLflow Evaluation Telemetry
 Deployment Gate Logic (reads unified_score)
@@ -299,18 +311,18 @@ security/guardrails/test-datasets/adversarial-qa.json (10 questions)
 
 # 5. Dependencies
 
-| Dependency | Team | Sprint | Status |
-|---|---|---|---|
-| D-12 ✅ Gemini Embeddings | Team 5 | Sprint 2 | RAGAS vector comparison |
-| D-13 ✅ Hybrid Search | Team 6 | Sprint 3 | Retrieval pipeline to score |
-| D-14 Cohere Rerank | Team 8 | Sprint 3 | Full 4-stage stack before eval |
+| Dependency | Team | Status |
+|---|---|---|
+| D-12 ✅ Gemini Embeddings | Team 5 | ✅ DONE — RAGAS vector comparison |
+| D-13 ✅ Hybrid Search | Team 6 | ✅ DONE — Retrieval pipeline to score |
+| D-14 ✅ Cohere Rerank | Team 8 | ✅ DONE — Full 4-stage stack before eval |
 
-### Teams Waiting on You
+### Teams That Depended on Team 2
 
 ```
-Team 10  D-18 Deploy Gate  ← reads unified_score + deployment_action
-Team 4   D-9 ✅ Retry Edges   ← routes on deployment_action
-All Sprint 4 teams         ← evaluator drives the autonomous loop
+Team 10  Deploy Gate       ← reads unified_score + deployment_action ✅ wired
+Team 4   D-9 ✅ Retry Edges   ← routes on deployment_action ✅ wired
+All Phase E teams          ← evaluator drove the autonomous loop ✅ complete
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -326,11 +338,11 @@ All Sprint 4 teams         ← evaluator drives the autonomous loop
         │                                 │
    Retrieval Stack                  Evaluation Stack ⭐
         │                                 │
-   D-10 ✅ Vector Client            D-15 Unified Score
-   D-11 Chunking                 D-16 RAGAS Metrics
-   D-12 ✅ Embeddings               D-17 ✅ Adversarial Tests
+   D-10 ✅ Vector Client            D-15 ✅ Unified Score
+   D-11 ✅ Chunking               D-16 ✅ RAGAS Metrics
+   D-12 ✅ Embeddings             D-17 ✅ Adversarial Tests
    D-13 ✅ Hybrid Search                     │
-   D-14 Cohere Rerank            D-18 Deploy Gate
+   D-14 ✅ Cohere Rerank          Deploy Gate ✅ wired
                                          │
                               deploy | hitl | retry | hard_block
 ```
@@ -762,18 +774,21 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 
 After each task merges into `development`:
 
+All Team 2 tasks (D-15, D-16, D-17, E-9, E-10) are already marked DONE in TASK_TRACKER.md.
+
+If supporting another team's integration, update the relevant task row:
+
 1. Open [`.claude/TASK_TRACKER.md`](../../.claude/TASK_TRACKER.md)
-2. Find the row for `D-15`, `D-16`, or `D-17`
-3. Change status from `PENDING` → `DONE`
-4. Commit:
+2. Find the relevant row and verify status shows `DONE`
+3. If updating a tracker note, commit:
 
 ```bash
 git add .claude/TASK_TRACKER.md
-git commit -m "docs(tracker): update D-15 status to DONE"
+git commit -m "docs(tracker): Team 2 support note update"
 git push origin development
 ```
 
-5. Post in team channel: "D-15 DONE ✅ — deploy gate live"
+5. Post in team channel with update
 
 [↑ Back to top](#-table-of-contents)
 

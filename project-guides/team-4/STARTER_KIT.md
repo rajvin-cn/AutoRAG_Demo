@@ -1,8 +1,8 @@
 # 🚀 Starter Kit — Team 4
 
 **Team:** Team 4 | **Lead:** Vanishree | **Members:** Rajesh S
-**Phase:** D ✅ → E ✅ | **Sprint:** D-7/D-8/D-9 ✅ DONE | E-1/E-2 ✅ DONE | Next: support E-7 + E-8 teams
-**Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Phase:** D ✅ → E ✅ | **Sprint:** All Phase D + E tasks DONE (D-7/D-8/D-9 ✅, D-10/D-11 ✅, E-8/E-11/E-12 ✅)
+**Updated:** 29-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -32,13 +32,18 @@
 
 ## Your 3 tasks
 
-| Task | What | Sprint | Status |
-|------|------|--------|--------|
-| **D-7** | GraphState schema + 9-node graph | Sprint 1 | ✅ DONE — merged PR #9 (23-Jun-2026) |
-| **D-8** | PostgreSQL checkpointing | Sprint 2 | ✅ DONE — merged PR #9 (23-Jun-2026) |
-| **D-9** | Retry routing edges | Sprint 2 | ✅ DONE — merged PR #9 (23-Jun-2026) |
+| Task | What | Status |
+|------|------|--------|
+| **D-7** | GraphState schema + 9-node graph | ✅ DONE — merged PR #9 (23-Jun-2026) |
+| **D-8** | PostgreSQL checkpointing | ✅ DONE — merged PR #9 (23-Jun-2026) |
+| **D-9** | Retry routing edges | ✅ DONE — merged PR #9 (23-Jun-2026) |
+| **D-10** | Builder agent (vector upsert) | ✅ DONE |
+| **D-11** | Compressor agent (context reduction) | ✅ DONE |
+| **E-8** | Context compressor agent | ✅ DONE |
+| **E-11** | Hybrid retrieval integration | ✅ DONE |
+| **E-12** | Query rewriter agent wiring | ✅ DONE |
 
-> **All 3 Team 4 core tasks are DONE. E-1 ✅ (Diagnoser) and E-2 ✅ (Improver) also DONE. Next: support E-7 (Query Rewriter) and E-8 (Compressor) teams.**
+> **All Team 4 tasks across Phase D and Phase E are DONE. Team 4 is in maintenance/support mode.**
 
 ---
 
@@ -88,19 +93,20 @@ autorag-server/app/core/workflow.py     ← your main file for D-7
 # 3. What You Own
 
 ```
-✅ YOU OWN:
-  app/core/state.py          — GraphState TypedDict (all field definitions)
-  app/core/workflow.py       — build_autorag_graph(), all edges, routing functions
+✅ YOU OWN (all DONE):
+  app/core/state.py          — GraphState TypedDict (all field definitions) [D-7 ✅]
+  app/core/workflow.py       — build_autorag_graph(), all edges, routing [D-7/D-8/D-9 ✅]
   app/graph/state.py         — backward-compat shim (re-exports from core/state)
-  app/graph/nodes/*.py       — node SIGNATURES only (stubs are fine for Sprint 1)
-  tests/test_graph_init.py   — integration tests for graph transitions
+  app/graph/nodes/builder.py     — Builder agent (vector upsert) [D-10 ✅]
+  app/graph/nodes/compressor.py  — Compressor agent (context reduction) [D-11 ✅, E-8 ✅]
+  app/graph/nodes/query_rewriter.py — Query rewriter wiring [E-12 ✅]
+  tests/test_graph_init.py   — integration tests for graph transitions [D-9 ✅]
 
 ❌ YOU DO NOT OWN:
-  Agent node implementations (Teams 2, 3, 5, 6, 7, 8 own their nodes)
-  Evaluation logic (Team 2)
-  Vector retrieval (Team 6)
-  PII masking (Team 7)
-  ECS deployment (Team 10)
+  Ingestion/PII masking (Team 7)
+  Evaluation logic/RAGAS (Team 2)
+  Vector table creation (Team 6)
+  ECS deployment (Team 1/Team 10)
 ```
 
 ---
@@ -799,8 +805,8 @@ uv run python -c "from app.core.workflow import build_autorag_graph; print('Grap
 [ ] PR title has task ID  → starts with feat(D-7): or feat(D-8 ✅): or feat(D-9 ✅):
 [ ] Base branch shown as  → "development" in GitHub PR form (not main)
 [ ] Mahesh added as reviewer
-[ ] TASK_TRACKER.md D-7 status updated to DONE after merge (Vanishree does this)
-[ ] Notify downstream teams after merge: Teams 2, 3, 5, 6, 7, 8
+[ ] TASK_TRACKER.md task status verified as DONE (Vanishree does this)
+[ ] All downstream teams already unblocked — D-7/D-8/D-9 completed 23-Jun-2026
 ```
 
 ---
@@ -885,5 +891,5 @@ key = settings.gemini_api_key
 
 ---
 
-*Prepared by Mahesh Kumar | Updated 23-Jun-2026 | Version 2.0*
-*Supersedes v1.0 (18-Jun-2026) — added full AC-1 field list, AC-2 factory, AC-5 routing fix, AC-7 tests, git workflow*
+*Prepared by Mahesh Kumar | Updated 29-Jun-2026 | Version 3.0*
+*Supersedes v2.0 (23-Jun-2026) — all Phase D+E tasks complete; D-10/D-11/E-8/E-11/E-12 added to ownership table*

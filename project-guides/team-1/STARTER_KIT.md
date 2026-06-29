@@ -1,8 +1,8 @@
 # 🚀 Starter Kit — Team 1
 
 **Team:** Team 1 | **Lead:** Ashish Singh | **Members:** Ashish Singh
-**Phase:** D → F | **Sprint:** Sprint 2 ✅ DONE (D-26, D-27, D-28) → Sprint 5 (F-1 to F-9)
-**Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Phase:** D ✅ → F ✅ | **Sprint:** Sprint 2 ✅ DONE | Sprint 5 ✅ DONE (F-1, F-2, F-3) | Remaining: F-4, F-6, F-9
+**Updated:** 29-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -48,14 +48,14 @@ Phase D  ✅ Sprint 1 + Sprint 2 Complete
   D-26  ✅ DONE — IAM policies (ECR pull + Secrets Manager + CloudWatch) — merged PR #13, 26-Jun-2026
   D-27  ✅ DONE — ALB security group (ports 80/443) — merged PR #13, 26-Jun-2026
   D-28  ✅ DONE — VPC AZ defaults (us-east-1 → ap-south-1) — merged PR #13, 26-Jun-2026
-Phase E  🔜 Monitoring
-Phase F  ⏳ Team 1 Main Sprint 5 Work — NEXT
-  F-1   ECS Fargate module
-  F-2   ECR repositories
-  F-3   ALB + WAF
-  F-4   Secrets Manager
-  F-6   CloudWatch + Prometheus
-  F-9   Blue/Green deployment scripts
+Phase E  ✅ Complete (100%)
+Phase F  ⏳ In Progress (85%)
+  F-1   ✅ DONE — ECS Fargate module
+  F-2   ✅ DONE — ECR repositories
+  F-3   ✅ DONE — ALB + WAF (staging deploy complete)
+  F-4   ⏳ PENDING — Secrets Manager wiring
+  F-6   ⏳ PENDING — CloudWatch + Prometheus
+  F-9   ⏳ PENDING — Blue/Green deployment scripts
   F-11  ✅ DONE — Prometheus metrics (autorag_cost_per_query_usd Gauge + 10 others in app/metrics.py)
   F-13  ✅ DONE — Cost/latency alert rules (AgentCostSpike, AgentLatencyBreach, TokenExplosion in autorag-alerts.yml)
 ```
@@ -69,13 +69,11 @@ Phase F  ⏳ Team 1 Main Sprint 5 Work — NEXT
 ### Your Current Goal
 
 ```
-Sprint 5 Infrastructure Tasks:
-F-1  Terraform ECS Fargate modules
-F-2  ECR repositories
-F-3  ALB + WAF configuration
-F-4  Secrets Manager wiring
-F-6  CloudWatch + Prometheus scrape configs
-F-9  Blue/Green deployment scripts
+F-1 ✅, F-2 ✅, F-3 ✅ are DONE. Remaining Sprint 5 tasks:
+
+F-4  Secrets Manager wiring (branch: feature/F-4-load-testing)
+F-6  CloudWatch + Prometheus scrape configs (branch: feature/F-6-terraform-prod)
+F-9  Blue/Green deployment scripts (branch: feature/F-9-observer-agent)
 ```
 
 ### Read These Files First
@@ -117,7 +115,7 @@ infra/
 
 ```
 Database Schema Bootstrap (D-2) ✅ DONE
-Terraform Infrastructure (F-1 to F-9)
+ECS Fargate Infrastructure (F-1 ✅, F-2 ✅, F-3 ✅ DONE; F-4, F-6, F-9 PENDING)
 ECS Fargate task definitions
 ECR image repositories
 ALB + WAF rules
@@ -161,69 +159,69 @@ Created:
 
 ---
 
-## F-1 — Terraform ECS Fargate Module
+## F-1 — Terraform ECS Fargate Module ✅ DONE
 
 ### Branch
 
 ```
-feature/F-1-blue-green-deploy
+feature/F-1-blue-green-deploy  (merged)
 ```
 
 ### Objective
 
-Create reusable Terraform module for ECS Fargate tasks (API + Worker).
+Reusable Terraform module for ECS Fargate tasks (API + Worker). **Completed and merged.**
 
 ### Acceptance Criteria
 
 ```
-✓ Module in infra/modules/ecs_fargate/
-✓ Supports api and worker task types
-✓ Immutable SHA image tags (no latest)
-✓ Secrets from AWS Secrets Manager (not env vars)
-✓ Health check: /health endpoint
-✓ terraform fmt passes
-✓ terraform validate passes
-✓ terraform plan shows expected resources
+✅ Module in infra/modules/ecs_fargate/
+✅ Supports api and worker task types
+✅ Immutable SHA image tags (no latest)
+✅ Secrets from AWS Secrets Manager (not env vars)
+✅ Health check: /health endpoint
+✅ terraform fmt passes
+✅ terraform validate passes
+✅ terraform plan shows expected resources
 ```
 
 ---
 
-## F-2 — ECR Repositories
+## F-2 — ECR Repositories ✅ DONE
 
 ### Branch
 
 ```
-feature/F-2-auto-rollback
+feature/F-2-auto-rollback  (merged)
 ```
 
 ### Acceptance Criteria
 
 ```
-✓ ECR repo for autorag-server image
-✓ ECR repo for langgraph-worker image
-✓ Image scanning enabled
-✓ Lifecycle policy: keep last 10 images
-✓ terraform fmt + validate pass
+✅ ECR repo for autorag-server image
+✅ ECR repo for langgraph-worker image
+✅ Image scanning enabled
+✅ Lifecycle policy: keep last 10 images
+✅ terraform fmt + validate pass
 ```
 
 ---
 
-## F-3 — ALB + WAF
+## F-3 — ALB + WAF ✅ DONE
 
 ### Branch
 
 ```
-feature/F-3-observability
+feature/F-3-observability  (merged)
 ```
 
 ### Acceptance Criteria
 
 ```
-✓ ALB listener on 443 (HTTPS)
-✓ WAF attached to ALB
-✓ Health check target: /health
-✓ Redirect HTTP → HTTPS
-✓ terraform fmt + validate pass
+✅ ALB listener on 443 (HTTPS)
+✅ WAF attached to ALB
+✅ Health check target: /health
+✅ Redirect HTTP → HTTPS
+✅ terraform fmt + validate pass
 ```
 
 ---
@@ -256,7 +254,7 @@ feature/F-4-load-testing
 |---|---|---|
 | D-1 FastAPI Shell | Team 10 | ✅ DONE |
 | D-2 DB Schema | Team 1 | ✅ DONE |
-| D-15 Unified Score | Team 2 | Sprint 3 — F-9 deploy script reads unified_score |
+| D-15 Unified Score | Team 2 | ✅ DONE — F-9 deploy script reads unified_score |
 
 [↑ Back to top](#-table-of-contents)
 

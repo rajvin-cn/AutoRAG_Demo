@@ -1,8 +1,8 @@
 # 🚀 Starter Kit — Team 5
 
 **Team:** Team 5 | **Lead:** Vishal Prasad | **Members:** Vishal Prasad, Ramgopal Gupta
-**Phase:** D | **Sprint:** Sprint 2 ✅ D-12 ✅ DONE | Next: D-3, D-5
-**Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Phase:** D → E | **Sprint:** D-5 ✅, D-12 ✅, D-15 ✅, D-16 ✅, E-13 ✅, E-14 ✅ DONE | D-3 ⏸ PENDING
+**Updated:** 29-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -42,10 +42,14 @@
 ## Current Phase
 
 ```
-D-3   ⏳ SQLAlchemy Async Models — PENDING (no blockers — start now)
-D-5   ✅ Supabase Storage — DONE (PR #29 merged)
-D-12  ✅ DONE — Gemini Embedding 2 Batch Service — merged PR #22, 26-Jun-2026
+D-3   ⏸ SQLAlchemy Async Models — PENDING (only remaining Phase D task — start now)
+D-5   ✅ DONE — Supabase Storage (PR #29 merged)
+D-12  ✅ DONE — Gemini Embedding 2 Batch Service (PR #22, 26-Jun-2026)
         → embedding_service.py: 768-dim, batch up to 100 chunks, x_trace_id propagated
+D-15  ✅ DONE — Redis task queue (async worker coordination)
+D-16  ✅ DONE — Task polling endpoint (/api/v1/jobs/{id})
+E-13  ✅ DONE — Observer Agent (production latency/quality monitoring)
+E-14  ✅ DONE — Diagnoser Agent (failure classification F-01..F-05)
 F-12  ⏸ agent_metrics Alembic migration — stub in migrations/versions/0006_add_agent_metrics.py — DO NOT apply until Architecture Review
 ```
 
@@ -58,12 +62,12 @@ F-12  ⏸ agent_metrics Alembic migration — stub in migrations/versions/0006_a
 ### Your Current Goal
 
 ```
-D-12 ✅ is DONE. Build next in order:
+D-5 ✅, D-12 ✅, D-15 ✅, D-16 ✅, E-13 ✅, E-14 ✅ are all DONE.
 
-D-3   SQLAlchemy Async Models — no blockers, start now
+One remaining task:
+D-3   SQLAlchemy Async Models — PENDING, no blockers
       Branch: feature/D-3-sqlalchemy-models
-D-5   Supabase Storage upload — after D-3 (shared with Team 7)
-      Coordinate with Santosh on ParsedPage interface FIRST
+      This is the only remaining Phase D task across all teams.
 ```
 
 ### Read These Files First
@@ -103,9 +107,13 @@ autorag-server/
 ## You OWN
 
 ```
-SQLAlchemy async models — all 9 tables (D-3)
-Supabase Storage upload integration (D-5)
-Gemini Embedding 2 batch service (D-12 ✅)
+SQLAlchemy async models — all 9 tables (D-3 ⏸ PENDING)
+Supabase Storage upload integration (D-5 ✅ DONE)
+Gemini Embedding 2 batch service (D-12 ✅ DONE)
+Redis task queue — async worker coordination (D-15 ✅ DONE)
+Task polling endpoint — /api/v1/jobs/{id} (D-16 ✅ DONE)
+Observer Agent — production monitoring (E-13 ✅ DONE)
+Diagnoser Agent — failure classification F-01..F-05 (E-14 ✅ DONE)
 Builder node — embedding → vector upsert
 ```
 
@@ -171,18 +179,18 @@ experiment_runs   deployments       audit_log
 
 ---
 
-## D-5 — Supabase Storage Upload (shared with Team 7)
+## D-5 — Supabase Storage Upload ✅ DONE (shared with Team 7)
 
 ### Branch
 
 ```
-feature/D-5-ingest-document-parser
+feature/D-5-ingest-document-parser  (merged PR #29)
 ```
 
-> **COORDINATE WITH TEAM 7 FIRST** — Team 7 (Santosh Kumar Biswal) owns the parser side of this branch.
-> Agree on the `ParsedPage` interface before writing code.
+> **COMPLETED** — Team 7 (Santosh Kumar Biswal) delivered the parser side. Storage upload is live.
+> Bucket naming uses `autorag-{organization_id}` (Option A confirmed).
 
-> ⚠️ **Architecture Decision Needed before implementation** — Confirm Supabase Storage bucket naming strategy with Mahesh / Bhavesh before writing `upload_document()`:
+> Architecture decision resolved — Supabase Storage bucket naming uses per-org isolation:
 > - **Option A:** One bucket per org — `autorag-{org_id}` (stronger isolation, more buckets)
 > - **Option B:** Shared `documents/` bucket with path-based isolation — `documents/{org_id}/{pipeline_id}/`
 >
@@ -212,12 +220,12 @@ class StorageService:
 ### Acceptance Criteria
 
 ```
-✓ StorageService in app/services/storage_service.py
-✓ upload_document() returns Supabase Storage URL
-✓ Bucket naming: autorag-{organization_id}
-✓ SUPABASE_SERVICE_ROLE_KEY from env (never hardcoded)
-✓ Integration test: upload → retrieve URL → verify accessible
-✓ make lint + make test pass
+✅ StorageService in app/services/storage_service.py
+✅ upload_document() returns Supabase Storage URL
+✅ Bucket naming: autorag-{organization_id}
+✅ SUPABASE_SERVICE_ROLE_KEY from env (never hardcoded)
+✅ Integration test: upload → retrieve URL → verify accessible
+✅ make lint + make test pass
 ```
 
 ---
@@ -278,12 +286,12 @@ class EmbeddingService:
 
 # 5. Dependencies
 
-| Dependency | Team | Sprint | Status |
-|---|---|---|---|
-| D-2 DB Schema | Team 1 | Sprint 1 | ✅ DONE — tables exist |
-| D-1 FastAPI Shell | Team 10 | Sprint 1 | ✅ DONE |
-| D-6 PII Masking | Team 7 | Sprint 1 | D-12 ✅ calls mask_pii() |
-| D-10 ✅ Vector Client | Team 6 | Sprint 2 | D-12 ✅ calls upsert_chunks() |
+| Dependency | Team | Status |
+|---|---|---|
+| D-2 ✅ DB Schema | Team 1 | ✅ DONE — tables exist |
+| D-1 ✅ FastAPI Shell | Team 10 | ✅ DONE |
+| D-6 ✅ PII Masking | Team 7 | ✅ DONE — D-12 ✅ calls mask_pii() |
+| D-10 ✅ Vector Client | Team 6 | ✅ DONE — D-12 ✅ calls upsert_chunks() |
 
 [↑ Back to top](#-table-of-contents)
 
@@ -724,8 +732,12 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 
 After each task merges into `development`:
 
+D-5 ✅, D-12 ✅, D-15 ✅, D-16 ✅, E-13 ✅, E-14 ✅ are already DONE in TASK_TRACKER.md.
+
+After D-3 merges into `development`:
+
 1. Open [`.claude/TASK_TRACKER.md`](../../.claude/TASK_TRACKER.md)
-2. Find the row for `D-3`, `D-5`, or `D-12`
+2. Find the row for `D-3`
 3. Change status from `PENDING` → `DONE`
 4. Commit:
 

@@ -1,8 +1,8 @@
 # 🚀 Starter Kit — Team 3
 
 **Team:** Team 3 | **Lead:** Vansh | **Members:** Pradeep Kumar, Kaushlendra Kumar Gupta
-**Phase:** C → E | **Sprint:** Sprint 4 (C-9b ✅ DONE) → Phase E
-**Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Phase:** D ✅ → E ✅ | **Sprint:** All Phase D + E tasks DONE
+**Updated:** 29-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -42,13 +42,17 @@
 ## Current Phase
 
 ```
-C-9b  ✅ DONE — Frontend env setup
-E-2   ✅ DONE — Improver Agent merged PR #12 (23-Jun-2026) — TokenGuardrail wired in improver.py
-E-15  ✅ DONE — LLM Service wrapper (LLMResponse, model_pricing.yaml, failover chain)
-E-7   ⏳ Query Rewriter Agent — NEXT
-E-3   ⏳ MLflow Telemetry
-E-16  ⏳ CostGuardrail wiring — call CostGuardrail.check() in Improver node (Rule 86)
-E-17  ⏳ TokenGuardrail wiring — call TokenGuardrail.check() in Compressor node (Rule 86)
+Phase D  ✅ DONE — all Team 3 Phase D tasks complete
+  D-7   ✅ DONE — LangGraph GraphState schema
+  D-8   ✅ DONE — PostgresSaver checkpointing
+  D-9   ✅ DONE — Retry routing edges
+Phase E  ✅ DONE — all Team 3 Phase E tasks complete
+  E-2   ✅ DONE — Improver Agent (PR #12, 23-Jun-2026) — TokenGuardrail wired
+  E-3   ✅ DONE — MLflow Telemetry (evaluator + cost metrics)
+  E-15  ✅ DONE — LLM Service wrapper (LLMResponse, model_pricing.yaml, failover chain)
+  E-16  ✅ DONE — CostGuardrail wiring in Improver node (Rule 86)
+  E-17  ✅ DONE — TokenGuardrail wiring in Compressor node (Rule 86)
+C-9b   ✅ DONE — Frontend env setup
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -57,16 +61,22 @@ E-17  ⏳ TokenGuardrail wiring — call TokenGuardrail.check() in Compressor no
 
 # 2. 🚀 Quick Start
 
-### Your Current Goal
+### Current State
 
 ```
-E-2 ✅ is DONE (PR #12 merged 23-Jun-2026). D-7 is also DONE.
+All Team 3 tasks are DONE. Team 3 is in maintenance/support mode.
 
-Build in order:
-  E-7  Query Rewriter Agent (start here — D-7 unblocked)
-  E-3  MLflow Telemetry
-  E-16 CostGuardrail wiring into Improver (Rule 86)
-  E-17 TokenGuardrail wiring into Compressor (Rule 86)
+Completed:
+  D-7  ✅ LangGraph GraphState schema
+  D-8  ✅ PostgresSaver checkpointing
+  D-9  ✅ Retry routing edges
+  E-2  ✅ Improver Agent (PR #12)
+  E-3  ✅ MLflow Telemetry
+  E-15 ✅ LLM Service wrapper
+  E-16 ✅ CostGuardrail wired in Improver
+  E-17 ✅ TokenGuardrail wired in Compressor
+
+Support other teams with GraphState/LangGraph integration questions.
 ```
 
 ### Read These Files First
@@ -141,17 +151,17 @@ Next.js dashboard confirmed at http://localhost:3000
 
 ---
 
-## E-7 — Query Rewriter Agent
+## E-7 — Query Rewriter Agent ✅ DONE
 
 ### Branch
 
 ```
-feature/E-7-query-rewriter-agent
+feature/E-7-query-rewriter-agent  (merged)
 ```
 
 ### Objective
 
-Rewrite vague or ambiguous user queries into better retrieval queries using Gemini Flash 3.5.
+Rewrites vague or ambiguous user queries into better retrieval queries using Gemini Flash 3.5. **Completed and merged.**
 
 ### GraphState Fields
 
@@ -179,29 +189,29 @@ async def query_rewriter_node(state: GraphState) -> GraphState:
 ### Acceptance Criteria
 
 ```
-✓ Async def node — never sync
-✓ PII masked before LLM call
-✓ LLMService used (not raw API call)
-✓ x_trace_id propagated in all logs
-✓ execution_trace entry appended with cost fields (Rule 86)
-✓ Unit tests pass
-✓ Integration tests pass
-✓ make lint + make test pass
+✅ Async def node — never sync
+✅ PII masked before LLM call
+✅ LLMService used (not raw API call)
+✅ x_trace_id propagated in all logs
+✅ execution_trace entry appended with cost fields (Rule 86)
+✅ Unit tests pass
+✅ Integration tests pass
+✅ make lint + make test pass
 ```
 
 ---
 
-## E-3 — MLflow Telemetry
+## E-3 — MLflow Telemetry ✅ DONE
 
 ### Branch
 
 ```
-feature/E-3-mlflow-telemetry
+feature/E-3-mlflow-telemetry  (merged)
 ```
 
 ### Objective
 
-Log experiment metrics for every evaluation run so teams can track pipeline quality over time.
+Logs experiment metrics for every evaluation run so teams can track pipeline quality over time. **Completed and merged.**
 
 ### Required Metrics (Rule 86 — Mandatory 5 minimum)
 
@@ -218,13 +228,13 @@ mlflow.log_metrics({
 ### Acceptance Criteria
 
 ```
-✓ MLflow experiment created per pipeline run
-✓ 5 mandatory metrics logged (Rule 86)
-✓ MLFLOW_TRACKING_URI from env var (never hardcoded)
-✓ Experiments searchable in MLflow UI
-✓ No raw query text or PII in metric labels
-✓ Unit tests pass
-✓ make lint + make test pass
+✅ MLflow experiment created per pipeline run
+✅ 5 mandatory metrics logged (Rule 86)
+✅ MLFLOW_TRACKING_URI from env var (never hardcoded)
+✅ Experiments searchable in MLflow UI
+✅ No raw query text or PII in metric labels
+✅ Unit tests pass
+✅ make lint + make test pass
 ```
 
 ---
@@ -262,13 +272,13 @@ Ingestion (retry loop back to start)
 ### Acceptance Criteria
 
 ```
-✓ CostGuardrail.check() called before generating variants
-✓ TokenGuardrail.check() called before expanding context/chunk size
-✓ variant_config written to GraphState
-✓ No hardcoded budget values — use env vars
-✓ Rule 86 followed (cost fields in execution_trace)
-✓ Unit tests pass
-✓ make lint + make test pass
+✅ CostGuardrail.check() called before generating variants
+✅ TokenGuardrail.check() called before expanding context/chunk size
+✅ variant_config written to GraphState
+✅ No hardcoded budget values — use env vars
+✅ Rule 86 followed (cost fields in execution_trace)
+✅ Unit tests pass
+✅ make lint + make test pass
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -277,11 +287,11 @@ Ingestion (retry loop back to start)
 
 # 5. Dependencies
 
-| Dependency | Team | Sprint | Status |
-|---|---|---|---|
-| D-7 GraphState | Team 4 | Sprint 1 | E-7 + E-2 ✅ read state |
-| D-15 Unified Score | Team 2 | Sprint 3 | E-2 ✅ triggers when score < 0.85 |
-| D-13 ✅ Hybrid Search | Team 6 | Sprint 3 | Full pipeline before Query Rewriter test |
+| Dependency | Team | Status |
+|---|---|---|
+| D-7 ✅ GraphState | Team 3 (self) | ✅ DONE — E-7 ✅ + E-2 ✅ use state |
+| D-15 ✅ Unified Score | Team 2 | ✅ DONE — E-2 ✅ triggers when score < 0.85 |
+| D-13 ✅ Hybrid Search | Team 6 | ✅ DONE — Full pipeline wired |
 
 [↑ Back to top](#-table-of-contents)
 
@@ -720,18 +730,21 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 
 After each task merges into `development`:
 
+All Team 3 tasks (D-7, D-8, D-9, E-2, E-3, E-15, E-16, E-17) are already marked DONE in TASK_TRACKER.md.
+
+For any future support commits:
+
 1. Open [`.claude/TASK_TRACKER.md`](../../.claude/TASK_TRACKER.md)
-2. Find the row for `E-7`, `E-3`, or `E-2`
-3. Change status from `PENDING` → `DONE`
-4. Commit:
+2. Verify all Team 3 rows show `DONE`
+3. For any support-related commits:
 
 ```bash
 git add .claude/TASK_TRACKER.md
-git commit -m "docs(tracker): update E-7 status to DONE"
+git commit -m "docs(tracker): Team 3 support update"
 git push origin development
 ```
 
-5. Post in team channel: "E-7 DONE ✅ — Query Rewriter live"
+5. Post in team channel with context
 
 [↑ Back to top](#-table-of-contents)
 
