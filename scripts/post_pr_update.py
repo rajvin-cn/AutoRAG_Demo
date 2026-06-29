@@ -27,6 +27,9 @@ from __future__ import annotations
 
 import argparse
 import collections
+import contextlib
+import io
+import json
 import os
 import re
 import subprocess
@@ -1011,6 +1014,22 @@ def git_commit(all_stats: dict) -> None:
 
 # ── Entry point ───────────────────────────────────────────────────────────────
 
+def _save_audit_history(all_stats: dict) -> None:
+    """Save run stats as a timestamped JSON file for trend tracking."""
+    import datetime as _dt
+    history_dir = REPO_ROOT / "scripts" / "audit_history"
+    history_dir.mkdir(exist_ok=True)
+    timestamp = _dt.datetime.now().strftime("%Y-%m-%d_%H%M%S")
+    history_file = history_dir / f"audit_{timestamp}.json"
+    try:
+        history_file.write_text(
+            json.dumps(all_stats, indent=2, default=str),
+            encoding="utf-8",
+        )
+    except Exception:
+        pass  # never crash the main run due to history logging
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="AutoRAG post-PR housekeeping script",
@@ -1040,58 +1059,97 @@ def main() -> None:
         choices=[1, 2, 3, 4, 5, 6, 7],
         help="Run only a specific pass (1-7). Pass 7 = OCR/encoding fix.",
     )
+    parser.add_argument(
+        "--quiet",
+        action="store_true",
+        help="Suppress per-file [EDIT]/[WARN] lines; show summary only",
+    )
+    parser.add_argument(
+        "--json",
+        dest="json_out",
+        action="store_true",
+        help="Print machine-readable JSON output for CI pipelines (implies --quiet)",
+    )
+    parser.add_argument(
+        "--history",
+        action="store_true",
+        help="Save run stats to scripts/audit_history/ as timestamped JSON",
+    )
     args = parser.parse_args()
 
     limit_tasks = [t.strip().upper() for t in args.tasks.split(",")] if args.tasks else None
     only_pass = args.only_pass
     dry_run = args.dry_run
+    quiet = args.quiet or args.json_out  # --json implies quiet (no mixed output)
 
-    if dry_run:
+    # In --json mode, suppress all per-file prints so stdout contains only JSON
+    _stdout_ctx = contextlib.redirect_stdout(io.StringIO()) if args.json_out else contextlib.nullcontext()
+
+    if dry_run and not args.json_out:
         print("[DRY-RUN] Preview mode -- no files will be written\n")
 
     all_stats: dict[str, dict] = {}
 
-    # Pass 1
-    if not only_pass or only_pass == 1:
-        print("\n── Pass 1: TASK_TRACKER.md auto-update ──────────────────")
-        all_stats["pass1"] = pass1_task_tracker(dry_run, limit_tasks)
+    with _stdout_ctx:
+        # Pass 1
+        if not only_pass or only_pass == 1:
+            if not quiet:
+                print("\n── Pass 1: TASK_TRACKER.md auto-update ──────────────────")
+            all_stats["pass1"] = pass1_task_tracker(dry_run, limit_tasks)
 
-    # Pass 2
-    if not only_pass or only_pass == 2:
-        print("\n── Pass 2: Stale reference fix (every .md file) ─────────")
-        all_stats["pass2"] = pass2_stale_refs(dry_run)
+        # Pass 2
+        if not only_pass or only_pass == 2:
+            if not quiet:
+                print("\n── Pass 2: Stale reference fix (every .md file) ─────────")
+            all_stats["pass2"] = pass2_stale_refs(dry_run)
 
-    # Pass 3
-    if not only_pass or only_pass == 3:
-        print("\n── Pass 3: Link validation ───────────────────────────────")
-        all_stats["pass3"] = pass3_link_validation()
+        # Pass 3
+        if not only_pass or only_pass == 3:
+            if not quiet:
+                print("\n── Pass 3: Link validation ───────────────────────────────")
+            all_stats["pass3"] = pass3_link_validation()
 
-    # Pass 4
-    if not only_pass or only_pass == 4:
-        print("\n── Pass 4: Misplaced file detection ──────────────────────")
-        all_stats["pass4"] = pass4_misplaced_files(dry_run)
+        # Pass 4
+        if not only_pass or only_pass == 4:
+            if not quiet:
+                print("\n── Pass 4: Misplaced file detection ──────────────────────")
+            all_stats["pass4"] = pass4_misplaced_files(dry_run)
 
-    # Pass 5
-    if not only_pass or only_pass == 5:
-        print("\n── Pass 5: HTML tracker sync ─────────────────────────────")
-        all_stats["pass5"] = pass5_html_tracker(dry_run)
+        # Pass 5
+        if not only_pass or only_pass == 5:
+            if not quiet:
+                print("\n── Pass 5: HTML tracker sync ─────────────────────────────")
+            all_stats["pass5"] = pass5_html_tracker(dry_run)
 
-    # Pass 7 — OCR / encoding fix (runs before report so report shows results)
-    if not only_pass or only_pass == 7:
-        print("\n── Pass 7: OCR / UTF-8 encoding fix (every file) ────────")
-        all_stats["pass7"] = pass7_encoding_fix(dry_run)
+        # Pass 7 — OCR / encoding fix (runs before report so report shows results)
+        if not only_pass or only_pass == 7:
+            if not quiet:
+                print("\n── Pass 7: OCR / UTF-8 encoding fix (every file) ────────")
+            all_stats["pass7"] = pass7_encoding_fix(dry_run)
 
     # Pass 6 — Report (always last)
-    if not only_pass or only_pass == 6:
-        pass6_report(all_stats)
+    if args.json_out:
+        print(json.dumps(all_stats, indent=2, default=str))
+    else:
+        if not only_pass or only_pass == 6:
+            pass6_report(all_stats)
+        if not only_pass:
+            pass6_report(all_stats)
 
-    if not only_pass:
-        pass6_report(all_stats)
+    # Save audit history if requested
+    if args.history:
+        _save_audit_history(all_stats)
 
     if args.commit and not dry_run:
         git_commit(all_stats)
     elif args.commit and dry_run:
-        print("\n  ℹ️  --commit ignored in --dry-run mode")
+        print("\n  [INFO]  --commit ignored in --dry-run mode")
+
+    # Exit non-zero when actionable failures detected — lets CI catch them
+    broken_links = all_stats.get("pass3", {}).get("broken_links", 0)
+    undocumented = all_stats.get("pass4", {}).get("undocumented", [])
+    if broken_links > 0 or len(undocumented) > 0:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
