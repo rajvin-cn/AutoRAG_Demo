@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 29-May-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 29-Jun-2026 (IST)
 
 ---
 
@@ -17,7 +17,7 @@
 
 ## Purpose
 
-Build the **Next.js 16** frontend for the AutoRAG platform, following the **Glassmorphism Design System (Rule 25)** and implementing the visual requirements for the Configurator Wizard and Agent Monitoring.
+Build the **Next.js 15** frontend for the AutoRAG platform, following the **Glassmorphism Design System (Rule 25)** and implementing the visual requirements for the Configurator Wizard and Agent Monitoring.
 
 ## 📐 Functional UI Requirements (Internal Reference)
 

@@ -9,7 +9,7 @@ metadata:
 
 # Teams & Members — AutoRAG Architect v3.0
 
-**Status**: FINAL | **Updated**: 31-May-2026 (IST)  
+**Status**: FINAL | **Updated**: 29-Jun-2026 (IST)  
 **Total Teams**: 10 | **Total Members**: 29 engineers
 
 ---
@@ -118,7 +118,7 @@ metadata:
 | 1 | Saurabh Kumar | Team Lead — Frontend Architecture |
 | 2 | Manju Yadav | UI/UX Engineer |
 
-**Focus**: Next.js 14 Dashboard, Configurator wizard, real-time agent maps, latency charts
+**Focus**: Next.js 15 Dashboard, Configurator wizard, real-time agent maps, latency charts
 
 ---
 

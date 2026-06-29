@@ -152,13 +152,13 @@ E-4 is **not yet merged to `development`**. If you branch `feature/E-5-configura
 - [Source: .claude/docs/API_SPEC.md] — frozen: `POST /configurator` (#1), `POST /ingest` (#2), `POST /pipelines` (#3)
 - [Source: _bmad-output/implementation-artifacts/E-4-nextjs-dashboard.md] — predecessor story: foundation to reuse + patterns + lessons
 - [Source: .claude/TASK_TRACKER.md] — E-5 row, dep D-1
-- [Source: _bmad-output/planning-artifacts/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM9.md] — Team 9 setup, env vars, pre-PR gate
+- [Source: project-guides/team-9/STARTER_KIT.md] — Team 9 setup, env vars, pre-PR gate
 - [Source: .claude/rules/20-frontend-nextjs.md, 25-frontend-ui-design.md, 35-api-contracts.md, 70-security.md] — governance
 
 ### Git Intelligence (recent Team 9 work to build on)
 
 - `feature/E-4-nextjs-dashboard` (in review) — established `AppShell`, `api-client` envelope + `X-Trace-ID`, Tailwind tokens, `eslint.config.mjs` (flat, Next 16), Vitest/Playwright setup, and the "pure logic in `lib/` + unit test it" pattern. **Mirror these conventions exactly.**
-- MEMORY.md **L-007** — Next.js 16 removed `next lint`; lint runs via `eslint .` + flat config; on Windows, never leave two case-variants of a component file in one folder.
+- MEMORY.md **L-007** — Next.js 15 removed `next lint`; lint runs via `eslint .` + flat config; on Windows, never leave two case-variants of a component file in one folder.
 - MEMORY.md **L-006** — accent is `#7C3AED` (not `#6D4AFF`); no Storybook (Vitest + Playwright only).
 
 ## Dev Agent Record

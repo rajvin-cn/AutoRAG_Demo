@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 29-May-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 29-Jun-2026 (IST)
 
 ---
 
@@ -161,7 +161,7 @@ If diff is incomplete, list missing files and stop — do not guess at unshown c
 ```
 AutoRAG Code Review
 Verdict: PASS | FAIL
-TASK_TRACKER.md item: D-{n} or E-{n} (see NAMING_REFERENCE.md for mapping)
+TASK_TRACKER.md item: D-{n} or E-{n} (see [TASK_TRACKER.md](../TASK_TRACKER.md) for mapping)
 Reviewer: [name]
 
 CRITICAL Issues

@@ -1,6 +1,6 @@
 # 🏛️ AutoRAG Architect — Architecture Reference
 
-**Version**: v3.0 | **Updated**: 31-May-2026  
+**Version**: v3.0 | **Updated**: 29-Jun-2026  
 **For**: Human architects, leads, and reviewers  
 **AI agents**: Use `.claude/` directly — that is the authoritative source  
 **New joiners**: Start with [project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md)
@@ -35,7 +35,7 @@
 | **AWS Infrastructure** | [.claude/specs/aws-infrastructure.md](../.claude/specs/aws-infrastructure.md) | VPC, ECS Fargate, ECR, ALB, Secrets Manager layout |
 | **Database Schema** | [.claude/specs/database.md](../.claude/specs/database.md) | PostgreSQL tables, pgvector tables, audit log design |
 | **API Design** | [.claude/specs/api-design.md](../.claude/specs/api-design.md) | 14 REST endpoints, request/response contracts |
-| **Frontend App** | [.claude/specs/autorag-client.md](../.claude/specs/autorag-client.md) | Next.js dashboard structure, component map |
+| **Frontend App** | [.claude/specs/frontend.md](../.claude/specs/frontend.md) | Next.js dashboard structure, component map |
 | **Deployment & Operations** | [.claude/specs/deployment.md](../.claude/specs/deployment.md) | ECS deploy process, Blue/Green, rollback policy |
 | **Third-Party Integrations** | [.claude/specs/integrations.md](../.claude/specs/integrations.md) | SendGrid, WhatsApp, MLflow |
 
@@ -183,7 +183,7 @@ Response to Client
 |--------|---------|
 | [`autorag-server/`](../autorag-server/) | FastAPI + LangGraph workers (Python 3.11 + uv) |
 | [`autorag-server/app/guardrails/`](../autorag-server/app/guardrails/) | 3-layer runtime AI safety pipeline |
-| [`autorag-client/`](../autorag-client/) | Next.js 16 dashboard (TypeScript + Tailwind) |
+| [`autorag-client/`](../autorag-client/) | Next.js 15 dashboard (TypeScript + Tailwind) |
 | [`infra/`](../infra/) | Terraform — VPC, ECS Fargate, ECR, ALB, IAM |
 | [`observability/`](../observability/) | Prometheus configs, Grafana dashboards, alert rules, SLOs |
 | [`security/`](../security/) | gitleaks, bandit, dependency policy |
@@ -208,4 +208,4 @@ Response to Client
 | **Infrastructure as code** | [../infra/README.md](../infra/README.md) | Terraform modules, AWS provisioning |
 | **Observability setup** | [../observability/README.md](../observability/README.md) | Prometheus, Grafana, alerts, monitoring |
 | **System overview** | [../README.md](../README.md) | Quick start, team roster, technology stack |
-| **Complete infrastructure guide** | [../project-guides/AutoRAG_Complete_Infrastructure_Setup_Guide.md](../project-guides/AutoRAG_Complete_Infrastructure_Setup_Guide.md) | Definitive infra, CI/CD, Docker, agents, troubleshooting |
+| **Complete infrastructure guide** | [../project-guides/ROLLBACK_STRATEGY.md](../project-guides/ROLLBACK_STRATEGY.md) | Deployment, rollback, CI/CD, troubleshooting |

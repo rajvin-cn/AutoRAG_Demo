@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 29-May-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 29-Jun-2026 (IST)
 
 ---
 
@@ -17,7 +17,7 @@
 
 ## 5-Layer Platform Model
 
-1. **Layer 1 — Dashboard**: Next.js 16 (`autorag-client/`) — 20 screens, Tailwind + shadcn/ui
+1. **Layer 1 — Dashboard**: Next.js 15 (`autorag-client/`) — 20 screens, Tailwind + shadcn/ui
 2. **Layer 2 — API Service**: FastAPI 14 REST endpoints (`autorag-server/app/routes/`)
 3. **Layer 3 — Task Queue**: Redis + LangGraph state machine (`autorag-server/app/core/workflow.py`)
 4. **Layer 4 — Agents**: 9 Python agent nodes (`autorag-server/app/graph/nodes/`)

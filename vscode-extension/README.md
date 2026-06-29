@@ -2,7 +2,7 @@
 
 **Status**: Scaffold only — implementation deferred to Phase F (Backlog)
 **Task**: F-10 | **Owner**: Team 9 (Saurabh Kumar) | **Branch**: `feature/vscode-extension`
-**Version**: 0.0.1 | **Updated**: 17-Jun-2026
+**Version**: 0.0.1 | **Updated**: 29-Jun-2026
 
 ---
 
@@ -72,4 +72,4 @@ The extension is only useful once there is a running platform to connect to.
 - [autorag-client/](../autorag-client/) — Next.js dashboard (primary UI surface)
 - [autorag-server/](../autorag-server/) — FastAPI backend (14 endpoints the extension calls)
 - [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) — Task F-10 tracking entry
-- [.claude/specs/autorag-client.md](../.claude/specs/autorag-client.md) — Frontend spec (shared type contracts)
+- [.claude/specs/frontend.md](../.claude/specs/frontend.md) — Frontend spec (shared type contracts)

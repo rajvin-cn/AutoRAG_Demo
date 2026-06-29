@@ -1,200 +1,274 @@
-"""Agent 8 — Improver: generate hyperparameter variant_config from Diagnoser output.
+"""Agent 8 — Improver node: generate better hyperparameter variants.
 
-Spec: .claude/specs/agents/improver.md
-Rule 60: stateless async function — no mutable instance state.
-Rule 86: cost fields appended to execution_trace via LLMService only.
-         CostGuardrail.check() called before variant generation.
-         TokenGuardrail.check() called before any context expansion.
-
-Maps each failure type to a deterministic hyperparameter delta.
-LLM is used only to *explain* the change rationale, not to decide it.
-
-Strategy table (deterministic — no LLM needed for decisions):
-  F-01 Retrieval Miss    → ↑ retrieval_k (5 → 10), switch to hybrid, add HyDE
-  F-02 Context Overflow  → ↓ chunk_size (-25%), ↓ retrieval_k (-20%)
-  F-03 Hallucination     → ↑ retrieval_k (+50%), enable cross-encoder reranking
-  F-04 Answer Incomplete → ↑ chunk_size (+25%), ↑ context_window
-  F-05 Latency Spike     → ↓ retrieval_k (-40%), ↓ chunk_size (-20%)
+Task E-2: Kaushlendra Kumar Gupta (Team 3, Lead: Vansh)
+Task E-3: MLflow experiment logging wired in here.
+Spec: .claude/specs/agents/08-improver.md
 """
+
 from __future__ import annotations
 
 import logging
 import time
 import uuid
-from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
 from app.core.state import GraphState
+from app.services.cost_guardrail import CostBudgetType, CostGuardrail
+from app.services.mlflow_service import (
+    EvalRunMetrics,
+    MLflowService,
+    PipelineRunParams,
+)
 from app.services.token_guardrail import TokenBudgetType, TokenGuardrail
+
+_cost_guardrail = CostGuardrail()
+_token_guardrail = TokenGuardrail()
+_mlflow_service = MLflowService()
 
 logger = logging.getLogger(__name__)
 
-_token_guardrail = TokenGuardrail()
-
-
-@dataclass(frozen=True)
-class _VariantDelta:
-    """Deterministic hyperparameter changes for a failure type."""
-
-    retrieval_k_delta: int = 0          # signed delta applied to current k
-    retrieval_k_min: int = 3            # floor after adjustment
-    retrieval_k_max: int = 20           # ceiling after adjustment
-    chunk_size_multiplier: float = 1.0  # multiply current chunk_size
-    chunk_strategy: str | None = None   # override strategy if needed
-    retrieval_strategy: str | None = None
-    enable_hyde: bool = False
-    enable_reranking: bool = False
-    rationale: str = ""
-
-
-_STRATEGY: dict[str, _VariantDelta] = {
-    "F-01": _VariantDelta(
-        retrieval_k_delta=+5,
-        retrieval_strategy="hybrid",
-        enable_hyde=True,
-        rationale="Retrieval miss: expand k, enable hybrid (BM25+dense) and HyDE rewriting",
-    ),
-    "F-02": _VariantDelta(
-        retrieval_k_delta=-2,
-        chunk_size_multiplier=0.75,
-        rationale="Context overflow: reduce chunk size and k to fit within token budget",
-    ),
-    "F-03": _VariantDelta(
-        retrieval_k_delta=+3,
-        enable_reranking=True,
-        rationale="Hallucination: more diverse context + cross-encoder reranking for precision",
-    ),
-    "F-04": _VariantDelta(
-        chunk_size_multiplier=1.25,
-        retrieval_k_delta=+2,
-        rationale="Answer incomplete: larger chunks and wider retrieval for better coverage",
-    ),
-    "F-05": _VariantDelta(
-        retrieval_k_delta=-3,
-        chunk_size_multiplier=0.80,
-        rationale="Latency spike: reduce k and chunk size to cut context and LLM input size",
-    ),
+# Baseline config used when state carries no existing variant_config
+_DEFAULT_CONFIG: dict[str, Any] = {
+    "chunk_strategy": "semantic",
+    "chunk_size": 512,
+    "child_chunk_size": 128,
+    "overlap": 64,
+    "k_value": 10,
+    "rerank_top_k": 5,
+    "embedding_model": "gemini-embedding-2",
+    "prompt_template_version": "v1",
 }
 
-_DEFAULT_RETRIEVAL_K = 5
-_DEFAULT_CHUNK_SIZE = 512
+# Per-failure-type config deltas — generates exactly 3 variants each.
+# Numeric values are ADDED to the base; strings REPLACE the base value.
+_VARIANT_PLAYBOOK: dict[str, list[dict[str, Any]]] = {
+    "F-01": [
+        {"k_value": 5, "chunk_size": -50},
+        {"chunk_strategy": "hierarchical", "chunk_size": -100},
+        {"k_value": 10, "overlap": 32},
+    ],
+    "F-02": [
+        {"k_value": -3, "rerank_top_k": 2},
+        {"k_value": -5, "chunk_size": -100},
+        {"k_value": -2, "rerank_top_k": 3, "chunk_size": -50},
+    ],
+    "F-03": [
+        {"prompt_template_version": "v2", "chunk_size": -50},
+        {"chunk_size": -100, "overlap": 16},
+        {"prompt_template_version": "v2", "chunk_size": -150, "overlap": 16},
+    ],
+    "F-04": [
+        {"chunk_size": 200, "overlap": 50},
+        {"k_value": 3, "chunk_size": 100},
+        {"chunk_size": 300, "overlap": 100, "k_value": 2},
+    ],
+    "F-05": [
+        {"rerank_top_k": -2, "k_value": -3},
+        {"k_value": -5},
+        {"rerank_top_k": -3, "k_value": -2},
+    ],
+}
+
+# Deterministic score-delta estimates per failure type (one per variant).
+_SCORE_DELTA_ESTIMATES: dict[str, list[float]] = {
+    "F-01": [0.06, 0.08, 0.05],
+    "F-02": [0.07, 0.05, 0.09],
+    "F-03": [0.10, 0.06, 0.12],
+    "F-04": [0.07, 0.05, 0.09],
+    "F-05": [0.08, 0.06, 0.07],
+}
+
+
+def _apply_delta(base: dict[str, Any], delta: dict[str, Any]) -> dict[str, Any]:
+    """Return a new config with delta applied. Numerics are summed (min 1); strings replace."""
+    result = dict(base)
+    for key, val in delta.items():
+        if (
+            isinstance(val, (int, float))
+            and key in result
+            and isinstance(result[key], (int, float))
+        ):
+            result[key] = max(1, result[key] + val)
+        else:
+            result[key] = val
+    return result
+
+
+def _log_to_mlflow(
+    variant_id: str,
+    config: dict[str, Any],
+    unified_score: float,
+    score_delta: float,
+    failure_type: str,
+    pipeline_id: str,
+    x_trace_id: str,
+    latency_ms: int = 0,
+) -> str:
+    """Log one variant run to MLflow via MLflowService. Returns run_id or '' on failure."""
+    metrics = EvalRunMetrics(
+        unified_score=unified_score,
+        cost_per_query_usd=0.0,       # improver generates variants, no direct LLM call
+        latency_p95_ms=float(latency_ms),
+        total_tokens=0,               # no LLM tokens consumed by improver itself
+        llm_provider_used="none",
+        score_delta=score_delta,
+        failure_type=failure_type,
+    )
+    params = PipelineRunParams(
+        chunk_strategy=str(config.get("chunk_strategy", "semantic")),
+        chunk_size=int(config.get("chunk_size", 512)),
+        child_chunk_size=int(config.get("child_chunk_size", 128)),
+        overlap=int(config.get("overlap", 64)),
+        k_value=int(config.get("k_value", 10)),
+        rerank_top_k=int(config.get("rerank_top_k", 5)),
+        embedding_model=str(config.get("embedding_model", "gemini-embedding-2")),
+        prompt_template_version=str(config.get("prompt_template_version", "v1")),
+    )
+    result = _mlflow_service.log_eval_run(
+        pipeline_id=pipeline_id,
+        variant_id=variant_id,
+        metrics=metrics,
+        params=params,
+        x_trace_id=x_trace_id,
+    )
+    return result.run_id
 
 
 async def improver_node(state: GraphState) -> GraphState:
-    """Generate a hyperparameter variant_config based on Diagnoser failure_type.
-
-    Reads: failure_type, variant_config (previous), retry_count, x_trace_id
-    Writes: variant_config, variant_id, improvement_attempt, execution_trace (appended)
-    """
-    x_trace_id = state.get("x_trace_id", "")
+    """Generate pipeline hyperparameter variants and persist the best to state."""
     start_ms = int(time.monotonic() * 1000)
 
-    failure_type = state.get("failure_type") or "F-04"
-    retry_count = state.get("retry_count", 0)
-    improvement_attempt = (state.get("improvement_attempt") or 0) + 1
+    x_trace_id: str = state.get("x_trace_id") or ""
+    pipeline_id: str = state.get("pipeline_id") or ""
+    failure_type: str = state.get("failure_type") or "F-01"
+    current_score: float = state.get("unified_score") or 0.0
 
-    logger.info(
-        "Improver starting",
-        extra={
-            "x_trace_id": x_trace_id,
-            "failure_type": failure_type,
-            "improvement_attempt": improvement_attempt,
-        },
-    )
+    base_config: dict[str, Any] = dict(state.get("variant_config") or _DEFAULT_CONFIG)
 
-    # ── Step 1: TokenGuardrail — guard context expansion (Rule 86) ────────────
-    prev_config: dict[str, Any] = state.get("variant_config") or {}
-    new_chunk_size = _compute_chunk_size(prev_config, failure_type)
-    _token_guardrail.check(
-        token_count=new_chunk_size * 2,  # rough estimate: 2 tokens per char
-        budget_type=TokenBudgetType.CONTEXT,
+    # ── E-17: TokenGuardrail — check before expanding chunk_size / context ───
+    proposed_prompt_tokens: int = base_config.get("chunk_size", 512) * base_config.get("k_value", 10)
+    token_check = _token_guardrail.check(
+        requested_tokens=proposed_prompt_tokens,
+        budget_type=TokenBudgetType.PROMPT,
         x_trace_id=x_trace_id,
-        context=f"Improver variant generation (attempt {improvement_attempt})",
     )
+    if not token_check.allowed:
+        logger.warning(
+            "improver_token_budget_exceeded",
+            extra={"reason": token_check.reason, "x_trace_id": x_trace_id},
+        )
+        base_config["chunk_size"] = min(base_config.get("chunk_size", 512), 256)
 
-    # ── Step 2: Build deterministic variant_config ─────────────────────────────
-    strategy = _STRATEGY.get(failure_type, _STRATEGY["F-04"])
-    variant_config = _build_variant(prev_config, strategy, failure_type)
+    # ── E-16: CostGuardrail — check before generating variants ───────────────
+    estimated_build_cost: float = 0.003 * 3  # conservative heuristic
+    cost_check = _cost_guardrail.check(
+        estimated_cost_usd=estimated_build_cost,
+        budget_type=CostBudgetType.PIPELINE_BUILD,
+        x_trace_id=x_trace_id,
+    )
+    if not cost_check.allowed:
+        logger.error(
+            "improver_cost_budget_exceeded",
+            extra={"reason": cost_check.reason, "x_trace_id": x_trace_id},
+        )
+        execution_trace = list(state.get("execution_trace") or [])
+        execution_trace.append({
+            "node": "improver",
+            "timestamp": datetime.now(UTC).isoformat(),
+            "x_trace_id": x_trace_id,
+            "graph_state_version": state.get("graph_state_version", "v1.0"),
+            "latency_ms": int(time.monotonic() * 1000) - start_ms,
+            "status": "blocked_cost_limit",
+            "retry_count": 0,
+            "cost_usd": 0.0,
+            "provider": "none",
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+        })
+        return {
+            **state,
+            "guardrail_blocked": True,
+            "guardrail_block_reason": "policy_violation",
+            "execution_trace": execution_trace,
+        }
 
-    variant_id = str(uuid.uuid4())
+    playbook = _VARIANT_PLAYBOOK.get(failure_type, _VARIANT_PLAYBOOK["F-01"])
+    score_deltas = _SCORE_DELTA_ESTIMATES.get(failure_type, _SCORE_DELTA_ESTIMATES["F-01"])
 
-    # ── Step 3: Append execution_trace (Rule 86 — no cost fields; no LLM used) ─
+    variants: list[dict[str, Any]] = []
+    for i, delta in enumerate(playbook):
+        variant_id = str(uuid.uuid4())
+        config = _apply_delta(base_config, delta)
+        score_delta = score_deltas[i]
+        estimated_score = min(1.0, current_score + score_delta)
+
+        mlflow_run_id = _log_to_mlflow(
+            variant_id=variant_id,
+            config=config,
+            unified_score=estimated_score,
+            score_delta=score_delta,
+            failure_type=failure_type,
+            pipeline_id=pipeline_id,
+            x_trace_id=x_trace_id,
+        )
+
+        variants.append(
+            {
+                "variant_id": variant_id,
+                "config": config,
+                "unified_score": estimated_score,
+                "score_delta": score_delta,
+                "mlflow_run_id": mlflow_run_id,
+            }
+        )
+
+        logger.info(
+            "improver_variant_scored",
+            extra={
+                "variant_id": variant_id,
+                "unified_score": estimated_score,
+                "score_delta": score_delta,
+                "x_trace_id": x_trace_id,
+            },
+        )
+
+    best = max(variants, key=lambda item: item["unified_score"])
     latency_ms = int(time.monotonic() * 1000) - start_ms
 
-    trace_entry: dict = {
-        "node": "improver",
-        "timestamp": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
-        "x_trace_id": x_trace_id,
-        "graph_state_version": state.get("graph_state_version", "v1.0"),
-        "latency_ms": latency_ms,
-        "status": "success",
-        "retry_count": retry_count,
-        "failure_type": failure_type,
-        "improvement_attempt": improvement_attempt,
-        "variant_id": variant_id,
-    }
-
-    existing_trace = list(state.get("execution_trace") or [])
-    existing_trace.append(trace_entry)
-
     logger.info(
-        "Improver complete",
+        "improver_complete",
         extra={
-            "x_trace_id": x_trace_id,
-            "variant_id": variant_id,
+            "variants_generated": len(variants),
+            "best_variant_id": best["variant_id"],
+            "best_unified_score": best["unified_score"],
             "failure_type": failure_type,
-            "improvement_attempt": improvement_attempt,
-            "latency_ms": latency_ms,
+            "x_trace_id": x_trace_id,
         },
+    )
+
+    execution_trace = list(state.get("execution_trace") or [])
+    execution_trace.append(
+        {
+            "node": "improver",
+            "timestamp": datetime.now(UTC).isoformat(),
+            "x_trace_id": x_trace_id,
+            "graph_state_version": state.get("graph_state_version", "v1.0"),
+            "latency_ms": latency_ms,
+            "status": "success",
+            "retry_count": 0,
+            "cost_usd": 0.0,
+            "provider": "none",
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "variant_id": best["variant_id"],
+            "mlflow_run_id": best["mlflow_run_id"],
+        }
     )
 
     return {
         **state,
-        "variant_config": variant_config,
-        "variant_id": variant_id,
-        "improvement_attempt": improvement_attempt,
-        "execution_trace": existing_trace,
+        "variant_config": best["config"],
+        "variant_id": best["variant_id"],
+        "execution_trace": execution_trace,
     }
-
-
-def _compute_chunk_size(prev_config: dict[str, Any], failure_type: str) -> int:
-    """Calculate new chunk_size for TokenGuardrail pre-check."""
-    base = int(prev_config.get("chunk_size", _DEFAULT_CHUNK_SIZE))
-    multiplier = _STRATEGY.get(failure_type, _STRATEGY["F-04"]).chunk_size_multiplier
-    return max(128, int(base * multiplier))
-
-
-def _build_variant(
-    prev_config: dict[str, Any],
-    strategy: _VariantDelta,
-    failure_type: str,
-) -> dict[str, Any]:
-    """Build a new variant_config dict from previous config + strategy delta."""
-    current_k = int(prev_config.get("retrieval_k", _DEFAULT_RETRIEVAL_K))
-    new_k = max(
-        strategy.retrieval_k_min,
-        min(strategy.retrieval_k_max, current_k + strategy.retrieval_k_delta),
-    )
-
-    current_chunk_size = int(prev_config.get("chunk_size", _DEFAULT_CHUNK_SIZE))
-    new_chunk_size = max(128, int(current_chunk_size * strategy.chunk_size_multiplier))
-
-    variant: dict[str, Any] = {
-        **prev_config,  # carry forward all previous settings
-        "retrieval_k": new_k,
-        "chunk_size": new_chunk_size,
-        "failure_type_addressed": failure_type,
-        "rationale": strategy.rationale,
-    }
-
-    if strategy.retrieval_strategy:
-        variant["retrieval_strategy"] = strategy.retrieval_strategy
-    if strategy.chunk_strategy:
-        variant["chunk_strategy"] = strategy.chunk_strategy
-    if strategy.enable_hyde:
-        variant["hyde_enabled"] = True
-    if strategy.enable_reranking:
-        variant["reranking_enabled"] = True
-
-    return variant

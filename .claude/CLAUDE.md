@@ -1,6 +1,6 @@
 # AutoRAG Architect — Master AI Engineering Operating Contract
 
-**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 26-Jun-2026 (IST)
+**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 29-Jun-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar | **Project Guide**: Sudhanshu Kumar, Euron Consulting
 
@@ -113,7 +113,7 @@ flowchart TB
 | Backend                    | Python 3.11, FastAPI, Uvicorn                                           | Async-first API, standard typing                 |
 | Agent Orchestration        | LangGraph + Redis                                                       | Deterministic state machine + async workers      |
 | LLMOps                     | Grafana                                                                 | LLM performance dashboards + pipeline monitoring |
-| Frontend                   | Next.js 16 + TypeScript + Tailwind CSS, App Router                      | Dashboard + server components                    |
+| Frontend                   | Next.js 15 + TypeScript + Tailwind CSS, App Router                      | Dashboard + server components                    |
 | IDE Extension              | VS Code (TypeScript)                                                    | Developer productivity surface                   |
 | Relational Database        | Supabase PostgreSQL                                                     | Managed PostgreSQL — operational SoR             |
 | Vector Database            | Supabase Vector (pgvector)                                              | Per-pipeline table isolation                     |
@@ -222,7 +222,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 │   ├── .env.dev.example    ← backend dev template
 │   ├── .env.staging.example ← backend staging template
 │   └── .env.prod.example   ← backend production template (leads only)
-├── autorag-client/               ← Next.js 16 dashboard (TypeScript)
+├── autorag-client/               ← Next.js 15 dashboard (TypeScript)
 │   ├── .env.example        ← NEXT_PUBLIC_* vars only (Supabase anon key + API URL)
 │   ├── .env.dev.example    ← frontend dev template
 │   ├── .env.staging.example ← frontend staging template
@@ -526,7 +526,26 @@ Auto-rollback if within 10-minute canary window:
 
 ---
 
-## 12. Standard AI Maintenance Commands
+## 12. Windows Script Encoding Rules (PERMANENT)
+
+These rules prevent recurring `SyntaxError` and `UnicodeEncodeError` issues on Windows.
+
+| Rule | What to do | Why |
+| ---- | ---------- | --- |
+| **Python source files** | Never write raw Unicode characters (em dash `—`, arrows `→`, curly quotes `""''`) into `.py` files. Use `\uXXXX` or `\xNN` byte escape sequences instead. | Python parses source as UTF-8 but Windows CP1252 console corrupts them. |
+| **PowerShell file I/O** | Always use `[System.IO.File]::ReadAllText/WriteAllText` with `[System.Text.UTF8Encoding]::new($false)`. Never use `Get-Content`/`Set-Content` for files with non-ASCII chars. | `Get-Content` uses system locale (CP1252); corrupts UTF-8 on Windows. |
+| **Python console output** | On `win32`, wrap `sys.stdout` with `io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")` at script top. | Windows console default is CP1252; emoji and Unicode in `print()` crash with `UnicodeEncodeError`. |
+| **Script print() calls** | Use ASCII-only progress markers: `[DRY-RUN]`, `[DONE]`, `[SKIP]`, `[WARN]`, `[INFO]`, `[EDIT]`, `[OK]`, `[ERROR]`. Never use emoji in `print()`. | Same CP1252 crash risk. |
+| **OCR fix lookup tables** | Store mojibake sequences as Python byte escapes (`"\xe2\x80\x94"` not `"â€"`). Store correct replacements as `\uXXXX` escapes. | The lookup table itself must parse cleanly on Windows. |
+
+**When writing any new Python script** — verify it contains no raw non-ASCII chars outside string literals by running:
+```powershell
+python -c "import ast, pathlib; ast.parse(pathlib.Path('scripts/my_script.py').read_text(encoding='utf-8'))"
+```
+
+---
+
+## 13. Standard AI Maintenance Commands
 
 Use these exact phrases with Claude Code to trigger standard maintenance workflows.
 

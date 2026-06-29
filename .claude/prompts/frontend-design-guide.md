@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 29-May-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 29-Jun-2026 (IST)
 
 ---
 
@@ -24,7 +24,7 @@ UI/UX standards for the AutoRAG Architect dashboard and configurator. All fronte
 ## Stack (mandatory)
 
 ```
-Next.js 16 (App Router) + TypeScript + Tailwind CSS + shadcn/ui
+Next.js 15 (App Router) + TypeScript + Tailwind CSS + shadcn/ui
 ```
 
 ```bash

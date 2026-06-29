@@ -745,8 +745,8 @@ git push origin development
 | Cost & latency monitoring | [`.claude/rules/86-cost-latency-monitoring.md`](../../.claude/rules/86-cost-latency-monitoring.md) |
 | Graph state governance | [`.claude/rules/graph-state-governance.md`](../../.claude/rules/graph-state-governance.md) |
 | GraphState field ownership | [`.claude/docs/GRAPH_STATE.md`](../../.claude/docs/GRAPH_STATE.md) |
-| Query rewriter spec | [`.claude/specs/agents/query_rewriter.md`](../../.claude/specs/agents/query_rewriter.md) |
-| Improver spec | [`.claude/specs/agents/improver.md`](../../.claude/specs/agents/improver.md) |
+| Query rewriter spec | [`.claude/specs/agents/02-query-rewriter.md`](../../.claude/specs/agents/02-query-rewriter.md) |
+| Improver spec | [`.claude/specs/agents/08-improver.md`](../../.claude/specs/agents/08-improver.md) |
 | Cost guide | [`.claude/docs/AGENT_COST_AND_LATENCY_GUIDE.md`](../../.claude/docs/AGENT_COST_AND_LATENCY_GUIDE.md) |
 | Architecture overview | [`.claude/docs/ARCHITECTURE.md`](../../.claude/docs/ARCHITECTURE.md) |
 | Team blocker | Vansh (lead) |

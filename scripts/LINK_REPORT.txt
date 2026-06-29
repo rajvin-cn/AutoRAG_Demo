@@ -1,0 +1,4 @@
+AutoRAG Link Validation Report — 29-Jun-2026
+Scanned: 157 files | Checked: 330 links | Broken: 0
+
+All internal links are valid [OK]

@@ -304,27 +304,143 @@ feature/E-9-auth-ui
 
 Build Login, Signup, and Forgot Password pages using Supabase Auth (email/password only). Social Login (OAuth) is explicitly **out of scope for Sprint 4** — backlog post-launch.
 
-### Pages
+> **Critical**: This task gates all protected routes. The middleware auth guard blocks `/dashboard`, `/configurator`, `/retrieve`, `/evaluation`, `/deploy`, `/audit`, and `/settings` until E-9 merges. **Start this before any other pending E-task.**
+
+### User Stories
+
+| ID | As a | I want | So that |
+|----|------|--------|---------|
+| US-E9-1 | Retrieval Engineer | log in with my email and password | I can access my organisation's pipelines and evaluation runs securely |
+| US-E9-2 | New team member | sign up with name, email, password, organisation, and role | I can join my team and start building RAG pipelines immediately |
+| US-E9-3 | User who forgot my password | request a password reset link via email | I can regain access to my account without contacting an admin |
+| US-E9-4 | Logged-in user | be automatically redirected to /dashboard after login | I can see my pipeline overview without extra navigation steps |
+| US-E9-5 | User entering wrong credentials | see a clear, specific error message | I understand what went wrong (wrong password vs. no account) and how to fix it |
+
+### Routes
 
 ```
-app/(auth)/login/page.tsx           → Email + password + Remember Me
-app/(auth)/signup/page.tsx          → Name, Email, Password, Org, Role
-app/(auth)/forgot-password/page.tsx → Email → Send Reset Link
-components/auth/*
+app/(auth)/login/page.tsx           — Email + Password + Remember Me
+app/(auth)/signup/page.tsx          — Name, Email, Password, Organisation, Role
+app/(auth)/forgot-password/page.tsx — Email → Send Reset Link
+app/(auth)/layout.tsx               — Auth layout: centered card, no sidebar
+```
+
+### Components
+
+```
+components/auth/
+  ├── AuthCard.tsx              — Shared card wrapper (logo + "AutoRAG Architect" wordmark)
+  ├── LoginForm.tsx             — Email, Password, Remember Me, Submit
+  ├── SignupForm.tsx            — Name, Email, Password, Organisation, Role select
+  └── ForgotPasswordForm.tsx   — Email, Send Reset Link, back to login link
+```
+
+### Design Specs (Design System §6)
+
+```
+Page background:   #030712  (full-height, no sidebar on auth pages)
+Card:              bg-[#0F172A]  rounded-2xl  border border-[#1E293B]
+Card max-width:    max-w-md  (centered: mx-auto)
+Input bg:          #0D1629
+Input border:      #1E293B  (focus: ring ring-[#4C1D95])
+Button accent:     bg-[#7C3AED]  hover:bg-[#A78BFA]  (NOT #6D4AFF — Rule 25 SOT)
+Text primary:      #F8FAFC
+Text secondary:    #94A3B8
+
+Wordmark (top of card):
+  <span className="font-bold text-orange-500">AutoRAG</span> Architect
+```
+
+### Supabase Auth API
+
+```typescript
+import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
+
+const supabase = createClientComponentClient()
+
+// Login
+const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+
+// Signup
+const { data, error } = await supabase.auth.signUp({
+  email,
+  password,
+  options: { data: { full_name, organisation, role } },
+})
+
+// Forgot password
+const { error } = await supabase.auth.resetPasswordForEmail(email, {
+  redirectTo: `${window.location.origin}/auth/callback`,
+})
+```
+
+### TypeScript Types (types/auth.ts)
+
+```typescript
+export interface LoginFormData {
+  email: string
+  password: string
+  rememberMe: boolean
+}
+
+export interface SignupFormData {
+  fullName: string
+  email: string
+  password: string
+  organisation: string
+  role: 'engineer' | 'lead' | 'viewer'
+}
+
+export interface ForgotPasswordFormData {
+  email: string
+}
+
+export type AuthErrorCode =
+  | 'invalid_credentials'
+  | 'account_not_found'
+  | 'expired_link'
+  | 'email_not_confirmed'
+  | 'unknown'
+
+export const AUTH_ERROR_MESSAGES: Record<AuthErrorCode, string> = {
+  invalid_credentials: 'Incorrect email or password.',
+  account_not_found: 'No account found with this email.',
+  expired_link: 'Reset link has expired. Please request a new one.',
+  email_not_confirmed: 'Please confirm your email before logging in.',
+  unknown: 'Something went wrong. Please try again.',
+}
+```
+
+### Install (run once)
+
+```bash
+cd autorag-client
+npm install @supabase/auth-helpers-nextjs @supabase/supabase-js
 ```
 
 ### Acceptance Criteria
 
 ```
-✓ Login page at /(auth)/login
-✓ Supabase Auth email/password flow wired
-✓ Error states: wrong password, account not found, expired link
+✓ Login page at /(auth)/login — email/password + Remember Me
+✓ Signup page at /(auth)/signup — Name, Email, Password, Organisation, Role
+✓ Forgot password page at /(auth)/forgot-password — email → reset link
+✓ Auth layout (no sidebar) at app/(auth)/layout.tsx
+✓ AuthCard.tsx shared wrapper used on all 3 pages
+✓ Supabase signInWithPassword wired to LoginForm
+✓ Supabase signUp wired to SignupForm (org + role fields)
+✓ Supabase resetPasswordForEmail wired to ForgotPasswordForm
+✓ Error states: invalid_credentials, account_not_found, expired_link, email_not_confirmed
 ✓ Forgot password sends reset email via Supabase
-✓ Redirect to /dashboard on success
-✓ No Social Login buttons (backlog)
-✓ TypeScript: no `any` types
-✓ Dark mode supported
-✓ Mobile-first responsive
+✓ Redirect to /dashboard on successful login
+✓ Redirect to /(auth)/login if unauthenticated user hits protected route
+✓ No Social Login buttons anywhere — PR rejected if present (strict backlog)
+✓ Accent button color: #7C3AED (not #6D4AFF — Rule 25 SOT)
+✓ Background #030712, Card #0F172A, Input #0D1629, Focus ring #4C1D95
+✓ TypeScript: zero `any` types
+✓ types/auth.ts — LoginFormData, SignupFormData, AuthErrorCode defined
+✓ prefers-reduced-motion guard on ALL CSS transitions and animations
+✓ Mobile-first responsive — tested at min-width 375px
+✓ Vitest: LoginForm valid state + invalid_credentials error state tests
 ```
 
 ---
@@ -599,7 +715,7 @@ Failure to include this will block Lighthouse accessibility score and cause PR r
 # 6. Architecture Overview
 
 ```
-autorag-client (Next.js 16)
+autorag-client (Next.js 15)
 
 /dashboard    ← E-4 Pipeline list + score + status
 /configurator ← E-5 6-step wizard
@@ -934,6 +1050,118 @@ git push origin feature/E-6-realtime-charts
 
 **Step 6 — After merge**: Update TASK_TRACKER.md E-6 → DONE.
 
+---
+
+## E-9 — Authentication UI
+
+### Step 1 — Create branch from `development`
+
+```bash
+git checkout development
+git pull origin development
+git checkout -b feature/E-9-auth-ui
+```
+
+### Step 2 — Install Supabase auth helpers
+
+```bash
+cd autorag-client
+npm install @supabase/auth-helpers-nextjs @supabase/supabase-js
+```
+
+### Step 3 — Commit
+
+```bash
+git add autorag-client/app/\(auth\)/ \
+        autorag-client/components/auth/ \
+        autorag-client/types/auth.ts \
+        autorag-client/middleware.ts \
+        autorag-client/package.json \
+        autorag-client/package-lock.json
+
+git commit -m "feat(ui): E-9 Authentication UI — Login, Signup, Forgot Password
+
+- app/(auth)/layout.tsx — no-sidebar auth layout, centered card
+- app/(auth)/login/page.tsx — email/password + Remember Me
+- app/(auth)/signup/page.tsx — Name, Email, Password, Org, Role
+- app/(auth)/forgot-password/page.tsx — email → reset link
+- components/auth/AuthCard.tsx — shared wrapper (logo + wordmark)
+- components/auth/LoginForm.tsx — signInWithPassword
+- components/auth/SignupForm.tsx — signUp with org + role
+- components/auth/ForgotPasswordForm.tsx — resetPasswordForEmail
+- types/auth.ts — LoginFormData, SignupFormData, AuthErrorCode
+- Error states: invalid_credentials, account_not_found, expired_link
+- Redirect to /dashboard on success
+- No Social Login (strict backlog)
+- prefers-reduced-motion on all transitions
+- Mobile-first responsive 375px
+- Vitest: LoginForm valid + invalid_credentials tests"
+```
+
+### Step 4 — Push and open PR
+
+```bash
+git push origin feature/E-9-auth-ui
+```
+
+Go to **GitHub → Pull Requests → New Pull Request**:
+- **Base**: `development` ← **never `main` or `staging`**
+- **Compare**: `feature/E-9-auth-ui`
+
+### Step 5 — PR title and body
+
+**Title**: `feat(ui): E-9 Authentication UI — Login, Signup, Forgot Password`
+
+**Body**:
+```
+## Summary
+- Auth routes: /(auth)/login, /(auth)/signup, /(auth)/forgot-password
+- Supabase Auth email/password wired for all 3 flows
+- AuthCard shared wrapper — centered card, #030712 background, no sidebar
+- Error states: invalid_credentials, account_not_found, expired_link
+- No Social Login buttons (strict backlog)
+- prefers-reduced-motion on all transitions
+
+## Task
+Closes E-9 — feature/E-9-auth-ui
+
+## Design Reference
+project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md §6 — Auth (E-9)
+
+## Testing
+- [ ] npm run typecheck — 0 errors
+- [ ] npm run lint — no ESLint warnings
+- [ ] npm test — Vitest LoginForm tests pass
+- [ ] Login flow tested in browser at localhost:3000/(auth)/login
+- [ ] Error states verified (wrong password, no account, expired link)
+- [ ] Forgot password email triggered — verified in Supabase dashboard
+- [ ] Redirect to /dashboard confirmed on success
+- [ ] Dark mode verified (#030712 background, no sidebar)
+- [ ] Mobile layout verified at 375px
+- [ ] prefers-reduced-motion verified
+
+## Checklist
+- [ ] Branch → development (not main/staging)
+- [ ] No .env files in diff
+- [ ] No `any` types
+- [ ] No Social Login buttons
+- [ ] TASK_TRACKER.md E-9 → DONE
+```
+
+### Step 6 — Request review
+
+- Assign **Saurabh Kumar** as reviewer
+- Tag **Mahesh Kumar** for sign-off
+- Post in team channel: "E-9 PR raised — auth UI ready for review"
+
+### Step 7 — After merge
+
+```bash
+git checkout development && git pull origin development
+```
+
+Update `.claude/TASK_TRACKER.md` → E-9 to `DONE`.
+
 [↑ Back to top](#-table-of-contents)
 
 ---
@@ -1086,6 +1314,37 @@ git push origin development
 - [ ] npm test — all pass
 - [ ] Branch → development
 - [ ] TASK_TRACKER.md E-6 → DONE
+```
+
+### E-9 — Authentication UI
+
+```
+- [ ] Login page at /(auth)/login (App Router, client component)
+- [ ] Signup page at /(auth)/signup
+- [ ] Forgot password page at /(auth)/forgot-password
+- [ ] Auth layout (no sidebar) at app/(auth)/layout.tsx
+- [ ] AuthCard.tsx shared wrapper used on all 3 pages
+- [ ] Supabase signInWithPassword wired to LoginForm
+- [ ] Supabase signUp wired to SignupForm (org + role fields present)
+- [ ] Supabase resetPasswordForEmail wired to ForgotPasswordForm
+- [ ] Error states: invalid_credentials, account_not_found, expired_link, email_not_confirmed
+- [ ] Redirect to /dashboard on successful login
+- [ ] Protected routes redirect to /(auth)/login (middleware.ts)
+- [ ] No Social Login buttons anywhere (strict — PR rejected if present)
+- [ ] Accent button color: #7C3AED (not #6D4AFF — Rule 25 SOT)
+- [ ] Background #030712, Card #0F172A, Input #0D1629, Focus ring #4C1D95
+- [ ] types/auth.ts — LoginFormData, SignupFormData, AuthErrorCode defined
+- [ ] prefers-reduced-motion on ALL CSS transitions and animations
+- [ ] Mobile-first responsive — tested at 375px minimum
+- [ ] Dark mode verified in browser
+- [ ] TypeScript: zero `any` types
+- [ ] Vitest: LoginForm valid state + invalid_credentials error state
+- [ ] npm run typecheck — 0 errors
+- [ ] npm run lint — no ESLint warnings
+- [ ] npm test — all pass
+- [ ] Branch → development (not main/staging)
+- [ ] No .env files in diff
+- [ ] TASK_TRACKER.md E-9 → DONE
 ```
 
 [↑ Back to top](#-table-of-contents)

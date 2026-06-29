@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 29-May-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 29-Jun-2026 (IST)
 
 ---
 
@@ -27,7 +27,7 @@
 Always default to this combination:
 
 ```
-Next.js 16 (App Router) + TypeScript + Tailwind CSS + shadcn/ui
+Next.js 15 (App Router) + TypeScript + Tailwind CSS + shadcn/ui
 ```
 
 **Quick start for any new frontend:**
@@ -249,7 +249,7 @@ function MySection() {
 
 When building any frontend in this framework, the AI must follow these rules:
 
-1. Always use Next.js 16 App Router + TypeScript + Tailwind CSS
+1. Always use Next.js 15 App Router + TypeScript + Tailwind CSS
 2. Dark mode by default unless the user specifies otherwise
 3. Mobile-first — build for phone first, scale up
 4. Spacing: always use Tailwind scale (p-4, gap-6) — never arbitrary values

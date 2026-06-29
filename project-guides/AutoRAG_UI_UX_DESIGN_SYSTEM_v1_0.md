@@ -1,6 +1,6 @@
 # AutoRAG Architect — UI/UX Design System v1.0
 
-**Version**: v1.1 | **Status**: Official SOT | **Updated**: 27-Jun-2026 (IST)
+**Version**: v1.1 | **Status**: Official SOT | **Updated**: 29-Jun-2026 (IST)
 **Owner**: Team 9 (Saurabh Kumar) | **Reviewed by**: Mahesh Kumar
 **Applies to**: All `autorag-client/` pages (E-4, E-5, E-6, E-9 → E-14)
 

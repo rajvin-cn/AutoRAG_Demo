@@ -1,6 +1,6 @@
 ﻿# PLAN.md — AutoRAG Architect
 
-**Version**: v3.2 | **Status**: SOT Aligned | **Updated**: 26-Jun-2026 (IST)
+**Version**: v3.2 | **Status**: SOT Aligned | **Updated**: 29-Jun-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar | **Project Guide**: Sudhanshu Kumar, Euron Consulting
 
@@ -24,7 +24,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | **Trust & Safety** | Custom PII Detection & Masking; adversarial unanswerable test suites; `Faithfulness < 0.5` hard block |
 | **Correctness**    | Hybrid dense/keyword retrieval; RAGAS metrics; MRR and context precision tracking                      |
 | **Operability**    | ECS Fargate dashboards; Prometheus + Grafana alerts; automated ALB target group rollback               |
-| **Reach**          | Next.js 16 Dashboard & Configurator; VS Code Productivity Extension                                    |
+| **Reach**          | Next.js 15 Dashboard & Configurator; VS Code Productivity Extension                                    |
 
 ---
 
@@ -42,7 +42,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | Team 6  | Sohail Sheikh           | Supabase Vector table isolation, hybrid retrieval                                                 |
 | Team 7  | Santosh Kumar Biswal    | Custom PII Detection & Masking, document parsing (Unstructured/Docling)                           |
 | Team 8  | Gopinadh Bapatla        | Hierarchical chunking, Cohere reranker, Compressor agent                                      |
-| Team 9  | Saurabh Kumar           | Next.js 16 Dashboard & Configurator UI, real-time agent maps, latency charts                  |
+| Team 9  | Saurabh Kumar           | Next.js 15 Dashboard & Configurator UI, real-time agent maps, latency charts                  |
 | Team 10 | Mahesh Kumar · Bhavesh Patel · Vikas Kumar | Platform coordination, deployment quality gates, immutable audit log, scrum tracking          |
 
 ---

@@ -24,8 +24,11 @@ import structlog
 
 from app.core.config import settings
 from app.core.state import GraphState
+from app.services.token_guardrail import TokenBudgetType, TokenGuardrail
 
 logger = structlog.get_logger(__name__)
+
+_token_guardrail = TokenGuardrail()
 
 # Approximate: 1 word ≈ 1.3 tokens (GPT/Gemini average)
 _TOKENS_PER_WORD: float = 1.3
@@ -121,6 +124,22 @@ async def compressor_node(state: GraphState) -> GraphState:
     variant_config: dict[str, Any] | None = state.get("variant_config")
     if variant_config and "max_prompt_tokens" in variant_config:
         token_budget = int(variant_config["max_prompt_tokens"])
+
+    # ── E-17: TokenGuardrail — prevent context window expansion beyond limit ─
+    token_check = _token_guardrail.check(
+        requested_tokens=token_budget,
+        budget_type=TokenBudgetType.PROMPT,
+        x_trace_id=x_trace_id,
+    )
+    if not token_check.allowed:
+        logger.warning(
+            "compressor_token_budget_clamped",
+            x_trace_id=x_trace_id,
+            requested=token_budget,
+            limit=token_check.budget_limit,
+            reason=token_check.reason,
+        )
+        token_budget = token_check.budget_limit
 
     # ── Compress — greedy selection by score —————————————————
     selected, total_tokens = _compress_chunks(retrieved_chunks, token_budget)

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # dev-setup.sh — AutoRAG v3.0 local dev bootstrap (Linux/macOS)
-# Updated: 17-Jun-2026
+# Updated: 29-Jun-2026
 set -euo pipefail
 
 echo "AutoRAG Architect v3.0 — local dev bootstrap"

@@ -130,7 +130,7 @@ Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
 | Diagnoser Agent | Python + LLM | 5-type classification + RAGAS signal interpretation | Celery — 4 concurrent |
 | Improver Agent | Python + Celery | 3–5 variants; approval gate | Celery — 1 concurrent (expensive) |
 | Deployer Agent | Python + AWS ECS | ECS task definition update; health check; rollback | Celery — 1 concurrent (serial) |
-| Dashboard | Next.js 16 + Tailwind | 20-screen UI; real-time score cards | 3–8 ECS tasks; CloudFront |
+| Dashboard | Next.js 15 + Tailwind | 20-screen UI; real-time score cards | 3–8 ECS tasks; CloudFront |
 | Supabase | PostgreSQL 15 | 9 core tables; audit_log; LangGraph checkpoints | Multi-AZ managed service |
 | Supabase Vector | pgvector (HNSW) | Vector similarity search; 1 table per pipeline version | Managed within PostgreSQL |
 | Supabase Storage | Cloud Object Store | Raw docs + chunks + ML artifacts | Unlimited scale; managed |
@@ -475,7 +475,7 @@ If all fail: escalate error
 | --- | --- | --- |
 | **Backend** | Python 3.11 + FastAPI + Uvicorn | Async-first, type-safe, production-grade |
 | **Orchestration** | LangGraph + Celery + Redis | Explicit state machine; async coordination |
-| **Frontend** | Next.js 16 + TypeScript + Tailwind | App Router; component-driven; dark mode |
+| **Frontend** | Next.js 15 + TypeScript + Tailwind | App Router; component-driven; dark mode |
 | **Database** | Supabase PostgreSQL 15 | Managed; UUID v7 PKs; audit log support |
 | **Vectors** | Supabase Vector (pgvector) | HNSW indexing; 768-dim Gemini embeddings |
 | **File Storage** | Supabase Storage | Managed; unified with DB |

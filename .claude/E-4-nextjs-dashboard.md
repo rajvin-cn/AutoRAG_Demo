@@ -171,7 +171,7 @@ The starter kit mentions "SWR or React Query", but neither is in `package.json`,
 - [Source: project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md#2-color-system & #16-definition-of-done] — tokens + DoD
 - [Source: .claude/docs/API_SPEC.md] — frozen contract: `GET /pipelines`, `GET /pipelines/{id}`, `POST /approve` (#11), `POST /deploy/rollback` (#13)
 - [Source: .claude/TASK_TRACKER.md:260] — E-4 row, deps D-1, D-15
-- [Source: _bmad-output/planning-artifacts/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM9.md] — Team 9 setup, env vars, pre-PR gate
+- [Source: project-guides/team-9/STARTER_KIT.md] — Team 9 setup, env vars, pre-PR gate
 - [Source: .claude/rules/20-frontend-nextjs.md, 25-frontend-ui-design.md, 35-api-contracts.md, 70-security.md]
 - [Source: .claude/specs/frontend.md] — frontend app spec (note: defers to the Design System SOT)
 
@@ -179,7 +179,7 @@ The starter kit mentions "SWR or React Query", but neither is in `package.json`,
 
 - `ff386c6 feat(cost-latency): implement E-15/F-11/F-12 backend + frontend cost tracking` — added `components/evaluation/CostLatencyPanel.tsx`; a working example of a real (non-stub) component + the api-client/types pattern. Mirror its conventions.
 - `faecdac fix(audit): resolve D-20 D-21 D-22 ... Team 10 audit sweep` — added `X-Trace-ID` injection to `api-client.ts` (already present; don't re-add) and fixed page docstrings.
-- `ff0e245 docs: fix ... Next.js 14→16` — the app targets **Next.js 16** (App Router), React 18. Don't introduce React 19 / Next 15 patterns.
+- `ff0e245 docs: fix ... Next.js 15→16` — the app targets **Next.js 15** (App Router), React 18. Don't introduce React 19 / Next 15 patterns.
 
 ## Dev Agent Record
 

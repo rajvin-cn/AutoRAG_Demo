@@ -281,7 +281,7 @@ Each layer is independent; changes in one layer don't require changes in others.
 
 ## Frontend Page Architecture (v3.0)
 
-The Next.js 16 dashboard (`autorag-client/`) is structured as a set of route groups with a shared sidebar layout. All pages call the FastAPI backend via a centralized `services/api-client.ts` — never raw fetch inside components.
+The Next.js 15 dashboard (`autorag-client/`) is structured as a set of route groups with a shared sidebar layout. All pages call the FastAPI backend via a centralized `services/api-client.ts` — never raw fetch inside components.
 
 ### Page Groups
 
