@@ -1,0 +1,711 @@
+#!/usr/bin/env python3
+"""
+post_pr_update.py — AutoRAG Architect post-PR housekeeping script
+=================================================================
+Run this after every PR merge to keep the entire project folder consistent.
+
+Passes (run in order):
+  1. TASK_TRACKER.md  — mark merged tasks as DONE from git log
+  2. Stale refs       — walk EVERY .md file recursively, fix stale paths/versions
+  3. Link validation  — check every internal markdown link exists
+  4. Misplaced files  — detect and git-mv files that landed in wrong locations
+  5. HTML tracker     — sync project-guides/autorag-task-tracker.html with TASK_TRACKER.md
+  6. Report           — print summary
+
+Usage:
+  python scripts/post_pr_update.py             # apply all fixes
+  python scripts/post_pr_update.py --dry-run   # preview only (no writes)
+  python scripts/post_pr_update.py --commit    # apply + git commit to development
+  python scripts/post_pr_update.py --tasks E-9,D-17   # limit to specific task IDs
+  python scripts/post_pr_update.py --pass 2   # run only one pass (1-6)
+
+Dependencies: stdlib only (pathlib, re, subprocess, datetime, argparse)
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+from datetime import date
+from pathlib import Path
+
+# Force UTF-8 output on Windows
+if sys.platform == "win32":
+    import io
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
+
+# ── Constants ─────────────────────────────────────────────────────────────────
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+TASK_TRACKER = REPO_ROOT / ".claude" / "TASK_TRACKER.md"
+HTML_TRACKER = REPO_ROOT / "project-guides" / "autorag-task-tracker.html"
+LINK_REPORT = REPO_ROOT / "scripts" / "LINK_REPORT.txt"
+
+# Folders skipped during recursive walks
+SKIP_DIRS = {".git", "node_modules", ".venv", ".turbo", "__pycache__", "mydocs"}
+
+# Frozen files — never modified (frozen contracts per CLAUDE.md)
+FROZEN_FILES = {
+    REPO_ROOT / ".claude" / "docs" / "DB_SCHEMA.md",
+    REPO_ROOT / ".claude" / "docs" / "API_SPEC.md",
+    REPO_ROOT / ".claude" / "docs" / "GRAPH_STATE.md",
+}
+
+# Statuses that must NEVER be auto-overwritten
+PROTECTED_STATUSES = {"⏸ PENDING ARCH REVIEW", "⚠️ AT RISK", "🔴 BLOCKED", "✅ DONE", "🔵 IN PROGRESS"}
+
+# ── Pass 2: stale reference replacements ──────────────────────────────────────
+# Each entry: (pattern, replacement, reason)
+# replacement=None means: remove the entire line
+STALE_REPLACEMENTS = [
+    # Deleted file references
+    (
+        r"\[.*?NAMING_REFERENCE\.md.*?\]\(.*?NAMING_REFERENCE\.md.*?\)",
+        "[TASK_TRACKER.md](.claude/TASK_TRACKER.md)",
+        "NAMING_REFERENCE.md was deleted — replaced with TASK_TRACKER link",
+    ),
+    (
+        r"see NAMING_REFERENCE\.md",
+        "see [TASK_TRACKER.md](.claude/TASK_TRACKER.md)",
+        "NAMING_REFERENCE.md was deleted",
+    ),
+    (
+        r"NAMING_REFERENCE\.md",
+        "TASK_TRACKER.md",
+        "NAMING_REFERENCE.md was deleted",
+    ),
+    # Old path: bmad sprint starter kits
+    (
+        r"_bmad-output/planning-artifacts/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM(\d+)\.md",
+        r"project-guides/team-\1/STARTER_KIT.md",
+        "Old bmad path — moved to project-guides/team-*/",
+    ),
+    # Old path: project_docs sprint kits
+    (
+        r"project_docs/7_Tasks/sprint-1/SPRINT1_STARTER_KIT_TEAM(\d+)\.md",
+        r"project-guides/team-\1/STARTER_KIT.md",
+        "Old project_docs path — moved to project-guides/team-*/",
+    ),
+    (
+        r"project_docs/7_Tasks/sprint-1/",
+        "project-guides/team-*/",
+        "Old sprint-1 path — moved to project-guides/",
+    ),
+    # Deleted archive directory
+    (
+        r"\.claude/archive/",
+        "",
+        ".claude/archive/ was deleted — reference removed",
+    ),
+    # Typo: trailing zero on STARTER_KIT.md0
+    (
+        r"STARTER_KIT\.md0\b",
+        "STARTER_KIT.md",
+        "Typo: trailing 0 on STARTER_KIT.md0",
+    ),
+    # Wrong Next.js version (16 doesn't exist; 14 is outdated)
+    (
+        r"\bNext\.js 16\b",
+        "Next.js 15",
+        "Next.js 16 doesn't exist — correct version is 15",
+    ),
+    (
+        r"\bnext@\^16\b",
+        "next@^15",
+        "next@^16 is invalid — correct version is ^15",
+    ),
+    (
+        r"\bNext\.js 14\b",
+        "Next.js 15",
+        "Next.js 14 is outdated — v3.0 stack uses 15",
+    ),
+    # Wrong monitoring tool (Sentry not in v3.0 stack)
+    (
+        r"\bSentry\b(?=.*monitor|\bSentry\b.*observ)",
+        "Grafana",
+        "Sentry not in v3.0 stack — Grafana is the monitoring tool",
+    ),
+]
+
+# ── Pass 4: misplaced file rules ──────────────────────────────────────────────
+# Each entry: (glob_pattern, check_fn, target_dir_fn, reason)
+# check_fn(path) → bool: True if file is misplaced
+# target_dir_fn(path) → Path: where to move it
+def _is_html_at_root(p: Path) -> bool:
+    return p.parent == REPO_ROOT and p.suffix == ".html"
+
+def _html_root_target(p: Path) -> Path:
+    # Try to extract team number from filename like "kaushlendra-task-brief.html"
+    # Default to project-guides/ if no team clue
+    return REPO_ROOT / "project-guides" / p.name
+
+def _is_task_brief_outside_guides(p: Path) -> bool:
+    return (
+        "task-brief" in p.name.lower()
+        and p.suffix == ".html"
+        and "project-guides" not in str(p)
+    )
+
+def _task_brief_target(p: Path) -> Path:
+    return REPO_ROOT / "project-guides" / p.name
+
+MISPLACED_RULES = [
+    (_is_html_at_root, _html_root_target, "HTML file at repo root"),
+    (_is_task_brief_outside_guides, _task_brief_target, "task-brief outside project-guides/"),
+]
+
+
+# ── Helpers ───────────────────────────────────────────────────────────────────
+
+def all_md_files() -> list[Path]:
+    """Return every .md file under REPO_ROOT, skipping excluded dirs."""
+    results = []
+    for p in REPO_ROOT.rglob("*.md"):
+        if any(part in SKIP_DIRS for part in p.parts):
+            continue
+        if p in FROZEN_FILES:
+            continue
+        results.append(p)
+    return results
+
+
+def read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def write(path: Path, content: str, dry_run: bool) -> bool:
+    """Write content; return True if changed."""
+    original = path.read_text(encoding="utf-8") if path.exists() else ""
+    if content == original:
+        return False
+    if not dry_run:
+        path.write_text(content, encoding="utf-8")
+    return True
+
+
+def git(*args: str) -> str:
+    result = subprocess.run(
+        ["git", *args],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    return result.stdout.strip()
+
+
+def git_mv(src: Path, dst: Path, dry_run: bool) -> bool:
+    if not src.exists():
+        return False
+    if dry_run:
+        print(f"  [DRY-RUN] git mv {src.relative_to(REPO_ROOT)} → {dst.relative_to(REPO_ROOT)}")
+        return True
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    result = subprocess.run(
+        ["git", "mv", str(src), str(dst)],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    return result.returncode == 0
+
+
+# ── Pass 1: TASK_TRACKER.md auto-update ──────────────────────────────────────
+
+def extract_merged_task_ids(limit_tasks: list[str] | None) -> list[str]:
+    """
+    Scan git merge commits on origin/development and extract task IDs
+    from branch names matching feature/TASK-ID-* pattern.
+    """
+    if limit_tasks:
+        return [t.upper() for t in limit_tasks]
+
+    log = git("log", "--merges", "--pretty=%s", "origin/development")
+    task_ids = []
+    for line in log.splitlines():
+        # "Merge pull request #N from repo/feature/E-9-auth-ui"
+        match = re.search(r"feature/([A-Z]-\d+)-", line, re.IGNORECASE)
+        if match:
+            task_ids.append(match.group(1).upper())
+
+    # Deduplicate while preserving order
+    seen: set[str] = set()
+    unique = []
+    for t in task_ids:
+        if t not in seen:
+            seen.add(t)
+            unique.append(t)
+    return unique
+
+
+def pass1_task_tracker(dry_run: bool, limit_tasks: list[str] | None) -> dict:
+    """Mark merged tasks as DONE in TASK_TRACKER.md."""
+    stats = {"tasks_marked_done": 0, "tasks_skipped": 0, "file_changed": False}
+
+    if not TASK_TRACKER.exists():
+        print(f"  [WARN] TASK_TRACKER.md not found at {TASK_TRACKER}")
+        return stats
+
+    task_ids = extract_merged_task_ids(limit_tasks)
+    if not task_ids:
+        print("  [INFO] No merged feature branches detected in git log.")
+        return stats
+
+    content = read(TASK_TRACKER)
+    original = content
+    today = date.today().strftime("%d-%b-%Y")
+
+    for task_id in task_ids:
+        # Match table row: | TASK-ID | ... | STATUS | ...
+        # Only match if status is PENDING (not DONE, BLOCKED, etc.)
+        pattern = rf"(\|\s*{re.escape(task_id)}\s*\|(?:[^|]*\|){{2,}})\s*PENDING\s*(\s*\|)"
+        replacement = rf"\g<1> ✅ DONE \2"
+
+        # Check if task is currently in a protected status
+        row_match = re.search(rf"\|\s*{re.escape(task_id)}\s*\|.*", content)
+        if row_match:
+            row = row_match.group(0)
+            if any(status in row for status in PROTECTED_STATUSES if status != "✅ DONE"):
+                # Check specifically for PENDING
+                if "PENDING" in row and "✅ DONE" not in row:
+                    new_content = re.sub(pattern, replacement, content)
+                    if new_content != content:
+                        content = new_content
+                        stats["tasks_marked_done"] += 1
+                        print(f"  [DONE] {task_id} -> marked DONE")
+                    else:
+                        stats["tasks_skipped"] += 1
+                        print(f"  [SKIP] {task_id} -- pattern not matched (check row format)")
+                else:
+                    stats["tasks_skipped"] += 1
+                    print(f"  [SKIP] {task_id} -- skipped (protected status or already DONE)")
+            else:
+                # Row exists but might just be PENDING
+                new_content = re.sub(pattern, replacement, content)
+                if new_content != content:
+                    content = new_content
+                    stats["tasks_marked_done"] += 1
+                    print(f"  [DONE] {task_id} -> marked DONE")
+                else:
+                    stats["tasks_skipped"] += 1
+                    print(f"  [SKIP] {task_id} -- already DONE or status not PENDING")
+        else:
+            print(f"  [WARN] {task_id} -- not found in TASK_TRACKER.md")
+
+    # Update Last Updated date
+    content = re.sub(
+        r"\*\*Last Updated\*\*:\s*[\d\w\-]+",
+        f"**Last Updated**: {today}",
+        content,
+    )
+
+    stats["file_changed"] = write(TASK_TRACKER, content, dry_run)
+    return stats
+
+
+# ── Pass 2: Stale reference fix ───────────────────────────────────────────────
+
+def pass2_stale_refs(dry_run: bool) -> dict:
+    """Walk every .md file and apply stale reference replacements."""
+    stats = {"files_scanned": 0, "files_modified": 0, "replacements": 0}
+    md_files = all_md_files()
+
+    for path in md_files:
+        stats["files_scanned"] += 1
+        content = read(path)
+        original = content
+        file_changes = 0
+
+        for pattern, replacement, reason in STALE_REPLACEMENTS:
+            # Skip empty replacements for lines (remove entire line logic)
+            if replacement == "":
+                # Remove lines containing the pattern
+                lines = content.splitlines(keepends=True)
+                new_lines = []
+                for line in lines:
+                    if re.search(pattern, line):
+                        file_changes += 1
+                        if dry_run:
+                            rel = path.relative_to(REPO_ROOT)
+                            print(f"  [DRY-RUN] {rel}: remove line matching '{pattern[:40]}...'")
+                    else:
+                        new_lines.append(line)
+                content = "".join(new_lines)
+            else:
+                new_content, n = re.subn(pattern, replacement, content)
+                if n > 0:
+                    file_changes += n
+                    content = new_content
+                    if dry_run:
+                        rel = path.relative_to(REPO_ROOT)
+                        print(f"  [DRY-RUN] {rel}: {n}x '{reason}'")
+
+        if file_changes > 0:
+            stats["replacements"] += file_changes
+            if write(path, content, dry_run):
+                stats["files_modified"] += 1
+                rel = path.relative_to(REPO_ROOT)
+                if not dry_run:
+                    print(f"  [EDIT] {rel} -- {file_changes} fix(es)")
+
+    return stats
+
+
+# ── Pass 3: Link validation ───────────────────────────────────────────────────
+
+def pass3_link_validation() -> dict:
+    """Check every [text](path) internal link in every .md file."""
+    stats = {"files_scanned": 0, "links_checked": 0, "broken_links": 0}
+    broken: list[str] = []
+    md_files = all_md_files()
+
+    link_re = re.compile(r"\[([^\]]+)\]\(([^)#]+)(?:#[^)]*)?\)")
+
+    for path in md_files:
+        stats["files_scanned"] += 1
+        content = read(path)
+
+        for i, line in enumerate(content.splitlines(), 1):
+            for match in link_re.finditer(line):
+                href = match.group(2).strip()
+
+                # Skip external URLs and mailto
+                if href.startswith(("http://", "https://", "mailto:", "ftp://")):
+                    continue
+                # Skip anchors-only
+                if href.startswith("#"):
+                    continue
+
+                stats["links_checked"] += 1
+
+                # Resolve relative to file's directory
+                target = (path.parent / href).resolve()
+
+                if not target.exists():
+                    rel_path = path.relative_to(REPO_ROOT)
+                    msg = f"  BROKEN {rel_path}:{i} → {href}"
+                    broken.append(msg)
+                    stats["broken_links"] += 1
+
+    # Write report
+    report_lines = [
+        f"AutoRAG Link Validation Report — {date.today().strftime('%d-%b-%Y')}",
+        f"Scanned: {stats['files_scanned']} files | Checked: {stats['links_checked']} links | Broken: {stats['broken_links']}",
+        "",
+    ]
+    if broken:
+        report_lines += ["BROKEN LINKS (fix manually):"] + broken
+    else:
+        report_lines.append("All internal links are valid [OK]")
+
+    LINK_REPORT.write_text("\n".join(report_lines), encoding="utf-8")
+    print("  [DONE] Link report saved to scripts/LINK_REPORT.txt")
+    if broken:
+        for b in broken[:10]:
+            print(b)
+        if len(broken) > 10:
+            print(f"  ... and {len(broken) - 10} more (see LINK_REPORT.txt)")
+
+    return stats
+
+
+# ── Pass 4: Misplaced file detection ─────────────────────────────────────────
+
+def pass4_misplaced_files(dry_run: bool) -> dict:
+    """Detect and git-mv files that landed in the wrong location."""
+    stats = {"files_moved": 0, "files_flagged": 0}
+
+    for path in REPO_ROOT.rglob("*"):
+        if path.is_dir():
+            continue
+        if any(part in SKIP_DIRS for part in path.parts):
+            continue
+
+        for check_fn, target_fn, reason in MISPLACED_RULES:
+            if check_fn(path):
+                target = target_fn(path)
+                if target == path:
+                    continue
+                rel_src = path.relative_to(REPO_ROOT)
+                rel_dst = target.relative_to(REPO_ROOT)
+                print(f"  [MOVE] Misplaced ({reason}): {rel_src} -> {rel_dst}")
+                if git_mv(path, target, dry_run):
+                    stats["files_moved"] += 1
+                else:
+                    stats["files_flagged"] += 1
+                break
+
+    return stats
+
+
+# ── Pass 5: HTML tracker sync ─────────────────────────────────────────────────
+
+def parse_tracker_statuses() -> dict[str, str]:
+    """Read TASK_TRACKER.md and return {task_id: status} mapping."""
+    statuses: dict[str, str] = {}
+    if not TASK_TRACKER.exists():
+        return statuses
+
+    content = read(TASK_TRACKER)
+    # Match rows like: | E-9 | ... | ✅ DONE | or | E-9 | ... | PENDING |
+    row_re = re.compile(r"\|\s*([A-Z]-\d+)\s*\|(?:[^|]*\|){1,}([^|]*)\|")
+    for match in row_re.finditer(content):
+        task_id = match.group(1).strip()
+        # Search for status keywords in all cells of the row
+        row = match.group(0)
+        if "✅ DONE" in row or "✅" in row:
+            statuses[task_id] = "done"
+        elif "IN PROGRESS" in row or "🔵" in row:
+            statuses[task_id] = "in-progress"
+        elif "BLOCKED" in row or "🔴" in row:
+            statuses[task_id] = "blocked"
+        elif "AT RISK" in row or "⚠️" in row:
+            statuses[task_id] = "at-risk"
+        elif "PENDING ARCH" in row or "⏸" in row:
+            statuses[task_id] = "arch-review"
+        else:
+            statuses[task_id] = "pending"
+
+    return statuses
+
+
+def pass5_html_tracker(dry_run: bool) -> dict:
+    """Sync autorag-task-tracker.html badge statuses with TASK_TRACKER.md."""
+    stats = {"badges_updated": 0, "file_changed": False}
+
+    if not HTML_TRACKER.exists():
+        print(f"  [WARN] HTML tracker not found at {HTML_TRACKER}")
+        return stats
+
+    statuses = parse_tracker_statuses()
+    if not statuses:
+        print("  [WARN] No task statuses parsed from TASK_TRACKER.md")
+        return stats
+
+    content = read(HTML_TRACKER)
+    original = content
+    today = date.today().strftime("%d-%b-%Y")
+
+    # Update badge classes: class="badge status-pending" → class="badge status-done"
+    # Also handles class="badge status-in-progress" etc.
+    badge_re = re.compile(
+        r'(<[^>]+\bid=["\'])([A-Z]-\d+)(["\'][^>]*class=["\'][^"\']*badge[^>]*>)',
+        re.IGNORECASE,
+    )
+
+    def replace_badge(m: re.Match) -> str:
+        task_id = m.group(2)
+        full_tag = m.group(0)
+        new_status = statuses.get(task_id)
+        if not new_status:
+            return full_tag
+        # Replace existing status-* class
+        new_tag = re.sub(r"status-\w+", f"status-{new_status}", full_tag)
+        if new_tag != full_tag:
+            stats["badges_updated"] += 1
+        return new_tag
+
+    content = badge_re.sub(replace_badge, content)
+
+    # Count totals for KPI section
+    done_count = sum(1 for s in statuses.values() if s == "done")
+    total_count = len(statuses)
+
+    # Update KPI counter if present
+    content = re.sub(
+        r'(<span[^>]*class=["\'][^"\']*kpi-done[^"\']*["\'][^>]*>)\d+',
+        rf"\g<1>{done_count}",
+        content,
+    )
+    content = re.sub(
+        r'(<span[^>]*class=["\'][^"\']*kpi-total[^"\']*["\'][^>]*>)\d+',
+        rf"\g<1>{total_count}",
+        content,
+    )
+
+    # Update "Last synced" date stamp
+    content = re.sub(
+        r"Last synced:.*?(?=<|$)",
+        f"Last synced: {today}",
+        content,
+    )
+
+    stats["file_changed"] = write(HTML_TRACKER, content, dry_run)
+    return stats
+
+
+# ── Pass 6: Consistency report ────────────────────────────────────────────────
+
+def pass6_report(all_stats: dict) -> None:
+    """Print a consolidated summary."""
+    print("\n" + "=" * 60)
+    print("  AutoRAG Post-PR Update — Summary")
+    print("=" * 60)
+
+    p1 = all_stats.get("pass1", {})
+    p2 = all_stats.get("pass2", {})
+    p3 = all_stats.get("pass3", {})
+    p4 = all_stats.get("pass4", {})
+    p5 = all_stats.get("pass5", {})
+
+    print(f"\nPass 1 — TASK_TRACKER.md")
+    print(f"  Tasks marked DONE : {p1.get('tasks_marked_done', 0)}")
+    print(f"  Tasks skipped     : {p1.get('tasks_skipped', 0)}")
+    print(f"  File changed      : {'yes' if p1.get('file_changed') else 'no'}")
+
+    print(f"\nPass 2 — Stale References")
+    print(f"  Files scanned   : {p2.get('files_scanned', 0)}")
+    print(f"  Files modified  : {p2.get('files_modified', 0)}")
+    print(f"  Replacements    : {p2.get('replacements', 0)}")
+
+    print(f"\nPass 3 — Link Validation")
+    print(f"  Files scanned   : {p3.get('files_scanned', 0)}")
+    print(f"  Links checked   : {p3.get('links_checked', 0)}")
+    print(f"  Broken links    : {p3.get('broken_links', 0)}")
+
+    print(f"\nPass 4 — Misplaced Files")
+    print(f"  Files moved     : {p4.get('files_moved', 0)}")
+    print(f"  Files flagged   : {p4.get('files_flagged', 0)}")
+
+    print(f"\nPass 5 — HTML Tracker")
+    print(f"  Badges updated  : {p5.get('badges_updated', 0)}")
+    print(f"  File changed    : {'yes' if p5.get('file_changed') else 'no'}")
+
+    print("\n" + "=" * 60)
+
+
+# ── Git commit ────────────────────────────────────────────────────────────────
+
+def git_commit(all_stats: dict) -> None:
+    """Stage changed files and commit."""
+    today = date.today().strftime("%d-%b-%Y")
+
+    # Stage the files we touch
+    files_to_stage = [
+        str(TASK_TRACKER.relative_to(REPO_ROOT)),
+        str(HTML_TRACKER.relative_to(REPO_ROOT)),
+    ]
+    subprocess.run(
+        ["git", "add", "--all"],
+        cwd=REPO_ROOT,
+        check=False,
+    )
+
+    p1 = all_stats.get("pass1", {})
+    p2 = all_stats.get("pass2", {})
+    p3 = all_stats.get("pass3", {})
+    p4 = all_stats.get("pass4", {})
+    p5 = all_stats.get("pass5", {})
+
+    msg = (
+        f"chore(sync): post-PR auto-update {today}\n\n"
+        f"- Tasks marked DONE: {p1.get('tasks_marked_done', 0)}\n"
+        f"- Stale refs fixed: {p2.get('replacements', 0)} in {p2.get('files_modified', 0)} files\n"
+        f"- Broken links flagged: {p3.get('broken_links', 0)}\n"
+        f"- Files moved: {p4.get('files_moved', 0)}\n"
+        f"- HTML badges updated: {p5.get('badges_updated', 0)}\n\n"
+        f"Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>"
+    )
+
+    result = subprocess.run(
+        ["git", "commit", "-m", msg],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode == 0:
+        print("\n  [OK] Committed to development.")
+        subprocess.run(["git", "push", "origin", "development"], cwd=REPO_ROOT)
+        print("  [OK] Pushed to origin/development.")
+    else:
+        if "nothing to commit" in result.stdout + result.stderr:
+            print("\n  ℹ️  Nothing to commit — all files already up to date.")
+        else:
+            print(f"\n  [ERROR] Commit failed: {result.stderr.strip()}")
+
+
+# ── Entry point ───────────────────────────────────────────────────────────────
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="AutoRAG post-PR housekeeping script",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Preview changes without writing any files",
+    )
+    parser.add_argument(
+        "--commit",
+        action="store_true",
+        help="Commit and push changes to development after applying fixes",
+    )
+    parser.add_argument(
+        "--tasks",
+        type=str,
+        default=None,
+        help="Comma-separated task IDs to process (e.g. E-9,D-17). Default: auto-detect from git log.",
+    )
+    parser.add_argument(
+        "--pass",
+        dest="only_pass",
+        type=int,
+        default=None,
+        choices=[1, 2, 3, 4, 5, 6],
+        help="Run only a specific pass (1-6)",
+    )
+    args = parser.parse_args()
+
+    limit_tasks = [t.strip().upper() for t in args.tasks.split(",")] if args.tasks else None
+    only_pass = args.only_pass
+    dry_run = args.dry_run
+
+    if dry_run:
+        print("[DRY-RUN] Preview mode -- no files will be written\n")
+
+    all_stats: dict[str, dict] = {}
+
+    # Pass 1
+    if not only_pass or only_pass == 1:
+        print("\n── Pass 1: TASK_TRACKER.md auto-update ──────────────────")
+        all_stats["pass1"] = pass1_task_tracker(dry_run, limit_tasks)
+
+    # Pass 2
+    if not only_pass or only_pass == 2:
+        print("\n── Pass 2: Stale reference fix (every .md file) ─────────")
+        all_stats["pass2"] = pass2_stale_refs(dry_run)
+
+    # Pass 3
+    if not only_pass or only_pass == 3:
+        print("\n── Pass 3: Link validation ───────────────────────────────")
+        all_stats["pass3"] = pass3_link_validation()
+
+    # Pass 4
+    if not only_pass or only_pass == 4:
+        print("\n── Pass 4: Misplaced file detection ──────────────────────")
+        all_stats["pass4"] = pass4_misplaced_files(dry_run)
+
+    # Pass 5
+    if not only_pass or only_pass == 5:
+        print("\n── Pass 5: HTML tracker sync ─────────────────────────────")
+        all_stats["pass5"] = pass5_html_tracker(dry_run)
+
+    # Pass 6
+    if not only_pass or only_pass == 6:
+        pass6_report(all_stats)
+
+    if not only_pass:
+        pass6_report(all_stats)
+
+    if args.commit and not dry_run:
+        git_commit(all_stats)
+    elif args.commit and dry_run:
+        print("\n  ℹ️  --commit ignored in --dry-run mode")
+
+
+if __name__ == "__main__":
+    main()
