@@ -2,12 +2,12 @@
 
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Mentor**: Vikas Kumar | **Guide**: Sudhanshu Kumar, Euron Consulting
-**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 19-Jun-2026 (IST)
+**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 29-Jun-2026 (IST)
 **Phase Status**: 🔵 **Phase D 79% DONE** (23/29) | **Phase E 41%** (7/17) | **Phase F 15%** (2/13) | Phases A ✅ B ✅ C ✅ 100% DONE | 84 tasks total | Updated: 26-Jun-2026
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green?logo=fastapi)
-![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
+![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)
 ![LangGraph](https://img.shields.io/badge/LangGraph-0.2+-orange)
 ![Supabase](https://img.shields.io/badge/Supabase-Database%20%2B%20Vector%20%2B%20Storage-3ECF8E?logo=supabase)
 ![AWS ECS](https://img.shields.io/badge/AWS-ECS_Fargate-yellow?logo=amazon-aws)
@@ -453,7 +453,8 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │   ├── dev-setup.sh                   ← First-time setup script (Mac/Linux)
 │   ├── dev-setup.ps1                  ← First-time setup script (Windows)
 │   ├── check-stack-sync.sh            ← Detects stale/wrong technology references in code
-│   └── check-stack-sync.ps1           ← Same for Windows
+│   ├── check-stack-sync.ps1           ← Same for Windows
+│   └── post_pr_update.py              ← 7-pass post-PR auto-update (stale refs, links, HTML tracker, OCR fix)
 │
 ├── 📁 project_docs/                   ← FORMAL PROJECT DOCUMENTS
 │   │                                    BRD, PRD, Architecture docs, team briefings
@@ -1393,7 +1394,7 @@ make lint       # Run again — fewer errors now
 **Phase Structure (v3.0):**
 - **Phase A-B-C:** ✅ Complete (Architecture + Governance + Platform Setup)
 - **Phase D:** 🔵 **ACTIVE — Sprint 1 live** (09-Jun-2026)
-- **Phase E:** 🔵 Partially Started — E-15 ✅ DONE (Rule 86 LLM service); rest queued after D-7
+- **Phase E:** 🔵 Active — E-1 ✅ E-2 ✅ E-5 ✅ E-6 ✅ E-8 ✅ E-15 ✅ DONE (6/17 = 35%); E-16/E-17 pending wiring
 - **Phase F:** 🔵 Partially Started — F-11 ✅ F-13 ✅ DONE (Rule 86 metrics + alerts); F-12 ⏸ pending Arch Review
 
 **See [TASK_TRACKER.md](.claude/TASK_TRACKER.md) for your task ID, phase, team, and status.**
@@ -1446,4 +1447,4 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 
 *This README is the first file any new team member reads. It is kept up to date with every project change.*
 *For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md). For active contributors see [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md).*
-*Last updated: 19-Jun-2026 — Rule 86 tasks added: E-15 ✅, E-16, E-17 (Team 3); F-11 ✅, F-12 ⏸, F-13 ✅ (Teams 1/5); task count 78→84; team table updated*
+*Last updated: 29-Jun-2026 — Phase E progress updated (E-1/2/5/6/8/15 ✅); Next.js badge corrected to v15; post_pr_update.py added to scripts listing*

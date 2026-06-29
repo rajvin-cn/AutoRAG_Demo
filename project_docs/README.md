@@ -1,6 +1,6 @@
 # project_docs — Formal Specifications & Sign-Offs
 
-**Updated**: 26-Jun-2026 | **Version**: v3.0
+**Updated**: 29-Jun-2026 | **Version**: v3.0
 
 This folder contains official project documents — Business Requirements, Product Requirements, Architecture Specs, High-Level Design, and Low-Level Design. These are the formal signed-off deliverables for AutoRAG Architect v3.0.
 

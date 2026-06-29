@@ -9,7 +9,7 @@ metadata:
 
 # Active Contributors — AutoRAG Architect v3.0
 
-**Status**: FINAL | **Updated**: 31-May-2026 (IST)  
+**Status**: FINAL | **Updated**: 29-Jun-2026 (IST)  
 **Total Active Contributors**: 27 engineers
 
 ---

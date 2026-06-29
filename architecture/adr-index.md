@@ -1,6 +1,6 @@
 # AutoRAG Architect — ADR Index
 
-**Updated**: 26-May-2026 | All ADRs are final for Phase 1 (MVP by 26 June 2026)
+**Updated**: 29-Jun-2026 | All ADRs are final for Phase 1 (MVP by 26 June 2026)
 
 > Full ADR files: [.claude/adr/](../.claude/adr/)
 

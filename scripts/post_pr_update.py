@@ -113,17 +113,22 @@ STALE_REPLACEMENTS = [
     (
         r"\bNext\.js 16\b",
         "Next.js 15",
-        "Next.js 16 doesn't exist — correct version is 15",
+        "Next.js 16 doesn't exist -- correct version is 15",
+    ),
+    (
+        r"Next\.js-16\b",
+        "Next.js-15",
+        "Next.js-16 badge is wrong -- correct version is 15",
     ),
     (
         r"\bnext@\^16\b",
         "next@^15",
-        "next@^16 is invalid — correct version is ^15",
+        "next@^16 is invalid -- correct version is ^15",
     ),
     (
         r"\bNext\.js 14\b",
         "Next.js 15",
-        "Next.js 14 is outdated — v3.0 stack uses 15",
+        "Next.js 14 is outdated -- v3.0 stack uses 15",
     ),
     # Wrong monitoring tool (Sentry not in v3.0 stack)
     (
@@ -151,6 +156,16 @@ SCRIPT_DATE_REPLACEMENTS = [
         r"(\*\*Updated\*\*:\s*)\d{2}-[A-Za-z]{3}-20\d{2}",
         r"\g<1>" + date.today().strftime("%d-%b-%Y"),
         "Stale Updated date in README front-matter",
+    ),
+    (
+        r"(\*\*Last Updated\*\*:\s*)\d{2}-[A-Za-z]{3}-20\d{2}",
+        r"\g<1>" + date.today().strftime("%d-%b-%Y"),
+        "Stale Last Updated date in README header",
+    ),
+    (
+        r"(\*Last updated:\s*)\d{2}-[A-Za-z]{3}-20\d{2}",
+        r"\g<1>" + date.today().strftime("%d-%b-%Y"),
+        "Stale footer Last updated date in README",
     ),
 ]
 
@@ -383,7 +398,10 @@ def pass2_stale_refs(dry_run: bool) -> dict:
         stats["scanned_dirs"].add(rel_dir if rel_dir != "." else "(root)")
 
         content = read(path)
-        content, n = _apply_replacements(path, content, STALE_REPLACEMENTS, dry_run)
+        # Apply stale stack refs, then date-stamp fixes (covers README.md "Last Updated" etc.)
+        content, n1 = _apply_replacements(path, content, STALE_REPLACEMENTS, dry_run)
+        content, n2 = _apply_replacements(path, content, SCRIPT_DATE_REPLACEMENTS, dry_run)
+        n = n1 + n2
 
         if n > 0:
             stats["replacements"] += n

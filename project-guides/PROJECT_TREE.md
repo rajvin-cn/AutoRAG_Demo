@@ -1,6 +1,6 @@
 # AutoRAG Architect -- Complete Project Tree
 
-**Version**: v3.0 | **Updated**: 26-Jun-2026
+**Version**: v3.0 | **Updated**: 29-Jun-2026
 **Purpose**: Master reference for repository folder structure, file organization, and what each component does
 
 > **Use this guide to:**
@@ -797,4 +797,4 @@ vscode-extension/                     <- VS Code IDE extension (TypeScript)
 ---
 
 *This project tree is maintained as the Single Source of Truth for repository structure.*
-*Last updated: 26-Jun-2026 | Version: v3.0*
+*Last updated: 29-Jun-2026 | Version: v3.0*

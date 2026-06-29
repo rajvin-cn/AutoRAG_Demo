@@ -1,6 +1,6 @@
 # 👋 Welcome to AutoRAG Architect — New Team Member Guide
 
-**Version**: v3.0 | **Updated**: 19-Jun-2026
+**Version**: v3.0 | **Updated**: 29-Jun-2026
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Mentor**: Vikas Kumar | **Guide**: Sudhanshu Kumar, Euron Consulting
 

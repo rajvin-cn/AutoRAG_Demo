@@ -9,7 +9,7 @@
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Mentor**: Vikas Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 20-Jun-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 29-Jun-2026 (IST)
 
 ---
 
@@ -285,7 +285,7 @@ Patterns discovered to cause failures — do not repeat:
 ### L-007: Next.js 15 Frontend Tooling — ESLint flat config + case-sensitive renames (20-Jun-2026)
 
 **Context:** Implementing E-4 (Next.js dashboard) — first real frontend feature with the full DoD gate (`npm run typecheck && npm run lint && npm test`).
-**Problem:** Two Next.js-16 toolchain breakages surfaced that made `npm run lint` impossible: (1) Next 16 **removed `next lint`** — the existing `"lint": "next lint"` script now treats `lint` as a directory arg and errors. (2) The legacy `.eslintrc.json` is incompatible with ESLint 9 + `eslint-config-next@16`, which ships **flat-config only** — running it throws `Converting circular structure to JSON`. Separately, the SOT mandates PascalCase components (`components/layout/Sidebar.tsx`) but old stubs used `sidebar.tsx`/`topbar.tsx`; on Windows' case-insensitive filesystem these **collide**.
+**Problem:** Two Next.js-15 toolchain breakages surfaced that made `npm run lint` impossible: (1) Next 16 **removed `next lint`** — the existing `"lint": "next lint"` script now treats `lint` as a directory arg and errors. (2) The legacy `.eslintrc.json` is incompatible with ESLint 9 + `eslint-config-next@16`, which ships **flat-config only** — running it throws `Converting circular structure to JSON`. Separately, the SOT mandates PascalCase components (`components/layout/Sidebar.tsx`) but old stubs used `sidebar.tsx`/`topbar.tsx`; on Windows' case-insensitive filesystem these **collide**.
 **Resolution:** Added `autorag-client/eslint.config.mjs` (flat config importing `eslint-config-next/core-web-vitals`, preserving the team's rules); changed `"lint"` → `"eslint ."`. The custom rules object must be scoped with `files: ["**/*.ts","**/*.tsx"]` or the `@typescript-eslint` plugin (registered by next only for TS files) is "not found" on `.js`/`.mjs` files. Deleted the old kebab `sidebar.tsx`/`topbar.tsx` and created `Sidebar.tsx`/`Header.tsx`. The new `react-hooks/set-state-in-effect` rule (eslint-config-next@16) flags fetch-on-mount; it's a false positive when `setState` runs after an `await` — use a justified `eslint-disable-next-line`.
 **Prevention:** All `autorag-client/` lint runs go through `eslint .` + `eslint.config.mjs` (flat) — do NOT reintroduce `.eslintrc.json` or `next lint`. When renaming a component's case on Windows, delete the old file (or `git mv`) — never leave both casings in one folder.
 

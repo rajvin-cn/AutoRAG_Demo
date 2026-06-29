@@ -1,6 +1,6 @@
 # 🏛️ AutoRAG Architect — Architecture Reference
 
-**Version**: v3.0 | **Updated**: 31-May-2026  
+**Version**: v3.0 | **Updated**: 29-Jun-2026  
 **For**: Human architects, leads, and reviewers  
 **AI agents**: Use `.claude/` directly — that is the authoritative source  
 **New joiners**: Start with [project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md)
