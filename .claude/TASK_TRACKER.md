@@ -215,7 +215,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
 | D-15 | Unified Score formula | Team 2 | Mrityunjay | Sprint 3 | ✅ DONE | feature/D-15-unified-score | -- | D-1 through D-14 |
 | D-16 | RAGAS metrics (Faithfulness, Precision, Recall, MRR, nDCG, Recall@5, Recall@10, Search Latency) | Team 2 | Mrityunjay | Sprint 3 | ✅ DONE | feature/D-16-ragas-metrics | -- | D-1 through D-14 |
-| D-17 | Adversarial Q&A suite (10 questions) | Team 2 | Mrityunjay | Sprint 3 | PENDING | feature/D-17-adversarial-tests | -- | D-15 |
+| D-17 | Adversarial Q&A suite (10 questions) | Team 2 | Mrityunjay | Sprint 3 | ✅ DONE | feature/D-17-adversarial-tests | -- | D-15 |
 | D-18 | Deploy eligibility gate (Unified Score >= 0.85) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 3 | PENDING | feature/D-18-deploy-gate | -- | D-15, D-16, D-17 |
 
 ---
@@ -244,12 +244,12 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
 | E-1 | Diagnoser (5-type failure classification) | Team 4 | Vanishree | Sprint 4 | ✅ DONE | feature/E-1-diagnoser-agent | -- | D-7 |
 | E-2 | Improver (variant generation) | Team 4 + Team 3 | Vanishree | Sprint 4 | ✅ DONE | feature/E-2-improver-agent | -- | D-7, E-1 |
-| E-3 | MLflow experiment logging | Team 3 | Vansh | Sprint 4 | PENDING | feature/E-3-mlflow-telemetry | -- | E-1 |
-| E-7 | Query Rewriter agent (LLM-based query reformulation) | Team 3 | Vansh | Sprint 4 | PENDING | feature/E-7-query-rewriter-agent | -- | D-7 |
+| E-3 | MLflow experiment logging | Team 3 | Vansh | Sprint 4 | ✅ DONE | feature/E-3-mlflow-telemetry | -- | E-1 |
+| E-7 | Query Rewriter agent (LLM-based query reformulation) | Team 3 | Vansh | Sprint 4 | ✅ DONE | feature/E-7-query-rewriter-agent | -- | D-7 |
 | E-8 | Context Compressor agent (token-budget context reduction) | Team 6 | Sohail Sheikh | Sprint 4 | ✅ DONE | feature/E-8-compressor-agent | -- | D-7, D-10 |
 | E-15 | LLM Service wrapper — LLMResponse dataclass, cost calc from model_pricing.yaml, Gemini→KiMi→Gemini failover chain | Team 3 | Vansh | Sprint 4 | ✅ DONE | feature/E-15-llm-service-cost-tracking | project-guides/team-3/STARTER_KIT.md | D-7 |
-| E-16 | CostGuardrail service — wire into Improver node call site (guardrail code already complete) | Team 3 | Vansh | Sprint 4 | PENDING | feature/E-16-cost-guardrail | project-guides/team-3/STARTER_KIT.md | E-15, D-19 |
-| E-17 | TokenGuardrail service — wire into Compressor node call site (guardrail code already complete) | Team 3 | Vansh | Sprint 4 | PENDING | feature/E-17-token-guardrail | project-guides/team-3/STARTER_KIT.md | E-15 |
+| E-16 | CostGuardrail service — wire into Improver node call site (guardrail code already complete) | Team 3 | Vansh | Sprint 4 | ✅ DONE | feature/E-16-cost-guardrail | project-guides/team-3/STARTER_KIT.md | E-15, D-19 |
+| E-17 | TokenGuardrail service — wire into Compressor node call site (guardrail code already complete) | Team 3 | Vansh | Sprint 4 | ✅ DONE | feature/E-17-token-guardrail | project-guides/team-3/STARTER_KIT.md | E-15 |
 
 ---
 
@@ -260,7 +260,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | E-4 | Next.js dashboard (pipelines, metrics, HITL) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-4-nextjs-dashboard | -- | D-1, D-15 |
 | E-5 | Configurator wizard (6-step UI) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-5-configurator-wizard | -- | D-1 |
 | E-6 | Real-time agent progress charts | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-6-realtime-charts | -- | E-4 |
-| E-9 | Authentication UI (Login, Signup, Forgot Password — email/password only) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-9-auth-ui | project-guides/team-9/STARTER_KIT.md | D-1 |
+| E-9 | Authentication UI (Login, Signup, Forgot Password — email/password only) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-9-auth-ui | project-guides/team-9/STARTER_KIT.md | D-1 |
 | E-10 | Retrieval page UI (query → rewrite → chunks display + scores) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-10-retrieval-ui | -- | E-4, D-13 |
 | E-11 | Evaluation page UI (Unified Score gauge, RAGAS metrics, hallucination score) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-11-evaluation-ui | -- | E-4, D-15, D-16 |
 | E-12 | Deployment page UI (Blue/Green traffic split, Promote/Rollback buttons) | Team 9 | Saurabh Kumar | Sprint 4 | PENDING | feature/E-12-deployment-ui | -- | E-4, D-18 |
@@ -307,7 +307,7 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 
 ## Next Actions (as of 26-Jun-2026)
 
-**Sprint 1–3 Gate Status**: ✅ ACTIVE — D-1 ✅ D-2 ✅ D-7 ✅ D-8 ✅ D-9 ✅ D-10 ✅ D-11 ✅ D-12 ✅ D-13 ✅ D-15 ✅ D-16 ✅ D-19–D-23 ✅ D-24 ✅ D-25 ✅ D-26 ✅ D-27 ✅ D-28 ✅ D-29 ✅ E-1 ✅ E-2 ✅ E-4 ✅ E-5 ✅ E-6 ✅ E-15 ✅
+**Sprint 1–4 Gate Status**: ✅ ACTIVE — D-1 ✅ D-2 ✅ D-7 ✅ D-8 ✅ D-9 ✅ D-10 ✅ D-11 ✅ D-12 ✅ D-13 ✅ D-15 ✅ D-16 ✅ D-17 ✅ D-19–D-23 ✅ D-24 ✅ D-25 ✅ D-26 ✅ D-27 ✅ D-28 ✅ D-29 ✅ E-1 ✅ E-2 ✅ E-3 ✅ E-4 ✅ E-5 ✅ E-6 ✅ E-7 ✅ E-8 ✅ E-9 ✅ E-15 ✅ E-16 ✅ E-17 ✅
 
 | Priority | Task | Owner | Status | Urgency |
 |----------|------|-------|--------|---------|
@@ -315,10 +315,8 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 | 🔴 2 | **D-6**: PII Masking Service | Team 7 (Santosh Kumar) | PENDING | CRITICAL — blocks ingestion end-to-end; Teams 5/6/8 waiting |
 | 🟡 3 | **D-3**: Core SQL tables (pipelines, runs, evals) | Team 5 (Vishal Prasad) | PENDING | Unblocks D-5 |
 | 🟡 4 | **D-14**: Cohere Rerank v3 + BGE fallback | Team 8 (Gopi) | PENDING | Unblocked — D-13 Hybrid Search DONE |
-| 🟡 5 | **D-17**: Adversarial Q&A suite (10 questions) | Team 2 (Mrityunjay) | PENDING | Unblocks D-18 deploy gate |
-| 🟡 6 | **D-18**: Deploy Gate Integration (Unified Score >= 0.85) | Team 10 (Mahesh) | PENDING | Unblocked — D-15 + D-16 DONE |
-| 🟡 7 | **E-16**: CostGuardrail wiring into Improver node | Team 3 (Vansh) | PENDING | Rule 86 compliance |
-| ✅ done | **D-10/11/12/13/15/16/24/26/27/28 + E-6 + E-8** | Teams 2/5/6/9/10 | DONE | Merged 26-Jun-2026 — see docs/CHANGELOG.md |
+| 🟡 3 | **D-18**: Deploy Gate Integration (Unified Score >= 0.85) | Team 10 (Mahesh) | PENDING | Unblocked — D-15 + D-16 + D-17 DONE |
+| ✅ done | **D-10/11/12/13/15/16/17/24/26/27/28 + E-3/6/7/8/9/16/17** | Teams 2/3/5/6/9/10 | DONE | Merged 28–29-Jun-2026 |
 
 ---
 
