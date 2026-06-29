@@ -1,5 +1,5 @@
 # dev-setup.ps1 — AutoRAG v3.0 local dev bootstrap (Windows/PowerShell)
-# Updated: 17-Jun-2026
+# Updated: 29-Jun-2026
 $ErrorActionPreference = "Stop"
 
 Write-Host "AutoRAG Architect v3.0 — local dev bootstrap" -ForegroundColor Cyan

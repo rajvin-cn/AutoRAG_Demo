@@ -6,18 +6,19 @@ Run this after every PR merge to keep the entire project folder consistent.
 
 Passes (run in order):
   1. TASK_TRACKER.md  — mark merged tasks as DONE from git log
-  2. Stale refs       — walk EVERY .md file recursively, fix stale paths/versions
-  3. Link validation  — check every internal markdown link exists
-  4. Misplaced files  — detect and git-mv files that landed in wrong locations
+  2. Stale refs       — walk EVERY .md + .sh + .ps1 file, fix stale paths/versions/dates
+  3. Link validation  — check every internal markdown link exists (skips code spans + fenced blocks)
+  4. Misplaced files  — detect git-mv candidates + inventory gaps (scripts/ undocumented files)
   5. HTML tracker     — sync project-guides/autorag-task-tracker.html with TASK_TRACKER.md
   6. Report           — print summary
+  7. OCR / encoding   — fix mojibake corruption across every file in every folder
 
 Usage:
   python scripts/post_pr_update.py             # apply all fixes
   python scripts/post_pr_update.py --dry-run   # preview only (no writes)
   python scripts/post_pr_update.py --commit    # apply + git commit to development
   python scripts/post_pr_update.py --tasks E-9,D-17   # limit to specific task IDs
-  python scripts/post_pr_update.py --pass 2   # run only one pass (1-6)
+  python scripts/post_pr_update.py --pass 2   # run only one pass (1-7)
 
 Dependencies: stdlib only (pathlib, re, subprocess, datetime, argparse)
 """
@@ -129,6 +130,27 @@ STALE_REPLACEMENTS = [
         r"\bSentry\b(?=.*monitor|\bSentry\b.*observ)",
         "Grafana",
         "Sentry not in v3.0 stack — Grafana is the monitoring tool",
+    ),
+]
+
+# ── Pass 2b: date-stamp updates in shell/PowerShell scripts ──────────────────
+# Patterns applied only to .sh and .ps1 files in scripts/
+# Each entry: (pattern, replacement, reason)
+SCRIPT_DATE_REPLACEMENTS = [
+    (
+        r"(#\s*Updated:\s*)\d{2}-[A-Za-z]{3}-20\d{2}",
+        r"\g<1>" + date.today().strftime("%d-%b-%Y"),
+        "Stale update date in script header",
+    ),
+    (
+        r"(Stack Sync Check \()\d{2}-[A-Za-z]{3}-20\d{2}(\))",
+        r"\g<1>" + date.today().strftime("%d-%b-%Y") + r"\g<2>",
+        "Stale date in stack sync check banner",
+    ),
+    (
+        r"(\*\*Updated\*\*:\s*)\d{2}-[A-Za-z]{3}-20\d{2}",
+        r"\g<1>" + date.today().strftime("%d-%b-%Y"),
+        "Stale Updated date in README front-matter",
     ),
 ]
 
@@ -309,56 +331,94 @@ def pass1_task_tracker(dry_run: bool, limit_tasks: list[str] | None) -> dict:
 
 # ── Pass 2: Stale reference fix ───────────────────────────────────────────────
 
+def _apply_replacements(
+    path: Path,
+    content: str,
+    rules: list[tuple[str, str, str]],
+    dry_run: bool,
+) -> tuple[str, int]:
+    """Apply a list of (pattern, replacement, reason) rules to content. Returns (new_content, n_changes)."""
+    file_changes = 0
+    for pattern, replacement, reason in rules:
+        if replacement == "":
+            lines = content.splitlines(keepends=True)
+            new_lines = []
+            for line in lines:
+                if re.search(pattern, line):
+                    file_changes += 1
+                    if dry_run:
+                        rel = path.relative_to(REPO_ROOT)
+                        print(f"  [DRY-RUN] {rel}: remove line matching '{pattern[:40]}'")
+                else:
+                    new_lines.append(line)
+            content = "".join(new_lines)
+        else:
+            new_content, n = re.subn(pattern, replacement, content)
+            if n > 0:
+                file_changes += n
+                content = new_content
+                if dry_run:
+                    rel = path.relative_to(REPO_ROOT)
+                    print(f"  [DRY-RUN] {rel}: {n}x {reason}")
+    return content, file_changes
+
+
 def pass2_stale_refs(dry_run: bool) -> dict:
-    """Walk every .md file and apply stale reference replacements."""
+    """
+    Walk every .md file for stale reference fixes (STALE_REPLACEMENTS).
+    Also walks .sh, .ps1, and scripts/README.md for date-stamp updates (SCRIPT_DATE_REPLACEMENTS).
+    """
     stats: dict = {
         "files_scanned": 0,
         "files_modified": 0,
         "replacements": 0,
-        "touched_files": [],   # Path objects for tree output
-        "scanned_dirs": set(), # folder names for coverage proof
+        "touched_files": [],
+        "scanned_dirs": set(),
     }
-    md_files = all_md_files()
 
-    for path in md_files:
+    # --- Part A: stale refs in every .md file ---
+    for path in all_md_files():
         stats["files_scanned"] += 1
-        # Track every unique folder visited (proves exhaustive coverage)
         rel_dir = str(path.parent.relative_to(REPO_ROOT)).replace("\\", "/")
         stats["scanned_dirs"].add(rel_dir if rel_dir != "." else "(root)")
 
         content = read(path)
-        file_changes = 0
+        content, n = _apply_replacements(path, content, STALE_REPLACEMENTS, dry_run)
 
-        for pattern, replacement, reason in STALE_REPLACEMENTS:
-            if replacement == "":
-                lines = content.splitlines(keepends=True)
-                new_lines = []
-                for line in lines:
-                    if re.search(pattern, line):
-                        file_changes += 1
-                        if dry_run:
-                            rel = path.relative_to(REPO_ROOT)
-                            print(f"  [DRY-RUN] {rel}: remove line matching '{pattern[:40]}'")
-                    else:
-                        new_lines.append(line)
-                content = "".join(new_lines)
-            else:
-                new_content, n = re.subn(pattern, replacement, content)
-                if n > 0:
-                    file_changes += n
-                    content = new_content
-                    if dry_run:
-                        rel = path.relative_to(REPO_ROOT)
-                        print(f"  [DRY-RUN] {rel}: {n}x {reason}")
-
-        if file_changes > 0:
-            stats["replacements"] += file_changes
+        if n > 0:
+            stats["replacements"] += n
             if write(path, content, dry_run):
                 stats["files_modified"] += 1
                 stats["touched_files"].append(path)
-                rel = path.relative_to(REPO_ROOT)
                 if not dry_run:
-                    print(f"  [EDIT] {rel} -- {file_changes} fix(es)")
+                    print(f"  [EDIT] {path.relative_to(REPO_ROOT)} -- {n} fix(es)")
+
+    # --- Part B: date-stamp updates in scripts/*.sh, *.ps1, scripts/README.md ---
+    script_targets = list((REPO_ROOT / "scripts").glob("*.sh")) + \
+                     list((REPO_ROOT / "scripts").glob("*.ps1")) + \
+                     [REPO_ROOT / "scripts" / "README.md"]
+
+    for path in script_targets:
+        if not path.exists():
+            continue
+        try:
+            content = path.read_text(encoding="utf-8", errors="strict")
+        except (UnicodeDecodeError, PermissionError):
+            continue
+
+        stats["files_scanned"] += 1
+        stats["scanned_dirs"].add("scripts")
+
+        content, n = _apply_replacements(path, content, SCRIPT_DATE_REPLACEMENTS, dry_run)
+
+        if n > 0:
+            stats["replacements"] += n
+            if write(path, content, dry_run):
+                stats["files_modified"] += 1
+                if path not in stats["touched_files"]:
+                    stats["touched_files"].append(path)
+                if not dry_run:
+                    print(f"  [EDIT] {path.relative_to(REPO_ROOT)} -- {n} date fix(es)")
 
     return stats
 
@@ -435,9 +495,14 @@ def pass3_link_validation() -> dict:
 # ── Pass 4: Misplaced file detection ─────────────────────────────────────────
 
 def pass4_misplaced_files(dry_run: bool) -> dict:
-    """Detect and git-mv files that landed in the wrong location."""
-    stats = {"files_moved": 0, "files_flagged": 0}
+    """
+    Detect and git-mv files that landed in the wrong location.
+    Also checks scripts/ inventory: flags any .py/.sh/.ps1 file not
+    mentioned in scripts/README.md so it gets documented.
+    """
+    stats = {"files_moved": 0, "files_flagged": 0, "undocumented": []}
 
+    # --- Part A: misplaced file rules ---
     for path in REPO_ROOT.rglob("*"):
         if path.is_dir():
             continue
@@ -457,6 +522,21 @@ def pass4_misplaced_files(dry_run: bool) -> dict:
                 else:
                     stats["files_flagged"] += 1
                 break
+
+    # --- Part B: scripts/ inventory check ---
+    scripts_dir = REPO_ROOT / "scripts"
+    scripts_readme = scripts_dir / "README.md"
+    if scripts_readme.exists():
+        readme_content = scripts_readme.read_text(encoding="utf-8")
+        # Scan for .py, .sh, .ps1 files in scripts/ (not subdirs)
+        for f in scripts_dir.iterdir():
+            if f.is_dir() or f.suffix not in {".py", ".sh", ".ps1"}:
+                continue
+            # Check if the filename appears anywhere in README.md
+            if f.name not in readme_content:
+                stats["undocumented"].append(f.name)
+                print(f"  [WARN] scripts/{f.name} is not documented in scripts/README.md")
+                stats["files_flagged"] += 1
 
     return stats
 
@@ -763,9 +843,12 @@ def pass6_report(all_stats: dict) -> None:
         print(f"\n  Files with broken links (Pass 3):")
         print_file_tree(broken_files, "with broken links")
 
-    print(f"\nPass 4 — Misplaced Files")
-    print(f"  Files moved     : {p4.get('files_moved', 0)}")
-    print(f"  Files flagged   : {p4.get('files_flagged', 0)}")
+    print(f"\nPass 4 — Misplaced Files + Inventory")
+    print(f"  Files moved           : {p4.get('files_moved', 0)}")
+    print(f"  Files flagged         : {p4.get('files_flagged', 0)}")
+    undoc = p4.get("undocumented", [])
+    if undoc:
+        print(f"  Undocumented scripts  : {', '.join(undoc)} -- add to scripts/README.md")
 
     print(f"\nPass 5 — HTML Tracker")
     print(f"  Badges updated  : {p5.get('badges_updated', 0)}")
