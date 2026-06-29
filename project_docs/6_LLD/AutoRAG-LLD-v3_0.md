@@ -70,7 +70,7 @@ Maps every architectural component to the LLD section where its implementation i
 | LLM failover chain (Gemini → KiMi → Gemini) | §12 |
 | 3-tier approval model (Auto / HITL / Mandatory Gate) | §13 |
 | Blue/Green ECS Fargate deployment | §14 |
-| CloudWatch + Sentry observability | §15 |
+| Prometheus + Grafana + CloudWatch + Sentry observability | §15 |
 | Error codes and domain exceptions | §16 |
 | Monorepo folder structure | §17 |
 
@@ -439,7 +439,7 @@ Each agent is a LangGraph node. Design pattern:
 async def agent_name(state: GraphState) -> GraphState:
     """Agent docstring."""
     # 1. Log entry
-    logger.info(f"Agent starting", extra={"trace_id": state.trace_id})
+    logger.info(f"Agent starting", extra={"x_trace_id": str(state.x_trace_id)})
     
     # 2. Read owned input fields
     # 3. Mask PII if needed
@@ -784,7 +784,7 @@ async def deploy_blue_green(
 
 ## 15. Observability Implementation
 
-**Structured Logging** — all logs include trace_id:
+**Structured Logging** — all logs include x_trace_id (field name per Rule 86):
 
 ```python
 import logging
@@ -793,40 +793,50 @@ import json
 logger = logging.getLogger(__name__)
 
 logger.info("Pipeline evaluation started", extra={
-    "trace_id": state.trace_id,
-    "pipeline_id": state.pipeline_id,
-    "organization_id": state.organization_id,
-    "run_id": state.run_id
+    "x_trace_id": str(state.x_trace_id),
+    "pipeline_id": str(state.pipeline_id),
+    "organization_id": str(state.organization_id),
+    "run_id": str(state.run_id)
 })
 ```
 
-**Metrics** — CloudWatch custom metrics:
+**Metrics** — Prometheus (primary) + CloudWatch (ECS native):
 
 ```python
-cloudwatch.put_metric_data(
-    Namespace='AutoRAG',
-    MetricData=[
-        {
-            'MetricName': 'UnifiedScore',
-            'Value': 0.87,
-            'Unit': 'None'
-        },
-        {
-            'MetricName': 'QueryLatency',
-            'Value': 1500,
-            'Unit': 'Milliseconds'
-        }
-    ]
+# app/metrics.py — Prometheus counters/histograms (Rule 86)
+from prometheus_client import Counter, Histogram
+
+agent_cost_total = Counter(
+    "autorag_agent_cost_usd_total",
+    "Total LLM cost in USD",
+    ["agent_name", "provider"]
+)
+agent_latency_ms = Histogram(
+    "autorag_agent_latency_ms",
+    "Agent latency in milliseconds",
+    ["agent_name"]
+)
+agent_tokens_total = Counter(
+    "autorag_agent_tokens_total",
+    "Total tokens consumed",
+    ["agent_name", "provider", "token_type"]
+)
+provider_switch_total = Counter(
+    "autorag_provider_switch_total",
+    "LLM provider failover events",
+    ["from_provider", "to_provider"]
 )
 ```
+
+Grafana dashboards (8 total) scrape these Prometheus metrics. CloudWatch Logs remain the native ECS log sink.
 
 **Distributed Tracing** — X-Trace-ID propagation:
 
 All requests carry X-Trace-ID header. This ID flows through:
-- API request → LangGraph state
+- API request → LangGraph state (`x_trace_id` field)
 - State → audit_log
 - Logs → CloudWatch
-- Metrics → CloudWatch
+- Metrics → Prometheus → Grafana
 
 ---
 
@@ -1006,6 +1016,6 @@ autorag-client/
 
 **X-Trace-ID**: A unique identifier that travels with a request from API → LangGraph → logs → metrics. Enables end-to-end request tracing for debugging and observability.
 
-AutoRAG  |  LLD v3.0  |  Euron AI Product Engineering 2.0  |  May 2026
+AutoRAG  |  LLD v3.0  |  Euron AI Product Engineering 2.0  |  Jun 2026
 
 CONFIDENTIAL — For Engineering & Product Review

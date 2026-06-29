@@ -201,8 +201,9 @@ AutoRAG v3.0 is the only platform offering a complete closed-loop cycle: Build �
 | 3-layer evaluation stack | SharePoint + Confluence connectors | High-frequency / regulated data |
 | Pipeline Configurator (6 questions) | Multi-tenant workspace isolation | Fine-tuned custom embedding models |
 | Unified Scoring + RAGAS + Adversarial | SOC 2 Type II audit |  |
-| ECR + ECS Fargate deployment | Prometheus + Grafana managed |  |
-| Human calibration (golden dataset) | Helm installer for K8s (Phase 2) |  |
+| ECR + ECS Fargate deployment | Helm installer for K8s (Phase 2) |  |
+| Prometheus + Grafana (8 dashboards) |  |  |
+| Human calibration (golden dataset) |  |  |
 | GitHub Actions CI/CD (8-stage) |  |  |
 
 
@@ -380,7 +381,7 @@ Each component is normalized 0–1. The total score ranges 0–1. Score ≥ 0.85
 | AWS ECR | Container registry — immutable SHA tags | P1 | AWS credentials |
 | AWS ECS Fargate | Serverless container execution — staging + production | P1 | AWS credentials |
 | AWS CloudWatch | Logs and basic metrics in Phase 1 | P1 | AWS credentials |
-| Prometheus + Grafana | Full observability stack (8 dashboards) | P2 | Prometheus connection string |
+| Prometheus + Grafana | Full observability stack (8 dashboards) | P1 | Prometheus connection string |
 | Local Inference (optional) | Ollama / vLLM for on-premise / air-gapped deployments | P1 (on-prem only) | inference_mode: local |
 
 
@@ -494,15 +495,15 @@ Each component is normalized 0–1. The total score ranges 0–1. Score ≥ 0.85
 
 ## 13.1  Observability Stack — Phase 1 vs Phase 2
 
-| Capability | Phase 1 (ECS) | Phase 2 |
+| Capability | Implemented (Phase 1) | Phase 2 |
 | --- | --- | --- |
 | Logs | AWS CloudWatch Logs | Loki + Grafana (richer querying) |
-| Metrics | CloudWatch basic metrics | Prometheus + Grafana (8 dashboards) |
+| Metrics | Prometheus + Grafana (8 dashboards) | OpenTelemetry (richer agent-level spans) |
 | Tracing | AWS X-Ray | OpenTelemetry (richer agent-level spans) |
 | Errors | Sentry | Sentry (unchanged) |
-| AI metrics | Observer Agent → PostgreSQL | Observer Agent + Prometheus AI metrics |
-| Alerting | CloudWatch Alarms → SNS | Grafana Alerting → Slack / PagerDuty |
-| LLM cost tracking | query_logs table | Dedicated LLM cost dashboard |
+| AI metrics | Observer Agent + Prometheus AI metrics | Extended ML observability |
+| Alerting | Grafana Alerting; CloudWatch Alarms → SNS | PagerDuty integration |
+| LLM cost tracking | Dedicated LLM cost dashboard (Grafana) | Extended cost attribution |
 
 
 ## 13.1b  Cost & Token Monitoring — Rule 86
@@ -797,6 +798,6 @@ Blockers: raised by Wednesday EOD in #autorag-eng — Engineering Lead unblocks 
 
 **Vector Database**: A database optimized for storing and searching numerical vectors (embeddings). Used to find documents similar to a user's query.
 
-AutoRAG  |  PRD v3.0  |  Euron AI Product Engineering 2.0  |  May 2026
+AutoRAG  |  PRD v3.0  |  Euron AI Product Engineering 2.0  |  Jun 2026
 
 CONFIDENTIAL — For Engineering & Product Review

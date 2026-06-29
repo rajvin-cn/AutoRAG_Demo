@@ -139,7 +139,7 @@ Each layer is independent; changes in one layer don't require changes in others.
 
 ┌────────────────────────────────────────────────────────────────────┐
 │                      LAYER 4: AGENTS                               │
-│                   (ECS Fargate + Celery)                          │
+│                   (ECS Fargate + LangGraph Workers)               │
 │                                                                    │
 │  ┌─────────────────┐     ┌──────────────────┐                   │
 │  │ Ingestion Agent │     │ Query Rewriter   │                   │
@@ -193,7 +193,7 @@ Each layer is independent; changes in one layer don't require changes in others.
 │  │ • Cleanup Blue                   │                            │
 │  └──────────────────────────────────┘                            │
 │                                                                    │
-│  All agents async; state via GraphState; Celery for scaling     │
+│  All agents async; state via GraphState; Redis queue for scaling │
 │  Retries via LangGraph edges (not inline try/except)             │
 │  All logs include X-Trace-ID for distributed tracing             │
 │                                                                    │
@@ -263,15 +263,15 @@ Each layer is independent; changes in one layer don't require changes in others.
 │  └──────────────────────────────────────────────────────────┘    │
 │                                                                    │
 │  ┌──────────────────────────────────────────────────────────┐    │
-│  │           Observability (Phase 1)                        │    │
+│  │           Observability (Implemented)                    │    │
 │  │                                                          │    │
 │  │  CloudWatch Logs (ECS native)                           │    │
-│  │  CloudWatch Metrics (custom + built-in)                 │    │
+│  │  Prometheus + Grafana (8 dashboards — full AI metrics)  │    │
 │  │  Sentry (errors + exceptions)                           │    │
 │  │  X-Ray (request tracing — optional)                     │    │
 │  │                                                          │    │
-│  │  Unified Score + RAGAS metrics → CloudWatch             │    │
-│  │  Alerting: CloudWatch Alarms → SNS                      │    │
+│  │  Unified Score + RAGAS metrics → Prometheus → Grafana   │    │
+│  │  Alerting: Grafana Alerting + CloudWatch Alarms → SNS   │    │
 │  └──────────────────────────────────────────────────────────┘    │
 │                                                                    │
 └────────────────────────────────────────────────────────────────────┘
@@ -366,7 +366,7 @@ Layout (Sidebar 260px + Header)
    ├─ Citation validation
    └─ Safety check
    ↓
-8. Observer Agent: Log metrics → CloudWatch
+8. Observer Agent: Log metrics → Prometheus → Grafana dashboards
    ↓
 9. Decision:
    ├─ Score ≥ 0.85 → Return answer to user
@@ -553,6 +553,6 @@ Supabase (PostgreSQL, Vector, Storage)
 
 **X-Trace-ID**: Unique identifier following a request from API → LangGraph → logs → metrics. Enables end-to-end debugging.
 
-AutoRAG  |  HLD v3.0  |  Euron AI Product Engineering 2.0  |  May 2026
+AutoRAG  |  HLD v3.0  |  Euron AI Product Engineering 2.0  |  Jun 2026
 
 CONFIDENTIAL — For Engineering & Product Review
