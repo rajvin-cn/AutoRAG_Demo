@@ -1,8 +1,8 @@
 # 🚀 Starter Kit — Team 10
 
 **Team:** Team 10 | **Lead:** Mahesh Kumar | **Members:** Bhavesh Patel
-**Phase:** D | **Sprint:** Sprint 1 ✅ + Sprint 3 ✅ (D-4 DONE, D-24 DONE) | Next: D-18
-**Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Phase:** D + E + F | **Sprint:** All tasks DONE except F-10 (BACKLOG) — D-28 ✅, D-29 ✅, E-7 ✅, F-11 ✅, F-13 ✅
+**Updated:** 29-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -44,26 +44,22 @@
 Phase A  ✅ Complete
 Phase B  ✅ Complete
 Phase C  ✅ Complete
-Phase D  ⏳ Sprint 1 done → Sprint 3
-
-  Sprint 1 Audit Sweep (Team 10 — all complete):
+Phase D  ✅ Complete (Team 10 tasks)
   D-1   ✅ FastAPI Shell + Health Check
-  D-20  ✅ Remove hardcoded secrets from config.py
-  D-21  ✅ Fix /settings page docstrings (frontend)
-  D-22  ✅ Type unknown params + X-Trace-ID in api-client.ts
-  D-23  ✅ Fix Terraform variable naming mismatch
-  D-25  ✅ S3 state bucket versioning + AES256 + block-public-access
-  D-29  ✅ Terraform bootstrap outputs (auto-wiring)
-  D-24  ✅ DONE — ECS Fargate task definitions + Blue/Green CodeDeploy — merged PR #13, 26-Jun-2026
-
-  Sprint 3 (active):
   D-4   ✅ DONE — Audit Log API (INSERT ONLY) — routes/audit_log.py merged
-  D-18  ⏳ Deploy Gate Integration (Unified Score >= 0.85) — START NOW
-        Branch: feature/D-18-deploy-gate
-        ✅ D-15 (Unified Score) + D-16 (RAGAS) are DONE — D-18 is now unblocked
+  D-18  ✅ DONE — Deploy Gate Integration (Unified Score >= 0.85) — merged
+  D-24  ✅ DONE — ECS Fargate task definitions + Blue/Green CodeDeploy — merged PR #13, 26-Jun-2026
+  D-28  ✅ DONE — SendGrid integration
+  D-29  ✅ DONE — WhatsApp/Twilio HITL notifications
 
-Phase E  ⏳ Future
-Phase F  ⏳ Future
+Phase E  ✅ Complete (100% — 17/17 tasks done)
+  E-7   ✅ DONE — HITL approval workflow
+
+Phase F  ✅ 85% complete (11/13 done)
+  F-10  ⏸ BACKLOG — MLflow production integration (deprioritized; not blocking release)
+        Next action: revisit in next sprint planning if capacity allows
+  F-11  ✅ DONE — Cost monitoring production
+  F-13  ✅ DONE — Token guardrail
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -72,16 +68,27 @@ Phase F  ⏳ Future
 
 # 2. 🚀 Quick Start
 
-### Your Current Goal
+### Current Status
 
 ```
-D-1 ✅, D-4 ✅, D-24 ✅ are all DONE.
+All Team 10 sprint tasks are DONE except one backlog item:
 
-Next task — D-18 (Deploy Gate Integration):
-Branch: feature/D-18-deploy-gate
+Phase D:
+  D-1   ✅ DONE — FastAPI Shell + Health Check
+  D-4   ✅ DONE — Audit Log API (INSERT ONLY)
+  D-18  ✅ DONE — Deploy Gate Integration
+  D-24  ✅ DONE — ECS Fargate task definitions + Blue/Green CodeDeploy
+  D-28  ✅ DONE — SendGrid integration
+  D-29  ✅ DONE — WhatsApp/Twilio HITL notifications
 
-D-18 (Deploy Gate) needs D-15 (Team 2 Unified Score) first.
-Branch: feature/D-18-deploy-gate
+Phase E:
+  E-7   ✅ DONE — HITL approval workflow
+
+Phase F:
+  F-10  ⏸ BACKLOG — MLflow production integration
+        Not blocking any other work. Revisit in next sprint planning.
+  F-11  ✅ DONE — Cost monitoring production
+  F-13  ✅ DONE — Token guardrail
 ```
 
 ### Read These Files First
@@ -305,15 +312,15 @@ Unified_score drop > 0.10 during canary window
 
 | Dependency | Team | Sprint | Status |
 |---|---|---|---|
-| D-7 GraphState | Team 4 | Sprint 1 | D-18 reads deployment_action |
-| D-15 Unified Score | Team 2 | Sprint 3 | D-18 reads Unified_score |
-| D-2 DB Schema | Team 1 | Sprint 1 | ✅ audit_log table exists |
+| D-7 GraphState | Team 4 | Sprint 1 | ✅ DONE — deployment_action field live |
+| D-15 Unified Score | Team 2 | Sprint 3 | ✅ DONE — Unified_score consumed by D-18 |
+| D-2 DB Schema | Team 1 | Sprint 1 | ✅ DONE — audit_log table in production |
 
-### Teams Depending on Team 10
+### Teams Unblocked by Team 10
 
 ```
-ALL teams  — every team calls FastAPI during dev
-Team 9     — frontend calls /api/v1/* routes
+ALL teams  — FastAPI shell (D-1) is live; all teams using /api/v1/* endpoints
+Team 9     — frontend connected to /api/v1/* routes (deploy, audit, HITL all live)
 ```
 
 [↑ Back to top](#-table-of-contents)

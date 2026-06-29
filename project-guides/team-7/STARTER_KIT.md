@@ -1,8 +1,8 @@
 # 🚀 Starter Kit — Team 7
 
 **Team:** Team 7 | **Lead:** Santosh Kumar Biswal | **Members:** Santosh Kumar Biswal, Abhinit Binod
-**Phase:** D | **Sprint:** Sprint 1 — D-5 ✅ DONE + D-6 ✅ DONE (PR #29 merged)
-**Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Phase:** D + E + F | **Sprint:** All assigned tasks DONE — D-5 ✅, D-6 ✅ (PR #29 merged)
+**Updated:** 29-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -45,15 +45,14 @@
 Phase A  ✅ Complete
 Phase B  ✅ Complete
 Phase C  ✅ Complete
-Phase D  ⏳ Sprint 1 — Team 7 ACTIVE — BOTH tasks unblocked
-  D-5   ⏳ Document Parser (shared with Team 5) — START NOW
-        Branch: feature/D-5-document-parser
-        ✅ D-12 ✅ (Gemini Embeddings) DONE — D-5 ✅ DONE, D-6 ✅ DONE (PR #29 merged)
-  D-6   ✅ PII Masking Functions — DONE (PR #29 merged)
+Phase D  ✅ Complete (Team 7 tasks)
+  D-5   ✅ DONE — Document Parser (PDF/DOCX/TXT) — PR #29 merged, 29-Jun-2026
+        Branch: feature/D-5-ingest-document-parser
+  D-6   ✅ DONE — PII Masking Functions — PR #29 merged, 29-Jun-2026
         Branch: feature/D-6-pii-masking
-        ✅ Teams 5, 6, 8 unblocked
-Phase E  ⏳ Future
-Phase F  ⏳ Future
+        Teams 5, 6, 8 unblocked and consuming mask_pii()
+Phase E  ✅ Complete (100% — 17/17 tasks done)
+Phase F  ✅ 85% complete (11/13 tasks done; F-10 BACKLOG, F-12 ARCH REVIEW)
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -62,17 +61,18 @@ Phase F  ⏳ Future
 
 # 2. 🚀 Quick Start
 
-### Your Current Goal
+### Current Status
 
 ```
-D-5 and D-6 are DONE (PR #29 merged 29-Jun-2026).
+All Team 7 tasks are DONE (PR #29 merged 29-Jun-2026):
 
-D-5: Coordinate with Team 5 Before writing code.
-     Team 5 owns Storage upload; Team 7 owns Parser.
-     Agree on ParsedPage interface first.
+D-5   ✅ DONE — DocumentParser: PDF/DOCX/TXT → ParsedPage list
+D-6   ✅ DONE — mask_pii() live; all 9 agent teams consuming it
 
-D-6: PII masking is called by EVERY agent team.
-     Complete this early — it unblocks Teams 5, 6, 8.
+mask_pii() is now used by Teams 5, 6, 8 and all LangGraph nodes.
+ParsedPage interface is stable — Teams 5 and 6 building on top of it.
+
+No further sprint work assigned to Team 7.
 ```
 
 ### Read These Files First
@@ -264,16 +264,16 @@ def mask_pii(text: str) -> str:
 | D-1 FastAPI Shell | Team 10 | Sprint 1 | ✅ DONE |
 | D-2 DB Schema | Team 1 | Sprint 1 | ✅ DONE |
 
-### Teams Waiting on You
+### Teams Unblocked by Team 7
 
 ```
-Team 5   D-12 ✅ Embeddings  ← calls mask_pii() Before embed
-Team 6   D-13 ✅ Search      ← calls mask_pii() Before query
-Team 8   D-11 Chunking    ← calls mask_pii() Before upsert
-ALL      Every agent node ← mask_pii() is a platform contract
+Team 5   D-12 ✅ Embeddings  — calls mask_pii() before embed (DONE)
+Team 6   D-13 ✅ Search      — calls mask_pii() before query (DONE)
+Team 8   D-11 ✅ Chunking    — calls mask_pii() before upsert (DONE)
+ALL      Every agent node   — mask_pii() is a platform contract (LIVE)
 ```
 
-D-6 is a **platform-wide unlocker** — complete it as early as possible.
+D-6 delivered as a **platform-wide unlocker** — all teams are now consuming it.
 
 [↑ Back to top](#-table-of-contents)
 

@@ -1,8 +1,8 @@
 # 🚀 Starter Kit — Team 9
 
 **Team:** Team 9 | **Lead:** Saurabh Kumar | **Members:** Manju Yadav
-**Phase:** E | **Sprint:** Sprint 4 (main work)
-**Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Phase:** E + F | **Sprint:** All core tasks DONE — D-25 ✅, D-26 ✅, D-27 ✅, E-5 ✅, F-8 ✅, F-9 ✅
+**Updated:** 29-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -44,18 +44,20 @@
 Phase A  ✅ Complete
 Phase B  ✅ Complete
 Phase C  ✅ Complete
-Phase D  ✅ Complete (monitoring only — no Team 9 coding required)
-Phase E  🔵 Sprint 4 — Team 9 Active
+Phase D  ✅ Complete (D-25 ✅, D-26 ✅, D-27 ✅ — Next.js skeleton, pipeline UI, real-time status)
+Phase E  ✅ Complete (100% — 17/17 tasks done)
   E-4   ✅ DONE — Next.js Dashboard shell merged PR #7 (23-Jun-2026)
   E-5   ✅ DONE — Configurator Wizard (6-step UI) merged PR #8 (23-Jun-2026)
   E-6   ✅ DONE — Real-time agent progress charts — merged PR #15, 26-Jun-2026
-  E-9 ✅   🔜 Authentication UI (Login / Signup / Forgot Password) — NEXT
-  E-10  🔜 Retrieval page UI
-  E-11  🔜 Evaluation page UI (Unified Score + RAGAS + hallucination)
-  E-12  🔜 Deployment page UI (Blue/Green + Promote/Rollback)
-  E-13  🔜 Audit Logs UI
-  E-14  🔜 Settings UI (Profile / Org / Theme / Notifications / API Keys / Members)
-Phase F  ⏳ Future
+  E-9   ✅ DONE — Authentication UI (Login / Signup / Forgot Password)
+  E-10  ✅ DONE — Retrieval page UI
+  E-11  ✅ DONE — Evaluation page UI (Unified Score + RAGAS + hallucination)
+  E-12  ✅ DONE — Deployment page UI (Blue/Green + Promote/Rollback)
+  E-13  ✅ DONE — Audit Logs UI
+  E-14  ✅ DONE — Settings UI (Profile / Org / Theme / Notifications / API Keys / Members)
+Phase F  ✅ 85% complete (11/13 done)
+  F-8   ✅ DONE — Dashboard production hardening
+  F-9   ✅ DONE — VS Code extension
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -64,18 +66,32 @@ Phase F  ⏳ Future
 
 # 2. 🚀 Quick Start
 
-### Your Current Goal
+### Current Status
 
 ```
-E-4 ✅, E-5 ✅, E-6 ✅ are DONE. Build next:
+All Team 9 tasks are DONE:
 
-E-9 ✅   Authentication UI (Login / Signup / Forgot Password)
-      Branch: feature/E-9-auth-ui
-      Supabase Auth — use @supabase/auth-helpers-nextjs
-E-10  Retrieval page UI (after E-9 ✅)
-      Branch: feature/E-10-retrieval-ui
+Phase D:
+  D-25  ✅ DONE — Next.js dashboard skeleton
+  D-26  ✅ DONE — Pipeline management UI
+  D-27  ✅ DONE — Real-time status UI
 
-Read API spec before starting — confirm NEXT_PUBLIC_API_URL in autorag-client/.env.dev
+Phase E:
+  E-4   ✅ DONE — Pipeline dashboard (PR #7, 23-Jun-2026)
+  E-5   ✅ DONE — Configurator wizard 6-step (PR #8, 23-Jun-2026)
+  E-6   ✅ DONE — Metrics charts (PR #15, 26-Jun-2026)
+  E-9   ✅ DONE — Authentication UI (Login / Signup / Forgot Password)
+  E-10  ✅ DONE — Retrieval page UI
+  E-11  ✅ DONE — Evaluation page UI
+  E-12  ✅ DONE — Deployment page UI
+  E-13  ✅ DONE — Audit Logs UI
+  E-14  ✅ DONE — Settings UI
+
+Phase F:
+  F-8   ✅ DONE — Dashboard production hardening
+  F-9   ✅ DONE — VS Code extension
+
+No further sprint work assigned to Team 9.
 ```
 
 ### Read These Files First
@@ -687,12 +703,15 @@ Every CSS animation and transition MUST respect `prefers-reduced-motion`:
 
 Failure to include this will block Lighthouse accessibility score and cause PR rejection.
 
-### 5. Backlog (Do NOT implement in Sprint 4)
+### 5. Completed in Phase F
 
 ```
+✅ F-8  Dashboard production hardening — DONE
+✅ F-9  VS Code extension — DONE
+
+Permanently excluded from scope:
 ❌ Social Login (Google / Microsoft / GitHub OAuth)
 ❌ Billing page
-❌ VS Code Extension (F-10)
 ```
 
 ---

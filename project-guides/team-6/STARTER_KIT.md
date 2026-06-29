@@ -1,8 +1,8 @@
 # 🚀 Starter Kit — Team 6
 
 **Team:** Team 6 | **Lead:** Sohail Sheikh | **Members:** Raj K, Mayuesh
-**Phase:** D + E | **Sprint:** Sprint 2 ✅ (D-10 ✅, D-11) + Sprint 3 ✅ (D-13 ✅) + Sprint 4 ✅ (E-8) → Next: D-14
-**Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Phase:** D + E + F | **Sprint:** All sprints complete — D-10 ✅, D-11 ✅, D-13 ✅, E-8 ✅ all merged
+**Updated:** 29-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -46,7 +46,12 @@ D-10  ✅ DONE — VectorService pgvector client — merged PR #17, 26-Jun-2026
 D-11  ✅ DONE — Chunking Adapters (Semantic + Hierarchical) — merged PR #16, 26-Jun-2026
 D-13  ✅ DONE — Hybrid Search + RRF (dense+BM25, k=60) — merged PR #18, 26-Jun-2026
 E-8   ✅ DONE — Context Compressor agent (token-budget) — merged af2f6a3, 26-Jun-2026
-D-14  ⏳ Cohere Rerank v3 + BGE fallback — NEXT (branch: feature/D-14-cohere-rerank)
+
+Phase D = 97% complete (28/29 tasks done)
+Phase E = 100% complete (17/17 tasks done)
+Phase F = 85% complete (11/13 tasks done)
+
+Team 6 has completed all assigned tasks. No further sprint work assigned.
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -55,13 +60,19 @@ D-14  ⏳ Cohere Rerank v3 + BGE fallback — NEXT (branch: feature/D-14-cohere-
 
 # 2. 🚀 Quick Start
 
-### Your Current Goal
+### Current Status
 
 ```
-D-10 ✅, D-11, D-13 ✅ are ✅ DONE. Next task:
+All Team 6 tasks are DONE:
 
-D-14  Cohere Rerank v3 + BGE fallback (branch: feature/D-14-cohere-rerank)
-      Cross-encoder reranking — takes RRF top-10, returns reranked top-5
+D-10  ✅ DONE — VectorService pgvector client
+D-11  ✅ DONE — Chunking Adapters (Semantic + Hierarchical)
+D-13  ✅ DONE — Hybrid Search + RRF (dense+BM25, k=60)
+E-8   ✅ DONE — Context Compressor agent (token-budget)
+
+No further sprint work assigned to Team 6.
+The 4-stage retrieval foundation (D-10, D-11, D-13) is live in development.
+Downstream teams (Team 8 Reranker, Team 2 Evaluator) are unblocked.
 ```
 
 ### Read These Files First
@@ -307,11 +318,11 @@ k = 60 (standard constant — never change)
 | D-12 ✅ Gemini Embeddings | Team 5 | Sprint 2 | embed_query() for dense search |
 | D-6 PII Masking | Team 7 | Sprint 1 | mask Before search |
 
-### Teams Waiting on You
+### Teams Unblocked by Team 6
 
 ```
-Team 8   D-14 Cohere Rerank ← needs retrieved_chunks from D-13 ✅
-Team 2   D-15 Evaluator     ← evaluates retrieval quality from D-10/D-13
+Team 8   D-14 Cohere Rerank ✅ DONE — retrieved_chunks from D-13 ✅ delivered
+Team 2   D-15 Evaluator     ✅ DONE — retrieval quality from D-10/D-13 evaluated
 ```
 
 [↑ Back to top](#-table-of-contents)

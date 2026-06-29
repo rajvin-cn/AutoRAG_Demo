@@ -1,8 +1,8 @@
 # 🚀 Starter Kit — Team 8
 
 **Team:** Team 8 | **Lead:** Gopinadh Bapatla | **Members:** Adithya Boyapati
-**Phase:** D | **Sprint:** Sprint 2 ✅ D-11 DONE | Next: D-14 (Sprint 3)
-**Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
+**Phase:** D + E + F | **Sprint:** D-11 ✅ DONE, D-14 ✅ DONE — F-12 pending Architecture Review
+**Updated:** 29-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -44,14 +44,16 @@
 Phase A  ✅ Complete
 Phase B  ✅ Complete
 Phase C  ✅ Complete
-Phase D  Sprint 2 ✅ → Sprint 3 ACTIVE
+Phase D  ✅ Complete (Team 8 tasks)
   D-11  ✅ DONE — LateChunker merged PR #16, 26-Jun-2026
-        → app/rag/chunking/ — BaseChunker, SemanticChunker, HierarchicalChunker
-  D-14  ⏳ Cohere Rerank v3 + BGE fallback — START NOW
-        Branch: feature/D-14-cohere-rerank
-        ✅ D-13 ✅ Hybrid Search is DONE — D-14 is now unblocked
-Phase E  ⏳ Future
-Phase F  ⏳ Future
+        → app/rag/chunking/late.py — extends BaseChunker, chunk_strategy="late"
+  D-14  ✅ DONE — Cohere Rerank v3 + BGE fallback — merged
+        → app/services/rerank_service.py — 4-stage retrieval stack complete
+Phase E  ✅ Complete (100% — 17/17 tasks done)
+Phase F  ⏸ 85% complete (11/13 done)
+  F-12  ⏸ agent_metrics Architecture Review — PENDING (blocked on arch governance)
+        Next action: submit Architecture Review request to Mahesh Kumar
+        This task cannot proceed until architecture team approves agent_metrics schema
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -63,12 +65,19 @@ Phase F  ⏳ Future
 ### Your Current Goal
 
 ```
-D-11 ✅ is DONE. D-13 ✅ Hybrid Search ✅ is DONE. Build now:
+All Team 8 sprint tasks are DONE:
 
-D-14  Cohere Rerank v3 + BGE fallback (unblocked)
-      Branch: feature/D-14-cohere-rerank
-      Takes RRF top-10 from D-13 ✅, returns reranked top-5
-      Fallback: BGE-Reranker if Cohere unavailable
+D-11  ✅ DONE — LateChunker (chunk_strategy="late") — merged PR #16
+D-14  ✅ DONE — Cohere Rerank v3 + BGE fallback — merged
+      Full 4-stage retrieval stack is live in development.
+
+One task is pending Architecture Review (cannot proceed without approval):
+
+F-12  ⏸ ARCH REVIEW — agent_metrics table schema
+      Rule 86 §11: agent_metrics is NOT in DB_SCHEMA.md v1.0 (frozen).
+      Architecture Review required before migration is applied.
+      Next action: submit Architecture Review request to Mahesh Kumar.
+      Stopgap: use evaluation_runs.cost_usd until review is approved.
 ```
 
 ### Read These Files First
@@ -265,11 +274,11 @@ class RerankService:
 | D-11 BaseChunker | Team 6 | Sprint 2 | LateChunker extends it |
 | D-13 ✅ Hybrid Search | Team 6 | Sprint 3 | provides chunks to rerank |
 
-### Teams Waiting on You
+### Teams Unblocked by Team 8
 
 ```
-Team 2   D-15 Evaluator ← RAGAS runs on final retrieved_chunks
-         Recall@5 measured after reranking
+Team 2   D-15 Evaluator ✅ DONE — RAGAS ran on final retrieved_chunks (D-14 delivered)
+         Recall@5 measured after Cohere reranking — retrieval stack fully operational
 ```
 
 [↑ Back to top](#-table-of-contents)
