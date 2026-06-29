@@ -83,7 +83,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **A** | Architecture & Design | DONE | 100% | -- |
 | **B** | Foundation & Governance | DONE | 100% | -- |
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
-| **D** | Core Implementation | IN PROGRESS | 79% (23/29 done) | D-7 ✅ D-8 ✅ D-9 ✅ D-10 ✅ D-11 ✅ D-12 ✅ D-13 ✅ D-15 ✅ D-16 ✅ D-24 ✅ D-26 ✅ D-27 ✅ D-28 ✅ + earlier ✅ DONE |
+| **D** | Core Implementation | IN PROGRESS | 86% (25/29 done) | D-7 ✅ D-8 ✅ D-9 ✅ D-10 ✅ D-11 ✅ D-12 ✅ D-13 ✅ D-15 ✅ D-16 ✅ D-24 ✅ D-26 ✅ D-27 ✅ D-28 ✅ + earlier ✅ DONE |
 | **E** | Integration & Testing | IN PROGRESS | 41% (7/17 done) | E-1 ✅ E-2 ✅ E-4 ✅ E-5 ✅ E-6 ✅ E-8 ✅ E-15 ✅ DONE |
 | **F** | Production Readiness & Launch | PARTIALLY STARTED | 15% (2/13 done) | F-11 ✅ DONE, F-13 ✅ DONE, F-12 ⏸ Arch Review |
 
@@ -181,8 +181,8 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | D-2 | Alembic migrations bootstrap | Team 1 | Ashish Singh | Sprint 1 | ✅ DONE | feature/D-2-alembic-bootstrap | project-guides/team-1/STARTER_KIT.md | C-8, C-9 |
 | D-3 | Core SQL tables (pipelines, runs, evals, deploys) | Team 5 | Vishal Prasad | Sprint 1 | PENDING | feature/D-3-backend-core-schema | project-guides/team-5/STARTER_KIT.md | D-2 |
 | D-4 | audit_log table (INSERT ONLY) | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/D-4-immutable-audit-log | project-guides/team-10/STARTER_KIT.md | D-2 |
-| D-5 | Document parser + Supabase Storage | Team 5 + Team 7 | Vishal Prasad + Santosh Kumar Biswal | Sprint 1 | PENDING | feature/D-5-ingest-document-parser | project-guides/team-5/STARTER_KIT.md | D-3 |
-| D-6 | Custom PII Detection & Masking | Team 7 | Santosh Kumar Biswal | Sprint 1 | PENDING | feature/D-6-ingest-pii-masking | -- | D-5 |
+| D-5 | Document parser + Supabase Storage | Team 5 + Team 7 | Vishal Prasad + Santosh Kumar Biswal | Sprint 1 | ✅ DONE | feature/D-5-ingest-document-parser | project-guides/team-5/STARTER_KIT.md | D-3 |
+| D-6 | Custom PII Detection & Masking | Team 7 | Santosh Kumar Biswal | Sprint 1 | ✅ DONE | feature/D-6-ingest-pii-masking | -- | D-5 |
 
 ---
 
@@ -346,4 +346,4 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ---
 
-**Last Updated**: 29-Jun-2026 (IST) | **Next Review**: After D-3 + D-5 merge (critical path — D-5 is the current blocker)
+**Last Updated**: 29-Jun-2026 (IST) | **Next Review**: After D-3 merge; D-5 ✅ D-6 ✅ DONE (PR #29 merged)

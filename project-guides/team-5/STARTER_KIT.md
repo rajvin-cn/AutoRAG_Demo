@@ -43,7 +43,7 @@
 
 ```
 D-3   ⏳ SQLAlchemy Async Models — PENDING (no blockers — start now)
-D-5   ⏳ Supabase Storage — PENDING (coordinate with Team 7 on ParsedPage interface first)
+D-5   ✅ Supabase Storage — DONE (PR #29 merged)
 D-12  ✅ DONE — Gemini Embedding 2 Batch Service — merged PR #22, 26-Jun-2026
         → embedding_service.py: 768-dim, batch up to 100 chunks, x_trace_id propagated
 F-12  ⏸ agent_metrics Alembic migration — stub in migrations/versions/0006_add_agent_metrics.py — DO NOT apply until Architecture Review

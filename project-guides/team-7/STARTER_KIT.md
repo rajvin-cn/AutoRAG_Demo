@@ -1,7 +1,7 @@
 # 🚀 Starter Kit — Team 7
 
 **Team:** Team 7 | **Lead:** Santosh Kumar Biswal | **Members:** Santosh Kumar Biswal, Abhinit Binod
-**Phase:** D | **Sprint:** Sprint 1 — D-5 + D-6 PENDING (both unblocked — start now)
+**Phase:** D | **Sprint:** Sprint 1 — D-5 ✅ DONE + D-6 ✅ DONE (PR #29 merged)
 **Updated:** 26-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
@@ -48,7 +48,7 @@ Phase C  ✅ Complete
 Phase D  ⏳ Sprint 1 — Team 7 ACTIVE — BOTH tasks unblocked
   D-5   ⏳ Document Parser (shared with Team 5) — START NOW
         Branch: feature/D-5-document-parser
-        ⚠️ D-12 (Gemini Embeddings) is DONE — D-5 is now the critical blocker
+        ✅ D-12 (Gemini Embeddings) DONE — D-5 ✅ DONE, D-6 ✅ DONE (PR #29 merged)
   D-6   ⏳ PII Masking Functions — START NOW (platform-wide unlocker)
         Branch: feature/D-6-pii-masking
         ⚠️ Teams 5, 6, 8 are all waiting on D-6 before they can complete pipeline tests
@@ -65,7 +65,7 @@ Phase F  ⏳ Future
 ### Your Current Goal
 
 ```
-Both D-5 and D-6 can start immediately — no blockers.
+D-5 and D-6 are DONE (PR #29 merged 29-Jun-2026).
 
 D-5: Coordinate with Team 5 Before writing code.
      Team 5 owns Storage upload; Team 7 owns Parser.

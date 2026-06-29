@@ -476,7 +476,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="kpi-card blue phase-active">
       <div class="kpi-label">Current Phase</div>
       <div class="kpi-value blue" style="font-size:18px;letter-spacing:0;">Phase D</div>
-      <div class="kpi-sub">23/29 tasks ✅ DONE · D-5/D-6 next</div>
+      <div class="kpi-sub">25/29 tasks ✅ DONE · D-3 remaining</div>
     </div>
     <div class="kpi-card slate">
       <div class="kpi-label">Total Tasks</div>
@@ -542,7 +542,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <div class="pt-row">
           <div class="pt-label">Phase D</div>
           <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="79"></div></div>
-          <div class="pt-pct progress">79%</div>
+          <div class="pt-pct progress">86%</div>
           <div class="pt-badge progress">ACTIVE</div>
         </div>
         <div class="pt-row">
@@ -719,7 +719,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="team-card" style="background:#fff7ed;">
       <div class="team-dot dot-green"></div>
       <div class="team-info"><div class="t-name">Team 5 — Ingestion</div><div class="t-lead">Vishal Prasad</div></div>
-      <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-3 / D-5 next</div></div>
+      <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-3 next</div></div>
     </div>
     <div class="team-card" style="background:#eff6ff;">
       <div class="team-dot dot-green"></div>
@@ -729,7 +729,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="team-card" style="background:#f0fdf4;">
       <div class="team-dot dot-green"></div>
       <div class="team-info"><div class="t-name">Team 7 — PII &amp; Security</div><div class="t-lead">Santosh Kumar Biswal</div></div>
-      <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-5 / D-6 next</div></div>
+      <div><div class="team-status-tag tag-ready">READY</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-5 ✅ D-6 ✅ DONE</div></div>
     </div>
     <div class="team-card" style="background:#fdf4ff;">
       <div class="team-dot dot-green"></div>
@@ -1292,8 +1292,8 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td class="t-id">D-2</td><td class="t-name">Alembic migrations bootstrap</td><td class="t-branch">feature/D-2-alembic-bootstrap</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-3</td><td class="t-name">Core SQL tables (pipelines, runs, evals, deploys)</td><td class="t-branch">feature/D-3-backend-core-schema</td><td class="t-lead">Vishal Prasad</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">D-4</td><td class="t-name">✅ audit_log table (INSERT ONLY)</td><td class="t-branch">feature/D-4-immutable-audit-log</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td class="t-id">D-5</td><td class="t-name">Document parser + Supabase Storage</td><td class="t-branch">feature/D-5-ingest-document-parser</td><td class="t-lead">Vishal Prasad + Santosh Kumar Biswal</td><td class="t-team">Team 5 + 7</td><td><div class="deps"><span class="dep-tag">D-3</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">D-6</td><td class="t-name">Custom PII Detection &amp; Masking</td><td class="t-branch">feature/D-6-ingest-pii-masking</td><td class="t-lead">Santosh Kumar Biswal</td><td class="t-team">Team 7</td><td><div class="deps"><span class="dep-tag">D-5</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">D-5</td><td class="t-name">Document parser + Supabase Storage</td><td class="t-branch">feature/D-5-ingest-document-parser</td><td class="t-lead">Vishal Prasad + Santosh Kumar Biswal</td><td class="t-team">Team 5 + 7</td><td><div class="deps"><span class="dep-tag">D-3</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">D-6</td><td class="t-name">Custom PII Detection &amp; Masking</td><td class="t-branch">feature/D-6-ingest-pii-masking</td><td class="t-lead">Santosh Kumar Biswal</td><td class="t-team">Team 7</td><td><div class="deps"><span class="dep-tag">D-5</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-7</td><td class="t-name">LangGraph + GraphState schema</td><td class="t-branch">feature/D-7-langgraph-runtime</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-1 ✅</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-8</td><td class="t-name">PostgreSQL graph checkpointing</td><td class="t-branch">feature/D-8-graph-checkpointing</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-9</td><td class="t-name">Explicit retry graph edges</td><td class="t-branch">feature/D-9-retry-routing</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
@@ -1676,7 +1676,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <div>✓ D-27 → DONE (ALB security group — ingress ports 80/443)</div>
         <div>✓ D-28 → DONE (VPC default AZ corrected us-east-1 → ap-south-1)</div>
         <div>✓ E-6 → DONE (Realtime Charts: RealtimeCharts.tsx + Recharts)</div>
-        <div>✓ Phase D: 13/29 (41%) → 23/29 (79%)</div>
+        <div>✓ Phase D: 13/29 (41%) → 25/29 (86%)</div>
         <div>✓ Phase E: 5/17 (29%) → 6/17 (35%)</div>
         <div>✓ Root audit: turbo ^1.10→^2.0.0; pre-commit date updated</div>
         <div>✓ project_docs/ routes: /evaluation→/evaluate, /audit→/audit-log</div>
@@ -1686,7 +1686,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <div>✓ Risk panel: D-7/D-15/D-24/D-26-28 → RESOLVED (green)</div>
         <div>✓ Dep Flow: D-24/D-26-28/D-10-13/D-15-16/E-6 → green</div>
         <div>✓ Sprint Board: all merged tasks → ✅; Phase F → STARTED</div>
-        <div>✓ Summary table: D 13/41%→23/79%; E 5/29%→6/35%</div>
+        <div>✓ Summary table: D 13/41%→25/86%; E 5/29%→7/41%</div>
         <div>✓ Team cards: T1→D-14; T2→D-17; T6→E-8; T9→E-9; T10→D-18</div>
         <div>✓ E-8 → DONE (compressor.py: greedy token-budget compression, commit af2f6a3)</div>
         <div>✓ Phase E: 6/17 (35%) → 7/17 (41%); Total: 45 → 46 / 84 (55%)</div>
