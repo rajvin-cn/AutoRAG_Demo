@@ -368,15 +368,27 @@ When implementing or modifying this codebase, agents MUST:
 
 1. **Read specs before coding** — check `specs/` for the relevant technical SoT before writing any new module.
 2. **Read rules before modifying infrastructure** — check `rules/` for the enforcement policy that applies.
-3. **Deploy Eligibility Gate (CRITICAL)** — any change affecting retrieval or evaluation quality must achieve a **Unified Score >= 0.85** before it is deployment-eligible.
-4. **Stateless Agent Execution** — every node in the 9-agent LangGraph loop must be a stateless `async def` function. All state lives in `GraphState` only.
+3. **Read the Frontend Engineering Handbook before building any UI page** — [project-guides/Frontend-Engineering-Handbook-v2.0.md](../project-guides/Frontend-Engineering-Handbook-v2.0.md) is the authoritative screen spec. Map your target page to the correct chapter before writing any component:
+
+   | Page / Route | Handbook Chapter |
+   | ------------ | ---------------- |
+   | `/retrieve` | Chapter 22 — Retrieval Explorer |
+   | `/evaluation` | Chapter 23 — Evaluation Dashboard |
+   | `/deploy` | Chapter 24 — Deployment Center |
+   | `/audit` | Chapter 25 — Audit Logs |
+   | `/settings/*` | Chapter 26 — Settings & Administration Center |
+   | Dashboard, Auth, Configurator | Chapters 19–21 |
+   | Component Library | Chapters 15–18 |
+   | Design Tokens, Color, Typography | Chapters 10–14 |
+4. **Deploy Eligibility Gate (CRITICAL)** — any change affecting retrieval or evaluation quality must achieve a **Unified Score >= 0.85** before it is deployment-eligible.
+5. **Stateless Agent Execution** — every node in the 9-agent LangGraph loop must be a stateless `async def` function. All state lives in `GraphState` only.
    - Authoritative schema: `autorag-server/app/core/state.py` → `from app.core.state import GraphState`
    - Workflow graph: `autorag-server/app/core/workflow.py` → `build_autorag_graph()`
    - Backward-compat shim: `autorag-server/app/graph/state.py` (re-exports from `app.core.state`)
-5. **Database Isolation** — never mutate a Supabase Vector table in production. Create a new versioned table (`autorag_{pipeline_id}_{version}`).
-6. **Security Integrity** — never log raw API credentials, LLM prompt templates with secrets, or customer PII. Custom PII masking is mandatory before any LLM call.
-7. **Ship vertical slices** — API route + service + repository + migration + tests in the same change when adding a feature.
-8. **Preserve backward compatibility** — keep OpenAPI synchronized and never break existing endpoint contracts without a version bump.
+6. **Database Isolation** — never mutate a Supabase Vector table in production. Create a new versioned table (`autorag_{pipeline_id}_{version}`).
+7. **Security Integrity** — never log raw API credentials, LLM prompt templates with secrets, or customer PII. Custom PII masking is mandatory before any LLM call.
+8. **Ship vertical slices** — API route + service + repository + migration + tests in the same change when adding a feature.
+9. **Preserve backward compatibility** — keep OpenAPI synchronized and never break existing endpoint contracts without a version bump.
 
 ### AI Coding Assistant Expectations
 
