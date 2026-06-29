@@ -183,7 +183,7 @@ Response to Client
 |--------|---------|
 | [`autorag-server/`](../autorag-server/) | FastAPI + LangGraph workers (Python 3.11 + uv) |
 | [`autorag-server/app/guardrails/`](../autorag-server/app/guardrails/) | 3-layer runtime AI safety pipeline |
-| [`autorag-client/`](../autorag-client/) | Next.js 16 dashboard (TypeScript + Tailwind) |
+| [`autorag-client/`](../autorag-client/) | Next.js 15 dashboard (TypeScript + Tailwind) |
 | [`infra/`](../infra/) | Terraform — VPC, ECS Fargate, ECR, ALB, IAM |
 | [`observability/`](../observability/) | Prometheus configs, Grafana dashboards, alert rules, SLOs |
 | [`security/`](../security/) | gitleaks, bandit, dependency policy |

@@ -161,7 +161,7 @@ If diff is incomplete, list missing files and stop — do not guess at unshown c
 ```
 AutoRAG Code Review
 Verdict: PASS | FAIL
-TASK_TRACKER.md item: D-{n} or E-{n} (see NAMING_REFERENCE.md for mapping)
+TASK_TRACKER.md item: D-{n} or E-{n} (see [TASK_TRACKER.md](.claude/TASK_TRACKER.md) for mapping)
 Reviewer: [name]
 
 CRITICAL Issues

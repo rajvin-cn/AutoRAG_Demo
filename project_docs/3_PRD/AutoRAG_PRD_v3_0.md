@@ -605,7 +605,7 @@ All 11 screens ship across Sprint 4 (Phase E). Team 9 owns all routes under `aut
 
 | Property | Standard |
 | --- | --- |
-| Framework | Next.js 16 + TypeScript + Tailwind CSS + shadcn/ui |
+| Framework | Next.js 15 + TypeScript + Tailwind CSS + shadcn/ui |
 | Theme | Dark-first — background `#030712`, no light mode required in Sprint 4 |
 | Accent purple | `#7C3AED` (Rule 25 SOT) |
 | Typography | Inter (UI) + JetBrains Mono (trace IDs, code, score values) |

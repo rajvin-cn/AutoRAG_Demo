@@ -118,7 +118,7 @@ metadata:
 | 1 | Saurabh Kumar | Team Lead — Frontend Architecture |
 | 2 | Manju Yadav | UI/UX Engineer |
 
-**Focus**: Next.js 14 Dashboard, Configurator wizard, real-time agent maps, latency charts
+**Focus**: Next.js 15 Dashboard, Configurator wizard, real-time agent maps, latency charts
 
 ---
 

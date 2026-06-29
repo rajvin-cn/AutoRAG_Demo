@@ -113,7 +113,7 @@ flowchart TB
 | Backend                    | Python 3.11, FastAPI, Uvicorn                                           | Async-first API, standard typing                 |
 | Agent Orchestration        | LangGraph + Redis                                                       | Deterministic state machine + async workers      |
 | LLMOps                     | Grafana                                                                 | LLM performance dashboards + pipeline monitoring |
-| Frontend                   | Next.js 16 + TypeScript + Tailwind CSS, App Router                      | Dashboard + server components                    |
+| Frontend                   | Next.js 15 + TypeScript + Tailwind CSS, App Router                      | Dashboard + server components                    |
 | IDE Extension              | VS Code (TypeScript)                                                    | Developer productivity surface                   |
 | Relational Database        | Supabase PostgreSQL                                                     | Managed PostgreSQL — operational SoR             |
 | Vector Database            | Supabase Vector (pgvector)                                              | Per-pipeline table isolation                     |
@@ -222,7 +222,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 │   ├── .env.dev.example    ← backend dev template
 │   ├── .env.staging.example ← backend staging template
 │   └── .env.prod.example   ← backend production template (leads only)
-├── autorag-client/               ← Next.js 16 dashboard (TypeScript)
+├── autorag-client/               ← Next.js 15 dashboard (TypeScript)
 │   ├── .env.example        ← NEXT_PUBLIC_* vars only (Supabase anon key + API URL)
 │   ├── .env.dev.example    ← frontend dev template
 │   ├── .env.staging.example ← frontend staging template

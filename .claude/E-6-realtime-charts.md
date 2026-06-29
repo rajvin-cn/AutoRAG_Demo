@@ -268,7 +268,7 @@ If the backend returns a different shape, the `CostLatencyTrend` component's `da
 
 - `feature/E-5-configurator-wizard` (merged) — established `components/wizard/` pattern, `lib/wizard.ts` (pure reducer in `lib/`), `WizardShell` step-gating. Mirror the "pure logic in `hooks/` + unit test it" approach.
 - `feature/E-4-nextjs-dashboard` (merged) — established `AppShell`, `api-client` envelope + `X-Trace-ID`, Tailwind tokens, `eslint.config.mjs` (flat, Next 16), Vitest/Playwright setup, `lib/score.ts` score colour helpers.
-- MEMORY.md **L-007** — Next.js 16 removed `next lint`; lint runs via `eslint .` + flat config. The `react-hooks/set-state-in-effect` rule flags `setState` after `await` — justified `eslint-disable-next-line` with comment is acceptable for the polling `useEffect`.
+- MEMORY.md **L-007** — Next.js 15 removed `next lint`; lint runs via `eslint .` + flat config. The `react-hooks/set-state-in-effect` rule flags `setState` after `await` — justified `eslint-disable-next-line` with comment is acceptable for the polling `useEffect`.
 - MEMORY.md **L-006** — accent is `#7C3AED` (not `#6D4AFF`); node status `--color-cyan` is `#00D9FF` (SOT §2) — the `bg-cyan-500` class maps to this; no Storybook.
 
 ## Dev Agent Record

@@ -63,7 +63,7 @@ The four main application components.
 
 ```
 autorag-server/                       <- FastAPI backend + LangGraph orchestration (Python 3.11)
-autorag-client/                       <- Next.js 16 frontend dashboard (TypeScript)
+autorag-client/                       <- Next.js 15 frontend dashboard (TypeScript)
 vscode-extension/                     <- VS Code extension (TypeScript)
 infra/                                <- Infrastructure as Code (Terraform)
 ```
@@ -73,7 +73,7 @@ infra/                                <- Infrastructure as Code (Terraform)
 | Folder | Tech Stack | Team | Purpose |
 |--------|-----------|------|---------|
 | **autorag-server** | Python 3.11, FastAPI, LangGraph | Teams 2-8 | Core API + agent orchestration |
-| **autorag-client** | Next.js 16, TypeScript, Tailwind | Team 9 | Web dashboard UI |
+| **autorag-client** | Next.js 15, TypeScript, Tailwind | Team 9 | Web dashboard UI |
 | **vscode-extension** | TypeScript, VS Code API | Team 9 | IDE integration |
 | **infra** | Terraform, AWS | Team 1, 10 | Cloud provisioning |
 
@@ -211,7 +211,7 @@ autorag-server/
 
 ## 4. Frontend (autorag-client)
 
-The Next.js 16 dashboard where users configure and monitor pipelines. All pages owned by **Team 9** (Lead: Saurabh Kumar). Sprint 4 tasks: E-4, E-5, E-6, E-9 → E-14.
+The Next.js 15 dashboard where users configure and monitor pipelines. All pages owned by **Team 9** (Lead: Saurabh Kumar). Sprint 4 tasks: E-4, E-5, E-6, E-9 → E-14.
 
 > **UI/UX Design System SOT**: [AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md](AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md)
 
@@ -220,7 +220,7 @@ autorag-client/
 |
 |-- README.md                          <- Frontend setup, component structure, quick start
 |
-|-- app/                               <- Next.js 16 App Router (server components by default)
+|-- app/                               <- Next.js 15 App Router (server components by default)
 |   |-- layout.tsx                     <- Root layout (Tailwind, dark mode, providers)
 |   |-- page.tsx                       <- Home redirect
 |   |

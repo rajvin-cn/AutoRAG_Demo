@@ -39,7 +39,7 @@ The HLD defines WHAT the system looks like — layers, components, data flow. Th
 ### 1.3 Scope
 
 - **Backend**: FastAPI + LangGraph (Python 3.11)
-- **Frontend**: Next.js 16 (TypeScript) — UI contracts only
+- **Frontend**: Next.js 15 (TypeScript) — UI contracts only
 - **Data stores**: Supabase (PostgreSQL 15, pgvector, Storage), Redis 7, MLflow
 - **Deployment**: AWS ECS Fargate (Phase 1)
 
@@ -915,7 +915,7 @@ autorag-server/
 
 ### autorag-client/ — Frontend Module Structure
 
-Next.js 16 App Router structure for all Sprint 4 tasks (E-4, E-5, E-6, E-9 → E-14). Team 9 owns this entire package.
+Next.js 15 App Router structure for all Sprint 4 tasks (E-4, E-5, E-6, E-9 → E-14). Team 9 owns this entire package.
 
 ```
 autorag-client/

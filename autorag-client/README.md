@@ -1,4 +1,4 @@
-# 🎨 autorag-client — Next.js 16 Dashboard Frontend
+# 🎨 autorag-client — Next.js 15 Dashboard Frontend
 
 This folder contains the React UI dashboard for AutoRAG — where users configure pipelines, monitor runs, and approve deployments.
 
@@ -35,7 +35,7 @@ This folder contains the React UI dashboard for AutoRAG — where users configur
 ```
 autorag-client/
 │
-├── app/                     # Next.js 16 App Router (server components by default)
+├── app/                     # Next.js 15 App Router (server components by default)
 │   ├── page.tsx             # Home page
 │   ├── layout.tsx           # Root layout (Tailwind, dark mode, providers)
 │   ├── (auth)/              # Authentication routes

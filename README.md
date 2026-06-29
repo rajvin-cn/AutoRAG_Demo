@@ -261,7 +261,7 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 |-------------|----------------|--------------------------|
 | **Backend API** | Python 3.11 + FastAPI | The engine that runs all 9 agents and exposes the 14 web endpoints |
 | **Agent Orchestration** | LangGraph + Redis | LangGraph = the flowchart that controls agent order and decisions. Redis = fast in-memory queue between agents |
-| **Frontend Dashboard** | Next.js 16 + TypeScript + Tailwind CSS | The web interface your team uses to monitor pipelines, scores, and deployments |
+| **Frontend Dashboard** | Next.js 15 + TypeScript + Tailwind CSS | The web interface your team uses to monitor pipelines, scores, and deployments |
 | **Developer Tool** | VS Code Extension | Optional tool that lets engineers query the system from their code editor |
 
 ### Data & Storage — All via Supabase
@@ -323,7 +323,7 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 | Property | Standard |
 |----------|----------|
 | **Theme** | Dark-first Enterprise AI Command Center |
-| **Framework** | Next.js 16 + TypeScript + Tailwind CSS + shadcn/ui |
+| **Framework** | Next.js 15 + TypeScript + Tailwind CSS + shadcn/ui |
 | **Accent color** | `#7C3AED` Deep Purple |
 | **Background** | `#030712` |
 | **Card background** | `#0F172A` |
@@ -402,7 +402,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │   ├── pyproject.toml                 ← Python project config (ruff, mypy, pytest settings)
 │   └── .env.example                   ← Template showing every required environment variable
 │
-├── 📁 autorag-client/                 ← WEB DASHBOARD (Next.js 16)
+├── 📁 autorag-client/                 ← WEB DASHBOARD (Next.js 15)
 │   ├── app/                           ← Pages (pipelines, evaluate, experiments, audit log, settings)
 │   ├── components/                    ← Reusable UI pieces (cards, charts, tables, navigation)
 │   ├── features/                      ← Feature modules (pipeline, evaluation, deployment)
@@ -702,7 +702,7 @@ You should see all 7 services start:
 
 ```
 autorag-server    | INFO:     Uvicorn running on http://127.0.0.1:8000
-autorag-client    | ▲ Next.js 16.x.x
+autorag-client    | ▲ Next.js 15.x.x
 autorag-client    | ✓ Ready in 2.1s
 autorag-postgres  | [1] LOG:  database system is ready to accept connections
 autorag-redis     | * Ready to accept connections

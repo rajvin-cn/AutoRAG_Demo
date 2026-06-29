@@ -735,7 +735,7 @@ flowchart TD
 | What AI model do we use? | Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 (failover chain) |
 | What embedding model do we use? | **Gemini Embedding 2** — the only approved one |
 | How do I name a vector search table? | `autorag_{pipeline_id}_{version}` — frozen format, never change it |
-| What's the new task numbering? | Phase-based format (e.g., D-1, E-2, F-3). See [NAMING_REFERENCE.md](../.claude/NAMING_REFERENCE.md) for old P-number mapping |
+| What's the new task numbering? | Phase-based format (e.g., D-1, E-2, F-3). See [TASK_TRACKER.md](.claude/TASK_TRACKER.md) for old P-number mapping |
 
 ---
 
@@ -751,7 +751,7 @@ flowchart TD
 | AWS infrastructure | [.claude/specs/aws-infrastructure.md](../.claude/specs/aws-infrastructure.md) |
 | 7-week roadmap | [.claude/PLAN.md](../.claude/PLAN.md) |
 | Sprint tasks (unified board) | [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) |
-| Task ID reference (old P-numbers) | [.claude/NAMING_REFERENCE.md](../.claude/NAMING_REFERENCE.md) |
+| Task ID reference (old P-numbers) | [TASK_TRACKER.md](.claude/TASK_TRACKER.md) |
 | Architecture decisions (why we chose each tool) | [.claude/adr/](../.claude/adr/) |
 | Architecture overview | [architecture/README.md](../architecture/README.md) |
 | Security tool guide | [security/README.md](../security/README.md) |

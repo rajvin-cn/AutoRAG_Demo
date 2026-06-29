@@ -715,7 +715,7 @@ Failure to include this will block Lighthouse accessibility score and cause PR r
 # 6. Architecture Overview
 
 ```
-autorag-client (Next.js 16)
+autorag-client (Next.js 15)
 
 /dashboard    ← E-4 Pipeline list + score + status
 /configurator ← E-5 6-step wizard
