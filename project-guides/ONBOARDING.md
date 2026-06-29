@@ -119,7 +119,7 @@ flowchart TD
 
 ## 3. Find Your Team
 
-There are **10 specialist teams** with **24 engineers** total. Find your team below — this tells you who your lead is and what you will be working on.
+There are **10 specialist teams** with **28 engineers** total. Find your team below — this tells you who your lead is and what you will be working on.
 
 ```mermaid
 flowchart TB

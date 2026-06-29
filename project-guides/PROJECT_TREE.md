@@ -553,7 +553,7 @@ Governance, rules, specifications, and architectural decisions for the entire pr
 |
 `-- memory/                            <- Team memory + institutional knowledge
     |-- MEMORY.md                      <- Index of all memory files
-    |-- active_contributors.md         <- 24 contributors, roles, team assignments
+    |-- active_contributors.md         <- 28 contributors, roles, team assignments
     |-- teams_and_members.md           <- All 10 teams with members
     |-- team_allocations.md            <- Current assignments + Sprint schedule
     |-- v3-stack-migration.md          <- v2.4->v3.0 migration summary

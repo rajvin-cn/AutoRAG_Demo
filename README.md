@@ -3,7 +3,7 @@
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Mentor**: Vikas Kumar | **Guide**: Sudhanshu Kumar, Euron Consulting
 **Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 29-Jun-2026 (IST)
-**Phase Status**: 🔵 **Phase D 79% DONE** (23/29) | **Phase E 41%** (7/17) | **Phase F 15%** (2/13) | Phases A ✅ B ✅ C ✅ 100% DONE | 84 tasks total | Updated: 26-Jun-2026
+**Phase Status**: 🔵 **Phase D 79% DONE** (23/29) | **Phase E 41%** (7/17) | **Phase F 15%** (2/13) | Phases A ✅ B ✅ C ✅ 100% DONE | 84 tasks total | Updated: 29-Jun-2026
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green?logo=fastapi)
@@ -148,7 +148,7 @@ User uploads documents
 
 ## 3. Team Responsibilities
 
-> 💡 **24 engineers · 10 teams.** Each team owns one slice of the system. Read your row, find your lead, know your job.
+> 💡 **28 engineers · 10 teams.** Each team owns one slice of the system. Read your row, find your lead, know your job.
 
 ### Who Leads What
 
@@ -158,7 +158,7 @@ User uploads documents
 | ⬛ **Team 1** | Ashish Singh | 3 | AWS cloud setup — network, containers, security, Redis queue | D-2 ✅, D-26 ✅, D-27 ✅, D-28 ✅, F-1, F-2, F-3, F-4, F-6, F-9, F-11 ✅, F-13 ✅ |
 | 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests | D-15 ✅, D-16 ✅, D-17 |
 | 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging + LLM cost tracking | C-9b, E-3, E-7, E-15 ✅, E-16, E-17 (Sprint 4) |
-| 🔵 **Team 4** | Vanishree / Rajnish Maurya | 2 | LangGraph flowchart that controls all 9 agents and saves their progress | D-7 ✅, D-8 ✅, D-9 ✅, E-1 ✅, E-2 ✅ |
+| 🔵 **Team 4** | Vanishree | 2 | LangGraph flowchart that controls all 9 agents and saves their progress | D-7 ✅, D-8 ✅, D-9 ✅, E-1 ✅, E-2 ✅ |
 | 🔵 **Team 5** | Vishal Prasad | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3, D-5, D-12 ✅, F-12 ⏸ |
 | 🔵 **Team 6** | Sohail Sheikh | 3 | Vector search tables + hybrid search pipeline (finds the right document chunks) | D-10 ✅, D-11 ✅, D-13 ✅, D-14, E-8 |
 | 🔵 **Team 7** | Santosh Kumar Biswal | 3 | PII detector & masker + document parser (PDF, Word, HTML) | D-5, D-6 |
@@ -358,7 +358,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 ├── 📁 .claude/                        ← AI ENGINEERING OPERATING SYSTEM
 │   │                                    (AI coding assistants read this before writing any code)
 │   ├── CLAUDE.md                      ← Master rules — 18 coding rules, forbidden patterns
-│   ├── PLAN.md                        ← 6-phase roadmap (A-F) + 24-engineer team assignments
+│   ├── PLAN.md                        ← 6-phase roadmap (A-F) + 28-engineer team assignments
 │   ├── TASK_TRACKER.md                ← Unified execution board — canonical status for all 28 team members (Phase, Task ID, Team, Status, Task naming format)
 │   ├── MEMORY.md                      ← Frozen contracts, lessons learned, anti-patterns
 │   ├── adr/                           ← Architecture Decision Records — WHY we chose each technology
@@ -1231,7 +1231,7 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 | File or Folder | What It Is | When You Should Read It |
 |---------------|-----------|------------------------|
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract — 18 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
-| [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap (Phase A–F), phase goals, 24-engineer team assignments | At the start of each phase |
+| [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap (Phase A–F), phase goals, 28-engineer team assignments | At the start of each phase |
 | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 28 team members. Shows Phase (A-F), Task ID (D-1, D-2), Team, Status, Blockers, Task naming convention | **Every day** — your task status, phase, and current blockers |
 | [project-guides/autorag-task-tracker.html](project-guides/autorag-task-tracker.html) | **Live visual task tracker** — all 84 tasks across phases A–F, sprint boards, team assignments, dependency flow | **Any time** — visual overview of all sprint progress |
 | [.claude/MEMORY.md](.claude/MEMORY.md) | Frozen technical contracts, lessons learned, anti-patterns to avoid | When something feels unclear |

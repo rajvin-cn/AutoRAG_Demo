@@ -5,6 +5,28 @@
 
 ---
 
+## [29-Jun-2026] -- Deep Audit: stale refs, contributor count, Team 4 lead
+
+### Fixes Applied
+
+| File | Fix |
+|------|-----|
+| `README.md` | Updated date stamp 26-Jun -> 29-Jun-2026 |
+| `README.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree only |
+| `.claude/PLAN.md` | Phase E: 6/17 35% -> 7/17 41% (E-8 merged 26-Jun); contributor count 24->28; changelog entry added |
+| `.claude/CLAUDE.md` | 24-engineer -> 28-engineer in PLAN.md description (x2) |
+| `.claude/README.md` | 24 contributors -> 28 contributors |
+| `.claude/specs/stack.md` | 24 contributors -> 28 contributors |
+| `.claude/specs/agents/05-evaluator.md` | Typo: primary ? KiMi -> primary -> KiMi |
+| `.claude/docs/engineering-workflow.md` | 24 engineers -> 28 engineers |
+| `project-guides/Git_Branching_Strategy...md` | 24 contributors -> 28 contributors |
+| `project-guides/ONBOARDING.md` | 24 engineers -> 28 engineers |
+| `project-guides/PROJECT_TREE.md` | 24 contributors -> 28 contributors |
+| `project-guides/README.md` | 24-engineer -> 28-engineer |
+| `project-guides/ROLLBACK_STRATEGY.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree |
+
+---
+
 ## [26-Jun-2026] — HTML tracker sync (commit bf5a508)
 
 ### Updates Applied to `project-guides/autorag-task-tracker.html`
@@ -22,6 +44,28 @@
 | Task badges | 11 badges: badge-pending/badge-atrisk → badge-done |
 | Summary table | D: 13/41% → 23/79%; E: 5/29% → 6/35% |
 | Audit log | Added 26-Jun-2026 column (3-column grid) with 24 items |
+
+---
+
+## [29-Jun-2026] -- Deep Audit: stale refs, contributor count, Team 4 lead
+
+### Fixes Applied
+
+| File | Fix |
+|------|-----|
+| `README.md` | Updated date stamp 26-Jun -> 29-Jun-2026 |
+| `README.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree only |
+| `.claude/PLAN.md` | Phase E: 6/17 35% -> 7/17 41% (E-8 merged 26-Jun); contributor count 24->28; changelog entry added |
+| `.claude/CLAUDE.md` | 24-engineer -> 28-engineer in PLAN.md description (x2) |
+| `.claude/README.md` | 24 contributors -> 28 contributors |
+| `.claude/specs/stack.md` | 24 contributors -> 28 contributors |
+| `.claude/specs/agents/05-evaluator.md` | Typo: primary ? KiMi -> primary -> KiMi |
+| `.claude/docs/engineering-workflow.md` | 24 engineers -> 28 engineers |
+| `project-guides/Git_Branching_Strategy...md` | 24 contributors -> 28 contributors |
+| `project-guides/ONBOARDING.md` | 24 engineers -> 28 engineers |
+| `project-guides/PROJECT_TREE.md` | 24 contributors -> 28 contributors |
+| `project-guides/README.md` | 24-engineer -> 28-engineer |
+| `project-guides/ROLLBACK_STRATEGY.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree |
 
 ---
 
@@ -43,6 +87,28 @@
 - `docker-compose.yml` — pgvector, Redis, Prometheus, Grafana all correct; Grafana password env-var controlled
 - `Makefile` — all targets correct (lint, test, typecheck, verify-contracts, sync-check, security)
 - `turbo.json` — already uses `"tasks"` key (fixed commit 58d5141)
+
+---
+
+## [29-Jun-2026] -- Deep Audit: stale refs, contributor count, Team 4 lead
+
+### Fixes Applied
+
+| File | Fix |
+|------|-----|
+| `README.md` | Updated date stamp 26-Jun -> 29-Jun-2026 |
+| `README.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree only |
+| `.claude/PLAN.md` | Phase E: 6/17 35% -> 7/17 41% (E-8 merged 26-Jun); contributor count 24->28; changelog entry added |
+| `.claude/CLAUDE.md` | 24-engineer -> 28-engineer in PLAN.md description (x2) |
+| `.claude/README.md` | 24 contributors -> 28 contributors |
+| `.claude/specs/stack.md` | 24 contributors -> 28 contributors |
+| `.claude/specs/agents/05-evaluator.md` | Typo: primary ? KiMi -> primary -> KiMi |
+| `.claude/docs/engineering-workflow.md` | 24 engineers -> 28 engineers |
+| `project-guides/Git_Branching_Strategy...md` | 24 contributors -> 28 contributors |
+| `project-guides/ONBOARDING.md` | 24 engineers -> 28 engineers |
+| `project-guides/PROJECT_TREE.md` | 24 contributors -> 28 contributors |
+| `project-guides/README.md` | 24-engineer -> 28-engineer |
+| `project-guides/ROLLBACK_STRATEGY.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree |
 
 ---
 
@@ -83,6 +149,28 @@
 
 ---
 
+## [29-Jun-2026] -- Deep Audit: stale refs, contributor count, Team 4 lead
+
+### Fixes Applied
+
+| File | Fix |
+|------|-----|
+| `README.md` | Updated date stamp 26-Jun -> 29-Jun-2026 |
+| `README.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree only |
+| `.claude/PLAN.md` | Phase E: 6/17 35% -> 7/17 41% (E-8 merged 26-Jun); contributor count 24->28; changelog entry added |
+| `.claude/CLAUDE.md` | 24-engineer -> 28-engineer in PLAN.md description (x2) |
+| `.claude/README.md` | 24 contributors -> 28 contributors |
+| `.claude/specs/stack.md` | 24 contributors -> 28 contributors |
+| `.claude/specs/agents/05-evaluator.md` | Typo: primary ? KiMi -> primary -> KiMi |
+| `.claude/docs/engineering-workflow.md` | 24 engineers -> 28 engineers |
+| `project-guides/Git_Branching_Strategy...md` | 24 contributors -> 28 contributors |
+| `project-guides/ONBOARDING.md` | 24 engineers -> 28 engineers |
+| `project-guides/PROJECT_TREE.md` | 24 contributors -> 28 contributors |
+| `project-guides/README.md` | 24-engineer -> 28-engineer |
+| `project-guides/ROLLBACK_STRATEGY.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree |
+
+---
+
 ## [26-Jun-2026] — project_docs/ Audit (commit 4617e3c)
 
 ### Fixes Applied
@@ -98,6 +186,28 @@
 - `2_BRD/AutoRAG_BRD_v3_0.md` — all tech references current
 - `4_Architecture/AutoRAG_Architecture_v3_0.md` — EURI gateway, PII masking, vectors all correct
 - `6_LLD/AutoRAG-LLD-v3_0.md` — DB schema, CostGuardrail, TokenGuardrail all correct
+
+---
+
+## [29-Jun-2026] -- Deep Audit: stale refs, contributor count, Team 4 lead
+
+### Fixes Applied
+
+| File | Fix |
+|------|-----|
+| `README.md` | Updated date stamp 26-Jun -> 29-Jun-2026 |
+| `README.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree only |
+| `.claude/PLAN.md` | Phase E: 6/17 35% -> 7/17 41% (E-8 merged 26-Jun); contributor count 24->28; changelog entry added |
+| `.claude/CLAUDE.md` | 24-engineer -> 28-engineer in PLAN.md description (x2) |
+| `.claude/README.md` | 24 contributors -> 28 contributors |
+| `.claude/specs/stack.md` | 24 contributors -> 28 contributors |
+| `.claude/specs/agents/05-evaluator.md` | Typo: primary ? KiMi -> primary -> KiMi |
+| `.claude/docs/engineering-workflow.md` | 24 engineers -> 28 engineers |
+| `project-guides/Git_Branching_Strategy...md` | 24 contributors -> 28 contributors |
+| `project-guides/ONBOARDING.md` | 24 engineers -> 28 engineers |
+| `project-guides/PROJECT_TREE.md` | 24 contributors -> 28 contributors |
+| `project-guides/README.md` | 24-engineer -> 28-engineer |
+| `project-guides/ROLLBACK_STRATEGY.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree |
 
 ---
 
@@ -125,6 +235,28 @@
 
 ---
 
+## [29-Jun-2026] -- Deep Audit: stale refs, contributor count, Team 4 lead
+
+### Fixes Applied
+
+| File | Fix |
+|------|-----|
+| `README.md` | Updated date stamp 26-Jun -> 29-Jun-2026 |
+| `README.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree only |
+| `.claude/PLAN.md` | Phase E: 6/17 35% -> 7/17 41% (E-8 merged 26-Jun); contributor count 24->28; changelog entry added |
+| `.claude/CLAUDE.md` | 24-engineer -> 28-engineer in PLAN.md description (x2) |
+| `.claude/README.md` | 24 contributors -> 28 contributors |
+| `.claude/specs/stack.md` | 24 contributors -> 28 contributors |
+| `.claude/specs/agents/05-evaluator.md` | Typo: primary ? KiMi -> primary -> KiMi |
+| `.claude/docs/engineering-workflow.md` | 24 engineers -> 28 engineers |
+| `project-guides/Git_Branching_Strategy...md` | 24 contributors -> 28 contributors |
+| `project-guides/ONBOARDING.md` | 24 engineers -> 28 engineers |
+| `project-guides/PROJECT_TREE.md` | 24 contributors -> 28 contributors |
+| `project-guides/README.md` | 24-engineer -> 28-engineer |
+| `project-guides/ROLLBACK_STRATEGY.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree |
+
+---
+
 ## [26-Jun-2026] — Full-Project Deep Audit Session (commits f21226c + 8ddb418)
 
 ### What Was Audited
@@ -149,6 +281,28 @@ Three parallel agents read 281 files across all project directories: `autorag-se
 - `security/.gitleaks.toml` patterns — needs security team sign-off
 - Grafana dashboard datasource UID — needs Team 6 to verify provisioned UID
 - UUID v7 for X-Trace-ID — architectural decision for Team 9
+
+---
+
+## [29-Jun-2026] -- Deep Audit: stale refs, contributor count, Team 4 lead
+
+### Fixes Applied
+
+| File | Fix |
+|------|-----|
+| `README.md` | Updated date stamp 26-Jun -> 29-Jun-2026 |
+| `README.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree only |
+| `.claude/PLAN.md` | Phase E: 6/17 35% -> 7/17 41% (E-8 merged 26-Jun); contributor count 24->28; changelog entry added |
+| `.claude/CLAUDE.md` | 24-engineer -> 28-engineer in PLAN.md description (x2) |
+| `.claude/README.md` | 24 contributors -> 28 contributors |
+| `.claude/specs/stack.md` | 24 contributors -> 28 contributors |
+| `.claude/specs/agents/05-evaluator.md` | Typo: primary ? KiMi -> primary -> KiMi |
+| `.claude/docs/engineering-workflow.md` | 24 engineers -> 28 engineers |
+| `project-guides/Git_Branching_Strategy...md` | 24 contributors -> 28 contributors |
+| `project-guides/ONBOARDING.md` | 24 engineers -> 28 engineers |
+| `project-guides/PROJECT_TREE.md` | 24 contributors -> 28 contributors |
+| `project-guides/README.md` | 24-engineer -> 28-engineer |
+| `project-guides/ROLLBACK_STRATEGY.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree |
 
 ---
 

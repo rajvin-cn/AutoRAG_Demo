@@ -75,7 +75,7 @@ git push origin development
 # git revert <D-17 sha> --no-edit
 ```
 
-### Team 4 — LangGraph Orchestration (Vanishree / Rajnish Maurya)
+### Team 4 — LangGraph Orchestration (Vanishree)
 
 **Files owned:** `autorag-server/app/core/workflow.py`, `autorag-server/app/core/state.py`, `autorag-server/app/graph/nodes/`
 
