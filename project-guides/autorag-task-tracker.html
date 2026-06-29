@@ -1148,7 +1148,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <div class="df-arr">→</div>
           <div class="df-box green"><span class="df-id">E-2</span><span class="df-lbl">Improver ✅</span></div>
           <span style="font-size:11px;color:#64748b;">+</span>
-          <div class="df-box purple"><span class="df-id">E-3</span><span class="df-lbl">MLflow Log</span></div>
+          <div class="df-box green"><span class="df-id">E-3</span><span class="df-lbl">MLflow Log ✅</span></div>
           <span style="font-size:10px;color:#64748b;font-style:italic;">(E-2 + E-3 both dep E-1)</span>
         </div>
 
@@ -1157,7 +1157,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <span style="font-size:10px;font-weight:700;color:#5b21b6;width:72px;flex-shrink:0;">Retrieval</span>
           <div class="df-box green"><span class="df-id">D-7</span><span class="df-lbl">LangGraph ✅</span></div>
           <div class="df-arr">→</div>
-          <div class="df-box purple"><span class="df-id">E-7</span><span class="df-lbl">Query Rewriter</span></div>
+          <div class="df-box green"><span class="df-id">E-7</span><span class="df-lbl">Query Rewriter ✅</span></div>
           <span style="font-size:11px;color:#64748b;">+</span>
           <div class="df-box green"><span class="df-id">E-8</span><span class="df-lbl">Compressor ✅</span></div>
           <span style="font-size:10px;color:#15803d;font-weight:700;">(E-8 + D-10 ✅)</span>
@@ -1187,22 +1187,119 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <span style="font-size:10px;font-weight:700;color:#5b21b6;width:72px;flex-shrink:0;">Auth</span>
           <div class="df-box green"><span class="df-id">D-1</span><span class="df-lbl">FastAPI ✅</span></div>
           <div class="df-arr">→</div>
-          <div class="df-box purple"><span class="df-id">E-9</span><span class="df-lbl">Auth UI</span></div>
+          <div class="df-box green"><span class="df-id">E-9</span><span class="df-lbl">Auth UI ✅</span></div>
           <span style="font-size:10px;color:#64748b;font-style:italic;">(standalone — deps D-1 only)</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <span style="font-size:10px;font-weight:700;color:#5b21b6;width:72px;flex-shrink:0;">UI Pages</span>
-          <div class="df-box purple"><span class="df-id">E-4</span><span class="df-lbl">Dashboard</span></div>
+          <div class="df-box green"><span class="df-id">E-4</span><span class="df-lbl">Dashboard ✅</span></div>
           <div class="df-arr">→</div>
-          <div class="df-box purple"><span class="df-id">E-10</span><span class="df-lbl">Retrieval UI</span></div>
+          <div class="df-box green"><span class="df-id">E-10</span><span class="df-lbl">Retrieval UI ✅</span></div>
           <span style="font-size:11px;color:#64748b;">+</span>
-          <div class="df-box purple"><span class="df-id">E-11</span><span class="df-lbl">Eval UI</span></div>
+          <div class="df-box green"><span class="df-id">E-11</span><span class="df-lbl">Eval UI ✅</span></div>
           <span style="font-size:11px;color:#64748b;">+</span>
-          <div class="df-box purple"><span class="df-id">E-12</span><span class="df-lbl">Deploy UI</span></div>
+          <div class="df-box green"><span class="df-id">E-12</span><span class="df-lbl">Deploy UI ✅</span></div>
           <span style="font-size:11px;color:#64748b;">+</span>
-          <div class="df-box purple"><span class="df-id">E-13</span><span class="df-lbl">Audit UI</span></div>
+          <div class="df-box green"><span class="df-id">E-13</span><span class="df-lbl">Audit UI ✅</span></div>
           <span style="font-size:11px;color:#64748b;">+</span>
-          <div class="df-box purple"><span class="df-id">E-14</span><span class="df-lbl">Settings</span></div>
+          <div class="df-box green"><span class="df-id">E-14</span><span class="df-lbl">Settings ✅</span></div>
+        </div>
+      </div>
+
+      <!-- ══ SPRINT 5 — Phase F Production Readiness ══ -->
+      <div class="df-section" style="border-left:4px solid #7c3aed;">
+        <div class="df-section-title"><span style="background:#ede9fe;color:#5b21b6;padding:2px 10px;border-radius:6px;font-size:11px;font-weight:700;margin-right:8px;">Sprint 5</span>Phase F — Production Readiness</div>
+
+        <!-- Observability chain -->
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <span style="font-size:10px;font-weight:700;color:#5b21b6;width:72px;flex-shrink:0;">Observability</span>
+          <div class="df-box green"><span class="df-id">D-1</span><span class="df-lbl">FastAPI ✅</span></div>
+          <div class="df-arr">→</div>
+          <div class="df-box green"><span class="df-id">F-3</span><span class="df-lbl">Prometheus ✅</span></div>
+          <div class="df-arr">→</div>
+          <div class="df-box green"><span class="df-id">F-9</span><span class="df-lbl">Grafana ✅</span></div>
+          <div class="df-arr">→</div>
+          <div class="df-box green"><span class="df-id">F-11</span><span class="df-lbl">Cost Metrics ✅</span></div>
+          <div class="df-arr">→</div>
+          <div class="df-box green"><span class="df-id">F-13</span><span class="df-lbl">Alert Rules ✅</span></div>
+        </div>
+
+        <!-- Infra chain -->
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <span style="font-size:10px;font-weight:700;color:#5b21b6;width:72px;flex-shrink:0;">Infra / CI</span>
+          <div class="df-box green"><span class="df-id">F-1</span><span class="df-lbl">ECS Fargate ✅</span></div>
+          <span style="font-size:11px;color:#64748b;">+</span>
+          <div class="df-box green"><span class="df-id">F-2</span><span class="df-lbl">ECR ✅</span></div>
+          <div class="df-arr">→</div>
+          <div class="df-box green"><span class="df-id">F-4</span><span class="df-lbl">CI/CD ✅</span></div>
+          <div class="df-arr">→</div>
+          <div class="df-box green"><span class="df-id">F-5</span><span class="df-lbl">Staging ✅</span></div>
+          <div class="df-arr">→</div>
+          <div class="df-box green"><span class="df-id">F-6</span><span class="df-lbl">Smoke ✅</span></div>
+          <div class="df-arr">→</div>
+          <div class="df-box green"><span class="df-id">F-7</span><span class="df-lbl">Prod Deploy ✅</span></div>
+          <div class="df-arr">→</div>
+          <div class="df-box green"><span class="df-id">F-8</span><span class="df-lbl">Rollback ✅</span></div>
+        </div>
+
+        <!-- Security + blocked DB migration -->
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:10px;font-weight:700;color:#5b21b6;width:72px;flex-shrink:0;">Security</span>
+          <div class="df-box" style="background:#fef3c7;border:2px solid #d97706;"><span class="df-id" style="color:#92400e;">F-10</span><span class="df-lbl" style="color:#92400e;">Sec Scan</span></div>
+          <span style="font-size:10px;color:#92400e;font-weight:700;background:#fef3c7;padding:2px 7px;border-radius:4px;">BACKLOG</span>
+          <span style="font-size:11px;color:#64748b;">|</span>
+          <div class="df-box green"><span class="df-id">D-2</span><span class="df-lbl">Alembic ✅</span></div>
+          <div class="df-arr">→</div>
+          <div class="df-box" style="background:#fee2e2;border:2px solid #dc2626;"><span class="df-id" style="color:#991b1b;">F-12</span><span class="df-lbl" style="color:#991b1b;">DB Migration</span></div>
+          <span style="font-size:10px;color:#991b1b;font-weight:700;background:#fee2e2;padding:2px 7px;border-radius:4px;">ARCH REVIEW</span>
+        </div>
+      </div>
+
+      <!-- ══ SPRINT 6 — Phase F Advanced Frontend Workspaces (Team 9) ══ -->
+      <div class="df-section" style="border-left:4px solid #f97316;">
+        <div class="df-section-title"><span style="background:#fff7ed;color:#c2410c;padding:2px 10px;border-radius:6px;font-size:11px;font-weight:700;margin-right:8px;">Sprint 6</span>Phase F — Advanced Frontend Workspaces (Team 9)</div>
+
+        <!-- Diagnose + Improve loop -->
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <span style="font-size:10px;font-weight:700;color:#c2410c;width:72px;flex-shrink:0;">Loop UI</span>
+          <div class="df-box green"><span class="df-id">E-1</span><span class="df-lbl">Diagnoser ✅</span></div>
+          <div class="df-arr">→</div>
+          <div class="df-box blue"><span class="df-id">F-14</span><span class="df-lbl">Diagnoser UI</span></div>
+          <div class="df-arr">→</div>
+          <div class="df-box green"><span class="df-id">E-2</span><span class="df-lbl">Improver ✅</span></div>
+          <div class="df-arr">→</div>
+          <div class="df-box blue"><span class="df-id">F-15</span><span class="df-lbl">Improver UI</span></div>
+          <span style="font-size:10px;color:#64748b;font-style:italic;">(F-15 deps F-14)</span>
+        </div>
+
+        <!-- Experiments + Documents + Knowledge -->
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <span style="font-size:10px;font-weight:700;color:#c2410c;width:72px;flex-shrink:0;">Data Mgmt</span>
+          <div class="df-box green"><span class="df-id">E-3</span><span class="df-lbl">MLflow ✅</span></div>
+          <div class="df-arr">→</div>
+          <div class="df-box blue"><span class="df-id">F-16</span><span class="df-lbl">Experiments</span></div>
+          <span style="font-size:11px;color:#64748b;">|</span>
+          <div class="df-box green"><span class="df-id">D-5</span><span class="df-lbl">Ingestion ✅</span></div>
+          <div class="df-arr">→</div>
+          <div class="df-box blue"><span class="df-id">F-17</span><span class="df-lbl">Docs UI</span></div>
+          <div class="df-arr">→</div>
+          <div class="df-box blue"><span class="df-id">F-18</span><span class="df-lbl">Knowledge UI</span></div>
+          <span style="font-size:10px;color:#64748b;font-style:italic;">(F-18 deps F-17)</span>
+        </div>
+
+        <!-- Health + Version History + Observer (blocked) -->
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:10px;font-weight:700;color:#c2410c;width:72px;flex-shrink:0;">Ops / Gov</span>
+          <div class="df-box green"><span class="df-id">F-9</span><span class="df-lbl">Grafana ✅</span></div>
+          <div class="df-arr">→</div>
+          <div class="df-box blue"><span class="df-id">F-19</span><span class="df-lbl">Health UI</span></div>
+          <span style="font-size:11px;color:#64748b;">|</span>
+          <div class="df-box green"><span class="df-id">D-2</span><span class="df-lbl">Alembic ✅</span></div>
+          <div class="df-arr">→</div>
+          <div class="df-box blue"><span class="df-id">F-20</span><span class="df-lbl">Version History</span></div>
+          <span style="font-size:11px;color:#64748b;">|</span>
+          <div class="df-box" style="background:#fee2e2;border:2px solid #dc2626;"><span class="df-id" style="color:#991b1b;">F-21</span><span class="df-lbl" style="color:#991b1b;">Observer UI</span></div>
+          <span style="font-size:10px;color:#991b1b;font-weight:700;background:#fee2e2;padding:2px 7px;border-radius:4px;">BLOCKED — Ch 27 missing</span>
         </div>
       </div>
 
