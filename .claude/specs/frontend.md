@@ -4,6 +4,11 @@
 
 ---
 
+> **Screen Engineering Reference:** Before building any frontend page, read the corresponding chapter in the [Frontend Engineering Handbook v2.0](../../project-guides/Frontend-Engineering-Handbook-v2.0.md).
+> Ch 22 = Retrieval Explorer | Ch 23 = Evaluation Dashboard | Ch 24 = Deployment Center | Ch 25 = Audit Logs | Ch 26 = Settings
+
+---
+
 # AutoRAG Development Notes
 
 **Project Leads**: Mahesh Kumar, Bhavesh Patel

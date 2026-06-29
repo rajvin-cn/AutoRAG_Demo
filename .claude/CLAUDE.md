@@ -193,6 +193,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | Third-Party Integrations         | [specs/integrations.md](specs/integrations.md)             |
 | Deployment & Operations          | [specs/deployment.md](specs/deployment.md)                 |
 | Frontend App                     | [specs/frontend.md](specs/frontend.md)                                 |
+| **Frontend Engineering Handbook** | [project-guides/Frontend-Engineering-Handbook-v2.0.md](../project-guides/Frontend-Engineering-Handbook-v2.0.md) — 36-chapter screen specs (Ch 22–26 = Retrieve/Eval/Deploy/Audit/Settings) |
 | **Agent Interface Contracts**    | [specs/agents/](specs/agents/) — one file per agent        |
 
 ### Development Workflow Prompts
@@ -212,6 +213,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 ├── project-guides/         ← ALL GUIDANCE DOCUMENTS
 │   ├── ONBOARDING.md       ← new joiner start here (reading order + Day 1 setup)
 │   ├── PROJECT_TREE.md     ← every folder and file explained
+│   ├── Frontend-Engineering-Handbook-v2.0.md ← 36-chapter UI/UX + screen specs (read before building any frontend page)
 │   └── Git_Branching_Strategy_and_Team_Workflow_Guide.md ← git workflow, branching, PR process
 ├── Makefile                ← make lint / test / format / setup / sync-check
 ├── docker-compose.yml      ← local dev: PostgreSQL (local mirror) + Redis
