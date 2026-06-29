@@ -135,6 +135,9 @@ check-kits:
 #
 # Requires: claude CLI installed and authenticated (claude --version to verify)
 #   Install: https://claude.ai/code
+# Note: audit-semantic uses --dangerously-skip-permissions so Claude can edit
+#   files without pausing for approval. Safe for trusted local dev environments.
+#   Never use in CI pipelines or shared/untrusted machines.
 #
 # Usage:
 #   make post-merge           # both steps in sequence
@@ -152,7 +155,7 @@ audit-semantic:
 	  echo "❌ claude CLI not found. Install from https://claude.ai/code then re-run."; \
 	  exit 1; \
 	fi
-	claude -p "Deep audit the entire project -- every file, every subfolder. Fix stale refs, wrong versions, wrong LLM names, wrong task IDs, broken markdown links, outdated paths. Push to development when done."
+	claude --dangerously-skip-permissions -p "Deep audit the entire project -- every file, every subfolder. Fix stale refs, wrong versions, wrong LLM names, wrong task IDs, broken markdown links, outdated paths. Push to development when done."
 	@echo "✅ Step 2 complete"
 
 post-merge: audit-mechanical audit-semantic
