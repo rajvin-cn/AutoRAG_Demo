@@ -1394,8 +1394,8 @@ make lint       # Run again — fewer errors now
 **Phase Structure (v3.0):**
 - **Phase A-B-C:** ✅ Complete (Architecture + Governance + Platform Setup)
 - **Phase D:** 🔵 **ACTIVE — Sprint 1 live** (09-Jun-2026)
-- **Phase E:** 🔵 Active — E-1 ✅ E-2 ✅ E-4 ✅ E-5 ✅ E-6 ✅ E-8 ✅ E-9 ✅ E-15 ✅ E-16 ✅ E-17 ✅ DONE (10/17 = 59%)
-- **Phase F:** 🔵 Partially Started — F-11 ✅ F-13 ✅ DONE (Rule 86 metrics + alerts); F-12 ⏸ pending Arch Review
+- **Phase E:** ✅ **Complete — 17/17 done (100%)**
+- **Phase F:** 🔵 **ACTIVE — 85% done (11/13)**; F-10 BACKLOG, F-12 ⏸ Arch Review
 
 **See [TASK_TRACKER.md](.claude/TASK_TRACKER.md) for your task ID, phase, team, and status.**
 
