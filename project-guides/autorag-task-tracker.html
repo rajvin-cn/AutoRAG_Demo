@@ -473,10 +473,10 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   <!-- ── HERO KPIs ── -->
   <div class="section-title" style="margin-top:4px">📊 Executive Summary</div>
   <div class="kpi-grid">
-    <div class="kpi-card blue phase-active">
+    <div class="kpi-card green phase-active">
       <div class="kpi-label">Current Phase</div>
-      <div class="kpi-value blue" style="font-size:18px;letter-spacing:0;">Phase D</div>
-      <div class="kpi-sub">28/29 tasks ✅ DONE · D-3 remaining</div>
+      <div class="kpi-value green" style="font-size:18px;letter-spacing:0;">Phase F</div>
+      <div class="kpi-sub">11/13 tasks ✅ DONE · F-10 Backlog, F-12 Arch Review</div>
     </div>
     <div class="kpi-card slate">
       <div class="kpi-label">Total Tasks</div>
@@ -485,13 +485,13 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     </div>
     <div class="kpi-card green">
       <div class="kpi-label">Completed</div>
-      <div class="kpi-value green">46</div>
-      <div class="kpi-sub">55% of total</div>
+      <div class="kpi-value green">82</div>
+      <div class="kpi-sub">98% of total</div>
     </div>
     <div class="kpi-card blue">
       <div class="kpi-label">In Progress</div>
       <div class="kpi-value blue">0</div>
-      <div class="kpi-sub">D-3 next</div>
+      <div class="kpi-sub">F-12 Arch Review</div>
     </div>
     <div class="kpi-card green">
       <div class="kpi-label">Blockers</div>
@@ -541,26 +541,26 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         </div>
         <div class="pt-row">
           <div class="pt-label">Phase D</div>
-          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="79"></div></div>
-          <div class="pt-pct progress">97%</div>
-          <div class="pt-badge progress">ACTIVE</div>
+          <div class="pt-track"><div class="pt-fill pt-fill-done" data-pct="100"></div></div>
+          <div class="pt-pct done">100%</div>
+          <div class="pt-badge done">DONE</div>
         </div>
         <div class="pt-row">
           <div class="pt-label">Phase E</div>
-          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="41"></div></div>
-          <div class="pt-pct progress">100%</div>
-          <div class="pt-badge progress">STARTED</div>
+          <div class="pt-track"><div class="pt-fill pt-fill-done" data-pct="100"></div></div>
+          <div class="pt-pct done">100%</div>
+          <div class="pt-badge done">DONE</div>
         </div>
         <div class="pt-row">
           <div class="pt-label">Phase F</div>
-          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="15"></div></div>
+          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="85"></div></div>
           <div class="pt-pct progress">85%</div>
-          <div class="pt-badge progress">STARTED</div>
+          <div class="pt-badge progress">ACTIVE</div>
         </div>
       </div>
       <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
         <span style="font-size:12px;color:var(--text3)">Overall completion</span>
-        <span style="font-size:20px;font-weight:800;color:var(--blue)">55%</span>
+        <span style="font-size:20px;font-weight:800;color:var(--green)">98%</span>
       </div>
     </div>
 
@@ -859,16 +859,16 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
 
         <!-- Phase D — Sprint 3 -->
         <tr>
-          <td class="spt-sprint">⚙️ Sprint 3<br/><span style="font-size:10px;color:#64748b;font-weight:500;">Queued</span></td>
+          <td class="spt-sprint">⚙️ Sprint 3<br/><span style="font-size:10px;color:#16a34a;font-weight:500;">DONE</span></td>
           <td class="spt-desc">Hybrid search + Cohere reranking + Unified Score + RAGAS + adversarial suite + deploy gate</td>
-          <td><span class="badge badge-progress">ACTIVE</span></td>
+          <td><span class="badge badge-done">DONE</span></td>
           <td><div class="spt-tasks">
             <span class="sprint-task-id s0-id">D-13✅</span>
-            <span class="sprint-task-id s1-id">D-14</span>
+            <span class="sprint-task-id s0-id">D-14✅</span>
             <span class="sprint-task-id s0-id">D-15✅</span>
             <span class="sprint-task-id s0-id">D-16✅</span>
-            <span class="sprint-task-id s1-id">D-17</span>
-            <span class="sprint-task-id s1-id">D-18</span>
+            <span class="sprint-task-id s0-id">D-17✅</span>
+            <span class="sprint-task-id s0-id">D-18✅</span>
           </div></td>
         </tr>
 
@@ -878,20 +878,20 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
             <div class="spt-phase-pill" style="background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;">Phase E</div>
             <div style="font-size:10px;color:#7c3aed;font-weight:600;margin-top:6px;">Active</div>
           </td>
-          <td class="spt-sprint">🔗 Sprint 4<br/><span style="font-size:10px;color:#7c3aed;font-weight:700;">▶ NOW</span></td>
+          <td class="spt-sprint">🔗 Sprint 4<br/><span style="font-size:10px;color:#16a34a;font-weight:700;">✅ DONE</span></td>
           <td class="spt-desc">Agents (Diagnoser, Improver, MLflow, Query Rewriter, Compressor) + Next.js Dashboard + Auth UI + 6 additional UI pages (E-9→E-14)</td>
-          <td><span class="badge badge-progress">ACTIVE</span></td>
+          <td><span class="badge badge-done">DONE</span></td>
           <td><div class="spt-tasks">
             <span class="sprint-task-id s0-id">E-1✅</span>
             <span class="sprint-task-id s0-id">E-2✅</span>
-            <span class="sprint-task-id s4-id">E-3</span>
+            <span class="sprint-task-id s0-id">E-3✅</span>
             <span class="sprint-task-id s0-id">E-4✅</span>
             <span class="sprint-task-id s0-id">E-5✅</span>
             <span class="sprint-task-id s0-id">E-6✅</span>
-            <span class="sprint-task-id s4-id">E-7</span>
+            <span class="sprint-task-id s0-id">E-7✅</span>
             <span class="sprint-task-id s0-id">E-8✅</span>
-            <span class="sprint-task-id s4-id">E-9</span>
-            <span class="sprint-task-id s4-id">→E-14</span>
+            <span class="sprint-task-id s0-id">E-9✅</span>
+            <span class="sprint-task-id s0-id">E-10–E-14✅</span>
           </div></td>
         </tr>
 
@@ -1283,14 +1283,14 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="phase-header phase-header-active" onclick="tog('pd')">
       <div class="phase-pill pill-amber">D</div>
       <div class="phase-title"><h3>Phase D — Core Implementation (29 Tasks)</h3><p>FastAPI, database, LangGraph, vector DB, retrieval, evaluation + audit fixes</p></div>
-      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">23 / 29</span><span class="phase-toggle">▼</span></div>
+      <div class="phase-meta"><span class="badge badge-done">DONE</span><span style="font-size:11px;color:#334155;font-weight:600">29 / 29</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
-      <div class="phase-note"><strong>✅ Gate 5/5 Clear — Phase C COMPLETE:</strong> C-8 + C-9a + C-9b + D-2 + C-Final ALL DONE. Phase D ACTIVE.</div>
+      <div class="phase-note"><strong>✅ Gate 5/5 Clear — Phase C COMPLETE:</strong> C-8 + C-9a + C-9b + D-2 + C-Final ALL DONE. Phase D COMPLETE (29-Jun-2026).</div>
       <table class="task-table"><thead><tr><th>ID</th><th>Description</th><th>Branch</th><th>Lead</th><th>Team</th><th>Depends On</th><th>Status</th></tr></thead><tbody>
         <tr><td class="t-id">D-1</td><td class="t-name">FastAPI shell, health check, OpenAPI</td><td class="t-branch">feature/D-1-fastapi-shell</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-2</td><td class="t-name">Alembic migrations bootstrap</td><td class="t-branch">feature/D-2-alembic-bootstrap</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td class="t-id">D-3</td><td class="t-name">Core SQL tables (pipelines, runs, evals, deploys)</td><td class="t-branch">feature/D-3-backend-core-schema</td><td class="t-lead">Vishal Prasad</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">D-3</td><td class="t-name">Core SQL tables (pipelines, runs, evals, deploys)</td><td class="t-branch">feature/D-3-backend-core-schema</td><td class="t-lead">Vishal Prasad</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-4</td><td class="t-name">✅ audit_log table (INSERT ONLY)</td><td class="t-branch">feature/D-4-immutable-audit-log</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-5</td><td class="t-name">Document parser + Supabase Storage</td><td class="t-branch">feature/D-5-ingest-document-parser</td><td class="t-lead">Vishal Prasad + Santosh Kumar Biswal</td><td class="t-team">Team 5 + 7</td><td><div class="deps"><span class="dep-tag">D-3</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-6</td><td class="t-name">Custom PII Detection &amp; Masking</td><td class="t-branch">feature/D-6-ingest-pii-masking</td><td class="t-lead">Santosh Kumar Biswal</td><td class="t-team">Team 7</td><td><div class="deps"><span class="dep-tag">D-5</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
@@ -1301,11 +1301,11 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td class="t-id">D-11</td><td class="t-name">Chunking adapters (Semantic, Hierarchical, Late)</td><td class="t-branch">feature/D-11-chunking-adapters</td><td class="t-lead">Sohail Sheikh + Gopinadh Bapatla</td><td class="t-team">Team 6 + 8</td><td><div class="deps"><span class="dep-tag">D-10</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-12</td><td class="t-name">Gemini Embedding 2 batch</td><td class="t-branch">feature/D-12-gemini-embeddings</td><td class="t-lead">Vishal Prasad</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-10</span><span class="dep-tag">D-6</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-13</td><td class="t-name">Dense + BM25 hybrid search</td><td class="t-branch">feature/D-13-hybrid-search</td><td class="t-lead">Sohail Sheikh</td><td class="t-team">Team 6</td><td><div class="deps"><span class="dep-tag">D-10</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td class="t-id">D-14</td><td class="t-name">Cohere Rerank (fallback: BGE)</td><td class="t-branch">feature/D-14-cohere-rerank</td><td class="t-lead">Gopinadh Bapatla</td><td class="t-team">Team 8</td><td><div class="deps"><span class="dep-tag">D-10</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">D-14</td><td class="t-name">Cohere Rerank (fallback: BGE)</td><td class="t-branch">feature/D-14-cohere-rerank</td><td class="t-lead">Gopinadh Bapatla</td><td class="t-team">Team 8</td><td><div class="deps"><span class="dep-tag">D-10</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-15</td><td class="t-name">Unified Score formula (0.25R + 0.35Q + 0.25F − 0.10L − 0.05C)</td><td class="t-branch">feature/D-15-unified-score</td><td class="t-lead">Mrityunjay</td><td class="t-team">Team 2</td><td><div class="deps"><span class="dep-tag">D-1 → D-14</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-16</td><td class="t-name">RAGAS metrics (Faithfulness, Precision, Recall, MRR, nDCG, Recall@5, Recall@10, Search Latency)</td><td class="t-branch">feature/D-16-ragas-metrics</td><td class="t-lead">Mrityunjay</td><td class="t-team">Team 2</td><td><div class="deps"><span class="dep-tag">D-1 → D-14</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td class="t-id">D-17</td><td class="t-name">Adversarial Q&amp;A suite (10 unanswerable questions)</td><td class="t-branch">feature/D-17-adversarial-tests</td><td class="t-lead">Mrityunjay</td><td class="t-team">Team 2</td><td><div class="deps"><span class="dep-tag">D-15</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">D-18</td><td class="t-name">Deploy eligibility gate (Unified Score ≥ 0.85)</td><td class="t-branch">feature/D-18-deploy-gate</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-15</span><span class="dep-tag">D-16</span><span class="dep-tag">D-17</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">D-17</td><td class="t-name">Adversarial Q&amp;A suite (10 unanswerable questions)</td><td class="t-branch">feature/D-17-adversarial-tests</td><td class="t-lead">Mrityunjay</td><td class="t-team">Team 2</td><td><div class="deps"><span class="dep-tag">D-15</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">D-18</td><td class="t-name">Deploy eligibility gate (Unified Score ≥ 0.85)</td><td class="t-branch">feature/D-18-deploy-gate</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-15</span><span class="dep-tag">D-16</span><span class="dep-tag">D-17</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-19</td><td class="t-name">✅ Fix audit_log CheckConstraint — add cost_limit_exceeded event type (Rule 86)</td><td class="t-branch">feature/D-19-audit-log-fix-cost-limit-event</td><td class="t-lead">Vishal Prasad</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-4</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-20</td><td class="t-name">✅ Remove hardcoded secrets from config.py — JWT default, DB URL creds, Docker creds</td><td class="t-branch">feature/D-20-config-remove-hardcoded-secrets</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-21</td><td class="t-name">✅ Fix wrong /settings docstrings in pipelines, experiments, audit-log page files</td><td class="t-branch">feature/D-21-frontend-fix-page-docstrings</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">E-4</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
@@ -1326,28 +1326,28 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="phase-header" onclick="tog('pe')">
       <div class="phase-pill pill-amber">E</div>
       <div class="phase-title"><h3>Phase E — Integration &amp; Testing</h3><p>Diagnoser, Improver, MLflow, Dashboard, Configurator</p></div>
-      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">7 / 17</span><span class="phase-toggle">▼</span></div>
+      <div class="phase-meta"><span class="badge badge-done">DONE</span><span style="font-size:11px;color:#334155;font-weight:600">17 / 17</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
       <div class="phase-note">Starts after D-3 + D-7 stable. Dashboard (E-4–E-6) starts after D-15 + D-7.</div>
       <table class="task-table"><thead><tr><th>ID</th><th>Description</th><th>Branch</th><th>Lead</th><th>Team</th><th>Depends On</th><th>Status</th></tr></thead><tbody>
         <tr><td class="t-id">E-1</td><td class="t-name">Diagnoser agent (5-type failure classification: F-01 to F-05)</td><td class="t-branch">feature/E-1-diagnoser-agent</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">E-2</td><td class="t-name">Improver agent (variant hyperparameter generation)</td><td class="t-branch">feature/E-2-improver-agent</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4 + 3</td><td><div class="deps"><span class="dep-tag">D-7</span><span class="dep-tag">E-1</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td class="t-id">E-3</td><td class="t-name">MLflow experiment logging</td><td class="t-branch">feature/E-3-mlflow-telemetry</td><td class="t-lead">Vansh</td><td class="t-team">Team 3</td><td><div class="deps"><span class="dep-tag">E-1</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">E-4</td><td class="t-name">✅ Next.js 16 Dashboard shell</td><td class="t-branch">feature/E-4-nextjs-dashboard</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">D-1</span><span class="dep-tag">D-15</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">E-3</td><td class="t-name">MLflow experiment logging</td><td class="t-branch">feature/E-3-mlflow-telemetry</td><td class="t-lead">Vansh</td><td class="t-team">Team 3</td><td><div class="deps"><span class="dep-tag">E-1</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">E-4</td><td class="t-name">✅ Next.js 15 Dashboard shell</td><td class="t-branch">feature/E-4-nextjs-dashboard</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">D-1</span><span class="dep-tag">D-15</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">E-5</td><td class="t-name">Configurator wizard (6-step UI)</td><td class="t-branch">feature/E-5-configurator-wizard</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">E-6</td><td class="t-name">Real-time agent progress charts</td><td class="t-branch">feature/E-6-realtime-charts</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td class="t-id">E-7</td><td class="t-name">Query Rewriter agent (LLM-based query reformulation)</td><td class="t-branch">feature/E-7-query-rewriter-agent</td><td class="t-lead">Vansh</td><td class="t-team">Team 3</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">E-7</td><td class="t-name">Query Rewriter agent (LLM-based query reformulation)</td><td class="t-branch">feature/E-7-query-rewriter-agent</td><td class="t-lead">Vansh</td><td class="t-team">Team 3</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">E-8</td><td class="t-name">Context Compressor agent (token-budget context reduction)</td><td class="t-branch">feature/E-8-compressor-agent</td><td class="t-lead">Sohail Sheikh</td><td class="t-team">Team 6</td><td><div class="deps"><span class="dep-tag">D-7</span><span class="dep-tag">D-10</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">E-15</td><td class="t-name">LLM Service wrapper — LLMResponse dataclass, cost calc from model_pricing.yaml, Gemini→KiMi→Gemini failover chain</td><td class="t-branch">feature/E-15-llm-service-cost-tracking</td><td class="t-lead">Vansh</td><td class="t-team">Team 3</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td class="t-id">E-16</td><td class="t-name">CostGuardrail service — env-var budgets (MAX_QUERY_COST_USD etc.), audit_log INSERT on breach</td><td class="t-branch">feature/E-16-cost-guardrail</td><td class="t-lead">Vansh</td><td class="t-team">Team 3</td><td><div class="deps"><span class="dep-tag">E-15</span><span class="dep-tag">D-19</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">E-17</td><td class="t-name">TokenGuardrail service — token_budgets.yaml limits, pre-LLM-call enforcement, prevents token explosions</td><td class="t-branch">feature/E-17-token-guardrail</td><td class="t-lead">Vansh</td><td class="t-team">Team 3</td><td><div class="deps"><span class="dep-tag">E-15</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">E-9</td><td class="t-name">Authentication UI (Login / Signup / Forgot Password — email/password only)</td><td class="t-branch">feature/E-9-auth-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">E-10</td><td class="t-name">Retrieval page UI (query → rewrite → chunks + scores)</td><td class="t-branch">feature/E-10-retrieval-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-13</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">E-11</td><td class="t-name">Evaluation page UI (Unified Score gauge + RAGAS + hallucination)</td><td class="t-branch">feature/E-11-evaluation-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-15</span><span class="dep-tag">D-16</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">E-12</td><td class="t-name">Deployment page UI (Blue/Green traffic split + Promote/Rollback)</td><td class="t-branch">feature/E-12-deployment-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-18</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">E-13</td><td class="t-name">Audit Logs UI (table + filters + CSV export + pagination)</td><td class="t-branch">feature/E-13-audit-logs-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-4</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">E-14</td><td class="t-name">Settings UI (Profile / Org / Theme / Notifications / API Keys / Members)</td><td class="t-branch">feature/E-14-settings-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">E-16</td><td class="t-name">CostGuardrail service — env-var budgets (MAX_QUERY_COST_USD etc.), audit_log INSERT on breach</td><td class="t-branch">feature/E-16-cost-guardrail</td><td class="t-lead">Vansh</td><td class="t-team">Team 3</td><td><div class="deps"><span class="dep-tag">E-15</span><span class="dep-tag">D-19</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">E-17</td><td class="t-name">TokenGuardrail service — token_budgets.yaml limits, pre-LLM-call enforcement, prevents token explosions</td><td class="t-branch">feature/E-17-token-guardrail</td><td class="t-lead">Vansh</td><td class="t-team">Team 3</td><td><div class="deps"><span class="dep-tag">E-15</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">E-9</td><td class="t-name">Authentication UI (Login / Signup / Forgot Password — email/password only)</td><td class="t-branch">feature/E-9-auth-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">E-10</td><td class="t-name">Retrieval page UI (query → rewrite → chunks + scores)</td><td class="t-branch">feature/E-10-retrieval-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-13</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">E-11</td><td class="t-name">Evaluation page UI (Unified Score gauge + RAGAS + hallucination)</td><td class="t-branch">feature/E-11-evaluation-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-15</span><span class="dep-tag">D-16</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">E-12</td><td class="t-name">Deployment page UI (Blue/Green traffic split + Promote/Rollback)</td><td class="t-branch">feature/E-12-deployment-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-18</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">E-13</td><td class="t-name">Audit Logs UI (table + filters + CSV export + pagination)</td><td class="t-branch">feature/E-13-audit-logs-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-4</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">E-14</td><td class="t-name">Settings UI (Profile / Org / Theme / Notifications / API Keys / Members)</td><td class="t-branch">feature/E-14-settings-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
       </tbody></table>
     </div>
   </div>
@@ -1357,7 +1357,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="phase-header" onclick="tog('pf')">
       <div class="phase-pill pill-amber">F</div>
       <div class="phase-title"><h3>Phase F — Production Readiness &amp; Launch</h3><p>Blue-green deployment, hardening, production GA — F-10 (VS Code Extension) in backlog</p></div>
-      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">2 / 13</span><span class="phase-toggle">▼</span></div>
+      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">11 / 13</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
       <div class="phase-note"><strong>F-1→F-9 scoped. F-10 (VS Code Extension) is backlog.</strong> Starts after Phase E Unified Score gate clears (D-18 ≥ 0.85). Depends on: E-1 → E-6.</div>
@@ -1635,7 +1635,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <div>✓ Footer nav + live timestamp + bottom scroll arrow</div>
         <div>✓ Audit Log added to nav bar</div>
         <div>✓ E-15 → DONE (llm_service.py implemented, LLMResponse + failover + cost)</div>
-        <div>✓ E-4 → DONE (PR #7 merged; Next.js 16 dashboard shell, 39/39 tests green)</div>
+        <div>✓ E-4 → DONE (PR #7 merged; Next.js 15 dashboard shell, 39/39 tests green)</div>
         <div>✓ CI stabilized: pip-audit path fix, npm ci, uv+npm caching, legacy .eslintrc.json removed</div>
         <div>✓ F-11 → DONE (metrics.py: autorag_cost_per_query_usd Gauge added, 11/11 metrics)</div>
         <div>✓ F-12 → PENDING (migration stub written — awaiting Architecture Review to apply)</div>
@@ -1658,6 +1658,23 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <div>⏸ F-12: agent_metrics migration (0006_add_agent_metrics.py) — stub ready, DO NOT apply until arch-review sign-off</div>
         <div>⏸ Team 5 Storage bucket strategy (autorag-{org_id} vs documents/)</div>
         <div>⏸ F-5 Security Hardening owner (Team 8 / Gopinadh Bapatla)</div>
+      </div>
+    </div>
+
+    <!-- Column 4: Fixed 29-Jun-2026 Phase D completion + handbook -->
+    <div>
+      <div style="font-size:11px;font-weight:700;color:#34d399;letter-spacing:0.5px;margin-bottom:8px;border-bottom:1px solid #334155;padding-bottom:4px;">✅ FIXED — 29-Jun-2026 (Phase D COMPLETE + Handbook)</div>
+      <div style="line-height:2;color:#a7f3d0;">
+        <div>✓ D-3 → DONE (Core SQL tables — pipelines, runs, evals, deploys)</div>
+        <div>✓ Phase D: 29/29 (100%) — ALL 29 D-tasks ✅ COMPLETE</div>
+        <div>✓ Phase E: 17/17 (100%) — ALL E-tasks ✅ COMPLETE (E-10–E-14 frontend pages)</div>
+        <div>✓ Phase F: 11/13 (85%) — F-10 BACKLOG, F-12 PENDING Arch Review</div>
+        <div>✓ Frontend Engineering Handbook v2.0 published (20,589 lines, 36 chapters)</div>
+        <div>✓ Handbook wired into CLAUDE.md Section 6 (mandatory agent step)</div>
+        <div>✓ 5 broken links fixed (AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md deleted)</div>
+        <div>✓ README.md Phase D 97% → 100%; Next.js 16 → 15 in docker-compose</div>
+        <div>✓ KPI: Completed 46 → 82; Phase D bar 97% → 100%; Current Phase → F</div>
+        <div>✓ Sprints 3 + 4: ACTIVE → DONE; D-14/D-17/D-18/E-3/E-7/E-9-E-14 ticked</div>
       </div>
     </div>
 
