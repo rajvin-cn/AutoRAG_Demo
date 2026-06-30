@@ -27,6 +27,8 @@ git push origin development
 
 | Date | Task | PR | Team | Merge Commit | Rollback Command |
 |------|------|----|------|-------------|-----------------|
+| 30-Jun-2026 | feat(scripts): add Pass 8 -- CHANGELOG/ROLLBACK auto-sync + fix Pass 1 cross-row regex bug | -- | Mahesh | `a8b00cd` | `git revert a8b00cd --no-edit` |
+| 30-Jun-2026 | docs: full 70-commit backfill into CHANGELOG.md + ROLLBACK_STRATEGY.md | -- | Mahesh | `5e6af7e` | `git revert 5e6af7e --no-edit` |
 | 30-Jun-2026 | docs(readme): sync phase/task stats | -- | Mahesh | `69f2a9d` | `git revert 69f2a9d --no-edit` |
 | 30-Jun-2026 | refactor(rules): Rule 25 -> Handbook Ch 10-14 | -- | Mahesh | `bfaa467` | `git revert bfaa467 --no-edit` |
 | 30-Jun-2026 | docs: standardize status label to PENDING | -- | Mahesh | `b32d4a3` | `git revert b32d4a3 --no-edit` |

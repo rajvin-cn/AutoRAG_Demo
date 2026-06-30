@@ -5,6 +5,19 @@
 
 ---
 
+## [30-Jun-2026] -- Close the Changelog/Rollback Automation Gap (Pass 8)
+
+2 commits, `5e6af7e`..`a8b00cd`. Direct follow-up to the entry below: user asked why CHANGELOG.md and ROLLBACK_STRATEGY.md hadn't been updated after every merge. Root cause was structural -- `scripts/post_pr_update.py`'s 7 passes kept task status in sync everywhere except these two files, because nothing was ever built to write to them.
+
+| Commit | Summary |
+|--------|---------|
+| `5e6af7e` | docs: full 70-commit backfill into CHANGELOG.md and ROLLBACK_STRATEGY.md -- also deduplicated 12 repeated entries in CHANGELOG.md (a prior script bug had triplicated/sextupled two 29-Jun-2026 entries) |
+| `a8b00cd` | **feat(scripts): add Pass 8** -- auto-appends a CHANGELOG.md entry + ROLLBACK_STRATEGY.md row for every task Pass 1 marks DONE, closing the gap permanently. Also found and fixed a real pre-existing bug while testing: Pass 1's row-matching regex (`[^\|]*`) didn't exclude newlines and could span multiple table rows, silently marking the wrong task DONE -- fixed to `[^\|\n]*` in all 3 occurrences. Also fixed a duplicate-report-print bug in `main()`. |
+
+**Verification:** tested `--dry-run --pass 8` against an already-DONE task (correctly skipped, no false match) and a genuinely-PENDING task (correctly fired and produced a valid CHANGELOG entry + rollback row preview). Full no-args dry run confirmed report prints exactly once and zero unintended writes.
+
+---
+
 ## [30-Jun-2026] -- False-DONE Codebase Audit + Handbook Ch 27 + Sprint 6 + Rule 25 Rewrite
 
 Full session backfill (18 commits, `30cbcb3`..`69f2a9d`). Three threads of work: (1) Sprint 6 task registration from Handbook Chapters 28-34, (2) Handbook Chapter 27 added and F-21 unblocked, (3) a full Phase D/E/F codebase verification that found 7 tasks falsely marked DONE.
