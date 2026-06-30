@@ -5,6 +5,92 @@
 
 ---
 
+## [30-Jun-2026] -- False-DONE Codebase Audit + Handbook Ch 27 + Sprint 6 + Rule 25 Rewrite
+
+Full session backfill (18 commits, `30cbcb3`..`69f2a9d`). Three threads of work: (1) Sprint 6 task registration from Handbook Chapters 28-34, (2) Handbook Chapter 27 added and F-21 unblocked, (3) a full Phase D/E/F codebase verification that found 7 tasks falsely marked DONE.
+
+| Commit | Summary |
+|--------|---------|
+| `30cbcb3` | docs(tracker): Phase D 100% + Phase E 100% — full sync (later identified as the root cause of the false-DONE bug, see below) |
+| `44900cb` | docs(starter-kits): fix stale refs across Teams 2-6 and 9 |
+| `af38739` | docs(tracker): Team 5 card READY->DONE, D-3 next->All tasks done |
+| `fb9ceea` | feat(tracker): add Phase F Sprint 6 — F-14..F-20 Advanced Frontend Workspaces (Team 9) |
+| `214971f` | fix(tracker): complete Sprint 6 subtasks from Handbook Ch 28-34 + add F-21 Observer blocked |
+| `67ffef7` | fix(html): add F-21 Observer Dashboard row + update total tasks to 92 |
+| `cac4b2b` | docs(claude): sync PLAN + TASK_TRACKER for Sprint 6 |
+| `b6f2fb0` | fix(html): move F-14..F-21 rows from Phase A to Phase F section |
+| `23012e5` | fix(html): update dependency flow — Sprint 4 E-boxes green + Sprint 5/6 sections added |
+| `981a5bc` | docs(handbook): add Chapter 27 Observer Dashboard + unblock F-21 (user supplied missing chapter content) |
+| `1d6ff82` | fix(html): sync task tracker to true Sprint 5/6 state (line-by-line HTML audit — 9 stale rollup sections fixed) |
+| `d5c20dc` | **fix(tracker): revert 7 false-DONE tasks to INCOMPLETE after codebase verification** — D-14, E-10, E-11, E-12, E-13, E-14, F-9 were marked DONE but are stubs (`raise NotImplementedError`) or missing page files. Root cause: `30cbcb3` bulk-marked Phase D/E DONE without verifying individual task code |
+| `b313a75` | fix(starter-kits): resolve D-14 cross-refs + E-10..E-14 ID collisions (team-2/4/5 had reused canonical Team 9 IDs for unrelated internal work) |
+| `b5a1551` | fix(html): dependency-flow boxes + risk panel were still showing the 7 false-DONE tasks as DONE |
+| `0a3433e` | docs(html): reflect temporary task-force assignment for E-10..E-14 (Mrityunjay, Manju Yadav, Saurabh Kumar, Vishal Prasad) |
+| `b32d4a3` | docs: standardize status label to PENDING (removed the separate INCOMPLETE label) |
+| `bfaa467` | refactor(rules): Rule 25 now points to Handbook Ch 10-14 instead of duplicating (and conflicting with) design values |
+| `69f2a9d` | docs(readme): sync phase/task stats with verification audit — README still showed pre-audit numbers (84 tasks, Phase D/E "100% DONE") |
+
+**Corrected totals after this session:** Phase D 28/29 (97%), Phase E 12/17 (71%), Phase F 10/21 (48%), overall 75/92 (82%) — down from the previously-claimed 89%.
+
+**Rollback:** see `project-guides/ROLLBACK_STRATEGY.md` Per-Task Quick Reference, 30-Jun-2026 rows.
+
+---
+
+## [29-Jun-2026] -- Full Day Backfill: PII masking merge, Frontend Handbook v2.0, audit chain, tooling
+
+Full session backfill (45 commits). Major threads: PR #29 (D-5/D-6 ingestion + PII masking) merged, PR #26 (Team 3: E-3/E-7/E-16/E-17) merged, PR #28 (E-9 Auth UI) merged, PR #24/#25 (D-8/D-17) merged, Frontend Engineering Handbook v2.0 added (36 chapters), `scripts/post_pr_update.py` tooling introduced, and a long chain of stale-ref audits.
+
+| Commit | Summary |
+|--------|---------|
+| `1755d2f` | docs(root): sync root files — Phase D 100%, Next.js 15, handbook ref |
+| `ef59398` | chore(audit): post-session audit — fix 5 broken links + badge propagation |
+| `f46a34d` | docs(claude): promote Frontend Handbook to mandatory step 3 in AI agent instructions |
+| `b55e7e0` | docs(frontend): add Frontend Engineering Handbook v2.0 + wire into CLAUDE.md + specs/frontend.md |
+| `301aaf3` | docs(tracker): update D-3 DONE + Phase D 100% complete |
+| `545eaf3` | docs(project-guides): fix stale task statuses and date in README + USER_STORY_E9 |
+| `1e66809` | docs(audit): fix stale phase statuses, OCR corruption, and remove Sentry refs |
+| `27472ad` | fix(readme): update stale Phase E status in Infrastructure Status section |
+| `ba33911` | docs(starter-kits): deep audit teams 1-5 — fix stale statuses, next actions, sprint descriptions |
+| `94e64c0` | docs(starter-kits): deep audit teams 6-10 — fix stale statuses, next actions, sprint descriptions |
+| `fa50d6d` | docs(project-docs): deep audit PRD/HLD/LLD — fix stale tech refs, statuses, v3.0 stack alignment |
+| `accac3f` | chore(sync): post-PR auto-update |
+| `6ec2591` | chore(audit): sync phase percentages — D=97%, E=100%, F=85%; mark all merged tasks DONE *(see "Phase Sync Audit" entry below)* |
+| `f038a0f` | feat(scripts): Pass 1b — propagate DONE badges to all .md files |
+| `be204a3` | docs(readme): sync task badges and phase E progress to current state |
+| `42c82c4` | chore(audit): deep audit — fix stale refs, mark D-5/D-6 done, broken links |
+| `6504c3d` | chore(sync): post-PR auto-update |
+| `da9d1c8` | fix(makefile): switch audit-semantic to interactive approval mode |
+| `31622f3` | chore(audit): deep audit — fix stale refs, contributor count, Team 4 lead, Phase E progress *(see "Deep Audit" entry below)* |
+| `15b4f8a` | fix(ingestion): relocate misplaced files from PR #29 |
+| `444407f` | Merge pull request #29 — feature/ingest-pii-masking |
+| `e740344` | Merge branch 'development' into feature/ingest-pii-masking |
+| `f0f5eb6` | feat(ingestion): D-5 Document parser (PDF/DOCX/TXT), D-6 PII detection and masking functions |
+| `38e1e43` | fix(makefile): add --dangerously-skip-permissions to audit-semantic |
+| `a005e41` | fix(infra): correct AWS region us-east-1 -> ap-south-1 |
+| `4d95af2` | chore(sync): post-PR auto-update |
+| `d208d2c` | feat(makefile): add post-merge housekeeping targets |
+| `bcf411f` | feat(scripts): adopt --quiet, --json, --history, sys.exit(1) from framework_audit_v2 |
+| `381f2c4` | chore(sync): post-PR auto-update |
+| `b630cb7` | chore(sync): post-PR auto-update |
+| `aa0ae7d` | chore(sync): post-PR auto-update |
+| `1c3fc65` | chore(sync): post-PR auto-update |
+| `85ba8fe` | docs(claude.md): add permanent Windows encoding rules (section 12) |
+| `c2575a5` | chore(sync): post-PR auto-update |
+| `7dc332b` | chore(sync): post-PR auto-update |
+| `c36960a` | chore(sync): post-PR auto-update |
+| `c044f21` | feat(scripts): add post_pr_update.py — auto-update after PR merges |
+| `8bd8000` | chore: move kaushlendra-task-brief.html to project-guides/team-3/ |
+| `d29d9e8` | docs(tracker): mark D-17 E-3 E-7 E-8 E-9 E-16 E-17 DONE |
+| `94c22d7` | Merge pull request #26 — feature/kaushal (Team 3: Query Rewriter, guardrails, MLflow telemetry) |
+| `541f747` | Merge pull request #24 — feature/D-8-graph-checkpointing |
+| `498d0ae` | Merge pull request #25 — feature/D-17-adversarial-tests |
+| `145c1ce` | fix(client): correct Next.js version ^15.3.4 and tsconfig jsx preserve |
+| `1231ff4` | Merge pull request #28 — feature/E-9-auth-ui |
+
+**Rollback:** see `project-guides/ROLLBACK_STRATEGY.md` Per-Task Quick Reference, 29-Jun-2026 rows.
+
+---
+
 ## [29-Jun-2026] -- Phase Sync Audit: correct all phase percentages
 
 ### Fixes Applied
@@ -16,6 +102,8 @@
 | `README.md` | Header + phase table + footer updated with correct percentages |
 | `project_docs/README.md` | Sprint progress table corrected; all sprints marked DONE except F backlog |
 | `.claude/MEMORY.md` | Changelog entry added for phase sync |
+
+> Note (30-Jun-2026): the "Phase E 100% (17/17)" and "Phase F 85% (11/13)" figures recorded here were later found to be wrong — see the [30-Jun-2026] entry above. E-10 through E-14 were never actually built; F-9 is a stub.
 
 ---
 
@@ -38,6 +126,21 @@
 | `project-guides/PROJECT_TREE.md` | 24 contributors -> 28 contributors |
 | `project-guides/README.md` | 24-engineer -> 28-engineer |
 | `project-guides/ROLLBACK_STRATEGY.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree |
+
+---
+
+## [27-28-Jun-2026] -- Team 3 branch work + E-9 Auth UI branch (pre-merge commits)
+
+These commits were authored on feature branches between 25-Jun and 28-Jun, then merged into `development` on 29-Jun-2026 via PR #26 and PR #28 (see the 29-Jun-2026 Full Day Backfill entry above).
+
+| Commit | Date | Summary |
+|--------|------|---------|
+| `fd5da28` | 28-Jun-2026 | feature/E-9-auth-ui (Login/Signup/Forgot Password) |
+| `50b4fca` | 27-Jun-2026 | fix(E-3/E-7/E-16/E-17): lint + mypy clean — Step 4 final |
+| `b77e648` | 27-Jun-2026 | TEAM3 Code Complete |
+| `933fafd` | 25-Jun-2026 | feat(E-3/E-7/E-16/E-17): Query Rewriter, guardrails, MLflow telemetry |
+
+**Rollback:** these are squashed into PR #26 (`94c22d7`) and PR #28 (`1231ff4`) merge commits — revert the merge commit, not the individual branch commits.
 
 ---
 
@@ -61,42 +164,6 @@
 
 ---
 
-## [29-Jun-2026] -- Phase Sync Audit: correct all phase percentages
-
-### Fixes Applied
-
-| File | Fix |
-|------|-----|
-| `.claude/TASK_TRACKER.md` | Phase D: 86% (25/29) -> 97% (28/29); Phase E: 41% (7/17) -> 100% (17/17); Phase F: 15% (2/13) -> 85% (11/13) |
-| `.claude/PLAN.md` | Phase D/E/F status lines updated to match actual tracker counts |
-| `README.md` | Header + phase table + footer updated with correct percentages |
-| `project_docs/README.md` | Sprint progress table corrected; all sprints marked DONE except F backlog |
-| `.claude/MEMORY.md` | Changelog entry added for phase sync |
-
----
-
-## [29-Jun-2026] -- Deep Audit: stale refs, contributor count, Team 4 lead
-
-### Fixes Applied
-
-| File | Fix |
-|------|-----|
-| `README.md` | Updated date stamp 26-Jun -> 29-Jun-2026 |
-| `README.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree only |
-| `.claude/PLAN.md` | Phase E: 6/17 35% -> 7/17 41% (E-8 merged 26-Jun); contributor count 24->28; changelog entry added |
-| `.claude/CLAUDE.md` | 24-engineer -> 28-engineer in PLAN.md description (x2) |
-| `.claude/README.md` | 24 contributors -> 28 contributors |
-| `.claude/specs/stack.md` | 24 contributors -> 28 contributors |
-| `.claude/specs/agents/05-evaluator.md` | Typo: primary ? KiMi -> primary -> KiMi |
-| `.claude/docs/engineering-workflow.md` | 24 engineers -> 28 engineers |
-| `project-guides/Git_Branching_Strategy...md` | 24 contributors -> 28 contributors |
-| `project-guides/ONBOARDING.md` | 24 engineers -> 28 engineers |
-| `project-guides/PROJECT_TREE.md` | 24 contributors -> 28 contributors |
-| `project-guides/README.md` | 24-engineer -> 28-engineer |
-| `project-guides/ROLLBACK_STRATEGY.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree |
-
----
-
 ## [26-Jun-2026] — Root folder audit (commit 7863072)
 
 ### Fixes Applied
@@ -115,42 +182,6 @@
 - `docker-compose.yml` — pgvector, Redis, Prometheus, Grafana all correct; Grafana password env-var controlled
 - `Makefile` — all targets correct (lint, test, typecheck, verify-contracts, sync-check, security)
 - `turbo.json` — already uses `"tasks"` key (fixed commit 58d5141)
-
----
-
-## [29-Jun-2026] -- Phase Sync Audit: correct all phase percentages
-
-### Fixes Applied
-
-| File | Fix |
-|------|-----|
-| `.claude/TASK_TRACKER.md` | Phase D: 86% (25/29) -> 97% (28/29); Phase E: 41% (7/17) -> 100% (17/17); Phase F: 15% (2/13) -> 85% (11/13) |
-| `.claude/PLAN.md` | Phase D/E/F status lines updated to match actual tracker counts |
-| `README.md` | Header + phase table + footer updated with correct percentages |
-| `project_docs/README.md` | Sprint progress table corrected; all sprints marked DONE except F backlog |
-| `.claude/MEMORY.md` | Changelog entry added for phase sync |
-
----
-
-## [29-Jun-2026] -- Deep Audit: stale refs, contributor count, Team 4 lead
-
-### Fixes Applied
-
-| File | Fix |
-|------|-----|
-| `README.md` | Updated date stamp 26-Jun -> 29-Jun-2026 |
-| `README.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree only |
-| `.claude/PLAN.md` | Phase E: 6/17 35% -> 7/17 41% (E-8 merged 26-Jun); contributor count 24->28; changelog entry added |
-| `.claude/CLAUDE.md` | 24-engineer -> 28-engineer in PLAN.md description (x2) |
-| `.claude/README.md` | 24 contributors -> 28 contributors |
-| `.claude/specs/stack.md` | 24 contributors -> 28 contributors |
-| `.claude/specs/agents/05-evaluator.md` | Typo: primary ? KiMi -> primary -> KiMi |
-| `.claude/docs/engineering-workflow.md` | 24 engineers -> 28 engineers |
-| `project-guides/Git_Branching_Strategy...md` | 24 contributors -> 28 contributors |
-| `project-guides/ONBOARDING.md` | 24 engineers -> 28 engineers |
-| `project-guides/PROJECT_TREE.md` | 24 contributors -> 28 contributors |
-| `project-guides/README.md` | 24-engineer -> 28-engineer |
-| `project-guides/ROLLBACK_STRATEGY.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree |
 
 ---
 
@@ -191,42 +222,6 @@
 
 ---
 
-## [29-Jun-2026] -- Phase Sync Audit: correct all phase percentages
-
-### Fixes Applied
-
-| File | Fix |
-|------|-----|
-| `.claude/TASK_TRACKER.md` | Phase D: 86% (25/29) -> 97% (28/29); Phase E: 41% (7/17) -> 100% (17/17); Phase F: 15% (2/13) -> 85% (11/13) |
-| `.claude/PLAN.md` | Phase D/E/F status lines updated to match actual tracker counts |
-| `README.md` | Header + phase table + footer updated with correct percentages |
-| `project_docs/README.md` | Sprint progress table corrected; all sprints marked DONE except F backlog |
-| `.claude/MEMORY.md` | Changelog entry added for phase sync |
-
----
-
-## [29-Jun-2026] -- Deep Audit: stale refs, contributor count, Team 4 lead
-
-### Fixes Applied
-
-| File | Fix |
-|------|-----|
-| `README.md` | Updated date stamp 26-Jun -> 29-Jun-2026 |
-| `README.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree only |
-| `.claude/PLAN.md` | Phase E: 6/17 35% -> 7/17 41% (E-8 merged 26-Jun); contributor count 24->28; changelog entry added |
-| `.claude/CLAUDE.md` | 24-engineer -> 28-engineer in PLAN.md description (x2) |
-| `.claude/README.md` | 24 contributors -> 28 contributors |
-| `.claude/specs/stack.md` | 24 contributors -> 28 contributors |
-| `.claude/specs/agents/05-evaluator.md` | Typo: primary ? KiMi -> primary -> KiMi |
-| `.claude/docs/engineering-workflow.md` | 24 engineers -> 28 engineers |
-| `project-guides/Git_Branching_Strategy...md` | 24 contributors -> 28 contributors |
-| `project-guides/ONBOARDING.md` | 24 engineers -> 28 engineers |
-| `project-guides/PROJECT_TREE.md` | 24 contributors -> 28 contributors |
-| `project-guides/README.md` | 24-engineer -> 28-engineer |
-| `project-guides/ROLLBACK_STRATEGY.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree |
-
----
-
 ## [26-Jun-2026] — project_docs/ Audit (commit 4617e3c)
 
 ### Fixes Applied
@@ -242,42 +237,6 @@
 - `2_BRD/AutoRAG_BRD_v3_0.md` — all tech references current
 - `4_Architecture/AutoRAG_Architecture_v3_0.md` — EURI gateway, PII masking, vectors all correct
 - `6_LLD/AutoRAG-LLD-v3_0.md` — DB schema, CostGuardrail, TokenGuardrail all correct
-
----
-
-## [29-Jun-2026] -- Phase Sync Audit: correct all phase percentages
-
-### Fixes Applied
-
-| File | Fix |
-|------|-----|
-| `.claude/TASK_TRACKER.md` | Phase D: 86% (25/29) -> 97% (28/29); Phase E: 41% (7/17) -> 100% (17/17); Phase F: 15% (2/13) -> 85% (11/13) |
-| `.claude/PLAN.md` | Phase D/E/F status lines updated to match actual tracker counts |
-| `README.md` | Header + phase table + footer updated with correct percentages |
-| `project_docs/README.md` | Sprint progress table corrected; all sprints marked DONE except F backlog |
-| `.claude/MEMORY.md` | Changelog entry added for phase sync |
-
----
-
-## [29-Jun-2026] -- Deep Audit: stale refs, contributor count, Team 4 lead
-
-### Fixes Applied
-
-| File | Fix |
-|------|-----|
-| `README.md` | Updated date stamp 26-Jun -> 29-Jun-2026 |
-| `README.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree only |
-| `.claude/PLAN.md` | Phase E: 6/17 35% -> 7/17 41% (E-8 merged 26-Jun); contributor count 24->28; changelog entry added |
-| `.claude/CLAUDE.md` | 24-engineer -> 28-engineer in PLAN.md description (x2) |
-| `.claude/README.md` | 24 contributors -> 28 contributors |
-| `.claude/specs/stack.md` | 24 contributors -> 28 contributors |
-| `.claude/specs/agents/05-evaluator.md` | Typo: primary ? KiMi -> primary -> KiMi |
-| `.claude/docs/engineering-workflow.md` | 24 engineers -> 28 engineers |
-| `project-guides/Git_Branching_Strategy...md` | 24 contributors -> 28 contributors |
-| `project-guides/ONBOARDING.md` | 24 engineers -> 28 engineers |
-| `project-guides/PROJECT_TREE.md` | 24 contributors -> 28 contributors |
-| `project-guides/README.md` | 24-engineer -> 28-engineer |
-| `project-guides/ROLLBACK_STRATEGY.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree |
 
 ---
 
@@ -305,42 +264,6 @@
 
 ---
 
-## [29-Jun-2026] -- Phase Sync Audit: correct all phase percentages
-
-### Fixes Applied
-
-| File | Fix |
-|------|-----|
-| `.claude/TASK_TRACKER.md` | Phase D: 86% (25/29) -> 97% (28/29); Phase E: 41% (7/17) -> 100% (17/17); Phase F: 15% (2/13) -> 85% (11/13) |
-| `.claude/PLAN.md` | Phase D/E/F status lines updated to match actual tracker counts |
-| `README.md` | Header + phase table + footer updated with correct percentages |
-| `project_docs/README.md` | Sprint progress table corrected; all sprints marked DONE except F backlog |
-| `.claude/MEMORY.md` | Changelog entry added for phase sync |
-
----
-
-## [29-Jun-2026] -- Deep Audit: stale refs, contributor count, Team 4 lead
-
-### Fixes Applied
-
-| File | Fix |
-|------|-----|
-| `README.md` | Updated date stamp 26-Jun -> 29-Jun-2026 |
-| `README.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree only |
-| `.claude/PLAN.md` | Phase E: 6/17 35% -> 7/17 41% (E-8 merged 26-Jun); contributor count 24->28; changelog entry added |
-| `.claude/CLAUDE.md` | 24-engineer -> 28-engineer in PLAN.md description (x2) |
-| `.claude/README.md` | 24 contributors -> 28 contributors |
-| `.claude/specs/stack.md` | 24 contributors -> 28 contributors |
-| `.claude/specs/agents/05-evaluator.md` | Typo: primary ? KiMi -> primary -> KiMi |
-| `.claude/docs/engineering-workflow.md` | 24 engineers -> 28 engineers |
-| `project-guides/Git_Branching_Strategy...md` | 24 contributors -> 28 contributors |
-| `project-guides/ONBOARDING.md` | 24 engineers -> 28 engineers |
-| `project-guides/PROJECT_TREE.md` | 24 contributors -> 28 contributors |
-| `project-guides/README.md` | 24-engineer -> 28-engineer |
-| `project-guides/ROLLBACK_STRATEGY.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree |
-
----
-
 ## [26-Jun-2026] — Full-Project Deep Audit Session (commits f21226c + 8ddb418)
 
 ### What Was Audited
@@ -365,42 +288,6 @@ Three parallel agents read 281 files across all project directories: `autorag-se
 - `security/.gitleaks.toml` patterns — needs security team sign-off
 - Grafana dashboard datasource UID — needs Team 6 to verify provisioned UID
 - UUID v7 for X-Trace-ID — architectural decision for Team 9
-
----
-
-## [29-Jun-2026] -- Phase Sync Audit: correct all phase percentages
-
-### Fixes Applied
-
-| File | Fix |
-|------|-----|
-| `.claude/TASK_TRACKER.md` | Phase D: 86% (25/29) -> 97% (28/29); Phase E: 41% (7/17) -> 100% (17/17); Phase F: 15% (2/13) -> 85% (11/13) |
-| `.claude/PLAN.md` | Phase D/E/F status lines updated to match actual tracker counts |
-| `README.md` | Header + phase table + footer updated with correct percentages |
-| `project_docs/README.md` | Sprint progress table corrected; all sprints marked DONE except F backlog |
-| `.claude/MEMORY.md` | Changelog entry added for phase sync |
-
----
-
-## [29-Jun-2026] -- Deep Audit: stale refs, contributor count, Team 4 lead
-
-### Fixes Applied
-
-| File | Fix |
-|------|-----|
-| `README.md` | Updated date stamp 26-Jun -> 29-Jun-2026 |
-| `README.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree only |
-| `.claude/PLAN.md` | Phase E: 6/17 35% -> 7/17 41% (E-8 merged 26-Jun); contributor count 24->28; changelog entry added |
-| `.claude/CLAUDE.md` | 24-engineer -> 28-engineer in PLAN.md description (x2) |
-| `.claude/README.md` | 24 contributors -> 28 contributors |
-| `.claude/specs/stack.md` | 24 contributors -> 28 contributors |
-| `.claude/specs/agents/05-evaluator.md` | Typo: primary ? KiMi -> primary -> KiMi |
-| `.claude/docs/engineering-workflow.md` | 24 engineers -> 28 engineers |
-| `project-guides/Git_Branching_Strategy...md` | 24 contributors -> 28 contributors |
-| `project-guides/ONBOARDING.md` | 24 engineers -> 28 engineers |
-| `project-guides/PROJECT_TREE.md` | 24 contributors -> 28 contributors |
-| `project-guides/README.md` | 24-engineer -> 28-engineer |
-| `project-guides/ROLLBACK_STRATEGY.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree |
 
 ---
 
