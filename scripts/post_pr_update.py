@@ -12,13 +12,15 @@ Passes (run in order):
   5. HTML tracker     — sync project-guides/autorag-task-tracker.html with TASK_TRACKER.md
   6. Report           — print summary
   7. OCR / encoding   — fix mojibake corruption across every file in every folder
+  8. Changelog/Rollback — append CHANGELOG.md entry + ROLLBACK_STRATEGY.md row
+                          for every task Pass 1 just marked DONE
 
 Usage:
   python scripts/post_pr_update.py             # apply all fixes
   python scripts/post_pr_update.py --dry-run   # preview only (no writes)
   python scripts/post_pr_update.py --commit    # apply + git commit to development
   python scripts/post_pr_update.py --tasks E-9,D-17   # limit to specific task IDs
-  python scripts/post_pr_update.py --pass 2   # run only one pass (1-7)
+  python scripts/post_pr_update.py --pass 2   # run only one pass (1-8)
 
 Dependencies: stdlib only (pathlib, re, subprocess, datetime, argparse)
 """
@@ -316,7 +318,7 @@ def extract_merged_task_ids(limit_tasks: list[str] | None) -> list[str]:
 
 def pass1_task_tracker(dry_run: bool, limit_tasks: list[str] | None) -> dict:
     """Mark merged tasks as DONE in TASK_TRACKER.md."""
-    stats = {"tasks_marked_done": 0, "tasks_skipped": 0, "file_changed": False}
+    stats = {"tasks_marked_done": 0, "tasks_skipped": 0, "file_changed": False, "newly_done_ids": []}
 
     if not TASK_TRACKER.exists():
         print(f"  [WARN] TASK_TRACKER.md not found at {TASK_TRACKER}")
@@ -334,7 +336,7 @@ def pass1_task_tracker(dry_run: bool, limit_tasks: list[str] | None) -> dict:
     for task_id in task_ids:
         # Match table row: | TASK-ID | ... | STATUS | ...
         # Only match if status is PENDING (not DONE, BLOCKED, etc.)
-        pattern = rf"(\|\s*{re.escape(task_id)}\s*\|(?:[^|]*\|){{2,}})\s*PENDING\s*(\s*\|)"
+        pattern = rf"(\|\s*{re.escape(task_id)}\s*\|(?:[^|\n]*\|){{2,}})\s*PENDING\s*(\s*\|)"
         replacement = rf"\g<1> ✅ DONE \2"
 
         # Check if task is currently in a protected status
@@ -348,6 +350,7 @@ def pass1_task_tracker(dry_run: bool, limit_tasks: list[str] | None) -> dict:
                     if new_content != content:
                         content = new_content
                         stats["tasks_marked_done"] += 1
+                        stats["newly_done_ids"].append(task_id)
                         print(f"  [DONE] {task_id} -> marked DONE")
                     else:
                         stats["tasks_skipped"] += 1
@@ -361,6 +364,7 @@ def pass1_task_tracker(dry_run: bool, limit_tasks: list[str] | None) -> dict:
                 if new_content != content:
                     content = new_content
                     stats["tasks_marked_done"] += 1
+                    stats["newly_done_ids"].append(task_id)
                     print(f"  [DONE] {task_id} -> marked DONE")
                 else:
                     stats["tasks_skipped"] += 1
@@ -681,7 +685,7 @@ def parse_tracker_statuses() -> dict[str, str]:
 
     content = read(TASK_TRACKER)
     # Match rows like: | E-9 | ... | ✅ DONE | or | E-9 | ... | PENDING |
-    row_re = re.compile(r"\|\s*([A-Z]-\d+)\s*\|(?:[^|]*\|){1,}([^|]*)\|")
+    row_re = re.compile(r"\|\s*([A-Z]-\d+)\s*\|(?:[^|\n]*\|){1,}([^|\n]*)\|")
     for match in row_re.finditer(content):
         task_id = match.group(1).strip()
         # Search for status keywords in all cells of the row
@@ -897,6 +901,108 @@ def pass7_encoding_fix(dry_run: bool) -> dict:
     return stats
 
 
+# ── Pass 8: CHANGELOG.md + ROLLBACK_STRATEGY.md sync ─────────────────────────
+# Closes the gap where Pass 1 marks a task DONE everywhere except the two
+# governance docs that are supposed to record *why* and *how to undo it*.
+# Without this pass, CHANGELOG.md and ROLLBACK_STRATEGY.md silently fall
+# behind every merge -- this happened for ~4 days (28-Jun to 30-Jun-2026)
+# before being caught and backfilled by hand.
+
+CHANGELOG_FILE = REPO_ROOT / ".claude" / "docs" / "CHANGELOG.md"
+ROLLBACK_FILE = REPO_ROOT / "project-guides" / "ROLLBACK_STRATEGY.md"
+
+
+def get_team_for_task(task_id: str, tracker_content: str) -> str:
+    """Look up the Team column for a task ID from TASK_TRACKER.md content."""
+    row_match = re.search(rf"\|\s*{re.escape(task_id)}\s*\|([^|\n]*)\|([^|\n]*)\|", tracker_content)
+    if not row_match:
+        return "--"
+    # Column 2 is Team in every TASK_TRACKER.md table (| ID | Task | Team | Lead | ...)
+    team = row_match.group(2).strip()
+    return team if team else "--"
+
+
+def get_merge_sha_for_task(task_id: str) -> str:
+    """Find the merge commit SHA for a task ID's feature branch, if it exists."""
+    log = git("log", "--merges", "--pretty=%H %s", "origin/development")
+    for line in log.splitlines():
+        if re.search(rf"feature/{re.escape(task_id)}-", line, re.IGNORECASE):
+            return line.split()[0][:7]
+    return "--"
+
+
+def pass8_changelog_rollback(dry_run: bool, newly_done_ids: list[str]) -> dict:
+    """
+    For every task newly marked DONE in Pass 1, append:
+    - a CHANGELOG.md entry (one entry per run, listing all tasks from this run)
+    - a row in ROLLBACK_STRATEGY.md's Per-Task Quick Reference table
+    """
+    stats = {"changelog_updated": False, "rollback_rows_added": 0}
+
+    if not newly_done_ids:
+        print("  [INFO] No newly-DONE tasks this run -- nothing to log.")
+        return stats
+
+    today = date.today().strftime("%d-%b-%Y")
+    tracker_content = read(TASK_TRACKER) if TASK_TRACKER.exists() else ""
+
+    # Build task metadata once
+    task_rows = []
+    for task_id in newly_done_ids:
+        team = get_team_for_task(task_id, tracker_content)
+        sha = get_merge_sha_for_task(task_id)
+        task_rows.append((task_id, team, sha))
+
+    # --- CHANGELOG.md: insert a new entry right after the file header ---
+    if CHANGELOG_FILE.exists():
+        content = read(CHANGELOG_FILE)
+        lines = "\n".join(
+            f"| `{task_id}` | {team} | `{sha}` |" for task_id, team, sha in task_rows
+        )
+        entry = (
+            f"## [{today}] -- Auto-generated: {len(task_rows)} task(s) marked DONE\n\n"
+            f"| Task | Team | Merge Commit |\n"
+            f"|------|------|-------------|\n"
+            f"{lines}\n\n"
+            f"**Rollback:** see `project-guides/ROLLBACK_STRATEGY.md` Per-Task Quick Reference, {today} rows.\n\n"
+            f"---\n\n"
+        )
+        # Insert after the first "---" separator (end of file header block)
+        marker = "---\n\n"
+        idx = content.find(marker)
+        if idx != -1:
+            insert_at = idx + len(marker)
+            new_content = content[:insert_at] + entry + content[insert_at:]
+        else:
+            new_content = content + "\n\n" + entry
+        if write(CHANGELOG_FILE, new_content, dry_run):
+            stats["changelog_updated"] = True
+            action = "[DRY-RUN]" if dry_run else "[EDIT]"
+            print(f"  {action} .claude/docs/CHANGELOG.md -- added entry for {len(task_rows)} task(s)")
+
+    # --- ROLLBACK_STRATEGY.md: insert rows into Per-Task Quick Reference ---
+    if ROLLBACK_FILE.exists():
+        content = read(ROLLBACK_FILE)
+        header_marker = "| Date | Task | PR | Team | Merge Commit | Rollback Command |\n|------|------|----|------|-------------|-----------------|\n"
+        idx = content.find(header_marker)
+        if idx != -1:
+            insert_at = idx + len(header_marker)
+            new_rows = "".join(
+                f"| {today} | {task_id} | -- | {team} | `{sha}` | "
+                f"`git revert {sha} --no-edit`{' (SHA not found -- fill in manually)' if sha == '--' else ''} |\n"
+                for task_id, team, sha in task_rows
+            )
+            new_content = content[:insert_at] + new_rows + content[insert_at:]
+            if write(ROLLBACK_FILE, new_content, dry_run):
+                stats["rollback_rows_added"] = len(task_rows)
+                action = "[DRY-RUN]" if dry_run else "[EDIT]"
+                print(f"  {action} project-guides/ROLLBACK_STRATEGY.md -- added {len(task_rows)} row(s)")
+        else:
+            print("  [WARN] Could not find Per-Task Quick Reference table header in ROLLBACK_STRATEGY.md")
+
+    return stats
+
+
 # ── Tree output helper ────────────────────────────────────────────────────────
 
 def print_file_tree(touched_files: list[Path], label: str) -> None:
@@ -997,6 +1103,12 @@ def pass6_report(all_stats: dict) -> None:
             print(f"\n  Files repaired (Pass 7):")
             print_file_tree(touched_p7, "repaired")
 
+    p8 = all_stats.get("pass8", {})
+    if p8:
+        print(f"\nPass 8 — CHANGELOG.md + ROLLBACK_STRATEGY.md Sync")
+        print(f"  CHANGELOG.md updated      : {'yes' if p8.get('changelog_updated') else 'no'}")
+        print(f"  ROLLBACK_STRATEGY.md rows : {p8.get('rollback_rows_added', 0)}")
+
     # Full folder coverage confirmation
     print(f"\n  Folders scanned (all passes):")
     # Union of scanned dirs from Pass 2 and Pass 7
@@ -1030,6 +1142,7 @@ def git_commit(all_stats: dict) -> None:
     p4 = all_stats.get("pass4", {})
     p5 = all_stats.get("pass5", {})
     p7 = all_stats.get("pass7", {})
+    p8 = all_stats.get("pass8", {})
 
     msg = (
         f"chore(sync): post-PR auto-update {today}\n\n"
@@ -1038,7 +1151,9 @@ def git_commit(all_stats: dict) -> None:
         f"- Broken links flagged: {p3.get('broken_links', 0)}\n"
         f"- Files moved: {p4.get('files_moved', 0)}\n"
         f"- HTML badges updated: {p5.get('badges_updated', 0)}\n"
-        f"- OCR/encoding corruptions fixed: {p7.get('corruptions_fixed', 0)} in {p7.get('files_modified', 0)} files\n\n"
+        f"- OCR/encoding corruptions fixed: {p7.get('corruptions_fixed', 0)} in {p7.get('files_modified', 0)} files\n"
+        f"- CHANGELOG.md entry added: {'yes' if p8.get('changelog_updated') else 'no'}; "
+        f"ROLLBACK_STRATEGY.md rows added: {p8.get('rollback_rows_added', 0)}\n\n"
         f"Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>"
     )
 
@@ -1103,8 +1218,8 @@ def main() -> None:
         dest="only_pass",
         type=int,
         default=None,
-        choices=[1, 2, 3, 4, 5, 6, 7],
-        help="Run only a specific pass (1-7). Pass 7 = OCR/encoding fix.",
+        choices=[1, 2, 3, 4, 5, 6, 7, 8],
+        help="Run only a specific pass (1-8). Pass 7 = OCR/encoding fix. Pass 8 = CHANGELOG/ROLLBACK sync.",
     )
     parser.add_argument(
         "--quiet",
@@ -1138,8 +1253,9 @@ def main() -> None:
     all_stats: dict[str, dict] = {}
 
     with _stdout_ctx:
-        # Pass 1
-        if not only_pass or only_pass == 1:
+        # Pass 1 — also forced when Pass 8 is selected standalone, since Pass 8
+        # consumes Pass 1's newly_done_ids and has nothing to log without it.
+        if not only_pass or only_pass == 1 or only_pass == 8:
             if not quiet:
                 print("\n── Pass 1: TASK_TRACKER.md auto-update ──────────────────")
             all_stats["pass1"] = pass1_task_tracker(dry_run, limit_tasks)
@@ -1174,14 +1290,18 @@ def main() -> None:
                 print("\n── Pass 7: OCR / UTF-8 encoding fix (every file) ────────")
             all_stats["pass7"] = pass7_encoding_fix(dry_run)
 
-    # Pass 6 — Report (always last)
+        # Pass 8 — CHANGELOG.md + ROLLBACK_STRATEGY.md sync (depends on Pass 1)
+        if not only_pass or only_pass == 8:
+            if not quiet:
+                print("\n── Pass 8: CHANGELOG/ROLLBACK sync ───────────────────────")
+            newly_done = all_stats.get("pass1", {}).get("newly_done_ids", [])
+            all_stats["pass8"] = pass8_changelog_rollback(dry_run, newly_done)
+
+    # Pass 6 — Report (always last, printed exactly once)
     if args.json_out:
         print(json.dumps(all_stats, indent=2, default=str))
-    else:
-        if not only_pass or only_pass == 6:
-            pass6_report(all_stats)
-        if not only_pass:
-            pass6_report(all_stats)
+    elif not only_pass or only_pass == 6:
+        pass6_report(all_stats)
 
     # Save audit history if requested
     if args.history:

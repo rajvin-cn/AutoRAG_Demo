@@ -26,7 +26,7 @@ scripts/
 ├── dev-setup.ps1            # PowerShell: Same as above for Windows
 ├── check-stack-sync.sh      # Bash: Scan for stale v2.4 stack references + Rule 86 violations
 ├── check-stack-sync.ps1     # PowerShell: Same for Windows
-├── post_pr_update.py        # Python: 7-pass post-PR auto-update (stdlib only)
+├── post_pr_update.py        # Python: 8-pass post-PR auto-update (stdlib only)
 └── LINK_REPORT.txt          # Generated: broken internal link report (gitignored)
 ```
 
@@ -38,7 +38,7 @@ scripts/
 | `dev-setup.ps1` | Same as above for Windows | Windows |
 | `check-stack-sync.sh` | Scan for stale v2.4 stack references + Rule 86 governance violations | Linux/macOS |
 | `check-stack-sync.ps1` | Same for Windows | Windows |
-| `post_pr_update.py` | 7-pass post-PR sync: task status, stale refs, link validation, misplaced files, HTML tracker, OCR/encoding fix | All |
+| `post_pr_update.py` | 8-pass post-PR sync: task status, stale refs, link validation, misplaced files, HTML tracker, OCR/encoding fix, CHANGELOG/ROLLBACK_STRATEGY sync | All |
 
 ## Getting Started
 
@@ -68,6 +68,7 @@ bash scripts/check-stack-sync.sh
 python scripts/post_pr_update.py --dry-run   # preview all changes
 python scripts/post_pr_update.py --commit    # apply + commit to development
 python scripts/post_pr_update.py --pass 7   # OCR/encoding scan only
+python scripts/post_pr_update.py --pass 8   # CHANGELOG.md + ROLLBACK_STRATEGY.md sync only
 ```
 
 ## Key Rules

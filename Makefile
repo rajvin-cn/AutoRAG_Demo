@@ -28,7 +28,7 @@ help:
 	@echo ""
 	@echo "Post-PR Housekeeping (run after every PR merge):"
 	@echo "  make post-merge      Step 1 (mechanical) + Step 2 (semantic audit) in sequence"
-	@echo "  make audit-mechanical  Step 1 only: dates, paths, versions, HTML tracker, OCR"
+	@echo "  make audit-mechanical  Step 1 only: dates, paths, versions, HTML tracker, OCR, changelog/rollback"
 	@echo "  make audit-semantic    Step 2 only: deep Claude audit of entire project"
 
 # ── Setup (one-time, run after cloning) ──────────────────────────────────────
@@ -130,7 +130,7 @@ check-kits:
 
 # ── Post-PR Housekeeping ──────────────────────────────────────────────────────
 # Run after every PR merge to development.
-# Step 1 (mechanical): fixes dates, paths, versions, HTML tracker, OCR encoding.
+# Step 1 (mechanical): fixes dates, paths, versions, HTML tracker, OCR encoding, CHANGELOG/ROLLBACK_STRATEGY sync.
 # Step 2 (semantic):   deep Claude audit — reads every file, fixes stale content.
 #
 # Requires: claude CLI installed and authenticated (claude --version to verify)
@@ -145,7 +145,7 @@ check-kits:
 #   make audit-semantic       # Step 2 only (slower, requires claude CLI)
 
 audit-mechanical:
-	@echo "==> Step 1: Mechanical fixes (dates, paths, versions, HTML tracker, OCR)"
+	@echo "==> Step 1: Mechanical fixes (dates, paths, versions, HTML tracker, OCR, changelog/rollback)"
 	python scripts/post_pr_update.py --commit --history
 	@echo "✅ Step 1 complete"
 
