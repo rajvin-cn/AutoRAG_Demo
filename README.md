@@ -2,8 +2,8 @@
 
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Mentor**: Vikas Kumar | **Guide**: Sudhanshu Kumar, Euron Consulting
-**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 29-Jun-2026 (IST)
-**Phase Status**: ✅ **Phase D 100% DONE** (29/29) | **Phase E 100%** (17/17) | **Phase F 85%** (11/13) | Phases A ✅ B ✅ C ✅ D ✅ 100% DONE | 84 tasks total | Updated: 29-Jun-2026
+**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 30-Jun-2026 (IST)
+**Phase Status**: Phases A ✅ B ✅ C ✅ 100% DONE | **Phase D** 28/29 (97%) | **Phase E** 12/17 (71%) | **Phase F** 10/21 (48%) | 92 tasks total, 75 done (82%) | Updated: 30-Jun-2026 — 7 tasks (D-14, E-10–E-14, F-9) reverted from falsely-claimed DONE to PENDING after codebase verification
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green?logo=fastapi)
@@ -178,9 +178,9 @@ The project is structured in **6 phases** (A–F) executed sequentially:
 | **Phase A** | Core MVP & Evaluation Runtime | Backend API shell, Custom PII masking, 3-layer evaluator gate (score ≥ 0.85) | ✅ Complete |
 | **Phase B** | LangGraph Orchestration & Config | 9-agent state machine, Redis workers, Next.js Configurator, Diagnoser/Improver loop | ✅ Complete |
 | **Phase C** | Platform Setup & Team Readiness | Docker environment, Supabase setup, Prometheus/Grafana, API keys, starter kits | ✅ Complete (09-Jun-2026) |
-| **Phase D** | Core Implementation — 9-Agent Loop | Implement all 9 agents, vector DB isolation, retrieval pipeline, evaluation metrics | ✅ **Complete — 29/29 done (100%)** |
-| **Phase E** | Integration & Testing | End-to-end testing, security validation, performance tuning, UAT completion | ✅ **Complete — 17/17 done (100%)** |
-| **Phase F** | Production Readiness & Launch | ECS Fargate deployment, blue/green strategy, monitoring/alerts, go-live checklist (F-1 to F-13) | 🔵 **ACTIVE — 85% done (11/13)**; F-10 BACKLOG, F-12 ⏸ Arch Review |
+| **Phase D** | Core Implementation — 9-Agent Loop | Implement all 9 agents, vector DB isolation, retrieval pipeline, evaluation metrics | 🔵 **ACTIVE — 28/29 done (97%)**; D-14 (Cohere Rerank) PENDING |
+| **Phase E** | Integration & Testing | End-to-end testing, security validation, performance tuning, UAT completion | 🔵 **ACTIVE — 12/17 done (71%)**; E-10–E-14 (frontend pages) PENDING |
+| **Phase F** | Production Readiness & Launch | ECS Fargate deployment, blue/green strategy, monitoring/alerts, go-live checklist (F-1 to F-21) | 🔵 **ACTIVE — 10/21 done (48%)**; F-9 PENDING, F-10 BACKLOG, F-12 ⏸ Arch Review, F-14–F-21 (Sprint 6) PENDING |
 
 > 💡 **Sequential execution with parallel team work:** Each phase gates the next. Within a phase, all 10 teams work in parallel on their components. See [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) for detailed task breakdown and team assignments.
 
@@ -191,7 +191,7 @@ The project is structured in **6 phases** (A–F) executed sequentially:
 > **📋 Phase D is ACTIVE — Sprint 1 live (09-Jun-2026).**
 > For full task details, sprint assignments, and per-team acceptance criteria see:
 > **[`project-guides/`](project-guides/)** — starter kits for all 10 teams
-> 📊 **[Live HTML Task Tracker →](project-guides/autorag-task-tracker.html)** — all 84 tasks, sprint boards, team assignments
+> 📊 **[Live HTML Task Tracker →](project-guides/autorag-task-tracker.html)** — all 92 tasks, sprint boards, team assignments
 > Full execution board: [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
 
 [↑ Back to Table of Contents](#-table-of-contents)
@@ -1233,7 +1233,7 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract — 18 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
 | [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap (Phase A–F), phase goals, 28-engineer team assignments | At the start of each phase |
 | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 28 team members. Shows Phase (A-F), Task ID (D-1, D-2), Team, Status, Blockers, Task naming convention | **Every day** — your task status, phase, and current blockers |
-| [project-guides/autorag-task-tracker.html](project-guides/autorag-task-tracker.html) | **Live visual task tracker** — all 84 tasks across phases A–F, sprint boards, team assignments, dependency flow | **Any time** — visual overview of all sprint progress |
+| [project-guides/autorag-task-tracker.html](project-guides/autorag-task-tracker.html) | **Live visual task tracker** — all 92 tasks across phases A–F, sprint boards, team assignments, dependency flow | **Any time** — visual overview of all sprint progress |
 | [.claude/MEMORY.md](.claude/MEMORY.md) | Frozen technical contracts, lessons learned, anti-patterns to avoid | When something feels unclear |
 | [.claude/specs/stack.md](.claude/specs/stack.md) | Complete technology stack with exact versions and rationale | Before adding any new dependency |
 | [.claude/specs/database.md](.claude/specs/database.md) | All 9 database table definitions, naming rules, index strategy | Before any database work |
@@ -1393,9 +1393,9 @@ make lint       # Run again — fewer errors now
 
 **Phase Structure (v3.0):**
 - **Phase A-B-C:** ✅ Complete (Architecture + Governance + Platform Setup)
-- **Phase D:** 🔵 **ACTIVE — Sprint 1 live** (09-Jun-2026)
-- **Phase E:** ✅ **Complete — 17/17 done (100%)**
-- **Phase F:** 🔵 **ACTIVE — 85% done (11/13)**; F-10 BACKLOG, F-12 ⏸ Arch Review
+- **Phase D:** 🔵 **ACTIVE — 28/29 done (97%)**; D-14 PENDING
+- **Phase E:** 🔵 **ACTIVE — 12/17 done (71%)**; E-10–E-14 PENDING
+- **Phase F:** 🔵 **ACTIVE — 10/21 done (48%)**; F-9 PENDING, F-10 BACKLOG, F-12 ⏸ Arch Review, Sprint 6 (F-14–F-21) PENDING
 
 **See [TASK_TRACKER.md](.claude/TASK_TRACKER.md) for your task ID, phase, team, and status.**
 
@@ -1448,4 +1448,4 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 
 *This README is the first file any new team member reads. It is kept up to date with every project change.*
 *For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md). For active contributors see [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md).*
-*Last updated: 29-Jun-2026 — Phase D 100% (29/29) COMPLETE; Phase E 100% (17/17); Phase F 85% (11/13); Frontend Handbook v2.0 published; all E/F tasks synced*
+*Last updated: 30-Jun-2026 — Phase D 28/29 (97%); Phase E 12/17 (71%); Phase F 10/21 (48%); 92 tasks total, 75 done (82%). 7 tasks (D-14, E-10–E-14, F-9) reverted from falsely-claimed DONE to PENDING after full codebase verification — see `.claude/TASK_TRACKER.md` for evidence per task. Frontend Handbook v2.0 published (36 chapters); Sprint 6 (F-14–F-21) added.*
