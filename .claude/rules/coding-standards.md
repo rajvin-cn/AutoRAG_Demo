@@ -112,6 +112,10 @@ Enforces:
 
 Colors, typography, spacing, dark mode, responsive
 
+> **Exact values (hex codes, type scale, spacing tokens) live in the Frontend Engineering Handbook
+> Chapters 10–14, not here** — see `rules/25-frontend-ui-design.md` for the full precedence note.
+> This summary lists the enforced principles only.
+
 Enforces:
 
 - 60-30-10 color rule
