@@ -95,7 +95,7 @@ autorag-server/
 │   └── graph/nodes/
 │       ├── evaluator.py            ⭐ (E-3 ✅)
 │       ├── ingestion.py            ⭐ (E-9 ✅)
-│       └── query_rewriter.py       ⭐ (E-10 ✅)
+│       └── query_rewriter.py       ⭐ (E-7 ✅)
 ├── tests/
 └── config/
     └── model_pricing.yaml          ⭐
@@ -111,7 +111,7 @@ autorag-server/
 
 ```
 Agent 1 — Ingestion Agent (E-9 ✅)
-Agent 2 — Query Rewriter Agent (E-10 ✅)
+Agent 2 — Query Rewriter Agent (E-7 ✅)
 Agent 5 — Evaluator
 Unified Score Formula (D-15 ✅)
 RAGAS Metrics — Faithfulness, Recall, Precision, Relevancy (D-16 ✅)
@@ -311,7 +311,7 @@ security/guardrails/test-datasets/adversarial-qa.json (10 questions)
 |---|---|---|
 | D-12 ✅ Gemini Embeddings | Team 5 | ✅ DONE — RAGAS vector comparison |
 | D-13 ✅ Hybrid Search | Team 6 | ✅ DONE — Retrieval pipeline to score |
-| D-14 ✅ Cohere Rerank | Team 8 | ✅ DONE — Full 4-stage stack before eval |
+| D-14 🔴 Cohere Rerank | Team 8 | 🔴 INCOMPLETE (stub, verified 30-Jun-2026) — evaluator runs on un-reranked chunks until fixed |
 
 ### Teams That Depended on Team 2
 
@@ -338,7 +338,7 @@ All Phase E teams          ← evaluator drove the autonomous loop ✅ complete
    D-11 ✅ Chunking               D-16 ✅ RAGAS Metrics
    D-12 ✅ Embeddings             D-17 ✅ Adversarial Tests
    D-13 ✅ Hybrid Search                     │
-   D-14 ✅ Cohere Rerank          Deploy Gate ✅ wired
+   D-14 🔴 Cohere Rerank (stub)   Deploy Gate ✅ wired
                                          │
                               deploy | hitl | retry | hard_block
 ```
@@ -770,7 +770,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 
 After each task merges into `development`:
 
-All Team 2 tasks (D-15, D-16, D-17 ✅, E-9 ✅, E-10) are already marked DONE in TASK_TRACKER.md.
+All Team 2 tasks (D-15, D-16, D-17 ✅) are already marked DONE in TASK_TRACKER.md. (Note: E-9 and E-10 are Team 9 tasks, not Team 2 — removed from this line, was a mislabel.)
 
 If supporting another team's integration, update the relevant task row:
 

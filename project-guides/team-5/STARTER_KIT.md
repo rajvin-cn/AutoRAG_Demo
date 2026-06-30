@@ -1,7 +1,10 @@
 # 🚀 Starter Kit — Team 5
 
 **Team:** Team 5 | **Lead:** Vishal Prasad | **Members:** Vishal Prasad, Ramgopal Gupta
-**Phase:** D ✅ → E ✅ | **Sprint:** D-3 ✅, D-5 ✅, D-12 ✅, D-15 ✅, D-16 ✅, E-13 ✅, E-14 ✅ — All DONE
+**Phase:** D ✅ → F | **Sprint:** D-3 ✅, D-5 ✅, D-12 ✅, D-19 ✅ — DONE; F-12 ⏸ Architecture Review pending
+> Corrected 30-Jun-2026: this kit previously claimed D-15/D-16 (Team 2's tasks) and reused
+> E-13/E-14 (Team 9's canonical IDs) as informal labels for unrelated agent notes below —
+> both mislabels fixed throughout this file.
 **Updated:** 29-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
@@ -46,11 +49,15 @@ D-3   ✅ DONE — SQLAlchemy Async Models (feature/D-3-backend-core-schema, 29-
 D-5   ✅ DONE — Supabase Storage (PR #29 merged)
 D-12  ✅ DONE — Gemini Embedding 2 Batch Service (PR #22, 26-Jun-2026)
         → embedding_service.py: 768-dim, batch up to 100 chunks, x_trace_id propagated
-D-15  ✅ DONE — Redis task queue (async worker coordination)
-D-16  ✅ DONE — Task polling endpoint (/api/v1/jobs/{id})
-E-13  ✅ DONE — Observer Agent (production latency/quality monitoring)
-E-14  ✅ DONE — Diagnoser Agent (failure classification F-01..F-05)
+Internal (no canonical TASK_TRACKER ID) — Redis task queue (async worker coordination)
+Internal (no canonical TASK_TRACKER ID) — Task polling endpoint (/api/v1/jobs/{id})
 F-12  ⏸ agent_metrics Alembic migration — stub in migrations/versions/0006_add_agent_metrics.py — DO NOT apply until Architecture Review
+
+NOTE (corrected 30-Jun-2026): the two items above were previously mislabeled D-15/D-16
+(Team 2's canonical IDs — Unified Score / RAGAS metrics). The "Observer Agent" and
+"Diagnoser Agent" lines previously here were also removed — Observer is F-9 (Team 1,
+verified INCOMPLETE 30-Jun-2026) and Diagnoser is E-1 (Team 4, verified DONE). Team 5
+does not own either agent.
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -67,12 +74,12 @@ All Team 5 tasks are DONE:
 D-3   ✅ SQLAlchemy Async Models — DONE (29-Jun-2026)
 D-5   ✅ Supabase Storage upload — DONE
 D-12  ✅ Gemini Embedding 2 Batch Service — DONE
-D-15  ✅ Redis task queue — DONE
-D-16  ✅ Task polling endpoint — DONE
-E-13  ✅ Observer Agent — DONE
-E-14  ✅ Diagnoser Agent — DONE
+D-19  ✅ audit_log cost_limit_exceeded event type — DONE
+Internal — Redis task queue — DONE (no canonical TASK_TRACKER ID)
+Internal — Task polling endpoint — DONE (no canonical TASK_TRACKER ID)
+F-12  ⏸ agent_metrics migration — PENDING Architecture Review
 
-Team 5 is in maintenance/support mode.
+Team 5 is in maintenance/support mode (F-12 blocked on architecture review).
 ```
 
 ### Read These Files First
@@ -115,10 +122,8 @@ autorag-server/
 SQLAlchemy async models — all 9 tables (D-3 ✅ DONE)
 Supabase Storage upload integration (D-5 ✅ DONE)
 Gemini Embedding 2 batch service (D-12 ✅ DONE)
-Redis task queue — async worker coordination (D-15 ✅ DONE)
-Task polling endpoint — /api/v1/jobs/{id} (D-16 ✅ DONE)
-Observer Agent — production monitoring (E-13 ✅ DONE)
-Diagnoser Agent — failure classification F-01..F-05 (E-14 ✅ DONE)
+Redis task queue — async worker coordination (internal, no canonical ID — DONE)
+Task polling endpoint — /api/v1/jobs/{id} (internal, no canonical ID — DONE)
 Builder node — embedding → vector upsert
 ```
 
@@ -738,7 +743,7 @@ cd autorag-server && uv run ruff check app && uv run pytest tests/ -q && uv run 
 After each task merges into `development`:
 
 All Team 5 tasks are already DONE in TASK_TRACKER.md:
-D-3 ✅, D-5 ✅, D-12 ✅, D-15 ✅, D-16 ✅, E-13 ✅, E-14 ✅
+D-3 ✅, D-5 ✅, D-12 ✅, D-19 ✅
 
 For any future support commits:
 

@@ -1,7 +1,7 @@
 # 🚀 Starter Kit — Team 4
 
 **Team:** Team 4 | **Lead:** Vanishree | **Members:** Rajesh S
-**Phase:** D ✅ → E ✅ | **Sprint:** All Phase D + E tasks DONE (D-7/D-8/D-9 ✅, D-10/D-11 ✅, E-1/E-2 ✅)
+**Phase:** D ✅ → E ✅ | **Sprint:** All Phase D + E tasks DONE (D-7/D-8/D-9 ✅, E-1/E-2 ✅)
 **Updated:** 29-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
@@ -37,13 +37,13 @@
 | **D-7** | GraphState schema + 9-node graph | ✅ DONE — merged PR #9 (23-Jun-2026) |
 | **D-8** | PostgreSQL checkpointing | ✅ DONE — merged PR #9 (23-Jun-2026) |
 | **D-9** | Retry routing edges | ✅ DONE — merged PR #9 (23-Jun-2026) |
-| **D-10** | Builder agent (vector upsert) | ✅ DONE |
-| **D-11** | Compressor agent (context reduction) | ✅ DONE |
-| **E-8** | Context compressor agent | ✅ DONE |
-| **E-11** | Hybrid retrieval integration | ✅ DONE |
-| **E-12** | Query rewriter agent wiring | ✅ DONE |
+| **E-1** | Diagnoser agent (5-type failure classification) | ✅ DONE |
+| **E-2** | Improver agent (variant generation) | ✅ DONE |
 
-> **All Team 4 tasks across Phase D and Phase E are DONE. Team 4 is in maintenance/support mode.**
+> Corrected 30-Jun-2026: this table previously mislabeled D-10/D-11/E-11/E-12 as Team 4 tasks —
+> those IDs belong to Team 6 (D-10, D-11) and Team 9 (E-11, E-12) in `.claude/TASK_TRACKER.md`.
+> Team 4's actual canonical tasks are D-7, D-8, D-9, E-1, E-2 — all verified DONE.
+> **All Team 4 tasks are DONE. Team 4 is in maintenance/support mode.**
 
 ---
 
