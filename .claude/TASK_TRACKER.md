@@ -1,6 +1,6 @@
 # AutoRAG TASK_TRACKER.md -- Unified Execution Board
 
-**Version**: v1.3 | **Status**: Phase D 28/29 (D-14 incomplete) | Phase E 12/17 (E-10..E-14 incomplete) | Phase F 10/21 (F-9 incomplete) | **Updated**: 30-Jun-2026 (IST) — corrected after codebase verification found 7 tasks marked DONE were stubs/missing
+**Version**: v1.3 | **Status**: Phase D 28/29 (D-14 pending) | Phase E 12/17 (E-10..E-14 pending) | Phase F 10/21 (F-9 pending) | **Updated**: 30-Jun-2026 (IST) — corrected after codebase verification found 7 tasks marked DONE were stubs/missing
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Authority**: Single source of truth for all task tracking (consolidated from TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md)
 
@@ -204,7 +204,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | D-11 | Chunking adapters (Semantic, Hierarchical, Late) | Team 6 + Team 8 | Sohail Sheikh + Gopinadh Bapatla | Sprint 2 | ✅ DONE | feature/D-11-chunking-adapters | project-guides/team-6/STARTER_KIT.md | D-10 |
 | D-12 | Gemini Embedding 2 batch | Team 5 | Vishal Prasad | Sprint 2 | ✅ DONE | feature/D-12-gemini-embeddings | -- | D-10, D-6 |
 | D-13 | Dense + BM25 hybrid search | Team 6 | Sohail Sheikh | Sprint 3 | ✅ DONE | feature/D-13-hybrid-search | -- | D-10 |
-| D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Sprint 3 | 🔴 INCOMPLETE — app/retrieval/reranker.py is a stub, `raise NotImplementedError` (verified 30-Jun-2026) | feature/D-14-cohere-rerank | -- | D-10 |
+| D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Sprint 3 | ⏸ PENDING — app/retrieval/reranker.py is a stub, `raise NotImplementedError` (verified 30-Jun-2026) | feature/D-14-cohere-rerank | -- | D-10 |
 
 ---
 
@@ -260,11 +260,11 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | E-5 | Configurator wizard (6-step UI) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-5-configurator-wizard | -- | D-1 |
 | E-6 | Real-time agent progress charts | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-6-realtime-charts | -- | E-4 |
 | E-9 | Authentication UI (Login, Signup, Forgot Password — email/password only) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-9-auth-ui | project-guides/team-9/STARTER_KIT.md | D-1 |
-| E-10 | Retrieval page UI `/retrieve` (query → rewrite → chunks display + scores) | Team 9 | Saurabh Kumar | Sprint 4 | 🔴 INCOMPLETE — no page file (verified 30-Jun-2026) | feature/E-10-retrieval-ui | -- | E-4, D-13 |
-| E-11 | Evaluation page UI `/evaluation` (Unified Score gauge, RAGAS metrics, hallucination score) | Team 9 | Saurabh Kumar | Sprint 4 | 🔴 INCOMPLETE — no page file, only 1 orphan component (verified 30-Jun-2026) | feature/E-11-evaluation-ui | -- | E-4, D-15, D-16 |
-| E-12 | Deployment page UI `/deploy` (Blue/Green traffic split, Promote/Rollback buttons) | Team 9 | Saurabh Kumar | Sprint 4 | 🔴 INCOMPLETE — no page file (verified 30-Jun-2026) | feature/E-12-deployment-ui | -- | E-4, D-18 |
-| E-13 | Audit Logs UI `/audit` (table + filters + CSV export + pagination) | Team 9 | Saurabh Kumar | Sprint 4 | 🔴 INCOMPLETE — stub at app/audit-log/page.tsx (14 lines, "TODO: wire up", wrong route) (verified 30-Jun-2026) | feature/E-13-audit-logs-ui | -- | E-4, D-4 |
-| E-14 | Settings UI `/settings/*` (Profile, Org, Theme, Notifications, API Keys, Members) | Team 9 | Saurabh Kumar | Sprint 4 | 🔴 INCOMPLETE — no page files (verified 30-Jun-2026) | feature/E-14-settings-ui | -- | E-4, D-1 |
+| E-10 | Retrieval page UI `/retrieve` (query → rewrite → chunks display + scores) | Team 9 | Saurabh Kumar | Sprint 4 | ⏸ PENDING — no page file (verified 30-Jun-2026) | feature/E-10-retrieval-ui | -- | E-4, D-13 |
+| E-11 | Evaluation page UI `/evaluation` (Unified Score gauge, RAGAS metrics, hallucination score) | Team 9 | Saurabh Kumar | Sprint 4 | ⏸ PENDING — no page file, only 1 orphan component (verified 30-Jun-2026) | feature/E-11-evaluation-ui | -- | E-4, D-15, D-16 |
+| E-12 | Deployment page UI `/deploy` (Blue/Green traffic split, Promote/Rollback buttons) | Team 9 | Saurabh Kumar | Sprint 4 | ⏸ PENDING — no page file (verified 30-Jun-2026) | feature/E-12-deployment-ui | -- | E-4, D-18 |
+| E-13 | Audit Logs UI `/audit` (table + filters + CSV export + pagination) | Team 9 | Saurabh Kumar | Sprint 4 | ⏸ PENDING — stub at app/audit-log/page.tsx (14 lines, "TODO: wire up", wrong route) (verified 30-Jun-2026) | feature/E-13-audit-logs-ui | -- | E-4, D-4 |
+| E-14 | Settings UI `/settings/*` (Profile, Org, Theme, Notifications, API Keys, Members) | Team 9 | Saurabh Kumar | Sprint 4 | ⏸ PENDING — no page files (verified 30-Jun-2026) | feature/E-14-settings-ui | -- | E-4, D-1 |
 
 > **Backlog (post-launch):** Social Login (OAuth — Google/Microsoft/GitHub), Billing page, VS Code Extension (F-10)
 
@@ -282,7 +282,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | F-6 | Terraform infra finalization (ECS, ALB, WAF) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-6-terraform-prod | -- | F-1 |
 | F-7 | End-to-end smoke test (all 14 endpoints) | Team 9 | Saurabh Kumar | Sprint 5 | ✅ DONE | feature/F-7-e2e-smoke | -- | F-1, E-6 |
 | F-8 | Production launch + post-launch monitoring | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 5 | ✅ DONE | feature/F-8-prod-launch | -- | F-1 to F-7 |
-| F-9 | Observer agent (latency, cost, quality monitoring loop) | Team 1 | Ashish Singh | Sprint 5 | 🔴 INCOMPLETE — app/graph/nodes/observer.py is a stub, `raise NotImplementedError` (verified 30-Jun-2026) | feature/F-9-observer-agent | -- | E-1, F-3 |
+| F-9 | Observer agent (latency, cost, quality monitoring loop) | Team 1 | Ashish Singh | Sprint 5 | ⏸ PENDING — app/graph/nodes/observer.py is a stub, `raise NotImplementedError` (verified 30-Jun-2026) | feature/F-9-observer-agent | -- | E-1, F-3 |
 | F-10 | VS Code Extension — full IDE client implementation | Team 9 | Saurabh Kumar | Backlog | BACKLOG | feature/F-10-vscode-extension | -- | F-7, F-8 |
 | F-11 | Prometheus metric definitions — 11 metrics in app/metrics.py incl. autorag_cost_per_query_usd Gauge (Rule 86) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-11-prometheus-metrics | project-guides/team-1/STARTER_KIT.md | E-15, F-3 |
 | F-12 | agent_metrics Alembic migration — stub in migrations/versions/0006_add_agent_metrics.py — ⚠️ DO NOT apply until Architecture Review | Team 5 | Vishal Prasad | Sprint 5 | ⏸ PENDING ARCH REVIEW | feature/F-12-agent-metrics-migration | project-guides/team-5/STARTER_KIT.md | D-2 |
@@ -363,4 +363,4 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ---
 
-**Last Updated**: 30-Jun-2026 (IST) | **Next Review**: ⚠️ Codebase verification (30-Jun-2026) found 7 tasks falsely marked DONE — corrected to INCOMPLETE: D-14 (reranker stub), E-10/E-11/E-12/E-14 (no page files), E-13 (stub, wrong route), F-9 (observer stub). Phase D 28/29 (97%); Phase E 12/17 (71%); Phase F Sprint 5: 10/13 (77%) — F-9 incomplete, F-10 backlog, F-12 Arch Review; Phase F Sprint 6: 8 tasks (F-14–F-21) — all 8 PENDING (F-21 unblocked, Ch 27 added to handbook 30-Jun-2026)
+**Last Updated**: 30-Jun-2026 (IST) | **Next Review**: ⚠️ Codebase verification (30-Jun-2026) found 7 tasks falsely marked DONE — corrected to PENDING: D-14 (reranker stub), E-10/E-11/E-12/E-14 (no page files), E-13 (stub, wrong route), F-9 (observer stub). Phase D 28/29 (97%); Phase E 12/17 (71%); Phase F Sprint 5: 10/13 (77%) — F-9 pending, F-10 backlog, F-12 Arch Review; Phase F Sprint 6: 8 tasks (F-14–F-21) — all 8 PENDING (F-21 unblocked, Ch 27 added to handbook 30-Jun-2026)

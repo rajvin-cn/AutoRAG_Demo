@@ -50,11 +50,11 @@ Phase E  ⚠️ 12/17 — codebase verification (30-Jun-2026) found 5 Team 9 tas
   E-5   ✅ DONE — Configurator Wizard (6-step UI) merged PR #8 (23-Jun-2026)
   E-6   ✅ DONE — Real-time agent progress charts — merged PR #15, 26-Jun-2026
   E-9   ✅ DONE — Authentication UI (Login / Signup / Forgot Password)
-  E-10  🔴 INCOMPLETE — no app/retrieve/page.tsx, no components/retrieval/ exist
-  E-11  🔴 INCOMPLETE — no app/evaluation/page.tsx; only 1 orphan component in components/evaluation/
-  E-12  🔴 INCOMPLETE — no app/deploy/page.tsx, no components/deployment/ exist
-  E-13  🔴 INCOMPLETE — app/audit-log/page.tsx is a 14-line stub ("TODO: wire up"); wrong route, should be /audit
-  E-14  🔴 INCOMPLETE — no app/settings/* page files, no components/settings/ exist
+  E-10  🔴 PENDING — no app/retrieve/page.tsx, no components/retrieval/ exist
+  E-11  🔴 PENDING — no app/evaluation/page.tsx; only 1 orphan component in components/evaluation/
+  E-12  🔴 PENDING — no app/deploy/page.tsx, no components/deployment/ exist
+  E-13  🔴 PENDING — app/audit-log/page.tsx is a 14-line stub ("TODO: wire up"); wrong route, should be /audit
+  E-14  🔴 PENDING — no app/settings/* page files, no components/settings/ exist
 Phase F  Sprint 6 (F-14..F-21, Team 9 frontend workspaces) — all 8 PENDING, not started
   F-10  ⏸ BACKLOG — VS Code Extension (not F-9 — F-9 is the Observer agent, owned by Team 1)
 ```
@@ -80,11 +80,11 @@ Phase E:
   E-5   ✅ DONE — Configurator wizard 6-step (PR #8, 23-Jun-2026)
   E-6   ✅ DONE — Metrics charts (PR #15, 26-Jun-2026)
   E-9   ✅ DONE — Authentication UI (Login / Signup / Forgot Password)
-  E-10  🔴 INCOMPLETE — Retrieval page UI — build app/retrieve/page.tsx
-  E-11  🔴 INCOMPLETE — Evaluation page UI — build app/evaluation/page.tsx
-  E-12  🔴 INCOMPLETE — Deployment page UI — build app/deploy/page.tsx
-  E-13  🔴 INCOMPLETE — Audit Logs UI — replace app/audit-log stub with app/audit/page.tsx
-  E-14  🔴 INCOMPLETE — Settings UI — build app/settings/* page files
+  E-10  🔴 PENDING — Retrieval page UI — build app/retrieve/page.tsx
+  E-11  🔴 PENDING — Evaluation page UI — build app/evaluation/page.tsx
+  E-12  🔴 PENDING — Deployment page UI — build app/deploy/page.tsx
+  E-13  🔴 PENDING — Audit Logs UI — replace app/audit-log stub with app/audit/page.tsx
+  E-14  🔴 PENDING — Settings UI — build app/settings/* page files
 
 Phase F:
   Sprint 6 (F-14..F-21) — all 8 PENDING, not started
@@ -109,7 +109,7 @@ autorag-client/.env.example
 autorag-client/
 NOTE (verified 30-Jun-2026): ⭐(E-10 ✅) through ⭐(E-14 ✅) markers below describe the
 TARGET structure only — these files do not exist in the codebase yet. Build them to
-clear the 🔴 INCOMPLETE status above.
+clear the 🔴 PENDING status above.
 
 ├── app/
 │   ├── (auth)/

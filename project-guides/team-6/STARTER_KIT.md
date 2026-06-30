@@ -321,7 +321,7 @@ k = 60 (standard constant — never change)
 ### Teams Unblocked by Team 6
 
 ```
-Team 8   D-14 Cohere Rerank 🔴 INCOMPLETE (stub, verified 30-Jun-2026) — retrieved_chunks from D-13 ✅ delivered, but unranked until D-14 is built
+Team 8   D-14 Cohere Rerank 🔴 PENDING (stub, verified 30-Jun-2026) — retrieved_chunks from D-13 ✅ delivered, but unranked until D-14 is built
 Team 2   D-15 Evaluator     ✅ DONE — retrieval quality from D-10/D-13 evaluated
 ```
 

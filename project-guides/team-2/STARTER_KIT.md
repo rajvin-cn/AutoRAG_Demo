@@ -311,7 +311,7 @@ security/guardrails/test-datasets/adversarial-qa.json (10 questions)
 |---|---|---|
 | D-12 ✅ Gemini Embeddings | Team 5 | ✅ DONE — RAGAS vector comparison |
 | D-13 ✅ Hybrid Search | Team 6 | ✅ DONE — Retrieval pipeline to score |
-| D-14 🔴 Cohere Rerank | Team 8 | 🔴 INCOMPLETE (stub, verified 30-Jun-2026) — evaluator runs on un-reranked chunks until fixed |
+| D-14 🔴 Cohere Rerank | Team 8 | 🔴 PENDING (stub, verified 30-Jun-2026) — evaluator runs on un-reranked chunks until fixed |
 
 ### Teams That Depended on Team 2
 
