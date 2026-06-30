@@ -1283,6 +1283,19 @@ npm install
 
 ---
 
+### 🔴 `npm run dev` fails with "Module not found: Can't resolve '@supabase/ssr'" (or any other package)
+
+**Cause:** `node_modules/` is stale — the package is correctly listed in `autorag-client/package.json`, but your local `node_modules/` was installed before it was added (or got partially wiped).
+**Fix:**
+```bash
+cd PROJECT-6-AutoRAG-Architect    # repo root, not autorag-client/
+npm install                        # re-syncs node_modules to match package.json
+npm run dev --workspace=autorag-client
+```
+Because of workspace hoisting (see above), the package lands in the **root** `node_modules/@supabase/`, not `autorag-client/node_modules/` — don't be alarmed if it's missing from the subfolder, that's expected.
+
+---
+
 ### 🔴 `uvicorn: command not found`
 
 **Cause:** Either Python packages aren't installed, or you're running `uvicorn` directly instead of through `uv run`.
@@ -1292,6 +1305,32 @@ cd autorag-server
 uv venv                              # Create virtual environment first
 uv sync --all-groups                 # Install all Python packages
 uv run uvicorn app.main:app --reload # Always use "uv run" prefix
+```
+
+---
+
+### 🔴 `uv run` fails with "Failed to parse `uv.lock`" / TOML parse error
+
+**Cause:** `autorag-server/uv.lock` has an unresolved git merge conflict committed into it (literal `<<<<<<<`/`=======`/`>>>>>>>` markers). This happened once already (29-Jun-2026 merge of the Improver agent branch) and broke `uv run` for everyone until found and fixed.
+**Fix:**
+```bash
+cd autorag-server
+grep -n "^<<<<<<<\|^=======\|^>>>>>>>" uv.lock   # confirm conflict markers are the cause
+rm uv.lock
+uv lock                                          # regenerates cleanly from pyproject.toml
+uv sync --all-groups
+```
+
+---
+
+### 🔴 Backend starts but crashes with `ModuleNotFoundError: No module named 'X'`
+
+**Cause:** A package is imported in `autorag-server/app/` but missing from `pyproject.toml`'s `dependencies` list — `uv sync` only installs what's declared, so the import succeeds in someone's already-populated `.venv` but fails for everyone else. (Happened with `mlflow`, used by `app/services/mlflow_service.py` for Rule 86 experiment tracking — was never added to `pyproject.toml`.)
+**Fix:** Add the missing package to `dependencies = [...]` in `autorag-server/pyproject.toml`, then:
+```bash
+cd autorag-server
+uv lock
+uv sync --all-groups
 ```
 
 ---
