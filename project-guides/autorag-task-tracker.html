@@ -955,6 +955,12 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   <div id="risks" style="margin-bottom:16px;">
     <div class="card">
       <div class="card-title">🔴 Risk &amp; Blockers Panel</div><div class="risk-grid">
+        <div class="risk-row" style="background:#fee2e2;border-left:3px solid #dc2626;">
+          <div class="risk-icon">🔴</div>
+          <div class="risk-id" style="color:#991b1b;">D-14, E-10–E-14, F-9</div>
+          <div class="risk-name">CRITICAL — 7 tasks falsely marked DONE, verified INCOMPLETE 30-Jun-2026<br/><span style="font-size:11px;color:#991b1b;font-weight:600">D-14 + F-9 are stubs (`raise NotImplementedError`); E-10/E-12/E-14 have no page files; E-11 has only 1 orphan component; E-13 is a 14-line TODO stub at the wrong route. Root cause: docs-only commit 30cbcb3 bulk-marked Phase D/E DONE without code verification. Corrected totals: D 28/29, E 12/17, F 10/21, overall 75/92 (82%).</span></div>
+          <div class="risk-badge" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">CRITICAL</div>
+        </div>
         <div class="risk-row" style="background:#f0fdf4;border-left:3px solid #22c55e;">
           <div class="risk-icon">✅</div>
           <div class="risk-id" style="color:#16a34a;">C-8</div>
@@ -1137,7 +1143,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <div class="df-arr">→</div>
           <div class="df-box green"><span class="df-id">D-13</span><span class="df-lbl">Hybrid Search ✅</span></div>
           <span style="font-size:11px;color:#64748b;">+</span>
-          <div class="df-box gray"><span class="df-id">D-14</span><span class="df-lbl">Rerank</span></div>
+          <div class="df-box red"><span class="df-id">D-14</span><span class="df-lbl">Rerank 🔴 stub</span></div>
           <div class="df-arr">→</div>
           <span style="font-size:10px;color:#64748b;font-style:italic;">eval gate below</span>
         </div>
@@ -1223,15 +1229,15 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <span style="font-size:10px;font-weight:700;color:#5b21b6;width:72px;flex-shrink:0;">UI Pages</span>
           <div class="df-box green"><span class="df-id">E-4</span><span class="df-lbl">Dashboard ✅</span></div>
           <div class="df-arr">→</div>
-          <div class="df-box green"><span class="df-id">E-10</span><span class="df-lbl">Retrieval UI ✅</span></div>
+          <div class="df-box red"><span class="df-id">E-10</span><span class="df-lbl">Retrieval UI 🔴</span></div>
           <span style="font-size:11px;color:#64748b;">+</span>
-          <div class="df-box green"><span class="df-id">E-11</span><span class="df-lbl">Eval UI ✅</span></div>
+          <div class="df-box red"><span class="df-id">E-11</span><span class="df-lbl">Eval UI 🔴</span></div>
           <span style="font-size:11px;color:#64748b;">+</span>
-          <div class="df-box green"><span class="df-id">E-12</span><span class="df-lbl">Deploy UI ✅</span></div>
+          <div class="df-box red"><span class="df-id">E-12</span><span class="df-lbl">Deploy UI 🔴</span></div>
           <span style="font-size:11px;color:#64748b;">+</span>
-          <div class="df-box green"><span class="df-id">E-13</span><span class="df-lbl">Audit UI ✅</span></div>
+          <div class="df-box red"><span class="df-id">E-13</span><span class="df-lbl">Audit UI 🔴</span></div>
           <span style="font-size:11px;color:#64748b;">+</span>
-          <div class="df-box green"><span class="df-id">E-14</span><span class="df-lbl">Settings ✅</span></div>
+          <div class="df-box red"><span class="df-id">E-14</span><span class="df-lbl">Settings 🔴</span></div>
         </div>
       </div>
 
@@ -1244,10 +1250,10 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <span style="font-size:10px;font-weight:700;color:#5b21b6;width:72px;flex-shrink:0;">Observability</span>
           <div class="df-box green"><span class="df-id">D-1</span><span class="df-lbl">FastAPI ✅</span></div>
           <div class="df-arr">→</div>
-          <div class="df-box green"><span class="df-id">F-3</span><span class="df-lbl">Prometheus ✅</span></div>
-          <div class="df-arr">→</div>
-          <div class="df-box green"><span class="df-id">F-9</span><span class="df-lbl">Grafana ✅</span></div>
-          <div class="df-arr">→</div>
+          <div class="df-box green"><span class="df-id">F-3</span><span class="df-lbl">Prometheus + Grafana ✅</span></div>
+          <span style="font-size:11px;color:#64748b;">+</span>
+          <div class="df-box red"><span class="df-id">F-9</span><span class="df-lbl">Observer Agent 🔴 stub</span></div>
+          <span style="font-size:11px;color:#64748b;">+</span>
           <div class="df-box green"><span class="df-id">F-11</span><span class="df-lbl">Cost Metrics ✅</span></div>
           <div class="df-arr">→</div>
           <div class="df-box green"><span class="df-id">F-13</span><span class="df-lbl">Alert Rules ✅</span></div>
@@ -1319,7 +1325,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <!-- Health + Version History + Observer (blocked) -->
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <span style="font-size:10px;font-weight:700;color:#c2410c;width:72px;flex-shrink:0;">Ops / Gov</span>
-          <div class="df-box green"><span class="df-id">F-9</span><span class="df-lbl">Grafana ✅</span></div>
+          <div class="df-box red"><span class="df-id">F-9</span><span class="df-lbl">Observer Agent 🔴 stub</span></div>
           <div class="df-arr">→</div>
           <div class="df-box blue"><span class="df-id">F-19</span><span class="df-lbl">Health UI</span></div>
           <span style="font-size:11px;color:#64748b;">|</span>
