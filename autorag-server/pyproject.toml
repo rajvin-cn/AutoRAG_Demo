@@ -21,11 +21,13 @@ dependencies = [
      "sqlalchemy[asyncio]>=2.0.0",
      "alembic>=1.13.0",
      # Redis (async task queue + LangGraph checkpoint cache)
-     "redis[hasyncio]>=5.0.0",
+     "redis[hiredis]>=5.0.0",
      # Retrieval
      "cohere>=5.5.0",
      # Evaluation
      "ragas>=0.1.0",
+     # Experiment tracking
+     "mlflow>=2.14.0",
      # Observability (Prometheus + Grafana + CloudWatch per approved stack — no Sentry)
      "prometheus-fastapi-instrumentator>=7.0.0",
      "structlog>=24.0.0",
