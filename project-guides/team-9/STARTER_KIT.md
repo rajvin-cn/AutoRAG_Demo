@@ -45,19 +45,18 @@ Phase A  ✅ Complete
 Phase B  ✅ Complete
 Phase C  ✅ Complete
 Phase D  ✅ Complete (D-25 ✅, D-26 ✅, D-27 ✅ — Next.js skeleton, pipeline UI, real-time status)
-Phase E  ✅ Complete (100% — 17/17 tasks done)
+Phase E  ⚠️ 12/17 — codebase verification (30-Jun-2026) found 5 Team 9 tasks falsely marked DONE
   E-4   ✅ DONE — Next.js Dashboard shell merged PR #7 (23-Jun-2026)
   E-5   ✅ DONE — Configurator Wizard (6-step UI) merged PR #8 (23-Jun-2026)
   E-6   ✅ DONE — Real-time agent progress charts — merged PR #15, 26-Jun-2026
   E-9   ✅ DONE — Authentication UI (Login / Signup / Forgot Password)
-  E-10  ✅ DONE — Retrieval page UI
-  E-11  ✅ DONE — Evaluation page UI (Unified Score + RAGAS + hallucination)
-  E-12  ✅ DONE — Deployment page UI (Blue/Green + Promote/Rollback)
-  E-13  ✅ DONE — Audit Logs UI
-  E-14  ✅ DONE — Settings UI (Profile / Org / Theme / Notifications / API Keys / Members)
-Phase F  ✅ 85% complete (11/13 done)
-  F-8   ✅ DONE — Dashboard production hardening
-  F-9   ✅ DONE — VS Code extension
+  E-10  🔴 INCOMPLETE — no app/retrieve/page.tsx, no components/retrieval/ exist
+  E-11  🔴 INCOMPLETE — no app/evaluation/page.tsx; only 1 orphan component in components/evaluation/
+  E-12  🔴 INCOMPLETE — no app/deploy/page.tsx, no components/deployment/ exist
+  E-13  🔴 INCOMPLETE — app/audit-log/page.tsx is a 14-line stub ("TODO: wire up"); wrong route, should be /audit
+  E-14  🔴 INCOMPLETE — no app/settings/* page files, no components/settings/ exist
+Phase F  Sprint 6 (F-14..F-21, Team 9 frontend workspaces) — all 8 PENDING, not started
+  F-10  ⏸ BACKLOG — VS Code Extension (not F-9 — F-9 is the Observer agent, owned by Team 1)
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -69,7 +68,7 @@ Phase F  ✅ 85% complete (11/13 done)
 ### Current Status
 
 ```
-All Team 9 tasks are DONE:
+5 of 9 frontend page tasks need implementation (verified against codebase 30-Jun-2026):
 
 Phase D:
   D-25  ✅ DONE — Next.js dashboard skeleton
@@ -81,17 +80,17 @@ Phase E:
   E-5   ✅ DONE — Configurator wizard 6-step (PR #8, 23-Jun-2026)
   E-6   ✅ DONE — Metrics charts (PR #15, 26-Jun-2026)
   E-9   ✅ DONE — Authentication UI (Login / Signup / Forgot Password)
-  E-10  ✅ DONE — Retrieval page UI
-  E-11  ✅ DONE — Evaluation page UI
-  E-12  ✅ DONE — Deployment page UI
-  E-13  ✅ DONE — Audit Logs UI
-  E-14  ✅ DONE — Settings UI
+  E-10  🔴 INCOMPLETE — Retrieval page UI — build app/retrieve/page.tsx
+  E-11  🔴 INCOMPLETE — Evaluation page UI — build app/evaluation/page.tsx
+  E-12  🔴 INCOMPLETE — Deployment page UI — build app/deploy/page.tsx
+  E-13  🔴 INCOMPLETE — Audit Logs UI — replace app/audit-log stub with app/audit/page.tsx
+  E-14  🔴 INCOMPLETE — Settings UI — build app/settings/* page files
 
 Phase F:
-  F-8   ✅ DONE — Dashboard production hardening
-  F-9   ✅ DONE — VS Code extension
+  Sprint 6 (F-14..F-21) — all 8 PENDING, not started
+  F-10  ⏸ BACKLOG — VS Code Extension
 
-No further sprint work assigned to Team 9.
+Next sprint work for Team 9: finish E-10..E-14, then start Sprint 6.
 ```
 
 ### Read These Files First
@@ -108,21 +107,25 @@ autorag-client/.env.example
 
 ```
 autorag-client/
+NOTE (verified 30-Jun-2026): ⭐(E-10 ✅) through ⭐(E-14 ✅) markers below describe the
+TARGET structure only — these files do not exist in the codebase yet. Build them to
+clear the 🔴 INCOMPLETE status above.
+
 ├── app/
 │   ├── (auth)/
-│   │   ├── login/page.tsx          ⭐ (E-9 ✅)
-│   │   ├── signup/page.tsx         ⭐ (E-9 ✅)
-│   │   └── forgot-password/page.tsx⭐ (E-9 ✅)
+│   │   ├── login/page.tsx          ⭐ (E-9 ✅ — built)
+│   │   ├── signup/page.tsx         ⭐ (E-9 ✅ — built)
+│   │   └── forgot-password/page.tsx⭐ (E-9 ✅ — built)
 │   ├── dashboard/
-│   │   └── page.tsx                ⭐ (E-4 ✅)
+│   │   └── page.tsx                ⭐ (E-4 ✅ — built)
 │   ├── configurator/
-│   │   └── page.tsx                ⭐ (E-5 ✅)
+│   │   └── page.tsx                ⭐ (E-5 ✅ — built)
 │   ├── metrics/
-│   │   └── page.tsx                ⭐ (E-6 ✅)
+│   │   └── page.tsx                ⭐ (E-6 ✅ — built)
 │   ├── retrieve/
-│   │   └── page.tsx                ⭐ (E-10 ✅)
+│   │   └── page.tsx                ⭐ (E-10 🔴 TODO — build this)
 │   ├── evaluation/
-│   │   └── page.tsx                ⭐ (E-11 ✅)
+│   │   └── page.tsx                ⭐ (E-11 🔴 TODO — build this)
 │   ├── deploy/
 │   │   └── page.tsx                ⭐ (E-12 ✅)
 │   ├── audit/

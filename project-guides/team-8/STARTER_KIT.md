@@ -1,7 +1,7 @@
 # 🚀 Starter Kit — Team 8
 
 **Team:** Team 8 | **Lead:** Gopinadh Bapatla | **Members:** Adithya Boyapati
-**Phase:** D + E + F | **Sprint:** D-11 ✅ DONE, D-14 ✅ DONE — F-12 pending Architecture Review
+**Phase:** D + E + F | **Sprint:** D-11 ✅ DONE, D-14 🔴 INCOMPLETE (app/retrieval/reranker.py is a stub — `raise NotImplementedError`, verified 30-Jun-2026) — F-12 pending Architecture Review
 **Updated:** 29-Jun-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
@@ -44,13 +44,14 @@
 Phase A  ✅ Complete
 Phase B  ✅ Complete
 Phase C  ✅ Complete
-Phase D  ✅ Complete (Team 8 tasks)
+Phase D  ⚠️ Team 8: D-11 done, D-14 incomplete (verified 30-Jun-2026)
   D-11  ✅ DONE — LateChunker merged PR #16, 26-Jun-2026
         → app/rag/chunking/late.py — extends BaseChunker, chunk_strategy="late"
-  D-14  ✅ DONE — Cohere Rerank v3 + BGE fallback — merged
-        → app/services/rerank_service.py — 4-stage retrieval stack complete
-Phase E  ✅ Complete (100% — 17/17 tasks done)
-Phase F  ⏸ 85% complete (11/13 done)
+  D-14  🔴 INCOMPLETE — Cohere Rerank v3 + BGE fallback NOT built
+        → app/retrieval/reranker.py is a stub: `async def rerank(...): raise NotImplementedError`
+        → 4-stage retrieval stack is NOT complete — rerank stage is missing
+Phase E  ✅ Complete for Team 8 tasks (Team 8 has no Phase E tasks)
+Phase F  ⏸ 10/13 complete — F-12 pending Arch Review
   F-12  ⏸ agent_metrics Architecture Review — PENDING (blocked on arch governance)
         Next action: submit Architecture Review request to Mahesh Kumar
         This task cannot proceed until architecture team approves agent_metrics schema
@@ -65,11 +66,11 @@ Phase F  ⏸ 85% complete (11/13 done)
 ### Your Current Goal
 
 ```
-All Team 8 sprint tasks are DONE:
+D-14 needs implementation (verified 30-Jun-2026):
 
 D-11  ✅ DONE — LateChunker (chunk_strategy="late") — merged PR #16
-D-14  ✅ DONE — Cohere Rerank v3 + BGE fallback — merged
-      Full 4-stage retrieval stack is live in development.
+D-14  🔴 INCOMPLETE — Cohere Rerank v3 + BGE fallback — build app/retrieval/reranker.py
+      4-stage retrieval stack is NOT complete until D-14 is implemented.
 
 One task is pending Architecture Review (cannot proceed without approval):
 
