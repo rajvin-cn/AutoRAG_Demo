@@ -206,3 +206,51 @@ export interface ConfiguratorStepResponse {
   next_step: number | null;
   yaml_preview: string;
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Retrieval Explorer (E-10) — GET /api/v1/retrieve
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** The 7 stages of the 4-stage retrieval stack (Rule 50). */
+export type RetrievalStage =
+  | "rewrite"
+  | "embedding"
+  | "dense"
+  | "bm25"
+  | "hybrid"
+  | "rerank"
+  | "compress";
+
+/** Per-stage latency and status emitted by the retrieval pipeline. */
+export interface RetrievalStageLatency {
+  stage: RetrievalStage;
+  latency_ms: number;
+  /** Optional cross-encoder or similarity score for the stage. */
+  score?: number;
+  status: "success" | "skipped" | "error";
+}
+
+/** A single retrieved chunk from pgvector (Rule 50 §metadata). */
+export interface RetrievedChunk {
+  chunk_id: string;
+  source_uri: string;
+  score: number;
+  chunk_strategy: ChunkStrategy;
+  content: string;
+  page_number?: number;
+  metadata?: Record<string, unknown>;
+}
+
+/** Full response from GET /api/v1/retrieve. */
+export interface QueryResult {
+  original_query: string;
+  rewritten_query: string;
+  chunks: RetrievedChunk[];
+  stage_latencies: RetrievalStageLatency[];
+  total_latency_ms: number;
+  pipeline_id: string;
+  total_tokens?: number;
+  /** Raw request/response captured for the Debug Console. */
+  request_payload?: Record<string, unknown>;
+  response_payload?: Record<string, unknown>;
+}
