@@ -1,4 +1,4 @@
-"""Unit tests for chunking adapters — semantic, hierarchical (D-11)."""
+"""Unit tests for chunking adapters — semantic, hierarchical, late (D-11)."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import pytest
 
 from app.rag.chunking import (
     HierarchicalChunker,
+    LateChunker,
     SemanticChunker,
 )
 from app.schemas.document import ChunkResult, EmbeddedChunk, ParsedPage
@@ -177,6 +178,72 @@ class TestHierarchicalChunker:
 
 
 # ──────────────────────────────────────────────────────────────
+# Late Chunker (Team 8)
+# ──────────────────────────────────────────────────────────────
+
+
+class TestLateChunker:
+    @pytest.mark.asyncio
+    async def test_basic_chunking(self, sample_page: ParsedPage, embedder: object) -> None:
+        chunker = LateChunker(embedder=embedder)
+        results = await chunker.chunk(sample_page.content, _meta(sample_page), x_trace_id=TRACE_ID)
+        assert len(results) >= 1
+        assert all(r.chunk_strategy == "late" for r in results)
+
+    @pytest.mark.asyncio
+    async def test_metadata_completeness(self, embedder: object) -> None:
+        chunker = LateChunker(embedder=embedder)
+        page = _make_page(
+            "ECS Fargate is serverless. It handles auto-scaling. "
+            "The Unified Score gate is 0.85. Faithfulness blocks at 0.5."
+        )
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
+        for r in results:
+            assert r.chunk_strategy == "late"
+            assert r.parent_chunk_id is None
+            assert r.page_number == 1
+            assert r.source_uri == "s3://test-bucket/test-doc.pdf"
+            assert r.organization_id == ORG_ID
+            assert r.token_count > 0
+            assert r.chunk_id
+
+    @pytest.mark.asyncio
+    async def test_empty_page(self, embedder: object) -> None:
+        chunker = LateChunker(embedder=embedder)
+        page = _make_page("")
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
+        assert len(results) == 0
+
+    @pytest.mark.asyncio
+    async def test_single_sentence(self, embedder: object) -> None:
+        chunker = LateChunker(embedder=embedder)
+        page = _make_page("ECS Fargate is serverless.")
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
+        assert len(results) == 1
+        assert results[0].chunk_text == "ECS Fargate is serverless."
+
+    @pytest.mark.asyncio
+    async def test_token_count_matches(self, embedder: object) -> None:
+        chunker = LateChunker(embedder=embedder)
+        page = _make_page("ECS Fargate is serverless. It handles auto-scaling.")
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
+        for r in results:
+            assert r.token_count == chunker.count_tokens(r.chunk_text)
+
+    @pytest.mark.asyncio
+    async def test_chunk_index_sequential(self, embedder: object) -> None:
+        chunker = LateChunker(embedder=embedder, chunk_size=10)
+        page = _make_page(
+            "Sentence one here. Sentence two here. "
+            "Sentence three here. Sentence four here. "
+            "Sentence five here. Sentence six here."
+        )
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
+        for i, r in enumerate(results):
+            assert r.chunk_index == i
+
+
+# ──────────────────────────────────────────────────────────────
 # EmbeddedChunk — Builder output contract
 # ──────────────────────────────────────────────────────────────
 
@@ -203,6 +270,16 @@ class TestEmbeddedChunk:
         embedded = EmbeddedChunk.from_chunk_result(chunks[0], embedding=FAKE_EMBEDDING)
         assert embedded.chunk_embedding == FAKE_EMBEDDING
         assert embedded.chunk_strategy == "hierarchical"
+
+    @pytest.mark.asyncio
+    async def test_from_chunk_result_late(self, embedder: object) -> None:
+        chunker = LateChunker(embedder=embedder)
+        page = _make_page("ECS Fargate is serverless. It handles auto-scaling.")
+        chunks = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
+        assert chunks
+        embedded = EmbeddedChunk.from_chunk_result(chunks[0], embedding=FAKE_EMBEDDING)
+        assert embedded.chunk_embedding == FAKE_EMBEDDING
+        assert embedded.chunk_strategy == "late"
 
     def test_embedding_dimension_enforced(self) -> None:
         chunk = ChunkResult(
@@ -268,12 +345,12 @@ class TestSourceURIPreserved:
 
 class TestOrganizationIdPreserved:
     @pytest.mark.asyncio
-    async def test_organization_id_both_strategies(self) -> None:
+    async def test_organization_id_both_strategies(self, embedder: object) -> None:
         page = _make_page("ECS Fargate is serverless. It handles auto-scaling.")
         org = "org-prod-abc123"
         meta = _meta(page, org_id=org)
 
-        for chunker in [SemanticChunker(), HierarchicalChunker()]:
+        for chunker in [SemanticChunker(), HierarchicalChunker(), LateChunker(embedder=embedder)]:
             results = await chunker.chunk(page.content, meta, x_trace_id=TRACE_ID)
             assert all(r.organization_id == org for r in results), (
                 f"{chunker.__class__.__name__} did not preserve organization_id"
@@ -362,6 +439,13 @@ class TestChunkIdUniqueness:
     @pytest.mark.asyncio
     async def test_semantic_chunk_ids_unique(self, sample_page: ParsedPage) -> None:
         chunker = SemanticChunker()
+        results = await chunker.chunk(sample_page.content, _meta(sample_page), x_trace_id=TRACE_ID)
+        ids = [r.chunk_id for r in results]
+        assert len(ids) == len(set(ids))
+
+    @pytest.mark.asyncio
+    async def test_late_chunk_ids_unique(self, sample_page: ParsedPage, embedder: object) -> None:
+        chunker = LateChunker(embedder=embedder)
         results = await chunker.chunk(sample_page.content, _meta(sample_page), x_trace_id=TRACE_ID)
         ids = [r.chunk_id for r in results]
         assert len(ids) == len(set(ids))
