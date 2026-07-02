@@ -1447,7 +1447,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td class="t-id">D-26</td><td class="t-name">Attach IAM policies to ECS task execution role (ECR pull + Secrets Manager + CloudWatch Logs)</td><td class="t-branch">feature/D-26-terraform-iam-policies</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-27</td><td class="t-name">Add explicit security group to ALB module (ports 80/443)</td><td class="t-branch">feature/D-27-terraform-alb-security-group</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-28</td><td class="t-name">Fix VPC default availability zones from us-east-1 to ap-south-1</td><td class="t-branch">feature/D-28-terraform-vpc-az-defaults</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">D-23</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td class="t-id">D-29</td><td class="t-name">✅ Create Terraform bootstrap outputs (state_bucket_name, lock_table_name) for auto-wiring</td><td class="t-branch">feature/D-29-terraform-bootstrap-outputs</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td>—</td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">D-29</td><td class="t-name">✅ Bootstrap outputs (state_bucket_name, lock_table_name, secret_arn_*) + wire secret_arns into ecs_fargate + iam_core (02-Jul-2026)</td><td class="t-branch">feature/D-29-terraform-bootstrap-outputs</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td>—</td><td><span class="badge badge-done">DONE</span></td></tr>
       </tbody></table>
     </div>
   </div>
@@ -1665,7 +1665,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     'D-26': ['infra/modules/iam_core/main.tf'],
     'D-27': ['infra/modules/alb/main.tf'],
     'D-28': ['infra/modules/vpc/variables.tf'],
-    'D-29': ['infra/bootstrap/outputs.tf'],
+    'D-29': ['infra/bootstrap/outputs.tf', 'infra/main.tf', 'infra/environments/dev.tfvars.example', 'infra/environments/staging.tfvars.example', 'project-guides/team-10/STARTER_KIT.md'],
     'E-9':  ['autorag-client/app/(auth)/login/page.tsx', 'autorag-client/components/auth/'],
     'E-10': ['autorag-client/app/retrieve/page.tsx', 'autorag-client/components/retrieval/'],
     'E-11': ['autorag-client/app/evaluation/page.tsx', 'autorag-client/components/evaluation/'],
