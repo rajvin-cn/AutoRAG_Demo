@@ -1,6 +1,6 @@
 # 🚀 Starter Kit — Team 1
 
-**Team:** Team 1 | **Lead:** Ashish Singh | **Members:** Ashish Singh
+**Team:** Team 1 | **Lead:** Ashish Singh | **Members:** Ashish Singh, Mandeep Sharma, Ganesh Sahu
 **Phase:** D ✅ → F (verified 30-Jun-2026) | **Sprint:** Sprint 2 ✅ DONE | Sprint 5: F-1..F-8, F-11, F-13 ✅ DONE; F-9 🔴 PENDING
 **Updated:** 02-Jul-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
@@ -36,6 +36,8 @@
 | Name | Role | Responsibility |
 |------|------|---------------|
 | Ashish Singh | Lead | Infrastructure, DB Bootstrap, Terraform |
+| Mandeep Sharma | Engineer | ECS Fargate modules + CI/CD pipeline |
+| Ganesh Sahu | Engineer | Observer agent (F-9) + Prometheus metrics |
 
 ## Current Phase
 
@@ -114,7 +116,7 @@ infra/
 
 ```
 Database Schema Bootstrap (D-2) ✅ DONE
-ECS Fargate Infrastructure (F-1 ✅, F-2 ✅, F-3 ✅ DONE; F-4, F-6, F-9 PENDING)
+ECS Fargate Infrastructure (F-1 ✅, F-2 ✅, F-3 ✅, F-4 ✅, F-6 ✅ DONE; F-9 PENDING)
 ECS Fargate task definitions
 ECR image repositories
 ALB + WAF rules

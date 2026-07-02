@@ -127,17 +127,17 @@ clear the 🔴 PENDING status above.
 │   ├── evaluation/
 │   │   └── page.tsx                ⭐ (E-11 ✅ DONE — PR #34)
 │   ├── deploy/
-│   │   └── page.tsx                ⭐ (E-12 ✅)
+│   │   └── page.tsx                ⭐ (E-12 🔴 PENDING — build this)
 │   ├── audit/
-│   │   └── page.tsx                ⭐ (E-13 ✅)
+│   │   └── page.tsx                ⭐ (E-13 🔴 PENDING — build this)
 │   └── settings/
-│       ├── layout.tsx              ⭐ (E-14 ✅ sub-nav)
-│       ├── profile/page.tsx        ⭐ (E-14 ✅)
-│       ├── organization/page.tsx   ⭐ (E-14 ✅)
-│       ├── theme/page.tsx          ⭐ (E-14 ✅)
-│       ├── notifications/page.tsx  ⭐ (E-14 ✅)
-│       ├── api-keys/page.tsx       ⭐ (E-14 ✅)
-│       └── members/page.tsx        ⭐ (E-14 ✅)
+│       ├── layout.tsx              ⭐ (E-14 🔴 PENDING — sub-nav)
+│       ├── profile/page.tsx        ⭐ (E-14 🔴 PENDING)
+│       ├── organization/page.tsx   ⭐ (E-14 🔴 PENDING)
+│       ├── theme/page.tsx          ⭐ (E-14 🔴 PENDING)
+│       ├── notifications/page.tsx  ⭐ (E-14 🔴 PENDING)
+│       ├── api-keys/page.tsx       ⭐ (E-14 🔴 PENDING)
+│       └── members/page.tsx        ⭐ (E-14 🔴 PENDING)
 ├── components/
 │   ├── auth/                       ⭐ (E-9 ✅ AuthCard, LoginForm, SignupForm)
 │   ├── pipeline/                   ⭐ (E-4 ✅ PipelineList, PipelineCard)
@@ -145,9 +145,9 @@ clear the 🔴 PENDING status above.
 │   ├── charts/                     ⭐ (E-6 ✅ recharts)
 │   ├── retrieval/                  ⭐ (E-10 ✅ QueryInput, ChunkList)
 │   ├── evaluation/                 ⭐ (E-11 ✅ UnifiedScoreGauge, RAGASMetrics)
-│   ├── deployment/                 ⭐ (E-12 ✅ BlueGreenBar, DeployActionButtons)
-│   ├── audit/                      ⭐ (E-13 ✅ FilterBar, AuditLogsTable)
-│   └── settings/                   ⭐ (E-14 ✅ ProfileForm, APIKeysList)
+│   ├── deployment/                 ⭐ (E-12 🔴 PENDING — BlueGreenBar, DeployActionButtons)
+│   ├── audit/                      ⭐ (E-13 🔴 PENDING — FilterBar, AuditLogsTable)
+│   └── settings/                   ⭐ (E-14 🔴 PENDING — ProfileForm, APIKeysList)
 ├── services/
 │   └── api-client.ts               ⭐ (extend with queryRetrieval, getObserve, listAuditLog)
 └── types/
@@ -169,9 +169,9 @@ Metrics Chart components (E-6 ✅)
 Authentication UI — Login / Signup / Forgot Password (E-9 ✅)
 Retrieval Explorer page /retrieve (E-10 ✅)
 Evaluation Dashboard page /evaluation (E-11 ✅)
-Deployment Control page /deploy (E-12 ✅)
-Audit Logs page /audit (E-13 ✅)
-Settings pages /settings/* — 6 sub-pages (E-14 ✅)
+Deployment Control page /deploy (E-12 🔴 PENDING)
+Audit Logs page /audit (E-13 🔴 PENDING)
+Settings pages /settings/* — 6 sub-pages (E-14 🔴 PENDING)
 All autorag-client frontend components
 ```
 

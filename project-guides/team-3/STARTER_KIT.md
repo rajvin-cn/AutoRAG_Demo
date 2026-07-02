@@ -42,10 +42,7 @@
 ## Current Phase
 
 ```
-Phase D  ✅ DONE — all Team 3 Phase D tasks complete
-  D-7   ✅ DONE — LangGraph GraphState schema
-  D-8   ✅ DONE — PostgresSaver checkpointing
-  D-9   ✅ DONE — Retry routing edges
+Phase D  N/A — Team 3 has no Phase D tasks (D-7/D-8/D-9 are owned by Team 4)
 Phase E  ✅ DONE — all Team 3 Phase E tasks complete
   E-2   ✅ DONE — Improver Agent (PR #12, 23-Jun-2026) — TokenGuardrail wired
   E-3   ✅ DONE — MLflow Telemetry (evaluator + cost metrics)
@@ -67,9 +64,7 @@ C-9b   ✅ DONE — Frontend env setup
 All Team 3 tasks are DONE. Team 3 is in maintenance/support mode.
 
 Completed:
-  D-7  ✅ LangGraph GraphState schema
-  D-8  ✅ PostgresSaver checkpointing
-  D-9  ✅ Retry routing edges
+  C-9b ✅ Frontend env setup
   E-2  ✅ Improver Agent (PR #12)
   E-3  ✅ MLflow Telemetry
   E-15 ✅ LLM Service wrapper

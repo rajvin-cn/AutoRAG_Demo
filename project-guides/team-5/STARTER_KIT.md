@@ -1,7 +1,7 @@
 # 🚀 Starter Kit — Team 5
 
 **Team:** Team 5 | **Lead:** Vishal Prasad | **Members:** Vishal Prasad, Ramgopal Gupta
-**Phase:** D ✅ → F | **Sprint:** D-3 ✅, D-5 ✅, D-12 ✅, D-19 ✅ — DONE; F-12 🚨 IMMEDIATE — apply migration today
+**Phase:** D ✅ → F | **Sprint:** D-3 ✅, D-5 ✅, D-12 ✅, D-19 ✅ — DONE; F-12 ⏳ BLOCKED — Supabase dev paused (apply after Mahesh restores at app.supabase.com)
 > Corrected 30-Jun-2026: this kit previously claimed D-15/D-16 (Team 2's tasks) and reused
 > E-13/E-14 (Team 9's canonical IDs) as informal labels for unrelated agent notes below —
 > both mislabels fixed throughout this file.
@@ -51,9 +51,9 @@ D-12  ✅ DONE — Gemini Embedding 2 Batch Service (PR #22, 26-Jun-2026)
         → embedding_service.py: 768-dim, batch up to 100 chunks, x_trace_id propagated
 Internal (no canonical TASK_TRACKER ID) — Redis task queue (async worker coordination)
 Internal (no canonical TASK_TRACKER ID) — Task polling endpoint (/api/v1/jobs/{id})
-F-12  🚨 IMMEDIATE — ADR-006 approved by Mahesh Kumar (02-Jul-2026). Code merged. Run TODAY:
-        cd autorag-server && uv run alembic upgrade 0006
-        Blocks Rule 86 cost telemetry (Prometheus + MLflow cost_per_query_usd)
+F-12  ⏳ BLOCKED — ADR-006 approved (02-Jul-2026). Code merged. Migration cannot run until
+        Mahesh restores Supabase dev project at app.supabase.com (project is paused).
+        After restore: cd autorag-server && uv run alembic upgrade 0006
 
 NOTE (corrected 30-Jun-2026): the two items above were previously mislabeled D-15/D-16
 (Team 2's canonical IDs — Unified Score / RAGAS metrics). The "Observer Agent" and
@@ -79,9 +79,9 @@ D-12  ✅ Gemini Embedding 2 Batch Service — DONE
 D-19  ✅ audit_log cost_limit_exceeded event type — DONE
 Internal — Redis task queue — DONE (no canonical TASK_TRACKER ID)
 Internal — Task polling endpoint — DONE (no canonical TASK_TRACKER ID)
-F-12  🚨 IMMEDIATE — ADR-006 APPROVED (02-Jul-2026). Run: cd autorag-server && uv run alembic upgrade 0006
-
-Team 5 action required TODAY: apply the agent_metrics migration against Supabase dev.
+F-12  ⏳ BLOCKED — ADR-006 APPROVED (02-Jul-2026). Supabase dev project is paused.
+      Action: Mahesh restores project at app.supabase.com, then run:
+      cd autorag-server && uv run alembic upgrade 0006
 ```
 
 ### Read These Files First
@@ -369,7 +369,7 @@ uv run uvicorn app.main:app --reload
 Required env vars (`autorag-server/.env.dev`):
 
 ```bash
-GEMINI_API_KEY=euri-<key>
+EURI_API_KEY=euri-<key>
 LLM_BASE_URL=https://api.euron.one/api/v1/euri
 DATABASE_URL=postgresql+asyncpg://...
 SUPABASE_URL=https://uibqmwoofkviwrqjwtji.supabase.co

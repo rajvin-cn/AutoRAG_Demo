@@ -1,7 +1,7 @@
 # 🚀 Starter Kit — Team 8
 
 **Team:** Team 8 | **Lead:** Gopinadh Bapatla | **Members:** Adithya Boyapati
-**Phase:** D + E + F | **Sprint:** D-11 ✅ DONE, D-14 🔴 PENDING (app/retrieval/reranker.py is a stub — `raise NotImplementedError`, verified 30-Jun-2026) — F-12 🚨 IMMEDIATE (ADR-006 approved 02-Jul-2026)
+**Phase:** D + E + F | **Sprint:** D-11 ✅ DONE, D-14 🔴 PENDING (app/retrieval/reranker.py is a stub — `raise NotImplementedError`, verified 30-Jun-2026) — F-12 ⏳ BLOCKED (ADR-006 approved 02-Jul-2026; Supabase dev paused)
 **Updated:** 02-Jul-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
@@ -52,9 +52,9 @@ Phase D  ⚠️ Team 8: D-11 done, D-14 incomplete (verified 30-Jun-2026)
         → 4-stage retrieval stack is NOT complete — rerank stage is missing
 Phase E  ✅ Complete for Team 8 tasks (Team 8 has no Phase E tasks)
 Phase F  ⏸ 10/13 complete — F-12 IMMEDIATE (ADR-006 approved 02-Jul-2026)
-  F-12  🚨 IMMEDIATE — ADR-006 approved by Mahesh Kumar (02-Jul-2026). Code merged.
-        Next action (Team 5 / Vishal Prasad): cd autorag-server && uv run alembic upgrade 0006
-        Blocks Prometheus autorag_agent_cost_usd_total + MLflow cost_per_query_usd
+  F-12  ⏳ BLOCKED — ADR-006 approved (02-Jul-2026). Code merged.
+        Migration blocked: Supabase dev project is paused.
+        After Mahesh restores at app.supabase.com: cd autorag-server && uv run alembic upgrade 0006
 ```
 
 [↑ Back to top](#-table-of-contents)
@@ -74,9 +74,9 @@ D-14  🔴 PENDING — Cohere Rerank v3 + BGE fallback — build app/retrieval/r
 
 One task is pending Architecture Review (cannot proceed without approval):
 
-F-12  🚨 IMMEDIATE — ADR-006 APPROVED (Mahesh Kumar, 02-Jul-2026).
-      Code already merged: agent_metrics_repository.py + llm_service.py wired.
-      Action (Team 5 / Vishal Prasad): cd autorag-server && uv run alembic upgrade 0006
+F-12  ⏳ BLOCKED — ADR-006 APPROVED (02-Jul-2026). Code merged.
+      Supabase dev project is paused. Migration cannot run until project is restored.
+      Action after restore: cd autorag-server && uv run alembic upgrade 0006
       Until applied: every LLM call logs "agent_metrics_insert_failed" silently.
 ```
 
