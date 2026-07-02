@@ -169,14 +169,14 @@ User uploads documents
 | Team | Lead(s) | Size | What They Build | Phase D Tasks |
 |------|---------|------|----------------|--------------|
 | 🟣 **Team 10** | Mahesh Kumar, Bhavesh Patel | 2 | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management | D-1 ✅, D-4 ✅, D-18 ✅, D-19 ✅, D-20 ✅, D-21 ✅, D-22 ✅, D-23 ✅, D-24 ✅, D-25 ✅, D-29 ✅, F-8 ✅ |
-| ⬛ **Team 1** | Ashish Singh | 3 | AWS cloud setup — network, containers, security, Redis queue | D-2 ✅, D-26 ✅, D-27 ✅, D-28 ✅, F-1 ✅, F-2 ✅, F-3 ✅, F-4 ✅, F-6 ✅, F-9 (pending), F-11 ✅, F-13 ✅ |
+| ⬛ **Team 1** | Ashish Singh | 3 | AWS cloud setup — network, containers, security, Redis queue | D-2 ✅, D-26 ✅, D-27 ✅, D-28 ✅, F-1 ✅, F-2 ✅, F-3 ✅, F-4 ✅, F-6 ✅, F-9 ✅, F-11 ✅, F-13 ✅ |
 | 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests | D-15 ✅, D-16 ✅, D-17 ✅ |
 | 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging + LLM cost tracking | C-9b ✅, E-3 ✅, E-7 ✅, E-15 ✅, E-16 ✅, E-17 ✅ |
 | 🔵 **Team 4** | Vanishree | 2 | LangGraph flowchart that controls all 9 agents and saves their progress | D-7 ✅, D-8 ✅, D-9 ✅, E-1 ✅, E-2 ✅ |
-| 🔵 **Team 5** | Vishal Prasad | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3 ✅, D-5 ✅, D-12 ✅, D-19 ✅, F-12 ⏸ (Arch Review) |
+| 🔵 **Team 5** | Vishal Prasad | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3 ✅, D-5 ✅, D-12 ✅, D-19 ✅, F-12 🚨 (apply migration) |
 | 🔵 **Team 6** | Sohail Sheikh | 3 | Vector search tables + hybrid search pipeline (finds the right document chunks) | D-10 ✅, D-11 ✅ (shared w/ Team 8), D-13 ✅, E-8 ✅ |
 | 🔵 **Team 7** | Santosh Kumar Biswal | 3 | PII detector & masker + document parser (PDF, Word, HTML) | D-5 ✅, D-6 ✅ |
-| 🔵 **Team 8** | Gopinadh Bapatla | 2 | Document splitter + Cohere reranker + Compressor agent | D-11 ✅ (shared w/ Team 6), D-14 (pending) |
+| 🔵 **Team 8** | Gopinadh Bapatla | 2 | Document splitter + Cohere reranker + Compressor agent | D-11 ✅ (shared w/ Team 6), D-14 ✅ |
 | 🟢 **Team 9** | Saurabh Kumar | 2 | Web dashboard, setup wizard, live agent progress charts, VS Code Extension (Phase F backlog) | E-4 ✅, E-5 ✅, E-6 ✅, E-9 ✅, F-7 ✅, D-21 ✅, D-22 ✅, E-10 ✅, E-11–E-14 (pending), F-14–F-21 (pending), F-10 (backlog) |
 
 [↑ Back to Table of Contents](#-table-of-contents)
@@ -353,7 +353,7 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 | Configurator Wizard (6-step) | `/configurator` | E-5 ✅ |
 | Real-time Agent Progress | `/dashboard/[id]` | E-6 ✅ |
 | Retrieval Explorer | `/retrieve` | E-10 ✅ (PR #32, 02-Jul-2026) |
-| Evaluation Dashboard | `/evaluation` | E-11 ⏸ (pending — no page file yet) |
+| Evaluation Dashboard | `/evaluation` | E-11 ✅ (PR #34, 02-Jul-2026) |
 | Deployment Control (Blue/Green) | `/deploy` | E-12 ⏸ (pending — no page file yet) |
 | Audit Logs | `/audit` | E-13 ⏸ (pending — stub only, wrong route) |
 | Settings | `/settings/*` | E-14 ⏸ (pending — no page files yet) |
@@ -466,7 +466,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │
 ├── 📁 architecture/                   ← HUMAN-READABLE ARCHITECTURE DOCS
 │   ├── README.md                      ← Navigation index for leads and reviewers
-│   └── adr-index.md                   ← All 5 technology decisions summarised
+│   └── adr-index.md                   ← All 6 technology decisions summarised
 │
 ├── 📁 scripts/                        ← UTILITY SCRIPTS
 │   ├── dev-setup.sh                   ← First-time setup script (Mac/Linux)
