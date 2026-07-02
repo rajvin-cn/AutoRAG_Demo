@@ -261,26 +261,31 @@ async def create_workflow_with_checkpointer() -> (
             app.state.workflow = workflow
             yield
 
-    In local/testing environments (no SUPABASE_DB_URL) falls back to MemorySaver
+    In local/testing environments (no DATABASE_URL) falls back to MemorySaver
     so the graph still runs without a database connection.
 
     Every graph invocation must pass:
         config={"configurable": {"thread_id": pipeline_id, "x_trace_id": x_trace_id}}
     """
-    db_url = settings.supabase_db_url
+    # Use DATABASE_URL (set by docker-compose for local) or fall back to SUPABASE_DB_URL
+    db_url = settings.database_url if settings.is_local else settings.supabase_db_url
     if not db_url:
         logger.warning(
-            "SUPABASE_DB_URL not set — using MemorySaver (no persistence). "
+            "DATABASE_URL not set — using MemorySaver (no persistence). "
             "This is only acceptable in local/testing environments."
         )
         yield build_autorag_graph(checkpointer=MemorySaver())
         return
 
+    # Convert SQLAlchemy URL format to psycopg format (LangGraph requirement)
+    # postgresql+asyncpg://... → postgresql://...
+    db_url_psycopg = db_url.replace("postgresql+asyncpg://", "postgresql://")
+
     from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver  # noqa: PLC0415
 
-    async with AsyncPostgresSaver.from_conn_string(db_url) as checkpointer:
+    async with AsyncPostgresSaver.from_conn_string(db_url_psycopg) as checkpointer:
         await checkpointer.setup()
-        logger.info("AsyncPostgresSaver ready — checkpointing to Supabase PostgreSQL")
+        logger.info("AsyncPostgresSaver ready — checkpointing to PostgreSQL")
         yield build_autorag_graph(checkpointer=checkpointer)
 
 

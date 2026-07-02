@@ -28,3 +28,5 @@ yarn-error.log*
 
 # OS specific
 .DS_Store
+
+package-lock.json

@@ -208,49 +208,66 @@ export interface ConfiguratorStepResponse {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Retrieval Explorer (E-10) — GET /api/v1/retrieve
+// Retrieval Explorer (E-10) — Chapter 22 specifications
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** The 7 stages of the 4-stage retrieval stack (Rule 50). */
-export type RetrievalStage =
-  | "rewrite"
-  | "embedding"
-  | "dense"
-  | "bm25"
-  | "hybrid"
-  | "rerank"
-  | "compress";
-
-/** Per-stage latency and status emitted by the retrieval pipeline. */
-export interface RetrievalStageLatency {
-  stage: RetrievalStage;
-  latency_ms: number;
-  /** Optional cross-encoder or similarity score for the stage. */
-  score?: number;
-  status: "success" | "skipped" | "error";
+/** POST /api/v1/retrieval/query request payload. */
+export interface RetrievalRequest {
+  pipeline_id: string;
+  query: string;
+  top_k?: number;
+  filters?: Record<string, unknown>;
 }
 
-/** A single retrieved chunk from pgvector (Rule 50 §metadata). */
+/** Individual stage in the 8-stage retrieval pipeline (Chapter 22.9). */
+export interface RetrievalStage {
+  stage_name: "rewrite" | "embedding" | "dense_search" | "bm25" | "hybrid_merge" | "reranker" | "compression" | "final_context";
+  latency_ms: number;
+  score?: number;
+  status: "pending" | "running" | "completed" | "failed";
+  output?: string;
+}
+
+/** Retrieved chunk with similarity score and metadata (Chapter 22.10). */
 export interface RetrievedChunk {
   chunk_id: string;
+  text: string;
+  similarity_score: number;
   source_uri: string;
-  score: number;
   chunk_strategy: ChunkStrategy;
-  content: string;
   page_number?: number;
-  metadata?: Record<string, unknown>;
+  metadata: Record<string, unknown>;
 }
 
-/** Full response from GET /api/v1/retrieve. */
-export interface QueryResult {
+/** Retrieval metrics breakdown (Chapter 22.11 — Rule 86 compliance). */
+export interface RetrievalMetrics {
+  total_latency_ms: number;
+  retrieval_time_ms: number;
+  rewrite_time_ms: number;
+  embedding_time_ms: number;
+  search_time_ms: number;
+  rerank_time_ms: number;
+  compression_time_ms: number;
+  retrieved_tokens: number;
+}
+
+/** POST /api/v1/retrieval/query response payload (API_SPEC.md + Chapter 22.14). */
+export interface RetrievalResult {
+  query_id: string;
   original_query: string;
   rewritten_query: string;
   chunks: RetrievedChunk[];
-  stage_latencies: RetrievalStageLatency[];
-  total_latency_ms: number;
+  stages: RetrievalStage[];
+  metrics: RetrievalMetrics;
+  trace_id: string;
+}
+
+/** GET /api/v1/retrieval/history response item. */
+export interface RetrievalHistoryItem {
+  query_id: string;
+  query: string;
   pipeline_id: string;
-  total_tokens?: number;
-  /** Raw request/response captured for the Debug Console. */
-  request_payload?: Record<string, unknown>;
-  response_payload?: Record<string, unknown>;
+  total_latency_ms: number;
+  chunk_count: number;
+  created_at: string;
 }
