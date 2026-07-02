@@ -24,6 +24,7 @@ import type {
   Pipeline,
   PipelineDetail,
   Project,
+  QueryResult,
   ScoreResult,
 } from "@/types";
 
@@ -152,6 +153,13 @@ export const apiClient = {
 
   // ── Jobs ──────────────────────────────────────────────────────────────────────
   pollJob: (jobId: string): Promise<JobStatusResponse> => apiFetch(`/api/v1/jobs/${jobId}`),
+
+  // ── Retrieval Explorer (E-10; Chapter 22) ────────────────────────────────────
+  /** GET /retrieve — runs the full 4-stage retrieval stack for a query (Rule 50). */
+  queryRetrieval: (query: string, pipelineId: string): Promise<QueryResult> => {
+    const params = new URLSearchParams({ query, pipeline_id: pipelineId });
+    return apiFetch(`/api/v1/retrieve?${params.toString()}`);
+  },
 
   // ── Health (NON-enveloped; used for the Header connectivity dot) ──────────────
   checkHealth: async (): Promise<HealthResponse> => {
