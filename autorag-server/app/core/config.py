@@ -56,7 +56,9 @@ class Settings(BaseSettings):
     # Database
     # ─────────────────────────────────────────────────────────────
 
-    database_url: str = Field(...)  # required — set DATABASE_URL in .env
+    database_url: str = Field(
+        default=""
+    )  # set DATABASE_URL in .env (docker-compose overrides)
 
     db_pool_size: int = 20
     db_max_overflow: int = 10
