@@ -65,6 +65,20 @@
 
 **Need help?** See [Section 18: Troubleshooting](#18-troubleshooting-common-problems)
 
+### ⚡ Fast Track — Already have Docker, Git, and your `.env` filled in?
+
+```bash
+# Everything (recommended — backend + frontend + DB + Redis + Prometheus + Grafana)
+docker compose up -d
+# → Frontend: http://localhost:3000  |  Backend: http://localhost:8000/docs
+
+# OR run backend + frontend natively (faster reload, needs Python 3.11 + uv + Node.js):
+docker compose up -d postgres redis           # infra only
+cd autorag-server && uv sync --all-groups && uv run uvicorn app.main:app --reload   # terminal 1
+npm install && npm run dev --workspace=autorag-client                               # terminal 2, repo root
+```
+Hit an error? Both paths are covered in [Section 18: Troubleshooting](#18-troubleshooting-common-problems) — lock file corruption, missing dependencies, and stale `node_modules/` are the most common ones.
+
 ---
 
 ## 1. What Is This Project?
@@ -154,16 +168,16 @@ User uploads documents
 
 | Team | Lead(s) | Size | What They Build | Phase D Tasks |
 |------|---------|------|----------------|--------------|
-| 🟣 **Team 10** | Mahesh Kumar, Bhavesh Patel | 2 | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management | D-1 ✅, D-4, D-18, D-20 ✅, D-21 ✅, D-22 ✅, D-23 ✅, D-24 ✅, D-25 ✅, D-29 ✅ |
-| ⬛ **Team 1** | Ashish Singh | 3 | AWS cloud setup — network, containers, security, Redis queue | D-2 ✅, D-26 ✅, D-27 ✅, D-28 ✅, F-1, F-2, F-3, F-4, F-6, F-9, F-11 ✅, F-13 ✅ |
+| 🟣 **Team 10** | Mahesh Kumar, Bhavesh Patel | 2 | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management | D-1 ✅, D-4 ✅, D-18 ✅, D-19 ✅, D-20 ✅, D-21 ✅, D-22 ✅, D-23 ✅, D-24 ✅, D-25 ✅, D-29 ✅, F-8 ✅ |
+| ⬛ **Team 1** | Ashish Singh | 3 | AWS cloud setup — network, containers, security, Redis queue | D-2 ✅, D-26 ✅, D-27 ✅, D-28 ✅, F-1 ✅, F-2 ✅, F-3 ✅, F-4 ✅, F-6 ✅, F-9 (pending), F-11 ✅, F-13 ✅ |
 | 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests | D-15 ✅, D-16 ✅, D-17 ✅ |
-| 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging + LLM cost tracking | C-9b, E-3, E-7, E-15 ✅, E-16, E-17 (Sprint 4) |
+| 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging + LLM cost tracking | C-9b ✅, E-3 ✅, E-7 ✅, E-15 ✅, E-16 ✅, E-17 ✅ |
 | 🔵 **Team 4** | Vanishree | 2 | LangGraph flowchart that controls all 9 agents and saves their progress | D-7 ✅, D-8 ✅, D-9 ✅, E-1 ✅, E-2 ✅ |
-| 🔵 **Team 5** | Vishal Prasad | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3, D-5 ✅, D-12 ✅, F-12 ⏸ |
-| 🔵 **Team 6** | Sohail Sheikh | 3 | Vector search tables + hybrid search pipeline (finds the right document chunks) | D-10 ✅, D-11 ✅, D-13 ✅, D-14, E-8 ✅ |
+| 🔵 **Team 5** | Vishal Prasad | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3 ✅, D-5 ✅, D-12 ✅, D-19 ✅, F-12 ⏸ (Arch Review) |
+| 🔵 **Team 6** | Sohail Sheikh | 3 | Vector search tables + hybrid search pipeline (finds the right document chunks) | D-10 ✅, D-11 ✅ (shared w/ Team 8), D-13 ✅, E-8 ✅ |
 | 🔵 **Team 7** | Santosh Kumar Biswal | 3 | PII detector & masker + document parser (PDF, Word, HTML) | D-5 ✅, D-6 ✅ |
-| 🔵 **Team 8** | Gopinadh Bapatla | 2 | Document splitter + Cohere reranker + Compressor agent | D-11 ✅, D-14 |
-| 🟢 **Team 9** | Saurabh Kumar | 2 | Web dashboard, setup wizard, live agent progress charts, VS Code Extension (Phase F backlog) | E-4 ✅, E-5 ✅, E-6 ✅, F-7, D-21 ✅, D-22 ✅ (F-10 backlog) |
+| 🔵 **Team 8** | Gopinadh Bapatla | 2 | Document splitter + Cohere reranker + Compressor agent | D-11 ✅ (shared w/ Team 6), D-14 (pending) |
+| 🟢 **Team 9** | Saurabh Kumar | 2 | Web dashboard, setup wizard, live agent progress charts, VS Code Extension (Phase F backlog) | E-4 ✅, E-5 ✅, E-6 ✅, E-9 ✅, F-7 ✅, D-21 ✅, D-22 ✅, E-10–E-14 (pending), F-14–F-21 (Sprint 6 pending), F-10 (backlog) |
 
 [↑ Back to Table of Contents](#-table-of-contents)
 
@@ -188,7 +202,7 @@ The project is structured in **6 phases** (A–F) executed sequentially:
 
 ---
 
-> **📋 Phase D is ACTIVE — Sprint 1 live (09-Jun-2026).**
+> **📋 Phases D/E/F are ACTIVE (see phase table above for current %).**
 > For full task details, sprint assignments, and per-team acceptance criteria see:
 > **[`project-guides/`](project-guides/)** — starter kits for all 10 teams
 > 📊 **[Live HTML Task Tracker →](project-guides/autorag-task-tracker.html)** — all 92 tasks, sprint boards, team assignments
@@ -335,14 +349,14 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 | Page | Route | Sprint Task |
 |------|-------|-------------|
 | Login / Signup / Forgot Password | `/(auth)/*` | E-9 ✅ |
-| Dashboard (pipelines + HITL queue) | `/dashboard` | E-4 |
+| Dashboard (pipelines + HITL queue) | `/dashboard` | E-4 ✅ |
 | Configurator Wizard (6-step) | `/configurator` | E-5 ✅ |
 | Real-time Agent Progress | `/dashboard/[id]` | E-6 ✅ |
-| Retrieval Explorer | `/retrieve` | E-10 |
-| Evaluation Dashboard | `/evaluate` | E-11 |
-| Deployment Control (Blue/Green) | `/deploy` | E-12 |
-| Audit Logs | `/audit-log` | E-13 |
-| Settings | `/settings/*` | E-14 |
+| Retrieval Explorer | `/retrieve` | E-10 ⏸ (pending — no page file yet) |
+| Evaluation Dashboard | `/evaluation` | E-11 ⏸ (pending — no page file yet) |
+| Deployment Control (Blue/Green) | `/deploy` | E-12 ⏸ (pending — no page file yet) |
+| Audit Logs | `/audit` | E-13 ⏸ (pending — stub only, wrong route) |
+| Settings | `/settings/*` | E-14 ⏸ (pending — no page files yet) |
 
 [↑ Back to Table of Contents](#-table-of-contents)
 
@@ -380,17 +394,22 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 ├── 📁 autorag-server/                 ← PYTHON BACKEND (FastAPI + LangGraph)
 │   ├── app/
 │   │   ├── main.py                    ← Entry point — starts the FastAPI application
+│   │   ├── api/v1/                    ← Versioned FastAPI routers (mounted at /api/v1/)
 │   │   ├── core/                      ← Config, security, shared utilities
 │   │   ├── routes/                    ← The 14 API endpoints (receive requests only — no logic)
+│   │   ├── auth/                      ← JWT auth helpers, token validation
 │   │   ├── services/                  ← All business logic lives here
 │   │   ├── repositories/              ← All database read/write operations live here
 │   │   ├── models/                    ← Database table definitions (9 tables)
 │   │   ├── db/                        ← Database connection and session management
 │   │   ├── graph/                     ← LangGraph agent node functions (the 9 agents)
+│   │   ├── rag/                       ← RAG pipeline (chunking/, ingestion/ sub-modules)
 │   │   ├── chunkers/                  ← Document splitting strategies (semantic, hierarchical, late)
 │   │   ├── retrieval/                 ← Search pipeline (dense → hybrid → rerank → HyDE)
 │   │   ├── guardrails/                ← Safety checks (PII, injection, hallucination detection)
-│   │   └── schemas/                   ← Request/response data shapes (Pydantic models)
+│   │   ├── schemas/                   ← Request/response data shapes (Pydantic models)
+│   │   ├── prompts/                   ← Jinja2 prompt templates (versioned, PII-free)
+│   │   └── utils/                     ← Shared helpers (date, logging, UUID, formatting)
 │   ├── migrations/                    ← Alembic database migration files
 │   │   └── versions/                  ← 0001_base → 0002_schema → 0003_indexes → 0004_trigger
 │   ├── tests/
@@ -454,7 +473,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │   ├── dev-setup.ps1                  ← First-time setup script (Windows)
 │   ├── check-stack-sync.sh            ← Detects stale/wrong technology references in code
 │   ├── check-stack-sync.ps1           ← Same for Windows
-│   └── post_pr_update.py              ← 7-pass post-PR auto-update (stale refs, links, HTML tracker, OCR fix)
+│   └── post_pr_update.py              ← 8-pass post-PR auto-update (stale refs, links, HTML tracker, OCR fix, CHANGELOG/ROLLBACK sync)
 │
 ├── 📁 project_docs/                   ← FORMAL PROJECT DOCUMENTS
 │   │                                    BRD, PRD, Architecture docs, team briefings
@@ -465,7 +484,10 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │   ├── ONBOARDING.md                  ← New team member start here (Day 1 reading order)
 │   ├── PROJECT_TREE.md                ← Full annotated file tree with descriptions
 │   ├── Git_Branching_Strategy_and_Team_Workflow_Guide.md ← Git workflow, branching strategy, PR process
-│   └── AutoRAG_Complete_Infrastructure_Setup_Guide.md ← Definitive infra + CI/CD + agents + troubleshooting (25 sections)
+│   ├── Frontend-Engineering-Handbook-v2.0.md ← 36-chapter UI/UX + screen specs (read before building any frontend page)
+│   ├── ROLLBACK_STRATEGY.md           ← Per-task + per-team rollback commands, emergency ECS rollback steps
+│   ├── autorag-task-tracker.html      ← Live visual task tracker — all 92 tasks, sprint boards, dependency flow
+│   └── team-1/ … team-10/             ← One STARTER_KIT.md per team — task specs, acceptance criteria, branch names
 ├── 📄 docker-compose.yml              ← Starts all 7 local services: PostgreSQL, Redis, backend, frontend, Prometheus, Grafana
 ├── 📄 Makefile                        ← Shortcut commands: make lint / make test / make format
 ├── 📄 package.json                    ← Node.js workspace root (manages frontend + extension)
@@ -497,7 +519,7 @@ Start with any README and use the cross-links to navigate between:
 - AI Engineering OS [.claude/README.md](.claude/README.md) — Governance
 - Project Tree [project-guides/PROJECT_TREE.md](project-guides/PROJECT_TREE.md) — File-by-file reference
 
-> 💡 **Phase Structure**: Phase A-B-C are ✅ complete (architecture + governance + platform setup). Phase D is 🔵 ACTIVE — Sprint 1 live. Phase E-F (integration through launch) are ⏳ queued. Your task number tells you which phase you're in.
+> 💡 **Phase Structure**: Phase A-B-C are ✅ complete (architecture + governance + platform setup). Phases D, E, and F are all 🔵 ACTIVE in parallel — see [Section 3b](#3b-execution-phases--how-the-project-runs) for current completion %. Your task number tells you which phase you're in.
 
 [↑ Back to Table of Contents](#-table-of-contents)
 
@@ -747,7 +769,7 @@ Once `docker compose up` is running, open these URLs in your browser:
 | URL | What You Should See | What It Confirms |
 |-----|--------------------|--------------------|
 | [http://localhost:3000](http://localhost:3000) | AutoRAG dashboard (dark theme, login page) | ✅ Frontend is working |
-| [http://localhost:8000/health](http://localhost:8000/health) | `{"status": "ok", "version": "3.0"}` | ✅ Backend API is working |
+| [http://localhost:8000/health](http://localhost:8000/health) | `{"status":"ok","data":{"service":"autorag-server","version":"3.0.0",...},"error":null}` | ✅ Backend API is working |
 | [http://localhost:8000/docs](http://localhost:8000/docs) | Interactive Swagger API documentation | ✅ API docs are live |
 | [http://localhost:9090](http://localhost:9090) | Prometheus — shows all metrics | ✅ Metrics collection is running |
 | [http://localhost:3001](http://localhost:3001) | Grafana — pre-configured dashboards | ✅ Observability is running (login: admin / value of `GRAFANA_PASSWORD` in .env) |
@@ -1244,7 +1266,7 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 | [security/README.md](security/README.md) | Security scanning tools + how to run them locally | Before any security-sensitive work |
 | [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md) | New joiner guide — Day 1 reading order and account setup checklist | Your first day on the project |
 | [project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md](project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md) | Git branching strategy, developer workflow, PR process, branch protection rules | Any git or GitHub workflow question |
-| [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md) | Infra setup, Docker (7 services), all 9 agents, guardrails, troubleshooting, Day 1 roadmap | Deep technical setup or debugging |
+| [project-guides/ROLLBACK_STRATEGY.md](project-guides/ROLLBACK_STRATEGY.md) | Per-task + per-team rollback commands, emergency ECS rollback steps | When a merged PR needs to be reverted |
 
 ### When Files Conflict — This Order Wins
 
@@ -1441,11 +1463,11 @@ make lint       # Run again — fewer errors now
 | Module | Status | What It Does |
 |--------|--------|-------------|
 | [`infra/bootstrap/`](infra/bootstrap/) | ✅ Complete | AWS Secrets Manager — stores all API keys and passwords securely |
-| [`infra/modules/vpc/`](infra/modules/vpc/) | 🚧 Team 1 (Infrastructure) | Virtual Private Cloud — isolated network so the app isn't exposed publicly |
+| [`infra/modules/vpc/`](infra/modules/vpc/) | ✅ Complete | Virtual Private Cloud — isolated network so the app isn't exposed publicly |
 | [`infra/modules/ecr/`](infra/modules/ecr/) | ✅ Complete | Container registry — stores packaged versions of the backend and worker |
-| [`infra/modules/alb/`](infra/modules/alb/) | 🚧 Team 1 (Infrastructure) | Load balancer — distributes traffic and handles HTTPS |
-| [`infra/modules/iam_core/`](infra/modules/iam_core/) | 🚧 Team 1 (Infrastructure) | Permissions — defines exactly what the application is allowed to do on AWS |
-| [`infra/modules/ecs_fargate/`](infra/modules/ecs_fargate/) | 🚧 Team 1 (Infrastructure) | Serverless containers — runs the application without managing servers |
+| [`infra/modules/alb/`](infra/modules/alb/) | ✅ Complete | Load balancer — distributes traffic and handles HTTPS |
+| [`infra/modules/iam_core/`](infra/modules/iam_core/) | ✅ Complete | Permissions — defines exactly what the application is allowed to do on AWS |
+| [`infra/modules/ecs_fargate/`](infra/modules/ecs_fargate/) | ✅ Complete | Serverless containers — runs the application without managing servers |
 | [`infra/modules/rds/`](infra/modules/rds/) | ⚠️ Legacy stub | Replaced by Supabase PostgreSQL — see [ADR-005](.claude/adr/005-supabase.md) |
 | [`infra/modules/s3_buckets/`](infra/modules/s3_buckets/) | ⚠️ Legacy stub | Replaced by Supabase Storage — see [ADR-005](.claude/adr/005-supabase.md) |
 | [`infra/environments/`](infra/environments/) | ✅ Complete | Configuration templates for dev and staging environments |
@@ -1468,7 +1490,7 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 |---------|---------|---------|
 | **New team member setup** | [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md) | Step-by-step first-day guide, team assignments, learning paths |
 | **Git & GitHub workflow** | [project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md](project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md) | Branching strategy, PR process, branch protection rules |
-| **Team & role assignments** | [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md) | All 24 contributors, roles, Sprint 1 kickoff schedule |
+| **Team & role assignments** | [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md) | All 28 contributors, roles, Sprint 1 kickoff schedule |
 | **AI coding standards** | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract, 18 rules, forbidden patterns |
 | **Current roadmap** | [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap, team allocations, current phase status |
 | **Your task details** | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | Find your task ID, acceptance criteria, blockers |
