@@ -1,6 +1,6 @@
 # AutoRAG TASK_TRACKER.md -- Unified Execution Board
 
-**Version**: v1.3 | **Status**: Phase D 28/29 (D-14 pending) | Phase E 12/17 (E-10..E-14 pending) | Phase F 11/21 | **Updated**: 30-Jun-2026 (IST) — corrected after codebase verification found 7 tasks marked DONE were stubs/missing
+**Version**: v1.3 | **Status**: Phase D 28/29 (D-14 pending) | Phase E 13/17 (E-11..E-14 pending) | Phase F 11/21 | **Updated**: 02-Jul-2026 (IST) — E-10 ✅ DONE (PR #32 merged); observer.py retry_count bug fixed
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Authority**: Single source of truth for all task tracking (consolidated from TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md)
 
@@ -260,7 +260,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | E-5 | Configurator wizard (6-step UI) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-5-configurator-wizard | -- | D-1 |
 | E-6 | Real-time agent progress charts | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-6-realtime-charts | -- | E-4 |
 | E-9 | Authentication UI (Login, Signup, Forgot Password — email/password only) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-9-auth-ui | project-guides/team-9/STARTER_KIT.md | D-1 |
-| E-10 | Retrieval page UI `/retrieve` (query → rewrite → chunks display + scores) | Team 9 | Saurabh Kumar | Sprint 4 | ⏸ PENDING — no page file (verified 30-Jun-2026) | feature/E-10-retrieval-ui | -- | E-4, D-13 |
+| E-10 | Retrieval page UI `/retrieve` (query → rewrite → chunks display + scores) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-10-retrieval-ui | -- | E-4, D-13 |
 | E-11 | Evaluation page UI `/evaluation` (Unified Score gauge, RAGAS metrics, hallucination score) | Team 9 | Saurabh Kumar | Sprint 4 | ⏸ PENDING — no page file, only 1 orphan component (verified 30-Jun-2026) | feature/E-11-evaluation-ui | -- | E-4, D-15, D-16 |
 | E-12 | Deployment page UI `/deploy` (Blue/Green traffic split, Promote/Rollback buttons) | Team 9 | Saurabh Kumar | Sprint 4 | ⏸ PENDING — no page file (verified 30-Jun-2026) | feature/E-12-deployment-ui | -- | E-4, D-18 |
 | E-13 | Audit Logs UI `/audit` (table + filters + CSV export + pagination) | Team 9 | Saurabh Kumar | Sprint 4 | ⏸ PENDING — stub at app/audit-log/page.tsx (14 lines, "TODO: wire up", wrong route) (verified 30-Jun-2026) | feature/E-13-audit-logs-ui | -- | E-4, D-4 |
@@ -285,7 +285,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | F-9 | Observer agent (latency, cost, quality monitoring loop) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-9-observer-agent | -- | E-1, F-3 |
 | F-10 | VS Code Extension — full IDE client implementation | Team 9 | Saurabh Kumar | Backlog | BACKLOG | feature/F-10-vscode-extension | -- | F-7, F-8 |
 | F-11 | Prometheus metric definitions — 11 metrics in app/metrics.py incl. autorag_cost_per_query_usd Gauge (Rule 86) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-11-prometheus-metrics | project-guides/team-1/STARTER_KIT.md | E-15, F-3 |
-| F-12 | agent_metrics Alembic migration — stub in migrations/versions/0006_add_agent_metrics.py — ⚠️ DO NOT apply until Architecture Review | Team 5 | Vishal Prasad | Sprint 5 | ⏸ PENDING ARCH REVIEW | feature/F-12-agent-metrics-migration | project-guides/team-5/STARTER_KIT.md | D-2 |
+| F-12 | agent_metrics Alembic migration — stub in migrations/versions/0006_add_agent_metrics.py — ⚠️ DO NOT apply until Architecture Review | Team 5 | Vishal Prasad | Sprint 5 | ⏸ PENDING ARCH REVIEW (ADR-006 filed PR #30, awaiting Mahesh/Bhavesh decision on FK target, x_trace_id type, RLS policy) | feature/F-12-agent-metrics-migration | project-guides/team-5/STARTER_KIT.md | D-2 |
 | F-13 | Cost/latency alert rules — 10 alerts in observability/alerts/autorag-alerts.yml (AgentCostSpike, AgentLatencyBreach, TokenExplosion) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-13-cost-latency-alerts | project-guides/team-1/STARTER_KIT.md | F-11, F-3 |
 
 ---

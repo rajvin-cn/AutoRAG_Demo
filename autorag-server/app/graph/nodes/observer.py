@@ -1,5 +1,4 @@
 """Agent 6 — Observer node: watch production latency, cost, quality."""
-# TODO (Team 6): implement — Spec: .claude/specs/agents/observer.md
 # Pushes metrics to Prometheus; triggers diagnosis if thresholds breached
 
 from __future__ import annotations
@@ -294,7 +293,7 @@ async def observer_node(state: GraphState) -> GraphState:
         "graph_state_version": state.get("graph_state_version", "v1.0"),
         "latency_ms": node_latency_ms,
         "status": "success",
-        "retry_count": state.get("retry_count") or 0,
+        "retry_count": retry_count,
         "cost_usd": 0.0,
         "provider": "none",
         "prompt_tokens": 0,
