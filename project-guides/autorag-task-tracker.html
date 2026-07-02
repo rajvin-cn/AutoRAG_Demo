@@ -485,8 +485,8 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     </div>
     <div class="kpi-card green">
       <div class="kpi-label">Completed</div>
-      <div class="kpi-value green">75</div>
-      <div class="kpi-sub">82% of total</div>
+      <div class="kpi-value green">77</div>
+      <div class="kpi-sub">84% of total</div>
     </div>
     <div class="kpi-card blue">
       <div class="kpi-label">In Progress</div>
@@ -510,7 +510,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     </div>
     <div class="kpi-card slate">
       <div class="kpi-label">Engineers</div>
-      <div class="kpi-value slate">24</div>
+      <div class="kpi-value slate">28</div>
       <div class="kpi-sub">10 teams</div>
     </div>
   </div>
@@ -541,9 +541,9 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         </div>
         <div class="pt-row">
           <div class="pt-label">Phase D</div>
-          <div class="pt-track"><div class="pt-fill pt-fill-done" data-pct="100"></div></div>
-          <div class="pt-pct progress">100%</div>
-          <div class="pt-badge done">DONE</div>
+          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="97"></div></div>
+          <div class="pt-pct progress">97%</div>
+          <div class="pt-badge progress">ACTIVE</div>
         </div>
         <div class="pt-row">
           <div class="pt-label">Phase E</div>
@@ -553,14 +553,14 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         </div>
         <div class="pt-row">
           <div class="pt-label">Phase F</div>
-          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="57"></div></div>
-          <div class="pt-pct progress">57%</div>
+          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="48"></div></div>
+          <div class="pt-pct progress">48%</div>
           <div class="pt-badge progress">ACTIVE</div>
         </div>
       </div>
       <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
         <span style="font-size:12px;color:var(--text3)">Overall completion</span>
-        <span style="font-size:20px;font-weight:800;color:var(--green)">82%</span>
+        <span style="font-size:20px;font-weight:800;color:var(--green)">84%</span>
       </div>
     </div>
 
@@ -687,7 +687,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         </tr>
         <tr style="background:#f8fafc;font-weight:700;">
           <td colspan="4" style="text-align:right;color:var(--text3);font-size:12px;">Total Engineers</td>
-          <td style="text-align:center;font-size:18px;font-weight:800;color:var(--blue);">24</td>
+          <td style="text-align:center;font-size:18px;font-weight:800;color:var(--blue);">28</td>
         </tr>
       </tbody>
     </table>
@@ -739,7 +739,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="team-card" style="background:#fff7ed;">
       <div class="team-dot dot-green"></div>
       <div class="team-info"><div class="t-name">Team 9 — Dashboard</div><div class="t-lead">Saurabh Kumar</div></div>
-      <div><div class="team-status-tag tag-pending">IN PROGRESS</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">E-4→E-9 ✅ · E-10→E-14 🔴 split across temp task force (Mrityunjay, Manju Yadav, Saurabh, Vishal Prasad) · Sprint 6 next</div></div>
+      <div><div class="team-status-tag tag-pending">IN PROGRESS</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">E-4→E-11 ✅ · E-12→E-14 🔴 pending · Sprint 6 next</div></div>
     </div>
     <div class="team-card" style="background:#f8fafc;">
       <div class="team-dot dot-green"></div>
@@ -958,7 +958,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <div class="risk-row" style="background:#fee2e2;border-left:3px solid #dc2626;">
           <div class="risk-icon">🔴</div>
           <div class="risk-id" style="color:#991b1b;">D-14, E-12–E-14</div>
-          <div class="risk-name">CRITICAL — 7 tasks falsely marked DONE, verified PENDING 30-Jun-2026<br/><span style="font-size:11px;color:#991b1b;font-weight:600">D-14 + F-9 are stubs (`raise NotImplementedError`); E-10/E-12/E-14 have no page files; E-11 has only 1 orphan component; E-13 is a 14-line TODO stub at the wrong route. Root cause: docs-only commit 30cbcb3 bulk-marked Phase D/E DONE without code verification. Corrected totals: D 28/29, E 12/17, F 10/21, overall 75/92 (82%).</span></div>
+          <div class="risk-name">CRITICAL — stubs verified PENDING; E-10 ✅ DONE (PR #32), E-11 ✅ DONE (PR #34)<br/><span style="font-size:11px;color:#991b1b;font-weight:600">D-14 + F-9 are stubs (`raise NotImplementedError`); E-12/E-14 have no page files; E-13 is a 14-line TODO stub at the wrong route. Root cause: docs-only commit 30cbcb3 bulk-marked Phase D/E DONE without code verification. Corrected totals: D 28/29, E 14/17, F 10/21, overall 77/92 (84%).</span></div>
           <div class="risk-badge" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">CRITICAL</div>
         </div>
         <div class="risk-row" style="background:#f0fdf4;border-left:3px solid #22c55e;">
@@ -1356,7 +1356,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td class="t-id">A-2</td><td class="t-name">PLAN.md 6-phase roadmap</td><td class="t-branch">feature/A-2-plan-roadmap</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">A-3</td><td class="t-name">CLAUDE.md master contract</td><td class="t-branch">feature/A-3-claude-master</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">A-4</td><td class="t-name">Frozen contracts (DB, API, GraphState)</td><td class="t-branch">feature/A-4-contracts-frozen</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td class="t-id">A-5</td><td class="t-name">ADRs (5 decision records)</td><td class="t-branch">feature/A-5-adr-stack</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">A-5</td><td class="t-name">ADRs (6 decision records)</td><td class="t-branch">feature/A-5-adr-stack</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">A-6</td><td class="t-name">18 Coding rules + rule enforcement</td><td class="t-branch">feature/A-6-rules-17-standards</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><span class="badge badge-done">DONE</span></td></tr>
         </tbody></table>
     </div>
@@ -1530,9 +1530,9 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td><strong>B</strong></td><td>Foundation &amp; Governance</td><td>7</td><td>7</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td><strong>C</strong></td><td>Platform Setup</td><td>12</td><td>12</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td><strong>D</strong></td><td>Core Implementation + Audit Fixes</td><td>29</td><td>28</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="97"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
-        <tr><td><strong>E</strong></td><td>Integration &amp; Testing</td><td>17</td><td>12</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="71"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
+        <tr><td><strong>E</strong></td><td>Integration &amp; Testing</td><td>17</td><td>14</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="82"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
         <tr><td><strong>F</strong></td><td>Production Launch</td><td>21</td><td>10</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="48"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
-        <tr><td><strong>Total</strong></td><td></td><td><strong>92</strong></td><td><strong>75</strong></td><td><div class="mini-track" style="min-width:120px"><div class="mini-fill mini-progress" data-pct="82"></div></div></td><td><strong style="color:var(--blue)">82% complete (7 tasks reverted 30-Jun-2026 after codebase verification)</strong></td></tr>
+        <tr><td><strong>Total</strong></td><td></td><td><strong>92</strong></td><td><strong>77</strong></td><td><div class="mini-track" style="min-width:120px"><div class="mini-fill mini-progress" data-pct="84"></div></div></td><td><strong style="color:var(--blue)">84% complete — E-10 ✅ E-11 ✅ merged; D-14 + E-12..E-14 + F-9 + F-12..F-21 pending</strong></td></tr>
       </tbody>
     </table>
   </div>
