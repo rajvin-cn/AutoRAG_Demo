@@ -1,6 +1,6 @@
 # AutoRAG TASK_TRACKER.md -- Unified Execution Board
 
-**Version**: v1.3 | **Status**: Phase D 28/29 (D-14 pending) | Phase E 13/17 (E-11..E-14 pending) | Phase F 11/21 | **Updated**: 02-Jul-2026 (IST) — E-10 ✅ DONE (PR #32 merged); observer.py retry_count bug fixed
+**Version**: v1.3 | **Status**: Phase D 28/29 (D-14 pending) | Phase E 13/17 (E-11..E-14 pending) | Phase F 11/21 | **Updated**: 02-Jul-2026 (IST) — F-12 ADR-006 approved; code complete; F-12 awaiting `alembic upgrade 0006` by Vishal
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Authority**: Single source of truth for all task tracking (consolidated from TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md)
 
@@ -285,7 +285,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | F-9 | Observer agent (latency, cost, quality monitoring loop) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-9-observer-agent | -- | E-1, F-3 |
 | F-10 | VS Code Extension — full IDE client implementation | Team 9 | Saurabh Kumar | Backlog | BACKLOG | feature/F-10-vscode-extension | -- | F-7, F-8 |
 | F-11 | Prometheus metric definitions — 11 metrics in app/metrics.py incl. autorag_cost_per_query_usd Gauge (Rule 86) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-11-prometheus-metrics | project-guides/team-1/STARTER_KIT.md | E-15, F-3 |
-| F-12 | agent_metrics Alembic migration — stub in migrations/versions/0006_add_agent_metrics.py — ⚠️ DO NOT apply until Architecture Review | Team 5 | Vishal Prasad | Sprint 5 | ⏸ PENDING ARCH REVIEW (ADR-006 filed PR #30, awaiting Mahesh/Bhavesh decision on FK target, x_trace_id type, RLS policy) | feature/F-12-agent-metrics-migration | project-guides/team-5/STARTER_KIT.md | D-2 |
+| F-12 | agent_metrics table — migration + AgentMetricsRepository + llm_service.py INSERT | Team 5 | Vishal Prasad | Sprint 5 | ⏸ APPLY PENDING (ADR-006 approved Mahesh 02-Jul-2026; code merged; Vishal must run `uv run alembic upgrade 0006` against Supabase dev) | feature/F-12-agent-metrics-migration | project-guides/team-5/STARTER_KIT.md | D-2 |
 | F-13 | Cost/latency alert rules — 10 alerts in observability/alerts/autorag-alerts.yml (AgentCostSpike, AgentLatencyBreach, TokenExplosion) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-13-cost-latency-alerts | project-guides/team-1/STARTER_KIT.md | F-11, F-3 |
 
 ---

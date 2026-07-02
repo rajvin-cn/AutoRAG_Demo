@@ -13,6 +13,7 @@ from __future__ import annotations
 import logging
 import pathlib
 import time
+import uuid
 from dataclasses import dataclass
 from typing import Any
 
@@ -20,6 +21,8 @@ import httpx
 import yaml  # type: ignore[import-untyped]
 
 from app.core.config import get_settings
+from app.core.database import AsyncSessionLocal
+from app.repositories.agent_metrics_repository import AgentMetricsRepository
 
 logger = logging.getLogger(__name__)
 
@@ -152,6 +155,9 @@ class LLMService:
         self,
         prompt: str,
         x_trace_id: str,
+        organization_id: uuid.UUID | None = None,
+        run_id: uuid.UUID | None = None,
+        agent_name: str = "unknown",
         max_tokens: int | None = None,
     ) -> LLMResponse:
         """Call LLM with automatic failover. Raises LLMProviderError if all fail.
@@ -191,6 +197,29 @@ class LLMService:
                         "x_trace_id": x_trace_id,
                     },
                 )
+                # Persist to agent_metrics (F-12, ADR-006, Rule 86 §2)
+                if organization_id is not None:
+                    try:
+                        async with AsyncSessionLocal() as session:
+                            repo = AgentMetricsRepository(session)
+                            await repo.insert(
+                                organization_id=organization_id,
+                                run_id=run_id,
+                                x_trace_id=x_trace_id,
+                                agent_name=agent_name,
+                                provider=provider_label,
+                                prompt_tokens=response.prompt_tokens,
+                                completion_tokens=response.completion_tokens,
+                                total_tokens=response.total_tokens,
+                                cost_usd=response.cost_usd,
+                                latency_ms=response.latency_ms,
+                            )
+                            await session.commit()
+                    except Exception as exc:  # noqa: BLE001
+                        logger.error(
+                            "agent_metrics_insert_failed",
+                            extra={"error": str(exc), "x_trace_id": x_trace_id},
+                        )
                 return response
 
             except Exception as exc:  # noqa: BLE001

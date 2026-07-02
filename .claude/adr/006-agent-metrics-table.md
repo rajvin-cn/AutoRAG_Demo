@@ -1,6 +1,6 @@
 # ADR-006: `agent_metrics` Table for Per-Node Cost & Latency Tracking
 
-**Status**: Proposed — Awaiting Architecture Review (F-12) | **Date**: 30-Jun-2026
+**Status**: Approved — Mahesh Kumar, 02-Jul-2026 | **Date**: 30-Jun-2026
 **Proposer**: Vishal Prasad (Team 5)
 **Deciders**: Mahesh Kumar, Bhavesh Patel (Architecture) — Security Review required for RLS
 **Affects**: Frozen Contract — [docs/DB_SCHEMA.md](../docs/DB_SCHEMA.md) v1.0
@@ -98,12 +98,13 @@ The stub migration and the reference DDL in the cost guide **diverge**. These mu
 - `llm_service.py` gains an insert into `agent_metrics` per LLM call (single cost source — Rule 86 §2).
 - Prometheus `autorag_agent_cost_usd_total` and MLflow `cost_per_query_usd` gain a queryable backing store.
 
-## Open Questions
+## Decisions (Closed — Mahesh Kumar, 02-Jul-2026)
 
-1. Final FK target for `run_id` given `pipeline_runs` does not exist as-built.
-2. `trace_id` vs `x_trace_id` as the **DB column name** (and TEXT vs UUID type).
-3. Adopt the richer guide schema (`status`, `retry_count`, `metadata`) or the lean stub set?
-4. RLS policy owner + timeline (Security Review).
+1. **`run_id` FK**: Keep nullable, no FK. `pipeline_runs` does not exist as-built; real tables are `evaluation_runs`/`experiment_runs`. A hard FK would break inserts from non-eval contexts.
+2. **Column name + type**: `x_trace_id TEXT` — matches GraphState, Rule 86, and the API `X-Trace-ID` header. UUID type would reject non-UUID trace values from external callers.
+3. **Schema**: Lean stub schema adopted. `status`, `retry_count`, `metadata JSONB` excluded — JSONB carries PII risk (Rule 86 §4); add via future ADR if analytics demand it.
+4. **`organization_id` FK**: Add `REFERENCES organizations(id) ON DELETE CASCADE` — `organizations` table confirmed present in `0002_core_schema.py`. Required for RLS chain integrity.
+5. **RLS policy**: `organization_id` scoping enforced at repository layer (same pattern as all other tables). Dedicated Supabase RLS policy deferred to Security Review (Team 8).
 
 ## See Also
 

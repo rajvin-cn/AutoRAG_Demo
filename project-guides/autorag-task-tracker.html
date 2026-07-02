@@ -920,7 +920,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
             <span class="sprint-task-id s1-id">F-9🔴</span>
             <span class="sprint-task-id s0-id">F-11✅</span>
             <span class="sprint-task-id s0-id">F-13✅</span>
-            <span class="sprint-task-id s1-id">F-12</span>
+            <span class="sprint-task-id s0-id">F-12~</span>
             <span class="sprint-task-id s1-id">F-10(backlog)</span>
           </div></td>
         </tr>
@@ -1285,8 +1285,8 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <span style="font-size:11px;color:#64748b;">|</span>
           <div class="df-box green"><span class="df-id">D-2</span><span class="df-lbl">Alembic ✅</span></div>
           <div class="df-arr">→</div>
-          <div class="df-box" style="background:#fee2e2;border:2px solid #dc2626;"><span class="df-id" style="color:#991b1b;">F-12</span><span class="df-lbl" style="color:#991b1b;">DB Migration</span></div>
-          <span style="font-size:10px;color:#991b1b;font-weight:700;background:#fee2e2;padding:2px 7px;border-radius:4px;">ARCH REVIEW</span>
+          <div class="df-box" style="background:#d1fae5;border:2px solid #059669;"><span class="df-id" style="color:#065f46;">F-12</span><span class="df-lbl" style="color:#065f46;">DB Migration</span></div>
+          <span style="font-size:10px;color:#065f46;font-weight:700;background:#d1fae5;padding:2px 7px;border-radius:4px;">APPLY PENDING</span>
         </div>
       </div>
 
@@ -1504,7 +1504,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td class="t-id">F-9</td><td class="t-name">Observer agent (latency, cost, quality monitoring loop) — ⚠️ observer.py is a stub, raise NotImplementedError</td><td class="t-branch">feature/F-9-observer-agent</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">E-1</span><span class="dep-tag">F-3</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">F-10</td><td class="t-name">VS Code Extension — full IDE client implementation</td><td class="t-branch">feature/F-10-vscode-extension</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">F-7</span><span class="dep-tag">F-8</span></div></td><td><span class="badge badge-notstarted">BACKLOG</span></td></tr>
         <tr><td class="t-id">F-11</td><td class="t-name">Prometheus metric definitions — 12 counters/histograms in app/metrics.py (cost, latency, tokens, cache, failover)</td><td class="t-branch">feature/F-11-prometheus-metrics</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">E-15</span><span class="dep-tag">F-3</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td class="t-id">F-12</td><td class="t-name">agent_metrics Alembic migration — UUID v7, organization_id, token + cost fields, soft-delete (pending Architecture Review)</td><td class="t-branch">feature/F-12-agent-metrics-migration</td><td class="t-lead">Vishal Prasad</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">F-12</td><td class="t-name">agent_metrics table — migration + FK (org), AgentMetricsRepository, llm_service INSERT — approved ADR-006 (Mahesh, 02-Jul-2026); Vishal to run `alembic upgrade 0006` against Supabase dev</td><td class="t-branch">feature/F-12-agent-metrics-migration</td><td class="t-lead">Vishal Prasad</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge" style="background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;">APPLY PENDING</span></td></tr>
         <tr><td class="t-id">F-13</td><td class="t-name">Cost/latency alert rules — AgentCostSpike, AgentLatencyBreach, TokenExplosion in observability/alerts/autorag-alerts.yml</td><td class="t-branch">feature/F-13-cost-latency-alerts</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">F-11</span><span class="dep-tag">F-3</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <!-- Sprint 6: Advanced Frontend Workspaces (Team 9) -->
         <tr><td class="t-id">F-14</td><td class="t-name">Diagnoser Workspace UI /diagnose -- failure classification (F-01..F-05), root cause analysis, recommended fix panel, correlation heatmap (Ch 28)</td><td class="t-branch">feature/F-14-diagnoser-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-1</span><span class="dep-tag">E-11</span><span class="dep-tag">F-7</span></div></td><td><span class="badge badge-notstarted">PENDING</span></td></tr>
@@ -1796,7 +1796,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
       </div>
       <div style="font-size:11px;font-weight:700;color:#f59e0b;letter-spacing:0.5px;margin-bottom:6px;margin-top:14px;border-bottom:1px solid #334155;padding-bottom:4px;">⏸ PENDING ARCHITECTURE REVIEW</div>
       <div style="line-height:2;color:#fde68a;">
-        <div>⏸ F-12: agent_metrics migration (0006_add_agent_metrics.py) — stub ready, DO NOT apply until arch-review sign-off</div>
+        <div>⏸ F-12: agent_metrics migration — ADR-006 approved (Mahesh, 02-Jul-2026); Vishal Prasad must run `uv run alembic upgrade 0006` against Supabase dev to complete</div>
         <div>⏸ Team 5 Storage bucket strategy (autorag-{org_id} vs documents/)</div>
         <div>⏸ F-5 Security Hardening owner (Team 8 / Gopinadh Bapatla)</div>
       </div>

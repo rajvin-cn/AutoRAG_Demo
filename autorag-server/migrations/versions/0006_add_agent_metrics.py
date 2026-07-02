@@ -4,11 +4,10 @@ Revision ID: 0006
 Revises: 0005
 Create Date: 2026-06-19
 
-⚠️  ARCHITECTURE REVIEW REQUIRED before applying this migration (Rule 86 §11, F-12).
-    DB_SCHEMA.md v1.0 is a frozen contract — apply only after arch-review sign-off.
-    Until approved, use evaluation_runs.cost_usd as the stopgap cost store.
+Approved by Mahesh Kumar (Project Lead) on 02-Jul-2026 — ADR-006.
+    DB_SCHEMA.md v1.0 addendum: agent_metrics table now documented.
 
-    To apply once approved:
+    To apply:
         cd autorag-server && uv run alembic upgrade 0006
 
     To roll back:
@@ -57,6 +56,13 @@ def upgrade() -> None:
         sa.Column("latency_ms", sa.Integer(), nullable=False, server_default="0"),
         # Soft-delete (Rule 30 — never hard-delete audit-related rows)
         sa.Column("deleted_at", sa.DateTime(timezone=True), nullable=True),
+        # FK — organization must exist; cascade on org deletion (ADR-006 decision 4)
+        sa.ForeignKeyConstraint(
+            ["organization_id"],
+            ["organizations.id"],
+            name="fk_agent_metrics_organization_id",
+            ondelete="CASCADE",
+        ),
         # Timestamps
         sa.Column(
             "created_at",
