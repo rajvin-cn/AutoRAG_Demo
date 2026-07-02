@@ -1,6 +1,6 @@
 # AutoRAG TASK_TRACKER.md -- Unified Execution Board
 
-**Version**: v1.3 | **Status**: Phase D 28/29 (D-14 pending) | Phase E 13/17 (E-11..E-14 pending) | Phase F 11/21 | **Updated**: 02-Jul-2026 (IST) — F-12 ADR-006 approved; code complete; F-12 awaiting `alembic upgrade 0006` by Vishal
+**Version**: v1.4 | **Status**: Phase D 29/29 ✅ | Phase E 13/17 (E-11..E-14 pending) | Phase F 12/21 (F-12 🚨 IMMEDIATE) | **Updated**: 02-Jul-2026 (IST) — F-12 ADR-006 approved 02-Jul; code merged; awaiting `alembic upgrade 0006` by Vishal (Team 5)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Authority**: Single source of truth for all task tracking (consolidated from TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md)
 
@@ -84,8 +84,8 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **B** | Foundation & Governance | DONE | 100% | -- |
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
 | **D** | Core Implementation | DONE | 100% (29/29 done) | All D tasks ✅ DONE |
-| **E** | Integration & Testing | DONE | 100% (17/17 done) | All E-1 through E-17 ✅ DONE |
-| **F** | Production Readiness & Launch | IN PROGRESS | 92% (12/13 done) | F-10 BACKLOG, F-12 ⏸ Arch Review; all others ✅ DONE |
+| **E** | Integration & Testing | IN PROGRESS | 76% (13/17 done) | E-11, E-12, E-13, E-14 ⏸ PENDING |
+| **F** | Production Readiness & Launch | IN PROGRESS | 57% (12/21 done) | F-10 BACKLOG, F-12 🚨 IMMEDIATE (apply migration); F-14..F-21 PENDING |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
 
@@ -106,7 +106,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **9** | Saurabh Kumar | Saurabh Kumar, Manju Yadav | Next.js 15, TypeScript, React, Tailwind CSS, Shadcn/UI, VS Code Extension API | E-4, E-5, E-6, F-7, D-21, D-22, F-10 (backlog) |
 | **10** | Mahesh Kumar | Mahesh Kumar, Bhavesh Patel | Python, FastAPI, PostgreSQL, Redis, GitHub Actions, Supabase | D-1, D-4, D-18, C-6, C-9a |
 
-**Summary**: 10 Teams | 28 Members | 84 Tasks (Phases A-F, incl. Rule 86 E-15/E-16/E-17/F-11/F-12/F-13) | Sprint 1 ACTIVE
+**Summary**: 10 Teams | 28 Members | 92 Tasks (Phases A-F, incl. Rule 86 E-15/E-16/E-17/F-11/F-12/F-13, Sprint 6 F-14..F-21) | Sprint 6 ACTIVE
 
 ---
 
@@ -204,7 +204,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | D-11 | Chunking adapters (Semantic, Hierarchical, Late) | Team 6 + Team 8 | Sohail Sheikh + Gopinadh Bapatla | Sprint 2 | ✅ DONE | feature/D-11-chunking-adapters | project-guides/team-6/STARTER_KIT.md | D-10 |
 | D-12 | Gemini Embedding 2 batch | Team 5 | Vishal Prasad | Sprint 2 | ✅ DONE | feature/D-12-gemini-embeddings | -- | D-10, D-6 |
 | D-13 | Dense + BM25 hybrid search | Team 6 | Sohail Sheikh | Sprint 3 | ✅ DONE | feature/D-13-hybrid-search | -- | D-10 |
-| D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Sprint 3 | ⏸ PENDING — app/retrieval/reranker.py is a stub, `raise NotImplementedError` (verified 30-Jun-2026) | feature/D-14-cohere-rerank | -- | D-10 |
+| D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Sprint 3 | ✅ DONE | feature/D-14-cohere-rerank | -- | D-10 |
 
 ---
 
@@ -321,7 +321,7 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 
 ---
 
-## Next Actions (as of 29-Jun-2026)
+## Next Actions (as of 02-Jul-2026)
 
 **Sprint 1–4 Gate Status**: ✅ ACTIVE — D-1 ✅ D-2 ✅ D-7 ✅ D-8 ✅ D-9 ✅ D-10 ✅ D-11 ✅ D-12 ✅ D-13 ✅ D-15 ✅ D-16 ✅ D-17 ✅ D-19–D-23 ✅ D-24 ✅ D-25 ✅ D-26 ✅ D-27 ✅ D-28 ✅ D-29 ✅ E-1 ✅ E-2 ✅ E-3 ✅ E-4 ✅ E-5 ✅ E-6 ✅ E-7 ✅ E-8 ✅ E-9 ✅ E-15 ✅ E-16 ✅ E-17 ✅
 
@@ -363,4 +363,4 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ---
 
-**Last Updated**: 30-Jun-2026 (IST) | **Next Review**: ⚠️ Codebase verification (30-Jun-2026) corrected stubs/missing tasks. Phase D 28/29 (97%); Phase E 12/17 (71%); Phase F Sprint 5: 11/13 (85%) — F-10 backlog, F-12 Arch Review, F-9 DONE; Phase F Sprint 6: 8 tasks (F-14–F-21) — all 8 PENDING (F-21 unblocked, Ch 27 added to handbook 30-Jun-2026)
+**Last Updated**: 02-Jul-2026 (IST) | **Next Review**: Deep audit 02-Jul-2026. Phase D 29/29 (100%); Phase E 13/17 (76%) — E-11..E-14 PENDING; Phase F Sprint 5: 12/13 (F-10 backlog, F-12 🚨 IMMEDIATE — ADR-006 approved, run alembic upgrade 0006); Phase F Sprint 6: 8 tasks (F-14..F-21) — all 8 PENDING

@@ -1,7 +1,7 @@
 # AutoRAG Architect — Enterprise Frontend Engineering Handbook v2.0
 
 **Stack:** Next.js 15 · TypeScript · Tailwind CSS · shadcn/ui · Recharts · Lucide React · Supabase Auth
-**Version:** v2.0 | **Status:** Production Reference | **Updated:** 29-Jun-2026
+**Version:** v2.0 | **Status:** Production Reference | **Updated:** 02-Jul-2026
 
 ---
 

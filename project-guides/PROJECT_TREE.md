@@ -1,6 +1,6 @@
 # AutoRAG Architect -- Complete Project Tree
 
-**Version**: v3.0 | **Updated**: 29-Jun-2026
+**Version**: v3.0 | **Updated**: 02-Jul-2026
 **Purpose**: Master reference for repository folder structure, file organization, and what each component does
 
 > **Use this guide to:**
