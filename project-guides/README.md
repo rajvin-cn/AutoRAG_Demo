@@ -40,7 +40,7 @@ project-guides/
 | `PROJECT_TREE.md` | Full annotated map of every folder and file in the repository. Essential for navigating the codebase. |
 | `Git_Branching_Strategy_and_Team_Workflow_Guide.md` | Git workflow reference: branch model (`feature → development → staging → main`), PR process, branch naming, commit message format, merge strategy. |
 | `AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md` | Frontend SOT: color palette (`#7C3AED` accent, `#030712` bg), typography (Inter + JetBrains Mono), spacing, animation standards, all 9 page specs (E-4, E-5 ✅, E-6 ✅, E-9 ✅ → E-14), component folder map, Definition of Done. |
-| `autorag-task-tracker.html` | Live HTML task board — open in any browser. Shows all 84 tasks across Phase A–F, sprint boards, team assignments, KPI gates, dependency flow. |
+| `autorag-task-tracker.html` | Live HTML task board — open in any browser. Shows all 92 tasks across Phase A–F, sprint boards, team assignments, KPI gates, dependency flow. |
 
 ### Team Starter Kits
 

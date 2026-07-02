@@ -349,7 +349,7 @@ Every node MUST execute:
 state["execution_trace"].append({
     "node": __name__,
     "timestamp": datetime.utcnow().isoformat() + "Z",
-    "trace_id": state["x_trace_id"],
+    "x_trace_id": state["x_trace_id"],
     "graph_state_version": state["graph_state_version"],
     "latency_ms": elapsed_time,
     "status": "success" or "failure",

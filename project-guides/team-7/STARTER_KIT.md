@@ -51,8 +51,8 @@ Phase D  ✅ Complete (Team 7 tasks)
   D-6   ✅ DONE — PII Masking Functions — PR #29 merged, 29-Jun-2026
         Branch: feature/D-6-pii-masking
         Teams 5, 6, 8 unblocked and consuming mask_pii()
-Phase E  IN PROGRESS (13/17 -- E-11..E-14 PENDING)
-Phase F  ✅ 85% complete (11/13 tasks done; F-10 BACKLOG, F-12 ARCH REVIEW)
+Phase E  IN PROGRESS (14/17 -- E-12..E-14 PENDING)
+Phase F  IN PROGRESS 57% (12/21 tasks done; F-10 BACKLOG, F-12 IMMEDIATE, F-14..F-21 PENDING)
 ```
 
 [↑ Back to top](#-table-of-contents)

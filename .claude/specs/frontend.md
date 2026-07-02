@@ -64,7 +64,7 @@ An interactive control panel designed for administrators to orchestrate and conf
 A live control center showing the 9-agent LangGraph execution flow:
 
 - **Interactive Node Map**: Real-time visual network representing the 9 agents. Nodes glow green when active, yellow when retrying, and red when blocked.
-- **Metrics Console**: Displays real-time charts plotting **Unified Score trends over time**, p95 latency graphs, and Sentry exception metrics.
+- **Metrics Console**: Displays real-time charts plotting **Unified Score trends over time**, p95 latency graphs, and Prometheus/Grafana exception metrics.
 - **Ingestion Monitor**: Visual log showing Custom PII Detection scanning statuses and document chunk relationships.
 
 ---

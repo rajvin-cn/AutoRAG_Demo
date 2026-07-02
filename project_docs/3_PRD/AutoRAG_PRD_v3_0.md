@@ -500,7 +500,7 @@ Each component is normalized 0–1. The total score ranges 0–1. Score ≥ 0.85
 | Logs | AWS CloudWatch Logs | Loki + Grafana (richer querying) |
 | Metrics | Prometheus + Grafana (8 dashboards) | OpenTelemetry (richer agent-level spans) |
 | Tracing | AWS X-Ray | OpenTelemetry (richer agent-level spans) |
-| Errors | Sentry | Sentry (unchanged) |
+| Errors | Grafana Alerting + CloudWatch Alarms | OpenTelemetry (richer spans) |
 | AI metrics | Observer Agent + Prometheus AI metrics | Extended ML observability |
 | Alerting | Grafana Alerting; CloudWatch Alarms → SNS | PagerDuty integration |
 | LLM cost tracking | Dedicated LLM cost dashboard (Grafana) | Extended cost attribution |
@@ -594,9 +594,9 @@ All 11 screens ship across Sprint 4 (Phase E). Team 9 owns all routes under `aut
 | Configurator Wizard | `/configurator` | E-5 ✅ | 6-step wizard: Upload → Chunking → Retrieval → Generation → Eval → Deploy |
 | Pipeline Progress | `/dashboard/[id]` | E-6 ✅ | Real-time 9-agent node map with live status |
 | Retrieval | `/retrieve` | E-10 | Query → Rewrite → Chunks with scores → Latency breakdown |
-| Evaluation | `/evaluate` | E-11 | Unified Score gauge + RAGAS metrics + hallucination score |
+| Evaluation | `/evaluation` | E-11 | Unified Score gauge + RAGAS metrics + hallucination score |
 | Deployment | `/deploy` | E-12 | Blue/Green traffic split + Promote/Rollback controls |
-| Audit Logs | `/audit-log` | E-13 | Filterable, paginated table + CSV export |
+| Audit Logs | `/audit` | E-13 | Filterable, paginated table + CSV export |
 | Settings | `/settings/*` | E-14 | Profile, Org, Theme, Notifications, API Keys, Members |
 
 > **Backlog (post-launch)**: Social Login (OAuth), Billing page — not in PRD v3.0 scope.

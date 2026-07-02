@@ -44,9 +44,9 @@ project_docs/
 | Sprint 1+2 | D | D-1 to D-16, D-20 to D-29 | FastAPI shell, LangGraph, vector DB, chunking, eval stack, infra, ECS | ✅ DONE (28/29) |
 | Sprint 3 | D | D-5, D-6, D-18 | Document parser, PII masking, deploy gate | ✅ DONE |
 | Sprint 4 | E | E-1 ✅ to E-17 | Closed-loop agents + Dashboard + Auth UI + MLflow | ✅ DONE (17/17) |
-| Sprint 5 | F | F-1 to F-13 | Production hardening + Blue-Green + Observer + Launch | 🔵 85% done (11/13) |
+| Sprint 5+6 | F | F-1 to F-21 | Production hardening + Blue-Green + Observer + Dashboard screens + Launch | 🔵 57% done (12/21) |
 
-**Live tracker:** [`project-guides/autorag-task-tracker.html`](../project-guides/autorag-task-tracker.html) — all 84 tasks, phases A–F
+**Live tracker:** [`project-guides/autorag-task-tracker.html`](../project-guides/autorag-task-tracker.html) — all 92 tasks, phases A–F
 **Team starter kits:** [`project-guides/`](../project-guides/) — `team-1/` through `team-10/STARTER_KIT.md`
 **Execution board:** [`.claude/TASK_TRACKER.md`](../.claude/TASK_TRACKER.md)
 
@@ -117,11 +117,11 @@ project_docs/
 - [.claude/specs/](../.claude/specs/) — Frozen technical contracts (API, DB, GraphState)
 - [README.md](../README.md) — Full project setup guide
 - [project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) — New joiner guide
-- [project-guides/autorag-task-tracker.html](../project-guides/autorag-task-tracker.html) — Live HTML task board (84 tasks)
+- [project-guides/autorag-task-tracker.html](../project-guides/autorag-task-tracker.html) — Live HTML task board (92 tasks)
 
 ## Notes
 
-- v3.0 documentation is consistent across all 5 documents (BRD, PRD, Architecture, HLD, LLD)
+- v3.0 documentation is consistent across all 6 documents (BRD, PRD, Architecture, HLD, LLD, and ADR index)
 - All glossaries use the same terminology (searchable across files)
 - Zero references to deprecated technologies (Qdrant, Celery, RDS, S3/MinIO, Presidio, Claude/GPT-4o)
 - All markdown files are Git-friendly and support side-by-side diffs

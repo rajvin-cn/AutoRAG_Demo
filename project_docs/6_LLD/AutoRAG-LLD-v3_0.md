@@ -70,7 +70,7 @@ Maps every architectural component to the LLD section where its implementation i
 | LLM failover chain (Gemini → KiMi → Gemini) | §12 |
 | 3-tier approval model (Auto / HITL / Mandatory Gate) | §13 |
 | Blue/Green ECS Fargate deployment | §14 |
-| Prometheus + Grafana + CloudWatch + Sentry observability | §15 |
+| Prometheus + Grafana + CloudWatch observability | §15 |
 | Error codes and domain exceptions | §16 |
 | Monorepo folder structure | §17 |
 

@@ -608,7 +608,7 @@ project-guides/
 architecture/
 |
 |-- README.md                          <- Architecture navigation (human-readable index)
-`-- adr-index.md                       <- Summary of all 5 ADRs
+`-- adr-index.md                       <- Summary of all 6 ADRs
 ```
 
 ### Documentation Navigation

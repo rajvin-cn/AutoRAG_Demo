@@ -48,7 +48,7 @@ Phase D  ✅ Sprint 1 + Sprint 2 Complete
   D-26  ✅ DONE — IAM policies (ECR pull + Secrets Manager + CloudWatch) — merged PR #13, 26-Jun-2026
   D-27  ✅ DONE — ALB security group (ports 80/443) — merged PR #13, 26-Jun-2026
   D-28  ✅ DONE — VPC AZ defaults (us-east-1 → ap-south-1) — merged PR #13, 26-Jun-2026
-Phase E  IN PROGRESS (13/17 -- E-11..E-14 PENDING)
+Phase E  IN PROGRESS (14/17 -- E-12..E-14 PENDING)
 Phase F  ⏳ In Progress (10/13 — verified 30-Jun-2026)
   F-1   ✅ DONE — ECS Fargate module + Blue/Green deploy
   F-2   ✅ DONE — Auto-rollback canary

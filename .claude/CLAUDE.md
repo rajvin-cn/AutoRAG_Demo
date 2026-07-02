@@ -238,7 +238,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 │
 ├── architecture/           ← human-readable architecture entry point (links into .claude/)
 │   ├── README.md           ← navigation index for leads + reviewers
-│   └── adr-index.md        ← all 5 ADRs summarized
+│   └── adr-index.md        ← all 6 ADRs summarized
 │
 ├── observability/          ← Prometheus + Grafana + alert rules + SLO definitions (Team 6)
 │   ├── prometheus/         ← scrape configs for FastAPI + LangGraph workers
@@ -262,7 +262,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 │   ├── PLAN.md             ← 6-phase roadmap (Phase A–F) + 28-engineer team assignments
 │   ├── TASK_TRACKER.md     ← unified execution board (includes task naming convention)
 │   ├── MEMORY.md           ← institutional memory index
-│   ├── adr/                ← 5 Architectural Decision Records
+│   ├── adr/                ← 6 Architectural Decision Records
 │   ├── rules/              ← 18 numbered coding rules
 │   ├── specs/              ← deep technical implementation SoT (AI reads these)
 │   ├── docs/               ← human-readable knowledge base

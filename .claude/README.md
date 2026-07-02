@@ -54,7 +54,8 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 │   ├── 002-gemini.md        # Why Gemini Flash 3.5 + KiMi K2.6 failover chain
 │   ├── 003-fargate.md       # Why ECS Fargate for Phase 1
 │   ├── 004-unified-score.md # Why weighted Unified Score for gating
-│   └── 005-supabase.md      # Why Supabase replaces RDS + Qdrant + S3
+│   ├── 005-supabase.md      # Why Supabase replaces RDS + Qdrant + S3
+│   └── 006-agent-metrics-table.md # agent_metrics table for per-node cost tracking
 │
 ├── rules/                   # 18 CODING STANDARDS (REQUIRED)
 │   ├── 00-global-architect.md        # Rule 0: Clean architecture

@@ -394,7 +394,7 @@ Auto-Cleanup: Shut down Blue after success
 - **Logs**: AWS CloudWatch (built-in)
 - **Metrics**: CloudWatch basic metrics + custom metrics (Unified Score, latency)
 - **Tracing**: AWS X-Ray + X-Trace-ID propagation
-- **Errors**: Sentry (frontend + backend)
+- **Errors**: Grafana Alerting + CloudWatch Alarms (error rate, latency thresholds)
 - **Alerts**: CloudWatch Alarms → SNS
 
 ### Phase 2 (Full Observability Stack)

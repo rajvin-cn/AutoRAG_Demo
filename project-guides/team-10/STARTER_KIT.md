@@ -52,10 +52,10 @@ Phase D  ✅ Complete (Team 10 tasks)
   D-28  ✅ DONE — SendGrid integration
   D-29  ✅ DONE — WhatsApp/Twilio HITL notifications
 
-Phase E  IN PROGRESS (13/17 -- E-11..E-14 PENDING)
+Phase E  IN PROGRESS (14/17 -- E-12..E-14 PENDING)
   E-7   ✅ DONE — HITL approval workflow
 
-Phase F  ✅ 85% complete (11/13 done)
+Phase F  IN PROGRESS 57% (12/21 done)
   F-10  ⏸ BACKLOG — MLflow production integration (deprioritized; not blocking release)
         Next action: revisit in next sprint planning if capacity allows
   F-11  ✅ DONE — Cost monitoring production

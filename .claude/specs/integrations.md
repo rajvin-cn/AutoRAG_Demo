@@ -105,10 +105,10 @@ This naming is **frozen** — do not change without architect approval.
 
 ---
 
-## 7. Error Capture
+## 7. Error Capture & Observability
 
-### Sentry
+### Prometheus + Grafana (primary)
 
-- **Scope**: Captured in both Next.js frontend and FastAPI backend
-- **Security Filter**: Sentry SDK must be configured with a `before_send` scrubber to purge credentials, passwords, and raw LLM prompt templates from stack traces
+- **Scope**: Application-level error tracking via Prometheus counters + Grafana alert rules
+- **Security Filter**: Structured logging must never include credentials, passwords, or raw LLM prompt templates in metric labels or log fields
 

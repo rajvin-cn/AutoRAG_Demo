@@ -48,8 +48,8 @@ D-13  ✅ DONE — Hybrid Search + RRF (dense+BM25, k=60) — merged PR #18, 26-
 E-8   ✅ DONE — Context Compressor agent (token-budget) — merged af2f6a3, 26-Jun-2026
 
 Phase D = 100% complete (29/29 tasks done)
-Phase E = 13/17 (76%) -- E-11, E-12, E-13, E-14 PENDING
-Phase F = 85% complete (11/13 tasks done)
+Phase E = 14/17 (82%) -- E-12, E-13, E-14 PENDING
+Phase F = 57% (12/21 tasks done)
 
 Team 6 has completed all assigned tasks. No further sprint work assigned.
 ```

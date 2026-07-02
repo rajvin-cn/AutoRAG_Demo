@@ -267,7 +267,7 @@ Each layer is independent; changes in one layer don't require changes in others.
 │  │                                                          │    │
 │  │  CloudWatch Logs (ECS native)                           │    │
 │  │  Prometheus + Grafana (8 dashboards — full AI metrics)  │    │
-│  │  Sentry (errors + exceptions)                           │    │
+│  │  Grafana Alerting (error rate + latency alerts)          │    │
 │  │  X-Ray (request tracing — optional)                     │    │
 │  │                                                          │    │
 │  │  Unified Score + RAGAS metrics → Prometheus → Grafana   │    │
@@ -373,7 +373,7 @@ Layout (Sidebar 260px + Header)
    ├─ Score 0.70–0.84 → Flag for improvement
    └─ Score < 0.70 → Trigger Diagnoser → Improver loop
    ↓
-10. Response: { answer, sources, latency_ms, trace_id }
+10. Response: { answer, sources, latency_ms, x_trace_id }
 ```
 
 ### Scenario: Automatic Improvement (Score 0.70–0.84)
