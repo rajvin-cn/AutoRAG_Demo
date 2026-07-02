@@ -491,7 +491,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="kpi-card blue">
       <div class="kpi-label">In Progress</div>
       <div class="kpi-value blue">0</div>
-      <div class="kpi-sub">5 PENDING: D-14, E-11–E-14</div>
+      <div class="kpi-sub">4 PENDING: D-14, E-12–E-14</div>
     </div>
     <div class="kpi-card green">
       <div class="kpi-label">Blockers</div>
@@ -547,8 +547,8 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         </div>
         <div class="pt-row">
           <div class="pt-label">Phase E</div>
-          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="76"></div></div>
-          <div class="pt-pct progress">76%</div>
+          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="82"></div></div>
+          <div class="pt-pct progress">82%</div>
           <div class="pt-badge progress">ACTIVE</div>
         </div>
         <div class="pt-row">
@@ -878,8 +878,8 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
             <div class="spt-phase-pill" style="background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;">Phase E</div>
             <div style="font-size:10px;color:#d97706;font-weight:600;margin-top:6px;">Active</div>
           </td>
-          <td class="spt-sprint">🔗 Sprint 4<br/><span style="font-size:10px;color:#d97706;font-weight:700;">13/17</span></td>
-          <td class="spt-desc">Agents (Diagnoser, Improver, MLflow, Query Rewriter, Compressor) + Next.js Dashboard + Auth UI + E-10 ✅ + 4 UI pages pending (E-11→E-14)</td>
+          <td class="spt-sprint">🔗 Sprint 4<br/><span style="font-size:10px;color:#d97706;font-weight:700;">14/17</span></td>
+          <td class="spt-desc">Agents (Diagnoser, Improver, MLflow, Query Rewriter, Compressor) + Next.js Dashboard + Auth UI + E-10 ✅ + E-11 ✅ + 3 UI pages pending (E-12→E-14)</td>
           <td><span class="badge badge-progress">IN PROGRESS</span></td>
           <td><div class="spt-tasks">
             <span class="sprint-task-id s0-id">E-1✅</span>
@@ -892,7 +892,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
             <span class="sprint-task-id s0-id">E-8✅</span>
             <span class="sprint-task-id s0-id">E-9✅</span>
             <span class="sprint-task-id s0-id">E-10✅</span>
-            <span class="sprint-task-id s1-id">E-11🔴</span>
+            <span class="sprint-task-id s0-id">E-11✅</span>
             <span class="sprint-task-id s1-id">E-12🔴</span>
             <span class="sprint-task-id s1-id">E-13🔴</span>
             <span class="sprint-task-id s1-id">E-14🔴</span>
@@ -957,7 +957,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
       <div class="card-title">🔴 Risk &amp; Blockers Panel</div><div class="risk-grid">
         <div class="risk-row" style="background:#fee2e2;border-left:3px solid #dc2626;">
           <div class="risk-icon">🔴</div>
-          <div class="risk-id" style="color:#991b1b;">D-14, E-11–E-14</div>
+          <div class="risk-id" style="color:#991b1b;">D-14, E-12–E-14</div>
           <div class="risk-name">CRITICAL — 7 tasks falsely marked DONE, verified PENDING 30-Jun-2026<br/><span style="font-size:11px;color:#991b1b;font-weight:600">D-14 + F-9 are stubs (`raise NotImplementedError`); E-10/E-12/E-14 have no page files; E-11 has only 1 orphan component; E-13 is a 14-line TODO stub at the wrong route. Root cause: docs-only commit 30cbcb3 bulk-marked Phase D/E DONE without code verification. Corrected totals: D 28/29, E 12/17, F 10/21, overall 75/92 (82%).</span></div>
           <div class="risk-badge" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">CRITICAL</div>
         </div>
@@ -1231,7 +1231,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <div class="df-arr">→</div>
           <div class="df-box green"><span class="df-id">E-10</span><span class="df-lbl">Retrieval UI ✅</span></div>
           <span style="font-size:11px;color:#64748b;">+</span>
-          <div class="df-box red"><span class="df-id">E-11</span><span class="df-lbl">Eval UI 🔴</span></div>
+          <div class="df-box green"><span class="df-id">E-11</span><span class="df-lbl">Eval UI ✅</span></div>
           <span style="font-size:11px;color:#64748b;">+</span>
           <div class="df-box red"><span class="df-id">E-12</span><span class="df-lbl">Deploy UI 🔴</span></div>
           <span style="font-size:11px;color:#64748b;">+</span>
@@ -1457,10 +1457,10 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="phase-header" onclick="tog('pe')">
       <div class="phase-pill pill-amber">E</div>
       <div class="phase-title"><h3>Phase E — Integration &amp; Testing</h3><p>Diagnoser, Improver, MLflow, Dashboard, Configurator</p></div>
-      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">13 / 17</span><span class="phase-toggle">▼</span></div>
+      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">14 / 17</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
-      <div class="phase-note"><strong>13/17 — E-10 ✅ DONE (PR #32, 02-Jul-2026). E-11, E-12, E-13, E-14 still PENDING:</strong> E-11 no real page (1 orphan component), E-12/E-14 no page files, E-13 14-line TODO stub at wrong route.</div>
+      <div class="phase-note"><strong>14/17 — E-10 ✅ DONE (PR #32), E-11 ✅ DONE (PR #34, 02-Jul-2026). E-12, E-13, E-14 still PENDING:</strong> E-12/E-14 no page files, E-13 14-line TODO stub at wrong route.</div>
       <table class="task-table"><thead><tr><th>ID</th><th>Description</th><th>Branch</th><th>Lead</th><th>Team</th><th>Depends On</th><th>Status</th></tr></thead><tbody>
         <tr><td class="t-id">E-1</td><td class="t-name">Diagnoser agent (5-type failure classification: F-01 to F-05)</td><td class="t-branch">feature/E-1-diagnoser-agent</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">E-2</td><td class="t-name">Improver agent (variant hyperparameter generation)</td><td class="t-branch">feature/E-2-improver-agent</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4 + 3</td><td><div class="deps"><span class="dep-tag">D-7</span><span class="dep-tag">E-1</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
@@ -1475,7 +1475,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td class="t-id">E-17</td><td class="t-name">TokenGuardrail service — token_budgets.yaml limits, pre-LLM-call enforcement, prevents token explosions</td><td class="t-branch">feature/E-17-token-guardrail</td><td class="t-lead">Vansh</td><td class="t-team">Team 3</td><td><div class="deps"><span class="dep-tag">E-15</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">E-9</td><td class="t-name">Authentication UI (Login / Signup / Forgot Password — email/password only)</td><td class="t-branch">feature/E-9-auth-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">E-10</td><td class="t-name">Retrieval page UI `/retrieve` (query → rewrite → chunks + scores)</td><td class="t-branch">feature/E-10-retrieval-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-13</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td class="t-id">E-11</td><td class="t-name">Evaluation page UI `/evaluation` (Unified Score gauge + RAGAS + hallucination) — ⚠️ no page file, only 1 orphan component</td><td class="t-branch">feature/E-11-evaluation-ui</td><td class="t-lead">Manju Yadav (temp assignment, 30-Jun-2026)</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-15</span><span class="dep-tag">D-16</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">E-11</td><td class="t-name">Evaluation page UI `/evaluation` (Unified Score gauge + RAGAS + hallucination) — PR #34 merged 02-Jul-2026</td><td class="t-branch">feature/E-11-evaluation-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-15</span><span class="dep-tag">D-16</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">E-12</td><td class="t-name">Deployment page UI `/deploy` (Blue/Green traffic split + Promote/Rollback) — ⚠️ no page file exists</td><td class="t-branch">feature/E-12-deployment-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-18</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">E-13</td><td class="t-name">Audit Logs UI `/audit` (table + filters + CSV export + pagination) — ⚠️ stub at /audit-log, "TODO: wire up"</td><td class="t-branch">feature/E-13-audit-logs-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-4</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
         <tr><td class="t-id">E-14</td><td class="t-name">Settings UI (Profile / Org / Theme / Notifications / API Keys / Members) — ⚠️ no page files exist</td><td class="t-branch">feature/E-14-settings-ui</td><td class="t-lead">Vishal Prasad (temp assignment, 30-Jun-2026)</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-4</span><span class="dep-tag">D-1</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
@@ -1808,7 +1808,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
       <div style="line-height:2;color:#a7f3d0;">
         <div>✓ D-3 → DONE (Core SQL tables — pipelines, runs, evals, deploys)</div>
         <div>✓ Phase D: 29/29 (100%) — ALL 29 D-tasks ✅ COMPLETE</div>
-        <div>✓ Phase E: 13/17 (76%) — E-11..E-14 PENDING (frontend pages); E-10 ✅ DONE</div>
+        <div>✓ Phase E: 14/17 (82%) — E-12..E-14 PENDING (frontend pages); E-10 ✅ DONE (PR #32), E-11 ✅ DONE (PR #34)</div>
         <div>✓ Phase F: 12/21 (57%) — F-10 BACKLOG, F-12 🚨 IMMEDIATE (ADR-006 approved, run alembic upgrade 0006); F-14..F-21 PENDING</div>
         <div>✓ Frontend Engineering Handbook v2.0 published (20,589 lines, 36 chapters)</div>
         <div>✓ Handbook wired into CLAUDE.md Section 6 (mandatory agent step)</div>
