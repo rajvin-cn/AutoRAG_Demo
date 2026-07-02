@@ -1,6 +1,6 @@
 # AutoRAG TASK_TRACKER.md -- Unified Execution Board
 
-**Version**: v1.3 | **Status**: Phase D 28/29 (D-14 pending) | Phase E 12/17 (E-10..E-14 pending) | Phase F 10/21 (F-9 pending) | **Updated**: 30-Jun-2026 (IST) — corrected after codebase verification found 7 tasks marked DONE were stubs/missing
+**Version**: v1.3 | **Status**: Phase D 28/29 (D-14 pending) | Phase E 12/17 (E-10..E-14 pending) | Phase F 11/21 | **Updated**: 30-Jun-2026 (IST) — corrected after codebase verification found 7 tasks marked DONE were stubs/missing
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Authority**: Single source of truth for all task tracking (consolidated from TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md)
 
@@ -85,7 +85,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
 | **D** | Core Implementation | DONE | 100% (29/29 done) | All D tasks ✅ DONE |
 | **E** | Integration & Testing | DONE | 100% (17/17 done) | All E-1 through E-17 ✅ DONE |
-| **F** | Production Readiness & Launch | IN PROGRESS | 85% (11/13 done) | F-10 BACKLOG, F-12 ⏸ Arch Review; all others ✅ DONE |
+| **F** | Production Readiness & Launch | IN PROGRESS | 92% (12/13 done) | F-10 BACKLOG, F-12 ⏸ Arch Review; all others ✅ DONE |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
 
@@ -282,7 +282,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | F-6 | Terraform infra finalization (ECS, ALB, WAF) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-6-terraform-prod | -- | F-1 |
 | F-7 | End-to-end smoke test (all 14 endpoints) | Team 9 | Saurabh Kumar | Sprint 5 | ✅ DONE | feature/F-7-e2e-smoke | -- | F-1, E-6 |
 | F-8 | Production launch + post-launch monitoring | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 5 | ✅ DONE | feature/F-8-prod-launch | -- | F-1 to F-7 |
-| F-9 | Observer agent (latency, cost, quality monitoring loop) | Team 1 | Ashish Singh | Sprint 5 | ⏸ PENDING — app/graph/nodes/observer.py is a stub, `raise NotImplementedError` (verified 30-Jun-2026) | feature/F-9-observer-agent | -- | E-1, F-3 |
+| F-9 | Observer agent (latency, cost, quality monitoring loop) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-9-observer-agent | -- | E-1, F-3 |
 | F-10 | VS Code Extension — full IDE client implementation | Team 9 | Saurabh Kumar | Backlog | BACKLOG | feature/F-10-vscode-extension | -- | F-7, F-8 |
 | F-11 | Prometheus metric definitions — 11 metrics in app/metrics.py incl. autorag_cost_per_query_usd Gauge (Rule 86) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-11-prometheus-metrics | project-guides/team-1/STARTER_KIT.md | E-15, F-3 |
 | F-12 | agent_metrics Alembic migration — stub in migrations/versions/0006_add_agent_metrics.py — ⚠️ DO NOT apply until Architecture Review | Team 5 | Vishal Prasad | Sprint 5 | ⏸ PENDING ARCH REVIEW | feature/F-12-agent-metrics-migration | project-guides/team-5/STARTER_KIT.md | D-2 |
@@ -363,4 +363,4 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ---
 
-**Last Updated**: 30-Jun-2026 (IST) | **Next Review**: ⚠️ Codebase verification (30-Jun-2026) found 7 tasks falsely marked DONE — corrected to PENDING: D-14 (reranker stub), E-10/E-11/E-12/E-14 (no page files), E-13 (stub, wrong route), F-9 (observer stub). Phase D 28/29 (97%); Phase E 12/17 (71%); Phase F Sprint 5: 10/13 (77%) — F-9 pending, F-10 backlog, F-12 Arch Review; Phase F Sprint 6: 8 tasks (F-14–F-21) — all 8 PENDING (F-21 unblocked, Ch 27 added to handbook 30-Jun-2026)
+**Last Updated**: 30-Jun-2026 (IST) | **Next Review**: ⚠️ Codebase verification (30-Jun-2026) corrected stubs/missing tasks. Phase D 28/29 (97%); Phase E 12/17 (71%); Phase F Sprint 5: 11/13 (85%) — F-10 backlog, F-12 Arch Review, F-9 DONE; Phase F Sprint 6: 8 tasks (F-14–F-21) — all 8 PENDING (F-21 unblocked, Ch 27 added to handbook 30-Jun-2026)
