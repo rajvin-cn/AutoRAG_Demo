@@ -1,5 +1,6 @@
-# Root Terraform config — composes all modules
-# TODO (Team 10): fill backend block with real S3 bucket + DynamoDB table from bootstrap
+# Root Terraform config -- composes all modules
+# Bootstrap outputs (state_bucket_name, lock_table_name) wired into backend block below.
+# Secret ARNs from bootstrap are passed via secret_arn_* variables -- see infra/environments/*.tfvars.example.
 
 terraform {
   required_version = ">= 1.6.0"
@@ -45,6 +46,13 @@ module "iam_core" {
   source       = "./modules/iam_core"
   project_name = var.project_name
   environment  = var.environment
+  secret_arns = [
+    var.secret_arn_supabase_url,
+    var.secret_arn_supabase_key,
+    var.secret_arn_supabase_db_url,
+    var.secret_arn_euri_api_key,
+    var.secret_arn_cohere_api_key,
+  ]
 }
 
 module "ecs_fargate" {
@@ -60,6 +68,13 @@ module "ecs_fargate" {
   worker_image_url        = var.worker_image_url
   task_execution_role_arn = module.iam_core.ecs_task_execution_role_arn
   task_role_arn           = module.iam_core.ecs_task_role_arn
+  secret_arns = {
+    SUPABASE_URL              = var.secret_arn_supabase_url
+    SUPABASE_SERVICE_ROLE_KEY = var.secret_arn_supabase_key
+    SUPABASE_DB_URL           = var.secret_arn_supabase_db_url
+    EURI_API_KEY              = var.secret_arn_euri_api_key
+    COHERE_API_KEY            = var.secret_arn_cohere_api_key
+  }
 }
 
 variable "project_name" {
@@ -76,3 +91,10 @@ variable "aws_region" {
   type    = string
   default = "ap-south-1"
 }
+
+# Secret ARNs -- copy values from: terraform -chdir=infra/bootstrap output
+variable "secret_arn_supabase_url" { type = string }
+variable "secret_arn_supabase_key" { type = string }
+variable "secret_arn_supabase_db_url" { type = string }
+variable "secret_arn_euri_api_key" { type = string }
+variable "secret_arn_cohere_api_key" { type = string }

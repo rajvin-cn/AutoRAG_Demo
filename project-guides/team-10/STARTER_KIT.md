@@ -50,7 +50,7 @@ Phase D  ✅ Complete (Team 10 tasks)
   D-18  ✅ DONE — Deploy Gate Integration (Unified Score >= 0.85) — merged
   D-24  ✅ DONE — ECS Fargate task definitions + Blue/Green CodeDeploy — merged PR #13, 26-Jun-2026
   D-28  ✅ DONE — SendGrid integration
-  D-29  ✅ DONE — WhatsApp/Twilio HITL notifications
+  D-29  ✅ DONE — Terraform bootstrap outputs (state_bucket_name, lock_table_name, secret_arn_*) for secret ARN auto-wiring
 
 Phase E  IN PROGRESS (14/17 -- E-12..E-14 PENDING)
   E-7   ✅ DONE — HITL approval workflow
@@ -79,7 +79,7 @@ Phase D:
   D-18  ✅ DONE — Deploy Gate Integration
   D-24  ✅ DONE — ECS Fargate task definitions + Blue/Green CodeDeploy
   D-28  ✅ DONE — SendGrid integration
-  D-29  ✅ DONE — WhatsApp/Twilio HITL notifications
+  D-29  ✅ DONE — Terraform bootstrap outputs (state_bucket_name, lock_table_name, secret_arn_*) for secret ARN auto-wiring
 
 Phase E:
   E-7   ✅ DONE — HITL approval workflow
