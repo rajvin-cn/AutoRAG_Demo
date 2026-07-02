@@ -41,7 +41,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | Team 5  | Vishal Prasad           | Document ingestion pipeline, Builder agent                                                    |
 | Team 6  | Sohail Sheikh           | Supabase Vector table isolation, hybrid retrieval                                                 |
 | Team 7  | Santosh Kumar Biswal    | Custom PII Detection & Masking, document parsing (Unstructured/Docling)                           |
-| Team 8  | Gopinadh Bapatla        | Hierarchical chunking, Cohere reranker, Compressor agent                                      |
+| Team 8  | Gopinadh Bapatla        | LateChunker (D-11 ✅ merged 02-Jul-2026), Cohere Rerank v3 + BGE fallback (D-14 pending)      |
 | Team 9  | Saurabh Kumar           | Next.js 15 Dashboard & Configurator UI, real-time agent maps, latency charts                  |
 | Team 10 | Mahesh Kumar · Bhavesh Patel · Vikas Kumar | Platform coordination, deployment quality gates, immutable audit log, scrum tracking          |
 
@@ -70,7 +70,7 @@ Foundation     Orchestration  Hardening    Core Impl   Integration   Go-Live
 
 ### Phase A — Core MVP & Evaluation Runtime
 
-**Goal:** Backend API shell operational; Custom PII scanning active; semantic/hierarchical chunking and Cohere reranking working; 3-Layer Evaluator returning `Unified Score >= 0.85` deploy gate.
+**Goal:** Backend API shell operational; Custom PII scanning active; semantic/hierarchical/late chunking and Cohere reranking working; 3-Layer Evaluator returning `Unified Score >= 0.85` deploy gate.
 
 ---
 

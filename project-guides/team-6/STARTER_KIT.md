@@ -43,7 +43,7 @@
 
 ```
 D-10  ✅ DONE — VectorService pgvector client — merged PR #17, 26-Jun-2026
-D-11  ✅ DONE — Chunking Adapters (Semantic + Hierarchical) — merged PR #16, 26-Jun-2026
+D-11  ✅ DONE — Chunking Adapters (Semantic + Hierarchical + Late) — Team 6 merged Semantic/Hierarchical PR #16 (26-Jun-2026); Team 8 (Adithya Boyapati) merged LateChunker via feature/D-11-chunking-adapters (02-Jul-2026). All 3 strategies live in development.
 D-13  ✅ DONE — Hybrid Search + RRF (dense+BM25, k=60) — merged PR #18, 26-Jun-2026
 E-8   ✅ DONE — Context Compressor agent (token-budget) — merged af2f6a3, 26-Jun-2026
 
@@ -66,13 +66,13 @@ Team 6 has completed all assigned tasks. No further sprint work assigned.
 All Team 6 tasks are DONE:
 
 D-10  ✅ DONE — VectorService pgvector client
-D-11  ✅ DONE — Chunking Adapters (Semantic + Hierarchical)
+D-11  ✅ DONE — Chunking Adapters (Semantic + Hierarchical + Late — full stack complete)
 D-13  ✅ DONE — Hybrid Search + RRF (dense+BM25, k=60)
 E-8   ✅ DONE — Context Compressor agent (token-budget)
 
 No further sprint work assigned to Team 6.
-The 4-stage retrieval foundation (D-10 ✅, D-11, D-13 ✅) is live in development.
-Downstream teams (Team 8 Reranker, Team 2 Evaluator) are unblocked.
+The chunking stack (D-11 ✅) + retrieval foundation (D-10 ✅, D-13 ✅) + compressor (E-8 ✅) are all live in development.
+Downstream teams (Team 8 Reranker D-14, Team 2 Evaluator) are unblocked.
 ```
 
 ### Read These Files First
@@ -97,7 +97,8 @@ autorag-server/
 │   │   └── chunking/
 │   │       ├── base.py            ⭐ (D-11 ABC)
 │   │       ├── semantic.py        ⭐ (D-11)
-│   │       └── hierarchical.py    ⭐ (D-11)
+│   │       ├── hierarchical.py    ⭐ (D-11)
+│   │       └── late.py            ⭐ (D-11 — Team 8 / Adithya Boyapati, merged 02-Jul-2026)
 │   └── graph/nodes/
 │       └── builder.py             ⭐ (wires chunking + vector)
 └── tests/
@@ -113,9 +114,9 @@ autorag-server/
 
 ```
 VectorService — Supabase pgvector client (D-10 ✅)
-BaseChunker ABC (D-11)
-SemanticChunker (D-11)
-HierarchicalChunker (D-11)
+BaseChunker ABC (D-11 ✅)
+SemanticChunker (D-11 ✅)
+HierarchicalChunker (D-11 ✅)
 Hybrid Search — Dense + BM25 + RRF (D-13 ✅)
 Builder node integration
 ```
@@ -123,7 +124,7 @@ Builder node integration
 ## You DO NOT OWN
 
 ```
-❌ LateChunker (Team 8 D-11 — shared branch)
+✅ LateChunker DONE — Team 8 / Adithya Boyapati merged feature/D-11-chunking-adapters (02-Jul-2026)
 ❌ Cohere Reranker (Team 8 D-14)
 ❌ Gemini Embeddings (Team 5 D-12 ✅)
 ❌ Supabase Storage upload (Team 5 D-5)
@@ -206,16 +207,17 @@ organization_id  ← MANDATORY (multi-tenant scoping)
 
 ---
 
-## D-11 — Chunking Adapters (Semantic + Hierarchical + shared with Team 8)
+## D-11 ✅ — Chunking Adapters (Semantic + Hierarchical + Late) — COMPLETE
 
 ### Branch
 
 ```
-feature/D-11-chunking-adapters
+feature/D-11-chunking-adapters  (merged, branch deleted)
 ```
 
-> **COORDINATE WITH TEAM 8** — Team 8 (D-11) adds LateChunker to this same branch.
-> Team 6 creates the PR after both sides are committed.
+> **DONE** — Team 6 built BaseChunker ABC + SemanticChunker + HierarchicalChunker (PR #16, 26-Jun-2026).
+> Team 8 (Adithya Boyapati) built LateChunker using cosine-similarity boundary detection and merged it via the same branch (02-Jul-2026).
+> All 3 chunking strategies are live in `development`. D-11 is fully closed.
 
 ### BaseChunker ABC
 
@@ -254,11 +256,12 @@ class BaseChunker(ABC):
 ✓ BaseChunker ABC in app/rag/chunking/base.py
 ✓ SemanticChunker implements BaseChunker
 ✓ HierarchicalChunker implements BaseChunker
-✓ Both set chunk_strategy in output metadata
-✓ Both set source_uri, page_number in output metadata
+✓ LateChunker implements BaseChunker (Team 8 / Adithya Boyapati — cosine-similarity boundary detection, 147 lines)
+✓ All strategies set chunk_strategy in output metadata
+✓ All strategies set source_uri, page_number in output metadata
 ✓ HierarchicalChunker: parent_id links child to parent
-✓ Unit tests for both strategies
-✓ Team 8 LateChunker also included Before PR
+✓ LateChunker: chunk_strategy="late", numpy cosine similarity for boundary detection
+✓ Unit tests for all three strategies
 ✓ make lint + make test pass
 ```
 
