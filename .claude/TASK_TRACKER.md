@@ -285,7 +285,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | F-9 | Observer agent (latency, cost, quality monitoring loop) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-9-observer-agent | -- | E-1, F-3 |
 | F-10 | VS Code Extension — full IDE client implementation | Team 9 | Saurabh Kumar | Backlog | BACKLOG | feature/F-10-vscode-extension | -- | F-7, F-8 |
 | F-11 | Prometheus metric definitions — 11 metrics in app/metrics.py incl. autorag_cost_per_query_usd Gauge (Rule 86) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-11-prometheus-metrics | project-guides/team-1/STARTER_KIT.md | E-15, F-3 |
-| F-12 | agent_metrics table — migration + AgentMetricsRepository + llm_service.py INSERT | Team 5 | Vishal Prasad | Sprint 5 | ⏸ APPLY PENDING (ADR-006 approved Mahesh 02-Jul-2026; code merged; Vishal must run `uv run alembic upgrade 0006` against Supabase dev) | feature/F-12-agent-metrics-migration | project-guides/team-5/STARTER_KIT.md | D-2 |
+| F-12 | agent_metrics table — migration + AgentMetricsRepository + llm_service.py INSERT | Team 5 | Vishal Prasad | Sprint 5 | 🚨 IMMEDIATE — APPLY TODAY (ADR-006 approved Mahesh 02-Jul-2026; code merged; run `cd autorag-server && uv run alembic upgrade 0006` against Supabase dev — BLOCKING Rule 86 cost telemetry) | feature/F-12-agent-metrics-migration | project-guides/team-5/STARTER_KIT.md | D-2 |
 | F-13 | Cost/latency alert rules — 10 alerts in observability/alerts/autorag-alerts.yml (AgentCostSpike, AgentLatencyBreach, TokenExplosion) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-13-cost-latency-alerts | project-guides/team-1/STARTER_KIT.md | F-11, F-3 |
 
 ---
