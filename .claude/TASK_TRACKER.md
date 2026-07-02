@@ -199,7 +199,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | D-11 | Chunking adapters (Semantic, Hierarchical, Late) | Team 6 + Team 8 | Sohail Sheikh + Gopinadh Bapatla | Wave 1.5 | â—‹ | feature/chunking-adapters | WAVE1_5_STARTER_KIT_TEAM6 | D-10 |
 | D-12 | Gemini Embedding 2 batch | Team 5 | Vikash Kumar | Wave 1.5 | â—‹ | feature/gemini-embeddings | â€” | D-10, D-6 |
 | D-13 | Dense + BM25 hybrid search | Team 6 | Sohail Sheikh | Wave 2 | â—‹ | feature/hybrid-search | â€” | D-10 |
-| D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Wave 2 | â—‹ | feature/cohere-rerank | â€” | D-10 |
+| D-14 | Cohere Rerank (fallback: BGE) | Team 8 | Gopinadh Bapatla | Wave 2 | ✅ DONE | feature/D-14-cohere-reranker | â€” | D-10 |
 
 ---
 
