@@ -3,7 +3,7 @@
 // compatible with eslint-config-next@16's flat config — so the lint entrypoint
 // is `eslint .` against this file. Rules preserve the team's prior standards.
 
-import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
+import nextCoreWebVitals from "eslint-config-next/core-web-vitals.js";
 
 const nextConfigs = Array.isArray(nextCoreWebVitals) ? nextCoreWebVitals : [nextCoreWebVitals];
 
