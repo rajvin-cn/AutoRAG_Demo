@@ -136,10 +136,12 @@ autorag-server/
 |   |
 |   |-- db/                            <- Database connection and session management
 |   |
-|   |-- chunkers/                      <- Document splitting strategies
+|   |-- rag/chunking/                  <- Document splitting strategies (canonical path)
+|   |   |-- base.py                    <- BaseChunker abstract class
 |   |   |-- semantic.py                <- Semantic chunking
 |   |   |-- hierarchical.py            <- Parent/child hierarchical chunking
-|   |   `-- late.py                    <- Late chunking
+|   |   `-- late.py                    <- Late chunking (D-11 ✅ -- cosine-boundary detection)
+|   |   NOTE: app/chunkers/ also exists as a legacy stub (only hierarchical.py)
 |   |
 |   |-- retrieval/                     <- 4-stage retrieval pipeline
 |   |   |-- dense.py                   <- Dense vector search
@@ -211,7 +213,7 @@ autorag-server/
 
 ## 4. Frontend (autorag-client)
 
-The Next.js 15 dashboard where users configure and monitor pipelines. All pages owned by **Team 9** (Lead: Saurabh Kumar). Sprint 4 tasks: E-4, E-5 ✅, E-6 ✅, E-9 ✅ → E-14.
+The Next.js 15 dashboard where users configure and monitor pipelines. All pages owned by **Team 9** (Lead: Saurabh Kumar). Sprint 4: E-4 ✅, E-5 ✅, E-6 ✅, E-9 ✅, E-10 ✅, E-11 ✅ — E-12, E-13, E-14 PENDING.
 
 > **UI/UX Design System SOT**: [Frontend-Engineering-Handbook-v2.0.md](Frontend-Engineering-Handbook-v2.0.md)
 
@@ -238,16 +240,25 @@ autorag-client/
 |   |   `-- page.tsx                   <- E-5: Upload → Chunking → Retrieval → Gen → Eval → Deploy
 |   |
 |   |-- retrieve/                      <- Retrieval explorer
-|   |   `-- page.tsx                   <- E-10: query → rewrite → chunks + scores + latency
+|   |   `-- page.tsx                   <- E-10 ✅: query → rewrite → chunks + scores + latency
 |   |
-|   |-- evaluate/                      <- Evaluation dashboard
-|   |   `-- page.tsx                   <- E-11: Unified Score gauge + RAGAS + hallucination
+|   |-- evaluation/                    <- Evaluation dashboard (E-11 ✅ PR #34)
+|   |   `-- page.tsx                   <- Unified Score gauge + RAGAS + hallucination score
+|   |
+|   |-- evaluate/                      <- Legacy route -- redirects to /evaluation
+|   |   `-- page.tsx                   <- next/navigation redirect (backward compat)
 |   |
 |   |-- deploy/                        <- Deployment control
-|   |   `-- page.tsx                   <- E-12: Blue/Green bars + Promote/Rollback
+|   |   `-- page.tsx                   <- E-12 PENDING: Blue/Green bars + Promote/Rollback
 |   |
-|   |-- audit-log/                     <- Audit log viewer
-|   |   `-- page.tsx                   <- E-13: filterable table + CSV export + pagination
+|   |-- audit-log/                     <- Audit log viewer (E-13 PENDING -- 14-line TODO stub)
+|   |   `-- page.tsx                   <- Will be replaced by /audit route when E-13 lands
+|   |
+|   |-- experiments/                   <- MLflow experiments list (F-16)
+|   |   `-- page.tsx                   <- Experiment run comparison
+|   |
+|   |-- pipelines/                     <- Pipeline version history (F-20)
+|   |   `-- [id]/history/page.tsx      <- Per-pipeline version timeline + config diff
 |   |
 |   `-- settings/                      <- Settings section
 |       |-- layout.tsx                 <- Settings sidebar navigation
@@ -291,17 +302,23 @@ autorag-client/
 |   |   |-- Step5_Evaluation.tsx
 |   |   `-- Step6_Deploy.tsx
 |   |
-|   |-- retrieval/                     <- E-10: retrieval explorer
-|   |   |-- QueryInput.tsx
-|   |   |-- RewrittenQueryDisplay.tsx
-|   |   |-- ChunkList.tsx
-|   |   `-- LatencyBadge.tsx
+|   |-- retrieval/                     <- E-10 ✅: retrieval explorer components (PR #32)
+|   |   |-- QueryPanel.tsx             <- Natural language input + pipeline selector
+|   |   |-- RetrievalPipeline.tsx      <- 8-stage visual workflow
+|   |   |-- SearchResults.tsx          <- Chunks with similarity scores + copy
+|   |   |-- MetricsDashboard.tsx       <- Per-stage latency + SLA monitoring
+|   |   |-- DebugPanel.tsx             <- Collapsible JSON trace viewer (PII-safe)
+|   |   |-- ChunkList.tsx              <- Chunk display helper
+|   |   |-- RetrievalPanel.tsx         <- Top-level retrieval panel wrapper
+|   |   `-- [+ 8 more helper components] <- ChunkCard, DebugConsole, LatencyMetrics, etc.
 |   |
-|   |-- evaluation/                    <- E-11: evaluation display
-|   |   |-- UnifiedScoreGauge.tsx      <- Radial gauge (green/amber/red thresholds)
-|   |   |-- RAGASMetrics.tsx           <- 4 mini gauges
-|   |   |-- HallucinationScore.tsx     <- Pass/fail + confidence
-|   |   `-- EvalHistoryChart.tsx       <- Line chart over eval runs
+|   |-- evaluation/                    <- E-11 ✅: evaluation display components (PR #34)
+|   |   |-- EvaluationDashboard.tsx    <- Top-level dashboard layout
+|   |   |-- UnifiedScoreGauge.tsx      <- Radial gauge (green >=0.85, amber 0.70-0.84, red <0.70)
+|   |   |-- RAGASMetrics.tsx           <- 4 metric cards (Faithfulness, Relevance, Recall, Precision)
+|   |   |-- HallucinationScore.tsx     <- Adversarial pass/fail badge + confidence
+|   |   |-- EvalHistoryChart.tsx       <- Recharts LineChart over eval runs
+|   |   `-- CostLatencyPanel.tsx       <- Shared cost + latency display (reused by deploy page)
 |   |
 |   |-- deployment/                    <- E-12: Blue/Green deployment controls
 |   |   |-- BlueGreenBar.tsx
@@ -458,11 +475,13 @@ Governance, rules, specifications, and architectural decisions for the entire pr
 |-- TASK_TRACKER.md                    <- Unified execution board (28 team members, Phase/Task/Status)
 |-- MEMORY.md                          <- Institutional memory index
 |
-|-- adr/                               <- Architectural Decision Records (5 records)
+|-- adr/                               <- Architectural Decision Records (6 records)
 |   |-- 001-langgraph.md               <- Why LangGraph for orchestration
+|   |-- 002-gemini.md                  <- Why Gemini (Flash 3.5 primary + KiMi K2.6 fallback)
 |   |-- 003-fargate.md                 <- Why ECS Fargate for Phase 1
 |   |-- 004-unified-score.md           <- Why weighted Unified Score
-|   `-- 005-supabase.md                <- Why Supabase (PostgreSQL + Vector + Storage)
+|   |-- 005-supabase.md                <- Why Supabase (PostgreSQL + Vector + Storage)
+|   `-- 006-agent-metrics-table.md     <- agent_metrics table approved 02-Jul-2026 (F-12)
 |
 |-- rules/                             <- 18 CODING STANDARDS (read before coding)
 |   |-- 00-global-architect.md         <- Clean architecture, modularity
@@ -479,6 +498,7 @@ Governance, rules, specifications, and architectural decisions for the entire pr
 |   |-- 70-security.md                 <- No hardcoded secrets, injection resistance
 |   |-- 80-testing-quality.md          <- Test coverage, adversarial testing
 |   |-- 85-error-observability.md      <- Structured logs, tracing, health checks
+|   |-- 86-cost-latency-monitoring.md  <- Token capture, CostGuardrail, TokenGuardrail, Prometheus metrics
 |   |-- 90-devops-deployment.md        <- ECS Fargate, 8-stage CI/CD, auto-rollback
 |   |-- 95-documentation-standards.md  <- Saffronyx Elite format, exports
 |   |-- 99-response-style.md           <- Minimal changes, production code only
@@ -779,7 +799,7 @@ vscode-extension/                     <- VS Code IDE extension (TypeScript)
 | **API endpoints** | 14 (core REST) |
 | **Coding rules** | 18 (numbered 00-99) |
 | **Team members** | 28 (across 10 teams) |
-| **Architectural Decision Records** | 5 |
+| **Architectural Decision Records** | 6 |
 | **CI/CD stages** | 8 (lint -> production) |
 | **Terraform modules** | 6 (VPC, ECS, ECR, ALB, IAM, legacy stubs) |
 | **Agent specs** | 9 (one per agent in .claude/specs/agents/) |
@@ -797,4 +817,4 @@ vscode-extension/                     <- VS Code IDE extension (TypeScript)
 ---
 
 *This project tree is maintained as the Single Source of Truth for repository structure.*
-*Last updated: 29-Jun-2026 | Version: v3.0*
+*Last updated: 02-Jul-2026 | Version: v3.0*
