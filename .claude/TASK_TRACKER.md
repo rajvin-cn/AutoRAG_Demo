@@ -1,6 +1,6 @@
 # AutoRAG TASK_TRACKER.md -- Unified Execution Board
 
-**Version**: v1.4 | **Status**: Phase D 29/29 ✅ | Phase E 13/17 (E-11..E-14 pending) | Phase F 12/21 (F-12 🚨 IMMEDIATE) | **Updated**: 02-Jul-2026 (IST) — F-12 ADR-006 approved 02-Jul; code merged; awaiting `alembic upgrade 0006` by Vishal (Team 5)
+**Version**: v1.4 | **Status**: Phase D 29/29 ✅ | Phase E 14/17 (E-12..E-14 pending) | Phase F 12/21 (F-12 🚨 IMMEDIATE) | **Updated**: 02-Jul-2026 (IST) — E-11 ✅ DONE (PR #34); F-12 ADR-006 approved 02-Jul; code merged; awaiting `alembic upgrade 0006` by Vishal (Team 5)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Authority**: Single source of truth for all task tracking (consolidated from TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md)
 
@@ -84,7 +84,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **B** | Foundation & Governance | DONE | 100% | -- |
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
 | **D** | Core Implementation | DONE | 100% (29/29 done) | All D tasks ✅ DONE |
-| **E** | Integration & Testing | IN PROGRESS | 76% (13/17 done) | E-11, E-12, E-13, E-14 ⏸ PENDING |
+| **E** | Integration & Testing | IN PROGRESS | 82% (14/17 done) | E-12, E-13, E-14 ⏸ PENDING |
 | **F** | Production Readiness & Launch | IN PROGRESS | 57% (12/21 done) | F-10 BACKLOG, F-12 🚨 IMMEDIATE (apply migration); F-14..F-21 PENDING |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
@@ -261,7 +261,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | E-6 | Real-time agent progress charts | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-6-realtime-charts | -- | E-4 |
 | E-9 | Authentication UI (Login, Signup, Forgot Password — email/password only) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-9-auth-ui | project-guides/team-9/STARTER_KIT.md | D-1 |
 | E-10 | Retrieval page UI `/retrieve` (query → rewrite → chunks display + scores) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-10-retrieval-ui | -- | E-4, D-13 |
-| E-11 | Evaluation page UI `/evaluation` (Unified Score gauge, RAGAS metrics, hallucination score) | Team 9 | Saurabh Kumar | Sprint 4 | ⏸ PENDING — no page file, only 1 orphan component (verified 30-Jun-2026) | feature/E-11-evaluation-ui | -- | E-4, D-15, D-16 |
+| E-11 | Evaluation page UI `/evaluation` (Unified Score gauge, RAGAS metrics, hallucination score) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE — PR #34 merged 02-Jul-2026; 5 components + page (692 lines) | feature/E-11-evaluation-ui | -- | E-4, D-15, D-16 |
 | E-12 | Deployment page UI `/deploy` (Blue/Green traffic split, Promote/Rollback buttons) | Team 9 | Saurabh Kumar | Sprint 4 | ⏸ PENDING — no page file (verified 30-Jun-2026) | feature/E-12-deployment-ui | -- | E-4, D-18 |
 | E-13 | Audit Logs UI `/audit` (table + filters + CSV export + pagination) | Team 9 | Saurabh Kumar | Sprint 4 | ⏸ PENDING — stub at app/audit-log/page.tsx (14 lines, "TODO: wire up", wrong route) (verified 30-Jun-2026) | feature/E-13-audit-logs-ui | -- | E-4, D-4 |
 | E-14 | Settings UI `/settings/*` (Profile, Org, Theme, Notifications, API Keys, Members) | Team 9 | Saurabh Kumar | Sprint 4 | ⏸ PENDING — no page files (verified 30-Jun-2026) | feature/E-14-settings-ui | -- | E-4, D-1 |
@@ -363,4 +363,4 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ---
 
-**Last Updated**: 02-Jul-2026 (IST) | **Next Review**: Deep audit 02-Jul-2026. Phase D 29/29 (100%); Phase E 13/17 (76%) — E-11..E-14 PENDING; Phase F Sprint 5: 12/13 (F-10 backlog, F-12 🚨 IMMEDIATE — ADR-006 approved, run alembic upgrade 0006); Phase F Sprint 6: 8 tasks (F-14..F-21) — all 8 PENDING
+**Last Updated**: 02-Jul-2026 (IST) | **Next Review**: Deep audit 02-Jul-2026. Phase D 29/29 (100%); Phase E 14/17 (82%) — E-12..E-14 PENDING; Phase F Sprint 5: 12/13 (F-10 backlog, F-12 🚨 IMMEDIATE — ADR-006 approved, run alembic upgrade 0006); Phase F Sprint 6: 8 tasks (F-14..F-21) — all 8 PENDING

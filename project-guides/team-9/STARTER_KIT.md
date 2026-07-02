@@ -1,7 +1,7 @@
 # 🚀 Starter Kit — Team 9
 
 **Team:** Team 9 | **Lead:** Saurabh Kumar | **Members:** Manju Yadav
-**Phase:** E + F | **Sprint:** D-25 ✅, D-26 ✅, D-27 ✅, E-5 ✅, E-10 ✅, F-8 ✅, F-9 ✅ — E-11..E-14 PENDING
+**Phase:** E + F | **Sprint:** D-25 ✅, D-26 ✅, D-27 ✅, E-5 ✅, E-10 ✅, E-11 ✅, F-8 ✅, F-9 ✅ — E-12..E-14 PENDING
 **Updated:** 02-Jul-2026 | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
@@ -45,13 +45,13 @@ Phase A  ✅ Complete
 Phase B  ✅ Complete
 Phase C  ✅ Complete
 Phase D  ✅ Complete (D-25 ✅, D-26 ✅, D-27 ✅ — Next.js skeleton, pipeline UI, real-time status)
-Phase E  ⚠️ 13/17 — E-11..E-14 still PENDING
+Phase E  ⚠️ 14/17 — E-12..E-14 still PENDING
   E-4   ✅ DONE — Next.js Dashboard shell merged PR #7 (23-Jun-2026)
   E-5   ✅ DONE — Configurator Wizard (6-step UI) merged PR #8 (23-Jun-2026)
   E-6   ✅ DONE — Real-time agent progress charts — merged PR #15, 26-Jun-2026
   E-9   ✅ DONE — Authentication UI (Login / Signup / Forgot Password)
   E-10  ✅ DONE — Retrieval Explorer page — merged PR #32 (02-Jul-2026)
-  E-11  🔴 PENDING — no app/evaluation/page.tsx; only 1 orphan component in components/evaluation/
+  E-11  ✅ DONE — Evaluation Dashboard — merged PR #34 (02-Jul-2026)
   E-12  🔴 PENDING — no app/deploy/page.tsx, no components/deployment/ exist
   E-13  🔴 PENDING — app/audit-log/page.tsx is a 14-line stub ("TODO: wire up"); wrong route, should be /audit
   E-14  🔴 PENDING — no app/settings/* page files, no components/settings/ exist
@@ -81,7 +81,7 @@ Phase E:
   E-6   ✅ DONE — Metrics charts (PR #15, 26-Jun-2026)
   E-9   ✅ DONE — Authentication UI (Login / Signup / Forgot Password)
   E-10  ✅ DONE — Retrieval Explorer (PR #32, 02-Jul-2026)
-  E-11  🔴 PENDING — Evaluation page UI — build app/evaluation/page.tsx
+  E-11  ✅ DONE — Evaluation page UI — merged PR #34 (02-Jul-2026)
   E-12  🔴 PENDING — Deployment page UI — build app/deploy/page.tsx
   E-13  🔴 PENDING — Audit Logs UI — replace app/audit-log stub with app/audit/page.tsx
   E-14  🔴 PENDING — Settings UI — build app/settings/* page files
@@ -90,7 +90,7 @@ Phase F:
   Sprint 6 (F-14..F-21) — all 8 PENDING, not started
   F-10  ⏸ BACKLOG — VS Code Extension
 
-Next sprint work for Team 9: finish E-11..E-14, then start Sprint 6.
+Next sprint work for Team 9: finish E-12..E-14, then start Sprint 6.
 ```
 
 ### Read These Files First
@@ -123,9 +123,9 @@ clear the 🔴 PENDING status above.
 │   ├── metrics/
 │   │   └── page.tsx                ⭐ (E-6 ✅ — built)
 │   ├── retrieve/
-│   │   └── page.tsx                ⭐ (E-10 🔴 TODO — build this)
+│   │   └── page.tsx                ⭐ (E-10 ✅ DONE — PR #32)
 │   ├── evaluation/
-│   │   └── page.tsx                ⭐ (E-11 🔴 TODO — build this)
+│   │   └── page.tsx                ⭐ (E-11 ✅ DONE — PR #34)
 │   ├── deploy/
 │   │   └── page.tsx                ⭐ (E-12 ✅)
 │   ├── audit/
