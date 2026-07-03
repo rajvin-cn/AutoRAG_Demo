@@ -28,6 +28,7 @@ from app.guardrails.input.pii_detector import mask_pii
 logger = logging.getLogger(__name__)
 
 _bge_model: CrossEncoder | None = None  # lazy singleton — loaded once per process
+_cohere_client: cohere.AsyncClient | None = None  # lazy singleton — reuses connection pool
 
 
 def _get_bge_model() -> CrossEncoder:
@@ -36,6 +37,17 @@ def _get_bge_model() -> CrossEncoder:
     if _bge_model is None:
         _bge_model = CrossEncoder(get_settings().bge_reranker_model)
     return _bge_model
+
+
+def _get_cohere_client() -> cohere.AsyncClient:
+    """Lazy-load the Cohere async client once per process (reuses connection pool)."""
+    global _cohere_client
+    if _cohere_client is None:
+        settings = get_settings()
+        if not settings.cohere_api_key:
+            raise RuntimeError("COHERE_API_KEY not configured")
+        _cohere_client = cohere.AsyncClient(api_key=settings.cohere_api_key)
+    return _cohere_client
 
 
 class RerankService:
@@ -62,6 +74,16 @@ class RerankService:
         """
         if not chunks:
             return []
+
+        missing = [i for i, c in enumerate(chunks) if "chunk_text" not in c]
+        if missing:
+            logger.warning(
+                "rerank_chunks_missing_text",
+                extra={"indices": missing, "x_trace_id": x_trace_id},
+            )
+            chunks = [c for c in chunks if "chunk_text" in c]
+            if not chunks:
+                return []
 
         masked_query = await mask_pii(query, trace_id=x_trace_id)
 
@@ -95,11 +117,8 @@ class RerankService:
         x_trace_id: str,
     ) -> list[dict[str, Any]]:
         """Cohere Rerank v3 — raises on any failure so the caller can fall back."""
+        client = _get_cohere_client()
         settings = get_settings()
-        if not settings.cohere_api_key:
-            raise RuntimeError("COHERE_API_KEY not configured")
-
-        client = cohere.AsyncClient(api_key=settings.cohere_api_key)
         documents = [chunk["chunk_text"] for chunk in chunks]
 
         response = await client.rerank(

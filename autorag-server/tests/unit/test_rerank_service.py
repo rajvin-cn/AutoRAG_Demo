@@ -80,6 +80,13 @@ def _reset_bge_singleton() -> None:
 
 
 @pytest.fixture(autouse=True)
+def _reset_cohere_singleton() -> None:
+    rs._cohere_client = None
+    yield
+    rs._cohere_client = None
+
+
+@pytest.fixture(autouse=True)
 def _isolated_settings_cache() -> None:
     """Settings is an lru_cache singleton — clear it so per-test env vars
     (COHERE_API_KEY) never leak into a neighboring test's cached instance."""
@@ -89,12 +96,15 @@ def _isolated_settings_cache() -> None:
 
 
 def _enable_cohere(monkeypatch: pytest.MonkeyPatch, client: _FakeCohereClient) -> None:
-    monkeypatch.setenv("COHERE_API_KEY", "test-key")
-    monkeypatch.setattr(rs.cohere, "AsyncClient", lambda **_: client)
+    monkeypatch.setattr(rs, "_get_cohere_client", lambda: client)
 
 
 def _disable_cohere(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("COHERE_API_KEY", "")
+    monkeypatch.setattr(
+        rs,
+        "_get_cohere_client",
+        lambda: (_ for _ in ()).throw(RuntimeError("COHERE_API_KEY not configured")),
+    )
 
 
 # ── Cohere primary ──────────────────────────────────────────────────────────

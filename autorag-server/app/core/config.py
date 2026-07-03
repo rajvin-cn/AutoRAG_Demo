@@ -104,10 +104,10 @@ class Settings(BaseSettings):
     # LLM endpoint (EURI OpenAI-compatible gateway)
     # ─────────────────────────────────────────────────────────────
 
-    llm_base_url: str = "https://api.euron.one/api/v1/euri"
-    llm_primary_model: str = "gemini-2.0-flash"
-    llm_fallback_model: str = "moonshot-v1-8k"
-    llm_last_resort_model: str = "gemini-2.0-flash-lite"
+    llm_base_url: str = "https://api.euron.one/api/v1/euri/v1"
+    llm_primary_model: str = "gemini-flash-3.5"
+    llm_fallback_model: str = "kimi-k2.6"
+    llm_last_resort_model: str = "gemini-3.5"
     llm_timeout_seconds: float = 30.0
     llm_max_tokens: int = 2048
 
