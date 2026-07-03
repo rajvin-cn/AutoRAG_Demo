@@ -5,6 +5,29 @@
 
 ---
 
+## [03-Jul-2026] -- Deep Audit: project-guides + project_docs + root + .claude + parser bug fix
+
+8 commits, `f61d4ac`..`4007504`. Full doc audit pass across all folders + one backend bug fix. No new features -- this session was a structural integrity pass ensuring every doc accurately reflects the v3.0 stack, current task statuses, and the corrected test folder layout.
+
+| Commit | Summary |
+|--------|---------|
+| `f61d4ac` | fix(parser): fix DOCX `_parse_docx` tuple unpack bug (`masked_text, metadata = mask_pii(text)` -- `mask_pii` returns `str` not a tuple; `text` was also undefined, replaced with `_paragraph.text`); add test folder callout to END_TO_END_TEST_CHECKLIST.md distinguishing `tests/unit/` (22 files, ~278 tests, no creds) vs `tests/integration/` (8 files, needs real Supabase + Redis) |
+| `158e3e1` | docs(project-guides): deep audit -- fix stale dates (01-Jul to 03-Jul), Phase F percentage (80%->88%), footer refs pointing to old task IDs across team STARTER_KITs |
+| `0456a6b` | docs(handbook): fix stale date + align AI service/embedding specs to v3.0 stack -- Ch 33.9 replaced `OpenAI/Anthropic/Azure` with actual providers (Gemini Flash 3.5, KiMi K2.6, Gemini Embedding 2, Cohere Rerank v3); Ch 26.12 removed `OpenAI Embeddings` from Supported list |
+| `d2e63b8` | docs(checklist): expand Prerequisites section from 3-line bash block into full plain-English launch guide -- 3-terminal explanation, ASCII connection diagram (Browser->Next.js:3000->FastAPI:8000->Docker(PostgreSQL+Redis)->Supabase Vector remote), verification table |
+| `d78a392` | docs(root+claude): deep audit -- fix stale dates, task status (F-9 PENDING->DONE), pre-commit version in Makefile, broken link in README |
+| `5b3a444` | docs(project_docs): deep audit -- align BRD/PRD/Architecture/HLD/LLD v3.0 stack (Supabase, Gemini Flash 3.5, KiMi K2.6, Gemini Embedding 2, Cohere Rerank v3, Custom PII); fix 23-Jun date stamps; remove Presidio/OpenAI/Claude refs; update D-14 and E-10..E-14 status |
+| `a1d7b65` | docs(project-guides): deep content audit -- fix wrong task IDs in team-9 STARTER_KIT (had D-25/26/27, F-8/F-9 -- none belong to Team 9; corrected to E-4/E-5/E-6/E-9/E-10/E-11/F-7); remove E-7 from team-10 (belongs to Team 3); fix HTML tracker F-9 badge + Phase F KPI counter |
+| `4007504` | docs(rollback): fix stale F-9 and D-14 status comments -- both were documented as PENDING/stub as of 30-Jun but both are now DONE with merged commits |
+
+**Corrected totals after this session:** Phase D 29/29 (100%), Phase E 17/17 (100%), Phase F still PENDING on E-10..E-14 + F-10 BACKLOG + F-12 ARCH REVIEW. Overall task count unchanged at 92.
+
+**Key finding:** team-9 STARTER_KIT had entirely wrong task IDs -- the bulk-mark session on 30-Jun had copy-pasted wrong IDs from an adjacent team card. Also found and removed stale OpenAI/Presidio references from 5 formal project_docs that had not been updated since the v2.4-to-v3.0 migration in May.
+
+**Rollback:** see `project-guides/ROLLBACK_STRATEGY.md` Per-Task Quick Reference, 03-Jul-2026 rows.
+
+---
+
 ## [30-Jun-2026] -- Close the Changelog/Rollback Automation Gap (Pass 8)
 
 2 commits, `5e6af7e`..`a8b00cd`. Direct follow-up to the entry below: user asked why CHANGELOG.md and ROLLBACK_STRATEGY.md hadn't been updated after every merge. Root cause was structural -- `scripts/post_pr_update.py`'s 7 passes kept task status in sync everywhere except these two files, because nothing was ever built to write to them.
