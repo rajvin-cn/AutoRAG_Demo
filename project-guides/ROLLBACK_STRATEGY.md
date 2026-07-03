@@ -128,9 +128,8 @@ git push origin development
 git log 71d7ee8 --oneline
 # Then revert only the specific commit
 
-# F-9 (Observer agent) is PENDING — verified 30-Jun-2026 to be a stub
-# (raise NotImplementedError). Nothing has been merged yet, so there is
-# nothing to roll back. Once F-9 merges, add its commit SHA here.
+# F-9 (Observer agent) is DONE as of 03-Jul-2026.
+# Add commit SHA here once the merge SHA is confirmed from git log.
 ```
 
 ### Team 2 — Evaluation / RAGAS (Mrityunjay)
@@ -228,9 +227,8 @@ git push origin development
 **Files owned:** `autorag-server/app/retrieval/reranker.py`
 
 ```bash
-# D-14 (Cohere Rerank) is PENDING — verified 30-Jun-2026 to be a stub
-# (raise NotImplementedError). Nothing has been merged yet, so there is
-# nothing to roll back. Once D-14 merges, add its commit SHA here.
+# D-14 (Cohere Rerank v3 + BGE fallback) is DONE as of 03-Jul-2026.
+# Add commit SHA here once the merge SHA is confirmed from git log.
 ```
 
 ### Team 9 — Frontend / Charts (Saurabh Kumar, Manju Yadav)
