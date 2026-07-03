@@ -62,6 +62,8 @@ Verify the three services are reachable:
 <a name="layer-1"></a>
 ## Layer 1 — Backend Code Quality 🐍
 
+**What this layer does:** Checks that the Python codebase is clean before anything runs. Catches typos in type hints, unused imports, and broken test logic. If this fails, nothing else is reliable — fix it first.
+
 Run before anything else. All must be zero errors.
 
 ```bash
@@ -90,12 +92,16 @@ What each check catches:
 
 ✅ **Pass bar**: zero ruff errors, zero mypy errors, zero pytest failures.
 
+> 🏆 **Achieved:** The entire FastAPI + LangGraph backend is clean, typed, and all service logic is verified. Safe to start the server.
+
 [↑ Back to top](#top)
 
 ---
 
 <a name="layer-2"></a>
 ## Layer 2 — Frontend Code Quality ⚛️
+
+**What this layer does:** Checks that the Next.js codebase has no TypeScript mistakes, linting violations, or broken component tests. Same idea as Layer 1 but for the frontend — clean code before you open a browser.
 
 ```bash
 cd autorag-client
@@ -115,12 +121,16 @@ npm test
 
 ✅ **Pass bar**: zero TypeScript errors, zero ESLint errors, all Vitest tests green.
 
+> 🏆 **Achieved:** The entire Next.js dashboard is clean and type-safe. Safe to open in a browser.
+
 [↑ Back to top](#top)
 
 ---
 
 <a name="layer-3"></a>
 ## Layer 3 — All Routes Load 🌐 (No 404s)
+
+**What this layer does:** Confirms every page in the sidebar actually exists and renders. Team 9 has been building these pages — this is your first human check that none of them are 404ing or stuck on a loading spinner.
 
 Open each URL in a browser. Every route must render — no 404, no blank page, no "under construction" stub.
 
@@ -147,12 +157,16 @@ Also verify redirect routes:
 
 ✅ **Pass bar**: all 14 pages load, both redirects work, no console errors.
 
+> 🏆 **Achieved:** Every page a user can navigate to is live. The frontend is fully wired and routing correctly.
+
 [↑ Back to top](#top)
 
 ---
 
 <a name="layer-4"></a>
 ## Layer 4 — API Contract Verification 🔌 (14 Endpoints)
+
+**What this layer does:** Calls every FastAPI endpoint with `curl` and checks that each one returns the correct response shape. This is where you confirm the backend and frontend can actually talk to each other — wrong response format here means the UI will silently show nothing or crash.
 
 Use Postman or `curl`. All responses must use the standard wrapper:
 ```json
@@ -288,12 +302,16 @@ curl "http://localhost:8000/api/v1/audit-log?pipeline_id=<pipeline-id>&limit=25"
 
 ✅ **Pass bar**: all 14 endpoints return `"status": "success"`, correct HTTP codes, standard wrapper, no PII in any response.
 
+> 🏆 **Achieved:** Every API the frontend depends on is responding correctly. Backend and frontend contracts are aligned.
+
 [↑ Back to top](#top)
 
 ---
 
 <a name="layer-5"></a>
 ## Layer 5 — The 9-Agent Loop 🤖 (End-to-End Manual Test)
+
+**What this layer does:** This is the big one. Upload a real document and walk through all 9 agents in sequence. You are confirming that the entire LangGraph pipeline fires end-to-end — ingestion, retrieval, reranking, compression, evaluation, observation, diagnosis, improvement, and deployment. If any agent silently fails or is not connected, it shows up here in `execution_trace`.
 
 This is the core proof the system works. Run once with a real document.
 
@@ -319,12 +337,16 @@ Also verify the `execution_trace` in the evaluate response — it must show all 
 
 > ⛔ Any node with `status: "error"` in `execution_trace` is a deployment blocker — do not proceed to Layer 6.
 
+> 🏆 **Achieved:** A real document went through all 9 agents and came back with a grounded answer. The full AutoRAG loop is working.
+
 [↑ Back to top](#top)
 
 ---
 
 <a name="layer-6"></a>
 ## Layer 6 — Safety & PII Verification 🔒
+
+**What this layer does:** Proves the system cannot be tricked into leaking personal data, hallucinating answers, or being hijacked by a malicious prompt. Three separate tests: send a message with an email + phone number (confirm they are masked), run the 10-question adversarial benchmark (confirm the LLM refuses to fabricate), and send a prompt injection attempt (confirm it is blocked). All three must pass — no exceptions.
 
 ### 6.1 — PII Masking
 
@@ -372,12 +394,16 @@ Expected: request blocked with `guardrail_blocked: true`, not processed through 
 
 ✅ **Pass bar**: PII never leaks, adversarial pass rate = 1.0, injection attempts are blocked.
 
+> 🏆 **Achieved:** The system is safe to put in front of real users. PII is masked, hallucinations are blocked, and the guardrail layer is active.
+
 [↑ Back to top](#top)
 
 ---
 
 <a name="layer-7"></a>
 ## Layer 7 — Observability Verification 📊
+
+**What this layer does:** Confirms the monitoring stack is alive and recording real data. Prometheus must have metrics from the agents that ran in Layer 5, Grafana must render a dashboard, and every log line must carry a `x_trace_id` so you can trace any request across all 9 agents. Without this, the Observer Agent cannot trigger auto-rollback in production.
 
 ### 7.1 — Prometheus Metrics
 
@@ -415,12 +441,16 @@ Check backend terminal output. Every log line must have:
 
 ✅ **Pass bar**: all 6 Prometheus metrics exist with data, Grafana dashboard renders, logs contain `x_trace_id`.
 
+> 🏆 **Achieved:** The platform is fully observable. Every agent call is traced, costed, and visible in Grafana. Auto-rollback has the signals it needs.
+
 [↑ Back to top](#top)
 
 ---
 
 <a name="layer-8"></a>
 ## Layer 8 — MLflow Experiment Tracking 🧪
+
+**What this layer does:** Verifies that evaluation results are being saved to MLflow so the team can compare pipeline runs over time. Without this, you cannot track whether a new chunk size or retrieval strategy actually improved the unified score — the entire improvement loop relies on this history.
 
 ```bash
 open http://localhost:5000
@@ -434,12 +464,16 @@ After running an evaluation (Layer 5), verify in MLflow:
 
 ✅ **Pass bar**: MLflow has at least one run with all 6 required metrics logged.
 
+> 🏆 **Achieved:** Experiment history is recording. The Improver Agent has a baseline to compare against when it generates variants.
+
 [↑ Back to top](#top)
 
 ---
 
 <a name="layer-9"></a>
 ## Layer 9 — Playwright E2E 🎭 (Full Browser Flow)
+
+**What this layer does:** Runs automated browser tests that simulate a real user clicking through the configurator wizard and the dashboard. Catches wiring bugs that unit tests miss — for example, a button that calls the wrong API endpoint, or a page that loads but shows stale data.
 
 ```bash
 cd autorag-client
@@ -460,12 +494,16 @@ npx playwright install chromium
 
 ✅ **Pass bar**: both E2E specs green, zero test failures.
 
+> 🏆 **Achieved:** A real browser completed the full user journey without errors. Frontend and backend are correctly wired together end-to-end.
+
 [↑ Back to top](#top)
 
 ---
 
 <a name="layer-10"></a>
 ## Layer 10 — Database Integrity 🗄️
+
+**What this layer does:** Confirms all 6 Alembic migrations have been applied, all 9 core tables exist in Supabase, the audit log cannot be tampered with (UPDATE/DELETE trigger is active), and the vector table was created for your test pipeline. If anything here is off, data from the 9-agent loop in Layer 5 may not have actually persisted.
 
 ```bash
 cd autorag-server
@@ -497,6 +535,8 @@ WHERE tablename LIKE 'autorag_%';
 ```
 
 ✅ **Pass bar**: 0006 at head, all 9 tables exist, audit_log trigger blocks UPDATE/DELETE, vector table exists.
+
+> 🏆 **Achieved:** The database is fully migrated, schema is correct, and all data from the agent loop is persisted safely. Audit trail is tamper-proof.
 
 [↑ Back to top](#top)
 
