@@ -1,8 +1,7 @@
-﻿# PLAN.md — AutoRAG Architect
+# PLAN.md — AutoRAG Architect
 
 **Version**: v3.4 | **Status**: SOT Aligned | **Updated**: 02-Jul-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
-**Project Mentor**: Vikas Kumar | **Project Guide**: Sudhanshu Kumar, Euron Consulting
 
 > Canonical execution roadmap aligned with [`AutoRAG_PRD_v3_0.md`](../project_docs/3_PRD/AutoRAG_PRD_v3_0.md) and [CLAUDE.md](CLAUDE.md).
 > Coding rules → [rules/](rules/) | Architecture decisions → [adr/](adr/) | Operational learnings → [MEMORY.md](MEMORY.md)
@@ -43,7 +42,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | Team 7  | Santosh Kumar Biswal    | Custom PII Detection & Masking, document parsing (Unstructured/Docling)                           |
 | Team 8  | Gopinadh Bapatla        | LateChunker (D-11 ✅ merged 02-Jul-2026), Cohere Rerank v3 + BGE fallback (D-14 pending)      |
 | Team 9  | Saurabh Kumar           | Next.js 15 Dashboard & Configurator UI, real-time agent maps, latency charts                  |
-| Team 10 | Mahesh Kumar · Bhavesh Patel · Vikas Kumar | Platform coordination, deployment quality gates, immutable audit log, scrum tracking          |
+| Team 10 | Mahesh Kumar · Bhavesh Patel ·  | Platform coordination, deployment quality gates, immutable audit log, scrum tracking          |
 
 ---
 

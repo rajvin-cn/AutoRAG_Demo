@@ -2,7 +2,7 @@
 
 **Version**: v3.0 | **Updated**: 02-Jul-2026
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
-**Mentor**: Vikas Kumar | **Guide**: Sudhanshu Kumar, Euron Consulting
+**Mentor**:  | **Guide**: Sudhanshu Kumar, Euron Consulting
 
 > 🟢 **Start here. Read this entire file before touching any code.**
 > This guide is written for someone joining the team for the first time —
@@ -127,7 +127,7 @@ flowchart TB
     ─────────────────────────────────
     Mahesh Kumar · Project Lead
     Bhavesh Patel · Co-Lead
-    Vikas Kumar · Mentor"]
+     · Mentor"]
 
     PL --> T1 & T4 & T9
 
@@ -140,7 +140,7 @@ flowchart TB
         Handles Redis task queue"]
 
         T10["Team 10
-        Leads: Mahesh Kumar · Bhavesh Patel · Vikas Kumar
+        Leads: Mahesh Kumar · Bhavesh Patel · 
         ──────────────────────────────────────────────────
         Platform coordination & governance
         Deployment quality gates
@@ -717,7 +717,7 @@ flowchart TD
 | "What is my task this week?" | Your **team lead** (see Section 3 for your lead's name) |
 | "I don't understand a business requirement" | **Bhavesh Patel** — Project Co-Lead |
 | "I'm stuck on a technical architecture question" | **Mahesh Kumar** — Project Lead |
-| "My code isn't working and I've tried everything" | **Vikas Kumar** — Mentor |
+| "My code isn't working and I've tried everything" | **** — Mentor |
 | "CI/CD is failing and I don't know why" | Your team lead first, then Mahesh |
 | "Should I use X or Y approach?" | Your team lead — they know the team conventions |
 | "I think I found a bug in someone else's code" | Raise it in the team chat first — don't fix it without discussion |

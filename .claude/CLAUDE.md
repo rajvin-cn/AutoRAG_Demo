@@ -2,7 +2,6 @@
 
 **Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 02-Jul-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
-**Project Mentor**: Vikas Kumar | **Project Guide**: Sudhanshu Kumar, Euron Consulting
 
 > This file is the **authoritative governance contract** for AutoRAG Architect.
 > It is read by Claude Code, GitHub Copilot, and all AI coding agents before any implementation.

@@ -1,7 +1,7 @@
 # 🤖 AutoRAG Architect — Self-Improving AI Document Search Platform
 
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
-**Mentor**: Vikas Kumar | **Guide**: Sudhanshu Kumar, Euron Consulting
+**Mentor**:  | **Guide**: Sudhanshu Kumar, Euron Consulting
 **Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 02-Jul-2026 (IST)
 > 📊 **Current project status:** see [Task Tracker](project-guides/autorag-task-tracker.html) or [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
 
@@ -1442,7 +1442,7 @@ make lint       # Run again — fewer errors now
 |---------|---------|
 | **Mahesh Kumar** — Project Lead | Architecture decisions, deployment approvals, blocker escalation |
 | **Bhavesh Patel** — Project Lead | Task assignments, sprint planning, capacity questions |
-| **Vikas Kumar** — Mentor | Technical guidance, design reviews, complex debugging |
+| **** — Mentor | Technical guidance, design reviews, complex debugging |
 | **Team Slack / WhatsApp** | Day-to-day questions, quick clarifications |
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Rules, patterns, forbidden practices, definitions of done |
 | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **CANONICAL:** Your current task, acceptance criteria, phase (A-F), team, status, blockers, task naming convention |
