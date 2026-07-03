@@ -485,13 +485,13 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     </div>
     <div class="kpi-card green">
       <div class="kpi-label">Completed</div>
-      <div class="kpi-value green">77</div>
-      <div class="kpi-sub">84% of total</div>
+      <div class="kpi-value green">78</div>
+      <div class="kpi-sub">85% of total</div>
     </div>
     <div class="kpi-card blue">
       <div class="kpi-label">In Progress</div>
       <div class="kpi-value blue">0</div>
-      <div class="kpi-sub">4 PENDING: D-14, E-12–E-14</div>
+      <div class="kpi-sub">3 PENDING: E-12, E-13, E-14</div>
     </div>
     <div class="kpi-card green">
       <div class="kpi-label">Blockers</div>
@@ -734,7 +734,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="team-card" style="background:#fdf4ff;">
       <div class="team-dot dot-green"></div>
       <div class="team-info"><div class="t-name">Team 8 — Reranking</div><div class="t-lead">Gopinadh Bapatla</div></div>
-      <div><div class="team-status-tag tag-pending">IN PROGRESS</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-11 ✅ · D-14 🔴 incomplete (stub)</div></div>
+      <div><div class="team-status-tag tag-done">DONE</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-11 ✅ · D-14 ✅ DONE (PR #35)</div></div>
     </div>
     <div class="team-card" style="background:#fff7ed;">
       <div class="team-dot dot-green"></div>
@@ -864,7 +864,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <td><span class="badge badge-progress">5/6</span></td>
           <td><div class="spt-tasks">
             <span class="sprint-task-id s0-id">D-13✅</span>
-            <span class="sprint-task-id s1-id">D-14🔴</span>
+            <span class="sprint-task-id s0-id">D-14✅</span>
             <span class="sprint-task-id s0-id">D-15✅</span>
             <span class="sprint-task-id s0-id">D-16✅</span>
             <span class="sprint-task-id s0-id">D-17✅</span>
@@ -957,8 +957,8 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
       <div class="card-title">🔴 Risk &amp; Blockers Panel</div><div class="risk-grid">
         <div class="risk-row" style="background:#fee2e2;border-left:3px solid #dc2626;">
           <div class="risk-icon">🔴</div>
-          <div class="risk-id" style="color:#991b1b;">D-14, E-12–E-14</div>
-          <div class="risk-name">CRITICAL — stubs verified PENDING; E-10 ✅ DONE (PR #32), E-11 ✅ DONE (PR #34)<br/><span style="font-size:11px;color:#991b1b;font-weight:600">D-14 + F-9 are stubs (`raise NotImplementedError`); E-12/E-14 have no page files; E-13 is a 14-line TODO stub at the wrong route. Root cause: docs-only commit 30cbcb3 bulk-marked Phase D/E DONE without code verification. Corrected totals: D 28/29, E 14/17, F 10/21, overall 77/92 (84%).</span></div>
+          <div class="risk-id" style="color:#991b1b;">E-12, E-13, E-14</div>
+          <div class="risk-name">CRITICAL — stubs verified PENDING; D-14 ✅ DONE (PR #35, 03-Jul-2026), E-10 ✅ DONE (PR #32), E-11 ✅ DONE (PR #34)<br/><span style="font-size:11px;color:#991b1b;font-weight:600">E-12/E-14 have no page files; E-13 is a 14-line TODO stub at the wrong route. Corrected totals: D 29/29, E 14/17, F 10/21, overall 78/92 (85%).</span></div>
           <div class="risk-badge" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">CRITICAL</div>
         </div>
         <div class="risk-row" style="background:#f0fdf4;border-left:3px solid #22c55e;">
@@ -1143,7 +1143,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <div class="df-arr">→</div>
           <div class="df-box green"><span class="df-id">D-13</span><span class="df-lbl">Hybrid Search ✅</span></div>
           <span style="font-size:11px;color:#64748b;">+</span>
-          <div class="df-box red"><span class="df-id">D-14</span><span class="df-lbl">Rerank 🔴 stub</span></div>
+          <div class="df-box green"><span class="df-id">D-14</span><span class="df-lbl">Rerank ✅</span></div>
           <div class="df-arr">→</div>
           <span style="font-size:10px;color:#64748b;font-style:italic;">eval gate below</span>
         </div>
@@ -1417,7 +1417,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
       <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">28 / 29</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
-      <div class="phase-note"><strong>⚠️ 28/29 — D-14 (Cohere Rerank) verified PENDING 30-Jun-2026:</strong> reranker.py is a stub (`raise NotImplementedError`). All other Phase D tasks confirmed real.</div>
+      <div class="phase-note" style="background:#f0fdf4;border-color:#16a34a;color:#15803d;"><strong>✅ 29/29 — Phase D COMPLETE (03-Jul-2026):</strong> D-14 (Cohere Rerank v3 + BGE fallback) merged PR #35. All 29 Phase D tasks confirmed real.</div>
       <table class="task-table"><thead><tr><th>ID</th><th>Description</th><th>Branch</th><th>Lead</th><th>Team</th><th>Depends On</th><th>Status</th></tr></thead><tbody>
         <tr><td class="t-id">D-1</td><td class="t-name">FastAPI shell, health check, OpenAPI</td><td class="t-branch">feature/D-1-fastapi-shell</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-2</td><td class="t-name">Alembic migrations bootstrap</td><td class="t-branch">feature/D-2-alembic-bootstrap</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
@@ -1432,7 +1432,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td class="t-id">D-11</td><td class="t-name">Chunking adapters (Semantic, Hierarchical, Late)</td><td class="t-branch">feature/D-11-chunking-adapters</td><td class="t-lead">Sohail Sheikh + Gopinadh Bapatla</td><td class="t-team">Team 6 + 8</td><td><div class="deps"><span class="dep-tag">D-10</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-12</td><td class="t-name">Gemini Embedding 2 batch</td><td class="t-branch">feature/D-12-gemini-embeddings</td><td class="t-lead">Vishal Prasad</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-10</span><span class="dep-tag">D-6</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-13</td><td class="t-name">Dense + BM25 hybrid search</td><td class="t-branch">feature/D-13-hybrid-search</td><td class="t-lead">Sohail Sheikh</td><td class="t-team">Team 6</td><td><div class="deps"><span class="dep-tag">D-10</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td class="t-id">D-14</td><td class="t-name">Cohere Rerank (fallback: BGE) — ⚠️ reranker.py is a stub, raise NotImplementedError</td><td class="t-branch">feature/D-14-cohere-rerank</td><td class="t-lead">Gopinadh Bapatla</td><td class="t-team">Team 8</td><td><div class="deps"><span class="dep-tag">D-10</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">D-14</td><td class="t-name">Cohere Rerank v3 + BGE-Reranker fallback (Stage 4 of 4-stage retrieval stack)</td><td class="t-branch">feature/D-14-cohere-rerank</td><td class="t-lead">Gopinadh Bapatla</td><td class="t-team">Team 8</td><td><div class="deps"><span class="dep-tag">D-10</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-15</td><td class="t-name">Unified Score formula (0.25R + 0.35Q + 0.25F − 0.10L − 0.05C)</td><td class="t-branch">feature/D-15-unified-score</td><td class="t-lead">Mrityunjay</td><td class="t-team">Team 2</td><td><div class="deps"><span class="dep-tag">D-1 → D-14</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-16</td><td class="t-name">RAGAS metrics (Faithfulness, Precision, Recall, MRR, nDCG, Recall@5, Recall@10, Search Latency)</td><td class="t-branch">feature/D-16-ragas-metrics</td><td class="t-lead">Mrityunjay</td><td class="t-team">Team 2</td><td><div class="deps"><span class="dep-tag">D-1 → D-14</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-17</td><td class="t-name">Adversarial Q&amp;A suite (10 unanswerable questions)</td><td class="t-branch">feature/D-17-adversarial-tests</td><td class="t-lead">Mrityunjay</td><td class="t-team">Team 2</td><td><div class="deps"><span class="dep-tag">D-15</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
