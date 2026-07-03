@@ -82,6 +82,23 @@ uv run pytest -v
 # Expected: all tests PASSED, 0 failed
 ```
 
+**Test suite layout** — know where to look when a test fails:
+
+| Folder | Files | What it covers | When to run |
+|--------|-------|----------------|-------------|
+| `autorag-server/tests/unit/` | 22 files, ~278 tests | Services, LangGraph nodes, chunkers, PII masking, document parser | Every commit — no credentials needed, completes in ~8s |
+| `autorag-server/tests/integration/` | 8 files | Full pipeline with real Supabase Vector + PostgreSQL + Redis | Before any PR merge — needs real `.env` credentials |
+
+Run just unit tests (fastest feedback loop, CI-safe):
+```bash
+cd autorag-server && uv run pytest tests/unit/ -v
+```
+
+Run just integration tests (needs real Supabase + Redis):
+```bash
+cd autorag-server && uv run pytest tests/integration/ -v
+```
+
 What each check catches:
 
 | Check | Catches |

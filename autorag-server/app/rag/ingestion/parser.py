@@ -210,13 +210,13 @@ class DocumentParser:
         pages: list[ParsedPage] = []
 
         for i, _paragraph in enumerate(doc.paragraphs, start=1):
-            masked_text, metadata = mask_pii(text)
+            raw_text = _paragraph.text
+            masked_text = mask_pii(raw_text)
             if not masked_text.strip():
                 logger.warning(f"DOCX page {i} yielded no visible text after masking or extraction.")
                 continue
 
-            # Log detection for audit trail purposes (This stub skips passing metadata back to ParsedPage)
-            logger.info(f"Masking detected PII in DOCX page {i}: {metadata}")
+            logger.info("pii_masking_applied docx_file=%s page=%d char_count=%d", filename, i, len(masked_text))
 
             pages.append(
                 ParsedPage(
