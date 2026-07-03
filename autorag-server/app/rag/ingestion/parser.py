@@ -65,8 +65,6 @@ class DocumentParser:
         ValueError: If file extension is not supported
     """
 
-    __slots__: tuple[str, ...] = ("_ALLOWED_EXTENSIONS",)
-
     _ALLOWED_EXTENSIONS: Final[frozenset[str]] = frozenset(["pdf", "docx", "txt"])
 
     def __init__(self) -> None:
@@ -265,12 +263,9 @@ class DocumentParser:
             raise ValueError(f"Failed to decode TXT file as UTF-8: {e}")
 
         # --- PII Masking Integration (Rule 6, Rule 70) ---
-        masked_text, metadata = mask_pii(text)
-        if masked_text == "" and "error" in metadata:
-             raise ValueError(f"Failed to mask PII for TXT file '{filename}': {metadata['error']}")
-
-        char_count = len(masked_text) # Use length of masked text
-        logger.info(f"Masking detected PII in TXT file: {metadata}")
+        masked_text = mask_pii(text)
+        char_count = len(masked_text)
+        logger.info("pii_masking_applied txt_file=%s char_count=%d", filename, char_count)
 
         pages: list[ParsedPage] = [
             ParsedPage(

@@ -119,7 +119,7 @@ class TestAwsKeyMasking:
 
     def test_aws_key_in_url_masked(self) -> None:
         """AWS key in URL format should be masked."""
-        text = f"https://secretmanager.amazonaws.com/?accessKey=AKIAIOSFODNN7EXAMPL"
+        text = "https://secretmanager.amazonaws.com/?accessKey=AKIAIOSFODNN7EXAMPLE"
         result = mask_pii(text)
         assert "[AWS_KEY]" in result
 

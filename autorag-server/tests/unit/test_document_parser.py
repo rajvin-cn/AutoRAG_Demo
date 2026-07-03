@@ -25,7 +25,7 @@ def test_parsed_page_pii_masking_integration():
     mock_page_1.masked_content = masked_text_expected
 
     # 3. Assertion: Check if the *internal* state holds the securely processed data
-    assert mock_page_1.masked_content == "[EMAIL] at [EMAIL] or call [PHONE].", \
+    assert mock_page_1.masked_content == "Contact Aarav at [EMAIL] or call [PHONE].", \
         f"FAIL: Masking failed. Expected specific mask, got {mock_page_1.masked_content}"
 
     # 4. Test Case: Clean Text (Negative check)

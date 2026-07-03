@@ -22,34 +22,38 @@ from typing import Final
 logger = __import__('logging').getLogger(__name__)
 
 
-# PII Patterns — Comprehensive regex for security-critical masking
-_PATTERNS: Final[list[tuple[str, str, str]]] = [
+# PII Patterns — (pattern, replacement, name, flags)
+_PATTERNS: Final[list[tuple[str, str, str, int]]] = [
     # Email addresses -> [EMAIL]
-    (r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,7}\b', '[EMAIL]', 'email'),
+    (r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,7}\b', '[EMAIL]', 'email', 0),
 
-    # Phone numbers (multiple formats) -> [PHONE]
-    (r'\+?1?\s?(?:\(?\d{3}\)?|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}', '[PHONE]', 'phone'),
-    (r'\b(?:\(+?\d{1,3}\)?)\s*[-.]?\s*\d{3,4}[-.]?\s*\d{4,6}\b', '[PHONE]', 'phone_ext'),
+    # Phone numbers: US format
+    (r'\+?1?\s?(?:\(?\d{3}\)?|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}', '[PHONE]', 'phone_us', 0),
+    # Phone numbers: international E.164 format (+XX-...) with 7-15 digits
+    (r'\+\d{1,3}[-.\s]\d{1,5}[-.\s]\d{3,6}(?:[-.\s]\d{3,6})?', '[PHONE]', 'phone_intl', 0),
 
-    # Access tokens/Bearer tokens -> [TOKEN]
-    (r'\b(A|a|a c|access|bearer)\s*[:\s]*\s*([A-Za-z0-9._-]{20,100})(?:\s*(?:at|from|via)[:\s]*(?:google|meta|microsoft|amazon|anthropic)[A-Z]+-?\d+[A-Za-z0-9.-]*)?)\b', '[TOKEN]', 'access_token'),
-    (r'\b[A-Za-z0-9._+-]{20,}:[A-Za-z0-9._+-]{20,}\b', '[TOKEN]', 'token_colon'),
+    # Bearer / access tokens (case-insensitive on the keyword)
+    (r'\b(?:bearer|access[_-]?token)\s*[:\s]+([A-Za-z0-9._\-]{20,200})', '[TOKEN]', 'bearer_token', re.IGNORECASE),
+    (r'\b[A-Za-z0-9._+-]{20,}:[A-Za-z0-9._+-]{20,}\b', '[TOKEN]', 'token_colon', 0),
 
     # Password fields -> [PASSWORD]
-    (r'\b(password|passwd|pwd)\s*[:\s]*\s*[\d\s!@#$%^&*()_+\-\=\+\[\]\{\}\\|;`:,.<>/?~`\n\r\t]*\b', '[PASSWORD]', 'password_field'),
+    (r'\b(?:password|passwd|pwd)\s*[=:\s]+\S+', '[PASSWORD]', 'password_field', re.IGNORECASE),
 
-    # AWS Access Key ID -> [AWS_KEY]
-    (r'\b(AKIA|[a-zA-Z0-9]{20})\b', '[AWS_KEY]', 'aws_access_key'),
+    # AWS Access Key ID (AKIA + 16 alphanumeric) -> [AWS_KEY]
+    (r'\bAKIA[A-Z0-9]{16}\b', '[AWS_KEY]', 'aws_access_key', 0),
 
-    # Supabase API Keys -> [SUPABASE_KEY]
-    (r'\b(eyJ[A-Za-z0-9_=-]{79,120})(?:\.(?:[A-Za-z0-9]+[\-_\.]*[A-Za-z0-9+\/]*)+(?:[=]{0,1}[\_,]))?)?\b', '[SUPABASE_KEY]', 'supabase_key'),
+    # JWT / Supabase API Keys (eyJ prefix, base64url, 20+ chars) -> [SUPABASE_KEY]
+    (r'eyJ[A-Za-z0-9_\-]{20,}(?:\.[A-Za-z0-9_\-]+)*', '[SUPABASE_KEY]', 'supabase_key', 0),
 
-    # Generic secrets/keys (catch-all for patterns like "key: value" or "secret: value")
-    (r'\b(secret|api[_-]?key|apikey|token|auth)\s*[=\s:]*\s*["\']?([A-Za-z0-9_\-]{16,64})["\']?\s*(?:for|on|of|\d{1,4})\b', '[SECRET]', 'generic_secret'),
+    # Generic secrets/keys (catch-all) -> [SECRET]
+    (r'\b(?:secret|api[_-]?key|apikey|auth)\s*[=:\s]+["\']?([A-Za-z0-9_\-]{16,64})["\']?', '[SECRET]', 'generic_secret', re.IGNORECASE),
 ]
 
-# Compiled patterns for efficiency
-_COMPILATIONS: Final[list[re.Pattern]] = [re.compile(pattern[0]) for pattern in _PATTERNS]
+# Compiled patterns for efficiency (avoids recompilation on every call)
+_COMPILATIONS: Final[list[tuple[re.Pattern, str]]] = [
+    (re.compile(pat, flags), replacement)
+    for pat, replacement, _, flags in _PATTERNS
+]
 
 
 def mask_pii(text: str) -> str:
@@ -72,23 +76,21 @@ def mask_pii(text: str) -> str:
     Raises:
         Never — this function is idempotent and defensive against all inputs
     """
-    if not text or not isinstance(text, str):
-        logger.debug("mask_pii: Empty or non-string input, returning empty string")
-        return "" if not text else str(text)
+    if text is None:
+        return ""
+    if isinstance(text, bytes):
+        text = text.decode("utf-8", errors="replace")
+    if not isinstance(text, str):
+        text = str(text)
+    if not text:
+        return ""
 
-    # Convert to string defensively (handles bytes, etc.)
-    result_text = str(text)
+    result_text: str = text
 
-    for pattern, replacement, ptype in _PATTERNS:
-        compiled = re.compile(pattern)
-        matches = compiled.findall(result_text)
+    for compiled, replacement in _COMPILATIONS:
+        result_text = compiled.sub(replacement, result_text)
 
-        if matches:
-            logger.debug(f"mask_pii: Detected {len(matches)} PII ({ptype}) in text, masking")
-            result_text = compiled.sub(replacement, result_text)
-
-    # Defensive logging — ONLY log the masked result, never original text
-    logger.info(f"mask_pii: Masked {len(text) if text else 0} characters -> {len(result_text)} (reduced by {len(text) - len(result_text)})")
+    logger.debug("mask_pii: masking complete, result length=%d", len(result_text))
 
     return result_text
 

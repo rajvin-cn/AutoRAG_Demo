@@ -270,5 +270,6 @@ async def improver_node(state: GraphState) -> GraphState:
         **state,
         "variant_config": best["config"],
         "variant_id": best["variant_id"],
+        "improvement_attempt": (state.get("improvement_attempt") or 0) + 1,
         "execution_trace": execution_trace,
     }
