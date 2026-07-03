@@ -4,7 +4,7 @@
 **Project**: AutoRAG Architect v3.0
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Mentor**:  | **Guide**: Sudhanshu Kumar, Euron Consulting
-**Date**: 31-May-2026 | **Status**: Approved
+**Date**: 03-Jul-2026 | **Status**: Approved
 
 ---
 

@@ -2,9 +2,9 @@
 
 ## Enterprise Architecture Design Document
 
-Version 3.0 · May 2026 · Derived from PRD v3.0
+Version 3.0 · 03-Jul-2026 · Derived from PRD v3.0
 
-**Version 3.0 | May 2026 | CONFIDENTIAL**
+**Version 3.0 | 03-Jul-2026 | CONFIDENTIAL**
 
 *Prepared by Euron AI Product Engineering*
 
@@ -565,6 +565,6 @@ The architecture supports Phase 1 MVP (26 June 2026) on ECS Fargate with zero Ku
 
 **X-Trace-ID**: A unique identifier that travels with a request from API → LangGraph → logs → metrics. Enables end-to-end debugging and observability.
 
-AutoRAG  |  Architecture v3.0  |  Euron AI Product Engineering 2.0  |  May 2026
+AutoRAG  |  Architecture v3.0  |  Euron AI Product Engineering 2.0  |  03-Jul-2026
 
 CONFIDENTIAL — For Engineering & Product Review

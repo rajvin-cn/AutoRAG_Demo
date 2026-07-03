@@ -1,6 +1,6 @@
 # AutoRAG High-Level Design (HLD) — v3.0
 
-**Version**: 3.0 | **Platform**: v3.0 | **Date**: 31-May-2026
+**Version**: 3.0 | **Platform**: v3.0 | **Date**: 03-Jul-2026
 
 ---
 
@@ -553,6 +553,6 @@ Supabase (PostgreSQL, Vector, Storage)
 
 **X-Trace-ID**: Unique identifier following a request from API → LangGraph → logs → metrics. Enables end-to-end debugging.
 
-AutoRAG  |  HLD v3.0  |  Euron AI Product Engineering 2.0  |  Jun 2026
+AutoRAG  |  HLD v3.0  |  Euron AI Product Engineering 2.0  |  03-Jul-2026
 
 CONFIDENTIAL — For Engineering & Product Review

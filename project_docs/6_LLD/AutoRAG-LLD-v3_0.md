@@ -1,6 +1,6 @@
 # AutoRAG Low-Level Design (LLD) — v3.0
 
-**Version**: 3.0 | **Platform**: v3.0 | **Date**: 31-May-2026
+**Version**: 3.0 | **Platform**: v3.0 | **Date**: 03-Jul-2026
 
 ---
 
@@ -1016,6 +1016,6 @@ autorag-client/
 
 **X-Trace-ID**: A unique identifier that travels with a request from API → LangGraph → logs → metrics. Enables end-to-end request tracing for debugging and observability.
 
-AutoRAG  |  LLD v3.0  |  Euron AI Product Engineering 2.0  |  Jun 2026
+AutoRAG  |  LLD v3.0  |  Euron AI Product Engineering 2.0  |  03-Jul-2026
 
 CONFIDENTIAL — For Engineering & Product Review

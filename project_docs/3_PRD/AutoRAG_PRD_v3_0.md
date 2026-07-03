@@ -6,7 +6,7 @@ Product Requirements Document  ·  v3.0
 
 9-Agent LangGraph Architecture  ·  Advanced Chunking  ·  Supabase Stack  ·  EURI Unified Gateway  ·  ECR + ECS Fargate
 
-Version 3.0   |   May 2026   |   CONFIDENTIAL
+Version 3.0   |   03-Jul-2026   |   CONFIDENTIAL
 
 Euron AI Product Engineering 2.0   |   For Engineering & Product Review
 
@@ -798,6 +798,6 @@ Blockers: raised by Wednesday EOD in #autorag-eng — Engineering Lead unblocks 
 
 **Vector Database**: A database optimized for storing and searching numerical vectors (embeddings). Used to find documents similar to a user's query.
 
-AutoRAG  |  PRD v3.0  |  Euron AI Product Engineering 2.0  |  Jun 2026
+AutoRAG  |  PRD v3.0  |  Euron AI Product Engineering 2.0  |  03-Jul-2026
 
 CONFIDENTIAL — For Engineering & Product Review
