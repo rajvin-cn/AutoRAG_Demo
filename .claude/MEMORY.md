@@ -281,6 +281,15 @@ Patterns discovered to cause failures — do not repeat:
 
 ---
 
+### L-008: audit_log frozen event types -- adding a 13th requires 3-layer update (03-Jul-2026)
+
+**Context:** Adding `guardrail_blocked` to satisfy ai-guardrails.md Rule 9 (all guardrail events must be auditable and observable).
+**Problem:** The audit_log event type contract is enforced at THREE independent layers: (1) Python `APPROVED_EVENT_TYPES` frozenset in `app/models/audit_log.py`, (2) ORM `CheckConstraint` in the same file, (3) DB-level CHECK constraint set by migration. Simply adding a value to the frozenset is insufficient -- the DB constraint still rejects the INSERT. All three layers must be updated atomically.
+**Resolution:** Migration 0007 drops and recreates `ck_audit_log_event_type` to add `'guardrail_blocked'`. The Python frozenset and ORM `CheckConstraint` are updated in the same commit. Architecture Review approval documented in the migration header comment.
+**Prevention:** Every new audit_log event type needs an Alembic migration that drops + recreates the named CHECK constraint. The pattern is migration 0005 (`cost_limit_exceeded`) and migration 0007 (`guardrail_blocked`). The `downgrade()` must restore the previous V12/V13 list -- never leave downgrade as a no-op.
+
+---
+
 ### L-007: Next.js 15 Frontend Tooling — ESLint flat config + case-sensitive renames (20-Jun-2026)
 
 **Context:** Implementing E-4 (Next.js dashboard) — first real frontend feature with the full DoD gate (`npm run typecheck && npm run lint && npm test`).

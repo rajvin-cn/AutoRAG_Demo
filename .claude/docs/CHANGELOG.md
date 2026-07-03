@@ -5,6 +5,16 @@
 
 ---
 
+## [03-Jul-2026] -- guardrail_blocked added as 13th audit_log event type (migration 0007)
+
+1 commit, `1ec750a`. Phase 3 of the LiteLLM tutorial session: the prompt injection guard added in `578aaf1` wrote only a structured warning log on `GuardrailViolation`. This commit wires a second, durable audit_log INSERT so every guardrail block is permanently traceable in the database.
+
+| Commit | Summary |
+|--------|---------|
+| `1ec750a` | feat(security): Alembic migration 0007 drops + recreates `ck_audit_log_event_type` CHECK constraint with `guardrail_blocked` as the 13th value; `APPROVED_EVENT_TYPES` frozenset updated from 12 to 13 entries; `audit_log_repository.py` docstrings updated; `llm_service.py` re-adds `AuditLogRepository` import and full `INSERT` block inside `except GuardrailViolation` (only fires when `organization_id` is not None; audit failure is non-fatal -- `GuardrailViolation` is always re-raised); `AGENT_COST_AND_LATENCY_GUIDE.md` §17 updated from "structured log is authoritative" to "dual record: structured log + durable INSERT". Architecture Review approved 03-Jul-2026. |
+
+---
+
 ## [03-Jul-2026] -- LiteLLM tutorial gap analysis: Redis cache + Prometheus counters + injection guard
 
 1 commit, `578aaf1`. Three additions to `autorag-server/app/services/llm_service.py` derived from a LiteLLM tutorial review — plugging gaps between the tutorial's feature set and what AutoRAG had already implemented.
