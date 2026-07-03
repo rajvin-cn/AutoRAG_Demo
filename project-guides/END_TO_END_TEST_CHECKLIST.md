@@ -31,29 +31,54 @@
 
 ---
 
-## Prerequisites
+## Prerequisites — How to Launch the Project
 
-Before running any verification, confirm the local stack is up:
+AutoRAG Architect is **3 separate programs** that must all be running at the same time. Think of it like a restaurant — you need the kitchen (database), the chef (backend), and the front-of-house (frontend) all open before you can serve anything.
 
+Open **3 separate terminal windows** and run one command in each:
+
+**Terminal 1 — Start the database and task queue (Docker)**
 ```bash
-# Terminal 1 — local services
-docker compose up -d                          # PostgreSQL + Redis
+docker compose up -d
+```
+Starts PostgreSQL and Redis inside Docker containers silently in the background (`-d` = detached). Nothing visible happens after this — no errors means it worked. These are the "plumbing" the backend depends on.
 
-# Terminal 2 — backend
+**Terminal 2 — Start the FastAPI backend**
+```bash
 cd autorag-server
 uv run uvicorn app.main:app --reload          # http://localhost:8000
+```
+Starts the Python API server on port 8000. The `--reload` flag restarts it automatically when you edit a Python file. This terminal stays open and shows live request logs.
 
-# Terminal 3 — frontend
+**Terminal 3 — Start the Next.js frontend**
+```bash
 npm run dev --workspace=autorag-client        # http://localhost:3000
 ```
+Starts the dashboard on port 3000. This is the UI your users see. This terminal also stays open showing compile output.
 
-Verify the three services are reachable:
+> **Why 3 terminals?** Each process is blocking — it runs continuously. If you ran all 3 in one terminal, the first command would block and the others would never start. The `-d` flag on `docker compose` is the one exception — Docker runs in the background so Terminal 1 is free immediately.
 
-| Service | URL | Expected |
-|---------|-----|----------|
-| FastAPI | http://localhost:8000/health | `{"status": "ok"}` |
-| Swagger | http://localhost:8000/docs | All 14 endpoints listed |
-| Next.js | http://localhost:3000 | Dashboard loads |
+**How the pieces connect:**
+
+```
+Browser
+    |
+http://localhost:3000   <-- Next.js dashboard    (Terminal 3)
+    |
+http://localhost:8000   <-- FastAPI backend       (Terminal 2)
+    |
+PostgreSQL + Redis      <-- Docker containers     (Terminal 1)
+    |
+Supabase Vector         <-- Remote via .env       (always cloud, never local)
+```
+
+**Verify all three are reachable before running any layer below:**
+
+| Service | URL | Expected response |
+|---------|-----|-------------------|
+| FastAPI health | http://localhost:8000/health | `{"status": "ok"}` |
+| Swagger UI | http://localhost:8000/docs | All 14 endpoints listed |
+| Next.js dashboard | http://localhost:3000 | Dashboard loads with sidebar |
 
 [↑ Back to top](#top)
 
