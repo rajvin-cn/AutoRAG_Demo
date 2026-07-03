@@ -5,7 +5,7 @@
 > Corrected 30-Jun-2026: this kit previously claimed D-15/D-16 (Team 2's tasks) and reused
 > E-13/E-14 (Team 9's canonical IDs) as informal labels for unrelated agent notes below —
 > both mislabels fixed throughout this file.
-**Updated:** 02-Jul-2026 | **Prepared By:** Mahesh Kumar
+**Updated:** 03-Jul-2026 (IST) | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---

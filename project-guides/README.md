@@ -1,6 +1,6 @@
 # project-guides — Core Team Documentation
 
-**Version:** v3.0 | **Updated:** 02-Jul-2026
+**Version:** v3.0 | **Updated:** 03-Jul-2026 (IST)
 **Project:** AutoRAG Architect | **Teams:** 10 | **Contributors:** 28
 
 This folder is the **team knowledge hub** — onboarding guides, git workflow, task tracking, UI design system, and per-team starter kits.
@@ -96,4 +96,4 @@ Each team has a `STARTER_KIT.md` that includes: ownership scope, sprint tasks wi
 
 ---
 
-*AutoRAG Architect v3.0 — Euron Consulting | 29-Jun-2026*
+*AutoRAG Architect v3.0 — Euron Consulting | 03-Jul-2026 (IST)*

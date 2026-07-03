@@ -1,7 +1,7 @@
 # Rollback Strategy — AutoRAG Architect
 
 **Branch:** development → staging → main
-**Updated:** 02-Jul-2026 | **Authority:** Mahesh Kumar / Bhavesh Patel
+**Updated:** 03-Jul-2026 (IST) | **Authority:** Mahesh Kumar / Bhavesh Patel
 
 ---
 
