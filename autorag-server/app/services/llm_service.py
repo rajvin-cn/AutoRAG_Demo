@@ -35,6 +35,7 @@ from app.metrics import (
     PROVIDER_SWITCHES,
 )
 from app.repositories.agent_metrics_repository import AgentMetricsRepository
+from app.repositories.audit_log_repository import AuditLogRepository
 from app.services.guardrail_service import GuardrailViolation, prompt_injection_guard
 
 logger = logging.getLogger(__name__)
@@ -287,11 +288,31 @@ class LLMService:
         # GuardrailViolation is re-raised after logging to audit_log.
         try:
             prompt_injection_guard(prompt, x_trace_id)
-        except GuardrailViolation:
-            # guardrail_service already emits a structured warning log with
-            # pattern_name + x_trace_id (prompt text is intentionally absent, Rule 70).
-            # guardrail_blocked is NOT in the 12 frozen audit_log event types, so
-            # the structured log is the authoritative observable record here.
+        except GuardrailViolation as gv:
+            # guardrail_service already emits a structured warning log.
+            # Also write a durable audit record -- guardrail_blocked added as the
+            # 13th approved event type in migration 0007 (03-Jul-2026).
+            # Prompt text is NEVER included in payload (Rule 70).
+            if organization_id is not None:
+                try:
+                    async with AsyncSessionLocal() as session:
+                        await AuditLogRepository(session).insert(
+                            event_type="guardrail_blocked",
+                            payload={
+                                "pattern_name": gv.pattern_name,
+                                "agent_name": agent_name,
+                                # prompt intentionally omitted -- Rule 70
+                            },
+                            organization_id=organization_id,
+                            run_id=run_id,
+                            trace_id=x_trace_id,
+                        )
+                        await session.commit()
+                except Exception as exc:  # noqa: BLE001
+                    logger.error(
+                        "guardrail_audit_log_failed",
+                        extra={"error": str(exc), "x_trace_id": x_trace_id},
+                    )
             raise
 
         # ── 2 + 3. Provider failover loop with cache + Prometheus counters ─

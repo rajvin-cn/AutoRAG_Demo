@@ -8,10 +8,11 @@
 The only write operation is insert(). If you need to "correct" an audit log
 entry, insert a new corrective event — never mutate existing rows.
 
-Approved event_types — EXACTLY 12, frozen (see APPROVED_EVENT_TYPES in models):
+Approved event_types -- 13 total (see APPROVED_EVENT_TYPES in models):
   pipeline_created, pipeline_updated, ingest_started, ingest_completed,
   eval_started, eval_completed, deploy_started, deploy_completed,
-  rollback_triggered, hitl_approved, hitl_rejected, cost_limit_exceeded
+  rollback_triggered, hitl_approved, hitl_rejected, cost_limit_exceeded,
+  guardrail_blocked  (added 03-Jul-2026 -- migration 0007)
 
 Team 1 owns this file.
 Spec: .claude/specs/database.md § audit_log table
@@ -55,7 +56,7 @@ class AuditLogRepository:
         """Insert a new immutable audit event.
 
         Args:
-            event_type: MUST be one of the 11 APPROVED_EVENT_TYPES.
+            event_type: MUST be one of the 13 APPROVED_EVENT_TYPES.
             payload: Structured JSONB event payload (no PII — masked before call).
             organization_id: Tenant association (nullable for system events).
             run_id: LangGraph run correlation ID (nullable for non-run events).

@@ -1,15 +1,16 @@
-"""ORM model — audit_log table.
+"""ORM model -- audit_log table.
 
-⛔ INSERT ONLY — enforced at THREE levels:
+INSERT ONLY -- enforced at THREE levels:
   1. This model has no update() or delete() methods
   2. AuditLogRepository has no update/delete methods
   3. DB-level trigger (migration 0004) raises EXCEPTION on UPDATE/DELETE
 
-Approved event_types (12 — do not add without architect approval):
+Approved event_types (13 -- do not add without architect approval):
   pipeline_created, pipeline_updated, ingest_started, ingest_completed,
   eval_started, eval_completed, deploy_started, deploy_completed,
   rollback_triggered, hitl_approved, hitl_rejected,
-  cost_limit_exceeded
+  cost_limit_exceeded,
+  guardrail_blocked  (added 03-Jul-2026 -- migration 0007)
 """
 
 from __future__ import annotations
@@ -23,7 +24,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, uuid7
 
-# 12 approved event types — do not add without architect approval.
+# 13 approved event types -- do not add without architect approval.
 APPROVED_EVENT_TYPES: frozenset[str] = frozenset(
     {
         "pipeline_created",
@@ -37,7 +38,8 @@ APPROVED_EVENT_TYPES: frozenset[str] = frozenset(
         "rollback_triggered",
         "hitl_approved",
         "hitl_rejected",
-        "cost_limit_exceeded",  # Rule 86 — CostGuardrail budget breach
+        "cost_limit_exceeded",  # Rule 86 -- CostGuardrail budget breach
+        "guardrail_blocked",    # ai-guardrails.md Rule 4+9 -- injection block audit trail
     }
 )
 
@@ -55,7 +57,8 @@ class AuditLog(Base):
             "event_type IN ("
             "'pipeline_created','pipeline_updated','ingest_started','ingest_completed',"
             "'eval_started','eval_completed','deploy_started','deploy_completed',"
-            "'rollback_triggered','hitl_approved','hitl_rejected','cost_limit_exceeded'"
+            "'rollback_triggered','hitl_approved','hitl_rejected','cost_limit_exceeded',"
+            "'guardrail_blocked'"
             ")",
             name="ck_audit_log_event_type",
         ),

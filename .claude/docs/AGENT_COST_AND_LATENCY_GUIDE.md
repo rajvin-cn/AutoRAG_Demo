@@ -735,8 +735,11 @@ The guard **fails closed**: if injection is detected, `GuardrailViolation` is ra
 
 ### Audit record
 
-`guardrail_blocked` is NOT one of the 12 frozen `audit_log` event types (DB_SCHEMA.md v1.0). The structured warning log emitted by `guardrail_service.py` is the authoritative observable record:
+`guardrail_blocked` was added as the **13th approved `audit_log` event type** in migration `0007` (03-Jul-2026). Both the Python `APPROVED_EVENT_TYPES` frozenset and the DB CHECK constraint were updated.
 
+Two records are now written on every injection block:
+
+1. **Structured log** (`logger.warning`) -- emitted by `guardrail_service.py`:
 ```python
 logger.warning(
     "guardrail_injection_blocked",
@@ -748,7 +751,22 @@ logger.warning(
 )
 ```
 
-If a future Architecture Review approves adding `guardrail_blocked` to the 12 frozen event types, the INSERT can be added to `AuditLogRepository` then.
+2. **Durable audit_log INSERT** -- written by `llm_service.call()` when `organization_id` is available:
+```python
+await AuditLogRepository(session).insert(
+    event_type="guardrail_blocked",
+    payload={
+        "pattern_name": gv.pattern_name,
+        "agent_name": agent_name,
+        # prompt intentionally omitted -- Rule 70
+    },
+    organization_id=organization_id,
+    run_id=run_id,
+    trace_id=x_trace_id,
+)
+```
+
+The audit INSERT is wrapped in `try/except` -- failure to write to audit_log is non-fatal for the guardrail decision itself (the `GuardrailViolation` is always re-raised regardless). The structured log remains the fallback if `organization_id` is `None` (system-level calls).
 
 ### Patterns covered (9 total)
 
