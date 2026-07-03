@@ -284,7 +284,7 @@ Ingestion (retry loop back to start)
 
 | Dependency | Team | Status |
 |---|---|---|
-| D-7 ✅ GraphState | Team 3 (self) | ✅ DONE — E-7 ✅ + E-2 ✅ use state |
+| D-7 ✅ GraphState | Team 4 (Vanishree) | ✅ DONE — E-7 ✅ + E-2 ✅ use state |
 | D-15 ✅ Unified Score | Team 2 | ✅ DONE — E-2 ✅ triggers when score < 0.85 |
 | D-13 ✅ Hybrid Search | Team 6 | ✅ DONE — Full pipeline wired |
 

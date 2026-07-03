@@ -1,7 +1,7 @@
 # 🚀 Starter Kit — Team 10
 
 **Team:** Team 10 | **Lead:** Mahesh Kumar | **Members:** Bhavesh Patel
-**Phase:** D + E + F | **Sprint:** All tasks DONE except F-10 (BACKLOG) — D-28 ✅, D-29 ✅, E-7 ✅, F-11 ✅, F-13 ✅
+**Phase:** D ✅ + F | **Sprint:** All tasks DONE except F-10 (BACKLOG) — D-28 ✅, D-29 ✅, F-11 ✅, F-13 ✅
 **Updated:** 03-Jul-2026 (IST) | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
@@ -53,11 +53,10 @@ Phase D  ✅ Complete (Team 10 tasks)
   D-29  ✅ DONE — Terraform bootstrap outputs (state_bucket_name, lock_table_name, secret_arn_*) for secret ARN auto-wiring
 
 Phase E  IN PROGRESS (14/17 -- E-12..E-14 PENDING)
-  E-7   ✅ DONE — HITL approval workflow
+  D-18  ✅ DONE — HITL approval workflow wired into deploy gate
 
 Phase F  IN PROGRESS 67% (14/21 done)
-  F-10  ⏸ BACKLOG — MLflow production integration (deprioritized; not blocking release)
-        Next action: revisit in next sprint planning if capacity allows
+  F-10  ⏸ BACKLOG — VS Code Extension full IDE client (post-platform-stable, not blocking release)
   F-11  ✅ DONE — Cost monitoring production
   F-13  ✅ DONE — Token guardrail
 ```
@@ -82,11 +81,10 @@ Phase D:
   D-29  ✅ DONE — Terraform bootstrap outputs (state_bucket_name, lock_table_name, secret_arn_*) for secret ARN auto-wiring
 
 Phase E:
-  E-7   ✅ DONE — HITL approval workflow
+  D-18  ✅ DONE — HITL approval workflow wired into deploy gate
 
 Phase F:
-  F-10  ⏸ BACKLOG — MLflow production integration
-        Not blocking any other work. Revisit in next sprint planning.
+  F-10  ⏸ BACKLOG — VS Code Extension full IDE client (post-platform-stable)
   F-11  ✅ DONE — Cost monitoring production
   F-13  ✅ DONE — Token guardrail
 ```

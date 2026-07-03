@@ -1,7 +1,7 @@
 # 🚀 Starter Kit — Team 9
 
 **Team:** Team 9 | **Lead:** Saurabh Kumar | **Members:** Manju Yadav
-**Phase:** E + F | **Sprint:** D-25 ✅, D-26 ✅, D-27 ✅, E-5 ✅, E-10 ✅, E-11 ✅, F-8 ✅, F-9 ✅ — E-12..E-14 PENDING
+**Phase:** E + F | **Sprint:** E-4 ✅, E-5 ✅, E-6 ✅, E-9 ✅, E-10 ✅, E-11 ✅, F-7 ✅ DONE — E-12..E-14 PENDING; F-14..F-21 PENDING
 **Updated:** 03-Jul-2026 (IST) | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
@@ -44,7 +44,7 @@
 Phase A  ✅ Complete
 Phase B  ✅ Complete
 Phase C  ✅ Complete
-Phase D  ✅ Complete (D-25 ✅, D-26 ✅, D-27 ✅ — Next.js skeleton, pipeline UI, real-time status)
+Phase D  ✅ Complete (D-21 ✅, D-22 ✅ — frontend docstring fixes, api-client trace-id)
 Phase E  ⚠️ 14/17 — E-12..E-14 still PENDING
   E-4   ✅ DONE — Next.js Dashboard shell merged PR #7 (23-Jun-2026)
   E-5   ✅ DONE — Configurator Wizard (6-step UI) merged PR #8 (23-Jun-2026)
@@ -1687,7 +1687,7 @@ Go to **GitHub → Pull Requests → New Pull Request**:
 Closes E-9 ✅ — feature/E-9-auth-ui
 
 ## Design Reference
-project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md §6 — Auth (E-9 ✅)
+project-guides/Frontend-Engineering-Handbook-v2.0.md Ch 20 — Auth (E-9 ✅)
 
 ## Testing
 - [ ] npm run typecheck — 0 errors

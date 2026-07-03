@@ -1,7 +1,7 @@
 # 🚀 Starter Kit — Team 5
 
 **Team:** Team 5 | **Lead:** Vishal Prasad | **Members:** Vishal Prasad, Ramgopal Gupta
-**Phase:** D ✅ → F | **Sprint:** D-3 ✅, D-5 ✅, D-12 ✅, D-19 ✅ — DONE; F-12 ⏳ BLOCKED — Supabase dev paused (apply after Mahesh restores at app.supabase.com)
+**Phase:** D ✅ → F ✅ | **Sprint:** D-3 ✅, D-5 ✅, D-12 ✅, D-19 ✅, F-12 ✅ — ALL DONE
 > Corrected 30-Jun-2026: this kit previously claimed D-15/D-16 (Team 2's tasks) and reused
 > E-13/E-14 (Team 9's canonical IDs) as informal labels for unrelated agent notes below —
 > both mislabels fixed throughout this file.
@@ -51,9 +51,7 @@ D-12  ✅ DONE — Gemini Embedding 2 Batch Service (PR #22, 26-Jun-2026)
         → embedding_service.py: 768-dim, batch up to 100 chunks, x_trace_id propagated
 Internal (no canonical TASK_TRACKER ID) — Redis task queue (async worker coordination)
 Internal (no canonical TASK_TRACKER ID) — Task polling endpoint (/api/v1/jobs/{id})
-F-12  ⏳ BLOCKED — ADR-006 approved (02-Jul-2026). Code merged. Migration cannot run until
-        Mahesh restores Supabase dev project at app.supabase.com (project is paused).
-        After restore: cd autorag-server && uv run alembic upgrade 0006
+F-12  ✅ DONE — alembic upgrade 0006 applied 03-Jul-2026 on Supabase dev; agent_metrics table live.
 
 NOTE (corrected 30-Jun-2026): the two items above were previously mislabeled D-15/D-16
 (Team 2's canonical IDs — Unified Score / RAGAS metrics). The "Observer Agent" and
@@ -79,9 +77,7 @@ D-12  ✅ Gemini Embedding 2 Batch Service — DONE
 D-19  ✅ audit_log cost_limit_exceeded event type — DONE
 Internal — Redis task queue — DONE (no canonical TASK_TRACKER ID)
 Internal — Task polling endpoint — DONE (no canonical TASK_TRACKER ID)
-F-12  ⏳ BLOCKED — ADR-006 APPROVED (02-Jul-2026). Supabase dev project is paused.
-      Action: Mahesh restores project at app.supabase.com, then run:
-      cd autorag-server && uv run alembic upgrade 0006
+F-12  ✅ DONE — alembic upgrade 0006 applied 03-Jul-2026; agent_metrics table live on Supabase dev.
 ```
 
 ### Read These Files First

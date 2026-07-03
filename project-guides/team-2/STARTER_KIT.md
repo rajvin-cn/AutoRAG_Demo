@@ -311,7 +311,7 @@ security/guardrails/test-datasets/adversarial-qa.json (10 questions)
 |---|---|---|
 | D-12 ✅ Gemini Embeddings | Team 5 | ✅ DONE — RAGAS vector comparison |
 | D-13 ✅ Hybrid Search | Team 6 | ✅ DONE — Retrieval pipeline to score |
-| D-14 🔴 Cohere Rerank | Team 8 | 🔴 PENDING (stub, verified 30-Jun-2026) — evaluator runs on un-reranked chunks until fixed |
+| D-14 ✅ Cohere Rerank | Team 8 | ✅ DONE — Cohere Rerank v3 + BGE fallback merged |
 
 ### Teams That Depended on Team 2
 
@@ -338,7 +338,7 @@ All Phase E teams          ← evaluator drove the autonomous loop ✅ complete
    D-11 ✅ Chunking               D-16 ✅ RAGAS Metrics
    D-12 ✅ Embeddings             D-17 ✅ Adversarial Tests
    D-13 ✅ Hybrid Search                     │
-   D-14 🔴 Cohere Rerank (stub)   Deploy Gate ✅ wired
+   D-14 ✅ Cohere Rerank v3        Deploy Gate ✅ wired
                                          │
                               deploy | hitl | retry | hard_block
 ```

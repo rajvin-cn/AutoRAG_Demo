@@ -1,7 +1,7 @@
 # 🚀 Starter Kit — Team 8
 
 **Team:** Team 8 | **Lead:** Gopinadh Bapatla | **Members:** Adithya Boyapati
-**Phase:** D + E + F | **Sprint:** D-11 ✅ DONE, D-14 🔴 PENDING (app/retrieval/reranker.py is a stub — `raise NotImplementedError`, verified 30-Jun-2026) — F-12 ⏳ BLOCKED (ADR-006 approved 02-Jul-2026; Supabase dev paused)
+**Phase:** D ✅ + E + F ✅ | **Sprint:** D-11 ✅ DONE, D-14 ✅ DONE, F-12 ✅ DONE (alembic upgrade 0006 applied 03-Jul-2026)
 **Updated:** 03-Jul-2026 (IST) | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
@@ -44,17 +44,14 @@
 Phase A  ✅ Complete
 Phase B  ✅ Complete
 Phase C  ✅ Complete
-Phase D  ⚠️ Team 8: D-11 done, D-14 incomplete (verified 30-Jun-2026)
+Phase D  ✅ Complete (Team 8 tasks)
   D-11  ✅ DONE — LateChunker merged PR #16, 26-Jun-2026
-        → app/rag/chunking/late.py — extends BaseChunker, chunk_strategy="late"
-  D-14  🔴 PENDING — Cohere Rerank v3 + BGE fallback NOT built
-        → app/retrieval/reranker.py is a stub: `async def rerank(...): raise NotImplementedError`
-        → 4-stage retrieval stack is NOT complete — rerank stage is missing
+        -> app/rag/chunking/late.py -- extends BaseChunker, chunk_strategy="late"
+  D-14  ✅ DONE — Cohere Rerank v3 + BGE fallback -- merged
+        -> feature/D-14-cohere-rerank merged to development
 Phase E  ✅ Complete for Team 8 tasks (Team 8 has no Phase E tasks)
-Phase F  ⏸ 10/13 complete — F-12 IMMEDIATE (ADR-006 approved 02-Jul-2026)
-  F-12  ⏳ BLOCKED — ADR-006 approved (02-Jul-2026). Code merged.
-        Migration blocked: Supabase dev project is paused.
-        After Mahesh restores at app.supabase.com: cd autorag-server && uv run alembic upgrade 0006
+Phase F  ✅ F-12 DONE — ADR-006 applied
+  F-12  ✅ DONE — alembic upgrade 0006 applied 03-Jul-2026; agent_metrics table live on Supabase dev.
 ```
 
 [↑ Back to top](#-table-of-contents)
