@@ -1,7 +1,7 @@
 # AutoRAG Architect — Enterprise Frontend Engineering Handbook v2.0
 
 **Stack:** Next.js 15 · TypeScript · Tailwind CSS · shadcn/ui · Recharts · Lucide React · Supabase Auth
-**Version:** v2.0 | **Status:** Production Reference | **Updated:** 02-Jul-2026
+**Version:** v2.0 | **Status:** Production Reference | **Updated:** 03-Jul-2026 (IST)
 
 ---
 
@@ -15054,10 +15054,12 @@ Configuration
 
 Supported
 
-- Gemini Embeddings
-- OpenAI Embeddings
-- Cohere
-- Future Models
+- Gemini Embedding 2 (production standard)
+- Cohere (reranking only)
+
+Future
+
+- Additional embedding models
 
 Configuration
 
@@ -17849,10 +17851,10 @@ Display
 
 Monitor
 
-- Google Gemini
-- OpenAI
-- Anthropic
-- Azure OpenAI
+- Google Gemini Flash 3.5 (primary LLM)
+- KiMi K2.6 (fallback LLM)
+- Gemini Embedding 2 (embeddings)
+- Cohere Rerank v3 (reranker)
 
 Display
 
