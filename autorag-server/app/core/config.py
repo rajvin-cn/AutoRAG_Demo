@@ -78,6 +78,10 @@ class Settings(BaseSettings):
     # ─────────────────────────────────────────────────────────────
 
     redis_url: str = "redis://localhost:6379"
+    llm_cache_ttl_seconds: int = Field(3600, validation_alias="LLM_CACHE_TTL_SECONDS")
+    # LLM response cache TTL: 3600s (1 hour) matches typical prompt/answer stability.
+    # Evaluator adversarial set reuses the same 10 questions every run -- cache saves
+    # ~10 full LLM calls per pipeline evaluation after the first run.
 
     # ─────────────────────────────────────────────────────────────
     # Authentication / Security

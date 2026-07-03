@@ -1,15 +1,17 @@
-"""LLM call wrapper — Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 failover chain.
+"""LLM call wrapper -- Gemini Flash 3.5 -> KiMi K2.6 -> Gemini 3.5 failover chain.
 
 Task E-15: Team 3 (Vansh / Kaushlendra Kumar Gupta)
 Rule 86:
   - Every LLM call captures prompt_tokens, completion_tokens, cost_usd, latency_ms,
     provider, x_trace_id.
-  - Cost calculation ONLY happens here — never in agent nodes.
+  - Cost calculation ONLY happens here -- never in agent nodes.
   - Provider pricing loaded from config/model_pricing.yaml at startup.
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 import pathlib
 import time
@@ -18,16 +20,27 @@ from dataclasses import dataclass
 from typing import Any
 
 import httpx
+import redis.asyncio as aioredis
 import yaml  # type: ignore[import-untyped]
 
 from app.core.config import get_settings
 from app.core.database import AsyncSessionLocal
+from app.metrics import (
+    AGENT_COST,
+    AGENT_LATENCY,
+    CACHE_HITS,
+    CACHE_LATENCY,
+    CACHE_MISSES,
+    PROVIDER_FAILURES,
+    PROVIDER_SWITCHES,
+)
 from app.repositories.agent_metrics_repository import AgentMetricsRepository
+from app.services.guardrail_service import GuardrailViolation, prompt_injection_guard
 
 logger = logging.getLogger(__name__)
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Pricing — loaded once at import time (Rule 86: no hardcoded rates)
+# Pricing -- loaded once at import time (Rule 86: no hardcoded rates)
 # ─────────────────────────────────────────────────────────────────────────────
 
 _PRICING_PATH = (
@@ -53,13 +66,35 @@ _PRICING: dict[str, float] = _load_pricing()
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# Redis cache -- lazy singleton, reused across requests
+# ─────────────────────────────────────────────────────────────────────────────
+
+_redis_client: aioredis.Redis | None = None  # type: ignore[type-arg]
+
+
+def _get_redis() -> aioredis.Redis:  # type: ignore[type-arg]
+    """Lazy-init Redis client from settings.redis_url.
+
+    Module-level singleton: one connection pool per process.
+    Safe for asyncio -- aioredis manages its own event-loop-aware pool.
+    """
+    global _redis_client
+    if _redis_client is None:
+        settings = get_settings()
+        _redis_client = aioredis.from_url(
+            settings.redis_url, decode_responses=True
+        )
+    return _redis_client
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # Public types
 # ─────────────────────────────────────────────────────────────────────────────
 
 
 @dataclass
 class LLMResponse:
-    """Structured result of a single LLM call — Rule 86 compliant."""
+    """Structured result of a single LLM call -- Rule 86 compliant."""
 
     content: str
     provider: str          # "gemini-flash-3.5" | "kimi-k2.6" | "gemini-3.5"
@@ -68,6 +103,7 @@ class LLMResponse:
     total_tokens: int
     cost_usd: float        # computed from model_pricing.yaml, never hardcoded
     latency_ms: int
+    cache_hit: bool = False  # True when response served from Redis
 
 
 class LLMProviderError(Exception):
@@ -80,7 +116,7 @@ class LLMProviderError(Exception):
 
 
 def _compute_cost(provider: str, prompt_tokens: int, completion_tokens: int) -> float:
-    """Calculate cost from model_pricing.yaml — Rule 86 single cost source."""
+    """Calculate cost from model_pricing.yaml -- Rule 86 single cost source."""
     rate = _PRICING.get(provider, 0.0000002)  # safe default if yaml missing
     return round((prompt_tokens + completion_tokens) * rate, 8)
 
@@ -94,10 +130,15 @@ class LLMService:
     """Single entry point for all LLM calls in the AutoRAG platform.
 
     Implements the mandatory failover chain (Rule 60 + ADR 002):
-        Gemini Flash 3.5  →  KiMi K2.6  →  Gemini 3.5
+        Gemini Flash 3.5  ->  KiMi K2.6  ->  Gemini 3.5
 
     All token counts and cost_usd are computed here and returned in LLMResponse.
     Agent nodes MUST NOT compute cost independently (Rule 86).
+
+    Added (LiteLLM tutorial gaps):
+      - Redis LLM response cache (cache_key = sha256(model:prompt); x_trace_id excluded)
+      - Prometheus failover counters (PROVIDER_FAILURES, PROVIDER_SWITCHES)
+      - Prompt injection guard (ai-guardrails.md Rule 4, fails closed)
     """
 
     async def _call_provider(
@@ -109,11 +150,62 @@ class LLMService:
         provider_label: str,
         api_key: str,
         max_tokens: int,
+        agent_name: str = "unknown",
     ) -> LLMResponse:
-        """Make a single HTTP call to the EURI OpenAI-compatible endpoint."""
-        settings = get_settings()
-        url = f"{settings.llm_base_url}/chat/completions"
+        """Make a single HTTP call to the EURI OpenAI-compatible endpoint.
 
+        Checks Redis cache before hitting the network. Cache key is sha256 of
+        model_name + prompt -- x_trace_id is intentionally excluded so the same
+        prompt/model pair hits the cache regardless of which request made it.
+        """
+        settings = get_settings()
+        redis = _get_redis()
+
+        # ── Redis cache lookup ─────────────────────────────────────────────
+        cache_key = (
+            "llm:"
+            + hashlib.sha256(
+                f"{model_name}:{prompt}".encode("utf-8")
+            ).hexdigest()
+        )
+        cache_start = int(time.monotonic() * 1000)
+        try:
+            cached_raw = await redis.get(cache_key)
+            cache_latency_ms = int(time.monotonic() * 1000) - cache_start
+            CACHE_LATENCY.labels(agent_name=agent_name).observe(cache_latency_ms)
+
+            if cached_raw:
+                CACHE_HITS.labels(agent_name=agent_name).inc()
+                data: dict[str, Any] = json.loads(cached_raw)
+                logger.debug(
+                    "llm_cache_hit",
+                    extra={
+                        "provider": provider_label,
+                        "cache_latency_ms": cache_latency_ms,
+                        "x_trace_id": x_trace_id,
+                    },
+                )
+                return LLMResponse(
+                    content=data["content"],
+                    provider=data["provider"],
+                    prompt_tokens=data["prompt_tokens"],
+                    completion_tokens=data["completion_tokens"],
+                    total_tokens=data["total_tokens"],
+                    cost_usd=0.0,  # cache hit = no LLM cost incurred
+                    latency_ms=cache_latency_ms,
+                    cache_hit=True,
+                )
+
+            CACHE_MISSES.labels(agent_name=agent_name).inc()
+
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(
+                "llm_cache_read_failed",
+                extra={"error": str(exc), "x_trace_id": x_trace_id},
+            )
+
+        # ── Network call ───────────────────────────────────────────────────
+        url = f"{settings.llm_base_url}/chat/completions"
         payload: dict[str, Any] = {
             "model": model_name,
             "messages": [{"role": "user", "content": prompt}],
@@ -141,6 +233,28 @@ class LLMService:
             "total_tokens", prompt_tokens + completion_tokens
         )
 
+        # ── Cache store on successful API call ─────────────────────────────
+        try:
+            ttl = settings.llm_cache_ttl_seconds
+            await redis.setex(
+                cache_key,
+                ttl,
+                json.dumps(
+                    {
+                        "content": content,
+                        "provider": provider_label,
+                        "prompt_tokens": prompt_tokens,
+                        "completion_tokens": completion_tokens,
+                        "total_tokens": total_tokens,
+                    }
+                ),
+            )
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(
+                "llm_cache_write_failed",
+                extra={"error": str(exc), "x_trace_id": x_trace_id},
+            )
+
         return LLMResponse(
             content=content,
             provider=provider_label,
@@ -149,6 +263,7 @@ class LLMService:
             total_tokens=total_tokens,
             cost_usd=_compute_cost(provider_label, prompt_tokens, completion_tokens),
             latency_ms=latency_ms,
+            cache_hit=False,
         )
 
     async def call(
@@ -162,11 +277,24 @@ class LLMService:
     ) -> LLMResponse:
         """Call LLM with automatic failover. Raises LLMProviderError if all fail.
 
-        Failover order (ADR 002):
-            1. Gemini Flash 3.5 (primary)
-            2. KiMi K2.6       (fallback)
-            3. Gemini 3.5      (last resort)
+        Execution order (all three are REQUIRED before any network call):
+          1. Prompt injection guard -- raises GuardrailViolation if detected
+          2. Redis cache check (inside _call_provider)
+          3. Provider failover loop -- Gemini Flash 3.5 -> KiMi K2.6 -> Gemini 3.5
         """
+        # ── 1. Injection guard (ai-guardrails.md Rule 4) ──────────────────
+        # Must run BEFORE any provider attempt -- fail closed (Rule 13).
+        # GuardrailViolation is re-raised after logging to audit_log.
+        try:
+            prompt_injection_guard(prompt, x_trace_id)
+        except GuardrailViolation:
+            # guardrail_service already emits a structured warning log with
+            # pattern_name + x_trace_id (prompt text is intentionally absent, Rule 70).
+            # guardrail_blocked is NOT in the 12 frozen audit_log event types, so
+            # the structured log is the authoritative observable record here.
+            raise
+
+        # ── 2 + 3. Provider failover loop with cache + Prometheus counters ─
         settings = get_settings()
         tokens = max_tokens or settings.llm_max_tokens
 
@@ -176,7 +304,16 @@ class LLMService:
             (settings.llm_last_resort_model, "gemini-3.5",       settings.gemini_api_key),
         ]
 
+        last_failed_provider: str | None = None
+
         for model_name, provider_label, api_key in providers:
+            # Emit switch counter when moving to a new provider after a failure
+            if last_failed_provider is not None:
+                PROVIDER_SWITCHES.labels(
+                    from_provider=last_failed_provider,
+                    to_provider=provider_label,
+                ).inc()
+
             try:
                 response = await self._call_provider(
                     prompt=prompt,
@@ -185,7 +322,15 @@ class LLMService:
                     provider_label=provider_label,
                     api_key=api_key,
                     max_tokens=tokens,
+                    agent_name=agent_name,
                 )
+
+                # Prometheus success metrics (Rule 86 -- Prometheus export)
+                AGENT_COST.labels(
+                    agent_name=agent_name, provider=provider_label
+                ).inc(response.cost_usd)
+                AGENT_LATENCY.labels(agent_name=agent_name).observe(response.latency_ms)
+
                 logger.info(
                     "llm_call_success",
                     extra={
@@ -194,10 +339,12 @@ class LLMService:
                         "completion_tokens": response.completion_tokens,
                         "cost_usd": response.cost_usd,
                         "latency_ms": response.latency_ms,
+                        "cache_hit": response.cache_hit,
                         "x_trace_id": x_trace_id,
                     },
                 )
-                # Persist to agent_metrics (F-12, ADR-006, Rule 86 §2)
+
+                # Persist to agent_metrics (F-12, ADR-006, Rule 86 SS2)
                 if organization_id is not None:
                     try:
                         async with AsyncSessionLocal() as session:
@@ -220,9 +367,13 @@ class LLMService:
                             "agent_metrics_insert_failed",
                             extra={"error": str(exc), "x_trace_id": x_trace_id},
                         )
+
                 return response
 
             except Exception as exc:  # noqa: BLE001
+                # Prometheus failure counter (Rule 86 -- provider_failures_total)
+                PROVIDER_FAILURES.labels(provider=provider_label).inc()
+                last_failed_provider = provider_label
                 logger.warning(
                     "llm_provider_failed",
                     extra={
@@ -239,5 +390,5 @@ class LLMService:
     async def embed(self, text: str, x_trace_id: str) -> list[float]:
         """Embed text using Gemini Embedding 2 (768-dim). TODO: implement in D-12."""
         raise NotImplementedError(
-            "Gemini Embedding 2 not yet wired — implement in D-12"
+            "Gemini Embedding 2 not yet wired -- implement in D-12"
         )
