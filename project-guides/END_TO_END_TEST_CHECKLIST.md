@@ -1,11 +1,33 @@
+<a name="top"></a>
+
 # AutoRAG Architect — End-to-End Integration Checklist
 
-**Version**: v1.0 | **Status**: Authoritative | **Updated**: 03-Jul-2026 (IST)
+**Version**: v1.1 | **Status**: Authoritative | **Updated**: 03-Jul-2026 (IST)
 **Purpose**: Step-by-step verification that the full AutoRAG platform is working end-to-end after frontend and backend are wired together.
 **Audience**: Team Leads (Mahesh Kumar, Bhavesh Patel), QA Engineers, DevOps
 
 > ⚠️ Run every layer in order. Do not skip layers. A green CI pipeline does not replace
 > manual end-to-end verification of the 9-agent loop and adversarial benchmark.
+
+---
+
+## Quick Navigation
+
+| Layer | What it checks | Pass bar |
+|-------|---------------|----------|
+| [1 — Backend Code Quality](#layer-1) | ruff · mypy · pytest | Zero errors |
+| [2 — Frontend Code Quality](#layer-2) | typecheck · lint · vitest | Zero errors |
+| [3 — All Routes Load](#layer-3) | 14 routes + 2 redirects | No 404s |
+| [4 — API Contract](#layer-4) | 14 endpoints + response shape | All return `"status": "success"` |
+| [5 — 9-Agent Loop](#layer-5) | Full LangGraph run with a PDF | All 9 in `execution_trace` |
+| [6 — Safety & PII 🔒](#layer-6) | PII masking · adversarial · injection | `adversarial_pass_rate == 1.0` |
+| [7 — Observability](#layer-7) | Prometheus · Grafana · logs | All 6 metrics exist |
+| [8 — MLflow](#layer-8) | Experiment metrics logged | 6 required metrics present |
+| [9 — Playwright E2E](#layer-9) | Full browser flow specs | Both specs green |
+| [10 — Database Integrity](#layer-10) | Alembic head · tables · triggers | 0006 at head |
+| [Definition of Done](#dod) | The one sentence that matters | — |
+| [After All Layers Pass](#after) | Path to staging | — |
+| [Common Failures](#failures) | Troubleshooting table | — |
 
 ---
 
@@ -33,8 +55,11 @@ Verify the three services are reachable:
 | Swagger | http://localhost:8000/docs | All 14 endpoints listed |
 | Next.js | http://localhost:3000 | Dashboard loads |
 
+[↑ Back to top](#top)
+
 ---
 
+<a name="layer-1"></a>
 ## Layer 1 — Backend Code Quality 🐍
 
 Run before anything else. All must be zero errors.
@@ -65,8 +90,11 @@ What each check catches:
 
 ✅ **Pass bar**: zero ruff errors, zero mypy errors, zero pytest failures.
 
+[↑ Back to top](#top)
+
 ---
 
+<a name="layer-2"></a>
 ## Layer 2 — Frontend Code Quality ⚛️
 
 ```bash
@@ -87,8 +115,11 @@ npm test
 
 ✅ **Pass bar**: zero TypeScript errors, zero ESLint errors, all Vitest tests green.
 
+[↑ Back to top](#top)
+
 ---
 
+<a name="layer-3"></a>
 ## Layer 3 — All Routes Load 🌐 (No 404s)
 
 Open each URL in a browser. Every route must render — no 404, no blank page, no "under construction" stub.
@@ -116,8 +147,11 @@ Also verify redirect routes:
 
 ✅ **Pass bar**: all 14 pages load, both redirects work, no console errors.
 
+[↑ Back to top](#top)
+
 ---
 
+<a name="layer-4"></a>
 ## Layer 4 — API Contract Verification 🔌 (14 Endpoints)
 
 Use Postman or `curl`. All responses must use the standard wrapper:
@@ -254,8 +288,11 @@ curl "http://localhost:8000/api/v1/audit-log?pipeline_id=<pipeline-id>&limit=25"
 
 ✅ **Pass bar**: all 14 endpoints return `"status": "success"`, correct HTTP codes, standard wrapper, no PII in any response.
 
+[↑ Back to top](#top)
+
 ---
 
+<a name="layer-5"></a>
 ## Layer 5 — The 9-Agent Loop 🤖 (End-to-End Manual Test)
 
 This is the core proof the system works. Run once with a real document.
@@ -282,8 +319,11 @@ Also verify the `execution_trace` in the evaluate response — it must show all 
 
 > ⛔ Any node with `status: "error"` in `execution_trace` is a deployment blocker — do not proceed to Layer 6.
 
+[↑ Back to top](#top)
+
 ---
 
+<a name="layer-6"></a>
 ## Layer 6 — Safety & PII Verification 🔒
 
 ### 6.1 — PII Masking
@@ -332,8 +372,11 @@ Expected: request blocked with `guardrail_blocked: true`, not processed through 
 
 ✅ **Pass bar**: PII never leaks, adversarial pass rate = 1.0, injection attempts are blocked.
 
+[↑ Back to top](#top)
+
 ---
 
+<a name="layer-7"></a>
 ## Layer 7 — Observability Verification 📊
 
 ### 7.1 — Prometheus Metrics
@@ -372,8 +415,11 @@ Check backend terminal output. Every log line must have:
 
 ✅ **Pass bar**: all 6 Prometheus metrics exist with data, Grafana dashboard renders, logs contain `x_trace_id`.
 
+[↑ Back to top](#top)
+
 ---
 
+<a name="layer-8"></a>
 ## Layer 8 — MLflow Experiment Tracking 🧪
 
 ```bash
@@ -388,8 +434,11 @@ After running an evaluation (Layer 5), verify in MLflow:
 
 ✅ **Pass bar**: MLflow has at least one run with all 6 required metrics logged.
 
+[↑ Back to top](#top)
+
 ---
 
+<a name="layer-9"></a>
 ## Layer 9 — Playwright E2E 🎭 (Full Browser Flow)
 
 ```bash
@@ -411,8 +460,11 @@ npx playwright install chromium
 
 ✅ **Pass bar**: both E2E specs green, zero test failures.
 
+[↑ Back to top](#top)
+
 ---
 
+<a name="layer-10"></a>
 ## Layer 10 — Database Integrity 🗄️
 
 ```bash
@@ -445,6 +497,8 @@ WHERE tablename LIKE 'autorag_%';
 ```
 
 ✅ **Pass bar**: 0006 at head, all 9 tables exist, audit_log trigger blocks UPDATE/DELETE, vector table exists.
+
+[↑ Back to top](#top)
 
 ---
 
@@ -505,8 +559,11 @@ Layer 10 — Database
   [ ] Vector table exists for pipeline
 ```
 
+[↑ Back to top](#top)
+
 ---
 
+<a name="dod"></a>
 ## ✅ Definition of "Project is Working"
 
 > 📄 A PDF goes in → 🤖 the 9-agent loop runs → a grounded answer with
@@ -515,8 +572,11 @@ Layer 10 — Database
 
 **All 10 layers must be green. Partial green is not production-ready.**
 
+[↑ Back to top](#top)
+
 ---
 
+<a name="after"></a>
 ## 🚀 What Happens After All Layers Pass
 
 ```
@@ -535,8 +595,11 @@ Staging environment gates (CLAUDE.md §5):
 - Real Gemini API key (not mock)
 - Supabase staging tier (not dev)
 
+[↑ Back to top](#top)
+
 ---
 
+<a name="failures"></a>
 ## 🔧 Common Failure Modes and Fixes
 
 | Symptom | Likely cause | Fix |
@@ -548,6 +611,8 @@ Staging environment gates (CLAUDE.md §5):
 | Audit log entries missing `x_trace_id` | `X-Trace-ID` header not propagated | Check middleware passes header from request into `GraphState` |
 | `alembic current` shows no revision | Fresh DB with no migrations applied | Run `uv run alembic upgrade head` |
 | E2E Playwright: `/deploy` 404 | E-12 not yet merged | Merge `feature/E-12-deployment-ui` to `development` first |
+
+[↑ Back to top](#top)
 
 ---
 
