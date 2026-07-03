@@ -5,6 +5,20 @@
 
 ---
 
+## [03-Jul-2026] -- LiteLLM tutorial gap analysis: Redis cache + Prometheus counters + injection guard
+
+1 commit, `578aaf1`. Three additions to `autorag-server/app/services/llm_service.py` derived from a LiteLLM tutorial review — plugging gaps between the tutorial's feature set and what AutoRAG had already implemented.
+
+| Commit | Summary |
+|--------|---------|
+| `578aaf1` | feat(llm): Redis LLM response cache (`sha256(model:prompt)` key; `cost_usd=0.0` on hit; non-fatal Redis errors fall through); Prometheus failover counters (`PROVIDER_FAILURES`, `PROVIDER_SWITCHES`, `AGENT_COST`, `AGENT_LATENCY` now wired into llm_service.py -- were defined in metrics.py since E-15 but never incremented); prompt injection guard (`guardrail_service.py` -- 9 regex patterns, fails closed per ai-guardrails.md Rule 13, prompt text never logged per Rule 70); `LLM_CACHE_TTL_SECONDS` env var added to `config.py` and all 4 `.env.*.example` files; 28 unit tests green (`test_guardrail_service.py`); cache hit/miss/failure tests in `test_llm_service_cache.py` |
+
+**What was NOT adopted from the tutorial:** `litellm` as the HTTP transport (AutoRAG already uses EURI -- an OpenAI-compatible gateway that abstracts providers server-side; adding litellm over it would be redundant and require an ADR); task-aware smart routing (fixed failover chain is the correct pattern for domain-specific agents); in-memory litellm cache (doesn't survive ECS task restarts -- Redis is already in the stack).
+
+**Documents updated this session:** `autorag-server/.env.example`, `.env.dev.example`, `.env.staging.example`, `.env.prod.example` (all four), `.claude/docs/CHANGELOG.md`, `.claude/docs/AGENT_COST_AND_LATENCY_GUIDE.md`, `.claude/MEMORY.md`.
+
+---
+
 ## [03-Jul-2026] -- Deep Audit: project-guides + project_docs + root + .claude + parser bug fix
 
 8 commits, `f61d4ac`..`4007504`. Full doc audit pass across all folders + one backend bug fix. No new features -- this session was a structural integrity pass ensuring every doc accurately reflects the v3.0 stack, current task statuses, and the corrected test folder layout.
