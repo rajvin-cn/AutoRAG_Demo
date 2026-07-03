@@ -1,6 +1,6 @@
 # PLAN.md — AutoRAG Architect
 
-**Version**: v3.4 | **Status**: SOT Aligned | **Updated**: 02-Jul-2026 (IST)
+**Version**: v3.4 | **Status**: SOT Aligned | **Updated**: 03-Jul-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 
 > Canonical execution roadmap aligned with [`AutoRAG_PRD_v3_0.md`](../project_docs/3_PRD/AutoRAG_PRD_v3_0.md) and [CLAUDE.md](CLAUDE.md).
@@ -55,7 +55,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | **Phase C** | Platform Setup & Team Readiness          | ✅ Complete       |
 | **Phase D** | Core Implementation — 9-Agent Loop       | ✅ Complete (29/29 done, 100%) |
 | **Phase E** | Integration & Testing                    | 🔵 IN PROGRESS — 14/17 (E-12, E-13, E-14 ⏸ PENDING) |
-| **Phase F** | Production Readiness & Launch            | 🔵 ACTIVE — Sprint 5: 11/13 (F-10 BACKLOG, F-12 ⏸ Arch Review); Sprint 6: 8 new tasks (F-14–F-21) — 7 PENDING, F-21 BLOCKED awaiting Handbook Ch 27 |
+| **Phase F** | Production Readiness & Launch            | 🔵 ACTIVE — Sprint 5: 12/13 (F-10 BACKLOG, F-12 ✅ DONE); Sprint 6: 8 new tasks (F-14–F-21) — 7 PENDING, F-21 BLOCKED awaiting Handbook Ch 27; Overall: 14/21 done |
 
 ```
 [Phase A] ──► [Phase B] ──► [Phase C] ──► [Phase D] ──► [Phase E] ──► [Phase F]

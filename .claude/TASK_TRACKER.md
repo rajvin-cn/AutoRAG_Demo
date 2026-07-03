@@ -99,7 +99,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **2** | Mrityunjay | Mrityunjay, Dorababu, Mandar Aarondekar | Python, RAGAS, Gemini API, LLM APIs, Langsmith | D-15, D-16, D-17, D-18 |
 | **3** | Vansh | Vansh, Pradeep Kumar, Kaushlendra Kumar Gupta | Python, FastAPI, LangChain, LangGraph, MLflow, GitHub Actions | C-9b, E-2, E-3, E-7, E-15 ✅, E-16, E-17 |
 | **4** | Vanishree | Vanishree, Rajesh S | Python, LangGraph, PostgreSQL, Redis, Langsmith | D-7, D-8, D-9, E-1, E-2 |
-| **5** | Vishal Prasad | Vishal Prasad, Ramgopal Gupta | Python, FastAPI, Supabase PostgreSQL, Supabase Storage, Gemini Embeddings | D-3, D-5, D-12, F-12 ⏸ |
+| **5** | Vishal Prasad | Vishal Prasad, Ramgopal Gupta | Python, FastAPI, Supabase PostgreSQL, Supabase Storage, Gemini Embeddings | D-3, D-5, D-12, F-12 ✅ |
 | **6** | Sohail Sheikh | Sohail Sheikh, Raj K, Mayuesh | Python, Supabase Vector, pgvector, Cohere Rerank, BM25 | D-10, D-11, D-13, D-14, E-8 |
 | **7** | Santosh Kumar Biswal | Santosh Kumar Biswal, Santosh Kumar Biswal, Abhinit Binod | Python, Unstructured.io, Docling, LangChain, PII Masking | D-5, D-6 |
 | **8** | Gopinadh Bapatla | Gopinadh Bapatla, Adithya Boyapati | Python, Cohere Rerank, BGE Reranker, LangGraph, Supabase Vector | D-11, D-14 |
@@ -321,7 +321,7 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 
 ---
 
-## Next Actions (as of 02-Jul-2026)
+## Next Actions (as of 03-Jul-2026)
 
 **Sprint 1–4 Gate Status**: ✅ ACTIVE — D-1 ✅ D-2 ✅ D-7 ✅ D-8 ✅ D-9 ✅ D-10 ✅ D-11 ✅ D-12 ✅ D-13 ✅ D-15 ✅ D-16 ✅ D-17 ✅ D-19–D-23 ✅ D-24 ✅ D-25 ✅ D-26 ✅ D-27 ✅ D-28 ✅ D-29 ✅ E-1 ✅ E-2 ✅ E-3 ✅ E-4 ✅ E-5 ✅ E-6 ✅ E-7 ✅ E-8 ✅ E-9 ✅ E-15 ✅ E-16 ✅ E-17 ✅
 
@@ -363,4 +363,4 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ---
 
-**Last Updated**: 02-Jul-2026 (IST) | **Next Review**: Deep audit 02-Jul-2026. Phase D 29/29 (100%); Phase E 14/17 (82%) — E-12..E-14 PENDING; Phase F Sprint 5: 12/13 (F-10 backlog, F-12 🚨 IMMEDIATE — ADR-006 approved, run alembic upgrade 0006); Phase F Sprint 6: 8 tasks (F-14..F-21) — all 8 PENDING
+**Last Updated**: 03-Jul-2026 (IST) | **Next Review**: Deep audit 03-Jul-2026. Phase D 29/29 (100%); Phase E 14/17 (82%) — E-12..E-14 PENDING; Phase F Sprint 5: 12/13 (F-10 backlog, F-12 ✅ DONE — 03-Jul-2026); Phase F Sprint 6: 8 tasks (F-14..F-21) — 7 PENDING, F-21 BLOCKED awaiting Handbook Ch 27

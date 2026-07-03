@@ -2,7 +2,7 @@
 
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Mentor**:  | **Guide**: Sudhanshu Kumar, Euron Consulting
-**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 02-Jul-2026 (IST)
+**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 03-Jul-2026 (IST)
 > 📊 **Current project status:** see [Task Tracker](project-guides/autorag-task-tracker.html) or [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
@@ -1502,4 +1502,4 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 ---
 
 *This README is the first file any new team member reads.*
-*For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md). For task status see [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md). Last updated: 02-Jul-2026.*
+*For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md). For task status see [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md). Last updated: 03-Jul-2026.*
