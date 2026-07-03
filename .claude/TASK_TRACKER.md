@@ -1,6 +1,6 @@
 # AutoRAG TASK_TRACKER.md -- Unified Execution Board
 
-**Version**: v1.5 | **Status**: Phase D 29/29 ✅ | Phase E 14/17 (E-12..E-14 pending) | Phase F 13/21 | **Updated**: 02-Jul-2026 (IST) — F-12 ✅ DONE: alembic 0006 applied on local dev; Supabase dev apply pending (Mahesh/Bhavesh to provide updated project credentials)
+**Version**: v1.6 | **Status**: Phase D 29/29 ✅ | Phase E 14/17 (E-12..E-14 pending) | Phase F 14/21 | **Updated**: 03-Jul-2026 (IST) — F-12 ✅ DONE: alembic upgrade 0006 applied on Supabase dev (all 6 migrations at head, agent_metrics table verified)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Authority**: Single source of truth for all task tracking (consolidated from TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md)
 
@@ -85,7 +85,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
 | **D** | Core Implementation | DONE | 100% (29/29 done) | All D tasks ✅ DONE |
 | **E** | Integration & Testing | IN PROGRESS | 82% (14/17 done) | E-12, E-13, E-14 ⏸ PENDING |
-| **F** | Production Readiness & Launch | IN PROGRESS | 62% (13/21 done) | F-10 BACKLOG; F-12 ✅ DONE (local dev); F-14..F-21 PENDING; E-12..E-14 PENDING (Team 9) |
+| **F** | Production Readiness & Launch | IN PROGRESS | 67% (14/21 done) | F-10 BACKLOG; F-12 ✅ DONE (Supabase dev); F-14..F-21 PENDING; E-12..E-14 PENDING (Team 9) |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
 
@@ -285,7 +285,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | F-9 | Observer agent (latency, cost, quality monitoring loop) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-9-observer-agent | -- | E-1, F-3 |
 | F-10 | VS Code Extension — full IDE client implementation | Team 9 | Saurabh Kumar | Backlog | BACKLOG | feature/F-10-vscode-extension | -- | F-7, F-8 |
 | F-11 | Prometheus metric definitions — 11 metrics in app/metrics.py incl. autorag_cost_per_query_usd Gauge (Rule 86) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-11-prometheus-metrics | project-guides/team-1/STARTER_KIT.md | E-15, F-3 |
-| F-12 | agent_metrics table — migration + AgentMetricsRepository + llm_service.py INSERT | Team 5 | Vishal Prasad | Sprint 5 | ✅ DONE — alembic upgrade 0006 applied 02-Jul-2026; table verified (13 cols, 4 indexes, FK on organizations.id); all 6 migrations at head on local dev; Supabase dev apply pending (credentials needed from Mahesh/Bhavesh — project uibqmwoofkviwrqjwtji not reachable) | feature/F-12-agent-metrics-migration | project-guides/team-5/STARTER_KIT.md | D-2 |
+| F-12 | agent_metrics table — migration + AgentMetricsRepository + llm_service.py INSERT | Team 5 | Vishal Prasad | Sprint 5 | ✅ DONE — alembic upgrade 0006 applied 03-Jul-2026 on Supabase dev; all 6 migrations at head (0006); agent_metrics table live | feature/F-12-agent-metrics-migration | project-guides/team-5/STARTER_KIT.md | D-2 |
 | F-13 | Cost/latency alert rules — 10 alerts in observability/alerts/autorag-alerts.yml (AgentCostSpike, AgentLatencyBreach, TokenExplosion) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-13-cost-latency-alerts | project-guides/team-1/STARTER_KIT.md | F-11, F-3 |
 
 ---
