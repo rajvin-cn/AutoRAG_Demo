@@ -786,6 +786,30 @@ All patterns are case-insensitive. Add new patterns to `_INJECTION_PATTERNS` in 
 
 ---
 
+## 18. LiteLLM Tutorial Coverage Matrix (Krish Naik Reference)
+
+Reviewed against the Krish Naik LiteLLM tutorial on 03-Jul-2026. The table below records how each tutorial feature maps to AutoRAG's existing implementation, what was added as a result of the review, and what was deliberately excluded.
+
+| Tutorial Feature | AutoRAG Implementation | Where | Status |
+|---|---|---|---|
+| Unified API for 100+ providers | Custom `httpx` to EURI endpoint -- OpenAI-compatible proxy handles all 3 models server-side | `llm_service.py` | Already done |
+| Automatic fallbacks | Manual `try`-loop: Gemini Flash 3.5 -\> KiMi K2.6 -\> Gemini 3.5; `PROVIDER_FAILURES` incremented on each miss | `llm_service.call()` | Already done |
+| Cost tracking | `_compute_cost()` reads per-token rates from `config/model_pricing.yaml` -- never hardcoded in Python | `llm_service.py` §7 | Already done |
+| Redis LLM response cache | `sha256(model:prompt)` key; `cost_usd=0.0` on hit; non-fatal on Redis errors; TTL from `LLM_CACHE_TTL_SECONDS` | `llm_service._call_provider()` §16 | Added 03-Jul-2026 |
+| Prometheus failover counters | `PROVIDER_FAILURES`, `PROVIDER_SWITCHES`, `AGENT_COST`, `AGENT_LATENCY` wired into call/except blocks | `app/metrics.py` + `llm_service.py` §9 | Added 03-Jul-2026 |
+| PII input guardrail | `pii_service.mask_pii()` called before every LLM call at agent boundary | `pii_service.py` | Already done |
+| Prompt injection blocking | `guardrail_service.prompt_injection_guard()` -- 9 regex patterns, fails closed, durable audit_log INSERT | `guardrail_service.py` + §17 | Added 03-Jul-2026 |
+| Success/failure callbacks | Structured JSON logger (`logger.info/warning`) + Prometheus metrics; no separate callback framework needed | `llm_service.py` §7 | Already done |
+| Smart routing (task-aware) | **Not adopted** -- AutoRAG agents are domain-specific; fixed failover chain is the correct pattern for this architecture | -- | Not applicable |
+| LangChain `ChatLiteLLM` wrapper | **Not adopted** -- AutoRAG uses LangGraph + raw `LLMService`; LangChain adds a dependency with no benefit | -- | Not applicable |
+| Load balancing across API keys | **Not adopted** -- EURI gateway handles key rotation server-side; duplicating it in AutoRAG would be redundant | -- | Not applicable |
+
+### Why litellm was not adopted as the HTTP transport
+
+AutoRAG's `llm_service.py` calls EURI -- an OpenAI-compatible reverse proxy that already abstracts Gemini Flash 3.5, KiMi K2.6, and Gemini 3.5 behind a single endpoint. Adding litellm on top of EURI would insert a second abstraction layer over an already-abstracted API, impose an additional Python dependency, and require an ADR justification. The existing custom `httpx` client gives full control over retry behavior, tracing headers, and timeout semantics with no framework overhead.
+
+---
+
 **This document is mandatory for Phase D and later releases.**
 
 Failure to capture LLM cost and latency metrics is a production readiness blocker.
