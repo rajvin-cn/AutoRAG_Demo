@@ -28,7 +28,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Retrieval", href: "/retrieve", icon: Search, match: "/retrieve" },      // E-10 placeholder
   { label: "Evaluation", href: "/evaluate", icon: Gauge, match: "/evaluate" },
   { label: "Deployment", href: "/deploy", icon: Rocket, match: "/deploy" },         // E-12
-  { label: "Audit Logs", href: "/audit-log", icon: ScrollText, match: "/audit-log" },
+  { label: "Audit Logs", href: "/audit", icon: ScrollText, match: "/audit" },       // E-13
   { label: "Settings", href: "/settings/profile", icon: Settings, match: "/settings" }, // E-14 placeholder
 ];
 

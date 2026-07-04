@@ -161,8 +161,10 @@ export interface ScoreResult {
 export interface AuditEvent {
   id: string;
   event_type: string;
-  run_id: string;
-  trace_id: string;
+  run_id: string | null;
+  organization_id: string | null;
+  trace_id: string | null;
+  payload: Record<string, unknown>;
   created_at: string;
 }
 
@@ -321,4 +323,49 @@ export interface DeploymentHistoryResponse {
 export interface DeploymentStatusResponse {
   pipeline_id: string;
   deployment: Deployment | null;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Audit Logs (E-13) — Chapter 25. Mirrors the real `audit_log` table
+// (models/audit_log.py APPROVED_EVENT_TYPES) — NOT the richer severity/user/IP
+// vocabulary in Chapter 25 or the stale `days` param in API_SPEC.md, neither of
+// which the real GET /api/v1/audit-log route supports.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * 13 approved event types, verbatim from `app/models/audit_log.py`.
+ * Keep in sync manually — no `/audit/categories` endpoint exists to source this from.
+ */
+export const APPROVED_AUDIT_EVENT_TYPES = [
+  "pipeline_created",
+  "pipeline_updated",
+  "ingest_started",
+  "ingest_completed",
+  "eval_started",
+  "eval_completed",
+  "deploy_started",
+  "deploy_completed",
+  "rollback_triggered",
+  "hitl_approved",
+  "hitl_rejected",
+  "cost_limit_exceeded",
+  "guardrail_blocked",
+] as const;
+
+export type AuditEventType = (typeof APPROVED_AUDIT_EVENT_TYPES)[number];
+
+/** GET /api/v1/audit-log query params (route: app/routes/audit_log.py). */
+export interface AuditLogListParams {
+  event_type?: AuditEventType;
+  run_id?: string;
+  limit?: number;
+  offset?: number;
+}
+
+/** GET /api/v1/audit-log response `data` payload. */
+export interface AuditLogListResponse {
+  items: AuditEvent[];
+  limit: number;
+  offset: number;
+  count: number;
 }
