@@ -541,13 +541,13 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         </div>
         <div class="pt-row">
           <div class="pt-label">Phase D</div>
-          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="97"></div></div>
-          <div class="pt-pct progress">97%</div>
-          <div class="pt-badge progress">ACTIVE</div>
+          <div class="pt-track"><div class="pt-fill pt-fill-done" data-pct="100"></div></div>
+          <div class="pt-pct done">100%</div>
+          <div class="pt-badge done">DONE</div>
         </div>
         <div class="pt-row">
           <div class="pt-label">Phase E</div>
-          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="82"></div></div>
+          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="88"></div></div>
           <div class="pt-pct progress">88%</div>
           <div class="pt-badge progress">ACTIVE</div>
         </div>
@@ -560,7 +560,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
       </div>
       <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
         <span style="font-size:12px;color:var(--text3)">Overall completion</span>
-        <span style="font-size:20px;font-weight:800;color:var(--green)">84%</span>
+        <span style="font-size:20px;font-weight:800;color:var(--green)">87%</span>
       </div>
     </div>
 
@@ -859,9 +859,9 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
 
         <!-- Phase D — Sprint 3 -->
         <tr>
-          <td class="spt-sprint">⚙️ Sprint 3<br/><span style="font-size:10px;color:#d97706;font-weight:500;">ALMOST DONE</span></td>
+          <td class="spt-sprint">⚙️ Sprint 3<br/><span style="font-size:10px;color:#16a34a;font-weight:700;">✅ DONE</span></td>
           <td class="spt-desc">Hybrid search + Cohere reranking + Unified Score + RAGAS + adversarial suite + deploy gate</td>
-          <td><span class="badge badge-progress">5/6</span></td>
+          <td><span class="badge badge-done">DONE</span></td>
           <td><div class="spt-tasks">
             <span class="sprint-task-id s0-id">D-13✅</span>
             <span class="sprint-task-id s0-id">D-14✅</span>
@@ -1414,7 +1414,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="phase-header" onclick="tog('pd')">
       <div class="phase-pill pill-amber">D</div>
       <div class="phase-title"><h3>Phase D — Core Implementation (29 Tasks)</h3><p>FastAPI, database, LangGraph, vector DB, retrieval, evaluation + audit fixes</p></div>
-      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">28 / 29</span><span class="phase-toggle">▼</span></div>
+      <div class="phase-meta"><span class="badge badge-done">DONE</span><span style="font-size:11px;color:#334155;font-weight:600">29 / 29</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
       <div class="phase-note" style="background:#f0fdf4;border-color:#16a34a;color:#15803d;"><strong>✅ 29/29 — Phase D COMPLETE (03-Jul-2026):</strong> D-14 (Cohere Rerank v3 + BGE fallback) merged PR #35. All 29 Phase D tasks confirmed real.</div>
@@ -1457,7 +1457,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="phase-header" onclick="tog('pe')">
       <div class="phase-pill pill-amber">E</div>
       <div class="phase-title"><h3>Phase E — Integration &amp; Testing</h3><p>Diagnoser, Improver, MLflow, Dashboard, Configurator</p></div>
-      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">14 / 17</span><span class="phase-toggle">▼</span></div>
+      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">15 / 17</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
       <div class="phase-note"><strong>15/17 — E-10 ✅ DONE (PR #32), E-11 ✅ DONE (PR #34, 02-Jul-2026), E-12 ✅ DONE (PR #37, 04-Jul-2026). E-13, E-14 still PENDING:</strong> E-13 14-line TODO stub at wrong route, E-14 no page files.</div>
@@ -1488,7 +1488,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="phase-header" onclick="tog('pf')">
       <div class="phase-pill pill-amber">F</div>
       <div class="phase-title"><h3>Phase F — Production Readiness &amp; Launch</h3><p>Blue-green deployment, hardening, production GA — F-10 (VS Code Extension) in backlog</p></div>
-      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">10 / 21</span><span class="phase-toggle">▼</span></div>
+      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">14 / 21</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
       <div class="phase-note"><strong>14/21 (67%) as of 03-Jul-2026:</strong> F-1→F-9, F-11, F-12, F-13 DONE. F-12 alembic upgrade 0006 applied on Supabase dev 03-Jul-2026 (all 6 migrations at head). F-10 (VS Code Extension) BACKLOG. Sprint 6 (F-14→F-21, Team 9 frontend workspaces) PENDING.</div>
@@ -1529,7 +1529,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td><strong>A</strong></td><td>Architecture &amp; Design</td><td>6</td><td>6</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td><strong>B</strong></td><td>Foundation &amp; Governance</td><td>7</td><td>7</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td><strong>C</strong></td><td>Platform Setup</td><td>12</td><td>12</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td><strong>D</strong></td><td>Core Implementation + Audit Fixes</td><td>29</td><td>28</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="97"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
+        <tr><td><strong>D</strong></td><td>Core Implementation + Audit Fixes</td><td>29</td><td>29</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td><strong>E</strong></td><td>Integration &amp; Testing</td><td>17</td><td>15</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="88"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
         <tr><td><strong>F</strong></td><td>Production Launch</td><td>21</td><td>14</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="67"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
         <tr><td><strong>Total</strong></td><td></td><td><strong>92</strong></td><td><strong>80</strong></td><td><div class="mini-track" style="min-width:120px"><div class="mini-fill mini-progress" data-pct="87"></div></div></td><td><strong style="color:var(--blue)">87% complete — E-12 ✅ DONE (PR #37, 04-Jul); E-13..E-14 + F-14..F-21 pending</strong></td></tr>
