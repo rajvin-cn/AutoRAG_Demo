@@ -8,9 +8,10 @@ function makeChunk(overrides: Partial<RetrievedChunk> = {}): RetrievedChunk {
   return {
     chunk_id: "chunk-001",
     source_uri: "docs/manual.pdf",
-    score: 0.91,
+    similarity_score: 0.91,
     chunk_strategy: "semantic",
-    content: "AutoRAG Architect uses a 4-stage retrieval pipeline.",
+    text: "AutoRAG Architect uses a 4-stage retrieval pipeline.",
+    metadata: {},
     ...overrides,
   };
 }
@@ -31,9 +32,9 @@ describe("ChunkList", () => {
 
   it("renders all chunks when provided", () => {
     const chunks = [
-      makeChunk({ chunk_id: "c1", source_uri: "doc1.pdf", score: 0.92 }),
-      makeChunk({ chunk_id: "c2", source_uri: "doc2.pdf", score: 0.78 }),
-      makeChunk({ chunk_id: "c3", source_uri: "doc3.pdf", score: 0.61 }),
+      makeChunk({ chunk_id: "c1", source_uri: "doc1.pdf", similarity_score: 0.92 }),
+      makeChunk({ chunk_id: "c2", source_uri: "doc2.pdf", similarity_score: 0.78 }),
+      makeChunk({ chunk_id: "c3", source_uri: "doc3.pdf", similarity_score: 0.61 }),
     ];
     render(<ChunkList chunks={chunks} />);
     expect(screen.getByText("doc1.pdf")).toBeInTheDocument();
@@ -42,19 +43,19 @@ describe("ChunkList", () => {
   });
 
   it("applies green score colour for score >= 0.85 (deploy-eligible)", () => {
-    render(<ChunkList chunks={[makeChunk({ score: 0.91 })]} />);
+    render(<ChunkList chunks={[makeChunk({ similarity_score: 0.91 })]} />);
     const score = screen.getByText("0.91");
     expect(score.className).toMatch(/text-green-400/);
   });
 
   it("applies amber score colour for score in HITL band (0.70–0.84)", () => {
-    render(<ChunkList chunks={[makeChunk({ score: 0.75 })]} />);
+    render(<ChunkList chunks={[makeChunk({ similarity_score: 0.75 })]} />);
     const score = screen.getByText("0.75");
     expect(score.className).toMatch(/text-yellow-400/);
   });
 
   it("applies red score colour for score below retry threshold (<0.70)", () => {
-    render(<ChunkList chunks={[makeChunk({ score: 0.55 })]} />);
+    render(<ChunkList chunks={[makeChunk({ similarity_score: 0.55 })]} />);
     const score = screen.getByText("0.55");
     expect(score.className).toMatch(/text-red-400/);
   });

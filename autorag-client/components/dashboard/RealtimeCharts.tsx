@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { processPipelineDataForCharts } from "@/lib/charts";
-import { PipelineWithRun } from "@/types";
+import type { PipelineWithRun } from "@/types";
 import { useMemo } from "react";
 import {
   Area,

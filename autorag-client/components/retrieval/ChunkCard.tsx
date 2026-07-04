@@ -18,13 +18,13 @@ export function ChunkCard({ chunk, rank }: ChunkCardProps) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
-    await navigator.clipboard.writeText(chunk.content);
+    await navigator.clipboard.writeText(chunk.text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
 
-  const hasMore = chunk.content.length > PREVIEW_LENGTH;
-  const displayContent = expanded ? chunk.content : chunk.content.slice(0, PREVIEW_LENGTH);
+  const hasMore = chunk.text.length > PREVIEW_LENGTH;
+  const displayContent = expanded ? chunk.text : chunk.text.slice(0, PREVIEW_LENGTH);
 
   return (
     <div className="overflow-hidden rounded-xl border border-line bg-bg-card">
@@ -85,9 +85,9 @@ export function ChunkCard({ chunk, rank }: ChunkCardProps) {
         {/* Score + copy */}
         <div className="flex shrink-0 flex-col items-end gap-2">
           <span
-            className={`rounded px-2 py-0.5 text-sm font-semibold tabular-nums ${scoreColorClasses(chunk.score)}`}
+            className={`rounded px-2 py-0.5 text-sm font-semibold tabular-nums ${scoreColorClasses(chunk.similarity_score)}`}
           >
-            {formatScore(chunk.score)}
+            {formatScore(chunk.similarity_score)}
           </span>
           <button
             type="button"

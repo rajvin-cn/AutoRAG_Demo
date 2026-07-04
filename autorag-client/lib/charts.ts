@@ -1,4 +1,4 @@
-import { PipelineWithRun } from "@/types";
+import type { PipelineWithRun } from "@/types";
 
 export const processPipelineDataForCharts = (pipelines: PipelineWithRun[]) => {
   if (!pipelines) {

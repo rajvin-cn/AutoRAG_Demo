@@ -78,7 +78,6 @@ export function usePipelines(options: UsePipelinesOptions = {}): UsePipelinesRes
   // synchronous cascading render.
   useEffect(() => {
     mountedRef.current = true;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
     return () => {
       mountedRef.current = false;

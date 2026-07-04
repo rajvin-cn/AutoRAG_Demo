@@ -271,3 +271,54 @@ export interface RetrievalHistoryItem {
   chunk_count: number;
   created_at: string;
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Deployment Center (E-12) — Chapter 24. Mirrors the real `deployments` table
+// enum (models/deployment.py ck_deployments_status) — NOT the stale
+// queued/deploying/healthy vocabulary in API_SPEC.md, which was never wired up.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export type DeploymentStatus = "pending" | "blue_green" | "promoted" | "rolled_back" | "failed";
+
+/** A single deployments-table row, as returned by /api/v1/deploy/{status,history}. */
+export interface Deployment {
+  id: string;
+  pipeline_id: string;
+  status: DeploymentStatus;
+  task_arn: string;
+  rollback_task_arn: string | null;
+  unified_score_at_deploy: number | null;
+  deployed_at: string | null;
+  promoted_at: string | null;
+  rolled_back_at: string | null;
+  created_at: string;
+}
+
+/** POST /api/v1/deploy/{run_id} request body. */
+export interface DeployRequest {
+  task_arn: string;
+  approval_token?: string;
+}
+
+/** POST /api/v1/deploy/rollback request body. */
+export interface RollbackRequest {
+  pipeline_id: string;
+  rollback_reason: string;
+}
+
+/** POST /api/v1/deploy/promote request body. */
+export interface PromoteRequest {
+  pipeline_id: string;
+}
+
+/** GET /api/v1/deploy/history response payload. */
+export interface DeploymentHistoryResponse {
+  pipeline_id: string;
+  deployments: Deployment[];
+}
+
+/** GET /api/v1/deploy/status response payload. */
+export interface DeploymentStatusResponse {
+  pipeline_id: string;
+  deployment: Deployment | null;
+}

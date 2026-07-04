@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { RealtimeCharts } from "./RealtimeCharts";
-import { PipelineWithRun } from "@/types";
+import type { PipelineWithRun } from "@/types";
 
 const mockPipelines: PipelineWithRun[] = [
   {

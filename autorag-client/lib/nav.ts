@@ -27,9 +27,9 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Configurator", href: "/configurator", icon: Wand2, match: "/configurator" },
   { label: "Retrieval", href: "/retrieve", icon: Search, match: "/retrieve" },      // E-10 placeholder
   { label: "Evaluation", href: "/evaluate", icon: Gauge, match: "/evaluate" },
-  { label: "Deployment", href: "/deploy", icon: Rocket, match: "/deploy" },         // E-11 placeholder
+  { label: "Deployment", href: "/deploy", icon: Rocket, match: "/deploy" },         // E-12
   { label: "Audit Logs", href: "/audit-log", icon: ScrollText, match: "/audit-log" },
-  { label: "Settings", href: "/settings/profile", icon: Settings, match: "/settings" }, // E-12 placeholder
+  { label: "Settings", href: "/settings/profile", icon: Settings, match: "/settings" }, // E-14 placeholder
 ];
 
 export function isActive(pathname: string, item: NavItem): boolean {

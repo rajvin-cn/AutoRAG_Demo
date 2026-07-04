@@ -21,6 +21,7 @@ import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import DeploymentBlockedError, PipelineNotFoundError
+from app.models.deployment import Deployment
 from app.repositories.audit_log_repository import AuditLogRepository
 from app.repositories.deployment_repository import DeploymentRepository
 from app.repositories.evaluation_repository import EvaluationRepository
@@ -33,6 +34,32 @@ logger = structlog.get_logger(__name__)
 _SCORE_DEPLOY_THRESHOLD = 0.85
 _SCORE_HITL_THRESHOLD = 0.70
 _FAITHFULNESS_HARD_BLOCK = 0.50
+
+
+def _serialize_deployment(deployment: Deployment) -> dict:
+    """Map a Deployment ORM row to the plain dict returned across the API boundary.
+
+    Single serialization point (Rule 10) so /history and /status stay consistent
+    with the Deployment shape frontend/types/index.ts expects.
+    """
+    return {
+        "id": str(deployment.id),
+        "pipeline_id": str(deployment.pipeline_id),
+        "status": deployment.status,
+        "task_arn": deployment.task_arn,
+        "rollback_task_arn": deployment.rollback_task_arn,
+        "unified_score_at_deploy": (
+            float(deployment.unified_score_at_deploy)
+            if deployment.unified_score_at_deploy is not None
+            else None
+        ),
+        "deployed_at": deployment.deployed_at.isoformat() if deployment.deployed_at else None,
+        "promoted_at": deployment.promoted_at.isoformat() if deployment.promoted_at else None,
+        "rolled_back_at": (
+            deployment.rolled_back_at.isoformat() if deployment.rolled_back_at else None
+        ),
+        "created_at": deployment.created_at.isoformat(),
+    }
 
 
 class DeploymentService(BaseService):
@@ -333,4 +360,130 @@ class DeploymentService(BaseService):
             "pipeline_id": pipeline_id,
             "rollback_task_arn": latest.rollback_task_arn,
             "reason": rollback_reason,
+        }
+
+    async def promote(
+        self,
+        *,
+        pipeline_id: str,
+        organization_id: str,
+        x_trace_id: str,
+    ) -> dict:
+        """Promote the active Blue/Green canary to 100% Green (production).
+
+        Steps:
+          1. Fetch the pipeline's latest 'blue_green' deployment (the open canary).
+          2. Mark it 'promoted' (records promoted_at).
+          3. Write deploy_completed audit event (the 12 approved audit_log event
+             types -- models/audit_log.py -- have no dedicated 'promoted' type;
+             reusing deploy_completed avoids a schema migration).
+
+        Args:
+            pipeline_id: The pipeline whose canary should be promoted.
+            organization_id: Tenant scoping.
+            x_trace_id: Request correlation ID.
+
+        Returns:
+            Dict with promote_status and deployment_id.
+
+        Raises:
+            ValueError: If no active 'blue_green' deployment exists to promote.
+            PipelineNotFoundError: If pipeline does not exist.
+        """
+        org_uuid = uuid.UUID(organization_id)
+        pip_uuid = uuid.UUID(pipeline_id)
+
+        pipeline = await self._pipeline_repo.get_by_id(
+            pipeline_id=pip_uuid,
+            organization_id=org_uuid,
+        )
+        if pipeline is None:
+            raise PipelineNotFoundError(
+                f"Pipeline {pipeline_id} not found in org {organization_id}."
+            )
+
+        active = await self._deploy_repo.get_latest_blue_green_for_pipeline(
+            pipeline_id=pip_uuid,
+            organization_id=org_uuid,
+        )
+        if active is None:
+            raise ValueError(
+                f"No active Blue/Green canary found for pipeline {pipeline_id}. "
+                "Nothing to promote."
+            )
+
+        await self._deploy_repo.mark_promoted(
+            deployment_id=active.id,
+            organization_id=org_uuid,
+        )
+
+        await self._audit.insert(
+            event_type="deploy_completed",
+            organization_id=org_uuid,
+            run_id=active.evaluation_run_id,
+            payload={
+                "deployment_id": str(active.id),
+                "pipeline_id": pipeline_id,
+                "task_arn": active.task_arn,
+            },
+            trace_id=x_trace_id,
+        )
+
+        await self.db.commit()
+
+        logger.bind(
+            deployment_id=str(active.id),
+            pipeline_id=pipeline_id,
+            x_trace_id=x_trace_id,
+        ).info("deployment.promoted")
+
+        return {
+            "promote_status": "promoted",
+            "deployment_id": str(active.id),
+            "pipeline_id": pipeline_id,
+            "task_arn": active.task_arn,
+        }
+
+    async def get_history(
+        self,
+        *,
+        pipeline_id: str,
+        organization_id: str,
+        limit: int = 20,
+        offset: int = 0,
+    ) -> dict:
+        """List deployment history for a pipeline, newest first (Chapter 24 — DeploymentHistory)."""
+        org_uuid = uuid.UUID(organization_id)
+        pip_uuid = uuid.UUID(pipeline_id)
+
+        rows = await self._deploy_repo.list_by_pipeline(
+            pipeline_id=pip_uuid,
+            organization_id=org_uuid,
+            limit=limit,
+            offset=offset,
+        )
+
+        return {
+            "pipeline_id": pipeline_id,
+            "deployments": [_serialize_deployment(row) for row in rows],
+        }
+
+    async def get_current_status(
+        self,
+        *,
+        pipeline_id: str,
+        organization_id: str,
+    ) -> dict:
+        """Return the most recent deployment (any status) for live BlueGreenBar polling."""
+        org_uuid = uuid.UUID(organization_id)
+        pip_uuid = uuid.UUID(pipeline_id)
+
+        latest = await self._deploy_repo.get_latest_any_status_for_pipeline(
+            pipeline_id=pip_uuid,
+            organization_id=org_uuid,
+        )
+
+        return {
+            "pipeline_id": pipeline_id,
+            "deployment": _serialize_deployment(latest) if latest else None,
         }

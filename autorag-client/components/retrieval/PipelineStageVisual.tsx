@@ -1,8 +1,8 @@
 import { PipelineStageCard } from "@/components/retrieval/PipelineStageCard";
-import type { RetrievalStageLatency } from "@/types";
+import type { RetrievalStage } from "@/types";
 
 interface PipelineStageVisualProps {
-  stages: RetrievalStageLatency[];
+  stages: RetrievalStage[];
 }
 
 export function PipelineStageVisual({ stages }: PipelineStageVisualProps) {
@@ -14,7 +14,7 @@ export function PipelineStageVisual({ stages }: PipelineStageVisualProps) {
       <div>
         {stages.map((stage, i) => (
           <PipelineStageCard
-            key={stage.stage}
+            key={stage.stage_name}
             stage={stage}
             isLast={i === stages.length - 1}
           />

@@ -16,6 +16,9 @@ import type {
   ConfiguratorStepRequest,
   ConfiguratorStepResponse,
   CreatePipelineRequest,
+  DeployRequest,
+  DeploymentHistoryResponse,
+  DeploymentStatusResponse,
   HealthResponse,
   IngestResponse,
   JobStatusResponse,
@@ -24,7 +27,7 @@ import type {
   Pipeline,
   PipelineDetail,
   Project,
-  QueryResult,
+  RetrievalResult,
   ScoreResult,
 } from "@/types";
 
@@ -131,16 +134,38 @@ export const apiClient = {
       body: JSON.stringify({ run_id: runId, decision, notes }),
     }),
 
-  // ── Deployment ───────────────────────────────────────────────────────────────
-  deploy: (runId: string): Promise<{ deployment_id: string; job_id: string }> =>
-    apiFetch(`/api/v1/deploy/${runId}`, { method: "POST" }),
+  // ── Deployment (E-12; Chapter 24) ────────────────────────────────────────────
+  /** POST /deploy/{run_id} — body is required: DeployRequest (task_arn, approval_token?). */
+  deploy: (runId: string, body: DeployRequest): Promise<{ deploy_status: string; deployment_id: string }> =>
+    apiFetch(`/api/v1/deploy/${runId}`, { method: "POST", body: JSON.stringify(body) }),
 
   /** Canonical frozen endpoint: POST /deploy/rollback (NOT /rollback). */
-  rollback: (pipelineId: string, rollbackReason: string): Promise<{ deployment_id: string; job_id: string }> =>
+  rollback: (pipelineId: string, rollbackReason: string): Promise<{ rollback_status: string; deployment_id: string }> =>
     apiFetch("/api/v1/deploy/rollback", {
       method: "POST",
       body: JSON.stringify({ pipeline_id: pipelineId, rollback_reason: rollbackReason }),
     }),
+
+  /** POST /deploy/promote — transitions the active Blue/Green canary to 100% Green. */
+  promote: (pipelineId: string): Promise<{ promote_status: string; deployment_id: string }> =>
+    apiFetch("/api/v1/deploy/promote", {
+      method: "POST",
+      body: JSON.stringify({ pipeline_id: pipelineId }),
+    }),
+
+  /** GET /deploy/history?pipeline_id= — newest-first deployment history table. */
+  getDeploymentHistory: (pipelineId: string, limit?: number, offset?: number): Promise<DeploymentHistoryResponse> => {
+    const params = new URLSearchParams({ pipeline_id: pipelineId });
+    if (limit !== undefined) params.set("limit", String(limit));
+    if (offset !== undefined) params.set("offset", String(offset));
+    return apiFetch(`/api/v1/deploy/history?${params.toString()}`);
+  },
+
+  /** GET /deploy/status?pipeline_id= — most recent deployment (any status), for live polling. */
+  getDeploymentStatus: (pipelineId: string): Promise<DeploymentStatusResponse> => {
+    const params = new URLSearchParams({ pipeline_id: pipelineId });
+    return apiFetch(`/api/v1/deploy/status?${params.toString()}`);
+  },
 
   // ── Audit log (E-13 owns the page; API_SPEC params: event_type, days, limit) ──
   listAuditLog: (days?: number, limit?: number): Promise<AuditEvent[]> => {
@@ -156,7 +181,7 @@ export const apiClient = {
 
   // ── Retrieval Explorer (E-10; Chapter 22) ────────────────────────────────────
   /** GET /retrieve — runs the full 4-stage retrieval stack for a query (Rule 50). */
-  queryRetrieval: (query: string, pipelineId: string): Promise<QueryResult> => {
+  queryRetrieval: (query: string, pipelineId: string): Promise<RetrievalResult> => {
     const params = new URLSearchParams({ query, pipeline_id: pipelineId });
     return apiFetch(`/api/v1/retrieve?${params.toString()}`);
   },
