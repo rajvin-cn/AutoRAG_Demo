@@ -371,6 +371,34 @@ export interface AuditLogListResponse {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Diagnoser Workspace (F-14) — Chapter 28. There is no working read endpoint for
+// diagnoser output today (routes/diagnose.py is an unregistered NotImplementedError
+// stub) — this feature is built entirely against the real, already-working
+// GET /api/v1/score/{run_id} (apiClient.getScore), whose `failure_taxonomy` field
+// is the actual persisted Diagnoser/Evaluator output (evaluation_runs.failure_taxonomy).
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * 5-code failure taxonomy, transcribed verbatim from the real Diagnoser node
+ * (autorag-server/app/graph/nodes/diagnoser.py docstring) — NOT the 8-category
+ * taxonomy in Handbook Chapter 28 / STARTER_KIT, which has no backing implementation.
+ */
+export type FailureCode = "F-01" | "F-02" | "F-03" | "F-04" | "F-05";
+
+export const FAILURE_CODE_INFO: Record<FailureCode, { label: string; description: string }> = {
+  "F-01": { label: "Retrieval Miss", description: "Retrieved chunks were empty or all low-relevance." },
+  "F-02": { label: "Context Overflow", description: "Compressed context exceeded the token budget." },
+  "F-03": { label: "Hallucination", description: "Faithfulness fell below the safety threshold." },
+  "F-04": { label: "Answer Incomplete", description: "Low answer quality despite grounded retrieval." },
+  "F-05": { label: "Latency Spike", description: "p95 response latency exceeded the 3s SLA." },
+};
+
+/** Type guard — `ScoreResult.failure_taxonomy` is untyped `string[]` at the API boundary. */
+export function isFailureCode(value: string): value is FailureCode {
+  return value in FAILURE_CODE_INFO;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Documents Management (F-17) — Chapter 31 specifications
 // ─────────────────────────────────────────────────────────────────────────────
 

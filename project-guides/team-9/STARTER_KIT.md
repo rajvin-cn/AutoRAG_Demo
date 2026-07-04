@@ -881,6 +881,20 @@ Build the Diagnoser Workspace at `/diagnose` — shows failure classification (F
 
 **Handbook reference**: Chapter 28 — Diagnoser Workspace
 
+> Implemented 04-Jul-2026: `app/routes/diagnose.py` is an unregistered `POST` stub that
+> raises `NotImplementedError` — none of the `GET /api/v1/diagnoser/*` endpoints below
+> exist, and the Frozen `API_SPEC.md` §7 documents yet a third (async job-queue) shape
+> for `POST /diagnose`. Per user decision, this was built against the real, already-working
+> `apiClient.getScore(runId)` (`GET /api/v1/score/{run_id}`), whose `failure_taxonomy: string[]`
+> field is the actual persisted Diagnoser/Evaluator output. The real taxonomy is 5 codes
+> (F-01 Retrieval Miss, F-02 Context Overflow, F-03 Hallucination, F-04 Answer Incomplete,
+> F-05 Latency Spike — `autorag-server/app/graph/nodes/diagnoser.py`), not the 8-category
+> list below, which has no backing implementation. `FailureTimeline` and `SimilarFailures`
+> were dropped (no endpoint returns run history or cross-pipeline data), `RootCauseChart`
+> became a single-run breakdown, and `RecommendationList` shows one real remediation string
+> per code (transcribed from the backend's own rule-based logic) instead of fabricated
+> per-item confidence/impact scores.
+
 ### Acceptance Criteria (from Ch 28.17)
 
 ```
@@ -902,6 +916,9 @@ Build the Diagnoser Workspace at `/diagnose` — shows failure classification (F
 ### API calls
 
 ```typescript
+// Aspirational — none of these routes exist (see note above). Actually used:
+// GET /api/v1/score/{run_id}  (apiClient.getScore — real, already used by E-12)
+//
 // GET /api/v1/diagnoser/failures?pipeline_id=
 // GET /api/v1/diagnoser/root-cause?pipeline_id=
 // GET /api/v1/diagnoser/recommendations?pipeline_id=

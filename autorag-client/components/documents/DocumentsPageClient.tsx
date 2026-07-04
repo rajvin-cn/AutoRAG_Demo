@@ -8,7 +8,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/services/api-client";
-import type { Document, DocumentFilters } from "@/types";
+import type { DocumentFilters } from "@/types";
 
 import SummaryCards from "./SummaryCards";
 import UploadPanel from "./UploadPanel";
