@@ -11,6 +11,7 @@ export default defineConfig({
     },
   },
   test: {
+    globals: true,
     environment: "jsdom",
     // Use the forks pool (isolated child processes) instead of the default
     // threads pool: jsdom's shared globals race across worker_threads on

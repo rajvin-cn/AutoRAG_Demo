@@ -151,7 +151,7 @@ interface DebugSectionProps {
 function DebugSection({
   title,
   content,
-  language,
+  language: _language,
   onCopy,
   copied,
   maxHeight = 'max-h-48',

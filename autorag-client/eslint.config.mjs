@@ -2,10 +2,22 @@
 // `next lint` was removed in Next 16 and the legacy .eslintrc.json is not
 // compatible with eslint-config-next@16's flat config — so the lint entrypoint
 // is `eslint .` against this file. Rules preserve the team's prior standards.
+//
+// eslint-config-next still ships its shareable configs in legacy eslintrc
+// shape (an `extends` object, not a flat-config array) — bridge it with
+// FlatCompat, per Next.js's own flat-config migration guide.
 
-import nextCoreWebVitals from "eslint-config-next/core-web-vitals.js";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { FlatCompat } from "@eslint/eslintrc";
 
-const nextConfigs = Array.isArray(nextCoreWebVitals) ? nextCoreWebVitals : [nextCoreWebVitals];
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const compat = new FlatCompat({ baseDirectory: __dirname });
+
+// "next/typescript" is what actually registers the @typescript-eslint
+// plugin (via plugin:@typescript-eslint/recommended) — core-web-vitals
+// alone only wires up react/react-hooks/@next/next.
+const nextConfigs = compat.extends("next/core-web-vitals", "next/typescript");
 
 const config = [
   {
@@ -13,8 +25,7 @@ const config = [
   },
   ...nextConfigs,
   {
-    // Scope to TS/TSX so the @typescript-eslint plugin (registered by
-    // eslint-config-next only for TS files) is in scope for these rules.
+    // Scope to TS/TSX — @typescript-eslint rules only apply there.
     files: ["**/*.ts", "**/*.tsx"],
     rules: {
       "@typescript-eslint/no-explicit-any": "error",

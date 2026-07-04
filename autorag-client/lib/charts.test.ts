@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { processPipelineDataForCharts } from "./charts";
-import { PipelineWithRun } from "@/types";
+import type { PipelineWithRun } from "@/types";
 
 describe("processPipelineDataForCharts", () => {
   it("should return an empty array if no pipelines are provided", () => {

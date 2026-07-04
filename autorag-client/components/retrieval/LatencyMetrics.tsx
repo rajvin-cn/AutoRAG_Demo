@@ -1,19 +1,20 @@
 import { Zap } from "lucide-react";
 
-import type { RetrievalStageLatency } from "@/types";
+import type { RetrievalStage } from "@/types";
 
 const STAGE_SHORT_LABELS: Record<string, string> = {
   rewrite: "Rewrite",
   embedding: "Embed",
-  dense: "Dense",
+  dense_search: "Dense",
   bm25: "BM25",
-  hybrid: "Hybrid",
-  rerank: "Rerank",
-  compress: "Compress",
+  hybrid_merge: "Hybrid",
+  reranker: "Rerank",
+  compression: "Compress",
+  final_context: "Context",
 };
 
 interface LatencyMetricsProps {
-  stages: RetrievalStageLatency[];
+  stages: RetrievalStage[];
   totalLatencyMs: number;
   totalTokens?: number;
 }
@@ -33,11 +34,11 @@ export function LatencyMetrics({ stages, totalLatencyMs, totalTokens }: LatencyM
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
         {stages.map((s) => (
           <div
-            key={s.stage}
+            key={s.stage_name}
             className="rounded-lg border border-line/60 bg-bg-main px-3 py-2"
           >
             <p className="text-[10px] uppercase tracking-wide text-slate-500">
-              {STAGE_SHORT_LABELS[s.stage] ?? s.stage}
+              {STAGE_SHORT_LABELS[s.stage_name] ?? s.stage_name}
             </p>
             <p className="mt-0.5 font-mono text-sm font-medium tabular-nums text-slate-200">
               {s.latency_ms}ms

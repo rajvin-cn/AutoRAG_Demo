@@ -201,6 +201,54 @@ class DeploymentRepository:
         result = await self._session.execute(stmt)
         return result.scalar_one_or_none()
 
+    async def get_latest_blue_green_for_pipeline(
+        self,
+        *,
+        pipeline_id: uuid.UUID,
+        organization_id: uuid.UUID,
+    ) -> Deployment | None:
+        """Return the active canary deployment for a pipeline (for promote lookup).
+
+        Used by DeploymentService.promote() to find the in-flight 'blue_green'
+        row to transition to 'promoted'.
+        """
+        stmt = (
+            select(Deployment)
+            .where(
+                Deployment.pipeline_id == pipeline_id,
+                Deployment.organization_id == organization_id,
+                Deployment.status == "blue_green",
+            )
+            .order_by(Deployment.deployed_at.desc())
+            .limit(1)
+        )
+        result = await self._session.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def get_latest_any_status_for_pipeline(
+        self,
+        *,
+        pipeline_id: uuid.UUID,
+        organization_id: uuid.UUID,
+    ) -> Deployment | None:
+        """Return the most recent deployment for a pipeline regardless of status.
+
+        Used for the Deployment Center's live status/BlueGreenBar polling --
+        unlike get_latest_for_pipeline (promoted-only) this surfaces
+        pending/blue_green/failed rows too.
+        """
+        stmt = (
+            select(Deployment)
+            .where(
+                Deployment.pipeline_id == pipeline_id,
+                Deployment.organization_id == organization_id,
+            )
+            .order_by(Deployment.created_at.desc())
+            .limit(1)
+        )
+        result = await self._session.execute(stmt)
+        return result.scalar_one_or_none()
+
     async def list_by_pipeline(
         self,
         *,

@@ -1,36 +1,37 @@
 import { CheckCircle2, XCircle, MinusCircle } from "lucide-react";
 
-import type { RetrievalStageLatency } from "@/types";
+import type { RetrievalStage } from "@/types";
 
 const STAGE_LABELS: Record<string, string> = {
   rewrite: "Query Rewrite",
   embedding: "Embedding",
-  dense: "Dense Search",
+  dense_search: "Dense Search",
   bm25: "BM25",
-  hybrid: "Hybrid Merge",
-  rerank: "Reranker",
-  compress: "Compression",
+  hybrid_merge: "Hybrid Merge",
+  reranker: "Reranker",
+  compression: "Compression",
+  final_context: "Final Context",
 };
 
 interface PipelineStageCardProps {
-  stage: RetrievalStageLatency;
+  stage: RetrievalStage;
   isLast?: boolean;
 }
 
 export function PipelineStageCard({ stage, isLast = false }: PipelineStageCardProps) {
-  const label = STAGE_LABELS[stage.stage] ?? stage.stage;
+  const label = STAGE_LABELS[stage.stage_name] ?? stage.stage_name;
 
   const Icon =
-    stage.status === "success"
+    stage.status === "completed"
       ? CheckCircle2
-      : stage.status === "error"
+      : stage.status === "failed"
         ? XCircle
         : MinusCircle;
 
   const iconColor =
-    stage.status === "success"
+    stage.status === "completed"
       ? "text-status-success"
-      : stage.status === "error"
+      : stage.status === "failed"
         ? "text-status-error"
         : "text-slate-500";
 

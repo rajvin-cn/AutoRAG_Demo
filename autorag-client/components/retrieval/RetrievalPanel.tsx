@@ -10,13 +10,13 @@ import { ChunkList } from "@/components/retrieval/ChunkList";
 import { LatencyMetrics } from "@/components/retrieval/LatencyMetrics";
 import { DebugConsole } from "@/components/retrieval/DebugConsole";
 import { apiClient } from "@/services/api-client";
-import type { Pipeline, QueryResult } from "@/types";
+import type { Pipeline, RetrievalResult } from "@/types";
 
 export function RetrievalPanel() {
   const [query, setQuery] = useState("");
   const [pipelineId, setPipelineId] = useState("");
   const [pipelines, setPipelines] = useState<Pipeline[]>([]);
-  const [result, setResult] = useState<QueryResult | null>(null);
+  const [result, setResult] = useState<RetrievalResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const mountedRef = useRef(true);
@@ -116,7 +116,7 @@ export function RetrievalPanel() {
 
         <div>
           {result ? (
-            <PipelineStageVisual stages={result.stage_latencies} />
+            <PipelineStageVisual stages={result.stages} />
           ) : (
             <div className="flex h-full min-h-[120px] items-center justify-center rounded-xl border border-dashed border-line bg-bg-card p-6 text-center">
               <p className="text-sm text-slate-500">
@@ -165,9 +165,9 @@ export function RetrievalPanel() {
       {/* Latency breakdown */}
       {result && (
         <LatencyMetrics
-          stages={result.stage_latencies}
-          totalLatencyMs={result.total_latency_ms}
-          totalTokens={result.total_tokens}
+          stages={result.stages}
+          totalLatencyMs={result.metrics.total_latency_ms}
+          totalTokens={result.metrics.retrieved_tokens}
         />
       )}
 

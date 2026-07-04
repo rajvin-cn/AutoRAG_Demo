@@ -3,25 +3,23 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight, Terminal } from "lucide-react";
 
-import type { QueryResult } from "@/types";
+import type { RetrievalResult } from "@/types";
 
 interface DebugConsoleProps {
-  result: QueryResult;
+  result: RetrievalResult;
 }
 
 export function DebugConsole({ result }: DebugConsoleProps) {
   const [open, setOpen] = useState(false);
 
   const debugData = {
-    pipeline_id: result.pipeline_id,
+    query_id: result.query_id,
+    trace_id: result.trace_id,
     original_query: result.original_query,
     rewritten_query: result.rewritten_query,
-    total_latency_ms: result.total_latency_ms,
     chunks_retrieved: result.chunks.length,
-    stage_latencies: result.stage_latencies,
-    ...(result.total_tokens !== undefined && { total_tokens: result.total_tokens }),
-    ...(result.request_payload !== undefined && { request: result.request_payload }),
-    ...(result.response_payload !== undefined && { response: result.response_payload }),
+    stages: result.stages,
+    metrics: result.metrics,
   };
 
   return (
