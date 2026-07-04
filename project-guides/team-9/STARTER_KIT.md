@@ -1,8 +1,8 @@
 # 🚀 Starter Kit — Team 9
 
 **Team:** Team 9 | **Lead:** Saurabh Kumar | **Members:** Manju Yadav
-**Phase:** E + F | **Sprint:** E-4 ✅, E-5 ✅, E-6 ✅, E-9 ✅, E-10 ✅, E-11 ✅, F-7 ✅ DONE — E-12..E-14 PENDING; F-14..F-21 PENDING
-**Updated:** 03-Jul-2026 (IST) | **Prepared By:** Mahesh Kumar
+**Phase:** E + F | **Sprint:** E-4 ✅, E-5 ✅, E-6 ✅, E-9 ✅, E-10 ✅, E-11 ✅, E-12 ✅, F-7 ✅ DONE — E-13..E-14 PENDING; F-14..F-21 PENDING
+**Updated:** 04-Jul-2026 (IST) | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -45,14 +45,14 @@ Phase A  ✅ Complete
 Phase B  ✅ Complete
 Phase C  ✅ Complete
 Phase D  ✅ Complete (D-21 ✅, D-22 ✅ — frontend docstring fixes, api-client trace-id)
-Phase E  ⚠️ 14/17 — E-12..E-14 still PENDING
+Phase E  ⚠️ 15/17 — E-13..E-14 still PENDING
   E-4   ✅ DONE — Next.js Dashboard shell merged PR #7 (23-Jun-2026)
   E-5   ✅ DONE — Configurator Wizard (6-step UI) merged PR #8 (23-Jun-2026)
   E-6   ✅ DONE — Real-time agent progress charts — merged PR #15, 26-Jun-2026
   E-9   ✅ DONE — Authentication UI (Login / Signup / Forgot Password)
   E-10  ✅ DONE — Retrieval Explorer page — merged PR #32 (02-Jul-2026)
   E-11  ✅ DONE — Evaluation Dashboard — merged PR #34 (02-Jul-2026)
-  E-12  🔴 PENDING — no app/deploy/page.tsx, no components/deployment/ exist
+  E-12  ✅ DONE — Deployment Center — merged PR #37 (04-Jul-2026); BlueGreenBar, DeployActionButtons, DeploymentHistory, RollbackConfirmDialog
   E-13  🔴 PENDING — app/audit-log/page.tsx is a 14-line stub ("TODO: wire up"); wrong route, should be /audit
   E-14  🔴 PENDING — no app/settings/* page files, no components/settings/ exist
 Phase F  Sprint 6 (F-14..F-21, Team 9 frontend workspaces) — all 8 PENDING, not started
@@ -68,7 +68,7 @@ Phase F  Sprint 6 (F-14..F-21, Team 9 frontend workspaces) — all 8 PENDING, no
 ### Current Status
 
 ```
-4 of 9 frontend page tasks still need implementation:
+3 of 9 frontend page tasks still need implementation:
 
 Phase D:
   D-25  ✅ DONE — Next.js dashboard skeleton
@@ -82,7 +82,7 @@ Phase E:
   E-9   ✅ DONE — Authentication UI (Login / Signup / Forgot Password)
   E-10  ✅ DONE — Retrieval Explorer (PR #32, 02-Jul-2026)
   E-11  ✅ DONE — Evaluation page UI — merged PR #34 (02-Jul-2026)
-  E-12  🔴 PENDING — Deployment page UI — build app/deploy/page.tsx
+  E-12  ✅ DONE — Deployment Center — merged PR #37 (04-Jul-2026)
   E-13  🔴 PENDING — Audit Logs UI — replace app/audit-log stub with app/audit/page.tsx
   E-14  🔴 PENDING — Settings UI — build app/settings/* page files
 
@@ -90,7 +90,7 @@ Phase F:
   Sprint 6 (F-14..F-21) — all 8 PENDING, not started
   F-10  ⏸ BACKLOG — VS Code Extension
 
-Next sprint work for Team 9: finish E-12..E-14, then start Sprint 6.
+Next sprint work for Team 9: finish E-13..E-14, then start Sprint 6.
 ```
 
 ### Read These Files First

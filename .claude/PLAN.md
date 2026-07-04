@@ -1,6 +1,6 @@
 # PLAN.md — AutoRAG Architect
 
-**Version**: v3.4 | **Status**: SOT Aligned | **Updated**: 03-Jul-2026 (IST)
+**Version**: v3.5 | **Status**: SOT Aligned | **Updated**: 04-Jul-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 
 > Canonical execution roadmap aligned with [`AutoRAG_PRD_v3_0.md`](../project_docs/3_PRD/AutoRAG_PRD_v3_0.md) and [CLAUDE.md](CLAUDE.md).
@@ -40,7 +40,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | Team 5  | Vishal Prasad           | Document ingestion pipeline, Builder agent                                                    |
 | Team 6  | Sohail Sheikh           | Supabase Vector table isolation, hybrid retrieval                                                 |
 | Team 7  | Santosh Kumar Biswal    | Custom PII Detection & Masking, document parsing (Unstructured/Docling)                           |
-| Team 8  | Gopinadh Bapatla        | LateChunker (D-11 ✅ merged 02-Jul-2026), Cohere Rerank v3 + BGE fallback (D-14 pending)      |
+| Team 8  | Gopinadh Bapatla        | LateChunker (D-11 ✅ merged 02-Jul-2026), Cohere Rerank v3 + BGE fallback (D-14 ✅ DONE)      |
 | Team 9  | Saurabh Kumar           | Next.js 15 Dashboard & Configurator UI, real-time agent maps, latency charts                  |
 | Team 10 | Mahesh Kumar · Bhavesh Patel ·  | Platform coordination, deployment quality gates, immutable audit log, scrum tracking          |
 
@@ -54,7 +54,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | **Phase B** | LangGraph Orchestration & Config         | ✅ Complete      |
 | **Phase C** | Platform Setup & Team Readiness          | ✅ Complete       |
 | **Phase D** | Core Implementation — 9-Agent Loop       | ✅ Complete (29/29 done, 100%) |
-| **Phase E** | Integration & Testing                    | 🔵 IN PROGRESS — 14/17 (E-12, E-13, E-14 ⏸ PENDING) |
+| **Phase E** | Integration & Testing                    | 🔵 IN PROGRESS — 15/17 (E-13, E-14 ⏸ PENDING) |
 | **Phase F** | Production Readiness & Launch            | 🔵 ACTIVE — Sprint 5: 12/13 (F-10 BACKLOG, F-12 ✅ DONE); Sprint 6: 8 new tasks (F-14–F-21) — 7 PENDING, F-21 BLOCKED awaiting Handbook Ch 27; Overall: 14/21 done |
 
 ```
