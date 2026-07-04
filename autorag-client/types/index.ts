@@ -369,3 +369,91 @@ export interface AuditLogListResponse {
   offset: number;
   count: number;
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Documents Management (F-17) — Chapter 31 specifications
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Document processing status from Chapter 31.12. */
+export type DocumentStatus =
+  | "uploaded"
+  | "validating"
+  | "chunking"
+  | "embedding"
+  | "indexed"
+  | "failed"
+  | "archived";
+
+/** Supported file MIME types from Chapter 31.7. */
+export type FileType =
+  | "application/pdf"
+  | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  | "text/plain"
+  | "text/markdown"
+  | "text/html"
+  | "text/csv";
+
+/** Document schema from API_SPEC.md § Document. */
+export interface Document {
+  id: string;
+  project_id: string;
+  file_name: string;
+  version: number;
+  storage_bucket: string;
+  storage_path: string;
+  mime_type: string;
+  file_size: number;
+  uploaded_by: string;
+  uploaded_at: string;
+  status: DocumentStatus;
+  created_at: string;
+}
+
+/** GET /api/v1/documents/{id} detail response. */
+export interface DocumentDetail extends Document {
+  chunk_count: number;
+  indexed_chunks: number;
+  failed_chunks: number;
+  embedding_status: "pending" | "processing" | "complete" | "failed";
+  tags?: string[];
+  categories?: string[];
+  metadata: Record<string, unknown>;
+}
+
+/** GET /api/v1/documents list response (API_SPEC.md § GET /documents). */
+export interface DocumentsListResponse {
+  documents: Document[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+/** Upload progress tracking (client-side state). */
+export interface UploadProgress {
+  file_name: string;
+  file_size: number;
+  progress: number;
+  status: "pending" | "uploading" | "processing" | "complete" | "failed";
+  document_id?: string;
+  error?: string;
+}
+
+/** Processing pipeline stage (Chapter 31.12). */
+export interface ProcessingStage {
+  stage: "uploaded" | "validating" | "chunking" | "embedding" | "indexed";
+  status: "pending" | "active" | "complete" | "failed";
+  started_at?: string;
+  completed_at?: string;
+  error?: string;
+}
+
+/** Document filters (Chapter 31.13). */
+export interface DocumentFilters {
+  search?: string;
+  status?: DocumentStatus;
+  mime_type?: FileType;
+  uploaded_after?: string;
+  uploaded_before?: string;
+  min_size?: number;
+  max_size?: number;
+}
