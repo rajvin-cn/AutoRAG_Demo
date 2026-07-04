@@ -1,0 +1,63 @@
+"use client";
+
+import { useState } from "react";
+import { RefreshCw } from "lucide-react";
+
+import { useAuditLog } from "@/hooks/use-audit-log";
+import { FilterBar } from "@/components/audit/FilterBar";
+import { LogsTable } from "@/components/audit/LogsTable";
+import { Pagination } from "@/components/audit/Pagination";
+import { ExportCSVButton } from "@/components/audit/ExportCSVButton";
+import type { AuditEventType } from "@/types";
+
+/**
+ * Client-side Audit Logs explorer (E-13; Chapter 25): Event Type + Run ID
+ * filters, paginated table (25 rows/page), and CSV export of the loaded page.
+ * Scoped to what `GET /api/v1/audit-log` actually supports — see the
+ * AuditLogListParams/AuditLogListResponse comment in types/index.ts for the
+ * gap between this and the full Chapter 25 spec (severity, timeline, KPIs).
+ */
+export function AuditLogsTable() {
+  const [eventType, setEventType] = useState<AuditEventType | undefined>(undefined);
+  const [runId, setRunId] = useState<string | undefined>(undefined);
+  const [page, setPage] = useState(0);
+
+  const { items, count, pageSize, isLoading, error, refetch } = useAuditLog({ eventType, runId, page });
+
+  const handleApply = (filters: { eventType: AuditEventType | undefined; runId: string | undefined }) => {
+    setEventType(filters.eventType);
+    setRunId(filters.runId);
+    setPage(0);
+  };
+
+  return (
+    <div className="space-y-6">
+      <header className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-50">Audit Logs</h1>
+          <p className="mt-1 text-sm text-slate-400">
+            Immutable, INSERT-ONLY event history for pipeline lifecycle, deployment, and safety actions.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={refetch}
+          className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-2 text-sm font-medium text-slate-300 hover:bg-bg-card-hover"
+        >
+          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+          Refresh
+        </button>
+      </header>
+
+      <FilterBar eventType={eventType} runId={runId} onApply={handleApply} />
+
+      <div className="flex justify-end">
+        <ExportCSVButton items={items} />
+      </div>
+
+      <LogsTable items={items} isLoading={isLoading} error={error} onRetry={refetch} />
+
+      <Pagination page={page} pageSize={pageSize} count={count} onPageChange={setPage} />
+    </div>
+  );
+}

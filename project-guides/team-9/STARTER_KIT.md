@@ -624,19 +624,24 @@ Build the Audit Logs page — a filterable, paginated table of all audit events 
 ```
 app/audit/page.tsx
   └── AuditLogsTable
-        ├── FilterBar      (User, Event, Severity, Date range, Pipeline)
-        ├── LogsTable      (Timestamp, User, Pipeline, Event, Status, Trace ID)
+        ├── FilterBar      (Event Type, Run ID)
+        ├── LogsTable      (Timestamp, Event Type, Run ID, Trace ID, expandable payload)
         ├── Pagination
         └── ExportCSVButton
 ```
+
+> Implemented 04-Jul-2026: the real `audit_log` table (models/audit_log.py) has no
+> user/severity/pipeline/status columns, so those filters/columns from the original
+> spec above were dropped in favor of Event Type + Run ID (the only server-supported
+> filters) plus an expandable row showing the raw `payload` JSON.
 
 ### Acceptance Criteria
 
 ```
 ✓ Audit logs page at /audit
-✓ Table fetches GET /api/v1/audit-logs with filter params
+✓ Table fetches GET /api/v1/audit-log (singular — real route, not /audit-logs) with filter params
 ✓ Trace ID is monospace (JetBrains Mono) and copyable
-✓ CSV export downloads filtered results
+✓ CSV export downloads the currently loaded page's results (no backend /audit/export endpoint exists)
 ✓ Pagination: 25 rows per page
 ✓ TypeScript: no `any` types
 ✓ Dark mode supported

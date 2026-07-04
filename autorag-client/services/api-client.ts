@@ -11,7 +11,8 @@ import type {
   APIResponse,
   ApproveResponse,
   ApprovalDecision,
-  AuditEvent,
+  AuditLogListParams,
+  AuditLogListResponse,
   ChunkStrategy,
   ConfiguratorStepRequest,
   ConfiguratorStepResponse,
@@ -33,6 +34,14 @@ import type {
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
+/**
+ * Stopgap tenant ID until real multi-tenant auth lands (no auth context or JWT
+ * claim currently carries organization_id anywhere in this app). Every route
+ * that depends on `get_organization_id` (app/core/dependencies.py) 422s without
+ * this header — that includes E-12's deploy endpoints, not just audit-log.
+ */
+const DEFAULT_ORG_ID = process.env.NEXT_PUBLIC_DEFAULT_ORG_ID ?? "";
+
 /** Performs an enveloped request and returns the unwrapped `data` payload. */
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
@@ -40,6 +49,7 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
     headers: {
       "Content-Type": "application/json",
       "X-Trace-ID": crypto.randomUUID(),
+      "X-Organization-ID": DEFAULT_ORG_ID,
       ...init?.headers,
     },
   });
@@ -167,13 +177,15 @@ export const apiClient = {
     return apiFetch(`/api/v1/deploy/status?${params.toString()}`);
   },
 
-  // ── Audit log (E-13 owns the page; API_SPEC params: event_type, days, limit) ──
-  listAuditLog: (days?: number, limit?: number): Promise<AuditEvent[]> => {
-    const params = new URLSearchParams();
-    if (days !== undefined) params.set("days", String(days));
-    if (limit !== undefined) params.set("limit", String(limit));
-    const qs = params.toString() ? `?${params.toString()}` : "";
-    return apiFetch(`/api/v1/audit-log${qs}`);
+  // ── Audit log (E-13; Chapter 25) ──────────────────────────────────────────────
+  /** GET /audit-log?event_type=&run_id=&limit=&offset= (route: app/routes/audit_log.py). */
+  listAuditLog: (params: AuditLogListParams = {}): Promise<AuditLogListResponse> => {
+    const qs = new URLSearchParams();
+    if (params.event_type) qs.set("event_type", params.event_type);
+    if (params.run_id) qs.set("run_id", params.run_id);
+    qs.set("limit", String(params.limit ?? 25));
+    qs.set("offset", String(params.offset ?? 0));
+    return apiFetch(`/api/v1/audit-log?${qs.toString()}`);
   },
 
   // ── Jobs ──────────────────────────────────────────────────────────────────────
