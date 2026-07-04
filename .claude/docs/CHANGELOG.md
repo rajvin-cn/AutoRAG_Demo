@@ -5,6 +5,20 @@
 
 ---
 
+## [04-Jul-2026] -- E-14 Settings & Administration Center merged (Saurabh Kumar)
+
+PR merged to `development` by Mahesheuron. Full `/settings/*` implementation — Chapter 26 of Frontend Engineering Handbook. **Phase E 17/17 COMPLETE.**
+
+| Area | Changes |
+|---|---|
+| Routes | `app/settings/page.tsx` (redirect /settings→/settings/profile); `app/settings/layout.tsx` (AppShell + SettingsSidebar); `app/settings/[tab]/page.tsx` (dynamic router: profile\|organization\|notifications\|api-keys\|members\|theme) |
+| Components | `SettingsSidebar.tsx` (6-tab left rail, orange active highlight); `SettingsCard.tsx` (shared section card); `ProfilePanel.tsx` (name/email/timezone/password, Ch 26.7); `OrganizationPanel.tsx` (org details + AI provider stack, Ch 26.8); `NotificationsPanel.tsx` (channel select + 6 event toggles, Ch 26.16); `ApiKeysPanel.tsx` (masked key table, reveal/rotate/delete, Ch 26.14); `MembersPanel.tsx` (member table + invite flow, Ch 26.9); `ThemePanel.tsx` (light/dark/system + compact/reduced-motion, Ch 26.14) |
+| Nav | `nav.ts` already wired (`/settings/profile`) — no changes needed |
+
+**Phase E progress:** 16/17 → 17/17 (94% → 100%) ✅ COMPLETE. Overall: 82/92 → 83/92 (89% → 90%).
+
+---
+
 ## [04-Jul-2026] -- F-17 Documents Management UI merged (PR #38, Mrityunjay)
 
 PR #38 merged to `development` by Mahesheuron. Full `/documents` page: Phase 1 of Chapter 31 specification. Merge conflicts with E-13 resolved during rebase.
