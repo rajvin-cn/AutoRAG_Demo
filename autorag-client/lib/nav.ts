@@ -11,6 +11,7 @@ import {
   Rocket,
   ScrollText,
   Settings,
+  Files,
   type LucideIcon,
 } from "lucide-react";
 
@@ -25,7 +26,8 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, match: "/dashboard" },
   { label: "Configurator", href: "/configurator", icon: Wand2, match: "/configurator" },
-  { label: "Retrieval", href: "/retrieve", icon: Search, match: "/retrieve" },      // E-10 placeholder
+  { label: "Documents", href: "/documents", icon: Files, match: "/documents" },           // F-17
+  { label: "Retrieval", href: "/retrieve", icon: Search, match: "/retrieve" },            // E-10
   { label: "Evaluation", href: "/evaluate", icon: Gauge, match: "/evaluate" },
   { label: "Deployment", href: "/deploy", icon: Rocket, match: "/deploy" },         // E-12
   { label: "Audit Logs", href: "/audit", icon: ScrollText, match: "/audit" },       // E-13

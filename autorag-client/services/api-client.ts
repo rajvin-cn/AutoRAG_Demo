@@ -20,6 +20,10 @@ import type {
   DeployRequest,
   DeploymentHistoryResponse,
   DeploymentStatusResponse,
+  Document,
+  DocumentDetail,
+  DocumentFilters,
+  DocumentsListResponse,
   HealthResponse,
   IngestResponse,
   JobStatusResponse,
@@ -197,6 +201,45 @@ export const apiClient = {
     const params = new URLSearchParams({ query, pipeline_id: pipelineId });
     return apiFetch(`/api/v1/retrieve?${params.toString()}`);
   },
+
+  // ── Documents Management (F-17; Chapter 31) ───────────────────────────────────
+  /** GET /documents — list documents with optional filters (API_SPEC § GET /documents). */
+  listDocuments: async (filters?: DocumentFilters): Promise<Document[]> => {
+    const params = new URLSearchParams();
+    if (filters?.search) params.set("search", filters.search);
+    if (filters?.status) params.set("status", filters.status);
+    if (filters?.mime_type) params.set("mime_type", filters.mime_type);
+    if (filters?.uploaded_after) params.set("uploaded_after", filters.uploaded_after);
+    if (filters?.uploaded_before) params.set("uploaded_before", filters.uploaded_before);
+    const qs = params.toString() ? `?${params.toString()}` : "";
+    const data = await apiFetch<DocumentsListResponse>(`/api/v1/documents${qs}`);
+    return data.documents;
+  },
+
+  /** GET /documents/{id} — get document detail with chunk counts. */
+  getDocument: (documentId: string): Promise<DocumentDetail> =>
+    apiFetch(`/api/v1/documents/${documentId}`),
+
+  /** POST /documents/reprocess — trigger re-chunking and re-embedding. */
+  reprocessDocument: (documentId: string): Promise<{ job_id: string }> =>
+    apiFetch("/api/v1/documents/reprocess", {
+      method: "POST",
+      body: JSON.stringify({ document_id: documentId }),
+    }),
+
+  /** DELETE /documents/{id} — archive or delete document. */
+  deleteDocument: (documentId: string): Promise<void> =>
+    apiFetch(`/api/v1/documents/${documentId}`, { method: "DELETE" }),
+
+  /** PUT /documents/{id} — update document metadata (tags, categories). */
+  updateDocument: (
+    documentId: string,
+    updates: { tags?: string[]; categories?: string[] },
+  ): Promise<DocumentDetail> =>
+    apiFetch(`/api/v1/documents/${documentId}`, {
+      method: "PUT",
+      body: JSON.stringify(updates),
+    }),
 
   // ── Health (NON-enveloped; used for the Header connectivity dot) ──────────────
   checkHealth: async (): Promise<HealthResponse> => {
