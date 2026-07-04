@@ -5,6 +5,19 @@
 
 ---
 
+## [04-Jul-2026] -- E-13 Audit Logs UI merged (PR #39, Saurabh Kumar)
+
+PR #39 merged to `development` by Mahesheuron. Full `/audit` page: correct route replaces deleted 14-line stub at `/audit-log`.
+
+| Area | Changes |
+|---|---|
+| Frontend | `app/audit/page.tsx` (new correct route); `app/audit-log/page.tsx` DELETED (wrong stub); 5 components: `AuditLogsTable`, `ExportCSVButton`, `FilterBar`, `LogsTable`, `Pagination`; `use-audit-log` hook; `LogsTable.test.tsx` Vitest test; `nav.ts` `/audit-log` href corrected to `/audit`; `api-client.ts` `listAuditLog` upgraded to `AuditLogListParams` + `DEFAULT_ORG_ID` + `X-Organization-ID` header; `types/index.ts` `AuditEvent` expanded + `APPROVED_AUDIT_EVENT_TYPES` const + `AuditLogListParams`/`AuditLogListResponse` types added |
+| Quality | TypeScript clean, ESLint clean, Vitest green |
+
+**Phase E progress:** 15/17 → 16/17 (88% → 94%). Remaining: E-14 (Settings UI).
+
+---
+
 ## [04-Jul-2026] -- E-12 Deployment Center UI merged (PR #37, Saurabh Kumar)
 
 1 commit, `79b33ec`, PR #37 merged to `development` by Mahesheuron. Full vertical slice: frontend Deployment Center page + backend deploy/rollback consolidation.

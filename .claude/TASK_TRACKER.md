@@ -1,6 +1,6 @@
 # AutoRAG TASK_TRACKER.md -- Unified Execution Board
 
-**Version**: v1.7 | **Status**: Phase D 29/29 ✅ | Phase E 15/17 (E-13..E-14 pending) | Phase F 14/21 | **Updated**: 04-Jul-2026 (IST) — E-12 ✅ DONE: PR #37 merged by Mahesheuron (Saurabh Kumar); /deploy page, DeploymentCenter, BlueGreenBar, RollbackConfirmDialog, deploy/rollback backend consolidation, double-prefix bug fix in deploy.py, rollback.py deleted, 87 Vitest tests green
+**Version**: v1.8 | **Status**: Phase D 29/29 ✅ | Phase E 16/17 (E-14 pending) | Phase F 14/21 | **Updated**: 04-Jul-2026 (IST) — E-13 ✅ DONE: PR #39 merged by Mahesheuron (Saurabh Kumar); /audit page + AuditLogsTable, ExportCSVButton, FilterBar, LogsTable, Pagination components + use-audit-log hook + Vitest test; nav.ts /audit-log → /audit corrected
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Authority**: Single source of truth for all task tracking (consolidated from TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md)
 
@@ -263,7 +263,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | E-10 | Retrieval page UI `/retrieve` (query → rewrite → chunks display + scores) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-10-retrieval-ui | -- | E-4, D-13 |
 | E-11 | Evaluation page UI `/evaluation` (Unified Score gauge, RAGAS metrics, hallucination score) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE — PR #34 merged 02-Jul-2026; 5 components + page (692 lines) | feature/E-11-evaluation-ui | -- | E-4, D-15, D-16 |
 | E-12 | Deployment page UI `/deploy` (Blue/Green traffic split, Promote/Rollback buttons) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE — PR #37 merged 04-Jul-2026; /deploy page + DeploymentCenter, BlueGreenBar, DeployActionButtons, DeploymentHistory, RollbackConfirmDialog; backend: rollback.py deleted, deploy.py double-prefix fixed, deployment_service.py + deployment_repository.py expanded; 87 Vitest green | feature/E-12-deployment-ui | -- | E-4, D-18 |
-| E-13 | Audit Logs UI `/audit` (table + filters + CSV export + pagination) | Team 9 | Saurabh Kumar | Sprint 4 | ⏸ PENDING — stub at app/audit-log/page.tsx (14 lines, "TODO: wire up", wrong route) (verified 30-Jun-2026) | feature/E-13-audit-logs-ui | -- | E-4, D-4 |
+| E-13 | Audit Logs UI `/audit` (table + filters + CSV export + pagination) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE — PR #39 merged 04-Jul-2026; app/audit/page.tsx + AuditLogsTable, ExportCSVButton, FilterBar, LogsTable, Pagination components + use-audit-log hook + Vitest test; nav.ts /audit-log → /audit corrected; wrong stub app/audit-log/page.tsx deleted | feature/E-13-audit-logs-ui | -- | E-4, D-4 |
 | E-14 | Settings UI `/settings/*` (Profile, Org, Theme, Notifications, API Keys, Members) | Team 9 | Saurabh Kumar | Sprint 4 | ⏸ PENDING — no page files (verified 30-Jun-2026) | feature/E-14-settings-ui | -- | E-4, D-1 |
 
 > **Backlog (post-launch):** Social Login (OAuth — Google/Microsoft/GitHub), Billing page, VS Code Extension (F-10)
