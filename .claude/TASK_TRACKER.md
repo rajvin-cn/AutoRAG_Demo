@@ -1,6 +1,6 @@
 # AutoRAG TASK_TRACKER.md -- Unified Execution Board
 
-**Version**: v1.6 | **Status**: Phase D 29/29 ✅ | Phase E 14/17 (E-12..E-14 pending) | Phase F 14/21 | **Updated**: 03-Jul-2026 (IST) — F-12 ✅ DONE: alembic upgrade 0006 applied on Supabase dev (all 6 migrations at head, agent_metrics table verified)
+**Version**: v1.7 | **Status**: Phase D 29/29 ✅ | Phase E 15/17 (E-13..E-14 pending) | Phase F 14/21 | **Updated**: 04-Jul-2026 (IST) — E-12 ✅ DONE: PR #37 merged by Mahesheuron (Saurabh Kumar); /deploy page, DeploymentCenter, BlueGreenBar, RollbackConfirmDialog, deploy/rollback backend consolidation, double-prefix bug fix in deploy.py, rollback.py deleted, 87 Vitest tests green
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Authority**: Single source of truth for all task tracking (consolidated from TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md)
 
@@ -84,8 +84,8 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **B** | Foundation & Governance | DONE | 100% | -- |
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
 | **D** | Core Implementation | DONE | 100% (29/29 done) | All D tasks ✅ DONE |
-| **E** | Integration & Testing | IN PROGRESS | 82% (14/17 done) | E-12, E-13, E-14 ⏸ PENDING |
-| **F** | Production Readiness & Launch | IN PROGRESS | 67% (14/21 done) | F-10 BACKLOG; F-12 ✅ DONE (Supabase dev); F-14..F-21 PENDING; E-12..E-14 PENDING (Team 9) |
+| **E** | Integration & Testing | IN PROGRESS | 88% (15/17 done) | E-13, E-14 ⏸ PENDING |
+| **F** | Production Readiness & Launch | IN PROGRESS | 67% (14/21 done) | F-10 BACKLOG; F-12 ✅ DONE (Supabase dev); F-14..F-21 PENDING; E-13..E-14 PENDING (Team 9) |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
 
@@ -262,7 +262,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | E-9 | Authentication UI (Login, Signup, Forgot Password — email/password only) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-9-auth-ui | project-guides/team-9/STARTER_KIT.md | D-1 |
 | E-10 | Retrieval page UI `/retrieve` (query → rewrite → chunks display + scores) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE | feature/E-10-retrieval-ui | -- | E-4, D-13 |
 | E-11 | Evaluation page UI `/evaluation` (Unified Score gauge, RAGAS metrics, hallucination score) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE — PR #34 merged 02-Jul-2026; 5 components + page (692 lines) | feature/E-11-evaluation-ui | -- | E-4, D-15, D-16 |
-| E-12 | Deployment page UI `/deploy` (Blue/Green traffic split, Promote/Rollback buttons) | Team 9 | Saurabh Kumar | Sprint 4 | ⏸ PENDING — no page file (verified 30-Jun-2026) | feature/E-12-deployment-ui | -- | E-4, D-18 |
+| E-12 | Deployment page UI `/deploy` (Blue/Green traffic split, Promote/Rollback buttons) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE — PR #37 merged 04-Jul-2026; /deploy page + DeploymentCenter, BlueGreenBar, DeployActionButtons, DeploymentHistory, RollbackConfirmDialog; backend: rollback.py deleted, deploy.py double-prefix fixed, deployment_service.py + deployment_repository.py expanded; 87 Vitest green | feature/E-12-deployment-ui | -- | E-4, D-18 |
 | E-13 | Audit Logs UI `/audit` (table + filters + CSV export + pagination) | Team 9 | Saurabh Kumar | Sprint 4 | ⏸ PENDING — stub at app/audit-log/page.tsx (14 lines, "TODO: wire up", wrong route) (verified 30-Jun-2026) | feature/E-13-audit-logs-ui | -- | E-4, D-4 |
 | E-14 | Settings UI `/settings/*` (Profile, Org, Theme, Notifications, API Keys, Members) | Team 9 | Saurabh Kumar | Sprint 4 | ⏸ PENDING — no page files (verified 30-Jun-2026) | feature/E-14-settings-ui | -- | E-4, D-1 |
 
@@ -363,4 +363,4 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ---
 
-**Last Updated**: 03-Jul-2026 (IST) | **Next Review**: Deep audit 03-Jul-2026. Phase D 29/29 (100%); Phase E 14/17 (82%) — E-12..E-14 PENDING; Phase F Sprint 5: 12/13 (F-10 backlog, F-12 ✅ DONE — 03-Jul-2026); Phase F Sprint 6: 8 tasks (F-14..F-21) — 7 PENDING, F-21 BLOCKED awaiting Handbook Ch 27
+**Last Updated**: 04-Jul-2026 (IST) | Phase D 29/29 (100%); Phase E 15/17 (88%) — E-12 ✅ DONE (PR #37, Saurabh Kumar), E-13..E-14 PENDING; Phase F Sprint 5: 12/13 (F-10 backlog, F-12 ✅ DONE — 03-Jul-2026); Phase F Sprint 6: 8 tasks (F-14..F-21) — 7 PENDING, F-21 BLOCKED awaiting Handbook Ch 27

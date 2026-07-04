@@ -5,6 +5,20 @@
 
 ---
 
+## [04-Jul-2026] -- E-12 Deployment Center UI merged (PR #37, Saurabh Kumar)
+
+1 commit, `79b33ec`, PR #37 merged to `development` by Mahesheuron. Full vertical slice: frontend Deployment Center page + backend deploy/rollback consolidation.
+
+| Area | Changes |
+|---|---|
+| Frontend | `app/deploy/page.tsx` wired to `DeploymentCenter`; 5 new components: `BlueGreenBar`, `DeployActionButtons`, `DeploymentCenter`, `DeploymentHistory`, `RollbackConfirmDialog`; `use-deployment` hook with deploy/rollback/promote/status/history calls; new types (`Deployment`, `DeploymentStatus`, `DeployRequest`, `RollbackRequest`, `PromoteRequest`, `DeploymentHistoryResponse`); `api-client.ts` extended with all `/api/v1/deploy/*` endpoints; `/deploy` link added to `nav.ts`; retrieval component type/lint fixes |
+| Backend | `deploy.py`: double-prefix bug fixed (removed `APIRouter(prefix='/api/v1/deploy')` self-prefix); rollback/promote/status/history endpoints merged in; `rollback.py` deleted (was a duplicate standalone router); `deployment_service.py` expanded with 4 new service methods; `deployment_repository.py` expanded with matching queries |
+| Quality | ESLint clean, `tsc --noEmit` clean, ruff clean, mypy clean, 87 Vitest tests green |
+
+**Phase E progress:** 14/17 → 15/17 (82% → 88%). Remaining: E-13 (Audit Logs), E-14 (Settings).
+
+---
+
 ## [03-Jul-2026] -- guardrail_blocked added as 13th audit_log event type (migration 0007)
 
 1 commit, `1ec750a`. Phase 3 of the LiteLLM tutorial session: the prompt injection guard added in `578aaf1` wrote only a structured warning log on `GuardrailViolation`. This commit wires a second, durable audit_log INSERT so every guardrail block is permanently traceable in the database.
