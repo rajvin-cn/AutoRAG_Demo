@@ -5,6 +5,19 @@
 
 ---
 
+## [04-Jul-2026] -- F-17 Documents Management UI merged (PR #38, Mrityunjay)
+
+PR #38 merged to `development` by Mahesheuron. Full `/documents` page: Phase 1 of Chapter 31 specification. Merge conflicts with E-13 resolved during rebase.
+
+| Area | Changes |
+|---|---|
+| Frontend | `app/documents/page.tsx`; 8 components: `DocumentsPageClient`, `DocumentsTable`, `MetadataDrawer`, `PreviewPanel`, `SearchFilters`, `SummaryCards`, `UploadPanel`; `lib/nav.ts` Documents nav item added (`Files` icon); `services/api-client.ts` 5 document methods (`listDocuments`, `getDocument`, `reprocessDocument`, `deleteDocument`, `updateDocument`); `types/index.ts` Document interfaces (`DocumentStatus`, `FileType`, `Document`, `DocumentDetail`, `DocumentsListResponse`, `UploadProgress`, `ProcessingStage`, `DocumentFilters`) |
+| Conflicts resolved | `nav.ts` `/audit-log`→`/audit` (E-13 fix preserved); `api-client.ts` E-13 audit methods + F-17 document methods merged; `types/index.ts` E-13 audit types + F-17 document types both kept |
+
+**Phase F progress:** 14/21 → 15/21 (67% → 71%). Overall: 81/92 → 82/92 (88% → 89%).
+
+---
+
 ## [04-Jul-2026] -- E-13 Audit Logs UI merged (PR #39, Saurabh Kumar)
 
 PR #39 merged to `development` by Mahesheuron. Full `/audit` page: correct route replaces deleted 14-line stub at `/audit-log`.

@@ -1,6 +1,6 @@
 # AutoRAG TASK_TRACKER.md -- Unified Execution Board
 
-**Version**: v1.8 | **Status**: Phase D 29/29 ✅ | Phase E 16/17 (E-14 pending) | Phase F 14/21 | **Updated**: 04-Jul-2026 (IST) — E-13 ✅ DONE: PR #39 merged by Mahesheuron (Saurabh Kumar); /audit page + AuditLogsTable, ExportCSVButton, FilterBar, LogsTable, Pagination components + use-audit-log hook + Vitest test; nav.ts /audit-log → /audit corrected
+**Version**: v1.9 | **Status**: Phase D 29/29 ✅ | Phase E 16/17 (E-14 pending) | Phase F 15/21 | **Updated**: 04-Jul-2026 (IST) — F-17 ✅ DONE: PR #38 merged by Mahesheuron (Mrityunjay); /documents page + 8 components (DocumentsTable, MetadataDrawer, PreviewPanel, SearchFilters, SummaryCards, UploadPanel, DocumentsPageClient) + Document types + 5 api-client methods; merge conflicts with E-13 resolved
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Authority**: Single source of truth for all task tracking (consolidated from TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md)
 
@@ -85,7 +85,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
 | **D** | Core Implementation | DONE | 100% (29/29 done) | All D tasks ✅ DONE |
 | **E** | Integration & Testing | IN PROGRESS | 88% (15/17 done) | E-13, E-14 ⏸ PENDING |
-| **F** | Production Readiness & Launch | IN PROGRESS | 67% (14/21 done) | F-10 BACKLOG; F-12 ✅ DONE (Supabase dev); F-14..F-21 PENDING; E-13..E-14 PENDING (Team 9) |
+| **F** | Production Readiness & Launch | IN PROGRESS | 71% (15/21 done) | F-10 BACKLOG; F-12 ✅ DONE (Supabase dev); F-17 ✅ DONE (PR #38); F-14..F-16, F-18..F-21 PENDING |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
 
@@ -299,7 +299,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | F-14 | Diagnoser Workspace UI `/diagnose` — failure classification (F-01..F-05), root cause analysis, recommended fix panel, correlation heatmap (Ch 28) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-14-diagnoser-ui | project-guides/team-9/STARTER_KIT.md | E-1, E-11, F-7 |
 | F-15 | Improver Workspace UI `/improve` — pipeline variant cards, predicted score delta, side-by-side config compare, approve/reject variant (Ch 29) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-15-improver-ui | project-guides/team-9/STARTER_KIT.md | E-2, E-11, F-14 |
 | F-16 | Experiments UI `/experiments` — MLflow-backed experiment list, compare runs table, score/latency/cost per run, promote winning experiment (Ch 30) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-16-experiments-ui | project-guides/team-9/STARTER_KIT.md | E-3, E-11, F-16 |
-| F-17 | Documents Management UI `/documents` — upload (drag-drop), list, reprocess, archive, per-doc ingestion status, metadata drawer (Ch 31) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-17-documents-ui | project-guides/team-9/STARTER_KIT.md | E-8, D-5, F-7 |
+| F-17 | Documents Management UI `/documents` — upload (drag-drop), list, reprocess, archive, per-doc ingestion status, metadata drawer (Ch 31) | Team 9 | Mrityunjay | Sprint 6 | ✅ DONE — PR #38 merged 04-Jul-2026; /documents page + DocumentsPageClient, DocumentsTable, MetadataDrawer, PreviewPanel, SearchFilters, SummaryCards, UploadPanel (8 components); Document/DocumentDetail/DocumentsListResponse/DocumentFilters types; 5 api-client methods; nav.ts Documents link added | feature/F-17-documents-ui | project-guides/team-9/STARTER_KIT.md | E-8, D-5, F-7 |
 | F-18 | Knowledge Base UI `/knowledge` — chunk browser, embedding inspector, semantic search test, collection health cards, vector index status (Ch 32) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-18-knowledge-base-ui | project-guides/team-9/STARTER_KIT.md | D-5, E-8, F-17 |
 | F-19 | System Health Dashboard UI `/health` — real-time infra health (FastAPI, Redis, Supabase, Gemini, Cohere, ECS), p95 latency, error rate, alert feed (Ch 33) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-19-health-dashboard-ui | project-guides/team-9/STARTER_KIT.md | F-3, F-9, F-11 |
 | F-20 | Pipeline Version History UI `/pipelines/[id]/history` — per-pipeline version timeline, config diff viewer, restore previous version, deployment history per version (Ch 34) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-20-pipeline-history-ui | project-guides/team-9/STARTER_KIT.md | D-2, E-4, E-12 |
@@ -363,4 +363,4 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ---
 
-**Last Updated**: 04-Jul-2026 (IST) | Phase D 29/29 (100%); Phase E 15/17 (88%) — E-12 ✅ DONE (PR #37, Saurabh Kumar), E-13..E-14 PENDING; Phase F Sprint 5: 12/13 (F-10 backlog, F-12 ✅ DONE — 03-Jul-2026); Phase F Sprint 6: 8 tasks (F-14..F-21) — 7 PENDING, F-21 BLOCKED awaiting Handbook Ch 27
+**Last Updated**: 04-Jul-2026 (IST) | Phase D 29/29 (100%); Phase E 16/17 (94%) — E-13 ✅ DONE (PR #39); E-14 PENDING; Phase F Sprint 5: 13/13 DONE; Phase F Sprint 6: 8 tasks (F-14..F-21) — F-17 ✅ DONE (PR #38), 7 PENDING

@@ -55,7 +55,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | **Phase C** | Platform Setup & Team Readiness          | ✅ Complete       |
 | **Phase D** | Core Implementation — 9-Agent Loop       | ✅ Complete (29/29 done, 100%) |
 | **Phase E** | Integration & Testing                    | 🔵 IN PROGRESS — 16/17 (E-14 ⏸ PENDING) |
-| **Phase F** | Production Readiness & Launch            | 🔵 ACTIVE — Sprint 5: 12/13 (F-10 BACKLOG, F-12 ✅ DONE); Sprint 6: 8 new tasks (F-14–F-21) — 7 PENDING, F-21 BLOCKED awaiting Handbook Ch 27; Overall: 14/21 done |
+| **Phase F** | Production Readiness & Launch            | 🔵 ACTIVE — Sprint 5: 13/13 DONE; Sprint 6: 8 new tasks (F-14–F-21) — F-17 ✅ DONE (PR #38), 7 PENDING; Overall: 15/21 done |
 
 ```
 [Phase A] ──► [Phase B] ──► [Phase C] ──► [Phase D] ──► [Phase E] ──► [Phase F]
