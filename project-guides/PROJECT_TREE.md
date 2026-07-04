@@ -213,7 +213,7 @@ autorag-server/
 
 ## 4. Frontend (autorag-client)
 
-The Next.js 15 dashboard where users configure and monitor pipelines. All pages owned by **Team 9** (Lead: Saurabh Kumar). Sprint 4: E-4 ✅, E-5 ✅, E-6 ✅, E-9 ✅, E-10 ✅, E-11 ✅ — E-12, E-13, E-14 PENDING.
+The Next.js 15 dashboard where users configure and monitor pipelines. All pages owned by **Team 9** (Lead: Saurabh Kumar). Phase E: E-4 ✅, E-5 ✅, E-6 ✅, E-9 ✅, E-10 ✅, E-11 ✅, E-12 ✅, E-13 ✅, E-14 ✅ — Phase E 17/17 COMPLETE. Sprint 6 active: F-14..F-16, F-18..F-21 PENDING; F-17 ✅ DONE (PR #38).
 
 > **UI/UX Design System SOT**: [Frontend-Engineering-Handbook-v2.0.md](Frontend-Engineering-Handbook-v2.0.md)
 
@@ -249,10 +249,10 @@ autorag-client/
 |   |   `-- page.tsx                   <- next/navigation redirect (backward compat)
 |   |
 |   |-- deploy/                        <- Deployment control
-|   |   `-- page.tsx                   <- E-12 PENDING: Blue/Green bars + Promote/Rollback
+|   |   `-- page.tsx                   <- E-12 ✅ DONE (PR #37): Blue/Green bars + Promote/Rollback
 |   |
-|   |-- audit-log/                     <- Audit log viewer (E-13 PENDING -- 14-line TODO stub)
-|   |   `-- page.tsx                   <- Will be replaced by /audit route when E-13 lands
+|   |-- audit/                         <- Audit log viewer (E-13 ✅ DONE 04-Jul-2026)
+|   |   `-- page.tsx                   <- FilterBar, AuditLogsTable, CSV export
 |   |
 |   |-- experiments/                   <- MLflow experiments list (F-16)
 |   |   `-- page.tsx                   <- Experiment run comparison
@@ -260,14 +260,14 @@ autorag-client/
 |   |-- pipelines/                     <- Pipeline version history (F-20)
 |   |   `-- [id]/history/page.tsx      <- Per-pipeline version timeline + config diff
 |   |
-|   `-- settings/                      <- Settings section
+|   `-- settings/                      <- Settings section (E-14 ✅ DONE 04-Jul-2026)
 |       |-- layout.tsx                 <- Settings sidebar navigation
-|       |-- profile/page.tsx           <- E-14: name, email, avatar
-|       |-- organization/page.tsx      <- E-14: org name, slug, plan
-|       |-- theme/page.tsx             <- E-14: dark/light toggle (localStorage)
-|       |-- notifications/page.tsx     <- E-14: email + WhatsApp preferences
-|       |-- api-keys/page.tsx          <- E-14: masked keys, copy, revoke
-|       `-- members/page.tsx           <- E-14: team list, roles, invite
+|       |-- profile/page.tsx           <- E-14 ✅: name, email, avatar
+|       |-- organization/page.tsx      <- E-14 ✅: org name, slug, plan
+|       |-- theme/page.tsx             <- E-14 ✅: dark/light toggle (localStorage)
+|       |-- notifications/page.tsx     <- E-14 ✅: email + WhatsApp preferences
+|       |-- api-keys/page.tsx          <- E-14 ✅: masked keys, copy, revoke
+|       `-- members/page.tsx           <- E-14 ✅: team list, roles, invite
 |
 |-- components/                        <- Reusable React components (<200 lines each)
 |   |-- layout/                        <- Shared page structure

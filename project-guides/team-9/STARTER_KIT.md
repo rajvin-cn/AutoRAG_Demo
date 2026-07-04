@@ -1,7 +1,7 @@
 # 🚀 Starter Kit — Team 9
 
 **Team:** Team 9 | **Lead:** Saurabh Kumar | **Members:** Manju Yadav
-**Phase:** E + F | **Sprint:** E-4 ✅, E-5 ✅, E-6 ✅, E-9 ✅, E-10 ✅, E-11 ✅, E-12 ✅, F-7 ✅ DONE — E-13..E-14 PENDING; F-14..F-21 PENDING
+**Phase:** E + F | **Sprint:** E-4 ✅, E-5 ✅, E-6 ✅, E-9 ✅, E-10 ✅, E-11 ✅, E-12 ✅, E-13 ✅, E-14 ✅, F-7 ✅, F-17 ✅ DONE — Phase E 100% COMPLETE; Sprint 6: F-14, F-15, F-16, F-18, F-19, F-20, F-21 PENDING
 **Updated:** 04-Jul-2026 (IST) | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
@@ -45,7 +45,7 @@ Phase A  ✅ Complete
 Phase B  ✅ Complete
 Phase C  ✅ Complete
 Phase D  ✅ Complete (D-21 ✅, D-22 ✅ — frontend docstring fixes, api-client trace-id)
-Phase E  ⚠️ 15/17 — E-13..E-14 still PENDING
+Phase E  ✅ 17/17 COMPLETE
   E-4   ✅ DONE — Next.js Dashboard shell merged PR #7 (23-Jun-2026)
   E-5   ✅ DONE — Configurator Wizard (6-step UI) merged PR #8 (23-Jun-2026)
   E-6   ✅ DONE — Real-time agent progress charts — merged PR #15, 26-Jun-2026
@@ -53,9 +53,9 @@ Phase E  ⚠️ 15/17 — E-13..E-14 still PENDING
   E-10  ✅ DONE — Retrieval Explorer page — merged PR #32 (02-Jul-2026)
   E-11  ✅ DONE — Evaluation Dashboard — merged PR #34 (02-Jul-2026)
   E-12  ✅ DONE — Deployment Center — merged PR #37 (04-Jul-2026); BlueGreenBar, DeployActionButtons, DeploymentHistory, RollbackConfirmDialog
-  E-13  🔴 PENDING — app/audit-log/page.tsx is a 14-line stub ("TODO: wire up"); wrong route, should be /audit
-  E-14  🔴 PENDING — no app/settings/* page files, no components/settings/ exist
-Phase F  Sprint 6 (F-14..F-21, Team 9 frontend workspaces) — all 8 PENDING, not started
+  E-13  ✅ DONE — Audit Logs page at /audit — merged (04-Jul-2026)
+  E-14  ✅ DONE — Settings & Administration pages at /settings/* — merged (04-Jul-2026)
+Phase F  Sprint 6 (F-14..F-21, Team 9 frontend workspaces) — F-17 ✅ DONE (PR #38); 7 PENDING
   F-10  ⏸ BACKLOG — VS Code Extension (not F-9 — F-9 is the Observer agent, owned by Team 1)
 ```
 
@@ -68,7 +68,7 @@ Phase F  Sprint 6 (F-14..F-21, Team 9 frontend workspaces) — all 8 PENDING, no
 ### Current Status
 
 ```
-3 of 9 frontend page tasks still need implementation:
+Phase E COMPLETE — all 9 frontend page tasks DONE:
 
 Phase D:
   D-25  ✅ DONE — Next.js dashboard skeleton
@@ -83,14 +83,15 @@ Phase E:
   E-10  ✅ DONE — Retrieval Explorer (PR #32, 02-Jul-2026)
   E-11  ✅ DONE — Evaluation page UI — merged PR #34 (02-Jul-2026)
   E-12  ✅ DONE — Deployment Center — merged PR #37 (04-Jul-2026)
-  E-13  🔴 PENDING — Audit Logs UI — replace app/audit-log stub with app/audit/page.tsx
-  E-14  🔴 PENDING — Settings UI — build app/settings/* page files
+  E-13  ✅ DONE — Audit Logs page at /audit — merged (04-Jul-2026)
+  E-14  ✅ DONE — Settings & Administration at /settings/* — merged (04-Jul-2026)
 
-Phase F:
-  Sprint 6 (F-14..F-21) — all 8 PENDING, not started
+Phase F Sprint 6:
+  F-17  ✅ DONE — Documentation UI (PR #38, 04-Jul-2026)
+  F-14..F-16, F-18..F-21 — 7 PENDING (active Sprint 6)
   F-10  ⏸ BACKLOG — VS Code Extension
 
-Next sprint work for Team 9: finish E-13..E-14, then start Sprint 6.
+Next Sprint 6 work for Team 9: F-14 Diagnoser UI, F-15 Improver UI, F-16 Experiments UI, F-18 Knowledge Base UI, F-19 System Health UI, F-20 Pipeline History UI, F-21 Observer Dashboard UI.
 ```
 
 ### Read These Files First
@@ -107,10 +108,6 @@ autorag-client/.env.example
 
 ```
 autorag-client/
-NOTE (verified 30-Jun-2026): ⭐(E-10 ✅) through ⭐(E-14 ✅) markers below describe the
-TARGET structure only — these files do not exist in the codebase yet. Build them to
-clear the 🔴 PENDING status above.
-
 ├── app/
 │   ├── (auth)/
 │   │   ├── login/page.tsx          ⭐ (E-9 ✅ — built)
@@ -127,17 +124,17 @@ clear the 🔴 PENDING status above.
 │   ├── evaluation/
 │   │   └── page.tsx                ⭐ (E-11 ✅ DONE — PR #34)
 │   ├── deploy/
-│   │   └── page.tsx                ⭐ (E-12 🔴 PENDING — build this)
+│   │   └── page.tsx                ⭐ (E-12 ✅ DONE — PR #37)
 │   ├── audit/
-│   │   └── page.tsx                ⭐ (E-13 🔴 PENDING — build this)
+│   │   └── page.tsx                ⭐ (E-13 ✅ DONE — merged 04-Jul-2026)
 │   └── settings/
-│       ├── layout.tsx              ⭐ (E-14 🔴 PENDING — sub-nav)
-│       ├── profile/page.tsx        ⭐ (E-14 🔴 PENDING)
-│       ├── organization/page.tsx   ⭐ (E-14 🔴 PENDING)
-│       ├── theme/page.tsx          ⭐ (E-14 🔴 PENDING)
-│       ├── notifications/page.tsx  ⭐ (E-14 🔴 PENDING)
-│       ├── api-keys/page.tsx       ⭐ (E-14 🔴 PENDING)
-│       └── members/page.tsx        ⭐ (E-14 🔴 PENDING)
+│       ├── layout.tsx              ⭐ (E-14 ✅ DONE — sub-nav)
+│       ├── profile/page.tsx        ⭐ (E-14 ✅ DONE)
+│       ├── organization/page.tsx   ⭐ (E-14 ✅ DONE)
+│       ├── theme/page.tsx          ⭐ (E-14 ✅ DONE)
+│       ├── notifications/page.tsx  ⭐ (E-14 ✅ DONE)
+│       ├── api-keys/page.tsx       ⭐ (E-14 ✅ DONE)
+│       └── members/page.tsx        ⭐ (E-14 ✅ DONE)
 ├── components/
 │   ├── auth/                       ⭐ (E-9 ✅ AuthCard, LoginForm, SignupForm)
 │   ├── pipeline/                   ⭐ (E-4 ✅ PipelineList, PipelineCard)
@@ -145,9 +142,9 @@ clear the 🔴 PENDING status above.
 │   ├── charts/                     ⭐ (E-6 ✅ recharts)
 │   ├── retrieval/                  ⭐ (E-10 ✅ QueryInput, ChunkList)
 │   ├── evaluation/                 ⭐ (E-11 ✅ UnifiedScoreGauge, RAGASMetrics)
-│   ├── deployment/                 ⭐ (E-12 🔴 PENDING — BlueGreenBar, DeployActionButtons)
-│   ├── audit/                      ⭐ (E-13 🔴 PENDING — FilterBar, AuditLogsTable)
-│   └── settings/                   ⭐ (E-14 🔴 PENDING — ProfileForm, APIKeysList)
+│   ├── deployment/                 ⭐ (E-12 ✅ BlueGreenBar, DeployActionButtons, RollbackConfirmDialog)
+│   ├── audit/                      ⭐ (E-13 ✅ FilterBar, AuditLogsTable)
+│   └── settings/                   ⭐ (E-14 ✅ ProfileForm, APIKeysList)
 ├── services/
 │   └── api-client.ts               ⭐ (extend with queryRetrieval, getObserve, listAuditLog)
 └── types/
@@ -169,9 +166,9 @@ Metrics Chart components (E-6 ✅)
 Authentication UI — Login / Signup / Forgot Password (E-9 ✅)
 Retrieval Explorer page /retrieve (E-10 ✅)
 Evaluation Dashboard page /evaluation (E-11 ✅)
-Deployment Control page /deploy (E-12 🔴 PENDING)
-Audit Logs page /audit (E-13 🔴 PENDING)
-Settings pages /settings/* — 6 sub-pages (E-14 🔴 PENDING)
+Deployment Control page /deploy (E-12 ✅ DONE — PR #37)
+Audit Logs page /audit (E-13 ✅ DONE — merged 04-Jul-2026)
+Settings pages /settings/* — 6 sub-pages (E-14 ✅ DONE — merged 04-Jul-2026)
 All autorag-client frontend components
 ```
 
@@ -747,7 +744,10 @@ Failure to include this will block Lighthouse accessibility score and cause PR r
 
 ```
 ✅ F-8  Dashboard production hardening — DONE
-✅ F-9  VS Code extension — DONE
+✅ F-17 Documentation UI (/documents) — DONE (PR #38, 04-Jul-2026)
+
+Note: F-9 Observer Agent is owned by Team 1 (DONE).
+      F-10 VS Code Extension is BACKLOG (not Team 9 scope).
 
 Permanently excluded from scope:
 ❌ Social Login (Google / Microsoft / GitHub OAuth)
@@ -758,8 +758,8 @@ Permanently excluded from scope:
 
 ## Phase F Sprint 6 — Advanced Frontend Workspaces
 
-> **Source**: Frontend Engineering Handbook v2.0 — Chapters 28–34
-> **Sprint 6 tasks**: F-14 through F-20 — all owned by Team 9
+> **Source**: Frontend Engineering Handbook v2.0 — Chapters 27–34
+> **Sprint 6 tasks**: F-14 through F-21 — all owned by Team 9
 
 ### Sprint 6 Task Overview
 
@@ -768,10 +768,11 @@ Permanently excluded from scope:
 | F-14 | `/diagnose` | Ch 28 — Diagnoser Workspace | PENDING |
 | F-15 | `/improve` | Ch 29 — Improver Workspace | PENDING |
 | F-16 | `/experiments` | Ch 30 — Experiments | PENDING |
-| F-17 | `/documents` | Ch 31 — Documents Management | PENDING |
+| F-17 | `/documents` | Ch 31 — Documents Management | ✅ DONE (PR #38) |
 | F-18 | `/knowledge` | Ch 32 — Knowledge Base | PENDING |
 | F-19 | `/health` | Ch 33 — System Health Dashboard | PENDING |
 | F-20 | `/pipelines/[id]/history` | Ch 34 — Pipeline Version History | PENDING |
+| F-21 | `/observe` | Ch 27 — Observer Dashboard | PENDING |
 
 ### Sprint 6 New Routes (add to sidebar nav)
 
@@ -780,10 +781,11 @@ app/
   diagnose/page.tsx
   improve/page.tsx
   experiments/page.tsx
-  documents/page.tsx
+  documents/page.tsx           ← F-17 ✅ DONE
   knowledge/page.tsx
   health/page.tsx
   pipelines/[id]/history/page.tsx
+  observe/page.tsx             ← F-21 (new)
 ```
 
 ### Sprint 6 New Components (complete — from handbook component hierarchies)
