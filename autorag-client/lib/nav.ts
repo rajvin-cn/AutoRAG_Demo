@@ -12,6 +12,7 @@ import {
   ScrollText,
   Settings,
   Files,
+  Library,
   Stethoscope,
   Sparkles,
   type LucideIcon,
@@ -29,6 +30,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, match: "/dashboard" },
   { label: "Configurator", href: "/configurator", icon: Wand2, match: "/configurator" },
   { label: "Documents", href: "/documents", icon: Files, match: "/documents" },           // F-17
+  { label: "Knowledge", href: "/knowledge", icon: Library, match: "/knowledge" },         // F-18
   { label: "Retrieval", href: "/retrieve", icon: Search, match: "/retrieve" },            // E-10
   { label: "Evaluation", href: "/evaluate", icon: Gauge, match: "/evaluate" },
   { label: "Deployment", href: "/deploy", icon: Rocket, match: "/deploy" },         // E-12
