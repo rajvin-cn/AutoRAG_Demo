@@ -30,7 +30,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **A** | Architecture & Design | A-1 to A-6 | DONE |
 | **B** | Foundation & Governance | B-1 to B-7 | DONE |
 | **C** | Platform Setup & Team Readiness | C-1 to C-9 | 100% COMPLETE (C-8, C-9a, C-9b, D-2, C-Final all DONE) |
-| **D** | Core Implementation | D-1 to D-29 | After Phase C gates clear |
+| **D** | Core Implementation | D-1 to D-32 | After Phase C gates clear |
 | **E** | Integration & Testing | E-1 to E-6+ | After Phase D complete |
 | **F** | Production Readiness & Launch | F-1 to F-9 (+ F-10 Backlog) | After Phase E complete |
 
@@ -234,6 +234,9 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | D-27 | Add explicit security group to ALB module (ports 80/443) | Team 1 | Ashish Singh | Sprint 2 | ✅ DONE | feature/D-27-terraform-alb-security-group | project-guides/team-1/STARTER_KIT.md | D-23 |
 | D-28 | Fix VPC default availability zones from us-east-1 to ap-south-1 | Team 1 | Ashish Singh | Sprint 2 | ✅ DONE | feature/D-28-terraform-vpc-az-defaults | project-guides/team-1/STARTER_KIT.md | D-23 |
 | D-29 | Create Terraform bootstrap outputs (state_bucket_name, lock_table_name) for auto-wiring | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 1 | ✅ DONE | feature/D-29-terraform-bootstrap-outputs | project-guides/team-10/STARTER_KIT.md | -- |
+| D-30 | Ingestion node implementation (Storage list -> parse -> PII mask -> chunk -> TokenGuardrail -> create_table -> manifest upload) | Team 5 + Team 7 | Mahesh Kumar | Sprint 6 | ✅ DONE -- commit 84a7203 pushed 05-Jul-2026; app/graph/nodes/ingestion.py; _LateChunkEmbedder adapter; semantic/hierarchical/late chunkers; variant_config overrides; Storage bucket documents; chunks.json manifest | -- | D-5, D-6, D-11, E-17 |
+| D-31 | Builder node implementation (load manifest -> embed batches 768-dim -> upsert pgvector -> 4-stage hybrid retrieval -> optional HyDE loop) | Team 2 + Team 6 + Team 8 | Mahesh Kumar | Sprint 6 | ✅ DONE -- commit 84a7203 pushed 05-Jul-2026; app/graph/nodes/builder.py; SearchService RRF fusion + RerankService Cohere v3 + HyDE via LLMService; retrieved_chunks/retrieval_latency_ms/retrieval_strategy written to GraphState | -- | D-10, D-12, D-13, D-14 |
+| D-32 | Deployer node implementation (gate check -> reject :latest -> boto3 ECS task def register -> service update -> ALB Blue 90%/Green 10% canary -> CloudWatch poll -> promote or rollback -> audit_log) | Team 10 | Mahesh Kumar | Sprint 6 | ✅ DONE -- commit 84a7203 pushed 05-Jul-2026; app/graph/nodes/deployer.py; config.py +10 AWS env vars; pyproject.toml +boto3>=1.35.0; deploy_status/ecs_task_arn/active_task_arn/rollback_reason written to GraphState | -- | D-18, D-24, F-2 |
 
 ---
 
@@ -323,7 +326,7 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 
 ## Next Actions (as of 04-Jul-2026)
 
-**Sprint 1–4 Gate Status**: ✅ ACTIVE — D-1 ✅ D-2 ✅ D-7 ✅ D-8 ✅ D-9 ✅ D-10 ✅ D-11 ✅ D-12 ✅ D-13 ✅ D-15 ✅ D-16 ✅ D-17 ✅ D-19–D-23 ✅ D-24 ✅ D-25 ✅ D-26 ✅ D-27 ✅ D-28 ✅ D-29 ✅ E-1 ✅ E-2 ✅ E-3 ✅ E-4 ✅ E-5 ✅ E-6 ✅ E-7 ✅ E-8 ✅ E-9 ✅ E-15 ✅ E-16 ✅ E-17 ✅
+**Sprint 1–6 Gate Status**: ✅ ACTIVE — D-1 ✅ D-2 ✅ D-7 ✅ D-8 ✅ D-9 ✅ D-10 ✅ D-11 ✅ D-12 ✅ D-13 ✅ D-15 ✅ D-16 ✅ D-17 ✅ D-19–D-23 ✅ D-24 ✅ D-25 ✅ D-26 ✅ D-27 ✅ D-28 ✅ D-29 ✅ D-30 ✅ D-31 ✅ D-32 ✅ E-1 ✅ E-2 ✅ E-3 ✅ E-4 ✅ E-5 ✅ E-6 ✅ E-7 ✅ E-8 ✅ E-9 ✅ E-15 ✅ E-16 ✅ E-17 ✅
 
 | Priority | Task | Owner | Status | Urgency |
 |----------|------|-------|--------|---------|
