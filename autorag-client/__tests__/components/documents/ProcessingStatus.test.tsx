@@ -5,7 +5,7 @@
  * Tests:
  * 1. Renders loading state initially
  * 2. Displays overall progress bar with percentage
- * 3. Shows all 7 pipeline stages with correct icons
+ * 3. Shows all 5 pipeline stages with correct labels
  * 4. Polls every 5 seconds when not complete
  * 5. Stops polling when status is "indexed"
  * 6. Stops polling when status is "failed"
@@ -35,6 +35,7 @@ describe("ProcessingStatus Component", () => {
   let queryClient: QueryClient;
 
   beforeEach(() => {
+    vi.useFakeTimers(); // Enable fake timers for polling tests
     queryClient = new QueryClient({
       defaultOptions: {
         queries: { retry: false },
@@ -44,6 +45,7 @@ describe("ProcessingStatus Component", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers(); // Restore real timers
     queryClient.clear();
   });
 
@@ -115,7 +117,7 @@ describe("ProcessingStatus Component", () => {
     expect(progressBars[0]).toHaveAttribute("aria-valuenow", "45");
   });
 
-  it("shows all 7 pipeline stages with correct labels", async () => {
+  it("shows all 5 pipeline stages with correct labels", async () => {
     vi.mocked(apiClient.getProcessingStatus).mockResolvedValue(mockStatus);
 
     render(<ProcessingStatus documentId="doc-123" />, { wrapper });
