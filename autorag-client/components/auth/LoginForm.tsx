@@ -10,8 +10,11 @@ import type { AuthErrorCode } from "@/types/auth";
 
 export function LoginForm() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const DEMO_EMAIL = "demo@autorag.dev";
+  const DEMO_PASSWORD = "AutoRAG@2026";
+
+  const [email, setEmail] = useState(DEMO_EMAIL);
+  const [password, setPassword] = useState(DEMO_PASSWORD);
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorCode, setErrorCode] = useState<AuthErrorCode | null>(null);
@@ -43,6 +46,13 @@ export function LoginForm() {
         <p className="mt-1 text-sm text-slate-400">
           Welcome back to <span className="font-semibold text-brand">AutoRAG</span> Architect.
         </p>
+      </div>
+
+      {/* Team demo credentials banner */}
+      <div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm text-blue-300">
+        <p className="font-semibold text-blue-200 mb-1">Team Demo Credentials</p>
+        <p>Email: <span className="font-mono text-blue-100">demo@autorag.dev</span></p>
+        <p>Password: <span className="font-mono text-blue-100">AutoRAG@2026</span></p>
       </div>
 
       {errorCode && (
