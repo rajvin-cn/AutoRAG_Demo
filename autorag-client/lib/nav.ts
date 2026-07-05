@@ -17,6 +17,7 @@ import {
   Sparkles,
   Activity,
   Radar,
+  FlaskConical,
   type LucideIcon,
 } from "lucide-react";
 
@@ -41,6 +42,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Diagnoser", href: "/diagnose", icon: Stethoscope, match: "/diagnose" }, // F-14
   { label: "Improver", href: "/improve", icon: Sparkles, match: "/improve" },       // F-15
   { label: "System Health", href: "/health", icon: Activity, match: "/health" },    // F-19
+  { label: "Experiments", href: "/experiments", icon: FlaskConical, match: "/experiments" }, // F-16
   { label: "Settings", href: "/settings/profile", icon: Settings, match: "/settings" }, // E-14 placeholder
 ];
 
