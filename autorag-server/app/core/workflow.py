@@ -23,71 +23,37 @@ from langgraph.graph.state import CompiledStateGraph
 
 from app.core.config import settings
 from app.core.state import GraphState
+
+# Implemented agent nodes (wired directly — no stub forwarders needed)
+from app.graph.nodes.compressor import compressor_node
+from app.graph.nodes.diagnoser import diagnoser_node
+from app.graph.nodes.evaluator import evaluator_node
 from app.graph.nodes.improver import improver_node
+from app.graph.nodes.observer import observer_node
+from app.graph.nodes.query_rewriter import query_rewriter_node
 
 if TYPE_CHECKING:
     from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver  # noqa: F401
 
 logger = logging.getLogger(__name__)
 
-# TODO: Uncomment each import once the team completes the node.
-#   from app.graph.nodes.ingestion import ingestion_node
-#   from app.graph.nodes.query_rewriter import query_rewriter_node
-#   from app.graph.nodes.builder import builder_node
-#   from app.graph.nodes.compressor import compressor_node
-#   from app.graph.nodes.evaluator import evaluator_node
-#   from app.graph.nodes.observer import observer_node
-#   from app.graph.nodes.diagnoser import diagnoser_node
-#   from app.graph.nodes.deployer import deployer_node
-
-
 # ──────────────────────────────────────────────────────────────────────────────
-# Placeholder node stubs — replace with real imports above when available
+# Stub nodes — real implementations not yet delivered
+# ingestion (Team 2/5 — spec: .claude/specs/agents/ingestion.md)
+# builder    (Team 2   — spec: .claude/specs/agents/builder.md)
+# deployer   (Team 10  — spec: .claude/specs/agents/deployer.md)
+# hitl       (Team 10  — task F-8, requires SendGrid + Twilio wiring)
 # ──────────────────────────────────────────────────────────────────────────────
 
 
 async def _stub_ingestion_node(state: GraphState) -> GraphState:
-    """TODO(Team 5): Implement in app/graph/nodes/ingestion.py."""
+    """TODO(Team 2/5): Implement in app/graph/nodes/ingestion.py."""
     raise NotImplementedError("Ingestion node not implemented yet")
 
 
-async def _stub_query_rewriter_node(state: GraphState) -> GraphState:
-    """TODO(Team 2): Implement in app/graph/nodes/query_rewriter.py."""
-    raise NotImplementedError("Query rewriter node not implemented yet")
-
-
 async def _stub_builder_node(state: GraphState) -> GraphState:
-    """TODO(Team 6): Implement in app/graph/nodes/builder.py."""
+    """TODO(Team 2): Implement in app/graph/nodes/builder.py."""
     raise NotImplementedError("Builder node not implemented yet")
-
-
-async def _stub_compressor_node(state: GraphState) -> GraphState:
-    """TODO(Team 4): Implement in app/graph/nodes/compressor.py."""
-    raise NotImplementedError("Context compressor node not implemented yet")
-
-
-async def _stub_evaluator_node(state: GraphState) -> GraphState:
-    """TODO(Team 2): Implement in app/graph/nodes/evaluator.py."""
-    raise NotImplementedError("Evaluator node not implemented yet")
-
-
-async def _stub_observer_node(state: GraphState) -> GraphState:
-    """TODO(Team 10): Implement in app/graph/nodes/observer.py."""
-    raise NotImplementedError("Observer node not implemented yet")
-
-
-async def _stub_diagnoser_node(state: GraphState) -> GraphState:
-    """Forwarded to app/graph/nodes/diagnoser.py — implemented in E-1."""
-    from app.graph.nodes.diagnoser import diagnoser_node  # noqa: PLC0415
-
-    return await diagnoser_node(state)
-
-
-async def _stub_improver_node(state: GraphState) -> GraphState:
-    """Forwarded to app/graph/nodes/improver.py — implemented in E-2."""
-    from app.graph.nodes.improver import improver_node  # noqa: PLC0415
-
-    return await improver_node(state)
 
 
 async def _stub_deployer_node(state: GraphState) -> GraphState:
@@ -179,17 +145,17 @@ def build_autorag_graph(
     graph = StateGraph(GraphState)
 
     # ── Nodes ─────────────────────────────────────────────────────────────────
-    # Replace _stub_* with real imports as teams complete their agent nodes.
-    graph.add_node("ingestion", _stub_ingestion_node)
-    graph.add_node("query_rewriter", _stub_query_rewriter_node)
-    graph.add_node("builder", _stub_builder_node)
-    graph.add_node("compressor", _stub_compressor_node)
-    graph.add_node("evaluator", _stub_evaluator_node)
-    graph.add_node("observer", _stub_observer_node)
-    graph.add_node("diagnoser", _stub_diagnoser_node)
-    graph.add_node("improver", _stub_improver_node)
-    graph.add_node("deployer", _stub_deployer_node)
-    graph.add_node("hitl", _stub_hitl_node)
+    # Stubs for nodes not yet implemented; real imports for the rest.
+    graph.add_node("ingestion", _stub_ingestion_node)      # stub — Team 2/5
+    graph.add_node("query_rewriter", query_rewriter_node)  # implemented E-7
+    graph.add_node("builder", _stub_builder_node)          # stub — Team 2
+    graph.add_node("compressor", compressor_node)          # implemented E-8
+    graph.add_node("evaluator", evaluator_node)            # implemented D-16
+    graph.add_node("observer", observer_node)              # implemented F-21
+    graph.add_node("diagnoser", diagnoser_node)            # implemented E-1
+    graph.add_node("improver", improver_node)              # implemented E-2
+    graph.add_node("deployer", _stub_deployer_node)        # stub — Team 10
+    graph.add_node("hitl", _stub_hitl_node)                # stub — F-8
 
     # ── Entry point ────────────────────────────────────────────────────────────
     graph.set_entry_point("ingestion")
