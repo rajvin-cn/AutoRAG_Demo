@@ -110,8 +110,9 @@ describe("ProcessingStatus Component", () => {
       expect(screen.getByText("45%")).toBeInTheDocument();
     });
 
-    const progressBar = screen.getByRole("progressbar");
-    expect(progressBar).toHaveAttribute("aria-valuenow", "45");
+    // Get all progress bars and find the overall one (first one)
+    const progressBars = screen.getAllByRole("progressbar");
+    expect(progressBars[0]).toHaveAttribute("aria-valuenow", "45");
   });
 
   it("shows all 7 pipeline stages with correct labels", async () => {
