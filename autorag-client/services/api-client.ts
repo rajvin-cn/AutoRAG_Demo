@@ -202,7 +202,7 @@ export const apiClient = {
   /** GET /retrieve — runs the full 4-stage retrieval stack for a query (Rule 50). */
   queryRetrieval: (query: string, pipelineId: string): Promise<RetrievalResult> => {
     const params = new URLSearchParams({ query, pipeline_id: pipelineId });
-    return apiFetch(`/api/v1/retrieve?${params.toString()}`);
+    return apiFetch(`/api/v1/query?${params.toString()}`);
   },
 
   // ── Documents Management (F-17; Chapter 31) ───────────────────────────────────

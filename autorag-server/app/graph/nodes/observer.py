@@ -266,8 +266,16 @@ async def observer_node(state: GraphState) -> GraphState:
         try:
             from app.services.deployment_service import DeploymentService
 
-            deploy_service = DeploymentService()
-            await deploy_service.rollback(pipeline_id=pipeline_id, trace_id=x_trace_id)
+            from app.core.database import AsyncSessionLocal
+
+            async with AsyncSessionLocal() as _db:
+                deploy_service = DeploymentService(_db)
+                await deploy_service.rollback(
+                    pipeline_id=pipeline_id,
+                    organization_id=state.get("organization_id", ""),
+                    rollback_reason="observer_auto_rollback",
+                    x_trace_id=x_trace_id,
+                )
         except NotImplementedError:
             logger.warning(
                 "DeploymentService.rollback is not implemented (stub). Proceeding with graph state update.",

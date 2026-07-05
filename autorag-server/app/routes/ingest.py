@@ -1,23 +1,122 @@
-"""POST /api/v1/ingest — Upload docs → OCR → PII scan → chunk → Supabase Storage + Vector."""
+"""POST /api/v1/ingest — Upload docs -> Supabase Storage -> dispatch LangGraph ingestion."""
 
-from fastapi import APIRouter, Depends, File, UploadFile
+from __future__ import annotations
 
-from app.core.dependencies import get_trace_id
+import asyncio
+import uuid
+from datetime import UTC, datetime
 
-router = APIRouter(prefix="/api/v1/ingest", tags=["Ingestion"])
+import structlog
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Query, UploadFile
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.auth.dependencies import get_current_user
+from app.auth.schemas import AuthenticatedUser
+from app.core.database import get_db
+from app.core.dependencies import get_organization_id, get_trace_id
+from app.core.state import GraphState, initial_state
+
+logger = structlog.get_logger(__name__)
+
+router = APIRouter()
+
+
+async def _run_ingestion_workflow(
+    state: GraphState,
+    app_state: object,
+) -> None:
+    """Background task: invoke the LangGraph workflow starting at ingestion node."""
+    try:
+        workflow = getattr(app_state, "workflow", None)
+        if workflow is None:
+            logger.error("workflow_not_available", extra={"x_trace_id": state["x_trace_id"]})
+            return
+        config = {
+            "configurable": {
+                "thread_id": state["pipeline_id"],
+                "x_trace_id": state["x_trace_id"],
+            }
+        }
+        await workflow.ainvoke(state, config=config)
+    except Exception as exc:
+        logger.error(
+            "ingestion_workflow_failed",
+            extra={"error": str(exc), "x_trace_id": state.get("x_trace_id", "")},
+        )
 
 
 @router.post("")
 async def ingest_documents(
-    pipeline_id: str,
+    background_tasks: BackgroundTasks,
+    pipeline_id: str = Query(..., description="Target pipeline UUID"),
     files: list[UploadFile] = File(...),
+    db: AsyncSession = Depends(get_db),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    organization_id: str = Depends(get_organization_id),
     trace_id: str = Depends(get_trace_id),
 ) -> dict:
     """
-    Accepts document uploads, runs OCR + PII masking, chunks, and indexes
-    into Supabase Storage and Supabase Vector (autorag_{pipeline_id}_{version}).
-    Owner: Team 2 (Ingestion Agent)
-    Spec: .claude/specs/agents/01-ingestion.md
+    Accept document uploads, write to Supabase Storage, and dispatch the LangGraph
+    ingestion workflow as a background job.
+
+    Returns a job_id for polling via GET /api/v1/jobs/{job_id}.
+    Actual chunking + embedding runs asynchronously in the LangGraph worker.
     """
-    # TODO: PII mask → chunk → embed (Gemini Embedding 2) → upsert Supabase Vector
-    raise NotImplementedError
+    from app.main import app  # avoid circular import at module load
+
+    run_id = str(uuid.uuid4())
+
+    # Upload files to Supabase Storage before dispatching LangGraph
+    try:
+        from app.core.config import settings
+        from supabase import create_client
+
+        supabase = create_client(settings.supabase_url, settings.supabase_service_role_key)
+        for upload in files:
+            content = await upload.read()
+            storage_path = f"pipelines/{pipeline_id}/{upload.filename}"
+            await asyncio.to_thread(
+                supabase.storage.from_("documents").upload,
+                storage_path,
+                content,
+                {"upsert": "true"},
+            )
+            logger.info(
+                "ingest.file_uploaded",
+                extra={
+                    "filename": upload.filename,
+                    "pipeline_id": pipeline_id,
+                    "x_trace_id": trace_id,
+                },
+            )
+    except Exception as exc:
+        return {
+            "status": "error",
+            "data": None,
+            "error": {"code": "STORAGE_UPLOAD_FAILED", "message": str(exc)},
+            "request_id": trace_id,
+        }
+
+    # Build GraphState and dispatch LangGraph workflow as background task
+    state = initial_state(
+        run_id=run_id,
+        pipeline_id=pipeline_id,
+        organization_id=organization_id,
+        x_trace_id=trace_id,
+        user_id=current_user.user_id,
+        session_id=str(uuid.uuid4()),
+        raw_query="",
+    )
+    background_tasks.add_task(_run_ingestion_workflow, state, app.state)
+
+    return {
+        "status": "ok",
+        "data": {
+            "job_id": run_id,
+            "pipeline_id": pipeline_id,
+            "files_queued": [f.filename for f in files],
+            "message": "Documents uploaded; ingestion pipeline dispatched.",
+        },
+        "error": None,
+        "request_id": trace_id,
+    }

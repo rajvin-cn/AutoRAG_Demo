@@ -25,6 +25,14 @@ const PROTECTED_PATHS = [
   "/deploy",
   "/audit",
   "/settings",
+  "/observe",
+  "/diagnose",
+  "/improve",
+  "/experiments",
+  "/documents",
+  "/knowledge",
+  "/health",
+  "/pipelines",
 ];
 
 const AUTH_PATHS = ["/login", "/signup", "/forgot-password"];

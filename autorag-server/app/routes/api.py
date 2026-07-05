@@ -9,12 +9,15 @@ from app.routes import (
     audit_log,
     configurator,
     deploy,
+    diagnose,
     evaluate,
     experiments,
+    improve,
     ingest,
     jobs,
     pipelines,
     query,
+    score,
 )
 
 api_router = APIRouter()
@@ -145,4 +148,22 @@ api_router.include_router(
     approve.router,
     prefix="/hitl/approve",
     tags=["HITL"],
+)
+
+api_router.include_router(
+    score.router,
+    prefix="/score",
+    tags=["Evaluation"],
+)
+
+api_router.include_router(
+    diagnose.router,
+    prefix="/diagnose",
+    tags=["Diagnosis"],
+)
+
+api_router.include_router(
+    improve.router,
+    prefix="/improve",
+    tags=["Improvement"],
 )

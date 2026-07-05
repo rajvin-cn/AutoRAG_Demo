@@ -1,32 +1,149 @@
-"""Pipeline management routes."""
+"""Pipeline management routes — Rule 10: thin routes, all logic in PipelineService."""
 
-from fastapi import APIRouter, Depends
+from __future__ import annotations
+
+import uuid
+
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import get_current_user
 from app.auth.schemas import AuthenticatedUser
-from app.core.dependencies import get_trace_id
+from app.core.database import get_db
+from app.core.dependencies import get_organization_id, get_trace_id
+from app.core.exceptions import PipelineNotFoundError
+from app.schemas.pipeline import PipelineCreateRequest
+from app.services.pipeline_service import PipelineService
 
 router = APIRouter()
 
 
-@router.post("")
+@router.post("", status_code=201)
 async def create_pipeline(
+    body: PipelineCreateRequest,
+    db: AsyncSession = Depends(get_db),
     current_user: AuthenticatedUser = Depends(get_current_user),
+    organization_id: str = Depends(get_organization_id),
     trace_id: str = Depends(get_trace_id),
 ) -> dict:
-    """
-    Create a new RAG pipeline.
+    """Create a new RAG pipeline. Returns the created pipeline record."""
+    svc = PipelineService(db)
+    pipeline = await svc.create(
+        name=body.name,
+        config_yaml=body.config_yaml,
+        organization_id=organization_id,
+        x_trace_id=trace_id,
+        chunk_strategy=None,
+    )
+    return {"status": "ok", "data": pipeline, "error": None, "request_id": trace_id}
 
-    Future implementation:
-    - validate pipeline config
-    - persist pipeline
-    - create version
-    - emit audit log
-    """
 
+@router.get("")
+async def list_pipelines(
+    status: str | None = Query(default=None),
+    limit: int = Query(default=50, le=200),
+    offset: int = Query(default=0, ge=0),
+    db: AsyncSession = Depends(get_db),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    organization_id: str = Depends(get_organization_id),
+    trace_id: str = Depends(get_trace_id),
+) -> dict:
+    """List all active pipelines for the authenticated organization."""
+    svc = PipelineService(db)
+    items = await svc.list_by_org(
+        organization_id=organization_id,
+        status=status,
+        limit=limit,
+        offset=offset,
+    )
     return {
         "status": "ok",
-        "message": "Pipeline creation endpoint protected successfully.",
-        "user": current_user.model_dump(),
-        "trace_id": trace_id,
+        "data": {"items": items, "limit": limit, "offset": offset},
+        "error": None,
+        "request_id": trace_id,
+    }
+
+
+@router.get("/{pipeline_id}")
+async def get_pipeline(
+    pipeline_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    organization_id: str = Depends(get_organization_id),
+    trace_id: str = Depends(get_trace_id),
+) -> dict:
+    """Fetch a single pipeline by ID, scoped to the caller's organization."""
+    svc = PipelineService(db)
+    try:
+        pipeline = await svc.get_by_id(
+            pipeline_id=pipeline_id,
+            organization_id=organization_id,
+        )
+    except PipelineNotFoundError as exc:
+        return {
+            "status": "error",
+            "data": None,
+            "error": {"code": "PIPELINE_NOT_FOUND", "message": str(exc)},
+            "request_id": trace_id,
+        }
+    return {"status": "ok", "data": pipeline, "error": None, "request_id": trace_id}
+
+
+@router.post("/{pipeline_id}/versions")
+async def create_pipeline_version(
+    pipeline_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    organization_id: str = Depends(get_organization_id),
+    trace_id: str = Depends(get_trace_id),
+) -> dict:
+    """Increment pipeline version; returns vector_table_name for the new version."""
+    svc = PipelineService(db)
+    try:
+        version_meta = await svc.create_version(
+            pipeline_id=pipeline_id,
+            organization_id=organization_id,
+            config={},
+            x_trace_id=trace_id,
+        )
+    except PipelineNotFoundError as exc:
+        return {
+            "status": "error",
+            "data": None,
+            "error": {"code": "PIPELINE_NOT_FOUND", "message": str(exc)},
+            "request_id": trace_id,
+        }
+    return {"status": "ok", "data": version_meta, "error": None, "request_id": trace_id}
+
+
+@router.delete("/{pipeline_id}", status_code=200)
+async def delete_pipeline(
+    pipeline_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    organization_id: str = Depends(get_organization_id),
+    trace_id: str = Depends(get_trace_id),
+) -> dict:
+    """Soft-delete a pipeline (sets deleted_at; never hard-deletes)."""
+    from app.repositories.pipeline_repository import PipelineRepository
+
+    repo = PipelineRepository(db)
+    try:
+        await repo.soft_delete(
+            pipeline_id=uuid.UUID(pipeline_id),
+            organization_id=uuid.UUID(organization_id),
+        )
+        await db.commit()
+    except ValueError as exc:
+        return {
+            "status": "error",
+            "data": None,
+            "error": {"code": "PIPELINE_NOT_FOUND", "message": str(exc)},
+            "request_id": trace_id,
+        }
+    return {
+        "status": "ok",
+        "data": {"pipeline_id": pipeline_id, "deleted": True},
+        "error": None,
+        "request_id": trace_id,
     }
