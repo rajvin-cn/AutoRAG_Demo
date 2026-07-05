@@ -34,6 +34,7 @@ import type {
   Project,
   RetrievalResult,
   ScoreResult,
+  SystemHealth,
 } from "@/types";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -249,4 +250,12 @@ export const apiClient = {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return (await res.json()) as HealthResponse;
   },
+
+  /**
+   * GET /health, unwrapping the standard envelope's `data` (F-19; System Health
+   * Dashboard). Unlike `checkHealth` (raw, header dot), this surfaces the real
+   * service/version/environment/status the backend already returns. Round-trip
+   * latency is measured by the caller (use-system-health), not here.
+   */
+  getSystemHealth: (): Promise<SystemHealth> => apiFetch("/health"),
 };
