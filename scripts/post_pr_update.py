@@ -144,6 +144,34 @@ STALE_REPLACEMENTS = [
         "Grafana",
         "Sentry not in v3.0 stack — Grafana is the monitoring tool",
     ),
+    # Old LLM names not in v3.0 stack
+    (
+        r"\bGPT-4o\b",
+        "Gemini Flash 3.5",
+        "GPT-4o not in v3.0 stack -- primary LLM is Gemini Flash 3.5",
+    ),
+    (
+        r"\bGPT-4\b",
+        "Gemini Flash 3.5",
+        "GPT-4 not in v3.0 stack -- primary LLM is Gemini Flash 3.5",
+    ),
+    (
+        r"\bOllama\b",
+        "Gemini Flash 3.5",
+        "Ollama not in v3.0 stack -- primary LLM is Gemini Flash 3.5",
+    ),
+    # Presidio replaced by Custom PII in v3.0
+    (
+        r"\bPresidio\b",
+        "Custom PII Detection & Masking Functions",
+        "Presidio replaced by Custom PII Detection & Masking Functions in v3.0",
+    ),
+    # Old embedding model
+    (
+        r"\btext-embedding-ada-002\b",
+        "Gemini Embedding 2",
+        "text-embedding-ada-002 not in v3.0 stack -- embeddings use Gemini Embedding 2",
+    ),
 ]
 
 # ── Pass 2b: stale refs safe for source code (.py/.ts/.tsx/.js/.tf) ──────────
@@ -203,6 +231,23 @@ SCRIPT_DATE_REPLACEMENTS = [
         r"(\*Last updated:\s*)\d{2}-[A-Za-z]{3}-20\d{2}",
         r"\g<1>" + date.today().strftime("%d-%b-%Y"),
         "Stale footer Last updated date in README",
+    ),
+    # CLAUDE.md header: **Updated**: DD-Mon-YYYY (IST)
+    (
+        r"(\*\*Updated\*\*:\s*)\d{2}-[A-Za-z]{3}-20\d{2}(\s*\(IST\))",
+        r"\g<1>" + date.today().strftime("%d-%b-%Y") + r"\2",
+        "Stale Updated date in CLAUDE.md header (IST format)",
+    ),
+    # STARTER_KIT.md and ONBOARDING.md date headers
+    (
+        r"(\*\*Date\*\*:\s*)\d{2}-[A-Za-z]{3}-20\d{2}",
+        r"\g<1>" + date.today().strftime("%d-%b-%Y"),
+        "Stale Date field in STARTER_KIT/ONBOARDING header",
+    ),
+    (
+        r"(\*\*Kickoff\*\*:\s*)\d{2}-[A-Za-z]{3}-20\d{2}",
+        r"\g<1>" + date.today().strftime("%d-%b-%Y"),
+        "Stale Kickoff date in STARTER_KIT header",
     ),
 ]
 
@@ -497,10 +542,15 @@ def pass2_stale_refs(dry_run: bool) -> dict:
                 if not dry_run:
                     print(f"  [EDIT] {path.relative_to(REPO_ROOT)} -- {n} fix(es)")
 
-    # --- Part B: date-stamp updates in scripts/*.sh, *.ps1, scripts/README.md ---
-    script_targets = list((REPO_ROOT / "scripts").glob("*.sh")) + \
-                     list((REPO_ROOT / "scripts").glob("*.ps1")) + \
-                     [REPO_ROOT / "scripts" / "README.md"]
+    # --- Part B: date-stamp updates in scripts/*.sh, *.ps1, scripts/README.md,
+    #             project-guides/team-*/STARTER_KIT.md, ONBOARDING.md ---
+    script_targets = (
+        list((REPO_ROOT / "scripts").glob("*.sh"))
+        + list((REPO_ROOT / "scripts").glob("*.ps1"))
+        + [REPO_ROOT / "scripts" / "README.md"]
+        + list((REPO_ROOT / "project-guides").glob("team-*/STARTER_KIT.md"))
+        + [REPO_ROOT / "project-guides" / "ONBOARDING.md"]
+    )
 
     for path in script_targets:
         if not path.exists():
@@ -706,9 +756,27 @@ def parse_tracker_statuses() -> dict[str, str]:
     return statuses
 
 
+def _phase_counts(statuses: dict[str, str]) -> dict[str, tuple[int, int]]:
+    """
+    Group task statuses by phase letter and return {phase: (done, total)}.
+    Phase is the letter prefix of the task ID (A-9 -> A, F-17 -> F).
+    """
+    counts: dict[str, dict[str, int]] = {}
+    for task_id, status in statuses.items():
+        phase = task_id[0].upper()
+        if phase not in counts:
+            counts[phase] = {"done": 0, "total": 0}
+        counts[phase]["total"] += 1
+        if status == "done":
+            counts[phase]["done"] += 1
+    return {ph: (v["done"], v["total"]) for ph, v in counts.items()}
+
+
 def pass5_html_tracker(dry_run: bool) -> dict:
-    """Sync autorag-task-tracker.html badge statuses with TASK_TRACKER.md."""
-    stats = {"badges_updated": 0, "file_changed": False}
+    """Sync autorag-task-tracker.html with TASK_TRACKER.md — badges, KPI,
+    timeline bars, phase header counts, and summary table."""
+    stats = {"badges_updated": 0, "kpi_updated": 0, "timeline_updated": 0,
+             "phase_counts_updated": 0, "file_changed": False}
 
     if not HTML_TRACKER.exists():
         print(f"  [WARN] HTML tracker not found at {HTML_TRACKER}")
@@ -720,11 +788,9 @@ def pass5_html_tracker(dry_run: bool) -> dict:
         return stats
 
     content = read(HTML_TRACKER)
-    original = content
     today = date.today().strftime("%d-%b-%Y")
 
-    # Update badge classes: class="badge status-pending" → class="badge status-done"
-    # Also handles class="badge status-in-progress" etc.
+    # ── 1. Badge CSS classes (status-pending → status-done etc.) ─────────────
     badge_re = re.compile(
         r'(<[^>]+\bid=["\'])([A-Z]-\d+)(["\'][^>]*class=["\'][^"\']*badge[^>]*>)',
         re.IGNORECASE,
@@ -736,7 +802,6 @@ def pass5_html_tracker(dry_run: bool) -> dict:
         new_status = statuses.get(task_id)
         if not new_status:
             return full_tag
-        # Replace existing status-* class
         new_tag = re.sub(r"status-\w+", f"status-{new_status}", full_tag)
         if new_tag != full_tag:
             stats["badges_updated"] += 1
@@ -744,23 +809,106 @@ def pass5_html_tracker(dry_run: bool) -> dict:
 
     content = badge_re.sub(replace_badge, content)
 
-    # Count totals for KPI section
+    # ── 2. KPI counters (overall done / total) ────────────────────────────────
     done_count = sum(1 for s in statuses.values() if s == "done")
     total_count = len(statuses)
+    pct_overall = round(done_count / total_count * 100) if total_count else 0
 
-    # Update KPI counter if present
+    before = content
     content = re.sub(
         r'(<span[^>]*class=["\'][^"\']*kpi-done[^"\']*["\'][^>]*>)\d+',
-        rf"\g<1>{done_count}",
-        content,
+        rf"\g<1>{done_count}", content,
     )
     content = re.sub(
         r'(<span[^>]*class=["\'][^"\']*kpi-total[^"\']*["\'][^>]*>)\d+',
-        rf"\g<1>{total_count}",
+        rf"\g<1>{total_count}", content,
+    )
+    # Common pattern: "92/92" or "91/92" in KPI badge text
+    content = re.sub(
+        r'\b\d+\s*/\s*' + str(total_count) + r'\b(?=[^<]*kpi|[^<]*overall)',
+        f"{done_count}/{total_count}", content,
+    )
+    if content != before:
+        stats["kpi_updated"] += 1
+
+    # ── 3. Overall percentage in progress bars / timeline (data-pct) ─────────
+    # Pattern: data-pct="84" → data-pct="100" for overall bar
+    before = content
+    content = re.sub(
+        r'(data-pct=["\'])\d+(["\'][^>]*overall)',
+        rf"\g<1>{pct_overall}\2", content,
+    )
+    if content != before:
+        stats["timeline_updated"] += 1
+
+    # ── 4. Per-phase timeline bars and header counts ──────────────────────────
+    phase_data = _phase_counts(statuses)
+    phase_names = {"A": "Phase A", "B": "Phase B", "C": "Phase C",
+                   "D": "Phase D", "E": "Phase E", "F": "Phase F"}
+
+    for phase, (ph_done, ph_total) in phase_data.items():
+        ph_pct = round(ph_done / ph_total * 100) if ph_total else 0
+        ph_label = phase_names.get(phase, f"Phase {phase}")
+
+        before = content
+
+        # Timeline bar: data-pct="97" near "Phase D" → data-pct="100"
+        content = re.sub(
+            rf'(data-pct=["\'])\d+(["\'][^>]*{re.escape(ph_label)}|'
+            rf'{re.escape(ph_label)}[^"\']*["\'][^>]*data-pct=["\'])\d+',
+            lambda m, p=ph_pct: m.group(0)[:m.start(0) - m.start(0)]
+            + re.sub(r'data-pct=["\']\d+', f'data-pct="{p}"', m.group(0)),
+            content,
+        )
+
+        # Phase-scoped "28 / 29" → "29 / 29" patterns near the phase name
+        # Match: NN / MM where MM == ph_total, preceded by phase label context
+        content = re.sub(
+            rf'(?<={re.escape(ph_label)}[^{{}}]{{0,200}})'
+            rf'(\b)\d+(\s*/\s*{ph_total}\b)',
+            rf'\g<1>{ph_done}\2',
+            content,
+            flags=re.DOTALL,
+        )
+
+        if content != before:
+            stats["phase_counts_updated"] += 1
+
+    # ── 5. Summary table: NN done / MM total per phase ───────────────────────
+    for phase, (ph_done, ph_total) in phase_data.items():
+        ph_pct = round(ph_done / ph_total * 100) if ph_total else 0
+        ph_label = phase_names.get(phase, f"Phase {phase}")
+        status_word = "DONE" if ph_done == ph_total else "IN PROGRESS"
+
+        # Summary table cell: mini-progress/mini-done data-pct attribute
+        content = re.sub(
+            rf'(class=["\'][^"\']*mini-(?:progress|done)[^"\']*["\'][^>]*'
+            rf'data-pct=["\'])\d+(["\'][^>]*>{re.escape(ph_label)})',
+            rf'\g<1>{ph_pct}\2',
+            content,
+        )
+        content = re.sub(
+            rf'({re.escape(ph_label)}[^<]{{0,60}}<td>)\d+(<)',
+            rf'\g<1>{ph_done}\2',
+            content,
+        )
+
+    # ── 6. Overall percentage text "84%" → "100%" ─────────────────────────────
+    content = re.sub(
+        r'(\boverall[^<]{0,60})\b\d{1,3}%',
+        lambda m: m.group(0)[:m.end(0) - len(m.group(0).rstrip('0123456789%').lstrip(m.group(1)))]
+        + f"{pct_overall}%",
+        content,
+        flags=re.IGNORECASE,
+    )
+    # Simple standalone percentage patterns in KPI/header area
+    content = re.sub(
+        r'(\bid=["\']overall-pct["\'][^>]*>)\d+%',
+        rf"\g<1>{pct_overall}%",
         content,
     )
 
-    # Update "Last synced" date stamp
+    # ── 7. "Last synced" date stamp ───────────────────────────────────────────
     content = re.sub(
         r"Last synced:.*?(?=<|$)",
         f"Last synced: {today}",
@@ -1088,8 +1236,11 @@ def pass6_report(all_stats: dict) -> None:
         print(f"  Undocumented scripts  : {', '.join(undoc)} -- add to scripts/README.md")
 
     print(f"\nPass 5 — HTML Tracker")
-    print(f"  Badges updated  : {p5.get('badges_updated', 0)}")
-    print(f"  File changed    : {'yes' if p5.get('file_changed') else 'no'}")
+    print(f"  Badges updated        : {p5.get('badges_updated', 0)}")
+    print(f"  KPI counters updated  : {p5.get('kpi_updated', 0)}")
+    print(f"  Timeline bars updated : {p5.get('timeline_updated', 0)}")
+    print(f"  Phase counts updated  : {p5.get('phase_counts_updated', 0)}")
+    print(f"  File changed          : {'yes' if p5.get('file_changed') else 'no'}")
 
     p7 = all_stats.get("pass7", {})
     if p7:

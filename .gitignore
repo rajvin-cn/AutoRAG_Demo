@@ -281,3 +281,4 @@ jay_project_observations
 
 # Generated reports (post_pr_update.py output)
 scripts/LINK_REPORT.txt
+scripts/audit_history/
