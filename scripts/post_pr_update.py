@@ -861,15 +861,19 @@ def pass5_html_tracker(dry_run: bool) -> dict:
             content,
         )
 
-        # Phase-scoped "28 / 29" → "29 / 29" patterns near the phase name
-        # Match: NN / MM where MM == ph_total, preceded by phase label context
-        content = re.sub(
-            rf'(?<={re.escape(ph_label)}[^{{}}]{{0,200}})'
-            rf'(\b)\d+(\s*/\s*{ph_total}\b)',
-            rf'\g<1>{ph_done}\2',
-            content,
-            flags=re.DOTALL,
-        )
+        # Phase-scoped "28 / 29" -> "29 / 29" near the phase label.
+        # Python re does not support variable-width lookbehinds so we
+        # split content around each ph_label and fix in the window after.
+        _parts = re.split(rf'({re.escape(ph_label)})', content)
+        for _i in range(1, len(_parts), 2):
+            if _i + 1 < len(_parts):
+                _parts[_i + 1] = re.sub(
+                    rf'\b\d+(\s*/\s*{ph_total}\b)',
+                    rf'{ph_done}\1',
+                    _parts[_i + 1],
+                    count=1,
+                )
+        content = "".join(_parts)
 
         if content != before:
             stats["phase_counts_updated"] += 1
