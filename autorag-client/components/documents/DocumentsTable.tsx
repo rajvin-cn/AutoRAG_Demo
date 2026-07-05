@@ -41,7 +41,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { Document, DocumentStatus } from "@/types";
 import MetadataDrawer from "./MetadataDrawer";
-import PreviewPanel from "./PreviewPanel";
+import dynamic from "next/dynamic";
+const PreviewPanel = dynamic(() => import("./PreviewPanel"), { ssr: false });
 
 /**
  * Documents table component props
