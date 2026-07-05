@@ -1,0 +1,81 @@
+"use client";
+
+/**
+ * Configuration Comparison — Chapter 34.9. Diffs the real, persisted config of
+ * two selected versions; only changed rows are highlighted. Fields the frozen
+ * Pipeline schema does not carry (prompt, temperature, embedding model) are not
+ * shown — no fabrication.
+ */
+
+import { ArrowRight } from "lucide-react";
+
+import { Card } from "@/components/ui/card";
+import { diffConfigs, extractConfigView } from "@/lib/pipeline-history";
+import type { PipelineWithRun } from "@/types";
+
+interface VersionComparisonProps {
+  versionA: PipelineWithRun | null;
+  versionB: PipelineWithRun | null;
+}
+
+export function VersionComparison({ versionA, versionB }: VersionComparisonProps) {
+  if (!versionA || !versionB) {
+    return (
+      <Card className="p-8 text-center text-sm text-slate-400">
+        Select two versions in the table above to compare their configuration.
+      </Card>
+    );
+  }
+
+  if (versionA.id === versionB.id) {
+    return (
+      <Card className="p-8 text-center text-sm text-slate-400">
+        Pick two different versions to see a comparison.
+      </Card>
+    );
+  }
+
+  const rows = diffConfigs(extractConfigView(versionA), extractConfigView(versionB));
+  const changedCount = rows.filter((r) => r.changed).length;
+
+  return (
+    <Card className="overflow-x-auto p-0">
+      <div className="flex items-center justify-between border-b border-line px-4 py-3">
+        <h3 className="text-sm font-semibold text-slate-200">Configuration Comparison</h3>
+        <span className="text-xs text-slate-500">
+          {changedCount === 0 ? "Identical configuration" : `${changedCount} field${changedCount === 1 ? "" : "s"} changed`}
+        </span>
+      </div>
+      <table className="w-full min-w-[520px] text-sm">
+        <thead>
+          <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-slate-500">
+            <th scope="col" className="px-4 py-3 font-medium">Field</th>
+            <th scope="col" className="px-4 py-3 font-medium">v{versionA.version}</th>
+            <th scope="col" className="px-4 py-3 font-medium">v{versionB.version}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr
+              key={row.key}
+              className={`border-b border-line/50 last:border-0 ${row.changed ? "bg-amber-500/5" : ""}`}
+            >
+              <th scope="row" className="px-4 py-3 text-left font-medium text-slate-300">{row.label}</th>
+              <td className="px-4 py-3 font-mono text-slate-400">{row.aValue}</td>
+              <td className="px-4 py-3 font-mono">
+                {row.changed ? (
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-amber-400">
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                    {row.bValue}
+                  </span>
+                ) : (
+                  <span className="text-slate-600">{row.bValue}</span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Card>
+  );
+}
