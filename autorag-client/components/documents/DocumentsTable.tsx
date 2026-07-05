@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * Documents Table — Chapter 31.9
+ * Documents Table — Chapter 31.9 (Phase 2 Enhancement)
  * Main data table with columns: name, type, size, uploaded by, date, status, chunks, actions
+ * Phase 2: Added checkbox selection for bulk operations
  */
 
 import { useState } from "react";
@@ -19,6 +20,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/services/api-client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table,
   TableBody,
@@ -34,12 +36,16 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { Document, DocumentStatus } from "@/types";
+import MetadataDrawer from "./MetadataDrawer";
+import PreviewPanel from "./PreviewPanel";
 
 interface DocumentsTableProps {
   documents: Document[];
   isLoading: boolean;
   error: Error | null;
   onRefresh: () => void;
+  selectedIds: string[];
+  onSelectionChange: (ids: string[]) => void;
 }
 
 export default function DocumentsTable({
@@ -47,8 +53,12 @@ export default function DocumentsTable({
   isLoading,
   error,
   onRefresh,
+  selectedIds,
+  onSelectionChange,
 }: DocumentsTableProps) {
   const queryClient = useQueryClient();
+  const [previewDocId, setPreviewDocId] = useState<string | null>(null);
+  const [metadataDocId, setMetadataDocId] = useState<string | null>(null);
 
   const reprocessMutation = useMutation({
     mutationFn: (docId: string) => apiClient.reprocessDocument(docId),
@@ -63,6 +73,26 @@ export default function DocumentsTable({
       queryClient.invalidateQueries({ queryKey: ["documents"] });
     },
   });
+
+  // Checkbox selection handlers
+  const isAllSelected = documents.length > 0 && selectedIds.length === documents.length;
+  const isSomeSelected = selectedIds.length > 0 && selectedIds.length < documents.length;
+
+  const handleSelectAll = () => {
+    if (isAllSelected) {
+      onSelectionChange([]);
+    } else {
+      onSelectionChange(documents.map((doc) => doc.id));
+    }
+  };
+
+  const handleSelectOne = (docId: string) => {
+    if (selectedIds.includes(docId)) {
+      onSelectionChange(selectedIds.filter((id) => id !== docId));
+    } else {
+      onSelectionChange([...selectedIds, docId]);
+    }
+  };
 
   const getStatusBadge = (status: DocumentStatus) => {
     const variants: Record<DocumentStatus, { variant: "default" | "secondary" | "destructive" | "outline"; label: string }> = {
@@ -137,84 +167,125 @@ export default function DocumentsTable({
   }
 
   return (
-    <div className="border rounded-lg">
-      <Table aria-label="Documents table">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Type</TableHead>
-            <TableHead>Size</TableHead>
-            <TableHead>Uploaded</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {documents.map((doc) => (
-            <TableRow key={doc.id}>
-              <TableCell className="font-medium">
-                <div className="flex items-center gap-2">
-                  {getFileTypeIcon(doc.mime_type)}
-                  <span className="truncate max-w-xs">{doc.file_name}</span>
-                </div>
-              </TableCell>
-              <TableCell>
-                {doc.mime_type.includes("pdf")
-                  ? "PDF"
-                  : doc.mime_type.includes("word")
-                  ? "DOCX"
-                  : doc.mime_type.includes("text")
-                  ? "TXT"
-                  : "Other"}
-              </TableCell>
-              <TableCell>{formatFileSize(doc.file_size)}</TableCell>
-              <TableCell>{formatDate(doc.uploaded_at)}</TableCell>
-              <TableCell>{getStatusBadge(doc.status)}</TableCell>
-              <TableCell className="text-right">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm">
-                      <MoreVertical className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem data-testid="preview-button">
-                      <Eye className="h-4 w-4 mr-2" />
-                      Preview
-                    </DropdownMenuItem>
-                    <DropdownMenuItem data-testid="metadata-button">
-                      <FileText className="h-4 w-4 mr-2" />
-                      Metadata
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => reprocessMutation.mutate(doc.id)}
-                      data-testid="reprocess-button"
-                    >
-                      <RefreshCw className="h-4 w-4 mr-2" />
-                      Reprocess
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                      <Download className="h-4 w-4 mr-2" />
-                      Download
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                      <Archive className="h-4 w-4 mr-2" />
-                      Archive
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => deleteMutation.mutate(doc.id)}
-                      className="text-red-500"
-                    >
-                      <Trash2 className="h-4 w-4 mr-2" />
-                      Delete
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </TableCell>
+    <>
+      <div className="border rounded-lg">
+        <Table aria-label="Documents table">
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-12">
+                <Checkbox
+                  checked={isAllSelected}
+                  onCheckedChange={handleSelectAll}
+                  aria-label="Select all documents"
+                  className={isSomeSelected ? "data-[state=checked]:bg-orange-500" : ""}
+                />
+              </TableHead>
+              <TableHead>Name</TableHead>
+              <TableHead>Type</TableHead>
+              <TableHead>Size</TableHead>
+              <TableHead>Uploaded</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+          </TableHeader>
+          <TableBody>
+            {documents.map((doc) => (
+              <TableRow key={doc.id}>
+                <TableCell>
+                  <Checkbox
+                    checked={selectedIds.includes(doc.id)}
+                    onCheckedChange={() => handleSelectOne(doc.id)}
+                    aria-label={`Select ${doc.file_name}`}
+                  />
+                </TableCell>
+                <TableCell className="font-medium">
+                  <div className="flex items-center gap-2">
+                    {getFileTypeIcon(doc.mime_type)}
+                    <span className="truncate max-w-xs">{doc.file_name}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  {doc.mime_type.includes("pdf")
+                    ? "PDF"
+                    : doc.mime_type.includes("word")
+                    ? "DOCX"
+                    : doc.mime_type.includes("text")
+                    ? "TXT"
+                    : "Other"}
+                </TableCell>
+                <TableCell>{formatFileSize(doc.file_size)}</TableCell>
+                <TableCell>{formatDate(doc.uploaded_at)}</TableCell>
+                <TableCell>{getStatusBadge(doc.status)}</TableCell>
+                <TableCell className="text-right">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="sm">
+                        <MoreVertical className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        onClick={() => setPreviewDocId(doc.id)}
+                        data-testid="preview-button"
+                      >
+                        <Eye className="h-4 w-4 mr-2" />
+                        Preview
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => setMetadataDocId(doc.id)}
+                        data-testid="metadata-button"
+                      >
+                        <FileText className="h-4 w-4 mr-2" />
+                        Metadata
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => reprocessMutation.mutate(doc.id)}
+                        data-testid="reprocess-button"
+                      >
+                        <RefreshCw className="h-4 w-4 mr-2" />
+                        Reprocess
+                      </DropdownMenuItem>
+                      <DropdownMenuItem>
+                        <Download className="h-4 w-4 mr-2" />
+                        Download
+                      </DropdownMenuItem>
+                      <DropdownMenuItem>
+                        <Archive className="h-4 w-4 mr-2" />
+                        Archive
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => deleteMutation.mutate(doc.id)}
+                        className="text-red-500"
+                      >
+                        <Trash2 className="h-4 w-4 mr-2" />
+                        Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* Preview Panel */}
+      {previewDocId && (
+        <PreviewPanel
+          documentId={previewDocId}
+          open={!!previewDocId}
+          onClose={() => setPreviewDocId(null)}
+        />
+      )}
+
+      {/* Metadata Drawer */}
+      {metadataDocId && (
+        <MetadataDrawer
+          documentId={metadataDocId}
+          open={!!metadataDocId}
+          onClose={() => setMetadataDocId(null)}
+        />
+      )}
+    </>
   );
 }

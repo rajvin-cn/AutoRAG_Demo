@@ -12,6 +12,7 @@ import type {
   ApproveResponse,
   ApprovalDecision,
   AuditEvent,
+  BulkOperationResponse,
   ChunkStrategy,
   ConfiguratorStepRequest,
   ConfiguratorStepResponse,
@@ -27,6 +28,7 @@ import type {
   PaginatedProjects,
   Pipeline,
   PipelineDetail,
+  ProcessingStatusResponse,
   Project,
   RetrievalResult,
   ScoreResult,
@@ -203,6 +205,51 @@ export const apiClient = {
       method: "PUT",
       body: JSON.stringify(updates),
     }),
+
+  // ── Phase 2: Processing Status & Bulk Operations (F-17 Phase 2) ───────────────
+  /** GET /documents/{id}/status — get live processing status with stage details. */
+  getProcessingStatus: (documentId: string): Promise<ProcessingStatusResponse> =>
+    apiFetch(`/api/v1/documents/${documentId}/status`),
+
+  /** POST /documents/bulk/delete — bulk delete multiple documents. */
+  bulkDeleteDocuments: (documentIds: string[]): Promise<BulkOperationResponse> =>
+    apiFetch("/api/v1/documents/bulk/delete", {
+      method: "POST",
+      body: JSON.stringify({ document_ids: documentIds }),
+    }),
+
+  /** POST /documents/bulk/archive — bulk archive multiple documents. */
+  bulkArchiveDocuments: (documentIds: string[]): Promise<BulkOperationResponse> =>
+    apiFetch("/api/v1/documents/bulk/archive", {
+      method: "POST",
+      body: JSON.stringify({ document_ids: documentIds }),
+    }),
+
+  /** POST /documents/bulk/reprocess — bulk reprocess multiple documents. */
+  bulkReprocessDocuments: (documentIds: string[]): Promise<BulkOperationResponse> =>
+    apiFetch("/api/v1/documents/bulk/reprocess", {
+      method: "POST",
+      body: JSON.stringify({ document_ids: documentIds }),
+    }),
+
+  /** GET /documents/export/metadata — export metadata as CSV. */
+  exportDocumentMetadata: async (documentIds?: string[]): Promise<Blob> => {
+    const params = new URLSearchParams();
+    if (documentIds && documentIds.length > 0) {
+      params.set("ids", documentIds.join(","));
+    }
+    const qs = params.toString() ? `?${params.toString()}` : "";
+    const res = await fetch(`${BASE_URL}/api/v1/documents/export/metadata${qs}`, {
+      headers: {
+        "X-Trace-ID": crypto.randomUUID(),
+      },
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`HTTP ${res.status}: ${text}`);
+    }
+    return await res.blob();
+  },
 
   // ── Health (NON-enveloped; used for the Header connectivity dot) ──────────────
   checkHealth: async (): Promise<HealthResponse> => {

@@ -359,3 +359,64 @@ export interface DocumentFilters {
   min_size?: number;
   max_size?: number;
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Phase 2 Types — Processing Status & Bulk Operations (Chapter 31.12, 31.14)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Detailed processing status response from GET /documents/{id}/status. */
+export interface ProcessingStatusResponse {
+  document_id: string;
+  current_stage: DocumentStatus;
+  stages: ProcessingStageDetail[];
+  overall_progress: number; // 0-100
+  estimated_completion?: string; // ISO timestamp
+  error_message?: string;
+}
+
+/** Individual stage detail with timing and progress. */
+export interface ProcessingStageDetail {
+  stage: "uploaded" | "validating" | "chunking" | "embedding" | "indexed" | "failed";
+  status: "pending" | "active" | "complete" | "failed";
+  started_at?: string;
+  completed_at?: string;
+  duration_ms?: number;
+  progress?: number; // 0-100 for current stage
+  chunks_processed?: number;
+  chunks_total?: number;
+  error?: string;
+}
+
+/** Bulk operation request payload. */
+export interface BulkOperationRequest {
+  document_ids: string[];
+  operation: "delete" | "archive" | "reprocess" | "assign_tags" | "assign_pipeline";
+  metadata?: Record<string, unknown>; // For tags/pipeline assignment
+}
+
+/** Bulk operation response. */
+export interface BulkOperationResponse {
+  job_id: string;
+  total_documents: number;
+  status: "queued" | "processing" | "completed" | "failed";
+  results?: {
+    succeeded: string[]; // document IDs
+    failed: string[]; // document IDs
+  };
+  error?: string;
+}
+
+/** CSV metadata export structure. */
+export interface DocumentMetadataExport {
+  id: string;
+  file_name: string;
+  mime_type: string;
+  file_size: number;
+  status: DocumentStatus;
+  uploaded_at: string;
+  uploaded_by: string;
+  chunk_count?: number;
+  tags?: string[];
+  categories?: string[];
+  pipeline_id?: string;
+}
