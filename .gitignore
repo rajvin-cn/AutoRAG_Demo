@@ -279,6 +279,7 @@ coverage/
 *.orig
 jay_project_observations
 
-# Generated reports (post_pr_update.py output)
+# Personal maintenance scripts + generated reports
+scripts/post_pr_update.py
 scripts/LINK_REPORT.txt
 scripts/audit_history/
