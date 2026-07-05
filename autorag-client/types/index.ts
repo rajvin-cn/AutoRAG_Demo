@@ -350,6 +350,10 @@ export interface ProcessingStage {
 }
 
 /** Document filters (Chapter 31.13). */
+/**
+ * Document list filters with pagination and sorting support
+ * Phase 4: Added page, page_size, sort_by, sort_order
+ */
 export interface DocumentFilters {
   search?: string;
   status?: DocumentStatus;
@@ -358,6 +362,11 @@ export interface DocumentFilters {
   uploaded_before?: string;
   min_size?: number;
   max_size?: number;
+  // Phase 4: Pagination and sorting
+  page?: number;
+  page_size?: number;
+  sort_by?: "file_name" | "uploaded_at" | "file_size" | "status";
+  sort_order?: "asc" | "desc";
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

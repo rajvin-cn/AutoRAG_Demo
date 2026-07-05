@@ -1,9 +1,10 @@
 "use client";
 
 /**
- * Documents Table — Chapter 31.9 (Phase 2 Enhancement)
+ * Documents Table — Chapter 31.9 (Phase 4 Enhancement)
  * Main data table with columns: name, type, size, uploaded by, date, status, chunks, actions
  * Phase 2: Added checkbox selection for bulk operations
+ * Phase 4: Added sortable column headers with visual indicators
  */
 
 import { useState } from "react";
@@ -15,6 +16,9 @@ import {
   Trash2,
   MoreVertical,
   FileText,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/services/api-client";
@@ -46,6 +50,10 @@ interface DocumentsTableProps {
   onRefresh: () => void;
   selectedIds: string[];
   onSelectionChange: (ids: string[]) => void;
+  // Phase 4: Sorting support
+  sortBy?: "file_name" | "uploaded_at" | "file_size" | "status";
+  sortOrder?: "asc" | "desc";
+  onSortChange: (sortBy: "file_name" | "uploaded_at" | "file_size" | "status") => void;
 }
 
 export default function DocumentsTable({
@@ -55,6 +63,9 @@ export default function DocumentsTable({
   onRefresh,
   selectedIds,
   onSelectionChange,
+  sortBy,
+  sortOrder,
+  onSortChange,
 }: DocumentsTableProps) {
   const queryClient = useQueryClient();
   const [previewDocId, setPreviewDocId] = useState<string | null>(null);
@@ -132,6 +143,32 @@ export default function DocumentsTable({
     return <FileText className="h-4 w-4 text-muted-foreground" />;
   };
 
+  // Phase 4: Sortable header component
+  const SortableHeader = ({
+    label,
+    sortKey,
+  }: {
+    label: string;
+    sortKey: "file_name" | "uploaded_at" | "file_size" | "status";
+  }) => {
+    const isActive = sortBy === sortKey;
+    const Icon = !isActive
+      ? ArrowUpDown
+      : sortOrder === "asc"
+      ? ArrowUp
+      : ArrowDown;
+
+    return (
+      <button
+        onClick={() => onSortChange(sortKey)}
+        className="flex items-center gap-1 hover:text-foreground transition-colors"
+      >
+        {label}
+        <Icon className={`h-4 w-4 ${isActive ? "text-orange-500" : "text-muted-foreground"}`} />
+      </button>
+    );
+  };
+
   if (error) {
     return (
       <div className="text-center py-12">
@@ -180,11 +217,19 @@ export default function DocumentsTable({
                   className={isSomeSelected ? "data-[state=checked]:bg-orange-500" : ""}
                 />
               </TableHead>
-              <TableHead>Name</TableHead>
+              <TableHead>
+                <SortableHeader label="Name" sortKey="file_name" />
+              </TableHead>
               <TableHead>Type</TableHead>
-              <TableHead>Size</TableHead>
-              <TableHead>Uploaded</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>
+                <SortableHeader label="Size" sortKey="file_size" />
+              </TableHead>
+              <TableHead>
+                <SortableHeader label="Uploaded" sortKey="uploaded_at" />
+              </TableHead>
+              <TableHead>
+                <SortableHeader label="Status" sortKey="status" />
+              </TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>

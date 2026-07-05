@@ -1,10 +1,12 @@
 "use client";
 
 /**
- * Search & Filters — Chapter 31.13
+ * Search & Filters — Chapter 31.13 (Phase 4 Enhanced)
  * Search by name/tags/category; filter by type/status/date/size
+ * Phase 4: Added debounced search (500ms delay)
  */
 
+import { useState, useEffect, useRef } from "react";
 import { Search, Filter, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -23,14 +25,40 @@ interface SearchFiltersProps {
   totalResults: number;
 }
 
+const SEARCH_DEBOUNCE_MS = 500;
+
 export default function SearchFilters({
   filters,
   onFiltersChange,
   totalResults,
 }: SearchFiltersProps) {
+  // Phase 4: Local search state for immediate UI feedback
+  const [localSearch, setLocalSearch] = useState(filters.search || "");
+  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Phase 4: Debounced search handler
   const handleSearchChange = (search: string) => {
-    onFiltersChange({ ...filters, search: search || undefined });
+    setLocalSearch(search);
+
+    // Clear previous timer
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+
+    // Set new timer to update filters after delay
+    debounceTimerRef.current = setTimeout(() => {
+      onFiltersChange({ ...filters, search: search || undefined });
+    }, SEARCH_DEBOUNCE_MS);
   };
+
+  // Cleanup timer on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleStatusChange = (status: string) => {
     onFiltersChange({
@@ -51,12 +79,12 @@ export default function SearchFilters({
 
   return (
     <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-      {/* Search Input */}
+      {/* Search Input (Phase 4: Debounced) */}
       <div className="relative flex-1 w-full">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           placeholder="Search documents..."
-          value={filters.search || ""}
+          value={localSearch}
           onChange={(e) => handleSearchChange(e.target.value)}
           className="pl-9"
           data-testid="search-input"

@@ -168,17 +168,24 @@ export const apiClient = {
   },
 
   // ── Documents Management (F-17; Chapter 31) ───────────────────────────────────
-  /** GET /documents — list documents with optional filters (API_SPEC § GET /documents). */
-  listDocuments: async (filters?: DocumentFilters): Promise<Document[]> => {
+  /**
+   * GET /documents — list documents with optional filters (API_SPEC § GET /documents).
+   * Phase 4: Returns full paginated response with total count
+   */
+  listDocuments: async (filters?: DocumentFilters): Promise<DocumentsListResponse> => {
     const params = new URLSearchParams();
     if (filters?.search) params.set("search", filters.search);
     if (filters?.status) params.set("status", filters.status);
     if (filters?.mime_type) params.set("mime_type", filters.mime_type);
     if (filters?.uploaded_after) params.set("uploaded_after", filters.uploaded_after);
     if (filters?.uploaded_before) params.set("uploaded_before", filters.uploaded_before);
+    // Phase 4: Pagination and sorting
+    if (filters?.page !== undefined) params.set("page", String(filters.page));
+    if (filters?.page_size !== undefined) params.set("page_size", String(filters.page_size));
+    if (filters?.sort_by) params.set("sort_by", filters.sort_by);
+    if (filters?.sort_order) params.set("sort_order", filters.sort_order);
     const qs = params.toString() ? `?${params.toString()}` : "";
-    const data = await apiFetch<DocumentsListResponse>(`/api/v1/documents${qs}`);
-    return data.documents;
+    return await apiFetch<DocumentsListResponse>(`/api/v1/documents${qs}`);
   },
 
   /** GET /documents/{id} — get document detail with chunk counts. */
