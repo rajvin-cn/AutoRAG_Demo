@@ -129,6 +129,20 @@ export interface HealthResponse {
   service: string;
 }
 
+/**
+ * GET /health envelope `data` payload (F-19). The backend actually returns an
+ * enveloped body — `{ status, data: { service, version, environment, status }, ... }`
+ * (autorag-server/app/main.py health_check). `checkHealth` reads it raw for the
+ * header dot; the System Health Dashboard unwraps `data` via apiClient.getSystemHealth
+ * to surface the real version/environment/status.
+ */
+export interface SystemHealth {
+  service: string;
+  version: string;
+  environment: string;
+  status: string; // "healthy"
+}
+
 export interface CreatePipelineRequest {
   project_id: string;
   version: string;
