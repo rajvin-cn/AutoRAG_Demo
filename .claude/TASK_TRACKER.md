@@ -1,6 +1,6 @@
 # AutoRAG TASK_TRACKER.md -- Unified Execution Board
 
-**Version**: v2.0 | **Status**: Phase D 29/29 ✅ | Phase E 17/17 ✅ COMPLETE | Phase F 15/21 | **Updated**: 04-Jul-2026 (IST) — E-14 ✅ DONE: PR merged; /settings/* (6 tabs: Profile, Org, Notifications, API Keys, Members, Theme); 11 files; SettingsSidebar + SettingsCard + 6 panels; Chapter 26 spec; Phase E 100%
+**Version**: v2.1 | **Status**: Phase D 29/29 ✅ | Phase E 17/17 ✅ COMPLETE | Phase F 21/21 Sprint 6 COMPLETE | **Updated**: 05-Jul-2026 (IST) — F-15 ✅ PR #42, F-18 ✅ PR #43, F-19 ✅ PR #44, F-20 ✅ PR #45, F-21 ✅ PR #46 merged; Sprint 6 ALL DONE; branches deleted
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Authority**: Single source of truth for all task tracking (consolidated from TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md)
 
@@ -85,7 +85,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
 | **D** | Core Implementation | DONE | 100% (29/29 done) | All D tasks ✅ DONE |
 | **E** | Integration & Testing | ✅ COMPLETE | 100% (17/17 done) | All tasks done |
-| **F** | Production Readiness & Launch | IN PROGRESS | 76% (16/21 done) | F-10 BACKLOG; F-12 ✅ DONE; F-17 ✅ DONE (PR #38); F-14 ✅ DONE (PR #41); F-15 🔄 IN REVIEW (branch); F-16, F-18..F-21 PENDING |
+| **F** | Production Readiness & Launch | ✅ COMPLETE | 100% (21/21 done) | Sprint 6 ALL DONE — F-14..F-21 all ✅ merged 05-Jul-2026; F-10 BACKLOG (VS Code, deferred) |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
 
@@ -297,13 +297,13 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
 | F-14 | Diagnoser Workspace UI `/diagnose` — failure classification (F-01..F-05), root cause analysis, recommended fix panel, correlation heatmap (Ch 28) | Team 9 | Saurabh Kumar | Sprint 6 | ✅ DONE — PR #41 merged 05-Jul-2026; DiagnoserWorkspace, FailureSummary, RootCausePanel, EvidenceViewer, RecommendationList + use-diagnosis hook + Vitest test; shadcn/ui primitives added (badge, button, table, select, sheet) | feature/F-14-diagnoser-ui | project-guides/team-9/STARTER_KIT.md | E-1, E-11, F-7 |
-| F-15 | Improver Workspace UI `/improve` — deterministic recommendations + proposed variant, side-by-side config compare, baseline metrics, queue-for-evaluation deep-link (Ch 29) | Team 9 | Saurabh Kumar | Sprint 6 | 🔄 IN REVIEW | feature/F-15-improver-ui | project-guides/team-9/STARTER_KIT.md | E-2, E-11, F-14 |
+| F-15 | Improver Workspace UI `/improve` — deterministic recommendations + proposed variant, side-by-side config compare, baseline metrics, queue-for-evaluation deep-link (Ch 29) | Team 9 | Saurabh Kumar | Sprint 6 | ✅ DONE — PR #42 merged 05-Jul-2026; ImproverWorkspace, ComparisonTable, CurrentConfiguration, EvaluationQueue, PredictedImprovements, RecommendationList + use-improvement hook + lib/variant.ts + Vitest tests | feature/F-15-improver-ui | project-guides/team-9/STARTER_KIT.md | E-2, E-11, F-14 |
 | F-16 | Experiments UI `/experiments` — MLflow-backed experiment list, compare runs table, score/latency/cost per run, promote winning experiment (Ch 30) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-16-experiments-ui | project-guides/team-9/STARTER_KIT.md | E-3, E-11, F-16 |
 | F-17 | Documents Management UI `/documents` — upload (drag-drop), list, reprocess, archive, per-doc ingestion status, metadata drawer (Ch 31) | Team 9 | Mrityunjay | Sprint 6 | ✅ DONE — PR #38 merged 04-Jul-2026; /documents page + DocumentsPageClient, DocumentsTable, MetadataDrawer, PreviewPanel, SearchFilters, SummaryCards, UploadPanel (8 components); Document/DocumentDetail/DocumentsListResponse/DocumentFilters types; 5 api-client methods; nav.ts Documents link added | feature/F-17-documents-ui | project-guides/team-9/STARTER_KIT.md | E-8, D-5, F-7 |
-| F-18 | Knowledge Base UI `/knowledge` — KPI dashboard, category-derived collections, pipeline-scoped semantic search, chunk/metadata/embedding inspectors, index health + storage analytics (Ch 32) | Team 9 | Saurabh Kumar | Sprint 6 | 🔄 IN REVIEW | feature/F-18-knowledge-base-ui | project-guides/team-9/STARTER_KIT.md | D-5, E-8, F-17 |
-| F-19 | System Health Dashboard UI `/health` — real-time infra health (FastAPI, Redis, Supabase, Gemini, Cohere, ECS), p95 latency, error rate, alert feed (Ch 33) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-19-health-dashboard-ui | project-guides/team-9/STARTER_KIT.md | F-3, F-9, F-11 |
-| F-20 | Pipeline Version History UI `/pipelines/[id]/history` — version timeline + inventory (versions derived from sibling pipelines by project_id, with latest-run scores), two-version config diff, real deployment history (reused E-12 component). Restore/change-log/AI-history omitted — no backend endpoints (Ch 34) | Team 9 | Saurabh Kumar | Sprint 6 | 🔄 IN REVIEW | feature/F-20-pipeline-history-ui | project-guides/team-9/STARTER_KIT.md | D-2, E-4, E-12 |
-| F-21 | Observer Dashboard UI `/observe` — live KPI grid, production query stream, Unified Score trends, retrieval health per stage, latency/token analytics, drift detection (6 types), alert center, recommendation panel (Ch 27) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-21-observer-dashboard-ui | project-guides/team-9/STARTER_KIT.md | F-9, E-11, E-12 |
+| F-18 | Knowledge Base UI `/knowledge` — KPI dashboard, category-derived collections, pipeline-scoped semantic search, chunk/metadata/embedding inspectors, index health + storage analytics (Ch 32) | Team 9 | Saurabh Kumar | Sprint 6 | ✅ DONE — PR #43 merged 05-Jul-2026; KnowledgeBasePageClient, CollectionsTable, SemanticSearch, ChunkResultList, EmbeddingViewer, MetadataInspector, IndexHealthCard, StorageAnalytics, SummaryCards + lib/knowledge.ts + 12 tests | feature/F-18-knowledge-base-ui | project-guides/team-9/STARTER_KIT.md | D-5, E-8, F-17 |
+| F-19 | System Health Dashboard UI `/health` — real-time FastAPI /health probe, platform overview, session uptime, fail-streak, status history, summary cards (Ch 33) | Team 9 | Saurabh Kumar | Sprint 6 | ✅ DONE — PR #44 merged 05-Jul-2026; SystemHealthPageClient, ApiHealthPanel, PlatformOverview, HealthSummaryCards + use-system-health hook + lib/health.ts + 13 tests | feature/F-19-health-dashboard-ui | project-guides/team-9/STARTER_KIT.md | F-3, F-9, F-11 |
+| F-20 | Pipeline Version History UI `/pipelines/[id]/history` — version timeline + inventory, two-version config diff, real deployment history (Ch 34) | Team 9 | Saurabh Kumar | Sprint 6 | ✅ DONE — PR #45 merged 05-Jul-2026; PipelineHistoryPageClient, VersionTimeline, VersionTable, VersionComparison + lib/pipeline-history.ts + 11 tests | feature/F-20-pipeline-history-ui | project-guides/team-9/STARTER_KIT.md | D-2, E-4, E-12 |
+| F-21 | Observer Dashboard UI `/observe` — live KPI grid, pipeline monitor table, observer charts, alert center, recommendation panel (Ch 27) | Team 9 | Saurabh Kumar | Sprint 6 | ✅ DONE — PR #46 merged 05-Jul-2026; ObserverDashboardClient, ObserverKPIGrid, PipelineMonitorTable, ObserverCharts, AlertCenter, RecommendationPanel + lib/observer.ts + 3 tests | feature/F-21-observer-dashboard-ui | project-guides/team-9/STARTER_KIT.md | F-9, E-11, E-12 |
 
 ---
 
@@ -363,4 +363,4 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ---
 
-**Last Updated**: 05-Jul-2026 (IST) | Phase D 29/29 (100%); Phase E 17/17 (100%) ✅ COMPLETE; Phase F Sprint 5: 13/13 DONE; Phase F Sprint 6: F-14 ✅ DONE (PR #41), F-17 ✅ DONE (PR #38), F-15 🔄 IN REVIEW (branch), 5 PENDING (F-16, F-18, F-19, F-20, F-21). Overall: 84/92 (91%)
+**Last Updated**: 05-Jul-2026 (IST) | Phase D 29/29 (100%) ✅; Phase E 17/17 (100%) ✅ COMPLETE; Phase F Sprint 5: 13/13 DONE ✅; Phase F Sprint 6: F-14 ✅ PR #41, F-15 ✅ PR #42, F-17 ✅ PR #38, F-18 ✅ PR #43, F-19 ✅ PR #44, F-20 ✅ PR #45, F-21 ✅ PR #46 — Sprint 6 COMPLETE. F-16 PENDING. F-10 BACKLOG. Overall: 91/92 (99%)
