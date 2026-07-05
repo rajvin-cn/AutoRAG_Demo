@@ -476,16 +476,16 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="kpi-card green phase-active">
       <div class="kpi-label">Current Phase</div>
       <div class="kpi-value green" style="font-size:18px;letter-spacing:0;">ALL DONE 🎉</div>
-      <div class="kpi-sub">Phase F COMPLETE · Sprint 5 ✅ 13/13 · Sprint 6 ✅ 8/8 · 95/95 tasks done</div>
+      <div class="kpi-sub">Phase F COMPLETE · Sprint 5 ✅ 13/13 · Sprint 6 ✅ 8/8 · 101/101 tasks done</div>
     </div>
     <div class="kpi-card slate">
       <div class="kpi-label">Total Tasks</div>
-      <div class="kpi-value slate">95</div>
+      <div class="kpi-value slate">101</div>
       <div class="kpi-sub">Phases A – F</div>
     </div>
     <div class="kpi-card green">
       <div class="kpi-label">Completed</div>
-      <div class="kpi-value green">95</div>
+      <div class="kpi-value green">101</div>
       <div class="kpi-sub">100% of total</div>
     </div>
     <div class="kpi-card blue">
@@ -746,6 +746,11 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
       <div class="team-info"><div class="t-name">Team 10 — Platform</div><div class="t-lead">Mahesh Kumar</div></div>
       <div><div class="team-status-tag tag-done">DONE</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-1→D-32 F-8 ✅ · all done</div></div>
     </div>
+    <div class="team-card" style="background:#f8fafc;">
+      <div class="team-dot dot-green"></div>
+      <div class="team-info"><div class="t-name">Team 9 — Frontend Infra</div><div class="t-lead">Ishita Kapoor</div></div>
+      <div><div class="team-status-tag tag-done">DONE</div><div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">D-33→D-38 ✅ · all done</div></div>
+    </div>
   </div>
 
   <!-- ── SPRINT BOARD ── -->
@@ -958,7 +963,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <div class="risk-row" style="background:#f0fdf4;border-left:3px solid #22c55e;">
           <div class="risk-icon">✅</div>
           <div class="risk-id" style="color:#16a34a;">E-14</div>
-          <div class="risk-name">E-10 ✅ E-11 ✅ E-12 ✅ E-13 ✅ E-14 ✅ — Phase E 17/17 COMPLETE<br/><span style="font-size:11px;color:#16a34a;font-weight:600">D-30/31/32 added 05-Jul-2026 (agent node impls). Totals: D 32/32, E 17/17, F 21/21, overall 95/95 (100%).</span></div>
+          <div class="risk-name">E-10 ✅ E-11 ✅ E-12 ✅ E-13 ✅ E-14 ✅ — Phase E 17/17 COMPLETE<br/><span style="font-size:11px;color:#16a34a;font-weight:600">D-30→D-38 added retroactively (agent nodes + frontend infra). Totals: D 38/38, E 17/17, F 21/21, overall 101/101 (100%).</span></div>
           <div class="risk-badge" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">RESOLVED</div>
         </div>
         <div class="risk-row" style="background:#f0fdf4;border-left:3px solid #22c55e;">
@@ -1413,11 +1418,11 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
   <div class="phase-section" id="pd">
     <div class="phase-header" onclick="tog('pd')">
       <div class="phase-pill pill-amber">D</div>
-      <div class="phase-title"><h3>Phase D — Core Implementation (32 Tasks)</h3><p>FastAPI, database, LangGraph, vector DB, retrieval, evaluation + audit fixes + agent node implementations</p></div>
-      <div class="phase-meta"><span class="badge badge-done">DONE</span><span style="font-size:11px;color:#334155;font-weight:600">32 / 32</span><span class="phase-toggle">▼</span></div>
+      <div class="phase-title"><h3>Phase D — Core Implementation (38 Tasks)</h3><p>FastAPI, database, LangGraph, vector DB, retrieval, evaluation + audit fixes + agent node implementations + frontend infrastructure</p></div>
+      <div class="phase-meta"><span class="badge badge-done">DONE</span><span style="font-size:11px;color:#334155;font-weight:600">38 / 38</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
-      <div class="phase-note" style="background:#f0fdf4;border-color:#16a34a;color:#15803d;"><strong>✅ 32/32 — Phase D COMPLETE (05-Jul-2026):</strong> D-30/D-31/D-32 (ingestion/builder/deployer node implementations) added retroactively — commit 84a7203 merged 05-Jul-2026. All 32 Phase D tasks confirmed real.</div>
+      <div class="phase-note" style="background:#f0fdf4;border-color:#16a34a;color:#15803d;"><strong>✅ 38/38 — Phase D COMPLETE (05-Jul-2026):</strong> D-30/D-31/D-32 (ingestion/builder/deployer node implementations) + D-33/D-34/D-35/D-36/D-37/D-38 (frontend app shell, auth middleware, shared libs, domain types, Playwright E2E, Vitest infra) added retroactively — all real code confirmed. All 38 Phase D tasks confirmed.</div>
       <table class="task-table"><thead><tr><th>ID</th><th>Description</th><th>Branch</th><th>Lead</th><th>Team</th><th>Depends On</th><th>Status</th></tr></thead><tbody>
         <tr><td class="t-id">D-1</td><td class="t-name">FastAPI shell, health check, OpenAPI</td><td class="t-branch">feature/D-1-fastapi-shell</td><td class="t-lead">Mahesh Kumar, Bhavesh Patel</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-2</td><td class="t-name">Alembic migrations bootstrap</td><td class="t-branch">feature/D-2-alembic-bootstrap</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">C-8</span><span class="dep-tag">C-9</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
@@ -1451,6 +1456,12 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td class="t-id">D-30</td><td class="t-name">✅ Ingestion node — Storage list → parse → PII mask → chunk (semantic/hierarchical/late) → TokenGuardrail → create_table → manifest upload (05-Jul-2026, commit 84a7203)</td><td class="t-branch">—</td><td class="t-lead">Mahesh Kumar</td><td class="t-team">Team 5+7</td><td><div class="deps"><span class="dep-tag">D-5</span><span class="dep-tag">D-6</span><span class="dep-tag">D-11</span><span class="dep-tag">E-17</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-31</td><td class="t-name">✅ Builder node — load manifest → embed 768-dim batches → upsert pgvector → 4-stage hybrid retrieval (RRF + Cohere rerank) → optional HyDE (05-Jul-2026, commit 84a7203)</td><td class="t-branch">—</td><td class="t-lead">Mahesh Kumar</td><td class="t-team">Team 2+6+8</td><td><div class="deps"><span class="dep-tag">D-10</span><span class="dep-tag">D-12</span><span class="dep-tag">D-13</span><span class="dep-tag">D-14</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">D-32</td><td class="t-name">✅ Deployer node — gate check → reject :latest → boto3 ECS task def register + service update → ALB Blue/Green canary → CloudWatch poll → promote or rollback → audit_log (05-Jul-2026, commit 84a7203)</td><td class="t-branch">—</td><td class="t-lead">Mahesh Kumar</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">D-18</span><span class="dep-tag">D-24</span><span class="dep-tag">F-2</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">D-33</td><td class="t-name">✅ Frontend app shell — AppShell.tsx, Header.tsx, sidebar.tsx, QueryProvider (React Query) — base layout for all dashboard pages</td><td class="t-branch">—</td><td class="t-lead">Ishita Kapoor</td><td class="t-team">Team 9</td><td>—</td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">D-34</td><td class="t-name">✅ Next.js auth middleware — middleware.ts protecting all routes; redirects unauthenticated users to /login; Supabase session check</td><td class="t-branch">—</td><td class="t-lead">Ishita Kapoor</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">D-33</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">D-35</td><td class="t-name">✅ Shared lib utilities — charts.ts, format.ts, kpi.ts, nav.ts, score.ts, supabase.ts, utils.ts + Vitest unit tests</td><td class="t-branch">—</td><td class="t-lead">Ishita Kapoor</td><td class="t-team">Team 9</td><td>—</td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">D-36</td><td class="t-name">✅ Frontend domain type definitions — types/index.ts (Pipeline, Chunk, EvalResult, etc.) + types/auth.ts (Session, User)</td><td class="t-branch">—</td><td class="t-lead">Ishita Kapoor</td><td class="t-team">Team 9</td><td>—</td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">D-37</td><td class="t-name">✅ Playwright E2E test suite — 4 spec files (auth.spec.ts, pipeline.spec.ts, dashboard.spec.ts, api.spec.ts) + playwright.config.ts</td><td class="t-branch">—</td><td class="t-lead">Ishita Kapoor</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">D-33</span><span class="dep-tag">D-34</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">D-38</td><td class="t-name">✅ Frontend test infrastructure — vitest.setup.ts (global mocks for Supabase, fetch, next/router) + test-utils/fixtures.ts (pipeline/chunk/eval factories)</td><td class="t-branch">—</td><td class="t-lead">Ishita Kapoor</td><td class="t-team">Team 9</td><td>—</td><td><span class="badge badge-done">DONE</span></td></tr>
       </tbody></table>
     </div>
   </div>

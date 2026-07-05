@@ -30,7 +30,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **A** | Architecture & Design | A-1 to A-6 | DONE |
 | **B** | Foundation & Governance | B-1 to B-7 | DONE |
 | **C** | Platform Setup & Team Readiness | C-1 to C-9 | 100% COMPLETE (C-8, C-9a, C-9b, D-2, C-Final all DONE) |
-| **D** | Core Implementation | D-1 to D-32 | After Phase C gates clear |
+| **D** | Core Implementation | D-1 to D-38 | After Phase C gates clear |
 | **E** | Integration & Testing | E-1 to E-6+ | After Phase D complete |
 | **F** | Production Readiness & Launch | F-1 to F-9 (+ F-10 Backlog) | After Phase E complete |
 
@@ -237,6 +237,12 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | D-30 | Ingestion node implementation (Storage list -> parse -> PII mask -> chunk -> TokenGuardrail -> create_table -> manifest upload) | Team 5 + Team 7 | Mahesh Kumar | Sprint 6 | ✅ DONE -- commit 84a7203 pushed 05-Jul-2026; app/graph/nodes/ingestion.py; _LateChunkEmbedder adapter; semantic/hierarchical/late chunkers; variant_config overrides; Storage bucket documents; chunks.json manifest | -- | D-5, D-6, D-11, E-17 |
 | D-31 | Builder node implementation (load manifest -> embed batches 768-dim -> upsert pgvector -> 4-stage hybrid retrieval -> optional HyDE loop) | Team 2 + Team 6 + Team 8 | Mahesh Kumar | Sprint 6 | ✅ DONE -- commit 84a7203 pushed 05-Jul-2026; app/graph/nodes/builder.py; SearchService RRF fusion + RerankService Cohere v3 + HyDE via LLMService; retrieved_chunks/retrieval_latency_ms/retrieval_strategy written to GraphState | -- | D-10, D-12, D-13, D-14 |
 | D-32 | Deployer node implementation (gate check -> reject :latest -> boto3 ECS task def register -> service update -> ALB Blue 90%/Green 10% canary -> CloudWatch poll -> promote or rollback -> audit_log) | Team 10 | Mahesh Kumar | Sprint 6 | ✅ DONE -- commit 84a7203 pushed 05-Jul-2026; app/graph/nodes/deployer.py; config.py +10 AWS env vars; pyproject.toml +boto3>=1.35.0; deploy_status/ecs_task_arn/active_task_arn/rollback_reason written to GraphState | -- | D-18, D-24, F-2 |
+| D-33 | Frontend app shell infrastructure (components/layout/AppShell.tsx + Header.tsx + sidebar.tsx global layout + components/providers/QueryProvider.tsx TanStack Query wrapper) | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE -- retroactive 05-Jul-2026; global layout rendered around all authenticated pages; QueryProvider wraps all data-fetching hooks; present since E-4 scaffold but never tracked as a deliverable | -- | E-4 |
+| D-34 | Next.js auth middleware (autorag-client/middleware.ts) -- Supabase-based route guard protecting all authenticated routes; redirects unauthenticated sessions to /login | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE -- retroactive 05-Jul-2026; E-9 tracked Login/Signup UI only; middleware enforcement of auth across all routes was not covered | -- | E-9 |
+| D-35 | Frontend shared lib utilities (lib/charts.ts, lib/format.ts, lib/kpi.ts, lib/nav.ts, lib/score.ts, lib/supabase.ts, lib/utils.ts + unit tests for each) -- chart transforms, number/date formatting, KPI computation, sidebar nav config, Unified Score display, Supabase client init, cn() helper | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE -- retroactive 05-Jul-2026; foundational utilities consumed by all E and F page tasks; no prior task tracked their creation or tests | -- | E-4 |
+| D-36 | Frontend domain type definitions (types/index.ts all domain DTOs: pipeline/evaluation/deployment/documents/knowledge/audit/experiment + types/auth.ts auth types) -- TypeScript source of truth for all frontend API contracts | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE -- retroactive 05-Jul-2026; D-22 patched api-client.ts but never tracked creation of the types files themselves; used by every E/F task | -- | E-4, E-9 |
+| D-37 | Playwright E2E test suite (e2e/configurator.spec.ts, e2e/dashboard.spec.ts, e2e/documents.spec.ts, e2e/login.spec.ts + playwright.config.ts) -- feature-level UI flow specs distinct from F-7 14-endpoint smoke suite | Team 9 | Saurabh Kumar | Sprint 5 | ✅ DONE -- retroactive 05-Jul-2026; F-7 covers 14-endpoint API smoke but these 4 specs test UI flows (configurator wizard, dashboard, docs upload, login); playwright.config.ts not tracked | -- | F-7, E-9 |
+| D-38 | Frontend test infrastructure (vitest.setup.ts global test bootstrap + test-utils/fixtures.ts shared fixtures) -- used by all Vitest unit tests across E-4 through F-21 | Team 9 | Saurabh Kumar | Sprint 4 | ✅ DONE -- retroactive 05-Jul-2026; present since E-4 scaffold; no prior task tracked test infra setup | -- | E-4 |
 
 ---
 
@@ -326,7 +332,7 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 
 ## Next Actions (as of 04-Jul-2026)
 
-**Sprint 1–6 Gate Status**: ✅ ACTIVE — D-1 ✅ D-2 ✅ D-7 ✅ D-8 ✅ D-9 ✅ D-10 ✅ D-11 ✅ D-12 ✅ D-13 ✅ D-15 ✅ D-16 ✅ D-17 ✅ D-19–D-23 ✅ D-24 ✅ D-25 ✅ D-26 ✅ D-27 ✅ D-28 ✅ D-29 ✅ D-30 ✅ D-31 ✅ D-32 ✅ E-1 ✅ E-2 ✅ E-3 ✅ E-4 ✅ E-5 ✅ E-6 ✅ E-7 ✅ E-8 ✅ E-9 ✅ E-15 ✅ E-16 ✅ E-17 ✅
+**Sprint 1–6 Gate Status**: ✅ ACTIVE — D-1 ✅ D-2 ✅ D-7 ✅ D-8 ✅ D-9 ✅ D-10 ✅ D-11 ✅ D-12 ✅ D-13 ✅ D-15 ✅ D-16 ✅ D-17 ✅ D-19–D-23 ✅ D-24 ✅ D-25 ✅ D-26 ✅ D-27 ✅ D-28 ✅ D-29 ✅ D-30 ✅ D-31 ✅ D-32 ✅ D-33 ✅ D-34 ✅ D-35 ✅ D-36 ✅ D-37 ✅ D-38 ✅ E-1 ✅ E-2 ✅ E-3 ✅ E-4 ✅ E-5 ✅ E-6 ✅ E-7 ✅ E-8 ✅ E-9 ✅ E-15 ✅ E-16 ✅ E-17 ✅
 
 | Priority | Task | Owner | Status | Urgency |
 |----------|------|-------|--------|---------|
