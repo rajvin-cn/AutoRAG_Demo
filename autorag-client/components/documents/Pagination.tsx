@@ -12,14 +12,36 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+/**
+ * Pagination component props
+ * @interface PaginationProps
+ */
 export interface PaginationProps {
+  /** Current active page (1-indexed) */
   currentPage: number;
+  /** Total number of pages available */
   totalPages: number;
+  /** Total number of items across all pages */
   totalItems: number;
+  /** Number of items displayed per page */
   pageSize: number;
+  /** Callback fired when page changes */
   onPageChange: (page: number) => void;
 }
 
+/**
+ * Pagination component for Documents table
+ *
+ * Provides navigation controls for paginated data with:
+ * - First/last page buttons
+ * - Previous/next navigation
+ * - Direct page number selection
+ * - Ellipsis for large page counts
+ * - Accessible button labels
+ *
+ * @param props - PaginationProps
+ * @returns Pagination controls JSX
+ */
 export default function Pagination({
   currentPage,
   totalPages,
@@ -30,7 +52,11 @@ export default function Pagination({
   const startItem = (currentPage - 1) * pageSize + 1;
   const endItem = Math.min(currentPage * pageSize, totalItems);
 
-  // Generate page numbers with ellipsis
+  /**
+   * Generate page numbers with ellipsis for large page counts
+   * Shows max 7 page buttons with smart ellipsis placement
+   * @returns Array of page numbers and ellipsis markers
+   */
   const getPageNumbers = () => {
     const pages: (number | string)[] = [];
     const maxVisible = 7; // Show max 7 page buttons

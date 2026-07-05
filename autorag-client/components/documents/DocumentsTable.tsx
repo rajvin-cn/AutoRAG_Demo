@@ -43,16 +43,28 @@ import type { Document, DocumentStatus } from "@/types";
 import MetadataDrawer from "./MetadataDrawer";
 import PreviewPanel from "./PreviewPanel";
 
+/**
+ * Documents table component props
+ * @interface DocumentsTableProps
+ */
 interface DocumentsTableProps {
+  /** Array of documents to display */
   documents: Document[];
+  /** Loading state indicator */
   isLoading: boolean;
+  /** Error object if fetch failed */
   error: Error | null;
+  /** Callback to refresh the table data */
   onRefresh: () => void;
+  /** Array of selected document IDs (for bulk operations) */
   selectedIds: string[];
+  /** Callback when selection changes */
   onSelectionChange: (ids: string[]) => void;
-  // Phase 4: Sorting support
+  /** Current sort column (Phase 4) */
   sortBy?: "file_name" | "uploaded_at" | "file_size" | "status";
+  /** Current sort direction (Phase 4) */
   sortOrder?: "asc" | "desc";
+  /** Callback when sort column changes (Phase 4) */
   onSortChange: (sortBy: "file_name" | "uploaded_at" | "file_size" | "status") => void;
 }
 
@@ -143,7 +155,19 @@ export default function DocumentsTable({
     return <FileText className="h-4 w-4 text-muted-foreground" />;
   };
 
-  // Phase 4: Sortable header component
+  /**
+   * Sortable header component (Phase 4)
+   *
+   * Renders a clickable column header with sort indicators:
+   * - ArrowUpDown (inactive column)
+   * - ArrowUp (active, ascending)
+   * - ArrowDown (active, descending)
+   *
+   * Active column is highlighted in orange.
+   *
+   * @param label - Display text for the column header
+   * @param sortKey - Database column key for sorting
+   */
   const SortableHeader = ({
     label,
     sortKey,

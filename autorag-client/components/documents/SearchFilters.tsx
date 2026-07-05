@@ -19,12 +19,20 @@ import {
 } from "@/components/ui/select";
 import type { DocumentFilters, DocumentStatus, FileType } from "@/types";
 
+/**
+ * Search and filter controls for Documents table
+ * @interface SearchFiltersProps
+ */
 interface SearchFiltersProps {
+  /** Current active filters */
   filters: DocumentFilters;
+  /** Callback when any filter changes */
   onFiltersChange: (filters: DocumentFilters) => void;
+  /** Total number of documents matching current filters */
   totalResults: number;
 }
 
+/** Debounce delay for search input (milliseconds) */
 const SEARCH_DEBOUNCE_MS = 500;
 
 export default function SearchFilters({
@@ -71,11 +79,49 @@ export default function SearchFilters({
     onFiltersChange({ ...filters, mime_type: (type as FileType) || undefined });
   };
 
-  const clearFilters = () => {
-    onFiltersChange({});
+  /**
+   * Phase 4: Date range filter handlers
+   * Converts date input to ISO string format expected by backend
+   */
+  const handleDateAfterChange = (date: string) => {
+    onFiltersChange({
+      ...filters,
+      uploaded_after: date || undefined,
+      page: 1, // Reset to first page on filter change
+    });
   };
 
-  const hasActiveFilters = filters.search || filters.status || filters.mime_type;
+  const handleDateBeforeChange = (date: string) => {
+    onFiltersChange({
+      ...filters,
+      uploaded_before: date || undefined,
+      page: 1, // Reset to first page on filter change
+    });
+  };
+
+  /**
+   * Clear all filters and reset to initial state
+   * Phase 4: Preserves pagination defaults (page=1, page_size, sort_by, sort_order)
+   */
+  const clearFilters = () => {
+    setLocalSearch(""); // Clear local search input immediately
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+    onFiltersChange({
+      page: 1,
+      page_size: filters.page_size,
+      sort_by: filters.sort_by,
+      sort_order: filters.sort_order,
+    });
+  };
+
+  const hasActiveFilters =
+    filters.search ||
+    filters.status ||
+    filters.mime_type ||
+    filters.uploaded_after ||
+    filters.uploaded_before;
 
   return (
     <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
@@ -131,6 +177,26 @@ export default function SearchFilters({
           <SelectItem value="text/csv">CSV</SelectItem>
         </SelectContent>
       </Select>
+
+      {/* Phase 4: Date Range Filters */}
+      <div className="flex gap-2 w-full sm:w-auto">
+        <Input
+          type="date"
+          placeholder="From date"
+          value={filters.uploaded_after || ""}
+          onChange={(e) => handleDateAfterChange(e.target.value)}
+          className="w-full sm:w-40"
+          aria-label="Filter by uploaded after date"
+        />
+        <Input
+          type="date"
+          placeholder="To date"
+          value={filters.uploaded_before || ""}
+          onChange={(e) => handleDateBeforeChange(e.target.value)}
+          className="w-full sm:w-40"
+          aria-label="Filter by uploaded before date"
+        />
+      </div>
 
       {/* Clear Filters */}
       {hasActiveFilters && (

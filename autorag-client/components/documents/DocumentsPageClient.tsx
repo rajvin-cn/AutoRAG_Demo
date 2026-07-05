@@ -28,8 +28,17 @@ import DocumentsTable from "./DocumentsTable";
 import BulkOperations from "./BulkOperations";
 import Pagination from "./Pagination";
 
+/** Default number of documents per page */
 const DEFAULT_PAGE_SIZE = 20;
 
+/**
+ * Documents Management page client component
+ *
+ * Orchestrates all document management features with full pagination,
+ * sorting, filtering, and bulk operations support.
+ *
+ * @returns Documents management page JSX
+ */
 export default function DocumentsPageClient() {
   const [filters, setFilters] = useState<DocumentFilters>({
     page: 1,
