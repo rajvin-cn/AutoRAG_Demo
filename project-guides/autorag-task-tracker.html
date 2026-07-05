@@ -476,7 +476,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="kpi-card green phase-active">
       <div class="kpi-label">Current Phase</div>
       <div class="kpi-value green" style="font-size:18px;letter-spacing:0;">Phase F</div>
-      <div class="kpi-sub">Sprint 5: 12/13 DONE (F-10 BACKLOG, F-9 ✅ DONE 03-Jul-2026) · Sprint 6: 8 PENDING (F-14..F-21)</div>
+      <div class="kpi-sub">Sprint 5: 13/13 DONE · Sprint 6: 2/8 DONE (F-14 ✅ PR #41, F-17 ✅ PR #38) · 6 PENDING</div>
     </div>
     <div class="kpi-card slate">
       <div class="kpi-label">Total Tasks</div>
@@ -931,11 +931,11 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
             <div class="spt-phase-pill" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;">Phase F</div>
             <div style="font-size:10px;color:#1d4ed8;font-weight:600;margin-top:6px;">Next</div>
           </td>
-          <td class="spt-sprint">🖥️ Sprint 6<br/><span style="font-size:10px;color:#d97706;font-weight:700;">1/8 DONE</span></td>
-          <td class="spt-desc">Advanced frontend workspaces (Team 9) — F-17 ✅ Documents UI DONE (PR #38); F-14, F-15, F-16, F-18, F-19, F-20, F-21 PENDING (Ch 27-34)</td>
+          <td class="spt-sprint">🖥️ Sprint 6<br/><span style="font-size:10px;color:#d97706;font-weight:700;">2/8 DONE</span></td>
+          <td class="spt-desc">Advanced frontend workspaces (Team 9) — F-14 ✅ Diagnoser UI DONE (PR #41); F-17 ✅ Documents UI DONE (PR #38); F-15, F-16, F-18, F-19, F-20, F-21 PENDING (Ch 27-34)</td>
           <td><span class="badge badge-progress">IN PROGRESS</span></td>
           <td><div class="spt-tasks">
-            <span class="sprint-task-id s1-id">F-14</span>
+            <span class="sprint-task-id s0-id">F-14✅</span>
             <span class="sprint-task-id s1-id">F-15</span>
             <span class="sprint-task-id s1-id">F-16</span>
             <span class="sprint-task-id s0-id">F-17✅</span>
@@ -1299,7 +1299,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <span style="font-size:10px;font-weight:700;color:#c2410c;width:72px;flex-shrink:0;">Loop UI</span>
           <div class="df-box green"><span class="df-id">E-1</span><span class="df-lbl">Diagnoser ✅</span></div>
           <div class="df-arr">→</div>
-          <div class="df-box blue"><span class="df-id">F-14</span><span class="df-lbl">Diagnoser UI</span></div>
+          <div class="df-box green"><span class="df-id">F-14</span><span class="df-lbl">Diagnoser UI ✅</span></div>
           <div class="df-arr">→</div>
           <div class="df-box green"><span class="df-id">E-2</span><span class="df-lbl">Improver ✅</span></div>
           <div class="df-arr">→</div>
@@ -1491,7 +1491,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
       <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#334155;font-weight:600">15 / 21</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
-      <div class="phase-note"><strong>15/21 (71%) as of 04-Jul-2026:</strong> F-1→F-9, F-11, F-12, F-13, F-17 DONE. F-17 Documents Management UI merged PR #38 (04-Jul-2026, Mrityunjay). F-10 (VS Code Extension) BACKLOG. Sprint 6 (F-14→F-16, F-18→F-21, Team 9 frontend workspaces) PENDING.</div>
+      <div class="phase-note"><strong>16/21 (76%) as of 05-Jul-2026:</strong> F-1→F-9, F-11, F-12, F-13, F-17 DONE. F-14 Diagnoser UI merged PR #41 (05-Jul-2026, Saurabh Kumar). F-10 (VS Code Extension) BACKLOG. Sprint 6: F-15, F-16, F-18→F-21 PENDING.</div>
       <table class="task-table"><thead><tr><th>ID</th><th>Description</th><th>Branch</th><th>Lead</th><th>Team</th><th>Depends On</th><th>Status</th></tr></thead><tbody>
         <tr><td class="t-id">F-1</td><td class="t-name">Blue-green ECS Fargate deploy</td><td class="t-branch">feature/F-1-blue-green-deploy</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">E-1 → E-6</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">F-2</td><td class="t-name">Auto-rollback canary (error &gt; 1%, p95 &gt; 3s)</td><td class="t-branch">feature/F-2-auto-rollback</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">F-1</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
@@ -1507,7 +1507,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td class="t-id">F-12</td><td class="t-name">agent_metrics table — migration 0006 applied Supabase dev 03-Jul-2026 (all 6 migrations at head; agent_metrics table live).</td><td class="t-branch">feature/F-12-agent-metrics-migration</td><td class="t-lead">Vishal Prasad</td><td class="t-team">Team 5</td><td><div class="deps"><span class="dep-tag">D-2</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">F-13</td><td class="t-name">Cost/latency alert rules — AgentCostSpike, AgentLatencyBreach, TokenExplosion in observability/alerts/autorag-alerts.yml</td><td class="t-branch">feature/F-13-cost-latency-alerts</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">F-11</span><span class="dep-tag">F-3</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <!-- Sprint 6: Advanced Frontend Workspaces (Team 9) -->
-        <tr><td class="t-id">F-14</td><td class="t-name">Diagnoser Workspace UI /diagnose -- failure classification (F-01..F-05), root cause analysis, recommended fix panel, correlation heatmap (Ch 28)</td><td class="t-branch">feature/F-14-diagnoser-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-1</span><span class="dep-tag">E-11</span><span class="dep-tag">F-7</span></div></td><td><span class="badge badge-notstarted">PENDING</span></td></tr>
+        <tr><td class="t-id">F-14</td><td class="t-name">Diagnoser Workspace UI /diagnose -- DiagnoserWorkspace, FailureSummary, RootCausePanel, EvidenceViewer, RecommendationList + use-diagnosis hook + Vitest test (Ch 28) — PR #41 merged 05-Jul-2026</td><td class="t-branch">feature/F-14-diagnoser-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-1</span><span class="dep-tag">E-11</span><span class="dep-tag">F-7</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">F-15</td><td class="t-name">Improver Workspace UI /improve -- pipeline variant cards, predicted score delta, side-by-side config compare, approve/reject variant (Ch 29)</td><td class="t-branch">feature/F-15-improver-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-2</span><span class="dep-tag">E-11</span><span class="dep-tag">F-14</span></div></td><td><span class="badge badge-notstarted">PENDING</span></td></tr>
         <tr><td class="t-id">F-16</td><td class="t-name">Experiments UI /experiments -- MLflow-backed experiment list, compare runs table, score/latency/cost per run, promote winning experiment (Ch 30)</td><td class="t-branch">feature/F-16-experiments-ui</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-3</span><span class="dep-tag">E-11</span></div></td><td><span class="badge badge-notstarted">PENDING</span></td></tr>
         <tr><td class="t-id">F-17</td><td class="t-name">Documents Management UI /documents -- upload drag-drop, list, reprocess, archive, per-doc ingestion status, metadata drawer (Ch 31) — PR #38 merged 04-Jul-2026; 8 components + page + Document types + 5 api-client methods</td><td class="t-branch">feature/F-17-documents-ui</td><td class="t-lead">Mrityunjay</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">E-8</span><span class="dep-tag">D-5</span><span class="dep-tag">F-7</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
@@ -1531,8 +1531,8 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td><strong>C</strong></td><td>Platform Setup</td><td>12</td><td>12</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td><strong>D</strong></td><td>Core Implementation + Audit Fixes</td><td>29</td><td>29</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td><strong>E</strong></td><td>Integration &amp; Testing</td><td>17</td><td>17</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td><strong>F</strong></td><td>Production Launch</td><td>21</td><td>15</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="71"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
-        <tr><td><strong>Total</strong></td><td></td><td><strong>92</strong></td><td><strong>83</strong></td><td><div class="mini-track" style="min-width:120px"><div class="mini-fill mini-progress" data-pct="90"></div></div></td><td><strong style="color:var(--blue)">90% complete — E-14 ✅ DONE (Settings UI, 04-Jul); F-14..F-16, F-18..F-21 pending</strong></td></tr>
+        <tr><td><strong>F</strong></td><td>Production Launch</td><td>21</td><td>16</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="76"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
+        <tr><td><strong>Total</strong></td><td></td><td><strong>92</strong></td><td><strong>84</strong></td><td><div class="mini-track" style="min-width:120px"><div class="mini-fill mini-progress" data-pct="91"></div></div></td><td><strong style="color:var(--blue)">91% complete — F-14 ✅ DONE (Diagnoser UI, PR #41, 05-Jul); F-15, F-16, F-18..F-21 pending</strong></td></tr>
       </tbody>
     </table>
   </div>
@@ -1823,8 +1823,8 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <div>✓ E-14 → DONE: /settings/* (6 tabs: Profile, Org, Notifications, API Keys, Members, Theme)</div>
         <div>✓ 11 files: app/settings/[tab]/page.tsx + layout + redirect + SettingsSidebar + SettingsCard + 6 panels</div>
         <div>✓ Phase E: 16/17 (94%) → 17/17 (100%) — PHASE E COMPLETE ✅</div>
-        <div>✓ Phase F: 15/21 (71%) — F-17 ✅ DONE; F-14..F-16, F-18..F-21 PENDING</div>
-        <div>✓ Overall: 82/92 (89%) → 83/92 (90%)</div>
+        <div>✓ Phase F: 16/21 (76%) — F-14 ✅ DONE (PR #41); F-17 ✅ DONE; F-15, F-16, F-18..F-21 PENDING</div>
+        <div>✓ Overall: 83/92 (90%) → 84/92 (91%)</div>
         <div>✓ KPI updated; Phase E timeline 94% → 100% DONE; sprint board E-14 red → green</div>
         <div>✓ Risk panel E-14 CRITICAL → RESOLVED; dep-flow E-14 red → green</div>
         <div>✓ feature/E-14-settings-ui branch deleted (merged)</div>

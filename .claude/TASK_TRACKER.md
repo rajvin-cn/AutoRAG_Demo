@@ -85,7 +85,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
 | **D** | Core Implementation | DONE | 100% (29/29 done) | All D tasks ✅ DONE |
 | **E** | Integration & Testing | ✅ COMPLETE | 100% (17/17 done) | All tasks done |
-| **F** | Production Readiness & Launch | IN PROGRESS | 71% (15/21 done) | F-10 BACKLOG; F-12 ✅ DONE (Supabase dev); F-17 ✅ DONE (PR #38); F-14..F-16, F-18..F-21 PENDING |
+| **F** | Production Readiness & Launch | IN PROGRESS | 76% (16/21 done) | F-10 BACKLOG; F-12 ✅ DONE; F-17 ✅ DONE (PR #38); F-14 ✅ DONE (PR #41); F-15, F-16, F-18..F-21 PENDING |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
 
@@ -296,7 +296,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
-| F-14 | Diagnoser Workspace UI `/diagnose` — failure classification (F-01..F-05), root cause analysis, recommended fix panel, correlation heatmap (Ch 28) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-14-diagnoser-ui | project-guides/team-9/STARTER_KIT.md | E-1, E-11, F-7 |
+| F-14 | Diagnoser Workspace UI `/diagnose` — failure classification (F-01..F-05), root cause analysis, recommended fix panel, correlation heatmap (Ch 28) | Team 9 | Saurabh Kumar | Sprint 6 | ✅ DONE — PR #41 merged 05-Jul-2026; DiagnoserWorkspace, FailureSummary, RootCausePanel, EvidenceViewer, RecommendationList + use-diagnosis hook + Vitest test; shadcn/ui primitives added (badge, button, table, select, sheet) | feature/F-14-diagnoser-ui | project-guides/team-9/STARTER_KIT.md | E-1, E-11, F-7 |
 | F-15 | Improver Workspace UI `/improve` — pipeline variant cards, predicted score delta, side-by-side config compare, approve/reject variant (Ch 29) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-15-improver-ui | project-guides/team-9/STARTER_KIT.md | E-2, E-11, F-14 |
 | F-16 | Experiments UI `/experiments` — MLflow-backed experiment list, compare runs table, score/latency/cost per run, promote winning experiment (Ch 30) | Team 9 | Saurabh Kumar | Sprint 6 | PENDING | feature/F-16-experiments-ui | project-guides/team-9/STARTER_KIT.md | E-3, E-11, F-16 |
 | F-17 | Documents Management UI `/documents` — upload (drag-drop), list, reprocess, archive, per-doc ingestion status, metadata drawer (Ch 31) | Team 9 | Mrityunjay | Sprint 6 | ✅ DONE — PR #38 merged 04-Jul-2026; /documents page + DocumentsPageClient, DocumentsTable, MetadataDrawer, PreviewPanel, SearchFilters, SummaryCards, UploadPanel (8 components); Document/DocumentDetail/DocumentsListResponse/DocumentFilters types; 5 api-client methods; nav.ts Documents link added | feature/F-17-documents-ui | project-guides/team-9/STARTER_KIT.md | E-8, D-5, F-7 |
@@ -363,4 +363,4 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ---
 
-**Last Updated**: 04-Jul-2026 (IST) | Phase D 29/29 (100%); Phase E 17/17 (100%) ✅ COMPLETE — E-14 ✅ DONE (Settings UI); Phase F Sprint 5: 13/13 DONE; Phase F Sprint 6: 8 tasks (F-14..F-21) — F-17 ✅ DONE (PR #38), 7 PENDING. Overall: 83/92 (90%)
+**Last Updated**: 05-Jul-2026 (IST) | Phase D 29/29 (100%); Phase E 17/17 (100%) ✅ COMPLETE; Phase F Sprint 5: 13/13 DONE; Phase F Sprint 6: F-14 ✅ DONE (PR #41), F-17 ✅ DONE (PR #38), 6 PENDING (F-15, F-16, F-18, F-19, F-20, F-21). Overall: 84/92 (91%)
