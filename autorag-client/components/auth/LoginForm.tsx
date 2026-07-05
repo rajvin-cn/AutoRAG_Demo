@@ -24,6 +24,12 @@ export function LoginForm() {
     setLoading(true);
     setErrorCode(null);
 
+    // Demo bypass — skips Supabase for team testing
+    if (email.trim() === DEMO_EMAIL && password === DEMO_PASSWORD) {
+      router.push("/dashboard");
+      return;
+    }
+
     const supabase = createSupabaseClient();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
 
