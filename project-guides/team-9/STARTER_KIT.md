@@ -1,8 +1,8 @@
 # 🚀 Starter Kit — Team 9
 
 **Team:** Team 9 | **Lead:** Saurabh Kumar | **Members:** Manju Yadav
-**Phase:** E + F | **Sprint:** E-4 ✅, E-5 ✅, E-6 ✅, E-9 ✅, E-10 ✅, E-11 ✅, E-12 ✅, E-13 ✅, E-14 ✅, F-7 ✅, F-17 ✅ DONE — Phase E 100% COMPLETE; Sprint 6: F-14, F-15, F-16, F-18, F-19, F-20, F-21 PENDING
-**Updated:** 04-Jul-2026 (IST) | **Prepared By:** Mahesh Kumar
+**Phase:** E + F | **Sprint:** E-4 ✅, E-5 ✅, E-6 ✅, E-9 ✅, E-10 ✅, E-11 ✅, E-12 ✅, E-13 ✅, E-14 ✅, F-7 ✅, F-14 ✅, F-15 ✅, F-17 ✅, F-18 ✅, F-19 ✅, F-20 ✅, F-21 ✅ DONE — Phase E 100% + Sprint 6 COMPLETE (7/8); F-16 PENDING
+**Updated:** 05-Jul-2026 (IST) | **Prepared By:** Mahesh Kumar
 **Dashboard:** `project-guides/autorag-task-tracker.html` | **Task Tracker:** `.claude/TASK_TRACKER.md`
 
 ---
@@ -55,7 +55,15 @@ Phase E  ✅ 17/17 COMPLETE
   E-12  ✅ DONE — Deployment Center — merged PR #37 (04-Jul-2026); BlueGreenBar, DeployActionButtons, DeploymentHistory, RollbackConfirmDialog
   E-13  ✅ DONE — Audit Logs page at /audit — merged (04-Jul-2026)
   E-14  ✅ DONE — Settings & Administration pages at /settings/* — merged (04-Jul-2026)
-Phase F  Sprint 6 (F-14..F-21, Team 9 frontend workspaces) — F-17 ✅ DONE (PR #38); 7 PENDING
+Phase F  Sprint 6 (F-14..F-21, Team 9 frontend workspaces) — 7/8 DONE ✅; F-16 PENDING
+  F-14  ✅ DONE — Diagnoser UI (PR #41, 05-Jul-2026)
+  F-15  ✅ DONE — Improver UI (PR #42, 05-Jul-2026)
+  F-17  ✅ DONE — Documents UI (PR #38, 04-Jul-2026)
+  F-18  ✅ DONE — Knowledge Base UI (PR #43, 05-Jul-2026)
+  F-19  ✅ DONE — System Health UI (PR #44, 05-Jul-2026)
+  F-20  ✅ DONE — Pipeline Version History UI (PR #45, 05-Jul-2026)
+  F-21  ✅ DONE — Observer Dashboard UI (PR #46, 05-Jul-2026)
+  F-16  🔄 PENDING — Experiments UI /experiments (next)
   F-10  ⏸ BACKLOG — VS Code Extension (not F-9 — F-9 is the Observer agent, owned by Team 1)
 ```
 
@@ -86,12 +94,16 @@ Phase E:
   E-13  ✅ DONE — Audit Logs page at /audit — merged (04-Jul-2026)
   E-14  ✅ DONE — Settings & Administration at /settings/* — merged (04-Jul-2026)
 
-Phase F Sprint 6:
-  F-17  ✅ DONE — Documentation UI (PR #38, 04-Jul-2026)
-  F-14..F-16, F-18..F-21 — 7 PENDING (active Sprint 6)
+Phase F Sprint 6 — COMPLETE (7/8):
+  F-14  ✅ DONE — Diagnoser UI (PR #41, 05-Jul-2026)
+  F-15  ✅ DONE — Improver UI (PR #42, 05-Jul-2026)
+  F-17  ✅ DONE — Documents UI (PR #38, 04-Jul-2026)
+  F-18  ✅ DONE — Knowledge Base UI (PR #43, 05-Jul-2026)
+  F-19  ✅ DONE — System Health UI (PR #44, 05-Jul-2026)
+  F-20  ✅ DONE — Pipeline Version History UI (PR #45, 05-Jul-2026)
+  F-21  ✅ DONE — Observer Dashboard UI (PR #46, 05-Jul-2026)
+  F-16  🔄 PENDING — Experiments UI /experiments (Ch 30) — next task
   F-10  ⏸ BACKLOG — VS Code Extension
-
-Next Sprint 6 work for Team 9: F-14 Diagnoser UI, F-15 Improver UI, F-16 Experiments UI, F-18 Knowledge Base UI, F-19 System Health UI, F-20 Pipeline History UI, F-21 Observer Dashboard UI.
 ```
 
 ### Read These Files First
@@ -765,14 +777,14 @@ Permanently excluded from scope:
 
 | Task | Route | Handbook Chapter | Status |
 |------|-------|-----------------|--------|
-| F-14 | `/diagnose` | Ch 28 — Diagnoser Workspace | PENDING |
-| F-15 | `/improve` | Ch 29 — Improver Workspace | PENDING |
-| F-16 | `/experiments` | Ch 30 — Experiments | PENDING |
-| F-17 | `/documents` | Ch 31 — Documents Management | ✅ DONE (PR #38) |
-| F-18 | `/knowledge` | Ch 32 — Knowledge Base | PENDING |
-| F-19 | `/health` | Ch 33 — System Health Dashboard | PENDING |
-| F-20 | `/pipelines/[id]/history` | Ch 34 — Pipeline Version History | PENDING |
-| F-21 | `/observe` | Ch 27 — Observer Dashboard | PENDING |
+| F-14 | `/diagnose` | Ch 28 — Diagnoser Workspace | ✅ DONE (PR #41, 05-Jul-2026) |
+| F-15 | `/improve` | Ch 29 — Improver Workspace | ✅ DONE (PR #42, 05-Jul-2026) |
+| F-16 | `/experiments` | Ch 30 — Experiments | 🔄 PENDING |
+| F-17 | `/documents` | Ch 31 — Documents Management | ✅ DONE (PR #38, 04-Jul-2026) |
+| F-18 | `/knowledge` | Ch 32 — Knowledge Base | ✅ DONE (PR #43, 05-Jul-2026) |
+| F-19 | `/health` | Ch 33 — System Health Dashboard | ✅ DONE (PR #44, 05-Jul-2026) |
+| F-20 | `/pipelines/[id]/history` | Ch 34 — Pipeline Version History | ✅ DONE (PR #45, 05-Jul-2026) |
+| F-21 | `/observe` | Ch 27 — Observer Dashboard | ✅ DONE (PR #46, 05-Jul-2026) |
 
 ### Sprint 6 New Routes (add to sidebar nav)
 

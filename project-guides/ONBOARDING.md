@@ -215,7 +215,8 @@ flowchart TB
         E-13 ✅ Audit Logs (table + CSV export)
         E-14 ✅ Settings (Profile/Org/Keys/Members)
         F-17 ✅ Documentation UI — PR #38
-        Sprint 6: F-14..F-16, F-18..F-21 PENDING"]
+        Sprint 6: F-14 ✅ F-15 ✅ F-17 ✅ F-18 ✅ F-19 ✅ F-20 ✅ F-21 ✅ DONE (7/8)
+        F-16 Experiments PENDING"]
     end
 
     T1 --> T4

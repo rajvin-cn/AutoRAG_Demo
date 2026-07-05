@@ -257,7 +257,16 @@ autorag-client/
 |   |-- experiments/                   <- MLflow experiments list (F-16)
 |   |   `-- page.tsx                   <- Experiment run comparison
 |   |
-|   |-- pipelines/                     <- Pipeline version history (F-20)
+|   |-- observe/                       <- Observer Dashboard (F-21 ✅ DONE 05-Jul-2026 PR #46)
+|   |   `-- page.tsx                   <- KPI grid + pipeline monitor + alert center
+|   |
+|   |-- knowledge/                     <- Knowledge Base (F-18 ✅ DONE 05-Jul-2026 PR #43)
+|   |   `-- page.tsx                   <- Collections table + semantic search + embedding viewer
+|   |
+|   |-- health/                        <- System Health Dashboard (F-19 ✅ DONE 05-Jul-2026 PR #44)
+|   |   `-- page.tsx                   <- API health panel + platform overview + summary cards
+|   |
+|   |-- pipelines/                     <- Pipeline version history (F-20 ✅ DONE 05-Jul-2026 PR #45)
 |   |   `-- [id]/history/page.tsx      <- Per-pipeline version timeline + config diff
 |   |
 |   `-- settings/                      <- Settings section (E-14 ✅ DONE 04-Jul-2026)
