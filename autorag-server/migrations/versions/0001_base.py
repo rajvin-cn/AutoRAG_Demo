@@ -6,7 +6,7 @@ Create Date: 2026-05-26 00:00:00.000000 UTC
 
 Extensions required:
   - pgcrypto : gen_random_uuid() used by legacy helpers
-  - vector   : pgvector — Supabase Vector (1536-dim for Gemini Embedding 2)
+  - vector   : pgvector — Supabase Vector (768-dim for Gemini Embedding 2)
 """
 
 from __future__ import annotations

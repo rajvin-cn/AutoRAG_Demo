@@ -13,7 +13,7 @@ const COLUMNS: Array<keyof AuditEvent> = [
   "event_type",
   "run_id",
   "organization_id",
-  "trace_id",
+  "x_trace_id",
   "created_at",
   "payload",
 ];

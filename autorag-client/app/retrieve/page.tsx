@@ -88,7 +88,7 @@ export default function RetrievePage() {
           compression_time_ms: 95,
           retrieved_tokens: 342,
         },
-        trace_id: 'trace_018fcf7c-0d73-7e8a-b4f5-5e4f8f3a1b2c',
+        x_trace_id: 'trace_018fcf7c-0d73-7e8a-b4f5-5e4f8f3a1b2c',
       };
 
       setResult(mockResult);

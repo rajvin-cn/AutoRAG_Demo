@@ -14,7 +14,7 @@ export function DebugConsole({ result }: DebugConsoleProps) {
 
   const debugData = {
     query_id: result.query_id,
-    trace_id: result.trace_id,
+    x_trace_id: result.x_trace_id,
     original_query: result.original_query,
     rewritten_query: result.rewritten_query,
     chunks_retrieved: result.chunks.length,

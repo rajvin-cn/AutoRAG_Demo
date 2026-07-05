@@ -9,7 +9,7 @@ const EVENT: AuditEvent = {
   event_type: "deploy_completed",
   run_id: "018fcf7c-1111-7e8a-b4f5-5e4f8f3a1b2c",
   organization_id: "018fcf7c-2222-7e8a-b4f5-5e4f8f3a1b2c",
-  trace_id: "018fcf7c-3333-7e8a-b4f5-5e4f8f3a1b2c",
+  x_trace_id: "018fcf7c-3333-7e8a-b4f5-5e4f8f3a1b2c",
   payload: { pipeline_id: "abc123" },
   created_at: new Date().toISOString(),
 };
@@ -37,7 +37,7 @@ describe("LogsTable", () => {
     render(<LogsTable items={[EVENT]} />);
     expect(screen.getByText("deploy_completed")).toBeInTheDocument();
     expect(screen.getByTitle(EVENT.run_id!)).toHaveTextContent("018fcf7c");
-    expect(screen.getByTitle(EVENT.trace_id!)).toHaveTextContent("018fcf7c");
+    expect(screen.getByTitle(EVENT.x_trace_id!)).toHaveTextContent("018fcf7c");
   });
 
   it("expands a row to show the raw payload on click", () => {

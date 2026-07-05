@@ -95,7 +95,7 @@ export function LogsTable({ items, isLoading, error, onRetry }: LogsTableProps) 
                       <CopyableId value={event.run_id} />
                     </td>
                     <td className="px-4 py-3">
-                      <CopyableId value={event.trace_id} />
+                      <CopyableId value={event.x_trace_id} />
                     </td>
                   </tr>
                   {expanded && (

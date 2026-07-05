@@ -177,7 +177,7 @@ export interface AuditEvent {
   event_type: string;
   run_id: string | null;
   organization_id: string | null;
-  trace_id: string | null;
+  x_trace_id: string | null;
   payload: Record<string, unknown>;
   created_at: string;
 }
@@ -275,7 +275,7 @@ export interface RetrievalResult {
   chunks: RetrievedChunk[];
   stages: RetrievalStage[];
   metrics: RetrievalMetrics;
-  trace_id: string;
+  x_trace_id: string;
 }
 
 /** GET /api/v1/retrieval/history response item. */

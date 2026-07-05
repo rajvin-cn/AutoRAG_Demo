@@ -143,7 +143,7 @@ class DocumentParser:
         if PdfReader is None:
             raise ImportError(
                 "pypdf is required for PDF parsing. "
-                "Run: pip install pypdf"
+                "Run: uv add pypdf"
             )
 
         logger.info(f"Parsing PDF document: {filename}")
@@ -197,7 +197,7 @@ class DocumentParser:
         if Document is None:
             raise ImportError(
                 "python-docx is required for DOCX parsing. "
-                "Run: pip install python-docx"
+                "Run: uv add python-docx"
             )
 
         logger.info(f"Parsing DOCX document: {filename}")

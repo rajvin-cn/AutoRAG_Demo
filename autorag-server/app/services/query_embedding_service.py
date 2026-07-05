@@ -18,7 +18,7 @@ class QueryEmbeddingService:
         print(f"Embedding service received (masked) query: {query_text}")
 
         if model == "best_model":
-            # Core logic for EURI/OpenAI call goes here
+            # Core logic for EURI call goes here
             return [0.1] * 768 # Mock vector
         else:
             raise NotImplementedError("Model not configured")

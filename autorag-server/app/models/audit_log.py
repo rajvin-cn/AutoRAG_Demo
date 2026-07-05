@@ -69,7 +69,7 @@ class AuditLog(Base):
     run_id: Mapped[uuid.UUID | None] = mapped_column(nullable=True)
     organization_id: Mapped[uuid.UUID | None] = mapped_column(nullable=True)
     payload: Mapped[dict] = mapped_column(JSONB, nullable=False)
-    trace_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    x_trace_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
     # No updated_at — INSERT ONLY, rows are immutable
     created_at: Mapped[datetime] = mapped_column(

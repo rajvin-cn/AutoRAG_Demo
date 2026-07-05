@@ -58,7 +58,7 @@ export function DebugPanel({ result }: DebugPanelProps) {
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs text-[#64748B]">Trace ID</span>
               <button
-                onClick={() => handleCopy(result.trace_id, 'trace')}
+                onClick={() => handleCopy(result.x_trace_id, 'trace')}
                 className="flex items-center gap-1 text-xs text-[#94A3B8] hover:text-white transition-colors"
               >
                 <Copy className="w-3 h-3" />
@@ -66,7 +66,7 @@ export function DebugPanel({ result }: DebugPanelProps) {
               </button>
             </div>
             <code className="font-mono text-sm text-[#7C3AED] break-all">
-              {result.trace_id}
+              {result.x_trace_id}
             </code>
           </div>
 

@@ -119,17 +119,16 @@ Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
 | Component | Technology | Responsibility | Deployment |
 | --- | --- | --- | --- |
 | API Service | FastAPI (Python 3.11) | 14 endpoints; auth; dispatch to LangGraph | 3–10 ECS tasks (auto-scaling) |
-| LangGraph Engine | LangGraph + Celery | 9-node state machine; conditional edges; checkpoints | Within Celery worker |
-| Celery Workers | Celery 5 + Redis 7 | Async LangGraph node execution | 5–20 ECS tasks (queue depth scaling) |
+| LangGraph Engine | LangGraph + Redis | 9-node state machine; conditional edges; checkpoints | LangGraph worker (ECS task) |
 | Query Rewriter | Python + Gemini Flash 3.5 | Rewrite ambiguous queries | LangGraph node — <50ms |
-| Ingestion Agent | Python + pypdf | Load + classify + chunk (3 strategies) + PII scan | Celery — 4 concurrent |
-| Builder Agent | Python + Gemini + Supabase Vector | Embed + index; hybrid retrieval + reranker + HyDE | Celery — 2 concurrent |
+| Ingestion Agent | Python + pypdf | Load + classify + chunk (3 strategies) + PII scan | LangGraph node |
+| Builder Agent | Python + Gemini + Supabase Vector | Embed + index; hybrid retrieval + reranker + HyDE | LangGraph node |
 | Context Compressor | Python + Gemini Flash 3.5 | Compress retrieved context before LLM | LangGraph node — <100ms |
-| Evaluator Agent | Python + RAGAS | 3-layer eval: Unified Score + RAGAS + Adversarial | Celery — parallel layers |
-| Observer Agent | Python + PostgreSQL | Score trends; alerts; cost vs quality | Celery beat + on-demand |
-| Diagnoser Agent | Python + LLM | 5-type classification + RAGAS signal interpretation | Celery — 4 concurrent |
-| Improver Agent | Python + Celery | 3–5 variants; approval gate | Celery — 1 concurrent (expensive) |
-| Deployer Agent | Python + AWS ECS | ECS task definition update; health check; rollback | Celery — 1 concurrent (serial) |
+| Evaluator Agent | Python + RAGAS | 3-layer eval: Unified Score + RAGAS + Adversarial | LangGraph node |
+| Observer Agent | Python + PostgreSQL | Score trends; alerts; cost vs quality | LangGraph node (scheduled + on-demand) |
+| Diagnoser Agent | Python + LLM | 5-type classification + RAGAS signal interpretation | LangGraph node |
+| Improver Agent | Python + LangGraph | 3–5 variants; approval gate | LangGraph node |
+| Deployer Agent | Python + AWS ECS | ECS task definition update; health check; rollback | LangGraph node |
 | Dashboard | Next.js 15 + Tailwind | 20-screen UI; real-time score cards | 3–8 ECS tasks; CloudFront |
 | Supabase | PostgreSQL 15 | 9 core tables; audit_log; LangGraph checkpoints | Multi-AZ managed service |
 | Supabase Vector | pgvector (HNSW) | Vector similarity search; 1 table per pipeline version | Managed within PostgreSQL |
@@ -474,7 +473,7 @@ If all fail: escalate error
 | Layer | Technology | Rationale |
 | --- | --- | --- |
 | **Backend** | Python 3.11 + FastAPI + Uvicorn | Async-first, type-safe, production-grade |
-| **Orchestration** | LangGraph + Celery + Redis | Explicit state machine; async coordination |
+| **Orchestration** | LangGraph + Redis | Explicit state machine; async coordination (Celery removed in v3.0) |
 | **Frontend** | Next.js 15 + TypeScript + Tailwind | App Router; component-driven; dark mode |
 | **Database** | Supabase PostgreSQL 15 | Managed; UUID v7 PKs; audit log support |
 | **Vectors** | Supabase Vector (pgvector) | HNSW indexing; 768-dim Gemini embeddings |
