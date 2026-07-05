@@ -24,11 +24,14 @@ from langgraph.graph.state import CompiledStateGraph
 from app.core.config import settings
 from app.core.state import GraphState
 
-# Implemented agent nodes (wired directly — no stub forwarders needed)
+# All 9 agent nodes — wired directly, no stub forwarders
+from app.graph.nodes.builder import builder_node
 from app.graph.nodes.compressor import compressor_node
+from app.graph.nodes.deployer import deployer_node
 from app.graph.nodes.diagnoser import diagnoser_node
 from app.graph.nodes.evaluator import evaluator_node
 from app.graph.nodes.improver import improver_node
+from app.graph.nodes.ingestion import ingestion_node
 from app.graph.nodes.observer import observer_node
 from app.graph.nodes.query_rewriter import query_rewriter_node
 
@@ -38,27 +41,8 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 # ──────────────────────────────────────────────────────────────────────────────
-# Stub nodes — real implementations not yet delivered
-# ingestion (Team 2/5 — spec: .claude/specs/agents/ingestion.md)
-# builder    (Team 2   — spec: .claude/specs/agents/builder.md)
-# deployer   (Team 10  — spec: .claude/specs/agents/deployer.md)
-# hitl       (Team 10  — task F-8, requires SendGrid + Twilio wiring)
+# Stub node — HITL not yet implemented (task F-8, requires SendGrid + Twilio)
 # ──────────────────────────────────────────────────────────────────────────────
-
-
-async def _stub_ingestion_node(state: GraphState) -> GraphState:
-    """TODO(Team 2/5): Implement in app/graph/nodes/ingestion.py."""
-    raise NotImplementedError("Ingestion node not implemented yet")
-
-
-async def _stub_builder_node(state: GraphState) -> GraphState:
-    """TODO(Team 2): Implement in app/graph/nodes/builder.py."""
-    raise NotImplementedError("Builder node not implemented yet")
-
-
-async def _stub_deployer_node(state: GraphState) -> GraphState:
-    """TODO(Team 10): Implement in app/graph/nodes/deployer.py."""
-    raise NotImplementedError("Deployer node not implemented yet")
 
 
 async def _stub_hitl_node(state: GraphState) -> GraphState:
@@ -145,17 +129,16 @@ def build_autorag_graph(
     graph = StateGraph(GraphState)
 
     # ── Nodes ─────────────────────────────────────────────────────────────────
-    # Stubs for nodes not yet implemented; real imports for the rest.
-    graph.add_node("ingestion", _stub_ingestion_node)      # stub — Team 2/5
-    graph.add_node("query_rewriter", query_rewriter_node)  # implemented E-7
-    graph.add_node("builder", _stub_builder_node)          # stub — Team 2
-    graph.add_node("compressor", compressor_node)          # implemented E-8
-    graph.add_node("evaluator", evaluator_node)            # implemented D-16
-    graph.add_node("observer", observer_node)              # implemented F-21
-    graph.add_node("diagnoser", diagnoser_node)            # implemented E-1
-    graph.add_node("improver", improver_node)              # implemented E-2
-    graph.add_node("deployer", _stub_deployer_node)        # stub — Team 10
-    graph.add_node("hitl", _stub_hitl_node)                # stub — F-8
+    graph.add_node("ingestion", ingestion_node)
+    graph.add_node("query_rewriter", query_rewriter_node)
+    graph.add_node("builder", builder_node)
+    graph.add_node("compressor", compressor_node)
+    graph.add_node("evaluator", evaluator_node)
+    graph.add_node("observer", observer_node)
+    graph.add_node("diagnoser", diagnoser_node)
+    graph.add_node("improver", improver_node)
+    graph.add_node("deployer", deployer_node)
+    graph.add_node("hitl", _stub_hitl_node)  # stub — task F-8 (SendGrid + Twilio)
 
     # ── Entry point ────────────────────────────────────────────────────────────
     graph.set_entry_point("ingestion")

@@ -177,6 +177,25 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "DEBUG"
 
     # ─────────────────────────────────────────────────────────────
+    # AWS — ECS Fargate + ALB Blue/Green deployment (Deployer agent)
+    # Loaded from AWS Secrets Manager in staging/production; .env in dev/local
+    # ─────────────────────────────────────────────────────────────
+
+    aws_region: str = Field("ap-south-1", validation_alias="aws_region")
+    ecs_cluster_name: str = Field("", validation_alias="ecs_cluster_name")
+    ecs_service_name: str = Field("", validation_alias="ecs_service_name")
+    ecr_repository_url: str = Field("", validation_alias="ecr_repository_url")
+    alb_listener_arn: str = Field("", validation_alias="alb_listener_arn")
+    alb_blue_target_group_arn: str = Field("", validation_alias="alb_blue_target_group_arn")
+    alb_green_target_group_arn: str = Field("", validation_alias="alb_green_target_group_arn")
+
+    # Canary window thresholds — Rule 90 (non-bypassable)
+    canary_window_minutes: int = Field(10, validation_alias="canary_window_minutes")
+    canary_error_rate_threshold: float = Field(0.01, validation_alias="canary_error_rate_threshold")
+    canary_latency_p95_ms_threshold: int = Field(3000, validation_alias="canary_latency_p95_ms_threshold")
+    canary_score_drop_threshold: float = Field(0.10, validation_alias="canary_score_drop_threshold")
+
+    # ─────────────────────────────────────────────────────────────
     # Local Docker — only used by docker-compose (local env)
     # ─────────────────────────────────────────────────────────────
 
