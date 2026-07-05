@@ -5,7 +5,6 @@
  * Main data table with columns: name, type, size, uploaded by, date, status, chunks, actions
  */
 
-import { useState } from "react";
 import {
   Download,
   Eye,
@@ -97,7 +96,7 @@ export default function DocumentsTable({
     });
   };
 
-  const getFileTypeIcon = (mimeType: string) => {
+  const getFileTypeIcon = (_mimeType: string) => {
     // All files use FileText icon for consistency
     return <FileText className="h-4 w-4 text-muted-foreground" />;
   };

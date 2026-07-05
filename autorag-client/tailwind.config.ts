@@ -40,6 +40,16 @@ const config: Config = {
           DEFAULT: "#1E293B",
           accent: "#4C1D95",
         },
+        // shadcn/ui-standard neutral aliases — filling a pre-existing gap: Card.tsx
+        // already referenced `text-card-foreground`/`text-muted-foreground` before
+        // these were ever defined. Values mirror the existing bg.*/line tokens above
+        // rather than inventing a second palette.
+        background: "#030712",
+        foreground: "#F8FAFC",
+        muted: "#1E293B",
+        "muted-foreground": "#94A3B8",
+        "card-foreground": "#F8FAFC",
+        border: "#1E293B",
       },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
@@ -47,6 +57,9 @@ const config: Config = {
       },
       maxWidth: {
         content: "1600px",
+      },
+      borderColor: {
+        DEFAULT: "#1E293B",
       },
     },
   },

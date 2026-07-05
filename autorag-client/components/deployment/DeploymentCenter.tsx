@@ -8,7 +8,7 @@ import { useDeployment } from "@/hooks/use-deployment";
 import { apiClient } from "@/services/api-client";
 import { pipelineDisplayName } from "@/lib/format";
 import { scoreBand, DEPLOY_GATE } from "@/lib/score";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UnifiedScoreGauge } from "@/components/evaluation/UnifiedScoreGauge";
 import { CostLatencyPanel } from "@/components/evaluation/CostLatencyPanel";
 import { BlueGreenBar } from "@/components/deployment/BlueGreenBar";

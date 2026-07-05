@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { Card, CardHeader, CardTitle, CardContent } from "./Card";
+import { Card, CardHeader, CardTitle, CardContent } from "./card";
 
 describe("Card", () => {
   it("renders without crashing", () => {
