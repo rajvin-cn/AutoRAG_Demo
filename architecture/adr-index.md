@@ -87,6 +87,20 @@ Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
 
 ---
 
+## ADR-006 — `agent_metrics` Table for Per-Node Cost & Latency Tracking
+
+**File**: [.claude/adr/006-agent-metrics-table.md](../.claude/adr/006-agent-metrics-table.md)
+**Status**: ✅ Approved — Mahesh Kumar, 02-Jul-2026
+**Decision**: Add `agent_metrics` table to Supabase PostgreSQL schema as the durable store for per-LLM-call cost and latency records (Rule 86). Architecture Review gate passed.
+**Constraints**:
+- `run_id` is nullable with no FK — `pipeline_runs` does not exist as-built (real tables: `evaluation_runs`/`experiment_runs`)
+- `x_trace_id` is `TEXT` — matches GraphState, Rule 86, and the API `X-Trace-ID` header
+- No `metadata JSONB` column — PII risk (Rule 86 §4); add via future ADR if analytics demand it
+- `organization_id` has `REFERENCES organizations(id) ON DELETE CASCADE` for RLS chain integrity
+- Migration stub: `autorag-server/migrations/versions/0006_add_agent_metrics.py` (⏸ pending Security Review for RLS policy — F-12)
+
+---
+
 ## Technology Change Log (v2.4 → v3.0)
 
 | Removed | Replaced By | Rationale |

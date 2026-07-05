@@ -5,8 +5,7 @@
 **Region**: `ap-south-1` (primary)  
 **State**: Remote S3 backend + DynamoDB lock (see `bootstrap/`)
 
-> **Region note**: Dev and staging `environments/*.tfvars.example` files use `ap-south-1` (Mumbai).
-> The disabled CI/CD workflow stubs (`.github/workflows/deploy.disabled.yml`) still reference `us-east-1` — update those files before enabling CI-driven ECS deploys.
+> **Region note**: All infrastructure targets `ap-south-1` (Mumbai). Dev and staging `environments/*.tfvars.example` files, CI/CD workflow stubs, and all Terraform modules are region-aligned.
 
 ## 📋 Table of Contents
 

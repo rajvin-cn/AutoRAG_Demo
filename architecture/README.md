@@ -91,7 +91,6 @@ Clients (Next.js Dashboard, VS Code Extension)
          │
     Observability
          ├──► Prometheus → Grafana                (metrics + dashboards)
-         ├──► Sentry                              (errors — PII scrubber in before_send)
          └──► AWS CloudWatch                      (ECS native structured logs)
 ```
 
@@ -139,7 +138,7 @@ Response to Client
 | Metrics | Prometheus → Grafana | [observability/](../observability/) |
 | Alerts | Prometheus Alertmanager | [observability/alerts/](../observability/alerts/) |
 | SLO targets | SLO definitions | [observability/slo/](../observability/slo/) |
-| Errors | Sentry (frontend + backend) | configured via `SENTRY_DSN` secret |
+| Errors | AWS CloudWatch | native ECS task structured logs |
 | Logs | AWS CloudWatch | native ECS task logging |
 | Tracing | `X-Trace-ID` propagation | all 9 agent nodes + audit log |
 

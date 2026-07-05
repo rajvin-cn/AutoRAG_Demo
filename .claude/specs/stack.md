@@ -25,11 +25,11 @@ This document defines the **authoritative tech stack, library versions, and codi
 | **Backend Runtime**        | Python                              | `^3.11`         | Core processing engine                |
 | **Frontend Runtime**       | Node.js                             | `^20.0.0`       | Next.js and npm environments          |
 | **Package Manager**        | npm                                 | `^10.0.0`       | Monorepo package orchestrator         |
-| **Monorepo Build**         | Turborepo                           | `^1.12.0`       | High-speed build/test caching         |
+| **Monorepo Build**         | Turborepo                           | `^2.0.0`        | High-speed build/test caching         |
 | **Backend Framework**      | FastAPI                             | `^0.100.0`      | High-performance, typed REST APIs     |
 | **Agent Orchestrator**     | LangGraph                           | `^0.1.0`        | State-machine node orchestration      |
 | **Async Worker**           | LangGraph Workers + Redis           | latest          | Background task queue via Redis       |
-| **Frontend Framework**     | Next.js + Tailwind CSS              | `^16.0.0`       | App Router-based visualization UI     |
+| **Frontend Framework**     | Next.js 15 + Tailwind CSS           | `^15.0.0`       | App Router-based visualization UI     |
 | **Relational DB**          | Supabase PostgreSQL                 | managed         | Operational system of record          |
 | **Vector DB**              | Supabase Vector (pgvector)          | managed         | Per-pipeline table isolation          |
 | **Object Storage**         | Supabase Storage                    | managed         | Document ingestion + snapshots        |

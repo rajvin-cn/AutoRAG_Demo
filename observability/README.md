@@ -86,8 +86,7 @@ The **AutoRAG System Overview** dashboard auto-loads on Grafana first boot — n
 1. Copy `prometheus/prometheus.yml.example` → `prometheus/prometheus.yml`
 2. Fill in ECS service discovery endpoints from Terraform outputs
 3. Deploy via Terraform (`infra/modules/`) — Prometheus and Grafana run as ECS Fargate services
-4. Connect Sentry DSN via AWS Secrets Manager (`SENTRY_DSN` key)
-5. Alert rules in `alerts/autorag-alerts.yml` are loaded automatically by the Prometheus container
+4. Alert rules in `alerts/autorag-alerts.yml` are loaded automatically by the Prometheus container
 
 > ⚠️ **Never commit `prometheus.yml`** (contains internal ECS IPs). Only `prometheus.local.yml` and `prometheus.yml.example` are committed.
 
