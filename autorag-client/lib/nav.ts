@@ -14,6 +14,7 @@ import {
   Files,
   Stethoscope,
   Sparkles,
+  Radar,
   type LucideIcon,
 } from "lucide-react";
 
@@ -33,6 +34,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Evaluation", href: "/evaluate", icon: Gauge, match: "/evaluate" },
   { label: "Deployment", href: "/deploy", icon: Rocket, match: "/deploy" },         // E-12
   { label: "Audit Logs", href: "/audit", icon: ScrollText, match: "/audit" },       // E-13
+  { label: "Observer", href: "/observe", icon: Radar, match: "/observe" },          // F-21
   { label: "Diagnoser", href: "/diagnose", icon: Stethoscope, match: "/diagnose" }, // F-14
   { label: "Improver", href: "/improve", icon: Sparkles, match: "/improve" },       // F-15
   { label: "Settings", href: "/settings/profile", icon: Settings, match: "/settings" }, // E-14 placeholder
