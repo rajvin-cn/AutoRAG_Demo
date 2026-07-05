@@ -41,8 +41,8 @@
 | **E-2** | Improver agent (variant generation) | ✅ DONE |
 
 > Corrected 30-Jun-2026: this table previously mislabeled D-10/D-11/E-11/E-12 as Team 4 tasks —
-> those IDs belong to Team 6 (D-10, D-11) and Team 9 (E-11, E-12) in `.claude/TASK_TRACKER.md`.
-> Team 4's actual canonical tasks are D-7, D-8, D-9, E-1, E-2 — all verified DONE.
+> those IDs belong to Team 6 (D-10 ✅, D-11) and Team 9 (E-11 ✅, E-12 ✅) in `.claude/TASK_TRACKER.md`.
+> Team 4's actual canonical tasks are D-7, D-8 ✅, D-9 ✅, E-1 ✅, E-2 ✅ — all verified DONE.
 > **All Team 4 tasks are DONE. Team 4 is in maintenance/support mode.**
 
 ---

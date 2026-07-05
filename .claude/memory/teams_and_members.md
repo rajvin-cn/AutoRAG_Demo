@@ -9,7 +9,7 @@ metadata:
 
 # Teams & Members — AutoRAG Architect v3.0
 
-**Status**: FINAL | **Updated**: 03-Jul-2026 (IST)  
+**Status**: FINAL | **Updated**: 05-Jul-2026 (IST)  
 **Total Teams**: 10 | **Total Members**: 29 engineers
 
 ---

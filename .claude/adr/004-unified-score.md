@@ -1,6 +1,6 @@
 ﻿# ADR-004: Weighted Unified Score as Deployment Gate
 
-**Status**: Accepted | **Date**: 29-May-2026
+**Status**: Accepted | **Date**: 05-Jul-2026
 **Deciders**: Mahesh Kumar, Bhavesh Patel
 
 ## Decision

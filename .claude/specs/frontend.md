@@ -13,7 +13,7 @@
 
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 03-Jul-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 05-Jul-2026 (IST)
 
 ---
 
@@ -24,7 +24,7 @@ This document details the architecture, design themes, and routing configuration
 > **UI/UX Design System SOT**: `project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md`
 > Contains: colors (`#7C3AED` accent, `#030712` bg), typography (Inter + JetBrains Mono),
 > spacing, animation standards (`prefers-reduced-motion` required), all 9 page specs
-> (E-4, E-5 ✅, E-6 ✅, E-9 ✅ → E-14), component folder map, and Definition of Done checklist.
+> (E-4, E-5 ✅, E-6 ✅, E-9 ✅ → E-14 ✅), component folder map, and Definition of Done checklist.
 > **AI agents generating frontend code MUST read this file before producing any component.**
 
 ---

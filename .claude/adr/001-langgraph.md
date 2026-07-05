@@ -1,6 +1,6 @@
 ﻿# ADR-001: LangGraph for Agent Orchestration
 
-**Status**: Accepted | **Date**: 29-May-2026
+**Status**: Accepted | **Date**: 05-Jul-2026
 **Deciders**: Mahesh Kumar, Bhavesh Patel
 
 ## Decision

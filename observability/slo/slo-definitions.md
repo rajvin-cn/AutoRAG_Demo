@@ -1,7 +1,7 @@
 # AutoRAG Architect — SLO Definitions
 
 **Owner**: Team 6 (DevOps / Platform)
-**Updated**: 29-Jun-2026
+**Updated**: 05-Jul-2026
 
 ---
 

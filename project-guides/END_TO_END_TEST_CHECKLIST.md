@@ -2,7 +2,7 @@
 
 # AutoRAG Architect — End-to-End Integration Checklist
 
-**Version**: v1.1 | **Status**: Authoritative | **Updated**: 03-Jul-2026 (IST)
+**Version**: v1.1 | **Status**: Authoritative | **Updated**: 05-Jul-2026 (IST)
 **Purpose**: Step-by-step verification that the full AutoRAG platform is working end-to-end after frontend and backend are wired together.
 **Audience**: Team Leads (Mahesh Kumar, Bhavesh Patel), QA Engineers, DevOps
 
@@ -692,7 +692,7 @@ Staging environment gates (CLAUDE.md §5):
 | Prometheus metrics missing | `prometheus-fastapi-instrumentator` not mounted | Check `app/main.py` instruments the FastAPI app on startup |
 | Audit log entries missing `x_trace_id` | `X-Trace-ID` header not propagated | Check middleware passes header from request into `GraphState` |
 | `alembic current` shows no revision | Fresh DB with no migrations applied | Run `uv run alembic upgrade head` |
-| E2E Playwright: `/deploy` 404 | E-12 not yet merged | Merge `feature/E-12-deployment-ui` to `development` first |
+| E2E Playwright: `/deploy` 404 | E-12 ✅ not yet merged | Merge `feature/E-12-deployment-ui` to `development` first |
 
 [↑ Back to top](#top)
 

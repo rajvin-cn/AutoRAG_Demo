@@ -8,13 +8,13 @@
 
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 03-Jul-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 05-Jul-2026 (IST)
 
 ---
 
 # ADR-005: Supabase as Unified Data Platform
 
-**Status**: Accepted | **Date**: 29-May-2026
+**Status**: Accepted | **Date**: 05-Jul-2026
 **Deciders**: Mahesh Kumar, Bhavesh Patel
 **Supersedes**: Previous v2.4 Qdrant vector database ADR (now archived), implicit RDS PostgreSQL and S3 decisions. Note: ADR-002 now refers to the Gemini LLM provider decision (v3.0).
 

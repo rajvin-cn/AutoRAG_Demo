@@ -2,7 +2,7 @@
 
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Mentor**:  | **Guide**: Sudhanshu Kumar, Euron Consulting
-**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 03-Jul-2026 (IST)
+**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 05-Jul-2026 (IST)
 > 📊 **Current project status:** see [Task Tracker](project-guides/autorag-task-tracker.html) or [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
@@ -173,7 +173,7 @@ User uploads documents
 | 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests | D-15 ✅, D-16 ✅, D-17 ✅ |
 | 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging + LLM cost tracking | C-9b ✅, E-3 ✅, E-7 ✅, E-15 ✅, E-16 ✅, E-17 ✅ |
 | 🔵 **Team 4** | Vanishree | 2 | LangGraph flowchart that controls all 9 agents and saves their progress | D-7 ✅, D-8 ✅, D-9 ✅, E-1 ✅, E-2 ✅ |
-| 🔵 **Team 5** | Vishal Prasad | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3 ✅, D-5 ✅, D-12 ✅, D-19 ✅, F-12 🚨 (apply migration) |
+| 🔵 **Team 5** | Vishal Prasad | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3 ✅, D-5 ✅, D-12 ✅, D-19 ✅, F-12 ✅ 🚨 (apply migration) |
 | 🔵 **Team 6** | Sohail Sheikh | 3 | Vector search tables + hybrid search pipeline (finds the right document chunks) | D-10 ✅, D-11 ✅ (shared w/ Team 8), D-13 ✅, E-8 ✅ |
 | 🔵 **Team 7** | Santosh Kumar Biswal | 3 | PII detector & masker + document parser (PDF, Word, HTML) | D-5 ✅, D-6 ✅ |
 | 🔵 **Team 8** | Gopinadh Bapatla | 2 | Document splitter + Cohere reranker + Compressor agent | D-11 ✅ (shared w/ Team 6), D-14 ✅ |
@@ -354,9 +354,9 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 | Real-time Agent Progress | `/dashboard/[id]` | E-6 ✅ |
 | Retrieval Explorer | `/retrieve` | E-10 ✅ (PR #32, 02-Jul-2026) |
 | Evaluation Dashboard | `/evaluation` | E-11 ✅ (PR #34, 02-Jul-2026) |
-| Deployment Control (Blue/Green) | `/deploy` | E-12 ⏸ (pending — no page file yet) |
-| Audit Logs | `/audit` | E-13 ⏸ (pending — stub only, wrong route) |
-| Settings | `/settings/*` | E-14 ⏸ (pending — no page files yet) |
+| Deployment Control (Blue/Green) | `/deploy` | E-12 ✅ ⏸ (pending — no page file yet) |
+| Audit Logs | `/audit` | E-13 ✅ ⏸ (pending — stub only, wrong route) |
+| Settings | `/settings/*` | E-14 ✅ ⏸ (pending — no page files yet) |
 
 [↑ Back to Table of Contents](#-table-of-contents)
 
@@ -1427,9 +1427,9 @@ make lint       # Run again — fewer errors now
 | If you see this old term | Replace it with |
 |-------------------------|----------------|
 | `Qdrant` | `Supabase Vector (pgvector)` |
-| `Presidio` | `Custom PII Detection & Masking Functions` |
-| `GPT-4o` or `Claude` (as LLM) | `KiMi K2.6` or `Gemini Flash 3.5` |
-| `Ollama` | `Gemini 3.5` |
+| `Custom PII Detection & Masking Functions` | `Custom PII Detection & Masking Functions` |
+| `Gemini Flash 3.5` or `Claude` (as LLM) | `KiMi K2.6` or `Gemini Flash 3.5` |
+| `Gemini Flash 3.5` | `Gemini 3.5` |
 | `pnpm` | `npm` |
 | `RDS` or `PostgreSQL on RDS` | `Supabase PostgreSQL` |
 | `S3` or `MinIO` | `Supabase Storage` |

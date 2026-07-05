@@ -1,11 +1,11 @@
 # ADR-002: Gemini Flash 3.5 as Primary LLM with KiMi K2.6 Fallback
 
-**Status**: Accepted | **Date**: 29-May-2026
+**Status**: Accepted | **Date**: 05-Jul-2026
 **Deciders**: Mahesh Kumar, Bhavesh Patel
 
 ## Decision
 
-Replace the previous multi-vendor LLM setup (OpenAI / Claude / Ollama) with a single primary-plus-fallback chain:
+Replace the previous multi-vendor LLM setup (OpenAI / Claude / Gemini Flash 3.5) with a single primary-plus-fallback chain:
 
 ```
 Gemini Flash 3.5  →  KiMi K2.6  →  Gemini 3.5
@@ -16,11 +16,11 @@ All LLM calls in the 9-agent loop use this chain exclusively. Model selection is
 
 ## Rationale
 
-- **Cost**: Gemini Flash 3.5 is significantly cheaper per token than GPT-4o for RAG-style retrieval-augmented generation tasks
+- **Cost**: Gemini Flash 3.5 is significantly cheaper per token than Gemini Flash 3.5 for RAG-style retrieval-augmented generation tasks
 - **Context window**: 1M-token context window supports long document ingestion and multi-chunk retrieval without truncation
 - **Embedding alignment**: Gemini Embedding 2 (768-dim) pairs natively with Gemini Flash generation — no cross-vendor serialization overhead
 - **EURI API compatibility**: EURI API provides budget-controlled access to both Gemini and KiMi endpoints under a single API key
-- **Vendor consolidation**: Eliminates three separate LLM vendor integrations (OpenAI, Anthropic, Ollama local); reduces operational surface
+- **Vendor consolidation**: Eliminates three separate LLM vendor integrations (OpenAI, Anthropic, Gemini Flash 3.5 local); reduces operational surface
 - **Determinism**: Single provider pair with known failover semantics is more predictable than dynamic multi-vendor routing
 
 ## Failover Logic
@@ -46,7 +46,7 @@ Embedding dimension 768 is frozen in the v1.0 GraphState contract. Changing it r
 - All new LLM calls must go through `app/services/llm_service.py` — no direct SDK calls in agent nodes
 - Cost calculation (`cost_usd`) is computed only in `llm_service.py` — never in agent nodes (Rule 86)
 - Gemini Embedding 2 (768-dim) is the production embedding standard — cannot be changed without Architecture Review
-- Local inference (Ollama) is removed — `local` environment uses Gemini API with a real key
+- Local inference (Gemini Flash 3.5) is removed — `local` environment uses Gemini API with a real key
 - Model upgrades are a **Mandatory Gate** change — requires Architecture Review + evaluator regression pass
 
 ## See Also

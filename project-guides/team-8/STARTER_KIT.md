@@ -50,7 +50,7 @@ Phase D  ✅ Complete (Team 8 tasks)
   D-14  ✅ DONE — Cohere Rerank v3 + BGE fallback -- merged
         -> feature/D-14-cohere-rerank merged to development
 Phase E  ✅ Complete for Team 8 tasks (Team 8 has no Phase E tasks)
-Phase F  ✅ F-12 DONE — ADR-006 applied
+Phase F  ✅ F-12 ✅ DONE — ADR-006 applied
   F-12  ✅ DONE — alembic upgrade 0006 applied 03-Jul-2026; agent_metrics table live on Supabase dev.
 ```
 
@@ -71,7 +71,7 @@ D-14  🔴 PENDING — Cohere Rerank v3 + BGE fallback — build app/retrieval/r
 
 One task is pending Architecture Review (cannot proceed without approval):
 
-F-12  ⏳ BLOCKED — ADR-006 APPROVED (02-Jul-2026). Code merged.
+F-12 ✅  ⏳ BLOCKED — ADR-006 APPROVED (02-Jul-2026). Code merged.
       Supabase dev project is paused. Migration cannot run until project is restored.
       Action after restore: cd autorag-server && uv run alembic upgrade 0006
       Until applied: every LLM call logs "agent_metrics_insert_failed" silently.

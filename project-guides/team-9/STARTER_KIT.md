@@ -505,7 +505,7 @@ npm install @supabase/auth-helpers-nextjs @supabase/supabase-js
 
 ---
 
-## E-10 — Retrieval Page UI
+## E-10 ✅ — Retrieval Page UI
 
 ### Branch
 
@@ -542,7 +542,7 @@ app/retrieve/page.tsx
 
 ---
 
-## E-11 — Evaluation Page UI
+## E-11 ✅ — Evaluation Page UI
 
 ### Branch
 
@@ -579,7 +579,7 @@ app/evaluation/page.tsx
 
 ---
 
-## E-12 — Deployment Page UI
+## E-12 ✅ — Deployment Page UI
 
 ### Branch
 
@@ -616,7 +616,7 @@ app/deploy/page.tsx
 
 ---
 
-## E-13 — Audit Logs UI
+## E-13 ✅ — Audit Logs UI
 
 ### Branch
 
@@ -658,7 +658,7 @@ app/audit/page.tsx
 
 ---
 
-## E-14 — Settings UI
+## E-14 ✅ — Settings UI
 
 ### Branch
 
@@ -697,7 +697,7 @@ app/settings/
 
 ---
 
-## ⚠️ Governance Notes for All E-9 ✅ to E-14 Tasks
+## ⚠️ Governance Notes for All E-9 ✅ to E-14 ✅ Tasks
 
 ### 1. Branch Naming (MANDATORY)
 
@@ -756,7 +756,7 @@ Failure to include this will block Lighthouse accessibility score and cause PR r
 
 ```
 ✅ F-8  Dashboard production hardening — DONE
-✅ F-17 Documentation UI (/documents) — DONE (PR #38, 04-Jul-2026)
+✅ F-17 ✅ Documentation UI (/documents) — DONE (PR #38, 04-Jul-2026)
 
 Note: F-9 Observer Agent is owned by Team 1 (DONE).
       F-10 VS Code Extension is BACKLOG (not Team 9 scope).
@@ -771,20 +771,20 @@ Permanently excluded from scope:
 ## Phase F Sprint 6 — Advanced Frontend Workspaces
 
 > **Source**: Frontend Engineering Handbook v2.0 — Chapters 27–34
-> **Sprint 6 tasks**: F-14 through F-21 — all owned by Team 9
+> **Sprint 6 tasks**: F-14 ✅ through F-21 ✅ — all owned by Team 9
 
 ### Sprint 6 Task Overview
 
 | Task | Route | Handbook Chapter | Status |
 |------|-------|-----------------|--------|
-| F-14 | `/diagnose` | Ch 28 — Diagnoser Workspace | ✅ DONE (PR #41, 05-Jul-2026) |
-| F-15 | `/improve` | Ch 29 — Improver Workspace | ✅ DONE (PR #42, 05-Jul-2026) |
+| F-14 ✅ | `/diagnose` | Ch 28 — Diagnoser Workspace | ✅ DONE (PR #41, 05-Jul-2026) |
+| F-15 ✅ | `/improve` | Ch 29 — Improver Workspace | ✅ DONE (PR #42, 05-Jul-2026) |
 | F-16 | `/experiments` | Ch 30 — Experiments | 🔄 PENDING |
-| F-17 | `/documents` | Ch 31 — Documents Management | ✅ DONE (PR #38, 04-Jul-2026) |
-| F-18 | `/knowledge` | Ch 32 — Knowledge Base | ✅ DONE (PR #43, 05-Jul-2026) |
-| F-19 | `/health` | Ch 33 — System Health Dashboard | ✅ DONE (PR #44, 05-Jul-2026) |
-| F-20 | `/pipelines/[id]/history` | Ch 34 — Pipeline Version History | ✅ DONE (PR #45, 05-Jul-2026) |
-| F-21 | `/observe` | Ch 27 — Observer Dashboard | ✅ DONE (PR #46, 05-Jul-2026) |
+| F-17 ✅ | `/documents` | Ch 31 — Documents Management | ✅ DONE (PR #38, 04-Jul-2026) |
+| F-18 ✅ | `/knowledge` | Ch 32 — Knowledge Base | ✅ DONE (PR #43, 05-Jul-2026) |
+| F-19 ✅ | `/health` | Ch 33 — System Health Dashboard | ✅ DONE (PR #44, 05-Jul-2026) |
+| F-20 ✅ | `/pipelines/[id]/history` | Ch 34 — Pipeline Version History | ✅ DONE (PR #45, 05-Jul-2026) |
+| F-21 ✅ | `/observe` | Ch 27 — Observer Dashboard | ✅ DONE (PR #46, 05-Jul-2026) |
 
 ### Sprint 6 New Routes (add to sidebar nav)
 
@@ -797,7 +797,7 @@ app/
   knowledge/page.tsx
   health/page.tsx
   pipelines/[id]/history/page.tsx
-  observe/page.tsx             ← F-21 (new)
+  observe/page.tsx             ← F-21 ✅ (new)
 ```
 
 ### Sprint 6 New Components (complete — from handbook component hierarchies)
@@ -879,7 +879,7 @@ components/
 
 ---
 
-## F-14 — Diagnoser Workspace
+## F-14 ✅ — Diagnoser Workspace
 
 ### Branch
 
@@ -929,7 +929,7 @@ Build the Diagnoser Workspace at `/diagnose` — shows failure classification (F
 
 ```typescript
 // Aspirational — none of these routes exist (see note above). Actually used:
-// GET /api/v1/score/{run_id}  (apiClient.getScore — real, already used by E-12)
+// GET /api/v1/score/{run_id}  (apiClient.getScore — real, already used by E-12 ✅)
 //
 // GET /api/v1/diagnoser/failures?pipeline_id=
 // GET /api/v1/diagnoser/root-cause?pipeline_id=
@@ -943,7 +943,7 @@ apiClient.getDiagnoserRecommendations(pipelineId: string): Promise<Recommendatio
 
 ---
 
-## F-15 — Improver Workspace
+## F-15 ✅ — Improver Workspace
 
 ### Branch
 
@@ -1021,7 +1021,7 @@ apiClient.promoteExperiment(id: string): Promise<void>
 
 ---
 
-## F-17 — Documents Management
+## F-17 ✅ — Documents Management
 
 ### Branch
 
@@ -1067,7 +1067,7 @@ apiClient.reprocessDocuments(ids: string[]): Promise<void>
 
 ---
 
-## F-18 — Knowledge Base
+## F-18 ✅ — Knowledge Base
 
 ### Branch
 
@@ -1117,7 +1117,7 @@ apiClient.getKnowledgeHealth(): Promise<IndexHealth>
 
 ---
 
-## F-19 — System Health Dashboard
+## F-19 ✅ — System Health Dashboard
 
 ### Branch
 
@@ -1172,7 +1172,7 @@ apiClient.getHealthIncidents(): Promise<Incident[]>
 
 ---
 
-## F-20 — Pipeline Version History
+## F-20 ✅ — Pipeline Version History
 
 ### Branch
 
@@ -1222,7 +1222,7 @@ apiClient.restorePipelineVersion(pipelineId: string, version: string): Promise<P
 
 ---
 
-## F-21 — Observer Dashboard `/observe` (Ch 27)
+## F-21 ✅ — Observer Dashboard `/observe` (Ch 27)
 
 ### Branch
 
@@ -1299,11 +1299,11 @@ Deployment Center /deploy → Observer /observe → Diagnoser /diagnose → Impr
 | Dependency | Team | Sprint | Status |
 |---|---|---|---|
 | D-1 FastAPI Shell | Team 10 | Sprint 1 | ✅ DONE — API running |
-| D-4 Audit Log model | Team 2 | Sprint 3 | E-13 reads audit_log table |
-| D-13 ✅ Retrieval service | Team 7 | Sprint 3 | E-10 calls retrieval API |
-| D-15 Unified Score | Team 2 | Sprint 3 | E-4, E-11 read unified_score |
-| D-16 RAGAS | Team 2 | Sprint 3 | E-6 ✅, E-11 display RAGAS metrics |
-| D-18 Deploy Gate | Team 10 | Sprint 3 | E-5 ✅ Step 6, E-12 call deploy API |
+| D-4 Audit Log model | Team 2 | Sprint 3 | E-13 ✅ reads audit_log table |
+| D-13 ✅ Retrieval service | Team 7 | Sprint 3 | E-10 ✅ calls retrieval API |
+| D-15 Unified Score | Team 2 | Sprint 3 | E-4, E-11 ✅ read unified_score |
+| D-16 RAGAS | Team 2 | Sprint 3 | E-6 ✅, E-11 ✅ display RAGAS metrics |
+| D-18 Deploy Gate | Team 10 | Sprint 3 | E-5 ✅ Step 6, E-12 ✅ call deploy API |
 
 [↑ Back to top](#-table-of-contents)
 

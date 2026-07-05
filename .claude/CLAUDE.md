@@ -1,6 +1,6 @@
 # AutoRAG Architect — Master AI Engineering Operating Contract
 
-**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 03-Jul-2026 (IST)
+**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 05-Jul-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 
 > This file is the **authoritative governance contract** for AutoRAG Architect.

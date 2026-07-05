@@ -56,7 +56,7 @@ Each team has a `STARTER_KIT.md` that includes: ownership scope, sprint tasks wi
 | `team-6/` | pgvector client, chunking adapters, hybrid search | D-10 ✅, D-11 ✅, D-13 ✅, D-14 ✅, E-8 ✅ |
 | `team-7/` | Document parser (PDF/DOCX/TXT), PII masking | D-5 ✅, D-6 ✅ |
 | `team-8/` | LateChunker, Cohere Rerank v3 + BGE fallback | D-11 ✅, D-14 ✅ |
-| `team-9/` | Next.js dashboard, Configurator wizard, auth UI | E-4 ✅, E-5 ✅, E-6 ✅, E-9 ✅ to E-14 |
+| `team-9/` | Next.js dashboard, Configurator wizard, auth UI | E-4 ✅, E-5 ✅, E-6 ✅, E-9 ✅ to E-14 ✅ |
 | `team-10/` | FastAPI shell, Audit Log API, Deploy Gate, Sprint 1 audit sweep | D-1 ✅, D-4 ✅, D-18 ✅, D-20 ✅, D-21 ✅, D-22 ✅, D-23 ✅, D-24 ✅, D-25 ✅, D-29 ✅ |
 
 ---

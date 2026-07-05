@@ -3,7 +3,7 @@
 
 **Author**: AutoRAG Engineering Team
 **Audience**: All team members (beginners welcome)
-**Updated**: 03-Jul-2026
+**Updated**: 05-Jul-2026
 
 ---
 

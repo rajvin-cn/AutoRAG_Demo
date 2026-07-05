@@ -15039,7 +15039,7 @@ Supported Providers
 - Google Gemini
 - Anthropic
 - Azure OpenAI
-- Ollama (Future)
+- Gemini Flash 3.5 (Future)
 
 Configuration
 

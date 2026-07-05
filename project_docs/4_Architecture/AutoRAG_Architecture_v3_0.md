@@ -330,7 +330,7 @@ Try: Gemini 3.5 (last resort)
 
 ### PII Masking (v3.0)
 
-Replaces external Presidio library with custom built-in:
+Replaces external Custom PII Detection & Masking Functions library with custom built-in:
 
 ```
 Raw Document

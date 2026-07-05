@@ -382,7 +382,7 @@ Each component is normalized 0–1. The total score ranges 0–1. Score ≥ 0.85
 | AWS ECS Fargate | Serverless container execution — staging + production | P1 | AWS credentials |
 | AWS CloudWatch | Logs and basic metrics in Phase 1 | P1 | AWS credentials |
 | Prometheus + Grafana | Full observability stack (8 dashboards) | P1 | Prometheus connection string |
-| Local Inference (optional) | Ollama / vLLM for on-premise / air-gapped deployments | P1 (on-prem only) | inference_mode: local |
+| Local Inference (optional) | Gemini Flash 3.5 / vLLM for on-premise / air-gapped deployments | P1 (on-prem only) | inference_mode: local |
 
 
 # 10   Data & Storage Design
@@ -593,11 +593,11 @@ All 11 screens ship across Sprint 4 (Phase E). Team 9 owns all routes under `aut
 | Dashboard | `/dashboard` | E-4 | Pipeline list, KPI cards, HITL approval queue |
 | Configurator Wizard | `/configurator` | E-5 ✅ | 6-step wizard: Upload → Chunking → Retrieval → Generation → Eval → Deploy |
 | Pipeline Progress | `/dashboard/[id]` | E-6 ✅ | Real-time 9-agent node map with live status |
-| Retrieval | `/retrieve` | E-10 | Query → Rewrite → Chunks with scores → Latency breakdown |
-| Evaluation | `/evaluation` | E-11 | Unified Score gauge + RAGAS metrics + hallucination score |
-| Deployment | `/deploy` | E-12 | Blue/Green traffic split + Promote/Rollback controls |
-| Audit Logs | `/audit` | E-13 | Filterable, paginated table + CSV export |
-| Settings | `/settings/*` | E-14 | Profile, Org, Theme, Notifications, API Keys, Members |
+| Retrieval | `/retrieve` | E-10 ✅ | Query → Rewrite → Chunks with scores → Latency breakdown |
+| Evaluation | `/evaluation` | E-11 ✅ | Unified Score gauge + RAGAS metrics + hallucination score |
+| Deployment | `/deploy` | E-12 ✅ | Blue/Green traffic split + Promote/Rollback controls |
+| Audit Logs | `/audit` | E-13 ✅ | Filterable, paginated table + CSV export |
+| Settings | `/settings/*` | E-14 ✅ | Profile, Org, Theme, Notifications, API Keys, Members |
 
 > **Backlog (post-launch)**: Social Login (OAuth), Billing page — not in PRD v3.0 scope.
 

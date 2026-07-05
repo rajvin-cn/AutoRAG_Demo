@@ -1,6 +1,6 @@
 # project_docs — Formal Specifications & Sign-Offs
 
-**Updated**: 03-Jul-2026 | **Version**: v3.0
+**Updated**: 05-Jul-2026 | **Version**: v3.0
 
 This folder contains official project documents — Business Requirements, Product Requirements, Architecture Specs, High-Level Design, and Low-Level Design. These are the formal signed-off deliverables for AutoRAG Architect v3.0.
 
@@ -44,7 +44,7 @@ project_docs/
 | Sprint 1+2 | D | D-1 to D-16, D-20 to D-29 | FastAPI shell, LangGraph, vector DB, chunking, eval stack, infra, ECS | ✅ DONE (28/29) |
 | Sprint 3 | D | D-5, D-6, D-18 | Document parser, PII masking, deploy gate | ✅ DONE |
 | Sprint 4 | E | E-1 ✅ to E-17 | Closed-loop agents + Dashboard + Auth UI + MLflow | ✅ DONE (17/17) |
-| Sprint 5+6 | F | F-1 to F-21 | Production hardening + Blue-Green + Observer + Dashboard screens + Launch | 🔵 57% done (12/21) |
+| Sprint 5+6 | F | F-1 to F-21 ✅ | Production hardening + Blue-Green + Observer + Dashboard screens + Launch | 🔵 57% done (12/21) |
 
 **Live tracker:** [`project-guides/autorag-task-tracker.html`](../project-guides/autorag-task-tracker.html) — all 92 tasks, phases A–F
 **Team starter kits:** [`project-guides/`](../project-guides/) — `team-1/` through `team-10/STARTER_KIT.md`
@@ -73,7 +73,7 @@ project_docs/
 - Consolidated infrastructure: Supabase (replaces RDS + Qdrant + S3)
 - Unified API gateway: EURI (replaces separate Gemini/KiMi/Cohere keys)
 - Explicit orchestration: LangGraph (replaces Celery task chains)
-- Custom PII masking (replaces Presidio)
+- Custom PII masking (replaces Custom PII Detection & Masking Functions)
 - Clean v3.0 focus — all v2.4 historical comparisons removed
 
 **Rule**: v3.0 is frozen for Phase 1 (MVP by 26-Jun-2026). Archives preserved for audit trail only.
@@ -123,6 +123,6 @@ project_docs/
 
 - v3.0 documentation is consistent across all 6 documents (BRD, PRD, Architecture, HLD, LLD, and ADR index)
 - All glossaries use the same terminology (searchable across files)
-- Zero references to deprecated technologies (Qdrant, Celery, RDS, S3/MinIO, Presidio, Claude/GPT-4o)
+- Zero references to deprecated technologies (Qdrant, Celery, RDS, S3/MinIO, Custom PII Detection & Masking Functions, Claude/Gemini Flash 3.5)
 - All markdown files are Git-friendly and support side-by-side diffs
 - Sprint execution materials (starter kits, task tracker) live in `project-guides/` — not here

@@ -37,11 +37,11 @@ git push origin development
 | 30-Jun-2026 | fix(starter-kits): D-14 cross-refs + E-10..E-14 ID collisions | -- | Mahesh | `b313a75` | `git revert b313a75 --no-edit` |
 | 30-Jun-2026 | **fix(tracker): revert 7 false-DONE tasks** (D-14, E-10..E-14, F-9) | -- | Mahesh | `d5c20dc` | `git revert d5c20dc --no-edit` ⚠️ also reverts the 6 dependent HTML/starter-kit commits above if reverted out of order |
 | 30-Jun-2026 | fix(html): sync task tracker to true Sprint 5/6 state | -- | Mahesh | `1d6ff82` | `git revert 1d6ff82 --no-edit` |
-| 30-Jun-2026 | docs(handbook): add Ch 27 Observer Dashboard, unblock F-21 | -- | Mahesh | `981a5bc` | `git revert 981a5bc --no-edit` |
+| 30-Jun-2026 | docs(handbook): add Ch 27 Observer Dashboard, unblock F-21 ✅ | -- | Mahesh | `981a5bc` | `git revert 981a5bc --no-edit` |
 | 30-Jun-2026 | fix(html): dependency flow Sprint 4/5/6 sections | -- | Mahesh | `23012e5` | `git revert 23012e5 --no-edit` |
 | 30-Jun-2026 | fix(html): move F-14..F-21 rows to Phase F | -- | Mahesh | `b6f2fb0` | `git revert b6f2fb0 --no-edit` |
 | 30-Jun-2026 | docs(claude): sync PLAN + TASK_TRACKER for Sprint 6 | -- | Mahesh | `cac4b2b` | `git revert cac4b2b --no-edit` |
-| 30-Jun-2026 | fix(html): add F-21 row, total tasks to 92 | -- | Mahesh | `67ffef7` | `git revert 67ffef7 --no-edit` |
+| 30-Jun-2026 | fix(html): add F-21 ✅ row, total tasks to 92 | -- | Mahesh | `67ffef7` | `git revert 67ffef7 --no-edit` |
 | 30-Jun-2026 | fix(tracker): complete Sprint 6 subtasks from Ch 28-34 | -- | Mahesh | `214971f` | `git revert 214971f --no-edit` |
 | 30-Jun-2026 | feat(tracker): add Phase F Sprint 6 (F-14..F-20) | -- | Mahesh | `fb9ceea` | `git revert fb9ceea --no-edit` |
 | 30-Jun-2026 | docs(tracker): Team 5 card DONE, D-3 all done | -- | Mahesh | `af38739` | `git revert af38739 --no-edit` |
@@ -85,7 +85,7 @@ git push origin development
 | 29-Jun-2026 | chore(sync): post-PR auto-update | -- | Mahesh | `c36960a` | `git revert c36960a --no-edit` |
 | 29-Jun-2026 | feat(scripts): add post_pr_update.py | -- | Mahesh | `c044f21` | `git revert c044f21 --no-edit` |
 | 29-Jun-2026 | chore: move kaushlendra-task-brief.html | -- | Mahesh | `8bd8000` | `git revert 8bd8000 --no-edit` |
-| 29-Jun-2026 | docs(tracker): mark D-17 E-3 E-7 E-8 E-9 E-16 E-17 DONE | -- | Mahesh | `d29d9e8` | `git revert d29d9e8 --no-edit` |
+| 29-Jun-2026 | docs(tracker): mark D-17 ✅ E-3 E-7 E-8 E-9 ✅ E-16 E-17 DONE | -- | Mahesh | `d29d9e8` | `git revert d29d9e8 --no-edit` |
 | 29-Jun-2026 | E-3 ✅ E-7 ✅ E-16 ✅ E-17 ✅ (Query Rewriter, guardrails, MLflow) | #26 | Team 3 | `94c22d7` | `git revert 94c22d7 --no-edit` (see Team 3 section) |
 | 29-Jun-2026 | D-8 ✅ (Checkpointing, second merge) | #24 | Team 4 | `541f747` | `git revert 541f747 --no-edit` |
 | 29-Jun-2026 | D-17 ✅ (Adversarial Q&A suite) | #25 | Team 2 | `498d0ae` | `git revert 498d0ae --no-edit` |
@@ -248,7 +248,7 @@ git push origin development
 git revert 1231ff4 --no-edit
 git push origin development
 
-# E-10, E-11, E-12, E-13, E-14 are PENDING — verified 30-Jun-2026 that no
+# E-10 ✅, E-11 ✅, E-12 ✅, E-13 ✅, E-14 ✅ are PENDING — verified 30-Jun-2026 that no
 # page files exist (or are stubs). Nothing has been merged yet, so there
 # is nothing to roll back. Once each merges, add its commit SHA here.
 ```

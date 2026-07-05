@@ -1,6 +1,6 @@
 # ADR-006: `agent_metrics` Table for Per-Node Cost & Latency Tracking
 
-**Status**: Approved — Mahesh Kumar, 02-Jul-2026 | **Date**: 30-Jun-2026
+**Status**: Approved — Mahesh Kumar, 02-Jul-2026 | **Date**: 05-Jul-2026
 **Proposer**: Vishal Prasad (Team 5)
 **Deciders**: Mahesh Kumar, Bhavesh Patel (Architecture) — Security Review required for RLS
 **Affects**: Frozen Contract — [docs/DB_SCHEMA.md](../docs/DB_SCHEMA.md) v1.0
@@ -94,7 +94,7 @@ The stub migration and the reference DDL in the cost guide **diverge**. These mu
 ## Consequences if Approved
 
 - `DB_SCHEMA.md` v1.0 is amended to include `agent_metrics` (version bump or documented addendum).
-- F-12 moves from ⏸ Arch Review → ready to apply; Team 5 applies the (reconciled) migration.
+- F-12 ✅ moves from ⏸ Arch Review → ready to apply; Team 5 applies the (reconciled) migration.
 - `llm_service.py` gains an insert into `agent_metrics` per LLM call (single cost source — Rule 86 §2).
 - Prometheus `autorag_agent_cost_usd_total` and MLflow `cost_per_query_usd` gain a queryable backing store.
 

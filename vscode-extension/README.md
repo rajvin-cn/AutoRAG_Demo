@@ -2,7 +2,7 @@
 
 **Status**: Scaffold only — implementation deferred to Phase F (Backlog)
 **Task**: F-10 | **Owner**: Team 9 (Saurabh Kumar) | **Branch**: `feature/vscode-extension`
-**Version**: 0.0.1 | **Updated**: 29-Jun-2026
+**Version**: 0.0.1 | **Updated**: 05-Jul-2026
 
 ---
 

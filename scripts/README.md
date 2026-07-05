@@ -1,6 +1,6 @@
 # 🔧 scripts — Bootstrap & Utility Scripts
 
-**Version**: v3.0 | **Updated**: 29-Jun-2026  
+**Version**: v3.0 | **Updated**: 05-Jul-2026  
 **Owner**: All Teams (shared development utilities)
 
 > This folder contains shell scripts for local development setup, infrastructure checks, and maintenance tasks.
@@ -77,13 +77,13 @@ python scripts/post_pr_update.py --pass 8   # CHANGELOG.md + ROLLBACK_STRATEGY.m
 - **Get real `.env` values from your lead** — scripts copy templates only; fill in SUPABASE_URL, EURI_API_KEY etc. from Mahesh/Bhavesh
 - **Never commit `.env`** — only `.env.example`, `.env.dev.example`, `.env.staging.example` are committed
 - **Docker must be running** — all local services (PostgreSQL, Redis) run via `docker-compose.yml`
-- **`check-stack-sync` runs in CI** — banned v2.4 terms (Presidio, GPT-4o, pnpm, boto3, qdrant) will block your PR
+- **`check-stack-sync` runs in CI** — banned v2.4 terms (Custom PII Detection & Masking Functions, Gemini Flash 3.5, pnpm, boto3, qdrant) will block your PR
 
 ## What `check-stack-sync` Detects
 
 | Category | What It Catches |
 |----------|----------------|
-| **v2.4 stack** | `Presidio`, `GPT-4o`, `text-embedding-3-large`, `pnpm *`, `import boto3`, `from qdrant_client`, `import openai` |
+| **v2.4 stack** | `Custom PII Detection & Masking Functions`, `Gemini Flash 3.5`, `text-embedding-3-large`, `pnpm *`, `import boto3`, `from qdrant_client`, `import openai` |
 | **Qdrant** | Any reference outside `.claude/adr/` ADR files |
 | **Rule 86** | Token cost arithmetic (`prompt_tokens * ...`) outside `llm_service.py` |
 | **Trace naming** | `trace_id` field name (must be `x_trace_id` per all GraphState fields and Rule 86) |

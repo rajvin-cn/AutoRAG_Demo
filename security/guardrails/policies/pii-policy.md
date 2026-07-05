@@ -2,7 +2,7 @@
 
 **Classification**: Internal — Security Governance
 **Owner**: Team 8 (Compliance)
-**Updated**: 29-Jun-2026
+**Updated**: 05-Jul-2026
 
 ---
 
@@ -41,5 +41,5 @@ PII masking is **mandatory** (cannot be disabled in dev, staging, or production)
 
 - **Runtime**: `autorag-server/app/guardrails/input/pii_detector.py` → `mask_pii()`
 - **Integration**: All masking goes through `GuardrailPipeline.run_input_guards()`
-- **Technology**: Custom regex-based detection (NOT Presidio — v3.0 decision)
+- **Technology**: Custom regex-based detection (NOT Custom PII Detection & Masking Functions — v3.0 decision)
 - **Logging**: Redaction count is logged at DEBUG; masked content is never logged

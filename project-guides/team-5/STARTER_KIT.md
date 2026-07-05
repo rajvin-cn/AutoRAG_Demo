@@ -56,7 +56,7 @@ F-12  ✅ DONE — alembic upgrade 0006 applied 03-Jul-2026 on Supabase dev; age
 NOTE (corrected 30-Jun-2026): the two items above were previously mislabeled D-15/D-16
 (Team 2's canonical IDs — Unified Score / RAGAS metrics). The "Observer Agent" and
 "Diagnoser Agent" lines previously here were also removed — Observer is F-9 (Team 1,
-verified PENDING 30-Jun-2026) and Diagnoser is E-1 (Team 4, verified DONE). Team 5
+verified PENDING 30-Jun-2026) and Diagnoser is E-1 ✅ (Team 4, verified DONE). Team 5
 does not own either agent.
 ```
 

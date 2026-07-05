@@ -1,6 +1,6 @@
 # AutoRAG Low-Level Design (LLD) — v3.0
 
-**Version**: 3.0 | **Platform**: v3.0 | **Date**: 03-Jul-2026
+**Version**: 3.0 | **Platform**: v3.0 | **Date**: 05-Jul-2026
 
 ---
 
@@ -925,7 +925,7 @@ autorag-server/
 
 ### autorag-client/ — Frontend Module Structure
 
-Next.js 15 App Router structure for all Sprint 4 tasks (E-4, E-5 ✅, E-6 ✅, E-9 ✅ → E-14). Team 9 owns this entire package.
+Next.js 15 App Router structure for all Sprint 4 tasks (E-4, E-5 ✅, E-6 ✅, E-9 ✅ → E-14 ✅). Team 9 owns this entire package.
 
 ```
 autorag-client/
@@ -940,18 +940,18 @@ autorag-client/
 │   │   ├── page.tsx                    E-4 (KPI cards + pipeline list + HITL queue)
 │   │   └── [id]/page.tsx               E-6 ✅ (real-time 9-agent node map)
 │   ├── configurator/page.tsx           E-5 ✅ (6-step wizard)
-│   ├── retrieve/page.tsx               E-10 (query → rewrite → chunks → scores)
-│   ├── evaluation/page.tsx             E-11 (Unified Score gauge + RAGAS + hallucination)
-│   ├── deploy/page.tsx                 E-12 (Blue/Green traffic + Promote/Rollback)
-│   ├── audit/page.tsx                  E-13 (filterable table + CSV export)
+│   ├── retrieve/page.tsx               E-10 ✅ (query → rewrite → chunks → scores)
+│   ├── evaluation/page.tsx             E-11 ✅ (Unified Score gauge + RAGAS + hallucination)
+│   ├── deploy/page.tsx                 E-12 ✅ (Blue/Green traffic + Promote/Rollback)
+│   ├── audit/page.tsx                  E-13 ✅ (filterable table + CSV export)
 │   └── settings/
 │       ├── layout.tsx                  Settings sidebar navigation
-│       ├── profile/page.tsx            E-14
-│       ├── organization/page.tsx       E-14
-│       ├── theme/page.tsx              E-14
-│       ├── notifications/page.tsx      E-14
-│       ├── api-keys/page.tsx           E-14
-│       └── members/page.tsx            E-14
+│       ├── profile/page.tsx            E-14 ✅
+│       ├── organization/page.tsx       E-14 ✅
+│       ├── theme/page.tsx              E-14 ✅
+│       ├── notifications/page.tsx      E-14 ✅
+│       ├── api-keys/page.tsx           E-14 ✅
+│       └── members/page.tsx            E-14 ✅
 │
 ├── components/
 │   ├── layout/                         Sidebar, Header, Navigation
