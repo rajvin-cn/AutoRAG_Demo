@@ -1,0 +1,42 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+
+interface EvaluationQueueProps {
+  pipelineId: string;
+  hasChanges: boolean;
+}
+
+/**
+ * §29.13 Evaluation Queue. Deployment is never allowed directly from the Improver —
+ * every variant must pass through the Evaluation Dashboard first. Because the
+ * backend cannot persist a variant yet (POST /improve is NotImplementedError),
+ * this routes to the existing Evaluation page rather than faking a server-side
+ * queue (mirrors the Diagnoser's "Send to Improver" deep-link pattern).
+ */
+export function EvaluationQueue({ pipelineId, hasChanges }: EvaluationQueueProps) {
+  return (
+    <div className="flex flex-col gap-4 rounded-xl border border-line bg-bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p className="text-sm font-medium text-slate-200">Ready to validate this variant?</p>
+        <p className="mt-1 text-xs text-slate-400">
+          {hasChanges
+            ? "Run the proposed configuration through the Evaluation Dashboard to measure its real Unified Score before deployment."
+            : "No configuration changes to evaluate — the proposed variant matches the current pipeline."}
+        </p>
+      </div>
+      <Link
+        href={`/evaluate?pipeline_id=${pipelineId}`}
+        aria-disabled={!hasChanges}
+        tabIndex={hasChanges ? undefined : -1}
+        className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium transition-colors motion-safe:transition-colors ${
+          hasChanges
+            ? "bg-accent text-white hover:bg-accent-light"
+            : "pointer-events-none bg-bg-input text-slate-500"
+        }`}
+      >
+        Queue for Evaluation
+        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+      </Link>
+    </div>
+  );
+}
