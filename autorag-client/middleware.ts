@@ -56,18 +56,22 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  // Demo team bypass — cookie set by LoginForm for demo@autorag.dev credentials.
+  const isDemoSession = request.cookies.get("autorag-demo-session")?.value === "1";
+  const isAuthed = !!user || isDemoSession;
+
   const { pathname } = request.nextUrl;
 
   const isProtected = PROTECTED_PATHS.some((p) => pathname.startsWith(p));
   const isAuthPage = AUTH_PATHS.some((p) => pathname.startsWith(p));
 
-  if (!user && isProtected) {
+  if (!isAuthed && isProtected) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     return NextResponse.redirect(loginUrl);
   }
 
-  if (user && isAuthPage) {
+  if (isAuthed && isAuthPage) {
     const dashboardUrl = request.nextUrl.clone();
     dashboardUrl.pathname = "/dashboard";
     return NextResponse.redirect(dashboardUrl);

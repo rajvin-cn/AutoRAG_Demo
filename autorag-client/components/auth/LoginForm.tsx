@@ -26,6 +26,7 @@ export function LoginForm() {
 
     // Demo bypass — skips Supabase for team testing
     if (email.trim() === DEMO_EMAIL && password === DEMO_PASSWORD) {
+      document.cookie = "autorag-demo-session=1; path=/; max-age=86400";
       router.push("/dashboard");
       return;
     }
