@@ -1,10 +1,12 @@
 "use client";
 
 /**
- * Search & Filters — Chapter 31.13
+ * Search & Filters — Chapter 31.13 (Phase 4 Enhanced)
  * Search by name/tags/category; filter by type/status/date/size
+ * Phase 4: Added debounced search (500ms delay)
  */
 
+import { useState, useEffect, useRef } from "react";
 import { Search, Filter, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -17,20 +19,54 @@ import {
 } from "@/components/ui/select";
 import type { DocumentFilters, DocumentStatus, FileType } from "@/types";
 
+/**
+ * Search and filter controls for Documents table
+ * @interface SearchFiltersProps
+ */
 interface SearchFiltersProps {
+  /** Current active filters */
   filters: DocumentFilters;
+  /** Callback when any filter changes */
   onFiltersChange: (filters: DocumentFilters) => void;
+  /** Total number of documents matching current filters */
   totalResults: number;
 }
+
+/** Debounce delay for search input (milliseconds) */
+const SEARCH_DEBOUNCE_MS = 500;
 
 export default function SearchFilters({
   filters,
   onFiltersChange,
   totalResults,
 }: SearchFiltersProps) {
+  // Phase 4: Local search state for immediate UI feedback
+  const [localSearch, setLocalSearch] = useState(filters.search || "");
+  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Phase 4: Debounced search handler
   const handleSearchChange = (search: string) => {
-    onFiltersChange({ ...filters, search: search || undefined });
+    setLocalSearch(search);
+
+    // Clear previous timer
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+
+    // Set new timer to update filters after delay
+    debounceTimerRef.current = setTimeout(() => {
+      onFiltersChange({ ...filters, search: search || undefined });
+    }, SEARCH_DEBOUNCE_MS);
   };
+
+  // Cleanup timer on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleStatusChange = (status: string) => {
     onFiltersChange({
@@ -43,20 +79,58 @@ export default function SearchFilters({
     onFiltersChange({ ...filters, mime_type: (type as FileType) || undefined });
   };
 
-  const clearFilters = () => {
-    onFiltersChange({});
+  /**
+   * Phase 4: Date range filter handlers
+   * Converts date input to ISO string format expected by backend
+   */
+  const handleDateAfterChange = (date: string) => {
+    onFiltersChange({
+      ...filters,
+      uploaded_after: date || undefined,
+      page: 1, // Reset to first page on filter change
+    });
   };
 
-  const hasActiveFilters = filters.search || filters.status || filters.mime_type;
+  const handleDateBeforeChange = (date: string) => {
+    onFiltersChange({
+      ...filters,
+      uploaded_before: date || undefined,
+      page: 1, // Reset to first page on filter change
+    });
+  };
+
+  /**
+   * Clear all filters and reset to initial state
+   * Phase 4: Preserves pagination defaults (page=1, page_size, sort_by, sort_order)
+   */
+  const clearFilters = () => {
+    setLocalSearch(""); // Clear local search input immediately
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+    onFiltersChange({
+      page: 1,
+      page_size: filters.page_size,
+      sort_by: filters.sort_by,
+      sort_order: filters.sort_order,
+    });
+  };
+
+  const hasActiveFilters =
+    filters.search ||
+    filters.status ||
+    filters.mime_type ||
+    filters.uploaded_after ||
+    filters.uploaded_before;
 
   return (
     <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-      {/* Search Input */}
+      {/* Search Input (Phase 4: Debounced) */}
       <div className="relative flex-1 w-full">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           placeholder="Search documents..."
-          value={filters.search || ""}
+          value={localSearch}
           onChange={(e) => handleSearchChange(e.target.value)}
           className="pl-9"
           data-testid="search-input"
@@ -103,6 +177,26 @@ export default function SearchFilters({
           <SelectItem value="text/csv">CSV</SelectItem>
         </SelectContent>
       </Select>
+
+      {/* Phase 4: Date Range Filters */}
+      <div className="flex gap-2 w-full sm:w-auto">
+        <Input
+          type="date"
+          placeholder="From date"
+          value={filters.uploaded_after || ""}
+          onChange={(e) => handleDateAfterChange(e.target.value)}
+          className="w-full sm:w-40"
+          aria-label="Filter by uploaded after date"
+        />
+        <Input
+          type="date"
+          placeholder="To date"
+          value={filters.uploaded_before || ""}
+          onChange={(e) => handleDateBeforeChange(e.target.value)}
+          className="w-full sm:w-40"
+          aria-label="Filter by uploaded before date"
+        />
+      </div>
 
       {/* Clear Filters */}
       {hasActiveFilters && (

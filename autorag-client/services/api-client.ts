@@ -13,6 +13,7 @@ import type {
   ApprovalDecision,
   AuditLogListParams,
   AuditLogListResponse,
+  BulkOperationResponse,
   ChunkStrategy,
   ConfiguratorStepRequest,
   ConfiguratorStepResponse,
@@ -31,6 +32,7 @@ import type {
   PaginatedProjects,
   Pipeline,
   PipelineDetail,
+  ProcessingStatusResponse,
   Project,
   RetrievalResult,
   ScoreResult,
@@ -204,17 +206,24 @@ export const apiClient = {
   },
 
   // ── Documents Management (F-17; Chapter 31) ───────────────────────────────────
-  /** GET /documents — list documents with optional filters (API_SPEC § GET /documents). */
-  listDocuments: async (filters?: DocumentFilters): Promise<Document[]> => {
+  /**
+   * GET /documents — list documents with optional filters (API_SPEC § GET /documents).
+   * Phase 4: Returns full paginated response with total count.
+   */
+  listDocuments: async (filters?: DocumentFilters): Promise<DocumentsListResponse> => {
     const params = new URLSearchParams();
     if (filters?.search) params.set("search", filters.search);
     if (filters?.status) params.set("status", filters.status);
     if (filters?.mime_type) params.set("mime_type", filters.mime_type);
     if (filters?.uploaded_after) params.set("uploaded_after", filters.uploaded_after);
     if (filters?.uploaded_before) params.set("uploaded_before", filters.uploaded_before);
+    // Phase 4: Pagination and sorting
+    if (filters?.page !== undefined) params.set("page", String(filters.page));
+    if (filters?.page_size !== undefined) params.set("page_size", String(filters.page_size));
+    if (filters?.sort_by) params.set("sort_by", filters.sort_by);
+    if (filters?.sort_order) params.set("sort_order", filters.sort_order);
     const qs = params.toString() ? `?${params.toString()}` : "";
-    const data = await apiFetch<DocumentsListResponse>(`/api/v1/documents${qs}`);
-    return data.documents;
+    return await apiFetch<DocumentsListResponse>(`/api/v1/documents${qs}`);
   },
 
   /** GET /documents/{id} — get document detail with chunk counts. */
@@ -241,6 +250,49 @@ export const apiClient = {
       method: "PUT",
       body: JSON.stringify(updates),
     }),
+
+  // ── Phase 2: Processing Status & Bulk Operations (F-17 Phase 2) ───────────────
+  /** GET /documents/{id}/status — get live processing status with stage details. */
+  getProcessingStatus: (documentId: string): Promise<ProcessingStatusResponse> =>
+    apiFetch(`/api/v1/documents/${documentId}/status`),
+
+  /** POST /documents/bulk/delete — bulk delete multiple documents. */
+  bulkDeleteDocuments: (documentIds: string[]): Promise<BulkOperationResponse> =>
+    apiFetch("/api/v1/documents/bulk/delete", {
+      method: "POST",
+      body: JSON.stringify({ document_ids: documentIds }),
+    }),
+
+  /** POST /documents/bulk/archive — bulk archive multiple documents. */
+  bulkArchiveDocuments: (documentIds: string[]): Promise<BulkOperationResponse> =>
+    apiFetch("/api/v1/documents/bulk/archive", {
+      method: "POST",
+      body: JSON.stringify({ document_ids: documentIds }),
+    }),
+
+  /** POST /documents/bulk/reprocess — bulk reprocess multiple documents. */
+  bulkReprocessDocuments: (documentIds: string[]): Promise<BulkOperationResponse> =>
+    apiFetch("/api/v1/documents/bulk/reprocess", {
+      method: "POST",
+      body: JSON.stringify({ document_ids: documentIds }),
+    }),
+
+  /** GET /documents/export/metadata — export metadata as CSV. */
+  exportDocumentMetadata: async (documentIds?: string[]): Promise<Blob> => {
+    const params = new URLSearchParams();
+    if (documentIds && documentIds.length > 0) {
+      params.set("ids", documentIds.join(","));
+    }
+    const qs = params.toString() ? `?${params.toString()}` : "";
+    const res = await fetch(`${BASE_URL}/api/v1/documents/export/metadata${qs}`, {
+      headers: { "X-Trace-ID": crypto.randomUUID() },
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`HTTP ${res.status}: ${text}`);
+    }
+    return await res.blob();
+  },
 
   // ── Health (NON-enveloped; used for the Header connectivity dot) ──────────────
   checkHealth: async (): Promise<HealthResponse> => {

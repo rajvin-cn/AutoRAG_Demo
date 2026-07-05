@@ -5,7 +5,7 @@
  * Displays document ID, owner, tags, categories, source, timestamps, version
  */
 
-import { X, FileText, Calendar, Tag, Layers } from "lucide-react";
+import { X, FileText, User, Calendar, Tag, Layers } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/services/api-client";
 import {
