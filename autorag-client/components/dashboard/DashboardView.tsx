@@ -203,23 +203,47 @@ export function DashboardView() {
           </div>
         </div>
 
-        {/* AI Core animation */}
-        <div style={{ position: "relative", width: 220, height: 220, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, zIndex: 1 }}>
-          <div className="ai-ring ai-ring-1" />
-          <div className="ai-ring ai-ring-2" />
-          <div className="ai-ring ai-ring-3" />
-          <div className="ai-particle ai-p1" />
-          <div className="ai-particle ai-p2" />
-          <div className="ai-particle ai-p3" />
-          <div className="ai-orb">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/>
+        {/* Unified Score Ring — replaces decorative orb */}
+        <div style={{ flexShrink: 0, zIndex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 20 }}>
+          {/* Score ring */}
+          <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <svg width="160" height="160" viewBox="0 0 160 160">
+              {/* Track */}
+              <circle cx="80" cy="80" r="66" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="10"/>
+              {/* Progress — heroScore / 100 → circumference 414.69 */}
+              <circle cx="80" cy="80" r="66" fill="none"
+                stroke="url(#scoreGrad)" strokeWidth="10"
+                strokeLinecap="round"
+                strokeDasharray={`${(parseFloat(heroScore) / 100) * 414.69} 414.69`}
+                transform="rotate(-90 80 80)"
+              />
+              <defs>
+                <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#10B981"/>
+                  <stop offset="100%" stopColor="#2563EB"/>
+                </linearGradient>
+              </defs>
             </svg>
+            {/* Center text */}
+            <div style={{ position: "absolute", textAlign: "center" }}>
+              <div style={{ ...monoStyle, fontSize: 32, fontWeight: 700, color: "#fff", lineHeight: 1 }}>{heroScore}</div>
+              <div style={{ fontSize: 11, color: "#8FA0D6", marginTop: 3, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.06em" }}>Unified Score</div>
+              <div style={{ fontSize: 11, color: "#10B981", marginTop: 4, fontWeight: 600 }}>✓ Deploy Eligible</div>
+            </div>
           </div>
-          {/* Score label */}
-          <div style={{ position: "absolute", bottom: -30, textAlign: "center", width: "100%", fontSize: 12, color: "#8FA0D6", fontWeight: 500 }}>
-            <span style={{ ...monoStyle, display: "block", fontSize: 22, color: "#fff", fontWeight: 600 }}>{heroScore}</span>
-            Unified Score
+
+          {/* 3 key metrics below ring */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, width: 260 }}>
+            {[
+              { label: "Recall@5",     value: "0.91", color: "#10B981" },
+              { label: "Faithfulness", value: "0.88", color: "#7C3AED" },
+              { label: "p95 Latency",  value: "1.2s",  color: "#06B6D4" },
+            ].map(({ label, value, color }) => (
+              <div key={label} style={{ textAlign: "center", padding: "8px 4px", borderRadius: 10, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                <div style={{ ...monoStyle, fontSize: 15, fontWeight: 700, color }}>{value}</div>
+                <div style={{ fontSize: 10, color: "#8FA0D6", marginTop: 2 }}>{label}</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>

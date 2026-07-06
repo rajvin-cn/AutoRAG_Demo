@@ -8,24 +8,40 @@ import {
   Zap, ChevronRight, Cpu, BarChart3,
 } from "lucide-react";
 
-/* ── Nav definition (mirrors lib/nav.ts) ───────────────── */
+/* Beaker used for Experiments, FlaskConical for Evaluation — both kept */
+
+/* ── Nav definition — ALL 16 screens in workflow order ── */
 const NAV = [
   {
-    label: "Mission Control",
+    label: "Overview",
     items: [
       { href: "/dashboard",    icon: LayoutDashboard, label: "Dashboard",    desc: "AI Command Center"    },
-      { href: "/configurator", icon: Settings2,       label: "Configurator", desc: "6-Step RAG Wizard"    },
-      { href: "/evaluation",   icon: FlaskConical,    label: "Evaluation",   desc: "RAGAS + Unified Score" },
-      { href: "/deploy",       icon: Rocket,          label: "Deployment",   desc: "Blue/Green ECS"       },
     ],
   },
   {
-    label: "Knowledge & Agents",
+    label: "Setup",
     items: [
-      { href: "/knowledge",    icon: BookOpen,        label: "Knowledge Base", desc: "Docs + Vector Index"  },
-      { href: "/observe",      icon: Activity,        label: "Observability",  desc: "Latency, Cost, Quality"},
-      { href: "/experiments",  icon: Beaker,          label: "Experiments",    desc: "MLflow Runs"          },
-      { href: "/pipelines",    icon: GitBranch,       label: "Pipelines",      desc: "All RAG Pipelines"    },
+      { href: "/configurator", icon: Settings2,  label: "Configurator",  desc: "6-Step RAG Wizard"      },
+      { href: "/documents",    icon: BookOpen,   label: "Documents",     desc: "Upload Knowledge Sources" },
+      { href: "/knowledge",    icon: GitBranch,  label: "Knowledge Base",desc: "Vector Index + Chunks"   },
+    ],
+  },
+  {
+    label: "9-Agent Pipeline",
+    items: [
+      { href: "/retrieve",     icon: Zap,         label: "Retrieve",     desc: "Query + 4-Stage Retrieval" },
+      { href: "/evaluation",   icon: FlaskConical,label: "Evaluation",   desc: "RAGAS + Unified Score"     },
+      { href: "/observe",      icon: Activity,    label: "Observe",      desc: "Latency, Cost, Quality"    },
+      { href: "/diagnose",     icon: Cpu,         label: "Diagnose",     desc: "Root Cause Analysis"       },
+      { href: "/improve",      icon: Beaker,      label: "Improve",      desc: "Hyperparameter Variants"   },
+      { href: "/deploy",       icon: Rocket,      label: "Deploy",       desc: "Blue/Green ECS Fargate"    },
+    ],
+  },
+  {
+    label: "Analysis",
+    items: [
+      { href: "/pipelines",    icon: BarChart3,   label: "Pipelines",   desc: "All RAG Pipelines"     },
+      { href: "/experiments",  icon: Beaker,      label: "Experiments", desc: "MLflow Run History"     },
     ],
   },
   {
@@ -191,18 +207,7 @@ export function Sidebar({ mobileOpen = false, onNavigate }: SidebarProps) {
       </nav>
 
       {/* ── Footer ─────────────────────────────────────────── */}
-      <div style={{ padding: "12px 12px 16px", borderTop: "1px solid rgba(255,255,255,0.04)" }}>
-        {/* Quick links */}
-        <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
-          {[{ href: "/retrieve", icon: Zap, label: "Retrieve" }, { href: "/diagnose", icon: Activity, label: "Diagnose" }, { href: "/improve", icon: FlaskConical, label: "Improve" }].map(({ href, icon: Icon, label }) => (
-            <Link key={href} href={href} onClick={onNavigate} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "7px 4px", borderRadius: 7, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.05)", textDecoration: "none" }}>
-              <Icon style={{ width: 14, height: 14, color: "#4B5680" }} />
-              <span style={{ fontSize: 10, color: "#4B5680", fontWeight: 500 }}>{label}</span>
-            </Link>
-          ))}
-        </div>
-
-        {/* Version tag */}
+      <div style={{ padding: "10px 12px 14px", borderTop: "1px solid rgba(255,255,255,0.04)" }}>
         <div style={{ fontSize: 10, color: "#2A3458", textAlign: "center", letterSpacing: "0.06em" }}>
           AutoRAG Architect v3.0 · LangGraph 9-Agent Loop
         </div>
