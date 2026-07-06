@@ -135,27 +135,12 @@ export function Sidebar({ onNavigate }: SidebarProps) {
         </div>
       </nav>
 
-      {/* ── Platform Status + User ───────────────────────────── */}
-      <div style={{ padding: "12px 16px 16px", borderTop: "1px solid rgba(255,255,255,0.05)", flexShrink: 0 }}>
-        {/* Status */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 12 }}>
+      {/* ── Platform Status ──────────────────────────────────────── */}
+      <div style={{ padding: "10px 16px 14px", borderTop: "1px solid rgba(255,255,255,0.05)", flexShrink: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#10B981", flexShrink: 0, boxShadow: "0 0 6px rgba(16,185,129,0.8)" }} />
           <span style={{ fontSize: 11, color: "#4ADE80", fontWeight: 600 }}>All Systems Operational</span>
           <span style={{ marginLeft: "auto", fontSize: 10, color: "#2E3A5C" }}>99.9%</span>
-        </div>
-
-        {/* User pill */}
-        <div style={{ display: "flex", alignItems: "center", gap: 9, padding: "8px 10px", borderRadius: 8, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.05)" }}>
-          <div style={{
-            width: 28, height: 28, borderRadius: "50%", flexShrink: 0,
-            background: "linear-gradient(135deg,#334073,#1B2246)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 10, fontWeight: 700, color: "#C7D2FE",
-          }}>MK</div>
-          <div style={{ overflow: "hidden" }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: "#C7D2FE", lineHeight: 1.2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Mahesh Kumar</div>
-            <div style={{ fontSize: 10, color: "#3B4568", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Platform Admin</div>
-          </div>
         </div>
       </div>
     </aside>
