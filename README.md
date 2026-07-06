@@ -1441,7 +1441,6 @@ make lint       # Run again — fewer errors now
 |---------|---------|
 | **Mahesh Kumar** — Project Lead | Architecture decisions, deployment approvals, blocker escalation |
 | **Bhavesh Patel** — Project Lead | Task assignments, sprint planning, capacity questions |
-| **Vikas Kumar** — Mentor | Technical guidance, design reviews, complex debugging |
 | **Team Slack / WhatsApp** | Day-to-day questions, quick clarifications |
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Rules, patterns, forbidden practices, definitions of done |
 | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **CANONICAL:** Your current task, acceptance criteria, phase (A-F), team, status, blockers, task naming convention |
