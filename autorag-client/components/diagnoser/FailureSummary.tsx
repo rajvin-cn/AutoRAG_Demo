@@ -38,7 +38,7 @@ export function FailureSummary({ score, isLoading, error, onRetry }: FailureSumm
       <Panel>
         <div className="flex gap-2 p-4" aria-busy="true" aria-label="Analyzing failure">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-8 w-32 animate-pulse rounded-full bg-bg-card-hover" />
+            <div key={i} className="h-8 w-32 animate-pulse rounded-full bg-gray-50" />
           ))}
         </div>
       </Panel>
@@ -48,7 +48,7 @@ export function FailureSummary({ score, isLoading, error, onRetry }: FailureSumm
   if (!score) {
     return (
       <Panel>
-        <div className="p-10 text-center text-sm text-slate-400">
+        <div className="p-10 text-center text-sm text-gray-500">
           Select a pipeline with a completed evaluation run to see its diagnosis.
         </div>
       </Panel>
@@ -76,7 +76,7 @@ export function FailureSummary({ score, isLoading, error, onRetry }: FailureSumm
             <span
               key={code}
               title={info?.description ?? "Unrecognized failure code"}
-              className="inline-flex items-center gap-1.5 rounded-full bg-red-900/30 px-3 py-1.5 text-sm font-medium text-red-400"
+              className="inline-flex items-center gap-1.5 rounded-full bg-red-900/30 px-3 py-1.5 text-sm font-medium text-red-500"
             >
               <span className="font-mono text-xs opacity-80">{code}</span>
               {info?.label ?? "Unknown"}
@@ -89,5 +89,5 @@ export function FailureSummary({ score, isLoading, error, onRetry }: FailureSumm
 }
 
 function Panel({ children }: { children: React.ReactNode }) {
-  return <div className="overflow-hidden rounded-xl border border-line bg-bg-card">{children}</div>;
+  return <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">{children}</div>;
 }

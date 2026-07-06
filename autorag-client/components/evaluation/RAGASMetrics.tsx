@@ -42,7 +42,7 @@ export function RAGASMetrics({ metrics }: RAGASMetricsProps) {
           : "border-slate-700";
 
         const valueClass = blocked
-          ? "text-red-400"
+          ? "text-red-500"
           : belowTarget
           ? "text-amber-400"
           : "text-emerald-400";
@@ -59,11 +59,11 @@ export function RAGASMetrics({ metrics }: RAGASMetricsProps) {
             className={`rounded-lg border ${borderClass} bg-slate-800/70 p-4 animate-fade-in`}
           >
             <div className="flex items-start justify-between gap-2">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
                 {spec.label}
               </p>
               {blocked && (
-                <span className="shrink-0 rounded-full bg-red-900/60 px-2 py-0.5 text-[10px] font-bold text-red-300">
+                <span className="shrink-0 rounded-full bg-red-900/60 px-2 py-0.5 text-[10px] font-bold text-red-600">
                   HARD BLOCK
                 </span>
               )}
@@ -73,7 +73,7 @@ export function RAGASMetrics({ metrics }: RAGASMetricsProps) {
               {value.toFixed(3)}
             </p>
 
-            <p className="mt-0.5 text-[10px] text-slate-500">
+            <p className="mt-0.5 text-[10px] text-gray-400">
               Target: {"≥"} {spec.target}
               {spec.hardBlockBelow !== undefined && (
                 <span className="ml-1 text-red-500">

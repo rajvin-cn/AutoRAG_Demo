@@ -70,7 +70,7 @@ export function PipelineHistoryPageClient({ pipelineId }: PipelineHistoryPageCli
 
   if (detailError) {
     return (
-      <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/5 p-6 text-sm text-red-300">
+      <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/5 p-6 text-sm text-red-600">
         Unable to load pipeline: {detailError instanceof Error ? detailError.message : "unknown error"}
       </div>
     );
@@ -79,11 +79,11 @@ export function PipelineHistoryPageClient({ pipelineId }: PipelineHistoryPageCli
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-slate-50">
+        <h1 className="text-2xl font-bold text-gray-900">
           Pipeline Version History
-          {detail && <span className="ml-2 font-mono text-base text-slate-400">v{detail.pipeline.version}</span>}
+          {detail && <span className="ml-2 font-mono text-base text-gray-500">v{detail.pipeline.version}</span>}
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-gray-500">
           Every version of this pipeline&apos;s project, its configuration diffs, and deployment history.
           {detail && ` ${detail.version_count} version${detail.version_count === 1 ? "" : "s"} total.`}
         </p>
@@ -95,7 +95,7 @@ export function PipelineHistoryPageClient({ pipelineId }: PipelineHistoryPageCli
       <VersionTimeline versions={versions} currentId={pipelineId} />
 
       <section aria-labelledby="ph-inventory">
-        <h2 id="ph-inventory" className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+        <h2 id="ph-inventory" className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
           Version Inventory
         </h2>
         <VersionTable
@@ -108,14 +108,14 @@ export function PipelineHistoryPageClient({ pipelineId }: PipelineHistoryPageCli
       </section>
 
       <section aria-labelledby="ph-compare">
-        <h2 id="ph-compare" className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+        <h2 id="ph-compare" className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
           Configuration Comparison
         </h2>
         <VersionComparison versionA={versionA} versionB={versionB} />
       </section>
 
       <section aria-labelledby="ph-deploy">
-        <h2 id="ph-deploy" className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+        <h2 id="ph-deploy" className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
           Deployment History
         </h2>
         <DeploymentHistory

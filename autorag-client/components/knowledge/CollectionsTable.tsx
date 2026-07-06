@@ -19,17 +19,17 @@ interface CollectionsTableProps {
 const STATUS_TEXT: Record<IndexHealthStatus, string> = {
   healthy: "text-green-400",
   warning: "text-amber-400",
-  critical: "text-red-400",
+  critical: "text-red-500",
 };
 
 export function CollectionsTable({ collections, selected, onSelect, isLoading }: CollectionsTableProps) {
   if (isLoading) {
-    return <Card className="h-64 animate-pulse bg-bg-input" />;
+    return <Card className="h-64 animate-pulse bg-gray-50" />;
   }
 
   if (collections.length === 0) {
     return (
-      <Card className="p-6 text-sm text-slate-400">
+      <Card className="p-6 text-sm text-gray-500">
         No collections yet — collections are derived from document categories. Tag documents to group
         them here.
       </Card>
@@ -41,7 +41,7 @@ export function CollectionsTable({ collections, selected, onSelect, isLoading }:
       <table className="w-full text-sm">
         <caption className="sr-only">Knowledge collections derived from document categories</caption>
         <thead>
-          <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-slate-500">
+          <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-400">
             <th scope="col" className="px-4 py-3 font-medium">Collection</th>
             <th scope="col" className="px-4 py-3 font-medium">Docs</th>
             <th scope="col" className="px-4 py-3 font-medium">Chunks</th>
@@ -56,16 +56,16 @@ export function CollectionsTable({ collections, selected, onSelect, isLoading }:
               <tr
                 key={c.name}
                 onClick={() => onSelect(isSelected ? null : c.name)}
-                className={`cursor-pointer border-b border-line/50 last:border-0 transition-colors motion-safe:transition-colors hover:bg-bg-input ${
+                className={`cursor-pointer border-b border-gray-200/50 last:border-0 transition-colors motion-safe:transition-colors hover:bg-gray-50 ${
                   isSelected ? "bg-accent/10" : ""
                 }`}
               >
-                <th scope="row" className="px-4 py-3 text-left font-medium text-slate-200">
+                <th scope="row" className="px-4 py-3 text-left font-medium text-gray-700">
                   {c.name}
                 </th>
-                <td className="px-4 py-3 font-mono text-slate-300">{c.documentCount}</td>
-                <td className="px-4 py-3 font-mono text-slate-300">{c.chunkCount.toLocaleString()}</td>
-                <td className="px-4 py-3 font-mono text-slate-300">{c.indexedChunks.toLocaleString()}</td>
+                <td className="px-4 py-3 font-mono text-gray-600">{c.documentCount}</td>
+                <td className="px-4 py-3 font-mono text-gray-600">{c.chunkCount.toLocaleString()}</td>
+                <td className="px-4 py-3 font-mono text-gray-600">{c.indexedChunks.toLocaleString()}</td>
                 <td className={`px-4 py-3 text-xs font-medium capitalize ${STATUS_TEXT[c.status]}`}>
                   {c.status}
                 </td>

@@ -28,7 +28,7 @@ export function WizardShell({
   return (
     <div className="space-y-5">
       {/* Step progress — numbered circles + connecting line (matches reference) */}
-      <div className="rounded-xl border border-line bg-bg-card px-6 py-4">
+      <div className="rounded-xl border border-gray-200 bg-white px-6 py-4">
         <div className="flex items-center gap-0 overflow-x-auto" aria-label="Wizard progress" role="list">
           {WIZARD_STEPS.map((step, idx) => {
             const status =
@@ -43,7 +43,7 @@ export function WizardShell({
                       "flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ring-2 transition-all",
                       status === "done" && "bg-accent ring-accent text-white",
                       status === "active" && "bg-accent ring-accent/40 text-white shadow-md shadow-accent/30",
-                      status === "pending" && "bg-bg-main ring-line text-slate-500",
+                      status === "pending" && "bg-bg-main ring-line text-gray-400",
                     ]
                       .filter(Boolean)
                       .join(" ")}
@@ -57,7 +57,7 @@ export function WizardShell({
                   <span
                     className={[
                       "text-[10px] font-medium whitespace-nowrap",
-                      status === "active" ? "text-accent-light" : "text-slate-600",
+                      status === "active" ? "text-accent-light" : "text-gray-300",
                     ].join(" ")}
                   >
                     {step.title}
@@ -68,7 +68,7 @@ export function WizardShell({
                   <div
                     className={[
                       "flex-1 h-px mx-2 transition-colors",
-                      step.id < currentStep ? "bg-accent/50" : "bg-line",
+                      step.id < currentStep ? "bg-accent/50" : "bg-gray-200",
                     ].join(" ")}
                     aria-hidden="true"
                   />
@@ -80,14 +80,14 @@ export function WizardShell({
       </div>
 
       {/* Step body */}
-      <div className="animate-fade-in rounded-xl border border-line bg-bg-card">
+      <div className="animate-fade-in rounded-xl border border-gray-200 bg-white">
         <div className="p-5 sm:p-6">{children}</div>
       </div>
 
       {error && (
         <div className="flex items-center gap-2 rounded-lg border border-red-500/20 bg-red-500/5 px-4 py-2.5" role="alert">
           <span className="h-1.5 w-1.5 rounded-full bg-red-400 shrink-0" />
-          <p className="text-sm text-red-400">{error}</p>
+          <p className="text-sm text-red-500">{error}</p>
         </div>
       )}
 
@@ -97,7 +97,7 @@ export function WizardShell({
           type="button"
           onClick={onBack}
           disabled={currentStep === 1 || submitting}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-4 py-2 text-sm font-medium text-slate-300 hover:bg-bg-card-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           Back

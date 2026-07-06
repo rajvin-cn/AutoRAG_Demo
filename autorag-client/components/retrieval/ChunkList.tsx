@@ -21,7 +21,7 @@ export function ChunkList({ chunks, isLoading = false }: ChunkListProps) {
         {Array.from({ length: 3 }).map((_, i) => (
           <div
             key={i}
-            className="h-24 animate-pulse rounded-xl border border-line bg-bg-card"
+            className="h-24 animate-pulse rounded-xl border border-gray-200 bg-white"
           />
         ))}
       </div>
@@ -30,10 +30,10 @@ export function ChunkList({ chunks, isLoading = false }: ChunkListProps) {
 
   if (chunks.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-line bg-bg-card p-10 text-center">
-        <FileSearch className="mx-auto mb-3 h-8 w-8 text-slate-600" aria-hidden="true" />
-        <p className="text-sm font-medium text-slate-400">No chunks retrieved</p>
-        <p className="mt-1 text-xs text-slate-500">
+      <div className="rounded-xl border border-dashed border-gray-200 bg-white p-10 text-center">
+        <FileSearch className="mx-auto mb-3 h-8 w-8 text-gray-300" aria-hidden="true" />
+        <p className="text-sm font-medium text-gray-500">No chunks retrieved</p>
+        <p className="mt-1 text-xs text-gray-400">
           Enter a query above and click <span className="text-accent-light">Run</span> to see results.
         </p>
       </div>

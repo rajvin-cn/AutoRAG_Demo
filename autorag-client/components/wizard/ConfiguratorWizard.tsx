@@ -93,8 +93,8 @@ export function ConfiguratorWizard() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-slate-50">Configurator</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-2xl font-bold text-gray-900">Configurator</h1>
+        <p className="mt-1 text-sm text-gray-500">
           Build a deployment-ready RAG pipeline in six guided steps.
         </p>
       </header>

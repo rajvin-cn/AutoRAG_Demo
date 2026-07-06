@@ -33,7 +33,7 @@ export function ObserverKPIGrid({ kpis }: ObserverKPIGridProps) {
         title="Active Alerts"
         value={kpis.alertCount}
         icon={ShieldAlert}
-        valueClassName={kpis.alertCount > 0 ? "text-red-400" : undefined}
+        valueClassName={kpis.alertCount > 0 ? "text-red-500" : undefined}
       />
     </div>
   );

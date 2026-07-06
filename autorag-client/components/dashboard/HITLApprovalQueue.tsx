@@ -45,22 +45,22 @@ export function HITLApprovalQueue({ pipelines, onActionComplete }: HITLApprovalQ
   const Chevron = open ? ChevronDown : ChevronRight;
 
   return (
-    <section className="overflow-hidden rounded-xl border border-line bg-bg-card">
+    <section className="overflow-hidden rounded-xl border border-gray-200 bg-white">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex w-full items-center gap-2 px-4 py-3 text-left hover:bg-bg-card-hover"
+        className="flex w-full items-center gap-2 px-4 py-3 text-left hover:bg-gray-50"
       >
-        <Chevron className="h-4 w-4 text-slate-400" aria-hidden="true" />
-        <h2 className="text-sm font-semibold text-slate-100">HITL Approval Queue</h2>
+        <Chevron className="h-4 w-4 text-gray-500" aria-hidden="true" />
+        <h2 className="text-sm font-semibold text-gray-800">HITL Approval Queue</h2>
         <span className="ml-2 rounded-full bg-status-warning/20 px-2 py-0.5 text-xs font-semibold text-status-warning">
           {pending.length}
         </span>
       </button>
 
       {open && (
-        <div className="border-t border-line">
+        <div className="border-t border-gray-200">
           {error && (
             <p className="px-4 pt-3 text-xs text-status-error" role="alert">
               {error}
@@ -68,7 +68,7 @@ export function HITLApprovalQueue({ pipelines, onActionComplete }: HITLApprovalQ
           )}
 
           {pending.length === 0 ? (
-            <p className="p-6 text-center text-sm text-slate-400">
+            <p className="p-6 text-center text-sm text-gray-500">
               No runs awaiting approval. Borderline evaluations (0.70–0.84) will appear here.
             </p>
           ) : (
@@ -79,10 +79,10 @@ export function HITLApprovalQueue({ pipelines, onActionComplete }: HITLApprovalQ
                 return (
                   <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-slate-100">
+                      <p className="truncate text-sm font-medium text-gray-800">
                         {pipelineDisplayName(p)}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-gray-400">
                         Run <span className="font-mono text-sky-300">{run.id.slice(0, 8)}</span>
                       </p>
                     </div>
@@ -105,7 +105,7 @@ export function HITLApprovalQueue({ pipelines, onActionComplete }: HITLApprovalQ
                         type="button"
                         disabled={busy}
                         onClick={() => act(run.id, "reject")}
-                        className="inline-flex items-center gap-1 rounded-md bg-status-error/15 px-3 py-1.5 text-xs font-semibold text-red-400 hover:bg-status-error/25 disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-md bg-status-error/15 px-3 py-1.5 text-xs font-semibold text-red-500 hover:bg-status-error/25 disabled:opacity-50"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
                         Reject

@@ -31,12 +31,12 @@ export function PlatformOverview({ health, status, activePipelines, lastCheckedA
 
   return (
     <Card className="p-5">
-      <h3 className="mb-4 text-sm font-semibold text-slate-200">Platform Overview</h3>
+      <h3 className="mb-4 text-sm font-semibold text-gray-700">Platform Overview</h3>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
         {rows.map((row) => (
           <div key={row.label}>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{row.label}</dt>
-            <dd className={`mt-1 font-mono text-sm ${row.className ?? "text-slate-100"}`}>{row.value}</dd>
+            <dt className="text-xs font-medium uppercase tracking-wide text-gray-400">{row.label}</dt>
+            <dd className={`mt-1 font-mono text-sm ${row.className ?? "text-gray-800"}`}>{row.value}</dd>
           </div>
         ))}
       </dl>

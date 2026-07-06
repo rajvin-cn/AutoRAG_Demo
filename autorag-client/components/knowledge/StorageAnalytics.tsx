@@ -38,12 +38,12 @@ export function StorageAnalytics({ storageBytes, distribution }: StorageAnalytic
   return (
     <Card className="p-5">
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-slate-200">Storage Analytics</h3>
-        <span className="font-mono text-sm text-slate-300">{formatBytes(storageBytes)}</span>
+        <h3 className="text-sm font-semibold text-gray-700">Storage Analytics</h3>
+        <span className="font-mono text-sm text-gray-600">{formatBytes(storageBytes)}</span>
       </div>
 
       {distribution.length === 0 ? (
-        <p className="py-8 text-center text-sm text-slate-400">No documents to analyze.</p>
+        <p className="py-8 text-center text-sm text-gray-500">No documents to analyze.</p>
       ) : (
         <ResponsiveContainer width="100%" height={200}>
           <BarChart data={distribution} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>

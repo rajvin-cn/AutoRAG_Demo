@@ -24,13 +24,13 @@ export function Header({ title = "Dashboard", onMenuClick }: HeaderProps) {
   const isHome = pathname === "/dashboard";
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-bg-main/95 px-4 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-gray-200 bg-bg-main/95 px-4 backdrop-blur sm:px-6">
       {/* Mobile hamburger */}
       <button
         type="button"
         onClick={onMenuClick}
         aria-label="Open navigation"
-        className="rounded-md p-1.5 text-slate-400 hover:bg-bg-card-hover hover:text-slate-100 md:hidden"
+        className="rounded-md p-1.5 text-gray-500 hover:bg-gray-50 hover:text-gray-800 md:hidden"
       >
         <Menu className="h-5 w-5" aria-hidden="true" />
       </button>
@@ -41,7 +41,7 @@ export function Header({ title = "Dashboard", onMenuClick }: HeaderProps) {
           type="button"
           onClick={() => router.back()}
           aria-label="Go back"
-          className="rounded-md p-1.5 text-slate-400 hover:bg-bg-card-hover hover:text-slate-100 transition-colors"
+          className="rounded-md p-1.5 text-gray-500 hover:bg-gray-50 hover:text-gray-800 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -51,19 +51,19 @@ export function Header({ title = "Dashboard", onMenuClick }: HeaderProps) {
       <Link
         href="/dashboard"
         aria-label="Go to dashboard"
-        className="rounded-md p-1.5 text-slate-400 hover:bg-bg-card-hover hover:text-slate-100 transition-colors"
+        className="rounded-md p-1.5 text-gray-500 hover:bg-gray-50 hover:text-gray-800 transition-colors"
       >
         <Home className="h-4 w-4" aria-hidden="true" />
       </Link>
 
       {/* Divider */}
-      <span className="h-5 w-px bg-line" aria-hidden="true" />
+      <span className="h-5 w-px bg-gray-200" aria-hidden="true" />
 
-      <h1 className="flex-1 truncate text-sm font-semibold text-slate-100">{title}</h1>
+      <h1 className="flex-1 truncate text-sm font-semibold text-gray-800">{title}</h1>
 
       {/* Backend health dot */}
       <div
-        className="flex items-center gap-2 text-xs text-slate-400"
+        className="flex items-center gap-2 text-xs text-gray-500"
         role="status"
         aria-label={healthy ? "Backend online" : "Backend offline"}
       >
@@ -78,10 +78,10 @@ export function Header({ title = "Dashboard", onMenuClick }: HeaderProps) {
       </div>
 
       {/* User identity block — name + role + avatar + logout */}
-      <div className="flex items-center gap-2.5 pl-2 border-l border-line">
+      <div className="flex items-center gap-2.5 pl-2 border-l border-gray-200">
         <div className="hidden sm:block text-right leading-none">
-          <p className="text-xs font-semibold text-slate-200">Mahesh Kumar</p>
-          <p className="text-[10px] text-slate-500 mt-0.5">Administrator</p>
+          <p className="text-xs font-semibold text-gray-700">Mahesh Kumar</p>
+          <p className="text-[10px] text-gray-400 mt-0.5">Administrator</p>
         </div>
         <div
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/20 text-xs font-bold text-accent-light ring-1 ring-accent/30"
@@ -94,7 +94,7 @@ export function Header({ title = "Dashboard", onMenuClick }: HeaderProps) {
           onClick={() => void handleLogout()}
           title="Sign out"
           aria-label="Sign out"
-          className="rounded-md p-1.5 text-slate-500 hover:bg-red-500/10 hover:text-red-400 transition-colors"
+          className="rounded-md p-1.5 text-gray-400 hover:bg-red-500/10 hover:text-red-500 transition-colors"
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />
         </button>

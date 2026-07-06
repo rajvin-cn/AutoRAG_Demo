@@ -67,10 +67,10 @@ export function RetrievalPanel() {
   return (
     <div className="space-y-6">
       {/* Pipeline selector */}
-      <div className="rounded-xl border border-line bg-bg-card p-4">
+      <div className="rounded-xl border border-gray-200 bg-white p-4">
         <label
           htmlFor="pipeline-select"
-          className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-400"
+          className="mb-2 block text-xs font-semibold uppercase tracking-wide text-gray-500"
         >
           Pipeline
         </label>
@@ -82,7 +82,7 @@ export function RetrievalPanel() {
               setPipelineId(e.target.value);
               setResult(null);
             }}
-            className="w-full rounded-md border border-line bg-bg-input px-3 py-2 text-sm text-slate-100 focus:border-accent focus:outline-none sm:max-w-sm"
+            className="w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800 focus:border-accent focus:outline-none sm:max-w-sm"
           >
             {pipelines.map((p) => (
               <option key={p.id} value={p.id}>
@@ -97,14 +97,14 @@ export function RetrievalPanel() {
             value={pipelineId}
             onChange={(e) => setPipelineId(e.target.value)}
             placeholder="Enter pipeline ID…"
-            className="w-full rounded-md border border-line bg-bg-input px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-accent focus:outline-none sm:max-w-sm"
+            className="w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:border-accent focus:outline-none sm:max-w-sm"
           />
         )}
       </div>
 
       {/* Query panel (left) + pipeline stage visualization (right) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-line bg-bg-card p-4">
+        <div className="rounded-xl border border-gray-200 bg-white p-4">
           <QueryInput
             value={query}
             onChange={setQuery}
@@ -118,8 +118,8 @@ export function RetrievalPanel() {
           {result ? (
             <PipelineStageVisual stages={result.stages} />
           ) : (
-            <div className="flex h-full min-h-[120px] items-center justify-center rounded-xl border border-dashed border-line bg-bg-card p-6 text-center">
-              <p className="text-sm text-slate-500">
+            <div className="flex h-full min-h-[120px] items-center justify-center rounded-xl border border-dashed border-gray-200 bg-white p-6 text-center">
+              <p className="text-sm text-gray-400">
                 Pipeline stages appear here after running a query.
               </p>
             </div>
@@ -151,10 +151,10 @@ export function RetrievalPanel() {
 
       {/* Retrieved chunks */}
       <section aria-label="Retrieved chunks">
-        <h2 className="mb-3 text-sm font-semibold text-slate-200">
+        <h2 className="mb-3 text-sm font-semibold text-gray-700">
           Retrieved Chunks
           {result && (
-            <span className="ml-2 font-normal text-slate-500">
+            <span className="ml-2 font-normal text-gray-400">
               ({result.chunks.length})
             </span>
           )}

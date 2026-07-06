@@ -37,8 +37,8 @@ export function Step3_Retrieval({ value, onChange }: Step3RetrievalProps) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-h5 font-semibold text-slate-100">Configure Query Processing</h2>
-        <p className="mt-1 text-body-sm text-slate-400">
+        <h2 className="text-h5 font-semibold text-gray-800">Configure Query Processing</h2>
+        <p className="mt-1 text-body-sm text-gray-500">
           Select techniques to enhance and transform user queries before retrieval.
         </p>
       </div>
@@ -52,11 +52,11 @@ export function Step3_Retrieval({ value, onChange }: Step3RetrievalProps) {
               key={feat.key}
               className={[
                 "flex items-start justify-between gap-3 rounded-xl border p-4 transition-colors",
-                isOn ? "border-accent/40 bg-accent/5" : "border-line bg-bg-main",
+                isOn ? "border-accent/40 bg-accent/5" : "border-gray-200 bg-bg-main",
               ].join(" ")}
             >
               <div className="min-w-0 flex-1">
-                <p className={["text-sm font-semibold", isOn ? "text-slate-100" : "text-slate-300"].join(" ")}>
+                <p className={["text-sm font-semibold", isOn ? "text-gray-800" : "text-gray-600"].join(" ")}>
                   {feat.label}
                   {feat.key === "hyde" && (
                     <span className="ml-1.5 rounded-full bg-blue-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-blue-400">
@@ -64,7 +64,7 @@ export function Step3_Retrieval({ value, onChange }: Step3RetrievalProps) {
                     </span>
                   )}
                 </p>
-                <p className="mt-0.5 text-[11px] text-slate-500 leading-tight">{feat.desc}</p>
+                <p className="mt-0.5 text-[11px] text-gray-400 leading-tight">{feat.desc}</p>
               </div>
               {/* Toggle */}
               <button
@@ -74,7 +74,7 @@ export function Step3_Retrieval({ value, onChange }: Step3RetrievalProps) {
                 onClick={() => handleToggle(feat.key)}
                 className={[
                   "relative h-5 w-9 shrink-0 rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent",
-                  isOn ? "bg-accent" : "bg-bg-card-hover",
+                  isOn ? "bg-accent" : "bg-gray-50",
                 ].join(" ")}
               >
                 <span
@@ -90,14 +90,14 @@ export function Step3_Retrieval({ value, onChange }: Step3RetrievalProps) {
       </div>
 
       {/* Retrieval tuning — collapsed section */}
-      <details className="group rounded-xl border border-line bg-bg-main">
-        <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium text-slate-300 hover:text-slate-100">
+      <details className="group rounded-xl border border-gray-200 bg-bg-main">
+        <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-800">
           Advanced retrieval settings
-          <svg className="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <svg className="h-4 w-4 text-gray-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
           </svg>
         </summary>
-        <div className="border-t border-line px-4 py-4 space-y-4">
+        <div className="border-t border-gray-200 px-4 py-4 space-y-4">
           <SliderField
             label="Dense weight"
             hint="Share of dense (vector) vs. sparse (BM25) scoring"
@@ -114,8 +114,8 @@ export function Step3_Retrieval({ value, onChange }: Step3RetrievalProps) {
           />
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-slate-100">Cross-encoder reranker</p>
-              <p className="text-xs text-slate-500">Cohere Rerank v3 &rarr; BGE fallback</p>
+              <p className="text-sm font-medium text-gray-800">Cross-encoder reranker</p>
+              <p className="text-xs text-gray-400">Cohere Rerank v3 &rarr; BGE fallback</p>
             </div>
             <button
               type="button"
@@ -124,7 +124,7 @@ export function Step3_Retrieval({ value, onChange }: Step3RetrievalProps) {
               onClick={() => onChange({ reranker_enabled: !value.reranker_enabled })}
               className={[
                 "relative h-5 w-9 rounded-full transition-colors",
-                value.reranker_enabled ? "bg-accent" : "bg-bg-card-hover",
+                value.reranker_enabled ? "bg-accent" : "bg-gray-50",
               ].join(" ")}
             >
               <span
@@ -136,7 +136,7 @@ export function Step3_Retrieval({ value, onChange }: Step3RetrievalProps) {
             </button>
           </div>
           <div className="flex items-center gap-3">
-            <label htmlFor="retrieval_k" className="text-sm font-medium text-slate-100 whitespace-nowrap">
+            <label htmlFor="retrieval_k" className="text-sm font-medium text-gray-800 whitespace-nowrap">
               Top-K
             </label>
             <input
@@ -145,9 +145,9 @@ export function Step3_Retrieval({ value, onChange }: Step3RetrievalProps) {
               min={1} max={50} step={1}
               value={value.retrieval_k}
               onChange={(e) => onChange({ retrieval_k: Number(e.target.value) })}
-              className="w-24 rounded-lg border border-line bg-bg-input px-3 py-1.5 text-sm text-slate-100 focus:border-accent focus:outline-none font-mono"
+              className="w-24 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-sm text-gray-800 focus:border-accent focus:outline-none font-mono"
             />
-            <span className="text-xs text-slate-500">chunks per query (1–50)</span>
+            <span className="text-xs text-gray-400">chunks per query (1–50)</span>
           </div>
         </div>
       </details>
@@ -164,7 +164,7 @@ function SliderField({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-slate-200">{label}</span>
+        <span className="text-sm font-medium text-gray-700">{label}</span>
         <span className="font-mono text-xs text-accent-light">{value.toFixed(2)}</span>
       </div>
       <input
@@ -172,7 +172,7 @@ function SliderField({
         onChange={(e) => onChange(Number(e.target.value))}
         className="w-full accent-accent" aria-label={label}
       />
-      <span className="text-[11px] text-slate-500">{hint}</span>
+      <span className="text-[11px] text-gray-400">{hint}</span>
     </div>
   );
 }

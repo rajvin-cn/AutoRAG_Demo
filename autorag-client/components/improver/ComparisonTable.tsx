@@ -17,10 +17,10 @@ export function ComparisonTable({ current, proposed, changedKeys }: ComparisonTa
   const changed = new Set(changedKeys);
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-line bg-bg-card">
+    <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-slate-500">
+          <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-400">
             <th scope="col" className="px-5 py-3 font-medium">Field</th>
             <th scope="col" className="px-5 py-3 font-medium">Current</th>
             <th scope="col" className="px-5 py-3 font-medium">Proposed</th>
@@ -32,12 +32,12 @@ export function ComparisonTable({ current, proposed, changedKeys }: ComparisonTa
             return (
               <tr
                 key={field.key}
-                className={`border-b border-line/50 last:border-0 ${isChanged ? "bg-amber-500/5" : ""}`}
+                className={`border-b border-gray-200/50 last:border-0 ${isChanged ? "bg-amber-500/5" : ""}`}
               >
-                <th scope="row" className="px-5 py-3 text-left font-medium text-slate-300">
+                <th scope="row" className="px-5 py-3 text-left font-medium text-gray-600">
                   {field.label}
                 </th>
-                <td className="px-5 py-3 font-mono text-slate-400">
+                <td className="px-5 py-3 font-mono text-gray-500">
                   {formatConfigValue(field.key, current[field.key])}
                 </td>
                 <td className="px-5 py-3 font-mono">
@@ -47,7 +47,7 @@ export function ComparisonTable({ current, proposed, changedKeys }: ComparisonTa
                       {formatConfigValue(field.key, proposed[field.key])}
                     </span>
                   ) : (
-                    <span className="text-slate-600">
+                    <span className="text-gray-300">
                       {formatConfigValue(field.key, proposed[field.key])}
                     </span>
                   )}

@@ -98,14 +98,14 @@ export function DeployActionButtons({ pipeline, current, onActionComplete }: Dep
       )}
 
       {canDeploy && (
-        <div className="grid grid-cols-1 gap-2 rounded-lg border border-line bg-bg-input p-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 rounded-lg border border-gray-200 bg-gray-50 p-3 sm:grid-cols-3">
           <input
             type="text"
             value={runId}
             onChange={(e) => setRunId(e.target.value)}
             placeholder="Evaluation run_id"
             aria-label="Evaluation run ID to deploy"
-            className="rounded-md border border-line bg-bg-card px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-accent focus:outline-none"
+            className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-800 placeholder:text-gray-400 focus:border-accent focus:outline-none"
           />
           <input
             type="text"
@@ -113,7 +113,7 @@ export function DeployActionButtons({ pipeline, current, onActionComplete }: Dep
             onChange={(e) => setTaskArn(e.target.value)}
             placeholder="ECS task ARN (immutable SHA tag)"
             aria-label="Immutable ECS task ARN"
-            className="rounded-md border border-line bg-bg-card px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-accent focus:outline-none"
+            className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-800 placeholder:text-gray-400 focus:border-accent focus:outline-none"
           />
           {needsApprovalToken ? (
             <input
@@ -122,7 +122,7 @@ export function DeployActionButtons({ pipeline, current, onActionComplete }: Dep
               onChange={(e) => setApprovalToken(e.target.value)}
               placeholder="HITL approval token"
               aria-label="HITL approval token"
-              className="rounded-md border border-line bg-bg-card px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-accent focus:outline-none"
+              className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-800 placeholder:text-gray-400 focus:border-accent focus:outline-none"
             />
           ) : (
             <div />
@@ -161,7 +161,7 @@ export function DeployActionButtons({ pipeline, current, onActionComplete }: Dep
           onClick={() => setConfirmTarget("rollback")}
           disabled={!canRollback || busy !== null}
           title={canRollback ? undefined : "No promoted deployment to roll back"}
-          className="inline-flex items-center gap-1.5 rounded-md bg-status-error/15 px-3 py-1.5 text-xs font-semibold text-red-400 hover:bg-status-error/25 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-md bg-status-error/15 px-3 py-1.5 text-xs font-semibold text-red-500 hover:bg-status-error/25 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           Rollback
@@ -171,7 +171,7 @@ export function DeployActionButtons({ pipeline, current, onActionComplete }: Dep
           type="button"
           disabled
           title="Not supported by backend yet — no 'paused' deployment state exists"
-          className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-xs font-semibold text-slate-500 opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-400 opacity-50"
         >
           <Pause className="h-3.5 w-3.5" aria-hidden="true" />
           Pause
@@ -181,7 +181,7 @@ export function DeployActionButtons({ pipeline, current, onActionComplete }: Dep
           type="button"
           disabled
           title="Not supported by backend yet — no 'stopped' deployment state exists"
-          className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-xs font-semibold text-slate-500 opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-400 opacity-50"
         >
           <Square className="h-3.5 w-3.5" aria-hidden="true" />
           Stop

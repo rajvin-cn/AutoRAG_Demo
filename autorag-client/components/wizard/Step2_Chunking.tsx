@@ -46,8 +46,8 @@ export function Step2_Chunking({ value, onChange }: Step2ChunkingProps) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-h5 font-semibold text-slate-100">Configure Chunking</h2>
-        <p className="mt-1 text-body-sm text-slate-400">
+        <h2 className="text-h5 font-semibold text-gray-800">Configure Chunking</h2>
+        <p className="mt-1 text-body-sm text-gray-500">
           Split documents into chunks that will be embedded and stored.
         </p>
       </div>
@@ -58,14 +58,14 @@ export function Step2_Chunking({ value, onChange }: Step2ChunkingProps) {
         <div className="space-y-4">
           {/* Strategy dropdown */}
           <div className="space-y-1.5">
-            <label htmlFor="chunk-strategy" className="block text-xs font-medium uppercase tracking-wide text-slate-400">
+            <label htmlFor="chunk-strategy" className="block text-xs font-medium uppercase tracking-wide text-gray-500">
               Chunking Strategy
             </label>
             <select
               id="chunk-strategy"
               value={value}
               onChange={(e) => onChange(e.target.value as ChunkStrategy)}
-              className="w-full rounded-lg border border-line bg-bg-input px-3 py-2.5 text-sm text-slate-200 focus:border-accent focus:outline-none appearance-none"
+              className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 focus:border-accent focus:outline-none appearance-none"
             >
               {OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -73,14 +73,14 @@ export function Step2_Chunking({ value, onChange }: Step2ChunkingProps) {
                 </option>
               ))}
             </select>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-gray-400">
               {OPTIONS.find((o) => o.value === value)?.description}
             </p>
           </div>
 
           {/* Chunk size */}
           <div className="space-y-1.5">
-            <label htmlFor="chunk-size" className="block text-xs font-medium uppercase tracking-wide text-slate-400">
+            <label htmlFor="chunk-size" className="block text-xs font-medium uppercase tracking-wide text-gray-500">
               Chunk Size
             </label>
             <div className="flex items-center gap-2">
@@ -90,15 +90,15 @@ export function Step2_Chunking({ value, onChange }: Step2ChunkingProps) {
                 min={100} max={4000} step={50}
                 value={chunkSize}
                 onChange={(e) => setChunkSize(Number(e.target.value))}
-                className="w-full rounded-lg border border-line bg-bg-input px-3 py-2.5 text-sm font-mono text-slate-200 focus:border-accent focus:outline-none"
+                className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-mono text-gray-700 focus:border-accent focus:outline-none"
               />
-              <span className="shrink-0 text-xs text-slate-500">characters</span>
+              <span className="shrink-0 text-xs text-gray-400">characters</span>
             </div>
           </div>
 
           {/* Chunk overlap */}
           <div className="space-y-1.5">
-            <label htmlFor="chunk-overlap" className="block text-xs font-medium uppercase tracking-wide text-slate-400">
+            <label htmlFor="chunk-overlap" className="block text-xs font-medium uppercase tracking-wide text-gray-500">
               Chunk Overlap
             </label>
             <div className="flex items-center gap-2">
@@ -108,22 +108,22 @@ export function Step2_Chunking({ value, onChange }: Step2ChunkingProps) {
                 min={0} max={500} step={10}
                 value={chunkOverlap}
                 onChange={(e) => setChunkOverlap(Number(e.target.value))}
-                className="w-full rounded-lg border border-line bg-bg-input px-3 py-2.5 text-sm font-mono text-slate-200 focus:border-accent focus:outline-none"
+                className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-mono text-gray-700 focus:border-accent focus:outline-none"
               />
-              <span className="shrink-0 text-xs text-slate-500">characters</span>
+              <span className="shrink-0 text-xs text-gray-400">characters</span>
             </div>
           </div>
 
           {/* Separator */}
           <div className="space-y-1.5">
-            <label htmlFor="separator" className="block text-xs font-medium uppercase tracking-wide text-slate-400">
+            <label htmlFor="separator" className="block text-xs font-medium uppercase tracking-wide text-gray-500">
               Separator
             </label>
             <select
               id="separator"
               value={separator}
               onChange={(e) => setSeparator(e.target.value)}
-              className="w-full rounded-lg border border-line bg-bg-input px-3 py-2.5 text-sm text-slate-200 focus:border-accent focus:outline-none appearance-none"
+              className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 focus:border-accent focus:outline-none appearance-none"
             >
               <option value="\\n\\n (New Line)">{"\\n\\n (New Line)"}</option>
               <option value=". (Period)">{". (Period)"}</option>
@@ -132,10 +132,10 @@ export function Step2_Chunking({ value, onChange }: Step2ChunkingProps) {
           </div>
 
           {/* Keep parent document toggle */}
-          <div className="flex items-center justify-between rounded-xl border border-line bg-bg-main px-4 py-3">
+          <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-bg-main px-4 py-3">
             <div>
-              <p className="text-sm font-medium text-slate-100">Keep Parent Document</p>
-              <p className="text-[11px] text-slate-500">Preserve full document for hierarchical retrieval</p>
+              <p className="text-sm font-medium text-gray-800">Keep Parent Document</p>
+              <p className="text-[11px] text-gray-400">Preserve full document for hierarchical retrieval</p>
             </div>
             <button
               type="button"
@@ -144,7 +144,7 @@ export function Step2_Chunking({ value, onChange }: Step2ChunkingProps) {
               onClick={() => setKeepParent((v) => !v)}
               className={[
                 "relative h-5 w-9 shrink-0 rounded-full transition-colors",
-                keepParent ? "bg-accent" : "bg-bg-card-hover",
+                keepParent ? "bg-accent" : "bg-gray-50",
               ].join(" ")}
             >
               <span
@@ -159,12 +159,12 @@ export function Step2_Chunking({ value, onChange }: Step2ChunkingProps) {
 
         {/* Right: preview */}
         <div className="space-y-2">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Preview</p>
-          <div className="h-full min-h-[280px] rounded-xl border border-line bg-bg-main p-4 overflow-y-auto">
-            <p className="text-[10px] font-medium uppercase tracking-widest text-slate-600 mb-3">
+          <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Preview</p>
+          <div className="h-full min-h-[280px] rounded-xl border border-gray-200 bg-bg-main p-4 overflow-y-auto">
+            <p className="text-[10px] font-medium uppercase tracking-widest text-gray-300 mb-3">
               {STRATEGY_LABEL[value]} &middot; {chunkSize} chars &middot; {chunkOverlap} overlap
             </p>
-            <pre className="text-[11px] text-slate-400 leading-relaxed whitespace-pre-wrap font-mono">
+            <pre className="text-[11px] text-gray-500 leading-relaxed whitespace-pre-wrap font-mono">
               {PREVIEW_TEXT}
             </pre>
           </div>

@@ -33,25 +33,25 @@ export function PipelineStageCard({ stage, isLast = false }: PipelineStageCardPr
       ? "text-status-success"
       : stage.status === "failed"
         ? "text-status-error"
-        : "text-slate-500";
+        : "text-gray-400";
 
   return (
     <div>
-      <div className="flex items-center gap-3 rounded-lg border border-line bg-bg-card px-4 py-3">
+      <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3">
         <Icon className={`h-4 w-4 shrink-0 ${iconColor}`} aria-hidden="true" />
-        <p className="min-w-0 flex-1 text-xs font-medium text-slate-200">{label}</p>
+        <p className="min-w-0 flex-1 text-xs font-medium text-gray-700">{label}</p>
         <div className="shrink-0 text-right">
-          <span className="font-mono text-xs text-slate-400 tabular-nums">
+          <span className="font-mono text-xs text-gray-500 tabular-nums">
             {stage.latency_ms}ms
           </span>
           {stage.score !== undefined && (
-            <span className="ml-2 rounded bg-bg-main px-1.5 py-0.5 font-mono text-[10px] text-slate-400 tabular-nums">
+            <span className="ml-2 rounded bg-bg-main px-1.5 py-0.5 font-mono text-[10px] text-gray-500 tabular-nums">
               {stage.score.toFixed(3)}
             </span>
           )}
         </div>
       </div>
-      {!isLast && <div className="mx-auto h-3 w-px bg-line" aria-hidden="true" />}
+      {!isLast && <div className="mx-auto h-3 w-px bg-gray-200" aria-hidden="true" />}
     </div>
   );
 }

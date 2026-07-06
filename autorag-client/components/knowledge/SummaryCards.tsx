@@ -22,7 +22,7 @@ export function SummaryCards({ stats, isLoading }: SummaryCardsProps) {
     return (
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
         {Array.from({ length: 6 }).map((_, i) => (
-          <Card key={i} className="h-24 animate-pulse bg-bg-input" />
+          <Card key={i} className="h-24 animate-pulse bg-gray-50" />
         ))}
       </div>
     );
@@ -39,7 +39,7 @@ export function SummaryCards({ stats, isLoading }: SummaryCardsProps) {
       icon: Gauge,
       color: stats.retrievalReadiness >= 0.85 ? "text-green-400" : "text-amber-400",
     },
-    { label: "Storage Used", value: formatBytes(stats.storageBytes), icon: HardDrive, color: "text-slate-300" },
+    { label: "Storage Used", value: formatBytes(stats.storageBytes), icon: HardDrive, color: "text-gray-600" },
   ];
 
   return (
@@ -50,8 +50,8 @@ export function SummaryCards({ stats, isLoading }: SummaryCardsProps) {
           <Card key={card.label} className="p-4">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-xs text-slate-400">{card.label}</p>
-                <p className="mt-1 text-2xl font-bold text-slate-50">{card.value}</p>
+                <p className="text-xs text-gray-500">{card.label}</p>
+                <p className="mt-1 text-2xl font-bold text-gray-900">{card.value}</p>
               </div>
               <Icon className={`h-5 w-5 ${card.color}`} aria-hidden="true" />
             </div>

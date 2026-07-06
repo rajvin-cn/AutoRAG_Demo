@@ -61,8 +61,8 @@ export function Step1_Upload({ upload, onUpload }: Step1UploadProps) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-h5 font-semibold text-slate-100">Select Knowledge Sources</h2>
-        <p className="mt-1 text-body-sm text-slate-400">
+        <h2 className="text-h5 font-semibold text-gray-800">Select Knowledge Sources</h2>
+        <p className="mt-1 text-body-sm text-gray-500">
           Choose one or more sources from where your data will be ingested.
         </p>
       </div>
@@ -83,21 +83,21 @@ export function Step1_Upload({ upload, onUpload }: Step1UploadProps) {
                 isSelected
                   ? "border-accent bg-accent/10 ring-2 ring-accent/30"
                   : src.available
-                  ? "border-line bg-bg-main hover:border-accent/40 hover:bg-bg-card-hover cursor-pointer"
-                  : "border-line bg-bg-main opacity-45 cursor-not-allowed",
+                  ? "border-gray-200 bg-bg-main hover:border-accent/40 hover:bg-gray-50 cursor-pointer"
+                  : "border-gray-200 bg-bg-main opacity-45 cursor-not-allowed",
               ].join(" ")}
               title={!src.available ? "Coming soon" : src.label}
             >
               <div
                 className={[
                   "flex h-10 w-10 items-center justify-center rounded-xl",
-                  isSelected ? "bg-accent/20" : "bg-bg-card",
+                  isSelected ? "bg-accent/20" : "bg-white",
                 ].join(" ")}
               >
                 <Icon
                   className={[
                     "h-5 w-5",
-                    isSelected ? "text-accent-light" : "text-slate-500",
+                    isSelected ? "text-accent-light" : "text-gray-400",
                   ].join(" ")}
                   aria-hidden="true"
                 />
@@ -106,15 +106,15 @@ export function Step1_Upload({ upload, onUpload }: Step1UploadProps) {
                 <p
                   className={[
                     "text-xs font-semibold leading-tight",
-                    isSelected ? "text-slate-100" : "text-slate-300",
+                    isSelected ? "text-gray-800" : "text-gray-600",
                   ].join(" ")}
                 >
                   {src.label}
                 </p>
-                <p className="mt-0.5 text-[10px] text-slate-500 leading-tight">{src.desc}</p>
+                <p className="mt-0.5 text-[10px] text-gray-400 leading-tight">{src.desc}</p>
               </div>
               {!src.available && (
-                <span className="absolute right-2 top-2 rounded-full bg-bg-card px-1.5 py-0.5 text-[9px] font-medium text-slate-600 ring-1 ring-line">
+                <span className="absolute right-2 top-2 rounded-full bg-white px-1.5 py-0.5 text-[9px] font-medium text-gray-300 ring-1 ring-line">
                   Soon
                 </span>
               )}
@@ -141,19 +141,19 @@ export function Step1_Upload({ upload, onUpload }: Step1UploadProps) {
             onDrop={(e) => { e.preventDefault(); setDragging(false); validateAndUpload(e.dataTransfer.files[0]); }}
             className={[
               "flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors",
-              dragging ? "border-accent bg-accent/10" : "border-line hover:border-accent/50 hover:bg-bg-card-hover/40",
+              dragging ? "border-accent bg-accent/10" : "border-gray-200 hover:border-accent/50 hover:bg-gray-50/40",
             ].join(" ")}
           >
             {busy ? (
               <Loader2 className="h-7 w-7 animate-spin text-accent-light" aria-hidden="true" />
             ) : (
-              <UploadCloud className="h-7 w-7 text-slate-500" aria-hidden="true" />
+              <UploadCloud className="h-7 w-7 text-gray-400" aria-hidden="true" />
             )}
             <div className="space-y-0.5">
-              <p className="text-sm font-medium text-slate-200">
+              <p className="text-sm font-medium text-gray-700">
                 {busy ? "Uploading…" : "Drop a file here or click to browse"}
               </p>
-              <p className="text-xs text-slate-500">PDF, DOCX, TXT · Max 25 MB</p>
+              <p className="text-xs text-gray-400">PDF, DOCX, TXT · Max 25 MB</p>
             </div>
             {upload.fileName && !busy && (
               <p className="text-xs text-accent-light">{upload.fileName}</p>
@@ -174,22 +174,22 @@ export function Step1_Upload({ upload, onUpload }: Step1UploadProps) {
           )}
 
           {result && (
-            <div className="rounded-lg border border-line bg-bg-input p-4 space-y-2">
+            <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 space-y-2">
               <div className="flex items-center gap-2 text-sm font-medium text-status-success">
                 <FileText className="h-4 w-4" aria-hidden="true" />
                 Ingested &middot; {result.chunk_count} chunks
               </div>
-              <dl className="grid grid-cols-2 gap-2 text-xs text-slate-400">
+              <dl className="grid grid-cols-2 gap-2 text-xs text-gray-500">
                 <div>
-                  <dt className="text-slate-500">Document ID</dt>
+                  <dt className="text-gray-400">Document ID</dt>
                   <dd className="font-mono text-sky-300">{result.document_id.slice(0, 12)}&hellip;</dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500">Job</dt>
+                  <dt className="text-gray-400">Job</dt>
                   <dd className="font-mono text-sky-300">{result.job_id.slice(0, 12)}&hellip;</dd>
                 </div>
               </dl>
-              <p className="flex items-center gap-1.5 text-xs text-slate-400">
+              <p className="flex items-center gap-1.5 text-xs text-gray-500">
                 <ShieldCheck className="h-3.5 w-3.5 text-accent-light" aria-hidden="true" />
                 {result.pii_detected.length > 0
                   ? `PII masked: ${result.pii_detected.join(", ")}`

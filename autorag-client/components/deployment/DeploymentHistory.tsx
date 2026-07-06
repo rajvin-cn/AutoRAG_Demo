@@ -13,8 +13,8 @@ const STATUS_STYLES: Record<DeploymentStatus, { label: string; classes: string }
   pending: { label: "Pending", classes: "text-blue-300 bg-blue-900/30" },
   blue_green: { label: "Blue/Green Canary", classes: "text-amber-400 bg-amber-900/30" },
   promoted: { label: "Promoted", classes: "text-green-400 bg-green-900/30" },
-  rolled_back: { label: "Rolled Back", classes: "text-red-400 bg-red-900/30" },
-  failed: { label: "Failed", classes: "text-red-400 bg-red-900/30" },
+  rolled_back: { label: "Rolled Back", classes: "text-red-500 bg-red-900/30" },
+  failed: { label: "Failed", classes: "text-red-500 bg-red-900/30" },
 };
 
 function DeploymentStatusBadge({ status }: { status: DeploymentStatus }) {
@@ -52,7 +52,7 @@ export function DeploymentHistory({ deployments, isLoading, error, onRetry }: De
       <Panel>
         <div className="space-y-2 p-4" aria-busy="true" aria-label="Loading deployment history">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-10 animate-pulse rounded-md bg-bg-card-hover" />
+            <div key={i} className="h-10 animate-pulse rounded-md bg-gray-50" />
           ))}
         </div>
       </Panel>
@@ -62,7 +62,7 @@ export function DeploymentHistory({ deployments, isLoading, error, onRetry }: De
   if (deployments.length === 0) {
     return (
       <Panel>
-        <div className="p-10 text-center text-sm text-slate-400">
+        <div className="p-10 text-center text-sm text-gray-500">
           No deployments yet for this pipeline.
         </div>
       </Panel>
@@ -73,8 +73,8 @@ export function DeploymentHistory({ deployments, isLoading, error, onRetry }: De
     <Panel>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="text-xs uppercase tracking-wide text-slate-500">
-            <tr className="border-b border-line">
+          <thead className="text-xs uppercase tracking-wide text-gray-400">
+            <tr className="border-b border-gray-200">
               <th className="px-4 py-3 font-medium">Deployment</th>
               <th className="px-4 py-3 font-medium">Status</th>
               <th className="px-4 py-3 font-medium">Unified Score</th>
@@ -84,7 +84,7 @@ export function DeploymentHistory({ deployments, isLoading, error, onRetry }: De
           </thead>
           <tbody>
             {deployments.map((d) => (
-              <tr key={d.id} className="border-b border-line/60 hover:bg-bg-card-hover">
+              <tr key={d.id} className="border-b border-gray-200/60 hover:bg-gray-50">
                 <td className="px-4 py-3 font-mono text-xs text-sky-300">{d.id.slice(0, 8)}</td>
                 <td className="px-4 py-3">
                   <DeploymentStatusBadge status={d.status} />
@@ -92,8 +92,8 @@ export function DeploymentHistory({ deployments, isLoading, error, onRetry }: De
                 <td className="px-4 py-3">
                   <ScoreCell score={d.unified_score_at_deploy} />
                 </td>
-                <td className="px-4 py-3 text-xs text-slate-400">{relativeTime(d.deployed_at)}</td>
-                <td className="px-4 py-3 text-xs text-slate-400">
+                <td className="px-4 py-3 text-xs text-gray-500">{relativeTime(d.deployed_at)}</td>
+                <td className="px-4 py-3 text-xs text-gray-500">
                   {relativeTime(d.promoted_at ?? d.rolled_back_at)}
                 </td>
               </tr>
@@ -106,7 +106,7 @@ export function DeploymentHistory({ deployments, isLoading, error, onRetry }: De
 }
 
 function ScoreCell({ score }: { score: number | null }) {
-  if (score === null) return <span className="text-slate-500">—</span>;
+  if (score === null) return <span className="text-gray-400">—</span>;
   if (isHardBlock(score)) {
     return <span className="rounded px-2 py-0.5 text-sm font-semibold text-red-600">{formatScore(score)}</span>;
   }
@@ -118,5 +118,5 @@ function ScoreCell({ score }: { score: number | null }) {
 }
 
 function Panel({ children }: { children: React.ReactNode }) {
-  return <div className="overflow-hidden rounded-xl border border-line bg-bg-card">{children}</div>;
+  return <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">{children}</div>;
 }

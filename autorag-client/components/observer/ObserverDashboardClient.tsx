@@ -65,20 +65,20 @@ export function ObserverDashboardClient() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-slate-50">Observer Dashboard</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-2xl font-bold text-gray-900">Observer Dashboard</h1>
+        <p className="mt-1 text-sm text-gray-500">
           Production quality, latency, and cost across monitored pipelines — the first stage of the
           autonomous improvement loop. Observe only; never modifies pipelines.
         </p>
       </header>
 
       {error ? (
-        <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/5 p-6 text-sm text-red-300">
+        <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/5 p-6 text-sm text-red-600">
           Unable to load pipelines: {error.message}
           <button
             type="button"
             onClick={refetch}
-            className="ml-3 rounded-md bg-bg-input px-3 py-1 text-xs font-medium text-slate-200 hover:bg-line"
+            className="ml-3 rounded-md bg-white px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200"
           >
             Retry
           </button>
@@ -90,7 +90,7 @@ export function ObserverDashboardClient() {
           <ObserverCharts data={chartData} />
 
           <section aria-labelledby="obs-monitor">
-            <h2 id="obs-monitor" className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <h2 id="obs-monitor" className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
               Monitored Pipelines
             </h2>
             <PipelineMonitorTable telemetry={telemetry} isLoading={isLoading} />

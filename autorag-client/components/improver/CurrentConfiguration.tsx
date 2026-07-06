@@ -16,7 +16,7 @@ interface CurrentConfigurationProps {
  */
 export function CurrentConfiguration({ version, config, score }: CurrentConfigurationProps) {
   return (
-    <div className="rounded-xl border border-line bg-bg-card p-5">
+    <div className="rounded-xl border border-gray-200 bg-white p-5">
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
         <Row label="Pipeline Version" value={`v${version}`} />
         {CONFIG_FIELDS.map((field) => (
@@ -38,8 +38,8 @@ export function CurrentConfiguration({ version, config, score }: CurrentConfigur
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</dt>
-      <dd className="mt-1 font-mono text-sm text-slate-100">{value}</dd>
+      <dt className="text-xs font-medium uppercase tracking-wide text-gray-400">{label}</dt>
+      <dd className="mt-1 font-mono text-sm text-gray-800">{value}</dd>
     </div>
   );
 }

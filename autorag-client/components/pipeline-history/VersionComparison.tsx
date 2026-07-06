@@ -21,7 +21,7 @@ interface VersionComparisonProps {
 export function VersionComparison({ versionA, versionB }: VersionComparisonProps) {
   if (!versionA || !versionB) {
     return (
-      <Card className="p-8 text-center text-sm text-slate-400">
+      <Card className="p-8 text-center text-sm text-gray-500">
         Select two versions in the table above to compare their configuration.
       </Card>
     );
@@ -29,7 +29,7 @@ export function VersionComparison({ versionA, versionB }: VersionComparisonProps
 
   if (versionA.id === versionB.id) {
     return (
-      <Card className="p-8 text-center text-sm text-slate-400">
+      <Card className="p-8 text-center text-sm text-gray-500">
         Pick two different versions to see a comparison.
       </Card>
     );
@@ -40,15 +40,15 @@ export function VersionComparison({ versionA, versionB }: VersionComparisonProps
 
   return (
     <Card className="overflow-x-auto p-0">
-      <div className="flex items-center justify-between border-b border-line px-4 py-3">
-        <h3 className="text-sm font-semibold text-slate-200">Configuration Comparison</h3>
-        <span className="text-xs text-slate-500">
+      <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
+        <h3 className="text-sm font-semibold text-gray-700">Configuration Comparison</h3>
+        <span className="text-xs text-gray-400">
           {changedCount === 0 ? "Identical configuration" : `${changedCount} field${changedCount === 1 ? "" : "s"} changed`}
         </span>
       </div>
       <table className="w-full min-w-[520px] text-sm">
         <thead>
-          <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-slate-500">
+          <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-400">
             <th scope="col" className="px-4 py-3 font-medium">Field</th>
             <th scope="col" className="px-4 py-3 font-medium">v{versionA.version}</th>
             <th scope="col" className="px-4 py-3 font-medium">v{versionB.version}</th>
@@ -58,10 +58,10 @@ export function VersionComparison({ versionA, versionB }: VersionComparisonProps
           {rows.map((row) => (
             <tr
               key={row.key}
-              className={`border-b border-line/50 last:border-0 ${row.changed ? "bg-amber-500/5" : ""}`}
+              className={`border-b border-gray-200/50 last:border-0 ${row.changed ? "bg-amber-500/5" : ""}`}
             >
-              <th scope="row" className="px-4 py-3 text-left font-medium text-slate-300">{row.label}</th>
-              <td className="px-4 py-3 font-mono text-slate-400">{row.aValue}</td>
+              <th scope="row" className="px-4 py-3 text-left font-medium text-gray-600">{row.label}</th>
+              <td className="px-4 py-3 font-mono text-gray-500">{row.aValue}</td>
               <td className="px-4 py-3 font-mono">
                 {row.changed ? (
                   <span className="inline-flex items-center gap-1.5 font-semibold text-amber-400">
@@ -69,7 +69,7 @@ export function VersionComparison({ versionA, versionB }: VersionComparisonProps
                     {row.bValue}
                   </span>
                 ) : (
-                  <span className="text-slate-600">{row.bValue}</span>
+                  <span className="text-gray-300">{row.bValue}</span>
                 )}
               </td>
             </tr>

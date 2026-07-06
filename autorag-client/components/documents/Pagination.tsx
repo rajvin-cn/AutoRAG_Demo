@@ -96,10 +96,10 @@ export default function Pagination({
   return (
     <div className="flex items-center justify-between px-6 py-4 border-t border-slate-200 dark:border-slate-800">
       {/* Results info */}
-      <div className="text-sm text-slate-600 dark:text-slate-400">
-        Showing <span className="font-medium text-slate-900 dark:text-slate-100">{startItem}</span> to{" "}
-        <span className="font-medium text-slate-900 dark:text-slate-100">{endItem}</span> of{" "}
-        <span className="font-medium text-slate-900 dark:text-slate-100">{totalItems}</span> results
+      <div className="text-sm text-gray-300 dark:text-gray-500">
+        Showing <span className="font-medium text-slate-900 dark:text-gray-800">{startItem}</span> to{" "}
+        <span className="font-medium text-slate-900 dark:text-gray-800">{endItem}</span> of{" "}
+        <span className="font-medium text-slate-900 dark:text-gray-800">{totalItems}</span> results
       </div>
 
       {/* Page controls */}
@@ -130,7 +130,7 @@ export default function Pagination({
         <div className="flex items-center gap-1">
           {getPageNumbers().map((page, idx) =>
             page === "..." ? (
-              <span key={`ellipsis-${idx}`} className="px-2 text-slate-400">
+              <span key={`ellipsis-${idx}`} className="px-2 text-gray-500">
                 ...
               </span>
             ) : (

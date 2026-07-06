@@ -34,15 +34,15 @@ export function AuditLogsTable() {
     <div className="space-y-6">
       <header className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-50">Audit Logs</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <h1 className="text-2xl font-bold text-gray-900">Audit Logs</h1>
+          <p className="mt-1 text-sm text-gray-500">
             Immutable, INSERT-ONLY event history for pipeline lifecycle, deployment, and safety actions.
           </p>
         </div>
         <button
           type="button"
           onClick={refetch}
-          className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-2 text-sm font-medium text-slate-300 hover:bg-bg-card-hover"
+          className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50"
         >
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
           Refresh

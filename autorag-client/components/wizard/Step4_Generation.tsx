@@ -20,18 +20,18 @@ export function Step4_Generation({ value, onChange }: Step4GenerationProps) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-semibold text-slate-100">Generation configuration</h2>
-        <p className="mt-1 text-sm text-slate-400">
+        <h2 className="text-lg font-semibold text-gray-800">Generation configuration</h2>
+        <p className="mt-1 text-sm text-gray-500">
           Primary LLM and decoding parameters. Failover is automatic at runtime.
         </p>
       </div>
 
       <label className="block">
-        <span className="text-sm font-medium text-slate-100">Provider</span>
+        <span className="text-sm font-medium text-gray-800">Provider</span>
         <select
           value={value.provider}
           onChange={(e) => onChange({ provider: e.target.value as LLMProvider })}
-          className="mt-1 w-full max-w-sm rounded-lg border border-line bg-bg-input px-3 py-2 text-sm text-slate-100 focus:border-accent focus:outline-none"
+          className="mt-1 w-full max-w-sm rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800 focus:border-accent focus:outline-none"
         >
           {PROVIDERS.map((p) => (
             <option key={p.value} value={p.value}>
@@ -42,7 +42,7 @@ export function Step4_Generation({ value, onChange }: Step4GenerationProps) {
       </label>
 
       <label className="block">
-        <span className="text-sm font-medium text-slate-100">Max tokens</span>
+        <span className="text-sm font-medium text-gray-800">Max tokens</span>
         <input
           type="number"
           min={1}
@@ -50,14 +50,14 @@ export function Step4_Generation({ value, onChange }: Step4GenerationProps) {
           step={1}
           value={value.max_tokens}
           onChange={(e) => onChange({ max_tokens: Number(e.target.value) })}
-          className="mt-1 w-32 rounded-lg border border-line bg-bg-input px-3 py-2 text-sm text-slate-100 focus:border-accent focus:outline-none"
+          className="mt-1 w-32 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800 focus:border-accent focus:outline-none"
         />
-        <span className="ml-2 text-xs text-slate-500">1–8192</span>
+        <span className="ml-2 text-xs text-gray-400">1–8192</span>
       </label>
 
       <label className="block">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-slate-100">Temperature</span>
+          <span className="text-sm font-medium text-gray-800">Temperature</span>
           <span className="font-mono text-xs text-accent-light">{value.temperature.toFixed(2)}</span>
         </div>
         <input
@@ -70,7 +70,7 @@ export function Step4_Generation({ value, onChange }: Step4GenerationProps) {
           className="mt-2 w-full max-w-sm accent-accent"
           aria-label="Temperature"
         />
-        <span className="text-xs text-slate-500">Lower = more deterministic, grounded answers.</span>
+        <span className="text-xs text-gray-400">Lower = more deterministic, grounded answers.</span>
       </label>
     </div>
   );

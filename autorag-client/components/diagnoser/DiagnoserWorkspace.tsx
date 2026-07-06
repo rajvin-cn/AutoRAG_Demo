@@ -35,8 +35,8 @@ export function DiagnoserWorkspace() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-slate-50">Diagnoser Workspace</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-2xl font-bold text-gray-900">Diagnoser Workspace</h1>
+        <p className="mt-1 text-sm text-gray-500">
           Failure classification, root cause, and recommended fixes for the selected pipeline&apos;s
           latest evaluation run.
         </p>
@@ -44,7 +44,7 @@ export function DiagnoserWorkspace() {
 
       {/* Pipeline selector */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-        <label htmlFor="diagnose-pipeline-select" className="text-xs font-medium text-slate-400">
+        <label htmlFor="diagnose-pipeline-select" className="text-xs font-medium text-gray-500">
           Pipeline
         </label>
         <select
@@ -52,7 +52,7 @@ export function DiagnoserWorkspace() {
           value={selectedId ?? ""}
           onChange={(e) => setSelectedId(e.target.value || null)}
           disabled={pipelinesLoading || pipelines.length === 0}
-          className="w-full max-w-sm rounded-md border border-line bg-bg-input px-3 py-2 text-sm text-slate-100 focus:border-accent focus:outline-none disabled:opacity-50"
+          className="w-full max-w-sm rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800 focus:border-accent focus:outline-none disabled:opacity-50"
         >
           {pipelines.length === 0 && <option value="">No pipelines available</option>}
           {pipelines.map((p) => (
@@ -64,11 +64,11 @@ export function DiagnoserWorkspace() {
       </div>
 
       {!pipeline ? (
-        <div className="rounded-xl border border-line bg-bg-card p-10 text-center text-sm text-slate-400">
+        <div className="rounded-xl border border-gray-200 bg-white p-10 text-center text-sm text-gray-500">
           Select a pipeline to view its diagnosis.
         </div>
       ) : !runId ? (
-        <div className="rounded-xl border border-line bg-bg-card p-10 text-center text-sm text-slate-400">
+        <div className="rounded-xl border border-gray-200 bg-white p-10 text-center text-sm text-gray-500">
           No completed evaluation run for this pipeline yet.
         </div>
       ) : (
@@ -80,7 +80,7 @@ export function DiagnoserWorkspace() {
               <section aria-labelledby="diagnose-rootcause-heading">
                 <h2
                   id="diagnose-rootcause-heading"
-                  className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400"
+                  className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500"
                 >
                   Root Cause
                 </h2>
@@ -91,7 +91,7 @@ export function DiagnoserWorkspace() {
                 <section aria-labelledby="diagnose-recs-heading">
                   <h2
                     id="diagnose-recs-heading"
-                    className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400"
+                    className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500"
                   >
                     Recommendations
                   </h2>
@@ -101,7 +101,7 @@ export function DiagnoserWorkspace() {
                 <section aria-labelledby="diagnose-evidence-heading">
                   <h2
                     id="diagnose-evidence-heading"
-                    className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400"
+                    className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500"
                   >
                     Evidence
                   </h2>

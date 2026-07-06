@@ -33,7 +33,7 @@ export function HealthSummaryCards({ status, uptimeRatio, latencyMs, alerts }: H
       <Card className="p-4">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs text-slate-400">Overall Health</p>
+            <p className="text-xs text-gray-500">Overall Health</p>
             <p className={`mt-1 text-2xl font-bold ${STATUS_TEXT[status]}`}>{STATUS_LABEL[status]}</p>
           </div>
           <ShieldCheck className={`h-5 w-5 ${STATUS_TEXT[status]}`} aria-hidden="true" />
@@ -43,9 +43,9 @@ export function HealthSummaryCards({ status, uptimeRatio, latencyMs, alerts }: H
       <Card className="p-4">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs text-slate-400">Session Uptime</p>
-            <p className="mt-1 text-2xl font-bold text-slate-50">{formatUptime(uptimeRatio)}</p>
-            <p className="text-[11px] text-slate-500">SLA target {SLA_TARGET}</p>
+            <p className="text-xs text-gray-500">Session Uptime</p>
+            <p className="mt-1 text-2xl font-bold text-gray-900">{formatUptime(uptimeRatio)}</p>
+            <p className="text-[11px] text-gray-400">SLA target {SLA_TARGET}</p>
           </div>
           <Activity className="h-5 w-5 text-cyan-400" aria-hidden="true" />
         </div>
@@ -54,8 +54,8 @@ export function HealthSummaryCards({ status, uptimeRatio, latencyMs, alerts }: H
       <Card className="p-4">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs text-slate-400">API Latency</p>
-            <p className="mt-1 text-2xl font-bold text-slate-50">{formatLatency(latencyMs)}</p>
+            <p className="text-xs text-gray-500">API Latency</p>
+            <p className="mt-1 text-2xl font-bold text-gray-900">{formatLatency(latencyMs)}</p>
           </div>
           <Gauge className="h-5 w-5 text-violet-400" aria-hidden="true" />
         </div>
@@ -64,12 +64,12 @@ export function HealthSummaryCards({ status, uptimeRatio, latencyMs, alerts }: H
       <Card className="p-4">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs text-slate-400">Active Alerts</p>
-            <p className={`mt-1 text-2xl font-bold ${alerts > 0 ? "text-red-400" : "text-slate-50"}`}>
+            <p className="text-xs text-gray-500">Active Alerts</p>
+            <p className={`mt-1 text-2xl font-bold ${alerts > 0 ? "text-red-500" : "text-gray-900"}`}>
               {alerts}
             </p>
           </div>
-          <TriangleAlert className={`h-5 w-5 ${alerts > 0 ? "text-red-400" : "text-slate-500"}`} aria-hidden="true" />
+          <TriangleAlert className={`h-5 w-5 ${alerts > 0 ? "text-red-500" : "text-gray-400"}`} aria-hidden="true" />
         </div>
       </Card>
     </div>

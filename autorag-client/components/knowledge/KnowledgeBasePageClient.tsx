@@ -127,7 +127,7 @@ export function KnowledgeBasePageClient() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
         <section aria-labelledby="kb-collections-heading">
-          <h2 id="kb-collections-heading" className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+          <h2 id="kb-collections-heading" className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
             Collections
           </h2>
           <CollectionsTable

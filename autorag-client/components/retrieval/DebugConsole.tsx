@@ -23,12 +23,12 @@ export function DebugConsole({ result }: DebugConsoleProps) {
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-bg-card">
+    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex w-full items-center gap-2 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-400 hover:text-slate-200 motion-safe:transition-colors"
+        className="flex w-full items-center gap-2 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 hover:text-gray-700 motion-safe:transition-colors"
       >
         {open ? (
           <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -39,8 +39,8 @@ export function DebugConsole({ result }: DebugConsoleProps) {
         Debug Console
       </button>
       {open && (
-        <div className="border-t border-line bg-bg-main px-4 py-4">
-          <pre className="overflow-x-auto font-mono text-[11px] leading-relaxed text-slate-300">
+        <div className="border-t border-gray-200 bg-bg-main px-4 py-4">
+          <pre className="overflow-x-auto font-mono text-[11px] leading-relaxed text-gray-600">
             {JSON.stringify(debugData, null, 2)}
           </pre>
         </div>

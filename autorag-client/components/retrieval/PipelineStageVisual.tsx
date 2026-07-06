@@ -7,8 +7,8 @@ interface PipelineStageVisualProps {
 
 export function PipelineStageVisual({ stages }: PipelineStageVisualProps) {
   return (
-    <div className="rounded-xl border border-line bg-bg-card p-4">
-      <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+    <div className="rounded-xl border border-gray-200 bg-white p-4">
+      <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
         Retrieval Pipeline
       </h3>
       <div>

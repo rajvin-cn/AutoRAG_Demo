@@ -57,8 +57,8 @@ export function EvaluationDashboard() {
     <div className="space-y-6">
       {/* Page header */}
       <header>
-        <h1 className="text-2xl font-bold text-slate-50">Evaluation Dashboard</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-2xl font-bold text-gray-900">Evaluation Dashboard</h1>
+        <p className="mt-1 text-sm text-gray-500">
           Unified Score · RAGAS metrics · Adversarial benchmark · Deployment gate
         </p>
       </header>
@@ -72,7 +72,7 @@ export function EvaluationDashboard() {
           onKeyDown={(e) => e.key === "Enter" && fetchScore(runId)}
           placeholder="Enter run_id to load evaluation results…"
           aria-label="Evaluation run ID"
-          className="flex-1 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
+          className="flex-1 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-gray-800 placeholder-slate-500 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
         />
         <button
           type="button"
@@ -94,7 +94,7 @@ export function EvaluationDashboard() {
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-red-800 bg-red-950/40 px-4 py-3 text-sm text-red-400"
+          className="rounded-lg border border-red-800 bg-red-950/40 px-4 py-3 text-sm text-red-500"
         >
           {error}
         </div>
@@ -133,7 +133,7 @@ export function EvaluationDashboard() {
             >
               <h2
                 id="gauge-heading"
-                className="mb-4 text-xs font-semibold uppercase tracking-wide text-slate-400"
+                className="mb-4 text-xs font-semibold uppercase tracking-wide text-gray-500"
               >
                 Unified Score
               </h2>
@@ -143,7 +143,7 @@ export function EvaluationDashboard() {
             <section aria-labelledby="ragas-heading">
               <h2
                 id="ragas-heading"
-                className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400"
+                className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500"
               >
                 RAGAS Metrics
               </h2>
@@ -156,7 +156,7 @@ export function EvaluationDashboard() {
             <section aria-labelledby="hallucination-heading">
               <h2
                 id="hallucination-heading"
-                className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400"
+                className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500"
               >
                 Adversarial Safety
               </h2>
@@ -169,7 +169,7 @@ export function EvaluationDashboard() {
             <section aria-labelledby="cost-heading">
               <h2
                 id="cost-heading"
-                className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400"
+                className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500"
               >
                 Cost &amp; Latency (Rule 86)
               </h2>
@@ -183,7 +183,7 @@ export function EvaluationDashboard() {
       <section aria-labelledby="history-heading">
         <h2
           id="history-heading"
-          className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400"
+          className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500"
         >
           Evaluation History
         </h2>
@@ -225,7 +225,7 @@ function DeploymentGateBanner({
     ? "text-emerald-300"
     : hitl
     ? "text-amber-300"
-    : "text-red-300";
+    : "text-red-600";
 
   const label = eligible
     ? "Deploy Eligible"

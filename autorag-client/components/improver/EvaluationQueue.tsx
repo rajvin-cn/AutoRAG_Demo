@@ -15,10 +15,10 @@ interface EvaluationQueueProps {
  */
 export function EvaluationQueue({ pipelineId, hasChanges }: EvaluationQueueProps) {
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-line bg-bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p className="text-sm font-medium text-slate-200">Ready to validate this variant?</p>
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="text-sm font-medium text-gray-700">Ready to validate this variant?</p>
+        <p className="mt-1 text-xs text-gray-500">
           {hasChanges
             ? "Run the proposed configuration through the Evaluation Dashboard to measure its real Unified Score before deployment."
             : "No configuration changes to evaluate — the proposed variant matches the current pipeline."}
@@ -31,7 +31,7 @@ export function EvaluationQueue({ pipelineId, hasChanges }: EvaluationQueueProps
         className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium transition-colors motion-safe:transition-colors ${
           hasChanges
             ? "bg-accent text-white hover:bg-accent-light"
-            : "pointer-events-none bg-bg-input text-slate-500"
+            : "pointer-events-none bg-gray-50 text-gray-400"
         }`}
       >
         Queue for Evaluation

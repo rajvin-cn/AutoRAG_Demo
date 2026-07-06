@@ -27,11 +27,11 @@ export function ChunkCard({ chunk, rank }: ChunkCardProps) {
   const displayContent = expanded ? chunk.text : chunk.text.slice(0, PREVIEW_LENGTH);
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-bg-card">
+    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
       <div className="flex items-start gap-3 p-4">
         {/* Rank badge */}
         <span
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-bg-main text-[10px] font-bold text-slate-400"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-bg-main text-[10px] font-bold text-gray-500"
           aria-label={`Chunk rank ${rank}`}
         >
           {rank}
@@ -40,7 +40,7 @@ export function ChunkCard({ chunk, rank }: ChunkCardProps) {
         <div className="min-w-0 flex-1">
           {/* Metadata row */}
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <FileText className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
+            <FileText className="h-3.5 w-3.5 shrink-0 text-gray-400" aria-hidden="true" />
             <span
               className="max-w-[280px] truncate font-mono text-xs text-sky-300"
               title={chunk.source_uri}
@@ -48,15 +48,15 @@ export function ChunkCard({ chunk, rank }: ChunkCardProps) {
               {chunk.source_uri}
             </span>
             {chunk.page_number !== undefined && (
-              <span className="text-[10px] text-slate-500">p.{chunk.page_number}</span>
+              <span className="text-[10px] text-gray-400">p.{chunk.page_number}</span>
             )}
-            <span className="ml-auto shrink-0 rounded bg-bg-main px-1.5 py-0.5 text-[10px] font-medium text-slate-400">
+            <span className="ml-auto shrink-0 rounded bg-bg-main px-1.5 py-0.5 text-[10px] font-medium text-gray-500">
               {chunk.chunk_strategy}
             </span>
           </div>
 
           {/* Content preview */}
-          <p className="text-sm leading-relaxed text-slate-300">
+          <p className="text-sm leading-relaxed text-gray-600">
             {displayContent}
             {!expanded && hasMore && "…"}
           </p>
@@ -93,7 +93,7 @@ export function ChunkCard({ chunk, rank }: ChunkCardProps) {
             type="button"
             onClick={handleCopy}
             aria-label={copied ? "Copied!" : "Copy chunk content"}
-            className="text-slate-500 hover:text-slate-200 motion-safe:transition-colors"
+            className="text-gray-400 hover:text-gray-700 motion-safe:transition-colors"
           >
             <Copy className="h-3.5 w-3.5" aria-hidden="true" />
           </button>

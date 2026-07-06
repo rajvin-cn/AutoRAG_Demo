@@ -37,7 +37,7 @@ const TOOLTIP_STYLE = {
 export function ObserverCharts({ data }: ObserverChartsProps) {
   if (data.length === 0) {
     return (
-      <Card className="p-8 text-center text-sm text-slate-400">
+      <Card className="p-8 text-center text-sm text-gray-500">
         No completed runs to chart yet.
       </Card>
     );
@@ -46,7 +46,7 @@ export function ObserverCharts({ data }: ObserverChartsProps) {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <Card className="p-5">
-        <h3 className="mb-4 text-sm font-semibold text-slate-200">Unified Score by Version</h3>
+        <h3 className="mb-4 text-sm font-semibold text-gray-700">Unified Score by Version</h3>
         <ResponsiveContainer width="100%" height={200}>
           <BarChart data={data} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
@@ -64,7 +64,7 @@ export function ObserverCharts({ data }: ObserverChartsProps) {
       </Card>
 
       <Card className="p-5">
-        <h3 className="mb-4 text-sm font-semibold text-slate-200">Latency p95 by Version</h3>
+        <h3 className="mb-4 text-sm font-semibold text-gray-700">Latency p95 by Version</h3>
         <ResponsiveContainer width="100%" height={200}>
           <BarChart data={data} margin={{ top: 4, right: 8, left: -8, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />

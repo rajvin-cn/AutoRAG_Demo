@@ -34,7 +34,7 @@ export function EvalHistoryChart({ history }: EvalHistoryChartProps) {
   if (history.length === 0) {
     return (
       <div className="flex h-48 items-center justify-center rounded-lg border border-slate-700 bg-slate-800/50">
-        <p className="text-sm text-slate-500">No evaluation history yet</p>
+        <p className="text-sm text-gray-400">No evaluation history yet</p>
       </div>
     );
   }

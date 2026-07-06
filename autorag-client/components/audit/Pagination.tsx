@@ -13,7 +13,7 @@ export function Pagination({ page, pageSize, count, onPageChange }: PaginationPr
   const hasPrev = page > 0;
 
   return (
-    <div className="flex items-center justify-between px-1 text-sm text-slate-400">
+    <div className="flex items-center justify-between px-1 text-sm text-gray-500">
       <span>
         {count === 0 ? "0 results" : `${start}–${end} of ${count}`}
       </span>
@@ -22,7 +22,7 @@ export function Pagination({ page, pageSize, count, onPageChange }: PaginationPr
           type="button"
           onClick={() => onPageChange(page - 1)}
           disabled={!hasPrev}
-          className="rounded-md border border-line px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-bg-card-hover disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-md border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Previous
         </button>
@@ -30,7 +30,7 @@ export function Pagination({ page, pageSize, count, onPageChange }: PaginationPr
           type="button"
           onClick={() => onPageChange(page + 1)}
           disabled={!hasNext}
-          className="rounded-md border border-line px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-bg-card-hover disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-md border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Next
         </button>
