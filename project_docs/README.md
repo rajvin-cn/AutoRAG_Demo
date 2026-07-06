@@ -117,7 +117,7 @@ project_docs/
 - [.claude/specs/](../.claude/specs/) — Frozen technical contracts (API, DB, GraphState)
 - [README.md](../README.md) — Full project setup guide
 - [project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) — New joiner guide
-- [project-guides/autorag-task-tracker.html](../project-guides/autorag-task-tracker.html) — Live HTML task board (92 tasks)
+- [project-guides/autorag-task-tracker.html](../project-guides/autorag-task-tracker.html) — Live HTML task board (101 tasks)
 
 ## Notes
 
