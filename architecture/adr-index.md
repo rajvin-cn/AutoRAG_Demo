@@ -1,6 +1,6 @@
 # AutoRAG Architect — ADR Index
 
-**Updated**: 05-Jul-2026 | All ADRs are final for Phase 1 (MVP by 26 June 2026)
+**Updated**: 06-Jul-2026 | All ADRs are final — platform 100% complete (101/101 tasks)
 
 > Full ADR files: [.claude/adr/](../.claude/adr/)
 
@@ -23,7 +23,7 @@
 
 **File**: [.claude/adr/002-gemini.md](../.claude/adr/002-gemini.md)
 **Status**: ✅ Accepted
-**Decision**: Replace OpenAI / Claude / Gemini Flash 3.5 with Gemini Flash 3.5 (primary) → KiMi K2.6 (fallback) → Gemini 3.5 (last resort) as the LLM failover chain.
+**Decision**: Replace OpenAI / Claude / separate Gemini integrations with a unified Gemini Flash 3.5 (primary) → KiMi K2.6 (fallback) → Gemini 3.5 (last resort) failover chain via the EURI gateway.
 **Why**: Cost-per-token advantage, multimodal capability, 1M-token context window for RAG workloads, and EURI API compatibility for budget-controlled access. Eliminates three separate LLM vendor integrations.
 **Constraints**:
 - Failover chain is mandatory: Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 — no skipping steps
@@ -111,7 +111,7 @@ Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
 | Qdrant | Supabase Vector (pgvector) | Unified with PostgreSQL (ADR-005) |
 | OpenAI / Claude / Gemini Flash 3.5 | Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 | Cost + performance for RAG workloads |
 | OpenAI Embeddings (1536-dim) | Gemini Embedding 2 (768-dim) | Production embedding standard |
-| Custom PII Detection & Masking Functions (PII) | Custom PII Detection & Masking Functions | No external dependency; full control |
+| Presidio (PII) | Custom PII Detection & Masking Functions | No external dependency; full control over masking rules |
 | pnpm | npm workspaces | Simplified monorepo tooling |
 | SQS | Redis (task queue) | Redis already present; SQS overhead eliminated |
 | requirements.txt / requirements-dev.txt | pyproject.toml + uv.lock | Modern Python packaging (uv) |
