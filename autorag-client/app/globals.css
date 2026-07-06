@@ -8,11 +8,11 @@
 
 html,
 body {
-  background-color: #030712;
+  background-color: #020617;
   color: #f8fafc;
 }
 
-/* Subtle dot-grid background — 30% lighter than before (reviewer feedback) */
+/* Dot-grid background — faint engineering grid */
 .bg-dot-grid {
   background-image: radial-gradient(circle, #131f30 1px, transparent 1px);
   background-size: 24px 24px;
@@ -20,135 +20,163 @@ body {
 
 /* Card fade-in */
 @keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
-
 .animate-fade-in {
   animation: fade-in 300ms ease-out both;
 }
 
-/* Tabular numbers for metrics and scores */
+/* Tabular numbers for metrics */
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Login page premium animations ─────────────────────────────── */
+/* ══════════════════════════════════════════════════════════════
+   LOGIN PAGE — PREMIUM ANIMATION SYSTEM
+   ══════════════════════════════════════════════════════════════ */
 
-/* Aurora blobs */
+/* ── Aurora blobs (much slower — barely perceptible) ───────── */
 @keyframes auroraFloat {
   0%   { transform: translate(0, 0) scale(1); }
-  33%  { transform: translate(4%, 3%) scale(1.06); }
-  66%  { transform: translate(-3%, 5%) scale(0.96); }
+  20%  { transform: translate(3%, -4%) scale(1.05); }
+  40%  { transform: translate(7%, 2%) scale(0.97); }
+  60%  { transform: translate(2%, 7%) scale(1.03); }
+  80%  { transform: translate(-4%, 3%) scale(0.98); }
   100% { transform: translate(0, 0) scale(1); }
 }
+
 .aurora-blob {
   position: absolute;
   border-radius: 50%;
   filter: blur(80px);
-  animation: auroraFloat 18s ease-in-out infinite;
+  animation: auroraFloat 55s ease-in-out infinite;
   will-change: transform;
 }
 
-/* Floating orbs */
-@keyframes orbFloat {
-  0%   { transform: translateY(0) scale(1); }
-  50%  { transform: translateY(-22px) scale(1.04); }
-  100% { transform: translateY(0) scale(1); }
+/* ── Orb drift paths (6 unique trajectories, 45–88s) ───────── */
+@keyframes orbDrift1 {
+  0%   { transform: translate(0, 0) scale(1); }
+  15%  { transform: translate(5%, -6%) scale(1.04); }
+  35%  { transform: translate(9%, 3%) scale(0.97); }
+  55%  { transform: translate(4%, 9%) scale(1.03); }
+  75%  { transform: translate(-3%, 5%) scale(0.98); }
+  100% { transform: translate(0, 0) scale(1); }
 }
+
+@keyframes orbDrift2 {
+  0%   { transform: translate(0, 0) scale(1); }
+  20%  { transform: translate(-7%, 4%) scale(1.06); }
+  45%  { transform: translate(-3%, -8%) scale(0.95); }
+  70%  { transform: translate(6%, -3%) scale(1.04); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes orbDrift3 {
+  0%   { transform: translate(0, 0) scale(1); }
+  25%  { transform: translate(6%, 8%) scale(0.96); }
+  50%  { transform: translate(-4%, 12%) scale(1.05); }
+  75%  { transform: translate(-8%, 4%) scale(0.97); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes orbDrift4 {
+  0%   { transform: translate(0, 0) scale(1); }
+  30%  { transform: translate(-5%, -7%) scale(1.08); }
+  60%  { transform: translate(8%, -4%) scale(0.93); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes orbDrift5 {
+  0%   { transform: translate(0, 0) scale(1); }
+  20%  { transform: translate(8%, 5%) scale(1.05); }
+  50%  { transform: translate(3%, -9%) scale(0.96); }
+  80%  { transform: translate(-6%, -2%) scale(1.03); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes orbDrift6 {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(-9%, 6%) scale(1.07); }
+  66%  { transform: translate(5%, 10%) scale(0.94); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
 .orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(60px);
   will-change: transform;
 }
-.orb-1 {
-  width: 260px; height: 260px;
-  background: radial-gradient(circle, rgba(79,127,255,0.30) 0%, transparent 70%);
-  top: 8%; left: 10%;
-  animation: orbFloat 7s ease-in-out infinite;
-}
-.orb-2 {
-  width: 200px; height: 200px;
-  background: radial-gradient(circle, rgba(124,77,255,0.25) 0%, transparent 70%);
-  bottom: 15%; right: 8%;
-  animation: orbFloat 9s ease-in-out infinite reverse;
-  animation-delay: -3s;
-}
-.orb-3 {
-  width: 150px; height: 150px;
-  background: radial-gradient(circle, rgba(0,212,255,0.18) 0%, transparent 70%);
-  top: 55%; left: 45%;
-  animation: orbFloat 11s ease-in-out infinite;
-  animation-delay: -5s;
-}
 
-/* Login card float */
+/* ── Login card float (very slow — 22s) ───────────────────── */
 @keyframes loginFloat {
   0%   { transform: translateY(0); }
-  50%  { transform: translateY(-6px); }
+  50%  { transform: translateY(-7px); }
   100% { transform: translateY(0); }
 }
+
 .login-card-float {
-  animation: loginFloat 6s ease-in-out infinite;
+  animation: loginFloat 22s ease-in-out infinite;
   will-change: transform;
 }
 
-/* Animated card border */
+/* ── Animated card border (18s — subtle) ──────────────────── */
 @keyframes borderMove {
   0%   { background-position: 0% 50%; }
   50%  { background-position: 100% 50%; }
   100% { background-position: 0% 50%; }
 }
+
 .animated-border {
-  background: linear-gradient(90deg, #3B82F6, #7C3AED, #00D4FF, #7C3AED, #3B82F6);
+  background: linear-gradient(90deg, #3B82F6, #7C3AED, #06B6D4, #7C3AED, #3B82F6);
   background-size: 400%;
-  animation: borderMove 8s linear infinite;
+  animation: borderMove 18s linear infinite;
 }
 
-/* Gradient Sign In button */
+/* ── Gradient Sign In button (15s — slow sweep) ───────────── */
 @keyframes gradientMove {
   0%   { background-position: 0% 50%; }
   50%  { background-position: 100% 50%; }
   100% { background-position: 0% 50%; }
 }
+
 .btn-gradient {
   background: linear-gradient(90deg, #2563EB, #7C3AED, #2563EB);
   background-size: 250%;
-  animation: gradientMove 5s ease infinite;
+  animation: gradientMove 15s ease infinite;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
+
 .btn-gradient:hover {
-  transform: scale(1.02);
-  box-shadow: 0 0 28px rgba(79,127,255,0.5);
+  transform: scale(1.02) translateY(-1px);
+  box-shadow: 0 0 48px rgba(79, 127, 255, 0.55), 0 4px 24px rgba(0, 0, 0, 0.4);
 }
 
-/* Agent ring rotation */
+/* ── Agent ring rotation (energy rings only) ──────────────── */
 @keyframes agentRotate {
   from { transform: rotate(0deg); }
   to   { transform: rotate(360deg); }
 }
+
 @keyframes agentRotateReverse {
   from { transform: rotate(0deg); }
   to   { transform: rotate(-360deg); }
 }
 
-/* Agent node pulse */
-@keyframes agentPulse {
-  0%   { r: 20; opacity: 0.6; }
-  80%  { r: 36; opacity: 0; }
-  100% { r: 36; opacity: 0; }
+/* ── Engineering grid (64px, very faint) ─────────────────── */
+.engineering-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 64px 64px;
 }
 
-/*
- * prefers-reduced-motion guard (MANDATORY — SOT §5).
- */
+/* ── Vignette overlay ────────────────────────────────────── */
+.vignette {
+  background: radial-gradient(ellipse at center, transparent 35%, rgba(2, 6, 23, 0.65) 100%);
+}
+
+/* ── prefers-reduced-motion guard (Rule 25 mandatory) ────── */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

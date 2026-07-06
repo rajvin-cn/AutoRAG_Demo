@@ -84,14 +84,22 @@ export default function LoginPage() {
     /* Full-viewport container — no scroll */
     <div
       className="relative flex h-screen w-screen overflow-hidden"
-      style={{ background: "#040814" }}
+      style={{
+        background: "radial-gradient(circle at 25% 18%, #172554 0%, #0f172a 28%, #020617 60%, #000814 100%)",
+      }}
       onMouseMove={onMouseMove}
     >
+      {/* Engineering grid — extremely faint */}
+      <div className="engineering-grid pointer-events-none absolute inset-0 z-0" aria-hidden="true" />
+
+      {/* Vignette */}
+      <div className="vignette pointer-events-none absolute inset-0 z-0" aria-hidden="true" />
+
       {/* Mouse glow layer */}
       <div
-        className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-300"
+        className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-500"
         style={{
-          background: `radial-gradient(600px circle at ${mousePos.x} ${mousePos.y}, rgba(79,127,255,0.08), transparent 60%)`,
+          background: `radial-gradient(700px circle at ${mousePos.x} ${mousePos.y}, rgba(37,99,235,0.07), transparent 60%)`,
         }}
         aria-hidden="true"
       />
@@ -142,10 +150,21 @@ export default function LoginPage() {
                 Improve.
               </span>{" "}
               Deploy.
+              <br />
+              <span className="text-2xl xl:text-3xl font-medium text-slate-500">Continuously.</span>
             </h1>
             <p className="mt-3 text-sm text-slate-400 leading-relaxed max-w-xs">
               The only platform that autonomously builds, evaluates, and self-improves RAG pipelines — zero manual tuning.
             </p>
+
+            {/* Live status line */}
+            <div className="mt-4 flex items-center gap-2">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+              </span>
+              <span className="text-[11px] text-slate-500">Platform Ready &nbsp;·&nbsp; 9 Agents Active &nbsp;·&nbsp; Unified Score Engine Online</span>
+            </div>
           </motion.div>
 
           {/* Agent ring — centered, flex-grow */}
@@ -181,6 +200,12 @@ export default function LoginPage() {
 
       {/* ── RIGHT PANEL ────────────────────────────────────────────── */}
       <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 py-8 sm:px-10">
+        {/* ambient glow behind card */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{ background: "radial-gradient(600px circle at 50% 50%, rgba(37,99,235,0.09), transparent 70%)" }}
+          aria-hidden="true"
+        />
         {/* Vertical divider (desktop) */}
         <div
           className="absolute left-0 top-1/2 hidden h-2/3 w-px -translate-y-1/2 lg:block"
@@ -395,13 +420,20 @@ export default function LoginPage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.8 }}
-          className="mt-5 flex items-center gap-4 text-[11px] text-slate-700"
+          className="mt-5 flex flex-col items-center gap-2"
         >
-          <a href="#" className="hover:text-slate-400 transition-colors">Privacy</a>
-          <span>&bull;</span>
-          <a href="#" className="hover:text-slate-400 transition-colors">Terms</a>
-          <span>&bull;</span>
-          <a href="#" className="hover:text-slate-400 transition-colors">Support</a>
+          <div className="flex items-center gap-3 text-[11px] text-slate-700">
+            <a href="#" className="hover:text-slate-400 transition-colors">Privacy</a>
+            <span>&bull;</span>
+            <a href="#" className="hover:text-slate-400 transition-colors">Terms</a>
+            <span>&bull;</span>
+            <a href="#" className="hover:text-slate-400 transition-colors">Docs</a>
+            <span>&bull;</span>
+            <a href="#" className="hover:text-slate-400 transition-colors">Status</a>
+          </div>
+          <p className="text-[10px] text-slate-800">
+            Powered by LangGraph &nbsp;&middot;&nbsp; Supabase &nbsp;&middot;&nbsp; Gemini &nbsp;&middot;&nbsp; Cohere
+          </p>
         </motion.div>
       </div>
     </div>
