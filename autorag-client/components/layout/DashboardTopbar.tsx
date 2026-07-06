@@ -5,7 +5,6 @@ import { Menu, Search, Bell, LogOut, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { useHealth } from "@/hooks/use-health";
 
-/* Route → breadcrumb label */
 const BREADCRUMB: Record<string, string> = {
   "/dashboard":    "Dashboard",
   "/pipelines":    "Pipelines",
@@ -41,7 +40,6 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [dropOpen, setDropOpen] = useState(false);
-
   const crumb = getCrumb(pathname);
 
   async function handleLogout() {
@@ -53,10 +51,10 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
     <header
       style={{
         height: 60,
-        background: "rgba(255,255,255,0.92)",
+        background: "rgba(8,12,24,0.92)",
         backdropFilter: "blur(16px)",
         WebkitBackdropFilter: "blur(16px)",
-        borderBottom: "1px solid rgba(17,24,39,0.07)",
+        borderBottom: "1px solid rgba(255,255,255,0.06)",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
@@ -64,7 +62,7 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
         position: "sticky",
         top: 0,
         zIndex: 20,
-        colorScheme: "light",
+        colorScheme: "dark",
         gap: 16,
       }}
     >
@@ -75,18 +73,15 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
           onClick={onMenuClick}
           aria-label="Open navigation"
           className="md:hidden"
-          style={{
-            padding: 6, borderRadius: 6, border: "none", cursor: "pointer",
-            background: "transparent", color: "#94A3B8", display: "none",
-          }}
+          style={{ padding: 6, borderRadius: 6, border: "none", cursor: "pointer", background: "transparent", color: "#94A3B8", display: "none" }}
         >
           <Menu style={{ width: 18, height: 18 }} />
         </button>
 
         <nav aria-label="Breadcrumb" style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 13 }}>
-          <span style={{ color: "#94A3B8" }}>AutoRAG</span>
-          <span style={{ color: "#CBD5E1" }}>/</span>
-          <span style={{ color: "#111827", fontWeight: 600 }}>{crumb}</span>
+          <span style={{ color: "#475569" }}>AutoRAG</span>
+          <span style={{ color: "#334155" }}>/</span>
+          <span style={{ color: "#E2E8F0", fontWeight: 600 }}>{crumb}</span>
         </nav>
       </div>
 
@@ -94,14 +89,13 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
       <div style={{ flex: "0 1 360px" }}>
         <div style={{
           display: "flex", alignItems: "center", gap: 8,
-          background: "#F8FAFC", border: "1px solid rgba(17,24,39,0.08)",
+          background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
           borderRadius: 8, padding: "7px 14px",
-          color: "#94A3B8", fontSize: 13, cursor: "text",
-          transition: "border-color 150ms",
+          color: "#64748B", fontSize: 13, cursor: "text",
         }}>
           <Search style={{ width: 14, height: 14, flexShrink: 0 }} />
           <span>Search pipelines, agents, logs…</span>
-          <span style={{ marginLeft: "auto", fontSize: 11, color: "#CBD5E1", background: "#F1F5F9", border: "1px solid #E2E8F0", borderRadius: 4, padding: "1px 6px" }}>⌘K</span>
+          <span style={{ marginLeft: "auto", fontSize: 11, color: "#475569", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 4, padding: "1px 6px" }}>⌘K</span>
         </div>
       </div>
 
@@ -114,39 +108,33 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
           aria-label="Notifications"
           style={{
             position: "relative", width: 36, height: 36, borderRadius: 8,
-            border: "1px solid rgba(17,24,39,0.08)", background: "#fff",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            cursor: "pointer",
+            border: "1px solid rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.04)",
+            display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
           }}
         >
-          <Bell style={{ width: 16, height: 16, color: "#64748B" }} />
-          {/* Unread dot */}
+          <Bell style={{ width: 16, height: 16, color: "#94A3B8" }} />
           <span style={{
             position: "absolute", top: 7, right: 7,
             width: 7, height: 7, borderRadius: "50%",
-            background: "#EF4444", border: "2px solid #fff",
+            background: "#EF4444", border: "2px solid #080C18",
           }} />
         </button>
 
-        {/* Platform health — compact card */}
+        {/* Platform health */}
         <div style={{
           display: "flex", flexDirection: "column", alignItems: "flex-end",
           padding: "4px 10px", borderRadius: 8,
-          background: healthy ? "rgba(16,185,129,0.06)" : "rgba(239,68,68,0.06)",
-          border: `1px solid ${healthy ? "rgba(16,185,129,0.18)" : "rgba(239,68,68,0.18)"}`,
-          minWidth: 100,
+          background: healthy ? "rgba(16,185,129,0.08)" : "rgba(239,68,68,0.08)",
+          border: `1px solid ${healthy ? "rgba(16,185,129,0.20)" : "rgba(239,68,68,0.20)"}`,
+          minWidth: 110,
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
-            <span style={{
-              width: 6, height: 6, borderRadius: "50%", flexShrink: 0,
-              background: healthy ? "#10B981" : "#EF4444",
-              boxShadow: `0 0 6px ${healthy ? "rgba(16,185,129,0.7)" : "rgba(239,68,68,0.7)"}`,
-            }} />
-            <span style={{ fontSize: 12, fontWeight: 600, color: healthy ? "#059669" : "#DC2626" }}>
+            <span style={{ width: 6, height: 6, borderRadius: "50%", background: healthy ? "#10B981" : "#EF4444", boxShadow: `0 0 6px ${healthy ? "rgba(16,185,129,0.7)" : "rgba(239,68,68,0.7)"}` }} />
+            <span style={{ fontSize: 12, fontWeight: 600, color: healthy ? "#10B981" : "#EF4444" }}>
               {healthy ? "Healthy" : "Degraded"}
             </span>
           </div>
-          <div style={{ fontSize: 10, color: "#94A3B8", lineHeight: 1 }}>99.9% · ap-south-1</div>
+          <div style={{ fontSize: 10, color: "#475569", lineHeight: 1 }}>99.9% · ap-south-1</div>
         </div>
 
         {/* User pill */}
@@ -157,8 +145,8 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
             style={{
               display: "flex", alignItems: "center", gap: 8,
               padding: "5px 10px 5px 6px", borderRadius: 9,
-              border: "1px solid rgba(17,24,39,0.09)",
-              background: dropOpen ? "#F0F4FF" : "#fff",
+              border: "1px solid rgba(255,255,255,0.08)",
+              background: dropOpen ? "rgba(124,58,237,0.12)" : "rgba(255,255,255,0.04)",
               cursor: "pointer", transition: "background 150ms",
             }}
           >
@@ -169,21 +157,21 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
               fontSize: 10, fontWeight: 700, color: "#C7D2FE",
             }}>MK</div>
             <div style={{ textAlign: "left" }}>
-              <div style={{ fontSize: 12, fontWeight: 600, color: "#111827", lineHeight: 1.2 }}>Mahesh Kumar</div>
-              <div style={{ fontSize: 10, color: "#94A3B8" }}>Platform Admin</div>
+              <div style={{ fontSize: 12, fontWeight: 600, color: "#E2E8F0", lineHeight: 1.2 }}>Mahesh Kumar</div>
+              <div style={{ fontSize: 10, color: "#475569" }}>Platform Admin</div>
             </div>
-            <ChevronDown style={{ width: 13, height: 13, color: "#94A3B8", transform: dropOpen ? "rotate(180deg)" : "none", transition: "transform 200ms" }} />
+            <ChevronDown style={{ width: 13, height: 13, color: "#475569", transform: dropOpen ? "rotate(180deg)" : "none", transition: "transform 200ms" }} />
           </button>
 
           {dropOpen && (
             <div style={{
               position: "absolute", right: 0, top: "calc(100% + 6px)", zIndex: 50,
-              background: "#fff", border: "1px solid rgba(17,24,39,0.09)", borderRadius: 10,
-              boxShadow: "0 8px 32px -8px rgba(17,24,39,0.14)", padding: 8, minWidth: 200,
+              background: "#0F1629", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 10,
+              boxShadow: "0 8px 32px -8px rgba(0,0,0,0.6)", padding: 8, minWidth: 200,
             }}>
-              <div style={{ padding: "8px 12px 10px", borderBottom: "1px solid rgba(17,24,39,0.06)", marginBottom: 4 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "#111827" }}>Mahesh Kumar</div>
-                <div style={{ fontSize: 11, color: "#94A3B8" }}>aiwithemkay@gmail.com</div>
+              <div style={{ padding: "8px 12px 10px", borderBottom: "1px solid rgba(255,255,255,0.06)", marginBottom: 4 }}>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "#E2E8F0" }}>Mahesh Kumar</div>
+                <div style={{ fontSize: 11, color: "#475569" }}>aiwithemkay@gmail.com</div>
               </div>
               <button
                 type="button"
@@ -194,7 +182,7 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
                   background: "transparent", cursor: "pointer",
                   fontSize: 13, color: "#EF4444", fontWeight: 500, textAlign: "left",
                 }}
-                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "rgba(239,68,68,0.06)"; }}
+                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "rgba(239,68,68,0.08)"; }}
                 onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "transparent"; }}
               >
                 <LogOut style={{ width: 14, height: 14 }} />

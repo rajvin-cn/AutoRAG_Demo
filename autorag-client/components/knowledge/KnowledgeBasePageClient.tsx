@@ -331,13 +331,7 @@ export function KnowledgeBasePageClient() {
   const [query, setQuery]                           = useState("");
 
   return (
-    /* Dark page wrapper — overrides AppShell light background */
-    <div style={{
-      position: "relative", marginTop: -40, marginLeft: -40, marginRight: -40, marginBottom: -64,
-      padding: "32px 40px 64px",
-      background: D.page,
-      minHeight: "100%",
-    }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
 
       {/* ── PAGE HEADER ──────────────────────────────────── */}
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 20 }}>

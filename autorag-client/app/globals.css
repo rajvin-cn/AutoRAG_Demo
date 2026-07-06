@@ -58,9 +58,32 @@
 
 html,
 body {
-  background-color: var(--ws-2, #EEF3F9);
-  color: var(--text-1, #111827);
+  background-color: #080C18;
+  color: #F1F5F9;
 }
+
+/* ══════════════════════════════════════════════════════════════
+   DARK WORKSPACE OVERRIDES
+   Neutralises the batch-fix light classes (bg-white, text-gray-*)
+   applied to workspace components in the light-theme session.
+   Scoped to main to avoid touching auth pages.
+   ══════════════════════════════════════════════════════════════ */
+main .bg-white                    { background-color: #0F1629 !important; }
+main .bg-gray-50                  { background-color: #0A1424 !important; }
+main .bg-gray-100                 { background-color: #111827 !important; }
+main .bg-gray-200                 { background-color: #1E293B !important; }
+main .text-gray-900               { color: #F1F5F9 !important; }
+main .text-gray-800               { color: #E2E8F0 !important; }
+main .text-gray-700               { color: #CBD5E1 !important; }
+main .text-gray-600               { color: #94A3B8 !important; }
+main .text-gray-500               { color: #64748B !important; }
+main .text-gray-400               { color: #475569 !important; }
+main .border-gray-200             { border-color: #1E293B !important; }
+main .border-gray-100             { border-color: #1A2340 !important; }
+main .divide-gray-200 > * + *    { border-color: #1E293B !important; }
+main .ring-gray-200               { --tw-ring-color: #1E293B !important; }
+/* Hardcoded dark hex overrides (retrieval components) */
+main [style*="#0F172A"]           { background-color: #0F1629 !important; }
 
 /* Dot-grid background — faint engineering grid */
 .bg-dot-grid {

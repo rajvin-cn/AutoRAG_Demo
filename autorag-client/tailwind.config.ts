@@ -45,31 +45,31 @@ const config: Config = {
           cyan:    "#06B6D4",
         },
 
-        /* ── Workspace surface tokens (light mode — applies to all dashboard pages) ── */
+        /* ── Workspace surface tokens (dark — matches Enterprise AI Command Center) ── */
         accent: {
-          DEFAULT: "#2563EB",   // primary action blue
-          light:   "#3B82F6",
-          border:  "#93C5FD",
+          DEFAULT: "#7C3AED",   // primary purple
+          light:   "#8B5CF6",
+          border:  "#6D28D9",
         },
         bg: {
-          main:        "#EEF3F9",   // workspace background
-          sidebar:     "#071124",   // sidebar stays dark
-          card:        "#FFFFFF",   // white card surface
-          "card-hover":"#F5F7FB",   // hover state
-          input:       "#F8FAFC",   // light input background
+          main:        "#080C18",   // workspace background (deep dark)
+          sidebar:     "#071124",   // sidebar dark
+          card:        "#0F1629",   // dark card surface
+          "card-hover":"#131D35",   // hover state
+          input:       "#0A1424",   // dark input background
         },
         line: {
-          DEFAULT: "#E2E8F0",   // light border
-          accent:  "#BFDBFE",
+          DEFAULT: "#1E293B",   // dark border
+          accent:  "#1E3A8A",
         },
 
-        /* ── shadcn/ui neutral aliases (light workspace) ── */
-        background:        "#EEF3F9",
-        foreground:        "#111827",
-        muted:             "#F1F5F9",
-        "muted-foreground":"#64748B",
-        "card-foreground": "#111827",
-        border:            "#E2E8F0",
+        /* ── shadcn/ui neutral aliases (dark workspace) ── */
+        background:        "#080C18",
+        foreground:        "#F1F5F9",
+        muted:             "#0F1629",
+        "muted-foreground":"#94A3B8",
+        "card-foreground": "#F1F5F9",
+        border:            "#1E293B",
       },
 
       fontFamily: {

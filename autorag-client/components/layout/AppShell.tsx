@@ -41,13 +41,14 @@ export function AppShell({ title, children }: AppShellProps) {
       {/* Workspace — row 2, col 2 — light workspace, dual-surface design */}
       <main
         style={{
-          background: "#EEF3F9",
+          background: "#080C18",
+          color: "#F1F5F9",
           overflowX: "hidden",
-          colorScheme: "light",
+          colorScheme: "dark",
           minHeight: "calc(100vh - 60px)",
         }}
       >
-        {/* 1600px max-width, 40px side padding, 24px gap — per UX audit §19 */}
+        {/* 1600px max-width, 40px side padding, 24px gap */}
         <div
           style={{
             maxWidth: "1600px",
