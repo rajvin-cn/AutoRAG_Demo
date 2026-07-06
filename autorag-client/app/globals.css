@@ -102,24 +102,25 @@ main [style*="#0F172A"]           { background-color: #0F1629 !important; }
 }
 .ds-sidebar-col { grid-row: 1 / span 2; overflow: hidden; }
 
-/* White glass card — dual-surface workspace */
+/* Dark glass card — dark workspace */
 .ds-card {
-  background: rgba(255,255,255,0.88);
-  border: 1px solid rgba(17,24,39,0.06);
-  border-radius: 20px;
-  box-shadow: 0 1px 3px rgba(17,24,39,0.04), 0 12px 32px -16px rgba(17,24,39,0.10);
-  padding: 24px;
-  transition: transform 250ms ease, box-shadow 250ms ease;
+  background: #0F1629;
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.4);
+  padding: 20px;
+  transition: transform 250ms ease, box-shadow 250ms ease, border-color 250ms ease;
 }
 .ds-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 1px 3px rgba(17,24,39,0.05), 0 24px 48px -20px rgba(37,99,235,0.18);
+  transform: translateY(-2px);
+  border-color: rgba(37,99,235,0.20);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 16px 32px -12px rgba(37,99,235,0.15);
 }
 /* Subtle panel within card */
 .ds-panel {
-  background: rgba(17,24,39,0.025);
-  border: 1px solid rgba(17,24,39,0.06);
-  border-radius: 12px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px;
 }
 
 /* ── AI Core animation keyframes ────────────────────────── */
@@ -175,19 +176,19 @@ main [style*="#0F172A"]           { background-color: #0F1629 !important; }
   padding: 16px 8px; position: relative;
 }
 .pipe-track::before {
-  content: ''; position: absolute; left: 36px; right: 36px; top: 38px; height: 2px;
-  background: linear-gradient(90deg, #10B981, #10B981 55%, #E2E8F0 55%);
+  content: ''; position: absolute; left: 36px; right: 36px; top: 34px; height: 2px;
+  background: linear-gradient(90deg, #10B981, #10B981 55%, #1E293B 55%);
 }
 .pipe-step { display: flex; flex-direction: column; align-items: center; gap: 10px; position: relative; z-index: 1; flex: 1; }
 .pipe-dot  {
-  width: 14px; height: 14px; border-radius: 50%; border: 3px solid #fff;
-  background: #10B981; box-shadow: 0 0 0 3px rgba(16,185,129,0.15);
+  width: 12px; height: 12px; border-radius: 50%; border: 2px solid #0F1629;
+  background: #10B981; box-shadow: 0 0 0 3px rgba(16,185,129,0.20);
 }
 .pipe-step-current .pipe-dot {
-  background: #2563EB; box-shadow: 0 0 0 5px rgba(37,99,235,0.18);
+  background: #2563EB; box-shadow: 0 0 0 4px rgba(37,99,235,0.25);
   animation: pulseDot 1.8s ease-out infinite;
 }
-.pipe-step-pending .pipe-dot { background: #E2E8F0; border-color: #E2E8F0; }
+.pipe-step-pending .pipe-dot { background: #1E293B; border-color: #334155; }
 
 @media (max-width: 1180px) {
   .ds-shell { grid-template-columns: 1fr; }

@@ -13,15 +13,15 @@ import { formatScore }          from "@/lib/score";
 
 /* ─── shared styles ──────────────────────────────────────── */
 const cardStyle: React.CSSProperties = {
-  background: "rgba(255,255,255,0.86)",
-  border: "1px solid rgba(17,24,39,0.06)",
-  borderRadius: 24,
-  boxShadow: "0 1px 2px rgba(17,24,39,0.03), 0 12px 32px -16px rgba(17,24,39,0.10)",
-  padding: 24,
+  background: "#0F1629",
+  border: "1px solid rgba(255,255,255,0.06)",
+  borderRadius: 14,
+  boxShadow: "0 1px 3px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.4)",
+  padding: 20,
 };
 const headStyle: React.CSSProperties = {
   fontFamily: "var(--font-space-grotesk, sans-serif)",
-  fontSize: 20, fontWeight: 600, margin: 0, color: "#111827",
+  fontSize: 15, fontWeight: 600, margin: 0, color: "#E2E8F0",
 };
 const monoStyle: React.CSSProperties = {
   fontFamily: "var(--font-jetbrains-mono, monospace)",
@@ -54,23 +54,23 @@ function KPICard({
   sparkKey: keyof typeof SPARKLINES; sparkColor: string;
 }) {
   return (
-    <div className="ds-card" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+    <div className="ds-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={{ width: 36, height: 36, borderRadius: 8, background: iconBg, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <Icon style={{ width: 18, height: 18, color: iconColor }} />
+        <div style={{ width: 32, height: 32, borderRadius: 8, background: iconBg, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <Icon style={{ width: 16, height: 16, color: iconColor }} />
         </div>
         {trend && (
           <span style={{
-            fontSize: 12, fontWeight: 600, padding: "3px 8px", borderRadius: 999,
+            fontSize: 11, fontWeight: 600, padding: "2px 7px", borderRadius: 999,
             color:      trendUp ? "#10B981" : "#EF4444",
-            background: trendUp ? "rgba(16,185,129,0.10)" : "rgba(239,68,68,0.10)",
+            background: trendUp ? "rgba(16,185,129,0.12)" : "rgba(239,68,68,0.12)",
           }}>
             {trendUp ? "▲" : "▼"} {trend}
           </span>
         )}
       </div>
-      <div style={{ ...monoStyle, fontSize: 30, fontWeight: 600, color: "#111827" }}>{value}</div>
-      <div style={{ fontSize: 13, color: "#475569" }}>{label}</div>
+      <div style={{ ...monoStyle, fontSize: 24, fontWeight: 700, color: "#F1F5F9" }}>{value}</div>
+      <div style={{ fontSize: 12, color: "#64748B" }}>{label}</div>
       <Sparkline points={SPARKLINES[sparkKey]} color={sparkColor} />
     </div>
   );
@@ -80,16 +80,16 @@ function KPICard({
 function Gauge({ value, maxVal = 100, color, label }: { value: number; maxVal?: number; color: string; label: string }) {
   const pct = Math.round((value / maxVal) * 100);
   return (
-    <div style={{ textAlign: "center", padding: "16px 8px", borderRadius: 16, background: "#F5F7FB" }}>
-      <svg width="72" height="72" viewBox="0 0 36 36" style={{ display: "block", margin: "0 auto 8px" }}>
-        <path d="M18 2a16 16 0 1 1 0 32 16 16 0 1 1 0-32" fill="none" stroke="#EEF3F9" strokeWidth="4"/>
+    <div style={{ textAlign: "center", padding: "12px 8px", borderRadius: 10, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
+      <svg width="60" height="60" viewBox="0 0 36 36" style={{ display: "block", margin: "0 auto 6px" }}>
+        <path d="M18 2a16 16 0 1 1 0 32 16 16 0 1 1 0-32" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="4"/>
         <path d="M18 2a16 16 0 1 1 0 32 16 16 0 1 1 0-32" fill="none" stroke={color} strokeWidth="4"
           strokeDasharray={`${pct} 100`} strokeLinecap="round"/>
       </svg>
-      <div style={{ ...monoStyle, fontSize: 13, fontWeight: 600, color: "#111827" }}>
-        {value}{label === "Hallucination" ? "%" : "%"}
+      <div style={{ ...monoStyle, fontSize: 12, fontWeight: 700, color: "#E2E8F0" }}>
+        {value}%
       </div>
-      <div style={{ fontSize: 11.5, color: "#94A3B8", marginTop: 2 }}>{label}</div>
+      <div style={{ fontSize: 10.5, color: "#64748B", marginTop: 2 }}>{label}</div>
     </div>
   );
 }
@@ -107,24 +107,25 @@ export function DashboardView() {
 
   /* hero display score: use avg if available, fallback demo */
   const heroScore = kpis.avgScore != null ? (avgScore * 100).toFixed(1) : "98.4";
+  const heroScoreNum = parseFloat(heroScore);
 
   return (
     <>
       {/* ══════════ HERO ══════════ */}
       <section
         style={{
-          borderRadius: 32,
+          borderRadius: 20,
           background: [
             "radial-gradient(120% 140% at 100% 0%, rgba(124,58,237,0.22), transparent 55%)",
             "radial-gradient(90% 120% at 0% 100%, rgba(6,182,212,0.16), transparent 55%)",
             "linear-gradient(135deg, #050816, #0A1226 60%, #0d1330)",
           ].join(","),
           color: "#fff",
-          padding: "48px",
+          padding: "32px 36px",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: 48,
+          gap: 36,
           position: "relative",
           overflow: "hidden",
         }}
@@ -153,13 +154,13 @@ export function DashboardView() {
 
           <h1 style={{
             fontFamily: "var(--font-space-grotesk, sans-serif)",
-            fontWeight: 700, fontSize: 42, lineHeight: 1.08,
-            margin: "0 0 12px", letterSpacing: "-0.01em",
+            fontWeight: 700, fontSize: 32, lineHeight: 1.1,
+            margin: "0 0 10px", letterSpacing: "-0.01em",
           }}>
             AI Command Center
           </h1>
 
-          <p style={{ fontSize: 15, color: "#B7C2E8", lineHeight: 1.6, margin: "0 0 24px" }}>
+          <p style={{ fontSize: 14, color: "#B7C2E8", lineHeight: 1.6, margin: "0 0 20px" }}>
             Every pipeline, agent, and deployment on the AutoRAG platform, watched over in one place.
             Nothing ships without you seeing it first.
           </p>
@@ -203,22 +204,28 @@ export function DashboardView() {
           </div>
         </div>
 
-        {/* Unified Score Ring — replaces decorative orb */}
-        <div style={{ flexShrink: 0, zIndex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 20 }}>
-          {/* Score ring */}
+        {/* Unified Score Ring */}
+        <div style={{ flexShrink: 0, zIndex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
           <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <svg width="160" height="160" viewBox="0 0 160 160">
+            <svg width="140" height="140" viewBox="0 0 140 140">
               {/* Track */}
-              <circle cx="80" cy="80" r="66" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="10"/>
-              {/* Progress — heroScore / 100 → circumference 414.69 */}
-              <circle cx="80" cy="80" r="66" fill="none"
-                stroke="url(#scoreGrad)" strokeWidth="10"
+              <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="8"/>
+              {/* Threshold marker at 85% */}
+              <circle cx="70" cy="70" r="58" fill="none"
+                stroke="rgba(245,158,11,0.4)" strokeWidth="8"
+                strokeDasharray={`${0.85 * 364.42} ${364.42 - 0.85 * 364.42}`}
+                strokeDashoffset={364.42 * 0.25}
                 strokeLinecap="round"
-                strokeDasharray={`${(parseFloat(heroScore) / 100) * 414.69} 414.69`}
-                transform="rotate(-90 80 80)"
+              />
+              {/* Progress arc */}
+              <circle cx="70" cy="70" r="58" fill="none"
+                stroke="url(#scoreGrad2)" strokeWidth="8"
+                strokeLinecap="round"
+                strokeDasharray={`${(heroScoreNum / 100) * 364.42} 364.42`}
+                transform="rotate(-90 70 70)"
               />
               <defs>
-                <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <linearGradient id="scoreGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="#10B981"/>
                   <stop offset="100%" stopColor="#2563EB"/>
                 </linearGradient>
@@ -226,22 +233,33 @@ export function DashboardView() {
             </svg>
             {/* Center text */}
             <div style={{ position: "absolute", textAlign: "center" }}>
-              <div style={{ ...monoStyle, fontSize: 32, fontWeight: 700, color: "#fff", lineHeight: 1 }}>{heroScore}</div>
-              <div style={{ fontSize: 11, color: "#8FA0D6", marginTop: 3, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.06em" }}>Unified Score</div>
-              <div style={{ fontSize: 11, color: "#10B981", marginTop: 4, fontWeight: 600 }}>✓ Deploy Eligible</div>
+              <div style={{ ...monoStyle, fontSize: 28, fontWeight: 700, color: "#fff", lineHeight: 1 }}>
+                {heroScore}<span style={{ fontSize: 14, fontWeight: 500, color: "#8FA0D6" }}>%</span>
+              </div>
+              <div style={{ fontSize: 9.5, color: "#6A80B6", marginTop: 4, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                Unified Score
+              </div>
+              <div style={{
+                fontSize: 10, marginTop: 5, fontWeight: 700, padding: "2px 8px", borderRadius: 6,
+                background: heroScoreNum >= 85 ? "rgba(16,185,129,0.20)" : "rgba(245,158,11,0.20)",
+                color:      heroScoreNum >= 85 ? "#10B981" : "#F59E0B",
+                border: `1px solid ${heroScoreNum >= 85 ? "rgba(16,185,129,0.30)" : "rgba(245,158,11,0.30)"}`,
+              }}>
+                {heroScoreNum >= 85 ? "✓ Deploy Ready" : "HITL Required"}
+              </div>
             </div>
           </div>
 
           {/* 3 key metrics below ring */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, width: 260 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6, width: 240 }}>
             {[
               { label: "Recall@5",     value: "0.91", color: "#10B981" },
               { label: "Faithfulness", value: "0.88", color: "#7C3AED" },
-              { label: "p95 Latency",  value: "1.2s",  color: "#06B6D4" },
+              { label: "p95 Lat",      value: "1.2s",  color: "#06B6D4" },
             ].map(({ label, value, color }) => (
-              <div key={label} style={{ textAlign: "center", padding: "8px 4px", borderRadius: 10, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}>
-                <div style={{ ...monoStyle, fontSize: 15, fontWeight: 700, color }}>{value}</div>
-                <div style={{ fontSize: 10, color: "#8FA0D6", marginTop: 2 }}>{label}</div>
+              <div key={label} style={{ textAlign: "center", padding: "7px 4px", borderRadius: 8, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                <div style={{ ...monoStyle, fontSize: 13, fontWeight: 700, color }}>{value}</div>
+                <div style={{ fontSize: 9.5, color: "#6A80B6", marginTop: 2 }}>{label}</div>
               </div>
             ))}
           </div>
@@ -250,13 +268,13 @@ export function DashboardView() {
 
       {/* ══════════ KPI STRIP ══════════ */}
       <section>
-        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 16 }}>
+        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 12 }}>
           <h2 style={headStyle}>Platform Vitals</h2>
-          <Link href="/observe" style={{ fontSize: 13, fontWeight: 600, color: "#2563EB", textDecoration: "none" }}>
+          <Link href="/observe" style={{ fontSize: 12, fontWeight: 600, color: "#3B82F6", textDecoration: "none" }}>
             Full report →
           </Link>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 24 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 }}>
           <KPICard
             label="Active Pipelines"
             value={isLoading ? "—" : kpis.activeCount}
@@ -304,48 +322,48 @@ export function DashboardView() {
 
       {/* ══════════ 9-AGENT HEALTH GRID ══════════ */}
       <section>
-        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 16 }}>
+        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 12 }}>
           <h2 style={headStyle}>Agent Health</h2>
-          <Link href="/observe" style={{ fontSize: 13, fontWeight: 600, color: "#2563EB", textDecoration: "none" }}>Full observability →</Link>
+          <Link href="/observe" style={{ fontSize: 12, fontWeight: 600, color: "#3B82F6", textDecoration: "none" }}>Full observability →</Link>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(9, 1fr)", gap: 12 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(9, 1fr)", gap: 10 }}>
           {[
-            { n: 1, name: "Ingestion",    color: "#06B6D4", status: "idle",    latency: "—"    },
-            { n: 2, name: "Rewriter",     color: "#7C3AED", status: "idle",    latency: "—"    },
-            { n: 3, name: "Builder",      color: "#2563EB", status: "idle",    latency: "—"    },
-            { n: 4, name: "Compressor",   color: "#3B82F6", status: "idle",    latency: "—"    },
-            { n: 5, name: "Evaluator",    color: "#10B981", status: "running", latency: "1.2s" },
-            { n: 6, name: "Observer",     color: "#38BDF8", status: "idle",    latency: "—"    },
-            { n: 7, name: "Diagnoser",    color: "#F59E0B", status: "idle",    latency: "—"    },
-            { n: 8, name: "Improver",     color: "#8B5CF6", status: "idle",    latency: "—"    },
-            { n: 9, name: "Deployer",     color: "#10B981", status: "idle",    latency: "—"    },
+            { n: 1, name: "Ingestion",  color: "#06B6D4", status: "idle",    latency: "—"    },
+            { n: 2, name: "Rewriter",   color: "#7C3AED", status: "idle",    latency: "—"    },
+            { n: 3, name: "Builder",    color: "#2563EB", status: "idle",    latency: "—"    },
+            { n: 4, name: "Compressor", color: "#3B82F6", status: "idle",    latency: "—"    },
+            { n: 5, name: "Evaluator",  color: "#10B981", status: "running", latency: "1.2s" },
+            { n: 6, name: "Observer",   color: "#38BDF8", status: "idle",    latency: "—"    },
+            { n: 7, name: "Diagnoser",  color: "#F59E0B", status: "idle",    latency: "—"    },
+            { n: 8, name: "Improver",   color: "#8B5CF6", status: "idle",    latency: "—"    },
+            { n: 9, name: "Deployer",   color: "#10B981", status: "idle",    latency: "—"    },
           ].map(({ n, name, color, status, latency }) => (
             <div key={n} style={{
-              background: "rgba(255,255,255,0.88)",
-              border: `1px solid ${status === "running" ? color + "44" : "rgba(17,24,39,0.06)"}`,
-              borderRadius: 14,
-              padding: "14px 10px",
-              display: "flex", flexDirection: "column", alignItems: "center", gap: 6,
-              boxShadow: status === "running" ? `0 0 16px ${color}22` : "0 1px 3px rgba(17,24,39,0.04)",
+              background: status === "running" ? `${color}10` : "#0F1629",
+              border: `1px solid ${status === "running" ? color + "30" : "rgba(255,255,255,0.06)"}`,
+              borderRadius: 10,
+              padding: "12px 8px",
+              display: "flex", flexDirection: "column", alignItems: "center", gap: 5,
+              boxShadow: status === "running" ? `0 0 14px ${color}20` : "none",
               transition: "box-shadow 250ms",
             }}>
               <div style={{
-                width: 32, height: 32, borderRadius: 8, flexShrink: 0,
-                background: `${color}18`, border: `1px solid ${color}30`,
+                width: 28, height: 28, borderRadius: 7, flexShrink: 0,
+                background: `${color}18`, border: `1px solid ${color}28`,
                 display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: 12, fontWeight: 700, color,
+                fontSize: 11, fontWeight: 700, color,
               }}>{n}</div>
-              <div style={{ fontSize: 11, fontWeight: 600, color: "#374151", textAlign: "center", lineHeight: 1.2 }}>{name}</div>
-              <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+              <div style={{ fontSize: 10, fontWeight: 600, color: "#CBD5E1", textAlign: "center", lineHeight: 1.2 }}>{name}</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 3 }}>
                 <span style={{
-                  width: 6, height: 6, borderRadius: "50%", flexShrink: 0,
+                  width: 5, height: 5, borderRadius: "50%", flexShrink: 0,
                   background: status === "running" ? "#F59E0B" : "#10B981",
-                  boxShadow: status === "running" ? "0 0 6px rgba(245,158,11,0.7)" : "none",
+                  boxShadow: status === "running" ? "0 0 5px rgba(245,158,11,0.7)" : "none",
                 }} />
-                <span style={{ fontSize: 10, color: "#94A3B8", textTransform: "capitalize" }}>{status}</span>
+                <span style={{ fontSize: 9, color: "#475569", textTransform: "capitalize" }}>{status}</span>
               </div>
               {latency !== "—" && (
-                <div style={{ fontSize: 10, color: "#F59E0B", fontVariantNumeric: "tabular-nums", fontWeight: 600 }}>{latency}</div>
+                <div style={{ fontSize: 9.5, color: "#F59E0B", fontVariantNumeric: "tabular-nums", fontWeight: 600 }}>{latency}</div>
               )}
             </div>
           ))}
@@ -353,14 +371,14 @@ export function DashboardView() {
       </section>
 
       {/* ══════════ PIPELINE TIMELINE + ALERTS ══════════ */}
-      <section style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 24, alignItems: "start" }}>
+      <section style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 14, alignItems: "start" }}>
         {/* Pipeline Timeline */}
         <div className="ds-card">
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 8 }}>
             <h2 style={headStyle}>Pipeline Timeline</h2>
             <span style={{
-              fontSize: 11, fontWeight: 700, padding: "4px 10px", borderRadius: 999,
-              letterSpacing: "0.02em", background: "rgba(37,99,235,0.12)", color: "#2563EB",
+              fontSize: 10, fontWeight: 700, padding: "3px 8px", borderRadius: 999,
+              letterSpacing: "0.02em", background: "rgba(37,99,235,0.14)", color: "#60A5FA",
             }}>Run #4021</span>
           </div>
 
@@ -376,8 +394,8 @@ export function DashboardView() {
             ].map(({ name, time, state }) => (
               <div key={name} className={`pipe-step pipe-step-${state}`}>
                 <div className="pipe-dot" />
-                <div style={{ fontSize: 12.5, fontWeight: 600, color: state === "pending" ? "#94A3B8" : "#111827" }}>{name}</div>
-                <div style={{ ...monoStyle, fontSize: 11, color: "#94A3B8" }}>{time}</div>
+                <div style={{ fontSize: 11, fontWeight: 600, color: state === "pending" ? "#475569" : "#E2E8F0" }}>{name}</div>
+                <div style={{ ...monoStyle, fontSize: 10, color: "#64748B" }}>{time}</div>
               </div>
             ))}
           </div>
@@ -385,21 +403,21 @@ export function DashboardView() {
 
         {/* Alerts */}
         <div className="ds-card">
-          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 4 }}>
+          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 6 }}>
             <h2 style={headStyle}>Alerts</h2>
-            <span style={{ fontSize: 13, fontWeight: 600, color: "#2563EB", cursor: "pointer" }}>3 active</span>
+            <span style={{ fontSize: 11, fontWeight: 600, color: "#3B82F6" }}>3 active</span>
           </div>
           {[
-            { dot: "#F59E0B", title: "Embedding drift detected",        desc: "Cluster variance up 12% on knowledge-base-v9",     time: "2 min ago"  },
-            { dot: "#06B6D4", title: "New knowledge source synced",      desc: "Confluence space 'Support Runbooks' indexed",      time: "18 min ago" },
-            { dot: "#EF4444", title: "Retriever timeout, region eu-west-1", desc: "Auto-retry succeeded after 1 attempt",         time: "41 min ago" },
+            { dot: "#F59E0B", title: "Embedding drift detected",           desc: "Cluster variance +12% on knowledge-base-v9", time: "2m ago"  },
+            { dot: "#06B6D4", title: "Knowledge source synced",             desc: "Confluence 'Support Runbooks' indexed",      time: "18m ago" },
+            { dot: "#EF4444", title: "Retriever timeout (eu-west-1)",       desc: "Auto-retry succeeded after 1 attempt",       time: "41m ago" },
           ].map(({ dot, title, desc, time }) => (
-            <div key={title} style={{ display: "flex", gap: 12, padding: "12px 0", borderBottom: "1px solid #EEF3F9", alignItems: "flex-start" }}>
-              <span style={{ width: 8, height: 8, borderRadius: "50%", background: dot, marginTop: 5, flexShrink: 0, display: "block" }} />
+            <div key={title} style={{ display: "flex", gap: 10, padding: "10px 0", borderBottom: "1px solid rgba(255,255,255,0.05)", alignItems: "flex-start" }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: dot, marginTop: 4, flexShrink: 0, display: "block", boxShadow: `0 0 6px ${dot}80` }} />
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: "#111827" }}>{title}</div>
-                <div style={{ fontSize: 12.5, color: "#475569", marginTop: 2 }}>{desc}</div>
-                <div style={{ ...monoStyle, fontSize: 11, color: "#94A3B8", marginTop: 3 }}>{time}</div>
+                <div style={{ fontSize: 12.5, fontWeight: 600, color: "#E2E8F0" }}>{title}</div>
+                <div style={{ fontSize: 11.5, color: "#64748B", marginTop: 2 }}>{desc}</div>
+                <div style={{ ...monoStyle, fontSize: 10.5, color: "#475569", marginTop: 2 }}>{time}</div>
               </div>
             </div>
           ))}
@@ -407,28 +425,28 @@ export function DashboardView() {
       </section>
 
       {/* ══════════ KNOWLEDGE FLOW + OBSERVER ══════════ */}
-      <section style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 24, alignItems: "start" }}>
+      <section style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 14, alignItems: "start" }}>
         {/* Knowledge Flow */}
         <div className="ds-card">
-          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 4 }}>
+          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 6 }}>
             <h2 style={headStyle}>Knowledge Flow</h2>
-            <Link href="/knowledge" style={{ fontSize: 13, fontWeight: 600, color: "#2563EB", textDecoration: "none" }}>Manage sources</Link>
+            <Link href="/knowledge" style={{ fontSize: 12, fontWeight: 600, color: "#3B82F6", textDecoration: "none" }}>Manage →</Link>
           </div>
           {[
-            { icon: "📄", name: "NEET UG Admission Corpus",  meta: "14,208 chunks · synced 4m ago",  pct: 92 },
-            { icon: "📋", name: "Support Ticket Archive",    meta: "62,900 chunks · synced 1h ago",   pct: 75 },
-            { icon: "🌐", name: "Public API Docs",           meta: "3,412 chunks · syncing…",         pct: 38 },
+            { icon: "📄", name: "NEET UG Admission Corpus",  meta: "14,208 chunks · 4m ago",  pct: 92 },
+            { icon: "📋", name: "Support Ticket Archive",    meta: "62,900 chunks · 1h ago",   pct: 75 },
+            { icon: "🌐", name: "Public API Docs",           meta: "3,412 chunks · syncing…",  pct: 38 },
           ].map(({ icon, name, meta, pct }) => (
-            <div key={name} style={{ display: "flex", alignItems: "center", gap: 16, padding: "12px 0", borderBottom: "1px solid #EEF3F9" }}>
-              <div style={{ width: 34, height: 34, borderRadius: 8, background: "#F5F7FB", display: "flex", alignItems: "center", justifyContent: "center", color: "#2563EB", flexShrink: 0, fontSize: 16 }}>
+            <div key={name} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 0", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
+              <div style={{ width: 30, height: 30, borderRadius: 7, background: "rgba(37,99,235,0.12)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 14 }}>
                 {icon}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: "#111827", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{name}</div>
-                <div style={{ fontSize: 12, color: "#94A3B8" }}>{meta}</div>
+                <div style={{ fontSize: 12.5, fontWeight: 600, color: "#E2E8F0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{name}</div>
+                <div style={{ fontSize: 11, color: "#64748B", marginTop: 1 }}>{meta}</div>
               </div>
-              <div style={{ width: 64, height: 6, borderRadius: 4, background: "#EEF3F9", overflow: "hidden", flexShrink: 0 }}>
-                <div style={{ height: "100%", width: `${pct}%`, background: "linear-gradient(90deg, #2563EB, #06B6D4)", borderRadius: 4 }} />
+              <div style={{ width: 56, height: 5, borderRadius: 3, background: "rgba(255,255,255,0.07)", overflow: "hidden", flexShrink: 0 }}>
+                <div style={{ height: "100%", width: `${pct}%`, background: "linear-gradient(90deg, #2563EB, #06B6D4)", borderRadius: 3 }} />
               </div>
             </div>
           ))}
@@ -436,41 +454,41 @@ export function DashboardView() {
 
         {/* Observer */}
         <div className="ds-card">
-          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 4 }}>
+          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 8 }}>
             <h2 style={headStyle}>Observer</h2>
-            <span style={{ fontSize: 11, fontWeight: 700, padding: "4px 10px", borderRadius: 999, background: "rgba(16,185,129,0.12)", color: "#10B981", letterSpacing: "0.02em" }}>
+            <span style={{ fontSize: 10, fontWeight: 700, padding: "3px 8px", borderRadius: 999, background: "rgba(16,185,129,0.14)", color: "#10B981" }}>
               Healthy
             </span>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
             <Gauge value={86} color="#10B981" label="Precision"    />
             <Gauge value={79} color="#2563EB" label="Recall"       />
-            <Gauge value={0.6} maxVal={5} color="#F59E0B" label="Hallucination" />
+            <Gauge value={12} color="#F59E0B" label="Hallucination" />
           </div>
         </div>
       </section>
 
       {/* ══════════ DEPLOYMENT + APPROVALS ══════════ */}
-      <section style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 24, alignItems: "start" }}>
+      <section style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 14, alignItems: "start" }}>
         {/* Deployment */}
         <div className="ds-card">
-          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 8 }}>
+          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 10 }}>
             <h2 style={headStyle}>Deployment</h2>
-            <Link href="/deploy" style={{ fontSize: 13, fontWeight: 600, color: "#2563EB", textDecoration: "none" }}>Rollback</Link>
+            <Link href="/deploy" style={{ fontSize: 12, fontWeight: 600, color: "#3B82F6", textDecoration: "none" }}>Rollback →</Link>
           </div>
 
           {/* Blue / Green bars */}
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24 }}>
-            <div style={{ flex: 1, borderRadius: 16, padding: 16, background: "linear-gradient(135deg,rgba(37,99,235,0.08),rgba(37,99,235,0.02))", border: "1px solid rgba(37,99,235,0.18)" }}>
-              <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: "#2563EB" }}>Blue · v4.1.2</div>
-              <div style={{ ...monoStyle, fontSize: 26, fontWeight: 600, marginTop: 6, color: "#111827" }}>30%</div>
-              <div style={{ fontSize: 12, color: "#475569", marginTop: 2 }}>Traffic weight</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
+            <div style={{ flex: 1, borderRadius: 10, padding: "12px 14px", background: "rgba(37,99,235,0.08)", border: "1px solid rgba(37,99,235,0.18)" }}>
+              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: "#60A5FA" }}>Blue · v4.1.2</div>
+              <div style={{ ...monoStyle, fontSize: 22, fontWeight: 700, marginTop: 4, color: "#E2E8F0" }}>30%</div>
+              <div style={{ fontSize: 11, color: "#475569", marginTop: 1 }}>Traffic weight</div>
             </div>
-            <span style={{ color: "#94A3B8", fontSize: 20 }}>→</span>
-            <div style={{ flex: 1, borderRadius: 16, padding: 16, background: "linear-gradient(135deg,rgba(16,185,129,0.10),rgba(16,185,129,0.02))", border: "1px solid rgba(16,185,129,0.22)" }}>
-              <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: "#10B981" }}>Green · v4.2.0</div>
-              <div style={{ ...monoStyle, fontSize: 26, fontWeight: 600, marginTop: 6, color: "#111827" }}>70%</div>
-              <div style={{ fontSize: 12, color: "#475569", marginTop: 2 }}>Promoting…</div>
+            <span style={{ color: "#334155", fontSize: 16 }}>→</span>
+            <div style={{ flex: 1, borderRadius: 10, padding: "12px 14px", background: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.20)" }}>
+              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: "#34D399" }}>Green · v4.2.0</div>
+              <div style={{ ...monoStyle, fontSize: 22, fontWeight: 700, marginTop: 4, color: "#E2E8F0" }}>70%</div>
+              <div style={{ fontSize: 11, color: "#475569", marginTop: 1 }}>Promoting…</div>
             </div>
           </div>
 
@@ -484,8 +502,8 @@ export function DashboardView() {
             ].map(({ name, time, state }) => (
               <div key={name} className={`pipe-step pipe-step-${state}`}>
                 <div className="pipe-dot" />
-                <div style={{ fontSize: 12.5, fontWeight: 600, color: state === "pending" ? "#94A3B8" : "#111827" }}>{name}</div>
-                <div style={{ ...monoStyle, fontSize: 11, color: "#94A3B8" }}>{time}</div>
+                <div style={{ fontSize: 11, fontWeight: 600, color: state === "pending" ? "#475569" : "#E2E8F0" }}>{name}</div>
+                <div style={{ ...monoStyle, fontSize: 10, color: "#64748B" }}>{time}</div>
               </div>
             ))}
           </div>
@@ -493,15 +511,15 @@ export function DashboardView() {
 
         {/* HITL Approvals */}
         <div className="ds-card" style={{ padding: 0, overflow: "hidden" }}>
-          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", padding: "24px 24px 4px" }}>
+          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", padding: "16px 16px 4px" }}>
             <h2 style={headStyle}>Approvals</h2>
-            <span style={{ fontSize: 11, fontWeight: 700, padding: "4px 10px", borderRadius: 999, background: "rgba(37,99,235,0.12)", color: "#2563EB", letterSpacing: "0.02em" }}>
+            <span style={{ fontSize: 10, fontWeight: 700, padding: "3px 8px", borderRadius: 999, background: "rgba(37,99,235,0.14)", color: "#60A5FA" }}>
               {isLoading ? "—" : `${kpis.pendingHitl} pending`}
             </span>
           </div>
 
           {kpis.pendingHitl === 0 ? (
-            <div style={{ padding: "20px 24px 24px", fontSize: 13, color: "#94A3B8", textAlign: "center" }}>
+            <div style={{ padding: "12px 16px 16px", fontSize: 12, color: "#64748B", textAlign: "center" }}>
               Nothing waiting on you right now
             </div>
           ) : (
@@ -510,22 +528,22 @@ export function DashboardView() {
 
           {/* Static demo approvals */}
           {[
-            { initials: "RS", name: "Rhea S.",   action: "Promote v4.2.0 to 100% traffic",       time: "12 min ago" },
-            { initials: "AN", name: "Arjun N.",  action: "Add Confluence source to prod index",   time: "1h ago" },
+            { initials: "RS", name: "Rhea S.",  action: "Promote v4.2.0 to 100% traffic",     time: "12m ago" },
+            { initials: "AN", name: "Arjun N.", action: "Add Confluence source to prod index", time: "1h ago"  },
           ].map(({ initials, name, action, time }) => (
-            <div key={initials} style={{ display: "flex", alignItems: "center", gap: 16, padding: "14px 24px", borderBottom: "1px solid #EEF3F9" }}>
-              <div style={{ width: 34, height: 34, borderRadius: "50%", background: "#F5F7FB", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--font-space-grotesk,sans-serif)", fontSize: 12, fontWeight: 600, color: "#475569", flexShrink: 0 }}>
+            <div key={initials} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
+              <div style={{ width: 30, height: 30, borderRadius: "50%", background: "rgba(37,99,235,0.14)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, color: "#60A5FA", flexShrink: 0 }}>
                 {initials}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: "#111827", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{action}</div>
-                <div style={{ fontSize: 12, color: "#94A3B8", marginTop: 1 }}>Requested by {name} · {time}</div>
+                <div style={{ fontSize: 12.5, fontWeight: 600, color: "#E2E8F0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{action}</div>
+                <div style={{ fontSize: 11, color: "#64748B", marginTop: 1 }}>By {name} · {time}</div>
               </div>
-              <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-                <button style={{ fontSize: 12, fontWeight: 600, padding: "7px 14px", borderRadius: 8, cursor: "pointer", border: "none", background: "#10B981", color: "#fff" }}>
+              <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                <button style={{ fontSize: 11, fontWeight: 600, padding: "6px 12px", borderRadius: 7, cursor: "pointer", border: "none", background: "#10B981", color: "#fff" }}>
                   Approve
                 </button>
-                <button style={{ fontSize: 12, fontWeight: 600, padding: "7px 14px", borderRadius: 8, cursor: "pointer", border: "none", background: "#F5F7FB", color: "#475569" }}>
+                <button style={{ fontSize: 11, fontWeight: 600, padding: "6px 12px", borderRadius: 7, cursor: "pointer", border: "1px solid rgba(255,255,255,0.10)", background: "rgba(255,255,255,0.05)", color: "#94A3B8" }}>
                   Deny
                 </button>
               </div>
@@ -536,11 +554,11 @@ export function DashboardView() {
 
       {/* ══════════ PIPELINE TABLE ══════════ */}
       <section>
-        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 16 }}>
+        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 12 }}>
           <h2 style={headStyle}>All Pipelines</h2>
           <Link href="/configurator" style={{
-            fontSize: 13, fontWeight: 600, color: "#fff", textDecoration: "none",
-            padding: "8px 16px", borderRadius: 8,
+            fontSize: 12, fontWeight: 600, color: "#fff", textDecoration: "none",
+            padding: "7px 14px", borderRadius: 7,
             background: "linear-gradient(135deg,#2563EB,#7C3AED)",
             boxShadow: "0 4px 12px -4px rgba(37,99,235,0.5)",
           }}>
@@ -548,32 +566,31 @@ export function DashboardView() {
           </Link>
         </div>
 
-        {/* Empty state when no pipelines or error */}
         {!isLoading && (error || pipelines.length === 0) ? (
-          <div className="ds-card" style={{ textAlign: "center", padding: "60px 24px" }}>
-            <div style={{ fontSize: 40, marginBottom: 16 }}>🗂</div>
-            <div style={{ fontSize: 18, fontWeight: 700, color: "#111827", marginBottom: 8 }}>
+          <div className="ds-card" style={{ textAlign: "center", padding: "40px 24px" }}>
+            <div style={{ fontSize: 32, marginBottom: 12 }}>🗂</div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: "#E2E8F0", marginBottom: 6 }}>
               {error ? "Could not load pipelines" : "No Pipelines Yet"}
             </div>
-            <div style={{ fontSize: 14, color: "#94A3B8", maxWidth: 380, margin: "0 auto 24px", lineHeight: 1.6 }}>
+            <div style={{ fontSize: 13, color: "#64748B", maxWidth: 360, margin: "0 auto 20px", lineHeight: 1.6 }}>
               {error
-                ? "There was a problem connecting to the API. Check your server and try again."
-                : "Build your first enterprise RAG pipeline. Upload documents, configure retrieval, and deploy in minutes."}
+                ? "Problem connecting to the API. Check your server and try again."
+                : "Build your first enterprise RAG pipeline. Upload docs, configure retrieval, deploy in minutes."}
             </div>
-            <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
+            <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
               {error ? (
                 <button
                   onClick={refetch}
-                  style={{ fontSize: 13, fontWeight: 600, padding: "9px 20px", borderRadius: 8, cursor: "pointer", border: "1px solid rgba(17,24,39,0.12)", background: "#fff", color: "#374151" }}
+                  style={{ fontSize: 12, fontWeight: 600, padding: "8px 18px", borderRadius: 7, cursor: "pointer", border: "1px solid rgba(255,255,255,0.10)", background: "rgba(255,255,255,0.05)", color: "#CBD5E1" }}
                 >
                   Retry
                 </button>
               ) : (
                 <>
-                  <Link href="/configurator" style={{ fontSize: 13, fontWeight: 600, padding: "9px 20px", borderRadius: 8, textDecoration: "none", background: "linear-gradient(135deg,#2563EB,#7C3AED)", color: "#fff" }}>
+                  <Link href="/configurator" style={{ fontSize: 12, fontWeight: 600, padding: "8px 18px", borderRadius: 7, textDecoration: "none", background: "linear-gradient(135deg,#2563EB,#7C3AED)", color: "#fff" }}>
                     Create Pipeline
                   </Link>
-                  <Link href="/documents" style={{ fontSize: 13, fontWeight: 600, padding: "9px 20px", borderRadius: 8, textDecoration: "none", border: "1px solid rgba(17,24,39,0.12)", color: "#374151", background: "#fff" }}>
+                  <Link href="/documents" style={{ fontSize: 12, fontWeight: 600, padding: "8px 18px", borderRadius: 7, textDecoration: "none", border: "1px solid rgba(255,255,255,0.10)", color: "#CBD5E1", background: "rgba(255,255,255,0.05)" }}>
                     Import Documents
                   </Link>
                 </>

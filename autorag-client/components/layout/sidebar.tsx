@@ -5,20 +5,56 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, Settings2, FlaskConical, Rocket, BookOpen,
   Activity, GitBranch, ScrollText, Settings, Search, Cpu,
+  Stethoscope, Wand2, FileText, HeartPulse, TestTube2,
 } from "lucide-react";
 
-/* ── Nav — flat, in workflow order (per UX audit §18) ─── */
-const NAV = [
-  { href: "/dashboard",    icon: LayoutDashboard, label: "Dashboard"     },
-  { href: "/pipelines",    icon: GitBranch,       label: "Pipelines"     },
-  { href: "/configurator", icon: Settings2,       label: "Configurator"  },
-  { href: "/knowledge",    icon: BookOpen,        label: "Knowledge"     },
-  { href: "/retrieve",     icon: Search,          label: "Retrieval"     },
-  { href: "/evaluation",   icon: FlaskConical,    label: "Evaluation"    },
-  { href: "/deploy",       icon: Rocket,          label: "Deployments"   },
-  { href: "/observe",      icon: Activity,        label: "Observability" },
-  { href: "/audit",        icon: ScrollText,      label: "Audit Log"     },
-  { href: "/settings",     icon: Settings,        label: "Settings"      },
+/* ── 6-section grouped nav — all 15 workspace screens ───── */
+const NAV_GROUPS = [
+  {
+    label: "Mission Control",
+    items: [
+      { href: "/dashboard",    icon: LayoutDashboard, label: "Dashboard"     },
+      { href: "/pipelines",    icon: GitBranch,       label: "Pipelines"     },
+      { href: "/configurator", icon: Settings2,       label: "Configurator"  },
+    ],
+  },
+  {
+    label: "Knowledge",
+    items: [
+      { href: "/knowledge",    icon: BookOpen,        label: "Knowledge Base" },
+      { href: "/documents",    icon: FileText,        label: "Documents"      },
+      { href: "/retrieve",     icon: Search,          label: "Retrieval"      },
+    ],
+  },
+  {
+    label: "Analysis",
+    items: [
+      { href: "/evaluation",   icon: FlaskConical,    label: "Evaluation"    },
+      { href: "/observe",      icon: Activity,        label: "Observability" },
+      { href: "/diagnose",     icon: Stethoscope,     label: "Diagnose"      },
+      { href: "/improve",      icon: Wand2,           label: "Improve"       },
+      { href: "/experiments",  icon: TestTube2,       label: "Experiments"   },
+    ],
+  },
+  {
+    label: "Operations",
+    items: [
+      { href: "/deploy",       icon: Rocket,          label: "Deployments"   },
+    ],
+  },
+  {
+    label: "Governance",
+    items: [
+      { href: "/audit",        icon: ScrollText,      label: "Audit Log"     },
+      { href: "/health",       icon: HeartPulse,      label: "System Health" },
+    ],
+  },
+  {
+    label: "Settings",
+    items: [
+      { href: "/settings",     icon: Settings,        label: "Settings"      },
+    ],
+  },
 ];
 
 function isActive(pathname: string, href: string) {
@@ -36,103 +72,128 @@ export function Sidebar({ onNavigate }: SidebarProps) {
       style={{
         height: "100vh",
         width: "280px",
-        background: "linear-gradient(180deg, #0A1226 0%, #050816 80%)",
+        background: "linear-gradient(180deg, #0E1F48 0%, #081228 60%, #070E20 100%)",
         color: "#E7ECFA",
         display: "flex",
         flexDirection: "column",
-        borderRight: "1px solid rgba(255,255,255,0.04)",
+        borderRight: "1px solid rgba(99,120,255,0.12)",
         overflowY: "auto",
         position: "sticky",
         top: 0,
         scrollbarWidth: "none",
       }}
     >
-      {/* ── Brand — compact 80px block ──────────────────────── */}
+      {/* ── Brand ────────────────────────────────────────────── */}
       <Link
         href="/dashboard"
         onClick={onNavigate}
         style={{
-          display: "flex", alignItems: "center", gap: 10,
-          padding: "22px 20px 18px",
-          borderBottom: "1px solid rgba(255,255,255,0.05)",
+          display: "flex", alignItems: "center", gap: 13,
+          padding: "20px 18px 16px",
+          borderBottom: "1px solid rgba(99,120,255,0.10)",
           textDecoration: "none", flexShrink: 0,
+          background: "linear-gradient(135deg, rgba(37,99,235,0.07) 0%, transparent 60%)",
         }}
       >
+        {/* Icon with strong glow */}
         <div style={{
-          width: 34, height: 34, borderRadius: 8, flexShrink: 0,
-          background: "linear-gradient(135deg, #2563EB 0%, #7C3AED 100%)",
+          width: 44, height: 44, borderRadius: 12, flexShrink: 0,
+          background: "linear-gradient(135deg, #1D4ED8 0%, #7C3AED 100%)",
           display: "flex", alignItems: "center", justifyContent: "center",
-          boxShadow: "0 0 16px rgba(37,99,235,0.45)",
+          boxShadow: "0 0 0 1px rgba(124,58,237,0.30), 0 0 22px rgba(37,99,235,0.60), 0 4px 12px rgba(0,0,0,0.5)",
         }}>
-          <Cpu style={{ width: 16, height: 16, color: "#fff" }} />
+          <Cpu style={{ width: 22, height: 22, color: "#fff" }} />
         </div>
+
         <div>
-          <div style={{ fontWeight: 700, fontSize: 14, lineHeight: 1.2 }}>
-            <span style={{ color: "#F97316" }}>AutoRAG</span>
-            <span style={{ color: "#E7ECFA" }}> Architect</span>
+          {/* Brand name — bigger and punchy */}
+          <div style={{ lineHeight: 1.15, marginBottom: 4 }}>
+            <span style={{
+              fontFamily: "var(--font-space-grotesk, sans-serif)",
+              fontWeight: 800, fontSize: 18,
+              color: "#F97316",
+            }}>AutoRAG</span>
+            <span style={{
+              fontFamily: "var(--font-space-grotesk, sans-serif)",
+              fontWeight: 700, fontSize: 18, color: "#E7ECFA",
+            }}> Architect</span>
           </div>
-          <div style={{ fontSize: 10, color: "#3B4568", letterSpacing: "0.08em", marginTop: 1 }}>
-            v3.0 · AI Command Center
+          {/* Subtitle with live dot */}
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#10B981", boxShadow: "0 0 5px rgba(16,185,129,0.8)", flexShrink: 0 }} />
+            <span style={{ fontSize: 11, color: "#4A6080", letterSpacing: "0.05em", fontWeight: 500 }}>
+              v3.0 · AI Command Center
+            </span>
           </div>
         </div>
       </Link>
 
-      {/* ── Navigation ──────────────────────────────────────── */}
-      <nav style={{ flex: 1, padding: "12px 10px 8px", overflowY: "auto" }}>
-        <div style={{ fontSize: 10, fontWeight: 700, color: "#2E3A5C", textTransform: "uppercase", letterSpacing: "0.10em", padding: "0 8px", marginBottom: 6 }}>
-          Mission Control
-        </div>
+      {/* ── Grouped Navigation ───────────────────────────────── */}
+      <nav style={{ flex: 1, padding: "8px 10px 8px", overflowY: "auto" }}>
+        {NAV_GROUPS.map((group, gi) => (
+          <div key={group.label} style={{ marginBottom: 2 }}>
+            {/* Section label */}
+            <div style={{
+              fontSize: 9, fontWeight: 700, color: "#3B4568",
+              textTransform: "uppercase", letterSpacing: "0.12em",
+              padding: gi === 0 ? "4px 8px 4px" : "8px 8px 4px",
+            }}>
+              {group.label}
+            </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          {NAV.map(({ href, icon: Icon, label }) => {
-            const active = isActive(pathname, href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                onClick={onNavigate}
-                aria-current={active ? "page" : undefined}
-                style={{
-                  display: "flex", alignItems: "center", gap: 10,
-                  padding: "9px 10px", borderRadius: 8, textDecoration: "none",
-                  position: "relative",
-                  background: active
-                    ? "linear-gradient(90deg, rgba(37,99,235,0.18), rgba(124,58,237,0.08))"
-                    : "transparent",
-                  border: active ? "1px solid rgba(37,99,235,0.18)" : "1px solid transparent",
-                  transition: "background 140ms ease, border-color 140ms ease",
-                }}
-                onMouseEnter={(e) => {
-                  if (!active) (e.currentTarget as HTMLAnchorElement).style.background = "rgba(255,255,255,0.04)";
-                }}
-                onMouseLeave={(e) => {
-                  if (!active) (e.currentTarget as HTMLAnchorElement).style.background = "transparent";
-                }}
-              >
-                {active && (
-                  <span style={{
-                    position: "absolute", left: 0, top: 7, bottom: 7, width: 3,
-                    borderRadius: 4, background: "linear-gradient(180deg,#2563EB,#7C3AED)",
-                  }} />
-                )}
-                <div style={{
-                  width: 30, height: 30, borderRadius: 7, flexShrink: 0,
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  background: active ? "rgba(37,99,235,0.18)" : "rgba(255,255,255,0.03)",
-                  border: `1px solid ${active ? "rgba(37,99,235,0.28)" : "rgba(255,255,255,0.04)"}`,
-                }}>
-                  <Icon style={{ width: 15, height: 15, color: active ? "#60A5FA" : "#4B5680" }} />
-                </div>
-                <span style={{
-                  fontSize: 13, fontWeight: active ? 600 : 500,
-                  color: active ? "#E7ECFA" : "#7C89B3",
-                }}>
-                  {label}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
+            {/* Items */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
+              {group.items.map(({ href, icon: Icon, label }) => {
+                const active = isActive(pathname, href);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={onNavigate}
+                    aria-current={active ? "page" : undefined}
+                    style={{
+                      display: "flex", alignItems: "center", gap: 9,
+                      padding: "7px 10px", borderRadius: 7, textDecoration: "none",
+                      position: "relative",
+                      background: active
+                        ? "linear-gradient(90deg, rgba(37,99,235,0.18), rgba(124,58,237,0.08))"
+                        : "transparent",
+                      border: active ? "1px solid rgba(37,99,235,0.18)" : "1px solid transparent",
+                      transition: "background 140ms ease, border-color 140ms ease",
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!active) (e.currentTarget as HTMLAnchorElement).style.background = "rgba(255,255,255,0.04)";
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!active) (e.currentTarget as HTMLAnchorElement).style.background = "transparent";
+                    }}
+                  >
+                    {active && (
+                      <span style={{
+                        position: "absolute", left: 0, top: 5, bottom: 5, width: 3,
+                        borderRadius: 4, background: "linear-gradient(180deg,#2563EB,#7C3AED)",
+                      }} />
+                    )}
+                    <div style={{
+                      width: 26, height: 26, borderRadius: 6, flexShrink: 0,
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                      background: active ? "rgba(37,99,235,0.18)" : "rgba(255,255,255,0.03)",
+                      border: `1px solid ${active ? "rgba(37,99,235,0.28)" : "rgba(255,255,255,0.04)"}`,
+                    }}>
+                      <Icon style={{ width: 13, height: 13, color: active ? "#60A5FA" : "#5A6A9A" }} />
+                    </div>
+                    <span style={{
+                      fontSize: 12.5, fontWeight: active ? 600 : 400,
+                      color: active ? "#E7ECFA" : "#8899C4",
+                    }}>
+                      {label}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
 
       {/* ── Platform Status ──────────────────────────────────────── */}
