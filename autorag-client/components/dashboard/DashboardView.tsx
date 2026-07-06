@@ -266,6 +266,129 @@ export function DashboardView() {
         </div>
       </section>
 
+      {/* ══════════ AUTORAG WORKFLOW STRIP ══════════ */}
+      <section style={{
+        borderRadius: 14,
+        background: "#0A1224",
+        border: "1px solid rgba(37,99,235,0.14)",
+        padding: "16px 20px",
+        position: "relative",
+        overflow: "hidden",
+      }}>
+        {/* Subtle animated glow line at top */}
+        <div style={{
+          position: "absolute", top: 0, left: "10%", right: "10%", height: 1,
+          background: "linear-gradient(90deg, transparent, rgba(37,99,235,0.6), rgba(124,58,237,0.6), rgba(6,182,212,0.6), transparent)",
+          animation: "borderMove 6s linear infinite",
+          backgroundSize: "300%",
+        }} />
+
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: "#4A6090", textTransform: "uppercase", letterSpacing: "0.10em" }}>
+            AutoRAG Pipeline — How It Works
+          </div>
+          <span style={{ fontSize: 10, color: "#2E3A5C", fontWeight: 500 }}>9-Agent Autonomous Loop</span>
+        </div>
+
+        {/* Agent nodes with connecting arrows */}
+        <div style={{ display: "flex", alignItems: "center", gap: 0, overflowX: "auto" }}>
+          {[
+            { n: 1, name: "Ingest",    sub: "Parse · PII · Chunk",  color: "#06B6D4", icon: "📥" },
+            { n: 2, name: "Rewrite",   sub: "Clarify queries",        color: "#7C3AED", icon: "✏️" },
+            { n: 3, name: "Build",     sub: "Embed · Index",          color: "#2563EB", icon: "🔨" },
+            { n: 4, name: "Compress",  sub: "Trim context",           color: "#3B82F6", icon: "🗜️" },
+            { n: 5, name: "Evaluate",  sub: "Score · RAGAS",          color: "#10B981", icon: "📊", active: true },
+            { n: 6, name: "Observe",   sub: "Latency · Cost",         color: "#38BDF8", icon: "👁️" },
+            { n: 7, name: "Diagnose",  sub: "Root cause",             color: "#F59E0B", icon: "🔍" },
+            { n: 8, name: "Improve",   sub: "Hyperparams",            color: "#8B5CF6", icon: "⚡" },
+            { n: 9, name: "Deploy",    sub: "Blue/Green ECS",         color: "#10B981", icon: "🚀" },
+          ].map(({ n, name, sub, color, icon, active }, idx) => (
+            <div key={n} style={{ display: "flex", alignItems: "center", flexShrink: 0 }}>
+              {/* Node */}
+              <div style={{
+                display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
+                padding: "8px 10px", borderRadius: 10,
+                background: active ? `${color}14` : "rgba(255,255,255,0.02)",
+                border: `1px solid ${active ? color + "30" : "rgba(255,255,255,0.05)"}`,
+                boxShadow: active ? `0 0 16px ${color}28` : "none",
+                minWidth: 72, cursor: "default",
+                transition: "box-shadow 0.3s ease",
+                position: "relative",
+              }}>
+                {active && (
+                  <div style={{
+                    position: "absolute", top: -1, left: "10%", right: "10%", height: 1,
+                    background: color, boxShadow: `0 0 6px ${color}`,
+                    borderRadius: 1,
+                  }} />
+                )}
+                <div style={{
+                  width: 28, height: 28, borderRadius: 8,
+                  background: `${color}18`, border: `1px solid ${color}28`,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  fontSize: 13,
+                }}>{icon}</div>
+                <div style={{ fontSize: 10.5, fontWeight: 700, color: active ? color : "#CBD5E1", textAlign: "center" }}>{name}</div>
+                <div style={{ fontSize: 9, color: "#475569", textAlign: "center", lineHeight: 1.3 }}>{sub}</div>
+                {/* Step number */}
+                <div style={{ position: "absolute", top: 4, right: 4, fontSize: 8, fontWeight: 700, color: active ? color : "#2E3A5C" }}>
+                  {n}
+                </div>
+              </div>
+
+              {/* Arrow between nodes */}
+              {idx < 8 && (
+                <div style={{ display: "flex", alignItems: "center", padding: "0 3px", flexShrink: 0 }}>
+                  <svg width="20" height="12" viewBox="0 0 20 12">
+                    <defs>
+                      <linearGradient id={`ag${idx}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor={[
+                          "#06B6D4","#7C3AED","#2563EB","#3B82F6","#10B981","#38BDF8","#F59E0B","#8B5CF6"
+                        ][idx]} stopOpacity="0.5"/>
+                        <stop offset="100%" stopColor={[
+                          "#7C3AED","#2563EB","#3B82F6","#10B981","#38BDF8","#F59E0B","#8B5CF6","#10B981"
+                        ][idx]} stopOpacity="0.7"/>
+                      </linearGradient>
+                    </defs>
+                    <line x1="0" y1="6" x2="14" y2="6" stroke={`url(#ag${idx})`} strokeWidth="1.5"/>
+                    <polygon points="14,3 20,6 14,9" fill={[
+                      "#7C3AED","#2563EB","#3B82F6","#10B981","#38BDF8","#F59E0B","#8B5CF6","#10B981"
+                    ][idx]} opacity="0.6"/>
+                  </svg>
+                </div>
+              )}
+            </div>
+          ))}
+
+          {/* Loop back arrow — Improver → Ingestion */}
+          <div style={{
+            marginLeft: 12, padding: "6px 12px", borderRadius: 8,
+            background: "rgba(124,58,237,0.08)", border: "1px solid rgba(124,58,237,0.18)",
+            display: "flex", alignItems: "center", gap: 6, flexShrink: 0,
+          }}>
+            <span style={{ fontSize: 9.5, color: "#8B5CF6", fontWeight: 600 }}>↺ Autonomous Loop</span>
+            <span style={{ fontSize: 9, color: "#4A5C80" }}>score &lt; 0.85 → retry</span>
+          </div>
+        </div>
+
+        {/* Deployment gate legend */}
+        <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 10, paddingTop: 10, borderTop: "1px solid rgba(255,255,255,0.04)" }}>
+          {[
+            { dot: "#10B981", label: "≥ 0.85 — Auto-deploy eligible" },
+            { dot: "#F59E0B", label: "0.70–0.84 — HITL approval required" },
+            { dot: "#EF4444", label: "< 0.70 — Improve loop triggered" },
+          ].map(({ dot, label }) => (
+            <div key={label} style={{ display: "flex", alignItems: "center", gap: 5 }}>
+              <span style={{ width: 6, height: 6, borderRadius: "50%", background: dot, flexShrink: 0, boxShadow: `0 0 4px ${dot}` }} />
+              <span style={{ fontSize: 9.5, color: "#4A6090" }}>{label}</span>
+            </div>
+          ))}
+          <span style={{ marginLeft: "auto", fontSize: 9.5, color: "#2E3A5C" }}>
+            Unified Score = 0.25×Recall + 0.35×Quality + 0.25×Faithfulness − 0.10×Latency − 0.05×Cost
+          </span>
+        </div>
+      </section>
+
       {/* ══════════ KPI STRIP ══════════ */}
       <section>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 12 }}>
