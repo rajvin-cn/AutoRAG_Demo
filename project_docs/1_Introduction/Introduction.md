@@ -270,7 +270,7 @@ Current Production (Blue)     New Version (Green)
 
 **2. Priya Iyer — Enterprise Lead (Healthcare SaaS)**
 - Pain: Needs formal reviews, audit trail, guaranteed rollback
-- Solution: Mandatory Gate approval mode; 11-event audit_log; one-click ECS rollback
+- Solution: Mandatory Gate approval mode; 12-event audit_log (INSERT-ONLY); one-click ECS rollback
 
 **3. Rohan Mehta — Data Scientist (Research Org)**
 - Pain: No labeling budget; spreadsheet tracker breaks at scale

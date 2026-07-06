@@ -880,9 +880,17 @@ autorag-server/
 │   │   ├── pipeline_service.py
 │   │   ├── evaluation_service.py
 │   │   ├── supabase_service.py  # Unified DB/Vector/Storage access
-│   │   ├── llm_service.py       # EURI unified gateway
+│   │   ├── llm_service.py       # EURI unified gateway + cost recording (Rule 86 SOT)
 │   │   ├── ecs_service.py       # ECS Fargate deployment
-│   │   └── observer_service.py
+│   │   ├── observer_service.py
+│   │   ├── cost_guardrail.py    # Rule 86 — budget enforcement, inserts audit_log on breach
+│   │   └── token_guardrail.py   # Rule 86 — token budget enforcement (fires before CostGuardrail)
+│   │
+│   ├── metrics.py               # Prometheus counters/histograms (Rule 86)
+│   │
+│   ├── config/
+│   │   ├── model_pricing.yaml   # Provider pricing loaded at startup (never hardcoded)
+│   │   └── token_budgets.yaml   # Token limits per budget_type (TokenGuardrail source)
 │   │
 │   ├── graph/
 │   │   ├── nodes/
@@ -925,54 +933,70 @@ autorag-server/
 
 ### autorag-client/ — Frontend Module Structure
 
-Next.js 15 App Router structure for all Sprint 4 tasks (E-4, E-5 ✅, E-6 ✅, E-9 ✅ → E-14 ✅). Team 9 owns this entire package.
+Next.js 15 App Router structure for Sprint 4 (Phase E) + Sprint 6 (Phase F) tasks. All 19 screens complete. Team 9 owns this entire package.
 
 ```
 autorag-client/
 ├── app/
-│   ├── layout.tsx                      Root layout (Tailwind, dark mode, providers)
-│   ├── (auth)/                         Auth routes — no sidebar layout
+│   ├── layout.tsx                           Root layout (Tailwind, dark mode, providers)
+│   ├── (auth)/                              Auth routes — no sidebar layout
 │   │   ├── layout.tsx
-│   │   ├── login/page.tsx              E-9 ✅
-│   │   ├── signup/page.tsx             E-9 ✅
-│   │   └── forgot-password/page.tsx    E-9 ✅
+│   │   ├── login/page.tsx                   E-9 ✅
+│   │   ├── signup/page.tsx                  E-9 ✅
+│   │   └── forgot-password/page.tsx         E-9 ✅
 │   ├── dashboard/
-│   │   ├── page.tsx                    E-4 (KPI cards + pipeline list + HITL queue)
-│   │   └── [id]/page.tsx               E-6 ✅ (real-time 9-agent node map)
-│   ├── configurator/page.tsx           E-5 ✅ (6-step wizard)
-│   ├── retrieve/page.tsx               E-10 ✅ (query → rewrite → chunks → scores)
-│   ├── evaluation/page.tsx             E-11 ✅ (Unified Score gauge + RAGAS + hallucination)
-│   ├── deploy/page.tsx                 E-12 ✅ (Blue/Green traffic + Promote/Rollback)
-│   ├── audit/page.tsx                  E-13 ✅ (filterable table + CSV export)
+│   │   ├── page.tsx                         E-4 ✅ (KPI cards + pipeline list + HITL queue)
+│   │   └── [id]/page.tsx                    E-6 ✅ (real-time 9-agent node map)
+│   ├── configurator/page.tsx                E-5 ✅ (6-step wizard)
+│   ├── retrieve/page.tsx                    E-10 ✅ (query → rewrite → chunks → scores)
+│   ├── evaluation/page.tsx                  E-11 ✅ (Unified Score gauge + RAGAS + hallucination)
+│   ├── deploy/page.tsx                      E-12 ✅ (Blue/Green traffic + Promote/Rollback)
+│   ├── audit/page.tsx                       E-13 ✅ (filterable table + CSV export)
+│   ├── observe/page.tsx                     F-21 ✅ (Observer Dashboard — Prometheus metrics)
+│   ├── diagnose/page.tsx                    F-14 ✅ (Diagnoser Workspace — failure types + hints)
+│   ├── improve/page.tsx                     F-15 ✅ (Improver Workspace — variants + approvals)
+│   ├── experiments/page.tsx                 F-16 ✅ (Experiments — side-by-side run comparison)
+│   ├── documents/page.tsx                   F-17 ✅ (Documents Management — chunks + PII status)
+│   ├── knowledge/page.tsx                   F-18 ✅ (Knowledge Base — vector store viewer)
+│   ├── health/page.tsx                      F-19 ✅ (System Health — agent probes + ECS status)
+│   ├── pipelines/[id]/history/page.tsx      F-20 ✅ (Pipeline Version History + rollback controls)
 │   └── settings/
-│       ├── layout.tsx                  Settings sidebar navigation
-│       ├── profile/page.tsx            E-14 ✅
-│       ├── organization/page.tsx       E-14 ✅
-│       ├── theme/page.tsx              E-14 ✅
-│       ├── notifications/page.tsx      E-14 ✅
-│       ├── api-keys/page.tsx           E-14 ✅
-│       └── members/page.tsx            E-14 ✅
+│       ├── layout.tsx                       Settings sidebar navigation
+│       ├── profile/page.tsx                 E-14 ✅
+│       ├── organization/page.tsx            E-14 ✅
+│       ├── theme/page.tsx                   E-14 ✅
+│       ├── notifications/page.tsx           E-14 ✅
+│       ├── api-keys/page.tsx                E-14 ✅
+│       └── members/page.tsx                 E-14 ✅
 │
 ├── components/
-│   ├── layout/                         Sidebar, Header, Navigation
-│   ├── auth/                           E-9: LoginForm, SignupForm, ForgotPasswordForm
-│   ├── dashboard/                      E-4: KPICard, PipelineTable, HITLApprovalQueue
-│   ├── charts/                         E-6: AgentNodeMap, UnifiedScoreChart, CostLatencyTrend
-│   ├── wizard/                         E-5: WizardShell, Step1_Upload … Step6_Deploy
-│   ├── retrieval/                      E-10: QueryInput, ChunkList, LatencyBadge
-│   ├── evaluation/                     E-11: UnifiedScoreGauge, RAGASMetrics, EvalHistoryChart
-│   ├── deployment/                     E-12: BlueGreenBar, TrafficSplitControl, DeployActionButtons
-│   ├── audit/                          E-13: FilterBar, AuditLogsTable, Pagination, ExportCSVButton
-│   └── settings/                       E-14: ProfileForm, ThemeToggle, APIKeysList, MembersList
+│   ├── layout/                              Sidebar, Header, Navigation
+│   ├── auth/                               E-9: LoginForm, SignupForm, ForgotPasswordForm
+│   ├── dashboard/                          E-4: KPICard, PipelineTable, HITLApprovalQueue
+│   ├── charts/                             E-6: AgentNodeMap, UnifiedScoreChart, CostLatencyTrend
+│   ├── wizard/                             E-5: WizardShell, Step1_Upload … Step6_Deploy
+│   ├── retrieval/                          E-10: QueryInput, ChunkList, LatencyBadge
+│   ├── evaluation/                         E-11: UnifiedScoreGauge, RAGASMetrics, EvalHistoryChart
+│   ├── deployment/                         E-12: BlueGreenBar, TrafficSplitControl, DeployActionButtons
+│   ├── audit/                              E-13: FilterBar, AuditLogsTable, Pagination, ExportCSVButton
+│   ├── observer/                           F-21: ScoreTrendChart, CostLatencyPanel, AlertsPanel
+│   ├── diagnoser/                          F-14: FailureTypeBreakdown, RAGASSignals, RemediationHints
+│   ├── improver/                           F-15: VariantCards, ScoreDeltaBadge, ApprovalQueue
+│   ├── experiments/                        F-16: ExperimentsTable, ComparePanel, MLflowLink
+│   ├── documents/                          F-17: DocumentList, ChunkPreview, PIIFlagStatus
+│   ├── knowledge/                          F-18: VectorStoreViewer, ChunkSearch, SimilarityExplorer
+│   ├── health/                             F-19: AgentHealthGrid, ECSStatusCards, CircuitBreakerState
+│   ├── pipeline-history/                   F-20: VersionTimeline, ScoreHistoryChart, RollbackButton
+│   └── settings/                           E-14: ProfileForm, ThemeToggle, APIKeysList, MembersList
 │
 ├── services/
-│   └── api-client.ts                   Typed fetch wrapper — all pages call FastAPI through this
+│   └── api-client.ts                       Typed fetch wrapper — all pages call FastAPI through this
 │
 └── types/
-    └── index.ts                        Shared TypeScript types (no `any` types allowed)
+    └── index.ts                            Shared TypeScript types (no `any` types allowed)
 ```
 
-> **Full UI/UX spec**: `project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md`
+> **Full UI/UX spec**: `project-guides/Frontend-Engineering-Handbook-v2.0.md` (36 chapters — Ch 10-14 design system, Ch 19-34 screen specs per route)
 
 ---
 
