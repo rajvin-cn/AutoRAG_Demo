@@ -223,6 +223,10 @@ temp/
 
 scratch/
 
+# Local testing workspace — synthetic test corpus and manual test notes
+# Not committed: large binary test docs, personal test runs, local QA notes
+testing/
+
 # Local media/debug storage
 mediaStorage/
 
