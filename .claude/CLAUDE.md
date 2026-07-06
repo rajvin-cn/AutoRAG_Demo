@@ -192,7 +192,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | Third-Party Integrations         | [specs/integrations.md](specs/integrations.md)             |
 | Deployment & Operations          | [specs/deployment.md](specs/deployment.md)                 |
 | Frontend App                     | [specs/frontend.md](specs/frontend.md)                                 |
-| **Frontend Engineering Handbook** | [project-guides/Frontend-Engineering-Handbook-v2.0.md](../project-guides/Frontend-Engineering-Handbook-v2.0.md) — 36-chapter screen specs (Ch 22–26 Sprint 4, Ch 27–34 Sprint 6) |
+| **Frontend Design System** | [docs/frontend_design.md](docs/frontend_design.md) — color tokens, typography, components, animation, agent colors, screen map (SOT for all UI screens) |
 | **Agent Interface Contracts**    | [specs/agents/](specs/agents/) — one file per agent        |
 
 ### Development Workflow Prompts
@@ -212,7 +212,6 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 ├── project-guides/         ← ALL GUIDANCE DOCUMENTS
 │   ├── ONBOARDING.md       ← new joiner start here (reading order + Day 1 setup)
 │   ├── PROJECT_TREE.md     ← every folder and file explained
-│   ├── Frontend-Engineering-Handbook-v2.0.md ← 36-chapter UI/UX + screen specs (read before building any frontend page)
 │   └── Git_Branching_Strategy_and_Team_Workflow_Guide.md ← git workflow, branching, PR process
 ├── Makefile                ← make lint / test / format / setup / sync-check
 ├── docker-compose.yml      ← local dev: PostgreSQL (local mirror) + Redis
@@ -367,26 +366,7 @@ When implementing or modifying this codebase, agents MUST:
 
 1. **Read specs before coding** — check `specs/` for the relevant technical SoT before writing any new module.
 2. **Read rules before modifying infrastructure** — check `rules/` for the enforcement policy that applies.
-3. **Read the Frontend Engineering Handbook before building any UI page** — [project-guides/Frontend-Engineering-Handbook-v2.0.md](../project-guides/Frontend-Engineering-Handbook-v2.0.md) is the authoritative screen spec. Map your target page to the correct chapter before writing any component:
-
-   | Page / Route | Handbook Chapter |
-   | ------------ | ---------------- |
-   | `/retrieve` | Chapter 22 — Retrieval Explorer |
-   | `/evaluation` | Chapter 23 — Evaluation Dashboard |
-   | `/deploy` | Chapter 24 — Deployment Center |
-   | `/audit` | Chapter 25 — Audit Logs |
-   | `/settings/*` | Chapter 26 — Settings & Administration Center |
-   | `/observe` | Chapter 27 — Observer Dashboard |
-   | `/diagnose` | Chapter 28 — Diagnoser Workspace |
-   | `/improve` | Chapter 29 — Improver Workspace |
-   | `/experiments` | Chapter 30 — Experiments |
-   | `/documents` | Chapter 31 — Documents Management |
-   | `/knowledge` | Chapter 32 — Knowledge Base |
-   | `/health` | Chapter 33 — System Health Dashboard |
-   | `/pipelines/[id]/history` | Chapter 34 — Pipeline Version History |
-   | Dashboard, Auth, Configurator | Chapters 19–21 |
-   | Component Library | Chapters 15–18 |
-   | Design Tokens, Color, Typography | Chapters 10–14 |
+3. **Read the Frontend Design System before building any UI page** — [docs/frontend_design.md](docs/frontend_design.md) is the authoritative design SOT. Read it for tokens, components, animation rules, agent colors, and the screen reference map before writing any component. Screen-specific specs are added per screen as the lead provides them.
 4. **Deploy Eligibility Gate (CRITICAL)** — any change affecting retrieval or evaluation quality must achieve a **Unified Score >= 0.85** before it is deployment-eligible.
 5. **Stateless Agent Execution** — every node in the 9-agent LangGraph loop must be a stateless `async def` function. All state lives in `GraphState` only.
    - Authoritative schema: `autorag-server/app/core/state.py` → `from app.core.state import GraphState`
