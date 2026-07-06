@@ -86,8 +86,50 @@ main .border-gray-200             { border-color: #1E293B !important; }
 main .border-gray-100             { border-color: #1A2340 !important; }
 main .divide-gray-200 > * + *    { border-color: #1E293B !important; }
 main .ring-gray-200               { --tw-ring-color: #1E293B !important; }
-/* Hardcoded dark hex overrides (retrieval components) */
+/* Hardcoded hex overrides — inline style light backgrounds across all pages */
 main [style*="#0F172A"]           { background-color: #0F1629 !important; }
+main [style*="background: #F5F7FB"]   { background: #0F1629 !important; }
+main [style*="background: #EEF3F9"]   { background: #0A1424 !important; }
+main [style*="background: #F8FAFC"]   { background: #0A1424 !important; }
+main [style*="background: #FFFFFF"]   { background: #0F1629 !important; }
+main [style*="background: white"]     { background: #0F1629 !important; }
+main [style*="backgroundColor: '#F5F7FB'"] { background-color: #0F1629 !important; }
+main [style*="backgroundColor: '#EEF3F9'"] { background-color: #0A1424 !important; }
+main [style*="backgroundColor: '#FFFFFF'"] { background-color: #0F1629 !important; }
+/* Remaining light-text overrides */
+main [style*="color: '#111827'"]      { color: #F1F5F9 !important; }
+main [style*="color: '#374151'"]      { color: #CBD5E1 !important; }
+main [style*="color: '#1F2937'"]      { color: #E2E8F0 !important; }
+/* Additional bg-gray Tailwind classes */
+main .bg-gray-50                      { background-color: #0A1424 !important; }
+main .bg-gray-100                     { background-color: #111827 !important; }
+main .bg-slate-50                     { background-color: #0A1424 !important; }
+main .bg-slate-100                    { background-color: #0F1629 !important; }
+/* Text overrides for remaining Tailwind classes */
+main .text-gray-900                   { color: #F1F5F9 !important; }
+main .text-gray-800                   { color: #E2E8F0 !important; }
+main .text-gray-700                   { color: #CBD5E1 !important; }
+main .text-gray-600                   { color: #94A3B8 !important; }
+main .text-slate-700                  { color: #CBD5E1 !important; }
+main .text-slate-800                  { color: #E2E8F0 !important; }
+main .text-slate-900                  { color: #F1F5F9 !important; }
+/* Border overrides */
+main .border-gray-100                 { border-color: #1A2340 !important; }
+main .border-gray-300                 { border-color: #1E293B !important; }
+main .border-slate-200                { border-color: #1E293B !important; }
+main .border-slate-300                { border-color: #1E293B !important; }
+/* Input + form overrides */
+main input, main textarea, main select {
+  background-color: #0A1424 !important;
+  color: #E2E8F0 !important;
+  border-color: #1E3A5F !important;
+}
+main input::placeholder, main textarea::placeholder { color: #475569 !important; }
+/* Table overrides */
+main table                            { background: transparent !important; }
+main thead tr, main th                { background-color: #0A1224 !important; color: #94A3B8 !important; }
+main tbody tr:hover                   { background-color: rgba(37,99,235,0.05) !important; }
+main tr, main td, main th             { border-color: rgba(255,255,255,0.05) !important; }
 
 /* Dot-grid background — faint engineering grid */
 .bg-dot-grid {

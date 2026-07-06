@@ -132,11 +132,20 @@ export function Sidebar({ onNavigate }: SidebarProps) {
       <nav style={{ flex: 1, padding: "8px 10px 8px", overflowY: "auto" }}>
         {NAV_GROUPS.map((group, gi) => (
           <div key={group.label} style={{ marginBottom: 2 }}>
+            {/* Section divider line (not before first group) */}
+            {gi > 0 && (
+              <div style={{
+                height: 1, margin: "6px 8px 0",
+                background: "linear-gradient(90deg, rgba(99,120,255,0.18), rgba(99,120,255,0.06) 60%, transparent)",
+                borderRadius: 1,
+              }} />
+            )}
             {/* Section label */}
             <div style={{
-              fontSize: 9, fontWeight: 700, color: "#3B4568",
-              textTransform: "uppercase", letterSpacing: "0.12em",
-              padding: gi === 0 ? "4px 8px 4px" : "8px 8px 4px",
+              fontSize: 10.5, fontWeight: 700,
+              color: "#C4853A",
+              textTransform: "uppercase", letterSpacing: "0.09em",
+              padding: gi === 0 ? "4px 8px 5px" : "8px 8px 5px",
             }}>
               {group.label}
             </div>
