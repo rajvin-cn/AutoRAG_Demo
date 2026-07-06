@@ -21,14 +21,6 @@ const NAV = [
   { href: "/settings",     icon: Settings,        label: "Settings"      },
 ];
 
-/* Unified Score sub-metric mini-bars */
-const SCORE_BARS = [
-  { label: "Retrieval",    value: 0.91, color: "#10B981" },
-  { label: "Faithfulness", value: 0.88, color: "#7C3AED" },
-  { label: "Latency",      value: 0.85, color: "#06B6D4" },
-  { label: "Cost",         value: 0.95, color: "#F59E0B" },
-];
-
 function isActive(pathname: string, href: string) {
   return pathname === href || (href !== "/dashboard" && pathname.startsWith(href));
 }
@@ -84,41 +76,6 @@ export function Sidebar({ onNavigate }: SidebarProps) {
           </div>
         </div>
       </Link>
-
-      {/* ── Unified Score — compact, with mini bars ─────────── */}
-      <div style={{ padding: "14px 16px", borderBottom: "1px solid rgba(255,255,255,0.05)", flexShrink: 0 }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-          <div>
-            <div style={{ fontSize: 10, fontWeight: 600, color: "#3B4568", textTransform: "uppercase", letterSpacing: "0.08em" }}>
-              Unified Score
-            </div>
-            <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 2 }}>
-              <span style={{ fontSize: 26, fontWeight: 700, color: "#10B981", fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>0.91</span>
-              <span style={{ fontSize: 11, color: "#4ADE80", fontWeight: 600 }}>↑ +0.04</span>
-            </div>
-          </div>
-          <div style={{ textAlign: "right" }}>
-            <div style={{ fontSize: 10, fontWeight: 700, color: "#4ADE80", background: "rgba(16,185,129,0.12)", border: "1px solid rgba(16,185,129,0.20)", borderRadius: 6, padding: "3px 7px" }}>
-              ✓ Deploy Eligible
-            </div>
-          </div>
-        </div>
-
-        {/* Mini metric bars */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-          {SCORE_BARS.map(({ label, value, color }) => (
-            <div key={label} style={{ display: "flex", alignItems: "center", gap: 7 }}>
-              <div style={{ fontSize: 10, color: "#4B5680", width: 64, flexShrink: 0 }}>{label}</div>
-              <div style={{ flex: 1, height: 4, borderRadius: 2, background: "rgba(255,255,255,0.06)" }}>
-                <div style={{ width: `${value * 100}%`, height: "100%", borderRadius: 2, background: color }} />
-              </div>
-              <div style={{ fontSize: 10, color: "#7C89B3", fontVariantNumeric: "tabular-nums", width: 28, textAlign: "right" }}>
-                {(value * 100).toFixed(0)}%
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
 
       {/* ── Navigation ──────────────────────────────────────── */}
       <nav style={{ flex: 1, padding: "12px 10px 8px", overflowY: "auto" }}>
