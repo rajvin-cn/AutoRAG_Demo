@@ -44,17 +44,18 @@ export function AppShell({ title, children }: AppShellProps) {
           background: "#EEF3F9",
           overflowX: "hidden",
           colorScheme: "light",
-          minHeight: "calc(100vh - 72px)",
+          minHeight: "calc(100vh - 60px)",
         }}
       >
+        {/* 1600px max-width, 40px side padding, 24px gap — per UX audit §19 */}
         <div
           style={{
-            maxWidth: "1440px",
+            maxWidth: "1600px",
             margin: "0 auto",
-            padding: "48px 32px 64px",
+            padding: "40px 40px 64px",
             display: "flex",
             flexDirection: "column",
-            gap: "40px",
+            gap: "24px",
           }}
         >
           {children}

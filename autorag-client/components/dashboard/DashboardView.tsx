@@ -302,6 +302,56 @@ export function DashboardView() {
         </div>
       </section>
 
+      {/* ══════════ 9-AGENT HEALTH GRID ══════════ */}
+      <section>
+        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 16 }}>
+          <h2 style={headStyle}>Agent Health</h2>
+          <Link href="/observe" style={{ fontSize: 13, fontWeight: 600, color: "#2563EB", textDecoration: "none" }}>Full observability →</Link>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(9, 1fr)", gap: 12 }}>
+          {[
+            { n: 1, name: "Ingestion",    color: "#06B6D4", status: "idle",    latency: "—"    },
+            { n: 2, name: "Rewriter",     color: "#7C3AED", status: "idle",    latency: "—"    },
+            { n: 3, name: "Builder",      color: "#2563EB", status: "idle",    latency: "—"    },
+            { n: 4, name: "Compressor",   color: "#3B82F6", status: "idle",    latency: "—"    },
+            { n: 5, name: "Evaluator",    color: "#10B981", status: "running", latency: "1.2s" },
+            { n: 6, name: "Observer",     color: "#38BDF8", status: "idle",    latency: "—"    },
+            { n: 7, name: "Diagnoser",    color: "#F59E0B", status: "idle",    latency: "—"    },
+            { n: 8, name: "Improver",     color: "#8B5CF6", status: "idle",    latency: "—"    },
+            { n: 9, name: "Deployer",     color: "#10B981", status: "idle",    latency: "—"    },
+          ].map(({ n, name, color, status, latency }) => (
+            <div key={n} style={{
+              background: "rgba(255,255,255,0.88)",
+              border: `1px solid ${status === "running" ? color + "44" : "rgba(17,24,39,0.06)"}`,
+              borderRadius: 14,
+              padding: "14px 10px",
+              display: "flex", flexDirection: "column", alignItems: "center", gap: 6,
+              boxShadow: status === "running" ? `0 0 16px ${color}22` : "0 1px 3px rgba(17,24,39,0.04)",
+              transition: "box-shadow 250ms",
+            }}>
+              <div style={{
+                width: 32, height: 32, borderRadius: 8, flexShrink: 0,
+                background: `${color}18`, border: `1px solid ${color}30`,
+                display: "flex", alignItems: "center", justifyContent: "center",
+                fontSize: 12, fontWeight: 700, color,
+              }}>{n}</div>
+              <div style={{ fontSize: 11, fontWeight: 600, color: "#374151", textAlign: "center", lineHeight: 1.2 }}>{name}</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                <span style={{
+                  width: 6, height: 6, borderRadius: "50%", flexShrink: 0,
+                  background: status === "running" ? "#F59E0B" : "#10B981",
+                  boxShadow: status === "running" ? "0 0 6px rgba(245,158,11,0.7)" : "none",
+                }} />
+                <span style={{ fontSize: 10, color: "#94A3B8", textTransform: "capitalize" }}>{status}</span>
+              </div>
+              {latency !== "—" && (
+                <div style={{ fontSize: 10, color: "#F59E0B", fontVariantNumeric: "tabular-nums", fontWeight: 600 }}>{latency}</div>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* ══════════ PIPELINE TIMELINE + ALERTS ══════════ */}
       <section style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 24, alignItems: "start" }}>
         {/* Pipeline Timeline */}
@@ -488,13 +538,53 @@ export function DashboardView() {
       <section>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 16 }}>
           <h2 style={headStyle}>All Pipelines</h2>
-          <Link href="/configurator" style={{ fontSize: 13, fontWeight: 600, color: "#2563EB", textDecoration: "none" }}>
+          <Link href="/configurator" style={{
+            fontSize: 13, fontWeight: 600, color: "#fff", textDecoration: "none",
+            padding: "8px 16px", borderRadius: 8,
+            background: "linear-gradient(135deg,#2563EB,#7C3AED)",
+            boxShadow: "0 4px 12px -4px rgba(37,99,235,0.5)",
+          }}>
             + New Pipeline
           </Link>
         </div>
-        <div className="ds-card" style={{ padding: 0, overflow: "hidden" }}>
-          <PipelineTable pipelines={pipelines} isLoading={isLoading} error={error} onRetry={refetch} />
-        </div>
+
+        {/* Empty state when no pipelines or error */}
+        {!isLoading && (error || pipelines.length === 0) ? (
+          <div className="ds-card" style={{ textAlign: "center", padding: "60px 24px" }}>
+            <div style={{ fontSize: 40, marginBottom: 16 }}>🗂</div>
+            <div style={{ fontSize: 18, fontWeight: 700, color: "#111827", marginBottom: 8 }}>
+              {error ? "Could not load pipelines" : "No Pipelines Yet"}
+            </div>
+            <div style={{ fontSize: 14, color: "#94A3B8", maxWidth: 380, margin: "0 auto 24px", lineHeight: 1.6 }}>
+              {error
+                ? "There was a problem connecting to the API. Check your server and try again."
+                : "Build your first enterprise RAG pipeline. Upload documents, configure retrieval, and deploy in minutes."}
+            </div>
+            <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
+              {error ? (
+                <button
+                  onClick={refetch}
+                  style={{ fontSize: 13, fontWeight: 600, padding: "9px 20px", borderRadius: 8, cursor: "pointer", border: "1px solid rgba(17,24,39,0.12)", background: "#fff", color: "#374151" }}
+                >
+                  Retry
+                </button>
+              ) : (
+                <>
+                  <Link href="/configurator" style={{ fontSize: 13, fontWeight: 600, padding: "9px 20px", borderRadius: 8, textDecoration: "none", background: "linear-gradient(135deg,#2563EB,#7C3AED)", color: "#fff" }}>
+                    Create Pipeline
+                  </Link>
+                  <Link href="/documents" style={{ fontSize: 13, fontWeight: 600, padding: "9px 20px", borderRadius: 8, textDecoration: "none", border: "1px solid rgba(17,24,39,0.12)", color: "#374151", background: "#fff" }}>
+                    Import Documents
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="ds-card" style={{ padding: 0, overflow: "hidden" }}>
+            <PipelineTable pipelines={pipelines} isLoading={isLoading} error={error} onRetry={refetch} />
+          </div>
+        )}
       </section>
     </>
   );

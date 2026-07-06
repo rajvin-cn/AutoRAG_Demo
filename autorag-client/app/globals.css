@@ -74,7 +74,7 @@ body {
 .ds-shell {
   display: grid;
   grid-template-columns: 280px 1fr;
-  grid-template-rows: 72px 1fr;
+  grid-template-rows: 60px 1fr;
   min-height: 100vh;
 }
 .ds-sidebar-col { grid-row: 1 / span 2; overflow: hidden; }

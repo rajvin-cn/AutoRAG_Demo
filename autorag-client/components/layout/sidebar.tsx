@@ -4,64 +4,30 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, Settings2, FlaskConical, Rocket, BookOpen,
-  Activity, Beaker, GitBranch, Heart, ScrollText, Settings,
-  Zap, ChevronRight, Cpu, BarChart3,
+  Activity, GitBranch, ScrollText, Settings, Search, Cpu,
 } from "lucide-react";
 
-/* Beaker used for Experiments, FlaskConical for Evaluation — both kept */
-
-/* ── Nav definition — ALL 16 screens in workflow order ── */
+/* ── Nav — flat, in workflow order (per UX audit §18) ─── */
 const NAV = [
-  {
-    label: "Overview",
-    items: [
-      { href: "/dashboard",    icon: LayoutDashboard, label: "Dashboard",    desc: "AI Command Center"    },
-    ],
-  },
-  {
-    label: "Setup",
-    items: [
-      { href: "/configurator", icon: Settings2,  label: "Configurator",  desc: "6-Step RAG Wizard"      },
-      { href: "/documents",    icon: BookOpen,   label: "Documents",     desc: "Upload Knowledge Sources" },
-      { href: "/knowledge",    icon: GitBranch,  label: "Knowledge Base",desc: "Vector Index + Chunks"   },
-    ],
-  },
-  {
-    label: "9-Agent Pipeline",
-    items: [
-      { href: "/retrieve",     icon: Zap,         label: "Retrieve",     desc: "Query + 4-Stage Retrieval" },
-      { href: "/evaluation",   icon: FlaskConical,label: "Evaluation",   desc: "RAGAS + Unified Score"     },
-      { href: "/observe",      icon: Activity,    label: "Observe",      desc: "Latency, Cost, Quality"    },
-      { href: "/diagnose",     icon: Cpu,         label: "Diagnose",     desc: "Root Cause Analysis"       },
-      { href: "/improve",      icon: Beaker,      label: "Improve",      desc: "Hyperparameter Variants"   },
-      { href: "/deploy",       icon: Rocket,      label: "Deploy",       desc: "Blue/Green ECS Fargate"    },
-    ],
-  },
-  {
-    label: "Analysis",
-    items: [
-      { href: "/pipelines",    icon: BarChart3,   label: "Pipelines",   desc: "All RAG Pipelines"     },
-      { href: "/experiments",  icon: Beaker,      label: "Experiments", desc: "MLflow Run History"     },
-    ],
-  },
-  {
-    label: "System",
-    items: [
-      { href: "/health",    icon: Heart,      label: "System Health", desc: "ECS, Redis, Supabase" },
-      { href: "/audit",     icon: ScrollText, label: "Audit Log",     desc: "Event Trace Log"      },
-      { href: "/settings",  icon: Settings,   label: "Settings",      desc: "Profile + API Keys"   },
-    ],
-  },
+  { href: "/dashboard",    icon: LayoutDashboard, label: "Dashboard"     },
+  { href: "/pipelines",    icon: GitBranch,       label: "Pipelines"     },
+  { href: "/configurator", icon: Settings2,       label: "Configurator"  },
+  { href: "/knowledge",    icon: BookOpen,        label: "Knowledge"     },
+  { href: "/retrieve",     icon: Search,          label: "Retrieval"     },
+  { href: "/evaluation",   icon: FlaskConical,    label: "Evaluation"    },
+  { href: "/deploy",       icon: Rocket,          label: "Deployments"   },
+  { href: "/observe",      icon: Activity,        label: "Observability" },
+  { href: "/audit",        icon: ScrollText,      label: "Audit Log"     },
+  { href: "/settings",     icon: Settings,        label: "Settings"      },
 ];
 
-const AGENT_CHIPS = [
-  { label: "Ingestion",  color: "#06B6D4", status: "idle"    },
-  { label: "Evaluator",  color: "#10B981", status: "running" },
-  { label: "Observer",   color: "#38BDF8", status: "idle"    },
-  { label: "Deployer",   color: "#10B981", status: "idle"    },
+/* Unified Score sub-metric mini-bars */
+const SCORE_BARS = [
+  { label: "Retrieval",    value: 0.91, color: "#10B981" },
+  { label: "Faithfulness", value: 0.88, color: "#7C3AED" },
+  { label: "Latency",      value: 0.85, color: "#06B6D4" },
+  { label: "Cost",         value: 0.95, color: "#F59E0B" },
 ];
-
-const STATUS_COLOR: Record<string, string> = { running: "#F59E0B", idle: "#10B981", error: "#EF4444" };
 
 function isActive(pathname: string, href: string) {
   return pathname === href || (href !== "/dashboard" && pathname.startsWith(href));
@@ -69,7 +35,7 @@ function isActive(pathname: string, href: string) {
 
 interface SidebarProps { mobileOpen?: boolean; onNavigate?: () => void; }
 
-export function Sidebar({ mobileOpen = false, onNavigate }: SidebarProps) {
+export function Sidebar({ onNavigate }: SidebarProps) {
   const pathname = usePathname();
 
   return (
@@ -78,7 +44,7 @@ export function Sidebar({ mobileOpen = false, onNavigate }: SidebarProps) {
       style={{
         height: "100vh",
         width: "280px",
-        background: "linear-gradient(180deg, #0A1226 0%, #050816 60%, #030410 100%)",
+        background: "linear-gradient(180deg, #0A1226 0%, #050816 80%)",
         color: "#E7ECFA",
         display: "flex",
         flexDirection: "column",
@@ -89,127 +55,150 @@ export function Sidebar({ mobileOpen = false, onNavigate }: SidebarProps) {
         scrollbarWidth: "none",
       }}
     >
-      {/* ── Brand ─────────────────────────────────────────── */}
-      <div style={{ padding: "20px 20px 16px", borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
-        <Link href="/dashboard" onClick={onNavigate} style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{
-            width: 38, height: 38, borderRadius: 10, flexShrink: 0,
-            background: "linear-gradient(135deg, #2563EB 0%, #7C3AED 100%)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            boxShadow: "0 0 20px rgba(37,99,235,0.50), 0 0 60px rgba(124,58,237,0.20)",
-          }}>
-            <Cpu style={{ width: 18, height: 18, color: "#fff" }} />
+      {/* ── Brand — compact 80px block ──────────────────────── */}
+      <Link
+        href="/dashboard"
+        onClick={onNavigate}
+        style={{
+          display: "flex", alignItems: "center", gap: 10,
+          padding: "22px 20px 18px",
+          borderBottom: "1px solid rgba(255,255,255,0.05)",
+          textDecoration: "none", flexShrink: 0,
+        }}
+      >
+        <div style={{
+          width: 34, height: 34, borderRadius: 8, flexShrink: 0,
+          background: "linear-gradient(135deg, #2563EB 0%, #7C3AED 100%)",
+          display: "flex", alignItems: "center", justifyContent: "center",
+          boxShadow: "0 0 16px rgba(37,99,235,0.45)",
+        }}>
+          <Cpu style={{ width: 16, height: 16, color: "#fff" }} />
+        </div>
+        <div>
+          <div style={{ fontWeight: 700, fontSize: 14, lineHeight: 1.2 }}>
+            <span style={{ color: "#F97316" }}>AutoRAG</span>
+            <span style={{ color: "#E7ECFA" }}> Architect</span>
           </div>
-          <div>
-            <div style={{ fontFamily: "var(--font-space-grotesk, sans-serif)", fontWeight: 700, fontSize: 15, color: "#E7ECFA", lineHeight: 1.2 }}>
-              <span style={{ color: "#F97316" }}>AutoRAG</span> Architect
-            </div>
-            <div style={{ fontSize: 10, color: "#4B5680", letterSpacing: "0.10em", textTransform: "uppercase", marginTop: 1 }}>
-              AI Command Center v3.0
-            </div>
+          <div style={{ fontSize: 10, color: "#3B4568", letterSpacing: "0.08em", marginTop: 1 }}>
+            v3.0 · AI Command Center
           </div>
-        </Link>
+        </div>
+      </Link>
 
-        {/* Platform status pill */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 12, padding: "6px 10px", borderRadius: 8, background: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.15)" }}>
-          <span className="status-dot-pulse" style={{ background: "#10B981", width: 6, height: 6 }} />
-          <span style={{ fontSize: 11, fontWeight: 600, color: "#4ADE80" }}>Platform Operational</span>
-          <span style={{ marginLeft: "auto", fontSize: 10, color: "#4B5680" }}>99.9% uptime</span>
+      {/* ── Unified Score — compact, with mini bars ─────────── */}
+      <div style={{ padding: "14px 16px", borderBottom: "1px solid rgba(255,255,255,0.05)", flexShrink: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+          <div>
+            <div style={{ fontSize: 10, fontWeight: 600, color: "#3B4568", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+              Unified Score
+            </div>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 2 }}>
+              <span style={{ fontSize: 26, fontWeight: 700, color: "#10B981", fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>0.91</span>
+              <span style={{ fontSize: 11, color: "#4ADE80", fontWeight: 600 }}>↑ +0.04</span>
+            </div>
+          </div>
+          <div style={{ textAlign: "right" }}>
+            <div style={{ fontSize: 10, fontWeight: 700, color: "#4ADE80", background: "rgba(16,185,129,0.12)", border: "1px solid rgba(16,185,129,0.20)", borderRadius: 6, padding: "3px 7px" }}>
+              ✓ Deploy Eligible
+            </div>
+          </div>
+        </div>
+
+        {/* Mini metric bars */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+          {SCORE_BARS.map(({ label, value, color }) => (
+            <div key={label} style={{ display: "flex", alignItems: "center", gap: 7 }}>
+              <div style={{ fontSize: 10, color: "#4B5680", width: 64, flexShrink: 0 }}>{label}</div>
+              <div style={{ flex: 1, height: 4, borderRadius: 2, background: "rgba(255,255,255,0.06)" }}>
+                <div style={{ width: `${value * 100}%`, height: "100%", borderRadius: 2, background: color }} />
+              </div>
+              <div style={{ fontSize: 10, color: "#7C89B3", fontVariantNumeric: "tabular-nums", width: 28, textAlign: "right" }}>
+                {(value * 100).toFixed(0)}%
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* ── Unified Score tile ─────────────────────────────── */}
-      <div style={{ margin: "12px 12px 0", padding: "12px 14px", borderRadius: 10, background: "rgba(37,99,235,0.08)", border: "1px solid rgba(37,99,235,0.16)" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div>
-            <div style={{ fontSize: 10, fontWeight: 600, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.08em" }}>Last Unified Score</div>
-            <div style={{ fontSize: 26, fontWeight: 700, color: "#10B981", fontFamily: "var(--font-jetbrains-mono, monospace)", fontVariantNumeric: "tabular-nums", lineHeight: 1.1, marginTop: 2 }}>0.91</div>
-            <div style={{ fontSize: 11, color: "#4ADE80", marginTop: 2 }}>+0.04 vs prev run  ✓ Deploy Eligible</div>
-          </div>
-          <BarChart3 style={{ width: 32, height: 32, color: "#2563EB", opacity: 0.6, flexShrink: 0 }} />
+      {/* ── Navigation ──────────────────────────────────────── */}
+      <nav style={{ flex: 1, padding: "12px 10px 8px", overflowY: "auto" }}>
+        <div style={{ fontSize: 10, fontWeight: 700, color: "#2E3A5C", textTransform: "uppercase", letterSpacing: "0.10em", padding: "0 8px", marginBottom: 6 }}>
+          Mission Control
         </div>
-      </div>
 
-      {/* ── Agent status row ───────────────────────────────── */}
-      <div style={{ margin: "10px 12px 0", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
-        {AGENT_CHIPS.map(({ label, color, status }) => (
-          <div key={label} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 8px", borderRadius: 7, background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.04)" }}>
-            <span style={{ width: 6, height: 6, borderRadius: "50%", background: STATUS_COLOR[status], flexShrink: 0, boxShadow: `0 0 6px ${STATUS_COLOR[status]}80` }} />
-            <span style={{ fontSize: 11, color: "#7C89B3", fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* ── Navigation ─────────────────────────────────────── */}
-      <nav style={{ flex: 1, padding: "16px 8px 8px", overflowY: "auto" }}>
-        {NAV.map((section) => (
-          <div key={section.label} style={{ marginBottom: 20 }}>
-            <div style={{ fontSize: 10, letterSpacing: "0.10em", textTransform: "uppercase", color: "#3B4568", padding: "0 10px", marginBottom: 4, fontWeight: 700 }}>
-              {section.label}
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
-              {section.items.map((item) => {
-                const active = isActive(pathname, item.href);
-                const Icon   = item.icon;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={onNavigate}
-                    aria-current={active ? "page" : undefined}
-                    style={{
-                      display: "flex", alignItems: "center", gap: 10,
-                      padding: "9px 10px", borderRadius: 8, textDecoration: "none",
-                      position: "relative", overflow: "hidden",
-                      background: active ? "linear-gradient(90deg, rgba(37,99,235,0.20), rgba(124,58,237,0.10))" : "transparent",
-                      border: active ? "1px solid rgba(37,99,235,0.20)" : "1px solid transparent",
-                      transition: "background 150ms ease, border-color 150ms ease",
-                    }}
-                    onMouseEnter={(e) => {
-                      if (!active) {
-                        (e.currentTarget as HTMLAnchorElement).style.background = "rgba(255,255,255,0.04)";
-                        (e.currentTarget as HTMLAnchorElement).style.borderColor = "rgba(255,255,255,0.06)";
-                      }
-                    }}
-                    onMouseLeave={(e) => {
-                      if (!active) {
-                        (e.currentTarget as HTMLAnchorElement).style.background = "transparent";
-                        (e.currentTarget as HTMLAnchorElement).style.borderColor = "transparent";
-                      }
-                    }}
-                  >
-                    {/* Active left bar */}
-                    {active && (
-                      <span style={{ position: "absolute", left: 0, top: 6, bottom: 6, width: 3, borderRadius: 4, background: "linear-gradient(180deg, #2563EB, #7C3AED)" }} />
-                    )}
-                    <div style={{
-                      width: 30, height: 30, borderRadius: 7, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-                      background: active ? "rgba(37,99,235,0.20)" : "rgba(255,255,255,0.03)",
-                      border: `1px solid ${active ? "rgba(37,99,235,0.30)" : "rgba(255,255,255,0.04)"}`,
-                    }}>
-                      <Icon style={{ width: 15, height: 15, color: active ? "#60A5FA" : "#4B5680" }} />
-                    </div>
-                    <div style={{ overflow: "hidden" }}>
-                      <div style={{ fontSize: 13, fontWeight: active ? 600 : 500, color: active ? "#E7ECFA" : "#7C89B3", lineHeight: 1.2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {item.label}
-                      </div>
-                      <div style={{ fontSize: 10, color: "#3B4568", marginTop: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {item.desc}
-                      </div>
-                    </div>
-                    {active && <ChevronRight style={{ width: 12, height: 12, color: "#2563EB", marginLeft: "auto", flexShrink: 0 }} />}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        ))}
+        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          {NAV.map(({ href, icon: Icon, label }) => {
+            const active = isActive(pathname, href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                style={{
+                  display: "flex", alignItems: "center", gap: 10,
+                  padding: "9px 10px", borderRadius: 8, textDecoration: "none",
+                  position: "relative",
+                  background: active
+                    ? "linear-gradient(90deg, rgba(37,99,235,0.18), rgba(124,58,237,0.08))"
+                    : "transparent",
+                  border: active ? "1px solid rgba(37,99,235,0.18)" : "1px solid transparent",
+                  transition: "background 140ms ease, border-color 140ms ease",
+                }}
+                onMouseEnter={(e) => {
+                  if (!active) (e.currentTarget as HTMLAnchorElement).style.background = "rgba(255,255,255,0.04)";
+                }}
+                onMouseLeave={(e) => {
+                  if (!active) (e.currentTarget as HTMLAnchorElement).style.background = "transparent";
+                }}
+              >
+                {active && (
+                  <span style={{
+                    position: "absolute", left: 0, top: 7, bottom: 7, width: 3,
+                    borderRadius: 4, background: "linear-gradient(180deg,#2563EB,#7C3AED)",
+                  }} />
+                )}
+                <div style={{
+                  width: 30, height: 30, borderRadius: 7, flexShrink: 0,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  background: active ? "rgba(37,99,235,0.18)" : "rgba(255,255,255,0.03)",
+                  border: `1px solid ${active ? "rgba(37,99,235,0.28)" : "rgba(255,255,255,0.04)"}`,
+                }}>
+                  <Icon style={{ width: 15, height: 15, color: active ? "#60A5FA" : "#4B5680" }} />
+                </div>
+                <span style={{
+                  fontSize: 13, fontWeight: active ? 600 : 500,
+                  color: active ? "#E7ECFA" : "#7C89B3",
+                }}>
+                  {label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
       </nav>
 
-      {/* ── Footer ─────────────────────────────────────────── */}
-      <div style={{ padding: "10px 12px 14px", borderTop: "1px solid rgba(255,255,255,0.04)" }}>
-        <div style={{ fontSize: 10, color: "#2A3458", textAlign: "center", letterSpacing: "0.06em" }}>
-          AutoRAG Architect v3.0 · LangGraph 9-Agent Loop
+      {/* ── Platform Status + User ───────────────────────────── */}
+      <div style={{ padding: "12px 16px 16px", borderTop: "1px solid rgba(255,255,255,0.05)", flexShrink: 0 }}>
+        {/* Status */}
+        <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 12 }}>
+          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#10B981", flexShrink: 0, boxShadow: "0 0 6px rgba(16,185,129,0.8)" }} />
+          <span style={{ fontSize: 11, color: "#4ADE80", fontWeight: 600 }}>All Systems Operational</span>
+          <span style={{ marginLeft: "auto", fontSize: 10, color: "#2E3A5C" }}>99.9%</span>
+        </div>
+
+        {/* User pill */}
+        <div style={{ display: "flex", alignItems: "center", gap: 9, padding: "8px 10px", borderRadius: 8, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.05)" }}>
+          <div style={{
+            width: 28, height: 28, borderRadius: "50%", flexShrink: 0,
+            background: "linear-gradient(135deg,#334073,#1B2246)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            fontSize: 10, fontWeight: 700, color: "#C7D2FE",
+          }}>MK</div>
+          <div style={{ overflow: "hidden" }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: "#C7D2FE", lineHeight: 1.2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Mahesh Kumar</div>
+            <div style={{ fontSize: 10, color: "#3B4568", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Platform Admin</div>
+          </div>
         </div>
       </div>
     </aside>
