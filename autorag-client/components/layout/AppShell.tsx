@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Header } from "@/components/layout/Header";
+import { DashboardTopbar } from "@/components/layout/DashboardTopbar";
 import { Sidebar } from "@/components/layout/sidebar";
 
 interface AppShellProps {
@@ -11,15 +11,19 @@ interface AppShellProps {
 }
 
 /**
- * Page shell (SOT §4): fixed 260px Sidebar + Header + centered 1600px content.
- * Owns mobile-drawer state so individual pages can stay server components.
+ * Dashboard shell: CSS Grid 280px sidebar | 72px topbar + workspace.
+ * Sidebar spans both grid rows. Workspace background is the light #EEF3F9.
+ * Matches autorag-dashboard.html .shell spec exactly.
  */
 export function AppShell({ title, children }: AppShellProps) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-bg-main">
-      <Sidebar mobileOpen={mobileNavOpen} onNavigate={() => setMobileNavOpen(false)} />
+    <div className="ds-shell">
+      {/* Sidebar — spans rows 1 & 2 */}
+      <div className="ds-sidebar-col">
+        <Sidebar mobileOpen={mobileNavOpen} onNavigate={() => setMobileNavOpen(false)} />
+      </div>
 
       {/* Mobile scrim */}
       {mobileNavOpen && (
@@ -31,12 +35,31 @@ export function AppShell({ title, children }: AppShellProps) {
         />
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Header title={title} onMenuClick={() => setMobileNavOpen(true)} />
-        <main className="flex-1 overflow-x-hidden bg-dot-grid">
-          <div className="mx-auto max-w-content px-4 py-6 sm:px-6 sm:py-8">{children}</div>
-        </main>
-      </div>
+      {/* Topbar — row 1, col 2 */}
+      <DashboardTopbar title={title} onMenuClick={() => setMobileNavOpen(true)} />
+
+      {/* Workspace — row 2, col 2 — light workspace, dual-surface design */}
+      <main
+        style={{
+          background: "#EEF3F9",
+          overflowX: "hidden",
+          colorScheme: "light",
+          minHeight: "calc(100vh - 72px)",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "1440px",
+            margin: "0 auto",
+            padding: "48px 32px 64px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "40px",
+          }}
+        >
+          {children}
+        </div>
+      </main>
     </div>
   );
 }

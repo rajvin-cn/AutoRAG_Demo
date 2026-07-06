@@ -9,10 +9,12 @@
 import { Suspense } from "react";
 import { Files } from "lucide-react";
 import DocumentsPageClient from "@/components/documents/DocumentsPageClient";
+import { AppShell } from "@/components/layout/AppShell";
 
 export default function DocumentsPage() {
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <AppShell title="Documents">
+    <div className="flex flex-col gap-6">
       {/* Page Header */}
       <div className="flex items-center gap-3">
         <Files className="h-8 w-8 text-orange-500" />
@@ -29,6 +31,7 @@ export default function DocumentsPage() {
         <DocumentsPageClient />
       </Suspense>
     </div>
+    </AppShell>
   );
 }
 

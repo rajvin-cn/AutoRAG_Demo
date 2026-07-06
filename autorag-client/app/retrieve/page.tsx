@@ -44,10 +44,10 @@ export default function RetrievePage() {
       <div className="p-4 md:p-6">
         {/* Header */}
         <div className="mb-6 md:mb-8">
-          <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">
+          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
             Retrieval Explorer
           </h1>
-          <p className="text-sm md:text-base text-[#94A3B8]">
+          <p className="text-sm md:text-base text-gray-500">
             Inspect every stage of the retrieval pipeline — from query rewrite to final context delivery
           </p>
         </div>
@@ -59,7 +59,7 @@ export default function RetrievePage() {
 
           {/* Error state */}
           {error && (
-            <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/20 text-sm text-red-300">
+            <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/20 text-sm text-red-600">
               {error}
             </div>
           )}
