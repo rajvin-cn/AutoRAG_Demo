@@ -1427,9 +1427,8 @@ make lint       # Run again — fewer errors now
 | If you see this old term | Replace it with |
 |-------------------------|----------------|
 | `Qdrant` | `Supabase Vector (pgvector)` |
-| `Custom PII Detection & Masking Functions` | `Custom PII Detection & Masking Functions` |
-| `Gemini Flash 3.5` or `Claude` (as LLM) | `KiMi K2.6` or `Gemini Flash 3.5` |
-| `Gemini Flash 3.5` | `Gemini 3.5` |
+| `Presidio` | `Custom PII Detection & Masking Functions` |
+| `Claude` or `GPT-4o` (as LLM) | `KiMi K2.6` or `Gemini Flash 3.5` |
 | `pnpm` | `npm` |
 | `RDS` or `PostgreSQL on RDS` | `Supabase PostgreSQL` |
 | `S3` or `MinIO` | `Supabase Storage` |
@@ -1442,7 +1441,7 @@ make lint       # Run again — fewer errors now
 |---------|---------|
 | **Mahesh Kumar** — Project Lead | Architecture decisions, deployment approvals, blocker escalation |
 | **Bhavesh Patel** — Project Lead | Task assignments, sprint planning, capacity questions |
-| **** — Mentor | Technical guidance, design reviews, complex debugging |
+| **Vikas Kumar** — Mentor | Technical guidance, design reviews, complex debugging |
 | **Team Slack / WhatsApp** | Day-to-day questions, quick clarifications |
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Rules, patterns, forbidden practices, definitions of done |
 | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **CANONICAL:** Your current task, acceptance criteria, phase (A-F), team, status, blockers, task naming convention |
