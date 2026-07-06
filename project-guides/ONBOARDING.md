@@ -2,7 +2,7 @@
 
 **Version**: v3.0 | **Updated**: 05-Jul-2026 (IST)
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
-**Mentor**:  | **Guide**: Sudhanshu Kumar, Euron Consulting
+**Guide**: Sudhanshu Kumar, Euron Consulting
 
 > 🟢 **Start here. Read this entire file before touching any code.**
 > This guide is written for someone joining the team for the first time —
@@ -126,8 +126,7 @@ flowchart TB
     PL["🎯 Project Leadership — Team 10
     ─────────────────────────────────
     Mahesh Kumar · Project Lead
-    Bhavesh Patel · Co-Lead
-     · Mentor"]
+    Bhavesh Patel · Co-Lead"]
 
     PL --> T1 & T4 & T9
 
@@ -720,7 +719,7 @@ flowchart TD
 | "What is my task this week?" | Your **team lead** (see Section 3 for your lead's name) |
 | "I don't understand a business requirement" | **Bhavesh Patel** — Project Co-Lead |
 | "I'm stuck on a technical architecture question" | **Mahesh Kumar** — Project Lead |
-| "My code isn't working and I've tried everything" | **** — Mentor |
+| "My code isn't working and I've tried everything" | **Mahesh Kumar** — Project Lead |
 | "CI/CD is failing and I don't know why" | Your team lead first, then Mahesh |
 | "Should I use X or Y approach?" | Your team lead — they know the team conventions |
 | "I think I found a bug in someone else's code" | Raise it in the team chat first — don't fix it without discussion |
