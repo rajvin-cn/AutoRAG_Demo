@@ -107,8 +107,8 @@ function TrustBadge({ icon: Icon, label }: { icon: React.ElementType; label: str
 /* ─── Main page ─────────────────────────────────────────────────── */
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState(DEMO_EMAIL);
+  const [password, setPassword] = useState(DEMO_PASS);
   const [showPass, setShowPass] = useState(false);
   const [remember, setRemember] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -227,6 +227,15 @@ export default function LoginPage() {
           <div>
             <h2 className="text-2xl font-bold text-slate-50">Welcome Back</h2>
             <p className="mt-1 text-sm text-slate-500">Sign in to your enterprise RAG platform</p>
+          </div>
+
+          {/* Demo credentials hint */}
+          <div className="flex items-start gap-2.5 rounded-lg border border-violet-500/20 bg-violet-500/5 px-3 py-2.5">
+            <FlaskConical className="h-3.5 w-3.5 text-violet-400 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="text-[11px] text-slate-400 leading-relaxed">
+              <span className="font-semibold text-violet-300">Demo credentials pre-filled.</span>
+              {" "}Click <span className="font-semibold text-slate-200">Sign In</span> to explore the platform, or use the Demo Login button below.
+            </div>
           </div>
 
           {/* Form */}
