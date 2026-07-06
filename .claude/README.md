@@ -154,7 +154,7 @@ Then reference as needed:
    - Adding database? → Rule 30 (PostgreSQL)
    - Building agents? → Rule 60 (LangGraph)
 3. ✅ **Read specs/** for technical source of truth
-4. ✅ **Check for forbidden patterns** in CLAUDE.md section 11
+4. ✅ **Check for forbidden patterns** in CLAUDE.md section 6 (Forbidden Patterns table)
 
 **Never ship code without reading CLAUDE.md first.**
 - **For examples**: Review `skills/` for proven techniques

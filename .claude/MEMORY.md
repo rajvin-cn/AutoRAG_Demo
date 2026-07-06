@@ -8,7 +8,7 @@
 
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 05-Jul-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 06-Jul-2026 (IST)
 
 ---
 
@@ -155,7 +155,7 @@ Technology decisions and their rationale live in dedicated ADR files:
 | [003-fargate.md](adr/003-fargate.md)             | ECS Fargate over Kubernetes for Phase 1            |
 | [004-unified-score.md](adr/004-unified-score.md) | Weighted Unified Score formula as deployment gate  |
 | [005-supabase.md](adr/005-supabase.md)           | Supabase (PostgreSQL + Vector + Storage) over RDS + Qdrant + S3 (v3.0) |
-| [006-agent-metrics-table.md](adr/006-agent-metrics-table.md) | `agent_metrics` table for per-node cost/latency (Rule 86) — ✅ Approved 02-Jul-2026; F-12 ⏸ pending Security Review for RLS |
+| [006-agent-metrics-table.md](adr/006-agent-metrics-table.md) | `agent_metrics` table for per-node cost/latency (Rule 86) — ✅ Approved 02-Jul-2026; F-12 ✅ DONE (migration 0006 applied 03-Jul-2026, agent_metrics table live) |
 
 Add new ADRs to `adr/` when making significant technology or architecture changes.
 
@@ -361,4 +361,5 @@ Key structure decisions made during Week 1 setup — record here so they are not
 | 2026-07-04 | **E-13 DONE -- Audit Logs UI (PR #39, Saurabh Kumar)**: `app/audit/page.tsx` (correct route); wrong `app/audit-log/page.tsx` stub deleted; 5 components: `AuditLogsTable`, `ExportCSVButton`, `FilterBar`, `LogsTable`, `Pagination`; `use-audit-log` hook; `LogsTable.test.tsx` Vitest test; `nav.ts` `/audit-log` href fixed to `/audit`; `api-client.ts` `listAuditLog` upgraded to `AuditLogListParams` + `DEFAULT_ORG_ID` + `X-Organization-ID` header; `types/index.ts` `AuditEvent` expanded + `APPROVED_AUDIT_EVENT_TYPES` + new list/response types. Phase E: 15/17→16/17 (88%->94%). |
 | 2026-07-04 | **E-14 DONE -- Settings & Administration Center (Saurabh Kumar)**: `app/settings/[tab]/page.tsx` dynamic router + layout + redirect; 6 panels: `ProfilePanel` (name/email/timezone/password), `OrganizationPanel` (org details + AI provider stack), `NotificationsPanel` (channel + event toggles), `ApiKeysPanel` (masked key table, reveal/rotate/delete), `MembersPanel` (member table + invite), `ThemePanel` (light/dark/system, compact, reduced-motion); `SettingsSidebar` + `SettingsCard`; 11 files total. Phase E: 16/17->17/17 (100%) COMPLETE. Overall: 82/92->83/92 (89%->90%). |
 | 2026-07-05 | **PROJECT 100% COMPLETE -- 92/92 tasks DONE**: F-16 Experiments UI (`ExperimentsPageClient` + 5 sub-components + `lib/experiments.ts` + 10 Vitest tests, commit `814fd03`); F-17 Documents Management PR #48 merged by Mrityunjay (commit `e619451`, 20-file conflict resolution); PRs #42-#46 merged (F-15 Improver, F-18 Knowledge Base, F-19 System Health, F-20 Pipeline History, F-21 Observer Dashboard); stale-ref audit across 135 files (`d12e1e8`); post_pr_update.py + LINK_REPORT.txt untacked from git (`ffe862b`); HTML double-percentage corruption fixed (`5efaead`). All 6 phases A-F COMPLETE. Phase F 21/21 (100%). Overall 92/92 (100%). All remote feature branches deleted. |
+| 2026-07-06 | **Retroactive Task Registration (D-30..D-38)**: 9 retroactive Phase D tasks added to TASK_TRACKER.md (D-30 Ingestion node, D-31 Builder node, D-32 Deployer node, D-33 App shell, D-34 Auth middleware, D-35 Shared lib utils, D-36 Domain types, D-37 Playwright E2E specs, D-38 Test infrastructure). Phase D total corrected from 29/29 to 38/38. Overall task count corrected from 92/92 to 101/101 (100%). Sprint Schedule table updated to include Sprint 6 (F-14..F-21). MEMORY.md ADR-006 updated: F-12 ✅ DONE. |
 | 2026-07-04 | **F-17 DONE -- Documents Management UI (PR #38, Mrityunjay)**: `/documents` page + 8 components (DocumentsPageClient, DocumentsTable, MetadataDrawer, PreviewPanel, SearchFilters, SummaryCards, UploadPanel); `nav.ts` Documents nav item (Files icon); `api-client.ts` 5 document methods (listDocuments, getDocument, reprocessDocument, deleteDocument, updateDocument); `types/index.ts` Document type family (DocumentStatus, FileType, Document, DocumentDetail, DocumentsListResponse, UploadProgress, ProcessingStage, DocumentFilters). Merge conflicts with E-13 ✅ resolved during rebase (nav.ts /audit route preserved, audit + document types both kept). Phase F: 14/21->15/21 (67%->71%). Overall: 81/92->82/92 (88%->89%). |

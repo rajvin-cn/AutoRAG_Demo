@@ -32,7 +32,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **C** | Platform Setup & Team Readiness | C-1 to C-9 | 100% COMPLETE (C-8, C-9a, C-9b, D-2, C-Final all DONE) |
 | **D** | Core Implementation | D-1 to D-38 | After Phase C gates clear |
 | **E** | Integration & Testing | E-1 to E-6+ | After Phase D complete |
-| **F** | Production Readiness & Launch | F-1 to F-9 (+ F-10 Backlog) | After Phase E complete |
+| **F** | Production Readiness & Launch | F-1 to F-21 (+ F-10 Backlog) | After Phase E complete |
 
 ### Sprint Schedule (5 Sprints across Phases D–F)
 
@@ -42,7 +42,8 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **Sprint 2** | D | D-8 to D-12 | Vector DB, chunking adapters, embeddings |
 | **Sprint 3** | D | D-13 to D-18 | Hybrid search + reranking + evaluation stack + deploy gate |
 | **Sprint 4** | E | E-1 to E-6 | Closed-loop agents + Frontend + Integrations |
-| **Sprint 5** | F | F-1 to F-9 | Production hardening + Blue-Green + Launch |
+| **Sprint 5** | F | F-1 to F-13 | Production hardening + Blue-Green + Launch + Rule 86 guardrails |
+| **Sprint 6** | F | F-14 to F-21 | Advanced Frontend Workspaces (Diagnoser, Improver, Experiments, Documents, Knowledge, Health, History, Observer) |
 | **Backlog** | F | F-10 | VS Code Extension (after platform stable) |
 
 **Sprint 1 starts after**: C-8 ✅, C-9 ✅, D-2 ✅ — all gates clear
@@ -83,7 +84,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **A** | Architecture & Design | DONE | 100% | -- |
 | **B** | Foundation & Governance | DONE | 100% | -- |
 | **C** | Platform Setup & Team Readiness | DONE | 100% | -- |
-| **D** | Core Implementation | DONE | 100% (29/29 done) | All D tasks ✅ DONE |
+| **D** | Core Implementation | DONE | 100% (38/38 done) | All D tasks ✅ DONE |
 | **E** | Integration & Testing | ✅ COMPLETE | 100% (17/17 done) | All tasks done |
 | **F** | Production Readiness & Launch | ✅ COMPLETE | 100% (21/21 done) | Sprint 6 ALL DONE — F-14..F-21 all ✅ merged 05-Jul-2026; F-10 BACKLOG (VS Code, deferred) |
 
@@ -301,7 +302,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
 ### Phase F.2 -- Sprint 6: Advanced Frontend Workspaces (Team 9)
 
-> Source: Frontend Engineering Handbook v2.0 — Chapters 28–34. All 7 tasks assigned to Team 9 (Saurabh Kumar).
+> Source: Frontend Engineering Handbook v2.0 — Chapters 27–34. All 7 tasks assigned to Team 9 (Saurabh Kumar).
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
@@ -330,7 +331,7 @@ These tasks block multiple downstream items. **Mark DONE immediately after merge
 
 ---
 
-## Next Actions (as of 04-Jul-2026)
+## Next Actions (as of 06-Jul-2026)
 
 **Sprint 1–6 Gate Status**: ✅ ACTIVE — D-1 ✅ D-2 ✅ D-7 ✅ D-8 ✅ D-9 ✅ D-10 ✅ D-11 ✅ D-12 ✅ D-13 ✅ D-15 ✅ D-16 ✅ D-17 ✅ D-19–D-23 ✅ D-24 ✅ D-25 ✅ D-26 ✅ D-27 ✅ D-28 ✅ D-29 ✅ D-30 ✅ D-31 ✅ D-32 ✅ D-33 ✅ D-34 ✅ D-35 ✅ D-36 ✅ D-37 ✅ D-38 ✅ E-1 ✅ E-2 ✅ E-3 ✅ E-4 ✅ E-5 ✅ E-6 ✅ E-7 ✅ E-8 ✅ E-9 ✅ E-15 ✅ E-16 ✅ E-17 ✅
 
