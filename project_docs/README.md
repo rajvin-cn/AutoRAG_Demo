@@ -1,6 +1,6 @@
 # project_docs — Formal Specifications & Sign-Offs
 
-**Updated**: 05-Jul-2026 | **Version**: v3.0
+**Updated**: 06-Jul-2026 | **Version**: v3.0
 
 This folder contains official project documents — Business Requirements, Product Requirements, Architecture Specs, High-Level Design, and Low-Level Design. These are the formal signed-off deliverables for AutoRAG Architect v3.0.
 
@@ -35,18 +35,18 @@ project_docs/
 
 ## Status — PROJECT 100% COMPLETE (05-Jul-2026)
 
-✅ **ALL PHASES COMPLETE.** Phase D: 29/29 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Total: **92/92 tasks** ✅
+✅ **ALL PHASES COMPLETE.** Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Total: **101/101 tasks** ✅
 
 **Sprint Progress:**
 
 | Sprint | Phase | Key Tasks | Description | Status |
 |--------|-------|-----------|-------------|--------|
-| Sprint 1+2 | D | D-1 to D-16, D-20 to D-29 | FastAPI shell, LangGraph, vector DB, chunking, eval stack, infra, ECS | ✅ DONE (29/29) |
+| Sprint 1+2 | D | D-1 to D-16, D-20 to D-38 | FastAPI shell, LangGraph, vector DB, chunking, eval stack, infra, ECS | ✅ DONE (38/38) |
 | Sprint 3 | D | D-5, D-6, D-18 | Document parser, PII masking, deploy gate | ✅ DONE |
 | Sprint 4 | E | E-1 ✅ to E-17 | Closed-loop agents + Dashboard + Auth UI + MLflow | ✅ DONE (17/17) |
 | Sprint 5+6 | F | F-1 to F-21 ✅ | Production hardening + Blue-Green + Observer + Dashboard screens + Launch | ✅ DONE (21/21) |
 
-**Live tracker:** [`project-guides/autorag-task-tracker.html`](../project-guides/autorag-task-tracker.html) — all 92 tasks, phases A–F
+**Live tracker:** [`project-guides/autorag-task-tracker.html`](../project-guides/autorag-task-tracker.html) — all 101 tasks, phases A–F
 **Team starter kits:** [`project-guides/`](../project-guides/) — `team-1/` through `team-10/STARTER_KIT.md`
 **Execution board:** [`.claude/TASK_TRACKER.md`](../.claude/TASK_TRACKER.md)
 
