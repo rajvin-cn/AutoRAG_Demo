@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, Home, Menu } from "lucide-react";
+import { ArrowLeft, Home, Menu, LogOut } from "lucide-react";
 
 import { useHealth } from "@/hooks/use-health";
 
@@ -16,6 +16,11 @@ export function Header({ title = "Dashboard", onMenuClick }: HeaderProps) {
   const { healthy, service } = useHealth();
   const pathname = usePathname();
   const router = useRouter();
+
+  async function handleLogout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/login");
+  }
   const isHome = pathname === "/dashboard";
 
   return (
@@ -72,7 +77,7 @@ export function Header({ title = "Dashboard", onMenuClick }: HeaderProps) {
         <span className="hidden sm:inline text-xs">{healthy ? (service ?? "online") : "offline"}</span>
       </div>
 
-      {/* User identity block — name + role + avatar */}
+      {/* User identity block — name + role + avatar + logout */}
       <div className="flex items-center gap-2.5 pl-2 border-l border-line">
         <div className="hidden sm:block text-right leading-none">
           <p className="text-xs font-semibold text-slate-200">Mahesh Kumar</p>
@@ -84,6 +89,15 @@ export function Header({ title = "Dashboard", onMenuClick }: HeaderProps) {
         >
           MK
         </div>
+        <button
+          type="button"
+          onClick={() => void handleLogout()}
+          title="Sign out"
+          aria-label="Sign out"
+          className="rounded-md p-1.5 text-slate-500 hover:bg-red-500/10 hover:text-red-400 transition-colors"
+        >
+          <LogOut className="h-4 w-4" aria-hidden="true" />
+        </button>
       </div>
     </header>
   );

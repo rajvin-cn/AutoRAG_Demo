@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-/** Root route → dashboard. (Auth-aware redirect lands in E-9.) */
+/** Root route → login (middleware will forward to /dashboard if already authed). */
 export default function HomePage() {
-  redirect("/dashboard");
+  redirect("/login");
 }
