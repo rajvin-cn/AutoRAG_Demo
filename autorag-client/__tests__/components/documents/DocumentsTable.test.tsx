@@ -126,6 +126,7 @@ describe("DocumentsTable Component", () => {
         onRefresh={mockOnRefresh}
         selectedIds={[]}
         onSelectionChange={mockOnSelectionChange}
+        onSortChange={vi.fn()}
       />,
       { wrapper }
     );
@@ -145,6 +146,7 @@ describe("DocumentsTable Component", () => {
         onRefresh={mockOnRefresh}
         selectedIds={[]}
         onSelectionChange={mockOnSelectionChange}
+        onSortChange={vi.fn()}
       />,
       { wrapper }
     );
@@ -173,6 +175,7 @@ describe("DocumentsTable Component", () => {
         onRefresh={mockOnRefresh}
         selectedIds={[]}
         onSelectionChange={mockOnSelectionChange}
+        onSortChange={vi.fn()}
       />,
       { wrapper }
     );
@@ -195,6 +198,7 @@ describe("DocumentsTable Component", () => {
         onRefresh={mockOnRefresh}
         selectedIds={[]}
         onSelectionChange={mockOnSelectionChange}
+        onSortChange={vi.fn()}
       />,
       { wrapper }
     );
@@ -216,6 +220,7 @@ describe("DocumentsTable Component", () => {
         onRefresh={mockOnRefresh}
         selectedIds={[]}
         onSelectionChange={mockOnSelectionChange}
+        onSortChange={vi.fn()}
       />,
       { wrapper }
     );
@@ -244,6 +249,7 @@ describe("DocumentsTable Component", () => {
         onRefresh={mockOnRefresh}
         selectedIds={[]}
         onSelectionChange={mockOnSelectionChange}
+        onSortChange={vi.fn()}
       />,
       { wrapper }
     );
@@ -269,6 +275,7 @@ describe("DocumentsTable Component", () => {
         onRefresh={mockOnRefresh}
         selectedIds={[]}
         onSelectionChange={mockOnSelectionChange}
+        onSortChange={vi.fn()}
       />,
       { wrapper }
     );
@@ -298,6 +305,7 @@ describe("DocumentsTable Component", () => {
         onRefresh={mockOnRefresh}
         selectedIds={[]}
         onSelectionChange={mockOnSelectionChange}
+        onSortChange={vi.fn()}
       />,
       { wrapper }
     );
@@ -331,6 +339,7 @@ describe("DocumentsTable Component", () => {
         onRefresh={mockOnRefresh}
         selectedIds={[]}
         onSelectionChange={mockOnSelectionChange}
+        onSortChange={vi.fn()}
       />,
       { wrapper }
     );
@@ -361,6 +370,7 @@ describe("DocumentsTable Component", () => {
         onRefresh={mockOnRefresh}
         selectedIds={[]}
         onSelectionChange={mockOnSelectionChange}
+        onSortChange={vi.fn()}
       />,
       { wrapper }
     );

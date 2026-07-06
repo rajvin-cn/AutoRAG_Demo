@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SettingsCard } from "./SettingsCard";
+
+const LS_KEY = "autorag:notification_prefs";
 
 type Channel = "email" | "slack" | "webhook";
 type EventKey =
@@ -21,18 +23,41 @@ const EVENTS: { key: EventKey; label: string }[] = [
   { key: "guardrail_blocked",   label: "Guardrail blocked" },
 ];
 
-/** /settings/notifications — Chapter 26.16 Notification Settings. */
+const DEFAULT_ENABLED: Record<EventKey, boolean> = {
+  deploy_started:      true,
+  deploy_completed:    true,
+  rollback_triggered:  true,
+  eval_completed:      false,
+  cost_limit_exceeded: true,
+  guardrail_blocked:   true,
+};
+
+/** /settings/notifications — Chapter 26.16 Notification Settings. Persisted to localStorage. */
 export function NotificationsPanel() {
   const [channel, setChannel] = useState<Channel>("email");
-  const [enabled, setEnabled] = useState<Record<EventKey, boolean>>({
-    deploy_started:      true,
-    deploy_completed:    true,
-    rollback_triggered:  true,
-    eval_completed:      false,
-    cost_limit_exceeded: true,
-    guardrail_blocked:   true,
-  });
+  const [enabled, setEnabled] = useState<Record<EventKey, boolean>>(DEFAULT_ENABLED);
   const [webhook, setWebhook] = useState("");
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { channel?: Channel; enabled?: Record<EventKey, boolean>; webhook?: string };
+        if (parsed.channel) setChannel(parsed.channel);
+        if (parsed.enabled) setEnabled(parsed.enabled);
+        if (parsed.webhook) setWebhook(parsed.webhook);
+      }
+    } catch {
+      // corrupt localStorage — silently ignore, use defaults
+    }
+  }, []);
+
+  function savePreferences() {
+    localStorage.setItem(LS_KEY, JSON.stringify({ channel, enabled, webhook }));
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2500);
+  }
 
   const toggle = (key: EventKey) =>
     setEnabled((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -98,9 +123,15 @@ export function NotificationsPanel() {
             </div>
           ))}
         </div>
-        <button className="mt-4 rounded-md bg-orange-500 px-4 py-2 text-sm font-medium text-white hover:bg-orange-600 transition-colors">
-          Save Preferences
-        </button>
+        <div className="mt-4 flex items-center gap-3">
+          <button
+            onClick={savePreferences}
+            className="rounded-md bg-orange-500 px-4 py-2 text-sm font-medium text-white hover:bg-orange-600 transition-colors"
+          >
+            Save Preferences
+          </button>
+          {saved && <span className="text-sm text-green-500 font-medium">Saved!</span>}
+        </div>
       </SettingsCard>
     </div>
   );

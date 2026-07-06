@@ -1,19 +1,73 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createSupabaseClient } from "@/lib/supabase";
 import { SettingsCard } from "./SettingsCard";
 
-/** /settings/profile — Chapter 26.7 General + personal user settings. */
+/** /settings/profile — Chapter 26.7 General + personal user settings. Wired to Supabase Auth. */
 export function ProfilePanel() {
-  const [name, setName] = useState("Mahesh Kumar");
-  const [email, setEmail] = useState("aiwithemkay@gmail.com");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [timezone, setTimezone] = useState("Asia/Kolkata");
   const [saved, setSaved] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
 
-  function handleSave(e: React.FormEvent) {
+  const [currentPw, setCurrentPw] = useState("");
+  const [newPw, setNewPw] = useState("");
+  const [pwSaved, setPwSaved] = useState(false);
+  const [isSavingPw, setIsSavingPw] = useState(false);
+  const [pwError, setPwError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const supabase = createSupabaseClient();
+    void supabase.auth.getUser().then(({ data }) => {
+      if (data.user) {
+        setEmail(data.user.email ?? "");
+        setName((data.user.user_metadata?.full_name as string | undefined) ?? "");
+        setTimezone(
+          (data.user.user_metadata?.timezone as string | undefined) ?? "Asia/Kolkata",
+        );
+      }
+    });
+  }, []);
+
+  async function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault();
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2500);
+    setIsSaving(true);
+    setProfileError(null);
+    try {
+      const supabase = createSupabaseClient();
+      const { error } = await supabase.auth.updateUser({
+        data: { full_name: name, timezone },
+      });
+      if (error) throw error;
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2500);
+    } catch (err) {
+      setProfileError(err instanceof Error ? err.message : "Failed to save profile");
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function handleUpdatePassword() {
+    if (!newPw) return;
+    setIsSavingPw(true);
+    setPwError(null);
+    try {
+      const supabase = createSupabaseClient();
+      const { error } = await supabase.auth.updateUser({ password: newPw });
+      if (error) throw error;
+      setCurrentPw("");
+      setNewPw("");
+      setPwSaved(true);
+      setTimeout(() => setPwSaved(false), 2500);
+    } catch (err) {
+      setPwError(err instanceof Error ? err.message : "Failed to update password");
+    } finally {
+      setIsSavingPw(false);
+    }
   }
 
   return (
@@ -26,7 +80,7 @@ export function ProfilePanel() {
       </div>
 
       <SettingsCard title="Personal Information" description="Your display name and contact email.">
-        <form onSubmit={handleSave} className="space-y-4">
+        <form onSubmit={handleSaveProfile} className="space-y-4">
           <div className="grid gap-1.5">
             <label className="text-sm font-medium" htmlFor="full-name">
               Full Name
@@ -47,9 +101,12 @@ export function ProfilePanel() {
               id="email"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-orange-500"
+              disabled
+              className="flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-sm shadow-sm text-muted-foreground opacity-60 cursor-not-allowed"
             />
+            <p className="text-xs text-muted-foreground">
+              Email is managed by Supabase Auth and cannot be edited here.
+            </p>
           </div>
           <div className="grid gap-1.5">
             <label className="text-sm font-medium" htmlFor="timezone">
@@ -67,16 +124,18 @@ export function ProfilePanel() {
               <option value="Europe/London">Europe/London (GMT)</option>
             </select>
           </div>
+          {profileError && (
+            <p role="alert" className="text-sm text-red-500">{profileError}</p>
+          )}
           <div className="flex items-center gap-3 pt-2">
             <button
               type="submit"
-              className="rounded-md bg-orange-500 px-4 py-2 text-sm font-medium text-white hover:bg-orange-600 transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2"
+              disabled={isSaving}
+              className="rounded-md bg-orange-500 px-4 py-2 text-sm font-medium text-white hover:bg-orange-600 transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 disabled:opacity-50"
             >
-              Save Changes
+              {isSaving ? "Saving…" : "Save Changes"}
             </button>
-            {saved && (
-              <span className="text-sm text-green-500 font-medium">Saved!</span>
-            )}
+            {saved && <span className="text-sm text-green-500 font-medium">Saved!</span>}
           </div>
         </form>
       </SettingsCard>
@@ -91,6 +150,8 @@ export function ProfilePanel() {
               id="current-pw"
               type="password"
               placeholder="••••••••"
+              value={currentPw}
+              onChange={(e) => setCurrentPw(e.target.value)}
               className="flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-orange-500"
             />
           </div>
@@ -102,15 +163,25 @@ export function ProfilePanel() {
               id="new-pw"
               type="password"
               placeholder="••••••••"
+              value={newPw}
+              onChange={(e) => setNewPw(e.target.value)}
               className="flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-orange-500"
             />
           </div>
-          <button
-            type="button"
-            className="mt-1 rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted transition-colors"
-          >
-            Update Password
-          </button>
+          {pwError && (
+            <p role="alert" className="text-sm text-red-500">{pwError}</p>
+          )}
+          <div className="flex items-center gap-3 pt-1">
+            <button
+              type="button"
+              disabled={isSavingPw || !newPw}
+              onClick={handleUpdatePassword}
+              className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted transition-colors disabled:opacity-50"
+            >
+              {isSavingPw ? "Updating…" : "Update Password"}
+            </button>
+            {pwSaved && <span className="text-sm text-green-500 font-medium">Password updated!</span>}
+          </div>
         </div>
       </SettingsCard>
     </div>

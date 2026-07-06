@@ -142,10 +142,10 @@ export default function PipelinesPage() {
                       <StatusBadge status={p.status} />
                     </td>
                     <td className="px-4 py-3">
-                      <ScoreBadge score={p.unified_score ?? null} />
+                      <ScoreBadge score={p.latest_run?.unified_score ?? null} />
                     </td>
                     <td className="px-4 py-3 text-slate-300 font-mono text-xs">
-                      v{p.current_version ?? 1}
+                      v{p.version ?? "1.0"}
                     </td>
                     <td className="px-4 py-3 text-slate-400 capitalize">
                       {p.chunk_strategy ?? "—"}

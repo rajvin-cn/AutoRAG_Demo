@@ -43,7 +43,10 @@ export function KnowledgeBasePageClient() {
   // ── Documents (list) ────────────────────────────────────────────────────────
   const { data: documents = [], isLoading: docsLoading } = useQuery({
     queryKey: ["kb-documents"],
-    queryFn: () => apiClient.listDocuments(),
+    queryFn: async () => {
+      const response = await apiClient.listDocuments();
+      return response.documents;
+    },
   });
 
   // ── Document details (bounded fan-out for chunk/index/metadata data) ──────────

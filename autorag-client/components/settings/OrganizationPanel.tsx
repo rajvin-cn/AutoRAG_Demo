@@ -4,9 +4,9 @@ import { SettingsCard } from "./SettingsCard";
 
 const ORG = {
   name: "AutoRAG Architect",
-  id: "org_01hw7jqm4d2k8p3b5v6n9x",
+  id: process.env.NEXT_PUBLIC_DEFAULT_ORG_ID ?? "—",
   subscription: "Enterprise",
-  environment: "Production",
+  environment: process.env.NEXT_PUBLIC_ENVIRONMENT ?? "development",
   region: "ap-south-1",
 };
 
