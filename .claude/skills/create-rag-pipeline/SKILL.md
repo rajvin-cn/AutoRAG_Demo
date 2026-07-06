@@ -23,7 +23,7 @@ description: Build or extend an AutoRAG pipeline component (ingestion, advanced 
 
 ## Goal
 
-Build or extend an AutoRAG pipeline component following the v1.1 separation of concerns.
+Build or extend an AutoRAG pipeline component following the v3.0 separation of concerns.
 
 ## Steps
 

@@ -18,17 +18,19 @@
 
 Initialize and configure vector collections for a new pipeline version.
 
-## Configuration (v1.1)
+## Configuration (v3.0)
 
 - **Naming**: `autorag_{pipeline_id}_{version}`.
 - **Distance**: `Cosine`.
 - **HNSW**: `m=16`, `ef_construct=200`.
 
-## Mandatory Payload Fields
+## Mandatory Payload Fields (Rule 50)
 
 - `chunk_id` (UUID)
 - `source_doc_id` (UUID)
 - `chunk_strategy` (e.g., 'hierarchical')
+- `source_uri` (TEXT) — origin document path/URL
+- `page_number` (INTEGER) — source page for citation
 - `embedding_model`
 
 ## Anti-Patterns

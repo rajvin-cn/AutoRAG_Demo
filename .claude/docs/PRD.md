@@ -39,7 +39,7 @@ RAG systems suffer from manual, iterative tuning across 5 independent technical 
 
 ## Success Criteria (KPIs)
 
-- **Unified Score**: ≥ 0.80.
+- **Unified Score**: ≥ 0.85.
 - **Faithfulness**: ≥ 0.80.
 - **Adversarial Pass**: 100%.
 - **Build Time**: < 5 minutes for 1,000 docs.

@@ -192,7 +192,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | Third-Party Integrations         | [specs/integrations.md](specs/integrations.md)             |
 | Deployment & Operations          | [specs/deployment.md](specs/deployment.md)                 |
 | Frontend App                     | [specs/frontend.md](specs/frontend.md)                                 |
-| **Frontend Engineering Handbook** | [project-guides/Frontend-Engineering-Handbook-v2.0.md](../project-guides/Frontend-Engineering-Handbook-v2.0.md) — 36-chapter screen specs (Ch 22–26 = Retrieve/Eval/Deploy/Audit/Settings) |
+| **Frontend Engineering Handbook** | [project-guides/Frontend-Engineering-Handbook-v2.0.md](../project-guides/Frontend-Engineering-Handbook-v2.0.md) — 36-chapter screen specs (Ch 22–26 Sprint 4, Ch 27–34 Sprint 6) |
 | **Agent Interface Contracts**    | [specs/agents/](specs/agents/) — one file per agent        |
 
 ### Development Workflow Prompts

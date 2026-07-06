@@ -31,7 +31,7 @@
 | `ingestion` | Ingestion | Async | Team 5 | Parse docs → PII mask → chunk → embed → Supabase Vector |
 | `query_rewriter` | Query Rewriter | Async | Team 2 | Rewrite `raw_query` → `rewritten_query` + `query_embedding` |
 | `builder` | Builder | Async | Team 6 | 4-stage retrieval: dense → hybrid → rerank (Cohere) → HyDE → `retrieved_chunks` |
-| `compressor` | Context Compressor | Sync | Team 4/8 | Prune to token budget → `compressed_context`, `token_count` |
+| `compressor` | Context Compressor | Async | Team 4/8 | Prune to token budget → `compressed_context`, `token_count` |
 | `evaluator` | Evaluator | Async | Team 2 | Unified Score + RAGAS + Adversarial → `unified_score`, `faithfulness`, `adversarial_pass_rate` |
 | `observer` | Observer | Conditional | Team 10 | Monitor production drift → `error_rate`, `quality_trend`, `alert_triggered` |
 | `diagnoser` | Diagnoser | Async | Team 4 | Classify root cause → `failure_type` (F-01…F-05), `confidence`, `remediation_hint` |

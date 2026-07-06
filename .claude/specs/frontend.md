@@ -6,6 +6,8 @@
 
 > **Screen Engineering Reference:** Before building any frontend page, read the corresponding chapter in the [Frontend Engineering Handbook v2.0](../../project-guides/Frontend-Engineering-Handbook-v2.0.md).
 > Ch 22 = Retrieval Explorer | Ch 23 = Evaluation Dashboard | Ch 24 = Deployment Center | Ch 25 = Audit Logs | Ch 26 = Settings
+> Ch 27 = Observer Dashboard | Ch 28 = Diagnoser Workspace | Ch 29 = Improver Workspace | Ch 30 = Experiments
+> Ch 31 = Documents Management | Ch 32 = Knowledge Base | Ch 33 = System Health Dashboard | Ch 34 = Pipeline Version History
 
 ---
 
@@ -21,10 +23,10 @@
 
 This document details the architecture, design themes, and routing configurations for the Next.js App Router visualization dashboard.
 
-> **UI/UX Design System SOT**: `project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md`
+> **UI/UX Design System SOT**: `project-guides/Frontend-Engineering-Handbook-v2.0.md`
 > Contains: colors (`#7C3AED` accent, `#030712` bg), typography (Inter + JetBrains Mono),
-> spacing, animation standards (`prefers-reduced-motion` required), all 9 page specs
-> (E-4, E-5 ✅, E-6 ✅, E-9 ✅ → E-14 ✅), component folder map, and Definition of Done checklist.
+> spacing, animation standards (`prefers-reduced-motion` required), all 19 page specs
+> (E-4 ✅, E-5 ✅, E-6 ✅, E-9 ✅ → E-14 ✅, F-14 ✅ → F-21 ✅), component folder map, and Definition of Done checklist.
 > **AI agents generating frontend code MUST read this file before producing any component.**
 
 ---

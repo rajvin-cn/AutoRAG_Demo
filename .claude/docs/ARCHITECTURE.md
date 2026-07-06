@@ -16,7 +16,7 @@
 
 ## 5-Layer Platform Model
 
-1. **Layer 1 — Dashboard**: Next.js 15 (`autorag-client/`) — 20 screens, Tailwind + shadcn/ui
+1. **Layer 1 — Dashboard**: Next.js 15 (`autorag-client/`) — 19 screens (11 Sprint 4 + 8 Sprint 6), Tailwind + shadcn/ui
 2. **Layer 2 — API Service**: FastAPI 14 REST endpoints (`autorag-server/app/routes/`)
 3. **Layer 3 — Task Queue**: Redis + LangGraph state machine (`autorag-server/app/core/workflow.py`)
 4. **Layer 4 — Agents**: 9 Python agent nodes (`autorag-server/app/graph/nodes/`)
@@ -111,7 +111,7 @@ deployer → END
 
 ### Checkpointing
 
-`PostgresSaver` (to be wired in P6-2):
+`PostgresSaver` (wired — D-7/D-8/D-9, Jun 2026):
 ```python
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 autorag_workflow = build_autorag_graph().compile(checkpointer=checkpointer)

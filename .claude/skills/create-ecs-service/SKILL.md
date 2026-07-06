@@ -18,7 +18,7 @@
 
 Deploy and scale AutoRAG components on AWS ECS Fargate.
 
-## Task Sizing (v1.1)
+## Task Sizing (v3.0)
 
 - **autorag-api**: 1 vCPU / 2 GB RAM (Min: 2, Max: 10).
 - **autorag-worker**: 2 vCPU / 4 GB RAM (Min: 2, Max: 20).

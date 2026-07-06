@@ -45,7 +45,7 @@ Generate a thorough test suite covering unit, API, integration, and real-time te
 
 - Test behavior, not implementation details.
 - Use fixture-based assertions for AI outputs — never exact string match.
-- Mock all external APIs — never call real services in tests.
+- Mock external APIs in unit tests. **AutoRAG exception (Rule 80)**: integration tests MUST use real Supabase PostgreSQL + real Supabase Vector — mocking the RAG pipeline hides retrieval bugs.
 - Test error scenarios, not just happy paths.
 - Keep tests independent — no shared mutable state between tests.
 - Use async test runners for async code.

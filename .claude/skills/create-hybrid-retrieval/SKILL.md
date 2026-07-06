@@ -18,7 +18,7 @@
 
 Build the retrieval logic for the Builder and serving endpoints.
 
-## The 4-Stage Stack (v1.1)
+## The 4-Stage Stack (v3.0)
 
 1. **Dense**: Supabase Vector (pgvector) HNSW cosine similarity.
 2. **BM25**: Keyword search for precise term matching.

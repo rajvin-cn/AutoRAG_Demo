@@ -78,9 +78,9 @@ Violating immutability breaks traceability and auditability. Enforcement: type s
 
 | Field | Owner | Type | Phase | Mutable |
 |-------|-------|------|-------|---------|
-| generated_answer | Generator | TEXT | 4. Generate → Answer | ✅ YES |
-| llm_provider_used | Generator | TEXT | 4. Generate → Answer | ✅ YES |
-| generation_latency_ms | Generator | INTEGER | 4. Generate → Answer | ✅ YES |
+| generated_answer | Evaluator | TEXT | 4. Generate → Answer | ✅ YES |
+| llm_provider_used | Evaluator | TEXT | 4. Generate → Answer | ✅ YES |
+| generation_latency_ms | Evaluator | INTEGER | 4. Generate → Answer | ✅ YES |
 
 ### Evaluation Lifecycle
 
@@ -162,15 +162,11 @@ Violating immutability breaks traceability and auditability. Enforcement: type s
                            │
                            ▼
         ┌──────────────────────────────────┐
-        │ 4. Generator (LLM)                │
+        │ 4. Evaluator (Generate + Score)   │
         │ ↓ generated_answer                │
         │ ↓ llm_provider_used               │
         │ ↓ generation_latency_ms           │
-        └──────────────────┬────────────────┘
-                           │
-                           ▼
-        ┌──────────────────────────────────┐
-        │ 5. Evaluator                      │
+        │ ↓ unified_score                   │
         │ ↓ unified_score                   │
         │ ↓ faithfulness_score              │
         │ ↓ groundedness_score              │
@@ -206,7 +202,7 @@ Violating immutability breaks traceability and auditability. Enforcement: type s
                   │                 │
                   │         ┌───────┘
                   │         │ (loop: max 3 retries)
-                  │         └─────→ Back to Query Rewriter
+                  │         └─────→ Back to ingestion
                   │
                   ▼
         ┌──────────────────────────────────┐
