@@ -7,6 +7,7 @@ import { useHealth } from "@/hooks/use-health";
 
 const BREADCRUMB: Record<string, string> = {
   "/dashboard":    "Dashboard",
+  "/workflow":     "Pipeline Workflow",
   "/pipelines":    "Pipelines",
   "/configurator": "Configurator",
   "/knowledge":    "Knowledge",

@@ -143,13 +143,17 @@ export function DashboardView() {
 
         {/* Left text */}
         <div style={{ position: "relative", zIndex: 1, maxWidth: 520 }}>
-          <div style={{
-            display: "inline-flex", alignItems: "center", gap: 8,
-            fontSize: 12, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase",
-            color: "#9DB2FF", marginBottom: 16,
-          }}>
-            <span className="status-dot-pulse" />
-            Live · Last sync 4s ago
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+            <div style={{
+              display: "inline-flex", alignItems: "center", gap: 6,
+              fontSize: 11, fontWeight: 700, letterSpacing: "0.08em",
+              background: "rgba(16,185,129,0.12)", border: "1px solid rgba(16,185,129,0.22)",
+              color: "#10B981", borderRadius: 6, padding: "3px 9px",
+            }}>
+              <span className="status-dot-pulse" />
+              LIVE
+            </div>
+            <span style={{ fontSize: 11, color: "#475569", fontWeight: 500 }}>Last sync · 4 sec ago</span>
           </div>
 
           <h1 style={{
@@ -161,8 +165,8 @@ export function DashboardView() {
           </h1>
 
           <p style={{ fontSize: 14, color: "#B7C2E8", lineHeight: 1.6, margin: "0 0 20px" }}>
-            Every pipeline, agent, and deployment on the AutoRAG platform, watched over in one place.
-            Nothing ships without you seeing it first.
+            Monitor every pipeline, agent, deployment, and evaluation across your AutoRAG platform in real time.
+            Enterprise visibility across retrieval, evaluation, deployment, and agent orchestration.
           </p>
 
           <div style={{ display: "flex", gap: 12 }}>
@@ -283,7 +287,7 @@ export function DashboardView() {
           backgroundSize: "300%",
         }} />
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
           <div style={{ fontSize: 11, fontWeight: 700, color: "#4A6090", textTransform: "uppercase", letterSpacing: "0.10em" }}>
             AutoRAG Pipeline — How It Works
           </div>
@@ -391,7 +395,7 @@ export function DashboardView() {
 
       {/* ══════════ KPI STRIP ══════════ */}
       <section>
-        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 12 }}>
+        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 6 }}>
           <h2 style={headStyle}>Platform Vitals</h2>
           <Link href="/observe" style={{ fontSize: 12, fontWeight: 600, color: "#3B82F6", textDecoration: "none" }}>
             Full report →
@@ -445,11 +449,11 @@ export function DashboardView() {
 
       {/* ══════════ 9-AGENT HEALTH GRID ══════════ */}
       <section>
-        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 12 }}>
+        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 6 }}>
           <h2 style={headStyle}>Agent Health</h2>
           <Link href="/observe" style={{ fontSize: 12, fontWeight: 600, color: "#3B82F6", textDecoration: "none" }}>Full observability →</Link>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(9, 1fr)", gap: 10 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(9, 1fr)", gap: 8 }}>
           {[
             { n: 1, name: "Ingestion",  color: "#06B6D4", status: "idle",    latency: "—"    },
             { n: 2, name: "Rewriter",   color: "#7C3AED", status: "idle",    latency: "—"    },
@@ -460,36 +464,39 @@ export function DashboardView() {
             { n: 7, name: "Diagnoser",  color: "#F59E0B", status: "idle",    latency: "—"    },
             { n: 8, name: "Improver",   color: "#8B5CF6", status: "idle",    latency: "—"    },
             { n: 9, name: "Deployer",   color: "#10B981", status: "idle",    latency: "—"    },
-          ].map(({ n, name, color, status, latency }) => (
-            <div key={n} style={{
-              background: status === "running" ? `${color}10` : "#0F1629",
-              border: `1px solid ${status === "running" ? color + "30" : "rgba(255,255,255,0.06)"}`,
-              borderRadius: 10,
-              padding: "12px 8px",
-              display: "flex", flexDirection: "column", alignItems: "center", gap: 5,
-              boxShadow: status === "running" ? `0 0 14px ${color}20` : "none",
-              transition: "box-shadow 250ms",
-            }}>
-              <div style={{
-                width: 28, height: 28, borderRadius: 7, flexShrink: 0,
-                background: `${color}18`, border: `1px solid ${color}28`,
-                display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: 11, fontWeight: 700, color,
-              }}>{n}</div>
-              <div style={{ fontSize: 10, fontWeight: 600, color: "#CBD5E1", textAlign: "center", lineHeight: 1.2 }}>{name}</div>
-              <div style={{ display: "flex", alignItems: "center", gap: 3 }}>
-                <span style={{
-                  width: 5, height: 5, borderRadius: "50%", flexShrink: 0,
-                  background: status === "running" ? "#F59E0B" : "#10B981",
-                  boxShadow: status === "running" ? "0 0 5px rgba(245,158,11,0.7)" : "none",
-                }} />
-                <span style={{ fontSize: 9, color: "#475569", textTransform: "capitalize" }}>{status}</span>
+          ].map(({ n, name, color, status, latency }) => {
+            const chip = status === "running"
+              ? { bg: "rgba(245,158,11,0.16)", text: "#F59E0B", label: "Running" }
+              : { bg: "rgba(255,255,255,0.05)", text: "#475569", label: "Idle" };
+            return (
+              <div key={n} style={{
+                background: status === "running" ? `${color}0D` : "#0F1629",
+                border: `1px solid ${status === "running" ? color + "25" : "rgba(255,255,255,0.06)"}`,
+                borderRadius: 10, padding: "10px 6px",
+                display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
+                boxShadow: status === "running" ? `0 0 14px ${color}18` : "none",
+              }}>
+                <div style={{
+                  width: 26, height: 26, borderRadius: 6, flexShrink: 0,
+                  background: `${color}18`, border: `1px solid ${color}28`,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  fontSize: 10, fontWeight: 700, color,
+                }}>{n}</div>
+                <div style={{ fontSize: 9.5, fontWeight: 600, color: "#CBD5E1", textAlign: "center", lineHeight: 1.2 }}>{name}</div>
+                {/* Colored status chip */}
+                <div style={{
+                  fontSize: 8.5, fontWeight: 700, padding: "2px 6px", borderRadius: 999,
+                  background: chip.bg, color: chip.text,
+                  letterSpacing: "0.02em",
+                }}>
+                  {chip.label}
+                </div>
+                {latency !== "—" && (
+                  <div style={{ fontSize: 9, color: "#F59E0B", fontVariantNumeric: "tabular-nums", fontWeight: 600 }}>{latency}</div>
+                )}
               </div>
-              {latency !== "—" && (
-                <div style={{ fontSize: 9.5, color: "#F59E0B", fontVariantNumeric: "tabular-nums", fontWeight: 600 }}>{latency}</div>
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -526,21 +533,32 @@ export function DashboardView() {
 
         {/* Alerts */}
         <div className="ds-card">
-          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 6 }}>
+          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 8 }}>
             <h2 style={headStyle}>Alerts</h2>
             <span style={{ fontSize: 11, fontWeight: 600, color: "#3B82F6" }}>3 active</span>
           </div>
           {[
-            { dot: "#F59E0B", title: "Embedding drift detected",           desc: "Cluster variance +12% on knowledge-base-v9", time: "2m ago"  },
-            { dot: "#06B6D4", title: "Knowledge source synced",             desc: "Confluence 'Support Runbooks' indexed",      time: "18m ago" },
-            { dot: "#EF4444", title: "Retriever timeout (eu-west-1)",       desc: "Auto-retry succeeded after 1 attempt",       time: "41m ago" },
-          ].map(({ dot, title, desc, time }) => (
-            <div key={title} style={{ display: "flex", gap: 10, padding: "10px 0", borderBottom: "1px solid rgba(255,255,255,0.05)", alignItems: "flex-start" }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: dot, marginTop: 4, flexShrink: 0, display: "block", boxShadow: `0 0 6px ${dot}80` }} />
-              <div>
-                <div style={{ fontSize: 12.5, fontWeight: 600, color: "#E2E8F0" }}>{title}</div>
-                <div style={{ fontSize: 11.5, color: "#64748B", marginTop: 2 }}>{desc}</div>
-                <div style={{ ...monoStyle, fontSize: 10.5, color: "#475569", marginTop: 2 }}>{time}</div>
+            { severity: "Critical", sev_color: "#EF4444", title: "Retriever timeout (eu-west-1)", desc: "Auto-retry succeeded after 1 attempt", time: "41m ago" },
+            { severity: "Warning",  sev_color: "#F59E0B", title: "Embedding drift detected",       desc: "Cluster variance +12% on knowledge-base-v9", time: "2m ago" },
+            { severity: "Info",     sev_color: "#06B6D4", title: "Knowledge source synced",        desc: "Confluence 'Support Runbooks' indexed", time: "18m ago" },
+          ].map(({ severity, sev_color, title, desc, time }) => (
+            <div key={title} style={{
+              display: "flex", gap: 10, padding: "8px 0",
+              borderBottom: "1px solid rgba(255,255,255,0.05)", alignItems: "flex-start",
+            }}>
+              <div style={{
+                marginTop: 2, flexShrink: 0,
+                background: `${sev_color}15`, border: `1px solid ${sev_color}28`,
+                borderRadius: 5, padding: "2px 6px",
+                fontSize: 8.5, fontWeight: 800, color: sev_color, letterSpacing: "0.04em",
+                whiteSpace: "nowrap",
+              }}>
+                {severity.toUpperCase()}
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 12, fontWeight: 600, color: "#E2E8F0" }}>{title}</div>
+                <div style={{ fontSize: 11, color: "#64748B", marginTop: 1 }}>{desc}</div>
+                <div style={{ ...monoStyle, fontSize: 10, color: "#475569", marginTop: 1 }}>{time}</div>
               </div>
             </div>
           ))}
@@ -677,7 +695,7 @@ export function DashboardView() {
 
       {/* ══════════ PIPELINE TABLE ══════════ */}
       <section>
-        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 12 }}>
+        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 6 }}>
           <h2 style={headStyle}>All Pipelines</h2>
           <Link href="/configurator" style={{
             fontSize: 12, fontWeight: 600, color: "#fff", textDecoration: "none",
@@ -691,7 +709,7 @@ export function DashboardView() {
 
         {!isLoading && (error || pipelines.length === 0) ? (
           <div className="ds-card" style={{ textAlign: "center", padding: "40px 24px" }}>
-            <div style={{ fontSize: 32, marginBottom: 12 }}>🗂</div>
+            <div style={{ fontSize: 32, marginBottom: 6 }}>🗂</div>
             <div style={{ fontSize: 16, fontWeight: 700, color: "#E2E8F0", marginBottom: 6 }}>
               {error ? "Could not load pipelines" : "No Pipelines Yet"}
             </div>

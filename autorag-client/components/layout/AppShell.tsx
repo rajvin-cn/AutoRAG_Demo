@@ -48,15 +48,14 @@ export function AppShell({ title, children }: AppShellProps) {
           minHeight: "calc(100vh - 60px)",
         }}
       >
-        {/* 1600px max-width, 32px side padding, 16px gap */}
         <div
           style={{
             maxWidth: "1600px",
             margin: "0 auto",
-            padding: "24px 32px 48px",
+            padding: "20px 28px 40px",
             display: "flex",
             flexDirection: "column",
-            gap: "16px",
+            gap: "8px",
           }}
         >
           {children}
