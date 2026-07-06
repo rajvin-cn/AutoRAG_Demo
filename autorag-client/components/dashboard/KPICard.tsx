@@ -3,22 +3,27 @@ import type { LucideIcon } from "lucide-react";
 interface KPICardProps {
   title: string;
   value: string | number;
-  /** Optional supporting line under the value. */
   hint?: string;
   icon?: LucideIcon;
-  /** Optional accent on the value text (e.g. score colour classes). */
   valueClassName?: string;
 }
 
-/** Single metric tile for the dashboard KPI row (SOT §7). */
 export function KPICard({ title, value, hint, icon: Icon, valueClassName }: KPICardProps) {
   return (
-    <div className="animate-fade-in rounded-xl border border-line bg-bg-card p-4 sm:p-5">
+    <div className="animate-fade-in relative overflow-hidden rounded-xl border border-line bg-bg-card p-4 sm:p-5">
+      {/* Subtle top accent rule */}
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
+
       <div className="flex items-start justify-between">
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{title}</p>
-        {Icon && <Icon className="h-4 w-4 text-slate-500" aria-hidden="true" />}
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-500">{title}</p>
+        {Icon && (
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent/10">
+            <Icon className="h-3.5 w-3.5 text-accent-light" aria-hidden="true" />
+          </div>
+        )}
       </div>
-      <p className={`mt-2 text-2xl font-bold ${valueClassName ?? "text-slate-50"}`}>{value}</p>
+
+      <p className={`mt-3 text-2xl font-bold tabular ${valueClassName ?? "text-slate-50"}`}>{value}</p>
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
     </div>
   );

@@ -8,11 +8,17 @@
 
 html,
 body {
-  background-color: #030712; /* --bg-main */
-  color: #f8fafc; /* --text-primary */
+  background-color: #030712;
+  color: #f8fafc;
 }
 
-/* Card fade-in (SOT §5 Animation Standards). */
+/* Subtle dot-grid background — 30% lighter than before (reviewer feedback) */
+.bg-dot-grid {
+  background-image: radial-gradient(circle, #131f30 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Card fade-in */
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -28,9 +34,13 @@ body {
   animation: fade-in 300ms ease-out both;
 }
 
+/* Tabular numbers for metrics and scores */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
 /*
- * prefers-reduced-motion guard (MANDATORY — SOT §5; Lighthouse a11y + PR merge gate).
- * Verbatim from the design system.
+ * prefers-reduced-motion guard (MANDATORY — SOT §5).
  */
 @media (prefers-reduced-motion: reduce) {
   *,

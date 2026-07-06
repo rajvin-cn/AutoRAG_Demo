@@ -3,19 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { NAV_ITEMS, isActive } from "@/lib/nav";
+import { NAV_SECTIONS, isActive } from "@/lib/nav";
 
 interface SidebarProps {
-  /** Mobile drawer open state. Ignored on desktop (>= md), where it is always visible. */
   mobileOpen?: boolean;
-  /** Called when a nav link is tapped on mobile, to dismiss the drawer. */
   onNavigate?: () => void;
 }
 
-/**
- * Left navigation rail (260px). Static on desktop, slide-in drawer on mobile.
- * Rule 25 §8: nav icons are absolutely positioned (flex gap misaligns them).
- */
 export function Sidebar({ mobileOpen = false, onNavigate }: SidebarProps) {
   const pathname = usePathname();
 
@@ -29,41 +23,78 @@ export function Sidebar({ mobileOpen = false, onNavigate }: SidebarProps) {
         "md:static md:translate-x-0",
       ].join(" ")}
     >
-      {/* Brand */}
-      <div className="flex h-14 items-center border-b border-line px-6">
-        <Link href="/dashboard" onClick={onNavigate} className="text-lg font-bold text-brand">
-          AutoRAG Architect
+      {/* Brand header */}
+      <div className="flex h-16 items-center gap-3 border-b border-line px-5">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand/10 ring-1 ring-brand/30">
+          <svg
+            className="h-4 w-4 text-brand"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 2L2 7l10 5 10-5-10-5z" />
+            <path d="M2 17l10 5 10-5" />
+            <path d="M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <Link href="/dashboard" onClick={onNavigate} className="leading-tight">
+          <p className="text-sm font-bold text-brand leading-none">AutoRAG</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">Enterprise RAG Platform</p>
         </Link>
       </div>
 
-      {/* Nav */}
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        {NAV_ITEMS.map((item) => {
-          const active = isActive(pathname, item);
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={onNavigate}
-              aria-current={active ? "page" : undefined}
-              className={[
-                "relative block rounded-lg py-2 pl-11 pr-3 text-sm font-medium transition-colors",
-                active
-                  ? "bg-accent/15 text-accent-light"
-                  : "text-slate-400 hover:bg-bg-card-hover hover:text-slate-100",
-              ].join(" ")}
-            >
-              {/* Absolutely positioned icon — Rule 25 §8 */}
-              <Icon className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2" aria-hidden="true" />
-              {item.label}
-            </Link>
-          );
-        })}
+      {/* Grouped nav sections */}
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+        {NAV_SECTIONS.map((section) => (
+          <div key={section.label}>
+            <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-600">
+              {section.label}
+            </p>
+            <div className="space-y-0.5">
+              {section.items.map((item) => {
+                const active = isActive(pathname, item);
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={onNavigate}
+                    aria-current={active ? "page" : undefined}
+                    className={[
+                      "group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all",
+                      active
+                        ? "bg-accent/10 text-accent-light"
+                        : "text-slate-400 hover:bg-bg-card-hover hover:text-slate-100",
+                    ].join(" ")}
+                  >
+                    {active && (
+                      <span
+                        className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full bg-accent-light"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <Icon
+                      className={[
+                        "h-4 w-4 shrink-0 transition-colors",
+                        active ? "text-accent-light" : "text-slate-500 group-hover:text-slate-300",
+                      ].join(" ")}
+                      aria-hidden="true"
+                    />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
 
-      <div className="border-t border-line px-6 py-4 text-xs text-slate-500">
-        v3.0 · 9-Agent Loop
+      <div className="border-t border-line px-5 py-3">
+        <p className="text-[10px] font-medium text-slate-600">v3.0 &middot; 9-Agent Loop</p>
       </div>
     </aside>
   );

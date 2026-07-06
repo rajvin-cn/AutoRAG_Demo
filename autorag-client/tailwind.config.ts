@@ -55,6 +55,23 @@ const config: Config = {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
         mono: ["var(--font-jetbrains-mono)", "monospace"],
       },
+      fontSize: {
+        // Typography scale — Enterprise Typography Specification
+        display: ["3rem", { lineHeight: "3.5rem", fontWeight: "700" }],    // 48/56
+        h1:      ["2rem", { lineHeight: "2.5rem", fontWeight: "700" }],    // 32/40
+        h2:      ["1.75rem", { lineHeight: "2.25rem", fontWeight: "700" }], // 28/36
+        h3:      ["1.5rem", { lineHeight: "2rem", fontWeight: "600" }],    // 24/32
+        h4:      ["1.25rem", { lineHeight: "1.75rem", fontWeight: "600" }], // 20/28
+        h5:      ["1.125rem", { lineHeight: "1.625rem", fontWeight: "600" }], // 18/26
+        h6:      ["1rem", { lineHeight: "1.5rem", fontWeight: "600" }],    // 16/24
+        "body-lg": ["1rem", { lineHeight: "1.5rem", fontWeight: "400" }],  // 16/24
+        body:    ["0.9375rem", { lineHeight: "1.375rem", fontWeight: "400" }], // 15/22
+        "body-sm": ["0.875rem", { lineHeight: "1.25rem", fontWeight: "400" }], // 14/20
+        caption: ["0.75rem", { lineHeight: "1.125rem", fontWeight: "400" }], // 12/18
+        tiny:    ["0.6875rem", { lineHeight: "1rem", fontWeight: "400" }],  // 11/16
+        // KPI card metric number
+        "kpi":   ["2.25rem", { lineHeight: "2.75rem", fontWeight: "700" }], // 36/44
+      },
       maxWidth: {
         content: "1600px",
       },

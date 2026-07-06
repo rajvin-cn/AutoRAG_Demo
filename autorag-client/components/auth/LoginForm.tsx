@@ -48,18 +48,34 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
-      <div>
-        <h2 className="text-2xl font-semibold text-slate-50">Sign in</h2>
-        <p className="mt-1 text-sm text-slate-400">
-          Welcome back to <span className="font-semibold text-brand">AutoRAG</span> Architect.
+      {/* Header */}
+      <div className="space-y-1">
+        <h2 className="text-xl font-semibold text-slate-50">Welcome back</h2>
+        <p className="text-sm text-slate-400">
+          Sign in to access your RAG pipelines and evaluation runs.
         </p>
       </div>
 
-      {/* Team demo credentials banner */}
-      <div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm text-blue-300">
-        <p className="font-semibold text-blue-200 mb-1">Team Demo Credentials</p>
-        <p>Email: <span className="font-mono text-blue-100">demo@autorag.dev</span></p>
-        <p>Password: <span className="font-mono text-blue-100">AutoRAG@2026</span></p>
+      {/* Demo credentials hint — subtle, pre-filled notice */}
+      <div className="flex items-start gap-3 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3.5 py-3">
+        <svg
+          className="mt-0.5 h-4 w-4 shrink-0 text-amber-400"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            fillRule="evenodd"
+            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z"
+            clipRule="evenodd"
+          />
+        </svg>
+        <div className="text-xs text-slate-400 leading-relaxed">
+          <span className="font-semibold text-amber-300">Demo session active.</span> Credentials are
+          pre-filled — click <span className="font-medium text-slate-300">Sign in</span> to enter the
+          platform. After login you will land on the Dashboard with access to all 9 agents, pipelines,
+          and evaluation tools.
+        </div>
       </div>
 
       {errorCode && (
@@ -71,9 +87,10 @@ export function LoginForm() {
         </p>
       )}
 
-      <div className="space-y-1">
-        <label htmlFor="login-email" className="block text-sm text-slate-400">
-          Email
+      {/* Email */}
+      <div className="space-y-1.5">
+        <label htmlFor="login-email" className="block text-xs font-medium text-slate-400 uppercase tracking-wide">
+          Email address
         </label>
         <input
           id="login-email"
@@ -87,10 +104,19 @@ export function LoginForm() {
         />
       </div>
 
-      <div className="space-y-1">
-        <label htmlFor="login-password" className="block text-sm text-slate-400">
-          Password
-        </label>
+      {/* Password */}
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between">
+          <label htmlFor="login-password" className="block text-xs font-medium text-slate-400 uppercase tracking-wide">
+            Password
+          </label>
+          <Link
+            href="/forgot-password"
+            className="text-xs text-accent-light transition-colors hover:text-accent"
+          >
+            Forgot password?
+          </Link>
+        </div>
         <input
           id="login-password"
           type="password"
@@ -103,36 +129,41 @@ export function LoginForm() {
         />
       </div>
 
-      <div className="flex items-center justify-between">
-        <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-400">
-          <input
-            type="checkbox"
-            checked={rememberMe}
-            onChange={(e) => setRememberMe(e.target.checked)}
-            className="h-4 w-4 rounded border-line bg-bg-input accent-accent"
-          />
-          Remember me
-        </label>
-        <Link
-          href="/forgot-password"
-          className="text-sm text-accent-light transition-colors hover:text-accent"
-        >
-          Forgot password?
-        </Link>
-      </div>
+      {/* Remember me */}
+      <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-400">
+        <input
+          type="checkbox"
+          checked={rememberMe}
+          onChange={(e) => setRememberMe(e.target.checked)}
+          className="h-4 w-4 rounded border-line bg-bg-input accent-accent"
+        />
+        Keep me signed in for 24 hours
+      </label>
 
+      {/* Submit */}
       <button
         type="submit"
         disabled={!canSubmit}
         className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-light disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {loading ? "Signing in…" : "Sign in"}
+        {loading ? "Signing in…" : "Sign in to AutoRAG"}
       </button>
+
+      {/* What happens next — short outcome guidance */}
+      <div className="rounded-lg bg-bg-card-hover px-3.5 py-3 text-xs text-slate-500 space-y-1">
+        <p className="font-medium text-slate-400">After signing in you can:</p>
+        <ul className="space-y-0.5 list-none">
+          <li className="flex items-center gap-2"><span className="text-brand">&#x2022;</span> Upload documents and run the ingestion pipeline</li>
+          <li className="flex items-center gap-2"><span className="text-brand">&#x2022;</span> Evaluate RAG quality with the Unified Score gate (target &ge;0.85)</li>
+          <li className="flex items-center gap-2"><span className="text-brand">&#x2022;</span> Monitor agent runs, latency, and cost in real-time</li>
+          <li className="flex items-center gap-2"><span className="text-brand">&#x2022;</span> Deploy pipelines with automatic rollback protection</li>
+        </ul>
+      </div>
 
       <p className="text-center text-sm text-slate-500">
         Don&apos;t have an account?{" "}
         <Link href="/signup" className="text-accent-light transition-colors hover:text-accent">
-          Create one
+          Request access
         </Link>
       </p>
     </form>

@@ -33,7 +33,7 @@ export function AppShell({ title, children }: AppShellProps) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Header title={title} onMenuClick={() => setMobileNavOpen(true)} />
-        <main className="flex-1 overflow-x-hidden">
+        <main className="flex-1 overflow-x-hidden bg-dot-grid">
           <div className="mx-auto max-w-content px-4 py-6 sm:px-6 sm:py-8">{children}</div>
         </main>
       </div>

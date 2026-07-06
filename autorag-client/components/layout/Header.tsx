@@ -1,6 +1,8 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { ArrowLeft, Home, Menu } from "lucide-react";
 
 import { useHealth } from "@/hooks/use-health";
 
@@ -10,25 +12,49 @@ interface HeaderProps {
   onMenuClick?: () => void;
 }
 
-/**
- * Top bar — page title, backend health dot (from useHealth), user avatar placeholder.
- * Auth/user identity is E-9; the avatar is a non-interactive placeholder here.
- */
 export function Header({ title = "Dashboard", onMenuClick }: HeaderProps) {
   const { healthy, service } = useHealth();
+  const pathname = usePathname();
+  const router = useRouter();
+  const isHome = pathname === "/dashboard";
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-line bg-bg-main/95 px-4 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-bg-main/95 px-4 backdrop-blur sm:px-6">
+      {/* Mobile hamburger */}
       <button
         type="button"
         onClick={onMenuClick}
         aria-label="Open navigation"
-        className="rounded-md p-1.5 text-slate-300 hover:bg-bg-card-hover md:hidden"
+        className="rounded-md p-1.5 text-slate-400 hover:bg-bg-card-hover hover:text-slate-100 md:hidden"
       >
         <Menu className="h-5 w-5" aria-hidden="true" />
       </button>
 
-      <h1 className="flex-1 truncate text-base font-semibold text-slate-100">{title}</h1>
+      {/* Back button — hidden on dashboard */}
+      {!isHome && (
+        <button
+          type="button"
+          onClick={() => router.back()}
+          aria-label="Go back"
+          className="rounded-md p-1.5 text-slate-400 hover:bg-bg-card-hover hover:text-slate-100 transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        </button>
+      )}
+
+      {/* Home button */}
+      <Link
+        href="/dashboard"
+        aria-label="Go to dashboard"
+        className="rounded-md p-1.5 text-slate-400 hover:bg-bg-card-hover hover:text-slate-100 transition-colors"
+      >
+        <Home className="h-4 w-4" aria-hidden="true" />
+      </Link>
+
+      {/* Divider */}
+      <span className="h-5 w-px bg-line" aria-hidden="true" />
+
+      <h1 className="flex-1 truncate text-sm font-semibold text-slate-100">{title}</h1>
 
       {/* Backend health dot */}
       <div
@@ -38,20 +64,26 @@ export function Header({ title = "Dashboard", onMenuClick }: HeaderProps) {
       >
         <span
           className={[
-            "inline-block h-2.5 w-2.5 rounded-full",
+            "inline-block h-2 w-2 rounded-full",
             healthy ? "bg-status-success" : "bg-status-error",
           ].join(" ")}
           aria-hidden="true"
         />
-        <span className="hidden sm:inline">{healthy ? (service ?? "online") : "offline"}</span>
+        <span className="hidden sm:inline text-xs">{healthy ? (service ?? "online") : "offline"}</span>
       </div>
 
-      {/* User avatar placeholder (identity wired in E-9) */}
-      <div
-        className="flex h-8 w-8 items-center justify-center rounded-full bg-accent/20 text-xs font-semibold text-accent-light"
-        aria-hidden="true"
-      >
-        AR
+      {/* User identity block — name + role + avatar */}
+      <div className="flex items-center gap-2.5 pl-2 border-l border-line">
+        <div className="hidden sm:block text-right leading-none">
+          <p className="text-xs font-semibold text-slate-200">Mahesh Kumar</p>
+          <p className="text-[10px] text-slate-500 mt-0.5">Administrator</p>
+        </div>
+        <div
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/20 text-xs font-bold text-accent-light ring-1 ring-accent/30"
+          title="Mahesh Kumar — Administrator"
+        >
+          MK
+        </div>
       </div>
     </header>
   );

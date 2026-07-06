@@ -6,21 +6,14 @@ import { LAST_STEP, WIZARD_STEPS } from "@/lib/wizard";
 
 interface WizardShellProps {
   currentStep: number;
-  /** Whether the current step's inputs are valid (Next/Finish enabled). */
   canAdvance: boolean;
   submitting: boolean;
   error: string | null;
   onBack: () => void;
-  /** Fires for both Next and Finish; the parent branches on currentStep. */
   onNext: () => void;
-  /** Active step content. */
   children: React.ReactNode;
 }
 
-/**
- * Wizard chrome (SOT §9): a 1–6 step indicator + Back / Next-or-Finish footer.
- * Advancing is gated on `canAdvance`; the active step body is passed as children.
- */
 export function WizardShell({
   currentStep,
   canAdvance,
@@ -33,52 +26,69 @@ export function WizardShell({
   const isLastStep = currentStep === LAST_STEP;
 
   return (
-    <div className="space-y-6">
-      {/* Step indicator */}
-      <ol className="flex flex-wrap items-center gap-2" aria-label="Wizard progress">
-        {WIZARD_STEPS.map((step, idx) => {
-          const state =
-            step.id < currentStep ? "complete" : step.id === currentStep ? "current" : "upcoming";
-          return (
-            <li key={step.key} className="flex items-center gap-2">
-              <div
-                aria-current={state === "current" ? "step" : undefined}
-                className={[
-                  "flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
-                  state === "complete" && "bg-accent/15 text-accent-light",
-                  state === "current" && "bg-accent text-white",
-                  state === "upcoming" && "bg-bg-card text-slate-500",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-              >
-                <span
-                  className={[
-                    "flex h-5 w-5 items-center justify-center rounded-full text-[10px]",
-                    state === "current" ? "bg-white/20" : "bg-black/30",
-                  ].join(" ")}
-                >
-                  {state === "complete" ? <Check className="h-3 w-3" aria-hidden="true" /> : step.id}
-                </span>
-                {step.title}
+    <div className="space-y-5">
+      {/* Step progress — numbered circles + connecting line (matches reference) */}
+      <div className="rounded-xl border border-line bg-bg-card px-6 py-4">
+        <div className="flex items-center gap-0 overflow-x-auto" aria-label="Wizard progress" role="list">
+          {WIZARD_STEPS.map((step, idx) => {
+            const status =
+              step.id < currentStep ? "done" : step.id === currentStep ? "active" : "pending";
+            return (
+              <div key={step.key} className="flex flex-1 min-w-0 items-center" role="listitem">
+                {/* Node */}
+                <div className="flex flex-col items-center gap-1.5 shrink-0">
+                  <div
+                    aria-current={status === "active" ? "step" : undefined}
+                    className={[
+                      "flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ring-2 transition-all",
+                      status === "done" && "bg-accent ring-accent text-white",
+                      status === "active" && "bg-accent ring-accent/40 text-white shadow-md shadow-accent/30",
+                      status === "pending" && "bg-bg-main ring-line text-slate-500",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                  >
+                    {status === "done" ? (
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      step.id
+                    )}
+                  </div>
+                  <span
+                    className={[
+                      "text-[10px] font-medium whitespace-nowrap",
+                      status === "active" ? "text-accent-light" : "text-slate-600",
+                    ].join(" ")}
+                  >
+                    {step.title}
+                  </span>
+                </div>
+                {/* Connector line */}
+                {idx < WIZARD_STEPS.length - 1 && (
+                  <div
+                    className={[
+                      "flex-1 h-px mx-2 transition-colors",
+                      step.id < currentStep ? "bg-accent/50" : "bg-line",
+                    ].join(" ")}
+                    aria-hidden="true"
+                  />
+                )}
               </div>
-              {idx < WIZARD_STEPS.length - 1 && (
-                <ChevronRight className="h-4 w-4 text-slate-600" aria-hidden="true" />
-              )}
-            </li>
-          );
-        })}
-      </ol>
+            );
+          })}
+        </div>
+      </div>
 
-      {/* Active step body */}
-      <div className="animate-fade-in rounded-xl border border-line bg-bg-card p-5 sm:p-6">
-        {children}
+      {/* Step body */}
+      <div className="animate-fade-in rounded-xl border border-line bg-bg-card">
+        <div className="p-5 sm:p-6">{children}</div>
       </div>
 
       {error && (
-        <p className="text-sm text-status-error" role="alert">
-          {error}
-        </p>
+        <div className="flex items-center gap-2 rounded-lg border border-red-500/20 bg-red-500/5 px-4 py-2.5" role="alert">
+          <span className="h-1.5 w-1.5 rounded-full bg-red-400 shrink-0" />
+          <p className="text-sm text-red-400">{error}</p>
+        </div>
       )}
 
       {/* Footer nav */}
@@ -87,7 +97,7 @@ export function WizardShell({
           type="button"
           onClick={onBack}
           disabled={currentStep === 1 || submitting}
-          className="inline-flex items-center gap-1 rounded-lg border border-line px-4 py-2 text-sm font-medium text-slate-300 hover:bg-bg-card-hover disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-4 py-2 text-sm font-medium text-slate-300 hover:bg-bg-card-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           Back
@@ -96,8 +106,8 @@ export function WizardShell({
         <button
           type="button"
           onClick={onNext}
-          disabled={!canAdvance}
-          className="inline-flex items-center gap-1 rounded-lg bg-accent px-5 py-2 text-sm font-semibold text-white hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-40"
+          disabled={!canAdvance || submitting}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-6 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40 transition-all shadow-md shadow-blue-600/20 hover:shadow-blue-500/30"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           {isLastStep ? "Finish" : "Next"}
