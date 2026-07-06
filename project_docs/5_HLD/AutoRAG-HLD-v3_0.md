@@ -290,8 +290,11 @@ The Next.js 15 dashboard (`autorag-client/`) is structured as a set of route gro
 | Auth | `/(auth)/login`, `/signup`, `/forgot-password` | E-9 ✅ | Email/password only — no sidebar layout |
 | Core | `/dashboard`, `/configurator` | E-4, E-5 ✅ | Main pipeline management |
 | Live | `/dashboard/[id]` | E-6 ✅ | Real-time 9-agent progress |
-| RAG | `/retrieve`, `/evaluate` | E-10 ✅, E-11 ✅ | Retrieval + evaluation results |
-| Ops | `/deploy`, `/audit-log`, `/settings/*` | E-12 ✅, E-13 ✅, E-14 ✅ | Deployment, audit, and configuration |
+| RAG | `/retrieve`, `/evaluation` | E-10 ✅, E-11 ✅ | Retrieval + evaluation results |
+| Ops | `/deploy`, `/audit`, `/settings/*` | E-12 ✅, E-13 ✅, E-14 ✅ | Deployment, audit, and configuration |
+| Agents | `/observe`, `/diagnose`, `/improve` | F-21 ✅, F-14 ✅, F-15 ✅ | Observer, Diagnoser, Improver workspaces |
+| Data | `/experiments`, `/documents`, `/knowledge` | F-16 ✅, F-17 ✅, F-18 ✅ | Experiments, documents, knowledge base |
+| System | `/health`, `/pipelines/[id]/history` | F-19 ✅, F-20 ✅ | System health + pipeline version history |
 
 ### Component Hierarchy
 
@@ -307,7 +310,7 @@ Layout (Sidebar 260px + Header)
 - **Theme**: Dark-first (`#030712` background). Accent: `#7C3AED` (Rule 25 SOT).
 - **Typography**: Inter (UI) + JetBrains Mono (trace IDs, score values).
 - **Animations**: All wrapped with `prefers-reduced-motion` guard.
-- **Full spec**: `project-guides/AutoRAG_UI_UX_DESIGN_SYSTEM_v1_0.md`
+- **Full spec**: `project-guides/Frontend-Engineering-Handbook-v2.0.md` (36 chapters — Ch 10-14 design tokens, Ch 19-21 auth/dashboard/configurator, Ch 22-34 feature pages)
 
 ---
 

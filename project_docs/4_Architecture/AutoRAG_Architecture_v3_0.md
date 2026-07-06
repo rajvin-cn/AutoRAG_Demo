@@ -388,20 +388,19 @@ Auto-Cleanup: Shut down Blue after success
 
 ## 12. Observability & LLMOps
 
-### Phase 1 (ECS Native)
+### Phase 1 (Full Stack — Implemented)
 
-- **Logs**: AWS CloudWatch (built-in)
-- **Metrics**: CloudWatch basic metrics + custom metrics (Unified Score, latency)
-- **Tracing**: AWS X-Ray + X-Trace-ID propagation
-- **Errors**: Grafana Alerting + CloudWatch Alarms (error rate, latency thresholds)
-- **Alerts**: CloudWatch Alarms → SNS
+- **Logs**: AWS CloudWatch (ECS native)
+- **Metrics**: Prometheus → Grafana (8 dashboards — full AI metrics) + CloudWatch basic metrics
+- **Tracing**: X-Trace-ID propagation through all 9 agent nodes + audit_log
+- **Errors**: Grafana Alerting + CloudWatch Alarms (error_rate > 1%, p95 > 3s, score < 0.85)
+- **Alerts**: Grafana Alerting → SNS; Observer Agent reads Prometheus metrics for auto-rollback
 
-### Phase 2 (Full Observability Stack)
+### Phase 2 (Extended Observability — Planned)
 
-- Prometheus → Grafana (8 dashboards)
-- OpenTelemetry (richer agent-level spans)
-- Loki (richer log querying)
-- Grafana Alerting → Slack / PagerDuty
+- OpenTelemetry (richer agent-level spans with span linking)
+- Loki (richer log querying and correlation)
+- Grafana Alerting → Slack / PagerDuty (beyond SNS)
 
 ### Key Metrics
 
