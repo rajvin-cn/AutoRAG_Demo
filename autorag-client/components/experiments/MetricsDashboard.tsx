@@ -28,7 +28,7 @@ const CHART_STYLE = {
 export function MetricsDashboard({ data }: Props) {
   if (data.length === 0) {
     return (
-      <div className="flex h-40 items-center justify-center rounded-lg border border-neutral-800 text-neutral-500 text-sm">
+      <div className="flex h-40 items-center justify-center rounded-lg border border-gray-200 text-gray-400 text-sm">
         No scored experiments to chart yet.
       </div>
     );
@@ -37,8 +37,8 @@ export function MetricsDashboard({ data }: Props) {
   return (
     <div className="grid gap-6 md:grid-cols-2">
       {/* Score Trend */}
-      <div className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-neutral-400">
+      <div className="rounded-lg border border-gray-200 bg-white p-4">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
           Unified Score Trend
         </p>
         <ResponsiveContainer width="100%" height={180}>
@@ -57,8 +57,8 @@ export function MetricsDashboard({ data }: Props) {
       </div>
 
       {/* Latency Trend */}
-      <div className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-neutral-400">
+      <div className="rounded-lg border border-gray-200 bg-white p-4">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
           Latency p95 (ms)
         </p>
         <ResponsiveContainer width="100%" height={180}>
@@ -77,8 +77,8 @@ export function MetricsDashboard({ data }: Props) {
       </div>
 
       {/* Cost Trend */}
-      <div className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-neutral-400">
+      <div className="rounded-lg border border-gray-200 bg-white p-4">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
           Cost / Query (USD)
         </p>
         <ResponsiveContainer width="100%" height={180}>
@@ -96,8 +96,8 @@ export function MetricsDashboard({ data }: Props) {
       </div>
 
       {/* Experiment Frequency (count by version) */}
-      <div className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-neutral-400">
+      <div className="rounded-lg border border-gray-200 bg-white p-4">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
           Experiment Count by Version
         </p>
         <ResponsiveContainer width="100%" height={180}>

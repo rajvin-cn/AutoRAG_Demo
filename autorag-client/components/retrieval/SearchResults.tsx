@@ -19,12 +19,12 @@ interface SearchResultsProps {
 export function SearchResults({ chunks, originalQuery, rewrittenQuery }: SearchResultsProps) {
   if (!chunks || chunks.length === 0) {
     return (
-      <div className="bg-[#0F172A] border border-[#1E293B] rounded-2xl p-8 text-center">
+      <div className="bg-white border border-gray-200 rounded-2xl p-8 text-center">
         <div className="max-w-md mx-auto">
           <div className="w-16 h-16 bg-[#1E293B] rounded-full flex items-center justify-center mx-auto mb-4">
             <FileText className="w-8 h-8 text-[#64748B]" />
           </div>
-          <h3 className="text-lg font-semibold text-white mb-2">No Results Found</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-2">No Results Found</h3>
           <p className="text-[#94A3B8] text-sm">
             No chunks were retrieved for this query. Try adjusting your search terms or pipeline configuration.
           </p>
@@ -34,27 +34,27 @@ export function SearchResults({ chunks, originalQuery, rewrittenQuery }: SearchR
   }
 
   return (
-    <div className="bg-[#0F172A] border border-[#1E293B] rounded-2xl p-6">
+    <div className="bg-white border border-gray-200 rounded-2xl p-6">
       <div className="mb-6">
-        <h2 className="text-xl font-semibold text-white mb-4">Retrieved Chunks</h2>
+        <h2 className="text-xl font-semibold text-gray-900 mb-4">Retrieved Chunks</h2>
 
         {/* Query Comparison */}
         {originalQuery && rewrittenQuery && originalQuery !== rewrittenQuery && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            <div className="bg-[#0D1629] border border-[#1E293B] rounded-lg p-3">
+            <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-xs text-[#64748B] mb-1">Original Query</p>
               <p className="text-sm text-[#94A3B8]">{originalQuery}</p>
             </div>
-            <div className="bg-[#0D1629] border border-[#7C3AED] rounded-lg p-3">
+            <div className="bg-gray-50 border border-purple-400 rounded-lg p-3">
               <p className="text-xs text-[#7C3AED] mb-1">Rewritten Query</p>
-              <p className="text-sm text-white">{rewrittenQuery}</p>
+              <p className="text-sm text-gray-900">{rewrittenQuery}</p>
             </div>
           </div>
         )}
 
         {/* Results Count */}
         <p className="text-sm text-[#94A3B8]">
-          Found <span className="font-semibold text-white">{chunks.length}</span> relevant chunks
+          Found <span className="font-semibold text-gray-900">{chunks.length}</span> relevant chunks
         </p>
       </div>
 
@@ -79,9 +79,9 @@ function ChunkCard({ chunk, rank }: { chunk: RetrievedChunk; rank: number }) {
   };
 
   const getSimilarityColor = (score: number) => {
-    if (score >= 0.85) return 'bg-[#10B981] text-white';
-    if (score >= 0.70) return 'bg-[#F59E0B] text-white';
-    return 'bg-[#EF4444] text-white';
+    if (score >= 0.85) return 'bg-[#10B981] text-gray-900';
+    if (score >= 0.70) return 'bg-[#F59E0B] text-gray-900';
+    return 'bg-[#EF4444] text-gray-900';
   };
 
   const getSimilarityBorderColor = (score: number) => {
@@ -92,7 +92,7 @@ function ChunkCard({ chunk, rank }: { chunk: RetrievedChunk; rank: number }) {
 
   return (
     <div
-      className={`bg-[#0D1629] border-2 ${getSimilarityBorderColor(chunk.similarity_score)} rounded-xl p-4 transition-all motion-safe:hover:border-[#7C3AED]`}
+      className={`bg-gray-50 border-2 ${getSimilarityBorderColor(chunk.similarity_score)} rounded-xl p-4 transition-all motion-safe:hover:border-blue-400`}
     >
       {/* Header */}
       <div className="flex items-start justify-between mb-3">
@@ -124,7 +124,7 @@ function ChunkCard({ chunk, rank }: { chunk: RetrievedChunk; rank: number }) {
 
       {/* Chunk Text Preview */}
       <div className="mb-3">
-        <p className={`text-sm text-white leading-relaxed ${!isExpanded && 'line-clamp-3'}`}>
+        <p className={`text-sm text-gray-900 leading-relaxed ${!isExpanded && 'line-clamp-3'}`}>
           {chunk.text}
         </p>
       </div>
@@ -145,10 +145,10 @@ function ChunkCard({ chunk, rank }: { chunk: RetrievedChunk; rank: number }) {
       </div>
 
       {/* Action Buttons */}
-      <div className="flex items-center gap-2 pt-2 border-t border-[#1E293B]">
+      <div className="flex items-center gap-2 pt-2 border-t border-gray-200">
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#94A3B8] hover:text-white transition-colors"
+          className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#94A3B8] hover:text-gray-900 transition-colors"
         >
           {isExpanded ? (
             <>
@@ -165,13 +165,13 @@ function ChunkCard({ chunk, rank }: { chunk: RetrievedChunk; rank: number }) {
 
         <button
           onClick={handleCopy}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#94A3B8] hover:text-white transition-colors"
+          className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#94A3B8] hover:text-gray-900 transition-colors"
         >
           <Copy className="w-3.5 h-3.5" />
           {copied ? 'Copied!' : 'Copy'}
         </button>
 
-        <button className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#94A3B8] hover:text-white transition-colors">
+        <button className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#94A3B8] hover:text-gray-900 transition-colors">
           <ExternalLink className="w-3.5 h-3.5" />
           View Source
         </button>

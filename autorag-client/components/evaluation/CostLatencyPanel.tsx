@@ -81,7 +81,7 @@ function KpiCard({ label, value, sublabel, status }: KpiCardProps) {
 
   return (
     <div
-      className={`rounded-lg border border-slate-700 border-l-4 ${borderColor[status]} bg-slate-800 p-4`}
+      className={`rounded-lg border border-gray-200 border-l-4 ${borderColor[status]} bg-gray-100 p-4`}
     >
       <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
         {label}

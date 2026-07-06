@@ -17,11 +17,11 @@ interface MetricsDashboardProps {
 export function MetricsDashboard({ metrics }: MetricsDashboardProps) {
   if (!metrics) {
     return (
-      <div className="bg-[#0F172A] border border-[#1E293B] rounded-2xl p-6">
-        <h2 className="text-xl font-semibold text-white mb-4">Performance Metrics</h2>
-        <div className="bg-[#0D1629] border border-[#1E293B] rounded-lg p-8 text-center">
-          <Clock className="w-12 h-12 text-[#64748B] mx-auto mb-3" />
-          <p className="text-[#94A3B8] text-sm">
+      <div className="bg-white border border-gray-200 rounded-2xl p-6">
+        <h2 className="text-xl font-semibold text-gray-900 mb-4">Performance Metrics</h2>
+        <div className="bg-gray-50 border border-gray-200 rounded-lg p-8 text-center">
+          <Clock className="w-12 h-12 text-gray-500 mx-auto mb-3" />
+          <p className="text-gray-500 text-sm">
             Run a retrieval query to see performance metrics
           </p>
         </div>
@@ -43,8 +43,8 @@ export function MetricsDashboard({ metrics }: MetricsDashboardProps) {
   const status = getTotalLatencyStatus();
 
   return (
-    <div className="bg-[#0F172A] border border-[#1E293B] rounded-2xl p-6">
-      <h2 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
+    <div className="bg-white border border-gray-200 rounded-2xl p-6">
+      <h2 className="text-xl font-semibold text-gray-900 mb-6 flex items-center gap-2">
         <Zap className="w-5 h-5 text-[#7C3AED]" />
         Performance Metrics
       </h2>
@@ -52,7 +52,7 @@ export function MetricsDashboard({ metrics }: MetricsDashboardProps) {
       {/* Total Latency - Primary Metric */}
       <div className="bg-gradient-to-br from-[#0D1629] to-[#1E293B] border-2 border-[#7C3AED] rounded-xl p-6 mb-6">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-sm text-[#94A3B8]">Total Latency</span>
+          <span className="text-sm text-gray-500">Total Latency</span>
           <span className={`text-xs font-semibold px-2.5 py-1 rounded-md ${status.color} bg-opacity-10`}>
             {status.icon} {status.label}
           </span>
@@ -61,7 +61,7 @@ export function MetricsDashboard({ metrics }: MetricsDashboardProps) {
           <span className={`text-4xl font-bold font-mono ${status.color}`}>
             {metrics.total_latency_ms}
           </span>
-          <span className="text-lg text-[#64748B]">ms</span>
+          <span className="text-lg text-gray-500">ms</span>
         </div>
         {metrics.total_latency_ms >= 3000 && (
           <div className="mt-3 flex items-start gap-2 text-xs text-[#EF4444]">
@@ -114,13 +114,13 @@ export function MetricsDashboard({ metrics }: MetricsDashboardProps) {
       </div>
 
       {/* Token Count */}
-      <div className="bg-[#0D1629] border border-[#1E293B] rounded-lg p-4">
+      <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <FileText className="w-4 h-4 text-[#64748B]" />
-            <span className="text-sm text-[#94A3B8]">Retrieved Tokens</span>
+            <FileText className="w-4 h-4 text-gray-500" />
+            <span className="text-sm text-gray-500">Retrieved Tokens</span>
           </div>
-          <span className="text-lg font-bold font-mono text-white">
+          <span className="text-lg font-bold font-mono text-gray-900">
             {metrics.retrieved_tokens.toLocaleString()}
           </span>
         </div>
@@ -144,23 +144,23 @@ function MetricCard({ label, value, unit, percentage }: MetricCardProps) {
   };
 
   return (
-    <div className="bg-[#0D1629] border border-[#1E293B] rounded-lg p-3 transition-all motion-safe:hover:border-[#7C3AED]">
-      <p className="text-xs text-[#64748B] mb-1">{label}</p>
+    <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 transition-all motion-safe:hover:border-[#7C3AED]">
+      <p className="text-xs text-gray-500 mb-1">{label}</p>
       <div className="flex items-baseline gap-1 mb-1">
         <span className={`text-lg font-bold font-mono ${getLatencyColor(value)}`}>
           {value}
         </span>
-        <span className="text-xs text-[#64748B]">{unit}</span>
+        <span className="text-xs text-gray-500">{unit}</span>
       </div>
       <div className="flex items-center gap-2">
         {/* Progress Bar */}
-        <div className="flex-1 h-1.5 bg-[#1E293B] rounded-full overflow-hidden">
+        <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
           <div
             className="h-full bg-[#7C3AED] rounded-full transition-all duration-500"
             style={{ width: `${Math.min(percentage, 100)}%` }}
           />
         </div>
-        <span className="text-xs text-[#64748B] font-mono">
+        <span className="text-xs text-gray-500 font-mono">
           {percentage.toFixed(0)}%
         </span>
       </div>

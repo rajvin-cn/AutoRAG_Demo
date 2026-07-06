@@ -30,17 +30,17 @@ export function PromotionPanel({ selected, onPromote }: Props) {
 
   if (selected.length === 0) {
     return (
-      <div className="rounded-lg border border-neutral-800 bg-neutral-900 p-4 text-sm text-neutral-500">
+      <div className="rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-400">
         Select experiments from the table to manage promotions.
       </div>
     );
   }
 
   return (
-    <div className="rounded-lg border border-neutral-800 bg-neutral-900">
-      <div className="border-b border-neutral-800 px-4 py-3">
+    <div className="rounded-lg border border-gray-200 bg-white">
+      <div className="border-b border-gray-200 px-4 py-3">
         <h3 className="text-sm font-semibold text-neutral-200">Promotion Queue</h3>
-        <p className="mt-0.5 text-xs text-neutral-500">
+        <p className="mt-0.5 text-xs text-gray-400">
           Unified Score &ge; {DEPLOY_GATE} required for autonomous promotion.
         </p>
       </div>
@@ -75,7 +75,7 @@ export function PromotionPanel({ selected, onPromote }: Props) {
             return (
               <li key={`done-${id}`} className="flex items-center gap-3 px-4 py-3">
                 <CheckCircle className="h-4 w-4 text-purple-400" />
-                <span className="text-sm text-neutral-400">
+                <span className="text-sm text-gray-500">
                   {rec.pipelineName} v{rec.version} — promoted
                 </span>
               </li>
@@ -85,7 +85,7 @@ export function PromotionPanel({ selected, onPromote }: Props) {
         {ineligible.map((rec) => (
           <li key={`ineligible-${rec.id}`} className="flex items-center gap-3 px-4 py-3">
             <XCircle className="h-4 w-4 text-red-400" />
-            <span className="text-sm text-neutral-500">
+            <span className="text-sm text-gray-400">
               {rec.pipelineName} v{rec.version} — score{" "}
               <span className="text-red-400">{rec.unifiedScore?.toFixed(3) ?? "n/a"}</span> below gate
             </span>

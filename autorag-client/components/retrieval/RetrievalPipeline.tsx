@@ -28,12 +28,12 @@ const STAGE_LABELS: Record<string, string> = {
 export function RetrievalPipeline({ stages, isLoading = false }: RetrievalPipelineProps) {
   if (!stages || stages.length === 0) {
     return (
-      <div className="bg-[#0F172A] border border-[#1E293B] rounded-2xl p-8 text-center">
+      <div className="bg-white border border-gray-200 rounded-2xl p-8 text-center">
         <div className="max-w-md mx-auto">
           <div className="w-16 h-16 bg-[#1E293B] rounded-full flex items-center justify-center mx-auto mb-4">
             <ChevronRight className="w-8 h-8 text-[#64748B]" />
           </div>
-          <h3 className="text-lg font-semibold text-white mb-2">No Retrieval Results Yet</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-2">No Retrieval Results Yet</h3>
           <p className="text-[#94A3B8] text-sm">
             Run a query above to see the retrieval pipeline visualization
           </p>
@@ -43,8 +43,8 @@ export function RetrievalPipeline({ stages, isLoading = false }: RetrievalPipeli
   }
 
   return (
-    <div className="bg-[#0F172A] border border-[#1E293B] rounded-2xl p-6">
-      <h2 className="text-xl font-semibold text-white mb-6">Retrieval Pipeline</h2>
+    <div className="bg-white border border-gray-200 rounded-2xl p-6">
+      <h2 className="text-xl font-semibold text-gray-900 mb-6">Retrieval Pipeline</h2>
 
       <div className="space-y-3">
         {stages.map((stage, index) => (
@@ -87,9 +87,9 @@ function StageCard({ stage, isLoading }: { stage: RetrievalStage; isLoading: boo
       case 'failed':
         return 'border-[#EF4444]';
       case 'running':
-        return 'border-[#7C3AED]';
+        return 'border-purple-400';
       default:
-        return 'border-[#1E293B]';
+        return 'border-gray-200';
     }
   };
 
@@ -101,13 +101,13 @@ function StageCard({ stage, isLoading }: { stage: RetrievalStage; isLoading: boo
 
   return (
     <div
-      className={`bg-[#0D1629] border-2 ${getStatusColor()} rounded-xl p-4 transition-all motion-safe:hover:border-[#7C3AED]`}
+      className={`bg-gray-50 border-2 ${getStatusColor()} rounded-xl p-4 transition-all motion-safe:hover:border-blue-400`}
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3 flex-1">
           {getStatusIcon()}
           <div className="flex-1">
-            <h3 className="font-semibold text-white">
+            <h3 className="font-semibold text-gray-900">
               {STAGE_LABELS[stage.stage_name] || stage.stage_name}
             </h3>
             {stage.output && (

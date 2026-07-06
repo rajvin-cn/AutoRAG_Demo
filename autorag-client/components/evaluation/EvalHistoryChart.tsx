@@ -33,7 +33,7 @@ const TOOLTIP_STYLE = {
 export function EvalHistoryChart({ history }: EvalHistoryChartProps) {
   if (history.length === 0) {
     return (
-      <div className="flex h-48 items-center justify-center rounded-lg border border-slate-700 bg-slate-800/50">
+      <div className="flex h-48 items-center justify-center rounded-lg border border-gray-200 bg-gray-50">
         <p className="text-sm text-gray-400">No evaluation history yet</p>
       </div>
     );

@@ -72,7 +72,7 @@ export function EvaluationDashboard() {
           onKeyDown={(e) => e.key === "Enter" && fetchScore(runId)}
           placeholder="Enter run_id to load evaluation results…"
           aria-label="Evaluation run ID"
-          className="flex-1 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-gray-800 placeholder-slate-500 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
+          className="flex-1 rounded-lg border border-gray-200 bg-gray-100 px-4 py-2 text-sm text-gray-800 placeholder-slate-500 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
         />
         <button
           type="button"
@@ -103,13 +103,13 @@ export function EvaluationDashboard() {
       {/* Loading skeleton */}
       {loading && (
         <div className="space-y-4" aria-hidden="true">
-          <div className="h-40 animate-pulse rounded-lg bg-slate-800" />
+          <div className="h-40 animate-pulse rounded-lg bg-gray-100" />
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-28 animate-pulse rounded-lg bg-slate-800" />
+              <div key={i} className="h-28 animate-pulse rounded-lg bg-gray-100" />
             ))}
           </div>
-          <div className="h-32 animate-pulse rounded-lg bg-slate-800" />
+          <div className="h-32 animate-pulse rounded-lg bg-gray-100" />
         </div>
       )}
 
@@ -129,7 +129,7 @@ export function EvaluationDashboard() {
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[220px_1fr]">
             <section
               aria-labelledby="gauge-heading"
-              className="flex flex-col items-center justify-center rounded-lg border border-slate-700 bg-slate-800/60 p-6"
+              className="flex flex-col items-center justify-center rounded-lg border border-gray-200 bg-gray-50 p-6"
             >
               <h2
                 id="gauge-heading"
@@ -187,7 +187,7 @@ export function EvaluationDashboard() {
         >
           Evaluation History
         </h2>
-        <div className="rounded-lg border border-slate-700 bg-slate-800/60 p-4">
+        <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
           <EvalHistoryChart history={MOCK_HISTORY} />
         </div>
       </section>

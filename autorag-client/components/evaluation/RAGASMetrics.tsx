@@ -39,7 +39,7 @@ export function RAGASMetrics({ metrics }: RAGASMetricsProps) {
           ? "border-red-700"
           : belowTarget
           ? "border-amber-700"
-          : "border-slate-700";
+          : "border-gray-200";
 
         const valueClass = blocked
           ? "text-red-500"
@@ -56,7 +56,7 @@ export function RAGASMetrics({ metrics }: RAGASMetricsProps) {
         return (
           <div
             key={spec.key}
-            className={`rounded-lg border ${borderClass} bg-slate-800/70 p-4 animate-fade-in`}
+            className={`rounded-lg border ${borderClass} bg-white p-4 animate-fade-in`}
           >
             <div className="flex items-start justify-between gap-2">
               <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
@@ -83,7 +83,7 @@ export function RAGASMetrics({ metrics }: RAGASMetricsProps) {
             </p>
 
             {/* Progress bar */}
-            <div className="mt-2 h-1 w-full rounded-full bg-slate-700">
+            <div className="mt-2 h-1 w-full rounded-full bg-gray-200">
               <div
                 className={`h-1 rounded-full ${barColor} motion-safe:transition-all motion-safe:duration-500`}
                 style={{ width: `${Math.min(value * 100, 100)}%` }}
