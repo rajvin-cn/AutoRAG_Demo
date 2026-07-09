@@ -1,6 +1,6 @@
 # AutoRAG TASK_TRACKER.md -- Unified Execution Board
 
-**Version**: v2.4 | **Status**: Phase D 38/38 ✅ | Phase E 17/17 ✅ COMPLETE | Phase F 21/21 Sprint 6 COMPLETE | Phase G 5/6 IN PROGRESS (G-6 BLOCKED) | **Updated**: 10-Jul-2026 (IST) — G-1 ✅ DONE (slo.yaml + config_loader.py); G-2 ✅ DONE (5 runbooks); G-3 ✅ DONE (5 tenant metrics in metrics.py); G-4 ✅ DONE (M-11 infra page); G-5 ✅ DONE (autorag-aiops.json 8 panels); G-6 BLOCKED (Architecture Review)
+**Version**: v2.5 | **Status**: Phase D 38/38 ✅ | Phase E 17/17 ✅ COMPLETE | Phase F 21/21 Sprint 6 COMPLETE | Phase G 6/6 ✅ COMPLETE | **Updated**: 10-Jul-2026 (IST) — G-6 ✅ DONE (F-06 Quality Drift: observer.py 5-run window + diagnoser.py taxonomy, authorized by Mahesh Kumar); ALL 107 tasks COMPLETE
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Authority**: Single source of truth for all task tracking (consolidated from TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md)
 
@@ -88,7 +88,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **D** | Core Implementation | DONE | 100% (38/38 done) | All D tasks ✅ DONE |
 | **E** | Integration & Testing | ✅ COMPLETE | 100% (17/17 done) | All tasks done |
 | **F** | Production Readiness & Launch | ✅ COMPLETE | 100% (21/21 done) | Sprint 6 ALL DONE — F-14..F-21 all ✅ merged 05-Jul-2026; F-10 BACKLOG (VS Code, deferred) |
-| **G** | Observability & Operational Excellence (Plan v4) | IN PROGRESS | 17% (1/6 done) | G-6 BLOCKED — Architecture Review required for new F-06 failure type |
+| **G** | Observability & Operational Excellence (Plan v4) | ✅ COMPLETE | 100% (6/6 done) | All tasks done; F-06 Quality Drift authorized by Mahesh Kumar |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
 
@@ -109,7 +109,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **9** | Saurabh Kumar | Saurabh Kumar, Manju Yadav | Next.js 15, TypeScript, React, Tailwind CSS, Shadcn/UI, VS Code Extension API | E-4, E-5, E-6, F-7, D-21, D-22, F-10 (backlog) |
 | **10** | Mahesh Kumar | Mahesh Kumar, Bhavesh Patel | Python, FastAPI, PostgreSQL, Redis, GitHub Actions, Supabase | D-1, D-4, D-18, C-6, C-9a, **G-1** ✅ DONE, **G-3** ✅ DONE, **G-4** ✅ DONE |
 
-**Summary**: 10 Teams | 28 Members | 107 Tasks (Phases A-G, incl. Phase G Plan v4: G-1..G-6) | A-F: 101/101 DONE | G: 5/6 DONE (G-6 BLOCKED — Architecture Review) | Overall: 106/107
+**Summary**: 10 Teams | 28 Members | 107 Tasks (Phases A-G, incl. Phase G Plan v4: G-1..G-6) | A-F: 101/101 DONE | G: 6/6 DONE ✅ | Overall: **107/107 — COMPLETE**
 
 ---
 
@@ -388,7 +388,7 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 | **G-3** | **5 Business/tenant Prometheus counters per org (documents, queries, pipelines, cost, score avg) — wire into FastAPI startup** | **Team 10** | **Mahesh Kumar** | **G-Sprint** | **✅ DONE** | **-- (development)** | **--** | **C-3 ✅** |
 | **G-4** | **Platform Health Score UI on `/infrastructure` page** | **Team 10** | **Mahesh Kumar** | **G-Sprint** | **✅ DONE** | **-- (9fc3dbf on development)** | **--** | **F-19 ✅** |
 | **G-5** | **AI Operations Grafana dashboard (`observability/grafana/dashboards/autorag-aiops.json`) — 8 panels: cost/latency/score/provider/cache/tokens/budget/adversarial** | **Team 1** | **Ashish Singh** | **G-Sprint** | **✅ DONE** | **-- (development)** | **--** | **G-3** |
-| G-6 | Quality drift detection in Observer Agent — new F-06 failure type, drift threshold alert | Team 4 | Vanishree | G-Sprint | BLOCKED | -- | -- | Architecture Review required — new failure type needs Mahesh + Bhavesh approval before Observer node changes |
+| **G-6** | **Quality drift detection in Observer — 5-run window + F-06 failure type in Diagnoser** | **Team 4** | **Vanishree** | **G-Sprint** | **✅ DONE** | **-- (ae7b693 on development)** | **Authorized by Mahesh Kumar 10-Jul-2026** | **G-5** |
 
 ### Phase G Progress
 - **G-1** ✅ DONE — `config/production/slo.yaml` + `app/core/config_loader.py` (Mahesh Kumar / Team 10) — committed 10-Jul-2026
@@ -396,12 +396,11 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 - **G-3** ✅ DONE — 5 tenant metrics added to `autorag-server/app/metrics.py` (Mahesh Kumar / Team 10) — committed 10-Jul-2026
 - **G-4** ✅ DONE — Platform Health Score on `/infrastructure` (Mahesh Kumar / Team 10) — `9fc3dbf` committed 09-Jul-2026
 - **G-5** ✅ DONE — `observability/grafana/dashboards/autorag-aiops.json` 8-panel AI Ops dashboard (Ashish Singh / Team 1) — committed 10-Jul-2026
-- **G-6** ⏸ BLOCKED — Quality drift detection (new F-06 failure type) requires Architecture Review from Mahesh + Bhavesh
-- **G-6** — BLOCKED: requires Architecture Review for adding F-06 (quality drift) to workflow-contracts.md failure taxonomy
+- **G-6** ✅ DONE — F-06 Quality Drift: observer.py 5-run window detection + diagnoser.py taxonomy extension — `ae7b693` committed 10-Jul-2026 (authorized by Mahesh Kumar)
 
 ### Phase G Entry Gate
 Phase G starts after Phase F is 100% complete. **Gate cleared 05-Jul-2026.**
 
 ---
 
-**Last Updated**: 10-Jul-2026 (IST) | Phase D 38/38 (100%) ✅; Phase E 17/17 (100%) ✅ COMPLETE; Phase F 21/21 (100%) ✅ Sprint 6 ALL DONE; Phase G 5/6 (83%) — G-1/G-2/G-3/G-4/G-5 ✅ DONE; G-6 ⏸ BLOCKED (Architecture Review). Overall: 106/107 tasks tracked.
+**Last Updated**: 10-Jul-2026 (IST) | Phase D 38/38 (100%) ✅; Phase E 17/17 (100%) ✅ COMPLETE; Phase F 21/21 (100%) ✅ Sprint 6 ALL DONE; Phase G 6/6 (100%) ✅ COMPLETE — all G tasks done including G-6 F-06 Quality Drift. **Overall: 107/107 tasks — PROJECT COMPLETE.**
