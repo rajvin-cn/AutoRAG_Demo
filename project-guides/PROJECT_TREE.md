@@ -1,6 +1,6 @@
 # AutoRAG Architect -- Complete Project Tree
 
-**Version**: v3.0 | **Updated**: 05-Jul-2026 (IST)
+**Version**: v3.0 | **Updated**: 09-Jul-2026 (IST)
 **Purpose**: Master reference for repository folder structure, file organization, and what each component does
 
 > **Use this guide to:**
@@ -213,7 +213,7 @@ autorag-server/
 
 ## 4. Frontend (autorag-client)
 
-The Next.js 15 dashboard where users configure and monitor pipelines. All pages owned by **Team 9** (Lead: Saurabh Kumar). Phase E: E-4 ✅, E-5 ✅, E-6 ✅, E-9 ✅, E-10 ✅, E-11 ✅, E-12 ✅, E-13 ✅, E-14 ✅ — Phase E 17/17 COMPLETE. Sprint 6 active: F-14..F-16, F-18..F-21 PENDING; F-17 ✅ DONE (PR #38).
+The Next.js 15 dashboard where users configure and monitor pipelines. All pages owned by **Team 9** (Lead: Saurabh Kumar). Phase E 17/17 ✅ COMPLETE. Phase F 21/21 ✅ COMPLETE (05-Jul-2026). All 92 tasks done (100%).
 
 > **UI/UX Design System SOT**: [Frontend-Engineering-Handbook-v2.0.md](Frontend-Engineering-Handbook-v2.0.md)
 
@@ -236,6 +236,9 @@ autorag-client/
 |   |   |-- page.tsx                   <- E-4: pipeline list + KPI cards + HITL queue
 |   |   `-- [id]/page.tsx              <- E-6: real-time 9-agent node map
 |   |
+|   |-- workflow/                       <- 9-Agent autonomous pipeline visualiser
+|   |   `-- page.tsx                   <- WorkflowView: cycling spotlight animation, per-agent panel
+|   |
 |   |-- configurator/                  <- 6-step setup wizard
 |   |   `-- page.tsx                   <- E-5: Upload → Chunking → Retrieval → Gen → Eval → Deploy
 |   |
@@ -254,8 +257,8 @@ autorag-client/
 |   |-- audit/                         <- Audit log viewer (E-13 ✅ DONE 04-Jul-2026)
 |   |   `-- page.tsx                   <- FilterBar, AuditLogsTable, CSV export
 |   |
-|   |-- experiments/                   <- MLflow experiments list (F-16)
-|   |   `-- page.tsx                   <- Experiment run comparison
+|   |-- experiments/                   <- MLflow experiments list (F-16 ✅ DONE 05-Jul-2026)
+|   |   `-- page.tsx                   <- ExperimentsPageClient + run comparison + 5 sub-components
 |   |
 |   |-- observe/                       <- Observer Dashboard (F-21 ✅ DONE 05-Jul-2026 PR #46)
 |   |   `-- page.tsx                   <- KPI grid + pipeline monitor + alert center
@@ -280,9 +283,12 @@ autorag-client/
 |
 |-- components/                        <- Reusable React components (<200 lines each)
 |   |-- layout/                        <- Shared page structure
-|   |   |-- Sidebar.tsx                <- 260px sidebar with navigation
-|   |   |-- Header.tsx                 <- Pipeline selector + user menu
-|   |   `-- Navigation.tsx             <- Nav item definitions
+|   |   |-- sidebar.tsx                <- 280px sidebar: brand logo + 6-group nav + 9-agent live card
+|   |   |-- DashboardTopbar.tsx        <- 60px topbar: breadcrumb + search + health + user pill
+|   |   `-- AppShell.tsx               <- CSS Grid shell wiring sidebar + topbar + main workspace
+|   |
+|   |-- workflow/                      <- Workflow page components
+|   |   `-- WorkflowView.tsx           <- 9-agent cycling spotlight: auto-advance, pause/resume, description panel
 |   |
 |   |-- auth/                          <- E-9: auth forms
 |   |   |-- LoginForm.tsx
@@ -370,6 +376,7 @@ autorag-client/
 |   `-- domain.ts                      <- Business domain types
 |
 |-- public/                            <- Static assets
+|   |-- autorag-logo.jpg               <- AutoRAG Architect brand logo (used in sidebar)
 |   |-- images/
 |   |-- icons/
 |   `-- fonts/
@@ -696,13 +703,8 @@ Automated testing, linting, and deployment pipelines.
     |-- test.yml                       <- Stages 2-3: pytest + Vitest + integration tests
     |-- security.yml                   <- Secret scan + SAST + dependency audit (daily)
     |-- docker-build.yml               <- Docker image build validation
-    |-- deploy.disabled.yml            <- Stages 4-8: Build -> ECR -> ECS -> Production (Phase F)
-    `-- infra.disabled.yml             <- Terraform validate + plan (Phase F)
-```
-
-> **Note:** `deploy.disabled.yml` and `infra.disabled.yml` are intentionally inactive.
-> The `.disabled.yml` suffix prevents GitHub from triggering them.
-> Rename to `.yml` when Phase F (production readiness) begins.
+    |-- deploy.yml                     <- Stages 4-8: Build -> ECR -> ECS -> Production (Phase F ✅)
+    `-- infra.yml                      <- Terraform validate + plan (infra/** changes)
 
 ### CI/CD Gate Chain
 
@@ -762,7 +764,7 @@ scripts/                              <- Development utilities
 |-- dev-setup.ps1                     <- First-time setup (Windows)
 |-- check-stack-sync.sh               <- Detect stale tech references (Mac/Linux)
 |-- check-stack-sync.ps1              <- Detect stale tech references (Windows)
-`-- post-edit-check.ps1               <- Lint verification after edits
+`-- post_pr_update.py                 <- 8-pass post-PR auto-update (stale refs, links, HTML tracker, OCR fix, CHANGELOG sync)
 
 vscode-extension/                     <- VS Code IDE extension (TypeScript)
 |
@@ -786,7 +788,7 @@ vscode-extension/                     <- VS Code IDE extension (TypeScript)
 | **See system architecture** | ARCHITECTURE.md, specs/ | architecture/, .claude/specs/ |
 | **Build an API endpoint** | routes/*.py, api-design.md | autorag-server/app/routes/, .claude/specs/ |
 | **Create a React component** | components/, 20-frontend-nextjs.md | autorag-client/, .claude/rules/ |
-| **Deploy to production** | deploy.disabled.yml, 90-devops-deployment.md | .github/workflows/, .claude/rules/ |
+| **Deploy to production** | deploy.yml, 90-devops-deployment.md | .github/workflows/, .claude/rules/ |
 | **Set up locally** | docker-compose.yml, Makefile, README.md | root |
 | **Monitor the system** | prometheus/, grafana/, alerts/ | observability/ |
 | **Provision AWS resources** | modules/, environments/ | infra/ |
@@ -821,9 +823,9 @@ vscode-extension/                     <- VS Code IDE extension (TypeScript)
 2. **Setting up for the first time?** Follow [ONBOARDING.md](./ONBOARDING.md)
 3. **Need to write code?** Read [.claude/CLAUDE.md](../.claude/CLAUDE.md)
 4. **Need your task?** Check [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md)
-5. **Deploying to production?** See [.github/workflows/deploy.disabled.yml](../.github/workflows/deploy.disabled.yml)
+5. **Deploying to production?** See [.github/workflows/deploy.yml](../.github/workflows/deploy.yml)
 
 ---
 
 *This project tree is maintained as the Single Source of Truth for repository structure.*
-*Last updated: 05-Jul-2026 (IST) | Version: v3.0*
+*Last updated: 09-Jul-2026 (IST) | Version: v3.0*

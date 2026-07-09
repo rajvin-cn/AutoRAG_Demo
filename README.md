@@ -2,7 +2,7 @@
 
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Guide**: Sudhanshu Kumar, Euron Consulting
-**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 06-Jul-2026 (IST)
+**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 09-Jul-2026 (IST)
 > 📊 **Project status: 101/101 tasks complete (100%)** — see [Task Tracker](project-guides/autorag-task-tracker.html) or [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
@@ -15,9 +15,194 @@
 
 ---
 
-## 📋 Table of Contents
+## 🚀 How to Launch the Project (Start Here)
 
-**🚀 New here? Start with the [Quick Start](#-quick-start-for-new-developers) section.**
+> **New developer?** Read this section first. Pick one of the three launch modes below, run the commands, then open the URLs to verify everything is working.
+
+---
+
+### Before You Launch — One-Time Setup
+
+**Step 1 — Copy the environment file and fill in your keys:**
+
+```bash
+# Mac / Linux
+cp .env.example .env
+
+# Windows (PowerShell)
+Copy-Item .env.example .env
+```
+
+Open `.env` and fill in at minimum:
+
+```env
+EURI_API_KEY=your-euri-api-key-here           # get from Mahesh / Bhavesh
+SUPABASE_URL=https://your-project.supabase.co # from supabase.com → Settings → API
+SUPABASE_KEY=your-anon-key-here               # from supabase.com → Settings → API
+SUPABASE_DB_URL=postgresql://...              # from supabase.com → Settings → Database
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/autorag   # local Docker DB
+REDIS_URL=redis://localhost:6379
+```
+
+> ⚠️ Never commit `.env` — it is already in `.gitignore`.
+
+---
+
+### Launch Mode 1 — Full Docker (Recommended for New Developers)
+
+**What runs:** Everything inside Docker — PostgreSQL, Redis, FastAPI backend, Next.js frontend, Prometheus, Grafana.
+
+**What you need:** Docker Desktop only. No Python, no Node.js required on your machine.
+
+```bash
+# 📍 Run from: PROJECT ROOT (where docker-compose.yml lives)
+
+# First run — builds images (takes 2–3 min):
+docker compose up --build
+
+# After the first time — images already built, starts instantly:
+docker compose up
+
+# Run in background (frees your terminal):
+docker compose up -d
+
+# Stop everything:
+docker compose down
+```
+
+**Verify it's running — open these in your browser:**
+
+| URL | What you should see |
+|-----|---------------------|
+| http://localhost:3000 | AutoRAG dashboard (dark, login screen) |
+| http://localhost:8000/docs | FastAPI Swagger API docs |
+| http://localhost:8000/health | `{"status":"healthy"}` JSON |
+| http://localhost:9090 | Prometheus metrics UI |
+| http://localhost:3001 | Grafana dashboards |
+
+---
+
+### Launch Mode 2 — Hybrid (Docker for Infra + Native Backend + Native Frontend)
+
+**What runs:** Docker handles PostgreSQL and Redis only. You run the backend and frontend natively on your machine for faster code reloading.
+
+**What you need:** Docker Desktop + Python 3.11 + `uv` + Node.js 20+
+
+> 💡 **What is `uv`?** `uv` is the Python package manager this project uses instead of pip or poetry. It is faster, handles virtual environments automatically, and uses `uv.lock` for reproducible installs. Install it once with `pip install uv` or via [docs.astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+**Terminal 1 — Start infrastructure (PostgreSQL + Redis):**
+
+```bash
+# 📍 PROJECT ROOT
+docker compose up -d postgres redis
+```
+
+**Terminal 2 — Start the FastAPI backend with `uv`:**
+
+```bash
+# 📍 autorag-server/
+cd autorag-server
+
+uv venv                    # Create Python virtual environment (first time only)
+uv sync --all-groups       # Install all Python dependencies from uv.lock
+
+uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+# → Backend live at: http://localhost:8000
+# → Swagger docs at: http://localhost:8000/docs
+# → Code changes reload automatically
+```
+
+**Terminal 3 — Start the Next.js frontend with `npm`:**
+
+```bash
+# 📍 PROJECT ROOT (not inside autorag-client/)
+npm install                              # Install all frontend dependencies
+
+npm run dev --workspace=autorag-client   # Start Next.js dev server
+# → Frontend live at: http://localhost:3000
+# → Code changes reload automatically
+```
+
+---
+
+### Launch Mode 3 — Backend Only (API Development)
+
+**Use this when:** You only need the FastAPI backend (building/testing API endpoints, no UI).
+
+**What you need:** Docker Desktop + Python 3.11 + `uv`
+
+```bash
+# 📍 PROJECT ROOT — start DB + Redis
+docker compose up -d postgres redis
+
+# 📍 autorag-server/ — install and run backend
+cd autorag-server
+uv venv
+uv sync --all-groups
+uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Test the API at http://localhost:8000/docs (Swagger UI — all 14 endpoints, no frontend needed).
+
+---
+
+### Launch Mode 4 — Frontend Only (UI Development)
+
+**Use this when:** You only need the Next.js dashboard (building pages/components, pointing at an existing backend).
+
+**What you need:** Node.js 20+
+
+```bash
+# 📍 PROJECT ROOT
+npm install
+npm run dev --workspace=autorag-client
+# → http://localhost:3000
+```
+
+> Set `NEXT_PUBLIC_API_URL` in `autorag-client/.env.local` to point at your backend (default: `http://localhost:8000`).
+
+---
+
+### Useful Commands While Running
+
+```bash
+# Check what's running (Docker mode)
+docker compose ps
+
+# Watch live logs from all services
+docker compose logs -f
+
+# Watch just backend logs
+docker compose logs -f autorag-server
+
+# Stop everything (Docker mode)
+docker compose down
+
+# Stop + wipe local database (clean slate)
+docker compose down -v
+
+# Apply database migrations (run inside autorag-server/ or via Docker)
+cd autorag-server && uv run alembic upgrade head
+# OR via Docker:
+docker compose exec autorag-server uv run alembic upgrade head
+```
+
+---
+
+### Which Mode Should I Use?
+
+| Situation | Mode |
+|-----------|------|
+| First day on the project, just want to see it run | **Mode 1 — Full Docker** |
+| Actively developing backend Python code, need fast reload | **Mode 2 — Hybrid** |
+| Only building/testing API endpoints | **Mode 3 — Backend Only** |
+| Only building UI pages and components | **Mode 4 — Frontend Only** |
+
+> For full details on setup, environment variables, and troubleshooting, see sections 7–10 and 18 below.
+
+---
+
+## 📋 Table of Contents
 
 ### Understanding the Project
 1. [What Is This Project?](#1-what-is-this-project)
@@ -27,7 +212,7 @@
 5. [Technology Stack](#5-technology-stack)
 6. [Folder Structure — Where Everything Lives](#6-folder-structure--where-everything-lives)
 
-### ✅ Setup & Run (Do These In Order)
+### ✅ Setup & Run (Detailed Walkthrough)
 7. [Before You Start — What You Need](#7-before-you-start--what-you-need)
 8. [Step-by-Step Setup Guide](#8-step-by-step-setup-guide)
 9. [Start the Project](#9-starting-the-project)
@@ -45,39 +230,6 @@
 19. [Getting Help](#-getting-help)
 20. [Infrastructure Status](#️-infrastructure-status)
 21. [Quick Navigation to Related Docs](#-quick-navigation-to-related-docs)
-
----
-
-## 🚀 Quick Start for New Developers
-
-**You are here if:**
-- You just joined the team and want to understand what AutoRAG does
-- You want to set up the project locally in 5 minutes
-- You're not sure where to start
-
-**One-minute overview:** AutoRAG Architect automatically builds, tests, and deploys AI document search systems using 9 specialized agents working together.
-
-**Get started now:**
-1. Read → [Section 1: What Is This Project?](#1-what-is-this-project) (2 min)
-2. Setup → [Section 7: Before You Start](#7-before-you-start--what-you-need) + [Section 8: Setup Guide](#8-step-by-step-setup-guide) (5 min)
-3. Run → [Section 9: Starting the Project](#9-starting-the-project) (2 min)
-4. Verify → [Section 10: Verify Everything](#10-verify-everything-is-working) (1 min)
-
-**Need help?** See [Section 18: Troubleshooting](#18-troubleshooting-common-problems)
-
-### ⚡ Fast Track — Already have Docker, Git, and your `.env` filled in?
-
-```bash
-# Everything (recommended — backend + frontend + DB + Redis + Prometheus + Grafana)
-docker compose up -d
-# → Frontend: http://localhost:3000  |  Backend: http://localhost:8000/docs
-
-# OR run backend + frontend natively (faster reload, needs Python 3.11 + uv + Node.js):
-docker compose up -d postgres redis           # infra only
-cd autorag-server && uv sync --all-groups && uv run uvicorn app.main:app --reload   # terminal 1
-npm install && npm run dev --workspace=autorag-client                               # terminal 2, repo root
-```
-Hit an error? Both paths are covered in [Section 18: Troubleshooting](#18-troubleshooting-common-problems) — lock file corruption, missing dependencies, and stale `node_modules/` are the most common ones.
 
 ---
 
