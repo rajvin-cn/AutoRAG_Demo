@@ -7,7 +7,8 @@ import {
   LayoutDashboard, Settings2, FlaskConical, Rocket, BookOpen,
   Activity, GitBranch, ScrollText, Settings, Search,
   Stethoscope, Wand2, FileText, HeartPulse, TestTube2,
-  Zap, HelpCircle,
+  Zap, HelpCircle, Layers, Cpu, FileCode2, Database,
+  MessageSquare, Shield, DollarSign, Server, Bot, Network,
 } from "lucide-react";
 
 /* ── AutoRAG "A" mark — SVG recreation of the brand logo ─── */
@@ -37,15 +38,15 @@ function AutoRAGLogo({ size = 26 }: { size?: number }) {
   );
 }
 
-/* ── 6-section grouped nav — all 15 workspace screens ───── */
+/* ── 8-section grouped nav — all 27 workspace screens ───── */
 const NAV_GROUPS = [
   {
     label: "Mission Control",
     items: [
-      { href: "/dashboard",    icon: LayoutDashboard, label: "Dashboard",     iconColor: "#60A5FA" },
-      { href: "/workflow",     icon: Zap,             label: "Workflow",      iconColor: "#7C9DFF" },
-      { href: "/pipelines",    icon: GitBranch,       label: "Pipelines",     iconColor: "#34D399" },
-      { href: "/configurator", icon: Settings2,       label: "Configurator",  iconColor: "#A78BFA" },
+      { href: "/dashboard",    icon: LayoutDashboard, label: "Dashboard",      iconColor: "#60A5FA" },
+      { href: "/workflow",     icon: Zap,             label: "Workflow",       iconColor: "#7C9DFF" },
+      { href: "/pipelines",    icon: GitBranch,       label: "Pipelines",      iconColor: "#34D399" },
+      { href: "/configurator", icon: Settings2,       label: "Configurator",   iconColor: "#A78BFA" },
     ],
   },
   {
@@ -54,22 +55,35 @@ const NAV_GROUPS = [
       { href: "/knowledge",    icon: BookOpen,        label: "Knowledge Base", iconColor: "#06B6D4" },
       { href: "/documents",    icon: FileText,        label: "Documents",      iconColor: "#38BDF8" },
       { href: "/retrieve",     icon: Search,          label: "Retrieval",      iconColor: "#22D3EE" },
+      { href: "/chunks",       icon: Layers,          label: "Chunk Explorer", iconColor: "#3B82F6" },
+      { href: "/embeddings",   icon: Cpu,             label: "Embeddings",     iconColor: "#A78BFA" },
     ],
   },
   {
     label: "Analysis",
     items: [
-      { href: "/evaluation",   icon: FlaskConical,    label: "Evaluation",    iconColor: "#10B981" },
-      { href: "/observe",      icon: Activity,        label: "Observability", iconColor: "#34D399" },
-      { href: "/diagnose",     icon: Stethoscope,     label: "Diagnose",      iconColor: "#F59E0B" },
-      { href: "/improve",      icon: Wand2,           label: "Improve",       iconColor: "#8B5CF6" },
-      { href: "/experiments",  icon: TestTube2,       label: "Experiments",   iconColor: "#A78BFA" },
+      { href: "/evaluation",   icon: FlaskConical,    label: "Evaluation",     iconColor: "#10B981" },
+      { href: "/observe",      icon: Activity,        label: "Observability",  iconColor: "#34D399" },
+      { href: "/diagnose",     icon: Stethoscope,     label: "Diagnose",       iconColor: "#F59E0B" },
+      { href: "/improve",      icon: Wand2,           label: "Improve",        iconColor: "#8B5CF6" },
+      { href: "/experiments",  icon: TestTube2,       label: "Experiments",    iconColor: "#A78BFA" },
+      { href: "/prompts",      icon: FileCode2,       label: "Prompt Studio",  iconColor: "#F59E0B" },
+      { href: "/datasets",     icon: Database,        label: "Datasets",       iconColor: "#10B981" },
     ],
   },
   {
     label: "Operations",
     items: [
       { href: "/deploy",       icon: Rocket,          label: "Deployments",   iconColor: "#F97316" },
+      { href: "/playground",   icon: FlaskConical,    label: "Playground",    iconColor: "#F59E0B" },
+      { href: "/chat",         icon: MessageSquare,   label: "AI Chat",       iconColor: "#60A5FA" },
+    ],
+  },
+  {
+    label: "Agents",
+    items: [
+      { href: "/agents",       icon: Bot,             label: "Agent Hub",     iconColor: "#A855F7" },
+      { href: "/agent-state",  icon: Network,         label: "Agent State",   iconColor: "#60A5FA" },
     ],
   },
   {
@@ -77,6 +91,14 @@ const NAV_GROUPS = [
     items: [
       { href: "/audit",        icon: ScrollText,      label: "Audit Log",     iconColor: "#EF4444" },
       { href: "/health",       icon: HeartPulse,      label: "System Health", iconColor: "#10B981" },
+      { href: "/security",     icon: Shield,          label: "Security",      iconColor: "#EF4444" },
+      { href: "/cost",         icon: DollarSign,      label: "Cost Analytics",iconColor: "#A78BFA" },
+    ],
+  },
+  {
+    label: "Infrastructure",
+    items: [
+      { href: "/infrastructure",icon: Server,         label: "Infrastructure",iconColor: "#10B981" },
     ],
   },
   {
