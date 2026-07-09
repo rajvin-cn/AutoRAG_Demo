@@ -50,6 +50,7 @@ async def observer_node(state: GraphState) -> GraphState:
     error_rate = 0.0
     quality_trend = "stable"
     score_trend = 0.0
+    quality_drift_detected = False
 
     # 3. Retrieve historical context for trend & error rate calculation
     if pipeline_id and organization_id:
@@ -85,7 +86,28 @@ async def observer_node(state: GraphState) -> GraphState:
                         quality_trend = "degrading"
                     else:
                         quality_trend = "stable"
+
+                # G-6: Quality drift — sustained multi-run decline distinct from
+                # the acute -0.10 rollback threshold.  Window = 5 most recent
+                # completed runs (DESC order from repo, index 0 = most recent).
+                window = completed_runs[:5]
+                if len(window) >= 3:
+                    declining_pairs = sum(
+                        1
+                        for i in range(len(window) - 1)
+                        if float(window[i].unified_score or 0.0)
+                        < float(window[i + 1].unified_score or 0.0)
+                    )
+                    total_drift = float(window[0].unified_score or 0.0) - float(
+                        window[-1].unified_score or 0.0
+                    )
+                    quality_drift_detected = (
+                        declining_pairs >= 2 and total_drift < -0.05
+                    )
+                else:
+                    quality_drift_detected = False
         except Exception as exc:
+            quality_drift_detected = False
             logger.error(
                 "observer_node_db_query_failed",
                 extra={"error": str(exc), "x_trace_id": x_trace_id},
@@ -166,6 +188,28 @@ async def observer_node(state: GraphState) -> GraphState:
                 "metric": "unified_score_trend",
                 "value": score_trend,
                 "threshold": -0.10,
+                "x_trace_id": x_trace_id,
+            },
+        )
+
+    # Check quality drift (sustained multi-run decline — G-6 / F-06)
+    if quality_drift_detected:
+        alert_triggered = True
+        alerts_fired.append("quality_drift_detected")
+        logger.warning(
+            "Observer: Quality drift detected across window of completed runs",
+            extra={
+                "metric": "quality_drift",
+                "quality_trend": quality_trend,
+                "score_trend": score_trend,
+                "x_trace_id": x_trace_id,
+            },
+        )
+        logger.warning(
+            "Webhook event 'agent.quality_drift' emitted",
+            extra={
+                "event_type": "agent.quality_drift",
+                "pipeline_id": pipeline_id,
                 "x_trace_id": x_trace_id,
             },
         )
@@ -291,6 +335,7 @@ async def observer_node(state: GraphState) -> GraphState:
         "latency_breach": latency_p95_ms > 3000,
         "score_drop": score_trend < -0.10,
         "error_spike": error_rate > 0.01,
+        "quality_drift": quality_drift_detected,
     }
 
     node_latency_ms = int((time.monotonic() - node_start) * 1000)

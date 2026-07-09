@@ -1,4 +1,4 @@
-"""Agent 7 — Diagnoser: classify root cause into one of 5 failure types.
+"""Agent 7 — Diagnoser: classify root cause into one of 6 failure types.
 
 Spec: .claude/specs/agents/diagnoser.md
 Rule 60: stateless async function — no mutable instance state.
@@ -10,6 +10,9 @@ Failure taxonomy (workflow-contracts.md Rule 8):
   F-03  Hallucination      — faithfulness < 0.5
   F-04  Answer Incomplete  — low unified_score but faithfulness OK
   F-05  Latency Spike      — latency_p95_ms > 3000ms
+  F-06  Quality Drift      — sustained multi-run score decline (G-6 / Plan v4)
+                             Detected when Observer sets observation_flags.quality_drift=True:
+                             >= 2 of last 5 completed runs declining AND total drop >= 0.05
 """
 from __future__ import annotations
 
@@ -48,6 +51,7 @@ F-02 = Context Overflow (context was truncated due to token budget)
 F-03 = Hallucination (faithfulness < 0.5, LLM invented facts)
 F-04 = Answer Incomplete (low quality but grounded — missing information)
 F-05 = Latency Spike (response time > 3s p95)
+F-06 = Quality Drift (sustained gradual decline across multiple runs — NOT a single acute drop)
 
 Respond ONLY with valid JSON:
 {{
@@ -219,6 +223,31 @@ def _rule_based_classify(state: GraphState) -> dict | None:
             ),
         }
 
+    # F-06: Quality Drift — sustained multi-run decline flagged by Observer (G-6 / Plan v4).
+    # Only fires when Observer has confirmed the 5-run window pattern; avoids false positives
+    # from single-run noise which is already covered by the acute score_drop rollback path.
+    observation_flags = state.get("observation_flags") or {}
+    if observation_flags.get("quality_drift"):
+        return {
+            "failure_type": "F-06",
+            "confidence": 0.87,
+            "failure_analysis": (
+                "Quality drift detected: pipeline unified_score has declined gradually "
+                "across multiple consecutive evaluation runs."
+            ),
+            "remediation_hint": (
+                "Trigger the Improver agent to generate hyperparameter variants; "
+                "review chunking strategy and embedding model version for data drift."
+            ),
+            "root_cause_analysis": (
+                "The Observer detected a sustained downward trend in unified_score across "
+                "the last evaluation window (>= 2 of 5 consecutive runs declining, "
+                "cumulative drop >= 0.05). This gradual drift is distinct from an acute "
+                "score drop and typically indicates embedding distribution shift, "
+                "document corpus changes, or slow LLM performance degradation."
+            ),
+        }
+
     return None
 
 
@@ -231,7 +260,7 @@ def _parse_llm_response(text: str, x_trace_id: str) -> dict:
             if raw.startswith("json"):
                 raw = raw[4:]
         data = json.loads(raw.strip())
-        valid_types = {"F-01", "F-02", "F-03", "F-04", "F-05"}
+        valid_types = {"F-01", "F-02", "F-03", "F-04", "F-05", "F-06"}
         if data.get("failure_type") not in valid_types:
             raise ValueError(f"Unknown failure_type: {data.get('failure_type')}")
         return {
