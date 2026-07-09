@@ -80,8 +80,8 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
         </button>
 
         <nav aria-label="Breadcrumb" style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 13 }}>
-          <span style={{ color: "#475569" }}>AutoRAG</span>
-          <span style={{ color: "#334155" }}>/</span>
+          <span style={{ color: "#7A90B0" }}>AutoRAG</span>
+          <span style={{ color: "#4A5C80" }}>/</span>
           <span style={{ color: "#E2E8F0", fontWeight: 600 }}>{crumb}</span>
         </nav>
       </div>
@@ -92,11 +92,11 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
           display: "flex", alignItems: "center", gap: 8,
           background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
           borderRadius: 8, padding: "7px 14px",
-          color: "#64748B", fontSize: 13, cursor: "text",
+          color: "#7A90B0", fontSize: 13, cursor: "text",
         }}>
           <Search style={{ width: 14, height: 14, flexShrink: 0 }} />
           <span>Search pipelines, agents, logs…</span>
-          <span style={{ marginLeft: "auto", fontSize: 11, color: "#475569", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 4, padding: "1px 6px" }}>⌘K</span>
+          <span style={{ marginLeft: "auto", fontSize: 11, color: "#7A90B0", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 4, padding: "1px 6px" }}>⌘K</span>
         </div>
       </div>
 
@@ -135,7 +135,7 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
               {healthy ? "Healthy" : "Degraded"}
             </span>
           </div>
-          <div style={{ fontSize: 10, color: "#475569", lineHeight: 1 }}>99.9% · ap-south-1</div>
+          <div style={{ fontSize: 10, color: "#7A90B0", lineHeight: 1 }}>99.9% · ap-south-1</div>
         </div>
 
         {/* User pill */}
@@ -159,9 +159,9 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
             }}>MK</div>
             <div style={{ textAlign: "left" }}>
               <div style={{ fontSize: 12, fontWeight: 600, color: "#E2E8F0", lineHeight: 1.2 }}>Mahesh Kumar</div>
-              <div style={{ fontSize: 10, color: "#475569" }}>Platform Admin</div>
+              <div style={{ fontSize: 10, color: "#7A90B0" }}>Platform Admin</div>
             </div>
-            <ChevronDown style={{ width: 13, height: 13, color: "#475569", transform: dropOpen ? "rotate(180deg)" : "none", transition: "transform 200ms" }} />
+            <ChevronDown style={{ width: 13, height: 13, color: "#7A90B0", transform: dropOpen ? "rotate(180deg)" : "none", transition: "transform 200ms" }} />
           </button>
 
           {dropOpen && (
@@ -172,7 +172,7 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
             }}>
               <div style={{ padding: "8px 12px 10px", borderBottom: "1px solid rgba(255,255,255,0.06)", marginBottom: 4 }}>
                 <div style={{ fontSize: 13, fontWeight: 600, color: "#E2E8F0" }}>Mahesh Kumar</div>
-                <div style={{ fontSize: 11, color: "#475569" }}>aiwithemkay@gmail.com</div>
+                <div style={{ fontSize: 11, color: "#7A90B0" }}>aiwithemkay@gmail.com</div>
               </div>
               <button
                 type="button"

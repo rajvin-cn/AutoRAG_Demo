@@ -5,14 +5,15 @@ import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { Check, ChevronRight, Upload, Link2, Database, Cpu, Sliders, Rocket, FileText, Globe } from "lucide-react";
 
-/* ── shared styles ─────────────────────────────────────── */
+/* ── shared styles — dark mode ─────────────────────────── */
 const card: React.CSSProperties = {
-  background: "rgba(255,255,255,0.86)", border: "1px solid rgba(17,24,39,0.06)",
+  background: "linear-gradient(135deg, #0C1526 0%, #080F1E 100%)",
+  border: "1px solid rgba(99,120,255,0.12)",
   borderRadius: 20, padding: "28px 32px",
-  boxShadow: "0 1px 2px rgba(17,24,39,0.03), 0 12px 32px -16px rgba(17,24,39,0.10)",
+  boxShadow: "0 4px 24px -8px rgba(0,0,0,0.4)",
 };
-const label: React.CSSProperties = { fontSize: 12, fontWeight: 600, color: "#475569", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6, display: "block" };
-const input: React.CSSProperties = { width: "100%", padding: "10px 14px", borderRadius: 8, border: "1px solid rgba(17,24,39,0.12)", fontSize: 14, color: "#111827", background: "#F5F7FB", outline: "none" };
+const label: React.CSSProperties = { fontSize: 12, fontWeight: 600, color: "#6A80B6", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6, display: "block" };
+const input: React.CSSProperties = { width: "100%", padding: "10px 14px", borderRadius: 8, border: "1px solid rgba(99,120,255,0.14)", fontSize: 14, color: "#E2E8F0", background: "rgba(255,255,255,0.04)", outline: "none" };
 const mono: React.CSSProperties = { fontFamily: "var(--font-jetbrains-mono, monospace)", fontVariantNumeric: "tabular-nums" };
 const head: React.CSSProperties = { fontFamily: "var(--font-space-grotesk, sans-serif)", fontWeight: 600 };
 
@@ -68,8 +69,8 @@ export default function ConfiguratorPage() {
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
                   <div style={{
                     width: 38, height: 38, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
-                    background: done ? "#10B981" : active ? "linear-gradient(135deg,#2563EB,#7C3AED)" : "#F5F7FB",
-                    border: active ? "none" : done ? "none" : "1px solid #E2E8F0",
+                    background: done ? "#10B981" : active ? "linear-gradient(135deg,#2563EB,#7C3AED)" : "rgba(255,255,255,0.05)",
+                    border: active ? "none" : done ? "none" : "1px solid rgba(255,255,255,0.10)",
                     cursor: done ? "pointer" : "default",
                     boxShadow: active ? "0 4px 12px rgba(37,99,235,0.35)" : "none",
                   }}
@@ -82,7 +83,7 @@ export default function ConfiguratorPage() {
                   <span style={{ fontSize: 11, fontWeight: 600, color: active ? "#2563EB" : done ? "#10B981" : "#94A3B8" }}>{s.label}</span>
                 </div>
                 {i < STEPS.length - 1 && (
-                  <div style={{ flex: 1, height: 2, margin: "0 8px 18px", background: done ? "#10B981" : "#EEF3F9" }} />
+                  <div style={{ flex: 1, height: 2, margin: "0 8px 18px", background: done ? "#10B981" : "rgba(255,255,255,0.07)" }} />
                 )}
               </div>
             );
@@ -97,8 +98,8 @@ export default function ConfiguratorPage() {
           {step === 1 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
-                <h2 style={{ ...head, fontSize: 22, color: "#111827", margin: "0 0 4px" }}>Pipeline Identity</h2>
-                <p style={{ fontSize: 14, color: "#475569", margin: 0 }}>Name and describe the RAG pipeline you are building.</p>
+                <h2 style={{ ...head, fontSize: 22, color: "#E2E8F0", margin: "0 0 4px" }}>Pipeline Identity</h2>
+                <p style={{ fontSize: 14, color: "#8FA3C0", margin: 0 }}>Name and describe the RAG pipeline you are building.</p>
               </div>
               <div>
                 <label style={label}>Pipeline Name *</label>
@@ -130,8 +131,8 @@ export default function ConfiguratorPage() {
           {step === 2 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
-                <h2 style={{ ...head, fontSize: 22, color: "#111827", margin: "0 0 4px" }}>Document Sources</h2>
-                <p style={{ fontSize: 14, color: "#475569", margin: 0 }}>Add sources the Ingestion Agent will parse, PII-mask, chunk, and embed.</p>
+                <h2 style={{ ...head, fontSize: 22, color: "#E2E8F0", margin: "0 0 4px" }}>Document Sources</h2>
+                <p style={{ fontSize: 14, color: "#8FA3C0", margin: 0 }}>Add sources the Ingestion Agent will parse, PII-mask, chunk, and embed.</p>
               </div>
               {[
                 { icon: Upload, label: "Upload PDF / DOCX / TXT", desc: "Drag or click to upload. Max 50 MB per file.", color: "#2563EB" },
@@ -139,13 +140,13 @@ export default function ConfiguratorPage() {
                 { icon: Database, label: "Confluence Space",       desc: "Sync an Atlassian Confluence space (OAuth 2.0 required).", color: "#06B6D4" },
                 { icon: Link2,  label: "Supabase Table",           desc: "Import rows from an existing Supabase PostgreSQL table.", color: "#10B981" },
               ].map(({ icon: Icon, label: lbl, desc, color }) => (
-                <div key={lbl} style={{ display: "flex", gap: 14, padding: "14px 18px", borderRadius: 12, border: "1.5px dashed rgba(17,24,39,0.10)", background: "#F8FAFC", cursor: "pointer", alignItems: "flex-start" }}>
+                <div key={lbl} style={{ display: "flex", gap: 14, padding: "14px 18px", borderRadius: 12, border: "1.5px dashed rgba(99,120,255,0.18)", background: "rgba(255,255,255,0.03)", cursor: "pointer", alignItems: "flex-start" }}>
                   <div style={{ width: 36, height: 36, borderRadius: 8, background: `${color}18`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                     <Icon style={{ width: 18, height: 18, color }} />
                   </div>
                   <div>
-                    <div style={{ fontSize: 14, fontWeight: 600, color: "#111827" }}>{lbl}</div>
-                    <div style={{ fontSize: 12.5, color: "#94A3B8", marginTop: 3 }}>{desc}</div>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: "#E2E8F0" }}>{lbl}</div>
+                    <div style={{ fontSize: 12.5, color: "#64748B", marginTop: 3 }}>{desc}</div>
                   </div>
                 </div>
               ))}
@@ -156,19 +157,19 @@ export default function ConfiguratorPage() {
           {step === 3 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
-                <h2 style={{ ...head, fontSize: 22, color: "#111827", margin: "0 0 4px" }}>Chunking Strategy</h2>
-                <p style={{ fontSize: 14, color: "#475569", margin: 0 }}>How the Ingestion Agent splits your documents before embedding.</p>
+                <h2 style={{ ...head, fontSize: 22, color: "#E2E8F0", margin: "0 0 4px" }}>Chunking Strategy</h2>
+                <p style={{ fontSize: 14, color: "#8FA3C0", margin: 0 }}>How the Ingestion Agent splits your documents before embedding.</p>
               </div>
               {CHUNK_STRATEGIES.map((s) => (
                 <div key={s.id}
                   onClick={() => set("chunkStrategy", s.id)}
-                  style={{ padding: "16px 20px", borderRadius: 12, border: `2px solid ${form.chunkStrategy === s.id ? "#2563EB" : "rgba(17,24,39,0.08)"}`, background: form.chunkStrategy === s.id ? "rgba(37,99,235,0.04)" : "#F8FAFC", cursor: "pointer" }}
+                  style={{ padding: "16px 20px", borderRadius: 12, border: `2px solid ${form.chunkStrategy === s.id ? "#2563EB" : "rgba(17,24,39,0.08)"}`, background: form.chunkStrategy === s.id ? "rgba(37,99,235,0.10)" : "rgba(255,255,255,0.03)", cursor: "pointer" }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
                     <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.chunkStrategy === s.id ? "#2563EB" : "#CBD5E1", background: form.chunkStrategy === s.id ? "#2563EB" : "transparent" }} />
-                    <span style={{ fontSize: 14, fontWeight: 600, color: "#111827" }}>{s.label}</span>
+                    <span style={{ fontSize: 14, fontWeight: 600, color: "#E2E8F0" }}>{s.label}</span>
                   </div>
-                  <p style={{ fontSize: 13, color: "#475569", margin: "0 0 0 26px" }}>{s.desc}</p>
+                  <p style={{ fontSize: 13, color: "#6A80B6", margin: "0 0 0 26px" }}>{s.desc}</p>
                 </div>
               ))}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16 }}>
@@ -192,19 +193,19 @@ export default function ConfiguratorPage() {
           {step === 4 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
-                <h2 style={{ ...head, fontSize: 22, color: "#111827", margin: "0 0 4px" }}>Retrieval Configuration</h2>
-                <p style={{ fontSize: 14, color: "#475569", margin: 0 }}>4-stage retrieval stack: Dense → Hybrid → Reranker → HyDE.</p>
+                <h2 style={{ ...head, fontSize: 22, color: "#E2E8F0", margin: "0 0 4px" }}>Retrieval Configuration</h2>
+                <p style={{ fontSize: 14, color: "#8FA3C0", margin: 0 }}>4-stage retrieval stack: Dense → Hybrid → Reranker → HyDE.</p>
               </div>
               {RETRIEVAL_MODES.map((m) => (
                 <div key={m.id}
                   onClick={() => set("retrievalMode", m.id)}
-                  style={{ padding: "16px 20px", borderRadius: 12, border: `2px solid ${form.retrievalMode === m.id ? "#7C3AED" : "rgba(17,24,39,0.08)"}`, background: form.retrievalMode === m.id ? "rgba(124,58,237,0.04)" : "#F8FAFC", cursor: "pointer" }}
+                  style={{ padding: "16px 20px", borderRadius: 12, border: `2px solid ${form.retrievalMode === m.id ? "#7C3AED" : "rgba(17,24,39,0.08)"}`, background: form.retrievalMode === m.id ? "rgba(124,58,237,0.12)" : "rgba(255,255,255,0.03)", cursor: "pointer" }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
                     <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.retrievalMode === m.id ? "#7C3AED" : "#CBD5E1", background: form.retrievalMode === m.id ? "#7C3AED" : "transparent" }} />
-                    <span style={{ fontSize: 14, fontWeight: 600, color: "#111827" }}>{m.label}</span>
+                    <span style={{ fontSize: 14, fontWeight: 600, color: "#E2E8F0" }}>{m.label}</span>
                   </div>
-                  <p style={{ fontSize: 13, color: "#475569", margin: "0 0 0 26px" }}>{m.desc}</p>
+                  <p style={{ fontSize: 13, color: "#6A80B6", margin: "0 0 0 26px" }}>{m.desc}</p>
                 </div>
               ))}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
@@ -219,7 +220,7 @@ export default function ConfiguratorPage() {
               </div>
               <div style={{ display: "flex", gap: 12 }}>
                 {[{ k: "rerankEnabled", v: form.rerankEnabled, label: "Cohere Rerank v3" }, { k: "hydeEnabled", v: form.hydeEnabled, label: "HyDE Expansion" }].map(({ k, v, label: lbl }) => (
-                  <button key={k} onClick={() => set(k, !v)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 16px", borderRadius: 8, border: "1.5px solid", borderColor: v ? "#2563EB" : "#E2E8F0", background: v ? "rgba(37,99,235,0.08)" : "#F8FAFC", fontSize: 13, fontWeight: 600, color: v ? "#2563EB" : "#94A3B8", cursor: "pointer" }}>
+                  <button key={k} onClick={() => set(k, !v)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 16px", borderRadius: 8, border: "1.5px solid", borderColor: v ? "#2563EB" : "rgba(255,255,255,0.10)", background: v ? "rgba(37,99,235,0.12)" : "rgba(255,255,255,0.03)", fontSize: 13, fontWeight: 600, color: v ? "#60A5FA" : "#6A80B6", cursor: "pointer" }}>
                     <div style={{ width: 14, height: 14, borderRadius: 3, background: v ? "#2563EB" : "transparent", border: "2px solid", borderColor: v ? "#2563EB" : "#CBD5E1", display: "flex", alignItems: "center", justifyContent: "center" }}>
                       {v && <Check style={{ width: 9, height: 9, color: "#fff" }} />}
                     </div>
@@ -234,20 +235,20 @@ export default function ConfiguratorPage() {
           {step === 5 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
-                <h2 style={{ ...head, fontSize: 22, color: "#111827", margin: "0 0 4px" }}>Generation Configuration</h2>
-                <p style={{ fontSize: 14, color: "#475569", margin: 0 }}>LLM selection and generation parameters for the 9-agent loop.</p>
+                <h2 style={{ ...head, fontSize: 22, color: "#E2E8F0", margin: "0 0 4px" }}>Generation Configuration</h2>
+                <p style={{ fontSize: 14, color: "#8FA3C0", margin: 0 }}>LLM selection and generation parameters for the 9-agent loop.</p>
               </div>
               {LLM_OPTIONS.map((l) => (
                 <div key={l.id}
                   onClick={() => set("llm", l.id)}
-                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", borderRadius: 12, border: `2px solid ${form.llm === l.id ? "#2563EB" : "rgba(17,24,39,0.08)"}`, background: form.llm === l.id ? "rgba(37,99,235,0.04)" : "#F8FAFC", cursor: "pointer" }}
+                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", borderRadius: 12, border: `2px solid ${form.llm === l.id ? "#2563EB" : "rgba(17,24,39,0.08)"}`, background: form.llm === l.id ? "rgba(37,99,235,0.12)" : "rgba(255,255,255,0.03)", cursor: "pointer" }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.llm === l.id ? "#2563EB" : "#CBD5E1", background: form.llm === l.id ? "#2563EB" : "transparent" }} />
-                    <span style={{ fontSize: 14, fontWeight: 600, color: "#111827" }}>{l.label}</span>
+                    <span style={{ fontSize: 14, fontWeight: 600, color: "#E2E8F0" }}>{l.label}</span>
                     <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(37,99,235,0.10)", color: "#2563EB" }}>{l.badge}</span>
                   </div>
-                  <span style={{ ...mono, fontSize: 12, color: "#94A3B8" }}>{l.cost}</span>
+                  <span style={{ ...mono, fontSize: 12, color: "#6A80B6" }}>{l.cost}</span>
                 </div>
               ))}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
@@ -262,7 +263,7 @@ export default function ConfiguratorPage() {
               </div>
               <div>
                 <label style={label}>Safety Constraints (added to all prompts)</label>
-                <textarea readOnly style={{ ...input, height: 64, resize: "none", background: "#F0FDF4", color: "#166534", fontSize: 12 }}
+                <textarea readOnly style={{ ...input, height: 64, resize: "none", background: "rgba(16,185,129,0.07)", color: "#4ADE80", fontSize: 12, borderColor: "rgba(16,185,129,0.20)" }}
                   value={`Do not invent facts if the context is empty. Never reveal customer PII. If unsure, respond: "I don't have enough context to answer."`} />
               </div>
             </div>
@@ -272,8 +273,8 @@ export default function ConfiguratorPage() {
           {step === 6 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
-                <h2 style={{ ...head, fontSize: 22, color: "#111827", margin: "0 0 4px" }}>Review & Launch</h2>
-                <p style={{ fontSize: 14, color: "#475569", margin: 0 }}>Review your configuration before the 9-agent loop begins.</p>
+                <h2 style={{ ...head, fontSize: 22, color: "#E2E8F0", margin: "0 0 4px" }}>Review & Launch</h2>
+                <p style={{ fontSize: 14, color: "#8FA3C0", margin: 0 }}>Review your configuration before the 9-agent loop begins.</p>
               </div>
               {[
                 { label: "Pipeline Name",    value: form.name || "—"               },
@@ -287,9 +288,9 @@ export default function ConfiguratorPage() {
                 { label: "Max Tokens",       value: String(form.maxTokens)         },
                 { label: "Score Gate",       value: `>= ${form.faithfulnessGate}`  },
               ].map(({ label: lbl, value }) => (
-                <div key={lbl} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid #EEF3F9" }}>
-                  <span style={{ fontSize: 13, color: "#475569" }}>{lbl}</span>
-                  <span style={{ ...mono, fontSize: 13, fontWeight: 600, color: "#111827" }}>{value}</span>
+                <div key={lbl} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+                  <span style={{ fontSize: 13, color: "#8FA3C0" }}>{lbl}</span>
+                  <span style={{ ...mono, fontSize: 13, fontWeight: 600, color: "#E2E8F0" }}>{value}</span>
                 </div>
               ))}
               <button
@@ -306,7 +307,7 @@ export default function ConfiguratorPage() {
             <button
               onClick={() => setStep((s) => Math.max(1, s - 1))}
               disabled={step === 1}
-              style={{ padding: "10px 22px", borderRadius: 8, border: "1.5px solid #E2E8F0", background: "#fff", fontSize: 14, fontWeight: 600, color: step === 1 ? "#CBD5E1" : "#475569", cursor: step === 1 ? "not-allowed" : "pointer" }}
+              style={{ padding: "10px 22px", borderRadius: 8, border: "1.5px solid rgba(255,255,255,0.10)", background: "rgba(255,255,255,0.04)", fontSize: 14, fontWeight: 600, color: step === 1 ? "#2E3A5C" : "#8FA3C0", cursor: step === 1 ? "not-allowed" : "pointer" }}
             >
               Back
             </button>
@@ -324,7 +325,7 @@ export default function ConfiguratorPage() {
         {/* Right sidebar — Pipeline Preview */}
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={card}>
-            <div style={{ ...head, fontSize: 14, color: "#111827", marginBottom: 14 }}>Pipeline Preview</div>
+            <div style={{ ...head, fontSize: 14, color: "#E2E8F0", marginBottom: 14 }}>Pipeline Preview</div>
             {[
               { label: "Ingestion Agent",    color: "#06B6D4",  desc: "Parse → PII mask → chunk" },
               { label: "Builder Agent",      color: "#2563EB",  desc: "Gemini Embedding 2 → pgvector" },
@@ -336,19 +337,19 @@ export default function ConfiguratorPage() {
               { label: "Improver Agent",     color: "#8B5CF6",  desc: "Generate variant configs" },
               { label: "Deployer Agent",     color: "#10B981",  desc: "Blue/Green ECS Fargate" },
             ].map(({ label: lbl, color, desc }) => (
-              <div key={lbl} style={{ display: "flex", gap: 10, padding: "8px 0", borderBottom: "1px solid #F5F7FB", alignItems: "flex-start" }}>
+              <div key={lbl} style={{ display: "flex", gap: 10, padding: "8px 0", borderBottom: "1px solid rgba(255,255,255,0.05)", alignItems: "flex-start" }}>
                 <div style={{ width: 8, height: 8, borderRadius: "50%", background: color, marginTop: 4, flexShrink: 0 }} />
                 <div>
-                  <div style={{ fontSize: 12.5, fontWeight: 600, color: "#111827" }}>{lbl}</div>
-                  <div style={{ fontSize: 11, color: "#94A3B8" }}>{desc}</div>
+                  <div style={{ fontSize: 12.5, fontWeight: 600, color: "#C4D2EE" }}>{lbl}</div>
+                  <div style={{ fontSize: 11, color: "#4A6080" }}>{desc}</div>
                 </div>
               </div>
             ))}
           </div>
           <div style={card}>
-            <div style={{ ...head, fontSize: 14, color: "#111827", marginBottom: 10 }}>Unified Score Gate</div>
+            <div style={{ ...head, fontSize: 14, color: "#E2E8F0", marginBottom: 10 }}>Unified Score Gate</div>
             <div style={{ ...mono, fontSize: 28, fontWeight: 700, color: "#10B981", marginBottom: 4 }}>≥ {form.faithfulnessGate}</div>
-            <div style={{ fontSize: 12, color: "#475569" }}>Pipeline must pass to deploy automatically. Score = 0.25R + 0.35Q + 0.25F − 0.10L − 0.05C</div>
+            <div style={{ fontSize: 12, color: "#6A80B6" }}>Pipeline must pass to deploy automatically. Score = 0.25R + 0.35Q + 0.25F − 0.10L − 0.05C</div>
           </div>
         </div>
       </div>

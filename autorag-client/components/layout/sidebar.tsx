@@ -1,14 +1,41 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
 import {
   LayoutDashboard, Settings2, FlaskConical, Rocket, BookOpen,
-  Activity, GitBranch, ScrollText, Settings, Search, Cpu,
-  Stethoscope, Wand2, FileText, HeartPulse, TestTube2, X,
+  Activity, GitBranch, ScrollText, Settings, Search,
+  Stethoscope, Wand2, FileText, HeartPulse, TestTube2,
   Zap, HelpCircle,
 } from "lucide-react";
+
+/* ── AutoRAG "A" mark — SVG recreation of the brand logo ─── */
+function AutoRAGLogo({ size = 26 }: { size?: number }) {
+  const id = "ara-grad";
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 42" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="AutoRAG Architect">
+      <defs>
+        <linearGradient id={id} x1="20" y1="0" x2="20" y2="42" gradientUnits="userSpaceOnUse">
+          <stop offset="0%"   stopColor="#00E5C0" />
+          <stop offset="45%"  stopColor="#00C8E0" />
+          <stop offset="100%" stopColor="#4B5EFC" />
+        </linearGradient>
+      </defs>
+      {/* Outer "A" shape: full triangle with inner triangular cutout */}
+      {/* Left leg */}
+      <path
+        d="M20 1 L3 40 L10.5 40 L20 18 L29.5 40 L37 40 Z"
+        fill={`url(#${id})`}
+      />
+      {/* Inner cutout — creates the A crossbar gap */}
+      <path
+        d="M20 14 L26.5 36 L13.5 36 Z"
+        fill="#0E1628"
+      />
+    </svg>
+  );
+}
 
 /* ── 6-section grouped nav — all 15 workspace screens ───── */
 const NAV_GROUPS = [
@@ -67,24 +94,10 @@ function isActive(pathname: string, href: string) {
 
 interface SidebarProps { mobileOpen?: boolean; onNavigate?: () => void; }
 
-const AGENTS = [
-  { n: 1, name: "Ingestion",  sub: "Parse · PII · Chunk",  color: "#06B6D4", icon: "📥" },
-  { n: 2, name: "Rewriter",   sub: "Clarify queries",       color: "#7C3AED", icon: "✏️" },
-  { n: 3, name: "Builder",    sub: "Embed · Index",         color: "#2563EB", icon: "🔨" },
-  { n: 4, name: "Compressor", sub: "Trim context",          color: "#3B82F6", icon: "🗜️" },
-  { n: 5, name: "Evaluator",  sub: "Score · RAGAS",         color: "#10B981", icon: "📊" },
-  { n: 6, name: "Observer",   sub: "Latency · Cost",        color: "#38BDF8", icon: "👁️" },
-  { n: 7, name: "Diagnoser",  sub: "Root cause",            color: "#F59E0B", icon: "🔍" },
-  { n: 8, name: "Improver",   sub: "Hyperparams",           color: "#8B5CF6", icon: "⚡" },
-  { n: 9, name: "Deployer",   sub: "Blue/Green ECS",        color: "#10B981", icon: "🚀" },
-];
-
 export function Sidebar({ onNavigate }: SidebarProps) {
   const pathname = usePathname();
-  const [workflowOpen, setWorkflowOpen] = useState(false);
 
   return (
-    <>
     <aside
       aria-label="Primary navigation"
       style={{
@@ -113,92 +126,134 @@ export function Sidebar({ onNavigate }: SidebarProps) {
         href="/dashboard"
         onClick={onNavigate}
         style={{
-          display: "flex", alignItems: "center", gap: 13,
-          padding: "20px 18px 16px",
+          display: "flex", flexDirection: "column", alignItems: "flex-start",
+          padding: "16px 18px 14px",
           borderBottom: "1px solid rgba(99,120,255,0.10)",
           textDecoration: "none", flexShrink: 0,
-          background: "linear-gradient(135deg, rgba(37,99,235,0.07) 0%, transparent 60%)",
+          background: "linear-gradient(135deg, rgba(0,200,220,0.05) 0%, transparent 70%)",
+          position: "relative", overflow: "hidden",
         }}
       >
-        {/* Icon with strong glow */}
+        {/* Ambient glow behind logo */}
         <div style={{
-          width: 44, height: 44, borderRadius: 12, flexShrink: 0,
-          background: "linear-gradient(135deg, #1D4ED8 0%, #7C3AED 100%)",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          boxShadow: "0 0 0 1px rgba(124,58,237,0.30), 0 0 22px rgba(37,99,235,0.60), 0 4px 12px rgba(0,0,0,0.5)",
-        }}>
-          <Cpu style={{ width: 22, height: 22, color: "#fff" }} />
-        </div>
+          position: "absolute", top: -30, left: -20, width: 180, height: 100,
+          background: "radial-gradient(ellipse, rgba(0,200,220,0.10) 0%, transparent 70%)",
+          pointerEvents: "none",
+        }} />
 
-        <div>
-          {/* Brand name — bigger and punchy */}
-          <div style={{ lineHeight: 1.15, marginBottom: 4 }}>
-            <span style={{
-              fontFamily: "var(--font-space-grotesk, sans-serif)",
-              fontWeight: 800, fontSize: 18,
-              color: "#F97316",
-            }}>AutoRAG</span>
-            <span style={{
-              fontFamily: "var(--font-space-grotesk, sans-serif)",
-              fontWeight: 700, fontSize: 18, color: "#E7ECFA",
-            }}> Architect</span>
-          </div>
-          {/* Subtitle with live dot */}
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#10B981", boxShadow: "0 0 5px rgba(16,185,129,0.8)", flexShrink: 0 }} />
-            <span style={{ fontSize: 11, color: "#4A6080", letterSpacing: "0.05em", fontWeight: 500 }}>
-              v3.0 · AI Command Center
-            </span>
-          </div>
+        {/* Actual logo image */}
+        <Image
+          src="/autorag-logo.jpg"
+          alt="AutoRAG Architect"
+          width={180}
+          height={60}
+          style={{
+            width: 160, height: "auto",
+            objectFit: "contain",
+            objectPosition: "left center",
+            position: "relative", zIndex: 1,
+          }}
+          priority
+        />
+
+        {/* Live status dot */}
+        <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 6, position: "relative", zIndex: 1 }}>
+          <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#10B981", boxShadow: "0 0 5px rgba(16,185,129,0.8)", flexShrink: 0 }} />
+          <span style={{ fontSize: 10.5, color: "#4A6080", letterSpacing: "0.05em", fontWeight: 500 }}>
+            v3.0 · AI Command Center
+          </span>
         </div>
       </Link>
 
-      {/* ── Workflow Trigger Card ───────────────────────────── */}
-      <button
-        type="button"
-        onClick={() => setWorkflowOpen(true)}
+      {/* ── Live Pipeline Card — animated gradient glow ──────── */}
+      <style>{`
+        @keyframes sbGradShift {
+          0%   { background-position: 0% 50%; }
+          50%  { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+        @keyframes sbBorderGlow {
+          0%,100% { opacity: 0.55; }
+          50%      { opacity: 1; }
+        }
+        @keyframes sbAgentDot {
+          0%,100% { opacity: 1; transform: scale(1); }
+          50%     { opacity: 0.3; transform: scale(0.6); }
+        }
+      `}</style>
+      <Link
+        href="/workflow"
+        onClick={onNavigate}
         style={{
-          margin: "10px 10px 4px",
-          padding: "10px 12px",
-          borderRadius: 10,
-          background: "linear-gradient(135deg, rgba(37,99,235,0.14) 0%, rgba(124,58,237,0.10) 100%)",
-          border: "1px solid rgba(99,120,255,0.20)",
-          cursor: "pointer", textAlign: "left", width: "calc(100% - 20px)",
-          transition: "border-color 150ms ease, background 150ms ease",
-        }}
-        onMouseEnter={(e) => {
-          (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(99,120,255,0.40)";
-          (e.currentTarget as HTMLButtonElement).style.background = "linear-gradient(135deg, rgba(37,99,235,0.20) 0%, rgba(124,58,237,0.16) 100%)";
-        }}
-        onMouseLeave={(e) => {
-          (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(99,120,255,0.20)";
-          (e.currentTarget as HTMLButtonElement).style.background = "linear-gradient(135deg, rgba(37,99,235,0.14) 0%, rgba(124,58,237,0.10) 100%)";
+          margin: "10px 10px 6px",
+          borderRadius: 12,
+          textDecoration: "none",
+          display: "block",
+          position: "relative",
+          overflow: "hidden",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <div style={{
-            width: 26, height: 26, borderRadius: 7, flexShrink: 0,
-            background: "linear-gradient(135deg, #2563EB22, #7C3AED22)",
-            border: "1px solid rgba(99,120,255,0.28)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-          }}>
-            <Zap style={{ width: 13, height: 13, color: "#7C9DFF" }} />
-          </div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 11.5, fontWeight: 700, color: "#A8BCF8", lineHeight: 1.2 }}>
-              9-Agent Pipeline
+        {/* Animated gradient border */}
+        <div style={{
+          position: "absolute", inset: 0, borderRadius: 12,
+          background: "linear-gradient(90deg, #2563EB, #7C3AED, #F59E0B, #10B981, #2563EB)",
+          backgroundSize: "300% 100%",
+          animation: "sbGradShift 3s ease infinite, sbBorderGlow 2s ease-in-out infinite",
+          padding: 1.5,
+          zIndex: 0,
+        }} />
+        {/* Inner card */}
+        <div style={{
+          position: "relative", zIndex: 1,
+          background: "linear-gradient(135deg, #0D1A3A 0%, #0A1228 100%)",
+          borderRadius: 11,
+          padding: "11px 13px",
+        }}>
+          {/* Header row */}
+          <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 8 }}>
+            <div style={{
+              width: 30, height: 30, borderRadius: 8, flexShrink: 0,
+              background: "linear-gradient(135deg, #0A1628, #0D1E3A)",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              boxShadow: "0 0 14px rgba(0,200,220,0.5)",
+            }}>
+              <AutoRAGLogo size={18} />
             </div>
-            <div style={{ fontSize: 9.5, color: "#4A6080", marginTop: 1 }}>
-              View full workflow →
+            <div style={{ flex: 1 }}>
+              <div style={{
+                fontSize: 12, fontWeight: 800,
+                background: "linear-gradient(90deg, #60A5FA, #C084FC, #F59E0B)",
+                backgroundSize: "200% 100%",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                backgroundClip: "text",
+                animation: "sbGradShift 3s ease infinite",
+                lineHeight: 1.2,
+              }}>
+                Autonomous RAG Loop
+              </div>
+              <div style={{ fontSize: 9.5, color: "#6A80B6", marginTop: 1, fontWeight: 500 }}>
+                Click to watch agents run live →
+              </div>
             </div>
           </div>
-          <div style={{
-            width: 7, height: 7, borderRadius: "50%", background: "#10B981",
-            boxShadow: "0 0 7px rgba(16,185,129,0.9)", flexShrink: 0,
-            animation: "wfDotBlink 1.6s ease-in-out infinite",
-          }} />
+          {/* 9 mini agent dots */}
+          <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+            {["#3B82F6","#8B5CF6","#2563EB","#0EA5E9","#F59E0B","#10B981","#F59E0B","#A855F7","#10B981"].map((c, i) => (
+              <div
+                key={i}
+                style={{
+                  width: 6, height: 6, borderRadius: "50%", background: c,
+                  boxShadow: `0 0 5px ${c}`,
+                  animation: `sbAgentDot ${1.2 + i * 0.15}s ease-in-out infinite`,
+                  animationDelay: `${i * 0.18}s`,
+                }}
+              />
+            ))}
+            <span style={{ marginLeft: 4, fontSize: 9, color: "#4A6090", fontWeight: 600 }}>9 agents</span>
+          </div>
         </div>
-      </button>
+      </Link>
 
       {/* ── Grouped Navigation ───────────────────────────────── */}
       <nav style={{ flex: 1, padding: "4px 10px 8px", overflowY: "auto" }}>
@@ -289,126 +344,5 @@ export function Sidebar({ onNavigate }: SidebarProps) {
       </div>
 
     </aside>
-
-    {/* ── 9-Agent Workflow Modal — rendered outside aside to avoid overflow clipping ── */}
-    {workflowOpen && (
-        <div
-          style={{
-            position: "fixed", inset: 0, zIndex: 100,
-            background: "rgba(4,8,20,0.82)", backdropFilter: "blur(8px)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            padding: "24px",
-          }}
-          onClick={(e) => { if (e.target === e.currentTarget) setWorkflowOpen(false); }}
-        >
-          <div style={{
-            background: "linear-gradient(135deg, #0B1630 0%, #0A1224 100%)",
-            border: "1px solid rgba(99,120,255,0.18)",
-            borderRadius: 20,
-            boxShadow: "0 32px 80px -16px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.03)",
-            width: "100%", maxWidth: 820,
-            maxHeight: "90vh", overflowY: "auto",
-            padding: "28px 32px",
-          }}>
-            {/* Modal header */}
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 24 }}>
-              <div>
-                <div style={{ fontSize: 11, fontWeight: 700, color: "#4A6090", textTransform: "uppercase", letterSpacing: "0.10em", marginBottom: 4 }}>
-                  AutoRAG Architecture
-                </div>
-                <h2 style={{ margin: 0, fontFamily: "var(--font-space-grotesk, sans-serif)", fontSize: 20, fontWeight: 700, color: "#E7ECFA" }}>
-                  9-Agent Autonomous Pipeline
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setWorkflowOpen(false)}
-                style={{
-                  width: 32, height: 32, borderRadius: 8, border: "1px solid rgba(255,255,255,0.10)",
-                  background: "rgba(255,255,255,0.04)", cursor: "pointer",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                }}
-              >
-                <X style={{ width: 14, height: 14, color: "#94A3B8" }} />
-              </button>
-            </div>
-
-            {/* Agent grid — 3 columns */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginBottom: 20 }}>
-              {AGENTS.map(({ n, name, sub, color, icon }) => (
-                <div key={n} style={{
-                  padding: "14px 16px",
-                  borderRadius: 12,
-                  background: `${color}0D`,
-                  border: `1px solid ${color}20`,
-                  display: "flex", alignItems: "flex-start", gap: 12,
-                }}>
-                  <div style={{
-                    width: 36, height: 36, borderRadius: 9, flexShrink: 0,
-                    background: `${color}18`, border: `1px solid ${color}28`,
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    fontSize: 16,
-                  }}>{icon}</div>
-                  <div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 3 }}>
-                      <span style={{ fontSize: 8.5, fontWeight: 700, color, background: `${color}18`, padding: "1px 5px", borderRadius: 4 }}>
-                        {String(n).padStart(2, "0")}
-                      </span>
-                      <span style={{ fontSize: 13, fontWeight: 700, color: "#E2E8F0" }}>{name}</span>
-                    </div>
-                    <div style={{ fontSize: 11, color: "#64748B", lineHeight: 1.4 }}>{sub}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Flow arrow legend */}
-            <div style={{
-              padding: "14px 18px",
-              borderRadius: 12,
-              background: "rgba(37,99,235,0.06)",
-              border: "1px solid rgba(37,99,235,0.12)",
-              marginBottom: 16,
-            }}>
-              <div style={{ fontSize: 10, fontWeight: 700, color: "#4A6090", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
-                Autonomous Loop Logic
-              </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-                {["Ingest","Rewrite","Build","Compress","Evaluate","Observe","Diagnose","Improve","Deploy"].map((name, i) => (
-                  <span key={name} style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                    <span style={{ fontSize: 11, fontWeight: 600, color: "#8FA8D8" }}>{name}</span>
-                    {i < 8 && <span style={{ fontSize: 11, color: "#2E3A5C" }}>→</span>}
-                  </span>
-                ))}
-              </div>
-              <div style={{ marginTop: 10, fontSize: 11, color: "#4A6090" }}>
-                ↺ <strong style={{ color: "#7C3AED" }}>Autonomous loop:</strong> If Unified Score &lt; 0.85 → Improver generates variants → loops back to Ingestion (max 3 retries)
-              </div>
-            </div>
-
-            {/* Deployment gate */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
-              {[
-                { dot: "#10B981", label: "Auto-Deploy", desc: "Unified Score ≥ 0.85" },
-                { dot: "#F59E0B", label: "HITL Required", desc: "Score 0.70 – 0.84" },
-                { dot: "#EF4444", label: "Improve Loop", desc: "Score < 0.70" },
-              ].map(({ dot, label, desc }) => (
-                <div key={label} style={{ padding: "10px 14px", borderRadius: 10, background: `${dot}0D`, border: `1px solid ${dot}20` }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 3 }}>
-                    <span style={{ width: 7, height: 7, borderRadius: "50%", background: dot, boxShadow: `0 0 5px ${dot}` }} />
-                    <span style={{ fontSize: 12, fontWeight: 700, color: dot }}>{label}</span>
-                  </div>
-                  <div style={{ fontSize: 10.5, color: "#64748B" }}>{desc}</div>
-                </div>
-              ))}
-            </div>
-
-            <div style={{ marginTop: 16, fontSize: 10.5, color: "#2E4060", textAlign: "center" }}>
-              Unified Score = 0.25×Recall + 0.35×Quality + 0.25×Faithfulness − 0.10×Latency − 0.05×Cost
-            </div>
-          </div>
-        </div>
-      )}
-    </>
   );
 }
