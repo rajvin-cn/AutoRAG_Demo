@@ -128,3 +128,40 @@ QUERY_COST = Gauge(
 )
 # Note: Gauge (not Counter) — represents the LAST observed cost for alert thresholds.
 # Referenced by ExpensiveLowQualityPipeline alert in observability/alerts/autorag-alerts.yml.
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 5. Business / Tenant Metrics (G-3 / Plan v4)
+# ─────────────────────────────────────────────────────────────────────────────
+# Track per-organization usage for multi-tenant capacity planning and billing.
+# Increment these at service layer, never inside LangGraph nodes (Rule 86).
+# Label: organization_id (UUID v7 string)
+
+ORG_DOCUMENTS = Counter(
+    "autorag_org_documents",
+    "Total documents ingested per organization",
+    ["organization_id"],
+)
+
+ORG_QUERIES = Counter(
+    "autorag_org_queries",
+    "Total queries executed per organization",
+    ["organization_id"],
+)
+
+ORG_PIPELINES = Counter(
+    "autorag_org_pipelines",
+    "Total pipelines created per organization",
+    ["organization_id"],
+)
+
+ORG_COST_USD = Counter(
+    "autorag_org_cost_usd",
+    "Cumulative LLM cost in USD per organization",
+    ["organization_id"],
+)
+
+ORG_SCORE_AVG = Gauge(
+    "autorag_org_score_avg",
+    "Rolling average Unified Score per organization (last 10 runs)",
+    ["organization_id"],
+)
