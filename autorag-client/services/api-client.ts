@@ -110,19 +110,25 @@ export const apiClient = {
    */
   ingestDocument: async (
     file: File,
-    projectId: string,
+    pipelineId: string,
     chunkStrategy?: ChunkStrategy,
   ): Promise<IngestResponse> => {
     const form = new FormData();
-    form.append("file", file);
-    form.append("project_id", projectId);
+    form.append("files", file); // backend: files: list[UploadFile]
     if (chunkStrategy) form.append("chunk_strategy", chunkStrategy);
 
-    const res = await fetch(`${BASE_URL}/api/v1/ingest`, {
-      method: "POST",
-      headers: { "X-Trace-ID": crypto.randomUUID() }, // NO Content-Type — browser sets boundary
-      body: form,
-    });
+    // pipeline_id goes as URL query param, NOT form field (Rule 35 / ingest.py)
+    const res = await fetch(
+      `${BASE_URL}/api/v1/ingest?pipeline_id=${encodeURIComponent(pipelineId)}`,
+      {
+        method: "POST",
+        headers: {
+          "X-Trace-ID": crypto.randomUUID(), // NO Content-Type — browser sets multipart boundary
+          "X-Organization-ID": DEFAULT_ORG_ID,
+        },
+        body: form,
+      },
+    );
 
     const envelope: APIResponse<IngestResponse> = await res.json();
     if (!res.ok || envelope.status === "error") {

@@ -16,6 +16,7 @@ from app.routes import (
     ingest,
     jobs,
     pipelines,
+    projects,
     query,
     score,
 )
@@ -86,6 +87,12 @@ api_router.include_router(
     pipelines.router,
     prefix="/pipelines",
     tags=["Pipelines"],
+)
+
+api_router.include_router(
+    projects.router,
+    prefix="/projects",
+    tags=["Projects"],
 )
 
 api_router.include_router(

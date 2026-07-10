@@ -15,7 +15,7 @@ from app.models.evaluation_run import EvaluationRun
 from app.repositories.evaluation_repository import EvaluationRepository
 
 logger = logging.getLogger(__name__)
-router = APIRouter(prefix="/api/v1/experiments", tags=["Experiments"])
+router = APIRouter(tags=["Experiments"])
 
 
 @router.get("")

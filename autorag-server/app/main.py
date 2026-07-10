@@ -65,6 +65,20 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                         "slug": "local-dev",
                     },
                 )
+                # Seed a default pipeline so ConfiguratorWizard.listProjects() returns a usable ID
+                await _db.execute(
+                    text(
+                        "INSERT INTO pipelines (id, organization_id, name, status, embedding_model) "
+                        "VALUES (:id, :org_id, :name, :status, :model) ON CONFLICT DO NOTHING"
+                    ),
+                    {
+                        "id": "01960000-0000-7000-8000-000000000001",
+                        "org_id": "00000000-0000-0000-0000-000000000001",
+                        "name": "Local Demo Pipeline",
+                        "status": "ready",
+                        "model": "gemini-embedding-2",
+                    },
+                )
                 await _db.commit()
 
         yield
