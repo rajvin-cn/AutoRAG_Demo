@@ -89,8 +89,8 @@ class Settings(BaseSettings):
     # ─────────────────────────────────────────────────────────────
 
     jwt_secret_key: str = Field(
-        ...
-    )  # required — min 32 chars; set JWT_SECRET_KEY in .env
+        "autorag-local-dev-secret-key-minimum-32-chars"
+    )  # local dev default — override JWT_SECRET_KEY in .env for dev+
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
 

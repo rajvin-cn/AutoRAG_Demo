@@ -47,6 +47,26 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     # Wire AsyncPostgresSaver (falls back to MemorySaver if SUPABASE_DB_URL unset)
     async with create_workflow_with_checkpointer() as workflow:
         app.state.workflow = workflow
+
+        # Seed default org for local demo so X-Organization-ID header resolves in DB.
+        # Idempotent: ON CONFLICT DO NOTHING makes restarts safe.
+        if settings.environment == "local":
+            from sqlalchemy import text
+            from app.core.database import AsyncSessionLocal
+            async with AsyncSessionLocal() as _db:
+                await _db.execute(
+                    text(
+                        "INSERT INTO organizations (id, name, slug) "
+                        "VALUES (:id, :name, :slug) ON CONFLICT DO NOTHING"
+                    ),
+                    {
+                        "id": "00000000-0000-0000-0000-000000000001",
+                        "name": "Local Dev Organization",
+                        "slug": "local-dev",
+                    },
+                )
+                await _db.commit()
+
         yield
 
 

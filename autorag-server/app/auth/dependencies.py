@@ -27,6 +27,18 @@ async def get_current_user(
     Raises HTTP 500 if SUPABASE_JWT_SECRET is not configured (startup should have
     caught this -- fail loudly here in case it slipped through).
     """
+    settings = get_settings()
+
+    # Local dev bypass -- skip JWT verification so demo runs without Supabase auth.
+    # The mock user's organization_id matches NEXT_PUBLIC_DEFAULT_ORG_ID in client .env.
+    if settings.environment == "local":
+        return AuthenticatedUser(
+            user_id="00000000-0000-0000-0000-000000000001",
+            email="dev@local",
+            organization_id="00000000-0000-0000-0000-000000000001",
+            role="admin",
+        )
+
     if authorization is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -42,7 +54,6 @@ async def get_current_user(
         )
 
     token = authorization[len("Bearer "):]
-    settings = get_settings()
 
     if not settings.supabase_jwt_secret:
         raise HTTPException(
