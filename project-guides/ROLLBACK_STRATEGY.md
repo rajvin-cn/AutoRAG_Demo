@@ -1,7 +1,7 @@
 # Rollback Strategy — AutoRAG Architect
 
 **Branch:** development → staging → main
-**Updated:** 03-Jul-2026 (IST) | **Authority:** Mahesh Kumar / Bhavesh Patel
+**Updated:** 10-Jul-2026 (IST) | **Authority:** Mahesh Kumar / Bhavesh Patel
 
 ---
 
@@ -27,6 +27,10 @@ git push origin development
 
 | Date | Task | PR | Team | Merge Commit | Rollback Command |
 |------|------|----|------|-------------|-----------------|
+| 10-Jul-2026 | docs: V4-PLAN.md + gitignore V4-PLAN + PROJECT_TREE; PROJECT_TREE v3.2 + ROLLBACK_STRATEGY updated | -- | Mahesh | see git log | `git revert <sha> --no-edit` |
+| 10-Jul-2026 | feat(v3): eliminate all stubs — real JWT auth, Gemini embed, HITL interrupt(), experiments endpoint, LangGraph ainvoke(), playground API, decorators PII fix | -- | Mahesh | `14b3935` | `git revert 14b3935 --no-edit` ⚠️ reverts 18 files: auth, llm_service, workflow, main, routes, components |
+| 10-Jul-2026 | feat(g6): quality drift detection -- F-06 failure type (Plan v4) | -- | Mahesh | `ae7b693` | `git revert ae7b693 --no-edit` |
+| 10-Jul-2026 | feat(phase-g): complete G-1 through G-5 -- observability & operational excellence (Plan v4) | -- | Mahesh | `a0d98e8` | `git revert a0d98e8 --no-edit` |
 | 30-Jun-2026 | feat(scripts): add Pass 8 -- CHANGELOG/ROLLBACK auto-sync + fix Pass 1 cross-row regex bug | -- | Mahesh | `a8b00cd` | `git revert a8b00cd --no-edit` |
 | 30-Jun-2026 | docs: full 70-commit backfill into CHANGELOG.md + ROLLBACK_STRATEGY.md | -- | Mahesh | `5e6af7e` | `git revert 5e6af7e --no-edit` |
 | 30-Jun-2026 | docs(readme): sync phase/task stats | -- | Mahesh | `69f2a9d` | `git revert 69f2a9d --no-edit` |
@@ -248,9 +252,9 @@ git push origin development
 git revert 1231ff4 --no-edit
 git push origin development
 
-# E-10 ✅, E-11 ✅, E-12 ✅, E-13 ✅, E-14 ✅ are PENDING — verified 30-Jun-2026 that no
-# page files exist (or are stubs). Nothing has been merged yet, so there
-# is nothing to roll back. Once each merges, add its commit SHA here.
+# E-10 ✅, E-11 ✅ (PR #34), E-12 ✅ (PR #37), E-13 ✅, E-14 ✅ — all DONE July 2026
+# F-15..F-21 ✅ (PRs #42-#46, #48) — all DONE 05-Jul-2026
+# For individual SHA lookup: git log --oneline development | grep -E "E-1[0-4]|F-1[5-9]|F-2[01]"
 ```
 
 ### Team 10 — FastAPI / Deploy Gate (Mahesh Kumar)

@@ -287,3 +287,9 @@ jay_project_observations
 scripts/post_pr_update.py
 scripts/LINK_REPORT.txt
 scripts/audit_history/
+
+# V4 planning document (private roadmap — not committed to repo)
+.claude/V4-PLAN.md
+
+# Internal project guides (private — not committed to repo)
+project-guides/PROJECT_TREE.md
