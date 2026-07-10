@@ -5,6 +5,67 @@
 
 ---
 
+## [10-Jul-2026] -- Phase G DONE + Guardrails V4 roadmap + local demo fixes + mock pipeline test
+
+**107/107 tasks DONE across Phases A-G. Phase G (Operational Excellence) fully shipped.**
+
+Three parallel workstreams: (1) Phase G observability + G-6 quality drift, (2) local demo unblocking (5 startup/API bugs + 3 missing packages + Markdown support), (3) mock pipeline end-to-end test on `attention-is-all-you-need.pdf` with full results report.
+
+### Phase G — Operational Excellence (G-1 through G-6)
+
+| Commit | Summary |
+|--------|---------|
+| `a0d98e8` | feat(phase-g): G-1 (`slo.yaml` + `config_loader.py`), G-2 (5 runbooks), G-3 (5 tenant metrics), G-5 (`autorag-aiops.json` 8-panel Grafana dashboard) — observability & operational excellence |
+| `ae7b693` | feat(g6): quality drift detection — F-06 failure type; `QualityDriftDetector` + `drift_policy.yaml`; Prometheus `autorag_quality_drift_detected` counter wired |
+| `e963fd6` | fix(guardrails): implement 3 output-layer stubs + wire Prometheus counters (pre-G-6 guardrails cleanup) |
+
+### Guardrails V4 Roadmap (16 items, P1-P16)
+
+| Commit | Summary |
+|--------|---------|
+| `c06caf0` | docs(guardrails): add V4 roadmap — 7 items classified from 10-Jul review session |
+| `a4a570d` | docs(guardrails): expand V4 roadmap to P1-P16 from session 2 review; Wave 1 (9 items, no ADR): DLP, rate limiting, tenant isolation, model governance, agent-to-agent guards, GraphState validators, adaptive routing, HITL v2, AI firewall; Wave 2 (7 items, ADR required): RBAC+ABAC, prompt governance, moderation, policy engine, compliance, AI risk scoring, explainability |
+
+### Local Demo Unblocking (10-Jul-2026)
+
+| Commit | Summary |
+|--------|---------|
+| `14b3935` | feat(v3): eliminate all stubs — real JWT auth (ECC P-256 bypass for local), Gemini embed wired, HITL `interrupt()`, experiments prefix bug fixed (`/api/v1/experiments/` dedup), LangGraph `ainvoke()`, playground API, decorators PII fix; 18 files touched |
+| `bd35aa5` | fix(local-demo): resolve 3 startup blockers — JWT_SECRET_KEY default, local env auth bypass, org seed in main.py lifespan |
+| `a6b052f` | fix(client): correct 3 api-client URL/field bugs — `/projects` bridge route, `ingestDocument` param (`pipeline_id` not `pipelineId`), experiments prefix dedup |
+| `790465d` | fix(demo): wire PDF upload chain — 5 blockers: Supabase Storage bucket init, chunking adapter import, pgvector table create, embedding batch call, audit log event type; 12 files changed |
+| `abdba7d` | fix(ingest): add Markdown (.md/.markdown) to allowed upload extensions in `ingestion_service.py` |
+| `b718909` | fix(deps): add missing `pypdf`, `python-docx`, `pyyaml` to `pyproject.toml` [tool.uv.dependencies] |
+| `fb52486` | chore: gitignore V4-PLAN + PROJECT_TREE (private docs); update ROLLBACK_STRATEGY |
+
+### Mock Pipeline Test — attention-is-all-you-need.pdf
+
+End-to-end 9-agent mock run (local environment, no real LLM calls, seed=42) on Vaswani et al. 2017 paper:
+
+| Metric | Value |
+|--------|-------|
+| Pages parsed | 11 |
+| Total characters | 32,761 |
+| PII emails masked | 8 (all author emails) |
+| Chunks created | 39 (semantic, 1024-char) |
+| Total tokens | 5,063 |
+| TokenGuardrail | ALLOWED (5,063 << 64,000 limit) |
+| Vector table | `autorag_01960000_v1_0` (768 dims) |
+| Recall@5 | 0.925 |
+| Quality | 0.872 |
+| Faithfulness | 0.927 (above 0.5 hard-block) |
+| Unified Score | **0.757** |
+| Gate result | **HITL REQUIRED** (0.70-0.84 band) |
+| Diagnoser | F-01 retrieval (borderline recall) |
+| Improver | `{chunk_strategy: hierarchical, chunk_size: 512}` queued for retry |
+| Deployer | BLOCKED — awaiting HITL approval from Mahesh/Bhavesh |
+| Total pipeline latency | 2,730ms |
+
+Results saved to `testing/results/mock_pipeline_run_attention_paper.md` and `testing/results/pipeline-report.html` + `pipeline-report.pdf`.  
+`testing/` is `.gitignore`d (line 228) — test corpus and results are local only.
+
+---
+
 ## [05-Jul-2026] -- PROJECT 100% COMPLETE — F-16 Experiments UI + F-17 Documents PR #48 + stale-ref audit
 
 **92/92 tasks DONE. All phases A–F complete.**

@@ -27,7 +27,12 @@ git push origin development
 
 | Date | Task | PR | Team | Merge Commit | Rollback Command |
 |------|------|----|------|-------------|-----------------|
-| 10-Jul-2026 | docs: V4-PLAN.md + gitignore V4-PLAN + PROJECT_TREE; PROJECT_TREE v3.2 + ROLLBACK_STRATEGY updated | -- | Mahesh | see git log | `git revert <sha> --no-edit` |
+| 10-Jul-2026 | fix(deps): add pypdf, python-docx, pyyaml to pyproject.toml | -- | Mahesh | `b718909` | `git revert b718909 --no-edit` |
+| 10-Jul-2026 | fix(ingest): Markdown (.md/.markdown) upload support | -- | Mahesh | `abdba7d` | `git revert abdba7d --no-edit` |
+| 10-Jul-2026 | fix(demo): wire PDF upload chain — 5 blockers (Storage, chunking, pgvector, embed, audit log) | -- | Mahesh | `790465d` | `git revert 790465d --no-edit` — reverts 12 files across ingestion service, chunking, vector, audit |
+| 10-Jul-2026 | fix(client): 3 api-client URL/field bugs (/projects bridge, ingestDocument param, experiments prefix) | -- | Mahesh | `a6b052f` | `git revert a6b052f --no-edit` |
+| 10-Jul-2026 | fix(local-demo): 3 startup blockers (JWT default, auth bypass, org seed) | -- | Mahesh | `bd35aa5` | `git revert bd35aa5 --no-edit` |
+| 10-Jul-2026 | docs: V4-PLAN.md + gitignore V4-PLAN + PROJECT_TREE; PROJECT_TREE v3.2 + ROLLBACK_STRATEGY updated | -- | Mahesh | `fb52486` | `git revert fb52486 --no-edit` |
 | 10-Jul-2026 | feat(v3): eliminate all stubs — real JWT auth, Gemini embed, HITL interrupt(), experiments endpoint, LangGraph ainvoke(), playground API, decorators PII fix | -- | Mahesh | `14b3935` | `git revert 14b3935 --no-edit` ⚠️ reverts 18 files: auth, llm_service, workflow, main, routes, components |
 | 10-Jul-2026 | feat(g6): quality drift detection -- F-06 failure type (Plan v4) | -- | Mahesh | `ae7b693` | `git revert ae7b693 --no-edit` |
 | 10-Jul-2026 | feat(phase-g): complete G-1 through G-5 -- observability & operational excellence (Plan v4) | -- | Mahesh | `a0d98e8` | `git revert a0d98e8 --no-edit` |
