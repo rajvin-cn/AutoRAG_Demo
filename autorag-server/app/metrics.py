@@ -165,3 +165,39 @@ ORG_SCORE_AVG = Gauge(
     "Rolling average Unified Score per organization (last 10 runs)",
     ["organization_id"],
 )
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 6. Guardrail Security Metrics (V3 output-layer stubs fix)
+# ─────────────────────────────────────────────────────────────────────────────
+# Each counter fires when the corresponding guardrail blocks or detects an event.
+# These feed the Observer Agent's security signal and complete the
+# Guardrails → Observability connection described in ADR-007.
+#
+# Usage (GuardrailPipeline only — never scatter calls elsewhere):
+#   from app.metrics import GUARDRAIL_PII_DETECTIONS
+#   GUARDRAIL_PII_DETECTIONS.labels(organization_id=org_id).inc()
+
+GUARDRAIL_PII_DETECTIONS = Counter(
+    "autorag_guardrail_pii_detections",
+    "PII detected and masked at input or output boundary",
+    ["organization_id"],
+)
+
+GUARDRAIL_INJECTION_BLOCKS = Counter(
+    "autorag_guardrail_injection_blocks",
+    "Prompt injection attempts blocked at input boundary",
+    ["organization_id"],
+)
+
+GUARDRAIL_JAILBREAK_BLOCKS = Counter(
+    "autorag_guardrail_jailbreak_blocks",
+    "Jailbreak attempts blocked at input boundary",
+    ["organization_id"],
+)
+
+GUARDRAIL_OUTPUT_BLOCKS = Counter(
+    "autorag_guardrail_output_blocks",
+    "Output layer hard blocks (hallucination below threshold or unsafe content)",
+    ["block_reason"],
+    # block_reason: "hallucination" | "unsafe_output"
+)
