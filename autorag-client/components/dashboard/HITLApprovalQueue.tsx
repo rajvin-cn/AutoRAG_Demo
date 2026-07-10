@@ -17,7 +17,7 @@ interface HITLApprovalQueueProps {
 /**
  * Collapsible queue of runs awaiting human approval — score in [0.70, 0.84) and
  * approval_mode = "hitl" (SOT §7; derived client-side per Dev Notes Open Question).
- * Approve/Reject call POST /api/v1/approve (API_SPEC #11).
+ * Approve/Reject call POST /api/v1/hitl/approve (API_SPEC #11).
  */
 export function HITLApprovalQueue({ pipelines, onActionComplete }: HITLApprovalQueueProps) {
   const [open, setOpen] = useState(true);

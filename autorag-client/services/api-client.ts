@@ -132,8 +132,13 @@ export const apiClient = {
   },
 
   // ── Evaluation ──────────────────────────────────────────────────────────────
+  /**
+   * POST /evaluate — dispatches a full 3-layer evaluation run (Unified Score + RAGAS + Adversarial).
+   * Route is mounted at /api/v1/evaluate (prefix="/evaluate" in api.py, NOT /pipelines/{id}/evaluate).
+   * Returns job_id for polling via GET /api/v1/jobs/{job_id}.
+   */
   startEvaluation: (pipelineId: string): Promise<{ run_id: string; job_id: string }> =>
-    apiFetch(`/api/v1/pipelines/${pipelineId}/evaluate`, {
+    apiFetch("/api/v1/evaluate", {
       method: "POST",
       body: JSON.stringify({ pipeline_id: pipelineId }),
     }),
@@ -141,14 +146,18 @@ export const apiClient = {
   getScore: (runId: string): Promise<ScoreResult> => apiFetch(`/api/v1/score/${runId}`),
 
   // ── HITL approval (API_SPEC #11) ─────────────────────────────────────────────
+  /**
+   * POST /hitl/approve (mounted at /api/v1/hitl/approve in api.py).
+   * Body field is `reviewer_note` — NOT `notes` — matching ApprovalRequest in approve.py.
+   */
   approve: (
     runId: string,
     decision: ApprovalDecision,
-    notes?: string,
+    reviewerNote?: string,
   ): Promise<ApproveResponse> =>
-    apiFetch("/api/v1/approve", {
+    apiFetch("/api/v1/hitl/approve", {
       method: "POST",
-      body: JSON.stringify({ run_id: runId, decision, notes }),
+      body: JSON.stringify({ run_id: runId, decision, reviewer_note: reviewerNote ?? "" }),
     }),
 
   // ── Deployment (E-12; Chapter 24) ────────────────────────────────────────────
