@@ -46,6 +46,11 @@ dependencies = [
      "google-generativeai>=0.7.0",
      # PDF rendering — used by DocumentParser to convert scanned pages to images for OCR
      "pymupdf>=1.24.0",
+     # Document parsing — primary parsers for PDF text extraction and DOCX
+     "pypdf>=4.0.0",
+     "python-docx>=1.1.0",
+     # YAML config loading — config.py model_validator reads model_pricing.yaml
+     "pyyaml>=6.0.0",
 ]
 
 [dependency-groups]
