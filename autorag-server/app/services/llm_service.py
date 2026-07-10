@@ -409,7 +409,46 @@ class LLMService:
         )
 
     async def embed(self, text: str, x_trace_id: str) -> list[float]:
-        """Embed text using Gemini Embedding 2 (768-dim). TODO: implement in D-12."""
-        raise NotImplementedError(
-            "Gemini Embedding 2 not yet wired -- implement in D-12"
+        """Embed text using Gemini Embedding 2 (768-dim).
+
+        Uses google-generativeai to call the Gemini embedding model configured
+        in settings.embedding_model (default: "gemini-embedding-2").
+        Validates the returned dimension against settings.embedding_dim (FROZEN: 768).
+
+        Returns a list of 768 floats representing the dense embedding vector.
+        Raises ValueError on dimension mismatch or misconfiguration.
+        """
+        import google.generativeai as genai  # type: ignore[import-untyped]
+
+        settings = get_settings()
+        if not settings.gemini_api_key:
+            raise ValueError("GEMINI_API_KEY not set -- cannot embed text")
+
+        genai.configure(api_key=settings.gemini_api_key)
+
+        call_start = int(time.monotonic() * 1000)
+        result = genai.embed_content(
+            model=f"models/{settings.embedding_model}",
+            content=text,
+            task_type="RETRIEVAL_QUERY",
         )
+        latency_ms = int(time.monotonic() * 1000) - call_start
+
+        embedding: list[float] = result["embedding"]
+
+        if len(embedding) != settings.embedding_dim:
+            raise ValueError(
+                f"Embedding dim mismatch: expected {settings.embedding_dim}, "
+                f"got {len(embedding)} from {settings.embedding_model}"
+            )
+
+        logger.debug(
+            "embed_success",
+            extra={
+                "model": settings.embedding_model,
+                "dim": len(embedding),
+                "latency_ms": latency_ms,
+                "x_trace_id": x_trace_id,
+            },
+        )
+        return embedding

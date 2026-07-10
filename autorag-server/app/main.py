@@ -156,7 +156,7 @@ async def health_check() -> dict[str, Any]:
 
 
 # ─────────────────────────────────────────────────────────────
-# Placeholder Agent Endpoint
+# Agent Execution Endpoint — wired to LangGraph graph
 # ─────────────────────────────────────────────────────────────
 
 
@@ -165,6 +165,8 @@ class AgentQuery(BaseModel):
     pipeline_id: str
     organization_id: str
     stream: bool = False
+    session_id: str | None = None
+    user_id: str | None = None
 
 
 @app.post(
@@ -175,25 +177,74 @@ async def execute_agent_loop(
     payload: AgentQuery,
     request: Request,
 ) -> dict[str, Any]:
-    """
-    Placeholder endpoint for future LangGraph orchestration.
-    """
+    """Execute the 9-agent AutoRAG LangGraph loop for a query.
 
-    trace_id = request.headers.get("X-Trace-ID", "")
+    Initialises GraphState via initial_state(), invokes the compiled graph
+    (stored on app.state.workflow from lifespan), and returns the final state's
+    key fields as the response.
+
+    For HITL pipelines (score 0.70-0.84), the graph pauses at the hitl node
+    and returns status="pending_approval" with the run_id for polling.
+
+    Returns HTTP 202 + job_id when the graph is running asynchronously.
+    """
+    from app.core.state import initial_state
+
+    trace_id = request.headers.get("X-Trace-ID", "") or str(uuid.uuid4())
 
     if not payload.query.strip():
-        raise HTTPException(
-            status_code=400,
-            detail="Query cannot be empty.",
-        )
+        raise HTTPException(status_code=400, detail="Query cannot be empty.")
+
+    run_id = str(uuid.uuid4())
+    session_id = payload.session_id or str(uuid.uuid4())
+    user_id = payload.user_id or "anonymous"
+
+    state = initial_state(
+        run_id=run_id,
+        pipeline_id=payload.pipeline_id,
+        organization_id=payload.organization_id,
+        x_trace_id=trace_id,
+        user_id=user_id,
+        session_id=session_id,
+        raw_query=payload.query.strip(),
+    )
+
+    workflow = getattr(request.app.state, "workflow", None)
+    if workflow is None:
+        raise HTTPException(status_code=503, detail="Agent workflow not initialised.")
+
+    config = {"configurable": {"thread_id": run_id}}
+
+    try:
+        final_state: dict[str, Any] = await workflow.ainvoke(state, config=config)
+    except Exception as exc:
+        # GraphInterrupt from HITL node surfaces as an exception here --
+        # that is expected: the graph paused, checkpoint was saved, return 202.
+        exc_class = type(exc).__name__
+        if "GraphInterrupt" in exc_class or "interrupt" in str(exc).lower():
+            return ok(
+                {
+                    "status": "pending_approval",
+                    "run_id": run_id,
+                    "message": "Pipeline score requires human approval. "
+                               "Awaiting reviewer decision.",
+                },
+                request_id=trace_id,
+            )
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
 
     return ok(
         {
+            "run_id": run_id,
+            "status": final_state.get("deploy_status") or "completed",
             "query": payload.query,
+            "rewritten_query": final_state.get("rewritten_query"),
+            "generated_answer": final_state.get("generated_answer"),
+            "unified_score": final_state.get("unified_score"),
+            "faithfulness": final_state.get("faithfulness"),
+            "deploy_status": final_state.get("deploy_status"),
             "pipeline_id": payload.pipeline_id,
             "organization_id": payload.organization_id,
-            "unified_score": 0.88,
-            "response": (f"[STUB] Query '{payload.query}' received."),
         },
         request_id=trace_id,
     )

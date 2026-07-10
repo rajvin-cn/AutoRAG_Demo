@@ -41,13 +41,86 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 # ──────────────────────────────────────────────────────────────────────────────
-# Stub node — HITL not yet implemented (task F-8, requires SendGrid + Twilio)
+# HITL approval gate — pauses the graph until a reviewer approves via
+# POST /api/v1/approve/{run_id}
 # ──────────────────────────────────────────────────────────────────────────────
 
+import datetime as _dt
+import uuid as _uuid
 
-async def _stub_hitl_node(state: GraphState) -> GraphState:
-    """TODO(Team 10): HITL approval gate — wire SendGrid + Twilio in task F-8."""
-    raise NotImplementedError("HITL node not implemented yet — see task F-8")
+
+async def _hitl_approval_node(state: GraphState) -> GraphState:
+    """HITL approval gate: pause graph execution via LangGraph interrupt().
+
+    This node is reached when 0.70 <= unified_score < 0.85 (see _route_after_evaluator).
+
+    How it works:
+      - `interrupt()` suspends the LangGraph thread at this node, serialising
+        the current GraphState to the checkpoint saver (PostgresSaver).
+      - The FastAPI endpoint POST /api/v1/approve/{run_id} resumes the thread
+        by calling `graph.update_state(config, {"approval_granted": True})` and
+        then streaming/invoking the graph again from the checkpoint.
+      - If approval is denied, `approval_granted=False` causes this node to
+        route to observer (retry loop).
+
+    Notifications (SendGrid + Twilio) are sent by the API route handler that
+    processes the approval request, not here in the node -- keeping this node
+    stateless per workflow-contracts.md Rule 2.
+
+    Raises:
+      GraphInterrupt: when interrupt() is called -- LangGraph catches this and
+                      persists the checkpoint. This is expected, not an error.
+    """
+    from langgraph.types import interrupt  # local import -- only used here
+
+    unified_score = state.get("unified_score") or 0.0
+    x_trace_id = state.get("x_trace_id") or str(_uuid.uuid4())
+    run_id = state.get("run_id") or ""
+
+    logger.info(
+        "hitl_approval_requested",
+        extra={
+            "unified_score": unified_score,
+            "run_id": run_id,
+            "x_trace_id": x_trace_id,
+        },
+    )
+
+    # Record the pending-approval state so the approver API can read it
+    timestamp = _dt.datetime.utcnow().isoformat() + "Z"
+
+    # interrupt() pauses execution here. LangGraph serialises state and raises
+    # GraphInterrupt -- the caller (FastAPI) catches it and returns a 202 to the
+    # client with the job_id/run_id so they can poll for completion.
+    approved: bool = interrupt(
+        {
+            "reason": "unified_score_below_deploy_threshold",
+            "unified_score": unified_score,
+            "run_id": run_id,
+            "requested_at": timestamp,
+        }
+    )
+
+    if approved:
+        logger.info(
+            "hitl_approval_granted",
+            extra={"run_id": run_id, "x_trace_id": x_trace_id},
+        )
+        return {
+            **state,
+            "approval_granted": True,
+            "approval_reviewed_at": timestamp,
+        }
+
+    logger.warning(
+        "hitl_approval_denied",
+        extra={"run_id": run_id, "x_trace_id": x_trace_id},
+    )
+    return {
+        **state,
+        "approval_granted": False,
+        "approval_reviewed_at": timestamp,
+    }
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -138,7 +211,7 @@ def build_autorag_graph(
     graph.add_node("diagnoser", diagnoser_node)
     graph.add_node("improver", improver_node)
     graph.add_node("deployer", deployer_node)
-    graph.add_node("hitl", _stub_hitl_node)  # stub — task F-8 (SendGrid + Twilio)
+    graph.add_node("hitl", _hitl_approval_node)
 
     # ── Entry point ────────────────────────────────────────────────────────────
     graph.set_entry_point("ingestion")

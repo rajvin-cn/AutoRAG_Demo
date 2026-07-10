@@ -15,6 +15,8 @@ import type { UploadProgress } from "@/types";
 
 interface UploadPanelProps {
   onUploadComplete: () => void;
+  /** Pipeline / project ID to associate uploaded documents with. Required for ingestion. */
+  projectId: string;
 }
 
 const ACCEPTED_TYPES = [
@@ -28,13 +30,13 @@ const ACCEPTED_TYPES = [
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 
-export default function UploadPanel({ onUploadComplete }: UploadPanelProps) {
+export default function UploadPanel({ onUploadComplete, projectId }: UploadPanelProps) {
   const [uploads, setUploads] = useState<UploadProgress[]>([]);
   const [dragActive, setDragActive] = useState(false);
 
   const uploadMutation = useMutation({
     mutationFn: (file: File) =>
-      apiClient.ingestDocument(file, "default-project-id"), // TODO: Get from context
+      apiClient.ingestDocument(file, projectId),
     onSuccess: (data, file) => {
       setUploads((prev) =>
         prev.map((u) =>

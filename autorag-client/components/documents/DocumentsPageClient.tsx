@@ -40,6 +40,11 @@ const DEFAULT_PAGE_SIZE = 20;
  * @returns Documents management page JSX
  */
 export default function DocumentsPageClient() {
+  // Pipeline ID for document ingestion. Sourced from env (NEXT_PUBLIC_DEFAULT_PIPELINE_ID)
+  // or left empty; the backend will use the org default if not provided.
+  const [activePipelineId, setActivePipelineId] = useState<string>(
+    process.env.NEXT_PUBLIC_DEFAULT_PIPELINE_ID ?? ""
+  );
   const [filters, setFilters] = useState<DocumentFilters>({
     page: 1,
     page_size: DEFAULT_PAGE_SIZE,
@@ -79,7 +84,7 @@ export default function DocumentsPageClient() {
   return (
     <>
       <SummaryCards documents={documents} isLoading={isLoading} />
-      <UploadPanel onUploadComplete={refetch} />
+      <UploadPanel onUploadComplete={refetch} projectId={activePipelineId} />
       <SearchFilters
         filters={filters}
         onFiltersChange={(newFilters) => {
