@@ -141,8 +141,11 @@ export default function UploadPanel({ onUploadComplete }: UploadPanelProps) {
       >
         <Upload className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
         <p className="text-lg font-semibold mb-2">Drop files here or click to upload</p>
-        <p className="text-sm text-muted-foreground mb-4">
+        <p className="text-sm text-muted-foreground mb-1">
           Supports PDF, DOCX, TXT, MD, HTML, CSV (max 50MB)
+        </p>
+        <p className="text-xs text-muted-foreground/70 mb-4">
+          Scanned or image-only PDFs are automatically processed via Gemini OCR
         </p>
         <input
           type="file"

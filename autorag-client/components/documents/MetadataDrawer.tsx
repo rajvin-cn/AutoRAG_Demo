@@ -5,7 +5,7 @@
  * Displays document ID, owner, tags, categories, source, timestamps, version
  */
 
-import { X, FileText, User, Calendar, Tag, Layers } from "lucide-react";
+import { X, FileText, Calendar, Tag, Layers, ScanLine } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/services/api-client";
 import {
@@ -106,6 +106,37 @@ export default function MetadataDrawer({
                 </div>
               </dl>
             </div>
+
+            {/* OCR Information — shown only when backend populates metadata */}
+            {document?.metadata && typeof document.metadata.ocr_pages_count === "number" && (
+              <div>
+                <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
+                  <ScanLine className="h-4 w-4" />
+                  Extraction
+                </h3>
+                <dl className="space-y-2 text-sm">
+                  <div>
+                    <dt className="text-muted-foreground">OCR Pages</dt>
+                    <dd className="flex items-center gap-2">
+                      {document.metadata.ocr_pages_count as number}
+                      {" / "}
+                      {(document.metadata.total_pages_count as number) ?? "?"} pages
+                      {(document.metadata.ocr_pages_count as number) > 0 && (
+                        <Badge variant="outline" className="text-xs">Gemini OCR</Badge>
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Extraction Method</dt>
+                    <dd>
+                      {(document.metadata.ocr_pages_count as number) > 0
+                        ? "Text layer + OCR fallback"
+                        : "Text layer only"}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            )}
 
             {/* Tags & Categories */}
             <div>
