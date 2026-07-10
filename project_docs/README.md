@@ -1,6 +1,6 @@
 # project_docs — Formal Specifications & Sign-Offs
 
-**Updated**: 06-Jul-2026 | **Version**: v3.0
+**Updated**: 10-Jul-2026 | **Version**: v3.1
 
 This folder contains official project documents — Business Requirements, Product Requirements, Architecture Specs, High-Level Design, and Low-Level Design. These are the formal signed-off deliverables for AutoRAG Architect v3.0.
 
@@ -29,13 +29,13 @@ project_docs/
 ```
 
 > **Sprint execution materials** (starter kits, task tracker, team assignments) live in
-> [`project-guides/`](../project-guides/) — not in `project_docs/`.
+> `project-guides/` (local disk only — gitignored, not committed) — not in `project_docs/`.
 
 ---
 
-## Status — PROJECT 100% COMPLETE (05-Jul-2026)
+## Status — PROJECT 107/107 COMPLETE (10-Jul-2026)
 
-✅ **ALL PHASES COMPLETE.** Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Total: **101/101 tasks** ✅
+✅ **ALL PHASES COMPLETE.** Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 6/6 (100%). Total: **107/107 tasks** ✅
 
 **Sprint Progress:**
 
@@ -45,9 +45,10 @@ project_docs/
 | Sprint 3 | D | D-5, D-6, D-18 | Document parser, PII masking, deploy gate | ✅ DONE |
 | Sprint 4 | E | E-1 ✅ to E-17 | Closed-loop agents + Dashboard + Auth UI + MLflow | ✅ DONE (17/17) |
 | Sprint 5+6 | F | F-1 to F-21 ✅ | Production hardening + Blue-Green + Observer + Dashboard screens + Launch | ✅ DONE (21/21) |
+| Phase G | G | G-1 to G-6 ✅ | Observability & Operational Excellence — SLOs, runbooks, tenant metrics, Grafana AIOps dashboard, quality drift | ✅ DONE (6/6) |
 
-**Live tracker:** [`project-guides/autorag-task-tracker.html`](../project-guides/autorag-task-tracker.html) — all 101 tasks, phases A–F
-**Team starter kits:** [`project-guides/`](../project-guides/) — `team-1/` through `team-10/STARTER_KIT.md`
+**Live tracker:** `project-guides/autorag-task-tracker.html` (local disk only — gitignored) — all 107 tasks, phases A–G
+**Team starter kits:** `project-guides/team-1/` through `team-10/STARTER_KIT.md` (local disk only — gitignored)
 **Execution board:** [`.claude/TASK_TRACKER.md`](../.claude/TASK_TRACKER.md)
 
 ---
@@ -81,11 +82,11 @@ project_docs/
 ## Getting Started
 
 **By Role:**
-- **New joiner** → [`project-guides/ONBOARDING.md`](../project-guides/ONBOARDING.md) — start here
+- **New joiner** → `project-guides/ONBOARDING.md` (local disk — gitignored) — start here
 - **Leads** → `3_PRD/AutoRAG_PRD_v3_0.md` (scope, KPIs, phase targets)
 - **Architects** → `4_Architecture/AutoRAG_Architecture_v3_0.md` + `5_HLD/AutoRAG-HLD-v3_0.md`
 - **Backend Engineers** → `6_LLD/AutoRAG-LLD-v3_0.md` (schemas, APIs, algorithms)
-- **Sprint teams** → [`project-guides/team-N/STARTER_KIT.md`](../project-guides/) — find your kit
+- **Sprint teams** → `project-guides/team-N/STARTER_KIT.md` (local disk — gitignored)
 
 **Quick reading order:**
 1. **HLD** (`5_HLD/`) — Big picture, 5 layers, data flow
@@ -116,8 +117,8 @@ project_docs/
 - [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) — Single source of truth for task status
 - [.claude/specs/](../.claude/specs/) — Frozen technical contracts (API, DB, GraphState)
 - [README.md](../README.md) — Full project setup guide
-- [project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) — New joiner guide
-- [project-guides/autorag-task-tracker.html](../project-guides/autorag-task-tracker.html) — Live HTML task board (101 tasks)
+- `project-guides/ONBOARDING.md` (local disk — gitignored) — New joiner guide
+- `project-guides/autorag-task-tracker.html` (local disk — gitignored) — HTML task board (107 tasks)
 
 ## Notes
 
@@ -125,4 +126,4 @@ project_docs/
 - All glossaries use the same terminology (searchable across files)
 - Zero references to deprecated technologies (Qdrant, Celery, RDS, S3/MinIO, Presidio, OpenAI/Claude)
 - All markdown files are Git-friendly and support side-by-side diffs
-- Sprint execution materials (starter kits, task tracker) live in `project-guides/` — not here
+- Sprint execution materials (starter kits, task tracker) live in `project-guides/` (local disk only — gitignored since 10-Jul-2026) — not here

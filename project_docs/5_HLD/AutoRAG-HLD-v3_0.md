@@ -1,6 +1,6 @@
 # AutoRAG High-Level Design (HLD) — v3.0
 
-**Version**: 3.0 | **Platform**: v3.0 | **Date**: 05-Jul-2026
+**Version**: 3.1 | **Platform**: v3.0 | **Date**: 10-Jul-2026
 
 ---
 
@@ -310,7 +310,7 @@ Layout (Sidebar 260px + Header)
 - **Theme**: Dark-first (`#030712` background). Accent: `#7C3AED` (Rule 25 SOT).
 - **Typography**: Inter (UI) + JetBrains Mono (trace IDs, score values).
 - **Animations**: All wrapped with `prefers-reduced-motion` guard.
-- **Full spec**: `project-guides/Frontend-Engineering-Handbook-v2.0.md` (36 chapters — Ch 10-14 design tokens, Ch 19-21 auth/dashboard/configurator, Ch 22-34 feature pages)
+- **Full spec**: `project-guides/Frontend-Engineering-Handbook-v2.0.md` (local disk — gitignored; 36 chapters — Ch 10-14 design tokens, Ch 19-21 auth/dashboard/configurator, Ch 22-34 feature pages)
 
 ---
 

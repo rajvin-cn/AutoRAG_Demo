@@ -1,6 +1,6 @@
 # AutoRAG Low-Level Design (LLD) — v3.0
 
-**Version**: 3.0 | **Platform**: v3.0 | **Date**: 05-Jul-2026
+**Version**: 3.1 | **Platform**: v3.0 | **Date**: 10-Jul-2026
 
 ---
 
@@ -996,7 +996,7 @@ autorag-client/
     └── index.ts                            Shared TypeScript types (no `any` types allowed)
 ```
 
-> **Full UI/UX spec**: `project-guides/Frontend-Engineering-Handbook-v2.0.md` (36 chapters — Ch 10-14 design system, Ch 19-34 screen specs per route)
+> **Full UI/UX spec**: `project-guides/Frontend-Engineering-Handbook-v2.0.md` (local disk — gitignored; 36 chapters — Ch 10-14 design system, Ch 19-34 screen specs per route)
 
 ---
 

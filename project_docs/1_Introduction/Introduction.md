@@ -1,6 +1,6 @@
 # AutoRAG Architect — Introduction & Vision
 
-**Version**: v3.0 | **Status**: Production Ready | **Date**: 05-Jul-2026
+**Version**: v3.1 | **Status**: Production Ready | **Date**: 10-Jul-2026
 **Platform**: Self-Improving RAG with Autonomous Knowledge Compression & Unified API Gateway
 **Organization**: Euron AI Product Engineering 2.0
 
@@ -300,7 +300,7 @@ Current Production (Blue)     New Version (Green)
 
 ### For Technical Teams
 1. Clone the repo: `git clone https://github.com/euron-sudh/PROJECT-6-AutoRAG-Architect`
-2. Follow [ONBOARDING.md](../../project-guides/ONBOARDING.md) — Day 1 setup (docker compose up)
+2. Follow `project-guides/ONBOARDING.md` (local disk — gitignored) — Day 1 setup (docker compose up)
 3. Read [CLAUDE.md](../../.claude/CLAUDE.md) — Engineering governance
 4. Explore [README.md](../../README.md) — Full architecture + 8-stage CI/CD
 
@@ -317,7 +317,7 @@ Current Production (Blue)     New Version (Green)
 |----------|---------|
 | **[README.md](../../README.md)** | Setup, architecture, CI/CD pipeline |
 | **[CLAUDE.md](../../.claude/CLAUDE.md)** | Engineering rules, governance, team allocations |
-| **[PROJECT_TREE.md](../../project-guides/PROJECT_TREE.md)** | Navigate every folder and file |
+| **[PROJECT_TREE.md](../PROJECT_TREE.md)** | Navigate every folder and file |
 | **Discord** | Community support (coming Q3 2026) |
 | **GitHub Issues** | Bug reports and feature requests |
 

@@ -2,9 +2,9 @@
 
 ## Enterprise Architecture Design Document
 
-Version 3.0 · 03-Jul-2026 · Derived from PRD v3.0
+Version 3.0 · 10-Jul-2026 · Derived from PRD v3.0
 
-**Version 3.0 | 03-Jul-2026 | CONFIDENTIAL**
+**Version 3.0 | 10-Jul-2026 | CONFIDENTIAL**
 
 *Prepared by Euron AI Product Engineering*
 

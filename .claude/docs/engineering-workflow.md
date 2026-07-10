@@ -1,6 +1,6 @@
-﻿# Engineering Workflow — AutoRAG Architect
+# Engineering Workflow — AutoRAG Architect
 
-**Version**: v3.0 | **Updated**: 05-Jul-2026 (IST)
+**Version**: v3.0 | **Updated**: 10-Jul-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 
 > Day-to-day development workflow for all 28 engineers.

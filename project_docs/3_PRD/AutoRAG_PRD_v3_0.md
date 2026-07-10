@@ -627,7 +627,7 @@ The Next.js dashboard ships with 19 screens across five workflows (11 from Sprin
 | Typography | Inter (UI) + JetBrains Mono (trace IDs, code, score values) |
 | Animation rule | `prefers-reduced-motion` guard mandatory on every CSS animation |
 | Testing | Vitest (unit) + Playwright (E2E) — Storybook is NOT in the stack |
-| Full spec | `project-guides/Frontend-Engineering-Handbook-v2.0.md` (36 chapters — Ch 10-14 design system, Ch 19-34 screen specs) |
+| Full spec | `project-guides/Frontend-Engineering-Handbook-v2.0.md` (36 chapters — Ch 10-14 design system, Ch 19-34 screen specs) (local disk — gitignored) |
 
 
 # 16   Deployment & DevOps — ECR + ECS Fargate

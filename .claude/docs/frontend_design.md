@@ -2,7 +2,7 @@
 
 **Version**: v1.0  
 **Status**: Active SOT  
-**Updated**: 06-Jul-2026 (IST)  
+**Updated**: 10-Jul-2026 (IST)  
 **Authority**: This file is the single source of truth for all frontend visual design decisions.  
 Referenced by: `CLAUDE.md`, `rules/25-frontend-ui-design.md`, `specs/frontend.md`
 
