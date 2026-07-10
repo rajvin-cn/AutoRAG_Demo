@@ -1,6 +1,6 @@
 # AutoRAG Architect -- Complete Project Tree
 
-**Version**: v3.0 | **Updated**: 09-Jul-2026 (IST)
+**Version**: v3.1 | **Updated**: 10-Jul-2026 (IST)
 **Purpose**: Master reference for repository folder structure, file organization, and what each component does
 
 > **Use this guide to:**
@@ -93,6 +93,7 @@ autorag-server/
 |   |
 |   |-- core/                          <- Configuration, state, workflow definition
 |   |   |-- config.py                  <- Pydantic settings (validates env vars at startup)
+|   |   |-- config_loader.py           <- G-1: lru_cache singleton loader for slo.yaml (fail-fast at startup)
 |   |   |-- state.py                   <- GraphState schema (AUTHORITATIVE SOURCE OF TRUTH)
 |   |   `-- workflow.py                <- LangGraph DAG definition (build_autorag_graph)
 |   |
@@ -121,8 +122,8 @@ autorag-server/
 |   |       |-- builder.py             <- Agent 3: embed + store in Supabase Vector
 |   |       |-- compressor.py          <- Agent 4: trim context to token budget
 |   |       |-- evaluator.py           <- Agent 5: Unified Score + RAGAS + Adversarial
-|   |       |-- observer.py            <- Agent 6: watch live latency, cost, quality
-|   |       |-- diagnoser.py           <- Agent 7: classify root cause (F-01 to F-05)
+|   |       |-- observer.py            <- Agent 6: watch live latency, cost, quality; G-6 quality drift (5-run window)
+|   |       |-- diagnoser.py           <- Agent 7: classify root cause (F-01 to F-06; F-06=quality drift added G-6)
 |   |       |-- improver.py            <- Agent 8: generate better hyperparameter variants
 |   |       |-- deployer.py            <- Agent 9: Blue/Green ECS deploy + rollback
 |   |       `-- __init__.py
@@ -189,6 +190,10 @@ autorag-server/
 |   `-- fixtures/
 |       |-- adversarial_qa.json        <- 10 unanswerable questions (hallucination benchmark -- sealed)
 |       `-- test-corpus/               <- Test documents for ingestion/retrieval validation
+|
+|-- config/                            <- Runtime configuration files
+|   `-- production/
+|       `-- slo.yaml                   <- G-1: centralized SLO thresholds (unified_score_min, faithfulness_hard_floor, p95_latency_ms, cost budgets, embedding_dimensions=768)
 |
 |-- alembic.ini                        <- Alembic configuration
 |-- pyproject.toml                     <- Python dependencies (uv workspace)
@@ -656,13 +661,21 @@ observability/
 |
 |-- grafana/
 |   |-- dashboards/
-|   |   `-- autorag-overview.json      <- System overview dashboard
+|   |   |-- autorag-overview.json      <- System overview dashboard (general metrics)
+|   |   `-- autorag-aiops.json         <- G-5: 8-panel AI Ops dashboard (cost/provider, latency p95, Unified Score trend, provider failover, cache hit/miss, token usage, budget utilization, adversarial pass rate)
 |   `-- provisioning/
 |       |-- datasources/prometheus.yml
 |       `-- dashboards/dashboard-provider.yml
 |
 |-- alerts/
 |   `-- autorag-alerts.yml             <- Rollback triggers (error >1%, p95 >3s, score drop >0.10)
+|
+|-- runbooks/                          <- G-2: Operator runbooks for common incident types
+|   |-- high-latency.md                <- Runbook: p95 latency > 3s (diagnosis + remediation steps)
+|   |-- low-unified-score.md           <- Runbook: Unified Score < 0.85 (HITL escalation steps)
+|   |-- cost-breach.md                 <- Runbook: cost threshold exceeded (provider switch + audit)
+|   |-- pii-incident.md                <- Runbook: PII detection event (incident response + audit)
+|   `-- rollback.md                    <- Runbook: deployment rollback procedure (blue/green recovery)
 |
 `-- slo/
     `-- slo-definitions.md             <- SLO targets and burn rate thresholds
@@ -790,7 +803,7 @@ vscode-extension/                     <- VS Code IDE extension (TypeScript)
 | **Create a React component** | components/, 20-frontend-nextjs.md | autorag-client/, .claude/rules/ |
 | **Deploy to production** | deploy.yml, 90-devops-deployment.md | .github/workflows/, .claude/rules/ |
 | **Set up locally** | docker-compose.yml, Makefile, README.md | root |
-| **Monitor the system** | prometheus/, grafana/, alerts/ | observability/ |
+| **Monitor the system** | prometheus/, grafana/, alerts/, runbooks/ | observability/ |
 | **Provision AWS resources** | modules/, environments/ | infra/ |
 | **Run tests** | tests/, Makefile | autorag-server/, autorag-client/ |
 | **Find my task** | TASK_TRACKER.md | .claude/ |
@@ -807,6 +820,7 @@ vscode-extension/                     <- VS Code IDE extension (TypeScript)
 | Metric | Count |
 |--------|-------|
 | **LangGraph agents** | 9 (ingestion -> deployment) |
+| **Agent failure types** | 6 (F-01 to F-06; F-06 Quality Drift added G-6) |
 | **API endpoints** | 14 (core REST) |
 | **Coding rules** | 18 (numbered 00-99) |
 | **Team members** | 28 (across 10 teams) |
@@ -814,6 +828,9 @@ vscode-extension/                     <- VS Code IDE extension (TypeScript)
 | **CI/CD stages** | 8 (lint -> production) |
 | **Terraform modules** | 6 (VPC, ECS, ECR, ALB, IAM, legacy stubs) |
 | **Agent specs** | 9 (one per agent in .claude/specs/agents/) |
+| **Grafana dashboards** | 2 (autorag-overview + autorag-aiops AI Ops) |
+| **Operator runbooks** | 5 (high-latency, low-score, cost-breach, pii-incident, rollback) |
+| **Completed tasks** | 107/107 (Phases A-G, Plan v4) |
 
 ---
 
@@ -828,4 +845,13 @@ vscode-extension/                     <- VS Code IDE extension (TypeScript)
 ---
 
 *This project tree is maintained as the Single Source of Truth for repository structure.*
-*Last updated: 09-Jul-2026 (IST) | Version: v3.0*
+*Last updated: 10-Jul-2026 (IST) | Version: v3.1*
+
+---
+
+## Changelog
+
+| Date | Version | Changes |
+|------|---------|---------|
+| 10-Jul-2026 | v3.1 | Phase G (Plan v4) additions: `config/production/slo.yaml` (G-1), `app/core/config_loader.py` (G-1), `observability/runbooks/` with 5 runbooks (G-2), org-scoped Prometheus metrics in `app/metrics.py` (G-3), `observability/grafana/dashboards/autorag-aiops.json` 8-panel AI Ops dashboard (G-5), quality drift detection in `observer.py` + F-06 failure type in `diagnoser.py` (G-6). All 107 tasks complete. |
+| 09-Jul-2026 | v3.0 | Initial v3.0 release: 9-agent LangGraph loop, Supabase stack, Phase A-F complete (101 tasks), 17 frontend routes, all coding rules enforced. |
