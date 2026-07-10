@@ -2,8 +2,8 @@
 
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Guide**: Sudhanshu Kumar, Euron Consulting
-**Version**: v3.0 | **Status**: SOT Aligned | **Last Updated**: 09-Jul-2026 (IST)
-> 📊 **Project status: 101/101 tasks complete (100%)** — see [Task Tracker](project-guides/autorag-task-tracker.html) or [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
+**Version**: v3.1 | **Status**: SOT Aligned | **Last Updated**: 10-Jul-2026 (IST)
+> 📊 **Project status: 107/107 tasks complete (100%)** — see [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md) (HTML tracker is local disk — gitignored)
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green?logo=fastapi)
@@ -337,7 +337,7 @@ User uploads documents
 
 ## 3b. Execution Phases — How the Project Runs
 
-The project is structured in **6 phases** (A–F) executed sequentially:
+The project is structured in **7 phases** (A–G) executed sequentially:
 
 | Phase | Theme | Goals | Status |
 |-------|-------|-------|--------|
@@ -347,6 +347,7 @@ The project is structured in **6 phases** (A–F) executed sequentially:
 | **Phase D** | Core Implementation — 9-Agent Loop | Implement all 9 agents, vector DB isolation, retrieval pipeline, evaluation metrics | ✅ Complete (38/38 tasks) |
 | **Phase E** | Integration & Testing | End-to-end testing, security validation, performance tuning, UAT completion | ✅ Complete (17/17 tasks) |
 | **Phase F** | Production Readiness & Launch | ECS Fargate deployment, blue/green strategy, monitoring/alerts, go-live checklist | ✅ Complete (21/21 tasks) |
+| **Phase G** | Observability & Operational Excellence | SLOs + config_loader, 5 runbooks, tenant metrics, 8-panel Grafana dashboard, quality drift | ✅ Complete (6/6 tasks, 10-Jul-2026) |
 
 > 💡 **Sequential execution with parallel team work:** Each phase gates the next. Within a phase, all 10 teams work in parallel on their components. See [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) for detailed task breakdown and team assignments.
 
@@ -354,10 +355,10 @@ The project is structured in **6 phases** (A–F) executed sequentially:
 
 ---
 
-> **📋 All phases complete — 101/101 tasks done (100%).** See [TASK_TRACKER.md](.claude/TASK_TRACKER.md) for full history.
+> **📋 All phases complete — 107/107 tasks done (100%).** See [TASK_TRACKER.md](.claude/TASK_TRACKER.md) for full history.
 > For task details, sprint assignments, and per-team acceptance criteria see:
-> **[`project-guides/`](project-guides/)** — starter kits for all 10 teams
-> 📊 **[Live HTML Task Tracker →](project-guides/autorag-task-tracker.html)** — all 101 tasks, sprint boards, team assignments
+> **`project-guides/`** — starter kits for all 10 teams (local disk — gitignored)
+> 📊 **Live HTML Task Tracker** — all 107 tasks, sprint boards, team assignments (local disk — gitignored)
 > Full execution board: [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
 
 [↑ Back to Table of Contents](#-table-of-contents)
@@ -484,7 +485,7 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 
 ### Frontend Design System
 
-> 💡 **Full spec**: [project-guides/Frontend-Engineering-Handbook-v2.0.md](project-guides/Frontend-Engineering-Handbook-v2.0.md) — colors, typography, components, DoD checklist.
+> 💡 **Full spec**: `project-guides/Frontend-Engineering-Handbook-v2.0.md` — colors, typography, components, DoD checklist (local disk — gitignored).
 
 | Property | Standard |
 |----------|----------|
@@ -618,7 +619,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │
 ├── 📁 architecture/                   ← HUMAN-READABLE ARCHITECTURE DOCS
 │   ├── README.md                      ← Navigation index for leads and reviewers
-│   └── adr-index.md                   ← All 6 technology decisions summarised
+│   └── adr-index.md                   ← All 7 technology decisions summarised
 │
 ├── 📁 scripts/                        ← UTILITY SCRIPTS
 │   ├── dev-setup.sh                   ← First-time setup script (Mac/Linux)
@@ -628,17 +629,23 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │   └── post_pr_update.py              ← 8-pass post-PR auto-update (stale refs, links, HTML tracker, OCR fix, CHANGELOG/ROLLBACK sync)
 │
 ├── 📁 project_docs/                   ← FORMAL PROJECT DOCUMENTS
-│   │                                    BRD, PRD, Architecture docs, team briefings
-│   └── TEAM_BRIEFING.md               ← Summary doc for new team members
+│   │                                    BRD, PRD, Architecture, HLD, LLD, PROJECT_TREE
+│   ├── PROJECT_TREE.md                ← Full annotated file tree with descriptions (v3.3)
+│   ├── 1_Introduction/                ← Project introduction and overview
+│   ├── 2_BRD/                         ← Business Requirements Document
+│   ├── 3_PRD/                         ← Product Requirements Document
+│   ├── 4_Architecture/                ← Architecture Design Document
+│   ├── 5_HLD/                         ← High-Level Design
+│   └── 6_LLD/                         ← Low-Level Design
 │
 ├── 📄 README.md                       ← You are here
-├── 📁 project-guides/                 ← ALL GUIDANCE DOCUMENTS
+├── 📁 project-guides/                 ← PRIVATE TEAM GUIDES (local disk only — gitignored, not in repo)
 │   ├── ONBOARDING.md                  ← New team member start here (Day 1 reading order)
-│   ├── PROJECT_TREE.md                ← Full annotated file tree with descriptions
+│   ├── PROJECT_TREE.md                ← (moved to project_docs/PROJECT_TREE.md)
 │   ├── Git_Branching_Strategy_and_Team_Workflow_Guide.md ← Git workflow, branching strategy, PR process
 │   ├── Frontend-Engineering-Handbook-v2.0.md ← 36-chapter UI/UX + screen specs (read before building any frontend page)
 │   ├── ROLLBACK_STRATEGY.md           ← Per-task + per-team rollback commands, emergency ECS rollback steps
-│   ├── autorag-task-tracker.html      ← Live visual task tracker — all 101 tasks, sprint boards, dependency flow
+│   ├── autorag-task-tracker.html      ← Live visual task tracker — all 107 tasks, sprint boards, dependency flow
 │   └── team-1/ … team-10/             ← One STARTER_KIT.md per team — task specs, acceptance criteria, branch names
 ├── 📄 docker-compose.yml              ← Starts all 7 local services: PostgreSQL, Redis, backend, frontend, Prometheus, Grafana
 ├── 📄 Makefile                        ← Shortcut commands: make lint / make test / make format
@@ -669,9 +676,9 @@ Start with any README and use the cross-links to navigate between:
 - Architecture [architecture/README.md](architecture/README.md) — System design
 - Observability [observability/README.md](observability/README.md) — Monitoring
 - AI Engineering OS [.claude/README.md](.claude/README.md) — Governance
-- Project Tree [project-guides/PROJECT_TREE.md](project-guides/PROJECT_TREE.md) — File-by-file reference
+- Project Tree [project_docs/PROJECT_TREE.md](project_docs/PROJECT_TREE.md) — File-by-file reference
 
-> 💡 **Phase Structure**: All 6 phases (A–F) are ✅ complete — 101/101 tasks done. See [TASK_TRACKER.md](.claude/TASK_TRACKER.md) for full execution history and per-team breakdown.
+> 💡 **Phase Structure**: All 7 phases (A–G) are ✅ complete — 107/107 tasks done. See [TASK_TRACKER.md](.claude/TASK_TRACKER.md) for full execution history and per-team breakdown.
 
 [↑ Back to Table of Contents](#-table-of-contents)
 
@@ -1407,7 +1414,7 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract — 18 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
 | [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap (Phase A–F), phase goals, 28-engineer team assignments | At the start of each phase |
 | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 28 team members. Shows Phase (A-F), Task ID (D-1, D-2), Team, Status, Blockers, Task naming convention | **Every day** — your task status, phase, and current blockers |
-| [project-guides/autorag-task-tracker.html](project-guides/autorag-task-tracker.html) | **Live visual task tracker** — all 101 tasks across phases A–F, sprint boards, team assignments, dependency flow | **Any time** — visual overview of all sprint progress |
+| `project-guides/autorag-task-tracker.html` (local disk — gitignored) | **Live visual task tracker** — all 107 tasks across phases A–G, sprint boards, team assignments, dependency flow | **Any time** — visual overview of all sprint progress |
 | [.claude/MEMORY.md](.claude/MEMORY.md) | Frozen technical contracts, lessons learned, anti-patterns to avoid | When something feels unclear |
 | [.claude/specs/stack.md](.claude/specs/stack.md) | Complete technology stack with exact versions and rationale | Before adding any new dependency |
 | [.claude/specs/database.md](.claude/specs/database.md) | All 9 database table definitions, naming rules, index strategy | Before any database work |
@@ -1416,9 +1423,9 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 | [.claude/rules/coding-standards.md](.claude/rules/coding-standards.md) | Full 18-rule enforcement detail — the complete reference | During code reviews |
 | [architecture/README.md](architecture/README.md) | Human-readable architecture index (links into specs/) | When reviewing the overall system design |
 | [security/README.md](security/README.md) | Security scanning tools + how to run them locally | Before any security-sensitive work |
-| [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md) | New joiner guide — Day 1 reading order and account setup checklist | Your first day on the project |
-| [project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md](project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md) | Git branching strategy, developer workflow, PR process, branch protection rules | Any git or GitHub workflow question |
-| [project-guides/ROLLBACK_STRATEGY.md](project-guides/ROLLBACK_STRATEGY.md) | Per-task + per-team rollback commands, emergency ECS rollback steps | When a merged PR needs to be reverted |
+| `project-guides/ONBOARDING.md` (local disk — gitignored) | New joiner guide — Day 1 reading order and account setup checklist | Your first day on the project |
+| `project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md` (local disk — gitignored) | Git branching strategy, developer workflow, PR process, branch protection rules | Any git or GitHub workflow question |
+| `project-guides/ROLLBACK_STRATEGY.md` (local disk — gitignored) | Per-task + per-team rollback commands, emergency ECS rollback steps | When a merged PR needs to be reverted |
 
 ### When Files Conflict — This Order Wins
 
@@ -1632,15 +1639,15 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 
 | Need... | Read... | Purpose |
 |---------|---------|---------|
-| **New team member setup** | [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md) | Step-by-step first-day guide, team assignments, learning paths |
-| **Git & GitHub workflow** | [project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md](project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md) | Branching strategy, PR process, branch protection rules |
+| **New team member setup** | `project-guides/ONBOARDING.md` (local disk — gitignored) | Step-by-step first-day guide, team assignments, learning paths |
+| **Git & GitHub workflow** | `project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md` (local disk — gitignored) | Branching strategy, PR process, branch protection rules |
 | **Team & role assignments** | [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md) | All 28 contributors, roles, Sprint 1 kickoff schedule |
 | **AI coding standards** | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract, 18 rules, forbidden patterns |
 | **Current roadmap** | [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap, team allocations, current phase status |
 | **Your task details** | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | Find your task ID, acceptance criteria, blockers |
 | **Backend implementation** | [autorag-server/README.md](autorag-server/README.md) | FastAPI routes, LangGraph agents, database setup |
 | **Frontend/UI development** | [autorag-client/README.md](autorag-client/README.md) | Next.js pages, components, design system, Tailwind |
-| **Frontend screen specs** | [project-guides/Frontend-Engineering-Handbook-v2.0.md](project-guides/Frontend-Engineering-Handbook-v2.0.md) | 36-chapter UI handbook — read before building any page (Ch 22–26 = Retrieve/Eval/Deploy/Audit/Settings) |
+| **Frontend screen specs** | `project-guides/Frontend-Engineering-Handbook-v2.0.md` (local disk — gitignored) | 36-chapter UI handbook — read before building any page (Ch 22–26 = Retrieve/Eval/Deploy/Audit/Settings) |
 | **Infrastructure setup** | [infra/README.md](infra/README.md) | Terraform modules, AWS provisioning, environment config |
 | **System monitoring** | [observability/README.md](observability/README.md) | Prometheus, Grafana, alerts, SLO targets |
 | **Architecture deep dive** | [architecture/README.md](architecture/README.md) | System design, 9-agent loop specs, decision records |
@@ -1652,4 +1659,4 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 ---
 
 *This README is the first file any new team member reads.*
-*For new joiner setup see [project-guides/ONBOARDING.md](project-guides/ONBOARDING.md). For task status see [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md). Last updated: 06-Jul-2026.*
+*For new joiner setup see `project-guides/ONBOARDING.md` (local disk — gitignored). For task status see [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md). Last updated: 10-Jul-2026.*
