@@ -24,14 +24,18 @@ Threshold: **>= 0.85** for automatic promotion. Below 0.70 = hard block.
 
 ## Consequences
 
-- **Faithfulness < 0.5 is a hard block regardless of total score** — this is non-bypassable and prevents hallucination reaching production
+- **Faithfulness < 0.5 is a hard block regardless of total score** — non-bypassable; prevents hallucination reaching production
+- **Adversarial pass rate < 1.0 is a hard block** — 100% pass rate required on the 10-question unanswerable benchmark; a single fabricated answer = deployment blocked
 - Score is computed by the Evaluator agent on every pipeline run and stored in the `evaluation_runs` table
 - Changes to weights or thresholds require an ADR revision and Architect approval (High risk tier)
-- MLflow tracks every score component for experiment comparison
+- MLflow tracks every score component per variant run for experiment comparison
+- `CostGuardrail` and `TokenGuardrail` enforce the cost/latency penalty factors before any variant is promoted
 
 ## See Also
 
 - [rules/50-rag-system.md](../rules/50-rag-system.md) — evaluation stack enforcement
-- [rules/80-testing-quality.md](../rules/80-testing-quality.md) — KPI targets
+- [rules/80-testing-quality.md](../rules/80-testing-quality.md) — KPI targets (Recall@5 >= 0.85, Faithfulness >= 0.80)
+- [rules/86-cost-latency-monitoring.md](../rules/86-cost-latency-monitoring.md) — cost/latency penalty factors; CostGuardrail enforcement
+- [rules/evaluator-standards.md](../rules/evaluator-standards.md) — full evaluator governance (adversarial gate, HITL band, retry routing)
 - [specs/api-design.md](../specs/api-design.md) — `/api/v1/score/{run_id}` endpoint
 

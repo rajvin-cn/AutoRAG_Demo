@@ -11,7 +11,7 @@ Use AWS ECS Fargate (serverless containers) for all backend and LangGraph worker
 
 - Fargate eliminates node management overhead — no EC2 fleet patching, no cluster autoscaler tuning — reducing operational burden for a 28-engineer team focused on RAG quality
 - Blue/Green deployments via ALB target group weight swaps are natively supported and integrate directly with the Deployer agent's rollback logic
-- AWS-native observability (Prometheus + Grafana provide application-level observability on ECS
+- AWS-native observability: Prometheus + Grafana provide application-level metrics on ECS; AWS CloudWatch handles container log aggregation natively via the `awslogs` log driver (no sidecar required)
 - ECS task definitions provide sufficient isolation between the FastAPI service and LangGraph worker tasks without the complexity of Kubernetes namespaces and RBAC
 
 ## Consequences
@@ -26,4 +26,5 @@ Use AWS ECS Fargate (serverless containers) for all backend and LangGraph worker
 - [rules/90-devops-deployment.md](../rules/90-devops-deployment.md) — CI/CD gate chain
 - [specs/aws-infrastructure.md](../specs/aws-infrastructure.md) — ECS topology detail
 - [specs/deployment.md](../specs/deployment.md) — Blue/Green runbook
+- [adr/007-observability-stack.md](007-observability-stack.md) — why CloudWatch is used for logs (not Loki); Prometheus + Grafana for metrics
 

@@ -1,6 +1,6 @@
 # AutoRAG Architect — ADR Index
 
-**Updated**: 06-Jul-2026 | All ADRs are final — platform 100% complete (101/101 tasks)
+**Updated**: 09-Jul-2026 | ADR-007 added — observability stack evaluation
 
 > Full ADR files: [.claude/adr/](../.claude/adr/)
 
@@ -98,6 +98,21 @@ Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
 - No `metadata JSONB` column — PII risk (Rule 86 §4); add via future ADR if analytics demand it
 - `organization_id` has `REFERENCES organizations(id) ON DELETE CASCADE` for RLS chain integrity
 - Migration stub: `autorag-server/migrations/versions/0006_add_agent_metrics.py` (⏸ pending Security Review for RLS policy — F-12)
+
+---
+
+## ADR-007 — Observability Stack Tool Selection and Rejections
+
+**File**: [.claude/adr/007-observability-stack.md](../.claude/adr/007-observability-stack.md)
+**Status**: ✅ Accepted — Mahesh Kumar, 09-Jul-2026
+**Decision**: Retain existing Prometheus + Grafana + CloudWatch + MLflow + X-Trace-ID stack for Phase 1. Reject five proposed additions; defer OpenTelemetry + Tempo to Phase 2.
+**Rejections**:
+- **Loki** — CloudWatch already covers log aggregation; Loki would duplicate the same data
+- **Sentry** — removed in v3.0 audit for PII risk; capability covered by structured logs + Prometheus
+- **Langfuse** — overlaps with `execution_trace` (Rule 86) + MLflow; creates two conflicting LLM call records
+- **TruLens / Arize Phoenix** — RAGAS already covers RAG evaluation; drift detection planned as internal v4 enhancement
+- **OpenTelemetry + Tempo** — genuinely additive but 2-engineer-week migration cost defers it to Phase 2
+**v4 enhancements pre-approved** (no new ADR gate): Pyroscope profiling, business metrics counters, AI Ops Grafana dashboard, AI drift detection via `evaluation_runs`
 
 ---
 

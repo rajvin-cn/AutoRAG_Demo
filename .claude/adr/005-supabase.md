@@ -1,22 +1,9 @@
-# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
-
-## 🚀 v3.0 ENGINEERING SYSTEM 🚀
-
----
-
-# AutoRAG Development Notes
-
-**Project Leads**: Mahesh Kumar, Bhavesh Patel
-**Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 05-Jul-2026 (IST)
-
----
-
 # ADR-005: Supabase as Unified Data Platform
 
-**Status**: Accepted | **Date**: 05-Jul-2026
+**Status**: Accepted | **Date**: 29-May-2026
+**Proposer**: Mahesh Kumar
 **Deciders**: Mahesh Kumar, Bhavesh Patel
-**Supersedes**: Previous v2.4 Qdrant vector database ADR (now archived), implicit RDS PostgreSQL and S3 decisions. Note: ADR-002 now refers to the Gemini LLM provider decision (v3.0).
+**Supersedes**: v2.4 Qdrant vector database decision (archived); implicit AWS RDS + S3 decisions. In v3.0, ADR-002 is re-assigned to the Gemini LLM decision.
 
 ---
 
@@ -95,8 +82,15 @@ Redis is **not replaced** by Supabase. Redis remains as the async task queue for
 
 ## Status History
 
-| Date       | Status     | Note                                              |
-| ---------- | ---------- | ------------------------------------------------- |
-| 29-May-2026 | Accepted  | Approved by Mahesh Kumar, Bhavesh Patel — v3.0    |
+| Date        | Status   | Note                                           |
+| ----------- | -------- | ---------------------------------------------- |
+| 29-May-2026 | Accepted | Approved by Mahesh Kumar, Bhavesh Patel — v3.0 |
 
+---
 
+## See Also
+
+- [rules/30-database-postgres.md](../rules/30-database-postgres.md) — UUID v7 PKs, migrations, soft-delete enforcement
+- [specs/database.md](../specs/database.md) — full schema and data lifecycle spec
+- [docs/DB_SCHEMA.md](../docs/DB_SCHEMA.md) — frozen schema contract v1.0
+- [adr/006-agent-metrics-table.md](006-agent-metrics-table.md) — first schema addition post-ADR-005 (Rule 86 cost tracking)

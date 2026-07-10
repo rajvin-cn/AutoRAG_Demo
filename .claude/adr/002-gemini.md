@@ -16,7 +16,7 @@ All LLM calls in the 9-agent loop use this chain exclusively. Model selection is
 
 ## Rationale
 
-- **Cost**: Gemini Flash 3.5 is significantly cheaper per token than Gemini Flash 3.5 for RAG-style retrieval-augmented generation tasks
+- **Cost**: Gemini Flash 3.5 is significantly cheaper per token than GPT-4o and Claude-3.x for RAG-style retrieval-augmented generation tasks
 - **Context window**: 1M-token context window supports long document ingestion and multi-chunk retrieval without truncation
 - **Embedding alignment**: Gemini Embedding 2 (768-dim) pairs natively with Gemini Flash generation — no cross-vendor serialization overhead
 - **EURI API compatibility**: EURI API provides budget-controlled access to both Gemini and KiMi endpoints under a single API key
@@ -51,7 +51,8 @@ Embedding dimension 768 is frozen in the v1.0 GraphState contract. Changing it r
 
 ## See Also
 
-- [rules/86-cost-latency-monitoring.md](../rules/86-cost-latency-monitoring.md) — LLM cost + token tracking
+- [rules/86-cost-latency-monitoring.md](../rules/86-cost-latency-monitoring.md) — LLM cost + token tracking; CostGuardrail + TokenGuardrail enforcement
 - [specs/stack.md](../specs/stack.md) — full technology stack
 - [specs/agents/](../specs/agents/) — per-agent LLM usage patterns
 - [docs/AGENT_COST_AND_LATENCY_GUIDE.md](../docs/AGENT_COST_AND_LATENCY_GUIDE.md) — cost guardrail implementation
+- [adr/007-observability-stack.md](007-observability-stack.md) — why Langfuse was rejected; LLM observability covered by execution_trace + MLflow
