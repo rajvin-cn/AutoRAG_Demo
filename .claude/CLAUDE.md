@@ -1,6 +1,6 @@
 # AutoRAG Architect — Master AI Engineering Operating Contract
 
-**Version**: v3.0 | **Status**: SOT Aligned | **Updated**: 06-Jul-2026 (IST)
+**Version**: v3.1 | **Status**: SOT Aligned | **Updated**: 10-Jul-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 
 > This file is the **authoritative governance contract** for AutoRAG Architect.
@@ -167,7 +167,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | Path                        | Purpose                                                            |
 | --------------------------- | ------------------------------------------------------------------ |
 | `CLAUDE.md`                 | **This file** — master governance contract                         |
-| `adr/`                      | Architectural Decision Records — technology choices with rationale |
+| `adr/`                      | Architectural Decision Records (7) — technology choices with rationale |
 | `rules/`                    | Numbered engineering policies (00–99)                              |
 | `rules/coding-standards.md` | Full 18-rule enforcement specification                             |
 | `specs/`                    | Deep technical implementation SoT                                  |
@@ -209,9 +209,9 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 ```
 /                           ← repo root
 ├── README.md               ← full setup guide
-├── project-guides/         ← ALL GUIDANCE DOCUMENTS
+├── project-guides/         ← PRIVATE team guides (gitignored — local disk only, not committed)
 │   ├── ONBOARDING.md       ← new joiner start here (reading order + Day 1 setup)
-│   ├── PROJECT_TREE.md     ← every folder and file explained
+│   ├── ROLLBACK_STRATEGY.md ← per-task rollback quick reference
 │   └── Git_Branching_Strategy_and_Team_Workflow_Guide.md ← git workflow, branching, PR process
 ├── Makefile                ← make lint / test / format / setup / sync-check
 ├── docker-compose.yml      ← local dev: PostgreSQL (local mirror) + Redis
@@ -253,7 +253,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 │       └── test-datasets/  ← adversarial-qa.json, jailbreak-prompts.json
 │
 ├── scripts/                ← dev-setup.sh/ps1, check-stack-sync.sh/ps1
-├── project_docs/           ← formal signed-off documents (BRD, PRD, team briefing)
+├── project_docs/           ← formal signed-off documents (BRD, PRD, Architecture, HLD, LLD + PROJECT_TREE)
 │
 ├── .claude/                ← AI Engineering Operating System (this directory)
 │   ├── CLAUDE.md           ← master governance contract (this file)

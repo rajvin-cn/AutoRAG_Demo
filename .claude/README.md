@@ -55,7 +55,8 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 │   ├── 003-fargate.md       # Why ECS Fargate for Phase 1
 │   ├── 004-unified-score.md # Why weighted Unified Score for gating
 │   ├── 005-supabase.md      # Why Supabase replaces RDS + Qdrant + S3
-│   └── 006-agent-metrics-table.md # agent_metrics table for per-node cost tracking
+│   ├── 006-agent-metrics-table.md # agent_metrics table for per-node cost tracking
+│   └── 007-observability-stack.md # Prometheus+Grafana retained; OTel/Tempo deferred to Phase 2
 │
 ├── rules/                   # 18 CODING STANDARDS (REQUIRED)
 │   ├── 00-global-architect.md        # Rule 0: Clean architecture
@@ -171,5 +172,5 @@ Then reference as needed:
 | **Infrastructure** | [../infra/README.md](../infra/README.md) | Terraform, AWS provisioning, deployments |
 | **System monitoring** | [../observability/README.md](../observability/README.md) | Prometheus, Grafana, alerts, SLOs |
 | **Architecture** | [../architecture/README.md](../architecture/README.md) | System design, decision records, diagrams |
-| **Onboarding** | [../project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) | New team member setup, day-1 tasks |
+| **Onboarding** | `project-guides/ONBOARDING.md` (local disk only — gitignored) | New team member setup, day-1 tasks |
 | **Team roster** | [./memory/active_contributors.md](./memory/active_contributors.md) | All 28 contributors, roles, assignments |
