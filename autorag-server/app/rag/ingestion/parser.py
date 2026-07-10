@@ -71,7 +71,7 @@ class DocumentParser:
         ValueError: If file extension is not supported
     """
 
-    _ALLOWED_EXTENSIONS: Final[frozenset[str]] = frozenset(["pdf", "docx", "txt"])
+    _ALLOWED_EXTENSIONS: Final[frozenset[str]] = frozenset(["pdf", "docx", "txt", "md", "markdown"])
 
     def __init__(self) -> None:
         """Initialize parser with no dependencies (stateless design)."""
@@ -133,7 +133,7 @@ class DocumentParser:
             return self._parse_pdf(file_bytes, filename)
         elif ext == "docx":
             return self._parse_docx(file_bytes, filename)
-        elif ext == "txt":
+        elif ext in ("txt", "md", "markdown"):
             return self._parse_txt(file_bytes, filename)
 
     def _parse_pdf(self, file_bytes: bytes, filename: str) -> list[ParsedPage]:
