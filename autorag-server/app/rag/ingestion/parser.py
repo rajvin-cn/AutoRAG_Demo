@@ -20,6 +20,7 @@ Usage:
 import logging
 from pathlib import Path
 
+from app.services.image_processor import process_image_ocr
 from app.services.pii_service import mask_pii
 
 # Import parser dependencies at module level to satisfy static type checkers
@@ -32,6 +33,11 @@ try:
     from docx import Document  # noqa: F821
 except ImportError:
     Document = None  # type: ignore
+
+try:
+    import fitz  # PyMuPDF — renders PDF pages to images for OCR fallback
+except ImportError:
+    fitz = None  # type: ignore
 
 from app.rag.ingestion.models import ParsedPage
 
@@ -98,9 +104,12 @@ class DocumentParser:
 
         pages = self._parse_by_extension(file_bytes, filename, ext)
 
-        # source_uri will be populated by Team 5's StorageService during upload
+        # source_uri is set to "" in each format parser; Team 5's StorageService
+        # fills it during upload. This loop is a safety net for any format parser
+        # that forgets to set it.
         for page in pages:
-            page["source_uri"] = ""   # Placeholder to be filled by StorageService
+            if not page.get("source_uri"):
+                page["source_uri"] = ""
 
         return pages
 
@@ -130,15 +139,11 @@ class DocumentParser:
     def _parse_pdf(self, file_bytes: bytes, filename: str) -> list[ParsedPage]:
         """Parse PDF document into ParsedPage objects.
 
-        Uses pypdf library for text extraction. Each page becomes a separate
-        ParsedPage with the original content.
+        Primary path: pypdf text extraction (fast, no API cost).
+        Fallback path: PyMuPDF renders the page to PNG, then Gemini vision
+        extracts the text (handles scanned / image-only PDFs).
 
-        Args:
-            file_bytes: Raw binary PDF content
-            filename: Original filename (used for metadata)
-
-        Returns:
-            list[ParsedPage]: One ParsedPage per extracted PDF page
+        PII masking is applied to all text before storage (Rule 70).
         """
         if PdfReader is None:
             raise ImportError(
@@ -156,30 +161,76 @@ class DocumentParser:
         pages: list[ParsedPage] = []
 
         for i, page in enumerate(reader.pages, start=1):
-            text = page.extract_text()
+            raw_text = page.extract_text()
+            ocr_used = False
 
-            if text is None or not text.strip():
-                logger.warning(f"PDF page {i} has no extractable text, skipping")
-                continue
+            if not raw_text or not raw_text.strip():
+                # Text layer empty — try OCR fallback for scanned pages
+                raw_text, ocr_meta = self._ocr_pdf_page(file_bytes, page_index=i - 1)
+                if not raw_text:
+                    logger.warning(
+                        "pdf_page_skipped page=%d filename=%s reason=no_text_and_ocr_failed",
+                        i, filename,
+                    )
+                    continue
+                ocr_used = True
+                logger.info(
+                    "pdf_ocr_fallback_used page=%d filename=%s latency_ms=%s",
+                    i, filename, ocr_meta.get("latency_ms", "?"),
+                )
 
-            char_count = len(text)
+            # PII masking is mandatory before any storage write (Rule 70)
+            masked_text = mask_pii(raw_text)
+            char_count = len(masked_text)
 
             pages.append(
                 ParsedPage(
-                    text=text,
+                    text=masked_text,
                     page_number=i,
                     filename=filename,
                     file_type="pdf",
                     char_count=char_count,
+                    source_uri="",
+                    masking_metadata={"ocr_used": ocr_used, "pii_masked": True},
                 )
             )
 
-            if i == 1:
-                logger.info(f"Extracted {i} page from PDF with {char_count} characters")
-
-        logger.info(f"Successfully parsed PDF '{filename}' -> {len(pages)} pages")
-
+        logger.info("pdf_parse_complete filename=%s pages=%d", filename, len(pages))
         return pages
+
+    def _ocr_pdf_page(
+        self, file_bytes: bytes, page_index: int
+    ) -> tuple[str | None, dict]:
+        """Render a single PDF page to PNG via PyMuPDF, then run Gemini OCR.
+
+        Args:
+            file_bytes: Raw PDF bytes (the full document).
+            page_index: 0-indexed page number to render.
+
+        Returns:
+            (text, metadata) from process_image_ocr, or (None, error_dict).
+        """
+        if fitz is None:
+            logger.warning(
+                "pymupdf_not_installed — OCR fallback unavailable. Run: uv add pymupdf"
+            )
+            return None, {"error": "pymupdf not installed"}
+
+        try:
+            doc = fitz.open(stream=file_bytes, filetype="pdf")
+            page = doc[page_index]
+            # 150 DPI gives readable text quality with manageable payload size
+            mat = fitz.Matrix(150 / 72, 150 / 72)
+            pix = page.get_pixmap(matrix=mat, colorspace=fitz.csRGB)
+            png_bytes: bytes = pix.tobytes("png")
+            doc.close()
+        except Exception as exc:
+            logger.error(
+                "pdf_page_render_failed page_index=%d error=%s", page_index, str(exc)
+            )
+            return None, {"error": str(exc)}
+
+        return process_image_ocr(png_bytes)
 
     def _parse_docx(self, file_bytes: bytes, filename: str) -> list[ParsedPage]:
         """Parse DOCX document into ParsedPage objects.
