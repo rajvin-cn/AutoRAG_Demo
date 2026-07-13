@@ -167,7 +167,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | Path                        | Purpose                                                            |
 | --------------------------- | ------------------------------------------------------------------ |
 | `CLAUDE.md`                 | **This file** — master governance contract                         |
-| `adr/`                      | Architectural Decision Records (7) — technology choices with rationale |
+| `adr/`                      | Architectural Decision Records (8) — technology choices with rationale |
 | `rules/`                    | Numbered engineering policies (00–99)                              |
 | `rules/coding-standards.md` | Full 18-rule enforcement specification                             |
 | `specs/`                    | Deep technical implementation SoT                                  |
@@ -376,6 +376,7 @@ When implementing or modifying this codebase, agents MUST:
 7. **Security Integrity** — never log raw API credentials, LLM prompt templates with secrets, or customer PII. Custom PII masking is mandatory before any LLM call.
 8. **Ship vertical slices** — API route + service + repository + migration + tests in the same change when adding a feature.
 9. **Preserve backward compatibility** — keep OpenAPI synchronized and never break existing endpoint contracts without a version bump.
+10. **Regenerate frontend API types after any backend route/schema change** — run `cd autorag-client && npm run generate:api-types` (requires the backend running locally at `:8001`) and commit the resulting `autorag-client/types/generated-api.ts` diff in the same PR. `make sync-check` runs `scripts/check-api-contract.sh`, which fails the build if this file is stale against the live backend's OpenAPI schema — added 11-Jul-2026 after a full-contract audit found the backend and frontend had silently drifted apart on 21 of 27 endpoints (see `testing/results/SESSION_HISTORY.md`'s 11-Jul-2026 entry and `docs/API_SPEC.md` v1.1 changelog). This is the enforcement mechanism for the monorepo rule below.
 
 ### AI Coding Assistant Expectations
 
@@ -509,7 +510,7 @@ Auto-rollback if within 10-minute canary window:
 | ------------------------ | ------------------------------------------------------ | --------------- |
 | Database Schema v1.0     | [docs/DB_SCHEMA.md](docs/DB_SCHEMA.md)                 | Architecture    |
 | GraphState Ownership v1.0| [docs/GRAPH_STATE.md](docs/GRAPH_STATE.md)             | Architecture    |
-| API Specification v1.0   | [docs/API_SPEC.md](docs/API_SPEC.md)                   | Architecture    |
+| API Specification v1.1   | [docs/API_SPEC.md](docs/API_SPEC.md)                   | Architecture    |
 
 > Frozen contracts require Architecture Review for any changes. Critical values locked: embedding dimensions (768), API endpoints (/api/v1/deploy/rollback), health check patterns (/health + /api/v1/health).
 

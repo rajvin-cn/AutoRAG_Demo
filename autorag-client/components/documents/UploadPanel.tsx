@@ -41,7 +41,7 @@ export default function UploadPanel({ onUploadComplete, projectId }: UploadPanel
       setUploads((prev) =>
         prev.map((u) =>
           u.file_name === file.name
-            ? { ...u, status: "complete", document_id: data.document_id, progress: 100 }
+            ? { ...u, status: "complete", document_id: data.document_id ?? undefined, progress: 100 }
             : u
         )
       );

@@ -40,7 +40,7 @@ async def list_experiments(
     Returns:
         Standard wrapper:
         {
-          "status": "success",
+          "status": "ok",
           "data": {
             "experiments": [...],
             "total": <int>,
@@ -103,16 +103,25 @@ async def list_experiments(
 
         experiments.append(
             {
-                "run_id": str(run.id),
+                # run.id is the internal PK; run.run_id is the real external
+                # correlation ID every other route (/score/{run_id},
+                # /diagnose/{run_id}, /improve/{run_id}) expects -- using
+                # run.id here meant any frontend link built from this
+                # endpoint's "run_id" would 404 against those routes
+                # (Part E fix, 12-Jul-2026).
+                "run_id": str(run.run_id),
                 "pipeline_id": pid,
                 "unified_score": current_score,
                 "score_delta": delta,
-                "recall": getattr(run, "recall", None),
-                "faithfulness": getattr(run, "faithfulness", None),
-                "quality": getattr(run, "quality_score", None),
-                "latency_p95_ms": getattr(run, "latency_p95_ms", None),
-                "cost_usd": getattr(run, "cost_usd", None),
-                "status": getattr(run, "status", None),
+                "recall": run.recall,
+                "faithfulness": run.faithfulness,
+                # real column is `quality`, not `quality_score` -- the old
+                # getattr(..., "quality_score", None) always silently
+                # returned None (Part E fix, 12-Jul-2026).
+                "quality": run.quality,
+                "latency_p95_ms": run.latency_p95_ms,
+                "cost_usd": float(run.cost_usd) if run.cost_usd is not None else None,
+                "status": run.status,
                 "created_at": (
                     run.created_at.isoformat() if run.created_at else None
                 ),
@@ -130,12 +139,13 @@ async def list_experiments(
     )
 
     return {
-        "status": "success",
+        "status": "ok",
         "data": {
             "experiments": experiments,
             "total": total,
             "limit": limit,
             "offset": offset,
         },
+        "error": None,
         "request_id": trace_id,
     }

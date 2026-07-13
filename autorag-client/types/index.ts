@@ -8,16 +8,33 @@
 // Enums (verbatim from API_SPEC.md § Enums)
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type JobStatus = "queued" | "running" | "completed" | "failed" | "cancelled";
-export type PipelineStatus = "draft" | "active" | "deprecated" | "archived";
+/** Matches backend's real JobStatus values (jobs.py) — includes pending/blocked, not queued/cancelled. */
+// pending_approval (P0.5, 12-Jul-2026): HITL-band score paused at the `hitl`
+// node awaiting POST /approve/{run_id} -- see ScoreResult.status for detail.
+export type JobStatus =
+  | "pending"
+  | "queued"
+  | "running"
+  | "completed"
+  | "failed"
+  | "blocked"
+  | "cancelled"
+  | "pending_approval";
+/** Matches app/models/pipeline.py ck_pipelines_status (API_SPEC.md v1.1). */
+export type PipelineStatus = "pending" | "running" | "ready" | "failed" | "decommissioned";
 export type ApprovalStatus = "pending" | "approved" | "rejected";
 /** Decision sent to POST /approve. */
 export type ApprovalDecision = "auto" | "approve" | "reject";
-/** Pipeline-level gating mode (auto-deploy vs human-in-the-loop). */
-export type ApprovalMode = "auto" | "hitl";
 /** PipelineRun lifecycle (from GRAPH_STATE.md). */
-export type RunStatus = "running" | "completed" | "failed" | "rolled_back";
-export type ChunkStrategy = "semantic" | "hierarchical" | "late-chunking";
+export type RunStatus =
+  | "pending"
+  | "running"
+  | "completed"
+  | "failed"
+  | "blocked"
+  | "rolled_back"
+  | "pending_approval";
+export type ChunkStrategy = "semantic" | "hierarchical" | "late";
 /** LLM generation provider — failover chain order (CLAUDE.md §1). */
 export type LLMProvider = "gemini-flash-3.5" | "kimi-k2.6" | "gemini-3.5";
 
@@ -53,31 +70,42 @@ export interface Project {
   updated_at: string;
 }
 
-/** Pipeline schema — NOTE: the frozen contract carries no `name` and no score. */
+/**
+ * Pipeline schema — matches the real backend shape (app/services/pipeline_service.py
+ * `_pipeline_to_dict`), not the original API_SPEC.md v1.0 draft. There is no separate
+ * `projects` table in V3 (pipelines ARE projects — see app/routes/projects.py "V3
+ * demo bridge"), and per-pipeline `scoring_weights`/`approval_mode`/`retrieval_config`
+ * were never implemented — deployment gating is a single global formula
+ * (CLAUDE.md §9), not per-pipeline configurable. See API_SPEC.md v1.1.
+ */
 export interface Pipeline {
   id: string;
-  project_id: string;
-  version: string; // e.g. "1.0", "1.1"
+  organization_id: string;
+  name: string;
   status: PipelineStatus;
-  chunk_strategy: ChunkStrategy;
-  scoring_weights: Record<string, number>;
-  approval_mode: ApprovalMode;
-  retrieval_config: Record<string, unknown>;
+  chunk_strategy: ChunkStrategy | null;
+  embedding_model: string;
+  unified_score: number | null;
+  current_version: number;
   created_at: string;
   updated_at: string;
-  /**
-   * Display name. NOT part of the frozen Pipeline schema — resolved client-side
-   * from the owning project (see usePipelines). Optional until D-1 confirms a
-   * server-provided name (open question with Team 10).
-   */
-  name?: string;
 }
 
 /** Latest evaluation run summary, returned by GET /pipelines/{id}. */
 export interface PipelineRunSummary {
   id: string;
-  unified_score: number;
-  faithfulness_score: number;
+  // Nullable (13-Jul-2026 fix, same root cause as ScoreResult.unified_score):
+  // app/routes/pipelines.py:115 returns null whenever the run's score was
+  // never measured (e.g. failed before Evaluator ran) -- this type
+  // previously lied about that, letting `computeDashboardKpis` silently sum
+  // null as 0 into the fleet average (lib/kpi.ts).
+  unified_score: number | null;
+  // Nullable (13-Jul-2026 fix): app/routes/pipelines.py:116 returns null from
+  // the same nullable `evaluation_run.faithfulness` column as
+  // ScoreResult.faithfulness. Previously bare `number` let `null < 0.5`
+  // coerce to `true` in isHardBlock(), silently mislabeling every
+  // never-evaluated run as "Hard Block" on the dashboard.
+  faithfulness_score: number | null;
   status: RunStatus;
   finished_at: string | null;
 }
@@ -143,13 +171,11 @@ export interface SystemHealth {
   status: string; // "healthy"
 }
 
+/** POST /pipelines body — matches app/schemas/pipeline.py PipelineCreateRequest. */
 export interface CreatePipelineRequest {
-  project_id: string;
-  version: string;
-  chunk_strategy: ChunkStrategy;
-  scoring_weights: Record<string, number>;
-  approval_mode: ApprovalMode;
-  retrieval_config: Record<string, unknown>;
+  name: string;
+  config_yaml?: string;
+  chunk_strategy?: ChunkStrategy;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -158,18 +184,250 @@ export interface CreatePipelineRequest {
 
 export interface ScoreResult {
   run_id: string;
-  unified_score: number; // gate: >= 0.85
-  recall: number;
-  quality: number;
-  faithfulness: number; // < 0.5 = hard block
-  latency_p95_ms: number; // < 3000ms required
+  // Real field, was missing from this type despite score.py always returning
+  // it (app/routes/score.py: "pipeline_id": str(run.pipeline_id)) — added
+  // 12-Jul-2026 to power the real evaluation history fetch.
+  pipeline_id: string;
+  // Real field, was missing from this type despite score.py always returning
+  // it — added 12-Jul-2026 while building /dashboard/[id] polling logic.
+  // pending_approval (P0.5, 12-Jul-2026): a HITL-band score (0.70-0.84) pauses
+  // the graph at the `hitl` node awaiting POST /approve/{run_id} -- Deployer
+  // has NOT run yet. Distinct from "completed", which previously covered this
+  // case incorrectly (a paused, undeployed run is not actually finished).
+  status: "pending" | "running" | "completed" | "blocked" | "failed" | "pending_approval";
+  // Nullable (13-Jul-2026 fix): a run that fails before Evaluator ever runs
+  // (e.g. an ingestion/embedding error) genuinely has no score yet -- the API
+  // returns null, not a fabricated 0. Every consumer must check for null
+  // before calling .toFixed()/scoreBand() -- see RootCausePanel.tsx,
+  // EvaluationDashboard.tsx for the real crash this caused (Part G/H UI walkthrough).
+  unified_score: number | null; // gate: >= 0.85
+  // P0.6-3 (13-Jul-2026): nullable — recall/quality are real Numeric columns
+  // that stayed unpopulated on every row until this fix; still null on rows
+  // from before it shipped, and on runs that failed before Evaluator's
+  // Step 6 ever computed them. Never render a null as 0 — check value_types.
+  recall: number | null;
+  quality: number | null;
+  // Nullable (13-Jul-2026 fix, same audit as unified_score): backend column
+  // `evaluation_run.faithfulness` is `Numeric(4,3) nullable=True`
+  // (app/models/evaluation_run.py), null whenever a run fails before
+  // Evaluator's Step 6. Never call .toFixed() without a null check.
+  faithfulness: number | null; // < 0.5 = hard block
+  // Nullable (13-Jul-2026 fix): backend column is `int | None`
+  // (app/models/evaluation_run.py), passed through score.py with no
+  // null-coalescing. A null here must render "Not collected", never a
+  // literal "nullms" string or silently pass an SLA comparison.
+  latency_p95_ms: number | null; // < 3000ms required
   adversarial_passed: boolean;
-  ragas_metrics: Record<string, number>;
+  // Loosely typed: also carries evaluation_mode (string), recall_at_5_measured
+  // (boolean), and score_provenance (object) alongside the numeric RAGAS
+  // metrics — see evaluation_mode/score_provenance below for the typed views.
+  ragas_metrics: Record<string, unknown>;
   failure_taxonomy: string[];
-  // Rule 86 cost fields — populated by LLMService, aggregated by Evaluator
-  cost_per_query_usd: number;
+  // Rule 86 cost fields — populated by LLMService, aggregated by Evaluator.
+  // total_tokens/llm_provider_used are null until evaluation_runs gains
+  // dedicated columns (currently only cost_usd/cost_per_query_usd are tracked).
+  cost_per_query_usd: number | null;
+  total_tokens: number | null;
+  llm_provider_used: "gemini-flash-3.5" | "kimi-k2.6" | "gemini-3.5" | null;
+  // 12-Jul-2026 (Part A/B): real per-node status/timing, absent/null for
+  // pre-migration-0010 runs or runs where the graph never invoked a node.
+  // Optional (not just nullable) so existing test fixtures built before this
+  // field existed don't all need updating to add an explicit null.
+  node_trace?: NodeTraceEntry[] | null;
+  // P0.6-1 (13-Jul-2026): FULL when the 4 ground-truth-dependent ranking
+  // metrics (recall_at_5/recall_at_10/mrr/ndcg) were genuinely measured;
+  // DIAGNOSTIC when they're NOT_COLLECTED. Does not gate unified_score —
+  // its "Recall" input is RAGAS context_recall, measured every run. null on
+  // pre-P0.6 rows. Optional for the same test-fixture reason as node_trace.
+  evaluation_mode?: "FULL" | "DIAGNOSTIC" | null;
+  // P0.6-3: full evidence trail behind unified_score — null on pre-P0.6 rows.
+  score_provenance?: ScoreProvenance | null;
+  // P0.6-3: per-field provenance classification — the UI must render this
+  // explicitly (a MEASURED/DERIVED badge, or "Unavailable" for
+  // NOT_COLLECTED), never silently treat a missing value as 0. Optional for
+  // the same pre-P0.6-row/test-fixture reason as node_trace.
+  value_types?: Record<string, ValueType>;
+}
+
+/** MEASURED/DERIVED/ESTIMATED/NOT_COLLECTED provenance discipline (P0.6-3). */
+export type ValueType = "MEASURED" | "DERIVED" | "ESTIMATED" | "NOT_COLLECTED";
+
+/** evaluation_service.build_score_provenance()'s persisted shape (P0.6-3). */
+export interface ScoreProvenance {
+  recall_input: number;
+  quality_input: number;
+  faithfulness_input: number;
+  latency_p95_ms_input: number;
+  latency_penalty: number;
+  cost_usd_input: number;
+  cost_penalty: number;
+  unified_score: number;
+  formula_version: string;
+  evaluation_mode: "FULL" | "DIAGNOSTIC";
+  weights: {
+    recall: number;
+    quality: number;
+    faithfulness: number;
+    latency: number;
+    cost: number;
+  };
+}
+
+/**
+ * One GraphState.execution_trace entry, persisted verbatim into
+ * evaluation_runs.agent_execution_metadata.node_trace (Part A, 12-Jul-2026).
+ * Not every field is present on every node (e.g. cost_usd/provider only on
+ * LLM-calling nodes) — treat absent fields as "not collected", never as 0.
+ */
+export interface NodeTraceEntry {
+  node: string;
+  status: string;
+  timestamp: string;
+  latency_ms: number;
+  x_trace_id: string;
+  retry_count: number;
+  cost_usd?: number;
+  provider?: string;
+  prompt_tokens?: number;
+  completion_tokens?: number;
+  [key: string]: unknown; // node-specific extras (chunks_indexed, retrieval_strategy, etc.)
+}
+
+/** GET /observe — real Observer signals (Part B.2, 12-Jul-2026). */
+export interface ObserverSignals {
+  error_rate: number | null;
+  quality_trend: "improving" | "stable" | "degrading" | null;
+  alert_triggered: boolean | null;
+  observation_flags: {
+    latency_breach: boolean;
+    score_drop: boolean;
+    error_spike: boolean;
+    quality_drift: boolean;
+  } | null;
+}
+
+export interface ObserverHistoryEntry {
+  run_id: string;
+  unified_score: number | null;
+  cost_usd: number | null;
+  latency_p95_ms: number | null;
+  status: string;
+  created_at: string | null;
+}
+
+export interface ObserverViewResponse {
+  pipeline_id: string;
+  latest_run_id: string | null;
+  signals: ObserverSignals | null;
+  history: ObserverHistoryEntry[];
+  history_note: string | null;
+}
+
+/**
+ * One Improver candidate — all 3 real scored variants, not just the winner
+ * (Part A/B.3, 12-Jul-2026). score_type is always "estimated": the Improver's
+ * unified_score is a deterministic heuristic, not a live re-evaluation.
+ */
+export interface ImproverCandidate {
+  candidate_id: string;
+  config: Record<string, unknown>;
+  score: number;
+  score_type: "estimated";
+  score_delta: number;
+  selected: boolean;
+  mlflow_run_id: string | null;
+}
+
+export interface ImprovementResponse {
+  run_id: string;
+  pipeline_id: string;
+  status: string;
+  current_score: number | null;
+  variant_id: string | null;
+  variant_config: Record<string, unknown> | null;
+  improvement_attempt: number;
+  score_delta: number | null;
+  candidates: ImproverCandidate[] | null;
+  message: string;
+}
+
+/** One agent_metrics row — real per-LLM-call data (Part B.0, 12-Jul-2026). */
+export interface AgentMetricCall {
+  agent_name: string;
+  provider: string;
+  prompt_tokens: number;
+  completion_tokens: number;
   total_tokens: number;
-  llm_provider_used: "gemini-flash-3.5" | "kimi-k2.6" | "gemini-3.5";
+  cost_usd: number | null;
+  latency_ms: number;
+  created_at: string | null;
+}
+
+/**
+ * GET /diagnose/{run_id} — real Diagnoser output (Part E rewiring, 12-Jul-2026).
+ * confidence/remediation_hint/root_cause_analysis are null until the Diagnoser
+ * node actually runs for this evaluation run — never fabricate a value.
+ */
+export interface DiagnosisResponse {
+  run_id: string;
+  pipeline_id: string;
+  status: string;
+  unified_score: number | null;
+  failure_type: "F-01" | "F-02" | "F-03" | "F-04" | "F-05" | "F-06" | null;
+  failure_description: string | null;
+  confidence: number | null;
+  remediation_hint: string | null;
+  root_cause_analysis: string | null;
+  ragas_metrics: Record<string, number>;
+}
+
+export interface RunMetricsResponse {
+  run_id: string;
+  calls: AgentMetricCall[];
+  totals: {
+    cost_usd: number | null;
+    total_tokens: number | null;
+    llm_calls: number;
+  };
+}
+
+/** GET /api/v1/experiments — one row per evaluation_runs row (Part E, 12-Jul-2026). */
+export interface ExperimentApiRecord {
+  run_id: string;
+  pipeline_id: string;
+  unified_score: number | null;
+  score_delta: number | null;
+  recall: number | null;
+  faithfulness: number | null;
+  quality: number | null;
+  latency_p95_ms: number | null;
+  cost_usd: number | null;
+  status: string;
+  created_at: string | null;
+}
+
+export interface ExperimentsListResponse {
+  experiments: ExperimentApiRecord[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+/** GET /api/v1/evaluate/history — real per-pipeline evaluation run history. */
+export interface EvaluationHistoryItem {
+  run_id: string;
+  status: string;
+  unified_score: number | null;
+  faithfulness: number | null;
+  adversarial_passed: boolean;
+  dataset_version: string | null;
+  created_at: string | null;
+}
+
+export interface EvaluationHistoryResponse {
+  items: EvaluationHistoryItem[];
+  limit: number;
+  offset: number;
 }
 
 export interface AuditEvent {
@@ -199,7 +457,8 @@ export interface JobStatusResponse {
 
 /** POST /ingest (multipart) response — Step 1 document upload (API_SPEC #2). */
 export interface IngestResponse {
-  document_id: string;
+  document_id: string | null;
+  document_ids: string[];
   chunk_count: number;
   /** Categories of PII the masker flagged at ingestion (never the raw values). */
   pii_detected: string[];
@@ -224,68 +483,69 @@ export interface ConfiguratorStepResponse {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Retrieval Explorer (E-10) — Chapter 22 specifications
+// Retrieval Explorer — POST /api/v1/retrieve (retrieval-only inspection,
+// added 13-Jul-2026 to replace the previous type shape, which never matched
+// what any real backend route returned — GET /api/v1/query is the
+// production answer-generation endpoint and only ever returned
+// {answer, citations, retrieval_count, latency_ms}. This shape matches
+// app/schemas/retrieval.py's RetrieveRequest/RetrieveResponse verbatim —
+// no rewrite_time_ms/search_time_ms/etc breakdown, since the backend never
+// computes per-sub-stage timing that granular.
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** POST /api/v1/retrieval/query request payload. */
+/** POST /api/v1/retrieve request body. */
 export interface RetrievalRequest {
   pipeline_id: string;
   query: string;
   top_k?: number;
-  filters?: Record<string, unknown>;
 }
 
-/** Individual stage in the 8-stage retrieval pipeline (Chapter 22.9). */
+/** One stage of the real retrieval pipeline this endpoint actually runs
+ * (query rewrite is currently a pass-through — see RetrieveResponse.rewritten_query). */
 export interface RetrievalStage {
-  stage_name: "rewrite" | "embedding" | "dense_search" | "bm25" | "hybrid_merge" | "reranker" | "compression" | "final_context";
+  stage_name: "rewrite" | "embedding" | "dense_search" | "bm25" | "hybrid_merge" | "reranker";
+  status: "completed" | "failed" | "skipped";
   latency_ms: number;
-  score?: number;
-  status: "pending" | "running" | "completed" | "failed";
-  output?: string;
 }
 
-/** Retrieved chunk with similarity score and metadata (Chapter 22.10). */
+/** Safe chunk-level inspection metadata — preview is truncated, never the
+ * full persisted chunk text (P0.7 audit-safety discipline extended here). */
 export interface RetrievedChunk {
   chunk_id: string;
-  text: string;
-  similarity_score: number;
+  /** Derived from a real storage_path/source_uri match against the
+   * documents table — null (never fabricated) when no match is found. */
+  document_id: string | null;
+  rank: number;
+  /** Pre-rerank RRF fusion score. */
+  retrieval_score: number | null;
+  /** Post-rerank cross-encoder score — null only if rerank itself failed
+   * (RerankService degrades to passthrough, never fabricates a score). */
+  rerank_score: number | null;
+  rerank_provider: "cohere" | "bge" | "none" | null;
   source_uri: string;
-  chunk_strategy: ChunkStrategy;
-  page_number?: number;
-  metadata: Record<string, unknown>;
+  page_number?: number | null;
+  chunk_strategy: ChunkStrategy | null;
+  preview: string;
 }
 
-/** Retrieval metrics breakdown (Chapter 22.11 — Rule 86 compliance). */
-export interface RetrievalMetrics {
-  total_latency_ms: number;
-  retrieval_time_ms: number;
-  rewrite_time_ms: number;
-  embedding_time_ms: number;
-  search_time_ms: number;
-  rerank_time_ms: number;
-  compression_time_ms: number;
-  retrieved_tokens: number;
-}
-
-/** POST /api/v1/retrieval/query response payload (API_SPEC.md + Chapter 22.14). */
+/** POST /api/v1/retrieve response payload — matches app/schemas/retrieval.py's
+ * RetrieveResponse. Recall@5 follows the same MEASURED/NOT_COLLECTED
+ * discipline as ScoreResult (P0.6-1) — never a fabricated 0.5. */
 export interface RetrievalResult {
-  query_id: string;
-  original_query: string;
+  raw_query: string;
   rewritten_query: string;
-  chunks: RetrievedChunk[];
+  retrieval_strategy: "hybrid_rrf";
+  retrieved_chunks: RetrievedChunk[];
+  retrieved_ids: string[];
+  /** Only populated when curated ground truth exists (golden-path demo
+   * document today) — null (NOT_COLLECTED) otherwise, never guessed. */
+  relevant_ids: string[] | null;
+  recall_at_5: number | null;
+  recall_at_5_measured: boolean;
+  evaluation_mode: "FULL" | "DIAGNOSTIC";
   stages: RetrievalStage[];
-  metrics: RetrievalMetrics;
-  x_trace_id: string;
-}
-
-/** GET /api/v1/retrieval/history response item. */
-export interface RetrievalHistoryItem {
-  query_id: string;
-  query: string;
-  pipeline_id: string;
   total_latency_ms: number;
-  chunk_count: number;
-  created_at: string;
+  x_trace_id: string;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -347,8 +607,11 @@ export interface DeploymentStatusResponse {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * 13 approved event types, verbatim from `app/models/audit_log.py`.
+ * 14 approved event types, verbatim from `app/models/audit_log.py`.
  * Keep in sync manually — no `/audit/categories` endpoint exists to source this from.
+ * pii_redacted added 13-Jul-2026 (P0.7-2, migration 0011) — was previously
+ * emitted by the backend but unfilterable/unbadged here (real gap, not a
+ * design choice).
  */
 export const APPROVED_AUDIT_EVENT_TYPES = [
   "pipeline_created",
@@ -364,6 +627,7 @@ export const APPROVED_AUDIT_EVENT_TYPES = [
   "hitl_rejected",
   "cost_limit_exceeded",
   "guardrail_blocked",
+  "pii_redacted",
 ] as const;
 
 export type AuditEventType = (typeof APPROVED_AUDIT_EVENT_TYPES)[number];
@@ -393,11 +657,12 @@ export interface AuditLogListResponse {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * 5-code failure taxonomy, transcribed verbatim from the real Diagnoser node
- * (autorag-server/app/graph/nodes/diagnoser.py docstring) — NOT the 8-category
- * taxonomy in Handbook Chapter 28 / STARTER_KIT, which has no backing implementation.
+ * 6-code failure taxonomy, transcribed verbatim from the real Diagnoser node
+ * (autorag-server/app/graph/nodes/diagnoser.py docstring). F-06 added 12-Jul-2026
+ * (was already real in the backend since G-6/Plan v4 but missing here — same
+ * class of drift as the now-fixed GraphState.failure_type Literal).
  */
-export type FailureCode = "F-01" | "F-02" | "F-03" | "F-04" | "F-05";
+export type FailureCode = "F-01" | "F-02" | "F-03" | "F-04" | "F-05" | "F-06";
 
 export const FAILURE_CODE_INFO: Record<FailureCode, { label: string; description: string }> = {
   "F-01": { label: "Retrieval Miss", description: "Retrieved chunks were empty or all low-relevance." },
@@ -405,6 +670,7 @@ export const FAILURE_CODE_INFO: Record<FailureCode, { label: string; description
   "F-03": { label: "Hallucination", description: "Faithfulness fell below the safety threshold." },
   "F-04": { label: "Answer Incomplete", description: "Low answer quality despite grounded retrieval." },
   "F-05": { label: "Latency Spike", description: "p95 response latency exceeded the 3s SLA." },
+  "F-06": { label: "Quality Drift", description: "Sustained multi-run score decline (not a single acute drop)." },
 };
 
 /** Type guard — `ScoreResult.failure_taxonomy` is untyped `string[]` at the API boundary. */
@@ -413,10 +679,10 @@ export function isFailureCode(value: string): value is FailureCode {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Documents Management (F-17) — Chapter 31 specifications
+// Documents Management (F-17)
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Document processing status from Chapter 31.12. */
+/** Document processing status. */
 export type DocumentStatus =
   | "uploaded"
   | "validating"
@@ -426,7 +692,7 @@ export type DocumentStatus =
   | "failed"
   | "archived";
 
-/** Supported file MIME types from Chapter 31.7. */
+/** Supported file MIME types. */
 export type FileType =
   | "application/pdf"
   | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -449,6 +715,14 @@ export interface Document {
   uploaded_at: string;
   status: DocumentStatus;
   created_at: string;
+  // Real per-document ingestion evidence (migration 0012, P0.7 follow-up,
+  // 13-Jul-2026) -- persisted by ingestion_node once this document's real
+  // pages are parsed/masked, never reconstructed from run history. null
+  // page_count/char_count means "not yet measured," never a fabricated 0.
+  page_count: number | null;
+  char_count: number | null;
+  pii_redaction_count: number;
+  pii_counts_by_type: Record<string, number>;
 }
 
 /** GET /api/v1/documents/{id} detail response. */

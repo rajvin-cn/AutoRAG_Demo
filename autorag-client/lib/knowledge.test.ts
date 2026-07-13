@@ -26,6 +26,10 @@ function makeDoc(overrides: Partial<Document> = {}): Document {
     uploaded_at: "2026-06-01T00:00:00Z",
     status: "indexed",
     created_at: "2026-06-01T00:00:00Z",
+    page_count: null,
+    char_count: null,
+    pii_redaction_count: 0,
+    pii_counts_by_type: {},
     ...overrides,
   };
 }

@@ -15,8 +15,8 @@ interface HITLApprovalQueueProps {
 }
 
 /**
- * Collapsible queue of runs awaiting human approval — score in [0.70, 0.84) and
- * approval_mode = "hitl" (SOT §7; derived client-side per Dev Notes Open Question).
+ * Collapsible queue of runs awaiting human approval — score in [0.70, 0.84)
+ * (CLAUDE.md §9 global gate; no per-pipeline approval_mode on the real backend).
  * Approve/Reject call POST /api/v1/hitl/approve (API_SPEC #11).
  */
 export function HITLApprovalQueue({ pipelines, onActionComplete }: HITLApprovalQueueProps) {
@@ -25,7 +25,7 @@ export function HITLApprovalQueue({ pipelines, onActionComplete }: HITLApprovalQ
   const [error, setError] = useState<string | null>(null);
 
   const pending = useMemo(
-    () => pipelines.filter((p) => isHitlPending(p.latest_run, p.approval_mode)),
+    () => pipelines.filter((p) => isHitlPending(p.latest_run)),
     [pipelines],
   );
 
@@ -44,78 +44,89 @@ export function HITLApprovalQueue({ pipelines, onActionComplete }: HITLApprovalQ
 
   const Chevron = open ? ChevronDown : ChevronRight;
 
+  // Empty state: collapse to one compact row instead of a header + a large
+  // separately-padded empty message (13-Jul-2026 contrast correction --
+  // was a near-empty ~180px box; the message now lives inline in the header row).
+  if (pending.length === 0) {
+    return (
+      <section className="panel-card flex min-h-[76px] items-center gap-3 px-4 py-3">
+        <h2 className="shrink-0 text-sm font-semibold text-[#101828]">HITL Approval Queue</h2>
+        <span className="shrink-0 rounded-full bg-[#F3F6FA] px-2 py-0.5 text-xs font-semibold text-[#667085]">0</span>
+        <span className="truncate text-xs text-[#667085]">
+          No runs awaiting approval &middot; borderline evaluations (0.70&ndash;0.84) will appear here
+        </span>
+      </section>
+    );
+  }
+
   return (
-    <section className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+    <section className="panel-card overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex w-full items-center gap-2 px-4 py-3 text-left hover:bg-gray-50"
+        className="flex w-full items-center gap-2 px-4 py-3 text-left hover:bg-[#F8FAFC]"
       >
-        <Chevron className="h-4 w-4 text-gray-500" aria-hidden="true" />
-        <h2 className="text-sm font-semibold text-gray-800">HITL Approval Queue</h2>
+        <Chevron className="h-4 w-4 text-[#667085]" aria-hidden="true" />
+        <h2 className="text-sm font-semibold text-[#101828]">HITL Approval Queue</h2>
         <span className="ml-2 rounded-full bg-status-warning/20 px-2 py-0.5 text-xs font-semibold text-status-warning">
           {pending.length}
         </span>
       </button>
 
       {open && (
-        <div className="border-t border-gray-200">
+        <div className="border-t border-[#E4E7EC]">
           {error && (
             <p className="px-4 pt-3 text-xs text-status-error" role="alert">
               {error}
             </p>
           )}
 
-          {pending.length === 0 ? (
-            <p className="p-6 text-center text-sm text-gray-500">
-              No runs awaiting approval. Borderline evaluations (0.70–0.84) will appear here.
-            </p>
-          ) : (
-            <ul className="divide-y divide-line/60">
-              {pending.map((p) => {
-                const run = p.latest_run!;
-                const busy = actingId === run.id;
-                return (
-                  <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-gray-800">
-                        {pipelineDisplayName(p)}
-                      </p>
-                      <p className="text-xs text-gray-400">
-                        Run <span className="font-mono text-sky-300">{run.id.slice(0, 8)}</span>
-                      </p>
-                    </div>
+          <ul className="divide-y divide-[#E4E7EC]">
+            {pending.map((p) => {
+              const run = p.latest_run!;
+              const busy = actingId === run.id;
+              return (
+                <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-[#101828]">
+                      {pipelineDisplayName(p)}
+                    </p>
+                    <p className="text-xs text-[#667085]">
+                      Run <span className="font-mono text-[#3448C5]">{run.id.slice(0, 8)}</span>
+                    </p>
+                  </div>
 
-                    <span className={`rounded px-2 py-0.5 text-sm font-semibold ${scoreColorClasses(run.unified_score)}`}>
-                      {formatScore(run.unified_score)}
-                    </span>
+                  {/* Non-null by construction: `pending` is filtered via isHitlPending(),
+                      which now requires unified_score !== null. */}
+                  <span className={`rounded px-2 py-0.5 text-sm font-semibold ${scoreColorClasses(run.unified_score!)}`}>
+                    {formatScore(run.unified_score)}
+                  </span>
 
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => act(run.id, "approve")}
-                        className="inline-flex items-center gap-1 rounded-md bg-status-success/15 px-3 py-1.5 text-xs font-semibold text-green-400 hover:bg-status-success/25 disabled:opacity-50"
-                      >
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        Approve
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => act(run.id, "reject")}
-                        className="inline-flex items-center gap-1 rounded-md bg-status-error/15 px-3 py-1.5 text-xs font-semibold text-red-500 hover:bg-status-error/25 disabled:opacity-50"
-                      >
-                        <X className="h-3.5 w-3.5" aria-hidden="true" />
-                        Reject
-                      </button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => act(run.id, "approve")}
+                      className="inline-flex items-center gap-1 rounded-md bg-status-success/15 px-3 py-1.5 text-xs font-semibold text-green-700 hover:bg-status-success/25 disabled:opacity-50"
+                    >
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => act(run.id, "reject")}
+                      className="inline-flex items-center gap-1 rounded-md bg-status-error/15 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-status-error/25 disabled:opacity-50"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      Reject
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
     </section>

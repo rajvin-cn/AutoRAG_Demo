@@ -39,7 +39,8 @@ def load_slo_config() -> dict[str, Any]:
             "Create config/production/slo.yaml from the provided template."
         )
     with slo_path.open(encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
+        loaded: dict[str, Any] = yaml.safe_load(fh)
+    return loaded
 
 
 # Module-level singleton -- import this in services that need SLO thresholds.

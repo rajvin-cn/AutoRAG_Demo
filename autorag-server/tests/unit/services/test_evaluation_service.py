@@ -13,7 +13,7 @@ Real wiring tests belong in tests/integration/test_ragas_service.py.
 
 from __future__ import annotations
 
-from unittest.mock import MagicMock, call, patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -369,18 +369,21 @@ class TestMLflowTelemetry:
         )
 
     @pytest.mark.asyncio
-    async def test_logs_exactly_1_param_llm_provider(
+    async def test_logs_llm_provider_and_evaluation_mode_params(
         self, service: EvaluationService
     ) -> None:
-        """Rule 86 §6: exactly 1 log_param() call for llm_provider."""
+        """Rule 86 §6 + P0.6-1 (13-Jul-2026): 2 log_param() calls —
+        llm_provider (Rule 86) and evaluation_mode (P0.6-1 provenance;
+        defaults to "FULL" when the caller doesn't pass it explicitly)."""
         with patch(_MLFLOW_MODULE) as mock_mlflow:
             mock_mlflow.start_run.return_value.__enter__ = MagicMock(return_value=None)
             mock_mlflow.start_run.return_value.__exit__ = MagicMock(return_value=False)
 
             await service.log_to_mlflow(**_SAMPLE_KWARGS)
 
-        assert mock_mlflow.log_param.call_count == 1
-        assert mock_mlflow.log_param.call_args == call("llm_provider", "gemini-flash-3.5")
+        assert mock_mlflow.log_param.call_count == 2
+        logged_params = dict(c.args for c in mock_mlflow.log_param.call_args_list)
+        assert logged_params == {"llm_provider": "gemini-flash-3.5", "evaluation_mode": "FULL"}
 
     @pytest.mark.asyncio
     async def test_metric_values_match_inputs(
@@ -437,3 +440,37 @@ class TestMLflowTelemetry:
         assert mock_mlflow.log_metric.call_count == 11, (
             f"Expected exactly 11 log_metric calls, got {mock_mlflow.log_metric.call_count}"
         )
+
+    @pytest.mark.asyncio
+    async def test_diagnostic_mode_skips_none_ranking_metrics(
+        self, service: EvaluationService
+    ) -> None:
+        """P0.6-1 (13-Jul-2026): mrr/ndcg/recall_at_5/recall_at_10 are None in
+        DIAGNOSTIC mode (no ground truth) -- must be skipped, never logged as
+        a fabricated number. The other 7 always-real metrics still log."""
+        diagnostic_kwargs = {
+            **_SAMPLE_KWARGS,
+            "mrr": None,
+            "ndcg": None,
+            "recall_at_5": None,
+            "recall_at_10": None,
+            "evaluation_mode": "DIAGNOSTIC",
+        }
+        with patch(_MLFLOW_MODULE) as mock_mlflow:
+            mock_mlflow.start_run.return_value.__enter__ = MagicMock(return_value=None)
+            mock_mlflow.start_run.return_value.__exit__ = MagicMock(return_value=False)
+
+            await service.log_to_mlflow(**diagnostic_kwargs)
+
+        logged_keys = {c.args[0] for c in mock_mlflow.log_metric.call_args_list}
+        assert logged_keys == {
+            "unified_score",
+            "faithfulness",
+            "context_recall",
+            "search_latency_ms",
+            "cost_per_query_usd",
+            "latency_p95_ms",
+            "total_tokens",
+        }
+        logged_params = dict(c.args for c in mock_mlflow.log_param.call_args_list)
+        assert logged_params["evaluation_mode"] == "DIAGNOSTIC"

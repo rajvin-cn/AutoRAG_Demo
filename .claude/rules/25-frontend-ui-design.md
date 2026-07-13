@@ -8,7 +8,7 @@
 
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 10-Jul-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 12-Jul-2026 (IST)
 
 ---
 
@@ -21,28 +21,42 @@
 
 ## Source of Truth — Read This First
 
-**For every exact design value — colors, typography, spacing, layout, icons, motion, design tokens — the Frontend Engineering Handbook is authoritative, not this file:**
+**For every exact design value — colors, typography, spacing, layout, icons, motion, design tokens — `.claude/docs/frontend_design.md` is the single authoritative document, not this file:**
 
-`project-guides/Frontend-Engineering-Handbook-v2.0.md` → **Chapters 10–14**
+`.claude/docs/frontend_design.md`
 
-| Chapter | Covers |
+| Section | Covers |
 | ------- | ------ |
-| 10 | Enterprise Color System |
-| 11 | Enterprise Typography System |
-| 12 | Enterprise Layout System, Responsive Design & Surface Architecture |
-| 13 | Enterprise Visual Language, Iconography, Charts & Motion System |
-| 14 | Enterprise Design Tokens, Frontend Foundation & Implementation Standards |
+| 2 | Color Tokens (light-first, §14 for dark opt-in) |
+| 3 | Typography |
+| 4 | Spacing System |
+| 5 | Surface & Card Patterns |
+| 6 | Input & Form Components |
+| 7 | App Shell & Navigation |
+| 8 | Global Pipeline Context Bar |
+| 9 | Metrics Disclosure Pattern |
+| 10 | Screen Patterns (per-screen layout specs) |
+| 11 | Agent / Loop-Stage Color Assignments |
+| 12 | Animation Guidelines |
 
-Then read the chapter for the specific page you're building (CLAUDE.md §6 has the full route→chapter map, e.g. `/retrieve` → Ch 22) for how that page applies the design system.
+> **12-Jul-2026**: this file previously pointed to `project-guides/Frontend-Engineering-Handbook-v2.0.md`
+> (a "36-chapter" document referenced across multiple project docs) — that file never existed anywhere
+> in the repository. Removed as a stale/phantom reference; consolidated to the one real design doc.
+> Also see ADR-008 for the light-first flip decision.
 
-**This file (Rule 25) only states non-negotiable guardrails** — constraints the Handbook chapters must never violate, not the actual pixel/hex/rem values. If Rule 25 and the Handbook ever conflict on a specific value, **Rule 25 wins** per CLAUDE.md's precedence order (`CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx`) — but in practice this should rarely happen since Rule 25 deliberately avoids specifying values the Handbook already owns.
+**This file (Rule 25) states non-negotiable guardrails**; `frontend_design.md` owns the actual
+pixel/hex/rem values and per-screen layout patterns. If they ever conflict, **Rule 25 wins** per
+CLAUDE.md's precedence order (`CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx`).
 
 ---
 
 ## Non-Negotiable Guardrails
 
 1. **Stack**: Next.js 15 (App Router) + TypeScript + Tailwind CSS + shadcn/ui — no substitutions without ADR.
-2. **Dark mode by default** — `darkMode: 'class'` in `tailwind.config.ts`; light mode is the opt-in, not the other way around.
+2. **Light mode by default** (flipped 12-Jul-2026, ADR-008 — supersedes the prior dark-first rule)
+   — `darkMode: 'class'` in `tailwind.config.ts`; dark mode is the opt-in, not the other way around.
+   Exception: the `/login` screen keeps its existing dark/animated treatment as a deliberate,
+   documented exception (`frontend_design.md` §16) — do not flip it without a separate decision.
 3. **Mobile-first** — build for phone width first, scale up with `sm:`/`md:`/`lg:`/`xl:` breakpoints.
 4. **Tailwind spacing scale only** — never arbitrary pixel values (`p-[13px]` forbidden); always multiples of 4px via Tailwind tokens (`p-1`…`p-8`…).
 5. **Brand accent** — `text-orange-500` / `font-bold` for "AutoRAG Architect" wherever it appears (footer, headers, decks) — see `rules/coding-standards.md` Rule 25 brand block for the exact pattern. Never gray, never unbolded.

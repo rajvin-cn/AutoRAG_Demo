@@ -2,7 +2,7 @@
 
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Guide**: Sudhanshu Kumar, Euron Consulting
-**Version**: v3.1 | **Status**: SOT Aligned | **Last Updated**: 10-Jul-2026 (IST)
+**Version**: v3.1 | **Status**: SOT Aligned | **Last Updated**: 12-Jul-2026 (IST)
 > 📊 **Project status: 107/107 tasks complete (100%)** — see [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md) (HTML tracker is local disk — gitignored)
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
@@ -36,7 +36,8 @@ Copy-Item .env.example .env
 Open `.env` and fill in at minimum:
 
 ```env
-EURI_API_KEY=your-euri-api-key-here           # get from Mahesh / Bhavesh
+GEMINI_API_KEY=your-euri-gateway-key-here     # get from Mahesh / Bhavesh (EURI-issued key, despite the var name)
+KIMI_API_KEY=your-euri-gateway-key-here       # fallback provider — same EURI gateway key
 SUPABASE_URL=https://your-project.supabase.co # from supabase.com → Settings → API
 SUPABASE_KEY=your-anon-key-here               # from supabase.com → Settings → API
 SUPABASE_DB_URL=postgresql://...              # from supabase.com → Settings → Database
@@ -142,7 +143,7 @@ uv sync --all-groups
 uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Test the API at http://localhost:8000/docs (Swagger UI — all 14 endpoints, no frontend needed).
+Test the API at http://localhost:8000/docs (Swagger UI — all 24 endpoints, no frontend needed).
 
 ---
 
@@ -220,7 +221,7 @@ docker compose exec autorag-server uv run alembic upgrade head
 
 ### 📖 Reference (Read When Needed)
 11. [Daily Developer Commands](#11-daily-developer-commands)
-12. [API Endpoints — The 14 URLs](#12-api-endpoints--the-14-urls)
+12. [API Endpoints — 24 URLs](#12-api-endpoints--24-urls)
 13. [Deployment & Quality Gates](#13-deployment--quality-gates)
 14. [CI/CD Pipeline — Automated Quality Control](#14-cicd-pipeline--automated-quality-control)
 15. [Environments — Local vs Dev vs Production](#15-environments--local-vs-dev-vs-production)
@@ -480,12 +481,12 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 | **Prettier** | TypeScript / JSON / Markdown | Automatically formats files consistently |
 | **Turborepo** | Monorepo | Runs build and lint tasks across frontend + extension in parallel |
 | **Alembic** | Database | Manages database schema changes safely *(like version control for table structures)* |
-| **Playwright** | End-to-End tests | Simulates a real user going through all 14 API endpoints |
+| **Playwright** | End-to-End tests | Simulates a real user going through the API endpoints (24 total) |
 | **pre-commit** | Git | Runs quality checks automatically before any code is committed |
 
 ### Frontend Design System
 
-> 💡 **Full spec**: `project-guides/Frontend-Engineering-Handbook-v2.0.md` — colors, typography, components, DoD checklist (local disk — gitignored).
+> 💡 **Full spec**: `.claude/docs/frontend_design.md` — colors, typography, components, agent colors, screen map (single design system SOT).
 
 | Property | Standard |
 |----------|----------|
@@ -564,7 +565,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │   │   ├── prompts/                   ← Jinja2 prompt templates (versioned, PII-free)
 │   │   └── utils/                     ← Shared helpers (date, logging, UUID, formatting)
 │   ├── migrations/                    ← Alembic database migration files
-│   │   └── versions/                  ← 0001_base → 0002_schema → 0003_indexes → 0004_trigger
+│   │   └── versions/                  ← 0001_base → … → 0008_documents_table → 0009_eval_failed_status (9 total)
 │   ├── tests/
 │   │   ├── unit/                      ← Fast tests with no database required
 │   │   ├── integration/               ← Real database + real API tests
@@ -642,10 +643,9 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 ├── 📁 project-guides/                 ← PRIVATE TEAM GUIDES (local disk only — gitignored, not in repo)
 │   ├── ONBOARDING.md                  ← New team member start here (Day 1 reading order)
 │   ├── PROJECT_TREE.md                ← (moved to project_docs/PROJECT_TREE.md)
+│   ├── ROLLBACK_STRATEGY.md           ← (moved to project_docs/ROLLBACK_STRATEGY.md)
 │   ├── Git_Branching_Strategy_and_Team_Workflow_Guide.md ← Git workflow, branching strategy, PR process
-│   ├── Frontend-Engineering-Handbook-v2.0.md ← 36-chapter UI/UX + screen specs (read before building any frontend page)
-│   ├── ROLLBACK_STRATEGY.md           ← Per-task + per-team rollback commands, emergency ECS rollback steps
-│   ├── autorag-task-tracker.html      ← Live visual task tracker — all 107 tasks, sprint boards, dependency flow
+│   ├── autorag-task-tracker.html      ← (moved to project_docs/autorag-task-tracker.html)
 │   └── team-1/ … team-10/             ← One STARTER_KIT.md per team — task specs, acceptance criteria, branch names
 ├── 📄 docker-compose.yml              ← Starts all 7 local services: PostgreSQL, Redis, backend, frontend, Prometheus, Grafana
 ├── 📄 Makefile                        ← Shortcut commands: make lint / make test / make format
@@ -743,7 +743,7 @@ Supabase provides the database, vector search, and file storage for this project
 EURI is a unified gateway that provides access to Gemini, KiMi, Cohere, and embedding models.
 
 - Get your key from your team lead (Mahesh / Bhavesh) — it starts with `euri-`
-- You'll paste it into your `.env` file in Step 7 as `EURI_API_KEY`
+- You'll paste it into your `.env` file in Step 7 as `GEMINI_API_KEY` (and again as `KIMI_API_KEY` for the fallback provider) — the code reads these two var names even though the key itself is EURI-issued; there is no `EURI_API_KEY` variable
 
 > ⚠️ **Cohere API key** is optional for local development — leave it blank if you don't have one.
 
@@ -816,8 +816,12 @@ Open the new `.env` file in any text editor and fill in the values. For complete
 
 ```env
 # ── AI APIs (EURI Unified Gateway) ──────────────────────────────
-# EURI gateway unifies all LLM providers (Gemini, KiMi, Cohere, embeddings, reranking)
-EURI_API_KEY=paste-your-euri-api-key-here
+# EURI gateway unifies all LLM + embedding providers (Gemini, KiMi, Cohere).
+# The var names below are GEMINI_API_KEY/KIMI_API_KEY, not EURI_API_KEY — the
+# code (app/core/config.py) reads them by these names even though the value
+# is an EURI-issued key (prefix "euri-").
+GEMINI_API_KEY=paste-your-euri-gateway-key-here
+KIMI_API_KEY=paste-your-euri-gateway-key-here
 
 # ── Supabase (Database + Vector Search + Storage) ────────────────
 # Get these from: supabase.com → your project → Settings → API
@@ -843,7 +847,7 @@ TWILIO_FROM_NUMBER=
 ```
 
 > 🔑 **Getting your keys:**
-> - **EURI_API_KEY**: From your EURI API provider dashboard (unified gateway for Gemini, KiMi, Cohere)
+> - **GEMINI_API_KEY** / **KIMI_API_KEY**: Same EURI gateway key, from your EURI API provider dashboard (unified gateway for Gemini, KiMi, Cohere) — pasted into both var names
 > - **Supabase values**: Go to [supabase.com](https://supabase.com) → create project → Settings → API tab
 >   - Copy **Project URL** → `SUPABASE_URL`
 >   - Copy **anon key** → `SUPABASE_KEY`
@@ -1097,9 +1101,9 @@ git push origin feature/your-feature-name
 <!-- ══════════════════════════════════════════════════════════════════════ -->
 ---
 
-## 12. API Endpoints — The 14 URLs
+## 12. API Endpoints — 24 URLs
 
-> 💡 An **API endpoint** is a URL that the frontend (or any other system) calls to make something happen. The backend exposes 14 of them, all starting with `/api/v1/`.
+> 💡 An **API endpoint** is a URL that the frontend (or any other system) calls to make something happen. The backend exposes 24 of them, all starting with `/api/v1/` — the original 14 plus a 10-route Documents management vertical slice (list/detail/update/delete/reprocess/bulk-ops/export) added 11-Jul-2026.
 
 All responses follow this standard format — every single endpoint, every time:
 
@@ -1131,16 +1135,17 @@ All requests must include this header: `X-Trace-ID: your-trace-id`
 | 12 | `GET` | `/api/v1/experiments` | List all pipeline variants tried, with their scores and score improvements |
 | 13 | `GET` | `/api/v1/audit-log` | Read the immutable audit trail — every action ever taken, permanently recorded |
 | 14 | `GET` | `/api/v1/jobs/{job_id}` | Check the progress of a long-running background job (agent loops take time) |
+| 15–24 | various | `/api/v1/documents/*` | Documents management: list (filter/sort/paginate), get detail, get processing status, update tags/categories, delete/archive, reprocess, bulk delete/archive/reprocess, export metadata CSV |
 
-> 📬 **Postman collections** for all 14 endpoints are in [`project_docs/`](project_docs/) — import them to test the API interactively without writing code.
+> 📬 **Postman collections** for all 24 endpoints are in [`project_docs/`](project_docs/) — import them to test the API interactively without writing code.
 
 ### 🔒 Frozen Contracts — These Values Are Non-Negotiable
 
-The 14 endpoints above (and their response formats) are locked in frozen contracts that require Architecture Review to change:
+The 24 endpoints above (and their response formats) are locked in frozen contracts that require Architecture Review to change:
 
 | Contract | Reference | Frozen Value |
 |----------|-----------|--------------|
-| **API Specification v1.0** | [`.claude/docs/API_SPEC.md`](.claude/docs/API_SPEC.md) | All 14 endpoints, request/response schemas, HTTP status codes |
+| **API Specification v1.1** | [`.claude/docs/API_SPEC.md`](.claude/docs/API_SPEC.md) | All 24 endpoints, request/response schemas, HTTP status codes — bumped from v1.0 on 11-Jul-2026 to fix a documented backend/frontend contract drift (see spec changelog) |
 | **Database Schema v1.0** | [`.claude/docs/DB_SCHEMA.md`](.claude/docs/DB_SCHEMA.md) | Table definitions, indexes, embedding dimension (768 for Gemini Embedding 2) |
 | **GraphState Ownership v1.0** | [`.claude/docs/GRAPH_STATE.md`](.claude/docs/GRAPH_STATE.md) | Field ownership map for all 9 agents, state transitions |
 
@@ -1414,7 +1419,7 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract — 18 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
 | [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap (Phase A–F), phase goals, 28-engineer team assignments | At the start of each phase |
 | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 28 team members. Shows Phase (A-F), Task ID (D-1, D-2), Team, Status, Blockers, Task naming convention | **Every day** — your task status, phase, and current blockers |
-| `project-guides/autorag-task-tracker.html` (local disk — gitignored) | **Live visual task tracker** — all 107 tasks across phases A–G, sprint boards, team assignments, dependency flow | **Any time** — visual overview of all sprint progress |
+| `project_docs/autorag-task-tracker.html` | **Live visual task tracker** — all 107 tasks across phases A–G, sprint boards, team assignments, dependency flow | **Any time** — visual overview of all sprint progress |
 | [.claude/MEMORY.md](.claude/MEMORY.md) | Frozen technical contracts, lessons learned, anti-patterns to avoid | When something feels unclear |
 | [.claude/specs/stack.md](.claude/specs/stack.md) | Complete technology stack with exact versions and rationale | Before adding any new dependency |
 | [.claude/specs/database.md](.claude/specs/database.md) | All 9 database table definitions, naming rules, index strategy | Before any database work |
@@ -1425,7 +1430,7 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 | [security/README.md](security/README.md) | Security scanning tools + how to run them locally | Before any security-sensitive work |
 | `project-guides/ONBOARDING.md` (local disk — gitignored) | New joiner guide — Day 1 reading order and account setup checklist | Your first day on the project |
 | `project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md` (local disk — gitignored) | Git branching strategy, developer workflow, PR process, branch protection rules | Any git or GitHub workflow question |
-| `project-guides/ROLLBACK_STRATEGY.md` (local disk — gitignored) | Per-task + per-team rollback commands, emergency ECS rollback steps | When a merged PR needs to be reverted |
+| `project_docs/ROLLBACK_STRATEGY.md` | Per-task + per-team rollback commands, emergency ECS rollback steps | When a merged PR needs to be reverted |
 
 ### When Files Conflict — This Order Wins
 
@@ -1519,7 +1524,7 @@ uv sync --all-groups
 ### 🔴 Backend starts but immediately crashes with "SUPABASE_URL not set"
 
 **Cause:** Your `.env` file is missing, or the Supabase values are still the placeholder template text.
-**Fix:** Open `.env` and replace `paste-your-euri-api-key-here` and similar placeholders with real values from your EURI dashboard and Supabase project dashboard.
+**Fix:** Open `.env` and replace `paste-your-euri-gateway-key-here` and similar placeholders with real values from your EURI dashboard and Supabase project dashboard.
 
 ---
 
@@ -1647,7 +1652,7 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 | **Your task details** | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | Find your task ID, acceptance criteria, blockers |
 | **Backend implementation** | [autorag-server/README.md](autorag-server/README.md) | FastAPI routes, LangGraph agents, database setup |
 | **Frontend/UI development** | [autorag-client/README.md](autorag-client/README.md) | Next.js pages, components, design system, Tailwind |
-| **Frontend screen specs** | `project-guides/Frontend-Engineering-Handbook-v2.0.md` (local disk — gitignored) | 36-chapter UI handbook — read before building any page (Ch 22–26 = Retrieve/Eval/Deploy/Audit/Settings) |
+| **Frontend design system** | [.claude/docs/frontend_design.md](.claude/docs/frontend_design.md) | Colors, typography, components, agent colors — read before building any page |
 | **Infrastructure setup** | [infra/README.md](infra/README.md) | Terraform modules, AWS provisioning, environment config |
 | **System monitoring** | [observability/README.md](observability/README.md) | Prometheus, Grafana, alerts, SLO targets |
 | **Architecture deep dive** | [architecture/README.md](architecture/README.md) | System design, 9-agent loop specs, decision records |
@@ -1659,4 +1664,4 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 ---
 
 *This README is the first file any new team member reads.*
-*For new joiner setup see `project-guides/ONBOARDING.md` (local disk — gitignored). For task status see [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md). Last updated: 10-Jul-2026.*
+*For new joiner setup see `project-guides/ONBOARDING.md` (local disk — gitignored). For task status see [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md). Last updated: 12-Jul-2026.*

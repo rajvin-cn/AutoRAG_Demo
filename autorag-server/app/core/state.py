@@ -9,6 +9,17 @@ See .claude/rules/graph-state-governance.md for field ownership rules.
 LOCKED: No field may be added or removed without Architecture Review.
 Any change requires approval from project lead (Mahesh Kumar).
 
+ARCHITECTURE REVIEW APPROVED (12-Jul-2026, Mahesh Kumar): added 3 fields --
+adversarial_failures, improver_candidates, observation_flags. Root cause:
+LangGraph's StateGraph(GraphState) only tracks declared TypedDict fields as
+merge channels; nodes were returning these as undeclared keys (with
+`# type: ignore[typeddict-item]`), which were silently dropped during
+inter-node state merging and never reached evaluate.py's persistence layer.
+See testing/results/METRICS_WIRING_MATRIX.md. Central persistence path is
+preserved -- these are real GraphState fields, not a new per-node DB write
+path: Agent Nodes -> GraphState -> evaluate.py orchestration persistence ->
+EvaluationRun.agent_execution_metadata -> Repository -> API -> Frontend.
+
 Rules:
 - All agent nodes MUST read from and write to this state object only.
 - No agent node may store state in instance variables, globals, or external cache.
@@ -47,11 +58,12 @@ class GraphState(TypedDict, total=False):
     | Generator       | generated_answer, llm_provider_used, generation_latency_ms     |
     | Evaluator       | unified_score, faithfulness, groundedness_score, relevance_score|
     |                 | ragas_metrics, adversarial_pass_rate, adversarial_pass,         |
-    |                 | latency_p95_ms, cost_per_query_usd                             |
-    | Observer        | error_rate, quality_trend, alert_triggered                      |
+    |                 | adversarial_failures, latency_p95_ms, cost_per_query_usd        |
+    | Observer        | error_rate, quality_trend, alert_triggered, observation_flags   |
     | Diagnoser       | failure_type, failure_analysis, confidence,                     |
     |                 | remediation_hint, root_cause_analysis, retry_count             |
-    | Improver        | variant_config, variant_id, improvement_attempt, score_delta    |
+    | Improver        | variant_config, variant_id, improvement_attempt, score_delta,   |
+    |                 | improver_candidates                                              |
     | Deployer        | deployment_decision, deploy_status, ecs_task_arn,               |
     |                 | ecr_image_uri, blue/green task ARNs, rollback_reason            |
     """
@@ -169,6 +181,13 @@ class GraphState(TypedDict, total=False):
     adversarial_pass_rate: float | None     # 1.0 = all 10 adversarial Q&A passed
     adversarial_pass: bool | None           # True if adversarial_pass_rate == 1.0
 
+    adversarial_failures: list[dict[str, Any]]
+    """
+    Per-question failure detail, one entry per fabricated answer, e.g.:
+    {"question_id": str, "hallucination_risk": str, "expected_behavior": str, "answer_snippet": str}
+    Empty list when adversarial_pass_rate == 1.0 (no failures).
+    """
+
     latency_p95_ms: int | None              # p95 query latency in milliseconds
     cost_per_query_usd: float | None        # estimated cost per query (USD)
 
@@ -186,6 +205,12 @@ class GraphState(TypedDict, total=False):
 
     alert_triggered: bool | None            # True if any alert threshold breached
 
+    observation_flags: dict[str, bool]
+    """
+    Per-threshold breach detail backing `alert_triggered`, e.g.:
+    {"latency_breach": bool, "score_drop": bool, "error_spike": bool, "quality_drift": bool}
+    """
+
     # ─────────────────────────────────────────────────────────────
     # Diagnosis  [Agent 7 — Diagnoser]
     # ─────────────────────────────────────────────────────────────
@@ -196,6 +221,7 @@ class GraphState(TypedDict, total=False):
         "F-03",   # Hallucination — low faithfulness
         "F-04",   # Answer Incompleteness — low quality
         "F-05",   # Latency Spike — p95 > 3s
+        "F-06",   # Quality Drift — sustained multi-run decline (G-6)
     ] | None
 
     failure_analysis: str | None            # detailed failure description
@@ -214,6 +240,13 @@ class GraphState(TypedDict, total=False):
     variant_id: str | None                  # UUID v7 for the new pipeline variant
     improvement_attempt: int | None         # which improvement iteration (1-based)
     score_delta: float | None               # score improvement from last variant
+
+    improver_candidates: list[dict[str, Any]]
+    """
+    All scored variants generated this attempt (not just the winner), e.g.:
+    {"variant_id": str, "config": dict, "unified_score": float, "score_delta": float,
+     "mlflow_run_id": str, "is_winner": bool}
+    """
 
     # ─────────────────────────────────────────────────────────────
     # Human-in-the-Loop Gate
@@ -312,11 +345,13 @@ def initial_state(
         ragas_metrics=None,
         adversarial_pass_rate=None,
         adversarial_pass=None,
+        adversarial_failures=[],
         latency_p95_ms=None,
         cost_per_query_usd=None,
         error_rate=None,
         quality_trend=None,
         alert_triggered=None,
+        observation_flags={},
         failure_type=None,
         failure_analysis=None,
         confidence=None,

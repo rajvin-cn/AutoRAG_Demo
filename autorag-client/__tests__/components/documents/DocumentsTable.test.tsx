@@ -31,9 +31,15 @@ vi.mock("@/services/api-client", () => ({
   },
 }));
 
+interface MockDrawerProps {
+  documentId: string;
+  open: boolean;
+  onClose: () => void;
+}
+
 // Mock child components to simplify testing
 vi.mock("@/components/documents/MetadataDrawer", () => ({
-  default: ({ documentId, open, onClose }: any) =>
+  default: ({ documentId, open, onClose }: MockDrawerProps) =>
     open ? (
       <div data-testid="metadata-drawer">
         Metadata for {documentId}
@@ -43,7 +49,7 @@ vi.mock("@/components/documents/MetadataDrawer", () => ({
 }));
 
 vi.mock("@/components/documents/PreviewPanel", () => ({
-  default: ({ documentId, open, onClose }: any) =>
+  default: ({ documentId, open, onClose }: MockDrawerProps) =>
     open ? (
       <div data-testid="preview-panel">
         Preview for {documentId}
@@ -71,6 +77,10 @@ describe("DocumentsTable Component", () => {
       uploaded_at: "2026-07-05T10:00:00Z",
       status: "indexed",
       created_at: "2026-07-05T10:00:00Z",
+      page_count: null,
+      char_count: null,
+      pii_redaction_count: 0,
+      pii_counts_by_type: {},
     },
     {
       id: "doc-2",
@@ -86,6 +96,10 @@ describe("DocumentsTable Component", () => {
       uploaded_at: "2026-07-05T11:00:00Z",
       status: "chunking",
       created_at: "2026-07-05T11:00:00Z",
+      page_count: null,
+      char_count: null,
+      pii_redaction_count: 0,
+      pii_counts_by_type: {},
     },
     {
       id: "doc-3",
@@ -100,6 +114,10 @@ describe("DocumentsTable Component", () => {
       uploaded_at: "2026-07-05T12:00:00Z",
       status: "failed",
       created_at: "2026-07-05T12:00:00Z",
+      page_count: null,
+      char_count: null,
+      pii_redaction_count: 0,
+      pii_counts_by_type: {},
     },
   ];
 
@@ -161,7 +179,7 @@ describe("DocumentsTable Component", () => {
     expect(screen.getByText("TXT")).toBeInTheDocument();
 
     // Check file sizes
-    expect(screen.getByText("2000.0 MB")).toBeInTheDocument();
+    expect(screen.getByText("2.0 MB")).toBeInTheDocument();
     expect(screen.getByText("500.0 KB")).toBeInTheDocument();
     expect(screen.getByText("10.0 KB")).toBeInTheDocument();
   });

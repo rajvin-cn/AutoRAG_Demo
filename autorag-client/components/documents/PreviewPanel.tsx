@@ -191,6 +191,7 @@ export default function PreviewPanel({
                       onClick={handleZoomOut}
                       disabled={scale <= 0.5}
                       className="h-7 w-7 p-0"
+                      aria-label="Zoom out"
                     >
                       <ZoomOut className="h-4 w-4" />
                     </Button>
@@ -216,6 +217,7 @@ export default function PreviewPanel({
                       onClick={handleZoomIn}
                       disabled={scale >= 3.0}
                       className="h-7 w-7 p-0"
+                      aria-label="Zoom in"
                     >
                       <ZoomIn className="h-4 w-4" />
                     </Button>
@@ -230,6 +232,7 @@ export default function PreviewPanel({
                         onClick={() => changePage(-1)}
                         disabled={pageNumber <= 1}
                         className="h-7 w-7 p-0"
+                        aria-label="Previous page"
                       >
                         <ChevronLeft className="h-4 w-4" />
                       </Button>
@@ -242,6 +245,7 @@ export default function PreviewPanel({
                         onClick={() => changePage(1)}
                         disabled={pageNumber >= numPages}
                         className="h-7 w-7 p-0"
+                        aria-label="Next page"
                       >
                         <ChevronRight className="h-4 w-4" />
                       </Button>

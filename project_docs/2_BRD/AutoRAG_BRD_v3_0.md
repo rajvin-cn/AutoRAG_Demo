@@ -42,7 +42,7 @@
 | Eliminate manual hyperparameter tuning | Document upload → deployment-eligible pipeline ≤ 4 hours |
 | Establish non-bypassable quality gate | Unified Score ≥ 0.85 + Faithfulness ≥ 0.50 required for every ECS deploy |
 | Enable safe Blue/Green deployment | Auto-rollback if error rate > 1% or p95 > 3s within 10-minute canary window |
-| Provide audit-grade compliance trail | PII masked before every LLM call; INSERT-ONLY audit log with 12 event types |
+| Provide audit-grade compliance trail | PII masked before every LLM call; INSERT-ONLY audit log with 13 event types |
 
 ### Phase 2 — Scale (Sept 2026)
 
@@ -82,11 +82,11 @@ Managed SaaS, 10 paying customers, ₹1.5 Crore ARR.
 
 - 9-agent LangGraph loop: Ingestion → Query Rewriter → Builder → Compressor → Evaluator → Observer → Diagnoser → Improver → Deployer
 - 6-step Configurator UI wizard → YAML pipeline config
-- 14 REST API endpoints (`/api/v1/`)
+- 24 REST API endpoints (`/api/v1/`) — 14 original core endpoints + 10 Documents management endpoints (F-17)
 - 3-layer evaluation: Unified Score + RAGAS + Adversarial Q&A (10 questions)
 - Custom PII Detection & Masking Functions (mandatory at every ingestion boundary)
 - Blue/Green ECS Fargate deployment + auto-rollback
-- INSERT-ONLY audit log (12 event types)
+- INSERT-ONLY audit log (13 event types)
 - Prometheus + Grafana monitoring; CloudWatch logs
 - Supabase PostgreSQL (operational DB) + Supabase Vector (pgvector) + Supabase Storage
 - Terraform infrastructure: VPC, ECS, ECR, ALB, IAM Core

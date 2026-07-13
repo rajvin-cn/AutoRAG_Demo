@@ -29,7 +29,7 @@ describe("PipelineTable", () => {
     ];
     render(<PipelineTable pipelines={pipelines} />);
     const chip = screen.getByText("0.90");
-    expect(chip).toHaveClass("text-green-400");
+    expect(chip).toHaveClass("text-emerald-700");
   });
 
   it("labels a HARD BLOCK when faithfulness < 0.50", () => {
@@ -64,8 +64,9 @@ describe("PipelineTable", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Pipeline/ }));
 
+    // Name/version render as two lines (13-Jul-2026 contrast correction --
+    // name is primary text, version is secondary metadata below it).
     const rows = screen.getAllByRole("row").slice(1); // drop header row
-    const firstRowName = within(rows[0]).getByText(/· v/);
-    expect(firstRowName).toHaveTextContent("Alpha");
+    expect(within(rows[0]).getByText("Alpha")).toBeInTheDocument();
   });
 });

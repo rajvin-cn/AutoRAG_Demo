@@ -11,17 +11,16 @@ interface AppShellProps {
 }
 
 /**
- * Dashboard shell: CSS Grid 280px sidebar | 72px topbar + workspace.
- * Sidebar spans both grid rows. Workspace background is the light #EEF3F9.
- * Matches autorag-dashboard.html .shell spec exactly.
+ * Dashboard shell (Redesign Phase 1): 240px sidebar + 52px topbar + workspace.
+ * Workspace uses the SOT layered page background with engineering grid.
  */
 export function AppShell({ title, children }: AppShellProps) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
-    <div className="ds-shell">
-      {/* Sidebar — spans rows 1 & 2 */}
-      <div className="ds-sidebar-col">
+    <div className="grid min-h-screen grid-cols-1 md:grid-cols-[240px_1fr]">
+      {/* Sidebar — hidden on mobile unless opened */}
+      <div className={mobileNavOpen ? "block" : "hidden md:block"}>
         <Sidebar mobileOpen={mobileNavOpen} onNavigate={() => setMobileNavOpen(false)} />
       </div>
 
@@ -35,32 +34,21 @@ export function AppShell({ title, children }: AppShellProps) {
         />
       )}
 
-      {/* Topbar — row 1, col 2 */}
-      <DashboardTopbar title={title} onMenuClick={() => setMobileNavOpen(true)} />
+      {/* Topbar + workspace */}
+      <div className="flex min-w-0 flex-col">
+        <DashboardTopbar title={title} onMenuClick={() => setMobileNavOpen(true)} />
 
-      {/* Workspace — row 2, col 2 — light workspace, dual-surface design */}
-      <main
-        style={{
-          background: "#080C18",
-          color: "#F1F5F9",
-          overflowX: "hidden",
-          colorScheme: "dark",
-          minHeight: "calc(100vh - 60px)",
-        }}
-      >
-        <div
-          style={{
-            maxWidth: "1600px",
-            margin: "0 auto",
-            padding: "20px 28px 40px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "8px",
-          }}
-        >
-          {children}
-        </div>
-      </main>
+        <main className="page-bg relative flex-1 overflow-x-hidden [color-scheme:light]">
+          {/* Grid removed (13-Jul-2026 contrast correction) -- it added haze
+              without hierarchy on the Mission Control shell. Vignette kept --
+              a much subtler edge-darkening effect, not full-canvas noise. */}
+          <div className="vignette pointer-events-none absolute inset-0 z-0" aria-hidden="true" />
+
+          <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-2 px-6 py-5 pb-10">
+            {children}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

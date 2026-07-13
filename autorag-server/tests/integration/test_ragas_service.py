@@ -37,7 +37,7 @@ from app.services.ragas_service import RAGASService
 def _make_llm_response(text: str) -> LLMResponse:
     """Build a minimal LLMResponse for mocking LLMService.call()."""
     return LLMResponse(
-        text=text,
+        content=text,
         provider="gemini-flash-3.5",
         prompt_tokens=120,
         completion_tokens=40,
@@ -155,7 +155,11 @@ class TestRAGASMetrics:
             )
 
     async def test_all_metric_values_are_valid_floats(self) -> None:
-        """All 9 metric values must be floats in [0.0, 1.0] (except search_latency_ms)."""
+        """The 4 RAGAS + search_latency_ms must be floats in [0.0, 1.0] (except
+        search_latency_ms). The 4 ground-truth-dependent ranking metrics
+        (mrr/ndcg/recall_at_5/recall_at_10) are None here since this test
+        calls compute_extended_metrics with relevant_ids=None -- P0.6-1
+        (13-Jul-2026) made that genuinely NOT_COLLECTED, not a fabricated 0.5."""
         mock_llm = _mock_llm_service_with_responses([
             json.dumps({"claims": ["claim"], "verdicts": [1]}),
             json.dumps({"sentences": ["sentence"], "verdicts": [0]}),
@@ -175,12 +179,15 @@ class TestRAGASMetrics:
             relevant_ids=None,
             search_latency_ms=200,
         )
-        all_metrics = {**ragas, **extended}
 
-        for key, value in all_metrics.items():
+        for key, value in ragas.items():
             assert isinstance(value, float), f"{key} must be a float, got {type(value)}"
-            if key != "search_latency_ms":
-                assert 0.0 <= value <= 1.0, f"{key}={value} is outside [0.0, 1.0]"
+            assert 0.0 <= value <= 1.0, f"{key}={value} is outside [0.0, 1.0]"
+
+        not_collected_keys = {"mrr", "ndcg", "recall_at_5", "recall_at_10"}
+        for key in not_collected_keys:
+            assert extended[key] is None, f"{key} must be None (NOT_COLLECTED) when relevant_ids=None"
+        assert isinstance(extended["search_latency_ms"], float)
 
     async def test_faithfulness_zero_when_context_empty(self) -> None:
         """Faithfulness must be 0.0 when context is empty — no support possible.
@@ -316,8 +323,10 @@ class TestExtendedIRMetrics:
 
         assert result["ndcg"] == 1.0
 
-    def test_extended_metrics_neutral_when_no_relevant_ids(self) -> None:
-        """When relevant_ids is None, ranking metrics default to 0.5 (neutral)."""
+    def test_extended_metrics_not_collected_when_no_relevant_ids(self) -> None:
+        """P0.6-1 (13-Jul-2026): when relevant_ids is None, ranking metrics are
+        genuinely NOT_COLLECTED (None) -- no fabricated 0.5 neutral fallback.
+        search_latency_ms is always a real measurement regardless."""
         mock_llm = MagicMock(spec=LLMService)
         service = RAGASService(mock_llm)
 
@@ -328,10 +337,10 @@ class TestExtendedIRMetrics:
             search_latency_ms=300,
         )
 
-        assert result["mrr"] == 0.5
-        assert result["ndcg"] == 0.5
-        assert result["recall_at_5"] == 0.5
-        assert result["recall_at_10"] == 0.5
+        assert result["mrr"] is None
+        assert result["ndcg"] is None
+        assert result["recall_at_5"] is None
+        assert result["recall_at_10"] is None
         assert result["search_latency_ms"] == 300.0
 
     def test_search_latency_ms_passed_through(self) -> None:
@@ -480,6 +489,8 @@ class TestEvaluatorNode:
             pipeline_id="018fcf7c-0000-7000-a000-000000000002",
             organization_id="018fcf7c-0000-7000-a000-000000000003",
             x_trace_id="test-x-trace-eval",
+            user_id="018fcf7c-0000-7000-a000-000000000004",
+            session_id="018fcf7c-0000-7000-a000-000000000005",
             raw_query="What is RAG?",
         )
         state.update({  # type: ignore[attr-defined]

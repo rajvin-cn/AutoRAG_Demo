@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import uuid
-
 from app.schemas.document import ChunkResult
 
-from .base import BaseChunker
+from .base import BaseChunker, deterministic_chunk_id
 
 
 class HierarchicalChunker(BaseChunker):
@@ -53,7 +51,13 @@ class HierarchicalChunker(BaseChunker):
             if token_count <= self.child_chunk_size:
                 children.append(
                     ChunkResult(
-                        chunk_id=str(uuid.uuid4()),
+                        chunk_id=deterministic_chunk_id(
+                            organization_id=organization_id,
+                            source_uri=source_uri,
+                            chunk_strategy="hierarchical",
+                            page_number=page_number,
+                            chunk_index=chunk_index,
+                        ),
                         chunk_text=sentences[0],
                         token_count=token_count,
                         chunk_index=chunk_index,
@@ -84,7 +88,13 @@ class HierarchicalChunker(BaseChunker):
                 child_text = " ".join(child_sentences)
                 children.append(
                     ChunkResult(
-                        chunk_id=str(uuid.uuid4()),
+                        chunk_id=deterministic_chunk_id(
+                            organization_id=organization_id,
+                            source_uri=source_uri,
+                            chunk_strategy="hierarchical",
+                            page_number=page_number,
+                            chunk_index=chunk_index,
+                        ),
                         chunk_text=child_text,
                         token_count=self.count_tokens(child_text),
                         chunk_index=chunk_index,
@@ -140,7 +150,13 @@ class HierarchicalChunker(BaseChunker):
         def _flush_parent(buf: list[str]) -> tuple[ChunkResult, str]:
             nonlocal chunk_index
             parent_text = " ".join(buf)
-            parent_id = str(uuid.uuid4())
+            parent_id = deterministic_chunk_id(
+                organization_id=organization_id,
+                source_uri=source_uri,
+                chunk_strategy="hierarchical",
+                page_number=page_number,
+                chunk_index=chunk_index,
+            )
             parent = ChunkResult(
                 chunk_id=parent_id,
                 chunk_text=parent_text,

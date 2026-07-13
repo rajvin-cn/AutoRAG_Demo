@@ -20,20 +20,17 @@ Boundaries:
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import time
+from typing import Any
 
-import google.generativeai as genai
+import httpx
 
 from app.core.config import settings
 from app.core.exceptions import LLMProviderError
 from app.guardrails.input.pii_detector import mask_pii
 
 logger = logging.getLogger(__name__)
-
-# Gemini Embedding 2 — single frozen model (matches llm_service._EMBED_MODEL).
-_EMBED_MODEL = "models/text-embedding-004"
 
 # Frozen 768-dim contract (docs/DB_SCHEMA.md). Use the constant — never hardcode 768.
 EMBEDDING_DIM: int = settings.embedding_dim
@@ -55,9 +52,6 @@ class EmbeddingService:
         )
         if self._batch_size < 1:
             raise ValueError(f"embedding batch_size must be >= 1, got {self._batch_size}")
-        # genai is process-global config; only set when a key is present (tests run keyless).
-        if settings.gemini_api_key:
-            genai.configure(api_key=settings.gemini_api_key)
 
     async def embed_batch(
         self, texts: list[str], x_trace_id: str = ""
@@ -104,33 +98,45 @@ class EmbeddingService:
     async def _embed(
         self, contents: list[str], task_type: str, x_trace_id: str
     ) -> list[list[float]]:
-        """One Gemini ``embed_content`` call for a list of already-masked texts.
+        """One EURI OpenAI-compatible ``/embeddings`` call for already-masked texts.
 
-        The SDK call is synchronous, so it runs in a worker thread to avoid blocking
-        the event loop when embedding large batches (Rule 10 — async-first).
+        Routes through the same gateway as ``llm_service.py``'s chat completions
+        (``settings.llm_base_url`` + ``settings.gemini_api_key``) rather than the
+        deprecated ``google.generativeai`` SDK, which calls Google's real API
+        directly and rejects EURI-formatted keys with "API key not valid."
         """
+        url = f"{settings.llm_base_url}/embeddings"
+        payload: dict[str, Any] = {
+            "model": settings.embedding_model,
+            "input": contents,
+            "dimensions": EMBEDDING_DIM,  # frozen 768-dim contract (docs/DB_SCHEMA.md)
+        }
+        headers = {
+            "Authorization": f"Bearer {settings.gemini_api_key}",
+            "Content-Type": "application/json",
+            "X-Trace-ID": x_trace_id,
+        }
+
         try:
             start = time.monotonic()
-            result = await asyncio.to_thread(
-                genai.embed_content,
-                model=_EMBED_MODEL,
-                content=contents,
-                task_type=task_type,
-            )
+            async with httpx.AsyncClient(timeout=settings.llm_timeout_seconds) as client:
+                resp = await client.post(url, json=payload, headers=headers)
+                resp.raise_for_status()
             latency_ms = int((time.monotonic() - start) * 1000)
+            body: dict[str, Any] = resp.json()
         except Exception as exc:
             logger.error(
                 "Embedding call failed",
                 extra={"x_trace_id": x_trace_id, "error": str(exc)},
             )
             raise LLMProviderError(
-                f"Gemini Embedding 2 failed: {exc}", x_trace_id=x_trace_id
+                f"{settings.embedding_model} embedding failed: {exc}", x_trace_id=x_trace_id
             ) from exc
 
-        raw = result["embedding"]
-        # genai returns a flat vector for str content and a nested list for list
-        # content. We always pass a list → expect nested; guard the flat case.
-        vectors: list[list[float]] = raw if raw and isinstance(raw[0], list) else [raw]
+        # OpenAI-compatible shape: {"data": [{"embedding": [...], "index": 0}, ...]}
+        # index order is not guaranteed to match input order -- sort defensively.
+        items = sorted(body["data"], key=lambda d: d.get("index", 0))
+        vectors: list[list[float]] = [item["embedding"] for item in items]
 
         for vector in vectors:
             if len(vector) != EMBEDDING_DIM:

@@ -19,13 +19,16 @@ logger = structlog.get_logger(__name__)
 router = APIRouter()
 
 
-# Failure type taxonomy — mirrors workflow-contracts.md Rule 8
+# Failure type taxonomy — corrected 12-Jul-2026 to match the real taxonomy in
+# app/graph/nodes/diagnoser.py (this dict previously had 5 entries that didn't
+# match F-01..F-05's actual meanings there at all, and was missing F-06).
 _FAILURE_DESCRIPTIONS: dict[str, str] = {
-    "F-01": "Retrieval failure — retrieved chunks do not contain relevant information.",
-    "F-02": "Hallucination — generated answer contains fabricated facts.",
-    "F-03": "Latency regression — p95 response time exceeds 3 s SLO.",
-    "F-04": "Cost explosion — per-query cost exceeds budget threshold.",
-    "F-05": "Prompt injection — malicious instruction detected in input or retrieved context.",
+    "F-01": "Retrieval Miss — retrieved chunks are empty or all low-score.",
+    "F-02": "Context Overflow — context was truncated due to token budget.",
+    "F-03": "Hallucination — faithfulness < 0.5, generated answer contains fabricated facts.",
+    "F-04": "Answer Incompleteness — low unified_score but faithfulness OK, missing information.",
+    "F-05": "Latency Spike — p95 response time exceeds 3s SLO.",
+    "F-06": "Quality Drift — sustained multi-run score decline (G-6), not a single acute drop.",
 }
 
 
@@ -55,7 +58,8 @@ async def get_diagnosis(
             "request_id": trace_id,
         }
 
-    failure_taxonomy: dict = run.failure_taxonomy or {}
+    raw_taxonomy = run.failure_taxonomy
+    failure_taxonomy: dict = raw_taxonomy if isinstance(raw_taxonomy, dict) else {}
     failure_type = failure_taxonomy.get("failure_type")
     confidence = failure_taxonomy.get("confidence")
     remediation_hint = failure_taxonomy.get("remediation_hint")

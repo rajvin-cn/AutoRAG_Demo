@@ -4,7 +4,7 @@ import { AuditLogsTable } from "@/components/audit/AuditLogsTable";
 /**
  * /audit — Audit Logs (E-13).
  * Server component: wraps AppShell + defers all interactivity to AuditLogsTable.
- * Chapter 25 of Frontend Engineering Handbook.
+ * Audit log viewer (E-13).
  */
 export default function AuditPage() {
   return (

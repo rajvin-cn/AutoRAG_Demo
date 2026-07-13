@@ -158,12 +158,20 @@ class TestSearchServiceIntegration:
         setup_table: str,
         org_id: str,
     ) -> None:
-        """BM25 search for 'pasta recipe' should find c-002."""
+        """BM25 search for 'cooking pasta' should find c-002.
+
+        plainto_tsquery ANDs every term -- both words must appear in the chunk
+        text. c-002's text is "Cooking pasta requires boiling water and adding
+        salt", so the query must use words actually present (13-Jul-2026 fix:
+        the prior "pasta recipe" query never matched anything real, since
+        "recipe" never appears in the chunk -- undetected until this test ran
+        against a real Postgres for the first time, see Part G verification).
+        """
         pipeline_id = setup_table
         svc = SearchService(db=db_session)
 
         results = await svc.bm25_search(
-            query_text="pasta recipe",
+            query_text="cooking pasta",
             pipeline_id=pipeline_id,
             version="v1",
             organization_id=org_id,

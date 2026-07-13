@@ -5,13 +5,12 @@ import type { PipelineWithRun } from "@/types";
 const mockPipelines: PipelineWithRun[] = [
   {
     id: "1",
-    project_id: "1",
-    version: "1.0",
-    status: "active",
+    organization_id: "org-1",
+    status: "ready",
     chunk_strategy: "semantic",
-    scoring_weights: {},
-    approval_mode: "auto",
-    retrieval_config: {},
+    embedding_model: "gemini-embedding-2",
+    unified_score: null,
+    current_version: 1,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
     name: "Test Pipeline 1",

@@ -46,11 +46,43 @@ async def get_improvement(
             "request_id": trace_id,
         }
 
-    failure_taxonomy: dict = run.failure_taxonomy or {}
-    variant_config = failure_taxonomy.get("variant_config")
-    variant_id = failure_taxonomy.get("variant_id")
-    improvement_attempt = failure_taxonomy.get("improvement_attempt", 0)
-    score_delta = failure_taxonomy.get("score_delta")
+    # 12-Jul-2026 (Part E fix): variant_config/variant_id/score_delta were
+    # previously read from evaluation_runs.failure_taxonomy, but that column
+    # only ever holds {"error_type": ...} (guardrail block) or
+    # {"failure_type", "confidence", "remediation_hint", "root_cause_analysis"}
+    # (real Diagnoser classification, app/routes/evaluate.py's
+    # _build_failure_taxonomy) -- Improver's output was never written there,
+    # so these fields silently read null on every real run. The winner's data
+    # already exists in improver_candidates -- derive from it instead.
+    metadata = run.agent_execution_metadata or {}
+    raw_candidates = metadata.get("improver_candidates")
+    candidates: list[dict] | None = raw_candidates if isinstance(raw_candidates, list) else None
+    winner = next((c for c in candidates if c.get("is_winner")), None) if candidates else None
+
+    variant_config = winner.get("config") if winner else None
+    variant_id = winner.get("variant_id") if winner else None
+    score_delta = winner.get("score_delta") if winner else None
+    improvement_attempt = metadata.get("improvement_attempt", 0)
+
+    # score_type is "estimated" not "measured": the Improver's per-candidate
+    # unified_score is a deterministic heuristic (_SCORE_DELTA_ESTIMATES), not
+    # a live re-evaluation of that config — see METRICS_WIRING_MATRIX.md.
+    candidates_out = (
+        [
+            {
+                "candidate_id": c.get("variant_id"),
+                "config": c.get("config"),
+                "score": c.get("unified_score"),
+                "score_type": "estimated",
+                "score_delta": c.get("score_delta"),
+                "selected": bool(c.get("is_winner")),
+                "mlflow_run_id": c.get("mlflow_run_id"),
+            }
+            for c in candidates
+        ]
+        if candidates is not None
+        else None
+    )
 
     return {
         "status": "ok",
@@ -63,6 +95,7 @@ async def get_improvement(
             "variant_config": variant_config,
             "improvement_attempt": improvement_attempt,
             "score_delta": score_delta,
+            "candidates": candidates_out,  # null when Improver never ran for this run
             "message": (
                 "Variant config ready — will be applied on next ingestion loop."
                 if variant_config

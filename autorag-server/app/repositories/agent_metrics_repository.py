@@ -113,3 +113,33 @@ class AgentMetricsRepository:
 
         result = await self._session.execute(sa.text(query), params)
         return [dict(row._mapping) for row in result]
+
+    async def list_by_run(
+        self,
+        *,
+        run_id: uuid.UUID,
+        organization_id: uuid.UUID,
+    ) -> Sequence[dict]:
+        """List all per-LLM-call metric rows for one evaluation run, oldest first.
+
+        Added 12-Jul-2026 (Part B.0) — this table was already real and
+        populated (ADR-006) but nothing queried it by run_id; it's the
+        cheapest real data source for Pipeline Progress / Metrics Rail
+        per-agent cost/token/provider detail. See METRICS_WIRING_MATRIX.md.
+        """
+        result = await self._session.execute(
+            sa.text(
+                """
+                SELECT id, agent_name, provider,
+                       prompt_tokens, completion_tokens, total_tokens,
+                       cost_usd, latency_ms, created_at
+                FROM agent_metrics
+                WHERE run_id = :run_id
+                  AND organization_id = :organization_id
+                  AND deleted_at IS NULL
+                ORDER BY created_at ASC
+                """
+            ),
+            {"run_id": run_id, "organization_id": organization_id},
+        )
+        return [dict(row._mapping) for row in result]

@@ -25,17 +25,17 @@ describe("scoreBand", () => {
   });
 });
 
-describe("scoreColorClasses (SOT §7 verbatim)", () => {
-  it("returns green classes for deploy-eligible scores", () => {
-    expect(scoreColorClasses(0.9)).toBe("text-green-400 bg-green-900/30");
+describe("scoreColorClasses (light-first palette, frontend_design.md §2/§18)", () => {
+  it("returns emerald classes for deploy-eligible scores", () => {
+    expect(scoreColorClasses(0.9)).toBe("text-emerald-700 bg-emerald-50");
   });
 
-  it("returns yellow classes for HITL scores", () => {
-    expect(scoreColorClasses(0.75)).toBe("text-yellow-400 bg-yellow-900/30");
+  it("returns amber classes for HITL scores", () => {
+    expect(scoreColorClasses(0.75)).toBe("text-amber-700 bg-amber-50");
   });
 
-  it("returns red classes for retry scores", () => {
-    expect(scoreColorClasses(0.5)).toBe("text-red-400 bg-red-900/30");
+  it("returns rose classes for retry scores", () => {
+    expect(scoreColorClasses(0.5)).toBe("text-rose-700 bg-rose-50");
   });
 });
 
@@ -52,19 +52,18 @@ describe("isHardBlock", () => {
 });
 
 describe("isHitlPending", () => {
-  it("is true only for hitl mode within the borderline band", () => {
-    expect(isHitlPending({ unified_score: 0.8 }, "hitl")).toBe(true);
-    expect(isHitlPending({ unified_score: 0.7 }, "hitl")).toBe(true);
+  it("is true within the borderline band", () => {
+    expect(isHitlPending({ unified_score: 0.8 })).toBe(true);
+    expect(isHitlPending({ unified_score: 0.7 })).toBe(true);
   });
 
   it("is false at the deploy gate or below the retry floor", () => {
-    expect(isHitlPending({ unified_score: 0.85 }, "hitl")).toBe(false);
-    expect(isHitlPending({ unified_score: 0.69 }, "hitl")).toBe(false);
+    expect(isHitlPending({ unified_score: 0.85 })).toBe(false);
+    expect(isHitlPending({ unified_score: 0.69 })).toBe(false);
   });
 
-  it("is false when approval mode is auto or run is absent", () => {
-    expect(isHitlPending({ unified_score: 0.8 }, "auto")).toBe(false);
-    expect(isHitlPending(null, "hitl")).toBe(false);
+  it("is false when run is absent", () => {
+    expect(isHitlPending(null)).toBe(false);
   });
 });
 

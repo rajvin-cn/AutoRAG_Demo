@@ -1,14 +1,14 @@
 "use client";
 
 import {
-  BookOpen, Zap, FlaskConical, Rocket, Shield, Activity,
+  Zap, FlaskConical, Rocket, Shield, Activity,
   Stethoscope, Wand2, ExternalLink, HelpCircle, Code2,
   GitBranch, Database, MessageCircle,
 } from "lucide-react";
 
 const CARD: React.CSSProperties = {
-  background: "linear-gradient(135deg, #0D1628 0%, #0A1020 100%)",
-  border: "1px solid rgba(99,120,255,0.12)",
+  background: "#FFFFFF",
+  border: "1px solid #D8DEE8",
   borderRadius: 12,
   padding: 20,
 };
@@ -68,14 +68,14 @@ export function HelpPageClient() {
         <h1 style={{ fontSize: 24, fontWeight: 700, color: "#F1F5F9", marginBottom: 4 }}>
           Help &amp; Documentation
         </h1>
-        <p style={{ fontSize: 14, color: "#8899C4" }}>
+        <p style={{ fontSize: 14, color: "#667085" }}>
           AutoRAG Architect v3.0 — 9-Agent Autonomous RAG Platform
         </p>
       </header>
 
       {/* Quick Links */}
       <section style={CARD}>
-        <h2 style={{ fontSize: 14, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 16 }}>
+        <h2 style={{ fontSize: 14, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 16 }}>
           Quick Links
         </h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 10 }}>
@@ -95,7 +95,7 @@ export function HelpPageClient() {
             >
               <Icon style={{ width: 15, height: 15, color, flexShrink: 0 }} />
               {label}
-              <ExternalLink style={{ width: 11, height: 11, color: "#4A6080", marginLeft: "auto" }} />
+              <ExternalLink style={{ width: 11, height: 11, color: "#667085", marginLeft: "auto" }} />
             </a>
           ))}
         </div>
@@ -103,7 +103,7 @@ export function HelpPageClient() {
 
       {/* Key Pages */}
       <section style={CARD}>
-        <h2 style={{ fontSize: 14, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 16 }}>
+        <h2 style={{ fontSize: 14, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 16 }}>
           Platform Workspaces
         </h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 10 }}>
@@ -113,7 +113,7 @@ export function HelpPageClient() {
               href={route}
               style={{
                 display: "flex", gap: 12, padding: "12px 14px", borderRadius: 8,
-                background: "rgba(255,255,255,0.02)", border: "1px solid rgba(99,120,255,0.10)",
+                background: "rgba(255,255,255,0.02)", border: "1px solid #E4E7EC",
                 textDecoration: "none", transition: "background 140ms",
               }}
             >
@@ -127,9 +127,9 @@ export function HelpPageClient() {
               <div>
                 <div style={{ fontSize: 13, fontWeight: 600, color: "#E7ECFA", marginBottom: 3 }}>
                   {label}
-                  <span style={{ fontSize: 11, color: "#4A6080", marginLeft: 8 }}>{route}</span>
+                  <span style={{ fontSize: 11, color: "#667085", marginLeft: 8 }}>{route}</span>
                 </div>
-                <div style={{ fontSize: 12, color: "#8899C4", lineHeight: 1.5 }}>{desc}</div>
+                <div style={{ fontSize: 12, color: "#667085", lineHeight: 1.5 }}>{desc}</div>
               </div>
             </a>
           ))}
@@ -138,7 +138,7 @@ export function HelpPageClient() {
 
       {/* FAQ */}
       <section style={CARD}>
-        <h2 style={{ fontSize: 14, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 16 }}>
+        <h2 style={{ fontSize: 14, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 16 }}>
           Frequently Asked Questions
         </h2>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -148,7 +148,7 @@ export function HelpPageClient() {
                 <HelpCircle style={{ width: 15, height: 15, color: "#60A5FA", flexShrink: 0, marginTop: 1 }} />
                 <span style={{ fontSize: 14, fontWeight: 600, color: "#E7ECFA" }}>{q}</span>
               </div>
-              <p style={{ fontSize: 13, color: "#8899C4", lineHeight: 1.6, marginLeft: 25 }}>{a}</p>
+              <p style={{ fontSize: 13, color: "#667085", lineHeight: 1.6, marginLeft: 25 }}>{a}</p>
             </div>
           ))}
         </div>
@@ -156,7 +156,7 @@ export function HelpPageClient() {
 
       {/* Governance Docs */}
       <section style={CARD}>
-        <h2 style={{ fontSize: 14, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>
+        <h2 style={{ fontSize: 14, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>
           Engineering Governance
         </h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 8 }}>
@@ -173,12 +173,12 @@ export function HelpPageClient() {
             <div
               key={path}
               style={{
-                padding: "8px 12px", borderRadius: 6, fontSize: 12, color: "#8899C4",
+                padding: "8px 12px", borderRadius: 6, fontSize: 12, color: "#667085",
                 background: "rgba(99,120,255,0.04)", border: "1px solid rgba(99,120,255,0.08)",
               }}
             >
               <div style={{ fontWeight: 600, color: "#B0C0E0", marginBottom: 2 }}>{label}</div>
-              <code style={{ fontSize: 10, color: "#4A6080" }}>{path}</code>
+              <code style={{ fontSize: 10, color: "#667085" }}>{path}</code>
             </div>
           ))}
         </div>
@@ -189,7 +189,7 @@ export function HelpPageClient() {
         <MessageCircle style={{ width: 28, height: 28, color: "#60A5FA", flexShrink: 0 }} />
         <div>
           <div style={{ fontSize: 14, fontWeight: 600, color: "#E7ECFA" }}>Need help?</div>
-          <div style={{ fontSize: 13, color: "#8899C4" }}>
+          <div style={{ fontSize: 13, color: "#667085" }}>
             Contact <strong style={{ color: "#F97316" }}>Mahesh Kumar</strong> or{" "}
             <strong style={{ color: "#F97316" }}>Bhavesh Patel</strong> — project leads for AutoRAG Architect.
             For engineering queries, open a GitHub issue or message on the team Slack channel.

@@ -1,6 +1,5 @@
 /**
  * Documents Management — F-17
- * Chapter 31 — Documents Management (Frontend-Engineering-Handbook-v2.0.md)
  *
  * Upload, organize, validate, and manage knowledge sources for RAG pipelines.
  * Acts as the gateway into the Knowledge Base.
@@ -10,27 +9,24 @@ import { Suspense } from "react";
 import { Files } from "lucide-react";
 import DocumentsPageClient from "@/components/documents/DocumentsPageClient";
 import { AppShell } from "@/components/layout/AppShell";
+import { PageHeader } from "@/components/ui/page-header";
 
 export default function DocumentsPage() {
   return (
     <AppShell title="Documents">
-    <div className="flex flex-col gap-6">
-      {/* Page Header */}
-      <div className="flex items-center gap-3">
-        <Files className="h-8 w-8 text-orange-500" />
-        <div>
-          <h1 className="text-3xl font-bold">Documents Management</h1>
-          <p className="text-muted-foreground">
-            Upload and manage knowledge sources for your RAG pipelines
-          </p>
-        </div>
-      </div>
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          eyebrow="Get Started · Step 2"
+          icon={Files}
+          title="Upload Documents"
+          description="Drop a PDF, DOCX or TXT below — the Ingestion agent parses it, masks PII, chunks it, and embeds it into your pipeline automatically."
+        />
 
-      {/* Client Component with Suspense boundary */}
-      <Suspense fallback={<DocumentsLoadingSkeleton />}>
-        <DocumentsPageClient />
-      </Suspense>
-    </div>
+        {/* Client Component with Suspense boundary */}
+        <Suspense fallback={<DocumentsLoadingSkeleton />}>
+          <DocumentsPageClient />
+        </Suspense>
+      </div>
     </AppShell>
   );
 }

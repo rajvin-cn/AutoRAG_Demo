@@ -30,7 +30,9 @@ export function DeployActionButtons({ pipeline, current, onActionComplete }: Dep
   const [confirmTarget, setConfirmTarget] = useState<ConfirmTarget>(null);
 
   const latestRun = pipeline.latest_run;
-  const band = latestRun ? scoreBand(latestRun.unified_score) : null;
+  // unified_score is null when the run failed before Evaluator ever ran --
+  // treat the same as "no run" rather than coercing to a fake "retry" band.
+  const band = latestRun && latestRun.unified_score !== null ? scoreBand(latestRun.unified_score) : null;
   const canDeploy =
     (!current || ["promoted", "rolled_back", "failed"].includes(current.status)) &&
     band !== null &&

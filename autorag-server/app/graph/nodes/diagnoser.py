@@ -19,10 +19,21 @@ from __future__ import annotations
 import json
 import logging
 import time
+import uuid
 from datetime import UTC, datetime
 
 from app.core.state import GraphState
 from app.services.llm_service import LLMService
+
+
+def _safe_uuid(value: str | None) -> uuid.UUID | None:
+    """Parse a GraphState string ID into a UUID, or None if absent/invalid."""
+    if not value:
+        return None
+    try:
+        return uuid.UUID(value)
+    except ValueError:
+        return None
 
 logger = logging.getLogger(__name__)
 
@@ -102,6 +113,8 @@ async def diagnoser_node(state: GraphState) -> GraphState:
             x_trace_id=x_trace_id,
             max_tokens=512,
             agent_name="diagnoser",
+            organization_id=_safe_uuid(state.get("organization_id")),
+            run_id=_safe_uuid(state.get("run_id")),
         )
 
         llm_trace_fields = {
@@ -111,7 +124,7 @@ async def diagnoser_node(state: GraphState) -> GraphState:
             "completion_tokens": llm_response.completion_tokens,
         }
 
-        result = _parse_llm_response(llm_response.text, x_trace_id)
+        result = _parse_llm_response(llm_response.content, x_trace_id)
 
     latency_ms = int(time.monotonic() * 1000) - start_ms
 
@@ -226,7 +239,11 @@ def _rule_based_classify(state: GraphState) -> dict | None:
     # F-06: Quality Drift — sustained multi-run decline flagged by Observer (G-6 / Plan v4).
     # Only fires when Observer has confirmed the 5-run window pattern; avoids false positives
     # from single-run noise which is already covered by the acute score_drop rollback path.
-    observation_flags = state.get("observation_flags") or {}
+    # observation_flags is a declared GraphState field (Architecture Review
+    # approved 12-Jul-2026, graph-state-governance.md Rule 8 -- see state.py) --
+    # still read defensively since it's optional (total=False).
+    raw_observation_flags = state.get("observation_flags")
+    observation_flags: dict = raw_observation_flags if isinstance(raw_observation_flags, dict) else {}
     if observation_flags.get("quality_drift"):
         return {
             "failure_type": "F-06",

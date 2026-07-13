@@ -137,6 +137,36 @@ export default function DocumentsTable({
     );
   };
 
+  /**
+   * Real per-document PII evidence (migration 0012, P0.7 follow-up,
+   * 13-Jul-2026) — page_count is null until ingestion_node has processed
+   * this document at least once; distinct from "0 redactions found" (a
+   * real, valid measurement). Never shows original/truncated PII values.
+   */
+  const getPiiBadge = (doc: Document) => {
+    if (doc.page_count === null) {
+      return <span className="text-xs text-muted-foreground">Not yet ingested</span>;
+    }
+    if (doc.pii_redaction_count === 0) {
+      return (
+        <Badge variant="outline" className="text-xs text-muted-foreground">
+          None found
+        </Badge>
+      );
+    }
+    return (
+      <Badge
+        variant="outline"
+        className="border-violet-200 bg-violet-50 text-xs text-violet-700"
+        title={Object.entries(doc.pii_counts_by_type)
+          .map(([type, count]) => `${type}: ${count}`)
+          .join(", ")}
+      >
+        Redacted · {doc.pii_redaction_count}
+      </Badge>
+    );
+  };
+
   const formatFileSize = (bytes: number) => {
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -151,7 +181,7 @@ export default function DocumentsTable({
     });
   };
 
-  const getFileTypeIcon = (mimeType: string) => {
+  const getFileTypeIcon = (_mimeType: string) => {
     // All files use FileText icon for consistency
     return <FileText className="h-4 w-4 text-muted-foreground" />;
   };
@@ -255,6 +285,7 @@ export default function DocumentsTable({
               <TableHead>
                 <SortableHeader label="Status" sortKey="status" />
               </TableHead>
+              <TableHead>PII</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -286,6 +317,7 @@ export default function DocumentsTable({
                 <TableCell>{formatFileSize(doc.file_size)}</TableCell>
                 <TableCell>{formatDate(doc.uploaded_at)}</TableCell>
                 <TableCell>{getStatusBadge(doc.status)}</TableCell>
+                <TableCell>{getPiiBadge(doc)}</TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>

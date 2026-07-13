@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import uuid
-from datetime import UTC, datetime
 
 import structlog
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Query, UploadFile
@@ -15,6 +14,7 @@ from app.auth.schemas import AuthenticatedUser
 from app.core.database import get_db
 from app.core.dependencies import get_organization_id, get_trace_id
 from app.core.state import GraphState, initial_state
+from app.services.document_service import DocumentService
 
 logger = structlog.get_logger(__name__)
 
@@ -66,10 +66,15 @@ async def ingest_documents(
 
     run_id = str(uuid.uuid4())
 
-    # Upload files to Supabase Storage before dispatching LangGraph
+    # Upload files to Supabase Storage, then persist a Document row per file
+    # (previously nothing was persisted -- GET /documents had nothing to list;
+    # see testing/results/full_api_contract_audit_11jul2026.md Severity 1 #1).
+    doc_svc = DocumentService(db)
+    document_ids: list[str] = []
     try:
-        from app.core.config import settings
         from supabase import create_client
+
+        from app.core.config import settings
 
         supabase = create_client(settings.supabase_url, settings.supabase_service_role_key)
         for upload in files:
@@ -79,13 +84,27 @@ async def ingest_documents(
                 supabase.storage.from_("documents").upload,
                 storage_path,
                 content,
-                {"upsert": "true"},
+                {
+                    "upsert": "true",
+                    "content-type": upload.content_type or "application/octet-stream",
+                },
             )
+            document = await doc_svc.create(
+                organization_id=organization_id,
+                pipeline_id=pipeline_id,
+                file_name=upload.filename or "unnamed",
+                storage_path=storage_path,
+                mime_type=upload.content_type or "application/octet-stream",
+                file_size=len(content),
+                uploaded_by=current_user.user_id,
+            )
+            document_ids.append(document["id"])
             logger.info(
                 "ingest.file_uploaded",
                 extra={
                     "filename": upload.filename,
                     "pipeline_id": pipeline_id,
+                    "document_id": document["id"],
                     "x_trace_id": trace_id,
                 },
             )
@@ -112,9 +131,16 @@ async def ingest_documents(
     return {
         "status": "ok",
         "data": {
+            # document_id is the first uploaded file's row (frontend uploads one at a time
+            # today; document_ids carries the full set for future multi-file support).
+            "document_id": document_ids[0] if document_ids else None,
+            "document_ids": document_ids,
+            "chunk_count": 0,  # populated once the LangGraph background job completes
+            "pii_detected": [],  # populated once the LangGraph background job completes
             "job_id": run_id,
             "pipeline_id": pipeline_id,
             "files_queued": [f.filename for f in files],
+            "status": "queued",
             "message": "Documents uploaded; ingestion pipeline dispatched.",
         },
         "error": None,

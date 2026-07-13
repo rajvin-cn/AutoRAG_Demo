@@ -61,7 +61,7 @@ End-to-end 9-agent mock run (local environment, no real LLM calls, seed=42) on V
 | Deployer | BLOCKED — awaiting HITL approval from Mahesh/Bhavesh |
 | Total pipeline latency | 2,730ms |
 
-Results saved to `testing/results/mock_pipeline_run_attention_paper.md` and `testing/results/pipeline-report.html` + `pipeline-report.pdf`.  
+Results saved to `testing/results/SESSION_HISTORY.md`'s 10-Jul-2026 entry and `testing/results/pipeline-report.html` + `pipeline-report.pdf`.  
 `testing/` is `.gitignore`d (line 228) — test corpus and results are local only.
 
 ---
@@ -197,7 +197,7 @@ PR #39 merged to `development` by Mahesheuron. Full `/audit` page: correct route
 
 **Key finding:** team-9 STARTER_KIT had entirely wrong task IDs -- the bulk-mark session on 30-Jun had copy-pasted wrong IDs from an adjacent team card. Also found and removed stale OpenAI/Custom PII Detection & Masking Functions references from 5 formal project_docs that had not been updated since the v2.4-to-v3.0 migration in May.
 
-**Rollback:** see `project-guides/ROLLBACK_STRATEGY.md` Per-Task Quick Reference, 03-Jul-2026 rows.
+**Rollback:** see `project_docs/ROLLBACK_STRATEGY.md` Per-Task Quick Reference, 03-Jul-2026 rows.
 
 ---
 
@@ -241,7 +241,7 @@ Full session backfill (18 commits, `30cbcb3`..`69f2a9d`). Three threads of work:
 
 **Corrected totals after this session:** Phase D 28/29 (97%), Phase E 12/17 (71%), Phase F 10/21 (48%), overall 75/92 (82%) — down from the previously-claimed 89%.
 
-**Rollback:** see `project-guides/ROLLBACK_STRATEGY.md` Per-Task Quick Reference, 30-Jun-2026 rows.
+**Rollback:** see `project_docs/ROLLBACK_STRATEGY.md` Per-Task Quick Reference, 30-Jun-2026 rows.
 
 ---
 
@@ -296,7 +296,7 @@ Full session backfill (45 commits). Major threads: PR #29 (D-5/D-6 ingestion + P
 | `145c1ce` | fix(client): correct Next.js version ^15.3.4 and tsconfig jsx preserve |
 | `1231ff4` | Merge pull request #28 — feature/E-9-auth-ui |
 
-**Rollback:** see `project-guides/ROLLBACK_STRATEGY.md` Per-Task Quick Reference, 29-Jun-2026 rows.
+**Rollback:** see `project_docs/ROLLBACK_STRATEGY.md` Per-Task Quick Reference, 29-Jun-2026 rows.
 
 ---
 
@@ -334,7 +334,7 @@ Full session backfill (45 commits). Major threads: PR #29 (D-5/D-6 ingestion + P
 | `project-guides/ONBOARDING.md` | 24 engineers -> 28 engineers |
 | `project-guides/PROJECT_TREE.md` | 24 contributors -> 28 contributors |
 | `project-guides/README.md` | 24-engineer -> 28-engineer |
-| `project-guides/ROLLBACK_STRATEGY.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree |
+| `project_docs/ROLLBACK_STRATEGY.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree |
 
 ---
 
@@ -355,7 +355,7 @@ These commits were authored on feature branches between 25-Jun and 28-Jun, then 
 
 ## [26-Jun-2026] — HTML tracker sync (commit bf5a508)
 
-### Updates Applied to `project-guides/autorag-task-tracker.html`
+### Updates Applied to `project_docs/autorag-task-tracker.html`
 
 | Section | Change |
 |---------|--------|
@@ -543,4 +543,4 @@ Three parallel agents read 281 files across all project directories: `autorag-se
 
 ## Rollback Reference
 
-See [ROLLBACK_STRATEGY.md](../../project-guides/ROLLBACK_STRATEGY.md) for per-task rollback commands.
+See [ROLLBACK_STRATEGY.md](../../project_docs/ROLLBACK_STRATEGY.md) for per-task rollback commands.

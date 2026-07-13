@@ -4,7 +4,7 @@ import { ObserverDashboardClient } from "@/components/observer/ObserverDashboard
 /**
  * /observe — Observer Dashboard (F-21).
  * Server component: wraps AppShell + defers the monitoring UI to the client.
- * Chapter 27 of the Frontend Engineering Handbook.
+ * Observer Dashboard (F-21).
  */
 export default function ObservePage() {
   return (

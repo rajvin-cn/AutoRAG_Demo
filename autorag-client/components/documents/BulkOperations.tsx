@@ -18,7 +18,6 @@ import {
   Archive,
   RefreshCw,
   Download,
-  Tag,
   X,
   AlertTriangle,
   Loader2,

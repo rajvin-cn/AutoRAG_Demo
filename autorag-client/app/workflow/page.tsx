@@ -1,10 +1,16 @@
 import { AppShell } from "@/components/layout/AppShell";
-import { WorkflowView } from "@/components/workflow/WorkflowView";
+import { AdvancedFeaturePlaceholder } from "@/components/ui/advanced-feature-placeholder";
 
+// WorkflowView (components/workflow/) preserved untouched for future real
+// wiring — see testing/results/DEFERRED_BACKEND_WIRING.md. Real graph
+// execution state already lives in Pipeline Progress.
 export default function WorkflowPage() {
   return (
     <AppShell title="Workflow">
-      <WorkflowView />
+      <AdvancedFeaturePlaceholder
+        feature="Workflow"
+        relatedScreens={[{ label: "Pipeline Progress", href: "/dashboard" }]}
+      />
     </AppShell>
   );
 }

@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 import pathlib
 import time
+import uuid
 from datetime import UTC, datetime
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -29,6 +30,16 @@ _jinja_env = Environment(
 )
 
 _llm = LLMService()
+
+
+def _safe_uuid(value: str | None) -> uuid.UUID | None:
+    """Parse a GraphState string ID into a UUID, or None if absent/invalid."""
+    if not value:
+        return None
+    try:
+        return uuid.UUID(value)
+    except ValueError:
+        return None
 
 
 def _derive_rewrite_mode(failure_type: str) -> str:
@@ -73,7 +84,14 @@ async def query_rewriter_node(state: GraphState) -> GraphState:
     status = "success"
 
     try:
-        response = await _llm.call(prompt=prompt, x_trace_id=x_trace_id, max_tokens=256)
+        response = await _llm.call(
+            prompt=prompt,
+            x_trace_id=x_trace_id,
+            max_tokens=256,
+            agent_name="query_rewriter",
+            organization_id=_safe_uuid(state.get("organization_id")),
+            run_id=_safe_uuid(state.get("run_id")),
+        )
         rewritten = response.content.strip() or raw_query
         provider = response.provider
         prompt_tokens = response.prompt_tokens

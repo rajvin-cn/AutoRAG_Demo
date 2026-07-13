@@ -63,12 +63,12 @@ export function VersionTable({ versions, currentId, compareIds, onToggleCompare,
                     checked={checked}
                     disabled={disabled}
                     onChange={() => onToggleCompare(version.id)}
-                    aria-label={`Select version ${version.version} to compare`}
+                    aria-label={`Select version ${version.current_version} to compare`}
                     className="h-4 w-4 accent-accent disabled:opacity-40"
                   />
                 </td>
                 <th scope="row" className="px-4 py-3 text-left font-mono font-medium text-gray-800">
-                  v{version.version}
+                  v{version.current_version}
                   {isCurrent && <span className="ml-2 text-[10px] uppercase text-accent">current</span>}
                 </th>
                 <td className="px-4 py-3 capitalize text-gray-600">{version.status}</td>

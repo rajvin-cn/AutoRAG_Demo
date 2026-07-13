@@ -1,9 +1,8 @@
 /**
  * Hook — fetch + poll the pipeline list, enriched with each pipeline's latest run.
  *
- * Why enrichment: the frozen GET /pipelines payload carries no score and no name,
- * so we fan out to GET /pipelines/{id} for `latest_run` and resolve display names
- * from GET /projects (interim approach — Dev Notes "Open Question", Team 10).
+ * Why enrichment: GET /pipelines returns the pipeline row (incl. `name`) but not
+ * `latest_run` — that requires fanning out to GET /pipelines/{id} per row.
  *
  * Polling (AC #6): 5s while any run is `running`, otherwise 30s. Native fetch via
  * apiClient + setInterval — no SWR/React Query dependency (CLAUDE.md §6).
@@ -14,7 +13,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { apiClient } from "@/services/api-client";
-import type { PipelineWithRun, Project } from "@/types";
+import type { PipelineWithRun } from "@/types";
 
 const FAST_POLL_MS = 5_000;
 const SLOW_POLL_MS = 30_000;
@@ -45,18 +44,13 @@ export function usePipelines(options: UsePipelinesOptions = {}): UsePipelinesRes
 
   const load = useCallback(async () => {
     try {
-      const [list, projects] = await Promise.all([
-        apiClient.listPipelines(projectId),
-        apiClient.listProjects().catch((): Project[] => []),
-      ]);
-      const projectNames = new Map(projects.map((p) => [p.id, p.name]));
+      const list = await apiClient.listPipelines(projectId);
 
       const enriched = await Promise.all(
         list.map(async (pipeline): Promise<PipelineWithRun> => {
           const detail = await apiClient.getPipeline(pipeline.id).catch(() => null);
           return {
             ...pipeline,
-            name: pipeline.name ?? projectNames.get(pipeline.project_id),
             latest_run: detail?.latest_run ?? null,
           };
         }),

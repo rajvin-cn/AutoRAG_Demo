@@ -207,4 +207,4 @@ Response to Client
 | **Infrastructure as code** | [../infra/README.md](../infra/README.md) | Terraform modules, AWS provisioning |
 | **Observability setup** | [../observability/README.md](../observability/README.md) | Prometheus, Grafana, alerts, monitoring |
 | **System overview** | [../README.md](../README.md) | Quick start, team roster, technology stack |
-| **Complete infrastructure guide** | [../project-guides/ROLLBACK_STRATEGY.md](../project-guides/ROLLBACK_STRATEGY.md) | Deployment, rollback, CI/CD, troubleshooting |
+| **Complete infrastructure guide** | [../project_docs/ROLLBACK_STRATEGY.md](../project_docs/ROLLBACK_STRATEGY.md) | Deployment, rollback, CI/CD, troubleshooting |

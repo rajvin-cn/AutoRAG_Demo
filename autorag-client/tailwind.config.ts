@@ -45,6 +45,19 @@ const config: Config = {
           cyan:    "#06B6D4",
         },
 
+        /* ── 9-agent colors (frontend_design.md SOT §2) ── */
+        agent: {
+          ingestion: "#06B6D4",
+          rewriter:  "#7C3AED",
+          builder:   "#06B6D4",
+          compressor:"#3B82F6",
+          evaluator: "#F59E0B",
+          observer:  "#38BDF8",
+          diagnoser: "#EF4444",
+          improver:  "#7C3AED",
+          deployer:  "#10B981",
+        },
+
         /* ── Workspace surface tokens (dark — matches Enterprise AI Command Center) ── */
         accent: {
           DEFAULT: "#7C3AED",   // primary purple
@@ -63,13 +76,19 @@ const config: Config = {
           accent:  "#1E3A8A",
         },
 
-        /* ── shadcn/ui neutral aliases (dark workspace) ── */
-        background:        "#080C18",
-        foreground:        "#F1F5F9",
-        muted:             "#0F1629",
-        "muted-foreground":"#94A3B8",
-        "card-foreground": "#F1F5F9",
-        border:            "#1E293B",
+        /* ── shadcn/ui neutral aliases (light workspace — ADR-008, frontend_design.md §2) ──
+           `card` was previously only defined nested under `bg.card` (generating the
+           Tailwind class `bg-bg-card`, not `bg-card`), so every shadcn <Card> in the
+           app rendered with no background fill at all while its near-white
+           `card-foreground` text still applied — invisible text on light pages,
+           masked only because the whole app used to be dark (12-Jul-2026 fix). */
+        background:        "#F6F8FC",
+        foreground:        "#172033",
+        muted:             "#F1F5F9",
+        "muted-foreground":"#667085",
+        card:              "#FFFFFF",
+        "card-foreground": "#172033",
+        border:            "#E6EAF0",
       },
 
       fontFamily: {
@@ -77,6 +96,9 @@ const config: Config = {
         head: ["var(--font-space-grotesk)", "sans-serif"], // H3+ only
         sans: ["var(--font-inter)",         "system-ui", "sans-serif"],  // all UI/body
         mono: ["var(--font-jetbrains-mono)","monospace"],  // all numbers/data
+        /* SOT aliases */
+        heading: ["var(--font-space-grotesk)", "sans-serif"],
+        body:    ["var(--font-inter)", "system-ui", "sans-serif"],
       },
 
       fontSize: {

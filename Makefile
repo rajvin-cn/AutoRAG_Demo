@@ -110,6 +110,8 @@ security:
 sync-check:
 	@echo "==> Stack drift check (banned v2.4 terms)"
 	@bash scripts/check-stack-sync.sh
+	@echo "==> API contract drift check (frontend types vs live backend OpenAPI schema)"
+	@bash scripts/check-api-contract.sh
 
 # ── Starter Kit OCR Corruption Check ────────────────────────────────────────
 # Detects the known f→e OCR corruption pattern from original PDF extraction.

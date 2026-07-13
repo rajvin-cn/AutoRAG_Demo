@@ -2,18 +2,12 @@
 
 import { ShieldCheck, ShieldAlert } from "lucide-react";
 
+import { FAILURE_CODE_INFO, isFailureCode } from "@/types";
+
 interface HallucinationScoreProps {
   passed: boolean;
   failureTaxonomy: string[];
 }
-
-const FAILURE_LABELS: Record<string, string> = {
-  "F-01": "Retrieval Failure",
-  "F-02": "Hallucination",
-  "F-03": "Latency Regression",
-  "F-04": "Cost Explosion",
-  "F-05": "Prompt Injection",
-};
 
 export function HallucinationScore({ passed, failureTaxonomy }: HallucinationScoreProps) {
   const Icon = passed ? ShieldCheck : ShieldAlert;
@@ -22,25 +16,25 @@ export function HallucinationScore({ passed, failureTaxonomy }: HallucinationSco
     <div
       className={`rounded-lg border p-4 ${
         passed
-          ? "border-emerald-800 bg-emerald-950/30"
-          : "border-red-800 bg-red-950/30"
+          ? "border-emerald-200 bg-emerald-50"
+          : "border-rose-200 bg-rose-50"
       }`}
     >
       <div className="flex items-center gap-3">
         <Icon
-          className={`h-8 w-8 shrink-0 ${passed ? "text-emerald-400" : "text-red-400"}`}
+          className={`h-8 w-8 shrink-0 ${passed ? "text-emerald-600" : "text-rose-600"}`}
           aria-hidden="true"
         />
         <div>
           <p
             className={`text-sm font-semibold ${
-              passed ? "text-emerald-300" : "text-red-300"
+              passed ? "text-emerald-800" : "text-rose-800"
             }`}
           >
             Adversarial Benchmark
           </p>
           <p
-            className={`text-xs ${passed ? "text-emerald-400/70" : "text-red-400/70"}`}
+            className={`text-xs ${passed ? "text-emerald-700/80" : "text-rose-700/80"}`}
           >
             {passed
               ? "Passed — no hallucinations detected"
@@ -50,8 +44,8 @@ export function HallucinationScore({ passed, failureTaxonomy }: HallucinationSco
         <span
           className={`ml-auto shrink-0 rounded-full px-3 py-1 text-xs font-bold ${
             passed
-              ? "bg-emerald-900/60 text-emerald-300"
-              : "bg-red-900/60 text-red-300"
+              ? "bg-emerald-100 text-emerald-800"
+              : "bg-rose-100 text-rose-800"
           }`}
         >
           {passed ? "PASS" : "FAIL"}
@@ -63,9 +57,9 @@ export function HallucinationScore({ passed, failureTaxonomy }: HallucinationSco
           {failureTaxonomy.map((code) => (
             <span
               key={code}
-              className="rounded-full border border-red-800/60 bg-red-950/50 px-2.5 py-0.5 text-[11px] text-red-400"
+              className="rounded-full border border-rose-200 bg-rose-100 px-2.5 py-0.5 text-[11px] text-rose-700"
             >
-              {code}: {FAILURE_LABELS[code] ?? code}
+              {code}: {isFailureCode(code) ? FAILURE_CODE_INFO[code].label : code}
             </span>
           ))}
         </div>

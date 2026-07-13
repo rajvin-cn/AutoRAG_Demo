@@ -4,8 +4,8 @@ import { useState } from "react";
 import { FileCode, Clock, CheckCircle2, Copy, Play, History, Tag } from "lucide-react";
 
 const CARD: React.CSSProperties = {
-  background: "linear-gradient(135deg, #0D1628 0%, #0A1020 100%)",
-  border: "1px solid rgba(99,120,255,0.12)",
+  background: "#FFFFFF",
+  border: "1px solid #D8DEE8",
   borderRadius: 12,
   padding: 20,
 };
@@ -186,9 +186,9 @@ export function PromptStudioPageClient() {
       {/* Header */}
       <header>
         <h1 style={{ fontSize: 24, fontWeight: 700, color: "#F1F5F9", marginBottom: 4 }}>Prompt Studio</h1>
-        <p style={{ fontSize: 13, color: "#8899C4" }}>
+        <p style={{ fontSize: 13, color: "#667085" }}>
           Jinja2 prompt templates with version history — all prompts include the mandatory
-          {" "}<code style={{ color: "#F59E0B", fontSize: 11 }}>"Do not invent facts if the context is empty"</code> constraint
+          {" "}<code style={{ color: "#F59E0B", fontSize: 11 }}>&quot;Do not invent facts if the context is empty&quot;</code> constraint
         </p>
       </header>
 
@@ -204,8 +204,8 @@ export function PromptStudioPageClient() {
                 onClick={() => { setSelectedId(p.id); setShowVersions(false); }}
                 style={{
                   display: "flex", alignItems: "center", gap: 10,
-                  padding: "10px 12px", borderRadius: 8, border: `1px solid ${active ? p.color + "50" : "rgba(99,120,255,0.10)"}`,
-                  background: active ? `${p.color}12` : "linear-gradient(135deg, #0D1628 0%, #0A1020 100%)",
+                  padding: "10px 12px", borderRadius: 8, border: `1px solid ${active ? p.color + "50" : "#E4E7EC"}`,
+                  background: active ? `${p.color}12` : "#FFFFFF",
                   cursor: "pointer", textAlign: "left",
                 }}
               >
@@ -217,8 +217,8 @@ export function PromptStudioPageClient() {
                   <FileCode style={{ width: 13, height: 13, color: p.color }} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 12, fontWeight: 600, color: active ? "#E7ECFA" : "#8899C4" }}>{p.agent}</div>
-                  <div style={{ fontSize: 10, color: "#4A6080" }}>{p.version} · {p.lastUpdated}</div>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: active ? "#E7ECFA" : "#667085" }}>{p.agent}</div>
+                  <div style={{ fontSize: 10, color: "#667085" }}>{p.version} · {p.lastUpdated}</div>
                 </div>
                 {active && <CheckCircle2 style={{ width: 12, height: 12, color: p.color, flexShrink: 0 }} />}
               </button>
@@ -244,7 +244,7 @@ export function PromptStudioPageClient() {
                 <span style={{ fontSize: 11, color: selected.color, background: `${selected.color}15`, padding: "1px 7px", borderRadius: 999, border: `1px solid ${selected.color}30` }}>
                   {selected.version}
                 </span>
-                <span style={{ fontSize: 11, color: "#4A6080", display: "flex", alignItems: "center", gap: 3 }}>
+                <span style={{ fontSize: 11, color: "#667085", display: "flex", alignItems: "center", gap: 3 }}>
                   <Clock style={{ width: 10, height: 10 }} />{selected.lastUpdated}
                 </span>
               </div>
@@ -254,8 +254,8 @@ export function PromptStudioPageClient() {
                 onClick={() => setShowVersions(v => !v)}
                 style={{
                   display: "flex", alignItems: "center", gap: 6, padding: "6px 12px",
-                  borderRadius: 7, border: "1px solid rgba(99,120,255,0.20)",
-                  background: "rgba(99,120,255,0.06)", color: "#8899C4", cursor: "pointer", fontSize: 12,
+                  borderRadius: 7, border: "1px solid #D0D5DD",
+                  background: "rgba(99,120,255,0.06)", color: "#667085", cursor: "pointer", fontSize: 12,
                 }}
               >
                 <History style={{ width: 13, height: 13 }} />History
@@ -277,7 +277,7 @@ export function PromptStudioPageClient() {
           {/* Version history panel */}
           {showVersions && (
             <div style={CARD}>
-              <h3 style={{ fontSize: 12, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>
+              <h3 style={{ fontSize: 12, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>
                 Version History
               </h3>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -288,9 +288,9 @@ export function PromptStudioPageClient() {
                     background: v.v === selected.version ? `${selected.color}10` : "transparent",
                   }}>
                     <Tag style={{ width: 12, height: 12, color: selected.color, flexShrink: 0 }} />
-                    <span style={{ fontSize: 12, fontWeight: 600, color: v.v === selected.version ? selected.color : "#8899C4", width: 64 }}>{v.v}</span>
-                    <span style={{ fontSize: 11, color: "#4A6080", width: 90 }}>{v.date}</span>
-                    <span style={{ fontSize: 11, color: "#C0CEEA", flex: 1 }}>{v.note}</span>
+                    <span style={{ fontSize: 12, fontWeight: 600, color: v.v === selected.version ? selected.color : "#667085", width: 64 }}>{v.v}</span>
+                    <span style={{ fontSize: 11, color: "#667085", width: 90 }}>{v.date}</span>
+                    <span style={{ fontSize: 11, color: "#101828", flex: 1 }}>{v.note}</span>
                     {v.v === selected.version && (
                       <span style={{ fontSize: 10, color: selected.color, background: `${selected.color}15`, padding: "1px 6px", borderRadius: 4 }}>active</span>
                     )}
@@ -303,7 +303,7 @@ export function PromptStudioPageClient() {
           {/* Template viewer */}
           <div style={CARD}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-              <h3 style={{ fontSize: 12, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+              <h3 style={{ fontSize: 12, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em" }}>
                 Template · Jinja2
               </h3>
               <div style={{ display: "flex", gap: 6 }}>
@@ -317,9 +317,9 @@ export function PromptStudioPageClient() {
               </div>
             </div>
             <pre style={{
-              fontSize: 12, lineHeight: 1.7, color: "#C0CEEA",
+              fontSize: 12, lineHeight: 1.7, color: "#101828",
               fontFamily: "monospace", margin: 0, whiteSpace: "pre-wrap",
-              background: "rgba(0,0,0,0.3)", borderRadius: 8, padding: 16,
+              background: "#F3F6FA", borderRadius: 8, padding: 16,
               border: "1px solid rgba(99,120,255,0.08)",
             }}>
               {selected.template.replace(/{{ (\w+) }}/g, (_, v) => `\x1b[33m{{ ${v} }}\x1b[0m`)}
@@ -330,25 +330,25 @@ export function PromptStudioPageClient() {
           <div style={CARD}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
               <Play style={{ width: 13, height: 13, color: "#10B981" }} />
-              <h3 style={{ fontSize: 12, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+              <h3 style={{ fontSize: 12, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em" }}>
                 Test Panel
               </h3>
-              <span style={{ fontSize: 11, color: "#4A6080", marginLeft: "auto" }}>
+              <span style={{ fontSize: 11, color: "#667085", marginLeft: "auto" }}>
                 Connect to FastAPI to run live prompt tests
               </span>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               {selected.variables.slice(0, 2).map(v => (
                 <div key={v}>
-                  <label style={{ display: "block", fontSize: 11, color: "#8899C4", marginBottom: 6, fontFamily: "monospace" }}>
+                  <label style={{ display: "block", fontSize: 11, color: "#667085", marginBottom: 6, fontFamily: "monospace" }}>
                     {`{{ ${v} }}`}
                   </label>
                   <textarea
                     placeholder={`Sample value for ${v}...`}
                     style={{
                       width: "100%", height: 72, padding: "8px 10px",
-                      background: "rgba(0,0,0,0.3)", border: "1px solid rgba(99,120,255,0.15)",
-                      borderRadius: 6, color: "#C0CEEA", fontSize: 12, fontFamily: "monospace",
+                      background: "#F3F6FA", border: "1px solid rgba(99,120,255,0.15)",
+                      borderRadius: 6, color: "#101828", fontSize: 12, fontFamily: "monospace",
                       resize: "vertical",
                     }}
                   />

@@ -1,17 +1,17 @@
 'use client';
 
 /**
- * RetrievalPipeline — Visual workflow of 8-stage retrieval
- * Chapter 22.9: Retrieval Pipeline Visualization
- * Shows: Query → Rewrite → Embedding → Dense → BM25 → Hybrid → Reranker → Compression → Final
+ * RetrievalPipeline — Visual workflow of the real retrieval pipeline
+ * POST /api/v1/retrieve runs: PII mask -> embed -> hybrid search (dense +
+ * BM25 + RRF fusion) -> rerank. Stops there — no answer generation, no
+ * context compression (that only happens on the production /query path).
  */
 
-import { CheckCircle2, Clock, AlertCircle, Loader2, ChevronRight } from 'lucide-react';
+import { CheckCircle2, Clock, AlertCircle, ChevronRight, MinusCircle } from 'lucide-react';
 import type { RetrievalStage } from '@/types';
 
 interface RetrievalPipelineProps {
   stages?: RetrievalStage[];
-  isLoading?: boolean;
 }
 
 const STAGE_LABELS: Record<string, string> = {
@@ -19,13 +19,11 @@ const STAGE_LABELS: Record<string, string> = {
   embedding: 'Embedding',
   dense_search: 'Dense Search',
   bm25: 'BM25 Search',
-  hybrid_merge: 'Hybrid Merge',
+  hybrid_merge: 'Hybrid Merge (RRF)',
   reranker: 'Reranker',
-  compression: 'Context Compression',
-  final_context: 'Final Context',
 };
 
-export function RetrievalPipeline({ stages, isLoading = false }: RetrievalPipelineProps) {
+export function RetrievalPipeline({ stages }: RetrievalPipelineProps) {
   if (!stages || stages.length === 0) {
     return (
       <div className="bg-white border border-gray-200 rounded-2xl p-8 text-center">
@@ -49,7 +47,7 @@ export function RetrievalPipeline({ stages, isLoading = false }: RetrievalPipeli
       <div className="space-y-3">
         {stages.map((stage, index) => (
           <div key={stage.stage_name}>
-            <StageCard stage={stage} isLoading={isLoading} />
+            <StageCard stage={stage} />
             {index < stages.length - 1 && (
               <div className="flex justify-center py-2">
                 <ChevronRight className="w-5 h-5 text-[#64748B] rotate-90" />
@@ -62,19 +60,15 @@ export function RetrievalPipeline({ stages, isLoading = false }: RetrievalPipeli
   );
 }
 
-function StageCard({ stage, isLoading }: { stage: RetrievalStage; isLoading: boolean }) {
+function StageCard({ stage }: { stage: RetrievalStage }) {
   const getStatusIcon = () => {
-    if (isLoading && stage.status === 'running') {
-      return <Loader2 className="w-5 h-5 text-[#7C3AED] animate-spin" />;
-    }
-
     switch (stage.status) {
       case 'completed':
         return <CheckCircle2 className="w-5 h-5 text-[#10B981]" />;
       case 'failed':
         return <AlertCircle className="w-5 h-5 text-[#EF4444]" />;
-      case 'running':
-        return <Loader2 className="w-5 h-5 text-[#7C3AED] animate-spin" />;
+      case 'skipped':
+        return <MinusCircle className="w-5 h-5 text-[#64748B]" />;
       default:
         return <Clock className="w-5 h-5 text-[#64748B]" />;
     }
@@ -86,8 +80,8 @@ function StageCard({ stage, isLoading }: { stage: RetrievalStage; isLoading: boo
         return 'border-[#10B981]';
       case 'failed':
         return 'border-[#EF4444]';
-      case 'running':
-        return 'border-purple-400';
+      case 'skipped':
+        return 'border-gray-200';
       default:
         return 'border-gray-200';
     }
@@ -110,23 +104,15 @@ function StageCard({ stage, isLoading }: { stage: RetrievalStage; isLoading: boo
             <h3 className="font-semibold text-gray-900">
               {STAGE_LABELS[stage.stage_name] || stage.stage_name}
             </h3>
-            {stage.output && (
-              <p className="text-xs text-[#94A3B8] mt-1 truncate">{stage.output}</p>
+            {stage.status === 'skipped' && (
+              <p className="text-xs text-[#94A3B8] mt-1">
+                Not run for this request (query rewrite is currently a pass-through here)
+              </p>
             )}
           </div>
         </div>
 
         <div className="flex items-center gap-4">
-          {/* Score Badge */}
-          {stage.score !== undefined && (
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs text-[#94A3B8]">Score:</span>
-              <span className={`font-mono font-semibold ${getScoreColor(stage.score)}`}>
-                {stage.score.toFixed(3)}
-              </span>
-            </div>
-          )}
-
           {/* Latency Badge */}
           <div className="flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-[#64748B]" />
@@ -138,10 +124,4 @@ function StageCard({ stage, isLoading }: { stage: RetrievalStage; isLoading: boo
       </div>
     </div>
   );
-}
-
-function getScoreColor(score: number): string {
-  if (score >= 0.85) return 'text-[#10B981]'; // green
-  if (score >= 0.70) return 'text-[#F59E0B]'; // amber
-  return 'text-[#EF4444]'; // red
 }

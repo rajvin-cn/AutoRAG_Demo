@@ -1,10 +1,15 @@
 import { AppShell } from "@/components/layout/AppShell";
-import { ChatPageClient } from "@/components/chat/ChatPageClient";
+import { AdvancedFeaturePlaceholder } from "@/components/ui/advanced-feature-placeholder";
 
+// ChatPageClient (components/chat/) preserved untouched for future real
+// wiring — see testing/results/DEFERRED_BACKEND_WIRING.md.
 export default function ChatPage() {
   return (
     <AppShell title="AI Chat Playground">
-      <ChatPageClient />
+      <AdvancedFeaturePlaceholder
+        feature="AI Chat Playground"
+        relatedScreens={[{ label: "Retrieval", href: "/retrieve" }]}
+      />
     </AppShell>
   );
 }

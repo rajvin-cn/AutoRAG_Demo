@@ -17,13 +17,13 @@ interface PredictedImprovementsProps {
  */
 export function PredictedImprovements({ score }: PredictedImprovementsProps) {
   const rows: { label: string; value: string }[] = [
-    { label: "Unified Score", value: score.unified_score.toFixed(2) },
-    { label: "Faithfulness", value: score.faithfulness.toFixed(2) },
-    { label: "Recall", value: score.recall.toFixed(2) },
-    { label: "Quality", value: score.quality.toFixed(2) },
+    { label: "Unified Score", value: score.unified_score !== null ? score.unified_score.toFixed(2) : "Not collected" },
+    { label: "Faithfulness", value: score.faithfulness !== null ? score.faithfulness.toFixed(2) : "Not collected" },
+    { label: "Recall", value: score.recall !== null ? score.recall.toFixed(2) : "Unavailable" },
+    { label: "Quality", value: score.quality !== null ? score.quality.toFixed(2) : "Unavailable" },
     { label: "Latency p95", value: `${score.latency_p95_ms} ms` },
-    { label: "Cost / query", value: `$${score.cost_per_query_usd.toFixed(4)}` },
-    { label: "Total tokens", value: score.total_tokens.toLocaleString() },
+    { label: "Cost / query", value: score.cost_per_query_usd === null ? "—" : `$${score.cost_per_query_usd.toFixed(4)}` },
+    { label: "Total tokens", value: score.total_tokens === null ? "—" : score.total_tokens.toLocaleString() },
   ];
 
   return (

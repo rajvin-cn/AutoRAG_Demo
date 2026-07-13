@@ -10,26 +10,23 @@ const R   = 155;   // orbit radius
 const NR  = 19;    // node circle radius
 const LR  = 200;   // label anchor radius (outside nodes)
 
-type Status = "running" | "success" | "waiting" | "idle";
-
 interface Agent {
-  label:   string;
-  color:   string;
-  status:  Status;
-  latency: string;
-  role:    string;
+  label: string;
+  color: string;
+  role:  string;
 }
 
+/* Architecture illustration only -- no live status/latency. See caption below. */
 const AGENTS: Agent[] = [
-  { label: "Ingestion",     color: "#2563EB", status: "success", latency: "124 ms", role: "Parse and PII mask"  },
-  { label: "Query Rewriter",color: "#6366F1", status: "running", latency: "48 ms",  role: "Clarify queries"     },
-  { label: "Builder",       color: "#06B6D4", status: "success", latency: "312 ms", role: "Embed and index"     },
-  { label: "Compressor",    color: "#10B981", status: "waiting", latency: "89 ms",  role: "Trim context"        },
-  { label: "Evaluator",     color: "#F59E0B", status: "running", latency: "201 ms", role: "Unified Score gate"  },
-  { label: "Observer",      color: "#38BDF8", status: "success", latency: "56 ms",  role: "Watch production"    },
-  { label: "Diagnoser",     color: "#EF4444", status: "idle",    latency: "—",  role: "Classify failures"   },
-  { label: "Improver",      color: "#8B5CF6", status: "idle",    latency: "—",  role: "Generate variants"   },
-  { label: "Deployer",      color: "#10B981", status: "waiting", latency: "—",  role: "Blue/Green ECS"      },
+  { label: "Ingestion",      color: "#2563EB", role: "Parse and PII mask"  },
+  { label: "Query Rewriter", color: "#6366F1", role: "Clarify queries"     },
+  { label: "Builder",        color: "#06B6D4", role: "Embed and index"     },
+  { label: "Compressor",     color: "#10B981", role: "Trim context"        },
+  { label: "Evaluator",      color: "#F59E0B", role: "Unified Score gate"  },
+  { label: "Observer",       color: "#38BDF8", role: "Watch production"    },
+  { label: "Diagnoser",      color: "#EF4444", role: "Classify failures"   },
+  { label: "Improver",       color: "#8B5CF6", role: "Generate variants"   },
+  { label: "Deployer",       color: "#10B981", role: "Blue/Green ECS"      },
 ];
 
 /* LangGraph DAG edges (from workflow.py) */
@@ -42,20 +39,6 @@ const RING_RIDERS = ["#2563EB", "#8B5CF6", "#06B6D4", "#F59E0B"];
 
 /* Full-circle path at orbit radius for animateMotion */
 const ORBIT_PATH = `M ${CX + R} ${CY} A ${R} ${R} 0 1 1 ${CX - R} ${CY} A ${R} ${R} 0 1 1 ${CX + R} ${CY}`;
-
-const STATUS_COLOR: Record<Status, string> = {
-  running: "#F59E0B",
-  success: "#10B981",
-  waiting: "#6366F1",
-  idle:    "#475569",
-};
-
-const STATUS_LABEL: Record<Status, string> = {
-  running: "Running",
-  success: "Done",
-  waiting: "Queued",
-  idle:    "Idle",
-};
 
 function angle(i: number) {
   return (i / AGENTS.length) * 2 * Math.PI - Math.PI / 2;
@@ -90,10 +73,8 @@ export function AgentLoop() {
     <div style={{ width: "100%", maxWidth: 460, position: "relative" }}>
       <svg
         viewBox={`0 0 ${VB} ${VB}`}
-        width="100%"
-        height="auto"
-        aria-label="AutoRAG 9-Agent Orchestration Loop"
-        style={{ display: "block" }}
+        aria-label="AutoRAG 9-Agent Orchestration Loop -- architecture illustration, not live runtime data"
+        style={{ display: "block", width: "100%", height: "auto" }}
       >
         <defs>
           <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
@@ -180,15 +161,15 @@ export function AgentLoop() {
         <circle cx={CX} cy={CY} r={34} fill="rgba(6,10,26,0.97)" stroke="rgba(99,102,241,0.55)" strokeWidth="1.2" />
         <circle cx={CX} cy={CY} r={26} fill="rgba(79,70,229,0.15)" />
 
-        {/* Center labels */}
-        <text x={CX} y={CY - 13} textAnchor="middle" fill="#818CF8" fontSize="7" fontWeight="800" fontFamily="Inter,sans-serif" letterSpacing="2.5">
+        {/* Center labels — architecture identity, never a live/fabricated metric */}
+        <text x={CX} y={CY - 15} textAnchor="middle" fill="#818CF8" fontSize="7" fontWeight="800" fontFamily="Inter,sans-serif" letterSpacing="2.5">
           AUTORAG
         </text>
-        <text x={CX} y={CY + 5} textAnchor="middle" fill="#FFFFFF" fontSize="16" fontWeight="700" fontFamily="Inter,sans-serif">
-          0.92
+        <text x={CX} y={CY + 1} textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="700" fontFamily="Inter,sans-serif" letterSpacing="0.5">
+          CLOSED LOOP
         </text>
         <text x={CX} y={CY + 15} textAnchor="middle" fill="#64748B" fontSize="5" fontFamily="Inter,sans-serif" letterSpacing="1">
-          UNIFIED SCORE
+          9 AGENTS
         </text>
 
         {/* ── Data packets travel along edges, rendered ABOVE center ── */}
@@ -242,21 +223,17 @@ export function AgentLoop() {
                 style={{ transition: "all 0.25s ease" }}
               />
 
-              {/* Status indicator dot */}
-              <circle
-                cx={node.x} cy={node.y}
-                r="5"
-                fill={STATUS_COLOR[ag.status]}
-                opacity="0.92"
-              />
-
-              {/* Running pulse animation */}
-              {ag.status === "running" && (
-                <circle cx={node.x} cy={node.y} r="5" fill={STATUS_COLOR[ag.status]} opacity="0">
-                  <animate attributeName="r"       values="5;14;5"    dur="1.8s" repeatCount="indefinite" />
-                  <animate attributeName="opacity" values="0.7;0;0.7" dur="1.8s" repeatCount="indefinite" />
-                </circle>
-              )}
+              {/* Step-order number — sequence, not runtime status */}
+              <text
+                x={node.x} y={node.y + 3.5}
+                textAnchor="middle"
+                fill={ag.color}
+                fontSize="10"
+                fontWeight="700"
+                fontFamily="Inter,sans-serif"
+              >
+                {i + 1}
+              </text>
 
               {/* Full agent name — fully visible, no opacity reduction */}
               <text
@@ -272,17 +249,17 @@ export function AgentLoop() {
                 {ag.label}
               </text>
 
-              {/* Status · latency — 14px below name in screen space (no radial inversion) */}
+              {/* Role — 14px below name in screen space (no radial inversion) */}
               <text
                 x={labelPt.x}
                 y={label2y}
                 textAnchor={a}
-                fill={isHov ? STATUS_COLOR[ag.status] : "#64748B"}
+                fill={isHov ? ag.color : "#64748B"}
                 fontSize="8.5"
                 fontFamily="Inter,sans-serif"
                 style={{ transition: "fill 0.25s ease" }}
               >
-                {STATUS_LABEL[ag.status]}{ag.latency !== "—" ? `  ·  ${ag.latency}` : ""}
+                {ag.role}
               </text>
             </g>
           );
@@ -292,7 +269,7 @@ export function AgentLoop() {
         {hov !== null && (() => {
           const ag  = AGENTS[hov];
           const { x, y } = xy(R, hov);
-          const tipW = 162, tipH = 88;
+          const tipW = 162, tipH = 62;
           const toRight = x > CX;
           const rawX = toRight ? x + NR + 12 : x - NR - tipW - 12;
           const rawY = y - tipH / 2;
@@ -309,20 +286,30 @@ export function AgentLoop() {
               <rect x={tx} y={ty} width={tipW} height={tipH} rx="9"
                 fill="rgba(4,8,22,0.95)" stroke={`${ag.color}45`} strokeWidth="1"
               />
-              <circle cx={tx + 14} cy={ty + 17} r="4" fill={STATUS_COLOR[ag.status]} />
-              <text x={tx + 26} y={ty + 21} fill={ag.color} fontSize="10" fontWeight="700" fontFamily="Inter,sans-serif">{ag.label}</text>
-              <text x={tx + 12} y={ty + 35} fill="#94A3B8" fontSize="7" fontFamily="Inter,sans-serif">{ag.role}</text>
-              <line x1={tx + 12} y1={ty + 44} x2={tx + tipW - 12} y2={ty + 44} stroke="rgba(255,255,255,0.05)" strokeWidth="0.75" />
-              <text x={tx + 12} y={ty + 58} fill="#64748B" fontSize="6.5" fontFamily="Inter,sans-serif">Latency</text>
-              <text x={tx + 12} y={ty + 72} fill="#E2E8F0" fontSize="11" fontWeight="600" fontFamily="Inter,sans-serif">{ag.latency}</text>
-              <text x={tx + 96} y={ty + 58} fill="#64748B" fontSize="6.5" fontFamily="Inter,sans-serif">Status</text>
-              <text x={tx + 96} y={ty + 72} fill={STATUS_COLOR[ag.status]} fontSize="11" fontWeight="600" fontFamily="Inter,sans-serif">
-                {STATUS_LABEL[ag.status]}
+              <text x={tx + 12} y={ty + 20} fill={ag.color} fontSize="10" fontWeight="700" fontFamily="Inter,sans-serif">
+                {hov + 1}. {ag.label}
               </text>
+              <text x={tx + 12} y={ty + 36} fill="#94A3B8" fontSize="7.5" fontFamily="Inter,sans-serif">{ag.role}</text>
+              <text x={tx + 12} y={ty + 50} fill="#4B5568" fontSize="6" fontFamily="Inter,sans-serif">Architecture preview</text>
             </g>
           );
         })()}
       </svg>
+      <p
+        style={{
+          position: "absolute",
+          bottom: 2,
+          left: "50%",
+          transform: "translateX(-50%)",
+          fontSize: 9,
+          letterSpacing: "0.08em",
+          textTransform: "uppercase",
+          color: "#475569",
+          whiteSpace: "nowrap",
+        }}
+      >
+        Architecture preview &middot; Illustrative
+      </p>
     </div>
   );
 }

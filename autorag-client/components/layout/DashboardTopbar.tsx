@@ -1,34 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, Search, Bell, LogOut, ChevronDown } from "lucide-react";
+import { Menu, LogOut, ChevronDown, Play } from "lucide-react";
 import { useState } from "react";
-import { useHealth } from "@/hooks/use-health";
 
-const BREADCRUMB: Record<string, string> = {
-  "/dashboard":    "Dashboard",
-  "/workflow":     "Pipeline Workflow",
-  "/pipelines":    "Pipelines",
-  "/configurator": "Configurator",
-  "/knowledge":    "Knowledge",
-  "/retrieve":     "Retrieval",
-  "/evaluation":   "Evaluation",
-  "/deploy":       "Deployments",
-  "/observe":      "Observability",
-  "/diagnose":     "Diagnose",
-  "/improve":      "Improve",
-  "/documents":    "Documents",
-  "/experiments":  "Experiments",
-  "/health":       "System Health",
-  "/audit":        "Audit Log",
-  "/settings":     "Settings",
-};
+import { useHealth } from "@/hooks/use-health";
+import { NAV_ITEMS, isActive } from "@/lib/nav";
+import { cn } from "@/lib/utils";
 
 function getCrumb(pathname: string): string {
-  for (const [prefix, label] of Object.entries(BREADCRUMB)) {
-    if (pathname === prefix || pathname.startsWith(prefix + "/")) return label;
-  }
-  return "Dashboard";
+  const item = NAV_ITEMS.find((i) => isActive(pathname, i));
+  return item?.label ?? "Home";
 }
 
 interface DashboardTopbarProps {
@@ -36,6 +19,7 @@ interface DashboardTopbarProps {
   onMenuClick?: () => void;
 }
 
+/** Slim h-[52px] topbar (SOT §8): breadcrumb · health · run-demo CTA · user. */
 export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
   const { healthy } = useHealth();
   const pathname = usePathname();
@@ -49,144 +33,88 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
   }
 
   return (
-    <header
-      style={{
-        height: 60,
-        background: "rgba(8,12,24,0.92)",
-        backdropFilter: "blur(16px)",
-        WebkitBackdropFilter: "blur(16px)",
-        borderBottom: "1px solid rgba(255,255,255,0.06)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        padding: "0 28px",
-        position: "sticky",
-        top: 0,
-        zIndex: 20,
-        colorScheme: "dark",
-        gap: 16,
-      }}
-    >
+    <header className="sticky top-0 z-20 flex h-[52px] items-center justify-between gap-4 border-b border-[#D8DEE8] bg-white px-6">
       {/* Left: mobile menu + breadcrumb */}
-      <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
+      <div className="flex shrink-0 items-center gap-2.5">
         <button
           type="button"
           onClick={onMenuClick}
           aria-label="Open navigation"
-          className="md:hidden"
-          style={{ padding: 6, borderRadius: 6, border: "none", cursor: "pointer", background: "transparent", color: "#94A3B8", display: "none" }}
+          className="rounded-md p-1.5 text-[#667085] hover:bg-[#F8FAFC] md:hidden"
         >
-          <Menu style={{ width: 18, height: 18 }} />
+          <Menu className="h-5 w-5" />
         </button>
-
-        <nav aria-label="Breadcrumb" style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 13 }}>
-          <span style={{ color: "#7A90B0" }}>AutoRAG</span>
-          <span style={{ color: "#4A5C80" }}>/</span>
-          <span style={{ color: "#E2E8F0", fontWeight: 600 }}>{crumb}</span>
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px]">
+          <span className="text-[#667085]">AutoRAG</span>
+          <span className="text-[#D0D5DD]">/</span>
+          <span className="font-semibold text-[#101828]">{crumb}</span>
         </nav>
       </div>
 
-      {/* Center: search */}
-      <div style={{ flex: "0 1 360px" }}>
-        <div style={{
-          display: "flex", alignItems: "center", gap: 8,
-          background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
-          borderRadius: 8, padding: "7px 14px",
-          color: "#7A90B0", fontSize: 13, cursor: "text",
-        }}>
-          <Search style={{ width: 14, height: 14, flexShrink: 0 }} />
-          <span>Search pipelines, agents, logs…</span>
-          <span style={{ marginLeft: "auto", fontSize: 11, color: "#7A90B0", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 4, padding: "1px 6px" }}>⌘K</span>
-        </div>
-      </div>
-
-      {/* Right: notifications + health + user */}
-      <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
-
-        {/* Notifications */}
-        <button
-          type="button"
-          aria-label="Notifications"
-          style={{
-            position: "relative", width: 36, height: 36, borderRadius: 8,
-            border: "1px solid rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.04)",
-            display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
-          }}
+      {/* Right: health + run-demo + user */}
+      <div className="flex shrink-0 items-center gap-2.5">
+        {/* Backend health */}
+        <div
+          className={cn(
+            "flex items-center gap-1.5 rounded-lg border px-2.5 py-1",
+            healthy
+              ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+              : "border-red-500/20 bg-red-500/10 text-red-400",
+          )}
+          title={healthy ? "Backend connected" : "Backend unreachable — check autorag-server"}
         >
-          <Bell style={{ width: 16, height: 16, color: "#94A3B8" }} />
-          <span style={{
-            position: "absolute", top: 7, right: 7,
-            width: 7, height: 7, borderRadius: "50%",
-            background: "#EF4444", border: "2px solid #080C18",
-          }} />
-        </button>
-
-        {/* Platform health */}
-        <div style={{
-          display: "flex", flexDirection: "column", alignItems: "flex-end",
-          padding: "4px 10px", borderRadius: 8,
-          background: healthy ? "rgba(16,185,129,0.08)" : "rgba(239,68,68,0.08)",
-          border: `1px solid ${healthy ? "rgba(16,185,129,0.20)" : "rgba(239,68,68,0.20)"}`,
-          minWidth: 110,
-        }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
-            <span style={{ width: 6, height: 6, borderRadius: "50%", background: healthy ? "#10B981" : "#EF4444", boxShadow: `0 0 6px ${healthy ? "rgba(16,185,129,0.7)" : "rgba(239,68,68,0.7)"}` }} />
-            <span style={{ fontSize: 12, fontWeight: 600, color: healthy ? "#10B981" : "#EF4444" }}>
-              {healthy ? "Healthy" : "Degraded"}
-            </span>
-          </div>
-          <div style={{ fontSize: 10, color: "#7A90B0", lineHeight: 1 }}>99.9% · ap-south-1</div>
+          <span
+            className={cn("h-1.5 w-1.5 rounded-full", healthy ? "bg-emerald-500" : "bg-red-500")}
+            aria-hidden="true"
+          />
+          <span className="text-xs font-semibold">{healthy ? "Online" : "Offline"}</span>
         </div>
 
-        {/* User pill */}
-        <div style={{ position: "relative" }}>
+        {/* Run demo CTA — always one click from starting the journey */}
+        <Link
+          href="/configurator"
+          className="flex items-center gap-1.5 rounded-lg bg-[#5B5CE2] px-3 py-1.5 text-xs font-semibold text-white transition-colors motion-safe:duration-150 hover:bg-[#4749C7]"
+        >
+          <Play className="h-3.5 w-3.5" aria-hidden="true" />
+          New Pipeline
+        </Link>
+
+        {/* User menu */}
+        <div className="relative">
           <button
             type="button"
             onClick={() => setDropOpen((o) => !o)}
-            style={{
-              display: "flex", alignItems: "center", gap: 8,
-              padding: "5px 10px 5px 6px", borderRadius: 9,
-              border: "1px solid rgba(255,255,255,0.08)",
-              background: dropOpen ? "rgba(124,58,237,0.12)" : "rgba(255,255,255,0.04)",
-              cursor: "pointer", transition: "background 150ms",
-            }}
+            aria-expanded={dropOpen}
+            className={cn(
+              "flex items-center gap-2 rounded-lg border border-[#D8DEE8] py-1 pl-1 pr-2 transition-colors motion-safe:duration-150",
+              dropOpen ? "bg-[#F5F3FF]" : "bg-[#F8FAFC] hover:bg-[#F1F5F9]",
+            )}
           >
-            <div style={{
-              width: 28, height: 28, borderRadius: "50%", flexShrink: 0,
-              background: "linear-gradient(135deg,#334073,#1B2246)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 10, fontWeight: 700, color: "#C7D2FE",
-            }}>MK</div>
-            <div style={{ textAlign: "left" }}>
-              <div style={{ fontSize: 12, fontWeight: 600, color: "#E2E8F0", lineHeight: 1.2 }}>Mahesh Kumar</div>
-              <div style={{ fontSize: 10, color: "#7A90B0" }}>Platform Admin</div>
-            </div>
-            <ChevronDown style={{ width: 13, height: 13, color: "#7A90B0", transform: dropOpen ? "rotate(180deg)" : "none", transition: "transform 200ms" }} />
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-blue-800 to-indigo-950 text-[10px] font-bold text-indigo-200">
+              MK
+            </span>
+            <span className="hidden text-left sm:block">
+              <span className="block text-xs font-semibold leading-tight text-[#172033]">Mahesh Kumar</span>
+              <span className="block text-[10px] leading-tight text-[#98A2B3]">Platform Admin</span>
+            </span>
+            <ChevronDown
+              className={cn("h-3.5 w-3.5 text-[#98A2B3] transition-transform motion-safe:duration-200", dropOpen && "rotate-180")}
+              aria-hidden="true"
+            />
           </button>
 
           {dropOpen && (
-            <div style={{
-              position: "absolute", right: 0, top: "calc(100% + 6px)", zIndex: 50,
-              background: "#0F1629", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 10,
-              boxShadow: "0 8px 32px -8px rgba(0,0,0,0.6)", padding: 8, minWidth: 200,
-            }}>
-              <div style={{ padding: "8px 12px 10px", borderBottom: "1px solid rgba(255,255,255,0.06)", marginBottom: 4 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "#E2E8F0" }}>Mahesh Kumar</div>
-                <div style={{ fontSize: 11, color: "#7A90B0" }}>aiwithemkay@gmail.com</div>
+            <div className="absolute right-0 top-[calc(100%+6px)] z-50 min-w-[200px] rounded-xl border border-[#D8DEE8] bg-white p-2 shadow-lg">
+              <div className="mb-1 border-b border-[#D8DEE8] px-3 pb-2.5 pt-2">
+                <div className="text-[13px] font-semibold text-[#172033]">Mahesh Kumar</div>
+                <div className="text-[11px] text-[#98A2B3]">Platform Admin</div>
               </div>
               <button
                 type="button"
                 onClick={() => void handleLogout()}
-                style={{
-                  display: "flex", alignItems: "center", gap: 8, width: "100%",
-                  padding: "8px 12px", borderRadius: 7, border: "none",
-                  background: "transparent", cursor: "pointer",
-                  fontSize: 13, color: "#EF4444", fontWeight: 500, textAlign: "left",
-                }}
-                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "rgba(239,68,68,0.08)"; }}
-                onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "transparent"; }}
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[13px] font-medium text-rose-600 transition-colors motion-safe:duration-150 hover:bg-rose-50"
               >
-                <LogOut style={{ width: 14, height: 14 }} />
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 Sign out
               </button>
             </div>

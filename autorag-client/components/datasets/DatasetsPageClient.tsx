@@ -4,8 +4,8 @@ import { useState } from "react";
 import { Database, Upload, Download, CheckCircle2, Clock, Hash } from "lucide-react";
 
 const CARD: React.CSSProperties = {
-  background: "linear-gradient(135deg, #0D1628 0%, #0A1020 100%)",
-  border: "1px solid rgba(99,120,255,0.12)",
+  background: "#FFFFFF",
+  border: "1px solid #D8DEE8",
   borderRadius: 12,
   padding: 20,
 };
@@ -93,7 +93,7 @@ export function DatasetsPageClient() {
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <header>
         <h1 style={{ fontSize: 24, fontWeight: 700, color: "#F1F5F9", marginBottom: 4 }}>Dataset Manager</h1>
-        <p style={{ fontSize: 13, color: "#8899C4" }}>
+        <p style={{ fontSize: 13, color: "#667085" }}>
           Versioned Q&A datasets for evaluation, adversarial testing, and MLflow experiment tracking
         </p>
       </header>
@@ -107,7 +107,7 @@ export function DatasetsPageClient() {
           { label: "Adversarial Set", value: "10 Q",                                                             color: "#EF4444" },
         ].map(({ label, value, color }) => (
           <div key={label} style={{ ...CARD, padding: 14 }}>
-            <div style={{ fontSize: 10, color: "#4A6080", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 3 }}>{label}</div>
+            <div style={{ fontSize: 10, color: "#667085", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 3 }}>{label}</div>
             <div style={{ fontSize: 18, fontWeight: 700, color }}>{value}</div>
           </div>
         ))}
@@ -124,15 +124,15 @@ export function DatasetsPageClient() {
                 onClick={() => { setSelected(d.id); setShowVersions(false); }}
                 style={{
                   display: "flex", alignItems: "center", gap: 10, padding: "12px 14px",
-                  borderRadius: 8, border: `1px solid ${active ? d.color + "50" : "rgba(99,120,255,0.10)"}`,
-                  background: active ? `${d.color}10` : "linear-gradient(135deg, #0D1628 0%, #0A1020 100%)",
+                  borderRadius: 8, border: `1px solid ${active ? d.color + "50" : "#E4E7EC"}`,
+                  background: active ? `${d.color}10` : "#FFFFFF",
                   cursor: "pointer", textAlign: "left",
                 }}
               >
                 <Database style={{ width: 16, height: 16, color: d.color, flexShrink: 0 }} />
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: active ? "#E7ECFA" : "#8899C4" }}>{d.name}</div>
-                  <div style={{ fontSize: 10, color: "#4A6080" }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: active ? "#E7ECFA" : "#667085" }}>{d.name}</div>
+                  <div style={{ fontSize: 10, color: "#667085" }}>
                     {d.version} · {d.rows} rows · {d.lastUpdated}
                   </div>
                 </div>
@@ -142,7 +142,7 @@ export function DatasetsPageClient() {
 
           <button style={{
             display: "flex", alignItems: "center", gap: 8, padding: "10px 14px",
-            borderRadius: 8, border: "1px dashed rgba(99,120,255,0.20)",
+            borderRadius: 8, border: "1px dashed #D0D5DD",
             background: "transparent", color: "#60A5FA", cursor: "pointer", fontSize: 12, marginTop: 4,
           }}>
             <Upload style={{ width: 13, height: 13 }} /> Upload new dataset
@@ -168,14 +168,14 @@ export function DatasetsPageClient() {
                   padding: "1px 7px", borderRadius: 999, border: `1px solid ${ds.color}30`,
                 }}>{TYPE_LABELS[ds.type as keyof typeof TYPE_LABELS]}</span>
               </div>
-              <p style={{ fontSize: 12, color: "#8899C4", margin: 0 }}>{ds.description}</p>
+              <p style={{ fontSize: 12, color: "#667085", margin: 0 }}>{ds.description}</p>
             </div>
             <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
               <button
                 onClick={() => setShowVersions(v => !v)}
                 style={{
-                  padding: "6px 12px", borderRadius: 6, border: "1px solid rgba(99,120,255,0.20)",
-                  background: "rgba(99,120,255,0.06)", color: "#8899C4", cursor: "pointer", fontSize: 11,
+                  padding: "6px 12px", borderRadius: 6, border: "1px solid #D0D5DD",
+                  background: "rgba(99,120,255,0.06)", color: "#667085", cursor: "pointer", fontSize: 11,
                 }}>History</button>
               <button style={{
                 padding: "6px 12px", borderRadius: 6, border: `1px solid ${ds.color}40`,
@@ -189,7 +189,7 @@ export function DatasetsPageClient() {
 
           {/* Metadata */}
           <div style={CARD}>
-            <h3 style={{ fontSize: 11, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>
+            <h3 style={{ fontSize: 11, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>
               Metadata
             </h3>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
@@ -206,10 +206,10 @@ export function DatasetsPageClient() {
                   background: "rgba(99,120,255,0.04)", border: "1px solid rgba(99,120,255,0.08)",
                 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 5, marginBottom: 4 }}>
-                    <Icon style={{ width: 10, height: 10, color: "#4A6080" }} />
-                    <span style={{ fontSize: 10, color: "#4A6080", textTransform: "uppercase", letterSpacing: "0.04em" }}>{label}</span>
+                    <Icon style={{ width: 10, height: 10, color: "#667085" }} />
+                    <span style={{ fontSize: 10, color: "#667085", textTransform: "uppercase", letterSpacing: "0.04em" }}>{label}</span>
                   </div>
-                  <div style={{ fontSize: 12, color: "#C0CEEA", fontFamily: label === "Path" ? "monospace" : undefined, wordBreak: "break-all" }}>{value}</div>
+                  <div style={{ fontSize: 12, color: "#101828", fontFamily: label === "Path" ? "monospace" : undefined, wordBreak: "break-all" }}>{value}</div>
                 </div>
               ))}
             </div>
@@ -218,7 +218,7 @@ export function DatasetsPageClient() {
           {/* Version history */}
           {showVersions && (
             <div style={CARD}>
-              <h3 style={{ fontSize: 11, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>
+              <h3 style={{ fontSize: 11, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>
                 Version History
               </h3>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -228,17 +228,17 @@ export function DatasetsPageClient() {
                     borderRadius: 7, border: "1px solid rgba(99,120,255,0.08)",
                     background: v.v === ds.version ? `${ds.color}08` : "transparent",
                   }}>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: v.v === ds.version ? ds.color : "#8899C4", width: 48 }}>{v.v}</span>
-                    <span style={{ fontSize: 11, color: "#4A6080", width: 84 }}>{v.date}</span>
-                    <span style={{ fontSize: 11, color: "#8899C4" }}>{v.rows} rows</span>
-                    <span style={{ fontSize: 11, color: "#C0CEEA", flex: 1 }}>{v.note}</span>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: v.v === ds.version ? ds.color : "#667085", width: 48 }}>{v.v}</span>
+                    <span style={{ fontSize: 11, color: "#667085", width: 84 }}>{v.date}</span>
+                    <span style={{ fontSize: 11, color: "#667085" }}>{v.rows} rows</span>
+                    <span style={{ fontSize: 11, color: "#101828", flex: 1 }}>{v.note}</span>
                     {v.v === ds.version && (
                       <span style={{ fontSize: 10, color: ds.color, background: `${ds.color}15`, padding: "1px 6px", borderRadius: 4 }}>active</span>
                     )}
                   </div>
                 ))}
               </div>
-              <p style={{ fontSize: 11, color: "#4A6080", marginTop: 10 }}>
+              <p style={{ fontSize: 11, color: "#667085", marginTop: 10 }}>
                 Per Rule 55: never silently modify a dataset used in production. Version changes require a migration script.
               </p>
             </div>

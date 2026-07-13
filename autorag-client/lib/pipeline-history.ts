@@ -1,41 +1,20 @@
 /**
  * Pipeline Version History derivation (F-20) — pure, React-free, unit-testable.
  *
- * No /pipelines/{id}/versions|history|compare backend exists (Ch 34.17 lists
- * them, but the pipelines route is a create-only stub). The version history is
- * therefore DERIVED from real data: pipelines are versioned via the `version`
- * field and grouped by `project_id`, so the sibling pipelines of a given project
- * ARE its version history. Config comparison diffs the real, persisted Pipeline
- * fields — no fabricated change-log reasons/authors (those have no backing).
+ * No GET /pipelines/{id}/versions endpoint exists (POST creates a version row,
+ * nothing lists them) — building that is a new backend vertical slice, out of
+ * scope for this contract-correctness pass (see
+ * testing/results/full_api_contract_audit_11jul2026.md). Until it exists, this
+ * module treats a pipeline's own `current_version` as its only known version —
+ * no fabricated sibling-version data.
  */
 
 import type { PipelineWithRun } from "@/types";
 
-// ── Version ordering ──────────────────────────────────────────────────────────
-/** Parse "1.10" → [1, 10]; non-numeric segments become 0. */
-export function parseVersion(version: string): number[] {
-  return version.split(".").map((part) => Number.parseInt(part, 10) || 0);
-}
-
-/** Compare two version strings numerically, segment by segment (ascending). */
-export function compareVersions(a: string, b: string): number {
-  const pa = parseVersion(a);
-  const pb = parseVersion(b);
-  const len = Math.max(pa.length, pb.length);
-  for (let i = 0; i < len; i += 1) {
-    const diff = (pa[i] ?? 0) - (pb[i] ?? 0);
-    if (diff !== 0) return diff;
-  }
-  return 0;
-}
-
-/**
- * Newest-first version ordering. Primary key is the parsed version number;
- * `created_at` breaks ties so identical version strings stay deterministic.
- */
+/** Newest-first by current_version (int), created_at breaks ties. */
 export function sortVersionsDesc(pipelines: PipelineWithRun[]): PipelineWithRun[] {
   return [...pipelines].sort((a, b) => {
-    const byVersion = compareVersions(b.version, a.version);
+    const byVersion = b.current_version - a.current_version;
     if (byVersion !== 0) return byVersion;
     return b.created_at.localeCompare(a.created_at);
   });
@@ -44,7 +23,6 @@ export function sortVersionsDesc(pipelines: PipelineWithRun[]): PipelineWithRun[
 // ── Config comparison ─────────────────────────────────────────────────────────
 export interface PipelineConfigView {
   chunk_strategy: string;
-  approval_mode: string;
   dense_weight: number;
   hybrid_ratio: number;
   reranker_enabled: boolean;
@@ -58,7 +36,6 @@ export type ConfigKey = keyof PipelineConfigView;
 
 export const CONFIG_FIELDS: { key: ConfigKey; label: string }[] = [
   { key: "chunk_strategy", label: "Chunk Strategy" },
-  { key: "approval_mode", label: "Approval Mode" },
   { key: "dense_weight", label: "Dense Weight" },
   { key: "hybrid_ratio", label: "Hybrid Ratio" },
   { key: "reranker_enabled", label: "Reranker" },
@@ -70,27 +47,20 @@ export const CONFIG_FIELDS: { key: ConfigKey; label: string }[] = [
 
 const RETRIEVAL_DEFAULTS = { dense_weight: 0.5, hybrid_ratio: 0.5, reranker_enabled: true, retrieval_k: 5 };
 
-function asNumber(value: unknown, fallback: number): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-}
-function asBoolean(value: unknown, fallback: boolean): boolean {
-  return typeof value === "boolean" ? value : fallback;
-}
+/**
+ * The Unified Score weights are a single global formula (CLAUDE.md §9), not
+ * per-pipeline configurable — these are the fixed constants, not a fallback.
+ */
+const GLOBAL_SCORE_WEIGHTS = { recall: 0.25, quality: 0.35, faithfulness: 0.25 };
 
 /** Flatten a pipeline's real config into the comparable view (never throws). */
 export function extractConfigView(pipeline: PipelineWithRun): PipelineConfigView {
-  const rc: Record<string, unknown> = pipeline.retrieval_config ?? {};
-  const sw: Record<string, number> = pipeline.scoring_weights ?? {};
   return {
-    chunk_strategy: pipeline.chunk_strategy,
-    approval_mode: pipeline.approval_mode,
-    dense_weight: asNumber(rc.dense_weight, RETRIEVAL_DEFAULTS.dense_weight),
-    hybrid_ratio: asNumber(rc.hybrid_ratio, RETRIEVAL_DEFAULTS.hybrid_ratio),
-    reranker_enabled: asBoolean(rc.reranker_enabled, RETRIEVAL_DEFAULTS.reranker_enabled),
-    retrieval_k: asNumber(rc.retrieval_k, RETRIEVAL_DEFAULTS.retrieval_k),
-    weight_recall: asNumber(sw.recall, 0),
-    weight_quality: asNumber(sw.quality, 0),
-    weight_faithfulness: asNumber(sw.faithfulness, 0),
+    chunk_strategy: pipeline.chunk_strategy ?? "semantic",
+    ...RETRIEVAL_DEFAULTS,
+    weight_recall: GLOBAL_SCORE_WEIGHTS.recall,
+    weight_quality: GLOBAL_SCORE_WEIGHTS.quality,
+    weight_faithfulness: GLOBAL_SCORE_WEIGHTS.faithfulness,
   };
 }
 

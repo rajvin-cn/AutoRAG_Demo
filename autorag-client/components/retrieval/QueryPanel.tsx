@@ -7,7 +7,9 @@
  */
 
 import { useState } from 'react';
-import { Search, History, Loader2 } from 'lucide-react';
+import { Search, Loader2 } from 'lucide-react';
+import { usePipelines } from '@/hooks/use-pipelines';
+import { pipelineDisplayName } from '@/lib/format';
 import type { RetrievalRequest } from '@/types';
 
 interface QueryPanelProps {
@@ -16,6 +18,7 @@ interface QueryPanelProps {
 }
 
 export function QueryPanel({ onExecute, isLoading = false }: QueryPanelProps) {
+  const { pipelines, isLoading: pipelinesLoading } = usePipelines();
   const [query, setQuery] = useState('');
   const [selectedPipeline, setSelectedPipeline] = useState('');
   const [topK, setTopK] = useState(5);
@@ -54,12 +57,20 @@ export function QueryPanel({ onExecute, isLoading = false }: QueryPanelProps) {
             value={selectedPipeline}
             onChange={(e) => setSelectedPipeline(e.target.value)}
             className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
-            disabled={isLoading}
+            disabled={isLoading || pipelinesLoading}
           >
-            <option value="">Select a pipeline...</option>
-            <option value="pipeline-1">Customer Support RAG v1.2</option>
-            <option value="pipeline-2">Product Documentation v2.0</option>
-            <option value="pipeline-3">Technical Q&A v1.5</option>
+            <option value="">
+              {pipelinesLoading
+                ? "Loading pipelines…"
+                : pipelines.length === 0
+                  ? "No pipelines available"
+                  : "Select a pipeline…"}
+            </option>
+            {pipelines.map((p) => (
+              <option key={p.id} value={p.id}>
+                {pipelineDisplayName(p)}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -130,23 +141,15 @@ export function QueryPanel({ onExecute, isLoading = false }: QueryPanelProps) {
           >
             Clear
           </button>
-
-          <button
-            type="button"
-            disabled={isLoading}
-            className="ml-auto bg-transparent border border-gray-200 hover:border-[#7C3AED] text-gray-500 hover:text-gray-900 px-4 py-2.5 rounded-lg transition-colors flex items-center gap-2"
-          >
-            <History className="w-4 h-4" />
-            History
-          </button>
         </div>
       </form>
 
       {/* Info Banner */}
       <div className="mt-4 p-3 bg-gray-100 border border-gray-200 rounded-lg">
         <p className="text-xs text-gray-500">
-          <span className="font-semibold text-[#7C3AED]">Tip:</span> Use natural language queries.
-          The system will rewrite vague queries and run hybrid search (Dense + BM25 + Reranker).
+          <span className="font-semibold text-[#7C3AED]">Tip:</span> Runs real hybrid search
+          (dense + BM25 + RRF fusion) and reranking — no answer is generated here, this is a
+          retrieval-only inspector.
         </p>
       </div>
     </div>

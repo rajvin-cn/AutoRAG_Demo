@@ -1,7 +1,7 @@
 """SQLAlchemy ORM models for AutoRAG Architect v3.0.
 
 Import order follows FK dependency chain:
-  Organization → User → Pipeline → PipelineVersion
+  Organization → User → Pipeline → PipelineVersion → Document
   → EvaluationRun → RetrievalChunk → ExperimentRun → Deployment → AuditLog
 
 All models share Base from app.models.base.
@@ -11,6 +11,7 @@ Alembic env.py imports Base.metadata for autogenerate.
 from app.models.audit_log import APPROVED_EVENT_TYPES, AuditLog
 from app.models.base import Base, uuid7
 from app.models.deployment import Deployment
+from app.models.document import Document
 from app.models.evaluation_run import EvaluationRun
 from app.models.experiment_run import ExperimentRun
 from app.models.organization import Organization
@@ -26,6 +27,7 @@ __all__ = [
     "User",
     "Pipeline",
     "PipelineVersion",
+    "Document",
     "EvaluationRun",
     "RetrievalChunk",
     "ExperimentRun",

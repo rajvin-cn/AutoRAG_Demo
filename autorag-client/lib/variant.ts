@@ -1,12 +1,23 @@
 /**
  * Improver variant derivation (F-15) — pure, React-free, cheaply unit-testable.
  *
- * The backend Improver Agent (autorag-server/app/routes/improve.py) is a bare
- * `raise NotImplementedError`, and no /improver/variants|predictions|history
- * endpoints exist. So — exactly as F-14 Diagnoser did against the real
- * GET /score endpoint — this feature derives a single *proposed* pipeline
+ * `GET /api/v1/improve/{run_id}` is real (autorag-server/app/routes/improve.py)
+ * and returns 3 real backend-scored candidates (Part A/E, 12-Jul-2026) — but
+ * their config schema (chunk_size, k_value, rerank_top_k, embedding_model,
+ * prompt_template_version — autorag-server/app/graph/nodes/improver.py
+ * `_DEFAULT_CONFIG`) does not overlap at all with what this file/the
+ * Configurator wizard models (chunk_strategy, dense_weight, hybrid_ratio,
+ * reranker_enabled, retrieval_k). Reconciling the two would mean either the
+ * Configurator persisting a genuinely different config shape or the real
+ * Improver being changed to optimize retrieval knobs instead of chunking/
+ * embedding ones — a real product decision, not a wiring fix. Until that's
+ * resolved, this file continues to derive a single *proposed* pipeline
  * variant deterministically from the persisted `failure_taxonomy` (F-01..F-05),
- * tuning only the config knobs a pipeline actually carries:
+ * tuning only the config knobs a pipeline actually carries. The real 3-candidate
+ * backend output is shown separately (ImproverAgentOutput component) rather
+ * than forced into this schema.
+ *
+ * Tuned config knobs here:
  *
  *   - chunk_strategy        (top-level Pipeline field)
  *   - retrieval_config.dense_weight
@@ -54,23 +65,16 @@ const RETRIEVAL_DEFAULTS = {
   retrieval_k: 5,
 } as const;
 
-// ── Typed narrowing (retrieval_config is Record<string, unknown> at the boundary) ──
-function asNumber(value: unknown, fallback: number): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-}
-function asBoolean(value: unknown, fallback: boolean): boolean {
-  return typeof value === "boolean" ? value : fallback;
-}
-
-/** Read a normalized PipelineConfig off a real Pipeline object (never throws). */
+/**
+ * Read a normalized PipelineConfig off a real Pipeline object (never throws).
+ * The backend Pipeline row has no `retrieval_config` column — only
+ * `chunk_strategy` is persisted — so the retrieval knobs always start at
+ * RETRIEVAL_DEFAULTS until a real per-pipeline config store exists.
+ */
 export function extractConfig(pipeline: Pipeline): PipelineConfig {
-  const rc: Record<string, unknown> = pipeline.retrieval_config ?? {};
   return {
-    chunk_strategy: pipeline.chunk_strategy,
-    dense_weight: asNumber(rc.dense_weight, RETRIEVAL_DEFAULTS.dense_weight),
-    hybrid_ratio: asNumber(rc.hybrid_ratio, RETRIEVAL_DEFAULTS.hybrid_ratio),
-    reranker_enabled: asBoolean(rc.reranker_enabled, RETRIEVAL_DEFAULTS.reranker_enabled),
-    retrieval_k: asNumber(rc.retrieval_k, RETRIEVAL_DEFAULTS.retrieval_k),
+    chunk_strategy: pipeline.chunk_strategy ?? "semantic",
+    ...RETRIEVAL_DEFAULTS,
   };
 }
 
@@ -105,10 +109,15 @@ const FIX: Record<FailureCode, { rationale: string; apply: Transform }> = {
     rationale: "Latency spike — reduce retrieval_k to cut retrieval and LLM input time.",
     apply: (c) => ({ ...c, retrieval_k: clampK(c.retrieval_k - 1) }),
   },
+  "F-06": {
+    rationale:
+      "Quality drift — sustained multi-run decline; no single-run config knob fixes this deterministically. Trigger the real Improver agent instead of a client-derived guess.",
+    apply: (c) => c,
+  },
 };
 
 /** Canonical apply order so overlapping codes (e.g. F-03 raises k, F-05 lowers it) are deterministic. */
-const CANONICAL_ORDER: FailureCode[] = ["F-01", "F-02", "F-03", "F-04", "F-05"];
+const CANONICAL_ORDER: FailureCode[] = ["F-01", "F-02", "F-03", "F-04", "F-05", "F-06"];
 
 export interface Recommendation {
   code: FailureCode;

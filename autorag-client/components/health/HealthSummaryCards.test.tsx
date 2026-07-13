@@ -15,6 +15,6 @@ describe("HealthSummaryCards", () => {
     render(<HealthSummaryCards status="critical" uptimeRatio={0.5} latencyMs={null} alerts={1} />);
     expect(screen.getByText("Critical")).toHaveClass("text-red-400");
     expect(screen.getByText("—")).toBeInTheDocument(); // failed-probe latency
-    expect(screen.getByText("1")).toHaveClass("text-red-400");
+    expect(screen.getByText("1")).toHaveClass("text-red-500");
   });
 });

@@ -27,13 +27,17 @@ export function computeDashboardKpis(
   let pendingHitl = 0;
 
   for (const p of pipelines) {
-    if (p.status === "active") activeCount += 1;
-    if (isHitlPending(p.latest_run, p.approval_mode)) pendingHitl += 1;
+    if (p.status === "ready") activeCount += 1;
+    if (isHitlPending(p.latest_run)) pendingHitl += 1;
 
     const run = p.latest_run;
     if (run) {
-      scoreSum += run.unified_score;
-      scoreCount += 1;
+      // unified_score is null when the run never reached Evaluator -- must
+      // never silently contribute 0 to the fleet average (13-Jul-2026 fix).
+      if (run.unified_score !== null) {
+        scoreSum += run.unified_score;
+        scoreCount += 1;
+      }
       if (run.finished_at && new Date(run.finished_at).toDateString() === today) {
         evaluationsToday += 1;
       }

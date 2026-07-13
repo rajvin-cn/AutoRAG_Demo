@@ -1,6 +1,6 @@
 /**
  * Centralized API client — every backend call goes through here (Rule 35).
- * Contract: .claude/docs/API_SPEC.md (v1.0 FROZEN).
+ * Contract: .claude/docs/API_SPEC.md (v1.1 FROZEN).
  *
  * - All enveloped calls inject `X-Trace-ID` and unwrap `APIResponse<T>.data`.
  * - `GET /health` is NON-enveloped, so it has a dedicated raw method.
@@ -21,20 +21,26 @@ import type {
   DeployRequest,
   DeploymentHistoryResponse,
   DeploymentStatusResponse,
-  Document,
+  DiagnosisResponse,
   DocumentDetail,
   DocumentFilters,
   DocumentsListResponse,
+  EvaluationHistoryResponse,
+  ExperimentsListResponse,
   HealthResponse,
+  ImprovementResponse,
   IngestResponse,
   JobStatusResponse,
+  ObserverViewResponse,
   PaginatedPipelines,
   PaginatedProjects,
   Pipeline,
   PipelineDetail,
   ProcessingStatusResponse,
   Project,
+  RetrievalRequest,
   RetrievalResult,
+  RunMetricsResponse,
   ScoreResult,
   SystemHealth,
 } from "@/types";
@@ -142,14 +148,58 @@ export const apiClient = {
    * POST /evaluate — dispatches a full 3-layer evaluation run (Unified Score + RAGAS + Adversarial).
    * Route is mounted at /api/v1/evaluate (prefix="/evaluate" in api.py, NOT /pipelines/{id}/evaluate).
    * Returns job_id for polling via GET /api/v1/jobs/{job_id}.
+   *
+   * query (P0.5-1, 12-Jul-2026): a real question is required — the backend
+   * rejects an empty query with 422 unless the pipeline's ingested document
+   * matches the golden-path demo fixture, in which case a curated question
+   * is used automatically. Pass a real query for any other document.
    */
-  startEvaluation: (pipelineId: string): Promise<{ run_id: string; job_id: string }> =>
+  startEvaluation: (pipelineId: string, query?: string): Promise<{ run_id: string; job_id: string }> =>
     apiFetch("/api/v1/evaluate", {
       method: "POST",
-      body: JSON.stringify({ pipeline_id: pipelineId }),
+      body: JSON.stringify({ pipeline_id: pipelineId, query: query || undefined }),
     }),
 
   getScore: (runId: string): Promise<ScoreResult> => apiFetch(`/api/v1/score/${runId}`),
+
+  /** GET /evaluate/history — real per-pipeline evaluation run history (12-Jul-2026, replaces MOCK_HISTORY). */
+  getEvaluationHistory: (pipelineId: string, limit = 20): Promise<EvaluationHistoryResponse> =>
+    apiFetch(`/api/v1/evaluate/history?pipeline_id=${encodeURIComponent(pipelineId)}&limit=${limit}`),
+
+  // ── Real per-run metrics (Part B.0, 12-Jul-2026) ─────────────────────────────
+  /** GET /runs/{run_id}/metrics — real agent_metrics rows (cost/tokens/provider per LLM call). */
+  getRunMetrics: (runId: string): Promise<RunMetricsResponse> =>
+    apiFetch(`/api/v1/runs/${runId}/metrics`),
+
+  // ── Observer (Part B.2, 12-Jul-2026) ─────────────────────────────────────────
+  /** GET /observe?pipeline_id= — real Observer signals + real (unpadded) score history. */
+  getObserverView: (pipelineId: string): Promise<ObserverViewResponse> =>
+    apiFetch(`/api/v1/observe?pipeline_id=${encodeURIComponent(pipelineId)}`),
+
+  // ── Improver (Part B.3, 12-Jul-2026) ─────────────────────────────────────────
+  /** GET /improve/{run_id} — real winner + all 3 scored candidates (score_type: "estimated"). */
+  getImprovement: (runId: string): Promise<ImprovementResponse> =>
+    apiFetch(`/api/v1/improve/${runId}`),
+
+  // ── Diagnoser (Part E rewiring, 12-Jul-2026) ─────────────────────────────────
+  /** GET /diagnose/{run_id} — real failure classification, was never called by the frontend before. */
+  getDiagnosis: (runId: string): Promise<DiagnosisResponse> =>
+    apiFetch(`/api/v1/diagnose/${runId}`),
+
+  // ── Experiments (Part E rewiring, 12-Jul-2026) ───────────────────────────────
+  /** GET /experiments — real evaluation-run history with score deltas, was never called by the frontend before. */
+  listExperiments: (params?: {
+    pipelineId?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<ExperimentsListResponse> => {
+    const qs = new URLSearchParams();
+    if (params?.pipelineId) qs.set("pipeline_id", params.pipelineId);
+    if (params?.limit !== undefined) qs.set("limit", String(params.limit));
+    if (params?.offset !== undefined) qs.set("offset", String(params.offset));
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return apiFetch(`/api/v1/experiments${suffix}`);
+  },
 
   // ── HITL approval (API_SPEC #11) ─────────────────────────────────────────────
   /**
@@ -213,12 +263,16 @@ export const apiClient = {
   // ── Jobs ──────────────────────────────────────────────────────────────────────
   pollJob: (jobId: string): Promise<JobStatusResponse> => apiFetch(`/api/v1/jobs/${jobId}`),
 
-  // ── Retrieval Explorer (E-10; Chapter 22) ────────────────────────────────────
-  /** GET /retrieve — runs the full 4-stage retrieval stack for a query (Rule 50). */
-  queryRetrieval: (query: string, pipelineId: string): Promise<RetrievalResult> => {
-    const params = new URLSearchParams({ query, pipeline_id: pipelineId });
-    return apiFetch(`/api/v1/query?${params.toString()}`);
-  },
+  // ── Retrieval Explorer ────────────────────────────────────────────────────────
+  /**
+   * POST /retrieve — retrieval-only inspection (rewrite -> hybrid search ->
+   * rerank, no answer generation). Real chunk IDs, real Recall@5 with
+   * MEASURED/NOT_COLLECTED provenance (P0.6-1 discipline) -- never a
+   * fabricated 0.5. Reuses the same SearchService/RerankService instances
+   * as the production GET /query answer-generation endpoint.
+   */
+  queryRetrieval: (request: RetrievalRequest): Promise<RetrievalResult> =>
+    apiFetch("/api/v1/retrieve", { method: "POST", body: JSON.stringify(request) }),
 
   // ── Documents Management (F-17; Chapter 31) ───────────────────────────────────
   /**

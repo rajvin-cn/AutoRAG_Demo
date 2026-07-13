@@ -3,7 +3,7 @@ import { SettingsSidebar } from "@/components/settings/SettingsSidebar";
 
 /**
  * Settings shell — shared layout for all /settings/* sub-routes (E-14).
- * Chapter 26 of Frontend Engineering Handbook.
+ * Settings sidebar (E-14).
  */
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -22,6 +22,7 @@ from app.models import (
     AuditLog,
     Base,
     Deployment,
+    Document,
     EvaluationRun,
     ExperimentRun,
     Organization,
@@ -37,6 +38,7 @@ ALL_MODELS = [
     User,
     Pipeline,
     PipelineVersion,
+    Document,
     EvaluationRun,
     RetrievalChunk,
     ExperimentRun,
@@ -44,11 +46,15 @@ ALL_MODELS = [
     AuditLog,
 ]
 
+# 10 tables (was 9 -- `documents` added by the Documents Management feature,
+# test updated 12-Jul-2026 to match; agent_metrics (ADR-006) is a real table
+# too but isn't ORM-mapped through app.models, so it's out of scope here).
 EXPECTED_TABLES = {
     "organizations",
     "users",
     "pipelines",
     "pipeline_versions",
+    "documents",
     "evaluation_runs",
     "retrieval_chunks",
     "experiment_runs",
@@ -61,7 +67,7 @@ ORG_SCOPED_MODELS = [m for m in ALL_MODELS if m is not Organization]
 
 # Only mutable business entities are soft-deletable; append-only / immutable
 # tables (versions, runs, chunks, experiments, deployments, audit_log) are not.
-SOFT_DELETE_MODELS = [Organization, User, Pipeline]
+SOFT_DELETE_MODELS = [Organization, User, Pipeline, Document]
 
 
 # ── Base / metadata unification ──────────────────────────────────────────────
@@ -77,7 +83,7 @@ def test_single_canonical_base() -> None:
     assert Base is DbBase
 
 
-def test_all_nine_tables_registered() -> None:
+def test_all_ten_tables_registered() -> None:
     assert set(Base.metadata.tables) == EXPECTED_TABLES
 
 
@@ -155,12 +161,15 @@ def test_soft_delete_columns() -> None:
         )
 
 
-# ── audit_log INSERT-ONLY contract (Rule 86 — 12 event types) ────────────────
+# ── audit_log INSERT-ONLY contract (Rule 86 — 14 event types) ────────────────
 
 
-def test_audit_log_has_twelve_event_types() -> None:
-    assert len(APPROVED_EVENT_TYPES) == 12
+def test_audit_log_has_fourteen_event_types() -> None:
+    """pii_redacted added 13-Jul-2026, migration 0011 (P0.7-2)."""
+    assert len(APPROVED_EVENT_TYPES) == 14
     assert "cost_limit_exceeded" in APPROVED_EVENT_TYPES
+    assert "guardrail_blocked" in APPROVED_EVENT_TYPES
+    assert "pii_redacted" in APPROVED_EVENT_TYPES
 
 
 def test_audit_log_event_type_check_constraint_present() -> None:

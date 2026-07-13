@@ -8,11 +8,12 @@
 The only write operation is insert(). If you need to "correct" an audit log
 entry, insert a new corrective event — never mutate existing rows.
 
-Approved event_types -- 13 total (see APPROVED_EVENT_TYPES in models):
+Approved event_types -- 14 total (see APPROVED_EVENT_TYPES in models):
   pipeline_created, pipeline_updated, ingest_started, ingest_completed,
   eval_started, eval_completed, deploy_started, deploy_completed,
   rollback_triggered, hitl_approved, hitl_rejected, cost_limit_exceeded,
   guardrail_blocked  (added 03-Jul-2026 -- migration 0007)
+  pii_redacted        (added 13-Jul-2026 -- migration 0011)
 
 Team 1 owns this file.
 Spec: .claude/specs/database.md § audit_log table
@@ -81,7 +82,7 @@ class AuditLogRepository:
             payload=payload,
             organization_id=organization_id,
             run_id=run_id,
-            trace_id=trace_id,
+            x_trace_id=trace_id,  # model column is x_trace_id, not trace_id (Rule 86 naming)
         )
         self._session.add(log_entry)
         await self._session.flush()

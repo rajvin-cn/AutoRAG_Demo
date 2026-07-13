@@ -29,7 +29,7 @@ export function Aurora() {
           right: "-15%",
           width: "65%",
           height: "65%",
-          background: "radial-gradient(ellipse, rgba(124,58,237,0.22) 0%, transparent 70%)",
+          background: "radial-gradient(ellipse, rgba(124,58,237,0.13) 0%, transparent 70%)",
           animationDuration: "22s",
           animationDelay: "-6s",
           animationDirection: "reverse",

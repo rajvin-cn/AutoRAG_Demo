@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ShieldCheck } from "lucide-react";
+import { Rocket, ShieldCheck } from "lucide-react";
+
+import { PageHeader } from "@/components/ui/page-header";
 
 import { usePipelines } from "@/hooks/use-pipelines";
 import { useDeployment } from "@/hooks/use-deployment";
@@ -53,16 +55,16 @@ export function DeploymentCenter() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold text-gray-900">Deployment Center</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Blue/Green deployment status, readiness gate, and Promote/Rollback controls.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Get Started · Step 4"
+        icon={Rocket}
+        title="Approve & Deploy"
+        description="Review the readiness gate, approve HITL runs, and promote with zero-downtime Blue/Green deployment — rollback is one click away."
+      />
 
       {/* Pipeline selector */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-        <label htmlFor="deploy-pipeline-select" className="text-xs font-medium text-gray-500">
+        <label htmlFor="deploy-pipeline-select" className="eyebrow">
           Pipeline
         </label>
         <select
@@ -70,7 +72,7 @@ export function DeploymentCenter() {
           value={selectedId ?? ""}
           onChange={(e) => setSelectedId(e.target.value || null)}
           disabled={pipelinesLoading || pipelines.length === 0}
-          className="w-full max-w-sm rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800 focus:border-accent focus:outline-none disabled:opacity-50"
+          className="w-full max-w-sm rounded-lg border border-[#E6EAF0] bg-white px-3 py-2 text-sm text-[#172033] outline-none focus:ring-2 focus:ring-blue-500/40 disabled:opacity-50"
         >
           {pipelines.length === 0 && <option value="">No pipelines available</option>}
           {pipelines.map((p) => (
@@ -79,8 +81,8 @@ export function DeploymentCenter() {
             </option>
           ))}
         </select>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-500">
-          <ShieldCheck className="h-3.5 w-3.5 text-accent-light" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F5F9] px-2.5 py-1 text-xs font-medium text-[#667085]">
+          <ShieldCheck className="h-3.5 w-3.5 text-violet-400" aria-hidden="true" />
           production
         </span>
       </div>

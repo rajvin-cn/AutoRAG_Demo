@@ -4,7 +4,7 @@ import { KnowledgeBasePageClient } from "@/components/knowledge/KnowledgeBasePag
 /**
  * /knowledge — Knowledge Base (F-18).
  * Server component: wraps AppShell + defers all interactivity to the client
- * container. Chapter 32 of the Frontend Engineering Handbook.
+ * container.
  */
 export default function KnowledgePage() {
   return (

@@ -53,7 +53,7 @@ export function PipelineMonitorTable({ telemetry, isLoading }: PipelineMonitorTa
                 <span className="ml-2 text-[10px] uppercase text-gray-400">{pipeline.status}</span>
               </th>
               <td className="px-4 py-3">
-                {score ? (
+                {score && score.unified_score !== null ? (
                   <span className={`inline-flex rounded px-2 py-0.5 text-xs font-semibold ${scoreColorClasses(score.unified_score)}`}>
                     {formatScore(score.unified_score)}
                   </span>

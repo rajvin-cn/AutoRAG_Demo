@@ -39,7 +39,7 @@ export function FloatingOrbs() {
         style={{
           width: 280, height: 280,
           bottom: "-5%", left: "25%",
-          background: "radial-gradient(circle, rgba(124,58,237,0.18) 0%, transparent 70%)",
+          background: "radial-gradient(circle, rgba(124,58,237,0.11) 0%, transparent 70%)",
           filter: "blur(90px)",
           animation: "orbDrift3 88s ease-in-out infinite",
           animationDelay: "-32s",
@@ -78,7 +78,7 @@ export function FloatingOrbs() {
         style={{
           width: 90, height: 90,
           top: "40%", left: "40%",
-          background: "radial-gradient(circle, rgba(139,92,246,0.22) 0%, transparent 70%)",
+          background: "radial-gradient(circle, rgba(139,92,246,0.14) 0%, transparent 70%)",
           filter: "blur(35px)",
           animation: "orbDrift6 80s ease-in-out infinite reverse",
           animationDelay: "-44s",

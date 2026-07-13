@@ -98,7 +98,7 @@ python scripts/post_pr_update.py --pass 8   # CHANGELOG.md + ROLLBACK_STRATEGY.m
 | **Project tree reference** | [../project-guides/PROJECT_TREE.md](../project-guides/PROJECT_TREE.md) | File-by-file navigation of entire repository |
 | **Make targets** | [../Makefile](../Makefile) | lint, test, format, setup, sync-check targets |
 | **Docker compose** | [../docker-compose.yml](../docker-compose.yml) | PostgreSQL, Redis, Prometheus, Grafana service definitions |
-| **Infra setup** | [../project-guides/ROLLBACK_STRATEGY.md](../project-guides/ROLLBACK_STRATEGY.md) | Deployment, rollback, CI/CD, Docker, troubleshooting |
+| **Infra setup** | [../project_docs/ROLLBACK_STRATEGY.md](../project_docs/ROLLBACK_STRATEGY.md) | Deployment, rollback, CI/CD, Docker, troubleshooting |
 | **Backend development** | [../autorag-server/README.md](../autorag-server/README.md) | FastAPI, LangGraph, local dev environment |
 | **Frontend development** | [../autorag-client/README.md](../autorag-client/README.md) | Next.js dashboard setup and development |
 | **Deployment** | [../infra/README.md](../infra/README.md) | Terraform provisioning, AWS deployment |

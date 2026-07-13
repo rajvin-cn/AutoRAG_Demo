@@ -4,7 +4,7 @@ import { EvaluationDashboard } from "@/components/evaluation/EvaluationDashboard
 /**
  * /evaluation — Evaluation Dashboard (E-11).
  * Server component: wraps AppShell + defers all interactivity to EvaluationDashboard.
- * Chapter 23 of Frontend Engineering Handbook.
+ * Evaluation Dashboard (E-11).
  */
 export default function EvaluationPage() {
   return (

@@ -234,7 +234,10 @@ async def test_f03_failure_type_uses_clarify_mode(
     captured_prompt: list[str] = []
 
     async def capture_call(
-        prompt: str, x_trace_id: str, max_tokens: int | None = None
+        prompt: str,
+        x_trace_id: str,
+        max_tokens: int | None = None,
+        **kwargs: object,
     ) -> LLMResponse:
         captured_prompt.append(prompt)
         return mock_llm_response
@@ -255,7 +258,10 @@ async def test_no_failure_type_uses_expand_mode(
     captured_prompt: list[str] = []
 
     async def capture_call(
-        prompt: str, x_trace_id: str, max_tokens: int | None = None
+        prompt: str,
+        x_trace_id: str,
+        max_tokens: int | None = None,
+        **kwargs: object,
     ) -> LLMResponse:
         captured_prompt.append(prompt)
         return mock_llm_response

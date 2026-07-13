@@ -12,6 +12,7 @@ import { RecommendationList } from "@/components/improver/RecommendationList";
 import { ComparisonTable } from "@/components/improver/ComparisonTable";
 import { PredictedImprovements } from "@/components/improver/PredictedImprovements";
 import { EvaluationQueue } from "@/components/improver/EvaluationQueue";
+import { ImproverAgentOutput } from "@/components/improver/ImproverAgentOutput";
 
 /**
  * Client-side Improver Workspace (F-15; Chapter 29): pipeline selector, current
@@ -44,7 +45,7 @@ export function ImproverWorkspace() {
 
   const pipeline = pipelines.find((p) => p.id === selectedId) ?? null;
   const runId = pipeline?.latest_run?.id ?? null;
-  const { score, isLoading, error, refetch } = useImprovement(runId);
+  const { score, improvement, isLoading, error, refetch } = useImprovement(runId);
 
   const current = useMemo(() => (pipeline ? extractConfig(pipeline) : null), [pipeline]);
   const derived = useMemo(
@@ -107,7 +108,7 @@ export function ImproverWorkspace() {
         <>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Section id="improve-current" title="Current Configuration">
-              <CurrentConfiguration version={pipeline.version} config={current} score={score} />
+              <CurrentConfiguration version={String(pipeline.current_version)} config={current} score={score} />
             </Section>
             <Section id="improve-recs" title="Recommended Changes">
               <RecommendationList recommendations={derived.recommendations} />
@@ -125,6 +126,12 @@ export function ImproverWorkspace() {
           <Section id="improve-predict" title="Baseline Metrics">
             <PredictedImprovements score={score} />
           </Section>
+
+          {improvement && (
+            <Section id="improve-agent-output" title="Improver Agent Output (real, backend-scored)">
+              <ImproverAgentOutput improvement={improvement} />
+            </Section>
+          )}
 
           <EvaluationQueue pipelineId={pipeline.id} hasChanges={derived.changedKeys.length > 0} />
         </>

@@ -248,3 +248,34 @@ class VectorService(BaseService):
             }
             for row in rows
         ]
+
+    async def list_all_chunks(
+        self,
+        pipeline_id: str,
+        version: str,
+        organization_id: str,
+    ) -> list[dict[str, Any]]:
+        """Return every chunk in a pipeline's table (no similarity ranking).
+
+        Used by the real-ground-truth Recall@5 path (Part A.1) to find the true
+        set of relevant chunks by content match, since chunk_id is regenerated
+        on every ingestion and cannot be hardcoded in a ground-truth fixture.
+        """
+        table = _table_name(pipeline_id, version)
+        result = await self.db.execute(
+            text(f"""
+                SELECT chunk_id, chunk_text, page_number, source_uri
+                FROM {table}
+                WHERE organization_id = :organization_id
+            """),
+            {"organization_id": organization_id},
+        )
+        return [
+            {
+                "chunk_id": row.chunk_id,
+                "chunk_text": row.chunk_text,
+                "page_number": row.page_number,
+                "source_uri": row.source_uri,
+            }
+            for row in result.fetchall()
+        ]

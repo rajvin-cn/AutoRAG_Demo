@@ -14,11 +14,12 @@ import { EvidenceViewer } from "@/components/diagnoser/EvidenceViewer";
 
 /**
  * Client-side Diagnoser Workspace (F-14; Chapter 28): pipeline selector, failure
- * classification, root cause, recommendations, and evidence — all sourced from
- * apiClient.getScore (the only real, working endpoint that exposes Diagnoser
- * output today). See types/index.ts's Diagnoser Workspace comment for why
- * FailureTimeline / SimilarFailures / per-recommendation confidence from the
- * original spec are not implemented — no backend history endpoint exists.
+ * classification, root cause, recommendations, evidence, and the real per-run
+ * Diagnoser verdict (confidence + remediation_hint + root_cause_analysis from
+ * GET /diagnose/{run_id} — real LLM-generated content, never fabricated).
+ * See types/index.ts's Diagnoser Workspace comment for why FailureTimeline /
+ * SimilarFailures / per-recommendation confidence from the original spec are
+ * not implemented — no backend history endpoint exists.
  */
 export function DiagnoserWorkspace() {
   const { pipelines, isLoading: pipelinesLoading } = usePipelines();
@@ -30,7 +31,7 @@ export function DiagnoserWorkspace() {
 
   const pipeline = pipelines.find((p) => p.id === selectedId) ?? null;
   const runId = pipeline?.latest_run?.id ?? null;
-  const { score, isLoading, error, refetch } = useDiagnosis(runId);
+  const { score, diagnosis, isLoading, error, refetch } = useDiagnosis(runId);
 
   return (
     <div className="space-y-6">
@@ -86,6 +87,34 @@ export function DiagnoserWorkspace() {
                 </h2>
                 <RootCausePanel score={score} />
               </section>
+
+              {diagnosis?.root_cause_analysis && (
+                <section aria-labelledby="diagnose-verdict-heading">
+                  <h2
+                    id="diagnose-verdict-heading"
+                    className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500"
+                  >
+                    Diagnoser Verdict
+                  </h2>
+                  <div className="rounded-lg border border-gray-200 bg-gray-50 p-5 space-y-3">
+                    {diagnosis.confidence !== null && (
+                      <p className="text-xs text-gray-500">
+                        Confidence:{" "}
+                        <span className="font-mono font-medium text-gray-800">
+                          {(diagnosis.confidence * 100).toFixed(0)}%
+                        </span>
+                      </p>
+                    )}
+                    <p className="text-sm text-gray-700">{diagnosis.root_cause_analysis}</p>
+                    {diagnosis.remediation_hint && (
+                      <p className="text-sm text-gray-500">
+                        <span className="font-medium text-gray-700">Remediation: </span>
+                        {diagnosis.remediation_hint}
+                      </p>
+                    )}
+                  </div>
+                </section>
+              )}
 
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <section aria-labelledby="diagnose-recs-heading">

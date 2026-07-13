@@ -11,11 +11,10 @@ interface CostLatencyPanelProps {
  * Rule 86: cost fields come from backend LLMService — never computed on the client.
  */
 export function CostLatencyPanel({ score }: CostLatencyPanelProps) {
-  const latencyOk = score.latency_p95_ms < 3000;
+  const latencyOk = score.latency_p95_ms !== null && score.latency_p95_ms < 3000;
+  const cost = score.cost_per_query_usd;
   const costFormatted =
-    score.cost_per_query_usd < 0.001
-      ? `$${(score.cost_per_query_usd * 1000).toFixed(4)}m`
-      : `$${score.cost_per_query_usd.toFixed(5)}`;
+    cost === null ? "—" : cost < 0.001 ? `$${(cost * 1000).toFixed(4)}m` : `$${cost.toFixed(5)}`;
 
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -24,21 +23,21 @@ export function CostLatencyPanel({ score }: CostLatencyPanelProps) {
         label="Cost / Query"
         value={costFormatted}
         sublabel={`Budget: $${0.01}`}
-        status={score.cost_per_query_usd <= 0.01 ? "ok" : "warn"}
+        status={cost === null ? "neutral" : cost <= 0.01 ? "ok" : "warn"}
       />
 
       {/* Latency */}
       <KpiCard
         label="Latency p95"
-        value={`${score.latency_p95_ms} ms`}
+        value={score.latency_p95_ms !== null ? `${score.latency_p95_ms} ms` : "Not collected"}
         sublabel="Gate: < 3 000 ms"
-        status={latencyOk ? "ok" : "warn"}
+        status={score.latency_p95_ms === null ? "neutral" : latencyOk ? "ok" : "warn"}
       />
 
       {/* Tokens */}
       <KpiCard
         label="Total Tokens"
-        value={score.total_tokens.toLocaleString()}
+        value={score.total_tokens === null ? "—" : score.total_tokens.toLocaleString()}
         sublabel="Prompt + completion"
         status="neutral"
       />
@@ -46,7 +45,7 @@ export function CostLatencyPanel({ score }: CostLatencyPanelProps) {
       {/* Provider */}
       <KpiCard
         label="LLM Provider"
-        value={score.llm_provider_used}
+        value={score.llm_provider_used ?? "—"}
         sublabel={providerPriority(score.llm_provider_used)}
         status={score.llm_provider_used === "gemini-flash-3.5" ? "ok" : "warn"}
       />
@@ -95,7 +94,8 @@ function KpiCard({ label, value, sublabel, status }: KpiCardProps) {
 function providerPriority(
   provider: ScoreResult["llm_provider_used"]
 ): string {
-  const labels: Record<ScoreResult["llm_provider_used"], string> = {
+  if (provider === null) return "Unknown";
+  const labels: Record<NonNullable<ScoreResult["llm_provider_used"]>, string> = {
     "gemini-flash-3.5": "Primary",
     "kimi-k2.6": "Fallback 1",
     "gemini-3.5": "Fallback 2 (expensive)",

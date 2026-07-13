@@ -4,8 +4,8 @@ import { useState } from "react";
 import { Layers, ChevronRight, Hash, FileText, BarChart2 } from "lucide-react";
 
 const CARD: React.CSSProperties = {
-  background: "linear-gradient(135deg, #0D1628 0%, #0A1020 100%)",
-  border: "1px solid rgba(99,120,255,0.12)",
+  background: "#FFFFFF",
+  border: "1px solid #D8DEE8",
   borderRadius: 12,
   padding: 20,
 };
@@ -84,13 +84,13 @@ function ChunkCard({ chunk, color, strategy }: {
         {chunk.parent_id && (
           <span style={{ fontSize: 10, color: "#8B5CF6", background: "#8B5CF615", padding: "1px 6px", borderRadius: 4 }}>child</span>
         )}
-        <span style={{ fontSize: 10, color: "#4A6080" }}>{chunk.tokens}t · p{chunk.page}</span>
-        <ChevronRight style={{ width: 11, height: 11, color: "#4A6080", transform: expanded ? "rotate(90deg)" : undefined, transition: "transform 140ms" }} />
+        <span style={{ fontSize: 10, color: "#667085" }}>{chunk.tokens}t · p{chunk.page}</span>
+        <ChevronRight style={{ width: 11, height: 11, color: "#667085", transform: expanded ? "rotate(90deg)" : undefined, transition: "transform 140ms" }} />
       </button>
       {expanded && (
         <div style={{ padding: "0 12px 10px" }}>
-          <p style={{ fontSize: 12, color: "#C0CEEA", lineHeight: 1.6, margin: 0 }}>{chunk.text}</p>
-          <div style={{ display: "flex", gap: 10, marginTop: 8, fontSize: 10, color: "#4A6080" }}>
+          <p style={{ fontSize: 12, color: "#101828", lineHeight: 1.6, margin: 0 }}>{chunk.text}</p>
+          <div style={{ display: "flex", gap: 10, marginTop: 8, fontSize: 10, color: "#667085" }}>
             <span>source_uri: {MOCK_DOC}</span>
             <span>chunk_strategy: {strategy}</span>
             <span>page_number: {chunk.page}</span>
@@ -113,7 +113,7 @@ export function ChunkExplorerPageClient() {
         <h1 style={{ fontSize: 24, fontWeight: 700, color: "#F1F5F9", marginBottom: 4 }}>
           Chunk Explorer
         </h1>
-        <p style={{ fontSize: 13, color: "#8899C4" }}>
+        <p style={{ fontSize: 13, color: "#667085" }}>
           Compare Semantic · Hierarchical · Late chunking strategies side-by-side for any document
         </p>
       </header>
@@ -123,7 +123,7 @@ export function ChunkExplorerPageClient() {
         <FileText style={{ width: 18, height: 18, color: "#60A5FA", flexShrink: 0 }} />
         <div>
           <div style={{ fontSize: 14, fontWeight: 600, color: "#E7ECFA" }}>{MOCK_DOC}</div>
-          <div style={{ fontSize: 12, color: "#4A6080" }}>142 total chunks · pipeline: pipe_018fd4cc · 3 strategies compared</div>
+          <div style={{ fontSize: 12, color: "#667085" }}>142 total chunks · pipeline: pipe_018fd4cc · 3 strategies compared</div>
         </div>
       </div>
 
@@ -137,13 +137,13 @@ export function ChunkExplorerPageClient() {
               key={s}
               onClick={() => setActiveStrategy(s)}
               style={{
-                flex: 1, padding: "12px 16px", borderRadius: 10, border: `1px solid ${active ? color + "60" : "rgba(99,120,255,0.12)"}`,
+                flex: 1, padding: "12px 16px", borderRadius: 10, border: `1px solid ${active ? color + "60" : "#D8DEE8"}`,
                 background: active ? `${color}15` : "rgba(255,255,255,0.02)",
                 cursor: "pointer", textAlign: "left",
               }}
             >
-              <div style={{ fontSize: 13, fontWeight: 700, color: active ? color : "#8899C4", marginBottom: 4 }}>{label}</div>
-              <div style={{ display: "flex", gap: 12, fontSize: 11, color: "#4A6080" }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: active ? color : "#667085", marginBottom: 4 }}>{label}</div>
+              <div style={{ display: "flex", gap: 12, fontSize: 11, color: "#667085" }}>
                 <span>{STATS[s].chunks} chunks</span>
                 <span>~{STATS[s].avgTokens}t avg</span>
                 <span>{STATS[s].coverage} doc coverage</span>
@@ -159,11 +159,11 @@ export function ChunkExplorerPageClient() {
         <section style={CARD}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
             <Layers style={{ width: 15, height: 15, color: STRATEGY_META[activeStrategy].color }} />
-            <h2 style={{ fontSize: 13, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+            <h2 style={{ fontSize: 13, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em" }}>
               {STRATEGY_META[activeStrategy].label} — {CHUNKS[activeStrategy].length} chunks
             </h2>
           </div>
-          <p style={{ fontSize: 12, color: "#8899C4", marginBottom: 14 }}>{STRATEGY_META[activeStrategy].desc}</p>
+          <p style={{ fontSize: 12, color: "#667085", marginBottom: 14 }}>{STRATEGY_META[activeStrategy].desc}</p>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {CHUNKS[activeStrategy].map(c => (
               <ChunkCard key={c.id} chunk={c} color={STRATEGY_META[activeStrategy].color} strategy={activeStrategy} />
@@ -174,7 +174,7 @@ export function ChunkExplorerPageClient() {
         {/* Strategy comparison stats */}
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <section style={CARD}>
-            <h2 style={{ fontSize: 13, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 14 }}>
+            <h2 style={{ fontSize: 13, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 14 }}>
               Strategy Comparison
             </h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -183,15 +183,15 @@ export function ChunkExplorerPageClient() {
                 const active = s === activeStrategy;
                 return (
                   <div key={s} style={{ padding: "10px 12px", borderRadius: 8, border: `1px solid ${active ? color + "40" : "rgba(99,120,255,0.08)"}`, background: active ? `${color}08` : "transparent" }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: active ? color : "#8899C4", marginBottom: 6 }}>{label}</div>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: active ? color : "#667085", marginBottom: 6 }}>{label}</div>
                     {[
                       { k: "Chunks", v: STATS[s].chunks },
                       { k: "Avg Tokens", v: STATS[s].avgTokens },
                       { k: "Coverage", v: STATS[s].coverage },
                     ].map(({ k, v }) => (
                       <div key={k} style={{ display: "flex", justifyContent: "space-between", fontSize: 11 }}>
-                        <span style={{ color: "#4A6080" }}>{k}</span>
-                        <span style={{ color: "#C0CEEA" }}>{v}</span>
+                        <span style={{ color: "#667085" }}>{k}</span>
+                        <span style={{ color: "#101828" }}>{v}</span>
                       </div>
                     ))}
                   </div>
@@ -201,7 +201,7 @@ export function ChunkExplorerPageClient() {
           </section>
 
           <section style={CARD}>
-            <h2 style={{ fontSize: 13, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>
+            <h2 style={{ fontSize: 13, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>
               Chunk Metadata Fields
             </h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12 }}>
@@ -215,14 +215,14 @@ export function ChunkExplorerPageClient() {
               ].map(({ field, desc }) => (
                 <div key={field} style={{ padding: "5px 8px", borderRadius: 6, background: "rgba(99,120,255,0.04)" }}>
                   <code style={{ fontSize: 10, color: "#7C9DFF" }}>{field}</code>
-                  <div style={{ fontSize: 11, color: "#4A6080", marginTop: 2 }}>{desc}</div>
+                  <div style={{ fontSize: 11, color: "#667085", marginTop: 2 }}>{desc}</div>
                 </div>
               ))}
             </div>
           </section>
 
           <section style={CARD}>
-            <h2 style={{ fontSize: 13, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 10 }}>
+            <h2 style={{ fontSize: 13, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 10 }}>
               Token Distribution
             </h2>
             {STRATEGIES.map(s => {
@@ -231,7 +231,7 @@ export function ChunkExplorerPageClient() {
               return (
                 <div key={s} style={{ marginBottom: 8 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 3 }}>
-                    <span style={{ color: "#8899C4" }}>{s}</span>
+                    <span style={{ color: "#667085" }}>{s}</span>
                     <span style={{ color }}>{STATS[s].avgTokens}t avg</span>
                   </div>
                   <div style={{ height: 6, borderRadius: 3, background: "rgba(99,120,255,0.1)" }}>
@@ -241,8 +241,8 @@ export function ChunkExplorerPageClient() {
               );
             })}
             <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8 }}>
-              <BarChart2 style={{ width: 12, height: 12, color: "#4A6080" }} />
-              <span style={{ fontSize: 10, color: "#4A6080" }}>Lower avg tokens = finer-grained retrieval</span>
+              <BarChart2 style={{ width: 12, height: 12, color: "#667085" }} />
+              <span style={{ fontSize: 10, color: "#667085" }}>Lower avg tokens = finer-grained retrieval</span>
             </div>
           </section>
         </div>

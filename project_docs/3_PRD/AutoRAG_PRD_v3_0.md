@@ -6,7 +6,7 @@ Product Requirements Document  ·  v3.0
 
 9-Agent LangGraph Architecture  ·  Advanced Chunking  ·  Supabase Stack  ·  EURI Unified Gateway  ·  ECR + ECS Fargate
 
-Version 3.0   |   03-Jul-2026   |   CONFIDENTIAL
+Version 3.1   |   12-Jul-2026 (line-by-line audit against live codebase)   |   CONFIDENTIAL
 
 Euron AI Product Engineering 2.0   |   For Engineering & Product Review
 
@@ -88,20 +88,20 @@ All improvements preserve the core Unified Score formula and approval framework 
 
 Unified Score formula — 0.25×R + 0.35×Q + 0.25×F − 0.10×L − 0.05×C (unchanged intellectual property)
 
-5-failure-type taxonomy — Retrieval Miss, Context Overflow, Hallucination, Answer Incompleteness, Latency Spike
+6-failure-type taxonomy — Retrieval Miss, Context Overflow, Hallucination, Answer Incompleteness, Latency Spike, Quality Drift (F-06 added G-6)
 
 Approval framework — Auto-Approve / Human-in-Loop / Mandatory Gate (3-mode risk-based gating)
 
 Pipeline Configurator — 6-question no-code setup → YAML config
 
-Audit log immutability — INSERT-ONLY audit_log with 12 event types
+Audit log immutability — INSERT-ONLY audit_log with 13 event types
 
 
 ## 1.3  Phase Targets (v3.0)
 
 | Phase | Target Date | Definition of Done |
 | --- | --- | --- |
-| Phase 1 — MVP | 26 June 2026 | 9-agent loop live; Unified Score ≥ 0.80 on 11-document golden set; all 14 endpoints; ECS Fargate deployed; dashboard navigable |
+| Phase 1 — MVP | 26 June 2026 | 9-agent loop live; Unified Score ≥ 0.80 on 11-document golden set; all 14 original endpoints (grew to 24 with F-17 Documents feature); ECS Fargate deployed; dashboard navigable |
 | Phase 2 — Scale | Sept 2026 | Memory Agent + Router Agent; multi-model support; RBAC + SSO; 1,000 GitHub stars |
 | Phase 3 — Enterprise Cloud | Dec 2026 | Managed SaaS; multi-tenant; 10 paying customers; ₹1.5 Cr ARR |
 
@@ -202,7 +202,7 @@ AutoRAG v3.0 is the only platform offering a complete closed-loop cycle: Build �
 | Pipeline Configurator (6 questions) | Multi-tenant workspace isolation | Fine-tuned custom embedding models |
 | Unified Scoring + RAGAS + Adversarial | SOC 2 Type II audit |  |
 | ECR + ECS Fargate deployment | Helm installer for K8s (Phase 2) |  |
-| Prometheus + Grafana (8 dashboards) |  |  |
+| Prometheus + Grafana (2 dashboards: overview + 8-panel AIOps) |  |  |
 | Human calibration (golden dataset) |  |  |
 | GitHub Actions CI/CD (8-stage) |  |  |
 
@@ -229,7 +229,7 @@ Start → Ingestion (load docs) → Query Rewriter (clarify questions) → Build
 | Context Compressor | Compress retrieved context before LLM call | NEW — directly fixes Context Overflow failure type | P1 |
 | Evaluator | Generate 50 Q&A; score pipeline; compute Unified Score | + RAGAS layer + 10 adversarial Q + judge reasoning | P1 |
 | Observer | Monitor score trends, query success rate, cost vs quality | Unchanged — adaptive inner loop from earlier versions | P1 |
-| Diagnoser | Classify failures into 5 types; generate recommendations | + RAGAS signals + judge reasoning as richer input | P1 |
+| Diagnoser | Classify failures into 6 types (incl. F-06 Quality Drift, G-6); generate recommendations | + RAGAS signals + judge reasoning as richer input | P1 |
 | Improver | Generate 3–5 variants; test; submit best for approval | Unchanged — approval framework retained | P1 |
 | Deployer | Deploy best-scoring version; health check; rollback | Targets ECS Fargate (not Kubernetes) in Phase 1 | P1 |
 | Memory Agent | Session-aware follow-up question handling | Planned for Phase 2 | P2 |
@@ -361,16 +361,18 @@ Each component is normalized 0–1. The total score ranges 0–1. Score ≥ 0.85
 | POST | /deploy/rollback | Rollback to prior ECS task definition version |
 | GET | /jobs/{job_id} | Poll async LangGraph job status |
 
+**Documents Management (F-17, added post-Phase-1) — 11 additional endpoints:** `GET /documents`, `GET /documents/{id}`, `GET /documents/{id}/download`, `PUT /documents/{id}`, `DELETE /documents/{id}`, `POST /documents/reprocess`, `GET /documents/{id}/status`, `POST /documents/bulk/delete`, `POST /documents/bulk/archive`, `POST /documents/bulk/reprocess`, `GET /documents/export/metadata`. Total live endpoint count: **25** (documented in full in `.claude/docs/API_SPEC.md` v1.1; the `/download` route was added 12-Jul-2026 to fix the PDF preview feature).
+
 
 ## 9.2  External Integrations (v3.0 Stack)
 
 | Integration | Purpose | Phase | Configuration |
 | --- | --- | --- | --- |
-| EURI Unified Gateway | LLM routing — primary: Gemini Flash 3.5 → fallback: KiMi K2.6 → Gemini 3.5 | P1 | EURI_API_KEY |
-| Gemini Flash 3.5 (Google) | Primary LLM — generation, judge, Improver reasoning | P1 | Routed via EURI_API_KEY |
-| KiMi K2.6 (Moonshot) | Fallback LLM — automatic retry if Gemini rate-limited | P1 | Routed via EURI_API_KEY |
-| Gemini Embedding 2 (Google) | Vector embeddings — 768-dim; production standard | P1 | Routed via EURI_API_KEY |
-| Cohere Rerank v3 | Cross-encoder reranking — highest ROI retrieval improvement | P1 | Routed via EURI_API_KEY |
+| EURI Unified Gateway | LLM routing — primary: Gemini Flash 3.5 → fallback: KiMi K2.6 → Gemini 3.5 | P1 | `GEMINI_API_KEY` / `KIMI_API_KEY` (hold EURI-issued keys, not Google/Moonshot keys directly; routed to `https://api.euron.one/api/v1/euri/v1`) |
+| Gemini Flash 3.5 (Google) | Primary LLM — generation, judge, Improver reasoning | P1 | Routed via `GEMINI_API_KEY` |
+| KiMi K2.6 (Moonshot) | Fallback LLM — automatic retry if Gemini rate-limited | P1 | Routed via `KIMI_API_KEY` |
+| Gemini Embedding 2 (Google) | Vector embeddings — 768-dim; production standard | P1 | Routed via `GEMINI_API_KEY` |
+| Cohere Rerank v3 | Cross-encoder reranking — highest ROI retrieval improvement | P1 | Routed via `GEMINI_API_KEY` (same EURI gateway) |
 | Custom PII Detection & Masking | PII masking at ingestion boundary | P1 | Built-in, no API key |
 | RAGAS library | Context Precision, Recall, Faithfulness, Relevancy evaluation | P1 | Open-source |
 | MLflow | Experiment artifact versioning and metric tracking | P1 | MLFLOW_TRACKING_URI |
@@ -401,17 +403,23 @@ Each component is normalized 0–1. The total score ranges 0–1. Score ≥ 0.85
 
 ## 10.2  Key Database Tables
 
+> Corrected 12-Jul-2026 against `autorag-server/app/models/` (the real SQLAlchemy models) —
+> `query_logs`, `agent_retries`, and `doc_relationships` were planning-stage names that were never
+> implemented as separate tables; retry/circuit-breaker events live inside each run's
+> `execution_trace` (GraphState field), not a dedicated table. Full schema: `.claude/docs/DB_SCHEMA.md`.
+
 | Table | Purpose |
 | --- | --- |
-| pipelines | YAML config snapshots; scoring weights; approval_mode; chunk_strategy; retrieval_config |
-| pipeline_runs | Each eval run — Unified Score + RAGAS scores + adversarial_pass; status; started_at; finished_at |
-| evaluations | Per-Q&A results — question, expected, generated, failure_type, judge_reasoning, ragas_scores JSONB |
-| experiments | Improvement variants — parent_run_id, variant_diff, score_delta, approved_by |
+| pipelines | YAML config snapshot; embedding_model; chunk_strategy; current_version |
+| pipeline_versions | Immutable per-version snapshots (one row per deployed pipeline version) |
+| evaluation_runs | Each eval run — Unified Score + RAGAS scores + adversarial_pass; status (incl. `failed` since migration 0009); started_at; finished_at |
+| experiment_runs | MLflow-linked improvement variants — parent_run_id, variant_diff, score_delta |
+| retrieval_chunks | Chunk-level metadata — source_uri, chunk_strategy, page_number |
+| documents | F-17: uploaded document tracking — status, tags, categories, embedding_status, chunk_count |
 | deployments | ECS task definition ARN, status, deployed_at, rolled_back_at, health_check_score |
-| audit_log | Append-only — INSERT-ONLY — 12 event types — no UPDATE/DELETE ever |
-| query_logs | Production /query traffic — feeds Observer; includes query_rewriter_output |
-| agent_retries | Resilience log — every retry and circuit-breaker event — links to run_id |
-| doc_relationships | Cross-document citation graph — cites / supersedes / amends / references |
+| audit_log | Append-only — INSERT-ONLY — 13 event types — no UPDATE/DELETE ever |
+| organizations | Multi-tenant root — every other table scopes to `organization_id` |
+| users | User accounts |
 
 
 ## 10.3  Data Privacy (v3.0)
@@ -422,7 +430,7 @@ Each component is normalized 0–1. The total score ranges 0–1. Score ≥ 0.85
 
 **GDPR cascade deletion** — /delete/{pipeline_id} removes files from Supabase Storage, chunks from Vector table, configs from PostgreSQL atomically.
 
-**Masked secrets** — API keys (EURI_API_KEY, SUPABASE_KEY, etc.) never in plaintext logs; never in source code or YAML; stored in AWS Secrets Manager (prod) or .env (dev).
+**Masked secrets** — API keys (GEMINI_API_KEY, KIMI_API_KEY, SUPABASE_KEY, etc.) never in plaintext logs; never in source code or YAML; stored in AWS Secrets Manager (prod) or .env (dev).
 
 **Minimal LLM sharing** — only schema metadata and 5 anonymised rows sent to EURI gateway providers; never full documents.
 
@@ -467,27 +475,41 @@ Each component is normalized 0–1. The total score ranges 0–1. Score ≥ 0.85
 
 **Local inference hard-block** — if inference_mode: local, cloud model never recommended by Improver.
 
-**PII halts ingestion** — Custom PII Detection pauses processing until human decision in audit_log.
+**PII is masked, not blocked** — Custom PII Detection redacts detected PII in-line (canonical engine,
+`app/services/pii_engine.py`) and ingestion continues with the masked text; a `pii_redacted` audit_log
+event records safe metadata (counts by type, source, detector version — never the original value).
+**Corrected 13-Jul-2026 (P0.7-4)**: an earlier draft of this line described a hard "pause pending
+human decision" behavior that was never implemented — no PII review queue or blocking gate exists in
+the runtime. Only a genuine, currently out-of-scope high-risk detection category (none defined yet)
+would warrant a real `BLOCKED_GUARDRAIL` state with its own `guardrail_blocked` audit event, distinct
+from routine successful redaction.
 
 **Prompt injection defence** — delimited blocks + JSON schema validation on all LLM outputs.
 
 
-## 12.2  Audit Log — 12 Event Types
+## 12.2  Audit Log — 14 Event Types
 
-| Event Type | Trigger | Key Fields |
-| --- | --- | --- |
-| pipeline.created | POST /pipelines | user, config_yaml, chunk_strategy, retrieval_config, approval_mode |
-| pipeline.evaluated | Evaluator Agent | run_id, unified_score, ragas_scores, adversarial_pass, failure_distribution |
-| pipeline.improved | Improver variant tested | parent_run_id, variant_diff, score_delta, approved_by_mode |
-| pipeline.approved | POST /approve | run_id, approver_id, decision, risk_level, reason |
-| pipeline.deployed | POST /deploy | run_id, ecs_task_arn, environment, canary_percent |
-| pipeline.rolled_back | Auto or manual rollback | from_run_id, to_run_id, trigger_reason |
-| document.ingested | POST /ingest | doc_id, chunk_strategy_used, pii_flags, chunk_count |
-| document.deleted | DELETE /pipelines/{id} | pipeline_id, deleted_by, retention_policy_applied |
-| agent.fallback_triggered | Provider failover | agent_name, run_id, failed_provider, fallback_provider |
-| agent.retry_succeeded | Retry recovered successfully | agent_name, run_id, attempt_num, provider_used, latency_ms |
-| agent.circuit_open | Circuit breaker opened | agent_name, provider, consecutive_failures, opened_at |
-| cost.limit_exceeded | Cost guardrail breach (Rule 86) | agent_name, cost_usd, budget_type, x_trace_id |
+> Corrected 12-Jul-2026, updated 13-Jul-2026 (P0.7-2): the event names below match
+> `APPROVED_EVENT_TYPES` in `autorag-server/app/models/audit_log.py` verbatim. An earlier draft of
+> this table used aspirational dot-notation names (e.g. `pipeline.created`) that were never
+> implemented — the real schema uses `snake_case` and a smaller, differently-scoped set of events.
+
+| Event Type | Trigger |
+| --- | --- |
+| pipeline_created | POST /pipelines |
+| pipeline_updated | PATCH/PUT on a pipeline |
+| ingest_started | POST /ingest begins |
+| ingest_completed | Ingestion Agent finishes |
+| eval_started | POST /evaluate begins |
+| eval_completed | Evaluator Agent finishes |
+| deploy_started | POST /deploy begins |
+| deploy_completed | Deployer Agent finishes |
+| rollback_triggered | Auto or manual rollback |
+| hitl_approved | POST /approve — decision=approve |
+| hitl_rejected | POST /approve — decision=reject |
+| cost_limit_exceeded | Cost guardrail breach (Rule 86) |
+| guardrail_blocked | Prompt injection / safety block (ai-guardrails.md Rule 4+9) |
+| pii_redacted | Successful PII redaction — safe metadata only, never a block (Rule 70, P0.7-2) |
 
 
 # 13   Monitoring, Observability & LLMOps
@@ -498,7 +520,7 @@ Each component is normalized 0–1. The total score ranges 0–1. Score ≥ 0.85
 | Capability | Implemented (Phase 1) | Phase 2 |
 | --- | --- | --- |
 | Logs | AWS CloudWatch Logs | Loki + Grafana (richer querying) |
-| Metrics | Prometheus + Grafana (8 dashboards) | OpenTelemetry (richer agent-level spans) |
+| Metrics | Prometheus + Grafana (2 dashboards: overview + 8-panel AIOps) | OpenTelemetry (richer agent-level spans) |
 | Tracing | AWS X-Ray | OpenTelemetry (richer agent-level spans) |
 | Errors | Grafana Alerting + CloudWatch Alarms | OpenTelemetry (richer spans) |
 | AI metrics | Observer Agent + Prometheus AI metrics | Extended ML observability |
@@ -568,7 +590,13 @@ MLflow logs `cost_per_query_usd`, `latency_p95_ms`, `unified_score`, `total_toke
 
 # 15   UX & UI Requirements
 
-The Next.js dashboard ships with 19 screens across five workflows (11 from Sprint 4/Phase E + 8 from Sprint 6/Phase F). The 3-layer evaluation results (RAGAS + Adversarial) are shown within the existing Score Card and Failure Detail screens.
+The Next.js dashboard ships with 19 task-tracked screens across five workflows (11 from Sprint 4/Phase E + 8 from Sprint 6/Phase F). The 3-layer evaluation results (RAGAS + Adversarial) are shown within the existing Score Card and Failure Detail screens.
+
+> Note (12-Jul-2026): the 19 screens below are the task-tracked subset with an assigned task ID.
+> `autorag-client/app/` actually contains **36** `page.tsx` routes — the remainder (`/chat`, `/chunks`,
+> `/cost`, `/datasets`, `/embeddings`, `/infrastructure`, `/prompts`, `/security`, `/workflow`, and
+> `/agents` + `/agents/[agent]`) were built without a formal PRD task entry. See
+> `project_docs/PROJECT_TREE.md` Section 3 for the full page list.
 
 | Token | Value | Usage |
 | --- | --- | --- |
@@ -594,7 +622,7 @@ The Next.js dashboard ships with 19 screens across five workflows (11 from Sprin
 | Forgot Password | `/(auth)/forgot-password` | E-9 ✅ | Reset link sent via Supabase Auth |
 | Dashboard | `/dashboard` | E-4 ✅ | Pipeline list, KPI cards, HITL approval queue |
 | Configurator Wizard | `/configurator` | E-5 ✅ | 6-step wizard: Upload → Chunking → Retrieval → Generation → Eval → Deploy |
-| Pipeline Progress | `/dashboard/[id]` | E-6 ✅ | Real-time 9-agent node map with live status |
+| Pipeline Progress | `/dashboard/[id]` | E-6 ❌ **NOT BUILT** | Real-time 9-agent node map with live status — corrected 12-Jul-2026: `autorag-client/app/dashboard/` contains only `page.tsx`, no `[id]/page.tsx`. TASK_TRACKER.md marks E-6 done based on a different, since-superseded route; needs re-verification or re-opening as a task. |
 | Retrieval | `/retrieve` | E-10 ✅ | Query → Rewrite → Chunks with scores → Latency breakdown |
 | Evaluation | `/evaluation` | E-11 ✅ | Unified Score gauge + RAGAS metrics + hallucination score |
 | Deployment | `/deploy` | E-12 ✅ | Blue/Green traffic split + Promote/Rollback controls |
@@ -622,12 +650,12 @@ The Next.js dashboard ships with 19 screens across five workflows (11 from Sprin
 | Property | Standard |
 | --- | --- |
 | Framework | Next.js 15 + TypeScript + Tailwind CSS + shadcn/ui |
-| Theme | Dark-first — background `#030712`, light mode opt-in via `darkMode: 'class'` |
-| Accent purple | `#7C3AED` (Rule 25 SOT) |
+| Theme | Light-first (flipped 12-Jul-2026, ADR-008) — canvas `#F6F8FC`, dark mode opt-in via `darkMode: 'class'`. `/login` keeps its dark/animated treatment as a documented exception. |
+| Primary accent | `#5B5CE2` Indigo; functional color per closed-loop stage (Rule 25 SOT, `frontend_design.md` §2/§11) |
 | Typography | Inter (UI) + JetBrains Mono (trace IDs, code, score values) |
 | Animation rule | `prefers-reduced-motion` guard mandatory on every CSS animation |
 | Testing | Vitest (unit) + Playwright (E2E) — Storybook is NOT in the stack |
-| Full spec | `project-guides/Frontend-Engineering-Handbook-v2.0.md` (36 chapters — Ch 10-14 design system, Ch 19-34 screen specs) (local disk — gitignored) |
+| Full spec | `.claude/docs/frontend_design.md` (single design system SOT) |
 
 
 # 16   Deployment & DevOps — ECR + ECS Fargate
@@ -649,6 +677,10 @@ Phase 1 deploys to ECR + ECS Fargate — not Kubernetes. This removes 2–3 week
 
 
 ## 16.2  CI/CD Pipeline (8 Stages)
+
+> Status (12-Jul-2026): Stages 1-4 (`lint.yml`, `test.yml`, `security.yml`, `docker-build.yml`) run
+> live on every push/PR. Stages 5-8 exist as `deploy.disabled.yml` / `infra.disabled.yml` in
+> `.github/workflows/` — disabled pending AWS infrastructure provisioning, not yet exercised in CI.
 
 | Stage | Tool | Action | Pass Criteria |
 | --- | --- | --- | --- |
@@ -813,6 +845,6 @@ Blockers: raised by Wednesday EOD in #autorag-eng — Engineering Lead unblocks 
 
 **Vector Database**: A database optimized for storing and searching numerical vectors (embeddings). Used to find documents similar to a user's query.
 
-AutoRAG  |  PRD v3.0  |  Euron AI Product Engineering 2.0  |  03-Jul-2026
+AutoRAG  |  PRD v3.1  |  Euron AI Product Engineering 2.0  |  12-Jul-2026
 
 CONFIDENTIAL — For Engineering & Product Review

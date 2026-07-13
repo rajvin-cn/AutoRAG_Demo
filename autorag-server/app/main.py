@@ -9,6 +9,8 @@ Production:
     uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4
 """
 
+import logging
+import sys
 import uuid
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -24,6 +26,21 @@ from starlette.responses import Response
 from app.core.config import settings
 from app.core.workflow import create_workflow_with_checkpointer
 from app.routes.api import api_router
+
+# ─────────────────────────────────────────────────────────────
+# Stdlib Logging Configuration
+# ─────────────────────────────────────────────────────────────
+# Every LangGraph node module uses `logging.getLogger(__name__)` (stdlib),
+# separate from the structlog-based route-level loggers. Without this call
+# the root logger has no handler and defaults to WARNING, so every node's
+# INFO-level progress log (parse/chunk/embed steps) is silently dropped --
+# a Rule 85 violation that makes production debugging blind. structlog's
+# own ConsoleRenderer output is unaffected by this.
+logging.basicConfig(
+    level=logging.DEBUG if settings.is_local else logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    stream=sys.stdout,
+)
 
 # ─────────────────────────────────────────────────────────────
 # Startup Validation + LangGraph Checkpointer Init
@@ -52,6 +69,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         # Idempotent: ON CONFLICT DO NOTHING makes restarts safe.
         if settings.environment == "local":
             from sqlalchemy import text
+
             from app.core.database import AsyncSessionLocal
             async with AsyncSessionLocal() as _db:
                 await _db.execute(
@@ -77,6 +95,21 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                         "name": "Local Demo Pipeline",
                         "status": "ready",
                         "model": "gemini-embedding-2",
+                    },
+                )
+                # Seed the local auth-bypass user (app/auth/dependencies.py) so FK
+                # columns that reference users.id (e.g. documents.uploaded_by) resolve.
+                await _db.execute(
+                    text(
+                        "INSERT INTO users (id, organization_id, email, full_name, role) "
+                        "VALUES (:id, :org_id, :email, :full_name, :role) ON CONFLICT DO NOTHING"
+                    ),
+                    {
+                        "id": "00000000-0000-0000-0000-000000000001",
+                        "org_id": "00000000-0000-0000-0000-000000000001",
+                        "email": "dev@local",
+                        "full_name": "Local Dev User",
+                        "role": "admin",
                     },
                 )
                 await _db.commit()
@@ -287,6 +320,44 @@ async def execute_agent_loop(
 # ─────────────────────────────────────────────────────────────
 # Global Exception Handler
 # ─────────────────────────────────────────────────────────────
+
+
+@app.exception_handler(HTTPException)
+async def http_exception_handler(
+    request: Request,
+    exc: HTTPException,
+) -> JSONResponse:
+    """
+    Normalizes every HTTPException (raised anywhere in the app) into the
+    standard {status, data, error, request_id} envelope (API_SPEC.md v1.1),
+    so apiClient's generic error extraction (envelope.error?.message) always
+    surfaces the real message instead of falling back to "HTTP {status}".
+
+    `detail` may be a plain string (FastAPI default) or a dict with
+    error/message keys (this codebase's common pattern) — both are handled.
+    """
+    trace_id = request.headers.get("X-Trace-ID", "")
+    detail = exc.detail
+
+    if isinstance(detail, dict):
+        code = str(detail.get("code") or detail.get("error") or "HTTP_ERROR").upper()
+        message = str(detail.get("message") or detail)
+        error_body: dict[str, Any] = {"code": code, "message": message}
+        extra = {k: v for k, v in detail.items() if k not in ("code", "error", "message", "request_id")}
+        if extra:
+            error_body["details"] = extra
+    else:
+        error_body = {"code": "HTTP_ERROR", "message": str(detail)}
+
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "status": "error",
+            "data": None,
+            "error": error_body,
+            "request_id": trace_id,
+        },
+    )
 
 
 @app.exception_handler(Exception)

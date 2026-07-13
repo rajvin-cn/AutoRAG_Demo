@@ -33,21 +33,22 @@ export interface ObserverKPIs {
   alertCount: number;
 }
 
-function mean(values: number[]): number | null {
-  if (values.length === 0) return null;
-  return values.reduce((a, b) => a + b, 0) / values.length;
+function mean(values: Array<number | null>): number | null {
+  const present = values.filter((v): v is number => v !== null);
+  if (present.length === 0) return null;
+  return present.reduce((a, b) => a + b, 0) / present.length;
 }
 
 /** Aggregate KPIs across the telemetry rows that actually carry a score. */
 export function computeObserverKPIs(telemetry: PipelineTelemetry[]): ObserverKPIs {
   const scored = telemetry.filter((t): t is PipelineTelemetry & { score: ScoreResult } => t.score !== null);
   return {
-    activePipelines: telemetry.filter((t) => t.pipeline.status === "active").length,
+    activePipelines: telemetry.filter((t) => t.pipeline.status === "ready").length,
     monitoredCount: scored.length,
     avgUnifiedScore: mean(scored.map((t) => t.score.unified_score)),
     avgLatencyMs: mean(scored.map((t) => t.score.latency_p95_ms)),
     avgCostPerQuery: mean(scored.map((t) => t.score.cost_per_query_usd)),
-    totalTokens: scored.reduce((sum, t) => sum + t.score.total_tokens, 0),
+    totalTokens: scored.reduce((sum, t) => sum + (t.score.total_tokens ?? 0), 0),
     alertCount: deriveAlerts(telemetry).length,
   };
 }
@@ -65,8 +66,8 @@ export interface ObserverAlert {
 
 /** Human label for a pipeline (name falls back to short id), suffixed with version. */
 export function pipelineLabel(pipeline: PipelineWithRun): string {
-  const base = pipeline.name ?? `Pipeline ${pipeline.id.slice(0, 8)}`;
-  return `${base} · v${pipeline.version}`;
+  const base = pipeline.name || `Pipeline ${pipeline.id.slice(0, 8)}`;
+  return `${base} · v${pipeline.current_version}`;
 }
 
 /**
@@ -77,16 +78,18 @@ export function deriveAlerts(telemetry: PipelineTelemetry[]): ObserverAlert[] {
   const alerts: ObserverAlert[] = [];
 
   for (const { pipeline, score } of telemetry) {
-    if (!score) continue;
+    // unified_score is null when a run failed before Evaluator ever ran --
+    // no score-based alert is meaningful for a run that was never scored.
+    if (!score || score.unified_score === null) continue;
     const label = pipelineLabel(pipeline);
 
-    if (score.faithfulness < FAITHFULNESS_HARD_BLOCK) {
+    if (score.faithfulness !== null && score.faithfulness < FAITHFULNESS_HARD_BLOCK) {
       alerts.push({
         id: `${pipeline.id}-faith`,
         pipelineLabel: label,
         severity: "critical",
         category: "Hallucination",
-        message: `Faithfulness ${score.faithfulness.toFixed(2)} below ${FAITHFULNESS_HARD_BLOCK} hard-block gate.`,
+        message: `Faithfulness ${score.faithfulness!.toFixed(2)} below ${FAITHFULNESS_HARD_BLOCK} hard-block gate.`,
       });
     }
     if (!score.adversarial_passed) {
@@ -115,7 +118,7 @@ export function deriveAlerts(telemetry: PipelineTelemetry[]): ObserverAlert[] {
         message: `Unified Score ${score.unified_score.toFixed(2)} in the HITL band (< ${DEPLOY_GATE}).`,
       });
     }
-    if (score.latency_p95_ms > LATENCY_SLA_MS) {
+    if (score.latency_p95_ms !== null && score.latency_p95_ms > LATENCY_SLA_MS) {
       alerts.push({
         id: `${pipeline.id}-lat`,
         pipelineLabel: label,
@@ -130,7 +133,7 @@ export function deriveAlerts(telemetry: PipelineTelemetry[]): ObserverAlert[] {
   return alerts.sort((a, b) => rank[a.severity] - rank[b.severity]);
 }
 
-// ── Recommendations (§27.15) ──────────────────────────────────────────────────
+// ── Recommendations ────────────────────────────────────────────────────────────
 /** Failure-code → informational recommendation (mirrors the Diagnoser hints). */
 const RECOMMENDATION_TEXT: Record<FailureCode, string> = {
   "F-01": "Enable hybrid retrieval (BM25 + dense) and lower the similarity threshold to recover recall.",
@@ -138,6 +141,7 @@ const RECOMMENDATION_TEXT: Record<FailureCode, string> = {
   "F-03": "Increase retrieval k and enable reranking to raise faithfulness.",
   "F-04": "Review the prompt template and retrieved context for completeness gaps.",
   "F-05": "Reduce top-k and enable context compression to cut latency.",
+  "F-06": "Trigger the Improver agent to generate hyperparameter variants; review chunking strategy and embedding model version for data drift.",
 };
 
 export interface ObserverRecommendation {
@@ -179,12 +183,19 @@ export interface ChartPoint {
 /** One point per monitored pipeline, ordered as given (skips unscored rows). */
 export function buildChartData(telemetry: PipelineTelemetry[]): ChartPoint[] {
   return telemetry
-    .filter((t): t is PipelineTelemetry & { score: ScoreResult } => t.score !== null)
+    .filter(
+      (
+        t,
+      ): t is PipelineTelemetry & {
+        score: ScoreResult & { unified_score: number; latency_p95_ms: number };
+      } =>
+        t.score !== null && t.score.unified_score !== null && t.score.latency_p95_ms !== null,
+    )
     .map((t) => ({
-      label: `v${t.pipeline.version}`,
+      label: `v${t.pipeline.current_version}`,
       unified_score: t.score.unified_score,
       latency_ms: t.score.latency_p95_ms,
-      total_tokens: t.score.total_tokens,
+      total_tokens: t.score.total_tokens ?? 0,
     }));
 }
 

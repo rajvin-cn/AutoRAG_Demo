@@ -3,50 +3,51 @@
 import { useState } from "react";
 import { Play, FlaskConical, Loader2 } from "lucide-react";
 import { apiClient } from "@/services/api-client";
+import type { RetrievalResult } from "@/types";
 
+/* Light theme (13-Jul-2026 contrast correction) -- was a dark-gradient card
+   left over from the pre-ADR-008 dark shell, unreadable against the light
+   canvas everywhere else in the app. */
 const CARD: React.CSSProperties = {
-  background: "linear-gradient(135deg, #0D1628 0%, #0A1020 100%)",
-  border: "1px solid rgba(99,120,255,0.12)",
+  background: "#FFFFFF",
+  border: "1px solid #D8DEE8",
   borderRadius: 12,
   padding: 20,
+  boxShadow: "0 1px 2px rgba(16,24,40,0.04), 0 4px 12px rgba(16,24,40,0.035)",
 };
 
-interface RunResult {
-  answer: string;
-  unified_score: number | null;
-  faithfulness: number | null;
-  latency_ms: number;
-  cost_usd: number;
-  chunks_retrieved: number;
-  strategy: string;
-  provider: string;
-}
-
+/**
+ * P0.7 follow-up (13-Jul-2026): the previous version cast the response
+ * `as unknown as RawQueryResponse` and read `unified_score`/`faithfulness`/
+ * `cost_usd`/`provider`/`answer` fields that no real backend route has ever
+ * returned -- unified_score/faithfulness/cost/provider always silently
+ * fell back to fabricated defaults (0, "N/A", "gemini-flash-3.5"). This now
+ * uses the real POST /api/v1/retrieve response directly: retrieval-only,
+ * no answer generation, no score -- honest about what a retrieval sandbox
+ * actually is.
+ */
 export function PlaygroundPageClient() {
   const [query, setQuery] = useState("");
   const [pipelineId, setPipelineId] = useState("");
-  const [chunking, setChunking] = useState("semantic");
-  const [retrieval, setRetrieval] = useState("hybrid");
+  const [topK, setTopK] = useState(5);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<RunResult | null>(null);
+  const [result, setResult] = useState<RetrievalResult | null>(null);
 
   const handleRun = async () => {
-    if (!query.trim()) return;
+    if (!query.trim() || !pipelineId.trim()) {
+      setError("Both a query and a pipeline ID are required.");
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
-      const data = await apiClient.queryRetrieval(query.trim(), pipelineId.trim() || "default");
-      setResult({
-        answer: (data as any).answer ?? data.chunks?.[0]?.text ?? "(no answer returned)",
-        unified_score: (data as any).unified_score ?? null,
-        faithfulness: (data as any).faithfulness ?? null,
-        latency_ms: data.metrics?.total_latency_ms ?? 0,
-        cost_usd: (data as any).cost_usd ?? 0,
-        chunks_retrieved: data.chunks?.length ?? 0,
-        strategy: chunking,
-        provider: (data as any).provider ?? "gemini-flash-3.5",
+      const data = await apiClient.queryRetrieval({
+        pipeline_id: pipelineId.trim(),
+        query: query.trim(),
+        top_k: topK,
       });
+      setResult(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Query failed");
     } finally {
@@ -57,8 +58,10 @@ export function PlaygroundPageClient() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <header>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#F1F5F9", marginBottom: 4 }}>Pipeline Playground</h1>
-        <p style={{ fontSize: 13, color: "#8899C4" }}>
+        {/* Was #F1F5F9 (near-white) on the light canvas -- effectively invisible
+            after the light-theme migration (13-Jul-2026 readability fix). */}
+        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#101828", marginBottom: 4 }}>Pipeline Playground</h1>
+        <p style={{ fontSize: 13, color: "#475467" }}>
           Sandbox environment — test queries against your pipeline without affecting production.
           No Unified Score gate enforced.
         </p>
@@ -78,12 +81,12 @@ export function PlaygroundPageClient() {
 
       {/* Config panel */}
       <div style={CARD}>
-        <h3 style={{ fontSize: 12, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 14 }}>
+        <h3 style={{ fontSize: 12, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 14 }}>
           Sandbox Configuration
         </h3>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 180px 180px 180px auto", gap: 12, alignItems: "flex-end" }}>
           <div>
-            <label style={{ display: "block", fontSize: 11, color: "#8899C4", marginBottom: 6 }}>Test Query</label>
+            <label style={{ display: "block", fontSize: 11, color: "#667085", marginBottom: 6 }}>Test Query</label>
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -91,56 +94,38 @@ export function PlaygroundPageClient() {
               onKeyDown={(e) => e.key === "Enter" && handleRun()}
               style={{
                 width: "100%", padding: "9px 12px",
-                background: "rgba(0,0,0,0.3)", border: "1px solid rgba(99,120,255,0.20)",
-                borderRadius: 8, color: "#C0CEEA", fontSize: 13,
+                background: "#F3F6FA", border: "1px solid #D0D5DD",
+                borderRadius: 8, color: "#101828", fontSize: 13,
               }}
             />
           </div>
           <div>
-            <label style={{ display: "block", fontSize: 11, color: "#8899C4", marginBottom: 6 }}>Pipeline ID</label>
+            <label style={{ display: "block", fontSize: 11, color: "#667085", marginBottom: 6 }}>Pipeline ID</label>
             <input
               value={pipelineId}
               onChange={(e) => setPipelineId(e.target.value)}
               placeholder="optional"
               style={{
                 width: "100%", padding: "9px 12px",
-                background: "rgba(0,0,0,0.3)", border: "1px solid rgba(99,120,255,0.20)",
-                borderRadius: 8, color: "#C0CEEA", fontSize: 13,
+                background: "#F3F6FA", border: "1px solid #D0D5DD",
+                borderRadius: 8, color: "#101828", fontSize: 13,
               }}
             />
           </div>
           <div>
-            <label style={{ display: "block", fontSize: 11, color: "#8899C4", marginBottom: 6 }}>Chunking Strategy</label>
-            <select
-              value={chunking}
-              onChange={(e) => setChunking(e.target.value)}
+            <label style={{ display: "block", fontSize: 11, color: "#667085", marginBottom: 6 }}>Top-K</label>
+            <input
+              type="number"
+              min={1}
+              max={20}
+              value={topK}
+              onChange={(e) => setTopK(parseInt(e.target.value, 10) || 5)}
               style={{
-                width: "100%", padding: "9px 10px",
-                background: "#0D1628", border: "1px solid rgba(99,120,255,0.20)",
-                borderRadius: 8, color: "#C0CEEA", fontSize: 12,
+                width: "100%", padding: "9px 12px",
+                background: "#F3F6FA", border: "1px solid #D0D5DD",
+                borderRadius: 8, color: "#101828", fontSize: 13,
               }}
-            >
-              <option value="semantic">Semantic</option>
-              <option value="hierarchical">Hierarchical</option>
-              <option value="late">Late (token-level)</option>
-            </select>
-          </div>
-          <div>
-            <label style={{ display: "block", fontSize: 11, color: "#8899C4", marginBottom: 6 }}>Retrieval Mode</label>
-            <select
-              value={retrieval}
-              onChange={(e) => setRetrieval(e.target.value)}
-              style={{
-                width: "100%", padding: "9px 10px",
-                background: "#0D1628", border: "1px solid rgba(99,120,255,0.20)",
-                borderRadius: 8, color: "#C0CEEA", fontSize: 12,
-              }}
-            >
-              <option value="dense">Dense only</option>
-              <option value="hybrid">Hybrid (Dense+BM25)</option>
-              <option value="reranked">Hybrid + Rerank</option>
-              <option value="hyde">Hybrid + HyDE</option>
-            </select>
+            />
           </div>
           <button
             onClick={handleRun}
@@ -148,9 +133,9 @@ export function PlaygroundPageClient() {
             style={{
               padding: "9px 20px", borderRadius: 8,
               cursor: (query.trim() && !loading) ? "pointer" : "not-allowed",
-              background: (query.trim() && !loading) ? "rgba(99,120,255,0.20)" : "rgba(99,120,255,0.06)",
-              border: "1px solid rgba(99,120,255,0.30)",
-              color: (query.trim() && !loading) ? "#93A8F4" : "#4A6080",
+              background: (query.trim() && !loading) ? "#5B5CE2" : "#E4E7EC",
+              border: "1px solid transparent",
+              color: (query.trim() && !loading) ? "#FFFFFF" : "#98A2B3",
               fontSize: 13, fontWeight: 600, display: "flex", alignItems: "center", gap: 7,
             }}
           >
@@ -164,49 +149,58 @@ export function PlaygroundPageClient() {
 
       {/* Error banner */}
       {error && (
-        <div style={{ padding: "10px 16px", borderRadius: 8, background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.20)", fontSize: 13, color: "#F87171" }}>
+        <div style={{ padding: "10px 16px", borderRadius: 8, background: "#FEF3F2", border: "1px solid #FECDCA", fontSize: 13, color: "#B42318" }}>
           {error}
         </div>
       )}
 
-      {/* Result */}
+      {/* Result — real retrieval-only data (POST /api/v1/retrieve never
+          generates an answer or a score; that's /query + /evaluate's job). */}
       {result ? (
         <div style={CARD}>
-          <h3 style={{ fontSize: 12, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 16 }}>
-            Query Result
+          <h3 style={{ fontSize: 12, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 16 }}>
+            Retrieval Result
           </h3>
 
-          {/* Score strip */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginBottom: 16 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 16 }}>
             {[
-              { label: "Unified Score", value: result.unified_score != null ? result.unified_score.toFixed(3) : "N/A", color: result.unified_score != null && result.unified_score >= 0.85 ? "#10B981" : "#F59E0B" },
-              { label: "Faithfulness",  value: result.faithfulness  != null ? result.faithfulness.toFixed(2)  : "N/A", color: result.faithfulness  != null && result.faithfulness  >= 0.5  ? "#10B981" : "#EF4444" },
-              { label: "Latency",       value: `${(result.latency_ms / 1000).toFixed(2)}s`,                            color: "#F59E0B" },
-              { label: "Cost",          value: `$${result.cost_usd.toFixed(4)}`,                                        color: "#A78BFA" },
+              { label: "Chunks Retrieved", value: String(result.retrieved_chunks.length), color: "#3448C5" },
+              { label: "Latency", value: `${result.total_latency_ms}ms`, color: "#B54708" },
+              {
+                label: "Recall@5",
+                value: result.recall_at_5_measured && result.recall_at_5 !== null
+                  ? result.recall_at_5.toFixed(3)
+                  : "NOT_COLLECTED",
+                color: result.recall_at_5_measured ? "#027A48" : "#98A2B3",
+              },
             ].map(({ label, value, color }) => (
-              <div key={label} style={{ padding: "8px 10px", borderRadius: 6, background: "rgba(99,120,255,0.05)", border: "1px solid rgba(99,120,255,0.10)", textAlign: "center" }}>
-                <div style={{ fontSize: 9, color: "#4A6080", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 3 }}>{label}</div>
+              <div key={label} style={{ padding: "8px 10px", borderRadius: 6, background: "#F3F6FA", border: "1px solid #E4E7EC", textAlign: "center" }}>
+                <div style={{ fontSize: 9, color: "#667085", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 3 }}>{label}</div>
                 <div style={{ fontSize: 14, fontWeight: 700, color }}>{value}</div>
               </div>
             ))}
           </div>
 
-          {/* Answer */}
-          <div style={{ padding: 14, borderRadius: 8, background: "rgba(0,0,0,0.25)", border: "1px solid rgba(99,120,255,0.10)", marginBottom: 12 }}>
-            <div style={{ fontSize: 10, color: "#4A6080", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.04em" }}>Generated Answer</div>
-            <p style={{ fontSize: 13, color: "#C0CEEA", margin: 0, lineHeight: 1.6 }}>{result.answer}</p>
-          </div>
+          {/* Top chunk preview */}
+          {result.retrieved_chunks[0] && (
+            <div style={{ padding: 14, borderRadius: 8, background: "#F3F6FA", border: "1px solid #E4E7EC", marginBottom: 12 }}>
+              <div style={{ fontSize: 10, color: "#667085", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                Top Chunk (rank 1{result.retrieved_chunks[0].rerank_score !== null ? `, rerank score ${result.retrieved_chunks[0].rerank_score.toFixed(3)}` : ""})
+              </div>
+              <p style={{ fontSize: 13, color: "#101828", margin: 0, lineHeight: 1.6 }}>
+                {result.retrieved_chunks[0].preview}
+              </p>
+            </div>
+          )}
 
-          <div style={{ fontSize: 11, color: "#4A6080", display: "flex", gap: 14, flexWrap: "wrap" }}>
-            <span><span style={{ color: "#8899C4" }}>Chunks:</span> {result.chunks_retrieved}</span>
-            <span><span style={{ color: "#8899C4" }}>Strategy:</span> {result.strategy}</span>
-            <span><span style={{ color: "#8899C4" }}>Provider:</span> {result.provider}</span>
+          <div style={{ fontSize: 11, color: "#667085", display: "flex", gap: 14, flexWrap: "wrap" }}>
+            <span><span style={{ color: "#475467" }}>Strategy:</span> {result.retrieval_strategy}</span>
           </div>
         </div>
       ) : !loading && (
         <div style={{ ...CARD, textAlign: "center", padding: 40 }}>
-          <FlaskConical style={{ width: 32, height: 32, color: "#4A6080", margin: "0 auto 12px" }} />
-          <div style={{ fontSize: 14, color: "#4A6080" }}>Enter a query and click Run to test your pipeline</div>
+          <FlaskConical style={{ width: 32, height: 32, color: "#98A2B3", margin: "0 auto 12px" }} />
+          <div style={{ fontSize: 14, color: "#667085" }}>Enter a query and click Run to test your pipeline</div>
         </div>
       )}
     </div>

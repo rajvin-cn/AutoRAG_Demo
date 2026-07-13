@@ -1,22 +1,27 @@
-"""Unit tests for PII Detection and Masking Service.
+"""Unit tests for PII Detection and Masking Service — sync compat wrapper.
 
 D-6 Sprint Task: Platform-wide PII masking contract for ALL agent nodes.
+P0.7-1 (13-Jul-2026): pii_service.py is now a thin wrapper over the
+canonical engine (app.services.pii_engine); exhaustive per-category
+table-driven coverage lives in tests/unit/test_pii_engine.py. This file
+verifies the sync wrapper's own contract (idempotency, defensive input
+handling, canonical token names) rather than re-deriving every pattern.
 
 Security Contract (Rule 70 + graph-state-governance Rule 6):
-    - Masks emails, phone numbers, tokens, passwords, AWS keys, Supabase keys
+    - Masks emails, phone numbers, tokens, passwords, AWS keys, JWT/service keys
     - Returns masked string — never raises on any input
     - Idempotent: mask_pii(mask_pii(x)) == mask_pii(x)
     - Synchronous — safe for all callers (sync/async contexts)
     - Never logs original text (PII violation)
 
-Coverage:
-    - 6+ PII types confirmed masked
-    - Clean text passes through unchanged
-    - Idempotency verified
-    - Edge cases handled (empty input, non-string input)
+Canonical replacement tokens (P0.7-1): [EMAIL], [PHONE], [SSN],
+[CREDIT_CARD], [ADDRESS], [BEARER_TOKEN], [PASSWORD], [AWS_ACCESS_KEY],
+[JWT_OR_SERVICE_KEY] — supersedes the pre-P0.7 [TOKEN]/[AWS_KEY]/
+[SUPABASE_KEY] names.
 """
 
 import pytest
+
 from app.services.pii_service import mask_pii
 
 
@@ -84,17 +89,24 @@ class TestTokenMasking:
     """Test access token detection and masking."""
 
     def test_bearer_token_masked(self) -> None:
-        """Bearer token should be replaced with [TOKEN]."""
+        """Bearer token should be replaced with a canonical token type.
+
+        P0.7-1: this specific text's payload happens to also match the
+        JWT_OR_SERVICE_KEY pattern (eyJ-prefixed base64url) since JWTs are
+        commonly bearer-token values — JWT_OR_SERVICE_KEY runs first in the
+        canonical engine's ordering, so it wins here. Either outcome proves
+        the credential is masked, not left in plaintext.
+        """
         text = "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
         result = mask_pii(text)
-        assert "[TOKEN]" in result
-        assert "Bearer " not in result or result.count("[TOKEN]") >= 1
+        assert "[BEARER_TOKEN]" in result or "[JWT_OR_SERVICE_KEY]" in result
+        assert "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9" not in result
 
     def test_api_key_token_masked(self) -> None:
         """API key token format should be masked."""
         text = "API Key: AKIAIOSFODNN7EXAMPLE secret=wJalrXUtnFEMI/K7MDENG/bPxRfiCY"
         result = mask_pii(text)
-        assert "[TOKEN]" in result or "[AWS_KEY]" in result
+        assert "[BEARER_TOKEN]" in result or "[AWS_ACCESS_KEY]" in result or "[PASSWORD]" in result
 
 
 class TestPasswordMasking:
@@ -111,27 +123,27 @@ class TestAwsKeyMasking:
     """Test AWS Access Key ID detection and masking."""
 
     def test_aws_access_key_masked(self) -> None:
-        """AWS Access Key ID should be replaced with [AWS_KEY]."""
-        text = f"AWS Access Key ID: AKIAIOSFODNN7EXAMPLE"
+        """AWS Access Key ID should be replaced with [AWS_ACCESS_KEY]."""
+        text = "AWS Access Key ID: AKIAIOSFODNN7EXAMPLE"
         result = mask_pii(text)
-        assert "[AWS_KEY]" in result
+        assert "[AWS_ACCESS_KEY]" in result
         assert "AKIAIOSFODNN7EXAMPLE" not in result
 
     def test_aws_key_in_url_masked(self) -> None:
         """AWS key in URL format should be masked."""
         text = "https://secretmanager.amazonaws.com/?accessKey=AKIAIOSFODNN7EXAMPLE"
         result = mask_pii(text)
-        assert "[AWS_KEY]" in result
+        assert "[AWS_ACCESS_KEY]" in result
 
 
-class TestSupabaseKeyMasking:
-    """Test Supabase API Key detection and masking."""
+class TestJwtServiceKeyMasking:
+    """Test Supabase/JWT API Key detection and masking (canonical: JWT_OR_SERVICE_KEY)."""
 
-    def test_supabase_key_masked(self) -> None:
-        """Supabase API key should be replaced with [SUPABASE_KEY]."""
-        text = f"Supabase URL: https://uibqmwooekviwrqjwtji.supabase.co/api/v1/object-bucket/key?api=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example_key_here"
+    def test_jwt_service_key_masked(self) -> None:
+        """Supabase/JWT-style API key should be replaced with [JWT_OR_SERVICE_KEY]."""
+        text = "Supabase URL: https://uibqmwooekviwrqjwtji.supabase.co/api/v1/object-bucket/key?api=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example_key_here"
         result = mask_pii(text)
-        assert "[SUPABASE_KEY]" in result
+        assert "[JWT_OR_SERVICE_KEY]" in result
 
 
 class TestIdempotency:
@@ -140,8 +152,8 @@ class TestIdempotency:
     def test_masking_is_idempotent(self) -> None:
         """Applying mask_pii twice should produce the same result as once."""
         text = "Contact us at support@example.com or call +1-555-123-4567. " \
-                f"API Key: AKIAIOSFODNN7EXAMPLE. Password: wJalrXUtnFEMI. " \
-                f"Supabase: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example"
+                "API Key: AKIAIOSFODNN7EXAMPLE. Password: wJalrXUtnFEMI. " \
+                "Supabase: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example"
 
         once = mask_pii(text)
         twice = mask_pii(once)

@@ -1,10 +1,15 @@
 import { AppShell } from "@/components/layout/AppShell";
-import { InfrastructurePageClient } from "@/components/infrastructure/InfrastructurePageClient";
+import { AdvancedFeaturePlaceholder } from "@/components/ui/advanced-feature-placeholder";
 
+// InfrastructurePageClient (components/infrastructure/) preserved untouched
+// for future real wiring — see testing/results/DEFERRED_BACKEND_WIRING.md.
 export default function InfrastructurePage() {
   return (
     <AppShell title="Infrastructure Dashboard">
-      <InfrastructurePageClient />
+      <AdvancedFeaturePlaceholder
+        feature="Infrastructure Dashboard"
+        relatedScreens={[{ label: "System Health", href: "/health" }]}
+      />
     </AppShell>
   );
 }

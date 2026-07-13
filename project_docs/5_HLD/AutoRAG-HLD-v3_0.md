@@ -1,6 +1,6 @@
 # AutoRAG High-Level Design (HLD) — v3.0
 
-**Version**: 3.1 | **Platform**: v3.0 | **Date**: 10-Jul-2026
+**Version**: 3.2 | **Platform**: v3.0 | **Date**: 12-Jul-2026 (line-by-line audit against live codebase)
 
 ---
 
@@ -207,14 +207,13 @@ Each layer is independent; changes in one layer don't require changes in others.
 │  │  Supabase PostgreSQL         │  │  Supabase Vector         │  │
 │  │  (Managed Database)          │  │  (pgvector + HNSW)       │  │
 │  │                              │  │                          │  │
-│  │ • pipelines                  │  │ • chunk embeddings       │  │
-│  │ • pipeline_runs              │  │ • 768-dim Gemini         │  │
-│  │ • evaluations                │  │ • 1 table per version    │  │
-│  │ • experiments                │  │ • Fast similarity search │  │
+│  │ • pipelines, pipeline_versions│  │ • chunk embeddings       │  │
+│  │ • evaluation_runs             │  │ • 768-dim Gemini         │  │
+│  │ • experiment_runs             │  │ • 1 table per version    │  │
+│  │ • retrieval_chunks, documents │  │ • Fast similarity search │  │
 │  │ • deployments                │  │                          │  │
 │  │ • audit_log (append-only)    │  │ Query: cosine similarity │  │
-│  │ • query_logs                 │  │ Response: top-k chunks   │  │
-│  │ • agent_retries              │  │                          │  │
+│  │ • organizations, users        │  │ Response: top-k chunks   │  │
 │  │ • LangGraph checkpoints       │  │                          │  │
 │  │                              │  │                          │  │
 │  │ Multi-AZ; managed backups    │  │ Indexed for speed        │  │
@@ -258,7 +257,7 @@ Each layer is independent; changes in one layer don't require changes in others.
 │  │                                                          │    │
 │  │  Reranking: Cohere Rerank v3 (cross-encoder)           │    │
 │  │                                                          │    │
-│  │  One API key: EURI_API_KEY (single endpoint)            │    │
+│  │  GEMINI_API_KEY / KIMI_API_KEY hold EURI-issued keys     │    │
 │  │  Automatic failover if primary unavailable              │    │
 │  └──────────────────────────────────────────────────────────┘    │
 │                                                                    │
@@ -266,7 +265,7 @@ Each layer is independent; changes in one layer don't require changes in others.
 │  │           Observability (Implemented)                    │    │
 │  │                                                          │    │
 │  │  CloudWatch Logs (ECS native)                           │    │
-│  │  Prometheus + Grafana (8 dashboards — full AI metrics)  │    │
+│  │  Prometheus + Grafana (2 dashboards: overview + AIOps)  │    │
 │  │  Grafana Alerting (error rate + latency alerts)          │    │
 │  │  X-Ray (request tracing — optional)                     │    │
 │  │                                                          │    │
@@ -289,12 +288,18 @@ The Next.js 15 dashboard (`autorag-client/`) is structured as a set of route gro
 | --- | --- | --- | --- |
 | Auth | `/(auth)/login`, `/signup`, `/forgot-password` | E-9 ✅ | Email/password only — no sidebar layout |
 | Core | `/dashboard`, `/configurator` | E-4, E-5 ✅ | Main pipeline management |
-| Live | `/dashboard/[id]` | E-6 ✅ | Real-time 9-agent progress |
+| Live | `/dashboard/[id]` | E-6 ❌ NOT BUILT | Real-time 9-agent progress — corrected 12-Jul-2026: route does not exist in `autorag-client/app/dashboard/`; TASK_TRACKER.md's E-6 status needs re-verification |
 | RAG | `/retrieve`, `/evaluation` | E-10 ✅, E-11 ✅ | Retrieval + evaluation results |
 | Ops | `/deploy`, `/audit`, `/settings/*` | E-12 ✅, E-13 ✅, E-14 ✅ | Deployment, audit, and configuration |
 | Agents | `/observe`, `/diagnose`, `/improve` | F-21 ✅, F-14 ✅, F-15 ✅ | Observer, Diagnoser, Improver workspaces |
 | Data | `/experiments`, `/documents`, `/knowledge` | F-16 ✅, F-17 ✅, F-18 ✅ | Experiments, documents, knowledge base |
 | System | `/health`, `/pipelines/[id]/history` | F-19 ✅, F-20 ✅ | System health + pipeline version history |
+
+> Note (12-Jul-2026): this table covers the 19 task-tracked routes. `autorag-client/app/` actually
+> ships 36 `page.tsx` routes; the untracked remainder (`/chat`, `/chunks`, `/cost`, `/datasets`,
+> `/embeddings`, `/infrastructure`, `/prompts`, `/security`, `/workflow`, `/agents` +
+> `/agents/[agent]`) were built without a formal task ID — see `project_docs/PROJECT_TREE.md`
+> Section 3 for the complete list.
 
 ### Component Hierarchy
 
@@ -307,10 +312,10 @@ Layout (Sidebar 260px + Header)
 
 ### Key Design Standards
 
-- **Theme**: Dark-first (`#030712` background). Accent: `#7C3AED` (Rule 25 SOT).
+- **Theme**: Light-first (flipped 12-Jul-2026, ADR-008), canvas `#F6F8FC`; dark mode opt-in; `/login` exempt. Accent: `#5B5CE2` Indigo + functional stage colors (Rule 25 SOT).
 - **Typography**: Inter (UI) + JetBrains Mono (trace IDs, score values).
 - **Animations**: All wrapped with `prefers-reduced-motion` guard.
-- **Full spec**: `project-guides/Frontend-Engineering-Handbook-v2.0.md` (local disk — gitignored; 36 chapters — Ch 10-14 design tokens, Ch 19-21 auth/dashboard/configurator, Ch 22-34 feature pages)
+- **Full spec**: `.claude/docs/frontend_design.md` (single design system SOT — colors, typography, spacing, components, agent colors)
 
 ---
 
@@ -389,7 +394,8 @@ Layout (Sidebar 260px + Header)
    ├─ Context Overflow (too much context)
    ├─ Hallucination (fabricated answer)
    ├─ Answer Incompleteness (missing info)
-   └─ Latency Spike (too slow)
+   ├─ Latency Spike (too slow)
+   └─ Quality Drift (sustained multi-run decline, F-06 -- G-6)
    ↓
 3. Improver generates 3–5 variants:
    ├─ Variant A: +top_k=5, chunk_size-50
@@ -464,7 +470,7 @@ Decisions are graph edges, not buried in code:
 Every action recorded:
 ```
 audit_log is INSERT-ONLY (no UPDATE, no DELETE)
-12 event types documented (incl. cost.limit_exceeded — Rule 86)
+13 event types documented (incl. cost_limit_exceeded — Rule 86; guardrail_blocked — ai-guardrails.md)
 All business decisions traceable
 Compliance-ready
 ```
@@ -556,6 +562,6 @@ Supabase (PostgreSQL, Vector, Storage)
 
 **X-Trace-ID**: Unique identifier following a request from API → LangGraph → logs → metrics. Enables end-to-end debugging.
 
-AutoRAG  |  HLD v3.0  |  Euron AI Product Engineering 2.0  |  03-Jul-2026
+AutoRAG  |  HLD v3.2  |  Euron AI Product Engineering 2.0  |  12-Jul-2026
 
 CONFIDENTIAL — For Engineering & Product Review

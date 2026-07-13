@@ -27,7 +27,7 @@ async def get_job_status(
     """
     Poll the status of a long-running LangGraph job (evaluation, ingestion, deployment).
     job_id corresponds to the run_id returned by /ingest or /evaluate.
-    Status values: 'pending' | 'running' | 'completed' | 'failed' | 'blocked'
+    Status values: 'pending' | 'running' | 'completed' | 'failed' | 'blocked' | 'pending_approval'
     """
     # job_id maps to evaluation_run.run_id (correlation ID from LangGraph)
     try:
@@ -48,16 +48,26 @@ async def get_job_status(
     )
 
     if run is not None:
-        result_url = f"/api/v1/score/{job_id}" if run.status in ("completed", "blocked") else None
+        is_terminal = run.status in ("completed", "blocked", "failed")
+        # pending_approval runs have a real, persisted score (evaluator already
+        # ran) -- only Deployer hasn't run yet, awaiting POST /approve/{run_id}.
+        has_score = run.status in ("completed", "blocked", "pending_approval")
+        result = {"score_url": f"/api/v1/score/{job_id}"} if has_score else None
+        job_error = (
+            {"code": "EVALUATION_FAILED", "message": "The evaluation workflow failed. See failure_taxonomy in score details."}
+            if run.status == "failed"
+            else None
+        )
         return {
             "status": "ok",
             "data": {
                 "job_id": job_id,
                 "status": run.status,
                 "pipeline_id": str(run.pipeline_id),
-                "result_url": result_url,
-                "created_at": run.created_at.isoformat() if run.created_at else None,
-                "updated_at": run.updated_at.isoformat() if run.updated_at else None,
+                "result": result,
+                "error": job_error,
+                "started_at": run.created_at.isoformat() if run.created_at else None,
+                "finished_at": run.updated_at.isoformat() if is_terminal and run.updated_at else None,
             },
             "error": None,
             "request_id": trace_id,

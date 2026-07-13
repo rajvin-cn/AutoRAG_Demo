@@ -197,9 +197,13 @@ class TestAuditLogAPI:
             headers=_org_headers(org_id),
         )
         assert response.status_code == 400
-        detail = response.json()["detail"]
-        assert detail["code"] == "INVALID_EVENT_TYPE"
-        assert "valid_values" in detail
+        # main.py's http_exception_handler (Rule 35) normalizes every HTTPException
+        # into {status, data, error, request_id} -- never FastAPI's raw {"detail": ...}.
+        body = response.json()
+        assert body["status"] == "error"
+        error = body["error"]
+        assert error["code"] == "INVALID_EVENT_TYPE"
+        assert "valid_values" in error["details"]
 
     async def test_invalid_org_id_returns_400(self, client: AsyncClient) -> None:
         """X-Organization-ID must be a valid UUID."""

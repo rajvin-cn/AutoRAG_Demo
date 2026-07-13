@@ -2,30 +2,69 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
+import sys
+from collections.abc import AsyncGenerator
 from pathlib import Path
 from typing import Any
 
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.pool import NullPool
 
 # Set required env vars before any app module is imported.
 # Settings validates DATABASE_URL and JWT_SECRET_KEY at class construction time.
 # Using setdefault: real values in the environment always win.
+# User/password here MUST match docker-compose.yml's local Postgres provisioning
+# (POSTGRES_USER=postgres / POSTGRES_PASSWORD=postgres, root .env) -- that container
+# never creates a "test" role, so a mismatched fallback here fails auth (13-Jul-2026 fix).
 os.environ.setdefault(
     "DATABASE_URL",
-    "postgresql+asyncpg://test:test@localhost:5432/autorag_test",
+    "postgresql+asyncpg://postgres:postgres@localhost:5432/autorag_test",
 )
 os.environ.setdefault(
     "JWT_SECRET_KEY",
     "test-jwt-secret-key-minimum-32-characters-for-testing-only",
 )
 
-from app.db.session import AsyncSessionLocal  # noqa: E402
+from app.core.database import get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.schemas.document import ParsedPage  # noqa: E402
+from app.services import guardrail_enforcement  # noqa: E402
+
+# Dedicated NullPool test engine -- deliberately NOT the app's pooled
+# `AsyncSessionLocal` singleton (app.core.database.engine), which is created once
+# at import time and, under pytest-asyncio's per-test event loops, ends up with
+# pooled asyncpg connections bound to a *different* test's (already-closed) loop.
+# asyncpg connections are hard loop-affine (this is documented asyncpg behavior,
+# not an AutoRAG bug); NullPool opens a fresh connection per checkout and closes
+# it on release, so no connection ever survives across a test/loop boundary
+# (13-Jul-2026 fix, found while live-verifying real-DB integration tests on
+# Windows/Python 3.14 -- see testing/results/MVP_FINAL_READINESS_CHECKLIST.md).
+_test_engine = create_async_engine(
+    os.environ["DATABASE_URL"], poolclass=NullPool, pool_pre_ping=True
+)
+_TestSessionLocal = async_sessionmaker(
+    bind=_test_engine, class_=AsyncSession, expire_on_commit=False, autoflush=False
+)
+
+
+async def _override_get_db() -> AsyncGenerator[AsyncSession, None]:
+    async with _TestSessionLocal() as session:
+        try:
+            yield session
+            await session.commit()
+        except Exception:
+            await session.rollback()
+            raise
+        finally:
+            await session.close()
+
+
+app.dependency_overrides[get_db] = _override_get_db
 
 # ──────────────────────────────────────────────────────────────
 # Embedders (mock + real)
@@ -81,6 +120,20 @@ class RealEmbedder:
 
 
 @pytest.fixture(scope="session")
+def event_loop_policy() -> asyncio.AbstractEventLoopPolicy:
+    """Windows' default ProactorEventLoop can't finish asyncpg's connection-close
+    cancellation task after pytest-asyncio closes the per-test event loop, surfacing
+    as "RuntimeError: Event loop is closed" during teardown of any real-DB test.
+    SelectorEventLoop doesn't have this asyncpg incompatibility (13-Jul-2026 fix).
+    pytest-asyncio 1.x reads this fixture, not a module-level set_event_loop_policy()
+    call, to pick the policy used for each test's event loop.
+    """
+    if sys.platform == "win32":
+        return asyncio.WindowsSelectorEventLoopPolicy()
+    return asyncio.get_event_loop_policy()
+
+
+@pytest.fixture(scope="session")
 def embedder() -> MockEmbedder | RealEmbedder:
     """
     Returns MockEmbedder by default.
@@ -128,7 +181,40 @@ async def client() -> AsyncClient:
 
 @pytest_asyncio.fixture
 async def db_session() -> AsyncSession:
-    """Real Supabase PostgreSQL session — rolls back after each test (Rule 80)."""
-    async with AsyncSessionLocal() as session:
+    """Real PostgreSQL session — rolls back after each test (Rule 80).
+
+    Uses the NullPool `_TestSessionLocal` (not the app's pooled singleton) so this
+    fixture's connection can never be a stale pooled connection left over from a
+    prior test's now-closed event loop.
+    """
+    async with _TestSessionLocal() as session:
         yield session
         await session.rollback()
+
+
+@pytest.fixture(autouse=True)
+def _guardrail_enforcement_uses_test_session(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Redirect `enforce_cost_guardrail`'s audit-log session to the NullPool test engine.
+
+    `enforce_cost_guardrail` (app/services/guardrail_enforcement.py) imports
+    `AsyncSessionLocal` from `app.core.database` at module load time and calls it
+    directly -- the app's real pooled engine, not the `db_session` fixture's
+    NullPool `_TestSessionLocal`. That pool is created once at import time; under
+    pytest-asyncio's per-test event loops, a connection checked out by an earlier
+    test stays bound to that test's (now-closed) loop, and reusing it from a later
+    test's loop raises an asyncpg cross-loop error. `enforce_cost_guardrail`
+    intentionally swallows that error (an audit-log failure must not mask the real
+    guardrail block -- see its own `except Exception` comment), which surfaced as
+    a real, reproducible flake under full-suite runs: `CostLimitExceeded` still
+    raised correctly, but the audit row was silently never written.
+
+    Disposing the pooled engine between tests was tried and made things worse (the
+    disposal itself raced the closing per-test event loop). The correct fix is the
+    one already proven for `db_session` above: never let this code path touch the
+    pooled engine during tests at all. Monkeypatching the name as it exists in
+    `guardrail_enforcement`'s own namespace (not `app.core.database.AsyncSessionLocal`,
+    which `enforce_cost_guardrail` never looks up again after import) redirects it
+    to the same NullPool session every other real-DB test already uses safely
+    (13-Jul-2026 fix).
+    """
+    monkeypatch.setattr(guardrail_enforcement, "AsyncSessionLocal", _TestSessionLocal)

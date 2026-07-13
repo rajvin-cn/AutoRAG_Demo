@@ -4,8 +4,8 @@ import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContai
 import { DollarSign, TrendingUp, Zap, AlertTriangle } from "lucide-react";
 
 const CARD: React.CSSProperties = {
-  background: "linear-gradient(135deg, #0D1628 0%, #0A1020 100%)",
-  border: "1px solid rgba(99,120,255,0.12)",
+  background: "#FFFFFF",
+  border: "1px solid #D8DEE8",
   borderRadius: 12,
   padding: 20,
 };
@@ -39,10 +39,10 @@ const BUDGET_LIMITS = {
 };
 
 const TOOLTIP_STYLE = {
-  background: "#0D1628",
-  border: "1px solid rgba(99,120,255,0.20)",
+  background: "#FFFFFF",
+  border: "1px solid #D0D5DD",
   borderRadius: 8,
-  color: "#C0CEEA",
+  color: "#101828",
   fontSize: 11,
 };
 
@@ -55,7 +55,7 @@ export function CostAnalyticsPageClient() {
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <header>
         <h1 style={{ fontSize: 24, fontWeight: 700, color: "#F1F5F9", marginBottom: 4 }}>Cost Analytics</h1>
-        <p style={{ fontSize: 13, color: "#8899C4" }}>
+        <p style={{ fontSize: 13, color: "#667085" }}>
           Token usage and cost per agent, provider, and time period — sourced from{" "}
           <code style={{ color: "#F59E0B", fontSize: 11 }}>llm_service.py</code> (Rule 86 single cost source)
         </p>
@@ -72,7 +72,7 @@ export function CostAnalyticsPageClient() {
           <div key={label} style={{ ...CARD, padding: 14, display: "flex", alignItems: "flex-start", gap: 10 }}>
             <Icon style={{ width: 18, height: 18, color, marginTop: 2, flexShrink: 0 }} />
             <div>
-              <div style={{ fontSize: 10, color: "#4A6080", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 3 }}>{label}</div>
+              <div style={{ fontSize: 10, color: "#667085", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 3 }}>{label}</div>
               <div style={{ fontSize: 16, fontWeight: 700, color }}>{value}</div>
             </div>
           </div>
@@ -81,7 +81,7 @@ export function CostAnalyticsPageClient() {
 
       {/* Daily cost trend */}
       <div style={CARD}>
-        <h3 style={{ fontSize: 12, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 16 }}>
+        <h3 style={{ fontSize: 12, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 16 }}>
           Daily Cost by Provider (7 days) — USD
         </h3>
         <ResponsiveContainer width="100%" height={200}>
@@ -97,8 +97,8 @@ export function CostAnalyticsPageClient() {
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(99,120,255,0.08)" />
-            <XAxis dataKey="date" tick={{ fill: "#4A6080", fontSize: 10 }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fill: "#4A6080", fontSize: 10 }} axisLine={false} tickLine={false} tickFormatter={(v) => `$${v}`} />
+            <XAxis dataKey="date" tick={{ fill: "#667085", fontSize: 10 }} axisLine={false} tickLine={false} />
+            <YAxis tick={{ fill: "#667085", fontSize: 10 }} axisLine={false} tickLine={false} tickFormatter={(v) => `$${v}`} />
             <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v: number) => [`$${v.toFixed(3)}`, ""]} />
             <Area type="monotone" dataKey="gemini" stackId="a" stroke="#4285F4" fill="url(#geminiGrad)" strokeWidth={2} name="Gemini" />
             <Area type="monotone" dataKey="kimi"   stackId="a" stroke="#A855F7" fill="url(#kimiGrad)" strokeWidth={2} name="KiMi" />
@@ -111,7 +111,7 @@ export function CostAnalyticsPageClient() {
             { label: "KiMi K2.6",        color: "#A855F7" },
             { label: "Gemini Embedding", color: "#10B981" },
           ].map(({ label, color }) => (
-            <span key={label} style={{ fontSize: 11, color: "#4A6080", display: "flex", alignItems: "center", gap: 5 }}>
+            <span key={label} style={{ fontSize: 11, color: "#667085", display: "flex", alignItems: "center", gap: 5 }}>
               <span style={{ width: 8, height: 8, borderRadius: "50%", background: color, display: "inline-block" }} />{label}
             </span>
           ))}
@@ -121,14 +121,14 @@ export function CostAnalyticsPageClient() {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
         {/* Cost per agent */}
         <div style={CARD}>
-          <h3 style={{ fontSize: 12, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 16 }}>
+          <h3 style={{ fontSize: 12, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 16 }}>
             Cost by Agent (7-day)
           </h3>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={AGENT_COST} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(99,120,255,0.08)" />
-              <XAxis dataKey="agent" tick={{ fill: "#4A6080", fontSize: 9 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: "#4A6080", fontSize: 10 }} axisLine={false} tickLine={false} tickFormatter={(v) => `$${v}`} />
+              <XAxis dataKey="agent" tick={{ fill: "#667085", fontSize: 9 }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fill: "#667085", fontSize: 10 }} axisLine={false} tickLine={false} tickFormatter={(v) => `$${v}`} />
               <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v: number) => [`$${v.toFixed(3)}`, "Cost"]} />
               <Bar dataKey="cost" fill="#A78BFA" radius={[3, 3, 0, 0]} />
             </BarChart>
@@ -137,7 +137,7 @@ export function CostAnalyticsPageClient() {
 
         {/* Budget gates */}
         <div style={CARD}>
-          <h3 style={{ fontSize: 12, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 16 }}>
+          <h3 style={{ fontSize: 12, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 16 }}>
             Budget Gates (Rule 86 · env vars)
           </h3>
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -147,15 +147,15 @@ export function CostAnalyticsPageClient() {
               return (
                 <div key={env}>
                   <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 4 }}>
-                    <span style={{ color: "#8899C4" }}>{label}</span>
+                    <span style={{ color: "#667085" }}>{label}</span>
                     <span style={{ color, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
                       ${actual.toFixed(4)} / ${limit.toFixed(2)}
                     </span>
                   </div>
-                  <div style={{ height: 6, borderRadius: 3, background: "rgba(99,120,255,0.12)", overflow: "hidden" }}>
+                  <div style={{ height: 6, borderRadius: 3, background: "#D8DEE8", overflow: "hidden" }}>
                     <div style={{ height: "100%", width: `${pct}%`, background: color, borderRadius: 3 }} />
                   </div>
-                  <div style={{ fontSize: 9, color: "#4A6080", marginTop: 3, fontFamily: "monospace" }}>
+                  <div style={{ fontSize: 9, color: "#667085", marginTop: 3, fontFamily: "monospace" }}>
                     {env} = {limit.toFixed(2)} (dev)
                   </div>
                 </div>
@@ -164,7 +164,7 @@ export function CostAnalyticsPageClient() {
           </div>
           <div style={{ marginTop: 16, padding: "10px 12px", borderRadius: 8, background: "rgba(16,185,129,0.06)", border: "1px solid rgba(16,185,129,0.15)" }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: "#10B981", marginBottom: 4 }}>CostGuardrail — ACTIVE</div>
-            <div style={{ fontSize: 11, color: "#4A6080" }}>
+            <div style={{ fontSize: 11, color: "#667085" }}>
               Enforced by <code style={{ color: "#F59E0B", fontSize: 10 }}>app/services/cost_guardrail.py</code>.
               Improver calls <code style={{ color: "#F59E0B", fontSize: 10 }}>CostGuardrail.check()</code> before
               generating variants. Cost violations INSERT to <code style={{ color: "#F59E0B", fontSize: 10 }}>audit_log</code>.
@@ -175,19 +175,19 @@ export function CostAnalyticsPageClient() {
 
       {/* Unified Score cost impact */}
       <div style={{ ...CARD, padding: 16 }}>
-        <h3 style={{ fontSize: 12, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 10 }}>
+        <h3 style={{ fontSize: 12, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 10 }}>
           Cost Impact on Unified Score
         </h3>
         <div style={{
-          fontFamily: "monospace", fontSize: 13, color: "#C0CEEA",
-          background: "rgba(0,0,0,0.3)", borderRadius: 8, padding: "12px 16px",
-          border: "1px solid rgba(99,120,255,0.10)",
+          fontFamily: "monospace", fontSize: 13, color: "#101828",
+          background: "#F3F6FA", borderRadius: 8, padding: "12px 16px",
+          border: "1px solid #E4E7EC",
         }}>
           Score = 0.25×Recall + 0.35×Quality + 0.25×Faithfulness{" "}
           <span style={{ color: "#EF4444" }}>− 0.10×Latency</span>{" "}
           <span style={{ color: "#F59E0B" }}>− 0.05×Cost</span>
         </div>
-        <p style={{ fontSize: 11, color: "#4A6080", marginTop: 8 }}>
+        <p style={{ fontSize: 11, color: "#667085", marginTop: 8 }}>
           Cost is a 5% penalty factor in the deployment gate. High-cost pipelines directly reduce
           deployment eligibility. Current avg cost/query ($0.0037) is well below the penalty threshold.
         </p>

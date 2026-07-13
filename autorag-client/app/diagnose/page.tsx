@@ -4,7 +4,7 @@ import { DiagnoserWorkspace } from "@/components/diagnoser/DiagnoserWorkspace";
 /**
  * /diagnose — Diagnoser Workspace (F-14).
  * Server component: wraps AppShell + defers all interactivity to DiagnoserWorkspace.
- * Chapter 28 of Frontend Engineering Handbook.
+ * Diagnoser Workspace (F-14).
  */
 export default function DiagnosePage() {
   return (

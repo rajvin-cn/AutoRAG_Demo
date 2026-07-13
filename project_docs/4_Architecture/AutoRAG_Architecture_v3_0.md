@@ -2,9 +2,9 @@
 
 ## Enterprise Architecture Design Document
 
-Version 3.0 · 10-Jul-2026 · Derived from PRD v3.0
+Version 3.1 · 12-Jul-2026 · Derived from PRD v3.1
 
-**Version 3.0 | 10-Jul-2026 | CONFIDENTIAL**
+**Version 3.1 | 12-Jul-2026 (line-by-line audit against live codebase) | CONFIDENTIAL**
 
 *Prepared by Euron AI Product Engineering*
 
@@ -46,8 +46,8 @@ AutoRAG v3.0 is a production-ready architecture for a 9-agent autonomous RAG qua
 
 **The 5-Layer Stack:**
 
-Layer 1: Next.js Dashboard (20 screens) + VS Code Extension
-Layer 2: FastAPI API (14 REST endpoints)
+Layer 1: Next.js Dashboard (36 pages) + VS Code Extension
+Layer 2: FastAPI API (25 REST endpoints — 14 original + 11 Documents management, F-17)
 Layer 3: LangGraph + Redis (Task coordination)
 Layer 4: 9 Python Agents (Orchestrated workflow)
 Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
@@ -80,7 +80,7 @@ Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
                               ↓
 ┌─────────────────────────────────────────────────────────────────┐
 │ Layer 2 — API Service (FastAPI + EURI)                          │
-│ ├─ 14 REST endpoints                                            │
+│ ├─ 25 REST endpoints                                            │
 │ ├─ Request/response wrapping                                    │
 │ ├─ Input guardrails (PII, prompt injection)                     │
 │ └─ Output guardrails (hallucination, citations)                 │
@@ -118,7 +118,7 @@ Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
 
 | Component | Technology | Responsibility | Deployment |
 | --- | --- | --- | --- |
-| API Service | FastAPI (Python 3.11) | 14 endpoints; auth; dispatch to LangGraph | 3–10 ECS tasks (auto-scaling) |
+| API Service | FastAPI (Python 3.11) | 25 endpoints; auth; dispatch to LangGraph | 3–10 ECS tasks (auto-scaling) |
 | LangGraph Engine | LangGraph + Redis | 9-node state machine; conditional edges; checkpoints | LangGraph worker (ECS task) |
 | Query Rewriter | Python + Gemini Flash 3.5 | Rewrite ambiguous queries | LangGraph node — <50ms |
 | Ingestion Agent | Python + pypdf | Load + classify + chunk (3 strategies) + PII scan | LangGraph node |
@@ -126,11 +126,11 @@ Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
 | Context Compressor | Python + Gemini Flash 3.5 | Compress retrieved context before LLM | LangGraph node — <100ms |
 | Evaluator Agent | Python + RAGAS | 3-layer eval: Unified Score + RAGAS + Adversarial | LangGraph node |
 | Observer Agent | Python + PostgreSQL | Score trends; alerts; cost vs quality | LangGraph node (scheduled + on-demand) |
-| Diagnoser Agent | Python + LLM | 5-type classification + RAGAS signal interpretation | LangGraph node |
+| Diagnoser Agent | Python + LLM | 6-type classification (incl. F-06 Quality Drift) + RAGAS signal interpretation | LangGraph node |
 | Improver Agent | Python + LangGraph | 3–5 variants; approval gate | LangGraph node |
 | Deployer Agent | Python + AWS ECS | ECS task definition update; health check; rollback | LangGraph node |
-| Dashboard | Next.js 15 + Tailwind | 20-screen UI; real-time score cards | 3–8 ECS tasks; CloudFront |
-| Supabase | PostgreSQL 15 | 9 core tables; audit_log; LangGraph checkpoints | Multi-AZ managed service |
+| Dashboard | Next.js 15 + Tailwind | 36-page UI; real-time score cards | 3–8 ECS tasks; CloudFront |
+| Supabase | PostgreSQL 15 | 10 core tables; audit_log; LangGraph checkpoints | Multi-AZ managed service |
 | Supabase Vector | pgvector (HNSW) | Vector similarity search; 1 table per pipeline version | Managed within PostgreSQL |
 | Supabase Storage | Cloud Object Store | Raw docs + chunks + ML artifacts | Unlimited scale; managed |
 | Redis | Redis 7 | LangGraph checkpoint store; session state | AWS ElastiCache (cache.t3.medium) |
@@ -179,7 +179,7 @@ Improver (generate 3–5 variants)
 | **Context Compressor** | Top-k retrieved chunks | Compressed context ≤ context window | ✦ NEW — entire agent |
 | **Evaluator** | pipeline_run_id | Unified Score + RAGAS + Adversarial + judge reasoning | + RAGAS + Adversarial + reasoning |
 | **Observer** | historical scores | Score trends + alerts + cost analysis | Unchanged |
-| **Diagnoser** | low scores + RAGAS | 5-type classification + remediation hints | + RAGAS signal + judge reasoning |
+| **Diagnoser** | low scores + RAGAS | 6-type classification + remediation hints | + RAGAS signal + judge reasoning; F-06 Quality Drift added G-6 |
 | **Improver** | diagnosis | 3–5 variant configs + scores | Unchanged |
 | **Deployer** | approved variant | ECS task ARN + health check + rollback endpoint | Targets ECS Fargate (not K8s) |
 
@@ -268,7 +268,9 @@ Instead of three separate API keys (Gemini, KiMi, Cohere), EURI provides one int
 ```
 User Code
   ↓
-EURI Gateway (one API key: EURI_API_KEY)
+EURI Gateway (app/core/config.py: GEMINI_API_KEY / KIMI_API_KEY, both hold EURI-issued keys
+              routed to https://api.euron.one/api/v1/euri/v1 -- there is no separate
+              EURI_API_KEY variable in code)
   ├─ Route 1: Text Generation → Gemini Flash 3.5 (primary) or KiMi K2.6 (fallback)
   ├─ Route 2: Embeddings → Gemini Embedding 2 (768-dim)
   └─ Route 3: Reranking → Cohere Rerank v3
@@ -344,20 +346,26 @@ Masked Document (never PII exposed downstream)
 
 ### Audit Log — INSERT-ONLY
 
-12 event types recorded, never modified or deleted:
+13 event types recorded, never modified or deleted (see `APPROVED_EVENT_TYPES` in
+`autorag-server/app/models/audit_log.py` — corrected 12-Jul-2026 from an earlier draft's
+dot-notation names, which were never implemented):
 
 ```sql
 CREATE RULE audit_log_no_update AS ON UPDATE TO audit_log DO INSTEAD NOTHING;
 CREATE RULE audit_log_no_delete AS ON DELETE TO audit_log DO INSTEAD NOTHING;
 ```
 
-Event types: pipeline.created, pipeline.evaluated, pipeline.improved, pipeline.approved, pipeline.deployed, pipeline.rolled_back, document.ingested, document.deleted, agent.fallback_triggered, agent.retry_succeeded, agent.circuit_open, cost.limit_exceeded
+Event types: pipeline_created, pipeline_updated, ingest_started, ingest_completed, eval_started, eval_completed, deploy_started, deploy_completed, rollback_triggered, hitl_approved, hitl_rejected, cost_limit_exceeded, guardrail_blocked
 
 ---
 
 ## 11. Deployment Architecture — ECR + ECS Fargate
 
 ### CI/CD: 8-Stage Gate Chain
+
+> Status (12-Jul-2026): Stages 1-4 run live (`.github/workflows/lint.yml`, `test.yml`,
+> `security.yml`, `docker-build.yml`). Stages 5-8 exist as `deploy.disabled.yml` /
+> `infra.disabled.yml` — disabled pending AWS infrastructure provisioning.
 
 ```
 Stage 1: Lint (ruff + mypy + ESLint)
@@ -391,7 +399,7 @@ Auto-Cleanup: Shut down Blue after success
 ### Phase 1 (Full Stack — Implemented)
 
 - **Logs**: AWS CloudWatch (ECS native)
-- **Metrics**: Prometheus → Grafana (8 dashboards — full AI metrics) + CloudWatch basic metrics
+- **Metrics**: Prometheus → Grafana (2 dashboards: overview + 8-panel AIOps) + CloudWatch basic metrics
 - **Tracing**: X-Trace-ID propagation through all 9 agent nodes + audit_log
 - **Errors**: Grafana Alerting + CloudWatch Alarms (error_rate > 1%, p95 > 3s, score < 0.85)
 - **Alerts**: Grafana Alerting → SNS; Observer Agent reads Prometheus metrics for auto-rollback
@@ -488,7 +496,7 @@ If all fail: escalate error
 | **Container Registry** | AWS ECR | Immutable SHA tags; easy rollback |
 | **Infrastructure as Code** | Terraform | Reproducible; version-controlled |
 | **CI/CD** | GitHub Actions | Native to repo; 8-stage pipeline |
-| **Monitoring** | CloudWatch (Phase 1) + Prometheus/Grafana (Phase 2) | Progressive; no overhead Phase 1 |
+| **Monitoring** | CloudWatch + Prometheus/Grafana (both Phase 1 — corrected 12-Jul-2026, this row previously contradicted Section 12 which correctly lists Prometheus/Grafana as implemented in Phase 1) | Full observability stack live from launch |
 
 ---
 
@@ -563,6 +571,6 @@ The architecture supports Phase 1 MVP (26 June 2026) on ECS Fargate with zero Ku
 
 **X-Trace-ID**: A unique identifier that travels with a request from API → LangGraph → logs → metrics. Enables end-to-end debugging and observability.
 
-AutoRAG  |  Architecture v3.0  |  Euron AI Product Engineering 2.0  |  03-Jul-2026
+AutoRAG  |  Architecture v3.1  |  Euron AI Product Engineering 2.0  |  12-Jul-2026
 
 CONFIDENTIAL — For Engineering & Product Review

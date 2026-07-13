@@ -13,8 +13,13 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
+from app.core.exceptions import CostLimitExceeded, TokenLimitExceeded
 from app.core.state import GraphState
 from app.services.cost_guardrail import CostBudgetType, CostGuardrail
+from app.services.guardrail_enforcement import (
+    enforce_cost_guardrail,
+    enforce_token_guardrail,
+)
 from app.services.mlflow_service import (
     EvalRunMetrics,
     MLflowService,
@@ -78,6 +83,22 @@ _SCORE_DELTA_ESTIMATES: dict[str, list[float]] = {
     "F-04": [0.07, 0.05, 0.09],
     "F-05": [0.08, 0.06, 0.07],
 }
+
+
+def _safe_uuid(value: str | None) -> uuid.UUID | None:
+    """Parse a GraphState string ID into a UUID, or None if absent/invalid.
+
+    Mirrors evaluator.py's helper of the same name (P0.6-2, 13-Jul-2026) --
+    test fixtures and some callers use non-UUID placeholder IDs (e.g.
+    "org001"); the cost-guardrail audit write is optional/best-effort on a
+    bad ID, not a reason to crash the node.
+    """
+    if not value:
+        return None
+    try:
+        return uuid.UUID(value)
+    except ValueError:
+        return None
 
 
 def _apply_delta(base: dict[str, Any], delta: dict[str, Any]) -> dict[str, Any]:
@@ -147,31 +168,58 @@ async def improver_node(state: GraphState) -> GraphState:
     base_config: dict[str, Any] = dict(state.get("variant_config") or _DEFAULT_CONFIG)
 
     # ── E-17: TokenGuardrail — check before expanding chunk_size / context ───
+    # P0.6-2 (13-Jul-2026): a breach now actually blocks the run (Rule 86) --
+    # previously this silently clamped chunk_size down and continued.
     proposed_prompt_tokens: int = base_config.get("chunk_size", 512) * base_config.get("k_value", 10)
     token_check = _token_guardrail.check(
         requested_tokens=proposed_prompt_tokens,
         budget_type=TokenBudgetType.PROMPT,
         x_trace_id=x_trace_id,
     )
-    if not token_check.allowed:
-        logger.warning(
-            "improver_token_budget_exceeded",
-            extra={"reason": token_check.reason, "x_trace_id": x_trace_id},
-        )
-        base_config["chunk_size"] = min(base_config.get("chunk_size", 512), 256)
+    try:
+        enforce_token_guardrail(token_check, node="improver", x_trace_id=x_trace_id)
+    except TokenLimitExceeded as exc:
+        execution_trace = list(state.get("execution_trace") or [])
+        execution_trace.append({
+            "node": "improver",
+            "timestamp": datetime.now(UTC).isoformat(),
+            "x_trace_id": x_trace_id,
+            "graph_state_version": state.get("graph_state_version", "v1.0"),
+            "latency_ms": int(time.monotonic() * 1000) - start_ms,
+            "status": "blocked_token_limit",
+            "retry_count": 0,
+            "cost_usd": 0.0,
+            "provider": "none",
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "detail": str(exc),
+        })
+        return {
+            **state,
+            "guardrail_blocked": True,
+            "guardrail_block_reason": "policy_violation",  # Literal-frozen field (Rule 8); see status="blocked_token_limit" in the trace entry for specifics
+            "execution_trace": execution_trace,
+        }
 
     # ── E-16: CostGuardrail — check before generating variants ───────────────
+    # P0.6-2 (13-Jul-2026): now writes the Rule 86 Section 10-mandated
+    # audit_log row (event_type=cost_limit_exceeded) via the shared helper --
+    # previously the block was correct but silent (no audit trail).
     estimated_build_cost: float = 0.003 * 3  # conservative heuristic
     cost_check = _cost_guardrail.check(
         estimated_cost_usd=estimated_build_cost,
         budget_type=CostBudgetType.PIPELINE_BUILD,
         x_trace_id=x_trace_id,
     )
-    if not cost_check.allowed:
-        logger.error(
-            "improver_cost_budget_exceeded",
-            extra={"reason": cost_check.reason, "x_trace_id": x_trace_id},
+    try:
+        await enforce_cost_guardrail(
+            cost_check,
+            node="improver",
+            x_trace_id=x_trace_id,
+            organization_id=_safe_uuid(state.get("organization_id")),
+            run_id=_safe_uuid(state.get("run_id")),
         )
+    except CostLimitExceeded as exc:
         execution_trace = list(state.get("execution_trace") or [])
         execution_trace.append({
             "node": "improver",
@@ -185,11 +233,12 @@ async def improver_node(state: GraphState) -> GraphState:
             "provider": "none",
             "prompt_tokens": 0,
             "completion_tokens": 0,
+            "detail": str(exc),
         })
         return {
             **state,
             "guardrail_blocked": True,
-            "guardrail_block_reason": "policy_violation",
+            "guardrail_block_reason": "policy_violation",  # Literal-frozen field (Rule 8); see status="blocked_cost_limit" in the trace entry for specifics
             "execution_trace": execution_trace,
         }
 
@@ -266,10 +315,22 @@ async def improver_node(state: GraphState) -> GraphState:
         }
     )
 
+    # Full candidate set (all 3 scored variants, not just the winner) --
+    # previously only `best` survived past this function; the other 2 were
+    # logged to MLflow and discarded. Persisted verbatim by evaluate.py into
+    # agent_execution_metadata.improver_candidates (METRICS_WIRING_MATRIX.md).
+    # Not a new GraphState field addition requiring Architecture Review --
+    # follows the same untyped-passthrough pattern observer.py already uses
+    # for `observation_flags`.
+    improver_candidates = [
+        {**v, "is_winner": v["variant_id"] == best["variant_id"]} for v in variants
+    ]
+
     return {
         **state,
         "variant_config": best["config"],
         "variant_id": best["variant_id"],
         "improvement_attempt": (state.get("improvement_attempt") or 0) + 1,
         "execution_trace": execution_trace,
+        "improver_candidates": improver_candidates,
     }

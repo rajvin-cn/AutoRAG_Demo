@@ -77,8 +77,10 @@ async def test_compressor_calls_token_guardrail() -> None:
 
 
 @pytest.mark.asyncio
-async def test_compressor_clamps_budget_when_guardrail_blocks() -> None:
-    """E-17: When token budget exceeds limit, compressor clamps to limit (no halt)."""
+async def test_compressor_blocks_when_token_budget_exceeded() -> None:
+    """P0.6-2 (13-Jul-2026): a real token-budget breach now actually blocks
+    the run (Rule 86 enforcement), instead of silently clamping down and
+    continuing as if nothing happened."""
     large_budget = 999_999
     clamped_limit = 32000
     state = _make_state(variant_config={"max_prompt_tokens": large_budget})
@@ -87,10 +89,12 @@ async def test_compressor_clamps_budget_when_guardrail_blocks() -> None:
         mock_check.return_value = _blocked_token_result(large_budget, clamped_limit)
         result = await compressor_node(state)
 
-    # node must NOT set guardrail_blocked — it degrades gracefully
-    assert not result.get("guardrail_blocked")
-    # compressed_context must still be populated (clamped, not halted)
-    assert "compressed_context" in result
+    assert result.get("guardrail_blocked") is True
+    assert result.get("guardrail_block_reason") == "policy_violation"
+    trace_entry = result["execution_trace"][-1]
+    assert trace_entry["status"] == "blocked_token_limit"
+    # compressed_context is never populated on a blocked run — nothing to compress
+    assert "compressed_context" not in result
 
 
 @pytest.mark.asyncio

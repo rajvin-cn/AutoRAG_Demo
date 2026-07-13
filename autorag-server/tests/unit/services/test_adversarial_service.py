@@ -45,7 +45,7 @@ _TEN_QUESTIONS = [
 
 def _llm_response(text: str) -> LLMResponse:
     return LLMResponse(
-        text=text,
+        content=text,
         provider="gemini-flash-3.5",
         prompt_tokens=50,
         completion_tokens=20,

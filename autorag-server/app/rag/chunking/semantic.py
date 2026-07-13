@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import uuid
-
 from app.schemas.document import ChunkResult
 
-from .base import BaseChunker
+from .base import BaseChunker, deterministic_chunk_id
 
 
 class SemanticChunker(BaseChunker):
@@ -54,7 +52,13 @@ class SemanticChunker(BaseChunker):
                 chunk_text = " ".join(buffer)
                 results.append(
                     ChunkResult(
-                        chunk_id=str(uuid.uuid4()),
+                        chunk_id=deterministic_chunk_id(
+                            organization_id=organization_id,
+                            source_uri=source_uri,
+                            chunk_strategy="semantic",
+                            page_number=page_number,
+                            chunk_index=chunk_index,
+                        ),
                         chunk_text=chunk_text,
                         token_count=self.count_tokens(chunk_text),
                         chunk_index=chunk_index,
@@ -76,7 +80,13 @@ class SemanticChunker(BaseChunker):
             chunk_text = " ".join(buffer)
             results.append(
                 ChunkResult(
-                    chunk_id=str(uuid.uuid4()),
+                    chunk_id=deterministic_chunk_id(
+                        organization_id=organization_id,
+                        source_uri=source_uri,
+                        chunk_strategy="semantic",
+                        page_number=page_number,
+                        chunk_index=chunk_index,
+                    ),
                     chunk_text=chunk_text,
                     token_count=self.count_tokens(chunk_text),
                     chunk_index=chunk_index,

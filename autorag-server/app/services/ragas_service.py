@@ -16,6 +16,7 @@ import json
 import logging
 import math
 import re
+import uuid
 from typing import Any
 
 from jinja2 import Template
@@ -147,6 +148,8 @@ class RAGASService:
         context_chunks: list[str],
         x_trace_id: str,
         ground_truth: str | None = None,
+        organization_id: uuid.UUID | None = None,
+        run_id: uuid.UUID | None = None,
     ) -> dict[str, float]:
         """Compute the 4 original RAGAS metrics.
 
@@ -157,6 +160,12 @@ class RAGASService:
             x_trace_id: Trace ID propagated from API boundary — logged on every call.
             ground_truth: Expected answer for context_recall. Falls back to answer
                           when not provided (self-consistency evaluation).
+            organization_id: Passed through to LLMService.call() so each of the
+                          4 judge calls this method makes lands a real row in
+                          agent_metrics (12-Jul-2026 — previously every call
+                          site in the codebase omitted these IDs, so the table
+                          was never actually populated despite being real).
+            run_id: See organization_id.
 
         Returns:
             Dict with keys: faithfulness, context_recall, answer_relevancy,
@@ -179,19 +188,33 @@ class RAGASService:
 
         try:
             faithfulness = await self._compute_faithfulness(
-                answer=answer, context=context, x_trace_id=x_trace_id
+                answer=answer,
+                context=context,
+                x_trace_id=x_trace_id,
+                organization_id=organization_id,
+                run_id=run_id,
             )
             context_recall = await self._compute_context_recall(
-                ground_truth=reference, context=context, x_trace_id=x_trace_id
+                ground_truth=reference,
+                context=context,
+                x_trace_id=x_trace_id,
+                organization_id=organization_id,
+                run_id=run_id,
             )
             answer_relevancy = await self._compute_answer_relevancy(
-                query=query, answer=answer, x_trace_id=x_trace_id
+                query=query,
+                answer=answer,
+                x_trace_id=x_trace_id,
+                organization_id=organization_id,
+                run_id=run_id,
             )
             context_precision = await self._compute_context_precision(
                 query=query,
                 context_chunks=context_chunks,
                 reference=reference,
                 x_trace_id=x_trace_id,
+                organization_id=organization_id,
+                run_id=run_id,
             )
         except EvaluationFailedError:
             raise
@@ -226,27 +249,32 @@ class RAGASService:
         retrieved_chunks: list[dict[str, Any]],
         relevant_ids: list[str] | None = None,
         search_latency_ms: int = 0,
-    ) -> dict[str, float]:
+    ) -> dict[str, float | None]:
         """Compute 5 extended IR metrics from the retrieved chunk ranking.
 
         Args:
             retrieved_chunks: Ranked list of chunk dicts (must have 'id' or 'chunk_id').
             relevant_ids: Known-relevant chunk IDs for ranking evaluation. When None
-                          (no labeled eval data), ranking metrics default to 0.5 (neutral)
-                          to avoid unfairly penalising un-labeled pipelines.
+                          (no labeled eval data), the 4 ranking metrics are
+                          genuinely NOT_COLLECTED — P0.6-1 (13-Jul-2026) removed
+                          the previous silent 0.5 "neutral" fallback, which let a
+                          fabricated mid-point value pass as a real measurement
+                          (testing/results/METRICS_WIRING_MATRIX.md).
             search_latency_ms: Retrieval timing in ms — passed through from GraphState.
+                                Always a real measurement, never a placeholder.
 
         Returns:
             Dict with keys: mrr, ndcg, recall_at_5, recall_at_10, search_latency_ms.
-            All ranking metrics are floats in [0.0, 1.0].
-            search_latency_ms is a float in milliseconds (not normalized).
+            The 4 ranking metrics are floats in [0.0, 1.0] when relevant_ids was
+            supplied, else None (NOT_COLLECTED — caller must not present as measured).
+            search_latency_ms is always a real float in milliseconds.
         """
         if not retrieved_chunks or relevant_ids is None:
             return {
-                "mrr": 0.5,
-                "ndcg": 0.5,
-                "recall_at_5": 0.5,
-                "recall_at_10": 0.5,
+                "mrr": None,
+                "ndcg": None,
+                "recall_at_5": None,
+                "recall_at_10": None,
                 "search_latency_ms": float(search_latency_ms),
             }
 
@@ -269,7 +297,13 @@ class RAGASService:
     # ─────────────────────────────────────────────────────────────────────────
 
     async def _compute_faithfulness(
-        self, *, answer: str, context: str, x_trace_id: str
+        self,
+        *,
+        answer: str,
+        context: str,
+        x_trace_id: str,
+        organization_id: uuid.UUID | None = None,
+        run_id: uuid.UUID | None = None,
     ) -> float:
         """Faithfulness = fraction of answer claims supported by retrieved context.
 
@@ -283,9 +317,13 @@ class RAGASService:
 
         prompt = _FAITHFULNESS_PROMPT_V1.render(answer=answer, context=context)
         response = await self._llm.call(
-            prompt=prompt, x_trace_id=x_trace_id, agent_name="evaluator"
+            prompt=prompt,
+            x_trace_id=x_trace_id,
+            agent_name="evaluator",
+            organization_id=organization_id,
+            run_id=run_id,
         )
-        data = self._extract_json(response.text, x_trace_id=x_trace_id)
+        data = self._extract_json(response.content, x_trace_id=x_trace_id)
         verdicts: list[int] = data.get("verdicts", [])
         if not verdicts:
             logger.warning(
@@ -296,7 +334,13 @@ class RAGASService:
         return round(sum(v for v in verdicts if isinstance(v, (int, float))) / len(verdicts), 4)
 
     async def _compute_context_recall(
-        self, *, ground_truth: str, context: str, x_trace_id: str
+        self,
+        *,
+        ground_truth: str,
+        context: str,
+        x_trace_id: str,
+        organization_id: uuid.UUID | None = None,
+        run_id: uuid.UUID | None = None,
     ) -> float:
         """Context Recall = fraction of ground-truth sentences attributable to context."""
         if not ground_truth.strip() or not context.strip():
@@ -306,16 +350,26 @@ class RAGASService:
             ground_truth=ground_truth, context=context
         )
         response = await self._llm.call(
-            prompt=prompt, x_trace_id=x_trace_id, agent_name="evaluator"
+            prompt=prompt,
+            x_trace_id=x_trace_id,
+            agent_name="evaluator",
+            organization_id=organization_id,
+            run_id=run_id,
         )
-        data = self._extract_json(response.text, x_trace_id=x_trace_id)
+        data = self._extract_json(response.content, x_trace_id=x_trace_id)
         verdicts: list[int] = data.get("verdicts", [])
         if not verdicts:
             return 0.0
         return round(sum(v for v in verdicts if isinstance(v, (int, float))) / len(verdicts), 4)
 
     async def _compute_answer_relevancy(
-        self, *, query: str, answer: str, x_trace_id: str
+        self,
+        *,
+        query: str,
+        answer: str,
+        x_trace_id: str,
+        organization_id: uuid.UUID | None = None,
+        run_id: uuid.UUID | None = None,
     ) -> float:
         """Answer Relevancy = how directly the answer addresses the question (0.0–1.0)."""
         if not answer.strip() or not query.strip():
@@ -323,9 +377,13 @@ class RAGASService:
 
         prompt = _ANSWER_RELEVANCY_PROMPT_V1.render(query=query, answer=answer)
         response = await self._llm.call(
-            prompt=prompt, x_trace_id=x_trace_id, agent_name="evaluator"
+            prompt=prompt,
+            x_trace_id=x_trace_id,
+            agent_name="evaluator",
+            organization_id=organization_id,
+            run_id=run_id,
         )
-        data = self._extract_json(response.text, x_trace_id=x_trace_id)
+        data = self._extract_json(response.content, x_trace_id=x_trace_id)
         score = float(data.get("score", 0.0))
         return round(max(0.0, min(1.0, score)), 4)
 
@@ -336,6 +394,8 @@ class RAGASService:
         context_chunks: list[str],
         reference: str,
         x_trace_id: str,
+        organization_id: uuid.UUID | None = None,
+        run_id: uuid.UUID | None = None,
     ) -> float:
         """Context Precision = Average Precision of useful chunks in the ranked list.
 
@@ -349,9 +409,13 @@ class RAGASService:
             query=query, chunks=context_chunks, reference=reference
         )
         response = await self._llm.call(
-            prompt=prompt, x_trace_id=x_trace_id, agent_name="evaluator"
+            prompt=prompt,
+            x_trace_id=x_trace_id,
+            agent_name="evaluator",
+            organization_id=organization_id,
+            run_id=run_id,
         )
-        data = self._extract_json(response.text, x_trace_id=x_trace_id)
+        data = self._extract_json(response.content, x_trace_id=x_trace_id)
         verdicts: list[int] = data.get("verdicts", [])
         if not verdicts:
             return 0.0

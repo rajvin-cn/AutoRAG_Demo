@@ -40,7 +40,7 @@ export function SystemHealthPageClient() {
 
   const activePipelines = pipelinesLoading
     ? null
-    : pipelines.filter((p) => p.status === "active").length;
+    : pipelines.filter((p) => p.status === "ready").length;
 
   return (
     <div className="space-y-6">

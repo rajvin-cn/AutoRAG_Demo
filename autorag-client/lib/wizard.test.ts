@@ -13,6 +13,7 @@ import {
 
 const INGEST: IngestResponse = {
   document_id: "doc-123",
+  document_ids: ["doc-123"],
   chunk_count: 42,
   pii_detected: ["email"],
   job_id: "job-1",

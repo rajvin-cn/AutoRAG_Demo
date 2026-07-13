@@ -22,21 +22,28 @@ import asyncio
 import json
 import logging
 import time
+import uuid
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
-from supabase import create_client
+from sqlalchemy import select
+from supabase import Client, create_client
 
 from app.core.config import settings
 from app.core.database import AsyncSessionLocal
+from app.core.exceptions import TokenLimitExceeded
 from app.core.state import GraphState
+from app.models.document import Document
 from app.rag.chunking.hierarchical import HierarchicalChunker
 from app.rag.chunking.late import LateChunker
 from app.rag.chunking.semantic import SemanticChunker
 from app.rag.ingestion.parser import DocumentParser
+from app.repositories.audit_log_repository import AuditLogRepository
+from app.repositories.document_repository import DocumentRepository
 from app.schemas.document import ChunkResult
 from app.services.embedding_service import EmbeddingService
-from app.services.pii_service import mask_pii
+from app.services.guardrail_enforcement import enforce_token_guardrail
+from app.services.pii_engine import DETECTOR_VERSION
 from app.services.token_guardrail import TokenBudgetType, TokenGuardrail
 from app.services.vector_service import VectorService
 
@@ -83,9 +90,24 @@ def _build_chunker(
     return SemanticChunker(chunk_size=chunk_size)
 
 
-def _get_supabase_client():  # type: ignore[return]
+def _get_supabase_client() -> Client:
     """Lazy Supabase client -- service role key required for Storage R/W."""
     return create_client(settings.supabase_url, settings.supabase_service_role_key)
+
+
+def _safe_uuid(value: str | None) -> uuid.UUID | None:
+    """Parse a GraphState string ID into a UUID, or None if absent/invalid.
+
+    Mirrors evaluator.py/improver.py's helper of the same name -- the
+    pii_redacted audit write (P0.7-2) is best-effort on a bad ID, not a
+    reason to fail the ingestion run.
+    """
+    if not value:
+        return None
+    try:
+        return uuid.UUID(value)
+    except ValueError:
+        return None
 
 
 # -- Node entrypoint -------------------------------------------------------------
@@ -108,7 +130,7 @@ async def ingestion_node(state: GraphState) -> GraphState:
     existing_trace: list[dict[str, Any]] = list(state.get("execution_trace") or [])
 
     variant_config: dict[str, Any] | None = state.get("variant_config")
-    chunk_strategy: str = (
+    chunk_strategy: Literal["semantic", "hierarchical", "late"] = (
         (variant_config or {}).get("chunk_strategy")
         or state.get("chunk_strategy")
         or "semantic"
@@ -157,6 +179,9 @@ async def ingestion_node(state: GraphState) -> GraphState:
     chunker = _build_chunker(chunk_strategy, variant_config)
     all_chunks: list[dict[str, Any]] = []
     pii_masked_count = 0
+    # P0.7-2 (13-Jul-2026): aggregated across every page/file this run, for
+    # the single pii_redacted audit_log event emitted after the loop.
+    pii_counts_by_type: dict[str, int] = {}
 
     for file_meta in listed:
         filename: str = file_meta.get("name") or ""
@@ -177,11 +202,30 @@ async def ingestion_node(state: GraphState) -> GraphState:
 
         pages = _parser.parse(raw_bytes, filename)
 
+        # Per-document ingestion evidence (migration 0012, P0.7 follow-up,
+        # 13-Jul-2026) -- persisted to this file's real Document row below,
+        # separate from pii_counts_by_type's run-wide aggregate above.
+        file_char_count = 0
+        file_pii_count = 0
+        file_pii_counts_by_type: dict[str, int] = {}
+
         for page in pages:
-            raw_text: str = page["text"]
-            masked_text = mask_pii(raw_text)
-            if masked_text != raw_text:
+            # parser.py already ran the canonical PII engine (P0.7-1) on this
+            # page's text and recorded real per-type counts in
+            # masking_metadata -- page["text"] is already masked, so no
+            # second mask_pii() call here (would be a redundant idempotent
+            # no-op, not a real re-detection).
+            masked_text: str = page["text"]
+            page_redaction_counts: dict[str, int] = (
+                page.get("masking_metadata") or {}
+            ).get("redaction_counts") or {}
+            if page_redaction_counts:
                 pii_masked_count += 1
+                for pii_type, count in page_redaction_counts.items():
+                    pii_counts_by_type[pii_type] = pii_counts_by_type.get(pii_type, 0) + count
+                    file_pii_counts_by_type[pii_type] = file_pii_counts_by_type.get(pii_type, 0) + count
+                    file_pii_count += count
+            file_char_count += len(masked_text)
 
             metadata = {
                 "source_uri": source_uri,
@@ -193,23 +237,65 @@ async def ingestion_node(state: GraphState) -> GraphState:
             )
             all_chunks.extend(c.model_dump() for c in page_chunks)
 
+        # Persist this file's real ingestion evidence to its Document row
+        # (migration 0012) -- matched by storage_path, the same value used
+        # to build source_uri above, so this is a real derivation, not a
+        # guess. Best-effort: an unmatched/orphaned storage file (no
+        # Document row) must not fail the whole ingestion run.
+        try:
+            async with AsyncSessionLocal() as doc_db:
+                doc_stmt = select(Document.id).where(
+                    Document.pipeline_id == uuid.UUID(pipeline_id),
+                    Document.organization_id == uuid.UUID(organization_id),
+                    Document.storage_path == storage_path,
+                    Document.deleted_at.is_(None),
+                )
+                doc_row = (await doc_db.execute(doc_stmt)).first()
+                if doc_row is not None:
+                    await DocumentRepository(doc_db).update_ingestion_evidence(
+                        document_id=doc_row.id,
+                        organization_id=uuid.UUID(organization_id),
+                        page_count=len(pages),
+                        char_count=file_char_count,
+                        pii_redaction_count=file_pii_count,
+                        pii_counts_by_type=file_pii_counts_by_type,
+                    )
+                    await doc_db.commit()
+        except Exception as doc_exc:
+            logger.warning(
+                "ingestion_document_evidence_persist_failed",
+                extra={"error": str(doc_exc), "filename": filename, "x_trace_id": x_trace_id},
+            )
+
     total_tokens = sum(c.get("token_count", 0) for c in all_chunks)
 
     # 3. Token guardrail -- guard against context overflow before Builder embeds
+    # P0.6-2 (13-Jul-2026): a breach now actually blocks the run (Rule 86) --
+    # previously this only logged a warning and continued indexing anyway.
     token_check = _token_guardrail.check(
-        token_count=total_tokens,
+        requested_tokens=total_tokens,
         budget_type=TokenBudgetType.CONTEXT,
         x_trace_id=x_trace_id,
     )
-    if not token_check.allowed:
-        logger.warning(
-            "ingestion_token_budget_exceeded",
-            extra={
-                "x_trace_id": x_trace_id,
-                "total_tokens": total_tokens,
-                "limit": token_check.budget_limit,
-            },
-        )
+    try:
+        enforce_token_guardrail(token_check, node="ingestion", x_trace_id=x_trace_id)
+    except TokenLimitExceeded as exc:
+        latency_ms = int((time.monotonic() - node_start) * 1000)
+        return {
+            **state,
+            "chunk_strategy": chunk_strategy,
+            "guardrail_blocked": True,
+            "guardrail_block_reason": "policy_violation",  # Literal-frozen field (Rule 8); see status="blocked_token_limit" in the trace entry for specifics
+            "execution_trace": existing_trace + [_trace_entry(
+                x_trace_id=x_trace_id,
+                graph_state_version=state.get("graph_state_version", "v1.0"),
+                latency_ms=latency_ms,
+                status="blocked_token_limit",
+                retry_count=state.get("retry_count") or 0,
+                total_tokens=total_tokens,
+                detail=str(exc),
+            )],
+        }
 
     # 4. Create pgvector table for this pipeline version (idempotent)
     async with AsyncSessionLocal() as db:
@@ -238,6 +324,35 @@ async def ingestion_node(state: GraphState) -> GraphState:
         },
     )
 
+    # P0.7-2 (13-Jul-2026): permanent, safe audit evidence for this run's
+    # redactions -- counts only, never the original PII value or a sample.
+    # Successful redaction is not a block (P0.7-4) -- separate event type
+    # from guardrail_blocked, written regardless of the run's eventual gate.
+    if pii_counts_by_type:
+        org_id = _safe_uuid(organization_id)
+        run_id = _safe_uuid(state.get("run_id"))
+        if org_id is not None:
+            try:
+                async with AsyncSessionLocal() as audit_db:
+                    await AuditLogRepository(audit_db).insert(
+                        event_type="pii_redacted",
+                        payload={
+                            "total_redaction_count": sum(pii_counts_by_type.values()),
+                            "counts_by_type": pii_counts_by_type,
+                            "source": "document_ingestion",
+                            "detector_version": DETECTOR_VERSION,
+                        },
+                        organization_id=org_id,
+                        run_id=run_id,
+                        trace_id=x_trace_id,
+                    )
+                    await audit_db.commit()
+            except Exception as audit_exc:
+                logger.error(
+                    "ingestion_pii_audit_log_insert_failed",
+                    extra={"error": str(audit_exc), "x_trace_id": x_trace_id},
+                )
+
     return {
         **state,
         "chunk_strategy": chunk_strategy,
@@ -249,6 +364,8 @@ async def ingestion_node(state: GraphState) -> GraphState:
             retry_count=state.get("retry_count") or 0,
             chunks_indexed=len(all_chunks),
             pii_masked_count=pii_masked_count,
+            pii_counts_by_type=pii_counts_by_type,
+            pii_detector_version=DETECTOR_VERSION,
             total_tokens=total_tokens,
         )],
     }

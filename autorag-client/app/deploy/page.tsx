@@ -4,7 +4,7 @@ import { DeploymentCenter } from "@/components/deployment/DeploymentCenter";
 /**
  * /deploy — Deployment Center (E-12).
  * Server component: wraps AppShell + defers all interactivity to DeploymentCenter.
- * Chapter 24 of Frontend Engineering Handbook.
+ * Deployment Center (E-12).
  */
 export default function DeployPage() {
   return (

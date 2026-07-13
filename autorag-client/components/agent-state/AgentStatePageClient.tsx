@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronRight, ChevronDown, Clock, CheckCircle2, XCircle, AlertCircle, RefreshCw } from "lucide-react";
+import { ChevronRight, ChevronDown, Clock, CheckCircle2, XCircle, AlertCircle } from "lucide-react";
 
 const CARD: React.CSSProperties = {
-  background: "linear-gradient(135deg, #0D1628 0%, #0A1020 100%)",
-  border: "1px solid rgba(99,120,255,0.12)",
+  background: "#FFFFFF",
+  border: "1px solid #D8DEE8",
   borderRadius: 12,
   padding: 20,
 };
@@ -126,7 +126,7 @@ function JsonValue({ val }: { val: unknown }) {
   if (Array.isArray(val)) return (
     <span style={{ color: "#60A5FA" }}>[{val.map(String).join(", ")}]</span>
   );
-  return <span style={{ color: "#F1F5F9" }}>"{String(val)}"</span>;
+  return <span style={{ color: "#F1F5F9" }}>&quot;{String(val)}&quot;</span>;
 }
 
 function StateSection({ section }: { section: typeof GRAPH_STATE_SECTIONS[0] }) {
@@ -148,7 +148,7 @@ function StateSection({ section }: { section: typeof GRAPH_STATE_SECTIONS[0] }) 
         <span style={{ fontSize: 13, fontWeight: 700, color: section.color, textTransform: "uppercase", letterSpacing: "0.05em" }}>
           {section.node}
         </span>
-        <span style={{ fontSize: 11, color: "#4A6080" }}>
+        <span style={{ fontSize: 11, color: "#667085" }}>
           {Object.keys(section.fields).length} fields
         </span>
       </button>
@@ -157,8 +157,8 @@ function StateSection({ section }: { section: typeof GRAPH_STATE_SECTIONS[0] }) 
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
             <tbody>
               {Object.entries(section.fields).map(([k, v]) => (
-                <tr key={k} style={{ borderBottom: "1px solid rgba(99,120,255,0.05)" }}>
-                  <td style={{ padding: "5px 8px 5px 0", color: "#8899C4", fontFamily: "monospace", width: "38%" }}>{k}</td>
+                <tr key={k} style={{ borderBottom: "1px solid #F3F6FA" }}>
+                  <td style={{ padding: "5px 8px 5px 0", color: "#667085", fontFamily: "monospace", width: "38%" }}>{k}</td>
                   <td style={{ padding: "5px 0", fontFamily: "monospace" }}><JsonValue val={v} /></td>
                 </tr>
               ))}
@@ -183,7 +183,7 @@ export function AgentStatePageClient() {
           <h1 style={{ fontSize: 24, fontWeight: 700, color: "#F1F5F9", marginBottom: 4 }}>
             LangGraph State Viewer
           </h1>
-          <p style={{ fontSize: 13, color: "#8899C4" }}>
+          <p style={{ fontSize: 13, color: "#667085" }}>
             Live GraphState inspection — 76 fields across 9 agent nodes · Trace:{" "}
             <code style={{ color: "#7C9DFF", fontSize: 11 }}>018fcf7c-0d73-7e8a-b4f5-5e4f8f3a1b2c</code>
           </p>
@@ -207,7 +207,7 @@ export function AgentStatePageClient() {
           { label: "Deploy Eligible", value: "Yes", color: "#10B981" },
         ].map(({ label, value, color }) => (
           <div key={label} style={{ ...CARD, padding: 14 }}>
-            <div style={{ fontSize: 11, color: "#4A6080", marginBottom: 4, textTransform: "uppercase", letterSpacing: "0.06em" }}>{label}</div>
+            <div style={{ fontSize: 11, color: "#667085", marginBottom: 4, textTransform: "uppercase", letterSpacing: "0.06em" }}>{label}</div>
             <div style={{ fontSize: 18, fontWeight: 700, color }}>{value}</div>
           </div>
         ))}
@@ -217,7 +217,7 @@ export function AgentStatePageClient() {
 
         {/* GraphState Tree */}
         <section style={CARD}>
-          <h2 style={{ fontSize: 13, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 14 }}>
+          <h2 style={{ fontSize: 13, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 14 }}>
             GraphState — Field Ownership Map
           </h2>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -228,7 +228,7 @@ export function AgentStatePageClient() {
         {/* Execution Trace */}
         <section style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={CARD}>
-            <h2 style={{ fontSize: 13, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 14 }}>
+            <h2 style={{ fontSize: 13, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 14 }}>
               Execution Trace Timeline
             </h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -252,7 +252,7 @@ export function AgentStatePageClient() {
                         <span style={{ fontSize: 12, fontWeight: 700, color: col, textTransform: "uppercase", letterSpacing: "0.04em" }}>
                           {t.node.replace("_", " ")}
                         </span>
-                        <span style={{ fontSize: 11, color: "#4A6080", display: "flex", alignItems: "center", gap: 4 }}>
+                        <span style={{ fontSize: 11, color: "#667085", display: "flex", alignItems: "center", gap: 4 }}>
                           <Clock style={{ width: 10, height: 10 }} />{t.latency_ms}ms
                         </span>
                       </div>
@@ -262,7 +262,7 @@ export function AgentStatePageClient() {
                         )}
                         <span style={{ fontSize: 10, color: "#34D399" }}>${t.cost_usd.toFixed(4)}</span>
                         <span style={{ fontSize: 10, color: provCol }}>{t.provider}</span>
-                        <span style={{ fontSize: 10, color: "#4A6080" }}>{t.timestamp.replace("T", " ").replace("Z", "")}</span>
+                        <span style={{ fontSize: 10, color: "#667085" }}>{t.timestamp.replace("T", " ").replace("Z", "")}</span>
                       </div>
                     </div>
                   </div>
@@ -273,7 +273,7 @@ export function AgentStatePageClient() {
 
           {/* State Diff */}
           <div style={CARD}>
-            <h2 style={{ fontSize: 13, fontWeight: 700, color: "#C4853A", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>
+            <h2 style={{ fontSize: 13, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>
               State Diff — Last Transition
             </h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, fontFamily: "monospace" }}>
@@ -285,9 +285,9 @@ export function AgentStatePageClient() {
                 { field: "llm_provider_used", from: "null", to: "\"gemini-flash-3.5\"", color: "#4285F4" },
               ].map(({ field, from, to, color }) => (
                 <div key={field} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 8px", borderRadius: 6, background: `${color}08` }}>
-                  <span style={{ color: "#8899C4", flex: 1 }}>{field}</span>
+                  <span style={{ color: "#667085", flex: 1 }}>{field}</span>
                   <span style={{ color: "#EF4444", textDecoration: "line-through" }}>{from}</span>
-                  <span style={{ color: "#4A6080" }}>→</span>
+                  <span style={{ color: "#667085" }}>→</span>
                   <span style={{ color }}>{to}</span>
                 </div>
               ))}

@@ -18,30 +18,19 @@ const BASE: PipelineConfig = {
 };
 
 describe("extractConfig", () => {
-  it("falls back to wizard defaults when retrieval_config is empty", () => {
-    const config = extractConfig(makePipeline({ retrieval_config: {} }));
+  it("uses wizard defaults for retrieval knobs (no per-pipeline retrieval_config on the backend)", () => {
+    const config = extractConfig(makePipeline({ chunk_strategy: "semantic" }));
     expect(config).toEqual(BASE);
   });
 
-  it("reads real persisted knobs and ignores malformed values", () => {
-    const config = extractConfig(
-      makePipeline({
-        chunk_strategy: "hierarchical",
-        retrieval_config: {
-          dense_weight: 0.7,
-          hybrid_ratio: 0.9,
-          reranker_enabled: false,
-          retrieval_k: "not-a-number", // malformed → default
-        },
-      }),
-    );
-    expect(config).toEqual({
-      chunk_strategy: "hierarchical",
-      dense_weight: 0.7,
-      hybrid_ratio: 0.9,
-      reranker_enabled: false,
-      retrieval_k: 5,
-    });
+  it("reads the real persisted chunk_strategy", () => {
+    const config = extractConfig(makePipeline({ chunk_strategy: "hierarchical" }));
+    expect(config).toEqual({ ...BASE, chunk_strategy: "hierarchical" });
+  });
+
+  it("falls back to semantic when chunk_strategy is null", () => {
+    const config = extractConfig(makePipeline({ chunk_strategy: null }));
+    expect(config.chunk_strategy).toBe("semantic");
   });
 });
 

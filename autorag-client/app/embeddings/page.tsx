@@ -1,10 +1,18 @@
 import { AppShell } from "@/components/layout/AppShell";
-import { EmbeddingExplorerPageClient } from "@/components/embeddings/EmbeddingExplorerPageClient";
+import { AdvancedFeaturePlaceholder } from "@/components/ui/advanced-feature-placeholder";
 
+// EmbeddingExplorerPageClient (components/embeddings/) preserved untouched for
+// future real wiring — see testing/results/DEFERRED_BACKEND_WIRING.md.
 export default function EmbeddingsPage() {
   return (
     <AppShell title="Embedding Explorer">
-      <EmbeddingExplorerPageClient />
+      <AdvancedFeaturePlaceholder
+        feature="Embedding Explorer"
+        relatedScreens={[
+          { label: "Retrieval", href: "/retrieve" },
+          { label: "Pipeline Progress", href: "/dashboard" },
+        ]}
+      />
     </AppShell>
   );
 }

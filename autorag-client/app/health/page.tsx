@@ -4,7 +4,7 @@ import { SystemHealthPageClient } from "@/components/health/SystemHealthPageClie
 /**
  * /health — System Health Dashboard (F-19).
  * Server component: wraps AppShell + defers the live polling UI to the client.
- * Chapter 33 of the Frontend Engineering Handbook.
+ * System Health Dashboard (F-19).
  */
 export default function HealthPage() {
   return (

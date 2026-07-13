@@ -20,34 +20,46 @@ export function scoreBand(score: number): ScoreBand {
 }
 
 /**
- * Tailwind classes for a unified-score chip. Verbatim from SOT §7:
- *   >= 0.85 → text-green-400 bg-green-900/30
- *   >= 0.70 → text-yellow-400 bg-yellow-900/30
- *   <  0.70 → text-red-400 bg-red-900/30
+ * Tailwind classes for a unified-score chip — light-first palette
+ * (ADR-008, frontend_design.md §2/§18 — updated 12-Jul-2026 from the
+ * original dark-theme SOT values, which read as light-text-on-dark-bg
+ * and were low-contrast once the app flipped to a light workspace):
+ *   >= 0.85 (deploy) → emerald
+ *   >= 0.70 (hitl)   → amber
+ *   <  0.70 (retry)  → rose
  */
 export function scoreColorClasses(score: number): string {
   switch (scoreBand(score)) {
     case "deploy":
-      return "text-green-400 bg-green-900/30";
+      return "text-emerald-700 bg-emerald-50";
     case "hitl":
-      return "text-yellow-400 bg-yellow-900/30";
+      return "text-amber-700 bg-amber-50";
     case "retry":
-      return "text-red-400 bg-red-900/30";
+      return "text-rose-700 bg-rose-50";
   }
 }
 
-/** True when faithfulness breaches the non-bypassable hard-block gate. */
-export function isHardBlock(faithfulness: number): boolean {
-  return faithfulness < FAITHFULNESS_HARD_BLOCK;
+/**
+ * True when faithfulness breaches the non-bypassable hard-block gate.
+ * `null` (never measured) is explicitly NOT a hard block -- it's an
+ * unrelated "no data yet" state, not a failed safety check (13-Jul-2026 fix:
+ * `null < 0.5` coerces to `true` in JS, silently mislabeling every
+ * never-evaluated run as hard-blocked).
+ */
+export function isHardBlock(faithfulness: number | null): boolean {
+  return faithfulness !== null && faithfulness < FAITHFULNESS_HARD_BLOCK;
 }
 
-/** True when a run is awaiting human-in-the-loop approval (SOT §7 HITL queue). */
+/**
+ * True when a run is awaiting human-in-the-loop approval (SOT §7 HITL queue).
+ * Deployment gating is a single global score formula (CLAUDE.md §9) — there is
+ * no per-pipeline approval_mode on the real backend, so any run whose score
+ * falls in the HITL band is pending, unconditionally.
+ */
 export function isHitlPending(
   run: Pick<PipelineRunSummary, "unified_score"> | null | undefined,
-  approvalMode: "auto" | "hitl",
 ): boolean {
-  if (!run) return false;
-  if (approvalMode !== "hitl") return false;
+  if (!run || run.unified_score === null) return false;
   return run.unified_score >= HITL_LOWER && run.unified_score < DEPLOY_GATE;
 }
 

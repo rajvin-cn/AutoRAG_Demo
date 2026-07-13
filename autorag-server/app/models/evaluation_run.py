@@ -7,8 +7,14 @@ Critical rules (CLAUDE.md § Deployment Governance):
 - organization_id index mandatory for org-scoped queries
 
 Mirrors migrations 0002 (table + uq_evaluation_runs_run_id +
-ck_evaluation_runs_faithfulness_nonneg + ck_evaluation_runs_status) and
-0003 (indexes, incl. unique run_id index + GIN on the JSONB columns).
+ck_evaluation_runs_faithfulness_nonneg + ck_evaluation_runs_status),
+0003 (indexes, incl. unique run_id index + GIN on the JSONB columns),
+0009 (adds 'failed' to ck_evaluation_runs_status -- the workflow-exception
+path was never a representable terminal status until this migration), and
+0010 (adds agent_execution_metadata JSONB -- node-level status/timing,
+Observer signals, Improver's full variant candidate set, and adversarial
+per-question failure detail, all previously computed then discarded --
+see testing/results/METRICS_WIRING_MATRIX.md).
 """
 
 from __future__ import annotations
@@ -50,7 +56,7 @@ class EvaluationRun(Base):
             name="ck_evaluation_runs_faithfulness_nonneg",
         ),
         CheckConstraint(
-            "status IN ('pending','running','completed','blocked')",
+            "status IN ('pending','running','completed','blocked','failed')",
             name="ck_evaluation_runs_status",
         ),
         Index("ix_evaluation_runs_pipeline_id", "pipeline_id"),
@@ -107,8 +113,22 @@ class EvaluationRun(Base):
     # RAGAS + failure details (JSONB)
     ragas_metrics: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     # e.g. {"context_precision": 0.9, "context_recall": 0.85, "faithfulness": 0.72}
-    failure_taxonomy: Mapped[list | None] = mapped_column(JSONB, nullable=True)
+    # JSONB is genuinely heterogeneous here: score.py's API boundary treats it as
+    # a list of failure-category codes, while improve.py/diagnose.py/the eval
+    # workflow-failure path store scratch dicts (variant_config, error_type, ...).
+    failure_taxonomy: Mapped[dict | list | None] = mapped_column(JSONB, nullable=True)
     # e.g. ["F-01", "F-03"] — from Diagnoser Agent
+
+    # Real per-run data that was computed by nodes but previously discarded --
+    # added 0010 (12-Jul-2026), see METRICS_WIRING_MATRIX.md. Single JSONB
+    # column (not one column per concern) to avoid schema bloat; shape:
+    # {
+    #   "node_trace": [...],          # from GraphState.execution_trace verbatim
+    #   "observer_signals": {...},    # error_rate, quality_trend, alert_triggered, observation_flags
+    #   "improver_candidates": [...], # all 3 scored variants, not just the winner
+    #   "adversarial_failures": [...] # per-question failure detail from the adversarial benchmark
+    # }
+    agent_execution_metadata: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
 
     status: Mapped[str] = mapped_column(
         String(50),

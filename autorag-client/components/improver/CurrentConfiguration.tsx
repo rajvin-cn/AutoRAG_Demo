@@ -24,11 +24,11 @@ export function CurrentConfiguration({ version, config, score }: CurrentConfigur
         ))}
         <Row
           label="Unified Score"
-          value={score ? score.unified_score.toFixed(2) : "—"}
+          value={score && score.unified_score !== null ? score.unified_score.toFixed(2) : "Not collected"}
         />
         <Row
           label="Latency p95"
-          value={score ? `${score.latency_p95_ms} ms` : "—"}
+          value={score && score.latency_p95_ms !== null ? `${score.latency_p95_ms} ms` : "Not collected"}
         />
       </dl>
     </div>

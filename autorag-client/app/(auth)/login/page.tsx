@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Mail, Lock, Eye, EyeOff, FlaskConical, ShieldCheck, Cloud, Users, Zap } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, FlaskConical, ShieldCheck, Cloud, Users, ScrollText, UserCheck } from "lucide-react";
 
 import { Aurora } from "@/components/auth/login/Aurora";
 import { ParticleNetwork } from "@/components/auth/login/ParticleNetwork";
@@ -66,18 +66,30 @@ export default function LoginPage() {
     });
   }, []);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function submit(useEmail: string, usePass: string) {
     setError(null);
     setLoading(true);
     await new Promise((r) => setTimeout(r, 500));
-    if (email === DEMO_EMAIL && password === DEMO_PASS) {
+    if (useEmail === DEMO_EMAIL && usePass === DEMO_PASS) {
       document.cookie = "autorag-demo-session=1; path=/; max-age=86400";
       router.push("/dashboard");
       return;
     }
     setError("Invalid credentials. Demo credentials are pre-filled above.");
     setLoading(false);
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    await submit(email, password);
+  }
+
+  /** Distinct from Sign In: resets whatever is currently typed and signs in
+   * as the demo user in one click, regardless of prior edits to the form. */
+  async function handleDemoLogin() {
+    setEmail(DEMO_EMAIL);
+    setPassword(DEMO_PASS);
+    await submit(DEMO_EMAIL, DEMO_PASS);
   }
 
   return (
@@ -152,13 +164,12 @@ export default function LoginPage() {
               <span className="text-xl xl:text-2xl font-medium text-slate-500">Continuously.</span>
             </h1>
 
-            {/* Live status line */}
+            {/* Architecture summary -- not a live status line */}
             <div className="mt-2 flex items-center gap-2">
-              <span className="relative flex h-1.5 w-1.5 shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <span className="inline-flex h-1.5 w-1.5 shrink-0 rounded-full bg-slate-600" />
+              <span className="text-[10px] text-slate-600">
+                LangGraph Orchestration · Unified Evaluation · Closed-Loop Improvement
               </span>
-              <span className="text-[10px] text-slate-600">Platform Ready · 9 Agents Active · Score Engine Online</span>
             </div>
           </motion.div>
 
@@ -180,8 +191,8 @@ export default function LoginPage() {
             className="flex items-center gap-5 shrink-0 pb-1"
           >
             {[
-              { icon: ShieldCheck, label: "SOC 2 Type II" },
-              { icon: Cloud, label: "Zero Trust" },
+              { icon: ShieldCheck, label: "PII Redaction" },
+              { icon: Cloud, label: "Guardrail Protected" },
               { icon: Users, label: "Audit Logs" },
             ].map(({ icon: Icon, label }) => (
               <div key={label} className="flex items-center gap-1.5 text-slate-500">
@@ -221,7 +232,7 @@ export default function LoginPage() {
               animate="show"
               className="relative rounded-2xl px-8 py-7"
               style={{
-                background: "rgba(12,18,35,0.72)",
+                background: "rgba(17,26,46,0.78)",
                 backdropFilter: "blur(40px)",
                 WebkitBackdropFilter: "blur(40px)",
               }}
@@ -242,16 +253,10 @@ export default function LoginPage() {
                 <p className="mt-1 text-[13px] text-slate-500">Sign in to your AI Command Center</p>
               </motion.div>
 
-              {/* Demo hint */}
-              <motion.div
-                variants={fadeUp}
-                className="mt-4 flex items-start gap-2 rounded-lg border border-blue-500/20 bg-blue-500/5 px-3 py-2"
-              >
-                <FlaskConical className="h-3.5 w-3.5 text-blue-400 shrink-0 mt-0.5" aria-hidden="true" />
-                <p className="text-[11px] text-slate-400 leading-snug">
-                  <span className="font-semibold text-blue-300">Demo credentials pre-filled.</span>
-                  {" "}Click Sign In to explore the platform.
-                </p>
+              {/* Demo hint — small, informational, doesn't compete with the form */}
+              <motion.div variants={fadeUp} className="mt-3 flex items-center gap-1.5">
+                <FlaskConical className="h-3 w-3 text-slate-600 shrink-0" aria-hidden="true" />
+                <p className="text-[10px] text-slate-600">Demo access enabled &middot; credentials pre-filled</p>
               </motion.div>
 
               {/* Form */}
@@ -375,8 +380,9 @@ export default function LoginPage() {
               <motion.button
                 variants={fadeUp}
                 type="button"
-                onClick={() => { setEmail(DEMO_EMAIL); setPassword(DEMO_PASS); }}
-                className="flex w-full items-center justify-center gap-2 rounded-lg py-2.5 text-[13px] font-medium text-indigo-300 transition-all duration-200 hover:text-indigo-200"
+                disabled={loading}
+                onClick={() => void handleDemoLogin()}
+                className="flex w-full items-center justify-center gap-2 rounded-lg py-2.5 text-[13px] font-medium text-indigo-300 transition-all duration-200 hover:text-indigo-200 disabled:opacity-60"
                 style={{
                   border: "1px solid rgba(99,102,241,0.25)",
                   background: "rgba(99,102,241,0.05)",
@@ -391,10 +397,10 @@ export default function LoginPage() {
               {/* Trust badges */}
               <motion.div variants={fadeUp} className="mt-5 grid grid-cols-2 gap-2">
                 {[
-                  { icon: ShieldCheck, label: "256-bit Encryption" },
-                  { icon: ShieldCheck, label: "SOC 2 Compliant" },
-                  { icon: Zap,         label: "Privacy First" },
-                  { icon: Users,       label: "RBAC Access" },
+                  { icon: ShieldCheck, label: "PII Redaction" },
+                  { icon: ScrollText,  label: "Audit Logging" },
+                  { icon: Cloud,       label: "Guardrail Protected" },
+                  { icon: UserCheck,   label: "Human Approval" },
                 ].map(({ icon: Icon, label }) => (
                   <div
                     key={label}

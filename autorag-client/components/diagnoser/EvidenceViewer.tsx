@@ -23,18 +23,28 @@ interface MetricRow {
 /** The real numbers backing RootCausePanel's classification — reuses CostLatencyPanel as-is. */
 export function EvidenceViewer({ score }: EvidenceViewerProps) {
   const rows: MetricRow[] = [
-    { label: "Recall", display: score.recall.toFixed(2), breach: false, gate: null },
-    { label: "Quality", display: score.quality.toFixed(2), breach: false, gate: null },
+    {
+      label: "Recall",
+      display: score.recall !== null ? score.recall.toFixed(2) : "Unavailable",
+      breach: false,
+      gate: null,
+    },
+    {
+      label: "Quality",
+      display: score.quality !== null ? score.quality.toFixed(2) : "Unavailable",
+      breach: false,
+      gate: null,
+    },
     {
       label: "Faithfulness",
-      display: score.faithfulness.toFixed(2),
-      breach: score.faithfulness < FAITHFULNESS_HARD_BLOCK,
+      display: score.faithfulness !== null ? score.faithfulness.toFixed(2) : "Unavailable",
+      breach: score.faithfulness !== null && score.faithfulness < FAITHFULNESS_HARD_BLOCK,
       gate: `>= ${FAITHFULNESS_HARD_BLOCK}`,
     },
     {
       label: "Latency p95",
-      display: `${score.latency_p95_ms}ms`,
-      breach: score.latency_p95_ms > LATENCY_GATE_MS,
+      display: score.latency_p95_ms !== null ? `${score.latency_p95_ms}ms` : "Unavailable",
+      breach: score.latency_p95_ms !== null && score.latency_p95_ms > LATENCY_GATE_MS,
       gate: `< ${LATENCY_GATE_MS}ms`,
     },
   ];
@@ -54,7 +64,15 @@ export function EvidenceViewer({ score }: EvidenceViewerProps) {
             {rows.map((row) => (
               <tr key={row.label} className="border-b border-gray-200/60">
                 <td className="px-4 py-3 text-gray-600">{row.label}</td>
-                <td className={`px-4 py-3 font-mono ${row.breach ? "text-red-500" : "text-gray-800"}`}>
+                <td
+                  className={`px-4 py-3 font-mono ${
+                    row.display === "Unavailable"
+                      ? "italic text-gray-400"
+                      : row.breach
+                        ? "text-red-500"
+                        : "text-gray-800"
+                  }`}
+                >
                   {row.display}
                 </td>
                 <td className="px-4 py-3 text-xs text-gray-400">{row.gate ?? "—"}</td>

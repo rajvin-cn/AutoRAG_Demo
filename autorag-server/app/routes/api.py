@@ -10,14 +10,18 @@ from app.routes import (
     configurator,
     deploy,
     diagnose,
+    documents,
     evaluate,
     experiments,
     improve,
     ingest,
     jobs,
+    observe,
     pipelines,
     projects,
     query,
+    retrieve,
+    runs,
     score,
 )
 
@@ -130,9 +134,21 @@ api_router.include_router(
 )
 
 api_router.include_router(
+    documents.router,
+    prefix="/documents",
+    tags=["Documents"],
+)
+
+api_router.include_router(
     query.router,
     prefix="/query",
     tags=["Query"],
+)
+
+api_router.include_router(
+    retrieve.router,
+    prefix="/retrieve",
+    tags=["Retrieval"],
 )
 
 # ─────────────────────────────────────────────────────────────
@@ -173,4 +189,16 @@ api_router.include_router(
     improve.router,
     prefix="/improve",
     tags=["Improvement"],
+)
+
+api_router.include_router(
+    observe.router,
+    prefix="/observe",
+    tags=["Observer"],
+)
+
+api_router.include_router(
+    runs.router,
+    prefix="/runs",
+    tags=["Runs"],
 )

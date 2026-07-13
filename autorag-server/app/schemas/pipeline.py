@@ -1,5 +1,4 @@
 """Request/response schemas for pipeline endpoints."""
-# TODO (Team 3): implement — Spec: .claude/specs/api-design.md § pipelines
 
 from __future__ import annotations
 
@@ -7,11 +6,16 @@ from pydantic import BaseModel
 
 
 class PipelineCreateRequest(BaseModel):
-    """POST /api/v1/pipelines — body."""
+    """POST /api/v1/pipelines — body.
+
+    organization_id is NOT a body field — it comes from the X-Organization-ID
+    header (app.core.dependencies.get_organization_id), matching every other
+    route's tenancy pattern. See API_SPEC.md v1.1.
+    """
 
     name: str
-    config_yaml: str  # validated YAML from /configurator step 6
-    organization_id: str
+    config_yaml: str | None = None  # validated YAML from /configurator step 6
+    chunk_strategy: str | None = None  # semantic | hierarchical | late
 
 
 class PipelineResponse(BaseModel):

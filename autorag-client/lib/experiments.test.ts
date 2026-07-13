@@ -9,13 +9,12 @@ import type { PipelineWithRun, ScoreResult } from "@/types";
 
 const mkPipeline = (overrides: Partial<PipelineWithRun> = {}): PipelineWithRun => ({
   id: "pipe-001",
-  project_id: "proj-001",
-  version: "1.0",
-  status: "active",
+  organization_id: "org-001",
+  status: "ready",
   chunk_strategy: "semantic",
-  scoring_weights: {},
-  approval_mode: "auto",
-  retrieval_config: {},
+  embedding_model: "gemini-embedding-2",
+  unified_score: null,
+  current_version: 1,
   created_at: "2026-07-01T00:00:00Z",
   updated_at: "2026-07-01T00:00:00Z",
   name: "Pipeline Alpha",
@@ -31,6 +30,8 @@ const mkPipeline = (overrides: Partial<PipelineWithRun> = {}): PipelineWithRun =
 
 const mkScore = (overrides: Partial<ScoreResult> = {}): ScoreResult => ({
   run_id: "run-001",
+  pipeline_id: "pipe-001",
+  status: "completed",
   unified_score: 0.87,
   recall: 0.90,
   quality: 0.85,
@@ -50,7 +51,7 @@ describe("toExperimentRecord", () => {
     const rec = toExperimentRecord(mkPipeline(), mkScore());
     expect(rec.id).toBe("run-001");
     expect(rec.pipelineName).toBe("Pipeline Alpha");
-    expect(rec.version).toBe("1.0");
+    expect(rec.version).toBe("1");
     expect(rec.status).toBe("completed");
     expect(rec.unifiedScore).toBeCloseTo(0.87);
     expect(rec.deployEligible).toBe(true);
@@ -77,9 +78,9 @@ describe("toExperimentRecord", () => {
 describe("computeExperimentSummary", () => {
   it("aggregates totals, best score, average latency", () => {
     const records = [
-      toExperimentRecord(mkPipeline({ id: "a", version: "1.0" }), mkScore({ unified_score: 0.87, latency_p95_ms: 1000 })),
-      toExperimentRecord(mkPipeline({ id: "b", version: "1.1" }), mkScore({ unified_score: 0.91, latency_p95_ms: 1400 })),
-      toExperimentRecord(mkPipeline({ id: "c", version: "1.2", latest_run: null }), null),
+      toExperimentRecord(mkPipeline({ id: "a", current_version: 1 }), mkScore({ unified_score: 0.87, latency_p95_ms: 1000 })),
+      toExperimentRecord(mkPipeline({ id: "b", current_version: 2 }), mkScore({ unified_score: 0.91, latency_p95_ms: 1400 })),
+      toExperimentRecord(mkPipeline({ id: "c", current_version: 3, latest_run: null }), null),
     ];
     const summary = computeExperimentSummary(records);
     expect(summary.total).toBe(3);
@@ -119,12 +120,12 @@ describe("buildComparisonRows", () => {
 describe("buildMetricsChartData", () => {
   it("returns one point per scored record", () => {
     const records = [
-      toExperimentRecord(mkPipeline({ version: "1.0" }), mkScore({ unified_score: 0.87 })),
-      toExperimentRecord(mkPipeline({ version: "1.1", latest_run: null }), null),
+      toExperimentRecord(mkPipeline({ current_version: 1 }), mkScore({ unified_score: 0.87 })),
+      toExperimentRecord(mkPipeline({ current_version: 2, latest_run: null }), null),
     ];
     const pts = buildMetricsChartData(records);
     expect(pts).toHaveLength(1);
-    expect(pts[0].label).toBe("v1.0");
+    expect(pts[0].label).toBe("v1");
     expect(pts[0].unified_score).toBeCloseTo(0.87);
   });
 });

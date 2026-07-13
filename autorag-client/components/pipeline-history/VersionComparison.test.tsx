@@ -17,14 +17,14 @@ describe("VersionComparison", () => {
   });
 
   it("highlights only the changed config rows", () => {
-    const a = makePipeline({ version: "1.0", retrieval_config: { retrieval_k: 5 } });
-    const b = makePipeline({ version: "1.1", retrieval_config: { retrieval_k: 9 } });
+    const a = makePipeline({ current_version: 1, chunk_strategy: "semantic" });
+    const b = makePipeline({ current_version: 2, chunk_strategy: "hierarchical" });
     render(<VersionComparison versionA={a} versionB={b} />);
 
     expect(screen.getByText(/1 field changed/i)).toBeInTheDocument();
 
-    const kRow = screen.getByRole("rowheader", { name: "Retrieval K" }).closest("tr");
-    expect(kRow).not.toBeNull();
-    expect(within(kRow as HTMLElement).getByText("9")).toHaveClass("text-amber-400");
+    const strategyRow = screen.getByRole("rowheader", { name: "Chunk Strategy" }).closest("tr");
+    expect(strategyRow).not.toBeNull();
+    expect(within(strategyRow as HTMLElement).getByText("hierarchical")).toHaveClass("text-amber-400");
   });
 });

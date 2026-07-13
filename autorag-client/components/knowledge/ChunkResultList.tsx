@@ -87,11 +87,17 @@ export function ChunkResultList({ chunks, isLoading, error, hasSearched, onRetry
                   <span className="text-gray-300">· p.{chunk.page_number}</span>
                 )}
               </span>
-              <span className={`shrink-0 font-mono text-xs font-semibold ${scoreColor(chunk.similarity_score)}`}>
-                {chunk.similarity_score.toFixed(3)}
-              </span>
+              {(chunk.rerank_score ?? chunk.retrieval_score) !== null && (
+                <span
+                  className={`shrink-0 font-mono text-xs font-semibold ${scoreColor(
+                    (chunk.rerank_score ?? chunk.retrieval_score) as number,
+                  )}`}
+                >
+                  {(chunk.rerank_score ?? chunk.retrieval_score)?.toFixed(3)}
+                </span>
+              )}
             </div>
-            <p className="line-clamp-3 text-sm text-gray-600">{chunk.text}</p>
+            <p className="line-clamp-3 text-sm text-gray-600">{chunk.preview}</p>
             <p className="mt-2 text-[11px] uppercase tracking-wide text-gray-300">
               {chunk.chunk_strategy}
             </p>

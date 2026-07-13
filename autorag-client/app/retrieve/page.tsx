@@ -28,7 +28,7 @@ export default function RetrievePage() {
     setError(null);
 
     try {
-      const data = await apiClient.queryRetrieval(request.query, request.pipeline_id);
+      const data = await apiClient.queryRetrieval(request);
       setResult(data);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Retrieval failed — please try again.';
@@ -68,17 +68,13 @@ export default function RetrievePage() {
           {result && (
             <>
               {/* Retrieval Pipeline Visualization */}
-              <RetrievalPipeline stages={result.stages} isLoading={isLoading} />
+              <RetrievalPipeline stages={result.stages} />
 
               {/* Search Results */}
-              <SearchResults
-                chunks={result.chunks}
-                originalQuery={result.original_query}
-                rewrittenQuery={result.rewritten_query}
-              />
+              <SearchResults chunks={result.retrieved_chunks} rawQuery={result.raw_query} />
 
               {/* Metrics Dashboard */}
-              <MetricsDashboard metrics={result.metrics} />
+              <MetricsDashboard result={result} />
 
               {/* Debug Panel - Collapsible */}
               <DebugPanel result={result} />

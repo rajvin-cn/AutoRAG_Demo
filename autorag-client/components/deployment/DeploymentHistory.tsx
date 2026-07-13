@@ -10,11 +10,11 @@ interface DeploymentHistoryProps {
 }
 
 const STATUS_STYLES: Record<DeploymentStatus, { label: string; classes: string }> = {
-  pending: { label: "Pending", classes: "text-blue-300 bg-blue-900/30" },
-  blue_green: { label: "Blue/Green Canary", classes: "text-amber-400 bg-amber-900/30" },
-  promoted: { label: "Promoted", classes: "text-green-400 bg-green-900/30" },
-  rolled_back: { label: "Rolled Back", classes: "text-red-500 bg-red-900/30" },
-  failed: { label: "Failed", classes: "text-red-500 bg-red-900/30" },
+  pending: { label: "Pending", classes: "text-blue-700 bg-blue-50" },
+  blue_green: { label: "Blue/Green Canary", classes: "text-amber-700 bg-amber-50" },
+  promoted: { label: "Promoted", classes: "text-emerald-700 bg-emerald-50" },
+  rolled_back: { label: "Rolled Back", classes: "text-rose-700 bg-rose-50" },
+  failed: { label: "Failed", classes: "text-rose-700 bg-rose-50" },
 };
 
 function DeploymentStatusBadge({ status }: { status: DeploymentStatus }) {
@@ -85,7 +85,7 @@ export function DeploymentHistory({ deployments, isLoading, error, onRetry }: De
           <tbody>
             {deployments.map((d) => (
               <tr key={d.id} className="border-b border-gray-200/60 hover:bg-gray-50">
-                <td className="px-4 py-3 font-mono text-xs text-sky-300">{d.id.slice(0, 8)}</td>
+                <td className="px-4 py-3 font-mono text-xs text-sky-600">{d.id.slice(0, 8)}</td>
                 <td className="px-4 py-3">
                   <DeploymentStatusBadge status={d.status} />
                 </td>

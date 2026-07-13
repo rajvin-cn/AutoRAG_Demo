@@ -9,10 +9,11 @@ interface PipelineCardProps {
 }
 
 const STATUS_BADGE: Record<string, string> = {
-  draft:      "bg-gray-700/60 text-gray-300",
-  active:     "bg-emerald-900/60 text-emerald-300",
-  deprecated: "bg-amber-900/60 text-amber-300",
-  archived:   "bg-red-900/60 text-red-300",
+  pending:        "bg-gray-700/60 text-gray-300",
+  running:        "bg-blue-900/60 text-blue-300",
+  ready:          "bg-emerald-900/60 text-emerald-300",
+  failed:         "bg-red-900/60 text-red-300",
+  decommissioned: "bg-amber-900/60 text-amber-300",
 };
 
 export function PipelineCard({ pipeline, onEvaluate, onDeploy }: PipelineCardProps): JSX.Element {
@@ -35,7 +36,7 @@ export function PipelineCard({ pipeline, onEvaluate, onDeploy }: PipelineCardPro
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
         <h3 className="text-sm font-semibold text-white truncate">
-          {pipeline.name ?? `Pipeline ${pipeline.id.slice(0, 8)}`}
+          {pipeline.name || `Pipeline ${pipeline.id.slice(0, 8)}`}
         </h3>
         <span className={`px-2 py-0.5 rounded text-xs font-medium shrink-0 ${badgeClass}`}>
           {pipeline.status}
@@ -44,9 +45,9 @@ export function PipelineCard({ pipeline, onEvaluate, onDeploy }: PipelineCardPro
 
       {/* Meta row */}
       <div className="flex items-center gap-3 text-xs text-gray-500">
-        <span>v{pipeline.version}</span>
+        <span>v{pipeline.current_version}</span>
         <span className="text-gray-700">&bull;</span>
-        <span>{pipeline.chunk_strategy}</span>
+        <span>{pipeline.chunk_strategy ?? "—"}</span>
       </div>
 
       {/* Score */}

@@ -62,79 +62,87 @@ html {
 
 html,
 body {
-  background-color: #080C18;
-  color: #F1F5F9;
+  /* Light-first workspace (ADR-008, frontend_design.md §2). Cool slate canvas
+     (13-Jul-2026 contrast correction) -- was #F6F8FC, too close to white
+     cards for real tonal separation. */
+  background-color: #EEF2F7;
+  color: #101828;
 }
 
 /* ══════════════════════════════════════════════════════════════
-   DARK WORKSPACE OVERRIDES
-   Neutralises the batch-fix light classes (bg-white, text-gray-*)
-   applied to workspace components in the light-theme session.
-   Scoped to main to avoid touching auth pages.
+   Former "dark compat layer" removed (12-Jul-2026) — it forcibly
+   repainted light Tailwind classes back to dark, fighting ADR-008's
+   light-first workspace decision. Screens using bg-white/text-gray-*
+   now render as themselves (light card, dark text), which is correct.
    ══════════════════════════════════════════════════════════════ */
-main .bg-white                    { background-color: #0F1629 !important; }
-main .bg-gray-50                  { background-color: #0A1424 !important; }
-main .bg-gray-100                 { background-color: #111827 !important; }
-main .bg-gray-200                 { background-color: #1E293B !important; }
-main .text-gray-900               { color: #F1F5F9 !important; }
-main .text-gray-800               { color: #E2E8F0 !important; }
-main .text-gray-700               { color: #CBD5E1 !important; }
-main .text-gray-600               { color: #94A3B8 !important; }
-main .text-gray-500               { color: #64748B !important; }
-main .text-gray-400               { color: #475569 !important; }
-main .border-gray-200             { border-color: #1E293B !important; }
-main .border-gray-100             { border-color: #1A2340 !important; }
-main .divide-gray-200 > * + *    { border-color: #1E293B !important; }
-main .ring-gray-200               { --tw-ring-color: #1E293B !important; }
-/* Hardcoded hex overrides — inline style light backgrounds across all pages */
-main [style*="#0F172A"]           { background-color: #0F1629 !important; }
-main [style*="background: #F5F7FB"]   { background: #0F1629 !important; }
-main [style*="background: #EEF3F9"]   { background: #0A1424 !important; }
-main [style*="background: #F8FAFC"]   { background: #0A1424 !important; }
-main [style*="background: #FFFFFF"]   { background: #0F1629 !important; }
-main [style*="background: white"]     { background: #0F1629 !important; }
-main [style*="backgroundColor: '#F5F7FB'"] { background-color: #0F1629 !important; }
-main [style*="backgroundColor: '#EEF3F9'"] { background-color: #0A1424 !important; }
-main [style*="backgroundColor: '#FFFFFF'"] { background-color: #0F1629 !important; }
-/* Remaining light-text overrides */
-main [style*="color: '#111827'"]      { color: #F1F5F9 !important; }
-main [style*="color: '#374151'"]      { color: #CBD5E1 !important; }
-main [style*="color: '#1F2937'"]      { color: #E2E8F0 !important; }
-/* Additional bg-gray Tailwind classes */
-main .bg-gray-50                      { background-color: #0A1424 !important; }
-main .bg-gray-100                     { background-color: #111827 !important; }
-main .bg-slate-50                     { background-color: #0A1424 !important; }
-main .bg-slate-100                    { background-color: #0F1629 !important; }
-/* Text overrides for remaining Tailwind classes */
-main .text-gray-900                   { color: #F1F5F9 !important; }
-main .text-gray-800                   { color: #E2E8F0 !important; }
-main .text-gray-700                   { color: #CBD5E1 !important; }
-main .text-gray-600                   { color: #94A3B8 !important; }
-main .text-slate-700                  { color: #CBD5E1 !important; }
-main .text-slate-800                  { color: #E2E8F0 !important; }
-main .text-slate-900                  { color: #F1F5F9 !important; }
-/* Border overrides */
-main .border-gray-100                 { border-color: #1A2340 !important; }
-main .border-gray-300                 { border-color: #1E293B !important; }
-main .border-slate-200                { border-color: #1E293B !important; }
-main .border-slate-300                { border-color: #1E293B !important; }
-/* Input + form overrides */
-main input, main textarea, main select {
-  background-color: #0A1424 !important;
-  color: #E2E8F0 !important;
-  border-color: #1E3A5F !important;
-}
-main input::placeholder, main textarea::placeholder { color: #475569 !important; }
-/* Table overrides */
-main table                            { background: transparent !important; }
-main thead tr, main th                { background-color: #0A1224 !important; color: #94A3B8 !important; }
-main tbody tr:hover                   { background-color: rgba(37,99,235,0.05) !important; }
-main tr, main td, main th             { border-color: rgba(255,255,255,0.05) !important; }
 
 /* Dot-grid background — faint engineering grid */
 .bg-dot-grid {
   background-image: radial-gradient(circle, #131f30 1px, transparent 1px);
   background-size: 24px 24px;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SOT SURFACE SYSTEM (frontend_design.md §5–7)
+   All redesigned screens use these — do not restyle per screen.
+   ══════════════════════════════════════════════════════════════ */
+@layer components {
+  /* Page background — cool slate canvas, separated from white cards
+     (13-Jul-2026 contrast correction; ADR-008, frontend_design.md §2) */
+  .page-bg {
+    background: #EEF2F7;
+  }
+
+  /* Primary card — white against the slate canvas, with real depth
+     (13-Jul-2026: border darkened #E6EAF0->#D8DEE8, shadow added --
+     cards were "painted onto the page" at the old flat-border spec) */
+  .glass-card {
+    background: #FFFFFF;
+    border: 1px solid #D8DEE8;
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 12px rgba(16, 24, 40, 0.035);
+  }
+
+  /* Standard panel card (frontend_design.md §5) */
+  .panel-card {
+    background: #FFFFFF;
+    border: 1px solid #D8DEE8;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 12px rgba(16, 24, 40, 0.035);
+    transition: box-shadow 150ms ease;
+  }
+  .panel-card:hover {
+    box-shadow: 0 2px 4px rgba(16, 24, 40, 0.05), 0 8px 20px rgba(16, 24, 40, 0.06);
+  }
+
+  /* Metric / KPI tile (frontend_design.md §5) */
+  .kpi-tile {
+    background: #FFFFFF;
+    border: 1px solid #D8DEE8;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 12px rgba(16, 24, 40, 0.035);
+    transition: box-shadow 150ms ease;
+  }
+  .kpi-tile:hover {
+    box-shadow: 0 2px 4px rgba(16, 24, 40, 0.05), 0 8px 20px rgba(16, 24, 40, 0.06);
+  }
+
+  /* Subtle input/list-row surface -- secondary surface tone */
+  .surface-subtle {
+    background: #F3F6FA;
+    border: 1px solid #E4E7EC;
+  }
+
+  /* Eyebrow label (SOT §3 type scale). Bumped from #98A2B3 -- too pale to
+     read as a real label (13-Jul-2026 contrast correction); now matches
+     the muted-text token used everywhere else. */
+  .eyebrow {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-weight: 600;
+    color: #667085;
+  }
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -351,7 +359,8 @@ main tr, main td, main th             { border-color: rgba(255,255,255,0.05) !im
 }
 
 .animated-border {
-  background: linear-gradient(90deg, #3B82F6, #7C3AED, #06B6D4, #7C3AED, #3B82F6);
+  /* Indigo/blue dominant -- violet kept only as a brief secondary accent, not the lead hue. */
+  background: linear-gradient(90deg, #3B82F6, #4F46E5, #06B6D4, #4F46E5, #3B82F6);
   background-size: 400%;
   animation: borderMove 18s linear infinite;
 }
@@ -364,7 +373,8 @@ main tr, main td, main th             { border-color: rgba(255,255,255,0.05) !im
 }
 
 .btn-gradient {
-  background: linear-gradient(90deg, #2563EB, #7C3AED, #2563EB);
+  /* Blue/indigo primary action -- was blue/violet/blue, per the "too purple" review. */
+  background: linear-gradient(90deg, #2563EB, #4F46E5, #2563EB);
   background-size: 250%;
   animation: gradientMove 15s ease infinite;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -389,14 +399,14 @@ main tr, main td, main th             { border-color: rgba(255,255,255,0.05) !im
 /* ── Engineering grid (64px, very faint) ─────────────────── */
 .engineering-grid {
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    linear-gradient(rgba(23, 32, 51, 0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 32, 51, 0.015) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
 /* ── Vignette overlay ────────────────────────────────────── */
 .vignette {
-  background: radial-gradient(ellipse at center, transparent 35%, rgba(2, 6, 23, 0.65) 100%);
+  background: radial-gradient(ellipse at center, transparent 60%, rgba(148, 163, 184, 0.10) 100%);
 }
 
 /* ── prefers-reduced-motion guard (Rule 25 mandatory) ────── */

@@ -1,6 +1,6 @@
 # project_docs — Formal Specifications & Sign-Offs
 
-**Updated**: 10-Jul-2026 | **Version**: v3.1
+**Updated**: 12-Jul-2026 | **Version**: v3.2
 
 This folder contains official project documents — Business Requirements, Product Requirements, Architecture Specs, High-Level Design, and Low-Level Design. These are the formal signed-off deliverables for AutoRAG Architect v3.0.
 
@@ -8,6 +8,9 @@ This folder contains official project documents — Business Requirements, Produ
 
 ```
 project_docs/
+│
+├── README.md                ← THIS FILE
+├── PROJECT_TREE.md          ← Master file/folder reference for the whole repo
 │
 ├── 1_Introduction/          # Introduction materials (v3.0)
 │   └── Introduction.md             ← Consolidated v3.0 markdown
@@ -37,6 +40,14 @@ project_docs/
 
 ✅ **ALL PHASES COMPLETE.** Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 6/6 (100%). Total: **107/107 tasks** ✅
 
+> **Caveat (12-Jul-2026)**: a line-by-line audit of `3_PRD/AutoRAG_PRD_v3_0.md` and
+> `5_HLD/AutoRAG-HLD-v3_0.md` found task **E-6** ("Pipeline Progress — `/dashboard/[id]`") marked ✅
+> in both documents and in `.claude/TASK_TRACKER.md`, but the route does not exist in
+> `autorag-client/app/dashboard/` (only `page.tsx`, no `[id]/page.tsx`). This 107/107 figure has not
+> been independently re-verified task-by-task against the live codebase — treat it as the tracker's
+> self-reported status, not a code-verified count, until E-6 is resolved and a fuller spot-check is
+> done.
+
 **Sprint Progress:**
 
 | Sprint | Phase | Key Tasks | Description | Status |
@@ -47,7 +58,7 @@ project_docs/
 | Sprint 5+6 | F | F-1 to F-21 ✅ | Production hardening + Blue-Green + Observer + Dashboard screens + Launch | ✅ DONE (21/21) |
 | Phase G | G | G-1 to G-6 ✅ | Observability & Operational Excellence — SLOs, runbooks, tenant metrics, Grafana AIOps dashboard, quality drift | ✅ DONE (6/6) |
 
-**Live tracker:** `project-guides/autorag-task-tracker.html` (local disk only — gitignored) — all 107 tasks, phases A–G
+**Live tracker:** `project_docs/autorag-task-tracker.html` — all 107 tasks, phases A–G
 **Team starter kits:** `project-guides/team-1/` through `team-10/STARTER_KIT.md` (local disk only — gitignored)
 **Execution board:** [`.claude/TASK_TRACKER.md`](../.claude/TASK_TRACKER.md)
 
@@ -57,11 +68,11 @@ project_docs/
 
 | File | Purpose | Updated |
 |------|---------|---------|
-| `2_BRD/AutoRAG_BRD_v3_0.md` | Business requirements, objectives, success metrics, risks | 03-Jul-2026 |
-| `3_PRD/AutoRAG_PRD_v3_0.md` | Feature specs, KPIs, success metrics | 03-Jul-2026 |
-| `4_Architecture/AutoRAG_Architecture_v3_0.md` | System design, components, data flows | 03-Jul-2026 |
-| `5_HLD/AutoRAG-HLD-v3_0.md` | Layers, architecture diagrams, data flow | 03-Jul-2026 |
-| `6_LLD/AutoRAG-LLD-v3_0.md` | Database schemas, API contracts, algorithms | 03-Jul-2026 |
+| `2_BRD/AutoRAG_BRD_v3_0.md` | Business requirements, objectives, success metrics, risks | 12-Jul-2026 |
+| `3_PRD/AutoRAG_PRD_v3_0.md` | Feature specs, KPIs, success metrics | 12-Jul-2026 |
+| `4_Architecture/AutoRAG_Architecture_v3_0.md` | System design, components, data flows | 12-Jul-2026 |
+| `5_HLD/AutoRAG-HLD-v3_0.md` | Layers, architecture diagrams, data flow | 12-Jul-2026 |
+| `6_LLD/AutoRAG-LLD-v3_0.md` | Database schemas, API contracts, algorithms | 12-Jul-2026 |
 
 ## Document Versions
 
@@ -118,7 +129,7 @@ project_docs/
 - [.claude/specs/](../.claude/specs/) — Frozen technical contracts (API, DB, GraphState)
 - [README.md](../README.md) — Full project setup guide
 - `project-guides/ONBOARDING.md` (local disk — gitignored) — New joiner guide
-- `project-guides/autorag-task-tracker.html` (local disk — gitignored) — HTML task board (107 tasks)
+- `project_docs/autorag-task-tracker.html` — HTML task board (107 tasks)
 
 ## Notes
 

@@ -4,7 +4,7 @@ import { ExperimentsPageClient } from "@/components/experiments/ExperimentsPageC
 /**
  * /experiments -- Experiments module (F-16).
  * Server component: wraps AppShell + defers the experiment UI to the client.
- * Chapter 30 of the Frontend Engineering Handbook v2.0.
+ * Experiments comparison (F-16).
  */
 export default function ExperimentsPage() {
   return (

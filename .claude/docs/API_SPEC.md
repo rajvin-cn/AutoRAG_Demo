@@ -1,7 +1,53 @@
-﻿# API Specification v1.0 Frozen Contract
+﻿# API Specification v1.1 Frozen Contract
 
-**Approved: 29-May-2026 (IST)**
+**Approved: 29-May-2026 (IST)** | **Updated: 11-Jul-2026 (IST) — v1.1**
 **Architecture: AutoRAG Architect v3.0**
+
+---
+
+## Changelog — v1.0 → v1.1 (11-Jul-2026)
+
+v1.0 was written before multi-tenant `organization_id` scoping and the simplified
+Pipeline data model landed. A full contract audit
+(`testing/results/SESSION_HISTORY.md`'s 11-Jul-2026 entry) found the backend had
+drifted from v1.0 on most endpoints while the frontend was built correctly
+against it. This revision corrects the drift — backend and frontend now both
+match this document, live-verified against the running service. Summary of
+changes:
+
+- Added `X-Organization-ID` as a mandatory global header (every route needs it;
+  v1.0 never documented it).
+- **Pipeline schema replaced** — no `project_id`/`version`/`scoring_weights`/
+  `approval_mode`/`retrieval_config` (there is no separate `projects` table in
+  V3; pipelines ARE projects — see `app/routes/projects.py`). Real fields:
+  `organization_id`, `name`, `chunk_strategy`, `embedding_model`,
+  `unified_score`, `current_version` (int, not a dotted string).
+- `PipelineStatus` corrected to `pending|running|ready|failed|decommissioned`.
+- `GET /pipelines` response key is `pipelines` (was drifted to `items` on the
+  backend; now fixed to match this spec).
+- `GET /pipelines/{id}` documented wrapper shape (`{pipeline, latest_run,
+  version_count}`) now matches the backend.
+- `POST /pipelines` body simplified to `{name, config_yaml?, chunk_strategy?}`.
+- `POST /evaluate` (mounted at `/api/v1/evaluate`, not nested under
+  `/pipelines/{id}`) — `organization_id` moved to the header;
+  `dataset_version` defaults to `"latest"`; response now includes `run_id`.
+- `GET /query` — query param corrected to `query` (was `q`).
+- `POST /hitl/approve` — response field is `approval_status` (was drifted to
+  `status` on the backend), plus `next_step`.
+- `GET /jobs/{job_id}` — response fields corrected to `result`/`started_at`/
+  `finished_at`; `JobStatus` enum extended with `pending`/`blocked` (real
+  backend states beyond `queued|running|completed|failed|cancelled`).
+- `GET /score/{run_id}` — added `cost_per_query_usd` (mirrors `cost_usd`);
+  `total_tokens`/`llm_provider_used` are nullable until `evaluation_runs`
+  gains dedicated columns (not yet built — tracked as a follow-up).
+- `GET /audit-log` — item field corrected to `x_trace_id` (was `trace_id`,
+  conflicting with this doc's own DB-column naming clarification).
+- **Document Management expanded** — full CRUD + bulk + export (10 endpoints);
+  previously only 2 were documented and none were implemented.
+- Documented the known gap: `GET /pipelines/{id}/versions` does not exist yet
+  (only `POST .../versions` to create one) — pipeline version history has no
+  real backing list endpoint. Frontend degrades honestly rather than
+  fabricating sibling-version data.
 
 ---
 
@@ -11,9 +57,12 @@
 
 ## Global Requirements
 
-- **Response Wrapper**: All responses use `{ status: "success"|"error", data: {...}, error: {...}, request_id: UUID v7 }`
+- **Response Wrapper**: All responses use `{ status: "ok"|"error", data: {...}, error: {...}, request_id: UUID v7 }`
 - **Tracing**: `X-Trace-ID` header mandatory (UUID v7, propagated to LangGraph)
   > **Naming clarification**: HTTP request/response header = `X-Trace-ID` (capitalized). GraphState field = `x_trace_id` (lowercase). DB column = `trace_id`. All three carry the same UUID value — the name differs by layer boundary. Rule 86 mandates `x_trace_id` in all Python/GraphState code.
+- **Tenancy**: `X-Organization-ID` header mandatory on every route (UUID v7) —
+  every table is scoped by `organization_id`; there is no cross-tenant query
+  path. Added in v1.1 (v1.0 never documented this).
 - **Authentication**: Bearer token in `Authorization: Bearer <token>` header
 - **Content-Type**: `application/json`
 - **Status Codes**:
@@ -32,18 +81,20 @@
 ### JobStatus
 
 ```typescript
-type JobStatus = "queued" | "running" | "completed" | "failed" | "cancelled";
+type JobStatus = "pending" | "queued" | "running" | "completed" | "blocked" | "failed" | "cancelled";
 ```
 
-Used in: `/api/v1/jobs/{job_id}`, all async endpoints.
+Used in: `/api/v1/jobs/{job_id}`, all async endpoints. `pending`/`blocked` are
+real states emitted by `evaluation_runs.status` — not lossily remapped.
 
 ### PipelineStatus
 
 ```typescript
-type PipelineStatus = "draft" | "active" | "deprecated" | "archived";
+type PipelineStatus = "pending" | "running" | "ready" | "failed" | "decommissioned";
 ```
 
-Used in: Pipeline creation, versioning, status queries.
+Used in: Pipeline creation, versioning, status queries. Matches
+`app/models/pipeline.py` `ck_pipelines_status`.
 
 ### ApprovalStatus
 
@@ -119,24 +170,31 @@ Used in: `/api/v1/deploy/{run_id}`, deployment monitoring.
 }
 ```
 
-### Pipeline (from DB_SCHEMA.md)
+### Pipeline (v1.1 — matches `app/services/pipeline_service.py::_pipeline_to_dict`)
 
 ```json
 {
   "id": "UUID v7",
-  "project_id": "UUID v7",
-  "version": "string (e.g., 1.0, 1.1)",
-  "status": "draft|active|deprecated|archived",
-  "chunk_strategy": "semantic|hierarchical|late-chunking",
-  "scoring_weights": { "recall": 0.25, "quality": 0.35, ... },
-  "approval_mode": "auto|hitl",
-  "retrieval_config": { "k": 5, "rerank": true, ... },
+  "organization_id": "UUID v7",
+  "name": "string",
+  "status": "pending|running|ready|failed|decommissioned",
+  "chunk_strategy": "semantic|hierarchical|late|null",
+  "embedding_model": "string (gemini-embedding-2)",
+  "unified_score": "number 0.0-1.0 | null",
+  "current_version": "integer",
   "created_at": "ISO 8601",
   "updated_at": "ISO 8601"
 }
 ```
 
-### Document (from DB_SCHEMA.md)
+> There is no separate `projects` table in V3 — pipelines ARE projects from the
+> frontend's perspective (`GET /projects` shapes pipeline rows into the legacy
+> Project DTO for backward compatibility; see `app/routes/projects.py`).
+> Per-pipeline `scoring_weights`/`approval_mode`/`retrieval_config` were never
+> implemented — the Unified Score formula and HITL band are a single global
+> gate (CLAUDE.md §9), not per-pipeline configurable.
+
+### Document (v1.1 — matches `app/services/document_service.py::_to_dict`)
 
 ```json
 {
@@ -148,12 +206,15 @@ Used in: `/api/v1/deploy/{run_id}`, deployment monitoring.
   "storage_path": "string",
   "mime_type": "string",
   "file_size": "integer (bytes)",
-  "uploaded_by": "UUID v7",
+  "uploaded_by": "UUID v7 | null",
   "uploaded_at": "ISO 8601",
-  "status": "uploaded|processing|indexed|failed",
+  "status": "uploaded|validating|chunking|embedding|indexed|failed|archived",
   "created_at": "ISO 8601"
 }
 ```
+
+> `project_id` here is the owning `pipeline_id` (same V3 bridge as Pipeline
+> above) — no separate documents-to-projects table.
 
 ### PipelineRun (from GRAPH_STATE.md)
 
@@ -325,7 +386,7 @@ Used in: `/api/v1/deploy/{run_id}`, deployment monitoring.
 **Response (200)**:
 ```json
 {
-  "status": "success",
+  "status": "ok",
   "data": {
     "pipelines": [
       {...}  // Pipeline schema
@@ -352,7 +413,7 @@ Used in: `/api/v1/deploy/{run_id}`, deployment monitoring.
 **Response (200)**:
 ```json
 {
-  "status": "success",
+  "status": "ok",
   "data": {
     "pipeline": {...},
     "latest_run": {
@@ -370,39 +431,48 @@ Used in: `/api/v1/deploy/{run_id}`, deployment monitoring.
 
 **Error (404)**: Pipeline not found.
 
+> **Known gap (v1.1)**: `GET /pipelines/{id}/versions` does not exist — only
+> `POST /pipelines/{id}/versions` (create) is implemented. There is no way to
+> list a pipeline's prior versions today; `version_count` above is just
+> `current_version`. Building the list endpoint is a tracked follow-up, not
+> yet scheduled.
+
 ---
 
-# Document Endpoints
+# Document Management Endpoints (v1.1 — 10 endpoints, full CRUD + bulk + export)
+
+All routes registered under `prefix="/documents"` in `app/routes/documents.py`.
+Backing model: `app/models/document.py` (migration 0008).
 
 ## GET /documents
 
-**Description**: List documents in project.
+**Description**: List documents for the caller's organization, with filters, sort, pagination.
 
-**Authentication**: Required
+**Authentication**: Required (`X-Organization-ID` header scopes the query — no `project_id` param needed)
 
 **Query Parameters**:
-- `project_id` (required): UUID v7
-- `status` (optional): "uploaded|processing|indexed|failed"
-- `limit` (optional): integer, default 50
-- `offset` (optional): integer, default 0
+- `search` (optional): string — matches `file_name` (ILIKE)
+- `status` (optional): DocumentStatus
+- `mime_type` (optional): string
+- `uploaded_after` / `uploaded_before` (optional): ISO 8601
+- `sort_by` (optional): default `uploaded_at`
+- `sort_order` (optional): `asc|desc`, default `desc`
+- `page` (optional): integer, default 1
+- `page_size` (optional): integer, default 20, max 200
 
 **Response (200)**:
 ```json
 {
-  "status": "success",
+  "status": "ok",
   "data": {
-    "documents": [
-      {...}  // Document schema
-    ],
+    "documents": [ {...} ],
     "total": 27,
-    "limit": 50,
+    "limit": 20,
     "offset": 0
   },
   "request_id": "UUID v7"
 }
 ```
-
-**Error (400)**: project_id required.
 
 ---
 
@@ -410,27 +480,109 @@ Used in: `/api/v1/deploy/{run_id}`, deployment monitoring.
 
 **Description**: Get document metadata and chunk count.
 
-**Authentication**: Required
-
-**Path Parameters**:
-- `id`: UUID v7 (document ID)
-
 **Response (200)**:
 ```json
 {
-  "status": "success",
+  "status": "ok",
   "data": {
-    "document": {...},
+    "...Document fields...": "...",
     "chunk_count": 143,
     "indexed_chunks": 142,
     "failed_chunks": 1,
-    "embedding_status": "complete"
+    "embedding_status": "pending|processing|complete|failed",
+    "tags": ["string"],
+    "categories": ["string"],
+    "metadata": {}
   },
   "request_id": "UUID v7"
 }
 ```
 
-**Error (404)**: Document not found.
+**Error (404)**: `DOCUMENT_NOT_FOUND`.
+
+---
+
+## GET /documents/{id}/status
+
+**Description**: Live processing status for a document (Documents page status poller).
+
+**Response (200)**:
+```json
+{
+  "status": "ok",
+  "data": {
+    "document_id": "UUID v7",
+    "current_stage": "uploaded|validating|chunking|embedding|indexed|failed",
+    "stages": [],
+    "overall_progress": 0,
+    "estimated_completion": null,
+    "error_message": null
+  },
+  "request_id": "UUID v7"
+}
+```
+
+---
+
+## PUT /documents/{id}
+
+**Description**: Update a document's `tags`/`categories`.
+
+**Request Body**: `{ "tags": ["string"], "categories": ["string"] }` (both optional)
+
+**Response (200)**: Same shape as `GET /documents/{id}`.
+
+---
+
+## DELETE /documents/{id}
+
+**Description**: Soft-delete a document (never hard-deletes — `deleted_at` pattern, Rule 30).
+
+**Response (200)**: `{ "document_id": "UUID v7", "deleted": true }`
+
+---
+
+## POST /documents/reprocess
+
+**Description**: Reset a document to `validating` so ingestion re-runs.
+
+**Request Body**: `{ "document_id": "UUID v7" }`
+
+**Response (200)**: `{ "job_id": "UUID v7" }`
+
+---
+
+## POST /documents/bulk/delete
+## POST /documents/bulk/archive
+## POST /documents/bulk/reprocess
+
+**Description**: Apply an operation to multiple documents.
+
+**Request Body**: `{ "document_ids": ["UUID v7", ...] }`
+
+**Response (200)**:
+```json
+{
+  "status": "ok",
+  "data": {
+    "job_id": "UUID v7",
+    "total_documents": 5,
+    "status": "completed",
+    "results": { "succeeded": ["UUID v7"], "failed": [] }
+  },
+  "request_id": "UUID v7"
+}
+```
+
+---
+
+## GET /documents/export/metadata
+
+**Description**: Export document metadata as CSV. Registered before `/{id}` to avoid path collision.
+
+**Query Parameters**: `ids` (optional) — comma-separated document IDs; omit for all documents in the org.
+
+**Response (200)**: `Content-Type: text/csv`, `Content-Disposition: attachment; filename=documents-metadata.csv`
 
 ---
 
@@ -501,55 +653,47 @@ chunk_strategy: semantic|hierarchical|late-chunking (optional)
 
 ## 3. POST /pipelines
 
-**Description**: Create pipeline from YAML config or Configurator output.
+**Description**: Create a pipeline. `organization_id` comes from the
+`X-Organization-ID` header, not the body (v1.1 — was a conflicting duplicate
+body field in v1.0).
 
 **Request Body**:
 ```json
 {
-  "project_id": "UUID v7",
-  "version": "1.0",
-  "chunk_strategy": "semantic",
-  "scoring_weights": {...},
-  "approval_mode": "auto|hitl",
-  "retrieval_config": {...}
+  "name": "string (required)",
+  "config_yaml": "string (optional — validated YAML from /configurator step 6)",
+  "chunk_strategy": "semantic|hierarchical|late (optional)"
 }
 ```
 
-**Response (200)**:
-```json
-{
-  "status": "success",
-  "data": {
-    "pipeline": {...},
-    "status": "draft"
-  },
-  "request_id": "UUID v7"
-}
-```
+**Response (201)**: The created Pipeline (see schema above), status 201 not 200.
 
 ---
 
-## 4. POST /pipelines/{id}/evaluate
+## 4. POST /evaluate
 
 **Description**: Run 3-layer evaluation (Unified Score + RAGAS + Adversarial).
+Mounted at `/api/v1/evaluate` directly (v1.1 — not nested under
+`/pipelines/{id}/evaluate` as v1.0 drafted).
 
 **Request Body**:
 ```json
 {
   "pipeline_id": "UUID v7",
-  "test_queries": ["string", "string"],
-  "test_documents": ["UUID v7"]
+  "dataset_version": "string, optional, default \"latest\""
 }
 ```
 
 **Response (200, async)**:
 ```json
 {
-  "status": "success",
+  "status": "ok",
   "data": {
     "run_id": "UUID v7",
     "job_id": "UUID v7",
-    "status": "queued"
+    "pipeline_id": "UUID v7",
+    "dataset_version": "string",
+    "message": "string"
   },
   "request_id": "UUID v7"
 }
@@ -589,22 +733,35 @@ chunk_strategy: semantic|hierarchical|late-chunking (optional)
 **Response (200)**:
 ```json
 {
-  "status": "success",
+  "status": "ok",
   "data": {
     "run_id": "UUID v7",
+    "pipeline_id": "UUID v7",
+    "status": "pending|running|completed|blocked",
+    "dataset_version": "string",
     "unified_score": 0.87,
-    "faithfulness_score": 0.92,
-    "ragas_scores": {...},
-    "adversarial_pass": true,
-    "failure_summary": {
-      "retrieval_miss": 2,
-      "hallucination": 0,
-      "context_overflow": 1
-    }
+    "recall": 0.9,
+    "quality": 0.85,
+    "faithfulness": 0.92,
+    "latency_p95_ms": 1200,
+    "cost_usd": 0.015,
+    "cost_per_query_usd": 0.015,
+    "total_tokens": null,
+    "llm_provider_used": null,
+    "adversarial_passed": true,
+    "ragas_metrics": {},
+    "failure_taxonomy": ["F-01"],
+    "deployment_gate": "eligible|hitl_required|blocked",
+    "deployment_gate_reason": "string (present only when blocked)"
   },
   "request_id": "UUID v7"
 }
 ```
+
+> `total_tokens`/`llm_provider_used` are `null` — `evaluation_runs` has no
+> dedicated columns for them yet (Rule 86 tracks per-query cost via
+> `cost_usd`/`cost_per_query_usd` only today). Adding those columns is a
+> tracked follow-up migration, not yet scheduled.
 
 ---
 
@@ -730,31 +887,38 @@ chunk_strategy: semantic|hierarchical|late-chunking (optional)
 
 ---
 
-## 11. POST /approve
+## 11. POST /hitl/approve
 
-**Description**: Submit Auto/HITL approval decision for deployment.
+**Description**: Submit HITL approval/rejection decision for a run in the
+0.70–0.84 score band. Mounted at `/api/v1/hitl/approve` (v1.1 — not `/approve`).
 
 **Request Body**:
 ```json
 {
   "run_id": "UUID v7",
-  "decision": "auto|approve|reject",
-  "notes": "string (optional, for HITL)"
+  "decision": "approve|reject",
+  "reviewer_note": "string (optional)"
 }
 ```
 
 **Response (200)**:
 ```json
 {
-  "status": "success",
+  "status": "ok",
   "data": {
     "run_id": "UUID v7",
-    "approval_status": "approved|rejected|pending_hitl",
+    "decision": "approve|reject",
+    "approval_token": "string | null",
+    "approval_status": "approved|rejected",
     "next_step": "deploy|improve"
   },
+  "error": null,
   "request_id": "UUID v7"
 }
 ```
+
+**Error**: `HITL_NOT_REQUIRED` (score ≥ 0.85 — autonomous deploy eligible),
+`SCORE_TOO_LOW` (score < 0.70 — hard block), `RUN_NOT_FOUND`.
 
 ---
 
@@ -812,36 +976,34 @@ chunk_strategy: semantic|hierarchical|late-chunking (optional)
 
 ## 14. GET /query
 
-**Description**: Production RAG query (Query Rewriter + Retrieval + Compression + Generation).
+**Description**: Production RAG query — input guardrails, PII mask, hybrid
+retrieval, Cohere rerank, LLM generation, output guardrails.
 
 **Query Parameters**:
+- `query`: string (v1.1 — was drifted to `q` on the backend; now fixed)
 - `pipeline_id`: UUID v7
-- `question`: string
-- `stream` (optional): boolean, default false
 
 **Response (200)**:
 ```json
 {
-  "status": "success",
+  "status": "ok",
   "data": {
-    "run_id": "UUID v7",
-    "question": "string",
-    "rewritten_query": "string",
     "answer": "string",
-    "sources": [
-      {
-        "document_id": "UUID v7",
-        "page": 1,
-        "score": 0.92
-      }
-    ],
+    "citations": [ { "source": "string", "page": 1 } ],
+    "retrieval_count": 5,
     "latency_ms": 287,
-    "cost_usd": 0.015,
-    "trace_id": "UUID v7"
+    "pipeline_id": "UUID v7"
   },
   "request_id": "UUID v7"
 }
 ```
+
+> **Note**: A separate, richer "Retrieval Explorer" feature (multi-stage
+> pipeline visualization: rewrite → embed → dense/BM25 → rerank → compress,
+> per-chunk similarity scores) is designed in the frontend
+> (`components/retrieval/*`, `types/index.ts` `RetrievalResult`) but has no
+> backend endpoint — `/api/v1/retrieval/query` does not exist. Documented as
+> a known gap, not silently dropped.
 
 ---
 
@@ -849,37 +1011,49 @@ chunk_strategy: semantic|hierarchical|late-chunking (optional)
 
 ### GET /audit-log
 
-**Description**: Fetch immutable audit events.
+**Description**: Fetch immutable audit events, org-scoped.
 
 **Query Parameters**:
-- `event_type` (optional): string
-- `days` (optional): integer, default 7
-- `limit` (optional): default 100, max 1000
+- `event_type` (optional): one of the 13 `APPROVED_EVENT_TYPES` (`app/models/audit_log.py`)
+- `run_id` (optional): UUID v7
+- `limit` (optional): default 50, max 500
+- `offset` (optional): default 0
 
 **Response (200)**:
 ```json
 {
-  "status": "success",
+  "status": "ok",
   "data": {
-    "events": [
+    "items": [
       {
         "id": "UUID v7",
-        "event_type": "ingestion_started|eval_completed|deployment_approved",
+        "event_type": "pipeline_created|eval_completed|hitl_approved|...",
+        "run_id": "UUID v7 | null",
+        "organization_id": "UUID v7 | null",
+        "x_trace_id": "string | null",
         "payload": {...},
         "created_at": "ISO 8601"
       }
     ],
-    "total": 523
+    "limit": 50,
+    "offset": 0,
+    "count": 12
   },
   "request_id": "UUID v7"
 }
 ```
 
+> Item field is `x_trace_id` (v1.1 — was drifted to `trace_id` on the backend,
+> conflicting with this doc's own header/GraphState/DB-column naming
+> clarification at the top of this file). The underlying DB column stays
+> `trace_id` — only the API-boundary field is renamed.
+
 ---
 
 ### GET /jobs/{job_id}
 
-**Description**: Poll async LangGraph job status.
+**Description**: Poll async LangGraph job status. `job_id` correlates to the
+`run_id` returned by `/ingest` or `/evaluate`.
 
 **Path Parameters**:
 - `job_id`: UUID v7
@@ -887,15 +1061,15 @@ chunk_strategy: semantic|hierarchical|late-chunking (optional)
 **Response (200)**:
 ```json
 {
-  "status": "success",
+  "status": "ok",
   "data": {
     "job_id": "UUID v7",
-    "status": "queued|running|completed|failed|cancelled",
-    "progress": 0.65,
-    "result": {...},
+    "status": "pending|queued|running|completed|blocked|failed|cancelled",
+    "pipeline_id": "UUID v7",
+    "result": { "score_url": "/api/v1/score/{job_id}" } | null,
     "error": null,
     "started_at": "ISO 8601",
-    "finished_at": null
+    "finished_at": "ISO 8601 | null"
   },
   "request_id": "UUID v7"
 }
@@ -966,8 +1140,8 @@ chunk_strategy: semantic|hierarchical|late-chunking (optional)
 
 ---
 
-**API Specification v1.0 Frozen Contract**
-**Approved: 29-May-2026 (IST)**
+**API Specification v1.1 Frozen Contract**
+**Approved: 29-May-2026 (IST)** | **Revised: 11-Jul-2026 (IST)**
 **Architecture: AutoRAG Architect v3.0**
 **Status: LOCKED — Changes require Architecture Review**
 

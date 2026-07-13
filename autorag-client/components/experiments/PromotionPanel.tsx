@@ -39,21 +39,21 @@ export function PromotionPanel({ selected, onPromote }: Props) {
   return (
     <div className="rounded-lg border border-gray-200 bg-white">
       <div className="border-b border-gray-200 px-4 py-3">
-        <h3 className="text-sm font-semibold text-neutral-200">Promotion Queue</h3>
+        <h3 className="text-sm font-semibold text-gray-800">Promotion Queue</h3>
         <p className="mt-0.5 text-xs text-gray-400">
           Unified Score &ge; {DEPLOY_GATE} required for autonomous promotion.
         </p>
       </div>
 
-      <ul className="divide-y divide-neutral-800">
+      <ul className="divide-y divide-gray-200">
         {eligible.map((rec) => (
           <li key={rec.id} className="flex items-center justify-between px-4 py-3">
             <div className="flex items-center gap-3">
-              <CheckCircle className="h-4 w-4 text-green-400" />
-              <span className="text-sm text-neutral-200">
+              <CheckCircle className="h-4 w-4 text-emerald-600" />
+              <span className="text-sm text-gray-800">
                 {rec.pipelineName} v{rec.version}
               </span>
-              <span className="rounded bg-green-900/30 px-1.5 py-0.5 text-xs text-green-400">
+              <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs text-emerald-700">
                 {rec.unifiedScore?.toFixed(3)}
               </span>
             </div>
@@ -74,7 +74,7 @@ export function PromotionPanel({ selected, onPromote }: Props) {
             if (!rec) return null;
             return (
               <li key={`done-${id}`} className="flex items-center gap-3 px-4 py-3">
-                <CheckCircle className="h-4 w-4 text-purple-400" />
+                <CheckCircle className="h-4 w-4 text-violet-600" />
                 <span className="text-sm text-gray-500">
                   {rec.pipelineName} v{rec.version} — promoted
                 </span>
@@ -84,10 +84,10 @@ export function PromotionPanel({ selected, onPromote }: Props) {
 
         {ineligible.map((rec) => (
           <li key={`ineligible-${rec.id}`} className="flex items-center gap-3 px-4 py-3">
-            <XCircle className="h-4 w-4 text-red-400" />
+            <XCircle className="h-4 w-4 text-rose-500" />
             <span className="text-sm text-gray-400">
               {rec.pipelineName} v{rec.version} — score{" "}
-              <span className="text-red-400">{rec.unifiedScore?.toFixed(3) ?? "n/a"}</span> below gate
+              <span className="text-rose-500">{rec.unifiedScore?.toFixed(3) ?? "n/a"}</span> below gate
             </span>
           </li>
         ))}

@@ -24,8 +24,9 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+import uuid
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
 from app.core.config import settings
 from app.core.database import AsyncSessionLocal
@@ -85,7 +86,7 @@ async def deployer_node(state: GraphState) -> GraphState:
     async with AsyncSessionLocal() as db:
         deploy_svc = DeploymentService(db=db)
         try:
-            deploy_mode = await deploy_svc.verify_deployment_gates(
+            deploy_mode = deploy_svc.verify_deployment_gates(
                 unified_score=baseline_score,
                 faithfulness=faithfulness,
                 adversarial_passed=adversarial_passed,
@@ -146,14 +147,14 @@ async def deployer_node(state: GraphState) -> GraphState:
     )
 
     active_task_arn: str
-    deploy_status: str
+    deploy_status: Literal["success", "rolled_back", "failed"]
     rollback_reason_out: str | None = None
 
     if canary_ok:
         # ── Success: promote Green to 100% ─────────────────────────────────
         await _set_alb_weights(elbv2, blue_weight=0, green_weight=100)
         active_task_arn = new_td_arn
-        deploy_status = "deployed"
+        deploy_status = "success"
         logger.info(
             "deployer_promotion_complete",
             extra={"x_trace_id": x_trace_id, "active_task_arn": active_task_arn},
@@ -178,11 +179,12 @@ async def deployer_node(state: GraphState) -> GraphState:
     audit_event_type = "deploy_completed" if canary_ok else "deploy_rolled_back"
     async with AsyncSessionLocal() as db:
         audit_repo = AuditLogRepository(db)
+        run_id_raw = state.get("run_id")
         await audit_repo.insert(
             event_type=audit_event_type,
-            run_id=state.get("run_id") or "",
-            organization_id=organization_id,
-            x_trace_id=x_trace_id,
+            run_id=uuid.UUID(run_id_raw) if run_id_raw else None,
+            organization_id=uuid.UUID(organization_id) if organization_id else None,
+            trace_id=x_trace_id,
             payload={
                 "pipeline_id": pipeline_id,
                 "ecr_image_uri": ecr_image_uri,
@@ -226,7 +228,7 @@ async def _get_current_task_def_arn(ecs: Any) -> str:
         services=[settings.ecs_service_name],
     )
     service = resp["services"][0]
-    return service["taskDefinition"]
+    return str(service["taskDefinition"])
 
 
 async def _register_task_definition(ecs: Any, current_td_arn: str, new_image_uri: str) -> str:
@@ -254,7 +256,7 @@ async def _register_task_definition(ecs: Any, current_td_arn: str, new_image_uri
         taskRoleArn=td.get("taskRoleArn", ""),
         containerDefinitions=container_defs,
     )
-    return resp["taskDefinition"]["taskDefinitionArn"]
+    return str(resp["taskDefinition"]["taskDefinitionArn"])
 
 
 async def _update_ecs_service(ecs: Any, task_def_arn: str) -> None:
@@ -420,7 +422,7 @@ async def _fail(
     latency_ms = int((time.monotonic() - node_start) * 1000)
     return {
         **state,
-        "deploy_status": "blocked",
+        "deploy_status": "failed",
         "rollback_reason": reason,
         "execution_trace": existing_trace + [_trace_entry(
             x_trace_id=x_trace_id,

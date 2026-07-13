@@ -58,9 +58,9 @@ async def _hitl_approval_node(state: GraphState) -> GraphState:
       - `interrupt()` suspends the LangGraph thread at this node, serialising
         the current GraphState to the checkpoint saver (PostgresSaver).
       - The FastAPI endpoint POST /api/v1/approve/{run_id} resumes the thread
-        by calling `graph.update_state(config, {"approval_granted": True})` and
-        then streaming/invoking the graph again from the checkpoint.
-      - If approval is denied, `approval_granted=False` causes this node to
+        by calling `graph.update_state(config, {"approval_status": "approved"})`
+        and then streaming/invoking the graph again from the checkpoint.
+      - If approval is denied, `approval_status="rejected"` causes this node to
         route to observer (retry loop).
 
     Notifications (SendGrid + Twilio) are sent by the API route handler that
@@ -108,8 +108,8 @@ async def _hitl_approval_node(state: GraphState) -> GraphState:
         )
         return {
             **state,
-            "approval_granted": True,
-            "approval_reviewed_at": timestamp,
+            "approval_status": "approved",
+            "updated_at": timestamp,
         }
 
     logger.warning(
@@ -118,8 +118,8 @@ async def _hitl_approval_node(state: GraphState) -> GraphState:
     )
     return {
         **state,
-        "approval_granted": False,
-        "approval_reviewed_at": timestamp,
+        "approval_status": "rejected",
+        "updated_at": timestamp,
     }
 
 
@@ -289,6 +289,15 @@ async def create_workflow_with_checkpointer() -> (
     Every graph invocation must pass:
         config={"configurable": {"thread_id": pipeline_id, "x_trace_id": x_trace_id}}
     """
+    # Local env: always use MemorySaver — psycopg binary wheels not guaranteed on all platforms
+    if settings.environment == "local":
+        logger.warning(
+            "Local environment detected — using MemorySaver (no persistence). "
+            "Set ENVIRONMENT=development or higher to enable PostgreSQL checkpointing."
+        )
+        yield build_autorag_graph(checkpointer=MemorySaver())
+        return
+
     # Use DATABASE_URL (set by docker-compose for local) or fall back to SUPABASE_DB_URL
     db_url = settings.database_url if settings.is_local else settings.supabase_db_url
     if not db_url:

@@ -19,21 +19,20 @@ beforeEach(() => {
 function pendingPipeline() {
   return makePipeline({
     name: "Borderline RAG",
-    approval_mode: "hitl",
     latest_run: makeRun({ unified_score: 0.8, faithfulness_score: 0.9 }),
   });
 }
 
 describe("HITLApprovalQueue", () => {
-  it("lists only HITL-pending runs", () => {
+  it("lists only HITL-pending runs (score in [0.70, 0.85))", () => {
     const pipelines = [
       pendingPipeline(),
-      makePipeline({ approval_mode: "auto", latest_run: makeRun({ unified_score: 0.8 }) }),
-      makePipeline({ approval_mode: "hitl", latest_run: makeRun({ unified_score: 0.95 }) }),
+      makePipeline({ latest_run: makeRun({ unified_score: 0.6 }) }),
+      makePipeline({ latest_run: makeRun({ unified_score: 0.95 }) }),
     ];
     render(<HITLApprovalQueue pipelines={pipelines} />);
 
-    expect(screen.getByText("Borderline RAG · v1.0")).toBeInTheDocument();
+    expect(screen.getByText("Borderline RAG · v1")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /Approve/ })).toHaveLength(1);
   });
 
@@ -67,7 +66,7 @@ describe("HITLApprovalQueue", () => {
   });
 
   it("shows an empty state when nothing is pending", () => {
-    render(<HITLApprovalQueue pipelines={[makePipeline({ approval_mode: "auto" })]} />);
+    render(<HITLApprovalQueue pipelines={[makePipeline({ latest_run: makeRun({ unified_score: 0.95 }) })]} />);
     expect(screen.getByText(/No runs awaiting approval/i)).toBeInTheDocument();
   });
 });

@@ -16,3 +16,13 @@ class ResizeObserverStub {
   disconnect() {}
 }
 globalThis.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObserver;
+
+// jsdom does not implement the Pointer Capture API; Radix UI (Select, etc.)
+// calls these on pointer interactions and throws "not a function" otherwise.
+Element.prototype.hasPointerCapture ??= () => false;
+Element.prototype.setPointerCapture ??= () => {};
+Element.prototype.releasePointerCapture ??= () => {};
+
+// jsdom does not implement scrollIntoView either; Radix Select calls it when
+// scrolling the highlighted option into view on open.
+Element.prototype.scrollIntoView ??= () => {};

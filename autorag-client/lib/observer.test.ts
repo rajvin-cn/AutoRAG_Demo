@@ -14,6 +14,8 @@ import type { ScoreResult } from "@/types";
 function makeScore(overrides: Partial<ScoreResult> = {}): ScoreResult {
   return {
     run_id: `run-${Math.random().toString(36).slice(2)}`,
+    pipeline_id: "pipe-001",
+    status: "completed",
     unified_score: 0.9,
     recall: 0.85,
     quality: 0.88,
@@ -39,9 +41,9 @@ function makeTelemetry(overrides: { pipeline?: Parameters<typeof makePipeline>[0
 describe("computeObserverKPIs", () => {
   it("averages only over pipelines that have a score", () => {
     const telemetry = [
-      makeTelemetry({ pipeline: { status: "active" }, score: { unified_score: 0.9, latency_p95_ms: 1000, cost_per_query_usd: 0.001, total_tokens: 1000 } }),
-      makeTelemetry({ pipeline: { status: "active" }, score: { unified_score: 0.8, latency_p95_ms: 2000, cost_per_query_usd: 0.003, total_tokens: 2000 } }),
-      makeTelemetry({ pipeline: { status: "draft" }, score: null }),
+      makeTelemetry({ pipeline: { status: "ready" }, score: { unified_score: 0.9, latency_p95_ms: 1000, cost_per_query_usd: 0.001, total_tokens: 1000 } }),
+      makeTelemetry({ pipeline: { status: "ready" }, score: { unified_score: 0.8, latency_p95_ms: 2000, cost_per_query_usd: 0.003, total_tokens: 2000 } }),
+      makeTelemetry({ pipeline: { status: "pending" }, score: null }),
     ];
     const kpis = computeObserverKPIs(telemetry);
 
@@ -106,14 +108,14 @@ describe("deriveRecommendations", () => {
 describe("buildChartData / pipelineLabel", () => {
   it("emits one chart point per scored pipeline", () => {
     const data = buildChartData([
-      makeTelemetry({ pipeline: { version: "1.0" }, score: { unified_score: 0.9, latency_p95_ms: 1000 } }),
+      makeTelemetry({ pipeline: { current_version: 1 }, score: { unified_score: 0.9, latency_p95_ms: 1000 } }),
       makeTelemetry({ score: null }),
     ]);
     expect(data).toHaveLength(1);
-    expect(data[0]).toMatchObject({ label: "v1.0", unified_score: 0.9, latency_ms: 1000 });
+    expect(data[0]).toMatchObject({ label: "v1", unified_score: 0.9, latency_ms: 1000 });
   });
 
   it("labels a pipeline with its name and version", () => {
-    expect(pipelineLabel(makePipeline({ name: "Support", version: "2.1" }))).toBe("Support · v2.1");
+    expect(pipelineLabel(makePipeline({ name: "Support", current_version: 2 }))).toBe("Support · v2");
   });
 });

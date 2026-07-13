@@ -1,9 +1,9 @@
 # AutoRAG Architect -- Complete Project Tree
 
-**Version**: v3.3 | **Updated**: 10-Jul-2026 (IST)
+**Version**: v3.4 | **Updated**: 12-Jul-2026 (IST)
 **Purpose**: Master reference for every file and folder in the repository
 
-> **Note**: `project-guides/` is gitignored (private team docs — on disk only).
+> **Note**: `project-guides/` and `mydocs/` are gitignored (private team docs — on disk only).
 > This file lives in `project_docs/PROJECT_TREE.md` and is version-controlled.
 
 ---
@@ -19,9 +19,10 @@
 7. [Security & Guardrails](#7-security--guardrails)
 8. [CI/CD (.github)](#8-cicd-github)
 9. [Scripts](#9-scripts)
-10. [Project Docs](#10-project-docs)
-11. [VS Code Extension](#11-vs-code-extension)
-12. [Quick Reference](#12-quick-reference)
+10. [Testing & Test Data](#10-testing--test-data)
+11. [Project Docs](#11-project-docs)
+12. [VS Code Extension](#12-vs-code-extension)
+13. [Quick Reference](#13-quick-reference)
 
 ---
 
@@ -42,7 +43,10 @@ PROJECT-6-AutoRAG-Architect/
 |-- .npmrc                        <- npm registry config
 |-- .pre-commit-config.yaml       <- Git hooks (ruff, ESLint, gitleaks)
 |-- .prettierrc                   <- Code formatting (TypeScript/JSON/Markdown)
-`-- .python-version               <- Python version pin (3.11)
+|-- .python-version               <- Python version pin (3.11)
+|-- architecture/                 <- Human-facing architecture entry point (links into .claude/); NOT authoritative
+|-- mydocs/                       <- [GITIGNORED] local-only PRD/architecture drafts, videos, prompt notes
+`-- testing/                      <- E2E screenshots, audit reports, 10-vertical test document corpus; see Section 10
 ```
 
 ---
@@ -87,7 +91,9 @@ autorag-server/
 |       |-- 0004_audit_log_trigger.py <- Audit log triggers
 |       |-- 0005_audit_log_add_cost_limit_exceeded.py <- cost_limit_exceeded event type
 |       |-- 0006_add_agent_metrics.py <- agent_metrics table (ADR-006)
-|       `-- 0007_audit_log_add_guardrail_blocked.py   <- guardrail_blocked event type
+|       |-- 0007_audit_log_add_guardrail_blocked.py   <- guardrail_blocked event type
+|       |-- 0008_add_documents_table.py               <- Document model table (F-17 vertical slice)
+|       `-- 0009_add_failed_status_to_evaluation_runs.py <- adds 'failed' to evaluation_runs status CHECK constraint
 |
 |-- app/
 |   |-- main.py                   <- FastAPI app entry, lifespan (startup + org seed for local)
@@ -115,6 +121,7 @@ autorag-server/
 |   |   |-- configurator.py       <- POST /configurator (6-step wizard)
 |   |   |-- deploy.py             <- POST /deploy + POST /deploy/rollback
 |   |   |-- diagnose.py           <- POST /diagnose (manual trigger)
+|   |   |-- documents.py          <- Documents CRUD: list/get/update/delete + bulk ops + export + download (F-17)
 |   |   |-- evaluate.py           <- POST /evaluate (Unified Score + RAGAS)
 |   |   |-- experiments.py        <- GET /experiments (EvaluationRepository query; real since 14b3935)
 |   |   |-- improve.py            <- POST /improve (manual Improver trigger)
@@ -133,7 +140,8 @@ autorag-server/
 |   |   |-- base.py                   <- BaseService (common patterns)
 |   |   |-- cost_guardrail.py         <- CostGuardrail (Rule 86 single enforcement point)
 |   |   |-- deployment_service.py     <- ECS Blue/Green promotion logic
-|   |   |-- embedding_service.py      <- Gemini Embedding 2 batch calls (768-dim FROZEN)
+|   |   |-- document_service.py       <- Document lifecycle + Supabase signed download URLs (F-17)
+|   |   |-- embedding_service.py      <- EURI-gateway-routed embedding calls (768-dim FROZEN)
 |   |   |-- evaluation_service.py     <- Unified Score orchestration
 |   |   |-- guardrail_service.py      <- High-level guardrail orchestration
 |   |   |-- image_processor.py        <- Gemini Vision OCR for scanned PDFs
@@ -165,10 +173,11 @@ autorag-server/
 |   |       `-- __init__.py
 |   |
 |   |-- models/                   <- SQLAlchemy ORM models
-|   |   |-- audit_log.py          <- AuditLog (INSERT-ONLY, 12 event types)
+|   |   |-- audit_log.py          <- AuditLog (INSERT-ONLY, 13 event types -- see APPROVED_EVENT_TYPES)
 |   |   |-- base.py               <- DeclarativeBase + UUID v7 mixin
 |   |   |-- deployment.py         <- Deployment record
-|   |   |-- evaluation_run.py     <- EvaluationRun (stores Unified Score + RAGAS per run)
+|   |   |-- document.py           <- Document (F-17: upload/status/tags/categories tracking)
+|   |   |-- evaluation_run.py     <- EvaluationRun (stores Unified Score + RAGAS per run; status incl. 'failed' since 0009)
 |   |   |-- experiment_run.py     <- ExperimentRun (MLflow-linked)
 |   |   |-- organization.py       <- Organization (multi-tenant root)
 |   |   |-- pipeline.py           <- Pipeline
@@ -182,6 +191,7 @@ autorag-server/
 |   |   |-- audit_log_repository.py       <- AuditLog INSERT (never UPDATE/DELETE)
 |   |   |-- base.py                       <- BaseRepository (common query patterns)
 |   |   |-- deployment_repository.py      <- Deployment records
+|   |   |-- document_repository.py        <- Document CRUD + bulk ops queries (F-17)
 |   |   |-- evaluation_repository.py      <- EvaluationRun queries (used by /experiments)
 |   |   |-- organization_repository.py    <- Organization lookup
 |   |   |-- pipeline_repository.py        <- Pipeline CRUD
@@ -189,7 +199,7 @@ autorag-server/
 |   |
 |   |-- schemas/                  <- Pydantic request/response schemas
 |   |   |-- common.py             <- Standard API wrapper {status, data, error, request_id}
-|   |   |-- document.py           <- Ingest request/response schemas
+|   |   |-- document.py           <- Ingest + Document CRUD/bulk/export request-response schemas (F-17)
 |   |   |-- evaluation.py         <- Evaluation + score schemas
 |   |   |-- pipeline.py           <- Pipeline create/update schemas
 |   |   `-- __init__.py
@@ -349,8 +359,11 @@ autorag-client/
 |   |-- configurator/page.tsx     <- E-5: 6-step setup wizard
 |   |-- cost/page.tsx             <- Cost analytics dashboard
 |   |-- dashboard/
-|   |   |-- page.tsx              <- E-4: pipeline list + KPI cards + HITL queue
-|   |   `-- [id]/page.tsx         <- E-6: real-time 9-agent node map
+|   |   `-- page.tsx              <- E-4: pipeline list + KPI cards + HITL queue
+|   |                                <- NOTE (12-Jul-2026): dashboard/[id] (per-pipeline real-time
+|   |                                   9-agent node map) does NOT exist in code, despite PRD line 597
+|   |                                   marking E-6 "done". Corrected in AutoRAG_PRD_v3_0.md during
+|   |                                   this audit -- do not re-add this line until the route is built.
 |   |-- datasets/page.tsx         <- Dataset management
 |   |-- deploy/page.tsx           <- E-12: Blue/Green deployment control
 |   |-- diagnose/page.tsx         <- Diagnoser workspace
@@ -490,6 +503,7 @@ autorag-client/
 |   |   |-- RAGASMetrics.tsx
 |   |   |-- HallucinationScore.tsx
 |   |   |-- EvalHistoryChart.tsx
+|   |   |-- RunEvaluationPanel.tsx <- Triggers POST /evaluate + polls job status to terminal state
 |   |   `-- CostLatencyPanel.tsx
 |   |
 |   |-- experiments/
@@ -636,8 +650,9 @@ autorag-client/
 |-- e2e/                          <- Playwright E2E tests
 |   |-- configurator.spec.ts
 |   |-- dashboard.spec.ts
-|   |-- documents.spec.ts
-|   `-- login.spec.ts
+|   |-- documents.spec.ts         <- 4/5 pass; PDF preview test.fixme() -- known react-pdf/webpack bug
+|   |-- login.spec.ts
+|   `-- manual-run.spec.ts        <- Core flow: login -> dashboard -> upload real PDF -> evaluate (passes, ~1.8m)
 |
 |-- __tests__/                    <- Component-level tests
 |   `-- components/documents/
@@ -726,14 +741,15 @@ Governance, rules, specs, and memory for the entire project.
 |-- settings.json                 <- Claude Code hooks + permissions config
 |-- V4-PLAN.md                    <- [GITIGNORED] V4 private roadmap (P1-P16 + O1-O5)
 |
-|-- adr/                          <- 7 Architectural Decision Records
+|-- adr/                          <- 8 Architectural Decision Records
 |   |-- 001-langgraph.md          <- Why LangGraph
 |   |-- 002-gemini.md             <- Why Gemini (Flash 3.5 primary + KiMi K2.6 fallback)
 |   |-- 003-fargate.md            <- Why ECS Fargate for Phase 1
 |   |-- 004-unified-score.md      <- Why weighted Unified Score gate
 |   |-- 005-supabase.md           <- Why Supabase (PostgreSQL + Vector + Storage)
 |   |-- 006-agent-metrics-table.md <- agent_metrics table approved (F-12)
-|   `-- 007-observability-stack.md <- Prometheus + Grafana observability stack decision (G-5)
+|   |-- 007-observability-stack.md <- Prometheus + Grafana observability stack decision (G-5)
+|   `-- 008-light-first-theme.md  <- Frontend theme flip: dark-first -> light-first (12-Jul-2026)
 |
 |-- rules/                        <- 18 CODING STANDARDS
 |   |-- 00-global-architect.md
@@ -970,7 +986,43 @@ scripts/
 
 ---
 
-## 10. Project Docs
+## 10. Testing & Test Data
+
+Root-level `testing/` folder — E2E screenshots, audit reports, and the multi-vertical document
+corpus used to exercise real ingestion/evaluation (not to be confused with `autorag-server/tests/`
+or `autorag-client/e2e/`, which hold the actual test code).
+
+```
+testing/
+|
+|-- results/                      <- Living verification reports + E2E run evidence
+|   |-- MVP_FINAL_READINESS_CHECKLIST.md    <- authoritative 50-item MVP acceptance scoring (current)
+|   |-- METRICS_WIRING_MATRIX.md            <- per-metric real/wired status (current)
+|   |-- HISTORICAL_REPORT_COVERAGE_MATRIX.md <- historical-vs-current metric comparison (current)
+|   |-- PART_G_RUNTIME_EVIDENCE_LOG.md      <- Part G raw runtime evidence (current)
+|   |-- DEFERRED_BACKEND_WIRING.md          <- P1/deferred pages, not wired for MVP
+|   |-- SESSION_HISTORY.md                  <- consolidated 10/11/12-Jul-2026 session archive
+|   |-- pipeline-report.html
+|   |-- pipeline-report.pdf
+|   `-- e2e-screenshots/          <- 7 PNGs: login -> dashboard -> configurator -> upload -> eval result
+|
+`-- test-corpus/                  <- Real documents for ingestion testing, by industry vertical
+    |-- README.md                 <- corpus inventory + suggested test queries per domain
+    |-- customer_support/
+    |-- finance/
+    |-- healthcare/
+    |-- hr/
+    |-- it_operations/
+    |-- legal/
+    |-- product/
+    |-- research_education/       <- incl. attention-is-all-you-need.pdf (used by e2e/manual-run.spec.ts + e2e/documents.spec.ts)
+    |-- sales_marketing/
+    `-- technical/
+```
+
+---
+
+## 11. Project Docs
 
 Formal signed-off documents.
 
@@ -979,6 +1031,8 @@ project_docs/
 |
 |-- README.md
 |-- PROJECT_TREE.md               <- THIS FILE
+|-- ROLLBACK_STRATEGY.md          <- Per-task + per-team rollback commands, emergency ECS rollback steps
+|-- autorag-task-tracker.html     <- Live visual task tracker -- all 107 tasks, sprint boards, dependency flow
 |-- 1_Introduction/
 |   `-- Introduction.md
 |-- 2_BRD/
@@ -995,7 +1049,7 @@ project_docs/
 
 ---
 
-## 11. VS Code Extension
+## 12. VS Code Extension
 
 ```
 vscode-extension/
@@ -1012,7 +1066,7 @@ vscode-extension/
 
 ---
 
-## 12. Quick Reference
+## 13. Quick Reference
 
 | Task | File | Location |
 |------|------|----------|
@@ -1045,22 +1099,33 @@ vscode-extension/
 |--------|-------|
 | LangGraph agents | 9 (ingestion to deployer) |
 | Agent failure types | 6 (F-01 to F-06; F-06 = quality drift added G-6) |
-| API routes | 14 core + projects/audit bridge routes |
+| API routes | 15 core (incl. documents.py) + projects/audit bridge routes |
 | Coding rules | 18 (numbered 00-99) |
-| Architectural Decision Records | 7 |
+| Architectural Decision Records | 8 |
 | Grafana dashboards | 2 (overview + aiops) |
 | Operator runbooks | 5 |
-| Alembic migrations | 7 (0001-0007) |
+| Alembic migrations | 9 (0001-0009) |
 | Frontend pages (routes) | 30+ |
 | Frontend component groups | 22 |
 | Unit tests (backend) | 24 files |
 | Integration tests (backend) | 8 files |
-| E2E tests (frontend) | 4 files |
+| E2E tests (frontend) | 5 files |
 | Skills (playbooks) | 32 |
 | Team members | 28 (10 teams) |
 | Completed tasks | 107/107 (Phases A-G) |
 
+> **Known gaps as of 12-Jul-2026** (see `testing/results/SESSION_HISTORY.md`'s 11/12-Jul-2026 entries
+> for detail; current status: `testing/results/MVP_FINAL_READINESS_CHECKLIST.md`): `dashboard/[id]` per-pipeline
+> live agent map does not exist despite PRD line 597 marking it done; the PDF preview panel
+> (`components/documents/PreviewPanel.tsx`) crashes under Next.js 15's webpack bundler due to an
+> unresolved react-pdf/pdfjs-dist incompatibility, isolated to that one panel and tracked via
+> `test.fixme()` in `e2e/documents.spec.ts`.
+
 ---
 
-*Last updated: 10-Jul-2026 (IST) | Version: v3.3*
+*Last updated: 12-Jul-2026 (IST) | Version: v3.4*
 *Moved from project-guides/ to project_docs/ on 10-Jul-2026*
+*12-Jul-2026: line-by-line audit against live codebase -- added Documents vertical slice (model,
+repo, service, routes, migrations 0008-0009), testing/ section, architecture/+mydocs/ root entries,
+manual-run.spec.ts, RunEvaluationPanel.tsx; corrected audit_log event count (12->13) and removed
+the non-existent dashboard/[id] route claim.*

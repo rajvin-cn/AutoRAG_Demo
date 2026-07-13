@@ -310,8 +310,6 @@ async def observer_node(state: GraphState) -> GraphState:
         try:
             from app.services.deployment_service import DeploymentService
 
-            from app.core.database import AsyncSessionLocal
-
             async with AsyncSessionLocal() as _db:
                 deploy_service = DeploymentService(_db)
                 await deploy_service.rollback(
@@ -371,7 +369,7 @@ async def observer_node(state: GraphState) -> GraphState:
         "deployment_decision": deployment_decision,
         "deploy_status": deploy_status,  # type: ignore[typeddict-item]
         "rollback_reason": rollback_reason,
-        "observation_flags": observation_flags,  # type: ignore[typeddict-item]
+        "observation_flags": observation_flags,
         "retry_count": retry_count,
         "execution_trace": [*existing_trace, trace_entry],
     }

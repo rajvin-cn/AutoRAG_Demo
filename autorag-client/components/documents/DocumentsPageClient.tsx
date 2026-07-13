@@ -42,7 +42,10 @@ const DEFAULT_PAGE_SIZE = 20;
 export default function DocumentsPageClient() {
   // Pipeline ID for document ingestion. Sourced from env (NEXT_PUBLIC_DEFAULT_PIPELINE_ID)
   // or left empty; the backend will use the org default if not provided.
-  const [activePipelineId, setActivePipelineId] = useState<string>(
+  // TODO(known gap): no UI yet to change the active pipeline post-mount --
+  // Documents and Evaluation pages don't share a selection. See
+  // testing/results/full_api_contract_audit_11jul2026.md follow-up.
+  const [activePipelineId, _setActivePipelineId] = useState<string>(
     process.env.NEXT_PUBLIC_DEFAULT_PIPELINE_ID ?? ""
   );
   const [filters, setFilters] = useState<DocumentFilters>({

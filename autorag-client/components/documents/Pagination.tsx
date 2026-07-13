@@ -94,12 +94,12 @@ export default function Pagination({
   };
 
   return (
-    <div className="flex items-center justify-between px-6 py-4 border-t border-slate-200 dark:border-slate-800">
+    <div className="flex items-center justify-between px-6 py-4 border-t border-slate-200">
       {/* Results info */}
-      <div className="text-sm text-gray-300 dark:text-gray-500">
-        Showing <span className="font-medium text-slate-900 dark:text-gray-800">{startItem}</span> to{" "}
-        <span className="font-medium text-slate-900 dark:text-gray-800">{endItem}</span> of{" "}
-        <span className="font-medium text-slate-900 dark:text-gray-800">{totalItems}</span> results
+      <div className="text-sm text-gray-500">
+        Showing <span className="font-medium text-slate-900">{startItem}</span> to{" "}
+        <span className="font-medium text-slate-900">{endItem}</span> of{" "}
+        <span className="font-medium text-slate-900">{totalItems}</span> results
       </div>
 
       {/* Page controls */}

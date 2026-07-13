@@ -47,7 +47,7 @@ class IngestionOutput(BaseModel):
 | ------------------------ | -------------- | ------------------------------------------------------------------- |
 | Supabase Storage read timeout | Transient | Retry via explicit graph edge — max 3 attempts, 5s backoff          |
 | PII scan error      | Transient      | Retry once; if fails, halt and emit `agent.health_degraded` webhook |
-| PII detected post-mask   | Hard block     | Do not proceed — emit `repository.indexed` with `status: pii_block` |
+| PII detected      | Not a failure     | **Corrected 13-Jul-2026 (P0.7-4)** — the canonical PII engine (`app/services/pii_engine.py`) masks detected PII in-line and ingestion proceeds with the masked text; a `pii_redacted` audit_log event records safe metadata (counts by type, source, detector version). This row previously described a hard block (`status: pii_block`) that was never implemented anywhere in the runtime — see PRD §12.1 for the matching correction. |
 | Supabase Vector write failure     | Transient      | Retry via explicit LangGraph graph edge; push to Redis dead-letter key; do not inline retry |
 | Unsupported file type    | Validation     | Return error immediately — no retry                                 |
 | Chunk size exceeds limit | Validation     | Return error immediately — no retry                                 |

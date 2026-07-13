@@ -100,17 +100,28 @@ export function RAGASMetrics({ metrics }: RAGASMetricsProps) {
   );
 }
 
-/** Extract RAGAS metrics from the loose `ragas_metrics` record + known ScoreResult fields. */
+/** Pull a numeric field out of the loose `ragas_metrics` record, or 0 if absent/non-numeric. */
+function _numField(ragas: Record<string, unknown>, key: string): number {
+  const value = ragas[key];
+  return typeof value === "number" ? value : 0;
+}
+
+/**
+ * Extract RAGAS metrics from the loose `ragas_metrics` record + known ScoreResult fields.
+ * `ragas_metrics` also carries non-numeric provenance keys (evaluation_mode,
+ * recall_at_5_measured, score_provenance — P0.6, 13-Jul-2026), hence the
+ * `unknown` value type and the numeric guard above.
+ */
 export function extractRAGASMetrics(
   faithfulness: number,
-  ragas: Record<string, number>,
+  ragas: Record<string, unknown>,
 ): RAGASMetricValues {
   return {
     faithfulness,
     answer_relevance:
-      ragas["answer_relevance"] ?? ragas["answer_relevancy"] ?? 0,
-    context_recall: ragas["context_recall"] ?? 0,
-    context_precision: ragas["context_precision"] ?? 0,
+      _numField(ragas, "answer_relevance") || _numField(ragas, "answer_relevancy"),
+    context_recall: _numField(ragas, "context_recall"),
+    context_precision: _numField(ragas, "context_precision"),
   };
 }
 

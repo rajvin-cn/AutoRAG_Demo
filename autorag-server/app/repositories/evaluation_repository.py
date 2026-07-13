@@ -85,6 +85,7 @@ class EvaluationRepository:
         failure_taxonomy: dict | None = None,
         adversarial_passed: bool | None = None,
         status: str | None = None,
+        agent_execution_metadata: dict | None = None,
     ) -> None:
         """Update score components on an evaluation_run.
 
@@ -121,6 +122,8 @@ class EvaluationRepository:
             values["adversarial_passed"] = adversarial_passed
         if status is not None:
             values["status"] = status
+        if agent_execution_metadata is not None:
+            values["agent_execution_metadata"] = agent_execution_metadata
 
         stmt = (
             update(EvaluationRun)

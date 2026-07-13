@@ -20,16 +20,15 @@ export function makePipeline(overrides: Partial<PipelineWithRun> = {}): Pipeline
   counter += 1;
   return {
     id: `pipe-${counter}-0000-0000-0000-000000000000`,
-    project_id: "proj-1",
-    version: "1.0",
-    status: "active",
+    organization_id: "00000000-0000-0000-0000-000000000001",
+    name: `Pipeline ${counter}`,
+    status: "ready",
     chunk_strategy: "semantic",
-    scoring_weights: { recall: 0.25, quality: 0.35, faithfulness: 0.25, latency: 0.1, cost: 0.05 },
-    approval_mode: "auto",
-    retrieval_config: {},
+    embedding_model: "gemini-embedding-2",
+    unified_score: null,
+    current_version: 1,
     created_at: "2026-06-01T00:00:00Z",
     updated_at: "2026-06-20T10:00:00Z",
-    name: undefined,
     latest_run: makeRun(),
     ...overrides,
   };

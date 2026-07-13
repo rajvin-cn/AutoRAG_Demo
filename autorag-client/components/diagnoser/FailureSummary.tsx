@@ -10,8 +10,8 @@ interface FailureSummaryProps {
 
 /**
  * Single-run failure breakdown, derived from `score.failure_taxonomy`.
- * Replaces Handbook Ch 28's "RootCauseChart distribution across many runs" —
- * no endpoint returns run history, so this only reflects the latest run.
+ * Reflects only the latest run — no endpoint returns failure-type history
+ * across many runs.
  */
 export function FailureSummary({ score, isLoading, error, onRetry }: FailureSummaryProps) {
   if (error) {
@@ -55,6 +55,25 @@ export function FailureSummary({ score, isLoading, error, onRetry }: FailureSumm
     );
   }
 
+  // A null unified_score means this run never reached Evaluator -- an empty
+  // failure_taxonomy in that case means "never diagnosed," not "healthy."
+  // Conflating these was a real bug: a run that failed before Evaluator ran
+  // (e.g. an embeddings/ingestion error) previously showed a false "healthy"
+  // verdict identical to a genuinely passing run (13-Jul-2026 fix).
+  if (score.unified_score === null) {
+    return (
+      <Panel>
+        <div className="p-10 text-center">
+          <p className="text-sm font-semibold text-gray-600">NO DIAGNOSIS</p>
+          <p className="mt-1 text-xs text-gray-400">
+            This run did not produce persisted diagnosis evidence — it never reached the
+            Evaluator (status: {score.status}).
+          </p>
+        </div>
+      </Panel>
+    );
+  }
+
   const codes = score.failure_taxonomy;
 
   if (codes.length === 0) {
@@ -76,7 +95,7 @@ export function FailureSummary({ score, isLoading, error, onRetry }: FailureSumm
             <span
               key={code}
               title={info?.description ?? "Unrecognized failure code"}
-              className="inline-flex items-center gap-1.5 rounded-full bg-red-900/30 px-3 py-1.5 text-sm font-medium text-red-500"
+              className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1.5 text-sm font-medium text-rose-700"
             >
               <span className="font-mono text-xs opacity-80">{code}</span>
               {info?.label ?? "Unknown"}

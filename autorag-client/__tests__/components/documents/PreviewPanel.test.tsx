@@ -14,6 +14,7 @@
  * 9. Shows fallback for non-PDF files
  */
 
+import type { ReactNode } from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -31,14 +32,21 @@ vi.mock("@/services/api-client", () => ({
 
 // Mock react-pdf
 vi.mock("react-pdf", () => ({
-  Document: ({ file, onLoadSuccess, children }: any) => {
+  Document: ({
+    onLoadSuccess,
+    children,
+  }: {
+    file: unknown;
+    onLoadSuccess?: (info: { numPages: number }) => void;
+    children: ReactNode;
+  }) => {
     // Simulate successful PDF load
     if (onLoadSuccess) {
       setTimeout(() => onLoadSuccess({ numPages: 3 }), 0);
     }
     return <div data-testid="pdf-document">{children}</div>;
   },
-  Page: ({ pageNumber, scale }: any) => (
+  Page: ({ pageNumber, scale }: { pageNumber: number; scale: number }) => (
     <div data-testid={`pdf-page-${pageNumber}`} data-scale={scale}>
       Page {pageNumber}
     </div>
@@ -66,6 +74,10 @@ describe("PreviewPanel Component", () => {
     uploaded_at: "2026-07-05T10:00:00Z",
     status: "indexed",
     created_at: "2026-07-05T10:00:00Z",
+    page_count: null,
+    char_count: null,
+    pii_redaction_count: 0,
+    pii_counts_by_type: {},
     chunk_count: 45,
     indexed_chunks: 45,
     failed_chunks: 0,

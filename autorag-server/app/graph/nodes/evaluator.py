@@ -23,17 +23,21 @@ from __future__ import annotations
 
 import logging
 import time
+import uuid
 from datetime import UTC, datetime
 from typing import Any
 
 from jinja2 import Template
 
+from app.core.database import AsyncSessionLocal
 from app.core.exceptions import EvaluationFailedError
 from app.core.state import GraphState
 from app.services.adversarial_service import AdversarialService
 from app.services.evaluation_service import EvaluationService
+from app.services.ground_truth_service import resolve_relevant_ids
 from app.services.llm_service import LLMResponse, LLMService
 from app.services.ragas_service import RAGASService
+from app.services.vector_service import VectorService
 
 logger = logging.getLogger(__name__)
 
@@ -59,6 +63,22 @@ Instructions:
 - Do not invent facts if the context is empty or insufficient.\
 """
 )
+
+
+def _safe_uuid(value: str | None) -> uuid.UUID | None:
+    """Parse a GraphState string ID into a UUID, or None if absent/invalid.
+
+    Used to pass organization_id/run_id through to LLMService.call() so
+    agent_metrics actually gets rows (12-Jul-2026) -- these are optional on
+    the LLMService side, so a bad/missing value degrades to "no metrics row"
+    rather than failing the whole evaluation.
+    """
+    if not value:
+        return None
+    try:
+        return uuid.UUID(value)
+    except ValueError:
+        return None
 
 
 async def evaluator_node(state: GraphState) -> GraphState:
@@ -127,6 +147,8 @@ async def evaluator_node(state: GraphState) -> GraphState:
                 x_trace_id=x_trace_id,
                 agent_name="evaluator",
                 max_tokens=1024,
+                organization_id=_safe_uuid(state.get("organization_id")),
+                run_id=_safe_uuid(state.get("run_id")),
             )
         except Exception as exc:
             logger.error(
@@ -142,7 +164,7 @@ async def evaluator_node(state: GraphState) -> GraphState:
                 detail=f"LLM answer generation failed: {exc}",
             )
 
-        answer = answer_llm_response.text.strip()
+        answer = answer_llm_response.content.strip()
         total_cost_usd += answer_llm_response.cost_usd
         total_tokens += answer_llm_response.total_tokens
         llm_provider_used = answer_llm_response.provider
@@ -155,11 +177,16 @@ async def evaluator_node(state: GraphState) -> GraphState:
     # ─────────────────────────────────────────────────────────────────────────
     # Step 2: Build context strings from retrieved chunks
     # ─────────────────────────────────────────────────────────────────────────
+    # `chunk_text` is the real field name written by builder.py -- `content`/
+    # `text`/`page_content` are defensive fallbacks only (P0.5, 12-Jul-2026: this
+    # mismatch previously made context_texts silently empty on every real run,
+    # driving faithfulness/context_recall/context_precision to a hard 0.0
+    # regardless of actual retrieval quality -- see compressor.py's identical fix).
     retrieved_chunks: list[dict[str, Any]] = list(state.get("retrieved_chunks", []))
     context_texts: list[str] = [
-        str(c.get("content") or c.get("text") or c.get("page_content") or "")
+        str(c.get("chunk_text") or c.get("content") or c.get("text") or c.get("page_content") or "")
         for c in retrieved_chunks
-        if c.get("content") or c.get("text") or c.get("page_content")
+        if c.get("chunk_text") or c.get("content") or c.get("text") or c.get("page_content")
     ]
     query_for_eval = state.get("rewritten_query") or state.get("raw_query", "")
 
@@ -173,6 +200,8 @@ async def evaluator_node(state: GraphState) -> GraphState:
             answer=answer,
             context_chunks=context_texts,
             x_trace_id=x_trace_id,
+            organization_id=_safe_uuid(state.get("organization_id")),
+            run_id=_safe_uuid(state.get("run_id")),
         )
     except EvaluationFailedError as exc:
         logger.error(
@@ -194,14 +223,57 @@ async def evaluator_node(state: GraphState) -> GraphState:
     # Step 4: Compute 5 extended IR metrics (pure math — no LLM)
     # ─────────────────────────────────────────────────────────────────────────
     retrieval_latency_ms: int = state.get("latency_p95_ms") or 0
+
+    # Part A.1 (12-Jul-2026): real ground truth for the golden-path demo
+    # document only -- resolve_relevant_ids returns None for every other
+    # pipeline. P0.6-1 (13-Jul-2026): ragas_service now returns None (not a
+    # fabricated 0.5) for mrr/ndcg/recall_at_5/recall_at_10 when
+    # relevant_ids is None -- see all_ragas_metrics.evaluation_mode below.
+    relevant_ids: list[str] | None = None
+    try:
+        async with AsyncSessionLocal() as gt_db:
+            relevant_ids = await resolve_relevant_ids(
+                vector_service=VectorService(db=gt_db),
+                pipeline_id=state.get("pipeline_id") or "",
+                pipeline_version=state.get("pipeline_version") or "v1_0",
+                organization_id=state.get("organization_id") or "",
+                query=state.get("raw_query") or "",
+            )
+    except Exception as exc:
+        logger.warning(
+            "ground_truth_lookup_failed",
+            extra={"error": str(exc), "x_trace_id": x_trace_id},
+        )
+
     extended_scores = ragas_service.compute_extended_metrics(
         retrieved_chunks=retrieved_chunks,
-        relevant_ids=None,  # no labeled eval data in real-time runs
+        relevant_ids=relevant_ids,
         search_latency_ms=retrieval_latency_ms,
     )
 
-    # Merge all 9 metrics into a single dict
-    all_ragas_metrics: dict[str, float] = {**ragas_scores, **extended_scores}
+    # Merge all 9 metrics into a single dict. `recall_at_5_measured` records
+    # provenance: True only when real ground truth was resolved (Part A.1,
+    # golden-path demo document). P0.6-1 (13-Jul-2026): when False,
+    # recall_at_5/recall_at_10/mrr/ndcg are now None (NOT_COLLECTED), never a
+    # fabricated 0.5 — see ragas_service.compute_extended_metrics.
+    #
+    # `evaluation_mode` — FULL when the 4 ranking metrics above were genuinely
+    # measured against curated ground truth; DIAGNOSTIC otherwise (RAGAS,
+    # faithfulness, latency, cost, and adversarial results are still fully
+    # real and exposed in DIAGNOSTIC mode — only the ranking-ground-truth
+    # metrics are unavailable). This does NOT gate unified_score: the
+    # formula's "Recall" input (Step 6 below) is RAGAS context_recall, an
+    # LLM-judged metric computed from the query/context/answer on every run
+    # regardless of ground-truth availability — not recall_at_5. Unified
+    # Score is therefore a fully-measured value in both modes; DIAGNOSTIC
+    # only means "don't trust this run's recall_at_5 ranking metric," not
+    # "don't trust unified_score."
+    all_ragas_metrics: dict[str, Any] = {
+        **ragas_scores,
+        **extended_scores,
+        "recall_at_5_measured": relevant_ids is not None,
+        "evaluation_mode": "FULL" if relevant_ids is not None else "DIAGNOSTIC",
+    }
 
     # ─────────────────────────────────────────────────────────────────────────
     # Step 5: Run adversarial hallucination benchmark (10 questions)
@@ -211,6 +283,8 @@ async def evaluator_node(state: GraphState) -> GraphState:
         adversarial_result = await adversarial_service.run_benchmark(
             x_trace_id=x_trace_id,
             context=state.get("compressed_context") or "",
+            organization_id=_safe_uuid(state.get("organization_id")),
+            run_id=_safe_uuid(state.get("run_id")),
         )
     except EvaluationFailedError as exc:
         logger.error(
@@ -231,6 +305,11 @@ async def evaluator_node(state: GraphState) -> GraphState:
     # ─────────────────────────────────────────────────────────────────────────
     # Step 6: Compute Unified Score
     # Formula: 0.25×Recall + 0.35×Quality + 0.25×Faithfulness − 0.10×L − 0.05×C
+    # "Recall" here is RAGAS context_recall (LLM-judged, always real — see
+    # ragas_scores above), NOT recall_at_5 (the ground-truth-dependent IR
+    # ranking metric, which is None/NOT_COLLECTED in DIAGNOSTIC mode). Do not
+    # substitute recall_at_5 here — that would be exactly the placeholder-into-
+    # the-gate-score bug P0.6-1 was written to rule out.
     # ─────────────────────────────────────────────────────────────────────────
     recall = ragas_scores["context_recall"]
     quality = ragas_scores["answer_relevancy"]
@@ -243,6 +322,27 @@ async def evaluator_node(state: GraphState) -> GraphState:
         latency_p95_ms=retrieval_latency_ms,
         cost_usd=cost_usd,
     )
+
+    # P0.6-3 (13-Jul-2026): persisted evidence trail — score.py must be able
+    # to explain unified_score from stored data alone, without GraphState.
+    score_provenance = eval_service.build_score_provenance(
+        recall=recall,
+        quality=quality,
+        faithfulness=faithfulness,
+        latency_p95_ms=retrieval_latency_ms,
+        cost_usd=cost_usd,
+        unified_score=unified_score,
+        evaluation_mode=all_ragas_metrics["evaluation_mode"],
+    )
+    # Threaded through ragas_metrics (a real GraphState field) rather than new
+    # top-level GraphState keys -- same "extend the existing JSONB, don't grow
+    # the frozen contract" pattern as recall_at_5_measured/evaluation_mode
+    # above and agent_execution_metadata (migration 0010). evaluate.py reads
+    # these back out to populate evaluation_runs.recall/quality (real
+    # columns, previously never written) and agent_execution_metadata.
+    all_ragas_metrics["recall"] = recall
+    all_ragas_metrics["quality"] = quality
+    all_ragas_metrics["score_provenance"] = score_provenance
 
     # ─────────────────────────────────────────────────────────────────────────
     # Step 7: Determine deployment gate — hard blocks + HITL routing
@@ -284,6 +384,7 @@ async def evaluator_node(state: GraphState) -> GraphState:
             "guardrail_block_reason": "hallucination",
             "approval_required": False,
             "execution_trace": [*existing_trace, trace_entry],
+            "adversarial_failures": adversarial_result.get("failures", []),
         }
 
     logger.info(
@@ -307,10 +408,14 @@ async def evaluator_node(state: GraphState) -> GraphState:
         ndcg=extended_scores["ndcg"],
         recall_at_5=extended_scores["recall_at_5"],
         recall_at_10=extended_scores["recall_at_10"],
-        search_latency_ms=extended_scores["search_latency_ms"],
+        # search_latency_ms is always real (never None -- only the 4
+        # ground-truth-dependent ranking metrics can be NOT_COLLECTED); the
+        # `or 0.0` is a type narrowing no-op, not a fallback that can fire.
+        search_latency_ms=extended_scores["search_latency_ms"] or 0.0,
         cost_per_query_usd=cost_usd,
         latency_p95_ms=float(retrieval_latency_ms),
         total_tokens=total_tokens,
+        evaluation_mode=all_ragas_metrics["evaluation_mode"],
         llm_provider=llm_provider_used,
         run_name=f"eval-{state.get('run_id', 'unknown')[:8]}",
     )
@@ -356,6 +461,7 @@ async def evaluator_node(state: GraphState) -> GraphState:
         "guardrail_block_reason": None,
         "llm_provider_used": llm_provider_used,  # type: ignore[typeddict-item]
         "execution_trace": [*existing_trace, trace_entry],
+        "adversarial_failures": adversarial_result.get("failures", []),
     }
 
 

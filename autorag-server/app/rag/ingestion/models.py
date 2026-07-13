@@ -34,7 +34,13 @@ class ParsedPage(TypedDict):
         filename (str): Original uploaded filename with extension.
         file_type (str): Document format — one of "pdf", "docx", "txt", or "image".
         char_count (int): Character count of the text content after masking.
-        masking_metadata (dict): Audit metadata proving PII compliance for this page, e.g., {'emails': 'masked', 'phones': 'found'}.
+        masking_metadata (dict): Audit metadata proving PII compliance for this page.
+            P0.7-1 (13-Jul-2026) canonical shape: {"pii_masked": bool,
+            "redaction_counts": dict[str, int], "detector_version": str}
+            -- redaction_counts is canonical-PII-type -> count (e.g.
+            {"EMAIL": 2, "PHONE": 1}), never a sample of the original value.
+            ingestion.py aggregates these across all pages/files in a run to
+            emit one `pii_redacted` audit_log event (P0.7-2).
 
     Example:
         {
@@ -44,7 +50,7 @@ class ParsedPage(TypedDict):
             "filename": "example_document.pdf",
             "file_type": "pdf",
             "char_count": 542,
-            "masking_metadata": {"emails": "masked"}
+            "masking_metadata": {"pii_masked": True, "redaction_counts": {"EMAIL": 2}, "detector_version": "pii-v1"}
         }
 
     Team Ownership:
@@ -59,25 +65,3 @@ class ParsedPage(TypedDict):
     file_type: str
     char_count: int
     masking_metadata: dict | None
-    """
-    Example:
-        {
-            "text": "This is the extracted text from page 1 of the document.",
-            "page_number": 1,
-            "source_uri": "https://storage.supabase.co/docs/pipeline_123/page_1.pdf",
-            "filename": "example_document.pdf",
-            "file_type": "pdf",
-            "char_count": 542
-        }
-
-    Team Ownership:
-        Team 7 (D-5): Implements the parser logic to extract these fields
-        Team 5 (D-5): Populates 'source_uri' during storage upload
-    """
-
-    text: str
-    page_number: int
-    source_uri: str
-    filename: str
-    file_type: str
-    char_count: int

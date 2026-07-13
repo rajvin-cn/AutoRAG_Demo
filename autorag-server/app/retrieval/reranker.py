@@ -9,10 +9,14 @@ from __future__ import annotations
 import asyncio
 import logging
 from functools import lru_cache
+from typing import TYPE_CHECKING
 
 import cohere
 
 from app.core.config import get_settings
+
+if TYPE_CHECKING:
+    from sentence_transformers import CrossEncoder
 
 logger = logging.getLogger(__name__)
 
@@ -22,14 +26,14 @@ logger = logging.getLogger(__name__)
 
 
 @lru_cache(maxsize=1)
-def _get_bge_reranker() -> "CrossEncoder":  # type: ignore[return]  # noqa: F821
+def _get_bge_reranker() -> CrossEncoder:
     """Load BGE-Reranker model once per process. Cached indefinitely."""
-    from sentence_transformers import CrossEncoder  # type: ignore[import-untyped]
+    from sentence_transformers import CrossEncoder
 
     settings = get_settings()
     model = CrossEncoder(settings.bge_reranker_model)
     logger.info("bge_reranker_loaded", extra={"model": settings.bge_reranker_model})
-    return model  # type: ignore[no-any-return]
+    return model
 
 
 async def _bge_rerank(query: str, chunks: list[dict], top_n: int) -> list[dict]:

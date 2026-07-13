@@ -88,7 +88,7 @@ async def list_audit_log(
                     "event_type": entry.event_type,
                     "run_id": str(entry.run_id) if entry.run_id else None,
                     "organization_id": str(entry.organization_id) if entry.organization_id else None,
-                    "trace_id": entry.trace_id,
+                    "x_trace_id": entry.x_trace_id,
                     "payload": entry.payload,
                     "created_at": entry.created_at.isoformat(),
                 }

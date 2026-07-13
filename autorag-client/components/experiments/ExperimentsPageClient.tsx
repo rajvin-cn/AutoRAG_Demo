@@ -3,24 +3,25 @@
 /**
  * Experiments Page -- client shell (F-16, Ch 30).
  *
- * Data source: usePipelines() (PipelineWithRun[]) + TanStack Query getScore
- * fan-out -- identical pattern to ObserverDashboardClient (F-21).
- * No /api/v1/experiments/* backend exists; each pipeline evaluation run IS
- * an experiment record. Chapter 30 -- Frontend Engineering Handbook v2.0.
+ * Data source: apiClient.listExperiments() (real GET /experiments, Part E
+ * rewiring 12-Jul-2026 -- also fixed two real bugs in that route: it returned
+ * the internal run.id PK instead of the external run_id correlation ID, and
+ * read a nonexistent `quality_score` column). usePipelines() supplies only
+ * display metadata (name, version) per pipeline_id -- no more getScore fan-out.
  */
 
-import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
 import { FlaskConical, RefreshCw } from "lucide-react";
 
 import { apiClient } from "@/services/api-client";
 import { usePipelines } from "@/hooks/use-pipelines";
 import {
-  toExperimentRecord,
+  fromExperimentApiRecord,
   computeExperimentSummary,
   buildMetricsChartData,
 } from "@/lib/experiments";
 import type { ExperimentRecord } from "@/lib/experiments";
+import type { ExperimentApiRecord } from "@/types";
 
 import { ExperimentSummaryCards } from "./ExperimentSummaryCards";
 import { ExperimentsTable } from "./ExperimentsTable";
@@ -34,42 +35,44 @@ export function ExperimentsPageClient() {
   const { pipelines, isLoading: pipelinesLoading, error, refetch } = usePipelines();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
-  // Only fan out getScore for pipelines that have a completed run.
-  const monitored = useMemo(() => pipelines.slice(0, MAX_EXPERIMENTS), [pipelines]);
-  const runIds = useMemo(
-    () =>
-      monitored
-        .map((p) => p.latest_run?.id)
-        .filter((id): id is string => Boolean(id)),
-    [monitored],
-  );
+  const [apiRecords, setApiRecords] = useState<ExperimentApiRecord[]>([]);
+  const [experimentsLoading, setExperimentsLoading] = useState(true);
+  const [experimentsError, setExperimentsError] = useState<Error | null>(null);
+  const [refreshToken, setRefreshToken] = useState(0);
 
-  const { data: scores = [], isLoading: scoresLoading } = useQuery({
-    queryKey: ["experiment-scores", runIds],
-    queryFn: () =>
-      Promise.all(
-        runIds.map((id) =>
-          apiClient.getScore(id).catch(() => null),
-        ),
-      ),
-    enabled: runIds.length > 0,
-  });
+  useEffect(() => {
+    let mounted = true;
+    setExperimentsLoading(true);
+    apiClient
+      .listExperiments({ limit: MAX_EXPERIMENTS })
+      .then((res) => {
+        if (!mounted) return;
+        setApiRecords(res.experiments);
+        setExperimentsError(null);
+      })
+      .catch((err: unknown) => {
+        if (!mounted) return;
+        setExperimentsError(err instanceof Error ? err : new Error("Failed to load experiments"));
+      })
+      .finally(() => {
+        if (mounted) setExperimentsLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [refreshToken]);
+
+  const refetchAll = () => {
+    refetch();
+    setRefreshToken((n) => n + 1);
+  };
 
   const records = useMemo<ExperimentRecord[]>(() => {
-    const byRun = new Map(
-      scores
-        .filter(Boolean)
-        .map((s) => [s!.run_id, s!]),
-    );
-    return monitored.map((pipeline) => {
-      const score = pipeline.latest_run
-        ? (byRun.get(pipeline.latest_run.id) ?? null)
-        : null;
-      return toExperimentRecord(pipeline, score);
-    });
-  }, [monitored, scores]);
+    const byPipelineId = new Map(pipelines.map((p) => [p.id, p]));
+    return apiRecords.map((r) => fromExperimentApiRecord(r, byPipelineId.get(r.pipeline_id)));
+  }, [apiRecords, pipelines]);
 
-  const loading = pipelinesLoading || scoresLoading;
+  const loading = pipelinesLoading || experimentsLoading;
   const summary = useMemo(() => computeExperimentSummary(records), [records]);
   const chartData = useMemo(() => buildMetricsChartData(records), [records]);
 
@@ -111,7 +114,7 @@ export function ExperimentsPageClient() {
           </div>
         </div>
         <button
-          onClick={refetch}
+          onClick={refetchAll}
           disabled={loading}
           className="flex items-center gap-1.5 rounded border border-neutral-700 px-3 py-1.5 text-xs text-neutral-300 hover:border-neutral-500 disabled:opacity-40 transition-colors"
         >
@@ -121,9 +124,9 @@ export function ExperimentsPageClient() {
       </div>
 
       {/* Error banner */}
-      {error && (
+      {(error || experimentsError) && (
         <div className="rounded-lg border border-red-800 bg-red-950/30 px-4 py-3 text-sm text-red-400">
-          {error.message}
+          {error?.message ?? experimentsError?.message}
         </div>
       )}
 

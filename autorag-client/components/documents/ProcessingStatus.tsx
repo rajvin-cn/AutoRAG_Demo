@@ -20,7 +20,7 @@ import { CheckCircle2, Clock, AlertCircle, Loader2, XCircle } from "lucide-react
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import type { ProcessingStatusResponse, ProcessingStageDetail, DocumentStatus } from "@/types";
+import type { ProcessingStageDetail, DocumentStatus } from "@/types";
 
 interface ProcessingStatusProps {
   documentId: string;
@@ -177,7 +177,7 @@ export default function ProcessingStatus({
 
         {/* Stage List */}
         <div className="space-y-4">
-          {status.stages.map((stage, index) => (
+          {status.stages.map((stage) => (
             <div
               key={stage.stage}
               className="flex items-start gap-3 pb-4 border-b last:border-0"

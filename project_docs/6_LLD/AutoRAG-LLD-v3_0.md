@@ -1,6 +1,6 @@
 # AutoRAG Low-Level Design (LLD) — v3.0
 
-**Version**: 3.1 | **Platform**: v3.0 | **Date**: 10-Jul-2026
+**Version**: 3.2 | **Platform**: v3.0 | **Date**: 12-Jul-2026 (line-by-line audit against live codebase — Sections 3, 5, 17 flagged as planning-stage/drifted, see inline notes)
 
 ---
 
@@ -58,9 +58,9 @@ Maps every architectural component to the LLD section where its implementation i
 
 | Component | LLD Section |
 | --- | --- |
-| Supabase PostgreSQL (9 tables) | §3 |
+| Supabase PostgreSQL (10 tables) | §3 |
 | Supabase Vector (pgvector) | §4 |
-| 14 REST API endpoints | §5 |
+| 25 REST API endpoints | §5 |
 | LangGraph GraphState + PostgresSaver | §6 |
 | All 9 Agent classes | §7 |
 | PipelineService, EvaluationService, SupabaseService, LLMService | §8 |
@@ -77,6 +77,17 @@ Maps every architectural component to the LLD section where its implementation i
 ---
 
 ## 3. Database Schema
+
+> **IMPORTANT — Corrected 12-Jul-2026**: The SQL below is the original planning-stage schema and
+> does **not** match the implemented database. Real table names, columns, and constraints diverged
+> during development (e.g. the real `pipelines` table has `embedding_model` + `chunk_strategy` +
+> `current_version`, not `chunking_strategy`/`retrieval_method`/`llm_provider`/`approval_mode`; there
+> is no `pipeline_runs`, `evaluations`, `query_logs`, `agent_retries`, or `doc_relationships` table).
+> The **real, frozen schema** is `.claude/docs/DB_SCHEMA.md`, implemented via the 10 SQLAlchemy
+> models in `autorag-server/app/models/`: `pipelines`, `pipeline_versions`, `evaluation_runs`,
+> `experiment_runs`, `retrieval_chunks`, `documents`, `deployments`, `audit_log`, `organizations`,
+> `users`. Treat this section as historical design intent, not implementation truth — do not code
+> against it. A full LLD rewrite against the real schema is recommended as a follow-up task.
 
 ### 3.1 Standards
 
@@ -302,6 +313,13 @@ CREATE INDEX idx_chunk_pipeline ON autorag_pipeline_id_version(pipeline_id);
 ---
 
 ## 5. API Contract Definitions
+
+> **Note (12-Jul-2026)**: These are planning-stage contracts. The real, live Pydantic schemas are in
+> `autorag-server/app/schemas/` (`common.py`, `pipeline.py`, `evaluation.py`, `document.py`) and the
+> authoritative endpoint-by-endpoint contract is `.claude/docs/API_SPEC.md` v1.1 — read that first
+> for anything implementation-facing. The response wrapper shape below is accurate; field names on
+> individual request/response models below have drifted (e.g. real pipeline creation only requires
+> `name` + `config_yaml`, not `chunking_strategy`/`approval_mode` at creation time).
 
 ### 5.1 Core API Response Wrapper
 
@@ -828,7 +846,7 @@ provider_switch_total = Counter(
 )
 ```
 
-Grafana dashboards (8 total) scrape these Prometheus metrics. CloudWatch Logs remain the native ECS log sink.
+Grafana dashboards (2 total: overview + 8-panel AIOps) scrape these Prometheus metrics. CloudWatch Logs remain the native ECS log sink.
 
 **Distributed Tracing** — X-Trace-ID propagation:
 
@@ -858,6 +876,13 @@ All requests carry X-Trace-ID header. This ID flows through:
 ---
 
 ## 17. Folder and Module Structure
+
+> **Note (12-Jul-2026)**: This is the planning-stage folder layout and has drifted from the real
+> tree (e.g. real routes are `pipelines.py`/`documents.py`/`experiments.py`/`score.py`/`approve.py`,
+> not `pipeline.py`; there's no `ecs_service.py` or `observer_service.py`; services include
+> `document_service.py`, `pii_service.py`, `mlflow_service.py`, `rerank_service.py`, and more not
+> listed here). For the accurate, verified-against-disk tree, use
+> `project_docs/PROJECT_TREE.md` Sections 2 and 3 instead.
 
 ```
 autorag-server/
@@ -933,7 +958,7 @@ autorag-server/
 
 ### autorag-client/ — Frontend Module Structure
 
-Next.js 15 App Router structure for Sprint 4 (Phase E) + Sprint 6 (Phase F) tasks. All 19 screens complete. Team 9 owns this entire package.
+Next.js 15 App Router structure for Sprint 4 (Phase E) + Sprint 6 (Phase F) tasks. All 19 task-tracked screens listed below are complete except E-6 (see note). `autorag-client/app/` ships 36 total `page.tsx` routes — 17 more were built without a formal task ID (`/chat`, `/chunks`, `/cost`, `/datasets`, `/embeddings`, `/infrastructure`, `/prompts`, `/security`, `/workflow`, `/agents` + `/agents/[agent]`, etc. — see `project_docs/PROJECT_TREE.md` Section 3). Team 9 owns this entire package.
 
 ```
 autorag-client/
@@ -945,8 +970,9 @@ autorag-client/
 │   │   ├── signup/page.tsx                  E-9 ✅
 │   │   └── forgot-password/page.tsx         E-9 ✅
 │   ├── dashboard/
-│   │   ├── page.tsx                         E-4 ✅ (KPI cards + pipeline list + HITL queue)
-│   │   └── [id]/page.tsx                    E-6 ✅ (real-time 9-agent node map)
+│   │   └── page.tsx                         E-4 ✅ (KPI cards + pipeline list + HITL queue)
+│   │                                        E-6 ❌ NOT BUILT -- [id]/page.tsx (real-time 9-agent
+│   │                                        node map) does not exist; corrected 12-Jul-2026
 │   ├── configurator/page.tsx                E-5 ✅ (6-step wizard)
 │   ├── retrieve/page.tsx                    E-10 ✅ (query → rewrite → chunks → scores)
 │   ├── evaluation/page.tsx                  E-11 ✅ (Unified Score gauge + RAGAS + hallucination)
@@ -996,7 +1022,7 @@ autorag-client/
     └── index.ts                            Shared TypeScript types (no `any` types allowed)
 ```
 
-> **Full UI/UX spec**: `project-guides/Frontend-Engineering-Handbook-v2.0.md` (local disk — gitignored; 36 chapters — Ch 10-14 design system, Ch 19-34 screen specs per route)
+> **Full UI/UX spec**: `.claude/docs/frontend_design.md` (single design system SOT — colors, typography, spacing, components, agent colors)
 
 ---
 
@@ -1040,6 +1066,6 @@ autorag-client/
 
 **X-Trace-ID**: A unique identifier that travels with a request from API → LangGraph → logs → metrics. Enables end-to-end request tracing for debugging and observability.
 
-AutoRAG  |  LLD v3.0  |  Euron AI Product Engineering 2.0  |  03-Jul-2026
+AutoRAG  |  LLD v3.2  |  Euron AI Product Engineering 2.0  |  12-Jul-2026
 
 CONFIDENTIAL — For Engineering & Product Review

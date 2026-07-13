@@ -107,6 +107,58 @@ export default function MetadataDrawer({
               </dl>
             </div>
 
+            {/* Document Evidence — real per-document ingestion facts
+                (migration 0012, P0.7 follow-up, 13-Jul-2026), persisted at
+                ingestion time, not reconstructed. null page_count means
+                "not yet ingested," never a fabricated 0. */}
+            <div>
+              <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
+                <Layers className="h-4 w-4" />
+                Document Evidence
+              </h3>
+              <dl className="space-y-2 text-sm">
+                <div>
+                  <dt className="text-muted-foreground">Pages</dt>
+                  <dd>{document?.page_count ?? "Not yet measured"}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Characters</dt>
+                  <dd>{document?.char_count?.toLocaleString() ?? "Not yet measured"}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">PII Protection</dt>
+                  <dd>
+                    {document?.page_count == null ? (
+                      <span className="text-muted-foreground">Not yet measured</span>
+                    ) : document.pii_redaction_count === 0 ? (
+                      <Badge variant="outline">No PII found</Badge>
+                    ) : (
+                      <div className="space-y-1">
+                        <Badge variant="outline" className="border-violet-200 bg-violet-50 text-violet-700">
+                          Redacted · {document.pii_redaction_count} total
+                        </Badge>
+                        <ul className="text-xs text-muted-foreground">
+                          {Object.entries(document.pii_counts_by_type)
+                            .filter(([, count]) => count > 0)
+                            .map(([type, count]) => (
+                              <li key={type}>
+                                {type}: {count}
+                              </li>
+                            ))}
+                        </ul>
+                      </div>
+                    )}
+                  </dd>
+                </div>
+                {document?.page_count != null && (
+                  <div>
+                    <dt className="text-muted-foreground">Detector</dt>
+                    <dd className="text-xs text-muted-foreground">pii-v1 · Rule 70</dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+
             {/* OCR Information — shown only when backend populates metadata */}
             {document?.metadata && typeof document.metadata.ocr_pages_count === "number" && (
               <div>

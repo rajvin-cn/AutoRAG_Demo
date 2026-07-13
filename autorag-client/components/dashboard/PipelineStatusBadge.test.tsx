@@ -4,20 +4,23 @@ import { render, screen } from "@testing-library/react";
 import { PipelineStatusBadge } from "@/components/dashboard/PipelineStatusBadge";
 
 describe("PipelineStatusBadge", () => {
-  it("renders the active status with green classes", () => {
-    render(<PipelineStatusBadge status="active" />);
-    const badge = screen.getByText("Active");
-    expect(badge).toHaveAttribute("data-status", "active");
-    expect(badge).toHaveClass("text-green-400");
+  it("renders the ready status with green classes", () => {
+    render(<PipelineStatusBadge status="ready" />);
+    const badge = screen.getByText("Ready");
+    expect(badge).toHaveAttribute("data-status", "ready");
+    // 13-Jul-2026 contrast correction: these were dark-theme classes
+    // (text-green-400 on bg-green-900/30) that read as washed-out/disabled
+    // on the light Mission Control shell -- now real light-theme badge tokens.
+    expect(badge.className).toContain("#027A48");
   });
 
-  it("renders deprecated with warning styling", () => {
-    render(<PipelineStatusBadge status="deprecated" />);
-    expect(screen.getByText("Deprecated")).toHaveClass("text-yellow-400");
+  it("renders failed with warning styling", () => {
+    render(<PipelineStatusBadge status="failed" />);
+    expect(screen.getByText("Failed").className).toContain("#B42318");
   });
 
-  it("renders archived with muted styling", () => {
-    render(<PipelineStatusBadge status="archived" />);
-    expect(screen.getByText("Archived")).toHaveAttribute("data-status", "archived");
+  it("renders decommissioned with muted styling", () => {
+    render(<PipelineStatusBadge status="decommissioned" />);
+    expect(screen.getByText("Decommissioned")).toHaveAttribute("data-status", "decommissioned");
   });
 });

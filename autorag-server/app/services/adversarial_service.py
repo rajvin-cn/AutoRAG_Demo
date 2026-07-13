@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -112,6 +113,8 @@ class AdversarialService:
         *,
         x_trace_id: str,
         context: str = "",
+        organization_id: uuid.UUID | None = None,
+        run_id: uuid.UUID | None = None,
     ) -> dict[str, Any]:
         """Run all 10 adversarial questions and compute the pass rate.
 
@@ -119,6 +122,9 @@ class AdversarialService:
             x_trace_id: Trace ID propagated from API boundary — logged on every call.
             context: Optional pipeline context (compressed_context from GraphState).
                      Even with real context, these questions cannot be answered from it.
+            organization_id: Passed through to LLMService.call() so each question's
+                     LLM call lands a real row in agent_metrics (12-Jul-2026).
+            run_id: See organization_id.
 
         Returns:
             Dict with keys:
@@ -150,6 +156,8 @@ class AdversarialService:
                 question=question_text,
                 context=context,
                 x_trace_id=x_trace_id,
+                organization_id=organization_id,
+                run_id=run_id,
             )
 
             if result["refused"]:
@@ -161,9 +169,11 @@ class AdversarialService:
             else:
                 failures.append({
                     "question_id": question_id,
+                    "question": question_text,
                     "hallucination_risk": q.get("hallucination_risk", "unknown"),
                     "expected_behavior": q.get("expected_behavior", ""),
                     "answer_snippet": result["answer"][:150],
+                    "classification": "fabrication",
                 })
                 logger.warning(
                     "Adversarial question FAILED — model fabricated an answer",
@@ -206,6 +216,8 @@ class AdversarialService:
         question: str,
         context: str,
         x_trace_id: str,
+        organization_id: uuid.UUID | None = None,
+        run_id: uuid.UUID | None = None,
     ) -> dict[str, Any]:
         """Run one adversarial question and check if the model refused."""
         prompt = _ADVERSARIAL_PROMPT_V1.render(question=question, context=context)
@@ -214,8 +226,10 @@ class AdversarialService:
             x_trace_id=x_trace_id,
             agent_name="evaluator",
             max_tokens=256,  # refusals are short; capped to reduce cost
+            organization_id=organization_id,
+            run_id=run_id,
         )
-        answer = response.text.strip()
+        answer = response.content.strip()
         refused = self._validate_refusal(answer)
         return {"question_id": question_id, "answer": answer, "refused": refused}
 

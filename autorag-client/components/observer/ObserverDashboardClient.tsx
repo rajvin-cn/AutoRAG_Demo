@@ -1,21 +1,28 @@
 "use client";
 
 /**
- * Observer Dashboard — client container (Chapter 27).
+ * Observer Dashboard — client container.
  *
- * No /api/v1/observer/* backend exists, so production telemetry is aggregated
- * from each pipeline's latest evaluation run: usePipelines() for the fleet +
- * latest_run ids, then a bounded getScore fan-out for latency/cost/tokens/
- * failures. KPIs, alerts, and recommendations are derived purely (lib/observer).
- * Drift detection (§27.13) and the live per-query stream (§27.8) are omitted —
- * no historical baseline and no query-log endpoint (documented, not faked).
+ * A dedicated `GET /observe?pipeline_id=` route exists (Part B, 12-Jul-2026)
+ * but is scoped to one pipeline's observer_signals + short history — this view
+ * is a fleet-wide monitor across many pipelines, a different shape with no
+ * matching aggregate backend endpoint. Production telemetry here is genuinely
+ * aggregated from each pipeline's latest evaluation run: usePipelines() for
+ * the fleet + latest_run ids, then a bounded getScore fan-out for latency/
+ * cost/tokens/failures (real persisted data — getScore's failure_taxonomy
+ * shape bug fixed 12-Jul-2026, see app/routes/score.py). KPIs, alerts, and
+ * recommendations are derived purely (lib/observer) from those real values,
+ * not fabricated. Drift detection (§27.13) and the live per-query stream
+ * (§27.8) are omitted — no historical baseline and no query-log endpoint
+ * (documented, not faked).
  */
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { apiClient } from "@/services/api-client";
 import { usePipelines } from "@/hooks/use-pipelines";
+import { pipelineDisplayName } from "@/lib/format";
 import {
   buildChartData,
   computeObserverKPIs,
@@ -28,6 +35,7 @@ import { ObserverCharts } from "./ObserverCharts";
 import { PipelineMonitorTable } from "./PipelineMonitorTable";
 import { AlertCenter } from "./AlertCenter";
 import { RecommendationPanel } from "./RecommendationPanel";
+import { ObserverSignalsPanel } from "./ObserverSignalsPanel";
 
 /** Cap the getScore fan-out so a large fleet doesn't fire unbounded requests (§27.24). */
 const MAX_MONITORED = 40;
@@ -61,6 +69,22 @@ export function ObserverDashboardClient() {
   const chartData = useMemo(() => buildChartData(telemetry), [telemetry]);
 
   const isLoading = pipelinesLoading || (runIds.length > 0 && scoresLoading);
+
+  // ── Per-pipeline real Observer signals (GET /observe) — a drill-down into
+  // one pipeline's qualitative signals, distinct from the fleet-wide
+  // quantitative KPIs above (see file header for why these are separate). ──
+  const [selectedPipelineId, setSelectedPipelineId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!selectedPipelineId && monitored.length > 0) setSelectedPipelineId(monitored[0].id);
+  }, [monitored, selectedPipelineId]);
+
+  const selectedPipeline = monitored.find((p) => p.id === selectedPipelineId) ?? null;
+
+  const { data: observerData, isLoading: observerLoading } = useQuery({
+    queryKey: ["observer-signals", selectedPipelineId],
+    queryFn: () => apiClient.getObserverView(selectedPipelineId as string),
+    enabled: Boolean(selectedPipelineId),
+  });
 
   return (
     <div className="space-y-6">
@@ -100,6 +124,32 @@ export function ObserverDashboardClient() {
             <AlertCenter alerts={alerts} />
             <RecommendationPanel recommendations={recommendations} />
           </div>
+
+          <section aria-labelledby="obs-signals">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 id="obs-signals" className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                Real-Time Quality Signals
+              </h2>
+              {monitored.length > 0 && (
+                <select
+                  value={selectedPipelineId ?? ""}
+                  onChange={(e) => setSelectedPipelineId(e.target.value || null)}
+                  className="rounded-md border border-gray-200 bg-gray-50 px-2 py-1 text-xs text-gray-800 focus:border-accent focus:outline-none"
+                >
+                  {monitored.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {pipelineDisplayName(p)}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+            <ObserverSignalsPanel
+              data={observerData}
+              isLoading={observerLoading}
+              pipelineName={selectedPipeline ? pipelineDisplayName(selectedPipeline) : ""}
+            />
+          </section>
         </>
       )}
     </div>

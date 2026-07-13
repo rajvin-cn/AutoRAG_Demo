@@ -4,21 +4,16 @@ import { pipelineDisplayName, relativeTime } from "@/lib/format";
 
 const base = {
   id: "0192abcd-ef01-7000-8000-000000000000",
-  version: "1.2",
-  project_id: "proj-1",
+  current_version: 2,
 };
 
 describe("pipelineDisplayName", () => {
   it("prefers an explicit pipeline name", () => {
-    expect(pipelineDisplayName({ ...base, name: "Support RAG" })).toBe("Support RAG · v1.2");
+    expect(pipelineDisplayName({ ...base, name: "Support RAG" })).toBe("Support RAG · v2");
   });
 
-  it("falls back to the project name when given", () => {
-    expect(pipelineDisplayName(base, "Billing Project")).toBe("Billing Project · v1.2");
-  });
-
-  it("falls back to a short id when nothing else is available", () => {
-    expect(pipelineDisplayName(base)).toBe("Pipeline 0192abcd · v1.2");
+  it("falls back to a short id when name is empty", () => {
+    expect(pipelineDisplayName({ ...base, name: "" })).toBe("Pipeline 0192abcd · v2");
   });
 });
 

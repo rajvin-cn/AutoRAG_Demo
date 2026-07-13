@@ -8,12 +8,6 @@ interface Props {
   b: ExperimentRecord;
 }
 
-const WINNER_CLASSES = {
-  a: "font-semibold text-green-400",
-  b: "text-gray-500",
-  tie: "text-gray-600",
-};
-
 function Cell({ value, side, winner }: { value: string; side: "a" | "b"; winner: "a" | "b" | "tie" }) {
   const isWinner = winner === side;
   return (

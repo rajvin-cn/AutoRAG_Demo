@@ -3,12 +3,13 @@
 /**
  * Pipeline Version History — client container (Chapter 34).
  *
- * No /pipelines/{id}/versions|history endpoint exists, so versions are the
- * sibling pipelines of the same project (usePipelines({ projectId }), enriched
- * with each version's latest-run score). Deployment History (§34.12) is the real
- * E-12 endpoint, rendered via the reused DeploymentHistory component. Restore
- * (§34.13), Change Log reasons (§34.10), and AI Improvement History (§34.14) are
- * omitted — no backing endpoints (documented, not faked).
+ * No GET /pipelines/{id}/versions endpoint exists yet (POST creates a version
+ * row, nothing lists them — see testing/results/full_api_contract_audit_11jul2026.md).
+ * Until that backend vertical slice is built, "versions" shows the single
+ * pipeline itself (current_version) rather than fabricated sibling data.
+ * Deployment History (§34.12) is the real E-12 endpoint, rendered via the reused
+ * DeploymentHistory component. Restore (§34.13), Change Log reasons (§34.10),
+ * and AI Improvement History (§34.14) are omitted — no backing endpoints.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -16,9 +17,9 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
 import { apiClient } from "@/services/api-client";
-import { usePipelines } from "@/hooks/use-pipelines";
 import { sortVersionsDesc } from "@/lib/pipeline-history";
 import { DeploymentHistory } from "@/components/deployment/DeploymentHistory";
+import type { PipelineWithRun } from "@/types";
 import { VersionTimeline } from "./VersionTimeline";
 import { VersionTable } from "./VersionTable";
 import { VersionComparison } from "./VersionComparison";
@@ -28,15 +29,16 @@ interface PipelineHistoryPageClientProps {
 }
 
 export function PipelineHistoryPageClient({ pipelineId }: PipelineHistoryPageClientProps) {
-  // Resolve the pipeline's project to scope the version list.
   const { data: detail, isLoading: detailLoading, error: detailError } = useQuery({
     queryKey: ["pipeline-detail", pipelineId],
     queryFn: () => apiClient.getPipeline(pipelineId),
   });
-  const projectId = detail?.pipeline.project_id;
 
-  const { pipelines, isLoading: versionsLoading } = usePipelines({ projectId });
-  const versions = useMemo(() => sortVersionsDesc(pipelines), [pipelines]);
+  const versions = useMemo((): PipelineWithRun[] => {
+    if (!detail) return [];
+    return sortVersionsDesc([{ ...detail.pipeline, latest_run: detail.latest_run }]);
+  }, [detail]);
+  const versionsLoading = detailLoading;
 
   // Deployment history (real E-12 endpoint).
   const {
@@ -81,10 +83,10 @@ export function PipelineHistoryPageClient({ pipelineId }: PipelineHistoryPageCli
       <header>
         <h1 className="text-2xl font-bold text-gray-900">
           Pipeline Version History
-          {detail && <span className="ml-2 font-mono text-base text-gray-500">v{detail.pipeline.version}</span>}
+          {detail && <span className="ml-2 font-mono text-base text-gray-500">v{detail.pipeline.current_version}</span>}
         </h1>
         <p className="mt-1 text-sm text-gray-500">
-          Every version of this pipeline&apos;s project, its configuration diffs, and deployment history.
+          This pipeline&apos;s configuration and deployment history.
           {detail && ` ${detail.version_count} version${detail.version_count === 1 ? "" : "s"} total.`}
         </p>
         <Link href="/audit" className="mt-2 inline-block text-xs text-accent hover:text-accent-light">

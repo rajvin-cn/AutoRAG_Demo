@@ -23,9 +23,9 @@ import json
 import logging
 import time
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
-from supabase import create_client
+from supabase import Client, create_client
 
 from app.core.config import settings
 from app.core.database import AsyncSessionLocal
@@ -47,7 +47,7 @@ _embedding_svc = EmbeddingService()
 _rerank_svc = RerankService()
 
 
-def _get_supabase_client():  # type: ignore[return]
+def _get_supabase_client() -> Client:
     return create_client(settings.supabase_url, settings.supabase_service_role_key)
 
 
@@ -130,14 +130,14 @@ async def builder_node(state: GraphState) -> GraphState:
     )
 
     # 4a. Build query embedding for retrieval
-    query_text: str = state.get("rewritten_query") or state.get("original_query") or ""
+    query_text: str = state.get("rewritten_query") or state.get("raw_query") or ""
     query_embedding: list[float] = await _embedding_svc.embed_query(
         query_text, x_trace_id=x_trace_id
     )
 
     # 4b. 4-stage retrieval: Dense + BM25 -> RRF fusion (SearchService)
     retrieve_start = time.monotonic()
-    retrieval_strategy = "hybrid"
+    retrieval_strategy: Literal["dense", "hybrid", "rerank", "hyde"] = "hybrid"
 
     async with AsyncSessionLocal() as db:
         search_svc = SearchService(db=db)
@@ -175,7 +175,7 @@ async def builder_node(state: GraphState) -> GraphState:
             vc=vc,
             base_reranked=reranked,
         )
-        retrieval_strategy = "hybrid+hyde"
+        retrieval_strategy = "hyde"
 
     retrieval_latency_ms = int((time.monotonic() - retrieve_start) * 1000)
 
@@ -239,7 +239,8 @@ async def _run_hyde(
         f"Question: {query_text}\n"
         "Passage:"
     )
-    hyp_doc: str = await llm.generate(hyde_prompt, x_trace_id=x_trace_id)
+    hyde_response = await llm.call(hyde_prompt, x_trace_id=x_trace_id)
+    hyp_doc: str = hyde_response.content
 
     hyp_embedding = await EmbeddingService().embed_query(hyp_doc, x_trace_id=x_trace_id)
 

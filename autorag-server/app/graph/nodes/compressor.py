@@ -23,7 +23,9 @@ from typing import Any
 import structlog
 
 from app.core.config import settings
+from app.core.exceptions import TokenLimitExceeded
 from app.core.state import GraphState
+from app.services.guardrail_enforcement import enforce_token_guardrail
 from app.services.token_guardrail import TokenBudgetType, TokenGuardrail
 
 logger = structlog.get_logger(__name__)
@@ -61,7 +63,7 @@ def _compress_chunks(
     for chunk in ranked:
         # Prefer pre-computed token_count; fall back to estimation
         chunk_tokens = chunk.get("token_count") or _estimate_tokens(
-            chunk.get("content", chunk.get("text", ""))
+            chunk.get("chunk_text") or chunk.get("content") or chunk.get("text") or ""
         )
         if total_tokens + chunk_tokens > token_budget:
             # Try next chunk — a shorter chunk may still fit
@@ -126,29 +128,41 @@ async def compressor_node(state: GraphState) -> GraphState:
         token_budget = int(variant_config["max_prompt_tokens"])
 
     # ── E-17: TokenGuardrail — prevent context window expansion beyond limit ─
+    # P0.6-2 (13-Jul-2026): a breach now actually blocks the run (Rule 86) --
+    # previously this silently clamped the budget down and continued.
     token_check = _token_guardrail.check(
         requested_tokens=token_budget,
         budget_type=TokenBudgetType.PROMPT,
         x_trace_id=x_trace_id,
     )
-    if not token_check.allowed:
-        logger.warning(
-            "compressor_token_budget_clamped",
-            x_trace_id=x_trace_id,
-            requested=token_budget,
-            limit=token_check.budget_limit,
-            reason=token_check.reason,
+    try:
+        enforce_token_guardrail(token_check, node="compressor", x_trace_id=x_trace_id)
+    except TokenLimitExceeded as exc:
+        latency_ms = int((time.monotonic() - node_start) * 1000)
+        trace_entry = _build_trace(
+            x_trace_id, "blocked_token_limit", latency_ms, node_start, note=str(exc)
         )
-        token_budget = token_check.budget_limit
+        return {
+            **state,
+            "guardrail_blocked": True,
+            "guardrail_block_reason": "policy_violation",  # Literal-frozen field (Rule 8); see status="blocked_token_limit" in the trace entry for specifics
+            "execution_trace": [*(state.get("execution_trace") or []), trace_entry],
+        }
 
     # ── Compress — greedy selection by score —————————————————
     selected, total_tokens = _compress_chunks(retrieved_chunks, token_budget)
 
-    # Build context string: chunk content separated by double newline
+    # Build context string: chunk content separated by double newline.
+    # `chunk_text` is the real field name written by builder.py (via SearchService/
+    # RerankService, both backed by VectorService's pgvector schema) -- `content`/
+    # `text`/`page_content` are defensive fallbacks only, never the actual key in
+    # production. Before this fix (P0.5, 12-Jul-2026) none of the fallback keys
+    # ever matched, so compressed_context was silently empty on every real run.
     context_parts: list[str] = [
-        chunk.get("content", chunk.get("text", "")).strip()
+        text.strip()
         for chunk in selected
-        if chunk.get("content") or chunk.get("text")
+        for text in [chunk.get("chunk_text") or chunk.get("content") or chunk.get("text") or ""]
+        if text
     ]
     compressed_context: str = "\n\n".join(context_parts)
 

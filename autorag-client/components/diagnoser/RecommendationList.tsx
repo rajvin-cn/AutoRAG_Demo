@@ -18,6 +18,7 @@ const RECOMMENDATIONS: Record<FailureCode, string> = {
   "F-03": "Increase retrieval k-value and apply cross-encoder reranking to surface more relevant context.",
   "F-04": "Review retrieved chunks and prompt template for completeness gaps.",
   "F-05": "Reduce top-k retrieval count and enable context compression to cut LLM input size.",
+  "F-06": "Trigger the Improver agent to generate hyperparameter variants; review chunking strategy and embedding model version for data drift.",
 };
 
 export function RecommendationList({ codes }: RecommendationListProps) {

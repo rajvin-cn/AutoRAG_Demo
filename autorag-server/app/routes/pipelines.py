@@ -12,6 +12,7 @@ from app.auth.schemas import AuthenticatedUser
 from app.core.database import get_db
 from app.core.dependencies import get_organization_id, get_trace_id
 from app.core.exceptions import PipelineNotFoundError
+from app.repositories.evaluation_repository import EvaluationRepository
 from app.schemas.pipeline import PipelineCreateRequest
 from app.services.pipeline_service import PipelineService
 
@@ -26,14 +27,18 @@ async def create_pipeline(
     organization_id: str = Depends(get_organization_id),
     trace_id: str = Depends(get_trace_id),
 ) -> dict:
-    """Create a new RAG pipeline. Returns the created pipeline record."""
+    """Create a new RAG pipeline. Returns the created pipeline record.
+
+    organization_id comes from the X-Organization-ID header (not the body) —
+    matches every other route's tenancy pattern (API_SPEC.md v1.1).
+    """
     svc = PipelineService(db)
     pipeline = await svc.create(
         name=body.name,
         config_yaml=body.config_yaml,
         organization_id=organization_id,
         x_trace_id=trace_id,
-        chunk_strategy=None,
+        chunk_strategy=body.chunk_strategy,
     )
     return {"status": "ok", "data": pipeline, "error": None, "request_id": trace_id}
 
@@ -58,7 +63,12 @@ async def list_pipelines(
     )
     return {
         "status": "ok",
-        "data": {"items": items, "limit": limit, "offset": offset},
+        "data": {
+            "pipelines": items,
+            "total": len(items),
+            "limit": limit,
+            "offset": offset,
+        },
         "error": None,
         "request_id": trace_id,
     }
@@ -72,7 +82,11 @@ async def get_pipeline(
     organization_id: str = Depends(get_organization_id),
     trace_id: str = Depends(get_trace_id),
 ) -> dict:
-    """Fetch a single pipeline by ID, scoped to the caller's organization."""
+    """Fetch a single pipeline by ID, scoped to the caller's organization.
+
+    Response is wrapped as {pipeline, latest_run, version_count} per
+    API_SPEC.md v1.1 — not the flat pipeline dict.
+    """
     svc = PipelineService(db)
     try:
         pipeline = await svc.get_by_id(
@@ -86,7 +100,34 @@ async def get_pipeline(
             "error": {"code": "PIPELINE_NOT_FOUND", "message": str(exc)},
             "request_id": trace_id,
         }
-    return {"status": "ok", "data": pipeline, "error": None, "request_id": trace_id}
+
+    eval_repo = EvaluationRepository(db)
+    runs = await eval_repo.list_by_pipeline(
+        pipeline_id=uuid.UUID(pipeline_id),
+        organization_id=uuid.UUID(organization_id),
+        limit=1,
+    )
+    latest_run = None
+    if runs:
+        run = runs[0]
+        latest_run = {
+            "id": str(run.run_id),
+            "unified_score": float(run.unified_score) if run.unified_score is not None else None,
+            "faithfulness_score": float(run.faithfulness) if run.faithfulness is not None else None,
+            "status": run.status,
+            "finished_at": run.updated_at.isoformat() if run.status in ("completed", "blocked") else None,
+        }
+
+    return {
+        "status": "ok",
+        "data": {
+            "pipeline": pipeline,
+            "latest_run": latest_run,
+            "version_count": pipeline.get("current_version", 1),
+        },
+        "error": None,
+        "request_id": trace_id,
+    }
 
 
 @router.post("/{pipeline_id}/versions")

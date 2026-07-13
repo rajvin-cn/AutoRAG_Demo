@@ -1,20 +1,17 @@
 /**
  * Experiments aggregation (F-16) -- pure, React-free, unit-testable.
  *
- * No /api/v1/experiments/* backend exists. "Experiments" in AutoRAG are pipeline
- * evaluation runs: each pipeline variant + its ScoreResult constitutes one
- * experiment record. This module derives the Ch 30 views from the real endpoints:
- *
- *   - apiClient.listPipelines()  -> PipelineWithRun[]
- *   - apiClient.getScore(runId)  -> ScoreResult
- *
- * Nothing here fabricates a metric. Pipelines without a completed run are
- * carried as status="running" experiments with null score fields (Ch 30.8).
- * Chapter 30 -- Frontend Engineering Handbook v2.0.
+ * `GET /api/v1/experiments` is real (Part E, 12-Jul-2026 -- fixed two bugs
+ * there too: it returned the internal `run.id` PK instead of the external
+ * `run.run_id` correlation ID every other route expects, and read a
+ * nonexistent `quality_score` column instead of the real `quality` one).
+ * `toExperimentRecord` (score-fan-out based) is kept for callers that already
+ * have a ScoreResult; `fromExperimentApiRecord` is the new primary path,
+ * built directly from the real /experiments list.
  */
 
 import { scoreBand, DEPLOY_GATE, HITL_LOWER } from "@/lib/score";
-import type { PipelineWithRun, ScoreResult, RunStatus } from "@/types";
+import type { ExperimentApiRecord, PipelineWithRun, ScoreResult, RunStatus } from "@/types";
 
 // ---------------------------------------------------------------------------
 // Derived domain types
@@ -78,13 +75,13 @@ export function toExperimentRecord(
   pipeline: PipelineWithRun,
   score: ScoreResult | null,
 ): ExperimentRecord {
-  const base = pipeline.name ?? `Pipeline ${pipeline.id.slice(0, 8)}`;
+  const base = pipeline.name || `Pipeline ${pipeline.id.slice(0, 8)}`;
   const run = pipeline.latest_run;
   return {
     id: run?.id ?? pipeline.id,
     pipelineId: pipeline.id,
     pipelineName: base,
-    version: pipeline.version,
+    version: String(pipeline.current_version),
     status: runStatusToExperiment(run?.status),
     unifiedScore: score?.unified_score ?? null,
     latencyMs: score?.latency_p95_ms ?? null,
@@ -93,7 +90,38 @@ export function toExperimentRecord(
     recall: score?.recall ?? null,
     createdBy: pipeline.created_at ? "Team" : "Unknown",
     createdAt: pipeline.created_at,
-    deployEligible: score !== null && score.unified_score >= DEPLOY_GATE,
+    deployEligible: score !== null && score.unified_score !== null && score.unified_score >= DEPLOY_GATE,
+  };
+}
+
+function apiStatusToExperiment(status: string): ExperimentStatus {
+  if (status === "completed") return "completed";
+  if (status === "failed") return "failed";
+  if (status === "blocked") return "archived";
+  // "pending" | "pending_approval" | anything else in-flight
+  return "running";
+}
+
+/** Convert a real /experiments record + its owning pipeline into an ExperimentRecord. */
+export function fromExperimentApiRecord(
+  record: ExperimentApiRecord,
+  pipeline: PipelineWithRun | undefined,
+): ExperimentRecord {
+  const base = pipeline?.name || `Pipeline ${record.pipeline_id.slice(0, 8)}`;
+  return {
+    id: record.run_id,
+    pipelineId: record.pipeline_id,
+    pipelineName: base,
+    version: pipeline ? String(pipeline.current_version) : "—",
+    status: apiStatusToExperiment(record.status),
+    unifiedScore: record.unified_score,
+    latencyMs: record.latency_p95_ms,
+    costUsd: record.cost_usd,
+    faithfulness: record.faithfulness,
+    recall: record.recall,
+    createdBy: pipeline?.created_at ? "Team" : "Unknown",
+    createdAt: record.created_at ?? pipeline?.created_at ?? "",
+    deployEligible: record.unified_score !== null && record.unified_score >= DEPLOY_GATE,
   };
 }
 

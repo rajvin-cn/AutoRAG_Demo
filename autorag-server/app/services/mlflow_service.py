@@ -20,6 +20,7 @@ Additional rules:
 from __future__ import annotations
 
 import logging
+import os
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -28,6 +29,19 @@ import mlflow
 from app.core.config import get_settings
 
 logger = logging.getLogger(__name__)
+
+# MLflow's SDK defaults (5 retries, backoff_factor=2) can stretch a single
+# unreachable-tracking-server failure into several minutes of exponential
+# backoff -- observed live (P0.5, 12-Jul-2026) blocking a real evaluation run
+# for 4+ minutes with no local MLflow server running, and hanging
+# tests/unit/test_improver.py the same way. This module's own docstring
+# already documents the intended contract ("retry once, then continue") --
+# these env vars (read by the mlflow SDK at request time) make the actual
+# HTTP behavior match it. setdefault() so an operator can override for a
+# real prod MLflow deployment that needs more resilience.
+os.environ.setdefault("MLFLOW_HTTP_REQUEST_MAX_RETRIES", "1")
+os.environ.setdefault("MLFLOW_HTTP_REQUEST_TIMEOUT", "5")
+os.environ.setdefault("MLFLOW_HTTP_REQUEST_BACKOFF_FACTOR", "1")
 
 
 @dataclass

@@ -117,17 +117,22 @@ export function LogsTable({ items, isLoading, error, onRetry }: LogsTableProps) 
   );
 }
 
+// Part H semantic treatment (13-Jul-2026): pii_redacted = cyan informational
+// security event, guardrail_blocked = coral critical block, cost_limit =
+// amber critical policy event, deployment = emerald release event. PII
+// redaction is never styled as a block — it's a successful protective action.
 const EVENT_TYPE_STYLES: Record<string, string> = {
-  guardrail_blocked: "text-red-500 bg-red-900/30",
-  cost_limit_exceeded: "text-red-500 bg-red-900/30",
-  rollback_triggered: "text-amber-400 bg-amber-900/30",
-  hitl_rejected: "text-amber-400 bg-amber-900/30",
-  hitl_approved: "text-green-400 bg-green-900/30",
-  deploy_completed: "text-green-400 bg-green-900/30",
+  guardrail_blocked: "text-rose-700 bg-rose-50",
+  cost_limit_exceeded: "text-amber-700 bg-amber-50",
+  rollback_triggered: "text-amber-700 bg-amber-50",
+  hitl_rejected: "text-amber-700 bg-amber-50",
+  hitl_approved: "text-emerald-700 bg-emerald-50",
+  deploy_completed: "text-emerald-700 bg-emerald-50",
+  pii_redacted: "text-cyan-700 bg-cyan-50",
 };
 
 function EventTypeBadge({ eventType }: { eventType: string }) {
-  const classes = EVENT_TYPE_STYLES[eventType] ?? "text-sky-300 bg-sky-900/30";
+  const classes = EVENT_TYPE_STYLES[eventType] ?? "text-sky-700 bg-sky-50";
   return (
     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${classes}`}>
       {eventType}

@@ -34,7 +34,7 @@ export function VersionTimeline({ versions, currentId }: VersionTimelineProps) {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-sm font-bold text-gray-800">v{version.version}</span>
+                  <span className="font-mono text-sm font-bold text-gray-800">v{version.current_version}</span>
                   {score !== null && (
                     <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${scoreColorClasses(score)}`}>
                       {formatScore(score)}

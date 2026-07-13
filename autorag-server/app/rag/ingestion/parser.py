@@ -17,11 +17,13 @@ Usage:
     pages = parser.parse(file_bytes, filename)   # returns list[ParsedPage]
 """
 
+import io
 import logging
 from pathlib import Path
+from typing import Final
 
 from app.services.image_processor import process_image_ocr
-from app.services.pii_service import mask_pii
+from app.services.pii_service import mask_pii_with_counts
 
 # Import parser dependencies at module level to satisfy static type checkers
 try:
@@ -135,6 +137,7 @@ class DocumentParser:
             return self._parse_docx(file_bytes, filename)
         elif ext in ("txt", "md", "markdown"):
             return self._parse_txt(file_bytes, filename)
+        raise ValueError(f"Unsupported file format: {ext}")
 
     def _parse_pdf(self, file_bytes: bytes, filename: str) -> list[ParsedPage]:
         """Parse PDF document into ParsedPage objects.
@@ -154,14 +157,14 @@ class DocumentParser:
         logger.info(f"Parsing PDF document: {filename}")
 
         try:
-            reader = PdfReader(file_bytes)
+            reader = PdfReader(io.BytesIO(file_bytes))
         except Exception as e:
             raise ValueError(f"Failed to parse PDF: {e}")
 
         pages: list[ParsedPage] = []
 
         for i, page in enumerate(reader.pages, start=1):
-            raw_text = page.extract_text()
+            raw_text: str | None = page.extract_text()
             ocr_used = False
 
             if not raw_text or not raw_text.strip():
@@ -179,8 +182,12 @@ class DocumentParser:
                     i, filename, ocr_meta.get("latency_ms", "?"),
                 )
 
-            # PII masking is mandatory before any storage write (Rule 70)
-            masked_text = mask_pii(raw_text)
+            # PII masking is mandatory before any storage write (Rule 70) --
+            # canonical engine (P0.7-1); counts are attached to
+            # masking_metadata so ingestion.py can aggregate real per-run
+            # redaction counts for the pii_redacted audit event (P0.7-2).
+            redaction = mask_pii_with_counts(raw_text)
+            masked_text = redaction.masked_text
             char_count = len(masked_text)
 
             pages.append(
@@ -191,7 +198,12 @@ class DocumentParser:
                     file_type="pdf",
                     char_count=char_count,
                     source_uri="",
-                    masking_metadata={"ocr_used": ocr_used, "pii_masked": True},
+                    masking_metadata={
+                        "ocr_used": ocr_used,
+                        "pii_masked": True,
+                        "redaction_counts": redaction.counts_by_type,
+                        "detector_version": redaction.detector_version,
+                    },
                 )
             )
 
@@ -254,7 +266,7 @@ class DocumentParser:
         logger.info(f"Parsing DOCX document: {filename}")
 
         try:
-            doc = Document(file_bytes)
+            doc = Document(io.BytesIO(file_bytes))
         except Exception as e:
             raise ValueError(f"Failed to parse DOCX: {e}")
 
@@ -262,7 +274,8 @@ class DocumentParser:
 
         for i, _paragraph in enumerate(doc.paragraphs, start=1):
             raw_text = _paragraph.text
-            masked_text = mask_pii(raw_text)
+            redaction = mask_pii_with_counts(raw_text)
+            masked_text = redaction.masked_text
             if not masked_text.strip():
                 logger.warning(f"DOCX page {i} yielded no visible text after masking or extraction.")
                 continue
@@ -276,6 +289,12 @@ class DocumentParser:
                     filename=filename,
                     file_type="docx",
                     char_count=len(masked_text),
+                    source_uri="",
+                    masking_metadata={
+                        "pii_masked": True,
+                        "redaction_counts": redaction.counts_by_type,
+                        "detector_version": redaction.detector_version,
+                    },
                 )
             )
 
@@ -314,7 +333,8 @@ class DocumentParser:
             raise ValueError(f"Failed to decode TXT file as UTF-8: {e}")
 
         # --- PII Masking Integration (Rule 6, Rule 70) ---
-        masked_text = mask_pii(text)
+        redaction = mask_pii_with_counts(text)
+        masked_text = redaction.masked_text
         char_count = len(masked_text)
         logger.info("pii_masking_applied txt_file=%s char_count=%d", filename, char_count)
 
@@ -325,6 +345,12 @@ class DocumentParser:
                 filename=filename,
                 file_type="txt",
                 char_count=char_count,
+                source_uri="",
+                masking_metadata={
+                    "pii_masked": True,
+                    "redaction_counts": redaction.counts_by_type,
+                    "detector_version": redaction.detector_version,
+                },
             )
         ]
 

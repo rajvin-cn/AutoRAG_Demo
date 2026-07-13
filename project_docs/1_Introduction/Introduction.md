@@ -1,6 +1,6 @@
 # AutoRAG Architect — Introduction & Vision
 
-**Version**: v3.1 | **Status**: Production Ready | **Date**: 10-Jul-2026
+**Version**: v3.2 | **Status**: Production Ready | **Date**: 12-Jul-2026
 **Platform**: Self-Improving RAG with Autonomous Knowledge Compression & Unified API Gateway
 **Organization**: Euron AI Product Engineering 2.0
 
@@ -136,7 +136,7 @@ Unified Score = (0.25 × Retrieval) + (0.35 × Quality) + (0.25 × Faithfulness)
 
 ## Failure Types: How AutoRAG Diagnoses Problems
 
-When a pipeline's score drops, the **Diagnoser** classifies the root cause into one of **5 failure types**:
+When a pipeline's score drops, the **Diagnoser** classifies the root cause into one of **6 failure types**:
 
 | Failure Type | Symptom | AutoRAG Fix |
 |-------------|---------|------------|
@@ -145,6 +145,7 @@ When a pipeline's score drops, the **Diagnoser** classifies the root cause into 
 | **F-03: Hallucination** | Generated answer contradicts documents | Tighten Faithfulness threshold; add negative constraints |
 | **F-04: Answer Incompleteness** | Generated answer misses key details | Increase prompt verbosity; expand context window |
 | **F-05: Latency Spike** | p95 query response > 3s | Reduce vector dimension; enable reranker caching |
+| **F-06: Quality Drift** | Sustained multi-run score decline (not a single acute drop) | Observer flags trend over a 5-run window; triggers Improver loop (added G-6) |
 
 ---
 
@@ -155,7 +156,7 @@ When a pipeline's score drops, the **Diagnoser** classifies the root cause into 
 - **Faithfulness < 0.5** blocks deployment (non-bypassable)
 - **Adversarial Q&A fabrication** = hallucination failure (hard block)
 - **Model upgrades** always require human approval (Mandatory Gate)
-- **PII halts ingestion** until human decision recorded in audit log
+- **PII is masked, not blocked** — canonical PII engine redacts in-line and ingestion continues; a `pii_redacted` audit_log event records safe metadata (corrected 13-Jul-2026, P0.7-4 — see PRD §12.1)
 - **Prompt injection defence** via delimited blocks + JSON schema validation
 
 ### Approval Framework
@@ -166,22 +167,23 @@ When a pipeline's score drops, the **Diagnoser** classifies the root cause into 
 | **Human-in-Loop** | Enterprise mode; or medium-risk (retrieval strategy swap) | Approval request in dashboard — diff + score delta |
 | **Mandatory Gate** | High-risk: model swap, prompt, embedding model change | Always human; cost ceiling check first; data-residency enforced |
 
-### Audit Log: 12 Event Types (INSERT-ONLY)
+### Audit Log: 13 Event Types (INSERT-ONLY)
 
-Every important action is recorded in an **append-only audit log** that can never be modified or deleted:
+Every important action is recorded in an **append-only audit log** that can never be modified or deleted. The approved event types (`APPROVED_EVENT_TYPES` in `app/models/audit_log.py`) are:
 
-1. `pipeline.created`
-2. `pipeline.evaluated`
-3. `pipeline.improved`
-4. `pipeline.approved`
-5. `pipeline.deployed`
-6. `pipeline.rolled_back`
-7. `document.ingested`
-8. `document.deleted`
-9. `agent.fallback_triggered`
-10. `agent.retry_succeeded`
-11. `agent.circuit_open`
-12. `cost.limit_exceeded` — cost guardrail breach (Rule 86)
+1. `pipeline_created`
+2. `pipeline_updated`
+3. `ingest_started`
+4. `ingest_completed`
+5. `eval_started`
+6. `eval_completed`
+7. `deploy_started`
+8. `deploy_completed`
+9. `rollback_triggered`
+10. `hitl_approved`
+11. `hitl_rejected`
+12. `cost_limit_exceeded` — cost guardrail breach (Rule 86)
+13. `guardrail_blocked` — prompt injection / safety block (ai-guardrails.md Rule 4+9)
 
 ---
 
@@ -200,7 +202,7 @@ Every important action is recorded in an **append-only audit log** that can neve
 | **Object Storage** | Supabase Storage | Raw documents, chunks, ML artifacts |
 | **Cache & Queue** | Redis | LangGraph checkpoint cache; task queue |
 | **Deployment** | AWS ECS Fargate | Serverless containers; blue/green strategy; auto-rollback |
-| **Monitoring** | Prometheus + Grafana | Full observability; 8 dashboards; SLO tracking |
+| **Monitoring** | Prometheus + Grafana | Full observability; 2 dashboards (overview + 8-panel AIOps); SLO tracking |
 | **PII Protection** | Custom PII Detection & Masking | Built-in; no third-party risk; mandatory at boundary |
 
 ### Deployment Strategy: Blue/Green ECS Fargate
@@ -232,8 +234,8 @@ Current Production (Blue)     New Version (Green)
 | W2 | Ingestion + RAG Runtime | Chunking (3 strategies), vector indexing, retrieval | Upload PDF → ask question → get chunks |
 | W3 | Evaluator + Observer | 3-layer evaluation, LangGraph migration | Unified Score + RAGAS + adversarial pass |
 | W4 | Diagnoser + Improver | Failure classification, variant generation, Configurator | Full loop — score improves automatically |
-| W5 | Dashboard MVP | 20 screens, Score Card, Approval Queue, ECS staging | Dashboard live on staging |
-| W6 | Testing + Human Calibration | 80% coverage, golden dataset, security audit | Human score correlation ≥ 0.85 |
+| W5 | Dashboard MVP | Dashboard pages, Score Card, Approval Queue, ECS staging (grew to 36 pages by launch) | Dashboard live on staging |
+| W6 | Testing + Human Calibration | ≥90% LangGraph edge coverage (Rule 80), golden dataset, security audit | Human score correlation ≥ 0.85 |
 | W7 | ECS Production + Launch | Final QA, production deploy, v3.0 release | Live on production ECS |
 
 ---
@@ -270,7 +272,7 @@ Current Production (Blue)     New Version (Green)
 
 **2. Priya Iyer — Enterprise Lead (Healthcare SaaS)**
 - Pain: Needs formal reviews, audit trail, guaranteed rollback
-- Solution: Mandatory Gate approval mode; 12-event audit_log (INSERT-ONLY); one-click ECS rollback
+- Solution: Mandatory Gate approval mode; 13-event audit_log (INSERT-ONLY); one-click ECS rollback
 
 **3. Rohan Mehta — Data Scientist (Research Org)**
 - Pain: No labeling budget; spreadsheet tracker breaks at scale

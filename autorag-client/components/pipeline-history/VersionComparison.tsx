@@ -50,8 +50,8 @@ export function VersionComparison({ versionA, versionB }: VersionComparisonProps
         <thead>
           <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-400">
             <th scope="col" className="px-4 py-3 font-medium">Field</th>
-            <th scope="col" className="px-4 py-3 font-medium">v{versionA.version}</th>
-            <th scope="col" className="px-4 py-3 font-medium">v{versionB.version}</th>
+            <th scope="col" className="px-4 py-3 font-medium">v{versionA.current_version}</th>
+            <th scope="col" className="px-4 py-3 font-medium">v{versionB.current_version}</th>
           </tr>
         </thead>
         <tbody>

@@ -5,18 +5,12 @@
 
 import type { Pipeline } from "@/types";
 
-/**
- * Resolve a human-friendly display name for a pipeline.
- * The frozen Pipeline schema has no `name`, so we prefer a server-provided name
- * (if D-1 adds one), then the owning project's name, then a short-id fallback —
- * always suffixed with the version. See Dev Notes "Open Question" (Team 10).
- */
+/** Resolve a human-friendly display name for a pipeline: "{name} · v{current_version}". */
 export function pipelineDisplayName(
-  pipeline: Pick<Pipeline, "id" | "version" | "project_id" | "name">,
-  projectName?: string,
+  pipeline: Pick<Pipeline, "id" | "current_version" | "name">,
 ): string {
-  const base = pipeline.name ?? projectName ?? `Pipeline ${pipeline.id.slice(0, 8)}`;
-  return `${base} · v${pipeline.version}`;
+  const base = pipeline.name || `Pipeline ${pipeline.id.slice(0, 8)}`;
+  return `${base} · v${pipeline.current_version}`;
 }
 
 /** Compact relative time, e.g. "3m ago" / "2h ago" / "5d ago". */

@@ -24,19 +24,23 @@ describe("LoginForm", () => {
 
   it("renders email field, password field, and sign in button", () => {
     render(<LoginForm />);
-    expect(screen.getByLabelText("Email")).toBeInTheDocument();
+    expect(screen.getByLabelText("Email address")).toBeInTheDocument();
     expect(screen.getByLabelText("Password")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /sign in/i })).toBeInTheDocument();
   });
 
   it("submit button is disabled when fields are empty", () => {
+    // The form pre-fills demo credentials by default (frictionless local
+    // demo login) -- clear them to exercise the actual empty-fields state.
     render(<LoginForm />);
+    fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "" } });
     expect(screen.getByRole("button", { name: /sign in/i })).toBeDisabled();
   });
 
   it("submit button enables once email and password are filled", () => {
     render(<LoginForm />);
-    fireEvent.change(screen.getByLabelText("Email"), {
+    fireEvent.change(screen.getByLabelText("Email address"), {
       target: { value: "user@company.com" },
     });
     fireEvent.change(screen.getByLabelText("Password"), {
@@ -52,7 +56,7 @@ describe("LoginForm", () => {
     });
 
     render(<LoginForm />);
-    fireEvent.change(screen.getByLabelText("Email"), {
+    fireEvent.change(screen.getByLabelText("Email address"), {
       target: { value: "user@company.com" },
     });
     fireEvent.change(screen.getByLabelText("Password"), {
@@ -74,7 +78,7 @@ describe("LoginForm", () => {
     });
 
     render(<LoginForm />);
-    fireEvent.change(screen.getByLabelText("Email"), {
+    fireEvent.change(screen.getByLabelText("Email address"), {
       target: { value: "unconfirmed@company.com" },
     });
     fireEvent.change(screen.getByLabelText("Password"), {
@@ -93,7 +97,7 @@ describe("LoginForm", () => {
     mockSignIn.mockResolvedValueOnce({ data: { user: { id: "abc" } }, error: null });
 
     render(<LoginForm />);
-    fireEvent.change(screen.getByLabelText("Email"), {
+    fireEvent.change(screen.getByLabelText("Email address"), {
       target: { value: "user@company.com" },
     });
     fireEvent.change(screen.getByLabelText("Password"), {
@@ -113,7 +117,7 @@ describe("LoginForm", () => {
     });
 
     render(<LoginForm />);
-    fireEvent.change(screen.getByLabelText("Email"), {
+    fireEvent.change(screen.getByLabelText("Email address"), {
       target: { value: "user@company.com" },
     });
     fireEvent.change(screen.getByLabelText("Password"), {
@@ -131,6 +135,6 @@ describe("LoginForm", () => {
   it("shows forgot password and create account links", () => {
     render(<LoginForm />);
     expect(screen.getByRole("link", { name: /forgot password/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /create one/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /request access/i })).toBeInTheDocument();
   });
 });

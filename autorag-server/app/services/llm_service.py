@@ -409,32 +409,40 @@ class LLMService:
         )
 
     async def embed(self, text: str, x_trace_id: str) -> list[float]:
-        """Embed text using Gemini Embedding 2 (768-dim).
+        """Embed text via the EURI OpenAI-compatible gateway (768-dim).
 
-        Uses google-generativeai to call the Gemini embedding model configured
-        in settings.embedding_model (default: "gemini-embedding-2").
+        Routes through settings.llm_base_url + settings.gemini_api_key -- the
+        same gateway used by call() -- rather than calling Google's real API
+        directly, which rejects EURI-formatted keys with "API key not valid."
         Validates the returned dimension against settings.embedding_dim (FROZEN: 768).
 
         Returns a list of 768 floats representing the dense embedding vector.
         Raises ValueError on dimension mismatch or misconfiguration.
         """
-        import google.generativeai as genai  # type: ignore[import-untyped]
-
         settings = get_settings()
         if not settings.gemini_api_key:
             raise ValueError("GEMINI_API_KEY not set -- cannot embed text")
 
-        genai.configure(api_key=settings.gemini_api_key)
+        url = f"{settings.llm_base_url}/embeddings"
+        payload: dict[str, Any] = {
+            "model": settings.embedding_model,
+            "input": text,
+            "dimensions": settings.embedding_dim,  # frozen 768-dim contract (docs/DB_SCHEMA.md)
+        }
+        headers = {
+            "Authorization": f"Bearer {settings.gemini_api_key}",
+            "Content-Type": "application/json",
+            "X-Trace-ID": x_trace_id,
+        }
 
         call_start = int(time.monotonic() * 1000)
-        result = genai.embed_content(
-            model=f"models/{settings.embedding_model}",
-            content=text,
-            task_type="RETRIEVAL_QUERY",
-        )
+        async with httpx.AsyncClient(timeout=settings.llm_timeout_seconds) as client:
+            resp = await client.post(url, json=payload, headers=headers)
+            resp.raise_for_status()
         latency_ms = int(time.monotonic() * 1000) - call_start
 
-        embedding: list[float] = result["embedding"]
+        body: dict[str, Any] = resp.json()
+        embedding: list[float] = body["data"][0]["embedding"]
 
         if len(embedding) != settings.embedding_dim:
             raise ValueError(

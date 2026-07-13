@@ -16,15 +16,19 @@ const LATENCY_GATE_MS = 3000;
 function evidenceLine(code: FailureCode, score: ScoreResult): string {
   switch (code) {
     case "F-01":
-      return `Recall ${score.recall.toFixed(2)}`;
+      return `Recall ${score.recall !== null ? score.recall.toFixed(2) : "Unavailable"}`;
     case "F-02":
-      return `Total tokens for this run: ${score.total_tokens.toLocaleString()}`;
+      return `Total tokens for this run: ${score.total_tokens === null ? "unknown" : score.total_tokens.toLocaleString()}`;
     case "F-03":
-      return `Faithfulness ${score.faithfulness.toFixed(2)} < ${FAITHFULNESS_HARD_BLOCK} hard-block gate`;
+      return `Faithfulness ${score.faithfulness !== null ? score.faithfulness.toFixed(2) : "Unavailable"} < ${FAITHFULNESS_HARD_BLOCK} hard-block gate`;
     case "F-04":
-      return `Quality ${score.quality.toFixed(2)} (faithfulness ${score.faithfulness.toFixed(2)} is OK)`;
+      return `Quality ${score.quality !== null ? score.quality.toFixed(2) : "Unavailable"} (faithfulness ${score.faithfulness !== null ? score.faithfulness.toFixed(2) : "Unavailable"} is OK)`;
     case "F-05":
-      return `Latency p95 ${score.latency_p95_ms}ms > ${LATENCY_GATE_MS}ms SLA`;
+      return `Latency p95 ${score.latency_p95_ms !== null ? `${score.latency_p95_ms}ms` : "Unavailable"} > ${LATENCY_GATE_MS}ms SLA`;
+    case "F-06":
+      // Quality Drift is a multi-run signal (Observer's 5-run window) — not
+      // representable from a single ScoreResult; see /observe for the real trend.
+      return "Sustained score decline across recent runs — see Observer for trend detail.";
   }
 }
 
@@ -36,7 +40,11 @@ export function RootCausePanel({ score }: RootCausePanelProps) {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[220px_1fr]">
       <div className="flex flex-col items-center justify-center rounded-lg border border-gray-200 bg-gray-50 p-4">
-        <UnifiedScoreGauge score={score.unified_score} />
+        {score.unified_score !== null ? (
+          <UnifiedScoreGauge score={score.unified_score} />
+        ) : (
+          <p className="text-sm text-gray-400">Not collected</p>
+        )}
       </div>
       <div className="rounded-lg border border-gray-200 bg-gray-50 p-5">
         {!info || !isFailureCode(primaryCode) ? (

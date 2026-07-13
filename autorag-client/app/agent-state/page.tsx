@@ -1,10 +1,16 @@
 import { AppShell } from "@/components/layout/AppShell";
-import { AgentStatePageClient } from "@/components/agent-state/AgentStatePageClient";
+import { AdvancedFeaturePlaceholder } from "@/components/ui/advanced-feature-placeholder";
 
+// AgentStatePageClient (components/agent-state/) preserved untouched for
+// future real wiring — see testing/results/DEFERRED_BACKEND_WIRING.md. Real
+// per-agent execution state already lives in Pipeline Progress's node_trace.
 export default function AgentStatePage() {
   return (
     <AppShell title="Agent State Viewer">
-      <AgentStatePageClient />
+      <AdvancedFeaturePlaceholder
+        feature="Agent State Viewer"
+        relatedScreens={[{ label: "Pipeline Progress", href: "/dashboard" }]}
+      />
     </AppShell>
   );
 }

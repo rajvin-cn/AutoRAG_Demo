@@ -4,10 +4,10 @@
 
 ---
 
-> **Screen Engineering Reference:** Before building any frontend page, read the corresponding chapter in the [Frontend Engineering Handbook v2.0](../../project-guides/Frontend-Engineering-Handbook-v2.0.md).
-> Ch 22 = Retrieval Explorer | Ch 23 = Evaluation Dashboard | Ch 24 = Deployment Center | Ch 25 = Audit Logs | Ch 26 = Settings
-> Ch 27 = Observer Dashboard | Ch 28 = Diagnoser Workspace | Ch 29 = Improver Workspace | Ch 30 = Experiments
-> Ch 31 = Documents Management | Ch 32 = Knowledge Base | Ch 33 = System Health Dashboard | Ch 34 = Pipeline Version History
+> **Screen Engineering Reference:** Before building any frontend page, read
+> [`.claude/docs/frontend_design.md`](../docs/frontend_design.md) — the single design system SOT.
+> (12-Jul-2026: removed a stale per-chapter reference to `project-guides/Frontend-Engineering-Handbook-v2.0.md`,
+> a document that never existed anywhere in this repository.)
 
 ---
 
@@ -23,11 +23,14 @@
 
 This document details the architecture, design themes, and routing configurations for the Next.js App Router visualization dashboard.
 
-> **UI/UX Design System SOT**: `project-guides/Frontend-Engineering-Handbook-v2.0.md`
-> Contains: colors (`#7C3AED` accent, `#030712` bg), typography (Inter + JetBrains Mono),
-> spacing, animation standards (`prefers-reduced-motion` required), all 19 page specs
-> (E-4 ✅, E-5 ✅, E-6 ✅, E-9 ✅ → E-14 ✅, F-14 ✅ → F-21 ✅), component folder map, and Definition of Done checklist.
+> **UI/UX Design System SOT**: `.claude/docs/frontend_design.md`
+> Contains: colors (light-first, `#5B5CE2` primary accent + functional stage colors — flipped from
+> dark-first 12-Jul-2026, ADR-008), typography (Inter + JetBrains Mono), spacing, animation standards
+> (`prefers-reduced-motion` required), component patterns, and agent/stage color assignments.
 > **AI agents generating frontend code MUST read this file before producing any component.**
+> Note (12-Jul-2026): E-6 (`/dashboard/[id]`) does not actually exist in code despite being marked
+> done elsewhere — see `project_docs/3_PRD/AutoRAG_PRD_v3_0.md` and `PROJECT_TREE.md` for the
+> correction.
 
 ---
 

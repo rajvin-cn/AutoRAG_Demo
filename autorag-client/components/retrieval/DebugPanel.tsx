@@ -70,11 +70,11 @@ export function DebugPanel({ result }: DebugPanelProps) {
             </code>
           </div>
 
-          {/* Query Comparison */}
+          {/* Query lineage */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <DebugSection
-              title="Original Query"
-              content={result.original_query}
+              title="Raw Query"
+              content={result.raw_query}
               language="text"
               onCopy={(text) => handleCopy(text, 'original')}
               copied={copiedSection === 'original'}
@@ -88,6 +88,24 @@ export function DebugPanel({ result }: DebugPanelProps) {
             />
           </div>
 
+          {/* Recall@5 provenance */}
+          <DebugSection
+            title="Recall@5 Provenance"
+            content={JSON.stringify(
+              {
+                evaluation_mode: result.evaluation_mode,
+                recall_at_5: result.recall_at_5,
+                recall_at_5_measured: result.recall_at_5_measured,
+                relevant_ids: result.relevant_ids,
+              },
+              null,
+              2
+            )}
+            language="json"
+            onCopy={(text) => handleCopy(text, 'recall')}
+            copied={copiedSection === 'recall'}
+          />
+
           {/* JSON Response */}
           <DebugSection
             title="Full Response JSON"
@@ -98,14 +116,16 @@ export function DebugPanel({ result }: DebugPanelProps) {
             maxHeight="max-h-96"
           />
 
-          {/* Vector Scores */}
-          {result.chunks.length > 0 && (
+          {/* Retrieval / Rerank Scores */}
+          {result.retrieved_chunks.length > 0 && (
             <DebugSection
-              title="Vector Similarity Scores"
+              title="Chunk Scores"
               content={JSON.stringify(
-                result.chunks.map((c) => ({
+                result.retrieved_chunks.map((c) => ({
                   chunk_id: c.chunk_id,
-                  similarity: c.similarity_score,
+                  rank: c.rank,
+                  retrieval_score: c.retrieval_score,
+                  rerank_score: c.rerank_score,
                   source: c.source_uri,
                 })),
                 null,

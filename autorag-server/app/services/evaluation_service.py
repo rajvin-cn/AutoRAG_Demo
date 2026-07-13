@@ -15,6 +15,7 @@ Spec: .claude/specs/agents/05-evaluator.md
 from __future__ import annotations
 
 import logging
+from typing import Any
 
 import mlflow
 
@@ -34,6 +35,12 @@ _W_COST = 0.05
 # Normalization reference points for penalty factors
 _LATENCY_MAX_MS = 3_000.0   # 3 s = maximum acceptable p95 latency (SLO target)
 _FAITHFULNESS_HARD_BLOCK = 0.5   # non-bypassable (evaluator-standards.md Rule 6)
+
+# Bump whenever _W_* weights or the normalization formula change (P0.6-3,
+# 13-Jul-2026) -- persisted alongside every score so a historical run's
+# unified_score can always be explained/reproduced from its stored inputs,
+# even if the formula is later revised.
+UNIFIED_SCORE_FORMULA_VERSION = "v1.0"
 
 
 class EvaluationService:
@@ -121,6 +128,67 @@ class EvaluationService:
         return score
 
     # ─────────────────────────────────────────────────────────────────────────
+    # Public: Unified Score provenance (P0.6-3, 13-Jul-2026)
+    # ─────────────────────────────────────────────────────────────────────────
+
+    def build_score_provenance(
+        self,
+        *,
+        recall: float,
+        quality: float,
+        faithfulness: float,
+        latency_p95_ms: int | float,
+        cost_usd: float,
+        unified_score: float,
+        evaluation_mode: str,
+    ) -> dict[str, Any]:
+        """Build the persisted evidence trail for a computed unified_score.
+
+        Every input this method returns is one already used by
+        compute_unified_score() for the same call — this does not recompute
+        anything from a different source, it just records what went in so a
+        historical run's score.py response can explain "why unified_score = X"
+        from stored data alone, without depending on transient GraphState
+        (P0.6-3 requirement). Stored under
+        agent_execution_metadata.score_provenance (JSONB) — no new top-level
+        column, same pattern as node_trace/observer_signals (migration 0010).
+
+        Args:
+            recall, quality, faithfulness, latency_p95_ms, cost_usd: the exact
+                values passed to compute_unified_score() for this run.
+            unified_score: the value compute_unified_score() returned.
+            evaluation_mode: "FULL" | "DIAGNOSTIC" (ragas_metrics.evaluation_mode).
+
+        Returns:
+            Dict with every input, the two computed penalty factors, the
+            final score, and the formula version — value_type classification
+            (MEASURED/DERIVED/NOT_COLLECTED) is applied by the API layer
+            (score.py), not here — this method only records real numbers.
+        """
+        latency_norm = min(latency_p95_ms / _LATENCY_MAX_MS, 1.0)
+        cost_norm = min(cost_usd / max(settings.max_query_cost_usd, 1e-9), 1.0)
+
+        return {
+            "recall_input": recall,
+            "quality_input": quality,
+            "faithfulness_input": faithfulness,
+            "latency_p95_ms_input": latency_p95_ms,
+            "latency_penalty": round(_W_LATENCY * latency_norm, 4),
+            "cost_usd_input": cost_usd,
+            "cost_penalty": round(_W_COST * cost_norm, 4),
+            "unified_score": unified_score,
+            "formula_version": UNIFIED_SCORE_FORMULA_VERSION,
+            "evaluation_mode": evaluation_mode,
+            "weights": {
+                "recall": _W_RECALL,
+                "quality": _W_QUALITY,
+                "faithfulness": _W_FAITHFULNESS,
+                "latency": _W_LATENCY,
+                "cost": _W_COST,
+            },
+        }
+
+    # ─────────────────────────────────────────────────────────────────────────
     # Public: Deployment gate routing (D-15 design — clean 4-gate oracle)
     # ─────────────────────────────────────────────────────────────────────────
 
@@ -175,40 +243,48 @@ class EvaluationService:
         unified_score: float,
         faithfulness: float,
         context_recall: float,
-        mrr: float,
-        ndcg: float,
-        recall_at_5: float,
-        recall_at_10: float,
+        mrr: float | None,
+        ndcg: float | None,
+        recall_at_5: float | None,
+        recall_at_10: float | None,
         search_latency_ms: float,
         cost_per_query_usd: float,
         latency_p95_ms: float,
         total_tokens: int,
         llm_provider: str,
+        evaluation_mode: str = "FULL",
         run_name: str | None = None,
     ) -> None:
-        """Open one MLflow run and log exactly 11 metrics + 1 param (Rule 86 §6).
+        """Open one MLflow run and log up to 11 metrics + 2 params (Rule 86 §6).
 
-        11 mandatory metrics (log_metric):
+        11 metrics (log_metric) when evaluation_mode="FULL":
             unified_score, faithfulness, context_recall, mrr, ndcg,
             recall_at_5, recall_at_10, search_latency_ms,
             cost_per_query_usd, latency_p95_ms, total_tokens
 
-        1 mandatory param (log_param):
-            llm_provider
+        In DIAGNOSTIC mode (P0.6-1, 13-Jul-2026: no curated ground truth for
+        this pipeline/document), mrr/ndcg/recall_at_5/recall_at_10 are None —
+        genuinely NOT_COLLECTED, not a fabricated 0.5. mlflow.log_metric()
+        rejects None, so those 4 are skipped rather than logged as a fake
+        value; the other 7 metrics are always real and always logged.
+
+        2 params (log_param):
+            llm_provider, evaluation_mode ("FULL" | "DIAGNOSTIC")
 
         Args:
             unified_score: Weighted composite gate score.
             faithfulness: RAGAS faithfulness (hard block < 0.5).
             context_recall: RAGAS context recall.
-            mrr: Mean Reciprocal Rank.
-            ndcg: nDCG@10.
-            recall_at_5: Recall@5.
-            recall_at_10: Recall@10.
+            mrr: Mean Reciprocal Rank, or None if NOT_COLLECTED.
+            ndcg: nDCG@10, or None if NOT_COLLECTED.
+            recall_at_5: Recall@5, or None if NOT_COLLECTED.
+            recall_at_10: Recall@10, or None if NOT_COLLECTED.
             search_latency_ms: Retrieval latency in ms.
             cost_per_query_usd: Estimated USD cost per query.
             latency_p95_ms: p95 end-to-end query latency in ms.
             total_tokens: Total tokens consumed in this evaluation run.
             llm_provider: Provider used (gemini-flash-3.5 | kimi-k2.6 | gemini-3.5).
+            evaluation_mode: "FULL" (ground truth available) or "DIAGNOSTIC".
             run_name: Optional MLflow run name for human readability.
         """
         try:
@@ -216,21 +292,28 @@ class EvaluationService:
             mlflow.set_experiment(settings.mlflow_experiment_name)
 
             with mlflow.start_run(run_name=run_name):
-                # 11 metrics — Rule 86 §6 exact list
+                # Always-real metrics — Rule 86 §6
                 mlflow.log_metric("unified_score", unified_score)
                 mlflow.log_metric("faithfulness", faithfulness)
                 mlflow.log_metric("context_recall", context_recall)
-                mlflow.log_metric("mrr", mrr)
-                mlflow.log_metric("ndcg", ndcg)
-                mlflow.log_metric("recall_at_5", recall_at_5)
-                mlflow.log_metric("recall_at_10", recall_at_10)
                 mlflow.log_metric("search_latency_ms", search_latency_ms)
                 mlflow.log_metric("cost_per_query_usd", cost_per_query_usd)
                 mlflow.log_metric("latency_p95_ms", latency_p95_ms)
                 mlflow.log_metric("total_tokens", float(total_tokens))
 
-                # 1 param — Rule 86 §6
+                # Ground-truth-dependent ranking metrics — only when measured
+                for name, value in (
+                    ("mrr", mrr),
+                    ("ndcg", ndcg),
+                    ("recall_at_5", recall_at_5),
+                    ("recall_at_10", recall_at_10),
+                ):
+                    if value is not None:
+                        mlflow.log_metric(name, value)
+
+                # Params — Rule 86 §6 + P0.6-1 provenance
                 mlflow.log_param("llm_provider", llm_provider)
+                mlflow.log_param("evaluation_mode", evaluation_mode)
 
             logger.info(
                 "MLflow evaluation run logged",

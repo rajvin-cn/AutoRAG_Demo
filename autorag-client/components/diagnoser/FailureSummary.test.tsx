@@ -7,6 +7,8 @@ import type { ScoreResult } from "@/types";
 function makeScore(failure_taxonomy: string[]): ScoreResult {
   return {
     run_id: "018fcf7c-0d73-7e8a-b4f5-5e4f8f3a1b2c",
+    pipeline_id: "pipe-001",
+    status: "blocked",
     unified_score: 0.62,
     recall: 0.71,
     quality: 0.68,

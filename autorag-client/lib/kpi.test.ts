@@ -8,9 +8,9 @@ const NOW = new Date("2026-06-20T12:00:00Z").getTime();
 describe("computeDashboardKpis", () => {
   it("counts active pipelines and averages unified scores", () => {
     const pipelines = [
-      makePipeline({ status: "active", latest_run: makeRun({ unified_score: 0.9 }) }),
-      makePipeline({ status: "draft", latest_run: makeRun({ unified_score: 0.7 }) }),
-      makePipeline({ status: "active", latest_run: null }),
+      makePipeline({ status: "ready", latest_run: makeRun({ unified_score: 0.9 }) }),
+      makePipeline({ status: "pending", latest_run: makeRun({ unified_score: 0.7 }) }),
+      makePipeline({ status: "ready", latest_run: null }),
     ];
 
     const kpis = computeDashboardKpis(pipelines, NOW);
@@ -34,13 +34,13 @@ describe("computeDashboardKpis", () => {
     expect(computeDashboardKpis(pipelines, NOW).evaluationsToday).toBe(1);
   });
 
-  it("counts pending HITL approvals (hitl mode + borderline score)", () => {
+  it("counts pending HITL approvals (borderline score band)", () => {
     const pipelines = [
-      makePipeline({ approval_mode: "hitl", latest_run: makeRun({ unified_score: 0.8 }) }),
-      makePipeline({ approval_mode: "hitl", latest_run: makeRun({ unified_score: 0.92 }) }),
-      makePipeline({ approval_mode: "auto", latest_run: makeRun({ unified_score: 0.8 }) }),
+      makePipeline({ latest_run: makeRun({ unified_score: 0.8 }) }),
+      makePipeline({ latest_run: makeRun({ unified_score: 0.92 }) }),
+      makePipeline({ latest_run: makeRun({ unified_score: 0.75 }) }),
     ];
 
-    expect(computeDashboardKpis(pipelines, NOW).pendingHitl).toBe(1);
+    expect(computeDashboardKpis(pipelines, NOW).pendingHitl).toBe(2);
   });
 });

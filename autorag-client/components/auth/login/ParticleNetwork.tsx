@@ -104,7 +104,7 @@ export function ParticleNetwork() {
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-none absolute inset-0 h-full w-full opacity-60"
+      className="pointer-events-none absolute inset-0 h-full w-full opacity-45"
       aria-hidden="true"
     />
   );

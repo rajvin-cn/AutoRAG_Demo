@@ -23,11 +23,11 @@ interface EvalHistoryChartProps {
 }
 
 const TOOLTIP_STYLE = {
-  backgroundColor: "#0f172a",
-  borderColor: "#334155",
+  backgroundColor: "#FFFFFF",
+  borderColor: "#E6EAF0",
   borderRadius: "6px",
   fontSize: "12px",
-  color: "#f1f5f9",
+  color: "#172033",
 };
 
 export function EvalHistoryChart({ history }: EvalHistoryChartProps) {
@@ -42,21 +42,21 @@ export function EvalHistoryChart({ history }: EvalHistoryChartProps) {
   return (
     <ResponsiveContainer width="100%" height={220}>
       <LineChart data={history} margin={{ top: 4, right: 16, left: -8, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+        <CartesianGrid strokeDasharray="3 3" stroke="#E6EAF0" />
         <XAxis
           dataKey="label"
-          stroke="#64748b"
-          tick={{ fontSize: 11, fill: "#94a3b8" }}
+          stroke="#98A2B3"
+          tick={{ fontSize: 11, fill: "#667085" }}
         />
         <YAxis
           domain={[0, 1]}
-          stroke="#64748b"
-          tick={{ fontSize: 11, fill: "#94a3b8" }}
+          stroke="#98A2B3"
+          tick={{ fontSize: 11, fill: "#667085" }}
           tickFormatter={(v: number) => v.toFixed(1)}
         />
         <Tooltip contentStyle={TOOLTIP_STYLE} />
         <Legend
-          wrapperStyle={{ fontSize: "11px", color: "#94a3b8" }}
+          wrapperStyle={{ fontSize: "11px", color: "#667085" }}
         />
 
         {/* Deployment gate line */}
