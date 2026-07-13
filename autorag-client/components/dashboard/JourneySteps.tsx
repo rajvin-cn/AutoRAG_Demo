@@ -52,6 +52,11 @@ export function JourneySteps({ progress }: { progress: JourneyProgress }) {
       {STEPS.map((s) => {
         const state = stateFor(s.step, progress);
         const Icon = s.icon;
+        // Design 2: active = solid primary fill, not a tint (DESIGN.md
+        // "selected = primary surface" -- the current step reads as the
+        // active CTA, not a passive highlighted state). Done/blocked stay
+        // as bolder-than-Design-1 tints since they aren't the current
+        // selection; todo uses the shared .d2-card elevation language.
         return (
           <Link
             key={s.step}
@@ -59,21 +64,25 @@ export function JourneySteps({ progress }: { progress: JourneyProgress }) {
             className={cn(
               "group flex flex-col gap-2 rounded-xl border p-3.5 transition-all motion-safe:duration-200",
               state === "active"
-                ? "border-[#5B5CE2]/40 bg-[#F5F5FF] shadow-[0_0_20px_-10px_rgba(91,92,226,0.35)] hover:border-[#5B5CE2]/70"
+                ? "border-[#5B5CE2] bg-[#5B5CE2] shadow-[0_4px_16px_-4px_rgba(91,92,226,0.45)] hover:bg-[#4749C7]"
                 : state === "done"
-                  ? "border-emerald-300 bg-emerald-50 hover:border-emerald-400"
+                  ? "border-emerald-400 bg-emerald-50 hover:border-emerald-500"
                   : state === "blocked"
-                    ? "border-rose-300 bg-rose-50 hover:border-rose-400"
-                    : "border-[#E6EAF0] bg-white hover:border-[#C7D0DE] hover:bg-[#F8FAFC]",
+                    ? "border-rose-400 bg-rose-50 hover:border-rose-500"
+                    : "d2-card hover:border-[#98A2B3] hover:bg-[#F8FAFC]",
             )}
           >
             <div className="flex items-center justify-between">
-              <StepBadge step={s.step} state={state} />
+              <StepBadge
+                step={s.step}
+                state={state}
+                className={state === "active" ? "bg-white text-[#5B5CE2] shadow-none" : undefined}
+              />
               <Icon
                 className={cn(
                   "h-3.5 w-3.5",
                   state === "active"
-                    ? "text-[#5B5CE2]"
+                    ? "text-white"
                     : state === "done"
                       ? "text-emerald-600"
                       : state === "blocked"
@@ -84,23 +93,28 @@ export function JourneySteps({ progress }: { progress: JourneyProgress }) {
               />
             </div>
             <div>
-              <h3 className={cn("font-head text-[13px] font-semibold", state === "todo" ? "text-[#667085]" : "text-[#172033]")}>
+              <h3
+                className={cn(
+                  "font-head text-[13px] font-bold",
+                  state === "active" ? "text-white" : state === "todo" ? "text-[#475467]" : "text-[#101828]",
+                )}
+              >
                 {s.title}
               </h3>
-              <p className="mt-0.5 text-[11px] leading-snug text-[#667085]">
+              <p className={cn("mt-0.5 text-[11px] font-medium leading-snug", state === "active" ? "text-white/85" : "text-[#475467]")}>
                 {state === "done" ? `✓ ${s.doneLabel}` : state === "blocked" ? `⚠ ${FAILED_LABEL[s.step] ?? "Blocked"}` : s.desc}
               </p>
             </div>
             <span
               className={cn(
-                "mt-auto inline-flex items-center gap-1 text-[11px] font-semibold",
+                "mt-auto inline-flex items-center gap-1 text-[11px] font-bold",
                 state === "active"
-                  ? "text-[#5B5CE2]"
+                  ? "text-white"
                   : state === "done"
-                    ? "text-emerald-600"
+                    ? "text-emerald-700"
                     : state === "blocked"
-                      ? "text-rose-600"
-                      : "text-[#98A2B3]",
+                      ? "text-rose-700"
+                      : "text-[#667085]",
               )}
             >
               {state === "done" ? "Review" : state === "active" ? "Start now" : state === "blocked" ? "Investigate" : "Open"}

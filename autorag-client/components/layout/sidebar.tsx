@@ -71,11 +71,11 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
         className="flex shrink-0 flex-col gap-1 border-b border-[#D8E0EA] px-4 py-3"
       >
         <Image
-          src="/autorag-logo.jpg"
+          src="/AutoRAG_logo.png"
           alt="AutoRAG Architect"
-          width={130}
-          height={44}
-          className="h-auto w-[110px] object-contain object-left"
+          width={1536}
+          height={1024}
+          className="h-auto w-[188px] object-contain object-left"
           priority
         />
         <span className="text-[10px] font-medium tracking-wider text-[#98A2B3]">

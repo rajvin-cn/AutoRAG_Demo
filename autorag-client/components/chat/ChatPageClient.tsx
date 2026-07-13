@@ -88,7 +88,7 @@ export function ChatPageClient() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, height: "calc(100vh - 160px)", minHeight: 600 }}>
       <header style={{ flexShrink: 0 }}>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#F1F5F9", marginBottom: 4 }}>AI Chat Playground</h1>
+        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#101828", marginBottom: 4 }}>AI Chat Playground</h1>
         <p style={{ fontSize: 13, color: "#667085" }}>
           Chat against a pipeline version — see retrieved chunks, Unified Score, and Faithfulness per response
         </p>

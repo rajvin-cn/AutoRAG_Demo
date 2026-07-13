@@ -54,7 +54,7 @@ export function CostAnalyticsPageClient() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <header>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#F1F5F9", marginBottom: 4 }}>Cost Analytics</h1>
+        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#101828", marginBottom: 4 }}>Cost Analytics</h1>
         <p style={{ fontSize: 13, color: "#667085" }}>
           Token usage and cost per agent, provider, and time period — sourced from{" "}
           <code style={{ color: "#F59E0B", fontSize: 11 }}>llm_service.py</code> (Rule 86 single cost source)

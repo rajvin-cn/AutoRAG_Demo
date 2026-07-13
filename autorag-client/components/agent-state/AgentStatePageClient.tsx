@@ -126,7 +126,7 @@ function JsonValue({ val }: { val: unknown }) {
   if (Array.isArray(val)) return (
     <span style={{ color: "#60A5FA" }}>[{val.map(String).join(", ")}]</span>
   );
-  return <span style={{ color: "#F1F5F9" }}>&quot;{String(val)}&quot;</span>;
+  return <span style={{ color: "#101828" }}>&quot;{String(val)}&quot;</span>;
 }
 
 function StateSection({ section }: { section: typeof GRAPH_STATE_SECTIONS[0] }) {
@@ -180,7 +180,7 @@ export function AgentStatePageClient() {
       {/* Header */}
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
         <div>
-          <h1 style={{ fontSize: 24, fontWeight: 700, color: "#F1F5F9", marginBottom: 4 }}>
+          <h1 style={{ fontSize: 24, fontWeight: 700, color: "#101828", marginBottom: 4 }}>
             LangGraph State Viewer
           </h1>
           <p style={{ fontSize: 13, color: "#667085" }}>

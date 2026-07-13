@@ -137,8 +137,8 @@ export function PipelineTable({ pipelines, isLoading, error, onRetry }: Pipeline
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="bg-[#F8FAFC] text-xs uppercase tracking-wide text-[#475467]">
-              <tr className="border-b border-[#E4E7EC]">
+            <thead className="bg-[#F3F6FA] text-xs font-bold uppercase tracking-wide text-[#344054]">
+              <tr className="border-b border-[#CBD5E1]">
                 <Th label="Pipeline" active={sortKey === "name"} dir={sortDir} onSort={() => toggleSort("name")} />
                 <Th label="Status" active={sortKey === "status"} dir={sortDir} onSort={() => toggleSort("status")} />
                 <Th label="Unified Score" active={sortKey === "score"} dir={sortDir} onSort={() => toggleSort("score")} />
@@ -148,15 +148,15 @@ export function PipelineTable({ pipelines, isLoading, error, onRetry }: Pipeline
             </thead>
             <tbody>
               {rows.map((p) => (
-                <tr key={p.id} className="border-b border-[#E4E7EC] hover:bg-[#F8FAFC]">
+                <tr key={p.id} className="border-b border-[#E4E7EC] hover:bg-[#F3F6FA]">
                   <td className="px-4 py-3">
-                    <p className="font-medium text-[#101828]">{p.name || `Pipeline ${p.id.slice(0, 8)}`}</p>
-                    <p className="text-xs text-[#667085]">v{p.current_version}</p>
+                    <p className="font-bold text-[#101828]">{p.name || `Pipeline ${p.id.slice(0, 8)}`}</p>
+                    <p className="text-xs font-medium text-[#667085]">v{p.current_version}</p>
                   </td>
                   <td className="px-4 py-3"><PipelineStatusBadge status={p.status} /></td>
                   <td className="px-4 py-3"><ScoreCell pipeline={p} /></td>
-                  <td className="px-4 py-3 font-mono text-xs text-[#3448C5]">{p.current_version}</td>
-                  <td className="px-4 py-3 text-xs text-[#667085]">{relativeTime(p.latest_run?.finished_at)}</td>
+                  <td className="px-4 py-3 font-mono text-xs font-semibold text-[#3448C5]">{p.current_version}</td>
+                  <td className="px-4 py-3 text-xs font-medium text-[#667085]">{relativeTime(p.latest_run?.finished_at)}</td>
                 </tr>
               ))}
             </tbody>
@@ -194,7 +194,7 @@ function ScoreCell({ pipeline }: { pipeline: PipelineWithRun }) {
 }
 
 function Panel({ children }: { children: React.ReactNode }) {
-  return <div className="panel-card overflow-hidden">{children}</div>;
+  return <div className="d2-card overflow-hidden">{children}</div>;
 }
 
 interface ThProps {

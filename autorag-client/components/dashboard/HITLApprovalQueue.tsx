@@ -49,7 +49,7 @@ export function HITLApprovalQueue({ pipelines, onActionComplete }: HITLApprovalQ
   // was a near-empty ~180px box; the message now lives inline in the header row).
   if (pending.length === 0) {
     return (
-      <section className="panel-card flex min-h-[76px] items-center gap-3 px-4 py-3">
+      <section className="d2-card flex min-h-[76px] items-center gap-3 px-4 py-3">
         <h2 className="shrink-0 text-sm font-semibold text-[#101828]">HITL Approval Queue</h2>
         <span className="shrink-0 rounded-full bg-[#F3F6FA] px-2 py-0.5 text-xs font-semibold text-[#667085]">0</span>
         <span className="truncate text-xs text-[#667085]">
@@ -60,7 +60,7 @@ export function HITLApprovalQueue({ pipelines, onActionComplete }: HITLApprovalQ
   }
 
   return (
-    <section className="panel-card overflow-hidden">
+    <section className="d2-card overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}

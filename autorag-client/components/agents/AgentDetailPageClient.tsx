@@ -51,7 +51,7 @@ export function AgentDetailPageClient({ agentId }: Props) {
           fontSize: 16, fontWeight: 800, color: meta.color,
         }}>{meta.num}</div>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, color: "#F1F5F9", marginBottom: 2 }}>
+          <h1 style={{ fontSize: 22, fontWeight: 700, color: "#101828", marginBottom: 2 }}>
             {meta.label} Agent
           </h1>
           <p style={{ fontSize: 13, color: "#667085" }}>

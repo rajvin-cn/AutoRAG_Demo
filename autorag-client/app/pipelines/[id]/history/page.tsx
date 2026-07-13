@@ -1,4 +1,5 @@
 import { AppShell } from "@/components/layout/AppShell";
+import { BackButton } from "@/components/ui/back-button";
 import { PipelineHistoryPageClient } from "@/components/pipeline-history/PipelineHistoryPageClient";
 
 interface Props {
@@ -14,6 +15,7 @@ export default async function PipelineHistoryPage({ params }: Props) {
   const { id } = await params;
   return (
     <AppShell title="Pipeline History">
+      <BackButton href="/pipelines" label="Back to Pipelines" className="mb-1" />
       <PipelineHistoryPageClient pipelineId={id} />
     </AppShell>
   );

@@ -65,7 +65,7 @@ export function HelpPageClient() {
 
       {/* Header */}
       <header>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#F1F5F9", marginBottom: 4 }}>
+        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#101828", marginBottom: 4 }}>
           Help &amp; Documentation
         </h1>
         <p style={{ fontSize: 14, color: "#667085" }}>
@@ -89,7 +89,7 @@ export function HelpPageClient() {
                 display: "flex", alignItems: "center", gap: 10,
                 padding: "10px 14px", borderRadius: 8, textDecoration: "none",
                 background: `${color}10`, border: `1px solid ${color}30`,
-                color: "#E7ECFA", fontSize: 13, fontWeight: 500,
+                color: "#101828", fontSize: 13, fontWeight: 500,
                 transition: "background 140ms",
               }}
             >
@@ -113,7 +113,7 @@ export function HelpPageClient() {
               href={route}
               style={{
                 display: "flex", gap: 12, padding: "12px 14px", borderRadius: 8,
-                background: "rgba(255,255,255,0.02)", border: "1px solid #E4E7EC",
+                background: "#FFFFFF", border: "1px solid #E4E7EC",
                 textDecoration: "none", transition: "background 140ms",
               }}
             >
@@ -125,7 +125,7 @@ export function HelpPageClient() {
                 <Icon style={{ width: 15, height: 15, color }} />
               </div>
               <div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "#E7ECFA", marginBottom: 3 }}>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "#101828", marginBottom: 3 }}>
                   {label}
                   <span style={{ fontSize: 11, color: "#667085", marginLeft: 8 }}>{route}</span>
                 </div>
@@ -143,10 +143,10 @@ export function HelpPageClient() {
         </h2>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           {FAQS.map(({ q, a }) => (
-            <div key={q} style={{ borderBottom: "1px solid rgba(99,120,255,0.08)", paddingBottom: 16 }}>
+            <div key={q} style={{ borderBottom: "1px solid #E4E7EC", paddingBottom: 16 }}>
               <div style={{ display: "flex", gap: 10, marginBottom: 6 }}>
                 <HelpCircle style={{ width: 15, height: 15, color: "#60A5FA", flexShrink: 0, marginTop: 1 }} />
-                <span style={{ fontSize: 14, fontWeight: 600, color: "#E7ECFA" }}>{q}</span>
+                <span style={{ fontSize: 14, fontWeight: 600, color: "#101828" }}>{q}</span>
               </div>
               <p style={{ fontSize: 13, color: "#667085", lineHeight: 1.6, marginLeft: 25 }}>{a}</p>
             </div>
@@ -174,10 +174,10 @@ export function HelpPageClient() {
               key={path}
               style={{
                 padding: "8px 12px", borderRadius: 6, fontSize: 12, color: "#667085",
-                background: "rgba(99,120,255,0.04)", border: "1px solid rgba(99,120,255,0.08)",
+                background: "#F3F6FA", border: "1px solid #E4E7EC",
               }}
             >
-              <div style={{ fontWeight: 600, color: "#B0C0E0", marginBottom: 2 }}>{label}</div>
+              <div style={{ fontWeight: 600, color: "#101828", marginBottom: 2 }}>{label}</div>
               <code style={{ fontSize: 10, color: "#667085" }}>{path}</code>
             </div>
           ))}
@@ -188,7 +188,7 @@ export function HelpPageClient() {
       <section style={{ ...CARD, display: "flex", alignItems: "center", gap: 16 }}>
         <MessageCircle style={{ width: 28, height: 28, color: "#60A5FA", flexShrink: 0 }} />
         <div>
-          <div style={{ fontSize: 14, fontWeight: 600, color: "#E7ECFA" }}>Need help?</div>
+          <div style={{ fontSize: 14, fontWeight: 600, color: "#101828" }}>Need help?</div>
           <div style={{ fontSize: 13, color: "#667085" }}>
             Contact <strong style={{ color: "#F97316" }}>Mahesh Kumar</strong> or{" "}
             <strong style={{ color: "#F97316" }}>Bhavesh Patel</strong> — project leads for AutoRAG Architect.

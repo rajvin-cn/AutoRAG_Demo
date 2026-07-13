@@ -9,7 +9,6 @@ import { JourneySteps, type JourneyProgress } from "@/components/dashboard/Journ
 import { KpiRow } from "@/components/dashboard/KpiRow";
 import { PipelineTable } from "@/components/dashboard/PipelineTable";
 import { WelcomeHero } from "@/components/dashboard/WelcomeHero";
-import { SectionCard } from "@/components/ui/section-card";
 import { usePipelines } from "@/hooks/use-pipelines";
 import { computeDashboardKpis } from "@/lib/kpi";
 import { DEPLOY_GATE } from "@/lib/score";
@@ -71,14 +70,23 @@ export function DashboardView() {
   );
 
   return (
-    <div className="flex flex-col gap-6">
+    // d2-canvas + negative-margin reclaim: AppShell's shared <main> applies
+    // px-6 py-5 pb-10 padding around {children} on top of its own .page-bg
+    // color -- reclaiming that padding here and repainting a visibly darker
+    // canvas underneath it is how this Design 2 experiment gets real
+    // canvas-vs-card contrast without editing the shared AppShell/.page-bg
+    // (which would leak onto every other page).
+    <div className="d2-canvas -mx-6 -mb-10 -mt-5 flex flex-col gap-6 px-6 pb-10 pt-5">
       <WelcomeHero progress={progress} />
 
       {/* Guided journey */}
       <section>
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="font-head text-base font-semibold text-[#172033]">Your journey</h2>
-          <span className="text-xs text-[#98A2B3]">4 steps from document to deployed pipeline</span>
+          <h2 className="flex items-center gap-2 font-head text-base font-bold text-[#101828]">
+            <span className="d2-section-rule" aria-hidden="true" />
+            Your journey
+          </h2>
+          <span className="text-xs font-medium text-[#667085]">4 steps from document to deployed pipeline</span>
         </div>
         <JourneySteps progress={progress} />
       </section>
@@ -86,8 +94,11 @@ export function DashboardView() {
       {/* Live vitals */}
       <section>
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="font-head text-base font-semibold text-[#172033]">Platform vitals</h2>
-          <Link href="/observe" className="text-xs font-semibold text-blue-600 hover:text-blue-500">
+          <h2 className="flex items-center gap-2 font-head text-base font-bold text-[#101828]">
+            <span className="d2-section-rule" aria-hidden="true" />
+            Platform vitals
+          </h2>
+          <Link href="/observe" className="text-xs font-bold text-[#5B5CE2] hover:text-[#4749C7]">
             Full observability →
           </Link>
         </div>
@@ -97,18 +108,24 @@ export function DashboardView() {
       {/* Approvals — only meaningful when something is waiting */}
       <HITLApprovalQueue pipelines={pipelines} onActionComplete={refetch} />
 
-      {/* Pipelines */}
-      <SectionCard
-        title="Pipelines"
-        description="Every pipeline with its latest evaluation score"
-        actions={
-          <Link href="/pipelines" className="text-xs font-semibold text-[#5B5CE2] hover:text-[#4749C7]">
+      {/* Pipelines -- inline d2-card wrapper instead of the shared SectionCard
+          component (also used by /evaluate) to keep this Design 2 experiment
+          strictly isolated to /dashboard. */}
+      <section className="d2-card px-6 py-5">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 font-head text-base font-bold text-[#101828]">
+              <span className="d2-section-rule" aria-hidden="true" />
+              Pipelines
+            </h2>
+            <p className="mt-0.5 text-xs font-medium text-[#475467]">Every pipeline with its latest evaluation score</p>
+          </div>
+          <Link href="/pipelines" className="text-xs font-bold text-[#5B5CE2] hover:text-[#4749C7]">
             History →
           </Link>
-        }
-      >
+        </div>
         <PipelineTable pipelines={pipelines} isLoading={isLoading} error={error} onRetry={refetch} />
-      </SectionCard>
+      </section>
 
       {/* Deep-dive shortcuts */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -123,19 +140,19 @@ export function DashboardView() {
           <Link
             key={s.href}
             href={s.href}
-            className="group panel-card flex flex-col gap-3 px-4 py-4"
+            className="group d2-card flex flex-col gap-3 px-4 py-4"
           >
             <span
               className="flex h-9 w-9 items-center justify-center rounded-lg"
-              style={{ backgroundColor: `${s.color}14` }}
+              style={{ backgroundColor: `${s.color}33` }}
             >
               <s.icon className="h-4 w-4" style={{ color: s.color }} aria-hidden="true" />
             </span>
             <div>
-              <div className="text-[13px] font-semibold text-[#101828]">{s.label}</div>
-              <div className="mt-0.5 text-[11px] leading-relaxed text-[#475467]">{s.desc}</div>
+              <div className="text-[13px] font-bold text-[#101828]">{s.label}</div>
+              <div className="mt-0.5 text-[11px] font-medium leading-relaxed text-[#475467]">{s.desc}</div>
             </div>
-            <span className="mt-auto inline-flex items-center gap-1 text-[11px] font-semibold text-[#5B5CE2]">
+            <span className="mt-auto inline-flex items-center gap-1 text-[11px] font-bold text-[#5B5CE2]">
               Open
               <ArrowRight className="h-3 w-3 transition-transform motion-safe:duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
             </span>

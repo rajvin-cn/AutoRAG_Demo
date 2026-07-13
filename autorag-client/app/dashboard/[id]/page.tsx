@@ -1,4 +1,5 @@
 import { AppShell } from "@/components/layout/AppShell";
+import { BackButton } from "@/components/ui/back-button";
 import { PipelineRunView } from "@/components/dashboard/PipelineRunView";
 
 /**
@@ -15,6 +16,7 @@ export default async function PipelineRunPage({
   const { id } = await params;
   return (
     <AppShell title="Pipeline Progress">
+      <BackButton href="/dashboard" label="Back to Dashboard" className="mb-1" />
       <PipelineRunView pipelineId={id} />
     </AppShell>
   );

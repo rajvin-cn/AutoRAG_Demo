@@ -185,7 +185,7 @@ export function PromptStudioPageClient() {
 
       {/* Header */}
       <header>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#F1F5F9", marginBottom: 4 }}>Prompt Studio</h1>
+        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#101828", marginBottom: 4 }}>Prompt Studio</h1>
         <p style={{ fontSize: 13, color: "#667085" }}>
           Jinja2 prompt templates with version history — all prompts include the mandatory
           {" "}<code style={{ color: "#F59E0B", fontSize: 11 }}>&quot;Do not invent facts if the context is empty&quot;</code> constraint
@@ -239,7 +239,7 @@ export function PromptStudioPageClient() {
               <FileCode style={{ width: 18, height: 18, color: selected.color }} />
             </div>
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 16, fontWeight: 700, color: "#E7ECFA" }}>{selected.agent}</div>
+              <div style={{ fontSize: 16, fontWeight: 700, color: "#101828" }}>{selected.agent}</div>
               <div style={{ display: "flex", gap: 8, marginTop: 2 }}>
                 <span style={{ fontSize: 11, color: selected.color, background: `${selected.color}15`, padding: "1px 7px", borderRadius: 999, border: `1px solid ${selected.color}30` }}>
                   {selected.version}

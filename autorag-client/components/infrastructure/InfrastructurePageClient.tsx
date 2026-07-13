@@ -156,7 +156,7 @@ export function InfrastructurePageClient() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <header>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#F1F5F9", marginBottom: 4 }}>Infrastructure Dashboard</h1>
+        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#101828", marginBottom: 4 }}>Infrastructure Dashboard</h1>
         <p style={{ fontSize: 13, color: "#667085" }}>
           ECS Fargate, Redis, Supabase, Prometheus, Grafana, and MLflow service health
         </p>
@@ -219,7 +219,7 @@ export function InfrastructurePageClient() {
                   <CategoryIcon style={{ width: 15, height: 15, color: stat.color }} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: "#E7ECFA" }}>{svc.name}</div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "#101828" }}>{svc.name}</div>
                   <div style={{ fontSize: 10, color: "#667085" }}>{svc.category}</div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>

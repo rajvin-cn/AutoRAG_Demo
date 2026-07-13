@@ -92,7 +92,7 @@ export function DatasetsPageClient() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <header>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#F1F5F9", marginBottom: 4 }}>Dataset Manager</h1>
+        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#101828", marginBottom: 4 }}>Dataset Manager</h1>
         <p style={{ fontSize: 13, color: "#667085" }}>
           Versioned Q&A datasets for evaluation, adversarial testing, and MLflow experiment tracking
         </p>
@@ -162,7 +162,7 @@ export function DatasetsPageClient() {
             </div>
             <div style={{ flex: 1 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                <span style={{ fontSize: 16, fontWeight: 700, color: "#E7ECFA" }}>{ds.name}</span>
+                <span style={{ fontSize: 16, fontWeight: 700, color: "#101828" }}>{ds.name}</span>
                 <span style={{
                   fontSize: 10, color: ds.color, background: `${ds.color}15`,
                   padding: "1px 7px", borderRadius: 999, border: `1px solid ${ds.color}30`,

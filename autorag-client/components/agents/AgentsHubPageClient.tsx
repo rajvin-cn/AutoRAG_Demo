@@ -26,7 +26,7 @@ export function AgentsHubPageClient() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <header>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#F1F5F9", marginBottom: 4 }}>Agent Control Center</h1>
+        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#101828", marginBottom: 4 }}>Agent Control Center</h1>
         <p style={{ fontSize: 13, color: "#667085" }}>
           9-agent LangGraph loop — click any agent to view run history, I/O, tokens, cost, and retry traces
         </p>
@@ -71,7 +71,7 @@ export function AgentsHubPageClient() {
                   fontSize: 14, fontWeight: 800, color: a.color,
                 }}>{a.num}</div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: "#E7ECFA" }}>{a.label}</div>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: "#101828" }}>{a.label}</div>
                   <div style={{ fontSize: 11, color: "#667085" }}>{a.provider}</div>
                 </div>
                 {a.lastStatus === "success"

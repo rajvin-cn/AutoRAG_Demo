@@ -110,7 +110,7 @@ export function ChunkExplorerPageClient() {
 
       {/* Header */}
       <header>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#F1F5F9", marginBottom: 4 }}>
+        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#101828", marginBottom: 4 }}>
           Chunk Explorer
         </h1>
         <p style={{ fontSize: 13, color: "#667085" }}>
@@ -122,7 +122,7 @@ export function ChunkExplorerPageClient() {
       <div style={{ ...CARD, display: "flex", alignItems: "center", gap: 14 }}>
         <FileText style={{ width: 18, height: 18, color: "#60A5FA", flexShrink: 0 }} />
         <div>
-          <div style={{ fontSize: 14, fontWeight: 600, color: "#E7ECFA" }}>{MOCK_DOC}</div>
+          <div style={{ fontSize: 14, fontWeight: 600, color: "#101828" }}>{MOCK_DOC}</div>
           <div style={{ fontSize: 12, color: "#667085" }}>142 total chunks · pipeline: pipe_018fd4cc · 3 strategies compared</div>
         </div>
       </div>

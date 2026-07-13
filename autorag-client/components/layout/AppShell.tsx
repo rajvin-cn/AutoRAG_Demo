@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { DashboardTopbar } from "@/components/layout/DashboardTopbar";
 import { Sidebar } from "@/components/layout/sidebar";
+import { ScrollToTop } from "@/components/ui/scroll-to-top";
 
 interface AppShellProps {
   title?: string;
@@ -47,6 +48,8 @@ export function AppShell({ title, children }: AppShellProps) {
           <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-2 px-6 py-5 pb-10">
             {children}
           </div>
+
+          <ScrollToTop />
         </main>
       </div>
     </div>

@@ -79,7 +79,7 @@ export function EmbeddingExplorerPageClient() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <header>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#F1F5F9", marginBottom: 4 }}>Embedding Explorer</h1>
+        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#101828", marginBottom: 4 }}>Embedding Explorer</h1>
         <p style={{ fontSize: 13, color: "#667085" }}>
           Semantic search via Supabase Vector (pgvector) — Gemini Embedding 2, 768-dim, cosine similarity
         </p>
