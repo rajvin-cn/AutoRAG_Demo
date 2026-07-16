@@ -60,7 +60,7 @@ Maps every architectural component to the LLD section where its implementation i
 | --- | --- |
 | Supabase PostgreSQL (10 tables) | §3 |
 | Supabase Vector (pgvector) | §4 |
-| 25 REST API endpoints | §5 |
+| 38 REST API endpoints (route-decorator-verified 16-Jul-2026) | §5 |
 | LangGraph GraphState + PostgresSaver | §6 |
 | All 9 Agent classes | §7 |
 | PipelineService, EvaluationService, SupabaseService, LLMService | §8 |

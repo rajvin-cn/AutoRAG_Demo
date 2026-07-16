@@ -38,7 +38,7 @@ KIMI_API_KEY=your-euri-gateway-key-here       # fallback provider — same EURI 
 SUPABASE_URL=https://your-project.supabase.co # from supabase.com → Settings → API
 SUPABASE_KEY=your-anon-key-here               # from supabase.com → Settings → API
 SUPABASE_DB_URL=postgresql://...              # from supabase.com → Settings → Database
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/autorag   # local Docker DB
+DATABASE_URL=postgresql+asyncpg://postgres:...@db.your-project.supabase.co:5432/postgres  # Supabase Cloud — same DB Docker uses by default (docker-compose.yml)
 REDIS_URL=redis://localhost:6379
 ```
 
@@ -48,7 +48,7 @@ REDIS_URL=redis://localhost:6379
 
 ### Launch Mode 1 — Full Docker (Recommended for New Developers)
 
-**What runs:** Everything inside Docker — PostgreSQL, Redis, FastAPI backend, Next.js frontend, Prometheus, Grafana.
+**What runs:** Everything inside Docker except the database — Redis, FastAPI backend, Next.js frontend, Prometheus, Grafana. The backend connects to Supabase Cloud (your `.env`'s `DATABASE_URL`) — same database as every native `uvicorn --reload` session, so there's no risk of Docker and native runs silently diverging onto different data. A fully offline local-Postgres mode exists too — see the note after this section.
 
 **What you need:** Docker Desktop only. No Python, no Node.js required on your machine.
 
@@ -78,21 +78,28 @@ docker compose down
 | http://localhost:9090 | Prometheus metrics UI |
 | http://localhost:3001 | Grafana dashboards |
 
+> 💡 **Want a fully offline, disposable local database instead of Supabase Cloud?**
+> Layer the local override: `docker compose -f docker-compose.yml -f docker-compose.local.yml up -d`.
+> This adds a local Postgres container and points the backend at it instead —
+> useful for isolated testing, but your data won't match Supabase Cloud or
+> anyone else's session. Not the default; see `.claude/docs/docker-guide.md`
+> for the full two-mode explanation.
+
 ---
 
 ### Launch Mode 2 — Hybrid (Docker for Infra + Native Backend + Native Frontend)
 
-**What runs:** Docker handles PostgreSQL and Redis only. You run the backend and frontend natively on your machine for faster code reloading.
+**What runs:** Docker handles Redis only — the backend connects to Supabase Cloud via `.env`, same as Mode 1. You run the backend and frontend natively on your machine for faster code reloading.
 
 **What you need:** Docker Desktop + Python 3.11 + `uv` + Node.js 20+
 
 > 💡 **What is `uv`?** `uv` is the Python package manager this project uses instead of pip or poetry. It is faster, handles virtual environments automatically, and uses `uv.lock` for reproducible installs. Install it once with `pip install uv` or via [docs.astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/).
 
-**Terminal 1 — Start infrastructure (PostgreSQL + Redis):**
+**Terminal 1 — Start infrastructure (Redis only — the database is Supabase Cloud via `.env`):**
 
 ```bash
 # 📍 PROJECT ROOT
-docker compose up -d postgres redis
+docker compose up -d redis
 ```
 
 **Terminal 2 — Start the FastAPI backend with `uv`:**
@@ -130,8 +137,8 @@ npm run dev --workspace=autorag-client   # Start Next.js dev server
 **What you need:** Docker Desktop + Python 3.11 + `uv`
 
 ```bash
-# 📍 PROJECT ROOT — start DB + Redis
-docker compose up -d postgres redis
+# 📍 PROJECT ROOT — start Redis (database is Supabase Cloud via .env)
+docker compose up -d redis
 
 # 📍 autorag-server/ — install and run backend
 cd autorag-server
@@ -218,7 +225,7 @@ docker compose exec autorag-server uv run alembic upgrade head
 
 ### 📖 Reference (Read When Needed)
 11. [Daily Developer Commands](#11-daily-developer-commands)
-12. [API Endpoints — 24 URLs](#12-api-endpoints--24-urls)
+12. [API Endpoints — 24 of 38 URLs](#12-api-endpoints--24-of-38-urls)
 13. [Deployment & Quality Gates](#13-deployment--quality-gates)
 14. [CI/CD Pipeline — Automated Quality Control](#14-cicd-pipeline--automated-quality-control)
 15. [Environments — Local vs Dev vs Production](#15-environments--local-vs-dev-vs-production)
@@ -424,7 +431,7 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 
 | What It Does | Technology Used | Plain-English Explanation |
 |-------------|----------------|--------------------------|
-| **Backend API** | Python 3.11 + FastAPI | The engine that runs all 9 agents and exposes the 14 web endpoints |
+| **Backend API** | Python 3.11 + FastAPI | The engine that runs all 9 agents and exposes 38 web endpoints |
 | **Agent Orchestration** | LangGraph + Redis | LangGraph = the flowchart that controls agent order and decisions. Redis = fast in-memory queue between agents |
 | **Frontend Dashboard** | Next.js 15 + TypeScript + Tailwind CSS | The web interface your team uses to monitor pipelines, scores, and deployments |
 | **Developer Tool** | VS Code Extension | Optional tool that lets engineers query the system from their code editor |
@@ -464,7 +471,7 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 | **Monitoring** | Prometheus + Grafana | Collects performance numbers + displays them as live dashboards |
 | **Experiment tracking** | MLflow | Records every AI experiment — what settings were tried, what scores resulted |
 | **Notifications** | SendGrid + WhatsApp (Wati/Twilio) | Sends email + WhatsApp alerts when human approval is needed |
-| **API testing** | Postman | Tool to manually test the 14 API endpoints |
+| **API testing** | Postman | Tool to manually test the 38 API endpoints |
 | **Automated pipeline** | GitHub Actions (8 stages) | Runs quality checks automatically on every code change |
 
 ### Developer Quality Tools
@@ -478,7 +485,7 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 | **Prettier** | TypeScript / JSON / Markdown | Automatically formats files consistently |
 | **Turborepo** | Monorepo | Runs build and lint tasks across frontend + extension in parallel |
 | **Alembic** | Database | Manages database schema changes safely *(like version control for table structures)* |
-| **Playwright** | End-to-End tests | Simulates a real user going through the API endpoints (24 total) |
+| **Playwright** | End-to-End tests | Simulates a real user going through the API endpoints (38 total) |
 | **pre-commit** | Git | Runs quality checks automatically before any code is committed |
 
 ### Frontend Design System
@@ -487,11 +494,11 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 
 | Property | Standard |
 |----------|----------|
-| **Theme** | Dark-first Enterprise AI Command Center |
+| **Theme** | Light-first (ADR-008, 12-Jul-2026) — dark mode is opt-in, not default. `/login` is the one documented dark-mode exception. |
 | **Framework** | Next.js 15 + TypeScript + Tailwind CSS + shadcn/ui |
-| **Accent color** | `#7C3AED` Deep Purple |
-| **Background** | `#030712` |
-| **Card background** | `#0F172A` |
+| **Accent color** | `#5B5CE2` Indigo |
+| **Canvas** | `#F6F8FC` |
+| **Card surface** | `#FFFFFF` |
 | **Fonts** | Inter (UI) + JetBrains Mono (code + trace IDs) |
 | **Animations** | `prefers-reduced-motion` guard required on all CSS transitions |
 
@@ -523,7 +530,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 ├── 📁 .claude/                        ← AI ENGINEERING OPERATING SYSTEM
 │   │                                    (AI coding assistants read this before writing any code)
 │   ├── CLAUDE.md                      ← Master rules — 18 coding rules, forbidden patterns
-│   ├── PLAN.md                        ← 6-phase roadmap (A-F) + 28-engineer team assignments
+│   ├── PLAN.md                        ← 7-phase roadmap (A-G) + 28-engineer team assignments
 │   ├── TASK_TRACKER.md                ← Unified execution board — canonical status for all 28 team members (Phase, Task ID, Team, Status, Task naming format)
 │   ├── MEMORY.md                      ← Frozen contracts, lessons learned, anti-patterns
 │   ├── adr/                           ← Architecture Decision Records — WHY we chose each technology
@@ -547,11 +554,11 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │   │   ├── main.py                    ← Entry point — starts the FastAPI application
 │   │   ├── api/v1/                    ← Versioned FastAPI routers (mounted at /api/v1/)
 │   │   ├── core/                      ← Config, security, shared utilities
-│   │   ├── routes/                    ← The 14 API endpoints (receive requests only — no logic)
+│   │   ├── routes/                    ← The 38 API endpoints (receive requests only — no logic)
 │   │   ├── auth/                      ← JWT auth helpers, token validation
 │   │   ├── services/                  ← All business logic lives here
 │   │   ├── repositories/              ← All database read/write operations live here
-│   │   ├── models/                    ← Database table definitions (9 tables)
+│   │   ├── models/                    ← Database table definitions (10 tables)
 │   │   ├── db/                        ← Database connection and session management
 │   │   ├── graph/                     ← LangGraph agent node functions (the 9 agents)
 │   │   ├── rag/                       ← RAG pipeline (chunking/, ingestion/ sub-modules)
@@ -562,7 +569,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │   │   ├── prompts/                   ← Jinja2 prompt templates (versioned, PII-free)
 │   │   └── utils/                     ← Shared helpers (date, logging, UUID, formatting)
 │   ├── migrations/                    ← Alembic database migration files
-│   │   └── versions/                  ← 0001_base → … → 0008_documents_table → 0009_eval_failed_status (9 total)
+│   │   └── versions/                  ← 0001_base → … → 0012_document_ingestion_evidence → 0013_add_draft_status_to_pipelines (13 total)
 │   ├── tests/
 │   │   ├── unit/                      ← Fast tests with no database required
 │   │   ├── integration/               ← Real database + real API tests
@@ -617,7 +624,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │
 ├── 📁 architecture/                   ← HUMAN-READABLE ARCHITECTURE DOCS
 │   ├── README.md                      ← Navigation index for leads and reviewers
-│   └── adr-index.md                   ← All 7 technology decisions summarised
+│   └── adr-index.md                   ← All 8 technology decisions summarised
 │
 ├── 📁 scripts/                        ← UTILITY SCRIPTS
 │   ├── dev-setup.sh                   ← First-time setup script (Mac/Linux)
@@ -643,7 +650,8 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │   ├── Git_Branching_Strategy_and_Team_Workflow_Guide.md ← Git workflow, branching strategy, PR process
 │   ├── autorag-task-tracker.html      ← (moved to project_docs/autorag-task-tracker.html)
 │   └── team-1/ … team-10/             ← One STARTER_KIT.md per team — task specs, acceptance criteria, branch names
-├── 📄 docker-compose.yml              ← Starts all 7 local services: PostgreSQL, Redis, backend, frontend, Prometheus, Grafana
+├── 📄 docker-compose.yml              ← Cloud mode (default): 6 services — Redis, backend, frontend, Prometheus, Grafana (backend uses Supabase Cloud)
+├── 📄 docker-compose.local.yml        ← Local-mode override: adds a disposable local Postgres — layer with -f, not standalone
 ├── 📄 Makefile                        ← Shortcut commands: make lint / make test / make format
 ├── 📄 package.json                    ← Node.js workspace root (manages frontend + extension)
 ├── 📄 turbo.json                      ← Turborepo config — runs tasks in parallel across workspaces
@@ -824,8 +832,8 @@ SUPABASE_URL=https://your-project-id.supabase.co
 SUPABASE_KEY=your-anon-public-key-here
 SUPABASE_DB_URL=postgresql://postgres:your-password@db.your-project-id.supabase.co:5432/postgres
 
-# ── Local Database (for your laptop — uses Docker) ───────────────
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/autorag
+# ── Database (Supabase Cloud — same DB Docker Cloud mode uses by default) ─
+DATABASE_URL=postgresql+asyncpg://postgres:your-password@db.your-project-id.supabase.co:5432/postgres
 
 # ── Cache & Task Queue ──────────────────────────────────────────
 REDIS_URL=redis://localhost:6379
@@ -865,13 +873,12 @@ docker compose up --build
 
 On first run, Docker will:
 1. Build container images for the backend and frontend
-2. Start PostgreSQL (database)
-3. Start Redis (task queue + cache)
-4. Start the FastAPI backend (on port 8000)
-5. Start the Next.js frontend (on port 3000)
-6. Start Prometheus (metrics, on port 9090)
-7. Start Grafana (dashboards, on port 3001)
-8. Automatically apply all database migrations
+2. Start Redis (task queue + cache)
+3. Start the FastAPI backend (on port 8000) — connects to Supabase Cloud via your `.env`
+4. Start the Next.js frontend (on port 3000)
+5. Start Prometheus (metrics, on port 9090)
+6. Start Grafana (dashboards, on port 3001)
+7. Automatically apply all database migrations (against Supabase Cloud)
 
 **Subsequent runs** (images already built — instant):
 
@@ -879,13 +886,12 @@ On first run, Docker will:
 docker compose up
 ```
 
-You should see all 7 services start:
+You should see all 6 services start:
 
 ```
 autorag-server    | INFO:     Uvicorn running on http://127.0.0.1:8000
 autorag-client    | ▲ Next.js 15.x.x
 autorag-client    | ✓ Ready in 2.1s
-autorag-postgres  | [1] LOG:  database system is ready to accept connections
 autorag-redis     | * Ready to accept connections
 prometheus        | level=info msg="Listening on" address=:9090
 grafana           | t=2026-05-29 msg="Server started"
@@ -905,7 +911,7 @@ docker compose logs -f         # Watch live logs
 
 ```bash
 docker compose down            # Stop all services
-docker compose down -v         # Stop + delete local database (clean slate)
+docker compose down -v         # Stop + wipe Redis volume (Cloud mode has no local DB to wipe)
 ```
 
 [↑ Back to Table of Contents](#-table-of-contents)
@@ -991,11 +997,11 @@ make test          # Run all backend tests (pytest)
 ```bash
 # ── Start / Stop All Services ─────────────────────────────────────────
 # 📍 PROJECT ROOT
-docker compose up --build          # Build images + start all 7 services
+docker compose up --build          # Build images + start all 6 services (Cloud mode)
 docker compose up                  # Start services (images already built)
 docker compose up -d               # Start in background (releases your terminal)
 docker compose down                # Stop all services
-docker compose down -v             # Stop + delete local database (clean slate)
+docker compose down -v             # Stop + wipe Redis volume (Cloud mode has no local DB to wipe)
 
 # ── Check Status While Running ─────────────────────────────────────────
 # 📍 PROJECT ROOT
@@ -1003,8 +1009,9 @@ docker compose ps                  # List running services + their status
 docker compose logs -f             # Watch live logs from ALL services
 docker compose logs -f autorag-server      # Watch just backend logs
 docker compose logs -f autorag-client      # Watch just frontend logs
-docker compose logs -f autorag-postgres    # Watch database logs
 docker compose logs -f autorag-redis       # Watch cache logs
+# Note: no local database logs in Cloud mode (default) — check the Supabase
+# dashboard for DB-side issues. Local mode adds: docker compose logs -f autorag-postgres-local
 ```
 
 > 💡 **Remember:** `docker compose` always runs from where `docker-compose.yml` is located — the **PROJECT ROOT**, never from inside subdirectories.
@@ -1082,7 +1089,7 @@ git push origin feature/your-feature-name
 
 > ### ✅ Step 10 — Now What?
 >
-> **You have completed the full setup sequence.** All 7 services are running.
+> **You have completed the full setup sequence.** All 6 services are running (Cloud mode).
 >
 > **Your next step:** Open [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md) → find your team → pick your assigned task → start coding.
 >
@@ -1096,9 +1103,9 @@ git push origin feature/your-feature-name
 <!-- ══════════════════════════════════════════════════════════════════════ -->
 ---
 
-## 12. API Endpoints — 24 URLs
+## 12. API Endpoints — 24 of 38 URLs
 
-> 💡 An **API endpoint** is a URL that the frontend (or any other system) calls to make something happen. The backend exposes 24 of them, all starting with `/api/v1/` — the original 14 plus a 10-route Documents management vertical slice (list/detail/update/delete/reprocess/bulk-ops/export) added 11-Jul-2026.
+> 💡 An **API endpoint** is a URL that the frontend (or any other system) calls to make something happen. The table below walks through 24 core endpoints, all starting with `/api/v1/` — the original 14 plus a 10-route Documents management vertical slice (list/detail/update/delete/reprocess/bulk-ops/export) added 11-Jul-2026. The real total is **38 route-decorator-verified endpoints** (verified 16-Jul-2026: `grep -rE "^\s*@router\.(get|post|put|patch|delete)\(" autorag-server/app/routes/*.py | wc -l`) — the other 14 (experiments, projects, runs, retrieve, approve, diagnose, improve, observe, and 3 more deploy routes + 5 more pipeline routes) aren't walked through individually here; see `autorag-server/app/routes/` for the complete set.
 
 All responses follow this standard format — every single endpoint, every time:
 
@@ -1324,7 +1331,7 @@ Step 1: You push to GitHub
 
 | Environment | Who Uses It | Database | AI Model | PII Masking | Score Gate |
 |-------------|------------|---------|----------|-------------|-----------|
-| **local** | Individual developer on their laptop | PostgreSQL in Docker | Gemini 3.5 (last resort) | Optional | 0.70 |
+| **local** | Individual developer on their laptop | Supabase Cloud (dev tier) — Docker Cloud mode default; disposable local Postgres available via `docker-compose.local.yml` opt-in | Gemini 3.5 (last resort) | Optional | 0.70 |
 | **dev** | Shared team integration branch | Supabase (dev project) | Gemini API (real) | Required | 0.70 |
 | **staging** | Pre-production validation | Supabase (staging project) | Gemini API (real) | Required | 0.85 |
 | **production** | Live system used by real users | Supabase (production project) | Gemini Flash 3.5 → KiMi → Gemini 3.5 | Required | 0.85 |
@@ -1412,12 +1419,12 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 | File or Folder | What It Is | When You Should Read It |
 |---------------|-----------|------------------------|
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract — 18 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
-| [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap (Phase A–F), phase goals, 28-engineer team assignments | At the start of each phase |
+| [.claude/PLAN.md](.claude/PLAN.md) | 7-phase roadmap (Phase A–G), phase goals, 28-engineer team assignments | At the start of each phase |
 | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 28 team members. Shows Phase (A-F), Task ID (D-1, D-2), Team, Status, Blockers, Task naming convention | **Every day** — your task status, phase, and current blockers |
 | `project_docs/autorag-task-tracker.html` | **Live visual task tracker** — all 107 tasks across phases A–G, sprint boards, team assignments, dependency flow | **Any time** — visual overview of all sprint progress |
 | [.claude/MEMORY.md](.claude/MEMORY.md) | Frozen technical contracts, lessons learned, anti-patterns to avoid | When something feels unclear |
 | [.claude/specs/stack.md](.claude/specs/stack.md) | Complete technology stack with exact versions and rationale | Before adding any new dependency |
-| [.claude/specs/database.md](.claude/specs/database.md) | All 9 database table definitions, naming rules, index strategy | Before any database work |
+| [.claude/specs/database.md](.claude/specs/database.md) | All 10 database table definitions, naming rules, index strategy | Before any database work |
 | [.claude/specs/agents/](.claude/specs/agents/) | Interface contracts for each of the 9 AI agents | When building or modifying agent nodes |
 | [.claude/adr/](.claude/adr/) | Architecture Decision Records — why each major technology was chosen | When you wonder "why are we using X?" |
 | [.claude/rules/coding-standards.md](.claude/rules/coding-standards.md) | Full 18-rule enforcement detail — the complete reference | During code reviews |
@@ -1524,14 +1531,17 @@ uv sync --all-groups
 
 ### 🔴 `uv run alembic upgrade head` fails
 
-**Cause 1:** Docker PostgreSQL is not running.
-**Cause 2:** `DATABASE_URL` in `.env` is wrong.
+**Cause 1:** `DATABASE_URL` in `.env` is wrong or unreachable (this points at Supabase Cloud by default — verify network access, not a local container).
+**Cause 2:** If you're deliberately using Local mode (`-f docker-compose.local.yml`), the local Postgres container may not be running yet.
 **Fix:**
 ```bash
-docker compose ps           # Check — is postgres showing "running (healthy)"?
-docker compose up -d        # Start it if not running
+# Cloud mode (default) — verify DATABASE_URL is a reachable Supabase connection string
 cd autorag-server
 uv run alembic upgrade head # Try again
+
+# Local mode only — check the local Postgres container
+docker compose -f docker-compose.yml -f docker-compose.local.yml ps   # is postgres "running (healthy)"?
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d postgres
 ```
 
 ---
@@ -1642,7 +1652,7 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 | **Git & GitHub workflow** | `project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md` (local disk — gitignored) | Branching strategy, PR process, branch protection rules |
 | **Team & role assignments** | [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md) | All 28 contributors, roles, Sprint 1 kickoff schedule |
 | **AI coding standards** | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract, 18 rules, forbidden patterns |
-| **Current roadmap** | [.claude/PLAN.md](.claude/PLAN.md) | 6-phase roadmap, team allocations, current phase status |
+| **Current roadmap** | [.claude/PLAN.md](.claude/PLAN.md) | 7-phase roadmap, team allocations, current phase status |
 | **Your task details** | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | Find your task ID, acceptance criteria, blockers |
 | **Backend implementation** | [autorag-server/README.md](autorag-server/README.md) | FastAPI routes, LangGraph agents, database setup |
 | **Frontend/UI development** | [autorag-client/README.md](autorag-client/README.md) | Next.js pages, components, design system, Tailwind |

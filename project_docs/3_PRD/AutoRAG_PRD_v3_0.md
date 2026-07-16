@@ -94,14 +94,14 @@ Approval framework — Auto-Approve / Human-in-Loop / Mandatory Gate (3-mode ris
 
 Pipeline Configurator — 6-question no-code setup → YAML config
 
-Audit log immutability — INSERT-ONLY audit_log with 13 event types
+Audit log immutability — INSERT-ONLY audit_log with 14 event types
 
 
 ## 1.3  Phase Targets (v3.0)
 
 | Phase | Target Date | Definition of Done |
 | --- | --- | --- |
-| Phase 1 — MVP | 26 June 2026 | 9-agent loop live; Unified Score ≥ 0.80 on 11-document golden set; all 14 original endpoints (grew to 24 with F-17 Documents feature); ECS Fargate deployed; dashboard navigable |
+| Phase 1 — MVP | 26 June 2026 | 9-agent loop live; Unified Score ≥ 0.80 on 11-document golden set; all 14 original endpoints (grew to 38 total by 16-Jul-2026, route-decorator-verified); ECS Fargate deployed; dashboard navigable |
 | Phase 2 — Scale | Sept 2026 | Memory Agent + Router Agent; multi-model support; RBAC + SSO; 1,000 GitHub stars |
 | Phase 3 — Enterprise Cloud | Dec 2026 | Managed SaaS; multi-tenant; 10 paying customers; ₹1.5 Cr ARR |
 
@@ -162,7 +162,7 @@ AutoRAG v3.0 is the only platform offering a complete closed-loop cycle: Build �
 | Persona | Role & Context | Primary Pain | How AutoRAG v3.0 Helps |
 | --- | --- | --- | --- |
 | Neha Sharma — ML Engineer | Series B Fintech — builds compliance knowledge assistant | 3 days per iteration; no objective quality metric | Unified Score on every run; Diagnoser tells her which failure type; Observer alerts before users notice |
-| Priya Iyer — Enterprise Lead | Healthcare SaaS — 400 doctors use the system | Needs every change formally reviewed; audit trail; guaranteed rollback | Mandatory Gate approval mode; 12-event audit_log; one-click rollback on ECS Fargate |
+| Priya Iyer — Enterprise Lead | Healthcare SaaS — 400 doctors use the system | Needs every change formally reviewed; audit trail; guaranteed rollback | Mandatory Gate approval mode; 14-event audit_log; one-click rollback on ECS Fargate |
 | Rohan Mehta — Data Scientist | Research org — benchmarks embedding models and chunking | No labeling budget; spreadsheet tracker breaks down at scale | Synthetic Q&A eliminates labeling; Experiment Tracker with MLflow; side-by-side score comparison |
 | Siddharth Rao — Indie Developer | Solo SaaS founder — legal document assistant | Needs working endpoint fast; no Kubernetes knowledge | docker compose up in dev; 6-question Configurator; ECS Fargate for production; Observer monitors after launch |
 
@@ -325,7 +325,7 @@ Human evaluation occurs in three structured places — not on every run (which d
 
 ## 8.6  F6 — Unified Scoring System
 
-Score  =  0.25 × Retrieval  +  0.35 × Quality  +  0.25 × Faithfulness  −  0.10 × Latency  −  0.05 × Cost
+Score  =  0.25 × Recall  +  0.35 × Quality  +  0.25 × Faithfulness  −  0.10 × Latency  −  0.05 × Cost
 
 Each component is normalized 0–1. The total score ranges 0–1. Score ≥ 0.85 means deploy-ready. Score 0.70–0.84 requires human approval. Score < 0.70 triggers improvements.
 
@@ -361,7 +361,7 @@ Each component is normalized 0–1. The total score ranges 0–1. Score ≥ 0.85
 | POST | /deploy/rollback | Rollback to prior ECS task definition version |
 | GET | /jobs/{job_id} | Poll async LangGraph job status |
 
-**Documents Management (F-17, added post-Phase-1) — 11 additional endpoints:** `GET /documents`, `GET /documents/{id}`, `GET /documents/{id}/download`, `PUT /documents/{id}`, `DELETE /documents/{id}`, `POST /documents/reprocess`, `GET /documents/{id}/status`, `POST /documents/bulk/delete`, `POST /documents/bulk/archive`, `POST /documents/bulk/reprocess`, `GET /documents/export/metadata`. Total live endpoint count: **25** (documented in full in `.claude/docs/API_SPEC.md` v1.1; the `/download` route was added 12-Jul-2026 to fix the PDF preview feature).
+**Documents Management (F-17, added post-Phase-1) — 10 additional endpoints:** `GET /documents`, `GET /documents/{id}`, `GET /documents/{id}/download`, `PUT /documents/{id}`, `DELETE /documents/{id}`, `POST /documents/reprocess`, `GET /documents/{id}/status`, `POST /documents/bulk/delete`, `POST /documents/bulk/archive`, `POST /documents/bulk/reprocess`, `GET /documents/export/metadata`. This list (24 endpoints: 14 core + 10 documents) is a curated core walkthrough, not the complete API — **total live endpoint count is 38**, route-decorator-verified 16-Jul-2026 (`grep -rE "^\s*@router\.(get|post|put|patch|delete)\(" autorag-server/app/routes/*.py | wc -l`); the other 14 (experiments, projects, runs, retrieve, approve, diagnose, improve, observe, plus 3 more deploy routes and 5 more pipeline routes) aren't walked through individually here. Documented in full in `.claude/docs/API_SPEC.md` v1.1 and `.claude/specs/api-design.md`; the `/download` route was added 12-Jul-2026 to fix the PDF preview feature.
 
 
 ## 9.2  External Integrations (v3.0 Stack)
@@ -598,15 +598,11 @@ The Next.js dashboard ships with 19 task-tracked screens across five workflows (
 > `/agents` + `/agents/[agent]`) were built without a formal PRD task entry. See
 > `project_docs/PROJECT_TREE.md` Section 3 for the full page list.
 
-| Token | Value | Usage |
-| --- | --- | --- |
-| Primary colour | #5B21B6 (Purple) | H1 strips, primary buttons, brand emphasis |
-| Secondary colour | #1E1B4B (Navy) | Body text, headings, footer band |
-| Accent colour | #F97316 (Orange) | CTAs, badges, alert indicators, new agent labels |
-| Success | #166534 (Green) | Score ≥ 0.85, approved states, passing tests |
-| Warning | #92400E (Amber) | Score 0.70–0.84, human review pending |
-| Error | #991B1B (Red) | Score < 0.70, adversarial failure, circuit open |
-| Font — mono | JetBrains Mono | YAML configs, score formulas, code snippets |
+⚠️ CORRECTED 17-Jul-2026: this table previously duplicated an older, superseded
+dark-first palette (`#5B21B6`/`#1E1B4B`/`#F97316`) that contradicted §15.2 just
+below, which already correctly documents the current light-first theme
+(ADR-008, 12-Jul-2026). Removed to avoid a self-contradicting PRD — see §15.2
+for the authoritative token table.
 
 
 ### 15.1  Frontend Screens

@@ -1,6 +1,6 @@
 # AutoRAG Architect — Introduction & Vision
 
-**Version**: v3.2 | **Status**: Production Ready | **Date**: 12-Jul-2026
+**Version**: v3.0 | **Status**: Production Ready | **Date**: 17-Jul-2026
 **Platform**: Self-Improving RAG with Autonomous Knowledge Compression & Unified API Gateway
 **Organization**: Euron AI Product Engineering 2.0
 
@@ -105,7 +105,7 @@ AutoRAG runs 9 specialized agents (as LangGraph nodes) that work together in an 
 AutoRAG measures pipeline quality with a single **Unified Score** that governs every deployment decision:
 
 ```
-Unified Score = (0.25 × Retrieval) + (0.35 × Quality) + (0.25 × Faithfulness)
+Unified Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
                 - (0.10 × Latency) - (0.05 × Cost)
 ```
 
@@ -167,7 +167,7 @@ When a pipeline's score drops, the **Diagnoser** classifies the root cause into 
 | **Human-in-Loop** | Enterprise mode; or medium-risk (retrieval strategy swap) | Approval request in dashboard — diff + score delta |
 | **Mandatory Gate** | High-risk: model swap, prompt, embedding model change | Always human; cost ceiling check first; data-residency enforced |
 
-### Audit Log: 13 Event Types (INSERT-ONLY)
+### Audit Log: 14 Event Types (INSERT-ONLY)
 
 Every important action is recorded in an **append-only audit log** that can never be modified or deleted. The approved event types (`APPROVED_EVENT_TYPES` in `app/models/audit_log.py`) are:
 
@@ -184,6 +184,7 @@ Every important action is recorded in an **append-only audit log** that can neve
 11. `hitl_rejected`
 12. `cost_limit_exceeded` — cost guardrail breach (Rule 86)
 13. `guardrail_blocked` — prompt injection / safety block (ai-guardrails.md Rule 4+9)
+14. `pii_redacted` — successful PII redaction evidence, never a block (Rule 70, P0.7-2)
 
 ---
 
@@ -272,7 +273,7 @@ Current Production (Blue)     New Version (Green)
 
 **2. Priya Iyer — Enterprise Lead (Healthcare SaaS)**
 - Pain: Needs formal reviews, audit trail, guaranteed rollback
-- Solution: Mandatory Gate approval mode; 13-event audit_log (INSERT-ONLY); one-click ECS rollback
+- Solution: Mandatory Gate approval mode; 14-event audit_log (INSERT-ONLY); one-click ECS rollback
 
 **3. Rohan Mehta — Data Scientist (Research Org)**
 - Pain: No labeling budget; spreadsheet tracker breaks at scale

@@ -33,11 +33,12 @@ PROJECT-6-AutoRAG-Architect/
 |
 |-- README.md                     <- START HERE (overview, quick start, team roster)
 |-- Makefile                      <- make lint / test / setup / sync-check / check-kits
-|-- docker-compose.yml            <- Local dev: PostgreSQL + Redis
+|-- docker-compose.yml            <- Cloud mode (default): 6 services, backend uses Supabase Cloud
+|-- docker-compose.local.yml      <- Local-mode override: adds disposable local Postgres (layer with -f)
 |-- package.json                  <- Node.js workspace root (frontend + extension)
 |-- package-lock.json             <- Locked Node.js dependency tree
 |-- turbo.json                    <- Turborepo parallel task config
-|-- .env.example                  <- Root env template (all services)
+|-- .env                          <- Real, filled-in root env file — no template exists, get from lead (removed 16-Jul-2026)
 |-- .gitignore                    <- Blocks .env, secrets, build artifacts, project-guides/
 |-- .gitattributes                <- Consistent line endings (Windows/Mac/Linux)
 |-- .npmrc                        <- npm registry config
@@ -69,10 +70,7 @@ autorag-server/
 |-- ruff_addition.toml            <- Extra ruff rules (supplements pyproject.toml)
 |-- migrations_init.sql           <- Raw SQL baseline (Supabase bootstrap reference)
 |-- test_mlflow_manual.py         <- Manual MLflow connectivity smoke test
-|-- .env.example                  <- Backend env template (canonical v3.0)
-|-- .env.dev.example
-|-- .env.staging.example
-`-- .env.prod.example             <- Production (leads only)
+`-- .env                          <- Real, filled-in backend env file — no template exists, get from lead (removed 16-Jul-2026)
 |
 |-- config/                       <- Runtime YAML config (loaded at startup by config_loader.py)
 |   |-- model_pricing.yaml        <- Provider pricing rates (Rule 86: never hardcode in Python)
@@ -333,10 +331,7 @@ autorag-client/
 |-- vitest.setup.ts               <- Test setup (mocks, globals)
 |-- middleware.ts                 <- Next.js middleware (auth guard + route protection)
 |-- components.json               <- shadcn/ui component config
-|-- .env.example
-|-- .env.dev.example
-|-- .env.staging.example
-`-- .env.prod.example
+`-- .env                          <- Real, filled-in frontend env file — no template exists, get from lead (removed 16-Jul-2026)
 |
 |-- app/                          <- Next.js 15 App Router
 |   |-- layout.tsx                <- Root layout (Tailwind, dark mode, providers)
@@ -734,7 +729,7 @@ Governance, rules, specs, and memory for the entire project.
 .claude/
 |
 |-- CLAUDE.md                     <- MASTER CONTRACT (read before writing any code)
-|-- PLAN.md                       <- 6-phase roadmap + 28-engineer team matrix (Phase A-G)
+|-- PLAN.md                       <- 7-phase roadmap + 28-engineer team matrix (Phase A-G)
 |-- TASK_TRACKER.md               <- Unified execution board -- 107/107 COMPLETE
 |-- MEMORY.md                     <- Institutional memory index
 |-- README.md                     <- .claude/ navigation guide
@@ -801,7 +796,7 @@ Governance, rules, specs, and memory for the entire project.
 |-- docs/                         <- Human-readable knowledge base
 |   |-- AGENTS.md
 |   |-- AGENT_COST_AND_LATENCY_GUIDE.md  <- Rule 86 full implementation guide
-|   |-- API_SPEC.md               <- 14-endpoint REST contract [FROZEN CONTRACT]
+|   |-- API_SPEC.md               <- 38-endpoint REST contract, 14 core detailed [FROZEN CONTRACT]
 |   |-- ARCHITECTURE.md
 |   |-- CHANGELOG.md              <- Session-by-session commit history
 |   |-- DB_SCHEMA.md              <- Database schema [FROZEN CONTRACT]

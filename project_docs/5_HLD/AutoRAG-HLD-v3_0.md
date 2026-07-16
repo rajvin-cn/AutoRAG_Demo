@@ -56,6 +56,9 @@ Each layer is independent; changes in one layer don't require changes in others.
 │  POST /pipelines       GET  /observe        POST /deploy          │
 │  POST /evaluate        POST /diagnose       POST /rollback        │
 │  POST /improve         POST /configurator   GET  /jobs/{id}       │
+│  ...12 shown above, 26 more (documents, experiments, projects,   │
+│  runs, retrieve, audit-log, score) — 38 total, route-decorator-  │
+│  verified 16-Jul-2026. See .claude/specs/api-design.md.          │
 │                                                                    │
 │  Response Wrapper: { status, data, error, request_id }           │
 │  Input Guardrails: PII detection + Prompt injection blocking     │
@@ -139,7 +142,10 @@ Each layer is independent; changes in one layer don't require changes in others.
 
 ┌────────────────────────────────────────────────────────────────────┐
 │                      LAYER 4: AGENTS                               │
-│                   (ECS Fargate + LangGraph Workers)               │
+│         (in-process within the API service's ECS task via        │
+│          FastAPI BackgroundTasks — a separate LangGraph           │
+│          worker ECS task is planned, not yet implemented,         │
+│          confirmed 16-Jul-2026)                                   │
 │                                                                    │
 │  ┌─────────────────┐     ┌──────────────────┐                   │
 │  │ Ingestion Agent │     │ Query Rewriter   │                   │

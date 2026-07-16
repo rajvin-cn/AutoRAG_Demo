@@ -47,7 +47,7 @@ AutoRAG v3.0 is a production-ready architecture for a 9-agent autonomous RAG qua
 **The 5-Layer Stack:**
 
 Layer 1: Next.js Dashboard (36 pages) + VS Code Extension
-Layer 2: FastAPI API (25 REST endpoints — 14 original + 11 Documents management, F-17)
+Layer 2: FastAPI API (38 REST endpoints, route-decorator-verified 16-Jul-2026)
 Layer 3: LangGraph + Redis (Task coordination)
 Layer 4: 9 Python Agents (Orchestrated workflow)
 Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
@@ -80,7 +80,7 @@ Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
                               ↓
 ┌─────────────────────────────────────────────────────────────────┐
 │ Layer 2 — API Service (FastAPI + EURI)                          │
-│ ├─ 25 REST endpoints                                            │
+│ ├─ 38 REST endpoints                                            │
 │ ├─ Request/response wrapping                                    │
 │ ├─ Input guardrails (PII, prompt injection)                     │
 │ └─ Output guardrails (hallucination, citations)                 │
@@ -118,8 +118,8 @@ Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
 
 | Component | Technology | Responsibility | Deployment |
 | --- | --- | --- | --- |
-| API Service | FastAPI (Python 3.11) | 25 endpoints; auth; dispatch to LangGraph | 3–10 ECS tasks (auto-scaling) |
-| LangGraph Engine | LangGraph + Redis | 9-node state machine; conditional edges; checkpoints | LangGraph worker (ECS task) |
+| API Service | FastAPI (Python 3.11) | 38 endpoints; auth; dispatch to LangGraph | 3–10 ECS tasks (auto-scaling) |
+| LangGraph Engine | LangGraph + Redis | 9-node state machine; conditional edges; checkpoints | In-process within the API service (FastAPI BackgroundTasks) — a separate LangGraph worker ECS task is an architecturally-planned target, not yet implemented (confirmed 16-Jul-2026) |
 | Query Rewriter | Python + Gemini Flash 3.5 | Rewrite ambiguous queries | LangGraph node — <50ms |
 | Ingestion Agent | Python + pypdf | Load + classify + chunk (3 strategies) + PII scan | LangGraph node |
 | Builder Agent | Python + Gemini + Supabase Vector | Embed + index; hybrid retrieval + reranker + HyDE | LangGraph node |

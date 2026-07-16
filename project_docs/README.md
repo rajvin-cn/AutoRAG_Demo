@@ -1,6 +1,6 @@
 # project_docs — Formal Specifications & Sign-Offs
 
-**Updated**: 12-Jul-2026 | **Version**: v3.2
+**Updated**: 17-Jul-2026 | **Version**: v3.0
 
 This folder contains official project documents — Business Requirements, Product Requirements, Architecture Specs, High-Level Design, and Low-Level Design. These are the formal signed-off deliverables for AutoRAG Architect v3.0.
 
@@ -93,7 +93,7 @@ project_docs/
 ## Getting Started
 
 **By Role:**
-- **New joiner** → `project-guides/ONBOARDING.md` (local disk — gitignored) — start here
+- **New joiner** → root [README.md](../README.md)'s Quick Start section — start here (no `.env.example`/`ONBOARDING.md` templates exist; get real files from your lead)
 - **Leads** → `3_PRD/AutoRAG_PRD_v3_0.md` (scope, KPIs, phase targets)
 - **Architects** → `4_Architecture/AutoRAG_Architecture_v3_0.md` + `5_HLD/AutoRAG-HLD-v3_0.md`
 - **Backend Engineers** → `6_LLD/AutoRAG-LLD-v3_0.md` (schemas, APIs, algorithms)
@@ -124,11 +124,10 @@ project_docs/
 ## Related Docs
 
 - [.claude/CLAUDE.md](../.claude/CLAUDE.md) — Engineering governance contract (v3.0)
-- [.claude/PLAN.md](../.claude/PLAN.md) — 6-phase roadmap (A–F) + 28-engineer team matrix
+- [.claude/PLAN.md](../.claude/PLAN.md) — 7-phase roadmap (A–G) + 28-engineer team matrix
 - [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) — Single source of truth for task status
 - [.claude/specs/](../.claude/specs/) — Frozen technical contracts (API, DB, GraphState)
 - [README.md](../README.md) — Full project setup guide
-- `project-guides/ONBOARDING.md` (local disk — gitignored) — New joiner guide
 - `project_docs/autorag-task-tracker.html` — HTML task board (107 tasks)
 
 ## Notes
