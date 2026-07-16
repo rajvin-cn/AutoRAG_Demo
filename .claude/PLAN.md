@@ -319,6 +319,15 @@ The following are explicitly deferred to future phases. Do not implement or desi
 - Multi-cloud failover (AWS-native only in Phase 1)
 - Real-time collaborative pipeline editing (single-user configurator)
 - Autonomous IAM policy mutation by agents
+- **Pipeline-centric UX redesign (post-MVP "v4")** — full details in
+  [docs/v4-product-vision.md](docs/v4-product-vision.md). Summary: 16-Jul-2026,
+  fixing a real Configurator bug (document upload had no `pipeline_id` to attach
+  to until step 6) surfaced a broader IA problem — "Documents" duplicated as both
+  wizard step 2 and a global sidebar page. The minimal fix (create the pipeline
+  in `draft` status immediately after step 1 — migration 0013) was built now;
+  the full redesign (Documents/Retrieval/Evaluation/Deployment/History as
+  per-pipeline tabs, complete lifecycle states, Resume/Delete Draft, adaptive
+  sidebar) is deferred to one coherent post-MVP pass, not implemented piecemeal.
 
 ---
 
@@ -349,6 +358,7 @@ The following are explicitly deferred to future phases. Do not implement or desi
 | 2026-06-29 | **Post-PR Audit**: PLAN.md Phase E updated 6/17->7/17 (E-8 Compressor merged 26-Jun); contributor count corrected 24->28 across specs, project-guides, CLAUDE.md; Team 4 lead corrected to Vanishree only; evaluator spec typo fixed (? -> ->). |
 | 2026-06-29 | **Deep Audit**: D-5 (Document Parser) ✅ DONE, D-6 (PII Masking) ✅ DONE (PR #29 merged); Phase D updated 79%->86% (25/29). |
 | 2026-07-04 | **E-14 DONE**: Settings UI merged (PR merged by Mahesheuron); /settings/* (6 tabs: Profile, Org, Notifications, API Keys, Members, Theme); 11 files; SettingsSidebar + 6 panels. Phase E: 16/17->17/17 (100%) COMPLETE. Overall: 83/92 (90%). |
+| 2026-07-16 | **Configurator upload-sequencing fix**: pipeline now created immediately after wizard step 1 in a new `draft` status (`ck_pipelines_status` extended), so step 2's document upload has a real pipeline to attach to instead of failing. Full lifecycle management (Resume/Delete Draft, richer states, dashboard draft UI) explicitly deferred to post-MVP "v4" per §11 Out of Scope — user-approved minimal-scope decision to protect MVP stability. |
 | 2026-07-02 | **Deep Audit**: Phase D=100% (29/29); Phase E corrected from 100% to 13/17 (E-11..E-14 PENDING); F-12 ✅ status updated to IMMEDIATE (ADR-006 approved); PLAN.md v3.4. |
 | 2026-06-23 | **D-7/D-8/D-9/E-1/E-2/E-5 DONE**: LangGraph GraphState (36 fields) + PostgreSQL checkpointing + retry routing edges merged (PR #9); Diagnoser + Improver agents merged (PRs #11, #12); Configurator wizard (6-step UI) merged (PR #8). Phase D: 12/29 tasks (41%). Phase E: 5/17 tasks (29%). Phase F: 2/13 tasks (15%). |
 | 2026-06-23 | **D-4 DONE**: audit_log GET /api/v1/audit-log implemented (org scoping, event_type/run_id filters, pagination); double-prefix bug in api.py fixed; 9 integration tests (repo + API layer) covering all acceptance criteria merged to `development`. Phase D: 10/29 tasks complete (34%). |

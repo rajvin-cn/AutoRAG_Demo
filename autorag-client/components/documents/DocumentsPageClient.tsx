@@ -16,10 +16,12 @@
  * - Advanced filters (date range, file type, status multi-select)
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/services/api-client";
 import type { DocumentFilters } from "@/types";
+import { usePipelines } from "@/hooks/use-pipelines";
 
 import SummaryCards from "./SummaryCards";
 import UploadPanel from "./UploadPanel";
@@ -40,14 +42,27 @@ const DEFAULT_PAGE_SIZE = 20;
  * @returns Documents management page JSX
  */
 export default function DocumentsPageClient() {
-  // Pipeline ID for document ingestion. Sourced from env (NEXT_PUBLIC_DEFAULT_PIPELINE_ID)
-  // or left empty; the backend will use the org default if not provided.
-  // TODO(known gap): no UI yet to change the active pipeline post-mount --
-  // Documents and Evaluation pages don't share a selection. See
-  // testing/results/full_api_contract_audit_11jul2026.md follow-up.
-  const [activePipelineId, _setActivePipelineId] = useState<string>(
-    process.env.NEXT_PUBLIC_DEFAULT_PIPELINE_ID ?? ""
-  );
+  // Pipeline the uploaded documents attach to. Same picker pattern as
+  // RunEvaluationPanel.tsx (Evaluation) / DiagnoserWorkspace.tsx / Deploy --
+  // defaults to the first real pipeline once loaded (14-Jul-2026 fix: this
+  // previously defaulted to "", which the backend rejects with "badly formed
+  // hexadecimal UUID string" -- live-confirmed broken for any pipeline other
+  // than a pre-seeded one with a matching env var).
+  const { pipelines, isLoading: pipelinesLoading } = usePipelines();
+  const searchParams = useSearchParams();
+  // Configurator step 2 links here as /documents?pipeline_id=<id> once the
+  // wizard has created a real draft pipeline (16-Jul-2026) -- prefer that
+  // over defaulting to the first pipeline in the list.
+  const requestedPipelineId = searchParams.get("pipeline_id");
+  const [activePipelineId, setActivePipelineId] = useState<string>("");
+  useEffect(() => {
+    if (activePipelineId || pipelines.length === 0) return;
+    if (requestedPipelineId && pipelines.some((p) => p.id === requestedPipelineId)) {
+      setActivePipelineId(requestedPipelineId);
+    } else {
+      setActivePipelineId(pipelines[0].id);
+    }
+  }, [pipelines, activePipelineId, requestedPipelineId]);
   const [filters, setFilters] = useState<DocumentFilters>({
     page: 1,
     page_size: DEFAULT_PAGE_SIZE,
@@ -87,6 +102,27 @@ export default function DocumentsPageClient() {
   return (
     <>
       <SummaryCards documents={documents} isLoading={isLoading} />
+
+      <div className="panel-card flex flex-wrap items-center gap-3 px-5 py-4">
+        <label htmlFor="doc-pipeline" className="eyebrow shrink-0">
+          Upload To Pipeline
+        </label>
+        <select
+          id="doc-pipeline"
+          value={activePipelineId}
+          onChange={(e) => setActivePipelineId(e.target.value)}
+          disabled={pipelinesLoading}
+          className="min-w-0 flex-1 rounded-lg border border-[#E6EAF0] bg-white px-3 py-2 text-sm text-[#172033] outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+        >
+          {pipelines.length === 0 && <option value="">No pipelines yet — create one first</option>}
+          {pipelines.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name || p.id.slice(0, 8)} · v{p.current_version}
+            </option>
+          ))}
+        </select>
+      </div>
+
       <UploadPanel onUploadComplete={refetch} projectId={activePipelineId} />
       <SearchFilters
         filters={filters}

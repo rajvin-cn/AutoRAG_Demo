@@ -176,6 +176,9 @@ export interface CreatePipelineRequest {
   name: string;
   config_yaml?: string;
   chunk_strategy?: ChunkStrategy;
+  /** Only "draft" is accepted by the backend (schema-restricted) -- used by the
+   * Configurator wizard to create a real pipeline right after step 1. */
+  status?: "draft";
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

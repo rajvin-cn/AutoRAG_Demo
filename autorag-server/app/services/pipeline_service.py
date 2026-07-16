@@ -40,6 +40,7 @@ class PipelineService(BaseService):
         x_trace_id: str,
         chunk_strategy: str | None = None,
         embedding_model: str = "gemini-embedding-2",
+        status: str | None = None,
     ) -> dict:
         """Create a new pipeline row and log a pipeline_created audit event.
 
@@ -50,6 +51,10 @@ class PipelineService(BaseService):
             x_trace_id: Request correlation ID (propagated from API header).
             chunk_strategy: semantic | hierarchical | late -- optional.
             embedding_model: Must be gemini-embedding-2 (768-dim frozen contract).
+            status: Only 'draft' is ever passed here (schema-enforced) -- the
+                Configurator wizard creates the pipeline in 'draft' right after
+                step 1. Omitted, the column's own server_default ('pending')
+                applies, preserving prior behavior for any other caller.
 
         Returns:
             Dict representation of the created Pipeline.
@@ -59,12 +64,14 @@ class PipelineService(BaseService):
         """
         org_uuid = uuid.UUID(organization_id)
 
+        extra_kwargs = {"status": status} if status is not None else {}
         pipeline = await self._repo.create(
             organization_id=org_uuid,
             name=name,
             config_yaml=config_yaml,
             chunk_strategy=chunk_strategy,
             embedding_model=embedding_model,
+            **extra_kwargs,
         )
 
         await self._audit.insert(
@@ -117,6 +124,53 @@ class PipelineService(BaseService):
                 f"Pipeline {pipeline_id} not found in org {organization_id}."
             )
         return _pipeline_to_dict(pipeline)
+
+    async def finalize_draft(
+        self,
+        *,
+        pipeline_id: str,
+        organization_id: str,
+        x_trace_id: str,
+    ) -> dict:
+        """Transition a pipeline out of 'draft' once the Configurator wizard
+        completes (step 6, "Launch Pipeline"). The only status this ever
+        writes is 'pending' -- enforced by PipelineFinalizeRequest's Literal
+        type at the route layer, not re-checked here.
+
+        Args:
+            pipeline_id: Target pipeline UUID string.
+            organization_id: Tenant UUID string -- access control.
+            x_trace_id: Request correlation ID.
+
+        Returns:
+            Dict representation of the updated pipeline.
+
+        Raises:
+            PipelineNotFoundError: If pipeline does not exist or is deleted.
+        """
+        org_uuid = uuid.UUID(organization_id)
+        pip_uuid = uuid.UUID(pipeline_id)
+
+        pipeline = await self._repo.get_by_id(pipeline_id=pip_uuid, organization_id=org_uuid)
+        if pipeline is None:
+            raise PipelineNotFoundError(
+                f"Pipeline {pipeline_id} not found in org {organization_id}."
+            )
+
+        await self._repo.update_status(
+            pipeline_id=pip_uuid, organization_id=org_uuid, status="pending"
+        )
+
+        await self._audit.insert(
+            event_type="pipeline_updated",
+            organization_id=org_uuid,
+            run_id=None,
+            payload={"pipeline_id": pipeline_id, "status": "pending", "from_status": "draft"},
+            trace_id=x_trace_id,
+        )
+        await self.db.commit()
+
+        return await self.get_by_id(pipeline_id=pipeline_id, organization_id=organization_id)
 
     async def list_by_org(
         self,

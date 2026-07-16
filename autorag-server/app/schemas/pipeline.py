@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel
 
 
@@ -16,6 +18,24 @@ class PipelineCreateRequest(BaseModel):
     name: str
     config_yaml: str | None = None  # validated YAML from /configurator step 6
     chunk_strategy: str | None = None  # semantic | hierarchical | late
+    # Only 'draft' is client-settable -- all other lifecycle transitions
+    # (pending/running/ready/failed/decommissioned) are internal, driven by
+    # the 9-agent loop, never freely settable via this endpoint. Used by the
+    # Configurator wizard to create a real pipeline right after step 1
+    # (16-Jul-2026), before the rest of the wizard is filled in.
+    status: Literal["draft"] | None = None
+
+
+class PipelineFinalizeRequest(BaseModel):
+    """PATCH /api/v1/pipelines/{id} — body.
+
+    Only one transition is exposed: draft -> pending, fired when the
+    Configurator wizard's step 6 ("Launch Pipeline") completes. All other
+    status transitions (running/ready/failed/decommissioned) are driven
+    internally by the 9-agent loop, never via this client-facing route.
+    """
+
+    status: Literal["pending"]
 
 
 class PipelineResponse(BaseModel):

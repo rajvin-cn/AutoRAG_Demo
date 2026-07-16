@@ -4,7 +4,7 @@
 # Requires: uv (Python), node/npm (TypeScript)
 # Install uv: https://docs.astral.sh/uv/getting-started/installation/
 
-.PHONY: help setup lint format typecheck test clean sync-check verify-contracts dev security check-kits post-merge audit-mechanical audit-semantic
+.PHONY: help setup lint format typecheck test clean sync-check verify-contracts dev security check-kits post-merge audit-mechanical audit-semantic demo-reset
 
 help:
 	@echo "AutoRAG Architect v3.0 - Available Targets"
@@ -21,6 +21,9 @@ help:
 	@echo "  make format          Auto-fix formatting: ruff (autorag-server) + prettier (autorag-client)"
 	@echo "  make typecheck       Run mypy (autorag-server) and tsc --noEmit (autorag-client)"
 	@echo "  make test            Run pytest (autorag-server)"
+	@echo ""
+	@echo "Demo:"
+	@echo "  make demo-reset      Truncate runtime data + reseed one clean demo pipeline (local only)"
 	@echo ""
 	@echo "Maintenance:"
 	@echo "  make clean           Remove __pycache__, .mypy_cache, .ruff_cache"
@@ -98,6 +101,17 @@ typecheck-autorag-client:
 # ── Test ─────────────────────────────────────────────────────────────────────
 test:
 	cd autorag-server && uv run pytest -q
+
+# ── Demo Reset ───────────────────────────────────────────────────────────────
+# Truncates runtime tables (pipelines, documents, evaluation runs, etc.) and
+# reseeds one clean demo pipeline through the real running API. Preserves
+# users, organizations, audit_log, and schema. See autorag-server/scripts/README.md.
+# Requires: autorag-server running locally at :8001 (for the seed step).
+demo-reset:
+	@echo "==> Resetting demo data (local only)"
+	cd autorag-server && ENVIRONMENT=local uv run python scripts/reset_demo.py
+	@echo "==> Seeding clean demo pipeline via live API"
+	cd autorag-server && uv run python scripts/seed_demo.py
 
 # ── Security Scan (local mirror of CI security.yml) ──────────────────────────
 security:

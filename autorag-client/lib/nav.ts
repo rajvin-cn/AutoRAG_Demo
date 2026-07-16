@@ -3,7 +3,7 @@ import {
   Wand2,
   Gauge,
   Rocket,
-  BookOpen,
+  Database,
   Activity,
   HeartPulse,
   ScrollText,
@@ -24,19 +24,19 @@ export interface NavItem {
   href:  string;
   icon:  LucideIcon;
   match: string;
-  /** Numbered journey step (Get Started section only) */
-  step?: number;
 }
 
 export interface NavSection {
   label: string;
   items: NavItem[];
-  /** Collapsible advanced section — collapsed by default */
-  collapsible?: boolean;
 }
 
 /**
- * Customer-first, real-data-only navigation.
+ * Lifecycle-based navigation (14-Jul-2026 IA redesign): Build -> Retrieve ->
+ * Quality -> Release -> Platform mirrors AutoRAG's own closed-loop
+ * architecture instead of a generic SaaS grouping. Flat, always-expanded
+ * sections — no collapsible/localStorage state. Onboarding lives on
+ * /dashboard's hero + journey cards, not as a numbered sidebar section.
  *
  * 12-Jul-2026: removed 11 pages with no real backend (Agent Hub, Agent State,
  * Workflow, Chunk Explorer, Embeddings, AI Chat, Cost Analytics, Security,
@@ -50,53 +50,45 @@ export interface NavSection {
  */
 export const NAV_SECTIONS: NavSection[] = [
   {
-    label: "Home",
+    label: "Build",
     items: [
-      { label: "Home", href: "/dashboard", icon: LayoutDashboard, match: "/dashboard" },
+      { label: "Dashboard",    href: "/dashboard",    icon: LayoutDashboard, match: "/dashboard"    },
+      { label: "Configurator", href: "/configurator", icon: Wand2,           match: "/configurator" },
+      { label: "Documents",    href: "/documents",    icon: FileText,        match: "/documents"    },
     ],
   },
   {
-    label: "Get Started",
+    label: "Retrieve",
     items: [
-      { label: "Create Pipeline",  href: "/configurator", icon: Wand2,    match: "/configurator", step: 1 },
-      { label: "Upload Documents", href: "/documents",    icon: FileText, match: "/documents",    step: 2 },
-      { label: "Evaluate",         href: "/evaluation",   icon: Gauge,    match: "/evaluation",   step: 3 },
-      { label: "Deploy",           href: "/deploy",       icon: Rocket,   match: "/deploy",       step: 4 },
+      { label: "Retrieval Explorer", href: "/retrieve",   icon: Search,       match: "/retrieve"   },
+      { label: "Knowledge Base",     href: "/knowledge",  icon: Database,     match: "/knowledge"  },
+      { label: "Playground",         href: "/playground", icon: FlaskConical, match: "/playground" },
     ],
   },
   {
-    label: "Explore",
-    collapsible: true,
+    label: "Quality",
     items: [
-      { label: "Knowledge Base", href: "/knowledge",  icon: BookOpen,     match: "/knowledge"  },
-      { label: "Retrieval",      href: "/retrieve",   icon: Search,       match: "/retrieve"   },
-      { label: "Playground",     href: "/playground", icon: FlaskConical, match: "/playground" },
+      { label: "Evaluation",  href: "/evaluation",  icon: Gauge,       match: "/evaluation"  },
+      { label: "Observer",    href: "/observe",      icon: Activity,    match: "/observe"    },
+      { label: "Diagnoser",   href: "/diagnose",     icon: Stethoscope, match: "/diagnose"   },
+      { label: "Improver",    href: "/improve",      icon: Sparkles,    match: "/improve"    },
+      { label: "Experiments", href: "/experiments",  icon: TestTube2,   match: "/experiments"},
     ],
   },
   {
-    label: "Monitor",
-    collapsible: true,
+    label: "Release",
     items: [
-      { label: "Observer",       href: "/observe",  icon: Activity,   match: "/observe"  },
-      { label: "System Health",  href: "/health",   icon: HeartPulse, match: "/health"   },
-      { label: "Audit Log",      href: "/audit",    icon: ScrollText, match: "/audit"    },
+      { label: "Deployments",     href: "/deploy",    icon: Rocket,    match: "/deploy"    },
+      { label: "Pipeline History",href: "/pipelines", icon: GitBranch, match: "/pipelines" },
+      { label: "Audit Logs",      href: "/audit",     icon: ScrollText,match: "/audit"     },
     ],
   },
   {
-    label: "Quality Loop",
-    collapsible: true,
+    label: "Platform",
     items: [
-      { label: "Diagnose",       href: "/diagnose",       icon: Stethoscope, match: "/diagnose"       },
-      { label: "Improve",        href: "/improve",        icon: Sparkles,    match: "/improve"        },
-      { label: "Experiments",    href: "/experiments",    icon: TestTube2,   match: "/experiments"    },
-      { label: "Pipelines",      href: "/pipelines",      icon: GitBranch,   match: "/pipelines"      },
-    ],
-  },
-  {
-    label: "Settings & Help",
-    items: [
-      { label: "Settings",    href: "/settings/profile", icon: Settings,   match: "/settings" },
-      { label: "Help & Docs", href: "/help",             icon: HelpCircle, match: "/help"     },
+      { label: "System Health", href: "/health",           icon: HeartPulse, match: "/health"   },
+      { label: "Settings",      href: "/settings/profile", icon: Settings,   match: "/settings" },
+      { label: "Help & Docs",   href: "/help",              icon: HelpCircle, match: "/help"     },
     ],
   },
 ];

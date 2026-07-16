@@ -89,6 +89,15 @@ export const apiClient = {
   createPipeline: (body: CreatePipelineRequest): Promise<Pipeline> =>
     apiFetch("/api/v1/pipelines", { method: "POST", body: JSON.stringify(body) }),
 
+  /** PATCH /pipelines/{id} — the only transition exposed: draft -> pending.
+   * Fired by the Configurator wizard's step 6 ("Launch Pipeline") once a
+   * draft pipeline (created after step 1) is ready to leave draft state. */
+  finalizePipeline: (pipelineId: string): Promise<Pipeline> =>
+    apiFetch(`/api/v1/pipelines/${pipelineId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status: "pending" }),
+    }),
+
   /** GET /pipelines?project_id= — unwraps the paginated `{ pipelines, ... }` envelope. */
   listPipelines: async (projectId?: string): Promise<Pipeline[]> => {
     const qs = projectId ? `?project_id=${encodeURIComponent(projectId)}` : "";

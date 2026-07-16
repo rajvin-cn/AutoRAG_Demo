@@ -18,7 +18,7 @@ interface StatCardProps {
 export function StatCard({ label, value, delta, icon: Icon, iconColor = "#3B82F6", className }: StatCardProps) {
   return (
     <div className={cn("d2-kpi-tile flex flex-col gap-2 px-5 py-4", className)}>
-      <span className="absolute inset-x-0 top-0 h-[3px]" style={{ backgroundColor: iconColor }} aria-hidden="true" />
+      <span className="absolute inset-x-0 top-0 h-1" style={{ backgroundColor: iconColor }} aria-hidden="true" />
       <div className="flex items-center justify-between">
         <span className="d2-eyebrow">{label}</span>
         {Icon && (
@@ -30,7 +30,7 @@ export function StatCard({ label, value, delta, icon: Icon, iconColor = "#3B82F6
           </span>
         )}
       </div>
-      <span className="font-mono text-3xl font-extrabold tabular-nums text-[#101828]">{value}</span>
+      <span className="font-mono text-3xl font-extrabold tabular-nums text-[#0F172A]">{value}</span>
       {delta && (
         <span className={cn("text-[11px] font-bold", delta.direction === "up" ? "text-emerald-700" : "text-rose-700")}>
           {delta.direction === "up" ? "▲" : "▼"} {delta.value}

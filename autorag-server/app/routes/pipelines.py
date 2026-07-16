@@ -13,7 +13,7 @@ from app.core.database import get_db
 from app.core.dependencies import get_organization_id, get_trace_id
 from app.core.exceptions import PipelineNotFoundError
 from app.repositories.evaluation_repository import EvaluationRepository
-from app.schemas.pipeline import PipelineCreateRequest
+from app.schemas.pipeline import PipelineCreateRequest, PipelineFinalizeRequest
 from app.services.pipeline_service import PipelineService
 
 router = APIRouter()
@@ -39,6 +39,7 @@ async def create_pipeline(
         organization_id=organization_id,
         x_trace_id=trace_id,
         chunk_strategy=body.chunk_strategy,
+        status=body.status,
     )
     return {"status": "ok", "data": pipeline, "error": None, "request_id": trace_id}
 
@@ -128,6 +129,36 @@ async def get_pipeline(
         "error": None,
         "request_id": trace_id,
     }
+
+
+@router.patch("/{pipeline_id}")
+async def finalize_pipeline(
+    pipeline_id: str,
+    body: PipelineFinalizeRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    organization_id: str = Depends(get_organization_id),
+    trace_id: str = Depends(get_trace_id),
+) -> dict:
+    """Transition a pipeline out of 'draft' -- fired by the Configurator
+    wizard's step 6 ("Launch Pipeline"). body.status is schema-restricted
+    to the single literal 'pending'; no other transition is exposed here.
+    """
+    svc = PipelineService(db)
+    try:
+        pipeline = await svc.finalize_draft(
+            pipeline_id=pipeline_id,
+            organization_id=organization_id,
+            x_trace_id=trace_id,
+        )
+    except PipelineNotFoundError as exc:
+        return {
+            "status": "error",
+            "data": None,
+            "error": {"code": "PIPELINE_NOT_FOUND", "message": str(exc)},
+            "request_id": trace_id,
+        }
+    return {"status": "ok", "data": pipeline, "error": None, "request_id": trace_id}
 
 
 @router.post("/{pipeline_id}/versions")

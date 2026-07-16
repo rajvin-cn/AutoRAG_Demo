@@ -16,7 +16,7 @@ export default function DocumentsPage() {
     <AppShell title="Documents">
       <div className="flex flex-col gap-6">
         <PageHeader
-          eyebrow="Get Started · Step 2"
+          eyebrow="Build"
           icon={Files}
           title="Upload Documents"
           description="Drop a PDF, DOCX or TXT below — the Ingestion agent parses it, masks PII, chunks it, and embeds it into your pipeline automatically."

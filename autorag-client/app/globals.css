@@ -62,11 +62,13 @@ html {
 
 html,
 body {
-  /* Light-first workspace (ADR-008, frontend_design.md §2). Cool slate canvas
-     (13-Jul-2026 contrast correction) -- was #F6F8FC, too close to white
-     cards for real tonal separation. */
-  background-color: #EEF2F7;
-  color: #101828;
+  /* Light-first workspace (ADR-008, frontend_design.md §2). 16-Jul-2026
+     contrast-system refinement: flat white content area -- separation now
+     comes from border + subtle-tint layering (sidebar/hover/active), not a
+     darker canvas. Matches Azure Portal / GCP Console density over the
+     14-Jul-2026 Design 2 darker-canvas treatment. */
+  background-color: #FFFFFF;
+  color: #0F172A;
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -85,95 +87,36 @@ body {
 /* ══════════════════════════════════════════════════════════════
    SOT SURFACE SYSTEM (frontend_design.md §5–7)
    All redesigned screens use these — do not restyle per screen.
+
+   14-Jul-2026: Design 2 (Figma-inspired bolder contrast, originally piloted
+   dashboard-only) promoted to the app-wide standard per explicit decision.
+   The .d2-* classes from that pilot are now aliases of these base classes --
+   kept so dashboard components that reference them by name don't need
+   individual edits, but the values live here as the single source of truth.
+   See .claude/docs/DESIGN_2_DASHBOARD_EXPERIMENT.md for the rationale.
    ══════════════════════════════════════════════════════════════ */
 @layer components {
-  /* Page background — cool slate canvas, separated from white cards
-     (13-Jul-2026 contrast correction; ADR-008, frontend_design.md §2) */
+  /* Page background (16-Jul-2026 contrast-system refinement, superseding the
+     14-Jul-2026 Design 2 darker canvas). Enterprise light-theme separation
+     comes from border + subtle tint layering (white content -> near-white
+     sidebar -> light-blue active state -> blue accent), not a visibly darker
+     canvas -- matches Azure Portal / GCP Console / GitHub Enterprise, the
+     products users actually spend hours in for tables and documents. */
   .page-bg {
-    background: #EEF2F7;
+    background: #FFFFFF;
   }
 
-  /* Primary card — white against the slate canvas, with real depth
-     (13-Jul-2026: border darkened #E6EAF0->#D8DEE8, shadow added --
-     cards were "painted onto the page" at the old flat-border spec) */
+  /* Primary/statement card -- border-based separation, restrained shadow. */
   .glass-card {
-    background: #FFFFFF;
-    border: 1px solid #D8DEE8;
-    border-radius: 1rem;
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 12px rgba(16, 24, 40, 0.035);
-  }
-
-  /* Standard panel card (frontend_design.md §5) */
-  .panel-card {
-    background: #FFFFFF;
-    border: 1px solid #D8DEE8;
-    border-radius: 0.75rem;
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 12px rgba(16, 24, 40, 0.035);
-    transition: box-shadow 150ms ease;
-  }
-  .panel-card:hover {
-    box-shadow: 0 2px 4px rgba(16, 24, 40, 0.05), 0 8px 20px rgba(16, 24, 40, 0.06);
-  }
-
-  /* Metric / KPI tile (frontend_design.md §5) */
-  .kpi-tile {
-    background: #FFFFFF;
-    border: 1px solid #D8DEE8;
-    border-radius: 0.75rem;
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 12px rgba(16, 24, 40, 0.035);
-    transition: box-shadow 150ms ease;
-  }
-  .kpi-tile:hover {
-    box-shadow: 0 2px 4px rgba(16, 24, 40, 0.05), 0 8px 20px rgba(16, 24, 40, 0.06);
-  }
-
-  /* Subtle input/list-row surface -- secondary surface tone */
-  .surface-subtle {
-    background: #F3F6FA;
-    border: 1px solid #E4E7EC;
-  }
-
-  /* Eyebrow label (SOT §3 type scale). Bumped from #98A2B3 -- too pale to
-     read as a real label (13-Jul-2026 contrast correction); now matches
-     the muted-text token used everywhere else. */
-  .eyebrow {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
-    font-weight: 600;
-    color: #667085;
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════
-   DESIGN 2 EXPERIMENT (13-Jul-2026) — /dashboard ONLY, additive.
-   Figma-marketing-inspired principles (see .claude/docs/
-   DESIGN_2_DASHBOARD_EXPERIMENT.md): selected states are a solid primary
-   fill (not a tint), hairline-first elevation with crisper borders, a more
-   confident corner-radius scale. Not used by any other page or by the
-   shared .page-bg/.panel-card/.kpi-tile/.glass-card classes above --
-   those are untouched so the rest of the app renders exactly as Design 1.
-   ══════════════════════════════════════════════════════════════ */
-@layer components {
-  /* Visibly cooler/darker canvas than Design 1's #EEF2F7 -- deliberately
-     strong separation against white cards (user feedback: Design 1's
-     canvas-vs-card delta was imperceptible -- "all same white color"). */
-  .d2-canvas {
-    background: #D3DCE8;
-  }
-
-  /* Statement surface -- hero. Visibly darker/thicker border, real shadow,
-     generous "editorial" radius, and a solid 4px indigo command-rail on the
-     left edge -- the hero should read as the primary/command surface at a
-     glance, not just another card. */
-  .d2-hero {
     position: relative;
     background: #FFFFFF;
-    border: 1.5px solid #97A6BA;
+    border: 1px solid #E2E8F0;
     border-radius: 1.5rem;
-    box-shadow: 0 2px 4px rgba(16, 24, 40, 0.08), 0 12px 28px rgba(16, 24, 40, 0.12);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
   }
-  .d2-hero::before {
+  /* Accent command-rail on the left edge -- opt-in via .glass-card-rail
+     on surfaces that are the primary/command element of a page (e.g. a hero). */
+  .glass-card-rail::before {
     content: "";
     position: absolute;
     left: 0;
@@ -181,60 +124,77 @@ body {
     bottom: 0.75rem;
     width: 4px;
     border-radius: 9999px;
-    background: #5B5CE2;
+    background: #2563EB;
   }
 
-  /* Standard card -- same visible-elevation language as .d2-hero, generous
-     radius, stronger hover lift as the primary "interactive" signal. */
-  .d2-card {
+  /* Standard panel card (frontend_design.md §5) */
+  .panel-card {
     background: #FFFFFF;
-    border: 1.5px solid #97A6BA;
+    border: 1px solid #E2E8F0;
     border-radius: 1.25rem;
-    box-shadow: 0 2px 4px rgba(16, 24, 40, 0.08), 0 12px 28px rgba(16, 24, 40, 0.12);
-    transition: box-shadow 150ms ease, border-color 150ms ease, transform 150ms ease;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    transition: box-shadow 150ms ease, border-color 150ms ease;
   }
-  .d2-card:hover {
-    box-shadow: 0 4px 10px rgba(16, 24, 40, 0.10), 0 18px 36px rgba(16, 24, 40, 0.16);
-    border-color: #5B5CE2;
-    transform: translateY(-1px);
+  .panel-card:hover {
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    border-color: #CBD5E1;
   }
 
-  /* KPI tile -- same visible-elevation language, tighter radius (controls
-     stay tight, statement surfaces stay generous), plus a 3px semantic
-     top-edge accent layered with the icon well for stronger color identity. */
-  .d2-kpi-tile {
+  /* Metric / KPI tile (frontend_design.md §5). The 4px colored top accent
+     is drawn by StatCard.tsx's own overlay span (color varies per metric),
+     not this shared class -- keep the border uniform here to avoid a gray
+     sliver showing behind that overlay. */
+  .kpi-tile {
     position: relative;
     background: #FFFFFF;
-    border: 1.5px solid #97A6BA;
+    border: 1px solid #E2E8F0;
     border-radius: 1rem;
-    box-shadow: 0 2px 4px rgba(16, 24, 40, 0.08), 0 12px 28px rgba(16, 24, 40, 0.12);
-    transition: box-shadow 150ms ease, transform 150ms ease;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    transition: box-shadow 150ms ease;
     overflow: hidden;
   }
-  .d2-kpi-tile:hover {
-    box-shadow: 0 4px 10px rgba(16, 24, 40, 0.10), 0 18px 36px rgba(16, 24, 40, 0.16);
-    transform: translateY(-1px);
+  .kpi-tile:hover {
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  }
+
+  /* Subtle input/list-row surface -- secondary surface tone */
+  .surface-subtle {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
   }
 
   /* Colored accent rule preceding a section heading -- gives every section
-     header the same "primary surface" color identity as the hero's rail. */
-  .d2-section-rule {
+     header the same accent color identity as the hero's rail. */
+  .section-rule {
     display: inline-block;
     width: 3px;
     height: 14px;
     border-radius: 9999px;
-    background: #5B5CE2;
+    background: #2563EB;
   }
 
-  /* Eyebrow label -- weight-based hierarchy (DESIGN.md: "weight, not
-     opacity, carries hierarchy"), no mid-gray. */
-  .d2-eyebrow {
+  /* Eyebrow label (SOT §3 type scale). Weight-based hierarchy (DESIGN.md:
+     "weight, not opacity, carries hierarchy") -- no mid-gray. */
+  .eyebrow {
     font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 0.15em;
     font-weight: 700;
-    color: #475467;
+    color: #64748B;
   }
+
+  /* ── Aliases: dashboard components already reference these class names
+     from the original Design 2 pilot; they now just point at the base
+     classes above so nothing needs renaming component-side. ── */
+  .d2-canvas { background: #FFFFFF; }
+  .d2-hero { position: relative; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 1.5rem; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06); }
+  .d2-hero::before { content: ""; position: absolute; left: 0; top: 0.75rem; bottom: 0.75rem; width: 4px; border-radius: 9999px; background: #2563EB; }
+  .d2-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 1.25rem; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06); transition: box-shadow 150ms ease, border-color 150ms ease; }
+  .d2-card:hover { box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); border-color: #CBD5E1; }
+  .d2-kpi-tile { position: relative; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 1rem; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06); transition: box-shadow 150ms ease; overflow: hidden; }
+  .d2-kpi-tile:hover { box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
+  .d2-section-rule { display: inline-block; width: 3px; height: 14px; border-radius: 9999px; background: #2563EB; }
+  .d2-eyebrow { font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; font-weight: 700; color: #64748B; }
 }
 
 /* ══════════════════════════════════════════════════════════════

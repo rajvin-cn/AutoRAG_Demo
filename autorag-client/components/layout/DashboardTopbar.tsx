@@ -19,13 +19,19 @@ interface DashboardTopbarProps {
   onMenuClick?: () => void;
 }
 
-/** Slim h-[52px] topbar (SOT §8): breadcrumb · health · run-demo CTA · user. */
-export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
+/** Premium h-[72px] topbar (16-Jul-2026 shell pass): breadcrumb over a large
+ * page title · health · New Pipeline CTA · user card. */
+export function DashboardTopbar({ title, onMenuClick }: DashboardTopbarProps) {
   const { healthy } = useHealth();
   const pathname = usePathname();
   const router = useRouter();
   const [dropOpen, setDropOpen] = useState(false);
   const crumb = getCrumb(pathname);
+  // title prop was previously accepted but never rendered -- every page's
+  // <AppShell title="..."> value was silently dropped. Now it drives the
+  // large page title, falling back to the nav-derived crumb when a page
+  // doesn't pass one explicitly.
+  const pageTitle = title ?? crumb;
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -33,26 +39,31 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-20 flex h-[52px] items-center justify-between gap-4 border-b border-[#D8DEE8] bg-white px-6">
-      {/* Left: mobile menu + breadcrumb */}
-      <div className="flex shrink-0 items-center gap-2.5">
+    <header className="sticky top-0 z-20 flex h-[72px] items-center justify-between gap-4 border-b border-[#E2E8F0] bg-white px-6">
+      {/* Left: mobile menu + breadcrumb-over-title */}
+      <div className="flex min-w-0 shrink items-center gap-2.5">
         <button
           type="button"
           onClick={onMenuClick}
           aria-label="Open navigation"
-          className="rounded-md p-1.5 text-[#667085] hover:bg-[#F8FAFC] md:hidden"
+          className="shrink-0 rounded-md p-1.5 text-[#64748B] hover:bg-[#F8FAFC] md:hidden"
         >
           <Menu className="h-5 w-5" />
         </button>
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px]">
-          <span className="text-[#667085]">AutoRAG</span>
-          <span className="text-[#D0D5DD]">/</span>
-          <span className="font-semibold text-[#101828]">{crumb}</span>
-        </nav>
+        <div className="min-w-0">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] text-[#64748B]">
+            <span>AutoRAG</span>
+            <span className="text-[#CBD5E1]">/</span>
+            <span>{crumb}</span>
+          </nav>
+          <h1 className="truncate font-head text-lg font-bold leading-tight text-[#0F172A]">
+            {pageTitle}
+          </h1>
+        </div>
       </div>
 
       {/* Right: health + run-demo + user */}
-      <div className="flex shrink-0 items-center gap-2.5">
+      <div className="flex shrink-0 items-center gap-3">
         {/* Backend health */}
         <div
           className={cn(
@@ -73,7 +84,7 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
         {/* Run demo CTA — always one click from starting the journey */}
         <Link
           href="/configurator"
-          className="flex items-center gap-1.5 rounded-lg bg-[#5B5CE2] px-3 py-1.5 text-xs font-semibold text-white transition-colors motion-safe:duration-150 hover:bg-[#4749C7]"
+          className="flex h-[42px] items-center gap-1.5 rounded-xl bg-[#2563EB] px-4 text-xs font-bold text-white shadow-[0_1px_3px_rgba(15,23,42,0.15)] transition-colors motion-safe:duration-150 hover:bg-[#1D4ED8]"
         >
           <Play className="h-3.5 w-3.5" aria-hidden="true" />
           New Pipeline
@@ -86,28 +97,28 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
             onClick={() => setDropOpen((o) => !o)}
             aria-expanded={dropOpen}
             className={cn(
-              "flex items-center gap-2 rounded-lg border border-[#D8DEE8] py-1 pl-1 pr-2 transition-colors motion-safe:duration-150",
-              dropOpen ? "bg-[#F5F3FF]" : "bg-[#F8FAFC] hover:bg-[#F1F5F9]",
+              "flex items-center gap-2 rounded-lg border border-[#E2E8F0] py-1 pl-1 pr-2 transition-colors motion-safe:duration-150",
+              dropOpen ? "bg-[#EEF4FF]" : "bg-[#F8FAFC] hover:bg-[#EEF4FF]",
             )}
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-blue-800 to-indigo-950 text-[10px] font-bold text-indigo-200">
               MK
             </span>
             <span className="hidden text-left sm:block">
-              <span className="block text-xs font-semibold leading-tight text-[#172033]">Mahesh Kumar</span>
-              <span className="block text-[10px] leading-tight text-[#98A2B3]">Platform Admin</span>
+              <span className="block text-xs font-semibold leading-tight text-[#0F172A]">Mahesh Kumar</span>
+              <span className="block text-[10px] leading-tight text-[#94A3B8]">Platform Admin</span>
             </span>
             <ChevronDown
-              className={cn("h-3.5 w-3.5 text-[#98A2B3] transition-transform motion-safe:duration-200", dropOpen && "rotate-180")}
+              className={cn("h-3.5 w-3.5 text-[#94A3B8] transition-transform motion-safe:duration-200", dropOpen && "rotate-180")}
               aria-hidden="true"
             />
           </button>
 
           {dropOpen && (
-            <div className="absolute right-0 top-[calc(100%+6px)] z-50 min-w-[200px] rounded-xl border border-[#D8DEE8] bg-white p-2 shadow-lg">
-              <div className="mb-1 border-b border-[#D8DEE8] px-3 pb-2.5 pt-2">
-                <div className="text-[13px] font-semibold text-[#172033]">Mahesh Kumar</div>
-                <div className="text-[11px] text-[#98A2B3]">Platform Admin</div>
+            <div className="absolute right-0 top-[calc(100%+6px)] z-50 min-w-[200px] rounded-xl border border-[#E2E8F0] bg-white p-2 shadow-lg">
+              <div className="mb-1 border-b border-[#E2E8F0] px-3 pb-2.5 pt-2">
+                <div className="text-[13px] font-semibold text-[#0F172A]">Mahesh Kumar</div>
+                <div className="text-[11px] text-[#94A3B8]">Platform Admin</div>
               </div>
               <button
                 type="button"

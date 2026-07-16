@@ -41,6 +41,15 @@ export function DashboardView() {
 
   const kpis = useMemo(() => computeDashboardKpis(pipelines), [pipelines]);
 
+  // Most recent evaluation timestamp across all pipelines -- real data for
+  // the hero's "Last Evaluation" chip, never fabricated.
+  const lastEvalAt = useMemo(() => {
+    const timestamps = pipelines
+      .map((p) => p.latest_run?.finished_at)
+      .filter((t): t is string => Boolean(t));
+    return timestamps.length > 0 ? timestamps.sort().at(-1)! : null;
+  }, [pipelines]);
+
   const progress: JourneyProgress = useMemo(
     () => ({
       hasPipeline: pipelines.length > 0,
@@ -70,14 +79,11 @@ export function DashboardView() {
   );
 
   return (
-    // d2-canvas + negative-margin reclaim: AppShell's shared <main> applies
-    // px-6 py-5 pb-10 padding around {children} on top of its own .page-bg
-    // color -- reclaiming that padding here and repainting a visibly darker
-    // canvas underneath it is how this Design 2 experiment gets real
-    // canvas-vs-card contrast without editing the shared AppShell/.page-bg
-    // (which would leak onto every other page).
-    <div className="d2-canvas -mx-6 -mb-10 -mt-5 flex flex-col gap-6 px-6 pb-10 pt-5">
-      <WelcomeHero progress={progress} />
+    // Design 2 is now the app-wide standard (14-Jul-2026) -- the shared
+    // AppShell .page-bg already carries the darker canvas, no per-page
+    // override needed anymore.
+    <div className="flex flex-col gap-6">
+      <WelcomeHero progress={progress} lastEvalAt={lastEvalAt} />
 
       {/* Guided journey */}
       <section>

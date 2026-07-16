@@ -56,7 +56,7 @@ export function DeploymentCenter() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Get Started · Step 4"
+        eyebrow="Release"
         icon={Rocket}
         title="Approve & Deploy"
         description="Review the readiness gate, approve HITL runs, and promote with zero-downtime Blue/Green deployment — rollback is one click away."

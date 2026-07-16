@@ -75,6 +75,23 @@ export default function UploadPanel({ onUploadComplete, projectId }: UploadPanel
       const fileArray = Array.from(files);
 
       fileArray.forEach((file) => {
+        // projectId is only "" while the pipeline list is still loading or
+        // truly empty (see DocumentsPageClient.tsx) -- fail visibly instead
+        // of sending an empty ID the backend rejects as an invalid UUID.
+        if (!projectId) {
+          setUploads((prev) => [
+            ...prev,
+            {
+              file_name: file.name,
+              file_size: file.size,
+              progress: 0,
+              status: "failed",
+              error: "No pipeline selected — create a pipeline first, or wait for the list to load.",
+            },
+          ]);
+          return;
+        }
+
         const error = validateFile(file);
 
         if (error) {
@@ -104,7 +121,7 @@ export default function UploadPanel({ onUploadComplete, projectId }: UploadPanel
         uploadMutation.mutate(file);
       });
     },
-    [uploadMutation]
+    [uploadMutation, projectId]
   );
 
   const handleDrop = useCallback(

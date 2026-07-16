@@ -92,7 +92,14 @@ async def list_experiments(
 
     for run in runs:
         pid = str(run.pipeline_id)
-        current_score: float | None = run.unified_score
+        # unified_score is a SQLAlchemy Numeric column -- asyncpg returns a
+        # real decimal.Decimal at runtime regardless of this type hint.
+        # Returned unconverted in a plain dict (no Pydantic response_model
+        # here), FastAPI's jsonable_encoder serializes Decimal as a JSON
+        # *string* ("0.849"), not a number -- silently broke every
+        # `.toFixed()` call on the frontend with "not a function" (13-Jul-2026
+        # fix; cost_usd below already had this cast, these four didn't).
+        current_score: float | None = float(run.unified_score) if run.unified_score is not None else None
 
         prev_score = prev_score_by_pipeline.get(pid)
         delta: float | None = None
@@ -113,13 +120,13 @@ async def list_experiments(
                 "pipeline_id": pid,
                 "unified_score": current_score,
                 "score_delta": delta,
-                "recall": run.recall,
-                "faithfulness": run.faithfulness,
+                "recall": float(run.recall) if run.recall is not None else None,
+                "faithfulness": float(run.faithfulness) if run.faithfulness is not None else None,
                 # real column is `quality`, not `quality_score` -- the old
                 # getattr(..., "quality_score", None) always silently
                 # returned None (Part E fix, 12-Jul-2026).
-                "quality": run.quality,
-                "latency_p95_ms": run.latency_p95_ms,
+                "quality": float(run.quality) if run.quality is not None else None,
+                "latency_p95_ms": float(run.latency_p95_ms) if run.latency_p95_ms is not None else None,
                 "cost_usd": float(run.cost_usd) if run.cost_usd is not None else None,
                 "status": run.status,
                 "created_at": (

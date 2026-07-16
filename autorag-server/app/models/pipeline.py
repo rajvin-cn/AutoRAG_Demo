@@ -43,7 +43,7 @@ class Pipeline(Base):
     __table_args__ = (
         UniqueConstraint("organization_id", "name", name="uq_pipelines_org_name"),
         CheckConstraint(
-            "status IN ('pending','running','ready','failed','decommissioned')",
+            "status IN ('draft','pending','running','ready','failed','decommissioned')",
             name="ck_pipelines_status",
         ),
         Index("ix_pipelines_organization_id", "organization_id"),
@@ -63,7 +63,10 @@ class Pipeline(Base):
         String(50),
         nullable=False,
         server_default="pending",
-        # values: pending | running | ready | failed | decommissioned
+        # values: draft | pending | running | ready | failed | decommissioned
+        # draft added 16-Jul-2026 (migration 0013): Configurator creates the
+        # pipeline in 'draft' immediately after step 1 so document upload has
+        # a real pipeline_id from the start, instead of only at wizard finish.
     )
     chunk_strategy: Mapped[str | None] = mapped_column(
         String(100),

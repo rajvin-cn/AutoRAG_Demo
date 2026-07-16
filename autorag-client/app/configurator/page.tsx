@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/ui/page-header";
@@ -58,19 +59,50 @@ export default function ConfiguratorPage() {
   const [launching, setLaunching] = useState(false);
   const [launchError, setLaunchError] = useState<string | null>(null);
 
+  // Pipeline is created in 'draft' status right after step 1 (16-Jul-2026 fix)
+  // so step 2's document upload has a real pipeline_id from the start --
+  // previously it only existed at step 6, so uploading at step 2 sent users
+  // to /documents with no pipeline to attach to (see PLAN.md Section 11).
+  const [pipelineId, setPipelineId] = useState<string | null>(null);
+  const [creatingDraft, setCreatingDraft] = useState(false);
+  const [draftError, setDraftError] = useState<string | null>(null);
+
   const set = (k: string, v: unknown) => setForm((f) => ({ ...f, [k]: v }));
 
-  async function launchPipeline() {
-    setLaunching(true);
-    setLaunchError(null);
+  async function goToStep2() {
+    if (pipelineId) {
+      setStep(2);
+      return;
+    }
+    setCreatingDraft(true);
+    setDraftError(null);
     try {
       const pipeline = await apiClient.createPipeline({
         name: form.name.trim() || `Pipeline ${new Date().toISOString().slice(0, 10)}`,
         chunk_strategy: form.chunkStrategy as ChunkStrategy,
+        status: "draft",
       });
-      router.push(`/pipelines/${pipeline.id}/history`);
+      setPipelineId(pipeline.id);
+      setStep(2);
     } catch (err) {
-      setLaunchError(err instanceof Error ? err.message : "Failed to create pipeline");
+      setDraftError(err instanceof Error ? err.message : "Failed to create pipeline");
+    } finally {
+      setCreatingDraft(false);
+    }
+  }
+
+  async function launchPipeline() {
+    if (!pipelineId) {
+      setLaunchError("No pipeline was created -- go back to step 1 and try again.");
+      return;
+    }
+    setLaunching(true);
+    setLaunchError(null);
+    try {
+      await apiClient.finalizePipeline(pipelineId);
+      router.push(`/pipelines/${pipelineId}/history`);
+    } catch (err) {
+      setLaunchError(err instanceof Error ? err.message : "Failed to launch pipeline");
       setLaunching(false);
     }
   }
@@ -78,7 +110,7 @@ export default function ConfiguratorPage() {
   return (
     <AppShell title="Configurator">
       <PageHeader
-        eyebrow="Get Started · Step 1"
+        eyebrow="Build"
         icon={Wand2}
         title="Create a Pipeline"
         description="Six quick steps: name it, point it at your documents, pick chunking and retrieval, then launch — the 9-agent loop takes it from there."
@@ -161,22 +193,56 @@ export default function ConfiguratorPage() {
                 <h2 style={{ ...head, fontSize: 22, color: "#101828", margin: "0 0 4px" }}>Document Sources</h2>
                 <p style={{ fontSize: 14, color: "#475467", margin: 0 }}>Add sources the Ingestion Agent will parse, PII-mask, chunk, and embed.</p>
               </div>
+              {/* Only file upload is real (POST /documents, live-verified all
+                  session). URL/Confluence/Supabase-table ingestion have no
+                  backend route -- confirmed via repo-wide search -- so they're
+                  marked "Not yet available" rather than styled as clickable
+                  with no handler (13-Jul-2026 fix: these cards previously had
+                  cursor:pointer + hover affordance but zero onClick, unlike
+                  every other selectable card in this wizard). */}
               {[
-                { icon: Upload, label: "Upload PDF / DOCX / TXT", desc: "Drag or click to upload. Max 50 MB per file.", color: "#2563EB" },
-                { icon: Globe,  label: "Web URL / Sitemap",        desc: "Crawl a URL or sitemap. JS-rendered pages supported.", color: "#7C3AED" },
-                { icon: Database, label: "Confluence Space",       desc: "Sync an Atlassian Confluence space (OAuth 2.0 required).", color: "#06B6D4" },
-                { icon: Link2,  label: "Supabase Table",           desc: "Import rows from an existing Supabase PostgreSQL table.", color: "#10B981" },
-              ].map(({ icon: Icon, label: lbl, desc, color }) => (
-                <div key={lbl} style={{ display: "flex", gap: 14, padding: "14px 18px", borderRadius: 12, border: "1.5px dashed #D0D5DD", background: "#F3F6FA", cursor: "pointer", alignItems: "flex-start" }}>
-                  <div style={{ width: 36, height: 36, borderRadius: 8, background: `${color}18`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                    <Icon style={{ width: 18, height: 18, color }} />
+                { icon: Upload, label: "Upload PDF / DOCX / TXT", desc: "Drag or click to upload. Max 50 MB per file.", color: "#2563EB", available: true },
+                { icon: Globe,  label: "Web URL / Sitemap",        desc: "Crawl a URL or sitemap. JS-rendered pages supported.", color: "#7C3AED", available: false },
+                { icon: Database, label: "Confluence Space",       desc: "Sync an Atlassian Confluence space (OAuth 2.0 required).", color: "#06B6D4", available: false },
+                { icon: Link2,  label: "Supabase Table",           desc: "Import rows from an existing Supabase PostgreSQL table.", color: "#10B981", available: false },
+              ].map(({ icon: Icon, label: lbl, desc, color, available }) => {
+                const card = (
+                  <div
+                    style={{
+                      display: "flex", gap: 14, padding: "14px 18px", borderRadius: 12,
+                      border: "1.5px dashed #D0D5DD", background: "#F3F6FA",
+                      alignItems: "flex-start", opacity: available ? 1 : 0.55,
+                      cursor: available ? "pointer" : "default",
+                    }}
+                  >
+                    <div style={{ width: 36, height: 36, borderRadius: 8, background: `${color}18`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                      <Icon style={{ width: 18, height: 18, color }} />
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <div style={{ fontSize: 14, fontWeight: 600, color: "#101828" }}>{lbl}</div>
+                        {!available && (
+                          <span style={{ fontSize: 10, fontWeight: 700, color: "#B54708", background: "#FFFAEB", border: "1px solid #FEDF89", borderRadius: 999, padding: "1px 8px" }}>
+                            Not yet available
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: 12.5, color: "#667085", marginTop: 3 }}>{desc}</div>
+                    </div>
                   </div>
-                  <div>
-                    <div style={{ fontSize: 14, fontWeight: 600, color: "#101828" }}>{lbl}</div>
-                    <div style={{ fontSize: 12.5, color: "#667085", marginTop: 3 }}>{desc}</div>
-                  </div>
-                </div>
-              ))}
+                );
+                return available ? (
+                  <Link
+                    key={lbl}
+                    href={pipelineId ? `/documents?pipeline_id=${pipelineId}` : "/documents"}
+                    style={{ textDecoration: "none" }}
+                  >
+                    {card}
+                  </Link>
+                ) : (
+                  <div key={lbl}>{card}</div>
+                );
+              })}
             </div>
           )}
 
@@ -338,7 +404,7 @@ export default function ConfiguratorPage() {
                 }}
               >
                 {launching && <Loader2 style={{ width: 16, height: 16 }} className="motion-safe:animate-spin" />}
-                {launching ? "Creating Pipeline…" : "Launch Pipeline — Start 9-Agent Loop"}
+                {launching ? "Launching Pipeline…" : "Launch Pipeline — Start 9-Agent Loop"}
               </button>
             </div>
           )}
@@ -354,13 +420,26 @@ export default function ConfiguratorPage() {
             </button>
             {step < 6 && (
               <button
-                onClick={() => setStep((s) => Math.min(6, s + 1))}
-                style={{ display: "flex", alignItems: "center", gap: 6, padding: "10px 22px", borderRadius: 8, border: "none", background: "linear-gradient(135deg,#2563EB,#7C3AED)", color: "#fff", fontSize: 14, fontWeight: 700, cursor: "pointer" }}
+                onClick={() => void (step === 1 ? goToStep2() : setStep((s) => Math.min(6, s + 1)))}
+                disabled={creatingDraft || (step === 1 && !form.name.trim())}
+                style={{
+                  display: "flex", alignItems: "center", gap: 6, padding: "10px 22px", borderRadius: 8, border: "none",
+                  background: "linear-gradient(135deg,#2563EB,#7C3AED)", color: "#fff", fontSize: 14, fontWeight: 700,
+                  cursor: creatingDraft || (step === 1 && !form.name.trim()) ? "not-allowed" : "pointer",
+                  opacity: creatingDraft || (step === 1 && !form.name.trim()) ? 0.7 : 1,
+                }}
               >
-                Continue <ChevronRight style={{ width: 16, height: 16 }} />
+                {creatingDraft && <Loader2 style={{ width: 16, height: 16 }} className="motion-safe:animate-spin" />}
+                {creatingDraft ? "Creating Pipeline…" : "Continue"}
+                {!creatingDraft && <ChevronRight style={{ width: 16, height: 16 }} />}
               </button>
             )}
           </div>
+          {step === 1 && draftError && (
+            <div role="alert" style={{ marginTop: 12, padding: "10px 14px", borderRadius: 8, background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)", color: "#B42318", fontSize: 13 }}>
+              {draftError}
+            </div>
+          )}
         </div>
 
         {/* Right sidebar — Pipeline Preview */}

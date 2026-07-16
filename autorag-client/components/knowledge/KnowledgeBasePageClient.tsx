@@ -112,7 +112,7 @@ export function KnowledgeBasePageClient() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Explore"
+        eyebrow="Retrieve"
         icon={BookOpen}
         title="Knowledge Base"
         description="Real document, chunk, and embedding stats — plus semantic search over a pipeline's indexed knowledge."

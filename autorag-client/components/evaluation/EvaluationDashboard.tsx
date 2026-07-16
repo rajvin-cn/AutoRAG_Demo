@@ -84,7 +84,7 @@ export function EvaluationDashboard() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Get Started · Step 3"
+        eyebrow="Quality"
         icon={Gauge}
         title="Evaluation"
         description="Score your pipeline with the 3-layer stack — Unified Score, RAGAS metrics and adversarial safety. The result decides whether it can deploy."

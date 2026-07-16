@@ -141,7 +141,11 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    # PATCH added 16-Jul-2026 -- first PATCH route (finalize_pipeline,
+    # draft -> pending) was silently failing on the browser's CORS preflight
+    # (OPTIONS request rejected before the real PATCH ever fired) because it
+    # was missing here. No prior route used PATCH so this went unnoticed.
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
     expose_headers=["X-Trace-ID", "X-Request-ID"],
 )

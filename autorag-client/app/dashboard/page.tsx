@@ -7,7 +7,7 @@ import { DashboardView } from "@/components/dashboard/DashboardView";
  */
 export default function DashboardPage() {
   return (
-    <AppShell title="Dashboard">
+    <AppShell title="AI Operations Dashboard">
       <DashboardView />
     </AppShell>
   );
