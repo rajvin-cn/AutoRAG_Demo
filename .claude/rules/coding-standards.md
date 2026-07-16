@@ -54,7 +54,7 @@ The definitive project configuration and documentation reside in the `.claude/` 
 | **PRD (v3.0)**            | `.claude/docs/PRD.md`          | Core product requirements and success metrics.              |
 | **Architecture (v1.1)**   | `.claude/docs/ARCHITECTURE.md` | 9-agent LangGraph system design and ECS topology.           |
 | **DB Schema**             | `.claude/docs/DB_SCHEMA.md`    | Supabase PostgreSQL schema and audit log definitions.       |
-| **API Spec**              | `.claude/docs/API_SPEC.md`     | 14-endpoint REST contract.                                  |
+| **API Spec**              | `.claude/docs/API_SPEC.md`     | REST contract — 38 endpoints (14 core walked through in detail). |
 | **Deployment**            | `.claude/docs/DEPLOYMENT.md`   | AWS ECS Fargate production runbook.                         |
 
 **How to use:**

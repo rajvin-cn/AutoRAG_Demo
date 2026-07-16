@@ -588,6 +588,13 @@ Backing model: `app/models/document.py` (migration 0008).
 
 # The 14 Core Endpoints (Ingestion → Deployment)
 
+> ⚠️ NOTE 16-Jul-2026: this is a curated walkthrough of 14 core endpoints,
+> not the complete API — the real total is **38 route-decorator-verified
+> endpoints** across 19 files in `autorag-server/app/routes/` (documents,
+> pipelines, experiments, audit log, jobs, runs, approvals, diagnose/improve,
+> projects, etc. are not walked through individually here). See
+> `specs/api-design.md` §1 for the verification command.
+
 ## 1. POST /configurator
 
 **Description**: 6-step pipeline configuration wizard.

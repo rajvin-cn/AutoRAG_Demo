@@ -1,16 +1,26 @@
 ---
 name: active-contributors-final
-description: Final list of 27 active contributors to AutoRAG Architect (v3.0, normalized and deduplicated)
+description: List of active contributors to AutoRAG Architect (v3.0) — count reconciled against TASK_TRACKER.md, list itself incomplete
 metadata:
   type: project
   node_type: memory
-  status: active
+  status: needs-reconciliation
 ---
 
 # Active Contributors — AutoRAG Architect v3.0
 
-**Status**: FINAL | **Updated**: 05-Jul-2026 (IST)  
-**Total Active Contributors**: 27 engineers
+**Status**: COUNT CORRECTED, LIST INCOMPLETE | **Updated**: 16-Jul-2026 (IST)
+**Total Active Contributors**: 28 engineers (per `TASK_TRACKER.md`'s "10 Teams | 28 Members" summary line — the actual SOT per [[feedback_sot]])
+
+⚠️ CORRECTED 16-Jul-2026: this file previously said "27 engineers." The
+authoritative count is 28, per `TASK_TRACKER.md`. However, `TASK_TRACKER.md`'s
+own per-team "Members" table only enumerates 25 named slots (one apparent
+duplicate: Team 7 lists "Santosh Kumar Biswal, Santosh Kumar Biswal, Abhinit
+Binod" — likely should be "Santosh V, Santosh Kumar Biswal, Abhinit Binod"
+per `memory/teams_and_members.md`'s older team-lead record, but this is not
+confirmed). The list below is NOT re-verified against that table name-by-name
+— do not treat the 27 names below as exhaustive or fully accurate without
+checking `TASK_TRACKER.md`'s master execution table directly first.
 
 ---
 

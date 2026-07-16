@@ -16,7 +16,7 @@
 
 ## Enforces:
 
-1.  **Endpoints**: Adherence to the **14 core REST endpoints** spec.
+1.  **Endpoints**: Adherence to the REST endpoint spec (`specs/api-design.md`) — 38 route-decorator-verified endpoints as of 16-Jul-2026.
 2.  **Logic**: Thin routes; all agent orchestration delegated to the LangGraph service layer.
 3.  **PII Safety**: Mandatory Custom PII Detection & Masking Functions at the request boundary.
 4.  **Concurrency**: Strict use of `async/await` for all I/O and graph operations.

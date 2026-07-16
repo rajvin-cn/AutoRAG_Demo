@@ -72,7 +72,7 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 ├── specs/                   # TECHNICAL SPECIFICATIONS (Source of Truth)
 │   ├── stack.md             # Technology choices
 │   ├── database.md          # Supabase PostgreSQL + pgvector
-│   ├── api-design.md        # 14 REST endpoints
+│   ├── api-design.md        # 38 REST endpoints (5 core flows detailed)
 │   ├── agents/              # 9-agent interface contracts
 │   │   ├── 01-ingestion.md
 │   │   ├── 05-evaluator.md

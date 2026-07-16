@@ -143,7 +143,7 @@ uv sync --all-groups
 uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Test the API at http://localhost:8000/docs (Swagger UI — all 24 endpoints, no frontend needed).
+Test the API at http://localhost:8000/docs (Swagger UI — all 38 endpoints, no frontend needed).
 
 ---
 
@@ -1137,15 +1137,15 @@ All requests must include this header: `X-Trace-ID: your-trace-id`
 | 14 | `GET` | `/api/v1/jobs/{job_id}` | Check the progress of a long-running background job (agent loops take time) |
 | 15–24 | various | `/api/v1/documents/*` | Documents management: list (filter/sort/paginate), get detail, get processing status, update tags/categories, delete/archive, reprocess, bulk delete/archive/reprocess, export metadata CSV |
 
-> 📬 **Postman collections** for all 24 endpoints are in [`project_docs/`](project_docs/) — import them to test the API interactively without writing code.
+> 📬 **Postman collections** for all 38 endpoints are in [`project_docs/`](project_docs/) — import them to test the API interactively without writing code.
 
 ### 🔒 Frozen Contracts — These Values Are Non-Negotiable
 
-The 24 endpoints above (and their response formats) are locked in frozen contracts that require Architecture Review to change:
+The 38 endpoints (and their response formats) are locked in frozen contracts that require Architecture Review to change:
 
 | Contract | Reference | Frozen Value |
 |----------|-----------|--------------|
-| **API Specification v1.1** | [`.claude/docs/API_SPEC.md`](.claude/docs/API_SPEC.md) | All 24 endpoints, request/response schemas, HTTP status codes — bumped from v1.0 on 11-Jul-2026 to fix a documented backend/frontend contract drift (see spec changelog) |
+| **API Specification v1.1** | [`.claude/docs/API_SPEC.md`](.claude/docs/API_SPEC.md) | All 38 endpoints, request/response schemas, HTTP status codes — bumped from v1.0 on 11-Jul-2026 to fix a documented backend/frontend contract drift (see spec changelog) |
 | **Database Schema v1.0** | [`.claude/docs/DB_SCHEMA.md`](.claude/docs/DB_SCHEMA.md) | Table definitions, indexes, embedding dimension (768 for Gemini Embedding 2) |
 | **GraphState Ownership v1.0** | [`.claude/docs/GRAPH_STATE.md`](.claude/docs/GRAPH_STATE.md) | Field ownership map for all 9 agents, state transitions |
 

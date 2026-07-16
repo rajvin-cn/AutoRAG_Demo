@@ -98,7 +98,7 @@ This naming is **frozen** — do not change without architect approval.
 
 ### Postman
 
-- **Use**: Validate all 14 REST endpoints during development and CI smoke tests
+- **Use**: Validate the REST API (38 endpoints) during development and CI smoke tests
 - **Collections**: Maintain a Postman collection per API domain (configurator, pipeline, evaluation, deployment)
 - **Environment**: Separate Postman environments for `local`, `dev`, `staging`
 

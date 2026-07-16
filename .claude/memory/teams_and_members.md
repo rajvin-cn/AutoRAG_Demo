@@ -1,16 +1,25 @@
 ---
 name: teams-and-members
-description: Complete mapping of all 10 teams with 29 active members, roles, and focus areas
+description: Mapping of all 10 teams and members, roles, and focus areas — count reconciled against TASK_TRACKER.md, individual assignments likely stale
 metadata:
   type: project
   node_type: memory
-  status: active
+  status: needs-reconciliation
 ---
 
 # Teams & Members — AutoRAG Architect v3.0
 
-**Status**: FINAL | **Updated**: 05-Jul-2026 (IST)  
-**Total Teams**: 10 | **Total Members**: 29 engineers
+**Status**: COUNT CORRECTED, ASSIGNMENTS LIKELY STALE | **Updated**: 16-Jul-2026 (IST)
+**Total Teams**: 10 | **Total Members**: 28 engineers (per `TASK_TRACKER.md`'s "10 Teams | 28 Members" summary line — the actual SOT per [[feedback_sot]])
+
+⚠️ CORRECTED 16-Jul-2026: this file previously said "29 engineers." Cross-
+checking against `TASK_TRACKER.md`'s current master execution table (updated
+far more recently than this file's 31-May-2026 finalization) shows several
+team compositions have since changed — e.g. Team 2's lead is now Mrityunjay
+(not Selva Jeyaseelan as below), and Mandar Aarondekar is now listed under
+Team 2, not Team 5. The team/member breakdown below is a 31-May-2026
+snapshot, not current state — treat `TASK_TRACKER.md`'s master execution
+table as authoritative for current team composition, not this file.
 
 ---
 
