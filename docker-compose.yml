@@ -1,5 +1,14 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
-# LOCAL DEV STACK v3.0
+# LOCAL DEV STACK v3.1 — CLOUD MODE (default)
+#
+# Backend connects to Supabase Cloud (DATABASE_URL from .env) — the same
+# database every developer's non-Docker `uvicorn --reload` session uses.
+# Redis is the only genuinely local infrastructure piece.
+#
+# For a fully offline stack (local Postgres, no Supabase Cloud dependency),
+# layer the local override instead:
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up
+# See docs/docker-guide.md for the full mode comparison.
 
 services:
 
@@ -7,35 +16,7 @@ services:
   # Infrastructure tier
   # ─────────────────────────────────────────────────────────────────────────
 
-  # Local PostgreSQL — pgvector-enabled local mirror of Supabase PostgreSQL
-  postgres:
-    image: pgvector/pgvector:pg15
-    container_name: autorag-postgres-local
-
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-      POSTGRES_DB: ${POSTGRES_DB:-autorag}
-
-    ports:
-      - "5432:5432"
-
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-
-    healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-autorag}"
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-    restart: unless-stopped
-
-  # Redis — async task queue + LangGraph checkpoint cache
+  # Redis — async task queue + LangGraph checkpoint cache (genuinely local in both modes)
   redis:
     image: redis:7-alpine
     container_name: autorag-redis
@@ -91,9 +72,10 @@ services:
 
     env_file:
       - .env
+    # DATABASE_URL comes from .env (Supabase Cloud) — NOT overridden here.
+    # This is the key difference from docker-compose.local.yml.
 
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-autorag}
       REDIS_URL: redis://redis:6379/0
       ENVIRONMENT: local
 
@@ -101,8 +83,6 @@ services:
       - ./autorag-server:/app
 
     depends_on:
-      postgres:
-        condition: service_healthy
       redis:
         condition: service_healthy
 
@@ -249,9 +229,6 @@ services:
     restart: unless-stopped
 
 volumes:
-  postgres_data:
-    driver: local
-
   redis_data:
     driver: local
 

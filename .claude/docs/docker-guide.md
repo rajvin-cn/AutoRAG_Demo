@@ -77,43 +77,49 @@ Think of the entire system as a restaurant:
 
 ## 2. How AutoRAG Uses Docker
 
-AutoRAG runs **7 services** total. In local development, all 7 run on your laptop inside Docker. In production, the backend and frontend run on AWS ECS Fargate and the databases are managed cloud services.
+⚠️ **Updated 16-Jul-2026 (v3.1): Docker now has two modes**, controlled by which
+compose file(s) you run. Default (`docker-compose.yml` alone) connects the
+backend to **Supabase Cloud** — the same database your non-Docker
+`uvicorn --reload` session uses. A local-Postgres offline mode is still
+available as an explicit opt-in override, not the default. This split exists
+because the old single-file setup silently pointed Docker's backend at an
+empty local Postgres container while everyone's non-Docker backend used
+Supabase Cloud — a real, time-consuming source of "works for me, empty for
+you" confusion. See `docs/case-study-large-document-ingestion-16jul2026.md`
+for how this was discovered.
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                  Your Laptop (local dev)                │
-│                                                         │
-│  ┌──────────┐  ┌──────────┐  ┌──────────────────────┐  │
-│  │  client  │  │  server  │  │     postgres (local) │  │
-│  │ :3000    │  │ :8000    │  │     :5432            │  │
-│  └──────────┘  └──────────┘  └──────────────────────┘  │
-│                                                         │
-│  ┌──────────┐  ┌───────────────┐  ┌──────────────────┐ │
-│  │  redis   │  │  prometheus   │  │     grafana      │ │
-│  │  :6379   │  │  :9090        │  │     :3001        │ │
-│  └──────────┘  └───────────────┘  └──────────────────┘ │
-│                                                         │
-│        ┌─────────────────────────────────┐              │
-│        │    redis-exporter  :9121        │              │
-│        └─────────────────────────────────┘              │
-└─────────────────────────────────────────────────────────┘
+### Mode 1 — Cloud (default, use this for daily work)
+
+```bash
+docker compose up -d
 ```
 
-### What runs in Docker vs what uses Supabase cloud
+Backend connects to Supabase Cloud via `DATABASE_URL` in your `.env` — same
+database as everyone else's `uvicorn --reload` session. **6 services**: redis,
+redis-exporter, autorag-server, autorag-client, prometheus, grafana.
 
-| Service | Local Dev | Dev/Staging/Production |
-|---|---|---|
-| **PostgreSQL** | Docker container (offline mirror) | Supabase cloud (managed) |
-| **Redis** | Docker container | Docker container / ElastiCache |
-| **Backend (FastAPI)** | Docker container | AWS ECS Fargate |
-| **Frontend (Next.js)** | Docker container | AWS ECS Fargate |
-| **Prometheus** | Docker container | ECS Fargate |
-| **Grafana** | Docker container | ECS Fargate |
-| **Supabase Vector** | ❌ Not local — uses cloud | Supabase cloud |
-| **Supabase Storage** | ❌ Not local — uses cloud | Supabase cloud |
+### Mode 2 — Local/offline (explicit opt-in, isolated testing only)
 
-> **Why does PostgreSQL run locally in Docker but use Supabase in dev+?**
-> Local Docker lets you work offline without an internet connection. In all real environments (dev/staging/production) we use Supabase's managed PostgreSQL so everyone on the team connects to the same shared database.
+```bash
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
+```
+
+Layers a local `pgvector`-enabled Postgres container on top of Mode 1 and
+overrides `DATABASE_URL` to point at it. **7 services** (adds `postgres`).
+Your data here is isolated from Supabase Cloud and from every other
+developer — use this only when you deliberately want a disposable, empty
+database (e.g. testing a destructive migration), not for regular development.
+
+| Service | Mode 1 (Cloud, default) | Mode 2 (`+local.yml`) | Dev/Staging/Production |
+|---|---|---|---|
+| **PostgreSQL** | Supabase cloud (managed) | Docker container (offline, disposable) | Supabase cloud (managed) |
+| **Redis** | Docker container | Docker container | Docker container / ElastiCache |
+| **Backend (FastAPI)** | Docker container | Docker container | AWS ECS Fargate |
+| **Frontend (Next.js)** | Docker container | Docker container | AWS ECS Fargate |
+| **Prometheus** | Docker container | Docker container | ECS Fargate |
+| **Grafana** | Docker container | Docker container | ECS Fargate |
+| **Supabase Vector** | Supabase cloud | ❌ Not local — uses cloud | Supabase cloud |
+| **Supabase Storage** | Supabase cloud | ❌ Not local — uses cloud | Supabase cloud |
 
 ---
 
@@ -124,7 +130,8 @@ AutoRAG runs **7 services** total. In local development, all 7 run on your lapto
 ```
 PROJECT-6-AutoRAG-Architect/
 │
-├── docker-compose.yml              ← Starts all 7 services together (local dev)
+├── docker-compose.yml              ← Cloud mode (default): 6 services, backend uses Supabase Cloud
+├── docker-compose.local.yml        ← Local-mode OVERRIDE (layer with -f): adds local Postgres
 │
 ├── autorag-server/
 │   ├── Dockerfile                  ← Builds the FastAPI backend image
@@ -150,15 +157,19 @@ PROJECT-6-AutoRAG-Architect/
 
 ---
 
-### `docker-compose.yml` — The Orchestrator
+### `docker-compose.yml` — The Orchestrator (Cloud mode, default)
 
-**What it does**: Starts all 7 services in the correct order, wires them together, and sets up local environment variables.
+**What it does**: Starts 6 services in the correct order, wires them together, and points the backend at Supabase Cloud via `.env`'s `DATABASE_URL`.
 
 **Key features**:
-- Services start in dependency order (postgres → redis → autorag-server → autorag-client → prometheus → grafana)
+- Services start in dependency order (redis → autorag-server → autorag-client → prometheus → grafana)
 - Each service waits for its dependencies to be healthy before starting
 - Backend mounts your source code for **hot-reload** (save a file → server restarts instantly)
 - Prometheus and Grafana auto-configure on first boot (no manual setup in the UI)
+
+### `docker-compose.local.yml` — Local/Offline Override
+
+**What it does**: Layered on top with `-f docker-compose.yml -f docker-compose.local.yml`. Adds a `postgres` service and overrides `autorag-server`'s `DATABASE_URL` to point at it instead of Supabase Cloud. Not used alone — it has no services of its own that make sense without the base file.
 
 ---
 
@@ -412,8 +423,11 @@ docker compose down -v
 # Start everything in background
 docker compose up -d
 
-# Start only specific services (and their dependencies)
-docker compose up -d autorag-server redis postgres
+# Start only specific services (and their dependencies) — Cloud mode
+docker compose up -d autorag-server redis
+
+# Same, but Local/offline mode (needs both -f flags for postgres to exist)
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d autorag-server redis postgres
 
 # Stop everything (keeps your data)
 docker compose down
@@ -526,19 +540,23 @@ Inside Docker, services talk to each other using their **service name** (not `lo
 
 ```
                     ┌─────────────────────────────────────────┐
-                    │           Docker Network                 │
+                    │           Docker Network (Cloud mode)    │
                     │                                         │
   Your Browser ─── │─→ autorag-client:3000                   │
-  Your Browser ─── │─→ autorag-server:8000 ─→ postgres:5432  │
+  Your Browser ─── │─→ autorag-server:8000 ─→ supabase(cloud)│
                     │              └──→ redis:6379            │
-                    │              └──→ supabase (cloud)      │
   Your Browser ─── │─→ prometheus:9090 ─→ autorag-server:8000│
                     │                └──→ redis-exporter:9121 │
   Your Browser ─── │─→ grafana:3000 ──→ prometheus:9090      │
                     └─────────────────────────────────────────┘
 ```
 
-**What this means for you**: When your code inside the backend container connects to PostgreSQL, it uses `postgres` as the hostname (not `localhost`). This is already set for you in `docker-compose.yml` via the `DATABASE_URL` environment variable.
+**What this means for you**: In **Cloud mode** (default), the backend connects
+to Supabase Cloud using the `DATABASE_URL` from `.env` — no `postgres` hostname
+involved at all. Only in **Local mode** (`-f docker-compose.local.yml` layered
+in) does `autorag-server` additionally resolve `postgres` as a service name on
+the Docker network, pointing at the local Postgres container instead of
+Supabase Cloud.
 
 ---
 
