@@ -115,7 +115,11 @@ class Settings(BaseSettings):
     # LLM endpoint (EURI OpenAI-compatible gateway)
     # ─────────────────────────────────────────────────────────────
 
-    llm_base_url: str = "https://api.euron.one/api/v1/euri/v1"
+    llm_base_url: str = "https://api.euron.one/api/v1/euri"
+    # CORRECTED 17-Jul-2026: this default previously had a trailing /v1, which
+    # returns 404 for /embeddings on EURI's real gateway (verified via direct
+    # probe). All working .env files use the value without /v1 -- this default
+    # only matters if LLM_BASE_URL is unset, but was wrong when it did apply.
     llm_primary_model: str = "gemini-flash-3.5"
     llm_fallback_model: str = "kimi-k2.6"
     llm_last_resort_model: str = "gemini-3.5"

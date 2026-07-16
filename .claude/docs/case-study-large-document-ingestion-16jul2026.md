@@ -3,10 +3,13 @@
 **Date**: 16-Jul-2026
 **Reported by**: Mahesh Kumar (via manual testing)
 **Severity**: P1 — blocked a core capability (ingesting real-world-sized documents)
-**Status**: All 4 root causes fixed. What looked like an external EURI provider
-issue (Symptom 4, below) turned out to be a 4th internal bug — a missing `/v1`
-in `LLM_BASE_URL` — found and fixed 17-Jul-2026, one day after this case study
-was first written. See the correction note under Symptom 4.
+**Status**: All 3 internal bugs fixed and verified. Symptom 4 (Embedding API
+500) is now confirmed **resolved and working** as of 17-Jul-2026 — direct
+verification via `EmbeddingService.embed_query()` returns a real 768-dim
+vector. Root cause of the 500 was never definitively identified (see the two
+corrections under Symptom 4 below — the first hypothesis, a missing `/v1`,
+was wrong and was reverted after direct URL probing disproved it); most
+likely a genuine transient EURI-side issue, per the original conclusion.
 
 ## Summary
 
@@ -129,38 +132,45 @@ itself (`build_autorag_graph()`) is unchanged and still correct for the real
 **Verification**: Direct reproduction of the fixed function completed in
 ~52-59 seconds (vs. never, before) and reached a real terminal state.
 
-## Symptom 4 (originally thought external — was actually bug #4): Embedding API 500
+## Symptom 4 (external, now resolved): Embedding API 500
 
-With all three internal bugs fixed, the fixed flow now failed fast and
-loudly with a real error instead of hanging silently:
+With all three internal bugs fixed, the fixed flow failed fast and loudly
+with a real error instead of hanging silently:
 
 ```
 gemini-embedding-2 embedding failed: Server error '500 Internal Server Error'
 for url 'https://api.euron.one/api/v1/euri/embeddings'
 ```
 
-Reproduced twice, consistently — which at the time read as "not a transient
-blip, must be the provider." That conclusion was wrong.
+Reproduced twice, consistently, on 16-Jul-2026.
 
-**CORRECTED 17-Jul-2026 — this was a 4th internal bug, not an external
-issue.** The failing URL is missing a `/v1` segment before `/embeddings`.
-`app/core/config.py`'s `Settings.llm_base_url` field correctly defaults to
-`https://api.euron.one/api/v1/euri/v1`, but `autorag-server/.env` (the file
-actually loaded) had `LLM_BASE_URL=https://api.euron.one/api/v1/euri` — no
-trailing `/v1`. `embedding_service.py` builds the request as
-`f"{settings.llm_base_url}/embeddings"`, so the real outgoing request was
-`.../euri/embeddings`, exactly matching the broken URL above. Root `.env`
-also had an `EURI_BASE_URL` variable with the *correct* value, but that name
-is never read by the app at all (same dead-variable-name class of bug as the
-`EURI_API_KEY`/`GEMINI_API_KEY` issue noted elsewhere in this repo's `.env`
-files) — so the one file that mattered had the wrong value, and the
-human-readable "this looks right" check on the other file was checking a
-variable nobody used. Fixed by adding the missing `/v1` to
-`autorag-server/.env`'s `LLM_BASE_URL`.
+**First correction attempt (17-Jul-2026, later reverted)**: hypothesized this
+was actually a 4th internal bug — a missing `/v1` segment, since
+`app/core/config.py`'s `Settings.llm_base_url` default has `/v1` but the
+`.env` files didn't. **This hypothesis was wrong.** A direct probe of both
+URL forms (`.../euri/embeddings` and `.../euri/v1/embeddings`) showed the
+version *without* `/v1` returns `200` with a real vector, and the version
+*with* `/v1` returns `404`. EURI's own documented SDK usage
+(`base_url="https://api.euron.one/api/v1/euri"`, no `/v1` suffix) confirms
+this. The `/v1` "fix" was reverted in both `.env` files; the one genuine bug
+found in this investigation was that `config.py`'s own default value had the
+extra `/v1` (fixed — see Files Changed) — that default only matters when
+`LLM_BASE_URL` is unset, so it never actually affected the running app.
 
-**Lesson**: "reproduced consistently" is evidence of a stable cause, not
-evidence the cause is external. A misconfigured URL fails exactly as
-consistently as a real provider outage.
+**Actual resolution**: as of 17-Jul-2026, `EmbeddingService.embed_query()`
+was directly re-verified end-to-end and returns a real 768-dimension vector
+successfully, with the exact same URL that returned 500 on 16-Jul-2026. The
+root cause of the original 500 was never conclusively identified — the
+balance of evidence (working URL confirmed correct, working SDK example
+confirmed the same base URL) points to the original conclusion having been
+right after all: a genuine, transient EURI-side issue that had cleared by
+the next day.
+
+**Lesson**: "reproduced consistently" is evidence of a stable cause at that
+moment, not evidence the cause is either internal or permanent — and a
+plausible-sounding code hypothesis still needs to be verified against a real
+request/response before being treated as the fix, not just against "does
+this match the pattern I expected."
 
 ## Meta Lesson: Wrong Database
 
@@ -202,12 +212,14 @@ trustworthy for this specific verification workflow on this machine.
 | `app/routes/ingest.py` | Changed background dispatch from full-graph `workflow.ainvoke()` to direct `ingestion_node()` + `builder_node()` calls (bug #3) |
 | `tests/unit/test_ingestion_document_evidence.py` | Removed now-obsolete `_token_guardrail` mock |
 | `tests/unit/test_ingestion_pii_audit.py` | Removed now-obsolete `_token_guardrail` mock |
-| `autorag-server/.env` | Added missing `/v1` to `LLM_BASE_URL` (bug #4, found 17-Jul-2026) |
-| `.env` (root) | Added `LLM_BASE_URL` (the var name actually read) alongside `EURI_BASE_URL` (dead name, correct value) |
+| `app/core/config.py` | Fixed `llm_base_url` default (had a stray `/v1` that 404s; only matters if `LLM_BASE_URL` is unset — never actually hit in practice) |
+| `autorag-server/.env`, `.env` (root) | Briefly added `/v1` to `LLM_BASE_URL` chasing the wrong hypothesis, then reverted after a direct probe disproved it — both files now correctly have no `/v1` |
 
 ## Outstanding
 
-- Do one final live verification now that all 4 bugs are fixed: upload
-  a real large document via the actual browser UI and confirm
+- None — Symptom 4 is confirmed resolved (direct `EmbeddingService` call
+  succeeded 17-Jul-2026). Recommended final step, not blocking: upload a real
+  large document via the actual browser UI once, end to end, and confirm
   `pipeline_versions`/vector table population + a real, non-zero Unified
-  Score on evaluation.
+  Score on evaluation — everything up to that point has been verified via
+  direct function calls, not the full browser flow.
