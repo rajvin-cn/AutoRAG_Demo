@@ -48,18 +48,14 @@
 # REAL runtime environment files
 # NEVER commit these.
 #
-# SAFE (templates — contain only placeholders):
-#   ✅ .env.example                       (root — docker-compose template)
-#   ✅ autorag-server/.env.example        (backend local template)
-#   ✅ autorag-server/.env.dev.example
-#   ✅ autorag-server/.env.staging.example
-#   ✅ autorag-server/.env.prod.example
-#   ✅ autorag-client/.env.example        (frontend NEXT_PUBLIC_* template)
-#   ✅ autorag-client/.env.dev.example
-#   ✅ autorag-client/.env.staging.example
-#   ✅ autorag-client/.env.prod.example
+# ⚠️ CORRECTED 16-Jul-2026: no .env.example templates exist anymore (removed
+# per explicit request — see docs/case-study-large-document-ingestion-16jul2026.md
+# for the DB-confusion incident that preceded this). Team leads distribute
+# real, pre-filled .env files directly. The exceptions below are now
+# vestigial (harmless — git doesn't error on excepting nonexistent files)
+# but kept in case templates are reintroduced later.
 #
-# NEVER (real runtime values):
+# NEVER commit:
 #   ❌ .env
 #   ❌ .env.dev
 #   ❌ .env.staging

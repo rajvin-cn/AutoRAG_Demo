@@ -1,5 +1,5 @@
 # AutoRAG Architect v3.0 — Developer Makefile
-# Status: Aligned with frozen contracts (DB_SCHEMA v1.0, GRAPH_STATE v1.0, API_SPEC v1.0)
+# Status: Aligned with frozen contracts (DB_SCHEMA v1.0, GRAPH_STATE v1.0, API_SPEC v1.1)
 # Usage: make <target>
 # Requires: uv (Python), node/npm (TypeScript)
 # Install uv: https://docs.astral.sh/uv/getting-started/installation/
@@ -106,7 +106,7 @@ test:
 # Truncates runtime tables (pipelines, documents, evaluation runs, etc.) and
 # reseeds one clean demo pipeline through the real running API. Preserves
 # users, organizations, audit_log, and schema. See autorag-server/scripts/README.md.
-# Requires: autorag-server running locally at :8001 (for the seed step).
+# Requires: autorag-server running locally at :8000 (for the seed step).
 demo-reset:
 	@echo "==> Resetting demo data (local only)"
 	cd autorag-server && ENVIRONMENT=local uv run python scripts/reset_demo.py

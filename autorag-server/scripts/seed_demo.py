@@ -6,7 +6,7 @@ session hits (POST /pipelines -> POST /ingest -> POST /evaluate -> poll
 /jobs/{id}), so the seeded state is provably real, not fabricated.
 
 Requires autorag-server to be running locally (uv run uvicorn app.main:app
---port 8001) and reachable at API_BASE_URL.
+--port 8000) and reachable at API_BASE_URL.
 
 Usage:
     uv run python scripts/seed_demo.py
@@ -23,7 +23,7 @@ from pathlib import Path
 
 import httpx
 
-API_BASE_URL = os.environ.get("API_BASE_URL", "http://localhost:8001")
+API_BASE_URL = os.environ.get("API_BASE_URL", "http://localhost:8000")
 ORGANIZATION_ID = os.environ.get("DEFAULT_ORG_ID", "00000000-0000-0000-0000-000000000001")
 
 # Same real fixture used throughout manual verification this session.
