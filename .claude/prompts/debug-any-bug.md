@@ -137,26 +137,28 @@ pytest autorag-server/tests/unit/services/test_evaluation_service.py -xvs
 Common causes:
 
 - Sub-score outside 0.0–1.0 range before formula — check normalization
-- Faithfulness judge returning malformed JSON — check Claude response schema
+- Faithfulness judge returning malformed JSON — check Gemini response schema
 - Adversarial Q&A injecting questions into wrong context window
 - RAGAS metric returning `NaN` — check empty retrieved chunks list
 
 ### Supabase Vector Errors
 
-```bash
-# Check collection exists
-curl http://localhost:6333/collections
+```sql
+-- Check table exists (via Supabase PostgreSQL — NOT Qdrant, replaced ADR-005)
+SELECT COUNT(*) FROM information_schema.tables
+WHERE table_name = 'autorag_{pipeline_id}_{version}';
 
-# Check point count
-curl http://localhost:6333/collections/autorag_{pipeline_id}_{version}
+-- Check row/vector count
+SELECT COUNT(*) FROM autorag_{pipeline_id}_{version};
 ```
 
 Common causes:
 
-- Collection name not matching `autorag_{pipeline_id}_{version}` pattern
+- Table name not matching `autorag_{pipeline_id}_{version}` pattern
 - Embedding dimension mismatch (768 for Gemini Embedding 2; check table vector(768) definition)
-- `ef_search` not set � defaults to pgvector default, not 128
+- `ef_search` not set — defaults to pgvector default, not 128
 - Empty search results — check `score_threshold` not too high
+- Confirm `settings.database_url` points at Supabase Cloud, not a local Docker Postgres mirror — querying the wrong instance produces false "table doesn't exist" negatives (see `docs/case-study-large-document-ingestion-16jul2026.md`)
 
 ### LLM Failover Not Working
 
@@ -164,7 +166,7 @@ Common causes:
 
 - Circuit breaker stuck in OPEN state — check cooldown timer (60s)
 - `inference_mode = local` set — cloud providers correctly blocked
-- Wrong model string — check `claude-sonnet-4` not `claude-3-5-sonnet`
+- Wrong model string — check `gemini-flash-3.5` not a stale/removed model name
 - Missing `await` on `llm_service.complete()` call
 
 ### Database / Alembic Errors

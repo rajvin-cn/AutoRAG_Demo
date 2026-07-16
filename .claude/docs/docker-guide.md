@@ -791,4 +791,4 @@ You never run `docker build` or `docker push` manually for production deployment
 
 ---
 
-*For deployment specifics see [deployment.md](deployment.md) | For the full tech stack see [stack reference in CLAUDE.md](../CLAUDE.md#technology-stack)*
+*For deployment specifics see [DEPLOYMENT.md](DEPLOYMENT.md) | For the full tech stack see [stack reference in CLAUDE.md](../CLAUDE.md#technology-stack)*

@@ -20,7 +20,7 @@ Implement the mathematical logic for the AutoRAG production gate.
 
 ## Formula (v3.0)
 
-`Score = 0.25 × Retrieval + 0.35 × Quality + 0.25 × Faithfulness − 0.10 × Latency − 0.05 × Cost`
+`Score = 0.25 × Recall + 0.35 × Quality + 0.25 × Faithfulness − 0.10 × Latency − 0.05 × Cost`
 
 ## Thresholds
 

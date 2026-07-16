@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiClient } from "@/services/api-client";
@@ -48,9 +48,12 @@ const LLM_OPTIONS = [
   { id: "gemini-3.5",       label: "Gemini 3.5",        badge: "Emergency",cost: "$0.00035/1K tk" },
 ];
 
-export default function ConfiguratorPage() {
+function ConfiguratorWizard() {
   const router = useRouter();
-  const [step, setStep] = useState(1);
+  const searchParams = useSearchParams();
+  const resumePipelineId = searchParams.get("pipeline_id");
+
+  const [step, setStep] = useState(resumePipelineId ? 3 : 1);
   const [form, setForm] = useState({
     name: "", description: "", chunkStrategy: "semantic", topK: 5, chunkSize: 512, chunkOverlap: 64,
     retrievalMode: "hybrid", rerankEnabled: true, hydeEnabled: false, maxTokens: 4096,
@@ -63,9 +66,36 @@ export default function ConfiguratorPage() {
   // so step 2's document upload has a real pipeline_id from the start --
   // previously it only existed at step 6, so uploading at step 2 sent users
   // to /documents with no pipeline to attach to (see PLAN.md Section 11).
-  const [pipelineId, setPipelineId] = useState<string | null>(null);
+  const [pipelineId, setPipelineId] = useState<string | null>(resumePipelineId);
   const [creatingDraft, setCreatingDraft] = useState(false);
   const [draftError, setDraftError] = useState<string | null>(null);
+
+  // Documents page links here as /configurator?pipeline_id=<id> once a draft
+  // pipeline already has documents uploaded (16-Jul-2026) -- resume straight
+  // into step 3 using the wizard's existing Back/Continue navigation, rather
+  // than re-creating a pipeline or requiring a separate full "resume draft"
+  // system (deferred to v4 -- docs/v4-product-vision.md). Chunking/retrieval/
+  // generation are already set to real defaults from creation; this just lets
+  // the user see and adjust them before finishing.
+  const [resuming, setResuming] = useState(Boolean(resumePipelineId));
+  const [resumeError, setResumeError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!resumePipelineId) return;
+    let cancelled = false;
+    apiClient
+      .getPipeline(resumePipelineId)
+      .then((detail) => {
+        if (cancelled) return;
+        setForm((f) => ({ ...f, name: detail.pipeline.name, chunkStrategy: detail.pipeline.chunk_strategy ?? f.chunkStrategy }));
+      })
+      .catch((err) => {
+        if (!cancelled) setResumeError(err instanceof Error ? err.message : "Failed to load pipeline");
+      })
+      .finally(() => {
+        if (!cancelled) setResuming(false);
+      });
+    return () => { cancelled = true; };
+  }, [resumePipelineId]);
 
   const set = (k: string, v: unknown) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -107,13 +137,39 @@ export default function ConfiguratorPage() {
     }
   }
 
+  if (resuming) {
+    return (
+      <AppShell title="Configurator">
+        <div style={{ ...card, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, color: "#667085" }}>
+          <Loader2 style={{ width: 18, height: 18 }} className="motion-safe:animate-spin" />
+          Loading your pipeline…
+        </div>
+      </AppShell>
+    );
+  }
+
+  if (resumeError) {
+    return (
+      <AppShell title="Configurator">
+        <div style={{ ...card, color: "#B42318" }}>
+          Couldn&apos;t load that pipeline: {resumeError}.{" "}
+          <Link href="/configurator" style={{ color: "#2563EB", fontWeight: 600 }}>Start a new one</Link> instead.
+        </div>
+      </AppShell>
+    );
+  }
+
   return (
     <AppShell title="Configurator">
       <PageHeader
         eyebrow="Build"
         icon={Wand2}
-        title="Create a Pipeline"
-        description="Six quick steps: name it, point it at your documents, pick chunking and retrieval, then launch — the 9-agent loop takes it from there."
+        title={resumePipelineId ? "Finish Pipeline Setup" : "Create a Pipeline"}
+        description={
+          resumePipelineId
+            ? "Your documents are uploaded — review chunking and retrieval, then launch the 9-agent loop."
+            : "Six quick steps: name it, point it at your documents, pick chunking and retrieval, then launch — the 9-agent loop takes it from there."
+        }
       />
 
       {/* Step Progress */}
@@ -474,5 +530,13 @@ export default function ConfiguratorPage() {
         </div>
       </div>
     </AppShell>
+  );
+}
+
+export default function ConfiguratorPage() {
+  return (
+    <Suspense fallback={null}>
+      <ConfiguratorWizard />
+    </Suspense>
   );
 }

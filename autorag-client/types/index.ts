@@ -21,7 +21,7 @@ export type JobStatus =
   | "cancelled"
   | "pending_approval";
 /** Matches app/models/pipeline.py ck_pipelines_status (API_SPEC.md v1.1). */
-export type PipelineStatus = "pending" | "running" | "ready" | "failed" | "decommissioned";
+export type PipelineStatus = "draft" | "pending" | "running" | "ready" | "failed" | "decommissioned";
 export type ApprovalStatus = "pending" | "approved" | "rejected";
 /** Decision sent to POST /approve. */
 export type ApprovalDecision = "auto" | "approve" | "reject";

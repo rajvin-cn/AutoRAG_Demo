@@ -14,6 +14,8 @@ from app.auth.schemas import AuthenticatedUser
 from app.core.database import get_db
 from app.core.dependencies import get_organization_id, get_trace_id
 from app.core.state import GraphState, initial_state
+from app.graph.nodes.builder import builder_node
+from app.graph.nodes.ingestion import ingestion_node
 from app.services.document_service import DocumentService
 
 logger = structlog.get_logger(__name__)
@@ -23,21 +25,36 @@ router = APIRouter()
 
 async def _run_ingestion_workflow(
     state: GraphState,
-    app_state: object,
+    app_state: object,  # noqa: ARG001 -- kept for call-site compatibility; the
+    # full graph (app_state.workflow) is no longer used here, see below.
 ) -> None:
-    """Background task: invoke the LangGraph workflow starting at ingestion node."""
+    """Background task: run ingestion + builder directly, NOT the full graph.
+
+    16-Jul-2026 fix: this previously called workflow.ainvoke(state, ...),
+    which runs the ENTIRE 9-agent graph starting at ingestion (ingestion ->
+    query_rewriter -> builder -> compressor -> evaluator -> ...) via the
+    graph's unconditional linear edges. Every document upload uses
+    raw_query="" (there's no real question at upload time) -- live-confirmed
+    via a direct reproduction that ingestion/query_rewriter/builder/compressor
+    all complete in seconds with an empty query, but Evaluator never returns
+    (it has nothing real to score). Every upload was silently hanging forever
+    in Evaluator, never reaching a terminal state.
+
+    Uploading a document only needs Ingestion (parse, chunk, PII-mask, create
+    the pgvector table) and Builder (embed + index chunks into it) -- neither
+    Evaluation nor anything downstream of it is meaningful without a real
+    query, which only exists on the separate /evaluate path (evaluate.py),
+    which correctly uses the full graph since it always has a real raw_query.
+    """
     try:
-        workflow = getattr(app_state, "workflow", None)
-        if workflow is None:
-            logger.error("workflow_not_available", extra={"x_trace_id": state["x_trace_id"]})
+        state = await ingestion_node(state)
+        if state.get("guardrail_blocked"):
+            logger.warning(
+                "ingestion_guardrail_blocked",
+                extra={"x_trace_id": state.get("x_trace_id", "")},
+            )
             return
-        config = {
-            "configurable": {
-                "thread_id": state["pipeline_id"],
-                "x_trace_id": state["x_trace_id"],
-            }
-        }
-        await workflow.ainvoke(state, config=config)
+        await builder_node(state)
     except Exception as exc:
         logger.error(
             "ingestion_workflow_failed",

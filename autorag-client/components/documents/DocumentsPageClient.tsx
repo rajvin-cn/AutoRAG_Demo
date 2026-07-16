@@ -17,7 +17,9 @@
  */
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/services/api-client";
 import type { DocumentFilters } from "@/types";
@@ -63,6 +65,14 @@ export default function DocumentsPageClient() {
       setActivePipelineId(pipelines[0].id);
     }
   }, [pipelines, activePipelineId, requestedPipelineId]);
+
+  // Configurator step 2 navigates here, off the wizard entirely. "Finish
+  // Pipeline Setup" links back into the wizard at step 3 (Chunking) --
+  // /configurator?pipeline_id=<id> -- reusing its existing Back/Continue
+  // navigation through Retrieval/Generation/Review, rather than skipping
+  // straight to launch (would hide those steps from the user) or requiring
+  // a full "resume draft" system (deferred to v4 -- docs/v4-product-vision.md).
+  const activePipeline = pipelines.find((p) => p.id === activePipelineId);
   const [filters, setFilters] = useState<DocumentFilters>({
     page: 1,
     page_size: DEFAULT_PAGE_SIZE,
@@ -122,6 +132,24 @@ export default function DocumentsPageClient() {
           ))}
         </select>
       </div>
+
+      {activePipeline?.status === "draft" && (
+        <div className="panel-card flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-[#2563EB] px-5 py-4">
+          <div>
+            <p className="text-sm font-semibold text-[#101828]">This pipeline is still a draft</p>
+            <p className="mt-0.5 text-xs text-[#475467]">
+              Review chunking, retrieval, and generation settings, then launch the 9-agent loop.
+            </p>
+          </div>
+          <Link
+            href={`/configurator?pipeline_id=${activePipelineId}`}
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white transition-colors motion-safe:duration-150 hover:bg-[#1D4ED8]"
+          >
+            Finish Pipeline Setup
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      )}
 
       <UploadPanel onUploadComplete={refetch} projectId={activePipelineId} />
       <SearchFilters

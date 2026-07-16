@@ -19,7 +19,6 @@ import pytest
 from app.core.state import GraphState, initial_state
 from app.graph.nodes.ingestion import ingestion_node
 from app.schemas.document import ChunkResult
-from app.services.token_guardrail import TokenBudgetType, TokenCheckResult
 
 
 def _make_state() -> GraphState:
@@ -111,20 +110,11 @@ async def test_ingestion_node_writes_pii_redacted_audit_event(mock_db: MagicMock
     mock_vector_svc = MagicMock()
     mock_vector_svc.create_table = AsyncMock()
 
-    allowed_token_check = TokenCheckResult(
-        allowed=True,
-        budget_type=TokenBudgetType.CONTEXT,
-        requested_tokens=20,
-        budget_limit=64000,
-        reason="within token budget",
-    )
-
     with (
         patch("app.graph.nodes.ingestion._get_supabase_client", return_value=mock_sb),
         patch("app.graph.nodes.ingestion._parser.parse", return_value=fake_pages),
         patch("app.graph.nodes.ingestion._build_chunker", return_value=mock_chunker),
         patch("app.graph.nodes.ingestion.VectorService", return_value=mock_vector_svc),
-        patch("app.graph.nodes.ingestion._token_guardrail.check", return_value=allowed_token_check),
         patch("app.graph.nodes.ingestion.AsyncSessionLocal", new=mock_db),
         patch(
             "app.graph.nodes.ingestion.AuditLogRepository.insert", new_callable=AsyncMock
@@ -181,20 +171,11 @@ async def test_ingestion_node_skips_audit_when_no_pii_found(mock_db: MagicMock) 
     mock_vector_svc = MagicMock()
     mock_vector_svc.create_table = AsyncMock()
 
-    allowed_token_check = TokenCheckResult(
-        allowed=True,
-        budget_type=TokenBudgetType.CONTEXT,
-        requested_tokens=20,
-        budget_limit=64000,
-        reason="within token budget",
-    )
-
     with (
         patch("app.graph.nodes.ingestion._get_supabase_client", return_value=mock_sb),
         patch("app.graph.nodes.ingestion._parser.parse", return_value=fake_pages),
         patch("app.graph.nodes.ingestion._build_chunker", return_value=mock_chunker),
         patch("app.graph.nodes.ingestion.VectorService", return_value=mock_vector_svc),
-        patch("app.graph.nodes.ingestion._token_guardrail.check", return_value=allowed_token_check),
         patch("app.graph.nodes.ingestion.AsyncSessionLocal", new=mock_db),
         patch(
             "app.graph.nodes.ingestion.AuditLogRepository.insert", new_callable=AsyncMock

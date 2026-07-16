@@ -89,7 +89,7 @@ If diff is incomplete, list missing files and stop — do not guess at unshown c
 - [ ] **LangGraph state** — PII fields excluded from PostgresSaver checkpoint
 - [ ] **Embedding dimensions** — never mix different embedding dimensions in same Supabase Vector table
 - [ ] **Kubernetes references** — must NOT appear in Phase 1 code (ECS Fargate only)
-- [ ] **Prometheus/Grafana** — must NOT be wired in Phase 1 (Prometheus + Grafana only)
+- [ ] **Prometheus/Grafana** — must be wired for every new service/metric (approved Phase 1 stack, ADR-007); OpenTelemetry/Tempo is deferred to Phase 2 and must NOT appear yet
 
 ---
 
@@ -137,7 +137,7 @@ If diff is incomplete, list missing files and stop — do not guess at unshown c
 - [ ] No API URLs hardcoded — use environment variables
 - [ ] Loading, error, and empty states handled explicitly
 - [ ] Accessible markup — labels, focus states, keyboard navigation
-- [ ] Dark theme applied (bg `#0A0A0A`, card `#111111`) per Rule 25
+- [ ] Light theme applied by default (canvas `#F6F8FC`, card `#FFFFFF`) per Rule 25 / ADR-008 — dark mode is opt-in only (`/login` is the documented exception)
 - [ ] Tailwind classes only — no inline styles
 
 ---

@@ -73,15 +73,17 @@ A live control center showing the 9-agent LangGraph execution flow:
 
 ---
 
-## 3. Design System & Aesthetics (Premium Quality)
+## 3. Design System & Aesthetics
 
-- **Theme**: Glassmorphism dark mode with sleek radial background gradients (`radial-gradient(circle at top, #14141a 0%, #0a0a0c 100%)`).
-- **Color Palette (HSL Tailored)**:
-  - **Primary (Glow)**: `#4facfe` to `#00f2fe` (135deg linear gradient)
-  - **Success**: `#00c853` (vibrant emerald green)
-  - **Warning**: `#ff9900` (warm amber orange)
-  - **Danger/Failure**: `#ff1744` (ruby red)
-  - **Dark Card Base**: `#161b22` with a thin `#30363d` border.
-- **Typography**: Clean modern sans-serif fonts (`system-ui, -apple-system, sans-serif`).
-- **Micro-Animations**: Hover states on dashboard cards feature light glow borders and subtle scaling effects to make the interface feel responsive and alive.
+⚠️ CORRECTED 16-Jul-2026: this section previously described a dark-glassmorphism
+theme (`#14141a` background, `#4facfe` glow accent) that predates the light-first
+flip (ADR-008, 12-Jul-2026) and directly contradicted this file's own header note
+above. Do not use those values.
+
+The authoritative color tokens, typography, spacing, component patterns, and
+animation rules live in **[`.claude/docs/frontend_design.md`](../docs/frontend_design.md)**
+— read it before building any component. Summary: light mode by default
+(`#5B5CE2` primary accent + functional stage colors), Inter + JetBrains Mono,
+`prefers-reduced-motion`-guarded animations. The `/login` screen is the one
+documented dark-mode exception (`frontend_design.md` §16).
 

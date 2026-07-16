@@ -7,10 +7,23 @@ Pipeline:
   1. List source docs from Supabase Storage: documents/pipelines/{pipeline_id}/
   2. Download each file -> parse via DocumentParser -> PII mask every page
   3. Chunk: semantic | hierarchical | late (from variant_config or state.chunk_strategy)
-  4. TokenGuardrail.check() on total chunk token count
-  5. VectorService.create_table() -- idempotent; creates pgvector table for this version
-  6. Upload chunk JSON manifest to Storage: documents/chunks/{pipeline_id}/{version}/
-  7. Append execution_trace (node=ingestion)
+  4. VectorService.create_table() -- idempotent; creates pgvector table for this version
+  5. Upload chunk JSON manifest to Storage: documents/chunks/{pipeline_id}/{version}/
+  6. Append execution_trace (node=ingestion)
+
+Note (16-Jul-2026): step 4 used to run a TokenGuardrail.check() against the SUM
+of every chunk's token count across the whole document, using
+TokenBudgetType.CONTEXT -- the same budget meant for a single LLM call's
+context window (MAX_CONTEXT_TOKENS). That check was scoped wrong: an index
+has no inherent context-window limit, only per-query context assembly does
+(which the Compressor node already enforces correctly, via TokenBudgetType.
+PROMPT against only the retrieved top-K chunks). The old check hard-blocked
+ANY document whose total content exceeded ~64K tokens (~45-50 pages),
+including documents in the hundreds or thousands of pages that this pipeline
+is explicitly meant to support. Removed rather than re-tuned, since no
+threshold makes "sum of every chunk in the document" the right thing to
+check at ingestion time. total_tokens is still computed and logged in the
+execution_trace for Rule 86 observability -- it's just no longer a gate.
 
 Retry policy: errors propagate as LangGraph node exceptions -> explicit graph edge retries.
 Never use inline try/except retry loops (graph-state-governance.md Rule 4).
@@ -31,7 +44,6 @@ from supabase import Client, create_client
 
 from app.core.config import settings
 from app.core.database import AsyncSessionLocal
-from app.core.exceptions import TokenLimitExceeded
 from app.core.state import GraphState
 from app.models.document import Document
 from app.rag.chunking.hierarchical import HierarchicalChunker
@@ -42,9 +54,7 @@ from app.repositories.audit_log_repository import AuditLogRepository
 from app.repositories.document_repository import DocumentRepository
 from app.schemas.document import ChunkResult
 from app.services.embedding_service import EmbeddingService
-from app.services.guardrail_enforcement import enforce_token_guardrail
 from app.services.pii_engine import DETECTOR_VERSION
-from app.services.token_guardrail import TokenBudgetType, TokenGuardrail
 from app.services.vector_service import VectorService
 
 logger = logging.getLogger(__name__)
@@ -54,7 +64,6 @@ _SOURCE_PREFIX_TPL = "pipelines/{pipeline_id}/"
 _CHUNKS_PATH_TPL = "chunks/{pipeline_id}/{version}/chunks.json"
 
 _parser = DocumentParser()
-_token_guardrail = TokenGuardrail()
 
 
 # -- Embedder adapter for LateChunker boundary detection -------------------------
@@ -267,42 +276,26 @@ async def ingestion_node(state: GraphState) -> GraphState:
                 extra={"error": str(doc_exc), "filename": filename, "x_trace_id": x_trace_id},
             )
 
+    # total_tokens is still computed and logged in the execution_trace below
+    # (Rule 86 observability) -- see module docstring note (16-Jul-2026) for
+    # why this is no longer used as an ingestion-time gate.
     total_tokens = sum(c.get("token_count", 0) for c in all_chunks)
 
-    # 3. Token guardrail -- guard against context overflow before Builder embeds
-    # P0.6-2 (13-Jul-2026): a breach now actually blocks the run (Rule 86) --
-    # previously this only logged a warning and continued indexing anyway.
-    token_check = _token_guardrail.check(
-        requested_tokens=total_tokens,
-        budget_type=TokenBudgetType.CONTEXT,
-        x_trace_id=x_trace_id,
-    )
-    try:
-        enforce_token_guardrail(token_check, node="ingestion", x_trace_id=x_trace_id)
-    except TokenLimitExceeded as exc:
-        latency_ms = int((time.monotonic() - node_start) * 1000)
-        return {
-            **state,
-            "chunk_strategy": chunk_strategy,
-            "guardrail_blocked": True,
-            "guardrail_block_reason": "policy_violation",  # Literal-frozen field (Rule 8); see status="blocked_token_limit" in the trace entry for specifics
-            "execution_trace": existing_trace + [_trace_entry(
-                x_trace_id=x_trace_id,
-                graph_state_version=state.get("graph_state_version", "v1.0"),
-                latency_ms=latency_ms,
-                status="blocked_token_limit",
-                retry_count=state.get("retry_count") or 0,
-                total_tokens=total_tokens,
-                detail=str(exc),
-            )],
-        }
-
-    # 4. Create pgvector table for this pipeline version (idempotent)
+    # 3. Create pgvector table for this pipeline version (idempotent)
+    # 16-Jul-2026 fix: this session was never committed -- AsyncSessionLocal's
+    # factory has autocommit=False, and a plain `async with AsyncSessionLocal()
+    # as db:` block does NOT auto-commit on exit (unlike the get_db() FastAPI
+    # dependency, which explicitly commits). Every CREATE TABLE/CREATE INDEX
+    # DDL statement was silently rolled back when the block exited, so the
+    # vector table never actually persisted even though this step "succeeded"
+    # with no exception -- live-confirmed via a direct ingestion_node() call
+    # that reported success but left zero new tables in information_schema.
     async with AsyncSessionLocal() as db:
         vector_svc = VectorService(db=db)
         await vector_svc.create_table(pipeline_id=pipeline_id, version=pipeline_version)
+        await db.commit()
 
-    # 5. Upload chunk manifest to Storage so Builder can read it
+    # 4. Upload chunk manifest to Storage so Builder can read it
     payload = json.dumps(all_chunks, default=str).encode("utf-8")
     await asyncio.to_thread(
         sb.storage.from_(_STORAGE_BUCKET).upload,

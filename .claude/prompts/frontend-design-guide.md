@@ -36,31 +36,28 @@ npm install lucide-react
 
 ## Colour System
 
-AutoRAG is a **developer AI tool** — use the Dark + Purple palette.
+⚠️ CORRECTED 16-Jul-2026: this section previously mandated a dark-first
+"Dark + Purple" palette (`#0A0A0A` background, `#7C3AED` accent). That was
+superseded by **ADR-008 (12-Jul-2026)** — the platform is now **light-first**.
+Dark mode remains supported as an opt-in, not the default; `/login` is the one
+documented dark-mode exception.
 
-### Primary Palette
+The authoritative token set lives in **[`.claude/docs/frontend_design.md`](../docs/frontend_design.md)**
+— read it before building any component. Summary:
 
-| Role            | Hex       | Tailwind           | Usage                              |
-| --------------- | --------- | ------------------ | ---------------------------------- |
-| Background      | `#0A0A0A` | `bg-gray-950`      | Page background                    |
-| Card background | `#111111` | `bg-gray-900`      | Cards, panels                      |
-| Border          | `#1F1F1F` | `border-gray-800`  | Card borders, dividers             |
-| Primary text    | `#F9FAFB` | `text-gray-50`     | Headings, labels                   |
-| Secondary text  | `#9CA3AF` | `text-gray-400`    | Descriptions, captions             |
-| Accent / CTA    | `#7C3AED` | `bg-violet-700`    | Buttons, highlights, active states |
-| Accent light    | `#A78BFA` | `text-violet-400`  | Links, hover states                |
-| Success         | `#10B981` | `text-emerald-500` | Score pass, deploy eligible        |
-| Warning         | `#F59E0B` | `text-amber-500`   | Improve needed (score 0.70–0.84)   |
-| Danger          | `#EF4444` | `text-red-500`     | Hard block, FAIL, rollback         |
-| Info            | `#0A66C2` | `text-blue-600`    | API status, trace IDs              |
+| Role              | Hex       | Usage                    |
+| ----------------- | --------- | ------------------------ |
+| Canvas            | `#F6F8FC` | Page background          |
+| Card surface      | `#FFFFFF` | Cards, panels             |
+| Secondary surface | `#F1F5F9` | Nested/alt surfaces      |
+| Border            | `#E6EAF0` | Card borders, dividers   |
+| Primary text      | `#172033` | Headings, labels         |
+| Secondary text    | `#667085` | Descriptions, captions   |
+| Primary accent    | `#5B5CE2` | Buttons, active states   |
 
-### 60-30-10 Rule
-
-```
-60% → Background (#0A0A0A) — page, layout
-30% → Card/panel (#111111) — content areas
-10% → Accent (#7C3AED) — buttons, active states, highlights
-```
+Success/Warning/Danger stay `emerald-500` / `amber-500` / `red-500` per the score
+thresholds below. Functional stage colors (Build/Evaluate/Observe/Diagnose/
+Improve/Deploy) are defined in `frontend_design.md` §11 — do not invent new ones.
 
 ---
 
@@ -98,6 +95,13 @@ gap-2       gap-4       gap-6       gap-8
 ---
 
 ## AutoRAG Dashboard Components
+
+⚠️ The code snippets below still use pre-ADR-008 dark surface classes
+(`bg-gray-900`, `border-gray-800`, etc. — carried over from before the
+12-Jul-2026 light-first flip). The score-threshold colors (emerald/amber/red)
+and structural pattern are still correct; swap the surface/border/text classes
+for the light tokens in `frontend_design.md` §5 (Surface & Card Patterns)
+before using these as a starting point.
 
 ### Score Display Card
 
@@ -275,7 +279,7 @@ function useFadeIn() {
 
 ## Rules for AI Assistants (enforce these)
 
-1. Dark theme always — background `#0A0A0A`, card `#111111`
+1. Light theme by default (ADR-008) — canvas `#F6F8FC`, card `#FFFFFF`; dark mode is opt-in only (`/login` excepted)
 2. Mobile-first — build for phone, scale up with `md:` and `lg:`
 3. Tailwind classes only — never inline styles
 4. Spacing: always Tailwind scale — never arbitrary values like `p-[13px]`

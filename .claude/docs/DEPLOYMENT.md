@@ -21,9 +21,13 @@
 ## Infrastructure Stack
 
 - **Registry**: AWS ECR (Immutable SHA tags).
-- **Compute**: ECS Service (2+ tasks for API/Worker).
+- **Compute**: ECS Service (2+ tasks for API). A separate "Worker" ECS task is
+  an architecturally-planned target (see the FastAPI+LangGraph-Workers split
+  in CLAUDE.md's architecture diagram) but is NOT yet implemented — today
+  LangGraph nodes run in-process inside the API service via FastAPI
+  BackgroundTasks (confirmed 16-Jul-2026; see `.github/workflows/deploy.yml.disabled`).
 - **Database**: Supabase PostgreSQL (managed, production tier).
-- **Cache / Queue**: Redis (ElastiCache in production or self-hosted in dev) — async task queue for LangGraph workers.
+- **Cache / Queue**: Redis (ElastiCache in production or self-hosted in dev) — task queue/cache, reserved for the future separate worker service above.
 - **Storage**: Supabase Storage (for chunks and docs).
 
 ## CI/CD Pipeline (8 Stages)

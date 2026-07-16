@@ -87,7 +87,7 @@ async def diagnoser_node(state: GraphState) -> GraphState:
         latency_p95_ms=state["latency_p95_ms"],
     )
 
-    result = await llm_service.call(prompt, trace_id=state["x_trace_id"])
+    result = await llm_service.call(prompt, x_trace_id=state["x_trace_id"])
     classification = parse_json(result)  # {failure_type, confidence, remediation_hint, root_cause_analysis}
 
     return {

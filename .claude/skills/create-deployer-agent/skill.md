@@ -118,27 +118,27 @@ async def deployer_node(state: GraphState) -> GraphState:
         )
 
     await ecs_service.register_green_task(state["green_task_arn"])
-    await alb_service.set_weights(blue=90, green=10, trace_id=state["x_trace_id"])
+    await alb_service.set_weights(blue=90, green=10, x_trace_id=state["x_trace_id"])
 
     rollback_reason = await canary_monitor.watch(
         duration_seconds=600,
         thresholds={"error_rate": 0.01, "p95_ms": 3000, "score_drop": 0.10},
-        trace_id=state["x_trace_id"],
+        x_trace_id=state["x_trace_id"],
     )
 
     if rollback_reason:
-        await alb_service.set_weights(blue=100, green=0, trace_id=state["x_trace_id"])
+        await alb_service.set_weights(blue=100, green=0, x_trace_id=state["x_trace_id"])
         deploy_status = "rolled_back"
         active_arn = state["blue_task_arn"]
     else:
-        await alb_service.set_weights(blue=0, green=100, trace_id=state["x_trace_id"])
+        await alb_service.set_weights(blue=0, green=100, x_trace_id=state["x_trace_id"])
         deploy_status = "success"
         active_arn = state["green_task_arn"]
 
     await audit_log.insert(
         event_type="pipeline.deployed" if deploy_status == "success" else "pipeline.rolled_back",
         run_id=state["run_id"],
-        trace_id=state["x_trace_id"],
+        x_trace_id=state["x_trace_id"],
         payload={"status": deploy_status, "active_arn": active_arn},
     )
 

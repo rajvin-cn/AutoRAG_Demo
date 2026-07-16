@@ -31,7 +31,7 @@ Build an AutoRAG agent as a formal LangGraph node with state persistence and con
 2. Define the LangGraph node logic in `autorag-server/app/graph/nodes/`.
 3. Define the explicit conditional edges that route traffic to the next agent.
 4. Ensure the state object matches the global LangGraph state schema (must be PII-stripped before checkpointing).
-5. If calling an LLM, implement the failover chain: Gemini Flash 3.5 ? KiMi K2.6 ? Gemini 3.5.
+5. If calling an LLM, implement the failover chain: Gemini Flash 3.5 &#8594; KiMi K2.6 &#8594; Gemini 3.5.
 6. Add structured logging via Prometheus metrics + CloudWatch ECS native logs.
 7. Add LangGraph traversal tests (mocking the LLM) to reach 90% edge coverage.
 

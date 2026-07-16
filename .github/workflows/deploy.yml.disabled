@@ -1,5 +1,15 @@
 name: Deploy — AutoRAG Architect v3.0
 
+# ⚠️ RENAMED 16-Jul-2026 (was deploy.disabled.yml): GitHub Actions loads every
+# .yml/.yaml file under .github/workflows/ regardless of extra dots in the name,
+# so the old filename was NOT actually disabled and would have run on the next
+# push to staging/main. It also builds autorag-server/Dockerfile.worker and
+# deploys to an ECS service (autorag-worker) that were never implemented — this
+# codebase runs LangGraph nodes in-process via FastAPI BackgroundTasks, not as a
+# separate worker service (see app/routes/ingest.py). Restore this to deploy.yml
+# only after either building the real worker image/service, or stripping the
+# worker-specific steps (build+push worker image, deploy-staging worker step).
+#
 # Stages 4–8 of the 8-stage CI/CD gate chain
 # Only triggers on push to staging or main branches
 # Feature branches: never deploy — only lint + test
