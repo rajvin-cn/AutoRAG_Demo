@@ -210,23 +210,17 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 /                           ← repo root
 ├── README.md               ← full setup guide
 ├── project-guides/         ← PRIVATE team guides (gitignored — local disk only, not committed)
-│   ├── ONBOARDING.md       ← new joiner start here (reading order + Day 1 setup)
 │   ├── ROLLBACK_STRATEGY.md ← per-task rollback quick reference
 │   └── Git_Branching_Strategy_and_Team_Workflow_Guide.md ← git workflow, branching, PR process
 ├── Makefile                ← make lint / test / format / setup / sync-check
-├── docker-compose.yml      ← local dev: PostgreSQL (local mirror) + Redis
-├── .env.example            ← root env template (docker-compose — all 7 services read this)
+├── docker-compose.yml      ← Cloud mode (default): backend uses Supabase Cloud
+├── docker-compose.local.yml ← Local-mode override: adds local Postgres
+├── .env                    ← real, filled-in root env file — leads distribute directly, git-ignored, no template exists (removed 16-Jul-2026)
 │
 ├── autorag-server/                ← FastAPI + LangGraph workers (Python 3.11)
-│   ├── .env.example        ← backend local template (v3.0 canonical vars)
-│   ├── .env.dev.example    ← backend dev template
-│   ├── .env.staging.example ← backend staging template
-│   └── .env.prod.example   ← backend production template (leads only)
+│   └── .env                ← real, filled-in backend env file — leads distribute directly, git-ignored
 ├── autorag-client/               ← Next.js 15 dashboard (TypeScript)
-│   ├── .env.example        ← NEXT_PUBLIC_* vars only (Supabase anon key + API URL)
-│   ├── .env.dev.example    ← frontend dev template
-│   ├── .env.staging.example ← frontend staging template
-│   └── .env.prod.example   ← frontend production template
+│   └── .env                ← real, filled-in frontend env file — leads distribute directly, git-ignored
 ├── vscode-extension/       ← VS Code extension (TypeScript)
 │
 ├── infra/                  ← all AWS infrastructure as Terraform code
@@ -286,7 +280,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 
 - Shared TypeScript types live in `autorag-client/types/` — no duplicated DTOs across frontend and extension
 - OpenAPI-generated autorag-client types preferred over hand-written interface files
-- Environment variables centralized in `.env.example` at repo root
+- Environment variables distributed as real, pre-filled `.env` files by project leads (no `.env.example` templates — removed 16-Jul-2026)
 - Services must be independently testable with no cross-package runtime dependencies
 - One domain per package; no cross-domain imports without an explicit adapter
 
@@ -295,8 +289,10 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 ## 5. Quick Start
 
 ```bash
-# 1. Get your .env file from the lead (Mahesh / Bhavesh) — do not create your own
-cp .env.example .env          # fill in values from your lead (Mahesh / Bhavesh)
+# 1. Get your real, pre-filled .env file directly from the lead (Mahesh / Bhavesh)
+# — do not create your own; no .env.example template exists (removed 16-Jul-2026,
+# see docs/case-study-large-document-ingestion-16jul2026.md). Place it at repo
+# root as .env, and copy the same file into autorag-server/ and autorag-client/.
 
 # 2. Install all dependencies
 make setup                    # uv sync --all-groups + npm install
@@ -325,7 +321,7 @@ npm run dev --workspace=autorag-client
 
 | Environment  | Purpose                                      | LLM Provider                                             | Database                         | Vector Store               | Notes                                                              |
 | ------------ | -------------------------------------------- | -------------------------------------------------------- | -------------------------------- | -------------------------- | ------------------------------------------------------------------ |
-| `local`      | Individual developer workstation             | Gemini 3.5 (last resort)                                 | **Discrepancy — see note**       | Supabase Vector (dev tier) | `.env.example` documents local should use `PostgreSQL (Docker, local only)`; the lead's actual working `.env` instead points `DATABASE_URL` at Supabase Cloud, and the local Postgres container `docker compose` starts runs unused. Not yet resolved which is the real team standard — live-confirmed 16-Jul-2026, see [docs/case-study-large-document-ingestion-16jul2026.md](docs/case-study-large-document-ingestion-16jul2026.md). Only Redis is confirmed genuinely local. |
+| `local`      | Individual developer workstation             | Gemini 3.5 (last resort)                                 | Supabase Cloud (dev tier)         | Supabase Vector (dev tier) | **Resolved 16-Jul-2026**: `docker-compose.yml` now defaults to Supabase Cloud (matches every real `.env` and non-Docker `uvicorn --reload` session). A local, disposable Postgres mirror is still available as an explicit opt-in via `docker compose -f docker-compose.yml -f docker-compose.local.yml up` — see [docs/case-study-large-document-ingestion-16jul2026.md](docs/case-study-large-document-ingestion-16jul2026.md) for how the earlier discrepancy was found. Redis remains genuinely local in both modes. |
 | `dev`        | Shared integration branch (`development`)    | Gemini API (real)                                        | Supabase PostgreSQL (dev)        | Supabase Vector dev        | Real APIs; synthetic data only — never real customer docs          |
 | `staging`    | Pre-production validation (`staging` branch) | Gemini API (real)                                        | Supabase PostgreSQL (staging)    | Supabase Vector staging    | Mirrors production config; runs full 8-stage CI gate + smoke tests |
 | `production` | Live system (`main` branch)                  | Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 failover      | Supabase PostgreSQL (production) | Supabase Vector production | ECS Fargate; immutable SHA tags; auto-rollback enabled             |

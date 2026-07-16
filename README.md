@@ -23,17 +23,14 @@
 
 ### Before You Launch — One-Time Setup
 
-**Step 1 — Copy the environment file and fill in your keys:**
+**Step 1 — Get your real `.env` file directly from your lead (Mahesh / Bhavesh):**
 
-```bash
-# Mac / Linux
-cp .env.example .env
+No `.env.example` template exists (removed 16-Jul-2026) — team leads distribute
+the real, pre-filled file directly, per this project's secrets policy. Place
+it at the repo root as `.env`, and copy the same file into `autorag-server/`
+and `autorag-client/`. Never create your own from scratch.
 
-# Windows (PowerShell)
-Copy-Item .env.example .env
-```
-
-Open `.env` and fill in at minimum:
+Your `.env` should already contain at minimum:
 
 ```env
 GEMINI_API_KEY=your-euri-gateway-key-here     # get from Mahesh / Bhavesh (EURI-issued key, despite the var name)
@@ -573,7 +570,7 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │   │       └── adversarial_qa.json    ← 10 unanswerable questions — hallucination benchmark (sealed)
 │   ├── alembic.ini                    ← Database migration configuration
 │   ├── pyproject.toml                 ← Python project config (ruff, mypy, pytest settings)
-│   └── .env.example                   ← Template showing every required environment variable
+│   └── .env                           ← Real, filled-in env file — get from your lead, git-ignored
 │
 ├── 📁 autorag-client/                 ← WEB DASHBOARD (Next.js 15)
 │   ├── app/                           ← Pages (pipelines, evaluate, experiments, audit log, settings)
@@ -641,7 +638,6 @@ PROJECT-6-AutoRAG-Architect/           ← The root of the entire project
 │
 ├── 📄 README.md                       ← You are here
 ├── 📁 project-guides/                 ← PRIVATE TEAM GUIDES (local disk only — gitignored, not in repo)
-│   ├── ONBOARDING.md                  ← New team member start here (Day 1 reading order)
 │   ├── PROJECT_TREE.md                ← (moved to project_docs/PROJECT_TREE.md)
 │   ├── ROLLBACK_STRATEGY.md           ← (moved to project_docs/ROLLBACK_STRATEGY.md)
 │   ├── Git_Branching_Strategy_and_Team_Workflow_Guide.md ← Git workflow, branching strategy, PR process
@@ -800,19 +796,18 @@ cd PROJECT-6-AutoRAG-Architect
 
 ---
 
-### Step 7 — Create Your Environment File
+### Step 7 — Get Your Environment File
 
 > 💡 An **environment file** (`.env`) is a private text file that holds secret values like API keys. It is never committed to Git — it stays only on your machine.
 
-```bash
-# Mac / Linux
-cp .env.example .env
+No `.env.example` template exists — this project's secrets policy is that
+team leads (Mahesh / Bhavesh) distribute the real, pre-filled `.env` file
+directly to each team member. **Do not create your own from scratch.** Ask
+your lead for the file, then place it at the repo root as `.env` and copy
+the same file into `autorag-server/.env` and `autorag-client/.env`.
 
-# Windows (PowerShell)
-Copy-Item .env.example .env
-```
-
-Open the new `.env` file in any text editor and fill in the values. For complete environment variable list see `.env.example`:
+Your real `.env` will look like this (values below are illustrative — get
+the actual values from your lead, never invent your own):
 
 ```env
 # ── AI APIs (EURI Unified Gateway) ──────────────────────────────
@@ -853,7 +848,7 @@ TWILIO_FROM_NUMBER=
 >   - Copy **anon key** → `SUPABASE_KEY`
 >   - Database tab → copy connection string → `SUPABASE_DB_URL`
 > 
-> **See `.env.example` for the full list of variables — this is just the essentials.**
+> **This is just the essentials — the real `.env` from your lead has the full variable set.**
 
 ---
 
@@ -1428,7 +1423,6 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 | [.claude/rules/coding-standards.md](.claude/rules/coding-standards.md) | Full 18-rule enforcement detail — the complete reference | During code reviews |
 | [architecture/README.md](architecture/README.md) | Human-readable architecture index (links into specs/) | When reviewing the overall system design |
 | [security/README.md](security/README.md) | Security scanning tools + how to run them locally | Before any security-sensitive work |
-| `project-guides/ONBOARDING.md` (local disk — gitignored) | New joiner guide — Day 1 reading order and account setup checklist | Your first day on the project |
 | `project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md` (local disk — gitignored) | Git branching strategy, developer workflow, PR process, branch protection rules | Any git or GitHub workflow question |
 | `project_docs/ROLLBACK_STRATEGY.md` | Per-task + per-team rollback commands, emergency ECS rollback steps | When a merged PR needs to be reverted |
 
@@ -1644,7 +1638,7 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 
 | Need... | Read... | Purpose |
 |---------|---------|---------|
-| **New team member setup** | `project-guides/ONBOARDING.md` (local disk — gitignored) | Step-by-step first-day guide, team assignments, learning paths |
+| **New team member setup** | This README's Quick Start section, plus [.claude/README.md](.claude/README.md) | Step-by-step first-day guide, team assignments, learning paths |
 | **Git & GitHub workflow** | `project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md` (local disk — gitignored) | Branching strategy, PR process, branch protection rules |
 | **Team & role assignments** | [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md) | All 28 contributors, roles, Sprint 1 kickoff schedule |
 | **AI coding standards** | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract, 18 rules, forbidden patterns |
@@ -1664,4 +1658,4 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 ---
 
 *This README is the first file any new team member reads.*
-*For new joiner setup see `project-guides/ONBOARDING.md` (local disk — gitignored). For task status see [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md). Last updated: 12-Jul-2026.*
+*For new joiner setup, start with this README's Quick Start section. For task status see [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md). Last updated: 16-Jul-2026.*

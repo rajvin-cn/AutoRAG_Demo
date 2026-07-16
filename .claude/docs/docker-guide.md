@@ -596,10 +596,10 @@ Your FastAPI app uses it (e.g. settings.DATABASE_URL)
 
 ### Adding a new environment variable
 
-1. Add it to `.env.example` with a comment explaining what it's for (no real value)
-2. Add the real value to your `.env` (ask your lead if it's a shared secret)
-3. Reference it in `autorag-server/app/core/config.py` using pydantic-settings
-4. Never hardcode the actual value anywhere in the codebase
+1. Add the real value to your `.env` (ask your lead if it's a shared secret — no `.env.example` template exists to document it separately)
+2. Reference it in `autorag-server/app/core/config.py` using pydantic-settings
+3. Never hardcode the actual value anywhere in the codebase
+4. Tell your lead so they can add it to every other team member's `.env`
 
 ---
 
@@ -623,8 +623,11 @@ Error starting userland proxy: listen tcp4 0.0.0.0:5432: bind: address already i
 ```
 
 **Cause**: Another app (e.g. a local PostgreSQL install) is using the same port.
+Note: port 5432 only exists in **Local mode** (`docker-compose.local.yml`) —
+Cloud mode (default) has no local Postgres service, so this specific conflict
+can't happen there.
 **Fix option 1**: Stop the conflicting app.
-**Fix option 2**: Change the host port in `docker-compose.yml` temporarily:
+**Fix option 2**: Change the host port in `docker-compose.local.yml` temporarily:
 ```yaml
 ports:
   - "5433:5432"    # use 5433 on your machine instead
@@ -644,7 +647,7 @@ docker compose logs autorag-server
 ```
 
 **Common causes**:
-- Missing `.env` file — copy the template: `cp .env.example .env` (then fill real values from your lead)
+- Missing `.env` file — get the real, pre-filled file directly from your lead (Mahesh / Bhavesh); no template exists to copy
 - Bad DATABASE_URL — check the format: `postgresql+asyncpg://user:password@postgres:5432/autorag`
 - Import error in Python code — read the traceback in the logs
 
