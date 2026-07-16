@@ -3,7 +3,10 @@
 **Date**: 16-Jul-2026
 **Reported by**: Mahesh Kumar (via manual testing)
 **Severity**: P1 — blocked a core capability (ingesting real-world-sized documents)
-**Status**: 2 of 3 root causes fixed and verified; 1 external API issue identified, not in our control
+**Status**: All 4 root causes fixed. What looked like an external EURI provider
+issue (Symptom 4, below) turned out to be a 4th internal bug — a missing `/v1`
+in `LLM_BASE_URL` — found and fixed 17-Jul-2026, one day after this case study
+was first written. See the correction note under Symptom 4.
 
 ## Summary
 
@@ -126,23 +129,38 @@ itself (`build_autorag_graph()`) is unchanged and still correct for the real
 **Verification**: Direct reproduction of the fixed function completed in
 ~52-59 seconds (vs. never, before) and reached a real terminal state.
 
-## Symptom 4 (external, not a code bug): Embedding API 500
+## Symptom 4 (originally thought external — was actually bug #4): Embedding API 500
 
-With all three internal bugs fixed, the fixed flow now fails fast and
-loudly with a real, honest error instead of hanging silently:
+With all three internal bugs fixed, the fixed flow now failed fast and
+loudly with a real error instead of hanging silently:
 
 ```
 gemini-embedding-2 embedding failed: Server error '500 Internal Server Error'
 for url 'https://api.euron.one/api/v1/euri/embeddings'
 ```
 
-Reproduced twice, consistently (not a transient blip). User confirmed no
-rate-limit warnings on their end. This is an external EURI/Gemini-proxy
-service issue on the embeddings endpoint specifically — outside this
-codebase's control. **Action item**: check the EURI provider's status page
-or support channel, and confirm the API key/endpoint config used
-specifically for the embeddings route (as opposed to generation, which may
-be unaffected).
+Reproduced twice, consistently — which at the time read as "not a transient
+blip, must be the provider." That conclusion was wrong.
+
+**CORRECTED 17-Jul-2026 — this was a 4th internal bug, not an external
+issue.** The failing URL is missing a `/v1` segment before `/embeddings`.
+`app/core/config.py`'s `Settings.llm_base_url` field correctly defaults to
+`https://api.euron.one/api/v1/euri/v1`, but `autorag-server/.env` (the file
+actually loaded) had `LLM_BASE_URL=https://api.euron.one/api/v1/euri` — no
+trailing `/v1`. `embedding_service.py` builds the request as
+`f"{settings.llm_base_url}/embeddings"`, so the real outgoing request was
+`.../euri/embeddings`, exactly matching the broken URL above. Root `.env`
+also had an `EURI_BASE_URL` variable with the *correct* value, but that name
+is never read by the app at all (same dead-variable-name class of bug as the
+`EURI_API_KEY`/`GEMINI_API_KEY` issue noted elsewhere in this repo's `.env`
+files) — so the one file that mattered had the wrong value, and the
+human-readable "this looks right" check on the other file was checking a
+variable nobody used. Fixed by adding the missing `/v1` to
+`autorag-server/.env`'s `LLM_BASE_URL`.
+
+**Lesson**: "reproduced consistently" is evidence of a stable cause, not
+evidence the cause is external. A misconfigured URL fails exactly as
+consistently as a real provider outage.
 
 ## Meta Lesson: Wrong Database
 
@@ -184,12 +202,12 @@ trustworthy for this specific verification workflow on this machine.
 | `app/routes/ingest.py` | Changed background dispatch from full-graph `workflow.ainvoke()` to direct `ingestion_node()` + `builder_node()` calls (bug #3) |
 | `tests/unit/test_ingestion_document_evidence.py` | Removed now-obsolete `_token_guardrail` mock |
 | `tests/unit/test_ingestion_pii_audit.py` | Removed now-obsolete `_token_guardrail` mock |
+| `autorag-server/.env` | Added missing `/v1` to `LLM_BASE_URL` (bug #4, found 17-Jul-2026) |
+| `.env` (root) | Added `LLM_BASE_URL` (the var name actually read) alongside `EURI_BASE_URL` (dead name, correct value) |
 
 ## Outstanding
 
-- External EURI embeddings API 500 error — needs provider-side investigation,
-  not a code fix.
-- Once embeddings succeed end-to-end, do one final live verification: upload
+- Do one final live verification now that all 4 bugs are fixed: upload
   a real large document via the actual browser UI and confirm
   `pipeline_versions`/vector table population + a real, non-zero Unified
   Score on evaluation.
