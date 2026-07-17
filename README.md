@@ -17,7 +17,58 @@
 
 ## 🚀 How to Launch the Project (Start Here)
 
-> **New developer?** Read this section first. Pick one of the four launch modes below, run the commands, then open the URLs to verify everything is working.
+> **New developer?** Read this section first. Pick one of the five launch modes below, run the commands, then open the URLs to verify everything is working.
+
+### Choose Your Development Mode
+
+| If you are... | Use |
+|----------------|-----|
+| A new team member, just want to see it run | **Mode 1 — Full Docker (Cloud Database)** |
+| Developing backend/frontend daily | **Mode 2 — Hybrid** |
+| Building APIs only | **Mode 3 — Backend Only** |
+| Building UI only | **Mode 4 — Frontend Only** |
+| Debugging with many backend restarts (ingestion, OCR, embeddings, migrations) | **Mode 2 or 3, switched to Local PostgreSQL** — or **Mode 1B — Full Docker (Local Database)** |
+| Final verification before opening a PR | Switch back to **Supabase Cloud** (whichever mode you're using) |
+
+> That table answers most onboarding questions on its own. The full walkthrough for each mode is below if you need exact commands.
+
+### The Intended Team Workflow
+
+```
+Clone Repository
+       |
+       v
+Get .env from Lead
+       |
+       v
+Choose Launch Mode
+       |
+       v
+Develop Locally
+       |
+       v
+Run Local Tests
+       |
+       v
+Need Heavy Debugging? ---- No ----> Run Final Verification (Supabase Cloud)
+       |                                        |
+      Yes                                       v
+       |                                   Create PR
+       v
+Switch DATABASE_URL to Local PostgreSQL
+       |
+       v
+Finish Debugging
+       |
+       v
+Switch Back to Supabase Cloud
+       |
+       v
+Run Final Verification
+       |
+       v
+Create PR
+```
 
 ---
 
@@ -46,9 +97,11 @@ REDIS_URL=redis://localhost:6379
 
 ---
 
-### Launch Mode 1 — Full Docker (Recommended for New Developers)
+### Launch Mode 1 — Full Docker (Cloud Database) — Recommended for New Developers
 
-**What runs:** Everything inside Docker except the database — Redis, FastAPI backend, Next.js frontend, Prometheus, Grafana. The backend connects to Supabase Cloud (your `.env`'s `DATABASE_URL`) — same database as every native `uvicorn --reload` session, so there's no risk of Docker and native runs silently diverging onto different data. A fully offline local-Postgres mode exists too — see the note after this section.
+**What runs:** Everything inside Docker except the database — Redis, FastAPI backend, Next.js frontend, Prometheus, Grafana. The backend connects to Supabase Cloud (your `.env`'s `DATABASE_URL`) — same database as every native `uvicorn --reload` session, so there's no risk of Docker and native runs silently diverging onto different data.
+
+> ⚠️ "Full Docker" does **not** mean the database is local — Postgres itself still lives on Supabase Cloud here. For a fully offline local database, use **Mode 1B** below instead.
 
 **What you need:** Docker Desktop only. No Python, no Node.js required on your machine.
 
@@ -78,17 +131,27 @@ docker compose down
 | http://localhost:9090 | Prometheus metrics UI |
 | http://localhost:3001 | Grafana dashboards |
 
-> 💡 **Want a fully offline, disposable local database instead of Supabase Cloud?**
-> Layer the local override: `docker compose -f docker-compose.yml -f docker-compose.local.yml up -d`.
-> This adds a local Postgres container and points the backend at it instead —
-> your data won't match Supabase Cloud or anyone else's session, so it's not
-> the default for regular feature work. But it's the right call for a
-> specific situation: if you're about to do a debugging session with **many
-> backend restarts** (ingestion, OCR, embeddings, migrations), switch to this
-> mode first — repeated restarts against the shared Cloud database's direct
-> connection can exhaust its connection limit for every developer sharing it,
-> not just you (this happened for real on 17-Jul-2026). See
-> `.claude/docs/docker-guide.md` §2 ("When to Use Each Mode") for the full
+---
+
+### Launch Mode 1B — Full Docker (Local Database)
+
+**What runs:** Same as Mode 1, plus a local `pgvector`-enabled Postgres container. The backend connects to that container instead of Supabase Cloud — fully offline, fully disposable.
+
+**When to use this instead of Mode 1:** Your data here won't match Supabase Cloud or anyone else's session, so it's not the default for regular feature work. It's the right call for a specific situation: if you're about to do a debugging session with **many backend restarts** (ingestion, OCR, embeddings, migrations), use this mode — repeated restarts against the shared Cloud database's direct connection can exhaust its connection limit for every developer sharing it, not just you (this happened for real on 17-Jul-2026).
+
+**What you need:** Docker Desktop only — same as Mode 1.
+
+```bash
+# 📍 Run from: PROJECT ROOT — layers the local override on top of Mode 1
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
+
+# Apply migrations to the local database (first run only)
+docker compose exec autorag-server uv run alembic upgrade head
+```
+
+Same verification URLs as Mode 1. When you're done debugging, switch back to Mode 1 (or your native setup) and re-verify against Supabase Cloud before opening a PR.
+
+> See `.claude/docs/docker-guide.md` §2 ("When to Use Each Mode") for the full
 > decision matrix and the `TooManyConnectionsError` entry in §10 for what
 > that failure looks like.
 
@@ -220,14 +283,7 @@ docker compose exec autorag-server uv run alembic upgrade head
 
 ### Which Mode Should I Use?
 
-| Situation | Mode |
-|-----------|------|
-| First day on the project, just want to see it run | **Mode 1 — Full Docker** |
-| Actively developing backend Python code, need fast reload | **Mode 2 — Hybrid** |
-| Only building/testing API endpoints | **Mode 3 — Backend Only** |
-| Only building UI pages and components | **Mode 4 — Frontend Only** |
-| Debugging with many backend restarts (ingestion, OCR, embeddings, migrations) | **Mode 2 or 3, with `DATABASE_URL` switched to local Postgres** — see the callout in each mode above |
-
+> See the ["Choose Your Development Mode"](#choose-your-development-mode) table at the top of this section for the quick answer.
 > For full details on setup, environment variables, and troubleshooting, see sections 7–10 and 18 below.
 
 ---
