@@ -122,13 +122,11 @@ Full stack detail + rationale: [Architecture Decision Records](.claude/adr/). De
 
 ### Choose Your Development Mode
 
-> **Just here to manually test/QA the app, not develop it?** Skip this whole section —
-> [`project_docs/MVP_VALIDATION_TASK.md`](project_docs/MVP_VALIDATION_TASK.md) has its
-> own **Mode T1 / T2** (T1 ≈ Mode 2 below, T2 ≈ Mode 2/3-with-local-DB or Mode 1B) and
-> never requires picking between all 4 modes here. The two documents intentionally use
-> separate labels for different readers: this section is a *developer's* menu of
-> trade-offs (how much runs in Docker vs. natively, for faster iteration); the QA guide
-> is a *tester's* fixed 2-option recipe. Same underlying commands, different framing.
+> **Here to manually test/QA the app, not develop it?** [`project_docs/MVP_VALIDATION_TASK.md`](project_docs/MVP_VALIDATION_TASK.md)
+> uses these exact same mode names and commands — **Mode 2 is the recommended default for
+> testing**, with Mode 1B called out specifically for any destructive test (bulk-delete,
+> drop-table, reset-DB) so it never runs against the shared Supabase Cloud database. No
+> separate numbering to learn — same 5 modes either way.
 
 | If you are... | Use |
 |----------------|-----|
