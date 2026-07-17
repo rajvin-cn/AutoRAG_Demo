@@ -51,12 +51,55 @@ Before starting anything else, confirm:
    git pull origin development
    ```
    If you already have local changes, `git status` first — don't pull over uncommitted work.
-2. Use `.env.example` (repo root — safe to commit, placeholder values only) as your reference for **which fields exist and what they're for**. Copy it to `.env`:
+2. Copy the template and fill in your own credentials (see [Creating Your Own Test Environment](#creating-your-own-test-environment) below — every value is self-serve, no lead needed at this stage):
    ```bash
    cp .env.example .env
    ```
-   Then ask your lead (Mahesh/Bhavesh) for the **real values** to fill in — never invent your own credentials or create personal cloud accounts. Copy the same filled-in file into `autorag-server/.env` and `autorag-client/.env` too.
+   Copy the same filled-in file into `autorag-server/.env` and `autorag-client/.env` too.
 3. `make setup` (installs everything — `uv sync --all-groups` + `npm install`).
+
+<a name="creating-your-own-test-environment"></a>
+### Creating Your Own Test Environment (self-serve, ~15 minutes)
+
+Supabase's free tier is one project per account — it can't be shared across every tester at once, so **each tester creates their own free project**. Every credential below is free and takes a few minutes; none of it requires a lead.
+
+**A. Supabase (database + vector store + storage)**
+
+1. Sign up free at [supabase.com](https://supabase.com) and create a new project (any name/region).
+2. Once it's provisioned, go to **Project Settings → API** and copy:
+   - `Project URL` → `SUPABASE_URL`
+   - `anon public` key → `SUPABASE_ANON_KEY` (and `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
+   - `service_role` key → `SUPABASE_SERVICE_ROLE_KEY` (**backend only, never `NEXT_PUBLIC_*`**)
+3. Go to **Project Settings → Database → Connection string** (URI, "Session pooler" or direct — either works locally), copy it into `DATABASE_URL`. Replace the placeholder password with the one you set when creating the project.
+4. Enable the vector extension — open the **SQL Editor** in the Supabase dashboard and run:
+   ```sql
+   CREATE EXTENSION IF NOT EXISTS vector;
+   ```
+5. Apply the schema — from `autorag-server/`, with your `.env` in place:
+   ```bash
+   uv run alembic upgrade head
+   ```
+   This creates all core tables (14 migrations as of 17-Jul-2026) against your own fresh project. If you hit `ModuleNotFoundError: No module named 'app'`, see the Known gotchas note under Launch Modes below.
+
+**B. Gemini (chat fallback + all embeddings)**
+
+1. Go to [Google AI Studio](https://aistudio.google.com/apikey), sign in, click **Create API key** — free, instant.
+2. Put it in `GEMINI_API_KEY`. Leave `GEMINI_CHAT_MODEL`/`GEMINI_EMBEDDING_MODEL`/`GEMINI_BASE_URL` as the template's defaults — don't change the model names.
+
+**C. Groq (primary chat)**
+
+1. Go to [console.groq.com/keys](https://console.groq.com/keys), sign in, create a free API key.
+2. Put it in `GROQ_API_KEY`. Leave `GROQ_BASE_URL`/`GROQ_CHAT_MODEL` as the template's defaults.
+3. Set `CHAT_PROVIDER_ORDER=groq,gemini` so your own Groq+Gemini keys are actually used (otherwise the default chain expects EURI, which you won't have).
+
+**D. Everything else**
+
+- `EURI_API_KEY`, `KIMI_API_KEY`, `COHERE_API_KEY` — leave blank. Not needed with the Groq+Gemini setup above; Cohere reranking automatically falls back to local BGE.
+- `JWT_SECRET_KEY` — generate any random 32+ character string yourself (e.g. `openssl rand -hex 32`), no need to coordinate with anyone for local testing.
+- `SENDGRID_API_KEY`, `TWILIO_*`, `GRAFANA_PASSWORD` — leave blank/default; not required for functional testing.
+- Redis — see Launch Modes below (Docker or Memurai), no account needed either way.
+
+This is genuinely your own, isolated environment — nothing you do here affects anyone else's data or credentials.
 
 ## 3. Launch Modes — Pick One
 
