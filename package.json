@@ -4,8 +4,7 @@
   "private": true,
   "packageManager": "npm@11.10.0",
   "workspaces": [
-    "autorag-client",
-    "vscode-extension"
+    "autorag-client"
   ],
   "scripts": {
     "build": "turbo run build",

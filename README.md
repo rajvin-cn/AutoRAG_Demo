@@ -250,7 +250,6 @@ PROJECT-6-AutoRAG-Architect/
 ├── .claude/            ← AI Engineering Operating System (CLAUDE.md, rules/, specs/, docs/, PLAN.md, TASK_TRACKER.md)
 ├── autorag-server/      ← Python backend (FastAPI + LangGraph, 9 agents, 38 endpoints)
 ├── autorag-client/      ← Next.js 15 dashboard (TypeScript)
-├── vscode-extension/    ← VS Code extension (TypeScript)
 ├── infra/               ← AWS infrastructure as code (Terraform)
 ├── observability/       ← Prometheus + Grafana + alerts + SLOs
 ├── security/            ← Security scanning config + AI guardrails governance

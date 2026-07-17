@@ -108,3 +108,53 @@ for abandoned or historical pipelines.
 
 After MVP sign-off, as one coherent redesign — not piecemeal alongside other
 MVP stabilization work. Revisit this document in full before starting.
+
+---
+
+## VS Code Extension (F-10, deferred)
+
+**Status**: Backlog, not MVP. The `vscode-extension/` scaffold folder (package.json,
+tsconfig.json, one hello-world `placeholder.ts` stub) was removed 17-Jul-2026 —
+it added workspace/build wiring with zero real functionality, and wasn't
+needed to hold the idea. This section is now the durable record of the plan;
+recreate the folder from scratch when F-10 is actually picked up.
+
+**Task**: F-10 in `.claude/TASK_TRACKER.md` — Owner: Team 9 (Saurabh Kumar),
+status `BACKLOG` ("after platform stable").
+
+### What it would do
+
+An IDE-native surface into the AutoRAG platform, so a developer never has to
+leave VS Code to check on a pipeline:
+
+| Feature | Description |
+|---------|-------------|
+| Sidebar Activity Bar | AutoRAG panel in VS Code sidebar — pipeline list, agent status |
+| API Key Login | Authenticate against `NEXT_PUBLIC_API_URL` using an API key stored in VS Code secrets |
+| Pipeline Trigger | Trigger a pipeline run from the command palette without opening the browser |
+| Unified Score Panel | View current Unified Score, faithfulness, recall inline in the IDE |
+| Agent Status Stream | Real-time LangGraph agent progress via `/api/v1/jobs/{id}` polling |
+| Evaluation Viewer | RAGAS metrics + adversarial test results in a webview panel |
+
+All features would call the existing `/api/v1/` endpoints (38 total, verified
+16-Jul-2026) — no new backend routes needed.
+
+### Implementation sequence, when picked up
+
+1. Wire VS Code Secrets API → store `AUTORAG_API_KEY`
+2. Implement an `ApiClient` calling `/api/v1/` endpoints (reuse types from `autorag-client/types/`)
+3. Build Activity Bar sidebar with `TreeDataProvider` (pipeline list)
+4. Add an `autorag-architect.triggerPipeline` command palette command
+5. Webview panel for Unified Score + RAGAS metrics
+6. SSE/polling for real-time agent status from `/api/v1/jobs/{id}`
+
+Shared types: import from `autorag-client/types/index.ts` — do not duplicate DTOs.
+
+### Why it's not worth scaffolding yet
+
+The project's own MVP is complete (107/107 tasks), and this extension is
+useful only once there's a stable platform to connect to that isn't still
+absorbing bug fixes — connecting an IDE client to a moving target just means
+maintaining it twice. Build it as one coherent effort post-MVP, not
+piecemeal, matching the same governance principle as the rest of this
+document.

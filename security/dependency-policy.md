@@ -16,7 +16,8 @@ cd autorag-server && uv run pip-audit
 
 # Node — after running npm install
 npm audit --workspace=autorag-client
-npm audit --workspace=vscode-extension
+# (vscode-extension workspace removed 17-Jul-2026 -- F-10 backlog, scaffold
+#  had zero real dependencies; recreate this line if the workspace returns)
 ```
 
 **Thresholds:**

@@ -973,7 +973,7 @@ scripts/
 |-- dev-setup.ps1                 <- First-time setup (Windows)
 |-- check-stack-sync.sh           <- Detect stale tech references (Mac/Linux)
 |-- check-stack-sync.ps1          <- Detect stale tech references (Windows)
-|-- post_pr_update.py             <- [GITIGNORED] 8-pass post-PR auto-update script
+|-- post_pr_update.py             <- [GITIGNORED] 9-pass post-PR auto-update script
 |-- LINK_REPORT.txt               <- [GITIGNORED] Generated broken-link report
 `-- audit_history/                <- [GITIGNORED] Per-session audit JSON logs
     |-- audit_2026-06-29_103729.json
@@ -1046,20 +1046,14 @@ project_docs/
 
 ---
 
-## 12. VS Code Extension
+## 12. VS Code Extension (removed 17-Jul-2026)
 
-```
-vscode-extension/
-|
-|-- README.md
-|-- package.json
-|-- tsconfig.json
-|-- src/
-|   `-- placeholder.ts            <- Extension entry point (scaffold)
-`-- out/
-    |-- placeholder.js
-    `-- placeholder.js.map
-```
+`vscode-extension/` was a scaffold-only placeholder (package.json, tsconfig.json,
+one hello-world `placeholder.ts` stub) for task F-10, which is `BACKLOG` status
+in `.claude/TASK_TRACKER.md` — deferred until after MVP, not started. It was
+removed since the folder held zero real functionality; the full plan is
+preserved in `.claude/docs/v4-product-vision.md` for whenever F-10 is picked
+up, at which point the scaffold gets recreated from scratch.
 
 ---
 
