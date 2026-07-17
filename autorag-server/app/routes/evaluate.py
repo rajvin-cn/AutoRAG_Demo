@@ -60,7 +60,17 @@ async def _run_eval_workflow(state: GraphState, app_state: object) -> None:
             return
         config = {
             "configurable": {
-                "thread_id": state["pipeline_id"],
+                # run_id, not pipeline_id -- pipeline_id is reused across every
+                # evaluation of the same pipeline, so it collided on the shared
+                # app.state.workflow MemorySaver's checkpoint thread when a
+                # second evaluation started before the first's checkpoint
+                # history was cleared, hanging in "pending" indefinitely
+                # (live-confirmed 17-Jul-2026). approve.py (HITL) never calls
+                # workflow.ainvoke()/resumes a checkpoint by thread_id -- it's
+                # a pure DB status write -- so nothing relies on reusing
+                # pipeline_id as the thread across separate evaluation calls;
+                # run_id is unique per call and carries no such risk.
+                "thread_id": state["run_id"],
                 "x_trace_id": state["x_trace_id"],
             }
         }
