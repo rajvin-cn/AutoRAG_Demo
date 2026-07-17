@@ -3,7 +3,7 @@
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Guide**: Sudhanshu Kumar, Euron Consulting
 **Version**: v3.1 | **Status**: SOT Aligned | **Last Updated**: 17-Jul-2026 (IST)
-> 📊 **Project status: 107/107 tasks complete (100%)** — see [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
+> 📊 **Project status: 107/108 tasks complete (99%)** — 1 OPEN: G-7 (jailbreak/injection red-team dataset, found 17-Jul-2026) — see [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green?logo=fastapi)
@@ -97,7 +97,7 @@ The system runs **9 specialized AI agents** in a closed loop that never stops �
 | **Agent Orchestration** | LangGraph + Redis | Deterministic state machine + async worker queue |
 | **Frontend** | Next.js 15 + TypeScript + Tailwind CSS | Dashboard for monitoring pipelines, scores, deployments |
 | **Database + Vector + Storage** | Supabase (PostgreSQL + pgvector + Storage) | One managed platform instead of three separate AWS services |
-| **Primary / Fallback AI** | Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 | Automatic failover chain |
+| **Primary / Fallback AI** | Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 (default) | Automatic failover chain; fully configurable per environment via `CHAT_PROVIDER_ORDER` (e.g. Groq-primary for local dev) without changing this default — see `.claude/docs/CHANGELOG.md`'s 17-Jul-2026 entry |
 | **Embeddings** | Gemini Embedding 2 (768-dim, frozen contract) | Only approved embedding model |
 | **Reranking** | Cohere Rerank v3 → BGE-Reranker | Cross-encoder retrieval filter |
 | **PII Protection** | Custom PII Detection & Masking Functions | Strips names, emails, phone numbers before any AI call |
@@ -233,9 +233,12 @@ Set `NEXT_PUBLIC_API_URL` in `autorag-client/.env.local` to point at your backen
 | http://localhost:3000 | AutoRAG dashboard (login screen) |
 | http://localhost:8000/docs | FastAPI Swagger API docs |
 | http://localhost:8000/health | `{"status":"healthy"}` JSON |
-| http://localhost:9090 | Prometheus metrics UI |
-| http://localhost:3001 | Grafana dashboards (login: admin / `GRAFANA_PASSWORD` in .env) |
+| http://localhost:9090 | Prometheus metrics UI — **Mode 1/1B (Full Docker) only** |
+| http://localhost:3001 | Grafana dashboards (login: admin / `GRAFANA_PASSWORD` in .env) — **Mode 1/1B only** |
 | https://app.supabase.com | Your Supabase project dashboard |
+
+> In Mode 2/3/4, Docker runs Redis only — Prometheus/Grafana aren't started and nothing should
+> be expected at :9090/:3001 in those modes. That's normal, not a broken setup.
 
 > 🎉 All working? Your setup is complete. Open [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md) → find your team → pick your task.
 
