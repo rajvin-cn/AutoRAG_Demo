@@ -1,6 +1,6 @@
 # AutoRAG Architect -- Complete Project Tree
 
-**Version**: v3.5 | **Updated**: 17-Jul-2026 (IST)
+**Version**: v3.6 | **Updated**: 17-Jul-2026 (IST)
 **Purpose**: Master reference for every file and folder in the repository
 
 > **Note**: `project-guides/` was removed 17-Jul-2026 (project 100% complete; the two
@@ -97,7 +97,8 @@ autorag-server/
 |       |-- 0010_add_agent_execution_metadata.py       <- agent execution metadata columns
 |       |-- 0011_audit_log_add_pii_redacted.py         <- pii_redacted event type (P0.7-2)
 |       |-- 0012_add_document_ingestion_evidence.py    <- document ingestion evidence columns
-|       `-- 0013_add_draft_status_to_pipelines.py      <- adds 'draft' to pipelines status CHECK constraint
+|       |-- 0013_add_draft_status_to_pipelines.py      <- adds 'draft' to pipelines status CHECK constraint
+|       `-- 0014_add_pending_approval_status_to_evaluation_runs.py <- adds 'pending_approval' to evaluation_runs status CHECK constraint
 |
 |-- app/
 |   |-- main.py                   <- FastAPI app entry, lifespan (startup + org seed for local)
@@ -145,11 +146,11 @@ autorag-server/
 |   |   |-- cost_guardrail.py         <- CostGuardrail (Rule 86 single enforcement point)
 |   |   |-- deployment_service.py     <- ECS Blue/Green promotion logic
 |   |   |-- document_service.py       <- Document lifecycle + Supabase signed download URLs (F-17)
-|   |   |-- embedding_service.py      <- EURI-gateway-routed embedding calls (768-dim FROZEN)
+|   |   |-- embedding_service.py      <- Embedding calls via resolve_gemini() (768-dim FROZEN); EURI default, direct Gemini since 17-Jul-2026
 |   |   |-- evaluation_service.py     <- Unified Score orchestration
 |   |   |-- guardrail_service.py      <- High-level guardrail orchestration
 |   |   |-- image_processor.py        <- Gemini Vision OCR for scanned PDFs
-|   |   |-- llm_service.py            <- LLM provider (Gemini Flash 3.5 -> KiMi K2.6 -> Gemini 3.5); ONLY cost calc here (Rule 86)
+|   |   |-- llm_service.py            <- LLM chain via resolve_chat_provider_chain(), config'd by CHAT_PROVIDER_ORDER (default Gemini Flash 3.5 -> KiMi K2.6 -> Gemini 3.5); ONLY cost calc here (Rule 86)
 |   |   |-- mlflow_service.py         <- MLflow experiment logging
 |   |   |-- pii_service.py            <- Custom PII Detection & Masking (mandatory before any LLM call)
 |   |   |-- pipeline_service.py       <- Pipeline CRUD + lifecycle
@@ -739,6 +740,7 @@ Governance, rules, specs, and memory for the entire project.
 |-- MEMORY.md                     <- Institutional memory index
 |-- README.md                     <- .claude/ navigation guide
 |-- settings.json                 <- Claude Code hooks + permissions config
+|-- settings.local.json           <- [GITIGNORED] Local-only Claude Code personal overrides
 |-- V4-PLAN.md                    <- [GITIGNORED] V4 private roadmap (P1-P16 + O1-O5)
 |
 |-- adr/                          <- 8 Architectural Decision Records
@@ -808,12 +810,19 @@ Governance, rules, specs, and memory for the entire project.
 |   |-- DEPLOYMENT.md
 |   |-- GRAPH_STATE.md            <- GraphState schema + ownership map [FROZEN CONTRACT]
 |   |-- PRD.md
+|   |-- api.md                    <- Plain-English 38-endpoint walkthrough (onboarding layer over API_SPEC.md)
+|   |-- case-study-large-document-ingestion-16jul2026.md <- Incident write-up: 4 internal bugs + external quota limit
+|   |-- development.md            <- Daily dev commands + frontend page inventory
 |   |-- docker-guide.md
 |   |-- engineering-workflow.md
 |   |-- frontend_design.md        <- Frontend Design System SOT (Chapters 10-34)
-|   |-- guardrails-v4-roadmap.md  <- V4 guardrail items reference (superseded by V4-PLAN.md)
-|   |-- observability-v4-roadmap.md <- V4 observability gaps reference
-|   `-- test-data-requirements.md
+|   |-- guardrails-v4-roadmap.md  <- [GITIGNORED] V4 guardrail items reference (private)
+|   |-- infrastructure.md         <- CI/CD gates, AWS status
+|   |-- observability-v4-roadmap.md <- [GITIGNORED] V4 observability gaps reference (private)
+|   |-- setup.md                  <- Onboarding + full env-var reference
+|   |-- test-data-requirements.md
+|   |-- troubleshooting.md        <- Known issues + fixes
+|   `-- v4-product-vision.md      <- [GITIGNORED] V4 pipeline-centric UX redesign plan (private)
 |
 |-- prompts/
 |   |-- debug-any-bug.md
@@ -999,16 +1008,19 @@ or `autorag-client/e2e/`, which hold the actual test code).
 ```
 testing/
 |
-|-- results/                      <- Living verification reports + E2E run evidence
+|-- results/                      <- Living verification reports + E2E run evidence (all gitignored)
 |   |-- MVP_FINAL_READINESS_CHECKLIST.md    <- authoritative 50-item MVP acceptance scoring (current)
 |   |-- METRICS_WIRING_MATRIX.md            <- per-metric real/wired status (current)
 |   |-- HISTORICAL_REPORT_COVERAGE_MATRIX.md <- historical-vs-current metric comparison (current)
 |   |-- PART_G_RUNTIME_EVIDENCE_LOG.md      <- Part G raw runtime evidence (current)
+|   |-- PART_H_COMPLETION_REPORT.md         <- Part H completion evidence
 |   |-- DEFERRED_BACKEND_WIRING.md          <- P1/deferred pages, not wired for MVP
 |   |-- SESSION_HISTORY.md                  <- consolidated 10/11/12-Jul-2026 session archive
+|   |-- MANUAL_TEST_LOG_17JUL2026.md        <- 17-Jul-2026 live MVP validation session, raw evidence
 |   |-- pipeline-report.html
 |   |-- pipeline-report.pdf
-|   `-- e2e-screenshots/          <- 7 PNGs: login -> dashboard -> configurator -> upload -> eval result
+|   `-- 5 PNGs (directly in results/, not a subfolder): demo-reset-pipelines, shell-check-configurator,
+|                shell-check-dashboard, shell-check-diagnose, sidebar-gap-fix
 |
 `-- test-corpus/                  <- Real documents for ingestion testing, by industry vertical
     |-- README.md                 <- corpus inventory + suggested test queries per domain
@@ -1036,6 +1048,9 @@ project_docs/
 |-- README.md
 |-- PROJECT_TREE.md               <- THIS FILE
 |-- ROLLBACK_STRATEGY.md          <- Per-task + per-team rollback commands, emergency ECS rollback steps
+|-- MVP_VALIDATION_TASK.md        <- Official testing guide for individual testers (setup, run-through, known issues, bug reporting)
+|-- END_TO_END_TEST_CHECKLIST.md  <- Deep 10-layer technical QA reference + running record of results to date
+|-- Git_Branching_Strategy_and_Team_Workflow_Guide.md <- Branch rules, PR process, maintenance-phase exception note
 |-- autorag-task-tracker.html     <- Live visual task tracker -- 107/108 tasks, sprint boards, dependency flow
 |-- 1_Introduction/
 |   `-- Introduction.md
@@ -1102,7 +1117,7 @@ up, at which point the scaffold gets recreated from scratch.
 | Architectural Decision Records | 8 |
 | Grafana dashboards | 2 (overview + aiops) |
 | Operator runbooks | 5 |
-| Alembic migrations | 13 (0001-0013) |
+| Alembic migrations | 14 (0001-0014) |
 | Frontend pages (routes) | 37 (`page.tsx` count, re-verified 17-Jul-2026) |
 | Frontend component groups | 22 |
 | Unit tests (backend) | 24 files |
@@ -1126,7 +1141,7 @@ up, at which point the scaffold gets recreated from scratch.
 
 ---
 
-*Last updated: 17-Jul-2026 (IST) | Version: v3.5*
+*Last updated: 17-Jul-2026 (IST) | Version: v3.6*
 *Moved from project-guides/ to project_docs/ on 10-Jul-2026*
 *12-Jul-2026: line-by-line audit against live codebase -- added Documents vertical slice (model,
 repo, service, routes, migrations 0008-0009), testing/ section, architecture/+mydocs/ root entries,
@@ -1139,3 +1154,16 @@ page count corrected 30+/36->37; API route count aligned to the verified 38-endp
 elsewhere; jailbreak-prompts.json corrected from "exists" to "does not exist, tracked as G-7";
 deploy.disabled.yml corrected to its real filename deploy.yml.disabled, and a real bug flagged:
 infra.disabled.yml still ends in .yml so GitHub Actions has not actually disabled it.*
+*17-Jul-2026 (later same day): second re-audit against live filesystem. Migration count
+13->14 (0014_add_pending_approval_status_to_evaluation_runs.py); .claude/docs/ listing was missing
+7 real files (api.md, case-study-large-document-ingestion-16jul2026.md, development.md,
+infrastructure.md, setup.md, troubleshooting.md, v4-product-vision.md) -- added; 6 unreferenced
+files removed from .claude/docs/ same session (DESIGN_2_DASHBOARD_EXPERIMENT.md,
+PART_H_MISSION_CONTROL_DESIGN_BRIEF.md, MCP.md, LOADOUT.md, SKILLS.md, DOC-TEMPLATES.md) --
+removed from this tree too; embedding_service.py/llm_service.py descriptions updated to reflect
+the provider-agnostic architecture (no longer exclusively EURI-routed); testing/results/ section
+corrected -- e2e-screenshots/ subfolder does not exist (5 PNGs sit directly in results/, not a
+subfolder as previously claimed), MANUAL_TEST_LOG_17JUL2026.md and PART_H_COMPLETION_REPORT.md
+added; project_docs/ section was missing 3 real tracked files entirely (MVP_VALIDATION_TASK.md,
+END_TO_END_TEST_CHECKLIST.md, Git_Branching_Strategy_and_Team_Workflow_Guide.md) -- added;
+settings.local.json added to .claude/ root listing.*
