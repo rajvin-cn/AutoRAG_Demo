@@ -14,6 +14,20 @@ stack found and fixed 7 real bugs, not just documented them. Full raw evidence i
 `testing/results/MANUAL_TEST_LOG_17JUL2026.md` (gitignored). Continuation of
 `case-study-large-document-ingestion-16jul2026.md`'s recommended next step.
 
+**Why the provider migration happened**: EURI (the unified gateway that was, until today, the
+sole LLM/embedding transport) was hitting rate/quota limits during active testing — reported
+directly at the start of this session ("EURI API has limit issues"). That's the actual trigger
+for building the provider-agnostic architecture, not a planned refactor.
+
+**Every provider/LLM actually in play this session, and what each was for**:
+
+| Provider | Role | Model(s) used | Notes |
+|---|---|---|---|
+| **EURI** (`api.euron.one`) | Default/fallback transport | unified gateway (routes to whichever provider EURI backs) | Preserved as the default when no provider-specific env var is set; not actively used for chat/embeddings this session since `CHAT_PROVIDER_ORDER=groq,gemini` overrides it. Its own rate-limit issue (above) is the reason this migration happened, separate from the Gemini-direct 429 in the case study's Symptom 5. |
+| **Groq** (`api.groq.com`) | Primary chat | `llama-3.3-70b-versatile` | Real generation, query rewriting, evaluator faithfulness scoring. Hit its own genuine 429 once (token/minute limit, `retry-after: 8` header present) — correctly triggered failover to Gemini, working as designed. |
+| **Gemini direct** (`generativelanguage.googleapis.com`) | Fallback chat + **all** embeddings | `gemini-flash-latest` (chat fallback, switched from the deprecated `gemini-2.5-flash` — see the evaluate-hang fix below), `gemini-embedding-001` (embeddings) | The Symptom 5 429 (large-document embedding batch volume) happened here, not on EURI. |
+| **Cohere** | Reranking (optional) | Rerank v3 | `COHERE_API_KEY` intentionally left empty this session — BGE local reranker (`sentence-transformers`, `BAAI/bge-reranker-base`) used as the automatic fallback, working as designed, not an error. |
+
 | Commit | Summary |
 |--------|---------|
 | `0351166` | feat(llm): provider-agnostic chat + embedding routing — `ProviderEndpoint` resolver pattern, `resolve_chat_provider_chain()` driven by `CHAT_PROVIDER_ORDER`, zero hardcoded model IDs, EURI remains default/fallback. 487/487 non-environment-gated backend tests + 192/192 frontend tests pass |

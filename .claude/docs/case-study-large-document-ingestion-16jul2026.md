@@ -3,19 +3,21 @@
 **Date**: 16-Jul-2026
 **Reported by**: Project Leads (via manual testing)
 **Severity**: P1 — blocked a core capability (ingesting real-world-sized documents)
-**Status**: All 3 internal bugs fixed and verified. Symptom 4 (Embedding API
-500) is confirmed **resolved and working** as of 17-Jul-2026 — direct
-verification via `EmbeddingService.embed_query()` returns a real 768-dim
-vector. Root cause of the 500 was never definitively identified (see the two
-corrections under Symptom 4 below — the first hypothesis, a missing `/v1`,
-was wrong and was reverted after direct URL probing disproved it); most
-likely a genuine transient EURI-side issue, per the original conclusion.
+**Status**: 4 internal bugs fixed and verified (bug #4 found later, same day
+— see Symptom 5). Symptom 4 (Embedding API 500) is confirmed **resolved and
+working** as of 17-Jul-2026 — direct verification via
+`EmbeddingService.embed_query()` returns a real 768-dim vector. Root cause of
+the 500 was never definitively identified (see the two corrections under
+Symptom 4 below — the first hypothesis, a missing `/v1`, was wrong and was
+reverted after direct URL probing disproved it); most likely a genuine
+transient EURI-side issue, per the original conclusion.
 **Update, later on 17-Jul-2026**: a real large-document upload via the full
-UI/API flow (the recommended next step from this doc) surfaced a **new,
-distinct** issue — see "Symptom 4 (external, now resolved)" section's
-Outstanding note and `CHANGELOG.md`'s 17-Jul-2026 entry. Large-document
-ingestion is genuinely still blocked, now by a confirmed Google AI Studio
-quota exhaustion, not the original EURI 500.
+UI/API flow (the recommended next step from this doc) surfaced **Symptom 5**
+— a new, distinct issue, not a recurrence of Symptom 4. Large-document
+ingestion is genuinely **still blocked** — not by the original EURI 500, but
+by a confirmed Google AI Studio embedding quota exhaustion (external) plus
+one more real internal bug in the retry logic (fixed). See Symptom 5 below
+and `CHANGELOG.md`'s 17-Jul-2026 entry.
 
 ## Summary
 
@@ -178,6 +180,111 @@ plausible-sounding code hypothesis still needs to be verified against a real
 request/response before being treated as the fix, not just against "does
 this match the pattern I expected."
 
+## Symptom 5: Large document upload still fails, later same day — Google AI Studio quota
+
+With Symptom 4 confirmed resolved, the recommended final verification step
+(upload a real large document via the actual UI/API flow, not a direct
+function call) was carried out later on 17-Jul-2026 — and failed again, with
+a different error than Symptom 4's.
+
+**What we saw**: `cil-annual-report-2025.pdf` (113 pages, 605K chars) failed
+during embedding with:
+
+```
+gemini-embedding-001 embedding failed: Client error '429 Too Many Requests'
+for url 'https://generativelanguage.googleapis.com/v1beta/openai/embeddings'
+```
+
+This is a different host than Symptom 4's (`generativelanguage.googleapis.com`
+direct, not EURI's `api.euron.one`) — expected, since the same-day
+provider-agnostic migration (see `CHANGELOG.md`'s 17-Jul-2026 entry) routes
+embeddings through direct Gemini by default now, not EURI.
+
+**Investigation**: Checked `embedding_service.py`'s `_embed()` retry logic
+directly. It already had exponential-backoff retry (`_MAX_RETRIES=3`), but
+the retry condition was `if exc.response.status_code < 500:` treated as
+non-retryable/fail-fast — which includes `429`, the textbook case that
+*should* back off and retry rather than fail immediately.
+
+**Root cause (bug #4, real internal bug)**: 429 (rate limit) was
+misclassified alongside genuine 4xx client errors (400/401/403 — bad
+request/auth/payload, which retrying can't fix) instead of being treated as
+transient. Any large document making enough rapid embedding-batch calls to
+trip a rate limit failed outright on the very first 429, with zero retry.
+
+**Fix**: Changed the condition to
+`if exc.response.status_code != 429 and exc.response.status_code < 500`,
+routing 429 into the existing exponential-backoff retry loop instead of the
+fail-fast path. 12/12 `test_embedding_service.py` unit tests still pass.
+
+**Verification, and a second correction**: re-uploaded the same document 3
+times across 2 fresh pipelines after the fix, including after a full backend
+restart (confirmed via process kill + relaunch that the fix was actually
+live — `uvicorn --reload`'s WatchFiles watcher had silently failed to pick up
+this exact edit, the same class of problem as this doc's own "Windows
+background-process log capture" Meta Lesson below). **All 3 retries still
+failed with the identical 429**, including one well after the fix was
+confirmed live and the full ~10-15s retry/backoff window had elapsed. A
+single isolated `embed_query()` call (one query, not a document-sized batch)
+succeeded immediately afterward, returning a real 768-dim vector — so the
+account is not fully exhausted for the day, just for the rapid burst-volume
+a large document's batch embedding produces. Conclusion: this is a genuine
+external per-minute rate limit tripped by burst volume, not a fully
+exhausted daily quota, and not fixable by retry logic alone.
+
+**Outcome**: bug #4 (429 misclassified as non-retryable) is a real fix worth
+keeping regardless — it correctly handles any future transient rate limit.
+But it did not unblock this specific document today; the burst volume a
+113-page document's batch embedding produces still exceeds what a bounded
+retry can ride out. Large-document ingestion via the full UI/API flow
+**remains unverified** until the rate-limit window clears or an alternative
+embedding provider/key is available. Full detail:
+`testing/results/MANUAL_TEST_LOG_17JUL2026.md` (gitignored), Phase
+"End-to-End Smoke Test".
+
+### Why 11 pages works but 113+ pages doesn't
+
+This isn't arbitrary — it's a direct consequence of two settings with no pacing between them:
+
+- `embedding_batch_size = 100` (`app/core/config.py`) — chunks per single Gemini embed API call.
+- `embed_batch()`'s loop (`embedding_service.py`) fires each batch immediately after the previous
+  one returns — `for start in range(0, len(masked), self._batch_size): vectors.extend(await
+  self._embed(batch, ...))` — **zero delay between batches**, confirmed by direct code read, not
+  assumed.
+
+`testing/attention-is-all-you-need.pdf` (11 pages) produces 11 chunks — under the 100-chunk batch
+size, so ingestion makes exactly **one** embedding API call, period. There is no way for a single
+request to trip a per-minute rate limit.
+
+`cil-annual-report-2025.pdf` (113 pages, 605K characters) produces roughly 600-1,200+ chunks at
+typical chunk sizes — **6-12+ batch calls**, fired back-to-back with no pacing. Google AI
+Studio's free tier enforces both RPM (requests/minute) and TPM (tokens/minute) limits; a burst of
+6-12 embedding calls within a few seconds is exactly the shape of traffic that trips an RPM limit,
+independent of whether the account has any daily quota left at all (confirmed separately: a single
+isolated `embed_query()` call succeeded immediately after the batch failure).
+
+**The real dividing line is chunk count relative to `embedding_batch_size`, not page count as
+such** — a document could be 200 pages but still fit in one batch if 200 pages happen to produce
+fewer than 100 chunks (short/sparse text), and an 11-page document with unusually dense/small
+chunking could theoretically exceed 100 chunks and hit the same issue. Page count is a proxy, not
+the actual mechanism.
+
+### Recommendations (not yet implemented)
+
+1. **Add inter-batch pacing** in `embed_batch()`'s loop — even a fixed `asyncio.sleep(1)` between
+   batches would smooth a 6-12-batch burst into a shape RPM limits are designed to tolerate. This
+   is the single highest-leverage fix and doesn't require any new infrastructure.
+2. **Make embeddings failover-capable**, matching what chat already has. `resolve_chat_provider_chain()`
+   (today's provider migration) gives chat a configurable multi-provider fallback chain; embeddings
+   still hard-route through `resolve_gemini()` with no equivalent. A second embedding provider/key
+   would let a rate-limited request fail over instead of just retrying the same exhausted quota.
+3. **Consider a paid Gemini tier** for any environment expected to ingest real-world-sized (100+
+   page) documents regularly — the free tier's RPM/TPM ceiling is the actual constraint, not
+   anything in AutoRAG's own architecture.
+4. **Surface batch progress to the user** during ingestion of large documents (e.g. "batch 4/9
+   embedded") so a multi-minute ingestion with built-in pacing doesn't look hung — relevant once
+   recommendation #1 is implemented and large documents start taking noticeably longer.
+
 ## Meta Lesson: Wrong Database
 
 Independent of the three real bugs above, a large amount of debugging time
@@ -220,6 +327,7 @@ trustworthy for this specific verification workflow on this machine.
 | `tests/unit/test_ingestion_pii_audit.py` | Removed now-obsolete `_token_guardrail` mock |
 | `app/core/config.py` | Fixed `llm_base_url` default (had a stray `/v1` that 404s; only matters if `LLM_BASE_URL` is unset — never actually hit in practice) |
 | `autorag-server/.env`, `.env` (root) | Briefly added `/v1` to `LLM_BASE_URL` chasing the wrong hypothesis, then reverted after a direct probe disproved it — both files now correctly have no `/v1` |
+| `app/services/embedding_service.py` | Symptom 5, bug #4: 429 no longer treated as non-retryable — `if exc.response.status_code != 429 and exc.response.status_code < 500` routes it into the existing exponential-backoff retry loop |
 
 ## Outstanding
 
