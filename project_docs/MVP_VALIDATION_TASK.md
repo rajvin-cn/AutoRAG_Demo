@@ -2,11 +2,31 @@
 
 # AutoRAG MVP Validation Guide
 
-**Version**: v2.0 | **Status**: Active | **Updated**: 17-Jul-2026 (IST)
+**Version**: v3.0 | **Status**: Official Testing Guide | **Updated**: 17-Jul-2026 (IST)
 **Audience**: Any individual team member testing the platform.
 **Report Issues To**: Mahesh (Team Lead)
 
 > Deep 10-layer technical QA reference (ruff/mypy/Playwright/Prometheus/MLflow): [`END_TO_END_TEST_CHECKLIST.md`](./END_TO_END_TEST_CHECKLIST.md) — also holds the running record of results to date.
+
+---
+
+## Before You Start
+
+- Read this guide completely before testing.
+- Pull the latest `development` branch.
+- Do not use old screenshots or old logs — they don't prove anything about current code.
+- Test only on the latest code.
+- Record every issue with evidence (see [Evidence Required](#evidence-required)).
+- If blocked by an external service (API quota, network outage, etc.), report it as an external dependency, not a product bug — check [Known Issues](#7-known-issues) first, it may already be documented.
+
+## Testing Rules
+
+- Execute every step in order.
+- Do not skip any step.
+- Do not assume a feature works because another tester verified it — verify everything yourself.
+- Capture screenshots for every major stage.
+- Record browser console errors.
+- Record backend logs for failures.
 
 ---
 
@@ -62,13 +82,24 @@ Same as Mode A, but skip Terminal 1's `docker compose up -d` entirely and use Me
 
 **Known gotchas** (all modes): `alembic upgrade head` failing with `ModuleNotFoundError: No module named 'app'` → run `PYTHONPATH=$(pwd) uv run alembic upgrade head`. If the backend seems stale after a code change, `--reload` may have silently missed it — restart the process rather than trust it blindly.
 
+## 3. Provider Validation
+
+**Do this before reporting any functional bug.** Most "the pipeline is broken" reports turn out to be an unconfigured or exhausted provider, not a code defect — ruling this out first saves everyone time.
+
+- [ ] Gemini API working — a query/generation call returns a real response, not a 401/404
+- [ ] Groq API working — same
+- [ ] Embedding API working — a small document ingests and gets real vectors (not all-zero placeholders)
+- [ ] Cohere working, **if configured** — this is optional by design; BGE local reranking is the expected fallback when `COHERE_API_KEY` is empty, that's not a bug
+- [ ] Redis connected — backend `/health` reports it healthy
+- [ ] Supabase connected — backend `/health` reports it healthy, and you can see your test pipeline's rows in the DB
+
 ---
 
-## 3. Run Through, In Order
+## 4. Run Through, In Order
 
 **Code quality** — `cd autorag-server && uv run ruff check app && uv run mypy app && uv run pytest`, then `cd autorag-client && npm run typecheck && npm run lint && npm test`. All should be clean.
 
-**Golden path** (do this first):
+**Golden path** (do this first — this is your quick-start; everything after it is deeper coverage):
 1. `/configurator` → create a pipeline (semantic chunking).
 2. `/documents?pipeline_id=<id>` → upload `testing/attention-is-all-you-need.pdf`.
 3. Wait for **indexed** status on Documents/Knowledge Base.
@@ -76,7 +107,17 @@ Same as Mode A, but skip Terminal 1's `docker compose up -d` entirely and use Me
 5. `/evaluation` → run an evaluation on the same question → expect a real `unified_score` (≈0.83 is normal, lands in the "needs approval" band, not an error) and `faithfulness` near 1.0.
 6. **Run a second evaluation immediately after, same pipeline** → must complete cleanly, no stuck spinner (this used to hang forever — now fixed).
 
-**Every page, click through**: Dashboard, Configurator, Documents, Retrieval, Evaluation, Observer, Diagnose, Improve, Deploy, Audit, Settings, Health. Check DevTools console on each — no errors, no broken UI, no infinite loading.
+**Every page, click through**: Dashboard, Configurator, Documents, Retrieval, Evaluation, Observer, Diagnose, Improve, Deploy, Audit, Settings, Health.
+
+**For every page, verify with Browser DevTools open** (F12 → Console + Network tabs):
+
+- [ ] No Console Errors
+- [ ] No Failed Network Requests
+- [ ] No React Errors
+- [ ] No Hydration Warnings
+- [ ] No Infinite Loading
+- [ ] No Missing Assets
+- [ ] No JavaScript Exceptions
 
 **Pipeline CRUD**: create, edit, save draft, delete.
 
@@ -100,20 +141,50 @@ Same as Mode A, but skip Terminal 1's `docker compose up -d` entirely and use Me
 
 ---
 
-## 4. Do NOT Test Yet (known, external — don't report as a bug)
-
-- **Large documents (100+ pages)** — Google's free-tier embedding quota exhausts fast; will fail with a `429`. Stick to the 11-page attention paper.
-- **Deploy/Rollback** — genuinely unverified territory, test it but treat findings as new information, not a regression.
-- **Grafana/MLflow** — not running locally by default; no data expected there.
-- **Retrieval latency of ~10-13s** — known, already tracked. Only report if it's dramatically worse (30s+, timeouts).
-
----
-
 ## 5. Reporting a Bug
 
-Every report needs: module, exact steps to reproduce, expected result, actual result, error message, screenshot/log, severity (Critical/High/Medium/Low), and whether you can reproduce it (Yes/No). **No evidence, no report** — "it's broken" alone won't be actioned.
+<a name="evidence-required"></a>
+### Evidence Required
+
+Every bug report must include **all** of the following — "it's broken" alone won't be actioned:
+
+- Screenshot
+- Backend log
+- Browser console output
+- API response (raw JSON, not a paraphrase)
+- Steps to reproduce (exact, in order)
+- Expected result
+- Actual result
+- Severity (Critical/High/Medium/Low)
+- Reproducible (Yes/No)
 
 Send to **Mahesh**. Rough notes/screenshots can also go in `testing/results/` (gitignored, safe for scratch work).
+
+## 6. Final Validation — Pass/Fail Summary
+
+Fill this in at the end of your testing session and include it with your report:
+
+```
+Environment          PASS / FAIL
+UI                    PASS / FAIL
+Backend               PASS / FAIL
+Database              PASS / FAIL
+Pipeline              PASS / FAIL
+Retrieval             PASS / FAIL
+Generation            PASS / FAIL
+Evaluation            PASS / FAIL
+Performance           PASS / FAIL
+Overall               PASS / FAIL
+```
+
+## 7. Known Issues
+
+**Don't repeatedly report these** — they're already known and tracked. Only report if the actual behavior changes significantly from what's described here (e.g. a totally different error message, or it now happens on a small document too).
+
+- **Large documents (100+ pages)** fail due to Google AI Studio free-tier embedding quota exhaustion (`429`). Stick to the 11-page `testing/attention-is-all-you-need.pdf` for now.
+- **Retrieval latency (~10–13 seconds)** is a known, already-tracked optimization item, not a new bug. Only report if it's dramatically worse (30s+, timeouts).
+- **Deploy/Rollback** — genuinely unverified territory as of this guide's last update; test it, but treat findings as new information, not a regression.
+- **Grafana/MLflow** are not expected to be running in local mode — no data there is normal, not a bug.
 
 ---
 
