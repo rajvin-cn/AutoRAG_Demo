@@ -103,14 +103,14 @@ This is genuinely your own, isolated environment — nothing you do here affects
 
 ## 3. How to Start the Project
 
-**If you're not sure what to do: just run the 3 commands below, in 3 separate terminal windows, and skip to Section 4.** Everything after that is optional detail for special cases.
+**Just run these 3 commands, each in its own terminal window, then skip straight to Section 4.** This is the one setup every test in this guide uses.
 
 ```bash
-# Terminal 1 — Redis (a small local caching service, not the database)
+# Terminal 1 — Redis (a small local caching helper — NOT your database)
 docker compose up -d redis
 # No Docker / Windows without Docker: install Memurai instead
 # (https://www.memurai.com/) — it runs automatically in the background,
-# no command needed. Either way, skip the rest of Terminal 1.
+# no command needed. Either way, that's all of Terminal 1.
 
 # Terminal 2 — Backend
 cd autorag-server && uv run uvicorn app.main:app --reload --port 8000
@@ -121,23 +121,28 @@ cd autorag-client && npm run dev
 # once ready, open http://localhost:3000 in your browser
 ```
 
-That's it — this is the setup every test in this guide assumes, and what this session's own validation actually ran against. **Your real database lives on Supabase Cloud** (configured via `DATABASE_URL` in your `.env` — see Section 2), not on your own machine; Redis is the only thing genuinely running locally.
+**Your real database is Supabase Cloud** — set via `DATABASE_URL` in your `.env` (Section 2), not anything running on your own machine. Redis is the only thing genuinely local here.
 
-> **Why is `docker compose up -d redis` written with `redis` at the end, not just `docker compose up -d`?** The full `docker-compose.yml` file defines 6 services (Redis, Prometheus, Grafana, and containerized copies of the backend/frontend). Without `redis` at the end, Docker starts *all six* — including a second copy of the backend/frontend that would collide with the ones you're about to start natively in Terminal 2/3. Always include `redis` at the end of that command in this guide.
+> **Why `docker compose up -d redis` and not just `docker compose up -d`?** Leaving off `redis` starts 5 *other* services too (Prometheus, Grafana, and a second copy of the backend/frontend) that would collide with the ones you're about to start in Terminal 2/3. Always keep `redis` at the end of that command.
 
-### Optional / Advanced Setups (most testers can skip this whole section)
+### ⚠️ Do not run destructive tests against this database
 
-**Want to test with a fully offline, throwaway local database instead of Supabase Cloud?** Replace Terminal 1 with:
+Your `.env` points at a **real, shared Supabase project** — the same one every other tester is using. Never run bulk-delete, drop-table, or "wipe and reset" style tests against it; you could erase another tester's in-progress work. Everyday testing (upload, query, evaluate, delete-the-one-thing-you-just-created) is fine.
+
+**If a test genuinely needs to destroy data** (e.g. "does the app survive a corrupted table?" or "run reset-DB and check recovery"), don't do it here — spin up your own disposable, offline copy instead:
+
 ```bash
+# Terminal 1 — replaces the redis-only command above
 docker compose -f docker-compose.yml -f docker-compose.local.yml up -d redis postgres
 ```
-Then point `DATABASE_URL` in your `.env` at the local Postgres connection string shown in `docker-compose.local.yml`, and continue with Terminal 2/3 exactly as above. Use this only if you specifically want to test destructive database operations without touching the shared Supabase project — not needed for normal testing.
+Then set `DATABASE_URL` in your `.env` to the local Postgres connection string shown in `docker-compose.local.yml`, and start Terminal 2/3 exactly as above — now every write happens on a throwaway local copy, so nothing you break affects anyone else. Skip this entirely if you're not doing destructive testing.
 
-**Want to see the Grafana/Prometheus monitoring dashboards?** They don't run in the setup above at all — that's expected, not a bug; nothing should be listening at `:9090`/`:3001`, and no test in this guide needs them. They only run under a completely separate setup described in the root [`README.md`](../README.md) ("Mode 1 — Full Docker," where the backend and frontend run *inside* Docker containers too, instead of natively like above). If you specifically need to check a dashboard, follow that README section instead — you don't need to understand it for anything in this guide.
+### A couple of things you don't need to worry about
 
-> **Why does README.md talk about 4 "modes" and this guide talks about something different?** They're for different jobs. README.md's 4 modes are about *how much runs inside Docker* (full Docker vs. hybrid vs. backend-only vs. frontend-only) — that's a developer choice. This guide only ever needs the one 3-terminal setup above (or, rarely, the local-database variant) — you don't need to read or understand README.md's modes to do any testing in this guide.
+- **Grafana/Prometheus dashboards** — they simply don't run in this setup, and that's correct, not broken; nothing should answer at `:9090` or `:3001`. They only exist under a separate, fuller Docker setup in the root [`README.md`](../README.md) ("Mode 1 — Full Docker"). You never need that setup for anything in this guide.
+- **"Modes" in README.md** — that file lists 4 numbered developer setups for people building the app long-term. This guide isn't one of those 4 and doesn't map onto them — it's a single fixed recipe for testing, described above. You can safely ignore README.md's mode numbering entirely.
 
-**Known gotchas**: `alembic upgrade head` failing with `ModuleNotFoundError: No module named 'app'` → run `PYTHONPATH=$(pwd) uv run alembic upgrade head`. If the backend seems stale after a code change, `--reload` may have silently missed it — restart the process rather than trust it blindly.
+**Known gotcha**: `alembic upgrade head` failing with `ModuleNotFoundError: No module named 'app'` → run `PYTHONPATH=$(pwd) uv run alembic upgrade head` instead. If the backend seems stale after a code change, `--reload` may have silently missed it — restart the process rather than trust it blindly.
 
 ## 4. Provider Validation
 
