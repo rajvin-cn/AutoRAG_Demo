@@ -24,7 +24,7 @@ This folder contains the React UI dashboard for AutoRAG — where users configur
 ## Quick Start
 
 **I want to...**
-- Run the frontend locally → `npm run dev` (see [project root README](../README.md#step-5--start-autorag-server))
+- Run the frontend locally → `npm run dev` (see [project root README](../README.md#4-quick-start))
 - Build a new page → Check `app/` structure + [Rule 20: Frontend Next.js](../.claude/rules/20-frontend-nextjs.md)
 - Create a reusable component → Follow patterns in `components/` (check `components/layout/` for examples)
 - Connect to the backend API → Use `services/api-client.ts` + `hooks/use-health.ts` / `use-pipelines.ts`
@@ -111,7 +111,7 @@ autorag-client/
 - [.claude/CLAUDE.md](../.claude/CLAUDE.md) — Engineering rules
 - [.claude/rules/20-frontend-nextjs.md](../.claude/rules/20-frontend-nextjs.md) — Next.js standards
 - [.claude/rules/25-frontend-ui-design.md](../.claude/rules/25-frontend-ui-design.md) — UI/UX design system
-- [project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) — Team setup
+- [.claude/docs/setup.md](../.claude/docs/setup.md) — Team setup
 
 ---
 

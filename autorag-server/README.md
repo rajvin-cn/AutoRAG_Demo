@@ -27,7 +27,7 @@ This folder contains the Python backend API and the 9-agent autonomous orchestra
 ## Quick Start
 
 **I want to...**
-- Run the backend locally → `docker compose up` (see [project root README](../README.md#step-3--start-everything-with-docker))
+- Run the backend locally → `docker compose up` (see [project root README](../README.md#4-quick-start))
 - Understand the 9-agent loop → Read [docs/ARCHITECTURE.md](../.claude/docs/ARCHITECTURE.md)
 - Add a new API endpoint → Check [Rules/Rule 10](../.claude/rules/10-backend-fastapi.md) + read `routes/` examples
 - Debug a failing agent → See [.claude/specs/agents/](../.claude/specs/agents/)
@@ -123,7 +123,7 @@ autorag-server/
 - [.claude/CLAUDE.md](../.claude/CLAUDE.md) — Engineering rules (read before coding)
 - [.claude/specs/api-design.md](../.claude/specs/api-design.md) — All 14 endpoints spec
 - [.claude/specs/agents/](../.claude/specs/agents/) — 9-agent interface contracts
-- [project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) — Team setup guide
+- [.claude/docs/setup.md](../.claude/docs/setup.md) — Team setup guide
 
 ---
 
@@ -138,5 +138,5 @@ autorag-server/
 | **Frontend integration** | [../autorag-client/README.md](../autorag-client/README.md) | Next.js dashboard, API calls, UI design |
 | **Infrastructure** | [../infra/README.md](../infra/README.md) | How backend runs in ECS Fargate |
 | **Monitoring** | [../observability/README.md](../observability/README.md) | Prometheus metrics, Grafana dashboards |
-| **Deployment** | [../README.md](../README.md#14-cicd-pipeline--automated-quality-control) | CI/CD pipeline, stages, approval gates |
+| **Deployment** | [../.claude/docs/infrastructure.md](../.claude/docs/infrastructure.md#cicd-pipeline--automated-quality-control) | CI/CD pipeline, stages, approval gates |
 | **Architecture** | [../architecture/README.md](../architecture/README.md) | System design, data flow, 9-agent specs

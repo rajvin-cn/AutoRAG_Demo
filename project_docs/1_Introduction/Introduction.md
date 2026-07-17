@@ -303,7 +303,7 @@ Current Production (Blue)     New Version (Green)
 
 ### For Technical Teams
 1. Clone the repo: `git clone https://github.com/euron-sudh/PROJECT-6-AutoRAG-Architect`
-2. Follow `project-guides/ONBOARDING.md` (local disk — gitignored) — Day 1 setup (docker compose up)
+2. Follow [.claude/docs/setup.md](../../.claude/docs/setup.md) — Day 1 setup (docker compose up)
 3. Read [CLAUDE.md](../../.claude/CLAUDE.md) — Engineering governance
 4. Explore [README.md](../../README.md) — Full architecture + 8-stage CI/CD
 

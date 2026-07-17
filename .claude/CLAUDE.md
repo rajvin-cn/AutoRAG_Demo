@@ -209,9 +209,6 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 ```
 /                           ← repo root
 ├── README.md               ← full setup guide
-├── project-guides/         ← PRIVATE team guides (gitignored — local disk only, not committed)
-│   ├── ROLLBACK_STRATEGY.md ← per-task rollback quick reference
-│   └── Git_Branching_Strategy_and_Team_Workflow_Guide.md ← git workflow, branching, PR process
 ├── Makefile                ← make lint / test / format / setup / sync-check
 ├── docker-compose.yml      ← Cloud mode (default): backend uses Supabase Cloud
 ├── docker-compose.local.yml ← Local-mode override: adds local Postgres

@@ -173,5 +173,5 @@ Then reference as needed:
 | **Infrastructure** | [../infra/README.md](../infra/README.md) | Terraform, AWS provisioning, deployments |
 | **System monitoring** | [../observability/README.md](../observability/README.md) | Prometheus, Grafana, alerts, SLOs |
 | **Architecture** | [../architecture/README.md](../architecture/README.md) | System design, decision records, diagrams |
-| **Onboarding** | `project-guides/ONBOARDING.md` (local disk only — gitignored) | New team member setup, day-1 tasks |
+| **Onboarding** | [docs/setup.md](docs/setup.md) | New team member setup, day-1 tasks |
 | **Team roster** | [./memory/active_contributors.md](./memory/active_contributors.md) | All 28 contributors, roles, assignments |

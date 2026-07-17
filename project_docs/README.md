@@ -31,8 +31,9 @@ project_docs/
     └── AutoRAG-LLD-v3_0.md  ← Current (markdown)
 ```
 
-> **Sprint execution materials** (starter kits, task tracker, team assignments) live in
-> `project-guides/` (local disk only — gitignored, not committed) — not in `project_docs/`.
+> **Sprint execution materials** (per-team starter kits) were removed 17-Jul-2026 — the
+> project is 107/107 complete and they're no longer needed. Task tracker and team
+> assignments: [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md).
 
 ---
 
@@ -59,7 +60,6 @@ project_docs/
 | Phase G | G | G-1 to G-6 ✅ | Observability & Operational Excellence — SLOs, runbooks, tenant metrics, Grafana AIOps dashboard, quality drift | ✅ DONE (6/6) |
 
 **Live tracker:** `project_docs/autorag-task-tracker.html` — all 107 tasks, phases A–G
-**Team starter kits:** `project-guides/team-1/` through `team-10/STARTER_KIT.md` (local disk only — gitignored)
 **Execution board:** [`.claude/TASK_TRACKER.md`](../.claude/TASK_TRACKER.md)
 
 ---
@@ -97,7 +97,7 @@ project_docs/
 - **Leads** → `3_PRD/AutoRAG_PRD_v3_0.md` (scope, KPIs, phase targets)
 - **Architects** → `4_Architecture/AutoRAG_Architecture_v3_0.md` + `5_HLD/AutoRAG-HLD-v3_0.md`
 - **Backend Engineers** → `6_LLD/AutoRAG-LLD-v3_0.md` (schemas, APIs, algorithms)
-- **Sprint teams** → `project-guides/team-N/STARTER_KIT.md` (local disk — gitignored)
+- **Sprint teams** → [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) (per-team starter kits removed 17-Jul-2026 — project complete)
 
 **Quick reading order:**
 1. **HLD** (`5_HLD/`) — Big picture, 5 layers, data flow
@@ -136,4 +136,4 @@ project_docs/
 - All glossaries use the same terminology (searchable across files)
 - Zero references to deprecated technologies (Qdrant, Celery, RDS, S3/MinIO, Presidio, OpenAI/Claude)
 - All markdown files are Git-friendly and support side-by-side diffs
-- Sprint execution materials (starter kits, task tracker) live in `project-guides/` (local disk only — gitignored since 10-Jul-2026) — not here
+- Sprint execution materials (per-team starter kits) removed 17-Jul-2026 — project complete; task tracker lives in `.claude/TASK_TRACKER.md`, not here

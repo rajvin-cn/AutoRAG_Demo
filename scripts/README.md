@@ -5,7 +5,7 @@
 
 > This folder contains shell scripts for local development setup, infrastructure checks, and maintenance tasks.
 > Scripts are OS-specific (bash for Linux/macOS, PowerShell for Windows).
-> New developers should start here: [project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md)
+> New developers should start here: [.claude/docs/setup.md](../.claude/docs/setup.md)
 
 ## 📋 Table of Contents
 
@@ -94,8 +94,8 @@ python scripts/post_pr_update.py --pass 8   # CHANGELOG.md + ROLLBACK_STRATEGY.m
 
 | Need... | Read... | Purpose |
 |---------|---------|---------|
-| **Day 1 setup guide** | [../project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) | Complete first-day checklist for new team members |
-| **Project tree reference** | [../project-guides/PROJECT_TREE.md](../project-guides/PROJECT_TREE.md) | File-by-file navigation of entire repository |
+| **Day 1 setup guide** | [../.claude/docs/setup.md](../.claude/docs/setup.md) | Complete first-day checklist for new team members |
+| **Project tree reference** | [../project_docs/PROJECT_TREE.md](../project_docs/PROJECT_TREE.md) | File-by-file navigation of entire repository |
 | **Make targets** | [../Makefile](../Makefile) | lint, test, format, setup, sync-check targets |
 | **Docker compose** | [../docker-compose.yml](../docker-compose.yml) | PostgreSQL, Redis, Prometheus, Grafana service definitions |
 | **Infra setup** | [../project_docs/ROLLBACK_STRATEGY.md](../project_docs/ROLLBACK_STRATEGY.md) | Deployment, rollback, CI/CD, Docker, troubleshooting |

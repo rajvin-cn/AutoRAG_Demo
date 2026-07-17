@@ -3,7 +3,9 @@
 **Version**: v3.4 | **Updated**: 12-Jul-2026 (IST)
 **Purpose**: Master reference for every file and folder in the repository
 
-> **Note**: `project-guides/` and `mydocs/` are gitignored (private team docs — on disk only).
+> **Note**: `project-guides/` was removed 17-Jul-2026 (project 100% complete; the two
+> files still needed — Git branching guide, E2E test checklist — moved to `project_docs/`
+> first). `mydocs/` remains gitignored (private, on disk only).
 > This file lives in `project_docs/PROJECT_TREE.md` and is version-controlled.
 
 ---
@@ -1081,7 +1083,7 @@ vscode-extension/
 | Monitor the system | grafana/dashboards/ | observability/ |
 | Add an alert rule | autorag-alerts.yml | observability/alerts/ |
 | Find my task | TASK_TRACKER.md | .claude/ |
-| Rollback a commit | ROLLBACK_STRATEGY.md | project-guides/ (local only) |
+| Rollback a commit | ROLLBACK_STRATEGY.md | project_docs/ |
 | Read session history | CHANGELOG.md | .claude/docs/ |
 | Debug an agent | specs/agents/ | .claude/specs/ |
 | Understand a tech choice | adr/ | .claude/adr/ |

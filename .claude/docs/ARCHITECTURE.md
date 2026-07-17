@@ -8,11 +8,66 @@
 
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 10-Jul-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 17-Jul-2026 (IST)
 
 ---
 
 # System Architecture — AutoRAG v3.0
+
+> **New to the project?** Start with the Plain-English Overview below. The
+> technical sections after it (GraphState, LangGraph edge routing,
+> checkpointing) are the implementation-level reference.
+
+## Plain-English Overview — The 9-Agent Loop
+
+The system uses **9 specialized AI agents** — think of them as 9 expert workers, each responsible for one specific job, passing their work to the next. They form a **closed improvement loop that never stops**: after a pipeline deploys, they keep watching and improving it automatically.
+
+### The 9 Agents at a Glance
+
+| Agent | What It Does | Input | Output |
+|-------|------------|-------|--------|
+| 1️⃣ **Ingest** | Reads documents, hides private data, splits into chunks | Raw documents (PDFs, Word, etc.) | Indexed, clean document chunks |
+| 2️⃣ **Rewriter** | Clarifies vague or ambiguous questions | User question | Clearer question |
+| 3️⃣ **Builder** | Converts document text into searchable vector format | Chunks + embeddings | Vector index in Supabase |
+| 4️⃣ **Compressor** | Trims content to fit within the AI's memory limits | Retrieved document chunks | Condensed context |
+| 5️⃣ **Evaluator** | Scores the pipeline's quality (Recall, Faithfulness, Speed) | Generated answer + source documents | Unified Score 0.0–1.0 |
+| 6️⃣ **Observer** | Watches live pipeline performance (latency, cost, quality) | Production traffic | Performance metrics |
+| 7️⃣ **Diagnoser** | Classifies why performance dropped (5 failure types) | Degraded metrics | Root cause category (F-01 to F-05) |
+| 8️⃣ **Improver** | Generates 3+ alternative pipeline configurations to try | Failure diagnosis | New settings to test |
+| 9️⃣ **Deployer** | Deploys approved pipelines to AWS using Blue/Green strategy | Approved pipeline | Live system in production |
+
+### The Loop in Action
+
+```
+🚀 Start: Score ≥ 0.85
+    ↓
+9. Deployer: "Ship it to production"
+    ↓
+10. Observer: "I'm watching... latency = 1.2s, error rate = 0.1%"
+    ↓
+[If quality drops or errors spike]
+    ↓
+7. Diagnoser: "Root cause = F-02 (Hallucination)"
+    ↓
+8. Improver: "Try these 3 new settings..."
+    ↓
+[Loop back to step 1: test and evaluate the new settings]
+    ↓
+🔄 Repeat until score ≥ 0.85 again
+```
+
+### Key Glossary
+
+- **Chunks** — Large documents split into smaller pieces (like paragraphs) so the AI can search them precisely
+- **Embeddings** — Text converted into numbers that capture its meaning (similar sentences → similar numbers → smart search)
+- **Blue/Green deploy** — Two versions of the app run simultaneously; traffic switches to the new one only after quality checks pass. If problems occur, traffic switches back instantly
+- **Unified Score** — A single number (0.0–1.0) that combines Recall (25%) + Quality (35%) + Faithfulness (25%) − Latency Penalty (10%) − Cost Penalty (5%)
+
+### The Configurator (Not an Agent)
+
+Before the loop begins, a user goes through a **6-step setup wizard** (called the Configurator) to tell the system what documents to use and what settings to start with. This is a web form — not an AI agent.
+
+---
 
 ## 5-Layer Platform Model
 
@@ -151,4 +206,33 @@ Score = 0.25×Recall + 0.35×Quality + 0.25×Faithfulness - 0.10×Latency - 0.05
 ```
 
 Config field: `autorag-server/app/core/config.py` → `unified_score_gate` (default `0.85`)
+
+---
+
+## Execution Phases — How the Project Runs
+
+The project is structured in **7 phases** (A–G) executed sequentially:
+
+| Phase | Theme | Goals | Status |
+|-------|-------|-------|--------|
+| **Phase A** | Core MVP & Evaluation Runtime | Backend API shell, Custom PII masking, 3-layer evaluator gate (score ≥ 0.85) | ✅ Complete |
+| **Phase B** | LangGraph Orchestration & Config | 9-agent state machine, Redis workers, Next.js Configurator, Diagnoser/Improver loop | ✅ Complete |
+| **Phase C** | Platform Setup & Team Readiness | Docker environment, Supabase setup, Prometheus/Grafana, API keys, starter kits | ✅ Complete (09-Jun-2026) |
+| **Phase D** | Core Implementation — 9-Agent Loop | Implement all 9 agents, vector DB isolation, retrieval pipeline, evaluation metrics | ✅ Complete (38/38 tasks) |
+| **Phase E** | Integration & Testing | End-to-end testing, security validation, performance tuning, UAT completion | ✅ Complete (17/17 tasks) |
+| **Phase F** | Production Readiness & Launch | ECS Fargate deployment, blue/green strategy, monitoring/alerts, go-live checklist | ✅ Complete (21/21 tasks) |
+| **Phase G** | Observability & Operational Excellence | SLOs + config_loader, 5 runbooks, tenant metrics, 8-panel Grafana dashboard, quality drift | ✅ Complete (6/6 tasks, 10-Jul-2026) |
+
+> 💡 **Sequential execution with parallel team work:** Each phase gates the next. Within a phase, all 10 teams work in parallel on their components. See [.claude/TASK_TRACKER.md](../TASK_TRACKER.md) for detailed task breakdown and team assignments.
+
+**All phases complete — 107/107 tasks done (100%).** See [TASK_TRACKER.md](../TASK_TRACKER.md) for full history and per-team acceptance criteria (the per-team starter kits that guided this work are no longer needed now that all 107 tasks are done, and were removed 17-Jul-2026).
+
+## See Also
+
+| Need... | Read... |
+|---------|---------|
+| Team roster and roles | [.claude/TASK_TRACKER.md](../TASK_TRACKER.md) |
+| 38-endpoint API walkthrough | [api.md](api.md) |
+| Deployment gates, CI/CD, environments | [infrastructure.md](infrastructure.md) |
+| Frozen contracts | [DB_SCHEMA.md](DB_SCHEMA.md), [GRAPH_STATE.md](GRAPH_STATE.md), [API_SPEC.md](API_SPEC.md) |
 

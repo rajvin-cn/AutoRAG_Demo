@@ -122,10 +122,10 @@ terraform fmt && terraform validate
 
 | Need... | Read... | Purpose |
 |---------|---------|---------|
-| **Deployment strategy** | [../README.md](../README.md#14-cicd-pipeline--automated-quality-control) | CI/CD stages, what triggers deployments |
+| **Deployment strategy** | [../.claude/docs/infrastructure.md](../.claude/docs/infrastructure.md#cicd-pipeline--automated-quality-control) | CI/CD stages, what triggers deployments |
 | **Tech choices** | [../.claude/adr/003-fargate.md](../.claude/adr/003-fargate.md) | Why ECS Fargate was chosen |
 | **AWS architecture** | [../.claude/specs/aws-infrastructure.md](../.claude/specs/aws-infrastructure.md) | VPC, ECS, ECR, ALB, IAM detailed design |
 | **Monitoring** | [../observability/README.md](../observability/README.md) | Prometheus, Grafana, alert rules for infrastructure |
 | **Backend ops** | [../autorag-server/README.md](../autorag-server/README.md) | How backend runs in ECS Fargate |
 | **Governance** | [../.claude/CLAUDE.md](../.claude/CLAUDE.md) | Infrastructure rules, deployment policies |
-| **First-time setup** | [../project-guides/ONBOARDING.md](../project-guides/ONBOARDING.md) | How to get AWS credentials and access
+| **First-time AWS setup** | [../.claude/docs/infrastructure.md](../.claude/docs/infrastructure.md) | AWS infrastructure status + how to provision the dev environment |
