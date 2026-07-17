@@ -2,7 +2,7 @@
 
 **Project:** AutoRAG Architect
 **Audience:** All Contributors
-**Version:** v3.0 | **Updated:** 03-Jul-2026 (IST)
+**Version:** v3.1 | **Updated:** 17-Jul-2026 (IST)
 **Team:** 10 teams, 28 contributors
 
 ---
@@ -10,6 +10,18 @@
 ## Overview
 
 This guide explains how code moves between branches and how team members collaborate safely without affecting production code.
+
+> **Maintenance-phase note (added 17-Jul-2026):** the PR-based flow below is the default,
+> required process and remains fully in effect for any active multi-team feature work — including
+> if/when V4 development begins. Now that V3 MVP is 107/108 tasks complete and the project is in
+> MVP-validation/handover mode, **solo maintenance work** (bug fixes found during validation
+> testing, documentation updates, config corrections) has been committing directly to
+> `development` rather than going through individual feature branches + PRs — there's no second
+> contributor to review against in that mode, and the ceremony doesn't add safety for a single
+> person's own fix-verify-commit loop. This is a scoped, temporary exception for the
+> single-maintainer stabilization period, not a change to the branching policy itself — the moment
+> a second contributor is actively working alongside you, or active multi-person feature
+> development resumes, go back to feature branches + PRs as documented below.
 
 ---
 
