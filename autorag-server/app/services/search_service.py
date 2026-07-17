@@ -117,7 +117,7 @@ class SearchService(BaseService):
         dense_results: list[dict[str, Any]],
         bm25_results: list[dict[str, Any]],
         k: int = RRF_K,
-        top_k: int = 10,
+        top_k: int = 20,
     ) -> list[dict[str, Any]]:
         """Merge two ranked lists via Reciprocal Rank Fusion.
 
@@ -163,13 +163,25 @@ class SearchService(BaseService):
         x_trace_id: str,
         dense_top_k: int = 20,
         bm25_top_k: int = 20,
-        fused_top_k: int = 10,
+        fused_top_k: int = 20,
     ) -> list[dict[str, Any]]:
         """Run full 3-stage retrieval pipeline.
 
         Step 1: Dense (pgvector cosine)  → top 20
         Step 2: BM25 keyword              → top 20
-        Step 3: RRF fusion (k=60)         → top 10
+        Step 3: RRF fusion (k=60)         → top 20
+
+        fused_top_k defaults to dense_top_k/bm25_top_k (20), not the final
+        answer size -- fusion's job is to pass a generous candidate pool
+        through to the reranker (Step 4), which does the real narrowing to
+        the caller's requested top_k via RerankService.rerank()'s
+        top_n=min(top_k, len(documents)). A tighter fused_top_k (previously
+        hardcoded to 10) silently truncates real candidates *before*
+        reranking ever sees them whenever a document's combined dense+BM25
+        candidate count exceeds 10 -- live-confirmed 17-Jul-2026: an
+        11-chunk document lost 1 of 3 ground-truth chunks to this cutoff
+        (Recall@5 0.667 instead of a possible 1.0), see
+        testing/results/MANUAL_TEST_LOG_17JUL2026.md Phase 11.
 
         Returns list of dicts ready for GraphState.retrieved_chunks.
         """

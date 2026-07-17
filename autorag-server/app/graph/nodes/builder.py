@@ -240,7 +240,7 @@ async def builder_node(state: GraphState) -> GraphState:
             x_trace_id=x_trace_id,
             dense_top_k=int(vc.get("dense_top_k", 20)),
             bm25_top_k=int(vc.get("bm25_top_k", 20)),
-            fused_top_k=int(vc.get("fused_top_k", 10)),
+            fused_top_k=int(vc.get("fused_top_k", 20)),
         )
 
     # 4c. Cross-encoder rerank (Cohere Rerank v3 primary, BGE-Reranker fallback)
@@ -345,7 +345,7 @@ async def _run_hyde(
             x_trace_id=x_trace_id,
             dense_top_k=int(vc.get("dense_top_k", 20)),
             bm25_top_k=int(vc.get("bm25_top_k", 20)),
-            fused_top_k=int(vc.get("fused_top_k", 10)),
+            fused_top_k=int(vc.get("fused_top_k", 20)),
         )
 
     merged = SearchService.rrf_fusion(base_reranked, hyp_fused, top_k=top_k)

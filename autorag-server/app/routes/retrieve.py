@@ -143,7 +143,7 @@ async def retrieve(
                 version=pipeline_version,
                 organization_id=organization_id,
                 x_trace_id=trace_id,
-                fused_top_k=max(body.top_k * 2, 10),
+                fused_top_k=max(body.top_k * 2, 20),
             )
         stages.append(
             RetrievalStageOut(
