@@ -151,7 +151,11 @@ export default function DocumentsPageClient() {
         </div>
       )}
 
-      <UploadPanel onUploadComplete={refetch} projectId={activePipelineId} />
+      <UploadPanel
+        onUploadComplete={refetch}
+        projectId={activePipelineId}
+        pipelinesLoading={pipelinesLoading || !activePipelineId}
+      />
       <SearchFilters
         filters={filters}
         onFiltersChange={(newFilters) => {

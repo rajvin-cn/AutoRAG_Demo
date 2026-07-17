@@ -17,6 +17,11 @@ interface UploadPanelProps {
   onUploadComplete: () => void;
   /** Pipeline / project ID to associate uploaded documents with. Required for ingestion. */
   projectId: string;
+  /** True while the parent's pipeline list is still loading -- disables the dropzone instead
+   * of letting an upload race ahead of projectId being set (17-Jul-2026 fix: usePipelines()
+   * does an N+1 getPipeline() fan-out per pipeline before resolving, so this window can be
+   * several seconds wide once a lot of test pipelines have accumulated). */
+  pipelinesLoading?: boolean;
 }
 
 const ACCEPTED_TYPES = [
@@ -30,27 +35,27 @@ const ACCEPTED_TYPES = [
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 
-export default function UploadPanel({ onUploadComplete, projectId }: UploadPanelProps) {
+export default function UploadPanel({ onUploadComplete, projectId, pipelinesLoading = false }: UploadPanelProps) {
   const [uploads, setUploads] = useState<UploadProgress[]>([]);
   const [dragActive, setDragActive] = useState(false);
 
   const uploadMutation = useMutation({
-    mutationFn: (file: File) =>
+    mutationFn: ({ file }: { file: File; uploadId: string }) =>
       apiClient.ingestDocument(file, projectId),
-    onSuccess: (data, file) => {
+    onSuccess: (data, { uploadId }) => {
       setUploads((prev) =>
         prev.map((u) =>
-          u.file_name === file.name
+          u.upload_id === uploadId
             ? { ...u, status: "complete", document_id: data.document_id ?? undefined, progress: 100 }
             : u
         )
       );
       onUploadComplete();
     },
-    onError: (error: Error, file) => {
+    onError: (error: Error, { uploadId }) => {
       setUploads((prev) =>
         prev.map((u) =>
-          u.file_name === file.name
+          u.upload_id === uploadId
             ? { ...u, status: "failed", error: error.message, progress: 0 }
             : u
         )
@@ -70,11 +75,19 @@ export default function UploadPanel({ onUploadComplete, projectId }: UploadPanel
 
   const handleFiles = useCallback(
     (files: FileList | null) => {
-      if (!files) return;
+      if (!files || pipelinesLoading) return;
 
       const fileArray = Array.from(files);
 
       fileArray.forEach((file) => {
+        // Unique per attempt (not derived from file_name) so retrying/re-uploading the
+        // same file produces a distinct row instead of colliding with an earlier attempt
+        // on both the React key and the status-update matching below.
+        const uploadId =
+          typeof crypto !== "undefined" && "randomUUID" in crypto
+            ? crypto.randomUUID()
+            : `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
         // projectId is only "" while the pipeline list is still loading or
         // truly empty (see DocumentsPageClient.tsx) -- fail visibly instead
         // of sending an empty ID the backend rejects as an invalid UUID.
@@ -82,6 +95,7 @@ export default function UploadPanel({ onUploadComplete, projectId }: UploadPanel
           setUploads((prev) => [
             ...prev,
             {
+              upload_id: uploadId,
               file_name: file.name,
               file_size: file.size,
               progress: 0,
@@ -98,6 +112,7 @@ export default function UploadPanel({ onUploadComplete, projectId }: UploadPanel
           setUploads((prev) => [
             ...prev,
             {
+              upload_id: uploadId,
               file_name: file.name,
               file_size: file.size,
               progress: 0,
@@ -111,6 +126,7 @@ export default function UploadPanel({ onUploadComplete, projectId }: UploadPanel
         setUploads((prev) => [
           ...prev,
           {
+            upload_id: uploadId,
             file_name: file.name,
             file_size: file.size,
             progress: 0,
@@ -118,10 +134,10 @@ export default function UploadPanel({ onUploadComplete, projectId }: UploadPanel
           },
         ]);
 
-        uploadMutation.mutate(file);
+        uploadMutation.mutate({ file, uploadId });
       });
     },
-    [uploadMutation, projectId]
+    [uploadMutation, projectId, pipelinesLoading]
   );
 
   const handleDrop = useCallback(
@@ -142,24 +158,30 @@ export default function UploadPanel({ onUploadComplete, projectId }: UploadPanel
     setDragActive(false);
   }, []);
 
-  const removeUpload = (fileName: string) => {
-    setUploads((prev) => prev.filter((u) => u.file_name !== fileName));
+  const removeUpload = (uploadId: string) => {
+    setUploads((prev) => prev.filter((u) => u.upload_id !== uploadId));
   };
 
   return (
     <Card className="p-6">
       <div
         className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
-          dragActive
-            ? "border-orange-500 bg-orange-500/10"
-            : "border-muted-foreground/25 hover:border-muted-foreground/50"
+          pipelinesLoading
+            ? "border-muted-foreground/15 opacity-60 cursor-not-allowed"
+            : dragActive
+              ? "border-orange-500 bg-orange-500/10"
+              : "border-muted-foreground/25 hover:border-muted-foreground/50"
         }`}
-        onDrop={handleDrop}
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
+        onDrop={pipelinesLoading ? undefined : handleDrop}
+        onDragOver={pipelinesLoading ? undefined : handleDragOver}
+        onDragLeave={pipelinesLoading ? undefined : handleDragLeave}
       >
         <Upload className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-        <p className="text-lg font-semibold mb-2">Drop files here or click to upload</p>
+        {pipelinesLoading ? (
+          <p className="text-lg font-semibold mb-2">Loading pipelines&hellip;</p>
+        ) : (
+          <p className="text-lg font-semibold mb-2">Drop files here or click to upload</p>
+        )}
         <p className="text-sm text-muted-foreground mb-1">
           Supports PDF, DOCX, TXT, MD, HTML, CSV (max 50MB)
         </p>
@@ -173,10 +195,14 @@ export default function UploadPanel({ onUploadComplete, projectId }: UploadPanel
           onChange={(e) => handleFiles(e.target.files)}
           className="hidden"
           id="file-upload"
+          disabled={pipelinesLoading}
         />
-        <Button asChild variant="outline" data-testid="upload-button">
-          <label htmlFor="file-upload" className="cursor-pointer">
-            Select Files
+        <Button asChild variant="outline" data-testid="upload-button" disabled={pipelinesLoading}>
+          <label
+            htmlFor="file-upload"
+            className={pipelinesLoading ? "pointer-events-none cursor-not-allowed" : "cursor-pointer"}
+          >
+            {pipelinesLoading ? "Loading…" : "Select Files"}
           </label>
         </Button>
       </div>
@@ -187,7 +213,7 @@ export default function UploadPanel({ onUploadComplete, projectId }: UploadPanel
           <h3 className="font-semibold">Upload Queue</h3>
           {uploads.map((upload) => (
             <div
-              key={upload.file_name}
+              key={upload.upload_id}
               className="flex items-center gap-3 p-3 bg-muted rounded-lg"
             >
               {upload.status === "complete" && (
@@ -219,7 +245,7 @@ export default function UploadPanel({ onUploadComplete, projectId }: UploadPanel
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => removeUpload(upload.file_name)}
+                onClick={() => removeUpload(upload.upload_id)}
               >
                 <X className="h-4 w-4" />
               </Button>

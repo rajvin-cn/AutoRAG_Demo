@@ -749,6 +749,9 @@ export interface DocumentsListResponse {
 
 /** Upload progress tracking (client-side state). */
 export interface UploadProgress {
+  /** Unique per upload attempt -- NOT derived from file_name, so re-uploading (or retrying)
+   * the same file produces distinct rows instead of colliding on React key / status updates. */
+  upload_id: string;
   file_name: string;
   file_size: number;
   progress: number; // 0-100
