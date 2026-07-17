@@ -4,12 +4,18 @@
 **Reported by**: Project Leads (via manual testing)
 **Severity**: P1 — blocked a core capability (ingesting real-world-sized documents)
 **Status**: All 3 internal bugs fixed and verified. Symptom 4 (Embedding API
-500) is now confirmed **resolved and working** as of 17-Jul-2026 — direct
+500) is confirmed **resolved and working** as of 17-Jul-2026 — direct
 verification via `EmbeddingService.embed_query()` returns a real 768-dim
 vector. Root cause of the 500 was never definitively identified (see the two
 corrections under Symptom 4 below — the first hypothesis, a missing `/v1`,
 was wrong and was reverted after direct URL probing disproved it); most
 likely a genuine transient EURI-side issue, per the original conclusion.
+**Update, later on 17-Jul-2026**: a real large-document upload via the full
+UI/API flow (the recommended next step from this doc) surfaced a **new,
+distinct** issue — see "Symptom 4 (external, now resolved)" section's
+Outstanding note and `CHANGELOG.md`'s 17-Jul-2026 entry. Large-document
+ingestion is genuinely still blocked, now by a confirmed Google AI Studio
+quota exhaustion, not the original EURI 500.
 
 ## Summary
 
@@ -217,9 +223,24 @@ trustworthy for this specific verification workflow on this machine.
 
 ## Outstanding
 
-- None — Symptom 4 is confirmed resolved (direct `EmbeddingService` call
-  succeeded 17-Jul-2026). Recommended final step, not blocking: upload a real
-  large document via the actual browser UI once, end to end, and confirm
-  `pipeline_versions`/vector table population + a real, non-zero Unified
-  Score on evaluation — everything up to that point has been verified via
-  direct function calls, not the full browser flow.
+- **Updated 17-Jul-2026 (later same day)**: the recommended final step above
+  was completed — a real 113-page/19MB document (`cil-annual-report-2025.pdf`)
+  was uploaded via the actual UI/API flow, not a direct function call. It
+  **failed**, revealing a fifth, distinct issue not covered by Symptom 4
+  above: a genuine Google AI Studio free-tier embedding rate limit (`429`,
+  `RESOURCE_EXHAUSTED`) hit during the large batch-embedding volume this
+  document requires — separate from the EURI `500` in Symptom 4, and hit on
+  the **direct Gemini provider path** introduced by the same-day provider
+  migration (Groq primary chat, Gemini direct embeddings — see
+  `CHANGELOG.md`'s 17-Jul-2026 entry). Two real bugs found and fixed:
+  (1) `embedding_service.py`'s retry logic treated *any* sub-500 status as
+  non-retryable, including `429`, which should always back off and retry —
+  fixed; (2) confirmed via a still-failing retry after the fix + a full
+  backend restart that this specific quota was genuinely exhausted for the
+  session (not just a transient throttle a fixed retry could ride out) — a
+  real external capacity limit, not a code defect. **Large-document
+  ingestion via the full UI/API flow remains unverified** until the quota
+  resets or an alternative embedding provider/key is available — this is
+  now the actual, correctly-scoped open item, not "None" as previously
+  stated. Full detail: `testing/results/MANUAL_TEST_LOG_17JUL2026.md`
+  (gitignored) Phase "End-to-End Smoke Test".

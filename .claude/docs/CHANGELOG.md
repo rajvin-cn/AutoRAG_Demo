@@ -5,6 +5,54 @@
 
 ---
 
+## [17-Jul-2026] -- EURI-independent providers + live MVP validation: 7 real bugs found & fixed
+
+**10 commits.** Two threads: (1) migrated off the EURI-only gateway to a provider-agnostic
+architecture (Groq primary chat, Gemini direct fallback + embeddings, EURI preserved as
+default/fallback), (2) a live, evidence-driven MVP validation pass against the running local
+stack found and fixed 7 real bugs, not just documented them. Full raw evidence in
+`testing/results/MANUAL_TEST_LOG_17JUL2026.md` (gitignored). Continuation of
+`case-study-large-document-ingestion-16jul2026.md`'s recommended next step.
+
+| Commit | Summary |
+|--------|---------|
+| `0351166` | feat(llm): provider-agnostic chat + embedding routing — `ProviderEndpoint` resolver pattern, `resolve_chat_provider_chain()` driven by `CHAT_PROVIDER_ORDER`, zero hardcoded model IDs, EURI remains default/fallback. 487/487 non-environment-gated backend tests + 192/192 frontend tests pass |
+| `9bb97f5` | fix(builder): write `documents.status`/`chunk_count` back after indexing — vector table had real rows, Document row stayed `status=uploaded, chunk_count=0` |
+| `180b149` | chore: patch lockfile with missing `@next/swc` platform binaries |
+| `12a61b0` | fix(retrieval): raise `fused_top_k` default 10→20 — was truncating real candidates before reranking ever saw them on documents with 11-20 chunks; live-confirmed via a lost ground-truth chunk |
+| `e85514e` | fix(embedding): retry `429` instead of failing fast (was treating rate limits as non-retryable); fix deprecated `gemini-2.5-flash` model (404, switched to rolling alias `gemini-flash-latest`, verified live against the real key) |
+| `66293e7` | fix(documents): upload race condition (dropzone accepted uploads before `pipeline_id` resolved) + duplicate React key (`file_name` reused as both key and update-target identity — added `upload_id`) |
+| `9885abe` | fix(evaluate): resolve evaluations hanging in `pending` forever — two real bugs: (1) `thread_id` reused `pipeline_id` across evaluations against a shared singleton `MemorySaver`, fixed to unique `run_id`; (2) **actual root cause** — `status='pending_approval'` (HITL-band scores) was never added to `ck_evaluation_runs_status`, so the terminal-status persist write silently crashed every time, identical bug class to the one migration `0009` already fixed once for `'failed'`. Added migration `0014`. Verified: 2 evaluations back-to-back on the same pipeline both complete cleanly |
+| `0972489` | docs(checklist): `END_TO_END_TEST_CHECKLIST.md` v1.2→v1.3 — every Summary Checklist box now reflects real evidence from this session, not assumptions; corrected stale Alembic head (0013→0014) and EURI-only Common Failures references |
+| `18a0c3d` | docs(project_docs): add `MVP_VALIDATION_TASK.md` — single guide for individual testers (setup, ordered run-through, known limitations, bug-report format, results-to-date summary) |
+| `d37f1f3` | docs(project_docs): add explicit git-pull-every-session step + 3 launch modes (Cloud/recommended, local Postgres mirror, no-Docker) to the validation guide |
+
+**Live-verified results, not just code review**: real Groq generation with correct citations and
+zero hallucination on an answerable question; correct refusal on an unanswerable one; a real
+10-question adversarial benchmark run with live LLM calls (`pass_rate: 1.0`, 10/10 refused —
+not the mocked pytest suite the formal checklist's own command happens to also collect); 2 prompt
+injection variants both genuinely blocked; a real evaluation run scoring
+`unified_score: 0.8325, faithfulness: 1.0, recall_at_5: 1.0`.
+
+**Large-document ingestion (100+ pages) remains genuinely blocked** — confirmed Google AI Studio
+free-tier embedding quota exhaustion (not a code defect), continuation of
+`case-study-large-document-ingestion-16jul2026.md`'s Symptom 4; that doc's "Outstanding" section
+updated same-day with this finding.
+
+**Real process-management pitfall found on Windows** (documented for future sessions): `uvicorn
+--reload`'s WatchFiles watcher can silently miss real file edits, and repeated "restart the
+backend" attempts can end up talking to a stale, un-killed process while a genuinely new one sits
+idle with zero request traffic — `Get-NetTCPConnection`'s reported PID must be cross-checked
+against the new process's own startup log, not assumed correct from a passing health check alone.
+
+**Not verified this session** (explicitly, not assumed passing): Layer 3 (all pages load, no
+console errors — needs a browser), Layer 8 (MLflow — not running), Layer 9 (Playwright E2E — not
+run), Deploy/Rollback flow.
+
+Migrations: DB head `0013` → `0014` (`add_pending_approval_status_to_evaluation_runs`).
+
+---
+
 ## [10-Jul-2026] -- Phase G DONE + Guardrails V4 roadmap + local demo fixes + mock pipeline test
 
 **107/107 tasks DONE across Phases A-G. Phase G (Operational Excellence) fully shipped.**
