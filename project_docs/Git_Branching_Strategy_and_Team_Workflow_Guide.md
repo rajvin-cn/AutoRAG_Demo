@@ -3,7 +3,7 @@
 **Project:** AutoRAG Architect
 **Audience:** All Contributors
 **Version:** v3.0 | **Updated:** 03-Jul-2026 (IST)
-**Team:** 10 teams, 28 contributors | **Leads:** Mahesh Kumar, Bhavesh Patel
+**Team:** 10 teams, 28 contributors
 
 ---
 

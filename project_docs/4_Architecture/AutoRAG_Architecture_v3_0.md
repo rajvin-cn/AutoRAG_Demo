@@ -8,7 +8,7 @@ Version 3.2 · 17-Jul-2026 · Derived from PRD v3.2
 
 *Prepared by Euron AI Product Engineering*
 
-*Director: Sudhanshu | Bengaluru, Karnataka, India*
+*Bengaluru, Karnataka, India*
 
 **CONFIDENTIAL · © 2026 Euron AI Product Engineering · All Rights Reserved**
 

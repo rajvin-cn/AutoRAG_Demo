@@ -2,8 +2,7 @@
 
 **Version**: BRD v3.0 | **Classification**: CONFIDENTIAL
 **Project**: AutoRAG Architect v3.0
-**Project Leads**: Mahesh Kumar, Bhavesh Patel
-**Guide**: Sudhanshu Kumar, Euron Consulting
+**Guide**: Euron Consulting
 **Date**: 10-Jul-2026 | **Status**: Approved
 
 ---
@@ -58,12 +57,12 @@ Managed SaaS, 10 paying customers, ₹1.5 Crore ARR.
 
 ### Internal Stakeholders
 
-| Role | Name | Authority |
-|------|------|-----------|
-| Project Lead | Mahesh Kumar | Architecture, deployment approvals |
-| Project Lead | Bhavesh Patel | Sprint planning, team coordination |
-| Project Guide | Sudhanshu Kumar (Euron) | Strategic direction |
-| 28-engineer team | 10 teams | Feature delivery |
+| Role | Authority |
+|------|-----------|
+| Project Lead | Architecture, deployment approvals |
+| Project Lead | Sprint planning, team coordination |
+| Project Guide (Euron) | Strategic direction |
+| 28-engineer team (10 teams) | Feature delivery |
 
 ### Target User Personas
 
@@ -168,11 +167,11 @@ Kubernetes, multi-tenant billing, Memory/Router agents, mobile app, public third
 
 ## 10. Sign-Off
 
-| Role | Name | Signature | Date |
-|------|------|-----------|------|
-| Project Lead | Mahesh Kumar | _______________ | May 2026 |
-| Project Lead | Bhavesh Patel | _______________ | May 2026 |
-| Project Guide | Sudhanshu Kumar | _______________ | May 2026 |
+| Role | Signature | Date |
+|------|-----------|------|
+| Project Lead | _______________ | May 2026 |
+| Project Lead | _______________ | May 2026 |
+| Project Guide | _______________ | May 2026 |
 
 ---
 

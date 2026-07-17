@@ -317,7 +317,7 @@ autorag-server/
 
 ## 3. Frontend (autorag-client)
 
-Next.js 15 dashboard. All pages owned by **Team 9** (Lead: Saurabh Kumar).
+Next.js 15 dashboard. All pages owned by **Team 9**.
 
 ```
 autorag-client/
@@ -1122,7 +1122,7 @@ up, at which point the scaffold gets recreated from scratch.
 > an unresolved react-pdf/pdfjs-dist incompatibility, isolated to that one panel and tracked via
 > `test.fixme()` in `e2e/documents.spec.ts`; and task **G-7** — a jailbreak/injection red-team
 > dataset does not exist despite the runtime detector (`jailbreak_detector.py`) running in
-> production (Team 8 / Gopinadh Bapatla, `OPEN — BACKLOG`).
+> production (Team 8, `OPEN — BACKLOG`).
 >
 > **Resolved 17-Jul-2026**: the `dashboard/[id]` per-pipeline live agent map gap noted here as of
 > 12-Jul-2026 was fixed the same day it was found (`[id]/page.tsx` + `PipelineRunView.tsx`,

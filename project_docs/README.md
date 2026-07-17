@@ -51,7 +51,7 @@ Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 6/
 > do not exist and were never tracked as a task, despite `.claude/rules/ai-guardrails.md`
 > Rule 8 mandating jailbreak resistance tests. The runtime detector
 > (`app/guardrails/input/jailbreak_detector.py`) runs in production with no red-team
-> dataset behind it. Tracked as task **G-7** (Team 8 / Gopinadh Bapatla, `OPEN — BACKLOG`)
+> dataset behind it. Tracked as task **G-7** (Team 8, `OPEN — BACKLOG`)
 > in `.claude/TASK_TRACKER.md` — this is the one remaining open task project-wide.
 
 **Sprint Progress:**
