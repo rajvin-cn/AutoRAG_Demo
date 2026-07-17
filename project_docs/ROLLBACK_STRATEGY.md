@@ -27,6 +27,20 @@ git push origin development
 
 | Date | Task | PR | Team | Merge Commit | Rollback Command |
 |------|------|----|------|-------------|-----------------|
+| 17-Jul-2026 | docs(mvp-guide): v2.0 -> v3.0, official testing guide | -- | — | `ada3d27` | `git revert ada3d27 --no-edit` |
+| 17-Jul-2026 | docs(git-workflow): maintenance-phase direct-commit exception note | -- | — | `b5ea834` | `git revert b5ea834 --no-edit` |
+| 17-Jul-2026 | chore(v4): gitignore all V4 planning docs; deep audit .claude/ root | -- | — | `5481661` | `git revert 5481661 --no-edit` ⚠️ re-adds 3 gitignored files if reverted (guardrails-v4-roadmap.md, observability-v4-roadmap.md, v4-product-vision.md) — confirm that's intended before reverting |
+| 17-Jul-2026 | docs(changelog): 17-Jul session entry + case study Outstanding update | -- | — | `ab907c7` | `git revert ab907c7 --no-edit` |
+| 17-Jul-2026 | docs(project_docs): git-pull step + 3 launch modes in MVP guide | -- | — | `d37f1f3` | `git revert d37f1f3 --no-edit` |
+| 17-Jul-2026 | docs(project_docs): add AutoRAG MVP Validation Guide | -- | — | `18a0c3d` | `git revert 18a0c3d --no-edit` |
+| 17-Jul-2026 | docs(checklist): E2E checklist v1.2->v1.3, live session results | -- | — | `0972489` | `git revert 0972489 --no-edit` |
+| 17-Jul-2026 | **fix(evaluate): resolve evaluation jobs hanging in pending forever** — thread_id fix + migration 0014 (adds `pending_approval` to `ck_evaluation_runs_status`) | -- | — | `9885abe` | `git revert 9885abe --no-edit` ⚠️ reverting this without also running `alembic downgrade -1` restores the old CHECK constraint — any `pending_approval` rows written after the revert will start failing to persist again |
+| 17-Jul-2026 | fix(documents): upload race condition + duplicate React key | -- | — | `66293e7` | `git revert 66293e7 --no-edit` |
+| 17-Jul-2026 | fix(embedding): retry 429 instead of failing fast; fix deprecated Gemini model (404 -> `gemini-flash-latest`) | -- | — | `e85514e` | `git revert e85514e --no-edit` — also reverts the `.env` `GEMINI_CHAT_MODEL` guidance in code comments only; the real `.env` files are not tracked and need manual reversion if actually rolling back |
+| 17-Jul-2026 | fix(retrieval): raise fused_top_k default from 10 to 20 | -- | — | `12a61b0` | `git revert 12a61b0 --no-edit` |
+| 17-Jul-2026 | chore: patch lockfile with missing @next/swc platform binaries | -- | — | `180b149` | `git revert 180b149 --no-edit` |
+| 17-Jul-2026 | fix(builder): write document status/chunk_count back after indexing | -- | — | `9bb97f5` | `git revert 9bb97f5 --no-edit` |
+| 17-Jul-2026 | feat(llm): provider-agnostic chat + embedding routing (EURI-independent) | -- | — | `0351166` | `git revert 0351166 --no-edit` ⚠️ reverts `config.py`'s `resolve_chat_provider_chain()` — anything relying on `CHAT_PROVIDER_ORDER` (Groq/Gemini-direct) falls back to EURI-only routing |
 | 10-Jul-2026 | fix(deps): add pypdf, python-docx, pyyaml to pyproject.toml | -- | — | `b718909` | `git revert b718909 --no-edit` |
 | 10-Jul-2026 | fix(ingest): Markdown (.md/.markdown) upload support | -- | — | `abdba7d` | `git revert abdba7d --no-edit` |
 | 10-Jul-2026 | fix(demo): wire PDF upload chain — 5 blockers (Storage, chunking, pgvector, embed, audit log) | -- | — | `790465d` | `git revert 790465d --no-edit` — reverts 12 files across ingestion service, chunking, vector, audit |
