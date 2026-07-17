@@ -48,12 +48,12 @@
 # REAL runtime environment files
 # NEVER commit these.
 #
-# ⚠️ CORRECTED 16-Jul-2026: no .env.example templates exist anymore (removed
-# per explicit request — see docs/case-study-large-document-ingestion-16jul2026.md
-# for the DB-confusion incident that preceded this). Team leads distribute
-# real, pre-filled .env files directly. The exceptions below are now
-# vestigial (harmless — git doesn't error on excepting nonexistent files)
-# but kept in case templates are reintroduced later.
+# ⚠️ UPDATED 17-Jul-2026: root .env.example reintroduced (placeholder values
+# only, safe to commit — see the file itself). Team leads still distribute
+# real, pre-filled .env files directly for actual local dev; the template
+# exists as the authoritative field-name reference so a fresh template never
+# silently drifts from what app/core/config.py actually reads (the real .env
+# had accumulated several dead/unused variable names before this).
 #
 # NEVER commit:
 #   ❌ .env
