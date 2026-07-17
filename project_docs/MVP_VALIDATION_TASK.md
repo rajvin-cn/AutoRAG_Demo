@@ -51,7 +51,11 @@ Before starting anything else, confirm:
    git pull origin development
    ```
    If you already have local changes, `git status` first — don't pull over uncommitted work.
-2. Get a real, filled-in `.env` from your lead — **no template exists, don't invent one**. Copy it to repo root, `autorag-server/.env`, and `autorag-client/.env`.
+2. Use `.env.example` (repo root — safe to commit, placeholder values only) as your reference for **which fields exist and what they're for**. Copy it to `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+   Then ask your lead (Mahesh/Bhavesh) for the **real values** to fill in — never invent your own credentials or create personal cloud accounts. Copy the same filled-in file into `autorag-server/.env` and `autorag-client/.env` too.
 3. `make setup` (installs everything — `uv sync --all-groups` + `npm install`).
 
 ## 3. Launch Modes — Pick One
@@ -114,12 +118,34 @@ Same as Mode A (still **Supabase Cloud**, no local Postgres), but skip Terminal 
 
 ### Golden Path (do this first — quick-start; everything after it is deeper coverage)
 
-1. `/configurator` → create a pipeline (semantic chunking).
-2. `/documents?pipeline_id=<id>` → upload `testing/attention-is-all-you-need.pdf`.
-3. Wait for **indexed** status on Documents/Knowledge Base.
-4. `/retrieve` → ask `How does multi-head attention work in the Transformer?` → expect 5 chunks, real page numbers, a `Recall@5` value.
-5. `/evaluation` → run an evaluation on the same question → expect a real `unified_score` (≈0.83 is normal, lands in the "needs approval" band, not an error) and `faithfulness` near 1.0.
-6. **Run a second evaluation immediately after, same pipeline** → must complete cleanly, no stuck spinner (this used to hang forever — now fixed).
+Follow these steps **exactly, in order**. Each step tells you what to click, what to wait for, and what a correct result looks like — if any step doesn't match, stop and report it before continuing.
+
+1. **Open** `/configurator` in your browser.
+2. **Create a pipeline**: name it anything, choose **semantic chunking** as the strategy, complete the wizard. You should land on a pipeline with a real `pipeline_id` in the URL.
+3. **Open** `/documents?pipeline_id=<your-id>` (same ID from step 2).
+4. **Upload** `testing/attention-is-all-you-need.pdf` (11 pages — see [Document Size Guidance](#document-size-guidance) below for why this specific file, not a bigger one).
+5. **Wait** for the document's status to change to **indexed** on the Documents or Knowledge Base page. For an 11-page document this should take under a minute — if it's stuck on "processing"/"uploaded" for several minutes, that's worth investigating, not waiting out.
+6. **Open** `/retrieve`, type exactly: `How does multi-head attention work in the Transformer?`, submit.
+   - **Expect**: 5 retrieved chunks, each with a real page number and a score, plus a `Recall@5` value displayed (not blank, not stuck loading).
+7. **Open** `/evaluation`, select the same pipeline, run an evaluation with the same question.
+   - **Expect**: a real `unified_score` between 0 and 1 (≈0.83 is normal — that lands in the "needs human approval" band, it is not an error), and `faithfulness` near 1.0.
+8. **Run a second evaluation immediately after**, same pipeline, same or a different question.
+   - **Expect**: it completes cleanly too — no stuck spinner, no infinite "pending" state (this specific sequence used to hang forever; it's fixed, and this step exists specifically to confirm the fix holds).
+
+If all 8 steps matched their expected result, the core system is working — everything else in this guide is deeper, more thorough coverage of the same system, not a different one.
+
+<a name="document-size-guidance"></a>
+### Document Size Guidance
+
+**Use small documents for testing.** This isn't a workaround — it's the actual, current constraint:
+
+| Size | Example fixture | What happens |
+|---|---|---|
+| **Small** (1-3 pages, under ~10KB) | Any file in `testing/test-corpus/*/` (22 available, spanning finance/legal/HR/technical/healthcare domains) | Safe. Produces a handful of chunks, well under one embedding batch — no risk of hitting a rate limit. |
+| **Small-medium** (11 pages, ~220KB) | `testing/attention-is-all-you-need.pdf` — **the recommended default for all testing in this guide** | Safe, extensively verified. Produces 11 chunks, exactly one embedding API call. This is what every step-by-step instruction in this guide assumes unless stated otherwise. |
+| **Large** (100+ pages, `testing/cil-annual-report-2025.pdf` is 113 pages/19MB) | **Do not upload this for routine testing.** | **Confirmed to fail** — Google AI Studio's free-tier embedding rate limit gets tripped by the burst of 6-12+ back-to-back embedding batch calls a document this size requires (small documents only ever need 1 call, so they never trigger this). This is a known, external, already-investigated limitation — see [Known Issues](#known-issues) and `.claude/docs/case-study-large-document-ingestion-16jul2026.md` for the full root-cause writeup — **not** something to re-report. |
+
+**If you specifically need to test large-document behavior**: expect it to fail on the embedding step with a `429`/quota error, and that failure itself is the currently-correct, expected behavior — confirm the error is clean (a real error message, not a silent hang or a crash) rather than expecting the upload to succeed.
 
 ### Functional Checklist
 
