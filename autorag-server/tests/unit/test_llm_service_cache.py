@@ -42,9 +42,11 @@ _API_RESPONSE_BODY = {
 }
 
 
+BASE_URL = "https://api.example.com/v1"
+
+
 def _make_settings() -> MagicMock:
     s = MagicMock()
-    s.llm_base_url = "https://api.example.com/v1"
     s.llm_timeout_seconds = 30.0
     s.llm_cache_ttl_seconds = 3600
     return s
@@ -52,6 +54,7 @@ def _make_settings() -> MagicMock:
 
 def _mock_httpx_response() -> MagicMock:
     resp = MagicMock()
+    resp.status_code = 200
     resp.json.return_value = _API_RESPONSE_BODY
     resp.raise_for_status = MagicMock()
     return resp
@@ -85,6 +88,7 @@ async def test_cache_hit_returns_zero_cost() -> None:
             model_name=MODEL,
             provider_label=PROVIDER,
             api_key="test-key",
+            base_url=BASE_URL,
             max_tokens=256,
             agent_name="evaluator",
         )
@@ -119,6 +123,7 @@ async def test_cache_hit_does_not_call_httpx() -> None:
             model_name=MODEL,
             provider_label=PROVIDER,
             api_key="test-key",
+            base_url=BASE_URL,
             max_tokens=256,
         )
 
@@ -160,6 +165,7 @@ async def test_cache_miss_calls_api_and_stores_result() -> None:
             model_name=MODEL,
             provider_label=PROVIDER,
             api_key="test-key",
+            base_url=BASE_URL,
             max_tokens=256,
             agent_name="evaluator",
         )
@@ -210,6 +216,7 @@ async def test_cache_read_failure_falls_through_to_api() -> None:
             model_name=MODEL,
             provider_label=PROVIDER,
             api_key="test-key",
+            base_url=BASE_URL,
             max_tokens=256,
         )
 
@@ -248,6 +255,7 @@ async def test_cache_write_failure_still_returns_api_result() -> None:
             model_name=MODEL,
             provider_label=PROVIDER,
             api_key="test-key",
+            base_url=BASE_URL,
             max_tokens=256,
         )
 

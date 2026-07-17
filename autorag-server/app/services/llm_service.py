@@ -23,7 +23,12 @@ import httpx
 import redis.asyncio as aioredis
 import yaml  # type: ignore[import-untyped]
 
-from app.core.config import get_settings
+from app.core.config import (
+    ProviderEndpoint,
+    get_settings,
+    resolve_chat_provider_chain,
+    resolve_gemini,
+)
 from app.core.database import AsyncSessionLocal
 from app.metrics import (
     AGENT_COST,
@@ -150,10 +155,15 @@ class LLMService:
         model_name: str,
         provider_label: str,
         api_key: str,
+        base_url: str,
         max_tokens: int,
         agent_name: str = "unknown",
     ) -> LLMResponse:
-        """Make a single HTTP call to the EURI OpenAI-compatible endpoint.
+        """Make a single HTTP call to an OpenAI-compatible chat completions endpoint.
+
+        ``base_url`` is resolved by the caller (``call()``) via
+        ``resolve_gemini()``/``resolve_kimi()`` -- this method is provider-agnostic
+        and never reads settings.euri_base_url or any *_base_url field itself.
 
         Checks Redis cache before hitting the network. Cache key is sha256 of
         model_name + prompt -- x_trace_id is intentionally excluded so the same
@@ -206,7 +216,7 @@ class LLMService:
             )
 
         # ── Network call ───────────────────────────────────────────────────
-        url = f"{settings.llm_base_url}/chat/completions"
+        url = f"{base_url}/chat/completions"
         payload: dict[str, Any] = {
             "model": model_name,
             "messages": [{"role": "user", "content": prompt}],
@@ -221,7 +231,25 @@ class LLMService:
         call_start = int(time.monotonic() * 1000)
         async with httpx.AsyncClient(timeout=settings.llm_timeout_seconds) as client:
             resp = await client.post(url, json=payload, headers=headers)
-            resp.raise_for_status()
+            if resp.status_code >= 400:
+                # Surface the provider's own error message (e.g. "model not
+                # found") instead of a generic httpx exception -- this is the
+                # provider's own error envelope, never PII (Rule 85: log what
+                # happened and why).
+                logger.error(
+                    "llm_provider_error",
+                    extra={
+                        "provider": provider_label,
+                        "model": model_name,
+                        "status": resp.status_code,
+                        "body": resp.text[:500],
+                        "x_trace_id": x_trace_id,
+                    },
+                )
+                raise LLMProviderError(
+                    f"{provider_label} call to model '{model_name}' failed "
+                    f"({resp.status_code}): {resp.text[:500]}"
+                )
 
         latency_ms = int(time.monotonic() * 1000) - call_start
         body: dict[str, Any] = resp.json()
@@ -319,15 +347,15 @@ class LLMService:
         settings = get_settings()
         tokens = max_tokens or settings.llm_max_tokens
 
-        providers: list[tuple[str, str, str]] = [
-            (settings.llm_primary_model,     "gemini-flash-3.5", settings.gemini_api_key),
-            (settings.llm_fallback_model,    "kimi-k2.6",        settings.kimi_api_key),
-            (settings.llm_last_resort_model, "gemini-3.5",       settings.gemini_api_key),
-        ]
+        # Ordered chat failover chain, built from CHAT_PROVIDER_ORDER -- each
+        # slot resolves independently to EURI or a direct provider endpoint
+        # (resolve_chat_provider_chain(), app/core/config.py).
+        providers: list[tuple[str, ProviderEndpoint]] = resolve_chat_provider_chain(settings)
 
         last_failed_provider: str | None = None
+        last_error_detail: str = "no providers attempted"
 
-        for model_name, provider_label, api_key in providers:
+        for provider_label, endpoint in providers:
             # Emit switch counter when moving to a new provider after a failure
             if last_failed_provider is not None:
                 PROVIDER_SWITCHES.labels(
@@ -339,9 +367,10 @@ class LLMService:
                 response = await self._call_provider(
                     prompt=prompt,
                     x_trace_id=x_trace_id,
-                    model_name=model_name,
+                    model_name=endpoint.chat_model,
                     provider_label=provider_label,
-                    api_key=api_key,
+                    api_key=endpoint.api_key,
+                    base_url=endpoint.base_url,
                     max_tokens=tokens,
                     agent_name=agent_name,
                 )
@@ -395,42 +424,47 @@ class LLMService:
                 # Prometheus failure counter (Rule 86 -- provider_failures_total)
                 PROVIDER_FAILURES.labels(provider=provider_label).inc()
                 last_failed_provider = provider_label
+                last_error_detail = str(exc)
                 logger.warning(
                     "llm_provider_failed",
                     extra={
                         "provider": provider_label,
-                        "error": str(exc),
+                        "error": last_error_detail,
                         "x_trace_id": x_trace_id,
                     },
                 )
 
         raise LLMProviderError(
-            f"All LLM providers exhausted for x_trace_id={x_trace_id}"
+            f"All LLM providers exhausted for x_trace_id={x_trace_id}. "
+            f"Last failure ({last_failed_provider}): {last_error_detail}"
         )
 
     async def embed(self, text: str, x_trace_id: str) -> list[float]:
-        """Embed text via the EURI OpenAI-compatible gateway (768-dim).
+        """Embed text via resolve_gemini() -- EURI by default, direct if configured.
 
-        Routes through settings.llm_base_url + settings.gemini_api_key -- the
-        same gateway used by call() -- rather than calling Google's real API
-        directly, which rejects EURI-formatted keys with "API key not valid."
-        Validates the returned dimension against settings.embedding_dim (FROZEN: 768).
+        Used by the Late Chunking strategy (app/rag/chunking/late.py) -- a
+        separate call path from embedding_service.py's EmbeddingService, but
+        resolves the same way. Validates the returned dimension against
+        settings.embedding_dim (FROZEN: 768).
 
         Returns a list of 768 floats representing the dense embedding vector.
-        Raises ValueError on dimension mismatch or misconfiguration.
+        Raises ValueError on dimension mismatch or misconfiguration, or
+        LLMProviderError with the provider's own error message on a failed
+        HTTP call (e.g. "model not found") -- never a bare generic exception.
         """
         settings = get_settings()
-        if not settings.gemini_api_key:
+        endpoint = resolve_gemini(settings)
+        if not endpoint.api_key:
             raise ValueError("GEMINI_API_KEY not set -- cannot embed text")
 
-        url = f"{settings.llm_base_url}/embeddings"
+        url = f"{endpoint.base_url}/embeddings"
         payload: dict[str, Any] = {
-            "model": settings.embedding_model,
+            "model": endpoint.embedding_model,
             "input": text,
             "dimensions": settings.embedding_dim,  # frozen 768-dim contract (docs/DB_SCHEMA.md)
         }
         headers = {
-            "Authorization": f"Bearer {settings.gemini_api_key}",
+            "Authorization": f"Bearer {endpoint.api_key}",
             "Content-Type": "application/json",
             "X-Trace-ID": x_trace_id,
         }
@@ -438,7 +472,23 @@ class LLMService:
         call_start = int(time.monotonic() * 1000)
         async with httpx.AsyncClient(timeout=settings.llm_timeout_seconds) as client:
             resp = await client.post(url, json=payload, headers=headers)
-            resp.raise_for_status()
+            if resp.status_code >= 400:
+                # Surface the provider's own error message (e.g. Google's
+                # "model not found") instead of a generic httpx exception --
+                # never PII, this is the provider's own error envelope.
+                logger.error(
+                    "embed_provider_error",
+                    extra={
+                        "model": endpoint.embedding_model,
+                        "status": resp.status_code,
+                        "body": resp.text[:500],
+                        "x_trace_id": x_trace_id,
+                    },
+                )
+                raise LLMProviderError(
+                    f"Embedding call to model '{endpoint.embedding_model}' failed "
+                    f"({resp.status_code}): {resp.text[:500]}"
+                )
         latency_ms = int(time.monotonic() * 1000) - call_start
 
         body: dict[str, Any] = resp.json()
@@ -447,13 +497,13 @@ class LLMService:
         if len(embedding) != settings.embedding_dim:
             raise ValueError(
                 f"Embedding dim mismatch: expected {settings.embedding_dim}, "
-                f"got {len(embedding)} from {settings.embedding_model}"
+                f"got {len(embedding)} from {endpoint.embedding_model}"
             )
 
         logger.debug(
             "embed_success",
             extra={
-                "model": settings.embedding_model,
+                "model": endpoint.embedding_model,
                 "dim": len(embedding),
                 "latency_ms": latency_ms,
                 "x_trace_id": x_trace_id,

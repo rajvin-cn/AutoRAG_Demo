@@ -28,7 +28,7 @@ from typing import Any
 
 import httpx
 
-from app.core.config import settings
+from app.core.config import resolve_gemini, settings
 from app.core.exceptions import LLMProviderError
 from app.guardrails.input.pii_detector import mask_pii
 
@@ -128,21 +128,25 @@ class EmbeddingService:
     async def _embed(
         self, contents: list[str], task_type: str, x_trace_id: str
     ) -> list[list[float]]:
-        """One EURI OpenAI-compatible ``/embeddings`` call for already-masked texts.
+        """One OpenAI-compatible ``/embeddings`` call for already-masked texts.
 
-        Routes through the same gateway as ``llm_service.py``'s chat completions
-        (``settings.llm_base_url`` + ``settings.gemini_api_key``) rather than the
-        deprecated ``google.generativeai`` SDK, which calls Google's real API
-        directly and rejects EURI-formatted keys with "API key not valid."
+        Resolves the same way as ``llm_service.py``'s chat completions --
+        ``resolve_gemini()`` -- so this routes through EURI by default, or
+        directly to a real provider if ``GEMINI_BASE_URL`` is configured.
+        The deprecated ``google.generativeai`` SDK is never used here: calling
+        Google's real API directly with an EURI-formatted key rejects it with
+        "API key not valid," which is exactly why this is resolved per-request
+        rather than hardcoded to one gateway.
         """
-        url = f"{settings.llm_base_url}/embeddings"
+        endpoint = resolve_gemini(settings)
+        url = f"{endpoint.base_url}/embeddings"
         payload: dict[str, Any] = {
-            "model": settings.embedding_model,
+            "model": endpoint.embedding_model,
             "input": contents,
             "dimensions": EMBEDDING_DIM,  # frozen 768-dim contract (docs/DB_SCHEMA.md)
         }
         headers = {
-            "Authorization": f"Bearer {settings.gemini_api_key}",
+            "Authorization": f"Bearer {endpoint.api_key}",
             "Content-Type": "application/json",
             "X-Trace-ID": x_trace_id,
         }
@@ -179,7 +183,7 @@ class EmbeddingService:
                         extra={"x_trace_id": x_trace_id, "error": str(exc), "status": exc.response.status_code},
                     )
                     raise LLMProviderError(
-                        f"{settings.embedding_model} embedding failed: {exc}", x_trace_id=x_trace_id
+                        f"{endpoint.embedding_model} embedding failed: {exc}", x_trace_id=x_trace_id
                     ) from exc
                 logger.warning(
                     "Embedding call failed (transient, retrying)",
@@ -209,7 +213,7 @@ class EmbeddingService:
                     extra={"x_trace_id": x_trace_id, "error": str(exc)},
                 )
                 raise LLMProviderError(
-                    f"{settings.embedding_model} embedding failed: {exc}", x_trace_id=x_trace_id
+                    f"{endpoint.embedding_model} embedding failed: {exc}", x_trace_id=x_trace_id
                 ) from exc
 
             if attempt < _MAX_RETRIES:
@@ -222,7 +226,7 @@ class EmbeddingService:
                 extra={"x_trace_id": x_trace_id, "error": str(last_exc), "attempts": _MAX_RETRIES + 1},
             )
             raise LLMProviderError(
-                f"{settings.embedding_model} embedding failed after {_MAX_RETRIES + 1} attempts: {last_exc}",
+                f"{endpoint.embedding_model} embedding failed after {_MAX_RETRIES + 1} attempts: {last_exc}",
                 x_trace_id=x_trace_id,
             ) from last_exc
 

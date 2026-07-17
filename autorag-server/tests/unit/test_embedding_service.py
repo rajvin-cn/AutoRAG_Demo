@@ -80,6 +80,11 @@ def _patch_client(monkeypatch: pytest.MonkeyPatch, handler: object) -> None:
 def recorder(monkeypatch: pytest.MonkeyPatch) -> _Recorder:
     rec = _Recorder()
     _patch_client(monkeypatch, rec.handler)
+    # 17-Jul-2026: force the EURI path deterministically, regardless of what a
+    # developer's real .env has set for GEMINI_BASE_URL (direct-provider bypass,
+    # see resolve_gemini() in app/core/config.py). Without this, these tests'
+    # pass/fail depends on ambient .env state instead of being hermetic.
+    monkeypatch.setattr(es.settings, "gemini_base_url", "")
     return rec
 
 

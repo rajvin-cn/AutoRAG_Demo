@@ -64,10 +64,12 @@ Supabase provides the database, vector search, and file storage for this project
 
 ### Step 4 — Get Your EURI API Key
 
-EURI is a unified gateway that provides access to Gemini, KiMi, Cohere, and embedding models.
+EURI is a unified gateway that provides access to Gemini, KiMi, Cohere, and embedding models — this is the default transport and needs no extra setup.
 
-- Get your key from your team lead (Mahesh / Bhavesh) — it starts with `euri-`
-- You'll paste it into your `.env` file below as `GEMINI_API_KEY` (and again as `KIMI_API_KEY` for the fallback provider) — the code reads these two var names even though the key itself is EURI-issued; there is no `EURI_API_KEY` variable
+- Get your key from your team lead — it starts with `euri-`
+- Paste it into your `.env` file below as `EURI_API_KEY` — `GEMINI_API_KEY`/`KIMI_API_KEY` are used as a fallback if `EURI_API_KEY` is unset, for backward compatibility with older `.env` files that only set those two
+
+> **17-Jul-2026 — direct-provider bypass (optional)**: if you have your own real Google AI Studio key and want to skip EURI for Gemini calls, set `GEMINI_BASE_URL`, put your real key in `GEMINI_API_KEY`, and set `GEMINI_CHAT_MODEL` + `GEMINI_EMBEDDING_MODEL` to the real model IDs from your AI Studio console — leaving any of the three blank while `GEMINI_BASE_URL` is set makes the app **fail to start** (fail-fast, not a silent fallback). Same pattern exists for KiMi via `KIMI_BASE_URL`/`KIMI_CHAT_MODEL`. See `app/core/config.py`'s `resolve_gemini()`/`resolve_kimi()`.
 
 > ⚠️ **Cohere API key** is optional for local development — leave it blank if you don't have one.
 
@@ -121,22 +123,33 @@ cd PROJECT-6-AutoRAG-Architect
 > 💡 An **environment file** (`.env`) is a private text file that holds secret values like API keys. It is never committed to Git — it stays only on your machine.
 
 No `.env.example` template exists — this project's secrets policy is that
-team leads (Mahesh / Bhavesh) distribute the real, pre-filled `.env` file
-directly to each team member. **Do not create your own from scratch.** Ask
-your lead for the file, then place it at the repo root as `.env` and copy
-the same file into `autorag-server/.env` and `autorag-client/.env`.
+team leads distribute the real, pre-filled `.env` file directly to each team
+member. **Do not create your own from scratch.** Ask your lead for the file,
+then place it at the repo root as `.env` and copy the same file into
+`autorag-server/.env` and `autorag-client/.env`.
 
 Your real `.env` will look like this (values below are illustrative — get
 the actual values from your lead, never invent your own):
 
 ```env
-# ── AI APIs (EURI Unified Gateway) ──────────────────────────────
+# ── AI APIs — EURI Unified Gateway (default transport) ───────────
 # EURI gateway unifies all LLM + embedding providers (Gemini, KiMi, Cohere).
-# The var names below are GEMINI_API_KEY/KIMI_API_KEY, not EURI_API_KEY — the
-# code (app/core/config.py) reads them by these names even though the value
-# is an EURI-issued key (prefix "euri-").
+EURI_BASE_URL=https://api.euron.one/api/v1/euri
+EURI_API_KEY=paste-your-euri-gateway-key-here
+# Legacy fallback: if EURI_API_KEY is unset, the code falls back to whatever
+# is in GEMINI_API_KEY/KIMI_API_KEY (older .env files store the EURI key here)
 GEMINI_API_KEY=paste-your-euri-gateway-key-here
 KIMI_API_KEY=paste-your-euri-gateway-key-here
+
+# ── Optional: bypass EURI for a specific provider (17-Jul-2026) ──
+# Leave all of these blank to keep using EURI (the default). Setting a
+# *_BASE_URL requires its matching *_CHAT_MODEL (and *_EMBEDDING_MODEL for
+# Gemini) or the app fails to start -- no model ID is ever guessed.
+# GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+# GEMINI_CHAT_MODEL=
+# GEMINI_EMBEDDING_MODEL=
+# KIMI_BASE_URL=
+# KIMI_CHAT_MODEL=
 
 # ── Supabase (Database + Vector Search + Storage) ────────────────
 # Get these from: supabase.com → your project → Settings → API

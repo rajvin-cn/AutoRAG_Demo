@@ -39,7 +39,7 @@ from typing import Any
 
 import httpx
 
-from app.core.config import settings
+from app.core.config import resolve_gemini, settings
 
 logger = logging.getLogger(__name__)
 
@@ -65,10 +65,10 @@ def process_image_ocr(
         metadata contains ocr_service, latency_ms, and success flag.
 
     Notes:
-        Routes through settings.llm_base_url + settings.gemini_api_key --
-        the same EURI gateway used by llm_service.py and embedding_service.py.
-        Synchronous (matches every caller); when calling from an async
-        context wrap with asyncio.to_thread(), same as before.
+        Resolves via resolve_gemini() -- the same EURI-or-direct logic used by
+        llm_service.py and embedding_service.py. Synchronous (matches every
+        caller); when calling from an async context wrap with
+        asyncio.to_thread(), same as before.
     """
     if not image_bytes:
         return None, {"error": "empty image bytes", "ocr_service": "gemini-vision"}
@@ -84,11 +84,12 @@ def process_image_ocr(
             "success": False,
         }
 
+    endpoint = resolve_gemini(settings)
     mime_type = _detect_mime(image_bytes)
     image_b64 = base64.b64encode(image_bytes).decode()
-    url = f"{settings.llm_base_url}/chat/completions"
+    url = f"{endpoint.base_url}/chat/completions"
     payload: dict[str, Any] = {
-        "model": settings.llm_primary_model,
+        "model": endpoint.chat_model,
         "messages": [
             {
                 "role": "user",
@@ -104,7 +105,7 @@ def process_image_ocr(
         "max_tokens": 4096,
     }
     headers = {
-        "Authorization": f"Bearer {settings.gemini_api_key}",
+        "Authorization": f"Bearer {endpoint.api_key}",
         "Content-Type": "application/json",
         "X-Trace-ID": x_trace_id,
     }
