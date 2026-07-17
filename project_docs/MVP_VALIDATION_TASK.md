@@ -12,28 +12,59 @@
 
 ## 1. Setup
 
-1. `git checkout development && git pull origin development`
-2. Get a real, filled-in `.env` from your lead — **no template exists, don't invent one**. Copy it to repo root, `autorag-server/.env`, and `autorag-client/.env`.
-3. `make setup`
-4. Open 3 terminals:
+1. Get on the right branch and pull latest before every testing session — do this every time, not just once:
    ```bash
-   # Terminal 1 — Redis (Docker optional; on Windows without Docker, use Memurai instead)
-   docker compose up -d
-
-   # Terminal 2 — Backend
-   cd autorag-server && uv run uvicorn app.main:app --reload --port 8000
-   # verify: curl http://localhost:8000/health
-
-   # Terminal 3 — Frontend
-   cd autorag-client && npm run dev
-   # open http://localhost:3000
+   git checkout development
+   git pull origin development
    ```
+   If you already have local changes, `git status` first — don't pull over uncommitted work.
+2. Get a real, filled-in `.env` from your lead — **no template exists, don't invent one**. Copy it to repo root, `autorag-server/.env`, and `autorag-client/.env`.
+3. `make setup` (installs everything — `uv sync --all-groups` + `npm install`).
 
-**Known gotchas**: `alembic upgrade head` failing with `ModuleNotFoundError: No module named 'app'` → run `PYTHONPATH=$(pwd) uv run alembic upgrade head`. If the backend seems stale after a code change, `--reload` may have silently missed it — restart the process rather than trust it blindly.
+## 2. Launch Modes — Pick One
+
+All three modes run the same backend/frontend code — they only differ in where Postgres/Redis live. Use **Mode A** unless you have a specific reason not to; it's what this session's validation actually ran against.
+
+### Mode A — Cloud (recommended, matches every real `.env`)
+
+No local Postgres at all — backend talks to Supabase Cloud directly. You still need Redis locally.
+
+```bash
+# Terminal 1 — Redis only
+docker compose up -d
+# Windows without Docker: install Memurai instead (https://www.memurai.com/) — it runs
+# as a background service automatically, no command needed.
+
+# Terminal 2 — Backend
+cd autorag-server && uv run uvicorn app.main:app --reload --port 8000
+# verify: curl http://localhost:8000/health
+
+# Terminal 3 — Frontend
+cd autorag-client && npm run dev
+# open http://localhost:3000
+```
+
+### Mode B — Local Postgres mirror (opt-in, for offline/disposable DB testing)
+
+Adds a local, throwaway Postgres alongside Redis — useful if you want to test destructive DB operations without touching the shared Supabase dev project.
+
+```bash
+# Terminal 1 — Redis + local Postgres
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
+# then point DATABASE_URL in your .env at the local Postgres connection string
+# (see docker-compose.local.yml for the exact host/port/credentials)
+```
+Then continue with Terminal 2/3 exactly as in Mode A.
+
+### Mode C — No Docker at all (Windows-friendly, what this session used)
+
+Same as Mode A, but skip Terminal 1's `docker compose up -d` entirely and use Memurai for Redis instead. Nothing else changes.
+
+**Known gotchas** (all modes): `alembic upgrade head` failing with `ModuleNotFoundError: No module named 'app'` → run `PYTHONPATH=$(pwd) uv run alembic upgrade head`. If the backend seems stale after a code change, `--reload` may have silently missed it — restart the process rather than trust it blindly.
 
 ---
 
-## 2. Run Through, In Order
+## 3. Run Through, In Order
 
 **Code quality** — `cd autorag-server && uv run ruff check app && uv run mypy app && uv run pytest`, then `cd autorag-client && npm run typecheck && npm run lint && npm test`. All should be clean.
 
@@ -69,7 +100,7 @@
 
 ---
 
-## 3. Do NOT Test Yet (known, external — don't report as a bug)
+## 4. Do NOT Test Yet (known, external — don't report as a bug)
 
 - **Large documents (100+ pages)** — Google's free-tier embedding quota exhausts fast; will fail with a `429`. Stick to the 11-page attention paper.
 - **Deploy/Rollback** — genuinely unverified territory, test it but treat findings as new information, not a regression.
@@ -78,7 +109,7 @@
 
 ---
 
-## 4. Reporting a Bug
+## 5. Reporting a Bug
 
 Every report needs: module, exact steps to reproduce, expected result, actual result, error message, screenshot/log, severity (Critical/High/Medium/Low), and whether you can reproduce it (Yes/No). **No evidence, no report** — "it's broken" alone won't be actioned.
 
