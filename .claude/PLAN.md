@@ -1,6 +1,6 @@
 # PLAN.md — AutoRAG Architect
 
-**Version**: v3.6 | **Status**: SOT Aligned | **Updated**: 10-Jul-2026 (IST)
+**Version**: v3.7 | **Status**: SOT Aligned | **Updated**: 17-Jul-2026 (IST)
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 
 > Canonical execution roadmap aligned with [`AutoRAG_PRD_v3_0.md`](../project_docs/3_PRD/AutoRAG_PRD_v3_0.md) and [CLAUDE.md](CLAUDE.md).
@@ -356,6 +356,7 @@ The following are explicitly deferred to future phases. Do not implement or desi
 | 2026-05-17 | Merged PLAN.md + PLAN_PHASE.md into single canonical document                                                                                                                                         |
 | 2026-05-17 | Added Out of Scope section, Success Metrics table, normalized threshold formatting to inline code, fixed TBD team leads, moved workflow detail to docs/engineering-workflow.md, PLAN_PHASE.md retired |
 | 2026-06-29 | **Post-PR Audit**: PLAN.md Phase E updated 6/17->7/17 (E-8 Compressor merged 26-Jun); contributor count corrected 24->28 across specs, project-guides, CLAUDE.md; Team 4 lead corrected to Vanishree only; evaluator spec typo fixed (? -> ->). |
+| 2026-07-17 | **Deep audit + V4 privacy cleanup**: root `.claude/` files (CLAUDE.md, MEMORY.md, PLAN.md) reviewed and updated for today's live MVP validation session (EURI-independent provider migration, 7 real bugs found+fixed, migration 0013->0014); MEMORY.md L-009/L-010 added. All V4 planning docs (`V4-PLAN.md`, `v4-product-vision.md`, `guardrails-v4-roadmap.md`, `observability-v4-roadmap.md`) confirmed/made gitignored and untracked from git — V3 MVP is the final handover deliverable, V4 is personal future planning (date unknown), never part of the handover. |
 | 2026-06-29 | **Deep Audit**: D-5 (Document Parser) ✅ DONE, D-6 (PII Masking) ✅ DONE (PR #29 merged); Phase D updated 79%->86% (25/29). |
 | 2026-07-04 | **E-14 DONE**: Settings UI merged (PR merged by Mahesheuron); /settings/* (6 tabs: Profile, Org, Notifications, API Keys, Members, Theme); 11 files; SettingsSidebar + 6 panels. Phase E: 16/17->17/17 (100%) COMPLETE. Overall: 83/92 (90%). |
 | 2026-07-16 | **Configurator upload-sequencing fix**: pipeline now created immediately after wizard step 1 in a new `draft` status (`ck_pipelines_status` extended), so step 2's document upload has a real pipeline to attach to instead of failing. Full lifecycle management (Resume/Delete Draft, richer states, dashboard draft UI) explicitly deferred to post-MVP "v4" per §11 Out of Scope — user-approved minimal-scope decision to protect MVP stability. |

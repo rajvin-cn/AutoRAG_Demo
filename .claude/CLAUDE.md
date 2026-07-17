@@ -1,6 +1,6 @@
 # AutoRAG Architect — Master AI Engineering Operating Contract
 
-**Version**: v3.1 | **Status**: SOT Aligned | **Updated**: 10-Jul-2026 (IST)
+**Version**: v3.1 | **Status**: SOT Aligned | **Updated**: 17-Jul-2026 (IST) — provider-agnostic LLM chain note + Quick Start Docker clarification
 
 > This file is the **authoritative governance contract** for AutoRAG Architect.
 > It is read by Claude Code, GitHub Copilot, and all AI coding agents before any implementation.
@@ -117,7 +117,7 @@ flowchart TB
 | Vector Database            | Supabase Vector (pgvector)                                              | Per-pipeline table isolation                     |
 | Object Storage             | Supabase Storage                                                        | Doc ingestion + pipeline snapshots               |
 | Cache / Queue              | Redis                                                                   | Async task queue + LangGraph checkpoint cache    |
-| Primary LLM                | Gemini Flash 3.5 (primary) → KiMi K2.6 (fallback) → Gemini 3.5        | Failover chain                                   |
+| Primary LLM                | Gemini Flash 3.5 (primary) → KiMi K2.6 (fallback) → Gemini 3.5        | Failover chain — the **default** when no provider-specific env vars are set; fully configurable per environment via `CHAT_PROVIDER_ORDER` since 17-Jul-2026 (`resolve_chat_provider_chain()` in `app/core/config.py`) |
 | Embeddings                 | Gemini Embedding 2                                                      | Production embedding standard                    |
 | Reranking                  | Cohere Rerank v3 → BGE-Reranker (fallback)                              | Cross-encoder retrieval filter                   |
 | PII Masking                | Custom PII Detection & Masking Functions                                | Mandatory at ingestion boundary                  |
@@ -299,7 +299,10 @@ make setup                    # uv sync --all-groups + npm install
 uv add --group=dev pre-commit && pre-commit install
 
 # 4. Start local services
-docker compose up -d          # PostgreSQL (local mirror) + Redis
+docker compose up -d          # Redis only by default (Supabase Cloud direct, no local Postgres —
+                               # resolved 16-Jul-2026, see §5 Environment Matrix `local` row below).
+                               # For an explicit local Postgres mirror instead:
+                               # docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
 
 # 5. Start autorag-server
 cd autorag-server && uv run uvicorn app.main:app --reload

@@ -8,7 +8,7 @@
 
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 06-Jul-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 17-Jul-2026 (IST)
 
 ---
 
@@ -97,7 +97,7 @@ Nine core agents coordinated via **LangGraph**:
 | **Vector DB**              | Supabase Vector — pgvector extension                                      |
 | **Object Storage**         | Supabase Storage                                                          |
 | **Cache / Queue**          | Redis (ElastiCache or self-hosted)                                        |
-| **Primary LLM**            | Gemini Flash 3.5 (primary) → KiMi K2.6 (fallback) → Gemini 3.5          |
+| **Primary LLM**            | Gemini Flash 3.5 (primary) → KiMi K2.6 (fallback) → Gemini 3.5 — the **default** chain when no provider-specific env vars are set. As of 17-Jul-2026 the chain is fully provider-agnostic and configurable per environment via `CHAT_PROVIDER_ORDER` (`app/core/config.py`'s `resolve_chat_provider_chain()`) — e.g. this session ran `groq,gemini` for testing (Groq primary, Gemini direct fallback) — without changing the ADR-approved default. See `.claude/docs/CHANGELOG.md`'s 17-Jul-2026 entry. |
 | **Embeddings**             | Gemini Embedding 2                                                        |
 | **Reranking**              | Cohere Rerank v3 → BGE-Reranker (fallback)                               |
 | **PII Masking**            | Custom PII Detection & Masking Functions                                  |
@@ -292,6 +292,24 @@ Patterns discovered to cause failures — do not repeat:
 
 ---
 
+### L-010: Windows uvicorn --reload is not trustworthy proof of a rerun (17-Jul-2026)
+
+**Context:** Live debugging a backend bug fix during manual MVP validation testing — edited `embedding_service.py`, expected `--reload` to pick it up automatically before re-testing.
+**Problem:** `WatchFiles` (uvicorn's reload watcher) silently failed to detect a real file save — confirmed via full log grep: it logged a "detected changes" reload event exactly once in the entire session, for a *different* file, never for this edit. The server kept serving pre-fix code for ~6 minutes. Worse, later in the same session, repeated "kill and restart the backend" attempts *appeared* to succeed (health check returned 200) while actually still talking to a stale, un-killed process — Windows `Get-NetTCPConnection`'s reported port-8000 `OwningProcess` was a phantom/dead PID, and the real listener was a different process than the one just started, discovered only because its own log showed zero request activity for 4+ minutes despite curl calls succeeding.
+**Resolution:** Killed every python/uvicorn-related process found via `Get-CimInstance Win32_Process`, confirmed the port was genuinely dead (`Invoke-WebRequest` throws), then started one fresh instance and cross-checked that `Get-NetTCPConnection`'s `OwningProcess` exactly matched the new process's own startup log line (`"Started reloader process [PID]"`).
+**Prevention:** On Windows, never trust `--reload` blindly for a fix that live-testing depends on — after any backend code edit during live testing, grep the running server's log for an actual `WatchFiles` reload event before concluding a re-test is valid. If a restart is required, verify success by cross-checking the new process's own logged PID against `Get-NetTCPConnection`'s reported owner, not just a passing health check (a passing health check only proves *something* is listening on the port, not that it's the process you just started).
+
+---
+
+### L-009: New DB enum/status string needs a migration — same bug class recurs (17-Jul-2026)
+
+**Context:** Debugging evaluation runs that hung in `"pending"` forever and never resolved, discovered during live MVP validation testing.
+**Problem:** `evaluate.py` writes `status='pending_approval'` for HITL-band scores (0.70–0.84) — a real, intentional, already-shipped status value used in `main.py`, `jobs.py`, and `evaluate.py` — but that value was never added to the `ck_evaluation_runs_status` CHECK constraint when HITL support was introduced. The workflow computed a real, correct score successfully, then the final persist write crashed with `CheckViolationError`, leaving the row permanently stuck at `pending` with no way for `GET /jobs/{id}` to ever report a terminal state. **This is the identical bug class L-008 already documented for `audit_log`** — a status/enum value added in application code without the matching Alembic migration for the DB-level CHECK constraint — just recurring on a different table (`evaluation_runs`) that L-008's prevention note didn't cover. Migration `0009` had already fixed this exact symptom once before for the `'failed'` status on the same table — this makes 2 recurrences on `evaluation_runs` alone.
+**Resolution:** Migration `0014` (same upgrade/downgrade pattern as `0009`) adds `'pending_approval'` to `ck_evaluation_runs_status`. Verified end-to-end: 2 evaluations run back-to-back on the same pipeline both now complete cleanly.
+**Prevention:** **Generalize L-008's rule beyond `audit_log`** — any time a new status/enum string literal is introduced anywhere in application code for a column backed by a DB CHECK constraint (`documents.status`, `pipelines.status`, `evaluation_runs.status`, `deployments.status`, etc.), search for that column's constraint name and add a migration in the same commit, before merging — don't wait for it to surface as a silent "stuck forever" bug in production. `grep -rn "ck_.*_status\|ck_.*_type"` in `migrations/versions/` shows every constraint that needs this discipline.
+
+---
+
 ### L-007: Next.js 15 Frontend Tooling — ESLint flat config + case-sensitive renames (20-Jun-2026)
 
 **Context:** Implementing E-4 (Next.js dashboard) — first real frontend feature with the full DoD gate (`npm run typecheck && npm run lint && npm test`).
@@ -346,6 +364,7 @@ Key structure decisions made during Week 1 setup — record here so they are not
 | 2026-06-05 | **Roster & Encoding Cleanup**: Corrected active member count to 28 (removed Shripad Kumar and Mukesh Kumar — non-members); standardized Sprint terminology (Wave 1/2/3 renamed to Sprint 1/2/3 across all files); fixed UTF-8 encoding corruption in TASK_TRACKER.md (garbled Latin-1 chars on GitHub); updated CLAUDE.md, PLAN.md, README.md, MEMORY.md date stamps; fixed TBD leads in PLAN.md (Team 2: Selva Jeyaseelan, Team 3: Ranjith Kumar V) |
 | 2026-06-08 | **Sprint Board Cleanup**: Renamed Sprint 1.5→Sprint 2, Sprint 2→Sprint 3 for cleaner numbering; Phase E mapped to Sprint 4, Phase F to Sprint 5; added Sprint 4 and Sprint 5 cards to HTML task tracker; added full task tables for E-4/E-5/E-6 and F-1 to F-8 in TASK_TRACKER.md; fixed D-15/D-16 sprint assignment (was Sprint 2, now Sprint 3); cleared Sprint 1 gate status (all gates ✅ CLEAR); marked C-6 DONE; created TEAM_SYNC_HOW_TO_PULL.md |
 | 2026-06-29 | **Deep Audit**: Phase E corrected 6/17->7/17->17/17 (100%); Phase D 28/29 (97%); Phase F 11/13 (85%); contributor count 24->28 across 8 files; Team 4 lead corrected Vanishree only; evaluator spec typo fixed; PLAN.md + CHANGELOG.md updated |
+| 2026-07-17 | **Live MVP validation session**: EURI-independent provider migration (Groq primary chat, Gemini direct fallback+embeddings) + 7 real bugs found and fixed via live testing (not just code review) — L-009 (2nd recurrence of the L-008 CHECK-constraint-migration bug class, now on `evaluation_runs`) and L-010 (Windows `--reload`/process-management pitfall) added. Migration `0013`->`0014`. Full detail: `.claude/docs/CHANGELOG.md`'s 17-Jul-2026 entry, raw evidence in `testing/results/MANUAL_TEST_LOG_17JUL2026.md` (gitignored). |
 | 2026-06-08 | **Team Roster Update**: Ranjith Kumar V dropout (Team 3) — Vansh appointed new Team 3 lead; Kaushlendra Kumar Gupta moved Team 6→Team 3; Vanishree replaces Rajnish Maurya as Team 4 lead; PLAN.md, TASK_TRACKER.md, README.md updated accordingly |
 | 2026-06-09 | **Sprint 1 Kickoff Complete**: Sprint 1 starter kits created for all 10 teams (`project-guides/team-*/`); `project_docs/README.md` rewritten with `7_Tasks/` structure, Phase D ACTIVE status, correct tech stack; HTML task tracker audited — fixed engineer count (27→28), Phase E done count (1→0), C-Final paths (5 teams→10 teams + sprint-1/ subfolder), sprint refs; TASK_TRACKER.md updated — Phase C 100% DONE, C-8/C-9a/C-9b/D-2 marked DONE, D-7/D-11 starter kit columns corrected, D-13/D-14 sprint corrected, Team 8 Qdrant removed, Next Actions updated for Phase D, footer date updated; PLAN.md Phase C status updated to 100% COMPLETE, changelog updated with Jun-2026 entries |
 | 2026-06-09 | **Repo Cleanup**: Removed `.github/README.md` — was causing confusion on GitHub (showing as folder README instead of root README.md); root README.md is the single project readme; updated date stamps across CLAUDE.md, PLAN.md, TASK_TRACKER.md, MEMORY.md |
