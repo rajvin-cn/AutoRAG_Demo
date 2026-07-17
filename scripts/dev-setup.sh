@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # dev-setup.sh — AutoRAG v3.0 local dev bootstrap (Linux/macOS)
-# Updated: 05-Jul-2026
+# Updated: 17-Jul-2026
 set -euo pipefail
 
 echo "AutoRAG Architect v3.0 — local dev bootstrap"
@@ -16,28 +16,19 @@ if ! command -v uv >/dev/null 2>&1; then
   exit 1
 fi
 
-# Copy .env files from examples if not already present
-# NOTE: For dev environment, get .env.dev from your lead (Mahesh/Bhavesh).
-# These copies only create local templates — fill in real values before running.
-if [ ! -f .env ] && [ -f .env.example ]; then
-  cp .env.example .env
-  echo "Created .env from .env.example — fill in SUPABASE_URL, EURI_API_KEY etc."
-fi
-
-if [ ! -f autorag-server/.env ] && [ -f autorag-server/.env.dev.example ]; then
-  cp autorag-server/.env.dev.example autorag-server/.env
-  echo "Created autorag-server/.env from autorag-server/.env.dev.example — fill in real values"
-elif [ ! -f autorag-server/.env ] && [ -f autorag-server/.env.example ]; then
-  cp autorag-server/.env.example autorag-server/.env
-  echo "Created autorag-server/.env from autorag-server/.env.example"
-fi
-
-if [ ! -f autorag-client/.env ] && [ -f autorag-client/.env.dev.example ]; then
-  cp autorag-client/.env.dev.example autorag-client/.env
-  echo "Created autorag-client/.env from autorag-client/.env.dev.example"
-elif [ ! -f autorag-client/.env ] && [ -f autorag-client/.env.example ]; then
-  cp autorag-client/.env.example autorag-client/.env
-  echo "Created autorag-client/.env from autorag-client/.env.example"
+# No .env.example template exists (removed 16-Jul-2026) -- team leads
+# (Mahesh/Bhavesh) distribute the real, pre-filled .env file directly.
+# This script cannot create one for you; it can only verify it's present.
+MISSING_ENV=0
+for f in .env autorag-server/.env autorag-client/.env; do
+  if [ ! -f "$f" ]; then
+    echo "Missing: $f — get the real file from your lead, do not create your own." >&2
+    MISSING_ENV=1
+  fi
+done
+if [ "$MISSING_ENV" -eq 1 ]; then
+  echo "See .claude/docs/setup.md for the full environment variable reference." >&2
+  exit 1
 fi
 
 echo "Installing npm workspace dependencies (frontend + vscode-extension)..."
@@ -54,12 +45,15 @@ else
 fi
 
 if command -v docker >/dev/null 2>&1; then
-  echo "Starting local infrastructure (PostgreSQL + Redis)..."
-  docker compose up -d
-  echo "PostgreSQL (port 5432) and Redis (port 6379) started."
-  echo "Note: Supabase Vector (pgvector) is accessed remotely — set SUPABASE_URL + SUPABASE_KEY in .env"
+  echo "Starting local infrastructure (Redis)..."
+  docker compose up -d redis
+  echo "Redis (port 6379) started."
+  echo "Note: the database is Supabase Cloud, not a local container — set SUPABASE_URL + SUPABASE_KEY"
+  echo "      + DATABASE_URL in .env. A disposable local Postgres is available as an opt-in via"
+  echo "      docker compose -f docker-compose.yml -f docker-compose.local.yml up -d — see"
+  echo "      .claude/docs/docker-guide.md for when to use it (heavy-restart debugging sessions)."
 else
-  echo "Warning: Docker not found. Start PostgreSQL + Redis manually before running the backend." >&2
+  echo "Warning: Docker not found. Start Redis manually before running the backend." >&2
 fi
 
 echo ""
@@ -71,6 +65,6 @@ echo ""
 echo "Verify everything is working:"
 echo "  http://localhost:3000           — Next.js dashboard"
 echo "  http://localhost:8000/health    — FastAPI health check"
-echo "  http://localhost:8000/docs      — Swagger UI (14 endpoints)"
+echo "  http://localhost:8000/docs      — Swagger UI (38 endpoints)"
 echo ""
-echo "See project-guides/ONBOARDING.md for the full setup guide."
+echo "See .claude/docs/setup.md for the full setup guide."

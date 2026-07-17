@@ -1,5 +1,5 @@
 # dev-setup.ps1 — AutoRAG v3.0 local dev bootstrap (Windows/PowerShell)
-# Updated: 05-Jul-2026
+# Updated: 17-Jul-2026
 $ErrorActionPreference = "Stop"
 
 Write-Host "AutoRAG Architect v3.0 — local dev bootstrap" -ForegroundColor Cyan
@@ -15,32 +15,19 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
   exit 1
 }
 
-# Copy .env files from examples if not already present
-# NOTE: For dev environment, get .env.dev from your lead (Mahesh/Bhavesh).
-# These copies only create local templates — fill in real values before running.
-if ((-not (Test-Path ".env")) -and (Test-Path ".env.example")) {
-  Copy-Item ".env.example" ".env"
-  Write-Host "Created .env from .env.example — fill in SUPABASE_URL, EURI_API_KEY etc." -ForegroundColor Green
-}
-
-if (-not (Test-Path "autorag-server/.env")) {
-  if (Test-Path "autorag-server/.env.dev.example") {
-    Copy-Item "autorag-server/.env.dev.example" "autorag-server/.env"
-    Write-Host "Created autorag-server/.env from autorag-server/.env.dev.example — fill in real values" -ForegroundColor Green
-  } elseif (Test-Path "autorag-server/.env.example") {
-    Copy-Item "autorag-server/.env.example" "autorag-server/.env"
-    Write-Host "Created autorag-server/.env from autorag-server/.env.example" -ForegroundColor Green
+# No .env.example template exists (removed 16-Jul-2026) -- team leads
+# (Mahesh/Bhavesh) distribute the real, pre-filled .env file directly.
+# This script cannot create one for you; it can only verify it's present.
+$missingEnv = $false
+foreach ($f in @(".env", "autorag-server/.env", "autorag-client/.env")) {
+  if (-not (Test-Path $f)) {
+    Write-Warning "Missing: $f — get the real file from your lead, do not create your own."
+    $missingEnv = $true
   }
 }
-
-if (-not (Test-Path "autorag-client/.env")) {
-  if (Test-Path "autorag-client/.env.dev.example") {
-    Copy-Item "autorag-client/.env.dev.example" "autorag-client/.env"
-    Write-Host "Created autorag-client/.env from autorag-client/.env.dev.example" -ForegroundColor Green
-  } elseif (Test-Path "autorag-client/.env.example") {
-    Copy-Item "autorag-client/.env.example" "autorag-client/.env"
-    Write-Host "Created autorag-client/.env from autorag-client/.env.example" -ForegroundColor Green
-  }
+if ($missingEnv) {
+  Write-Host "See .claude/docs/setup.md for the full environment variable reference." -ForegroundColor Yellow
+  exit 1
 }
 
 Write-Host "Installing npm workspace dependencies (frontend + vscode-extension)..." -ForegroundColor Yellow
@@ -59,12 +46,15 @@ if (Get-Command uv -ErrorAction SilentlyContinue) {
 }
 
 if (Get-Command docker -ErrorAction SilentlyContinue) {
-  Write-Host "Starting local infrastructure (PostgreSQL + Redis)..." -ForegroundColor Yellow
-  docker compose up -d
-  Write-Host "PostgreSQL (port 5432) and Redis (port 6379) started." -ForegroundColor Green
-  Write-Host "Note: Supabase Vector (pgvector) is accessed remotely — set SUPABASE_URL + SUPABASE_KEY in .env" -ForegroundColor DarkCyan
+  Write-Host "Starting local infrastructure (Redis)..." -ForegroundColor Yellow
+  docker compose up -d redis
+  Write-Host "Redis (port 6379) started." -ForegroundColor Green
+  Write-Host "Note: the database is Supabase Cloud, not a local container — set SUPABASE_URL + SUPABASE_KEY" -ForegroundColor DarkCyan
+  Write-Host "      + DATABASE_URL in .env. A disposable local Postgres is available as an opt-in via" -ForegroundColor DarkCyan
+  Write-Host "      docker compose -f docker-compose.yml -f docker-compose.local.yml up -d — see" -ForegroundColor DarkCyan
+  Write-Host "      .claude/docs/docker-guide.md for when to use it (heavy-restart debugging sessions)." -ForegroundColor DarkCyan
 } else {
-  Write-Warning "Docker not found. Start PostgreSQL + Redis manually before running the backend."
+  Write-Warning "Docker not found. Start Redis manually before running the backend."
 }
 
 Write-Host ""
@@ -76,6 +66,6 @@ Write-Host ""
 Write-Host "Verify everything is working:" -ForegroundColor Cyan
 Write-Host "  http://localhost:3000           — Next.js dashboard"
 Write-Host "  http://localhost:8000/health    — FastAPI health check"
-Write-Host "  http://localhost:8000/docs      — Swagger UI (14 endpoints)"
+Write-Host "  http://localhost:8000/docs      — Swagger UI (38 endpoints)"
 Write-Host ""
-Write-Host "See project-guides/ONBOARDING.md for the full setup guide." -ForegroundColor DarkCyan
+Write-Host "See .claude/docs/setup.md for the full setup guide." -ForegroundColor DarkCyan

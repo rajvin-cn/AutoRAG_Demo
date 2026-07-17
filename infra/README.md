@@ -32,13 +32,18 @@
 
 ```
 infra/
-├── bootstrap/          ← one-time account setup (S3 state bucket + DynamoDB lock)
-├── modules/            ← reusable Terraform modules
-│   ├── vpc/            ← VPC, subnets, NAT gateway, route tables
-│   ├── ecs_fargate/    ← ECS cluster, task definitions, services
-│   ├── ecr/            ← ECR repositories (api + worker)
-│   ├── alb/            ← Application Load Balancer + HTTPS listener
-│   └── iam_core/       ← Task execution roles, least-privilege policies
+├── main.tf              ← root module — wires vpc/ecs_fargate/ecr/alb/iam_core together
+├── bootstrap/            ← one-time account setup (S3 state bucket + DynamoDB lock)
+├── ci/
+│   └── github_actions.ecs-deploy.yaml  ← Blue/Green ECS deployment reference workflow
+├── modules/              ← reusable Terraform modules
+│   ├── vpc/              ← VPC, subnets, NAT gateway, route tables
+│   ├── ecs_fargate/      ← ECS cluster, task definitions, services
+│   ├── ecr/              ← ECR repositories (api + worker)
+│   ├── alb/               ← Application Load Balancer + HTTPS listener
+│   ├── iam_core/          ← Task execution roles, least-privilege policies
+│   ├── rds/               ← ⚠️ Legacy stub — replaced by Supabase PostgreSQL (ADR-005)
+│   └── s3_buckets/        ← ⚠️ Legacy stub — replaced by Supabase Storage (ADR-005)
 └── environments/
     ├── dev.tfvars.example      ← fill and rename to dev.tfvars (NEVER commit)
     └── staging.tfvars.example  ← fill and rename to staging.tfvars (NEVER commit)

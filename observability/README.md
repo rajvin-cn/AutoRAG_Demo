@@ -2,7 +2,7 @@
 
 **Owner**: Team 6 (DevOps / Platform)  
 **Stack**: Prometheus + Grafana + AWS CloudWatch  
-**Status**: v3.0 | **Updated**: 05-Jul-2026
+**Status**: v3.1 | **Updated**: 17-Jul-2026
 
 ## 📋 Table of Contents
 
@@ -12,6 +12,7 @@
 4. [Local Development](#3-local-development)
 5. [Production Setup (Team 6)](#4-production-setup-team-6)
 6. [Key Alert Thresholds](#5-key-alert-thresholds-enforced-by-deployer-agent-auto-rollback)
+7. [Incident Runbooks](#6-incident-runbooks)
 
 ---
 
@@ -44,9 +45,11 @@ observability/
 ├── prometheus/
 │   ├── prometheus.local.yml                       ← local dev config (Docker container targets)
 │   └── prometheus.yml.example                     ← ECS production template (fill before deploy)
+│   (prometheus.yml itself is gitignored — real ECS config, never committed)
 ├── grafana/
 │   ├── dashboards/
-│   │   └── autorag-overview.json                  ← System Overview dashboard (auto-provisioned)
+│   │   ├── autorag-overview.json                  ← System Overview dashboard (auto-provisioned)
+│   │   └── autorag-aiops.json                     ← 8-panel AIOps dashboard (Phase G, added 10-Jul-2026)
 │   └── provisioning/
 │       ├── datasources/
 │       │   └── prometheus.yml                     ← Auto-wires Prometheus datasource on boot
@@ -54,6 +57,12 @@ observability/
 │           └── dashboard-provider.yml             ← Tells Grafana where to load dashboard JSON
 ├── alerts/
 │   └── autorag-alerts.yml                         ← Alert rules (rollback triggers + SLO breaches)
+├── runbooks/                                       ← Incident response playbooks (Phase G, added 10-Jul-2026)
+│   ├── rollback.md                                 ← ECS Blue/Green rollback procedure
+│   ├── high-latency.md                             ← p95 > 3s diagnosis + resolution
+│   ├── low-unified-score.md                        ← Unified Score < 0.85 diagnosis
+│   ├── cost-breach.md                              ← Cost budget spike response
+│   └── pii-incident.md                             ← Unmasked PII containment procedure
 └── slo/
     └── slo-definitions.md                         ← SLO targets and burn rate thresholds
 ```
@@ -101,6 +110,20 @@ The **AutoRAG System Overview** dashboard auto-loads on Grafana first boot — n
 | Unified Score drop          | > 0.05      | > 0.10 (auto-rollback)            |
 | Redis queue depth           | > 500 tasks | > 1 000 tasks                     |
 | LangGraph node failure rate | > 2%        | > 5%                              |
+
+---
+
+## 6. Incident Runbooks
+
+Step-by-step response procedures for the alert conditions above, added in Phase G (10-Jul-2026):
+
+| Runbook | When to Use |
+|---------|-------------|
+| [runbooks/rollback.md](runbooks/rollback.md) | Any critical SLO breach during the 10-minute canary window |
+| [runbooks/high-latency.md](runbooks/high-latency.md) | p95 latency > 3s |
+| [runbooks/low-unified-score.md](runbooks/low-unified-score.md) | Unified Score < 0.85, HITL queue backing up |
+| [runbooks/cost-breach.md](runbooks/cost-breach.md) | Agent cost spike, `CostGuardrail` blocking Improver |
+| [runbooks/pii-incident.md](runbooks/pii-incident.md) | Unmasked PII detected — compliance-critical, act immediately |
 
 ---
 

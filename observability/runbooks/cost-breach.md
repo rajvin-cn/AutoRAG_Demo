@@ -57,7 +57,7 @@ Check MLflow experiment run for `variant_count` metric. Default is 3; > 5 is a c
 |------------|--------|
 | Token explosion | Reduce `MAX_CONTEXT_TOKENS` env var; check `TokenGuardrail` in `app/services/token_guardrail.py` |
 | Provider failover | Fix root cause of primary provider failures (see high-latency.md) |
-| Excessive Improver variants | Set `MAX_VARIANTS=3` in env; check `config/production/slo.yaml` cost_budgets |
+| Excessive Improver variants | Set `MAX_VARIANTS=3` in env; check `autorag-server/config/production/slo.yaml` cost_budgets |
 | Budget env var too low for workload | Raise `MAX_EVAL_COST_USD` after Mahesh/Bhavesh approval |
 
 ### Emergency cost cap
@@ -83,4 +83,4 @@ aws ecs update-service --cluster autorag-production --service autorag-api --forc
 1. Write `audit_log` entry: `event_type = cost_limit_exceeded`, include provider + amount
 2. Update `config/production/slo.yaml` `cost_budgets` section if thresholds were wrong
 3. Log MLflow metric `cost_per_query_usd` for the incident run
-4. Review `model_pricing.yaml` for accuracy if provider changed pricing
+4. Review `autorag-server/config/model_pricing.yaml` for accuracy if provider changed pricing

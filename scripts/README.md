@@ -22,11 +22,14 @@
 ```
 scripts/
 │
-├── dev-setup.sh             # Bash: Install uv, npm, dependencies; setup .env
+├── dev-setup.sh             # Bash: Install uv, npm, dependencies; verify .env is present
 ├── dev-setup.ps1            # PowerShell: Same as above for Windows
 ├── check-stack-sync.sh      # Bash: Scan for stale v2.4 stack references + Rule 86 violations
 ├── check-stack-sync.ps1     # PowerShell: Same for Windows
-├── post_pr_update.py        # Python: 8-pass post-PR auto-update (stdlib only)
+├── check-api-contract.sh    # Bash: Diff generated-api.ts against the live backend's OpenAPI schema
+├── check-api-contract.ps1   # PowerShell: Same for Windows
+├── post_pr_update.py        # Python: post-PR auto-update (stdlib only)
+├── audit_history/           # Generated: JSON snapshots from post_pr_update.py runs (gitignored)
 └── LINK_REPORT.txt          # Generated: broken internal link report (gitignored)
 ```
 
@@ -34,18 +37,23 @@ scripts/
 
 | Script | Purpose | OS |
 |--------|---------|-----|
-| `dev-setup.sh` | Install all dependencies, copy env templates, install pre-commit hooks | Linux/macOS |
+| `dev-setup.sh` | Install all dependencies, verify `.env` is present, install pre-commit hooks | Linux/macOS |
 | `dev-setup.ps1` | Same as above for Windows | Windows |
 | `check-stack-sync.sh` | Scan for stale v2.4 stack references + Rule 86 governance violations | Linux/macOS |
 | `check-stack-sync.ps1` | Same for Windows | Windows |
-| `post_pr_update.py` | 8-pass post-PR sync: task status, stale refs, link validation, misplaced files, HTML tracker, OCR/encoding fix, CHANGELOG/ROLLBACK_STRATEGY sync | All |
+| `check-api-contract.sh` | Diff `generated-api.ts` against the live backend's OpenAPI schema | Linux/macOS |
+| `check-api-contract.ps1` | Same for Windows | Windows |
+| `post_pr_update.py` | 9-pass post-PR sync: task status, stale refs, link validation, misplaced files, HTML tracker, report, OCR/encoding fix, CHANGELOG/ROLLBACK_STRATEGY sync, deep content audit | All |
 
 ## Getting Started
 
 **New developer (macOS/Linux):**
 ```bash
-bash scripts/dev-setup.sh       # Installs uv, npm, Python deps, creates .env, installs pre-commit
-docker compose up -d             # Start local services (PostgreSQL + Redis)
+# Get your real .env file from your lead (Mahesh/Bhavesh) FIRST — no template
+# exists to generate one from. Place it at repo root, then copy into
+# autorag-server/.env and autorag-client/.env.
+bash scripts/dev-setup.sh       # Installs uv, npm, Python deps, installs pre-commit
+docker compose up -d             # Start local services (Redis + backend + frontend, Cloud mode)
 bash scripts/check-stack-sync.sh # Verify no stale v2.4 terms in codebase
 ```
 
@@ -73,17 +81,18 @@ python scripts/post_pr_update.py --pass 8   # CHANGELOG.md + ROLLBACK_STRATEGY.m
 
 ## Key Rules
 
-- **Always run dev-setup first** — sets up `.env` files, installs deps, and wires pre-commit hooks
-- **Get real `.env` values from your lead** — scripts copy templates only; fill in SUPABASE_URL, EURI_API_KEY etc. from Mahesh/Bhavesh
-- **Never commit `.env`** — only `.env.example`, `.env.dev.example`, `.env.staging.example` are committed
-- **Docker must be running** — all local services (PostgreSQL, Redis) run via `docker-compose.yml`
-- **`check-stack-sync` runs in CI** — banned v2.4 terms (Custom PII Detection & Masking Functions, Gemini Flash 3.5, pnpm, boto3, qdrant) will block your PR
+- **Get your real `.env` from your lead first** — no `.env.example` template exists (removed 16-Jul-2026); team leads (Mahesh/Bhavesh) distribute the real, pre-filled file directly. Place it at repo root and copy into `autorag-server/.env` and `autorag-client/.env`
+- **Then run dev-setup** — installs deps and wires pre-commit hooks
+- **Never commit `.env`** — blocked by `.gitignore`; no example/template files exist to accidentally commit either
+- **Docker must be running** — Redis, backend, frontend, Prometheus, and Grafana run via `docker-compose.yml` (Cloud mode default — the database is Supabase Cloud, not a local container; see [docker-guide.md](../.claude/docs/docker-guide.md) for the local-database opt-in)
+- **`check-stack-sync` runs in CI** — banned v2.4 terms (Presidio, GPT-4o, `pnpm`, `boto3`, `qdrant_client`, `openai` import, `trace_id` field name) will block your PR
 
 ## What `check-stack-sync` Detects
 
 | Category | What It Catches |
 |----------|----------------|
-| **v2.4 stack** | `Custom PII Detection & Masking Functions`, `Gemini Flash 3.5`, `text-embedding-3-large`, `pnpm *`, `import boto3`, `from qdrant_client`, `import openai` |
+| **v2.4 stack** | `Presidio`, `GPT-4o`, `text-embedding-3-large`, `pnpm install/dev/run`, `import boto3`, `from qdrant_client`, `import openai` |
+| **Field naming** | `trace_id` (must be `x_trace_id` per all GraphState fields and Rule 86) |
 | **Qdrant** | Any reference outside `.claude/adr/` ADR files |
 | **Rule 86** | Token cost arithmetic (`prompt_tokens * ...`) outside `llm_service.py` |
 | **Trace naming** | `trace_id` field name (must be `x_trace_id` per all GraphState fields and Rule 86) |

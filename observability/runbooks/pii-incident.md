@@ -72,9 +72,10 @@ From `audit_log.metadata.pii_types`:
 - `name` — personal name leaked
 
 ### Step 6 — Verify masking functions
-In `autorag-server/app/rag/ingestion/`:
+The canonical PII masking function is `app.guardrails.input.pii_detector.mask_pii()`
+(a thin async wrapper over the pure-Python engine in `app.services.pii_engine`):
 ```python
-from app.rag.ingestion.pii_masking import mask_pii_in_chunks
+from app.guardrails.input.pii_detector import mask_pii
 # Verify this is called BEFORE any Supabase write
 ```
 
