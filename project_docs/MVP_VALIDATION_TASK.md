@@ -10,6 +10,37 @@
 
 ---
 
+## Table of Contents
+
+- [Before You Start](#before-you-start)
+- [Testing Rules](#testing-rules)
+- [1. Pre-Test Checklist](#1-pre-test-checklist)
+- [2. Setup](#2-setup)
+  - [Creating Your Own Test Environment](#creating-your-own-test-environment)
+- [3. Launch Modes — Pick One](#3-launch-modes)
+- [4. Provider Validation](#4-provider-validation)
+- [5. Run Through, In Order](#5-run-through)
+  - [Golden Path](#golden-path)
+  - [Document Size Guidance](#document-size-guidance)
+  - [Functional Checklist](#functional-checklist)
+  - [Data Integrity Checklist](#data-integrity-checklist)
+  - [Every Page — Browser DevTools Check](#devtools-checklist)
+  - [Deeper Coverage](#deeper-coverage)
+- [6. Performance Checklist](#6-performance-checklist)
+- [7. Security Checklist](#7-security-checklist)
+- [8. Browser Compatibility Checklist](#8-browser-compatibility-checklist)
+- [9. Regression Checklist](#9-regression-checklist)
+- [10. Reporting a Bug](#10-reporting-a-bug)
+  - [Evidence Required](#evidence-required)
+  - [Bug Severity Guide](#bug-severity-guide)
+- [11. Final Validation — Pass/Fail Summary](#11-final-validation)
+- [12. Known Issues](#known-issues)
+- [13. Release Readiness — Sign-off](#13-release-readiness)
+- [Results To Date](#results-to-date-17-jul-2026-session)
+
+---
+
+<a name="before-you-start"></a>
 ## Before You Start
 
 - Read this guide completely before testing.
@@ -19,6 +50,7 @@
 - Record every issue with evidence (see [Evidence Required](#evidence-required)).
 - If blocked by an external service (API quota, network outage, etc.), report it as an external dependency, not a product bug — check [Known Issues](#known-issues) first, it may already be documented.
 
+<a name="testing-rules"></a>
 ## Testing Rules
 
 - Execute every step in order.
@@ -28,8 +60,11 @@
 - Record browser console errors.
 - Record backend logs for failures.
 
+[↑ Back to top](#top)
+
 ---
 
+<a name="1-pre-test-checklist"></a>
 ## 1. Pre-Test Checklist
 
 Before starting anything else, confirm:
@@ -43,6 +78,9 @@ Before starting anything else, confirm:
 - [ ] Required test documents available (`testing/attention-is-all-you-need.pdf` at minimum)
 - [ ] Browser cache cleared (recommended — stale cached JS can mask real fixes or fake real bugs)
 
+[↑ Back to top](#top)
+
+<a name="2-setup"></a>
 ## 2. Setup
 
 1. Get on the right branch and pull latest before every testing session — do this every time, not just once:
@@ -101,6 +139,9 @@ Supabase's free tier is one project per account — it can't be shared across ev
 
 This is genuinely your own, isolated environment — nothing you do here affects anyone else's data or credentials.
 
+[↑ Back to top](#top)
+
+<a name="3-launch-modes"></a>
 ## 3. Launch Modes — Pick One
 
 **Same 5 modes as [README.md](../README.md)'s "Choose Your Development Mode," listed here in the same 1 → 4 order — same names, same commands.** For QA testing, use **Mode 2** by default; the others exist for specific situations noted below.
@@ -186,8 +227,9 @@ cd autorag-client && npm run dev
 
 **Known gotcha**: `alembic upgrade head` failing with `ModuleNotFoundError: No module named 'app'` → run `PYTHONPATH=$(pwd) uv run alembic upgrade head` instead. If the backend seems stale after a code change, `--reload` may have silently missed it — restart the process rather than trust it blindly.
 
-**Known gotcha**: `alembic upgrade head` failing with `ModuleNotFoundError: No module named 'app'` → run `PYTHONPATH=$(pwd) uv run alembic upgrade head` instead. If the backend seems stale after a code change, `--reload` may have silently missed it — restart the process rather than trust it blindly.
+[↑ Back to top](#top)
 
+<a name="4-provider-validation"></a>
 ## 4. Provider Validation
 
 **Do this before reporting any functional bug.** Most "the pipeline is broken" reports turn out to be an unconfigured or exhausted provider, not a code defect — ruling this out first saves everyone time.
@@ -201,10 +243,12 @@ cd autorag-client && npm run dev
 
 ---
 
+<a name="5-run-through"></a>
 ## 5. Run Through, In Order
 
 **Code quality** — `cd autorag-server && uv run ruff check app && uv run mypy app && uv run pytest`, then `cd autorag-client && npm run typecheck && npm run lint && npm test`. All should be clean.
 
+<a name="golden-path"></a>
 ### Golden Path (do this first — quick-start; everything after it is deeper coverage)
 
 Follow these steps **exactly, in order**. Each step tells you what to click, what to wait for, and what a correct result looks like — if any step doesn't match, stop and report it before continuing.
@@ -236,6 +280,7 @@ If all 8 steps matched their expected result, the core system is working — eve
 
 **If you specifically need to test large-document behavior**: expect it to fail on the embedding step with a `429`/quota error, and that failure itself is the currently-correct, expected behavior — confirm the error is clean (a real error message, not a silent hang or a crash) rather than expecting the upload to succeed.
 
+<a name="functional-checklist"></a>
 ### Functional Checklist
 
 - [ ] Login
@@ -252,6 +297,7 @@ If all 8 steps matched their expected result, the core system is working — eve
 - [ ] Audit logs
 - [ ] Settings page
 
+<a name="data-integrity-checklist"></a>
 ### Data Integrity Checklist
 
 - [ ] Pipeline saved correctly
@@ -263,6 +309,7 @@ If all 8 steps matched their expected result, the core system is working — eve
 - [ ] Metrics persisted
 - [ ] No duplicate records
 
+<a name="devtools-checklist"></a>
 ### Every Page — Browser DevTools Check
 
 Click through: Dashboard, Configurator, Documents, Retrieval, Evaluation, Observer, Diagnose, Improve, Deploy, Audit, Settings, Health.
@@ -277,6 +324,7 @@ Click through: Dashboard, Configurator, Documents, Retrieval, Evaluation, Observ
 - [ ] No Missing Assets
 - [ ] No JavaScript Exceptions
 
+<a name="deeper-coverage"></a>
 ### Deeper Coverage
 
 **Uploads**: try PDF, DOCX, TXT — each should update status, chunk_count, and metadata correctly.
@@ -295,8 +343,11 @@ Click through: Dashboard, Configurator, Documents, Retrieval, Evaluation, Observ
 
 **Full loop**: Login → Create Pipeline → Upload → Parse → PII → Chunk → Embed → Vector Store → Query → Retrieve → Generate → Evaluate → Observer → Diagnoser → Improver → Deploy → Audit Log.
 
+[↑ Back to top](#top)
+
 ---
 
+<a name="6-performance-checklist"></a>
 ## 6. Performance Checklist
 
 Record actual numbers, not just "felt slow" — this is what makes a performance report useful:
@@ -312,6 +363,9 @@ Record actual numbers, not just "felt slow" — this is what makes a performance
 
 Retrieval currently runs ~10-13 seconds — that's a known, already-tracked issue (see [Known Issues](#known-issues)), not something you need to re-report. Record it anyway; only flag it if your number is dramatically worse (30s+, timeouts).
 
+[↑ Back to top](#top)
+
+<a name="7-security-checklist"></a>
 ## 7. Security Checklist
 
 - [ ] Invalid file rejected (wrong extension, corrupted file)
@@ -322,6 +376,9 @@ Retrieval currently runs ~10-13 seconds — that's a known, already-tracked issu
 - [ ] Unauthorized access rejected (try hitting an API endpoint without auth)
 - [ ] Invalid requests return proper errors (never a raw, unhandled 500)
 
+[↑ Back to top](#top)
+
+<a name="8-browser-compatibility-checklist"></a>
 ## 8. Browser Compatibility Checklist
 
 Test on:
@@ -331,6 +388,9 @@ Test on:
 - [ ] Firefox
 - [ ] Mobile responsive (optional)
 
+[↑ Back to top](#top)
+
+<a name="9-regression-checklist"></a>
 ## 9. Regression Checklist
 
 Confirm these previously-fixed issues (17-Jul-2026 session — see [Results To Date](#results-to-date-17-jul-2026-session) for the original fix evidence) remain fixed. If any of these come back, it's a real regression — report it immediately, high priority:
@@ -343,8 +403,11 @@ Confirm these previously-fixed issues (17-Jul-2026 session — see [Results To D
 - [ ] Two evaluations run back-to-back on the same pipeline both complete (no hang)
 - [ ] `pending_approval` evaluation status saves correctly, no infinite pending
 
+[↑ Back to top](#top)
+
 ---
 
+<a name="10-reporting-a-bug"></a>
 ## 10. Reporting a Bug
 
 <a name="evidence-required"></a>
@@ -364,6 +427,7 @@ Every bug report must include **all** of the following — "it's broken" alone w
 
 Send to **Mahesh**. Rough notes/screenshots can also go in `testing/results/` (gitignored, safe for scratch work).
 
+<a name="bug-severity-guide"></a>
 ### Bug Severity Guide
 
 | Severity | Definition |
@@ -373,6 +437,9 @@ Send to **Mahesh**. Rough notes/screenshots can also go in `testing/results/` (g
 | **Medium** | Feature works with issues |
 | **Low** | UI, cosmetic, typo, minor issue |
 
+[↑ Back to top](#top)
+
+<a name="11-final-validation"></a>
 ## 11. Final Validation — Pass/Fail Summary
 
 Fill this in at the end of your testing session and include it with your report:
@@ -391,6 +458,8 @@ Performance           PASS / FAIL
 Overall               PASS / FAIL
 ```
 
+[↑ Back to top](#top)
+
 <a name="known-issues"></a>
 ## 12. Known Issues
 
@@ -401,8 +470,11 @@ Overall               PASS / FAIL
 - **Deploy/Rollback** — genuinely unverified territory as of this guide's last update; test it, but treat findings as new information, not a regression.
 - **Grafana/MLflow** are not expected to be running in local mode — no data there is normal, not a bug.
 
+[↑ Back to top](#top)
+
 ---
 
+<a name="13-release-readiness"></a>
 ## 13. Release Readiness — Sign-off
 
 Complete this section only after all checklists above are done.
@@ -424,7 +496,7 @@ Complete this section only after all checklists above are done.
 Tester Name:
 Date:
 Commit Tested:
-Environment:            (Mode A / B / C)
+Environment:            (Mode 1 / 1B / 2 / 3 / 4)
 Total Bugs Found:
   Critical:
   High:
@@ -433,6 +505,8 @@ Total Bugs Found:
 Overall Result:          [ ] PASS   [ ] FAIL
 Signature:
 ```
+
+[↑ Back to top](#top)
 
 ---
 
