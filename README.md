@@ -2,7 +2,7 @@
 
 **Project Leads**: Mahesh Kumar · Bhavesh Patel
 **Guide**: Sudhanshu Kumar, Euron Consulting
-**Version**: v3.1 | **Status**: SOT Aligned | **Last Updated**: 12-Jul-2026 (IST)
+**Version**: v3.1 | **Status**: SOT Aligned | **Last Updated**: 17-Jul-2026 (IST)
 > 📊 **Project status: 107/107 tasks complete (100%)** — see [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md) (HTML tracker is local disk — gitignored)
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
@@ -17,7 +17,7 @@
 
 ## 🚀 How to Launch the Project (Start Here)
 
-> **New developer?** Read this section first. Pick one of the three launch modes below, run the commands, then open the URLs to verify everything is working.
+> **New developer?** Read this section first. Pick one of the four launch modes below, run the commands, then open the URLs to verify everything is working.
 
 ---
 
@@ -81,9 +81,16 @@ docker compose down
 > 💡 **Want a fully offline, disposable local database instead of Supabase Cloud?**
 > Layer the local override: `docker compose -f docker-compose.yml -f docker-compose.local.yml up -d`.
 > This adds a local Postgres container and points the backend at it instead —
-> useful for isolated testing, but your data won't match Supabase Cloud or
-> anyone else's session. Not the default; see `.claude/docs/docker-guide.md`
-> for the full two-mode explanation.
+> your data won't match Supabase Cloud or anyone else's session, so it's not
+> the default for regular feature work. But it's the right call for a
+> specific situation: if you're about to do a debugging session with **many
+> backend restarts** (ingestion, OCR, embeddings, migrations), switch to this
+> mode first — repeated restarts against the shared Cloud database's direct
+> connection can exhaust its connection limit for every developer sharing it,
+> not just you (this happened for real on 17-Jul-2026). See
+> `.claude/docs/docker-guide.md` §2 ("When to Use Each Mode") for the full
+> decision matrix and the `TooManyConnectionsError` entry in §10 for what
+> that failure looks like.
 
 ---
 
@@ -128,6 +135,19 @@ npm run dev --workspace=autorag-client   # Start Next.js dev server
 # → Code changes reload automatically
 ```
 
+> ⚠️ **Debugging with many backend restarts?** Terminal 2's `uv run uvicorn --reload`
+> is native and talks straight to Supabase Cloud (your `.env`'s `DATABASE_URL`)
+> every time it restarts — no Docker layer in between. This is exactly the setup
+> that exhausted the shared dev database's connection limit for the whole team
+> on 17-Jul-2026 during an extended debugging session. If you're about to
+> restart the backend many times (ingestion, OCR, embeddings, migrations),
+> point `DATABASE_URL` at a local Postgres instead — either
+> `docker compose -f docker-compose.yml -f docker-compose.local.yml up -d postgres`,
+> or your own local install — for the duration of that session, then switch
+> back to Supabase Cloud for final verification. See
+> `.claude/docs/docker-guide.md` §2 ("When to Use Each Mode") and the
+> `TooManyConnectionsError` entry in §10.
+
 ---
 
 ### Launch Mode 3 — Backend Only (API Development)
@@ -148,6 +168,10 @@ uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 Test the API at http://localhost:8000/docs (Swagger UI — all 38 endpoints, no frontend needed).
+
+> ⚠️ Same native `uv run uvicorn --reload` setup as Mode 2 — if you're
+> debugging with many backend restarts, switch `DATABASE_URL` to a local
+> Postgres first. See the callout at the end of Mode 2 above.
 
 ---
 
@@ -202,6 +226,7 @@ docker compose exec autorag-server uv run alembic upgrade head
 | Actively developing backend Python code, need fast reload | **Mode 2 — Hybrid** |
 | Only building/testing API endpoints | **Mode 3 — Backend Only** |
 | Only building UI pages and components | **Mode 4 — Frontend Only** |
+| Debugging with many backend restarts (ingestion, OCR, embeddings, migrations) | **Mode 2 or 3, with `DATABASE_URL` switched to local Postgres** — see the callout in each mode above |
 
 > For full details on setup, environment variables, and troubleshooting, see sections 7–10 and 18 below.
 
@@ -212,7 +237,7 @@ docker compose exec autorag-server uv run alembic upgrade head
 ### Understanding the Project
 1. [What Is This Project?](#1-what-is-this-project)
 2. [System Workflow — At a Glance](#2-system-workflow--at-a-glance)
-3. [Team Responsibilities & Phases](#3-team-responsibilities)
+3. [Execution Phases — How the Project Runs](#3b-execution-phases--how-the-project-runs)
 4. [How It Works — The 9-Agent Loop](#4-how-it-works--the-9-agent-loop)
 5. [Technology Stack](#5-technology-stack)
 6. [Folder Structure — Where Everything Lives](#6-folder-structure--where-everything-lives)
@@ -220,7 +245,7 @@ docker compose exec autorag-server uv run alembic upgrade head
 ### ✅ Setup & Run (Detailed Walkthrough)
 7. [Before You Start — What You Need](#7-before-you-start--what-you-need)
 8. [Step-by-Step Setup Guide](#8-step-by-step-setup-guide)
-9. [Start the Project](#9-starting-the-project)
+9. [Starting the Project](#9-starting-the-project)
 10. [Verify Everything Is Working](#10-verify-everything-is-working)
 
 ### 📖 Reference (Read When Needed)
@@ -312,29 +337,6 @@ User uploads documents
 > - 🟡 **Score 0.70–0.84** — Borderline: Mahesh / Bhavesh get a notification (email + WhatsApp) and must approve before deploy
 > - 🟢 **Score ≥ 0.85** — Good enough: Deployer automatically pushes to AWS ECS Fargate using Blue/Green deployment
 > - ⏪ **Auto-Rollback** — After going live, if errors spike > 1%, latency > 3s, or score drops > 0.10 — previous version is instantly restored
-
-[↑ Back to Table of Contents](#-table-of-contents)
-
----
-
-## 3. Team Responsibilities
-
-> 💡 **28 engineers · 10 teams.** Each team owns one slice of the system. Read your row, find your lead, know your job.
-
-### Who Leads What
-
-| Team | Lead(s) | Size | What They Build | Phase D Tasks |
-|------|---------|------|----------------|--------------|
-| 🟣 **Team 10** | Mahesh Kumar, Bhavesh Patel | 2 | Platform governance, deployment gate (score ≥ 0.85), audit log, sprint management | D-1 ✅, D-4 ✅, D-18 ✅, D-19 ✅, D-20 ✅, D-21 ✅, D-22 ✅, D-23 ✅, D-24 ✅, D-25 ✅, D-29 ✅, F-8 ✅ |
-| ⬛ **Team 1** | Ashish Singh | 3 | AWS cloud setup — network, containers, security, Redis queue | D-2 ✅, D-26 ✅, D-27 ✅, D-28 ✅, F-1 ✅, F-2 ✅, F-3 ✅, F-4 ✅, F-6 ✅, F-9 ✅, F-11 ✅, F-13 ✅ |
-| 🔵 **Team 2** | Mrityunjay | 3 | Measures pipeline quality — Unified Score, RAGAS, hallucination tests | D-15 ✅, D-16 ✅, D-17 ✅ |
-| 🔵 **Team 3** | Vansh | 3 | Query Rewriter (clarifies questions) + Improver (finds better settings) + MLflow logging + LLM cost tracking | C-9b ✅, E-3 ✅, E-7 ✅, E-15 ✅, E-16 ✅, E-17 ✅ |
-| 🔵 **Team 4** | Vanishree | 2 | LangGraph flowchart that controls all 9 agents and saves their progress | D-7 ✅, D-8 ✅, D-9 ✅, E-1 ✅, E-2 ✅ |
-| 🔵 **Team 5** | Vishal Prasad | 3 | Document uploader + Builder agent (indexes docs so they can be searched) | D-3 ✅, D-5 ✅, D-12 ✅, D-19 ✅, F-12 ✅ 🚨 (apply migration) |
-| 🔵 **Team 6** | Sohail Sheikh | 3 | Vector search tables + hybrid search pipeline (finds the right document chunks) | D-10 ✅, D-11 ✅ (shared w/ Team 8), D-13 ✅, E-8 ✅ |
-| 🔵 **Team 7** | Santosh Kumar Biswal | 3 | PII detector & masker + document parser (PDF, Word, HTML) | D-5 ✅, D-6 ✅ |
-| 🔵 **Team 8** | Gopinadh Bapatla | 2 | Document splitter + Cohere reranker + Compressor agent | D-11 ✅ (shared w/ Team 6), D-14 ✅ |
-| 🟢 **Team 9** | Saurabh Kumar | 2 | Web dashboard, setup wizard, live agent progress charts, VS Code Extension (Phase F backlog) | E-4 ✅, E-5 ✅, E-6 ✅, E-9 ✅, F-7 ✅, D-21 ✅, D-22 ✅, E-10 ✅, E-11 ✅, E-12 ✅, E-13 ✅, E-14 ✅, F-14 ✅, F-15 ✅, F-16 ✅, F-17 ✅, F-18 ✅, F-19 ✅, F-20 ✅, F-21 ✅, F-10 (backlog) |
 
 [↑ Back to Table of Contents](#-table-of-contents)
 
@@ -1650,7 +1652,7 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 |---------|---------|---------|
 | **New team member setup** | This README's Quick Start section, plus [.claude/README.md](.claude/README.md) | Step-by-step first-day guide, team assignments, learning paths |
 | **Git & GitHub workflow** | `project-guides/Git_Branching_Strategy_and_Team_Workflow_Guide.md` (local disk — gitignored) | Branching strategy, PR process, branch protection rules |
-| **Team & role assignments** | [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md) | All 28 contributors, roles, Sprint 1 kickoff schedule |
+| **Team & role assignments** | [.claude/memory/active_contributors.md](.claude/memory/active_contributors.md) | All 28 contributors and their roles |
 | **AI coding standards** | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Master governance contract, 18 rules, forbidden patterns |
 | **Current roadmap** | [.claude/PLAN.md](.claude/PLAN.md) | 7-phase roadmap, team allocations, current phase status |
 | **Your task details** | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | Find your task ID, acceptance criteria, blockers |
@@ -1668,4 +1670,4 @@ terraform apply -var-file=../environments/dev.tfvars   # Create the resources
 ---
 
 *This README is the first file any new team member reads.*
-*For new joiner setup, start with this README's Quick Start section. For task status see [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md). Last updated: 16-Jul-2026.*
+*For new joiner setup, start with this README's Quick Start section. For task status see [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md). Last updated: 17-Jul-2026.*
