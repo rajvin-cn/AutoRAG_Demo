@@ -806,12 +806,8 @@ Governance, rules, specs, and memory for the entire project.
 |   |-- CHANGELOG.md              <- Session-by-session commit history
 |   |-- DB_SCHEMA.md              <- Database schema [FROZEN CONTRACT]
 |   |-- DEPLOYMENT.md
-|   |-- DOC-TEMPLATES.md
 |   |-- GRAPH_STATE.md            <- GraphState schema + ownership map [FROZEN CONTRACT]
-|   |-- LOADOUT.md
-|   |-- MCP.md
 |   |-- PRD.md
-|   |-- SKILLS.md
 |   |-- docker-guide.md
 |   |-- engineering-workflow.md
 |   |-- frontend_design.md        <- Frontend Design System SOT (Chapters 10-34)
