@@ -103,38 +103,17 @@ This is genuinely your own, isolated environment — nothing you do here affects
 
 ## 3. Launch Modes — Pick One
 
-**Same 5 modes as [README.md](../README.md)'s "Choose Your Development Mode" — same names, same commands, no separate numbering.** For QA testing, use **Mode 2** by default; the others exist for specific situations described below.
+**Same 5 modes as [README.md](../README.md)'s "Choose Your Development Mode," listed here in the same 1 → 4 order — same names, same commands.** For QA testing, use **Mode 2** by default; the others exist for specific situations noted below.
 
-| Mode | What actually runs, and where | When a tester needs it |
-|---|---|---|
-| **Mode 2** | Redis in Docker; backend + frontend run natively on your machine; database is Supabase Cloud | **Default — use this unless the table below says otherwise** |
-| **Mode 1** | Everything in Docker (Redis, backend, frontend, Prometheus, Grafana); database is still Supabase Cloud | You don't have Python/Node installed and just want it running fast |
-| **Mode 1B** | Same as Mode 1, plus a throwaway local Postgres instead of Supabase Cloud | Destructive tests (bulk-delete, drop-table, reset-DB) — never run those against Mode 1/2's shared Cloud database |
-| **Mode 3** | Redis in Docker; backend runs natively; no frontend at all | Testing API endpoints directly via Swagger, without the UI |
-| **Mode 4** | Only the frontend runs natively; needs a backend already running somewhere (yours or a teammate's) | Frontend-only checks (layout, copy, responsiveness) against an already-running backend |
+| Mode | Runs in Docker | Runs natively | Database | Use it when |
+|---|---|---|---|---|
+| 1 | Redis, backend, frontend, Prometheus, Grafana | — | Supabase Cloud | No Python/Node installed; want it running fast |
+| 1B | Same as Mode 1 | — | Local, throwaway Postgres | Any destructive test (bulk-delete, drop-table, reset-DB) |
+| **✅ 2 — RECOMMENDED** | **Redis only** | **Backend + frontend** | **Supabase Cloud** | **Default — use unless a row above/below applies** |
+| 3 | Redis only | Backend | Supabase Cloud | Testing API endpoints via Swagger, no UI |
+| 4 | — | Frontend | *(needs a running backend elsewhere)* | Frontend-only checks against an already-running backend |
 
 ---
-
-### Mode 2 — Hybrid (recommended default for testing)
-
-**What's running:** Redis inside a Docker container (a small local caching/queue helper — not your database). The backend and frontend run natively on your machine for faster reload. Your actual database is **Supabase Cloud**, set via `DATABASE_URL` in your `.env` — nothing database-related runs on your machine.
-
-```bash
-# Terminal 1 — Redis only
-docker compose up -d redis
-# No Docker / Windows without Docker: install Memurai instead (https://www.memurai.com/)
-# — it runs automatically as a background service, no command needed.
-
-# Terminal 2 — Backend
-cd autorag-server && uv run uvicorn app.main:app --reload --port 8000
-# once it says "Application startup complete", verify: curl http://localhost:8000/health
-
-# Terminal 3 — Frontend
-cd autorag-client && npm run dev
-# once ready, open http://localhost:3000 in your browser
-```
-
-> **Why `docker compose up -d redis` and not just `docker compose up -d`?** `docker-compose.yml` defines 6 services total (Redis, Prometheus, Grafana, and a second, containerized copy of the backend/frontend). Leaving off `redis` starts all 6 — including a backend/frontend pair that would collide with the ones you're about to start natively in Terminal 2/3. Always keep `redis` at the end of that command.
 
 ### Mode 1 — Full Docker (zero local setup)
 
@@ -159,6 +138,27 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml up -d redis pos
 ```
 
 **⚠️ Use this — not Mode 1/2 — for any destructive test.** Your `.env` under Mode 1/2 points at a **real, shared Supabase project** used by every other tester. Bulk-delete, drop-table, or "wipe and reset" tests run there could erase someone else's in-progress work. Mode 1B's database is yours alone to break.
+
+### Mode 2 — Hybrid (recommended default for testing)
+
+**What's running:** Redis inside a Docker container (a small local caching/queue helper — not your database). The backend and frontend run natively on your machine for faster reload. Your actual database is **Supabase Cloud**, set via `DATABASE_URL` in your `.env` — nothing database-related runs on your machine.
+
+```bash
+# Terminal 1 — Redis only
+docker compose up -d redis
+# No Docker / Windows without Docker: install Memurai instead (https://www.memurai.com/)
+# — it runs automatically as a background service, no command needed.
+
+# Terminal 2 — Backend
+cd autorag-server && uv run uvicorn app.main:app --reload --port 8000
+# once it says "Application startup complete", verify: curl http://localhost:8000/health
+
+# Terminal 3 — Frontend
+cd autorag-client && npm run dev
+# once ready, open http://localhost:3000 in your browser
+```
+
+> **Why `docker compose up -d redis` and not just `docker compose up -d`?** `docker-compose.yml` defines 6 services total (Redis, Prometheus, Grafana, and a second, containerized copy of the backend/frontend). Leaving off `redis` starts all 6 — including a backend/frontend pair that would collide with the ones you're about to start natively in Terminal 2/3. Always keep `redis` at the end of that command.
 
 ### Mode 3 — Backend Only
 
