@@ -1,6 +1,6 @@
 # AutoRAG Guardrails v4 Roadmap
 
-**Status**: Planned | **V3 Baseline**: 10-Jul-2026 | **Author**: Mahesh Kumar (review sessions)
+**Status**: Planned | **V3 Baseline**: 10-Jul-2026 | **Author**: Project Leads (review sessions)
 **Source**: Guardrail architecture reviews (Session 1 + Session 2) + codebase audit (10-Jul-2026)
 
 > V3 output-layer stubs fixed in commit `e963fd6` (10-Jul-2026).

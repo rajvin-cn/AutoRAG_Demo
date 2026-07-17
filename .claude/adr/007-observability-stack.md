@@ -1,8 +1,8 @@
 # ADR-007: Observability Stack — Tool Selection and Rejections
 
-**Status**: Accepted — Mahesh Kumar, 09-Jul-2026 | **Date**: 09-Jul-2026
-**Proposer**: Mahesh Kumar (Architecture Review Session)
-**Deciders**: Mahesh Kumar, Bhavesh Patel
+**Status**: Accepted — Project Leads, 09-Jul-2026 | **Date**: 09-Jul-2026
+**Proposer**: Project Leads (Architecture Review Session)
+**Deciders**: Project Leads
 **Affects**: Monitoring & Observability layer — `observability/`, `autorag-server/app/metrics.py`, Rule 85, Rule 86
 
 ---

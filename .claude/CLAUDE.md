@@ -1,7 +1,6 @@
 # AutoRAG Architect — Master AI Engineering Operating Contract
 
 **Version**: v3.1 | **Status**: SOT Aligned | **Updated**: 10-Jul-2026 (IST)
-**Project Leads**: Mahesh Kumar, Bhavesh Patel
 
 > This file is the **authoritative governance contract** for AutoRAG Architect.
 > It is read by Claude Code, GitHub Copilot, and all AI coding agents before any implementation.
@@ -288,7 +287,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 ## 5. Quick Start
 
 ```bash
-# 1. Get your real, pre-filled .env file directly from the lead (Mahesh / Bhavesh)
+# 1. Get your real, pre-filled .env file directly from the project leads
 # — do not create your own; no .env.example template exists (removed 16-Jul-2026,
 # see docs/case-study-large-document-ingestion-16jul2026.md). Place it at repo
 # root as .env, and copy the same file into autorag-server/ and autorag-client/.
@@ -461,7 +460,7 @@ Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
 | Score       | Status          | Action                                                      |
 | ----------- | --------------- | ----------------------------------------------------------- |
 | >= 0.85     | Deploy Eligible | Automatic ECS promotion                                     |
-| 0.70 – 0.84 | HITL Required   | Manual approval from Mahesh / Bhavesh via SendGrid + Twilio |
+| 0.70 – 0.84 | HITL Required   | Manual approval from the project leads via SendGrid + Twilio |
 | < 0.70      | Hard Block      | Deployment blocked; Diagnoser + Improver loop triggered     |
 
 **Faithfulness < 0.5 = hard block regardless of total score. Non-bypassable.**

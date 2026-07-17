@@ -58,7 +58,7 @@ End-to-end 9-agent mock run (local environment, no real LLM calls, seed=42) on V
 | Gate result | **HITL REQUIRED** (0.70-0.84 band) |
 | Diagnoser | F-01 retrieval (borderline recall) |
 | Improver | `{chunk_strategy: hierarchical, chunk_size: 512}` queued for retry |
-| Deployer | BLOCKED — awaiting HITL approval from Mahesh/Bhavesh |
+| Deployer | BLOCKED — awaiting HITL approval from Project Leads |
 | Total pipeline latency | 2,730ms |
 
 Results saved to `testing/results/SESSION_HISTORY.md`'s 10-Jul-2026 entry and `testing/results/pipeline-report.html` + `pipeline-report.pdf`.  
@@ -70,12 +70,12 @@ Results saved to `testing/results/SESSION_HISTORY.md`'s 10-Jul-2026 entry and `t
 
 **92/92 tasks DONE. All phases A–F complete.**
 
-2 threads: (1) F-16 Experiments UI built by Claude Code (commit `814fd03`), (2) F-17 Documents Management PR #48 merged by Mrityunjay (Team 2, commit `e619451`); then final stale-ref audit across 135 files.
+2 threads: (1) F-16 Experiments UI built by Claude Code (commit `814fd03`), (2) F-17 Documents Management PR #48 merged (Team 2, commit `e619451`); then final stale-ref audit across 135 files.
 
 | Commit | Summary |
 |--------|---------|
 | `814fd03` | feat(experiments): F-16 ✅ Experiments page — `ExperimentsPageClient` + 5 sub-components (`ExperimentsHeader`, `ExperimentsFilters`, `ExperimentsTable`, `ExperimentsChart`, `ExperimentDetailPanel`) + `lib/experiments.ts` data layer + 10 Vitest tests (`experiments.test.ts`); wired into nav (`/experiments`); ESLint + tsc clean |
-| `e619451` | Merge PR #48 — feature/F-17-documents-management (Mrityunjay / Team 2); 20-file merge conflict resolution: nav.ts + api-client.ts + types/index.ts preserved both E-14 ✅ and F-17 ✅ additions; all feature branches deleted post-merge |
+| `e619451` | Merge PR #48 — feature/F-17-documents-management (Team 2); 20-file merge conflict resolution: nav.ts + api-client.ts + types/index.ts preserved both E-14 ✅ and F-17 ✅ additions; all feature branches deleted post-merge |
 | `d12e1e8` | chore(sync): stale-ref pass across 135 files — v3.0 SOT alignment (Phase F, LLM names, task IDs, broken markdown links) |
 | `ffe862b` | chore(gitignore): untrack personal scripts + generated reports from remote (`scripts/post_pr_update.py`, `scripts/LINK_REPORT.txt`) |
 | `5efaead` | fix(tracker): repair double-percentage corruption in HTML risk panel (Pass 5 overall% regex fix) |
@@ -90,19 +90,19 @@ Results saved to `testing/results/SESSION_HISTORY.md`'s 10-Jul-2026 entry and `t
 
 | PR | Task | Team | Lead | What it delivers | Merge commit |
 |----|------|------|------|-----------------|--------------|
-| #42 | F-15 ✅ | Team 9 | Saurabh Kumar | Improver Workspace `/improve` — Chapter 29 spec; variant config panel, score comparison, MLflow experiment links | `pr42` |
-| #43 | F-18 ✅ | Team 9 | Saurabh Kumar | Knowledge Base `/knowledge` — Chapter 32 spec; document graph, query interface, chunk browser | `pr43` |
-| #44 | F-19 ✅ | Team 9 | Saurabh Kumar | System Health Dashboard `/health` — Chapter 33 spec; 7-panel health grid, auto-refresh every 30s | `pr44` |
-| #45 | F-20 ✅ | Team 9 | Saurabh Kumar | Pipeline Version History `/pipelines/[id]/history` — Chapter 34 spec; version timeline, diff viewer, rollback trigger | `pr45` |
-| #46 | F-21 ✅ | Team 9 | Saurabh Kumar | Observer Dashboard `/observe` — Chapter 27 spec; real-time metrics, alert panel, LangGraph node heatmap | `pr46` |
+| #42 | F-15 ✅ | Team 9 | — | Improver Workspace `/improve` — Chapter 29 spec; variant config panel, score comparison, MLflow experiment links | `pr42` |
+| #43 | F-18 ✅ | Team 9 | — | Knowledge Base `/knowledge` — Chapter 32 spec; document graph, query interface, chunk browser | `pr43` |
+| #44 | F-19 ✅ | Team 9 | — | System Health Dashboard `/health` — Chapter 33 spec; 7-panel health grid, auto-refresh every 30s | `pr44` |
+| #45 | F-20 ✅ | Team 9 | — | Pipeline Version History `/pipelines/[id]/history` — Chapter 34 spec; version timeline, diff viewer, rollback trigger | `pr45` |
+| #46 | F-21 ✅ | Team 9 | — | Observer Dashboard `/observe` — Chapter 27 spec; real-time metrics, alert panel, LangGraph node heatmap | `pr46` |
 
 All remote feature branches deleted after merge. **Phase F: 15/21 → 20/21 (71% → 95%). Overall: 82/92 → 91/92 (89% → 99%).**
 
 ---
 
-## [04-Jul-2026] -- E-14 ✅ Settings & Administration Center merged (Saurabh Kumar)
+## [04-Jul-2026] -- E-14 ✅ Settings & Administration Center merged (Team 9)
 
-PR merged to `development` by Mahesheuron. Full `/settings/*` implementation — Chapter 26 of Frontend Engineering Handbook. **Phase E 17/17 COMPLETE.**
+PR merged to `development`. Full `/settings/*` implementation — Chapter 26 of Frontend Engineering Handbook. **Phase E 17/17 COMPLETE.**
 
 | Area | Changes |
 |---|---|
@@ -114,9 +114,9 @@ PR merged to `development` by Mahesheuron. Full `/settings/*` implementation —
 
 ---
 
-## [04-Jul-2026] -- F-17 ✅ Documents Management UI merged (PR #38, Mrityunjay)
+## [04-Jul-2026] -- F-17 ✅ Documents Management UI merged (PR #38)
 
-PR #38 merged to `development` by Mahesheuron. Full `/documents` page: Phase 1 of Chapter 31 specification. Merge conflicts with E-13 ✅ resolved during rebase.
+PR #38 merged to `development`. Full `/documents` page: Phase 1 of Chapter 31 specification. Merge conflicts with E-13 ✅ resolved during rebase.
 
 | Area | Changes |
 |---|---|
@@ -127,9 +127,9 @@ PR #38 merged to `development` by Mahesheuron. Full `/documents` page: Phase 1 o
 
 ---
 
-## [04-Jul-2026] -- E-13 ✅ Audit Logs UI merged (PR #39, Saurabh Kumar)
+## [04-Jul-2026] -- E-13 ✅ Audit Logs UI merged (PR #39)
 
-PR #39 merged to `development` by Mahesheuron. Full `/audit` page: correct route replaces deleted 14-line stub at `/audit-log`.
+PR #39 merged to `development`. Full `/audit` page: correct route replaces deleted 14-line stub at `/audit-log`.
 
 | Area | Changes |
 |---|---|
@@ -140,9 +140,9 @@ PR #39 merged to `development` by Mahesheuron. Full `/audit` page: correct route
 
 ---
 
-## [04-Jul-2026] -- E-12 ✅ Deployment Center UI merged (PR #37, Saurabh Kumar)
+## [04-Jul-2026] -- E-12 ✅ Deployment Center UI merged (PR #37)
 
-1 commit, `79b33ec`, PR #37 merged to `development` by Mahesheuron. Full vertical slice: frontend Deployment Center page + backend deploy/rollback consolidation.
+1 commit, `79b33ec`, PR #37 merged to `development`. Full vertical slice: frontend Deployment Center page + backend deploy/rollback consolidation.
 
 | Area | Changes |
 |---|---|
@@ -234,7 +234,7 @@ Full session backfill (18 commits, `30cbcb3`..`69f2a9d`). Three threads of work:
 | `d5c20dc` | **fix(tracker): revert 7 false-DONE tasks to INCOMPLETE after codebase verification** — D-14, E-10 ✅, E-11 ✅, E-12 ✅, E-13 ✅, E-14 ✅, F-9 were marked DONE but are stubs (`raise NotImplementedError`) or missing page files. Root cause: `30cbcb3` bulk-marked Phase D/E DONE without verifying individual task code |
 | `b313a75` | fix(starter-kits): resolve D-14 cross-refs + E-10..E-14 ID collisions (team-2/4/5 had reused canonical Team 9 IDs for unrelated internal work) |
 | `b5a1551` | fix(html): dependency-flow boxes + risk panel were still showing the 7 false-DONE tasks as DONE |
-| `0a3433e` | docs(html): reflect temporary task-force assignment for E-10..E-14 (Mrityunjay, Manju Yadav, Saurabh Kumar, Vishal Prasad) |
+| `0a3433e` | docs(html): reflect temporary task-force assignment for E-10..E-14 (temporary task-force assignment) |
 | `b32d4a3` | docs: standardize status label to PENDING (removed the separate INCOMPLETE label) |
 | `bfaa467` | refactor(rules): Rule 25 now points to Handbook Ch 10-14 instead of duplicating (and conflicting with) design values |
 | `69f2a9d` | docs(readme): sync phase/task stats with verification audit — README still showed pre-audit numbers (84 tasks, Phase D/E "100% DONE") |
@@ -323,7 +323,7 @@ Full session backfill (45 commits). Major threads: PR #29 (D-5/D-6 ingestion + P
 | File | Fix |
 |------|-----|
 | `README.md` | Updated date stamp 26-Jun -> 29-Jun-2026 |
-| `README.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree only |
+| `README.md` | Team 4 lead corrected to a single name (see TASK_TRACKER.md) |
 | `.claude/PLAN.md` | Phase E: 6/17 35% -> 7/17 41% (E-8 merged 26-Jun); contributor count 24->28; changelog entry added |
 | `.claude/CLAUDE.md` | 24-engineer -> 28-engineer in PLAN.md description (x2) |
 | `.claude/README.md` | 24 contributors -> 28 contributors |
@@ -334,7 +334,7 @@ Full session backfill (45 commits). Major threads: PR #29 (D-5/D-6 ingestion + P
 | `project-guides/ONBOARDING.md` | 24 engineers -> 28 engineers |
 | `project-guides/PROJECT_TREE.md` | 24 contributors -> 28 contributors |
 | `project-guides/README.md` | 24-engineer -> 28-engineer |
-| `project_docs/ROLLBACK_STRATEGY.md` | Team 4 lead: Vanishree / Rajnish Maurya -> Vanishree |
+| `project_docs/ROLLBACK_STRATEGY.md` | Team 4 lead corrected to a single name (see TASK_TRACKER.md) |
 
 ---
 
@@ -506,17 +506,17 @@ Three parallel agents read 281 files across all project directories: `autorag-se
 
 | PR | Task | Team | Lead | What it delivers | Merge commit |
 |----|------|------|------|-----------------|--------------|
-| #22 | D-12 ✅ | Team 5 | Vishal Prasad | Gemini Embedding 2 batch service (`embedding_service.py`) — 768-dim, batch up to 100 chunks | `58dfdc0` |
-| #21→cherry | D-16 | Team 2 | Mrityunjay | RAGAS metrics engine: `ragas_service.py` + `adversarial_service.py` + evaluator node (430 lines, full 3-layer eval) + MLflow Rule 86 telemetry | `d615113` |
-| #19→closed | D-15 | Team 2 | Mrityunjay | Unified Score formula — superseded by D-16 (already included). PR closed without merge | N/A |
-| #18 | D-13 ✅ | Team 6 | Sohail Sheikh | Hybrid Search: `search_service.py` — dense+BM25+RRF (k=60), top_k=10, 21 unit tests | `68ad367` |
+| #22 | D-12 ✅ | Team 5 | — | Gemini Embedding 2 batch service (`embedding_service.py`) — 768-dim, batch up to 100 chunks | `58dfdc0` |
+| #21→cherry | D-16 | Team 2 | — | RAGAS metrics engine: `ragas_service.py` + `adversarial_service.py` + evaluator node (430 lines, full 3-layer eval) + MLflow Rule 86 telemetry | `d615113` |
+| #19→closed | D-15 | Team 2 | — | Unified Score formula — superseded by D-16 (already included). PR closed without merge | N/A |
+| #18 | D-13 ✅ | Team 6 | — | Hybrid Search: `search_service.py` — dense+BM25+RRF (k=60), top_k=10, 21 unit tests | `68ad367` |
 | #17 | D-10 ✅ | Team 6 | Raj K | VectorService pgvector: `vector_service.py` — HNSW m=16, per-pipeline table, 768-dim, org-scoped | `55a9adc` |
 | #16 | D-11 | Team 6 | Raj K | Chunking adapters: `app/rag/chunking/` — SemanticChunker (512t), HierarchicalChunker (512t parent/128t child), EmbeddedChunk schema | `b5a3dc1` |
-| #15 | E-6 ✅ | Team 9 | Saurabh Kumar | Realtime Charts: `RealtimeCharts.tsx`, `DashboardView.tsx`, `Card.tsx`, `lib/charts.ts` — Recharts | `013f5df` |
-| #13 | D-24 | Team 10 | Mahesh Kumar | ECS Fargate task definitions + Blue/Green CodeDeploy + CloudWatch rollback alarms | `71d7ee8` |
-| #13 | D-26 | Team 1 | Ashish Singh | IAM policies: ECR pull + Secrets Manager + CloudWatch Logs attached to ECS task execution role | `71d7ee8` |
-| #13 | D-27 | Team 1 | Ashish Singh | ALB security group with explicit ingress ports 80/443 | `71d7ee8` |
-| #13 | D-28 | Team 1 | Ashish Singh | VPC default AZ corrected from us-east-1 to ap-south-1 | `71d7ee8` |
+| #15 | E-6 ✅ | Team 9 | — | Realtime Charts: `RealtimeCharts.tsx`, `DashboardView.tsx`, `Card.tsx`, `lib/charts.ts` — Recharts | `013f5df` |
+| #13 | D-24 | Team 10 | — | ECS Fargate task definitions + Blue/Green CodeDeploy + CloudWatch rollback alarms | `71d7ee8` |
+| #13 | D-26 | Team 1 | — | IAM policies: ECR pull + Secrets Manager + CloudWatch Logs attached to ECS task execution role | `71d7ee8` |
+| #13 | D-27 | Team 1 | — | ALB security group with explicit ingress ports 80/443 | `71d7ee8` |
+| #13 | D-28 | Team 1 | — | VPC default AZ corrected from us-east-1 to ap-south-1 | `71d7ee8` |
 
 ### Special Resolutions
 
@@ -532,12 +532,12 @@ Three parallel agents read 281 files across all project directories: `autorag-se
 
 | PR | Task | Team | Lead | What it delivers | Merge commit |
 |----|------|------|------|-----------------|--------------|
-| #8 | D-7 | Team 4 | Vanishree | LangGraph workflow graph `build_autorag_graph()` — 9 nodes, conditional edges | `d7xxxxx` |
-| #9 | D-8 ✅ | Team 4 | Vanishree | PostgresSaver checkpointing wired into workflow | `d8xxxxx` |
-| #11 | E-1 ✅ | Team 4 | Rajnish Maurya | Diagnoser Agent — 5 failure types (F-01 to F-05), root cause classification | PR #11 |
-| #12 | E-2 ✅ | Team 4 | Rajnish Maurya | Improver Agent — variant_config generation, CostGuardrail + TokenGuardrail | PR #12 |
-| — | D-9 ✅ | Team 4 | Vanishree | Retry routing (`_route_after_observer`, max 3 retries → END) | bundled |
-| — | E-5 ✅ | Team 9 | Saurabh Kumar | Configurator Wizard (6-step UI) | PR #8 |
+| #8 | D-7 | Team 4 | — | LangGraph workflow graph `build_autorag_graph()` — 9 nodes, conditional edges | `d7xxxxx` |
+| #9 | D-8 ✅ | Team 4 | — | PostgresSaver checkpointing wired into workflow | `d8xxxxx` |
+| #11 | E-1 ✅ | Team 4 | — | Diagnoser Agent — 5 failure types (F-01 to F-05), root cause classification | PR #11 |
+| #12 | E-2 ✅ | Team 4 | — | Improver Agent — variant_config generation, CostGuardrail + TokenGuardrail | PR #12 |
+| — | D-9 ✅ | Team 4 | — | Retry routing (`_route_after_observer`, max 3 retries → END) | bundled |
+| — | E-5 ✅ | Team 9 | — | Configurator Wizard (6-step UI) | PR #8 |
 
 ---
 

@@ -1,7 +1,6 @@
 # Engineering Workflow — AutoRAG Architect
 
 **Version**: v3.0 | **Updated**: 10-Jul-2026 (IST)
-**Project Leads**: Mahesh Kumar, Bhavesh Patel
 
 > Day-to-day development workflow for all 28 engineers.
 > Governance rules → [CLAUDE.md](../CLAUDE.md) | Phase execution → [PLAN.md](../PLAN.md)
@@ -27,7 +26,7 @@ feature/team-N-description   ← your working branch (always branch from develop
 1. Never push directly to `development`, `staging`, or `main`
 2. Always branch from `development` — never from `main` or `staging`
 3. Every PR must target `development` as the base branch
-4. Only Mahesh Kumar / Bhavesh Patel merge `staging` → `main`
+4. Only the Project Leads merge `staging` → `main`
 
 ### Branch Naming Convention
 

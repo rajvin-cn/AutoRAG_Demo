@@ -47,11 +47,11 @@ This information is required for:
 
 | Team | Responsibility |
 |------|----------------|
-| Team 2 (Mrityunjay) | Evaluator Agent + Unified Score cost integration |
-| Team 3 (Vansh) | LLM Service wrapper + MLflow telemetry (Task E-3) |
-| Team 1 (Ashish Singh) | Observer Agent + Prometheus instrumentation + Grafana dashboards |
-| Team 6 (Sohail Sheikh) | Vector Retrieval latency metrics (Builder/Retriever nodes) |
-| Team 10 (Mahesh/Bhavesh) | Deployment cost dashboards + ECS rollback triggers |
+| Team 2 | Evaluator Agent + Unified Score cost integration |
+| Team 3 | LLM Service wrapper + MLflow telemetry (Task E-3) |
+| Team 1 | Observer Agent + Prometheus instrumentation + Grafana dashboards |
+| Team 6 | Vector Retrieval latency metrics (Builder/Retriever nodes) |
+| Team 10 | Deployment cost dashboards + ECS rollback triggers |
 
 > **Note:** "Observability" in this document refers to the monitoring stack owned by Team 1 (Observer Agent, Prometheus, Grafana). Team 6 owns vector retrieval — not the observability platform.
 

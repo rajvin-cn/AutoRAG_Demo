@@ -1059,6 +1059,6 @@ Score 0.83
 
 ---
 
-*Last updated: 12-Jul-2026 | Maintained by: Mahesh Kumar (lead) + AI Engineering OS*
+*Last updated: 12-Jul-2026 | Maintained by: Project Leads + AI Engineering OS*
 *v2.0: flipped to light-first per ADR-008; removed stale Frontend Engineering Handbook references;
 Appendix A added — verbatim reference wireframes from the 12-Jul-2026 design brief.*

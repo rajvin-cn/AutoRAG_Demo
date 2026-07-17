@@ -1,8 +1,8 @@
 # ADR-008: Frontend Theme — Light-First (Flip from Dark-First)
 
-**Status**: Accepted — Mahesh Kumar, 12-Jul-2026 | **Date**: 12-Jul-2026
-**Proposer**: Mahesh Kumar
-**Deciders**: Mahesh Kumar
+**Status**: Accepted — Project Leads, 12-Jul-2026 | **Date**: 12-Jul-2026
+**Proposer**: Project Leads
+**Deciders**: Project Leads
 **Affects**: Frontend design system — `.claude/docs/frontend_design.md`, `.claude/rules/25-frontend-ui-design.md`, `autorag-client/tailwind.config.ts`, all `autorag-client/` components
 
 ---

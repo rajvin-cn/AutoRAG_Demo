@@ -1,8 +1,8 @@
 # ADR-005: Supabase as Unified Data Platform
 
 **Status**: Accepted | **Date**: 29-May-2026
-**Proposer**: Mahesh Kumar
-**Deciders**: Mahesh Kumar, Bhavesh Patel
+**Proposer**: Project Leads
+**Deciders**: Project Leads
 **Supersedes**: v2.4 Qdrant vector database decision (archived); implicit AWS RDS + S3 decisions. In v3.0, ADR-002 is re-assigned to the Gemini LLM decision.
 
 ---
@@ -84,7 +84,7 @@ Redis is **not replaced** by Supabase. Redis remains as the async task queue for
 
 | Date        | Status   | Note                                           |
 | ----------- | -------- | ---------------------------------------------- |
-| 29-May-2026 | Accepted | Approved by Mahesh Kumar, Bhavesh Patel — v3.0 |
+| 29-May-2026 | Accepted | Approved by Project Leads — v3.0 |
 
 ---
 

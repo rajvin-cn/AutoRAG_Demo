@@ -1,8 +1,8 @@
 ﻿# ADR-001: LangGraph for Agent Orchestration
 
 **Status**: Accepted | **Date**: 05-Jul-2026
-**Proposer**: Mahesh Kumar
-**Deciders**: Mahesh Kumar, Bhavesh Patel
+**Proposer**: Project Leads
+**Deciders**: Project Leads
 
 ## Decision
 

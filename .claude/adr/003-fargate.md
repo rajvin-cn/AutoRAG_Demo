@@ -1,7 +1,7 @@
 ﻿# ADR-003: AWS ECS Fargate over Kubernetes (Phase 1)
 
 **Status**: Accepted | **Date**: 05-Jul-2026
-**Deciders**: Mahesh Kumar, Bhavesh Patel
+**Deciders**: Project Leads
 
 ## Decision
 

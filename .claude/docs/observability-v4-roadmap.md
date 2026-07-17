@@ -1,7 +1,7 @@
 # AutoRAG Observability v4 Roadmap
 
 **Status**: Planned | **Rated**: 9.5/10 current state | **Date**: 09-Jul-2026
-**Authored by**: Mahesh Kumar (review session)
+**Authored by**: Project Leads (review session)
 
 > Current stack (v3.0) covers metrics, structured logs, X-Trace-ID tracing, MLflow, alerting, SLOs, and Grafana dashboards.
 > v4 targets the remaining gaps to reach best-in-class AI observability.

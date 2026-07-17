@@ -252,7 +252,7 @@ CLAUDE.md  →  adr/  →  rules/  →  specs/  →  docs/  →  PRD documents
 | Real-time Agent Progress | `/dashboard/[id]` | E-6 ✅ |
 | Retrieval Explorer | `/retrieve` | E-10 ✅ (PR #32, 02-Jul-2026) |
 | Evaluation Dashboard | `/evaluation` | E-11 ✅ (PR #34, 02-Jul-2026) |
-| Deployment Control (Blue/Green) | `/deploy` | E-12 ✅ (PR #37, Saurabh Kumar) |
+| Deployment Control (Blue/Green) | `/deploy` | E-12 ✅ (PR #37) |
 | Audit Logs | `/audit` | E-13 ✅ |
 | Settings | `/settings/*` | E-14 ✅ |
 

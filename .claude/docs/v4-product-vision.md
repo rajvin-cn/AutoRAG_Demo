@@ -119,7 +119,7 @@ it added workspace/build wiring with zero real functionality, and wasn't
 needed to hold the idea. This section is now the durable record of the plan;
 recreate the folder from scratch when F-10 is actually picked up.
 
-**Task**: F-10 in `.claude/TASK_TRACKER.md` — Owner: Team 9 (Saurabh Kumar),
+**Task**: F-10 in `.claude/TASK_TRACKER.md` — Owner: Team 9,
 status `BACKLOG` ("after platform stable").
 
 ### What it would do
