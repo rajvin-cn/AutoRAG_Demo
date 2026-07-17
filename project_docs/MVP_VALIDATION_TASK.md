@@ -10,8 +10,39 @@
 
 ---
 
+<a name="quick-reference"></a>
+## Quick Reference — Read This First
+
+**Estimated time**: Setup ~15–20 min *(one time only, skip if already done)* · Golden Path ~10 min · Functional Checklist ~20 min · Security ~10 min · Regression ~15 min · **Full pass ≈ 60–70 min**.
+
+**Quick Testing Flow** — the whole guide in 8 steps:
+
+1. Pull latest `development` ([Section 1](#1-pre-test-checklist))
+2. Complete Setup once ([Section 2](#2-setup)) — skip entirely if your environment already works
+3. Start the project, Mode 2 ([Section 3](#3-launch-modes))
+4. Provider Validation ([Section 4](#4-provider-validation))
+5. Golden Path ([Section 5](#golden-path))
+6. Functional Checklist ([Section 5](#functional-checklist))
+7. Regression Checklist ([Section 9](#9-regression-checklist))
+8. Fill in the Pass/Fail summary ([Section 11](#11-final-validation)) and submit your report ([Section 10](#10-reporting-a-bug))
+
+**Short on time? Priority order:**
+
+| Priority | Sections |
+|---|---|
+| **P0 — Mandatory** | Setup, Golden Path, Evaluation step, Regression Checklist |
+| **P1** | Security Checklist, Browser Compatibility, Performance Checklist |
+| **P2** | Deeper Coverage (everything past the Golden Path in Section 5) |
+
+**⛔ Stop testing immediately and report if**: the backend won't start, login is impossible, upload never completes, or the database is unreachable. Don't work around a blocker like this — report it right away as high priority instead of continuing.
+
+**Status legend** — use all four, not just Pass/Fail: ✅ **PASS** · ❌ **FAIL** · 🚧 **BLOCKED** (couldn't test — external/environment issue, not the app's fault) · ⬜ **NOT TESTED** (skipped or ran out of time)
+
+---
+
 ## Table of Contents
 
+- [Quick Reference — Read This First](#quick-reference)
 - [Before You Start](#before-you-start)
 - [Testing Rules](#testing-rules)
 - [1. Pre-Test Checklist](#1-pre-test-checklist)
@@ -33,7 +64,7 @@
 - [10. Reporting a Bug](#10-reporting-a-bug)
   - [Evidence Required](#evidence-required)
   - [Bug Severity Guide](#bug-severity-guide)
-- [11. Final Validation — Pass/Fail Summary](#11-final-validation)
+- [11. Final Validation — Summary](#11-final-validation)
 - [12. Known Issues](#known-issues)
 - [13. Release Readiness — Sign-off](#13-release-readiness)
 - [Results To Date](#results-to-date-17-jul-2026-session)
@@ -283,19 +314,23 @@ If all 8 steps matched their expected result, the core system is working — eve
 <a name="functional-checklist"></a>
 ### Functional Checklist
 
-- [ ] Login
-- [ ] Logout
-- [ ] Session persistence (refresh the page, stay logged in)
-- [ ] Pipeline creation
-- [ ] Pipeline editing
-- [ ] Pipeline deletion
-- [ ] Document upload
-- [ ] Retrieval
-- [ ] Generation
-- [ ] Evaluation
-- [ ] Dashboard metrics
-- [ ] Audit logs
-- [ ] Settings page
+Use the [status legend](#quick-reference) (✅ ❌ 🚧 ⬜) for each item, not just pass/fail.
+
+| Item | Expected result |
+|---|---|
+| Login | Redirects to dashboard; no console error |
+| Logout | Returns to login screen; session actually cleared (refresh doesn't restore it) |
+| Session persistence | Refresh the page while logged in — stays logged in, no forced re-login |
+| Pipeline creation | Pipeline saved; status = Draft/Created; visible on Dashboard; no console error |
+| Pipeline editing | Change persists after refresh; reflected immediately in the UI |
+| Pipeline deletion | Pipeline disappears from Dashboard; its resources are cleaned up, not orphaned |
+| Document upload | Status progresses uploaded → processing → indexed; chunk_count populates |
+| Retrieval | Returns real chunks with page numbers and scores; `Recall@5` displayed |
+| Generation | Answer cites real pages; never fabricates when context is empty |
+| Evaluation | Real `unified_score`/`faithfulness` values; completes without hanging |
+| Dashboard metrics | Numbers match what you just did (not stale/zero when data exists) |
+| Audit logs | An entry appears for each action you just took |
+| Settings page | Loads without error; changes save and persist after refresh |
 
 <a name="data-integrity-checklist"></a>
 ### Data Integrity Checklist
@@ -410,6 +445,44 @@ Confirm these previously-fixed issues (17-Jul-2026 session — see [Results To D
 <a name="10-reporting-a-bug"></a>
 ## 10. Reporting a Bug
 
+### Before You Report — Decision Tree
+
+Avoids duplicate reports of already-known issues:
+
+```
+Found something that looks wrong
+        │
+        ▼
+Is it already listed in Known Issues (Section 12)?
+        │
+   ┌────┴────┐
+  YES         NO
+   │           │
+   ▼           ▼
+Don't      Can you reproduce it?
+report        │
+          ┌───┴───┐
+         NO        YES
+          │          │
+          ▼          ▼
+   Mention as    Collect evidence
+   an observation   (see below)
+   in your report      │
+                        ▼
+                 File a full bug report
+```
+
+### Report Naming Convention
+
+Keep reports and their supporting files organized and easy to find later:
+
+```
+QA_Report_<YourName>_<YYYY-MM-DD>.pdf   e.g. QA_Report_Priya_2026-07-17.pdf
+testing/results/screenshots/            (gitignored — safe for scratch work)
+testing/results/logs/
+testing/results/videos/                 (optional, for hard-to-describe bugs)
+```
+
 <a name="evidence-required"></a>
 ### Evidence Required
 
@@ -440,22 +513,22 @@ Send to **Mahesh**. Rough notes/screenshots can also go in `testing/results/` (g
 [↑ Back to top](#top)
 
 <a name="11-final-validation"></a>
-## 11. Final Validation — Pass/Fail Summary
+## 11. Final Validation — Summary
 
-Fill this in at the end of your testing session and include it with your report:
+Fill this in at the end of your testing session and include it with your report. Use the [status legend](#quick-reference): ✅ PASS · ❌ FAIL · 🚧 BLOCKED · ⬜ NOT TESTED.
 
 ```
-Environment          PASS / FAIL
-UI                    PASS / FAIL
-Backend               PASS / FAIL
-Database              PASS / FAIL
-Pipeline              PASS / FAIL
-Retrieval             PASS / FAIL
-Generation            PASS / FAIL
-Evaluation            PASS / FAIL
-Security              PASS / FAIL
-Performance           PASS / FAIL
-Overall               PASS / FAIL
+Environment           ✅ / ❌ / 🚧 / ⬜
+UI                    ✅ / ❌ / 🚧 / ⬜
+Backend               ✅ / ❌ / 🚧 / ⬜
+Database              ✅ / ❌ / 🚧 / ⬜
+Pipeline               ✅ / ❌ / 🚧 / ⬜
+Retrieval              ✅ / ❌ / 🚧 / ⬜
+Generation             ✅ / ❌ / 🚧 / ⬜
+Evaluation             ✅ / ❌ / 🚧 / ⬜
+Security               ✅ / ❌ / 🚧 / ⬜
+Performance            ✅ / ❌ / 🚧 / ⬜
+Overall                ✅ / ❌ / 🚧 / ⬜
 ```
 
 [↑ Back to top](#top)
