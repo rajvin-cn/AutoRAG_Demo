@@ -22,14 +22,18 @@ import asyncio
 import json
 import logging
 import time
+import uuid
 from datetime import UTC, datetime
 from typing import Any, Literal
 
+from sqlalchemy import select
 from supabase import Client, create_client
 
 from app.core.config import settings
 from app.core.database import AsyncSessionLocal
 from app.core.state import GraphState
+from app.models.document import Document
+from app.repositories.document_repository import DocumentRepository
 from app.schemas.document import ChunkResult, EmbeddedChunk
 from app.services.embedding_service import EmbeddingService
 from app.services.rerank_service import RerankService
@@ -128,6 +132,49 @@ async def builder_node(state: GraphState) -> GraphState:
         "builder_chunks_upserted",
         extra={"x_trace_id": x_trace_id, "upserted_count": len(upsert_records)},
     )
+
+    # 17-Jul-2026 fix: Builder embeds+upserts chunks into pgvector but never
+    # updated the owning Document row's own status/chunk_count/embedding_status
+    # -- the Documents Management UI (F-17) and Knowledge Base page read those
+    # columns, not the vector table directly, so a fully-successful ingestion
+    # still showed "uploaded" / 0 chunks forever (live-confirmed: 11 real rows
+    # in the vector table, documents.chunk_count stuck at 0). Group by
+    # source_uri (== documents.storage_path, the same correlation
+    # ingestion.py's update_ingestion_evidence already uses) since one
+    # pipeline's vector table holds chunks from every document uploaded to it,
+    # not just one. Best-effort: an unmatched source_uri (orphaned upload)
+    # must not fail the whole builder run.
+    if pipeline_id and organization_id:
+        chunks_by_source: dict[str, int] = {}
+        for c in chunks:
+            chunks_by_source[c.source_uri] = chunks_by_source.get(c.source_uri, 0) + 1
+        try:
+            async with AsyncSessionLocal() as doc_db:
+                doc_repo = DocumentRepository(doc_db)
+                for source_uri, count in chunks_by_source.items():
+                    doc_stmt = select(Document.id).where(
+                        Document.pipeline_id == uuid.UUID(pipeline_id),
+                        Document.organization_id == uuid.UUID(organization_id),
+                        Document.storage_path == source_uri,
+                        Document.deleted_at.is_(None),
+                    )
+                    doc_row = (await doc_db.execute(doc_stmt)).first()
+                    if doc_row is not None:
+                        await doc_repo.update_status(
+                            document_id=doc_row.id,
+                            organization_id=uuid.UUID(organization_id),
+                            status="indexed",
+                            embedding_status="complete",
+                            chunk_count=count,
+                            indexed_chunks=count,
+                            failed_chunks=0,
+                        )
+                await doc_db.commit()
+        except Exception as doc_exc:
+            logger.warning(
+                "builder_document_status_update_failed",
+                extra={"error": str(doc_exc), "x_trace_id": x_trace_id},
+            )
 
     # 17-Jul-2026 fix: document uploads dispatch Builder directly with no real
     # query (ingest.py's _run_ingestion_workflow always sets raw_query=""),
