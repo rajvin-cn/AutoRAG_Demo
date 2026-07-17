@@ -12,3 +12,8 @@ cost_per_token_usd:
   # not pulled from a live rate card -- verify against Groq's real pricing
   # page before trusting cost totals for budget/guardrail decisions.
   "groq:llama-3.3-70b-versatile": 0.000000068
+  # gemini-flash-latest returns substantial hidden reasoning tokens
+  # (thought_signature) even for trivial prompts -- live-confirmed 17-Jul-2026,
+  # 61 of 62 total tokens on a 1-word reply -- blended estimate, not a live
+  # rate card entry; verify before trusting cost totals for budget decisions.
+  "gemini:gemini-flash-latest": 0.000000075

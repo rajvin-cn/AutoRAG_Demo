@@ -176,8 +176,13 @@ class EmbeddingService:
                 break
             except httpx.HTTPStatusError as exc:
                 last_exc = exc
-                # 4xx = bad request/auth/payload -- retrying won't help, fail fast.
-                if exc.response.status_code < 500:
+                # 429 (rate limit) is transient and must back off + retry -- live-confirmed
+                # 17-Jul-2026: a 113-page/605K-char document hit Google AI Studio's free-tier
+                # embedding rate limit mid-ingestion and previously failed the entire document
+                # outright on the first 429, wasting the batches that had already succeeded.
+                # Other 4xx (400/401/403 -- bad request/auth/payload) genuinely won't be fixed
+                # by retrying, so those still fail fast.
+                if exc.response.status_code != 429 and exc.response.status_code < 500:
                     logger.error(
                         "Embedding call failed (non-retryable)",
                         extra={"x_trace_id": x_trace_id, "error": str(exc), "status": exc.response.status_code},
