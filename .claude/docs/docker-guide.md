@@ -3,7 +3,7 @@
 
 **Author**: AutoRAG Engineering Team
 **Audience**: All team members (beginners welcome)
-**Updated**: 05-Jul-2026
+**Updated**: 17-Jul-2026
 
 ---
 
@@ -107,8 +107,10 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
 Layers a local `pgvector`-enabled Postgres container on top of Mode 1 and
 overrides `DATABASE_URL` to point at it. **7 services** (adds `postgres`).
 Your data here is isolated from Supabase Cloud and from every other
-developer — use this only when you deliberately want a disposable, empty
-database (e.g. testing a destructive migration), not for regular development.
+developer — use it when you deliberately want a disposable, isolated
+database (e.g. testing a destructive migration, or a heavy-restart
+debugging session — see the decision matrix below), not as your default
+for regular feature work.
 
 | Service | Mode 1 (Cloud, default) | Mode 2 (`+local.yml`) | Dev/Staging/Production |
 |---|---|---|---|
@@ -120,6 +122,55 @@ database (e.g. testing a destructive migration), not for regular development.
 | **Grafana** | Docker container | Docker container | ECS Fargate |
 | **Supabase Vector** | Supabase cloud | ❌ Not local — uses cloud | Supabase cloud |
 | **Supabase Storage** | Supabase cloud | ❌ Not local — uses cloud | Supabase cloud |
+
+### When to Use Each Mode
+
+Cloud stays the default for regular work — the table below identifies the
+specific situations where switching to Local is the better call, not a
+blanket replacement.
+
+| Scenario | Recommended Mode | Why |
+|---|---|---|
+| Daily feature development | Supabase Cloud | Shared data and team parity |
+| Bug fixing with many backend restarts | Local PostgreSQL | Avoids exhausting the shared DB's connection limit |
+| Performance testing | Local PostgreSQL | Isolated environment, no cross-developer noise |
+| Integration testing | Supabase Cloud | Verify against the real shared environment |
+| Final verification before PR | Supabase Cloud | Ensure compatibility with the team's environment |
+
+> If you expect to restart the backend frequently — debugging ingestion,
+> OCR, embeddings, or migrations — switch temporarily to Local PostgreSQL
+> (Mode 2) to avoid exhausting shared Supabase connections, then switch
+> back to Cloud for final verification before opening a PR. See the
+> `TooManyConnectionsError` entry in [§10](#10-common-errors-and-how-to-fix-them)
+> for what happens when this is skipped — it happened for real on
+> 17-Jul-2026 during a single extended debugging session.
+
+```
+Feature Development
+        |
+        v
+   Supabase Cloud (normal work)
+        |
+        v
+  Need heavy debugging? ---- no ----> stay on Cloud
+        |
+       yes
+        |
+        v
+  Switch to Local PostgreSQL (Mode 2)
+        |
+        v
+    Debug & Test
+        |
+        v
+  Switch back to Supabase Cloud
+        |
+        v
+  Final Verification
+        |
+        v
+    Create PR
+```
 
 ---
 
@@ -650,6 +701,49 @@ docker compose logs autorag-server
 - Missing `.env` file — get the real, pre-filled file directly from your lead (Mahesh / Bhavesh); no template exists to copy
 - Bad DATABASE_URL — check the format: `postgresql+asyncpg://user:password@postgres:5432/autorag`
 - Import error in Python code — read the traceback in the logs
+
+---
+
+### ❌ `asyncpg.exceptions.TooManyConnectionsError`
+
+```
+asyncpg.exceptions.TooManyConnectionsError: remaining connection slots are
+reserved for roles with the SUPERUSER attribute
+```
+
+**Cause**: the shared dev Supabase project's direct connection (port 5432,
+not the pgbouncer pooler) has a low connection cap. Each local
+`uv run uvicorn --reload` restart opens a fresh SQLAlchemy pool without
+necessarily releasing the previous one cleanly (force-kills, crashes, or
+Windows leaving a stale process alive after a normal kill appears to
+succeed) — a handful of restarts across one debugging session is enough to
+exhaust the limit for **every developer** sharing the project, not just the
+one restarting. Live-confirmed on 17-Jul-2026 during an extended
+ingestion-pipeline debugging session — see the "When to Use Each Mode"
+table in [§2](#2-how-autorag-uses-docker).
+
+**Resolution**:
+1. Stop every local backend process (`Get-Process | Where-Object
+   { $_.ProcessName -in @('python','uvicorn') -and $_.Path -like
+   '*autorag-server*' } | Stop-Process -Force` on Windows).
+2. Wait for Supabase to reap the now-orphaned connections — this can take
+   anywhere from under a minute to several minutes; it is not instant.
+3. If you're about to do a debugging session with many backend restarts,
+   switch to **Local PostgreSQL (Mode 2)** for the rest of that session
+   instead of repeatedly hitting Supabase Cloud.
+4. Confirm your local pool footprint is small — `autorag-server/app/core/config.py`
+   sets local-safe defaults:
+   ```python
+   db_pool_size = 5
+   db_max_overflow = 2
+   db_pool_timeout_seconds = 30
+   db_pool_recycle_seconds = 1800
+   ```
+   (Production/staging use larger values — 20/10 — set via the
+   `DB_POOL_SIZE` / `DB_MAX_OVERFLOW` env vars for those environments,
+   since they have far fewer concurrent short-lived restarts than a local
+   dev loop and can safely support more connections. Never hardcode a
+   larger default in code — override per environment.)
 
 ---
 
