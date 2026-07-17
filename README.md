@@ -122,6 +122,14 @@ Full stack detail + rationale: [Architecture Decision Records](.claude/adr/). De
 
 ### Choose Your Development Mode
 
+> **Just here to manually test/QA the app, not develop it?** Skip this whole section —
+> [`project_docs/MVP_VALIDATION_TASK.md`](project_docs/MVP_VALIDATION_TASK.md) gives you
+> one fixed 3-terminal setup (closest to Mode 2 below) and never requires picking between
+> these 4 modes. The two documents intentionally use different framing for different
+> readers: this section is a *developer's* menu of trade-offs (how much runs in Docker
+> vs. natively, for faster iteration); that guide is a *tester's* single fixed recipe.
+> Same underlying commands, different audience.
+
 | If you are... | Use |
 |----------------|-----|
 | A new team member, just want to see it run | **Mode 1 — Full Docker (Cloud Database)** |

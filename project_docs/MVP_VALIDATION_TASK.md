@@ -101,46 +101,43 @@ Supabase's free tier is one project per account — it can't be shared across ev
 
 This is genuinely your own, isolated environment — nothing you do here affects anyone else's data or credentials.
 
-## 3. Launch Modes — Pick One
+## 3. How to Start the Project
 
-All three modes run the same backend/frontend code — they only differ in where Postgres/Redis live. Use **Mode A** unless you have a specific reason not to; it's what this session's validation actually ran against.
-
-### Mode A — Supabase Cloud (recommended, matches every real `.env`)
-
-No local Postgres at all — backend talks to **Supabase Cloud** directly. You still need Redis locally.
+**If you're not sure what to do: just run the 3 commands below, in 3 separate terminal windows, and skip to Section 4.** Everything after that is optional detail for special cases.
 
 ```bash
-# Terminal 1 — Redis only
-docker compose up -d
-# Windows without Docker: install Memurai instead (https://www.memurai.com/) — it runs
-# as a background service automatically, no command needed.
+# Terminal 1 — Redis (a small local caching service, not the database)
+docker compose up -d redis
+# No Docker / Windows without Docker: install Memurai instead
+# (https://www.memurai.com/) — it runs automatically in the background,
+# no command needed. Either way, skip the rest of Terminal 1.
 
 # Terminal 2 — Backend
 cd autorag-server && uv run uvicorn app.main:app --reload --port 8000
-# verify: curl http://localhost:8000/health
+# once it says "Application startup complete", verify: curl http://localhost:8000/health
 
 # Terminal 3 — Frontend
 cd autorag-client && npm run dev
-# open http://localhost:3000
+# once ready, open http://localhost:3000 in your browser
 ```
 
-### Mode B — Local Postgres Mirror (opt-in, for offline/disposable DB testing)
+That's it — this is the setup every test in this guide assumes, and what this session's own validation actually ran against. **Your real database lives on Supabase Cloud** (configured via `DATABASE_URL` in your `.env` — see Section 2), not on your own machine; Redis is the only thing genuinely running locally.
 
-Adds a local, throwaway **Postgres** container alongside Redis — useful if you want to test destructive DB operations without touching the shared Supabase dev project.
+> **Why is `docker compose up -d redis` written with `redis` at the end, not just `docker compose up -d`?** The full `docker-compose.yml` file defines 6 services (Redis, Prometheus, Grafana, and containerized copies of the backend/frontend). Without `redis` at the end, Docker starts *all six* — including a second copy of the backend/frontend that would collide with the ones you're about to start natively in Terminal 2/3. Always include `redis` at the end of that command in this guide.
 
+### Optional / Advanced Setups (most testers can skip this whole section)
+
+**Want to test with a fully offline, throwaway local database instead of Supabase Cloud?** Replace Terminal 1 with:
 ```bash
-# Terminal 1 — Redis + local Postgres
-docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
-# then point DATABASE_URL in your .env at the local Postgres connection string
-# (see docker-compose.local.yml for the exact host/port/credentials)
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d redis postgres
 ```
-Then continue with Terminal 2/3 exactly as in Mode A.
+Then point `DATABASE_URL` in your `.env` at the local Postgres connection string shown in `docker-compose.local.yml`, and continue with Terminal 2/3 exactly as above. Use this only if you specifically want to test destructive database operations without touching the shared Supabase project — not needed for normal testing.
 
-### Mode C — Supabase Cloud, No Docker (Windows-friendly, what this session used)
+**Want to see the Grafana/Prometheus monitoring dashboards?** They don't run in the setup above at all — that's expected, not a bug; nothing should be listening at `:9090`/`:3001`, and no test in this guide needs them. They only run under a completely separate setup described in the root [`README.md`](../README.md) ("Mode 1 — Full Docker," where the backend and frontend run *inside* Docker containers too, instead of natively like above). If you specifically need to check a dashboard, follow that README section instead — you don't need to understand it for anything in this guide.
 
-Same as Mode A (still **Supabase Cloud**, no local Postgres), but skip Terminal 1's `docker compose up -d` entirely and use Memurai for Redis instead. Nothing else changes.
+> **Why does README.md talk about 4 "modes" and this guide talks about something different?** They're for different jobs. README.md's 4 modes are about *how much runs inside Docker* (full Docker vs. hybrid vs. backend-only vs. frontend-only) — that's a developer choice. This guide only ever needs the one 3-terminal setup above (or, rarely, the local-database variant) — you don't need to read or understand README.md's modes to do any testing in this guide.
 
-**Known gotchas** (all modes): `alembic upgrade head` failing with `ModuleNotFoundError: No module named 'app'` → run `PYTHONPATH=$(pwd) uv run alembic upgrade head`. If the backend seems stale after a code change, `--reload` may have silently missed it — restart the process rather than trust it blindly.
+**Known gotchas**: `alembic upgrade head` failing with `ModuleNotFoundError: No module named 'app'` → run `PYTHONPATH=$(pwd) uv run alembic upgrade head`. If the backend seems stale after a code change, `--reload` may have silently missed it — restart the process rather than trust it blindly.
 
 ## 4. Provider Validation
 
