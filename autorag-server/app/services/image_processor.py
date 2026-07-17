@@ -1,4 +1,4 @@
-"""Image Processing Service — OCR via Gemini Flash vision.
+"""Image Processing Service — OCR via Gemini Flash vision, through the EURI gateway.
 
 Converts raw image bytes (PNG, JPEG) into text using Gemini's multimodal
 capability. Called by DocumentParser when a PDF page has no text layer
@@ -9,22 +9,39 @@ Key constraints (Rule 86 + Rule 70):
 - The caller is responsible for PII-masking the returned text before
   storing it anywhere. This service only extracts — it does not mask.
 - No user input or document content is logged (PII safety).
+
+CORRECTED 17-Jul-2026: previously called Google's real API directly via the
+deprecated `google.generativeai` SDK (`genai.configure` + `GenerativeModel`).
+That SDK talks to googleapis.com directly, which rejects EURI-issued keys
+with "API key not valid" -- confirmed via direct reproduction, this made
+OCR fail 100% of the time for every image-only PDF page, not intermittently.
+`embedding_service.py` and `llm_service.py` already avoid this exact trap by
+routing through the EURI OpenAI-compatible gateway instead -- this file now
+does the same, using the standard OpenAI vision message format (verified
+working against the real EURI gateway: a real PNG with text was correctly
+OCR'd via gemini-flash-3.5). Kept synchronous (httpx.Client, not AsyncClient) because every caller up the
+chain (DocumentParser._parse_pdf/_ocr_pdf_page) is synchronous too. The
+caller's caller -- app/graph/nodes/ingestion.py -- is responsible for running
+the whole synchronous parse (OCR included) off the event loop via
+asyncio.to_thread(); see the 17-Jul-2026 fix note at that call site (a prior
+version of this comment incorrectly assumed that thread-offload already
+existed -- it didn't, and running OCR's blocking HTTP calls directly on the
+event loop was live-confirmed to corrupt in-flight EURI connections and
+cause reproducible embeddings 500s downstream in the same request).
 """
 
 from __future__ import annotations
 
+import base64
 import logging
 import time
+from typing import Any
 
-import google.generativeai as genai
+import httpx
 
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
-
-# Dedicated OCR model — uses the Google AI SDK directly (not the EURI gateway).
-# gemini-1.5-flash is the stable multimodal model for vision tasks.
-_OCR_MODEL = "models/gemini-1.5-flash"
 
 _OCR_PROMPT = (
     "Extract all text visible in this image. "
@@ -37,7 +54,7 @@ _OCR_PROMPT = (
 def process_image_ocr(
     image_bytes: bytes, x_trace_id: str = ""
 ) -> tuple[str | None, dict]:
-    """Extract text from image bytes via Gemini Flash vision.
+    """Extract text from image bytes via Gemini Flash vision (through EURI).
 
     Args:
         image_bytes: Raw PNG or JPEG bytes (e.g., a rendered PDF page).
@@ -48,9 +65,10 @@ def process_image_ocr(
         metadata contains ocr_service, latency_ms, and success flag.
 
     Notes:
-        The Gemini SDK call is synchronous. When calling from an async context
-        (e.g., an agent node), wrap with asyncio.to_thread() — same pattern
-        as EmbeddingService._embed().
+        Routes through settings.llm_base_url + settings.gemini_api_key --
+        the same EURI gateway used by llm_service.py and embedding_service.py.
+        Synchronous (matches every caller); when calling from an async
+        context wrap with asyncio.to_thread(), same as before.
     """
     if not image_bytes:
         return None, {"error": "empty image bytes", "ocr_service": "gemini-vision"}
@@ -66,23 +84,39 @@ def process_image_ocr(
             "success": False,
         }
 
-    try:
-        genai.configure(api_key=settings.gemini_api_key)
-        model = genai.GenerativeModel(_OCR_MODEL)
-        mime_type = _detect_mime(image_bytes)
-
-        image_part = {
-            "inline_data": {
-                "data": image_bytes,
-                "mime_type": mime_type,
+    mime_type = _detect_mime(image_bytes)
+    image_b64 = base64.b64encode(image_bytes).decode()
+    url = f"{settings.llm_base_url}/chat/completions"
+    payload: dict[str, Any] = {
+        "model": settings.llm_primary_model,
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": _OCR_PROMPT},
+                    {
+                        "type": "image_url",
+                        "image_url": {"url": f"data:{mime_type};base64,{image_b64}"},
+                    },
+                ],
             }
-        }
+        ],
+        "max_tokens": 4096,
+    }
+    headers = {
+        "Authorization": f"Bearer {settings.gemini_api_key}",
+        "Content-Type": "application/json",
+        "X-Trace-ID": x_trace_id,
+    }
 
+    try:
         start = time.monotonic()
-        response = model.generate_content([image_part, _OCR_PROMPT])
+        with httpx.Client(timeout=settings.llm_timeout_seconds) as client:
+            resp = client.post(url, json=payload, headers=headers)
+            resp.raise_for_status()
         latency_ms = int((time.monotonic() - start) * 1000)
-
-        text = response.text.strip() if response.text else ""
+        body: dict[str, Any] = resp.json()
+        text = body["choices"][0]["message"]["content"].strip()
 
         logger.info(
             "ocr_complete",
@@ -96,7 +130,7 @@ def process_image_ocr(
 
         return (text if text else None), {
             "ocr_service": "gemini-vision",
-            "model": _OCR_MODEL,
+            "model": settings.llm_primary_model,
             "latency_ms": latency_ms,
             "success": bool(text),
         }

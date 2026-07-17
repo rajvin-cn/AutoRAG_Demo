@@ -61,8 +61,20 @@ class Settings(BaseSettings):
         default=""
     )  # set DATABASE_URL in .env (docker-compose overrides)
 
-    db_pool_size: int = 20
-    db_max_overflow: int = 10
+    # 17-Jul-2026: lowered from 20/10 -- the shared dev Supabase project uses
+    # a direct (non-pooled) connection with a low connection cap, and every
+    # local `uv run uvicorn --reload` restart opens a fresh pool without
+    # necessarily releasing the previous one cleanly (force-kills, crashes).
+    # A handful of restarts across a dev session was enough to exhaust the
+    # project's connection limit (asyncpg.exceptions.TooManyConnectionsError)
+    # for every developer sharing it, not just the offending process.
+    # staging/production should override via DB_POOL_SIZE / DB_MAX_OVERFLOW
+    # env vars if they need larger pools (Rule 45 -- explicit per-environment
+    # config, not code-branched defaults).
+    db_pool_size: int = 5
+    db_max_overflow: int = 2
+    db_pool_timeout_seconds: int = 30  # fail fast instead of hanging on a full pool
+    db_pool_recycle_seconds: int = 1800  # recycle before Supabase's own idle timeout
 
     # ─────────────────────────────────────────────────────────────
     # Supabase

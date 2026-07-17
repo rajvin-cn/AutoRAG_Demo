@@ -11,11 +11,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import get_current_user
 from app.auth.schemas import AuthenticatedUser
-from app.core.database import get_db
+from app.core.database import AsyncSessionLocal, get_db
 from app.core.dependencies import get_organization_id, get_trace_id
 from app.core.state import GraphState, initial_state
 from app.graph.nodes.builder import builder_node
 from app.graph.nodes.ingestion import ingestion_node
+from app.repositories.document_repository import DocumentRepository
 from app.services.document_service import DocumentService
 
 logger = structlog.get_logger(__name__)
@@ -27,6 +28,8 @@ async def _run_ingestion_workflow(
     state: GraphState,
     app_state: object,  # noqa: ARG001 -- kept for call-site compatibility; the
     # full graph (app_state.workflow) is no longer used here, see below.
+    document_ids: list[str],
+    organization_id: str,
 ) -> None:
     """Background task: run ingestion + builder directly, NOT the full graph.
 
@@ -45,6 +48,15 @@ async def _run_ingestion_workflow(
     Evaluation nor anything downstream of it is meaningful without a real
     query, which only exists on the separate /evaluate path (evaluate.py),
     which correctly uses the full graph since it always has a real raw_query.
+
+    17-Jul-2026 fix: on any exception (e.g. a transient EURI embeddings 500
+    mid-batch), this previously only logged and returned -- the `documents`
+    row stayed at status="uploaded" forever, with no error_message, giving
+    the UI's Processing/Indexed/Failed counters no way to ever show the
+    failure. Live-confirmed: a real embeddings 500 left a fully-parsed,
+    fully-chunked (203 chunks) document silently stuck at chunk_count=0,
+    embedding_status="pending" indefinitely. Now marks every document in
+    this upload batch as status="failed" with error_message set.
     """
     try:
         state = await ingestion_node(state)
@@ -53,11 +65,46 @@ async def _run_ingestion_workflow(
                 "ingestion_guardrail_blocked",
                 extra={"x_trace_id": state.get("x_trace_id", "")},
             )
+            await _mark_documents_failed(
+                document_ids, organization_id, "Blocked by ingestion guardrail.", state
+            )
             return
         await builder_node(state)
     except Exception as exc:
         logger.error(
             "ingestion_workflow_failed",
+            extra={"error": str(exc), "x_trace_id": state.get("x_trace_id", "")},
+        )
+        await _mark_documents_failed(document_ids, organization_id, str(exc), state)
+
+
+async def _mark_documents_failed(
+    document_ids: list[str],
+    organization_id: str,
+    error_message: str,
+    state: GraphState,
+) -> None:
+    """Best-effort: mark every document in a failed upload batch as failed.
+
+    A failure here (e.g. DB unreachable) must not raise -- it would mask the
+    real error already logged by the caller, and this is already running
+    inside a best-effort background task with no caller to report back to.
+    """
+    try:
+        async with AsyncSessionLocal() as db:
+            repo = DocumentRepository(db)
+            for doc_id in document_ids:
+                await repo.update_status(
+                    document_id=uuid.UUID(doc_id),
+                    organization_id=uuid.UUID(organization_id),
+                    status="failed",
+                    embedding_status="failed",
+                    error_message=error_message[:2000],
+                )
+            await db.commit()
+    except Exception as exc:
+        logger.error(
+            "mark_documents_failed_error",
             extra={"error": str(exc), "x_trace_id": state.get("x_trace_id", "")},
         )
 
@@ -143,7 +190,9 @@ async def ingest_documents(
         session_id=str(uuid.uuid4()),
         raw_query="",
     )
-    background_tasks.add_task(_run_ingestion_workflow, state, app.state)
+    background_tasks.add_task(
+        _run_ingestion_workflow, state, app.state, document_ids, organization_id
+    )
 
     return {
         "status": "ok",

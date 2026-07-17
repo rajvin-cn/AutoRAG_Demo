@@ -209,7 +209,19 @@ async def ingestion_node(state: GraphState) -> GraphState:
             storage_path,
         )
 
-        pages = _parser.parse(raw_bytes, filename)
+        # 17-Jul-2026 fix: parser.parse() runs synchronous, blocking OCR HTTP
+        # calls (image_processor.process_image_ocr uses httpx.Client, not
+        # AsyncClient) for any image-only PDF pages. Calling it directly here
+        # (unlike the correctly-threaded Storage download two lines above)
+        # froze this process's single event loop for the full OCR duration
+        # (12s+ observed for a 2-image-page document). Live-confirmed via a
+        # reproducible failure: every real upload of a real multi-page PDF
+        # through this code path hit an EURI embeddings 500 immediately after
+        # OCR ran, while an isolated script calling the same parser+embed
+        # calls with no concurrent event loop succeeded every time -- pointing
+        # at event-loop starvation corrupting in-flight keep-alive connections
+        # to the same EURI host, not a genuine EURI-side fault.
+        pages = await asyncio.to_thread(_parser.parse, raw_bytes, filename)
 
         # Per-document ingestion evidence (migration 0012, P0.7 follow-up,
         # 13-Jul-2026) -- persisted to this file's real Document row below,
@@ -244,7 +256,29 @@ async def ingestion_node(state: GraphState) -> GraphState:
             page_chunks: list[ChunkResult] = await chunker.chunk(
                 masked_text, metadata, x_trace_id
             )
-            all_chunks.extend(c.model_dump() for c in page_chunks)
+            # 17-Jul-2026 fix: an empty (or whitespace-only) chunk_text reaching
+            # Builder's embed_batch() causes a genuine upstream rejection --
+            # EURI's gateway wraps Google's Gemini embedding API, which returns
+            # "EmbedContentRequest.content contains an empty Part" for empty
+            # input, and EURI's own gateway mangles that into a bare 500 rather
+            # than passing through a real 400. Live-confirmed via response-body
+            # logging: this, not an EURI outage, was the actual cause of every
+            # "transient" embeddings 500 seen this session -- retrying a
+            # deterministic empty-content rejection always fails identically.
+            # An empty chunk carries zero retrieval value anyway, so drop it
+            # here rather than trying to embed it.
+            for c in page_chunks:
+                if not c.chunk_text.strip():
+                    logger.warning(
+                        "ingestion_empty_chunk_dropped",
+                        extra={
+                            "x_trace_id": x_trace_id,
+                            "page_number": page["page_number"],
+                            "chunk_id": c.chunk_id,
+                        },
+                    )
+                    continue
+                all_chunks.append(c.model_dump())
 
         # Persist this file's real ingestion evidence to its Document row
         # (migration 0012) -- matched by storage_path, the same value used

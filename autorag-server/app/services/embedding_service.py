@@ -20,7 +20,9 @@ Boundaries:
 
 from __future__ import annotations
 
+import asyncio
 import logging
+import random
 import time
 from typing import Any
 
@@ -37,6 +39,20 @@ EMBEDDING_DIM: int = settings.embedding_dim
 
 _TASK_DOCUMENT = "retrieval_document"
 _TASK_QUERY = "retrieval_query"
+
+# 17-Jul-2026: EURI's embeddings endpoint has been directly observed to 500
+# intermittently (confirmed transient, not a code/config bug -- see
+# docs/case-study-large-document-ingestion-16jul2026.md). With
+# EMBEDDING_BATCH_SIZE=100, a 200-chunk document makes 2+ separate batch
+# calls; one transient 500 in any single batch previously killed the entire
+# ingestion with zero retry, even after earlier batches had already
+# succeeded and been persisted. Bounded retry with backoff is an HTTP-client
+# resilience concern (this is a single network call, not orchestration
+# logic) -- not the "inline retry loop inside a graph node" pattern
+# rules/graph-state-governance.md Rule 9 forbids; retries here don't cross
+# node boundaries or touch GraphState.
+_MAX_RETRIES = 3
+_BASE_DELAY_SECONDS = 1.0
 
 
 class EmbeddingService:
@@ -65,6 +81,20 @@ class EmbeddingService:
             return []
 
         masked = [await mask_pii(text, trace_id=x_trace_id) for text in texts]
+
+        # 17-Jul-2026 fix: a chunk that is entirely PII (e.g. a line that is
+        # just an email/phone/etc.) can come out of masking empty or
+        # whitespace-only even when the pre-mask chunk_text was non-empty --
+        # live-confirmed via response-body logging that EURI's embeddings
+        # endpoint (which wraps Google's Gemini embedding API) rejects an
+        # empty input with "EmbedContentRequest.content contains an empty
+        # Part", which EURI's own gateway then mangles into a bare 500
+        # instead of passing through the real 400. A placeholder keeps this
+        # list's length/order aligned 1:1 with `texts` -- callers (Builder)
+        # zip() the returned vectors back against their original chunk list
+        # positionally, so dropping an entry here would silently misalign
+        # every embedding after it.
+        masked = [text if text.strip() else "[no content]" for text in masked]
 
         vectors: list[list[float]] = []
         for start in range(0, len(masked), self._batch_size):
@@ -117,21 +147,84 @@ class EmbeddingService:
             "X-Trace-ID": x_trace_id,
         }
 
-        try:
-            start = time.monotonic()
-            async with httpx.AsyncClient(timeout=settings.llm_timeout_seconds) as client:
-                resp = await client.post(url, json=payload, headers=headers)
-                resp.raise_for_status()
-            latency_ms = int((time.monotonic() - start) * 1000)
-            body: dict[str, Any] = resp.json()
-        except Exception as exc:
+        body: dict[str, Any] | None = None
+        last_exc: Exception | None = None
+        for attempt in range(_MAX_RETRIES + 1):
+            try:
+                start = time.monotonic()
+                async with httpx.AsyncClient(timeout=settings.llm_timeout_seconds) as client:
+                    resp = await client.post(url, json=payload, headers=headers)
+                    if resp.status_code >= 400:
+                        # Surface the provider's actual error body (never PII --
+                        # this is EURI's own error envelope, e.g. quota/auth
+                        # messages) so real causes aren't hidden behind a bare
+                        # status code. Rule 85: log what happened and why.
+                        logger.error(
+                            "Embedding provider error status=%s batch_len=%s body=%s",
+                            resp.status_code,
+                            len(contents),
+                            resp.text[:500],
+                            extra={"x_trace_id": x_trace_id},
+                        )
+                    resp.raise_for_status()
+                latency_ms = int((time.monotonic() - start) * 1000)
+                body = resp.json()
+                break
+            except httpx.HTTPStatusError as exc:
+                last_exc = exc
+                # 4xx = bad request/auth/payload -- retrying won't help, fail fast.
+                if exc.response.status_code < 500:
+                    logger.error(
+                        "Embedding call failed (non-retryable)",
+                        extra={"x_trace_id": x_trace_id, "error": str(exc), "status": exc.response.status_code},
+                    )
+                    raise LLMProviderError(
+                        f"{settings.embedding_model} embedding failed: {exc}", x_trace_id=x_trace_id
+                    ) from exc
+                logger.warning(
+                    "Embedding call failed (transient, retrying)",
+                    extra={
+                        "x_trace_id": x_trace_id,
+                        "error": str(exc),
+                        "status": exc.response.status_code,
+                        "attempt": attempt + 1,
+                        "max_retries": _MAX_RETRIES,
+                    },
+                )
+            except (httpx.TransportError, httpx.TimeoutException) as exc:
+                last_exc = exc
+                logger.warning(
+                    "Embedding call failed (network error, retrying)",
+                    extra={
+                        "x_trace_id": x_trace_id,
+                        "error": str(exc),
+                        "attempt": attempt + 1,
+                        "max_retries": _MAX_RETRIES,
+                    },
+                )
+            except Exception as exc:
+                # Unexpected error shape (e.g. malformed JSON) -- not retryable.
+                logger.error(
+                    "Embedding call failed (unexpected)",
+                    extra={"x_trace_id": x_trace_id, "error": str(exc)},
+                )
+                raise LLMProviderError(
+                    f"{settings.embedding_model} embedding failed: {exc}", x_trace_id=x_trace_id
+                ) from exc
+
+            if attempt < _MAX_RETRIES:
+                delay = _BASE_DELAY_SECONDS * (2**attempt) + random.uniform(0, 1)
+                await asyncio.sleep(delay)
+
+        if body is None:
             logger.error(
-                "Embedding call failed",
-                extra={"x_trace_id": x_trace_id, "error": str(exc)},
+                "Embedding call failed (exhausted retries)",
+                extra={"x_trace_id": x_trace_id, "error": str(last_exc), "attempts": _MAX_RETRIES + 1},
             )
             raise LLMProviderError(
-                f"{settings.embedding_model} embedding failed: {exc}", x_trace_id=x_trace_id
-            ) from exc
+                f"{settings.embedding_model} embedding failed after {_MAX_RETRIES + 1} attempts: {last_exc}",
+                x_trace_id=x_trace_id,
+            ) from last_exc
 
         # OpenAI-compatible shape: {"data": [{"embedding": [...], "index": 0}, ...]}
         # index order is not guaranteed to match input order -- sort defensively.

@@ -129,8 +129,51 @@ async def builder_node(state: GraphState) -> GraphState:
         extra={"x_trace_id": x_trace_id, "upserted_count": len(upsert_records)},
     )
 
-    # 4a. Build query embedding for retrieval
+    # 17-Jul-2026 fix: document uploads dispatch Builder directly with no real
+    # query (ingest.py's _run_ingestion_workflow always sets raw_query=""),
+    # but retrieval (4a-4d below) was running unconditionally regardless.
+    # Live-confirmed via response-body logging: embed_query("") reproducibly
+    # hit EURI's embeddings endpoint (which wraps Google's Gemini embedding
+    # API) rejecting empty content with "EmbedContentRequest.content contains
+    # an empty Part", which EURI's own gateway then mangled into a bare 500 --
+    # this was the actual cause of every "transient" embeddings 500 this
+    # session, not an EURI outage, and not the document chunks at all (two
+    # earlier fixes targeting chunk-level empty content never had a chance
+    # to matter since this call doesn't go through embed_batch()). Retrieval
+    # against an empty query is meaningless anyway -- same reasoning already
+    # applied when ingest.py was fixed to skip the Evaluator node for uploads.
     query_text: str = state.get("rewritten_query") or state.get("raw_query") or ""
+    if not query_text.strip():
+        latency_ms = int((time.monotonic() - node_start) * 1000)
+        logger.info(
+            "builder_node_complete_no_query",
+            extra={
+                "x_trace_id": x_trace_id,
+                "chunks_embedded": len(embedded),
+                "latency_ms": latency_ms,
+            },
+        )
+        return {
+            **state,
+            "query_embedding": [],
+            "retrieved_chunks": [],
+            "retrieved_document_count": 0,
+            "retrieval_latency_ms": 0,
+            "retrieval_strategy": None,
+            "hyde_document": None,
+            "execution_trace": existing_trace + [_trace_entry(
+                x_trace_id=x_trace_id,
+                graph_state_version=state.get("graph_state_version", "v1.0"),
+                latency_ms=latency_ms,
+                status="success",
+                retry_count=state.get("retry_count") or 0,
+                retrieved_count=0,
+                retrieval_strategy="skipped_no_query",
+                chunks_embedded=len(embedded),
+            )],
+        }
+
+    # 4a. Build query embedding for retrieval
     query_embedding: list[float] = await _embedding_svc.embed_query(
         query_text, x_trace_id=x_trace_id
     )
