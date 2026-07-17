@@ -1913,6 +1913,23 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
       </div>
     </div>
 
+    <!-- Column 8: 17-Jul-2026 -- G-7 discovery + live MVP validation session -->
+    <div>
+      <div style="font-size:11px;font-weight:700;color:#22d3ee;letter-spacing:0.5px;margin-bottom:8px;border-bottom:1px solid #334155;padding-bottom:4px;">&#x2705; 17-Jul-2026 (G-7 Open + Live MVP Validation — 14 commits)</div>
+      <div style="line-height:2;color:#a5f3fc;">
+        <div>&#x26A0; G-7 found OPEN — jailbreak/injection red-team dataset never committed (ai-guardrails.md Rule 8 gap); Phase G 7/7 &#8594; 6/7 (86%); 107/108 tasks overall</div>
+        <div>&#x2713; Provider-agnostic LLM routing — Groq primary chat, Gemini direct fallback+embeddings, EURI remains default when unconfigured (<code>CHAT_PROVIDER_ORDER</code>)</div>
+        <div>&#x2713; 7 real bugs found + fixed via live testing (not code review): document status/chunk_count, hybrid-retrieval fusion truncation, embedding 429 retry, upload race + duplicate React key, deprecated Gemini model 404, evaluation thread-safety, <code>pending_approval</code> DB constraint (migration 0013&#8594;0014)</div>
+        <div>&#x2713; Live-verified: real Groq generation with citations, correct refusal on unanswerable question, 10/10 real adversarial questions refused (pass_rate 1.0), 2 prompt-injection variants blocked, real evaluation scoring unified_score 0.8325 / faithfulness 1.0</div>
+        <div>&#x2713; 435/435 backend unit tests + 192/192 frontend tests pass, zero regressions</div>
+        <div>&#x2717; Large-document ingestion (100+ pages) confirmed still blocked — Google AI Studio free-tier embedding quota exhaustion (external limitation, not a code defect)</div>
+        <div>&#x2713; All V4 planning docs (V4-PLAN.md, v4-product-vision.md, guardrails-v4-roadmap.md, observability-v4-roadmap.md) gitignored — V3 is the handover deliverable, V4 is personal future planning</div>
+        <div>&#x2713; project_docs/ updated: END_TO_END_TEST_CHECKLIST.md v1.3, MVP_VALIDATION_TASK.md v3.0 (official testing guide), ROLLBACK_STRATEGY.md + CHANGELOG.md synced</div>
+        <div>&#x26A0; UI validation (console errors, all pages) — not done this session, needs a human browser pass</div>
+        <div>Full evidence: <code>testing/results/MANUAL_TEST_LOG_17JUL2026.md</code> (gitignored) · <code>.claude/docs/CHANGELOG.md</code></div>
+      </div>
+    </div>
+
     <!-- Column 3: Fixed 26-Jun-2026 Sprint 2/3 bulk merge -->
     <div>
       <div style="font-size:11px;font-weight:700;color:#34d399;letter-spacing:0.5px;margin-bottom:8px;border-bottom:1px solid #334155;padding-bottom:4px;">✅ FIXED — 26-Jun-2026 (Sprint 2/3 Bulk Merge)</div>
