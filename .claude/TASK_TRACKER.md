@@ -1,6 +1,6 @@
 # AutoRAG TASK_TRACKER.md -- Unified Execution Board
 
-**Version**: v2.5 | **Status**: Phase D 38/38 ✅ | Phase E 17/17 ✅ COMPLETE | Phase F 21/21 Sprint 6 COMPLETE | Phase G 6/6 ✅ COMPLETE | **Updated**: 10-Jul-2026 (IST) — G-6 ✅ DONE (F-06 Quality Drift: observer.py 5-run window + diagnoser.py taxonomy, authorized by Mahesh Kumar); ALL 107 tasks COMPLETE
+**Version**: v2.6 | **Status**: Phase D 38/38 ✅ | Phase E 17/17 ✅ COMPLETE | Phase F 21/21 Sprint 6 COMPLETE | Phase G 6/7 (G-7 OPEN) | **Updated**: 17-Jul-2026 (IST) — G-7 added (jailbreak/injection red-team dataset, Team 8, found during security/ docs audit); 107/108 tasks DONE, 1 OPEN
 **Project Leads**: Mahesh Kumar, Bhavesh Patel
 **Authority**: Single source of truth for all task tracking (consolidated from TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md)
 
@@ -109,7 +109,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **9** | Saurabh Kumar | Saurabh Kumar, Manju Yadav | Next.js 15, TypeScript, React, Tailwind CSS, Shadcn/UI, VS Code Extension API | E-4, E-5, E-6, F-7, D-21, D-22, F-10 (backlog) |
 | **10** | Mahesh Kumar | Mahesh Kumar, Bhavesh Patel | Python, FastAPI, PostgreSQL, Redis, GitHub Actions, Supabase | D-1, D-4, D-18, C-6, C-9a, **G-1** ✅ DONE, **G-3** ✅ DONE, **G-4** ✅ DONE |
 
-**Summary**: 10 Teams | 28 Members | 107 Tasks (Phases A-G, incl. Phase G Plan v4: G-1..G-6) | A-F: 101/101 DONE | G: 6/6 DONE ✅ | Overall: **107/107 — COMPLETE**
+**Summary**: 10 Teams | 28 Members | 108 Tasks (Phases A-G, incl. Phase G: G-1..G-7) | A-F: 101/101 DONE | G: 6/7 DONE (G-7 OPEN — Team 8) | Overall: **107/108 — 1 OPEN**
 
 ---
 
@@ -295,7 +295,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | F-7 | End-to-end smoke test (all 14 endpoints) | Team 9 | Saurabh Kumar | Sprint 5 | ✅ DONE | feature/F-7-e2e-smoke | -- | F-1, E-6 |
 | F-8 | Production launch + post-launch monitoring | Team 10 | Mahesh Kumar, Bhavesh Patel | Sprint 5 | ✅ DONE | feature/F-8-prod-launch | -- | F-1 to F-7 |
 | F-9 | Observer agent (latency, cost, quality monitoring loop) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-9-observer-agent | -- | E-1, F-3 |
-| F-10 | VS Code Extension — full IDE client implementation | Team 9 | Saurabh Kumar | Backlog | BACKLOG | feature/F-10-vscode-extension | -- | F-7, F-8 |
+| F-10 | VS Code Extension — full IDE client implementation | Team 9 | Saurabh Kumar | Backlog | BACKLOG — scaffold folder removed 17-Jul-2026 (zero real functionality); full plan preserved in `.claude/docs/v4-product-vision.md`, recreate when picked up | feature/F-10-vscode-extension | -- | F-7, F-8 |
 | F-11 | Prometheus metric definitions — 11 metrics in app/metrics.py incl. autorag_cost_per_query_usd Gauge (Rule 86) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-11-prometheus-metrics | project-guides/team-1/STARTER_KIT.md | E-15, F-3 |
 | F-12 | agent_metrics table — migration + AgentMetricsRepository + llm_service.py INSERT | Team 5 | Vishal Prasad | Sprint 5 | ✅ DONE — alembic upgrade 0006 applied 03-Jul-2026 on Supabase dev; all 6 migrations at head (0006); agent_metrics table live | feature/F-12-agent-metrics-migration | project-guides/team-5/STARTER_KIT.md | D-2 |
 | F-13 | Cost/latency alert rules — 10 alerts in observability/alerts/autorag-alerts.yml (AgentCostSpike, AgentLatencyBreach, TokenExplosion) | Team 1 | Ashish Singh | Sprint 5 | ✅ DONE | feature/F-13-cost-latency-alerts | project-guides/team-1/STARTER_KIT.md | F-11, F-3 |
@@ -389,6 +389,7 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 | **G-4** | **Platform Health Score UI on `/infrastructure` page** | **Team 10** | **Mahesh Kumar** | **G-Sprint** | **✅ DONE** | **-- (9fc3dbf on development)** | **--** | **F-19 ✅** |
 | **G-5** | **AI Operations Grafana dashboard (`observability/grafana/dashboards/autorag-aiops.json`) — 8 panels: cost/latency/score/provider/cache/tokens/budget/adversarial** | **Team 1** | **Ashish Singh** | **G-Sprint** | **✅ DONE** | **-- (development)** | **--** | **G-3** |
 | **G-6** | **Quality drift detection in Observer — 5-run window + F-06 failure type in Diagnoser** | **Team 4** | **Vanishree** | **G-Sprint** | **✅ DONE** | **-- (ae7b693 on development)** | **Authorized by Mahesh Kumar 10-Jul-2026** | **G-5** |
+| **G-7** | **Curated jailbreak/injection red-team dataset (`security/guardrails/test-datasets/jailbreak-prompts.json`, `injection-prompts.json`) to validate `app/guardrails/input/jailbreak_detector.py` — currently runs in production with zero committed test coverage; `adversarial_pass_rate == 1.0` per ai-guardrails.md Rule 8 cannot be verified for jailbreak/injection resistance until this exists** | **Team 8** | **Gopinadh Bapatla** | **Unscheduled** | **⬜ OPEN — BACKLOG** | **--** | **-- (found during 17-Jul-2026 security/ docs audit; see security/guardrails/README.md)** | **None** |
 
 ### Phase G Progress
 - **G-1** ✅ DONE — `config/production/slo.yaml` + `app/core/config_loader.py` (Mahesh Kumar / Team 10) — committed 10-Jul-2026
@@ -397,10 +398,11 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 - **G-4** ✅ DONE — Platform Health Score on `/infrastructure` (Mahesh Kumar / Team 10) — `9fc3dbf` committed 09-Jul-2026
 - **G-5** ✅ DONE — `observability/grafana/dashboards/autorag-aiops.json` 8-panel AI Ops dashboard (Ashish Singh / Team 1) — committed 10-Jul-2026
 - **G-6** ✅ DONE — F-06 Quality Drift: observer.py 5-run window detection + diagnoser.py taxonomy extension — `ae7b693` committed 10-Jul-2026 (authorized by Mahesh Kumar)
+- **G-7** ⬜ OPEN — jailbreak/injection red-team dataset (Team 8 / Gopinadh Bapatla) — no code exists yet; found as a governance gap during the 17-Jul-2026 `security/` documentation audit, not part of the original Plan v4 scope
 
 ### Phase G Entry Gate
 Phase G starts after Phase F is 100% complete. **Gate cleared 05-Jul-2026.**
 
 ---
 
-**Last Updated**: 10-Jul-2026 (IST) | Phase D 38/38 (100%) ✅; Phase E 17/17 (100%) ✅ COMPLETE; Phase F 21/21 (100%) ✅ Sprint 6 ALL DONE; Phase G 6/6 (100%) ✅ COMPLETE — all G tasks done including G-6 F-06 Quality Drift. **Overall: 107/107 tasks — PROJECT COMPLETE.**
+**Last Updated**: 17-Jul-2026 (IST) | Phase D 38/38 (100%) ✅; Phase E 17/17 (100%) ✅ COMPLETE; Phase F 21/21 (100%) ✅ Sprint 6 ALL DONE; Phase G 6/7 (86%) — G-6 F-06 Quality Drift DONE, **G-7 jailbreak/injection red-team dataset OPEN** (Team 8 / Gopinadh Bapatla; found during 17-Jul-2026 `security/` docs audit, ai-guardrails.md Rule 8 gap). **Overall: 107/108 tasks — 1 OPEN.**

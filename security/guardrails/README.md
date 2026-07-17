@@ -2,7 +2,7 @@
 
 **Owner**: Team 8 (Compliance / Security)
 **Runtime implementation**: `autorag-server/app/guardrails/`
-**Status**: v3.0 | **Updated**: 05-Jul-2026
+**Status**: v3.1 | **Updated**: 17-Jul-2026
 
 ---
 
@@ -67,4 +67,4 @@ security/guardrails/
     └── adversarial-qa.json            ← 10 unanswerable questions (hallucination gate)
 ```
 
-> **Note:** `jailbreak-prompts.json` and `injection-prompts.json` are Team 8 deliverables (Phase E/F backlog). Until committed, only `adversarial-qa.json` (10-question hallucination gate) is the active test dataset.
+> **Open Gap — tracked as G-7:** Runtime jailbreak detection (`autorag-server/app/guardrails/input/jailbreak_detector.py`) is implemented and runs in production, but no curated red-team validation dataset (`jailbreak-prompts.json`, `injection-prompts.json`) is currently maintained in this repository — `adversarial-qa.json` (10-question hallucination gate) remains the **only** committed test dataset. This means `adversarial_pass_rate == 1.0` per `.claude/rules/ai-guardrails.md` Rule 8 cannot currently be verified for jailbreak/injection resistance specifically. The prior framing here ("Phase E/F backlog") was stale — Phase E and Phase F are both 100% complete and neither phase ever tracked this dataset. Creating and maintaining this dataset is now tracked as **task G-7** in `.claude/TASK_TRACKER.md`, owned by Team 8 (Gopinadh Bapatla), status `OPEN — BACKLOG` (found during the 17-Jul-2026 `security/` documentation audit — not fabricated here as a documentation exercise; a real red-team dataset requires dedicated security review, not an AI-generated placeholder).

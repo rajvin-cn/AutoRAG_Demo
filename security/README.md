@@ -1,6 +1,6 @@
 # 🔒 AutoRAG Architect — Security & Scanning
 
-**Version**: v3.0 | **Updated**: 05-Jul-2026  
+**Version**: v3.1 | **Updated**: 17-Jul-2026  
 **Owner**: Team 8 (Compliance / Security)
 
 > This folder contains security scanning configs, dependency policies, and AI safety guardrails.
@@ -28,7 +28,7 @@
 | `dependency-policy.md` | Policy doc | Rules for adding new packages |
 | `guardrails/` | **Folder** | AI safety governance, policies, adversarial test datasets |
 | `guardrails/policies/` | Policy files | PII masking, hallucination, compliance rules |
-| `guardrails/test-datasets/` | Test data | Adversarial Q&A, jailbreak prompts for red-teaming |
+| `guardrails/test-datasets/` | Test data | Adversarial Q&A (10-question hallucination gate) — jailbreak/injection red-team datasets are open gap **G-7** (`.claude/TASK_TRACKER.md`), see `guardrails/README.md` |
 
 ---
 
@@ -49,7 +49,8 @@ uv run pip-audit                    # checks all installed packages
 
 # ── Node Dependency Vulnerabilities ──────────────────────────────────
 npm audit --workspace=autorag-client      # checks frontend packages
-npm audit --workspace=vscode-extension
+# (vscode-extension workspace removed 17-Jul-2026 -- F-10 backlog, scaffold
+#  had zero real dependencies; recreate this line if the workspace returns)
 
 # ── Run everything (mirrors CI security.yml) ─────────────────────────
 make security                       # (after Makefile target is added)
@@ -85,7 +86,7 @@ The `guardrails/` folder contains governance policies and test datasets for the 
 | Folder | Purpose |
 |--------|---------|
 | `guardrails/policies/` | Enforce PII masking, hallucination detection, compliance rules |
-| `guardrails/test-datasets/` | Adversarial Q&A (10 unanswerable questions), jailbreak prompts, edge cases |
+| `guardrails/test-datasets/` | Adversarial Q&A (10 unanswerable questions) — the only committed dataset today; jailbreak/injection prompt datasets are open gap **G-7** (`.claude/TASK_TRACKER.md`), see `guardrails/README.md` |
 
 **Implementation**: The 3-layer runtime pipeline is in `autorag-server/app/guardrails/`:
 - **Input layer**: PII detection + masking, prompt injection detection

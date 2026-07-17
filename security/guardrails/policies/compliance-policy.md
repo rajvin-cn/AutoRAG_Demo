@@ -2,7 +2,7 @@
 
 **Classification**: Internal — Security Governance
 **Owner**: Team 8 (Compliance)
-**Updated**: 05-Jul-2026
+**Updated**: 17-Jul-2026
 
 ---
 
@@ -11,7 +11,7 @@
 | Requirement              | Implementation                                              |
 | ------------------------ | ----------------------------------------------------------- |
 | Immutable audit trail    | `audit_log` PostgreSQL table — INSERT ONLY (no UPDATE/DELETE) |
-| 12 approved event types  | Enumerated in `autorag-server/app/models/audit_log.py` (Rule 86 added `cost_limit_exceeded` — tracked in task D-19) |
+| 14 approved event types  | Enumerated in `autorag-server/app/models/audit_log.py` (`APPROVED_EVENT_TYPES` + matching DB `CheckConstraint`). Rule 86 added `cost_limit_exceeded` (task D-19, done); `guardrail_blocked` added 03-Jul-2026 (migration 0007); `pii_redacted` added 13-Jul-2026 (migration 0011, P0.7-2) |
 | PII-free audit records   | All payloads PII-masked before INSERT                       |
 | Multi-tenant isolation   | Every query scoped by `organization_id`                     |
 | Secret management        | AWS Secrets Manager — no secrets in code or ECS task defs  |

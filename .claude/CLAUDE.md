@@ -113,7 +113,7 @@ flowchart TB
 | Agent Orchestration        | LangGraph + Redis                                                       | Deterministic state machine + async workers      |
 | LLMOps                     | Grafana                                                                 | LLM performance dashboards + pipeline monitoring |
 | Frontend                   | Next.js 15 + TypeScript + Tailwind CSS, App Router                      | Dashboard + server components                    |
-| IDE Extension              | VS Code (TypeScript)                                                    | Developer productivity surface                   |
+| IDE Extension (F-10, backlog) | VS Code (TypeScript)                                                 | Developer productivity surface — deferred, see `docs/v4-product-vision.md` |
 | Relational Database        | Supabase PostgreSQL                                                     | Managed PostgreSQL — operational SoR             |
 | Vector Database            | Supabase Vector (pgvector)                                              | Per-pipeline table isolation                     |
 | Object Storage             | Supabase Storage                                                        | Doc ingestion + pipeline snapshots               |
@@ -218,7 +218,8 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 │   └── .env                ← real, filled-in backend env file — leads distribute directly, git-ignored
 ├── autorag-client/               ← Next.js 15 dashboard (TypeScript)
 │   └── .env                ← real, filled-in frontend env file — leads distribute directly, git-ignored
-├── vscode-extension/       ← VS Code extension (TypeScript)
+│   (vscode-extension/ removed 17-Jul-2026 — F-10 backlog, plan preserved in
+│    docs/v4-product-vision.md; recreate the scaffold when picked up)
 │
 ├── infra/                  ← all AWS infrastructure as Terraform code
 │   ├── bootstrap/          ← one-time account setup
@@ -241,7 +242,8 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 │   ├── dependency-policy.md ← package addition rules (CVE thresholds, licenses)
 │   └── guardrails/         ← AI safety governance: policies, red-team datasets (Team 8)
 │       ├── policies/       ← pii-policy, hallucination-policy, compliance-policy
-│       └── test-datasets/  ← adversarial-qa.json, jailbreak-prompts.json
+│       └── test-datasets/  ← adversarial-qa.json (jailbreak/injection datasets: open
+│                              gap G-7 in TASK_TRACKER.md — see guardrails/README.md)
 │
 ├── scripts/                ← dev-setup.sh/ps1, check-stack-sync.sh/ps1
 ├── project_docs/           ← formal signed-off documents (BRD, PRD, Architecture, HLD, LLD + PROJECT_TREE)

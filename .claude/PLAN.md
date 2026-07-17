@@ -56,7 +56,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | **Phase D** | Core Implementation — 9-Agent Loop       | ✅ Complete (38/38 done, 100%) |
 | **Phase E** | Integration & Testing                    | ✅ Complete (17/17 done, 100%) |
 | **Phase F** | Production Readiness & Launch            | ✅ Complete (21/21 done, 100%) — Sprint 5: 13/13 DONE; Sprint 6 (F-14–F-21): ALL 8 DONE (PRs #42–#48); PROJECT 100% COMPLETE |
-| **Phase G** | Observability & Operational Excellence   | ✅ Complete (6/6 done, 100%) — G-1 SLOs + config_loader, G-2 runbooks (5), G-3 tenant metrics, G-5 Grafana 8-panel dashboard, G-6 quality drift (commit a0d98e8 + ae7b693); authorized by Mahesh Kumar 10-Jul-2026 |
+| **Phase G** | Observability & Operational Excellence   | 🟡 6/7 done (86%) — G-1 SLOs + config_loader, G-2 runbooks (5), G-3 tenant metrics, G-5 Grafana 8-panel dashboard, G-6 quality drift (commit a0d98e8 + ae7b693); authorized by Mahesh Kumar 10-Jul-2026. **G-7 OPEN** — jailbreak/injection red-team dataset (Team 8), found during 17-Jul-2026 security/ docs audit; see `.claude/TASK_TRACKER.md` |
 
 ```
 [Phase A] ──► [Phase B] ──► [Phase C] ──► [Phase D] ──► [Phase E] ──► [Phase F]

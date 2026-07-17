@@ -1,5 +1,5 @@
 # AutoRAG Architect — Bandit SAST Config (Python)
-# Version: v3.0 | Updated: 17-Jun-2026
+# Version: v3.1 | Updated: 17-Jul-2026
 #
 # Bandit scans Python code for security anti-patterns.
 # Run locally: cd autorag-server && uv run bandit -r app -c ../security/bandit.yaml
@@ -63,8 +63,11 @@ skips:
 # All other rules run at their default severity levels.
 # HIGH = fail CI. MEDIUM = warn. LOW = log only.
 #
-# Note: B105 (hardcoded_password_string) and B106 (hardcoded_password_funcarg) now
-# specifically target the D-20 audit findings:
-#   - jwt_secret_key: str = "CHANGE_ME" in config.py (B105 — HIGH)
-#   - grafana_password="admin" and postgres_password="postgres" defaults (B105 — HIGH)
-# These are tracked in task D-20 (Team 10) for remediation.
+# Note: B105 (hardcoded_password_string) and B106 (hardcoded_password_funcarg) were
+# the rules that originally caught the D-20 audit finding (jwt_secret_key defaulted
+# to the literal "CHANGE_ME" in config.py). D-20 is DONE (Team 10, Mahesh Kumar +
+# Bhavesh Patel) — jwt_secret_key now defaults to a real 32+ char local-dev value,
+# never the "CHANGE_ME" placeholder. grafana_password="admin" and
+# postgres_password="postgres" remain as intentional, comment-documented
+# local-Docker-only defaults (overridden via env in staging/prod) — not pending
+# remediation; Bandit still flags them, and that is expected/accepted, not a gap.

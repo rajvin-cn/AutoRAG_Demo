@@ -1,5 +1,5 @@
 # AutoRAG Architect — Gitleaks Secret Scanning Config
-# Version: v3.1 | Updated: 18-Jun-2026
+# Version: v3.2 | Updated: 17-Jul-2026
 #
 # Gitleaks scans git history and staged files for accidentally committed secrets.
 # Run locally: gitleaks detect --source . --config security/.gitleaks.toml
@@ -8,21 +8,20 @@
 [allowlist]
   description = "Global allowlist — test values and placeholder patterns"
   regexes = [
-    # Placeholder values in .env.example files are safe
     '''your[-_].*[-_]key''',
     '''your[-_].*[-_]here''',
     # Terraform example variable values
     '''your-.*-project-id''',
-    # CHANGE_ME is allowed only in .env.example files (checked via path allowlist)
-    # CHANGE_ME in Python source code is caught by the hardcoded-jwt-default rule
   ]
   paths = [
-    # Example files are safe — they contain no real values
-    '''.env.example''',
-    '''autorag-server/.*\.example''',
-    '''autorag-client/.*\.example''',
+    # .env.example templates (root, autorag-server, autorag-client) were removed
+    # 16-Jul-2026 -- leads distribute real, pre-filled .env files directly, no
+    # placeholder template is ever committed. Only Terraform's .tfvars.example
+    # files remain real, committed placeholder files (infra config, not app
+    # secrets) -- see CLAUDE.md Repository Layout for the current .env policy.
     '''infra/environments/.*\.example''',
     '''infra/bootstrap/terraform\.tfvars\.example''',
+    '''observability/prometheus/prometheus\.yml\.example''',
     # Test fixtures may contain obviously fake data
     '''autorag-server/tests/fixtures/''',
     # This config file itself

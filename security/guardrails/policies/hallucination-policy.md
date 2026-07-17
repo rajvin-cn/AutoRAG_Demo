@@ -1,8 +1,8 @@
 # Hallucination Policy — AutoRAG v3.0
 
 **Classification**: Internal — Security Governance
-**Owner**: Team 8 (Compliance) + Team 5 (Evaluation)
-**Updated**: 05-Jul-2026
+**Owner**: Team 8 (Compliance) + Team 2 (Evaluation)
+**Updated**: 17-Jul-2026
 
 ---
 
@@ -16,9 +16,9 @@ Any pipeline run where the LLM generates an answer with faithfulness below 0.5 i
 - Entering production via the CI/CD gate chain
 
 This rule is enforced in three independent places:
-1. `autorag-server/app/guardrails/output/hallucination_scorer.py` — runtime check
-2. `autorag-server/app/graph/nodes/evaluator.py` — EvaluationService gate
-3. `.github/workflows/deploy.yml` — CI/CD Unified Score gate
+1. `autorag-server/app/guardrails/output/hallucination_scorer.py`, via `score_hallucination()` — runtime check on the live query path, invoked from `app/guardrails/middleware/guardrail_pipeline.py`'s output guard stage
+2. `autorag-server/app/graph/nodes/evaluator.py` — the pipeline evaluation run gate. Computes `faithfulness` directly from `RAGASService` (not via `hallucination_scorer.py` — that module backs the query-time guardrail path only) and sets `guardrail_blocked=True, guardrail_block_reason="hallucination"` when `faithfulness < 0.5`
+3. `.github/workflows/deploy.yml` — CI/CD Unified Score gate. **Currently `.github/workflows/deploy.yml.disabled`** (renamed 16-Jul-2026 pending a real ECS worker service — see `.claude/docs/DEPLOYMENT.md`); until restored, this enforcement point does not run in CI. The evaluator's `guardrail_blocked` output (point 2) is the only currently-active gate before a pipeline reaches `deploy_status`
 
 ---
 

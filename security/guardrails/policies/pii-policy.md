@@ -2,7 +2,7 @@
 
 **Classification**: Internal — Security Governance
 **Owner**: Team 8 (Compliance)
-**Updated**: 05-Jul-2026
+**Updated**: 17-Jul-2026
 
 ---
 
@@ -22,7 +22,7 @@ This policy governs how Personally Identifiable Information (PII) is detected an
 | Credit cards    | 13–16 digit sequences                | `[CREDIT_CARD]`|
 | Street addresses| Standard US street format            | `[ADDRESS]`    |
 
-Custom patterns can be added to `autorag-server/app/guardrails/input/pii_detector.py` by Team 8 only, following a security review.
+Custom patterns can be added to `autorag-server/app/services/pii_engine.py` by Team 8 only, following a security review. This is the **single canonical PII pattern source** (consolidated 13-Jul-2026, P0.7-1) — `app/guardrails/input/pii_detector.py` and `app/services/pii_service.py` are now thin compatibility wrappers that delegate here; no active code path may define its own PII regex. Before this consolidation, those two files had independent, non-identical pattern sets, meaning PII coverage was silently path-dependent (e.g. a live query masked SSNs/credit cards but a document upload didn't, or vice versa) — do not reintroduce a second pattern source.
 
 ---
 
@@ -39,7 +39,7 @@ PII masking is **mandatory** (cannot be disabled in dev, staging, or production)
 
 ## Implementation
 
-- **Runtime**: `autorag-server/app/guardrails/input/pii_detector.py` → `mask_pii()`
+- **Runtime**: `autorag-server/app/services/pii_engine.py` (canonical patterns) → `mask_pii()`, exposed via the `app/guardrails/input/pii_detector.py` compatibility wrapper for existing call sites
 - **Integration**: All masking goes through `GuardrailPipeline.run_input_guards()`
-- **Technology**: Custom regex-based detection (NOT Custom PII Detection & Masking Functions — v3.0 decision)
+- **Technology**: Custom regex-based detection — this project's own "Custom PII Detection & Masking Functions" (the v3.0 replacement for the deprecated Presidio-based approach; do not reintroduce Presidio)
 - **Logging**: Redaction count is logged at DEBUG; masked content is never logged
