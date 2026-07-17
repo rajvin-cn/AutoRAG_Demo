@@ -6,7 +6,7 @@ Product Requirements Document  ·  v3.0
 
 9-Agent LangGraph Architecture  ·  Advanced Chunking  ·  Supabase Stack  ·  EURI Unified Gateway  ·  ECR + ECS Fargate
 
-Version 3.1   |   12-Jul-2026 (line-by-line audit against live codebase)   |   CONFIDENTIAL
+Version 3.2   |   17-Jul-2026 (line-by-line audit against live codebase)   |   CONFIDENTIAL
 
 Euron AI Product Engineering 2.0   |   For Engineering & Product Review
 
@@ -383,7 +383,7 @@ Each component is normalized 0–1. The total score ranges 0–1. Score ≥ 0.85
 | AWS ECR | Container registry — immutable SHA tags | P1 | AWS credentials |
 | AWS ECS Fargate | Serverless container execution — staging + production | P1 | AWS credentials |
 | AWS CloudWatch | Logs and basic metrics in Phase 1 | P1 | AWS credentials |
-| Prometheus + Grafana | Full observability stack (8 dashboards) | P1 | Prometheus connection string |
+| Prometheus + Grafana | Full observability stack (2 dashboards: overview + 8-panel AIOps) | P1 | Prometheus connection string |
 | Local Inference (optional) | Gemini Flash 3.5 / vLLM for on-premise / air-gapped deployments | P1 (on-prem only) | inference_mode: local |
 
 
@@ -417,7 +417,7 @@ Each component is normalized 0–1. The total score ranges 0–1. Score ≥ 0.85
 | retrieval_chunks | Chunk-level metadata — source_uri, chunk_strategy, page_number |
 | documents | F-17: uploaded document tracking — status, tags, categories, embedding_status, chunk_count |
 | deployments | ECS task definition ARN, status, deployed_at, rolled_back_at, health_check_score |
-| audit_log | Append-only — INSERT-ONLY — 13 event types — no UPDATE/DELETE ever |
+| audit_log | Append-only — INSERT-ONLY — 14 event types — no UPDATE/DELETE ever |
 | organizations | Multi-tenant root — every other table scopes to `organization_id` |
 | users | User accounts |
 
@@ -592,10 +592,12 @@ MLflow logs `cost_per_query_usd`, `latency_p95_ms`, `unified_score`, `total_toke
 
 The Next.js dashboard ships with 19 task-tracked screens across five workflows (11 from Sprint 4/Phase E + 8 from Sprint 6/Phase F). The 3-layer evaluation results (RAGAS + Adversarial) are shown within the existing Score Card and Failure Detail screens.
 
-> Note (12-Jul-2026): the 19 screens below are the task-tracked subset with an assigned task ID.
-> `autorag-client/app/` actually contains **36** `page.tsx` routes — the remainder (`/chat`, `/chunks`,
-> `/cost`, `/datasets`, `/embeddings`, `/infrastructure`, `/prompts`, `/security`, `/workflow`, and
-> `/agents` + `/agents/[agent]`) were built without a formal PRD task entry. See
+> Note (12-Jul-2026, count re-verified 17-Jul-2026): the 19 screens below are the task-tracked
+> subset with an assigned task ID. `autorag-client/app/` now contains **37** `page.tsx` routes
+> (was 36 at the 12-Jul-2026 audit — `/dashboard/[id]` did not exist yet at that exact moment;
+> it was added later the same day, see the E-6 row above) — the untracked remainder (`/chat`,
+> `/chunks`, `/cost`, `/datasets`, `/embeddings`, `/infrastructure`, `/prompts`, `/security`,
+> `/workflow`, and `/agents` + `/agents/[agent]`) were built without a formal PRD task entry. See
 > `project_docs/PROJECT_TREE.md` Section 3 for the full page list.
 
 ⚠️ CORRECTED 17-Jul-2026: this table previously duplicated an older, superseded
@@ -618,7 +620,7 @@ for the authoritative token table.
 | Forgot Password | `/(auth)/forgot-password` | E-9 ✅ | Reset link sent via Supabase Auth |
 | Dashboard | `/dashboard` | E-4 ✅ | Pipeline list, KPI cards, HITL approval queue |
 | Configurator Wizard | `/configurator` | E-5 ✅ | 6-step wizard: Upload → Chunking → Retrieval → Generation → Eval → Deploy |
-| Pipeline Progress | `/dashboard/[id]` | E-6 ❌ **NOT BUILT** | Real-time 9-agent node map with live status — corrected 12-Jul-2026: `autorag-client/app/dashboard/` contains only `page.tsx`, no `[id]/page.tsx`. TASK_TRACKER.md marks E-6 done based on a different, since-superseded route; needs re-verification or re-opening as a task. |
+| Pipeline Progress | `/dashboard/[id]` | E-6 ✅ | Real-time 9-agent node map with live status. Flagged missing by a 12-Jul-2026 audit (route didn't exist yet); built the same day as `app/dashboard/[id]/page.tsx` + `components/dashboard/PipelineRunView.tsx` (429 lines) — re-verified present 17-Jul-2026. |
 | Retrieval | `/retrieve` | E-10 ✅ | Query → Rewrite → Chunks with scores → Latency breakdown |
 | Evaluation | `/evaluation` | E-11 ✅ | Unified Score gauge + RAGAS metrics + hallucination score |
 | Deployment | `/deploy` | E-12 ✅ | Blue/Green traffic split + Promote/Rollback controls |
@@ -674,9 +676,15 @@ Phase 1 deploys to ECR + ECS Fargate — not Kubernetes. This removes 2–3 week
 
 ## 16.2  CI/CD Pipeline (8 Stages)
 
-> Status (12-Jul-2026): Stages 1-4 (`lint.yml`, `test.yml`, `security.yml`, `docker-build.yml`) run
-> live on every push/PR. Stages 5-8 exist as `deploy.disabled.yml` / `infra.disabled.yml` in
-> `.github/workflows/` — disabled pending AWS infrastructure provisioning, not yet exercised in CI.
+> Status (17-Jul-2026): Stages 1-4 (`lint.yml`, `test.yml`, `security.yml`, `docker-build.yml`) run
+> live on every push/PR. Stages 5-8 are meant to be disabled pending AWS infrastructure
+> provisioning: `deploy.yml.disabled` (renamed 16-Jul-2026 for a real worker-image gap, see its own
+> header comment) is correctly inert. **`infra.disabled.yml` is not** — it still ends in `.yml`, so
+> by the exact same GitHub Actions loading rule `deploy.yml.disabled`'s header documents (any
+> `.yml`/`.yaml` file under `.github/workflows/` runs regardless of extra dots in the name), this
+> file is live and would trigger `terraform validate`/`plan` on the next matching push. Needs the
+> same fix applied to it (`infra.yml.disabled`) or removal if genuinely unneeded — not yet done as
+> of this audit.
 
 | Stage | Tool | Action | Pass Criteria |
 | --- | --- | --- | --- |
@@ -841,6 +849,6 @@ Blockers: raised by Wednesday EOD in #autorag-eng — Engineering Lead unblocks 
 
 **Vector Database**: A database optimized for storing and searching numerical vectors (embeddings). Used to find documents similar to a user's query.
 
-AutoRAG  |  PRD v3.1  |  Euron AI Product Engineering 2.0  |  12-Jul-2026
+AutoRAG  |  PRD v3.2  |  Euron AI Product Engineering 2.0  |  17-Jul-2026
 
 CONFIDENTIAL — For Engineering & Product Review

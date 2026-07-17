@@ -1,6 +1,6 @@
 # AutoRAG Architect -- Complete Project Tree
 
-**Version**: v3.4 | **Updated**: 12-Jul-2026 (IST)
+**Version**: v3.5 | **Updated**: 17-Jul-2026 (IST)
 **Purpose**: Master reference for every file and folder in the repository
 
 > **Note**: `project-guides/` was removed 17-Jul-2026 (project 100% complete; the two
@@ -93,7 +93,11 @@ autorag-server/
 |       |-- 0006_add_agent_metrics.py <- agent_metrics table (ADR-006)
 |       |-- 0007_audit_log_add_guardrail_blocked.py   <- guardrail_blocked event type
 |       |-- 0008_add_documents_table.py               <- Document model table (F-17 vertical slice)
-|       `-- 0009_add_failed_status_to_evaluation_runs.py <- adds 'failed' to evaluation_runs status CHECK constraint
+|       |-- 0009_add_failed_status_to_evaluation_runs.py <- adds 'failed' to evaluation_runs status CHECK constraint
+|       |-- 0010_add_agent_execution_metadata.py       <- agent execution metadata columns
+|       |-- 0011_audit_log_add_pii_redacted.py         <- pii_redacted event type (P0.7-2)
+|       |-- 0012_add_document_ingestion_evidence.py    <- document ingestion evidence columns
+|       `-- 0013_add_draft_status_to_pipelines.py      <- adds 'draft' to pipelines status CHECK constraint
 |
 |-- app/
 |   |-- main.py                   <- FastAPI app entry, lifespan (startup + org seed for local)
@@ -173,7 +177,7 @@ autorag-server/
 |   |       `-- __init__.py
 |   |
 |   |-- models/                   <- SQLAlchemy ORM models
-|   |   |-- audit_log.py          <- AuditLog (INSERT-ONLY, 13 event types -- see APPROVED_EVENT_TYPES)
+|   |   |-- audit_log.py          <- AuditLog (INSERT-ONLY, 14 event types -- see APPROVED_EVENT_TYPES)
 |   |   |-- base.py               <- DeclarativeBase + UUID v7 mixin
 |   |   |-- deployment.py         <- Deployment record
 |   |   |-- document.py           <- Document (F-17: upload/status/tags/categories tracking)
@@ -356,11 +360,10 @@ autorag-client/
 |   |-- configurator/page.tsx     <- E-5: 6-step setup wizard
 |   |-- cost/page.tsx             <- Cost analytics dashboard
 |   |-- dashboard/
-|   |   `-- page.tsx              <- E-4: pipeline list + KPI cards + HITL queue
-|   |                                <- NOTE (12-Jul-2026): dashboard/[id] (per-pipeline real-time
-|   |                                   9-agent node map) does NOT exist in code, despite PRD line 597
-|   |                                   marking E-6 "done". Corrected in AutoRAG_PRD_v3_0.md during
-|   |                                   this audit -- do not re-add this line until the route is built.
+|   |   |-- page.tsx              <- E-4: pipeline list + KPI cards + HITL queue
+|   |   `-- [id]/page.tsx         <- E-6: per-pipeline real-time 9-agent node map
+|   |                                (PipelineRunView.tsx, 429 lines) -- flagged missing by a
+|   |                                12-Jul-2026 audit, built same day, re-verified present 17-Jul-2026
 |   |-- datasets/page.tsx         <- Dataset management
 |   |-- deploy/page.tsx           <- E-12: Blue/Green deployment control
 |   |-- diagnose/page.tsx         <- Diagnoser workspace
@@ -732,7 +735,7 @@ Governance, rules, specs, and memory for the entire project.
 |
 |-- CLAUDE.md                     <- MASTER CONTRACT (read before writing any code)
 |-- PLAN.md                       <- 7-phase roadmap + 28-engineer team matrix (Phase A-G)
-|-- TASK_TRACKER.md               <- Unified execution board -- 107/107 COMPLETE
+|-- TASK_TRACKER.md               <- Unified execution board -- 107/108 DONE, G-7 OPEN
 |-- MEMORY.md                     <- Institutional memory index
 |-- README.md                     <- .claude/ navigation guide
 |-- settings.json                 <- Claude Code hooks + permissions config
@@ -940,8 +943,9 @@ security/
     |   |-- hallucination-policy.md
     |   `-- compliance-policy.md
     `-- test-datasets/
-        |-- adversarial-qa.json   <- 10 unanswerable questions (SEALED)
-        `-- jailbreak-prompts.json
+        `-- adversarial-qa.json   <- 10 unanswerable questions (SEALED) -- the ONLY committed
+                                     dataset; jailbreak-prompts.json / injection-prompts.json do
+                                     NOT exist -- open gap, tracked as task G-7 (found 17-Jul-2026)
 ```
 
 ---
@@ -955,11 +959,18 @@ security/
 |   |-- test.yml                  <- Stages 2-3: pytest + Vitest + integration
 |   |-- security.yml              <- gitleaks + bandit + pip-audit (daily + every push)
 |   |-- docker-build.yml          <- Stage 4: Docker image build validation
-|   |-- deploy.disabled.yml       <- Stages 5-8: ECS staging + smoke + manual + production (disabled pending cloud setup)
-|   `-- infra.disabled.yml        <- Terraform validate + plan (disabled pending cloud setup)
+|   |-- deploy.yml.disabled       <- Stages 5-8: ECS staging + smoke + manual + production (correctly
+|   |                                inert -- renamed 16-Jul-2026, real worker-image gap, see its
+|   |                                own header comment)
+|   `-- infra.disabled.yml        <- Terraform validate + plan -- **NOT actually inert**: this
+|                                     filename still ends in .yml, so GitHub Actions loads it
+|                                     regardless of the extra ".disabled" in the middle; needs the
+|                                     same fix as deploy.yml.disabled (rename to infra.yml.disabled)
+|                                     -- found 17-Jul-2026, not yet fixed
 ```
 
-> `deploy.yml` and `infra.yml` are `.disabled` until AWS infrastructure is provisioned.
+> `deploy.yml.disabled` and `infra.disabled.yml` are meant to be disabled until AWS infrastructure
+> is provisioned. Only `deploy.yml.disabled` actually is — see the note above.
 
 ---
 
@@ -1029,7 +1040,7 @@ project_docs/
 |-- README.md
 |-- PROJECT_TREE.md               <- THIS FILE
 |-- ROLLBACK_STRATEGY.md          <- Per-task + per-team rollback commands, emergency ECS rollback steps
-|-- autorag-task-tracker.html     <- Live visual task tracker -- all 107 tasks, sprint boards, dependency flow
+|-- autorag-task-tracker.html     <- Live visual task tracker -- 107/108 tasks, sprint boards, dependency flow
 |-- 1_Introduction/
 |   `-- Introduction.md
 |-- 2_BRD/
@@ -1090,33 +1101,45 @@ up, at which point the scaffold gets recreated from scratch.
 |--------|-------|
 | LangGraph agents | 9 (ingestion to deployer) |
 | Agent failure types | 6 (F-01 to F-06; F-06 = quality drift added G-6) |
-| API routes | 15 core (incl. documents.py) + projects/audit bridge routes |
+| API routes | 38 total (route-decorator-verified 16-Jul-2026), 15 route files |
 | Coding rules | 18 (numbered 00-99) |
 | Architectural Decision Records | 8 |
 | Grafana dashboards | 2 (overview + aiops) |
 | Operator runbooks | 5 |
-| Alembic migrations | 9 (0001-0009) |
-| Frontend pages (routes) | 30+ |
+| Alembic migrations | 13 (0001-0013) |
+| Frontend pages (routes) | 37 (`page.tsx` count, re-verified 17-Jul-2026) |
 | Frontend component groups | 22 |
 | Unit tests (backend) | 24 files |
 | Integration tests (backend) | 8 files |
 | E2E tests (frontend) | 5 files |
 | Skills (playbooks) | 32 |
 | Team members | 28 (10 teams) |
-| Completed tasks | 107/107 (Phases A-G) |
+| Completed tasks | 107/108 (Phases A-G) -- G-7 OPEN |
 
-> **Known gaps as of 12-Jul-2026** (see `testing/results/SESSION_HISTORY.md`'s 11/12-Jul-2026 entries
-> for detail; current status: `testing/results/MVP_FINAL_READINESS_CHECKLIST.md`): `dashboard/[id]` per-pipeline
-> live agent map does not exist despite PRD line 597 marking it done; the PDF preview panel
-> (`components/documents/PreviewPanel.tsx`) crashes under Next.js 15's webpack bundler due to an
-> unresolved react-pdf/pdfjs-dist incompatibility, isolated to that one panel and tracked via
-> `test.fixme()` in `e2e/documents.spec.ts`.
+> **Known gaps as of 17-Jul-2026** (see `testing/results/SESSION_HISTORY.md`'s 11/12-Jul-2026 entries
+> for detail; current status: `testing/results/MVP_FINAL_READINESS_CHECKLIST.md`): the PDF preview
+> panel (`components/documents/PreviewPanel.tsx`) crashes under Next.js 15's webpack bundler due to
+> an unresolved react-pdf/pdfjs-dist incompatibility, isolated to that one panel and tracked via
+> `test.fixme()` in `e2e/documents.spec.ts`; and task **G-7** — a jailbreak/injection red-team
+> dataset does not exist despite the runtime detector (`jailbreak_detector.py`) running in
+> production (Team 8 / Gopinadh Bapatla, `OPEN — BACKLOG`).
+>
+> **Resolved 17-Jul-2026**: the `dashboard/[id]` per-pipeline live agent map gap noted here as of
+> 12-Jul-2026 was fixed the same day it was found (`[id]/page.tsx` + `PipelineRunView.tsx`,
+> 429 lines) — re-verified present today.
 
 ---
 
-*Last updated: 12-Jul-2026 (IST) | Version: v3.4*
+*Last updated: 17-Jul-2026 (IST) | Version: v3.5*
 *Moved from project-guides/ to project_docs/ on 10-Jul-2026*
 *12-Jul-2026: line-by-line audit against live codebase -- added Documents vertical slice (model,
 repo, service, routes, migrations 0008-0009), testing/ section, architecture/+mydocs/ root entries,
 manual-run.spec.ts, RunEvaluationPanel.tsx; corrected audit_log event count (12->13) and removed
 the non-existent dashboard/[id] route claim.*
+*17-Jul-2026: full re-audit as part of a project_docs/ deep dive. dashboard/[id] route confirmed
+built (was flagged missing 12-Jul-2026, fixed same day, re-verified here); audit_log event count
+corrected again (13->14, pii_redacted was missing); migrations list extended 0009->0013; frontend
+page count corrected 30+/36->37; API route count aligned to the verified 38-endpoint figure used
+elsewhere; jailbreak-prompts.json corrected from "exists" to "does not exist, tracked as G-7";
+deploy.disabled.yml corrected to its real filename deploy.yml.disabled, and a real bug flagged:
+infra.disabled.yml still ends in .yml so GitHub Actions has not actually disabled it.*

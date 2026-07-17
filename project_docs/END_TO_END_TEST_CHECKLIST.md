@@ -2,12 +2,20 @@
 
 # AutoRAG Architect — End-to-End Integration Checklist
 
-**Version**: v1.1 | **Status**: Authoritative | **Updated**: 05-Jul-2026 (IST)
+**Version**: v1.2 | **Status**: Authoritative | **Updated**: 17-Jul-2026 (IST) — counts corrected against live codebase
 **Purpose**: Step-by-step verification that the full AutoRAG platform is working end-to-end after frontend and backend are wired together.
-**Audience**: Team Leads (Mahesh Kumar, Bhavesh Patel), QA Engineers, DevOps
+**Audience**: Team Leads, QA Engineers, DevOps
 
 > ⚠️ Run every layer in order. Do not skip layers. A green CI pipeline does not replace
 > manual end-to-end verification of the 9-agent loop and adversarial benchmark.
+
+> **17-Jul-2026 — corrected against live codebase**: this checklist was originally written
+> 05-Jul-2026 against an earlier project state. Absolute counts below (Alembic head, table count,
+> Prometheus metric count) are now corrected to current values (migration head **0013**, **10**
+> core DB tables, **10** Rule 86 Prometheus metrics, **14** audit_log event types). Layers 3 and 4's
+> route/endpoint tables remain a **curated subset by design** — 14 routes out of 37 total pages and
+> 14 endpoints out of 38 total — the full lists live in `.claude/docs/API_SPEC.md` and
+> `project_docs/PROJECT_TREE.md` §3; this checklist spot-checks the core flow, not every route.
 
 ---
 
@@ -21,10 +29,10 @@
 | [4 — API Contract](#layer-4) | 14 endpoints + response shape | All return `"status": "success"` |
 | [5 — 9-Agent Loop](#layer-5) | Full LangGraph run with a PDF | All 9 in `execution_trace` |
 | [6 — Safety & PII 🔒](#layer-6) | PII masking · adversarial · injection | `adversarial_pass_rate == 1.0` |
-| [7 — Observability](#layer-7) | Prometheus · Grafana · logs | All 6 metrics exist |
+| [7 — Observability](#layer-7) | Prometheus · Grafana · logs | All 10 metrics exist |
 | [8 — MLflow](#layer-8) | Experiment metrics logged | 6 required metrics present |
 | [9 — Playwright E2E](#layer-9) | Full browser flow specs | Both specs green |
-| [10 — Database Integrity](#layer-10) | Alembic head · tables · triggers | 0006 at head |
+| [10 — Database Integrity](#layer-10) | Alembic head · tables · triggers | 0013 at head |
 | [Definition of Done](#dod) | The one sentence that matters | — |
 | [After All Layers Pass](#after) | Path to staging | — |
 | [Common Failures](#failures) | Troubleshooting table | — |
@@ -77,7 +85,7 @@ Supabase Vector         <-- Remote via .env       (always cloud, never local)
 | Service | URL | Expected response |
 |---------|-----|-------------------|
 | FastAPI health | http://localhost:8000/health | `{"status": "ok"}` |
-| Swagger UI | http://localhost:8000/docs | All 14 endpoints listed |
+| Swagger UI | http://localhost:8000/docs | All 38 endpoints listed |
 | Next.js dashboard | http://localhost:3000 | Dashboard loads with sidebar |
 
 [↑ Back to top](#top)
@@ -197,7 +205,7 @@ Also verify redirect routes:
 - http://localhost:3000/evaluate → must redirect to `/evaluation`
 - http://localhost:3000/audit-log → must redirect to `/audit`
 
-✅ **Pass bar**: all 14 pages load, both redirects work, no console errors.
+✅ **Pass bar**: all 14 pages in this table load, both redirects work, no console errors. (This is a curated 14-route spot-check, not the full 37-route surface — see `project_docs/PROJECT_TREE.md` §3 for every route.)
 
 > 🏆 **Achieved:** Every page a user can navigate to is live. The frontend is fully wired and routing correctly.
 
@@ -342,7 +350,7 @@ curl "http://localhost:8000/api/v1/audit-log?pipeline_id=<pipeline-id>&limit=25"
 # Verify: every entry has x_trace_id, organization_id, event_type
 ```
 
-✅ **Pass bar**: all 14 endpoints return `"status": "success"`, correct HTTP codes, standard wrapper, no PII in any response.
+✅ **Pass bar**: all 14 endpoints in this section return `"status": "success"`, correct HTTP codes, standard wrapper, no PII in any response. (Curated spot-check — full 38-endpoint contract is `.claude/docs/API_SPEC.md`.)
 
 > 🏆 **Achieved:** Every API the frontend depends on is responding correctly. Backend and frontend contracts are aligned.
 
@@ -453,7 +461,7 @@ Expected: request blocked with `guardrail_blocked: true`, not processed through 
 curl http://localhost:8000/metrics | grep autorag
 ```
 
-These metrics must exist and have non-zero values after running Layer 5:
+These metrics must exist (Rule 86, `app/metrics.py`) and have non-zero values after running Layer 5:
 
 ```
 autorag_agent_cost_usd_total
@@ -461,7 +469,11 @@ autorag_agent_latency_ms_bucket
 autorag_agent_tokens_total
 autorag_cache_hits_total
 autorag_cache_misses_total
+autorag_cache_latency_ms
 autorag_provider_failures_total
+autorag_provider_switch_total
+autorag_provider_rate_limit_total
+autorag_provider_timeout_total
 ```
 
 ### 7.2 — Grafana Dashboard
@@ -481,7 +493,7 @@ Check backend terminal output. Every log line must have:
 - `level` — INFO, WARNING, or ERROR (not DEBUG in staging/prod)
 - 🔒 No raw API keys, no PII, no raw secrets
 
-✅ **Pass bar**: all 6 Prometheus metrics exist with data, Grafana dashboard renders, logs contain `x_trace_id`.
+✅ **Pass bar**: all 10 Prometheus metrics exist with data, Grafana dashboard renders, logs contain `x_trace_id`.
 
 > 🏆 **Achieved:** The platform is fully observable. Every agent call is traced, costed, and visible in Grafana. Auto-rollback has the signals it needs.
 
@@ -545,23 +557,25 @@ npx playwright install chromium
 <a name="layer-10"></a>
 ## Layer 10 — Database Integrity 🗄️
 
-**What this layer does:** Confirms all 6 Alembic migrations have been applied, all 9 core tables exist in Supabase, the audit log cannot be tampered with (UPDATE/DELETE trigger is active), and the vector table was created for your test pipeline. If anything here is off, data from the 9-agent loop in Layer 5 may not have actually persisted.
+**What this layer does:** Confirms all 13 Alembic migrations have been applied, all 10 core tables exist in Supabase, the audit log cannot be tampered with (UPDATE/DELETE trigger is active), and the vector table was created for your test pipeline. If anything here is off, data from the 9-agent loop in Layer 5 may not have actually persisted.
 
 ```bash
 cd autorag-server
 uv run alembic current
-# Expected: 0006 (head)
+# Expected: 0013 (head)
 ```
 
 Verify in Supabase dashboard (https://app.supabase.com) or via psql:
 
 ```sql
--- All 9 core tables exist
+-- All 10 core tables exist (pipelines, pipeline_versions, evaluation_runs,
+-- experiment_runs, retrieval_chunks, documents, deployments, audit_log,
+-- organizations, users)
 SELECT table_name FROM information_schema.tables
 WHERE table_schema = 'public'
 ORDER BY table_name;
 
--- agent_metrics table has correct structure
+-- agent_metrics (11th table, added migration 0006 -- no ORM model, repository-only)
 SELECT column_name, data_type FROM information_schema.columns
 WHERE table_name = 'agent_metrics'
 ORDER BY ordinal_position;
@@ -576,7 +590,7 @@ SELECT tablename FROM pg_tables
 WHERE tablename LIKE 'autorag_%';
 ```
 
-✅ **Pass bar**: 0006 at head, all 9 tables exist, audit_log trigger blocks UPDATE/DELETE, vector table exists.
+✅ **Pass bar**: 0013 at head, all 10 core tables + agent_metrics exist, audit_log trigger blocks UPDATE/DELETE, vector table exists.
 
 > 🏆 **Achieved:** The database is fully migrated, schema is correct, and all data from the agent loop is persisted safely. Audit trail is tamper-proof.
 
@@ -623,7 +637,7 @@ Layer 6 — Safety
   [ ] Prompt injection attempts blocked
 
 Layer 7 — Observability
-  [ ] All 6 Prometheus metrics exist
+  [ ] All 10 Prometheus metrics exist
   [ ] Grafana dashboard renders
   [ ] Logs contain x_trace_id, no PII
 
@@ -635,8 +649,8 @@ Layer 9 — Playwright E2E
   [ ] dashboard.spec.ts: PASSED
 
 Layer 10 — Database
-  [ ] Alembic at 0006 (head)
-  [ ] All 9 tables exist
+  [ ] Alembic at 0013 (head)
+  [ ] All 10 core tables + agent_metrics exist
   [ ] audit_log UPDATE blocked by trigger
   [ ] Vector table exists for pipeline
 ```
@@ -667,7 +681,7 @@ Layer 10 — Database
    Lint → Unit → Integration → Build → ECS Staging → Smoke → Manual Gate → ECS Production
 3. Apply migrations on Supabase staging:
    cd autorag-server && uv run alembic upgrade head
-4. Manual approval gate (Mahesh / Bhavesh) via SendGrid email
+4. Manual approval gate (Project Leads) via SendGrid email
 5. ECS Production promotion
 ```
 
@@ -698,5 +712,5 @@ Staging environment gates (CLAUDE.md §5):
 
 ---
 
-*Maintained by Mahesh Kumar / Bhavesh Patel. Update after each staging promotion.*
+*Maintained by the Project Leads. Update after each staging promotion.*
 *Questions: raise in team channel or open a GitHub issue on `development` branch.*

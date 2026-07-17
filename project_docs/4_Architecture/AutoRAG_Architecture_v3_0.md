@@ -2,9 +2,9 @@
 
 ## Enterprise Architecture Design Document
 
-Version 3.1 · 12-Jul-2026 · Derived from PRD v3.1
+Version 3.2 · 17-Jul-2026 · Derived from PRD v3.2
 
-**Version 3.1 | 12-Jul-2026 (line-by-line audit against live codebase) | CONFIDENTIAL**
+**Version 3.2 | 17-Jul-2026 (line-by-line audit against live codebase) | CONFIDENTIAL**
 
 *Prepared by Euron AI Product Engineering*
 
@@ -46,7 +46,9 @@ AutoRAG v3.0 is a production-ready architecture for a 9-agent autonomous RAG qua
 
 **The 5-Layer Stack:**
 
-Layer 1: Next.js Dashboard (36 pages) + VS Code Extension
+Layer 1: Next.js Dashboard (37 pages) — VS Code Extension descoped from Phase 1
+  (task F-10, `BACKLOG`; scaffold removed 17-Jul-2026, zero functionality had
+  been built; plan preserved in `.claude/docs/v4-product-vision.md`)
 Layer 2: FastAPI API (38 REST endpoints, route-decorator-verified 16-Jul-2026)
 Layer 3: LangGraph + Redis (Task coordination)
 Layer 4: 9 Python Agents (Orchestrated workflow)
@@ -129,7 +131,7 @@ Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
 | Diagnoser Agent | Python + LLM | 6-type classification (incl. F-06 Quality Drift) + RAGAS signal interpretation | LangGraph node |
 | Improver Agent | Python + LangGraph | 3–5 variants; approval gate | LangGraph node |
 | Deployer Agent | Python + AWS ECS | ECS task definition update; health check; rollback | LangGraph node |
-| Dashboard | Next.js 15 + Tailwind | 36-page UI; real-time score cards | 3–8 ECS tasks; CloudFront |
+| Dashboard | Next.js 15 + Tailwind | 37-page UI; real-time score cards | 3–8 ECS tasks; CloudFront |
 | Supabase | PostgreSQL 15 | 10 core tables; audit_log; LangGraph checkpoints | Multi-AZ managed service |
 | Supabase Vector | pgvector (HNSW) | Vector similarity search; 1 table per pipeline version | Managed within PostgreSQL |
 | Supabase Storage | Cloud Object Store | Raw docs + chunks + ML artifacts | Unlimited scale; managed |
@@ -346,16 +348,17 @@ Masked Document (never PII exposed downstream)
 
 ### Audit Log — INSERT-ONLY
 
-13 event types recorded, never modified or deleted (see `APPROVED_EVENT_TYPES` in
+14 event types recorded, never modified or deleted (see `APPROVED_EVENT_TYPES` in
 `autorag-server/app/models/audit_log.py` — corrected 12-Jul-2026 from an earlier draft's
-dot-notation names, which were never implemented):
+dot-notation names, which were never implemented; count corrected 17-Jul-2026, `pii_redacted`
+was missing from the list below):
 
 ```sql
 CREATE RULE audit_log_no_update AS ON UPDATE TO audit_log DO INSTEAD NOTHING;
 CREATE RULE audit_log_no_delete AS ON DELETE TO audit_log DO INSTEAD NOTHING;
 ```
 
-Event types: pipeline_created, pipeline_updated, ingest_started, ingest_completed, eval_started, eval_completed, deploy_started, deploy_completed, rollback_triggered, hitl_approved, hitl_rejected, cost_limit_exceeded, guardrail_blocked
+Event types: pipeline_created, pipeline_updated, ingest_started, ingest_completed, eval_started, eval_completed, deploy_started, deploy_completed, rollback_triggered, hitl_approved, hitl_rejected, cost_limit_exceeded, guardrail_blocked, pii_redacted
 
 ---
 
@@ -363,9 +366,13 @@ Event types: pipeline_created, pipeline_updated, ingest_started, ingest_complete
 
 ### CI/CD: 8-Stage Gate Chain
 
-> Status (12-Jul-2026): Stages 1-4 run live (`.github/workflows/lint.yml`, `test.yml`,
-> `security.yml`, `docker-build.yml`). Stages 5-8 exist as `deploy.disabled.yml` /
-> `infra.disabled.yml` — disabled pending AWS infrastructure provisioning.
+> Status (17-Jul-2026): Stages 1-4 run live (`.github/workflows/lint.yml`, `test.yml`,
+> `security.yml`, `docker-build.yml`). Stages 5-8 are meant to be disabled pending AWS
+> infrastructure provisioning: `deploy.yml.disabled` is correctly inert. **`infra.disabled.yml`
+> is not** — it still ends in `.yml`, so GitHub Actions loads it regardless of the extra
+> `.disabled` in the middle of the filename and it would run on the next matching push. See
+> `project_docs/3_PRD/AutoRAG_PRD_v3_0.md` §16.2 for the full explanation; not yet fixed as of
+> this audit.
 
 ```
 Stage 1: Lint (ruff + mypy + ESLint)
@@ -571,6 +578,6 @@ The architecture supports Phase 1 MVP (26 June 2026) on ECS Fargate with zero Ku
 
 **X-Trace-ID**: A unique identifier that travels with a request from API → LangGraph → logs → metrics. Enables end-to-end debugging and observability.
 
-AutoRAG  |  Architecture v3.1  |  Euron AI Product Engineering 2.0  |  12-Jul-2026
+AutoRAG  |  Architecture v3.2  |  Euron AI Product Engineering 2.0  |  17-Jul-2026
 
 CONFIDENTIAL — For Engineering & Product Review

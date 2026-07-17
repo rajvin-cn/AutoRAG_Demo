@@ -1,6 +1,6 @@
 # AutoRAG Low-Level Design (LLD) — v3.0
 
-**Version**: 3.2 | **Platform**: v3.0 | **Date**: 12-Jul-2026 (line-by-line audit against live codebase — Sections 3, 5, 17 flagged as planning-stage/drifted, see inline notes)
+**Version**: 3.3 | **Platform**: v3.0 | **Date**: 17-Jul-2026 (line-by-line audit against live codebase — Sections 3, 5, 16, 17 flagged as planning-stage/drifted, see inline notes)
 
 ---
 
@@ -471,17 +471,22 @@ async def agent_name(state: GraphState) -> GraphState:
 
 **Ownership Map**:
 
+> Corrected 17-Jul-2026 against the frozen `.claude/docs/GRAPH_STATE.md` contract — the previous
+> version of this table gave both Observer and Diagnoser a claim on `failure_type`, which violates
+> graph-state-governance.md Rule 2 (one owner per field, no exceptions). Observer is a read/monitoring
+> stage in the real contract — it triggers routing decisions but owns no GraphState output field of
+> its own; `failure_type` belongs to Diagnoser alone.
+
 | Agent | Owned Output Fields |
 | --- | --- |
-| Ingestion | retrieved_chunks (initial) |
-| Query Rewriter | rewritten_query |
-| Builder | retrieved_chunks (enhanced) |
-| Context Compressor | compressed_context |
-| Evaluator | unified_score, ragas_scores, adversarial_pass_rate |
-| Observer | failure_type (classification) |
-| Diagnoser | failure_type (diagnosis) |
-| Improver | variant_configs |
-| Deployer | deploy_status |
+| Query Rewriter | rewritten_query, query_embedding |
+| Builder | retrieval_strategy, retrieved_chunks, retrieved_document_count, retrieval_latency_ms, hyde_document |
+| Context Compressor | compressed_context, token_count |
+| Evaluator | generated_answer, unified_score, faithfulness_score, groundedness_score, relevance_score, ragas_scores, adversarial_pass |
+| Observer | (none — read-only monitoring stage; routes to Diagnoser on score drop, does not mutate GraphState) |
+| Diagnoser | failure_type, failure_analysis, retry_count |
+| Improver | variant_config, improvement_attempt, score_delta |
+| Deployer | deployment_decision, deploy_status, ecs_task_arn, rollback_reason |
 
 ---
 
@@ -860,6 +865,15 @@ All requests carry X-Trace-ID header. This ID flows through:
 
 ## 16. Error Codes and Domain Exceptions
 
+> **Corrected 17-Jul-2026**: like §3/§5/§17, this is a planning-stage table that does not match
+> `autorag-server/app/core/exceptions.py`. Real exception classes: `AutoRAGError` (base),
+> `DeploymentBlockedError`, `GuardrailBlockedError`, `PipelineNotFoundError`,
+> `EvaluationFailedError`, `LLMProviderError`, `CostLimitExceeded`, `TokenLimitExceeded` — no `E00x`
+> numeric codes exist anywhere in the codebase. **E008 in particular perpetuates a corrected wrong
+> mental model**: PII detection never "pauses" a pipeline — per PRD §12.1 (P0.7-4, 13-Jul-2026),
+> PII is masked in-line and ingestion continues; there is no PII review queue or blocking gate.
+> Treat this table as historical design intent only.
+
 | Code | Exception | Meaning |
 | --- | --- | --- |
 | E001 | PipelineNotFoundError | Pipeline does not exist |
@@ -869,7 +883,7 @@ All requests carry X-Trace-ID header. This ID flows through:
 | E005 | LLMFailureError | All LLM providers exhausted or failed |
 | E006 | EvaluationFailureError | Evaluation pipeline failed |
 | E007 | DeploymentFailureError | ECS deployment failed or health check failed |
-| E008 | PIIDetectionError | PII detection paused pipeline |
+| E008 | ~~PIIDetectionError~~ | ~~PII detection paused pipeline~~ — never implemented; PII is masked, not blocked (see note above) |
 | E009 | RollbackTriggeredError | Auto-rollback activated (error > 1%) |
 | E010 | ApprovalRequiredError | Improvement requires human approval |
 
@@ -958,7 +972,7 @@ autorag-server/
 
 ### autorag-client/ — Frontend Module Structure
 
-Next.js 15 App Router structure for Sprint 4 (Phase E) + Sprint 6 (Phase F) tasks. All 19 task-tracked screens listed below are complete except E-6 (see note). `autorag-client/app/` ships 36 total `page.tsx` routes — 17 more were built without a formal task ID (`/chat`, `/chunks`, `/cost`, `/datasets`, `/embeddings`, `/infrastructure`, `/prompts`, `/security`, `/workflow`, `/agents` + `/agents/[agent]`, etc. — see `project_docs/PROJECT_TREE.md` Section 3). Team 9 owns this entire package.
+Next.js 15 App Router structure for Sprint 4 (Phase E) + Sprint 6 (Phase F) tasks. All 19 task-tracked screens listed below are complete, including E-6 (re-verified 17-Jul-2026 — see note). `autorag-client/app/` ships 37 total `page.tsx` routes — the remainder were built without a formal task ID (`/chat`, `/chunks`, `/cost`, `/datasets`, `/embeddings`, `/infrastructure`, `/prompts`, `/security`, `/workflow`, `/agents` + `/agents/[agent]`, etc. — see `project_docs/PROJECT_TREE.md` Section 3). Team 9 owns this entire package.
 
 ```
 autorag-client/
@@ -970,9 +984,10 @@ autorag-client/
 │   │   ├── signup/page.tsx                  E-9 ✅
 │   │   └── forgot-password/page.tsx         E-9 ✅
 │   ├── dashboard/
-│   │   └── page.tsx                         E-4 ✅ (KPI cards + pipeline list + HITL queue)
-│   │                                        E-6 ❌ NOT BUILT -- [id]/page.tsx (real-time 9-agent
-│   │                                        node map) does not exist; corrected 12-Jul-2026
+│   │   ├── page.tsx                         E-4 ✅ (KPI cards + pipeline list + HITL queue)
+│   │   └── [id]/page.tsx                    E-6 ✅ (real-time 9-agent node map — flagged missing
+│   │                                        by a 12-Jul-2026 audit, built same day, re-verified
+│   │                                        present 17-Jul-2026)
 │   ├── configurator/page.tsx                E-5 ✅ (6-step wizard)
 │   ├── retrieve/page.tsx                    E-10 ✅ (query → rewrite → chunks → scores)
 │   ├── evaluation/page.tsx                  E-11 ✅ (Unified Score gauge + RAGAS + hallucination)
@@ -1066,6 +1081,6 @@ autorag-client/
 
 **X-Trace-ID**: A unique identifier that travels with a request from API → LangGraph → logs → metrics. Enables end-to-end request tracing for debugging and observability.
 
-AutoRAG  |  LLD v3.2  |  Euron AI Product Engineering 2.0  |  12-Jul-2026
+AutoRAG  |  LLD v3.3  |  Euron AI Product Engineering 2.0  |  17-Jul-2026
 
 CONFIDENTIAL — For Engineering & Product Review

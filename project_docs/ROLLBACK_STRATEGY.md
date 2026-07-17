@@ -1,7 +1,7 @@
 # Rollback Strategy — AutoRAG Architect
 
 **Branch:** development → staging → main
-**Updated:** 10-Jul-2026 (IST) | **Authority:** Mahesh Kumar / Bhavesh Patel
+**Updated:** 17-Jul-2026 (IST) | **Authority:** Project Leads
 
 ---
 
@@ -27,78 +27,78 @@ git push origin development
 
 | Date | Task | PR | Team | Merge Commit | Rollback Command |
 |------|------|----|------|-------------|-----------------|
-| 10-Jul-2026 | fix(deps): add pypdf, python-docx, pyyaml to pyproject.toml | -- | Mahesh | `b718909` | `git revert b718909 --no-edit` |
-| 10-Jul-2026 | fix(ingest): Markdown (.md/.markdown) upload support | -- | Mahesh | `abdba7d` | `git revert abdba7d --no-edit` |
-| 10-Jul-2026 | fix(demo): wire PDF upload chain — 5 blockers (Storage, chunking, pgvector, embed, audit log) | -- | Mahesh | `790465d` | `git revert 790465d --no-edit` — reverts 12 files across ingestion service, chunking, vector, audit |
-| 10-Jul-2026 | fix(client): 3 api-client URL/field bugs (/projects bridge, ingestDocument param, experiments prefix) | -- | Mahesh | `a6b052f` | `git revert a6b052f --no-edit` |
-| 10-Jul-2026 | fix(local-demo): 3 startup blockers (JWT default, auth bypass, org seed) | -- | Mahesh | `bd35aa5` | `git revert bd35aa5 --no-edit` |
-| 10-Jul-2026 | docs: V4-PLAN.md + gitignore V4-PLAN + PROJECT_TREE; PROJECT_TREE v3.2 + ROLLBACK_STRATEGY updated | -- | Mahesh | `fb52486` | `git revert fb52486 --no-edit` |
-| 10-Jul-2026 | feat(v3): eliminate all stubs — real JWT auth, Gemini embed, HITL interrupt(), experiments endpoint, LangGraph ainvoke(), playground API, decorators PII fix | -- | Mahesh | `14b3935` | `git revert 14b3935 --no-edit` ⚠️ reverts 18 files: auth, llm_service, workflow, main, routes, components |
-| 10-Jul-2026 | feat(g6): quality drift detection -- F-06 failure type (Plan v4) | -- | Mahesh | `ae7b693` | `git revert ae7b693 --no-edit` |
-| 10-Jul-2026 | feat(phase-g): complete G-1 through G-5 -- observability & operational excellence (Plan v4) | -- | Mahesh | `a0d98e8` | `git revert a0d98e8 --no-edit` |
-| 30-Jun-2026 | feat(scripts): add Pass 8 -- CHANGELOG/ROLLBACK auto-sync + fix Pass 1 cross-row regex bug | -- | Mahesh | `a8b00cd` | `git revert a8b00cd --no-edit` |
-| 30-Jun-2026 | docs: full 70-commit backfill into CHANGELOG.md + ROLLBACK_STRATEGY.md | -- | Mahesh | `5e6af7e` | `git revert 5e6af7e --no-edit` |
-| 30-Jun-2026 | docs(readme): sync phase/task stats | -- | Mahesh | `69f2a9d` | `git revert 69f2a9d --no-edit` |
-| 30-Jun-2026 | refactor(rules): Rule 25 -> Handbook Ch 10-14 | -- | Mahesh | `bfaa467` | `git revert bfaa467 --no-edit` |
-| 30-Jun-2026 | docs: standardize status label to PENDING | -- | Mahesh | `b32d4a3` | `git revert b32d4a3 --no-edit` |
-| 30-Jun-2026 | docs(html): temp task-force for E-10..E-14 | -- | Mahesh | `0a3433e` | `git revert 0a3433e --no-edit` |
-| 30-Jun-2026 | fix(html): dependency-flow + risk panel false-DONE fix | -- | Mahesh | `b5a1551` | `git revert b5a1551 --no-edit` |
-| 30-Jun-2026 | fix(starter-kits): D-14 cross-refs + E-10..E-14 ID collisions | -- | Mahesh | `b313a75` | `git revert b313a75 --no-edit` |
-| 30-Jun-2026 | **fix(tracker): revert 7 false-DONE tasks** (D-14, E-10..E-14, F-9) | -- | Mahesh | `d5c20dc` | `git revert d5c20dc --no-edit` ⚠️ also reverts the 6 dependent HTML/starter-kit commits above if reverted out of order |
-| 30-Jun-2026 | fix(html): sync task tracker to true Sprint 5/6 state | -- | Mahesh | `1d6ff82` | `git revert 1d6ff82 --no-edit` |
-| 30-Jun-2026 | docs(handbook): add Ch 27 Observer Dashboard, unblock F-21 ✅ | -- | Mahesh | `981a5bc` | `git revert 981a5bc --no-edit` |
-| 30-Jun-2026 | fix(html): dependency flow Sprint 4/5/6 sections | -- | Mahesh | `23012e5` | `git revert 23012e5 --no-edit` |
-| 30-Jun-2026 | fix(html): move F-14..F-21 rows to Phase F | -- | Mahesh | `b6f2fb0` | `git revert b6f2fb0 --no-edit` |
-| 30-Jun-2026 | docs(claude): sync PLAN + TASK_TRACKER for Sprint 6 | -- | Mahesh | `cac4b2b` | `git revert cac4b2b --no-edit` |
-| 30-Jun-2026 | fix(html): add F-21 ✅ row, total tasks to 92 | -- | Mahesh | `67ffef7` | `git revert 67ffef7 --no-edit` |
-| 30-Jun-2026 | fix(tracker): complete Sprint 6 subtasks from Ch 28-34 | -- | Mahesh | `214971f` | `git revert 214971f --no-edit` |
-| 30-Jun-2026 | feat(tracker): add Phase F Sprint 6 (F-14..F-20) | -- | Mahesh | `fb9ceea` | `git revert fb9ceea --no-edit` |
-| 30-Jun-2026 | docs(tracker): Team 5 card DONE, D-3 all done | -- | Mahesh | `af38739` | `git revert af38739 --no-edit` |
-| 30-Jun-2026 | docs(starter-kits): fix stale refs Teams 2-6, 9 | -- | Mahesh | `44900cb` | `git revert 44900cb --no-edit` |
-| 30-Jun-2026 | docs(tracker): Phase D 100% + Phase E 100% sync ⚠️ root cause of false-DONE bug, see `d5c20dc` above | -- | Mahesh | `30cbcb3` | `git revert 30cbcb3 --no-edit` |
-| 29-Jun-2026 | docs(root): sync root files — Phase D 100%, Next.js 15 | -- | Mahesh | `1755d2f` | `git revert 1755d2f --no-edit` |
-| 29-Jun-2026 | chore(audit): post-session audit — 5 broken links | -- | Mahesh | `ef59398` | `git revert ef59398 --no-edit` |
-| 29-Jun-2026 | docs(claude): Frontend Handbook -> mandatory step 3 | -- | Mahesh | `f46a34d` | `git revert f46a34d --no-edit` |
-| 29-Jun-2026 | docs(frontend): add Frontend Engineering Handbook v2.0 | -- | Mahesh | `b55e7e0` | `git revert b55e7e0 --no-edit` |
-| 29-Jun-2026 | docs(tracker): update D-3 DONE, Phase D 100% | -- | Mahesh | `301aaf3` | `git revert 301aaf3 --no-edit` |
-| 29-Jun-2026 | docs(project-guides): fix stale statuses + date | -- | Mahesh | `545eaf3` | `git revert 545eaf3 --no-edit` |
-| 29-Jun-2026 | docs(audit): fix stale statuses, OCR, remove Sentry | -- | Mahesh | `1e66809` | `git revert 1e66809 --no-edit` |
-| 29-Jun-2026 | fix(readme): stale Phase E status in Infra Status | -- | Mahesh | `27472ad` | `git revert 27472ad --no-edit` |
-| 29-Jun-2026 | docs(starter-kits): deep audit teams 1-5 | -- | Mahesh | `ba33911` | `git revert ba33911 --no-edit` |
-| 29-Jun-2026 | docs(starter-kits): deep audit teams 6-10 | -- | Mahesh | `94e64c0` | `git revert 94e64c0 --no-edit` |
-| 29-Jun-2026 | docs(project-docs): deep audit PRD/HLD/LLD | -- | Mahesh | `fa50d6d` | `git revert fa50d6d --no-edit` |
-| 29-Jun-2026 | chore(sync): post-PR auto-update | -- | Mahesh | `accac3f` | `git revert accac3f --no-edit` |
-| 29-Jun-2026 | chore(audit): sync phase percentages D=97% E=100% F=85% | -- | Mahesh | `6ec2591` | `git revert 6ec2591 --no-edit` |
-| 29-Jun-2026 | feat(scripts): Pass 1b — propagate DONE badges | -- | Mahesh | `f038a0f` | `git revert f038a0f --no-edit` |
-| 29-Jun-2026 | docs(readme): sync task badges + phase E progress | -- | Mahesh | `be204a3` | `git revert be204a3 --no-edit` |
-| 29-Jun-2026 | chore(audit): deep audit — D-5/D-6 done, broken links | -- | Mahesh | `42c82c4` | `git revert 42c82c4 --no-edit` |
-| 29-Jun-2026 | chore(sync): post-PR auto-update | -- | Mahesh | `6504c3d` | `git revert 6504c3d --no-edit` |
-| 29-Jun-2026 | fix(makefile): audit-semantic interactive approval | -- | Mahesh | `da9d1c8` | `git revert da9d1c8 --no-edit` |
-| 29-Jun-2026 | chore(audit): deep audit — contributor count, Team 4 lead | -- | Mahesh | `31622f3` | `git revert 31622f3 --no-edit` |
-| 29-Jun-2026 | fix(ingestion): relocate misplaced files from PR #29 | -- | Mahesh | `15b4f8a` | `git revert 15b4f8a --no-edit` |
+| 10-Jul-2026 | fix(deps): add pypdf, python-docx, pyyaml to pyproject.toml | -- | — | `b718909` | `git revert b718909 --no-edit` |
+| 10-Jul-2026 | fix(ingest): Markdown (.md/.markdown) upload support | -- | — | `abdba7d` | `git revert abdba7d --no-edit` |
+| 10-Jul-2026 | fix(demo): wire PDF upload chain — 5 blockers (Storage, chunking, pgvector, embed, audit log) | -- | — | `790465d` | `git revert 790465d --no-edit` — reverts 12 files across ingestion service, chunking, vector, audit |
+| 10-Jul-2026 | fix(client): 3 api-client URL/field bugs (/projects bridge, ingestDocument param, experiments prefix) | -- | — | `a6b052f` | `git revert a6b052f --no-edit` |
+| 10-Jul-2026 | fix(local-demo): 3 startup blockers (JWT default, auth bypass, org seed) | -- | — | `bd35aa5` | `git revert bd35aa5 --no-edit` |
+| 10-Jul-2026 | docs: V4-PLAN.md + gitignore V4-PLAN + PROJECT_TREE; PROJECT_TREE v3.2 + ROLLBACK_STRATEGY updated | -- | — | `fb52486` | `git revert fb52486 --no-edit` |
+| 10-Jul-2026 | feat(v3): eliminate all stubs — real JWT auth, Gemini embed, HITL interrupt(), experiments endpoint, LangGraph ainvoke(), playground API, decorators PII fix | -- | — | `14b3935` | `git revert 14b3935 --no-edit` ⚠️ reverts 18 files: auth, llm_service, workflow, main, routes, components |
+| 10-Jul-2026 | feat(g6): quality drift detection -- F-06 failure type (Plan v4) | -- | — | `ae7b693` | `git revert ae7b693 --no-edit` |
+| 10-Jul-2026 | feat(phase-g): complete G-1 through G-5 -- observability & operational excellence (Plan v4) | -- | — | `a0d98e8` | `git revert a0d98e8 --no-edit` |
+| 30-Jun-2026 | feat(scripts): add Pass 8 -- CHANGELOG/ROLLBACK auto-sync + fix Pass 1 cross-row regex bug | -- | — | `a8b00cd` | `git revert a8b00cd --no-edit` |
+| 30-Jun-2026 | docs: full 70-commit backfill into CHANGELOG.md + ROLLBACK_STRATEGY.md | -- | — | `5e6af7e` | `git revert 5e6af7e --no-edit` |
+| 30-Jun-2026 | docs(readme): sync phase/task stats | -- | — | `69f2a9d` | `git revert 69f2a9d --no-edit` |
+| 30-Jun-2026 | refactor(rules): Rule 25 -> Handbook Ch 10-14 | -- | — | `bfaa467` | `git revert bfaa467 --no-edit` |
+| 30-Jun-2026 | docs: standardize status label to PENDING | -- | — | `b32d4a3` | `git revert b32d4a3 --no-edit` |
+| 30-Jun-2026 | docs(html): temp task-force for E-10..E-14 | -- | — | `0a3433e` | `git revert 0a3433e --no-edit` |
+| 30-Jun-2026 | fix(html): dependency-flow + risk panel false-DONE fix | -- | — | `b5a1551` | `git revert b5a1551 --no-edit` |
+| 30-Jun-2026 | fix(starter-kits): D-14 cross-refs + E-10..E-14 ID collisions | -- | — | `b313a75` | `git revert b313a75 --no-edit` |
+| 30-Jun-2026 | **fix(tracker): revert 7 false-DONE tasks** (D-14, E-10..E-14, F-9) | -- | — | `d5c20dc` | `git revert d5c20dc --no-edit` ⚠️ also reverts the 6 dependent HTML/starter-kit commits above if reverted out of order |
+| 30-Jun-2026 | fix(html): sync task tracker to true Sprint 5/6 state | -- | — | `1d6ff82` | `git revert 1d6ff82 --no-edit` |
+| 30-Jun-2026 | docs(handbook): add Ch 27 Observer Dashboard, unblock F-21 ✅ | -- | — | `981a5bc` | `git revert 981a5bc --no-edit` |
+| 30-Jun-2026 | fix(html): dependency flow Sprint 4/5/6 sections | -- | — | `23012e5` | `git revert 23012e5 --no-edit` |
+| 30-Jun-2026 | fix(html): move F-14..F-21 rows to Phase F | -- | — | `b6f2fb0` | `git revert b6f2fb0 --no-edit` |
+| 30-Jun-2026 | docs(claude): sync PLAN + TASK_TRACKER for Sprint 6 | -- | — | `cac4b2b` | `git revert cac4b2b --no-edit` |
+| 30-Jun-2026 | fix(html): add F-21 ✅ row, total tasks to 92 | -- | — | `67ffef7` | `git revert 67ffef7 --no-edit` |
+| 30-Jun-2026 | fix(tracker): complete Sprint 6 subtasks from Ch 28-34 | -- | — | `214971f` | `git revert 214971f --no-edit` |
+| 30-Jun-2026 | feat(tracker): add Phase F Sprint 6 (F-14..F-20) | -- | — | `fb9ceea` | `git revert fb9ceea --no-edit` |
+| 30-Jun-2026 | docs(tracker): Team 5 card DONE, D-3 all done | -- | — | `af38739` | `git revert af38739 --no-edit` |
+| 30-Jun-2026 | docs(starter-kits): fix stale refs Teams 2-6, 9 | -- | — | `44900cb` | `git revert 44900cb --no-edit` |
+| 30-Jun-2026 | docs(tracker): Phase D 100% + Phase E 100% sync ⚠️ root cause of false-DONE bug, see `d5c20dc` above | -- | — | `30cbcb3` | `git revert 30cbcb3 --no-edit` |
+| 29-Jun-2026 | docs(root): sync root files — Phase D 100%, Next.js 15 | -- | — | `1755d2f` | `git revert 1755d2f --no-edit` |
+| 29-Jun-2026 | chore(audit): post-session audit — 5 broken links | -- | — | `ef59398` | `git revert ef59398 --no-edit` |
+| 29-Jun-2026 | docs(claude): Frontend Handbook -> mandatory step 3 | -- | — | `f46a34d` | `git revert f46a34d --no-edit` |
+| 29-Jun-2026 | docs(frontend): add Frontend Engineering Handbook v2.0 | -- | — | `b55e7e0` | `git revert b55e7e0 --no-edit` |
+| 29-Jun-2026 | docs(tracker): update D-3 DONE, Phase D 100% | -- | — | `301aaf3` | `git revert 301aaf3 --no-edit` |
+| 29-Jun-2026 | docs(project-guides): fix stale statuses + date | -- | — | `545eaf3` | `git revert 545eaf3 --no-edit` |
+| 29-Jun-2026 | docs(audit): fix stale statuses, OCR, remove Sentry | -- | — | `1e66809` | `git revert 1e66809 --no-edit` |
+| 29-Jun-2026 | fix(readme): stale Phase E status in Infra Status | -- | — | `27472ad` | `git revert 27472ad --no-edit` |
+| 29-Jun-2026 | docs(starter-kits): deep audit teams 1-5 | -- | — | `ba33911` | `git revert ba33911 --no-edit` |
+| 29-Jun-2026 | docs(starter-kits): deep audit teams 6-10 | -- | — | `94e64c0` | `git revert 94e64c0 --no-edit` |
+| 29-Jun-2026 | docs(project-docs): deep audit PRD/HLD/LLD | -- | — | `fa50d6d` | `git revert fa50d6d --no-edit` |
+| 29-Jun-2026 | chore(sync): post-PR auto-update | -- | — | `accac3f` | `git revert accac3f --no-edit` |
+| 29-Jun-2026 | chore(audit): sync phase percentages D=97% E=100% F=85% | -- | — | `6ec2591` | `git revert 6ec2591 --no-edit` |
+| 29-Jun-2026 | feat(scripts): Pass 1b — propagate DONE badges | -- | — | `f038a0f` | `git revert f038a0f --no-edit` |
+| 29-Jun-2026 | docs(readme): sync task badges + phase E progress | -- | — | `be204a3` | `git revert be204a3 --no-edit` |
+| 29-Jun-2026 | chore(audit): deep audit — D-5/D-6 done, broken links | -- | — | `42c82c4` | `git revert 42c82c4 --no-edit` |
+| 29-Jun-2026 | chore(sync): post-PR auto-update | -- | — | `6504c3d` | `git revert 6504c3d --no-edit` |
+| 29-Jun-2026 | fix(makefile): audit-semantic interactive approval | -- | — | `da9d1c8` | `git revert da9d1c8 --no-edit` |
+| 29-Jun-2026 | chore(audit): deep audit — contributor count, Team 4 lead | -- | — | `31622f3` | `git revert 31622f3 --no-edit` |
+| 29-Jun-2026 | fix(ingestion): relocate misplaced files from PR #29 | -- | — | `15b4f8a` | `git revert 15b4f8a --no-edit` |
 | 29-Jun-2026 | D-5 ✅ + D-6 ✅ (Document Parser + PII Masking) | #29 | Team 5+7 | `444407f` | `git revert 444407f --no-edit` (see Team 5/7 section) |
 | 29-Jun-2026 | merge development into feature/ingest-pii-masking | -- | Team 5+7 | `e740344` | not independently revertible (merge of upstream) |
 | 29-Jun-2026 | feat(ingestion): D-5 Document parser + D-6 PII masking | -- | Team 5+7 | `f0f5eb6` | squashed into PR #29 — see `444407f` |
-| 29-Jun-2026 | fix(makefile): --dangerously-skip-permissions | -- | Mahesh | `38e1e43` | `git revert 38e1e43 --no-edit` |
-| 29-Jun-2026 | fix(infra): AWS region us-east-1 -> ap-south-1 | -- | Mahesh | `a005e41` | `git revert a005e41 --no-edit` |
-| 29-Jun-2026 | chore(sync): post-PR auto-update | -- | Mahesh | `4d95af2` | `git revert 4d95af2 --no-edit` |
-| 29-Jun-2026 | feat(makefile): post-merge housekeeping targets | -- | Mahesh | `d208d2c` | `git revert d208d2c --no-edit` |
-| 29-Jun-2026 | feat(scripts): --quiet/--json/--history flags | -- | Mahesh | `bcf411f` | `git revert bcf411f --no-edit` |
-| 29-Jun-2026 | chore(sync): post-PR auto-update | -- | Mahesh | `381f2c4` | `git revert 381f2c4 --no-edit` |
-| 29-Jun-2026 | chore(sync): post-PR auto-update | -- | Mahesh | `b630cb7` | `git revert b630cb7 --no-edit` |
-| 29-Jun-2026 | chore(sync): post-PR auto-update | -- | Mahesh | `aa0ae7d` | `git revert aa0ae7d --no-edit` |
-| 29-Jun-2026 | chore(sync): post-PR auto-update | -- | Mahesh | `1c3fc65` | `git revert 1c3fc65 --no-edit` |
-| 29-Jun-2026 | docs(claude.md): permanent Windows encoding rules | -- | Mahesh | `85ba8fe` | `git revert 85ba8fe --no-edit` |
-| 29-Jun-2026 | chore(sync): post-PR auto-update | -- | Mahesh | `c2575a5` | `git revert c2575a5 --no-edit` |
-| 29-Jun-2026 | chore(sync): post-PR auto-update | -- | Mahesh | `7dc332b` | `git revert 7dc332b --no-edit` |
-| 29-Jun-2026 | chore(sync): post-PR auto-update | -- | Mahesh | `c36960a` | `git revert c36960a --no-edit` |
-| 29-Jun-2026 | feat(scripts): add post_pr_update.py | -- | Mahesh | `c044f21` | `git revert c044f21 --no-edit` |
-| 29-Jun-2026 | chore: move kaushlendra-task-brief.html | -- | Mahesh | `8bd8000` | `git revert 8bd8000 --no-edit` |
-| 29-Jun-2026 | docs(tracker): mark D-17 ✅ E-3 E-7 E-8 E-9 ✅ E-16 E-17 DONE | -- | Mahesh | `d29d9e8` | `git revert d29d9e8 --no-edit` |
+| 29-Jun-2026 | fix(makefile): --dangerously-skip-permissions | -- | — | `38e1e43` | `git revert 38e1e43 --no-edit` |
+| 29-Jun-2026 | fix(infra): AWS region us-east-1 -> ap-south-1 | -- | — | `a005e41` | `git revert a005e41 --no-edit` |
+| 29-Jun-2026 | chore(sync): post-PR auto-update | -- | — | `4d95af2` | `git revert 4d95af2 --no-edit` |
+| 29-Jun-2026 | feat(makefile): post-merge housekeeping targets | -- | — | `d208d2c` | `git revert d208d2c --no-edit` |
+| 29-Jun-2026 | feat(scripts): --quiet/--json/--history flags | -- | — | `bcf411f` | `git revert bcf411f --no-edit` |
+| 29-Jun-2026 | chore(sync): post-PR auto-update | -- | — | `381f2c4` | `git revert 381f2c4 --no-edit` |
+| 29-Jun-2026 | chore(sync): post-PR auto-update | -- | — | `b630cb7` | `git revert b630cb7 --no-edit` |
+| 29-Jun-2026 | chore(sync): post-PR auto-update | -- | — | `aa0ae7d` | `git revert aa0ae7d --no-edit` |
+| 29-Jun-2026 | chore(sync): post-PR auto-update | -- | — | `1c3fc65` | `git revert 1c3fc65 --no-edit` |
+| 29-Jun-2026 | docs(claude.md): permanent Windows encoding rules | -- | — | `85ba8fe` | `git revert 85ba8fe --no-edit` |
+| 29-Jun-2026 | chore(sync): post-PR auto-update | -- | — | `c2575a5` | `git revert c2575a5 --no-edit` |
+| 29-Jun-2026 | chore(sync): post-PR auto-update | -- | — | `7dc332b` | `git revert 7dc332b --no-edit` |
+| 29-Jun-2026 | chore(sync): post-PR auto-update | -- | — | `c36960a` | `git revert c36960a --no-edit` |
+| 29-Jun-2026 | feat(scripts): add post_pr_update.py | -- | — | `c044f21` | `git revert c044f21 --no-edit` |
+| 29-Jun-2026 | chore: move kaushlendra-task-brief.html | -- | — | `8bd8000` | `git revert 8bd8000 --no-edit` |
+| 29-Jun-2026 | docs(tracker): mark D-17 ✅ E-3 E-7 E-8 E-9 ✅ E-16 E-17 DONE | -- | — | `d29d9e8` | `git revert d29d9e8 --no-edit` |
 | 29-Jun-2026 | E-3 ✅ E-7 ✅ E-16 ✅ E-17 ✅ (Query Rewriter, guardrails, MLflow) | #26 | Team 3 | `94c22d7` | `git revert 94c22d7 --no-edit` (see Team 3 section) |
 | 29-Jun-2026 | D-8 ✅ (Checkpointing, second merge) | #24 | Team 4 | `541f747` | `git revert 541f747 --no-edit` |
 | 29-Jun-2026 | D-17 ✅ (Adversarial Q&A suite) | #25 | Team 2 | `498d0ae` | `git revert 498d0ae --no-edit` |
-| 29-Jun-2026 | fix(client): Next.js ^15.3.4 + tsconfig jsx preserve | -- | Mahesh | `145c1ce` | `git revert 145c1ce --no-edit` |
+| 29-Jun-2026 | fix(client): Next.js ^15.3.4 + tsconfig jsx preserve | -- | — | `145c1ce` | `git revert 145c1ce --no-edit` |
 | 29-Jun-2026 | E-9 ✅ (Authentication UI) | #28 | Team 9 | `1231ff4` | `git revert 1231ff4 --no-edit` (see Team 9 section) |
 | 27-Jun-2026 | fix(E-3/E-7/E-16/E-17): lint + mypy clean | -- | Team 3 | `50b4fca` | squashed into PR #26 — see `94c22d7` |
 | 27-Jun-2026 | TEAM3 Code Complete | -- | Team 3 | `b77e648` | squashed into PR #26 — see `94c22d7` |
@@ -123,7 +123,7 @@ git push origin development
 
 ## Per-Team Rollback Guide
 
-### Team 1 — Infrastructure / Terraform (Ashish Singh)
+### Team 1 — Infrastructure / Terraform
 
 **Files owned:** `infra/modules/`, `infra/environments/`, `observability/`
 
@@ -141,7 +141,7 @@ git log 71d7ee8 --oneline
 # Add commit SHA here once the merge SHA is confirmed from git log.
 ```
 
-### Team 2 — Evaluation / RAGAS (Mrityunjay)
+### Team 2 — Evaluation / RAGAS
 
 **Files owned:** `autorag-server/app/services/evaluation_service.py`, `autorag-server/app/services/ragas_service.py`, `autorag-server/app/services/adversarial_service.py`
 
@@ -156,7 +156,7 @@ git revert 498d0ae --no-edit
 git push origin development
 ```
 
-### Team 3 — Query Rewriter / Guardrails / MLflow (Vansh)
+### Team 3 — Query Rewriter / Guardrails / MLflow
 
 **Files owned:** `autorag-server/app/graph/nodes/query_rewriter.py`, `autorag-server/app/services/llm_service.py`, `autorag-server/app/services/cost_guardrail.py`, `autorag-server/app/services/token_guardrail.py`, `autorag-server/app/services/mlflow_service.py`
 
@@ -169,7 +169,7 @@ git push origin development
 # revert the merge commit, not the individual branch commits.
 ```
 
-### Team 4 — LangGraph Orchestration (Vanishree)
+### Team 4 — LangGraph Orchestration
 
 **Files owned:** `autorag-server/app/core/workflow.py`, `autorag-server/app/core/state.py`, `autorag-server/app/graph/nodes/`
 
@@ -189,7 +189,7 @@ git revert <D-7> --no-edit
 git push origin development
 ```
 
-### Team 5 — Ingestion / Embeddings (Vishal Prasad)
+### Team 5 — Ingestion / Embeddings
 
 **Files owned:** `autorag-server/app/services/embedding_service.py`, `autorag-server/app/services/ingestion_service.py`, `autorag-server/app/rag/ingestion/` (shared with Team 7)
 
@@ -204,7 +204,7 @@ git push origin development
 # Coordinate with Team 7 before reverting — also reverts D-6 PII masking
 ```
 
-### Team 6 — pgvector / Hybrid Search (Sohail Sheikh)
+### Team 6 — pgvector / Hybrid Search
 
 **Files owned:** `autorag-server/app/services/vector_service.py`, `autorag-server/app/services/search_service.py`, `autorag-server/app/rag/chunking/`
 
@@ -220,7 +220,7 @@ git revert 68ad367 --no-edit
 git push origin development
 ```
 
-### Team 7 — PII Masking / Security (Santosh Kumar Biswal)
+### Team 7 — PII Masking / Security
 
 **Files owned:** `autorag-server/app/services/pii_service.py`, `autorag-server/app/guardrails/input/pii_detector.py`
 
@@ -231,7 +231,7 @@ git push origin development
 # Coordinate with Team 5 before reverting — also reverts D-5 document parser
 ```
 
-### Team 8 — Reranking (Gopinadh Bapatla)
+### Team 8 — Reranking
 
 **Files owned:** `autorag-server/app/retrieval/reranker.py`
 
@@ -240,7 +240,7 @@ git push origin development
 # Add commit SHA here once the merge SHA is confirmed from git log.
 ```
 
-### Team 9 — Frontend / Charts (Saurabh Kumar, Manju Yadav)
+### Team 9 — Frontend / Charts
 
 **Files owned:** `autorag-client/components/`, `autorag-client/features/`, `autorag-client/app/`
 
@@ -262,7 +262,7 @@ git push origin development
 # For individual SHA lookup: git log --oneline development | grep -E "E-1[0-4]|F-1[5-9]|F-2[01]"
 ```
 
-### Team 10 — FastAPI / Deploy Gate (Mahesh Kumar)
+### Team 10 — FastAPI / Deploy Gate
 
 **Files owned:** `autorag-server/app/api/`, `autorag-server/app/services/deploy_service.py`
 
@@ -312,8 +312,8 @@ aws ecs describe-services \
 - [ ] Identify the deployment that caused the regression (check CloudWatch)
 - [ ] Run `aws ecs update-service` with previous task definition SHA
 - [ ] Monitor Grafana for 10 minutes after rollback
-- [ ] Write to `audit_log` (event: `deployment_rollback`) with reason
-- [ ] Notify team via WhatsApp/SendGrid (Mahesh + Bhavesh)
+- [ ] Write to `audit_log` (event: `rollback_triggered` — the real approved event type per `APPROVED_EVENT_TYPES` in `autorag-server/app/models/audit_log.py`; `deployment_rollback` does not exist and would fail the table's `CheckConstraint`) with reason
+- [ ] Notify team via WhatsApp/SendGrid (Project Leads)
 - [ ] File a post-mortem in `.claude/docs/CHANGELOG.md`
 
 ---

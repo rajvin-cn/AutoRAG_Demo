@@ -110,7 +110,7 @@ Kubernetes, multi-tenant billing, Memory/Router agents, mobile app, public third
 | BR-07 | Every production deployment must use Blue/Green strategy with 10-minute canary and auto-rollback on breach | Must Have |
 | BR-08 | A new user must go from document upload to deployed monitored pipeline in ≤ 4 hours | Must Have |
 | BR-09 | The platform must meet baseline enterprise compliance: PII masking, immutable audit logs, approval gates, documented quality thresholds | Must Have |
-| BR-10 | Developers must be able to view pipeline status and trigger evaluations from the VS Code extension | Should Have |
+| BR-10 | Developers must be able to view pipeline status and trigger evaluations from the VS Code extension | Should Have — **descoped from Phase 1** (tracked as task F-10, `BACKLOG`, deferred until after MVP; scaffold removed 17-Jul-2026, zero functionality had been built; plan preserved in `.claude/docs/v4-product-vision.md`) |
 | BR-11 | Every LLM call must capture token usage (`prompt_tokens`, `completion_tokens`, `cost_usd`, `latency_ms`) and enforce cost + token budgets via `CostGuardrail` and `TokenGuardrail` (Rule 86) | Must Have |
 
 ---

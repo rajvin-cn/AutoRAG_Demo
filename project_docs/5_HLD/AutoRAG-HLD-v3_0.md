@@ -1,6 +1,6 @@
 # AutoRAG High-Level Design (HLD) — v3.0
 
-**Version**: 3.2 | **Platform**: v3.0 | **Date**: 12-Jul-2026 (line-by-line audit against live codebase)
+**Version**: 3.3 | **Platform**: v3.0 | **Date**: 17-Jul-2026 (line-by-line audit against live codebase)
 
 ---
 
@@ -28,19 +28,19 @@ Each layer is independent; changes in one layer don't require changes in others.
 ┌────────────────────────────────────────────────────────────────────┐
 │                     LAYER 1: PRESENTATION                          │
 │                                                                    │
-│  ┌──────────────────┐              ┌──────────────────┐           │
-│  │  Next.js         │              │  VS Code         │           │
-│  │  Dashboard       │              │  Extension       │           │
-│  │                  │              │                  │           │
-│  │ • Score Cards    │              │ • Code linking   │           │
-│  │ • Configurator   │              │ • Diagnostics    │           │
-│  │ • Approval Queue │              │                  │           │
-│  │ • Observer View  │              │                  │           │
-│  └────────┬─────────┘              └────────┬─────────┘           │
-└───────────┼─────────────────────────────────┼────────────────────┘
-            │                                  │
-            └──────────────┬───────────────────┘
-                           │ HTTPS + JSON
+│  ┌──────────────────────────────────────────────────────┐         │
+│  │  Next.js Dashboard (37 pages)                         │         │
+│  │                                                        │         │
+│  │ • Score Cards  • Configurator  • Approval Queue        │         │
+│  │ • Observer View                                        │         │
+│  │                                                        │         │
+│  │  (VS Code Extension descoped from Phase 1 — task F-10, │         │
+│  │   BACKLOG; scaffold removed 17-Jul-2026, zero          │         │
+│  │   functionality had been built; see                    │         │
+│  │   .claude/docs/v4-product-vision.md)                   │         │
+│  └────────────────────────┬───────────────────────────────┘         │
+└───────────────────────────┼───────────────────────────────────────┘
+                            │ HTTPS + JSON
             ┌──────────────▼───────────────────┐
             │  Application Load Balancer       │
             │  AWS WAF (security)              │
@@ -294,18 +294,19 @@ The Next.js 15 dashboard (`autorag-client/`) is structured as a set of route gro
 | --- | --- | --- | --- |
 | Auth | `/(auth)/login`, `/signup`, `/forgot-password` | E-9 ✅ | Email/password only — no sidebar layout |
 | Core | `/dashboard`, `/configurator` | E-4, E-5 ✅ | Main pipeline management |
-| Live | `/dashboard/[id]` | E-6 ❌ NOT BUILT | Real-time 9-agent progress — corrected 12-Jul-2026: route does not exist in `autorag-client/app/dashboard/`; TASK_TRACKER.md's E-6 status needs re-verification |
+| Live | `/dashboard/[id]` | E-6 ✅ | Real-time 9-agent progress — flagged missing by a 12-Jul-2026 audit, built the same day (`app/dashboard/[id]/page.tsx` + `components/dashboard/PipelineRunView.tsx`), re-verified present 17-Jul-2026 |
 | RAG | `/retrieve`, `/evaluation` | E-10 ✅, E-11 ✅ | Retrieval + evaluation results |
 | Ops | `/deploy`, `/audit`, `/settings/*` | E-12 ✅, E-13 ✅, E-14 ✅ | Deployment, audit, and configuration |
 | Agents | `/observe`, `/diagnose`, `/improve` | F-21 ✅, F-14 ✅, F-15 ✅ | Observer, Diagnoser, Improver workspaces |
 | Data | `/experiments`, `/documents`, `/knowledge` | F-16 ✅, F-17 ✅, F-18 ✅ | Experiments, documents, knowledge base |
 | System | `/health`, `/pipelines/[id]/history` | F-19 ✅, F-20 ✅ | System health + pipeline version history |
 
-> Note (12-Jul-2026): this table covers the 19 task-tracked routes. `autorag-client/app/` actually
-> ships 36 `page.tsx` routes; the untracked remainder (`/chat`, `/chunks`, `/cost`, `/datasets`,
-> `/embeddings`, `/infrastructure`, `/prompts`, `/security`, `/workflow`, `/agents` +
-> `/agents/[agent]`) were built without a formal task ID — see `project_docs/PROJECT_TREE.md`
-> Section 3 for the complete list.
+> Note (12-Jul-2026, count re-verified 17-Jul-2026): this table covers the 19 task-tracked routes.
+> `autorag-client/app/` now ships 37 `page.tsx` routes (was 36 at the 12-Jul-2026 audit — the E-6
+> `/dashboard/[id]` route was added later that same day); the untracked remainder (`/chat`,
+> `/chunks`, `/cost`, `/datasets`, `/embeddings`, `/infrastructure`, `/prompts`, `/security`,
+> `/workflow`, `/agents` + `/agents/[agent]`) were built without a formal task ID — see
+> `project_docs/PROJECT_TREE.md` Section 3 for the complete list.
 
 ### Component Hierarchy
 
@@ -476,7 +477,7 @@ Decisions are graph edges, not buried in code:
 Every action recorded:
 ```
 audit_log is INSERT-ONLY (no UPDATE, no DELETE)
-13 event types documented (incl. cost_limit_exceeded — Rule 86; guardrail_blocked — ai-guardrails.md)
+14 event types documented (incl. cost_limit_exceeded — Rule 86; guardrail_blocked — ai-guardrails.md; pii_redacted — Rule 70, P0.7-2)
 All business decisions traceable
 Compliance-ready
 ```
@@ -568,6 +569,6 @@ Supabase (PostgreSQL, Vector, Storage)
 
 **X-Trace-ID**: Unique identifier following a request from API → LangGraph → logs → metrics. Enables end-to-end debugging.
 
-AutoRAG  |  HLD v3.2  |  Euron AI Product Engineering 2.0  |  12-Jul-2026
+AutoRAG  |  HLD v3.3  |  Euron AI Product Engineering 2.0  |  17-Jul-2026
 
 CONFIDENTIAL — For Engineering & Product Review

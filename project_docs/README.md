@@ -1,6 +1,6 @@
 # project_docs — Formal Specifications & Sign-Offs
 
-**Updated**: 17-Jul-2026 | **Version**: v3.0
+**Updated**: 17-Jul-2026 | **Version**: v3.1
 
 This folder contains official project documents — Business Requirements, Product Requirements, Architecture Specs, High-Level Design, and Low-Level Design. These are the formal signed-off deliverables for AutoRAG Architect v3.0.
 
@@ -32,22 +32,27 @@ project_docs/
 ```
 
 > **Sprint execution materials** (per-team starter kits) were removed 17-Jul-2026 — the
-> project is 107/107 complete and they're no longer needed. Task tracker and team
+> vast majority of the project is done and they're no longer needed. Task tracker and team
 > assignments: [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md).
 
 ---
 
-## Status — PROJECT 107/107 COMPLETE (10-Jul-2026)
+## Status — 107/108 tasks DONE, 1 OPEN (17-Jul-2026)
 
-✅ **ALL PHASES COMPLETE.** Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 6/6 (100%). Total: **107/107 tasks** ✅
+Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 6/7 (86%) — **G-7 open**.
 
-> **Caveat (12-Jul-2026)**: a line-by-line audit of `3_PRD/AutoRAG_PRD_v3_0.md` and
-> `5_HLD/AutoRAG-HLD-v3_0.md` found task **E-6** ("Pipeline Progress — `/dashboard/[id]`") marked ✅
-> in both documents and in `.claude/TASK_TRACKER.md`, but the route does not exist in
-> `autorag-client/app/dashboard/` (only `page.tsx`, no `[id]/page.tsx`). This 107/107 figure has not
-> been independently re-verified task-by-task against the live codebase — treat it as the tracker's
-> self-reported status, not a code-verified count, until E-6 is resolved and a fuller spot-check is
-> done.
+> **12-Jul-2026 caveat resolved (17-Jul-2026)**: an earlier audit flagged task E-6
+> ("Pipeline Progress — `/dashboard/[id]`") as marked done without the route existing.
+> Re-checked: `autorag-client/app/dashboard/[id]/page.tsx` now exists — E-6 is confirmed
+> real, this caveat no longer applies.
+>
+> **Open item — G-7**: a 17-Jul-2026 `security/` documentation audit found that
+> `security/guardrails/test-datasets/jailbreak-prompts.json` and `injection-prompts.json`
+> do not exist and were never tracked as a task, despite `.claude/rules/ai-guardrails.md`
+> Rule 8 mandating jailbreak resistance tests. The runtime detector
+> (`app/guardrails/input/jailbreak_detector.py`) runs in production with no red-team
+> dataset behind it. Tracked as task **G-7** (Team 8 / Gopinadh Bapatla, `OPEN — BACKLOG`)
+> in `.claude/TASK_TRACKER.md` — this is the one remaining open task project-wide.
 
 **Sprint Progress:**
 
@@ -57,9 +62,9 @@ project_docs/
 | Sprint 3 | D | D-5, D-6, D-18 | Document parser, PII masking, deploy gate | ✅ DONE |
 | Sprint 4 | E | E-1 ✅ to E-17 | Closed-loop agents + Dashboard + Auth UI + MLflow | ✅ DONE (17/17) |
 | Sprint 5+6 | F | F-1 to F-21 ✅ | Production hardening + Blue-Green + Observer + Dashboard screens + Launch | ✅ DONE (21/21) |
-| Phase G | G | G-1 to G-6 ✅ | Observability & Operational Excellence — SLOs, runbooks, tenant metrics, Grafana AIOps dashboard, quality drift | ✅ DONE (6/6) |
+| Phase G | G | G-1 to G-7 | Observability & Operational Excellence — SLOs, runbooks, tenant metrics, Grafana AIOps dashboard, quality drift, **G-7 jailbreak/injection red-team dataset (OPEN)** | 6/7 (86%) |
 
-**Live tracker:** `project_docs/autorag-task-tracker.html` — all 107 tasks, phases A–G
+**Live tracker:** `project_docs/autorag-task-tracker.html` — 107 done / 108 tasks, phases A–G (G-7 not yet reflected in the HTML board — see note below)
 **Execution board:** [`.claude/TASK_TRACKER.md`](../.claude/TASK_TRACKER.md)
 
 ---
@@ -128,7 +133,7 @@ project_docs/
 - [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) — Single source of truth for task status
 - [.claude/specs/](../.claude/specs/) — Frozen technical contracts (API, DB, GraphState)
 - [README.md](../README.md) — Full project setup guide
-- `project_docs/autorag-task-tracker.html` — HTML task board (107 tasks)
+- `project_docs/autorag-task-tracker.html` — HTML task board (108 tasks)
 
 ## Notes
 
