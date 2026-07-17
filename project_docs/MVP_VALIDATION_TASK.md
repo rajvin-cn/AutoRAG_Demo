@@ -101,9 +101,13 @@ Supabase's free tier is one project per account — it can't be shared across ev
 
 This is genuinely your own, isolated environment — nothing you do here affects anyone else's data or credentials.
 
-## 3. How to Start the Project
+## 3. Launch Modes — Pick One
 
-**Just run these 3 commands, each in its own terminal window, then skip straight to Section 4.** This is the one setup every test in this guide uses.
+This guide uses its own **T1 / T2** labels ("T" for Testing) instead of README.md's Mode 1–4, because those two lists answer different questions — see the mapping table at the end of this section. **Use T1 unless you have a specific reason not to.**
+
+### Mode T1 — Default (Supabase Cloud, matches every real `.env`)
+
+Backend talks to **Supabase Cloud** directly — no local Postgres. You only need Redis locally.
 
 ```bash
 # Terminal 1 — Redis (a small local caching helper — NOT your database)
@@ -121,26 +125,37 @@ cd autorag-client && npm run dev
 # once ready, open http://localhost:3000 in your browser
 ```
 
-**Your real database is Supabase Cloud** — set via `DATABASE_URL` in your `.env` (Section 2), not anything running on your own machine. Redis is the only thing genuinely local here.
-
 > **Why `docker compose up -d redis` and not just `docker compose up -d`?** Leaving off `redis` starts 5 *other* services too (Prometheus, Grafana, and a second copy of the backend/frontend) that would collide with the ones you're about to start in Terminal 2/3. Always keep `redis` at the end of that command.
 
-### ⚠️ Do not run destructive tests against this database
+### ⚠️ Do not run destructive tests under Mode T1
 
-Your `.env` points at a **real, shared Supabase project** — the same one every other tester is using. Never run bulk-delete, drop-table, or "wipe and reset" style tests against it; you could erase another tester's in-progress work. Everyday testing (upload, query, evaluate, delete-the-one-thing-you-just-created) is fine.
+Your `.env` points at a **real, shared Supabase project** — the same one every other tester is using. Never run bulk-delete, drop-table, or "wipe and reset" style tests under T1; you could erase another tester's in-progress work. Everyday testing (upload, query, evaluate, delete-the-one-thing-you-just-created) is fine under T1.
 
-**If a test genuinely needs to destroy data** (e.g. "does the app survive a corrupted table?" or "run reset-DB and check recovery"), don't do it here — spin up your own disposable, offline copy instead:
+### Mode T2 — Local Postgres (opt-in, only for destructive testing)
+
+**If a test genuinely needs to destroy data** (e.g. "does the app survive a corrupted table?" or "run reset-DB and check recovery"), use this instead of T1 — it swaps in a disposable, offline Postgres so nothing you break affects anyone else.
 
 ```bash
-# Terminal 1 — replaces the redis-only command above
+# Terminal 1 — replaces T1's redis-only command
 docker compose -f docker-compose.yml -f docker-compose.local.yml up -d redis postgres
 ```
-Then set `DATABASE_URL` in your `.env` to the local Postgres connection string shown in `docker-compose.local.yml`, and start Terminal 2/3 exactly as above — now every write happens on a throwaway local copy, so nothing you break affects anyone else. Skip this entirely if you're not doing destructive testing.
+Then set `DATABASE_URL` in your `.env` to the local Postgres connection string shown in `docker-compose.local.yml`, and start Terminal 2/3 exactly as in T1. Skip T2 entirely if you're not doing destructive testing.
 
 ### A couple of things you don't need to worry about
 
-- **Grafana/Prometheus dashboards** — they simply don't run in this setup, and that's correct, not broken; nothing should answer at `:9090` or `:3001`. They only exist under a separate, fuller Docker setup in the root [`README.md`](../README.md) ("Mode 1 — Full Docker"). You never need that setup for anything in this guide.
-- **"Modes" in README.md** — that file lists 4 numbered developer setups for people building the app long-term. This guide isn't one of those 4 and doesn't map onto them — it's a single fixed recipe for testing, described above. You can safely ignore README.md's mode numbering entirely.
+- **Grafana/Prometheus dashboards** — they don't run under T1 or T2, and that's correct, not broken; nothing should answer at `:9090` or `:3001`. They only exist under README.md's Mode 1 (below). You never need that mode for anything in this guide.
+- **Windows without Docker** — Memurai replaces Redis automatically in both T1 and T2; nothing else changes.
+
+### How T1/T2 map to README.md's Mode 1–4
+
+| This guide (tester's fixed recipe) | README.md (developer's daily-use menu) |
+|---|---|
+| **T1** — Redis in Docker, backend/frontend native, Supabase Cloud | Closest to **Mode 2 — Hybrid** |
+| **T2** — same, but local disposable Postgres | Closest to **Mode 2/3 switched to Local PostgreSQL**, or **Mode 1B** |
+
+They're not the same list renumbered — README's Mode 1–4 also cover running the backend/frontend *inside* Docker (its Mode 1) or frontend-only/backend-only work (its Mode 3/4), none of which this guide needs. If you're only here to test, T1/T2 above are the only two you'll ever use.
+
+**Known gotcha**: `alembic upgrade head` failing with `ModuleNotFoundError: No module named 'app'` → run `PYTHONPATH=$(pwd) uv run alembic upgrade head` instead. If the backend seems stale after a code change, `--reload` may have silently missed it — restart the process rather than trust it blindly.
 
 **Known gotcha**: `alembic upgrade head` failing with `ModuleNotFoundError: No module named 'app'` → run `PYTHONPATH=$(pwd) uv run alembic upgrade head` instead. If the backend seems stale after a code change, `--reload` may have silently missed it — restart the process rather than trust it blindly.
 

@@ -123,12 +123,12 @@ Full stack detail + rationale: [Architecture Decision Records](.claude/adr/). De
 ### Choose Your Development Mode
 
 > **Just here to manually test/QA the app, not develop it?** Skip this whole section —
-> [`project_docs/MVP_VALIDATION_TASK.md`](project_docs/MVP_VALIDATION_TASK.md) gives you
-> one fixed 3-terminal setup (closest to Mode 2 below) and never requires picking between
-> these 4 modes. The two documents intentionally use different framing for different
-> readers: this section is a *developer's* menu of trade-offs (how much runs in Docker
-> vs. natively, for faster iteration); that guide is a *tester's* single fixed recipe.
-> Same underlying commands, different audience.
+> [`project_docs/MVP_VALIDATION_TASK.md`](project_docs/MVP_VALIDATION_TASK.md) has its
+> own **Mode T1 / T2** (T1 ≈ Mode 2 below, T2 ≈ Mode 2/3-with-local-DB or Mode 1B) and
+> never requires picking between all 4 modes here. The two documents intentionally use
+> separate labels for different readers: this section is a *developer's* menu of
+> trade-offs (how much runs in Docker vs. natively, for faster iteration); the QA guide
+> is a *tester's* fixed 2-option recipe. Same underlying commands, different framing.
 
 | If you are... | Use |
 |----------------|-----|
