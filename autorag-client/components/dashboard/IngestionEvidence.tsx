@@ -42,7 +42,7 @@ export function IngestionEvidence({ document, documentsLoading, entry }: Ingesti
   const hasPiiTypes = Object.keys(piiTypes).length > 0;
 
   return (
-    <div className="mt-3 rounded-lg border border-[#E6EAF0] bg-[#F6F8FC] p-3">
+    <div className="mt-3 rounded-lg border border-[rgba(255,255,255,0.1)] bg-[#F6F8FC] p-3">
       <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-[#98A2B3]">
         Ingestion Evidence
       </p>
@@ -50,12 +50,12 @@ export function IngestionEvidence({ document, documentsLoading, entry }: Ingesti
         {rows.map(([label, value]) => (
           <div key={label} className="min-w-0">
             <dt className="text-[10px] text-[#98A2B3]">{label}</dt>
-            <dd className="truncate font-mono text-[11px] font-medium text-[#172033]">{value}</dd>
+            <dd className="truncate font-mono text-[11px] font-medium text-white">{value}</dd>
           </div>
         ))}
       </dl>
       {hasPiiTypes && (
-        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 border-t border-[#E6EAF0] pt-2 text-[10px] text-[#667085]">
+        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 border-t border-[rgba(255,255,255,0.1)] pt-2 text-[10px] text-slate-400">
           {Object.entries(piiTypes).map(([type, count]) => (
             <span key={type}>
               {type}: {count}

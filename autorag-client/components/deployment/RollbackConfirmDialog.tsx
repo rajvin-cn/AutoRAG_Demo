@@ -34,16 +34,16 @@ export function RollbackConfirmDialog({
       aria-describedby="rollback-confirm-description"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
     >
-      <div className="w-full max-w-sm rounded-xl border border-gray-200 bg-white p-6 shadow-xl">
+      <div className="w-full max-w-sm rounded-xl border border-white/10 bg-[#0F1629] p-6 shadow-xl">
         <div className="flex items-start gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-status-error/15">
             <AlertTriangle className="h-5 w-5 text-status-error" aria-hidden="true" />
           </span>
           <div>
-            <h2 id="rollback-confirm-title" className="text-sm font-semibold text-gray-800">
+            <h2 id="rollback-confirm-title" className="text-sm font-semibold text-slate-100">
               Confirm {actionLabel}
             </h2>
-            <p id="rollback-confirm-description" className="mt-1 text-xs text-gray-500">
+            <p id="rollback-confirm-description" className="mt-1 text-xs text-slate-400">
               {description}
             </p>
           </div>
@@ -54,7 +54,7 @@ export function RollbackConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="rounded-md border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+            className="rounded-md border border-white/10 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-white/[0.03] disabled:opacity-50"
           >
             Cancel
           </button>

@@ -101,7 +101,7 @@ export function EvaluationDashboard() {
 
       {/* Manual run_id lookup (secondary path) */}
       <details className="group">
-        <summary className="cursor-pointer text-xs font-medium text-[#667085] hover:text-[#172033]">
+        <summary className="cursor-pointer text-xs font-medium text-slate-400 hover:text-white">
           Look up a past run by ID…
         </summary>
         <div className="mt-3 flex gap-3">
@@ -112,13 +112,13 @@ export function EvaluationDashboard() {
             onKeyDown={(e) => e.key === "Enter" && fetchScore(runId)}
             placeholder="Paste a run_id…"
             aria-label="Evaluation run ID"
-            className="flex-1 rounded-lg border border-[#E6EAF0] bg-white px-4 py-2 text-sm text-[#172033] placeholder-[#98A2B3] outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+            className="flex-1 rounded-lg border border-white/10 bg-[#0F1629] px-4 py-2 text-sm text-white placeholder-[#98A2B3] outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
           />
           <button
             type="button"
             onClick={() => fetchScore(runId)}
             disabled={loading || !runId.trim()}
-            className="flex items-center gap-2 rounded-lg border border-[#E6EAF0] bg-white px-5 py-2 text-sm font-semibold text-[#172033] hover:bg-[#F8FAFC] disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors"
+            className="flex items-center gap-2 rounded-lg border border-white/10 bg-[#0F1629] px-5 py-2 text-sm font-semibold text-white hover:bg-white/[0.03] disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors"
             aria-busy={loading}
           >
             {loading ? <RefreshCw className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <Search className="h-4 w-4" aria-hidden="true" />}
@@ -135,19 +135,19 @@ export function EvaluationDashboard() {
 
       {loading && (
         <div className="space-y-4" aria-hidden="true">
-          <div className="h-40 motion-safe:animate-pulse rounded-xl bg-[#F1F5F9]" />
+          <div className="h-40 motion-safe:animate-pulse rounded-xl bg-white/[0.05]" />
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-28 motion-safe:animate-pulse rounded-xl bg-[#F1F5F9]" />
+              <div key={i} className="h-28 motion-safe:animate-pulse rounded-xl bg-white/[0.05]" />
             ))}
           </div>
         </div>
       )}
 
       {score && !loading && score.unified_score === null && (
-        <div className="animate-fade-in rounded-xl border border-[#E6EAF0] bg-white p-6 text-center">
-          <p className="text-sm font-semibold text-[#667085]">NO EVALUATION RESULT</p>
-          <p className="mt-1 text-xs text-[#98A2B3]">
+        <div className="animate-fade-in rounded-xl border border-white/10 bg-[#0F1629] p-6 text-center">
+          <p className="text-sm font-semibold text-slate-400">NO EVALUATION RESULT</p>
+          <p className="mt-1 text-xs text-slate-500">
             Not collected — this run (status: {score.status}) did not reach the Evaluator, so no
             deployment threshold was evaluated.
           </p>
@@ -195,7 +195,7 @@ export function EvaluationDashboard() {
           {score?.pipeline_id ? (
             <EvalHistoryChart history={history} />
           ) : (
-            <p className="py-8 text-center text-sm text-[#98A2B3]">
+            <p className="py-8 text-center text-sm text-slate-500">
               Run an evaluation above to see this pipeline&apos;s real score history.
             </p>
           )}
@@ -249,7 +249,7 @@ function DeploymentGateBanner({ score, adversarialPassed, faithfulnessBlocked, b
       <div>
         <p className={`text-base font-bold ${textClass}`}>{label}</p>
         <p className={`mt-0.5 text-xs ${textClass} opacity-80`}>{sublabel}</p>
-        <p className="mt-1.5 text-xs font-medium text-[#667085]">{next}</p>
+        <p className="mt-1.5 text-xs font-medium text-slate-400">{next}</p>
       </div>
       <span className={`font-mono text-3xl font-bold tabular-nums ${textClass}`} aria-label={`Unified Score: ${score.toFixed(3)}`}>
         {score.toFixed(3)}

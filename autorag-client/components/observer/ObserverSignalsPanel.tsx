@@ -29,7 +29,7 @@ const TREND_ICON = {
 
 const TREND_COLOR = {
   improving: "text-emerald-700 bg-emerald-50",
-  stable: "text-gray-600 bg-gray-100",
+  stable: "text-slate-300 bg-white/[0.06]",
   degrading: "text-rose-700 bg-rose-50",
 } as const;
 
@@ -44,8 +44,8 @@ export function ObserverSignalsPanel({ data, isLoading, pipelineName }: Observer
   if (isLoading) {
     return (
       <Card className="p-5">
-        <h3 className="mb-4 text-sm font-semibold text-gray-700">Quality Signals</h3>
-        <div className="h-24 animate-pulse rounded-lg bg-gray-50" />
+        <h3 className="mb-4 text-sm font-semibold text-slate-200">Quality Signals</h3>
+        <div className="h-24 animate-pulse rounded-lg bg-white/[0.03]" />
       </Card>
     );
   }
@@ -53,10 +53,10 @@ export function ObserverSignalsPanel({ data, isLoading, pipelineName }: Observer
   if (!data || data.signals === null) {
     return (
       <Card className="p-5">
-        <h3 className="mb-4 text-sm font-semibold text-gray-700">
+        <h3 className="mb-4 text-sm font-semibold text-slate-200">
           Quality Signals — {pipelineName}
         </h3>
-        <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-500">
+        <div className="rounded-lg border border-white/10 bg-white/[0.03] p-4 text-sm text-slate-400">
           {data?.history_note ??
             "No Observer signals for this pipeline's latest run yet — it may not have reached Observer (e.g. blocked earlier in the graph)."}
         </div>
@@ -66,35 +66,35 @@ export function ObserverSignalsPanel({ data, isLoading, pipelineName }: Observer
 
   const { signals, history, history_note } = data;
   const TrendIcon = signals.quality_trend ? TREND_ICON[signals.quality_trend] : Minus;
-  const trendColor = signals.quality_trend ? TREND_COLOR[signals.quality_trend] : "text-gray-500 bg-gray-100";
+  const trendColor = signals.quality_trend ? TREND_COLOR[signals.quality_trend] : "text-slate-400 bg-white/[0.06]";
   const activeFlags = Object.entries(signals.observation_flags ?? {}).filter(([, v]) => v);
 
   return (
     <Card className="p-5">
-      <h3 className="mb-4 text-sm font-semibold text-gray-700">
+      <h3 className="mb-4 text-sm font-semibold text-slate-200">
         Quality Signals — {pipelineName}
       </h3>
 
       <div className="mb-4 grid grid-cols-2 gap-3">
-        <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-          <p className="mb-1 text-[11px] uppercase tracking-wide text-gray-400">Quality Trend</p>
+        <div className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
+          <p className="mb-1 text-[11px] uppercase tracking-wide text-slate-500">Quality Trend</p>
           <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${trendColor}`}>
             <TrendIcon className="h-3.5 w-3.5" aria-hidden="true" />
             {signals.quality_trend ?? "unknown"}
           </span>
         </div>
-        <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-          <p className="mb-1 text-[11px] uppercase tracking-wide text-gray-400">Error Rate</p>
-          <span className="font-mono text-sm font-semibold text-gray-800">
+        <div className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
+          <p className="mb-1 text-[11px] uppercase tracking-wide text-slate-500">Error Rate</p>
+          <span className="font-mono text-sm font-semibold text-slate-100">
             {signals.error_rate !== null ? `${(signals.error_rate * 100).toFixed(1)}%` : "—"}
           </span>
         </div>
       </div>
 
       <div className="mb-4">
-        <p className="mb-2 text-[11px] uppercase tracking-wide text-gray-400">Observation Flags</p>
+        <p className="mb-2 text-[11px] uppercase tracking-wide text-slate-500">Observation Flags</p>
         {activeFlags.length === 0 ? (
-          <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-emerald-700">
+          <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] p-3 text-sm text-emerald-700">
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
             No flags raised on the latest run.
           </div>
@@ -114,19 +114,19 @@ export function ObserverSignalsPanel({ data, isLoading, pipelineName }: Observer
       </div>
 
       <div>
-        <p className="mb-2 text-[11px] uppercase tracking-wide text-gray-400">
+        <p className="mb-2 text-[11px] uppercase tracking-wide text-slate-500">
           Score History ({history.length} run{history.length === 1 ? "" : "s"})
         </p>
         {history_note && (
-          <p className="mb-2 text-xs italic text-gray-400">{history_note}</p>
+          <p className="mb-2 text-xs italic text-slate-500">{history_note}</p>
         )}
         {history.length === 0 ? (
-          <p className="text-sm text-gray-500">No completed runs yet.</p>
+          <p className="text-sm text-slate-400">No completed runs yet.</p>
         ) : (
           <ul className="space-y-1">
             {history.map((run) => (
-              <li key={run.run_id} className="flex items-center justify-between text-xs text-gray-600">
-                <span className="font-mono text-gray-400">{run.run_id.slice(0, 8)}</span>
+              <li key={run.run_id} className="flex items-center justify-between text-xs text-slate-300">
+                <span className="font-mono text-slate-500">{run.run_id.slice(0, 8)}</span>
                 <span className="font-mono">
                   {run.unified_score !== null ? run.unified_score.toFixed(3) : "—"}
                 </span>

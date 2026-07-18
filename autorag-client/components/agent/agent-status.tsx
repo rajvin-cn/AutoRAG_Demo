@@ -27,7 +27,7 @@ const AGENT_KEYS: Array<{ key: string; label: string }> = [
 ];
 
 const STATUS_RING: Record<NodeStatus, string> = {
-  idle:     "bg-gray-800 border border-gray-700 text-gray-500",
+  idle:     "bg-gray-800 border border-gray-700 text-slate-400",
   running:  "bg-blue-600 text-white border border-blue-500",
   complete: "bg-emerald-600 text-white border border-emerald-500",
   error:    "bg-red-600 text-white border border-red-500",

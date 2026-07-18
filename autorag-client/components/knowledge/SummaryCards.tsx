@@ -5,11 +5,15 @@
  * All figures are real: document/chunk counts from the Documents endpoints,
  * storage from summed source file_size. Vector storage / avg chunk size are not
  * exposed by any endpoint and are intentionally not shown.
+ *
+ * 19-Jul-2026: rebuilt on the shared StatCard, matching the pattern now used
+ * consistently across Dashboard, Documents, and every other summary-tile grid
+ * in the app ("have a consistent pattern in all pages").
  */
 
 import { Files, Boxes, CheckCircle2, Gauge, HardDrive, Layers } from "lucide-react";
 
-import { Card } from "@/components/ui/card";
+import { StatCard } from "@/components/ui/stat-card";
 import { formatBytes, type KnowledgeStats } from "@/lib/knowledge";
 
 interface SummaryCardsProps {
@@ -22,42 +26,31 @@ export function SummaryCards({ stats, isLoading }: SummaryCardsProps) {
     return (
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
         {Array.from({ length: 6 }).map((_, i) => (
-          <Card key={i} className="h-24 animate-pulse bg-gray-50" />
+          <div key={i} className="d2-kpi-tile h-24 animate-pulse" />
         ))}
       </div>
     );
   }
 
   const cards = [
-    { label: "Documents", value: String(stats.totalDocuments), icon: Files, color: "text-blue-400" },
-    { label: "Collections", value: String(stats.collections), icon: Layers, color: "text-violet-400" },
-    { label: "Total Chunks", value: stats.totalChunks.toLocaleString(), icon: Boxes, color: "text-cyan-400" },
-    { label: "Indexed Chunks", value: stats.indexedChunks.toLocaleString(), icon: CheckCircle2, color: "text-green-400" },
+    { label: "Documents", value: stats.totalDocuments, icon: Files, iconColor: "#3B82F6" },
+    { label: "Collections", value: stats.collections, icon: Layers, iconColor: "#8B5CF6" },
+    { label: "Total Chunks", value: stats.totalChunks.toLocaleString(), icon: Boxes, iconColor: "#06B6D4" },
+    { label: "Indexed Chunks", value: stats.indexedChunks.toLocaleString(), icon: CheckCircle2, iconColor: "#10B981" },
     {
       label: "Retrieval Readiness",
       value: `${Math.round(stats.retrievalReadiness * 100)}%`,
       icon: Gauge,
-      color: stats.retrievalReadiness >= 0.85 ? "text-green-400" : "text-amber-400",
+      iconColor: stats.retrievalReadiness >= 0.85 ? "#10B981" : "#F59E0B",
     },
-    { label: "Storage Used", value: formatBytes(stats.storageBytes), icon: HardDrive, color: "text-gray-600" },
+    { label: "Storage Used", value: formatBytes(stats.storageBytes), icon: HardDrive, iconColor: "#94A3B8" },
   ];
 
   return (
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
-      {cards.map((card) => {
-        const Icon = card.icon;
-        return (
-          <Card key={card.label} className="p-4">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-xs text-gray-500">{card.label}</p>
-                <p className="mt-1 text-2xl font-bold text-gray-900">{card.value}</p>
-              </div>
-              <Icon className={`h-5 w-5 ${card.color}`} aria-hidden="true" />
-            </div>
-          </Card>
-        );
-      })}
+      {cards.map((card) => (
+        <StatCard key={card.label} label={card.label} value={card.value} icon={card.icon} iconColor={card.iconColor} />
+      ))}
     </div>
   );
 }

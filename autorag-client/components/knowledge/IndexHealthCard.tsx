@@ -32,7 +32,7 @@ export function IndexHealthCard({ health }: IndexHealthCardProps) {
   return (
     <Card className="p-5">
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-gray-700">Index Health</h3>
+        <h3 className="text-sm font-semibold text-slate-200">Index Health</h3>
         <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${style.text}`}>
           <span className={`h-2 w-2 rounded-full ${style.dot}`} aria-hidden="true" />
           {style.label}
@@ -41,8 +41,8 @@ export function IndexHealthCard({ health }: IndexHealthCardProps) {
       <dl className="space-y-2.5">
         {rows.map((row) => (
           <div key={row.label} className="flex items-center justify-between">
-            <dt className="text-xs text-gray-500">{row.label}</dt>
-            <dd className="font-mono text-sm text-gray-800">{row.value.toLocaleString()}</dd>
+            <dt className="text-xs text-slate-400">{row.label}</dt>
+            <dd className="font-mono text-sm text-slate-100">{row.value.toLocaleString()}</dd>
           </div>
         ))}
       </dl>

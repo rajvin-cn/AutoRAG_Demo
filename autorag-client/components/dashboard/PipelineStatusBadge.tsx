@@ -4,17 +4,16 @@ interface PipelineStatusBadgeProps {
   status: PipelineStatus;
 }
 
-/* Semantic status colors -- these were leftover dark-theme values (e.g.
- * text-amber-400 on bg-amber-900/30) that read as washed-out/disabled on the
- * light Mission Control shell (13-Jul-2026 contrast correction). Real
- * bordered pills, matching the light-theme READY/PENDING/BLOCKED spec. */
+/* Semantic status colors -- translucent-tinted pills for the dark workspace
+ * (ADR-009, 18-Jul-2026 dark-first reversal). Bordered pills, matching the
+ * dark-theme READY/PENDING/BLOCKED spec (frontend_design.md §18). */
 const STATUS_STYLES: Record<PipelineStatus, { label: string; classes: string }> = {
-  draft: { label: "Draft", classes: "text-[#475467] bg-[#F3F6FA] ring-1 ring-inset ring-[#D0D5DD]" },
-  ready: { label: "Ready", classes: "text-[#027A48] bg-[#ECFDF3] ring-1 ring-inset ring-[#ABEFC6]" },
-  pending: { label: "Pending", classes: "text-[#B54708] bg-[#FFFAEB] ring-1 ring-inset ring-[#FEDF89]" },
-  running: { label: "Running", classes: "text-[#3448C5] bg-[#E8EEFF] ring-1 ring-inset ring-[#C7D2FE]" },
-  failed: { label: "Failed", classes: "text-[#B42318] bg-[#FEF3F2] ring-1 ring-inset ring-[#FECDCA]" },
-  decommissioned: { label: "Decommissioned", classes: "text-[#667085] bg-[#F3F6FA] ring-1 ring-inset ring-[#E4E7EC]" },
+  draft: { label: "Draft", classes: "text-slate-300 bg-white/[0.06] ring-1 ring-inset ring-white/10" },
+  ready: { label: "Ready", classes: "text-emerald-400 bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20" },
+  pending: { label: "Pending", classes: "text-amber-400 bg-amber-500/10 ring-1 ring-inset ring-amber-500/20" },
+  running: { label: "Running", classes: "text-indigo-400 bg-indigo-500/10 ring-1 ring-inset ring-indigo-500/20" },
+  failed: { label: "Failed", classes: "text-rose-400 bg-rose-500/10 ring-1 ring-inset ring-rose-500/20" },
+  decommissioned: { label: "Decommissioned", classes: "text-slate-400 bg-white/[0.06] ring-1 ring-inset ring-white/10" },
 };
 
 /** Pill showing a pipeline's lifecycle status (pending|running|ready|failed|decommissioned). */

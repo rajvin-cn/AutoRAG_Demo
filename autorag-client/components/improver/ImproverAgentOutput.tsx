@@ -18,9 +18,9 @@ interface ImproverAgentOutputProps {
 export function ImproverAgentOutput({ improvement }: ImproverAgentOutputProps) {
   if (!improvement.candidates || improvement.candidates.length === 0) {
     return (
-      <div className="rounded-xl border border-gray-200 bg-white p-6 text-center">
-        <p className="text-sm font-semibold text-gray-600">NO IMPROVEMENT CANDIDATES</p>
-        <p className="mt-1 text-xs text-gray-400">
+      <div className="rounded-xl border border-white/10 bg-[#0F1629] p-6 text-center">
+        <p className="text-sm font-semibold text-slate-300">NO IMPROVEMENT CANDIDATES</p>
+        <p className="mt-1 text-xs text-slate-500">
           This run did not produce persisted Improver candidates. {improvement.message}
         </p>
       </div>
@@ -28,10 +28,10 @@ export function ImproverAgentOutput({ improvement }: ImproverAgentOutputProps) {
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+    <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0F1629]">
       <table className="w-full text-left text-sm">
-        <thead className="text-xs uppercase tracking-wide text-gray-400">
-          <tr className="border-b border-gray-200">
+        <thead className="text-xs uppercase tracking-wide text-slate-500">
+          <tr className="border-b border-white/10">
             <th className="px-4 py-3 font-medium">Candidate</th>
             <th className="px-4 py-3 font-medium">Estimated Score</th>
             <th className="px-4 py-3 font-medium">Δ vs. current</th>
@@ -42,22 +42,22 @@ export function ImproverAgentOutput({ improvement }: ImproverAgentOutputProps) {
         </thead>
         <tbody>
           {improvement.candidates.map((c) => (
-            <tr key={c.candidate_id} className="border-b border-gray-200/60">
-              <td className="px-4 py-3 font-mono text-xs text-gray-500">
+            <tr key={c.candidate_id} className="border-b border-white/10/60">
+              <td className="px-4 py-3 font-mono text-xs text-slate-400">
                 {c.candidate_id.slice(0, 8)}
               </td>
-              <td className="px-4 py-3 font-mono text-gray-800">
+              <td className="px-4 py-3 font-mono text-slate-100">
                 {c.score.toFixed(3)}{" "}
-                <span className="text-[10px] uppercase text-gray-400">est.</span>
+                <span className="text-[10px] uppercase text-slate-500">est.</span>
               </td>
-              <td className="px-4 py-3 font-mono text-gray-600">
+              <td className="px-4 py-3 font-mono text-slate-300">
                 {c.score_delta >= 0 ? "+" : ""}
                 {c.score_delta.toFixed(3)}
               </td>
-              <td className="px-4 py-3 font-mono text-gray-600">
+              <td className="px-4 py-3 font-mono text-slate-300">
                 {String(c.config?.chunk_size ?? "—")}
               </td>
-              <td className="px-4 py-3 font-mono text-gray-600">
+              <td className="px-4 py-3 font-mono text-slate-300">
                 {String(c.config?.k_value ?? "—")}
               </td>
               <td className="px-4 py-3">

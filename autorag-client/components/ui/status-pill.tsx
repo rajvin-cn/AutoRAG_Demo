@@ -9,7 +9,7 @@ const STATUS_STYLES: Record<PillStatus, { dot: string; text: string; bg: string;
   error:   { dot: "bg-red-500",     text: "text-rose-700",    bg: "bg-rose-50",    defaultLabel: "Error" },
   pending: { dot: "bg-indigo-500",  text: "text-indigo-700",  bg: "bg-indigo-50",  defaultLabel: "Pending" },
   running: { dot: "bg-amber-500 motion-safe:animate-pulse", text: "text-amber-700", bg: "bg-amber-50", defaultLabel: "Running" },
-  idle:    { dot: "bg-[#98A2B3]",   text: "text-[#667085]",   bg: "bg-[#F1F5F9]",  defaultLabel: "Idle" },
+  idle:    { dot: "bg-[#98A2B3]",   text: "text-slate-400",   bg: "bg-white/[0.05]",  defaultLabel: "Idle" },
 };
 
 interface StatusPillProps {

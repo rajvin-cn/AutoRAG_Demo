@@ -38,7 +38,7 @@ export function BuilderEvidence({ pipeline, entry }: BuilderEvidenceProps) {
   ];
 
   return (
-    <div className="mt-3 rounded-lg border border-[#E6EAF0] bg-[#F6F8FC] p-3">
+    <div className="mt-3 rounded-lg border border-[rgba(255,255,255,0.1)] bg-[#F6F8FC] p-3">
       <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-[#98A2B3]">
         Builder Evidence
       </p>
@@ -46,7 +46,7 @@ export function BuilderEvidence({ pipeline, entry }: BuilderEvidenceProps) {
         {rows.map(([label, value]) => (
           <div key={label} className="min-w-0">
             <dt className="text-[10px] text-[#98A2B3]">{label}</dt>
-            <dd className="truncate font-mono text-[11px] font-medium text-[#172033]">{value}</dd>
+            <dd className="truncate font-mono text-[11px] font-medium text-white">{value}</dd>
           </div>
         ))}
       </dl>

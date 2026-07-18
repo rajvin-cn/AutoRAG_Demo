@@ -17,8 +17,8 @@ interface StorageAnalyticsProps {
 }
 
 const TOOLTIP_STYLE = {
-  backgroundColor: "#FFFFFF",
-  borderColor: "#E6EAF0",
+  backgroundColor: "#0F1629",
+  borderColor: "rgba(255,255,255,0.1)",
   borderRadius: "6px",
   fontSize: "12px",
   color: "#172033",
@@ -38,19 +38,19 @@ export function StorageAnalytics({ storageBytes, distribution }: StorageAnalytic
   return (
     <Card className="p-5">
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-gray-700">Storage Analytics</h3>
-        <span className="font-mono text-sm text-gray-600">{formatBytes(storageBytes)}</span>
+        <h3 className="text-sm font-semibold text-slate-200">Storage Analytics</h3>
+        <span className="font-mono text-sm text-slate-300">{formatBytes(storageBytes)}</span>
       </div>
 
       {distribution.length === 0 ? (
-        <p className="py-8 text-center text-sm text-gray-500">No documents to analyze.</p>
+        <p className="py-8 text-center text-sm text-slate-400">No documents to analyze.</p>
       ) : (
         <ResponsiveContainer width="100%" height={200}>
           <BarChart data={distribution} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E6EAF0" vertical={false} />
-            <XAxis dataKey="status" stroke="#98A2B3" tick={{ fontSize: 10, fill: "#667085" }} />
-            <YAxis allowDecimals={false} stroke="#98A2B3" tick={{ fontSize: 11, fill: "#667085" }} />
-            <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "#F1F5F9" }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" vertical={false} />
+            <XAxis dataKey="status" stroke="#94A3B8" tick={{ fontSize: 10, fill: "#94A3B8" }} />
+            <YAxis allowDecimals={false} stroke="#94A3B8" tick={{ fontSize: 11, fill: "#94A3B8" }} />
+            <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "rgba(255,255,255,0.06)" }} />
             <Bar dataKey="count" radius={[4, 4, 0, 0]}>
               {distribution.map((slice) => (
                 <Cell key={slice.status} fill={STATUS_COLOR[slice.status] ?? "#7c3aed"} />

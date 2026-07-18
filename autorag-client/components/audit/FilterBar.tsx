@@ -43,16 +43,16 @@ export function FilterBar({ eventType, runId, onApply }: FilterBarProps) {
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 sm:flex-row sm:items-end sm:gap-4">
+    <div className="flex flex-col gap-3 rounded-xl border border-white/10 bg-[#0F1629] p-4 sm:flex-row sm:items-end sm:gap-4">
       <div className="flex flex-col gap-1">
-        <label htmlFor="audit-event-type" className="text-xs font-medium text-gray-500">
+        <label htmlFor="audit-event-type" className="text-xs font-medium text-slate-400">
           Event Type
         </label>
         <select
           id="audit-event-type"
           value={eventTypeDraft}
           onChange={(e) => setEventTypeDraft(e.target.value)}
-          className="w-full min-w-[200px] rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800 focus:border-accent focus:outline-none"
+          className="w-full min-w-[200px] rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-slate-100 focus:border-accent focus:outline-none"
         >
           <option value="">All event types</option>
           {APPROVED_AUDIT_EVENT_TYPES.map((type) => (
@@ -64,7 +64,7 @@ export function FilterBar({ eventType, runId, onApply }: FilterBarProps) {
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="audit-run-id" className="text-xs font-medium text-gray-500">
+        <label htmlFor="audit-run-id" className="text-xs font-medium text-slate-400">
           Run ID
         </label>
         <input
@@ -73,7 +73,7 @@ export function FilterBar({ eventType, runId, onApply }: FilterBarProps) {
           value={runIdDraft}
           onChange={(e) => setRunIdDraft(e.target.value.trim())}
           placeholder="UUID"
-          className="w-full min-w-[240px] rounded-md border border-gray-200 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-800 focus:border-accent focus:outline-none"
+          className="w-full min-w-[240px] rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 font-mono text-sm text-slate-100 focus:border-accent focus:outline-none"
         />
         {runIdError && <p className="text-xs text-status-error">{runIdError}</p>}
       </div>
@@ -89,7 +89,7 @@ export function FilterBar({ eventType, runId, onApply }: FilterBarProps) {
         <button
           type="button"
           onClick={handleClear}
-          className="rounded-md border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50"
+          className="rounded-md border border-white/10 px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/[0.03]"
         >
           Clear
         </button>

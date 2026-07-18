@@ -30,17 +30,17 @@ export function PromotionPanel({ selected, onPromote }: Props) {
 
   if (selected.length === 0) {
     return (
-      <div className="rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-400">
+      <div className="rounded-lg border border-white/10 bg-[#0F1629] p-4 text-sm text-slate-500">
         Select experiments from the table to manage promotions.
       </div>
     );
   }
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white">
-      <div className="border-b border-gray-200 px-4 py-3">
-        <h3 className="text-sm font-semibold text-gray-800">Promotion Queue</h3>
-        <p className="mt-0.5 text-xs text-gray-400">
+    <div className="rounded-lg border border-white/10 bg-[#0F1629]">
+      <div className="border-b border-white/10 px-4 py-3">
+        <h3 className="text-sm font-semibold text-slate-100">Promotion Queue</h3>
+        <p className="mt-0.5 text-xs text-slate-500">
           Unified Score &ge; {DEPLOY_GATE} required for autonomous promotion.
         </p>
       </div>
@@ -50,7 +50,7 @@ export function PromotionPanel({ selected, onPromote }: Props) {
           <li key={rec.id} className="flex items-center justify-between px-4 py-3">
             <div className="flex items-center gap-3">
               <CheckCircle className="h-4 w-4 text-emerald-600" />
-              <span className="text-sm text-gray-800">
+              <span className="text-sm text-slate-100">
                 {rec.pipelineName} v{rec.version}
               </span>
               <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs text-emerald-700">
@@ -75,7 +75,7 @@ export function PromotionPanel({ selected, onPromote }: Props) {
             return (
               <li key={`done-${id}`} className="flex items-center gap-3 px-4 py-3">
                 <CheckCircle className="h-4 w-4 text-violet-600" />
-                <span className="text-sm text-gray-500">
+                <span className="text-sm text-slate-400">
                   {rec.pipelineName} v{rec.version} — promoted
                 </span>
               </li>
@@ -85,7 +85,7 @@ export function PromotionPanel({ selected, onPromote }: Props) {
         {ineligible.map((rec) => (
           <li key={`ineligible-${rec.id}`} className="flex items-center gap-3 px-4 py-3">
             <XCircle className="h-4 w-4 text-rose-500" />
-            <span className="text-sm text-gray-400">
+            <span className="text-sm text-slate-500">
               {rec.pipelineName} v{rec.version} — score{" "}
               <span className="text-rose-500">{rec.unifiedScore?.toFixed(3) ?? "n/a"}</span> below gate
             </span>

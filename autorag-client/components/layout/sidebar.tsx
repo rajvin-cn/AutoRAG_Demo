@@ -39,19 +39,25 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
   }, []);
 
   return (
+    // 18-Jul-2026 sidebar review pass -- exact palette given by review:
+    // sidebar #0F172A, active bg #1E3A8A, hover rgba(255,255,255,.05),
+    // active text #FFFFFF, inactive text #CBD5E1, icons #94A3B8, dividers
+    // rgba(255,255,255,.08), section pills #1E293B. Single accent color
+    // (orange) reserved for branding only -- blue is now used exclusively
+    // for the active nav item, nowhere else, per "don't add more colors."
     <aside
       aria-label="Primary navigation"
       className={cn(
-        "sticky top-0 flex h-screen w-[240px] flex-col overflow-y-auto border-r border-[#E2E8F0]",
-        "bg-[#F8FAFC] [scrollbar-width:none]",
+        "sticky top-0 flex h-screen w-[240px] flex-col overflow-y-auto border-r border-white/[0.08]",
+        "bg-[#0F172A] [scrollbar-width:none]",
         mobileOpen ? "fixed z-40" : "",
       )}
     >
-      {/* ── Brand ─────────────────────────────────────────────── */}
+      {/* ── Brand — single accent color (orange), rest neutral ───── */}
       <Link
         href="/dashboard"
         onClick={onNavigate}
-        className="flex shrink-0 flex-col gap-1 border-b border-[#E2E8F0] px-4 py-3"
+        className="flex shrink-0 flex-col gap-1 border-b border-white/[0.08] px-4 py-3"
       >
         <Image
           src="/AutoRAG_logo.png"
@@ -61,15 +67,13 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
           className="h-auto w-[204px] object-contain object-left"
           priority
         />
-        <span className="-mt-2 text-[11px] font-medium text-[#475569]">Enterprise AI Platform</span>
-        <span className="text-[10px] font-bold whitespace-nowrap text-orange-500">AutoRAG Architect · v3.0</span>
-        <span className="w-fit text-[10px] font-semibold whitespace-nowrap text-[#2563EB]">
-          9-Agent Autonomous RAG
+        <span className="-mt-2 text-[11px] font-medium text-slate-400">
+          Enterprise AI Platform <span className="text-slate-600">·</span> <span className="font-semibold text-orange-500">v3.0</span>
         </span>
       </Link>
 
       {/* ── Nav sections ──────────────────────────────────────── */}
-      <nav className="flex flex-1 flex-col gap-1 px-2.5 py-2">
+      <nav className="flex flex-1 flex-col gap-1 px-3.5 py-3">
         {NAV_SECTIONS.map((section, i) => {
           const isPinnedBottom = section.label === "Platform";
 
@@ -78,11 +82,12 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
               key={section.label}
               className={cn(
                 "flex flex-col",
-                i > 0 && !isPinnedBottom && "mt-2 border-t border-[#E2E8F0] pt-2",
-                isPinnedBottom && "mt-auto border-t border-[#E2E8F0] pt-3",
+                i > 0 && !isPinnedBottom && "mt-2 border-t border-white/[0.08] pt-2",
+                isPinnedBottom && "mt-auto border-t border-white/[0.08] pt-3",
               )}
             >
-              <span className="mb-1 inline-block w-fit rounded-md bg-[#E2E8F0] px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#334155]">
+              {/* Section pills -- brightness reduced ~10% (bg-white/[0.06] -> #1E293B) */}
+              <span className="mb-1 inline-block w-fit rounded-md bg-[#1E293B] px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
                 {section.label}
               </span>
 
@@ -99,15 +104,12 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
                         className={cn(
                           "group flex h-11 items-center gap-2.5 rounded-lg border-l-[3px] pl-2.5 pr-3 text-sm transition-colors motion-safe:duration-150",
                           active
-                            ? "border-[#2563EB] bg-[#E8F0FE] font-semibold text-[#1E40AF]"
-                            : "border-transparent text-[#334155] hover:bg-[#EEF4FF] hover:text-[#1E3A8A]",
+                            ? "border-blue-500 bg-[rgba(30,58,138,0.85)] font-semibold text-white"
+                            : "border-transparent font-[450] text-[#CBD5E1] hover:bg-white/[0.05]",
                         )}
                       >
                         <Icon
-                          className={cn(
-                            "h-4 w-4 shrink-0",
-                            active ? "text-[#2563EB]" : "text-[#64748B] group-hover:text-[#2563EB]",
-                          )}
+                          className={cn("h-4 w-4 shrink-0", active ? "text-white" : "text-[#94A3B8]")}
                           aria-hidden="true"
                         />
                         <span className="truncate">{item.label}</span>
@@ -121,17 +123,17 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
         })}
       </nav>
 
-      {/* ── Footer widget — real data only ───────────────────── */}
-      <div className="shrink-0 border-t border-[#E2E8F0] px-4 py-3">
+      {/* ── Footer widget — real data only, neutral (single-accent rule) ── */}
+      <div className="shrink-0 border-t border-white/[0.08] px-4 py-3">
         <div className="flex items-center justify-between text-[11px]">
-          <span className="font-medium text-[#64748B]">Active Pipelines</span>
-          <span className="font-mono text-[13px] font-bold tabular-nums text-[#0F172A]">
+          <span className="font-medium text-slate-500">Active Pipelines</span>
+          <span className="font-mono text-[13px] font-bold tabular-nums text-white">
             {pipelineCount === null ? "—" : pipelineCount}
           </span>
         </div>
         <div className="mt-2 flex items-center justify-between">
-          <span className="text-[10px] font-bold text-[#2563EB]">v3.0 Enterprise</span>
-          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#64748B]">
+          <span className="text-[10px] font-bold text-slate-400">v3.0 Enterprise</span>
+          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             9 Agents
           </span>

@@ -46,14 +46,14 @@ export function SystemHealthPageClient() {
     <div className="space-y-6">
       <header className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">System Health</h1>
-          <p className="mt-1 text-sm text-gray-500">
-            Live platform health from the FastAPI <code className="text-gray-600">/health</code> probe.
+          <h1 className="text-2xl font-bold text-white">System Health</h1>
+          <p className="mt-1 text-sm text-slate-400">
+            Live platform health from the FastAPI <code className="text-slate-300">/health</code> probe.
             Auto-refreshes every 15s.
           </p>
         </div>
         {isInitialLoading && (
-          <span className="text-xs text-gray-400" aria-live="polite">
+          <span className="text-xs text-slate-500" aria-live="polite">
             Running first probe…
           </span>
         )}

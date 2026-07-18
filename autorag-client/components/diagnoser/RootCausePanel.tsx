@@ -39,24 +39,24 @@ export function RootCausePanel({ score }: RootCausePanelProps) {
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[220px_1fr]">
-      <div className="flex flex-col items-center justify-center rounded-lg border border-gray-200 bg-gray-50 p-4">
+      <div className="flex flex-col items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] p-4">
         {score.unified_score !== null ? (
           <UnifiedScoreGauge score={score.unified_score} />
         ) : (
-          <p className="text-sm text-gray-400">Not collected</p>
+          <p className="text-sm text-slate-500">Not collected</p>
         )}
       </div>
-      <div className="rounded-lg border border-gray-200 bg-gray-50 p-5">
+      <div className="rounded-lg border border-white/10 bg-white/[0.03] p-5">
         {!info || !isFailureCode(primaryCode) ? (
-          <p className="text-sm text-gray-500">No primary failure — pipeline passed all gates.</p>
+          <p className="text-sm text-slate-400">No primary failure — pipeline passed all gates.</p>
         ) : (
           <>
-            <p className="text-xs font-medium uppercase tracking-wide text-gray-400">Primary Failure</p>
-            <p className="mt-1 text-lg font-bold text-gray-900">
+            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Primary Failure</p>
+            <p className="mt-1 text-lg font-bold text-white">
               <span className="font-mono text-sm text-red-500">{primaryCode}</span> {info.label}
             </p>
-            <p className="mt-2 text-sm text-gray-500">{info.description}</p>
-            <p className="mt-3 font-mono text-xs text-gray-400">{evidenceLine(primaryCode, score)}</p>
+            <p className="mt-2 text-sm text-slate-400">{info.description}</p>
+            <p className="mt-3 font-mono text-xs text-slate-500">{evidenceLine(primaryCode, score)}</p>
           </>
         )}
       </div>

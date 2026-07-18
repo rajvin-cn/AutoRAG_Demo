@@ -47,12 +47,12 @@ export function ScoreGauge({ score, label }: ScoreGaugeProps): JSX.Element {
             {score !== null ? (score * 100).toFixed(0) : "—"}
           </span>
           {score !== null && (
-            <span className="text-[10px] text-gray-500 tracking-wide">/100</span>
+            <span className="text-[10px] text-slate-400 tracking-wide">/100</span>
           )}
         </div>
       </div>
       {label && (
-        <span className="text-xs text-gray-400 text-center">{label}</span>
+        <span className="text-xs text-slate-500 text-center">{label}</span>
       )}
     </div>
   );

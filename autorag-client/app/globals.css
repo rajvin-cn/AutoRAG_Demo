@@ -2,17 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ---- Design System Tokens (Dual-surface: dark sidebar + light workspace) ---- */
+/* ---- Design System Tokens (Dark-first workspace, ADR-009 — reversal of
+   ADR-008's light-first flip; 18-Jul-2026) ---- */
 :root {
   /* Sidebar palette */
-  --sidebar-0: #050816;
-  --sidebar-1: #081020;
-  --sidebar-2: #0A1226;
-  /* Workspace palette */
-  --ws-0: #FFFFFF;
-  --ws-1: #F8FAFC;
-  --ws-2: #EEF3F9;
-  --ws-3: #F5F7FB;
+  --sidebar-0: #0F172A;
+  --sidebar-1: #0F172A;
+  --sidebar-2: #1E293B;
+  /* Workspace palette (dark, default) */
+  --ws-0: #0B1220;
+  --ws-1: #0F1629;
+  --ws-2: #131C33;
+  --ws-3: #0D1526;
   /* Brand */
   --brand-1: #2563EB;
   --brand-2: #7C3AED;
@@ -21,39 +22,39 @@
   --ds-warning: #F59E0B;
   --ds-error:   #EF4444;
   --ds-cyan:    #06B6D4;
-  /* Text (dark-on-light workspace) */
-  --text-1: #111827;
-  --text-2: #374151;
-  --text-3: #6B7280;
-  --text-4: #94A3B8;
+  /* Text (light-on-dark workspace) */
+  --text-1: #FFFFFF;
+  --text-2: #E2E8F0;
+  --text-3: #94A3B8;
+  --text-4: #64748B;
   /* Font */
   --font-head: 'Space Grotesk', sans-serif;
   /* Radius */
   --r-sm: 8px; --r-md: 16px; --r-lg: 24px; --r-xl: 32px;
   /* Motion */
   --m-fast: 150ms; --m-normal: 250ms;
-  /* shadcn/ui light-mode CSS vars */
-  --background:       0 0% 100%;
-  --foreground:       222.2 84% 4.9%;
-  --card:             0 0% 100%;
-  --card-foreground:  222.2 84% 4.9%;
-  --popover:          0 0% 100%;
-  --popover-foreground: 222.2 84% 4.9%;
-  --primary:          221.2 83.2% 53.3%;
-  --primary-foreground: 210 40% 98%;
-  --secondary:        210 40% 96.1%;
-  --secondary-foreground: 222.2 47.4% 11.2%;
-  --muted:            210 40% 96.1%;
-  --muted-foreground: 215.4 16.3% 46.9%;
-  --accent:           210 40% 96.1%;
-  --accent-foreground: 222.2 47.4% 11.2%;
-  --destructive:      0 84.2% 60.2%;
+  /* shadcn/ui dark-mode CSS vars (default) */
+  --background:       222 47% 8%;
+  --foreground:       210 40% 98%;
+  --card:             222 41% 11%;
+  --card-foreground:  210 40% 98%;
+  --popover:          222 41% 11%;
+  --popover-foreground: 210 40% 98%;
+  --primary:          217.2 91.2% 59.8%;
+  --primary-foreground: 222.2 47.4% 11.2%;
+  --secondary:        217 33% 17%;
+  --secondary-foreground: 210 40% 98%;
+  --muted:            217 33% 17%;
+  --muted-foreground: 215 20.2% 65.1%;
+  --accent:           217 33% 17%;
+  --accent-foreground: 210 40% 98%;
+  --destructive:      0 62.8% 30.6%;
   --destructive-foreground: 210 40% 98%;
-  --border:           214.3 31.8% 91.4%;
-  --input:            214.3 31.8% 91.4%;
-  --ring:             221.2 83.2% 53.3%;
+  --border:           217 33% 20%;
+  --input:            217 33% 20%;
+  --ring:             224.3 76.3% 48%;
   --radius: 0.5rem;
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 html {
@@ -62,21 +63,13 @@ html {
 
 html,
 body {
-  /* Light-first workspace (ADR-008, frontend_design.md §2). 16-Jul-2026
-     contrast-system refinement: flat white content area -- separation now
-     comes from border + subtle-tint layering (sidebar/hover/active), not a
-     darker canvas. Matches Azure Portal / GCP Console density over the
-     14-Jul-2026 Design 2 darker-canvas treatment. */
-  background-color: #FFFFFF;
-  color: #0F172A;
+  /* Dark-first workspace (ADR-009, frontend_design.md §2 — reverses the
+     12-Jul-2026 ADR-008 light-first flip). Separation now comes from the
+     Glass Card surface (rgba(12,18,35,0.72) + blur) and border-based
+     layering against a dark canvas, not white content on a light page. */
+  background-color: #0B1220;
+  color: #FFFFFF;
 }
-
-/* ══════════════════════════════════════════════════════════════
-   Former "dark compat layer" removed (12-Jul-2026) — it forcibly
-   repainted light Tailwind classes back to dark, fighting ADR-008's
-   light-first workspace decision. Screens using bg-white/text-gray-*
-   now render as themselves (light card, dark text), which is correct.
-   ══════════════════════════════════════════════════════════════ */
 
 /* Dot-grid background — faint engineering grid */
 .bg-dot-grid {
@@ -88,31 +81,51 @@ body {
    SOT SURFACE SYSTEM (frontend_design.md §5–7)
    All redesigned screens use these — do not restyle per screen.
 
-   14-Jul-2026: Design 2 (Figma-inspired bolder contrast, originally piloted
-   dashboard-only) promoted to the app-wide standard per explicit decision.
-   The .d2-* classes from that pilot are now aliases of these base classes --
-   kept so dashboard components that reference them by name don't need
-   individual edits, but the values live here as the single source of truth.
-   See .claude/docs/DESIGN_2_DASHBOARD_EXPERIMENT.md for the rationale.
+   18-Jul-2026 (ADR-009): flipped from ADR-008's light-first surfaces back to
+   dark, using the Glass Card pattern (rgba(12,18,35,0.72) + backdrop-blur)
+   formalized as part of the reversal. The .d2-* classes remain aliases of
+   these base classes so dashboard components that reference them by name
+   don't need individual edits — only the values below changed.
    ══════════════════════════════════════════════════════════════ */
 @layer components {
-  /* Page background (16-Jul-2026 contrast-system refinement, superseding the
-     14-Jul-2026 Design 2 darker canvas). Enterprise light-theme separation
-     comes from border + subtle tint layering (white content -> near-white
-     sidebar -> light-blue active state -> blue accent), not a visibly darker
-     canvas -- matches Azure Portal / GCP Console / GitHub Enterprise, the
-     products users actually spend hours in for tables and documents. */
+  /* ── Surface hierarchy: 2 personalities, 5 elevation tiers (19-Jul-2026
+     "reduce visual fatigue" review) ─────────────────────────────────────
+     Everything sharing one dark tone is what causes fatigue on long
+     sessions, not darkness itself -- so every surface family gets its own
+     tone, and the *page* tone itself now varies by what kind of screen it
+     is:
+       Sidebar (global nav, always dark)     #0F172A
+       Operations workspace (monitoring)     #111827   .page-bg
+       Builder workspace (reading/editing)   #172032   .page-bg-builder
+       Cards (Configurator/Documents/etc.)   #1E293B   .glass-card/.panel-card/.d2-card
+       Hero (the one command element/page)   #243247   .d2-hero
+       KPI tiles (left as-is, "keep them")   #182235   .kpi-tile/.d2-kpi-tile
+     Two "personalities": Operations Mode (Dashboard, Observer, Audit,
+     Deployments -- AppShell mode="operations", the default) stays fully
+     dark for monitoring; Builder Mode (Configurator, Documents, Knowledge
+     Base, Retrieval Explorer -- AppShell mode="builder") gets the slightly
+     lighter workspace tone for reading/editing-heavy work. Global nav
+     (sidebar/topbar) is unchanged either way -- only the workspace canvas
+     differs. See components/layout/AppShell.tsx.
+     ─────────────────────────────────────────────────────────────────── */
+
+  /* Operations Mode workspace (default) — Dashboard, Observer, Audit, Deployments. */
   .page-bg {
-    background: #FFFFFF;
+    background: #111827;
   }
 
-  /* Primary/statement card -- border-based separation, restrained shadow. */
+  /* Builder Mode workspace — Configurator, Documents, Knowledge Base, Retrieval Explorer. */
+  .page-bg-builder {
+    background: #172032;
+  }
+
+  /* Cards tier — primary/statement card (Glass Card). */
   .glass-card {
     position: relative;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    background: #1E293B;
+    border: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 1.5rem;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.4);
   }
   /* Accent command-rail on the left edge -- opt-in via .glass-card-rail
      on surfaces that are the primary/command element of a page (e.g. a hero). */
@@ -124,43 +137,43 @@ body {
     bottom: 0.75rem;
     width: 4px;
     border-radius: 9999px;
-    background: #2563EB;
+    background: #3B82F6;
   }
 
-  /* Standard panel card (frontend_design.md §5) */
+  /* Cards tier — standard panel card (frontend_design.md §5) */
   .panel-card {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    background: #1E293B;
+    border: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 1.25rem;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.4);
     transition: box-shadow 150ms ease, border-color 150ms ease;
   }
   .panel-card:hover {
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
-    border-color: #CBD5E1;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 16px 32px -12px rgba(37, 99, 235, 0.15);
+    border-color: rgba(255, 255, 255, 0.13);
   }
 
-  /* Metric / KPI tile (frontend_design.md §5). The 4px colored top accent
-     is drawn by StatCard.tsx's own overlay span (color varies per metric),
-     not this shared class -- keep the border uniform here to avoid a gray
-     sliver showing behind that overlay. */
+  /* KPI tile tier -- deliberately left unchanged ("excellent, keep them").
+     4px colored top accent is drawn by StatCard.tsx's own overlay span
+     (color varies per metric), not this shared class -- keep the border
+     uniform here to avoid a gray sliver showing behind that overlay. */
   .kpi-tile {
     position: relative;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    background: #182235;
+    border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 1rem;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     transition: box-shadow 150ms ease;
     overflow: hidden;
   }
   .kpi-tile:hover {
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
   }
 
   /* Subtle input/list-row surface -- secondary surface tone */
   .surface-subtle {
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
   }
 
   /* Colored accent rule preceding a section heading -- gives every section
@@ -170,7 +183,7 @@ body {
     width: 3px;
     height: 14px;
     border-radius: 9999px;
-    background: #2563EB;
+    background: #3B82F6;
   }
 
   /* Eyebrow label (SOT §3 type scale). Weight-based hierarchy (DESIGN.md:
@@ -180,21 +193,32 @@ body {
     text-transform: uppercase;
     letter-spacing: 0.15em;
     font-weight: 700;
-    color: #64748B;
+    color: #94A3B8;
   }
 
   /* ── Aliases: dashboard components already reference these class names
      from the original Design 2 pilot; they now just point at the base
      classes above so nothing needs renaming component-side. ── */
-  .d2-canvas { background: #FFFFFF; }
-  .d2-hero { position: relative; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 1.5rem; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06); }
-  .d2-hero::before { content: ""; position: absolute; left: 0; top: 0.75rem; bottom: 0.75rem; width: 4px; border-radius: 9999px; background: #2563EB; }
-  .d2-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 1.25rem; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06); transition: box-shadow 150ms ease, border-color 150ms ease; }
-  .d2-card:hover { box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); border-color: #CBD5E1; }
-  .d2-kpi-tile { position: relative; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 1rem; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06); transition: box-shadow 150ms ease; overflow: hidden; }
-  .d2-kpi-tile:hover { box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
-  .d2-section-rule { display: inline-block; width: 3px; height: 14px; border-radius: 9999px; background: #2563EB; }
-  .d2-eyebrow { font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; font-weight: 700; color: #64748B; }
+  .d2-canvas { background: #111827; }
+  /* Hero — top of the ladder among cards: lighter than Cards (#1E293B) and
+     KPI tiles (#182235) so it reads unambiguously as the page's one command
+     element, not just another panel. */
+  .d2-hero {
+    position: relative;
+    background: #243247;
+    background-image: linear-gradient(180deg, rgba(59,130,246,0.08) 0%, transparent 45%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-top-color: rgba(59, 130, 246, 0.22);
+    border-radius: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.4);
+  }
+  .d2-hero::before { content: ""; position: absolute; left: 0; top: 0.75rem; bottom: 0.75rem; width: 4px; border-radius: 9999px; background: #3B82F6; box-shadow: 0 0 12px 1px rgba(59,130,246,0.5); }
+  .d2-card { background: #1E293B; border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 1.25rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.4); transition: box-shadow 150ms ease, border-color 150ms ease; }
+  .d2-card:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 16px 32px -12px rgba(37, 99, 235, 0.15); border-color: rgba(255, 255, 255, 0.13); }
+  .d2-kpi-tile { position: relative; background: #182235; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 1rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: box-shadow 150ms ease; overflow: hidden; }
+  .d2-kpi-tile:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+  .d2-section-rule { display: inline-block; width: 3px; height: 14px; border-radius: 9999px; background: #3B82F6; }
+  .d2-eyebrow { font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; font-weight: 700; color: #94A3B8; }
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -316,149 +340,16 @@ body {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   LOGIN PAGE — PREMIUM ANIMATION SYSTEM
+   Login page's prior "premium animation system" (Aurora blobs, orb
+   drifts, animated card border/button gradient, agent-ring rotation,
+   engineering grid) removed 18-Jul-2026 alongside the login redesign —
+   the new static split-screen login has no decorative motion per that
+   decision. See app/(auth)/login/page.tsx.
    ══════════════════════════════════════════════════════════════ */
 
-/* ── Aurora blobs (much slower — barely perceptible) ───────── */
-@keyframes auroraFloat {
-  0%   { transform: translate(0, 0) scale(1); }
-  20%  { transform: translate(3%, -4%) scale(1.05); }
-  40%  { transform: translate(7%, 2%) scale(0.97); }
-  60%  { transform: translate(2%, 7%) scale(1.03); }
-  80%  { transform: translate(-4%, 3%) scale(0.98); }
-  100% { transform: translate(0, 0) scale(1); }
-}
-
-.aurora-blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  animation: auroraFloat 55s ease-in-out infinite;
-  will-change: transform;
-}
-
-/* ── Orb drift paths (6 unique trajectories, 45–88s) ───────── */
-@keyframes orbDrift1 {
-  0%   { transform: translate(0, 0) scale(1); }
-  15%  { transform: translate(5%, -6%) scale(1.04); }
-  35%  { transform: translate(9%, 3%) scale(0.97); }
-  55%  { transform: translate(4%, 9%) scale(1.03); }
-  75%  { transform: translate(-3%, 5%) scale(0.98); }
-  100% { transform: translate(0, 0) scale(1); }
-}
-
-@keyframes orbDrift2 {
-  0%   { transform: translate(0, 0) scale(1); }
-  20%  { transform: translate(-7%, 4%) scale(1.06); }
-  45%  { transform: translate(-3%, -8%) scale(0.95); }
-  70%  { transform: translate(6%, -3%) scale(1.04); }
-  100% { transform: translate(0, 0) scale(1); }
-}
-
-@keyframes orbDrift3 {
-  0%   { transform: translate(0, 0) scale(1); }
-  25%  { transform: translate(6%, 8%) scale(0.96); }
-  50%  { transform: translate(-4%, 12%) scale(1.05); }
-  75%  { transform: translate(-8%, 4%) scale(0.97); }
-  100% { transform: translate(0, 0) scale(1); }
-}
-
-@keyframes orbDrift4 {
-  0%   { transform: translate(0, 0) scale(1); }
-  30%  { transform: translate(-5%, -7%) scale(1.08); }
-  60%  { transform: translate(8%, -4%) scale(0.93); }
-  100% { transform: translate(0, 0) scale(1); }
-}
-
-@keyframes orbDrift5 {
-  0%   { transform: translate(0, 0) scale(1); }
-  20%  { transform: translate(8%, 5%) scale(1.05); }
-  50%  { transform: translate(3%, -9%) scale(0.96); }
-  80%  { transform: translate(-6%, -2%) scale(1.03); }
-  100% { transform: translate(0, 0) scale(1); }
-}
-
-@keyframes orbDrift6 {
-  0%   { transform: translate(0, 0) scale(1); }
-  33%  { transform: translate(-9%, 6%) scale(1.07); }
-  66%  { transform: translate(5%, 10%) scale(0.94); }
-  100% { transform: translate(0, 0) scale(1); }
-}
-
-.orb {
-  position: absolute;
-  border-radius: 50%;
-  will-change: transform;
-}
-
-/* ── Login card float (very slow — 22s) ───────────────────── */
-@keyframes loginFloat {
-  0%   { transform: translateY(0); }
-  50%  { transform: translateY(-7px); }
-  100% { transform: translateY(0); }
-}
-
-.login-card-float {
-  animation: loginFloat 22s ease-in-out infinite;
-  will-change: transform;
-}
-
-/* ── Animated card border (18s — subtle) ──────────────────── */
-@keyframes borderMove {
-  0%   { background-position: 0% 50%; }
-  50%  { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.animated-border {
-  /* Indigo/blue dominant -- violet kept only as a brief secondary accent, not the lead hue. */
-  background: linear-gradient(90deg, #3B82F6, #4F46E5, #06B6D4, #4F46E5, #3B82F6);
-  background-size: 400%;
-  animation: borderMove 18s linear infinite;
-}
-
-/* ── Gradient Sign In button (15s — slow sweep) ───────────── */
-@keyframes gradientMove {
-  0%   { background-position: 0% 50%; }
-  50%  { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.btn-gradient {
-  /* Blue/indigo primary action -- was blue/violet/blue, per the "too purple" review. */
-  background: linear-gradient(90deg, #2563EB, #4F46E5, #2563EB);
-  background-size: 250%;
-  animation: gradientMove 15s ease infinite;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.btn-gradient:hover {
-  transform: scale(1.02) translateY(-1px);
-  box-shadow: 0 0 48px rgba(79, 127, 255, 0.55), 0 4px 24px rgba(0, 0, 0, 0.4);
-}
-
-/* ── Agent ring rotation (energy rings only) ──────────────── */
-@keyframes agentRotate {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
-}
-
-@keyframes agentRotateReverse {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(-360deg); }
-}
-
-/* ── Engineering grid (64px, very faint) ─────────────────── */
-.engineering-grid {
-  background-image:
-    linear-gradient(rgba(23, 32, 51, 0.015) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(23, 32, 51, 0.015) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
-/* ── Vignette overlay ────────────────────────────────────── */
+/* ── Vignette overlay — dark workspace (ADR-009) ──────────── */
 .vignette {
-  background: radial-gradient(ellipse at center, transparent 60%, rgba(148, 163, 184, 0.10) 100%);
+  background: radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.25) 100%);
 }
 
 /* ── prefers-reduced-motion guard (Rule 25 mandatory) ────── */

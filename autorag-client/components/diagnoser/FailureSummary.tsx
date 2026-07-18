@@ -38,7 +38,7 @@ export function FailureSummary({ score, isLoading, error, onRetry }: FailureSumm
       <Panel>
         <div className="flex gap-2 p-4" aria-busy="true" aria-label="Analyzing failure">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-8 w-32 animate-pulse rounded-full bg-gray-50" />
+            <div key={i} className="h-8 w-32 animate-pulse rounded-full bg-white/[0.03]" />
           ))}
         </div>
       </Panel>
@@ -48,7 +48,7 @@ export function FailureSummary({ score, isLoading, error, onRetry }: FailureSumm
   if (!score) {
     return (
       <Panel>
-        <div className="p-10 text-center text-sm text-gray-500">
+        <div className="p-10 text-center text-sm text-slate-400">
           Select a pipeline with a completed evaluation run to see its diagnosis.
         </div>
       </Panel>
@@ -64,8 +64,8 @@ export function FailureSummary({ score, isLoading, error, onRetry }: FailureSumm
     return (
       <Panel>
         <div className="p-10 text-center">
-          <p className="text-sm font-semibold text-gray-600">NO DIAGNOSIS</p>
-          <p className="mt-1 text-xs text-gray-400">
+          <p className="text-sm font-semibold text-slate-300">NO DIAGNOSIS</p>
+          <p className="mt-1 text-xs text-slate-500">
             This run did not produce persisted diagnosis evidence — it never reached the
             Evaluator (status: {score.status}).
           </p>
@@ -108,5 +108,5 @@ export function FailureSummary({ score, isLoading, error, onRetry }: FailureSumm
 }
 
 function Panel({ children }: { children: React.ReactNode }) {
-  return <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">{children}</div>;
+  return <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0F1629]">{children}</div>;
 }

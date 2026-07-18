@@ -20,12 +20,12 @@ interface PipelineMonitorTableProps {
 
 export function PipelineMonitorTable({ telemetry, isLoading }: PipelineMonitorTableProps) {
   if (isLoading) {
-    return <Card className="h-56 animate-pulse bg-gray-50" />;
+    return <Card className="h-56 animate-pulse bg-white/[0.03]" />;
   }
 
   if (telemetry.length === 0) {
     return (
-      <Card className="p-8 text-center text-sm text-gray-500">No pipelines to monitor yet.</Card>
+      <Card className="p-8 text-center text-sm text-slate-400">No pipelines to monitor yet.</Card>
     );
   }
 
@@ -34,7 +34,7 @@ export function PipelineMonitorTable({ telemetry, isLoading }: PipelineMonitorTa
       <table className="w-full min-w-[720px] text-sm">
         <caption className="sr-only">Monitored pipelines with latest-run telemetry</caption>
         <thead>
-          <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-400">
+          <tr className="border-b border-white/10 text-left text-xs uppercase tracking-wide text-slate-500">
             <th scope="col" className="px-4 py-3 font-medium">Pipeline</th>
             <th scope="col" className="px-4 py-3 font-medium">Unified Score</th>
             <th scope="col" className="px-4 py-3 font-medium">Latency p95</th>
@@ -45,12 +45,12 @@ export function PipelineMonitorTable({ telemetry, isLoading }: PipelineMonitorTa
         </thead>
         <tbody>
           {telemetry.map(({ pipeline, score }) => (
-            <tr key={pipeline.id} className="border-b border-gray-200/50 last:border-0 hover:bg-gray-50">
-              <th scope="row" className="px-4 py-3 text-left font-medium text-gray-700">
+            <tr key={pipeline.id} className="border-b border-white/10/50 last:border-0 hover:bg-white/[0.03]">
+              <th scope="row" className="px-4 py-3 text-left font-medium text-slate-200">
                 <Link href={`/pipelines/${pipeline.id}/history`} className="hover:text-accent">
                   {pipelineLabel(pipeline)}
                 </Link>
-                <span className="ml-2 text-[10px] uppercase text-gray-400">{pipeline.status}</span>
+                <span className="ml-2 text-[10px] uppercase text-slate-500">{pipeline.status}</span>
               </th>
               <td className="px-4 py-3">
                 {score && score.unified_score !== null ? (
@@ -58,16 +58,16 @@ export function PipelineMonitorTable({ telemetry, isLoading }: PipelineMonitorTa
                     {formatScore(score.unified_score)}
                   </span>
                 ) : (
-                  <span className="text-gray-400">—</span>
+                  <span className="text-slate-500">—</span>
                 )}
               </td>
-              <td className="px-4 py-3 font-mono text-xs text-gray-600">
+              <td className="px-4 py-3 font-mono text-xs text-slate-300">
                 {score ? formatLatencyMs(score.latency_p95_ms) : "—"}
               </td>
-              <td className="px-4 py-3 font-mono text-xs text-gray-600">
+              <td className="px-4 py-3 font-mono text-xs text-slate-300">
                 {score ? formatCost(score.cost_per_query_usd) : "—"}
               </td>
-              <td className="px-4 py-3 text-xs text-gray-500">{score?.llm_provider_used ?? "—"}</td>
+              <td className="px-4 py-3 text-xs text-slate-400">{score?.llm_provider_used ?? "—"}</td>
               <td className="px-4 py-3">
                 {score && score.failure_taxonomy.length > 0 ? (
                   <span className="font-mono text-xs text-red-500">{score.failure_taxonomy.join(", ")}</span>

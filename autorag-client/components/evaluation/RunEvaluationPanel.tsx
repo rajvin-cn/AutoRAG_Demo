@@ -96,7 +96,7 @@ export function RunEvaluationPanel({ onScoreLoaded }: RunEvaluationPanelProps) {
           value={pipelineId}
           onChange={(e) => setPipelineId(e.target.value)}
           disabled={busy || pipelinesLoading}
-          className="min-w-0 flex-1 rounded-lg border border-[#E6EAF0] bg-white px-3 py-2 text-sm text-[#172033] outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+          className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#0F1629] px-3 py-2 text-sm text-white outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
         >
           {pipelines.length === 0 && <option value="">No pipelines yet — create one first</option>}
           {pipelines.map((p) => (
@@ -117,7 +117,7 @@ export function RunEvaluationPanel({ onScoreLoaded }: RunEvaluationPanelProps) {
           onChange={(e) => setQuery(e.target.value)}
           disabled={busy}
           placeholder="Leave blank to use the golden-path demo question (attention-is-all-you-need.pdf only)"
-          className="min-w-0 flex-1 rounded-lg border border-[#E6EAF0] bg-white px-3 py-2 text-sm text-[#172033] placeholder-[#98A2B3] outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+          className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#0F1629] px-3 py-2 text-sm text-white placeholder-[#98A2B3] outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
         />
         <button
           type="button"
@@ -131,7 +131,7 @@ export function RunEvaluationPanel({ onScoreLoaded }: RunEvaluationPanelProps) {
         </button>
       </div>
       {message && (
-        <p role="status" aria-live="polite" className={phase === "error" ? "text-xs text-rose-600" : "text-xs text-[#667085]"}>
+        <p role="status" aria-live="polite" className={phase === "error" ? "text-xs text-rose-600" : "text-xs text-slate-400"}>
           {message}
         </p>
       )}

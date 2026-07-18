@@ -4,8 +4,8 @@ import { useState, useRef, useEffect } from "react";
 import { Send, Bot, User, ChevronDown, ChevronUp, LayoutGrid } from "lucide-react";
 
 const CARD: React.CSSProperties = {
-  background: "#FFFFFF",
-  border: "1px solid #D8DEE8",
+  background: "#0F1629",
+  border: "1px solid rgba(255,255,255,0.1)",
   borderRadius: 12,
   padding: 20,
 };
@@ -88,8 +88,8 @@ export function ChatPageClient() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, height: "calc(100vh - 160px)", minHeight: 600 }}>
       <header style={{ flexShrink: 0 }}>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#101828", marginBottom: 4 }}>AI Chat Playground</h1>
-        <p style={{ fontSize: 13, color: "#667085" }}>
+        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#FFFFFF", marginBottom: 4 }}>AI Chat Playground</h1>
+        <p style={{ fontSize: 13, color: "#94A3B8" }}>
           Chat against a pipeline version — see retrieved chunks, Unified Score, and Faithfulness per response
         </p>
       </header>
@@ -98,8 +98,8 @@ export function ChatPageClient() {
       <div style={{ ...CARD, flexShrink: 0, padding: 14 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <LayoutGrid style={{ width: 13, height: 13, color: "#667085" }} />
-            <span style={{ fontSize: 11, color: "#667085", textTransform: "uppercase", letterSpacing: "0.06em" }}>Chat with:</span>
+            <LayoutGrid style={{ width: 13, height: 13, color: "#94A3B8" }} />
+            <span style={{ fontSize: 11, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.06em" }}>Chat with:</span>
           </div>
           {PIPELINES.map(p => (
             <button
@@ -109,18 +109,18 @@ export function ChatPageClient() {
                 padding: "5px 12px", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600,
                 border: `1px solid ${selectedPipeline === p.id ? p.color + "50" : "rgba(99,120,255,0.15)"}`,
                 background: selectedPipeline === p.id ? `${p.color}15` : "transparent",
-                color: selectedPipeline === p.id ? p.color : "#667085",
+                color: selectedPipeline === p.id ? p.color : "#94A3B8",
               }}
             >{p.label} · {p.score}</button>
           ))}
           <div style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: "auto" }}>
-            <span style={{ fontSize: 11, color: "#667085" }}>Compare with:</span>
+            <span style={{ fontSize: 11, color: "#94A3B8" }}>Compare with:</span>
             <select
               value={comparePipeline ?? ""}
               onChange={(e) => setComparePipeline(e.target.value || null)}
               style={{
-                padding: "5px 8px", background: "#FFFFFF", border: "1px solid #D0D5DD",
-                borderRadius: 6, color: "#667085", fontSize: 12,
+                padding: "5px 8px", background: "#0F1629", border: "1px solid rgba(255,255,255,0.15)",
+                borderRadius: 6, color: "#94A3B8", fontSize: 12,
               }}
             >
               <option value="">None</option>
@@ -146,12 +146,12 @@ export function ChatPageClient() {
               <div style={{
                 width: 30, height: 30, borderRadius: "50%", flexShrink: 0,
                 display: "flex", alignItems: "center", justifyContent: "center",
-                background: m.role === "user" ? "#D0D5DD" : `${msgPipeline?.color ?? "#667085"}18`,
-                border: `1px solid ${m.role === "user" ? "rgba(99,120,255,0.30)" : `${msgPipeline?.color ?? "#667085"}30`}`,
+                background: m.role === "user" ? "rgba(255,255,255,0.1)" : `${msgPipeline?.color ?? "#94A3B8"}18`,
+                border: `1px solid ${m.role === "user" ? "rgba(99,120,255,0.30)" : `${msgPipeline?.color ?? "#94A3B8"}30`}`,
               }}>
                 {m.role === "user"
                   ? <User style={{ width: 14, height: 14, color: "#3448C5" }} />
-                  : <Bot style={{ width: 14, height: 14, color: msgPipeline?.color ?? "#667085" }} />
+                  : <Bot style={{ width: 14, height: 14, color: msgPipeline?.color ?? "#94A3B8" }} />
                 }
               </div>
 
@@ -164,9 +164,9 @@ export function ChatPageClient() {
                 {/* Message bubble */}
                 <div style={{
                   padding: "12px 14px", borderRadius: 10, fontSize: 13, lineHeight: 1.6,
-                  background: m.role === "user" ? "#D8DEE8" : "#FFFFFF",
-                  border: m.role === "user" ? "1px solid #D0D5DD" : "1px solid #D8DEE8",
-                  color: "#101828",
+                  background: m.role === "user" ? "rgba(255,255,255,0.1)" : "#0F1629",
+                  border: m.role === "user" ? "1px solid rgba(255,255,255,0.15)" : "1px solid rgba(255,255,255,0.1)",
+                  color: "#FFFFFF",
                 }}>{m.text}</div>
 
                 {/* Metrics */}
@@ -175,8 +175,8 @@ export function ChatPageClient() {
                     <span style={{ color: m.unified_score >= 0.85 ? "#10B981" : "#F59E0B", fontWeight: 700 }}>
                       Score: {m.unified_score.toFixed(3)}
                     </span>
-                    <span style={{ color: "#667085" }}>Faith: {m.faithfulness?.toFixed(2)}</span>
-                    <span style={{ color: "#667085" }}>{m.latency_ms}ms</span>
+                    <span style={{ color: "#94A3B8" }}>Faith: {m.faithfulness?.toFixed(2)}</span>
+                    <span style={{ color: "#94A3B8" }}>{m.latency_ms}ms</span>
                     {m.chunks && (
                       <button
                         onClick={() => toggleChunks(m.id)}
@@ -196,7 +196,7 @@ export function ChatPageClient() {
                 {m.showChunks && m.chunks && (
                   <div style={{
                     borderRadius: 8, border: "1px solid rgba(99,120,255,0.15)",
-                    background: "#F3F6FA", overflow: "hidden",
+                    background: "rgba(255,255,255,0.04)", overflow: "hidden",
                   }}>
                     {m.chunks.map((c, ci) => (
                       <div key={c.id} style={{
@@ -207,8 +207,8 @@ export function ChatPageClient() {
                           <span style={{ fontSize: 10, color: "#60A5FA", fontFamily: "monospace" }}>{c.id}</span>
                           <span style={{ fontSize: 10, fontWeight: 700, color: "#10B981" }}>{(c.score * 100).toFixed(1)}%</span>
                         </div>
-                        <p style={{ fontSize: 11, color: "#667085", margin: "0 0 4px 0", lineHeight: 1.5 }}>{c.text}</p>
-                        <span style={{ fontSize: 9, color: "#667085" }}>{c.source}</span>
+                        <p style={{ fontSize: 11, color: "#94A3B8", margin: "0 0 4px 0", lineHeight: 1.5 }}>{c.text}</p>
+                        <span style={{ fontSize: 9, color: "#94A3B8" }}>{c.source}</span>
                       </div>
                     ))}
                   </div>
@@ -228,8 +228,8 @@ export function ChatPageClient() {
           placeholder={`Ask the ${pipeline.label} pipeline...`}
           style={{
             flex: 1, padding: "11px 14px",
-            background: "#F3F6FA", border: "1px solid #D0D5DD",
-            borderRadius: 10, color: "#101828", fontSize: 13,
+            background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.15)",
+            borderRadius: 10, color: "#FFFFFF", fontSize: 13,
           }}
         />
         <button
@@ -238,8 +238,8 @@ export function ChatPageClient() {
           style={{
             padding: "11px 18px", borderRadius: 10, cursor: input.trim() ? "pointer" : "not-allowed",
             background: input.trim() ? `${pipeline.color}20` : "rgba(99,120,255,0.04)",
-            border: `1px solid ${input.trim() ? pipeline.color + "40" : "#E4E7EC"}`,
-            color: input.trim() ? pipeline.color : "#667085",
+            border: `1px solid ${input.trim() ? pipeline.color + "40" : "rgba(255,255,255,0.1)"}`,
+            color: input.trim() ? pipeline.color : "#94A3B8",
             display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600,
           }}
         >

@@ -8,7 +8,7 @@ import { KnowledgeBasePageClient } from "@/components/knowledge/KnowledgeBasePag
  */
 export default function KnowledgePage() {
   return (
-    <AppShell title="Knowledge Base">
+    <AppShell title="Knowledge Base" mode="builder">
       <KnowledgeBasePageClient />
     </AppShell>
   );

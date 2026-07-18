@@ -10,9 +10,9 @@ interface RoutingDecisionProps {
 type Band = "deploy" | "hitl" | "retry";
 
 const BAND_META: Record<Band, { label: string; color: string; bg: string }> = {
-  deploy: { label: "AUTO DEPLOY", color: "#10B981", bg: "#ECFDF5" },
-  hitl: { label: "HITL REQUIRED", color: "#F59E0B", bg: "#FFFBEB" },
-  retry: { label: "IMPROVE / RETRY", color: "#F43F5E", bg: "#FEF3F2" },
+  deploy: { label: "AUTO DEPLOY", color: "#10B981", bg: "rgba(16,185,129,0.12)" },
+  hitl: { label: "HITL REQUIRED", color: "#F59E0B", bg: "rgba(245,158,11,0.12)" },
+  retry: { label: "IMPROVE / RETRY", color: "#F43F5E", bg: "rgba(244,63,94,0.12)" },
 };
 
 /**
@@ -31,12 +31,12 @@ export function RoutingDecision({ score }: RoutingDecisionProps) {
   // either (faithfulness/adversarial are only meaningful once Evaluator ran).
   if (score.unified_score === null) {
     return (
-      <div className="rounded-2xl border border-[#E6EAF0] bg-white p-5 shadow-sm">
+      <div className="rounded-2xl border border-white/10 bg-[#0F1629] p-5 shadow-sm">
         <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-[#98A2B3]">
           Routing Decision
         </p>
-        <div className="rounded-lg border border-[#E6EAF0] bg-[#F6F8FC] p-4 text-center">
-          <p className="text-sm font-semibold text-[#667085]">NO EVALUATION RESULT</p>
+        <div className="rounded-lg border border-[rgba(255,255,255,0.1)] bg-[#F6F8FC] p-4 text-center">
+          <p className="text-sm font-semibold text-slate-400">NO EVALUATION RESULT</p>
           <p className="mt-1 text-xs text-[#98A2B3]">
             Not collected — this run (status: {score.status}) did not reach the Evaluator, so no
             routing decision was made.
@@ -56,12 +56,12 @@ export function RoutingDecision({ score }: RoutingDecisionProps) {
   ];
 
   return (
-    <div className="rounded-2xl border border-[#E6EAF0] bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-white/10 bg-[#0F1629] p-5 shadow-sm">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-[11px] font-semibold uppercase tracking-widest text-[#98A2B3]">
           Routing Decision
         </p>
-        <span className="font-mono text-lg font-bold text-[#172033]">
+        <span className="font-mono text-lg font-bold text-white">
           {score.unified_score.toFixed(4)}
         </span>
       </div>
@@ -74,23 +74,23 @@ export function RoutingDecision({ score }: RoutingDecisionProps) {
               key={b.key}
               className="rounded-lg border p-2 text-center"
               style={{
-                borderColor: active ? BAND_META[b.key].color : "#E6EAF0",
-                backgroundColor: active ? BAND_META[b.key].bg : "#FFFFFF",
+                borderColor: active ? BAND_META[b.key].color : "rgba(255,255,255,0.1)",
+                backgroundColor: active ? BAND_META[b.key].bg : "#0F1629",
               }}
             >
               <p
                 className="text-[10px] font-semibold uppercase tracking-wide"
-                style={{ color: active ? BAND_META[b.key].color : "#98A2B3" }}
+                style={{ color: active ? BAND_META[b.key].color : "#94A3B8" }}
               >
                 {b.label}
               </p>
-              <p className="mt-0.5 font-mono text-[10px] text-[#667085]">{b.range}</p>
+              <p className="mt-0.5 font-mono text-[10px] text-slate-400">{b.range}</p>
             </div>
           );
         })}
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#667085]">
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
         <span>
           Faithfulness Gate:{" "}
           <strong style={{ color: faithfulnessBlocked ? "#F43F5E" : "#10B981" }}>
@@ -112,7 +112,7 @@ export function RoutingDecision({ score }: RoutingDecisionProps) {
         <p className="text-sm font-bold" style={{ color: meta.color }}>
           {hasHardGateBlock ? "HARD BLOCK — DEPLOYMENT NOT ALLOWED" : meta.label}
         </p>
-        <p className="mt-0.5 text-[11px] text-[#667085]">
+        <p className="mt-0.5 text-[11px] text-slate-400">
           Source: Evaluator → Observer → Routing Policy
         </p>
       </div>

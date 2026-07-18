@@ -17,10 +17,10 @@ interface MetadataInspectorProps {
 export function MetadataInspector({ detail }: MetadataInspectorProps) {
   return (
     <Card className="p-5">
-      <h3 className="mb-4 text-sm font-semibold text-gray-700">Metadata Inspector</h3>
+      <h3 className="mb-4 text-sm font-semibold text-slate-200">Metadata Inspector</h3>
 
       {!detail ? (
-        <p className="text-sm text-gray-500">Select a document to inspect its metadata.</p>
+        <p className="text-sm text-slate-400">Select a document to inspect its metadata.</p>
       ) : (
         <div className="space-y-4">
           <dl className="grid grid-cols-2 gap-x-6 gap-y-3">
@@ -40,7 +40,7 @@ export function MetadataInspector({ detail }: MetadataInspectorProps) {
                 </span>
               ))}
               {detail.tags?.map((t) => (
-                <span key={`tag-${t}`} className="rounded-full bg-gray-50 px-2 py-0.5 text-xs text-gray-500">
+                <span key={`tag-${t}`} className="rounded-full bg-white/[0.03] px-2 py-0.5 text-xs text-slate-400">
                   #{t}
                 </span>
               ))}
@@ -55,8 +55,8 @@ export function MetadataInspector({ detail }: MetadataInspectorProps) {
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wide text-gray-400">{label}</dt>
-      <dd className="mt-0.5 truncate text-sm text-gray-700" title={value}>
+      <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</dt>
+      <dd className="mt-0.5 truncate text-sm text-slate-200" title={value}>
         {value}
       </dd>
     </div>

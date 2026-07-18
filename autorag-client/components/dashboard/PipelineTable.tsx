@@ -97,7 +97,7 @@ export function PipelineTable({ pipelines, isLoading, error, onRetry }: Pipeline
       <Panel>
         <div className="space-y-2 p-4" aria-busy="true" aria-label="Loading pipelines">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-10 animate-pulse rounded-md bg-gray-50" />
+            <div key={i} className="h-10 animate-pulse rounded-md bg-white/[0.03]" />
           ))}
         </div>
       </Panel>
@@ -106,20 +106,20 @@ export function PipelineTable({ pipelines, isLoading, error, onRetry }: Pipeline
 
   return (
     <Panel>
-      <div className="flex flex-col gap-3 border-b border-[#E4E7EC] p-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 border-b border-white/10 p-4 sm:flex-row sm:items-center">
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Filter pipelines…"
           aria-label="Filter pipelines by name"
-          className="w-full rounded-md border border-[#D0D5DD] bg-[#F3F6FA] px-3 py-2 text-sm text-[#101828] placeholder:text-[#98A2B3] focus:border-[#5B5CE2] focus:outline-none sm:max-w-xs"
+          className="w-full rounded-md border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none sm:max-w-xs"
         />
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as PipelineStatus | "all")}
           aria-label="Filter by status"
-          className="rounded-md border border-[#D0D5DD] bg-[#F3F6FA] px-3 py-2 text-sm text-[#101828] focus:border-[#5B5CE2] focus:outline-none"
+          className="rounded-md border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white focus:border-indigo-400 focus:outline-none"
         >
           {STATUS_FILTERS.map((s) => (
             <option key={s} value={s}>
@@ -130,15 +130,15 @@ export function PipelineTable({ pipelines, isLoading, error, onRetry }: Pipeline
       </div>
 
       {rows.length === 0 ? (
-        <div className="p-10 text-center text-sm text-[#667085]">
+        <div className="p-10 text-center text-sm text-slate-400">
           No pipelines match your filters. Create one in the{" "}
           <span className="text-[#3448C5]">Configurator</span> to get started.
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="bg-[#F3F6FA] text-xs font-bold uppercase tracking-wide text-[#344054]">
-              <tr className="border-b border-[#CBD5E1]">
+            <thead className="bg-white/[0.04] text-xs font-bold uppercase tracking-wide text-slate-300">
+              <tr className="border-b border-white/10">
                 <Th label="Pipeline" active={sortKey === "name"} dir={sortDir} onSort={() => toggleSort("name")} />
                 <Th label="Status" active={sortKey === "status"} dir={sortDir} onSort={() => toggleSort("status")} />
                 <Th label="Unified Score" active={sortKey === "score"} dir={sortDir} onSort={() => toggleSort("score")} />
@@ -148,15 +148,15 @@ export function PipelineTable({ pipelines, isLoading, error, onRetry }: Pipeline
             </thead>
             <tbody>
               {rows.map((p) => (
-                <tr key={p.id} className="border-b border-[#E4E7EC] hover:bg-[#F3F6FA]">
+                <tr key={p.id} className="border-b border-white/10 hover:bg-white/[0.06]">
                   <td className="px-4 py-3">
-                    <p className="font-bold text-[#101828]">{p.name || `Pipeline ${p.id.slice(0, 8)}`}</p>
-                    <p className="text-xs font-medium text-[#667085]">v{p.current_version}</p>
+                    <p className="font-bold text-white">{p.name || `Pipeline ${p.id.slice(0, 8)}`}</p>
+                    <p className="text-xs font-medium text-slate-400">v{p.current_version}</p>
                   </td>
                   <td className="px-4 py-3"><PipelineStatusBadge status={p.status} /></td>
                   <td className="px-4 py-3"><ScoreCell pipeline={p} /></td>
                   <td className="px-4 py-3 font-mono text-xs font-semibold text-[#3448C5]">{p.current_version}</td>
-                  <td className="px-4 py-3 text-xs font-medium text-[#667085]">{relativeTime(p.latest_run?.finished_at)}</td>
+                  <td className="px-4 py-3 text-xs font-medium text-slate-400">{relativeTime(p.latest_run?.finished_at)}</td>
                 </tr>
               ))}
             </tbody>
@@ -169,13 +169,13 @@ export function PipelineTable({ pipelines, isLoading, error, onRetry }: Pipeline
 
 function ScoreCell({ pipeline }: { pipeline: PipelineWithRun }) {
   const run = pipeline.latest_run;
-  if (!run) return <span className="text-[#98A2B3]">—</span>;
+  if (!run) return <span className="text-slate-500">—</span>;
 
   if (isHardBlock(run.faithfulness_score)) {
     return (
       <span className="inline-flex items-center gap-2">
-        <span className="rounded px-2 py-0.5 text-sm font-semibold text-[#B42318]">{formatScore(run.unified_score)}</span>
-        <span className="rounded bg-[#FEF3F2] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#B42318] ring-1 ring-inset ring-[#FECDCA]">Hard Block</span>
+        <span className="rounded px-2 py-0.5 text-sm font-semibold text-rose-400">{formatScore(run.unified_score)}</span>
+        <span className="rounded bg-[rgba(244,63,94,0.12)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-rose-400 ring-1 ring-inset ring-rose-500/30">Hard Block</span>
       </span>
     );
   }
@@ -183,7 +183,7 @@ function ScoreCell({ pipeline }: { pipeline: PipelineWithRun }) {
   // unified_score is null when the run failed before Evaluator ever ran --
   // no color band is meaningful for a score that doesn't exist.
   if (run.unified_score === null) {
-    return <span className="text-[#98A2B3]">{formatScore(run.unified_score)}</span>;
+    return <span className="text-slate-500">{formatScore(run.unified_score)}</span>;
   }
 
   return (
@@ -214,7 +214,7 @@ function Th({ label, active, dir, onSort }: ThProps) {
       <button
         type="button"
         onClick={onSort}
-        className="inline-flex items-center gap-1 hover:text-[#101828]"
+        className="inline-flex items-center gap-1 hover:text-white"
       >
         {label}
         <Icon className="h-3.5 w-3.5" aria-hidden="true" />

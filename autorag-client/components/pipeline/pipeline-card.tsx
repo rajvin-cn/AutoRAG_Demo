@@ -21,7 +21,7 @@ export function PipelineCard({ pipeline, onEvaluate, onDeploy }: PipelineCardPro
   const score = withRun.latest_run?.unified_score ?? null;
   const scoreColor =
     score === null
-      ? "text-gray-500"
+      ? "text-slate-400"
       : score >= 0.85
       ? "text-emerald-400"
       : score >= 0.70
@@ -44,9 +44,9 @@ export function PipelineCard({ pipeline, onEvaluate, onDeploy }: PipelineCardPro
       </div>
 
       {/* Meta row */}
-      <div className="flex items-center gap-3 text-xs text-gray-500">
+      <div className="flex items-center gap-3 text-xs text-slate-400">
         <span>v{pipeline.current_version}</span>
-        <span className="text-gray-700">&bull;</span>
+        <span className="text-slate-200">&bull;</span>
         <span>{pipeline.chunk_strategy ?? "—"}</span>
       </div>
 
@@ -56,13 +56,13 @@ export function PipelineCard({ pipeline, onEvaluate, onDeploy }: PipelineCardPro
           <p className={`text-xl font-bold tabular-nums ${scoreColor}`}>
             {score !== null ? score.toFixed(3) : "—"}
           </p>
-          <p className="text-[10px] text-gray-600 uppercase tracking-wide mt-0.5">
+          <p className="text-[10px] text-slate-300 uppercase tracking-wide mt-0.5">
             Unified Score
           </p>
         </div>
         {withRun.latest_run && (
           <div className="text-right">
-            <p className="text-xs text-gray-500">{withRun.latest_run.status}</p>
+            <p className="text-xs text-slate-400">{withRun.latest_run.status}</p>
           </div>
         )}
       </div>

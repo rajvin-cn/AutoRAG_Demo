@@ -1,5 +1,13 @@
 "use client";
 
+/* 19-Jul-2026: rebuilt on the shared StatCard, matching the pattern now used
+ * consistently across Dashboard, Documents, Health, and Knowledge Base
+ * ("have a consistent pattern in all pages") -- replaces the page-local
+ * Card function that had no icon well/top accent bar. */
+
+import { FlaskConical, Play, CheckCircle2, Trophy, Clock } from "lucide-react";
+
+import { StatCard } from "@/components/ui/stat-card";
 import type { ExperimentSummary } from "@/lib/experiments";
 
 interface Props {
@@ -7,22 +15,12 @@ interface Props {
   loading?: boolean;
 }
 
-function Card({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</p>
-      <p className="mt-1 text-2xl font-semibold text-neutral-100">{value}</p>
-      {sub && <p className="mt-0.5 text-xs text-gray-400">{sub}</p>}
-    </div>
-  );
-}
-
 export function ExperimentSummaryCards({ summary, loading }: Props) {
   if (loading) {
     return (
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="h-20 animate-pulse rounded-lg bg-gray-100" />
+          <div key={i} className="d2-kpi-tile h-20 animate-pulse" />
         ))}
       </div>
     );
@@ -30,18 +28,38 @@ export function ExperimentSummaryCards({ summary, loading }: Props) {
 
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-      <Card label="Total Experiments" value={String(summary.total)} />
-      <Card label="Active" value={String(summary.active)} sub="currently running" />
-      <Card label="Completed" value={String(summary.completed)} sub="with evaluation" />
-      <Card
+      <StatCard label="Total Experiments" value={summary.total} icon={FlaskConical} iconColor="#3B82F6" />
+      <StatCard
+        label="Active"
+        value={summary.active}
+        icon={Play}
+        iconColor="#06B6D4"
+        delta={{ value: "currently running", direction: "up" }}
+      />
+      <StatCard
+        label="Completed"
+        value={summary.completed}
+        icon={CheckCircle2}
+        iconColor="#10B981"
+        delta={{ value: "with evaluation", direction: "up" }}
+      />
+      <StatCard
         label="Best Unified Score"
         value={summary.bestUnifiedScore !== null ? summary.bestUnifiedScore.toFixed(3) : "—"}
-        sub={summary.bestUnifiedScore !== null && summary.bestUnifiedScore >= 0.85 ? "Deploy eligible" : undefined}
+        icon={Trophy}
+        iconColor="#F59E0B"
+        delta={
+          summary.bestUnifiedScore !== null && summary.bestUnifiedScore >= 0.85
+            ? { value: "Deploy eligible", direction: "up" }
+            : undefined
+        }
       />
-      <Card
+      <StatCard
         label="Avg Latency"
         value={summary.avgLatencyMs !== null ? `${Math.round(summary.avgLatencyMs)} ms` : "—"}
-        sub="p95 across scored runs"
+        icon={Clock}
+        iconColor="#8B5CF6"
+        delta={{ value: "p95 across scored runs", direction: "up" }}
       />
     </div>
   );

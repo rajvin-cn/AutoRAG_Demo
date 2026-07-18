@@ -19,8 +19,8 @@ export function SectionCard({ title, description, actions, children, className, 
       {(title || actions) && (
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            {title && <h2 className="font-head text-base font-semibold text-[#172033]">{title}</h2>}
-            {description && <p className="mt-0.5 text-xs text-[#667085]">{description}</p>}
+            {title && <h2 className="font-head text-base font-semibold text-white">{title}</h2>}
+            {description && <p className="mt-0.5 text-xs text-slate-400">{description}</p>}
           </div>
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         </div>

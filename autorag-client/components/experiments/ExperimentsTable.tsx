@@ -14,23 +14,23 @@ const STATUS_CLASSES: Record<ExperimentStatus, string> = {
   running: "text-blue-400 bg-blue-900/30",
   failed: "text-red-400 bg-red-900/30",
   promoted: "text-purple-400 bg-purple-900/30",
-  archived: "text-gray-500 bg-gray-100",
+  archived: "text-slate-400 bg-white/[0.06]",
 };
 
 export function ExperimentsTable({ records, selectedIds, onToggle }: Props) {
   if (records.length === 0) {
     return (
-      <div className="flex h-32 items-center justify-center rounded-lg border border-gray-200 text-gray-400">
+      <div className="flex h-32 items-center justify-center rounded-lg border border-white/10 text-slate-500">
         No experiment runs found for this pipeline.
       </div>
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-gray-200">
+    <div className="overflow-x-auto rounded-lg border border-white/10">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-gray-200 bg-white text-left text-xs font-medium uppercase tracking-wide text-gray-500">
+          <tr className="border-b border-white/10 bg-[#0F1629] text-left text-xs font-medium uppercase tracking-wide text-slate-400">
             <th className="px-4 py-3 w-8">
               <span className="sr-only">Select</span>
             </th>
@@ -47,7 +47,7 @@ export function ExperimentsTable({ records, selectedIds, onToggle }: Props) {
           {records.map((rec) => (
             <tr
               key={rec.id}
-              className="bg-gray-50 transition-colors hover:bg-white"
+              className="bg-white/[0.02] transition-colors hover:bg-white/[0.05]"
             >
               <td className="px-4 py-3">
                 <input
@@ -55,11 +55,11 @@ export function ExperimentsTable({ records, selectedIds, onToggle }: Props) {
                   aria-label={`Select ${rec.pipelineName} v${rec.version}`}
                   checked={selectedIds.has(rec.id)}
                   onChange={() => onToggle(rec.id)}
-                  className="rounded border-gray-300 bg-gray-100 text-orange-500"
+                  className="rounded border-white/10 bg-white/[0.06] text-orange-500"
                 />
               </td>
               <td className="px-4 py-3 font-medium text-neutral-100">{rec.pipelineName}</td>
-              <td className="px-4 py-3 font-mono text-gray-600">v{rec.version}</td>
+              <td className="px-4 py-3 font-mono text-slate-300">v{rec.version}</td>
               <td className="px-4 py-3">
                 <span
                   className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-medium ${STATUS_CLASSES[rec.status]}`}
@@ -78,13 +78,13 @@ export function ExperimentsTable({ records, selectedIds, onToggle }: Props) {
                   <span className="text-neutral-600">—</span>
                 )}
               </td>
-              <td className="px-4 py-3 text-right font-mono text-gray-600">
+              <td className="px-4 py-3 text-right font-mono text-slate-300">
                 {rec.latencyMs !== null ? `${Math.round(rec.latencyMs)} ms` : "—"}
               </td>
-              <td className="px-4 py-3 text-right font-mono text-gray-600">
+              <td className="px-4 py-3 text-right font-mono text-slate-300">
                 {rec.costUsd !== null ? `$${rec.costUsd.toFixed(4)}` : "—"}
               </td>
-              <td className="px-4 py-3 text-gray-500">
+              <td className="px-4 py-3 text-slate-400">
                 {new Date(rec.createdAt).toLocaleDateString()}
               </td>
             </tr>

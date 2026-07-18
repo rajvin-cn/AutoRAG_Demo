@@ -6,18 +6,21 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiClient } from "@/services/api-client";
+import { toast } from "@/hooks/use-toast";
 import type { ChunkStrategy } from "@/types";
 import { Check, ChevronRight, Upload, Link2, Database, Cpu, Sliders, Rocket, FileText, Globe, Wand2, Loader2 } from "lucide-react";
 
 /* ── shared styles — dark mode ─────────────────────────── */
 const card: React.CSSProperties = {
-  background: "#FFFFFF",
-  border: "1px solid #D8DEE8",
+  // Synced to the shared "Cards" elevation tier (19-Jul-2026 two-personality
+  // theme: this page runs in Builder Mode, see AppShell mode="builder").
+  background: "#1E293B",
+  border: "1px solid rgba(255,255,255,0.08)",
   borderRadius: 20, padding: "28px 32px",
-  boxShadow: "0 1px 2px rgba(16,24,40,0.04), 0 4px 12px rgba(16,24,40,0.035)",
+  boxShadow: "0 1px 3px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.4)",
 };
-const label: React.CSSProperties = { fontSize: 12, fontWeight: 600, color: "#667085", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6, display: "block" };
-const input: React.CSSProperties = { width: "100%", padding: "10px 14px", borderRadius: 8, border: "1px solid #D0D5DD", fontSize: 14, color: "#101828", background: "#F3F6FA", outline: "none" };
+const label: React.CSSProperties = { fontSize: 12, fontWeight: 600, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6, display: "block" };
+const input: React.CSSProperties = { width: "100%", padding: "10px 14px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.15)", fontSize: 14, color: "#FFFFFF", background: "rgba(255,255,255,0.04)", outline: "none" };
 const mono: React.CSSProperties = { fontFamily: "var(--font-jetbrains-mono, monospace)", fontVariantNumeric: "tabular-nums" };
 const head: React.CSSProperties = { fontFamily: "var(--font-space-grotesk, sans-serif)", fontWeight: 600 };
 
@@ -130,17 +133,24 @@ function ConfiguratorWizard() {
     setLaunchError(null);
     try {
       await apiClient.finalizePipeline(pipelineId);
+      toast({
+        variant: "success",
+        title: "Pipeline created",
+        description: `"${form.name.trim() || "Untitled pipeline"}" is ready — upload documents to start ingestion.`,
+      });
       router.push(`/pipelines/${pipelineId}/history`);
     } catch (err) {
-      setLaunchError(err instanceof Error ? err.message : "Failed to launch pipeline");
+      const message = err instanceof Error ? err.message : "Failed to launch pipeline";
+      setLaunchError(message);
       setLaunching(false);
+      toast({ variant: "destructive", title: "Pipeline launch failed", description: message });
     }
   }
 
   if (resuming) {
     return (
-      <AppShell title="Configurator">
-        <div style={{ ...card, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, color: "#667085" }}>
+      <AppShell title="Configurator" mode="builder">
+        <div style={{ ...card, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, color: "#94A3B8" }}>
           <Loader2 style={{ width: 18, height: 18 }} className="motion-safe:animate-spin" />
           Loading your pipeline…
         </div>
@@ -150,8 +160,8 @@ function ConfiguratorWizard() {
 
   if (resumeError) {
     return (
-      <AppShell title="Configurator">
-        <div style={{ ...card, color: "#B42318" }}>
+      <AppShell title="Configurator" mode="builder">
+        <div style={{ ...card, color: "#FB7185" }}>
           Couldn&apos;t load that pipeline: {resumeError}.{" "}
           <Link href="/configurator" style={{ color: "#2563EB", fontWeight: 600 }}>Start a new one</Link> instead.
         </div>
@@ -160,7 +170,7 @@ function ConfiguratorWizard() {
   }
 
   return (
-    <AppShell title="Configurator">
+    <AppShell title="Configurator" mode="builder">
       <PageHeader
         eyebrow="Build"
         icon={Wand2}
@@ -184,21 +194,21 @@ function ConfiguratorWizard() {
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
                   <div style={{
                     width: 38, height: 38, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
-                    background: done ? "#10B981" : active ? "linear-gradient(135deg,#2563EB,#7C3AED)" : "#F3F6FA",
-                    border: active ? "none" : done ? "none" : "1px solid #D0D5DD",
+                    background: done ? "#10B981" : active ? "linear-gradient(135deg,#2563EB,#7C3AED)" : "rgba(255,255,255,0.04)",
+                    border: active ? "none" : done ? "none" : "1px solid rgba(255,255,255,0.15)",
                     cursor: done ? "pointer" : "default",
                     boxShadow: active ? "0 4px 12px rgba(37,99,235,0.35)" : "none",
                   }}
                     onClick={() => done && setStep(s.id)}
                   >
                     {done
-                      ? <Check style={{ width: 16, height: 16, color: "#fff" }} />
-                      : <Icon style={{ width: 16, height: 16, color: active ? "#fff" : "#98A2B3" }} />}
+                      ? <Check style={{ width: 16, height: 16, color: "#FFFFFF" }} />
+                      : <Icon style={{ width: 16, height: 16, color: active ? "#FFFFFF" : "#94A3B8" }} />}
                   </div>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: active ? "#2563EB" : done ? "#10B981" : "#98A2B3" }}>{s.label}</span>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: active ? "#2563EB" : done ? "#10B981" : "#94A3B8" }}>{s.label}</span>
                 </div>
                 {i < STEPS.length - 1 && (
-                  <div style={{ flex: 1, height: 2, margin: "0 8px 18px", background: done ? "#10B981" : "#E4E7EC" }} />
+                  <div style={{ flex: 1, height: 2, margin: "0 8px 18px", background: done ? "#10B981" : "rgba(255,255,255,0.1)" }} />
                 )}
               </div>
             );
@@ -213,8 +223,8 @@ function ConfiguratorWizard() {
           {step === 1 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
-                <h2 style={{ ...head, fontSize: 22, color: "#101828", margin: "0 0 4px" }}>Pipeline Identity</h2>
-                <p style={{ fontSize: 14, color: "#475467", margin: 0 }}>Name and describe the RAG pipeline you are building.</p>
+                <h2 style={{ ...head, fontSize: 22, color: "#FFFFFF", margin: "0 0 4px" }}>Pipeline Identity</h2>
+                <p style={{ fontSize: 14, color: "#94A3B8", margin: 0 }}>Name and describe the RAG pipeline you are building.</p>
               </div>
               <div>
                 <label style={label}>Pipeline Name *</label>
@@ -246,8 +256,8 @@ function ConfiguratorWizard() {
           {step === 2 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
-                <h2 style={{ ...head, fontSize: 22, color: "#101828", margin: "0 0 4px" }}>Document Sources</h2>
-                <p style={{ fontSize: 14, color: "#475467", margin: 0 }}>Add sources the Ingestion Agent will parse, PII-mask, chunk, and embed.</p>
+                <h2 style={{ ...head, fontSize: 22, color: "#FFFFFF", margin: "0 0 4px" }}>Document Sources</h2>
+                <p style={{ fontSize: 14, color: "#94A3B8", margin: 0 }}>Add sources the Ingestion Agent will parse, PII-mask, chunk, and embed.</p>
               </div>
               {/* Only file upload is real (POST /documents, live-verified all
                   session). URL/Confluence/Supabase-table ingestion have no
@@ -266,7 +276,7 @@ function ConfiguratorWizard() {
                   <div
                     style={{
                       display: "flex", gap: 14, padding: "14px 18px", borderRadius: 12,
-                      border: "1.5px dashed #D0D5DD", background: "#F3F6FA",
+                      border: "1.5px dashed rgba(255,255,255,0.15)", background: "rgba(255,255,255,0.04)",
                       alignItems: "flex-start", opacity: available ? 1 : 0.55,
                       cursor: available ? "pointer" : "default",
                     }}
@@ -276,14 +286,14 @@ function ConfiguratorWizard() {
                     </div>
                     <div style={{ flex: 1 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <div style={{ fontSize: 14, fontWeight: 600, color: "#101828" }}>{lbl}</div>
+                        <div style={{ fontSize: 14, fontWeight: 600, color: "#FFFFFF" }}>{lbl}</div>
                         {!available && (
-                          <span style={{ fontSize: 10, fontWeight: 700, color: "#B54708", background: "#FFFAEB", border: "1px solid #FEDF89", borderRadius: 999, padding: "1px 8px" }}>
+                          <span style={{ fontSize: 10, fontWeight: 700, color: "#FBBF24", background: "rgba(245,158,11,0.12)", border: "1px solid #FEDF89", borderRadius: 999, padding: "1px 8px" }}>
                             Not yet available
                           </span>
                         )}
                       </div>
-                      <div style={{ fontSize: 12.5, color: "#667085", marginTop: 3 }}>{desc}</div>
+                      <div style={{ fontSize: 12.5, color: "#94A3B8", marginTop: 3 }}>{desc}</div>
                     </div>
                   </div>
                 );
@@ -306,19 +316,19 @@ function ConfiguratorWizard() {
           {step === 3 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
-                <h2 style={{ ...head, fontSize: 22, color: "#101828", margin: "0 0 4px" }}>Chunking Strategy</h2>
-                <p style={{ fontSize: 14, color: "#475467", margin: 0 }}>How the Ingestion Agent splits your documents before embedding.</p>
+                <h2 style={{ ...head, fontSize: 22, color: "#FFFFFF", margin: "0 0 4px" }}>Chunking Strategy</h2>
+                <p style={{ fontSize: 14, color: "#94A3B8", margin: 0 }}>How the Ingestion Agent splits your documents before embedding.</p>
               </div>
               {CHUNK_STRATEGIES.map((s) => (
                 <div key={s.id}
                   onClick={() => set("chunkStrategy", s.id)}
-                  style={{ padding: "16px 20px", borderRadius: 12, border: `2px solid ${form.chunkStrategy === s.id ? "#2563EB" : "#D0D5DD"}`, background: form.chunkStrategy === s.id ? "rgba(37,99,235,0.10)" : "#F3F6FA", cursor: "pointer" }}
+                  style={{ padding: "16px 20px", borderRadius: 12, border: `2px solid ${form.chunkStrategy === s.id ? "#2563EB" : "rgba(255,255,255,0.15)"}`, background: form.chunkStrategy === s.id ? "rgba(37,99,235,0.10)" : "rgba(255,255,255,0.04)", cursor: "pointer" }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
-                    <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.chunkStrategy === s.id ? "#2563EB" : "#CBD5E1", background: form.chunkStrategy === s.id ? "#2563EB" : "transparent" }} />
-                    <span style={{ fontSize: 14, fontWeight: 600, color: "#101828" }}>{s.label}</span>
+                    <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.chunkStrategy === s.id ? "#2563EB" : "rgba(255,255,255,0.2)", background: form.chunkStrategy === s.id ? "#2563EB" : "transparent" }} />
+                    <span style={{ fontSize: 14, fontWeight: 600, color: "#FFFFFF" }}>{s.label}</span>
                   </div>
-                  <p style={{ fontSize: 13, color: "#667085", margin: "0 0 0 26px" }}>{s.desc}</p>
+                  <p style={{ fontSize: 13, color: "#94A3B8", margin: "0 0 0 26px" }}>{s.desc}</p>
                 </div>
               ))}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16 }}>
@@ -342,19 +352,19 @@ function ConfiguratorWizard() {
           {step === 4 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
-                <h2 style={{ ...head, fontSize: 22, color: "#101828", margin: "0 0 4px" }}>Retrieval Configuration</h2>
-                <p style={{ fontSize: 14, color: "#475467", margin: 0 }}>4-stage retrieval stack: Dense → Hybrid → Reranker → HyDE.</p>
+                <h2 style={{ ...head, fontSize: 22, color: "#FFFFFF", margin: "0 0 4px" }}>Retrieval Configuration</h2>
+                <p style={{ fontSize: 14, color: "#94A3B8", margin: 0 }}>4-stage retrieval stack: Dense → Hybrid → Reranker → HyDE.</p>
               </div>
               {RETRIEVAL_MODES.map((m) => (
                 <div key={m.id}
                   onClick={() => set("retrievalMode", m.id)}
-                  style={{ padding: "16px 20px", borderRadius: 12, border: `2px solid ${form.retrievalMode === m.id ? "#7C3AED" : "#D0D5DD"}`, background: form.retrievalMode === m.id ? "rgba(124,58,237,0.12)" : "#F3F6FA", cursor: "pointer" }}
+                  style={{ padding: "16px 20px", borderRadius: 12, border: `2px solid ${form.retrievalMode === m.id ? "#7C3AED" : "rgba(255,255,255,0.15)"}`, background: form.retrievalMode === m.id ? "rgba(124,58,237,0.12)" : "rgba(255,255,255,0.04)", cursor: "pointer" }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
-                    <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.retrievalMode === m.id ? "#7C3AED" : "#CBD5E1", background: form.retrievalMode === m.id ? "#7C3AED" : "transparent" }} />
-                    <span style={{ fontSize: 14, fontWeight: 600, color: "#101828" }}>{m.label}</span>
+                    <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.retrievalMode === m.id ? "#7C3AED" : "rgba(255,255,255,0.2)", background: form.retrievalMode === m.id ? "#7C3AED" : "transparent" }} />
+                    <span style={{ fontSize: 14, fontWeight: 600, color: "#FFFFFF" }}>{m.label}</span>
                   </div>
-                  <p style={{ fontSize: 13, color: "#667085", margin: "0 0 0 26px" }}>{m.desc}</p>
+                  <p style={{ fontSize: 13, color: "#94A3B8", margin: "0 0 0 26px" }}>{m.desc}</p>
                 </div>
               ))}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
@@ -369,9 +379,9 @@ function ConfiguratorWizard() {
               </div>
               <div style={{ display: "flex", gap: 12 }}>
                 {[{ k: "rerankEnabled", v: form.rerankEnabled, label: "Cohere Rerank v3" }, { k: "hydeEnabled", v: form.hydeEnabled, label: "HyDE Expansion" }].map(({ k, v, label: lbl }) => (
-                  <button key={k} onClick={() => set(k, !v)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 16px", borderRadius: 8, border: "1.5px solid", borderColor: v ? "#2563EB" : "#D0D5DD", background: v ? "rgba(37,99,235,0.12)" : "#F3F6FA", fontSize: 13, fontWeight: 600, color: v ? "#2563EB" : "#667085", cursor: "pointer" }}>
-                    <div style={{ width: 14, height: 14, borderRadius: 3, background: v ? "#2563EB" : "transparent", border: "2px solid", borderColor: v ? "#2563EB" : "#CBD5E1", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      {v && <Check style={{ width: 9, height: 9, color: "#fff" }} />}
+                  <button key={k} onClick={() => set(k, !v)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 16px", borderRadius: 8, border: "1.5px solid", borderColor: v ? "#2563EB" : "rgba(255,255,255,0.15)", background: v ? "rgba(37,99,235,0.12)" : "rgba(255,255,255,0.04)", fontSize: 13, fontWeight: 600, color: v ? "#2563EB" : "#94A3B8", cursor: "pointer" }}>
+                    <div style={{ width: 14, height: 14, borderRadius: 3, background: v ? "#2563EB" : "transparent", border: "2px solid", borderColor: v ? "#2563EB" : "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      {v && <Check style={{ width: 9, height: 9, color: "#FFFFFF" }} />}
                     </div>
                     {lbl}
                   </button>
@@ -384,20 +394,20 @@ function ConfiguratorWizard() {
           {step === 5 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
-                <h2 style={{ ...head, fontSize: 22, color: "#101828", margin: "0 0 4px" }}>Generation Configuration</h2>
-                <p style={{ fontSize: 14, color: "#475467", margin: 0 }}>LLM selection and generation parameters for the 9-agent loop.</p>
+                <h2 style={{ ...head, fontSize: 22, color: "#FFFFFF", margin: "0 0 4px" }}>Generation Configuration</h2>
+                <p style={{ fontSize: 14, color: "#94A3B8", margin: 0 }}>LLM selection and generation parameters for the 9-agent loop.</p>
               </div>
               {LLM_OPTIONS.map((l) => (
                 <div key={l.id}
                   onClick={() => set("llm", l.id)}
-                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", borderRadius: 12, border: `2px solid ${form.llm === l.id ? "#2563EB" : "#D0D5DD"}`, background: form.llm === l.id ? "rgba(37,99,235,0.12)" : "#F3F6FA", cursor: "pointer" }}
+                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", borderRadius: 12, border: `2px solid ${form.llm === l.id ? "#2563EB" : "rgba(255,255,255,0.15)"}`, background: form.llm === l.id ? "rgba(37,99,235,0.12)" : "rgba(255,255,255,0.04)", cursor: "pointer" }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.llm === l.id ? "#2563EB" : "#CBD5E1", background: form.llm === l.id ? "#2563EB" : "transparent" }} />
-                    <span style={{ fontSize: 14, fontWeight: 600, color: "#101828" }}>{l.label}</span>
+                    <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.llm === l.id ? "#2563EB" : "rgba(255,255,255,0.2)", background: form.llm === l.id ? "#2563EB" : "transparent" }} />
+                    <span style={{ fontSize: 14, fontWeight: 600, color: "#FFFFFF" }}>{l.label}</span>
                     <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(37,99,235,0.10)", color: "#2563EB" }}>{l.badge}</span>
                   </div>
-                  <span style={{ ...mono, fontSize: 12, color: "#667085" }}>{l.cost}</span>
+                  <span style={{ ...mono, fontSize: 12, color: "#94A3B8" }}>{l.cost}</span>
                 </div>
               ))}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
@@ -422,8 +432,8 @@ function ConfiguratorWizard() {
           {step === 6 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
-                <h2 style={{ ...head, fontSize: 22, color: "#101828", margin: "0 0 4px" }}>Review & Launch</h2>
-                <p style={{ fontSize: 14, color: "#475467", margin: 0 }}>Review your configuration before the 9-agent loop begins.</p>
+                <h2 style={{ ...head, fontSize: 22, color: "#FFFFFF", margin: "0 0 4px" }}>Review & Launch</h2>
+                <p style={{ fontSize: 14, color: "#94A3B8", margin: 0 }}>Review your configuration before the 9-agent loop begins.</p>
               </div>
               {[
                 { label: "Pipeline Name",    value: form.name || "—"               },
@@ -437,13 +447,13 @@ function ConfiguratorWizard() {
                 { label: "Max Tokens",       value: String(form.maxTokens)         },
                 { label: "Score Gate",       value: `>= ${form.faithfulnessGate}`  },
               ].map(({ label: lbl, value }) => (
-                <div key={lbl} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid #E4E7EC" }}>
-                  <span style={{ fontSize: 13, color: "#475467" }}>{lbl}</span>
-                  <span style={{ ...mono, fontSize: 13, fontWeight: 600, color: "#101828" }}>{value}</span>
+                <div key={lbl} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid rgba(255,255,255,0.1)" }}>
+                  <span style={{ fontSize: 13, color: "#94A3B8" }}>{lbl}</span>
+                  <span style={{ ...mono, fontSize: 13, fontWeight: 600, color: "#FFFFFF" }}>{value}</span>
                 </div>
               ))}
               {launchError && (
-                <div role="alert" style={{ padding: "10px 14px", borderRadius: 8, background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)", color: "#B42318", fontSize: 13 }}>
+                <div role="alert" style={{ padding: "10px 14px", borderRadius: 8, background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)", color: "#FB7185", fontSize: 13 }}>
                   {launchError}
                 </div>
               )}
@@ -454,7 +464,7 @@ function ConfiguratorWizard() {
                   marginTop: 8, padding: "13px", borderRadius: 10, border: "none",
                   cursor: launching ? "not-allowed" : "pointer",
                   opacity: launching ? 0.7 : 1,
-                  background: "linear-gradient(135deg,#2563EB,#7C3AED)", color: "#fff", fontSize: 15, fontWeight: 700,
+                  background: "linear-gradient(135deg,#2563EB,#7C3AED)", color: "#FFFFFF", fontSize: 15, fontWeight: 700,
                   boxShadow: "0 8px 24px -8px rgba(37,99,235,0.6)",
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                 }}
@@ -470,7 +480,7 @@ function ConfiguratorWizard() {
             <button
               onClick={() => setStep((s) => Math.max(1, s - 1))}
               disabled={step === 1}
-              style={{ padding: "10px 22px", borderRadius: 8, border: "1.5px solid #D0D5DD", background: "#F3F6FA", fontSize: 14, fontWeight: 600, color: step === 1 ? "#C7D0DE" : "#475467", cursor: step === 1 ? "not-allowed" : "pointer" }}
+              style={{ padding: "10px 22px", borderRadius: 8, border: "1.5px solid rgba(255,255,255,0.15)", background: "rgba(255,255,255,0.04)", fontSize: 14, fontWeight: 600, color: step === 1 ? "#C7D0DE" : "#94A3B8", cursor: step === 1 ? "not-allowed" : "pointer" }}
             >
               Back
             </button>
@@ -480,7 +490,7 @@ function ConfiguratorWizard() {
                 disabled={creatingDraft || (step === 1 && !form.name.trim())}
                 style={{
                   display: "flex", alignItems: "center", gap: 6, padding: "10px 22px", borderRadius: 8, border: "none",
-                  background: "linear-gradient(135deg,#2563EB,#7C3AED)", color: "#fff", fontSize: 14, fontWeight: 700,
+                  background: "linear-gradient(135deg,#2563EB,#7C3AED)", color: "#FFFFFF", fontSize: 14, fontWeight: 700,
                   cursor: creatingDraft || (step === 1 && !form.name.trim()) ? "not-allowed" : "pointer",
                   opacity: creatingDraft || (step === 1 && !form.name.trim()) ? 0.7 : 1,
                 }}
@@ -492,7 +502,7 @@ function ConfiguratorWizard() {
             )}
           </div>
           {step === 1 && draftError && (
-            <div role="alert" style={{ marginTop: 12, padding: "10px 14px", borderRadius: 8, background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)", color: "#B42318", fontSize: 13 }}>
+            <div role="alert" style={{ marginTop: 12, padding: "10px 14px", borderRadius: 8, background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)", color: "#FB7185", fontSize: 13 }}>
               {draftError}
             </div>
           )}
@@ -501,7 +511,7 @@ function ConfiguratorWizard() {
         {/* Right sidebar — Pipeline Preview */}
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={card}>
-            <div style={{ ...head, fontSize: 14, color: "#101828", marginBottom: 14 }}>Pipeline Preview</div>
+            <div style={{ ...head, fontSize: 14, color: "#FFFFFF", marginBottom: 14 }}>Pipeline Preview</div>
             {[
               { label: "Ingestion Agent",    color: "#06B6D4",  desc: "Parse → PII mask → chunk" },
               { label: "Builder Agent",      color: "#2563EB",  desc: "Gemini Embedding 2 → pgvector" },
@@ -513,19 +523,19 @@ function ConfiguratorWizard() {
               { label: "Improver Agent",     color: "#8B5CF6",  desc: "Generate variant configs" },
               { label: "Deployer Agent",     color: "#10B981",  desc: "Blue/Green ECS Fargate" },
             ].map(({ label: lbl, color, desc }) => (
-              <div key={lbl} style={{ display: "flex", gap: 10, padding: "8px 0", borderBottom: "1px solid #F3F6FA", alignItems: "flex-start" }}>
+              <div key={lbl} style={{ display: "flex", gap: 10, padding: "8px 0", borderBottom: "1px solid rgba(255,255,255,0.04)", alignItems: "flex-start" }}>
                 <div style={{ width: 8, height: 8, borderRadius: "50%", background: color, marginTop: 4, flexShrink: 0 }} />
                 <div>
-                  <div style={{ fontSize: 12.5, fontWeight: 600, color: "#101828" }}>{lbl}</div>
-                  <div style={{ fontSize: 11, color: "#667085" }}>{desc}</div>
+                  <div style={{ fontSize: 12.5, fontWeight: 600, color: "#FFFFFF" }}>{lbl}</div>
+                  <div style={{ fontSize: 11, color: "#94A3B8" }}>{desc}</div>
                 </div>
               </div>
             ))}
           </div>
           <div style={card}>
-            <div style={{ ...head, fontSize: 14, color: "#101828", marginBottom: 10 }}>Unified Score Gate</div>
+            <div style={{ ...head, fontSize: 14, color: "#FFFFFF", marginBottom: 10 }}>Unified Score Gate</div>
             <div style={{ ...mono, fontSize: 28, fontWeight: 700, color: "#10B981", marginBottom: 4 }}>≥ {form.faithfulnessGate}</div>
-            <div style={{ fontSize: 12, color: "#667085" }}>Pipeline must pass to deploy automatically. Score = 0.25R + 0.35Q + 0.25F − 0.10L − 0.05C</div>
+            <div style={{ fontSize: 12, color: "#94A3B8" }}>Pipeline must pass to deploy automatically. Score = 0.25R + 0.35Q + 0.25F − 0.10L − 0.05C</div>
           </div>
         </div>
       </div>

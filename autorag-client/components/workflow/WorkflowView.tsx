@@ -196,7 +196,7 @@ export function WorkflowView() {
                 </div>
                 <div style={{
                   fontSize: 9.5, fontWeight: isCurrent ? 700 : 400,
-                  color: isCurrent ? "#E2E8F0" : "#2A3A5A",
+                  color: isCurrent ? "rgba(255,255,255,0.1)" : "#2A3A5A",
                   textAlign: "center", lineHeight: 1.2, transition: "color 250ms",
                 }}>
                   {a.short}

@@ -41,7 +41,7 @@ export function LogsTable({ items, isLoading, error, onRetry }: LogsTableProps) 
       <Panel>
         <div className="space-y-2 p-4" aria-busy="true" aria-label="Loading audit events">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-10 animate-pulse rounded-md bg-gray-50" />
+            <div key={i} className="h-10 animate-pulse rounded-md bg-white/[0.03]" />
           ))}
         </div>
       </Panel>
@@ -51,7 +51,7 @@ export function LogsTable({ items, isLoading, error, onRetry }: LogsTableProps) 
   if (items.length === 0) {
     return (
       <Panel>
-        <div className="p-10 text-center text-sm text-gray-500">No matching audit events.</div>
+        <div className="p-10 text-center text-sm text-slate-400">No matching audit events.</div>
       </Panel>
     );
   }
@@ -60,8 +60,8 @@ export function LogsTable({ items, isLoading, error, onRetry }: LogsTableProps) 
     <Panel>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[720px] text-left text-sm">
-          <thead className="text-xs uppercase tracking-wide text-gray-400">
-            <tr className="border-b border-gray-200">
+          <thead className="text-xs uppercase tracking-wide text-slate-500">
+            <tr className="border-b border-white/10">
               <th className="w-8 px-4 py-3" />
               <th className="px-4 py-3 font-medium">Timestamp</th>
               <th className="px-4 py-3 font-medium">Event Type</th>
@@ -75,17 +75,17 @@ export function LogsTable({ items, isLoading, error, onRetry }: LogsTableProps) 
               return (
                 <Fragment key={event.id}>
                   <tr
-                    className="cursor-pointer border-b border-gray-200/60 hover:bg-gray-50"
+                    className="cursor-pointer border-b border-white/10/60 hover:bg-white/[0.03]"
                     onClick={() => setExpandedId(expanded ? null : event.id)}
                   >
-                    <td className="px-4 py-3 text-gray-400">
+                    <td className="px-4 py-3 text-slate-500">
                       {expanded ? (
                         <ChevronDown className="h-4 w-4" aria-hidden="true" />
                       ) : (
                         <ChevronRight className="h-4 w-4" aria-hidden="true" />
                       )}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-500">
+                    <td className="px-4 py-3 whitespace-nowrap text-xs text-slate-400">
                       {relativeTime(event.created_at)}
                     </td>
                     <td className="px-4 py-3">
@@ -99,9 +99,9 @@ export function LogsTable({ items, isLoading, error, onRetry }: LogsTableProps) 
                     </td>
                   </tr>
                   {expanded && (
-                    <tr className="border-b border-gray-200/60 bg-gray-50/50">
+                    <tr className="border-b border-white/10/60 bg-white/[0.03]/50">
                       <td colSpan={5} className="px-4 py-3">
-                        <pre className="max-h-64 overflow-auto rounded-md bg-white p-3 font-mono text-xs text-gray-600">
+                        <pre className="max-h-64 overflow-auto rounded-md bg-white/5 p-3 font-mono text-xs text-slate-300">
                           {JSON.stringify(event.payload, null, 2)}
                         </pre>
                       </td>
@@ -144,7 +144,7 @@ function EventTypeBadge({ eventType }: { eventType: string }) {
 function CopyableId({ value }: { value: string | null }) {
   const [copied, setCopied] = useState(false);
 
-  if (!value) return <span className="text-gray-400">—</span>;
+  if (!value) return <span className="text-slate-500">—</span>;
 
   const handleCopy = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -158,7 +158,7 @@ function CopyableId({ value }: { value: string | null }) {
       type="button"
       onClick={handleCopy}
       title={value}
-      className="inline-flex items-center gap-1 font-mono text-xs text-gray-600 hover:text-accent-light"
+      className="inline-flex items-center gap-1 font-mono text-xs text-slate-300 hover:text-accent-light"
     >
       {value.slice(0, 8)}
       {copied ? (
@@ -171,5 +171,5 @@ function CopyableId({ value }: { value: string | null }) {
 }
 
 function Panel({ children }: { children: React.ReactNode }) {
-  return <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">{children}</div>;
+  return <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0F1629]">{children}</div>;
 }

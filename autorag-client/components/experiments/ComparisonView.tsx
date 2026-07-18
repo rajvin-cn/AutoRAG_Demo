@@ -11,7 +11,7 @@ interface Props {
 function Cell({ value, side, winner }: { value: string; side: "a" | "b"; winner: "a" | "b" | "tie" }) {
   const isWinner = winner === side;
   return (
-    <td className={`px-4 py-3 text-right font-mono ${isWinner ? "font-semibold text-green-400" : "text-gray-600"}`}>
+    <td className={`px-4 py-3 text-right font-mono ${isWinner ? "font-semibold text-green-400" : "text-slate-300"}`}>
       {value}
     </td>
   );
@@ -21,10 +21,10 @@ export function ComparisonView({ a, b }: Props) {
   const rows: ComparisonRow[] = buildComparisonRows(a, b);
 
   return (
-    <div className="rounded-lg border border-gray-200">
-      <div className="border-b border-gray-200 px-4 py-3">
+    <div className="rounded-lg border border-white/10">
+      <div className="border-b border-white/10 px-4 py-3">
         <h3 className="text-sm font-semibold text-neutral-200">Side-by-Side Comparison</h3>
-        <p className="mt-0.5 text-xs text-gray-400">
+        <p className="mt-0.5 text-xs text-slate-500">
           Green value = winner for that metric. Select two experiments from the table above.
         </p>
       </div>
@@ -32,7 +32,7 @@ export function ComparisonView({ a, b }: Props) {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-gray-200 bg-white text-xs font-medium uppercase tracking-wide text-gray-500">
+            <tr className="border-b border-white/10 bg-[#0F1629] text-xs font-medium uppercase tracking-wide text-slate-400">
               <th className="px-4 py-3 text-left">Metric</th>
               <th className="px-4 py-3 text-right">
                 {a.pipelineName} v{a.version}
@@ -44,8 +44,8 @@ export function ComparisonView({ a, b }: Props) {
           </thead>
           <tbody className="divide-y divide-neutral-800">
             {rows.map((row) => (
-              <tr key={row.metric} className="bg-gray-50 hover:bg-white">
-                <td className="px-4 py-3 font-medium text-gray-600">{row.metric}</td>
+              <tr key={row.metric} className="bg-white/[0.02] hover:bg-white/[0.05]">
+                <td className="px-4 py-3 font-medium text-slate-300">{row.metric}</td>
                 <Cell value={row.a} side="a" winner={row.winner} />
                 <Cell value={row.b} side="b" winner={row.winner} />
               </tr>

@@ -5,8 +5,8 @@ import { Search, Cpu, BarChart2 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 
 const CARD: React.CSSProperties = {
-  background: "#FFFFFF",
-  border: "1px solid #D8DEE8",
+  background: "#0F1629",
+  border: "1px solid rgba(255,255,255,0.1)",
   borderRadius: 12,
   padding: 20,
 };
@@ -65,7 +65,7 @@ const MOCK_RESULTS = [
 ];
 
 const STRATEGY_COLORS = { semantic: "#3B82F6", hierarchical: "#8B5CF6", late: "#10B981" };
-const TOOLTIP_STYLE = { background: "#FFFFFF", border: "1px solid #D0D5DD", borderRadius: 8, color: "#101828", fontSize: 11 };
+const TOOLTIP_STYLE = { background: "#0F1629", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, color: "#FFFFFF", fontSize: 11 };
 
 export function EmbeddingExplorerPageClient() {
   const [query, setQuery] = useState("What is the Unified Score deployment gate?");
@@ -79,8 +79,8 @@ export function EmbeddingExplorerPageClient() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <header>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#101828", marginBottom: 4 }}>Embedding Explorer</h1>
-        <p style={{ fontSize: 13, color: "#667085" }}>
+        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#FFFFFF", marginBottom: 4 }}>Embedding Explorer</h1>
+        <p style={{ fontSize: 13, color: "#94A3B8" }}>
           Semantic search via Supabase Vector (pgvector) — Gemini Embedding 2, 768-dim, cosine similarity
         </p>
       </header>
@@ -96,7 +96,7 @@ export function EmbeddingExplorerPageClient() {
           { label: "Similarity",    value: "Cosine",              color: "#60A5FA" },
         ].map(({ label, value, color }) => (
           <div key={label} style={{ ...CARD, padding: 12 }}>
-            <div style={{ fontSize: 10, color: "#667085", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 3 }}>{label}</div>
+            <div style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 3 }}>{label}</div>
             <div style={{ fontSize: 14, fontWeight: 700, color }}>{value}</div>
           </div>
         ))}
@@ -104,20 +104,20 @@ export function EmbeddingExplorerPageClient() {
 
       {/* Search */}
       <div style={{ ...CARD }}>
-        <h3 style={{ fontSize: 12, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>
+        <h3 style={{ fontSize: 12, fontWeight: 700, color: "#FBBF24", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>
           Semantic Search — Find Similar Chunks
         </h3>
         <div style={{ display: "flex", gap: 10 }}>
           <div style={{ flex: 1, position: "relative" }}>
-            <Search style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", width: 14, height: 14, color: "#667085" }} />
+            <Search style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", width: 14, height: 14, color: "#94A3B8" }} />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Enter search query..."
               style={{
                 width: "100%", padding: "9px 10px 9px 32px",
-                background: "#F3F6FA", border: "1px solid #D0D5DD",
-                borderRadius: 8, color: "#101828", fontSize: 13,
+                background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)",
+                borderRadius: 8, color: "#FFFFFF", fontSize: 13,
               }}
             />
           </div>
@@ -136,7 +136,7 @@ export function EmbeddingExplorerPageClient() {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 340px", gap: 16 }}>
           {/* Results */}
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <div style={{ fontSize: 12, color: "#667085", marginBottom: 2 }}>
+            <div style={{ fontSize: 12, color: "#94A3B8", marginBottom: 2 }}>
               {MOCK_RESULTS.length} results — sorted by cosine similarity (pgvector `&lt;=&gt;` operator)
             </div>
             {MOCK_RESULTS.map((r, i) => {
@@ -148,9 +148,9 @@ export function EmbeddingExplorerPageClient() {
                   onClick={() => setExpanded(isExp ? null : r.chunk_id)}
                   style={{
                     ...CARD,
-                    border: `1px solid ${isExp ? "rgba(99,120,255,0.30)" : "#D8DEE8"}`,
+                    border: `1px solid ${isExp ? "rgba(99,120,255,0.30)" : "rgba(255,255,255,0.1)"}`,
                     cursor: "pointer", padding: 14,
-                    background: isExp ? "rgba(99,120,255,0.04)" : "#FFFFFF",
+                    background: isExp ? "rgba(99,120,255,0.04)" : "#0F1629",
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
@@ -158,15 +158,15 @@ export function EmbeddingExplorerPageClient() {
                     <span style={{ fontSize: 13, fontWeight: 700, color: "#3448C5", fontVariantNumeric: "tabular-nums" }}>
                       {(r.score * 100).toFixed(1)}%
                     </span>
-                    <div style={{ flex: 1, height: 4, borderRadius: 2, background: "#D8DEE8", overflow: "hidden" }}>
+                    <div style={{ flex: 1, height: 4, borderRadius: 2, background: "rgba(255,255,255,0.1)", overflow: "hidden" }}>
                       <div style={{ height: "100%", width: `${r.score * 100}%`, background: `linear-gradient(90deg, #3B82F6, #60A5FA)`, borderRadius: 2 }} />
                     </div>
                     <span style={{ fontSize: 10, color: stratColor, background: `${stratColor}15`, padding: "1px 7px", borderRadius: 999, border: `1px solid ${stratColor}30` }}>
                       {r.chunk_strategy}
                     </span>
                   </div>
-                  <p style={{ fontSize: 12, color: "#667085", margin: "0 0 8px 0", lineHeight: 1.55 }}>{r.text}</p>
-                  <div style={{ display: "flex", gap: 16, fontSize: 10, color: "#667085" }}>
+                  <p style={{ fontSize: 12, color: "#94A3B8", margin: "0 0 8px 0", lineHeight: 1.55 }}>{r.text}</p>
+                  <div style={{ display: "flex", gap: 16, fontSize: 10, color: "#94A3B8" }}>
                     <span>{r.source_uri}</span>
                     <span>page {r.page}</span>
                     <span>chunk {r.chunk_id}</span>
@@ -174,8 +174,8 @@ export function EmbeddingExplorerPageClient() {
                   </div>
 
                   {isExp && (
-                    <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid #E4E7EC" }}>
-                      <div style={{ fontSize: 10, color: "#667085", marginBottom: 8, display: "flex", alignItems: "center", gap: 5 }}>
+                    <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid rgba(255,255,255,0.1)" }}>
+                      <div style={{ fontSize: 10, color: "#94A3B8", marginBottom: 8, display: "flex", alignItems: "center", gap: 5 }}>
                         <Cpu style={{ width: 10, height: 10 }} />
                         Vector preview (first 20 of 768 dims) · L2 norm = {r.l2_norm}
                       </div>
@@ -189,7 +189,7 @@ export function EmbeddingExplorerPageClient() {
                             border: `1px solid ${v > 0 ? "rgba(59,130,246,0.20)" : "rgba(239,68,68,0.20)"}`,
                           }}>{v.toFixed(3)}</span>
                         ))}
-                        <span style={{ fontSize: 9, color: "#667085", alignSelf: "center" }}>…748 more</span>
+                        <span style={{ fontSize: 9, color: "#94A3B8", alignSelf: "center" }}>…748 more</span>
                       </div>
                     </div>
                   )}
@@ -203,7 +203,7 @@ export function EmbeddingExplorerPageClient() {
             <div style={CARD}>
               <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 14 }}>
                 <BarChart2 style={{ width: 13, height: 13, color: "#60A5FA" }} />
-                <h3 style={{ fontSize: 11, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                <h3 style={{ fontSize: 11, fontWeight: 700, color: "#FBBF24", textTransform: "uppercase", letterSpacing: "0.08em" }}>
                   Dim Profile (selected chunk)
                 </h3>
               </div>
@@ -211,8 +211,8 @@ export function EmbeddingExplorerPageClient() {
                 <ResponsiveContainer width="100%" height={200}>
                   <BarChart data={dimData} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(99,120,255,0.08)" />
-                    <XAxis dataKey="dim" tick={{ fill: "#667085", fontSize: 8 }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fill: "#667085", fontSize: 8 }} axisLine={false} tickLine={false} />
+                    <XAxis dataKey="dim" tick={{ fill: "#94A3B8", fontSize: 8 }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fill: "#94A3B8", fontSize: 8 }} axisLine={false} tickLine={false} />
                     <Tooltip contentStyle={TOOLTIP_STYLE} />
                     <Bar
                       dataKey="value"
@@ -222,14 +222,14 @@ export function EmbeddingExplorerPageClient() {
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <div style={{ height: 200, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, color: "#667085" }}>
+                <div style={{ height: 200, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, color: "#94A3B8" }}>
                   Click a result to view its dimension profile
                 </div>
               )}
             </div>
 
             <div style={CARD}>
-              <h3 style={{ fontSize: 11, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 10 }}>
+              <h3 style={{ fontSize: 11, fontWeight: 700, color: "#FBBF24", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 10 }}>
                 Strategy Distribution
               </h3>
               {Object.entries(STRATEGY_COLORS).map(([strategy, color]) => {
@@ -238,10 +238,10 @@ export function EmbeddingExplorerPageClient() {
                 return (
                   <div key={strategy} style={{ marginBottom: 10 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 4 }}>
-                      <span style={{ color: "#667085" }}>{strategy}</span>
+                      <span style={{ color: "#94A3B8" }}>{strategy}</span>
                       <span style={{ color, fontWeight: 700 }}>{count} ({pct}%)</span>
                     </div>
-                    <div style={{ height: 5, borderRadius: 3, background: "#D8DEE8", overflow: "hidden" }}>
+                    <div style={{ height: 5, borderRadius: 3, background: "rgba(255,255,255,0.1)", overflow: "hidden" }}>
                       <div style={{ height: "100%", width: `${pct}%`, background: color, borderRadius: 3 }} />
                     </div>
                   </div>

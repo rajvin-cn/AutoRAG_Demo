@@ -122,7 +122,7 @@ export default function DocumentsPageClient() {
           value={activePipelineId}
           onChange={(e) => setActivePipelineId(e.target.value)}
           disabled={pipelinesLoading}
-          className="min-w-0 flex-1 rounded-lg border border-[#E6EAF0] bg-white px-3 py-2 text-sm text-[#172033] outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+          className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#0F1629] px-3 py-2 text-sm text-white outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
         >
           {pipelines.length === 0 && <option value="">No pipelines yet — create one first</option>}
           {pipelines.map((p) => (
@@ -136,8 +136,8 @@ export default function DocumentsPageClient() {
       {activePipeline?.status === "draft" && (
         <div className="panel-card flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-[#2563EB] px-5 py-4">
           <div>
-            <p className="text-sm font-semibold text-[#101828]">This pipeline is still a draft</p>
-            <p className="mt-0.5 text-xs text-[#475467]">
+            <p className="text-sm font-semibold text-white">This pipeline is still a draft</p>
+            <p className="mt-0.5 text-xs text-slate-300">
               Review chunking, retrieval, and generation settings, then launch the 9-agent loop.
             </p>
           </div>

@@ -83,16 +83,21 @@ export function DashboardView() {
     // AppShell .page-bg already carries the darker canvas, no per-page
     // override needed anymore.
     <div className="flex flex-col gap-6">
-      <WelcomeHero progress={progress} lastEvalAt={lastEvalAt} />
+      <WelcomeHero
+        progress={progress}
+        lastEvalAt={lastEvalAt}
+        pipelineCount={isLoading ? null : pipelines.length}
+        documentCount={documentCount}
+      />
 
       {/* Guided journey */}
       <section>
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="flex items-center gap-2 font-head text-base font-bold text-[#101828]">
+          <h2 className="flex items-center gap-2 font-head text-lg font-bold text-white">
             <span className="d2-section-rule" aria-hidden="true" />
             Your journey
           </h2>
-          <span className="text-xs font-medium text-[#667085]">4 steps from document to deployed pipeline</span>
+          <span className="text-xs font-medium text-slate-400">4 steps from document to deployed pipeline</span>
         </div>
         <JourneySteps progress={progress} />
       </section>
@@ -100,7 +105,7 @@ export function DashboardView() {
       {/* Live vitals */}
       <section>
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="flex items-center gap-2 font-head text-base font-bold text-[#101828]">
+          <h2 className="flex items-center gap-2 font-head text-lg font-bold text-white">
             <span className="d2-section-rule" aria-hidden="true" />
             Platform vitals
           </h2>
@@ -120,11 +125,11 @@ export function DashboardView() {
       <section className="d2-card px-6 py-5">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="flex items-center gap-2 font-head text-base font-bold text-[#101828]">
+            <h2 className="flex items-center gap-2 font-head text-lg font-bold text-white">
               <span className="d2-section-rule" aria-hidden="true" />
               Pipelines
             </h2>
-            <p className="mt-0.5 text-xs font-medium text-[#475467]">Every pipeline with its latest evaluation score</p>
+            <p className="mt-0.5 text-xs font-medium text-slate-300">Every pipeline with its latest evaluation score</p>
           </div>
           <Link href="/pipelines" className="text-xs font-bold text-[#5B5CE2] hover:text-[#4749C7]">
             History →
@@ -155,8 +160,8 @@ export function DashboardView() {
               <s.icon className="h-4 w-4" style={{ color: s.color }} aria-hidden="true" />
             </span>
             <div>
-              <div className="text-[13px] font-bold text-[#101828]">{s.label}</div>
-              <div className="mt-0.5 text-[11px] font-medium leading-relaxed text-[#475467]">{s.desc}</div>
+              <div className="text-[13px] font-bold text-white">{s.label}</div>
+              <div className="mt-0.5 text-[11px] font-medium leading-relaxed text-slate-300">{s.desc}</div>
             </div>
             <span className="mt-auto inline-flex items-center gap-1 text-[11px] font-bold text-[#5B5CE2]">
               Open

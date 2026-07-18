@@ -76,19 +76,23 @@ const config: Config = {
           accent:  "#1E3A8A",
         },
 
-        /* ── shadcn/ui neutral aliases (light workspace — ADR-008, frontend_design.md §2) ──
-           `card` was previously only defined nested under `bg.card` (generating the
-           Tailwind class `bg-bg-card`, not `bg-card`), so every shadcn <Card> in the
-           app rendered with no background fill at all while its near-white
-           `card-foreground` text still applied — invisible text on light pages,
-           masked only because the whole app used to be dark (12-Jul-2026 fix). */
-        background:        "#F6F8FC",
-        foreground:        "#172033",
-        muted:             "#F1F5F9",
-        "muted-foreground":"#667085",
-        card:              "#FFFFFF",
-        "card-foreground": "#172033",
-        border:            "#E6EAF0",
+        /* ── shadcn/ui neutral aliases (dark workspace — ADR-009, frontend_design.md §2) ──
+           19-Jul-2026: these were still hardcoded to ADR-008's light-first hex
+           values, completely bypassing the CSS-var-based `--card`/`--border`/etc.
+           tokens already flipped to dark in globals.css :root -- Tailwind never
+           reads those vars because these color names are statically bound to
+           literal hex here. Every shadcn component using bg-card/border/bg-muted/
+           text-muted-foreground (Card, Button outline, Input, Select, Dialog...)
+           was silently still rendering light-theme regardless of every other dark
+           pass in this session ("too much white area" on Document Upload's
+           <Card> was this root cause, not a missed component). */
+        background:        "#111827",
+        foreground:        "#FFFFFF",
+        muted:             "rgba(255,255,255,0.04)",
+        "muted-foreground":"#94A3B8",
+        card:              "#1E293B",
+        "card-foreground": "#FFFFFF",
+        border:            "rgba(255,255,255,0.1)",
       },
 
       fontFamily: {

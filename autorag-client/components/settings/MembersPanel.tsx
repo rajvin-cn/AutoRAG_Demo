@@ -26,7 +26,7 @@ const ROLE_COLORS: Record<string, string> = {
   "Organization Admin":"bg-purple-500/10 text-purple-600 dark:text-purple-400",
   "AI Engineer":       "bg-blue-500/10 text-blue-600 dark:text-blue-400",
   "ML Engineer":       "bg-teal-500/10 text-teal-600 dark:text-teal-400",
-  "Reviewer":          "bg-gray-500/10 text-gray-600 dark:text-gray-400",
+  "Reviewer":          "bg-gray-500/10 text-slate-300 dark:text-slate-500",
 };
 
 /** /settings/members — Chapter 26.9 User Management. */

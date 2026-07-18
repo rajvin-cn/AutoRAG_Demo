@@ -147,8 +147,8 @@ export function KnowledgeBasePageClient() {
               onClick={() => setSelectedDetail(d)}
               className={`truncate rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                 selectedDetail?.id === d.id
-                  ? "border-[#5B5CE2] bg-[#5B5CE2]/5 text-[#5B5CE2]"
-                  : "border-[#E6EAF0] bg-white text-[#667085] hover:bg-[#F8FAFC]"
+                  ? "border-[#5B5CE2] bg-[#5B5CE2]/5 text-blue-400"
+                  : "border-white/10 bg-[#0F1629] text-slate-400 hover:bg-white/[0.03]"
               }`}
               title={d.file_name}
             >

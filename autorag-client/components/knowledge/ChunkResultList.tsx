@@ -24,7 +24,7 @@ interface ChunkResultListProps {
 function scoreColor(score: number): string {
   if (score >= 0.75) return "text-green-400";
   if (score >= 0.5) return "text-amber-400";
-  return "text-gray-500";
+  return "text-slate-400";
 }
 
 function sourceName(uri: string): string {
@@ -37,7 +37,7 @@ export function ChunkResultList({ chunks, isLoading, error, hasSearched, onRetry
     return (
       <div className="space-y-3" aria-label="Searching knowledge base">
         {Array.from({ length: 3 }).map((_, i) => (
-          <Card key={i} className="h-24 animate-pulse bg-gray-50" />
+          <Card key={i} className="h-24 animate-pulse bg-white/[0.03]" />
         ))}
       </div>
     );
@@ -50,7 +50,7 @@ export function ChunkResultList({ chunks, isLoading, error, hasSearched, onRetry
         <button
           type="button"
           onClick={onRetry}
-          className="mt-3 rounded-md bg-gray-50 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200"
+          className="mt-3 rounded-md bg-white/[0.03] px-3 py-1 text-xs font-medium text-slate-200 hover:bg-gray-200"
         >
           Retry
         </button>
@@ -60,7 +60,7 @@ export function ChunkResultList({ chunks, isLoading, error, hasSearched, onRetry
 
   if (!hasSearched) {
     return (
-      <Card className="p-8 text-center text-sm text-gray-500">
+      <Card className="p-8 text-center text-sm text-slate-400">
         Run a semantic search to explore matching knowledge chunks.
       </Card>
     );
@@ -68,7 +68,7 @@ export function ChunkResultList({ chunks, isLoading, error, hasSearched, onRetry
 
   if (chunks.length === 0) {
     return (
-      <Card className="p-8 text-center text-sm text-gray-500">
+      <Card className="p-8 text-center text-sm text-slate-400">
         No chunks matched this query.
       </Card>
     );
@@ -80,7 +80,7 @@ export function ChunkResultList({ chunks, isLoading, error, hasSearched, onRetry
         <li key={chunk.chunk_id}>
           <Card className="p-4">
             <div className="mb-2 flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 text-xs text-gray-500">
+              <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
                 <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="truncate">{sourceName(chunk.source_uri)}</span>
                 {chunk.page_number !== undefined && (
@@ -97,7 +97,7 @@ export function ChunkResultList({ chunks, isLoading, error, hasSearched, onRetry
                 </span>
               )}
             </div>
-            <p className="line-clamp-3 text-sm text-gray-600">{chunk.preview}</p>
+            <p className="line-clamp-3 text-sm text-slate-300">{chunk.preview}</p>
             <p className="mt-2 text-[11px] uppercase tracking-wide text-gray-300">
               {chunk.chunk_strategy}
             </p>

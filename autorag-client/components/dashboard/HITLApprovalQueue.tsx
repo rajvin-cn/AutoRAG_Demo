@@ -50,9 +50,9 @@ export function HITLApprovalQueue({ pipelines, onActionComplete }: HITLApprovalQ
   if (pending.length === 0) {
     return (
       <section className="d2-card flex min-h-[76px] items-center gap-3 px-4 py-3">
-        <h2 className="shrink-0 text-sm font-semibold text-[#101828]">HITL Approval Queue</h2>
-        <span className="shrink-0 rounded-full bg-[#F3F6FA] px-2 py-0.5 text-xs font-semibold text-[#667085]">0</span>
-        <span className="truncate text-xs text-[#667085]">
+        <h2 className="shrink-0 text-sm font-semibold text-white">HITL Approval Queue</h2>
+        <span className="shrink-0 rounded-full bg-[rgba(255,255,255,0.04)] px-2 py-0.5 text-xs font-semibold text-slate-400">0</span>
+        <span className="truncate text-xs text-slate-400">
           No runs awaiting approval &middot; borderline evaluations (0.70&ndash;0.84) will appear here
         </span>
       </section>
@@ -65,34 +65,34 @@ export function HITLApprovalQueue({ pipelines, onActionComplete }: HITLApprovalQ
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex w-full items-center gap-2 px-4 py-3 text-left hover:bg-[#F8FAFC]"
+        className="flex w-full items-center gap-2 px-4 py-3 text-left hover:bg-white/[0.03]"
       >
-        <Chevron className="h-4 w-4 text-[#667085]" aria-hidden="true" />
-        <h2 className="text-sm font-semibold text-[#101828]">HITL Approval Queue</h2>
+        <Chevron className="h-4 w-4 text-slate-400" aria-hidden="true" />
+        <h2 className="text-sm font-semibold text-white">HITL Approval Queue</h2>
         <span className="ml-2 rounded-full bg-status-warning/20 px-2 py-0.5 text-xs font-semibold text-status-warning">
           {pending.length}
         </span>
       </button>
 
       {open && (
-        <div className="border-t border-[#E4E7EC]">
+        <div className="border-t border-[rgba(255,255,255,0.1)]">
           {error && (
             <p className="px-4 pt-3 text-xs text-status-error" role="alert">
               {error}
             </p>
           )}
 
-          <ul className="divide-y divide-[#E4E7EC]">
+          <ul className="divide-y divide-[rgba(255,255,255,0.1)]">
             {pending.map((p) => {
               const run = p.latest_run!;
               const busy = actingId === run.id;
               return (
                 <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-[#101828]">
+                    <p className="truncate text-sm font-medium text-white">
                       {pipelineDisplayName(p)}
                     </p>
-                    <p className="text-xs text-[#667085]">
+                    <p className="text-xs text-slate-400">
                       Run <span className="font-mono text-[#3448C5]">{run.id.slice(0, 8)}</span>
                     </p>
                   </div>

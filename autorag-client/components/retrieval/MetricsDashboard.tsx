@@ -20,11 +20,11 @@ interface MetricsDashboardProps {
 export function MetricsDashboard({ result }: MetricsDashboardProps) {
   if (!result) {
     return (
-      <div className="bg-white border border-gray-200 rounded-2xl p-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">Performance & Recall</h2>
-        <div className="bg-gray-50 border border-gray-200 rounded-lg p-8 text-center">
-          <Clock className="w-12 h-12 text-gray-500 mx-auto mb-3" />
-          <p className="text-gray-500 text-sm">
+      <div className="bg-[#0F1629] border border-white/10 rounded-2xl p-6">
+        <h2 className="text-xl font-semibold text-white mb-4">Performance & Recall</h2>
+        <div className="bg-white/[0.03] border border-white/10 rounded-lg p-8 text-center">
+          <Clock className="w-12 h-12 text-slate-400 mx-auto mb-3" />
+          <p className="text-slate-400 text-sm">
             Run a retrieval query to see real latency and Recall@5 provenance
           </p>
         </div>
@@ -41,8 +41,8 @@ export function MetricsDashboard({ result }: MetricsDashboardProps) {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white border border-gray-200 rounded-2xl p-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-6 flex items-center gap-2">
+      <div className="bg-[#0F1629] border border-white/10 rounded-2xl p-6">
+        <h2 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
           <Zap className="w-5 h-5 text-[#7C3AED]" />
           Performance
         </h2>
@@ -50,7 +50,7 @@ export function MetricsDashboard({ result }: MetricsDashboardProps) {
         {/* Total Latency */}
         <div className="bg-gradient-to-br from-[#0D1629] to-[#1E293B] border-2 border-[#7C3AED] rounded-xl p-6 mb-6">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-400">Total Latency</span>
+            <span className="text-sm text-slate-500">Total Latency</span>
             <span className={`text-xs font-semibold px-2.5 py-1 rounded-md ${latencyStatus.color} bg-opacity-10`}>
               {latencyStatus.label}
             </span>
@@ -59,7 +59,7 @@ export function MetricsDashboard({ result }: MetricsDashboardProps) {
             <span className={`text-4xl font-bold font-mono ${latencyStatus.color}`}>
               {result.total_latency_ms}
             </span>
-            <span className="text-lg text-gray-400">ms</span>
+            <span className="text-lg text-slate-500">ms</span>
           </div>
           {result.total_latency_ms >= 3000 && (
             <div className="mt-3 flex items-start gap-2 text-xs text-[#EF4444]">
@@ -78,8 +78,8 @@ export function MetricsDashboard({ result }: MetricsDashboardProps) {
       </div>
 
       {/* Recall@5 provenance — prominent, not buried in debug JSON */}
-      <div className="bg-white border border-gray-200 rounded-2xl p-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
+      <div className="bg-[#0F1629] border border-white/10 rounded-2xl p-6">
+        <h2 className="text-xl font-semibold text-white mb-4 flex items-center gap-2">
           <Gauge className="w-5 h-5 text-[#7C3AED]" />
           Recall@5
         </h2>
@@ -96,9 +96,9 @@ export function MetricsDashboard({ result }: MetricsDashboardProps) {
             </span>
           </div>
         ) : (
-          <div className="rounded-lg border border-gray-200 bg-gray-50 px-5 py-4">
-            <p className="text-sm font-semibold text-gray-700">NOT_COLLECTED</p>
-            <p className="mt-1 text-xs text-gray-500">
+          <div className="rounded-lg border border-white/10 bg-white/[0.03] px-5 py-4">
+            <p className="text-sm font-semibold text-slate-200">NOT_COLLECTED</p>
+            <p className="mt-1 text-xs text-slate-400">
               No curated ground truth exists for this pipeline/query — Recall@5 is only measured for
               the golden-path demo document today. This is a real, documented scope limit, not a
               placeholder value.
@@ -121,7 +121,7 @@ function StageCard({ stage, totalMs }: { stage: RetrievalStage; totalMs: number 
   const percentage = totalMs > 0 ? (stage.latency_ms / totalMs) * 100 : 0;
   const color =
     stage.status === 'skipped'
-      ? 'text-gray-400'
+      ? 'text-slate-500'
       : stage.latency_ms < 100
         ? 'text-[#10B981]'
         : stage.latency_ms < 500
@@ -129,20 +129,20 @@ function StageCard({ stage, totalMs }: { stage: RetrievalStage; totalMs: number 
           : 'text-[#EF4444]';
 
   return (
-    <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 transition-all motion-safe:hover:border-[#7C3AED]">
-      <p className="text-xs text-gray-500 mb-1">{STAGE_LABELS[stage.stage_name] ?? stage.stage_name}</p>
+    <div className="bg-white/[0.03] border border-white/10 rounded-lg p-3 transition-all motion-safe:hover:border-[#7C3AED]">
+      <p className="text-xs text-slate-400 mb-1">{STAGE_LABELS[stage.stage_name] ?? stage.stage_name}</p>
       <div className="flex items-baseline gap-1 mb-1">
         <span className={`text-lg font-bold font-mono ${color}`}>{stage.latency_ms}</span>
-        <span className="text-xs text-gray-500">ms</span>
+        <span className="text-xs text-slate-400">ms</span>
       </div>
       <div className="flex items-center gap-2">
-        <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+        <div className="flex-1 h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
           <div
             className="h-full bg-[#7C3AED] rounded-full transition-all duration-500"
             style={{ width: `${Math.min(percentage, 100)}%` }}
           />
         </div>
-        <span className="text-xs text-gray-500 font-mono">{percentage.toFixed(0)}%</span>
+        <span className="text-xs text-slate-400 font-mono">{percentage.toFixed(0)}%</span>
       </div>
     </div>
   );

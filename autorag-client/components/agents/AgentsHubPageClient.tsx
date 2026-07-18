@@ -4,8 +4,8 @@ import Link from "next/link";
 import { CheckCircle2, Clock, DollarSign, Hash, AlertCircle } from "lucide-react";
 
 const CARD: React.CSSProperties = {
-  background: "#FFFFFF",
-  border: "1px solid #D8DEE8",
+  background: "#0F1629",
+  border: "1px solid rgba(255,255,255,0.1)",
   borderRadius: 12,
   padding: 20,
 };
@@ -26,8 +26,8 @@ export function AgentsHubPageClient() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <header>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#101828", marginBottom: 4 }}>Agent Control Center</h1>
-        <p style={{ fontSize: 13, color: "#667085" }}>
+        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#FFFFFF", marginBottom: 4 }}>Agent Control Center</h1>
+        <p style={{ fontSize: 13, color: "#94A3B8" }}>
           9-agent LangGraph loop — click any agent to view run history, I/O, tokens, cost, and retry traces
         </p>
       </header>
@@ -43,7 +43,7 @@ export function AgentsHubPageClient() {
           { label: "All Systems",    value: "Green", color: "#10B981" },
         ].map(({ label, value, color }) => (
           <div key={label} style={{ ...CARD, padding: 14 }}>
-            <div style={{ fontSize: 11, color: "#667085", marginBottom: 4, textTransform: "uppercase", letterSpacing: "0.06em" }}>{label}</div>
+            <div style={{ fontSize: 11, color: "#94A3B8", marginBottom: 4, textTransform: "uppercase", letterSpacing: "0.06em" }}>{label}</div>
             <div style={{ fontSize: 18, fontWeight: 700, color }}>{value}</div>
           </div>
         ))}
@@ -60,7 +60,7 @@ export function AgentsHubPageClient() {
               cursor: "pointer",
             }}
             onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.borderColor = `${a.color}50`; (e.currentTarget as HTMLDivElement).style.background = `${a.color}08`; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.borderColor = `${a.color}22`; (e.currentTarget as HTMLDivElement).style.background = "#FFFFFF"; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.borderColor = `${a.color}22`; (e.currentTarget as HTMLDivElement).style.background = "#0F1629"; }}
             >
               {/* Agent header */}
               <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
@@ -71,8 +71,8 @@ export function AgentsHubPageClient() {
                   fontSize: 14, fontWeight: 800, color: a.color,
                 }}>{a.num}</div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: "#101828" }}>{a.label}</div>
-                  <div style={{ fontSize: 11, color: "#667085" }}>{a.provider}</div>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: "#FFFFFF" }}>{a.label}</div>
+                  <div style={{ fontSize: 11, color: "#94A3B8" }}>{a.provider}</div>
                 </div>
                 {a.lastStatus === "success"
                   ? <CheckCircle2 style={{ width: 15, height: 15, color: "#10B981", flexShrink: 0 }} />
@@ -90,7 +90,7 @@ export function AgentsHubPageClient() {
                   <div key={label} style={{ textAlign: "center", padding: "8px 4px", borderRadius: 6, background: "rgba(99,120,255,0.04)" }}>
                     <Icon style={{ width: 12, height: 12, color, margin: "0 auto 4px" }} />
                     <div style={{ fontSize: 13, fontWeight: 700, color }}>{value}</div>
-                    <div style={{ fontSize: 10, color: "#667085" }}>{label}</div>
+                    <div style={{ fontSize: 10, color: "#94A3B8" }}>{label}</div>
                   </div>
                 ))}
               </div>

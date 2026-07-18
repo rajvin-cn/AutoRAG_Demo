@@ -3,8 +3,8 @@
 import Link from "next/link";
 
 const CARD: React.CSSProperties = {
-  background: "#FFFFFF",
-  border: "1px solid #D8DEE8",
+  background: "#0F1629",
+  border: "1px solid rgba(255,255,255,0.1)",
   borderRadius: 12,
   padding: 20,
 };
@@ -51,27 +51,27 @@ export function AgentDetailPageClient({ agentId }: Props) {
           fontSize: 16, fontWeight: 800, color: meta.color,
         }}>{meta.num}</div>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, color: "#101828", marginBottom: 2 }}>
+          <h1 style={{ fontSize: 22, fontWeight: 700, color: "#FFFFFF", marginBottom: 2 }}>
             {meta.label} Agent
           </h1>
-          <p style={{ fontSize: 13, color: "#667085" }}>
+          <p style={{ fontSize: 13, color: "#94A3B8" }}>
             Cross-run execution history by agent
           </p>
         </div>
       </header>
 
       <div style={CARD}>
-        <h2 style={{ fontSize: 13, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>
+        <h2 style={{ fontSize: 13, fontWeight: 700, color: "#FBBF24", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>
           Run History
         </h2>
-        <p style={{ fontSize: 13, color: "#667085", lineHeight: 1.6 }}>
+        <p style={{ fontSize: 13, color: "#94A3B8", lineHeight: 1.6 }}>
           Unavailable — no backend endpoint returns run history filtered by agent name across the
           organization yet. Per-run agent metrics are real and viewable on{" "}
           <Link href="/dashboard" style={{ color: meta.color, textDecoration: "underline" }}>
             a specific pipeline&apos;s run
           </Link>{" "}
           (Pipeline Progress → node detail), sourced from{" "}
-          <code style={{ fontSize: 11, background: "#F3F6FA", padding: "1px 5px", borderRadius: 4 }}>
+          <code style={{ fontSize: 11, background: "rgba(255,255,255,0.04)", padding: "1px 5px", borderRadius: 4 }}>
             GET /runs/{"{run_id}"}/metrics
           </code>
           .

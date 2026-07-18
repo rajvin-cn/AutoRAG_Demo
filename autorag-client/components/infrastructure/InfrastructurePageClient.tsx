@@ -3,8 +3,8 @@
 import { CheckCircle2, XCircle, AlertCircle, Server, Database, Cpu, BarChart2 } from "lucide-react";
 
 const CARD: React.CSSProperties = {
-  background: "#FFFFFF",
-  border: "1px solid #D8DEE8",
+  background: "#0F1629",
+  border: "1px solid rgba(255,255,255,0.1)",
   borderRadius: 12,
   padding: 20,
 };
@@ -156,8 +156,8 @@ export function InfrastructurePageClient() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <header>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#101828", marginBottom: 4 }}>Infrastructure Dashboard</h1>
-        <p style={{ fontSize: 13, color: "#667085" }}>
+        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#FFFFFF", marginBottom: 4 }}>Infrastructure Dashboard</h1>
+        <p style={{ fontSize: 13, color: "#94A3B8" }}>
           ECS Fargate, Redis, Supabase, Prometheus, Grafana, and MLflow service health
         </p>
       </header>
@@ -172,7 +172,7 @@ export function InfrastructurePageClient() {
           { label: "Active Alerts",     value: "0",                                    color: "#10B981" },
         ].map(({ label, value, color }) => (
           <div key={label} style={{ ...CARD, padding: 14 }}>
-            <div style={{ fontSize: 10, color: "#667085", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 3 }}>{label}</div>
+            <div style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 3 }}>{label}</div>
             <div style={{ fontSize: 20, fontWeight: 700, color }}>{value}</div>
           </div>
         ))}
@@ -180,7 +180,7 @@ export function InfrastructurePageClient() {
 
       {/* Alert rule reference */}
       <div style={{ ...CARD, padding: 14 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: "#FBBF24", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
           Auto-Rollback Triggers (observability/alerts/)
         </div>
         <div style={{ display: "flex", gap: 20, flexWrap: "wrap", fontSize: 11 }}>
@@ -191,12 +191,12 @@ export function InfrastructurePageClient() {
           ].map(({ label, threshold, color }) => (
             <span key={label} style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <AlertCircle style={{ width: 11, height: 11, color }} />
-              <span style={{ color: "#667085" }}>{label}</span>
+              <span style={{ color: "#94A3B8" }}>{label}</span>
               <span style={{ color, fontWeight: 700 }}>{threshold}</span>
-              <span style={{ color: "#667085" }}>→ rollback</span>
+              <span style={{ color: "#94A3B8" }}>→ rollback</span>
             </span>
           ))}
-          <span style={{ color: "#667085", marginLeft: "auto", fontSize: 10 }}>10-minute canary window</span>
+          <span style={{ color: "#94A3B8", marginLeft: "auto", fontSize: 10 }}>10-minute canary window</span>
         </div>
       </div>
 
@@ -219,8 +219,8 @@ export function InfrastructurePageClient() {
                   <CategoryIcon style={{ width: 15, height: 15, color: stat.color }} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: "#101828" }}>{svc.name}</div>
-                  <div style={{ fontSize: 10, color: "#667085" }}>{svc.category}</div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "#FFFFFF" }}>{svc.name}</div>
+                  <div style={{ fontSize: 10, color: "#94A3B8" }}>{svc.category}</div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
                   <StatusIcon style={{ width: 13, height: 13, color: stat.color }} />
@@ -232,14 +232,14 @@ export function InfrastructurePageClient() {
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6 }}>
                 {svc.metrics.map(m => (
                   <div key={m.label} style={{ padding: "6px 8px", borderRadius: 6, background: "rgba(99,120,255,0.04)", border: "1px solid rgba(99,120,255,0.08)" }}>
-                    <div style={{ fontSize: 9, color: "#667085", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 2 }}>{m.label}</div>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: m.color ?? "#101828" }}>{m.value}</div>
+                    <div style={{ fontSize: 9, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 2 }}>{m.label}</div>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: m.color ?? "#FFFFFF" }}>{m.value}</div>
                   </div>
                 ))}
               </div>
 
               {svc.url !== "—" && (
-                <div style={{ marginTop: 10, fontSize: 10, color: "#667085", fontFamily: "monospace" }}>
+                <div style={{ marginTop: 10, fontSize: 10, color: "#94A3B8", fontFamily: "monospace" }}>
                   {svc.url}
                 </div>
               )}

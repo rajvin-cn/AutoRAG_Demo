@@ -21,7 +21,7 @@ export function VersionTimeline({ versions, currentId }: VersionTimelineProps) {
 
   return (
     <Card className="p-5">
-      <h3 className="mb-4 text-sm font-semibold text-gray-700">Version Timeline</h3>
+      <h3 className="mb-4 text-sm font-semibold text-slate-200">Version Timeline</h3>
       <ol className="flex gap-3 overflow-x-auto pb-2">
         {versions.map((version) => {
           const isCurrent = version.id === currentId;
@@ -30,19 +30,19 @@ export function VersionTimeline({ versions, currentId }: VersionTimelineProps) {
             <li key={version.id} className="shrink-0">
               <div
                 className={`w-40 rounded-lg border p-3 ${
-                  isCurrent ? "border-accent bg-accent/10" : "border-gray-200 bg-gray-50"
+                  isCurrent ? "border-accent bg-accent/10" : "border-white/10 bg-white/[0.03]"
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-sm font-bold text-gray-800">v{version.current_version}</span>
+                  <span className="font-mono text-sm font-bold text-slate-100">v{version.current_version}</span>
                   {score !== null && (
                     <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${scoreColorClasses(score)}`}>
                       {formatScore(score)}
                     </span>
                   )}
                 </div>
-                <p className="mt-2 text-xs capitalize text-gray-500">{version.status}</p>
-                <p className="text-[11px] text-gray-400">{relativeTime(version.created_at)}</p>
+                <p className="mt-2 text-xs capitalize text-slate-400">{version.status}</p>
+                <p className="text-[11px] text-slate-500">{relativeTime(version.created_at)}</p>
                 {isCurrent && (
                   <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-accent">Current</p>
                 )}

@@ -24,10 +24,10 @@ const SEVERITY_STYLE: Record<AlertSeverity, { dot: string; text: string; label: 
 export function AlertCenter({ alerts }: AlertCenterProps) {
   return (
     <Card className="p-5">
-      <h3 className="mb-4 text-sm font-semibold text-gray-700">Alert Center</h3>
+      <h3 className="mb-4 text-sm font-semibold text-slate-200">Alert Center</h3>
 
       {alerts.length === 0 ? (
-        <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-green-400">
+        <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] p-4 text-sm text-green-400">
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
           All monitored pipelines within thresholds.
         </div>
@@ -36,14 +36,14 @@ export function AlertCenter({ alerts }: AlertCenterProps) {
           {alerts.map((alert) => {
             const style = SEVERITY_STYLE[alert.severity];
             return (
-              <li key={alert.id} className="flex items-start gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
+              <li key={alert.id} className="flex items-start gap-3 rounded-lg border border-white/10 bg-white/[0.03] p-3">
                 <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${style.dot}`} aria-hidden="true" />
                 <div className="min-w-0">
-                  <p className="text-sm text-gray-700">
+                  <p className="text-sm text-slate-200">
                     <span className={`font-medium ${style.text}`}>{alert.category}</span>
-                    <span className="text-gray-400"> · {alert.pipelineLabel}</span>
+                    <span className="text-slate-500"> · {alert.pipelineLabel}</span>
                   </p>
-                  <p className="text-xs text-gray-500">{alert.message}</p>
+                  <p className="text-xs text-slate-400">{alert.message}</p>
                 </div>
               </li>
             );

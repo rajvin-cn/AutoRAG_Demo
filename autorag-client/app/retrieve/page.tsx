@@ -40,14 +40,14 @@ export default function RetrievePage() {
   };
 
   return (
-    <AppShell>
+    <AppShell mode="builder">
       <div className="p-4 md:p-6">
         {/* Header */}
         <div className="mb-6 md:mb-8">
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
+          <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">
             Retrieval Explorer
           </h1>
-          <p className="text-sm md:text-base text-gray-500">
+          <p className="text-sm md:text-base text-slate-400">
             Inspect every stage of the retrieval pipeline — from query rewrite to final context delivery
           </p>
         </div>

@@ -67,7 +67,7 @@ export default function ProcessingStatus({
     if (stage.status === "failed") {
       return <XCircle className="h-5 w-5 text-red-500" />;
     }
-    return <Clock className="h-5 w-5 text-gray-400" />;
+    return <Clock className="h-5 w-5 text-slate-500" />;
   };
 
   const getStageLabel = (stage: string): string => {

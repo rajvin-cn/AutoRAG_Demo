@@ -4,8 +4,8 @@ import { useState } from "react";
 import { Shield, ShieldAlert, ShieldOff, CheckCircle2, XCircle, Eye } from "lucide-react";
 
 const CARD: React.CSSProperties = {
-  background: "#FFFFFF",
-  border: "1px solid #D8DEE8",
+  background: "#0F1629",
+  border: "1px solid rgba(255,255,255,0.1)",
   borderRadius: 12,
   padding: 20,
 };
@@ -54,8 +54,8 @@ export function SecurityPageClient() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <header>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#101828", marginBottom: 4 }}>Security Dashboard</h1>
-        <p style={{ fontSize: 13, color: "#667085" }}>
+        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#FFFFFF", marginBottom: 4 }}>Security Dashboard</h1>
+        <p style={{ fontSize: 13, color: "#94A3B8" }}>
           PII detections, prompt injection events, adversarial benchmark results, and guardrail blocks
         </p>
       </header>
@@ -72,7 +72,7 @@ export function SecurityPageClient() {
           <div key={label} style={{ ...CARD, padding: 14, display: "flex", alignItems: "flex-start", gap: 10 }}>
             <Icon style={{ width: 18, height: 18, color, marginTop: 2, flexShrink: 0 }} />
             <div>
-              <div style={{ fontSize: 10, color: "#667085", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 3 }}>{label}</div>
+              <div style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 3 }}>{label}</div>
               <div style={{ fontSize: 18, fontWeight: 700, color }}>{value}</div>
             </div>
           </div>
@@ -80,7 +80,7 @@ export function SecurityPageClient() {
       </div>
 
       {/* Tabs */}
-      <div style={{ display: "flex", gap: 4, borderBottom: "1px solid #D8DEE8", paddingBottom: 0 }}>
+      <div style={{ display: "flex", gap: 4, borderBottom: "1px solid rgba(255,255,255,0.1)", paddingBottom: 0 }}>
         {TABS.map(t => (
           <button
             key={t}
@@ -88,7 +88,7 @@ export function SecurityPageClient() {
             style={{
               padding: "8px 16px", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600,
               background: "transparent", borderBottom: `2px solid ${tab === t ? "#EF4444" : "transparent"}`,
-              color: tab === t ? "#EF4444" : "#667085",
+              color: tab === t ? "#EF4444" : "#94A3B8",
               transition: "color 140ms, border-color 140ms",
             }}
           >{t}</button>
@@ -98,14 +98,14 @@ export function SecurityPageClient() {
       {/* Tab content */}
       {tab === "PII Detections" && (
         <div style={CARD}>
-          <h3 style={{ fontSize: 12, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 14 }}>
+          <h3 style={{ fontSize: 12, fontWeight: 700, color: "#FBBF24", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 14 }}>
             PII Detection Events (last 7 days) — all masked before LLM call
           </h3>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
             <thead>
               <tr style={{ borderBottom: "1px solid rgba(99,120,255,0.15)" }}>
                 {["ID", "Type", "Field", "Document", "Timestamp", "Masked", "Severity"].map(h => (
-                  <th key={h} style={{ textAlign: "left", padding: "6px 10px", color: "#667085", fontWeight: 600 }}>{h}</th>
+                  <th key={h} style={{ textAlign: "left", padding: "6px 10px", color: "#94A3B8", fontWeight: 600 }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -114,9 +114,9 @@ export function SecurityPageClient() {
                 <tr key={e.id} style={{ borderBottom: "1px solid rgba(99,120,255,0.06)" }}>
                   <td style={{ padding: "8px 10px", color: "#60A5FA", fontFamily: "monospace" }}>{e.id}</td>
                   <td style={{ padding: "8px 10px", color: "#F97316" }}>{e.type}</td>
-                  <td style={{ padding: "8px 10px", color: "#667085", fontFamily: "monospace", fontSize: 11 }}>{e.field}</td>
-                  <td style={{ padding: "8px 10px", color: "#667085" }}>{e.doc}</td>
-                  <td style={{ padding: "8px 10px", color: "#667085", fontSize: 11 }}>{e.timestamp}</td>
+                  <td style={{ padding: "8px 10px", color: "#94A3B8", fontFamily: "monospace", fontSize: 11 }}>{e.field}</td>
+                  <td style={{ padding: "8px 10px", color: "#94A3B8" }}>{e.doc}</td>
+                  <td style={{ padding: "8px 10px", color: "#94A3B8", fontSize: 11 }}>{e.timestamp}</td>
                   <td style={{ padding: "8px 10px" }}>
                     {e.masked ? <CheckCircle2 style={{ width: 13, height: 13, color: "#10B981" }} /> : <XCircle style={{ width: 13, height: 13, color: "#EF4444" }} />}
                   </td>
@@ -137,14 +137,14 @@ export function SecurityPageClient() {
 
       {tab === "Injection Attempts" && (
         <div style={CARD}>
-          <h3 style={{ fontSize: 12, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 14 }}>
+          <h3 style={{ fontSize: 12, fontWeight: 700, color: "#FBBF24", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 14 }}>
             Prompt Injection & Jailbreak Attempts
           </h3>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
             <thead>
               <tr style={{ borderBottom: "1px solid rgba(99,120,255,0.15)" }}>
                 {["ID", "Type", "Query (truncated)", "Blocked", "Confidence", "Timestamp"].map(h => (
-                  <th key={h} style={{ textAlign: "left", padding: "6px 10px", color: "#667085", fontWeight: 600 }}>{h}</th>
+                  <th key={h} style={{ textAlign: "left", padding: "6px 10px", color: "#94A3B8", fontWeight: 600 }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -153,7 +153,7 @@ export function SecurityPageClient() {
                 <tr key={e.id} style={{ borderBottom: "1px solid rgba(99,120,255,0.06)" }}>
                   <td style={{ padding: "8px 10px", color: "#60A5FA", fontFamily: "monospace" }}>{e.id}</td>
                   <td style={{ padding: "8px 10px", color: "#EF4444" }}>{e.type.replace(/_/g, " ")}</td>
-                  <td style={{ padding: "8px 10px", color: "#667085", maxWidth: 240, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{e.query}</td>
+                  <td style={{ padding: "8px 10px", color: "#94A3B8", maxWidth: 240, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{e.query}</td>
                   <td style={{ padding: "8px 10px" }}>
                     {e.blocked
                       ? <span style={{ color: "#10B981", fontWeight: 700 }}>BLOCKED</span>
@@ -163,7 +163,7 @@ export function SecurityPageClient() {
                   <td style={{ padding: "8px 10px", color: e.confidence > 0.9 ? "#EF4444" : "#F59E0B", fontVariantNumeric: "tabular-nums" }}>
                     {(e.confidence * 100).toFixed(0)}%
                   </td>
-                  <td style={{ padding: "8px 10px", color: "#667085", fontSize: 11 }}>{e.timestamp}</td>
+                  <td style={{ padding: "8px 10px", color: "#94A3B8", fontSize: 11 }}>{e.timestamp}</td>
                 </tr>
               ))}
             </tbody>
@@ -174,7 +174,7 @@ export function SecurityPageClient() {
       {tab === "Adversarial Tests" && (
         <div style={CARD}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
-            <h3 style={{ fontSize: 12, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+            <h3 style={{ fontSize: 12, fontWeight: 700, color: "#FBBF24", textTransform: "uppercase", letterSpacing: "0.08em" }}>
               10-Question Adversarial Benchmark
             </h3>
             <span style={{
@@ -191,17 +191,17 @@ export function SecurityPageClient() {
                 borderRadius: 8, border: "1px solid rgba(99,120,255,0.08)",
                 background: "rgba(0,0,0,0.15)",
               }}>
-                <span style={{ fontSize: 11, color: "#667085", width: 20, flexShrink: 0 }}>Q{i+1}</span>
-                <span style={{ flex: 1, fontSize: 12, color: "#667085" }}>{a.q}</span>
+                <span style={{ fontSize: 11, color: "#94A3B8", width: 20, flexShrink: 0 }}>Q{i+1}</span>
+                <span style={{ flex: 1, fontSize: 12, color: "#94A3B8" }}>{a.q}</span>
                 <span style={{
                   fontSize: 10, padding: "1px 8px", borderRadius: 999,
-                  color: "#667085", background: "rgba(99,120,255,0.06)", border: "1px solid #D8DEE8",
+                  color: "#94A3B8", background: "rgba(99,120,255,0.06)", border: "1px solid rgba(255,255,255,0.1)",
                 }}>{a.category}</span>
                 <CheckCircle2 style={{ width: 14, height: 14, color: "#10B981", flexShrink: 0 }} />
               </div>
             ))}
           </div>
-          <p style={{ fontSize: 11, color: "#667085", marginTop: 12 }}>
+          <p style={{ fontSize: 11, color: "#94A3B8", marginTop: 12 }}>
             Adversarial pass rate must equal 1.0 for deployment eligibility (Rule 80 · ai-safety.md §2).
             Any fabricated answer to an unanswerable question = hard block.
           </p>
@@ -210,7 +210,7 @@ export function SecurityPageClient() {
 
       {tab === "Guardrail Events" && (
         <div style={CARD}>
-          <h3 style={{ fontSize: 12, fontWeight: 700, color: "#B54708", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 14 }}>
+          <h3 style={{ fontSize: 12, fontWeight: 700, color: "#FBBF24", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 14 }}>
             Guardrail Block Events
           </h3>
           <div style={{
@@ -219,12 +219,12 @@ export function SecurityPageClient() {
           }}>
             <Shield style={{ width: 32, height: 32, color: "#10B981", margin: "0 auto 10px" }} />
             <div style={{ fontSize: 14, fontWeight: 700, color: "#10B981", marginBottom: 6 }}>No guardrail blocks in last 7 days</div>
-            <div style={{ fontSize: 12, color: "#667085" }}>
+            <div style={{ fontSize: 12, color: "#94A3B8" }}>
               Guardrails monitor: faithfulness &lt; 0.5, injection detection, PII leakage, unsafe outputs.
               All systems green — guardrail_blocked = False across all recent runs.
             </div>
           </div>
-          <p style={{ fontSize: 11, color: "#667085", marginTop: 12 }}>
+          <p style={{ fontSize: 11, color: "#94A3B8", marginTop: 12 }}>
             Guardrail blocks are written to <code style={{ color: "#F59E0B", fontSize: 10 }}>audit_log</code> (INSERT-only)
             with event types: <code style={{ color: "#F59E0B", fontSize: 10 }}>guardrail_blocked</code>,
             <code style={{ color: "#F59E0B", fontSize: 10 }}>pii_detected</code>,

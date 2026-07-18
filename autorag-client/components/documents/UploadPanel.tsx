@@ -11,6 +11,7 @@ import { useMutation } from "@tanstack/react-query";
 import { apiClient } from "@/services/api-client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/hooks/use-toast";
 import type { UploadProgress } from "@/types";
 
 interface UploadPanelProps {
@@ -42,7 +43,7 @@ export default function UploadPanel({ onUploadComplete, projectId, pipelinesLoad
   const uploadMutation = useMutation({
     mutationFn: ({ file }: { file: File; uploadId: string }) =>
       apiClient.ingestDocument(file, projectId),
-    onSuccess: (data, { uploadId }) => {
+    onSuccess: (data, { uploadId, file }) => {
       setUploads((prev) =>
         prev.map((u) =>
           u.upload_id === uploadId
@@ -50,9 +51,14 @@ export default function UploadPanel({ onUploadComplete, projectId, pipelinesLoad
             : u
         )
       );
+      toast({
+        variant: "success",
+        title: "Document uploaded",
+        description: `${file.name} is now processing — parsing, PII masking, and chunking will run automatically.`,
+      });
       onUploadComplete();
     },
-    onError: (error: Error, { uploadId }) => {
+    onError: (error: Error, { uploadId, file }) => {
       setUploads((prev) =>
         prev.map((u) =>
           u.upload_id === uploadId
@@ -60,6 +66,11 @@ export default function UploadPanel({ onUploadComplete, projectId, pipelinesLoad
             : u
         )
       );
+      toast({
+        variant: "destructive",
+        title: "Upload failed",
+        description: `${file.name}: ${error.message}`,
+      });
     },
   });
 
@@ -163,9 +174,9 @@ export default function UploadPanel({ onUploadComplete, projectId, pipelinesLoad
   };
 
   return (
-    <Card className="p-6">
+    <Card className="rounded-2xl p-6">
       <div
-        className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
+        className={`border-2 border-dashed rounded-2xl p-8 text-center transition-colors ${
           pipelinesLoading
             ? "border-muted-foreground/15 opacity-60 cursor-not-allowed"
             : dragActive
@@ -176,7 +187,7 @@ export default function UploadPanel({ onUploadComplete, projectId, pipelinesLoad
         onDragOver={pipelinesLoading ? undefined : handleDragOver}
         onDragLeave={pipelinesLoading ? undefined : handleDragLeave}
       >
-        <Upload className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+        <Upload className="h-14 w-14 mx-auto text-muted-foreground mb-4" />
         {pipelinesLoading ? (
           <p className="text-lg font-semibold mb-2">Loading pipelines&hellip;</p>
         ) : (

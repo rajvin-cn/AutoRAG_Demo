@@ -34,25 +34,25 @@ export function ApiHealthPanel({
   return (
     <Card className="p-5">
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-gray-700">API Health</h3>
+        <h3 className="text-sm font-semibold text-slate-200">API Health</h3>
         <button
           type="button"
           onClick={onRefresh}
           aria-label="Refresh health check"
-          className="inline-flex items-center gap-1.5 rounded-md bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-600 transition-colors motion-safe:transition-colors hover:bg-gray-200"
+          className="inline-flex items-center gap-1.5 rounded-md bg-white/[0.03] px-2.5 py-1 text-xs font-medium text-slate-300 transition-colors motion-safe:transition-colors hover:bg-gray-200"
         >
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
           Refresh
         </button>
       </div>
 
-      <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 p-3">
+      <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.03] p-3">
         <div className="flex items-center gap-2">
           <span
             className={`h-2.5 w-2.5 rounded-full ${isOnline ? "bg-green-400" : "bg-red-400"}`}
             aria-hidden="true"
           />
-          <span className="font-mono text-sm text-gray-700">GET /health</span>
+          <span className="font-mono text-sm text-slate-200">GET /health</span>
         </div>
         <span className={`text-xs font-medium ${isOnline ? "text-green-400" : "text-red-500"}`}>
           {isOnline ? "Operational" : "Unavailable"}
@@ -70,12 +70,12 @@ export function ApiHealthPanel({
       </dl>
 
       <div className="mt-4">
-        <p className="mb-1.5 text-[11px] uppercase tracking-wide text-gray-400">
+        <p className="mb-1.5 text-[11px] uppercase tracking-wide text-slate-500">
           Recent checks ({history.length})
         </p>
         <div className="flex h-8 items-end gap-0.5" role="img" aria-label="Recent health check history">
           {history.length === 0 ? (
-            <span className="text-xs text-gray-400">Awaiting first probe…</span>
+            <span className="text-xs text-slate-500">Awaiting first probe…</span>
           ) : (
             history.map((sample) => (
               <span
@@ -102,8 +102,8 @@ function barHeight(latencyMs: number | null): string {
 function Metric({ label, value, danger }: { label: string; value: string; danger?: boolean }) {
   return (
     <div>
-      <dt className="text-xs text-gray-500">{label}</dt>
-      <dd className={`mt-0.5 font-mono text-sm ${danger ? "text-red-500" : "text-gray-800"}`}>{value}</dd>
+      <dt className="text-xs text-slate-400">{label}</dt>
+      <dd className={`mt-0.5 font-mono text-sm ${danger ? "text-red-500" : "text-slate-100"}`}>{value}</dd>
     </div>
   );
 }

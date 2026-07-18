@@ -20,8 +20,8 @@ export function EmptyState({ icon: Icon, title, description, cta }: EmptyStatePr
         <Icon className="h-6 w-6 text-[#98A2B3]" aria-hidden="true" />
       </div>
       <div>
-        <h3 className="font-head text-sm font-semibold text-[#172033]">{title}</h3>
-        <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-[#667085]">{description}</p>
+        <h3 className="font-head text-sm font-semibold text-white">{title}</h3>
+        <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-400">{description}</p>
       </div>
       {cta && (
         <Link

@@ -12,7 +12,7 @@ function StatusBadge({ status }: { status: string }) {
     running: { bg: "bg-blue-50", text: "text-blue-700", label: "Running" },
     pending: { bg: "bg-amber-50", text: "text-amber-700", label: "Pending" },
     failed: { bg: "bg-rose-50", text: "text-rose-700", label: "Failed" },
-    decommissioned: { bg: "bg-[#F1F5F9]", text: "text-[#667085]", label: "Archived" },
+    decommissioned: { bg: "bg-[rgba(255,255,255,0.06)]", text: "text-slate-400", label: "Archived" },
   };
   const s = map[status] ?? map["pending"];
   return (
@@ -51,8 +51,8 @@ export default function PipelinesPage() {
         {/* Page header with mini-stats */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-[#172033]">Pipelines</h1>
-            <p className="mt-1 text-sm text-[#667085]">
+            <h1 className="text-2xl font-bold text-white">Pipelines</h1>
+            <p className="mt-1 text-sm text-slate-400">
               Build, monitor and deploy enterprise RAG pipelines.
             </p>
             {!isLoading && (
@@ -76,7 +76,7 @@ export default function PipelinesPage() {
             <button
               onClick={refetch}
               disabled={isLoading}
-              className="flex items-center gap-2 px-3 py-2 text-sm text-[#667085] bg-white hover:bg-[#F8FAFC] border border-[#E6EAF0] rounded-lg transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-3 py-2 text-sm text-slate-400 bg-white hover:bg-[rgba(255,255,255,0.04)] border border-[rgba(255,255,255,0.1)] rounded-lg transition-colors disabled:opacity-50"
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
               Refresh
@@ -97,7 +97,7 @@ export default function PipelinesPage() {
             <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <div className="text-sm">
               <p className="font-medium text-amber-800">Could not load pipelines</p>
-              <p className="text-[#667085] mt-0.5">Your session may have expired. &nbsp;
+              <p className="text-slate-400 mt-0.5">Your session may have expired. &nbsp;
                 <Link href="/login" className="text-accent underline underline-offset-2">Sign in again</Link>
               </p>
             </div>
@@ -113,7 +113,7 @@ export default function PipelinesPage() {
 
         {/* Empty state — onboarding card */}
         {!isLoading && !error && pipelines.length === 0 && (
-          <div className="rounded-2xl border border-[#E6EAF0] bg-white overflow-hidden">
+          <div className="rounded-2xl border border-[rgba(255,255,255,0.1)] bg-white overflow-hidden">
             {/* Card top accent */}
             <div className="h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent" />
 
@@ -121,8 +121,8 @@ export default function PipelinesPage() {
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/10 ring-1 ring-accent/30 mb-5">
                 <Rocket className="w-7 h-7 text-accent" />
               </div>
-              <h3 className="text-lg font-bold text-[#172033]">No pipelines yet</h3>
-              <p className="mt-2 text-sm text-[#667085] max-w-sm mx-auto">
+              <h3 className="text-lg font-bold text-white">No pipelines yet</h3>
+              <p className="mt-2 text-sm text-slate-400 max-w-sm mx-auto">
                 Create your first RAG pipeline and start evaluating retrieval quality with the 9-agent autonomous loop.
               </p>
 
@@ -131,13 +131,13 @@ export default function PipelinesPage() {
                 {STEPS.map((step, i) => {
                   const Icon = step.icon;
                   return (
-                    <div key={step.label} className="rounded-xl border border-[#E6EAF0] bg-[#F8FAFC] p-4 space-y-2">
+                    <div key={step.label} className="rounded-xl border border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.04)] p-4 space-y-2">
                       <div className="flex items-center gap-2">
                         <span className="text-[10px] font-bold text-[#98A2B3] tabular">{String(i + 1).padStart(2, "0")}</span>
                         <Icon className="w-3.5 h-3.5 text-accent" />
                       </div>
-                      <p className="text-xs font-semibold text-[#172033]">{step.label}</p>
-                      <p className="text-[11px] text-[#667085]">{step.desc}</p>
+                      <p className="text-xs font-semibold text-white">{step.label}</p>
+                      <p className="text-[11px] text-slate-400">{step.desc}</p>
                     </div>
                   );
                 })}
@@ -153,7 +153,7 @@ export default function PipelinesPage() {
                 </Link>
                 <Link
                   href="/documents"
-                  className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-[#667085] bg-white border border-[#E6EAF0] hover:bg-[#F8FAFC] rounded-lg transition-colors"
+                  className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-400 bg-white border border-[rgba(255,255,255,0.1)] hover:bg-[rgba(255,255,255,0.04)] rounded-lg transition-colors"
                 >
                   <Upload className="w-4 h-4" />
                   Upload Documents
@@ -165,10 +165,10 @@ export default function PipelinesPage() {
 
         {/* Pipeline table */}
         {pipelines.length > 0 && (
-          <div className="overflow-hidden rounded-xl border border-[#E6EAF0]">
+          <div className="overflow-hidden rounded-xl border border-[rgba(255,255,255,0.1)]">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[#E6EAF0] bg-[#F8FAFC]">
+                <tr className="border-b border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.04)]">
                   <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-widest text-[#98A2B3]">Pipeline</th>
                   <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-widest text-[#98A2B3]">Status</th>
                   <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-widest text-[#98A2B3]">Unified Score</th>
@@ -178,23 +178,23 @@ export default function PipelinesPage() {
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E6EAF0]">
+              <tbody className="divide-y divide-[rgba(255,255,255,0.1)]">
                 {pipelines.map((p) => (
                   <tr
                     key={p.id}
-                    className="bg-white hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+                    className="bg-white hover:bg-[rgba(255,255,255,0.04)] transition-colors cursor-pointer"
                     onClick={() => router.push(`/pipelines/${p.id}/history`)}
                   >
                     <td className="px-4 py-3.5">
-                      <span className="font-medium text-[#172033]">{p.name}</span>
+                      <span className="font-medium text-white">{p.name}</span>
                       <span className="block text-xs text-[#98A2B3] font-mono mt-0.5">
                         {p.id.slice(0, 8)}&hellip;
                       </span>
                     </td>
                     <td className="px-4 py-3.5"><StatusBadge status={p.status} /></td>
                     <td className="px-4 py-3.5"><ScoreBadge score={p.latest_run?.unified_score ?? null} /></td>
-                    <td className="px-4 py-3.5 text-[#667085] font-mono text-xs">v{p.current_version}</td>
-                    <td className="px-4 py-3.5 text-[#667085] capitalize">{p.chunk_strategy ?? "—"}</td>
+                    <td className="px-4 py-3.5 text-slate-400 font-mono text-xs">v{p.current_version}</td>
+                    <td className="px-4 py-3.5 text-slate-400 capitalize">{p.chunk_strategy ?? "—"}</td>
                     <td className="px-4 py-3.5 text-[#98A2B3] text-xs">
                       {p.created_at ? new Date(p.created_at).toLocaleDateString() : "—"}
                     </td>
