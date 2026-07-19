@@ -222,7 +222,15 @@ async def evaluator_node(state: GraphState) -> GraphState:
     # ─────────────────────────────────────────────────────────────────────────
     # Step 4: Compute 5 extended IR metrics (pure math — no LLM)
     # ─────────────────────────────────────────────────────────────────────────
-    retrieval_latency_ms: int = state.get("latency_p95_ms") or 0
+    # 19-Jul-2026 fix: this used to read state.get("latency_p95_ms"), but no
+    # upstream node (query_rewriter/builder/compressor) ever writes that field --
+    # it stays GraphState's initial None forever, so `or 0` silently zeroed the
+    # Unified Score formula's -0.10×Latency term on every run (live-confirmed:
+    # two real evaluation runs both persisted latency_p95_ms=0/NULL). node_start
+    # (captured at function entry) already gives a real, measured elapsed time
+    # covering the dominant per-query cost -- answer generation + RAGAS judging
+    # (Steps 1-3 above) -- so use that instead of a phantom always-empty field.
+    retrieval_latency_ms: int = int((time.monotonic() - node_start) * 1000)
 
     # Part A.1 (12-Jul-2026): real ground truth for the golden-path demo
     # document only -- resolve_relevant_ids returns None for every other
@@ -533,5 +541,8 @@ def _blocked_state(
         "faithfulness": state.get("faithfulness", 0.0),
         "adversarial_pass_rate": state.get("adversarial_pass_rate", 0.0),
         "ragas_metrics": state.get("ragas_metrics", {}),
+        # 19-Jul-2026: same latency fix as the main path -- record real elapsed
+        # time on the blocked path too, instead of leaving latency_p95_ms unset.
+        "latency_p95_ms": node_latency_ms,
         "execution_trace": [*existing_trace, trace_entry],
     }

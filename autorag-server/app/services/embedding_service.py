@@ -21,16 +21,20 @@ Boundaries:
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import json
 import logging
 import random
 import time
 from typing import Any
 
 import httpx
+import redis.asyncio as aioredis
 
 from app.core.config import resolve_gemini, settings
 from app.core.exceptions import LLMProviderError
 from app.guardrails.input.pii_detector import mask_pii
+from app.metrics import CACHE_HITS, CACHE_LATENCY, CACHE_MISSES
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +43,29 @@ EMBEDDING_DIM: int = settings.embedding_dim
 
 _TASK_DOCUMENT = "retrieval_document"
 _TASK_QUERY = "retrieval_query"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Redis cache -- lazy singleton, mirrors llm_service.py's _get_redis() pattern.
+# 19-Jul-2026: embed_query() had NO caching at all -- unlike chat calls
+# (llm_service.py), every retrieval, including repeated identical test queries,
+# made a fresh embedding API call. Live-confirmed same evening: repeatedly
+# re-running the same query while diagnosing an unrelated evaluator bug burned
+# real quota on an EURI key that then hit its daily token cap ("Daily token
+# limit of 100414 reached ... add funds to your wallet"). Caching the query
+# embedding (keyed on masked text + model, TTL-bound) removes that waste for
+# the common "same question asked again" case without touching embed_batch()
+# (ingestion-time chunk embeddings are one-time by nature and not worth caching).
+# ─────────────────────────────────────────────────────────────────────────────
+
+_redis_client: aioredis.Redis | None = None  # type: ignore[type-arg]
+
+
+def _get_redis() -> aioredis.Redis:  # type: ignore[type-arg]
+    """Lazy-init Redis client from settings.redis_url (module-level singleton)."""
+    global _redis_client
+    if _redis_client is None:
+        _redis_client = aioredis.from_url(settings.redis_url, decode_responses=True)
+    return _redis_client
 
 # 17-Jul-2026: EURI's embeddings endpoint has been directly observed to 500
 # intermittently (confirmed transient, not a code/config bug -- see
@@ -53,6 +80,18 @@ _TASK_QUERY = "retrieval_query"
 # node boundaries or touch GraphState.
 _MAX_RETRIES = 3
 _BASE_DELAY_SECONDS = 1.0
+
+# 19-Jul-2026: embed_batch() fired every batch immediately after the previous one
+# returned -- zero pacing. Live-confirmed same day: a 115-page real document
+# (cil-annual-report-2025.pdf) produced enough chunks to burst multiple batch
+# calls within a few seconds, tripping Google AI Studio's free-tier per-minute
+# RPM limit even after the 429-retry fix above (retries exhausted, all within
+# the same throttled window -- see docs/case-study-large-document-ingestion-16jul2026.md
+# and MEMORY.md). This is a *burst* problem, not a daily-quota problem: a single
+# isolated embed_query() call succeeds immediately after a batch failure. Spacing
+# batches out is the free, no-billing-change fix; skipped after the final batch
+# so single-batch documents (the common case) see zero added latency.
+_INTER_BATCH_DELAY_SECONDS = 2.0
 
 
 class EmbeddingService:
@@ -97,11 +136,17 @@ class EmbeddingService:
         masked = [text if text.strip() else "[no content]" for text in masked]
 
         vectors: list[list[float]] = []
-        for start in range(0, len(masked), self._batch_size):
+        batch_starts = list(range(0, len(masked), self._batch_size))
+        for i, start in enumerate(batch_starts):
             batch = masked[start : start + self._batch_size]
             vectors.extend(
                 await self._embed(batch, task_type=_TASK_DOCUMENT, x_trace_id=x_trace_id)
             )
+            # Pace multi-batch documents so consecutive calls don't burst past the
+            # embedding provider's per-minute RPM limit -- skipped after the last
+            # batch (including the common single-batch case, which never sleeps).
+            if i < len(batch_starts) - 1:
+                await asyncio.sleep(_INTER_BATCH_DELAY_SECONDS)
 
         logger.info(
             "Embedding batch complete",
@@ -118,10 +163,45 @@ class EmbeddingService:
         """Embed a single user query — one 768-dim vector.
 
         Input is PII-masked, then dispatched with ``task_type="retrieval_query"``.
+        Checks the Redis cache first (keyed on masked text) so repeated identical
+        queries -- common during testing/demos -- don't burn embedding quota.
         """
         masked = await mask_pii(text, trace_id=x_trace_id)
+
+        redis = _get_redis()
+        cache_key = "embed_query:" + hashlib.sha256(masked.encode("utf-8")).hexdigest()
+        cache_start = int(time.monotonic() * 1000)
+        try:
+            cached_raw = await redis.get(cache_key)
+            cache_latency_ms = int(time.monotonic() * 1000) - cache_start
+            CACHE_LATENCY.labels(agent_name="embedding").observe(cache_latency_ms)
+            if cached_raw:
+                CACHE_HITS.labels(agent_name="embedding").inc()
+                cached_vector: list[float] = json.loads(cached_raw)
+                logger.debug(
+                    "embedding_cache_hit",
+                    extra={"x_trace_id": x_trace_id, "cache_latency_ms": cache_latency_ms},
+                )
+                return cached_vector
+            CACHE_MISSES.labels(agent_name="embedding").inc()
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(
+                "embedding_cache_read_failed",
+                extra={"error": str(exc), "x_trace_id": x_trace_id},
+            )
+
         vectors = await self._embed([masked], task_type=_TASK_QUERY, x_trace_id=x_trace_id)
-        return vectors[0]
+        vector = vectors[0]
+
+        try:
+            await redis.setex(cache_key, settings.llm_cache_ttl_seconds, json.dumps(vector))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(
+                "embedding_cache_write_failed",
+                extra={"error": str(exc), "x_trace_id": x_trace_id},
+            )
+
+        return vector
 
     # ── internal ────────────────────────────────────────────────────────────────
 

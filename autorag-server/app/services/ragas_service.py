@@ -316,18 +316,12 @@ class RAGASService:
             return 0.0  # no context — no claims can be supported
 
         prompt = _FAITHFULNESS_PROMPT_V1.render(answer=answer, context=context)
-        response = await self._llm.call(
-            prompt=prompt,
-            x_trace_id=x_trace_id,
-            agent_name="evaluator",
-            organization_id=organization_id,
-            run_id=run_id,
+        verdicts = await self._call_and_extract_verdicts(
+            prompt=prompt, x_trace_id=x_trace_id, organization_id=organization_id, run_id=run_id
         )
-        data = self._extract_json(response.content, x_trace_id=x_trace_id)
-        verdicts: list[int] = data.get("verdicts", [])
         if not verdicts:
             logger.warning(
-                "Faithfulness: LLM returned empty verdicts list",
+                "Faithfulness: LLM returned empty verdicts list after retry",
                 extra={"x_trace_id": x_trace_id},
             )
             return 0.0
@@ -349,15 +343,9 @@ class RAGASService:
         prompt = _CONTEXT_RECALL_PROMPT_V1.render(
             ground_truth=ground_truth, context=context
         )
-        response = await self._llm.call(
-            prompt=prompt,
-            x_trace_id=x_trace_id,
-            agent_name="evaluator",
-            organization_id=organization_id,
-            run_id=run_id,
+        verdicts = await self._call_and_extract_verdicts(
+            prompt=prompt, x_trace_id=x_trace_id, organization_id=organization_id, run_id=run_id
         )
-        data = self._extract_json(response.content, x_trace_id=x_trace_id)
-        verdicts: list[int] = data.get("verdicts", [])
         if not verdicts:
             return 0.0
         return round(sum(v for v in verdicts if isinstance(v, (int, float))) / len(verdicts), 4)
@@ -465,6 +453,51 @@ class RAGASService:
             return 0.0
         top_k_hits = sum(1 for cid in chunk_ids[:k] if cid in relevant_set)
         return round(top_k_hits / len(relevant_set), 4)
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Private: judge-LLM call with a bounded retry on unparseable JSON
+    # ─────────────────────────────────────────────────────────────────────────
+
+    async def _call_and_extract_verdicts(
+        self,
+        *,
+        prompt: str,
+        x_trace_id: str,
+        organization_id: uuid.UUID | None,
+        run_id: uuid.UUID | None,
+        max_attempts: int = 2,
+    ) -> list[int]:
+        """Call the judge LLM and extract a ``verdicts`` list, retrying once on a
+        malformed/unparseable response.
+
+        19-Jul-2026 fix: live-confirmed on a real evaluation run -- the exact same
+        query/pipeline/context that scored faithfulness=0.0 on one run (via
+        "JSON extraction failed") scored faithfulness=1.0 on an unmodified retry,
+        confirming this was LLM response flakiness, not a real hallucination. A
+        single unparseable response should not silently zero the Unified Score's
+        faithfulness term (a hard deployment-gate input) when a second attempt
+        reliably resolves it -- same "transient failure gets a bounded retry"
+        principle already used in llm_service.py / embedding_service.py.
+        """
+        last_verdicts: list[int] = []
+        for attempt in range(max_attempts):
+            response = await self._llm.call(
+                prompt=prompt,
+                x_trace_id=x_trace_id,
+                agent_name="evaluator",
+                organization_id=organization_id,
+                run_id=run_id,
+            )
+            data = self._extract_json(response.content, x_trace_id=x_trace_id)
+            last_verdicts = data.get("verdicts", [])
+            if last_verdicts:
+                return last_verdicts
+            if attempt < max_attempts - 1:
+                logger.warning(
+                    "Judge LLM response unparseable, retrying",
+                    extra={"x_trace_id": x_trace_id, "attempt": attempt + 1},
+                )
+        return last_verdicts
 
     # ─────────────────────────────────────────────────────────────────────────
     # Private: JSON extraction (robust against markdown fences and partial JSON)
