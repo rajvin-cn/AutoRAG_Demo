@@ -8,7 +8,7 @@ import { ExperimentsPageClient } from "@/components/experiments/ExperimentsPageC
  */
 export default function ExperimentsPage() {
   return (
-    <AppShell title="Experiments">
+    <AppShell title="Experiments" hideHeaderBar>
       <ExperimentsPageClient />
     </AppShell>
   );

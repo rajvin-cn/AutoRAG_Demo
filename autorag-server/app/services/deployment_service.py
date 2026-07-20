@@ -135,7 +135,7 @@ class DeploymentService(BaseService):
                     reason=(
                         f"Unified Score {unified_score:.3f} is in HITL zone "
                         f"[{_SCORE_HITL_THRESHOLD}, {_SCORE_DEPLOY_THRESHOLD}). "
-                        "approval_token required from Mahesh / Bhavesh via SendGrid + Twilio."
+                        "approval_token required from Mahesh Kumar via SendGrid + Twilio."
                     ),
                     score=unified_score,
                 )

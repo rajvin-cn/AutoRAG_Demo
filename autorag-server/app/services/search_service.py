@@ -14,12 +14,13 @@ from typing import Any
 
 from sqlalchemy import text
 
-from app.rag.utils import table_name, validate_id
+from app.rag.utils import validate_id
 from app.services.base import BaseService
 
 logger = logging.getLogger(__name__)
 
 RRF_K = 60
+_TABLE = "pipeline_chunks"
 
 
 class SearchService(BaseService):
@@ -69,8 +70,6 @@ class SearchService(BaseService):
         Uses ts_rank + plainto_tsquery on chunk_text column.
         No dedicated tsvector column needed — computed on the fly.
         """
-        table = table_name(pipeline_id, version)
-
         result = await self.db.execute(
             text(f"""
                 SELECT
@@ -84,8 +83,10 @@ class SearchService(BaseService):
                         to_tsvector('english', chunk_text),
                         plainto_tsquery('english', :query_text)
                     ) AS score
-                FROM {table}
+                FROM {_TABLE}
                 WHERE organization_id = :organization_id
+                  AND pipeline_id = :pipeline_id
+                  AND pipeline_version = :pipeline_version
                   AND to_tsvector('english', chunk_text)
                       @@ plainto_tsquery('english', :query_text)
                 ORDER BY score DESC
@@ -94,6 +95,8 @@ class SearchService(BaseService):
             {
                 "query_text": query_text,
                 "organization_id": organization_id,
+                "pipeline_id": pipeline_id,
+                "pipeline_version": version,
                 "top_k": top_k,
             },
         )

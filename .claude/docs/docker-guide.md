@@ -309,7 +309,7 @@ This table shows exactly what runs where and what configuration controls it.
 
 ### Environment Variables — Who Fills Them
 
-> **You do not create your own `.env` file.** Your team lead (Mahesh / Bhavesh) fills in the values and distributes them. You receive a pre-filled `.env` and paste it in.
+> **You do not create your own `.env` file.** Your team lead (Mahesh Kumar) fills in the values and distributes them. You receive a pre-filled `.env` and paste it in.
 
 ```
 RULE: Ask your lead for the .env — do not create your own API keys or Supabase accounts.
@@ -352,7 +352,7 @@ cd PROJECT-6-AutoRAG-Architect
 
 ### Step 2 — Get Your `.env` File
 
-Ask your lead (Mahesh or Bhavesh) for the pre-filled `.env` file. Place it at the project root:
+Ask your lead (Mahesh Kumar) for the pre-filled `.env` file. Place it at the project root:
 
 ```
 PROJECT-6-AutoRAG-Architect/
@@ -698,7 +698,7 @@ docker compose logs autorag-server
 ```
 
 **Common causes**:
-- Missing `.env` file — get the real, pre-filled file directly from your lead (Mahesh / Bhavesh); no template exists to copy
+- Missing `.env` file — get the real, pre-filled file directly from your lead (Mahesh Kumar); no template exists to copy
 - Bad DATABASE_URL — check the format: `postgresql+asyncpg://user:password@postgres:5432/autorag`
 - Import error in Python code — read the traceback in the logs
 

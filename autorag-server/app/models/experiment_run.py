@@ -61,6 +61,13 @@ class ExperimentRun(Base):
     result_pipeline_version_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("pipeline_versions.id", ondelete="SET NULL"), nullable=True
     )
+    # The evaluation run that scored the resulting version (migration 0015,
+    # 20-Jul-2026, Apply Improvement) -- lets callers pull latency_p95_ms/
+    # cost_usd/recall per version from evaluation_runs, the only table that
+    # carries them.
+    result_evaluation_run_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("evaluation_runs.id", ondelete="SET NULL"), nullable=True
+    )
 
     # MLflow cross-reference
     mlflow_run_id: Mapped[str | None] = mapped_column(String(255), nullable=True)

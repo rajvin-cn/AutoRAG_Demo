@@ -49,7 +49,7 @@ scripts/
 
 **New developer (macOS/Linux):**
 ```bash
-# Get your real .env file from your lead (Mahesh/Bhavesh) FIRST — no template
+# Get your real .env file from your lead (Mahesh Kumar) FIRST — no template
 # exists to generate one from. Place it at repo root, then copy into
 # autorag-server/.env and autorag-client/.env.
 bash scripts/dev-setup.sh       # Installs uv, npm, Python deps, installs pre-commit
@@ -81,7 +81,7 @@ python scripts/post_pr_update.py --pass 8   # CHANGELOG.md + ROLLBACK_STRATEGY.m
 
 ## Key Rules
 
-- **Get your real `.env` from your lead first** — no `.env.example` template exists (removed 16-Jul-2026); team leads (Mahesh/Bhavesh) distribute the real, pre-filled file directly. Place it at repo root and copy into `autorag-server/.env` and `autorag-client/.env`
+- **Get your real `.env` from your lead first** — no `.env.example` template exists (removed 16-Jul-2026); team leads (Mahesh Kumar) distribute the real, pre-filled file directly. Place it at repo root and copy into `autorag-server/.env` and `autorag-client/.env`
 - **Then run dev-setup** — installs deps and wires pre-commit hooks
 - **Never commit `.env`** — blocked by `.gitignore`; no example/template files exist to accidentally commit either
 - **Docker must be running** — Redis, backend, frontend, Prometheus, and Grafana run via `docker-compose.yml` (Cloud mode default — the database is Supabase Cloud, not a local container; see [docker-guide.md](../.claude/docs/docker-guide.md) for the local-database opt-in)

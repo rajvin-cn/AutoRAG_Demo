@@ -1,14 +1,24 @@
-"""Supabase Vector (pgvector) client — per-pipeline table management.
+"""Supabase Vector (pgvector) client -- shared table, versioned partitions.
 
-Table naming convention (frozen): autorag_{pipeline_id}_{version}
-Embedding dimension: 768 (Gemini Embedding 2 — frozen contract, docs/DB_SCHEMA.md)
+Version 4 (20-Jul-2026): replaced the per-pipeline-per-version physical table
+convention (autorag_{pipeline_id}_{version}) with a single, Alembic-managed
+table (pipeline_chunks, migration 0016) partitioned logically by a
+pipeline_version column. See migration 0016's docstring for the full
+rationale -- in short, the old convention was never actually reachable by
+real version increments (pipeline_version was always the hardcoded default),
+so every rebuild silently overwrote the same physical table instead of
+isolating versions. Every query here filters by
+(organization_id, pipeline_id, pipeline_version); a new version's chunks are
+real, isolated rows, and rollback (PipelineService.rollback_to_version) is a
+config-pointer flip with zero vector-data mutation.
+
+Embedding dimension: 768 (Gemini Embedding 2 -- frozen contract, docs/DB_SCHEMA.md)
 HNSW index: m=16, ef_construction=200, ef_search=128
 """
 
 from __future__ import annotations
 
 import logging
-import re
 from typing import Any
 
 from sqlalchemy import text
@@ -17,35 +27,9 @@ from app.services.base import BaseService
 
 logger = logging.getLogger(__name__)
 
-# Frozen constants — changing these requires Architecture Review (docs/DB_SCHEMA.md)
+_TABLE = "pipeline_chunks"
 _EMBEDDING_DIM = 768
-_HNSW_M = 16
-_HNSW_EF_CONSTRUCTION = 200
 _HNSW_EF_SEARCH = 128
-
-# Allowlist for pipeline_id / version — prevents SQL injection in dynamic table names (Rule 70)
-_SAFE_ID_RE = re.compile(r"^[a-zA-Z0-9_\-\.]+$")
-
-
-def _validate_id(value: str, label: str) -> None:
-    """Reject IDs that contain characters outside the safe allowlist."""
-    if not value or not _SAFE_ID_RE.match(value):
-        raise ValueError(
-            f"Invalid {label} '{value}' — only [a-zA-Z0-9_-] allowed"
-        )
-
-
-def _table_name(pipeline_id: str, version: str) -> str:
-    """Return the pgvector table name for a pipeline version.
-
-    Convention: autorag_{pipeline_id}_{version} (frozen — never change without arch review)
-    Hyphens and dots are replaced with underscores for a valid PostgreSQL identifier.
-    """
-    _validate_id(pipeline_id, "pipeline_id")
-    _validate_id(version, "version")
-    safe_id = pipeline_id.lower().replace("-", "_")
-    safe_ver = version.lower().replace("-", "_").replace(".", "_")
-    return f"autorag_{safe_id}_{safe_ver}"
 
 
 def _embedding_str(embedding: list[float]) -> str:
@@ -54,66 +38,12 @@ def _embedding_str(embedding: list[float]) -> str:
 
 
 class VectorService(BaseService):
-    """Supabase pgvector client — per-pipeline table isolation.
+    """Supabase pgvector client -- shared pipeline_chunks table.
 
-    Every pipeline version gets its own dedicated pgvector table.
-    This enables clean rollbacks: decommission = DROP TABLE, no cross-version mutation.
-
-    Rule 30: all queries include organization_id scoping.
-    Rule 70: pipeline_id / version validated against allowlist before use in SQL.
+    Every version's chunks are real, isolated rows scoped by
+    (organization_id, pipeline_id, pipeline_version). Rule 30: all queries
+    are scoped by organization_id.
     """
-
-    async def create_table(self, pipeline_id: str, version: str) -> None:
-        """Create pgvector table and HNSW index for a pipeline version.
-
-        Idempotent — safe to call on an existing table (uses IF NOT EXISTS).
-        Never mutates an existing table's schema or embedding dimension.
-        """
-        table = _table_name(pipeline_id, version)
-
-        await self.db.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
-
-        await self.db.execute(
-            text(f"""
-                CREATE TABLE IF NOT EXISTS {table} (
-                    id              UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
-                    chunk_id        TEXT        NOT NULL UNIQUE,
-                    chunk_text      TEXT        NOT NULL,
-                    chunk_strategy  TEXT        NOT NULL,
-                    page_number     INTEGER     NOT NULL,
-                    source_uri      TEXT        NOT NULL,
-                    organization_id UUID        NOT NULL,
-                    parent_chunk_id TEXT,
-                    token_count     INTEGER     NOT NULL DEFAULT 0,
-                    chunk_index     INTEGER     NOT NULL DEFAULT 0,
-                    embedding       vector({_EMBEDDING_DIM}) NOT NULL,
-                    created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
-                )
-            """)
-        )
-
-        await self.db.execute(
-            text(f"""
-                CREATE INDEX IF NOT EXISTS {table}_embedding_idx
-                ON {table}
-                USING hnsw (embedding vector_cosine_ops)
-                WITH (m = {_HNSW_M}, ef_construction = {_HNSW_EF_CONSTRUCTION})
-            """)
-        )
-
-        # Explicit org_id index — all queries are scoped by organization_id (Rule 30)
-        await self.db.execute(
-            text(f"""
-                CREATE INDEX IF NOT EXISTS {table}_org_idx
-                ON {table} (organization_id)
-            """)
-        )
-
-        await self.db.commit()
-        logger.info(
-            "pgvector table ready",
-            extra={"table": table, "pipeline_id": pipeline_id, "version": version},
-        )
 
     async def upsert_chunks(
         self,
@@ -121,10 +51,10 @@ class VectorService(BaseService):
         version: str,
         chunks: list[dict[str, Any]],
     ) -> int:
-        """Upsert embedded chunks into the pipeline's pgvector table.
+        """Upsert embedded chunks into pipeline_chunks for this pipeline+version.
 
         Each chunk dict must contain:
-            chunk_id        — unique identifier
+            chunk_id        — unique identifier (deterministic, see chunking/base.py)
             chunk_text      — raw text content
             chunk_strategy  — "semantic" | "hierarchical" | "late"
             page_number     — source page (Rule 50)
@@ -134,26 +64,26 @@ class VectorService(BaseService):
 
         Optional: parent_chunk_id, token_count, chunk_index
 
-        Idempotent — ON CONFLICT (chunk_id) DO UPDATE makes re-runs safe.
+        Idempotent — ON CONFLICT (pipeline_id, pipeline_version, chunk_id) DO
+        UPDATE makes re-runs of the SAME version safe; a different version
+        never collides with another version's rows.
         Returns the number of chunks written.
         """
         if not chunks:
             return 0
 
-        table = _table_name(pipeline_id, version)
-
         sql = text(f"""
-            INSERT INTO {table} (
-                chunk_id, chunk_text, chunk_strategy, page_number,
-                source_uri, organization_id, parent_chunk_id,
-                token_count, chunk_index, embedding
+            INSERT INTO {_TABLE} (
+                organization_id, pipeline_id, pipeline_version, chunk_id,
+                chunk_text, chunk_strategy, page_number, source_uri,
+                parent_chunk_id, token_count, chunk_index, embedding
             ) VALUES (
-                :chunk_id, :chunk_text, :chunk_strategy, :page_number,
-                :source_uri, :organization_id, :parent_chunk_id,
-                :token_count, :chunk_index,
+                :organization_id, :pipeline_id, :pipeline_version, :chunk_id,
+                :chunk_text, :chunk_strategy, :page_number, :source_uri,
+                :parent_chunk_id, :token_count, :chunk_index,
                 CAST(:embedding AS vector({_EMBEDDING_DIM}))
             )
-            ON CONFLICT (chunk_id) DO UPDATE SET
+            ON CONFLICT (pipeline_id, pipeline_version, chunk_id) DO UPDATE SET
                 chunk_text      = EXCLUDED.chunk_text,
                 chunk_strategy  = EXCLUDED.chunk_strategy,
                 page_number     = EXCLUDED.page_number,
@@ -167,12 +97,14 @@ class VectorService(BaseService):
 
         params = [
             {
+                "organization_id": str(c["organization_id"]),
+                "pipeline_id": pipeline_id,
+                "pipeline_version": version,
                 "chunk_id": c["chunk_id"],
                 "chunk_text": c["chunk_text"],
                 "chunk_strategy": c["chunk_strategy"],
                 "page_number": c["page_number"],
                 "source_uri": c["source_uri"],
-                "organization_id": str(c["organization_id"]),
                 "parent_chunk_id": c.get("parent_chunk_id"),
                 "token_count": c.get("token_count", 0),
                 "chunk_index": c.get("chunk_index", 0),
@@ -186,7 +118,7 @@ class VectorService(BaseService):
 
         logger.info(
             "chunks upserted",
-            extra={"table": table, "count": len(chunks), "pipeline_id": pipeline_id},
+            extra={"pipeline_id": pipeline_id, "pipeline_version": version, "count": len(chunks)},
         )
         return len(chunks)
 
@@ -198,7 +130,7 @@ class VectorService(BaseService):
         organization_id: str,
         top_k: int = 5,
     ) -> list[dict[str, Any]]:
-        """Cosine similarity search scoped by organization_id.
+        """Cosine similarity search scoped by organization_id + pipeline_version.
 
         Uses pgvector <=> operator (cosine distance).
         Sets hnsw.ef_search = 128 per query for consistent recall/latency tradeoff.
@@ -207,7 +139,6 @@ class VectorService(BaseService):
             [{ chunk_id, chunk_text, chunk_strategy, page_number,
                source_uri, parent_chunk_id, score }]
         """
-        table = _table_name(pipeline_id, version)
         embedding_str = _embedding_str(query_embedding)
 
         # Set ef_search for this transaction — controls HNSW recall vs latency
@@ -223,14 +154,18 @@ class VectorService(BaseService):
                     source_uri,
                     parent_chunk_id,
                     1 - (embedding <=> CAST(:query_embedding AS vector({_EMBEDDING_DIM}))) AS score
-                FROM {table}
+                FROM {_TABLE}
                 WHERE organization_id = :organization_id
+                  AND pipeline_id = :pipeline_id
+                  AND pipeline_version = :pipeline_version
                 ORDER BY embedding <=> CAST(:query_embedding AS vector({_EMBEDDING_DIM}))
                 LIMIT :top_k
             """),
             {
                 "query_embedding": embedding_str,
                 "organization_id": organization_id,
+                "pipeline_id": pipeline_id,
+                "pipeline_version": version,
                 "top_k": top_k,
             },
         )
@@ -255,20 +190,27 @@ class VectorService(BaseService):
         version: str,
         organization_id: str,
     ) -> list[dict[str, Any]]:
-        """Return every chunk in a pipeline's table (no similarity ranking).
+        """Return every chunk for this pipeline+version (no similarity ranking).
 
-        Used by the real-ground-truth Recall@5 path (Part A.1) to find the true
-        set of relevant chunks by content match, since chunk_id is regenerated
-        on every ingestion and cannot be hardcoded in a ground-truth fixture.
+        Used by the real-ground-truth Recall@5 path (Part A.1) to find the
+        true set of relevant chunks by content match. pipeline_chunks is a
+        real, always-existing Alembic-managed table (migration 0016), so a
+        pipeline/version with zero ingested chunks simply returns an empty
+        list via the WHERE filter -- no missing-table case to handle.
         """
-        table = _table_name(pipeline_id, version)
         result = await self.db.execute(
             text(f"""
                 SELECT chunk_id, chunk_text, page_number, source_uri
-                FROM {table}
+                FROM {_TABLE}
                 WHERE organization_id = :organization_id
+                  AND pipeline_id = :pipeline_id
+                  AND pipeline_version = :pipeline_version
             """),
-            {"organization_id": organization_id},
+            {
+                "organization_id": organization_id,
+                "pipeline_id": pipeline_id,
+                "pipeline_version": version,
+            },
         )
         return [
             {

@@ -8,7 +8,7 @@ import { AuditLogsTable } from "@/components/audit/AuditLogsTable";
  */
 export default function AuditPage() {
   return (
-    <AppShell title="Audit Logs">
+    <AppShell title="Audit Logs" hideHeaderBar>
       <AuditLogsTable />
     </AppShell>
   );

@@ -120,7 +120,7 @@ End-to-end 9-agent mock run (local environment, no real LLM calls, seed=42) on V
 | Gate result | **HITL REQUIRED** (0.70-0.84 band) |
 | Diagnoser | F-01 retrieval (borderline recall) |
 | Improver | `{chunk_strategy: hierarchical, chunk_size: 512}` queued for retry |
-| Deployer | BLOCKED — awaiting HITL approval from Project Leads |
+| Deployer | BLOCKED — awaiting HITL approval from Mahesh Kumar |
 | Total pipeline latency | 2,730ms |
 
 Results saved to `testing/results/SESSION_HISTORY.md`'s 10-Jul-2026 entry and `testing/results/pipeline-report.html` + `pipeline-report.pdf`.  

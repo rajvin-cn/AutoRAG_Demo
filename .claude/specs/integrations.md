@@ -44,16 +44,18 @@ All relational data, vector data, and file storage are consolidated in **Supabas
 | Supabase Service      | Purpose                                            |
 | --------------------- | -------------------------------------------------- |
 | **Supabase PostgreSQL** | Operational system of record, pipeline configs, audit log |
-| **Supabase Vector (pgvector)** | Per-pipeline vector table `autorag_{pipeline_id}_{version}` |
+| **Supabase Vector (pgvector)** | Shared `pipeline_chunks` table, partitioned by `pipeline_version` (Version 4.0, migration 0016) |
 | **Supabase Storage**  | Raw document ingestion + pipeline snapshots        |
 
-### Supabase Vector Table Naming
+### Supabase Vector Table Naming (superseded 20-Jul-2026)
+
+The per-pipeline physical table convention below was replaced by a single shared
+`pipeline_chunks` table partitioned by a `pipeline_version` column — see
+`docs/DB_SCHEMA.md`'s "Immutable Versioned Indexes" addendum.
 
 ```
-autorag_{pipeline_id}_{version}
+autorag_{pipeline_id}_{version}   # historical only — no longer created
 ```
-
-This naming is **frozen** — do not change without architect approval.
 
 ---
 
@@ -96,7 +98,7 @@ This naming is **frozen** — do not change without architect approval.
 
 ### Postman
 
-- **Use**: Validate the REST API (38 endpoints) during development and CI smoke tests
+- **Use**: Validate the REST API (42 endpoints) during development and CI smoke tests
 - **Collections**: Maintain a Postman collection per API domain (configurator, pipeline, evaluation, deployment)
 - **Environment**: Separate Postman environments for `local`, `dev`, `staging`
 

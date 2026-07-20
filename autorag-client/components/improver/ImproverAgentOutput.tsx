@@ -1,9 +1,12 @@
 "use client";
 
 import type { ImprovementResponse } from "@/types";
+import { ApplyImprovementButton } from "@/components/improver/ApplyImprovementButton";
 
 interface ImproverAgentOutputProps {
   improvement: ImprovementResponse;
+  pipelineId: string;
+  onApplied?: () => void;
 }
 
 /**
@@ -15,7 +18,7 @@ interface ImproverAgentOutputProps {
  * score_type is always "estimated" here — the Improver's heuristic scoring,
  * not a live re-evaluation of each candidate.
  */
-export function ImproverAgentOutput({ improvement }: ImproverAgentOutputProps) {
+export function ImproverAgentOutput({ improvement, pipelineId, onApplied }: ImproverAgentOutputProps) {
   if (!improvement.candidates || improvement.candidates.length === 0) {
     return (
       <div className="rounded-xl border border-white/10 bg-[#0F1629] p-6 text-center">
@@ -38,11 +41,12 @@ export function ImproverAgentOutput({ improvement }: ImproverAgentOutputProps) {
             <th className="px-4 py-3 font-medium">Chunk Size</th>
             <th className="px-4 py-3 font-medium">k</th>
             <th className="px-4 py-3 font-medium">Selected</th>
+            <th className="px-4 py-3 font-medium">Apply</th>
           </tr>
         </thead>
         <tbody>
           {improvement.candidates.map((c) => (
-            <tr key={c.candidate_id} className="border-b border-white/10/60">
+            <tr key={c.candidate_id} className="border-b border-white/10/60 align-top">
               <td className="px-4 py-3 font-mono text-xs text-slate-400">
                 {c.candidate_id.slice(0, 8)}
               </td>
@@ -70,6 +74,14 @@ export function ImproverAgentOutput({ improvement }: ImproverAgentOutputProps) {
                     Selected (Estimated)
                   </span>
                 )}
+              </td>
+              <td className="px-4 py-3">
+                <ApplyImprovementButton
+                  pipelineId={pipelineId}
+                  runId={improvement.run_id}
+                  variantId={c.candidate_id}
+                  onApplied={onApplied}
+                />
               </td>
             </tr>
           ))}

@@ -32,8 +32,8 @@ const SLA_TARGET = "99.9%";
 
 const STATUS_COLOR: Record<OverallStatus, string> = {
   healthy: "#10B981",
-  degraded: "#F59E0B",
-  down: "#F43F5E",
+  warning: "#F59E0B",
+  critical: "#F43F5E",
 };
 
 export function HealthSummaryCards({ status, uptimeRatio, latencyMs, alerts }: HealthSummaryCardsProps) {

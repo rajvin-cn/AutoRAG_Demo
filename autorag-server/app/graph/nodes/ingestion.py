@@ -7,9 +7,10 @@ Pipeline:
   1. List source docs from Supabase Storage: documents/pipelines/{pipeline_id}/
   2. Download each file -> parse via DocumentParser -> PII mask every page
   3. Chunk: semantic | hierarchical | late (from variant_config or state.chunk_strategy)
-  4. VectorService.create_table() -- idempotent; creates pgvector table for this version
-  5. Upload chunk JSON manifest to Storage: documents/chunks/{pipeline_id}/{version}/
-  6. Append execution_trace (node=ingestion)
+  4. Upload chunk JSON manifest to Storage: documents/chunks/{pipeline_id}/{version}/
+     (Builder embeds and upserts into the shared pipeline_chunks table --
+     migration 0016 manages this table, no per-version table creation here.)
+  5. Append execution_trace (node=ingestion)
 
 Note (16-Jul-2026): step 4 used to run a TokenGuardrail.check() against the SUM
 of every chunk's token count across the whole document, using
@@ -55,7 +56,6 @@ from app.repositories.document_repository import DocumentRepository
 from app.schemas.document import ChunkResult
 from app.services.embedding_service import EmbeddingService
 from app.services.pii_engine import DETECTOR_VERSION
-from app.services.vector_service import VectorService
 
 logger = logging.getLogger(__name__)
 
@@ -135,7 +135,7 @@ async def ingestion_node(state: GraphState) -> GraphState:
     x_trace_id: str = state.get("x_trace_id") or ""
     pipeline_id: str = state.get("pipeline_id") or ""
     organization_id: str = state.get("organization_id") or ""
-    pipeline_version: str = state.get("pipeline_version") or "v1_0"
+    pipeline_version: str = state.get("pipeline_version") or "v1"
     existing_trace: list[dict[str, Any]] = list(state.get("execution_trace") or [])
 
     variant_config: dict[str, Any] | None = state.get("variant_config")
@@ -315,19 +315,11 @@ async def ingestion_node(state: GraphState) -> GraphState:
     # why this is no longer used as an ingestion-time gate.
     total_tokens = sum(c.get("token_count", 0) for c in all_chunks)
 
-    # 3. Create pgvector table for this pipeline version (idempotent)
-    # 16-Jul-2026 fix: this session was never committed -- AsyncSessionLocal's
-    # factory has autocommit=False, and a plain `async with AsyncSessionLocal()
-    # as db:` block does NOT auto-commit on exit (unlike the get_db() FastAPI
-    # dependency, which explicitly commits). Every CREATE TABLE/CREATE INDEX
-    # DDL statement was silently rolled back when the block exited, so the
-    # vector table never actually persisted even though this step "succeeded"
-    # with no exception -- live-confirmed via a direct ingestion_node() call
-    # that reported success but left zero new tables in information_schema.
-    async with AsyncSessionLocal() as db:
-        vector_svc = VectorService(db=db)
-        await vector_svc.create_table(pipeline_id=pipeline_id, version=pipeline_version)
-        await db.commit()
+    # 20-Jul-2026 (Version 4): step 3 used to call VectorService.create_table()
+    # to create a per-version pgvector table here. Migration 0016 replaced
+    # that with a single Alembic-managed pipeline_chunks table (see
+    # app/services/vector_service.py module docstring) -- no per-run table
+    # creation is needed any more; Builder upserts directly.
 
     # 4. Upload chunk manifest to Storage so Builder can read it
     payload = json.dumps(all_chunks, default=str).encode("utf-8")

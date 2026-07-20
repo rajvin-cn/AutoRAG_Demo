@@ -3,11 +3,14 @@
 import { useState } from "react";
 
 import { DashboardTopbar } from "@/components/layout/DashboardTopbar";
+import { PageHeaderBar } from "@/components/layout/PageHeaderBar";
 import { Sidebar } from "@/components/layout/sidebar";
 import { ScrollToTop } from "@/components/ui/scroll-to-top";
 
 interface AppShellProps {
   title?: string;
+  /** One-line purpose statement shown under the title in PageHeaderBar. */
+  description?: string;
   children: React.ReactNode;
   /**
    * Two-personality theme split (19-Jul-2026 review): "operations" (default)
@@ -19,13 +22,20 @@ interface AppShellProps {
    * sessions without losing the dark enterprise identity.
    */
   mode?: "operations" | "builder";
+  /** Skip PageHeaderBar entirely for the handful of pages (Configurator,
+   * Documents) that already render a richer in-content <PageHeader> (with
+   * an eyebrow/icon/description) as their first child -- without this,
+   * those pages would show two stacked H1-style headers. */
+  hideHeaderBar?: boolean;
 }
 
 /**
- * Dashboard shell (Redesign Phase 1): 240px sidebar + 52px topbar + workspace.
- * Workspace uses the SOT layered page background with engineering grid.
+ * Dashboard shell (20-Jul-2026 three-layer rebuild): 240px sidebar + a
+ * page-agnostic 64px topbar + a per-page PageHeaderBar + workspace. The
+ * topbar's own 1px bottom border is the divider the review asked for
+ * between "application shell" and "page" -- no separate element needed.
  */
-export function AppShell({ title, children, mode = "operations" }: AppShellProps) {
+export function AppShell({ title, description, children, mode = "operations", hideHeaderBar = false }: AppShellProps) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
@@ -45,9 +55,11 @@ export function AppShell({ title, children, mode = "operations" }: AppShellProps
         />
       )}
 
-      {/* Topbar + workspace */}
+      {/* Topbar + page header + workspace */}
       <div className="flex min-w-0 flex-col">
-        <DashboardTopbar title={title} onMenuClick={() => setMobileNavOpen(true)} />
+        <DashboardTopbar onMenuClick={() => setMobileNavOpen(true)} />
+        <div className="border-b border-white/[0.06]" aria-hidden="true" />
+        {!hideHeaderBar && <PageHeaderBar title={title} description={description} />}
 
         <main
           className={`${mode === "builder" ? "page-bg-builder" : "page-bg"} relative flex-1 overflow-x-hidden [color-scheme:dark]`}
@@ -57,7 +69,14 @@ export function AppShell({ title, children, mode = "operations" }: AppShellProps
               a much subtler edge-darkening effect, not full-canvas noise. */}
           <div className="vignette pointer-events-none absolute inset-0 z-0" aria-hidden="true" />
 
-          <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-2 px-6 py-5 pb-10">
+          {/* 20-Jul-2026 final shell pass (per direct product review, then
+              explicitly frozen after this): content padding 24px -> 32px
+              ("enterprise dashboards feel more premium with more breathing
+              room"). This is the last shell-level change -- see PLAN.md /
+              session notes: freeze sidebar/topbar/page-header/hero/colors/
+              typography as the design system, next work is per-page
+              consistency review, not further shell redesign. */}
+          <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-2 px-8 py-5 pb-10">
             {children}
           </div>
 

@@ -34,7 +34,7 @@ Implement the AutoRAG **Deployer Agent** (Agent 9 in the 9-agent loop). This age
 | Unified Score            | >= 0.85          | Hard block — non-bypassable          |
 | Faithfulness             | >= 0.5           | Hard block — non-bypassable          |
 | Adversarial Pass Rate    | 100%             | Hard block — fabricated answer = fail|
-| Manual Approval          | Named signoff    | Mahesh / Bhavesh / Lead DevOps       |
+| Manual Approval          | Named signoff    | Mahesh Kumar / Lead DevOps       |
 | Docker image tag         | Immutable SHA    | No `latest` tags allowed in ECS      |
 
 ---
@@ -154,7 +154,7 @@ Key invariants:
 - Docker image tags must be immutable SHA (never `latest`)
 - AWS Secrets Manager — never inline secrets in ECS task definition YAML
 - `audit_log` INSERT ONLY — log deploy + rollback events; never UPDATE or DELETE
-- New Supabase Vector table (`autorag_{pipeline_id}_{version}`) created before deploy; old table never mutated
+- New version's chunks written into the shared `pipeline_chunks` table under a new `pipeline_version` before deploy; old version's rows never mutated (Version 4.0, migration 0016)
 - Terraform manages all ECS/ALB config — no console or CLI ad-hoc changes
 
 ---

@@ -13,6 +13,7 @@ from app.auth.dependencies import get_current_user
 from app.auth.schemas import AuthenticatedUser
 from app.core.database import AsyncSessionLocal, get_db
 from app.core.dependencies import get_organization_id, get_trace_id
+from app.core.state import format_pipeline_version
 from app.repositories.pipeline_repository import PipelineRepository
 
 logger = structlog.get_logger(__name__)
@@ -48,7 +49,7 @@ async def query_pipeline(
             "error": {"code": "PIPELINE_NOT_FOUND", "message": f"Pipeline {pipeline_id} not found."},
             "request_id": trace_id,
         }
-    pipeline_version = f"v{pipeline.current_version}_0"
+    pipeline_version = format_pipeline_version(pipeline.current_version)
 
     # 1. Input guardrails — PII mask + injection detection
     try:

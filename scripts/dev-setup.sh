@@ -17,7 +17,7 @@ if ! command -v uv >/dev/null 2>&1; then
 fi
 
 # No .env.example template exists (removed 16-Jul-2026) -- team leads
-# (Mahesh/Bhavesh) distribute the real, pre-filled .env file directly.
+# (Mahesh Kumar) distribute the real, pre-filled .env file directly.
 # This script cannot create one for you; it can only verify it's present.
 MISSING_ENV=0
 for f in .env autorag-server/.env autorag-client/.env; do

@@ -79,7 +79,7 @@ Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
 **Decision**: Supabase replaces AWS RDS PostgreSQL, Qdrant (vectors), and S3 (storage) as a single managed platform.
 **Why**: One dashboard, one SDK, one auth layer, one billing account. Eliminates 3 separate AWS services. Managed pgvector included. Storage (replaces S3) included.
 **Constraints**:
-- Supabase project is lead-managed (Mahesh / Bhavesh only)
+- Supabase project is lead-managed (Mahesh Kumar only)
 - Team members access via env-injected connection strings only — no direct dashboard access
 - Separate Supabase projects for `dev` and `production`
 - All migrations via Alembic — no schema changes via Supabase dashboard

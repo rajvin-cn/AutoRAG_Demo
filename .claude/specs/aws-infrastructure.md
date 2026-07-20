@@ -70,7 +70,7 @@ graph TD
 | Service               | Purpose                                                        |
 | --------------------- | -------------------------------------------------------------- |
 | **Supabase PostgreSQL** | Operational system of record — pipeline configs, audit log, evaluations |
-| **Supabase Vector**   | pgvector — per-pipeline table `autorag_{pipeline_id}_{version}` |
+| **Supabase Vector**   | pgvector — shared `pipeline_chunks` table, partitioned by `pipeline_version` column (Version 4.0, migration 0016 — see `docs/DB_SCHEMA.md`; supersedes the old per-pipeline `autorag_{pipeline_id}_{version}` table convention) |
 | **Supabase Storage**  | Raw document ingestion + pipeline snapshots                    |
 
 Supabase is accessed over HTTPS from ECS tasks. Connection strings are stored in **AWS Secrets Manager**.

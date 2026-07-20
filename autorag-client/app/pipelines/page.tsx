@@ -1,10 +1,30 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, RefreshCw, AlertCircle, Loader2, Upload, Settings2, Gauge, Rocket } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { Plus, RefreshCw, AlertCircle, Loader2, Upload, Settings2, Gauge, Rocket, MoreVertical, Trash2, ExternalLink, X, AlertTriangle } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { usePipelines } from "@/hooks/use-pipelines";
+import { apiClient } from "@/services/api-client";
+import { relativeTime } from "@/lib/format";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 function StatusBadge({ status }: { status: string }) {
   const map: Record<string, { bg: string; text: string; label: string }> = {
@@ -44,8 +64,37 @@ export default function PipelinesPage() {
   const failed   = pipelines.filter((p) => p.status === "failed").length;
   const archived = pipelines.filter((p) => p.status === "decommissioned").length;
 
+  // 20-Jul-2026, per direct product review: a visible Delete button on every
+  // row is an accidental-deletion risk for a production system. Delete now
+  // lives behind checkbox multi-select + a bulk action bar, or a per-row
+  // overflow menu -- both gated by a confirm dialog. Backend `DELETE
+  // /pipelines/{id}` is a real soft-delete (sets deleted_at, never hard-
+  // deletes -- see routes/pipelines.py). No Archive/Duplicate action here:
+  // neither has a real backend endpoint yet, so they're intentionally not
+  // offered rather than faked.
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [confirmTarget, setConfirmTarget] = useState<{ ids: string[]; label: string } | null>(null);
+
+  const deleteMutation = useMutation({
+    mutationFn: async (ids: string[]) => {
+      const results = await Promise.allSettled(ids.map((id) => apiClient.deletePipeline(id)));
+      const failed = results.filter((r) => r.status === "rejected");
+      if (failed.length > 0) throw new Error(`${failed.length} of ${ids.length} deletions failed`);
+    },
+    onSuccess: () => {
+      setSelectedIds([]);
+      setConfirmTarget(null);
+      refetch();
+    },
+  });
+
+  const allSelected = pipelines.length > 0 && selectedIds.length === pipelines.length;
+  const toggleAll = () => setSelectedIds(allSelected ? [] : pipelines.map((p) => p.id));
+  const toggleOne = (id: string) =>
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+
   return (
-    <AppShell title="Pipelines">
+    <AppShell title="Pipelines" hideHeaderBar>
       <div className="space-y-6">
 
         {/* Page header with mini-stats */}
@@ -163,19 +212,56 @@ export default function PipelinesPage() {
           </div>
         )}
 
+        {/* Bulk action bar -- only Delete is real (backend soft-delete, no
+            Archive/Duplicate route exists yet, so those aren't offered). */}
+        {selectedIds.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-500/30 bg-blue-500/10 px-4 py-3">
+            <div className="flex items-center gap-3">
+              <span className="text-sm font-medium text-blue-100">
+                {selectedIds.length} pipeline{selectedIds.length > 1 ? "s" : ""} selected
+              </span>
+              <button
+                onClick={() => setSelectedIds([])}
+                className="flex items-center gap-1 rounded px-2 py-1 text-xs text-blue-200 hover:bg-white/5"
+              >
+                <X className="h-3 w-3" />
+                Clear
+              </button>
+            </div>
+            <button
+              onClick={() =>
+                setConfirmTarget({ ids: selectedIds, label: `${selectedIds.length} pipeline${selectedIds.length > 1 ? "s" : ""}` })
+              }
+              className="flex items-center gap-1.5 rounded-lg bg-rose-500/90 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Delete
+            </button>
+          </div>
+        )}
+
         {/* Pipeline table */}
         {pipelines.length > 0 && (
           <div className="overflow-hidden rounded-xl border border-[rgba(255,255,255,0.1)]">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.04)]">
+                  <th className="w-10 px-4 py-3">
+                    <input
+                      type="checkbox"
+                      checked={allSelected}
+                      onChange={toggleAll}
+                      aria-label="Select all pipelines"
+                      className="h-3.5 w-3.5 rounded border-[rgba(255,255,255,0.3)] accent-[#5B5CE2]"
+                    />
+                  </th>
                   <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-widest text-[#98A2B3]">Pipeline</th>
                   <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-widest text-[#98A2B3]">Status</th>
                   <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-widest text-[#98A2B3]">Unified Score</th>
-                  <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-widest text-[#98A2B3]">Version</th>
-                  <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-widest text-[#98A2B3]">Chunk Strategy</th>
                   <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-widest text-[#98A2B3]">Created</th>
-                  <th className="px-4 py-3" />
+                  <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-widest text-[#98A2B3]">Last Updated</th>
+                  <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-widest text-[#98A2B3]">Last Evaluated</th>
+                  <th className="w-10 px-4 py-3" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-[rgba(255,255,255,0.1)]">
@@ -185,6 +271,15 @@ export default function PipelinesPage() {
                     className="bg-white hover:bg-[rgba(255,255,255,0.04)] transition-colors cursor-pointer"
                     onClick={() => router.push(`/pipelines/${p.id}/history`)}
                   >
+                    <td className="px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.includes(p.id)}
+                        onChange={() => toggleOne(p.id)}
+                        aria-label={`Select ${p.name}`}
+                        className="h-3.5 w-3.5 rounded border-[rgba(255,255,255,0.3)] accent-[#5B5CE2]"
+                      />
+                    </td>
                     <td className="px-4 py-3.5">
                       <span className="font-medium text-white">{p.name}</span>
                       <span className="block text-xs text-[#98A2B3] font-mono mt-0.5">
@@ -193,19 +288,39 @@ export default function PipelinesPage() {
                     </td>
                     <td className="px-4 py-3.5"><StatusBadge status={p.status} /></td>
                     <td className="px-4 py-3.5"><ScoreBadge score={p.latest_run?.unified_score ?? null} /></td>
-                    <td className="px-4 py-3.5 text-slate-400 font-mono text-xs">v{p.current_version}</td>
-                    <td className="px-4 py-3.5 text-slate-400 capitalize">{p.chunk_strategy ?? "—"}</td>
-                    <td className="px-4 py-3.5 text-[#98A2B3] text-xs">
+                    <td className="px-4 py-3.5 text-[#98A2B3] text-xs" title={p.created_at ? new Date(p.created_at).toLocaleString() : undefined}>
                       {p.created_at ? new Date(p.created_at).toLocaleDateString() : "—"}
                     </td>
-                    <td className="px-4 py-3.5 text-right">
-                      <Link
-                        href={`/pipelines/${p.id}/history`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="text-xs text-accent hover:text-accent-light font-medium"
-                      >
-                        History &rarr;
-                      </Link>
+                    <td className="px-4 py-3.5 text-[#98A2B3] text-xs" title={p.updated_at ? new Date(p.updated_at).toLocaleString() : undefined}>
+                      {relativeTime(p.updated_at)}
+                    </td>
+                    <td className="px-4 py-3.5 text-[#98A2B3] text-xs" title={p.latest_run?.finished_at ? new Date(p.latest_run.finished_at).toLocaleString() : undefined}>
+                      {relativeTime(p.latest_run?.finished_at)}
+                    </td>
+                    <td className="px-4 py-3.5 text-right" onClick={(e) => e.stopPropagation()}>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            aria-label={`Actions for ${p.name}`}
+                            className="rounded p-1.5 text-slate-400 hover:bg-white/5 hover:text-white"
+                          >
+                            <MoreVertical className="h-4 w-4" />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => router.push(`/pipelines/${p.id}/history`)}>
+                            <ExternalLink className="mr-2 h-3.5 w-3.5" />
+                            Open history
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => setConfirmTarget({ ids: [p.id], label: p.name })}
+                            className="text-rose-500 focus:text-rose-500"
+                          >
+                            <Trash2 className="mr-2 h-3.5 w-3.5" />
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </td>
                   </tr>
                 ))}
@@ -213,6 +328,44 @@ export default function PipelinesPage() {
             </table>
           </div>
         )}
+
+        {/* Delete confirmation -- single row action and bulk action both flow
+            through here, so there is exactly one place a destructive pipeline
+            action can be triggered from. */}
+        <AlertDialog open={confirmTarget !== null} onOpenChange={(open) => !open && setConfirmTarget(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle className="flex items-center gap-2">
+                <AlertTriangle className="h-5 w-5 text-rose-500" />
+                Delete {confirmTarget?.ids.length === 1 ? "Pipeline" : "Pipelines"}
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to delete {confirmTarget?.label}? This soft-deletes the pipeline
+                (recoverable by an administrator) but removes it from every list and dashboard immediately.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            {deleteMutation.error && (
+              <p className="text-sm text-rose-500">{(deleteMutation.error as Error).message}</p>
+            )}
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={deleteMutation.isPending}>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => confirmTarget && deleteMutation.mutate(confirmTarget.ids)}
+                disabled={deleteMutation.isPending}
+                className="bg-rose-500 hover:bg-rose-600"
+              >
+                {deleteMutation.isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Deleting&hellip;
+                  </>
+                ) : (
+                  "Delete"
+                )}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </AppShell>
   );

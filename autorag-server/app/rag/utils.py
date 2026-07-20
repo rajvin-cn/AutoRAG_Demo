@@ -1,4 +1,12 @@
-"""Shared utilities for services — table naming, ID validation."""
+"""Shared utilities for services — ID validation.
+
+Version 4 (20-Jul-2026): table_name() removed along with the per-version
+dynamic table convention it built (see migration 0016) -- pipeline_id and
+pipeline_version are now bound query parameters against the single shared
+pipeline_chunks table, not interpolated into a SQL identifier, so this
+allowlist is no longer a SQL-injection boundary. Kept as a basic input
+sanity check.
+"""
 
 import re
 
@@ -11,16 +19,3 @@ def validate_id(value: str, label: str) -> None:
         raise ValueError(
             f"Invalid {label} '{value}' — only [a-zA-Z0-9_-] allowed"
         )
-
-
-def table_name(pipeline_id: str, version: str) -> str:
-    """Return the pgvector table name for a pipeline version.
-
-    Convention: autorag_{pipeline_id}_{version} (frozen — never change without arch review)
-    Hyphens and dots are replaced with underscores for a valid PostgreSQL identifier.
-    """
-    validate_id(pipeline_id, "pipeline_id")
-    validate_id(version, "version")
-    safe_id = pipeline_id.lower().replace("-", "_")
-    safe_ver = version.lower().replace("-", "_").replace(".", "_")
-    return f"autorag_{safe_id}_{safe_ver}"

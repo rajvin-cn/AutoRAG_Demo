@@ -142,7 +142,7 @@ These must work identically before and after any refactor:
 - Unified Score gate (≥ 0.85) still enforced before ECS deploy
 - Faithfulness gate (< 0.5 = block) still enforced in EvaluationService
 - Adversarial gate (pass_rate < 1.0 = block) still enforced
-- Supabase Vector table naming `autorag_{pipeline_id}_{version}` unchanged
+- `pipeline_chunks` reads/writes still scoped by `organization_id` + `pipeline_version` (Version 4.0, migration 0016)
 - LLM failover chain: Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 still intact
 
 ---

@@ -3,7 +3,7 @@ import { PlaygroundPageClient } from "@/components/playground/PlaygroundPageClie
 
 export default function PlaygroundPage() {
   return (
-    <AppShell title="Pipeline Playground">
+    <AppShell title="Pipeline Playground" hideHeaderBar>
       <PlaygroundPageClient />
     </AppShell>
   );

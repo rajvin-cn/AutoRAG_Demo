@@ -70,7 +70,7 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 ## 5-Layer Platform Model
 
 1. **Layer 1 — Dashboard**: Next.js 15 (`autorag-client/`) — 30+ screens (Sprint 4 + Sprint 6 + Phase G), Tailwind + shadcn/ui
-2. **Layer 2 — API Service**: FastAPI, 38 REST endpoints (`autorag-server/app/routes/`)
+2. **Layer 2 — API Service**: FastAPI, 42 REST endpoints (`autorag-server/app/routes/`)
 3. **Layer 3 — Task Queue**: Redis + LangGraph state machine (`autorag-server/app/core/workflow.py`)
 4. **Layer 4 — Agents**: 9 Python agent nodes (`autorag-server/app/graph/nodes/`)
 5. **Layer 5 — Data Layer**: Supabase PostgreSQL (metadata + LangGraph checkpoints), Supabase Vector/pgvector (embeddings), Supabase Storage (raw docs)

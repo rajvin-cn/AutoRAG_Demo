@@ -1,37 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Menu, LogOut, ChevronDown, Play } from "lucide-react";
 import { useState } from "react";
 
 import { useHealth } from "@/hooks/use-health";
-import { NAV_ITEMS, isActive } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
-function getCrumb(pathname: string): string {
-  const item = NAV_ITEMS.find((i) => isActive(pathname, i));
-  return item?.label ?? "Home";
-}
-
 interface DashboardTopbarProps {
-  title?: string;
   onMenuClick?: () => void;
 }
 
-/** Premium h-[72px] topbar (16-Jul-2026 shell pass): breadcrumb over a large
- * page title · health · New Pipeline CTA · user card. */
-export function DashboardTopbar({ title, onMenuClick }: DashboardTopbarProps) {
+/**
+ * Global application nav (20-Jul-2026 rebuild #2, per direct product
+ * review: "the navbar and page header feel like the same component").
+ * Fixed 64px, page-agnostic -- brand mark, connectivity, primary CTA, user
+ * menu. No breadcrumb, no page title, no platform metadata (environment /
+ * version / agent count / pipeline count) -- those moved to PageHeaderBar
+ * and the Dashboard hero respectively, so this bar never changes shape or
+ * content across routes. AppShell renders a 1px divider directly below it.
+ */
+export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
   const { healthy } = useHealth();
-  const pathname = usePathname();
   const router = useRouter();
   const [dropOpen, setDropOpen] = useState(false);
-  const crumb = getCrumb(pathname);
-  // title prop was previously accepted but never rendered -- every page's
-  // <AppShell title="..."> value was silently dropped. Now it drives the
-  // large page title, falling back to the nav-derived crumb when a page
-  // doesn't pass one explicitly.
-  const pageTitle = title ?? crumb;
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -39,9 +32,8 @@ export function DashboardTopbar({ title, onMenuClick }: DashboardTopbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-20 flex h-[72px] items-center justify-between gap-4 border-b border-white/[0.06] bg-[#0B1220] px-6">
-      {/* Left: mobile menu + breadcrumb-over-title */}
-      <div className="flex min-w-0 shrink items-center gap-2.5">
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 bg-[#111827] shadow-[0_2px_8px_rgba(0,0,0,0.20)] px-6">
+      <div className="flex min-w-0 items-center gap-2.5">
         <button
           type="button"
           onClick={onMenuClick}
@@ -50,19 +42,9 @@ export function DashboardTopbar({ title, onMenuClick }: DashboardTopbarProps) {
         >
           <Menu className="h-5 w-5" />
         </button>
-        <div className="min-w-0">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] text-slate-500">
-            <span>AutoRAG</span>
-            <span className="text-slate-700">/</span>
-            <span>{crumb}</span>
-          </nav>
-          <h1 className="truncate font-head text-lg font-bold leading-tight text-white">
-            {pageTitle}
-          </h1>
-        </div>
+        <span className="font-head text-sm font-bold tracking-tight text-white">AutoRAG</span>
       </div>
 
-      {/* Right: health + run-demo + user */}
       <div className="flex shrink-0 items-center gap-3">
         {/* Backend health */}
         <div

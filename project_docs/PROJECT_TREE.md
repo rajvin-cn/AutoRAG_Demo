@@ -816,13 +816,14 @@ Governance, rules, specs, and memory for the entire project.
 |   |-- docker-guide.md
 |   |-- engineering-workflow.md
 |   |-- frontend_design.md        <- Frontend Design System SOT (Chapters 10-34)
-|   |-- guardrails-v4-roadmap.md  <- [GITIGNORED] V4 guardrail items reference (private)
+|   |-- guardrails-v4-roadmap.md  <- [GITIGNORED] V5 guardrail items reference (private; filename kept, content renumbered)
 |   |-- infrastructure.md         <- CI/CD gates, AWS status
-|   |-- observability-v4-roadmap.md <- [GITIGNORED] V4 observability gaps reference (private)
+|   |-- observability-v4-roadmap.md <- [GITIGNORED] V5 observability gaps reference (private; filename kept, content renumbered)
+|   |-- roadmap/
+|   |   `-- VERSION_5_ROADMAP.md  <- [GITIGNORED] Single consolidated Version 5 roadmap (private) -- supersedes the former v4-product-vision.md (retired 20-Jul-2026)
 |   |-- setup.md                  <- Onboarding + full env-var reference
 |   |-- test-data-requirements.md
-|   |-- troubleshooting.md        <- Known issues + fixes
-|   `-- v4-product-vision.md      <- [GITIGNORED] V4 pipeline-centric UX redesign plan (private)
+|   `-- troubleshooting.md        <- Known issues + fixes
 |
 |-- prompts/
 |   |-- debug-any-bug.md
@@ -1074,8 +1075,8 @@ project_docs/
 one hello-world `placeholder.ts` stub) for task F-10, which is `BACKLOG` status
 in `.claude/TASK_TRACKER.md` — deferred until after MVP, not started. It was
 removed since the folder held zero real functionality; the full plan is
-preserved in `.claude/docs/v4-product-vision.md` for whenever F-10 is picked
-up, at which point the scaffold gets recreated from scratch.
+preserved in `.claude/docs/roadmap/VERSION_5_ROADMAP.md` §8 for whenever
+F-10 is picked up, at which point the scaffold gets recreated from scratch.
 
 ---
 

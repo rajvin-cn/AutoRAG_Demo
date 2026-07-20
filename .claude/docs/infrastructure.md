@@ -32,7 +32,7 @@ Unified Score = (0.25 × Recall)          [Can it find relevant documents?]
 
 ┌─────────────────────────────────────────────────────────────┐
 │ 🟡 Score 0.70 – 0.84 : MANUAL APPROVAL NEEDED              │
-│ Mahesh / Bhavesh receive email + WhatsApp notification      │
+│ Mahesh Kumar receive email + WhatsApp notification      │
 │ They review and click "Approve" or "Reject"                 │
 │ ⏳ Good quality, but not quite production-ready             │
 └─────────────────────────────────────────────────────────────┘
@@ -121,7 +121,7 @@ Step 1: You push to GitHub
     ↓
 ┌────────────────────────────────────────┐
 │ Stage 7: Manual Approval ⏳            │
-│ Waits for: Mahesh or Bhavesh           │
+│ Waits for: Mahesh Kumar           │
 │ They review: metrics, test results     │
 │ Actions: "Approve" or "Reject"         │
 └────────────────────────────────────────┘

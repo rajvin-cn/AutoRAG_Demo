@@ -8,7 +8,7 @@ import { SystemHealthPageClient } from "@/components/health/SystemHealthPageClie
  */
 export default function HealthPage() {
   return (
-    <AppShell title="System Health">
+    <AppShell title="System Health" hideHeaderBar>
       <SystemHealthPageClient />
     </AppShell>
   );

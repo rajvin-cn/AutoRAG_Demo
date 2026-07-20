@@ -12,10 +12,11 @@ import {
   GitBranch,
   FileText,
   Search,
-  Stethoscope,
-  Sparkles,
+  Microscope,
+  TrendingUp,
   TestTube2,
   HelpCircle,
+  LineChart,
   type LucideIcon,
 } from "lucide-react";
 
@@ -52,9 +53,12 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     label: "Build",
     items: [
-      { label: "Dashboard",    href: "/dashboard",    icon: LayoutDashboard, match: "/dashboard"    },
-      { label: "Configurator", href: "/configurator", icon: Wand2,           match: "/configurator" },
-      { label: "Documents",    href: "/documents",    icon: FileText,        match: "/documents"    },
+      { label: "Dashboard",       href: "/dashboard",    icon: LayoutDashboard, match: "/dashboard"    },
+      // 20-Jul-2026: "Configurator" -> "Pipeline Studio" (per direct product
+      // review) -- same page, same href, just a clearer label for an
+      // enterprise audience.
+      { label: "Pipeline Studio", href: "/configurator", icon: Wand2,           match: "/configurator" },
+      { label: "Documents",       href: "/documents",    icon: FileText,        match: "/documents"    },
     ],
   },
   {
@@ -66,21 +70,41 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    label: "Quality",
+    // 20-Jul-2026: "Evaluation" -> "Evaluation Center"; Experiments stays
+    // alongside it (a comparison tool over evaluation runs, not part of the
+    // fix-it loop below) per the same reordering rationale as before.
+    label: "Evaluate",
     items: [
-      { label: "Evaluation",  href: "/evaluation",  icon: Gauge,       match: "/evaluation"  },
-      { label: "Observer",    href: "/observe",      icon: Activity,    match: "/observe"    },
-      { label: "Diagnoser",   href: "/diagnose",     icon: Stethoscope, match: "/diagnose"   },
-      { label: "Improver",    href: "/improve",      icon: Sparkles,    match: "/improve"    },
-      { label: "Experiments", href: "/experiments",  icon: TestTube2,   match: "/experiments"},
+      { label: "Evaluation Center", href: "/evaluation",  icon: Gauge,     match: "/evaluation"  },
+      { label: "Experiments",       href: "/experiments", icon: TestTube2, match: "/experiments" },
+    ],
+  },
+  {
+    // 20-Jul-2026 (per direct product review, "the biggest change"):
+    // Observer/Diagnoser/Improver grouped under one section that tells the
+    // real story -- these three plus Pipeline Evolution are the actual
+    // closed optimization loop (Observer detects -> Diagnoser explains ->
+    // Improver recommends -> apply from Improver -> Pipeline Evolution shows
+    // the resulting version history + rollback). No separate "Optimizer"
+    // nav entry -- OptimizerService is a backend orchestration layer, not a
+    // page (see app/services/optimizer_service.py's module docstring for
+    // why); a nav entry with nothing real to show would be a dead link.
+    label: "AI Optimization",
+    items: [
+      { label: "Observer",           href: "/observe",   icon: Activity,    match: "/observe"   },
+      { label: "Diagnoser",          href: "/diagnose",  icon: Microscope,  match: "/diagnose"  },
+      { label: "Improver",           href: "/improve",   icon: TrendingUp,  match: "/improve"   },
+      { label: "Pipeline Evolution", href: "/evolution", icon: LineChart,   match: "/evolution" },
     ],
   },
   {
     label: "Release",
     items: [
-      { label: "Deployments",     href: "/deploy",    icon: Rocket,    match: "/deploy"    },
-      { label: "Pipeline History",href: "/pipelines", icon: GitBranch, match: "/pipelines" },
-      { label: "Audit Logs",      href: "/audit",     icon: ScrollText,match: "/audit"     },
+      // 20-Jul-2026: "Deployments" -> "Deployment Center" (per direct
+      // product review, matches "Evaluation Center" naming).
+      { label: "Deployment Center", href: "/deploy",    icon: Rocket,    match: "/deploy"    },
+      { label: "Pipeline History",  href: "/pipelines", icon: GitBranch, match: "/pipelines" },
+      { label: "Audit Logs",        href: "/audit",     icon: ScrollText,match: "/audit"     },
     ],
   },
   {

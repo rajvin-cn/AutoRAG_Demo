@@ -29,6 +29,9 @@ import type {
   ExperimentsListResponse,
   HealthResponse,
   ImprovementResponse,
+  ApplyImprovementResponse,
+  PipelineVersionsResponse,
+  RollbackResponse,
   IngestResponse,
   JobStatusResponse,
   ObserverViewResponse,
@@ -108,6 +111,12 @@ export const apiClient = {
   /** GET /pipelines/{id} — pipeline + latest_run + version_count. */
   getPipeline: (pipelineId: string): Promise<PipelineDetail> =>
     apiFetch(`/api/v1/pipelines/${pipelineId}`),
+
+  /** DELETE /pipelines/{id} — real soft-delete (sets deleted_at server-side,
+   * never hard-deletes; see routes/pipelines.py `soft_delete`). No bulk route
+   * exists yet, so multi-select delete fans this out client-side. */
+  deletePipeline: (pipelineId: string): Promise<{ pipeline_id: string; deleted: boolean }> =>
+    apiFetch(`/api/v1/pipelines/${pipelineId}`, { method: "DELETE" }),
 
   // ── Configurator wizard (E-5; API_SPEC #1, #2) ───────────────────────────────
   /** POST /configurator — persist one wizard step; returns pipeline_id + next_step. */
@@ -189,6 +198,31 @@ export const apiClient = {
   /** GET /improve/{run_id} — real winner + all 3 scored candidates (score_type: "estimated"). */
   getImprovement: (runId: string): Promise<ImprovementResponse> =>
     apiFetch(`/api/v1/improve/${runId}`),
+
+  // ── Optimizer / Apply Improvement (20-Jul-2026) ──────────────────────────────
+  /** POST /pipelines/{id}/apply-improvement — applies a real Improver candidate,
+   * persists a new version, rebuilds, and dispatches re-evaluation in the
+   * background. Poll pollJob(job_id) for completion. */
+  applyImprovement: (
+    pipelineId: string,
+    body: { run_id: string; variant_id: string; query?: string },
+  ): Promise<ApplyImprovementResponse> =>
+    apiFetch(`/api/v1/pipelines/${pipelineId}/apply-improvement`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  /** GET /pipelines/{id}/versions — real version history + score per version. */
+  listPipelineVersions: (pipelineId: string): Promise<PipelineVersionsResponse> =>
+    apiFetch(`/api/v1/pipelines/${pipelineId}/versions`),
+
+  /** POST /pipelines/{id}/rollback — real, reversible: points the pipeline
+   * back at an earlier version's config, never touches vector tables. */
+  rollbackPipeline: (pipelineId: string, versionNumber: number): Promise<RollbackResponse> =>
+    apiFetch(`/api/v1/pipelines/${pipelineId}/rollback`, {
+      method: "POST",
+      body: JSON.stringify({ version_number: versionNumber }),
+    }),
 
   // ── Diagnoser (Part E rewiring, 12-Jul-2026) ─────────────────────────────────
   /** GET /diagnose/{run_id} — real failure classification, was never called by the frontend before. */

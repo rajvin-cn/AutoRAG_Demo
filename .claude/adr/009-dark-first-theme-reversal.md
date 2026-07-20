@@ -1,11 +1,15 @@
 # ADR-009: Frontend Theme — Dark-First (Reversal of ADR-008)
 
-**Status**: Proposed — awaiting Project Leads sign-off (Mahesh / Bhavesh) | **Date**: 18-Jul-2026
-**Proposer**: Session AI (design review requested by Mahesh)
-**Deciders**: Project Leads (pending)
+**Status**: **Not accepted** (verified 20-Jul-2026 deep audit) — `.claude/rules/25-frontend-ui-design.md`
+still documents light-first (ADR-008) as the active platform default, with only `/login`'s
+pre-existing dark/animated treatment kept as a documented exception. This ADR's broader
+proposal below (flip the whole platform back to dark, end the `/login` exception) was
+never carried into the governing rule file and was not implemented platform-wide. | **Date**: 18-Jul-2026
+**Proposer**: Session AI (design review requested by Mahesh Kumar)
+**Deciders**: Project Lead (Mahesh Kumar) — no sign-off recorded
 **Affects**: Frontend design system — `.claude/docs/frontend_design.md`, `.claude/rules/25-frontend-ui-design.md`, `autorag-client/tailwind.config.ts`, all `autorag-client/` components, `project_docs/3_PRD/AutoRAG_PRD_v3_0.md` §15.2, `project_docs/5_HLD/AutoRAG-HLD-v3_0.md` Key Design Standards
 
-> **This ADR is a draft pending explicit Project Leads approval.** ADR-008 was decided at
+> **This ADR is a draft pending explicit approval from Mahesh Kumar.** ADR-008 was decided at
 > that authority level six days prior (12-Jul-2026); reversing it requires the same
 > sign-off, not a unilateral doc edit. Do not treat this file's presence as the decision
 > itself.

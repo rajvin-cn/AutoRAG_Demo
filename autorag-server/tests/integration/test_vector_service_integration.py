@@ -2,6 +2,13 @@
 
 Skipped automatically when DATABASE_URL is not set.
 Run with: make test (CI) or DATABASE_URL=... uv run pytest tests/integration/test_vector_service_integration.py
+
+Version 4 (20-Jul-2026): rewritten for the shared pipeline_chunks table
+(migration 0016) -- no more create_table()/per-version physical tables.
+pipeline_chunks.pipeline_id is a real FK to pipelines.id, so every test now
+seeds a real organizations + pipelines row first (matching
+tests/integration/test_apply_improvement.py's pattern) rather than using a
+synthetic string pipeline_id.
 """
 
 from __future__ import annotations
@@ -11,6 +18,7 @@ import uuid
 
 import pytest
 import pytest_asyncio
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.services.vector_service import VectorService
@@ -41,36 +49,38 @@ async def vector_svc(db_session: AsyncSession) -> VectorService:
 
 
 @pytest_asyncio.fixture
-async def pipeline_id() -> str:
-    return f"integ-{uuid.uuid4().hex[:8]}"
-
-
-@pytest_asyncio.fixture
-async def cleanup(vector_svc: VectorService, pipeline_id: str, db_session: AsyncSession) -> None:  # type: ignore[misc]
-    """Drop the test table after each test."""
-    yield
-    from sqlalchemy import text
-
-    from app.services.vector_service import _table_name
-    table = _table_name(pipeline_id, "v1")
-    await db_session.execute(text(f"DROP TABLE IF EXISTS {table}"))
+async def seeded_pipeline(db_session: AsyncSession) -> tuple[str, str]:
+    """Real organizations + pipelines rows -- pipeline_chunks.pipeline_id is a
+    real FK (migration 0016), so a synthetic string id would fail on insert."""
+    org_id = uuid.uuid4()
+    pipeline_id = uuid.uuid4()
+    await db_session.execute(
+        text("INSERT INTO organizations (id, name, slug) VALUES (:id, :name, :slug)"),
+        {"id": str(org_id), "name": f"Test Org {org_id}", "slug": f"test-org-{org_id}"},
+    )
+    await db_session.execute(
+        text(
+            "INSERT INTO pipelines (id, organization_id, name) "
+            "VALUES (:id, :org_id, :name)"
+        ),
+        {"id": str(pipeline_id), "org_id": str(org_id), "name": f"Test Pipeline {pipeline_id}"},
+    )
+    await db_session.commit()
+    yield str(pipeline_id), str(org_id)
+    await db_session.execute(text("DELETE FROM pipelines WHERE id = :id"), {"id": str(pipeline_id)})
+    await db_session.execute(text("DELETE FROM organizations WHERE id = :id"), {"id": str(org_id)})
     await db_session.commit()
 
 
 class TestVectorServiceIntegration:
-    async def test_create_upsert_search_flow(
+    async def test_upsert_search_flow(
         self,
         vector_svc: VectorService,
-        pipeline_id: str,
-        cleanup: None,
+        seeded_pipeline: tuple[str, str],
     ) -> None:
-        """End-to-end: create table → upsert chunks → similarity search returns match."""
-        org_id = str(uuid.uuid4())
+        """End-to-end: upsert chunks → similarity search returns match."""
+        pipeline_id, org_id = seeded_pipeline
 
-        # 1. Create table
-        await vector_svc.create_table(pipeline_id, "v1")
-
-        # 2. Upsert two chunks with distinct embeddings
         chunks = [
             {
                 "chunk_id": "c-001",
@@ -94,7 +104,6 @@ class TestVectorServiceIntegration:
         count = await vector_svc.upsert_chunks(pipeline_id, "v1", chunks)
         assert count == 2
 
-        # 3. Search with embedding close to chunk c-001
         query = [0.9] + [0.1] * 767
         results = await vector_svc.similarity_search(
             pipeline_id, "v1", query, org_id, top_k=2
@@ -104,15 +113,15 @@ class TestVectorServiceIntegration:
         assert results[0]["chunk_id"] == "c-001"
         assert results[0]["score"] > 0.5
 
-    async def test_upsert_is_idempotent(
+    async def test_upsert_is_idempotent_within_a_version(
         self,
         vector_svc: VectorService,
-        pipeline_id: str,
-        cleanup: None,
+        seeded_pipeline: tuple[str, str],
     ) -> None:
-        """Re-upserting the same chunk_id updates in place — no duplicate rows."""
-        org_id = str(uuid.uuid4())
-        await vector_svc.create_table(pipeline_id, "v1")
+        """Re-upserting the same chunk_id under the SAME version updates in
+        place -- no duplicate rows (ON CONFLICT (pipeline_id, pipeline_version,
+        chunk_id))."""
+        pipeline_id, org_id = seeded_pipeline
 
         chunk = {
             "chunk_id": "c-001",
@@ -125,28 +134,23 @@ class TestVectorServiceIntegration:
         }
         await vector_svc.upsert_chunks(pipeline_id, "v1", [chunk])
 
-        # Update same chunk_id with new text
         chunk["chunk_text"] = "Updated text"
         await vector_svc.upsert_chunks(pipeline_id, "v1", [chunk])
 
         results = await vector_svc.similarity_search(
             pipeline_id, "v1", [0.5] * 768, org_id, top_k=5
         )
-        # Should be exactly one result, with the updated text
         assert len(results) == 1
         assert results[0]["chunk_id"] == "c-001"
 
     async def test_search_scoped_to_organization(
         self,
         vector_svc: VectorService,
-        pipeline_id: str,
-        cleanup: None,
+        seeded_pipeline: tuple[str, str],
     ) -> None:
         """Chunks from org-A are not visible to org-B searches."""
-        org_a = str(uuid.uuid4())
+        pipeline_id, org_a = seeded_pipeline
         org_b = str(uuid.uuid4())
-
-        await vector_svc.create_table(pipeline_id, "v1")
 
         chunk = {
             "chunk_id": "c-org-a",
@@ -159,8 +163,86 @@ class TestVectorServiceIntegration:
         }
         await vector_svc.upsert_chunks(pipeline_id, "v1", [chunk])
 
-        # Search as org_b — should see nothing
         results = await vector_svc.similarity_search(
             pipeline_id, "v1", [0.8] * 768, org_b, top_k=5
         )
+        assert results == []
+
+    async def test_search_scoped_to_pipeline_version(
+        self,
+        vector_svc: VectorService,
+        seeded_pipeline: tuple[str, str],
+    ) -> None:
+        """Version 4's core guarantee: a chunk written under v1 is invisible
+        to a v2 search on the SAME pipeline (real isolation, no shared-table
+        cross-contamination) -- this is what an Apply Improvement rebuild
+        relies on."""
+        pipeline_id, org_id = seeded_pipeline
+
+        chunk = {
+            "chunk_id": "c-v1-only",
+            "chunk_text": "Chunk written under version 1",
+            "chunk_strategy": "semantic",
+            "page_number": 1,
+            "source_uri": "s3://bucket/doc.pdf",
+            "organization_id": org_id,
+            "embedding": [0.7] * 768,
+        }
+        await vector_svc.upsert_chunks(pipeline_id, "v1", [chunk])
+
+        v1_results = await vector_svc.list_all_chunks(pipeline_id, "v1", org_id)
+        v2_results = await vector_svc.list_all_chunks(pipeline_id, "v2", org_id)
+
+        assert len(v1_results) == 1
+        assert v2_results == []
+
+    async def test_identical_chunk_id_across_versions_does_not_collide(
+        self,
+        vector_svc: VectorService,
+        seeded_pipeline: tuple[str, str],
+    ) -> None:
+        """A rebuild writing the SAME chunk_id under a NEW version must not
+        overwrite the old version's row -- the exact scenario migration 0016
+        fixes (previously the same physical table, ON CONFLICT (chunk_id)
+        alone, silently clobbered the old version)."""
+        pipeline_id, org_id = seeded_pipeline
+
+        shared_chunk_id = "c-shared"
+        await vector_svc.upsert_chunks(pipeline_id, "v1", [{
+            "chunk_id": shared_chunk_id,
+            "chunk_text": "v1 content",
+            "chunk_strategy": "semantic",
+            "page_number": 1,
+            "source_uri": "s3://bucket/doc.pdf",
+            "organization_id": org_id,
+            "embedding": [0.3] * 768,
+        }])
+        await vector_svc.upsert_chunks(pipeline_id, "v2", [{
+            "chunk_id": shared_chunk_id,
+            "chunk_text": "v2 content (rebuilt)",
+            "chunk_strategy": "hierarchical",
+            "page_number": 1,
+            "source_uri": "s3://bucket/doc.pdf",
+            "organization_id": org_id,
+            "embedding": [0.4] * 768,
+        }])
+
+        v1_chunks = await vector_svc.list_all_chunks(pipeline_id, "v1", org_id)
+        v2_chunks = await vector_svc.list_all_chunks(pipeline_id, "v2", org_id)
+
+        assert len(v1_chunks) == 1
+        assert v1_chunks[0]["chunk_text"] == "v1 content"
+        assert len(v2_chunks) == 1
+        assert v2_chunks[0]["chunk_text"] == "v2 content (rebuilt)"
+
+    async def test_list_all_chunks_empty_pipeline_returns_empty_list(
+        self,
+        vector_svc: VectorService,
+        seeded_pipeline: tuple[str, str],
+    ) -> None:
+        """A pipeline/version with zero ingested chunks returns [] -- no
+        missing-table error, since pipeline_chunks always exists (migration
+        0016 replaced the old create_table()-or-crash behavior)."""
+        pipeline_id, org_id = seeded_pipeline
+        results = await vector_svc.list_all_chunks(pipeline_id, "v1", org_id)
         assert results == []

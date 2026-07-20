@@ -259,7 +259,9 @@ async def execute_agent_loop(
 
     Returns HTTP 202 + job_id when the graph is running asynchronously.
     """
-    from app.core.state import initial_state
+    from app.core.database import AsyncSessionLocal
+    from app.core.state import format_pipeline_version, initial_state
+    from app.repositories.pipeline_repository import PipelineRepository
 
     trace_id = request.headers.get("X-Trace-ID", "") or str(uuid.uuid4())
 
@@ -270,6 +272,22 @@ async def execute_agent_loop(
     session_id = payload.session_id or str(uuid.uuid4())
     user_id = payload.user_id or "anonymous"
 
+    # 20-Jul-2026 (Version 4): resolve the pipeline's REAL current_version --
+    # pipeline_chunks (migration 0016) filters by this exact string, so a
+    # missing lookup here would silently dispatch against "v1" regardless of
+    # how many times the pipeline has actually been re-versioned.
+    pipeline_version = format_pipeline_version(1)
+    try:
+        async with AsyncSessionLocal() as pv_db:
+            pipeline_row = await PipelineRepository(pv_db).get_by_id(
+                pipeline_id=uuid.UUID(payload.pipeline_id),
+                organization_id=uuid.UUID(payload.organization_id),
+            )
+        if pipeline_row is not None:
+            pipeline_version = format_pipeline_version(pipeline_row.current_version)
+    except ValueError:
+        pass  # invalid UUID -- fall through with the v1 default, same as before this fix
+
     state = initial_state(
         run_id=run_id,
         pipeline_id=payload.pipeline_id,
@@ -278,6 +296,7 @@ async def execute_agent_loop(
         user_id=user_id,
         session_id=session_id,
         raw_query=payload.query.strip(),
+        pipeline_version=pipeline_version,
     )
 
     workflow = getattr(request.app.state, "workflow", None)

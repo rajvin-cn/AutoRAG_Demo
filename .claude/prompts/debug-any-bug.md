@@ -141,18 +141,19 @@ Common causes:
 
 ### Supabase Vector Errors
 
-```sql
--- Check table exists (via Supabase PostgreSQL — NOT Qdrant, replaced ADR-005)
-SELECT COUNT(*) FROM information_schema.tables
-WHERE table_name = 'autorag_{pipeline_id}_{version}';
+> **Updated 20-Jul-2026 (Version 4.0)**: chunks now live in a single shared
+> `pipeline_chunks` table (migration 0016), not a per-pipeline physical table — see
+> `docs/DB_SCHEMA.md`'s "Immutable Versioned Indexes" addendum.
 
--- Check row/vector count
-SELECT COUNT(*) FROM autorag_{pipeline_id}_{version};
+```sql
+-- Check row/vector count for a specific pipeline + version
+SELECT COUNT(*) FROM pipeline_chunks
+WHERE pipeline_id = '<pipeline_id>' AND pipeline_version = 'v<n>';
 ```
 
 Common causes:
 
-- Table name not matching `autorag_{pipeline_id}_{version}` pattern
+- Missing/wrong `pipeline_version` filter (must match `app.core.state.format_pipeline_version()`'s exact `v{n}` format — a mismatched string silently returns zero rows, not an error)
 - Embedding dimension mismatch (768 for Gemini Embedding 2; check table vector(768) definition)
 - `ef_search` not set — defaults to pgvector default, not 128
 - Empty search results — check `score_threshold` not too high

@@ -29,7 +29,7 @@ npm install
 
 ### ✅ There's a `node_modules/` folder at the project root — is that normal?
 
-**Yes, completely normal.** When `npm install` runs at the repo root, npm creates one shared `node_modules/` folder that serves the `autorag-client/` workspace (currently the only workspace — `vscode-extension/` was removed 17-Jul-2026, see `.claude/docs/v4-product-vision.md`). This is called **workspace hoisting** — it avoids duplicating packages. It is blocked by `.gitignore` and will never be committed to Git.
+**Yes, completely normal.** When `npm install` runs at the repo root, npm creates one shared `node_modules/` folder that serves the `autorag-client/` workspace (currently the only workspace — `vscode-extension/` was removed 17-Jul-2026, see `.claude/docs/roadmap/VERSION_5_ROADMAP.md` §8). This is called **workspace hoisting** — it avoids duplicating packages. It is blocked by `.gitignore` and will never be committed to Git.
 
 ---
 

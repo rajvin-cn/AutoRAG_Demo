@@ -62,7 +62,7 @@ PROJECT-6-AutoRAG-Architect/
 ```
 
 > `vscode-extension/` (F-10, backlog) was removed 17-Jul-2026 — scaffold-only,
-> zero real functionality. Plan preserved in `docs/v4-product-vision.md`.
+> zero real functionality. Plan preserved in `docs/roadmap/VERSION_5_ROADMAP.md` §8.
 
 ---
 

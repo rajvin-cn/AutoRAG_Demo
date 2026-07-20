@@ -1,7 +1,7 @@
 # Case Study: Large Document Ingestion Failure — Investigation & Resolution
 
 **Date**: 16-Jul-2026
-**Reported by**: Project Leads (via manual testing)
+**Reported by**: Mahesh Kumar (via manual testing)
 **Severity**: P1 — blocked a core capability (ingesting real-world-sized documents)
 **Status**: 4 internal bugs fixed and verified (bug #4 found later, same day
 — see Symptom 5). Symptom 4 (Embedding API 500) is confirmed **resolved and

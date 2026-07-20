@@ -3,7 +3,7 @@ import { HelpPageClient } from "@/components/help/HelpPageClient";
 
 export default function HelpPage() {
   return (
-    <AppShell title="Help & Docs">
+    <AppShell title="Help & Docs" hideHeaderBar>
       <HelpPageClient />
     </AppShell>
   );

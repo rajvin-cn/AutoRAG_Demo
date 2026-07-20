@@ -1,10 +1,12 @@
 """Reset all runtime/demo data while preserving schema, users, and audit history.
 
-Truncates the 8 runtime tables (pipelines, pipeline_versions, documents,
+Truncates the 9 runtime tables (pipelines, pipeline_versions, documents,
 evaluation_runs, retrieval_chunks, experiment_runs, deployments,
-agent_metrics) and drops every dynamically-created pgvector table
-(autorag_{pipeline_id}_{version}) whose registry entry lives in
-pipeline_versions.vector_table_name.
+agent_metrics, pipeline_chunks) and drops any leftover legacy dynamic
+pgvector table (autorag_{pipeline_id}_{version} -- pre-Version-4.0 pipelines
+only; migration 0016 replaced this convention with the single shared
+pipeline_chunks table, truncated directly below like every other runtime
+table).
 
 Never touches: organizations, users, alembic_version, audit_log (unless
 --include-audit-log is passed and confirmed).
@@ -35,6 +37,7 @@ RUNTIME_TABLES = [
     "pipeline_versions",
     "pipelines",
     "agent_metrics",
+    "pipeline_chunks",  # Version 4.0 (migration 0016) -- shared vector-chunk table
 ]
 
 
@@ -46,27 +49,26 @@ async def _row_counts(conn, tables: list[str]) -> dict[str, int]:
     return counts
 
 
-async def _drop_vector_tables() -> list[str]:
-    """Discover and drop every dynamic pgvector table via the
-    pipeline_versions registry, plus a belt-and-suspenders sweep for any
-    orphaned autorag_* table not referenced by a surviving row."""
+async def _drop_legacy_vector_tables() -> list[str]:
+    """Drop any leftover autorag_{pipeline_id}_{version} table from before
+    Version 4.0 (migration 0016 replaced this convention with the shared
+    pipeline_chunks table, which is truncated via RUNTIME_TABLES instead).
+    pipeline_versions.vector_table_name no longer names a real physical
+    table (it's a partition label, "pipeline_chunks:{id}:v{n}") so it is
+    NOT used as a discovery source here -- information_schema is the only
+    real source of truth for tables that still physically exist."""
     dropped: list[str] = []
     async with engine.connect() as conn:
-        registry = await conn.execute(
-            text("SELECT vector_table_name FROM pipeline_versions WHERE vector_table_name IS NOT NULL")
-        )
-        registered = {row[0] for row in registry.fetchall()}
-
         orphans = await conn.execute(
             text(
                 "SELECT table_name FROM information_schema.tables "
                 "WHERE table_schema = 'public' AND table_name LIKE 'autorag\\_%' ESCAPE '\\'"
             )
         )
-        all_vector_tables = registered | {row[0] for row in orphans.fetchall()}
+        legacy_tables = {row[0] for row in orphans.fetchall()}
 
-        for table_name in sorted(all_vector_tables):
-            await conn.execute(text(f'DROP TABLE IF EXISTS "{table_name}"'))  # noqa: S608 -- table_name sourced only from our own registry/information_schema, never user input
+        for table_name in sorted(legacy_tables):
+            await conn.execute(text(f'DROP TABLE IF EXISTS "{table_name}"'))  # noqa: S608 -- table_name sourced only from information_schema, never user input
             dropped.append(table_name)
         await conn.commit()
     return dropped
@@ -80,8 +82,8 @@ async def reset_demo(include_audit_log: bool) -> None:
     for table, count in before.items():
         print(f"  {table}: {count}")
 
-    dropped_vector_tables = await _drop_vector_tables()
-    print(f"[INFO] Dropped {len(dropped_vector_tables)} dynamic pgvector table(s).")
+    dropped_vector_tables = await _drop_legacy_vector_tables()
+    print(f"[INFO] Dropped {len(dropped_vector_tables)} legacy per-version pgvector table(s).")
 
     tables_to_truncate = RUNTIME_TABLES + (["audit_log"] if include_audit_log else [])
     async with AsyncSessionLocal() as session:

@@ -97,6 +97,50 @@ class PipelineRepository:
                 f"Pipeline {pipeline_id} not found in org {organization_id} or already deleted."
             )
 
+    async def update_current_version(
+        self,
+        *,
+        pipeline_id: uuid.UUID,
+        organization_id: uuid.UUID,
+        current_version: int,
+        chunk_strategy: str | None = None,
+        embedding_model: str | None = None,
+    ) -> None:
+        """Persist a version bump on the pipeline row.
+
+        20-Jul-2026 fix: PipelineService.create_version() previously computed
+        `new_version` locally but never wrote it back to the DB (a repeat call
+        would compute the same version number again) and never synced
+        chunk_strategy/embedding_model onto the pipeline row -- both real
+        bugs, fixed by giving create_version() a real place to persist them.
+        chunk_strategy/embedding_model are optional so a version bump with no
+        config change (the original bare `POST /versions` route) doesn't
+        overwrite them with None.
+        """
+        values: dict[str, object] = {
+            "current_version": current_version,
+            "updated_at": datetime.now(UTC),
+        }
+        if chunk_strategy is not None:
+            values["chunk_strategy"] = chunk_strategy
+        if embedding_model is not None:
+            values["embedding_model"] = embedding_model
+
+        stmt = (
+            update(Pipeline)
+            .where(
+                Pipeline.id == pipeline_id,
+                Pipeline.organization_id == organization_id,
+                Pipeline.deleted_at.is_(None),
+            )
+            .values(**values)
+        )
+        result = cast("CursorResult[Any]", await self._session.execute(stmt))
+        if result.rowcount == 0:
+            raise ValueError(
+                f"Pipeline {pipeline_id} not found in org {organization_id} or already deleted."
+            )
+
     async def update_score(
         self,
         *,
@@ -131,8 +175,8 @@ class PipelineRepository:
         """Soft-delete a pipeline by setting deleted_at (never hard DELETE).
 
         The pipeline is hidden from all list/get queries after this point.
-        The vector table autorag_{pipeline_id}_{version} is NOT dropped here —
-        that requires a separate cleanup job.
+        Its rows in the shared pipeline_chunks table (Version 4.0) are NOT
+        deleted here — that requires a separate cleanup job.
         """
         stmt = (
             update(Pipeline)

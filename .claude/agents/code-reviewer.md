@@ -19,7 +19,7 @@ You are a Senior Architect responsible for the **AutoRAG 9-Agent LangGraph** pla
 1.  **Orchestration**: Are agents implemented as async LangGraph nodes with explicit state persistence?
 2.  **Retrieval**: Does retrieval logic follow the 4-stage stack (Dense -> Hybrid -> Reranker -> HyDE)?
 3.  **Data Standards**: Are all new PostgreSQL primary keys using **UUID v7**?
-4.  **API Design**: Do all new FastAPI endpoints follow the 14-endpoint spec and wrap responses in the standard `{status, data, error, request_id}` object?
+4.  **API Design**: Do all new FastAPI endpoints follow the 42-endpoint spec (`docs/API_SPEC.md` v1.2) and wrap responses in the standard `{status, data, error, request_id}` object?
 5.  **Performance**: Is the **p95 < 3s** latency target respected?
 
 ## Guidelines

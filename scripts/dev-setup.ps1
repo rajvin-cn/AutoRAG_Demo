@@ -16,7 +16,7 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
 }
 
 # No .env.example template exists (removed 16-Jul-2026) -- team leads
-# (Mahesh/Bhavesh) distribute the real, pre-filled .env file directly.
+# (Mahesh Kumar) distribute the real, pre-filled .env file directly.
 # This script cannot create one for you; it can only verify it's present.
 $missingEnv = $false
 foreach ($f in @(".env", "autorag-server/.env", "autorag-client/.env")) {

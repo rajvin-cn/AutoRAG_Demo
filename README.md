@@ -1,6 +1,6 @@
 # 🤖 AutoRAG Architect — Self-Improving AI Document Search Platform
 
-**Project Leads**: Mahesh Kumar · Bhavesh Patel
+**Project Lead**: Mahesh Kumar
 **Guide**: Sudhanshu Kumar, Euron Consulting
 **Version**: v3.1 | **Status**: SOT Aligned | **Last Updated**: 17-Jul-2026 (IST)
 > 📊 **Project status: 107/108 tasks complete (99%)** — 1 OPEN: G-7 (jailbreak/injection red-team dataset, found 17-Jul-2026) — see [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
@@ -68,7 +68,7 @@ User uploads documents
 ├──────────────┬─────────────────────┬────────────────┤
 │   < 0.70     │    0.70 – 0.84      │    ≥ 0.85      │
 │ Auto Improve │  Human Approval     │  Auto Deploy   │
-│              │  Mahesh / Bhavesh   │                │
+│              │  Mahesh Kumar       │                │
 │              │  Email + WhatsApp   │                │
 └──────┬───────┴──────────┬──────────┴───────┬────────┘
        ↓                  ↓ Approved          ↓
@@ -116,7 +116,7 @@ Full stack detail + rationale: [Architecture Decision Records](.claude/adr/). De
 
 ### One-Time Setup
 
-**Get your real `.env` file directly from your lead (Mahesh / Bhavesh)** — no `.env.example` template exists; team leads distribute the real, pre-filled file directly. Place it at the repo root as `.env`, and copy the same file into `autorag-server/` and `autorag-client/`. Never create your own from scratch. Full environment variable reference: [.claude/docs/setup.md](.claude/docs/setup.md).
+**Get your real `.env` file directly from your lead (Mahesh Kumar)** — no `.env.example` template exists; team leads distribute the real, pre-filled file directly. Place it at the repo root as `.env`, and copy the same file into `autorag-server/` and `autorag-client/`. Never create your own from scratch. Full environment variable reference: [.claude/docs/setup.md](.claude/docs/setup.md).
 
 > ⚠️ Never commit `.env` — it is already in `.gitignore`.
 
@@ -308,8 +308,7 @@ This README covers what the project is and how to run it. Everything else lives 
 
 | Contact | For What |
 |---------|---------|
-| **Mahesh Kumar** — Project Lead | Architecture decisions, deployment approvals, blocker escalation |
-| **Bhavesh Patel** — Project Lead | Task assignments, sprint planning, capacity questions |
+| **Mahesh Kumar** — Project Lead | Architecture decisions, deployment approvals, blocker escalation, task assignments, sprint planning, capacity questions |
 | **Team Slack / WhatsApp** | Day-to-day questions, quick clarifications |
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Rules, patterns, forbidden practices, definitions of done |
 | [.claude/TASK_TRACKER.md](.claude/TASK_TRACKER.md) | **CANONICAL:** current task, acceptance criteria, phase, team, status, blockers |

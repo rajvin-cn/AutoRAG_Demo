@@ -243,7 +243,7 @@ async def evaluator_node(state: GraphState) -> GraphState:
             relevant_ids = await resolve_relevant_ids(
                 vector_service=VectorService(db=gt_db),
                 pipeline_id=state.get("pipeline_id") or "",
-                pipeline_version=state.get("pipeline_version") or "v1_0",
+                pipeline_version=state.get("pipeline_version") or "v1",
                 organization_id=state.get("organization_id") or "",
                 query=state.get("raw_query") or "",
             )

@@ -8,7 +8,7 @@ import { DiagnoserWorkspace } from "@/components/diagnoser/DiagnoserWorkspace";
  */
 export default function DiagnosePage() {
   return (
-    <AppShell title="Diagnoser Workspace">
+    <AppShell title="Diagnoser Workspace" hideHeaderBar>
       <DiagnoserWorkspace />
     </AppShell>
   );

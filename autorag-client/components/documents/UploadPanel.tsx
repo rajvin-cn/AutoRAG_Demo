@@ -36,6 +36,9 @@ const ACCEPTED_TYPES = [
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 
+// Display labels, in the same order as ACCEPTED_TYPES -- keep both in sync.
+const ACCEPTED_TYPE_LABELS = ["PDF", "DOCX", "TXT", "MD", "HTML", "CSV"];
+
 export default function UploadPanel({ onUploadComplete, projectId, pipelinesLoading = false }: UploadPanelProps) {
   const [uploads, setUploads] = useState<UploadProgress[]>([]);
   const [dragActive, setDragActive] = useState(false);
@@ -193,9 +196,17 @@ export default function UploadPanel({ onUploadComplete, projectId, pipelinesLoad
         ) : (
           <p className="text-lg font-semibold mb-2">Drop files here or click to upload</p>
         )}
-        <p className="text-sm text-muted-foreground mb-1">
-          Supports PDF, DOCX, TXT, MD, HTML, CSV (max 50MB)
-        </p>
+        <div className="mb-3 flex flex-wrap items-center justify-center gap-1.5">
+          {ACCEPTED_TYPE_LABELS.map((ext) => (
+            <span
+              key={ext}
+              className="rounded-md border border-muted-foreground/20 bg-muted-foreground/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-muted-foreground"
+            >
+              {ext}
+            </span>
+          ))}
+          <span className="text-xs text-muted-foreground/70">&middot; max 50MB</span>
+        </div>
         <p className="text-xs text-muted-foreground/70 mb-4">
           Scanned or image-only PDFs are automatically processed via Gemini OCR
         </p>
@@ -218,11 +229,17 @@ export default function UploadPanel({ onUploadComplete, projectId, pipelinesLoad
         </Button>
       </div>
 
-      {/* Upload Queue */}
-      {uploads.length > 0 && (
+      {/* Upload Queue -- only in-flight/failed transfers. A "complete" entry
+          means the file has already handed off to the caller's own
+          real-status list (ingestion progress on /configurator, the
+          documents table on /documents) -- leaving it here too just showed
+          the same filename twice (20-Jul-2026, per direct product review:
+          "the same file appears twice... automatically move the file from
+          Queue to Uploaded"). */}
+      {uploads.some((u) => u.status !== "complete") && (
         <div className="mt-4 space-y-2">
           <h3 className="font-semibold">Upload Queue</h3>
-          {uploads.map((upload) => (
+          {uploads.filter((u) => u.status !== "complete").map((upload) => (
             <div
               key={upload.upload_id}
               className="flex items-center gap-3 p-3 bg-muted rounded-lg"

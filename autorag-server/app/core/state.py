@@ -291,6 +291,19 @@ class GraphState(TypedDict, total=False):
     ] | None
 
 
+def format_pipeline_version(version_number: int) -> str:
+    """Canonical string form of Pipeline.current_version for GraphState.pipeline_version.
+
+    Version 4 (20-Jul-2026): every real dispatch site (evaluate.py,
+    optimizer_service.py, retrieve.py, query.py) must use this exact format
+    so pipeline_chunks' pipeline_version filter (migration 0016) actually
+    matches the rows a given version's ingestion wrote -- an inconsistent
+    format between the writer and a reader is an exact-string-match miss,
+    not a sanitized-identical-identifier like the old per-table convention.
+    """
+    return f"v{version_number}"
+
+
 def initial_state(
     *,
     run_id: str,
@@ -300,14 +313,24 @@ def initial_state(
     user_id: str,
     session_id: str,
     raw_query: str = "",
-    pipeline_version: str = "v1.0",
+    pipeline_version: str = "v1",
     deployment_id: str | None = None,
+    variant_config: dict | None = None,
 ) -> GraphState:
     """Factory — creates a clean GraphState for a new pipeline run.
 
     All identity fields are keyword-only to prevent positional argument mistakes.
     Sets created_at and updated_at to current UTC time.
     Sets retry_count=0, max_retries=3, guardrail_blocked=False as safe defaults.
+
+    variant_config (20-Jul-2026, Apply Improvement feature): pre-seeds the
+    field ingestion_node already reads chunk_strategy from
+    (app/graph/nodes/ingestion.py) and builder_node already reads retrieval
+    params from (app/graph/nodes/builder.py) -- this lets a caller dispatch a
+    run against a specific config (e.g. an Improver-recommended variant)
+    without any GraphState schema change; `variant_config` already exists as
+    a field, this just gives callers other than improver_node a way to
+    populate it before dispatch.
     """
     now = datetime.now(UTC).isoformat().replace("+00:00", "Z")
     return GraphState(
@@ -359,7 +382,7 @@ def initial_state(
         root_cause_analysis=None,
         retry_count=0,
         max_retries=3,
-        variant_config=None,
+        variant_config=variant_config,
         variant_id=None,
         improvement_attempt=None,
         score_delta=None,

@@ -48,7 +48,7 @@ AutoRAG v3.0 is a production-ready architecture for a 9-agent autonomous RAG qua
 
 Layer 1: Next.js Dashboard (37 pages) — VS Code Extension descoped from Phase 1
   (task F-10, `BACKLOG`; scaffold removed 17-Jul-2026, zero functionality had
-  been built; plan preserved in `.claude/docs/v4-product-vision.md`)
+  been built; plan preserved in `.claude/docs/roadmap/VERSION_5_ROADMAP.md` §8)
 Layer 2: FastAPI API (38 REST endpoints, route-decorator-verified 16-Jul-2026)
 Layer 3: LangGraph + Redis (Task coordination)
 Layer 4: 9 Python Agents (Orchestrated workflow)

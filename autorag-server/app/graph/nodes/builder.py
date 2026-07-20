@@ -68,7 +68,7 @@ async def builder_node(state: GraphState) -> GraphState:
     x_trace_id: str = state.get("x_trace_id") or ""
     pipeline_id: str = state.get("pipeline_id") or ""
     organization_id: str = state.get("organization_id") or ""
-    pipeline_version: str = state.get("pipeline_version") or "v1_0"
+    pipeline_version: str = state.get("pipeline_version") or "v1"
     existing_trace: list[dict[str, Any]] = list(state.get("execution_trace") or [])
 
     variant_config: dict[str, Any] | None = state.get("variant_config")

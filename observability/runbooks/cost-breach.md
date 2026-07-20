@@ -58,7 +58,7 @@ Check MLflow experiment run for `variant_count` metric. Default is 3; > 5 is a c
 | Token explosion | Reduce `MAX_CONTEXT_TOKENS` env var; check `TokenGuardrail` in `app/services/token_guardrail.py` |
 | Provider failover | Fix root cause of primary provider failures (see high-latency.md) |
 | Excessive Improver variants | Set `MAX_VARIANTS=3` in env; check `autorag-server/config/production/slo.yaml` cost_budgets |
-| Budget env var too low for workload | Raise `MAX_EVAL_COST_USD` after Mahesh/Bhavesh approval |
+| Budget env var too low for workload | Raise `MAX_EVAL_COST_USD` after Mahesh Kumar approval |
 
 ### Emergency cost cap
 To immediately cap all LLM spending (sets `cost_limit_exceeded` state):
@@ -73,7 +73,7 @@ aws ecs update-service --cluster autorag-production --service autorag-api --forc
 ## Escalation
 
 - Daily cost > 5× baseline: Page Mahesh Kumar immediately
-- `max_monthly_cost_increase_pct` exceeded: HITL required — Mahesh + Bhavesh both approve
+- `max_monthly_cost_increase_pct` exceeded: HITL required — Mahesh Kumar both approve
 - Billing alert from AWS: Open cost incident in audit_log
 
 ---

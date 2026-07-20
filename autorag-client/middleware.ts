@@ -64,7 +64,11 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Demo team bypass — cookie set by LoginForm for demo@autorag.dev credentials.
+  // Demo team bypass — cookie set directly by app/(auth)/login/page.tsx's
+  // own demo-mode auth flow (deliberate, documented there; not the real
+  // components/auth/LoginForm.tsx, which is unused — see that page's
+  // top-of-file comment and .claude/docs/roadmap/VERSION_5_ROADMAP.md for
+  // the planned consolidation).
   const isDemoSession = request.cookies.get("autorag-demo-session")?.value === "1";
   const isAuthed = !!user || isDemoSession;
 

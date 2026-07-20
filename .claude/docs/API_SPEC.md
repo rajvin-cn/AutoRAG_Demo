@@ -1,7 +1,87 @@
-﻿# API Specification v1.1 Frozen Contract
+﻿# API Specification v1.2 Frozen Contract
 
-**Approved: 29-May-2026 (IST)** | **Updated: 11-Jul-2026 (IST) — v1.1**
+**Approved: 29-May-2026 (IST)** | **Updated: 20-Jul-2026 (IST) — v1.2**
 **Architecture: AutoRAG Architect v3.0**
+
+---
+
+## Implementation note — Version 4.0 (20-Jul-2026, no contract change)
+
+The 3 endpoints below (`apply-improvement`, `versions`, `optimize`/`rollback`)
+keep the exact same request/response shapes documented in the v1.1→v1.2
+changelog — **this is not a v1.3 bump**, no route signature changed. What
+changed is the underlying vector storage their rebuild/rollback operations
+rely on: the per-version physical pgvector table convention
+(`autorag_{pipeline_id}_{version}`) was replaced with a single shared
+`pipeline_chunks` table partitioned by a `pipeline_version` column
+(migration 0016) — see `docs/DB_SCHEMA.md`'s "Immutable Versioned Indexes"
+addendum for the full architecture and why it was needed. Practical effect
+for API consumers: `apply-improvement` now produces genuinely isolated
+per-version data (previously it silently didn't), and `rollback` is now a
+real, instant, zero-rebuild operation.
+
+## Changelog — v1.1 → v1.2 (20-Jul-2026) — Apply Improvement / Optimizer
+
+Closes the exact gap v1.1 documented below ("`GET /pipelines/{id}/versions`
+does not exist yet"). The Improver agent already generated real, structured
+recommendations, but nothing let a user (or the system) apply one, rebuild,
+and re-evaluate — the self-improvement loop opened and never closed. Three
+new endpoints, all real (no fabricated data), all following the existing
+routes → services → repositories layering (Rule 10):
+
+- **`POST /pipelines/{id}/apply-improvement`** — body `{run_id, variant_id,
+  query?}`. Applies one of a run's real Improver candidates
+  (`GET /improve/{run_id}`'s `candidates[].candidate_id` = this `variant_id`):
+  persists a new pipeline version, rebuilds (re-runs `ingestion → ... →
+  evaluator` — the graph has exactly one entry point, and `ingestion_node`
+  already re-downloads source documents from Storage on every run, so a full
+  rebuild is both the simple and the correct choice), and dispatches
+  re-evaluation in the background. Response: `{experiment_run_id, job_id,
+  new_version, old_score, config_diff, status}` — `new_score` is always null
+  on the initial response; poll `GET /jobs/{job_id}`, then
+  `GET /pipelines/{id}/versions` for the real (possibly worse, never
+  fabricated) result. Query resolution mirrors `POST /evaluate` exactly
+  (explicit query → golden-path fallback → 422).
+- **`GET /pipelines/{id}/versions`** — the gap v1.1 flagged, now closed. Real
+  version history: `{version_number, chunk_strategy, embedding_model,
+  config_snapshot, unified_score, recall, latency_p95_ms, cost_usd,
+  score_delta, vector_table_name, created_at}[]`, oldest first. Every metric
+  field is null for a version with no completed evaluation yet — never a
+  fabricated placeholder. `recall`/`latency_p95_ms`/`cost_usd` resolve via
+  the new `experiment_runs.result_evaluation_run_id` link (migration 0015,
+  see DB_SCHEMA.md addendum) to the real `evaluation_runs` row that scored
+  that version — those columns live nowhere else.
+- **`POST /pipelines/{id}/optimize`** — body `{target_score?, max_iterations?,
+  query?}`. Dispatches a bounded autonomous loop in the background:
+  evaluate → apply best real candidate → re-evaluate → repeat, until
+  `target_score` is reached, `max_iterations` is exhausted, or a real stop
+  condition fires — `blocked_faithfulness` (faithfulness < 0.5, the
+  platform's existing non-bypassable hard block), `hitl_required` (score in
+  the 0.70–0.84 human-approval band — the graph itself pauses there and
+  Optimizer does not bypass that gate), or `no_improvement` (3 consecutive
+  iterations with score delta < 0.01, mirroring the platform's existing
+  `max_retries=3` ceiling). No single `job_id` for the whole loop since it
+  spans multiple evaluation runs — poll `GET /pipelines/{id}/versions`.
+- **`POST /pipelines/{id}/rollback`** — body `{version_number}`. Points the
+  pipeline back at an earlier version's config. Never touches any vector
+  table (every version's table is isolated per the
+  `autorag_{pipeline_id}_{version}` naming rule) — a safe, real, reversible
+  manual undo for a bad optimization iteration.
+- **`POST /pipelines/{id}/versions` corrected** — previously accepted no
+  body and silently discarded any config (hardcoded `config={}` at both the
+  route and service layer); real bug, also fixed 20-Jul-2026:
+  `PipelineService.create_version()` now actually persists
+  `current_version` and `chunk_strategy`/`embedding_model` onto the
+  `pipelines` row (previously computed a version number locally and never
+  wrote it back — a second call recomputed the same number), and inserts a
+  matching `pipeline_versions` row every time, including at pipeline
+  creation (a fresh pipeline previously had `current_version=1` with zero
+  matching version-history rows).
+- Underlying dispatch logic for `POST /evaluate` was extracted from a
+  route-private function into `app/services/evaluation_dispatch.py`
+  (`run_and_persist_evaluation`) so `OptimizerService` could reuse the exact
+  same graph-dispatch-and-persist path without a service depending on a
+  route module. Behavior is unchanged — same function body, new home.
 
 ---
 
@@ -1147,8 +1227,8 @@ retrieval, Cohere rerank, LLM generation, output guardrails.
 
 ---
 
-**API Specification v1.1 Frozen Contract**
-**Approved: 29-May-2026 (IST)** | **Revised: 11-Jul-2026 (IST)**
-**Architecture: AutoRAG Architect v3.0**
+**API Specification v1.2 Frozen Contract**
+**Approved: 29-May-2026 (IST)** | **Revised: 20-Jul-2026 (IST)**
+**Architecture: AutoRAG Architect v4.0**
 **Status: LOCKED — Changes require Architecture Review**
 

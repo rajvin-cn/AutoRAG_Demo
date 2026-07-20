@@ -31,7 +31,10 @@ class IngestionInput(BaseModel):
 class IngestionOutput(BaseModel):
     pipeline_id: UUID
     organization_id: UUID
-    collection_name: str         # autorag_{pipeline_id}_{version}
+    collection_name: str         # superseded 20-Jul-2026 -- chunks now live in the
+                                  # shared pipeline_chunks table (Version 4.0,
+                                  # migration 0016), partitioned by pipeline_version,
+                                  # not a per-pipeline physical table/collection
     chunks_indexed: int
     pii_entities_masked: int
     storage_chunks_uri: str      # Supabase Storage path — chunks/{pipeline_id}/{version}/

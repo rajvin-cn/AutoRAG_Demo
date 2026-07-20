@@ -109,14 +109,10 @@ async def test_ingestion_node_persists_document_evidence(
         ]
     )
 
-    mock_vector_svc = MagicMock()
-    mock_vector_svc.create_table = AsyncMock()
-
     with (
         patch("app.graph.nodes.ingestion._get_supabase_client", return_value=mock_sb),
         patch("app.graph.nodes.ingestion._parser.parse", return_value=fake_pages),
         patch("app.graph.nodes.ingestion._build_chunker", return_value=mock_chunker),
-        patch("app.graph.nodes.ingestion.VectorService", return_value=mock_vector_svc),
         patch("app.graph.nodes.ingestion.AsyncSessionLocal", new=mock_db),
         patch("app.graph.nodes.ingestion.AuditLogRepository.insert", new_callable=AsyncMock),
         patch(
@@ -175,14 +171,10 @@ async def test_ingestion_node_document_evidence_never_persists_original_pii(
         ]
     )
 
-    mock_vector_svc = MagicMock()
-    mock_vector_svc.create_table = AsyncMock()
-
     with (
         patch("app.graph.nodes.ingestion._get_supabase_client", return_value=mock_sb),
         patch("app.graph.nodes.ingestion._parser.parse", return_value=fake_pages),
         patch("app.graph.nodes.ingestion._build_chunker", return_value=mock_chunker),
-        patch("app.graph.nodes.ingestion.VectorService", return_value=mock_vector_svc),
         patch("app.graph.nodes.ingestion.AsyncSessionLocal", new=mock_db),
         patch("app.graph.nodes.ingestion.AuditLogRepository.insert", new_callable=AsyncMock),
         patch(

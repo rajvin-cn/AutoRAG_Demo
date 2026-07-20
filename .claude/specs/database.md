@@ -98,7 +98,15 @@ CREATE TABLE audit_log (
 
 Every pipeline run requires robust vector isolation to support clean rollbacks and safe deployments.
 
-### Table Naming Convention
+> **Superseded 20-Jul-2026 (Version 4.0)**: the per-version physical table convention
+> below was replaced by a single shared `pipeline_chunks` table (migration 0016)
+> partitioned by a `pipeline_version` column — real integration testing found the
+> per-version table was never actually reachable by real version increments, so
+> rebuilds silently overwrote data instead of isolating versions. See
+> `.claude/docs/DB_SCHEMA.md`'s "Immutable Versioned Indexes" addendum for the current,
+> real architecture. Text below is preserved as historical record of the original design.
+
+### Table Naming Convention (superseded — see note above)
 
 Every pipeline version has its own dedicated pgvector table named:
 
@@ -157,7 +165,9 @@ When a pipeline version is retired:
 
 1. Set `pipelines.status = 'decommissioned'` (soft-delete — never hard-delete)
 2. Write `audit_log` entry: `action = 'pipeline_decommissioned'`
-3. Drop Supabase Vector table: `autorag_{pipeline_id}_{version}`
+3. Delete that version's rows from the shared `pipeline_chunks` table
+   (`WHERE pipeline_id = :id AND pipeline_version = :version`) — Version 4.0,
+   migration 0016; there is no longer a separate physical table to drop
 4. Delete Supabase Storage prefix: `autorag-{env}-chunks/{pipeline_id}/{version}/`
 5. Retain `pipeline_runs`, `evaluations` rows per retention schedule above
 6. Do NOT delete `audit_log` entries for the decommissioned pipeline

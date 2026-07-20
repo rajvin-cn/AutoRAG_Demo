@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.services.vector_service import VectorService, _table_name
+from app.services.vector_service import VectorService
 
 # ── Fixtures ──────────────────────────────────────────────────────────────────
 
@@ -55,82 +55,14 @@ def _sample_chunk(embedding: list[float] | None = None) -> dict:
     }
 
 
-# ── _table_name / _validate_id ────────────────────────────────────────────────
-
-
-class TestTableName:
-    def test_basic_format(self) -> None:
-        assert _table_name("pipeline123", "v1") == "autorag_pipeline123_v1"
-
-    def test_hyphens_replaced_with_underscores(self) -> None:
-        assert _table_name("pipe-line", "v1-0") == "autorag_pipe_line_v1_0"
-
-    def test_dots_in_version_replaced(self) -> None:
-        assert _table_name("abc", "v1.2.3") == "autorag_abc_v1_2_3"
-
-    def test_uppercased_normalised(self) -> None:
-        assert _table_name("PipelineABC", "V1") == "autorag_pipelineabc_v1"
-
-    def test_sql_injection_rejected(self) -> None:
-        with pytest.raises(ValueError, match="pipeline_id"):
-            _table_name("x; DROP TABLE users; --", "v1")
-
-    def test_semicolon_in_version_rejected(self) -> None:
-        with pytest.raises(ValueError, match="version"):
-            _table_name("pipeline1", "v1; DROP TABLE users")
-
-    def test_empty_pipeline_id_rejected(self) -> None:
-        with pytest.raises(ValueError):
-            _table_name("", "v1")
-
-
-# ── create_table ──────────────────────────────────────────────────────────────
-
-
-class TestCreateTable:
-    async def test_creates_vector_column_768_dim(self, mock_session: AsyncMock) -> None:
-        svc = VectorService(db=mock_session)
-        await svc.create_table("pipeline1", "v1")
-
-        sql = _all_sql(mock_session)
-        assert "vector(768)" in sql
-
-    async def test_creates_hnsw_index(self, mock_session: AsyncMock) -> None:
-        svc = VectorService(db=mock_session)
-        await svc.create_table("pipeline1", "v1")
-
-        sql = _all_sql(mock_session)
-        assert "hnsw" in sql
-        assert "ef_construction" in sql
-
-    async def test_table_name_in_sql(self, mock_session: AsyncMock) -> None:
-        svc = VectorService(db=mock_session)
-        await svc.create_table("my-pipeline", "v2")
-
-        sql = _all_sql(mock_session)
-        assert "autorag_my_pipeline_v2" in sql
-
-    async def test_creates_org_id_index(self, mock_session: AsyncMock) -> None:
-        svc = VectorService(db=mock_session)
-        await svc.create_table("pipeline1", "v1")
-
-        sql = _all_sql(mock_session)
-        assert "organization_id" in sql
-
-    async def test_idempotent_uses_if_not_exists(self, mock_session: AsyncMock) -> None:
-        svc = VectorService(db=mock_session)
-        await svc.create_table("pipeline1", "v1")
-
-        sql = _all_sql(mock_session)
-        assert "IF NOT EXISTS" in sql
-
-    async def test_commits_after_creation(self, mock_session: AsyncMock) -> None:
-        svc = VectorService(db=mock_session)
-        await svc.create_table("pipeline1", "v1")
-        mock_session.commit.assert_called_once()
-
-
 # ── upsert_chunks ─────────────────────────────────────────────────────────────
+# Version 4 (20-Jul-2026): create_table()/_table_name() removed along with
+# the per-version dynamic table convention -- migration 0016 replaced it
+# with a single Alembic-managed pipeline_chunks table, so there is no more
+# per-run table-creation step or table-name-construction logic to unit test
+# here (see tests/integration/test_vector_service_integration.py's
+# test_search_scoped_to_pipeline_version / ..._does_not_collide for the new
+# isolation guarantees, and migrations/versions/0016_*.py for the schema).
 
 
 class TestUpsertChunks:

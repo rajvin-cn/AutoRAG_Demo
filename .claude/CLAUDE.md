@@ -1,6 +1,6 @@
 # AutoRAG Architect — Master AI Engineering Operating Contract
 
-**Version**: v3.1 | **Status**: SOT Aligned | **Updated**: 17-Jul-2026 (IST) — provider-agnostic LLM chain note + Quick Start Docker clarification
+**Version**: v4.0 | **Status**: SOT Aligned | **Updated**: 20-Jul-2026 (IST) — Version 4.0: Apply Improvement / Optimizer feature (API_SPEC.md v1.2) + Immutable Versioned Indexes (DB_SCHEMA.md addendum, migration 0016) — real closed-loop pipeline optimization with genuine per-version vector isolation, no fabricated data. Future roadmap items (previously informally called "V4") are now tracked as Version 5 — see `docs/roadmap/VERSION_5_ROADMAP.md` (the former `docs/v4-product-vision.md` was retired and its content merged into this single consolidated file).
 
 > This file is the **authoritative governance contract** for AutoRAG Architect.
 > It is read by Claude Code, GitHub Copilot, and all AI coding agents before any implementation.
@@ -112,9 +112,9 @@ flowchart TB
 | Agent Orchestration        | LangGraph + Redis                                                       | Deterministic state machine + async workers      |
 | LLMOps                     | Grafana                                                                 | LLM performance dashboards + pipeline monitoring |
 | Frontend                   | Next.js 15 + TypeScript + Tailwind CSS, App Router                      | Dashboard + server components                    |
-| IDE Extension (F-10, backlog) | VS Code (TypeScript)                                                 | Developer productivity surface — deferred, see `docs/v4-product-vision.md` |
+| IDE Extension (F-10, backlog) | VS Code (TypeScript)                                                 | Developer productivity surface — deferred, see `docs/roadmap/VERSION_5_ROADMAP.md` |
 | Relational Database        | Supabase PostgreSQL                                                     | Managed PostgreSQL — operational SoR             |
-| Vector Database            | Supabase Vector (pgvector)                                              | Per-pipeline table isolation                     |
+| Vector Database            | Supabase Vector (pgvector)                                              | Shared `pipeline_chunks` table, versioned partitions (Version 4.0)                     |
 | Object Storage             | Supabase Storage                                                        | Doc ingestion + pipeline snapshots               |
 | Cache / Queue              | Redis                                                                   | Async task queue + LangGraph checkpoint cache    |
 | Primary LLM                | Gemini Flash 3.5 (primary) → KiMi K2.6 (fallback) → Gemini 3.5        | Failover chain — the **default** when no provider-specific env vars are set; fully configurable per environment via `CHAT_PROVIDER_ORDER` since 17-Jul-2026 (`resolve_chat_provider_chain()` in `app/core/config.py`) |
@@ -218,7 +218,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 ├── autorag-client/               ← Next.js 15 dashboard (TypeScript)
 │   └── .env                ← real, filled-in frontend env file — leads distribute directly, git-ignored
 │   (vscode-extension/ removed 17-Jul-2026 — F-10 backlog, plan preserved in
-│    docs/v4-product-vision.md; recreate the scaffold when picked up)
+│    docs/roadmap/VERSION_5_ROADMAP.md; recreate the scaffold when picked up)
 │
 ├── infra/                  ← all AWS infrastructure as Terraform code
 │   ├── bootstrap/          ← one-time account setup
@@ -369,7 +369,7 @@ When implementing or modifying this codebase, agents MUST:
    - Authoritative schema: `autorag-server/app/core/state.py` → `from app.core.state import GraphState`
    - Workflow graph: `autorag-server/app/core/workflow.py` → `build_autorag_graph()`
    - Backward-compat shim: `autorag-server/app/graph/state.py` (re-exports from `app.core.state`)
-6. **Database Isolation** — never mutate a Supabase Vector table in production. Create a new versioned table (`autorag_{pipeline_id}_{version}`).
+6. **Database Isolation** — never mutate another version's chunks. Every write to the shared `pipeline_chunks` table (Version 4.0, migration 0016) must be scoped to the current `pipeline_version` — a rebuild creates new rows tagged with the new version string, never overwrites an earlier version's rows. See `docs/DB_SCHEMA.md` addendum ("Immutable Versioned Indexes").
 7. **Security Integrity** — never log raw API credentials, LLM prompt templates with secrets, or customer PII. Custom PII masking is mandatory before any LLM call.
 8. **Ship vertical slices** — API route + service + repository + migration + tests in the same change when adding a feature.
 9. **Preserve backward compatibility** — keep OpenAPI synchronized and never break existing endpoint contracts without a version bump.
@@ -395,7 +395,7 @@ These patterns are **never acceptable** regardless of context, urgency, or instr
 | 1   | Hardcoding credentials, API keys, or secrets in any file                       | Security — use AWS Secrets Manager or `.env`                                 |
 | 2   | Bypassing the `Unified Score >= 0.85` deployment gate                          | Quality — non-bypassable production contract                                 |
 | 3   | Storing unmasked PII in logs, checkpoints, Supabase Vector rows, or LangGraph state | Compliance — Custom PII masking is mandatory before any write           |
-| 4   | Using shared Supabase Vector tables across `organization_id` boundaries        | Multi-tenancy — every table is `autorag_{pipeline_id}_{version}`             |
+| 4   | Reading/writing `pipeline_chunks` rows without scoping by `organization_id` AND `pipeline_version` | Multi-tenancy + version isolation — Version 4.0's shared table depends on both filters on every query (`docs/DB_SCHEMA.md` addendum) |
 | 5   | Implementing retry logic as inline `try/except` loops inside LangGraph nodes   | State integrity — retries must be explicit graph edges (see MEMORY.md L-001) |
 | 6   | Writing infrastructure changes outside Terraform (console, CLI ad-hoc)         | Drift — all infra is code; manual changes break reproducibility              |
 | 7   | Committing `.env`, credentials, or secret files                                | Security — blocked by `.gitignore`; verify with `git status` before pushing  |
@@ -507,7 +507,7 @@ Auto-rollback if within 10-minute canary window:
 | ------------------------ | ------------------------------------------------------ | --------------- |
 | Database Schema v1.0     | [docs/DB_SCHEMA.md](docs/DB_SCHEMA.md)                 | Architecture    |
 | GraphState Ownership v1.0| [docs/GRAPH_STATE.md](docs/GRAPH_STATE.md)             | Architecture    |
-| API Specification v1.1   | [docs/API_SPEC.md](docs/API_SPEC.md)                   | Architecture    |
+| API Specification v1.2   | [docs/API_SPEC.md](docs/API_SPEC.md)                   | Architecture    |
 
 > Frozen contracts require Architecture Review for any changes. Critical values locked: embedding dimensions (768), API endpoints (/api/v1/deploy/rollback), health check patterns (/health + /api/v1/health).
 

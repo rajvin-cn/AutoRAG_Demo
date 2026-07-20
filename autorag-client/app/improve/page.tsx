@@ -11,7 +11,7 @@ import { ImproverWorkspace } from "@/components/improver/ImproverWorkspace";
  */
 export default function ImprovePage() {
   return (
-    <AppShell title="Improver Workspace">
+    <AppShell title="Improver Workspace" hideHeaderBar>
       <Suspense
         fallback={<div className="h-40 animate-pulse rounded-xl border border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.06)]" />}
       >

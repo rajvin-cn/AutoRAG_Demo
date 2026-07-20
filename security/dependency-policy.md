@@ -25,7 +25,7 @@ npm audit --workspace=autorag-client
 | Severity | Action |
 |----------|--------|
 | CRITICAL | ❌ Do not add. Find alternative. |
-| HIGH | ❌ Do not add without lead approval (Mahesh / Bhavesh). |
+| HIGH | ❌ Do not add without lead approval (Mahesh Kumar). |
 | MEDIUM | ⚠️ Document the risk. Get peer review. |
 | LOW | ✅ Acceptable. Log in PR description. |
 

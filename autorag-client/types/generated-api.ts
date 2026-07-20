@@ -77,7 +77,13 @@ export interface paths {
         delete: operations["delete_pipeline_api_v1_pipelines__pipeline_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Finalize Pipeline
+         * @description Transition a pipeline out of 'draft' -- fired by the Configurator
+         *     wizard's step 6 ("Launch Pipeline"). body.status is schema-restricted
+         *     to the single literal 'pending'; no other transition is exposed here.
+         */
+        patch: operations["finalize_pipeline_api_v1_pipelines__pipeline_id__patch"];
         trace?: never;
     };
     "/api/v1/pipelines/{pipeline_id}/versions": {
@@ -87,13 +93,93 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List Pipeline Versions
+         * @description Real version history for a pipeline -- config + unified_score per
+         *     version, oldest first. Closes the gap API_SPEC.md v1.1 already documented
+         *     as missing. Feeds the Pipeline Evolution / optimization timeline UI.
+         */
+        get: operations["list_pipeline_versions_api_v1_pipelines__pipeline_id__versions_get"];
         put?: never;
         /**
          * Create Pipeline Version
          * @description Increment pipeline version; returns vector_table_name for the new version.
          */
         post: operations["create_pipeline_version_api_v1_pipelines__pipeline_id__versions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipelines/{pipeline_id}/apply-improvement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply Improvement
+         * @description Apply one of an evaluation run's real Improver-generated variant
+         *     configs: persists a new pipeline version, rebuilds (re-runs the full
+         *     ingestion->evaluator chain -- the graph has one entry point, and
+         *     ingestion already re-downloads source documents on every run so this is
+         *     both simple and correct), and re-evaluates automatically in the
+         *     background. Poll GET /api/v1/jobs/{job_id} for completion, then
+         *     GET /api/v1/pipelines/{id}/versions for the persisted, real (possibly
+         *     worse) result -- never fabricated.
+         */
+        post: operations["apply_improvement_api_v1_pipelines__pipeline_id__apply_improvement_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipelines/{pipeline_id}/optimize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Optimize Pipeline
+         * @description Dispatch a bounded autonomous optimization loop in the background:
+         *     evaluate -> apply best real candidate -> re-evaluate -> repeat, until
+         *     target_score, max_iterations, or a real stop condition fires (never an
+         *     unbounded loop -- see OptimizerService.run_optimization_loop). Poll
+         *     GET /pipelines/{id}/versions to watch real progress; there is no single
+         *     job_id for the whole loop since it spans multiple evaluation runs.
+         */
+        post: operations["optimize_pipeline_api_v1_pipelines__pipeline_id__optimize_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipelines/{pipeline_id}/rollback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rollback Pipeline
+         * @description Point the pipeline back at an earlier version's config -- a manual
+         *     undo for a bad autonomous optimization iteration. Never touches vector
+         *     tables (every version's table is isolated per CLAUDE.md's naming rule).
+         */
+        post: operations["rollback_pipeline_api_v1_pipelines__pipeline_id__rollback_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -142,6 +228,14 @@ export interface paths {
          * @description Dispatches a full 3-layer evaluation run (Unified Score + RAGAS + Adversarial).
          *     Creates an evaluation_run DB row, dispatches LangGraph as a background task.
          *     Returns job_id for polling via GET /api/v1/jobs/{job_id}.
+         *
+         *     query resolution (P0.5-1, 12-Jul-2026): `body.query` is used verbatim if
+         *     provided. Otherwise, this pipeline's ingested chunks are checked against
+         *     the golden-path demo document fixture (`ground_truth_service.py`) — if it
+         *     matches, a real curated question is used (dataset-driven mode). If
+         *     neither applies, the request is rejected with 422 rather than silently
+         *     dispatching an empty query that would hard-block Evaluator on
+         *     faithfulness=0.0 without ever reaching Observer/Diagnoser/Improver.
          */
         post: operations["start_evaluation_api_v1_evaluate_post"];
         delete?: never;
@@ -192,7 +286,7 @@ export interface paths {
          *     Returns:
          *         Standard wrapper:
          *         {
-         *           "status": "success",
+         *           "status": "ok",
          *           "data": {
          *             "experiments": [...],
          *             "total": <int>,
@@ -357,6 +451,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/documents/{document_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Document
+         * @description Redirect to a short-lived signed Supabase Storage URL for this document.
+         *
+         *     Used by PreviewPanel.tsx (react-pdf fetches the file directly from the
+         *     redirect target). Was previously missing entirely -- Preview crashed on
+         *     every real document (testing/results/session_completion_report_12jul2026.md).
+         */
+        get: operations["download_document_api_v1_documents__document_id__download_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/documents/{document_id}/status": {
         parameters: {
             query?: never;
@@ -464,6 +582,29 @@ export interface paths {
         get: operations["query_pipeline_api_v1_query_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/retrieve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retrieve
+         * @description Run real retrieval (rewrite -> hybrid search -> rerank) and return
+         *     inspectable chunk-level evidence, including Recall@5 when curated ground
+         *     truth exists for this pipeline's document (golden-path only, P0.6-1) --
+         *     NOT_COLLECTED, never a fabricated placeholder, otherwise.
+         */
+        post: operations["retrieve_api_v1_retrieve_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -608,7 +749,7 @@ export interface paths {
          * Get Job Status
          * @description Poll the status of a long-running LangGraph job (evaluation, ingestion, deployment).
          *     job_id corresponds to the run_id returned by /ingest or /evaluate.
-         *     Status values: 'pending' | 'running' | 'completed' | 'failed' | 'blocked'
+         *     Status values: 'pending' | 'running' | 'completed' | 'failed' | 'blocked' | 'pending_approval'
          */
         get: operations["get_job_status_api_v1_jobs__job_id__get"];
         put?: never;
@@ -700,6 +841,52 @@ export interface paths {
          *     If improvement has not yet run, variant_config will be null.
          */
         get: operations["get_improvement_api_v1_improve__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/observe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Observer View
+         * @description Real Observer signals for a pipeline: latest run's computed signals
+         *     plus real score history (up to the last 7 completed runs -- fewer if
+         *     fewer exist; never a fabricated 7-run trend).
+         */
+        get: operations["get_observer_view_api_v1_observe_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Run Metrics
+         * @description Real per-agent LLM call metrics for one evaluation run.
+         *
+         *     Returns an empty list (not an error) when no agent in this run made an
+         *     LLM call yet, or the run doesn't exist — callers should treat an empty
+         *     list as "no data available", matching the "Unavailable", not "0" UI rule.
+         */
+        get: operations["get_run_metrics_api_v1_runs__run_id__metrics_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -803,6 +990,24 @@ export interface components {
             session_id?: string | null;
             /** User Id */
             user_id?: string | null;
+        };
+        /**
+         * ApplyImprovementRequest
+         * @description POST /api/v1/pipelines/{id}/apply-improvement — body.
+         *
+         *     run_id: the evaluation run whose Improver candidates we're choosing from
+         *         (GET /api/v1/improve/{run_id} already exposes these).
+         *     variant_id: which of that run's improver_candidates to apply -- matches
+         *         each candidate's real `variant_id` field, never an index (candidates
+         *         can be reordered/filtered client-side).
+         */
+        ApplyImprovementRequest: {
+            /** Run Id */
+            run_id: string;
+            /** Variant Id */
+            variant_id: string;
+            /** Query */
+            query?: string | null;
         };
         /**
          * ApprovalRequest
@@ -999,6 +1204,16 @@ export interface components {
          *     organization_id comes from the X-Organization-ID header, not the body
          *     (matches every other route). dataset_version defaults to "latest" since
          *     the frontend doesn't surface dataset selection yet. See API_SPEC.md v1.1.
+         *
+         *     query (P0.5-1, 12-Jul-2026): optional real question to evaluate. Before
+         *     this field existed, `start_evaluation` always dispatched with
+         *     `raw_query=""`, which hard-blocked every run at Evaluator on
+         *     faithfulness=0.0 (an empty query can't be answered from context) and
+         *     meant Observer/Diagnoser/Improver were never reached by a live run. When
+         *     omitted, `start_evaluation` falls back to a dataset-driven question only
+         *     if the pipeline's ingested document matches the golden-path demo fixture
+         *     (`ground_truth_service.py`) — otherwise the request is rejected with a
+         *     clear validation error rather than silently evaluating an empty query.
          */
         EvaluationRequest: {
             /** Pipeline Id */
@@ -1008,11 +1223,37 @@ export interface components {
              * @default latest
              */
             dataset_version: string;
+            /** Query */
+            query?: string | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * OptimizeRequest
+         * @description POST /api/v1/pipelines/{id}/optimize — body.
+         *
+         *     Bounded autonomous loop: evaluate -> apply best real candidate ->
+         *     re-evaluate -> repeat, until target_score, max_iterations, or a real
+         *     stop condition (faithfulness hard block, HITL band, no improvement)
+         *     fires. See OptimizerService.run_optimization_loop's docstring for the
+         *     exact stop semantics.
+         */
+        OptimizeRequest: {
+            /**
+             * Target Score
+             * @default 0.85
+             */
+            target_score: number;
+            /**
+             * Max Iterations
+             * @default 5
+             */
+            max_iterations: number;
+            /** Query */
+            query?: string | null;
         };
         /**
          * PipelineCreateRequest
@@ -1029,6 +1270,24 @@ export interface components {
             config_yaml?: string | null;
             /** Chunk Strategy */
             chunk_strategy?: string | null;
+            /** Status */
+            status?: "draft" | null;
+        };
+        /**
+         * PipelineFinalizeRequest
+         * @description PATCH /api/v1/pipelines/{id} — body.
+         *
+         *     Only one transition is exposed: draft -> pending, fired when the
+         *     Configurator wizard's step 6 ("Launch Pipeline") completes. All other
+         *     status transitions (running/ready/failed/decommissioned) are driven
+         *     internally by the 9-agent loop, never via this client-facing route.
+         */
+        PipelineFinalizeRequest: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "pending";
         };
         /**
          * PromoteRequest
@@ -1046,18 +1305,17 @@ export interface components {
             /** Document Id */
             document_id: string;
         };
-        /**
-         * RollbackRequest
-         * @description POST /api/v1/deploy/rollback -- request body.
-         */
-        RollbackRequest: {
+        /** RetrieveRequest */
+        RetrieveRequest: {
             /** Pipeline Id */
             pipeline_id: string;
+            /** Query */
+            query: string;
             /**
-             * Rollback Reason
-             * @default Manual emergency rollback
+             * Top K
+             * @default 5
              */
-            rollback_reason: string;
+            top_k: number;
         };
         /** ValidationError */
         ValidationError: {
@@ -1071,6 +1329,24 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * RollbackRequest
+         * @description POST /api/v1/deploy/rollback -- request body.
+         */
+        app__routes__deploy__RollbackRequest: {
+            /** Pipeline Id */
+            pipeline_id: string;
+            /**
+             * Rollback Reason
+             * @default Manual emergency rollback
+             */
+            rollback_reason: string;
+        };
+        /** RollbackRequest */
+        app__schemas__optimize__RollbackRequest: {
+            /** Version Number */
+            version_number: number;
         };
     };
     responses: never;
@@ -1264,6 +1540,84 @@ export interface operations {
             };
         };
     };
+    finalize_pipeline_api_v1_pipelines__pipeline_id__patch: {
+        parameters: {
+            query?: never;
+            header: {
+                authorization?: string | null;
+                "x-organization-id": string;
+                "x-trace-id"?: string;
+            };
+            path: {
+                pipeline_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PipelineFinalizeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_pipeline_versions_api_v1_pipelines__pipeline_id__versions_get: {
+        parameters: {
+            query?: never;
+            header: {
+                authorization?: string | null;
+                "x-organization-id": string;
+                "x-trace-id"?: string;
+            };
+            path: {
+                pipeline_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_pipeline_version_api_v1_pipelines__pipeline_id__versions_post: {
         parameters: {
             query?: never;
@@ -1278,6 +1632,129 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_improvement_api_v1_pipelines__pipeline_id__apply_improvement_post: {
+        parameters: {
+            query?: never;
+            header: {
+                authorization?: string | null;
+                "x-organization-id": string;
+                "x-trace-id"?: string;
+            };
+            path: {
+                pipeline_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplyImprovementRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    optimize_pipeline_api_v1_pipelines__pipeline_id__optimize_post: {
+        parameters: {
+            query?: never;
+            header: {
+                authorization?: string | null;
+                "x-organization-id": string;
+                "x-trace-id"?: string;
+            };
+            path: {
+                pipeline_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptimizeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rollback_pipeline_api_v1_pipelines__pipeline_id__rollback_post: {
+        parameters: {
+            query?: never;
+            header: {
+                authorization?: string | null;
+                "x-organization-id": string;
+                "x-trace-id"?: string;
+            };
+            path: {
+                pipeline_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__schemas__optimize__RollbackRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -1774,6 +2251,41 @@ export interface operations {
             };
         };
     };
+    download_document_api_v1_documents__document_id__download_get: {
+        parameters: {
+            query?: never;
+            header: {
+                authorization?: string | null;
+                "x-organization-id": string;
+                "x-trace-id"?: string;
+            };
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_document_status_api_v1_documents__document_id__status_get: {
         parameters: {
             query?: never;
@@ -2005,6 +2517,45 @@ export interface operations {
             };
         };
     };
+    retrieve_api_v1_retrieve_post: {
+        parameters: {
+            query?: never;
+            header: {
+                authorization?: string | null;
+                "x-organization-id": string;
+                "x-trace-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetrieveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     rollback_deployment_api_v1_deploy_rollback_post: {
         parameters: {
             query?: never;
@@ -2017,7 +2568,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RollbackRequest"];
+                "application/json": components["schemas"]["app__routes__deploy__RollbackRequest"];
             };
         };
         responses: {
@@ -2336,6 +2887,81 @@ export interface operations {
         };
     };
     get_improvement_api_v1_improve__run_id__get: {
+        parameters: {
+            query?: never;
+            header: {
+                authorization?: string | null;
+                "x-organization-id": string;
+                "x-trace-id"?: string;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_observer_view_api_v1_observe_get: {
+        parameters: {
+            query: {
+                /** @description Pipeline UUID */
+                pipeline_id: string;
+            };
+            header: {
+                authorization?: string | null;
+                "x-organization-id": string;
+                "x-trace-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_run_metrics_api_v1_runs__run_id__metrics_get: {
         parameters: {
             query?: never;
             header: {

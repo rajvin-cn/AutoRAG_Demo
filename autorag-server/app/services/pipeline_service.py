@@ -17,7 +17,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.exceptions import PipelineNotFoundError
 from app.models.pipeline import Pipeline
 from app.repositories.audit_log_repository import AuditLogRepository
+from app.repositories.evaluation_repository import EvaluationRepository
+from app.repositories.experiment_run_repository import ExperimentRunRepository
 from app.repositories.pipeline_repository import PipelineRepository
+from app.repositories.pipeline_version_repository import PipelineVersionRepository
 from app.services.base import BaseService
 
 logger = structlog.get_logger(__name__)
@@ -29,6 +32,9 @@ class PipelineService(BaseService):
     def __init__(self, db: AsyncSession) -> None:
         super().__init__(db)
         self._repo = PipelineRepository(db)
+        self._version_repo = PipelineVersionRepository(db)
+        self._experiment_repo = ExperimentRunRepository(db)
+        self._eval_repo = EvaluationRepository(db)
         self._audit = AuditLogRepository(db)
 
     async def create(
@@ -72,6 +78,40 @@ class PipelineService(BaseService):
             chunk_strategy=chunk_strategy,
             embedding_model=embedding_model,
             **extra_kwargs,
+        )
+
+        # 20-Jul-2026 fix: no pipeline_versions row was ever inserted at
+        # creation time, so a freshly created pipeline had current_version=1
+        # (the column's server_default) but zero matching version history --
+        # a real gap for version listing / active-config resolution. Every
+        # pipeline now has a real v1 row from the start, config_snapshot
+        # reflecting exactly what was passed at creation (no fabricated
+        # retrieval params -- those simply aren't set until an apply-
+        # improvement flow supplies them).
+        #
+        # Version 4 (20-Jul-2026): vector_table_name previously encoded a
+        # per-version physical table name that migration 0016 proved was
+        # never actually reachable (every real dispatch used the same
+        # hardcoded "v1.0" regardless of this value). All chunks now live in
+        # the single shared pipeline_chunks table, partitioned by the
+        # pipeline_version column -- this column now records that real
+        # partition label instead of a fictitious table name. Must include
+        # pipeline.id: the column's UNIQUE constraint is global (not scoped
+        # per pipeline), and "pipeline_chunks:v1" alone would collide across
+        # every pipeline's first version (live-confirmed via a real
+        # integration test failure, UniqueViolationError on
+        # uq_pipeline_versions_vector_table).
+        vector_table_name = f"pipeline_chunks:{pipeline.id}:v1"
+        await self._version_repo.create(
+            pipeline_id=pipeline.id,
+            organization_id=org_uuid,
+            version_number=1,
+            vector_table_name=vector_table_name,
+            chunk_strategy=chunk_strategy or "semantic",
+            embedding_model=embedding_model,
+            config_snapshot={"chunk_strategy": chunk_strategy, "embedding_model": embedding_model}
+            if chunk_strategy
+            else None,
         )
 
         await self._audit.insert(
@@ -239,12 +279,46 @@ class PipelineService(BaseService):
             )
 
         new_version = pipeline.current_version + 1
-        vector_table_name = f"autorag_{pipeline_id.replace('-', '')}_{new_version}"
+        # Version 4 (20-Jul-2026): see create()'s vector_table_name comment
+        # above -- real partition label in the shared pipeline_chunks table,
+        # not a fictitious per-version physical table name. Includes
+        # pipeline_id since the column's UNIQUE constraint is global.
+        vector_table_name = f"pipeline_chunks:{pipeline_id}:v{new_version}"
 
+        # 20-Jul-2026 fix: this method previously computed new_version
+        # locally but never persisted it -- a repeat call recomputed the
+        # SAME version number, and neither `config` nor chunk_strategy/
+        # embedding_model were ever written onto the pipeline row (only into
+        # the audit log payload, which nothing reads back at runtime). Both
+        # real bugs fixed together since Apply Improvement depends on
+        # repeated, trustworthy version creation.
+        new_chunk_strategy = config.get("chunk_strategy") if config else None
+        new_embedding_model = config.get("embedding_model") if config else None
+
+        await self._repo.update_current_version(
+            pipeline_id=pip_uuid,
+            organization_id=org_uuid,
+            current_version=new_version,
+            chunk_strategy=new_chunk_strategy,
+            embedding_model=new_embedding_model,
+        )
         await self._repo.update_status(
             pipeline_id=pip_uuid,
             organization_id=org_uuid,
             status="running",
+        )
+
+        new_version_row = await self._version_repo.create(
+            pipeline_id=pip_uuid,
+            organization_id=org_uuid,
+            version_number=new_version,
+            vector_table_name=vector_table_name,
+            chunk_strategy=new_chunk_strategy or pipeline.chunk_strategy or "semantic",
+            embedding_model=new_embedding_model or pipeline.embedding_model,
+            chunk_size=config.get("chunk_size") if config else None,
+            chunk_overlap=config.get("overlap") if config else None,
+            retrieval_k=config.get("k_value") or config.get("top_k") if config else None,
+            config_snapshot=config or None,
         )
 
         await self._audit.insert(
@@ -272,7 +346,162 @@ class PipelineService(BaseService):
             "pipeline_id": pipeline_id,
             "version_number": new_version,
             "vector_table_name": vector_table_name,
+            "pipeline_version_id": str(new_version_row.id),
         }
+
+    async def get_active_config(
+        self,
+        *,
+        pipeline_id: str,
+        organization_id: str,
+    ) -> dict | None:
+        """Resolve the pipeline's current config_snapshot -- the config of the
+        pipeline_versions row matching pipelines.current_version. Used to
+        seed GraphState.variant_config before a graph dispatch so Builder/
+        Ingestion pick up whatever the pipeline's active version was created
+        with (e.g. an applied Improver recommendation). Returns None (never
+        a fabricated default) if the pipeline has no version row yet or the
+        row has no config_snapshot -- callers fall back to graph node
+        defaults in that case, same as before this method existed.
+        """
+        org_uuid = uuid.UUID(organization_id)
+        pip_uuid = uuid.UUID(pipeline_id)
+
+        pipeline = await self._repo.get_by_id(pipeline_id=pip_uuid, organization_id=org_uuid)
+        if pipeline is None:
+            raise PipelineNotFoundError(
+                f"Pipeline {pipeline_id} not found in org {organization_id}."
+            )
+
+        version = await self._version_repo.get_by_pipeline_and_version(
+            pipeline_id=pip_uuid,
+            organization_id=org_uuid,
+            version_number=pipeline.current_version,
+        )
+        return version.config_snapshot if version else None
+
+    async def rollback_to_version(
+        self,
+        *,
+        pipeline_id: str,
+        organization_id: str,
+        version_number: int,
+    ) -> dict:
+        """Point the pipeline back at an earlier version's config -- does NOT
+        touch pipeline_chunks (Version 4, migration 0016): every version's
+        chunks are real, isolated rows in the shared table, untouched by
+        later versions' rebuilds, so this is a trivial config-pointer flip,
+        not a rebuild or delete. The next evaluation/query dispatch will
+        both read this version's config_snapshot (get_active_config()) AND
+        retrieve against this version's own chunks (pipeline_version filter
+        derived from the now-current_version), so rollback is fully real.
+
+        Raises:
+            PipelineNotFoundError: If pipeline_id has no such version.
+        """
+        org_uuid = uuid.UUID(organization_id)
+        pip_uuid = uuid.UUID(pipeline_id)
+
+        version = await self._version_repo.get_by_pipeline_and_version(
+            pipeline_id=pip_uuid, organization_id=org_uuid, version_number=version_number
+        )
+        if version is None:
+            raise PipelineNotFoundError(
+                f"Pipeline {pipeline_id} has no version {version_number} to roll back to."
+            )
+
+        await self._repo.update_current_version(
+            pipeline_id=pip_uuid,
+            organization_id=org_uuid,
+            current_version=version_number,
+            chunk_strategy=version.chunk_strategy,
+            embedding_model=version.embedding_model,
+        )
+        await self.db.commit()
+
+        return {"pipeline_id": pipeline_id, "current_version": version_number}
+
+    async def list_versions_with_scores(
+        self,
+        *,
+        pipeline_id: str,
+        organization_id: str,
+    ) -> list[dict]:
+        """Real version history for the Pipeline Evolution / optimization
+        timeline UI. unified_score/latency_p95_ms/cost_usd/recall per version
+        resolve from the evaluation_runs row linked via the experiment_runs
+        row whose result_pipeline_version_id matches this version (both set
+        once an apply-improvement re-evaluation completes -- see
+        OptimizerService, migration 0015). Every field falls back to None
+        (never fabricated) for a version with no completed evaluation yet.
+        """
+        org_uuid = uuid.UUID(organization_id)
+        pip_uuid = uuid.UUID(pipeline_id)
+
+        pipeline = await self._repo.get_by_id(pipeline_id=pip_uuid, organization_id=org_uuid)
+        if pipeline is None:
+            raise PipelineNotFoundError(
+                f"Pipeline {pipeline_id} not found in org {organization_id}."
+            )
+
+        versions = await self._version_repo.list_by_pipeline(
+            pipeline_id=pip_uuid, organization_id=org_uuid
+        )
+        experiments = await self._experiment_repo.list_by_pipeline(
+            pipeline_id=pip_uuid, organization_id=org_uuid
+        )
+        experiment_by_version_id = {
+            exp.result_pipeline_version_id: exp
+            for exp in experiments
+            if exp.result_pipeline_version_id is not None
+        }
+
+        # Fan out to the (small, per-pipeline-version) set of real
+        # evaluation_runs rows linked from each applied experiment -- gives
+        # latency/cost/recall, which live only on evaluation_runs.
+        eval_run_ids = {
+            exp.result_evaluation_run_id
+            for exp in experiment_by_version_id.values()
+            if exp.result_evaluation_run_id is not None
+        }
+        eval_run_by_id = {}
+        for eval_run_id in eval_run_ids:
+            run = await self._eval_repo.get_by_id(
+                evaluation_run_id=eval_run_id, organization_id=org_uuid
+            )
+            if run is not None:
+                eval_run_by_id[eval_run_id] = run
+
+        result = []
+        for v in versions:
+            exp = experiment_by_version_id.get(v.id)
+            eval_run = (
+                eval_run_by_id.get(exp.result_evaluation_run_id)
+                if exp and exp.result_evaluation_run_id is not None
+                else None
+            )
+            is_current = v.version_number == pipeline.current_version
+
+            unified_score = (
+                float(pipeline.unified_score)
+                if is_current and pipeline.unified_score is not None
+                else (float(exp.unified_score) if exp and exp.unified_score is not None else None)
+            )
+
+            result.append({
+                "version_number": v.version_number,
+                "chunk_strategy": v.chunk_strategy,
+                "embedding_model": v.embedding_model,
+                "config_snapshot": v.config_snapshot,
+                "unified_score": unified_score,
+                "recall": float(eval_run.recall) if eval_run and eval_run.recall is not None else None,
+                "latency_p95_ms": eval_run.latency_p95_ms if eval_run else None,
+                "cost_usd": float(eval_run.cost_usd) if eval_run and eval_run.cost_usd is not None else None,
+                "score_delta": float(exp.score_delta) if exp and exp.score_delta is not None else None,
+                "vector_table_name": v.vector_table_name,
+                "created_at": v.created_at.isoformat() if v.created_at else None,
+            })
+        return result
 
 
 def _pipeline_to_dict(pipeline: Pipeline) -> dict:

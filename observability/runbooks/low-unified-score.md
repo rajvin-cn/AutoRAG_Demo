@@ -67,7 +67,7 @@ grep "embedding_model" autorag-server/.env.dev
 
 | Score | Action |
 |-------|--------|
-| 0.70–0.84 | HITL required. Notify Mahesh / Bhavesh via SendGrid + Twilio for manual approval |
+| 0.70–0.84 | HITL required. Notify Mahesh Kumar via SendGrid + Twilio for manual approval |
 | < 0.70 | Hard block. Trigger Improver Agent to generate variant_config |
 | Faithfulness < 0.50 | Hard block regardless of score. Do not override. |
 

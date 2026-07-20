@@ -82,7 +82,7 @@ class CanaryMetrics(BaseModel):
 | ECS task definition registration failure | Transient      | Retry once; if fails, halt and alert                            |
 | ALB target group registration failure    | Transient      | Retry once; rollback to Blue                                    |
 | Canary threshold breach                  | Expected       | Automatic rollback — not a failure, expected path               |
-| Rollback failure                         | Critical       | Emit `agent.health_degraded`; page Mahesh / Bhavesh immediately |
+| Rollback failure                         | Critical       | Emit `agent.health_degraded`; page Mahesh Kumar immediately |
 | Missing `ecr_image_uri` SHA tag          | Validation     | Hard block — never deploy without immutable tag                 |
 
 ---
@@ -105,5 +105,5 @@ class CanaryMetrics(BaseModel):
 - AWS ALB API (target group weight shift)
 - AWS ECR (image tag validation — rejects `latest`)
 - Observer agent (canary metrics during window)
-- SendGrid + Twilio (rollback alert notification to Mahesh / Bhavesh)
+- SendGrid + Twilio (rollback alert notification to Mahesh Kumar)
 - PostgreSQL `deployments` table + `audit_log` table

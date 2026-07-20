@@ -1,8 +1,11 @@
 /**
  * Hook — poll the backend /health endpoint for the Header connectivity dot.
- * /health is NON-enveloped ({ status: "ok", service }), so it goes through the
- * dedicated apiClient.checkHealth raw request. Polls every 30s; fails closed
- * (healthy=false) on any network/parse error.
+ * Uses apiClient.getSystemHealth() (the enveloped GET /health -- same route
+ * use-system-health.ts hits for the System Health Dashboard) so the header
+ * also gets the real `environment`/`version` fields, not just an ok/fail
+ * boolean. Polls every 30s; fails closed (healthy=false) on any network/parse
+ * error. `lastCheckedAt` is set on every attempt (success or failure), real
+ * client-clock time of the most recent probe -- not a fabricated value.
  */
 
 "use client";
@@ -16,11 +19,17 @@ const HEALTH_POLL_MS = 30_000;
 interface UseHealthResult {
   healthy: boolean;
   service: string | null;
+  environment: string | null;
+  version: string | null;
+  lastCheckedAt: number | null;
 }
 
 export function useHealth(): UseHealthResult {
   const [healthy, setHealthy] = useState(false);
   const [service, setService] = useState<string | null>(null);
+  const [environment, setEnvironment] = useState<string | null>(null);
+  const [version, setVersion] = useState<string | null>(null);
+  const [lastCheckedAt, setLastCheckedAt] = useState<number | null>(null);
   const mountedRef = useRef(true);
 
   useEffect(() => {
@@ -28,13 +37,17 @@ export function useHealth(): UseHealthResult {
 
     const check = async () => {
       try {
-        const res = await apiClient.checkHealth();
+        const res = await apiClient.getSystemHealth();
         if (!mountedRef.current) return;
-        setHealthy(res.status === "ok");
+        setHealthy(res.status === "healthy");
         setService(res.service ?? null);
+        setEnvironment(res.environment ?? null);
+        setVersion(res.version ?? null);
+        setLastCheckedAt(Date.now());
       } catch {
         if (!mountedRef.current) return;
         setHealthy(false);
+        setLastCheckedAt(Date.now());
       }
     };
 
@@ -46,5 +59,5 @@ export function useHealth(): UseHealthResult {
     };
   }, []);
 
-  return { healthy, service };
+  return { healthy, service, environment, version, lastCheckedAt };
 }

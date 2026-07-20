@@ -19,6 +19,133 @@ This is the definitive database schema for AutoRAG v3.0. All future schema chang
 
 ---
 
+## Addendum — 20-Jul-2026 (Apply Improvement / Optimizer)
+
+This feature mostly reuses two tables that already existed in the schema
+(migration 0002) but were incompletely wired; one small real migration
+(0015) was needed to close a genuine missing link between them:
+
+- **`experiment_runs`** (`app/models/experiment_run.py`) — existed since
+  migration 0002 with exactly the shape this feature needed
+  (`parent_evaluation_run_id`, `result_pipeline_version_id`,
+  `variant_config` JSONB, `unified_score`, `score_delta`, `status`), but had
+  no repository, service, or route built on it — a real, unused table until
+  now. `GET /api/v1/experiments` (a differently-named, already-shipped
+  feature) is built on `evaluation_runs`, not this table — confirmed no
+  conflict before reusing it. Now the real bookkeeping store for every
+  applied Improver variant (`app/repositories/experiment_run_repository.py`,
+  `app/services/optimizer_service.py`).
+- **`pipeline_versions`** — real rows are now actually inserted (previously,
+  neither `PipelineService.create()` nor `create_version()` ever wrote to
+  this table — a fresh pipeline had `current_version=1` with zero matching
+  version-history rows, and version bumps left the same gap). Fixed as a
+  real bug, not a schema change: `config_snapshot`, `chunk_strategy`,
+  `chunk_size`, `retrieval_k` columns already existed and are now populated.
+- **`pipelines.current_version`** — was computed locally in
+  `create_version()` but never persisted back to the row (a repeat call
+  recomputed the same number). Now actually written via
+  `PipelineRepository.update_current_version()`.
+- **`experiment_runs.result_evaluation_run_id`** (new, migration 0015) —
+  nullable UUID FK to `evaluation_runs.id`, `ON DELETE SET NULL`. Real gap:
+  `result_pipeline_version_id` said *which version* an applied variant
+  produced, but nothing linked to *which evaluation run* scored it --
+  `latency_p95_ms`/`cost_usd`/`recall` live only on `evaluation_runs`, so the
+  Pipeline Evolution UI had no real source for them without this column.
+  Set once `OptimizerService`'s background re-evaluation completes.
+
+---
+
+## Addendum — 20-Jul-2026 (Version 4.0: Immutable Versioned Indexes)
+
+**Supersedes the `autorag_{pipeline_id}_{version}` per-version physical
+table convention referenced throughout this document (§ pgvector storage,
+Frozen Contract row below, CLAUDE.md § Forbidden Patterns #4, § AI Agent
+Operational Instructions #6).**
+
+Real integration testing during the Apply Improvement addendum above
+surfaced a serious architectural gap: `GraphState.pipeline_version` (the
+string that drove the old per-version table name) was **never actually
+derived from `pipelines.current_version`** anywhere in the codebase — every
+real dispatch used the hardcoded default "v1.0" regardless of how many
+versions a pipeline had. Combined with `upsert_chunks`'s
+`ON CONFLICT (chunk_id) DO UPDATE`, every Apply Improvement rebuild silently
+overwrote the SAME physical table instead of creating an isolated one, and
+"rollback" only flipped a config pointer without touching any real vector
+data — a real regression the old convention was supposed to prevent but
+never actually did in practice.
+
+**Replacement (migration 0016, `autorag-server/migrations/versions/
+0016_pipeline_chunks_shared_table.py`)**: a single Alembic-managed table,
+`pipeline_chunks`, shared across every pipeline and version, logically
+partitioned by a `pipeline_version` column instead of physically by table
+name:
+
+```sql
+CREATE TABLE pipeline_chunks (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+    pipeline_id     UUID NOT NULL REFERENCES pipelines(id) ON DELETE CASCADE,
+    pipeline_version TEXT NOT NULL,       -- canonical format "v{n}", app.core.state.format_pipeline_version()
+    chunk_id        TEXT NOT NULL,        -- deterministic, app/rag/chunking/base.py
+    chunk_text      TEXT NOT NULL,
+    chunk_strategy  TEXT NOT NULL,
+    page_number     INTEGER NOT NULL,
+    source_uri      TEXT NOT NULL,
+    parent_chunk_id TEXT,
+    token_count     INTEGER NOT NULL DEFAULT 0,
+    chunk_index     INTEGER NOT NULL DEFAULT 0,
+    embedding       vector(768) NOT NULL,  -- 768-dim frozen contract unchanged
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT uq_pipeline_chunks_pipeline_version_chunk
+        UNIQUE (pipeline_id, pipeline_version, chunk_id)
+);
+-- + HNSW index on embedding, btree (pipeline_id, pipeline_version), btree (organization_id)
+```
+
+Every query (`app/services/vector_service.py`, `app/services/
+search_service.py`) filters by `(organization_id, pipeline_id,
+pipeline_version)` — the same real-time-scoped-row pattern every other
+multi-tenant table in this schema already uses (`pipelines`,
+`evaluation_runs`, etc. are shared tables scoped by `organization_id`, not
+per-org physical tables); the per-pipeline-per-version *physical table*
+convention was the actual outlier, not the norm, in this schema.
+
+**Why this is a real fix, not a relabeling**: a rebuild now writes NEW rows
+tagged with the NEW version string (`app/services/optimizer_service.py`
+`prepare_apply_improvement`) — the OLD version's rows are untouched, real
+row-level isolation, verified via a live integration check inserting the
+same deterministic `chunk_id` under two different `pipeline_version` values
+and confirming both rows exist independently. Rollback
+(`PipelineService.rollback_to_version`) is now a true zero-cost operation —
+a single `UPDATE pipelines SET current_version = X`, no rebuild, no copy, no
+delete, since the target version's chunks were never touched.
+
+**Data migration**: every pre-existing pipeline's chunks (ingested under the
+old hardcoded "v1.0" string, table suffix `_v1_0`) were copied into
+`pipeline_chunks` tagged `pipeline_version='v1'` — best-effort, additive
+only. The old per-version tables (`autorag_{pipeline_id}_v1_0`, etc.) are
+**left in place, untouched** — not dropped by the migration — as a manual
+cleanup item, not something to automate this close to a demo.
+
+**`pipeline_versions.vector_table_name`**: no longer names a real physical
+table (kept for the pre-existing UNIQUE constraint's sake). Now stores
+`"pipeline_chunks:{pipeline_id}:v{version_number}"` — a real, truthful
+partition label, not a fabricated table name.
+
+**Known pre-existing staleness, not addressed by this addendum**: the
+`pipelines` table description immediately below (§1) still shows the
+pre-v1.1 shape (`project_id`, `version` TEXT, `scoring_weights`,
+`approval_mode`, `retrieval_config`) — API_SPEC.md's own v1.0→v1.1 changelog
+(11-Jul-2026) already documents that this shape was replaced (no separate
+`projects` table in V3; real columns are `organization_id`, `chunk_strategy`,
+`embedding_model`, `unified_score`, `current_version` as an int). This doc
+was never updated to match at the time. Flagging honestly rather than
+silently leaving it for the next reader to trip over — a full reconciliation
+of this file's table descriptions against the real ORM models is a separate,
+larger audit task.
+
+---
+
 # Database Schema — AutoRAG v3.0
 
 ## Supabase PostgreSQL (managed)

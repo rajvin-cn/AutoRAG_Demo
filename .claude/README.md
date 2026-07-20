@@ -57,7 +57,8 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 │   ├── 005-supabase.md      # Why Supabase replaces RDS + Qdrant + S3
 │   ├── 006-agent-metrics-table.md # agent_metrics table for per-node cost tracking
 │   ├── 007-observability-stack.md # Prometheus+Grafana retained; OTel/Tempo deferred to Phase 2
-│   └── 008-light-first-theme.md   # Frontend flipped light-first (was dark-first)
+│   ├── 008-light-first-theme.md   # Frontend flipped light-first (was dark-first)
+│   └── 009-dark-first-theme-reversal.md # /login kept dark/animated as a documented exception
 │
 ├── rules/                   # 18 CODING STANDARDS (REQUIRED)
 │   ├── 00-global-architect.md        # Rule 0: Clean architecture
@@ -72,7 +73,7 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 ├── specs/                   # TECHNICAL SPECIFICATIONS (Source of Truth)
 │   ├── stack.md             # Technology choices
 │   ├── database.md          # Supabase PostgreSQL + pgvector
-│   ├── api-design.md        # 38 REST endpoints (5 core flows detailed)
+│   ├── api-design.md        # 42 REST endpoints (5 core flows detailed; Version 4.0 added 4 optimization endpoints)
 │   ├── agents/              # 9-agent interface contracts
 │   │   ├── 01-ingestion.md
 │   │   ├── 05-evaluator.md

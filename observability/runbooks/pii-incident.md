@@ -94,7 +94,7 @@ from app.guardrails.input.pii_detector import mask_pii
 
 ## Escalation
 
-- Any PII breach: Notify Mahesh Kumar + Bhavesh Patel immediately
+- Any PII breach: Notify Mahesh Kumar immediately
 - If customer PII: Notify legal/compliance team within 1 hour
 - If credentials leaked: Rotate all API keys immediately (AWS Secrets Manager)
 

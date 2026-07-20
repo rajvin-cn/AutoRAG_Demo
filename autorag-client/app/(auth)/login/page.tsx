@@ -26,7 +26,27 @@ import {
   GitBranch,
 } from "lucide-react";
 
-/* ─── Demo credentials ───────────────────────────────────────────── */
+/* ─── Demo-mode authentication (deliberate, documented — 20-Jul-2026) ───
+ * This page intentionally does NOT call Supabase auth. It's a fixed-string
+ * comparison against DEMO_EMAIL/DEMO_PASS below, setting a plain
+ * `autorag-demo-session` cookie on match, which `middleware.ts` explicitly
+ * honors as a demo-team bypass. Typing a real, Supabase-registered
+ * email/password here will NOT authenticate — only these two exact values
+ * work.
+ *
+ * A fully real, tested `LoginForm.tsx` component exists
+ * (`components/auth/LoginForm.tsx`, calls `supabase.auth.signInWithPassword`)
+ * and is NOT used here — Signup and Forgot Password both wire to real
+ * Supabase (`SignupForm`, `ForgotPasswordForm`), making this page the one
+ * intentional exception. Found via a full frontend-pages fabrication audit
+ * (20-Jul-2026); kept as-is for demo reliability rather than risking a
+ * behavior change this close to a live demo.
+ *
+ * Version 5 (see `.claude/docs/roadmap/VERSION_5_ROADMAP.md`): consolidate
+ * into one implementation gated by an explicit DEMO_MODE flag
+ * (`if (DEMO_MODE) render demo login else render real LoginForm`), not two
+ * parallel, undocumented auth paths.
+ */
 const DEMO_EMAIL = "demo@autorag.dev";
 const DEMO_PASS = "AutoRAG@2026";
 

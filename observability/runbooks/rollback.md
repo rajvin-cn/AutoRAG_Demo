@@ -2,7 +2,7 @@
 
 **Alert**: Any critical SLO breach during 10-minute canary window
 **Severity**: Critical
-**Trigger**: Auto-rollback fires OR manual decision by Mahesh/Bhavesh
+**Trigger**: Auto-rollback fires OR manual decision by Mahesh Kumar
 **Owner**: Team 1 (DevOps) + Team 10 (Platform)
 
 ---

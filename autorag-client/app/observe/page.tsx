@@ -8,7 +8,7 @@ import { ObserverDashboardClient } from "@/components/observer/ObserverDashboard
  */
 export default function ObservePage() {
   return (
-    <AppShell title="Observer Dashboard">
+    <AppShell title="Observer Dashboard" hideHeaderBar>
       <ObserverDashboardClient />
     </AppShell>
   );

@@ -14,7 +14,7 @@ interface Props {
 export default async function PipelineHistoryPage({ params }: Props) {
   const { id } = await params;
   return (
-    <AppShell title="Pipeline History">
+    <AppShell title="Pipeline History" hideHeaderBar>
       <BackButton href="/pipelines" label="Back to Pipelines" className="mb-1" />
       <PipelineHistoryPageClient pipelineId={id} />
     </AppShell>

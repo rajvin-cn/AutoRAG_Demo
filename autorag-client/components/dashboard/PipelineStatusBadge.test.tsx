@@ -8,15 +8,16 @@ describe("PipelineStatusBadge", () => {
     render(<PipelineStatusBadge status="ready" />);
     const badge = screen.getByText("Ready");
     expect(badge).toHaveAttribute("data-status", "ready");
-    // 13-Jul-2026 contrast correction: these were dark-theme classes
-    // (text-green-400 on bg-green-900/30) that read as washed-out/disabled
-    // on the light Mission Control shell -- now real light-theme badge tokens.
-    expect(badge.className).toContain("#027A48");
+    // ADR-009 (18-Jul-2026 dark-first reversal): translucent-tinted pills on
+    // the dark workspace, not the light-theme hex tokens this test asserted
+    // pre-reversal.
+    expect(badge.className).toContain("text-emerald-400");
+    expect(badge.className).toContain("bg-emerald-500/10");
   });
 
   it("renders failed with warning styling", () => {
     render(<PipelineStatusBadge status="failed" />);
-    expect(screen.getByText("Failed").className).toContain("#B42318");
+    expect(screen.getByText("Failed").className).toContain("text-rose-400");
   });
 
   it("renders decommissioned with muted styling", () => {

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import get_current_user
@@ -13,7 +13,18 @@ from app.core.database import get_db
 from app.core.dependencies import get_organization_id, get_trace_id
 from app.core.exceptions import PipelineNotFoundError
 from app.repositories.evaluation_repository import EvaluationRepository
+from app.schemas.optimize import (
+    ApplyImprovementRequest,
+    OptimizeRequest,
+    RollbackRequest,
+)
 from app.schemas.pipeline import PipelineCreateRequest, PipelineFinalizeRequest
+from app.services.optimizer_service import (
+    MissingQueryError,
+    OptimizerService,
+    VariantNotFoundError,
+    run_apply_improvement_background,
+)
 from app.services.pipeline_service import PipelineService
 
 router = APIRouter()
@@ -186,6 +197,184 @@ async def create_pipeline_version(
             "request_id": trace_id,
         }
     return {"status": "ok", "data": version_meta, "error": None, "request_id": trace_id}
+
+
+@router.get("/{pipeline_id}/versions")
+async def list_pipeline_versions(
+    pipeline_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    organization_id: str = Depends(get_organization_id),
+    trace_id: str = Depends(get_trace_id),
+) -> dict:
+    """Real version history for a pipeline -- config + unified_score per
+    version, oldest first. Closes the gap API_SPEC.md v1.1 already documented
+    as missing. Feeds the Pipeline Evolution / optimization timeline UI.
+    """
+    svc = PipelineService(db)
+    try:
+        versions = await svc.list_versions_with_scores(
+            pipeline_id=pipeline_id,
+            organization_id=organization_id,
+        )
+    except PipelineNotFoundError as exc:
+        return {
+            "status": "error",
+            "data": None,
+            "error": {"code": "PIPELINE_NOT_FOUND", "message": str(exc)},
+            "request_id": trace_id,
+        }
+    return {
+        "status": "ok",
+        "data": {"pipeline_id": pipeline_id, "versions": versions},
+        "error": None,
+        "request_id": trace_id,
+    }
+
+
+@router.post("/{pipeline_id}/apply-improvement")
+async def apply_improvement(
+    pipeline_id: str,
+    body: ApplyImprovementRequest,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    organization_id: str = Depends(get_organization_id),
+    trace_id: str = Depends(get_trace_id),
+) -> dict:
+    """Apply one of an evaluation run's real Improver-generated variant
+    configs: persists a new pipeline version, rebuilds (re-runs the full
+    ingestion->evaluator chain -- the graph has one entry point, and
+    ingestion already re-downloads source documents on every run so this is
+    both simple and correct), and re-evaluates automatically in the
+    background. Poll GET /api/v1/jobs/{job_id} for completion, then
+    GET /api/v1/pipelines/{id}/versions for the persisted, real (possibly
+    worse) result -- never fabricated.
+    """
+    from app.main import app  # avoid circular import at module load
+
+    svc = OptimizerService(db)
+    try:
+        graph_state, experiment_run_id, response = await svc.prepare_apply_improvement(
+            pipeline_id=pipeline_id,
+            organization_id=organization_id,
+            source_run_id=body.run_id,
+            variant_id=body.variant_id,
+            user_id=current_user.user_id,
+            x_trace_id=trace_id,
+            query=body.query,
+        )
+    except PipelineNotFoundError as exc:
+        return {
+            "status": "error",
+            "data": None,
+            "error": {"code": "PIPELINE_NOT_FOUND", "message": str(exc)},
+            "request_id": trace_id,
+        }
+    except VariantNotFoundError as exc:
+        return {
+            "status": "error",
+            "data": None,
+            "error": {"code": "VARIANT_NOT_FOUND", "message": str(exc)},
+            "request_id": trace_id,
+        }
+    except MissingQueryError as exc:
+        return {
+            "status": "error",
+            "data": None,
+            "error": {"code": "MISSING_QUERY", "message": str(exc)},
+            "request_id": trace_id,
+        }
+
+    background_tasks.add_task(
+        run_apply_improvement_background,
+        graph_state,
+        app.state,
+        experiment_run_id=experiment_run_id,
+        organization_id=organization_id,
+        old_score=response.old_score,
+    )
+
+    return {"status": "ok", "data": response.model_dump(), "error": None, "request_id": trace_id}
+
+
+@router.post("/{pipeline_id}/optimize")
+async def optimize_pipeline(
+    pipeline_id: str,
+    body: OptimizeRequest,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    organization_id: str = Depends(get_organization_id),
+    trace_id: str = Depends(get_trace_id),
+) -> dict:
+    """Dispatch a bounded autonomous optimization loop in the background:
+    evaluate -> apply best real candidate -> re-evaluate -> repeat, until
+    target_score, max_iterations, or a real stop condition fires (never an
+    unbounded loop -- see OptimizerService.run_optimization_loop). Poll
+    GET /pipelines/{id}/versions to watch real progress; there is no single
+    job_id for the whole loop since it spans multiple evaluation runs.
+    """
+    from app.main import app  # avoid circular import at module load
+
+    svc = OptimizerService(db)
+    background_tasks.add_task(
+        svc.run_optimization_loop,
+        pipeline_id=pipeline_id,
+        organization_id=organization_id,
+        user_id=current_user.user_id,
+        x_trace_id=trace_id,
+        app_state=app.state,
+        target_score=body.target_score,
+        max_iterations=body.max_iterations,
+        query=body.query,
+    )
+
+    return {
+        "status": "ok",
+        "data": {
+            "pipeline_id": pipeline_id,
+            "target_score": body.target_score,
+            "max_iterations": body.max_iterations,
+            "message": (
+                "Optimization loop dispatched. Poll GET /pipelines/{id}/versions "
+                "to watch real progress -- there is no single job_id for the "
+                "whole loop since it spans multiple evaluation runs."
+            ),
+        },
+        "error": None,
+        "request_id": trace_id,
+    }
+
+
+@router.post("/{pipeline_id}/rollback")
+async def rollback_pipeline(
+    pipeline_id: str,
+    body: RollbackRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    organization_id: str = Depends(get_organization_id),
+    trace_id: str = Depends(get_trace_id),
+) -> dict:
+    """Point the pipeline back at an earlier version's config -- a manual
+    undo for a bad autonomous optimization iteration. Never touches vector
+    tables (every version's table is isolated per CLAUDE.md's naming rule)."""
+    svc = OptimizerService(db)
+    try:
+        result = await svc.rollback_to_version(
+            pipeline_id=pipeline_id,
+            organization_id=organization_id,
+            version_number=body.version_number,
+            x_trace_id=trace_id,
+        )
+    except PipelineNotFoundError as exc:
+        return {
+            "status": "error",
+            "data": None,
+            "error": {"code": "VERSION_NOT_FOUND", "message": str(exc)},
+            "request_id": trace_id,
+        }
+    return {"status": "ok", "data": result, "error": None, "request_id": trace_id}
 
 
 @router.delete("/{pipeline_id}", status_code=200)

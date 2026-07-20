@@ -37,7 +37,7 @@ Each layer is independent; changes in one layer don't require changes in others.
 │  │  (VS Code Extension descoped from Phase 1 — task F-10, │         │
 │  │   BACKLOG; scaffold removed 17-Jul-2026, zero          │         │
 │  │   functionality had been built; see                    │         │
-│  │   .claude/docs/v4-product-vision.md)                   │         │
+│  │   .claude/docs/roadmap/VERSION_5_ROADMAP.md §8)         │         │
 │  └────────────────────────┬───────────────────────────────┘         │
 └───────────────────────────┼───────────────────────────────────────┘
                             │ HTTPS + JSON

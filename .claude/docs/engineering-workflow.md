@@ -26,7 +26,7 @@ feature/team-N-description   ← your working branch (always branch from develop
 1. Never push directly to `development`, `staging`, or `main`
 2. Always branch from `development` — never from `main` or `staging`
 3. Every PR must target `development` as the base branch
-4. Only the Project Leads merge `staging` → `main`
+4. Only Mahesh Kumar (Project Lead) merges `staging` → `main`
 
 ### Branch Naming Convention
 

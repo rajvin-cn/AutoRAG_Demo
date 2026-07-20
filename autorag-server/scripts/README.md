@@ -18,13 +18,13 @@ uv run python scripts/seed_demo.py
 ```
 
 **What `reset_demo.py` does:**
-- Truncates the 8 runtime tables: `pipelines`, `pipeline_versions`,
+- Truncates the 9 runtime tables: `pipelines`, `pipeline_versions`,
   `documents`, `evaluation_runs`, `retrieval_chunks`, `experiment_runs`,
-  `deployments`, `agent_metrics`.
-- Drops every dynamically-created pgvector table
-  (`autorag_{pipeline_id}_{version}`), discovered via
-  `pipeline_versions.vector_table_name` plus an `information_schema` sweep
-  for orphans.
+  `deployments`, `agent_metrics`, `pipeline_chunks` (Version 4.0's shared
+  vector-chunk table, migration 0016).
+- Drops any leftover legacy pgvector table from before Version 4.0
+  (`autorag_{pipeline_id}_{version}`), discovered via an
+  `information_schema` sweep.
 - **Never touches**: `organizations`, `users`, `alembic_version`,
   `audit_log` (audit_log is INSERT-only compliance history — pass
   `--include-audit-log` with a typed `yes` confirmation to also clear it).

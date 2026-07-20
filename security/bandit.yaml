@@ -66,7 +66,7 @@ skips:
 # Note: B105 (hardcoded_password_string) and B106 (hardcoded_password_funcarg) were
 # the rules that originally caught the D-20 audit finding (jwt_secret_key defaulted
 # to the literal "CHANGE_ME" in config.py). D-20 is DONE (Team 10, Mahesh Kumar +
-# Bhavesh Patel) — jwt_secret_key now defaults to a real 32+ char local-dev value,
+# Mahesh Kumar) — jwt_secret_key now defaults to a real 32+ char local-dev value,
 # never the "CHANGE_ME" placeholder. grafana_password="admin" and
 # postgres_password="postgres" remain as intentional, comment-documented
 # local-Docker-only defaults (overridden via env in staging/prod) — not pending

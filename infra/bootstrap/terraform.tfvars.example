@@ -13,6 +13,6 @@ supabase_db_url = "postgresql://postgres:password@db.your-project-id.supabase.co
 
 # AI Providers — all LLM calls route through EURI (OpenAI-compatible gateway)
 # EURI provides unified access to: Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 failover chain
-# Get from project lead (Mahesh / Bhavesh)
+# Get from project lead (Mahesh Kumar)
 euri_api_key   = "your-euri-api-key"
 cohere_api_key = "your-cohere-api-key"

@@ -42,10 +42,12 @@ interface Chip {
 }
 
 /**
- * Compact command header (19-Jul-2026 rebuild #3) — capped to ~68% width so
- * it doesn't stretch across unused space; status row uses small monochrome
- * icons + vertical dividers so each item reads as its own status, not one
- * run-on sentence. Every value is still real backend data — no fabrication.
+ * Compact command header (20-Jul-2026 rebuild #4, per direct product
+ * review) — the card was "trying to do two jobs" (hero banner + platform
+ * summary) at full hero height, leaving 30-40% dead space. Trimmed padding
+ * ~25%, dropped the divider (chips now self-separate as pills), and status
+ * chips became real pill badges instead of a plain-text run-on row. Every
+ * value is still real backend data — no fabrication.
  */
 export function WelcomeHero({ progress, lastEvalAt, pipelineCount, documentCount }: WelcomeHeroProps) {
   const cta = nextStep(progress);
@@ -61,52 +63,48 @@ export function WelcomeHero({ progress, lastEvalAt, pipelineCount, documentCount
   ];
 
   return (
-    <section className="d2-hero relative flex w-full flex-col gap-4 overflow-hidden px-6 py-5 lg:w-[68%]">
+    <section className="d2-hero relative flex w-full flex-col gap-2.5 overflow-hidden px-6 py-3.5 lg:w-[72%]">
       <div>
         <div className="d2-eyebrow mb-1 text-[9px] opacity-70">Self-Improving RAG Systems</div>
-        <h1 className="font-head text-xl font-extrabold leading-tight text-white">RAG Command Center</h1>
+        <h1 className="font-head text-xl font-extrabold leading-tight text-white">AI Operations Center</h1>
         <p className="mt-1 text-xs font-medium text-slate-300">
-          Monitor autonomous RAG pipelines from a unified control plane.
+          Monitor autonomous RAG pipelines from a unified AI control plane.
         </p>
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5">
         <Link
           href={cta.href}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-3 text-sm font-semibold text-white shadow-[0_1px_3px_rgba(15,23,42,0.15)] transition-colors motion-safe:duration-150 hover:bg-[#1D4ED8]"
+          className="inline-flex h-[42px] items-center gap-2 rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-white shadow-[0_1px_3px_rgba(15,23,42,0.15)] transition-colors motion-safe:duration-150 hover:bg-[#1D4ED8]"
         >
           <Play className="h-4 w-4" aria-hidden="true" />
           {cta.label}
         </Link>
         <Link
           href="/help"
-          className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3.5 py-2 text-sm font-semibold text-slate-300 transition-colors motion-safe:duration-150 hover:bg-white/10"
+          className="inline-flex h-[42px] items-center gap-2 rounded-lg border border-white/[0.14] bg-white/[0.08] px-3.5 text-sm font-semibold text-slate-200 transition-colors motion-safe:duration-150 hover:bg-white/[0.14]"
         >
           <BookOpen className="h-4 w-4" aria-hidden="true" />
           How it works
         </Link>
       </div>
 
-      {/* Thin divider + one row of status chips, each with its own small icon
-          and a vertical separator so they read as distinct statuses, not a
-          run-on sentence (19-Jul-2026 polish pass). The section itself is
-          now w-[68%] -- the hero no longer pretends to fill the full grid
-          width, so nothing further needs to be capped in here. */}
-      <div className="border-t border-white/[0.12] pt-3">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-semibold text-slate-300">
-          {chips.map((c, i) => {
-            const Icon = c.icon;
-            return (
-              <span key={c.label} className="flex items-center gap-3">
-                {i > 0 && <span className="h-3 w-px bg-white/10" aria-hidden="true" />}
-                <span className="flex items-center gap-1.5">
-                  <Icon className={`h-3 w-3 shrink-0 ${c.iconClass}`} aria-hidden="true" />
-                  {c.label}
-                </span>
-              </span>
-            );
-          })}
-        </div>
+      {/* Pills, not a divided run-on row -- each chip is self-contained so no
+          separator line is needed above or between them. Lightened per
+          review ("too heavy... filled backgrounds") -- no fill, border only. */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {chips.map((c) => {
+          const Icon = c.icon;
+          return (
+            <span
+              key={c.label}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.10] px-2.5 py-1 text-[11px] font-semibold text-slate-300"
+            >
+              <Icon className={`h-3 w-3 shrink-0 ${c.iconClass}`} aria-hidden="true" />
+              {c.label}
+            </span>
+          );
+        })}
       </div>
     </section>
   );

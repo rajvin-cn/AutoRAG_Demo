@@ -13,7 +13,7 @@ import { PageHeader } from "@/components/ui/page-header";
 
 export default function DocumentsPage() {
   return (
-    <AppShell title="Documents" mode="builder">
+    <AppShell title="Documents" mode="builder" hideHeaderBar>
       <div className="flex flex-col gap-6">
         <PageHeader
           eyebrow="Build"

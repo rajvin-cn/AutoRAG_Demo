@@ -129,7 +129,7 @@ export function ImproverWorkspace() {
 
           {improvement && (
             <Section id="improve-agent-output" title="Improver Agent Output (real, backend-scored)">
-              <ImproverAgentOutput improvement={improvement} />
+              <ImproverAgentOutput improvement={improvement} pipelineId={pipeline.id} onApplied={refetch} />
             </Section>
           )}
 

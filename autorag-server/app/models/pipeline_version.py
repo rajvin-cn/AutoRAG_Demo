@@ -1,7 +1,13 @@
 """ORM model — pipeline_versions table.
 
 Immutable after creation — one row per pipeline version.
-Links to the Supabase Vector table: autorag_{pipeline_id}_{version_number}
+
+Version 4 (20-Jul-2026, migration 0016): vector_table_name no longer names a
+real per-version physical table -- every version's chunks live in the single
+shared pipeline_chunks table, partitioned by a pipeline_version column. This
+column now stores that partition label ("pipeline_chunks:v{n}") so the
+pre-existing UNIQUE constraint stays satisfiable; see
+app/services/vector_service.py and app/services/pipeline_service.py.
 
 Mirrors migrations 0002 (table + uq_pipeline_versions_pipeline_version +
 uq_pipeline_versions_vector_table) and 0003 (indexes).
@@ -52,7 +58,7 @@ class PipelineVersion(Base):
     )
 
     version_number: Mapped[int] = mapped_column(Integer, nullable=False)
-    # Frozen vector table name — autorag_{pipeline_id}_{version_number}
+    # Shared-table partition label — "pipeline_chunks:v{version_number}" (Version 4)
     vector_table_name: Mapped[str] = mapped_column(String(255), nullable=False)
     chunk_strategy: Mapped[str] = mapped_column(
         String(100), nullable=False, server_default="semantic"

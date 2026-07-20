@@ -37,13 +37,31 @@ async def db_session() -> AsyncSession:  # type: ignore[misc]
 
 
 @pytest_asyncio.fixture
-async def pipeline_id() -> str:
-    return f"hybrid-{uuid.uuid4().hex[:8]}"
+async def org_id(db_session: AsyncSession) -> str:  # type: ignore[misc]
+    """Real organizations row -- pipeline_chunks.pipeline_id/organization_id
+    are real FKs (migration 0016), so seeded rows must satisfy them."""
+    new_org_id = uuid.uuid4()
+    await db_session.execute(
+        text("INSERT INTO organizations (id, name, slug) VALUES (:id, :name, :slug)"),
+        {"id": str(new_org_id), "name": f"Test Org {new_org_id}", "slug": f"test-org-{new_org_id}"},
+    )
+    await db_session.commit()
+    yield str(new_org_id)
+    await db_session.execute(text("DELETE FROM organizations WHERE id = :id"), {"id": str(new_org_id)})
+    await db_session.commit()
 
 
 @pytest_asyncio.fixture
-async def org_id() -> str:
-    return str(uuid.uuid4())
+async def pipeline_id(db_session: AsyncSession, org_id: str) -> str:  # type: ignore[misc]
+    new_pipeline_id = uuid.uuid4()
+    await db_session.execute(
+        text("INSERT INTO pipelines (id, organization_id, name) VALUES (:id, :org_id, :name)"),
+        {"id": str(new_pipeline_id), "org_id": org_id, "name": f"Test Pipeline {new_pipeline_id}"},
+    )
+    await db_session.commit()
+    yield str(new_pipeline_id)
+    await db_session.execute(text("DELETE FROM pipelines WHERE id = :id"), {"id": str(new_pipeline_id)})
+    await db_session.commit()
 
 
 @pytest_asyncio.fixture
@@ -52,11 +70,11 @@ async def setup_table(  # type: ignore[misc]
     pipeline_id: str,
     org_id: str,
 ) -> str:
-    """Create pgvector table and insert 3 test chunks, then clean up after."""
+    """Insert 3 test chunks into the shared pipeline_chunks table, cleaned up
+    after (Version 4, 20-Jul-2026: no more per-run table creation)."""
     from app.services.vector_service import VectorService
 
     vc = VectorService(db=db_session)
-    await vc.create_table(pipeline_id, "v1")
 
     chunks = [
         {
@@ -91,10 +109,9 @@ async def setup_table(  # type: ignore[misc]
 
     yield pipeline_id
 
-    from app.rag.utils import table_name
-
-    table = table_name(pipeline_id, "v1")
-    await db_session.execute(text(f"DROP TABLE IF EXISTS {table}"))
+    await db_session.execute(
+        text("DELETE FROM pipeline_chunks WHERE pipeline_id = :pid"), {"pid": pipeline_id}
+    )
     await db_session.commit()
 
 

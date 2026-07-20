@@ -88,41 +88,44 @@ body {
    don't need individual edits — only the values below changed.
    ══════════════════════════════════════════════════════════════ */
 @layer components {
-  /* ── Surface hierarchy: 2 personalities, 5 elevation tiers (19-Jul-2026
-     "reduce visual fatigue" review) ─────────────────────────────────────
-     Everything sharing one dark tone is what causes fatigue on long
-     sessions, not darkness itself -- so every surface family gets its own
-     tone, and the *page* tone itself now varies by what kind of screen it
-     is:
-       Sidebar (global nav, always dark)     #0F172A
-       Operations workspace (monitoring)     #111827   .page-bg
-       Builder workspace (reading/editing)   #172032   .page-bg-builder
-       Cards (Configurator/Documents/etc.)   #1E293B   .glass-card/.panel-card/.d2-card
-       Hero (the one command element/page)   #243247   .d2-hero
-       KPI tiles (left as-is, "keep them")   #182235   .kpi-tile/.d2-kpi-tile
+  /* ── Surface hierarchy: 2 personalities, 5 elevation tiers, re-toned
+     20-Jul-2026 (per direct product review: "navbar, sidebar, and page
+     background are all very close in color... looks like one large dark
+     block"). Every tier shifted one step lighter so each is a genuinely
+     distinct shade of the same palette, not a near-duplicate:
+       Sidebar (global nav, always dark)     #0F172A   (unchanged)
+       Navbar / PageHeaderBar (app chrome)   #111827   DashboardTopbar/PageHeaderBar
+       Operations workspace (monitoring)     #1E293B   .page-bg
+       Builder workspace (reading/editing)   #243247   .page-bg-builder
+       Cards (Configurator/Documents/etc.)   #273449   .glass-card/.panel-card/.d2-card
+       KPI tiles (recessed, below Cards)     #223047   .kpi-tile/.d2-kpi-tile
+       Hero (the one command element/page)   #334155 -> #273449 gradient  .d2-hero
      Two "personalities": Operations Mode (Dashboard, Observer, Audit,
      Deployments -- AppShell mode="operations", the default) stays fully
      dark for monitoring; Builder Mode (Configurator, Documents, Knowledge
      Base, Retrieval Explorer -- AppShell mode="builder") gets the slightly
      lighter workspace tone for reading/editing-heavy work. Global nav
      (sidebar/topbar) is unchanged either way -- only the workspace canvas
-     differs. See components/layout/AppShell.tsx.
-     ─────────────────────────────────────────────────────────────────── */
+     differs. See components/layout/AppShell.tsx. Scope note: this pass
+     only re-tones the shared CSS-class tiers above and the two shell
+     components -- tailwind.config.ts's `background`/`card` tokens are used
+     by components outside today's review (unaudited), so left untouched
+     rather than shifted blind. */
 
   /* Operations Mode workspace (default) — Dashboard, Observer, Audit, Deployments. */
   .page-bg {
-    background: #111827;
+    background: #1E293B;
   }
 
   /* Builder Mode workspace — Configurator, Documents, Knowledge Base, Retrieval Explorer. */
   .page-bg-builder {
-    background: #172032;
+    background: #243247;
   }
 
   /* Cards tier — primary/statement card (Glass Card). */
   .glass-card {
     position: relative;
-    background: #1E293B;
+    background: #273449;
     border: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 1.5rem;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.4);
@@ -142,7 +145,7 @@ body {
 
   /* Cards tier — standard panel card (frontend_design.md §5) */
   .panel-card {
-    background: #1E293B;
+    background: #273449;
     border: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 1.25rem;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.4);
@@ -159,7 +162,7 @@ body {
      uniform here to avoid a gray sliver showing behind that overlay. */
   .kpi-tile {
     position: relative;
-    background: #182235;
+    background: #223047;
     border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 1rem;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
@@ -199,23 +202,25 @@ body {
   /* ── Aliases: dashboard components already reference these class names
      from the original Design 2 pilot; they now just point at the base
      classes above so nothing needs renaming component-side. ── */
-  .d2-canvas { background: #111827; }
-  /* Hero — top of the ladder among cards: lighter than Cards (#1E293B) and
-     KPI tiles (#182235) so it reads unambiguously as the page's one command
+  .d2-canvas { background: #1E293B; }
+  /* Hero — top of the ladder among cards: lighter than Cards (#273449) and
+     KPI tiles (#223047) so it reads unambiguously as the page's one command
      element, not just another panel. */
   .d2-hero {
     position: relative;
-    background: #243247;
-    background-image: linear-gradient(180deg, rgba(59,130,246,0.08) 0%, transparent 45%);
+    /* 20-Jul-2026 review: subtle top-to-bottom slate gradient instead of a
+       flat fill, plus the existing blue highlight layered on top. */
+    background-color: #273449;
+    background-image: linear-gradient(180deg, rgba(59,130,246,0.08) 0%, transparent 45%), linear-gradient(180deg, #334155, #273449);
     border: 1px solid rgba(255, 255, 255, 0.09);
     border-top-color: rgba(59, 130, 246, 0.22);
     border-radius: 1.5rem;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.4);
   }
   .d2-hero::before { content: ""; position: absolute; left: 0; top: 0.75rem; bottom: 0.75rem; width: 4px; border-radius: 9999px; background: #3B82F6; box-shadow: 0 0 12px 1px rgba(59,130,246,0.5); }
-  .d2-card { background: #1E293B; border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 1.25rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.4); transition: box-shadow 150ms ease, border-color 150ms ease; }
+  .d2-card { background: #273449; border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 1.25rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.4); transition: box-shadow 150ms ease, border-color 150ms ease; }
   .d2-card:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 16px 32px -12px rgba(37, 99, 235, 0.15); border-color: rgba(255, 255, 255, 0.13); }
-  .d2-kpi-tile { position: relative; background: #182235; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 1rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: box-shadow 150ms ease; overflow: hidden; }
+  .d2-kpi-tile { position: relative; background: #223047; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 1rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: box-shadow 150ms ease; overflow: hidden; }
   .d2-kpi-tile:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
   .d2-section-rule { display: inline-block; width: 3px; height: 14px; border-radius: 9999px; background: #3B82F6; }
   .d2-eyebrow { font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; font-weight: 700; color: #94A3B8; }

@@ -8,7 +8,6 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.rag.utils import table_name
 from app.services.search_service import SearchService
 
 
@@ -39,23 +38,10 @@ def _make_rows(*chunks: tuple[str, float]) -> list:
     return rows
 
 
-# ── _table_name / _validate_id ──────────────────────────────────────────────
-
-
-class TestTableName:
-    def test_basic(self) -> None:
-        assert table_name("pipe1", "v1") == "autorag_pipe1_v1"
-
-    def test_hyphens_underscored(self) -> None:
-        assert table_name("my-pipe", "v1-0") == "autorag_my_pipe_v1_0"
-
-    def test_sql_injection_rejected(self) -> None:
-        with pytest.raises(ValueError, match="pipeline_id"):
-            table_name("x; DROP TABLE users; --", "v1")
-
-    def test_empty_rejected(self) -> None:
-        with pytest.raises(ValueError):
-            table_name("", "v1")
+# Version 4 (20-Jul-2026): table_name() removed along with the per-version
+# dynamic table convention -- see migrations/versions/0016_*.py and
+# app/services/search_service.py (bm25_search now queries the shared
+# pipeline_chunks table filtered by pipeline_id + pipeline_version).
 
 
 # ── dense_search ────────────────────────────────────────────────────────────

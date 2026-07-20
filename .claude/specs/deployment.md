@@ -35,7 +35,7 @@ Every commit pushed to the repository undergoes a rigorous, 8-stage quality chai
 5. **ECR Push**: Pushes completed Docker images to AWS Elastic Container Registry.
 6. **ECS Staging Deploy**: Provisions containers to the AWS ECS Fargate staging environment.
 7. **Smoke Test**: Validates basic routing checks and tests the `/health` API on staging.
-8. **Manual Approval Gate**: Requires physical signature from Mahesh, Bhavesh, or Lead DevOps to execute the final production rollout.
+8. **Manual Approval Gate**: Requires physical signature from Mahesh Kumar, or Lead DevOps to execute the final production rollout.
 
 ---
 

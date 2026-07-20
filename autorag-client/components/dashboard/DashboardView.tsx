@@ -22,6 +22,7 @@ import { apiClient } from "@/services/api-client";
 export function DashboardView() {
   const { pipelines, isLoading, error, refetch } = usePipelines();
   const [documentCount, setDocumentCount] = useState<number | null>(null);
+  const [pipelineFilter, setPipelineFilter] = useState<"5" | "10" | "all">("5");
 
   // Lightweight one-shot documents count for journey step 2.
   useEffect(() => {
@@ -40,6 +41,19 @@ export function DashboardView() {
   }, []);
 
   const kpis = useMemo(() => computeDashboardKpis(pipelines), [pipelines]);
+
+  // Dashboard defaults to the 5 most recently touched pipelines so a fleet of
+  // 20+ pipelines doesn't push the rest of the page off-screen -- the filter
+  // dropdown lets the user expand to 10 or all without leaving the page.
+  // Real `updated_at` sort, no fabrication, just a display-count cap.
+  const sortedPipelines = useMemo(
+    () => [...pipelines].sort((a, b) => b.updated_at.localeCompare(a.updated_at)),
+    [pipelines],
+  );
+  const recentPipelines = useMemo(
+    () => (pipelineFilter === "all" ? sortedPipelines : sortedPipelines.slice(0, Number(pipelineFilter))),
+    [sortedPipelines, pipelineFilter],
+  );
 
   // Most recent evaluation timestamp across all pipelines -- real data for
   // the hero's "Last Evaluation" chip, never fabricated.
@@ -82,7 +96,7 @@ export function DashboardView() {
     // Design 2 is now the app-wide standard (14-Jul-2026) -- the shared
     // AppShell .page-bg already carries the darker canvas, no per-page
     // override needed anymore.
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <WelcomeHero
         progress={progress}
         lastEvalAt={lastEvalAt}
@@ -127,15 +141,34 @@ export function DashboardView() {
           <div>
             <h2 className="flex items-center gap-2 font-head text-lg font-bold text-white">
               <span className="d2-section-rule" aria-hidden="true" />
-              Pipelines
+              {pipelineFilter === "all" ? "All Pipelines" : "Recent Pipelines"}
             </h2>
-            <p className="mt-0.5 text-xs font-medium text-slate-300">Every pipeline with its latest evaluation score</p>
+            <p className="mt-0.5 text-xs font-medium text-slate-300">
+              {pipelineFilter === "all"
+                ? "Every pipeline with its latest evaluation score"
+                : `Showing ${recentPipelines.length} of ${pipelines.length}, most recently updated first`}
+            </p>
           </div>
-          <Link href="/pipelines" className="text-xs font-bold text-[#5B5CE2] hover:text-[#4749C7]">
-            History →
-          </Link>
+          <div className="flex items-center gap-3">
+            <label htmlFor="pipeline-filter" className="sr-only">
+              Number of pipelines to show
+            </label>
+            <select
+              id="pipeline-filter"
+              value={pipelineFilter}
+              onChange={(e) => setPipelineFilter(e.target.value as "5" | "10" | "all")}
+              className="rounded-md border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-slate-200 outline-none focus:border-[#5B5CE2]"
+            >
+              <option value="5">Recent 5</option>
+              <option value="10">Recent 10</option>
+              <option value="all">All ({pipelines.length})</option>
+            </select>
+            <Link href="/pipelines" className="text-xs font-bold text-[#5B5CE2] hover:text-[#4749C7]">
+              Full history →
+            </Link>
+          </div>
         </div>
-        <PipelineTable pipelines={pipelines} isLoading={isLoading} error={error} onRetry={refetch} />
+        <PipelineTable pipelines={recentPipelines} isLoading={isLoading} error={error} onRetry={refetch} />
       </section>
 
       {/* Deep-dive shortcuts */}

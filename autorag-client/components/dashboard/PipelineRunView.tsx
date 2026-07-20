@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { usePipelineRun } from "@/hooks/use-pipeline-run";
+import { usePipelineVersions } from "@/hooks/use-pipeline-versions";
 import { pipelineDisplayName } from "@/lib/format";
 import type { Document, NodeTraceEntry } from "@/types";
 import { IngestionEvidence } from "@/components/dashboard/IngestionEvidence";
@@ -10,6 +11,7 @@ import { BuilderEvidence } from "@/components/dashboard/BuilderEvidence";
 import { RoutingDecision } from "@/components/dashboard/RoutingDecision";
 import { RetryJourney } from "@/components/dashboard/RetryJourney";
 import { RunIntegrity } from "@/components/dashboard/RunIntegrity";
+import { OptimizationTimeline } from "@/components/optimizer/OptimizationTimeline";
 
 /**
  * /dashboard/[id] — Pipeline Progress, the flagship screen (Part D, 12-Jul-2026).
@@ -424,6 +426,33 @@ export function PipelineRunView({ pipelineId }: { pipelineId: string }) {
         improvementLoading={improvementLoading}
         observerView={observerView}
       />
+
+      <OptimizationTimelineSection pipelineId={pipelineId} currentVersion={pipeline.current_version} />
+    </div>
+  );
+}
+
+/** Real version-history timeline (20-Jul-2026, Apply Improvement feature) --
+ * complementary to the node_trace stage rail above: that shows *within-run*
+ * agent progress, this shows *across-version* score progress as configs get
+ * applied via ImproverWorkspace's Apply button. */
+function OptimizationTimelineSection({
+  pipelineId,
+  currentVersion,
+}: {
+  pipelineId: string;
+  currentVersion: number;
+}) {
+  const { versions, isLoading } = usePipelineVersions(pipelineId);
+
+  if (isLoading || versions.length <= 1) return null; // nothing to show for a single-version pipeline
+
+  return (
+    <div className="rounded-2xl border border-white/10 bg-[#0F1629] p-6 shadow-sm">
+      <h2 className="mb-4 text-xs font-semibold uppercase tracking-wide text-slate-400">
+        Optimization Timeline
+      </h2>
+      <OptimizationTimeline versions={versions} currentVersion={currentVersion} />
     </div>
   );
 }

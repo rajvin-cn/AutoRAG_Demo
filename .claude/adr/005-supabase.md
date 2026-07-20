@@ -1,9 +1,19 @@
 # ADR-005: Supabase as Unified Data Platform
 
 **Status**: Accepted | **Date**: 29-May-2026
-**Proposer**: Project Leads
-**Deciders**: Project Leads
+**Proposer**: Mahesh Kumar
+**Deciders**: Mahesh Kumar
 **Supersedes**: v2.4 Qdrant vector database decision (archived); implicit AWS RDS + S3 decisions. In v3.0, ADR-002 is re-assigned to the Gemini LLM decision.
+
+> **Partial update — 20-Jul-2026 (Version 4.0)**: the per-pipeline vector table naming
+> convention below (`autorag_{pipeline_id}_{version}`) was replaced by a single shared
+> `pipeline_chunks` table (migration 0016) partitioned by a `pipeline_version` column —
+> real integration testing found the per-version physical table was never actually
+> reachable by real version increments, so Apply Improvement rebuilds silently
+> overwrote data instead of isolating versions. Supabase/pgvector/Gemini Embedding 2
+> itself is unaffected — only the table-naming mechanics below are superseded. See
+> `.claude/docs/DB_SCHEMA.md`'s "Immutable Versioned Indexes" addendum for the full
+> replacement design.
 
 ---
 
@@ -84,7 +94,7 @@ Redis is **not replaced** by Supabase. Redis remains as the async task queue for
 
 | Date        | Status   | Note                                           |
 | ----------- | -------- | ---------------------------------------------- |
-| 29-May-2026 | Accepted | Approved by Project Leads — v3.0 |
+| 29-May-2026 | Accepted | Approved by Mahesh Kumar — v3.0 |
 
 ---
 

@@ -3,12 +3,14 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/ui/page-header";
+import UploadPanel from "@/components/documents/UploadPanel";
 import { apiClient } from "@/services/api-client";
 import { toast } from "@/hooks/use-toast";
-import type { ChunkStrategy } from "@/types";
-import { Check, ChevronRight, Upload, Link2, Database, Cpu, Sliders, Rocket, FileText, Globe, Wand2, Loader2 } from "lucide-react";
+import type { ChunkStrategy, DocumentStatus } from "@/types";
+import { Check, ChevronRight, Link2, Database, Cpu, Sliders, Rocket, FileText, Globe, Wand2, Loader2, CheckCircle2, XCircle, Clock } from "lucide-react";
 
 /* ── shared styles — dark mode ─────────────────────────── */
 const card: React.CSSProperties = {
@@ -25,12 +27,12 @@ const mono: React.CSSProperties = { fontFamily: "var(--font-jetbrains-mono, mono
 const head: React.CSSProperties = { fontFamily: "var(--font-space-grotesk, sans-serif)", fontWeight: 600 };
 
 const STEPS = [
-  { id: 1, label: "Pipeline",   icon: Database },
-  { id: 2, label: "Documents",  icon: FileText  },
-  { id: 3, label: "Chunking",   icon: Sliders   },
-  { id: 4, label: "Retrieval",  icon: Cpu       },
-  { id: 5, label: "Generation", icon: Rocket    },
-  { id: 6, label: "Review",     icon: Check     },
+  { id: 1, label: "Pipeline",          icon: Database },
+  { id: 2, label: "Knowledge Sources", icon: FileText  },
+  { id: 3, label: "Chunking",          icon: Sliders   },
+  { id: 4, label: "Retrieval",         icon: Cpu       },
+  { id: 5, label: "Generation",        icon: Rocket    },
+  { id: 6, label: "Review & Launch",   icon: Check     },
 ];
 
 const CHUNK_STRATEGIES = [
@@ -77,7 +79,7 @@ function ConfiguratorWizard() {
   // pipeline already has documents uploaded (16-Jul-2026) -- resume straight
   // into step 3 using the wizard's existing Back/Continue navigation, rather
   // than re-creating a pipeline or requiring a separate full "resume draft"
-  // system (deferred to v4 -- docs/v4-product-vision.md). Chunking/retrieval/
+  // system (deferred to Version 5 -- docs/roadmap/VERSION_5_ROADMAP.md §2). Chunking/retrieval/
   // generation are already set to real defaults from creation; this just lets
   // the user see and adjust them before finishing.
   const [resuming, setResuming] = useState(Boolean(resumePipelineId));
@@ -99,6 +101,26 @@ function ConfiguratorWizard() {
       });
     return () => { cancelled = true; };
   }, [resumePipelineId]);
+
+  // Step 2 gate (20-Jul-2026, per direct product review: "Configurator is a
+  // pipeline creation wizard, not just a settings form... prevent users from
+  // creating unusable pipelines"). GET /documents has no pipeline_id filter
+  // param (confirmed via the backend route) -- fetched sorted by uploaded_at
+  // desc (the route's own default) and filtered client-side, which is
+  // correct here because a freshly-created draft's uploads are always the
+  // most recent in the whole org, so they're always on page 1.
+  const documentsQuery = useQuery({
+    queryKey: ["configurator-documents", pipelineId],
+    queryFn: () => apiClient.listDocuments({ page_size: 50, sort_by: "uploaded_at", sort_order: "desc" }),
+    enabled: step === 2 && Boolean(pipelineId),
+    refetchInterval: (query) => {
+      const docs = query.state.data?.documents.filter((d) => d.project_id === pipelineId) ?? [];
+      const stillProcessing = docs.some((d) => !["indexed", "failed", "archived"].includes(d.status));
+      return stillProcessing || docs.length === 0 ? 4000 : false;
+    },
+  });
+  const pipelineDocuments = (documentsQuery.data?.documents ?? []).filter((d) => d.project_id === pipelineId);
+  const hasIndexedDocument = pipelineDocuments.some((d) => d.status === "indexed");
 
   const set = (k: string, v: unknown) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -149,7 +171,7 @@ function ConfiguratorWizard() {
 
   if (resuming) {
     return (
-      <AppShell title="Configurator" mode="builder">
+      <AppShell title="Configurator" mode="builder" hideHeaderBar>
         <div style={{ ...card, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, color: "#94A3B8" }}>
           <Loader2 style={{ width: 18, height: 18 }} className="motion-safe:animate-spin" />
           Loading your pipeline…
@@ -160,7 +182,7 @@ function ConfiguratorWizard() {
 
   if (resumeError) {
     return (
-      <AppShell title="Configurator" mode="builder">
+      <AppShell title="Configurator" mode="builder" hideHeaderBar>
         <div style={{ ...card, color: "#FB7185" }}>
           Couldn&apos;t load that pipeline: {resumeError}.{" "}
           <Link href="/configurator" style={{ color: "#2563EB", fontWeight: 600 }}>Start a new one</Link> instead.
@@ -170,7 +192,7 @@ function ConfiguratorWizard() {
   }
 
   return (
-    <AppShell title="Configurator" mode="builder">
+    <AppShell title="Configurator" mode="builder" hideHeaderBar>
       <PageHeader
         eyebrow="Build"
         icon={Wand2}
@@ -184,6 +206,14 @@ function ConfiguratorWizard() {
 
       {/* Step Progress */}
       <div style={card}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+          <span style={{ fontSize: 12.5, fontWeight: 600, color: "#94A3B8" }}>
+            Step {step} of {STEPS.length} <span style={{ color: "#475569" }}>·</span> Estimated time: 2 minutes
+          </span>
+          <span style={{ ...mono, fontSize: 12.5, fontWeight: 700, color: "#2563EB" }}>
+            {Math.round((step / STEPS.length) * 100)}% Complete
+          </span>
+        </div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           {STEPS.map((s, i) => {
             const done = step > s.id;
@@ -205,7 +235,7 @@ function ConfiguratorWizard() {
                       ? <Check style={{ width: 16, height: 16, color: "#FFFFFF" }} />
                       : <Icon style={{ width: 16, height: 16, color: active ? "#FFFFFF" : "#94A3B8" }} />}
                   </div>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: active ? "#2563EB" : done ? "#10B981" : "#94A3B8" }}>{s.label}</span>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: active ? "#2563EB" : done ? "#10B981" : "#94A3B8", maxWidth: 76, textAlign: "center", lineHeight: 1.3 }}>{s.label}</span>
                 </div>
                 {i < STEPS.length - 1 && (
                   <div style={{ flex: 1, height: 2, margin: "0 8px 18px", background: done ? "#10B981" : "rgba(255,255,255,0.1)" }} />
@@ -229,10 +259,16 @@ function ConfiguratorWizard() {
               <div>
                 <label style={label}>Pipeline Name *</label>
                 <input style={input} placeholder="e.g. NEET-UG-Support-v1" value={form.name} onChange={(e) => set("name", e.target.value)} />
+                <p style={{ fontSize: 12, color: "#64748B", margin: "6px 0 0" }}>
+                  Example: <span style={{ color: "#94A3B8" }}>Customer Support Knowledge Base</span>
+                </p>
               </div>
               <div>
                 <label style={label}>Description</label>
                 <textarea style={{ ...input, height: 88, resize: "vertical" }} placeholder="What domain does this pipeline serve? What queries will it answer?" value={form.description} onChange={(e) => set("description", e.target.value)} />
+                <p style={{ fontSize: 12, color: "#64748B", margin: "6px 0 0" }}>
+                  Briefly describe what documents this pipeline will answer questions from.
+                </p>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
                 <div>
@@ -257,58 +293,122 @@ function ConfiguratorWizard() {
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
                 <h2 style={{ ...head, fontSize: 22, color: "#FFFFFF", margin: "0 0 4px" }}>Document Sources</h2>
-                <p style={{ fontSize: 14, color: "#94A3B8", margin: 0 }}>Add sources the Ingestion Agent will parse, PII-mask, chunk, and embed.</p>
+                <p style={{ fontSize: 14, color: "#94A3B8", margin: 0 }}>
+                  Add sources the Ingestion Agent will parse, PII-mask, chunk, and embed.
+                </p>
               </div>
+
+              {/* Tiny always-visible reminder of which pipeline is being
+                  configured, and what's already been decided about it -- per
+                  direct product review: "reminds users which pipeline they're
+                  configuring." Real form state only -- "Default" for anything
+                  not yet chosen at this step. */}
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 14px", padding: "10px 16px", borderRadius: 10, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                {[
+                  { k: "Pipeline", v: form.name.trim() || "Untitled" },
+                  { k: "Score Gate", v: `≥ ${form.faithfulnessGate}` },
+                  { k: "PII", v: "Enabled" },
+                  { k: "Chunking", v: CHUNK_STRATEGIES.find((s) => s.id === form.chunkStrategy)?.label ?? "Default" },
+                ].map(({ k, v }, i, arr) => (
+                  <span key={k} style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                    <span style={{ fontSize: 12.5 }}>
+                      <span style={{ color: "#64748B" }}>{k}</span>{" "}
+                      <span style={{ color: "#FFFFFF", fontWeight: 600 }}>{v}</span>
+                    </span>
+                    {i < arr.length - 1 && <span style={{ color: "#334155" }}>•</span>}
+                  </span>
+                ))}
+              </div>
+
+              {!hasIndexedDocument && (
+                <div role="status" style={{ display: "flex", gap: 10, padding: "12px 16px", borderRadius: 10, background: "rgba(37,99,235,0.08)", border: "1px solid rgba(37,99,235,0.25)" }}>
+                  <span style={{ fontSize: 15, color: "#60A5FA", flexShrink: 0, lineHeight: "20px" }}>ⓘ</span>
+                  <p style={{ fontSize: 13, color: "#BFDBFE", margin: 0 }}>
+                    Every pipeline requires at least one document. Upload a PDF, DOCX, or TXT file to continue.
+                  </p>
+                </div>
+              )}
+
+              {/* 20-Jul-2026: embedded the real upload widget directly (was a
+                  <Link> out to /documents, which broke the wizard's flow --
+                  see chat). Same component, same POST /documents endpoint,
+                  same Ingestion agent -- presentation-only change. */}
+              <UploadPanel
+                projectId={pipelineId ?? ""}
+                pipelinesLoading={!pipelineId}
+                onUploadComplete={() => void documentsQuery.refetch()}
+              />
+
+              {/* Live status per uploaded document -- polls every 4s until
+                  every document reaches a terminal state (indexed/failed). */}
+              {pipelineDocuments.length > 0 && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {pipelineDocuments.map((doc) => {
+                    const STATUS_META: Record<DocumentStatus, { icon: typeof CheckCircle2; color: string; label: string }> = {
+                      indexed: { icon: CheckCircle2, color: "#34D399", label: "Indexed" },
+                      failed: { icon: XCircle, color: "#FB7185", label: "Failed" },
+                      uploaded: { icon: Clock, color: "#94A3B8", label: "Uploaded" },
+                      validating: { icon: Loader2, color: "#60A5FA", label: "Validating" },
+                      chunking: { icon: Loader2, color: "#60A5FA", label: "Chunking" },
+                      embedding: { icon: Loader2, color: "#60A5FA", label: "Embedding" },
+                      archived: { icon: Clock, color: "#94A3B8", label: "Archived" },
+                    };
+                    const meta = STATUS_META[doc.status];
+                    const spinning = !["indexed", "failed", "uploaded", "archived"].includes(doc.status);
+                    return (
+                      <div
+                        key={doc.id}
+                        style={{
+                          display: "flex", alignItems: "center", gap: 10, padding: "10px 14px",
+                          borderRadius: 10, border: "1px solid rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.03)",
+                        }}
+                      >
+                        <meta.icon
+                          style={{ width: 16, height: 16, color: meta.color, flexShrink: 0 }}
+                          className={spinning ? "motion-safe:animate-spin" : undefined}
+                        />
+                        <span style={{ fontSize: 13, color: "#FFFFFF", flex: 1 }}>{doc.file_name}</span>
+                        <span style={{ fontSize: 12, fontWeight: 600, color: meta.color }}>{meta.label}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
               {/* Only file upload is real (POST /documents, live-verified all
                   session). URL/Confluence/Supabase-table ingestion have no
-                  backend route -- confirmed via repo-wide search -- so they're
-                  marked "Not yet available" rather than styled as clickable
-                  with no handler (13-Jul-2026 fix: these cards previously had
-                  cursor:pointer + hover affordance but zero onClick, unlike
-                  every other selectable card in this wizard). */}
-              {[
-                { icon: Upload, label: "Upload PDF / DOCX / TXT", desc: "Drag or click to upload. Max 50 MB per file.", color: "#2563EB", available: true },
-                { icon: Globe,  label: "Web URL / Sitemap",        desc: "Crawl a URL or sitemap. JS-rendered pages supported.", color: "#7C3AED", available: false },
-                { icon: Database, label: "Confluence Space",       desc: "Sync an Atlassian Confluence space (OAuth 2.0 required).", color: "#06B6D4", available: false },
-                { icon: Link2,  label: "Supabase Table",           desc: "Import rows from an existing Supabase PostgreSQL table.", color: "#10B981", available: false },
-              ].map(({ icon: Icon, label: lbl, desc, color, available }) => {
-                const card = (
-                  <div
-                    style={{
-                      display: "flex", gap: 14, padding: "14px 18px", borderRadius: 12,
-                      border: "1.5px dashed rgba(255,255,255,0.15)", background: "rgba(255,255,255,0.04)",
-                      alignItems: "flex-start", opacity: available ? 1 : 0.55,
-                      cursor: available ? "pointer" : "default",
-                    }}
-                  >
-                    <div style={{ width: 36, height: 36, borderRadius: 8, background: `${color}18`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                      <Icon style={{ width: 18, height: 18, color }} />
-                    </div>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <div style={{ fontSize: 14, fontWeight: 600, color: "#FFFFFF" }}>{lbl}</div>
-                        {!available && (
-                          <span style={{ fontSize: 10, fontWeight: 700, color: "#FBBF24", background: "rgba(245,158,11,0.12)", border: "1px solid #FEDF89", borderRadius: 999, padding: "1px 8px" }}>
-                            Not yet available
-                          </span>
-                        )}
+                  backend route -- confirmed via repo-wide search -- so they
+                  stay under a "Coming Soon" sub-header, ready to slot into
+                  this same step once those connectors exist. */}
+              <div>
+                <p style={{ fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.05em", margin: "4px 0 10px" }}>
+                  Coming Soon
+                </p>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  {[
+                    { icon: Globe,  label: "Web URL / Sitemap",  desc: "Crawl a URL or sitemap. JS-rendered pages supported.", color: "#7C3AED" },
+                    { icon: Database, label: "Confluence Space", desc: "Sync an Atlassian Confluence space (OAuth 2.0 required).", color: "#06B6D4" },
+                    { icon: Link2,  label: "Supabase Table",     desc: "Import rows from an existing Supabase PostgreSQL table.", color: "#10B981" },
+                  ].map(({ icon: Icon, label: lbl, desc, color }) => (
+                    <div
+                      key={lbl}
+                      style={{
+                        display: "flex", gap: 14, padding: "14px 18px", borderRadius: 12,
+                        border: "1.5px dashed rgba(255,255,255,0.15)", background: "rgba(255,255,255,0.04)",
+                        alignItems: "flex-start", opacity: 0.55,
+                      }}
+                    >
+                      <div style={{ width: 36, height: 36, borderRadius: 8, background: `${color}18`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                        <Icon style={{ width: 18, height: 18, color }} />
                       </div>
-                      <div style={{ fontSize: 12.5, color: "#94A3B8", marginTop: 3 }}>{desc}</div>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: 14, fontWeight: 600, color: "#FFFFFF" }}>{lbl}</div>
+                        <div style={{ fontSize: 12.5, color: "#94A3B8", marginTop: 3 }}>{desc}</div>
+                      </div>
                     </div>
-                  </div>
-                );
-                return available ? (
-                  <Link
-                    key={lbl}
-                    href={pipelineId ? `/documents?pipeline_id=${pipelineId}` : "/documents"}
-                    style={{ textDecoration: "none" }}
-                  >
-                    {card}
-                  </Link>
-                ) : (
-                  <div key={lbl}>{card}</div>
-                );
-              })}
+                  ))}
+                </div>
+              </div>
             </div>
           )}
 
@@ -484,23 +584,39 @@ function ConfiguratorWizard() {
             >
               Back
             </button>
-            {step < 6 && (
+            {step < 6 && (() => {
+              // 20-Jul-2026: Step 2 now also gates Continue -- at least one
+              // document must reach "indexed" before the wizard proceeds
+              // (per direct product review: creating a pipeline with zero
+              // real sources just defers the same failure to evaluation).
+              const continueBlocked =
+                creatingDraft ||
+                (step === 1 && !form.name.trim()) ||
+                (step === 2 && !hasIndexedDocument);
+              return (
               <button
                 onClick={() => void (step === 1 ? goToStep2() : setStep((s) => Math.min(6, s + 1)))}
-                disabled={creatingDraft || (step === 1 && !form.name.trim())}
+                disabled={continueBlocked}
                 style={{
                   display: "flex", alignItems: "center", gap: 6, padding: "10px 22px", borderRadius: 8, border: "none",
-                  background: "linear-gradient(135deg,#2563EB,#7C3AED)", color: "#FFFFFF", fontSize: 14, fontWeight: 700,
-                  cursor: creatingDraft || (step === 1 && !form.name.trim()) ? "not-allowed" : "pointer",
-                  opacity: creatingDraft || (step === 1 && !form.name.trim()) ? 0.7 : 1,
+                  background: "linear-gradient(135deg,#2563EB,#4F46E5)", color: "#FFFFFF", fontSize: 14, fontWeight: 700,
+                  cursor: continueBlocked ? "not-allowed" : "pointer",
+                  opacity: continueBlocked ? 0.55 : 1,
+                  boxShadow: continueBlocked ? "none" : "0 6px 18px -6px rgba(37,99,235,0.55)",
                 }}
               >
                 {creatingDraft && <Loader2 style={{ width: 16, height: 16 }} className="motion-safe:animate-spin" />}
                 {creatingDraft ? "Creating Pipeline…" : "Continue"}
                 {!creatingDraft && <ChevronRight style={{ width: 16, height: 16 }} />}
               </button>
-            )}
+              );
+            })()}
           </div>
+          {step === 2 && !hasIndexedDocument && pipelineDocuments.length === 0 && (
+            <p style={{ marginTop: 10, fontSize: 12, color: "#64748B" }}>
+              Continue unlocks once at least one document finishes indexing.
+            </p>
+          )}
           {step === 1 && draftError && (
             <div role="alert" style={{ marginTop: 12, padding: "10px 14px", borderRadius: 8, background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)", color: "#FB7185", fontSize: 13 }}>
               {draftError}
@@ -508,35 +624,73 @@ function ConfiguratorWizard() {
           )}
         </div>
 
-        {/* Right sidebar — Pipeline Preview */}
+        {/* Right sidebar — 20-Jul-2026: replaced the always-visible 9-agent
+            "Pipeline Preview" list (overloaded new users before they'd even
+            named the pipeline, per direct product review) with a compact,
+            progressively-filling "Configuration Summary" for steps 1-5. The
+            full agent list only appears on Review, where seeing exactly what
+            the launch triggers is actually useful. */}
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <div style={card}>
-            <div style={{ ...head, fontSize: 14, color: "#FFFFFF", marginBottom: 14 }}>Pipeline Preview</div>
-            {[
-              { label: "Ingestion Agent",    color: "#06B6D4",  desc: "Parse → PII mask → chunk" },
-              { label: "Builder Agent",      color: "#2563EB",  desc: "Gemini Embedding 2 → pgvector" },
-              { label: "Query Rewriter",     color: "#7C3AED",  desc: "Improve ambiguous queries" },
-              { label: "Compressor Agent",   color: "#F59E0B",  desc: "Fit within token budget" },
-              { label: "Evaluator Agent",    color: "#10B981",  desc: "Unified Score + RAGAS" },
-              { label: "Observer Agent",     color: "#38BDF8",  desc: "Latency + cost + quality" },
-              { label: "Diagnoser Agent",    color: "#EF4444",  desc: "F-01…F-05 failure types" },
-              { label: "Improver Agent",     color: "#8B5CF6",  desc: "Generate variant configs" },
-              { label: "Deployer Agent",     color: "#10B981",  desc: "Blue/Green ECS Fargate" },
-            ].map(({ label: lbl, color, desc }) => (
-              <div key={lbl} style={{ display: "flex", gap: 10, padding: "8px 0", borderBottom: "1px solid rgba(255,255,255,0.04)", alignItems: "flex-start" }}>
-                <div style={{ width: 8, height: 8, borderRadius: "50%", background: color, marginTop: 4, flexShrink: 0 }} />
-                <div>
-                  <div style={{ fontSize: 12.5, fontWeight: 600, color: "#FFFFFF" }}>{lbl}</div>
-                  <div style={{ fontSize: 11, color: "#94A3B8" }}>{desc}</div>
+          {step < 6 ? (
+            <div style={card}>
+              <div style={{ ...head, fontSize: 14, color: "#FFFFFF", marginBottom: 4 }}>Configuration Summary</div>
+              <p style={{ fontSize: 11.5, color: "#64748B", margin: "0 0 14px" }}>What AutoRAG will do automatically</p>
+
+              <div style={{ ...head, fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 }}>Platform</div>
+              {["9 Autonomous Agents", "PII Detection", "Hybrid Retrieval", "Unified Score Gate", "Human Approval"].map((item) => (
+                <div key={item} style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 0" }}>
+                  <Check style={{ width: 13, height: 13, color: "#10B981", flexShrink: 0 }} />
+                  <span style={{ fontSize: 12.5, color: "#CBD5E1" }}>{item}</span>
                 </div>
+              ))}
+
+              <div style={{ height: 1, background: "rgba(255,255,255,0.08)", margin: "16px 0" }} />
+
+              <div style={{ ...head, fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 }}>Current Configuration</div>
+              {[
+                { k: "Pipeline", v: form.name.trim() || "—" },
+                { k: "Chunking",      v: step >= 3 ? (CHUNK_STRATEGIES.find((s) => s.id === form.chunkStrategy)?.label ?? "Default") : "Default" },
+                { k: "Retrieval",     v: step >= 4 ? (RETRIEVAL_MODES.find((m) => m.id === form.retrievalMode)?.label ?? "Default") : "Default" },
+                { k: "LLM",           v: step >= 5 ? (LLM_OPTIONS.find((l) => l.id === form.llm)?.label ?? "Default") : "Default" },
+                { k: "Score Gate",    v: `≥ ${form.faithfulnessGate}` },
+              ].map(({ k, v }) => (
+                <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "7px 0", borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
+                  <span style={{ fontSize: 12, color: "#94A3B8" }}>{k}</span>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: "#FFFFFF", textAlign: "right" }}>{v}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <>
+              <div style={card}>
+                <div style={{ ...head, fontSize: 14, color: "#FFFFFF", marginBottom: 14 }}>Platform Agents</div>
+                {[
+                  { label: "Ingestion Agent",    color: "#06B6D4",  desc: "Parse → PII mask → chunk" },
+                  { label: "Builder Agent",      color: "#2563EB",  desc: "Gemini Embedding 2 → pgvector" },
+                  { label: "Query Rewriter",     color: "#7C3AED",  desc: "Improve ambiguous queries" },
+                  { label: "Compressor Agent",   color: "#F59E0B",  desc: "Fit within token budget" },
+                  { label: "Evaluator Agent",    color: "#10B981",  desc: "Unified Score + RAGAS" },
+                  { label: "Observer Agent",     color: "#38BDF8",  desc: "Latency + cost + quality" },
+                  { label: "Diagnoser Agent",    color: "#EF4444",  desc: "F-01…F-05 failure types" },
+                  { label: "Improver Agent",     color: "#8B5CF6",  desc: "Generate variant configs" },
+                  { label: "Deployer Agent",     color: "#10B981",  desc: "Blue/Green ECS Fargate" },
+                ].map(({ label: lbl, color, desc }) => (
+                  <div key={lbl} style={{ display: "flex", gap: 10, padding: "8px 0", borderBottom: "1px solid rgba(255,255,255,0.04)", alignItems: "flex-start" }}>
+                    <div style={{ width: 8, height: 8, borderRadius: "50%", background: color, marginTop: 4, flexShrink: 0 }} />
+                    <div>
+                      <div style={{ fontSize: 12.5, fontWeight: 600, color: "#FFFFFF" }}>{lbl}</div>
+                      <div style={{ fontSize: 11, color: "#94A3B8" }}>{desc}</div>
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-          <div style={card}>
-            <div style={{ ...head, fontSize: 14, color: "#FFFFFF", marginBottom: 10 }}>Unified Score Gate</div>
-            <div style={{ ...mono, fontSize: 28, fontWeight: 700, color: "#10B981", marginBottom: 4 }}>≥ {form.faithfulnessGate}</div>
-            <div style={{ fontSize: 12, color: "#94A3B8" }}>Pipeline must pass to deploy automatically. Score = 0.25R + 0.35Q + 0.25F − 0.10L − 0.05C</div>
-          </div>
+              <div style={card}>
+                <div style={{ ...head, fontSize: 14, color: "#FFFFFF", marginBottom: 10 }}>Unified Score Gate</div>
+                <div style={{ ...mono, fontSize: 28, fontWeight: 700, color: "#10B981", marginBottom: 4 }}>≥ {form.faithfulnessGate}</div>
+                <div style={{ fontSize: 12, color: "#94A3B8" }}>Pipeline must pass to deploy automatically. Score = 0.25R + 0.35Q + 0.25F − 0.10L − 0.05C</div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </AppShell>

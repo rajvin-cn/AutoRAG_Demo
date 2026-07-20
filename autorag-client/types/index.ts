@@ -354,6 +354,62 @@ export interface ImprovementResponse {
   message: string;
 }
 
+/**
+ * POST /pipelines/{id}/apply-improvement (20-Jul-2026, Apply Improvement
+ * feature) — applies a real Improver candidate, rebuilds, and dispatches a
+ * fresh re-evaluation in the background. new_score is always null on the
+ * initial response -- poll GET /jobs/{job_id}, then GET /pipelines/{id}/versions
+ * for the real (possibly worse, never fabricated) result.
+ */
+export interface ConfigDiffEntry {
+  field: string;
+  from_value: unknown;
+  to_value: unknown;
+}
+
+export interface ApplyImprovementResponse {
+  experiment_run_id: string;
+  job_id: string;
+  pipeline_id: string;
+  new_version: number;
+  old_score: number | null;
+  config_diff: ConfigDiffEntry[];
+  status: string;
+}
+
+/** GET /pipelines/{id}/versions — one row per real pipeline_versions entry. */
+export interface PipelineVersionSummary {
+  version_number: number;
+  chunk_strategy: string;
+  embedding_model: string;
+  config_snapshot: Record<string, unknown> | null;
+  unified_score: number | null;
+  // Real per-version metrics (20-Jul-2026, migration 0015) -- sourced from
+  // the evaluation_runs row linked via the experiment_runs row that applied
+  // this version. Null for a version with no completed evaluation yet
+  // (e.g. v1, created before any apply-improvement flow existed) -- never
+  // a fabricated placeholder.
+  recall: number | null;
+  latency_p95_ms: number | null;
+  cost_usd: number | null;
+  score_delta: number | null;
+  vector_table_name: string;
+  created_at: string | null;
+}
+
+/** POST /pipelines/{id}/rollback — points the pipeline back at an earlier
+ * version's config. Never touches vector tables (each version's table is
+ * isolated) -- a safe, real, reversible manual undo. */
+export interface RollbackResponse {
+  pipeline_id: string;
+  current_version: number;
+}
+
+export interface PipelineVersionsResponse {
+  pipeline_id: string;
+  versions: PipelineVersionSummary[];
+}
+
 /** One agent_metrics row — real per-LLM-call data (Part B.0, 12-Jul-2026). */
 export interface AgentMetricCall {
   agent_name: string;
