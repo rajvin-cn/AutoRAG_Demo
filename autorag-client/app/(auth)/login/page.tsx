@@ -8,66 +8,73 @@ import {
   Eye,
   EyeOff,
   FlaskConical,
-  CheckCircle2,
   ChevronRight,
   Database,
   UploadCloud,
-  Search,
   LayoutGrid,
   Gauge,
   Rocket,
   Server,
+  Bot,
+  Network,
+  LayoutDashboard,
+  BarChart3,
+  Layers,
+  ShieldCheck,
+  ClipboardCheck,
+  Activity,
+  GitBranch,
 } from "lucide-react";
 
 /* ─── Demo credentials ───────────────────────────────────────────── */
 const DEMO_EMAIL = "demo@autorag.dev";
 const DEMO_PASS = "AutoRAG@2026";
 
-// 20-Jul-2026 enterprise redesign refinement pass -- these 6 map to real
-// platform capabilities, not generic marketing copy (9-Agent = the actual
-// LangGraph loop, Hybrid Retrieval + Reranking = the real 4-stage retrieval
-// stack, Unified Evaluation Score = the actual deployment gate formula).
-const FEATURES = [
-  "Autonomous 9-Agent Workflow",
-  "Hybrid Retrieval + Reranking",
-  "Enterprise Guardrails",
-  "Unified Evaluation Score",
-  "Advanced Chunking",
-  "Production Observability",
-];
-
 // Sourced from project documentation (CLAUDE.md / API_SPEC / frontend_design.md)
-// rather than invented marketing numbers.
+// rather than invented marketing numbers. 20-Jul-2026 review: "3 Chunking
+// Strategies" flagged as a weak metric -- swapped for the real 4-stage
+// retrieval stack (Dense -> Hybrid -> Cross-encoder Reranker -> HyDE, per
+// rules/50-rag-system.md), which is a stronger, equally-real number.
 const STATS = [
-  { value: "9", label: "Autonomous Agents" },
-  { value: "25+", label: "REST APIs" },
-  { value: "36", label: "Enterprise Screens" },
-  { value: "50+", label: "Evaluation Metrics" },
-  { value: "3", label: "Chunking Strategies" },
+  { value: "9", label: "Autonomous Agents", icon: Bot },
+  { value: "25+", label: "REST APIs", icon: Network },
+  { value: "36", label: "Enterprise Screens", icon: LayoutDashboard },
+  { value: "50+", label: "Evaluation Metrics", icon: BarChart3 },
+  { value: "4", label: "Stage Retrieval", icon: Layers },
 ];
 
-// One-line identity strip, shown as a badge + inline list above the diagram.
-const IDENTITY_ITEMS = [
-  "9 AI Agents",
-  "Hybrid Retrieval",
-  "Advanced Chunking",
-  "Unified Score",
-  "Enterprise Guardrails",
-];
+/* Real pipeline stages, left to right -- 20-Jul-2026 architecture-accuracy
+ * pass, per direct review: the old version put "Retrieval Pipeline" before
+ * the pipeline was even built, and showed the 9-Agent Orchestrator as one
+ * stage among others when it actually coordinates the whole lifecycle.
+ * Fixed sequence: retrieval now happens *inside* the built pipeline, not
+ * before it; the Orchestrator is a separate header element above this row
+ * (see OrchestratorBar), not a node in the sequence. Phase color-coded per
+ * the review's scheme: blue = Knowledge & Build, green = Evaluate & Deploy. */
+const PHASE_COLORS: Record<string, string> = {
+  blue: "border-blue-500/35 bg-blue-500/10 text-blue-400",
+  green: "border-emerald-500/35 bg-emerald-500/10 text-emerald-400",
+};
 
-/* Real pipeline stages, left to right -- not a decorative graphic. Renamed
- * 20-Jul-2026 to match the platform's actual architecture vocabulary
- * (CLAUDE.md's ingestion -> retrieval -> orchestration -> evaluation ->
- * deployment flow) instead of generic infra terms like "Vector DB"/"LLM". */
 const PIPELINE_STAGES = [
-  { label: "Knowledge Sources", icon: Database },
-  { label: "Ingestion Agent", icon: UploadCloud },
-  { label: "Retrieval Pipeline", icon: Search },
-  { label: "9-Agent Orchestrator", icon: LayoutGrid, accent: true },
-  { label: "Evaluation Engine", icon: Gauge },
-  { label: "Deployment", icon: Rocket },
-  { label: "Production", icon: Server },
+  { label: "Knowledge Sources", icon: Database, phase: "blue" },
+  { label: "Knowledge Ingestion", icon: UploadCloud, phase: "blue" },
+  // 20-Jul-2026 review: "Pipeline Builder" -> "Pipeline Configuration" --
+  // matches what the user actually does (CLAUDE.md's own description: the
+  // Configurator is "a 6-step UI wizard"). Icon also swapped: Search implied
+  // literal text search, when this stage is hybrid retrieval + reranking.
+  { label: "Pipeline Configuration", icon: LayoutGrid, phase: "blue" },
+  { label: "Retrieval Engine", icon: GitBranch, phase: "blue" },
+  { label: "Evaluation & Benchmarking", icon: Gauge, phase: "green" },
+  { label: "Deployment", icon: Rocket, phase: "green" },
+  // "the destination" -- gets a persistent glow (glowLast), not just the
+  // shared traveling pulse every node gets.
+  { label: "Production Monitoring", icon: Server, phase: "green", glowLast: true },
 ];
+
+// Bottom loop -- AutoRAG's real differentiator (closed-loop autonomous
+// optimization), previously invisible on this page entirely.
+const IMPROVEMENT_LOOP = ["Observer", "Diagnoser", "Improver", "Redeploy"];
 
 // The actual 9 LangGraph nodes (CLAUDE.md §1) -- shown as a compact chip
 // row under the orchestrator stage so the platform's real differentiator
@@ -97,7 +104,12 @@ const AGENT_COLOR_CLASSES: Record<string, string> = {
 };
 
 // Small, low-key line -- enterprise buyers scan for these (20-Jul-2026 feedback).
-const TRUST_INDICATORS = ["SOC 2 Ready", "PII Protected", "99.9% Uptime", "25+ APIs"];
+const TRUST_INDICATORS = [
+  { label: "SOC 2 Ready", icon: ShieldCheck },
+  { label: "PII Protected", icon: ShieldCheck },
+  { label: "Audit Trail", icon: ClipboardCheck },
+  { label: "99.9% Uptime", icon: Activity },
+];
 
 /* ─── Architecture strip — compact horizontal pipeline diagram ───────
  * Enterprise-SaaS "how it works" summary (Stripe/Linear-style connected
@@ -113,7 +125,18 @@ const FLOW_CYCLE_SECONDS = PIPELINE_STAGES.length * 2;
 
 function ArchitectureStrip() {
   return (
-    <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] px-5 py-3">
+    <div
+      className="rounded-2xl border-2 border-orange-500/30 px-5 py-2.5"
+      style={{
+        background: "linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%)",
+        boxShadow: [
+          "0 0 32px 4px rgba(249,115,22,0.18)",
+          "0 12px 28px -8px rgba(0,0,0,0.5)",
+          "inset 0 1px 0 rgba(255,255,255,0.12)",
+          "inset 0 -1px 0 rgba(0,0,0,0.35)",
+        ].join(", "),
+      }}
+    >
       <style>{`
         @keyframes autorag-flow-pulse {
           0% { opacity: 0; transform: scale(1); }
@@ -126,33 +149,59 @@ function ArchitectureStrip() {
           .autorag-flow-glow { animation: none !important; opacity: 0 !important; }
         }
       `}</style>
+
+      {/* Orchestrator -- shown as the controller *above* the pipeline, not a
+          stage inside it. 25-40% larger than the flow nodes per review; a
+          short connector line ties it visually to the sequence it governs.
+          20-Jul-2026: merged the separate "Autonomous RAG Platform" identity
+          pill into this label (they were two redundant badges stacked
+          right next to each other). Embossed/3D treatment: a top-lit-to-
+          bottom-shaded gradient fill + an inset highlight/shadow pair (the
+          classic raised-button recipe) layered under the existing outer
+          glow, so it reads as physically raised rather than a flat tint. */}
+      <div className="flex flex-col items-center">
+        <div
+          className="flex items-center gap-2 rounded-full border border-orange-400/40 px-3 py-1.5"
+          style={{
+            background: "linear-gradient(180deg, rgba(251,146,60,0.2) 0%, rgba(249,115,22,0.1) 100%)",
+            boxShadow: [
+              "0 0 12px 2px rgba(249,115,22,0.25)",
+              "inset 0 1px 0 rgba(255,255,255,0.25)",
+              "inset 0 -2px 3px rgba(124,45,18,0.4)",
+            ].join(", "),
+          }}
+        >
+          <LayoutGrid className="h-4 w-4 text-orange-400" aria-hidden="true" />
+          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-orange-400">
+            Autonomous RAG Platform &middot; 9-Agent Orchestrator
+          </span>
+        </div>
+        <div className="h-3 w-px bg-orange-500/30" aria-hidden="true" />
+      </div>
+      <div className="mb-2 h-px w-full bg-white/[0.08]" aria-hidden="true" />
+
       <div className="flex items-start">
         {PIPELINE_STAGES.map((s, i) => (
           <div key={s.label} className="flex flex-1 items-start last:flex-none">
             <div className="flex w-[72px] flex-col items-center gap-2 text-center">
               <div
-                className={[
-                  "relative flex shrink-0 items-center justify-center rounded-full border shadow-sm",
-                  s.accent
-                    ? "h-11 w-11 border-orange-500/50 bg-orange-500/15 text-orange-400 shadow-[0_0_16px_2px_rgba(249,115,22,0.35)] ring-2 ring-orange-500/20"
-                    : "h-9 w-9 border-white/10 bg-white/[0.04] text-slate-400",
-                ].join(" ")}
+                className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border shadow-sm ${PHASE_COLORS[s.phase]}`}
+                style={s.glowLast ? { boxShadow: "0 0 14px 3px rgba(16,185,129,0.5)" } : undefined}
               >
-                {/* Traveling glow -- one pulse per 14s loop, offset 2s per stage */}
+                {/* Traveling glow -- identical color/behavior on every node,
+                    one pulse per 14s loop, offset 2s per stage. */}
                 <span
                   className="autorag-flow-glow pointer-events-none absolute inset-[-4px] rounded-full"
                   style={{
                     animation: `autorag-flow-pulse ${FLOW_CYCLE_SECONDS}s ease-in-out infinite`,
                     animationDelay: `${i * 2}s`,
-                    boxShadow: s.accent
-                      ? "0 0 20px 5px rgba(249,115,22,0.55)"
-                      : "0 0 14px 3px rgba(96,165,250,0.45)",
+                    boxShadow: "0 0 16px 4px rgba(96,165,250,0.5)",
                   }}
                   aria-hidden="true"
                 />
-                <s.icon className={["relative", s.accent ? "h-5 w-5" : "h-4 w-4"].join(" ")} aria-hidden="true" />
+                <s.icon className="relative h-4 w-4" aria-hidden="true" />
               </div>
-              <span className={s.accent ? "text-[9px] font-semibold leading-tight text-orange-400/90" : "text-[9px] font-medium leading-tight text-slate-500"}>
+              <span className="text-[10px] font-medium leading-tight text-slate-400">
                 {s.label}
               </span>
             </div>
@@ -166,12 +215,30 @@ function ArchitectureStrip() {
         ))}
       </div>
 
-      {/* The real 9 agents behind "9-Agent Orchestrator" above -- the
+      {/* Continuous improvement loop -- AutoRAG's real differentiator
+          (closed-loop autonomous optimization), previously invisible here.
+          20-Jul-2026 review: "arguably the biggest differentiator... make
+          it larger" -- promoted to a two-tier block (bold heading + flow
+          line below), still compact, purple per the phase color scheme,
+          curved-arrow glyph standing in for the feedback arrow. */}
+      <div className="mt-2 flex flex-col items-center gap-0.5 border-t border-white/[0.06] pt-2">
+        <div className="flex items-center gap-1.5">
+          <span className="text-[13px] text-violet-400" aria-hidden="true">&#8635;</span>
+          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-violet-400">
+            Continuous Self-Improvement Loop
+          </span>
+        </div>
+        <span className="text-[10px] font-medium text-slate-400">
+          {IMPROVEMENT_LOOP.join(" → ")}
+        </span>
+      </div>
+
+      {/* The real 9 agents the Orchestrator coordinates -- the
           differentiator, made legible rather than left as one abstract box.
           Color-coded by lifecycle stage (see AGENT_COLOR_CLASSES) so the
           grouping reads instantly, not as one undifferentiated grey list. */}
-      <div className="mt-2.5 border-t border-white/[0.06] pt-2">
-        <p className="mb-1.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+      <div className="mt-2 border-t border-white/[0.06] pt-2">
+        <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
           9 specialized agents
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -237,7 +304,7 @@ function WorkflowBackdrop() {
 
   return (
     <svg
-      className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.05]"
+      className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.09]"
       viewBox="0 0 600 800"
       fill="none"
       aria-hidden="true"
@@ -258,16 +325,33 @@ function WorkflowBackdrop() {
   );
 }
 
+/* ─── Static grid lines ─────────────────────────────────────────────
+ * 20-Jul-2026: "make background more futuristic." A faint technical grid
+ * reads as more deliberate/engineered than empty space, without going
+ * neon/cyberpunk -- stays static and very low opacity. */
+function GridLines({ id }: { id: string }) {
+  return (
+    <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.05]" aria-hidden="true">
+      <defs>
+        <pattern id={id} width="64" height="64" patternUnits="userSpaceOnUse">
+          <path d="M64 0H0V64" fill="none" stroke="#60A5FA" strokeWidth="1" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
+    </svg>
+  );
+}
+
 /* ─── Static hexagon texture (no animation) ───────────────────────────
  * 20-Jul-2026 feedback: "background still a little empty." Considered
  * animated particles / a moving glow, but this page has a deliberate,
  * documented no-motion decision (18-Jul-2026) -- keeping this static,
  * ~4% opacity, tiling behind everything. Echoes the hexagon logo mark. */
-function HexTexture() {
+function HexTexture({ id }: { id: string }) {
   return (
-    <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.04]" aria-hidden="true">
+    <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.06]" aria-hidden="true">
       <defs>
-        <pattern id="hex-grid" width="56" height="97" patternUnits="userSpaceOnUse" patternTransform="scale(1)">
+        <pattern id={id} width="56" height="97" patternUnits="userSpaceOnUse" patternTransform="scale(1)">
           <path
             d="M28 0L56 16v32L28 64 0 48V16z"
             fill="none"
@@ -282,7 +366,7 @@ function HexTexture() {
           />
         </pattern>
       </defs>
-      <rect width="100%" height="100%" fill="url(#hex-grid)" />
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
     </svg>
   );
 }
@@ -330,46 +414,55 @@ export default function LoginPage() {
     <div
       className="relative flex h-screen w-screen overflow-hidden"
       style={{
-        background: "linear-gradient(135deg, #0B0F1A 0%, #131B2E 55%, #1E293B 100%)",
+        background: "linear-gradient(135deg, #0B0F1A 0%, #131B2E 35%, #1B2740 65%, #1E293B 85%, #24304A 100%)",
       }}
     >
       {/* ── LEFT — brand / value proposition, 65%, static, no scroll ──── */}
-      <div className="relative hidden w-[65%] flex-col overflow-hidden px-12 py-5 xl:px-16 lg:flex">
-        <HexTexture />
+      <div className="relative hidden w-[65%] flex-col overflow-y-auto overflow-x-hidden px-12 py-5 xl:px-16 lg:flex [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <GridLines id="grid-lines-left" />
+        <HexTexture id="hex-grid-left" />
         <WorkflowBackdrop />
         <div
           className="pointer-events-none absolute -left-24 -top-24 h-[420px] w-[420px] rounded-full opacity-25 blur-3xl"
           style={{ background: "radial-gradient(circle, #F97316, transparent 70%)" }}
           aria-hidden="true"
         />
+        {/* Second, complementary glow -- bottom-right, cooler tone -- adds
+            depth/dimensionality ("more futuristic") without going neon. */}
+        <div
+          className="pointer-events-none absolute -bottom-32 -right-16 h-[460px] w-[460px] rounded-full opacity-20 blur-3xl"
+          style={{ background: "radial-gradient(circle, #4F46E5, transparent 70%)" }}
+          aria-hidden="true"
+        />
 
-        <div className="relative z-10 flex h-full flex-col justify-center">
+        <div className="relative z-10 flex min-h-full flex-col justify-center py-3">
           {/* Logo — simple hexagon mark (20-Jul-2026 enterprise redesign brief).
               "AutoRAG" not "AutoRAG Architect" here -- full name stays in the
               browser tab, dashboard, and docs. */}
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/15 ring-1 ring-orange-500/30">
-              <svg className="h-5 w-5 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-500/15 ring-1 ring-orange-500/30">
+              <svg className="h-6 w-6 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 2.5l8 4.5v10l-8 4.5-8-4.5v-10z" />
               </svg>
             </div>
             <div className="leading-tight">
-              <div className="flex items-center gap-2">
-                <p className="text-xl font-bold tracking-tight text-white">AutoRAG</p>
-                <span className="rounded-full border border-orange-500/30 bg-orange-500/10 px-1.5 py-[1px] text-[10px] font-semibold text-orange-400">
+              <div className="flex items-center gap-2.5">
+                <p className="text-2xl font-bold tracking-tight text-white">AutoRAG</p>
+                <span className="rounded-full border border-orange-500/30 bg-orange-500/10 px-2 py-0.5 text-xs font-semibold text-orange-400">
                   v3.0
                 </span>
               </div>
-              <p className="text-[13px] font-medium text-slate-400">Enterprise AI Platform</p>
+              <p className="text-base font-medium text-slate-400">Enterprise AI Platform</p>
             </div>
           </div>
 
-          <div className="mt-4 border-t border-white/[0.06]" aria-hidden="true" />
+          <div className="mt-3 border-t border-white/[0.06]" aria-hidden="true" />
 
           {/* Heading — now the largest, dominant element on the page */}
-          <div className="mt-4">
-            <h1 className="text-3xl xl:text-4xl font-extrabold leading-[1.12] text-white">
-              Build Autonomous{" "}
+          <div className="mt-3">
+            <h1 className="text-4xl xl:text-5xl font-extrabold leading-[1.1] text-white">
+              Build Autonomous
+              <br />
               <span
                 style={{
                   background: "linear-gradient(90deg,#60A5FA,#818CF8)",
@@ -382,60 +475,61 @@ export default function LoginPage() {
               .
             </h1>
             <p className="mt-2.5 max-w-lg text-[14px] leading-snug text-slate-400">
-              Design, evaluate, continuously improve, and deploy enterprise
-              Retrieval-Augmented Generation systems with autonomous AI
-              agents, advanced retrieval, enterprise guardrails, and
-              production observability.
+              Design, evaluate, and deploy enterprise RAG systems — multi-LLM
+              autonomous agents, hybrid retrieval + reranking, advanced
+              chunking, enterprise guardrails, unified evaluation scoring,
+              and full production observability.
             </p>
           </div>
 
-          {/* Identity badge — "what makes AutoRAG unique," at a glance */}
-          <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="rounded-full border border-orange-500/30 bg-orange-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-orange-400">
-              Autonomous RAG Platform
-            </span>
-            <span className="text-slate-700" aria-hidden="true">&bull;</span>
-            {IDENTITY_ITEMS.map((item, i) => (
-              <span key={item} className="flex items-center gap-2 text-[12px] text-slate-400">
-                {item}
-                {i < IDENTITY_ITEMS.length - 1 && <span className="text-slate-700" aria-hidden="true">&bull;</span>}
-              </span>
-            ))}
-          </div>
+          {/* Identity badge merged into the Orchestrator bar inside
+              ArchitectureStrip below (20-Jul-2026: "combine these two" --
+              was a separate, redundant "Autonomous RAG Platform" pill
+              sitting right above an "9-Agent Orchestrator" pill). */}
 
           {/* Center illustration — real pipeline stages, not decorative */}
-          <div className="mt-3">
+          <div className="mt-2.5">
             <ArchitectureStrip />
           </div>
 
-          {/* Feature grid — 6 items, 2 columns */}
-          <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1">
-            {FEATURES.map((f) => (
-              <li key={f} className="flex items-center gap-2 text-[13px] text-slate-300">
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-orange-500" aria-hidden="true" />
-                {f}
-              </li>
-            ))}
-          </ul>
-
-          {/* Stats — 5 real numbers sourced from project documentation */}
-          <div className="mt-3 grid grid-cols-5 gap-3 border-t border-white/10 pt-2.5">
-            {STATS.map((s) => (
-              <div key={s.label}>
-                <p className="text-xl font-bold text-white">{s.value}</p>
-                <p className="mt-0.5 text-[9px] leading-tight text-slate-500">{s.label}</p>
-              </div>
-            ))}
+          {/* Stats — grouped under a "Platform" eyebrow (20-Jul-2026 review:
+              "mixes product capabilities, compliance, and availability...
+              group them logically" -- Platform capabilities vs. Enterprise
+              trust are now two visually distinct, labeled rows). Icons +
+              a subtle hover state (icon/number brighten, thin top border)
+              per the same review, scoped down from full tooltips/2-line
+              captions -- kept compact to stay within the no-scroll budget. */}
+          <div className="mt-3.5 border-t border-white/10 pt-2.5">
+            <p className="mb-1.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+              Platform
+            </p>
+            <div className="grid grid-cols-5 gap-3">
+              {STATS.map((s) => (
+                <div
+                  key={s.label}
+                  className="group -mx-1 -mt-1 rounded-lg border-t border-transparent px-1 pt-1 transition-colors duration-150 hover:border-orange-500/50"
+                >
+                  <s.icon className="h-3 w-3 text-slate-500 transition-colors duration-150 group-hover:text-orange-400" aria-hidden="true" />
+                  <p className="mt-1 text-xl font-bold text-white transition-colors duration-150 group-hover:text-orange-300">{s.value}</p>
+                  <p className="mt-0.5 text-[10px] leading-tight text-slate-400">{s.label}</p>
+                </div>
+              ))}
+            </div>
           </div>
 
-          {/* Trust indicators — small, low-key, enterprise buyers scan for these */}
-          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
-            {TRUST_INDICATORS.map((t, i) => (
-              <span key={t} className="flex items-center gap-2 text-[10px] text-slate-600">
-                {t}
-                {i < TRUST_INDICATORS.length - 1 && <span aria-hidden="true">&bull;</span>}
-              </span>
-            ))}
+          {/* Trust indicators — "Enterprise" group, same eyebrow treatment. */}
+          <div className="mt-2.5">
+            <p className="mb-1.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+              Enterprise
+            </p>
+            <div className="flex items-center justify-between gap-2">
+              {TRUST_INDICATORS.map((t) => (
+                <span key={t.label} className="flex items-center gap-1.5 text-[10px] font-medium text-slate-400">
+                  <t.icon className="h-3 w-3 text-slate-500" aria-hidden="true" />
+                  {t.label}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -447,7 +541,11 @@ export default function LoginPage() {
           clipped against the fixed-height, non-scrolling column. Normal
           flow can never clip; overflow-y-auto is a pure safety net now,
           not load-bearing. */}
-      <div className="relative flex w-full flex-1 flex-col items-center justify-center overflow-y-auto px-8 py-5 lg:w-[35%]">
+      <div className="relative flex w-full flex-1 flex-col items-center justify-center overflow-y-auto border-white/[0.07] px-8 py-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:w-[35%] lg:border-l">
+        {/* Same background texture as the left panel -- "make same background" */}
+        <GridLines id="grid-lines-right" />
+        <HexTexture id="hex-grid-right" />
+
         {/* Mobile brand (left panel hidden below lg) */}
         <div className="mb-4 flex items-center gap-2 lg:hidden">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-500/15 ring-1 ring-orange-500/30">
@@ -458,25 +556,50 @@ export default function LoginPage() {
           <span className="font-bold text-orange-500">AutoRAG</span>
         </div>
 
-        {/* Login card — 16px rounded corners, extremely subtle glass surface. */}
+        {/* Login card — 16px rounded corners. 20-Jul-2026 "more professional"
+            pass, refined further per review ("feels slightly detached...
+            connect it with the left panel"): blur 20px -> 22px, added a
+            subtle inner shadow (reads as inset glass, not a flat panel),
+            and a brighter/thicker top accent so it echoes the orchestrator
+            badge's orange on the left panel instead of reading as a separate
+            surface. */}
         <div
-          className="w-full max-w-[480px] rounded-2xl border border-white/10 p-7 shadow-2xl"
-          style={{ background: "rgba(43,54,72,0.85)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
+          className="relative z-10 w-full max-w-[480px] overflow-hidden rounded-2xl border border-white/10"
+          style={{
+            background: "rgba(43,54,72,0.88)",
+            backdropFilter: "blur(22px)",
+            WebkitBackdropFilter: "blur(22px)",
+            boxShadow: [
+              "0 20px 60px -15px rgba(0,0,0,0.6)",
+              "inset 0 1px 0 rgba(255,255,255,0.06)",
+              "inset 0 0 40px rgba(249,115,22,0.04)",
+            ].join(", "),
+          }}
         >
-          <div className="flex items-center gap-2">
-            <h2 className="text-2xl font-bold text-white">Welcome Back</h2>
-            <span className="rounded-full border border-orange-500/30 bg-orange-500/10 px-1.5 py-[1px] text-[9px] font-semibold text-orange-400">
-              Enterprise Edition &middot; v3.0
-            </span>
-          </div>
-          <p className="mt-0.5 text-[13px] text-slate-400">Sign in to continue to your AutoRAG workspace.</p>
+          <div
+            className="h-1 w-full"
+            style={{ background: "linear-gradient(90deg,#F97316,#4F46E5)", boxShadow: "0 0 12px rgba(249,115,22,0.5)" }}
+            aria-hidden="true"
+          />
+          <div className="p-7">
+            <div className="flex items-center gap-2">
+              {/* "Enterprise Edition v3.0" de-emphasized per review --
+                  "Welcome Back" should be the first thing noticed. */}
+              <h2 className="text-2xl font-bold text-white">Welcome Back</h2>
+              <span className="text-[9px] font-medium text-slate-500">
+                Enterprise Edition &middot; v3.0
+              </span>
+            </div>
+            <p className="mt-0.5 text-[13px] text-slate-400">Sign in to continue to your AutoRAG workspace.</p>
 
-          <div className="mt-2 flex items-center gap-1.5">
-            <FlaskConical className="h-3 w-3 shrink-0 text-slate-500" aria-hidden="true" />
-            <p className="text-[11px] text-slate-500">Enterprise AI Workspace</p>
-          </div>
+            <div className="mt-2 flex items-center gap-1.5">
+              <FlaskConical className="h-3 w-3 shrink-0 text-slate-500" aria-hidden="true" />
+              <p className="text-[11px] text-slate-400">Enterprise AI Workspace</p>
+            </div>
 
-          <form onSubmit={(e) => void handleSubmit(e)} className="mt-4 space-y-3">
+            <div className="mt-4 h-px w-full bg-white/[0.08]" aria-hidden="true" />
+
+          <form onSubmit={(e) => void handleSubmit(e)} className="mt-3.5 space-y-3">
             {/* Email */}
             <div className="space-y-1">
               <label htmlFor="email" className="block text-[11px] font-semibold uppercase tracking-widest text-slate-300">
@@ -579,7 +702,7 @@ export default function LoginPage() {
               className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] py-2.5 text-[13px] font-medium text-slate-200 transition-colors duration-150 hover:bg-white/[0.08] disabled:opacity-60"
             >
               <FlaskConical className="h-4 w-4 text-slate-400" aria-hidden="true" />
-              Use Demo Workspace
+              Launch Demo Workspace
             </button>
             <button
               type="button"
@@ -597,32 +720,35 @@ export default function LoginPage() {
             </button>
           </div>
 
-          <p className="mt-4 text-center text-[13px] text-slate-400">
-            Don&apos;t have an account?{" "}
-            <a href="#" className="font-medium text-blue-400 transition-colors hover:text-blue-300">
-              Request Access
-            </a>
-          </p>
+            <p className="mt-4 text-center text-[13px] text-slate-400">
+              Don&apos;t have an account?{" "}
+              <a href="#" className="font-medium text-blue-400 transition-colors hover:text-blue-300">
+                Request Access
+              </a>
+            </p>
+          </div>
         </div>
 
         {/* Footer — normal document flow (was `absolute bottom-*`, which
             clipped at this narrower 35% width -- see comment above). Primary
             line matches standard app-footer convention; Saffronyx demoted to
             a secondary credit line (19-Jul-2026). */}
-        <div className="mt-4 flex flex-col items-center gap-1 px-6 text-center text-[11px] text-slate-500">
+        <div className="relative z-10 mt-4 flex flex-col items-center gap-1 px-6 text-center text-[11px] text-slate-400">
+          {/* 20-Jul-2026: "Documentation" removed per direct request.
+              Privacy/Terms destination still pending -- see chat, no real
+              page exists anywhere in this repo (checked) and this project's
+              own rule is never to invent/guess a URL. */}
           <span className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
             <span>&copy; 2026 AutoRAG Architect</span>
             <span className="text-slate-700" aria-hidden="true">&bull;</span>
-            <a href="#" className="transition-colors hover:text-slate-300">Privacy Policy</a>
+            <span title="Not yet published">Privacy Policy</span>
             <span className="text-slate-700" aria-hidden="true">&bull;</span>
-            <a href="#" className="transition-colors hover:text-slate-300">Terms of Service</a>
-            <span className="text-slate-700" aria-hidden="true">&bull;</span>
-            <a href="#" className="transition-colors hover:text-slate-300">Documentation</a>
+            <span title="Not yet published">Terms of Service</span>
           </span>
           <span className="text-[10px] leading-relaxed text-slate-500">
             Powered by Saffronyx AI Engineering
           </span>
-          <span className="text-[9px] leading-relaxed text-slate-700">
+          <span className="text-[10px] leading-relaxed text-slate-500">
             Enterprise AI Platform &middot; Version 3.0
           </span>
         </div>
