@@ -750,15 +750,15 @@ Governance, rules, specs, and memory for the entire project.
 .claude/
 |
 |-- CLAUDE.md                     <- MASTER CONTRACT (read before writing any code)
-|-- PLAN.md                       <- 7-phase roadmap + 28-engineer team matrix (Phase A-G)
-|-- TASK_TRACKER.md               <- Unified execution board -- 107/108 DONE, G-7 OPEN
+|-- PLAN.md                       <- 8-phase roadmap + 28-engineer team matrix (Phase A-H)
+|-- TASK_TRACKER.md               <- Unified execution board -- 121/122 DONE, G-7 OPEN
 |-- MEMORY.md                     <- Institutional memory index
 |-- README.md                     <- .claude/ navigation guide
 |-- settings.json                 <- Claude Code hooks + permissions config
 |-- settings.local.json           <- [GITIGNORED] Local-only Claude Code personal overrides
-|-- V4-PLAN.md                    <- [GITIGNORED] V4 private roadmap (P1-P16 + O1-O5)
+|-- V4-PLAN.md                    <- [GITIGNORED] Version 5 private roadmap (guardrails/observability/ingestion scope; renamed from informal "V4" 20-Jul-2026, filename kept)
 |
-|-- adr/                          <- 8 Architectural Decision Records
+|-- adr/                          <- 9 Architectural Decision Records
 |   |-- 001-langgraph.md          <- Why LangGraph
 |   |-- 002-gemini.md             <- Why Gemini (Flash 3.5 primary + KiMi K2.6 fallback)
 |   |-- 003-fargate.md            <- Why ECS Fargate for Phase 1
@@ -766,7 +766,8 @@ Governance, rules, specs, and memory for the entire project.
 |   |-- 005-supabase.md           <- Why Supabase (PostgreSQL + Vector + Storage)
 |   |-- 006-agent-metrics-table.md <- agent_metrics table approved (F-12)
 |   |-- 007-observability-stack.md <- Prometheus + Grafana observability stack decision (G-5)
-|   `-- 008-light-first-theme.md  <- Frontend theme flip: dark-first -> light-first (12-Jul-2026)
+|   |-- 008-light-first-theme.md  <- Frontend theme flip: dark-first -> light-first (12-Jul-2026)
+|   `-- 009-dark-first-theme-reversal.md <- /login kept dark/animated as a documented exception
 |
 |-- rules/                        <- 18 CODING STANDARDS
 |   |-- 00-global-architect.md
@@ -1139,7 +1140,7 @@ F-10 is picked up, at which point the scaffold gets recreated from scratch.
 | Agent failure types | 6 (F-01 to F-06; F-06 = quality drift added G-6) |
 | API routes | 46 total (was 38 -- v4.0 added apply-improvement, versions, optimize, rollback), 15 route files |
 | Coding rules | 18 (numbered 00-99) |
-| Architectural Decision Records | 8 |
+| Architectural Decision Records | 9 |
 | Grafana dashboards | 2 (overview + aiops) |
 | Operator runbooks | 5 |
 | Alembic migrations | 16 (0001-0016 -- 0016 = Immutable Versioned Indexes, v4.0) |
