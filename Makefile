@@ -1,4 +1,4 @@
-# AutoRAG Architect v3.0 — Developer Makefile
+# AutoRAG Architect v4.0 — Developer Makefile
 # Status: Aligned with frozen contracts (DB_SCHEMA v1.0, GRAPH_STATE v1.0, API_SPEC v1.2)
 # Usage: make <target>
 # Requires: uv (Python), node/npm (TypeScript)
@@ -7,7 +7,7 @@
 .PHONY: help setup lint format typecheck test clean sync-check verify-contracts dev security check-kits post-merge audit-mechanical audit-semantic demo-reset
 
 help:
-	@echo "AutoRAG Architect v3.0 - Available Targets"
+	@echo "AutoRAG Architect v4.0 - Available Targets"
 	@echo ""
 	@echo "Setup & Verification:"
 	@echo "  make setup           Install Python deps (uv), Node deps (npm), pre-commit hooks"
@@ -130,6 +130,10 @@ sync-check:
 # ── Starter Kit OCR Corruption Check ────────────────────────────────────────
 # Detects the known f→e OCR corruption pattern from original PDF extraction.
 # Run: make check-kits  (fails if any corrupted terms found in project-guides/)
+# NOTE: project-guides/ was removed 17-Jul-2026 (project complete, starter kits
+# no longer needed). This target now scans a nonexistent directory and will
+# always report "clean" trivially -- kept for now in case starter kits return
+# for a future phase, but treat its output as a no-op, not a real check.
 check-kits:
 	@echo "==> Scanning starter kits for OCR corruption (f→e pattern)"
 	@FOUND=0; \
@@ -183,3 +187,4 @@ clean:
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
 	find . -type d -name .mypy_cache -exec rm -rf {} + 2>/dev/null || true
 	find . -type d -name .ruff_cache -exec rm -rf {} + 2>/dev/null || true
+	find . -type d -name .pytest_cache -exec rm -rf {} + 2>/dev/null || true

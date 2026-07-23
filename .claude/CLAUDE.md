@@ -166,7 +166,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | Path                        | Purpose                                                            |
 | --------------------------- | ------------------------------------------------------------------ |
 | `CLAUDE.md`                 | **This file** — master governance contract                         |
-| `adr/`                      | Architectural Decision Records (8) — technology choices with rationale |
+| `adr/`                      | Architectural Decision Records (9) — technology choices with rationale |
 | `rules/`                    | Numbered engineering policies (00–99)                              |
 | `rules/coding-standards.md` | Full 18-rule enforcement specification                             |
 | `specs/`                    | Deep technical implementation SoT                                  |
@@ -177,7 +177,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | `skills/`                   | Reusable task playbooks (one skill per agent/feature)              |
 | `hooks/`                    | Claude Code PostToolUse hooks (lint-on-edit)                       |
 | `scripts/`                  | Utility scripts (post-edit-check)                                  |
-| `PLAN.md`                   | 6-Phase roadmap (Phase A–F) + 28-engineer specialist matrix |
+| `PLAN.md`                   | 8-Phase roadmap (Phase A–H) + 28-engineer specialist matrix |
 | `MEMORY.md`                 | Operational learnings, recurring issues, institutional memory      |
 
 ### Detailed Specifications
@@ -227,7 +227,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 │
 ├── architecture/           ← human-readable architecture entry point (links into .claude/)
 │   ├── README.md           ← navigation index for leads + reviewers
-│   └── adr-index.md        ← all 6 ADRs summarized
+│   └── adr-index.md        ← all 9 ADRs summarized
 │
 ├── observability/          ← Prometheus + Grafana + alert rules + SLO definitions (Team 6)
 │   ├── prometheus/         ← scrape configs for FastAPI + LangGraph workers
@@ -249,10 +249,10 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 │
 ├── .claude/                ← AI Engineering Operating System (this directory)
 │   ├── CLAUDE.md           ← master governance contract (this file)
-│   ├── PLAN.md             ← 6-phase roadmap (Phase A–F) + 28-engineer team assignments
+│   ├── PLAN.md             ← 8-phase roadmap (Phase A–H) + 28-engineer team assignments
 │   ├── TASK_TRACKER.md     ← unified execution board (includes task naming convention)
 │   ├── MEMORY.md           ← institutional memory index
-│   ├── adr/                ← 6 Architectural Decision Records
+│   ├── adr/                ← 9 Architectural Decision Records
 │   ├── rules/              ← 18 numbered coding rules
 │   ├── specs/              ← deep technical implementation SoT (AI reads these)
 │   ├── docs/               ← human-readable knowledge base
@@ -515,7 +515,7 @@ Auto-rollback if within 10-minute canary window:
 
 | Document                                     | Location                                               |
 | -------------------------------------------- | ------------------------------------------------------ |
-| 6-Phase Roadmap (Phase A–F)                  | [PLAN.md](PLAN.md)                                     |
+| 8-Phase Roadmap (Phase A–H)                  | [PLAN.md](PLAN.md)                                     |
 | Operational Learnings & Institutional Memory | [MEMORY.md](MEMORY.md)                                 |
 | Architectural Decision Records               | [adr/](adr/)                                           |
 | 18 Coding Rules (full detail)                | [rules/coding-standards.md](rules/coding-standards.md) |

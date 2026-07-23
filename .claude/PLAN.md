@@ -1,6 +1,6 @@
 # PLAN.md — AutoRAG Architect
 
-**Version**: v3.8 | **Status**: SOT Aligned | **Updated**: 20-Jul-2026 (IST) — Phase H (Apply Improvement / Optimizer) added, see TASK_TRACKER.md
+**Version**: v3.9 | **Status**: SOT Aligned | **Updated**: 21-Jul-2026 (IST) — Master Phases table + diagram were missing Phase H despite the 20-Jul-2026 header note claiming it was added; fixed (self-contradiction found during a `.claude/` root deep audit). Also fixed: Diagnoser row said 5-type failure classification (real is 6, F-06 added G-6); P95 Query Latency success metric said "< 300ms" (real enforced threshold is 3000ms/3s per `config.py` and `slo.yaml` — a 10x typo).
 **Project Lead**: Mahesh Kumar
 
 > Canonical execution roadmap aligned with [`AutoRAG_PRD_v4_0.md`](../project_docs/3_PRD/AutoRAG_PRD_v4_0.md) and [CLAUDE.md](CLAUDE.md).
@@ -57,12 +57,19 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | **Phase E** | Integration & Testing                    | ✅ Complete (17/17 done, 100%) |
 | **Phase F** | Production Readiness & Launch            | ✅ Complete (21/21 done, 100%) — Sprint 5: 13/13 DONE; Sprint 6 (F-14–F-21): ALL 8 DONE (PRs #42–#48); PROJECT 100% COMPLETE |
 | **Phase G** | Observability & Operational Excellence   | 🟡 6/7 done (86%) — G-1 SLOs + config_loader, G-2 runbooks (5), G-3 tenant metrics, G-5 Grafana 8-panel dashboard, G-6 quality drift (commit a0d98e8 + ae7b693); authorized by Mahesh Kumar 10-Jul-2026. **G-7 OPEN** — jailbreak/injection red-team dataset (Team 8), found during 17-Jul-2026 security/ docs audit; see `.claude/TASK_TRACKER.md` |
+| **Phase H** | Apply Improvement / Autonomous Optimization — Version 4.0 | ✅ Complete (13/13 done, 100%, 20-Jul-2026) — `OptimizerService` (Apply Improvement, bounded Optimize loop, Rollback), Immutable Versioned Indexes (migration 0016, shared `pipeline_chunks` table), `/evolution` frontend. See `.claude/TASK_TRACKER.md` for the full H-0..H-13 breakdown. |
 
 ```
-[Phase A] ──► [Phase B] ──► [Phase C] ──► [Phase D] ──► [Phase E] ──► [Phase F]
-Foundation     Orchestration  Hardening    Core Impl   Integration   Go-Live
-& Runtime      & Config       & Setup      & Agents     & Testing     & Scale
+[Phase A] ──► [Phase B] ──► [Phase C] ──► [Phase D] ──► [Phase E] ──► [Phase F] ──► [Phase G] ──► [Phase H]
+Foundation     Orchestration  Hardening    Core Impl   Integration   Go-Live      Observability  Closed-Loop
+& Runtime      & Config       & Setup      & Agents     & Testing     & Scale     & Ops Excellence Optimization
 ```
+
+> Phases A–G are the original Plan v3.0 execution sequence (28-engineer team, MVP through
+> observability hardening). Phase H is the post-MVP Version 4.0 extension, delivered under the
+> solo-maintenance exception documented in
+> `project_docs/Git_Branching_Strategy_and_Team_Workflow_Guide.md` rather than the team-parallel
+> workstream model above — it doesn't have its own Team/Lead row in §3.
 
 ---
 
@@ -286,7 +293,7 @@ A feature is MVP-complete when ALL of the following are true:
 | **Compressor**      | Team 8       | Team 3            | Context compression to token budget      |
 | **Evaluator**       | Team 2       | Team 10           | F3 — Unified Score + RAGAS + Adversarial |
 | **Observer**        | Team 10      | Team 1            | Production drift monitoring              |
-| **Diagnoser**       | Team 4       | Team 2            | 5-type failure classification            |
+| **Diagnoser**       | Team 4       | Team 2            | 6-type failure classification (F-01..F-06, F-06 quality drift added G-6) |
 | **Improver**        | Team 4       | Team 3            | Hyperparameter variant generation        |
 | **Deployer**        | Team 1       | Team 10           | Blue/Green ECS + auto-rollback           |
 | **Configurator UI** | Team 9       | Team 10           | 6-step wizard — NOT a LangGraph agent    |
@@ -342,7 +349,7 @@ The following are explicitly deferred to future phases. Do not implement or desi
 | Unified Score            | `>= 0.85`                                 | Hard deployment block below threshold |
 | Faithfulness             | `>= 0.80`                                 | `< 0.5` = non-bypassable hard block   |
 | Retrieval Recall@5       | `>= 0.85`                                 | Required for deploy eligibility       |
-| P95 Query Latency        | `< 300ms`                                 | Rollback if `p95 > 3s` in canary      |
+| P95 Query Latency        | `< 3s`                                    | Rollback if `p95 > 3s` in canary      |
 | First Streamed Token     | `< 200ms`                                 | PRD target                            |
 | ECS Availability         | `>= 99.5%`                                | Phase 1 SLO                           |
 | Deployment Rollback Rate | `< 2%`                                    | Measured over rolling 30 days         |

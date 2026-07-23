@@ -1,6 +1,6 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v3.0 ENGINEERING SYSTEM 🚀
+## 🚀 v4.0 ENGINEERING SYSTEM 🚀
 
 ---
 
@@ -8,7 +8,7 @@
 
 **Project Lead**: Mahesh Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v3.0 SOT Aligned | **Updated**: 20-Jul-2026 (IST)
+**Status**: v4.0 SOT Aligned | **Updated**: 21-Jul-2026 (IST)
 
 ---
 
@@ -44,7 +44,7 @@ All operational learning entries (`L-NNN`) must follow this structure:
 | **Product**        | AutoRAG Architect                                                                                                                                  |
 | **Elevator pitch** | Closed-loop autonomous platform that builds, evaluates, observes, diagnoses, improves, and deploys RAG pipelines with minimal manual intervention. |
 | **Wedge use case** | Self-improving RAG pipeline orchestration: document chunking → evaluation → optimization recommendations → safe deployments.                       |
-| **MVP Stack**      | Python 3.11 (`autorag-server/`), Next.js 15 (`autorag-client/`), TypeScript (`vscode-extension/`). |
+| **MVP Stack**      | Python 3.11 (`autorag-server/`), Next.js 15 (`autorag-client/`). VS Code extension (F-10, TypeScript) is backlogged — scaffold removed 17-Jul-2026, zero functionality had been built; see `docs/roadmap/VERSION_5_ROADMAP.md` §8. |
 
 ---
 
@@ -78,14 +78,14 @@ Nine core agents coordinated via **LangGraph**:
 
 ## 4. Non-functional Targets
 
-- **Latency (PRD):** P95 query routing path < 300ms; first useful streamed chunk < 200ms.
+- **Latency (PRD):** P95 query routing path < 3s (canary auto-rollback threshold, `config.py`'s `canary_latency_p95_ms_threshold=3000` + `slo.yaml`); first useful streamed chunk < 200ms.
 - **Quality (PRD):** Hard deployment gate: Unified Score >= 0.85; test pass >= 85%.
 - **Uptime (PRD):** 99.5% Phase 1; 99.9% post-GA trajectory.
-- **Tenant model:** Isolated Supabase pgvector tables: `autorag_{pipeline_id}_{version}`.
+- **Tenant model (v4.0, superseded 20-Jul-2026):** shared, versioned `pipeline_chunks` table (migration 0016), every row scoped by `organization_id` + `pipeline_version` — replaces the old one-physical-table-per-pipeline-version scheme (`autorag_{pipeline_id}_{version}`), which is fully retired. See `docs/DB_SCHEMA.md`'s Immutable Versioned Indexes addendum.
 
 ---
 
-## 5. Approved Technology Stack — v3.0
+## 5. Approved Technology Stack — v4.0
 
 | Concern                    | Decision                                                                  |
 | -------------------------- | ------------------------------------------------------------------------- |
@@ -157,6 +157,8 @@ Technology decisions and their rationale live in dedicated ADR files:
 | [005-supabase.md](adr/005-supabase.md)           | Supabase (PostgreSQL + Vector + Storage) over RDS + Qdrant + S3 (v3.0) |
 | [006-agent-metrics-table.md](adr/006-agent-metrics-table.md) | `agent_metrics` table for per-node cost/latency (Rule 86) — ✅ Approved 02-Jul-2026; F-12 ✅ DONE (migration 0006 applied 03-Jul-2026, agent_metrics table live) |
 | [007-observability-stack.md](adr/007-observability-stack.md) | Prometheus + Grafana + MLflow retained; OpenTelemetry/Tempo deferred to Phase 2; 5 alternatives rejected; 4 V4 enhancements approved without ADR gate — ✅ Accepted 09-Jul-2026 |
+| [008-light-first-theme.md](adr/008-light-first-theme.md) | Frontend theme flipped light-first (was dark-first) — ✅ Accepted 12-Jul-2026 |
+| [009-dark-first-theme-reversal.md](adr/009-dark-first-theme-reversal.md) | Rule 25's dark-first wording was never actually accepted; `/login` kept dark/animated as a documented exception — ✅ Accepted |
 
 Add new ADRs to `adr/` when making significant technology or architecture changes.
 
@@ -190,7 +192,7 @@ The following must not change without explicit Architect approval (High risk tie
 | Feature IDs              | F1 (Ingestion), F2 (Retrieval), F3 (Evaluation), F4 (Diagnose/Improve), F5 (Configure/Deploy)                                |
 | Unified Score weights    | 0.25 Recall + 0.35 Quality + 0.25 Faithfulness − 0.10 Latency − 0.05 Cost                                                    |
 | Webhook event names      | `repository.indexed`, `workflow.requires_approval`, `workflow.completed`, `cost.threshold_exceeded`, `agent.health_degraded` |
-| Collection naming scheme | `autorag_{pipeline_id}_{version}` — never deviate                                                                            |
+| Vector data isolation scheme | **(v4.0, updated 20-Jul-2026)** shared `pipeline_chunks` table (migration 0016), every read/write scoped by `organization_id` + `pipeline_version` — never deviate. Supersedes the old `autorag_{pipeline_id}_{version}` per-version physical table scheme, which is fully retired. |
 | Audit log table          | INSERT ONLY — no UPDATE, DELETE, or TRUNCATE ever                                                                            |
 | Faithfulness hard block  | < 0.5 blocks deployment regardless of total score                                                                            |
 

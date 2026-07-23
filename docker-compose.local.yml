@@ -1,5 +1,5 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
-# LOCAL DEV STACK v3.1 — OFFLINE OVERRIDE
+# LOCAL DEV STACK v4.0 — OFFLINE OVERRIDE
 #
 # Override file, not standalone. Layers a local, pgvector-enabled Postgres
 # mirror on top of the cloud-default docker-compose.yml, and points

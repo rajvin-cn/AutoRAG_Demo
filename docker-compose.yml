@@ -1,5 +1,5 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
-# LOCAL DEV STACK v3.1 — CLOUD MODE (default)
+# LOCAL DEV STACK v4.0 — CLOUD MODE (default)
 #
 # Backend connects to Supabase Cloud (DATABASE_URL from .env) — the same
 # database every developer's non-Docker `uvicorn --reload` session uses.
@@ -8,7 +8,7 @@
 # For a fully offline stack (local Postgres, no Supabase Cloud dependency),
 # layer the local override instead:
 #   docker compose -f docker-compose.yml -f docker-compose.local.yml up
-# See docs/docker-guide.md for the full mode comparison.
+# See .claude/docs/docker-guide.md for the full mode comparison.
 
 services:
 

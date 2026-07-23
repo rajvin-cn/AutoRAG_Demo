@@ -1,6 +1,6 @@
 # AutoRAG TASK_TRACKER.md -- Unified Execution Board
 
-**Version**: v2.6 | **Status**: Phase D 38/38 ✅ | Phase E 17/17 ✅ COMPLETE | Phase F 21/21 Sprint 6 COMPLETE | Phase G 6/7 (G-7 OPEN) | **Updated**: 17-Jul-2026 (IST) — G-7 added (jailbreak/injection red-team dataset, Team 8, found during security/ docs audit); 107/108 tasks DONE, 1 OPEN
+**Version**: v2.7 | **Status**: Phase D 38/38 ✅ | Phase E 17/17 ✅ COMPLETE | Phase F 21/21 Sprint 6 COMPLETE | Phase G 6/7 (G-7 OPEN) | Phase H 13/13 ✅ COMPLETE (Version 4.0, 20-Jul-2026) | **Updated**: 21-Jul-2026 (IST) — this header, the Phase Mapping/Summary tables, and the Master Execution Table's Summary line below were internally out of sync with this file's own §Phase H section and its 21-Jul-2026 "Last Updated" line (121/122) — fixed. 121/122 tasks DONE, 1 OPEN (G-7)
 **Project Lead**: Mahesh Kumar
 **Authority**: Single source of truth for all task tracking (consolidated from TASKS.md + TEAM_EXECUTION_MAP.md + PRE-EXECUTION-CHECKLIST.md)
 
@@ -24,7 +24,7 @@
 Tasks use the format: `[Phase]-[Task#]`  
 Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 
-### Phase Mapping (A-F)
+### Phase Mapping (A-H)
 | Phase | Name | Range | Start Condition |
 |-------|------|-------|---|
 | **A** | Architecture & Design | A-1 to A-6 | DONE |
@@ -33,7 +33,8 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **D** | Core Implementation | D-1 to D-38 | After Phase C gates clear |
 | **E** | Integration & Testing | E-1 to E-6+ | After Phase D complete |
 | **F** | Production Readiness & Launch | F-1 to F-21 (+ F-10 Backlog) | After Phase E complete |
-| **G** | Observability & Operational Excellence | G-1 to G-6 | After Phase F complete — Plan v4 enhancements |
+| **G** | Observability & Operational Excellence | G-1 to G-7 | After Phase F complete — Plan v4 enhancements |
+| **H** | Apply Improvement / Autonomous Optimization — Version 4.0 | H-0 to H-13 | Post-MVP, 20-Jul-2026 — solo-maintenance direct-commit, not a team workstream |
 
 ### Sprint Schedule (5 Sprints across Phases D–F)
 
@@ -88,7 +89,8 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **D** | Core Implementation | DONE | 100% (38/38 done) | All D tasks ✅ DONE |
 | **E** | Integration & Testing | ✅ COMPLETE | 100% (17/17 done) | All tasks done |
 | **F** | Production Readiness & Launch | ✅ COMPLETE | 100% (21/21 done) | Sprint 6 ALL DONE — F-14..F-21 all ✅ merged 05-Jul-2026; F-10 BACKLOG (VS Code, deferred) |
-| **G** | Observability & Operational Excellence (Plan v4) | ✅ COMPLETE | 100% (6/6 done) | All tasks done; F-06 Quality Drift authorized by Mahesh Kumar |
+| **G** | Observability & Operational Excellence (Plan v4) | 🟡 IN PROGRESS | 86% (6/7 done) | **G-7 OPEN** — jailbreak/injection red-team dataset (Team 8), found 17-Jul-2026 |
+| **H** | Apply Improvement / Autonomous Optimization — Version 4.0 | ✅ COMPLETE | 100% (13/13 done, 20-Jul-2026) | All tasks done; solo-maintenance direct-commit, see §Phase H below |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
 
@@ -109,7 +111,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **9** | Saurabh Kumar | Saurabh Kumar, Manju Yadav | Next.js 15, TypeScript, React, Tailwind CSS, Shadcn/UI, VS Code Extension API | E-4, E-5, E-6, F-7, D-21, D-22, F-10 (backlog) |
 | **10** | Mahesh Kumar | Mahesh Kumar, Bhavesh Patel | Python, FastAPI, PostgreSQL, Redis, GitHub Actions, Supabase | D-1, D-4, D-18, C-6, C-9a, **G-1** ✅ DONE, **G-3** ✅ DONE, **G-4** ✅ DONE |
 
-**Summary**: 10 Teams | 28 Members | 108 Tasks (Phases A-G, incl. Phase G: G-1..G-7) | A-F: 101/101 DONE | G: 6/7 DONE (G-7 OPEN — Team 8) | Overall: **107/108 — 1 OPEN**
+**Summary**: 10 Teams | 28 Members | 122 Tasks (Phases A-H, incl. Phase G: G-1..G-7, Phase H: H-0..H-13) | A-F: 101/101 DONE | G: 6/7 DONE (G-7 OPEN — Team 8) | H: 13/13 DONE (Version 4.0, solo-maintenance) | Overall: **121/122 — 1 OPEN**
 
 ---
 
@@ -379,7 +381,7 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ## Phase G -- Observability & Operational Excellence (Plan v4, IN PROGRESS)
 
-> **Context**: Phase G was approved 10-Jul-2026 after an external observability review rated the platform 9.5/10. These 6 tasks extend the existing Prometheus + Grafana + X-Trace-ID stack without adding new dependencies (ADR-007 remains in force — no Loki, Langfuse, OpenTelemetry, or Tempo). G-4 is already complete (built as M-11 Infrastructure Dashboard, commit `9fc3dbf`).
+> **Context**: Phase G was approved 10-Jul-2026 after an external observability review rated the platform 9.5/10. These 7 tasks (G-7 added 17-Jul-2026) extend the existing Prometheus + Grafana + X-Trace-ID stack without adding new dependencies (ADR-007 remains in force — no Loki, Langfuse, OpenTelemetry, or Tempo). G-4 is already complete (built as M-11 Infrastructure Dashboard, commit `9fc3dbf`).
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|

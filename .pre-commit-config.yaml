@@ -1,4 +1,4 @@
-# AutoRAG Architect v3.0 — Pre-commit Hook Configuration
+# AutoRAG Architect v4.0 — Pre-commit Hook Configuration
 # Updated: 03-Jul-2026
 # Install: uv add --group=dev pre-commit && pre-commit install
 # Run manually: pre-commit run --all-files

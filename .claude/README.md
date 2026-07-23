@@ -29,7 +29,7 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 **Read these in order:**
 
 1. **[CLAUDE.md](CLAUDE.md)** (5 min) — Master contract: rules, definitions of done, forbidden patterns
-2. **[PLAN.md](PLAN.md)** (3 min) — 6-phase roadmap, which phase you're in, team assignments
+2. **[PLAN.md](PLAN.md)** (3 min) — 8-phase roadmap (A–H), which phase you're in, team assignments
 3. **[TASK_TRACKER.md](TASK_TRACKER.md)** (2 min) — Find your task ID, acceptance criteria, blockers
 
 **Then reference as needed:**
@@ -45,7 +45,7 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 .claude/
 │
 ├── CLAUDE.md                # MASTER GOVERNANCE CONTRACT (read first)
-├── PLAN.md                  # 6-phase roadmap + team assignments
+├── PLAN.md                  # 8-phase roadmap (A–H) + team assignments
 ├── TASK_TRACKER.md          # Unified execution board (28 people) — includes task naming format
 ├── MEMORY.md                # Institutional learnings & anti-patterns
 │
@@ -122,7 +122,7 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 | File | Purpose | Read When |
 |------|---------|-----------|
 | **CLAUDE.md** | Master governance + 18 coding rules | **First thing** - Everything is here |
-| **PLAN.md** | 6-phase roadmap with team + task assignments | Need to know your phase or task |
+| **PLAN.md** | 8-phase roadmap (A–H) with team + task assignments | Need to know your phase or task |
 | **TASK_TRACKER.md** | Who's doing what + status (all 28 people) | Need to find a task or your team |
 | **adr/** | Why we chose LangGraph, Supabase, Fargate, etc | Question "why this technology?" |
 | **rules/** | 18 mandatory engineering standards (00–99) | Before writing code in your area |
