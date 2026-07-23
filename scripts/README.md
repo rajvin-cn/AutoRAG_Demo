@@ -1,6 +1,6 @@
 # 🔧 scripts — Bootstrap & Utility Scripts
 
-**Version**: v3.0 | **Updated**: 05-Jul-2026  
+**Version**: v4.0 | **Updated**: 21-Jul-2026  
 **Owner**: All Teams (shared development utilities)
 
 > This folder contains shell scripts for local development setup, infrastructure checks, and maintenance tasks.

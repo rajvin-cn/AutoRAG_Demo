@@ -2,8 +2,8 @@
 
 **Project Lead**: Mahesh Kumar
 **Guide**: Sudhanshu Kumar, Euron Consulting
-**Version**: v3.1 | **Status**: SOT Aligned | **Last Updated**: 17-Jul-2026 (IST)
-> 📊 **Project status: 107/108 tasks complete (99%)** — 1 OPEN: G-7 (jailbreak/injection red-team dataset, found 17-Jul-2026) — see [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
+**Version**: v4.0 | **Status**: SOT Aligned | **Last Updated**: 20-Jul-2026 (IST)
+> 📊 **Project status: 121/122 tasks complete (99%)** — 1 OPEN: G-7 (jailbreak/injection red-team dataset, found 17-Jul-2026) — see [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green?logo=fastapi)
@@ -93,7 +93,7 @@ The system runs **9 specialized AI agents** in a closed loop that never stops �
 
 | Layer | Technology | Why |
 |-------|-----------|-----|
-| **Backend API** | Python 3.11 + FastAPI | Async engine running all 9 agents, 38 REST endpoints |
+| **Backend API** | Python 3.11 + FastAPI | Async engine running all 9 agents, 46 REST endpoints |
 | **Agent Orchestration** | LangGraph + Redis | Deterministic state machine + async worker queue |
 | **Frontend** | Next.js 15 + TypeScript + Tailwind CSS | Dashboard for monitoring pipelines, scores, deployments |
 | **Database + Vector + Storage** | Supabase (PostgreSQL + pgvector + Storage) | One managed platform instead of three separate AWS services |
@@ -116,7 +116,11 @@ Full stack detail + rationale: [Architecture Decision Records](.claude/adr/). De
 
 ### One-Time Setup
 
-**Get your real `.env` file directly from your lead (Mahesh Kumar)** — no `.env.example` template exists; team leads distribute the real, pre-filled file directly. Place it at the repo root as `.env`, and copy the same file into `autorag-server/` and `autorag-client/`. Never create your own from scratch. Full environment variable reference: [.claude/docs/setup.md](.claude/docs/setup.md).
+Two paths, depending on what you're doing:
+- **Shared dev/staging/production work**: get your real `.env` file directly from your lead (Mahesh Kumar) — these credentials are lead-managed, not self-serve. Place it at the repo root as `.env`, and copy the same file into `autorag-server/` and `autorag-client/`.
+- **Individual local testing**: copy the real [`.env.example`](.env.example) template at the repo root to `.env` and self-serve your own free Supabase project + free Gemini/Groq API keys (~15 minutes, no lead needed) — see [`project_docs/MVP_VALIDATION_TASK.md`](project_docs/MVP_VALIDATION_TASK.md), "Creating Your Own Test Environment," for the exact steps.
+
+Never create a real `.env` containing production credentials from scratch. Full environment variable reference: [.claude/docs/setup.md](.claude/docs/setup.md).
 
 > ⚠️ Never commit `.env` — it is already in `.gitignore`.
 
@@ -215,7 +219,7 @@ uv venv && uv sync --all-groups
 uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Test at http://localhost:8000/docs (Swagger UI — all 38 endpoints). Same restart-debugging caveat as Mode 2.
+Test at http://localhost:8000/docs (Swagger UI — all 46 endpoints). Same restart-debugging caveat as Mode 2.
 
 ### Mode 4 — Frontend Only (UI Development)
 
@@ -257,7 +261,7 @@ Set `NEXT_PUBLIC_API_URL` in `autorag-client/.env.local` to point at your backen
 ```
 PROJECT-6-AutoRAG-Architect/
 ├── .claude/            ← AI Engineering Operating System (CLAUDE.md, rules/, specs/, docs/, PLAN.md, TASK_TRACKER.md)
-├── autorag-server/      ← Python backend (FastAPI + LangGraph, 9 agents, 38 endpoints)
+├── autorag-server/      ← Python backend (FastAPI + LangGraph, 9 agents, 46 endpoints)
 ├── autorag-client/      ← Next.js 15 dashboard (TypeScript)
 ├── infra/               ← AWS infrastructure as code (Terraform)
 ├── observability/       ← Prometheus + Grafana + alerts + SLOs
@@ -285,8 +289,8 @@ This README covers what the project is and how to run it. Everything else lives 
 | Detailed setup, every `.env` variable | [.claude/docs/setup.md](.claude/docs/setup.md) |
 | Docker modes (Cloud vs Local database) | [.claude/docs/docker-guide.md](.claude/docs/docker-guide.md) |
 | Daily developer commands, Git workflow, governance files | [.claude/docs/development.md](.claude/docs/development.md) |
-| 9-agent architecture, GraphState, execution phases | [.claude/docs/architecture.md](.claude/docs/architecture.md) |
-| API endpoint walkthrough (38 endpoints) | [.claude/docs/api.md](.claude/docs/api.md) |
+| 9-agent architecture, GraphState, execution phases | [.claude/docs/ARCHITECTURE.md](.claude/docs/ARCHITECTURE.md) |
+| API endpoint walkthrough (46 endpoints) | [.claude/docs/api.md](.claude/docs/api.md) |
 | Deployment gates, CI/CD, environments, AWS status | [.claude/docs/infrastructure.md](.claude/docs/infrastructure.md) |
 | Something went wrong | [.claude/docs/troubleshooting.md](.claude/docs/troubleshooting.md) |
 | System monitoring (Prometheus/Grafana/SLOs) | [observability/README.md](observability/README.md) |

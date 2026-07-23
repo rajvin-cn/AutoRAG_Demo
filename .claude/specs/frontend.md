@@ -26,9 +26,6 @@ This document details the architecture, design themes, and routing configuration
 > dark-first 12-Jul-2026, ADR-008), typography (Inter + JetBrains Mono), spacing, animation standards
 > (`prefers-reduced-motion` required), component patterns, and agent/stage color assignments.
 > **AI agents generating frontend code MUST read this file before producing any component.**
-> Note (12-Jul-2026): E-6 (`/dashboard/[id]`) does not actually exist in code despite being marked
-> done elsewhere — see `project_docs/3_PRD/AutoRAG_PRD_v3_0.md` and `PROJECT_TREE.md` for the
-> correction.
 
 ---
 

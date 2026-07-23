@@ -1,12 +1,13 @@
 /**
  * Pipeline Version History derivation (F-20) — pure, React-free, unit-testable.
  *
- * No GET /pipelines/{id}/versions endpoint exists (POST creates a version row,
- * nothing lists them) — building that is a new backend vertical slice, out of
- * scope for this contract-correctness pass (see
- * testing/results/full_api_contract_audit_11jul2026.md). Until it exists, this
- * module treats a pipeline's own `current_version` as its only known version —
- * no fabricated sibling-version data.
+ * GET /pipelines/{id}/versions now exists (20-Jul-2026, Apply Improvement
+ * feature — see apiClient.listPipelineVersions / hooks/use-pipeline-versions.ts
+ * for the real per-version rows: unified_score, recall, latency_p95_ms,
+ * cost_usd, vector_table_name). PipelineHistoryPageClient has not yet been
+ * migrated to consume that endpoint, so this module still treats a pipeline's
+ * own `current_version` as its only known version — no fabricated
+ * sibling-version data — pending that migration.
  */
 
 import type { PipelineWithRun } from "@/types";

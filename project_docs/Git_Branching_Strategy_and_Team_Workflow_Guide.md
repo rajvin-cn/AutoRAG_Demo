@@ -2,7 +2,7 @@
 
 **Project:** AutoRAG Architect
 **Audience:** All Contributors
-**Version:** v3.1 | **Updated:** 17-Jul-2026 (IST)
+**Version:** v4.0 | **Updated:** 21-Jul-2026 (IST)
 **Team:** 10 teams, 28 contributors
 
 ---
@@ -22,6 +22,12 @@ This guide explains how code moves between branches and how team members collabo
 > single-maintainer stabilization period, not a change to the branching policy itself — the moment
 > a second contributor is actively working alongside you, or active multi-person feature
 > development resumes, go back to feature branches + PRs as documented below.
+
+> **Version 4.0 note (21-Jul-2026):** the Apply Improvement / Optimizer / Immutable Versioned
+> Indexes feature (migration 0016, `OptimizerService`, 4 new API endpoints, `/evolution` frontend)
+> was delivered 20-Jul-2026 under exactly this solo-maintenance exception — direct commits to
+> `development`, not a feature branch + PR. This is consistent with the policy above, not an
+> exception to it: it was single-maintainer work with no second contributor to review against.
 
 ---
 
@@ -322,4 +328,4 @@ development ──► staging ──► main
 
 ---
 
-*AutoRAG Architect v3.0 — Euron Consulting*
+*AutoRAG Architect v4.0 — Euron Consulting*

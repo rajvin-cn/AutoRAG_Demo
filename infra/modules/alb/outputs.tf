@@ -1,4 +1,4 @@
-# AutoRAG Architect v3.0 — ALB Module Outputs
+# AutoRAG Architect v4.0 — ALB Module Outputs
 
 output "alb_arn" {
   description = "ARN of the Application Load Balancer"

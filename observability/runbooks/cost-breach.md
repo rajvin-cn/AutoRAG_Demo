@@ -20,7 +20,9 @@
 - Grafana: Daily cost bar chart shows spike > 2× last 7-day average
 - `audit_log` contains entries with `event_type = cost_limit_exceeded`
 - Improver Agent blocked: `CostGuardrail.check()` returns exceeded before generating variants
-- `/cost` page shows budget gauge at > 100%
+- (No live `/cost` dashboard page exists — Cost Analytics was removed from
+  primary nav 12-Jul-2026 for fabricating its entire dataset; use the Grafana
+  cost panels above instead — see `testing/results/DEFERRED_BACKEND_WIRING.md`)
 
 ---
 
@@ -46,8 +48,9 @@ autorag_provider_switch_total{from_provider="gemini-flash-3.5", to_provider="kim
 ```
 
 ### Step 4 — Check Improver variant count
-If Improver generated too many variants in the last improvement loop:
-Check MLflow experiment run for `variant_count` metric. Default is 3; > 5 is a cost risk.
+The Improver generates exactly 3 variants per run, hardcoded in
+`app/graph/nodes/improver.py` (no `MAX_VARIANTS` env var exists to raise this)
+— check the MLflow experiment run's logged variant runs for cost, not count.
 
 ---
 
@@ -57,7 +60,7 @@ Check MLflow experiment run for `variant_count` metric. Default is 3; > 5 is a c
 |------------|--------|
 | Token explosion | Reduce `MAX_CONTEXT_TOKENS` env var; check `TokenGuardrail` in `app/services/token_guardrail.py` |
 | Provider failover | Fix root cause of primary provider failures (see high-latency.md) |
-| Excessive Improver variants | Set `MAX_VARIANTS=3` in env; check `autorag-server/config/production/slo.yaml` cost_budgets |
+| Improver variant cost too high | Variant count is fixed at 3 (no env override); check `autorag-server/config/production/slo.yaml` cost_budgets |
 | Budget env var too low for workload | Raise `MAX_EVAL_COST_USD` after Mahesh Kumar approval |
 
 ### Emergency cost cap

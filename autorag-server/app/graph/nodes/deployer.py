@@ -175,8 +175,11 @@ async def deployer_node(state: GraphState) -> GraphState:
             },
         )
 
-    # ── Step 6: Write audit_log (INSERT-only, 12 approved event types) ────────
-    audit_event_type = "deploy_completed" if canary_ok else "deploy_rolled_back"
+    # ── Step 6: Write audit_log (INSERT-only, 14 approved event types) ────────
+    # "deploy_rolled_back" is NOT an approved event_type (APPROVED_EVENT_TYPES
+    # only has "rollback_triggered") -- using it here would raise ValueError
+    # inside AuditLogRepository.insert() on every canary rollback.
+    audit_event_type = "deploy_completed" if canary_ok else "rollback_triggered"
     async with AsyncSessionLocal() as db:
         audit_repo = AuditLogRepository(db)
         run_id_raw = state.get("run_id")

@@ -73,7 +73,7 @@ describe("deriveProposedConfig", () => {
     expect(deriveProposedConfig({ ...BASE, retrieval_k: 49 }, ["F-03"]).proposed.retrieval_k).toBe(50);
   });
 
-  it("applies overlapping codes in canonical F-01..F-05 order deterministically", () => {
+  it("applies overlapping codes in canonical F-01..F-06 order deterministically", () => {
     // F-03 (+3) then F-05 (-1) starting from k=5 → 8 → 7, regardless of input order.
     const a = deriveProposedConfig(BASE, ["F-05", "F-03"]);
     const b = deriveProposedConfig(BASE, ["F-03", "F-05"]);

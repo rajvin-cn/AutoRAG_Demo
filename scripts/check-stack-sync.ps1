@@ -1,4 +1,4 @@
-# check-stack-sync.ps1 — AutoRAG v3.0 Stack Drift Checker (Windows/PowerShell)
+# check-stack-sync.ps1 — AutoRAG v4.0 Stack Drift Checker (Windows/PowerShell)
 # Scans the project for banned old-stack terms that indicate stale v2.4 references.
 # Exits 1 (blocks commit) if any are found outside of intentionally preserved files.
 #
@@ -39,6 +39,9 @@ $excludedPaths = @(
   'mydocs\Architecture_videos',
   'node_modules',
   '.git',
+  '.venv',
+  '.turbo',
+  '__pycache__',
   'scripts\check-stack-sync'
 )
 
@@ -46,7 +49,7 @@ $extensions = @('*.md','*.yml','*.yaml','*.py','*.ts','*.tsx','*.tf','*.sh','*.p
 
 $found = $false
 
-Write-Host "AutoRAG v3.0 — Stack Sync Check (05-Jul-2026)" -ForegroundColor Cyan
+Write-Host "AutoRAG v4.0 — Stack Sync Check (05-Jul-2026)" -ForegroundColor Cyan
 Write-Host "===============================================" -ForegroundColor Cyan
 
 function Test-Excluded($filePath) {
@@ -59,11 +62,16 @@ function Test-Excluded($filePath) {
 # Check banned terms
 foreach ($term in $bannedTerms) {
   $hits = @()
+  # Bare "trace_id" is banned, but x_trace_id (the correct, required field name
+  # per Rule 86 / GraphState) contains "trace_id" as a substring -- a plain
+  # escaped-literal match always false-positives on every legitimate
+  # x_trace_id occurrence. Use a negative lookbehind for this term only.
+  $searchPattern = if ($term -eq 'trace_id') { '(?<!x_)\btrace_id\b' } else { [regex]::Escape($term) }
   foreach ($ext in $extensions) {
     Get-ChildItem -Recurse -Filter $ext -ErrorAction SilentlyContinue | ForEach-Object {
       if (-not (Test-Excluded $_.FullName)) {
-        $matches = Select-String -Path $_.FullName -Pattern ([regex]::Escape($term)) -ErrorAction SilentlyContinue
-        if ($matches) { $hits += $matches }
+        $hitMatches = Select-String -Path $_.FullName -Pattern $searchPattern -ErrorAction SilentlyContinue
+        if ($hitMatches) { $hits += $hitMatches }
       }
     }
   }
@@ -80,8 +88,8 @@ $qdrantHits = @()
 foreach ($ext in $extensions) {
   Get-ChildItem -Recurse -Filter $ext -ErrorAction SilentlyContinue | ForEach-Object {
     if (-not (Test-Excluded $_.FullName)) {
-      $matches = Select-String -Path $_.FullName -Pattern 'Qdrant' -ErrorAction SilentlyContinue
-      if ($matches) { $qdrantHits += $matches }
+      $hitMatches = Select-String -Path $_.FullName -Pattern 'Qdrant' -ErrorAction SilentlyContinue
+      if ($hitMatches) { $qdrantHits += $hitMatches }
     }
   }
 }

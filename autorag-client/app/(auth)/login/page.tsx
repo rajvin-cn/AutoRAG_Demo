@@ -57,7 +57,7 @@ const DEMO_PASS = "AutoRAG@2026";
 // rules/50-rag-system.md), which is a stronger, equally-real number.
 const STATS = [
   { value: "9", label: "Autonomous Agents", icon: Bot },
-  { value: "25+", label: "REST APIs", icon: Network },
+  { value: "46", label: "REST APIs", icon: Network },
   { value: "36", label: "Enterprise Screens", icon: LayoutDashboard },
   { value: "50+", label: "Evaluation Metrics", icon: BarChart3 },
   { value: "4", label: "Stage Retrieval", icon: Layers },

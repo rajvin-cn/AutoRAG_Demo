@@ -1,4 +1,4 @@
-# AutoRAG Architect v3.0 — IAM Core Module Outputs
+# AutoRAG Architect v4.0 — IAM Core Module Outputs
 
 output "ecs_task_execution_role_arn" {
   description = "ARN of the ECS task execution role (used in ECS task definition)"

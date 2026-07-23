@@ -27,6 +27,26 @@ jobs:
         image: redis:7-alpine
         ports:
           - 6379:6379
+      # pgvector/pgvector:pg15 -- same image docker-compose.local.yml uses for
+      # local dev (Rule 80 / CLAUDE.md testing stack: "real Supabase PostgreSQL
+      # + real Supabase Vector", never mocked). Fixed 21-Jul-2026: this job
+      # previously set DATABASE_URL to sqlite:///:memory: with no Postgres
+      # service at all -- tests/conftest.py hard-requires an async
+      # postgresql+asyncpg:// engine (pgvector columns, JSONB, UUID v7 PKs),
+      # so the backend test job could never have actually run the real suite.
+      postgres:
+        image: pgvector/pgvector:pg15
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: autorag_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
       - name: Checkout Repository
@@ -52,12 +72,19 @@ jobs:
           cd autorag-server
           uv sync --all-groups
 
+      - name: Apply Database Migrations
+        run: |
+          cd autorag-server
+          uv run alembic upgrade head
+        env:
+          DATABASE_URL: "postgresql+asyncpg://postgres:postgres@localhost:5432/autorag_test"
+
       - name: Run Backend Tests
         run: |
           cd autorag-server
           uv run pytest tests -q
         env:
-          DATABASE_URL: "sqlite:///:memory:"
+          DATABASE_URL: "postgresql+asyncpg://postgres:postgres@localhost:5432/autorag_test"
           REDIS_URL: "redis://localhost:6379"
           # Required by app.core.config.Settings (fail-fast). CI-only throwaway value — never a real secret.
           JWT_SECRET_KEY: "ci-test-jwt-secret-not-a-real-secret-0123456789"

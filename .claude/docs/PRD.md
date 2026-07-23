@@ -6,7 +6,7 @@
 
 # AutoRAG Engineering Provenance
 
-**Status**: v3.0 SOT Aligned | **Updated**: 10-Jul-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 20-Jul-2026 (IST)
 
 ---
 
@@ -50,7 +50,9 @@ RAG systems suffer from manual, iterative tuning across 5 independent technical 
 | **A**   | Core MVP & Evaluation Runtime                | Backend API, Custom PII, 3-layer evaluator (≥0.85)      | ✅     |
 | **B**   | LangGraph Orchestration & Config             | 9-agent state machine, Redis workers, Configurator UI   | ✅     |
 | **C**   | Platform Setup & Team Readiness              | Docker, Supabase, Prometheus/Grafana, API keys, starter | ✅     |
-| **D**   | Core Implementation — 9-Agent Loop           | Implement 9 agents, vector DB, retrieval, evaluation     | ✅ 100% (29/29) |
+| **D**   | Core Implementation — 9-Agent Loop           | Implement 9 agents, vector DB, retrieval, evaluation     | ✅ 100% (38/38) |
 | **E**   | Integration & Testing                        | E2E testing, security, performance, UAT                  | ✅ 100% (17/17) |
 | **F**   | Production Readiness & Launch                | ECS Fargate, blue/green, monitoring, go-live            | ✅ 100% (21/21) |
+| **G**   | Observability & Operational Excellence       | SLOs, runbooks, tenant metrics, quality drift            | 🟡 86% (6/7) — G-7 OPEN |
+| **H**   | Apply Improvement / Optimizer — Version 4.0  | Immutable Versioned Indexes, closed-loop optimization     | ✅ 100% (13/13) |
 

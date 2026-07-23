@@ -34,6 +34,11 @@ const ACCEPTED_TYPES = [
   "text/csv",
 ];
 
+// Matches the real, non-negotiable Supabase Storage Free-plan bucket limit
+// (confirmed 20-Jul-2026) -- raising this client-side check any higher would
+// let a large upload sit for minutes only to fail with a 413 from Supabase,
+// not this app. If the project ever moves off the Free plan and the bucket
+// limit is raised in the Supabase dashboard, raise this to match.
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 
 // Display labels, in the same order as ACCEPTED_TYPES -- keep both in sync.
@@ -82,7 +87,7 @@ export default function UploadPanel({ onUploadComplete, projectId, pipelinesLoad
       return `Invalid file type: ${file.type}`;
     }
     if (file.size > MAX_FILE_SIZE) {
-      return `File too large: ${(file.size / 1024 / 1024).toFixed(1)}MB (max 50MB)`;
+      return `File too large: ${(file.size / 1024 / 1024).toFixed(1)}MB (max ${MAX_FILE_SIZE / 1024 / 1024}MB)`;
     }
     return null;
   };
@@ -205,7 +210,7 @@ export default function UploadPanel({ onUploadComplete, projectId, pipelinesLoad
               {ext}
             </span>
           ))}
-          <span className="text-xs text-muted-foreground/70">&middot; max 50MB</span>
+          <span className="text-xs text-muted-foreground/70">&middot; max {MAX_FILE_SIZE / 1024 / 1024}MB</span>
         </div>
         <p className="text-xs text-muted-foreground/70 mb-4">
           Scanned or image-only PDFs are automatically processed via Gemini OCR

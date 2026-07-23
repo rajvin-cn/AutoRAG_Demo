@@ -1,8 +1,8 @@
-# dev-setup.ps1 — AutoRAG v3.0 local dev bootstrap (Windows/PowerShell)
+# dev-setup.ps1 — AutoRAG v4.0 local dev bootstrap (Windows/PowerShell)
 # Updated: 17-Jul-2026
 $ErrorActionPreference = "Stop"
 
-Write-Host "AutoRAG Architect v3.0 — local dev bootstrap" -ForegroundColor Cyan
+Write-Host "AutoRAG Architect v4.0 — local dev bootstrap" -ForegroundColor Cyan
 
 if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
   Write-Error "npm is required (Node.js 20+). Install from https://nodejs.org"
@@ -30,7 +30,7 @@ if ($missingEnv) {
   exit 1
 }
 
-Write-Host "Installing npm workspace dependencies (frontend + vscode-extension)..." -ForegroundColor Yellow
+Write-Host "Installing npm workspace dependencies (frontend)..." -ForegroundColor Yellow
 npm install
 
 Write-Host "Installing backend Python dependencies (via uv)..." -ForegroundColor Yellow
@@ -66,6 +66,6 @@ Write-Host ""
 Write-Host "Verify everything is working:" -ForegroundColor Cyan
 Write-Host "  http://localhost:3000           — Next.js dashboard"
 Write-Host "  http://localhost:8000/health    — FastAPI health check"
-Write-Host "  http://localhost:8000/docs      — Swagger UI (38 endpoints)"
+Write-Host "  http://localhost:8000/docs      — Swagger UI (46 endpoints)"
 Write-Host ""
 Write-Host "See .claude/docs/setup.md for the full setup guide." -ForegroundColor DarkCyan

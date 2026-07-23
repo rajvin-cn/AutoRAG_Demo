@@ -33,7 +33,7 @@
 | 4   | Compressor     | Reduce context to fit LLM token budget          |
 | 5   | Evaluator      | Calculate Unified Score + RAGAS + Adversarial   |
 | 6   | Observer       | Watch production latency, cost, quality         |
-| 7   | Diagnoser      | Classify root cause (5 failure types)           |
+| 7   | Diagnoser      | Classify root cause (6 failure types, F-01…F-06) |
 | 8   | Improver       | Generate better hyperparameter variants         |
 | 9   | Deployer       | Blue/Green ECS Fargate deploy + auto-rollback   |
 
@@ -519,8 +519,8 @@ Auto-rollback if within 10-minute canary window:
 | Operational Learnings & Institutional Memory | [MEMORY.md](MEMORY.md)                                 |
 | Architectural Decision Records               | [adr/](adr/)                                           |
 | 18 Coding Rules (full detail)                | [rules/coding-standards.md](rules/coding-standards.md) |
-| PRD v3.0                                     | [project_docs/3_PRD/AutoRAG_PRD_v3_0.md](../project_docs/3_PRD/AutoRAG_PRD_v3_0.md) |
-| Architecture v3.0                            | [project_docs/4_Architecture/AutoRAG_Architecture_v3_0.md](../project_docs/4_Architecture/AutoRAG_Architecture_v3_0.md) |
+| PRD v4.0                                     | [project_docs/3_PRD/AutoRAG_PRD_v4_0.md](../project_docs/3_PRD/AutoRAG_PRD_v4_0.md) |
+| Architecture v4.0                            | [project_docs/4_Architecture/AutoRAG_Architecture_v4_0.md](../project_docs/4_Architecture/AutoRAG_Architecture_v4_0.md) |
 | Team Assignments                             | `project_docs/Project_Team_Allocation-1.pdf` (internal) |
 
 ---

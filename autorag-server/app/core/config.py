@@ -354,7 +354,7 @@ class Settings(BaseSettings):
                 "Cannot start without provider pricing — Rule 86."
             )
         with pricing_path.open() as f:
-            self.model_pricing = yaml.safe_load(f).get("providers", {})
+            self.model_pricing = yaml.safe_load(f).get("cost_per_token_usd", {})
         return self
 
     # ─────────────────────────────────────────────────────────────

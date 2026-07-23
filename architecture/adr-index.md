@@ -1,6 +1,6 @@
 # AutoRAG Architect — ADR Index
 
-**Updated**: 09-Jul-2026 | ADR-007 added — observability stack evaluation
+**Updated**: 21-Jul-2026 | ADR-008 and ADR-009 added — frontend theme decisions
 
 > Full ADR files: [.claude/adr/](../.claude/adr/)
 
@@ -113,6 +113,28 @@ Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
 - **TruLens / Arize Phoenix** — RAGAS already covers RAG evaluation; drift detection planned as internal v4 enhancement
 - **OpenTelemetry + Tempo** — genuinely additive but 2-engineer-week migration cost defers it to Phase 2
 **v4 enhancements pre-approved** (no new ADR gate): Pyroscope profiling, business metrics counters, AI Ops Grafana dashboard, AI drift detection via `evaluation_runs`
+
+---
+
+## ADR-008 — Frontend Theme: Light-First (Flip from Dark-First)
+
+**File**: [.claude/adr/008-light-first-theme.md](../.claude/adr/008-light-first-theme.md)
+**Status**: ✅ Accepted — Mahesh Kumar, 12-Jul-2026
+**Decision**: Flip the platform default from dark-first to light-first ("AutoRAG Intelligence Control Center" — canvas `#F6F8FC`, white cards, functional color-per-loop-stage). Dark mode remains fully supported as an opt-in (`darkMode: 'class'` unchanged).
+**Why**: A dark "AI ops command center" aesthetic reads as generic; a light, calm, evidence-driven UI better matches AutoRAG's real differentiator (a self-improving loop with real metrics at every step).
+**Constraints**:
+- `/login` is the one deliberate, documented dark-mode exception (predates and is independent of this decision)
+- Brand accent (`text-orange-500` wordmark) is unaffected by either theme
+- All new component work implements light Tailwind classes as the default, with `dark:` variants added per `frontend_design.md` §14
+
+---
+
+## ADR-009 — Rule 25's Dark-First Wording Was Never Actually Accepted
+
+**File**: [.claude/adr/009-dark-first-theme-reversal.md](../.claude/adr/009-dark-first-theme-reversal.md)
+**Status**: ⚠️ Not accepted (verified 20-Jul-2026 deep audit)
+**Decision**: Records that a prior draft status of "Proposed — awaiting Project Leads sign-off" for reverting to dark-first was corrected during a governance audit — Rule 25 documents light-first (ADR-008) as the real, current default, and no sign-off ever reversed that.
+**Why it exists**: Prevents a stale "Proposed" status from being mistaken for a live, pending decision by a future reader or AI agent.
 
 ---
 

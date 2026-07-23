@@ -6,7 +6,7 @@
 
 # AutoRAG Engineering Provenance
 
-**Status**: v3.0 SOT Aligned | **Updated**: 17-Jul-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 20-Jul-2026 (IST)
 
 ---
 
@@ -70,7 +70,7 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 ## 5-Layer Platform Model
 
 1. **Layer 1 — Dashboard**: Next.js 15 (`autorag-client/`) — 30+ screens (Sprint 4 + Sprint 6 + Phase G), Tailwind + shadcn/ui
-2. **Layer 2 — API Service**: FastAPI, 42 REST endpoints (`autorag-server/app/routes/`)
+2. **Layer 2 — API Service**: FastAPI, 46 REST endpoints, live-schema verified (`autorag-server/app/routes/` + 4 app-level/instrumentator routes — see `specs/api-design.md` §1)
 3. **Layer 3 — Task Queue**: Redis + LangGraph state machine (`autorag-server/app/core/workflow.py`)
 4. **Layer 4 — Agents**: 9 Python agent nodes (`autorag-server/app/graph/nodes/`)
 5. **Layer 5 — Data Layer**: Supabase PostgreSQL (metadata + LangGraph checkpoints), Supabase Vector/pgvector (embeddings), Supabase Storage (raw docs)
@@ -219,18 +219,19 @@ The project is structured in **7 phases** (A–G) executed sequentially:
 | **Phase D** | Core Implementation — 9-Agent Loop | Implement all 9 agents, vector DB isolation, retrieval pipeline, evaluation metrics | ✅ Complete (38/38 tasks) |
 | **Phase E** | Integration & Testing | End-to-end testing, security validation, performance tuning, UAT completion | ✅ Complete (17/17 tasks) |
 | **Phase F** | Production Readiness & Launch | ECS Fargate deployment, blue/green strategy, monitoring/alerts, go-live checklist | ✅ Complete (21/21 tasks) |
-| **Phase G** | Observability & Operational Excellence | SLOs + config_loader, 5 runbooks, tenant metrics, 8-panel Grafana dashboard, quality drift | ✅ Complete (6/6 tasks, 10-Jul-2026) |
+| **Phase G** | Observability & Operational Excellence | SLOs + config_loader, 5 runbooks, tenant metrics, 8-panel Grafana dashboard, quality drift | 🟡 6/7 (86%) — **G-7 (jailbreak/injection red-team dataset, Team 8) still OPEN** |
+| **Phase H** | Apply Improvement / Autonomous Optimization — Version 4.0 | Immutable Versioned Indexes + closed-loop pipeline optimization endpoints | ✅ Complete (13/13 tasks, 20-Jul-2026) |
 
 > 💡 **Sequential execution with parallel team work:** Each phase gates the next. Within a phase, all 10 teams work in parallel on their components. See [.claude/TASK_TRACKER.md](../TASK_TRACKER.md) for detailed task breakdown and team assignments.
 
-**All phases complete — 107/107 tasks done (100%).** See [TASK_TRACKER.md](../TASK_TRACKER.md) for full history and per-team acceptance criteria (the per-team starter kits that guided this work are no longer needed now that all 107 tasks are done, and were removed 17-Jul-2026).
+**121/122 tasks done — 1 OPEN (G-7).** See [TASK_TRACKER.md](../TASK_TRACKER.md) for full history and per-team acceptance criteria (the per-team starter kits that guided Phase A-G work are no longer needed now that those phases are done, and were removed 17-Jul-2026).
 
 ## See Also
 
 | Need... | Read... |
 |---------|---------|
 | Team roster and roles | [.claude/TASK_TRACKER.md](../TASK_TRACKER.md) |
-| 38-endpoint API walkthrough | [api.md](api.md) |
+| 46-endpoint API walkthrough | [api.md](api.md) |
 | Deployment gates, CI/CD, environments | [infrastructure.md](infrastructure.md) |
 | Frozen contracts | [DB_SCHEMA.md](DB_SCHEMA.md), [GRAPH_STATE.md](GRAPH_STATE.md), [API_SPEC.md](API_SPEC.md) |
 

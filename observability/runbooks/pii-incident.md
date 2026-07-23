@@ -9,10 +9,13 @@
 
 ## Trigger Conditions
 
-- `audit_log` entry with `event_type = pii_detected` where `masked = false`
+- `audit_log` entry with `event_type = guardrail_blocked` and a PII-related
+  `guardrail_block_reason` (the real 14 `APPROVED_EVENT_TYPES` in
+  `app/models/audit_log.py` have no dedicated `pii_detected` type — masking
+  failures surface via the guardrail pipeline's block event; a successful
+  redaction is the separate `pii_redacted` event)
 - `GraphState` checkpoint contains raw email, phone, access token, or credential
-- `/api/v1/security` endpoint reports PII detection count > 0 with `masked=false`
-- Guardrail Rule 6 fires: PII enters LangGraph state unmasked
+- Guardrail Rule 6 (`ai-guardrails.md`) fires: PII enters LangGraph state unmasked
 
 ---
 
@@ -28,29 +31,48 @@
 ## Immediate Containment (Do First)
 
 ### Step 1 — Block the affected pipeline
+There is no dedicated pause endpoint or "paused" `PipelineStatus` value in the
+real backend (`PipelineStatus` is `draft | pending | running | ready | failed
+| decommissioned` — `app/models/pipeline.py`). The real, available emergency
+containment action is the soft-delete route (never hard-deletes; sets
+`deleted_at` — `app/services/pipeline_service.py`), which stops the pipeline
+from being selectable for any further evaluation/deploy dispatch:
 ```bash
-curl -X POST http://localhost:8000/api/v1/pipelines/{pipeline_id}/pause \
+curl -X DELETE http://localhost:8000/api/v1/pipelines/{pipeline_id} \
   -H "X-Trace-ID: <x_trace_id>"
 ```
 
 ### Step 2 — Identify scope
 ```sql
--- Find which chunks contain unmasked PII
-SELECT chunk_id, source_uri, created_at
+-- Find guardrail blocks with a PII-related reason (see Trigger Conditions above --
+-- there is no dedicated pii_detected event type; guardrail_blocked is the real one)
+SELECT id, run_id, payload, created_at
 FROM audit_log
-WHERE event_type = 'pii_detected'
-  AND metadata->>'masked' = 'false'
+WHERE event_type = 'guardrail_blocked'
+  AND payload->>'guardrail_block_reason' ILIKE '%pii%'
   AND created_at > NOW() - INTERVAL '24 hours'
 ORDER BY created_at DESC;
 ```
 
-### Step 3 — Isolate affected vector tables
-Affected tables follow the naming convention `autorag_{pipeline_id}_{version}`.
-Do NOT delete — rename and quarantine:
+### Step 3 — Isolate affected chunk rows
+Version 4.0 (migration 0016) replaced per-pipeline-version physical tables
+with a single shared `pipeline_chunks` table, partitioned by
+`pipeline_version_id` + `organization_id` (see `docs/DB_SCHEMA.md` addendum
+"Immutable Versioned Indexes") — there is no longer a per-pipeline table to
+rename. Quarantine by marking the affected version's rows unqueryable at the
+application layer (never delete — Rule 30 soft-delete discipline) rather than
+a table-level rename:
 ```sql
-ALTER TABLE autorag_{pipeline_id}_{version}
-  RENAME TO autorag_{pipeline_id}_{version}_QUARANTINED;
+-- Identify the affected version's row scope first
+SELECT pipeline_version_id, organization_id, COUNT(*)
+FROM pipeline_chunks
+WHERE pipeline_version_id = '<affected_pipeline_version_id>'
+GROUP BY pipeline_version_id, organization_id;
 ```
+Then roll back the pipeline to a prior, unaffected version via
+`POST /api/v1/pipelines/{pipeline_id}/rollback` (real, reversible — never
+touches vector rows directly) so the affected version's rows are no longer
+served, while a fix is developed for permanently removing them.
 
 ---
 
@@ -65,7 +87,8 @@ curl http://localhost:8000/api/v1/jobs/{job_id}
 ```
 
 ### Step 5 — Identify the PII type
-From `audit_log.metadata.pii_types`:
+The real `audit_log` column is `payload` (JSONB, GIN-indexed), not `metadata`.
+From `audit_log.payload`:
 - `email` — email address leaked
 - `phone` — phone number leaked
 - `credential` — API key or token leaked
@@ -85,10 +108,10 @@ from app.guardrails.input.pii_detector import mask_pii
 
 | Issue | Action |
 |-------|--------|
-| Masking function not called | Add `mask_pii_in_chunks()` call before `builder` node write |
+| Masking function not called | Add `mask_pii()` / `mask_pii_with_counts()` call (`app/guardrails/input/pii_detector.py`) before `builder` node write |
 | Masking pattern missed new PII type | Update PII regex in `security/guardrails/policies/pii-policy.md` |
 | PII in checkpoints | Clear LangGraph `checkpoints` table entries for the affected `thread_id` |
-| PII in Supabase Vector | Drop quarantined table and re-ingest with masking fixed |
+| PII in `pipeline_chunks` | Roll back to a prior version (Step 3 above), fix masking, then re-ingest as a new version — never delete the affected rows directly (Rule 30 soft-delete discipline) |
 
 ---
 
@@ -102,7 +125,9 @@ from app.guardrails.input.pii_detector import mask_pii
 
 ## Post-Incident
 
-1. Write `audit_log` entry: `event_type = pii_incident_resolved` with scope, resolution, reviewer
+1. Write `audit_log` entry: `event_type = pii_redacted` (the real approved type
+   for successful redaction evidence — there is no dedicated `*_resolved` event
+   type) with scope, resolution, reviewer in the `payload`
 2. Update `security/guardrails/policies/pii-policy.md` with new PII pattern if applicable
 3. Add PII type to `security/guardrails/test-datasets/adversarial-qa.json` test set
 4. Run full re-ingestion of affected pipeline with masking verified

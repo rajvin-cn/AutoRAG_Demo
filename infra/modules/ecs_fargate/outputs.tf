@@ -1,4 +1,4 @@
-# AutoRAG Architect v3.0 — ECS Fargate Module Outputs
+# AutoRAG Architect v4.0 — ECS Fargate Module Outputs
 
 output "cluster_arn" {
   description = "ARN of the ECS cluster"

@@ -10,7 +10,7 @@ from pydantic import BaseModel
 
 
 class APIResponse(BaseModel):
-    """Standard response wrapper for all 14 endpoints."""
+    """Standard response wrapper for all 46 endpoints."""
 
     status: str  # "success" | "error"
     data: Any  # endpoint-specific payload

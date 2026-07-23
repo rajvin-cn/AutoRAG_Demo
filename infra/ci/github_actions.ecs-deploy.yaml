@@ -1,7 +1,8 @@
-# AutoRAG Architect v3.0 — ECS Blue/Green Deploy Reference
+# AutoRAG Architect v4.0 — ECS Blue/Green Deploy Reference
 #
 # This file documents the ECS CodeDeploy Blue/Green deployment configuration.
-# The actual GitHub Actions workflow is at: .github/workflows/lint.yml (stages 7-8).
+# The actual GitHub Actions workflow is at: .github/workflows/deploy.yml (stages 4-8).
+# (lint.yml is Stage 1 only — lint/type-check; it does not deploy anything.)
 #
 # HOW BLUE/GREEN WORKS IN THIS PROJECT:
 # ─────────────────────────────────────

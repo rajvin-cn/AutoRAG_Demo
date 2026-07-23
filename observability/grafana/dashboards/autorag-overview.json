@@ -183,6 +183,7 @@
         "y": 0
       },
       "id": 3,
+      "description": "GAP: autorag_unified_score is not in app/metrics.py's Rule 86 registry -- this panel has no live data source today. unified_score is real and persisted per-run (evaluation_runs.unified_score), just never exported as a Prometheus metric. Query the DB / MLflow for the real value until this is wired up.",
       "options": {
         "reduceOptions": {
           "calcs": [
@@ -295,7 +296,7 @@
           "placement": "bottom"
         }
       },
-      "title": "Request Latency \u00e2\u20ac\u201d p50 / p95 / p99",
+      "title": "Request Latency \u2014 p50 / p95 / p99",
       "type": "timeseries",
       "targets": [
         {
@@ -353,7 +354,7 @@
           "placement": "bottom"
         }
       },
-      "title": "Request Rate \u00e2\u20ac\u201d 2xx / 4xx / 5xx",
+      "title": "Request Rate \u2014 2xx / 4xx / 5xx",
       "type": "timeseries",
       "targets": [
         {
@@ -585,7 +586,7 @@
   },
   "timepicker": {},
   "timezone": "browser",
-  "title": "AutoRAG \u00e2\u20ac\u201d System Overview",
+  "title": "AutoRAG \u2014 System Overview",
   "uid": "autorag-overview",
   "version": 1
 }

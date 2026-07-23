@@ -1,8 +1,11 @@
 # AutoRAG Architect — Introduction & Vision
 
-**Version**: v3.0 | **Status**: Production Ready | **Date**: 17-Jul-2026
-**Platform**: Self-Improving RAG with Autonomous Knowledge Compression & Unified API Gateway
+**Version**: v4.0 | **Status**: Production Ready | **Date**: 21-Jul-2026
+**Platform**: Self-Improving RAG with Autonomous Knowledge Compression, Closed-Loop Optimization & Unified API Gateway
 **Organization**: Euron AI Product Engineering 2.0
+
+> **Supersedes v3.0** (archived at `project_docs/archive/v3.0/1_Introduction/Introduction.md`).
+> v3.0 is frozen for historical/audit reference only — do not treat it as current.
 
 ---
 
@@ -12,7 +15,25 @@
 
 The platform replaces 2–3 engineering days per iteration of manual tuning with a 9-agent autonomous loop that reduces time-to-first-deployment from weeks to hours. Every deployment is governed by a non-bypassable **Unified Score** gate (≥0.85 required).
 
-**Core innovation**: Deterministic LangGraph orchestration + 3-layer evaluation (Unified Score + RAGAS + Adversarial Q&A) + intelligent failure diagnosis + blue/green ECS Fargate deployment.
+**Core innovation**: Deterministic LangGraph orchestration + 3-layer evaluation (Unified Score + RAGAS + Adversarial Q&A) + intelligent failure diagnosis + blue/green ECS Fargate deployment + a real, closed **Apply Improvement / Optimizer loop** (new in v4.0) with genuine per-version vector isolation.
+
+---
+
+## What's New in Version 4.0
+
+Version 4.0 closes the loop the platform's own vision always described: Improver's recommendations were previously read-only — a human had to manually re-implement them. v4.0 makes them **applyable**.
+
+| Capability | What it does |
+|---|---|
+| **Apply Improvement** | `POST /pipelines/{id}/apply-improvement` — applies one real Improver candidate, persists a new pipeline version, rebuilds the index, and dispatches re-evaluation in the background. Never fabricates a result — a worse score is reported honestly, not clamped. |
+| **Immutable Versioned Indexes** | A rebuild no longer overwrites the prior version's vectors. Chunks live in a single shared `pipeline_chunks` table (migration 0016), partitioned by `pipeline_version_id` + `organization_id` — replacing the old one-physical-table-per-version design. Every version's vectors remain queryable and comparable. |
+| **Version History** | `GET /pipelines/{id}/versions` — real per-version metrics (unified_score, recall, latency_p95_ms, cost_usd, score_delta) sourced from the evaluation run that produced each version. |
+| **Bounded Autonomous Optimization** | `POST /pipelines/{id}/optimize` — a bounded multi-iteration loop (target score / max iterations / 3-consecutive-no-improvement stop, faithfulness < 0.5 hard block) that repeatedly applies, rebuilds, and re-evaluates without a human in the loop for each step. |
+| **Rollback** | `POST /pipelines/{id}/rollback` — points a pipeline back at an earlier version's config. Real and reversible; never touches vector rows directly (each version's rows are already isolated). |
+
+**Architecturally**, this is not a 10th LangGraph agent. `OptimizerService` (`app/services/optimizer_service.py`) sits at the orchestration layer and drives repeated whole-graph dispatches through the existing `ingestion` entry point, reusing the same `variant_config` seeding mechanism Improver's own in-graph retry loop already used. Zero `GraphState` or graph-topology changes — the frozen 9-agent contract is untouched.
+
+**REST surface**: 46 live endpoints (was 38 in v3.0) — the 4 new ones are `apply-improvement`, `versions`, `optimize`, `rollback`, all under `/api/v1/pipelines/{id}/*`.
 
 ---
 
@@ -56,7 +77,7 @@ Your Documents (PDFs, manuals, policies)
 
 ## What AutoRAG Architect Does
 
-AutoRAG turns manual RAG tuning into an **automated closed-loop system**:
+AutoRAG turns manual RAG tuning into an **automated closed-loop system** — and, as of v4.0, a genuinely *closeable* one:
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -67,10 +88,12 @@ AutoRAG turns manual RAG tuning into an **automated closed-loop system**:
 │    2. Evaluate     → Score with 3-layer evaluation       │
 │    3. Observe      → Monitor for degradation             │
 │    4. Diagnose     → Classify root cause                 │
-│    5. Improve      → Generate better variants            │
+│    5. Improve      → Generate better variants             │
 │    6. Approve      → Human gate (if needed)              │
-│    7. Deploy       → Blue/Green ECS with auto-rollback   │
-│    8. Monitor      → Continuous feedback loop            │
+│    7. Apply        → NEW (v4.0) — persist + rebuild the   │
+│                       chosen variant as a new version     │
+│    8. Deploy       → Blue/Green ECS with auto-rollback   │
+│    9. Monitor       → Continuous feedback loop            │
 │                                                           │
 │    [If score drops] → Loop back to Diagnose              │
 │    [If score ≥0.85] → Deploy automatically              │
@@ -78,24 +101,24 @@ AutoRAG turns manual RAG tuning into an **automated closed-loop system**:
 └─────────────────────────────────────────────────────────┘
 ```
 
-**No manual tuning required.** The system learns what works and what doesn't.
+**No manual tuning required.** The system learns what works and what doesn't — and, since v4.0, can act on it directly.
 
 ---
 
 ## How It Works: 9-Agent LangGraph System
 
-AutoRAG runs 9 specialized agents (as LangGraph nodes) that work together in an explicit state machine:
+AutoRAG runs 9 specialized agents (as LangGraph nodes) that work together in an explicit state machine. This 9-agent contract is unchanged by v4.0 — Apply Improvement / Optimizer is an orchestration-layer service that dispatches the same graph repeatedly, not a new node:
 
-| # | Agent | Responsibility | Key Innovation in v3.0 |
+| # | Agent | Responsibility | Key Innovation |
 |---|-------|-----------------|----------------------|
 | 1 | **Ingestion** | Load, classify, PII-scan, chunk documents | 3 chunking strategies: Semantic + Hierarchical + Late Chunking |
-| 2 | **Query Rewriter** | Rewrite ambiguous or poorly formed user queries | NEW — improves retrieval precision immediately |
-| 3 | **Builder** | Embed chunks; create vector tables; configure retrieval | Hybrid (Dense + BM25) + Cross-encoder Reranker + HyDE |
-| 4 | **Context Compressor** | Compress retrieved context before LLM call | NEW — directly fixes Context Overflow failure type |
+| 2 | **Query Rewriter** | Rewrite ambiguous or poorly formed user queries | Improves retrieval precision immediately |
+| 3 | **Builder** | Embed chunks; write to the shared `pipeline_chunks` table; configure retrieval | Hybrid (Dense + BM25) + Cross-encoder Reranker + HyDE; per-version isolation via migration 0016 (v4.0) |
+| 4 | **Context Compressor** | Compress retrieved context before LLM call | Directly fixes Context Overflow failure type |
 | 5 | **Evaluator** | Generate Q&A; compute Unified Score + RAGAS + Adversarial | 3-layer evaluation stack; mandatory safety gates |
-| 6 | **Observer** | Monitor score trends, query success rate, cost vs quality | Flags degradation before users notice |
-| 7 | **Diagnoser** | Classify failures into 5 types; generate recommendations | Enhanced with RAGAS signals + LLM judge reasoning |
-| 8 | **Improver** | Generate 3–5 variants; test; submit best for approval | Targets Unified Score ≥ 0.85 |
+| 6 | **Observer** | Monitor score trends, query success rate, cost vs quality | Flags degradation before users notice; 5-run quality-drift window (G-6) |
+| 7 | **Diagnoser** | Classify failures into 6 types; generate recommendations | Enhanced with RAGAS signals + LLM judge reasoning |
+| 8 | **Improver** | Generate 3 variants; test; submit best for approval | Targets Unified Score ≥ 0.85; candidates are now directly **applyable** (v4.0) |
 | 9 | **Deployer** | Deploy best-scoring version to ECS Fargate with health checks | Blue/Green strategy + 10-minute canary + auto-rollback |
 
 ---
@@ -136,15 +159,15 @@ Unified Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
 
 ## Failure Types: How AutoRAG Diagnoses Problems
 
-When a pipeline's score drops, the **Diagnoser** classifies the root cause into one of **6 failure types**:
+When a pipeline's score drops, the **Diagnoser** classifies the root cause into one of **6 failure types** (verbatim from `app/graph/nodes/diagnoser.py`):
 
 | Failure Type | Symptom | AutoRAG Fix |
 |-------------|---------|------------|
-| **F-01: Retrieval Miss** | Correct documents not in top-5 | Swap retrieval strategy; adjust top_k; tune embeddings |
-| **F-02: Context Overflow** | LLM context window exceeded | Use Context Compressor; switch to hierarchical chunking |
-| **F-03: Hallucination** | Generated answer contradicts documents | Tighten Faithfulness threshold; add negative constraints |
-| **F-04: Answer Incompleteness** | Generated answer misses key details | Increase prompt verbosity; expand context window |
-| **F-05: Latency Spike** | p95 query response > 3s | Reduce vector dimension; enable reranker caching |
+| **F-01: Retrieval Miss** | Retrieved chunks empty or all low-score | Swap retrieval strategy; adjust top_k; tune embeddings |
+| **F-02: Context Overflow** | token_count exceeds budget | Use Context Compressor; switch to hierarchical chunking |
+| **F-03: Hallucination** | faithfulness < 0.5 | Tighten Faithfulness threshold; add negative constraints |
+| **F-04: Answer Incomplete** | Low unified_score but faithfulness OK | Increase prompt verbosity; expand context window |
+| **F-05: Latency Spike** | latency_p95_ms > 3000ms | Reduce vector dimension; enable reranker caching |
 | **F-06: Quality Drift** | Sustained multi-run score decline (not a single acute drop) | Observer flags trend over a 5-run window; triggers Improver loop (added G-6) |
 
 ---
@@ -156,8 +179,9 @@ When a pipeline's score drops, the **Diagnoser** classifies the root cause into 
 - **Faithfulness < 0.5** blocks deployment (non-bypassable)
 - **Adversarial Q&A fabrication** = hallucination failure (hard block)
 - **Model upgrades** always require human approval (Mandatory Gate)
-- **PII is masked, not blocked** — canonical PII engine redacts in-line and ingestion continues; a `pii_redacted` audit_log event records safe metadata (corrected 13-Jul-2026, P0.7-4 — see PRD §12.1)
+- **PII is masked, not blocked** — canonical PII engine redacts in-line and ingestion continues; a `pii_redacted` audit_log event records safe metadata
 - **Prompt injection defence** via delimited blocks + JSON schema validation
+- **Version isolation (v4.0)** — a rebuild never overwrites another version's `pipeline_chunks` rows; every query and write is scoped by `organization_id` AND `pipeline_version`
 
 ### Approval Framework
 
@@ -190,16 +214,16 @@ Every important action is recorded in an **append-only audit log** that can neve
 
 ## Architecture Highlights
 
-### Technology Stack — v3.0 Unified
+### Technology Stack — v4.0
 
 | Layer | Technology | Why |
 |-------|-----------|-----|
 | **Orchestration** | LangGraph | Explicit state machine; deterministic; testable |
-| **LLM Routing** | EURI Unified Gateway | Primary: Gemini Flash 3.5 → Fallback: KiMi K2.6 → Gemini 3.5 |
+| **LLM Routing** | Configurable provider chain (`CHAT_PROVIDER_ORDER`) | Default: Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5, routed through EURI unless provider-specific env vars are set |
 | **Embeddings** | Gemini Embedding 2 | Production standard; 768-dim; high quality |
 | **Reranking** | Cohere Rerank v3 | Cross-encoder; highest ROI retrieval improvement |
 | **Database** | Supabase PostgreSQL | Operational DB + audit log + LangGraph checkpoints |
-| **Vector Store** | Supabase Vector (pgvector) | HNSW indexing; one table per pipeline version |
+| **Vector Store** | Supabase Vector (pgvector) | HNSW indexing; shared `pipeline_chunks` table, versioned partitions (v4.0, migration 0016) |
 | **Object Storage** | Supabase Storage | Raw documents, chunks, ML artifacts |
 | **Cache & Queue** | Redis | LangGraph checkpoint cache; task queue |
 | **Deployment** | AWS ECS Fargate | Serverless containers; blue/green strategy; auto-rollback |
@@ -227,31 +251,17 @@ Current Production (Blue)     New Version (Green)
 
 ---
 
-## The Timeline: 7-Week Path to Launch
-
-| Week | Focus | Deliverable | Milestone |
-|------|-------|-------------|-----------|
-| W1 | Foundation | Docker Compose, PostgreSQL, integration tests, CI/CD | `/health` → 200 |
-| W2 | Ingestion + RAG Runtime | Chunking (3 strategies), vector indexing, retrieval | Upload PDF → ask question → get chunks |
-| W3 | Evaluator + Observer | 3-layer evaluation, LangGraph migration | Unified Score + RAGAS + adversarial pass |
-| W4 | Diagnoser + Improver | Failure classification, variant generation, Configurator | Full loop — score improves automatically |
-| W5 | Dashboard MVP | Dashboard pages, Score Card, Approval Queue, ECS staging (grew to 36 pages by launch) | Dashboard live on staging |
-| W6 | Testing + Human Calibration | ≥90% LangGraph edge coverage (Rule 80), golden dataset, security audit | Human score correlation ≥ 0.85 |
-| W7 | ECS Production + Launch | Final QA, production deploy, v3.0 release | Live on production ECS |
-
----
-
 ## Business Impact: ROI & Pricing
 
 ### Time Savings
 - **Before AutoRAG**: 2–3 engineering days per iteration × 4 iterations/month = 8–12 days/month wasted on manual tuning
-- **With AutoRAG**: 4 hours to deploy; Improver loop runs automatically; Observable feedback loop
+- **With AutoRAG v4.0**: 4 hours to deploy; Apply Improvement closes the loop without a manual re-implementation step; Observable feedback loop
 - **Net savings**: ₹32 Lakhs per enterprise customer per year (₹54L manual cost → ₹22L with AutoRAG)
 
 ### Pricing Tiers
 | Tier | Audience | Price | Includes |
 |------|----------|-------|----------|
-| **Open Source** | Researchers, indie founders | Free | Full 9-agent system; self-hosted |
+| **Open Source** | Researchers, indie founders | Free | Full 9-agent system + Apply Improvement/Optimizer; self-hosted |
 | **Pro Self-Hosted** | Teams ≤10 engineers | ₹3 Lakh/year | Email support; managed updates |
 | **Enterprise Self-Hosted** | Mid-market & enterprise | ₹12–25 Lakh/year | Dedicated support; SLA 99.5%; SSO + RBAC |
 | **Enterprise Cloud** | Managed SaaS preference | ₹25–60 Lakh/year | Fully managed ECS; SLA 99.9%; multi-tenant |
@@ -269,15 +279,15 @@ Current Production (Blue)     New Version (Green)
 
 **1. Neha Sharma — ML Engineer (Series B Fintech)**
 - Pain: 3 days per iteration; no objective quality metric
-- Solution: Unified Score on every run; Diagnoser identifies failure type; Observer alerts before users notice
+- Solution: Unified Score on every run; Diagnoser identifies failure type; Observer alerts before users notice; Apply Improvement removes the manual re-implementation step
 
 **2. Priya Iyer — Enterprise Lead (Healthcare SaaS)**
 - Pain: Needs formal reviews, audit trail, guaranteed rollback
-- Solution: Mandatory Gate approval mode; 14-event audit_log (INSERT-ONLY); one-click ECS rollback
+- Solution: Mandatory Gate approval mode; 14-event audit_log (INSERT-ONLY); one-click ECS rollback; real pipeline-version rollback (v4.0) distinct from ECS rollback
 
 **3. Rohan Mehta — Data Scientist (Research Org)**
 - Pain: No labeling budget; spreadsheet tracker breaks at scale
-- Solution: Synthetic Q&A generation; MLflow integration; side-by-side score comparison
+- Solution: Synthetic Q&A generation; MLflow integration; side-by-side score comparison; real version history (v4.0)
 
 **4. Siddharth Rao — Indie Developer (Legal SaaS)**
 - Pain: Needs working endpoint fast; no DevOps skills
@@ -285,16 +295,17 @@ Current Production (Blue)     New Version (Green)
 
 ---
 
-## Key Differentiators: Why AutoRAG v3.0 Stands Out
+## Key Differentiators: Why AutoRAG v4.0 Stands Out
 
-| Dimension | AutoRAG v3.0 | Competitors |
+| Dimension | AutoRAG v4.0 | Competitors |
 |-----------|-------------|-------------|
-| **Closed-loop system** | ✅ Build → Evaluate → Diagnose → Improve → Deploy → Monitor → Repeat | ❌ Single tool (eval only, no deployment) |
-| **Autonomous improvement** | ✅ Improver generates variants; best scores automatically approved/deployed | ❌ Human must manually try variants |
+| **Closed-loop system** | ✅ Build → Evaluate → Diagnose → Improve → **Apply** → Deploy → Monitor → Repeat | ❌ Single tool (eval only, no deployment) |
+| **Autonomous improvement** | ✅ Improver generates variants; Apply Improvement / Optimizer actually applies + rebuilds + re-evaluates them | ❌ Human must manually re-implement variants |
 | **3-layer evaluation** | ✅ Unified Score + RAGAS + Adversarial Q&A | ❌ Single metric (usually RAGAS) |
 | **Hallucination protection** | ✅ Adversarial Q&A + Faithfulness < 0.5 hard block | ⚠️ Partial (some competitors lack adversarial testing) |
 | **Unified infrastructure** | ✅ Supabase (one service: DB + Vector + Storage) | ❌ Three separate services (RDS, Qdrant, S3) |
-| **Failure diagnosis** | ✅ 5-failure taxonomy with targeted fixes | ❌ Generic recommendations |
+| **Failure diagnosis** | ✅ 6-failure taxonomy with targeted fixes | ❌ Generic recommendations |
+| **Version isolation** | ✅ Immutable, queryable per-version vector rows (v4.0) | ❌ Rebuild overwrites the prior index |
 | **Serverless deployment** | ✅ ECS Fargate (no server management) | ⚠️ Some support Kubernetes only |
 
 ---
@@ -308,8 +319,8 @@ Current Production (Blue)     New Version (Green)
 4. Explore [README.md](../../README.md) — Full architecture + 8-stage CI/CD
 
 ### For Product & Business
-- **PRD**: See [project_docs/3_PRD/AutoRAG_PRD_v3_0.md](../3_PRD/AutoRAG_PRD_v3_0.md)
-- **BRD**: See [project_docs/2_BRD/AutoRAG_BRD_v3_0.md](../2_BRD/AutoRAG_BRD_v3_0.md)
+- **PRD**: See [project_docs/3_PRD/AutoRAG_PRD_v4_0.md](../3_PRD/AutoRAG_PRD_v4_0.md)
+- **BRD**: See [project_docs/2_BRD/AutoRAG_BRD_v4_0.md](../2_BRD/AutoRAG_BRD_v4_0.md)
 - **Architecture**: See [architecture/](../../architecture/README.md) with ADRs and diagrams
 
 ---
@@ -330,6 +341,8 @@ Current Production (Blue)     New Version (Green)
 
 **Adversarial Q&A**: A set of 10 unanswerable questions used to test if the pipeline hallucinates (invents answers). If the pipeline fabricates an answer to any unanswerable question, it is blocked from deployment.
 
+**Apply Improvement**: v4.0 feature — applies one real Improver candidate, persists it as a new pipeline version, rebuilds the index, and re-evaluates. `POST /pipelines/{id}/apply-improvement`.
+
 **Audit Log**: A permanent, append-only record of all important actions (pipeline creation, evaluation, deployment, approval, rollback). Changes to the audit log are forbidden — it's only possible to add new entries.
 
 **Blue/Green Deployment**: Strategy where two identical production environments run side-by-side; new versions deploy to the inactive environment; traffic switches only after health checks pass; enables instant rollback.
@@ -338,7 +351,11 @@ Current Production (Blue)     New Version (Green)
 
 **Faithfulness**: How factually accurate the LLM's answer is based on the retrieved context. A score below 0.5 blocks deployment (non-negotiable).
 
+**Immutable Versioned Indexes**: v4.0 architecture — chunk vectors for every pipeline version live in one shared `pipeline_chunks` table (migration 0016), scoped by `pipeline_version_id`, so a rebuild never overwrites an earlier version's rows.
+
 **LangGraph**: Framework for building deterministic state machines with explicit nodes and conditional routing; enables reproducible AI orchestration.
+
+**Optimizer**: v4.0 orchestration-layer service (`OptimizerService`) that drives repeated whole-graph dispatches for Apply Improvement and the bounded autonomous `/optimize` loop. Not a LangGraph node — no `GraphState` changes.
 
 **PII (Personally Identifiable Information)**: Sensitive data (emails, phone numbers, SSNs, account IDs) that must be masked before reaching external LLM APIs.
 
@@ -348,6 +365,7 @@ Current Production (Blue)     New Version (Green)
 
 ---
 
-**AutoRAG Architect v3.0 — Production-Grade Self-Improving RAG Platform**
+**AutoRAG Architect v4.0 — Production-Grade Self-Improving RAG Platform**
 
 © 2026 Euron AI Product Engineering 2.0 — All Rights Reserved
+</content>

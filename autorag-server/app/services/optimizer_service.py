@@ -24,6 +24,7 @@ from app.core.database import AsyncSessionLocal
 from app.core.state import GraphState, format_pipeline_version, initial_state
 from app.repositories.evaluation_repository import EvaluationRepository
 from app.repositories.experiment_run_repository import ExperimentRunRepository
+from app.repositories.pipeline_repository import PipelineRepository
 from app.schemas.optimize import ApplyImprovementResponse, ConfigDiffEntry
 from app.services.evaluation_dispatch import run_and_persist_evaluation
 from app.services.ground_truth_service import (
@@ -331,98 +332,132 @@ class OptimizerService:
         source_run_id: uuid.UUID | None = None
         pending_candidate: dict | None = None
 
-        for iteration in range(1, max_iterations + 1):
-            if pending_candidate is not None and source_run_id is not None:
-                # Apply the previous iteration's chosen candidate, then read
-                # back the resulting re-evaluation -- reuses the exact same
-                # apply+rebuild+re-evaluate path POST /apply-improvement uses.
-                try:
-                    graph_state, experiment_run_id, response = await self.prepare_apply_improvement(
-                        pipeline_id=pipeline_id,
+        # `create_version()` (called inside `prepare_apply_improvement`, and by
+        # the bare POST /versions route) sets pipeline.status = "running" with
+        # nothing downstream ever resetting it -- confirmed via a live-server
+        # probe: an empty-body POST to this endpoint left a real demo pipeline
+        # permanently stuck on "running" after an unhandled MissingQueryError
+        # crashed this method outright. The try/finally below guarantees the
+        # status returns to "ready" exactly once, however the loop ends
+        # (a real stop condition, max_iterations, or any exception) -- this is
+        # the single reset point for the whole bounded loop; per-iteration
+        # calls to run_apply_improvement_background pass
+        # reset_pipeline_status=False so they don't flip it back mid-loop.
+        try:
+            for iteration in range(1, max_iterations + 1):
+                if pending_candidate is not None and source_run_id is not None:
+                    # Apply the previous iteration's chosen candidate, then read
+                    # back the resulting re-evaluation -- reuses the exact same
+                    # apply+rebuild+re-evaluate path POST /apply-improvement uses.
+                    try:
+                        graph_state, experiment_run_id, response = await self.prepare_apply_improvement(
+                            pipeline_id=pipeline_id,
+                            organization_id=organization_id,
+                            source_run_id=str(source_run_id),
+                            variant_id=pending_candidate["variant_id"],
+                            user_id=user_id,
+                            x_trace_id=x_trace_id,
+                            query=query,
+                        )
+                    except (VariantNotFoundError, MissingQueryError) as exc:
+                        logger.error(
+                            "optimizer.loop_apply_failed",
+                            extra={"pipeline_id": pipeline_id, "iteration": iteration, "error": str(exc)},
+                        )
+                        break
+                    await run_apply_improvement_background(
+                        graph_state,
+                        app_state,
+                        experiment_run_id=experiment_run_id,
                         organization_id=organization_id,
-                        source_run_id=str(source_run_id),
-                        variant_id=pending_candidate["variant_id"],
-                        user_id=user_id,
-                        x_trace_id=x_trace_id,
-                        query=query,
+                        old_score=response.old_score,
+                        reset_pipeline_status=False,
                     )
-                except (VariantNotFoundError, MissingQueryError) as exc:
+                    run_id = uuid.UUID(response.job_id)
+                else:
+                    try:
+                        run_id = await self.dispatch_and_await_evaluation(
+                            pipeline_id=pipeline_id,
+                            organization_id=organization_id,
+                            user_id=user_id,
+                            x_trace_id=x_trace_id,
+                            app_state=app_state,
+                            query=query,
+                        )
+                    except MissingQueryError as exc:
+                        logger.error(
+                            "optimizer.loop_evaluate_failed",
+                            extra={"pipeline_id": pipeline_id, "iteration": iteration, "error": str(exc)},
+                        )
+                        break
+
+                run = await self._eval_repo.get_by_run_id(
+                    run_id=run_id, organization_id=uuid.UUID(organization_id)
+                )
+                if run is None:
                     logger.error(
-                        "optimizer.loop_apply_failed",
-                        extra={"pipeline_id": pipeline_id, "iteration": iteration, "error": str(exc)},
+                        "optimizer.loop_run_missing",
+                        extra={"pipeline_id": pipeline_id, "iteration": iteration, "run_id": str(run_id)},
                     )
                     break
-                await run_apply_improvement_background(
-                    graph_state,
-                    app_state,
-                    experiment_run_id=experiment_run_id,
-                    organization_id=organization_id,
-                    old_score=response.old_score,
-                )
-                run_id = uuid.UUID(response.job_id)
-            else:
-                run_id = await self.dispatch_and_await_evaluation(
-                    pipeline_id=pipeline_id,
-                    organization_id=organization_id,
-                    user_id=user_id,
-                    x_trace_id=x_trace_id,
-                    app_state=app_state,
-                    query=query,
-                )
 
-            run = await self._eval_repo.get_by_run_id(
-                run_id=run_id, organization_id=uuid.UUID(organization_id)
-            )
-            if run is None:
+                score = float(run.unified_score) if run.unified_score is not None else None
+                faithfulness = float(run.faithfulness) if run.faithfulness is not None else None
+
+                stop_reason: str | None = None
+                if faithfulness is not None and faithfulness < 0.5:
+                    stop_reason = "blocked_faithfulness"
+                elif score is not None and score >= target_score:
+                    stop_reason = "target_reached"
+                elif score is not None and 0.70 <= score < 0.85:
+                    stop_reason = "hitl_required"
+
+                if stop_reason:
+                    logger.bind(
+                        pipeline_id=pipeline_id, iteration=iteration, score=score, reason=stop_reason,
+                    ).info("optimizer.loop_stopped")
+                    return
+
+                if last_score is not None and score is not None and (score - last_score) < 0.01:
+                    consecutive_no_improvement += 1
+                else:
+                    consecutive_no_improvement = 0
+                if consecutive_no_improvement >= 3:
+                    logger.bind(
+                        pipeline_id=pipeline_id, iteration=iteration, score=score, reason="no_improvement",
+                    ).info("optimizer.loop_stopped")
+                    return
+                last_score = score
+
+                metadata = run.agent_execution_metadata or {}
+                candidates = metadata.get("improver_candidates")
+                winner = next((c for c in candidates if c.get("is_winner")), None) if isinstance(candidates, list) else None
+                if winner is None or not isinstance(winner.get("config"), dict):
+                    logger.bind(
+                        pipeline_id=pipeline_id, iteration=iteration, score=score, reason="no_candidates",
+                    ).info("optimizer.loop_stopped")
+                    return
+
+                source_run_id = run.run_id
+                pending_candidate = winner
+
+            logger.bind(
+                pipeline_id=pipeline_id, max_iterations=max_iterations, reason="max_iterations_reached",
+            ).info("optimizer.loop_stopped")
+        finally:
+            try:
+                async with AsyncSessionLocal() as session:
+                    await PipelineRepository(session).update_status(
+                        pipeline_id=uuid.UUID(pipeline_id),
+                        organization_id=uuid.UUID(organization_id),
+                        status="ready",
+                    )
+                    await session.commit()
+            except Exception as exc:  # noqa: BLE001 -- status reset must never mask the real loop outcome
                 logger.error(
-                    "optimizer.loop_run_missing",
-                    extra={"pipeline_id": pipeline_id, "iteration": iteration, "run_id": str(run_id)},
+                    "optimizer.pipeline_status_reset_failed",
+                    extra={"pipeline_id": pipeline_id, "error": str(exc)},
                 )
-                break
-
-            score = float(run.unified_score) if run.unified_score is not None else None
-            faithfulness = float(run.faithfulness) if run.faithfulness is not None else None
-
-            stop_reason: str | None = None
-            if faithfulness is not None and faithfulness < 0.5:
-                stop_reason = "blocked_faithfulness"
-            elif score is not None and score >= target_score:
-                stop_reason = "target_reached"
-            elif score is not None and 0.70 <= score < 0.85:
-                stop_reason = "hitl_required"
-
-            if stop_reason:
-                logger.bind(
-                    pipeline_id=pipeline_id, iteration=iteration, score=score, reason=stop_reason,
-                ).info("optimizer.loop_stopped")
-                return
-
-            if last_score is not None and score is not None and (score - last_score) < 0.01:
-                consecutive_no_improvement += 1
-            else:
-                consecutive_no_improvement = 0
-            if consecutive_no_improvement >= 3:
-                logger.bind(
-                    pipeline_id=pipeline_id, iteration=iteration, score=score, reason="no_improvement",
-                ).info("optimizer.loop_stopped")
-                return
-            last_score = score
-
-            metadata = run.agent_execution_metadata or {}
-            candidates = metadata.get("improver_candidates")
-            winner = next((c for c in candidates if c.get("is_winner")), None) if isinstance(candidates, list) else None
-            if winner is None or not isinstance(winner.get("config"), dict):
-                logger.bind(
-                    pipeline_id=pipeline_id, iteration=iteration, score=score, reason="no_candidates",
-                ).info("optimizer.loop_stopped")
-                return
-
-            source_run_id = run.run_id
-            pending_candidate = winner
-
-        logger.bind(
-            pipeline_id=pipeline_id, max_iterations=max_iterations, reason="max_iterations_reached",
-        ).info("optimizer.loop_stopped")
 
     async def rollback_to_version(
         self,
@@ -454,14 +489,25 @@ async def run_apply_improvement_background(
     experiment_run_id: str,
     organization_id: str,
     old_score: float | None,
+    reset_pipeline_status: bool = True,
 ) -> None:
     """Background task: dispatch the graph via the shared evaluation runner,
     then update the experiment_runs bookkeeping row with the REAL outcome
     (never fabricated -- a regression is persisted as a negative score_delta,
-    not hidden or retried into a better number)."""
-    await run_and_persist_evaluation(graph_state, app_state)
+    not hidden or retried into a better number).
 
+    `create_version()` (called before this task is dispatched) sets
+    `pipeline.status = "running"` for the duration of the rebuild. This
+    function is the natural place to flip it back once real work is done --
+    but `run_optimization_loop` also calls this per-iteration internally, and
+    the pipeline must stay "running" across the WHOLE bounded loop, not flip
+    to "ready" after iteration 1. `reset_pipeline_status=False` lets the loop
+    own its own single reset (see `run_optimization_loop`'s `finally` block);
+    the standalone `POST /apply-improvement` route (the only other caller)
+    keeps the default `True` since nothing else runs after it."""
     try:
+        await run_and_persist_evaluation(graph_state, app_state)
+
         async with AsyncSessionLocal() as session:
             eval_repo = EvaluationRepository(session)
             experiment_repo = ExperimentRunRepository(session)
@@ -504,3 +550,18 @@ async def run_apply_improvement_background(
             "optimizer.apply_improvement_result_persist_failed",
             extra={"experiment_run_id": experiment_run_id, "error": str(exc)},
         )
+    finally:
+        if reset_pipeline_status:
+            try:
+                async with AsyncSessionLocal() as session:
+                    await PipelineRepository(session).update_status(
+                        pipeline_id=uuid.UUID(graph_state["pipeline_id"]),
+                        organization_id=uuid.UUID(organization_id),
+                        status="ready",
+                    )
+                    await session.commit()
+            except Exception as exc:  # noqa: BLE001 -- status reset must never crash the task
+                logger.error(
+                    "optimizer.pipeline_status_reset_failed",
+                    extra={"pipeline_id": graph_state["pipeline_id"], "error": str(exc)},
+                )

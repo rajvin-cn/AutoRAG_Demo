@@ -92,6 +92,7 @@
     {
       "id": 3,
       "title": "Unified Score Trend",
+      "description": "GAP: autorag_unified_score is not in app/metrics.py's Rule 86 registry -- no live data source today. Real value is persisted per-run in evaluation_runs.unified_score / MLflow.",
       "type": "timeseries",
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
@@ -265,6 +266,7 @@
     {
       "id": 8,
       "title": "Adversarial Pass Rate",
+      "description": "GAP: autorag_adversarial_pass_rate is not in app/metrics.py's Rule 86 registry -- no live data source today. Real value is persisted per-run in evaluation_runs.adversarial_passed / MLflow.",
       "type": "stat",
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },

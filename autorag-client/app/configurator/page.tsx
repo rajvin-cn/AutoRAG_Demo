@@ -671,7 +671,7 @@ function ConfiguratorWizard() {
                   { label: "Compressor Agent",   color: "#F59E0B",  desc: "Fit within token budget" },
                   { label: "Evaluator Agent",    color: "#10B981",  desc: "Unified Score + RAGAS" },
                   { label: "Observer Agent",     color: "#38BDF8",  desc: "Latency + cost + quality" },
-                  { label: "Diagnoser Agent",    color: "#EF4444",  desc: "F-01…F-05 failure types" },
+                  { label: "Diagnoser Agent",    color: "#EF4444",  desc: "F-01…F-06 failure types" },
                   { label: "Improver Agent",     color: "#8B5CF6",  desc: "Generate variant configs" },
                   { label: "Deployer Agent",     color: "#10B981",  desc: "Blue/Green ECS Fargate" },
                 ].map(({ label: lbl, color, desc }) => (

@@ -1,8 +1,8 @@
-# Hallucination Policy — AutoRAG v3.0
+# Hallucination Policy — AutoRAG v4.0
 
 **Classification**: Internal — Security Governance
 **Owner**: Team 8 (Compliance) + Team 2 (Evaluation)
-**Updated**: 17-Jul-2026
+**Updated**: 21-Jul-2026
 
 ---
 

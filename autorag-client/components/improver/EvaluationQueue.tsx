@@ -8,10 +8,13 @@ interface EvaluationQueueProps {
 
 /**
  * §29.13 Evaluation Queue. Deployment is never allowed directly from the Improver —
- * every variant must pass through the Evaluation Dashboard first. Because the
- * backend cannot persist a variant yet (POST /improve is NotImplementedError),
- * this routes to the existing Evaluation page rather than faking a server-side
- * queue (mirrors the Diagnoser's "Send to Improver" deep-link pattern).
+ * every variant must pass through the Evaluation Dashboard first. Distinct from
+ * ApplyImprovementButton/ImproverAgentOutput (which apply one specific real
+ * Improver candidate via POST /pipelines/{id}/apply-improvement, added
+ * 20-Jul-2026): this queue is the generic "re-run the whole pipeline through a
+ * fresh evaluation" path, so it routes to the existing Evaluation page rather
+ * than a server-side queue (mirrors the Diagnoser's "Send to Improver" deep-link
+ * pattern).
  */
 export function EvaluationQueue({ pipelineId, hasChanges }: EvaluationQueueProps) {
   return (

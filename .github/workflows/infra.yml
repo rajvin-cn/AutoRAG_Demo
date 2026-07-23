@@ -1,5 +1,13 @@
-name: Infrastructure — AutoRAG Architect v3.0
+name: Infrastructure — AutoRAG Architect v4.0
 
+# ⚠️ RENAMED 21-Jul-2026 (was infra.disabled.yml): GitHub Actions loads every
+# .yml/.yaml file under .github/workflows/ regardless of extra dots in the
+# name (the exact gotcha deploy.yml.disabled's own header already documents)
+# — so this workflow was NOT actually disabled and has been running on every
+# push touching infra/** all along. Renamed to match what it actually does
+# and what CLAUDE.md's repository layout + deploy.yml.disabled's own
+# "REQUIRED UPSTREAM WORKFLOWS" list already call it: infra.yml.
+#
 # Only runs when Terraform files change
 # Validates infra changes before they reach a human reviewer
 # Never runs terraform apply — that is a manual lead operation
@@ -87,20 +95,36 @@ jobs:
         run: cd infra && terraform init
 
       - name: Terraform Plan (dev — no apply)
+        # environments/dev.tfvars is git-ignored and never committed (real
+        # secrets -- see infra/README.md); it cannot exist in a CI checkout.
+        # Fixed 21-Jul-2026: this step previously referenced that nonexistent
+        # file and set TF_VAR_supabase_url / TF_VAR_gemini_api_key /
+        # TF_VAR_kimi_api_key, none of which match any variable the root
+        # module (infra/main.tf) actually declares -- it declares
+        # secret_arn_supabase_url / secret_arn_supabase_key /
+        # secret_arn_supabase_db_url / secret_arn_euri_api_key /
+        # secret_arn_cohere_api_key (Secrets Manager ARNs, not raw values;
+        # there is no gemini_api_key/kimi_api_key variable anywhere in infra/
+        # -- both route through the single EURI gateway key). Supply every
+        # required root-module variable via correctly-named TF_VAR_* env vars
+        # sourced from GitHub secrets instead.
         run: |
           cd infra
           terraform plan \
-            -var-file=environments/dev.tfvars \
             -out=tfplan-dev \
             -no-color \
             2>&1 | tee plan-output.txt
           echo "✅ Plan complete — review above before approving PR"
         env:
-          TF_VAR_supabase_url: ${{ secrets.SUPABASE_URL }}
-          TF_VAR_supabase_key: ${{ secrets.SUPABASE_KEY }}
-          TF_VAR_gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
-          TF_VAR_kimi_api_key: ${{ secrets.KIMI_API_KEY }}
-          TF_VAR_cohere_api_key: ${{ secrets.COHERE_API_KEY }}
+          TF_VAR_environment: "dev"
+          TF_VAR_certificate_arn: ${{ secrets.DEV_CERTIFICATE_ARN }}
+          TF_VAR_backend_image_url: ${{ secrets.DEV_BACKEND_IMAGE_URL }}
+          TF_VAR_worker_image_url: ${{ secrets.DEV_WORKER_IMAGE_URL }}
+          TF_VAR_secret_arn_supabase_url: ${{ secrets.DEV_SECRET_ARN_SUPABASE_URL }}
+          TF_VAR_secret_arn_supabase_key: ${{ secrets.DEV_SECRET_ARN_SUPABASE_KEY }}
+          TF_VAR_secret_arn_supabase_db_url: ${{ secrets.DEV_SECRET_ARN_SUPABASE_DB_URL }}
+          TF_VAR_secret_arn_euri_api_key: ${{ secrets.DEV_SECRET_ARN_EURI_API_KEY }}
+          TF_VAR_secret_arn_cohere_api_key: ${{ secrets.DEV_SECRET_ARN_COHERE_API_KEY }}
 
       - name: Post plan output to PR comment
         uses: actions/github-script@v7

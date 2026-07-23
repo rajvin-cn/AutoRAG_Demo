@@ -1,6 +1,6 @@
 # AutoRAG Architect -- Complete Project Tree
 
-**Version**: v3.6 | **Updated**: 17-Jul-2026 (IST)
+**Version**: v4.0 | **Updated**: 21-Jul-2026 (IST)
 **Purpose**: Master reference for every file and folder in the repository
 
 > **Note**: `project-guides/` was removed 17-Jul-2026 (project 100% complete; the two
@@ -98,7 +98,9 @@ autorag-server/
 |       |-- 0011_audit_log_add_pii_redacted.py         <- pii_redacted event type (P0.7-2)
 |       |-- 0012_add_document_ingestion_evidence.py    <- document ingestion evidence columns
 |       |-- 0013_add_draft_status_to_pipelines.py      <- adds 'draft' to pipelines status CHECK constraint
-|       `-- 0014_add_pending_approval_status_to_evaluation_runs.py <- adds 'pending_approval' to evaluation_runs status CHECK constraint
+|       |-- 0014_add_pending_approval_status_to_evaluation_runs.py <- adds 'pending_approval' to evaluation_runs status CHECK constraint
+|       |-- 0015_add_experiment_runs_result_evaluation_run_id.py <- links experiment_runs to their evaluation result
+|       `-- 0016_pipeline_chunks_shared_table.py       <- (v4.0) Immutable Versioned Indexes: shared pipeline_chunks table, partitioned by pipeline_version + organization_id, replaces per-pipeline-version tables
 |
 |-- app/
 |   |-- main.py                   <- FastAPI app entry, lifespan (startup + org seed for local)
@@ -132,7 +134,7 @@ autorag-server/
 |   |   |-- improve.py            <- POST /improve (manual Improver trigger)
 |   |   |-- ingest.py             <- POST /ingest (upload + chunk + PII mask + embed)
 |   |   |-- jobs.py               <- GET /jobs/{id} (pollable async status)
-|   |   |-- pipelines.py          <- GET/POST /pipelines (list + create)
+|   |   |-- pipelines.py          <- GET/POST /pipelines (list + create) + (v4.0) POST .../versions, GET .../versions, POST .../apply-improvement, POST .../optimize, POST .../rollback -- all 4 new v4.0 routes live in this file
 |   |   |-- projects.py           <- GET /projects (bridge route for frontend; added a6b052f)
 |   |   |-- query.py              <- POST /query (4-stage retrieval + generation)
 |   |   |-- score.py              <- GET /score/{run_id} (Unified Score fetch)
@@ -152,8 +154,9 @@ autorag-server/
 |   |   |-- image_processor.py        <- Gemini Vision OCR for scanned PDFs
 |   |   |-- llm_service.py            <- LLM chain via resolve_chat_provider_chain(), config'd by CHAT_PROVIDER_ORDER (default Gemini Flash 3.5 -> KiMi K2.6 -> Gemini 3.5); ONLY cost calc here (Rule 86)
 |   |   |-- mlflow_service.py         <- MLflow experiment logging
+|   |   |-- optimizer_service.py      <- (v4.0) OptimizerService: apply_and_evaluate(), optimize(), rollback() -- orchestration-layer, drives repeated LangGraph dispatches; NOT a graph node
 |   |   |-- pii_service.py            <- Custom PII Detection & Masking (mandatory before any LLM call)
-|   |   |-- pipeline_service.py       <- Pipeline CRUD + lifecycle
+|   |   |-- pipeline_service.py       <- Pipeline CRUD + lifecycle (v4.0: create_version() bug fixes -- now persists active_config + increments current_version)
 |   |   |-- query_embedding_service.py <- Real Gemini Embedding 2 query vectors (no mock since 14b3935)
 |   |   |-- ragas_service.py          <- RAGAS metric computation
 |   |   |-- rerank_service.py         <- Cohere Rerank v3 + BGE fallback
@@ -372,6 +375,7 @@ autorag-client/
 |   |-- embeddings/page.tsx       <- Embedding explorer
 |   |-- evaluate/page.tsx         <- Legacy route -> redirects to /evaluation
 |   |-- evaluation/page.tsx       <- E-11: Unified Score gauge + RAGAS + hallucination
+|   |-- evolution/page.tsx        <- (v4.0) Pipeline Evolution: PipelineEvolutionWorkspace.tsx -- OptimizationTimeline, VersionHistoryTable, RollbackButton (untracked by formal task ID)
 |   |-- experiments/page.tsx      <- F-16: MLflow experiment comparison
 |   |-- health/page.tsx           <- F-19: system health dashboard
 |   |-- help/page.tsx             <- Help & documentation
@@ -546,6 +550,12 @@ autorag-client/
 |   |   |-- StorageAnalytics.tsx
 |   |   `-- SummaryCards.tsx
 |   |
+|   |-- optimizer/                  <- (v4.0) closed-loop optimization UI
+|   |   |-- PipelineEvolutionWorkspace.tsx  <- hosts Timeline + VersionHistoryTable + RollbackButton
+|   |   |-- OptimizationTimeline.tsx        <- per-iteration visual timeline of an Optimize run
+|   |   |-- VersionHistoryTable.tsx         <- backed by GET /pipelines/{id}/versions
+|   |   `-- RollbackButton.tsx              <- wired to POST /pipelines/{id}/rollback
+|   |
 |   |-- observer/
 |   |   |-- ObserverDashboardClient.tsx
 |   |   |-- ObserverKPIGrid.tsx
@@ -653,7 +663,12 @@ autorag-client/
 |   |-- dashboard.spec.ts
 |   |-- documents.spec.ts         <- 4/5 pass; PDF preview test.fixme() -- known react-pdf/webpack bug
 |   |-- login.spec.ts
-|   `-- manual-run.spec.ts        <- Core flow: login -> dashboard -> upload real PDF -> evaluate (passes, ~1.8m)
+|   |-- manual-run.spec.ts        <- Core flow: login -> dashboard -> upload real PDF -> evaluate (passes, ~1.8m)
+|   `-- closed-loop.spec.ts       <- (found 21-Jul-2026, previously undocumented) Part G, 12-Jul-2026:
+|                                     real backend/LLM/DB, no mocking; extends manual-run.spec.ts's
+|                                     flow through /dashboard/[id]'s real execution trace to whichever
+|                                     real outcome branch (deploy/HITL/diagnose+improve) the run takes
+|                                     -- asserts on the actual branch, never a hardcoded score band
 |
 |-- __tests__/                    <- Component-level tests
 |   `-- components/documents/
@@ -962,21 +977,22 @@ security/
 .github/
 |-- workflows/
 |   |-- lint.yml                  <- Stage 1: ruff + mypy + ESLint (every push/PR)
-|   |-- test.yml                  <- Stages 2-3: pytest + Vitest + integration
+|   |-- test.yml                  <- Stages 2-3: pytest + Vitest + integration (v4.0: real pgvector
+|   |                                Postgres service + alembic upgrade head step added)
 |   |-- security.yml              <- gitleaks + bandit + pip-audit (daily + every push)
 |   |-- docker-build.yml          <- Stage 4: Docker image build validation
 |   |-- deploy.yml.disabled       <- Stages 5-8: ECS staging + smoke + manual + production (correctly
 |   |                                inert -- renamed 16-Jul-2026, real worker-image gap, see its
 |   |                                own header comment)
-|   `-- infra.disabled.yml        <- Terraform validate + plan -- **NOT actually inert**: this
-|                                     filename still ends in .yml, so GitHub Actions loads it
-|                                     regardless of the extra ".disabled" in the middle; needs the
-|                                     same fix as deploy.yml.disabled (rename to infra.yml.disabled)
-|                                     -- found 17-Jul-2026, not yet fixed
+|   `-- infra.yml                 <- Terraform validate + plan -- **RESOLVED (v4.0 session)**: was
+|                                     `infra.disabled.yml`, which GitHub Actions loaded regardless
+|                                     of the extra ".disabled" in the middle; renamed to `infra.yml`
+|                                     and TF_VAR_* env vars corrected to match real infra/main.tf
+|                                     variables (the previous names didn't match any declared var)
 ```
 
-> `deploy.yml.disabled` and `infra.disabled.yml` are meant to be disabled until AWS infrastructure
-> is provisioned. Only `deploy.yml.disabled` actually is — see the note above.
+> `deploy.yml.disabled` remains intentionally inert pending AWS infrastructure provisioning
+> (real worker-image gap, documented in its own header). `infra.yml` is now correctly live.
 
 ---
 
@@ -1052,19 +1068,27 @@ project_docs/
 |-- MVP_VALIDATION_TASK.md        <- Official testing guide for individual testers (setup, run-through, known issues, bug reporting)
 |-- END_TO_END_TEST_CHECKLIST.md  <- Deep 10-layer technical QA reference + running record of results to date
 |-- Git_Branching_Strategy_and_Team_Workflow_Guide.md <- Branch rules, PR process, maintenance-phase exception note
-|-- autorag-task-tracker.html     <- Live visual task tracker -- 107/108 tasks, sprint boards, dependency flow
+|-- autorag-task-tracker.html     <- Live visual task tracker -- 107/108 Phase A-G tasks, sprint boards, dependency flow
 |-- 1_Introduction/
-|   `-- Introduction.md
+|   `-- Introduction.md           <- v4.0
 |-- 2_BRD/
-|   `-- AutoRAG_BRD_v3_0.md
+|   `-- AutoRAG_BRD_v4_0.md
 |-- 3_PRD/
-|   `-- AutoRAG_PRD_v3_0.md
+|   `-- AutoRAG_PRD_v4_0.md
 |-- 4_Architecture/
-|   `-- AutoRAG_Architecture_v3_0.md
+|   `-- AutoRAG_Architecture_v4_0.md
 |-- 5_HLD/
-|   `-- AutoRAG-HLD-v3_0.md
-`-- 6_LLD/
-    `-- AutoRAG-LLD-v3_0.md
+|   `-- AutoRAG-HLD-v4_0.md
+|-- 6_LLD/
+|   `-- AutoRAG-LLD-v4_0.md
+`-- archive/v3.0/                 <- (v4.0) Archived, signed-off v3.0 formal docs -- preserved for
+                                      audit trail per this project's own versioning convention
+    |-- 1_Introduction/Introduction.md
+    |-- 2_BRD/AutoRAG_BRD_v3_0.md
+    |-- 3_PRD/AutoRAG_PRD_v3_0.md
+    |-- 4_Architecture/AutoRAG_Architecture_v3_0.md
+    |-- 5_HLD/AutoRAG-HLD-v3_0.md
+    `-- 6_LLD/AutoRAG-LLD-v3_0.md
 ```
 
 ---
@@ -1111,22 +1135,22 @@ F-10 is picked up, at which point the scaffold gets recreated from scratch.
 
 | Metric | Count |
 |--------|-------|
-| LangGraph agents | 9 (ingestion to deployer) |
+| LangGraph agents | 9 (ingestion to deployer) -- unchanged in v4.0, OptimizerService is NOT a 10th agent |
 | Agent failure types | 6 (F-01 to F-06; F-06 = quality drift added G-6) |
-| API routes | 38 total (route-decorator-verified 16-Jul-2026), 15 route files |
+| API routes | 46 total (was 38 -- v4.0 added apply-improvement, versions, optimize, rollback), 15 route files |
 | Coding rules | 18 (numbered 00-99) |
 | Architectural Decision Records | 8 |
 | Grafana dashboards | 2 (overview + aiops) |
 | Operator runbooks | 5 |
-| Alembic migrations | 14 (0001-0014) |
-| Frontend pages (routes) | 37 (`page.tsx` count, re-verified 17-Jul-2026) |
-| Frontend component groups | 22 |
-| Unit tests (backend) | 24 files |
-| Integration tests (backend) | 8 files |
-| E2E tests (frontend) | 5 files |
+| Alembic migrations | 16 (0001-0016 -- 0016 = Immutable Versioned Indexes, v4.0) |
+| Frontend pages (routes) | 38 (`page.tsx` count, re-verified 21-Jul-2026 -- was 37, +1 for /evolution) |
+| Frontend component groups | 23 (added `optimizer/`, v4.0) |
+| Unit tests (backend) | 31 files |
+| Integration tests (backend) | 11 files |
+| E2E tests (frontend) | 6 files (was 5 -- closed-loop.spec.ts found 21-Jul-2026, previously undocumented; __tmp_screenshot.spec.ts, disposable scratch tooling, deleted same session) |
 | Skills (playbooks) | 32 |
 | Team members | 28 (10 teams) |
-| Completed tasks | 107/108 (Phases A-G) -- G-7 OPEN |
+| Completed tasks | 107/108 Phase A-G tasks -- G-7 OPEN; plus Version 4.0 delivered 20-Jul-2026 as separate post-MVP work |
 
 > **Known gaps as of 17-Jul-2026** (see `testing/results/SESSION_HISTORY.md`'s 11/12-Jul-2026 entries
 > for detail; current status: `testing/results/MVP_FINAL_READINESS_CHECKLIST.md`): the PDF preview
@@ -1142,7 +1166,14 @@ F-10 is picked up, at which point the scaffold gets recreated from scratch.
 
 ---
 
-*Last updated: 17-Jul-2026 (IST) | Version: v3.6*
+*Last updated: 21-Jul-2026 (IST) | Version: v4.0*
+*21-Jul-2026: Version 4.0 deep-dive audit. Migration count 14->16 (0015, 0016 -- Immutable
+Versioned Indexes); API route count 38->46 (apply-improvement, versions, optimize, rollback);
+frontend page count 37->38 (/evolution added); component groups 22->23 (optimizer/ added);
+unit test count 24->31, integration test count 8->11 (re-counted against live tree); infra.yml
+fix confirmed applied (previously infra.disabled.yml bug, now resolved); optimizer_service.py
+and pipelines.py's 4 new routes added to the backend tree; project_docs/ section updated to
+the new _v4_0 filenames with archive/v3.0/ documented as the preserved prior version.*
 *Moved from project-guides/ to project_docs/ on 10-Jul-2026*
 *12-Jul-2026: line-by-line audit against live codebase -- added Documents vertical slice (model,
 repo, service, routes, migrations 0008-0009), testing/ section, architecture/+mydocs/ root entries,

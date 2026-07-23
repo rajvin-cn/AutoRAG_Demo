@@ -1,4 +1,4 @@
-name: Deploy — AutoRAG Architect v3.0
+name: Deploy — AutoRAG Architect v4.0
 
 # ⚠️ RENAMED 16-Jul-2026 (was deploy.disabled.yml): GitHub Actions loads every
 # .yml/.yaml file under .github/workflows/ regardless of extra dots in the name,
@@ -9,6 +9,17 @@ name: Deploy — AutoRAG Architect v3.0
 # separate worker service (see app/routes/ingest.py). Restore this to deploy.yml
 # only after either building the real worker image/service, or stripping the
 # worker-specific steps (build+push worker image, deploy-staging worker step).
+#
+# SECOND BLOCKER found 21-Jul-2026 (independent of the worker issue above):
+# Stage 8's "Blue/Green deploy via CodeDeploy" step sets AppSpec
+# TargetService.Properties.TaskDefinition to needs.build.outputs.image-backend
+# -- an ECR *image URI*. CodeDeploy's ECS AppSpec requires a registered ECS
+# *task definition ARN* there, not an image URI, and no step here ever
+# registers a new task definition revision (e.g. via `aws ecs
+# register-task-definition` or the `amazon-ecs-render-task-definition` +
+# `amazon-ecs-deploy-task-definition` actions) referencing the newly-built
+# image. Add that registration step (rendering infra/modules/ecs_fargate's
+# container definition with the new SHA-tagged image) before restoring.
 #
 # Stages 4–8 of the 8-stage CI/CD gate chain
 # Only triggers on push to staging or main branches

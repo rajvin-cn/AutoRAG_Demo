@@ -39,17 +39,16 @@ Check RAGAS sub-metrics in MLflow or `/api/v1/evaluate/{run_id}`:
 
 ### Step 2 — Run Diagnoser Agent
 ```bash
-curl -X POST http://localhost:8000/api/v1/diagnose \
-  -H "Content-Type: application/json" \
-  -d '{"pipeline_id": "<id>", "x_trace_id": "<trace>"}'
+curl http://localhost:8000/api/v1/diagnose/<run_id>
 ```
 
-The Diagnoser classifies into 5 failure types:
-- F-01: Retrieval failure
-- F-02: Hallucination
-- F-03: Latency regression
-- F-04: Cost explosion
-- F-05: Prompt injection
+The Diagnoser classifies into 6 failure types (verbatim from `app/graph/nodes/diagnoser.py`):
+- F-01: Retrieval Miss — retrieved chunks empty or all low-score
+- F-02: Context Overflow — token_count exceeds budget
+- F-03: Hallucination — faithfulness < 0.5
+- F-04: Answer Incomplete — low unified_score but faithfulness OK
+- F-05: Latency Spike — latency_p95_ms > 3000ms
+- F-06: Quality Drift — sustained multi-run score decline (G-6 / Plan v4)
 
 ### Step 3 — Check chunking strategy
 If Context Recall < 0.80: the chunk boundaries may be splitting key information.
@@ -72,10 +71,19 @@ grep "embedding_model" autorag-server/.env.dev
 | Faithfulness < 0.50 | Hard block regardless of score. Do not override. |
 
 ### Trigger Improver Agent
+The Improver runs automatically as part of the graph's retry loop
+(`observer -> diagnoser -> improver -> ingestion`, max 3 retries — see
+`app/core/workflow.py` `_route_after_observer()`) once a run scores below the
+retry threshold; it is not triggered by a standalone endpoint. To view the
+3 real scored candidates it generated for a given run:
 ```bash
-curl -X POST http://localhost:8000/api/v1/improve \
+curl http://localhost:8000/api/v1/improve/<run_id>
+```
+To apply one of those candidates and rebuild (20-Jul-2026 Apply Improvement feature):
+```bash
+curl -X POST http://localhost:8000/api/v1/pipelines/<pipeline_id>/apply-improvement \
   -H "Content-Type: application/json" \
-  -d '{"pipeline_id": "<id>", "failure_type": "F-01", "x_trace_id": "<trace>"}'
+  -d '{"run_id": "<run_id>", "variant_id": "<variant_id>"}'
 ```
 
 ---
@@ -90,6 +98,12 @@ curl -X POST http://localhost:8000/api/v1/improve \
 
 ## Post-Incident
 
-1. Log root cause in `audit_log` (event type: `low_score_incident`)
+1. There is no dedicated `audit_log` event type for a low-score incident (the
+   14 real `APPROVED_EVENT_TYPES` in `app/models/audit_log.py` are the only
+   ones the backend will accept — see `hitl_rejected`/`eval_completed` for the
+   closest real trail of this run's outcome). Log root cause in the run's
+   `evaluation_runs.failure_taxonomy` / MLflow instead, never a fabricated
+   event type — `AuditLogRepository.insert()` raises `ValueError` on anything
+   outside the approved set.
 2. Update adversarial test set if new failure pattern found
 3. Run `post_pr_update.py` to confirm TASK_TRACKER.md reflects any task changes

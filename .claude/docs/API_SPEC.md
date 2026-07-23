@@ -63,10 +63,13 @@ routes → services → repositories layering (Rule 10):
   `max_retries=3` ceiling). No single `job_id` for the whole loop since it
   spans multiple evaluation runs — poll `GET /pipelines/{id}/versions`.
 - **`POST /pipelines/{id}/rollback`** — body `{version_number}`. Points the
-  pipeline back at an earlier version's config. Never touches any vector
-  table (every version's table is isolated per the
-  `autorag_{pipeline_id}_{version}` naming rule) — a safe, real, reversible
-  manual undo for a bad optimization iteration.
+  pipeline back at an earlier version's config. A true zero-cost operation
+  (`PipelineService.rollback_to_version` — a single `UPDATE pipelines SET
+  current_version = X`): every version's chunks live in the shared
+  `pipeline_chunks` table (migration 0016) scoped by the immutable
+  `pipeline_version` column, so an earlier version's rows are never touched
+  by later rebuilds — a safe, real, reversible manual undo for a bad
+  optimization iteration, with no rebuild, copy, or delete involved.
 - **`POST /pipelines/{id}/versions` corrected** — previously accepted no
   body and silently discarded any config (hardcoded `config={}` at both the
   route and service layer); real bug, also fixed 20-Jul-2026:
@@ -668,12 +671,22 @@ Backing model: `app/models/document.py` (migration 0008).
 
 # The 14 Core Endpoints (Ingestion → Deployment)
 
-> ⚠️ NOTE 16-Jul-2026: this is a curated walkthrough of 14 core endpoints,
-> not the complete API — the real total is **38 route-decorator-verified
-> endpoints** across 19 files in `autorag-server/app/routes/` (documents,
-> pipelines, experiments, audit log, jobs, runs, approvals, diagnose/improve,
-> projects, etc. are not walked through individually here). See
-> `specs/api-design.md` §1 for the verification command.
+> ⚠️ NOTE 16-Jul-2026, endpoint count corrected 20-Jul-2026 (live-schema
+> verified, superseding the grep-only "42" figure used earlier the same day):
+> this is a curated walkthrough of 14 core endpoints, not the complete API —
+> the real total is **46 endpoints**, confirmed against the running server's
+> `/openapi.json`. 42 are `@router.*`-decorated in `autorag-server/app/routes/`
+> (documents, pipelines, experiments, audit log, jobs, runs, approvals,
+> diagnose/improve, projects, optimization, etc. — not walked through
+> individually here; Version 4.0 added 4 real optimization endpoints:
+> apply-improvement, versions, optimize, rollback — see the changelog above).
+> The remaining 4 are real and live but invisible to a grep for `@router\.`:
+> `GET /api/v1/health` (`app/routes/api.py` uses `@api_router.get`, a
+> differently-named router variable), `GET /health` and
+> `POST /api/v1/agent/query` (both defined directly on `@app` in `main.py`,
+> not a router), and `GET /metrics` (auto-registered by
+> `prometheus_fastapi_instrumentator`). See `specs/api-design.md` §1 for the
+> corrected verification command.
 
 ## 1. POST /configurator
 

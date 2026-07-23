@@ -328,3 +328,67 @@ class TestOptimizerServicePrepareApplyImprovement:
                 x_trace_id="test-trace",
                 query=None,
             )
+
+
+@pytest.mark.asyncio
+class TestPipelineStatusNeverStaysStuckOnRunning:
+    """Regression test for the real bug found 20-Jul-2026 via live endpoint
+    testing: an empty-body POST /pipelines/{id}/optimize against a pipeline
+    with no documents crashed with an unhandled MissingQueryError, and
+    nothing ever reset pipeline.status back from "running" -- it stayed
+    stuck permanently in production data, with no client-facing endpoint
+    able to unstick it (PATCH /pipelines/{id} only allows draft->pending).
+
+    Reproduces the exact sequence: a prior version bump leaves the pipeline
+    "running" (create_version()'s documented in-flight-rebuild signal), then
+    run_optimization_loop's first iteration fails immediately (no documents,
+    no explicit query, not the golden-path demo) before ever reaching
+    app_state/the graph -- app_state=None is safe here for that reason."""
+
+    async def test_loop_resets_status_even_when_first_iteration_fails(
+        self, db_session: AsyncSession
+    ) -> None:
+        org_id = await _seed_organization(db_session)
+        pipeline_svc = PipelineService(db_session)
+        pipeline = await pipeline_svc.create(
+            name=f"pipe-{uuid.uuid4()}",
+            config_yaml=None,
+            organization_id=str(org_id),
+            x_trace_id="test-trace",
+        )
+        # Simulate an in-flight rebuild leaving the pipeline "running" --
+        # matches the real repro sequence (a version bump immediately
+        # preceding the optimize call that then crashed).
+        await pipeline_svc.create_version(
+            pipeline_id=pipeline["id"],
+            organization_id=str(org_id),
+            config={},
+            x_trace_id="test-trace",
+        )
+        await db_session.commit()
+        mid_flight = await pipeline_svc.get_by_id(
+            pipeline_id=pipeline["id"], organization_id=str(org_id)
+        )
+        assert mid_flight["status"] == "running"
+
+        svc = OptimizerService(db_session)
+        # Must not raise -- the loop's own MissingQueryError handling must
+        # catch this and break cleanly, not propagate as an unhandled crash.
+        await svc.run_optimization_loop(
+            pipeline_id=pipeline["id"],
+            organization_id=str(org_id),
+            user_id="tester",
+            x_trace_id="test-trace",
+            app_state=None,
+            target_score=0.85,
+            max_iterations=3,
+            query=None,
+        )
+
+        updated = await pipeline_svc.get_by_id(
+            pipeline_id=pipeline["id"], organization_id=str(org_id)
+        )
+        assert updated["status"] == "ready", (
+            "pipeline.status must never stay stuck on 'running' after "
+            "run_optimization_loop exits, regardless of how it exits"
+        )

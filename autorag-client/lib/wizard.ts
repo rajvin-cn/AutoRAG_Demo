@@ -224,7 +224,7 @@ export function isStepValid(state: WizardState, step: number = state.currentStep
     case 1:
       return state.upload.status === "done" && state.upload.result !== null;
     case 2:
-      return ["semantic", "hierarchical", "late-chunking"].includes(state.chunkStrategy);
+      return ["semantic", "hierarchical", "late"].includes(state.chunkStrategy);
     case 3: {
       const r = state.retrieval;
       return (

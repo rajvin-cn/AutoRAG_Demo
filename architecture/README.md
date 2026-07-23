@@ -34,7 +34,7 @@
 | **Technology Stack** | [.claude/specs/stack.md](../.claude/specs/stack.md) | Every technology choice with rationale |
 | **AWS Infrastructure** | [.claude/specs/aws-infrastructure.md](../.claude/specs/aws-infrastructure.md) | VPC, ECS Fargate, ECR, ALB, Secrets Manager layout |
 | **Database Schema** | [.claude/specs/database.md](../.claude/specs/database.md) | PostgreSQL tables, pgvector tables, audit log design |
-| **API Design** | [.claude/specs/api-design.md](../.claude/specs/api-design.md) | 14 REST endpoints, request/response contracts |
+| **API Design** | [.claude/specs/api-design.md](../.claude/specs/api-design.md) | 46 REST endpoints, live-schema verified (14 core flows detailed) |
 | **Frontend App** | [.claude/specs/frontend.md](../.claude/specs/frontend.md) | Next.js dashboard structure, component map |
 | **Deployment & Operations** | [.claude/specs/deployment.md](../.claude/specs/deployment.md) | ECS deploy process, Blue/Green, rollback policy |
 | **Third-Party Integrations** | [.claude/specs/integrations.md](../.claude/specs/integrations.md) | SendGrid, WhatsApp, MLflow |
@@ -84,7 +84,7 @@ Clients (Next.js Dashboard, VS Code Extension)
          │
     ECS Fargate: LangGraph Workers
          │
-         ├──► Supabase Vector (pgvector)          (autorag_{pipeline_id}_{version})
+         ├──► Supabase Vector (pgvector)          (shared pipeline_chunks table, partitioned by pipeline_version — Version 4.0)
          ├──► Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5  (LLM failover chain)
          ├──► Gemini Embedding 2                  (768-dim, only approved model)
          └──► Cohere Rerank v3                    (cross-encoder retrieval filter)

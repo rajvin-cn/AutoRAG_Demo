@@ -18,16 +18,28 @@ This document details the REST API specifications for the AutoRAG Architect back
 
 ## 1. Global API Standards
 
-⚠️ CORRECTED 16-Jul-2026: this whole section previously described an
+⚠️ CORRECTED 16-Jul-2026, endpoint count corrected 20-Jul-2026 (live-schema
+verified — supersedes a "42" figure used earlier the same day, which itself
+came from an incomplete grep): this whole section previously described an
 illustrative/early-draft API (wrong paths, wrong HTTP methods, unwrapped
-response bodies, and an auth mechanism — AWS Cognito — that was never actually
-built). It has been rewritten against the real route code in
+response bodies, and an auth mechanism — AWS Cognito — that was never
+actually built). It has been rewritten against the real route code in
 `autorag-server/app/routes/`, verified endpoint-by-endpoint. The real API
-surface is **38 route-decorator-verified endpoints** across 19 route modules
-(not the "14" figure used elsewhere in `.claude/` nor the "24" figure in the
-root `README.md` — both were stale; re-verify with
+surface is **46 endpoints** (Version 4.0 added 4 real optimization endpoints:
+apply-improvement, versions, optimize, rollback — not the "14" or "24" or
+"38" or "42" figures that have appeared elsewhere historically). A plain
 `grep -rE "^\s*@router\.(get|post|put|patch|delete)\(" autorag-server/app/routes/*.py | wc -l`
-if this drifts again).
+undercounts by 4 real, working endpoints it structurally cannot see:
+`GET /api/v1/health` (`app/routes/api.py` uses `@api_router.get`, a
+differently-named router variable — not matched by `@router\.`),
+`GET /health` and `POST /api/v1/agent/query` (both registered directly on
+`@app` in `main.py`, not on any router), and `GET /metrics` (auto-registered
+by `prometheus_fastapi_instrumentator` — has no decorator to grep for at
+all). To re-verify: run the command above for the 42-route baseline, add 1
+for `api.py`'s `@api_router.get`, add 2 for `main.py`'s two `@app.*` routes,
+then add 1 more for the always-present `/metrics` — or just fetch the live
+`/openapi.json` and count `paths` entries directly, which is the only fully
+reliable method.
 
 - **Base URL**: `http://localhost:8000/api/v1`
 - **Response Content Type**: `application/json`
@@ -47,8 +59,9 @@ if this drifts again).
 
 ## 2. Core API Endpoints (5 representative examples, real shapes)
 
-The full 38-endpoint surface spans documents, pipelines, experiments, audit
-log, jobs, runs, approvals, diagnose/improve, projects, and more — see
+The full 46-endpoint surface spans documents, pipelines, experiments, audit
+log, jobs, runs, approvals, diagnose/improve, projects, optimization, agent
+execution, and more — see
 `autorag-server/app/routes/` for the complete set. These 5 illustrate the
 core ingest → query → evaluate → observe → deploy loop with verified
 request/response shapes.

@@ -63,7 +63,7 @@ In Supabase dashboard: check slow query log for pgvector `<->` searches. HNSW in
 | LLM provider slow | Failover chain auto-handles. If all 3 providers slow, open incident with providers |
 | ECS under-provisioned | Scale ECS workers: `aws ecs update-service --desired-count 8 --cluster autorag-production --service autorag-workers` |
 | Redis queue backed up | Increase worker count (above) or flush stale jobs: `redis-cli lrange autorag:task:queue 0 -1` then delete stale entries |
-| pgvector slow | Reindex HNSW: `REINDEX INDEX autorag_{pipeline_id}_{version}_embedding_idx;` in Supabase |
+| pgvector slow | Reindex HNSW on the shared `pipeline_chunks` table (Version 4.0, migration 0016 — replaces the old per-version physical table naming): `REINDEX INDEX CONCURRENTLY ix_pipeline_chunks_embedding;` in Supabase |
 | Chunk too large (token overflow) | Check `MAX_CONTEXT_TOKENS` env var — reduce if > 64000 |
 
 ---

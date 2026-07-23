@@ -356,8 +356,6 @@ class DocumentParser:
 
         logger.info(f"Successfully parsed TXT '{filename}' -> 1 page ({char_count} characters)")
 
-        logger.info(f"Successfully parsed TXT '{filename}' -> 1 page ({char_count} characters)")
-
         return pages
 
     def parse_from_path(self, filepath: str | Path) -> list[ParsedPage]:

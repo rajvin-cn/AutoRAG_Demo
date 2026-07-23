@@ -21,7 +21,7 @@ Auto-rollback fires within the 10-minute canary window if ANY of:
 Before triggering manual rollback, verify:
 
 - [ ] Alert is not a false positive (check 2+ data points in Grafana)
-- [ ] Auto-rollback has not already fired (check `audit_log` for `deploy_status = rolled_back`)
+- [ ] Auto-rollback has not already fired (check `audit_log` for `event_type = rollback_triggered`, or `deployments.status = rolled_back`)
 - [ ] Active task ARN is recorded (Deployer Agent stores in `GraphState.active_task_arn`)
 - [ ] Checkpoint exists for the pre-deploy state
 
@@ -108,9 +108,13 @@ Note: Workers use immutable SHA image tags (never `latest`). The previous task d
 ## Post-Rollback Steps
 
 1. **Verify Unified Score recovery**: Run `POST /api/v1/evaluate` and confirm score >= 0.85
-2. **Write audit log entry**: `event_type = rollback_completed`, include `rollback_reason`, `active_task_arn`, reviewer identity
-3. **Notify team**: Slack + WhatsApp (Wati) notification via `POST /api/v1/notify`
-4. **Root cause analysis**: Run Diagnoser Agent (`POST /api/v1/diagnose`) with the failed run ID
+2. **Write audit log entry**: `event_type = rollback_triggered` (the real approved
+   type — `app/models/audit_log.py`; there is no separate `rollback_completed`),
+   include `rollback_reason`, `active_task_arn`, reviewer identity in `payload`
+3. **Notify team**: Slack + WhatsApp (Wati) notification — no `POST /api/v1/notify`
+   endpoint exists; this is dispatched by the Deployer node's own notification
+   integration, not a standalone API call
+4. **Root cause analysis**: Run Diagnoser Agent (`GET /api/v1/diagnose/{run_id}`) with the failed run ID
 5. **Block re-deploy**: Do not re-deploy until root cause resolved and score >= 0.85 confirmed in staging
 
 ---

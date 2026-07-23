@@ -1,4 +1,4 @@
-# AutoRAG Architect v3.0 — RDS Module Outputs
+# AutoRAG Architect v4.0 — RDS Module Outputs
 #
-# ⚠️  LEGACY STUB — NOT USED IN v3.0
+# ⚠️  LEGACY STUB — NOT USED (unchanged from v3.0 through v4.0)
 # See infra/modules/rds/main.tf for migration rationale.

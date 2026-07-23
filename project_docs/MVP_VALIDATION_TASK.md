@@ -120,10 +120,7 @@ Before starting anything else, confirm:
    git pull origin development
    ```
    If you already have local changes, `git status` first — don't pull over uncommitted work.
-2. Copy the template and fill in your own credentials (see [Creating Your Own Test Environment](#creating-your-own-test-environment) below — every value is self-serve, no lead needed at this stage):
-   ```bash
-   cp .env.example .env
-   ```
+2. Create your own `.env` file at the repo root and fill in your own credentials (see [Creating Your Own Test Environment](#creating-your-own-test-environment) below — every value is self-serve, no lead needed at this stage). **No `.env.example` template exists** (removed 16-Jul-2026 — see `.claude/docs/case-study-large-document-ingestion-16jul2026.md`); create the file from scratch using the variable names referenced throughout this section (`SUPABASE_URL`, `GEMINI_API_KEY`, `GROQ_API_KEY`, etc.), or ask your lead for the real, pre-filled file if you'd rather not self-serve.
    Copy the same filled-in file into `autorag-server/.env` and `autorag-client/.env` too.
 3. `make setup` (installs everything — `uv sync --all-groups` + `npm install`).
 
@@ -148,7 +145,7 @@ Supabase's free tier is one project per account — it can't be shared across ev
    ```bash
    uv run alembic upgrade head
    ```
-   This creates all core tables (14 migrations as of 17-Jul-2026) against your own fresh project. If you hit `ModuleNotFoundError: No module named 'app'`, see the Known gotchas note under Launch Modes below.
+   This creates all core tables (16 migrations as of 21-Jul-2026, including the v4.0 Immutable Versioned Indexes migration) against your own fresh project. If you hit `ModuleNotFoundError: No module named 'app'`, see the Known gotchas note under Launch Modes below.
 
 **B. Gemini (chat fallback + all embeddings)**
 
@@ -241,7 +238,7 @@ docker compose up -d redis
 cd autorag-server && uv run uvicorn app.main:app --reload --port 8000
 ```
 
-Test directly at http://localhost:8000/docs (Swagger UI, all 38 endpoints) — useful for isolating whether a bug is in the API or the UI.
+Test directly at http://localhost:8000/docs (Swagger UI, all 46 endpoints) — useful for isolating whether a bug is in the API or the UI.
 
 ### Mode 4 — Frontend Only
 

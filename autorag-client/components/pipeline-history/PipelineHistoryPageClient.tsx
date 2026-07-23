@@ -3,10 +3,11 @@
 /**
  * Pipeline Version History — client container (Chapter 34).
  *
- * No GET /pipelines/{id}/versions endpoint exists yet (POST creates a version
- * row, nothing lists them — see testing/results/full_api_contract_audit_11jul2026.md).
- * Until that backend vertical slice is built, "versions" shows the single
- * pipeline itself (current_version) rather than fabricated sibling data.
+ * GET /pipelines/{id}/versions now exists (added with the 20-Jul-2026 Apply
+ * Improvement feature), but this component has not been migrated to consume
+ * it yet — it still shows the single pipeline itself (current_version)
+ * rather than the real version list, so nothing here is fabricated, just
+ * not yet wired to the newer endpoint. See lib/pipeline-history.ts.
  * Deployment History (§34.12) is the real E-12 endpoint, rendered via the reused
  * DeploymentHistory component. Restore (§34.13), Change Log reasons (§34.10),
  * and AI Improvement History (§34.14) are omitted — no backing endpoints.

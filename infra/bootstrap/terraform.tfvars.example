@@ -1,4 +1,4 @@
-# AutoRAG Architect v3.0 — Bootstrap Variable Values
+# AutoRAG Architect v4.0 — Bootstrap Variable Values
 # Copy this file to terraform.tfvars and fill in real values.
 # NEVER commit terraform.tfvars — it is blocked by .gitignore
 

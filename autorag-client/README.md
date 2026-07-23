@@ -36,10 +36,11 @@ This folder contains the React UI dashboard for AutoRAG — where users configur
 autorag-client/
 │
 ├── app/                     # Next.js 15 App Router (server components by default)
-│   ├── page.tsx             # Home page
+│   ├── page.tsx             # Home page (redirects into /dashboard)
 │   ├── layout.tsx           # Root layout (Tailwind, dark mode, providers)
-│   ├── (auth)/              # Authentication routes
-│   └── (dashboard)/         # Main dashboard routes
+│   ├── (auth)/              # Authentication route group (login, signup, forgot-password)
+│   └── dashboard/, documents/, pipelines/, ...  # Flat top-level route directories (no
+│                              (dashboard)/ route group -- each screen is its own folder)
 │
 ├── components/              # Reusable React UI components
 │   ├── configurator/        # 6-step wizard UI
@@ -48,26 +49,26 @@ autorag-client/
 │   ├── layout/              # Sidebar, header, footer
 │   └── ...
 │
-├── ui/                      # General-purpose UI components
-│   └── Card.tsx             # Card component
-│
 ├── hooks/                   # Custom React hooks
 │   ├── use-health.ts        # API health check hook
 │   ├── use-pipelines.ts     # Pipeline list + state management
 │   └── ...
 │
-├── lib/                     # Utilities (API clients, helpers)
-│   ├── api.ts               # Fetch wrapper + type-safe endpoints (planned)
-│   └── ...
+├── lib/                     # Utilities (formatters, chart/score helpers) + colocated *.test.ts
 │
 ├── types/                   # Shared TypeScript types
-│   └── index.ts             # Generated from OpenAPI or hand-written
+│   └── index.ts             # Hand-written; OpenAPI-generated types live in types/generated-api.ts
 │
 ├── public/                  # Static assets (images, icons, fonts)
 │
-├── .env.example             # Frontend public vars (NEXT_PUBLIC_* only)
+├── __tests__/, test-utils/  # Vitest component tests + shared fixtures
+├── e2e/                     # Playwright specs (see playwright.config.ts)
+│
 └── package.json             # Dependencies
 ```
+
+> No `.env.example` template exists in this repo (removed 16-Jul-2026) — real, pre-filled
+> `.env` files are distributed directly by project leads. See root [CLAUDE.md](../.claude/CLAUDE.md) §5.
 
 ## Key Files & Folders
 
@@ -86,8 +87,9 @@ autorag-client/
 1. **Install dependencies**
    ```bash
    npm install                           # Install packages
-   cp .env.example .env.local            # Add NEXT_PUBLIC_SUPABASE_ANON_KEY
    ```
+   Then copy the real, pre-filled `.env` file distributed by the project leads into
+   `autorag-client/.env` (no template to `cp` from — see [CLAUDE.md](../.claude/CLAUDE.md) §5).
 
 2. **Start dev server**
    ```bash
@@ -121,7 +123,7 @@ autorag-client/
 |---------|---------|---------|
 | **System overview** | [../README.md](../README.md) | Project intro, tech stack, workflow |
 | **Backend API** | [../autorag-server/README.md](../autorag-server/README.md) | FastAPI endpoints, data models, LangGraph |
-| **API specification** | [../.claude/specs/api-design.md](../.claude/specs/api-design.md) | All 14 endpoints, request/response contracts |
+| **API specification** | [../.claude/specs/api-design.md](../.claude/specs/api-design.md) | All 46 endpoints, live-schema verified, request/response contracts |
 | **Component design** | [../.claude/rules/25-frontend-ui-design.md](../.claude/rules/25-frontend-ui-design.md) | Design system, colors, typography, spacing |
 | **Next.js standards** | [../.claude/rules/20-frontend-nextjs.md](../.claude/rules/20-frontend-nextjs.md) | Component patterns, server/client rules |
 | **Database schema** | [../.claude/specs/database.md](../.claude/specs/database.md) | Data models, what the API returns |

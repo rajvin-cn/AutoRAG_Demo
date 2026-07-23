@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# check-api-contract.sh — AutoRAG v3.0 API Contract Drift Checker
+# check-api-contract.sh — AutoRAG v4.0 API Contract Drift Checker
 #
 # Regenerates autorag-client/types/generated-api.ts from the live backend's
 # OpenAPI schema and diffs it against the committed version. A non-zero diff
@@ -24,7 +24,7 @@ API_BASE_URL="${API_BASE_URL:-http://localhost:8001}"
 COMMITTED="types/generated-api.ts"
 TMP="$(mktemp)"
 
-echo "AutoRAG v3.0 -- API Contract Drift Check (11-Jul-2026)"
+echo "AutoRAG v4.0 -- API Contract Drift Check (11-Jul-2026)"
 echo "========================================================"
 
 if ! curl -s -o /dev/null -m 5 "$API_BASE_URL/health"; then

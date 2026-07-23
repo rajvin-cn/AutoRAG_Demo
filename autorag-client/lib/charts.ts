@@ -26,7 +26,10 @@ export const processPipelineDataForCharts = (pipelines: PipelineWithRun[]) => {
 
     const bucketData = timeBuckets.get(timeKey)!;
     bucketData.volume += 1;
-    if (p.latest_run?.unified_score) {
+    // unified_score is null when the run never reached Evaluator, but a real
+    // score of exactly 0 must still count -- a truthy check would silently
+    // drop it (same bug class as lib/kpi.ts's 13-Jul-2026 fix).
+    if (p.latest_run?.unified_score !== null && p.latest_run?.unified_score !== undefined) {
       bucketData.scores.push(p.latest_run.unified_score);
     }
     bucketData.count += 1;

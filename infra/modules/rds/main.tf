@@ -1,9 +1,10 @@
-# AutoRAG Architect v3.0 — RDS Module
+# AutoRAG Architect v4.0 — RDS Module
 #
-# ⚠️  LEGACY STUB — NOT USED IN v3.0
+# ⚠️  LEGACY STUB — NOT USED (unchanged from v3.0 through v4.0)
 #
 # This module was planned for AWS RDS PostgreSQL 15 in the original v2.4 design.
-# In v3.0, the relational database is provided by Supabase PostgreSQL (managed).
+# Since v3.0, the relational database is provided by Supabase PostgreSQL (managed) —
+# still true in v4.0 (Immutable Versioned Indexes, migration 0016).
 #
 # Supabase replaces self-hosted RDS with:
 #   - Managed PostgreSQL (no EC2, no patching)

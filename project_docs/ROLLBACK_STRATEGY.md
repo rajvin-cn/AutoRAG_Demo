@@ -1,7 +1,15 @@
 # Rollback Strategy — AutoRAG Architect
 
 **Branch:** development → staging → main
-**Updated:** 17-Jul-2026 (IST) | **Authority:** Project Leads
+**Updated:** 21-Jul-2026 (IST) | **Authority:** Project Leads
+
+> **Incompleteness note (21-Jul-2026)**: the Per-Task Quick Reference table below is a chronological
+> commit log that stops at 17-Jul-2026 — it does not yet include the Version 4.0 commits (20-Jul-2026:
+> `create_version()` bug fixes, migration 0016, `OptimizerService`, apply-improvement/versions/
+> optimize/rollback endpoints, `/evolution` frontend), which were committed directly to `development`
+> under the solo-maintenance exception documented in `Git_Branching_Strategy_and_Team_Workflow_Guide.md`.
+> Run `git log --oneline development --since=2026-07-18` to find those SHAs before relying on this
+> table for a Version 4.0 rollback — do not assume this list is current.
 
 ---
 

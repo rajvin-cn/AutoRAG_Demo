@@ -1,4 +1,4 @@
-# AutoRAG Architect v3.0 — Terraform Version Constraints
+# AutoRAG Architect v4.0 — Terraform Version Constraints
 # Run: terraform init (once per environment)
 
 terraform {
@@ -27,7 +27,7 @@ provider "aws" {
   default_tags {
     tags = {
       Project     = "AutoRAG-Architect"
-      Version     = "v3.0"
+      Version     = "v4.0"
       Environment = var.environment
       ManagedBy   = "Terraform"
     }

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# dev-setup.sh — AutoRAG v3.0 local dev bootstrap (Linux/macOS)
+# dev-setup.sh — AutoRAG v4.0 local dev bootstrap (Linux/macOS)
 # Updated: 17-Jul-2026
 set -euo pipefail
 
-echo "AutoRAG Architect v3.0 — local dev bootstrap"
+echo "AutoRAG Architect v4.0 — local dev bootstrap"
 
 if ! command -v npm >/dev/null 2>&1; then
   echo "npm is required (Node.js 20+). Install from https://nodejs.org" >&2
@@ -31,7 +31,7 @@ if [ "$MISSING_ENV" -eq 1 ]; then
   exit 1
 fi
 
-echo "Installing npm workspace dependencies (frontend + vscode-extension)..."
+echo "Installing npm workspace dependencies (frontend)..."
 npm install
 
 echo "Installing backend Python dependencies (via uv)..."
@@ -65,6 +65,6 @@ echo ""
 echo "Verify everything is working:"
 echo "  http://localhost:3000           — Next.js dashboard"
 echo "  http://localhost:8000/health    — FastAPI health check"
-echo "  http://localhost:8000/docs      — Swagger UI (38 endpoints)"
+echo "  http://localhost:8000/docs      — Swagger UI (46 endpoints)"
 echo ""
 echo "See .claude/docs/setup.md for the full setup guide."

@@ -205,7 +205,7 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 | [.claude/CLAUDE.md](../CLAUDE.md) | Master governance contract — 18 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
 | [.claude/PLAN.md](../PLAN.md) | 7-phase roadmap (Phase A–G), phase goals, 28-engineer team assignments | At the start of each phase |
 | [.claude/TASK_TRACKER.md](../TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 28 team members. Shows Phase (A-F), Task ID (D-1, D-2), Team, Status, Blockers, Task naming convention | **Every day** — your task status, phase, and current blockers |
-| `project_docs/autorag-task-tracker.html` | **Live visual task tracker** — all 107 tasks across phases A–G, sprint boards, team assignments, dependency flow | **Any time** — visual overview of all sprint progress |
+| `project_docs/autorag-task-tracker.html` | **Live visual task tracker** — all 122 tasks across phases A–H, sprint boards, team assignments, dependency flow | **Any time** — visual overview of all sprint progress |
 | [.claude/MEMORY.md](../MEMORY.md) | Frozen technical contracts, lessons learned, anti-patterns to avoid | When something feels unclear |
 | [.claude/specs/stack.md](../specs/stack.md) | Complete technology stack with exact versions and rationale | Before adding any new dependency |
 | [.claude/specs/database.md](../specs/database.md) | All 10 database table definitions, naming rules, index strategy | Before any database work |
@@ -237,7 +237,7 @@ CLAUDE.md  →  adr/  →  rules/  →  specs/  →  docs/  →  PRD documents
 | **Prettier** | TypeScript / JSON / Markdown | Automatically formats files consistently |
 | **Turborepo** | Monorepo | Runs build and lint tasks across frontend + extension in parallel |
 | **Alembic** | Database | Manages database schema changes safely *(like version control for table structures)* |
-| **Playwright** | End-to-End tests | Simulates a real user going through the API endpoints (38 total) |
+| **Playwright** | End-to-End tests | Simulates a real user going through the API endpoints (46 total, live-schema verified) |
 | **pre-commit** | Git | Runs quality checks automatically before any code is committed |
 
 ## Frontend Pages (Sprint 4 — Team 9)
@@ -262,5 +262,5 @@ CLAUDE.md  →  adr/  →  rules/  →  specs/  →  docs/  →  PRD documents
 |---------|---------|
 | Environment setup, `.env` reference | [setup.md](setup.md) |
 | Docker mode details | [docker-guide.md](docker-guide.md) |
-| 9-agent architecture | [architecture.md](architecture.md) |
+| 9-agent architecture | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Something went wrong | [troubleshooting.md](troubleshooting.md) |

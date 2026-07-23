@@ -9,9 +9,9 @@
 
 # API Endpoints — Friendly Walkthrough
 
-> This is the plain-English walkthrough of the core endpoints. For the full frozen contract (all 42 endpoints, exact request/response schemas, HTTP status codes), see [API_SPEC.md](API_SPEC.md) — that file is authoritative; this one is the onboarding layer.
+> This is the plain-English walkthrough of the core endpoints. For the full frozen contract (all 46 endpoints, exact request/response schemas, HTTP status codes), see [API_SPEC.md](API_SPEC.md) — that file is authoritative; this one is the onboarding layer.
 
-> 💡 An **API endpoint** is a URL that the frontend (or any other system) calls to make something happen. The table below walks through 24 core endpoints, all starting with `/api/v1/` — the original 14 plus a 10-route Documents management vertical slice (list/detail/update/delete/reprocess/bulk-ops/export) added 11-Jul-2026. The real total is **38 route-decorator-verified endpoints** (verified 16-Jul-2026: `grep -rE "^\s*@router\.(get|post|put|patch|delete)\(" autorag-server/app/routes/*.py | wc -l`) — the other 14 (experiments, projects, runs, retrieve, approve, diagnose, improve, observe, and 3 more deploy routes + 5 more pipeline routes) aren't walked through individually here; see `autorag-server/app/routes/` for the complete set.
+> 💡 An **API endpoint** is a URL that the frontend (or any other system) calls to make something happen. The table below walks through 25 core endpoints, all starting with `/api/v1/` — the original 14 plus an 11-route Documents management vertical slice (list/detail/status/update/delete/reprocess/bulk-ops/download/export) added 11-Jul-2026. The real total is **46 endpoints**, confirmed against the running server's `/openapi.json` (verified 20-Jul-2026 — corrects a "42" figure used earlier the same day, which came from `grep -rE "^\s*@router\.(get|post|put|patch|delete)\(" autorag-server/app/routes/*.py | wc -l`; that command undercounts by 4 real endpoints it structurally can't see — see `specs/api-design.md` §1 for the full breakdown. Version 4.0 added 4 real optimization endpoints: apply-improvement, versions, optimize, rollback) — the other 21 (experiments, projects, runs, retrieve, approve, diagnose, improve, observe, optimization, agent execution, and more deploy/pipeline routes) aren't walked through individually here; see `autorag-server/app/routes/` for the complete set.
 
 ## Response Format
 
@@ -47,17 +47,17 @@ All requests must include this header: `X-Trace-ID: your-trace-id`
 | 12 | `GET` | `/api/v1/experiments` | List all pipeline variants tried, with their scores and score improvements |
 | 13 | `GET` | `/api/v1/audit-log` | Read the immutable audit trail — every action ever taken, permanently recorded |
 | 14 | `GET` | `/api/v1/jobs/{job_id}` | Check the progress of a long-running background job (agent loops take time) |
-| 15–24 | various | `/api/v1/documents/*` | Documents management: list (filter/sort/paginate), get detail, get processing status, update tags/categories, delete/archive, reprocess, bulk delete/archive/reprocess, export metadata CSV |
+| 15–25 | various | `/api/v1/documents/*` | Documents management: list (filter/sort/paginate), get detail, get processing status, update tags/categories, delete/archive, reprocess, download, bulk delete/archive/reprocess, export metadata CSV |
 
-> 📬 **Postman collections** for all 42 endpoints are in [`project_docs/`](../../project_docs/) — import them to test the API interactively without writing code.
+> 📬 **Postman collections** for all 46 endpoints are in [`project_docs/`](../../project_docs/) — import them to test the API interactively without writing code.
 
 ## Frozen Contracts — These Values Are Non-Negotiable
 
-The 42 endpoints (and their response formats) are locked in frozen contracts that require Architecture Review to change:
+The 46 endpoints (and their response formats) are locked in frozen contracts that require Architecture Review to change:
 
 | Contract | Reference | Frozen Value |
 |----------|-----------|--------------|
-| **API Specification v1.2** | [API_SPEC.md](API_SPEC.md) | All 42 endpoints, request/response schemas, HTTP status codes — bumped to v1.2 on 20-Jul-2026 for the Apply Improvement/Optimizer endpoints (see spec changelog) |
+| **API Specification v1.2** | [API_SPEC.md](API_SPEC.md) | All 46 endpoints, request/response schemas, HTTP status codes — bumped to v1.2 on 20-Jul-2026 for the Apply Improvement/Optimizer endpoints (see spec changelog) |
 | **Database Schema v1.0** | [DB_SCHEMA.md](DB_SCHEMA.md) | Table definitions, indexes, embedding dimension (768 for Gemini Embedding 2) |
 | **GraphState Ownership v1.0** | [GRAPH_STATE.md](GRAPH_STATE.md) | Field ownership map for all 9 agents, state transitions |
 
@@ -67,6 +67,6 @@ The 42 endpoints (and their response formats) are locked in frozen contracts tha
 
 | Need... | Read... |
 |---------|---------|
-| Full 38-endpoint frozen spec | [API_SPEC.md](API_SPEC.md) |
-| 9-agent architecture | [architecture.md](architecture.md) |
+| Full 46-endpoint frozen spec | [API_SPEC.md](API_SPEC.md) |
+| 9-agent architecture | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Deployment gates, CI/CD | [infrastructure.md](infrastructure.md) |

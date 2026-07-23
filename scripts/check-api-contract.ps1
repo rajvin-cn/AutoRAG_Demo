@@ -1,4 +1,4 @@
-# check-api-contract.ps1 -- AutoRAG v3.0 API Contract Drift Checker (Windows/PowerShell)
+# check-api-contract.ps1 -- AutoRAG v4.0 API Contract Drift Checker (Windows/PowerShell)
 # Regenerates autorag-client/types/generated-api.ts from the live backend's OpenAPI
 # schema and diffs it against the committed version. Mirrors check-api-contract.sh.
 #
@@ -17,7 +17,7 @@ Set-Location (Join-Path $root "autorag-client")
 $committed = "types/generated-api.ts"
 $tmp = New-TemporaryFile
 
-Write-Host "AutoRAG v3.0 -- API Contract Drift Check (11-Jul-2026)" -ForegroundColor Cyan
+Write-Host "AutoRAG v4.0 -- API Contract Drift Check (11-Jul-2026)" -ForegroundColor Cyan
 Write-Host "========================================================" -ForegroundColor Cyan
 
 try {

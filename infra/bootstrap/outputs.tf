@@ -1,4 +1,4 @@
-# AutoRAG Architect v3.0 — Bootstrap Outputs
+# AutoRAG Architect v4.0 — Bootstrap Outputs
 # S3 state bucket + DynamoDB lock outputs referenced by infra/main.tf backend block
 # Secret Manager ARNs referenced by ecs_fargate + iam_core modules
 

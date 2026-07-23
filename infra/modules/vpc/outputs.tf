@@ -1,4 +1,4 @@
-# AutoRAG Architect v3.0 — VPC Module Outputs
+# AutoRAG Architect v4.0 — VPC Module Outputs
 
 output "vpc_id" {
   description = "ID of the VPC"

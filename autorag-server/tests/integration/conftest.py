@@ -11,7 +11,11 @@ import os
 
 os.environ.setdefault(
     "DATABASE_URL",
-    "postgresql+asyncpg://test:test@localhost:5432/autorag_test",
+    # Must match docker-compose.yml's local Postgres provisioning
+    # (POSTGRES_USER=postgres / POSTGRES_PASSWORD=postgres) -- that container
+    # never creates a "test" role, so a mismatched fallback here fails auth.
+    # Matches the same fix already applied in tests/conftest.py (13-Jul-2026).
+    "postgresql+asyncpg://postgres:postgres@localhost:5432/autorag_test",
 )
 os.environ.setdefault(
     "JWT_SECRET_KEY",

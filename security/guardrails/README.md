@@ -2,7 +2,7 @@
 
 **Owner**: Team 8 (Compliance / Security)
 **Runtime implementation**: `autorag-server/app/guardrails/`
-**Status**: v3.1 | **Updated**: 17-Jul-2026
+**Status**: v4.0 | **Updated**: 21-Jul-2026
 
 ---
 

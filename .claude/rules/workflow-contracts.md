@@ -161,15 +161,19 @@ Prevents unsafe autonomous deployments.
 
 # Rule 8 — Failure Classification Must Be Standardized
 
-Diagnoser MUST classify failures using approved taxonomy:
+Diagnoser MUST classify failures using approved taxonomy (transcribed verbatim
+from the real implementation, `autorag-server/app/graph/nodes/diagnoser.py`,
+and mirrored in `autorag-client/types/index.ts`'s `FAILURE_CODE_INFO`; F-06
+added 12-Jul-2026 per G-6 / Plan v4):
 
 | Code | Meaning |
 |------|---------|
-| F-01 | Retrieval failure |
-| F-02 | Hallucination |
-| F-03 | Latency regression |
-| F-04 | Cost explosion |
-| F-05 | Prompt injection |
+| F-01 | Retrieval Miss — retrieved_chunks empty or all low-score |
+| F-02 | Context Overflow — token_count exceeds budget |
+| F-03 | Hallucination — faithfulness < 0.5 |
+| F-04 | Answer Incomplete — low unified_score but faithfulness OK |
+| F-05 | Latency Spike — latency_p95_ms > 3000ms |
+| F-06 | Quality Drift — sustained multi-run score decline |
 
 Custom failure codes require architecture review.
 

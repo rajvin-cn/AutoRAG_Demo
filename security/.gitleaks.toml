@@ -1,5 +1,5 @@
 # AutoRAG Architect — Gitleaks Secret Scanning Config
-# Version: v3.2 | Updated: 17-Jul-2026
+# Version: v4.0 | Updated: 21-Jul-2026
 #
 # Gitleaks scans git history and staged files for accidentally committed secrets.
 # Run locally: gitleaks detect --source . --config security/.gitleaks.toml

@@ -1,9 +1,10 @@
-# AutoRAG Architect v3.0 — S3 Buckets Module
+# AutoRAG Architect v4.0 — S3 Buckets Module
 #
-# ⚠️  LEGACY STUB — NOT USED IN v3.0
+# ⚠️  LEGACY STUB — NOT USED (unchanged from v3.0 through v4.0)
 #
 # This module was planned for Amazon S3 in the original v2.4 design.
-# In v3.0, object storage is provided by Supabase Storage (managed).
+# Since v3.0, object storage is provided by Supabase Storage (managed) —
+# still true in v4.0.
 #
 # Supabase Storage replaces S3 with:
 #   - Managed object storage within the Supabase project

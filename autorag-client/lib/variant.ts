@@ -12,7 +12,7 @@
  * Improver being changed to optimize retrieval knobs instead of chunking/
  * embedding ones — a real product decision, not a wiring fix. Until that's
  * resolved, this file continues to derive a single *proposed* pipeline
- * variant deterministically from the persisted `failure_taxonomy` (F-01..F-05),
+ * variant deterministically from the persisted `failure_taxonomy` (F-01..F-06),
  * tuning only the config knobs a pipeline actually carries. The real 3-candidate
  * backend output is shown separately (ImproverAgentOutput component) rather
  * than forced into this schema.

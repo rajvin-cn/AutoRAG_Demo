@@ -318,11 +318,6 @@ async def observer_node(state: GraphState) -> GraphState:
                     rollback_reason="observer_auto_rollback",
                     x_trace_id=x_trace_id,
                 )
-        except NotImplementedError:
-            logger.warning(
-                "DeploymentService.rollback is not implemented (stub). Proceeding with graph state update.",
-                extra={"x_trace_id": x_trace_id},
-            )
         except Exception as exc:
             logger.error(
                 "DeploymentService.rollback failed",

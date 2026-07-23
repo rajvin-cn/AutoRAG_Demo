@@ -1,7 +1,7 @@
 /**
  * Retrieval Explorer — Chapter 22 Implementation
  * Route: /retrieve
- * Purpose: Inspect and test the 8-stage retrieval pipeline
+ * Purpose: Inspect and test the 4-stage retrieval pipeline
  * Team: Team 9 (Saurabh Kumar, Manju Yadav)
  * Task: E-10
  */

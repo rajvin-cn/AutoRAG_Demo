@@ -41,7 +41,7 @@ async def get_diagnosis(
     trace_id: str = Depends(get_trace_id),
 ) -> dict:
     """
-    Returns failure root-cause classification (F-01..F-05), confidence, and
+    Returns failure root-cause classification (F-01..F-06), confidence, and
     remediation hints for a completed evaluation run.
     If the run has not yet reached the Diagnoser node, failure_type will be null.
     """

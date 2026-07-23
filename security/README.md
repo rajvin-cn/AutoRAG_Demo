@@ -1,6 +1,6 @@
 # 🔒 AutoRAG Architect — Security & Scanning
 
-**Version**: v3.1 | **Updated**: 17-Jul-2026  
+**Version**: v4.0 | **Updated**: 21-Jul-2026  
 **Owner**: Team 8 (Compliance / Security)
 
 > This folder contains security scanning configs, dependency policies, and AI safety guardrails.

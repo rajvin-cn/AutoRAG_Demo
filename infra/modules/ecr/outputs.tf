@@ -1,4 +1,4 @@
-# AutoRAG Architect v3.0 — ECR Module Outputs
+# AutoRAG Architect v4.0 — ECR Module Outputs
 
 output "api_repository_url" {
   description = "ECR URL for the autorag-server API image (push SHA-tagged images here)"

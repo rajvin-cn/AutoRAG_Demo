@@ -18,6 +18,16 @@
 > live in `.claude/docs/API_SPEC.md` and `project_docs/PROJECT_TREE.md` §3; this checklist
 > spot-checks the core flow, not every route.
 >
+> **21-Jul-2026 — Version 4.0 counts refresh**: migration head is now **0016** (0015, 0016 added —
+> Immutable Versioned Indexes; the shared `pipeline_chunks` table replaces the old
+> `autorag_{pipeline_id}_{version}` per-version tables referenced in Layer 5/10 below). Total live
+> endpoints are now **46** (was 38 — v4.0 added `apply-improvement`, `versions`, `optimize`,
+> `rollback`). Total frontend pages are now **38** (was 37 — `/evolution` added). The curated
+> 14-route/14-endpoint spot-checks below are unchanged in scope — they still validate the core
+> ingest → query → evaluate loop, not the new v4.0 endpoints; a v4.0-specific Layer would need to be
+> added separately to cover Apply Improvement / Optimize / Rollback end-to-end, which this checklist
+> does not yet do.
+>
 > **17-Jul-2026 — session status appended**: a live validation pass ran most of Layers 1, 2, 4
 > (partial), 5 (partial), 6, 7 (metrics only, no Grafana), 10 against the running local stack —
 > see the ✅/⚠️/❌ annotations inline below and the roll-up in the Summary Checklist. Full detail
@@ -95,7 +105,7 @@ Supabase Vector         <-- Remote via .env       (always cloud, never local)
 | Service | URL | Expected response |
 |---------|-----|-------------------|
 | FastAPI health | http://localhost:8000/health | `{"status": "ok"}` |
-| Swagger UI | http://localhost:8000/docs | All 38 endpoints listed |
+| Swagger UI | http://localhost:8000/docs | All 46 endpoints listed |
 | Next.js dashboard | http://localhost:3000 | Dashboard loads with sidebar |
 
 [↑ Back to top](#top)
@@ -215,7 +225,7 @@ Also verify redirect routes:
 - http://localhost:3000/evaluate → must redirect to `/evaluation`
 - http://localhost:3000/audit-log → must redirect to `/audit`
 
-✅ **Pass bar**: all 14 pages in this table load, both redirects work, no console errors. (This is a curated 14-route spot-check, not the full 37-route surface — see `project_docs/PROJECT_TREE.md` §3 for every route.)
+✅ **Pass bar**: all 14 pages in this table load, both redirects work, no console errors. (This is a curated 14-route spot-check, not the full 38-route surface — see `project_docs/PROJECT_TREE.md` §3 for every route.)
 
 > 🏆 **Achieved:** Every page a user can navigate to is live. The frontend is fully wired and routing correctly.
 
@@ -326,8 +336,9 @@ curl http://localhost:8000/api/v1/observe?pipeline_id=<pipeline-id>
 
 # Diagnoser — root cause classification
 curl http://localhost:8000/api/v1/diagnose?pipeline_id=<pipeline-id>
-# failure_type must be one of: F-01 (retrieval), F-02 (hallucination),
-# F-03 (latency), F-04 (cost), F-05 (prompt injection)
+# failure_type must be one of the real 6-item taxonomy: F-01 (Retrieval Miss), F-02 (Context
+# Overflow), F-03 (Hallucination), F-04 (Answer Incomplete), F-05 (Latency Spike),
+# F-06 (Quality Drift -- added G-6)
 
 # Improver — generate hyperparameter variants
 curl http://localhost:8000/api/v1/improve?pipeline_id=<pipeline-id>
@@ -360,7 +371,7 @@ curl "http://localhost:8000/api/v1/audit-log?pipeline_id=<pipeline-id>&limit=25"
 # Verify: every entry has x_trace_id, organization_id, event_type
 ```
 
-✅ **Pass bar**: all 14 endpoints in this section return `"status": "success"`, correct HTTP codes, standard wrapper, no PII in any response. (Curated spot-check — full 38-endpoint contract is `.claude/docs/API_SPEC.md`.)
+✅ **Pass bar**: all 14 endpoints in this section return `"status": "success"`, correct HTTP codes, standard wrapper, no PII in any response. (Curated spot-check — full 46-endpoint contract is `.claude/docs/API_SPEC.md`; does not yet include the v4.0 apply-improvement/versions/optimize/rollback endpoints.)
 
 > 🏆 **Achieved:** Every API the frontend depends on is responding correctly. Backend and frontend contracts are aligned.
 
@@ -381,9 +392,9 @@ Walk through every agent in sequence and verify each one ran:
 
 | # | Agent | How to verify |
 |---|-------|---------------|
-| 1 | **Ingestion** | `POST /api/v1/ingest` → job completes; doc in Supabase Storage; chunks in Supabase Vector table `autorag_{pipeline_id}_v1` |
+| 1 | **Ingestion** | `POST /api/v1/ingest` → job completes; doc in Supabase Storage; chunks in the shared `pipeline_chunks` table (v4.0, migration 0016), scoped by `pipeline_id` + `pipeline_version` -- replaces the old per-version `autorag_{pipeline_id}_v1` table naming |
 | 2 | **Query Rewriter** | `POST /api/v1/query` response contains `rewritten_query` different from original for a vague question |
-| 3 | **Builder** | Supabase Vector table `autorag_{pipeline_id}_v1` has rows with `embedding` column (768 dimensions) |
+| 3 | **Builder** | `pipeline_chunks` rows for this pipeline_id + pipeline_version have a populated `chunk_vector` column (768 dimensions) |
 | 4 | **Compressor** | `compressed_context` in query response is shorter than raw retrieved chunks concatenated |
 | 5 | **Evaluator** | `GET /api/v1/evaluate` returns all 5 metrics: `unified_score`, `faithfulness`, `context_recall`, `answer_relevance`, `adversarial_pass_rate` |
 | 6 | **Observer** | `GET /api/v1/observe` returns `latency_p95_ms`, `cost_per_query_usd`, `token_usage` |
@@ -567,16 +578,17 @@ npx playwright install chromium
 <a name="layer-10"></a>
 ## Layer 10 — Database Integrity 🗄️
 
-**What this layer does:** Confirms all 13 Alembic migrations have been applied, all 10 core tables exist in Supabase, the audit log cannot be tampered with (UPDATE/DELETE trigger is active), and the vector table was created for your test pipeline. If anything here is off, data from the 9-agent loop in Layer 5 may not have actually persisted.
+**What this layer does:** Confirms all 16 Alembic migrations have been applied, all core tables exist in Supabase (including the v4.0 `pipeline_chunks` and `optimization_runs` additions), the audit log cannot be tampered with (UPDATE/DELETE trigger is active), and the vector table was created for your test pipeline. If anything here is off, data from the 9-agent loop in Layer 5 may not have actually persisted.
 
 ```bash
 cd autorag-server
 uv run alembic current
-# Expected: 0014 (head) -- bumped from 0013 same session (17-Jul-2026): migration
-# 0014_add_pending_approval_status_to_evaluation_runs.py added 'pending_approval' to
-# ck_evaluation_runs_status, fixing evaluation runs that hung permanently in 'pending'
-# whenever a HITL-band score (0.70-0.84) tried to persist -- see
-# testing/results/MANUAL_TEST_LOG_17JUL2026.md for the full investigation.
+# Expected: 0016 (head) -- as of 21-Jul-2026. History: 0014 was head as of 17-Jul-2026
+# (added 'pending_approval' to ck_evaluation_runs_status, fixing evaluation runs that
+# hung permanently in 'pending' for HITL-band scores -- see
+# testing/results/MANUAL_TEST_LOG_17JUL2026.md). 0015 links experiment_runs to their
+# evaluation result. 0016_pipeline_chunks_shared_table.py (v4.0) introduces the shared,
+# versioned pipeline_chunks table -- Immutable Versioned Indexes.
 # If `alembic current`/`upgrade` fails with ModuleNotFoundError: No module named 'app',
 # run with PYTHONPATH set: PYTHONPATH="$(pwd)" uv run alembic upgrade head
 ```
@@ -596,17 +608,24 @@ SELECT column_name, data_type FROM information_schema.columns
 WHERE table_name = 'agent_metrics'
 ORDER BY ordinal_position;
 
+-- (v4.0) pipeline_chunks -- shared, versioned vector store (migration 0016)
+SELECT column_name, data_type FROM information_schema.columns
+WHERE table_name = 'pipeline_chunks'
+ORDER BY ordinal_position;
+
 -- audit_log is INSERT-only (UPDATE/DELETE should fail)
 -- Try this -- it must raise an error:
 UPDATE audit_log SET event_type = 'hacked' WHERE 1=1;
 -- Expected: ERROR: permission denied (trigger blocks it)
 
--- Supabase Vector table exists for pipeline
-SELECT tablename FROM pg_tables
-WHERE tablename LIKE 'autorag_%';
+-- (v4.0) pipeline_chunks rows exist for this pipeline_id + pipeline_version, scoped by
+-- organization_id -- replaces the old per-version autorag_% table check
+SELECT pipeline_version, organization_id, count(*) FROM pipeline_chunks
+WHERE pipeline_id = '<pipeline-id>'
+GROUP BY pipeline_version, organization_id;
 ```
 
-✅ **Pass bar**: 0013 at head, all 10 core tables + agent_metrics exist, audit_log trigger blocks UPDATE/DELETE, vector table exists.
+✅ **Pass bar**: 0016 at head, all core tables + agent_metrics + pipeline_chunks exist, audit_log trigger blocks UPDATE/DELETE, pipeline_chunks has rows scoped correctly for the test pipeline.
 
 > 🏆 **Achieved:** The database is fully migrated, schema is correct, and all data from the agent loop is persisted safely. Audit trail is tamper-proof.
 

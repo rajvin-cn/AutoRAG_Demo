@@ -98,7 +98,7 @@ autorag_{pipeline_id}_{version}   # historical only — no longer created
 
 ### Postman
 
-- **Use**: Validate the REST API (42 endpoints) during development and CI smoke tests
+- **Use**: Validate the REST API (46 endpoints, live-schema verified) during development and CI smoke tests
 - **Collections**: Maintain a Postman collection per API domain (configurator, pipeline, evaluation, deployment)
 - **Environment**: Separate Postman environments for `local`, `dev`, `staging`
 

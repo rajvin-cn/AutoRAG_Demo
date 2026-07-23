@@ -1,5 +1,5 @@
 # AutoRAG Architect — Bandit SAST Config (Python)
-# Version: v3.1 | Updated: 17-Jul-2026
+# Version: v4.0 | Updated: 21-Jul-2026
 #
 # Bandit scans Python code for security anti-patterns.
 # Run locally: cd autorag-server && uv run bandit -r app -c ../security/bandit.yaml

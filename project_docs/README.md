@@ -1,8 +1,8 @@
 # project_docs — Formal Specifications & Sign-Offs
 
-**Updated**: 17-Jul-2026 | **Version**: v3.1
+**Updated**: 21-Jul-2026 | **Version**: v4.0
 
-This folder contains official project documents — Business Requirements, Product Requirements, Architecture Specs, High-Level Design, and Low-Level Design. These are the formal signed-off deliverables for AutoRAG Architect v3.0.
+This folder contains official project documents — Business Requirements, Product Requirements, Architecture Specs, High-Level Design, and Low-Level Design. These are the formal deliverables for AutoRAG Architect v4.0, which extends the Phase 1 MVP (v3.0, signed off) with real closed-loop Apply Improvement / Optimizer capability and Immutable Versioned Indexes.
 
 ## Structure
 
@@ -12,24 +12,38 @@ project_docs/
 ├── README.md                ← THIS FILE
 ├── PROJECT_TREE.md          ← Master file/folder reference for the whole repo
 │
-├── 1_Introduction/          # Introduction materials (v3.0)
-│   └── Introduction.md             ← Consolidated v3.0 markdown
+├── 1_Introduction/          # Introduction materials (v4.0)
+│   └── Introduction.md             ← Consolidated v4.0 markdown
 │
-├── 2_BRD/                   # Business Requirements Document (v3.0)
-│   └── AutoRAG_BRD_v3_0.md  ← Current (markdown)
+├── 2_BRD/                   # Business Requirements Document (v4.0)
+│   └── AutoRAG_BRD_v4_0.md  ← Current (markdown)
 │
-├── 3_PRD/                   # Product Requirements Document (v3.0)
-│   └── AutoRAG_PRD_v3_0.md  ← Current (markdown)
+├── 3_PRD/                   # Product Requirements Document (v4.0)
+│   └── AutoRAG_PRD_v4_0.md  ← Current (markdown)
 │
-├── 4_Architecture/          # System Architecture & Design (v3.0)
-│   └── AutoRAG_Architecture_v3_0.md  ← Current (markdown)
+├── 4_Architecture/          # System Architecture & Design (v4.0)
+│   └── AutoRAG_Architecture_v4_0.md  ← Current (markdown)
 │
-├── 5_HLD/                   # High-Level Design (v3.0)
-│   └── AutoRAG-HLD-v3_0.md  ← Current (markdown)
+├── 5_HLD/                   # High-Level Design (v4.0)
+│   └── AutoRAG-HLD-v4_0.md  ← Current (markdown)
 │
-└── 6_LLD/                   # Low-Level Design (v3.0)
-    └── AutoRAG-LLD-v3_0.md  ← Current (markdown)
+├── 6_LLD/                   # Low-Level Design (v4.0)
+│   └── AutoRAG-LLD-v4_0.md  ← Current (markdown)
+│
+└── archive/v3.0/            # Archived v3.0 formal docs (signed off, superseded)
+    ├── 1_Introduction/Introduction.md
+    ├── 2_BRD/AutoRAG_BRD_v3_0.md
+    ├── 3_PRD/AutoRAG_PRD_v3_0.md
+    ├── 4_Architecture/AutoRAG_Architecture_v3_0.md
+    ├── 5_HLD/AutoRAG-HLD-v3_0.md
+    └── 6_LLD/AutoRAG-LLD-v3_0.md
 ```
+
+> **Archival rule (applied for the first time 21-Jul-2026)**: this project's own versioning
+> convention (v1.0 → v2.0 → v2.4 → v3.0, each superseded version archived, never overwritten)
+> is now enforced in practice. v3.0 was the signed-off Phase 1 MVP baseline; it is preserved
+> at `archive/v3.0/` for audit trail, and v4.0 above supersedes it with real, verified content
+> reflecting the shipped Apply Improvement / Optimizer feature — not just a version-number bump.
 
 > **Sprint execution materials** (per-team starter kits) were removed 17-Jul-2026 — the
 > vast majority of the project is done and they're no longer needed. Task tracker and team
@@ -37,22 +51,22 @@ project_docs/
 
 ---
 
-## Status — 107/108 tasks DONE, 1 OPEN (17-Jul-2026)
+## Status — 107/108 Phase A–G tasks DONE, 1 OPEN, plus Version 4.0 delivered as post-MVP work (21-Jul-2026)
 
-Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 6/7 (86%) — **G-7 open**.
+Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 6/7 (86%) — **G-7 open**. **Version 4.0 (Apply Improvement / Optimizer / Immutable Versioned Indexes): delivered 20-Jul-2026**, tracked separately from the Phase A–G task board — see note below.
 
-> **12-Jul-2026 caveat resolved (17-Jul-2026)**: an earlier audit flagged task E-6
-> ("Pipeline Progress — `/dashboard/[id]`") as marked done without the route existing.
-> Re-checked: `autorag-client/app/dashboard/[id]/page.tsx` now exists — E-6 is confirmed
-> real, this caveat no longer applies.
+> **Version 4.0 was not part of the original 108-task Phase A–G structure.** It was built afterward
+> as closed-loop optimization work (`OptimizerService`, migration 0016, 4 new API endpoints, the
+> `/evolution` frontend), most likely under the "solo maintenance direct-commit" exception documented
+> in `Git_Branching_Strategy_and_Team_Workflow_Guide.md`. The task tracker HTML board and
+> `.claude/TASK_TRACKER.md` reflect Phase A–G history accurately; they were not retroactively
+> rewritten to claim Version 4.0 as part of that structure.
 >
-> **Open item — G-7**: a 17-Jul-2026 `security/` documentation audit found that
-> `security/guardrails/test-datasets/jailbreak-prompts.json` and `injection-prompts.json`
-> do not exist and were never tracked as a task, despite `.claude/rules/ai-guardrails.md`
-> Rule 8 mandating jailbreak resistance tests. The runtime detector
-> (`app/guardrails/input/jailbreak_detector.py`) runs in production with no red-team
-> dataset behind it. Tracked as task **G-7** (Team 8, `OPEN — BACKLOG`)
-> in `.claude/TASK_TRACKER.md` — this is the one remaining open task project-wide.
+> **Open item — G-7**: `security/guardrails/test-datasets/jailbreak-prompts.json` and
+> `injection-prompts.json` do not exist and were never tracked as a task, despite
+> `.claude/rules/ai-guardrails.md` Rule 8 mandating jailbreak resistance tests. Tracked as task
+> **G-7** (Team 8, `OPEN — BACKLOG`) in `.claude/TASK_TRACKER.md` — this remains the one open
+> Phase A–G task; unrelated to and not blocking Version 4.0.
 
 **Sprint Progress:**
 
@@ -63,82 +77,87 @@ Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 6/
 | Sprint 4 | E | E-1 ✅ to E-17 | Closed-loop agents + Dashboard + Auth UI + MLflow | ✅ DONE (17/17) |
 | Sprint 5+6 | F | F-1 to F-21 ✅ | Production hardening + Blue-Green + Observer + Dashboard screens + Launch | ✅ DONE (21/21) |
 | Phase G | G | G-1 to G-7 | Observability & Operational Excellence — SLOs, runbooks, tenant metrics, Grafana AIOps dashboard, quality drift, **G-7 jailbreak/injection red-team dataset (OPEN)** | 6/7 (86%) |
+| **Version 4.0** | **Post-MVP** | **`create_version()` bug fixes, migration 0016, `OptimizerService`, apply-improvement/versions/optimize/rollback endpoints, `/evolution` frontend** | **Apply Improvement + Immutable Versioned Indexes + bounded Optimize loop + rollback** | **✅ DELIVERED (20-Jul-2026)** |
 
-**Live tracker:** `project_docs/autorag-task-tracker.html` — 107 done / 108 tasks, phases A–G (G-7 not yet reflected in the HTML board — see note below)
+**Live tracker:** `project_docs/autorag-task-tracker.html` — 107 done / 108 Phase A–G tasks (Version 4.0 tracked separately, see note above)
 **Execution board:** [`.claude/TASK_TRACKER.md`](../.claude/TASK_TRACKER.md)
 
 ---
 
-## Key Files (v3.0)
+## Key Files (v4.0)
 
 | File | Purpose | Updated |
 |------|---------|---------|
-| `2_BRD/AutoRAG_BRD_v3_0.md` | Business requirements, objectives, success metrics, risks | 12-Jul-2026 |
-| `3_PRD/AutoRAG_PRD_v3_0.md` | Feature specs, KPIs, success metrics | 12-Jul-2026 |
-| `4_Architecture/AutoRAG_Architecture_v3_0.md` | System design, components, data flows | 12-Jul-2026 |
-| `5_HLD/AutoRAG-HLD-v3_0.md` | Layers, architecture diagrams, data flow | 12-Jul-2026 |
-| `6_LLD/AutoRAG-LLD-v3_0.md` | Database schemas, API contracts, algorithms | 12-Jul-2026 |
+| `2_BRD/AutoRAG_BRD_v4_0.md` | Business requirements, objectives, success metrics, risks — includes v4.0 Apply Improvement business requirements (BR-12–BR-14) | 21-Jul-2026 |
+| `3_PRD/AutoRAG_PRD_v4_0.md` | Feature specs (incl. new F8 — Apply Improvement & Optimizer), KPIs, success metrics | 21-Jul-2026 |
+| `4_Architecture/AutoRAG_Architecture_v4_0.md` | System design, components, data flows — new OptimizerService layer, Immutable Versioned Indexes | 21-Jul-2026 |
+| `5_HLD/AutoRAG-HLD-v4_0.md` | Layers, architecture diagrams, data flow — new Layer 3.5 (Optimizer) | 21-Jul-2026 |
+| `6_LLD/AutoRAG-LLD-v4_0.md` | Database schemas, API contracts, algorithms — real `pipeline_chunks` schema, `OptimizerService` class design | 21-Jul-2026 |
 
 ## Document Versions
 
 - **v1.0** — Initial frozen specification (Phase A/B)
 - **v2.0** — Updated post-feedback (Phase B/C)
 - **v2.4** — Previous stable version (archived)
-- **v3.0** — Current active version — all documentation in Markdown
+- **v3.0** — Phase 1 MVP baseline — signed off, archived at `archive/v3.0/`
+- **v4.0** — Current active version — adds Apply Improvement / Optimizer + Immutable Versioned Indexes
 
-**What Changed in v3.0:**
-- Consolidated infrastructure: Supabase (replaces RDS + Qdrant + S3)
-- Unified API gateway: EURI (replaces separate Gemini/KiMi/Cohere keys)
-- Explicit orchestration: LangGraph (replaces Celery task chains)
-- Custom PII Detection & Masking Functions (replaces Presidio)
-- Clean v3.0 focus — all v2.4 historical comparisons removed
+**What Changed in v4.0:**
+- Apply Improvement: `POST /pipelines/{id}/apply-improvement` — directly applies an Improver candidate config, rebuilds, and re-evaluates, closing the loop v3.0 left manual
+- Immutable Versioned Indexes: migration 0016 — single shared `pipeline_chunks` table, partitioned by `pipeline_version` + `organization_id`, replacing the old one-table-per-pipeline-version design
+- Version History: `GET /pipelines/{id}/versions` — real, queryable per-version scores
+- Bounded Optimize loop: `POST /pipelines/{id}/optimize` — 4 explicit stop conditions, never open-ended
+- Rollback: `POST /pipelines/{id}/rollback` — revert to a prior pipeline configuration
+- `OptimizerService` — new orchestration-layer service; NOT a 10th LangGraph node; zero `GraphState` schema change
+- Endpoint count: 46 (was 38)
+- LLM provider chain description updated to reflect the real, configurable `CHAT_PROVIDER_ORDER` mechanism (not an "EURI" single-gateway framing)
 
-**Rule**: v3.0 is frozen for Phase 1 (MVP by 26-Jun-2026). Archives preserved for audit trail only.
+**Rule**: v4.0 is the current active specification. v3.0 is frozen and archived at `archive/v3.0/` for audit trail only, per this project's own established versioning convention.
 
 ## Getting Started
 
 **By Role:**
 - **New joiner** → root [README.md](../README.md)'s Quick Start section — start here (no `.env.example`/`ONBOARDING.md` templates exist; get real files from your lead)
-- **Leads** → `3_PRD/AutoRAG_PRD_v3_0.md` (scope, KPIs, phase targets)
-- **Architects** → `4_Architecture/AutoRAG_Architecture_v3_0.md` + `5_HLD/AutoRAG-HLD-v3_0.md`
-- **Backend Engineers** → `6_LLD/AutoRAG-LLD-v3_0.md` (schemas, APIs, algorithms)
+- **Leads** → `3_PRD/AutoRAG_PRD_v4_0.md` (scope, KPIs, phase targets)
+- **Architects** → `4_Architecture/AutoRAG_Architecture_v4_0.md` + `5_HLD/AutoRAG-HLD-v4_0.md`
+- **Backend Engineers** → `6_LLD/AutoRAG-LLD-v4_0.md` (schemas, APIs, algorithms)
 - **Sprint teams** → [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) (per-team starter kits removed 17-Jul-2026 — project complete)
 
 **Quick reading order:**
-1. **HLD** (`5_HLD/`) — Big picture, 5 layers, data flow
+1. **HLD** (`5_HLD/`) — Big picture, 5 layers + Optimizer layer, data flow
 2. **Architecture** (`4_Architecture/`) — Component details
 3. **PRD** (`3_PRD/`) — Features and metrics
 4. **LLD** (`6_LLD/`) — Implementation details
 
-## v3.0 Tech Stack (Frozen)
+## v4.0 Tech Stack
 
 | Component | Technology |
 |-----------|-----------|
 | **Database** | Supabase PostgreSQL |
-| **Vectors** | Supabase Vector (pgvector) |
+| **Vectors** | Supabase Vector (pgvector) — **(v4.0)** shared, versioned `pipeline_chunks` table |
 | **Storage** | Supabase Storage |
-| **Orchestration** | LangGraph |
+| **Orchestration** | LangGraph — topology unchanged; **(v4.0)** `OptimizerService` drives repeated dispatches from outside the graph |
 | **Primary LLM** | Gemini Flash 3.5 |
 | **Fallback LLM** | KiMi K2.6 → Gemini 3.5 |
-| **Embeddings** | Gemini Embedding 2 (768-dim) |
+| **Embeddings** | Gemini Embedding 2 (768-dim, frozen contract) |
 | **Reranking** | Cohere Rerank v3 → BGE fallback |
-| **API Gateway** | EURI (unified) |
+| **LLM Routing** | Configurable provider chain (`CHAT_PROVIDER_ORDER`) — default Gemini → KiMi → Gemini 3.5 |
 | **Deployment** | AWS ECS Fargate |
 | **Monitoring** | Prometheus + Grafana |
 
 ## Related Docs
 
-- [.claude/CLAUDE.md](../.claude/CLAUDE.md) — Engineering governance contract (v3.0)
+- [.claude/CLAUDE.md](../.claude/CLAUDE.md) — Engineering governance contract (v4.0)
 - [.claude/PLAN.md](../.claude/PLAN.md) — 7-phase roadmap (A–G) + 28-engineer team matrix
-- [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) — Single source of truth for task status
+- [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) — Single source of truth for Phase A–G task status
 - [.claude/specs/](../.claude/specs/) — Frozen technical contracts (API, DB, GraphState)
 - [README.md](../README.md) — Full project setup guide
-- `project_docs/autorag-task-tracker.html` — HTML task board (108 tasks)
+- `project_docs/autorag-task-tracker.html` — HTML task board (108 Phase A–G tasks)
 
 ## Notes
 
-- v3.0 documentation is consistent across all 6 documents (BRD, PRD, Architecture, HLD, LLD, and ADR index)
+- v4.0 documentation is consistent across all 6 documents (Introduction, BRD, PRD, Architecture, HLD, LLD)
 - All glossaries use the same terminology (searchable across files)
-- Zero references to deprecated technologies (Qdrant, Celery, RDS, S3/MinIO, Presidio, OpenAI/Claude)
+- Every v4.0 fact (endpoint count, migration number, service names) verified directly against the live codebase before being written — not inferred or copy-pasted from the v3.0 baseline
 - All markdown files are Git-friendly and support side-by-side diffs
 - Sprint execution materials (per-team starter kits) removed 17-Jul-2026 — project complete; task tracker lives in `.claude/TASK_TRACKER.md`, not here

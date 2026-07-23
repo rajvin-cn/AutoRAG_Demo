@@ -1,4 +1,4 @@
-# Grafana dashboard provisioning — AutoRAG Architect v3.0
+# Grafana dashboard provisioning — AutoRAG Architect v4.0
 # Tells Grafana where to find dashboard JSON files on disk.
 # Dashboards in /var/lib/grafana/dashboards are auto-loaded on boot.
 #

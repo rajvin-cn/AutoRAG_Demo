@@ -1,8 +1,9 @@
 """ORM model — retrieval_chunks table (metadata only; vectors live in pgvector).
 
-Each row maps to one chunk in the per-version vector table
-autorag_{pipeline_id}_{version_number}. Mandatory metadata columns per
-Rule 50: source_uri, chunk_strategy, page_number.
+Each row maps to one chunk in the shared pipeline_chunks table (Version 4.0,
+migration 0016), partitioned by the pipeline_version column referenced via
+pipeline_version_id below -- not a real per-version physical table. Mandatory
+metadata columns per Rule 50: source_uri, chunk_strategy, page_number.
 
 Mirrors migrations 0002 (table) and 0003 (indexes). content_hash supports
 dedup; evaluation_run_id (SET NULL) links chunks surfaced during an eval.

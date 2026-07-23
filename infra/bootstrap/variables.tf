@@ -1,4 +1,4 @@
-# AutoRAG Architect v3.0 — Bootstrap Variables
+# AutoRAG Architect v4.0 — Bootstrap Variables
 
 variable "aws_region" {
   description = "AWS region to deploy into"

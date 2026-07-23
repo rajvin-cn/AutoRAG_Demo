@@ -708,11 +708,12 @@ export interface AuditLogListResponse {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Diagnoser Workspace (F-14) — Chapter 28. There is no working read endpoint for
-// diagnoser output today (routes/diagnose.py is an unregistered NotImplementedError
-// stub) — this feature is built entirely against the real, already-working
-// GET /api/v1/score/{run_id} (apiClient.getScore), whose `failure_taxonomy` field
-// is the actual persisted Diagnoser/Evaluator output (evaluation_runs.failure_taxonomy).
+// Diagnoser Workspace (F-14) — Chapter 28. GET /api/v1/diagnose/{run_id} (routes/
+// diagnose.py) is real and working since the 12-Jul-2026 Part E fix — apiClient.
+// getDiagnosis() calls it for confidence/remediation_hint/root_cause_analysis.
+// This feature also cross-references GET /api/v1/score/{run_id} (apiClient.
+// getScore), whose `failure_taxonomy` field is the persisted Diagnoser/Evaluator
+// output (evaluation_runs.failure_taxonomy).
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**

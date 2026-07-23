@@ -1,8 +1,8 @@
-# Compliance Policy — AutoRAG v3.0
+# Compliance Policy — AutoRAG v4.0
 
 **Classification**: Internal — Security Governance
 **Owner**: Team 8 (Compliance)
-**Updated**: 17-Jul-2026
+**Updated**: 21-Jul-2026
 
 ---
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# check-stack-sync.sh — AutoRAG v3.0 Stack Drift Checker
+# check-stack-sync.sh — AutoRAG v4.0 Stack Drift Checker
 # Scans the project for banned old-stack terms that indicate stale v2.4 references.
 # Exits 1 (blocks commit) if any are found outside of intentionally preserved files.
 #
@@ -49,15 +49,33 @@ EXCLUDE_PATTERNS=(
 
 FOUND=0
 
-echo "AutoRAG v3.0 — Stack Sync Check (05-Jul-2026)"
+echo "AutoRAG v4.0 — Stack Sync Check (05-Jul-2026)"
 echo "==============================================="
 
 for term in "${BANNED_TERMS[@]}"; do
-  results=$(grep -rn \
-    --include="*.md" --include="*.yml" --include="*.yaml" \
-    --include="*.py" --include="*.ts" --include="*.tsx" \
-    --include="*.tf" --include="*.sh" --include="*.ps1" \
-    "$term" . 2>/dev/null || true)
+  if [ "$term" = "trace_id" ]; then
+    # Bare "trace_id" is banned, but x_trace_id (the correct, required field
+    # name per Rule 86 / GraphState) contains "trace_id" as a substring --
+    # without a negative-lookbehind-equivalent this always false-positives on
+    # every one of the hundreds of legitimate x_trace_id occurrences. grep
+    # -P supports \b(?<!x_)trace_id\b (Perl regex); GNU grep on Linux/macOS
+    # ships with -P support.
+    results=$(grep -rnP \
+      --include="*.md" --include="*.yml" --include="*.yaml" \
+      --include="*.py" --include="*.ts" --include="*.tsx" \
+      --include="*.tf" --include="*.sh" --include="*.ps1" \
+      --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.venv \
+      --exclude-dir=.turbo --exclude-dir=__pycache__ \
+      '(?<!x_)\btrace_id\b' . 2>/dev/null || true)
+  else
+    results=$(grep -rn \
+      --include="*.md" --include="*.yml" --include="*.yaml" \
+      --include="*.py" --include="*.ts" --include="*.tsx" \
+      --include="*.tf" --include="*.sh" --include="*.ps1" \
+      --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.venv \
+      --exclude-dir=.turbo --exclude-dir=__pycache__ \
+      "$term" . 2>/dev/null || true)
+  fi
 
   filtered=""
   while IFS= read -r line; do
@@ -85,6 +103,8 @@ done
 qdrant_results=$(grep -rn \
   --include="*.md" --include="*.yml" --include="*.py" \
   --include="*.ts" --include="*.tf" --include="*.sh" \
+  --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.venv \
+  --exclude-dir=.turbo --exclude-dir=__pycache__ \
   "Qdrant" . 2>/dev/null || true)
 
 filtered_qdrant=""
@@ -110,6 +130,8 @@ fi
 # Flag any Python file outside llm_service.py that multiplies tokens * rate
 token_cost_results=$(grep -rn \
   --include="*.py" \
+  --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.venv \
+  --exclude-dir=.turbo --exclude-dir=__pycache__ \
   "prompt_tokens.*\*\|completion_tokens.*\*\|total_tokens.*\*" . 2>/dev/null || true)
 
 filtered_cost=""

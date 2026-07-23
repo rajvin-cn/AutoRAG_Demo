@@ -57,7 +57,7 @@ class AuditLogRepository:
         """Insert a new immutable audit event.
 
         Args:
-            event_type: MUST be one of the 13 APPROVED_EVENT_TYPES.
+            event_type: MUST be one of the 14 APPROVED_EVENT_TYPES.
             payload: Structured JSONB event payload (no PII — masked before call).
             organization_id: Tenant association (nullable for system events).
             run_id: LangGraph run correlation ID (nullable for non-run events).

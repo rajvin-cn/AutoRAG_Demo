@@ -29,7 +29,7 @@ This document defines the **authoritative tech stack, library versions, and codi
 | **Async Worker**           | LangGraph Workers + Redis           | latest          | Background task queue via Redis       |
 | **Frontend Framework**     | Next.js 15 + Tailwind CSS           | `^15.0.0`       | App Router-based visualization UI     |
 | **Relational DB**          | Supabase PostgreSQL                 | managed         | Operational system of record          |
-| **Vector DB**              | Supabase Vector (pgvector)          | managed         | Per-pipeline table isolation          |
+| **Vector DB**              | Supabase Vector (pgvector)          | managed         | Shared `pipeline_chunks` table, versioned partitions (Version 4.0) |
 | **Object Storage**         | Supabase Storage                    | managed         | Document ingestion + snapshots        |
 | **Primary LLM**            | Google Gemini Flash 3.5             | latest          | Primary reasoning + generation        |
 | **LLM Fallback**           | KiMi K2.6 → Gemini 3.5             | latest          | Failover chain                        |

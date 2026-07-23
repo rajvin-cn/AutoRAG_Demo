@@ -1,4 +1,4 @@
-name: Security Checks — AutoRAG Architect v3.0
+name: Security Checks — AutoRAG Architect v4.0
 
 # Stage 1 (parallel with lint.yml): gitleaks + bandit + pip-audit
 # Runs on every push to main/development/testing and daily at 02:00 UTC

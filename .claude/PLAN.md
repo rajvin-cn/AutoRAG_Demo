@@ -3,7 +3,7 @@
 **Version**: v3.8 | **Status**: SOT Aligned | **Updated**: 20-Jul-2026 (IST) — Phase H (Apply Improvement / Optimizer) added, see TASK_TRACKER.md
 **Project Lead**: Mahesh Kumar
 
-> Canonical execution roadmap aligned with [`AutoRAG_PRD_v3_0.md`](../project_docs/3_PRD/AutoRAG_PRD_v3_0.md) and [CLAUDE.md](CLAUDE.md).
+> Canonical execution roadmap aligned with [`AutoRAG_PRD_v4_0.md`](../project_docs/3_PRD/AutoRAG_PRD_v4_0.md) and [CLAUDE.md](CLAUDE.md).
 > Coding rules → [rules/](rules/) | Architecture decisions → [adr/](adr/) | Operational learnings → [MEMORY.md](MEMORY.md)
 
 ---

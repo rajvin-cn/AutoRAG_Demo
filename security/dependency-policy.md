@@ -1,6 +1,6 @@
 # AutoRAG Architect — Dependency Policy
 
-**Version**: v3.0 | **Updated**: 05-Jul-2026
+**Version**: v4.0 | **Updated**: 21-Jul-2026
 **Owner**: Team 10 (Mahesh Kumar)
 **Enforcement**: CI via `pip-audit` + `npm audit` in `security.yml`
 

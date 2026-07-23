@@ -1,5 +1,5 @@
 # prometheus.local.yml — AutoRAG Architect
-# LOCAL DEVELOPMENT CONFIG v3.0
+# LOCAL DEVELOPMENT CONFIG v4.0
 #
 # Used by: docker-compose.yml (prometheus service)
 # Targets: container names (Docker internal DNS — not ECS IPs)

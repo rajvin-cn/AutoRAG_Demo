@@ -1,5 +1,5 @@
 # AutoRAG Architect v3.0 — Developer Makefile
-# Status: Aligned with frozen contracts (DB_SCHEMA v1.0, GRAPH_STATE v1.0, API_SPEC v1.1)
+# Status: Aligned with frozen contracts (DB_SCHEMA v1.0, GRAPH_STATE v1.0, API_SPEC v1.2)
 # Usage: make <target>
 # Requires: uv (Python), node/npm (TypeScript)
 # Install uv: https://docs.astral.sh/uv/getting-started/installation/
@@ -47,7 +47,7 @@ setup:
 # ── Frozen Contract Verification ──────────────────────────────────────────────
 verify-contracts:
 	@echo "==> Verifying frozen contracts (v3.0)"
-	@echo "    Checking: DB_SCHEMA.md v1.0, GRAPH_STATE.md v1.0, API_SPEC.md v1.0"
+	@echo "    Checking: DB_SCHEMA.md v1.0, GRAPH_STATE.md v1.0, API_SPEC.md v1.2"
 	@if grep -q "vector(768)" .claude/docs/DB_SCHEMA.md && \
 	     grep -q "vector(768)" .claude/docs/GRAPH_STATE.md && \
 	     grep -q "/api/v1/deploy/rollback" .claude/docs/API_SPEC.md && \

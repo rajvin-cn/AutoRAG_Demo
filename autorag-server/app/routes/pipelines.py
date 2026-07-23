@@ -13,6 +13,7 @@ from app.core.database import get_db
 from app.core.dependencies import get_organization_id, get_trace_id
 from app.core.exceptions import PipelineNotFoundError
 from app.repositories.evaluation_repository import EvaluationRepository
+from app.repositories.pipeline_repository import PipelineRepository
 from app.schemas.optimize import (
     ApplyImprovementRequest,
     OptimizeRequest,
@@ -196,6 +197,16 @@ async def create_pipeline_version(
             "error": {"code": "PIPELINE_NOT_FOUND", "message": str(exc)},
             "request_id": trace_id,
         }
+    # create_version() sets pipeline.status = "running" (a rebuild-in-flight
+    # signal for the apply-improvement/optimize callers, which dispatch real
+    # background work afterward). This bare route dispatches nothing further,
+    # so nothing else would ever flip it back -- reset immediately.
+    await PipelineRepository(db).update_status(
+        pipeline_id=uuid.UUID(pipeline_id),
+        organization_id=uuid.UUID(organization_id),
+        status="ready",
+    )
+    await db.commit()
     return {"status": "ok", "data": version_meta, "error": None, "request_id": trace_id}
 
 

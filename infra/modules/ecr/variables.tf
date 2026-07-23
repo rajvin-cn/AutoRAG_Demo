@@ -1,4 +1,4 @@
-# AutoRAG Architect v3.0 — ECR Module Variables
+# AutoRAG Architect v4.0 — ECR Module Variables
 
 variable "project_name" {
   description = "Project identifier used in resource names"

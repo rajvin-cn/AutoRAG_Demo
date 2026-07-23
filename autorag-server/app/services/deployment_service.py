@@ -374,7 +374,7 @@ class DeploymentService(BaseService):
         Steps:
           1. Fetch the pipeline's latest 'blue_green' deployment (the open canary).
           2. Mark it 'promoted' (records promoted_at).
-          3. Write deploy_completed audit event (the 12 approved audit_log event
+          3. Write deploy_completed audit event (the 14 approved audit_log event
              types -- models/audit_log.py -- have no dedicated 'promoted' type;
              reusing deploy_completed avoids a schema migration).
 
