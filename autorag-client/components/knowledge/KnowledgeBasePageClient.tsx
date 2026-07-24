@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * Knowledge Base — /knowledge (rewritten 12-Jul-2026).
+ * Knowledge Base — /knowledge (rewritten 12-Jul-2026, reorganized into a
+ * unified Health section 24-Jul-2026 per Evaluation Center gap-closure).
  *
  * The previous 655-line version of this file fabricated its entire dataset
  * (hardcoded fake collections, a random-scattered UMAP embedding plot, a fake
@@ -13,6 +14,14 @@
  * plus SemanticSearch/ChunkResultList (real GET /query retrieval). This
  * version wires all of them up for real.
  *
+ * 24-Jul-2026: reorganized into three tabs (Health / Documents / Search) so
+ * Storage, Index, Collection Health, and Failed Documents read as one
+ * "Knowledge Health" story instead of scattered cards. Chunking and
+ * Embeddings aggregate analytics have NO backing data today (no chunk-
+ * strategy distribution or per-document embedding cost/time capture exists
+ * in the backend) — shown as an honest "Not yet available" state
+ * (NotYetAvailableCard), never fabricated.
+ *
  * N+1 fetch note: chunk/embedding-status detail only exists on
  * GET /documents/{id}, not the list endpoint, so building full stats means
  * fetching every document's detail individually. Acceptable for the expected
@@ -20,8 +29,8 @@
  * endpoint if that assumption changes.
  */
 
-import { useEffect, useState } from "react";
-import { BookOpen } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { BookOpen, Layers, Sparkles } from "lucide-react";
 
 import { apiClient } from "@/services/api-client";
 import { usePipelines } from "@/hooks/use-pipelines";
@@ -31,9 +40,11 @@ import { ChunkResultList } from "@/components/knowledge/ChunkResultList";
 import { SummaryCards } from "@/components/knowledge/SummaryCards";
 import { CollectionsTable } from "@/components/knowledge/CollectionsTable";
 import { IndexHealthCard } from "@/components/knowledge/IndexHealthCard";
+import { FailedDocumentsPanel } from "@/components/knowledge/FailedDocumentsPanel";
 import { StorageAnalytics } from "@/components/knowledge/StorageAnalytics";
 import { MetadataInspector } from "@/components/knowledge/MetadataInspector";
 import { EmbeddingViewer } from "@/components/knowledge/EmbeddingViewer";
+import { NotYetAvailableCard } from "@/components/knowledge/NotYetAvailableCard";
 import {
   computeKnowledgeStats,
   computeIndexHealth,
@@ -42,8 +53,11 @@ import {
 } from "@/lib/knowledge";
 import type { Document, DocumentDetail, RetrievedChunk } from "@/types";
 
+type Tab = "health" | "documents" | "search";
+
 export function KnowledgeBasePageClient() {
   const { pipelines } = usePipelines();
+  const [tab, setTab] = useState<Tab>("health");
 
   // ── Documents + details (real, N+1 — see file header) ──────────────────────
   const [documents, setDocuments] = useState<Document[]>([]);
@@ -52,29 +66,25 @@ export function KnowledgeBasePageClient() {
   const [selectedCollection, setSelectedCollection] = useState<string | null>(null);
   const [selectedDetail, setSelectedDetail] = useState<DocumentDetail | null>(null);
 
-  useEffect(() => {
-    let mounted = true;
+  const loadDocuments = useCallback(async () => {
     setDocsLoading(true);
-    apiClient
-      .listDocuments()
-      .then(async (res) => {
-        if (!mounted) return;
-        setDocuments(res.documents);
-        const fetched = await Promise.all(
-          res.documents.map((d) => apiClient.getDocument(d.id).catch(() => null)),
-        );
-        if (!mounted) return;
-        const okDetails = fetched.filter((d): d is DocumentDetail => d !== null);
-        setDetails(okDetails);
-        setSelectedDetail(okDetails[0] ?? null);
-      })
-      .finally(() => {
-        if (mounted) setDocsLoading(false);
-      });
-    return () => {
-      mounted = false;
-    };
+    try {
+      const res = await apiClient.listDocuments();
+      setDocuments(res.documents);
+      const fetched = await Promise.all(
+        res.documents.map((d) => apiClient.getDocument(d.id).catch(() => null)),
+      );
+      const okDetails = fetched.filter((d): d is DocumentDetail => d !== null);
+      setDetails(okDetails);
+      setSelectedDetail((prev) => okDetails.find((d) => d.id === prev?.id) ?? okDetails[0] ?? null);
+    } finally {
+      setDocsLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadDocuments();
+  }, [loadDocuments]);
 
   const stats = computeKnowledgeStats(documents, details);
   const health = computeIndexHealth(details);
@@ -120,63 +130,108 @@ export function KnowledgeBasePageClient() {
 
       <SummaryCards stats={stats} isLoading={docsLoading} />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <CollectionsTable
-            collections={collections}
-            selected={selectedCollection}
-            onSelect={setSelectedCollection}
-            isLoading={docsLoading}
-          />
-        </div>
-        <IndexHealthCard health={health} />
+      <div className="flex gap-1 border-b border-border text-xs">
+        {(
+          [
+            ["health", "Health"],
+            ["documents", "Documents"],
+            ["search", "Semantic Search"],
+          ] as [Tab, string][]
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            onClick={() => setTab(key)}
+            className={`border-b-2 px-3 py-2 font-semibold ${
+              tab === key ? "border-indigo-400 text-foreground" : "border-transparent text-text-3"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <StorageAnalytics storageBytes={stats.storageBytes} distribution={distribution} />
-        <MetadataInspector detail={selectedDetail} />
-        <EmbeddingViewer detail={selectedDetail} />
-      </div>
+      {tab === "health" && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <div className="lg:col-span-2">
+              <CollectionsTable
+                collections={collections}
+                selected={selectedCollection}
+                onSelect={setSelectedCollection}
+                isLoading={docsLoading}
+              />
+            </div>
+            <IndexHealthCard health={health} />
+          </div>
 
-      {collectionDetails.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {collectionDetails.map((d) => (
-            <button
-              key={d.id}
-              type="button"
-              onClick={() => setSelectedDetail(d)}
-              className={`truncate rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                selectedDetail?.id === d.id
-                  ? "border-[#5B5CE2] bg-[#5B5CE2]/5 text-blue-400"
-                  : "border-white/10 bg-[#0F1629] text-slate-400 hover:bg-white/[0.03]"
-              }`}
-              title={d.file_name}
-            >
-              {d.file_name}
-            </button>
-          ))}
+          <FailedDocumentsPanel documents={documents} onRetried={loadDocuments} />
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <StorageAnalytics storageBytes={stats.storageBytes} distribution={distribution} />
+            <NotYetAvailableCard
+              title="Chunking"
+              icon={Layers}
+              reason="chunk-strategy distribution isn't captured at ingestion time yet"
+            />
+            <NotYetAvailableCard
+              title="Embeddings"
+              icon={Sparkles}
+              reason="per-document embedding cost/time analytics aren't rolled up yet — see the Documents tab for per-document embedding status"
+            />
+          </div>
         </div>
       )}
 
-      <section aria-labelledby="kb-search-heading" className="space-y-4">
-        <h2 id="kb-search-heading" className="eyebrow">
-          Semantic Search
-        </h2>
-        <SemanticSearch
-          pipelines={pipelines}
-          pipelineId={pipelineId}
-          onPipelineChange={setPipelineId}
-          onSearch={runSearch}
-          isSearching={isSearching}
-        />
-        <ChunkResultList
-          chunks={chunks}
-          isLoading={isSearching}
-          error={searchError}
-          hasSearched={hasSearched}
-          onRetry={() => runSearch(lastQuery)}
-        />
-      </section>
+      {tab === "documents" && (
+        <div className="space-y-4">
+          {collectionDetails.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {collectionDetails.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => setSelectedDetail(d)}
+                  className={`truncate rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    selectedDetail?.id === d.id
+                      ? "border-accent bg-accent/5 text-blue-400"
+                      : "border-border bg-card text-text-3 hover:bg-accent/5"
+                  }`}
+                  title={d.file_name}
+                >
+                  {d.file_name}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <MetadataInspector detail={selectedDetail} />
+            <EmbeddingViewer detail={selectedDetail} />
+          </div>
+        </div>
+      )}
+
+      {tab === "search" && (
+        <section aria-labelledby="kb-search-heading" className="space-y-4">
+          <h2 id="kb-search-heading" className="eyebrow">
+            Semantic Search
+          </h2>
+          <SemanticSearch
+            pipelines={pipelines}
+            pipelineId={pipelineId}
+            onPipelineChange={setPipelineId}
+            onSearch={runSearch}
+            isSearching={isSearching}
+          />
+          <ChunkResultList
+            chunks={chunks}
+            isLoading={isSearching}
+            error={searchError}
+            hasSearched={hasSearched}
+            onRetry={() => runSearch(lastQuery)}
+          />
+        </section>
+      )}
     </div>
   );
 }

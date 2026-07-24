@@ -23,8 +23,8 @@ import {
 } from "lucide-react";
 
 const CARD: React.CSSProperties = {
-  background: "#0F1629",
-  border: "1px solid rgba(255,255,255,0.1)",
+  background: "hsl(var(--card))",
+  border: "1px solid hsl(var(--border))",
   borderRadius: 12,
   padding: 20,
 };
@@ -78,59 +78,79 @@ const QUICK_START_STEPS = [
 
 /**
  * Every real sidebar item (lib/nav.ts — the single source of truth for what's
- * actually in primary navigation), grouped into the same 5 lifecycle sections
- * as the sidebar itself (Build -> Retrieve -> Quality -> Release -> Platform),
- * each with a real "what to do" and "what to check" — not just a one-line blurb.
- * 19-Jul-2026: deliberately excludes the 11 pages hidden from nav for showing
+ * actually in primary navigation), grouped into the same product-area
+ * sections as the sidebar itself (Core -> Pipeline Studio -> Knowledge ->
+ * Retrieval -> Evaluation -> Optimization -> Deployment -> Platform, per the
+ * 24-Jul-2026 nav restructuring — "Navigation is a contract with the user"),
+ * each with a real "what to do" and "what to check" — not just a one-line
+ * blurb. Deliberately excludes pages still hidden from nav for showing
  * fabricated data with no real backend (see testing/results/DEFERRED_BACKEND_
- * WIRING.md) — Agent Control Center, Agent State Viewer, Workflow, Chunk
- * Explorer, Embedding Explorer, AI Chat, Cost Analytics, Security Dashboard,
- * Infrastructure, Dataset Manager, Prompt Studio. Guiding users to those would
- * point them at an honest "not connected in this build" placeholder.
+ * WIRING.md) — Agent Hub, Agent State, Workflow, Chunk Explorer, Embedding
+ * Explorer, AI Chat, Cost Analytics, Security, Infrastructure, Prompt Studio.
+ * Guiding users to those would point them at an honest "not connected in
+ * this build" placeholder.
  */
 const PLATFORM_GUIDES: {
   section: string;
   items: { route: string; label: string; icon: React.ComponentType<{ style?: React.CSSProperties }>; color: string; doThis: string; check: string }[];
 }[] = [
   {
-    section: "Build",
+    section: "Core",
     items: [
       { route: "/dashboard", label: "Dashboard", icon: LayoutDashboard, color: "#60A5FA", doThis: "Land here first — see every pipeline's status, pending approvals, and platform health at a glance.", check: "Pipeline cards show real status badges: Draft, Running, Ready, Failed, or Archived." },
-      { route: "/configurator", label: "Configurator", icon: Wrench, color: "#A78BFA", doThis: "Walk through the 6 steps — Identity, Sources, Chunking, Retrieval, Generation, Launch.", check: "After Launch, the new pipeline shows on Dashboard with status Draft, then Running as ingestion starts." },
+    ],
+  },
+  {
+    section: "Pipeline Studio",
+    items: [
+      { route: "/configurator", label: "Pipeline Studio", icon: Wrench, color: "#A78BFA", doThis: "Walk through the 6 steps — Identity, Sources, Chunking, Retrieval, Generation, Launch.", check: "After Launch, the new pipeline shows on Dashboard with status Draft, then Running as ingestion starts." },
+      { route: "/pipelines", label: "Pipeline History", icon: GitBranch, color: "#A78BFA", doThis: "Browse every past pipeline version and its outcome.", check: "Each version lists its Unified Score and deployment status." },
+    ],
+  },
+  {
+    section: "Knowledge",
+    items: [
+      { route: "/knowledge", label: "Knowledge Base", icon: BookOpen, color: "#8B5CF6", doThis: "Check the Health tab for a unified view of storage, index status, collection health, and failed documents — retry a failed document right from there.", check: "The Health tab's status badge reads Healthy, Warning, or Critical, matching the real indexed/failed document counts." },
       { route: "/documents", label: "Documents", icon: FolderOpen, color: "#3B82F6", doThis: "Pick a pipeline, then upload or manage its source files.", check: "Each file's status moves to Indexed. A Failed row is clickable and shows the exact error." },
     ],
   },
   {
-    section: "Retrieve",
+    section: "Retrieval",
     items: [
       { route: "/retrieve", label: "Retrieval Explorer", icon: Search, color: "#06B6D4", doThis: "Type a test query against a pipeline before running a full evaluation, to see which chunks come back.", check: "A ranked list of retrieved chunks appears with relevance scores." },
-      { route: "/knowledge", label: "Knowledge Base", icon: BookOpen, color: "#8B5CF6", doThis: "Browse a pipeline's indexed documents and inspect individual chunks.", check: "Chunk counts here match what Documents reported as Indexed." },
       { route: "/playground", label: "Playground", icon: FlaskConical, color: "#10B981", doThis: "Freeform space to try queries and prompt variations against a pipeline without starting a formal evaluation run.", check: "Responses stream back with the provider and latency shown." },
     ],
   },
   {
-    section: "Quality",
+    section: "Evaluation",
     items: [
-      { route: "/evaluation", label: "Evaluation", icon: Gauge, color: "#F59E0B", doThis: "Review the Unified Score, RAGAS metrics (Recall, Faithfulness, Quality), and adversarial results for any past run.", check: "The score breakdown matches the gate result shown on that run (Deploy Eligible / Human Approval / Hard Block)." },
-      { route: "/observe", label: "Observer", icon: Activity, color: "#F59E0B", doThis: "Monitor production latency, cost, and quality trends over time, across runs.", check: "Charts populate with real run history, not placeholder data." },
-      { route: "/diagnose", label: "Diagnoser", icon: Stethoscope, color: "#EF4444", doThis: "Open this when a run scores low or hard-blocks, to see the specific root cause.", check: "A specific failure type and remediation hint is shown — not a generic \"failed\" message." },
-      { route: "/improve", label: "Improver", icon: Wand2, color: "#EC4899", doThis: "Compare hyperparameter/configuration variants for a pipeline side-by-side.", check: "A recommended variant is highlighted along with its projected score improvement." },
+      { route: "/evaluate", label: "Evaluate", icon: FlaskConical, color: "#F59E0B", doThis: "Quick, ad hoc evaluation of a single question against a pipeline — the fastest way to sanity-check a change.", check: "You see a real Unified Score, Recall, Faithfulness, and Quality breakdown for that one question." },
+      { route: "/evaluation", label: "Evaluation Center", icon: Gauge, color: "#F59E0B", doThis: "The full workspace: Run Evaluation (same single-question flow as /evaluate), Batch Runs, Live Monitor, Results, Failed Questions (with human review), Compare Runs, and Settings for reusable evaluation configs.", check: "The Overview tab's recent-runs list and per-pipeline leaderboard populate with real batch run history, not placeholders." },
+      { route: "/datasets", label: "Golden Datasets", icon: ListChecks, color: "#F59E0B", doThis: "Create a versioned set of golden questions (with reference answers, so Answer Correctness and Recall get fully measured, not just diagnostic), then run it as a batch against a pipeline. Use the Import/Export tab to bulk-load questions from CSV/JSON/JSONL or export a version as CSV/JSON/XLSX.", check: "A dataset version must be marked Published before it's selectable for a batch run — draft versions are rejected with a clear error." },
       { route: "/experiments", label: "Experiments", icon: FlaskConical, color: "#10B981", doThis: "Track evaluation runs and configurations across a pipeline's history in one place.", check: "Summary cards show real totals — active, completed, and best Unified Score." },
     ],
   },
   {
-    section: "Release",
+    section: "Optimization",
     items: [
-      { route: "/deploy", label: "Deployments", icon: Deploy, color: "#F97316", doThis: "Approve a run that needs Human-in-the-Loop sign-off, or release one that already cleared the gate.", check: "Status changes to Live, and a rollback option becomes available." },
-      { route: "/pipelines", label: "Pipeline History", icon: GitBranch, color: "#A78BFA", doThis: "Browse every past pipeline version and its outcome.", check: "Each version lists its Unified Score and deployment status." },
-      { route: "/audit", label: "Audit Logs", icon: Shield, color: "#94A3B8", doThis: "Review the immutable history of platform events — deployments, approvals, PII detections.", check: "Every action has a timestamp and cannot be edited or deleted (insert-only by design)." },
+      { route: "/observe", label: "Observer", icon: Activity, color: "#F59E0B", doThis: "Monitor production latency, cost, and quality trends over time, across runs — including the Evaluation Trends panel sourced from real batch-run history.", check: "Charts populate with real run history, not placeholder data." },
+      { route: "/diagnose", label: "Diagnoser", icon: Stethoscope, color: "#EF4444", doThis: "Open this when a run scores low or hard-blocks, to see the specific root cause. The Failed Question Analysis panel drills into a batch run's worst-scoring questions.", check: "A specific failure type and remediation hint is shown — not a generic \"failed\" message." },
+      { route: "/improve", label: "Improver", icon: Wand2, color: "#EC4899", doThis: "Compare hyperparameter/configuration variants for a pipeline side-by-side.", check: "A recommended variant is highlighted along with its projected score improvement." },
+      { route: "/evolution", label: "Pipeline Evolution", icon: GitBranch, color: "#EC4899", doThis: "See the full version history of applied improvements and roll back to an earlier version if a change made things worse.", check: "Each version lists the real score it achieved, and rollback is a single click." },
+    ],
+  },
+  {
+    section: "Deployment",
+    items: [
+      { route: "/deploy", label: "Deployment Center", icon: Deploy, color: "#F97316", doThis: "Approve a run that needs Human-in-the-Loop sign-off, or release one that already cleared the gate.", check: "Status changes to Live, and a rollback option becomes available." },
+      { route: "/audit", label: "Audit Logs", icon: Shield, color: "var(--text-3)", doThis: "Review the immutable history of platform events — deployments, approvals, PII detections.", check: "Every action has a timestamp and cannot be edited or deleted (insert-only by design)." },
     ],
   },
   {
     section: "Platform",
     items: [
       { route: "/health", label: "System Health", icon: Activity, color: "#34D399", doThis: "Check overall platform uptime, API latency, and active alerts.", check: "An overall status badge reads Healthy, Degraded, or Down." },
-      { route: "/settings/profile", label: "Settings", icon: Wrench, color: "#94A3B8", doThis: "Manage your profile, organization, and integration settings.", check: "Changes save immediately and persist on reload." },
+      { route: "/settings/profile", label: "Settings", icon: Wrench, color: "var(--text-3)", doThis: "Manage your profile, organization, and integration settings.", check: "Changes save immediately and persist on reload." },
     ],
   },
 ];
@@ -153,7 +173,7 @@ const TROUBLESHOOTING = [
     items: ["Waiting for approval", "Deployment blocked", "Rollback triggered"],
   },
   {
-    title: "Pipeline Status Glossary", icon: ListChecks, color: "#94A3B8",
+    title: "Pipeline Status Glossary", icon: ListChecks, color: "var(--text-3)",
     items: ["Draft", "Running", "Ready", "Failed", "Archived"],
   },
 ];
@@ -178,6 +198,14 @@ const FAQS = [
   {
     q: "How does PII protection work?",
     a: "Every document is automatically scanned for personal information (emails, phone numbers, addresses, and more) and masked before it's stored or sent to any AI model — this happens automatically during upload, with no setup required.",
+  },
+  {
+    q: "What's the difference between Evaluate, Evaluation Center, and Golden Datasets?",
+    a: "Evaluate is a quick, ad hoc check of one question. Evaluation Center is the full workspace for running, monitoring, and reviewing evaluations at scale — including batch runs. Golden Datasets is where you build the reusable, versioned question set that a batch run executes: create questions with reference answers (so metrics like Answer Correctness and Recall are fully measured, not just diagnostic), get them reviewed and approved, publish a version, then run it as a batch from Evaluation Center.",
+  },
+  {
+    q: "Why can't I start a batch run against my dataset version?",
+    a: "Only a Published dataset version can be selected for a batch run — a version still in Draft or Under Review is rejected, so a benchmark can never run against a question set that's still being edited. Publish the version from the Datasets page first.",
   },
 ];
 
@@ -231,7 +259,7 @@ function LinkCard({ route, label, desc, icon: Icon, color }: {
       href={route}
       style={{
         display: "flex", gap: 12, padding: "12px 14px", borderRadius: 8,
-        background: "#0F1629", border: "1px solid rgba(255,255,255,0.1)",
+        background: "hsl(var(--card))", border: "1px solid hsl(var(--border))",
         textDecoration: "none", transition: "background 140ms",
       }}
     >
@@ -243,8 +271,8 @@ function LinkCard({ route, label, desc, icon: Icon, color }: {
         <Icon style={{ width: 15, height: 15, color }} />
       </div>
       <div>
-        <div style={{ fontSize: 13, fontWeight: 600, color: "#FFFFFF", marginBottom: 3 }}>{label}</div>
-        <div style={{ fontSize: 12, color: "#94A3B8", lineHeight: 1.5 }}>{desc}</div>
+        <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-1)", marginBottom: 3 }}>{label}</div>
+        <div style={{ fontSize: 12, color: "var(--text-3)", lineHeight: 1.5 }}>{desc}</div>
       </div>
     </a>
   );
@@ -263,12 +291,12 @@ function ExternalLinkCard({ label, href, icon: Icon, color }: {
         display: "flex", alignItems: "center", gap: 10,
         padding: "10px 14px", borderRadius: 8, textDecoration: "none",
         background: `${color}10`, border: `1px solid ${color}30`,
-        color: "#FFFFFF", fontSize: 13, fontWeight: 500,
+        color: "var(--text-1)", fontSize: 13, fontWeight: 500,
       }}
     >
       <Icon style={{ width: 15, height: 15, color, flexShrink: 0 }} />
       {label}
-      <ExternalLink style={{ width: 11, height: 11, color: "#94A3B8", marginLeft: "auto" }} />
+      <ExternalLink style={{ width: 11, height: 11, color: "var(--text-3)", marginLeft: "auto" }} />
     </a>
   );
 }
@@ -287,17 +315,17 @@ export function HelpPageClient() {
 
       {/* Header */}
       <header>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#FFFFFF", marginBottom: 4 }}>
+        <h1 style={{ fontSize: 24, fontWeight: 700, color: "var(--text-1)", marginBottom: 4 }}>
           Help &amp; Documentation
         </h1>
-        <p style={{ fontSize: 14, color: "#94A3B8" }}>
+        <p style={{ fontSize: 14, color: "var(--text-3)" }}>
           AutoRAG Architect v3.0 — Enterprise Autonomous RAG Platform. Learn how to build, evaluate,
           improve, and deploy RAG pipelines.
         </p>
       </header>
 
       {/* Tabs */}
-      <div style={{ display: "flex", gap: 8, borderBottom: "1px solid rgba(255,255,255,0.1)" }}>
+      <div style={{ display: "flex", gap: 8, borderBottom: "1px solid hsl(var(--border))" }}>
         {(Object.keys(TAB_META) as Tab[]).map((key) => {
           const { label, icon: Icon } = TAB_META[key];
           const active = tab === key;
@@ -309,7 +337,7 @@ export function HelpPageClient() {
                 display: "flex", alignItems: "center", gap: 8,
                 padding: "10px 16px", fontSize: 13, fontWeight: 600,
                 background: "transparent", border: "none", cursor: "pointer",
-                color: active ? "#FFFFFF" : "#94A3B8",
+                color: active ? "var(--text-1)" : "var(--text-3)",
                 borderBottom: active ? "2px solid #F97316" : "2px solid transparent",
                 marginBottom: -1,
               }}
@@ -348,12 +376,12 @@ export function HelpPageClient() {
                     {step.split(".")[0]}
                   </div>
                   <div>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: "#FFFFFF", marginBottom: 3 }}>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-1)", marginBottom: 3 }}>
                       {step.replace(/^\d+\.\s*/, "")}
-                      <span style={{ fontSize: 11, color: "#94A3B8", marginLeft: 8, fontWeight: 400 }}>{route}</span>
+                      <span style={{ fontSize: 11, color: "var(--text-3)", marginLeft: 8, fontWeight: 400 }}>{route}</span>
                     </div>
-                    <p style={{ fontSize: 12, color: "#CBD5E1", lineHeight: 1.5, margin: "0 0 4px" }}>{action}</p>
-                    <p style={{ fontSize: 11, color: "#94A3B8", lineHeight: 1.5, margin: 0 }}>
+                    <p style={{ fontSize: 12, color: "var(--text-2)", lineHeight: 1.5, margin: "0 0 4px" }}>{action}</p>
+                    <p style={{ fontSize: 11, color: "var(--text-3)", lineHeight: 1.5, margin: 0 }}>
                       <span style={{ color: "#34D399", fontWeight: 600 }}>Check: </span>{check}
                     </p>
                   </div>
@@ -369,13 +397,13 @@ export function HelpPageClient() {
           {/* Platform Guides — every real sidebar item, grouped exactly like the sidebar itself */}
           <section style={CARD}>
             <h2 style={SECTION_TITLE}>📚 Platform Guides</h2>
-            <p style={{ fontSize: 12, color: "#94A3B8", marginBottom: 16 }}>
+            <p style={{ fontSize: 12, color: "var(--text-3)", marginBottom: 16 }}>
               Every item in the sidebar, grouped the same way — what to do on each page, and what tells you it worked.
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               {PLATFORM_GUIDES.map(({ section, items }) => (
                 <div key={section}>
-                  <div style={{ ...SECTION_TITLE, fontSize: 11, color: "#94A3B8", marginBottom: 10 }}>{section}</div>
+                  <div style={{ ...SECTION_TITLE, fontSize: 11, color: "var(--text-3)", marginBottom: 10 }}>{section}</div>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 10 }}>
                     {items.map(({ route, label, icon: Icon, color, doThis, check }) => (
                       <a
@@ -383,7 +411,7 @@ export function HelpPageClient() {
                         href={route}
                         style={{
                           display: "flex", gap: 12, padding: "12px 14px", borderRadius: 8,
-                          background: "#0F1629", border: "1px solid rgba(255,255,255,0.1)",
+                          background: "hsl(var(--card))", border: "1px solid hsl(var(--border))",
                           textDecoration: "none",
                         }}
                       >
@@ -395,12 +423,12 @@ export function HelpPageClient() {
                           <Icon style={{ width: 15, height: 15, color }} />
                         </div>
                         <div>
-                          <div style={{ fontSize: 13, fontWeight: 600, color: "#FFFFFF", marginBottom: 3 }}>
+                          <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-1)", marginBottom: 3 }}>
                             {label}
-                            <span style={{ fontSize: 11, color: "#94A3B8", marginLeft: 8, fontWeight: 400 }}>{route}</span>
+                            <span style={{ fontSize: 11, color: "var(--text-3)", marginLeft: 8, fontWeight: 400 }}>{route}</span>
                           </div>
-                          <p style={{ fontSize: 12, color: "#CBD5E1", lineHeight: 1.5, margin: "0 0 4px" }}>{doThis}</p>
-                          <p style={{ fontSize: 11, color: "#94A3B8", lineHeight: 1.5, margin: 0 }}>
+                          <p style={{ fontSize: 12, color: "var(--text-2)", lineHeight: 1.5, margin: "0 0 4px" }}>{doThis}</p>
+                          <p style={{ fontSize: 11, color: "var(--text-3)", lineHeight: 1.5, margin: 0 }}>
                             <span style={{ color: "#34D399", fontWeight: 600 }}>Check: </span>{check}
                           </p>
                         </div>
@@ -417,46 +445,46 @@ export function HelpPageClient() {
             <h2 style={SECTION_TITLE}>📖 Platform Reference</h2>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16 }}>
               <div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "#FFFFFF", marginBottom: 8 }}>Unified Score</div>
-                <p style={{ fontSize: 12, color: "#94A3B8", lineHeight: 1.6, marginBottom: 8 }}>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-1)", marginBottom: 8 }}>Unified Score</div>
+                <p style={{ fontSize: 12, color: "var(--text-3)", lineHeight: 1.6, marginBottom: 8 }}>
                   Combines retrieval quality, answer quality, faithfulness, latency, and cost into one deployment decision.
                 </p>
                 <div style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 11 }}>
-                  <div><span style={{ color: "#34D399", fontWeight: 700 }}>≥ 0.85</span> <span style={{ color: "#94A3B8" }}>— Automatic Deployment</span></div>
-                  <div><span style={{ color: "#FBBF24", fontWeight: 700 }}>0.70–0.84</span> <span style={{ color: "#94A3B8" }}>— Human Approval</span></div>
-                  <div><span style={{ color: "#F87171", fontWeight: 700 }}>&lt; 0.70</span> <span style={{ color: "#94A3B8" }}>— Improvement Required</span></div>
+                  <div><span style={{ color: "#34D399", fontWeight: 700 }}>≥ 0.85</span> <span style={{ color: "var(--text-3)" }}>— Automatic Deployment</span></div>
+                  <div><span style={{ color: "#FBBF24", fontWeight: 700 }}>0.70–0.84</span> <span style={{ color: "var(--text-3)" }}>— Human Approval</span></div>
+                  <div><span style={{ color: "#F87171", fontWeight: 700 }}>&lt; 0.70</span> <span style={{ color: "var(--text-3)" }}>— Improvement Required</span></div>
                 </div>
               </div>
               <div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "#FFFFFF", marginBottom: 8 }}>Chunking Strategies</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-1)", marginBottom: 8 }}>Chunking Strategies</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                   {CHUNKING_STRATEGIES.map((s) => (
-                    <div key={s} style={{ fontSize: 12, color: "#94A3B8" }}>• {s}</div>
+                    <div key={s} style={{ fontSize: 12, color: "var(--text-3)" }}>• {s}</div>
                   ))}
                 </div>
               </div>
               <div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "#FFFFFF", marginBottom: 8 }}>Retrieval Pipeline</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-1)", marginBottom: 8 }}>Retrieval Pipeline</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                   {RETRIEVAL_PIPELINE.map((s) => (
-                    <div key={s} style={{ fontSize: 12, color: "#94A3B8" }}>• {s}</div>
+                    <div key={s} style={{ fontSize: 12, color: "var(--text-3)" }}>• {s}</div>
                   ))}
                 </div>
               </div>
               <div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "#FFFFFF", marginBottom: 8 }}>Supported File Types</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-1)", marginBottom: 8 }}>Supported File Types</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {FILE_TYPES.map((f) => (
                     <span key={f} style={{
-                      fontSize: 11, color: "#CBD5E1", background: "rgba(255,255,255,0.06)",
-                      border: "1px solid rgba(255,255,255,0.1)", borderRadius: 6, padding: "3px 8px",
+                      fontSize: 11, color: "var(--text-2)", background: "rgba(45,51,26,0.06)",
+                      border: "1px solid hsl(var(--border))", borderRadius: 6, padding: "3px 8px",
                     }}>{f}</span>
                   ))}
                 </div>
               </div>
               <div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "#FFFFFF", marginBottom: 8 }}>Deployment Workflow</div>
-                <p style={{ fontSize: 12, color: "#94A3B8", lineHeight: 1.6 }}>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-1)", marginBottom: 8 }}>Deployment Workflow</div>
+                <p style={{ fontSize: 12, color: "var(--text-3)", lineHeight: 1.6 }}>
                   Development → Evaluation → Human Approval → Production
                 </p>
               </div>
@@ -471,11 +499,11 @@ export function HelpPageClient() {
                 <div key={title}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                     <Icon style={{ width: 14, height: 14, color }} />
-                    <span style={{ fontSize: 13, fontWeight: 600, color: "#FFFFFF" }}>{title}</span>
+                    <span style={{ fontSize: 13, fontWeight: 600, color: "var(--text-1)" }}>{title}</span>
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                     {items.map((it) => (
-                      <div key={it} style={{ fontSize: 12, color: "#94A3B8" }}>• {it}</div>
+                      <div key={it} style={{ fontSize: 12, color: "var(--text-3)" }}>• {it}</div>
                     ))}
                   </div>
                 </div>
@@ -488,12 +516,12 @@ export function HelpPageClient() {
             <h2 style={SECTION_TITLE}>❔ Frequently Asked Questions</h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               {FAQS.map(({ q, a }) => (
-                <div key={q} style={{ borderBottom: "1px solid rgba(255,255,255,0.1)", paddingBottom: 16 }}>
+                <div key={q} style={{ borderBottom: "1px solid hsl(var(--border))", paddingBottom: 16 }}>
                   <div style={{ display: "flex", gap: 10, marginBottom: 6 }}>
                     <HelpCircle style={{ width: 15, height: 15, color: "#60A5FA", flexShrink: 0, marginTop: 1 }} />
-                    <span style={{ fontSize: 14, fontWeight: 600, color: "#FFFFFF" }}>{q}</span>
+                    <span style={{ fontSize: 14, fontWeight: 600, color: "var(--text-1)" }}>{q}</span>
                   </div>
-                  <p style={{ fontSize: 13, color: "#94A3B8", lineHeight: 1.6, marginLeft: 25 }}>{a}</p>
+                  <p style={{ fontSize: 13, color: "var(--text-3)", lineHeight: 1.6, marginLeft: 25 }}>{a}</p>
                 </div>
               ))}
             </div>
@@ -522,19 +550,19 @@ export function HelpPageClient() {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <Users style={{ width: 15, height: 15, color: "#60A5FA" }} />
-                <span style={{ fontSize: 13, color: "#CBD5E1" }}>Engineering Team — internal Slack/Teams</span>
+                <span style={{ fontSize: 13, color: "var(--text-2)" }}>Engineering Team — internal Slack/Teams</span>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <GitPullRequest style={{ width: 15, height: 15, color: "#A78BFA" }} />
-                <span style={{ fontSize: 13, color: "#CBD5E1" }}>Report an Issue — GitHub Issues</span>
+                <span style={{ fontSize: 13, color: "var(--text-2)" }}>Report an Issue — GitHub Issues</span>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <Mail style={{ width: 15, height: 15, color: "#34D399" }} />
-                <span style={{ fontSize: 13, color: "#CBD5E1" }}>Email — engineering support</span>
+                <span style={{ fontSize: 13, color: "var(--text-2)" }}>Email — engineering support</span>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <MessageCircle style={{ width: 15, height: 15, color: "#F59E0B" }} />
-                <span style={{ fontSize: 13, color: "#CBD5E1" }}>Community — team workspace</span>
+                <span style={{ fontSize: 13, color: "var(--text-2)" }}>Community — team workspace</span>
               </div>
             </div>
           </section>
@@ -559,12 +587,12 @@ export function HelpPageClient() {
               <div
                 key={path}
                 style={{
-                  padding: "8px 12px", borderRadius: 6, fontSize: 12, color: "#94A3B8",
-                  background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)",
+                  padding: "8px 12px", borderRadius: 6, fontSize: 12, color: "var(--text-3)",
+                  background: "rgba(45,51,26,0.04)", border: "1px solid hsl(var(--border))",
                 }}
               >
-                <div style={{ fontWeight: 600, color: "#FFFFFF", marginBottom: 2 }}>{label}</div>
-                <code style={{ fontSize: 10, color: "#94A3B8" }}>{path}</code>
+                <div style={{ fontWeight: 600, color: "var(--text-1)", marginBottom: 2 }}>{label}</div>
+                <code style={{ fontSize: 10, color: "var(--text-3)" }}>{path}</code>
               </div>
             ))}
           </div>
@@ -572,9 +600,9 @@ export function HelpPageClient() {
       )}
 
       {/* Timestamp footer */}
-      <p style={{ fontSize: 11, color: "#64748B", textAlign: "center" }}>
+      <p style={{ fontSize: 11, color: "var(--text-3)", textAlign: "center" }}>
         <Clock style={{ width: 11, height: 11, display: "inline", marginRight: 4, verticalAlign: "-1px" }} />
-        Last updated 19-Jul-2026
+        Last updated 24-Jul-2026
       </p>
     </div>
   );

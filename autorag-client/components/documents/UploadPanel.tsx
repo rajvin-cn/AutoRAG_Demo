@@ -25,13 +25,16 @@ interface UploadPanelProps {
   pipelinesLoading?: boolean;
 }
 
+// Kept in sync with the backend's actual parser support (app/rag/ingestion/parser.py's
+// ext dispatch: pdf/docx/txt/md/markdown only). HTML and CSV were previously listed
+// here but have no backend parser -- removed 24-Jul-2026 release audit (Part 5) after
+// confirming both fail with an unhandled ValueError; re-add only once real parsing
+// support exists for either format.
 const ACCEPTED_TYPES = [
   "application/pdf",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "text/plain",
   "text/markdown",
-  "text/html",
-  "text/csv",
 ];
 
 // Matches the real, non-negotiable Supabase Storage Free-plan bucket limit
@@ -42,7 +45,7 @@ const ACCEPTED_TYPES = [
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 
 // Display labels, in the same order as ACCEPTED_TYPES -- keep both in sync.
-const ACCEPTED_TYPE_LABELS = ["PDF", "DOCX", "TXT", "MD", "HTML", "CSV"];
+const ACCEPTED_TYPE_LABELS = ["PDF", "DOCX", "TXT", "MD"];
 
 export default function UploadPanel({ onUploadComplete, projectId, pipelinesLoading = false }: UploadPanelProps) {
   const [uploads, setUploads] = useState<UploadProgress[]>([]);

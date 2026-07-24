@@ -13,11 +13,17 @@ import type {
   ApprovalDecision,
   AuditLogListParams,
   AuditLogListResponse,
+  BatchEvaluation,
+  BatchRun,
+  BatchRunStatus,
+  BatchRunSummary,
   BulkOperationResponse,
   ChunkStrategy,
   ConfiguratorStepRequest,
   ConfiguratorStepResponse,
   CreatePipelineRequest,
+  DatasetLifecycleStatus,
+  DatasetStatistics,
   DeployRequest,
   DeploymentHistoryResponse,
   DeploymentStatusResponse,
@@ -25,12 +31,19 @@ import type {
   DocumentDetail,
   DocumentFilters,
   DocumentsListResponse,
+  EvaluationConfig,
+  EvaluationDataset,
+  EvaluationDatasetVersion,
   EvaluationHistoryResponse,
   ExperimentsListResponse,
+  GoldenQuestion,
   HealthResponse,
   ImprovementResponse,
   ApplyImprovementResponse,
   PipelineVersionsResponse,
+  QuestionReviewStatus,
+  ResultDetail,
+  ResultReviewStatus,
   RollbackResponse,
   IngestResponse,
   JobStatusResponse,
@@ -403,6 +416,223 @@ export const apiClient = {
       const text = await res.text();
       throw new Error(`HTTP ${res.status}: ${text}`);
     }
+    return await res.blob();
+  },
+
+  // ── Evaluation Center: Golden Datasets (24-Jul-2026) ─────────────────────────
+  /** POST /evaluation-datasets — creates the dataset AND its first 'v1' draft version. */
+  createDataset: (body: {
+    name: string;
+    description?: string;
+    domain?: string;
+    tags?: string[];
+  }): Promise<{ dataset: EvaluationDataset; initial_version: EvaluationDatasetVersion }> =>
+    apiFetch("/api/v1/evaluation-datasets", { method: "POST", body: JSON.stringify(body) }),
+
+  listDatasets: async (status?: "active" | "archived"): Promise<EvaluationDataset[]> => {
+    const qs = status ? `?status=${status}` : "";
+    const data = await apiFetch<{ items: EvaluationDataset[] }>(
+      `/api/v1/evaluation-datasets${qs}`,
+    );
+    return data.items;
+  },
+
+  getDataset: (datasetId: string): Promise<EvaluationDataset> =>
+    apiFetch(`/api/v1/evaluation-datasets/${datasetId}`),
+
+  getDatasetStatistics: (datasetId: string): Promise<DatasetStatistics> =>
+    apiFetch(`/api/v1/evaluation-datasets/${datasetId}/statistics`),
+
+  archiveDataset: (datasetId: string): Promise<{ dataset_id: string }> =>
+    apiFetch(`/api/v1/evaluation-datasets/${datasetId}/archive`, { method: "POST" }),
+
+  deleteDataset: (datasetId: string): Promise<{ dataset_id: string }> =>
+    apiFetch(`/api/v1/evaluation-datasets/${datasetId}`, { method: "DELETE" }),
+
+  listDatasetVersions: async (datasetId: string): Promise<EvaluationDatasetVersion[]> => {
+    const data = await apiFetch<{ items: EvaluationDatasetVersion[] }>(
+      `/api/v1/evaluation-datasets/${datasetId}/versions`,
+    );
+    return data.items;
+  },
+
+  /** POST /evaluation-datasets/{id}/versions — clones the latest version's
+   * questions into a new 'draft' version by default (Rule 55 immutability). */
+  publishDatasetVersion: (
+    datasetId: string,
+    body: { notes?: string; copy_from_latest?: boolean },
+  ): Promise<EvaluationDatasetVersion> =>
+    apiFetch(`/api/v1/evaluation-datasets/${datasetId}/versions`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  updateDatasetVersionStatus: (
+    versionId: string,
+    lifecycleStatus: DatasetLifecycleStatus,
+  ): Promise<{ version_id: string; lifecycle_status: DatasetLifecycleStatus }> =>
+    apiFetch(`/api/v1/evaluation-datasets/versions/${versionId}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ lifecycle_status: lifecycleStatus }),
+    }),
+
+  createGoldenQuestion: (body: {
+    dataset_version_id: string;
+    question: string;
+    reference_answer?: string;
+    expected_context?: string;
+    reference_document_id?: string;
+    reference_pages?: string;
+    relevant_chunk_ids?: string[];
+    category?: string;
+    difficulty?: string;
+    metric_focus?: string;
+    tags?: string[];
+  }): Promise<GoldenQuestion> =>
+    apiFetch("/api/v1/evaluation-datasets/questions", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  listGoldenQuestions: async (
+    versionId: string,
+    filters?: {
+      review_status?: QuestionReviewStatus;
+      category?: string;
+      difficulty?: string;
+      metric_focus?: string;
+      search?: string;
+    },
+  ): Promise<GoldenQuestion[]> => {
+    const qs = new URLSearchParams();
+    if (filters?.review_status) qs.set("review_status", filters.review_status);
+    if (filters?.category) qs.set("category", filters.category);
+    if (filters?.difficulty) qs.set("difficulty", filters.difficulty);
+    if (filters?.metric_focus) qs.set("metric_focus", filters.metric_focus);
+    if (filters?.search) qs.set("search", filters.search);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    const data = await apiFetch<{ items: GoldenQuestion[] }>(
+      `/api/v1/evaluation-datasets/versions/${versionId}/questions${suffix}`,
+    );
+    return data.items;
+  },
+
+  updateGoldenQuestion: (
+    questionId: string,
+    updates: Partial<{
+      question: string;
+      reference_answer: string;
+      expected_context: string;
+      category: string;
+      difficulty: string;
+      metric_focus: string;
+      tags: string[];
+    }>,
+  ): Promise<{ question_id: string }> =>
+    apiFetch(`/api/v1/evaluation-datasets/questions/${questionId}`, {
+      method: "PATCH",
+      body: JSON.stringify(updates),
+    }),
+
+  reviewGoldenQuestion: (
+    questionId: string,
+    reviewStatus: QuestionReviewStatus,
+    reviewerNotes?: string,
+  ): Promise<{ question_id: string }> =>
+    apiFetch(`/api/v1/evaluation-datasets/questions/${questionId}/review`, {
+      method: "POST",
+      body: JSON.stringify({ review_status: reviewStatus, reviewer_notes: reviewerNotes }),
+    }),
+
+  createEvaluationConfig: (body: {
+    name: string;
+    pipeline_id?: string;
+    retriever_strategy?: string;
+    reranker?: string;
+    embedding_model?: string;
+    top_k?: number;
+    chunk_size?: number;
+    judge_provider?: string;
+    judge_model?: string;
+    temperature?: number;
+  }): Promise<EvaluationConfig> =>
+    apiFetch("/api/v1/evaluation-datasets/configs", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  listEvaluationConfigs: async (pipelineId?: string): Promise<EvaluationConfig[]> => {
+    const qs = pipelineId ? `?pipeline_id=${encodeURIComponent(pipelineId)}` : "";
+    const data = await apiFetch<{ items: EvaluationConfig[] }>(
+      `/api/v1/evaluation-datasets/configs${qs}`,
+    );
+    return data.items;
+  },
+
+  // ── Evaluation Center: Batch Evaluation (24-Jul-2026) ────────────────────────
+  startBatchRun: (body: {
+    dataset_version_id: string;
+    pipeline_id: string;
+    config_id?: string;
+  }): Promise<BatchRun> =>
+    apiFetch("/api/v1/batch-evaluations", { method: "POST", body: JSON.stringify(body) }),
+
+  listBatchRuns: async (filters?: {
+    datasetId?: string;
+    pipelineId?: string;
+    status?: BatchRunStatus;
+  }): Promise<BatchRun[]> => {
+    const qs = new URLSearchParams();
+    if (filters?.datasetId) qs.set("dataset_id", filters.datasetId);
+    if (filters?.pipelineId) qs.set("pipeline_id", filters.pipelineId);
+    if (filters?.status) qs.set("status", filters.status);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    const data = await apiFetch<{ items: BatchRun[] }>(`/api/v1/batch-evaluations${suffix}`);
+    return data.items;
+  },
+
+  getBatchRun: (batchRunId: string): Promise<BatchRunSummary> =>
+    apiFetch(`/api/v1/batch-evaluations/${batchRunId}`),
+
+  listBatchRunResults: async (
+    batchRunId: string,
+    filters?: { status?: string; reviewStatus?: string },
+  ): Promise<BatchEvaluation[]> => {
+    const qs = new URLSearchParams();
+    if (filters?.status) qs.set("status", filters.status);
+    if (filters?.reviewStatus) qs.set("review_status", filters.reviewStatus);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    const data = await apiFetch<{ items: BatchEvaluation[] }>(
+      `/api/v1/batch-evaluations/${batchRunId}/results${suffix}`,
+    );
+    return data.items;
+  },
+
+  getResultDetail: (batchEvaluationId: string): Promise<ResultDetail> =>
+    apiFetch(`/api/v1/batch-evaluations/results/${batchEvaluationId}/detail`),
+
+  resumeBatchRun: (batchRunId: string): Promise<BatchRun> =>
+    apiFetch(`/api/v1/batch-evaluations/${batchRunId}/resume`, { method: "POST" }),
+
+  cancelBatchRun: (batchRunId: string): Promise<{ batch_run_id: string }> =>
+    apiFetch(`/api/v1/batch-evaluations/${batchRunId}/cancel`, { method: "POST" }),
+
+  reviewBatchResult: (
+    batchEvaluationId: string,
+    body: { review_status: ResultReviewStatus; reviewer_notes?: string; corrected_answer?: string },
+  ): Promise<{ batch_evaluation_id: string }> =>
+    apiFetch(`/api/v1/batch-evaluations/results/${batchEvaluationId}/review`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  /** GET /batch-evaluations/{id}/export?format=csv|json — returns a Blob for download. */
+  exportBatchRun: async (batchRunId: string, format: "csv" | "json" = "csv"): Promise<Blob> => {
+    const res = await fetch(
+      `${BASE_URL}/api/v1/batch-evaluations/${batchRunId}/export?format=${format}`,
+      { headers: { "X-Trace-ID": crypto.randomUUID(), "X-Organization-ID": DEFAULT_ORG_ID } },
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.blob();
   },
 

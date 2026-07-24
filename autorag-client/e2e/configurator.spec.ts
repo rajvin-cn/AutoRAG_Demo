@@ -7,11 +7,21 @@ import { expect, test, type Page } from "@playwright/test";
  * Rewritten 12-Jul-2026: the previous version of this spec tested a
  * server-driven step API (POST /api/v1/configurator with next_step/
  * yaml_preview) and an in-wizard file upload step that no longer exist. The
- * real page (app/configurator/page.tsx) is a client-only 6-step form that
- * makes a single POST /api/v1/pipelines call on the final "Launch" click;
- * document upload happens separately on /documents. Auth middleware also
- * requires a session — the previous spec never authenticated and would have
- * been redirected to /login regardless of the above.
+ * real page (app/configurator/page.tsx) makes a POST /api/v1/pipelines call
+ * on Continue from Step 1 (creates the draft pipeline) and a PATCH
+ * /api/v1/pipelines/{id} call on the final "Launch" click (draft -> pending).
+ *
+ * Updated 24-Jul-2026: per direct product review (page.tsx:588-595, dated
+ * 20-Jul-2026), Step 2 ("Document Sources") now also gates Continue on at
+ * least one uploaded document reaching status "indexed" -- creating a
+ * pipeline with zero real sources just defers the same failure to
+ * evaluation. This spec mocks GET /api/v1/documents (the query
+ * app/configurator/page.tsx's `documentsQuery` polls) so an already-indexed
+ * document is present the moment Step 2 renders, matching what a real user
+ * sees once their upload finishes processing -- this is a real, working
+ * product gate, not a stub. Auth middleware also requires a session — the
+ * previous spec never authenticated and would have been redirected to
+ * /login regardless of the above.
  */
 
 function envelope(data: unknown) {
@@ -55,6 +65,40 @@ async function mockBackend(page: Page) {
     route.fulfill({
       contentType: "application/json",
       body: envelope({ pipeline: null, latest_run: null, version_count: 1, items: [] }),
+    }),
+  );
+
+  // Step 2's Continue gate (page.tsx:595) requires a document with
+  // status "indexed" belonging to the just-created pipeline -- mock a
+  // finished upload so the wizard can progress past Document Sources.
+  await page.route(/\/api\/v1\/documents(\?.*)?$/, (route) =>
+    route.fulfill({
+      contentType: "application/json",
+      body: envelope({
+        documents: [
+          {
+            id: "doc-configurator-1",
+            project_id: "pipe-new-000001",
+            file_name: "neet-syllabus.pdf",
+            version: 1,
+            storage_bucket: "documents",
+            storage_path: "pipelines/pipe-new-000001/neet-syllabus.pdf",
+            mime_type: "application/pdf",
+            file_size: 1_024_000,
+            uploaded_by: "u1",
+            uploaded_at: "2026-07-20T00:00:00Z",
+            status: "indexed",
+            created_at: "2026-07-20T00:00:00Z",
+            page_count: 8,
+            char_count: 12_000,
+            pii_redaction_count: 0,
+            pii_counts_by_type: {},
+          },
+        ],
+        total: 1,
+        limit: 50,
+        offset: 0,
+      }),
     }),
   );
 }

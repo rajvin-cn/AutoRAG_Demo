@@ -122,7 +122,7 @@ export default function DocumentsPageClient() {
           value={activePipelineId}
           onChange={(e) => setActivePipelineId(e.target.value)}
           disabled={pipelinesLoading}
-          className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#0F1629] px-3 py-2 text-sm text-white outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+          className="min-w-0 flex-1 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
         >
           {pipelines.length === 0 && <option value="">No pipelines yet — create one first</option>}
           {pipelines.map((p) => (
@@ -136,14 +136,14 @@ export default function DocumentsPageClient() {
       {activePipeline?.status === "draft" && (
         <div className="panel-card flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-[#2563EB] px-5 py-4">
           <div>
-            <p className="text-sm font-semibold text-white">This pipeline is still a draft</p>
-            <p className="mt-0.5 text-xs text-slate-300">
+            <p className="text-sm font-semibold text-foreground">This pipeline is still a draft</p>
+            <p className="mt-0.5 text-xs text-text-2">
               Review chunking, retrieval, and generation settings, then launch the 9-agent loop.
             </p>
           </div>
           <Link
             href={`/configurator?pipeline_id=${activePipelineId}`}
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white transition-colors motion-safe:duration-150 hover:bg-[#1D4ED8]"
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-foreground transition-colors motion-safe:duration-150 hover:bg-light_bronze-300"
           >
             Finish Pipeline Setup
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -1,250 +1,525 @@
 "use client";
 
-import { useState } from "react";
-import { Database, Upload, Download, CheckCircle2, Clock, Hash } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Database, Plus, Tag, CheckCircle2, XCircle, History } from "lucide-react";
 
-const CARD: React.CSSProperties = {
-  background: "#0F1629",
-  border: "1px solid rgba(255,255,255,0.1)",
-  borderRadius: 12,
-  padding: 20,
+import { apiClient } from "@/services/api-client";
+import type {
+  DatasetStatistics,
+  EvaluationDataset,
+  EvaluationDatasetVersion,
+  GoldenQuestion,
+  QuestionReviewStatus,
+} from "@/types";
+
+import { PageHeader } from "@/components/ui/page-header";
+import { SectionCard } from "@/components/ui/section-card";
+import { ImportExportTab } from "@/components/datasets/ImportExportTab";
+
+type Tab = "questions" | "versions" | "statistics" | "import";
+
+const REVIEW_BADGE: Record<QuestionReviewStatus, string> = {
+  draft: "text-text-3 bg-white/5 border-border",
+  under_review: "text-amber-600 bg-amber-50 border-amber-200",
+  approved: "text-emerald-600 bg-emerald-50 border-emerald-200",
+  rejected: "text-rose-600 bg-rose-50 border-rose-200",
+  archived: "text-text-3 bg-white/5 border-border",
 };
 
-const DATASETS = [
-  {
-    id: "golden-v1.2",
-    name: "Golden Dataset",
-    type: "golden",
-    version: "v1.2",
-    path: "data/datasets/golden/golden-v1.2.jsonl",
-    size: "42 KB",
-    rows: 250,
-    lastUpdated: "2026-07-05",
-    linkedRuns: 14,
-    color: "#F59E0B",
-    description: "Curated Q&A pairs with ground-truth answers for evaluation. Used by Evaluator Agent.",
-    versions: [
-      { v: "v1.2", date: "2026-07-05", rows: 250, note: "Added 50 adversarial-adjacent questions" },
-      { v: "v1.1", date: "2026-06-20", rows: 200, note: "Expanded finance domain coverage" },
-      { v: "v1.0", date: "2026-05-15", rows: 150, note: "Initial curated set" },
-    ],
-  },
-  {
-    id: "adversarial-v1.0",
-    name: "Adversarial Benchmark",
-    type: "adversarial",
-    version: "v1.0",
-    path: "security/guardrails/test-datasets/adversarial-qa.json",
-    size: "8 KB",
-    rows: 10,
-    lastUpdated: "2026-06-28",
-    linkedRuns: 42,
-    color: "#EF4444",
-    description: "10-question unanswerable benchmark. adversarial_pass_rate must = 1.0 for deployment.",
-    versions: [
-      { v: "v1.0", date: "2026-06-28", rows: 10, note: "10 canonical adversarial questions" },
-    ],
-  },
-  {
-    id: "eval-v2.1",
-    name: "Evaluation Dataset",
-    type: "evaluation",
-    version: "v2.1",
-    path: "data/datasets/evaluation/eval-v2.1.jsonl",
-    size: "128 KB",
-    rows: 800,
-    lastUpdated: "2026-07-08",
-    linkedRuns: 8,
-    color: "#10B981",
-    description: "Version-tagged test sets for continuous evaluation. Separate from training data.",
-    versions: [
-      { v: "v2.1", date: "2026-07-08", rows: 800, note: "Added multi-doc retrieval scenarios" },
-      { v: "v2.0", date: "2026-07-01", rows: 650, note: "RAGAS-compatible format" },
-      { v: "v1.0", date: "2026-05-15", rows: 400, note: "Initial evaluation set" },
-    ],
-  },
-  {
-    id: "production-v1.0",
-    name: "Production Queries",
-    type: "production",
-    version: "v1.0",
-    path: "data/datasets/production/sampled-2026-07.jsonl",
-    size: "22 KB",
-    rows: 120,
-    lastUpdated: "2026-07-09",
-    linkedRuns: 0,
-    color: "#60A5FA",
-    description: "PII-masked sample of real production queries for drift monitoring. Read-only.",
-    versions: [
-      { v: "v1.0", date: "2026-07-09", rows: 120, note: "Monthly PII-masked sample (Jul 2026)" },
-    ],
-  },
-];
-
-const TYPE_LABELS = { golden: "Golden", adversarial: "Adversarial", evaluation: "Evaluation", production: "Production" };
-
 export function DatasetsPageClient() {
-  const [selected, setSelected] = useState<string>("golden-v1.2");
-  const [showVersions, setShowVersions] = useState(false);
+  const [datasets, setDatasets] = useState<EvaluationDataset[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [newName, setNewName] = useState("");
 
-  const ds = DATASETS.find(d => d.id === selected)!;
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const items = await apiClient.listDatasets();
+      setDatasets(items);
+      setSelectedId((prev) => prev ?? items[0]?.id ?? null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load datasets");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  const handleCreate = async () => {
+    const name = newName.trim();
+    if (!name) return;
+    setCreating(true);
+    try {
+      const { dataset } = await apiClient.createDataset({ name });
+      setNewName("");
+      await refresh();
+      setSelectedId(dataset.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to create dataset");
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const selected = datasets.find((d) => d.id === selectedId) ?? null;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-      <header>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: "#FFFFFF", marginBottom: 4 }}>Dataset Manager</h1>
-        <p style={{ fontSize: 13, color: "#94A3B8" }}>
-          Versioned Q&A datasets for evaluation, adversarial testing, and MLflow experiment tracking
-        </p>
-      </header>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Evaluation Center"
+        icon={Database}
+        title="Evaluation Datasets"
+        description="Curated, versioned golden-question benchmarks — run the same questions against every pipeline version for an objective comparison."
+      />
 
-      {/* Summary KPIs */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 12 }}>
-        {[
-          { label: "Total Datasets",  value: String(DATASETS.length),                                             color: "#60A5FA" },
-          { label: "Total Rows",      value: DATASETS.reduce((s, d) => s + d.rows, 0).toLocaleString(),           color: "#10B981" },
-          { label: "Eval Runs Linked",value: String(DATASETS.reduce((s, d) => s + d.linkedRuns, 0)),              color: "#A78BFA" },
-          { label: "Adversarial Set", value: "10 Q",                                                             color: "#EF4444" },
-        ].map(({ label, value, color }) => (
-          <div key={label} style={{ ...CARD, padding: 14 }}>
-            <div style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 3 }}>{label}</div>
-            <div style={{ fontSize: 18, fontWeight: 700, color }}>{value}</div>
-          </div>
-        ))}
-      </div>
+      {error && (
+        <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          {error}
+        </div>
+      )}
 
-      <div style={{ display: "grid", gridTemplateColumns: "280px 1fr", gap: 20 }}>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_1fr]">
         {/* Dataset list */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {DATASETS.map(d => {
-            const active = d.id === selected;
-            return (
-              <button
-                key={d.id}
-                onClick={() => { setSelected(d.id); setShowVersions(false); }}
-                style={{
-                  display: "flex", alignItems: "center", gap: 10, padding: "12px 14px",
-                  borderRadius: 8, border: `1px solid ${active ? d.color + "50" : "rgba(255,255,255,0.1)"}`,
-                  background: active ? `${d.color}10` : "#0F1629",
-                  cursor: "pointer", textAlign: "left",
-                }}
-              >
-                <Database style={{ width: 16, height: 16, color: d.color, flexShrink: 0 }} />
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: active ? "rgba(255,255,255,0.04)" : "#94A3B8" }}>{d.name}</div>
-                  <div style={{ fontSize: 10, color: "#94A3B8" }}>
-                    {d.version} · {d.rows} rows · {d.lastUpdated}
-                  </div>
-                </div>
-              </button>
-            );
-          })}
+        <div className="space-y-3">
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleCreate()}
+              placeholder="New dataset name…"
+              aria-label="New dataset name"
+              className="flex-1 rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-indigo-500/30"
+            />
+            <button
+              type="button"
+              onClick={handleCreate}
+              disabled={creating || !newName.trim()}
+              className="flex items-center gap-1 rounded-lg border border-indigo-400/40 bg-indigo-500/15 px-3 py-2 text-xs font-semibold text-indigo-300 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add
+            </button>
+          </div>
 
-          <button style={{
-            display: "flex", alignItems: "center", gap: 8, padding: "10px 14px",
-            borderRadius: 8, border: "1px dashed rgba(255,255,255,0.15)",
-            background: "transparent", color: "#60A5FA", cursor: "pointer", fontSize: 12, marginTop: 4,
-          }}>
-            <Upload style={{ width: 13, height: 13 }} /> Upload new dataset
-          </button>
+          {loading && (
+            <div className="space-y-2" aria-hidden="true">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="h-14 motion-safe:animate-pulse rounded-lg bg-accent/5" />
+              ))}
+            </div>
+          )}
+
+          {!loading && datasets.length === 0 && (
+            <p className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-xs text-text-3">
+              No evaluation datasets yet. Create one above to start building a golden-question
+              benchmark.
+            </p>
+          )}
+
+          {datasets.map((d) => (
+            <button
+              key={d.id}
+              onClick={() => setSelectedId(d.id)}
+              className={`flex w-full items-center gap-3 rounded-lg border px-3 py-3 text-left ${
+                d.id === selectedId
+                  ? "border-indigo-400/40 bg-indigo-500/10"
+                  : "border-border bg-card hover:bg-accent/5"
+              }`}
+            >
+              <Database className="h-4 w-4 shrink-0 text-indigo-300" aria-hidden="true" />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-semibold text-foreground">{d.name}</div>
+                <div className="truncate text-[11px] text-text-3">
+                  {d.domain ?? "No domain"} · {d.status}
+                </div>
+              </div>
+            </button>
+          ))}
         </div>
 
         {/* Dataset detail */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          {/* Header card */}
-          <div style={{ ...CARD, display: "flex", alignItems: "flex-start", gap: 14 }}>
-            <div style={{
-              width: 44, height: 44, borderRadius: 10, flexShrink: 0,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              background: `${ds.color}18`, border: `1px solid ${ds.color}40`,
-            }}>
-              <Database style={{ width: 20, height: 20, color: ds.color }} />
-            </div>
-            <div style={{ flex: 1 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                <span style={{ fontSize: 16, fontWeight: 700, color: "#FFFFFF" }}>{ds.name}</span>
-                <span style={{
-                  fontSize: 10, color: ds.color, background: `${ds.color}15`,
-                  padding: "1px 7px", borderRadius: 999, border: `1px solid ${ds.color}30`,
-                }}>{TYPE_LABELS[ds.type as keyof typeof TYPE_LABELS]}</span>
-              </div>
-              <p style={{ fontSize: 12, color: "#94A3B8", margin: 0 }}>{ds.description}</p>
-            </div>
-            <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-              <button
-                onClick={() => setShowVersions(v => !v)}
-                style={{
-                  padding: "6px 12px", borderRadius: 6, border: "1px solid rgba(255,255,255,0.15)",
-                  background: "rgba(99,120,255,0.06)", color: "#94A3B8", cursor: "pointer", fontSize: 11,
-                }}>History</button>
-              <button style={{
-                padding: "6px 12px", borderRadius: 6, border: `1px solid ${ds.color}40`,
-                background: `${ds.color}12`, color: ds.color, cursor: "pointer", fontSize: 11,
-                display: "flex", alignItems: "center", gap: 5,
-              }}>
-                <Download style={{ width: 11, height: 11 }} /> Download
-              </button>
-            </div>
-          </div>
+        {selected ? (
+          <DatasetDetail key={selected.id} dataset={selected} />
+        ) : (
+          !loading && (
+            <SectionCard>
+              <p className="py-8 text-center text-sm text-text-3">
+                Select a dataset on the left, or create one to get started.
+              </p>
+            </SectionCard>
+          )
+        )}
+      </div>
+    </div>
+  );
+}
 
-          {/* Metadata */}
-          <div style={CARD}>
-            <h3 style={{ fontSize: 11, fontWeight: 700, color: "#FBBF24", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>
-              Metadata
-            </h3>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-              {[
-                { label: "Version",        value: ds.version, icon: Hash },
-                { label: "Rows",           value: ds.rows.toLocaleString(), icon: Hash },
-                { label: "File Size",      value: ds.size, icon: Database },
-                { label: "Last Updated",   value: ds.lastUpdated, icon: Clock },
-                { label: "Eval Runs",      value: String(ds.linkedRuns), icon: CheckCircle2 },
-                { label: "Path",           value: ds.path, icon: Database },
-              ].map(({ label, value, icon: Icon }) => (
-                <div key={label} style={{
-                  padding: "10px 12px", borderRadius: 8,
-                  background: "rgba(99,120,255,0.04)", border: "1px solid rgba(99,120,255,0.08)",
-                }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 5, marginBottom: 4 }}>
-                    <Icon style={{ width: 10, height: 10, color: "#94A3B8" }} />
-                    <span style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.04em" }}>{label}</span>
+function DatasetDetail({ dataset }: { dataset: EvaluationDataset }) {
+  const [tab, setTab] = useState<Tab>("questions");
+  const [versions, setVersions] = useState<EvaluationDatasetVersion[]>([]);
+  const [selectedVersionId, setSelectedVersionId] = useState<string | null>(null);
+  const [questions, setQuestions] = useState<GoldenQuestion[]>([]);
+  const [stats, setStats] = useState<DatasetStatistics | null>(null);
+  const [loadingVersions, setLoadingVersions] = useState(true);
+  const [loadingQuestions, setLoadingQuestions] = useState(false);
+  const [newQuestion, setNewQuestion] = useState("");
+  const [newAnswer, setNewAnswer] = useState("");
+  const [publishing, setPublishing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadVersions = useCallback(async () => {
+    setLoadingVersions(true);
+    try {
+      const items = await apiClient.listDatasetVersions(dataset.id);
+      setVersions(items);
+      setSelectedVersionId((prev) => prev ?? items[0]?.id ?? null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load versions");
+    } finally {
+      setLoadingVersions(false);
+    }
+  }, [dataset.id]);
+
+  useEffect(() => {
+    void loadVersions();
+  }, [loadVersions]);
+
+  const loadQuestions = useCallback(async () => {
+    if (!selectedVersionId) return;
+    setLoadingQuestions(true);
+    try {
+      const items = await apiClient.listGoldenQuestions(selectedVersionId);
+      setQuestions(items);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load questions");
+    } finally {
+      setLoadingQuestions(false);
+    }
+  }, [selectedVersionId]);
+
+  useEffect(() => {
+    void loadQuestions();
+  }, [loadQuestions]);
+
+  useEffect(() => {
+    apiClient
+      .getDatasetStatistics(dataset.id)
+      .then(setStats)
+      .catch(() => setStats(null));
+  }, [dataset.id, questions.length]);
+
+  const selectedVersion = versions.find((v) => v.id === selectedVersionId) ?? null;
+  const isPublished = selectedVersion?.lifecycle_status === "published";
+
+  const handleAddQuestion = async () => {
+    const question = newQuestion.trim();
+    if (!question || !selectedVersionId) return;
+    try {
+      await apiClient.createGoldenQuestion({
+        dataset_version_id: selectedVersionId,
+        question,
+        reference_answer: newAnswer.trim() || undefined,
+      });
+      setNewQuestion("");
+      setNewAnswer("");
+      await loadQuestions();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to add question");
+    }
+  };
+
+  const handleReview = async (questionId: string, reviewStatus: QuestionReviewStatus) => {
+    try {
+      await apiClient.reviewGoldenQuestion(questionId, reviewStatus);
+      await loadQuestions();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to review question");
+    }
+  };
+
+  const handlePublish = async () => {
+    setPublishing(true);
+    try {
+      const v = await apiClient.publishDatasetVersion(dataset.id, { copy_from_latest: true });
+      await loadVersions();
+      setSelectedVersionId(v.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to publish new version");
+    } finally {
+      setPublishing(false);
+    }
+  };
+
+  const handleSetLifecycle = async (status: "published" | "archived") => {
+    if (!selectedVersionId) return;
+    try {
+      await apiClient.updateDatasetVersionStatus(selectedVersionId, status);
+      await loadVersions();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update version status");
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <SectionCard
+        title={dataset.name}
+        description={dataset.description ?? undefined}
+        actions={
+          <div className="flex items-center gap-2">
+            {selectedVersion && (
+              <select
+                value={selectedVersionId ?? ""}
+                onChange={(e) => setSelectedVersionId(e.target.value)}
+                aria-label="Dataset version"
+                className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs text-foreground"
+              >
+                {versions.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.version_label} — {v.lifecycle_status}
+                  </option>
+                ))}
+              </select>
+            )}
+            <button
+              type="button"
+              onClick={handlePublish}
+              disabled={publishing}
+              className="flex items-center gap-1 rounded-lg border border-border bg-accent/5 px-3 py-1.5 text-xs font-semibold text-text-2 disabled:opacity-50"
+            >
+              <History className="h-3.5 w-3.5" aria-hidden="true" />
+              {publishing ? "Publishing…" : "Publish new version"}
+            </button>
+          </div>
+        }
+      >
+        {error && (
+          <div role="alert" className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-xs text-rose-700">
+            {error}
+          </div>
+        )}
+
+        {selectedVersion && (
+          <div className="mb-4 flex items-center gap-3 text-xs text-text-3">
+            <span
+              className={`rounded-full border px-2.5 py-0.5 font-semibold ${
+                isPublished
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-600"
+                  : "border-border bg-white/5 text-text-3"
+              }`}
+            >
+              {selectedVersion.lifecycle_status}
+            </span>
+            {selectedVersion.lifecycle_status === "draft" && (
+              <button
+                type="button"
+                onClick={() => handleSetLifecycle("published")}
+                className="font-semibold text-indigo-300 hover:underline"
+              >
+                Mark published
+              </button>
+            )}
+            {selectedVersion.lifecycle_status === "published" && (
+              <button
+                type="button"
+                onClick={() => handleSetLifecycle("archived")}
+                className="font-semibold text-text-3 hover:underline"
+              >
+                Archive
+              </button>
+            )}
+            <span className="text-text-3">
+              Only <strong>published</strong> versions are selectable for a batch run.
+            </span>
+          </div>
+        )}
+
+        {/* Tabs */}
+        <div className="mb-4 flex gap-1 border-b border-border text-xs">
+          {(
+            [
+              ["questions", "Golden Questions"],
+              ["versions", "Versions"],
+              ["statistics", "Statistics"],
+              ["import", "Import / Export"],
+            ] as [Tab, string][]
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              onClick={() => setTab(key)}
+              className={`border-b-2 px-3 py-2 font-semibold ${
+                tab === key ? "border-indigo-400 text-foreground" : "border-transparent text-text-3"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {tab === "questions" && (
+          <div className="space-y-3">
+            {!isPublished && (
+              <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">
+                This version is {selectedVersion?.lifecycle_status ?? "unpublished"} — questions can
+                still be edited, but a batch run requires the version to be published.
+              </div>
+            )}
+
+            <div className="flex flex-col gap-2 rounded-lg border border-border bg-accent/5 p-3">
+              <input
+                type="text"
+                value={newQuestion}
+                onChange={(e) => setNewQuestion(e.target.value)}
+                placeholder="New golden question…"
+                className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-indigo-500/30"
+              />
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={newAnswer}
+                  onChange={(e) => setNewAnswer(e.target.value)}
+                  placeholder="Reference answer (optional — feeds answer_correctness + recall metrics)"
+                  className="flex-1 rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-indigo-500/30"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddQuestion}
+                  disabled={!newQuestion.trim()}
+                  className="flex items-center gap-1 rounded-lg border border-indigo-400/40 bg-indigo-500/15 px-3 py-2 text-xs font-semibold text-indigo-300 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add
+                </button>
+              </div>
+            </div>
+
+            {loadingQuestions && (
+              <div className="h-24 motion-safe:animate-pulse rounded-lg bg-accent/5" aria-hidden="true" />
+            )}
+
+            {!loadingQuestions && questions.length === 0 && (
+              <p className="py-6 text-center text-xs text-text-3">
+                No golden questions in this version yet.
+              </p>
+            )}
+
+            <div className="space-y-2">
+              {questions.map((q) => (
+                <div key={q.id} className="rounded-lg border border-border bg-card px-3 py-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm text-foreground">{q.question}</p>
+                      {q.reference_answer && (
+                        <p className="mt-1 text-xs text-text-3">Expected: {q.reference_answer}</p>
+                      )}
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${REVIEW_BADGE[q.review_status]}`}
+                    >
+                      {q.review_status}
+                    </span>
                   </div>
-                  <div style={{ fontSize: 12, color: "#FFFFFF", fontFamily: label === "Path" ? "monospace" : undefined, wordBreak: "break-all" }}>{value}</div>
+                  {q.review_status !== "approved" && q.review_status !== "rejected" && (
+                    <div className="mt-2 flex gap-3 text-[11px]">
+                      <button
+                        onClick={() => handleReview(q.id, "approved")}
+                        className="flex items-center gap-1 font-semibold text-emerald-500 hover:underline"
+                      >
+                        <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> Approve
+                      </button>
+                      <button
+                        onClick={() => handleReview(q.id, "rejected")}
+                        className="flex items-center gap-1 font-semibold text-rose-500 hover:underline"
+                      >
+                        <XCircle className="h-3 w-3" aria-hidden="true" /> Reject
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
           </div>
+        )}
 
-          {/* Version history */}
-          {showVersions && (
-            <div style={CARD}>
-              <h3 style={{ fontSize: 11, fontWeight: 700, color: "#FBBF24", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>
-                Version History
-              </h3>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {ds.versions.map(v => (
-                  <div key={v.v} style={{
-                    display: "flex", alignItems: "center", gap: 12, padding: "8px 12px",
-                    borderRadius: 7, border: "1px solid rgba(99,120,255,0.08)",
-                    background: v.v === ds.version ? `${ds.color}08` : "transparent",
-                  }}>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: v.v === ds.version ? ds.color : "#94A3B8", width: 48 }}>{v.v}</span>
-                    <span style={{ fontSize: 11, color: "#94A3B8", width: 84 }}>{v.date}</span>
-                    <span style={{ fontSize: 11, color: "#94A3B8" }}>{v.rows} rows</span>
-                    <span style={{ fontSize: 11, color: "#FFFFFF", flex: 1 }}>{v.note}</span>
-                    {v.v === ds.version && (
-                      <span style={{ fontSize: 10, color: ds.color, background: `${ds.color}15`, padding: "1px 6px", borderRadius: 4 }}>active</span>
-                    )}
-                  </div>
-                ))}
+        {tab === "versions" && (
+          <div className="space-y-2">
+            {loadingVersions && (
+              <div className="h-24 motion-safe:animate-pulse rounded-lg bg-accent/5" aria-hidden="true" />
+            )}
+            {versions.map((v) => (
+              <div
+                key={v.id}
+                className={`flex items-center gap-3 rounded-lg border px-3 py-2 text-xs ${
+                  v.id === selectedVersionId
+                    ? "border-indigo-400/40 bg-indigo-500/10"
+                    : "border-border bg-card"
+                }`}
+              >
+                <span className="w-14 font-mono font-bold text-foreground">{v.version_label}</span>
+                <span className="w-24 text-text-3">{v.lifecycle_status}</span>
+                <span className="flex-1 text-text-3">{v.notes ?? "—"}</span>
+                <span className="text-text-3">
+                  {v.created_at ? new Date(v.created_at).toLocaleDateString() : ""}
+                </span>
               </div>
-              <p style={{ fontSize: 11, color: "#94A3B8", marginTop: 10 }}>
-                Per Rule 55: never silently modify a dataset used in production. Version changes require a migration script.
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
+            ))}
+            <p className="pt-2 text-[11px] text-text-3">
+              Per Rule 55: publishing a new version never mutates a past version&apos;s questions —
+              each version is an immutable snapshot.
+            </p>
+          </div>
+        )}
+
+        {tab === "statistics" && (
+          <div className="space-y-3">
+            {!stats && <p className="py-6 text-center text-xs text-text-3">No statistics yet.</p>}
+            {stats && (
+              <>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {(Object.entries(stats.question_counts) as [string, number][]).map(([status, count]) => (
+                    <div key={status} className="rounded-lg border border-border bg-card px-3 py-3">
+                      <div className="eyebrow mb-1">{status.replace("_", " ")}</div>
+                      <div className="text-xl font-bold text-foreground">{count}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="rounded-lg border border-border bg-card px-3 py-3 text-xs">
+                  <div className="mb-2 flex items-center gap-2 text-text-3">
+                    <Tag className="h-3.5 w-3.5" aria-hidden="true" /> Last Batch Run
+                  </div>
+                  {stats.last_batch_run ? (
+                    <p className="text-foreground">
+                      Average Unified Score:{" "}
+                      {stats.last_batch_run.average_unified_score !== null
+                        ? stats.last_batch_run.average_unified_score.toFixed(3)
+                        : "—"}{" "}
+                      · {stats.last_batch_run.low_score_count} question(s) below 0.70
+                    </p>
+                  ) : (
+                    <p className="text-text-3">No batch run for this dataset yet.</p>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {tab === "import" && selectedVersionId && selectedVersion && (
+          <ImportExportTab
+            datasetName={dataset.name}
+            datasetVersionId={selectedVersionId}
+            versionLabel={selectedVersion.version_label}
+            questions={questions}
+            onImported={loadQuestions}
+          />
+        )}
+      </SectionCard>
     </div>
   );
 }

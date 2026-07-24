@@ -41,6 +41,15 @@ const DOC_1 = {
   uploaded_at: "2026-07-10T10:00:00Z",
   status: "indexed",
   created_at: "2026-07-10T10:00:00Z",
+  // Real per-document ingestion evidence (migration 0012) -- DocumentsTable's
+  // getPiiBadge() reads these unconditionally once page_count isn't null, so
+  // an incomplete fixture here throws a real client-side exception rather
+  // than just failing an assertion. Found 24-Jul-2026 while triaging this
+  // spec's e2e failures.
+  page_count: 15,
+  char_count: 42_000,
+  pii_redaction_count: 0,
+  pii_counts_by_type: {},
 };
 
 const DOC_2 = {
@@ -51,9 +60,40 @@ const DOC_2 = {
   status: "indexed",
 };
 
+const PIPELINE_1 = {
+  id: "pipe-1",
+  organization_id: "00000000-0000-0000-0000-000000000001",
+  name: "attention-corpus-v1",
+  status: "ready",
+  chunk_strategy: "semantic",
+  embedding_model: "gemini-embedding-2",
+  unified_score: 0.87,
+  current_version: 1,
+  created_at: "2026-07-01T00:00:00Z",
+  updated_at: "2026-07-10T10:00:00Z",
+};
+
 async function mockBackend(page: Page) {
   await page.route(/\/health$/, (route) =>
     route.fulfill({ contentType: "application/json", body: JSON.stringify({ status: "ok", service: "autorag-api" }) }),
+  );
+
+  // usePipelines() drives DocumentsPageClient's active-pipeline gate: it lists
+  // pipelines, then fans out to GET /pipelines/{id} per row for latest_run.
+  // Without both mocked, activePipelineId never resolves and the whole page
+  // (upload dropzone + document rows) stays gated -- documented root cause,
+  // 24-Jul-2026 e2e regression triage.
+  await page.route(/\/api\/v1\/pipelines(\?.*)?$/, (route) =>
+    route.fulfill({
+      contentType: "application/json",
+      body: envelope({ pipelines: [PIPELINE_1], total: 1, limit: 50, offset: 0 }),
+    }),
+  );
+  await page.route(/\/api\/v1\/pipelines\/pipe-1$/, (route) =>
+    route.fulfill({
+      contentType: "application/json",
+      body: envelope({ ...PIPELINE_1, latest_run: null, version_count: 1 }),
+    }),
   );
 
   await page.route(/\/api\/v1\/documents(\?.*)?$/, (route) => {
@@ -152,6 +192,15 @@ test.describe("Documents Management E2E", () => {
   test("Upload document and track processing status", async ({ page }) => {
     await expect(page.locator("h1")).toContainText("Documents");
 
+    // setInputFiles operates directly on the DOM <input>, bypassing the
+    // dropzone's disabled state -- UploadPanel's handleFiles() silently
+    // drops the file while pipelinesLoading is still true (17-Jul-2026 fix
+    // comment, UploadPanel.tsx:97), and usePipelines()'s list+per-row fan-out
+    // hasn't necessarily resolved the instant the page mounts. Wait for the
+    // real enabled signal first (same pattern as manual-run.spec.ts's
+    // evaluation-button wait).
+    await expect(page.getByTestId("upload-button")).toBeEnabled({ timeout: 10_000 });
+
     // The file input uploads immediately on selection -- no separate submit.
     const fileInput = page.locator('input[type="file"]');
     await fileInput.setInputFiles({
@@ -160,8 +209,15 @@ test.describe("Documents Management E2E", () => {
       buffer: Buffer.from("hello world"),
     });
 
-    // Upload queue entry appears with the file name.
-    await expect(page.getByText("Upload Queue")).toBeVisible({ timeout: 10_000 });
+    // "Upload Queue" only lists in-flight/failed transfers (UploadPanel.tsx:237-243,
+    // per direct product review 20-Jul-2026): a completed upload is removed the
+    // instant it succeeds, so it can't be reliably asserted on against a mocked
+    // response that resolves in well under a render tick. Assert the real success
+    // signal instead -- the toast UploadPanel's onSuccess fires.
+    // .first() -- Radix Toast renders both the visible title and a
+    // visually-hidden aria-live duplicate for screen readers; both matching
+    // is the correct, expected a11y behavior, not ambiguity to resolve away.
+    await expect(page.getByText("Document uploaded").first()).toBeVisible({ timeout: 10_000 });
   });
 
   test("Bulk operations: select, delete, confirm", async ({ page }) => {

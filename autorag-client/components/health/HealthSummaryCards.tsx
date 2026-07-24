@@ -52,7 +52,7 @@ export function HealthSummaryCards({ status, uptimeRatio, latencyMs, alerts }: H
         label="Active Alerts"
         value={alerts}
         icon={TriangleAlert}
-        iconColor={alerts > 0 ? "#F43F5E" : "#64748B"}
+        iconColor={alerts > 0 ? "#F43F5E" : "var(--text-3)"}
       />
     </div>
   );

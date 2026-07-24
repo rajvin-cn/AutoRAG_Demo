@@ -13,7 +13,7 @@ describe("HealthSummaryCards", () => {
 
   it("emphasizes a critical status and a non-zero alert count", () => {
     // 19-Jul-2026 rebuild on the shared StatCard: the value text itself is
-    // always plain white (font-mono text-3xl ... text-white) -- color
+    // always plain white (font-mono text-3xl ... text-foreground) -- color
     // differentiation happens on the icon via the `iconColor` prop (inline
     // style), not a text class. Assert the real mechanism, not text color.
     const { container } = render(

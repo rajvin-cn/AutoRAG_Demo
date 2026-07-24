@@ -905,3 +905,122 @@ export interface DocumentMetadataExport {
   categories?: string[];
   pipeline_id?: string;
 }
+
+// ─────────────────────────────────────────────────────────────────────────
+// Evaluation Center — Golden Datasets & Batch Evaluation (24-Jul-2026)
+// Backend: app/routes/evaluation_datasets.py, app/routes/batch_evaluations.py
+// ─────────────────────────────────────────────────────────────────────────
+
+export type DatasetLifecycleStatus = "draft" | "under_review" | "published" | "archived";
+export type QuestionReviewStatus = "draft" | "under_review" | "approved" | "rejected" | "archived";
+export type ResultReviewStatus = "unreviewed" | "approved" | "rejected" | "corrected";
+export type BatchRunStatus = "queued" | "running" | "completed" | "cancelled" | "failed";
+export type BatchEvaluationStatus = "pending" | "running" | "completed" | "failed";
+export type QuestionDifficulty = "easy" | "medium" | "hard" | "expert";
+
+export interface EvaluationDataset {
+  id: string;
+  name: string;
+  description: string | null;
+  domain: string | null;
+  tags: string[] | null;
+  status: "active" | "archived";
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EvaluationDatasetVersion {
+  id: string;
+  dataset_id: string;
+  version_label: string;
+  notes: string | null;
+  lifecycle_status: DatasetLifecycleStatus;
+  created_at: string;
+}
+
+export interface GoldenQuestion {
+  id: string;
+  dataset_version_id: string;
+  question: string;
+  reference_answer: string | null;
+  expected_context: string | null;
+  reference_document_id: string | null;
+  reference_pages: string | null;
+  relevant_chunk_ids: string[] | null;
+  category: string | null;
+  difficulty: QuestionDifficulty | null;
+  metric_focus: string | null;
+  tags: string[] | null;
+  review_status: QuestionReviewStatus;
+  reviewer_id: string | null;
+  reviewer_notes: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EvaluationConfig {
+  id: string;
+  name: string;
+  pipeline_id: string | null;
+  retriever_strategy: string | null;
+  reranker: string | null;
+  embedding_model: string | null;
+  top_k: number | null;
+  chunk_size: number | null;
+  judge_provider: string | null;
+  judge_model: string | null;
+  temperature: number | null;
+  created_at: string;
+}
+
+export interface DatasetStatistics {
+  question_counts: Partial<Record<QuestionReviewStatus, number>>;
+  latest_version_label?: string;
+  last_batch_run: {
+    counts_by_status: Partial<Record<BatchEvaluationStatus, number>>;
+    average_unified_score: number | null;
+    low_score_count: number;
+  } | null;
+}
+
+export interface BatchRun {
+  id: string;
+  dataset_version_id: string;
+  pipeline_id: string;
+  config_id: string | null;
+  status: BatchRunStatus;
+  started_at: string | null;
+  completed_at: string | null;
+  cancelled_at: string | null;
+  created_at: string;
+}
+
+export interface BatchEvaluation {
+  id: string;
+  batch_run_id: string;
+  golden_question_id: string;
+  evaluation_run_id: string | null;
+  status: BatchEvaluationStatus;
+  review_status: ResultReviewStatus;
+  unified_score: number | null;
+  faithfulness: number | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BatchRunSummary {
+  batch_run: BatchRun;
+  summary: {
+    counts_by_status: Partial<Record<BatchEvaluationStatus, number>>;
+    average_unified_score: number | null;
+    low_score_count: number;
+  };
+  worst_scoring: BatchEvaluation[];
+}
+
+export interface ResultDetail extends BatchEvaluation {
+  ragas_metrics?: Record<string, number | null> | null;
+  agent_execution_metadata?: Record<string, unknown> | null;
+  failure_taxonomy?: Record<string, unknown> | string[] | null;
+}

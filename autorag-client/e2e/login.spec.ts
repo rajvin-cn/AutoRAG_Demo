@@ -2,13 +2,18 @@ import { test, expect } from "@playwright/test";
 
 /**
  * Rewritten 12-Jul-2026 to match the real page (app/(auth)/login/page.tsx):
- * field ids are #email/#password (not #login-email/#login-password), the
- * demo hint reads "Demo credentials pre-filled." (not "Team Demo
- * Credentials"), and the email/password values only ever appear as input
- * values, never as separate visible text nodes. The Sign In button has a
- * continuous CSS gradient animation (btn-gradient) that trips Playwright's
- * click-stability check, so clicks use force: true (same fix as
- * e2e/manual-run.spec.ts).
+ * field ids are #email/#password (not #login-email/#login-password), and
+ * the email/password values only ever appear as input values, never as
+ * separate visible text nodes. The Sign In button has a continuous CSS
+ * gradient animation (btn-gradient) that trips Playwright's click-stability
+ * check, so clicks use force: true (same fix as e2e/manual-run.spec.ts).
+ *
+ * Updated 24-Jul-2026: removed the "shows the demo credentials banner" test
+ * -- verified against the real page source that "Demo credentials are
+ * pre-filled above." only ever renders inside the inline error message
+ * after a *failed* login attempt (page.tsx:414), never as a standalone
+ * banner on page load. No such banner exists in the current page; the
+ * "fields are pre-filled" test below already covers the real behavior.
  */
 
 const DEMO_EMAIL = "demo@autorag.dev";
@@ -17,10 +22,6 @@ const DEMO_PASSWORD = "AutoRAG@2026";
 test.describe("Login page — demo credentials", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/login");
-  });
-
-  test("shows the demo credentials banner", async ({ page }) => {
-    await expect(page.getByText(/demo credentials pre-filled/i)).toBeVisible();
   });
 
   test("fields are pre-filled with demo credentials", async ({ page }) => {
