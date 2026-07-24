@@ -28,6 +28,7 @@ import type {
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionCard } from "@/components/ui/section-card";
 import { EvaluationDashboard } from "@/components/evaluation/EvaluationDashboard";
+import { EvaluationKpiStrip } from "@/components/evaluation/EvaluationKpiStrip";
 import { ResultDetailDrawer } from "@/components/evaluation/golden/ResultDetailDrawer";
 import { VersionHistoryTable } from "@/components/optimizer/VersionHistoryTable";
 
@@ -97,13 +98,15 @@ export function EvaluationCenterClient() {
         }
       />
 
+      {pipelineId && <EvaluationKpiStrip pipelineId={pipelineId} />}
+
       <div className="flex flex-wrap gap-1 border-b border-border text-xs">
         {TABS.map(({ key, label, icon: Icon }) => (
           <button
             key={key}
             onClick={() => setTab(key)}
-            className={`flex items-center gap-1.5 border-b-2 px-3 py-2 font-semibold ${
-              tab === key ? "border-indigo-400 text-foreground" : "border-transparent text-text-3"
+            className={`flex items-center gap-1.5 border-b-[3px] px-3 py-2 transition-colors motion-safe:duration-150 ${
+              tab === key ? "border-accent font-bold text-foreground" : "border-transparent font-medium text-text-3 hover:text-foreground"
             }`}
           >
             <Icon className="h-3.5 w-3.5" aria-hidden="true" />

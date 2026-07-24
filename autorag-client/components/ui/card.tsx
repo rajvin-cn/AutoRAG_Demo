@@ -17,7 +17,7 @@ const Card = React.forwardRef<
       // elements) — components that are genuinely clickable/hoverable opt in
       // with their own hover: classes, same as Dasher's separate .card-lift
       // class.
-      "rounded-xl bg-card text-card-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_32px_-10px_rgba(15,23,42,0.22)]",
+      "rounded-2xl bg-card text-card-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_32px_-10px_rgba(15,23,42,0.22)]",
       className
     )}
     {...props}

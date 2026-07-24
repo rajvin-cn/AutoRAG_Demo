@@ -11,7 +11,11 @@ import { EvaluationCenterClient } from "@/components/evaluation/EvaluationCenter
  */
 export default function EvaluationPage() {
   return (
-    <AppShell title="Evaluation Center">
+    // hideHeaderBar: EvaluationCenterClient's "Run Evaluation" tab renders its
+    // own in-content <PageHeader eyebrow="Quality" title="Evaluation" .../>
+    // (EvaluationDashboard.tsx) -- without this, AppShell's PageHeaderBar
+    // "Evaluation Center" stacked directly above it duplicated the heading.
+    <AppShell title="Evaluation Center" hideHeaderBar>
       <EvaluationCenterClient />
     </AppShell>
   );

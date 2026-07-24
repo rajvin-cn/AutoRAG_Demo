@@ -69,7 +69,7 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
       className={cn(
         "sticky top-0 flex h-screen flex-col overflow-y-auto border-r border-border",
         "bg-sidebar-1 [scrollbar-width:none] transition-[width] motion-safe:duration-250",
-        collapsed ? "w-[76px]" : "w-[240px]",
+        collapsed ? "w-[76px]" : "w-[280px]",
         mobileOpen ? "fixed z-40" : "",
       )}
     >
@@ -101,7 +101,7 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
               />
               <span className="-mt-2 flex flex-col leading-tight">
                 <span className="text-[11px] font-medium text-text-3">Enterprise AI Platform</span>
-                <span className="text-[11px] font-semibold text-orange-500">v3.0.0</span>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-text-3/70">Version 3.0</span>
               </span>
             </>
           )}
@@ -162,7 +162,7 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
                         )}
                       >
                         <Icon
-                          className={cn("h-4 w-4 shrink-0", active ? "text-foreground" : "text-muted-foreground")}
+                          className={cn("h-5 w-5 shrink-0", active ? "text-foreground" : "text-muted-foreground")}
                           aria-hidden="true"
                         />
                         {!collapsed && <span className="truncate">{item.label}</span>}

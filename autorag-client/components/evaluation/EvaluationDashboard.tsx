@@ -1,13 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { RefreshCw, Search, Gauge } from "lucide-react";
+import { RefreshCw, Search } from "lucide-react";
 
 import { apiClient } from "@/services/api-client";
 import { isHardBlock, scoreBand, DEPLOY_GATE } from "@/lib/score";
 import type { ScoreResult } from "@/types";
 
-import { PageHeader } from "@/components/ui/page-header";
 import { SectionCard } from "@/components/ui/section-card";
 import { UnifiedScoreGauge } from "@/components/evaluation/UnifiedScoreGauge";
 import { RAGASMetrics, extractRAGASMetrics } from "@/components/evaluation/RAGASMetrics";
@@ -82,14 +81,11 @@ export function EvaluationDashboard() {
   const band = score && score.unified_score !== null ? scoreBand(score.unified_score) : null;
 
   return (
+    // No own PageHeader here -- this renders as EvaluationCenterClient's
+    // "Run Evaluation" tab, directly below that component's single shared
+    // PageHeader ("Evaluation Center"). A second nested header here duplicated
+    // it (25-Jul-2026 fix, per external review feedback).
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="Quality"
-        icon={Gauge}
-        title="Evaluation"
-        description="Score your pipeline with the 3-layer stack — Unified Score, RAGAS metrics and adversarial safety. The result decides whether it can deploy."
-      />
-
       {/* One-click run — no run_id needed */}
       <RunEvaluationPanel
         onScoreLoaded={(id, result) => {

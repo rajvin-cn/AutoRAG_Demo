@@ -141,8 +141,8 @@ export function KnowledgeBasePageClient() {
           <button
             key={key}
             onClick={() => setTab(key)}
-            className={`border-b-2 px-3 py-2 font-semibold ${
-              tab === key ? "border-indigo-400 text-foreground" : "border-transparent text-text-3"
+            className={`border-b-[3px] px-3 py-2 transition-colors motion-safe:duration-150 ${
+              tab === key ? "border-accent font-bold text-foreground" : "border-transparent font-medium text-text-3 hover:text-foreground"
             }`}
           >
             {label}
