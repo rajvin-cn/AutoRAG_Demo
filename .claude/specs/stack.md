@@ -26,7 +26,7 @@ This document defines the **authoritative tech stack, library versions, and codi
 | **Monorepo Build**         | Turborepo                           | `^2.0.0`        | High-speed build/test caching         |
 | **Backend Framework**      | FastAPI                             | `^0.100.0`      | High-performance, typed REST APIs     |
 | **Agent Orchestrator**     | LangGraph                           | `^0.1.0`        | State-machine node orchestration      |
-| **Async Worker**           | LangGraph Workers + Redis           | latest          | Background task queue via Redis       |
+| **Async Worker**           | FastAPI `BackgroundTasks`           | n/a              | In-process background dispatch (ingestion, evaluation). Not a real Redis-backed queue / separate worker service today — see `adr/005-supabase.md`'s 24-Jul-2026 correction; the separate ECS Worker + Redis queue topology shown in CLAUDE.md's architecture diagram is target production, deferred to Version 5. |
 | **Frontend Framework**     | Next.js 15 + Tailwind CSS           | `^15.0.0`       | App Router-based visualization UI     |
 | **Relational DB**          | Supabase PostgreSQL                 | managed         | Operational system of record          |
 | **Vector DB**              | Supabase Vector (pgvector)          | managed         | Shared `pipeline_chunks` table, versioned partitions (Version 4.0) |

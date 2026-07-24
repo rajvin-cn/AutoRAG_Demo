@@ -5,6 +5,24 @@
 
 ---
 
+## [24-Jul-2026] -- Release readiness audit remediation + Unified Score v1.2
+
+**2 commits, Version 4.0 MVP closeout.** A 36-section evidence-based release readiness audit
+(`testing/results/24-Jul-2026_Release_Readiness_Audit/`, local-only, gitignored) found 2
+Critical findings plus 3 related High/Medium findings; both threads below close them, then a
+separate formula revision (requested independently in the same session) fixes a metric
+double-counting issue in the Unified Score.
+
+| Commit | Summary |
+|--------|---------|
+| `ee4e419` | fix(security,observability): close R-054, R-051, R-049, R-052/R-050 — **R-054 (Critical, BOLA/IDOR)**: `get_organization_id()` trusted a raw `X-Organization-ID` header with no validation; any authenticated user could read/write another organization's data by changing one header. Now derives `organization_id` exclusively from the verified JWT. Re-verified via live PoC against a rebuilt Docker image: a fabricated/omitted header no longer affects tenant scoping. **R-051 (Critical, dead alert)**: `UnifiedScoreDrop`/`ExpensiveLowQualityPipeline` queried `autorag_unified_score`, a metric that never existed anywhere in the codebase — could never fire. `autorag_org_score_avg` was declared but never set; now genuinely wired in `evaluator.py`. Verified live at `/metrics` after real evaluation runs, and against a real Prometheus instance (rule `health: ok`). **R-049**: 3 Grafana panels repointed at the real metric; `autorag_adversarial_pass_rate` newly wired (was never exported at all). **R-052/R-050**: `RedisQueueDepthHigh` alert + Grafana panel removed — investigation found no code anywhere writes to a Redis-backed task queue (async work runs via FastAPI `BackgroundTasks`); configuring an exporter flag would have pointed at a permanently nonexistent key. New CI safeguard `scripts/check-alert-metrics.py` fails the build if any alert references a metric that doesn't exist. |
+| `7f0651c` | feat(evaluation): Unified Score v1.2 — Retrieval/Quality sub-formulas. Redefines what "Recall" and "Quality" mean as inputs to the frozen top-level formula (weights unchanged: `0.25R + 0.35Q + 0.25F − 0.10L − 0.05C`) to eliminate RAGAS metric double-counting. v1.0: `Quality = answer_relevancy` alone, `Recall = raw context_recall`. v1.2: `Retrieval = 0.5×ContextPrecision + 0.5×ContextRecall`, `Quality = 0.6×AnswerCorrectness + 0.4×AnswerRelevancy` (falls back to `AnswerRelevancy` alone with no ground truth). `Faithfulness` stays independent. New `compute_retrieval_score()`/`compute_quality_score()` pure functions + 12 new unit tests. |
+
+Both verified against the full backend suite (524 passed, 1 skipped after the second commit)
+and live sanity checks, not just code inspection.
+
+---
+
 ## [17-Jul-2026] -- EURI-independent providers + live MVP validation: 7 real bugs found & fixed
 
 **10 commits.** Two threads: (1) migrated off the EURI-only gateway to a provider-agnostic

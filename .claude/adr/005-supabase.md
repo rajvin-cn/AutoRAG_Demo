@@ -79,7 +79,9 @@ For Phase 1 (pilot deployments, limited tenant count), Supabase's managed pricin
 
 ### Redis Retained (Celery Removed)
 
-Redis is **not replaced** by Supabase. Redis remains as the async task queue for LangGraph workers and the LangGraph checkpoint caching layer. Celery has been removed — task dispatch goes directly through Redis. Supabase PostgreSQL handles persistent `checkpoints` table storage; Redis handles in-flight transient state.
+Redis is **not replaced** by Supabase. Celery has been removed. Supabase PostgreSQL handles persistent `checkpoints` table storage; Redis handles in-flight transient state (LangGraph checkpoint caching, response caching in `llm_service.py`/`embedding_service.py`, job-status lookups in `jobs.py`).
+
+> **Correction (24-Jul-2026, R-052/R-050 investigation)**: the "async task queue for LangGraph workers" language above describes the target production topology (separate ECS Fargate worker service, per CLAUDE.md's architecture diagram and `specs/aws-infrastructure.md`) — it is **not** what the current implementation does. Async work (document ingestion, evaluation runs) is dispatched via FastAPI's in-process `BackgroundTasks`, in the same process as the API, with no Redis-backed queue and no separate worker service anywhere in the codebase (confirmed while removing the dead `RedisQueueDepthHigh` alert, which monitored a Redis key nothing ever wrote to). Building the real queue + separate worker service is tracked as a Version 5 candidate, not current-state architecture.
 
 ### Migration Notes
 

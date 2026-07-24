@@ -5,6 +5,25 @@
 
 ---
 
+## Implementation note — R-054 authorization fix (24-Jul-2026, no contract change)
+
+The `X-Organization-ID` header described throughout this document (Global
+Requirements below, and per-endpoint notes) is still **accepted** on every
+request, but as of 24-Jul-2026 it is no longer **trusted** for tenant
+scoping. `get_organization_id()` (`app/core/dependencies.py`) now derives
+`organization_id` exclusively from the verified Supabase JWT via
+`Depends(get_current_user)` — the header value has zero effect on which
+organization's data a request can read or write. This closes a real
+BOLA/IDOR vulnerability (R-054, `testing/results/24-Jul-2026_Release_Readiness_Audit/`):
+previously, changing the header to a different organization's UUID returned
+that organization's real data. No route signature, request shape, or
+response shape changed — this is authorization *semantics* only, which is
+why it is not a v1.3 bump. Practical effect for API consumers: the header
+is now effectively vestigial for any route using the shared dependency (all
+of them) and may be removed from client requests without any behavior
+change; the `Authorization: Bearer <token>` header is what actually
+determines tenant scope now.
+
 ## Implementation note — Version 4.0 (20-Jul-2026, no contract change)
 
 The 3 endpoints below (`apply-improvement`, `versions`, `optimize`/`rollback`)
@@ -143,9 +162,14 @@ changes:
 - **Response Wrapper**: All responses use `{ status: "ok"|"error", data: {...}, error: {...}, request_id: UUID v7 }`
 - **Tracing**: `X-Trace-ID` header mandatory (UUID v7, propagated to LangGraph)
   > **Naming clarification**: HTTP request/response header = `X-Trace-ID` (capitalized). GraphState field = `x_trace_id` (lowercase). DB column = `trace_id`. All three carry the same UUID value — the name differs by layer boundary. Rule 86 mandates `x_trace_id` in all Python/GraphState code.
-- **Tenancy**: `X-Organization-ID` header mandatory on every route (UUID v7) —
-  every table is scoped by `organization_id`; there is no cross-tenant query
-  path. Added in v1.1 (v1.0 never documented this).
+- **Tenancy**: every table is scoped by `organization_id`; there is no
+  cross-tenant query path. `organization_id` is derived from the verified
+  JWT (`Authorization: Bearer <token>`), never a request header — see the
+  R-054 implementation note above (24-Jul-2026). The `X-Organization-ID`
+  header is still accepted for backward compatibility but has no effect on
+  scoping. (v1.0 never documented tenant scoping at all; v1.1, 11-Jul-2026,
+  documented it as header-based, which was accurate at the time but is now
+  superseded by the R-054 fix.)
 - **Authentication**: Bearer token in `Authorization: Bearer <token>` header
 - **Content-Type**: `application/json`
 - **Status Codes**:
@@ -531,7 +555,7 @@ Backing model: `app/models/document.py` (migration 0008).
 
 **Description**: List documents for the caller's organization, with filters, sort, pagination.
 
-**Authentication**: Required (`X-Organization-ID` header scopes the query — no `project_id` param needed)
+**Authentication**: Required (JWT scopes the query to the caller's organization — no `project_id` param needed; see R-054 note above)
 
 **Query Parameters**:
 - `search` (optional): string — matches `file_name` (ILIKE)
@@ -754,8 +778,9 @@ chunk_strategy: semantic|hierarchical|late-chunking (optional)
 ## 3. POST /pipelines
 
 **Description**: Create a pipeline. `organization_id` comes from the
-`X-Organization-ID` header, not the body (v1.1 — was a conflicting duplicate
-body field in v1.0).
+caller's verified JWT, not the body (v1.1 — was a conflicting duplicate
+body field in v1.0; see the R-054 note above, 24-Jul-2026, for why this is
+no longer header-derived either).
 
 **Request Body**:
 ```json

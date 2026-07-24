@@ -1007,6 +1007,10 @@ scripts/
 |-- dev-setup.ps1                 <- First-time setup (Windows)
 |-- check-stack-sync.sh           <- Detect stale tech references (Mac/Linux)
 |-- check-stack-sync.ps1          <- Detect stale tech references (Windows)
+|-- check-api-contract.sh         <- Detect frontend/backend OpenAPI drift (Mac/Linux)
+|-- check-api-contract.ps1        <- Detect frontend/backend OpenAPI drift (Windows)
+|-- check-alert-metrics.py        <- [24-Jul-2026] Fail if a Prometheus alert references a
+|                                     metric not declared in app/metrics.py (R-051 CI safeguard)
 |-- post_pr_update.py             <- [GITIGNORED] 9-pass post-PR auto-update script
 |-- LINK_REPORT.txt               <- [GITIGNORED] Generated broken-link report
 `-- audit_history/                <- [GITIGNORED] Per-session audit JSON logs

@@ -76,8 +76,9 @@ Each layer is independent; changes in one layer don't require changes in others.
 └──────────────────────────┬──────────────────────────────────────┘
                            │ JSON via async HTTP
             ┌──────────────▼────────────────────┐
-            │    REDIS TASK QUEUE               │
-            │  (task coordination + caching)    │
+            │    REDIS (checkpoint + caching)   │
+            │  target: task queue -- not built  │
+            │  yet, see note below (24-Jul-2026)│
             └──────────────┬────────────────────┘
 
 ┌────────────────────────────────────────────────────────────────────┐
@@ -329,6 +330,8 @@ Each layer is independent; changes in one layer don't require changes in others.
 │                                                                    │
 └────────────────────────────────────────────────────────────────────┘
 ```
+
+> **Correction (24-Jul-2026, R-052/R-050)**: every "Redis task queue" / "task coordination" reference in the diagram above (and the "Redis queue for scaling" / "Task queue metadata" mentions later in this document) describes target production topology — a separate ECS worker service consuming a real Redis-backed queue. The current implementation dispatches async work (ingestion, evaluation) via FastAPI's in-process `BackgroundTasks`; no Redis queue or separate worker process exists yet anywhere in the codebase (confirmed while removing a dead `RedisQueueDepthHigh` alert that monitored a Redis key nothing ever wrote to). Redis today handles LangGraph checkpoint caching, LLM/embedding response caching, and job-status lookups only. Building the real queue + worker split is a Version 5 candidate, not current architecture.
 
 ---
 

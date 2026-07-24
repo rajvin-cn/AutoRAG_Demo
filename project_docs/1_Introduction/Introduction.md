@@ -225,7 +225,7 @@ Every important action is recorded in an **append-only audit log** that can neve
 | **Database** | Supabase PostgreSQL | Operational DB + audit log + LangGraph checkpoints |
 | **Vector Store** | Supabase Vector (pgvector) | HNSW indexing; shared `pipeline_chunks` table, versioned partitions (v4.0, migration 0016) |
 | **Object Storage** | Supabase Storage | Raw documents, chunks, ML artifacts |
-| **Cache & Queue** | Redis | LangGraph checkpoint cache; task queue |
+| **Cache & Queue** | Redis | LangGraph checkpoint cache; response/job-status caching. "Task queue" is the target production topology, not yet implemented — current async dispatch is FastAPI `BackgroundTasks` in-process (corrected 24-Jul-2026, R-052/R-050) |
 | **Deployment** | AWS ECS Fargate | Serverless containers; blue/green strategy; auto-rollback |
 | **Monitoring** | Prometheus + Grafana | Full observability; 2 dashboards (overview + 8-panel AIOps); SLO tracking |
 | **PII Protection** | Custom PII Detection & Masking | Built-in; no third-party risk; mandatory at boundary |
