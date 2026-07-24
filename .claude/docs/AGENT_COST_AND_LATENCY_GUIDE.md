@@ -196,12 +196,13 @@ Track: ECS deployment duration, rollback count, health check latency.
 
 ## 5. Database Schema
 
-> ⚠️ **Architecture Review required** before applying this migration.
-> The `agent_metrics` table is NOT in `docs/DB_SCHEMA.md` v1.0 (frozen contract).
-> Until Architecture Review is approved, cost data MUST use the existing `evaluation_runs.cost_usd` column as a stopgap.
+> ✅ **Approved and live** — ADR-006 approved 02-Jul-2026, migration `0006_add_agent_metrics.py`
+> applied 03-Jul-2026. `agent_metrics` is a real, live table (F-12 ✅ DONE). The stopgap language
+> below (using `evaluation_runs.cost_usd` until approval) described the pre-approval state and no
+> longer applies -- corrected 24-Jul-2026 audit, see `adr/006-agent-metrics-table.md`.
 
 ```sql
--- Alembic migration: autorag-server/alembic/versions/XXXX_add_agent_metrics.py
+-- Alembic migration: autorag-server/migrations/versions/0006_add_agent_metrics.py
 -- upgrade() body:
 
 CREATE TABLE agent_metrics (
@@ -793,6 +794,15 @@ All patterns are case-insensitive. Add new patterns to `_INJECTION_PATTERNS` in 
 ## 18. LiteLLM Tutorial Coverage Matrix (Krish Naik Reference)
 
 Reviewed against the Krish Naik LiteLLM tutorial on 03-Jul-2026. The table below records how each tutorial feature maps to AutoRAG's existing implementation, what was added as a result of the review, and what was deliberately excluded.
+
+> **Update (24-Jul-2026 audit)**: this section's "EURI" references describe the
+> transport as it was on 03-Jul-2026. The 17-Jul-2026 provider-agnostic
+> migration made **direct** Gemini/KiMi (and Groq for chat) access the
+> default via `CHAT_PROVIDER_ORDER`/`resolve_chat_provider_chain()` --
+> EURI is now an optional legacy fallback path, not the exclusive transport
+> described below. The *architectural reasoning* (why litellm wasn't adopted,
+> cost/cache/guardrail/metrics design) is unaffected by which provider
+> transport is active and remains accurate.
 
 | Tutorial Feature | AutoRAG Implementation | Where | Status |
 |---|---|---|---|
