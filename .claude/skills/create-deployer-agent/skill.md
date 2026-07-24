@@ -86,7 +86,7 @@ ALB Weight: Blue 90 / Green 10  (canary start)
 ALB 0/100          Auto-Rollback → ALB 100/0
 (Green live)       (Blue restored)
         ↓
-audit_log: pipeline.deployed / pipeline.rolled_back
+webhook: workflow.completed (success) -- audit_log: rollback_triggered (on rollback)
 ```
 
 ---
@@ -133,11 +133,18 @@ async def deployer_node(state: GraphState) -> GraphState:
         deploy_status = "success"
         active_arn = state["green_task_arn"]
 
-    await audit_log.insert(
-        event_type="pipeline.deployed" if deploy_status == "success" else "pipeline.rolled_back",
-        run_id=state["run_id"],
-        x_trace_id=state["x_trace_id"],
-        payload={"status": deploy_status, "active_arn": active_arn},
+    if deploy_status == "rolled_back":
+        # rollback_triggered is one of the 13 real APPROVED_EVENT_TYPES
+        await audit_log.insert(
+            event_type="rollback_triggered",
+            run_id=state["run_id"],
+            x_trace_id=state["x_trace_id"],
+            payload={"status": deploy_status, "active_arn": active_arn, "reason": rollback_reason},
+        )
+    await webhook_dispatcher.emit(
+        "workflow.completed",
+        pipeline_id=state["pipeline_id"], run_id=state["run_id"],
+        active_task_arn=active_arn, x_trace_id=state["x_trace_id"],
     )
 
     return {**state, "deploy_status": deploy_status, "active_task_arn": active_arn,

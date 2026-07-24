@@ -18,4 +18,4 @@
 - [ ] **Auto-Rollback Trigger 1**: Error rate > 1%.
 - [ ] **Auto-Rollback Trigger 2**: p95 latency > 3s.
 - [ ] **Auto-Rollback Trigger 3**: Unified Score drop > 0.10.
-- [ ] Event logged as `pipeline.deployed` in `audit_log`.
+- [ ] `workflow.completed` webhook emitted on success; `rollback_triggered` (a real approved `audit_log` event type) INSERTed on rollback.

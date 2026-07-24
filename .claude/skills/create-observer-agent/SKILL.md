@@ -18,7 +18,7 @@ Build the monitoring node that tracks production performance and triggers the im
 
 ## Requirements
 
-- **Thresholds**: Trigger `Diagnoser` if `Unified Score` drops by `> 0.05` from the baseline.
+- **Thresholds**: Trigger `Diagnoser` if `Unified Score` drops by `> 0.10` from the baseline (matches `specs/agents/06-observer.md`'s `unified_score_trend` threshold and the auto-rollback threshold in CLAUDE.md SS9 -- keep both in sync).
 - **Latency Alert**: Trigger alert if `p95 latency > 3s`.
 - **Data Source**: Read from `query_logs` and `pipeline_runs` tables.
 
