@@ -86,10 +86,10 @@ To ensure elite code quality across all **28 contributors**, the python backend 
 
 ## 4. Frontend Standards
 
-The frontend dashboard is built to give a premium, glassmorphic visual experience for tracking agent evaluation cycles:
+The frontend dashboard is built to give a premium, light-first "AutoRAG Intelligence Control Center" visual experience for tracking agent evaluation cycles (ADR-008 light-first flip, ADR-010 earth-tone token implementation — see `docs/frontend_design.md`, the authoritative design SOT). No glassmorphism/backdrop-blur in the light theme; dark mode is a fully supported opt-in, not the default:
 
 - **Framework**: Next.js 15 (App Router)
-- **Styling**: Tailwind CSS (required — dark theme, mobile-first, shadcn/ui components).
+- **Styling**: Tailwind CSS (required — light-first with dark-mode opt-in via `next-themes`, mobile-first, shadcn/ui components).
 - **State Management**: React Context / Hooks (stateless server-side rendering preferred).
 - **Formatters**: Prettier + ESLint.
 

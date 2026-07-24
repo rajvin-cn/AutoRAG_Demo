@@ -22,8 +22,9 @@
 This document details the architecture, design themes, and routing configurations for the Next.js App Router visualization dashboard.
 
 > **UI/UX Design System SOT**: `.claude/docs/frontend_design.md`
-> Contains: colors (light-first, `#5B5CE2` primary accent + functional stage colors — flipped from
-> dark-first 12-Jul-2026, ADR-008), typography (Inter + JetBrains Mono), spacing, animation standards
+> Contains: colors (light-first, `#c58341` earth-tone primary accent + functional stage colors —
+> flipped from dark-first 12-Jul-2026 (ADR-008), earth-tone palette applied 24-Jul-2026 (ADR-010)),
+> typography (Inter + JetBrains Mono), spacing, animation standards
 > (`prefers-reduced-motion` required), component patterns, and agent/stage color assignments.
 > **AI agents generating frontend code MUST read this file before producing any component.**
 
@@ -78,7 +79,7 @@ above. Do not use those values.
 The authoritative color tokens, typography, spacing, component patterns, and
 animation rules live in **[`.claude/docs/frontend_design.md`](../docs/frontend_design.md)**
 — read it before building any component. Summary: light mode by default
-(`#5B5CE2` primary accent + functional stage colors), Inter + JetBrains Mono,
+(`#c58341` earth-tone primary accent, ADR-010, + functional stage colors), Inter + JetBrains Mono,
 `prefers-reduced-motion`-guarded animations. The `/login` screen is the one
 documented dark-mode exception (`frontend_design.md` §16).
 
