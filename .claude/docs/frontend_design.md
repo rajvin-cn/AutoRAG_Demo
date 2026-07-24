@@ -210,14 +210,14 @@ Do not fill the whole row with a strong color — use a 3px left bar in the item
   className="w-full rounded-lg py-2.5 pl-9 pr-3 text-sm text-[#172033]
              placeholder-[#98A2B3] outline-none transition-all duration-200
              bg-white border border-[#E6EAF0]
-             focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+             focus:ring-2 focus:ring-[#c58341]/30 focus:border-[#c58341]"
 />
 ```
 
 ### Primary Button
 
 ```tsx
-<button className="rounded-lg py-2.5 px-4 text-sm font-semibold text-white bg-[#5B5CE2] hover:bg-[#4A4BD1] transition-colors">
+<button className="rounded-lg py-2.5 px-4 text-sm font-semibold text-white bg-[#c58341] hover:bg-[#d4a373] transition-colors">
   Create Pipeline
 </button>
 ```
@@ -225,10 +225,16 @@ Do not fill the whole row with a strong color — use a 3px left bar in the item
 ### Secondary Button
 
 ```tsx
-<button className="rounded-lg py-2.5 px-4 text-sm font-medium text-[#5B5CE2] border border-[#5B5CE2]/30 bg-[#5B5CE2]/5 hover:bg-[#5B5CE2]/10 transition-colors">
+<button className="rounded-lg py-2.5 px-4 text-sm font-medium text-[#c58341] border border-[#c58341]/30 bg-[#c58341]/5 hover:bg-[#c58341]/10 transition-colors">
   Upload Documents
 </button>
 ```
+
+> **Correction (24-Jul-2026 audit)**: these three snippets still hardcoded the
+> pre-ADR-010 indigo primary (`#5B5CE2`/`indigo-500`) after SS2 migrated the
+> primary accent to earth-tone bronze (`#c58341`) -- copy-pasting the old
+> snippets would have reintroduced the reverted color. Updated to match SS2's
+> Primary Bronze token.
 
 ---
 
