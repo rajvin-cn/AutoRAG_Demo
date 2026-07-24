@@ -63,7 +63,7 @@ class MetricsSnapshot(BaseModel):
 
 | Failure                        | Classification | Retry Policy                                 |
 | ------------------------------ | -------------- | -------------------------------------------- |
-| CloudWatch metrics unavailable | Transient      | Retry once; log warning if still unavailable |
+| Prometheus metrics unavailable | Transient      | Retry once; log warning if still unavailable |
 | MLflow metrics unavailable     | Transient      | Degrade gracefully — use CloudWatch only     |
 | Threshold config missing       | Hard block     | Halt Observer; emit `agent.health_degraded`  |
 
@@ -131,13 +131,14 @@ High efficiency score = best quality-per-dollar. Use this to guide Improver vari
 | `cost.threshold_exceeded` webhook | Cost ceiling breach        | `pipeline_id`, `cost_usd`, `ceiling_usd`, `x_trace_id`      |
 | `audit_log` INSERT                | Cost limit exceeded        | `event_type: cost_limit_exceeded`, `pipeline_id`, `x_trace_id` |
 | Structured log (INFO)             | Observation cycle complete | `health_status`, `metrics_snapshot`, `x_trace_id`           |
-| CloudWatch metric                 | Every cycle                | `unified_score_p50`, `latency_p95`, `error_rate`            |
+| Prometheus metric                 | Every cycle                | `unified_score_p50`, `latency_p95`, `error_rate`            |
 
 ---
 
 ## Dependencies
 
-- AWS CloudWatch (primary metrics source)
+- Prometheus (primary metrics source — see §Prometheus Metrics above) + Grafana dashboards (ADR-007)
+- AWS CloudWatch (ECS container/infra-level logs only, not AI quality metrics)
 - MLflow (score history)
 - PostgreSQL `evaluations` table (score trend calculation)
 - Webhook dispatcher (for outbound events)

@@ -81,7 +81,9 @@ Embedding batch failures are retried via explicit LangGraph graph edges with exp
 - Gemini Embedding 2 API
 - Supabase Vector client (pgvector)
 - Supabase Storage (reads chunk artifacts)
-- Redis (async batch dispatch to LangGraph workers)
+- Redis (embedding response caching, checkpoint state, job-status lookups -- **not** a task queue;
+  async dispatch runs via FastAPI in-process `BackgroundTasks`, corrected 24-Jul-2026, see
+  `adr/005-supabase.md`'s R-052/R-050 correction note)
 - `organization_id` scopes all Supabase Vector table operations
 
 ## Rule 86 — Cost & Latency

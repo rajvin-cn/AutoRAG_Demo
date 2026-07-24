@@ -84,4 +84,17 @@ All retries modeled as explicit LangGraph graph edges — no inline `try/except`
 
 ## Rule 86 — Cost & Latency
 
-Ingestion does not call an LLM directly, but it does call Gemini Embedding 2 (via Builder). Call `TokenGuardrail.check(token_count=total_chunk_tokens, budget_type=TokenBudgetType.CONTEXT, x_trace_id=state["x_trace_id"])` after building the full chunk list and before passing to the Builder node to prevent context overflow.
+Ingestion does not call an LLM directly, but it does call Gemini Embedding 2 (via Builder).
+
+> **Correction (24-Jul-2026 audit)**: this section previously instructed calling
+> `TokenGuardrail.check(..., budget_type=TokenBudgetType.CONTEXT)` against the summed
+> token count of every chunk in the whole document, before passing to Builder. That is
+> the exact bug documented and removed 16-Jul-2026 (see
+> `docs/case-study-large-document-ingestion-16jul2026.md`, Symptom 1 / bug #1):
+> `TokenBudgetType.CONTEXT` guards a single LLM call's context window, not a vector
+> index, which has no inherent size limit — the check rejected every real-world
+> document over ~45-50 pages. **Do not implement a whole-document token gate at
+> ingestion time.** `total_tokens` is still computed and logged in `execution_trace`
+> for Rule 86 observability, but it is not a gate. The Compressor node already enforces
+> the correct, narrower check (`TokenBudgetType.PROMPT`, scoped to the top-K *retrieved*
+> chunks for one query) — that is the only place a context-window budget applies.

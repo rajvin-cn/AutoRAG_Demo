@@ -22,7 +22,8 @@ class ImproverInput(BaseModel):
         "Context Overflow",
         "Hallucination",
         "Answer Incompleteness",
-        "Latency Spike"
+        "Latency Spike",
+        "Quality Drift"
     ]
     current_config: PipelineConfig
     x_trace_id: str
@@ -72,6 +73,7 @@ class PipelineVariant(BaseModel):
 | `Hallucination`         | Switch prompt template version; add stricter negative constraints; reduce `chunk_size` |
 | `Answer Incompleteness` | Increase `chunk_size`; increase `overlap`; increase `k_value`                          |
 | `Latency Spike`         | Reduce `rerank_top_k`; switch to faster embedding model variant; reduce `k_value`      |
+| `Quality Drift`         | Re-tune broadly across `chunk_strategy`/`k_value`/`prompt_template_version` — no single hyperparameter is implicated by a multi-run trend; treat as a wider search than a single-run failure type |
 
 ---
 

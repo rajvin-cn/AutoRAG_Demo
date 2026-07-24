@@ -6,7 +6,7 @@
 
 ## Responsibility
 
-Classify the root cause of a pipeline failure or quality regression into one of exactly 5 failure types. Produce a structured diagnosis that the Improver agent uses to generate targeted hyperparameter variants.
+Classify the root cause of a pipeline failure or quality regression into one of exactly 6 failure types (F-06 Quality Drift added via G-6, 10-Jul-2026). Produce a structured diagnosis that the Improver agent uses to generate targeted hyperparameter variants.
 
 ---
 
@@ -37,7 +37,8 @@ class DiagnoserOutput(BaseModel):
         "Context Overflow",
         "Hallucination",
         "Answer Incompleteness",
-        "Latency Spike"
+        "Latency Spike",
+        "Quality Drift"
     ]
     confidence: float            # 0.0–1.0 — classifier confidence
     evidence: list[str]          # supporting metric values that led to classification
@@ -57,6 +58,7 @@ class DiagnoserOutput(BaseModel):
 | `Hallucination`         | `faithfulness < 0.5` OR adversarial failure | Fabricated answer detected                  |
 | `Answer Incompleteness` | `answer_relevancy < 0.60`                   | Answer relevancy low despite good retrieval |
 | `Latency Spike`         | `latency_p95_ms > 3000`                     | Cost spike correlating with slow LLM        |
+| `Quality Drift`         | Sustained Unified Score decline across a 5-run rolling window (G-6, `QualityDriftDetector`) | `autorag_quality_drift_detected` Prometheus counter fires |
 
 ---
 
