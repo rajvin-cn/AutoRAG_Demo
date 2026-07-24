@@ -1288,15 +1288,15 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <div class="df-box green"><span class="df-id">F-8</span><span class="df-lbl">Rollback ✅</span></div>
         </div>
 
-        <!-- Security + blocked DB migration -->
+        <!-- VS Code extension backlog + agent_metrics DB migration -->
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <span style="font-size:10px;font-weight:700;color:#5b21b6;width:72px;flex-shrink:0;">Security</span>
-          <div class="df-box" style="background:#fef3c7;border:2px solid #d97706;"><span class="df-id" style="color:#92400e;">F-10</span><span class="df-lbl" style="color:#92400e;">Sec Scan</span></div>
+          <span style="font-size:10px;font-weight:700;color:#5b21b6;width:72px;flex-shrink:0;">Other</span>
+          <div class="df-box" style="background:#fef3c7;border:2px solid #d97706;"><span class="df-id" style="color:#92400e;">F-10</span><span class="df-lbl" style="color:#92400e;">VS Code Ext</span></div>
           <span style="font-size:10px;color:#92400e;font-weight:700;background:#fef3c7;padding:2px 7px;border-radius:4px;">BACKLOG</span>
           <span style="font-size:11px;color:#64748b;">|</span>
           <div class="df-box green"><span class="df-id">D-2</span><span class="df-lbl">Alembic ✅</span></div>
           <div class="df-arr">→</div>
-          <div class="df-box" style="background:#d1fae5;border:2px solid #059669;"><span class="df-id" style="color:#065f46;">F-12</span><span class="df-lbl" style="color:#065f46;">DB Migration</span></div>
+          <div class="df-box" style="background:#d1fae5;border:2px solid #059669;"><span class="df-id" style="color:#065f46;">F-12</span><span class="df-lbl" style="color:#065f46;">agent_metrics</span></div>
           <span style="font-size:10px;color:#065f46;font-weight:700;background:#d1fae5;padding:2px 7px;border-radius:4px;">DONE (Supabase dev)</span>
         </div>
       </div>
@@ -1482,7 +1482,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="phase-body">
       <div class="phase-note"><strong>17/17 ✅ COMPLETE — E-10 ✅ (PR #32), E-11 ✅ (PR #34), E-12 ✅ (PR #37, 04-Jul), E-13 ✅ (PR #39, 04-Jul), E-14 ✅ (Settings UI merged 04-Jul-2026). Phase E 100% DONE.</strong></div>
       <table class="task-table"><thead><tr><th>ID</th><th>Description</th><th>Branch</th><th>Lead</th><th>Team</th><th>Depends On</th><th>Status</th></tr></thead><tbody>
-        <tr><td class="t-id">E-1</td><td class="t-name">Diagnoser agent (5-type failure classification: F-01 to F-05)</td><td class="t-branch">feature/E-1-diagnoser-agent</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">E-1</td><td class="t-name">Diagnoser agent (6-type failure classification: F-01 to F-06, F-06 added via G-6 10-Jul-2026)</td><td class="t-branch">feature/E-1-diagnoser-agent</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">D-7</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">E-2</td><td class="t-name">Improver agent (variant hyperparameter generation)</td><td class="t-branch">feature/E-2-improver-agent</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4 + 3</td><td><div class="deps"><span class="dep-tag">D-7</span><span class="dep-tag">E-1</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">E-3</td><td class="t-name">MLflow experiment logging</td><td class="t-branch">feature/E-3-mlflow-telemetry</td><td class="t-lead">Vansh</td><td class="t-team">Team 3</td><td><div class="deps"><span class="dep-tag">E-1</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">E-4</td><td class="t-name">✅ Next.js 15 Dashboard shell</td><td class="t-branch">feature/E-4-nextjs-dashboard</td><td class="t-lead">Saurabh Kumar</td><td class="t-team">Team 9</td><td><div class="deps"><span class="dep-tag">D-1</span><span class="dep-tag">D-15</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>

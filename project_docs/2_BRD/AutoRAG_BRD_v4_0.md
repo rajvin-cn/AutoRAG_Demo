@@ -80,7 +80,7 @@ Managed SaaS, 10 paying customers, ₹1.5 Crore ARR.
 | Role | Authority |
 |------|-----------|
 | Project Lead — Mahesh Kumar | Architecture, deployment approvals |
-| Project Lead — Mahesh Kumar | Sprint planning, team coordination |
+| Project Lead — Bhavesh Patel | Sprint planning, team coordination |
 | Project Guide (Euron) | Strategic direction |
 | 28-engineer team (10 teams) | Feature delivery |
 
@@ -206,6 +206,7 @@ Kubernetes, multi-tenant billing, Memory/Router agents, mobile app, public third
 | Role | Signature | Date |
 |------|-----------|------|
 | Project Lead — Mahesh Kumar | _______________ | — |
+| Project Lead — Bhavesh Patel | _______________ | — |
 | Project Guide | _______________ | — |
 
 ---

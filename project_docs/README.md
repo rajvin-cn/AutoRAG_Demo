@@ -148,7 +148,7 @@ Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 6/
 ## Related Docs
 
 - [.claude/CLAUDE.md](../.claude/CLAUDE.md) — Engineering governance contract (v4.0)
-- [.claude/PLAN.md](../.claude/PLAN.md) — 7-phase roadmap (A–G) + 28-engineer team matrix
+- [.claude/PLAN.md](../.claude/PLAN.md) — 8-phase roadmap (A–H) + 28-engineer team matrix
 - [.claude/TASK_TRACKER.md](../.claude/TASK_TRACKER.md) — Single source of truth for Phase A–G task status
 - [.claude/specs/](../.claude/specs/) — Frozen technical contracts (API, DB, GraphState)
 - [README.md](../README.md) — Full project setup guide
