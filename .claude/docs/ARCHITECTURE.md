@@ -30,7 +30,7 @@ The system uses **9 specialized AI agents** — think of them as 9 expert worker
 | 4️⃣ **Compressor** | Trims content to fit within the AI's memory limits | Retrieved document chunks | Condensed context |
 | 5️⃣ **Evaluator** | Scores the pipeline's quality (Recall, Faithfulness, Speed) | Generated answer + source documents | Unified Score 0.0–1.0 |
 | 6️⃣ **Observer** | Watches live pipeline performance (latency, cost, quality) | Production traffic | Performance metrics |
-| 7️⃣ **Diagnoser** | Classifies why performance dropped (5 failure types) | Degraded metrics | Root cause category (F-01 to F-05) |
+| 7️⃣ **Diagnoser** | Classifies why performance dropped (6 failure types) | Degraded metrics | Root cause category (F-01 to F-06) |
 | 8️⃣ **Improver** | Generates 3+ alternative pipeline configurations to try | Failure diagnosis | New settings to test |
 | 9️⃣ **Deployer** | Deploys approved pipelines to AWS using Blue/Green strategy | Approved pipeline | Live system in production |
 
@@ -45,7 +45,7 @@ The system uses **9 specialized AI agents** — think of them as 9 expert worker
     ↓
 [If quality drops or errors spike]
     ↓
-7. Diagnoser: "Root cause = F-02 (Hallucination)"
+7. Diagnoser: "Root cause = F-03 (Hallucination)"
     ↓
 8. Improver: "Try these 3 new settings..."
     ↓
@@ -209,7 +209,7 @@ Config field: `autorag-server/app/core/config.py` → `unified_score_gate` (defa
 
 ## Execution Phases — How the Project Runs
 
-The project is structured in **7 phases** (A–G) executed sequentially:
+The project is structured in **8 phases** (A–H) executed sequentially:
 
 | Phase | Theme | Goals | Status |
 |-------|-------|-------|--------|

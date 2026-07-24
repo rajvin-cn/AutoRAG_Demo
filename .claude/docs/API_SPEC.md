@@ -1,7 +1,7 @@
 ﻿# API Specification v1.2 Frozen Contract
 
 **Approved: 29-May-2026 (IST)** | **Updated: 20-Jul-2026 (IST) — v1.2**
-**Architecture: AutoRAG Architect v3.0**
+**Architecture: AutoRAG Architect v4.0**
 
 ---
 

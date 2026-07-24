@@ -167,7 +167,6 @@ Violating immutability breaks traceability and auditability. Enforcement: type s
         │ ↓ llm_provider_used               │
         │ ↓ generation_latency_ms           │
         │ ↓ unified_score                   │
-        │ ↓ unified_score                   │
         │ ↓ faithfulness_score              │
         │ ↓ groundedness_score              │
         │ ↓ relevance_score                 │
