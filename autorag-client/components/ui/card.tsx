@@ -9,7 +9,15 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "rounded-xl border bg-card text-card-foreground shadow",
+      // Borderless, shadow-elevated card (25-Jul-2026, strengthened same day
+      // after the first pass read as no different from the old bordered
+      // card) — matches .d2-card's base shadow value in globals.css for
+      // consistency across the two card systems in the app. No forced hover
+      // state here (most Card usages are static panels, not interactive
+      // elements) — components that are genuinely clickable/hoverable opt in
+      // with their own hover: classes, same as Dasher's separate .card-lift
+      // class.
+      "rounded-xl bg-card text-card-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_32px_-10px_rgba(15,23,42,0.22)]",
       className
     )}
     {...props}

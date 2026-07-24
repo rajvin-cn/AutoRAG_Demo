@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useHealth } from "@/hooks/use-health";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { QuickSearch } from "@/components/layout/QuickSearch";
 
 interface DashboardTopbarProps {
   onMenuClick?: () => void;
@@ -15,13 +16,14 @@ interface DashboardTopbarProps {
 
 /**
  * Global application nav (20-Jul-2026 rebuild #2, per direct product
- * review: "the navbar and page header feel like the same component").
- * Fixed 64px, page-agnostic -- brand mark, connectivity, primary CTA, theme
- * toggle, user menu. No breadcrumb, no page title, no platform metadata
- * (environment / version / agent count / pipeline count) -- those moved to
- * PageHeaderBar and the Dashboard hero respectively, so this bar never
- * changes shape or content across routes. AppShell renders a 1px divider
- * directly below it.
+ * review: "the navbar and page header feel like the same component";
+ * 25-Jul-2026: added the global QuickSearch bar per a new explicit request).
+ * Fixed 64px, page-agnostic -- brand mark, quick search, connectivity,
+ * primary CTA, theme toggle, user menu. No breadcrumb, no page title, no
+ * platform metadata (environment / version / agent count / pipeline count)
+ * -- those still live in PageHeaderBar and the Dashboard hero respectively,
+ * so this bar's *shape* stays constant across routes even though it now
+ * carries search. AppShell renders a 1px divider directly below it.
  */
 export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
   const { healthy } = useHealth();
@@ -35,7 +37,7 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
 
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 bg-sidebar-2 shadow-[0_2px_8px_rgba(15,23,42,0.08)] px-6">
-      <div className="flex min-w-0 items-center gap-2.5">
+      <div className="flex min-w-0 shrink-0 items-center gap-2.5">
         <button
           type="button"
           onClick={onMenuClick}
@@ -46,6 +48,8 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
         </button>
         <span className="font-head text-sm font-bold tracking-tight text-foreground">AutoRAG</span>
       </div>
+
+      <QuickSearch />
 
       <div className="flex shrink-0 items-center gap-3">
         {/* Backend health */}

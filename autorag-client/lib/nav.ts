@@ -40,7 +40,10 @@ export interface NavSection {
  * Pipeline Studio / Knowledge / Retrieval / Evaluation / Optimization /
  * Deployment / Platform) instead of the prior lifecycle-stage grouping —
  * clearer for an enterprise audience navigating by function. Flat,
- * always-expanded sections — no collapsible/localStorage state.
+ * always-expanded sections at the data level; the sidebar's own render mode
+ * (25-Jul-2026) now supports a desktop icon-rail collapse, persisted via
+ * localStorage in hooks/use-sidebar-collapsed.ts — that's a rendering
+ * concern in components/layout/sidebar.tsx, not a change to this data.
  *
  * **Navigation is a contract with the user**: a page appears here ONLY when
  * it is backed by production-ready APIs and live data. This is Phase 1 —

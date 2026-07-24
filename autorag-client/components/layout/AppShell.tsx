@@ -6,6 +6,7 @@ import { DashboardTopbar } from "@/components/layout/DashboardTopbar";
 import { PageHeaderBar } from "@/components/layout/PageHeaderBar";
 import { Sidebar } from "@/components/layout/sidebar";
 import { ScrollToTop } from "@/components/ui/scroll-to-top";
+import { useSidebarCollapsed } from "@/hooks/use-sidebar-collapsed";
 
 interface AppShellProps {
   title?: string;
@@ -30,19 +31,30 @@ interface AppShellProps {
 }
 
 /**
- * Dashboard shell (20-Jul-2026 three-layer rebuild): 240px sidebar + a
- * page-agnostic 64px topbar + a per-page PageHeaderBar + workspace. The
- * topbar's own 1px bottom border is the divider the review asked for
- * between "application shell" and "page" -- no separate element needed.
+ * Dashboard shell (20-Jul-2026 three-layer rebuild; 25-Jul-2026 icon-rail
+ * collapse). 240px sidebar (76px when collapsed, localStorage-persisted --
+ * see use-sidebar-collapsed.ts) + a page-agnostic 64px topbar + a per-page
+ * PageHeaderBar + workspace. The topbar's own 1px bottom border is the
+ * divider the review asked for between "application shell" and "page" -- no
+ * separate element needed. Colors/typography/topbar height are still the
+ * frozen design system from the 20-Jul-2026 pass; only sidebar width is
+ * reopened here, deliberately, per an explicit new request -- not a silent
+ * reversal of that freeze.
  */
 export function AppShell({ title, description, children, mode = "operations", hideHeaderBar = false }: AppShellProps) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const { collapsed, toggle } = useSidebarCollapsed();
 
   return (
-    <div className="grid min-h-screen grid-cols-1 md:grid-cols-[240px_1fr]">
+    <div className={`grid min-h-screen grid-cols-1 ${collapsed ? "md:grid-cols-[76px_1fr]" : "md:grid-cols-[240px_1fr]"}`}>
       {/* Sidebar — hidden on mobile unless opened */}
       <div className={mobileNavOpen ? "block" : "hidden md:block"}>
-        <Sidebar mobileOpen={mobileNavOpen} onNavigate={() => setMobileNavOpen(false)} />
+        <Sidebar
+          mobileOpen={mobileNavOpen}
+          onNavigate={() => setMobileNavOpen(false)}
+          collapsed={collapsed}
+          onToggleCollapse={toggle}
+        />
       </div>
 
       {/* Mobile scrim */}

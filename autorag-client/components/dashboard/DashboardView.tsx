@@ -4,9 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Activity, ArrowRight, BookOpen, FlaskConical, HeartPulse, type LucideIcon } from "lucide-react";
 
+import { EvalHistoryChart, type EvalHistoryEntry } from "@/components/evaluation/EvalHistoryChart";
 import { HITLApprovalQueue } from "@/components/dashboard/HITLApprovalQueue";
 import { JourneySteps, type JourneyProgress } from "@/components/dashboard/JourneySteps";
 import { KpiRow } from "@/components/dashboard/KpiRow";
+import { NeedsAttention } from "@/components/dashboard/NeedsAttention";
 import { PipelineTable } from "@/components/dashboard/PipelineTable";
 import { WelcomeHero } from "@/components/dashboard/WelcomeHero";
 import { usePipelines } from "@/hooks/use-pipelines";
@@ -54,6 +56,39 @@ export function DashboardView() {
     () => (pipelineFilter === "all" ? sortedPipelines : sortedPipelines.slice(0, Number(pipelineFilter))),
     [sortedPipelines, pipelineFilter],
   );
+
+  // Unified Score trend for the most-recently-active pipeline. No fleet-wide
+  // history endpoint exists (apiClient.getEvaluationHistory is per-pipeline),
+  // so this mirrors EvaluationDashboard.tsx's exact real-data fetch/transform
+  // rather than aggregating or fabricating a fleet-wide series.
+  const [scoreHistory, setScoreHistory] = useState<EvalHistoryEntry[]>([]);
+  const trendPipelineId = sortedPipelines[0]?.id ?? null;
+  useEffect(() => {
+    if (!trendPipelineId) {
+      setScoreHistory([]);
+      return;
+    }
+    let mounted = true;
+    apiClient
+      .getEvaluationHistory(trendPipelineId)
+      .then((res) => {
+        if (!mounted) return;
+        const items = [...res.items].reverse();
+        setScoreHistory(
+          items
+            .filter((i) => i.unified_score !== null && i.faithfulness !== null)
+            .map((i, idx) => ({
+              label: `Run ${idx + 1}`,
+              unified_score: i.unified_score as number,
+              faithfulness: i.faithfulness as number,
+            })),
+        );
+      })
+      .catch(() => setScoreHistory([]));
+    return () => {
+      mounted = false;
+    };
+  }, [trendPipelineId]);
 
   // Most recent evaluation timestamp across all pipelines -- real data for
   // the hero's "Last Evaluation" chip, never fabricated.
@@ -116,7 +151,7 @@ export function DashboardView() {
         <JourneySteps progress={progress} />
       </section>
 
-      {/* Live vitals */}
+      {/* Live vitals + trend */}
       <section>
         <div className="mb-3 flex items-baseline justify-between">
           <h2 className="flex items-center gap-2 font-head text-lg font-bold text-foreground">
@@ -128,10 +163,39 @@ export function DashboardView() {
           </Link>
         </div>
         <KpiRow kpis={kpis} isLoading={isLoading} />
+        <div className="d2-card mt-4 px-6 py-5">
+          <div className="mb-3 flex items-baseline justify-between">
+            <div>
+              <h3 className="text-sm font-semibold text-foreground">Unified Score Trend</h3>
+              <p className="text-xs text-text-3">
+                {sortedPipelines[0]
+                  ? `Most recently active pipeline: ${sortedPipelines[0].name || sortedPipelines[0].id.slice(0, 8)}`
+                  : "No pipelines yet"}
+              </p>
+            </div>
+            {sortedPipelines[0] && (
+              <Link href="/evaluation" className="text-xs font-bold text-accent hover:text-light_bronze-300">
+                Full evaluation history →
+              </Link>
+            )}
+          </div>
+          <EvalHistoryChart history={scoreHistory} />
+        </div>
       </section>
 
-      {/* Approvals — only meaningful when something is waiting */}
-      <HITLApprovalQueue pipelines={pipelines} onActionComplete={refetch} />
+      {/* Needs attention — approvals waiting + real threshold-breach alerts */}
+      <section>
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 className="flex items-center gap-2 font-head text-lg font-bold text-foreground">
+            <span className="d2-section-rule" aria-hidden="true" />
+            Needs attention
+          </h2>
+        </div>
+        <div className="flex flex-col gap-3">
+          <HITLApprovalQueue pipelines={pipelines} onActionComplete={refetch} />
+          <NeedsAttention pipelines={pipelines} isLoading={isLoading} />
+        </div>
+      </section>
 
       {/* Pipelines -- inline d2-card wrapper instead of the shared SectionCard
           component (also used by /evaluate) to keep this Design 2 experiment
