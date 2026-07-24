@@ -74,7 +74,7 @@ export function RoutingDecision({ score }: RoutingDecisionProps) {
               key={b.key}
               className="rounded-lg border p-2 text-center"
               style={{
-                borderColor: active ? BAND_META[b.key].color : "rgba(45,51,26,0.1)",
+                borderColor: active ? BAND_META[b.key].color : "rgba(15,23,42,0.1)",
                 backgroundColor: active ? BAND_META[b.key].bg : "hsl(var(--card))",
               }}
             >

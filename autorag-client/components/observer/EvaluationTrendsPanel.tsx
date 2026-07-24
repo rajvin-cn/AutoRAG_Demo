@@ -29,7 +29,7 @@ interface EvaluationTrendsPanelProps {
 
 const TOOLTIP_STYLE = {
   backgroundColor: "hsl(var(--card))",
-  borderColor: "rgba(45,51,26,0.1)",
+  borderColor: "rgba(15,23,42,0.1)",
   borderRadius: "6px",
   fontSize: "12px",
 };
@@ -101,7 +101,7 @@ export function EvaluationTrendsPanel({ pipelineId }: EvaluationTrendsPanelProps
             <p className="mb-2 text-xs text-text-3">Average Unified Score per Batch Run</p>
             <ResponsiveContainer width="100%" height={180}>
               <BarChart data={trend} margin={{ top: 4, right: 16, left: -8, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(45,51,26,0.1)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(15,23,42,0.1)" />
                 <XAxis dataKey="label" stroke="var(--text-3)" tick={{ fontSize: 10, fill: "var(--text-3)" }} />
                 <YAxis domain={[0, 1]} stroke="var(--text-3)" tick={{ fontSize: 10, fill: "var(--text-3)" }} />
                 <Tooltip contentStyle={TOOLTIP_STYLE} />

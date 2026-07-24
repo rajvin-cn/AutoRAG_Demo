@@ -476,7 +476,7 @@ export function HelpPageClient() {
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {FILE_TYPES.map((f) => (
                     <span key={f} style={{
-                      fontSize: 11, color: "var(--text-2)", background: "rgba(45,51,26,0.06)",
+                      fontSize: 11, color: "var(--text-2)", background: "rgba(15,23,42,0.06)",
                       border: "1px solid hsl(var(--border))", borderRadius: 6, padding: "3px 8px",
                     }}>{f}</span>
                   ))}
@@ -588,7 +588,7 @@ export function HelpPageClient() {
                 key={path}
                 style={{
                   padding: "8px 12px", borderRadius: 6, fontSize: 12, color: "var(--text-3)",
-                  background: "rgba(45,51,26,0.04)", border: "1px solid hsl(var(--border))",
+                  background: "rgba(15,23,42,0.04)", border: "1px solid hsl(var(--border))",
                 }}
               >
                 <div style={{ fontWeight: 600, color: "var(--text-1)", marginBottom: 2 }}>{label}</div>

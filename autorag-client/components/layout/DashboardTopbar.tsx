@@ -34,7 +34,7 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 bg-sidebar-2 shadow-[0_2px_8px_rgba(45,51,26,0.08)] px-6">
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 bg-sidebar-2 shadow-[0_2px_8px_rgba(15,23,42,0.08)] px-6">
       <div className="flex min-w-0 items-center gap-2.5">
         <button
           type="button"
@@ -70,7 +70,7 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
         {/* Run demo CTA — always one click from starting the journey */}
         <Link
           href="/configurator"
-          className="flex h-[42px] items-center gap-1.5 rounded-xl bg-orange-500 px-4 text-xs font-bold text-foreground shadow-[0_1px_3px_rgba(45,51,26,0.15)] transition-colors motion-safe:duration-150 hover:bg-orange-600"
+          className="flex h-[42px] items-center gap-1.5 rounded-xl bg-orange-500 px-4 text-xs font-bold text-foreground shadow-[0_1px_3px_rgba(15,23,42,0.15)] transition-colors motion-safe:duration-150 hover:bg-orange-600"
         >
           <Play className="h-3.5 w-3.5" aria-hidden="true" />
           New Pipeline

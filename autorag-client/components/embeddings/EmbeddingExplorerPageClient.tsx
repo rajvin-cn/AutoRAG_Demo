@@ -116,7 +116,7 @@ export function EmbeddingExplorerPageClient() {
               placeholder="Enter search query..."
               style={{
                 width: "100%", padding: "9px 10px 9px 32px",
-                background: "rgba(45,51,26,0.04)", border: "1px solid hsl(var(--border))",
+                background: "rgba(15,23,42,0.04)", border: "1px solid hsl(var(--border))",
                 borderRadius: 8, color: "var(--text-1)", fontSize: 13,
               }}
             />
@@ -148,7 +148,7 @@ export function EmbeddingExplorerPageClient() {
                   onClick={() => setExpanded(isExp ? null : r.chunk_id)}
                   style={{
                     ...CARD,
-                    border: `1px solid ${isExp ? "rgba(99,120,255,0.30)" : "rgba(45,51,26,0.1)"}`,
+                    border: `1px solid ${isExp ? "rgba(99,120,255,0.30)" : "rgba(15,23,42,0.1)"}`,
                     cursor: "pointer", padding: 14,
                     background: isExp ? "rgba(99,120,255,0.04)" : "hsl(var(--card))",
                   }}
@@ -158,7 +158,7 @@ export function EmbeddingExplorerPageClient() {
                     <span style={{ fontSize: 13, fontWeight: 700, color: "#3448C5", fontVariantNumeric: "tabular-nums" }}>
                       {(r.score * 100).toFixed(1)}%
                     </span>
-                    <div style={{ flex: 1, height: 4, borderRadius: 2, background: "rgba(45,51,26,0.1)", overflow: "hidden" }}>
+                    <div style={{ flex: 1, height: 4, borderRadius: 2, background: "rgba(15,23,42,0.1)", overflow: "hidden" }}>
                       <div style={{ height: "100%", width: `${r.score * 100}%`, background: `linear-gradient(90deg, #3B82F6, #60A5FA)`, borderRadius: 2 }} />
                     </div>
                     <span style={{ fontSize: 10, color: stratColor, background: `${stratColor}15`, padding: "1px 7px", borderRadius: 999, border: `1px solid ${stratColor}30` }}>
@@ -241,7 +241,7 @@ export function EmbeddingExplorerPageClient() {
                       <span style={{ color: "var(--text-3)" }}>{strategy}</span>
                       <span style={{ color, fontWeight: 700 }}>{count} ({pct}%)</span>
                     </div>
-                    <div style={{ height: 5, borderRadius: 3, background: "rgba(45,51,26,0.1)", overflow: "hidden" }}>
+                    <div style={{ height: 5, borderRadius: 3, background: "rgba(15,23,42,0.1)", overflow: "hidden" }}>
                       <div style={{ height: "100%", width: `${pct}%`, background: color, borderRadius: 3 }} />
                     </div>
                   </div>

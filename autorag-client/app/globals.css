@@ -2,38 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ---- Design System Tokens (Earth-Tone Light-First, ADR-010 — 24-Jul-2026)
-   Implements ADR-008's light-first decision (still the only ACCEPTED theme
-   ADR — ADR-009's dark-first reversal was drafted 18-Jul-2026 but never
-   signed off, see .claude/adr/009-dark-first-theme-reversal.md's own
-   "Not accepted" header) using the 5-color earth-tone palette as the token
-   values. Light is the default; dark is a real opt-in via the `.dark` class
-   (next-themes, ThemeProvider in app/layout.tsx). See ADR-010 for the full
-   token-mapping rationale and .claude/docs/frontend_design.md §2/§14 for the
-   canonical table. ---- */
+/* ---- Design System Tokens (Blue/Indigo/Orange, 25-Jul-2026)
+   Reskins the whole authenticated app to match the public landing page's
+   palette (components/marketing/), superseding ADR-010's earth-tone scheme
+   per explicit direction. Structure unchanged from ADR-010: light is the
+   default, dark is a real opt-in via the `.dark` class (next-themes,
+   ThemeProvider in app/layout.tsx) — only the hue values changed. ---- */
 :root {
   /* Sidebar palette (light chrome) */
-  --sidebar-0: #f6f8ea;
-  --sidebar-1: #f6f8ea;
-  --sidebar-2: #fbfbf4;
+  --sidebar-0: #f1f5f9;
+  --sidebar-1: #f1f5f9;
+  --sidebar-2: #f8fafc;
   /* Workspace palette (light, default) */
-  --ws-0: #fffdf3;
-  --ws-1: #fefbf5;
-  --ws-2: #fbfbf4;
-  --ws-3: #fdf8eb;
+  --ws-0: #f8fafc;
+  --ws-1: #ffffff;
+  --ws-2: #f8fafc;
+  --ws-3: #eef2ff;
   /* Brand */
-  --brand-1: #c58341;
-  --brand-2: #d4a373;
+  --brand-1: #4f46e5;
+  --brand-2: #7c3aed;
   /* Semantic status — kept independent of the brand palette (functional signals) */
   --ds-success: #10B981;
   --ds-warning: #F59E0B;
   --ds-error:   #EF4444;
   --ds-cyan:    #06B6D4;
   /* Text (dark-on-light workspace) */
-  --text-1: #2d331a;
-  --text-2: #64411f;
-  --text-3: #96622e;
-  --text-4: #c58341;
+  --text-1: #0f172a;
+  --text-2: #334155;
+  --text-3: #64748b;
+  --text-4: #4f46e5;
   /* Font */
   --font-head: 'Space Grotesk', sans-serif;
   /* Radius */
@@ -41,72 +38,72 @@
   /* Motion */
   --m-fast: 150ms; --m-normal: 250ms;
   /* shadcn/ui CSS vars — light (default) */
-  --background:       50 100% 98%;
-  --foreground:       75 32% 15%;
-  --card:             39 70% 98%;
-  --card-foreground:  75 32% 15%;
-  --popover:          39 70% 98%;
-  --popover-foreground: 75 32% 15%;
-  --primary:          30 53% 51%;
-  --primary-foreground: 39 70% 98%;
-  --secondary:        69 50% 95%;
-  --secondary-foreground: 75 32% 15%;
-  --muted:            69 40% 95%;
-  --muted-foreground: 30 53% 38%;
-  --accent:           69 45% 93%;
-  --accent-foreground: 75 32% 15%;
+  --background:       210 40% 98%;
+  --foreground:       222 47% 11%;
+  --card:             0 0% 100%;
+  --card-foreground:  222 47% 11%;
+  --popover:          0 0% 100%;
+  --popover-foreground: 222 47% 11%;
+  --primary:          243 75% 59%;
+  --primary-foreground: 210 40% 98%;
+  --secondary:        226 100% 97%;
+  --secondary-foreground: 222 47% 11%;
+  --muted:            210 40% 96%;
+  --muted-foreground: 215 16% 47%;
+  --accent:           226 100% 94%;
+  --accent-foreground: 222 47% 11%;
   --destructive:      0 84% 60%;
-  --destructive-foreground: 39 70% 98%;
-  --border:           29 53% 86%;
-  --input:            29 53% 86%;
-  --ring:             30 53% 51%;
+  --destructive-foreground: 210 40% 98%;
+  --border:           214 32% 91%;
+  --input:            214 32% 91%;
+  --ring:             243 75% 59%;
   --radius: 0.5rem;
   color-scheme: light;
 }
 
 .dark {
   /* Sidebar palette (dark) */
-  --sidebar-0: #32210f;
-  --sidebar-1: #32210f;
-  --sidebar-2: #64411f;
+  --sidebar-0: #0f172a;
+  --sidebar-1: #0f172a;
+  --sidebar-2: #1e293b;
   /* Workspace palette (dark, opt-in) */
-  --ws-0: #32210f;
-  --ws-1: #32210f;
-  --ws-2: #64411f;
-  --ws-3: #64411f;
+  --ws-0: #0f172a;
+  --ws-1: #0f172a;
+  --ws-2: #1e293b;
+  --ws-3: #1e293b;
   /* Brand */
-  --brand-1: #acbb7b;
-  --brand-2: #b3c146;
+  --brand-1: #818cf8;
+  --brand-2: #a78bfa;
   /* Semantic status — unchanged across themes */
   --ds-success: #10B981;
   --ds-warning: #F59E0B;
   --ds-error:   #EF4444;
   --ds-cyan:    #06B6D4;
   /* Text (light-on-dark workspace) */
-  --text-1: #fffef9;
-  --text-2: #fcf4e0;
-  --text-3: #f2f4df;
-  --text-4: #edf1d4;
+  --text-1: #f8fafc;
+  --text-2: #e2e8f0;
+  --text-3: #cbd5e1;
+  --text-4: #a5b4fc;
   /* shadcn/ui CSS vars — dark (opt-in) */
-  --background:       31 54% 13%;
-  --foreground:       50 100% 99%;
-  --card:             29 53% 26%;
-  --card-foreground:  50 100% 99%;
-  --popover:          29 53% 26%;
-  --popover-foreground: 50 100% 99%;
-  --primary:          74 32% 61%;
-  --primary-foreground: 31 54% 13%;
-  --secondary:        30 53% 38%;
-  --secondary-foreground: 50 100% 99%;
-  --muted:            29 53% 26%;
-  --muted-foreground: 43 60% 88%;
-  --accent:           30 53% 38%;
-  --accent-foreground: 50 100% 99%;
+  --background:       222 47% 11%;
+  --foreground:       210 40% 98%;
+  --card:             217 33% 17%;
+  --card-foreground:  210 40% 98%;
+  --popover:          217 33% 17%;
+  --popover-foreground: 210 40% 98%;
+  --primary:          234 89% 74%;
+  --primary-foreground: 222 47% 11%;
+  --secondary:        215 25% 27%;
+  --secondary-foreground: 210 40% 98%;
+  --muted:            217 33% 17%;
+  --muted-foreground: 215 20% 65%;
+  --accent:           215 25% 27%;
+  --accent-foreground: 210 40% 98%;
   --destructive:      0 63% 31%;
-  --destructive-foreground: 50 100% 99%;
-  --border:           30 40% 30%;
-  --input:            30 40% 30%;
-  --ring:              74 32% 61%;
+  --destructive-foreground: 210 40% 98%;
+  --border:           215 25% 27%;
+  --input:            215 25% 27%;
+  --ring:              234 89% 74%;
   color-scheme: dark;
 }
 
@@ -174,7 +171,7 @@ body {
     background: hsl(var(--card));
     border: 1px solid hsl(var(--border) / 0.6);
     border-radius: 1.5rem;
-    box-shadow: 0 1px 3px rgba(45, 51, 26, 0.06), 0 8px 24px -12px rgba(45, 51, 26, 0.12);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px -12px rgba(15, 23, 42, 0.12);
   }
   /* Accent command-rail on the left edge -- opt-in via .glass-card-rail
      on surfaces that are the primary/command element of a page (e.g. a hero). */
@@ -194,11 +191,11 @@ body {
     background: hsl(var(--card));
     border: 1px solid hsl(var(--border) / 0.6);
     border-radius: 1.25rem;
-    box-shadow: 0 1px 3px rgba(45, 51, 26, 0.06), 0 8px 24px -12px rgba(45, 51, 26, 0.12);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px -12px rgba(15, 23, 42, 0.12);
     transition: box-shadow 150ms ease, border-color 150ms ease;
   }
   .panel-card:hover {
-    box-shadow: 0 2px 8px rgba(45, 51, 26, 0.08), 0 16px 32px -12px rgba(197, 131, 65, 0.18);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08), 0 16px 32px -12px rgba(79, 70, 229, 0.18);
     border-color: hsl(var(--border));
   }
 
@@ -211,12 +208,12 @@ body {
     background: var(--ws-2);
     border: 1px solid hsl(var(--border) / 0.5);
     border-radius: 1rem;
-    box-shadow: 0 1px 3px rgba(45, 51, 26, 0.05);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     transition: box-shadow 150ms ease;
     overflow: hidden;
   }
   .kpi-tile:hover {
-    box-shadow: 0 2px 8px rgba(45, 51, 26, 0.08);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
   }
 
   /* Subtle input/list-row surface -- secondary surface tone */
@@ -254,17 +251,17 @@ body {
   .d2-hero {
     position: relative;
     background-color: hsl(var(--card));
-    background-image: linear-gradient(180deg, rgba(197, 131, 65, 0.10) 0%, transparent 45%), linear-gradient(180deg, var(--sidebar-2), hsl(var(--card)));
+    background-image: linear-gradient(180deg, rgba(79, 70, 229, 0.10) 0%, transparent 45%), linear-gradient(180deg, var(--sidebar-2), hsl(var(--card)));
     border: 1px solid hsl(var(--border) / 0.7);
-    border-top-color: rgba(197, 131, 65, 0.28);
+    border-top-color: rgba(79, 70, 229, 0.28);
     border-radius: 1.5rem;
-    box-shadow: 0 1px 3px rgba(45, 51, 26, 0.06), 0 8px 24px -12px rgba(45, 51, 26, 0.12);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px -12px rgba(15, 23, 42, 0.12);
   }
-  .d2-hero::before { content: ""; position: absolute; left: 0; top: 0.75rem; bottom: 0.75rem; width: 4px; border-radius: 9999px; background: var(--brand-1); box-shadow: 0 0 12px 1px rgba(197,131,65,0.4); }
-  .d2-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border) / 0.6); border-radius: 1.25rem; box-shadow: 0 1px 3px rgba(45, 51, 26, 0.06), 0 8px 24px -12px rgba(45, 51, 26, 0.12); transition: box-shadow 150ms ease, border-color 150ms ease; }
-  .d2-card:hover { box-shadow: 0 2px 8px rgba(45, 51, 26, 0.08), 0 16px 32px -12px rgba(197, 131, 65, 0.18); border-color: hsl(var(--border)); }
-  .d2-kpi-tile { position: relative; background: var(--ws-2); border: 1px solid hsl(var(--border) / 0.5); border-radius: 1rem; box-shadow: 0 1px 3px rgba(45, 51, 26, 0.05); transition: box-shadow 150ms ease; overflow: hidden; }
-  .d2-kpi-tile:hover { box-shadow: 0 2px 8px rgba(45, 51, 26, 0.08); }
+  .d2-hero::before { content: ""; position: absolute; left: 0; top: 0.75rem; bottom: 0.75rem; width: 4px; border-radius: 9999px; background: var(--brand-1); box-shadow: 0 0 12px 1px rgba(79,70,229,0.4); }
+  .d2-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border) / 0.6); border-radius: 1.25rem; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px -12px rgba(15, 23, 42, 0.12); transition: box-shadow 150ms ease, border-color 150ms ease; }
+  .d2-card:hover { box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08), 0 16px 32px -12px rgba(79, 70, 229, 0.18); border-color: hsl(var(--border)); }
+  .d2-kpi-tile { position: relative; background: var(--ws-2); border: 1px solid hsl(var(--border) / 0.5); border-radius: 1rem; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05); transition: box-shadow 150ms ease; overflow: hidden; }
+  .d2-kpi-tile:hover { box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
   .d2-section-rule { display: inline-block; width: 3px; height: 14px; border-radius: 9999px; background: var(--brand-1); }
   .d2-eyebrow { font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; font-weight: 700; color: var(--text-3); }
 }
@@ -285,14 +282,14 @@ body {
   background: hsl(var(--card));
   border: 1px solid hsl(var(--border) / 0.5);
   border-radius: 14px;
-  box-shadow: 0 1px 3px rgba(45, 51, 26, 0.06), 0 8px 24px -12px rgba(45, 51, 26, 0.12);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px -12px rgba(15, 23, 42, 0.12);
   padding: 20px;
   transition: transform 250ms ease, box-shadow 250ms ease, border-color 250ms ease;
 }
 .ds-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(197, 131, 65, 0.30);
-  box-shadow: 0 1px 3px rgba(45, 51, 26, 0.06), 0 16px 32px -12px rgba(197, 131, 65, 0.18);
+  border-color: rgba(79, 70, 229, 0.30);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 16px 32px -12px rgba(79, 70, 229, 0.18);
 }
 /* Subtle panel within card */
 .ds-panel {
@@ -322,15 +319,15 @@ body {
    the brand palette (same rationale as status colors above). */
 .ai-ring {
   position: absolute; border-radius: 50%;
-  border: 1px solid rgba(197,131,65,0.28);
+  border: 1px solid rgba(79,70,229,0.28);
 }
 .ai-ring-1 { width: 220px; height: 220px; border-style: dashed; animation: spinCW  18s linear infinite; }
 .ai-ring-2 { width: 170px; height: 170px;                       animation: spinCCW 26s linear infinite; }
 .ai-ring-3 { width: 120px; height: 120px; border-color: rgba(6,182,212,0.35); }
 .ai-orb {
   width: 88px; height: 88px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #e5c8ab, #c58341 45%, #96622e 100%);
-  box-shadow: 0 0 40px 6px rgba(150,98,46,0.45), 0 0 90px 20px rgba(197,131,65,0.25);
+  background: radial-gradient(circle at 35% 30%, #c7d2fe, #4f46e5 45%, #3730a3 100%);
+  box-shadow: 0 0 40px 6px rgba(55,48,163,0.45), 0 0 90px 20px rgba(79,70,229,0.25);
   animation: coreBreathe 3.6s ease-in-out infinite;
   display: flex; align-items: center; justify-content: center;
   z-index: 2; position: relative;
@@ -339,7 +336,7 @@ body {
   position: absolute; width: 5px; height: 5px; border-radius: 50%;
 }
 .ai-p1 { background: #06B6D4; box-shadow: 0 0 8px 2px rgba(6,182,212,0.8);   animation: orbitParticle 6s  linear infinite; }
-.ai-p2 { background: #b3c146; box-shadow: 0 0 8px 2px rgba(179,193,70,0.8); animation: orbitParticle 8s  linear infinite reverse; }
+.ai-p2 { background: #7C3AED; box-shadow: 0 0 8px 2px rgba(124,58,237,0.8); animation: orbitParticle 8s  linear infinite reverse; }
 .ai-p3 { background: #34d399; box-shadow: 0 0 8px 2px rgba(52,211,153,0.8);  animation: orbitParticle 10s linear infinite; }
 
 /* Status pulse dot */
@@ -364,7 +361,7 @@ body {
   background: #10B981; box-shadow: 0 0 0 3px rgba(16,185,129,0.20);
 }
 .pipe-step-current .pipe-dot {
-  background: var(--brand-1); box-shadow: 0 0 0 4px rgba(197,131,65,0.25);
+  background: var(--brand-1); box-shadow: 0 0 0 4px rgba(79,70,229,0.25);
   animation: pulseDot 1.8s ease-out infinite;
 }
 .pipe-step-pending .pipe-dot { background: var(--ws-2); border-color: hsl(var(--border)); }
@@ -404,10 +401,91 @@ body {
    would allow (a dark radial on a light canvas reads as murky, not
    atmospheric) — the .dark override restores a stronger one. */
 .vignette {
-  background: radial-gradient(ellipse at center, transparent 60%, rgba(45, 51, 26, 0.05) 100%);
+  background: radial-gradient(ellipse at center, transparent 60%, rgba(15, 23, 42, 0.05) 100%);
 }
 .dark .vignette {
   background: radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.25) 100%);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   Marketing landing page utilities (app/(marketing)/)
+   Deliberately keeps its own blue/indigo/purple/orange visual
+   identity, distinct from the earth-tone tokens above — same
+   documented exception pattern as the /login page (see
+   frontend_design.md §16). Additive only; does not touch any
+   :root token defined above.
+   ══════════════════════════════════════════════════════════════ */
+.bg-light-mesh {
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.08) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(14, 165, 233, 0.1) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, rgba(168, 85, 247, 0.08) 0px, transparent 50%);
+}
+
+.bg-grid-light {
+  background-size: 32px 32px;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.1) 1px, transparent 1px);
+}
+
+.bg-dots-light {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.2) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.glass-panel-light {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 2px 6px -1px rgba(15, 23, 42, 0.02);
+}
+
+.glass-panel-interactive {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.03);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-panel-interactive:hover {
+  background: #ffffff;
+  border-color: rgba(99, 102, 241, 0.4);
+  box-shadow: 0 12px 32px -8px rgba(99, 102, 241, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+  transform: translateY(-2px);
+}
+
+.text-gradient-primary {
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 50%, #2563eb 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-brand {
+  background: linear-gradient(135deg, #1d4ed8 0%, #6d28d9 50%, #059669 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@keyframes floatGlow {
+  0%, 100% { transform: translateY(0px) scale(1); opacity: 0.6; }
+  50% { transform: translateY(-10px) scale(1.05); opacity: 0.85; }
+}
+.animate-float-glow {
+  animation: floatGlow 6s ease-in-out infinite;
+}
+
+@keyframes marketingFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: marketingFadeIn 0.15s ease-out;
 }
 
 /* ── prefers-reduced-motion guard (Rule 25 mandatory) ────── */

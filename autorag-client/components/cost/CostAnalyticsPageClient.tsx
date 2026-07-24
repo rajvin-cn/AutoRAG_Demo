@@ -152,7 +152,7 @@ export function CostAnalyticsPageClient() {
                       ${actual.toFixed(4)} / ${limit.toFixed(2)}
                     </span>
                   </div>
-                  <div style={{ height: 6, borderRadius: 3, background: "rgba(45,51,26,0.1)", overflow: "hidden" }}>
+                  <div style={{ height: 6, borderRadius: 3, background: "rgba(15,23,42,0.1)", overflow: "hidden" }}>
                     <div style={{ height: "100%", width: `${pct}%`, background: color, borderRadius: 3 }} />
                   </div>
                   <div style={{ fontSize: 9, color: "var(--text-3)", marginTop: 3, fontFamily: "monospace" }}>
@@ -180,7 +180,7 @@ export function CostAnalyticsPageClient() {
         </h3>
         <div style={{
           fontFamily: "monospace", fontSize: 13, color: "var(--text-1)",
-          background: "rgba(45,51,26,0.04)", borderRadius: 8, padding: "12px 16px",
+          background: "rgba(15,23,42,0.04)", borderRadius: 8, padding: "12px 16px",
           border: "1px solid hsl(var(--border))",
         }}>
           Score = 0.25×Recall + 0.35×Quality + 0.25×Faithfulness{" "}

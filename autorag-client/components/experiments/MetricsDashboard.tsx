@@ -47,7 +47,7 @@ export function MetricsDashboard({ data }: Props) {
         </p>
         <ResponsiveContainer width="100%" height={180}>
           <LineChart data={data} style={CHART_STYLE}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(45,51,26,0.1)" />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(15,23,42,0.1)" />
             <XAxis dataKey="label" tick={AXIS_TICK} />
             <YAxis domain={[0, 1]} tick={AXIS_TICK} />
             <Tooltip
@@ -67,7 +67,7 @@ export function MetricsDashboard({ data }: Props) {
         </p>
         <ResponsiveContainer width="100%" height={180}>
           <BarChart data={data} style={CHART_STYLE}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(45,51,26,0.1)" />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(15,23,42,0.1)" />
             <XAxis dataKey="label" tick={AXIS_TICK} />
             <YAxis tick={AXIS_TICK} />
             <Tooltip
@@ -87,7 +87,7 @@ export function MetricsDashboard({ data }: Props) {
         </p>
         <ResponsiveContainer width="100%" height={180}>
           <LineChart data={data} style={CHART_STYLE}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(45,51,26,0.1)" />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(15,23,42,0.1)" />
             <XAxis dataKey="label" tick={AXIS_TICK} />
             <YAxis tickFormatter={(v: number) => `$${v.toFixed(3)}`} tick={AXIS_TICK} />
             <Tooltip
@@ -106,7 +106,7 @@ export function MetricsDashboard({ data }: Props) {
         </p>
         <ResponsiveContainer width="100%" height={180}>
           <BarChart data={data} style={CHART_STYLE}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(45,51,26,0.1)" />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(15,23,42,0.1)" />
             <XAxis dataKey="label" tick={AXIS_TICK} />
             <YAxis allowDecimals={false} tick={AXIS_TICK} />
             <Tooltip

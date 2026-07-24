@@ -146,7 +146,7 @@ export function ChatPageClient() {
               <div style={{
                 width: 30, height: 30, borderRadius: "50%", flexShrink: 0,
                 display: "flex", alignItems: "center", justifyContent: "center",
-                background: m.role === "user" ? "rgba(45,51,26,0.1)" : `${msgPipeline?.color ?? "var(--text-3)"}18`,
+                background: m.role === "user" ? "rgba(15,23,42,0.1)" : `${msgPipeline?.color ?? "var(--text-3)"}18`,
                 border: `1px solid ${m.role === "user" ? "rgba(99,120,255,0.30)" : `${msgPipeline?.color ?? "var(--text-3)"}30`}`,
               }}>
                 {m.role === "user"
@@ -164,7 +164,7 @@ export function ChatPageClient() {
                 {/* Message bubble */}
                 <div style={{
                   padding: "12px 14px", borderRadius: 10, fontSize: 13, lineHeight: 1.6,
-                  background: m.role === "user" ? "rgba(45,51,26,0.1)" : "hsl(var(--card))",
+                  background: m.role === "user" ? "rgba(15,23,42,0.1)" : "hsl(var(--card))",
                   border: m.role === "user" ? "1px solid hsl(var(--border))" : "1px solid hsl(var(--border))",
                   color: "var(--text-1)",
                 }}>{m.text}</div>
@@ -196,7 +196,7 @@ export function ChatPageClient() {
                 {m.showChunks && m.chunks && (
                   <div style={{
                     borderRadius: 8, border: "1px solid rgba(99,120,255,0.15)",
-                    background: "rgba(45,51,26,0.04)", overflow: "hidden",
+                    background: "rgba(15,23,42,0.04)", overflow: "hidden",
                   }}>
                     {m.chunks.map((c, ci) => (
                       <div key={c.id} style={{
@@ -228,7 +228,7 @@ export function ChatPageClient() {
           placeholder={`Ask the ${pipeline.label} pipeline...`}
           style={{
             flex: 1, padding: "11px 14px",
-            background: "rgba(45,51,26,0.04)", border: "1px solid hsl(var(--border))",
+            background: "rgba(15,23,42,0.04)", border: "1px solid hsl(var(--border))",
             borderRadius: 10, color: "var(--text-1)", fontSize: 13,
           }}
         />
@@ -238,7 +238,7 @@ export function ChatPageClient() {
           style={{
             padding: "11px 18px", borderRadius: 10, cursor: input.trim() ? "pointer" : "not-allowed",
             background: input.trim() ? `${pipeline.color}20` : "rgba(99,120,255,0.04)",
-            border: `1px solid ${input.trim() ? pipeline.color + "40" : "rgba(45,51,26,0.1)"}`,
+            border: `1px solid ${input.trim() ? pipeline.color + "40" : "rgba(15,23,42,0.1)"}`,
             color: input.trim() ? pipeline.color : "var(--text-3)",
             display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600,
           }}

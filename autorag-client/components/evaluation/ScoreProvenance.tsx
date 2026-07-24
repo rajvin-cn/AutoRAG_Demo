@@ -10,7 +10,7 @@ const BADGE_STYLE: Record<ValueType, { bg: string; color: string }> = {
   MEASURED: { bg: "rgba(16,185,129,0.12)", color: "#34D399" },
   DERIVED: { bg: "rgba(91,92,226,0.12)", color: "#818CF8" },
   ESTIMATED: { bg: "rgba(139,92,246,0.12)", color: "#A78BFA" },
-  NOT_COLLECTED: { bg: "rgba(45,51,26,0.06)", color: "var(--text-3)" },
+  NOT_COLLECTED: { bg: "rgba(15,23,42,0.06)", color: "var(--text-3)" },
 };
 
 function Badge({ type }: { type: ValueType }) {

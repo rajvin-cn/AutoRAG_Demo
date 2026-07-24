@@ -71,7 +71,7 @@ export function AgentDetailPageClient({ agentId }: Props) {
             a specific pipeline&apos;s run
           </Link>{" "}
           (Pipeline Progress → node detail), sourced from{" "}
-          <code style={{ fontSize: 11, background: "rgba(45,51,26,0.04)", padding: "1px 5px", borderRadius: 4 }}>
+          <code style={{ fontSize: 11, background: "rgba(15,23,42,0.04)", padding: "1px 5px", borderRadius: 4 }}>
             GET /runs/{"{run_id}"}/metrics
           </code>
           .

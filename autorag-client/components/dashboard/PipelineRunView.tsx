@@ -114,7 +114,7 @@ function headerBadgeStyle(status: string): { background: string; color: string }
     case "failed":
       return { background: "rgba(244,63,94,0.12)", color: "#FB7185" }; // coral
     default:
-      return { background: "rgba(45,51,26,0.06)", color: "var(--text-3)" }; // neutral — running/pending
+      return { background: "rgba(15,23,42,0.06)", color: "var(--text-3)" }; // neutral — running/pending
   }
 }
 
@@ -230,7 +230,7 @@ function NodeRow({
         {String(index + 1).padStart(2, "0")}
       </span>
       {index < STAGE_ORDER.length - 1 && (
-        <span className="absolute left-[11px] top-7 h-[calc(100%-4px)] w-px bg-[rgba(45,51,26,0.1)]" />
+        <span className="absolute left-[11px] top-7 h-[calc(100%-4px)] w-px bg-[rgba(15,23,42,0.1)]" />
       )}
       <button
         type="button"

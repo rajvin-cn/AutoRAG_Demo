@@ -58,7 +58,7 @@ export function PlaygroundPageClient() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <header>
-        {/* Was rgba(45,51,26,0.06) (near-white) on the light canvas -- effectively invisible
+        {/* Was rgba(15,23,42,0.06) (near-white) on the light canvas -- effectively invisible
             after the light-theme migration (13-Jul-2026 readability fix). */}
         <h1 style={{ fontSize: 24, fontWeight: 700, color: "var(--text-1)", marginBottom: 4 }}>Pipeline Playground</h1>
         <p style={{ fontSize: 13, color: "var(--text-3)" }}>
@@ -94,7 +94,7 @@ export function PlaygroundPageClient() {
               onKeyDown={(e) => e.key === "Enter" && handleRun()}
               style={{
                 width: "100%", padding: "9px 12px",
-                background: "rgba(45,51,26,0.04)", border: "1px solid hsl(var(--border))",
+                background: "rgba(15,23,42,0.04)", border: "1px solid hsl(var(--border))",
                 borderRadius: 8, color: "var(--text-1)", fontSize: 13,
               }}
             />
@@ -107,7 +107,7 @@ export function PlaygroundPageClient() {
               placeholder="optional"
               style={{
                 width: "100%", padding: "9px 12px",
-                background: "rgba(45,51,26,0.04)", border: "1px solid hsl(var(--border))",
+                background: "rgba(15,23,42,0.04)", border: "1px solid hsl(var(--border))",
                 borderRadius: 8, color: "var(--text-1)", fontSize: 13,
               }}
             />
@@ -122,7 +122,7 @@ export function PlaygroundPageClient() {
               onChange={(e) => setTopK(parseInt(e.target.value, 10) || 5)}
               style={{
                 width: "100%", padding: "9px 12px",
-                background: "rgba(45,51,26,0.04)", border: "1px solid hsl(var(--border))",
+                background: "rgba(15,23,42,0.04)", border: "1px solid hsl(var(--border))",
                 borderRadius: 8, color: "var(--text-1)", fontSize: 13,
               }}
             />
@@ -133,7 +133,7 @@ export function PlaygroundPageClient() {
             style={{
               padding: "9px 20px", borderRadius: 8,
               cursor: (query.trim() && !loading) ? "pointer" : "not-allowed",
-              background: (query.trim() && !loading) ? "#5B5CE2" : "rgba(45,51,26,0.1)",
+              background: (query.trim() && !loading) ? "#5B5CE2" : "rgba(15,23,42,0.1)",
               border: "1px solid transparent",
               color: (query.trim() && !loading) ? "hsl(var(--card))" : "var(--text-3)",
               fontSize: 13, fontWeight: 600, display: "flex", alignItems: "center", gap: 7,
@@ -174,7 +174,7 @@ export function PlaygroundPageClient() {
                 color: result.recall_at_5_measured ? "#10B981" : "var(--text-3)",
               },
             ].map(({ label, value, color }) => (
-              <div key={label} style={{ padding: "8px 10px", borderRadius: 6, background: "rgba(45,51,26,0.04)", border: "1px solid hsl(var(--border))", textAlign: "center" }}>
+              <div key={label} style={{ padding: "8px 10px", borderRadius: 6, background: "rgba(15,23,42,0.04)", border: "1px solid hsl(var(--border))", textAlign: "center" }}>
                 <div style={{ fontSize: 9, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 3 }}>{label}</div>
                 <div style={{ fontSize: 14, fontWeight: 700, color }}>{value}</div>
               </div>
@@ -183,7 +183,7 @@ export function PlaygroundPageClient() {
 
           {/* Top chunk preview */}
           {result.retrieved_chunks[0] && (
-            <div style={{ padding: 14, borderRadius: 8, background: "rgba(45,51,26,0.04)", border: "1px solid hsl(var(--border))", marginBottom: 12 }}>
+            <div style={{ padding: 14, borderRadius: 8, background: "rgba(15,23,42,0.04)", border: "1px solid hsl(var(--border))", marginBottom: 12 }}>
               <div style={{ fontSize: 10, color: "var(--text-3)", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.04em" }}>
                 Top Chunk (rank 1{result.retrieved_chunks[0].rerank_score !== null ? `, rerank score ${result.retrieved_chunks[0].rerank_score.toFixed(3)}` : ""})
               </div>

@@ -24,7 +24,7 @@ interface EvalHistoryChartProps {
 
 const TOOLTIP_STYLE = {
   backgroundColor: "hsl(var(--card))",
-  borderColor: "rgba(45,51,26,0.1)",
+  borderColor: "rgba(15,23,42,0.1)",
   borderRadius: "6px",
   fontSize: "12px",
   color: "var(--text-1)",
@@ -42,7 +42,7 @@ export function EvalHistoryChart({ history }: EvalHistoryChartProps) {
   return (
     <ResponsiveContainer width="100%" height={220}>
       <LineChart data={history} margin={{ top: 4, right: 16, left: -8, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgba(45,51,26,0.1)" />
+        <CartesianGrid strokeDasharray="3 3" stroke="rgba(15,23,42,0.1)" />
         <XAxis
           dataKey="label"
           stroke="var(--text-3)"

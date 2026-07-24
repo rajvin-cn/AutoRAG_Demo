@@ -51,7 +51,7 @@ export function HITLApprovalQueue({ pipelines, onActionComplete }: HITLApprovalQ
     return (
       <section className="d2-card flex min-h-[76px] items-center gap-3 px-4 py-3">
         <h2 className="shrink-0 text-sm font-semibold text-foreground">HITL Approval Queue</h2>
-        <span className="shrink-0 rounded-full bg-[rgba(45,51,26,0.04)] px-2 py-0.5 text-xs font-semibold text-text-3">0</span>
+        <span className="shrink-0 rounded-full bg-[rgba(15,23,42,0.04)] px-2 py-0.5 text-xs font-semibold text-text-3">0</span>
         <span className="truncate text-xs text-text-3">
           No runs awaiting approval &middot; borderline evaluations (0.70&ndash;0.84) will appear here
         </span>
@@ -82,7 +82,7 @@ export function HITLApprovalQueue({ pipelines, onActionComplete }: HITLApprovalQ
             </p>
           )}
 
-          <ul className="divide-y divide-[rgba(45,51,26,0.1)]">
+          <ul className="divide-y divide-[rgba(15,23,42,0.1)]">
             {pending.map((p) => {
               const run = p.latest_run!;
               const busy = actingId === run.id;

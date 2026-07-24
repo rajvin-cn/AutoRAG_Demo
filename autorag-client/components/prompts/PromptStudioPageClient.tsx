@@ -204,7 +204,7 @@ export function PromptStudioPageClient() {
                 onClick={() => { setSelectedId(p.id); setShowVersions(false); }}
                 style={{
                   display: "flex", alignItems: "center", gap: 10,
-                  padding: "10px 12px", borderRadius: 8, border: `1px solid ${active ? p.color + "50" : "rgba(45,51,26,0.1)"}`,
+                  padding: "10px 12px", borderRadius: 8, border: `1px solid ${active ? p.color + "50" : "rgba(15,23,42,0.1)"}`,
                   background: active ? `${p.color}12` : "hsl(var(--card))",
                   cursor: "pointer", textAlign: "left",
                 }}
@@ -217,7 +217,7 @@ export function PromptStudioPageClient() {
                   <FileCode style={{ width: 13, height: 13, color: p.color }} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 12, fontWeight: 600, color: active ? "rgba(45,51,26,0.04)" : "var(--text-3)" }}>{p.agent}</div>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: active ? "rgba(15,23,42,0.04)" : "var(--text-3)" }}>{p.agent}</div>
                   <div style={{ fontSize: 10, color: "var(--text-3)" }}>{p.version} · {p.lastUpdated}</div>
                 </div>
                 {active && <CheckCircle2 style={{ width: 12, height: 12, color: p.color, flexShrink: 0 }} />}
@@ -319,7 +319,7 @@ export function PromptStudioPageClient() {
             <pre style={{
               fontSize: 12, lineHeight: 1.7, color: "var(--text-1)",
               fontFamily: "monospace", margin: 0, whiteSpace: "pre-wrap",
-              background: "rgba(45,51,26,0.04)", borderRadius: 8, padding: 16,
+              background: "rgba(15,23,42,0.04)", borderRadius: 8, padding: 16,
               border: "1px solid rgba(99,120,255,0.08)",
             }}>
               {selected.template.replace(/{{ (\w+) }}/g, (_, v) => `\x1b[33m{{ ${v} }}\x1b[0m`)}
@@ -347,7 +347,7 @@ export function PromptStudioPageClient() {
                     placeholder={`Sample value for ${v}...`}
                     style={{
                       width: "100%", height: 72, padding: "8px 10px",
-                      background: "rgba(45,51,26,0.04)", border: "1px solid rgba(99,120,255,0.15)",
+                      background: "rgba(15,23,42,0.04)", border: "1px solid rgba(99,120,255,0.15)",
                       borderRadius: 6, color: "var(--text-1)", fontSize: 12, fontFamily: "monospace",
                       resize: "vertical",
                     }}

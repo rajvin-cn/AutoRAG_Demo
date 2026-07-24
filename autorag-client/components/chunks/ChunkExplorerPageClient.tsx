@@ -137,8 +137,8 @@ export function ChunkExplorerPageClient() {
               key={s}
               onClick={() => setActiveStrategy(s)}
               style={{
-                flex: 1, padding: "12px 16px", borderRadius: 10, border: `1px solid ${active ? color + "60" : "rgba(45,51,26,0.1)"}`,
-                background: active ? `${color}15` : "rgba(45,51,26,0.02)",
+                flex: 1, padding: "12px 16px", borderRadius: 10, border: `1px solid ${active ? color + "60" : "rgba(15,23,42,0.1)"}`,
+                background: active ? `${color}15` : "rgba(15,23,42,0.02)",
                 cursor: "pointer", textAlign: "left",
               }}
             >

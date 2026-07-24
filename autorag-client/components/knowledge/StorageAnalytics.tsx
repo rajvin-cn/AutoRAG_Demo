@@ -18,7 +18,7 @@ interface StorageAnalyticsProps {
 
 const TOOLTIP_STYLE = {
   backgroundColor: "hsl(var(--card))",
-  borderColor: "rgba(45,51,26,0.1)",
+  borderColor: "rgba(15,23,42,0.1)",
   borderRadius: "6px",
   fontSize: "12px",
   color: "var(--text-1)",
@@ -47,10 +47,10 @@ export function StorageAnalytics({ storageBytes, distribution }: StorageAnalytic
       ) : (
         <ResponsiveContainer width="100%" height={200}>
           <BarChart data={distribution} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(45,51,26,0.1)" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(15,23,42,0.1)" vertical={false} />
             <XAxis dataKey="status" stroke="var(--text-3)" tick={{ fontSize: 10, fill: "var(--text-3)" }} />
             <YAxis allowDecimals={false} stroke="var(--text-3)" tick={{ fontSize: 11, fill: "var(--text-3)" }} />
-            <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "rgba(45,51,26,0.06)" }} />
+            <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "rgba(15,23,42,0.06)" }} />
             <Bar dataKey="count" radius={[4, 4, 0, 0]}>
               {distribution.map((slice) => (
                 <Cell key={slice.status} fill={STATUS_COLOR[slice.status] ?? "#7c3aed"} />

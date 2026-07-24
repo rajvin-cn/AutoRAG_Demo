@@ -303,7 +303,7 @@ function ConfiguratorWizard() {
                   direct product review: "reminds users which pipeline they're
                   configuring." Real form state only -- "Default" for anything
                   not yet chosen at this step. */}
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 14px", padding: "10px 16px", borderRadius: 10, background: "rgba(45,51,26,0.03)", border: "1px solid hsl(var(--border))" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 14px", padding: "10px 16px", borderRadius: 10, background: "rgba(15,23,42,0.03)", border: "1px solid hsl(var(--border))" }}>
                 {[
                   { k: "Pipeline", v: form.name.trim() || "Untitled" },
                   { k: "Score Gate", v: `≥ ${form.faithfulnessGate}` },
@@ -360,7 +360,7 @@ function ConfiguratorWizard() {
                         key={doc.id}
                         style={{
                           display: "flex", alignItems: "center", gap: 10, padding: "10px 14px",
-                          borderRadius: 10, border: "1px solid hsl(var(--border))", background: "rgba(45,51,26,0.03)",
+                          borderRadius: 10, border: "1px solid hsl(var(--border))", background: "rgba(15,23,42,0.03)",
                         }}
                       >
                         <meta.icon
@@ -394,7 +394,7 @@ function ConfiguratorWizard() {
                       key={lbl}
                       style={{
                         display: "flex", gap: 14, padding: "14px 18px", borderRadius: 12,
-                        border: "1.5px dashed rgba(45,51,26,0.15)", background: "hsl(var(--muted))",
+                        border: "1.5px dashed rgba(15,23,42,0.15)", background: "hsl(var(--muted))",
                         alignItems: "flex-start", opacity: 0.55,
                       }}
                     >
@@ -425,7 +425,7 @@ function ConfiguratorWizard() {
                   style={{ padding: "16px 20px", borderRadius: 12, border: `2px solid ${form.chunkStrategy === s.id ? "var(--brand-1)" : "hsl(var(--border))"}`, background: form.chunkStrategy === s.id ? "rgba(37,99,235,0.10)" : "hsl(var(--muted))", cursor: "pointer" }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
-                    <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.chunkStrategy === s.id ? "var(--brand-1)" : "rgba(45,51,26,0.2)", background: form.chunkStrategy === s.id ? "var(--brand-1)" : "transparent" }} />
+                    <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.chunkStrategy === s.id ? "var(--brand-1)" : "rgba(15,23,42,0.2)", background: form.chunkStrategy === s.id ? "var(--brand-1)" : "transparent" }} />
                     <span style={{ fontSize: 14, fontWeight: 600, color: "var(--text-1)" }}>{s.label}</span>
                   </div>
                   <p style={{ fontSize: 13, color: "var(--text-3)", margin: "0 0 0 26px" }}>{s.desc}</p>
@@ -461,7 +461,7 @@ function ConfiguratorWizard() {
                   style={{ padding: "16px 20px", borderRadius: 12, border: `2px solid ${form.retrievalMode === m.id ? "var(--brand-2)" : "hsl(var(--border))"}`, background: form.retrievalMode === m.id ? "rgba(124,58,237,0.12)" : "hsl(var(--muted))", cursor: "pointer" }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
-                    <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.retrievalMode === m.id ? "var(--brand-2)" : "rgba(45,51,26,0.2)", background: form.retrievalMode === m.id ? "var(--brand-2)" : "transparent" }} />
+                    <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.retrievalMode === m.id ? "var(--brand-2)" : "rgba(15,23,42,0.2)", background: form.retrievalMode === m.id ? "var(--brand-2)" : "transparent" }} />
                     <span style={{ fontSize: 14, fontWeight: 600, color: "var(--text-1)" }}>{m.label}</span>
                   </div>
                   <p style={{ fontSize: 13, color: "var(--text-3)", margin: "0 0 0 26px" }}>{m.desc}</p>
@@ -480,7 +480,7 @@ function ConfiguratorWizard() {
               <div style={{ display: "flex", gap: 12 }}>
                 {[{ k: "rerankEnabled", v: form.rerankEnabled, label: "Cohere Rerank v3" }, { k: "hydeEnabled", v: form.hydeEnabled, label: "HyDE Expansion" }].map(({ k, v, label: lbl }) => (
                   <button key={k} onClick={() => set(k, !v)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 16px", borderRadius: 8, border: "1.5px solid", borderColor: v ? "var(--brand-1)" : "hsl(var(--border))", background: v ? "rgba(37,99,235,0.12)" : "hsl(var(--muted))", fontSize: 13, fontWeight: 600, color: v ? "var(--brand-1)" : "var(--text-3)", cursor: "pointer" }}>
-                    <div style={{ width: 14, height: 14, borderRadius: 3, background: v ? "var(--brand-1)" : "transparent", border: "2px solid", borderColor: v ? "var(--brand-1)" : "rgba(45,51,26,0.2)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <div style={{ width: 14, height: 14, borderRadius: 3, background: v ? "var(--brand-1)" : "transparent", border: "2px solid", borderColor: v ? "var(--brand-1)" : "rgba(15,23,42,0.2)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                       {v && <Check style={{ width: 9, height: 9, color: "var(--text-1)" }} />}
                     </div>
                     {lbl}
@@ -503,7 +503,7 @@ function ConfiguratorWizard() {
                   style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", borderRadius: 12, border: `2px solid ${form.llm === l.id ? "var(--brand-1)" : "hsl(var(--border))"}`, background: form.llm === l.id ? "rgba(37,99,235,0.12)" : "hsl(var(--muted))", cursor: "pointer" }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.llm === l.id ? "var(--brand-1)" : "rgba(45,51,26,0.2)", background: form.llm === l.id ? "var(--brand-1)" : "transparent" }} />
+                    <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.llm === l.id ? "var(--brand-1)" : "rgba(15,23,42,0.2)", background: form.llm === l.id ? "var(--brand-1)" : "transparent" }} />
                     <span style={{ fontSize: 14, fontWeight: 600, color: "var(--text-1)" }}>{l.label}</span>
                     <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(37,99,235,0.10)", color: "var(--brand-1)" }}>{l.badge}</span>
                   </div>
@@ -580,7 +580,7 @@ function ConfiguratorWizard() {
             <button
               onClick={() => setStep((s) => Math.max(1, s - 1))}
               disabled={step === 1}
-              style={{ padding: "10px 22px", borderRadius: 8, border: "1.5px solid rgba(45,51,26,0.15)", background: "hsl(var(--muted))", fontSize: 14, fontWeight: 600, color: step === 1 ? "var(--text-3)" : "var(--text-3)", cursor: step === 1 ? "not-allowed" : "pointer" }}
+              style={{ padding: "10px 22px", borderRadius: 8, border: "1.5px solid rgba(15,23,42,0.15)", background: "hsl(var(--muted))", fontSize: 14, fontWeight: 600, color: step === 1 ? "var(--text-3)" : "var(--text-3)", cursor: step === 1 ? "not-allowed" : "pointer" }}
             >
               Back
             </button>

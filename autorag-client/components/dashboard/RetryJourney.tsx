@@ -25,7 +25,7 @@ function Step({ label, color, children }: { label: string; color: string; childr
     <div className="flex gap-3">
       <div className="flex flex-col items-center">
         <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} />
-        <span className="mt-1 w-px flex-1 bg-[rgba(45,51,26,0.1)]" />
+        <span className="mt-1 w-px flex-1 bg-[rgba(15,23,42,0.1)]" />
       </div>
       <div className="min-w-0 flex-1 pb-4">
         <p className="text-[10px] font-semibold uppercase tracking-widest" style={{ color }}>
@@ -115,7 +115,7 @@ export function RetryJourney({
                 <span
                   className="rounded-full px-1.5 py-0.5 font-mono font-semibold"
                   style={{
-                    backgroundColor: c.selected ? "#F5F3FF" : "rgba(45,51,26,0.06)",
+                    backgroundColor: c.selected ? "#F5F3FF" : "rgba(15,23,42,0.06)",
                     color: c.selected ? "#8B5CF6" : "var(--text-3)",
                   }}
                 >
