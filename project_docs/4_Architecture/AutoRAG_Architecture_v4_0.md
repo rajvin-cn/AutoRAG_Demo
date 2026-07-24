@@ -454,17 +454,23 @@ Masked Document (never PII exposed downstream)
 
 ### Audit Log — INSERT-ONLY
 
-14 event types recorded, never modified or deleted (see `APPROVED_EVENT_TYPES` in
-`autorag-server/app/models/audit_log.py`). **(v4.0)** No new event type was required — Apply
-Improvement / Optimize / Rollback actions reuse `pipeline_updated`, `eval_started`/`eval_completed`,
-and `rollback_triggered` as appropriate, each carrying its own `x_trace_id`.
+13 event types recorded, never modified or deleted (see `APPROVED_EVENT_TYPES` in
+`autorag-server/app/models/audit_log.py`; 12 original + `guardrail_blocked` added via
+migration 0007, 03-Jul-2026). **(v4.0)** No new event type was required — Apply
+Improvement / Optimize / Rollback actions reuse `eval_completed` and `rollback_triggered`
+as appropriate, each carrying its own `x_trace_id`.
 
 ```sql
 CREATE RULE audit_log_no_update AS ON UPDATE TO audit_log DO INSTEAD NOTHING;
 CREATE RULE audit_log_no_delete AS ON DELETE TO audit_log DO INSTEAD NOTHING;
 ```
 
-Event types: pipeline_created, pipeline_updated, ingest_started, ingest_completed, eval_started, eval_completed, deploy_started, deploy_completed, rollback_triggered, hitl_approved, hitl_rejected, cost_limit_exceeded, guardrail_blocked, pii_redacted
+Event types (corrected 24-Jul-2026 audit -- this list previously named 14 invented event
+types, e.g. `pipeline_created`/`ingest_started`/`deploy_started`, that don't exist in the
+real `APPROVED_EVENT_TYPES` frozenset): `ingestion_started`, `query_executed`,
+`eval_completed`, `improvement_triggered`, `deployment_approved`, `deployment_rejected`,
+`hitl_approved`, `hitl_rejected`, `rollback_triggered`, `pii_detected`,
+`adversarial_blocked`, `cost_limit_exceeded`, `guardrail_blocked`
 
 ### (v4.0) Version Isolation as a Governance Rule
 
