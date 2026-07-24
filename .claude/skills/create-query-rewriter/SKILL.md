@@ -19,7 +19,7 @@ Build the Query Rewriter node to optimize user queries before they hit the embed
 ## Requirements
 
 - **Multi-Form**: Generate 3 forms of the query: (1) Literal, (2) Semantic Intent, (3) Keyword-heavy.
-- **Latency**: Must execute in `< 50ms` using Gemini Flash 3.5.
+- **Latency**: Must execute in `< 100ms` using Gemini Flash 3.5 (matches `docs/AGENT_COST_AND_LATENCY_GUIDE.md`'s Agent 2 target).
 - **Context Awareness**: Use the last 2 turns of conversation history if available.
 
 ## Anti-Patterns
