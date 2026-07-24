@@ -26,4 +26,6 @@ This command triggers the deployment process for the AutoRAG production stack.
 3. **Trigger Pipeline**:
    - Initiate the 8-stage gate chain (Build -> Security Scan -> Integration -> Canary).
 4. **Post-Deployment**:
-   - Log the event to the `audit_log` as `pipeline.deployed`.
+   - Emit the `workflow.completed` webhook (per `specs/agents/09-deployer.md`) and write the
+     matching `audit_log` entry using one of the 13 real approved event types
+     (`app/models/audit_log.py`'s `APPROVED_EVENT_TYPES` — not an invented name).

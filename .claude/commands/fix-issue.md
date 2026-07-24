@@ -17,7 +17,7 @@ Analyzes and resolves bugs in the AutoRAG platform.
 ## Instructions
 
 1. **Root Cause Analysis**:
-   - For RAG issues, identify the specific agent failure (using the 5-part taxonomy).
+   - For RAG issues, identify the specific agent failure (using the 6-part F-01..F-06 taxonomy).
    - For Infra issues, check the ECS Fargate logs or Supabase PostgreSQL migration state.
 2. **Architectural Guardrails**:
    - Ensure the fix does not introduce **state pollution** in the LangGraph loop.

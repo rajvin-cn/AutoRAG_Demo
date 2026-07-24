@@ -138,7 +138,7 @@ These must work identically before and after any refactor:
 
 - Custom PII masking called before every LLM dispatch
 - `audit_log` only ever receives INSERT — no UPDATE or DELETE
-- `audit_log` event_type is one of the 12 approved types
+- `audit_log` event_type is one of the 13 approved types (12 original + `guardrail_blocked`, migration 0007)
 - Unified Score gate (≥ 0.85) still enforced before ECS deploy
 - Faithfulness gate (< 0.5 = block) still enforced in EvaluationService
 - Adversarial gate (pass_rate < 1.0 = block) still enforced

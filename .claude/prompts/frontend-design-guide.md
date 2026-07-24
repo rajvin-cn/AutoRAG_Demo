@@ -40,18 +40,23 @@ superseded by **ADR-008 (12-Jul-2026)** — the platform is now **light-first**.
 Dark mode remains supported as an opt-in, not the default; `/login` is the one
 documented dark-mode exception.
 
+⚠️ CORRECTED AGAIN 24-Jul-2026: the indigo-based light tokens this section
+listed after the first correction (`#F6F8FC` canvas, `#5B5CE2` accent) were
+themselves superseded by **ADR-010** — a 5-color earth-tone palette. Table
+below updated to match.
+
 The authoritative token set lives in **[`.claude/docs/frontend_design.md`](../docs/frontend_design.md)**
 — read it before building any component. Summary:
 
 | Role              | Hex       | Usage                    |
 | ----------------- | --------- | ------------------------ |
-| Canvas            | `#F6F8FC` | Page background          |
-| Card surface      | `#FFFFFF` | Cards, panels             |
-| Secondary surface | `#F1F5F9` | Nested/alt surfaces      |
-| Border            | `#E6EAF0` | Card borders, dividers   |
-| Primary text      | `#172033` | Headings, labels         |
-| Secondary text    | `#667085` | Descriptions, captions   |
-| Primary accent    | `#5B5CE2` | Buttons, active states   |
+| Canvas            | `#fffdf3` | Page background          |
+| Card surface      | `#fefbf5` | Cards, panels             |
+| Secondary surface | `#f6f8ea` | Nested/alt surfaces      |
+| Border            | `#eedac7` | Card borders, dividers   |
+| Primary text      | `#2d331a` | Headings, labels         |
+| Secondary text    | `#64411f` | Descriptions, captions   |
+| Primary accent    | `#c58341` | Buttons, active states   |
 
 Success/Warning/Danger stay `emerald-500` / `amber-500` / `red-500` per the score
 thresholds below. Functional stage colors (Build/Evaluate/Observe/Diagnose/
@@ -277,7 +282,7 @@ function useFadeIn() {
 
 ## Rules for AI Assistants (enforce these)
 
-1. Light theme by default (ADR-008) — canvas `#F6F8FC`, card `#FFFFFF`; dark mode is opt-in only (`/login` excepted)
+1. Light theme by default (ADR-008, earth-tone tokens per ADR-010) — canvas `#fffdf3`, card `#fefbf5`; dark mode is opt-in only (`/login` excepted)
 2. Mobile-first — build for phone, scale up with `md:` and `lg:`
 3. Tailwind classes only — never inline styles
 4. Spacing: always Tailwind scale — never arbitrary values like `p-[13px]`

@@ -79,7 +79,7 @@ If diff is incomplete, list missing files and stop — do not guess at unshown c
 
 - [ ] **Custom PII masking** called BEFORE any LLM call in ingestion path
 - [ ] **audit_log** — only INSERT operations, never UPDATE or DELETE
-- [ ] **audit_log event_type** — only the 12 approved types used
+- [ ] **audit_log event_type** — only the 13 approved types used (12 original + `guardrail_blocked`)
 - [ ] **`pipeline_chunks` queries** — every read/write scoped by `organization_id` AND `pipeline_version`, no exceptions (Version 4.0, migration 0016 — see `docs/DB_SCHEMA.md`)
 - [ ] **Unified Score gate** — deploy path checks score ≥ 0.85 before ECS deploy
 - [ ] **Faithfulness gate** — faithfulness < 0.5 must hard-block deployment
@@ -99,7 +99,7 @@ If diff is incomplete, list missing files and stop — do not guess at unshown c
 - [ ] HTTP status codes match Rule 35 (400/401/403/404/422/500 — no 200 for failures)
 - [ ] All responses use standard wrapper: `{ status, data, error, request_id }`
 - [ ] `X-Trace-ID` propagated from API → LangGraph node → audit_log
-- [ ] Long-running jobs dispatched to LangGraph workers via Redis, not blocking the API response
+- [ ] Long-running jobs dispatched via FastAPI `BackgroundTasks`, not blocking the API response (no Redis-backed task queue exists today — see `adr/005-supabase.md`'s R-052/R-050 correction)
 
 ---
 
@@ -135,7 +135,7 @@ If diff is incomplete, list missing files and stop — do not guess at unshown c
 - [ ] No API URLs hardcoded — use environment variables
 - [ ] Loading, error, and empty states handled explicitly
 - [ ] Accessible markup — labels, focus states, keyboard navigation
-- [ ] Light theme applied by default (canvas `#F6F8FC`, card `#FFFFFF`) per Rule 25 / ADR-008 — dark mode is opt-in only (`/login` is the documented exception)
+- [ ] Light theme applied by default (canvas `#fffdf3`, card `#fefbf5`) per Rule 25 / ADR-008 / ADR-010 (earth-tone tokens) — dark mode is opt-in only (`/login` is the documented exception)
 - [ ] Tailwind classes only — no inline styles
 
 ---
@@ -200,8 +200,8 @@ Each issue must include:
 | P4 (Supabase Vector (pgvector) + Retrieval) | Collection naming, HNSW config, no dimension mixing                  |
 | P5 (Evaluation)         | Unified Score formula, faithfulness gate, adversarial gate           |
 | P6 (LangGraph)          | Stateless nodes, PostgresSaver, conditional edges, PII stripped      |
-| P7 (Frontend)           | Dark theme, TypeScript, no hardcoded URLs                            |
-| P8 (Agents)             | Diagnoser 5 failure types, Improver 3-tier approval                  |
+| P7 (Frontend)           | Light theme by default (ADR-008/ADR-010), TypeScript, no hardcoded URLs |
+| P8 (Agents)             | Diagnoser 6 failure types (F-01..F-06), Improver 3-tier approval     |
 | P9 (Notifications)      | No PII in webhook payloads, HMAC signing                             |
 | P10 (Deployment)        | ECS Fargate only, Prometheus/Grafana alerts, Blue/Green                      |
 

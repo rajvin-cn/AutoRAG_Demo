@@ -290,9 +290,11 @@ def test_<issue>_regression():
     ...
 ```
 
-**TypeScript (Jest):**
+**TypeScript (Vitest — the approved frontend test framework, not Jest):**
 
 ```typescript
+import { it, expect } from 'vitest';
+
 it('regression: <issue>', () => {
   // Fails without fix for: <description>
 });
