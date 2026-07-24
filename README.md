@@ -83,7 +83,7 @@ User uploads documents
               ⏪ Instant Rollback       🔬 Observer keeps watching
 ```
 
-The system runs **9 specialized AI agents** in a closed loop that never stops — after a pipeline deploys, the agents keep watching and improving it automatically. Full agent-by-agent breakdown, GraphState contract, and the 7-phase execution history: **[.claude/docs/ARCHITECTURE.md](.claude/docs/ARCHITECTURE.md)**.
+The system runs **9 specialized AI agents** in a closed loop that never stops — after a pipeline deploys, the agents keep watching and improving it automatically. Full agent-by-agent breakdown, GraphState contract, and the 8-phase execution history: **[.claude/docs/ARCHITECTURE.md](.claude/docs/ARCHITECTURE.md)**.
 
 [↑ Back to Table of Contents](#table-of-contents)
 

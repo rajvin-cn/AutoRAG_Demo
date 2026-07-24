@@ -229,8 +229,16 @@ mediaStorage/
 # Local reference docs (not committed)
 mydocs/
 
-# Claude Code auto-memory — never committed (MEMORY.md security rule)
+# Claude Code auto-memory — never committed (MEMORY.md security rule). This
+# targets Claude Code's global cross-session memory, which lives entirely
+# outside this repo (in the user's home directory) and was never at risk of
+# being committed anyway. The bare pattern below was found (25-Jul-2026)
+# to also silently catch this project's own tracked .claude/memory/
+# institutional-memory folder -- e.g. .claude/memory/session_02jul_2026_merges.md
+# existed on disk, was referenced by .claude/MEMORY.md, but had never
+# actually been committed because of this rule. Excluded below.
 memory/
+!.claude/memory/
 
 
 # ════════════════════════════════════════════════════════════════════════
