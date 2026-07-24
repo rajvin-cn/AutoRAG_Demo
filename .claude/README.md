@@ -58,7 +58,8 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 │   ├── 006-agent-metrics-table.md # agent_metrics table for per-node cost tracking
 │   ├── 007-observability-stack.md # Prometheus+Grafana retained; OTel/Tempo deferred to Phase 2
 │   ├── 008-light-first-theme.md   # Frontend flipped light-first (was dark-first)
-│   └── 009-dark-first-theme-reversal.md # /login kept dark/animated as a documented exception
+│   ├── 009-dark-first-theme-reversal.md # Not accepted -- superseded by 010
+│   └── 010-earth-tone-retheme.md  # Earth-tone palette adopted as light-first token source
 │
 ├── rules/                   # 18 CODING STANDARDS (REQUIRED)
 │   ├── 00-global-architect.md        # Rule 0: Clean architecture

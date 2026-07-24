@@ -158,7 +158,8 @@ Technology decisions and their rationale live in dedicated ADR files:
 | [006-agent-metrics-table.md](adr/006-agent-metrics-table.md) | `agent_metrics` table for per-node cost/latency (Rule 86) — ✅ Approved 02-Jul-2026; F-12 ✅ DONE (migration 0006 applied 03-Jul-2026, agent_metrics table live) |
 | [007-observability-stack.md](adr/007-observability-stack.md) | Prometheus + Grafana + MLflow retained; OpenTelemetry/Tempo deferred to Phase 2; 5 alternatives rejected; 4 V4 enhancements approved without ADR gate — ✅ Accepted 09-Jul-2026 |
 | [008-light-first-theme.md](adr/008-light-first-theme.md) | Frontend theme flipped light-first (was dark-first) — ✅ Accepted 12-Jul-2026 |
-| [009-dark-first-theme-reversal.md](adr/009-dark-first-theme-reversal.md) | Rule 25's dark-first wording was never actually accepted; `/login` kept dark/animated as a documented exception — ✅ Accepted |
+| [009-dark-first-theme-reversal.md](adr/009-dark-first-theme-reversal.md) | Dark-first reversal proposal — **not accepted**, never carried into the governing rule file; superseded by 010 |
+| [010-earth-tone-retheme.md](adr/010-earth-tone-retheme.md) | Earth-tone palette adopted as the platform's light-first token source (implements ADR-008, closes ADR-009) — ✅ Accepted, Mahesh Kumar, 24-Jul-2026 |
 
 Add new ADRs to `adr/` when making significant technology or architecture changes.
 

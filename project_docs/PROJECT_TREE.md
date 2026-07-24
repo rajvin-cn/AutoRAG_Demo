@@ -751,7 +751,7 @@ Governance, rules, specs, and memory for the entire project.
 |
 |-- CLAUDE.md                     <- MASTER CONTRACT (read before writing any code)
 |-- PLAN.md                       <- 8-phase roadmap + 28-engineer team matrix (Phase A-H)
-|-- TASK_TRACKER.md               <- Unified execution board -- 107/108 DONE, G-7 OPEN
+|-- TASK_TRACKER.md               <- Unified execution board -- 121/122 DONE (Phases A-H combined, incl. Phase H/Version 4.0's 13 tasks), G-7 OPEN. 107/108 is the Phase A-G-only subtotal (see the HTML tracker and README.md's "Version 4.0 delivered as separate post-MVP work" framing) -- both figures are correct for their stated scope; TASK_TRACKER.md's own header and Section 5 Summary line state 121/122 as the combined total
 |-- MEMORY.md                     <- Institutional memory index
 |-- README.md                     <- .claude/ navigation guide
 |-- settings.json                 <- Claude Code hooks + permissions config
@@ -1182,10 +1182,16 @@ figure); Architectural Decision Records statistic corrected 9->10; core/dependen
 services/evaluation_service.py one-liners updated to reflect the R-054 fix and Unified Score v1.2
 sub-formulas; scripts/ listing gained check-api-contract.sh/.ps1 (pre-existing gap) and the new
 check-alert-metrics.py; alerts/autorag-alerts.yml description updated to note RedisQueueDepthHigh's
-removal. Noted, not yet resolved: TASK_TRACKER.md description (Section 5) says "121/122 DONE,
-G-7 OPEN" while Section 13's Repository Statistics says "107/108 Phase A-G tasks" for what reads
-as the same underlying count -- to be reconciled against the real TASK_TRACKER.md content in a
-follow-up pass.*
+removal.*
+*24-Jul-2026 (follow-up pass, resumed .claude/ deep-dive audit): resolved the 121/122 vs 107/108
+discrepancy flagged above by reading the real TASK_TRACKER.md directly. Both figures are correct
+for their stated scope -- TASK_TRACKER.md's own header and Section 5 Summary line state 121/122 as
+the combined Phase A-H total (incl. Phase H/Version 4.0's 13 tasks, added 20-Jul-2026); 107/108 is
+the Phase A-G-only subtotal that predates Phase H, matching what the live HTML tracker actually
+displays (it has no Phase H rows at all -- a real, separate gap, not just a stale number) and what
+README.md's "Version 4.0 delivered as separate post-MVP work" framing deliberately scopes to. Fixed
+this file's own line 754, which previously stated "107/108" without qualifying the scope; also
+added the missing ADR-010 entry to MEMORY.md's ADR Index (was still listing only 001-009).*
 *21-Jul-2026: Version 4.0 deep-dive audit. Migration count 14->16 (0015, 0016 -- Immutable
 Versioned Indexes); API route count 38->46 (apply-improvement, versions, optimize, rollback);
 frontend page count 37->38 (/evolution added); component groups 22->23 (optimizer/ added);

@@ -75,6 +75,22 @@ Foundation     Orchestration  Hardening    Core Impl   Integration   Go-Live    
 
 ## 5. Detailed Phase Execution
 
+> **Scope note (added 24-Jul-2026, `.claude/` deep-dive audit):** the checklists below are the
+> original Phase 1 planning draft, written before the project restructured into the 8-phase
+> (A–H) / per-task-ID scheme reflected in §4's Master Phases table and in `TASK_TRACKER.md`. Two
+> known artifacts of that restructure, left as-is rather than rewritten (they're historical
+> planning content, not live status):
+> - This section's "Phase C" heading below is titled "Hardening & ECS Production" — the *original*
+>   Phase C theme — while §4's table (and `TASK_TRACKER.md`'s C-1..C-9) now call Phase C
+>   "Platform Setup & Team Readiness." The two names describe different content from different
+>   points in the plan's evolution; they were never reconciled when Phase C was repurposed.
+> - Phases D through H have no detailed checklist section here at all — their real, current
+>   task-level tracking lives entirely in `TASK_TRACKER.md`, which is the authoritative single
+>   source of truth for task status (per `CLAUDE.md` §4).
+>
+> For current phase status, always use §4 above or `TASK_TRACKER.md` — not the checkbox states
+> below, which reflect the plan as originally drafted, not live completion.
+
 ### Phase A — Core MVP & Evaluation Runtime
 
 **Goal:** Backend API shell operational; Custom PII scanning active; semantic/hierarchical/late chunking and Cohere reranking working; 3-Layer Evaluator returning `Unified Score >= 0.85` deploy gate.

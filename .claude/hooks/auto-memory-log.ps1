@@ -1,9 +1,15 @@
 # .claude/hooks/auto-memory-log.ps1
 # AutoRAG v3.0 — Automatic Session Activity Logger
 # Appends a timestamped entry to .claude/SESSION_LOG.md whenever governance
-# or spec files are edited. Triggered by Claude Code PostToolUse (Write|Edit).
+# or spec files are edited. Triggered by Claude Code PostToolUse (Write|Edit)
+# -- already registered in .claude/settings.json's hooks.PostToolUse array.
 #
-# To activate: add this to .claude/settings.json hooks → PostToolUse matchers.
+# NOTE (24-Jul-2026 audit): this script uses Set-Content/Add-Content for file
+# I/O, which CLAUDE.md SS12's Windows Script Encoding Rules says to avoid in
+# favor of [System.IO.File]::ReadAllText/WriteAllText -- left as-is since the
+# content written here (timestamps, file paths) is ASCII-only in practice, but
+# flagging so a future edit that adds non-ASCII content doesn't hit CP1252
+# corruption silently.
 
 $ErrorActionPreference = "Continue"
 

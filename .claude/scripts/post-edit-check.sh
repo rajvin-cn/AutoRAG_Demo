@@ -15,10 +15,10 @@ if [ -d "$ROOT/autorag-server" ]; then
 
     if command -v uv &>/dev/null; then
         echo "  ruff check..."
-        uv run --directory "$ROOT/autorag-server" ruff check autorag-server/app || { echo "  ruff: FAILED"; EXIT_CODE=1; }
+        uv run --directory "$ROOT/autorag-server" ruff check app || { echo "  ruff: FAILED"; EXIT_CODE=1; }
 
         echo "  mypy..."
-        uv run --directory "$ROOT/autorag-server" mypy autorag-server/app \
+        uv run --directory "$ROOT/autorag-server" mypy app \
             --ignore-missing-imports \
             --config-file "$ROOT/autorag-server/pyproject.toml" || { echo "  mypy: FAILED"; EXIT_CODE=1; }
 

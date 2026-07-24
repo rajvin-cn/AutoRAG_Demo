@@ -14,11 +14,11 @@ if (Test-Path "$root\autorag-server") {
     $uvAvailable = Get-Command uv -ErrorAction SilentlyContinue
     if ($uvAvailable) {
         Write-Host "  ruff check..." -ForegroundColor Gray
-        uv run --directory "$root\autorag-server" ruff check autorag-server/app
+        uv run --directory "$root\autorag-server" ruff check app
         if ($LASTEXITCODE -ne 0) { Write-Host "  ruff: FAILED" -ForegroundColor Red }
 
         Write-Host "  mypy..." -ForegroundColor Gray
-        uv run --directory "$root\autorag-server" mypy autorag-server/app --ignore-missing-imports --config-file "$root\autorag-server\pyproject.toml"
+        uv run --directory "$root\autorag-server" mypy app --ignore-missing-imports --config-file "$root\autorag-server\pyproject.toml"
         if ($LASTEXITCODE -ne 0) { Write-Host "  mypy: FAILED" -ForegroundColor Red }
 
         Write-Host "  pytest..." -ForegroundColor Gray
