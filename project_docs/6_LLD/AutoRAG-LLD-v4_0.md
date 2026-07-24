@@ -394,7 +394,9 @@ Services abstract business logic. **(v4.0 adds `OptimizerService`)**:
 - `create_version(pipeline_id, config)` → PipelineVersion — **(v4.0) two real bugs fixed here**: this method previously never persisted `config` onto the `Pipeline.active_config` column (only wrote to the audit log), and never incremented `pipeline.current_version` in the DB. Both fixed as a v4.0 prerequisite — everything else in the Optimizer depends on this method being trustworthy.
 
 **EvaluationService**
-- `compute_unified_score(retrieval, quality, faithfulness, latency, cost)` → float
+- `compute_unified_score(recall, quality, faithfulness, latency_p95_ms, cost_usd)` → float
+- `compute_retrieval_score(context_precision, context_recall)` → float — **(v1.2, 24-Jul-2026)** `0.5*ContextPrecision + 0.5*ContextRecall`, feeds `compute_unified_score()`'s `recall` arg
+- `compute_quality_score(answer_relevancy, answer_correctness)` → float — **(v1.2, 24-Jul-2026)** `0.6*AnswerCorrectness + 0.4*AnswerRelevancy`, falls back to `AnswerRelevancy` alone when `answer_correctness` is `None` (no ground truth)
 - `compute_ragas(question, context, answer)` → dict
 - `check_adversarial_hallucination(question, answer)` → bool
 
@@ -490,7 +492,9 @@ class OptimizerService:
 
 ## 9. Unified Score Algorithm
 
-**Unchanged in v4.0** — this exact function is called identically whether the calling context is a standard `/evaluate` dispatch or an `OptimizerService`-driven Apply Improvement / Optimize iteration.
+**Top-level formula and weights unchanged in v4.0** — this exact function is called identically whether the calling context is a standard `/evaluate` dispatch or an `OptimizerService`-driven Apply Improvement / Optimize iteration.
+
+> **Correction (24-Jul-2026, formula v1.2)**: `retrieval_score` and `quality_score` below are no longer opaque single-metric inputs. `retrieval_score` is now `compute_retrieval_score()` = `0.5*ContextPrecision + 0.5*ContextRecall` (previously raw `context_recall` alone). `quality_score` is now `compute_quality_score()` = `0.6*AnswerCorrectness + 0.4*AnswerRelevancy`, falling back to `AnswerRelevancy` alone when no ground truth is seeded for the run (previously `answer_relevancy` alone, then briefly a 4-metric blend that double-counted `context_precision`/`context_recall` against `retrieval_score` — v1.2 fixes that). Both new functions live in `autorag-server/app/services/evaluation_service.py`, called from `app/graph/nodes/evaluator.py`. `compute_unified_score()` itself — shown below — is unchanged; only what its two inputs are made of changed.
 
 ```python
 def compute_unified_score(

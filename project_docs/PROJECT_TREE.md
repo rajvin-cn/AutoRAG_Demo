@@ -110,13 +110,13 @@ autorag-server/
 |   |   |-- config.py             <- Pydantic settings (validates all env vars at startup)
 |   |   |-- config_loader.py      <- G-1: lru_cache singleton for slo.yaml + model_pricing.yaml
 |   |   |-- database.py           <- SQLAlchemy async engine + AsyncSessionLocal
-|   |   |-- dependencies.py       <- Shared FastAPI dependency injectors (DB session, etc.)
+|   |   |-- dependencies.py       <- Shared FastAPI dependency injectors (DB session, etc.); get_organization_id() derives tenant scope from the verified JWT via auth/dependencies.py, never a request header (R-054 fix, 24-Jul-2026)
 |   |   |-- exceptions.py         <- Custom exception classes (AutoRAGError hierarchy)
 |   |   |-- state.py              <- GraphState schema (AUTHORITATIVE -- 76 fields, FROZEN CONTRACT)
 |   |   `-- workflow.py           <- LangGraph DAG: build_autorag_graph() + _route_after_observer()
 |   |
 |   |-- auth/                     <- Authentication + authorization
-|   |   |-- dependencies.py       <- get_current_user() -- Supabase JWT verify (ECC P-256); local env bypass for demo
+|   |   |-- dependencies.py       <- get_current_user() -- Supabase JWT verify (HS256, symmetric secret via SUPABASE_JWT_SECRET, not ECC); local env bypass for demo
 |   |   |-- middleware.py         <- CORS + auth middleware
 |   |   |-- schemas.py            <- AuthenticatedUser + token schemas
 |   |   `-- __init__.py
@@ -149,7 +149,7 @@ autorag-server/
 |   |   |-- deployment_service.py     <- ECS Blue/Green promotion logic
 |   |   |-- document_service.py       <- Document lifecycle + Supabase signed download URLs (F-17)
 |   |   |-- embedding_service.py      <- Embedding calls via resolve_gemini() (768-dim FROZEN); EURI default, direct Gemini since 17-Jul-2026
-|   |   |-- evaluation_service.py     <- Unified Score orchestration
+|   |   |-- evaluation_service.py     <- Unified Score orchestration; compute_retrieval_score()/compute_quality_score() (v1.2, 24-Jul-2026) blend RAGAS sub-metrics without double-counting
 |   |   |-- guardrail_service.py      <- High-level guardrail orchestration
 |   |   |-- image_processor.py        <- Gemini Vision OCR for scanned PDFs
 |   |   |-- llm_service.py            <- LLM chain via resolve_chat_provider_chain(), config'd by CHAT_PROVIDER_ORDER (default Gemini Flash 3.5 -> KiMi K2.6 -> Gemini 3.5); ONLY cost calc here (Rule 86)
@@ -751,23 +751,24 @@ Governance, rules, specs, and memory for the entire project.
 |
 |-- CLAUDE.md                     <- MASTER CONTRACT (read before writing any code)
 |-- PLAN.md                       <- 8-phase roadmap + 28-engineer team matrix (Phase A-H)
-|-- TASK_TRACKER.md               <- Unified execution board -- 121/122 DONE, G-7 OPEN
+|-- TASK_TRACKER.md               <- Unified execution board -- 107/108 DONE, G-7 OPEN
 |-- MEMORY.md                     <- Institutional memory index
 |-- README.md                     <- .claude/ navigation guide
 |-- settings.json                 <- Claude Code hooks + permissions config
 |-- settings.local.json           <- [GITIGNORED] Local-only Claude Code personal overrides
 |-- V4-PLAN.md                    <- [GITIGNORED] Version 5 private roadmap (guardrails/observability/ingestion scope; renamed from informal "V4" 20-Jul-2026, filename kept)
 |
-|-- adr/                          <- 9 Architectural Decision Records
+|-- adr/                          <- 10 Architectural Decision Records
 |   |-- 001-langgraph.md          <- Why LangGraph
 |   |-- 002-gemini.md             <- Why Gemini (Flash 3.5 primary + KiMi K2.6 fallback)
 |   |-- 003-fargate.md            <- Why ECS Fargate for Phase 1
 |   |-- 004-unified-score.md      <- Why weighted Unified Score gate
-|   |-- 005-supabase.md           <- Why Supabase (PostgreSQL + Vector + Storage)
+|   |-- 005-supabase.md           <- Why Supabase (PostgreSQL + Vector + Storage); corrected 24-Jul-2026 -- Redis "async task queue" language was target-topology, not current (R-052/R-050)
 |   |-- 006-agent-metrics-table.md <- agent_metrics table approved (F-12)
 |   |-- 007-observability-stack.md <- Prometheus + Grafana observability stack decision (G-5)
 |   |-- 008-light-first-theme.md  <- Frontend theme flip: dark-first -> light-first (12-Jul-2026)
-|   `-- 009-dark-first-theme-reversal.md <- /login kept dark/animated as a documented exception
+|   |-- 009-dark-first-theme-reversal.md <- unaccepted draft; a dark-first reversal found unilaterally implemented in code, superseded by 010
+|   `-- 010-earth-tone-retheme.md <- Earth-tone token implementation, brought codebase back in line with Rule 25 (24-Jul-2026)
 |
 |-- rules/                        <- 18 CODING STANDARDS
 |   |-- 00-global-architect.md
@@ -819,14 +820,14 @@ Governance, rules, specs, and memory for the entire project.
 |-- docs/                         <- Human-readable knowledge base
 |   |-- AGENTS.md
 |   |-- AGENT_COST_AND_LATENCY_GUIDE.md  <- Rule 86 full implementation guide
-|   |-- API_SPEC.md               <- 38-endpoint REST contract, 14 core detailed [FROZEN CONTRACT]
+|   |-- API_SPEC.md               <- 46-endpoint REST contract, 14 core detailed [FROZEN CONTRACT]
 |   |-- ARCHITECTURE.md
 |   |-- CHANGELOG.md              <- Session-by-session commit history
 |   |-- DB_SCHEMA.md              <- Database schema [FROZEN CONTRACT]
 |   |-- DEPLOYMENT.md
 |   |-- GRAPH_STATE.md            <- GraphState schema + ownership map [FROZEN CONTRACT]
 |   |-- PRD.md
-|   |-- api.md                    <- Plain-English 38-endpoint walkthrough (onboarding layer over API_SPEC.md)
+|   |-- api.md                    <- Plain-English 46-endpoint walkthrough (onboarding layer over API_SPEC.md)
 |   |-- case-study-large-document-ingestion-16jul2026.md <- Incident write-up: 4 internal bugs + external quota limit
 |   |-- development.md            <- Daily dev commands + frontend page inventory
 |   |-- docker-guide.md
@@ -933,7 +934,7 @@ observability/
 |       `-- dashboards/dashboard-provider.yml
 |
 |-- alerts/
-|   `-- autorag-alerts.yml        <- Rollback triggers (error>1%, p95>3s, score drop>0.10)
+|   `-- autorag-alerts.yml        <- Rollback triggers (error>1%, p95>3s, score drop>0.10); RedisQueueDepthHigh removed 24-Jul-2026 (R-052/R-050, monitored a Redis key nothing writes to)
 |
 |-- runbooks/                     <- G-2: operator incident runbooks
 |   |-- high-latency.md           <- p95 > 3s
@@ -1144,7 +1145,7 @@ F-10 is picked up, at which point the scaffold gets recreated from scratch.
 | Agent failure types | 6 (F-01 to F-06; F-06 = quality drift added G-6) |
 | API routes | 46 total (was 38 -- v4.0 added apply-improvement, versions, optimize, rollback), 15 route files |
 | Coding rules | 18 (numbered 00-99) |
-| Architectural Decision Records | 9 |
+| Architectural Decision Records | 10 |
 | Grafana dashboards | 2 (overview + aiops) |
 | Operator runbooks | 5 |
 | Alembic migrations | 16 (0001-0016 -- 0016 = Immutable Versioned Indexes, v4.0) |
@@ -1171,7 +1172,20 @@ F-10 is picked up, at which point the scaffold gets recreated from scratch.
 
 ---
 
-*Last updated: 21-Jul-2026 (IST) | Version: v4.0*
+*Last updated: 24-Jul-2026 (IST) | Version: v4.0*
+*24-Jul-2026: deep-dive audit against the day's 3 commits (ee4e419 security/observability fixes,
+7f0651c Unified Score v1.2, 67e69c8 doc sync). Fixed: auth/dependencies.py's JWT algorithm claim
+(was "ECC P-256", real code uses HS256); ADR list corrected 9->10 (010-earth-tone-retheme.md was
+missing, and 009 mislabeled -- it's an unaccepted draft superseded by 010, not a live decision);
+API_SPEC.md/api.md endpoint counts corrected 38->46 (contradicted this file's own Section 13
+figure); Architectural Decision Records statistic corrected 9->10; core/dependencies.py and
+services/evaluation_service.py one-liners updated to reflect the R-054 fix and Unified Score v1.2
+sub-formulas; scripts/ listing gained check-api-contract.sh/.ps1 (pre-existing gap) and the new
+check-alert-metrics.py; alerts/autorag-alerts.yml description updated to note RedisQueueDepthHigh's
+removal. Noted, not yet resolved: TASK_TRACKER.md description (Section 5) says "121/122 DONE,
+G-7 OPEN" while Section 13's Repository Statistics says "107/108 Phase A-G tasks" for what reads
+as the same underlying count -- to be reconciled against the real TASK_TRACKER.md content in a
+follow-up pass.*
 *21-Jul-2026: Version 4.0 deep-dive audit. Migration count 14->16 (0015, 0016 -- Immutable
 Versioned Indexes); API route count 38->46 (apply-improvement, versions, optimize, rollback);
 frontend page count 37->38 (/evolution added); component groups 22->23 (optimizer/ added);

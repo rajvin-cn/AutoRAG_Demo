@@ -65,11 +65,11 @@ AutoRAG Architect is **3 separate programs** that must all be running at the sam
 
 Open **3 separate terminal windows** and run one command in each:
 
-**Terminal 1 — Start the database and task queue (Docker)**
+**Terminal 1 — Start the database and Redis (Docker)**
 ```bash
 docker compose up -d
 ```
-Starts PostgreSQL and Redis inside Docker containers silently in the background (`-d` = detached). Nothing visible happens after this — no errors means it worked. These are the "plumbing" the backend depends on.
+Starts PostgreSQL and Redis inside Docker containers silently in the background (`-d` = detached). Nothing visible happens after this — no errors means it worked. These are the "plumbing" the backend depends on. (Redis here is checkpoint/response caching, not a task queue — async dispatch is in-process FastAPI `BackgroundTasks`; corrected 24-Jul-2026, R-052/R-050.)
 
 **Terminal 2 — Start the FastAPI backend**
 ```bash
@@ -261,14 +261,17 @@ curl http://localhost:8000/api/v1/health
 ### 4.2 — Pipeline Management
 
 ```bash
-# Create pipeline
+# Create pipeline — organization_id comes from the caller's verified JWT
+# (Authorization: Bearer <token>), never a request body/header field —
+# see R-054 correction, 24-Jul-2026, .claude/docs/API_SPEC.md
 curl -X POST http://localhost:8000/api/v1/pipelines \
   -H "Content-Type: application/json" \
-  -d '{"name":"test-pipeline","organization_id":"<org-id>"}'
+  -H "Authorization: Bearer <jwt>" \
+  -d '{"name":"test-pipeline"}'
 # Returns pipeline_id — save this for all following calls
 
 # List pipelines
-curl http://localhost:8000/api/v1/pipelines
+curl http://localhost:8000/api/v1/pipelines -H "Authorization: Bearer <jwt>"
 ```
 
 ### 4.3 — Document Ingestion
@@ -723,7 +726,7 @@ Layer 10 — Database
    Lint → Unit → Integration → Build → ECS Staging → Smoke → Manual Gate → ECS Production
 3. Apply migrations on Supabase staging:
    cd autorag-server && uv run alembic upgrade head
-4. Manual approval gate (Project Leads) via SendGrid email
+4. Manual approval gate (Project Lead — Mahesh Kumar) via SendGrid email
 5. ECS Production promotion
 ```
 
@@ -756,5 +759,5 @@ Staging environment gates (CLAUDE.md §5):
 
 ---
 
-*Maintained by the Project Leads. Update after each staging promotion.*
+*Maintained by the Project Lead — Mahesh Kumar. Update after each staging promotion.*
 *Questions: raise in team channel or open a GitHub issue on `development` branch.*

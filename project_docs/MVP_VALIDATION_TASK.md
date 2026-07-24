@@ -4,7 +4,7 @@
 
 **Version**: v4.0 | **Status**: Official QA Handbook | **Updated**: 17-Jul-2026 (IST)
 **Audience**: Any individual team member testing the platform.
-**Report Issues To**: Mahesh (Team Lead)
+**Report Issues To**: Mahesh Kumar (Project Lead)
 
 > Deep 10-layer technical QA reference (ruff/mypy/Playwright/Prometheus/MLflow): [`END_TO_END_TEST_CHECKLIST.md`](./END_TO_END_TEST_CHECKLIST.md) — also holds the running record of results to date.
 
@@ -434,6 +434,7 @@ Confirm these previously-fixed issues (17-Jul-2026 session — see [Results To D
 - [ ] Chat generation doesn't 404 on a deprecated model
 - [ ] Two evaluations run back-to-back on the same pipeline both complete (no hang)
 - [ ] `pending_approval` evaluation status saves correctly, no infinite pending
+- [ ] **(24-Jul-2026, R-054)** Sending a request with a fabricated/different `X-Organization-ID` header no longer changes which organization's data is returned — tenant scope must come from the logged-in session only. If any endpoint's response changes based on that header alone, that's a critical security regression — report immediately.
 
 [↑ Back to top](#top)
 
@@ -495,7 +496,7 @@ Every bug report must include **all** of the following — "it's broken" alone w
 - Severity (see table below)
 - Reproducible (Yes/No)
 
-Send to **Mahesh**. Rough notes/screenshots can also go in `testing/results/` (gitignored, safe for scratch work).
+Send to **Mahesh Kumar**. Rough notes/screenshots can also go in `testing/results/` (gitignored, safe for scratch work).
 
 <a name="bug-severity-guide"></a>
 ### Bug Severity Guide

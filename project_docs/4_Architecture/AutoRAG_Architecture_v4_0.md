@@ -55,7 +55,7 @@ AutoRAG v4.0 is a production-ready architecture for a 9-agent autonomous RAG qua
 ```
 Layer 1: Next.js Dashboard (37+ pages, including /evolution)
 Layer 2: FastAPI API (46 REST endpoints — was 38 through v3.0/MVP)
-Layer 3: LangGraph + Redis (Task coordination)
+Layer 3: LangGraph + Redis (checkpoint cache; async dispatch is in-process via FastAPI BackgroundTasks, see note below)
 Layer 3.5 (v4.0): OptimizerService — orchestration-layer, drives repeated Layer 3 dispatches
 Layer 4: 9 Python Agents (Orchestrated workflow — unchanged, no 10th agent)
 Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)

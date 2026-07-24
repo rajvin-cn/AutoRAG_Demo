@@ -1,7 +1,7 @@
 # Rollback Strategy — AutoRAG Architect
 
 **Branch:** development → staging → main
-**Updated:** 21-Jul-2026 (IST) | **Authority:** Project Leads
+**Updated:** 24-Jul-2026 (IST) | **Authority:** Project Lead — Mahesh Kumar
 
 > **Incompleteness note (21-Jul-2026)**: the Per-Task Quick Reference table below is a chronological
 > commit log that stops at 17-Jul-2026 — it does not yet include the Version 4.0 commits (20-Jul-2026:
@@ -10,6 +10,9 @@
 > under the solo-maintenance exception documented in `Git_Branching_Strategy_and_Team_Workflow_Guide.md`.
 > Run `git log --oneline development --since=2026-07-18` to find those SHAs before relying on this
 > table for a Version 4.0 rollback — do not assume this list is current.
+>
+> **24-Jul-2026 update**: 3 further commits landed since the note above, same solo-maintenance
+> exception — see the new rows at the top of the table below (`ee4e419`, `7f0651c`, `67e69c8`).
 
 ---
 
@@ -35,6 +38,9 @@ git push origin development
 
 | Date | Task | PR | Team | Merge Commit | Rollback Command |
 |------|------|----|------|-------------|-----------------|
+| 24-Jul-2026 | docs: sync .claude/ and project_docs/ against 24-Jul-2026 remediation (this deep-dive audit) | -- | — | `67e69c8` | `git revert 67e69c8 --no-edit` |
+| 24-Jul-2026 | feat(evaluation): Unified Score v1.2 — Retrieval/Quality sub-formulas, no double-counting | -- | — | `7f0651c` | `git revert 7f0651c --no-edit` ⚠️ reverts to the v1.1 blend (which double-counted context_precision/context_recall) — not a return to v1.0; re-verify `compute_quality_score()`'s call signature at `evaluator.py`'s call site matches whichever version is live after reverting |
+| 24-Jul-2026 | fix(security,observability): close R-054 (multi-tenant auth), R-051 (dead alert), R-049, R-052/R-050 | -- | — | `ee4e419` | `git revert ee4e419 --no-edit` ⚠️ **do not revert without a replacement fix ready** — this re-opens R-054, a confirmed-exploitable BOLA/IDOR vulnerability (any authenticated user could read/write another organization's data via the `X-Organization-ID` header); also re-breaks the `UnifiedScoreDrop` production alert (R-051) |
 | 17-Jul-2026 | docs(mvp-guide): v2.0 -> v3.0, official testing guide | -- | — | `ada3d27` | `git revert ada3d27 --no-edit` |
 | 17-Jul-2026 | docs(git-workflow): maintenance-phase direct-commit exception note | -- | — | `b5ea834` | `git revert b5ea834 --no-edit` |
 | 17-Jul-2026 | chore(v4): gitignore all V4 planning docs; deep audit .claude/ root | -- | — | `5481661` | `git revert 5481661 --no-edit` ⚠️ re-adds 3 gitignored files if reverted (guardrails-v4-roadmap.md, observability-v4-roadmap.md, v4-product-vision.md) — confirm that's intended before reverting |
@@ -335,7 +341,7 @@ aws ecs describe-services \
 - [ ] Run `aws ecs update-service` with previous task definition SHA
 - [ ] Monitor Grafana for 10 minutes after rollback
 - [ ] Write to `audit_log` (event: `rollback_triggered` — the real approved event type per `APPROVED_EVENT_TYPES` in `autorag-server/app/models/audit_log.py`; `deployment_rollback` does not exist and would fail the table's `CheckConstraint`) with reason
-- [ ] Notify team via WhatsApp/SendGrid (Project Leads)
+- [ ] Notify team via WhatsApp/SendGrid (Project Lead — Mahesh Kumar)
 - [ ] File a post-mortem in `.claude/docs/CHANGELOG.md`
 
 ---
