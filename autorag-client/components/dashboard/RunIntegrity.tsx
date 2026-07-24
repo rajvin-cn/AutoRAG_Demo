@@ -31,15 +31,15 @@ export function RunIntegrity({ runId, score, lastEntry, totalRetries }: RunInteg
   ];
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#0F1629] p-5 shadow-sm">
-      <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-[#98A2B3]">
+    <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+      <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
         Run Integrity
       </p>
       <dl className="space-y-2">
         {rows.map(([label, value]) => (
           <div key={label} className="flex items-baseline justify-between gap-3">
-            <dt className="text-xs text-slate-400">{label}</dt>
-            <dd className="truncate font-mono text-xs font-medium text-white" title={value}>
+            <dt className="text-xs text-text-3">{label}</dt>
+            <dd className="truncate font-mono text-xs font-medium text-foreground" title={value}>
               {value}
             </dd>
           </div>

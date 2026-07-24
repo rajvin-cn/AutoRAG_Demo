@@ -33,8 +33,8 @@ export function ForgotPasswordForm() {
           ✉
         </div>
         <h2 className="text-xl font-semibold text-slate-50">Check your email</h2>
-        <p className="text-sm text-slate-400">
-          If <span className="text-slate-200">{email}</span> is registered, a password reset link
+        <p className="text-sm text-text-3">
+          If <span className="text-foreground">{email}</span> is registered, a password reset link
           has been sent. Check your inbox.
         </p>
         <Link
@@ -51,13 +51,13 @@ export function ForgotPasswordForm() {
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
       <div>
         <h2 className="text-2xl font-semibold text-slate-50">Reset password</h2>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-text-3">
           Enter your email and we&apos;ll send a reset link.
         </p>
       </div>
 
       <div className="space-y-1">
-        <label htmlFor="forgot-email" className="block text-sm text-slate-400">
+        <label htmlFor="forgot-email" className="block text-sm text-text-3">
           Email
         </label>
         <input
@@ -75,12 +75,12 @@ export function ForgotPasswordForm() {
       <button
         type="submit"
         disabled={loading || email.trim().length === 0}
-        className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-light disabled:cursor-not-allowed disabled:opacity-50"
+        className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-accent-light disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading ? "Sending…" : "Send reset link"}
       </button>
 
-      <p className="text-center text-sm text-slate-500">
+      <p className="text-center text-sm text-text-3">
         Remember your password?{" "}
         <Link href="/login" className="text-accent-light transition-colors hover:text-accent">
           Sign in

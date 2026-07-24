@@ -82,11 +82,11 @@ export function PipelineHistoryPageClient({ pipelineId }: PipelineHistoryPageCli
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-white">
+        <h1 className="text-2xl font-bold text-foreground">
           Pipeline Version History
-          {detail && <span className="ml-2 font-mono text-base text-slate-400">v{detail.pipeline.current_version}</span>}
+          {detail && <span className="ml-2 font-mono text-base text-text-3">v{detail.pipeline.current_version}</span>}
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-text-3">
           This pipeline&apos;s configuration and deployment history.
           {detail && ` ${detail.version_count} version${detail.version_count === 1 ? "" : "s"} total.`}
         </p>
@@ -98,7 +98,7 @@ export function PipelineHistoryPageClient({ pipelineId }: PipelineHistoryPageCli
       <VersionTimeline versions={versions} currentId={pipelineId} />
 
       <section aria-labelledby="ph-inventory">
-        <h2 id="ph-inventory" className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+        <h2 id="ph-inventory" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
           Version Inventory
         </h2>
         <VersionTable
@@ -111,14 +111,14 @@ export function PipelineHistoryPageClient({ pipelineId }: PipelineHistoryPageCli
       </section>
 
       <section aria-labelledby="ph-compare">
-        <h2 id="ph-compare" className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+        <h2 id="ph-compare" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
           Configuration Comparison
         </h2>
         <VersionComparison versionA={versionA} versionB={versionB} />
       </section>
 
       <section aria-labelledby="ph-deploy">
-        <h2 id="ph-deploy" className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+        <h2 id="ph-deploy" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
           Deployment History
         </h2>
         <DeploymentHistory

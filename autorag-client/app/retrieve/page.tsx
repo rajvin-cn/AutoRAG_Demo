@@ -44,10 +44,10 @@ export default function RetrievePage() {
       <div className="p-4 md:p-6">
         {/* Header */}
         <div className="mb-6 md:mb-8">
-          <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">
+          <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2">
             Retrieval Explorer
           </h1>
-          <p className="text-sm md:text-base text-slate-400">
+          <p className="text-sm md:text-base text-text-3">
             Inspect every stage of the retrieval pipeline — from query rewrite to final context delivery
           </p>
         </div>

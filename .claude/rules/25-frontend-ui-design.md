@@ -40,7 +40,9 @@
 > **12-Jul-2026**: this file previously pointed to `project-guides/Frontend-Engineering-Handbook-v2.0.md`
 > (a "36-chapter" document referenced across multiple project docs) — that file never existed anywhere
 > in the repository. Removed as a stale/phantom reference; consolidated to the one real design doc.
-> Also see ADR-008 for the light-first flip decision.
+> Also see ADR-008 for the light-first flip decision, and ADR-010 (24-Jul-2026) for the earth-tone
+> token implementation that brought the codebase back in line with this rule after ADR-009 (an
+> unaccepted dark-first reversal draft) was found to have been unilaterally implemented in code.
 
 **This file (Rule 25) states non-negotiable guardrails**; `frontend_design.md` owns the actual
 pixel/hex/rem values and per-screen layout patterns. If they ever conflict, **Rule 25 wins** per
@@ -51,8 +53,10 @@ CLAUDE.md's precedence order (`CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD 
 ## Non-Negotiable Guardrails
 
 1. **Stack**: Next.js 15 (App Router) + TypeScript + Tailwind CSS + shadcn/ui — no substitutions without ADR.
-2. **Light mode by default** (flipped 12-Jul-2026, ADR-008 — supersedes the prior dark-first rule)
-   — `darkMode: 'class'` in `tailwind.config.ts`; dark mode is the opt-in, not the other way around.
+2. **Light mode by default** (flipped 12-Jul-2026, ADR-008; earth-tone tokens per ADR-010,
+   24-Jul-2026 — supersedes the prior dark-first rule) — `darkMode: 'class'` in `tailwind.config.ts`,
+   wired to a real toggle (`next-themes`, `ThemeToggle` in `DashboardTopbar`) as of ADR-010; dark
+   mode is the opt-in, not the other way around.
    Exception: the `/login` screen keeps its existing dark/animated treatment as a deliberate,
    documented exception (`frontend_design.md` §16) — do not flip it without a separate decision.
 3. **Mobile-first** — build for phone width first, scale up with `sm:`/`md:`/`lg:`/`xl:` breakpoints.

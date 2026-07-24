@@ -36,6 +36,7 @@ import { PipelineMonitorTable } from "./PipelineMonitorTable";
 import { AlertCenter } from "./AlertCenter";
 import { RecommendationPanel } from "./RecommendationPanel";
 import { ObserverSignalsPanel } from "./ObserverSignalsPanel";
+import { EvaluationTrendsPanel } from "./EvaluationTrendsPanel";
 
 /** Cap the getScore fan-out so a large fleet doesn't fire unbounded requests (§27.24). */
 const MAX_MONITORED = 40;
@@ -89,8 +90,8 @@ export function ObserverDashboardClient() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-white">Observer Dashboard</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-2xl font-bold text-foreground">Observer Dashboard</h1>
+        <p className="mt-1 text-sm text-text-3">
           Production quality, latency, and cost across monitored pipelines — the first stage of the
           autonomous improvement loop. Observe only; never modifies pipelines.
         </p>
@@ -102,7 +103,7 @@ export function ObserverDashboardClient() {
           <button
             type="button"
             onClick={refetch}
-            className="ml-3 rounded-md bg-white/10 px-3 py-1 text-xs font-medium text-slate-200 hover:bg-white/20"
+            className="ml-3 rounded-md bg-white/10 px-3 py-1 text-xs font-medium text-foreground hover:bg-white/20"
           >
             Retry
           </button>
@@ -114,7 +115,7 @@ export function ObserverDashboardClient() {
           <ObserverCharts data={chartData} />
 
           <section aria-labelledby="obs-monitor">
-            <h2 id="obs-monitor" className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <h2 id="obs-monitor" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
               Monitored Pipelines
             </h2>
             <PipelineMonitorTable telemetry={telemetry} isLoading={isLoading} />
@@ -127,14 +128,14 @@ export function ObserverDashboardClient() {
 
           <section aria-labelledby="obs-signals">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 id="obs-signals" className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <h2 id="obs-signals" className="text-xs font-semibold uppercase tracking-wide text-text-3">
                 Real-Time Quality Signals
               </h2>
               {monitored.length > 0 && (
                 <select
                   value={selectedPipelineId ?? ""}
                   onChange={(e) => setSelectedPipelineId(e.target.value || null)}
-                  className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-1 text-xs text-slate-100 focus:border-accent focus:outline-none"
+                  className="rounded-md border border-border bg-accent/5 px-2 py-1 text-xs text-foreground focus:border-accent focus:outline-none"
                 >
                   {monitored.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -150,6 +151,8 @@ export function ObserverDashboardClient() {
               pipelineName={selectedPipeline ? pipelineDisplayName(selectedPipeline) : ""}
             />
           </section>
+
+          <EvaluationTrendsPanel pipelineId={selectedPipelineId} />
         </>
       )}
     </div>

@@ -2,58 +2,111 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ---- Design System Tokens (Dark-first workspace, ADR-009 — reversal of
-   ADR-008's light-first flip; 18-Jul-2026) ---- */
+/* ---- Design System Tokens (Earth-Tone Light-First, ADR-010 — 24-Jul-2026)
+   Implements ADR-008's light-first decision (still the only ACCEPTED theme
+   ADR — ADR-009's dark-first reversal was drafted 18-Jul-2026 but never
+   signed off, see .claude/adr/009-dark-first-theme-reversal.md's own
+   "Not accepted" header) using the 5-color earth-tone palette as the token
+   values. Light is the default; dark is a real opt-in via the `.dark` class
+   (next-themes, ThemeProvider in app/layout.tsx). See ADR-010 for the full
+   token-mapping rationale and .claude/docs/frontend_design.md §2/§14 for the
+   canonical table. ---- */
 :root {
-  /* Sidebar palette */
-  --sidebar-0: #0F172A;
-  --sidebar-1: #0F172A;
-  --sidebar-2: #1E293B;
-  /* Workspace palette (dark, default) */
-  --ws-0: #0B1220;
-  --ws-1: #0F1629;
-  --ws-2: #131C33;
-  --ws-3: #0D1526;
+  /* Sidebar palette (light chrome) */
+  --sidebar-0: #f6f8ea;
+  --sidebar-1: #f6f8ea;
+  --sidebar-2: #fbfbf4;
+  /* Workspace palette (light, default) */
+  --ws-0: #fffdf3;
+  --ws-1: #fefbf5;
+  --ws-2: #fbfbf4;
+  --ws-3: #fdf8eb;
   /* Brand */
-  --brand-1: #2563EB;
-  --brand-2: #7C3AED;
-  /* Semantic status */
+  --brand-1: #c58341;
+  --brand-2: #d4a373;
+  /* Semantic status — kept independent of the brand palette (functional signals) */
   --ds-success: #10B981;
   --ds-warning: #F59E0B;
   --ds-error:   #EF4444;
   --ds-cyan:    #06B6D4;
-  /* Text (light-on-dark workspace) */
-  --text-1: #FFFFFF;
-  --text-2: #E2E8F0;
-  --text-3: #94A3B8;
-  --text-4: #64748B;
+  /* Text (dark-on-light workspace) */
+  --text-1: #2d331a;
+  --text-2: #64411f;
+  --text-3: #96622e;
+  --text-4: #c58341;
   /* Font */
   --font-head: 'Space Grotesk', sans-serif;
   /* Radius */
   --r-sm: 8px; --r-md: 16px; --r-lg: 24px; --r-xl: 32px;
   /* Motion */
   --m-fast: 150ms; --m-normal: 250ms;
-  /* shadcn/ui dark-mode CSS vars (default) */
-  --background:       222 47% 8%;
-  --foreground:       210 40% 98%;
-  --card:             222 41% 11%;
-  --card-foreground:  210 40% 98%;
-  --popover:          222 41% 11%;
-  --popover-foreground: 210 40% 98%;
-  --primary:          217.2 91.2% 59.8%;
-  --primary-foreground: 222.2 47.4% 11.2%;
-  --secondary:        217 33% 17%;
-  --secondary-foreground: 210 40% 98%;
-  --muted:            217 33% 17%;
-  --muted-foreground: 215 20.2% 65.1%;
-  --accent:           217 33% 17%;
-  --accent-foreground: 210 40% 98%;
-  --destructive:      0 62.8% 30.6%;
-  --destructive-foreground: 210 40% 98%;
-  --border:           217 33% 20%;
-  --input:            217 33% 20%;
-  --ring:             224.3 76.3% 48%;
+  /* shadcn/ui CSS vars — light (default) */
+  --background:       50 100% 98%;
+  --foreground:       75 32% 15%;
+  --card:             39 70% 98%;
+  --card-foreground:  75 32% 15%;
+  --popover:          39 70% 98%;
+  --popover-foreground: 75 32% 15%;
+  --primary:          30 53% 51%;
+  --primary-foreground: 39 70% 98%;
+  --secondary:        69 50% 95%;
+  --secondary-foreground: 75 32% 15%;
+  --muted:            69 40% 95%;
+  --muted-foreground: 30 53% 38%;
+  --accent:           69 45% 93%;
+  --accent-foreground: 75 32% 15%;
+  --destructive:      0 84% 60%;
+  --destructive-foreground: 39 70% 98%;
+  --border:           29 53% 86%;
+  --input:            29 53% 86%;
+  --ring:             30 53% 51%;
   --radius: 0.5rem;
+  color-scheme: light;
+}
+
+.dark {
+  /* Sidebar palette (dark) */
+  --sidebar-0: #32210f;
+  --sidebar-1: #32210f;
+  --sidebar-2: #64411f;
+  /* Workspace palette (dark, opt-in) */
+  --ws-0: #32210f;
+  --ws-1: #32210f;
+  --ws-2: #64411f;
+  --ws-3: #64411f;
+  /* Brand */
+  --brand-1: #acbb7b;
+  --brand-2: #b3c146;
+  /* Semantic status — unchanged across themes */
+  --ds-success: #10B981;
+  --ds-warning: #F59E0B;
+  --ds-error:   #EF4444;
+  --ds-cyan:    #06B6D4;
+  /* Text (light-on-dark workspace) */
+  --text-1: #fffef9;
+  --text-2: #fcf4e0;
+  --text-3: #f2f4df;
+  --text-4: #edf1d4;
+  /* shadcn/ui CSS vars — dark (opt-in) */
+  --background:       31 54% 13%;
+  --foreground:       50 100% 99%;
+  --card:             29 53% 26%;
+  --card-foreground:  50 100% 99%;
+  --popover:          29 53% 26%;
+  --popover-foreground: 50 100% 99%;
+  --primary:          74 32% 61%;
+  --primary-foreground: 31 54% 13%;
+  --secondary:        30 53% 38%;
+  --secondary-foreground: 50 100% 99%;
+  --muted:            29 53% 26%;
+  --muted-foreground: 43 60% 88%;
+  --accent:           30 53% 38%;
+  --accent-foreground: 50 100% 99%;
+  --destructive:      0 63% 31%;
+  --destructive-foreground: 50 100% 99%;
+  --border:           30 40% 30%;
+  --input:            30 40% 30%;
+  --ring:              74 32% 61%;
   color-scheme: dark;
 }
 
@@ -63,72 +116,65 @@ html {
 
 html,
 body {
-  /* Dark-first workspace (ADR-009, frontend_design.md §2 — reverses the
-     12-Jul-2026 ADR-008 light-first flip). Separation now comes from the
-     Glass Card surface (rgba(12,18,35,0.72) + blur) and border-based
-     layering against a dark canvas, not white content on a light page. */
-  background-color: #0B1220;
-  color: #FFFFFF;
+  /* Light-first workspace (ADR-010, implements ADR-008). Separation comes
+     from the Glass Card surface + border-based layering against a light
+     canvas — warm cream/papaya, not the earlier dark-navy Glass Card. */
+  background-color: var(--ws-0);
+  color: var(--text-1);
 }
 
 /* Dot-grid background — faint engineering grid */
 .bg-dot-grid {
-  background-image: radial-gradient(circle, #131f30 1px, transparent 1px);
+  background-image: radial-gradient(circle, rgba(100, 65, 31, 0.12) 1px, transparent 1px);
   background-size: 24px 24px;
+}
+.dark .bg-dot-grid {
+  background-image: radial-gradient(circle, rgba(255, 254, 249, 0.08) 1px, transparent 1px);
 }
 
 /* ══════════════════════════════════════════════════════════════
    SOT SURFACE SYSTEM (frontend_design.md §5–7)
    All redesigned screens use these — do not restyle per screen.
 
-   18-Jul-2026 (ADR-009): flipped from ADR-008's light-first surfaces back to
-   dark, using the Glass Card pattern (rgba(12,18,35,0.72) + backdrop-blur)
-   formalized as part of the reversal. The .d2-* classes remain aliases of
-   these base classes so dashboard components that reference them by name
-   don't need individual edits — only the values below changed.
+   24-Jul-2026 (ADR-010): implements ADR-008's light-first decision with the
+   earth-tone palette. Every shared class now reads CSS vars instead of
+   hardcoded hex, so the same class definition serves both `:root` (light)
+   and `.dark` without duplicated override blocks. The .d2-* classes remain
+   aliases of these base classes so dashboard components that reference them
+   by name don't need individual edits.
    ══════════════════════════════════════════════════════════════ */
 @layer components {
-  /* ── Surface hierarchy: 2 personalities, 5 elevation tiers, re-toned
-     20-Jul-2026 (per direct product review: "navbar, sidebar, and page
-     background are all very close in color... looks like one large dark
-     block"). Every tier shifted one step lighter so each is a genuinely
-     distinct shade of the same palette, not a near-duplicate:
-       Sidebar (global nav, always dark)     #0F172A   (unchanged)
-       Navbar / PageHeaderBar (app chrome)   #111827   DashboardTopbar/PageHeaderBar
-       Operations workspace (monitoring)     #1E293B   .page-bg
-       Builder workspace (reading/editing)   #243247   .page-bg-builder
-       Cards (Configurator/Documents/etc.)   #273449   .glass-card/.panel-card/.d2-card
-       KPI tiles (recessed, below Cards)     #223047   .kpi-tile/.d2-kpi-tile
-       Hero (the one command element/page)   #334155 -> #273449 gradient  .d2-hero
+  /* ── Surface hierarchy: 2 personalities, 5 elevation tiers.
+       Sidebar (global nav, always chrome)   var(--sidebar-1)
+       Navbar / PageHeaderBar (app chrome)   var(--sidebar-2)
+       Operations workspace (monitoring)     var(--ws-1)   .page-bg
+       Builder workspace (reading/editing)   var(--ws-3)   .page-bg-builder
+       Cards (Configurator/Documents/etc.)   var(--card)   .glass-card/.panel-card/.d2-card
+       KPI tiles (recessed, below Cards)     var(--ws-2)   .kpi-tile/.d2-kpi-tile
+       Hero (the one command element/page)   gradient      .d2-hero
      Two "personalities": Operations Mode (Dashboard, Observer, Audit,
-     Deployments -- AppShell mode="operations", the default) stays fully
-     dark for monitoring; Builder Mode (Configurator, Documents, Knowledge
-     Base, Retrieval Explorer -- AppShell mode="builder") gets the slightly
-     lighter workspace tone for reading/editing-heavy work. Global nav
-     (sidebar/topbar) is unchanged either way -- only the workspace canvas
-     differs. See components/layout/AppShell.tsx. Scope note: this pass
-     only re-tones the shared CSS-class tiers above and the two shell
-     components -- tailwind.config.ts's `background`/`card` tokens are used
-     by components outside today's review (unaudited), so left untouched
-     rather than shifted blind. */
+     Deployments -- AppShell mode="operations", the default) stays on the
+     primary canvas; Builder Mode (Configurator, Documents, Knowledge Base,
+     Retrieval Explorer -- AppShell mode="builder") gets a slightly warmer
+     workspace tone for reading/editing-heavy work. See components/layout/AppShell.tsx. */
 
   /* Operations Mode workspace (default) — Dashboard, Observer, Audit, Deployments. */
   .page-bg {
-    background: #1E293B;
+    background: var(--ws-1);
   }
 
   /* Builder Mode workspace — Configurator, Documents, Knowledge Base, Retrieval Explorer. */
   .page-bg-builder {
-    background: #243247;
+    background: var(--ws-3);
   }
 
   /* Cards tier — primary/statement card (Glass Card). */
   .glass-card {
     position: relative;
-    background: #273449;
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border) / 0.6);
     border-radius: 1.5rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 1px 3px rgba(45, 51, 26, 0.06), 0 8px 24px -12px rgba(45, 51, 26, 0.12);
   }
   /* Accent command-rail on the left edge -- opt-in via .glass-card-rail
      on surfaces that are the primary/command element of a page (e.g. a hero). */
@@ -140,43 +186,43 @@ body {
     bottom: 0.75rem;
     width: 4px;
     border-radius: 9999px;
-    background: #3B82F6;
+    background: var(--brand-1);
   }
 
   /* Cards tier — standard panel card (frontend_design.md §5) */
   .panel-card {
-    background: #273449;
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border) / 0.6);
     border-radius: 1.25rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 1px 3px rgba(45, 51, 26, 0.06), 0 8px 24px -12px rgba(45, 51, 26, 0.12);
     transition: box-shadow 150ms ease, border-color 150ms ease;
   }
   .panel-card:hover {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 16px 32px -12px rgba(37, 99, 235, 0.15);
-    border-color: rgba(255, 255, 255, 0.13);
+    box-shadow: 0 2px 8px rgba(45, 51, 26, 0.08), 0 16px 32px -12px rgba(197, 131, 65, 0.18);
+    border-color: hsl(var(--border));
   }
 
-  /* KPI tile tier -- deliberately left unchanged ("excellent, keep them").
-     4px colored top accent is drawn by StatCard.tsx's own overlay span
-     (color varies per metric), not this shared class -- keep the border
-     uniform here to avoid a gray sliver showing behind that overlay. */
+  /* KPI tile tier -- recessed below Cards. 4px colored top accent is drawn
+     by StatCard.tsx's own overlay span (color varies per metric), not this
+     shared class -- keep the border uniform here to avoid a gray sliver
+     showing behind that overlay. */
   .kpi-tile {
     position: relative;
-    background: #223047;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: var(--ws-2);
+    border: 1px solid hsl(var(--border) / 0.5);
     border-radius: 1rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 1px 3px rgba(45, 51, 26, 0.05);
     transition: box-shadow 150ms ease;
     overflow: hidden;
   }
   .kpi-tile:hover {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 2px 8px rgba(45, 51, 26, 0.08);
   }
 
   /* Subtle input/list-row surface -- secondary surface tone */
   .surface-subtle {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: hsl(var(--foreground) / 0.03);
+    border: 1px solid hsl(var(--border) / 0.5);
   }
 
   /* Colored accent rule preceding a section heading -- gives every section
@@ -186,7 +232,7 @@ body {
     width: 3px;
     height: 14px;
     border-radius: 9999px;
-    background: #3B82F6;
+    background: var(--brand-1);
   }
 
   /* Eyebrow label (SOT §3 type scale). Weight-based hierarchy (DESIGN.md:
@@ -196,34 +242,31 @@ body {
     text-transform: uppercase;
     letter-spacing: 0.15em;
     font-weight: 700;
-    color: #94A3B8;
+    color: var(--text-3);
   }
 
   /* ── Aliases: dashboard components already reference these class names
      from the original Design 2 pilot; they now just point at the base
      classes above so nothing needs renaming component-side. ── */
-  .d2-canvas { background: #1E293B; }
-  /* Hero — top of the ladder among cards: lighter than Cards (#273449) and
-     KPI tiles (#223047) so it reads unambiguously as the page's one command
-     element, not just another panel. */
+  .d2-canvas { background: var(--ws-1); }
+  /* Hero — top of the ladder among cards: reads unambiguously as the page's
+     one command element, not just another panel. */
   .d2-hero {
     position: relative;
-    /* 20-Jul-2026 review: subtle top-to-bottom slate gradient instead of a
-       flat fill, plus the existing blue highlight layered on top. */
-    background-color: #273449;
-    background-image: linear-gradient(180deg, rgba(59,130,246,0.08) 0%, transparent 45%), linear-gradient(180deg, #334155, #273449);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-top-color: rgba(59, 130, 246, 0.22);
+    background-color: hsl(var(--card));
+    background-image: linear-gradient(180deg, rgba(197, 131, 65, 0.10) 0%, transparent 45%), linear-gradient(180deg, var(--sidebar-2), hsl(var(--card)));
+    border: 1px solid hsl(var(--border) / 0.7);
+    border-top-color: rgba(197, 131, 65, 0.28);
     border-radius: 1.5rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 1px 3px rgba(45, 51, 26, 0.06), 0 8px 24px -12px rgba(45, 51, 26, 0.12);
   }
-  .d2-hero::before { content: ""; position: absolute; left: 0; top: 0.75rem; bottom: 0.75rem; width: 4px; border-radius: 9999px; background: #3B82F6; box-shadow: 0 0 12px 1px rgba(59,130,246,0.5); }
-  .d2-card { background: #273449; border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 1.25rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.4); transition: box-shadow 150ms ease, border-color 150ms ease; }
-  .d2-card:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 16px 32px -12px rgba(37, 99, 235, 0.15); border-color: rgba(255, 255, 255, 0.13); }
-  .d2-kpi-tile { position: relative; background: #223047; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 1rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: box-shadow 150ms ease; overflow: hidden; }
-  .d2-kpi-tile:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
-  .d2-section-rule { display: inline-block; width: 3px; height: 14px; border-radius: 9999px; background: #3B82F6; }
-  .d2-eyebrow { font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; font-weight: 700; color: #94A3B8; }
+  .d2-hero::before { content: ""; position: absolute; left: 0; top: 0.75rem; bottom: 0.75rem; width: 4px; border-radius: 9999px; background: var(--brand-1); box-shadow: 0 0 12px 1px rgba(197,131,65,0.4); }
+  .d2-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border) / 0.6); border-radius: 1.25rem; box-shadow: 0 1px 3px rgba(45, 51, 26, 0.06), 0 8px 24px -12px rgba(45, 51, 26, 0.12); transition: box-shadow 150ms ease, border-color 150ms ease; }
+  .d2-card:hover { box-shadow: 0 2px 8px rgba(45, 51, 26, 0.08), 0 16px 32px -12px rgba(197, 131, 65, 0.18); border-color: hsl(var(--border)); }
+  .d2-kpi-tile { position: relative; background: var(--ws-2); border: 1px solid hsl(var(--border) / 0.5); border-radius: 1rem; box-shadow: 0 1px 3px rgba(45, 51, 26, 0.05); transition: box-shadow 150ms ease; overflow: hidden; }
+  .d2-kpi-tile:hover { box-shadow: 0 2px 8px rgba(45, 51, 26, 0.08); }
+  .d2-section-rule { display: inline-block; width: 3px; height: 14px; border-radius: 9999px; background: var(--brand-1); }
+  .d2-eyebrow { font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; font-weight: 700; color: var(--text-3); }
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -237,24 +280,24 @@ body {
 }
 .ds-sidebar-col { grid-row: 1 / span 2; overflow: hidden; }
 
-/* Dark glass card — dark workspace */
+/* Glass card — workspace surface */
 .ds-card {
-  background: #0F1629;
-  border: 1px solid rgba(255,255,255,0.06);
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border) / 0.5);
   border-radius: 14px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.4);
+  box-shadow: 0 1px 3px rgba(45, 51, 26, 0.06), 0 8px 24px -12px rgba(45, 51, 26, 0.12);
   padding: 20px;
   transition: transform 250ms ease, box-shadow 250ms ease, border-color 250ms ease;
 }
 .ds-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(37,99,235,0.20);
-  box-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 16px 32px -12px rgba(37,99,235,0.15);
+  border-color: rgba(197, 131, 65, 0.30);
+  box-shadow: 0 1px 3px rgba(45, 51, 26, 0.06), 0 16px 32px -12px rgba(197, 131, 65, 0.18);
 }
 /* Subtle panel within card */
 .ds-panel {
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: hsl(var(--foreground) / 0.03);
+  border: 1px solid hsl(var(--border) / 0.5);
   border-radius: 10px;
 }
 
@@ -275,18 +318,19 @@ body {
   to   { transform: rotate(360deg) translateX(105px) rotate(-360deg); }
 }
 
-/* AI Core element classes */
+/* AI Core element classes -- decorative/status accents, kept independent of
+   the brand palette (same rationale as status colors above). */
 .ai-ring {
   position: absolute; border-radius: 50%;
-  border: 1px solid rgba(124,158,255,0.28);
+  border: 1px solid rgba(197,131,65,0.28);
 }
 .ai-ring-1 { width: 220px; height: 220px; border-style: dashed; animation: spinCW  18s linear infinite; }
 .ai-ring-2 { width: 170px; height: 170px;                       animation: spinCCW 26s linear infinite; }
 .ai-ring-3 { width: 120px; height: 120px; border-color: rgba(6,182,212,0.35); }
 .ai-orb {
   width: 88px; height: 88px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #9db4ff, #2563EB 45%, #7C3AED 100%);
-  box-shadow: 0 0 40px 6px rgba(124,58,237,0.55), 0 0 90px 20px rgba(37,99,235,0.30);
+  background: radial-gradient(circle at 35% 30%, #e5c8ab, #c58341 45%, #96622e 100%);
+  box-shadow: 0 0 40px 6px rgba(150,98,46,0.45), 0 0 90px 20px rgba(197,131,65,0.25);
   animation: coreBreathe 3.6s ease-in-out infinite;
   display: flex; align-items: center; justify-content: center;
   z-index: 2; position: relative;
@@ -295,7 +339,7 @@ body {
   position: absolute; width: 5px; height: 5px; border-radius: 50%;
 }
 .ai-p1 { background: #06B6D4; box-shadow: 0 0 8px 2px rgba(6,182,212,0.8);   animation: orbitParticle 6s  linear infinite; }
-.ai-p2 { background: #a78bfa; box-shadow: 0 0 8px 2px rgba(167,139,250,0.8); animation: orbitParticle 8s  linear infinite reverse; }
+.ai-p2 { background: #b3c146; box-shadow: 0 0 8px 2px rgba(179,193,70,0.8); animation: orbitParticle 8s  linear infinite reverse; }
 .ai-p3 { background: #34d399; box-shadow: 0 0 8px 2px rgba(52,211,153,0.8);  animation: orbitParticle 10s linear infinite; }
 
 /* Status pulse dot */
@@ -312,18 +356,18 @@ body {
 }
 .pipe-track::before {
   content: ''; position: absolute; left: 36px; right: 36px; top: 34px; height: 2px;
-  background: linear-gradient(90deg, #10B981, #10B981 55%, #1E293B 55%);
+  background: linear-gradient(90deg, #10B981, #10B981 55%, var(--ws-2) 55%);
 }
 .pipe-step { display: flex; flex-direction: column; align-items: center; gap: 10px; position: relative; z-index: 1; flex: 1; }
 .pipe-dot  {
-  width: 12px; height: 12px; border-radius: 50%; border: 2px solid #0F1629;
+  width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ws-0);
   background: #10B981; box-shadow: 0 0 0 3px rgba(16,185,129,0.20);
 }
 .pipe-step-current .pipe-dot {
-  background: #2563EB; box-shadow: 0 0 0 4px rgba(37,99,235,0.25);
+  background: var(--brand-1); box-shadow: 0 0 0 4px rgba(197,131,65,0.25);
   animation: pulseDot 1.8s ease-out infinite;
 }
-.pipe-step-pending .pipe-dot { background: #1E293B; border-color: #334155; }
+.pipe-step-pending .pipe-dot { background: var(--ws-2); border-color: hsl(var(--border)); }
 
 @media (max-width: 1180px) {
   .ds-shell { grid-template-columns: 1fr; }
@@ -348,12 +392,21 @@ body {
    Login page's prior "premium animation system" (Aurora blobs, orb
    drifts, animated card border/button gradient, agent-ring rotation,
    engineering grid) removed 18-Jul-2026 alongside the login redesign —
-   the new static split-screen login has no decorative motion per that
-   decision. See app/(auth)/login/page.tsx.
+   the current static split-screen login has no decorative motion. /login
+   keeps its own dark/animated treatment as a documented exception
+   (frontend_design.md §16, ADR-008/ADR-010) — it is NOT affected by the
+   light-first default and does not render the theme toggle.
+   See app/(auth)/login/page.tsx.
    ══════════════════════════════════════════════════════════════ */
 
-/* ── Vignette overlay — dark workspace (ADR-009) ──────────── */
+/* ── Vignette overlay ──────────────────────────────────────
+   Light theme uses a much softer vignette than the old dark version
+   would allow (a dark radial on a light canvas reads as murky, not
+   atmospheric) — the .dark override restores a stronger one. */
 .vignette {
+  background: radial-gradient(ellipse at center, transparent 60%, rgba(45, 51, 26, 0.05) 100%);
+}
+.dark .vignette {
   background: radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.25) 100%);
 }
 

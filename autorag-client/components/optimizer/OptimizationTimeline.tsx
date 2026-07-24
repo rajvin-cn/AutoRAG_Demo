@@ -18,7 +18,7 @@ interface OptimizationTimelineProps {
 export function OptimizationTimeline({ versions, currentVersion }: OptimizationTimelineProps) {
   if (versions.length === 0) {
     return (
-      <p className="text-xs text-slate-500">No version history yet for this pipeline.</p>
+      <p className="text-xs text-text-3">No version history yet for this pipeline.</p>
     );
   }
 
@@ -29,22 +29,22 @@ export function OptimizationTimeline({ versions, currentVersion }: OptimizationT
           <div
             className={`flex flex-col items-center gap-1 rounded-xl border px-3 py-2.5 ${
               v.version_number === currentVersion
-                ? "border-[#2563EB]/50 bg-[#2563EB]/10"
-                : "border-white/10 bg-white/[0.02]"
+                ? "border-accent/50 bg-accent/10"
+                : "border-border bg-accent/5"
             }`}
           >
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+            <span className="text-[10px] font-semibold uppercase tracking-wide text-text-3">
               v{v.version_number}
               {v.version_number === currentVersion && (
-                <span className="ml-1 text-[#60A5FA]">· current</span>
+                <span className="ml-1 text-accent">· current</span>
               )}
             </span>
             <span className={`font-mono text-lg font-bold ${scoreColor(v.unified_score)}`}>
               {v.unified_score !== null ? v.unified_score.toFixed(3) : "—"}
             </span>
-            <span className="text-[10px] capitalize text-slate-500">{v.chunk_strategy}</span>
+            <span className="text-[10px] capitalize text-text-3">{v.chunk_strategy}</span>
           </div>
-          {i < versions.length - 1 && <span className="text-slate-600">→</span>}
+          {i < versions.length - 1 && <span className="text-text-3">→</span>}
         </div>
       ))}
     </div>
@@ -52,7 +52,7 @@ export function OptimizationTimeline({ versions, currentVersion }: OptimizationT
 }
 
 function scoreColor(score: number | null): string {
-  if (score === null) return "text-slate-500";
+  if (score === null) return "text-text-3";
   if (score >= 0.85) return "text-emerald-400";
   if (score >= 0.7) return "text-amber-400";
   return "text-rose-400";

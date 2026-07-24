@@ -53,18 +53,17 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
   }, []);
 
   return (
-    // 18-Jul-2026 sidebar review pass, refined 20-Jul-2026 -- exact palette:
-    // sidebar #0F172A, active bg #1E3A8A, hover rgba(255,255,255,.05),
-    // active text #FFFFFF, inactive text #CBD5E1, icons #94A3B8, dividers
-    // rgba(255,255,255,.10), section pills #273449 (~10% lighter than the
-    // sidebar bg, per review: "slightly too dark"). Single accent color
-    // (orange) reserved for branding only -- blue is now used exclusively
-    // for the active nav item, nowhere else, per "don't add more colors."
+    // 24-Jul-2026 (ADR-010 earth-tone re-theme): sidebar/active-nav/section
+    // pills all read the theme CSS vars (bg-sidebar-1, bg-accent/15, bg-card)
+    // instead of hardcoded hex, so both light (default) and dark (opt-in)
+    // resolve correctly. Single accent color (orange) reserved for branding
+    // only -- blue is used exclusively for the active nav item's border,
+    // nowhere else, per "don't add more colors."
     <aside
       aria-label="Primary navigation"
       className={cn(
-        "sticky top-0 flex h-screen w-[240px] flex-col overflow-y-auto border-r border-white/[0.10]",
-        "bg-[#0F172A] [scrollbar-width:none]",
+        "sticky top-0 flex h-screen w-[240px] flex-col overflow-y-auto border-r border-border",
+        "bg-sidebar-1 [scrollbar-width:none]",
         mobileOpen ? "fixed z-40" : "",
       )}
     >
@@ -72,7 +71,7 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
       <Link
         href="/dashboard"
         onClick={onNavigate}
-        className="flex shrink-0 flex-col gap-1 border-b border-white/[0.10] px-3 py-3"
+        className="flex shrink-0 flex-col gap-1 border-b border-border px-3 py-3"
       >
         {/* 20-Jul-2026 review: "increase logo size ~10%". A true +10% off the
             prior 204px would overflow the sidebar's available width at the
@@ -87,7 +86,7 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
           priority
         />
         <span className="-mt-2 flex flex-col leading-tight">
-          <span className="text-[11px] font-medium text-slate-400">Enterprise AI Platform</span>
+          <span className="text-[11px] font-medium text-text-3">Enterprise AI Platform</span>
           <span className="text-[11px] font-semibold text-orange-500">v3.0.0</span>
         </span>
       </Link>
@@ -102,12 +101,12 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
               key={section.label}
               className={cn(
                 "flex flex-col",
-                i > 0 && !isPinnedBottom && "mt-2 border-t border-white/[0.10] pt-2",
-                isPinnedBottom && "mt-auto border-t border-white/[0.10] pt-3",
+                i > 0 && !isPinnedBottom && "mt-2 border-t border-border pt-2",
+                isPinnedBottom && "mt-auto border-t border-border pt-3",
               )}
             >
-              {/* Section pills -- #273449, ~10% lighter than the sidebar bg */}
-              <span className="mb-1 inline-block w-fit rounded-md bg-[#273449] px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+              {/* Section pills -- bg-card, distinct tier from the sidebar bg */}
+              <span className="mb-1 inline-block w-fit rounded-md bg-card px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-text-3">
                 {section.label}
               </span>
 
@@ -124,12 +123,12 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
                         className={cn(
                           "group flex h-11 items-center gap-2.5 rounded-lg border-l-[3px] pl-2.5 pr-3 text-sm transition-colors motion-safe:duration-150",
                           active
-                            ? "border-blue-500 bg-[rgba(30,58,138,0.85)] font-semibold text-white"
-                            : "border-transparent font-[450] text-[#CBD5E1] hover:bg-white/[0.05]",
+                            ? "border-blue-500 bg-accent/15 font-semibold text-foreground"
+                            : "border-transparent font-[450] text-text-2 hover:bg-accent/5",
                         )}
                       >
                         <Icon
-                          className={cn("h-4 w-4 shrink-0", active ? "text-white" : "text-[#94A3B8]")}
+                          className={cn("h-4 w-4 shrink-0", active ? "text-foreground" : "text-muted-foreground")}
                           aria-hidden="true"
                         />
                         <span className="truncate">{item.label}</span>
@@ -148,9 +147,9 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
           like debug information") with a single status card: a real health
           dot from GET /health, then Version/Agents/Pipelines as a compact
           key-value grid. */}
-      <div className="shrink-0 border-t border-white/[0.10] px-4 py-3">
+      <div className="shrink-0 border-t border-border px-4 py-3">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-500">Platform Status</span>
+          <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-text-3">Platform Status</span>
           <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold">
             <span
               className={cn(
@@ -159,23 +158,23 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
               )}
               aria-hidden="true"
             />
-            <span className={platformStatus === "healthy" ? "text-emerald-400" : platformStatus === "down" ? "text-rose-400" : "text-slate-500"}>
+            <span className={platformStatus === "healthy" ? "text-emerald-400" : platformStatus === "down" ? "text-rose-400" : "text-text-3"}>
               {platformStatus === "healthy" ? "Healthy" : platformStatus === "down" ? "Down" : "—"}
             </span>
           </span>
         </div>
         <div className="mt-2.5 grid grid-cols-3 gap-2 text-center">
           <div>
-            <div className="font-mono text-[13px] font-bold text-white">v3.0</div>
-            <div className="text-[9.5px] font-medium uppercase tracking-wide text-slate-500">Version</div>
+            <div className="font-mono text-[13px] font-bold text-foreground">v3.0</div>
+            <div className="text-[9.5px] font-medium uppercase tracking-wide text-text-3">Version</div>
           </div>
           <div>
-            <div className="font-mono text-[13px] font-bold text-white">9</div>
-            <div className="text-[9.5px] font-medium uppercase tracking-wide text-slate-500">Agents</div>
+            <div className="font-mono text-[13px] font-bold text-foreground">9</div>
+            <div className="text-[9.5px] font-medium uppercase tracking-wide text-text-3">Agents</div>
           </div>
           <div>
-            <div className="font-mono text-[13px] font-bold tabular-nums text-white">{pipelineCount === null ? "—" : pipelineCount}</div>
-            <div className="text-[9.5px] font-medium uppercase tracking-wide text-slate-500">Pipelines</div>
+            <div className="font-mono text-[13px] font-bold tabular-nums text-foreground">{pipelineCount === null ? "—" : pipelineCount}</div>
+            <div className="text-[9.5px] font-medium uppercase tracking-wide text-text-3">Pipelines</div>
           </div>
         </div>
       </div>

@@ -40,23 +40,23 @@ export function QueryPanel({ onExecute, isLoading = false }: QueryPanelProps) {
   };
 
   return (
-    <div className="bg-[#0F1629] border border-white/10 rounded-2xl p-6">
-      <h2 className="text-xl font-semibold text-white mb-4 flex items-center gap-2">
-        <Search className="w-5 h-5 text-[#7C3AED]" />
+    <div className="bg-card border border-border rounded-2xl p-6">
+      <h2 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+        <Search className="w-5 h-5 text-accent" />
         Query Input
       </h2>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Pipeline Selector */}
         <div>
-          <label htmlFor="pipeline" className="block text-sm font-medium text-slate-400 mb-2">
+          <label htmlFor="pipeline" className="block text-sm font-medium text-text-3 mb-2">
             Pipeline
           </label>
           <select
             id="pipeline"
             value={selectedPipeline}
             onChange={(e) => setSelectedPipeline(e.target.value)}
-            className="w-full bg-white/[0.03] border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+            className="w-full bg-accent/5 border border-border rounded-lg px-4 py-2.5 text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
             disabled={isLoading || pipelinesLoading}
           >
             <option value="">
@@ -76,7 +76,7 @@ export function QueryPanel({ onExecute, isLoading = false }: QueryPanelProps) {
 
         {/* Query Input */}
         <div>
-          <label htmlFor="query" className="block text-sm font-medium text-slate-400 mb-2">
+          <label htmlFor="query" className="block text-sm font-medium text-text-3 mb-2">
             Natural Language Query
           </label>
           <textarea
@@ -85,7 +85,7 @@ export function QueryPanel({ onExecute, isLoading = false }: QueryPanelProps) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Enter your query... (e.g., How do I reset my password?)"
             rows={3}
-            className="w-full bg-white/[0.03] border border-white/10 rounded-lg px-4 py-3 text-white placeholder-[#64748B] focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none transition-colors"
+            className="w-full bg-accent/5 border border-border rounded-lg px-4 py-3 text-foreground placeholder-[#64748B] focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none transition-colors"
             disabled={isLoading}
           />
         </div>
@@ -93,7 +93,7 @@ export function QueryPanel({ onExecute, isLoading = false }: QueryPanelProps) {
         {/* Advanced Options */}
         <div className="flex items-center gap-4">
           <div className="flex-1">
-            <label htmlFor="topK" className="block text-sm font-medium text-slate-400 mb-2">
+            <label htmlFor="topK" className="block text-sm font-medium text-text-3 mb-2">
               Top-K Results
             </label>
             <input
@@ -103,7 +103,7 @@ export function QueryPanel({ onExecute, isLoading = false }: QueryPanelProps) {
               max={20}
               value={topK}
               onChange={(e) => setTopK(parseInt(e.target.value) || 5)}
-              className="w-full bg-white/[0.03] border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+              className="w-full bg-accent/5 border border-border rounded-lg px-4 py-2.5 text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
               disabled={isLoading}
             />
           </div>
@@ -114,7 +114,7 @@ export function QueryPanel({ onExecute, isLoading = false }: QueryPanelProps) {
           <button
             type="submit"
             disabled={isLoading || !query.trim() || !selectedPipeline}
-            className="bg-[#7C3AED] hover:bg-[#A78BFA] disabled:bg-white/[0.06] disabled:text-slate-400 text-white px-6 py-2.5 rounded-lg font-medium transition-colors flex items-center gap-2"
+            className="bg-accent hover:bg-light_bronze-300 disabled:bg-accent/5 disabled:text-text-3 text-foreground px-6 py-2.5 rounded-lg font-medium transition-colors flex items-center gap-2"
           >
             {isLoading ? (
               <>
@@ -137,7 +137,7 @@ export function QueryPanel({ onExecute, isLoading = false }: QueryPanelProps) {
               setTopK(5);
             }}
             disabled={isLoading}
-            className="bg-transparent border border-white/10 hover:border-[#7C3AED] text-slate-400 hover:text-white px-6 py-2.5 rounded-lg font-medium transition-colors"
+            className="bg-transparent border border-border hover:border-accent text-text-3 hover:text-foreground px-6 py-2.5 rounded-lg font-medium transition-colors"
           >
             Clear
           </button>
@@ -145,9 +145,9 @@ export function QueryPanel({ onExecute, isLoading = false }: QueryPanelProps) {
       </form>
 
       {/* Info Banner */}
-      <div className="mt-4 p-3 bg-white/[0.06] border border-white/10 rounded-lg">
-        <p className="text-xs text-slate-400">
-          <span className="font-semibold text-[#7C3AED]">Tip:</span> Runs real hybrid search
+      <div className="mt-4 p-3 bg-accent/5 border border-border rounded-lg">
+        <p className="text-xs text-text-3">
+          <span className="font-semibold text-accent">Tip:</span> Runs real hybrid search
           (dense + BM25 + RRF fusion) and reranking — no answer is generated here, this is a
           retrieval-only inspector.
         </p>

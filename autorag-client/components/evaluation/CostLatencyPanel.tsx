@@ -75,18 +75,18 @@ function KpiCard({ label, value, sublabel, status }: KpiCardProps) {
   const valueColor: Record<Status, string> = {
     ok: "text-emerald-400",
     warn: "text-amber-400",
-    neutral: "text-slate-200",
+    neutral: "text-foreground",
   };
 
   return (
     <div
-      className={`rounded-lg border border-white/10 border-l-4 ${borderColor[status]} bg-white/[0.06] p-4`}
+      className={`rounded-lg border border-border border-l-4 ${borderColor[status]} bg-accent/5 p-4`}
     >
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+      <p className="text-xs font-medium uppercase tracking-wide text-text-3">
         {label}
       </p>
       <p className={`mt-1 text-xl font-bold ${valueColor[status]}`}>{value}</p>
-      <p className="mt-1 text-xs text-slate-500">{sublabel}</p>
+      <p className="mt-1 text-xs text-text-3">{sublabel}</p>
     </div>
   );
 }

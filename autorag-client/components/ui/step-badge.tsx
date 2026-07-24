@@ -16,9 +16,9 @@ export function StepBadge({ step, state, className }: StepBadgeProps) {
       className={cn(
         "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold",
         state === "done" && "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
-        state === "active" && "bg-[#5B5CE2] text-white shadow-[0_0_12px_rgba(91,92,226,0.45)]",
+        state === "active" && "bg-accent text-foreground shadow-[0_0_12px_rgba(91,92,226,0.45)]",
         state === "blocked" && "bg-rose-50 text-rose-700 ring-1 ring-rose-200",
-        state === "todo" && "bg-white/[0.05] text-slate-500 ring-1 ring-[rgba(255,255,255,0.1)]",
+        state === "todo" && "bg-accent/5 text-text-3 ring-1 ring-[rgba(45,51,26,0.1)]",
         className,
       )}
       aria-label={`Step ${step}${state === "done" ? " complete" : state === "active" ? " current" : state === "blocked" ? " blocked" : ""}`}

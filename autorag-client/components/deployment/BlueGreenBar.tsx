@@ -28,7 +28,7 @@ export function BlueGreenBar({ status }: BlueGreenBarProps) {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between text-xs text-slate-400">
+      <div className="flex items-center justify-between text-xs text-text-3">
         <span>{label}</span>
         <span className="font-mono">
           Blue {blue}% · Green {green}%
@@ -36,7 +36,7 @@ export function BlueGreenBar({ status }: BlueGreenBarProps) {
       </div>
 
       <div className="space-y-1.5">
-        <div className="h-3 w-full overflow-hidden rounded-full bg-white/[0.03]">
+        <div className="h-3 w-full overflow-hidden rounded-full bg-accent/5">
           <div
             role="progressbar"
             aria-label="Blue fleet traffic share"
@@ -47,7 +47,7 @@ export function BlueGreenBar({ status }: BlueGreenBarProps) {
             style={{ width: `${blue}%` }}
           />
         </div>
-        <div className="h-3 w-full overflow-hidden rounded-full bg-white/[0.03]">
+        <div className="h-3 w-full overflow-hidden rounded-full bg-accent/5">
           <div
             role="progressbar"
             aria-label="Green fleet traffic share"
@@ -61,11 +61,11 @@ export function BlueGreenBar({ status }: BlueGreenBarProps) {
       </div>
 
       <div className="flex items-center gap-4 text-xs">
-        <span className="inline-flex items-center gap-1.5 text-slate-400">
+        <span className="inline-flex items-center gap-1.5 text-text-3">
           <span className="h-2 w-2 rounded-full bg-sky-500" aria-hidden="true" />
           Blue (stable)
         </span>
-        <span className="inline-flex items-center gap-1.5 text-slate-400">
+        <span className="inline-flex items-center gap-1.5 text-text-3">
           <span className="h-2 w-2 rounded-full bg-status-success" aria-hidden="true" />
           Green (candidate)
         </span>

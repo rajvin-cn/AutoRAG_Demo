@@ -24,20 +24,20 @@ const EMBEDDING_MODEL = {
 const STATUS_TEXT: Record<DocumentDetail["embedding_status"], string> = {
   complete: "text-green-400",
   processing: "text-amber-400",
-  pending: "text-slate-400",
+  pending: "text-text-3",
   failed: "text-red-500",
 };
 
 export function EmbeddingViewer({ detail }: EmbeddingViewerProps) {
   return (
     <Card className="p-5">
-      <h3 className="mb-4 text-sm font-semibold text-slate-200">Embedding Model</h3>
+      <h3 className="mb-4 text-sm font-semibold text-foreground">Embedding Model</h3>
       <dl className="space-y-2.5">
         <Row label="Provider" value={EMBEDDING_MODEL.provider} />
         <Row label="Model" value={EMBEDDING_MODEL.model} />
         <Row label="Dimensions" value={String(EMBEDDING_MODEL.dimensions)} />
         <div className="flex items-center justify-between">
-          <dt className="text-xs text-slate-400">Status (selected doc)</dt>
+          <dt className="text-xs text-text-3">Status (selected doc)</dt>
           <dd
             className={`font-mono text-sm capitalize ${
               detail ? STATUS_TEXT[detail.embedding_status] : "text-gray-300"
@@ -54,8 +54,8 @@ export function EmbeddingViewer({ detail }: EmbeddingViewerProps) {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between">
-      <dt className="text-xs text-slate-400">{label}</dt>
-      <dd className="font-mono text-sm text-slate-100">{value}</dd>
+      <dt className="text-xs text-text-3">{label}</dt>
+      <dd className="font-mono text-sm text-foreground">{value}</dd>
     </div>
   );
 }

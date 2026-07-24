@@ -43,7 +43,7 @@ export function SummaryCards({ stats, isLoading }: SummaryCardsProps) {
       icon: Gauge,
       iconColor: stats.retrievalReadiness >= 0.85 ? "#10B981" : "#F59E0B",
     },
-    { label: "Storage Used", value: formatBytes(stats.storageBytes), icon: HardDrive, iconColor: "#94A3B8" },
+    { label: "Storage Used", value: formatBytes(stats.storageBytes), icon: HardDrive, iconColor: "var(--text-3)" },
   ];
 
   return (

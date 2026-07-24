@@ -37,7 +37,7 @@ export function OrganizationPanel() {
           ))}
         </dl>
         <div className="mt-5 flex gap-2">
-          <button className="rounded-md bg-orange-500 px-4 py-2 text-sm font-medium text-white hover:bg-orange-600 transition-colors">
+          <button className="rounded-md bg-orange-500 px-4 py-2 text-sm font-medium text-foreground hover:bg-orange-600 transition-colors">
             Update Profile
           </button>
           <button className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted transition-colors">

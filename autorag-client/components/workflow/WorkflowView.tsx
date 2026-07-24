@@ -85,7 +85,7 @@ export function WorkflowView() {
       {/* ── Header ─────────────────────────────────────── */}
       <div style={{
         borderRadius: 16,
-        background: "linear-gradient(135deg,#050816,#0A1226 60%,#0d1330)",
+        background: "linear-gradient(135deg,#f6ede3,#fefbf5 60%,#fdf8eb)",
         border: "1px solid rgba(37,99,235,0.14)",
         padding: "28px 28px 24px",
         display: "flex", flexDirection: "column", alignItems: "center",
@@ -131,7 +131,7 @@ export function WorkflowView() {
               display: "flex", alignItems: "center", gap: 5,
               padding: "6px 14px", borderRadius: 8,
               border: "1px solid rgba(99,120,255,0.22)",
-              background: "rgba(255,255,255,0.04)", color: "#8FA3C0",
+              background: "rgba(45,51,26,0.04)", color: "#8FA3C0",
               fontSize: 12, fontWeight: 600, cursor: "pointer",
             }}
           >
@@ -143,7 +143,7 @@ export function WorkflowView() {
       {/* ── Agent Cards Row ─────────────────────────────── */}
       <div style={{
         background: "#06091A", borderRadius: 16,
-        border: "1px solid rgba(255,255,255,0.05)",
+        border: "1px solid hsl(var(--border))",
         padding: "18px 16px 12px",
       }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(9,1fr)", gap: 6 }}>
@@ -156,8 +156,8 @@ export function WorkflowView() {
                 type="button"
                 onClick={() => { setActive(i); setPaused(true); }}
                 style={{
-                  background: isCurrent ? a.dim : "rgba(255,255,255,0.02)",
-                  border: `1.5px solid ${isCurrent ? a.color : "rgba(255,255,255,0.05)"}`,
+                  background: isCurrent ? a.dim : "rgba(45,51,26,0.02)",
+                  border: `1.5px solid ${isCurrent ? a.color : "rgba(45,51,26,0.05)"}`,
                   borderRadius: 12, padding: "12px 4px 10px",
                   cursor: "pointer",
                   display: "flex", flexDirection: "column", alignItems: "center", gap: 6,
@@ -179,7 +179,7 @@ export function WorkflowView() {
                 )}
                 <div style={{
                   width: 24, height: 24, borderRadius: "50%",
-                  background: isCurrent ? a.color : "rgba(255,255,255,0.06)",
+                  background: isCurrent ? a.color : "rgba(45,51,26,0.06)",
                   display: "flex", alignItems: "center", justifyContent: "center",
                   fontSize: 9, fontWeight: 800, color: "#fff",
                   boxShadow: isCurrent ? `0 0 10px ${a.color}88` : "none",
@@ -189,14 +189,14 @@ export function WorkflowView() {
                 </div>
                 <div style={{
                   width: 34, height: 34, borderRadius: 9,
-                  background: isCurrent ? `${a.color}22` : "rgba(255,255,255,0.03)",
+                  background: isCurrent ? `${a.color}22` : "rgba(45,51,26,0.03)",
                   display: "flex", alignItems: "center", justifyContent: "center",
                 }}>
                   <Icon style={{ width: 16, height: 16, color: isCurrent ? a.color : "#2A3A5A" }} />
                 </div>
                 <div style={{
                   fontSize: 9.5, fontWeight: isCurrent ? 700 : 400,
-                  color: isCurrent ? "rgba(255,255,255,0.1)" : "#2A3A5A",
+                  color: isCurrent ? "rgba(45,51,26,0.1)" : "#2A3A5A",
                   textAlign: "center", lineHeight: 1.2, transition: "color 250ms",
                 }}>
                   {a.short}
@@ -208,12 +208,12 @@ export function WorkflowView() {
 
         {/* Traveling dot track */}
         <div style={{ position: "relative", height: 24, margin: "8px 2px 0", overflow: "hidden" }}>
-          <div style={{ position: "absolute", top: "50%", left: 0, right: 0, height: 1, background: "rgba(255,255,255,0.05)", transform: "translateY(-50%)" }} />
+          <div style={{ position: "absolute", top: "50%", left: 0, right: 0, height: 1, background: "rgba(45,51,26,0.05)", transform: "translateY(-50%)" }} />
           <svg width="100%" height="24" style={{ position: "absolute", top: 0, left: 0 }}>
             {[1,2,3,4,5,6,7,8].map((_, i) => (
               <polygon key={i}
                 points={`${(i+1)*11.1}%,8 ${(i+1)*11.1+1}%,12 ${(i+1)*11.1}%,16`}
-                fill="rgba(255,255,255,0.08)"
+                fill="rgba(45,51,26,0.08)"
               />
             ))}
           </svg>
@@ -234,7 +234,7 @@ export function WorkflowView() {
               onClick={() => { setActive(i); setPaused(true); }}
               style={{
                 width: i === active ? 20 : 6, height: 6, borderRadius: 3,
-                background: i === active ? a.color : "rgba(255,255,255,0.08)",
+                background: i === active ? a.color : "rgba(45,51,26,0.08)",
                 border: "none", cursor: "pointer", padding: 0,
                 transition: "width 300ms cubic-bezier(0.22,1,0.36,1), background 250ms",
                 boxShadow: i === active ? `0 0 8px ${a.color}` : "none",
@@ -325,7 +325,7 @@ export function WorkflowView() {
             { label: "Checkpoint",     value: "PostgresSaver per node",    color: "#06B6D4" },
             { label: "State",          value: "GraphState — 76 fields",   color: "#10B981" },
           ].map(({ label, value, color }) => (
-            <div key={label} style={{ display: "flex", justifyContent: "space-between", padding: "5px 0", borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
+            <div key={label} style={{ display: "flex", justifyContent: "space-between", padding: "5px 0", borderBottom: "1px solid hsl(var(--border))" }}>
               <span style={{ fontSize: 11, color: "#64748B" }}>{label}</span>
               <span style={{ fontSize: 11, fontWeight: 600, color }}>{value}</span>
             </div>

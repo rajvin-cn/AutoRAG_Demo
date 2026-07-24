@@ -1,13 +1,21 @@
 # AutoRAG Architect — Frontend Design System Reference
 
-**Version**: v2.0
+**Version**: v3.0
 **Status**: Active SOT
-**Updated**: 12-Jul-2026 (IST)
+**Updated**: 24-Jul-2026 (IST)
 **Authority**: This file is the single source of truth for all frontend visual design decisions.
 Referenced by: `CLAUDE.md`, `rules/25-frontend-ui-design.md`, `specs/frontend.md`
 
 > All engineers and AI agents building any AutoRAG Architect screen MUST read this file before writing any component.
 > Stack: Next.js 15 + TypeScript + Tailwind CSS + shadcn/ui + Lucide React. No substitutions.
+
+**v3.0 changelog (24-Jul-2026)**: replaced the v2.0 indigo-based light token set with a 5-color
+earth-tone palette (see ADR-010) — this is a **token swap implementing the same v2.0 structural
+decision** (light-first default, dark opt-in, `darkMode: "class"` mechanism), not a new design
+direction. ADR-010 also formally closes ADR-009 (an unaccepted 18-Jul-2026 dark-first reversal
+draft that the codebase had unilaterally implemented, diverging from this governing doc — see
+ADR-010 §Context for the full drift finding). The theme toggle (`next-themes`, `ThemeToggle` in
+`DashboardTopbar`) is real and functional for the first time as of this version.
 
 **v2.0 changelog (12-Jul-2026)**: flipped the platform default from dark-first to **light-first**
 ("AutoRAG Intelligence Control Center" — see ADR-008). Dark mode is retained as a fully supported
@@ -44,30 +52,50 @@ The product must visually communicate the closed loop it actually runs:
 
 ---
 
-## 2. Color Tokens (Light — Primary)
+## 2. Color Tokens (Light — Primary, ADR-010 earth-tone palette)
+
+Source palette (5 colors, each with a `DEFAULT` + 100–900 scale — **note the scale is inverted
+from normal Tailwind convention**: `500`/`DEFAULT` is the saturated mid-tone, `900` is near-white,
+`100` is near-black):
+
+```
+tea_green    { DEFAULT #ccd5ae, 100 #2d331a, 200 #5b6635, 300 #88994f, 400 #acbb7b, 500 #ccd5ae, 600 #d6debe, 700 #e1e6cf, 800 #ebeedf, 900 #f5f7ef }
+beige        { DEFAULT #e9edc9, 100 #3d4216, 200 #79842c, 300 #b3c146, 400 #ced788, 500 #e9edc9, 600 #edf1d4, 700 #f2f4df, 800 #f6f8ea, 900 #fbfbf4 }
+cornsilk     { DEFAULT #fefae0, 100 #5d5103, 200 #baa206, 300 #f8dc27, 400 #fbeb84, 500 #fefae0, 600 #fefbe7, 700 #fefced, 800 #fffdf3, 900 #fffef9 }
+papaya_whip  { DEFAULT #faedcd, 100 #533e08, 200 #a57b10, 300 #eab227, 400 #f2d079, 500 #faedcd, 600 #fbf1d6, 700 #fcf4e0, 800 #fdf8eb, 900 #fefbf5 }
+light_bronze { DEFAULT #d4a373, 100 #32210f, 200 #64411f, 300 #96622e, 400 #c58341, 500 #d4a373, 600 #dcb68f, 700 #e5c8ab, 800 #eedac7, 900 #f6ede3 }
+```
 
 ### Surfaces
 
-| Token | Hex | Usage |
-|-------|-----|-------|
-| `canvas` | `#F6F8FC` | App background |
-| `surface` | `#FFFFFF` | Cards, panels, sidebar |
-| `surface-secondary` | `#F1F5F9` | Nested panels, table stripes, code blocks |
-| `border` | `#E6EAF0` | Card borders, dividers |
+| Token | Hex | Source | Usage |
+|-------|-----|--------|-------|
+| `canvas` | `#fffdf3` | `cornsilk-800` | App background |
+| `surface` | `#fefbf5` | `papaya_whip-900` | Cards, panels, sidebar |
+| `surface-secondary` | `#f6f8ea` | `beige-800` | Nested panels, table stripes, code blocks |
+| `border` | `#eedac7` | `light_bronze-800` | Card borders, dividers |
 
 ### Text
 
-| Token | Hex | Usage |
-|-------|-----|-------|
-| `text-primary` | `#172033` | Headings, key values |
-| `text-secondary` | `#667085` | Body text, labels |
-| `text-muted` | `#98A2B3` | Captions, placeholders, disabled |
+| Token | Hex | Source | Usage |
+|-------|-----|--------|-------|
+| `text-primary` | `#2d331a` | `tea_green-100` | Headings, key values |
+| `text-secondary` | `#64411f` | `light_bronze-200` | Body text, labels |
+| `text-muted` | `#96622e` | `light_bronze-300` | Captions, placeholders, disabled |
 
 ### Brand / Intelligence
 
+| Token | Hex | Source | Usage |
+|-------|-----|--------|-------|
+| Primary Bronze | `#c58341` | `light_bronze-400` | Primary actions, accent |
+| Primary Bronze (hover) | `#d4a373` | `light_bronze-DEFAULT` | Hover/active state |
+
+**Functional/status and 9-agent loop-stage colors are kept independent of the earth-tone palette**
+(§79 below, §11) — they are semantic signals (pass/fail/warn, agent identity), not brand, and stay
+unchanged by this token swap:
+
 | Token | Hex | Tailwind (closest) | Usage |
 |-------|-----|---------------------|-------|
-| Primary Indigo | `#5B5CE2` | `indigo-600` | Primary actions, Evaluate stage |
 | Intelligence Blue | `#3B82F6` | `blue-500` | Build stage |
 | Observer Cyan | `#06B6D4` | `cyan-500` | Observe stage |
 | Improvement Violet | `#8B5CF6` | `violet-500` | Improve stage, intelligence accent |
@@ -83,7 +111,7 @@ Color is how the user reads the closed loop at a glance — use consistently, do
 | Stage | Color |
 |---|---|
 | Build (Ingestion, Builder, Configurator) | Blue |
-| Evaluate (Evaluator, Evaluation screen) | Indigo |
+| Evaluate (Evaluator, Evaluation screen) | Primary Bronze (`#c58341`) — was Indigo pre-ADR-010 |
 | Observe (Observer) | Cyan |
 | Diagnose (Diagnoser) | Amber |
 | Improve (Improver) | Violet |
@@ -387,7 +415,7 @@ dots, execution rows, and trace timelines:
 | 2 | Query Rewriter | Build | Blue | `#3B82F6` |
 | 3 | Builder | Build | Blue | `#3B82F6` |
 | 4 | Compressor | Build | Blue | `#3B82F6` |
-| 5 | Evaluator | Evaluate | Indigo | `#5B5CE2` |
+| 5 | Evaluator | Evaluate | Primary Bronze (ADR-010, was Indigo) | `#c58341` |
 | 6 | Observer | Observe | Cyan | `#06B6D4` |
 | 7 | Diagnoser | Diagnose | Amber | `#F59E0B` |
 | 8 | Improver | Improve | Violet | `#8B5CF6` |
@@ -427,21 +455,30 @@ Never: gray, white, light-weight, or lowercase. Always: `font-bold text-orange-5
 
 ## 14. Dark Mode (Opt-in)
 
-Dark mode remains fully supported, toggled via `darkMode: 'class'` in `tailwind.config.ts` — it is no
-longer the default (see ADR-008). The dark token set below is the same one this file specified prior
-to v2.0 and matches what's already implemented in the login screen (§16) and any existing dark-styled
-components:
+Dark mode remains fully supported, toggled via `darkMode: 'class'` in `tailwind.config.ts` (ADR-008's
+mechanism) — light is the default (ADR-008), the earth-tone palette is the token implementation
+(ADR-010). As of ADR-010 (24-Jul-2026), the toggle is **real and functional** for the first time —
+`next-themes`, wired via `ThemeProvider` in `app/layout.tsx` and `ThemeToggle` in
+`DashboardTopbar.tsx`. Prior to this, `darkMode: 'class'` was configured but nothing ever applied the
+class:
 
-| Token | Light (default) | Dark (opt-in) |
-|---|---|---|
-| Canvas | `#F6F8FC` | `radial-gradient(circle at 25% 18%, #172554 0%, #0f172a 28%, #020617 60%, #000814 100%)` |
-| Card surface | `#FFFFFF` | `rgba(12,18,35,0.72)`, `backdrop-filter: blur(40px)` |
-| Text primary | `#172033` | `#FFFFFF` |
-| Text secondary | `#667085` | `#E2E8F0` |
-| Border | `#E6EAF0` | `rgba(255,255,255,0.06)` |
+| Token | Light (default) | Dark (opt-in) | Source |
+|---|---|---|---|
+| Canvas | `#fffdf3` | `#32210f` | `cornsilk-800` / `light_bronze-100` |
+| Card surface | `#fefbf5` | `#64411f` | `papaya_whip-900` / `light_bronze-200` |
+| Text primary | `#2d331a` | `#fffef9` | `tea_green-100` / `cornsilk-900` |
+| Text secondary | `#64411f` | `#fcf4e0` | `light_bronze-200` / `papaya_whip-700` |
+| Border | `#eedac7` | `rgba(255,255,255,0.08)` (kept opacity-based) | `light_bronze-800` / — |
+| Primary accent | `#c58341` | `#acbb7b` | `light_bronze-400` / `tea_green-400` |
 
-When building a component, implement the light tokens as the default Tailwind classes and add `dark:`
-variants using the table above — do not build dark-only components going forward.
+Both dark-canvas candidates (`light_bronze-100/200` vs `tea_green-100/200`) were prototyped per
+ADR-010's verification step; `light_bronze` was chosen as the cleaner, less-muddy dark neutral.
+
+When building a component, implement the light tokens as the default Tailwind classes/CSS vars — the
+shared classes in `globals.css` (`.panel-card`, `.kpi-tile`, etc.) already read the CSS vars, so
+components using them get dark-mode support for free. Only add explicit `dark:` variants for
+one-off cases not covered by a shared class. The login screen (§16) is the one deliberate exception
+that stays dark regardless of the toggle — it renders no `ThemeToggle` and never reads `.dark`.
 
 ---
 
@@ -452,9 +489,9 @@ All charts use **Recharts** (already installed).
 | Property | Light (default) |
 |---|---|
 | Chart background | transparent (inherits card surface) |
-| Grid lines | `stroke="#E6EAF0"` |
-| Axis text | `fill="#98A2B3"` fontSize 11 |
-| Tooltip | `bg-white border border-[#E6EAF0] shadow-md` |
+| Grid lines | `stroke="#eedac7"` (`light_bronze-800`, border token) |
+| Axis text | `fill="#96622e"` (`light_bronze-300`, muted-text token) fontSize 11 |
+| Tooltip | `bg-card border border-border shadow-md` |
 | Area fill | `fillOpacity 0.12–0.20`, stroke matches stage color (§2/§11) |
 | Line charts | `strokeWidth 2`, dot `r=3` on hover only |
 

@@ -70,9 +70,9 @@ export function SignupForm() {
           ✓
         </div>
         <h2 className="text-xl font-semibold text-slate-50">Check your email</h2>
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-text-3">
           We&apos;ve sent a confirmation link to{" "}
-          <span className="text-slate-200">{form.email}</span>. Click it to activate your account.
+          <span className="text-foreground">{form.email}</span>. Click it to activate your account.
         </p>
         <Link
           href="/login"
@@ -95,7 +95,7 @@ export function SignupForm() {
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
       <div>
         <h2 className="text-2xl font-semibold text-slate-50">Create account</h2>
-        <p className="mt-1 text-sm text-slate-400">Join your team on AutoRAG Architect.</p>
+        <p className="mt-1 text-sm text-text-3">Join your team on AutoRAG Architect.</p>
       </div>
 
       {errorCode && (
@@ -110,7 +110,7 @@ export function SignupForm() {
       )}
 
       <div className="space-y-1">
-        <label htmlFor="signup-name" className="block text-sm text-slate-400">
+        <label htmlFor="signup-name" className="block text-sm text-text-3">
           Full name
         </label>
         <input
@@ -126,7 +126,7 @@ export function SignupForm() {
       </div>
 
       <div className="space-y-1">
-        <label htmlFor="signup-email" className="block text-sm text-slate-400">
+        <label htmlFor="signup-email" className="block text-sm text-text-3">
           Email
         </label>
         <input
@@ -142,9 +142,9 @@ export function SignupForm() {
       </div>
 
       <div className="space-y-1">
-        <label htmlFor="signup-password" className="block text-sm text-slate-400">
+        <label htmlFor="signup-password" className="block text-sm text-text-3">
           Password{" "}
-          <span className="text-slate-600">(min 8 characters)</span>
+          <span className="text-text-3">(min 8 characters)</span>
         </label>
         <input
           id="signup-password"
@@ -160,7 +160,7 @@ export function SignupForm() {
       </div>
 
       <div className="space-y-1">
-        <label htmlFor="signup-org" className="block text-sm text-slate-400">
+        <label htmlFor="signup-org" className="block text-sm text-text-3">
           Organisation
         </label>
         <input
@@ -175,7 +175,7 @@ export function SignupForm() {
       </div>
 
       <div className="space-y-1">
-        <label htmlFor="signup-role" className="block text-sm text-slate-400">
+        <label htmlFor="signup-role" className="block text-sm text-text-3">
           Role
         </label>
         <select
@@ -197,12 +197,12 @@ export function SignupForm() {
       <button
         type="submit"
         disabled={!canSubmit}
-        className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-light disabled:cursor-not-allowed disabled:opacity-50"
+        className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-accent-light disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading ? "Creating account…" : "Create account"}
       </button>
 
-      <p className="text-center text-sm text-slate-500">
+      <p className="text-center text-sm text-text-3">
         Already have an account?{" "}
         <Link href="/login" className="text-accent-light transition-colors hover:text-accent">
           Sign in

@@ -12,32 +12,39 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        /* ── Brand ── */
-        brand: "#F97316",       // AutoRAG Architect wordmark (Rule 25)
-        "brand-1": "#2563EB",   // primary blue
-        "brand-2": "#7C3AED",   // primary purple
+        /* ── Brand (earth-tone, ADR-010) ── */
+        brand: "#F97316",       // AutoRAG Architect wordmark (Rule 25) — unchanged, brand-attribution rule is independent of theme
+        "brand-1": "#c58341",   // primary bronze accent
+        "brand-2": "#d4a373",   // secondary bronze accent
 
-        /* ── Sidebar surface (dark) ── */
+        /* ── Earth-tone palette (ADR-010) — full scale, verbatim ── */
+        tea_green:    { DEFAULT: "#ccd5ae", 100: "#2d331a", 200: "#5b6635", 300: "#88994f", 400: "#acbb7b", 500: "#ccd5ae", 600: "#d6debe", 700: "#e1e6cf", 800: "#ebeedf", 900: "#f5f7ef" },
+        beige:        { DEFAULT: "#e9edc9", 100: "#3d4216", 200: "#79842c", 300: "#b3c146", 400: "#ced788", 500: "#e9edc9", 600: "#edf1d4", 700: "#f2f4df", 800: "#f6f8ea", 900: "#fbfbf4" },
+        cornsilk:     { DEFAULT: "#fefae0", 100: "#5d5103", 200: "#baa206", 300: "#f8dc27", 400: "#fbeb84", 500: "#fefae0", 600: "#fefbe7", 700: "#fefced", 800: "#fffdf3", 900: "#fffef9" },
+        papaya_whip:  { DEFAULT: "#faedcd", 100: "#533e08", 200: "#a57b10", 300: "#eab227", 400: "#f2d079", 500: "#faedcd", 600: "#fbf1d6", 700: "#fcf4e0", 800: "#fdf8eb", 900: "#fefbf5" },
+        light_bronze: { DEFAULT: "#d4a373", 100: "#32210f", 200: "#64411f", 300: "#96622e", 400: "#c58341", 500: "#d4a373", 600: "#dcb68f", 700: "#e5c8ab", 800: "#eedac7", 900: "#f6ede3" },
+
+        /* ── Sidebar surface (light, default) ── */
         sidebar: {
-          0: "#050816",
-          1: "#081020",
-          2: "#0A1226",
+          0: "#f6f8ea",
+          1: "#f6f8ea",
+          2: "#fbfbf4",
         },
 
-        /* ── Workspace surface (light) ── */
+        /* ── Workspace surface (light, default) ── */
         ws: {
-          0: "#FFFFFF",
-          1: "#F8FAFC",
-          2: "#EEF3F9",
-          3: "#F5F7FB",
+          0: "#fffdf3",
+          1: "#fefbf5",
+          2: "#fbfbf4",
+          3: "#fdf8eb",
         },
 
         /* ── Text hierarchy ── */
-        "text-1": "#111827",
-        "text-2": "#475569",
-        "text-3": "#94A3B8",
+        "text-1": "#2d331a",
+        "text-2": "#64411f",
+        "text-3": "#96622e",
 
-        /* ── Status ── */
+        /* ── Status — kept independent of the brand palette (functional signals, Rule 25) ── */
         status: {
           success: "#10B981",
           warning: "#F59E0B",
@@ -45,7 +52,9 @@ const config: Config = {
           cyan:    "#06B6D4",
         },
 
-        /* ── 9-agent colors (frontend_design.md SOT §2) ── */
+        /* ── 9-agent colors (frontend_design.md SOT §11) — kept independent of the
+           earth palette; earth hues (tea_green/beige) are too close in hue to stay
+           distinguishable from each other if substituted here. ── */
         agent: {
           ingestion: "#06B6D4",
           rewriter:  "#7C3AED",
@@ -58,41 +67,39 @@ const config: Config = {
           deployer:  "#10B981",
         },
 
-        /* ── Workspace surface tokens (dark — matches Enterprise AI Command Center) ── */
+        /* ── Workspace surface tokens (light, default — ADR-010) ── */
         accent: {
-          DEFAULT: "#7C3AED",   // primary purple
-          light:   "#8B5CF6",
-          border:  "#6D28D9",
+          DEFAULT: "#c58341",   // light_bronze-400
+          light:   "#d4a373",   // light_bronze-DEFAULT
+          border:  "#96622e",   // light_bronze-300
         },
         bg: {
-          main:        "#080C18",   // workspace background (deep dark)
-          sidebar:     "#071124",   // sidebar dark
-          card:        "#0F1629",   // dark card surface
-          "card-hover":"#131D35",   // hover state
-          input:       "#0A1424",   // dark input background
+          main:        "#fffdf3",   // cornsilk-800
+          sidebar:     "#f6f8ea",   // beige-800
+          card:        "#fefbf5",   // papaya_whip-900
+          "card-hover":"#fdf8eb",   // papaya_whip-800
+          input:       "#fefbf5",   // papaya_whip-900
         },
         line: {
-          DEFAULT: "#1E293B",   // dark border
-          accent:  "#1E3A8A",
+          DEFAULT: "#eedac7",   // light_bronze-800
+          accent:  "#96622e",   // light_bronze-300
         },
 
-        /* ── shadcn/ui neutral aliases (dark workspace — ADR-009, frontend_design.md §2) ──
-           19-Jul-2026: these were still hardcoded to ADR-008's light-first hex
-           values, completely bypassing the CSS-var-based `--card`/`--border`/etc.
-           tokens already flipped to dark in globals.css :root -- Tailwind never
-           reads those vars because these color names are statically bound to
-           literal hex here. Every shadcn component using bg-card/border/bg-muted/
-           text-muted-foreground (Card, Button outline, Input, Select, Dialog...)
-           was silently still rendering light-theme regardless of every other dark
-           pass in this session ("too much white area" on Document Upload's
-           <Card> was this root cause, not a missed component). */
-        background:        "#111827",
-        foreground:        "#FFFFFF",
-        muted:             "rgba(255,255,255,0.04)",
-        "muted-foreground":"#94A3B8",
-        card:              "#1E293B",
-        "card-foreground": "#FFFFFF",
-        border:            "rgba(255,255,255,0.1)",
+        /* ── shadcn/ui neutral aliases — CSS-var-driven (ADR-010) ──
+           24-Jul-2026: previously hardcoded to literal hex (bypassing the
+           CSS-var tokens in globals.css entirely — see git history for the
+           19-Jul-2026 comment documenting that exact bug for the dark
+           theme). Wired to `hsl(var(--x))` so `bg-card`/`border`/`bg-muted`/
+           `text-muted-foreground` (Card, Button outline, Input, Select,
+           Dialog...) now genuinely respond to the `.dark` class toggle
+           instead of being statically bound to one theme. */
+        background:        "hsl(var(--background))",
+        foreground:        "hsl(var(--foreground))",
+        muted:              "hsl(var(--muted))",
+        "muted-foreground": "hsl(var(--muted-foreground))",
+        card:               "hsl(var(--card))",
+        "card-foreground":  "hsl(var(--card-foreground))",
+        border:             "hsl(var(--border))",
       },
 
       fontFamily: {
@@ -132,7 +139,7 @@ const config: Config = {
       },
 
       borderColor: {
-        DEFAULT: "#1E293B",
+        DEFAULT: "#eedac7",
       },
 
       transitionDuration: {

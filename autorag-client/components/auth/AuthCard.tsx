@@ -29,15 +29,15 @@ export function AuthCard({ children }: AuthCardProps) {
         <div>
           <p className="text-xl font-bold tracking-tight">
             <span className="text-brand">AutoRAG</span>
-            <span className="text-slate-100"> Architect</span>
+            <span className="text-foreground"> Architect</span>
           </p>
-          <p className="mt-0.5 text-xs font-medium uppercase tracking-widest text-slate-500">
+          <p className="mt-0.5 text-xs font-medium uppercase tracking-widest text-text-3">
             Enterprise RAG Platform
           </p>
         </div>
 
         {/* Platform summary — one sentence, helps orient first-time users */}
-        <p className="text-xs text-slate-500 leading-relaxed max-w-xs mx-auto">
+        <p className="text-xs text-text-3 leading-relaxed max-w-xs mx-auto">
           Autonomous 9-agent loop that builds, evaluates, and self-improves RAG pipelines with zero manual tuning.
         </p>
       </div>

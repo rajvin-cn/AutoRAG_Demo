@@ -12,17 +12,17 @@ import { toast } from "@/hooks/use-toast";
 import type { ChunkStrategy, DocumentStatus } from "@/types";
 import { Check, ChevronRight, Link2, Database, Cpu, Sliders, Rocket, FileText, Globe, Wand2, Loader2, CheckCircle2, XCircle, Clock } from "lucide-react";
 
-/* ── shared styles — dark mode ─────────────────────────── */
+/* ── shared styles — theme-aware (ADR-010) ─────────────── */
 const card: React.CSSProperties = {
   // Synced to the shared "Cards" elevation tier (19-Jul-2026 two-personality
   // theme: this page runs in Builder Mode, see AppShell mode="builder").
-  background: "#1E293B",
-  border: "1px solid rgba(255,255,255,0.08)",
+  background: "hsl(var(--card))",
+  border: "1px solid hsl(var(--border))",
   borderRadius: 20, padding: "28px 32px",
   boxShadow: "0 1px 3px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.4)",
 };
-const label: React.CSSProperties = { fontSize: 12, fontWeight: 600, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6, display: "block" };
-const input: React.CSSProperties = { width: "100%", padding: "10px 14px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.15)", fontSize: 14, color: "#FFFFFF", background: "rgba(255,255,255,0.04)", outline: "none" };
+const label: React.CSSProperties = { fontSize: 12, fontWeight: 600, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6, display: "block" };
+const input: React.CSSProperties = { width: "100%", padding: "10px 14px", borderRadius: 8, border: "1px solid hsl(var(--border))", fontSize: 14, color: "var(--text-1)", background: "hsl(var(--muted))", outline: "none" };
 const mono: React.CSSProperties = { fontFamily: "var(--font-jetbrains-mono, monospace)", fontVariantNumeric: "tabular-nums" };
 const head: React.CSSProperties = { fontFamily: "var(--font-space-grotesk, sans-serif)", fontWeight: 600 };
 
@@ -172,7 +172,7 @@ function ConfiguratorWizard() {
   if (resuming) {
     return (
       <AppShell title="Configurator" mode="builder" hideHeaderBar>
-        <div style={{ ...card, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, color: "#94A3B8" }}>
+        <div style={{ ...card, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, color: "var(--text-3)" }}>
           <Loader2 style={{ width: 18, height: 18 }} className="motion-safe:animate-spin" />
           Loading your pipeline…
         </div>
@@ -185,7 +185,7 @@ function ConfiguratorWizard() {
       <AppShell title="Configurator" mode="builder" hideHeaderBar>
         <div style={{ ...card, color: "#FB7185" }}>
           Couldn&apos;t load that pipeline: {resumeError}.{" "}
-          <Link href="/configurator" style={{ color: "#2563EB", fontWeight: 600 }}>Start a new one</Link> instead.
+          <Link href="/configurator" style={{ color: "var(--brand-1)", fontWeight: 600 }}>Start a new one</Link> instead.
         </div>
       </AppShell>
     );
@@ -207,10 +207,10 @@ function ConfiguratorWizard() {
       {/* Step Progress */}
       <div style={card}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-          <span style={{ fontSize: 12.5, fontWeight: 600, color: "#94A3B8" }}>
-            Step {step} of {STEPS.length} <span style={{ color: "#475569" }}>·</span> Estimated time: 2 minutes
+          <span style={{ fontSize: 12.5, fontWeight: 600, color: "var(--text-3)" }}>
+            Step {step} of {STEPS.length} <span style={{ color: "var(--text-2)" }}>·</span> Estimated time: 2 minutes
           </span>
-          <span style={{ ...mono, fontSize: 12.5, fontWeight: 700, color: "#2563EB" }}>
+          <span style={{ ...mono, fontSize: 12.5, fontWeight: 700, color: "var(--brand-1)" }}>
             {Math.round((step / STEPS.length) * 100)}% Complete
           </span>
         </div>
@@ -224,21 +224,21 @@ function ConfiguratorWizard() {
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
                   <div style={{
                     width: 38, height: 38, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
-                    background: done ? "#10B981" : active ? "linear-gradient(135deg,#2563EB,#7C3AED)" : "rgba(255,255,255,0.04)",
-                    border: active ? "none" : done ? "none" : "1px solid rgba(255,255,255,0.15)",
+                    background: done ? "#10B981" : active ? "linear-gradient(135deg,#2563EB,#7C3AED)" : "hsl(var(--muted))",
+                    border: active ? "none" : done ? "none" : "1px solid hsl(var(--border))",
                     cursor: done ? "pointer" : "default",
                     boxShadow: active ? "0 4px 12px rgba(37,99,235,0.35)" : "none",
                   }}
                     onClick={() => done && setStep(s.id)}
                   >
                     {done
-                      ? <Check style={{ width: 16, height: 16, color: "#FFFFFF" }} />
-                      : <Icon style={{ width: 16, height: 16, color: active ? "#FFFFFF" : "#94A3B8" }} />}
+                      ? <Check style={{ width: 16, height: 16, color: "var(--text-1)" }} />
+                      : <Icon style={{ width: 16, height: 16, color: active ? "var(--text-1)" : "var(--text-3)" }} />}
                   </div>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: active ? "#2563EB" : done ? "#10B981" : "#94A3B8", maxWidth: 76, textAlign: "center", lineHeight: 1.3 }}>{s.label}</span>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: active ? "var(--brand-1)" : done ? "#10B981" : "var(--text-3)", maxWidth: 76, textAlign: "center", lineHeight: 1.3 }}>{s.label}</span>
                 </div>
                 {i < STEPS.length - 1 && (
-                  <div style={{ flex: 1, height: 2, margin: "0 8px 18px", background: done ? "#10B981" : "rgba(255,255,255,0.1)" }} />
+                  <div style={{ flex: 1, height: 2, margin: "0 8px 18px", background: done ? "#10B981" : "hsl(var(--border))" }} />
                 )}
               </div>
             );
@@ -253,20 +253,20 @@ function ConfiguratorWizard() {
           {step === 1 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
-                <h2 style={{ ...head, fontSize: 22, color: "#FFFFFF", margin: "0 0 4px" }}>Pipeline Identity</h2>
-                <p style={{ fontSize: 14, color: "#94A3B8", margin: 0 }}>Name and describe the RAG pipeline you are building.</p>
+                <h2 style={{ ...head, fontSize: 22, color: "var(--text-1)", margin: "0 0 4px" }}>Pipeline Identity</h2>
+                <p style={{ fontSize: 14, color: "var(--text-3)", margin: 0 }}>Name and describe the RAG pipeline you are building.</p>
               </div>
               <div>
                 <label style={label}>Pipeline Name *</label>
                 <input style={input} placeholder="e.g. NEET-UG-Support-v1" value={form.name} onChange={(e) => set("name", e.target.value)} />
-                <p style={{ fontSize: 12, color: "#64748B", margin: "6px 0 0" }}>
-                  Example: <span style={{ color: "#94A3B8" }}>Customer Support Knowledge Base</span>
+                <p style={{ fontSize: 12, color: "var(--text-3)", margin: "6px 0 0" }}>
+                  Example: <span style={{ color: "var(--text-3)" }}>Customer Support Knowledge Base</span>
                 </p>
               </div>
               <div>
                 <label style={label}>Description</label>
                 <textarea style={{ ...input, height: 88, resize: "vertical" }} placeholder="What domain does this pipeline serve? What queries will it answer?" value={form.description} onChange={(e) => set("description", e.target.value)} />
-                <p style={{ fontSize: 12, color: "#64748B", margin: "6px 0 0" }}>
+                <p style={{ fontSize: 12, color: "var(--text-3)", margin: "6px 0 0" }}>
                   Briefly describe what documents this pipeline will answer questions from.
                 </p>
               </div>
@@ -292,8 +292,8 @@ function ConfiguratorWizard() {
           {step === 2 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
-                <h2 style={{ ...head, fontSize: 22, color: "#FFFFFF", margin: "0 0 4px" }}>Document Sources</h2>
-                <p style={{ fontSize: 14, color: "#94A3B8", margin: 0 }}>
+                <h2 style={{ ...head, fontSize: 22, color: "var(--text-1)", margin: "0 0 4px" }}>Document Sources</h2>
+                <p style={{ fontSize: 14, color: "var(--text-3)", margin: 0 }}>
                   Add sources the Ingestion Agent will parse, PII-mask, chunk, and embed.
                 </p>
               </div>
@@ -303,7 +303,7 @@ function ConfiguratorWizard() {
                   direct product review: "reminds users which pipeline they're
                   configuring." Real form state only -- "Default" for anything
                   not yet chosen at this step. */}
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 14px", padding: "10px 16px", borderRadius: 10, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 14px", padding: "10px 16px", borderRadius: 10, background: "rgba(45,51,26,0.03)", border: "1px solid hsl(var(--border))" }}>
                 {[
                   { k: "Pipeline", v: form.name.trim() || "Untitled" },
                   { k: "Score Gate", v: `≥ ${form.faithfulnessGate}` },
@@ -312,18 +312,18 @@ function ConfiguratorWizard() {
                 ].map(({ k, v }, i, arr) => (
                   <span key={k} style={{ display: "flex", alignItems: "center", gap: 14 }}>
                     <span style={{ fontSize: 12.5 }}>
-                      <span style={{ color: "#64748B" }}>{k}</span>{" "}
-                      <span style={{ color: "#FFFFFF", fontWeight: 600 }}>{v}</span>
+                      <span style={{ color: "var(--text-3)" }}>{k}</span>{" "}
+                      <span style={{ color: "var(--text-1)", fontWeight: 600 }}>{v}</span>
                     </span>
-                    {i < arr.length - 1 && <span style={{ color: "#334155" }}>•</span>}
+                    {i < arr.length - 1 && <span style={{ color: "hsl(var(--border))" }}>•</span>}
                   </span>
                 ))}
               </div>
 
               {!hasIndexedDocument && (
                 <div role="status" style={{ display: "flex", gap: 10, padding: "12px 16px", borderRadius: 10, background: "rgba(37,99,235,0.08)", border: "1px solid rgba(37,99,235,0.25)" }}>
-                  <span style={{ fontSize: 15, color: "#60A5FA", flexShrink: 0, lineHeight: "20px" }}>ⓘ</span>
-                  <p style={{ fontSize: 13, color: "#BFDBFE", margin: 0 }}>
+                  <span style={{ fontSize: 15, color: "var(--brand-1)", flexShrink: 0, lineHeight: "20px" }}>ⓘ</span>
+                  <p style={{ fontSize: 13, color: "var(--brand-1)", margin: 0 }}>
                     Every pipeline requires at least one document. Upload a PDF, DOCX, or TXT file to continue.
                   </p>
                 </div>
@@ -347,11 +347,11 @@ function ConfiguratorWizard() {
                     const STATUS_META: Record<DocumentStatus, { icon: typeof CheckCircle2; color: string; label: string }> = {
                       indexed: { icon: CheckCircle2, color: "#34D399", label: "Indexed" },
                       failed: { icon: XCircle, color: "#FB7185", label: "Failed" },
-                      uploaded: { icon: Clock, color: "#94A3B8", label: "Uploaded" },
-                      validating: { icon: Loader2, color: "#60A5FA", label: "Validating" },
-                      chunking: { icon: Loader2, color: "#60A5FA", label: "Chunking" },
-                      embedding: { icon: Loader2, color: "#60A5FA", label: "Embedding" },
-                      archived: { icon: Clock, color: "#94A3B8", label: "Archived" },
+                      uploaded: { icon: Clock, color: "var(--text-3)", label: "Uploaded" },
+                      validating: { icon: Loader2, color: "var(--brand-1)", label: "Validating" },
+                      chunking: { icon: Loader2, color: "var(--brand-1)", label: "Chunking" },
+                      embedding: { icon: Loader2, color: "var(--brand-1)", label: "Embedding" },
+                      archived: { icon: Clock, color: "var(--text-3)", label: "Archived" },
                     };
                     const meta = STATUS_META[doc.status];
                     const spinning = !["indexed", "failed", "uploaded", "archived"].includes(doc.status);
@@ -360,14 +360,14 @@ function ConfiguratorWizard() {
                         key={doc.id}
                         style={{
                           display: "flex", alignItems: "center", gap: 10, padding: "10px 14px",
-                          borderRadius: 10, border: "1px solid rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.03)",
+                          borderRadius: 10, border: "1px solid hsl(var(--border))", background: "rgba(45,51,26,0.03)",
                         }}
                       >
                         <meta.icon
                           style={{ width: 16, height: 16, color: meta.color, flexShrink: 0 }}
                           className={spinning ? "motion-safe:animate-spin" : undefined}
                         />
-                        <span style={{ fontSize: 13, color: "#FFFFFF", flex: 1 }}>{doc.file_name}</span>
+                        <span style={{ fontSize: 13, color: "var(--text-1)", flex: 1 }}>{doc.file_name}</span>
                         <span style={{ fontSize: 12, fontWeight: 600, color: meta.color }}>{meta.label}</span>
                       </div>
                     );
@@ -381,12 +381,12 @@ function ConfiguratorWizard() {
                   stay under a "Coming Soon" sub-header, ready to slot into
                   this same step once those connectors exist. */}
               <div>
-                <p style={{ fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.05em", margin: "4px 0 10px" }}>
+                <p style={{ fontSize: 11, fontWeight: 700, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.05em", margin: "4px 0 10px" }}>
                   Coming Soon
                 </p>
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   {[
-                    { icon: Globe,  label: "Web URL / Sitemap",  desc: "Crawl a URL or sitemap. JS-rendered pages supported.", color: "#7C3AED" },
+                    { icon: Globe,  label: "Web URL / Sitemap",  desc: "Crawl a URL or sitemap. JS-rendered pages supported.", color: "var(--brand-2)" },
                     { icon: Database, label: "Confluence Space", desc: "Sync an Atlassian Confluence space (OAuth 2.0 required).", color: "#06B6D4" },
                     { icon: Link2,  label: "Supabase Table",     desc: "Import rows from an existing Supabase PostgreSQL table.", color: "#10B981" },
                   ].map(({ icon: Icon, label: lbl, desc, color }) => (
@@ -394,7 +394,7 @@ function ConfiguratorWizard() {
                       key={lbl}
                       style={{
                         display: "flex", gap: 14, padding: "14px 18px", borderRadius: 12,
-                        border: "1.5px dashed rgba(255,255,255,0.15)", background: "rgba(255,255,255,0.04)",
+                        border: "1.5px dashed rgba(45,51,26,0.15)", background: "hsl(var(--muted))",
                         alignItems: "flex-start", opacity: 0.55,
                       }}
                     >
@@ -402,8 +402,8 @@ function ConfiguratorWizard() {
                         <Icon style={{ width: 18, height: 18, color }} />
                       </div>
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: 14, fontWeight: 600, color: "#FFFFFF" }}>{lbl}</div>
-                        <div style={{ fontSize: 12.5, color: "#94A3B8", marginTop: 3 }}>{desc}</div>
+                        <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text-1)" }}>{lbl}</div>
+                        <div style={{ fontSize: 12.5, color: "var(--text-3)", marginTop: 3 }}>{desc}</div>
                       </div>
                     </div>
                   ))}
@@ -416,19 +416,19 @@ function ConfiguratorWizard() {
           {step === 3 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
-                <h2 style={{ ...head, fontSize: 22, color: "#FFFFFF", margin: "0 0 4px" }}>Chunking Strategy</h2>
-                <p style={{ fontSize: 14, color: "#94A3B8", margin: 0 }}>How the Ingestion Agent splits your documents before embedding.</p>
+                <h2 style={{ ...head, fontSize: 22, color: "var(--text-1)", margin: "0 0 4px" }}>Chunking Strategy</h2>
+                <p style={{ fontSize: 14, color: "var(--text-3)", margin: 0 }}>How the Ingestion Agent splits your documents before embedding.</p>
               </div>
               {CHUNK_STRATEGIES.map((s) => (
                 <div key={s.id}
                   onClick={() => set("chunkStrategy", s.id)}
-                  style={{ padding: "16px 20px", borderRadius: 12, border: `2px solid ${form.chunkStrategy === s.id ? "#2563EB" : "rgba(255,255,255,0.15)"}`, background: form.chunkStrategy === s.id ? "rgba(37,99,235,0.10)" : "rgba(255,255,255,0.04)", cursor: "pointer" }}
+                  style={{ padding: "16px 20px", borderRadius: 12, border: `2px solid ${form.chunkStrategy === s.id ? "var(--brand-1)" : "hsl(var(--border))"}`, background: form.chunkStrategy === s.id ? "rgba(37,99,235,0.10)" : "hsl(var(--muted))", cursor: "pointer" }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
-                    <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.chunkStrategy === s.id ? "#2563EB" : "rgba(255,255,255,0.2)", background: form.chunkStrategy === s.id ? "#2563EB" : "transparent" }} />
-                    <span style={{ fontSize: 14, fontWeight: 600, color: "#FFFFFF" }}>{s.label}</span>
+                    <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.chunkStrategy === s.id ? "var(--brand-1)" : "rgba(45,51,26,0.2)", background: form.chunkStrategy === s.id ? "var(--brand-1)" : "transparent" }} />
+                    <span style={{ fontSize: 14, fontWeight: 600, color: "var(--text-1)" }}>{s.label}</span>
                   </div>
-                  <p style={{ fontSize: 13, color: "#94A3B8", margin: "0 0 0 26px" }}>{s.desc}</p>
+                  <p style={{ fontSize: 13, color: "var(--text-3)", margin: "0 0 0 26px" }}>{s.desc}</p>
                 </div>
               ))}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16 }}>
@@ -452,19 +452,19 @@ function ConfiguratorWizard() {
           {step === 4 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
-                <h2 style={{ ...head, fontSize: 22, color: "#FFFFFF", margin: "0 0 4px" }}>Retrieval Configuration</h2>
-                <p style={{ fontSize: 14, color: "#94A3B8", margin: 0 }}>4-stage retrieval stack: Dense → Hybrid → Reranker → HyDE.</p>
+                <h2 style={{ ...head, fontSize: 22, color: "var(--text-1)", margin: "0 0 4px" }}>Retrieval Configuration</h2>
+                <p style={{ fontSize: 14, color: "var(--text-3)", margin: 0 }}>4-stage retrieval stack: Dense → Hybrid → Reranker → HyDE.</p>
               </div>
               {RETRIEVAL_MODES.map((m) => (
                 <div key={m.id}
                   onClick={() => set("retrievalMode", m.id)}
-                  style={{ padding: "16px 20px", borderRadius: 12, border: `2px solid ${form.retrievalMode === m.id ? "#7C3AED" : "rgba(255,255,255,0.15)"}`, background: form.retrievalMode === m.id ? "rgba(124,58,237,0.12)" : "rgba(255,255,255,0.04)", cursor: "pointer" }}
+                  style={{ padding: "16px 20px", borderRadius: 12, border: `2px solid ${form.retrievalMode === m.id ? "var(--brand-2)" : "hsl(var(--border))"}`, background: form.retrievalMode === m.id ? "rgba(124,58,237,0.12)" : "hsl(var(--muted))", cursor: "pointer" }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
-                    <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.retrievalMode === m.id ? "#7C3AED" : "rgba(255,255,255,0.2)", background: form.retrievalMode === m.id ? "#7C3AED" : "transparent" }} />
-                    <span style={{ fontSize: 14, fontWeight: 600, color: "#FFFFFF" }}>{m.label}</span>
+                    <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.retrievalMode === m.id ? "var(--brand-2)" : "rgba(45,51,26,0.2)", background: form.retrievalMode === m.id ? "var(--brand-2)" : "transparent" }} />
+                    <span style={{ fontSize: 14, fontWeight: 600, color: "var(--text-1)" }}>{m.label}</span>
                   </div>
-                  <p style={{ fontSize: 13, color: "#94A3B8", margin: "0 0 0 26px" }}>{m.desc}</p>
+                  <p style={{ fontSize: 13, color: "var(--text-3)", margin: "0 0 0 26px" }}>{m.desc}</p>
                 </div>
               ))}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
@@ -479,9 +479,9 @@ function ConfiguratorWizard() {
               </div>
               <div style={{ display: "flex", gap: 12 }}>
                 {[{ k: "rerankEnabled", v: form.rerankEnabled, label: "Cohere Rerank v3" }, { k: "hydeEnabled", v: form.hydeEnabled, label: "HyDE Expansion" }].map(({ k, v, label: lbl }) => (
-                  <button key={k} onClick={() => set(k, !v)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 16px", borderRadius: 8, border: "1.5px solid", borderColor: v ? "#2563EB" : "rgba(255,255,255,0.15)", background: v ? "rgba(37,99,235,0.12)" : "rgba(255,255,255,0.04)", fontSize: 13, fontWeight: 600, color: v ? "#2563EB" : "#94A3B8", cursor: "pointer" }}>
-                    <div style={{ width: 14, height: 14, borderRadius: 3, background: v ? "#2563EB" : "transparent", border: "2px solid", borderColor: v ? "#2563EB" : "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      {v && <Check style={{ width: 9, height: 9, color: "#FFFFFF" }} />}
+                  <button key={k} onClick={() => set(k, !v)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 16px", borderRadius: 8, border: "1.5px solid", borderColor: v ? "var(--brand-1)" : "hsl(var(--border))", background: v ? "rgba(37,99,235,0.12)" : "hsl(var(--muted))", fontSize: 13, fontWeight: 600, color: v ? "var(--brand-1)" : "var(--text-3)", cursor: "pointer" }}>
+                    <div style={{ width: 14, height: 14, borderRadius: 3, background: v ? "var(--brand-1)" : "transparent", border: "2px solid", borderColor: v ? "var(--brand-1)" : "rgba(45,51,26,0.2)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      {v && <Check style={{ width: 9, height: 9, color: "var(--text-1)" }} />}
                     </div>
                     {lbl}
                   </button>
@@ -494,20 +494,20 @@ function ConfiguratorWizard() {
           {step === 5 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
-                <h2 style={{ ...head, fontSize: 22, color: "#FFFFFF", margin: "0 0 4px" }}>Generation Configuration</h2>
-                <p style={{ fontSize: 14, color: "#94A3B8", margin: 0 }}>LLM selection and generation parameters for the 9-agent loop.</p>
+                <h2 style={{ ...head, fontSize: 22, color: "var(--text-1)", margin: "0 0 4px" }}>Generation Configuration</h2>
+                <p style={{ fontSize: 14, color: "var(--text-3)", margin: 0 }}>LLM selection and generation parameters for the 9-agent loop.</p>
               </div>
               {LLM_OPTIONS.map((l) => (
                 <div key={l.id}
                   onClick={() => set("llm", l.id)}
-                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", borderRadius: 12, border: `2px solid ${form.llm === l.id ? "#2563EB" : "rgba(255,255,255,0.15)"}`, background: form.llm === l.id ? "rgba(37,99,235,0.12)" : "rgba(255,255,255,0.04)", cursor: "pointer" }}
+                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", borderRadius: 12, border: `2px solid ${form.llm === l.id ? "var(--brand-1)" : "hsl(var(--border))"}`, background: form.llm === l.id ? "rgba(37,99,235,0.12)" : "hsl(var(--muted))", cursor: "pointer" }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.llm === l.id ? "#2563EB" : "rgba(255,255,255,0.2)", background: form.llm === l.id ? "#2563EB" : "transparent" }} />
-                    <span style={{ fontSize: 14, fontWeight: 600, color: "#FFFFFF" }}>{l.label}</span>
-                    <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(37,99,235,0.10)", color: "#2563EB" }}>{l.badge}</span>
+                    <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid", borderColor: form.llm === l.id ? "var(--brand-1)" : "rgba(45,51,26,0.2)", background: form.llm === l.id ? "var(--brand-1)" : "transparent" }} />
+                    <span style={{ fontSize: 14, fontWeight: 600, color: "var(--text-1)" }}>{l.label}</span>
+                    <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(37,99,235,0.10)", color: "var(--brand-1)" }}>{l.badge}</span>
                   </div>
-                  <span style={{ ...mono, fontSize: 12, color: "#94A3B8" }}>{l.cost}</span>
+                  <span style={{ ...mono, fontSize: 12, color: "var(--text-3)" }}>{l.cost}</span>
                 </div>
               ))}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
@@ -532,8 +532,8 @@ function ConfiguratorWizard() {
           {step === 6 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
-                <h2 style={{ ...head, fontSize: 22, color: "#FFFFFF", margin: "0 0 4px" }}>Review & Launch</h2>
-                <p style={{ fontSize: 14, color: "#94A3B8", margin: 0 }}>Review your configuration before the 9-agent loop begins.</p>
+                <h2 style={{ ...head, fontSize: 22, color: "var(--text-1)", margin: "0 0 4px" }}>Review & Launch</h2>
+                <p style={{ fontSize: 14, color: "var(--text-3)", margin: 0 }}>Review your configuration before the 9-agent loop begins.</p>
               </div>
               {[
                 { label: "Pipeline Name",    value: form.name || "—"               },
@@ -547,9 +547,9 @@ function ConfiguratorWizard() {
                 { label: "Max Tokens",       value: String(form.maxTokens)         },
                 { label: "Score Gate",       value: `>= ${form.faithfulnessGate}`  },
               ].map(({ label: lbl, value }) => (
-                <div key={lbl} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid rgba(255,255,255,0.1)" }}>
-                  <span style={{ fontSize: 13, color: "#94A3B8" }}>{lbl}</span>
-                  <span style={{ ...mono, fontSize: 13, fontWeight: 600, color: "#FFFFFF" }}>{value}</span>
+                <div key={lbl} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid hsl(var(--border))" }}>
+                  <span style={{ fontSize: 13, color: "var(--text-3)" }}>{lbl}</span>
+                  <span style={{ ...mono, fontSize: 13, fontWeight: 600, color: "var(--text-1)" }}>{value}</span>
                 </div>
               ))}
               {launchError && (
@@ -564,7 +564,7 @@ function ConfiguratorWizard() {
                   marginTop: 8, padding: "13px", borderRadius: 10, border: "none",
                   cursor: launching ? "not-allowed" : "pointer",
                   opacity: launching ? 0.7 : 1,
-                  background: "linear-gradient(135deg,#2563EB,#7C3AED)", color: "#FFFFFF", fontSize: 15, fontWeight: 700,
+                  background: "linear-gradient(135deg,#2563EB,#7C3AED)", color: "var(--text-1)", fontSize: 15, fontWeight: 700,
                   boxShadow: "0 8px 24px -8px rgba(37,99,235,0.6)",
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                 }}
@@ -580,7 +580,7 @@ function ConfiguratorWizard() {
             <button
               onClick={() => setStep((s) => Math.max(1, s - 1))}
               disabled={step === 1}
-              style={{ padding: "10px 22px", borderRadius: 8, border: "1.5px solid rgba(255,255,255,0.15)", background: "rgba(255,255,255,0.04)", fontSize: 14, fontWeight: 600, color: step === 1 ? "#C7D0DE" : "#94A3B8", cursor: step === 1 ? "not-allowed" : "pointer" }}
+              style={{ padding: "10px 22px", borderRadius: 8, border: "1.5px solid rgba(45,51,26,0.15)", background: "hsl(var(--muted))", fontSize: 14, fontWeight: 600, color: step === 1 ? "var(--text-3)" : "var(--text-3)", cursor: step === 1 ? "not-allowed" : "pointer" }}
             >
               Back
             </button>
@@ -599,7 +599,7 @@ function ConfiguratorWizard() {
                 disabled={continueBlocked}
                 style={{
                   display: "flex", alignItems: "center", gap: 6, padding: "10px 22px", borderRadius: 8, border: "none",
-                  background: "linear-gradient(135deg,#2563EB,#4F46E5)", color: "#FFFFFF", fontSize: 14, fontWeight: 700,
+                  background: "linear-gradient(135deg,#2563EB,#4F46E5)", color: "var(--text-1)", fontSize: 14, fontWeight: 700,
                   cursor: continueBlocked ? "not-allowed" : "pointer",
                   opacity: continueBlocked ? 0.55 : 1,
                   boxShadow: continueBlocked ? "none" : "0 6px 18px -6px rgba(37,99,235,0.55)",
@@ -613,7 +613,7 @@ function ConfiguratorWizard() {
             })()}
           </div>
           {step === 2 && !hasIndexedDocument && pipelineDocuments.length === 0 && (
-            <p style={{ marginTop: 10, fontSize: 12, color: "#64748B" }}>
+            <p style={{ marginTop: 10, fontSize: 12, color: "var(--text-3)" }}>
               Continue unlocks once at least one document finishes indexing.
             </p>
           )}
@@ -633,20 +633,20 @@ function ConfiguratorWizard() {
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           {step < 6 ? (
             <div style={card}>
-              <div style={{ ...head, fontSize: 14, color: "#FFFFFF", marginBottom: 4 }}>Configuration Summary</div>
-              <p style={{ fontSize: 11.5, color: "#64748B", margin: "0 0 14px" }}>What AutoRAG will do automatically</p>
+              <div style={{ ...head, fontSize: 14, color: "var(--text-1)", marginBottom: 4 }}>Configuration Summary</div>
+              <p style={{ fontSize: 11.5, color: "var(--text-3)", margin: "0 0 14px" }}>What AutoRAG will do automatically</p>
 
-              <div style={{ ...head, fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 }}>Platform</div>
+              <div style={{ ...head, fontSize: 11, fontWeight: 700, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 }}>Platform</div>
               {["9 Autonomous Agents", "PII Detection", "Hybrid Retrieval", "Unified Score Gate", "Human Approval"].map((item) => (
                 <div key={item} style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 0" }}>
                   <Check style={{ width: 13, height: 13, color: "#10B981", flexShrink: 0 }} />
-                  <span style={{ fontSize: 12.5, color: "#CBD5E1" }}>{item}</span>
+                  <span style={{ fontSize: 12.5, color: "var(--text-2)" }}>{item}</span>
                 </div>
               ))}
 
-              <div style={{ height: 1, background: "rgba(255,255,255,0.08)", margin: "16px 0" }} />
+              <div style={{ height: 1, background: "hsl(var(--border))", margin: "16px 0" }} />
 
-              <div style={{ ...head, fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 }}>Current Configuration</div>
+              <div style={{ ...head, fontSize: 11, fontWeight: 700, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 }}>Current Configuration</div>
               {[
                 { k: "Pipeline", v: form.name.trim() || "—" },
                 { k: "Chunking",      v: step >= 3 ? (CHUNK_STRATEGIES.find((s) => s.id === form.chunkStrategy)?.label ?? "Default") : "Default" },
@@ -654,20 +654,20 @@ function ConfiguratorWizard() {
                 { k: "LLM",           v: step >= 5 ? (LLM_OPTIONS.find((l) => l.id === form.llm)?.label ?? "Default") : "Default" },
                 { k: "Score Gate",    v: `≥ ${form.faithfulnessGate}` },
               ].map(({ k, v }) => (
-                <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "7px 0", borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
-                  <span style={{ fontSize: 12, color: "#94A3B8" }}>{k}</span>
-                  <span style={{ fontSize: 12, fontWeight: 600, color: "#FFFFFF", textAlign: "right" }}>{v}</span>
+                <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "7px 0", borderBottom: "1px solid hsl(var(--border))" }}>
+                  <span style={{ fontSize: 12, color: "var(--text-3)" }}>{k}</span>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text-1)", textAlign: "right" }}>{v}</span>
                 </div>
               ))}
             </div>
           ) : (
             <>
               <div style={card}>
-                <div style={{ ...head, fontSize: 14, color: "#FFFFFF", marginBottom: 14 }}>Platform Agents</div>
+                <div style={{ ...head, fontSize: 14, color: "var(--text-1)", marginBottom: 14 }}>Platform Agents</div>
                 {[
                   { label: "Ingestion Agent",    color: "#06B6D4",  desc: "Parse → PII mask → chunk" },
-                  { label: "Builder Agent",      color: "#2563EB",  desc: "Gemini Embedding 2 → pgvector" },
-                  { label: "Query Rewriter",     color: "#7C3AED",  desc: "Improve ambiguous queries" },
+                  { label: "Builder Agent",      color: "var(--brand-1)",  desc: "Gemini Embedding 2 → pgvector" },
+                  { label: "Query Rewriter",     color: "var(--brand-2)",  desc: "Improve ambiguous queries" },
                   { label: "Compressor Agent",   color: "#F59E0B",  desc: "Fit within token budget" },
                   { label: "Evaluator Agent",    color: "#10B981",  desc: "Unified Score + RAGAS" },
                   { label: "Observer Agent",     color: "#38BDF8",  desc: "Latency + cost + quality" },
@@ -675,19 +675,19 @@ function ConfiguratorWizard() {
                   { label: "Improver Agent",     color: "#8B5CF6",  desc: "Generate variant configs" },
                   { label: "Deployer Agent",     color: "#10B981",  desc: "Blue/Green ECS Fargate" },
                 ].map(({ label: lbl, color, desc }) => (
-                  <div key={lbl} style={{ display: "flex", gap: 10, padding: "8px 0", borderBottom: "1px solid rgba(255,255,255,0.04)", alignItems: "flex-start" }}>
+                  <div key={lbl} style={{ display: "flex", gap: 10, padding: "8px 0", borderBottom: "1px solid hsl(var(--border))", alignItems: "flex-start" }}>
                     <div style={{ width: 8, height: 8, borderRadius: "50%", background: color, marginTop: 4, flexShrink: 0 }} />
                     <div>
-                      <div style={{ fontSize: 12.5, fontWeight: 600, color: "#FFFFFF" }}>{lbl}</div>
-                      <div style={{ fontSize: 11, color: "#94A3B8" }}>{desc}</div>
+                      <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--text-1)" }}>{lbl}</div>
+                      <div style={{ fontSize: 11, color: "var(--text-3)" }}>{desc}</div>
                     </div>
                   </div>
                 ))}
               </div>
               <div style={card}>
-                <div style={{ ...head, fontSize: 14, color: "#FFFFFF", marginBottom: 10 }}>Unified Score Gate</div>
+                <div style={{ ...head, fontSize: 14, color: "var(--text-1)", marginBottom: 10 }}>Unified Score Gate</div>
                 <div style={{ ...mono, fontSize: 28, fontWeight: 700, color: "#10B981", marginBottom: 4 }}>≥ {form.faithfulnessGate}</div>
-                <div style={{ fontSize: 12, color: "#94A3B8" }}>Pipeline must pass to deploy automatically. Score = 0.25R + 0.35Q + 0.25F − 0.10L − 0.05C</div>
+                <div style={{ fontSize: 12, color: "var(--text-3)" }}>Pipeline must pass to deploy automatically. Score = 0.25R + 0.35Q + 0.25F − 0.10L − 0.05C</div>
               </div>
             </>
           )}

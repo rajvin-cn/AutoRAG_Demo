@@ -72,7 +72,7 @@ export function DeploymentCenter() {
           value={selectedId ?? ""}
           onChange={(e) => setSelectedId(e.target.value || null)}
           disabled={pipelinesLoading || pipelines.length === 0}
-          className="w-full max-w-sm rounded-lg border border-white/10 bg-[#0F1629] px-3 py-2 text-sm text-white outline-none focus:ring-2 focus:ring-blue-500/40 disabled:opacity-50"
+          className="w-full max-w-sm rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-blue-500/40 disabled:opacity-50"
         >
           {pipelines.length === 0 && <option value="">No pipelines available</option>}
           {pipelines.map((p) => (
@@ -81,7 +81,7 @@ export function DeploymentCenter() {
             </option>
           ))}
         </select>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.05] px-2.5 py-1 text-xs font-medium text-slate-400">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/5 px-2.5 py-1 text-xs font-medium text-text-3">
           <ShieldCheck className="h-3.5 w-3.5 text-violet-400" aria-hidden="true" />
           production
         </span>
@@ -89,7 +89,7 @@ export function DeploymentCenter() {
 
       {!pipeline ? (
         <Card>
-          <CardContent className="p-10 text-center text-sm text-slate-400">
+          <CardContent className="p-10 text-center text-sm text-text-3">
             Select a pipeline to view its deployment status.
           </CardContent>
         </Card>
@@ -98,11 +98,11 @@ export function DeploymentCenter() {
           {/* Deployment Readiness */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm text-slate-100">Deployment Readiness</CardTitle>
+              <CardTitle className="text-sm text-foreground">Deployment Readiness</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-[220px_1fr]">
-                <div className="flex flex-col items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] p-4">
+                <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-accent/5 p-4">
                   <UnifiedScoreGauge score={pipeline.latest_run?.unified_score ?? 0} />
                 </div>
                 <ReadinessBanner unifiedScore={pipeline.latest_run?.unified_score ?? null} />
@@ -114,7 +114,7 @@ export function DeploymentCenter() {
           {/* Blue/Green status + actions */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm text-slate-100">Blue/Green Traffic Split</CardTitle>
+              <CardTitle className="text-sm text-foreground">Blue/Green Traffic Split</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <BlueGreenBar status={current?.status} />
@@ -124,7 +124,7 @@ export function DeploymentCenter() {
 
           {/* Deployment history */}
           <section aria-labelledby="deploy-history-heading">
-            <h2 id="deploy-history-heading" className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <h2 id="deploy-history-heading" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
               Deployment History
             </h2>
             <DeploymentHistory deployments={history} isLoading={deployLoading} error={deployError} onRetry={refetch} />
@@ -138,8 +138,8 @@ export function DeploymentCenter() {
 function ReadinessBanner({ unifiedScore }: { unifiedScore: number | null }) {
   if (unifiedScore === null) {
     return (
-      <div className="flex items-center rounded-lg border border-white/10 bg-white/[0.03] px-5 py-4">
-        <p className="text-sm text-slate-400">No completed evaluation run for this pipeline yet.</p>
+      <div className="flex items-center rounded-lg border border-border bg-accent/5 px-5 py-4">
+        <p className="text-sm text-text-3">No completed evaluation run for this pipeline yet.</p>
       </div>
     );
   }

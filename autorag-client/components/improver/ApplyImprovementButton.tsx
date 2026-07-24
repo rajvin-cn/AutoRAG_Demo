@@ -90,7 +90,7 @@ export function ApplyImprovementButton({
       <button
         type="button"
         onClick={() => void apply()}
-        className="rounded-md bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+        className="rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-light_bronze-300"
       >
         Apply
       </button>
@@ -98,9 +98,9 @@ export function ApplyImprovementButton({
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-white/10 bg-white/[0.02] p-3">
+    <div className="flex flex-col gap-2 rounded-lg border border-border bg-accent/5 p-3">
       {(phase === "applying" || phase === "rebuilding") && (
-        <div className="flex items-center gap-2 text-xs text-slate-300">
+        <div className="flex items-center gap-2 text-xs text-text-2">
           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
           {message}
         </div>

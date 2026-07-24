@@ -1,15 +1,13 @@
 import { AppShell } from "@/components/layout/AppShell";
-import { AdvancedFeaturePlaceholder } from "@/components/ui/advanced-feature-placeholder";
+import { DatasetsPageClient } from "@/components/datasets/DatasetsPageClient";
 
-// DatasetsPageClient (components/datasets/) preserved untouched for future
-// real wiring — see testing/results/DEFERRED_BACKEND_WIRING.md.
+// 24-Jul-2026: real, DB-backed golden dataset manager (Evaluation Center
+// Phase 2) -- replaces the previous AdvancedFeaturePlaceholder now that
+// app/routes/evaluation_datasets.py is real and live.
 export default function DatasetsPage() {
   return (
-    <AppShell title="Dataset Manager">
-      <AdvancedFeaturePlaceholder
-        feature="Dataset Manager"
-        relatedScreens={[{ label: "Documents", href: "/documents" }]}
-      />
+    <AppShell title="Evaluation Datasets">
+      <DatasetsPageClient />
     </AppShell>
   );
 }

@@ -26,20 +26,20 @@ export function RecommendationList({ codes }: RecommendationListProps) {
 
   if (recognized.length === 0) {
     return (
-      <div className="rounded-xl border border-white/10 bg-[#0F1629] p-6 text-sm text-slate-400">
+      <div className="rounded-xl border border-border bg-card p-6 text-sm text-text-3">
         No recommendations — no active failures for this run.
       </div>
     );
   }
 
   return (
-    <div className="space-y-4 rounded-xl border border-white/10 bg-[#0F1629] p-5">
+    <div className="space-y-4 rounded-xl border border-border bg-card p-5">
       {recognized.map((code) => (
         <div key={code}>
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <p className="text-xs font-semibold uppercase tracking-wide text-text-3">
             <span className="font-mono text-red-500">{code}</span> {FAILURE_CODE_INFO[code].label}
           </p>
-          <p className="mt-1 text-sm text-slate-300">{RECOMMENDATIONS[code]}</p>
+          <p className="mt-1 text-sm text-text-2">{RECOMMENDATIONS[code]}</p>
         </div>
       ))}
     </div>

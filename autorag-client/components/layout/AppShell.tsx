@@ -58,7 +58,7 @@ export function AppShell({ title, description, children, mode = "operations", hi
       {/* Topbar + page header + workspace */}
       <div className="flex min-w-0 flex-col">
         <DashboardTopbar onMenuClick={() => setMobileNavOpen(true)} />
-        <div className="border-b border-white/[0.06]" aria-hidden="true" />
+        <div className="border-b border-border" aria-hidden="true" />
         {!hideHeaderBar && <PageHeaderBar title={title} description={description} />}
 
         <main

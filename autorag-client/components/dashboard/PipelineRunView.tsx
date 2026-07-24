@@ -114,7 +114,7 @@ function headerBadgeStyle(status: string): { background: string; color: string }
     case "failed":
       return { background: "rgba(244,63,94,0.12)", color: "#FB7185" }; // coral
     default:
-      return { background: "rgba(255,255,255,0.06)", color: "#94A3B8" }; // neutral — running/pending
+      return { background: "rgba(45,51,26,0.06)", color: "var(--text-3)" }; // neutral — running/pending
   }
 }
 
@@ -126,10 +126,10 @@ function statusDotColor(entry: NodeTraceEntry | undefined, stageColor: string, r
   if (!entry) {
     // Terminal run, node never reached: a slightly darker neutral than
     // "Pending" would use, so Not Run and Pending remain visually distinct.
-    return RUN_TERMINAL_STATUSES.has(runStatus) ? "#94A3B8" : "#D1D5DB";
+    return RUN_TERMINAL_STATUSES.has(runStatus) ? "var(--text-3)" : "#D1D5DB";
   }
   if (entry.status === "blocked" || entry.status === "failed") return "#F43F5E"; // coral
-  if (entry.status === "skipped") return "#94A3B8"; // muted — intentionally bypassed, not an error
+  if (entry.status === "skipped") return "var(--text-3)"; // muted — intentionally bypassed, not an error
   return stageColor;
 }
 
@@ -166,15 +166,15 @@ function RunSummary({
   ];
 
   return (
-    <div className="sticky top-6 rounded-2xl border border-white/10 bg-[#0F1629] p-5 shadow-sm">
-      <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-widest text-slate-500">
+    <div className="sticky top-6 rounded-2xl border border-border bg-card p-5 shadow-sm">
+      <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-widest text-text-3">
         Run Summary
       </h3>
       <dl className="space-y-3">
         {rows.map(([label, value]) => (
           <div key={label} className="flex items-baseline justify-between gap-3">
-            <dt className="text-xs text-slate-400">{label}</dt>
-            <dd className="truncate font-mono text-xs font-medium text-white" title={value}>
+            <dt className="text-xs text-text-3">{label}</dt>
+            <dd className="truncate font-mono text-xs font-medium text-foreground" title={value}>
               {value}
             </dd>
           </div>
@@ -224,13 +224,13 @@ function NodeRow({
   return (
     <div className="relative pl-10">
       <span
-        className="absolute left-0 top-1 flex h-6 w-6 items-center justify-center rounded-full border-2 bg-[#0F1629] text-[10px] font-bold"
+        className="absolute left-0 top-1 flex h-6 w-6 items-center justify-center rounded-full border-2 bg-card text-[10px] font-bold"
         style={{ borderColor: dotColor, color: dotColor }}
       >
         {String(index + 1).padStart(2, "0")}
       </span>
       {index < STAGE_ORDER.length - 1 && (
-        <span className="absolute left-[11px] top-7 h-[calc(100%-4px)] w-px bg-[rgba(255,255,255,0.1)]" />
+        <span className="absolute left-[11px] top-7 h-[calc(100%-4px)] w-px bg-[rgba(45,51,26,0.1)]" />
       )}
       <button
         type="button"
@@ -238,17 +238,17 @@ function NodeRow({
         className="flex w-full items-center justify-between gap-3 py-1 text-left"
         disabled={!hasExtras}
       >
-        <span className="text-sm font-semibold text-white">{STAGE_LABEL[stage]}</span>
+        <span className="text-sm font-semibold text-foreground">{STAGE_LABEL[stage]}</span>
         <span className="flex items-center gap-2 text-xs">
           <span className="font-medium" style={{ color: dotColor }}>
             {statusLabel(entry, runStatus)}
           </span>
-          <span className="font-mono text-slate-500">{formatMs(entry?.latency_ms)}</span>
+          <span className="font-mono text-text-3">{formatMs(entry?.latency_ms)}</span>
         </span>
       </button>
 
       {entry && (entry.provider || entry.cost_usd !== undefined || entry.prompt_tokens !== undefined) && (
-        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[11px] text-slate-400">
+        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[11px] text-text-3">
           {entry.provider && <span>Provider: {entry.provider}</span>}
           {entry.prompt_tokens !== undefined && (
             <span>
@@ -264,7 +264,7 @@ function NodeRow({
           the original detected value. Sourced verbatim from the canonical
           detector's node_trace entry (app/services/pii_engine.py). */}
       {entry && typeof entry.pii_masked_count === "number" && entry.pii_masked_count > 0 && (
-        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[11px] text-slate-400">
+        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[11px] text-text-3">
           <span>PII Redactions: {entry.pii_masked_count}</span>
           {typeof entry.pii_detector_version === "string" && (
             <span>Detector: {entry.pii_detector_version}</span>
@@ -273,7 +273,7 @@ function NodeRow({
       )}
 
       {expanded && hasExtras && entry && (
-        <pre className="mt-2 overflow-x-auto rounded-lg bg-white/[0.05] p-3 text-[11px] text-slate-400">
+        <pre className="mt-2 overflow-x-auto rounded-lg bg-accent/5 p-3 text-[11px] text-text-3">
           {JSON.stringify(
             Object.fromEntries(
               Object.entries(entry).filter(
@@ -322,7 +322,7 @@ export function PipelineRunView({ pipelineId }: { pipelineId: string }) {
   } = usePipelineRun(pipelineId);
 
   if (isLoading) {
-    return <div className="p-8 text-sm text-slate-400">Loading pipeline run…</div>;
+    return <div className="p-8 text-sm text-text-3">Loading pipeline run…</div>;
   }
   if (error) {
     return (
@@ -332,11 +332,11 @@ export function PipelineRunView({ pipelineId }: { pipelineId: string }) {
     );
   }
   if (!pipeline) {
-    return <div className="p-8 text-sm text-slate-400">Pipeline not found.</div>;
+    return <div className="p-8 text-sm text-text-3">Pipeline not found.</div>;
   }
   if (!runId || !score) {
     return (
-      <div className="rounded-xl border border-white/10 bg-[#0F1629] p-8 text-sm text-slate-400">
+      <div className="rounded-xl border border-border bg-card p-8 text-sm text-text-3">
         No evaluation run yet for <strong>{pipelineDisplayName(pipeline)}</strong>. Run an
         evaluation to see the pipeline execution journey.
       </div>
@@ -361,11 +361,11 @@ export function PipelineRunView({ pipelineId }: { pipelineId: string }) {
       <RoutingDecision score={score} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_280px]">
-        <div className="rounded-2xl border border-white/10 bg-[#0F1629] p-6 shadow-sm">
+        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
           <div className="mb-6 flex items-baseline justify-between">
             <div>
-              <h2 className="text-xl font-semibold text-white">{pipelineDisplayName(pipeline)}</h2>
-              <p className="mt-0.5 font-mono text-xs text-slate-500">Run {runId}</p>
+              <h2 className="text-xl font-semibold text-foreground">{pipelineDisplayName(pipeline)}</h2>
+              <p className="mt-0.5 font-mono text-xs text-text-3">Run {runId}</p>
             </div>
             <span
               className="rounded-full px-3 py-1 text-xs font-semibold tracking-wide"
@@ -448,8 +448,8 @@ function OptimizationTimelineSection({
   if (isLoading || versions.length <= 1) return null; // nothing to show for a single-version pipeline
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#0F1629] p-6 shadow-sm">
-      <h2 className="mb-4 text-xs font-semibold uppercase tracking-wide text-slate-400">
+    <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+      <h2 className="mb-4 text-xs font-semibold uppercase tracking-wide text-text-3">
         Optimization Timeline
       </h2>
       <OptimizationTimeline versions={versions} currentVersion={currentVersion} />

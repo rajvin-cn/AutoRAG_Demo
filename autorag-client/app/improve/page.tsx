@@ -13,7 +13,7 @@ export default function ImprovePage() {
   return (
     <AppShell title="Improver Workspace" hideHeaderBar>
       <Suspense
-        fallback={<div className="h-40 animate-pulse rounded-xl border border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.06)]" />}
+        fallback={<div className="h-40 animate-pulse rounded-xl border border-border bg-[rgba(45,51,26,0.06)]" />}
       >
         <ImproverWorkspace />
       </Suspense>

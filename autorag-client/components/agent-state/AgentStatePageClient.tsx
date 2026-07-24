@@ -4,8 +4,8 @@ import { useState } from "react";
 import { ChevronRight, ChevronDown, Clock, CheckCircle2, XCircle, AlertCircle } from "lucide-react";
 
 const CARD: React.CSSProperties = {
-  background: "#0F1629",
-  border: "1px solid rgba(255,255,255,0.1)",
+  background: "hsl(var(--card))",
+  border: "1px solid hsl(var(--border))",
   borderRadius: 12,
   padding: 20,
 };
@@ -120,13 +120,13 @@ function statusIcon(s: string) {
 }
 
 function JsonValue({ val }: { val: unknown }) {
-  if (val === null) return <span style={{ color: "#94A3B8" }}>null</span>;
+  if (val === null) return <span style={{ color: "var(--text-3)" }}>null</span>;
   if (typeof val === "boolean") return <span style={{ color: "#F59E0B" }}>{String(val)}</span>;
   if (typeof val === "number") return <span style={{ color: "#34D399" }}>{val}</span>;
   if (Array.isArray(val)) return (
     <span style={{ color: "#60A5FA" }}>[{val.map(String).join(", ")}]</span>
   );
-  return <span style={{ color: "#FFFFFF" }}>&quot;{String(val)}&quot;</span>;
+  return <span style={{ color: "var(--text-1)" }}>&quot;{String(val)}&quot;</span>;
 }
 
 function StateSection({ section }: { section: typeof GRAPH_STATE_SECTIONS[0] }) {
@@ -148,7 +148,7 @@ function StateSection({ section }: { section: typeof GRAPH_STATE_SECTIONS[0] }) 
         <span style={{ fontSize: 13, fontWeight: 700, color: section.color, textTransform: "uppercase", letterSpacing: "0.05em" }}>
           {section.node}
         </span>
-        <span style={{ fontSize: 11, color: "#94A3B8" }}>
+        <span style={{ fontSize: 11, color: "var(--text-3)" }}>
           {Object.keys(section.fields).length} fields
         </span>
       </button>
@@ -157,8 +157,8 @@ function StateSection({ section }: { section: typeof GRAPH_STATE_SECTIONS[0] }) 
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
             <tbody>
               {Object.entries(section.fields).map(([k, v]) => (
-                <tr key={k} style={{ borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
-                  <td style={{ padding: "5px 8px 5px 0", color: "#94A3B8", fontFamily: "monospace", width: "38%" }}>{k}</td>
+                <tr key={k} style={{ borderBottom: "1px solid hsl(var(--border))" }}>
+                  <td style={{ padding: "5px 8px 5px 0", color: "var(--text-3)", fontFamily: "monospace", width: "38%" }}>{k}</td>
                   <td style={{ padding: "5px 0", fontFamily: "monospace" }}><JsonValue val={v} /></td>
                 </tr>
               ))}
@@ -180,10 +180,10 @@ export function AgentStatePageClient() {
       {/* Header */}
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
         <div>
-          <h1 style={{ fontSize: 24, fontWeight: 700, color: "#FFFFFF", marginBottom: 4 }}>
+          <h1 style={{ fontSize: 24, fontWeight: 700, color: "var(--text-1)", marginBottom: 4 }}>
             LangGraph State Viewer
           </h1>
-          <p style={{ fontSize: 13, color: "#94A3B8" }}>
+          <p style={{ fontSize: 13, color: "var(--text-3)" }}>
             Live GraphState inspection — 76 fields across 9 agent nodes · Trace:{" "}
             <code style={{ color: "#7C9DFF", fontSize: 11 }}>018fcf7c-0d73-7e8a-b4f5-5e4f8f3a1b2c</code>
           </p>
@@ -207,7 +207,7 @@ export function AgentStatePageClient() {
           { label: "Deploy Eligible", value: "Yes", color: "#10B981" },
         ].map(({ label, value, color }) => (
           <div key={label} style={{ ...CARD, padding: 14 }}>
-            <div style={{ fontSize: 11, color: "#94A3B8", marginBottom: 4, textTransform: "uppercase", letterSpacing: "0.06em" }}>{label}</div>
+            <div style={{ fontSize: 11, color: "var(--text-3)", marginBottom: 4, textTransform: "uppercase", letterSpacing: "0.06em" }}>{label}</div>
             <div style={{ fontSize: 18, fontWeight: 700, color }}>{value}</div>
           </div>
         ))}
@@ -252,7 +252,7 @@ export function AgentStatePageClient() {
                         <span style={{ fontSize: 12, fontWeight: 700, color: col, textTransform: "uppercase", letterSpacing: "0.04em" }}>
                           {t.node.replace("_", " ")}
                         </span>
-                        <span style={{ fontSize: 11, color: "#94A3B8", display: "flex", alignItems: "center", gap: 4 }}>
+                        <span style={{ fontSize: 11, color: "var(--text-3)", display: "flex", alignItems: "center", gap: 4 }}>
                           <Clock style={{ width: 10, height: 10 }} />{t.latency_ms}ms
                         </span>
                       </div>
@@ -262,7 +262,7 @@ export function AgentStatePageClient() {
                         )}
                         <span style={{ fontSize: 10, color: "#34D399" }}>${t.cost_usd.toFixed(4)}</span>
                         <span style={{ fontSize: 10, color: provCol }}>{t.provider}</span>
-                        <span style={{ fontSize: 10, color: "#94A3B8" }}>{t.timestamp.replace("T", " ").replace("Z", "")}</span>
+                        <span style={{ fontSize: 10, color: "var(--text-3)" }}>{t.timestamp.replace("T", " ").replace("Z", "")}</span>
                       </div>
                     </div>
                   </div>
@@ -285,9 +285,9 @@ export function AgentStatePageClient() {
                 { field: "llm_provider_used", from: "null", to: "\"gemini-flash-3.5\"", color: "#4285F4" },
               ].map(({ field, from, to, color }) => (
                 <div key={field} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 8px", borderRadius: 6, background: `${color}08` }}>
-                  <span style={{ color: "#94A3B8", flex: 1 }}>{field}</span>
+                  <span style={{ color: "var(--text-3)", flex: 1 }}>{field}</span>
                   <span style={{ color: "#EF4444", textDecoration: "line-through" }}>{from}</span>
-                  <span style={{ color: "#94A3B8" }}>→</span>
+                  <span style={{ color: "var(--text-3)" }}>→</span>
                   <span style={{ color }}>{to}</span>
                 </div>
               ))}

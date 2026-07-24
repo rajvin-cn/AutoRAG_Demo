@@ -11,6 +11,7 @@ import { FailureSummary } from "@/components/diagnoser/FailureSummary";
 import { RootCausePanel } from "@/components/diagnoser/RootCausePanel";
 import { RecommendationList } from "@/components/diagnoser/RecommendationList";
 import { EvidenceViewer } from "@/components/diagnoser/EvidenceViewer";
+import { FailedQuestionAnalysisPanel } from "@/components/diagnoser/FailedQuestionAnalysisPanel";
 
 /**
  * Client-side Diagnoser Workspace (F-14; Chapter 28): pipeline selector, failure
@@ -36,8 +37,8 @@ export function DiagnoserWorkspace() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-white">Diagnoser Workspace</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-2xl font-bold text-foreground">Diagnoser Workspace</h1>
+        <p className="mt-1 text-sm text-text-3">
           Failure classification, root cause, and recommended fixes for the selected pipeline&apos;s
           latest evaluation run.
         </p>
@@ -45,7 +46,7 @@ export function DiagnoserWorkspace() {
 
       {/* Pipeline selector */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-        <label htmlFor="diagnose-pipeline-select" className="text-xs font-medium text-slate-400">
+        <label htmlFor="diagnose-pipeline-select" className="text-xs font-medium text-text-3">
           Pipeline
         </label>
         <select
@@ -53,7 +54,7 @@ export function DiagnoserWorkspace() {
           value={selectedId ?? ""}
           onChange={(e) => setSelectedId(e.target.value || null)}
           disabled={pipelinesLoading || pipelines.length === 0}
-          className="w-full max-w-sm rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-slate-100 focus:border-accent focus:outline-none disabled:opacity-50"
+          className="w-full max-w-sm rounded-md border border-border bg-accent/5 px-3 py-2 text-sm text-foreground focus:border-accent focus:outline-none disabled:opacity-50"
         >
           {pipelines.length === 0 && <option value="">No pipelines available</option>}
           {pipelines.map((p) => (
@@ -64,12 +65,14 @@ export function DiagnoserWorkspace() {
         </select>
       </div>
 
+      {pipeline && <FailedQuestionAnalysisPanel pipelineId={pipeline.id} />}
+
       {!pipeline ? (
-        <div className="rounded-xl border border-white/10 bg-[#0F1629] p-10 text-center text-sm text-slate-400">
+        <div className="rounded-xl border border-border bg-card p-10 text-center text-sm text-text-3">
           Select a pipeline to view its diagnosis.
         </div>
       ) : !runId ? (
-        <div className="rounded-xl border border-white/10 bg-[#0F1629] p-10 text-center text-sm text-slate-400">
+        <div className="rounded-xl border border-border bg-card p-10 text-center text-sm text-text-3">
           No completed evaluation run for this pipeline yet.
         </div>
       ) : (
@@ -81,7 +84,7 @@ export function DiagnoserWorkspace() {
               <section aria-labelledby="diagnose-rootcause-heading">
                 <h2
                   id="diagnose-rootcause-heading"
-                  className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400"
+                  className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3"
                 >
                   Root Cause
                 </h2>
@@ -92,23 +95,23 @@ export function DiagnoserWorkspace() {
                 <section aria-labelledby="diagnose-verdict-heading">
                   <h2
                     id="diagnose-verdict-heading"
-                    className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400"
+                    className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3"
                   >
                     Diagnoser Verdict
                   </h2>
-                  <div className="rounded-lg border border-white/10 bg-white/[0.03] p-5 space-y-3">
+                  <div className="rounded-lg border border-border bg-accent/5 p-5 space-y-3">
                     {diagnosis.confidence !== null && (
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-text-3">
                         Confidence:{" "}
-                        <span className="font-mono font-medium text-slate-100">
+                        <span className="font-mono font-medium text-foreground">
                           {(diagnosis.confidence * 100).toFixed(0)}%
                         </span>
                       </p>
                     )}
-                    <p className="text-sm text-slate-200">{diagnosis.root_cause_analysis}</p>
+                    <p className="text-sm text-foreground">{diagnosis.root_cause_analysis}</p>
                     {diagnosis.remediation_hint && (
-                      <p className="text-sm text-slate-400">
-                        <span className="font-medium text-slate-200">Remediation: </span>
+                      <p className="text-sm text-text-3">
+                        <span className="font-medium text-foreground">Remediation: </span>
                         {diagnosis.remediation_hint}
                       </p>
                     )}
@@ -120,7 +123,7 @@ export function DiagnoserWorkspace() {
                 <section aria-labelledby="diagnose-recs-heading">
                   <h2
                     id="diagnose-recs-heading"
-                    className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400"
+                    className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3"
                   >
                     Recommendations
                   </h2>
@@ -130,7 +133,7 @@ export function DiagnoserWorkspace() {
                 <section aria-labelledby="diagnose-evidence-heading">
                   <h2
                     id="diagnose-evidence-heading"
-                    className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400"
+                    className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3"
                   >
                     Evidence
                   </h2>
@@ -142,7 +145,7 @@ export function DiagnoserWorkspace() {
                 <div className="flex justify-end">
                   <Link
                     href={`/improve?pipeline_id=${pipeline.id}`}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-light"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-medium text-foreground hover:bg-accent-light"
                   >
                     Send to Improver
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

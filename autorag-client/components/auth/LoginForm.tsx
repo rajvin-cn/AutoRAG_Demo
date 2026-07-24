@@ -51,7 +51,7 @@ export function LoginForm() {
       {/* Header */}
       <div className="space-y-1">
         <h2 className="text-xl font-semibold text-slate-50">Welcome back</h2>
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-text-3">
           Sign in to access your RAG pipelines and evaluation runs.
         </p>
       </div>
@@ -70,9 +70,9 @@ export function LoginForm() {
             clipRule="evenodd"
           />
         </svg>
-        <div className="text-xs text-slate-400 leading-relaxed">
+        <div className="text-xs text-text-3 leading-relaxed">
           <span className="font-semibold text-amber-300">Demo session active.</span> Credentials are
-          pre-filled — click <span className="font-medium text-slate-300">Sign in</span> to enter the
+          pre-filled — click <span className="font-medium text-text-2">Sign in</span> to enter the
           platform. After login you will land on the Dashboard with access to all 9 agents, pipelines,
           and evaluation tools.
         </div>
@@ -89,7 +89,7 @@ export function LoginForm() {
 
       {/* Email */}
       <div className="space-y-1.5">
-        <label htmlFor="login-email" className="block text-xs font-medium text-slate-400 uppercase tracking-wide">
+        <label htmlFor="login-email" className="block text-xs font-medium text-text-3 uppercase tracking-wide">
           Email address
         </label>
         <input
@@ -107,7 +107,7 @@ export function LoginForm() {
       {/* Password */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <label htmlFor="login-password" className="block text-xs font-medium text-slate-400 uppercase tracking-wide">
+          <label htmlFor="login-password" className="block text-xs font-medium text-text-3 uppercase tracking-wide">
             Password
           </label>
           <Link
@@ -130,7 +130,7 @@ export function LoginForm() {
       </div>
 
       {/* Remember me */}
-      <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-400">
+      <label className="flex cursor-pointer items-center gap-2 text-sm text-text-3">
         <input
           type="checkbox"
           checked={rememberMe}
@@ -144,14 +144,14 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={!canSubmit}
-        className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-light disabled:cursor-not-allowed disabled:opacity-50"
+        className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-accent-light disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading ? "Signing in…" : "Sign in to AutoRAG"}
       </button>
 
       {/* What happens next — short outcome guidance */}
-      <div className="rounded-lg bg-bg-card-hover px-3.5 py-3 text-xs text-slate-500 space-y-1">
-        <p className="font-medium text-slate-400">After signing in you can:</p>
+      <div className="rounded-lg bg-bg-card-hover px-3.5 py-3 text-xs text-text-3 space-y-1">
+        <p className="font-medium text-text-3">After signing in you can:</p>
         <ul className="space-y-0.5 list-none">
           <li className="flex items-center gap-2"><span className="text-brand">&#x2022;</span> Upload documents and run the ingestion pipeline</li>
           <li className="flex items-center gap-2"><span className="text-brand">&#x2022;</span> Evaluate RAG quality with the Unified Score gate (target &ge;0.85)</li>
@@ -160,7 +160,7 @@ export function LoginForm() {
         </ul>
       </div>
 
-      <p className="text-center text-sm text-slate-500">
+      <p className="text-center text-sm text-text-3">
         Don&apos;t have an account?{" "}
         <Link href="/signup" className="text-accent-light transition-colors hover:text-accent">
           Request access

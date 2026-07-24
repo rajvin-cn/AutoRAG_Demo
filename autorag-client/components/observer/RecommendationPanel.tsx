@@ -20,23 +20,23 @@ export function RecommendationPanel({ recommendations }: RecommendationPanelProp
   return (
     <Card className="p-5">
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-slate-200">Recommendations</h3>
-        <span className="text-[11px] uppercase tracking-wide text-slate-500">Informational</span>
+        <h3 className="text-sm font-semibold text-foreground">Recommendations</h3>
+        <span className="text-[11px] uppercase tracking-wide text-text-3">Informational</span>
       </div>
 
       {recommendations.length === 0 ? (
-        <p className="rounded-lg border border-white/10 bg-white/[0.03] p-4 text-sm text-slate-400">
+        <p className="rounded-lg border border-border bg-accent/5 p-4 text-sm text-text-3">
           No optimization signals — no active failures across monitored pipelines.
         </p>
       ) : (
         <ul className="space-y-3">
           {recommendations.map((rec) => (
-            <li key={rec.id} className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <li key={rec.id} className="rounded-lg border border-border bg-accent/5 p-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-text-3">
                 <span className="font-mono text-amber-400">{rec.code}</span> {rec.codeLabel}
-                <span className="ml-2 font-normal normal-case text-slate-500">{rec.pipelineLabel}</span>
+                <span className="ml-2 font-normal normal-case text-text-3">{rec.pipelineLabel}</span>
               </p>
-              <p className="mt-1 text-sm text-slate-300">{rec.text}</p>
+              <p className="mt-1 text-sm text-text-2">{rec.text}</p>
             </li>
           ))}
         </ul>

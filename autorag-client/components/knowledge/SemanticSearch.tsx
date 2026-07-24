@@ -49,7 +49,7 @@ export function SemanticSearch({
           value={pipelineId ?? ""}
           onChange={(e) => onPipelineChange(e.target.value || null)}
           disabled={pipelines.length === 0}
-          className="w-full rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-slate-100 focus:border-accent focus:outline-none disabled:opacity-50 sm:w-56"
+          className="w-full rounded-md border border-border bg-accent/5 px-3 py-2 text-sm text-foreground focus:border-accent focus:outline-none disabled:opacity-50 sm:w-56"
         >
           {pipelines.length === 0 && <option value="">No pipelines</option>}
           {pipelines.map((p) => (
@@ -61,7 +61,7 @@ export function SemanticSearch({
 
         <div className="relative flex-1">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-3"
             aria-hidden="true"
           />
           <input
@@ -70,20 +70,20 @@ export function SemanticSearch({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search the knowledge base…"
             aria-label="Semantic search query"
-            className="w-full rounded-md border border-white/10 bg-white/[0.03] py-2 pl-9 pr-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-accent focus:outline-none"
+            className="w-full rounded-md border border-border bg-accent/5 py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-text-3 focus:border-accent focus:outline-none"
           />
         </div>
 
         <button
           type="submit"
           disabled={!canSearch}
-          className="shrink-0 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-colors motion-safe:transition-colors hover:bg-accent-light disabled:cursor-not-allowed disabled:opacity-50"
+          className="shrink-0 rounded-md bg-accent px-4 py-2 text-sm font-medium text-foreground transition-colors motion-safe:transition-colors hover:bg-accent-light disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isSearching ? "Searching…" : "Search"}
         </button>
       </form>
       {!pipelineId && pipelines.length > 0 && (
-        <p className="mt-2 text-xs text-slate-500">Select a pipeline to scope semantic search.</p>
+        <p className="mt-2 text-xs text-text-3">Select a pipeline to scope semantic search.</p>
       )}
     </Card>
   );

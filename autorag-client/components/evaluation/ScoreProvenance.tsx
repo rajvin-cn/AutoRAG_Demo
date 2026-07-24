@@ -10,7 +10,7 @@ const BADGE_STYLE: Record<ValueType, { bg: string; color: string }> = {
   MEASURED: { bg: "rgba(16,185,129,0.12)", color: "#34D399" },
   DERIVED: { bg: "rgba(91,92,226,0.12)", color: "#818CF8" },
   ESTIMATED: { bg: "rgba(139,92,246,0.12)", color: "#A78BFA" },
-  NOT_COLLECTED: { bg: "rgba(255,255,255,0.06)", color: "#94A3B8" },
+  NOT_COLLECTED: { bg: "rgba(45,51,26,0.06)", color: "var(--text-3)" },
 };
 
 function Badge({ type }: { type: ValueType }) {
@@ -64,15 +64,15 @@ export function ScoreProvenance({ score }: ScoreProvenanceProps) {
   ];
 
   return (
-    <div className="rounded-xl border border-white/10 bg-[#0F1629] p-4">
-      <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-[#98A2B3]">
+    <div className="rounded-xl border border-border bg-card p-4">
+      <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
         Score Provenance
       </p>
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-5">
         {rows.map((row) => (
           <div key={row.label} className="min-w-0">
-            <dt className="text-[10px] text-[#98A2B3]">{row.label}</dt>
-            <dd className="mt-0.5 font-mono text-sm font-semibold text-white">{row.value}</dd>
+            <dt className="text-[10px] text-muted-foreground">{row.label}</dt>
+            <dd className="mt-0.5 font-mono text-sm font-semibold text-foreground">{row.value}</dd>
             <div className="mt-1">
               <Badge type={row.type} />
             </div>
@@ -80,7 +80,7 @@ export function ScoreProvenance({ score }: ScoreProvenanceProps) {
         ))}
       </dl>
       {score.score_provenance && (
-        <p className="mt-3 border-t border-[rgba(255,255,255,0.1)] pt-2 text-[10px] text-[#98A2B3]">
+        <p className="mt-3 border-t border-border pt-2 text-[10px] text-muted-foreground">
           Formula {score.score_provenance.formula_version} · {score.score_provenance.evaluation_mode} mode
         </p>
       )}

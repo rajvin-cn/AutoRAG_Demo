@@ -25,13 +25,13 @@ function Step({ label, color, children }: { label: string; color: string; childr
     <div className="flex gap-3">
       <div className="flex flex-col items-center">
         <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} />
-        <span className="mt-1 w-px flex-1 bg-[rgba(255,255,255,0.1)]" />
+        <span className="mt-1 w-px flex-1 bg-[rgba(45,51,26,0.1)]" />
       </div>
       <div className="min-w-0 flex-1 pb-4">
         <p className="text-[10px] font-semibold uppercase tracking-widest" style={{ color }}>
           {label}
         </p>
-        <div className="mt-1 text-xs text-white">{children}</div>
+        <div className="mt-1 text-xs text-foreground">{children}</div>
       </div>
     </div>
   );
@@ -56,8 +56,8 @@ export function RetryJourney({
   if (score.failure_taxonomy.length === 0) return null;
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#0F1629] p-5 shadow-sm">
-      <p className="mb-4 text-[11px] font-semibold uppercase tracking-widest text-[#98A2B3]">
+    <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+      <p className="mb-4 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
         Retry / Self-Improvement Journey
       </p>
 
@@ -73,7 +73,7 @@ export function RetryJourney({
           <>
             Quality trend: <strong>{observerView.signals.quality_trend ?? "Not collected"}</strong>
             {observerView.signals.observation_flags && (
-              <span className="ml-2 text-slate-400">
+              <span className="ml-2 text-text-3">
                 (
                 {Object.entries(observerView.signals.observation_flags)
                   .filter(([, v]) => v)
@@ -84,29 +84,29 @@ export function RetryJourney({
             )}
           </>
         ) : (
-          <span className="text-[#98A2B3]">Not collected</span>
+          <span className="text-muted-foreground">Not collected</span>
         )}
       </Step>
 
       <Step label="Diagnoser" color="#F59E0B">
         {diagnosisLoading ? (
-          <span className="text-[#98A2B3]">Loading…</span>
+          <span className="text-muted-foreground">Loading…</span>
         ) : diagnosis?.failure_type ? (
           <>
             <span className="font-mono font-semibold">{diagnosis.failure_type}</span>{" "}
             {FAILURE_LABEL[diagnosis.failure_type] ?? ""}
             {diagnosis.root_cause_analysis && (
-              <p className="mt-0.5 text-slate-400">{diagnosis.root_cause_analysis}</p>
+              <p className="mt-0.5 text-text-3">{diagnosis.root_cause_analysis}</p>
             )}
           </>
         ) : (
-          <span className="text-[#98A2B3]">Not collected</span>
+          <span className="text-muted-foreground">Not collected</span>
         )}
       </Step>
 
       <Step label="Improver" color="#8B5CF6">
         {improvementLoading ? (
-          <span className="text-[#98A2B3]">Loading…</span>
+          <span className="text-muted-foreground">Loading…</span>
         ) : improvement?.candidates && improvement.candidates.length > 0 ? (
           <div className="space-y-1.5">
             <p>{improvement.candidates.length} candidates generated</p>
@@ -115,8 +115,8 @@ export function RetryJourney({
                 <span
                   className="rounded-full px-1.5 py-0.5 font-mono font-semibold"
                   style={{
-                    backgroundColor: c.selected ? "#F5F3FF" : "rgba(255,255,255,0.06)",
-                    color: c.selected ? "#8B5CF6" : "#94A3B8",
+                    backgroundColor: c.selected ? "#F5F3FF" : "rgba(45,51,26,0.06)",
+                    color: c.selected ? "#8B5CF6" : "var(--text-3)",
                   }}
                 >
                   {c.selected ? "SELECTED" : "candidate"}
@@ -132,7 +132,7 @@ export function RetryJourney({
             ))}
           </div>
         ) : (
-          <span className="text-[#98A2B3]">Not collected</span>
+          <span className="text-muted-foreground">Not collected</span>
         )}
       </Step>
 
@@ -144,16 +144,16 @@ export function RetryJourney({
           <p className="text-[10px] font-semibold uppercase tracking-widest text-[#3B82F6]">
             Retry
           </p>
-          <p className="mt-1 text-xs text-white">
+          <p className="mt-1 text-xs text-foreground">
             {improvementLoading ? (
-              <span className="text-[#98A2B3]">Loading…</span>
+              <span className="text-muted-foreground">Loading…</span>
             ) : improvement ? (
               <>
                 Attempt <span className="font-mono">{improvement.improvement_attempt}</span> of 3
                 (retry ceiling)
               </>
             ) : (
-              <span className="text-[#98A2B3]">Not collected</span>
+              <span className="text-muted-foreground">Not collected</span>
             )}
           </p>
         </div>

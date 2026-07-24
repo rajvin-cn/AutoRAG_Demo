@@ -22,17 +22,17 @@ interface Props {
 const CHART_STYLE = {
   background: "transparent",
   fontSize: 11,
-  color: "#94A3B8",
+  color: "var(--text-3)",
 };
 
-const TOOLTIP_CONTENT_STYLE = { background: "#0F1629", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 6, fontSize: 12, color: "#172033" };
-const TOOLTIP_LABEL_STYLE = { color: "#172033" };
-const AXIS_TICK = { fill: "#94A3B8", fontSize: 11 };
+const TOOLTIP_CONTENT_STYLE = { background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 6, fontSize: 12, color: "var(--text-1)" };
+const TOOLTIP_LABEL_STYLE = { color: "var(--text-1)" };
+const AXIS_TICK = { fill: "var(--text-3)", fontSize: 11 };
 
 export function MetricsDashboard({ data }: Props) {
   if (data.length === 0) {
     return (
-      <div className="flex h-40 items-center justify-center rounded-lg border border-white/10 text-slate-500 text-sm">
+      <div className="flex h-40 items-center justify-center rounded-lg border border-border text-text-3 text-sm">
         No scored experiments to chart yet.
       </div>
     );
@@ -41,13 +41,13 @@ export function MetricsDashboard({ data }: Props) {
   return (
     <div className="grid gap-6 md:grid-cols-2">
       {/* Score Trend */}
-      <div className="rounded-lg border border-white/10 bg-[#0F1629] p-4">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+      <div className="rounded-lg border border-border bg-card p-4">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
           Unified Score Trend
         </p>
         <ResponsiveContainer width="100%" height={180}>
           <LineChart data={data} style={CHART_STYLE}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(45,51,26,0.1)" />
             <XAxis dataKey="label" tick={AXIS_TICK} />
             <YAxis domain={[0, 1]} tick={AXIS_TICK} />
             <Tooltip
@@ -61,13 +61,13 @@ export function MetricsDashboard({ data }: Props) {
       </div>
 
       {/* Latency Trend */}
-      <div className="rounded-lg border border-white/10 bg-[#0F1629] p-4">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+      <div className="rounded-lg border border-border bg-card p-4">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
           Latency p95 (ms)
         </p>
         <ResponsiveContainer width="100%" height={180}>
           <BarChart data={data} style={CHART_STYLE}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(45,51,26,0.1)" />
             <XAxis dataKey="label" tick={AXIS_TICK} />
             <YAxis tick={AXIS_TICK} />
             <Tooltip
@@ -81,13 +81,13 @@ export function MetricsDashboard({ data }: Props) {
       </div>
 
       {/* Cost Trend */}
-      <div className="rounded-lg border border-white/10 bg-[#0F1629] p-4">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+      <div className="rounded-lg border border-border bg-card p-4">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
           Cost / Query (USD)
         </p>
         <ResponsiveContainer width="100%" height={180}>
           <LineChart data={data} style={CHART_STYLE}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(45,51,26,0.1)" />
             <XAxis dataKey="label" tick={AXIS_TICK} />
             <YAxis tickFormatter={(v: number) => `$${v.toFixed(3)}`} tick={AXIS_TICK} />
             <Tooltip
@@ -100,13 +100,13 @@ export function MetricsDashboard({ data }: Props) {
       </div>
 
       {/* Experiment Frequency (count by version) */}
-      <div className="rounded-lg border border-white/10 bg-[#0F1629] p-4">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+      <div className="rounded-lg border border-border bg-card p-4">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
           Experiment Count by Version
         </p>
         <ResponsiveContainer width="100%" height={180}>
           <BarChart data={data} style={CHART_STYLE}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(45,51,26,0.1)" />
             <XAxis dataKey="label" tick={AXIS_TICK} />
             <YAxis allowDecimals={false} tick={AXIS_TICK} />
             <Tooltip

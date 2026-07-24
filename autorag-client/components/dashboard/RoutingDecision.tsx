@@ -31,13 +31,13 @@ export function RoutingDecision({ score }: RoutingDecisionProps) {
   // either (faithfulness/adversarial are only meaningful once Evaluator ran).
   if (score.unified_score === null) {
     return (
-      <div className="rounded-2xl border border-white/10 bg-[#0F1629] p-5 shadow-sm">
-        <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-[#98A2B3]">
+      <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+        <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
           Routing Decision
         </p>
-        <div className="rounded-lg border border-[rgba(255,255,255,0.1)] bg-[#F6F8FC] p-4 text-center">
-          <p className="text-sm font-semibold text-slate-400">NO EVALUATION RESULT</p>
-          <p className="mt-1 text-xs text-[#98A2B3]">
+        <div className="rounded-lg border border-border bg-card p-4 text-center">
+          <p className="text-sm font-semibold text-text-3">NO EVALUATION RESULT</p>
+          <p className="mt-1 text-xs text-muted-foreground">
             Not collected — this run (status: {score.status}) did not reach the Evaluator, so no
             routing decision was made.
           </p>
@@ -56,12 +56,12 @@ export function RoutingDecision({ score }: RoutingDecisionProps) {
   ];
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#0F1629] p-5 shadow-sm">
+    <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
       <div className="mb-3 flex items-center justify-between">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-[#98A2B3]">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
           Routing Decision
         </p>
-        <span className="font-mono text-lg font-bold text-white">
+        <span className="font-mono text-lg font-bold text-foreground">
           {score.unified_score.toFixed(4)}
         </span>
       </div>
@@ -74,23 +74,23 @@ export function RoutingDecision({ score }: RoutingDecisionProps) {
               key={b.key}
               className="rounded-lg border p-2 text-center"
               style={{
-                borderColor: active ? BAND_META[b.key].color : "rgba(255,255,255,0.1)",
-                backgroundColor: active ? BAND_META[b.key].bg : "#0F1629",
+                borderColor: active ? BAND_META[b.key].color : "rgba(45,51,26,0.1)",
+                backgroundColor: active ? BAND_META[b.key].bg : "hsl(var(--card))",
               }}
             >
               <p
                 className="text-[10px] font-semibold uppercase tracking-wide"
-                style={{ color: active ? BAND_META[b.key].color : "#94A3B8" }}
+                style={{ color: active ? BAND_META[b.key].color : "var(--text-3)" }}
               >
                 {b.label}
               </p>
-              <p className="mt-0.5 font-mono text-[10px] text-slate-400">{b.range}</p>
+              <p className="mt-0.5 font-mono text-[10px] text-text-3">{b.range}</p>
             </div>
           );
         })}
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-3">
         <span>
           Faithfulness Gate:{" "}
           <strong style={{ color: faithfulnessBlocked ? "#F43F5E" : "#10B981" }}>
@@ -112,7 +112,7 @@ export function RoutingDecision({ score }: RoutingDecisionProps) {
         <p className="text-sm font-bold" style={{ color: meta.color }}>
           {hasHardGateBlock ? "HARD BLOCK — DEPLOYMENT NOT ALLOWED" : meta.label}
         </p>
-        <p className="mt-0.5 text-[11px] text-slate-400">
+        <p className="mt-0.5 text-[11px] text-text-3">
           Source: Evaluator → Observer → Routing Policy
         </p>
       </div>

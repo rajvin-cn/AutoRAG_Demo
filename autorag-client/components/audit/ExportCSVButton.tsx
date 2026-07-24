@@ -53,7 +53,7 @@ export function ExportCSVButton({ items }: ExportCSVButtonProps) {
       onClick={handleExport}
       disabled={items.length === 0}
       title="Exports the currently loaded page of results"
-      className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/[0.03] disabled:cursor-not-allowed disabled:opacity-40"
+      className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-2 text-sm font-medium text-text-2 hover:bg-accent/5 disabled:cursor-not-allowed disabled:opacity-40"
     >
       <Download className="h-3.5 w-3.5" aria-hidden="true" />
       Export CSV

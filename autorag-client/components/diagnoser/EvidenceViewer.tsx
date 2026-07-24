@@ -51,10 +51,10 @@ export function EvidenceViewer({ score }: EvidenceViewerProps) {
 
   return (
     <div className="space-y-4">
-      <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0F1629]">
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
         <table className="w-full text-left text-sm">
-          <thead className="text-xs uppercase tracking-wide text-slate-500">
-            <tr className="border-b border-white/10">
+          <thead className="text-xs uppercase tracking-wide text-text-3">
+            <tr className="border-b border-border">
               <th className="px-4 py-3 font-medium">Metric</th>
               <th className="px-4 py-3 font-medium">Value</th>
               <th className="px-4 py-3 font-medium">Gate</th>
@@ -62,20 +62,20 @@ export function EvidenceViewer({ score }: EvidenceViewerProps) {
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.label} className="border-b border-white/10/60">
-                <td className="px-4 py-3 text-slate-300">{row.label}</td>
+              <tr key={row.label} className="border-b border-border/60">
+                <td className="px-4 py-3 text-text-2">{row.label}</td>
                 <td
                   className={`px-4 py-3 font-mono ${
                     row.display === "Unavailable"
-                      ? "italic text-slate-500"
+                      ? "italic text-text-3"
                       : row.breach
                         ? "text-red-500"
-                        : "text-slate-100"
+                        : "text-foreground"
                   }`}
                 >
                   {row.display}
                 </td>
-                <td className="px-4 py-3 text-xs text-slate-500">{row.gate ?? "—"}</td>
+                <td className="px-4 py-3 text-xs text-text-3">{row.gate ?? "—"}</td>
               </tr>
             ))}
           </tbody>

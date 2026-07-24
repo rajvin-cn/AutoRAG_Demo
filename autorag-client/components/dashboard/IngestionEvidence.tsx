@@ -42,20 +42,20 @@ export function IngestionEvidence({ document, documentsLoading, entry }: Ingesti
   const hasPiiTypes = Object.keys(piiTypes).length > 0;
 
   return (
-    <div className="mt-3 rounded-lg border border-[rgba(255,255,255,0.1)] bg-[#F6F8FC] p-3">
-      <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-[#98A2B3]">
+    <div className="mt-3 rounded-lg border border-border bg-card p-3">
+      <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
         Ingestion Evidence
       </p>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-3">
         {rows.map(([label, value]) => (
           <div key={label} className="min-w-0">
-            <dt className="text-[10px] text-[#98A2B3]">{label}</dt>
-            <dd className="truncate font-mono text-[11px] font-medium text-white">{value}</dd>
+            <dt className="text-[10px] text-muted-foreground">{label}</dt>
+            <dd className="truncate font-mono text-[11px] font-medium text-foreground">{value}</dd>
           </div>
         ))}
       </dl>
       {hasPiiTypes && (
-        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 border-t border-[rgba(255,255,255,0.1)] pt-2 text-[10px] text-slate-400">
+        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 border-t border-border pt-2 text-[10px] text-text-3">
           {Object.entries(piiTypes).map(([type, count]) => (
             <span key={type}>
               {type}: {count}
@@ -64,7 +64,7 @@ export function IngestionEvidence({ document, documentsLoading, entry }: Ingesti
         </div>
       )}
       {!document && !documentsLoading && (
-        <p className="mt-2 text-[11px] italic text-[#98A2B3]">
+        <p className="mt-2 text-[11px] italic text-muted-foreground">
           No matching document evidence found for this run.
         </p>
       )}

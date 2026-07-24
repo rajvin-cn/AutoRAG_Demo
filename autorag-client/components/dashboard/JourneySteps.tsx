@@ -62,11 +62,11 @@ const CARD_STATE_CLASSES: Record<StepState, string> = {
   // Each non-neutral tone is the #182235 base pre-blended with ~5% of its
   // status color (Tailwind's bg-* utilities all set background-color, so
   // two of them can't actually layer -- computed as a single hex instead).
-  done:    "bg-[#182A39] border-emerald-500/25 hover:border-emerald-500/40",
-  active:  "bg-[#1A273F] border-blue-500/40 shadow-[0_0_0_1px_rgba(59,130,246,0.15)] hover:border-blue-500/55",
-  pending: "bg-[#1E253F] border-violet-500/40 shadow-[0_0_0_1px_rgba(139,92,246,0.15)] hover:border-violet-500/55",
-  blocked: "bg-[#232337] border-rose-500/30 hover:border-rose-500/45",
-  todo:    "bg-[#182235] border-white/10 hover:border-white/20",
+  done:    "bg-ws-2 border-emerald-500/25 hover:border-emerald-500/40",
+  active:  "bg-ws-2 border-blue-500/40 shadow-[0_0_0_1px_rgba(59,130,246,0.15)] hover:border-blue-500/55",
+  pending: "bg-ws-2 border-violet-500/40 shadow-[0_0_0_1px_rgba(139,92,246,0.15)] hover:border-violet-500/55",
+  blocked: "bg-ws-2 border-rose-500/30 hover:border-rose-500/45",
+  todo:    "bg-ws-2 border-border hover:border-border",
 };
 
 const BADGE_STATE_CLASSES: Record<StepState, string> = {
@@ -74,7 +74,7 @@ const BADGE_STATE_CLASSES: Record<StepState, string> = {
   active: "bg-blue-500/15 text-blue-300 ring-1 ring-inset ring-blue-500/30",
   pending: "bg-violet-500/15 text-violet-300 ring-1 ring-inset ring-violet-500/30",
   blocked: "bg-rose-500/15 text-rose-400 ring-1 ring-inset ring-rose-500/25",
-  todo: "bg-white/[0.06] text-slate-400 ring-1 ring-inset ring-white/10",
+  todo: "bg-accent/5 text-text-3 ring-1 ring-inset ring-white/10",
 };
 
 const ICON_STATE_CLASSES: Record<StepState, string> = {
@@ -82,7 +82,7 @@ const ICON_STATE_CLASSES: Record<StepState, string> = {
   active: "text-blue-400",
   pending: "text-violet-400",
   blocked: "text-rose-400",
-  todo: "text-slate-500",
+  todo: "text-text-3",
 };
 
 const LABEL_STATE_CLASSES: Record<StepState, string> = {
@@ -90,7 +90,7 @@ const LABEL_STATE_CLASSES: Record<StepState, string> = {
   active: "text-blue-400",
   pending: "text-violet-400",
   blocked: "text-rose-400",
-  todo: "text-slate-500",
+  todo: "text-text-3",
 };
 
 /** Compact guided 4-step journey — every card shows live completion state,
@@ -129,10 +129,10 @@ export function JourneySteps({ progress }: { progress: JourneyProgress }) {
                 <Icon className={cn("h-3.5 w-3.5", ICON_STATE_CLASSES[state])} aria-hidden="true" />
               </div>
               <div>
-                <h3 className="font-head text-[13px] font-bold text-white">
+                <h3 className="font-head text-[13px] font-bold text-foreground">
                   {s.title}
                 </h3>
-                <p className="mt-0.5 text-[11px] font-medium leading-snug text-slate-400">
+                <p className="mt-0.5 text-[11px] font-medium leading-snug text-text-3">
                   {state === "done" ? `✓ ${s.doneLabel}` : state === "blocked" ? `⚠ ${FAILED_LABEL[s.step] ?? "Blocked"}` : s.desc}
                 </p>
               </div>

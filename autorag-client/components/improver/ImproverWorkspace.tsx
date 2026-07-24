@@ -13,6 +13,7 @@ import { ComparisonTable } from "@/components/improver/ComparisonTable";
 import { PredictedImprovements } from "@/components/improver/PredictedImprovements";
 import { EvaluationQueue } from "@/components/improver/EvaluationQueue";
 import { ImproverAgentOutput } from "@/components/improver/ImproverAgentOutput";
+import { BatchRecommendationsPanel } from "@/components/improver/BatchRecommendationsPanel";
 
 /**
  * Client-side Improver Workspace (F-15; Chapter 29): pipeline selector, current
@@ -56,8 +57,8 @@ export function ImproverWorkspace() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-white">Improver Workspace</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-2xl font-bold text-foreground">Improver Workspace</h1>
+        <p className="mt-1 text-sm text-text-3">
           Turns the selected pipeline&apos;s latest failures into an optimized configuration variant,
           ready to route through Evaluation.
         </p>
@@ -65,7 +66,7 @@ export function ImproverWorkspace() {
 
       {/* Pipeline selector */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-        <label htmlFor="improve-pipeline-select" className="text-xs font-medium text-slate-400">
+        <label htmlFor="improve-pipeline-select" className="text-xs font-medium text-text-3">
           Pipeline
         </label>
         <select
@@ -73,7 +74,7 @@ export function ImproverWorkspace() {
           value={selectedId ?? ""}
           onChange={(e) => setSelectedId(e.target.value || null)}
           disabled={pipelinesLoading || pipelines.length === 0}
-          className="w-full max-w-sm rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-slate-100 focus:border-accent focus:outline-none disabled:opacity-50"
+          className="w-full max-w-sm rounded-md border border-border bg-accent/5 px-3 py-2 text-sm text-foreground focus:border-accent focus:outline-none disabled:opacity-50"
         >
           {pipelines.length === 0 && <option value="">No pipelines available</option>}
           {pipelines.map((p) => (
@@ -91,7 +92,7 @@ export function ImproverWorkspace() {
       ) : isLoading ? (
         <div
           aria-label="Loading pipeline metrics"
-          className="h-40 animate-pulse rounded-xl border border-white/10 bg-[#0F1629]"
+          className="h-40 animate-pulse rounded-xl border border-border bg-card"
         />
       ) : error ? (
         <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/5 p-6 text-sm text-red-600">
@@ -99,7 +100,7 @@ export function ImproverWorkspace() {
           <button
             type="button"
             onClick={refetch}
-            className="ml-3 rounded-md bg-white/[0.03] px-3 py-1 text-xs font-medium text-slate-200 hover:bg-gray-200"
+            className="ml-3 rounded-md bg-accent/5 px-3 py-1 text-xs font-medium text-foreground hover:bg-gray-200"
           >
             Retry
           </button>
@@ -134,6 +135,8 @@ export function ImproverWorkspace() {
           )}
 
           <EvaluationQueue pipelineId={pipeline.id} hasChanges={derived.changedKeys.length > 0} />
+
+          <BatchRecommendationsPanel pipelineId={pipeline.id} />
         </>
       ) : null}
     </div>
@@ -145,7 +148,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
     <section aria-labelledby={`${id}-heading`}>
       <h2
         id={`${id}-heading`}
-        className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400"
+        className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3"
       >
         {title}
       </h2>
@@ -156,7 +159,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 function EmptyCard({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-[#0F1629] p-10 text-center text-sm text-slate-400">
+    <div className="rounded-xl border border-border bg-card p-10 text-center text-sm text-text-3">
       {children}
     </div>
   );

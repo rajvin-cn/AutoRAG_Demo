@@ -29,10 +29,10 @@ export function PageHeaderBar({ title, description }: PageHeaderBarProps) {
   const resolvedTitle = title ?? getCrumb(pathname);
 
   return (
-    <div className="border-b border-white/[0.06] bg-[#111827] px-8 pb-6 pt-8">
-      <h1 className="font-head text-4xl font-bold leading-tight text-white">{resolvedTitle}</h1>
+    <div className="border-b border-border bg-sidebar-2 px-8 pb-6 pt-8">
+      <h1 className="font-head text-4xl font-bold leading-tight text-foreground">{resolvedTitle}</h1>
       {description && (
-        <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-400">{description}</p>
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-text-3">{description}</p>
       )}
     </div>
   );

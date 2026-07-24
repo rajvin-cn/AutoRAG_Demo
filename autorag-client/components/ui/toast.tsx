@@ -42,7 +42,7 @@ const Toast = React.forwardRef<
   <ToastPrimitives.Root
     ref={ref}
     className={cn(
-      "group pointer-events-auto relative flex w-full items-start justify-between gap-3 overflow-hidden rounded-xl border border-white/10 border-l-4 p-4 shadow-2xl transition-all",
+      "group pointer-events-auto relative flex w-full items-start justify-between gap-3 overflow-hidden rounded-xl border border-border border-l-4 p-4 shadow-2xl transition-all",
       "data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none",
       "animate-fade-in data-[state=closed]:opacity-0 data-[state=closed]:duration-200",
       VARIANT_CLASSES[variant],
@@ -61,7 +61,7 @@ const ToastAction = React.forwardRef<
   <ToastPrimitives.Action
     ref={ref}
     className={cn(
-      "inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/[0.06] px-3 text-xs font-semibold text-white transition-colors hover:bg-white/[0.12]",
+      "inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-white/15 bg-accent/5 px-3 text-xs font-semibold text-foreground transition-colors hover:bg-accent/15",
       className
     )}
     {...props}
@@ -76,7 +76,7 @@ const ToastClose = React.forwardRef<
   <ToastPrimitives.Close
     ref={ref}
     className={cn(
-      "absolute right-2 top-2 rounded-md p-1 text-slate-500 opacity-0 transition-opacity hover:text-slate-300 focus:opacity-100 focus:outline-none group-hover:opacity-100",
+      "absolute right-2 top-2 rounded-md p-1 text-text-3 opacity-0 transition-opacity hover:text-text-2 focus:opacity-100 focus:outline-none group-hover:opacity-100",
       className
     )}
     toast-close=""
@@ -93,7 +93,7 @@ const ToastTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ToastPrimitives.Title
     ref={ref}
-    className={cn("text-sm font-semibold text-white", className)}
+    className={cn("text-sm font-semibold text-foreground", className)}
     {...props}
   />
 ))
@@ -105,7 +105,7 @@ const ToastDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ToastPrimitives.Description
     ref={ref}
-    className={cn("mt-1 text-xs text-slate-400", className)}
+    className={cn("mt-1 text-xs text-text-3", className)}
     {...props}
   />
 ))

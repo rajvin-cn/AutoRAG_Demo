@@ -267,7 +267,7 @@ export default function PreviewPanel({
                 </div>
 
                 {/* PDF Viewer */}
-                <div className="flex-1 overflow-auto border rounded-lg bg-white/[0.06] dark:bg-gray-900">
+                <div className="flex-1 overflow-auto border rounded-lg bg-accent/5 dark:bg-gray-900">
                   <div className="flex justify-center p-4">
                     <Document
                       file={previewUrl}

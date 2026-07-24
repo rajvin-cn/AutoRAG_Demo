@@ -26,13 +26,13 @@ const STAGE_LABELS: Record<string, string> = {
 export function RetrievalPipeline({ stages }: RetrievalPipelineProps) {
   if (!stages || stages.length === 0) {
     return (
-      <div className="bg-[#0F1629] border border-white/10 rounded-2xl p-8 text-center">
+      <div className="bg-card border border-border rounded-2xl p-8 text-center">
         <div className="max-w-md mx-auto">
-          <div className="w-16 h-16 bg-[#1E293B] rounded-full flex items-center justify-center mx-auto mb-4">
-            <ChevronRight className="w-8 h-8 text-slate-400" />
+          <div className="w-16 h-16 bg-ws-2 rounded-full flex items-center justify-center mx-auto mb-4">
+            <ChevronRight className="w-8 h-8 text-text-3" />
           </div>
-          <h3 className="text-lg font-semibold text-white mb-2">No Retrieval Results Yet</h3>
-          <p className="text-slate-500 text-sm">
+          <h3 className="text-lg font-semibold text-foreground mb-2">No Retrieval Results Yet</h3>
+          <p className="text-text-3 text-sm">
             Run a query above to see the retrieval pipeline visualization
           </p>
         </div>
@@ -41,8 +41,8 @@ export function RetrievalPipeline({ stages }: RetrievalPipelineProps) {
   }
 
   return (
-    <div className="bg-[#0F1629] border border-white/10 rounded-2xl p-6">
-      <h2 className="text-xl font-semibold text-white mb-6">Retrieval Pipeline</h2>
+    <div className="bg-card border border-border rounded-2xl p-6">
+      <h2 className="text-xl font-semibold text-foreground mb-6">Retrieval Pipeline</h2>
 
       <div className="space-y-3">
         {stages.map((stage, index) => (
@@ -50,7 +50,7 @@ export function RetrievalPipeline({ stages }: RetrievalPipelineProps) {
             <StageCard stage={stage} />
             {index < stages.length - 1 && (
               <div className="flex justify-center py-2">
-                <ChevronRight className="w-5 h-5 text-slate-400 rotate-90" />
+                <ChevronRight className="w-5 h-5 text-text-3 rotate-90" />
               </div>
             )}
           </div>
@@ -68,9 +68,9 @@ function StageCard({ stage }: { stage: RetrievalStage }) {
       case 'failed':
         return <AlertCircle className="w-5 h-5 text-[#EF4444]" />;
       case 'skipped':
-        return <MinusCircle className="w-5 h-5 text-slate-400" />;
+        return <MinusCircle className="w-5 h-5 text-text-3" />;
       default:
-        return <Clock className="w-5 h-5 text-slate-400" />;
+        return <Clock className="w-5 h-5 text-text-3" />;
     }
   };
 
@@ -81,9 +81,9 @@ function StageCard({ stage }: { stage: RetrievalStage }) {
       case 'failed':
         return 'border-[#EF4444]';
       case 'skipped':
-        return 'border-white/10';
+        return 'border-border';
       default:
-        return 'border-white/10';
+        return 'border-border';
     }
   };
 
@@ -95,17 +95,17 @@ function StageCard({ stage }: { stage: RetrievalStage }) {
 
   return (
     <div
-      className={`bg-white/[0.03] border-2 ${getStatusColor()} rounded-xl p-4 transition-all motion-safe:hover:border-blue-400`}
+      className={`bg-accent/5 border-2 ${getStatusColor()} rounded-xl p-4 transition-all motion-safe:hover:border-blue-400`}
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3 flex-1">
           {getStatusIcon()}
           <div className="flex-1">
-            <h3 className="font-semibold text-white">
+            <h3 className="font-semibold text-foreground">
               {STAGE_LABELS[stage.stage_name] || stage.stage_name}
             </h3>
             {stage.status === 'skipped' && (
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-text-3 mt-1">
                 Not run for this request (query rewrite is currently a pass-through here)
               </p>
             )}
@@ -115,7 +115,7 @@ function StageCard({ stage }: { stage: RetrievalStage }) {
         <div className="flex items-center gap-4">
           {/* Latency Badge */}
           <div className="flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-slate-400" />
+            <Clock className="w-3.5 h-3.5 text-text-3" />
             <span className={`text-sm font-mono font-semibold ${getLatencyColor(stage.latency_ms)}`}>
               {stage.latency_ms}ms
             </span>

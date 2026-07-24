@@ -107,11 +107,11 @@ export function DashboardView() {
       {/* Guided journey */}
       <section>
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="flex items-center gap-2 font-head text-lg font-bold text-white">
+          <h2 className="flex items-center gap-2 font-head text-lg font-bold text-foreground">
             <span className="d2-section-rule" aria-hidden="true" />
             Your journey
           </h2>
-          <span className="text-xs font-medium text-slate-400">4 steps from document to deployed pipeline</span>
+          <span className="text-xs font-medium text-text-3">4 steps from document to deployed pipeline</span>
         </div>
         <JourneySteps progress={progress} />
       </section>
@@ -119,11 +119,11 @@ export function DashboardView() {
       {/* Live vitals */}
       <section>
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="flex items-center gap-2 font-head text-lg font-bold text-white">
+          <h2 className="flex items-center gap-2 font-head text-lg font-bold text-foreground">
             <span className="d2-section-rule" aria-hidden="true" />
             Platform vitals
           </h2>
-          <Link href="/observe" className="text-xs font-bold text-[#5B5CE2] hover:text-[#4749C7]">
+          <Link href="/observe" className="text-xs font-bold text-accent hover:text-light_bronze-300">
             Full observability →
           </Link>
         </div>
@@ -139,11 +139,11 @@ export function DashboardView() {
       <section className="d2-card px-6 py-5">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="flex items-center gap-2 font-head text-lg font-bold text-white">
+            <h2 className="flex items-center gap-2 font-head text-lg font-bold text-foreground">
               <span className="d2-section-rule" aria-hidden="true" />
               {pipelineFilter === "all" ? "All Pipelines" : "Recent Pipelines"}
             </h2>
-            <p className="mt-0.5 text-xs font-medium text-slate-300">
+            <p className="mt-0.5 text-xs font-medium text-text-2">
               {pipelineFilter === "all"
                 ? "Every pipeline with its latest evaluation score"
                 : `Showing ${recentPipelines.length} of ${pipelines.length}, most recently updated first`}
@@ -157,13 +157,13 @@ export function DashboardView() {
               id="pipeline-filter"
               value={pipelineFilter}
               onChange={(e) => setPipelineFilter(e.target.value as "5" | "10" | "all")}
-              className="rounded-md border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-slate-200 outline-none focus:border-[#5B5CE2]"
+              className="rounded-md border border-border bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-foreground outline-none focus:border-accent"
             >
               <option value="5">Recent 5</option>
               <option value="10">Recent 10</option>
               <option value="all">All ({pipelines.length})</option>
             </select>
-            <Link href="/pipelines" className="text-xs font-bold text-[#5B5CE2] hover:text-[#4749C7]">
+            <Link href="/pipelines" className="text-xs font-bold text-accent hover:text-light_bronze-300">
               Full history →
             </Link>
           </div>
@@ -193,10 +193,10 @@ export function DashboardView() {
               <s.icon className="h-4 w-4" style={{ color: s.color }} aria-hidden="true" />
             </span>
             <div>
-              <div className="text-[13px] font-bold text-white">{s.label}</div>
-              <div className="mt-0.5 text-[11px] font-medium leading-relaxed text-slate-300">{s.desc}</div>
+              <div className="text-[13px] font-bold text-foreground">{s.label}</div>
+              <div className="mt-0.5 text-[11px] font-medium leading-relaxed text-text-2">{s.desc}</div>
             </div>
-            <span className="mt-auto inline-flex items-center gap-1 text-[11px] font-bold text-[#5B5CE2]">
+            <span className="mt-auto inline-flex items-center gap-1 text-[11px] font-bold text-accent">
               Open
               <ArrowRight className="h-3 w-3 transition-transform motion-safe:duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
             </span>

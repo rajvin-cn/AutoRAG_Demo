@@ -31,15 +31,15 @@ export function PipelineEvolutionWorkspace() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-white">Pipeline Evolution</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-2xl font-bold text-foreground">Pipeline Evolution</h1>
+        <p className="mt-1 text-sm text-text-3">
           Real version history for every applied Improver recommendation — score, recall,
           latency, and cost per version, with a one-click rollback to any earlier version.
         </p>
       </header>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-        <label htmlFor="evolution-pipeline-select" className="text-xs font-medium text-slate-400">
+        <label htmlFor="evolution-pipeline-select" className="text-xs font-medium text-text-3">
           Pipeline
         </label>
         <select
@@ -47,7 +47,7 @@ export function PipelineEvolutionWorkspace() {
           value={selectedId ?? ""}
           onChange={(e) => setSelectedId(e.target.value || null)}
           disabled={pipelinesLoading || pipelines.length === 0}
-          className="w-full max-w-sm rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-slate-100 focus:border-accent focus:outline-none disabled:opacity-50"
+          className="w-full max-w-sm rounded-md border border-border bg-accent/5 px-3 py-2 text-sm text-foreground focus:border-accent focus:outline-none disabled:opacity-50"
         >
           {pipelines.length === 0 && <option value="">No pipelines available</option>}
           {pipelines.map((p) => (
@@ -63,7 +63,7 @@ export function PipelineEvolutionWorkspace() {
       ) : isLoading ? (
         <div
           aria-label="Loading version history"
-          className="h-40 animate-pulse rounded-xl border border-white/10 bg-[#0F1629]"
+          className="h-40 animate-pulse rounded-xl border border-border bg-card"
         />
       ) : error ? (
         <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/5 p-6 text-sm text-red-600">
@@ -71,7 +71,7 @@ export function PipelineEvolutionWorkspace() {
           <button
             type="button"
             onClick={refetch}
-            className="ml-3 rounded-md bg-white/[0.03] px-3 py-1 text-xs font-medium text-slate-200 hover:bg-gray-200"
+            className="ml-3 rounded-md bg-accent/5 px-3 py-1 text-xs font-medium text-foreground hover:bg-gray-200"
           >
             Retry
           </button>
@@ -119,17 +119,17 @@ function OptimizationSuccessStat({ versions }: { versions: PipelineVersionSummar
   const pct = Math.round((successes / attempts.length) * 100);
 
   return (
-    <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-[#0F1629] px-5 py-4">
+    <div className="flex items-center gap-4 rounded-xl border border-border bg-card px-5 py-4">
       <div>
-        <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+        <div className="text-[11px] font-semibold uppercase tracking-wide text-text-3">
           Optimization Success
         </div>
-        <div className="mt-1 font-mono text-2xl font-bold text-white">
+        <div className="mt-1 font-mono text-2xl font-bold text-foreground">
           {successes} / {attempts.length}
           <span className="ml-2 text-base font-semibold text-emerald-400">{pct}%</span>
         </div>
       </div>
-      <p className="max-w-sm text-xs text-slate-500">
+      <p className="max-w-sm text-xs text-text-3">
         Applied recommendations that improved the score, out of all applied recommendations for
         this pipeline.
       </p>
@@ -140,7 +140,7 @@ function OptimizationSuccessStat({ versions }: { versions: PipelineVersionSummar
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">{title}</h2>
+      <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">{title}</h2>
       {children}
     </section>
   );
@@ -148,7 +148,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function EmptyCard({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-[#0F1629] p-10 text-center text-sm text-slate-400">
+    <div className="rounded-xl border border-border bg-card p-10 text-center text-sm text-text-3">
       {children}
     </div>
   );

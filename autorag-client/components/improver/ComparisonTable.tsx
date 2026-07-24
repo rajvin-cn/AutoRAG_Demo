@@ -17,10 +17,10 @@ export function ComparisonTable({ current, proposed, changedKeys }: ComparisonTa
   const changed = new Set(changedKeys);
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0F1629]">
+    <div className="overflow-x-auto rounded-xl border border-border bg-card">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-white/10 text-left text-xs uppercase tracking-wide text-slate-500">
+          <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-text-3">
             <th scope="col" className="px-5 py-3 font-medium">Field</th>
             <th scope="col" className="px-5 py-3 font-medium">Current</th>
             <th scope="col" className="px-5 py-3 font-medium">Proposed</th>
@@ -32,12 +32,12 @@ export function ComparisonTable({ current, proposed, changedKeys }: ComparisonTa
             return (
               <tr
                 key={field.key}
-                className={`border-b border-white/10/50 last:border-0 ${isChanged ? "bg-amber-500/5" : ""}`}
+                className={`border-b border-border/50 last:border-0 ${isChanged ? "bg-amber-500/5" : ""}`}
               >
-                <th scope="row" className="px-5 py-3 text-left font-medium text-slate-300">
+                <th scope="row" className="px-5 py-3 text-left font-medium text-text-2">
                   {field.label}
                 </th>
-                <td className="px-5 py-3 font-mono text-slate-400">
+                <td className="px-5 py-3 font-mono text-text-3">
                   {formatConfigValue(field.key, current[field.key])}
                 </td>
                 <td className="px-5 py-3 font-mono">

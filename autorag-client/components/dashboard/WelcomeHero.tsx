@@ -55,19 +55,19 @@ export function WelcomeHero({ progress, lastEvalAt, pipelineCount, documentCount
 
   const chips: Chip[] = [
     { icon: Circle, iconClass: "fill-emerald-400 text-emerald-400", label: envLabel },
-    { icon: Settings, iconClass: "text-slate-500", label: "v3.0" },
-    { icon: Bot, iconClass: "text-slate-500", label: "9 Agents" },
-    { icon: Workflow, iconClass: "text-slate-500", label: `${pipelineCount === null ? "—" : pipelineCount} Pipelines` },
-    { icon: FileText, iconClass: "text-slate-500", label: `${documentCount === null ? "—" : documentCount} Documents` },
-    { icon: Clock, iconClass: "text-slate-500", label: lastEvalAt ? `Last eval ${relativeTime(lastEvalAt)}` : "No evaluations yet" },
+    { icon: Settings, iconClass: "text-text-3", label: "v3.0" },
+    { icon: Bot, iconClass: "text-text-3", label: "9 Agents" },
+    { icon: Workflow, iconClass: "text-text-3", label: `${pipelineCount === null ? "—" : pipelineCount} Pipelines` },
+    { icon: FileText, iconClass: "text-text-3", label: `${documentCount === null ? "—" : documentCount} Documents` },
+    { icon: Clock, iconClass: "text-text-3", label: lastEvalAt ? `Last eval ${relativeTime(lastEvalAt)}` : "No evaluations yet" },
   ];
 
   return (
     <section className="d2-hero relative flex w-full flex-col gap-2.5 overflow-hidden px-6 py-3.5 lg:w-[72%]">
       <div>
         <div className="d2-eyebrow mb-1 text-[9px] opacity-70">Self-Improving RAG Systems</div>
-        <h1 className="font-head text-xl font-extrabold leading-tight text-white">AI Operations Center</h1>
-        <p className="mt-1 text-xs font-medium text-slate-300">
+        <h1 className="font-head text-xl font-extrabold leading-tight text-foreground">AI Operations Center</h1>
+        <p className="mt-1 text-xs font-medium text-text-2">
           Monitor autonomous RAG pipelines from a unified AI control plane.
         </p>
       </div>
@@ -75,14 +75,14 @@ export function WelcomeHero({ progress, lastEvalAt, pipelineCount, documentCount
       <div className="flex flex-wrap items-center gap-2.5">
         <Link
           href={cta.href}
-          className="inline-flex h-[42px] items-center gap-2 rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-white shadow-[0_1px_3px_rgba(15,23,42,0.15)] transition-colors motion-safe:duration-150 hover:bg-[#1D4ED8]"
+          className="inline-flex h-[42px] items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-foreground shadow-[0_1px_3px_rgba(15,23,42,0.15)] transition-colors motion-safe:duration-150 hover:bg-light_bronze-300"
         >
           <Play className="h-4 w-4" aria-hidden="true" />
           {cta.label}
         </Link>
         <Link
           href="/help"
-          className="inline-flex h-[42px] items-center gap-2 rounded-lg border border-white/[0.14] bg-white/[0.08] px-3.5 text-sm font-semibold text-slate-200 transition-colors motion-safe:duration-150 hover:bg-white/[0.14]"
+          className="inline-flex h-[42px] items-center gap-2 rounded-lg border border-border bg-accent/10 px-3.5 text-sm font-semibold text-foreground transition-colors motion-safe:duration-150 hover:bg-accent/15"
         >
           <BookOpen className="h-4 w-4" aria-hidden="true" />
           How it works
@@ -98,7 +98,7 @@ export function WelcomeHero({ progress, lastEvalAt, pipelineCount, documentCount
           return (
             <span
               key={c.label}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.10] px-2.5 py-1 text-[11px] font-semibold text-slate-300"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-[11px] font-semibold text-text-2"
             >
               <Icon className={`h-3 w-3 shrink-0 ${c.iconClass}`} aria-hidden="true" />
               {c.label}
