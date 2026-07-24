@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import { AppShell } from "@/components/layout/AppShell";
 import { EvaluationCenterClient } from "@/components/evaluation/EvaluationCenterClient";
 
@@ -11,12 +13,19 @@ import { EvaluationCenterClient } from "@/components/evaluation/EvaluationCenter
  */
 export default function EvaluationPage() {
   return (
-    // hideHeaderBar: EvaluationCenterClient's "Run Evaluation" tab renders its
-    // own in-content <PageHeader eyebrow="Quality" title="Evaluation" .../>
-    // (EvaluationDashboard.tsx) -- without this, AppShell's PageHeaderBar
-    // "Evaluation Center" stacked directly above it duplicated the heading.
+    // hideHeaderBar: EvaluationCenterClient renders its own single, shared
+    // PageHeader ("Evaluation Center") across all tabs -- without this,
+    // AppShell's PageHeaderBar stacked an identical duplicate title above it
+    // (25-Jul-2026 fix, per external review).
+    // Suspense: EvaluationCenterClient reads `?tab=` via useSearchParams
+    // (25-Jul-2026, /evaluate deep-link fix) -- same requirement as
+    // app/improve/page.tsx's ImproverWorkspace.
     <AppShell title="Evaluation Center" hideHeaderBar>
-      <EvaluationCenterClient />
+      <Suspense
+        fallback={<div className="h-40 animate-pulse rounded-xl border border-border bg-[rgba(15,23,42,0.06)]" />}
+      >
+        <EvaluationCenterClient />
+      </Suspense>
     </AppShell>
   );
 }

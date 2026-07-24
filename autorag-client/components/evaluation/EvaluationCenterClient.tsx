@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Gauge,
   LayoutDashboard,
@@ -58,8 +59,18 @@ const TABS: { key: CenterTab; label: string; icon: typeof Gauge }[] = [
  * No new top-level route: this replaces EvaluationDashboard as /evaluation's
  * root client component, and "Run Evaluation" preserves the original
  * single-question dashboard verbatim as one tab among several. */
+const TAB_KEYS = TABS.map((t) => t.key);
+
 export function EvaluationCenterClient() {
-  const [tab, setTab] = useState<CenterTab>("overview");
+  // Deep-link support: /evaluate?tab=run redirects here so the "Evaluate"
+  // nav item actually opens the single-question flow instead of always
+  // landing on Overview (25-Jul-2026 fix, per user report -- "Evaluate"
+  // is meaningless if it never opens the Run Evaluation tab).
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get("tab");
+  const [tab, setTab] = useState<CenterTab>(
+    initialTab && (TAB_KEYS as string[]).includes(initialTab) ? (initialTab as CenterTab) : "overview",
+  );
   const [pipelines, setPipelines] = useState<Pipeline[]>([]);
   const [pipelineId, setPipelineId] = useState<string>("");
 
