@@ -162,7 +162,27 @@ ORG_COST_USD = Counter(
 
 ORG_SCORE_AVG = Gauge(
     "autorag_org_score_avg",
-    "Rolling average Unified Score per organization (last 10 runs)",
+    # Corrected 24-Jul-2026 (R-051, release audit): previously documented as
+    # a "rolling average (last 10 runs)" but was never actually set anywhere
+    # in the codebase -- the UnifiedScoreDrop alert queried a *different*,
+    # entirely nonexistent metric name (autorag_unified_score) and could
+    # never fire. Now genuinely wired in evaluator.py right after
+    # compute_unified_score() -- one real value per evaluation run, not a
+    # true rolling average (Prometheus's own rate()/avg_over_time() can
+    # compute that from this raw series if wanted later).
+    "Most recent Unified Score per organization, set on every real evaluation run",
+    ["organization_id"],
+)
+
+ORG_ADVERSARIAL_PASS_RATE = Gauge(
+    "autorag_adversarial_pass_rate",
+    # Added 24-Jul-2026 (R-049, release audit): the Grafana "Adversarial Pass
+    # Rate" panel (observability/grafana/dashboards/autorag-aiops.json)
+    # queried this metric name, but it was never declared or set anywhere --
+    # adversarial_result["pass_rate"] was computed in evaluator.py and written
+    # to GraphState, but never exported. Wired in evaluator.py right after
+    # ORG_SCORE_AVG, same pattern.
+    "Most recent adversarial Q&A benchmark pass rate per organization, set on every real evaluation run",
     ["organization_id"],
 )
 

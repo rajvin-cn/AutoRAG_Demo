@@ -69,6 +69,17 @@ jobs:
           cd autorag-server
           uv run mypy app --ignore-missing-imports
 
+      - name: Alert/Metric Consistency Check
+        # Added 24-Jul-2026 (R-051, release audit): fails the build if any
+        # Prometheus alert rule (observability/alerts/autorag-alerts.yml)
+        # references a metric name not declared+wired in app/metrics.py.
+        # Catches the UnifiedScoreDrop class of bug (a dead alert querying a
+        # metric that never existed) at PR time instead of during a manual
+        # audit months later.
+        run: |
+          cd autorag-server
+          uv run python ../scripts/check-alert-metrics.py
+
       # ─────────────────────────────────────────────
       # Node.js Setup
       # ─────────────────────────────────────────────

@@ -26,24 +26,32 @@ groups:
           description: "Error rate is {{ $value | humanizePercentage }}. Auto-rollback threshold breached."
 
       - alert: UnifiedScoreDrop
-        expr: autorag_unified_score < 0.85
+        # Fixed 24-Jul-2026 (R-051, release audit, Critical): previously
+        # queried autorag_unified_score, a metric that never existed in this
+        # codebase -- this alert could never fire. autorag_org_score_avg is
+        # now genuinely set on every real evaluation run (evaluator.py), and
+        # is labeled by organization_id, so this fires per-org.
+        expr: autorag_org_score_avg < 0.85
         for: 5m
         labels:
           severity: warning
           team: ml-platform
         annotations:
-          summary: "Unified Score dropped below SLO target (0.85)"
+          summary: "Unified Score dropped below SLO target (0.85) for org {{ $labels.organization_id }}"
           description: "Current score: {{ $value }}. Below deployment gate. Diagnoser + Improver loop may be needed."
 
-      - alert: RedisQueueDepthHigh
-        expr: redis_list_length{key="autorag:task:queue"} > 500
-        for: 5m
-        labels:
-          severity: warning
-          team: devops
-        annotations:
-          summary: "Redis task queue depth > 500"
-          description: "Queue depth: {{ $value }}. LangGraph workers may be undersized."
+      # RedisQueueDepthHigh removed 24-Jul-2026 (R-052/R-050, release audit):
+      # this alert queried redis_list_length{key="autorag:task:queue"}, but no
+      # code in this repository ever writes to that key. Async work (document
+      # ingestion, evaluation runs) is dispatched via FastAPI's in-process
+      # BackgroundTasks (see app/routes/ingest.py, app/routes/evaluate.py) --
+      # there is no Redis-backed task queue in the current architecture.
+      # Redis here is used only for caching/session-style lookups
+      # (embedding_service.py, llm_service.py, jobs.py). Configuring the
+      # exporter to check this key would not have made the alert real -- the
+      # key would simply never exist. If a genuine Redis-backed job queue is
+      # introduced later (see Version 5 roadmap), reintroduce this alert
+      # alongside real producer/consumer instrumentation, not before.
 
   - name: autorag.cost_latency
     rules:
@@ -72,8 +80,9 @@ groups:
           description: "p95 latency is {{ $value }}ms. Exceeds SLO. Auto-rollback may fire."
 
       - alert: ExpensiveLowQualityPipeline
+        # Fixed 24-Jul-2026 (R-051) -- same metric-name correction as UnifiedScoreDrop above.
         expr: |
-          (autorag_unified_score < 0.85)
+          (autorag_org_score_avg < 0.85)
           and on() (autorag_cost_per_query_usd > 0.01)
         for: 5m
         labels:

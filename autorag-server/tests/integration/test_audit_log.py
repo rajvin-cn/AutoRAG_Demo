@@ -24,16 +24,44 @@ from httpx import AsyncClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.dependencies import get_current_user
+from app.auth.schemas import AuthenticatedUser
+from app.main import app as _app
 from app.models.audit_log import APPROVED_EVENT_TYPES
 from app.repositories.audit_log_repository import AuditLogRepository
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
 def _org_headers(org_id: str | uuid.UUID, trace_id: str = "test-trace") -> dict:
-    return {
-        "X-Organization-ID": str(org_id),
-        "X-Trace-ID": trace_id,
-    }
+    """Trace-ID header only -- organization scoping no longer comes from a
+    client-supplied header (R-054 fix, 24-Jul-2026 release audit): a raw
+    X-Organization-ID header used to be trusted with zero validation against
+    the authenticated identity, letting any authenticated user read another
+    org's audit log by changing this header. Kept for X-Trace-ID convenience;
+    any X-Organization-ID value passed here is now ignored by the app."""
+    return {"X-Trace-ID": trace_id}
+
+
+@pytest.fixture
+def as_org():
+    """Override get_current_user for one test, simulating a real authenticated
+    user in the given organization -- the correct way to test multi-tenant
+    scoping post-R-054, since organization_id now comes from the verified
+    identity, not a header. Auto-restores the real dependency after the test."""
+
+    def _set(org_id: str | uuid.UUID) -> None:
+        async def _fake_user() -> AuthenticatedUser:
+            return AuthenticatedUser(
+                user_id=str(uuid.uuid4()),
+                email="test@example.com",
+                organization_id=str(org_id),
+                role="admin",
+            )
+
+        _app.dependency_overrides[get_current_user] = _fake_user
+
+    yield _set
+    _app.dependency_overrides.pop(get_current_user, None)
 
 
 # ── Repository-level tests ────────────────────────────────────────────────────
@@ -150,10 +178,11 @@ class TestAuditLogAPI:
     """HTTP tests against GET /api/v1/audit-log."""
 
     async def test_list_returns_200_with_data(
-        self, client: AsyncClient, db_session: AsyncSession
+        self, client: AsyncClient, db_session: AsyncSession, as_org
     ) -> None:
         """[D-4-AC-2] GET returns paginated entries for the caller's org."""
         org_id = uuid.uuid4()
+        as_org(org_id)
         repo = AuditLogRepository(db_session)
         await repo.insert(event_type="ingest_started", payload={"file": "doc.pdf"}, organization_id=org_id)
         await db_session.commit()
@@ -170,10 +199,11 @@ class TestAuditLogAPI:
         assert any(e["event_type"] == "ingest_started" for e in body["data"]["items"])
 
     async def test_filter_by_event_type(
-        self, client: AsyncClient, db_session: AsyncSession
+        self, client: AsyncClient, db_session: AsyncSession, as_org
     ) -> None:
         """[D-4-AC-3] event_type query param filters results."""
         org_id = uuid.uuid4()
+        as_org(org_id)
         repo = AuditLogRepository(db_session)
         await repo.insert(event_type="deploy_started", payload={}, organization_id=org_id)
         await repo.insert(event_type="rollback_triggered", payload={}, organization_id=org_id)
@@ -186,6 +216,7 @@ class TestAuditLogAPI:
         )
         assert response.status_code == 200
         items = response.json()["data"]["items"]
+        assert len(items) >= 1  # non-vacuous: real data must actually be found
         assert all(item["event_type"] == "deploy_started" for item in items)
 
     async def test_invalid_event_type_returns_400(self, client: AsyncClient) -> None:
@@ -205,24 +236,77 @@ class TestAuditLogAPI:
         assert error["code"] == "INVALID_EVENT_TYPE"
         assert "valid_values" in error["details"]
 
-    async def test_invalid_org_id_returns_400(self, client: AsyncClient) -> None:
-        """X-Organization-ID must be a valid UUID."""
+    async def test_invalid_org_id_returns_400(self, client: AsyncClient, as_org) -> None:
+        """organization_id (from the verified identity, not a header post-R-054)
+        must be a valid UUID -- a malformed org claim on the JWT is rejected."""
+        as_org("not-a-uuid")
         response = await client.get(
             "/api/v1/audit-log",
-            headers={"X-Organization-ID": "not-a-uuid", "X-Trace-ID": "test"},
+            headers={"X-Trace-ID": "test"},
         )
         assert response.status_code == 400
 
-    async def test_missing_org_header_returns_422(self, client: AsyncClient) -> None:
-        """X-Organization-ID header is required — missing = 422 Unprocessable."""
-        response = await client.get("/api/v1/audit-log")
-        assert response.status_code == 422
+    async def test_missing_organization_claim_returns_403(self, client: AsyncClient) -> None:
+        """R-054 fix (24-Jul-2026): an authenticated user with no organization_id
+        claim at all is rejected with 403, not silently allowed through with an
+        empty/None tenant scope."""
+
+        async def _fake_user_no_org() -> AuthenticatedUser:
+            return AuthenticatedUser(
+                user_id=str(uuid.uuid4()), email="test@example.com", organization_id=None
+            )
+
+        _app.dependency_overrides[get_current_user] = _fake_user_no_org
+        try:
+            response = await client.get("/api/v1/audit-log")
+        finally:
+            _app.dependency_overrides.pop(get_current_user, None)
+        assert response.status_code == 403
+
+    async def test_cross_tenant_header_spoofing_is_ignored(
+        self, client: AsyncClient, db_session: AsyncSession, as_org
+    ) -> None:
+        """R-054 regression test (24-Jul-2026 release audit, Critical finding).
+
+        Before the fix: an authenticated user could read another organization's
+        audit log entries by simply sending a different X-Organization-ID header
+        -- confirmed exploitable via a live proof-of-concept during the audit
+        (a fabricated, never-authenticated org UUID returned 200 with a scoped
+        result instead of 401/403).
+
+        This test authenticates as a real user in Org A, plants real data under
+        a *different* Org B, then sends a request claiming to be Org B via the
+        header. The fix must ignore the header entirely and return only Org A's
+        (empty) results -- never Org B's real data.
+        """
+        org_a = uuid.uuid4()
+        org_b = uuid.uuid4()
+
+        # Real data planted under Org B only.
+        repo = AuditLogRepository(db_session)
+        await repo.insert(event_type="deploy_completed", payload={}, organization_id=org_b)
+        await db_session.commit()
+
+        # Authenticate as Org A, but attempt to claim Org B via the header.
+        as_org(org_a)
+        response = await client.get(
+            "/api/v1/audit-log",
+            headers={"X-Organization-ID": str(org_b), "X-Trace-ID": "r054-poc"},
+        )
+
+        assert response.status_code == 200
+        body = response.json()["data"]
+        # Org B's real entry must NEVER appear -- the header claim is ignored.
+        assert not any(
+            item.get("organization_id") == str(org_b) for item in body["items"]
+        ), "R-054 REGRESSION: cross-tenant data leaked via X-Organization-ID header spoofing"
 
     async def test_pagination_limit_and_offset(
-        self, client: AsyncClient, db_session: AsyncSession
+        self, client: AsyncClient, db_session: AsyncSession, as_org
     ) -> None:
         """limit and offset params are respected."""
         org_id = uuid.uuid4()
+        as_org(org_id)
         repo = AuditLogRepository(db_session)
         for _ in range(5):
             await repo.insert(event_type="pipeline_created", payload={}, organization_id=org_id)

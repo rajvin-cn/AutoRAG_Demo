@@ -126,6 +126,8 @@ sync-check:
 	@bash scripts/check-stack-sync.sh
 	@echo "==> API contract drift check (frontend types vs live backend OpenAPI schema)"
 	@bash scripts/check-api-contract.sh
+	@echo "==> Alert/metric consistency check (autorag-alerts.yml vs app/metrics.py)"
+	@cd autorag-server && uv run python ../scripts/check-alert-metrics.py
 
 # ── Starter Kit OCR Corruption Check ────────────────────────────────────────
 # Detects the known f→e OCR corruption pattern from original PDF extraction.

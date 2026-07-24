@@ -202,68 +202,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "autorag_unified_score",
+          "expr": "autorag_org_score_avg",
           "legendFormat": "score"
-        }
-      ]
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 100
-              },
-              {
-                "color": "red",
-                "value": 500
-              }
-            ]
-          },
-          "unit": "short"
-        }
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 18,
-        "y": 0
-      },
-      "id": 4,
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ]
-        },
-        "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "background"
-      },
-      "title": "Redis Queue Depth",
-      "type": "stat",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "redis_list_length{key=\"autorag:task:queue\"}",
-          "legendFormat": "depth"
         }
       ]
     },
@@ -553,7 +493,7 @@
       "description": "Efficiency = Unified Score / Cost per Query. Higher is better. Trend downward = cost increasing without quality improvement.",
       "targets": [
         {
-          "expr": "autorag_unified_score / (rate(autorag_agent_cost_usd_total[5m]) + 0.0001)",
+          "expr": "autorag_org_score_avg / (rate(autorag_agent_cost_usd_total[5m]) + 0.0001)",
           "legendFormat": "Efficiency Score",
           "refId": "A"
         }

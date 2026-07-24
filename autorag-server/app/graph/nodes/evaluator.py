@@ -32,6 +32,7 @@ from jinja2 import Template
 from app.core.database import AsyncSessionLocal
 from app.core.exceptions import EvaluationFailedError
 from app.core.state import GraphState
+from app.metrics import ORG_ADVERSARIAL_PASS_RATE, ORG_SCORE_AVG
 from app.services.adversarial_service import AdversarialService
 from app.services.evaluation_service import EvaluationService
 from app.services.ground_truth_service import resolve_relevant_ids
@@ -360,6 +361,20 @@ async def evaluator_node(state: GraphState) -> GraphState:
         latency_p95_ms=retrieval_latency_ms,
         cost_usd=cost_usd,
     )
+
+    # R-051 fix (24-Jul-2026 release audit): real Prometheus exposition of
+    # the score just computed above, so the UnifiedScoreDrop alert rule
+    # (observability/alerts/autorag-alerts.yml) has an actual metric to
+    # query -- previously it referenced a metric name that never existed
+    # anywhere in this codebase and could never fire.
+    _org_id_for_metric = state.get("organization_id")
+    if _org_id_for_metric:
+        ORG_SCORE_AVG.labels(organization_id=str(_org_id_for_metric)).set(unified_score)
+        # R-049 fix (24-Jul-2026 release audit): same real-exposition pattern
+        # as ORG_SCORE_AVG above, for the Grafana "Adversarial Pass Rate" panel.
+        ORG_ADVERSARIAL_PASS_RATE.labels(organization_id=str(_org_id_for_metric)).set(
+            adversarial_pass_rate
+        )
 
     # P0.6-3 (13-Jul-2026): persisted evidence trail — score.py must be able
     # to explain unified_score from stored data alone, without GraphState.
