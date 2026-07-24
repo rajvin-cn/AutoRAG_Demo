@@ -38,7 +38,7 @@ All requests must include this header: `X-Trace-ID: your-trace-id`
 | 3 | `POST` | `/api/v1/pipelines` | Create a new pipeline or create a new version of an existing one |
 | 4 | `POST` | `/api/v1/evaluate` | Run the 3-layer quality check (Unified Score + RAGAS metrics + hallucination test) |
 | 5 | `GET` | `/api/v1/score/{run_id}` | Get the evaluation results and a breakdown of what failed and why |
-| 6 | `POST` | `/api/v1/diagnose` | Classify the failure into one of 5 root-cause categories |
+| 6 | `POST` | `/api/v1/diagnose` | Classify the failure into one of 6 root-cause categories |
 | 7 | `POST` | `/api/v1/improve` | Generate 3+ alternative pipeline configurations with different settings to try |
 | 8 | `POST` | `/api/v1/approve` | Submit a deployment decision — automatic (score passed) or manual (human reviewed) |
 | 9 | `POST` | `/api/v1/deploy/{run_id}` | Deploy the approved pipeline to AWS using Blue/Green strategy |

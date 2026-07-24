@@ -87,8 +87,13 @@ uv sync --all-groups
 
 ### 🔴 Backend starts but immediately crashes with "SUPABASE_URL not set"
 
-**Cause:** Your `.env` file is missing, or the Supabase values are still the placeholder template text.
-**Fix:** Open `.env` and replace `paste-your-euri-gateway-key-here` and similar placeholders with real values from your EURI dashboard and Supabase project dashboard.
+**Cause:** Your `.env` file is missing. There is no `.env.example` template to fill in yourself
+(removed 16-Jul-2026) — real, pre-filled `.env` files are distributed directly by the project
+leads (root + `autorag-server/` + `autorag-client/`).
+**Fix:** Get your real `.env` file from Mahesh Kumar or Bhavesh Patel and place copies at the
+repo root, `autorag-server/`, and `autorag-client/`. Do not create your own or reuse an old EURI-era
+file — EURI was fully replaced by the Gemini/KiMi/Cohere stack (17-Jul-2026 provider migration);
+there should be no `EURI_*` variables in a current `.env` file.
 
 ---
 
@@ -162,17 +167,23 @@ make lint       # Run again — fewer errors now
 
 ---
 
-### 🔴 `git commit` is blocked by the pre-commit hook
+### 🔴 `git commit` is blocked by a pre-commit hook
 
-**Cause:** `check-stack-sync` found a banned technology name from the old stack (v2.4) in your code.
+**Update (24-Jul-2026 audit):** pre-commit hooks were removed entirely from this repo on
+17-May-2026 (see `MEMORY.md` L-002) — `git commit` should never be blocked by a local hook today.
+If you're still seeing this, you likely have a stale `.git/hooks/pre-commit` file left over from
+before the removal; delete it (`rm .git/hooks/pre-commit`) rather than trying to satisfy it.
 
-**Fix:** Replace the old term with the correct v3.0 equivalent and commit again:
+The scenario this section originally described — a `check-stack-sync` hook rejecting banned
+technology names from the pre-v3.0 stack — is kept below for historical reference only, in case
+old terminology still needs correcting in a file you're editing:
 
 | If you see this old term | Replace it with |
 |-------------------------|----------------|
 | `Qdrant` | `Supabase Vector (pgvector)` |
 | `Presidio` | `Custom PII Detection & Masking Functions` |
 | `Claude` or `GPT-4o` (as LLM) | `KiMi K2.6` or `Gemini Flash 3.5` |
+| `EURI` (any EURI gateway reference) | `Gemini`/`KiMi`/`Cohere` directly (EURI removed 17-Jul-2026) |
 | `pnpm` | `npm` |
 | `RDS` or `PostgreSQL on RDS` | `Supabase PostgreSQL` |
 | `S3` or `MinIO` | `Supabase Storage` |

@@ -20,7 +20,7 @@
 | **1** | Install Docker Desktop | See below |
 | **2** | Install Git | See below |
 | **3** | Create a Supabase account | See below |
-| **4** | Get your EURI API key | See below |
+| **4** | Get your LLM provider API keys (Gemini + KiMi) | See below |
 | **5** | Verify all tools work | See below |
 | **6** | Clone the repo | See below |
 | **7** | Create your `.env` file | See below |
@@ -62,16 +62,25 @@ Supabase provides the database, vector search, and file storage for this project
 
 ---
 
-### Step 4 — Get Your EURI API Key
+### Step 4 — Get Your LLM Provider API Keys
 
-EURI is a unified gateway that provides access to Gemini, KiMi, Cohere, and embedding models — this is the default transport and needs no extra setup.
+**As of the 17-Jul-2026 provider migration, the default LLM transport is direct
+provider access — Gemini Flash 3.5 (primary) → KiMi K2.6 (fallback) → Gemini 3.5
+(last resort), fully configurable per environment via `CHAT_PROVIDER_ORDER`
+(`resolve_chat_provider_chain()` in `app/core/config.py`) — not the EURI unified
+gateway.** EURI is no longer the default and does not need to be set up for a
+standard local environment.
 
-- Get your key from your team lead — it starts with `euri-`
-- Paste it into your `.env` file below as `EURI_API_KEY` — `GEMINI_API_KEY`/`KIMI_API_KEY` are used as a fallback if `EURI_API_KEY` is unset, for backward compatibility with older `.env` files that only set those two
+- Get your `GEMINI_API_KEY` (Google AI Studio) and `KIMI_API_KEY` from your team
+  lead, or generate your own from each provider's console
+- Set `GEMINI_CHAT_MODEL` + `GEMINI_EMBEDDING_MODEL` and `KIMI_CHAT_MODEL` to
+  the real model IDs — the app **fails to start** (fail-fast, not a silent
+  fallback) if a provider is configured with a base URL but no matching model
+  ID set. See `app/core/config.py`'s `resolve_gemini()`/`resolve_kimi()`.
 
-> **17-Jul-2026 — direct-provider bypass (optional)**: if you have your own real Google AI Studio key and want to skip EURI for Gemini calls, set `GEMINI_BASE_URL`, put your real key in `GEMINI_API_KEY`, and set `GEMINI_CHAT_MODEL` + `GEMINI_EMBEDDING_MODEL` to the real model IDs from your AI Studio console — leaving any of the three blank while `GEMINI_BASE_URL` is set makes the app **fail to start** (fail-fast, not a silent fallback). Same pattern exists for KiMi via `KIMI_BASE_URL`/`KIMI_CHAT_MODEL`. See `app/core/config.py`'s `resolve_gemini()`/`resolve_kimi()`.
+> ⚠️ **Cohere API key** is optional for local development — leave it blank if you don't have one. Used for reranking (`COHERE_API_KEY` empty is by design; falls back to local BGE-Reranker).
 
-> ⚠️ **Cohere API key** is optional for local development — leave it blank if you don't have one.
+> 💡 **Legacy EURI gateway (optional, not default)**: some older `.env` files still route through the EURI unified gateway (`EURI_BASE_URL`/`EURI_API_KEY`) as a single key for Gemini/KiMi/Cohere. This still works as a fallback path if `GEMINI_API_KEY`/`KIMI_API_KEY` are unset, but is not how new environments should be configured — set the real per-provider keys directly instead.
 
 ---
 
@@ -132,24 +141,23 @@ Your real `.env` will look like this (values below are illustrative — get
 the actual values from your lead, never invent your own):
 
 ```env
-# ── AI APIs — EURI Unified Gateway (default transport) ───────────
-# EURI gateway unifies all LLM + embedding providers (Gemini, KiMi, Cohere).
-EURI_BASE_URL=https://api.euron.one/api/v1/euri
-EURI_API_KEY=paste-your-euri-gateway-key-here
-# Legacy fallback: if EURI_API_KEY is unset, the code falls back to whatever
-# is in GEMINI_API_KEY/KIMI_API_KEY (older .env files store the EURI key here)
-GEMINI_API_KEY=paste-your-euri-gateway-key-here
-KIMI_API_KEY=paste-your-euri-gateway-key-here
+# ── AI APIs — direct provider access (default transport, since 17-Jul-2026) ──
+# Gemini Flash 3.5 (primary) -> KiMi K2.6 (fallback) -> Gemini 3.5 (last resort).
+# Order is configurable per environment via CHAT_PROVIDER_ORDER; see
+# resolve_chat_provider_chain() in app/core/config.py.
+GEMINI_API_KEY=paste-your-real-gemini-api-studio-key-here
+GEMINI_CHAT_MODEL=gemini-flash-3.5
+GEMINI_EMBEDDING_MODEL=gemini-embedding-2
+KIMI_API_KEY=paste-your-real-kimi-key-here
+KIMI_CHAT_MODEL=kimi-k2.6
+COHERE_API_KEY=            # optional -- blank falls back to local BGE-Reranker
 
-# ── Optional: bypass EURI for a specific provider (17-Jul-2026) ──
-# Leave all of these blank to keep using EURI (the default). Setting a
-# *_BASE_URL requires its matching *_CHAT_MODEL (and *_EMBEDDING_MODEL for
-# Gemini) or the app fails to start -- no model ID is ever guessed.
-# GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
-# GEMINI_CHAT_MODEL=
-# GEMINI_EMBEDDING_MODEL=
-# KIMI_BASE_URL=
-# KIMI_CHAT_MODEL=
+# ── Legacy: EURI unified gateway (optional, NOT the default) ─────
+# Only needed if your .env still routes through EURI as a single fallback key
+# for Gemini/KiMi/Cohere -- new environments should set the real per-provider
+# keys above instead.
+# EURI_BASE_URL=https://api.euron.one/api/v1/euri
+# EURI_API_KEY=
 
 # ── Supabase (Database + Vector Search + Storage) ────────────────
 # Get these from: supabase.com → your project → Settings → API
@@ -175,7 +183,8 @@ TWILIO_FROM_NUMBER=
 ```
 
 > 🔑 **Getting your keys:**
-> - **GEMINI_API_KEY** / **KIMI_API_KEY**: Same EURI gateway key, from your EURI API provider dashboard (unified gateway for Gemini, KiMi, Cohere) — pasted into both var names
+> - **GEMINI_API_KEY**: from [Google AI Studio](https://aistudio.google.com) console, or your team lead
+> - **KIMI_API_KEY**: from your KiMi provider console, or your team lead
 > - **Supabase values**: Go to [supabase.com](https://supabase.com) → create project → Settings → API tab
 >   - Copy **Project URL** → `SUPABASE_URL`
 >   - Copy **anon key** → `SUPABASE_KEY`

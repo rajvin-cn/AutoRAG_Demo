@@ -32,7 +32,7 @@
 | `compressor` | Context Compressor | Async | Team 4/8 | Prune to token budget → `compressed_context`, `token_count` |
 | `evaluator` | Evaluator | Async | Team 2 | Unified Score + RAGAS + Adversarial → `unified_score`, `faithfulness`, `adversarial_pass_rate` |
 | `observer` | Observer | Conditional | Team 10 | Monitor production drift → `error_rate`, `quality_trend`, `alert_triggered` |
-| `diagnoser` | Diagnoser | Async | Team 4 | Classify root cause → `failure_type` (F-01…F-05), `confidence`, `remediation_hint` |
+| `diagnoser` | Diagnoser | Async | Team 4 | Classify root cause → `failure_type` (F-01…F-06), `confidence`, `remediation_hint` |
 | `improver` | Improver | Async | Team 4+3 | Generate hyperparameter variants → `variant_config`, `variant_id` (logged to MLflow) |
 | `deployer` | Deployer | Async | Team 1+10 | ECS Blue/Green deploy → `deploy_status`, `blue_task_arn`, `green_task_arn` |
 
@@ -85,6 +85,7 @@ deployer → END
 | `F-03` | Hallucination — low faithfulness | Strengthen negative constraints in prompt |
 | `F-04` | Answer Incompleteness — low quality | Increase retrieved chunks |
 | `F-05` | Latency Spike — p95 > 3s | Reduce embedding dims, cache lookups |
+| `F-06` | Quality Drift — sustained multi-run score decline (5-run window, added G-6) | Investigate data/model drift; trigger recalibration or manual review |
 
 ---
 
