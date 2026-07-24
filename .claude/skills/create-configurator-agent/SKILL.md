@@ -16,7 +16,14 @@
 
 Build the 6-step UI wizard (`/api/v1/configurator`) that translates user requirements into a system configuration. (Note: Configurator is NOT part of the 9-agent LangGraph loop.)
 
-## The 5 Core Questions
+## The Core Questions
+
+> **Note (24-Jul-2026 audit)**: this section lists 5 questions while the wizard is
+> documented elsewhere (this file's own title, API_SPEC.md's `POST /configurator`,
+> CLAUDE.md) as a 6-step flow -- e.g. document upload (step 2 per
+> `docs/roadmap/VERSION_5_ROADMAP.md` SS2) isn't captured as one of the 5 below. Treat
+> this list as the scoring/config-relevant questions, not the complete step sequence;
+> verify the real step count against `autorag-client/app/configurator/` before building.
 
 1. **Domain**: (Legal/Medical/General) -> Sets `scoring_profile`.
 2. **End Users**: (Expert/Consumer) -> Sets `answer_style`.

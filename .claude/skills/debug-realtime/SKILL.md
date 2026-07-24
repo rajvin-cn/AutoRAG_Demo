@@ -29,7 +29,7 @@ Diagnose and fix issues in real-time components (WebSockets, LangGraph workers, 
 2. Diagnose by component type:
    - **WebSocket**: Check connection lifecycle, auth, heartbeat, state management, rate limiting.
    - **Kafka**: Check consumer lag, partition assignment, deserialization errors, dead-letter topics.
-   - **LangGraph Workers**: Check graph node status, retry edges, timeouts, worker health, Redis queue depth.
+   - **LangGraph Workers**: Check graph node status, retry edges, timeouts, `BackgroundTasks` completion (no separate worker service or Redis queue exists today -- see `adr/005-supabase.md`'s R-052/R-050 correction; "queue depth" is not a real diagnostic here).
 3. Check common real-time issues:
    - Event loop blocking (sync calls in async handlers)
    - Memory leaks (unbounded buffers, connection state not cleaned up)

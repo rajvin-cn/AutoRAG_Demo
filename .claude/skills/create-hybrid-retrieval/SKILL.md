@@ -26,7 +26,7 @@ Build the retrieval logic for the Builder and serving endpoints.
 ## Requirements
 
 - **Alpha Blending**: Use weighted scores to combine Dense and BM25 results.
-- **Payload Indexing**: Always filter by `pipeline_id` and `organization_id`.
+- **Payload Indexing**: Always filter `pipeline_chunks` queries by `organization_id` AND `pipeline_id` AND `pipeline_version` (Version 4.0, migration 0016) -- missing `pipeline_version` is an explicit CLAUDE.md Forbidden Pattern (#4).
 - **Reranker Fallback**: Local BGE-Reranker if Cohere API is unavailable.
 
 ## Anti-Patterns
