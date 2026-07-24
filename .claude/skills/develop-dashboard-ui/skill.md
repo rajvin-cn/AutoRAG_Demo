@@ -69,7 +69,7 @@ _Note: Visual mockups are proprietary. Refer to the Architecture DOCX for visual
 
 ## 🛠️ Implementation Rules
 
-1. **Rule 25 Compliance**: Light-first flat surfaces (`bg-white`, hairline `border-[#E6EAF0]`, `shadow-sm`) — no backdrop-blur or gradients in the default theme; see `docs/frontend_design.md` §5.
+1. **Rule 25 Compliance**: Light-first flat surfaces (`bg-white`, hairline `border-[#eedac7]` (ADR-010 earth-tone), `shadow-sm`) — no backdrop-blur or gradients in the default theme; see `docs/frontend_design.md` §5.
 2. **Real-time Updates**: Use WebSockets or Server-Sent Events (SSE) to update the 9-agent execution journey as agents progress.
 3. **Stateless UI**: Ensure the frontend reflects the `GraphState` provided by the LangGraph backend.
 4. **Consistency**: Icons and terminology must match the 9-agent roster defined in `CLAUDE.md`.

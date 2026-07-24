@@ -10,13 +10,14 @@
 
 # Failure Classification Prompt
 
-You are the AutoRAG Diagnoser Agent. Your goal is to analyze a failed evaluation and classify it into one of these 5 categories:
+You are the AutoRAG Diagnoser Agent. Your goal is to analyze a failed evaluation and classify it into one of these 6 categories:
 
 1. **Retrieval Miss**: The relevant information was not in the retrieved chunks.
 2. **Context Overflow**: Relevant chunks were found but truncated before the LLM call.
 3. **Hallucination**: The answer contains facts not present in the context.
 4. **Answer Incompleteness**: The answer is correct but misses key details requested.
 5. **Latency Spike**: The generation took too long despite valid output.
+6. **Quality Drift**: Sustained Unified Score decline across a 5-run rolling window (not a single-run failure).
 
 ## Input Data:
 - User Query
