@@ -68,12 +68,29 @@ export function ObserverSignalsPanel({ data, isLoading, pipelineName }: Observer
   const TrendIcon = signals.quality_trend ? TREND_ICON[signals.quality_trend] : Minus;
   const trendColor = signals.quality_trend ? TREND_COLOR[signals.quality_trend] : "text-text-3 bg-accent/5";
   const activeFlags = Object.entries(signals.observation_flags ?? {}).filter(([, v]) => v);
+  const hasDrift = Boolean(signals.observation_flags?.quality_drift);
 
   return (
     <Card className="p-5">
       <h3 className="mb-4 text-sm font-semibold text-foreground">
         Quality Signals — {pipelineName}
       </h3>
+
+      {/* Drift Detection badge (25-Jul-2026, capability-first polish pass) --
+          real boolean flag only, no baseline/expected-value number (none
+          exists in observer_signals). */}
+      <div
+        className={`mb-4 flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium ${
+          hasDrift ? "border-amber-200 bg-amber-50 text-amber-800" : "border-emerald-200 bg-emerald-50 text-emerald-700"
+        }`}
+      >
+        {hasDrift ? (
+          <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+        ) : (
+          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+        )}
+        {hasDrift ? "Quality Drift Detected" : "No Drift Detected"}
+      </div>
 
       <div className="mb-4 grid grid-cols-2 gap-3">
         <div className="rounded-lg border border-border bg-accent/5 p-3">

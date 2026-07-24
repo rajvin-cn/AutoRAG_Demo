@@ -23,6 +23,8 @@ import {
 import type { ExperimentRecord } from "@/lib/experiments";
 import type { ExperimentApiRecord } from "@/types";
 
+import { PageHeader } from "@/components/ui/page-header";
+
 import { ExperimentSummaryCards } from "./ExperimentSummaryCards";
 import { ExperimentsTable } from "./ExperimentsTable";
 import { ComparisonView } from "./ComparisonView";
@@ -102,30 +104,30 @@ export function ExperimentsPageClient() {
 
   return (
     <div className="space-y-6 p-6">
-      {/* Page header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <FlaskConical className="h-6 w-6 text-orange-500" />
-          <div>
-            <h1 className="text-xl font-semibold text-neutral-100">Experiments</h1>
-            <p className="text-xs text-neutral-500">
-              Track, compare, and promote pipeline evaluation runs &middot; Ch 30
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={refetchAll}
-          disabled={loading}
-          className="flex items-center gap-1.5 rounded border border-neutral-700 px-3 py-1.5 text-xs text-neutral-300 hover:border-neutral-500 disabled:opacity-40 transition-colors"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-          Refresh
-        </button>
-      </div>
+      {/* Page header -- was a page-local block still on the old dark
+          text-neutral-100/500 palette from before the app-wide theme reskin,
+          inconsistent with its own reskinned child components below
+          (25-Jul-2026 fix). Now the same shared PageHeader every other
+          reskinned page uses. */}
+      <PageHeader
+        icon={FlaskConical}
+        title="Experiments"
+        description="Track, compare, and promote pipeline evaluation runs."
+        actions={
+          <button
+            onClick={refetchAll}
+            disabled={loading}
+            className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-text-2 transition-colors motion-safe:duration-150 hover:bg-sidebar-2 disabled:opacity-40"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </button>
+        }
+      />
 
       {/* Error banner */}
       {(error || experimentsError) && (
-        <div className="rounded-lg border border-red-800 bg-red-950/30 px-4 py-3 text-sm text-red-400">
+        <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-600">
           {error?.message ?? experimentsError?.message}
         </div>
       )}
@@ -136,9 +138,9 @@ export function ExperimentsPageClient() {
       {/* Experiment table */}
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-neutral-300">All Experiments</h2>
+          <h2 className="text-sm font-semibold text-foreground">All Experiments</h2>
           {selectedIds.size > 0 && (
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-text-3">
               {selectedIds.size}/2 selected for comparison
             </p>
           )}
@@ -155,13 +157,13 @@ export function ExperimentsPageClient() {
 
       {/* Metrics dashboard */}
       <div>
-        <h2 className="mb-4 text-sm font-semibold text-neutral-300">Metrics Dashboard</h2>
+        <h2 className="mb-4 text-sm font-semibold text-foreground">Metrics Dashboard</h2>
         <MetricsDashboard data={chartData} />
       </div>
 
       {/* Promotion queue */}
       <div>
-        <h2 className="mb-2 text-sm font-semibold text-neutral-300">Promotion Queue</h2>
+        <h2 className="mb-2 text-sm font-semibold text-foreground">Promotion Queue</h2>
         <PromotionPanel selected={selectedRecords} onPromote={handlePromote} />
       </div>
     </div>

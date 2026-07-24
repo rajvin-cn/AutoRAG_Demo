@@ -37,6 +37,8 @@ import { AlertCenter } from "./AlertCenter";
 import { RecommendationPanel } from "./RecommendationPanel";
 import { ObserverSignalsPanel } from "./ObserverSignalsPanel";
 import { EvaluationTrendsPanel } from "./EvaluationTrendsPanel";
+import { ObserverStatusPanel } from "./ObserverStatusPanel";
+import { ProductionQualityTable } from "./ProductionQualityTable";
 
 /** Cap the getScore fan-out so a large fleet doesn't fire unbounded requests (§27.24). */
 const MAX_MONITORED = 40;
@@ -80,6 +82,7 @@ export function ObserverDashboardClient() {
   }, [monitored, selectedPipelineId]);
 
   const selectedPipeline = monitored.find((p) => p.id === selectedPipelineId) ?? null;
+  const selectedTelemetry = telemetry.find((t) => t.pipeline.id === selectedPipelineId) ?? null;
 
   const { data: observerData, isLoading: observerLoading } = useQuery({
     queryKey: ["observer-signals", selectedPipelineId],
@@ -110,6 +113,8 @@ export function ObserverDashboardClient() {
         </div>
       ) : (
         <>
+          <ObserverStatusPanel alerts={alerts} />
+
           <ObserverKPIGrid kpis={kpis} />
 
           <ObserverCharts data={chartData} />
@@ -145,11 +150,17 @@ export function ObserverDashboardClient() {
                 </select>
               )}
             </div>
-            <ObserverSignalsPanel
-              data={observerData}
-              isLoading={observerLoading}
-              pipelineName={selectedPipeline ? pipelineDisplayName(selectedPipeline) : ""}
-            />
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <ObserverSignalsPanel
+                data={observerData}
+                isLoading={observerLoading}
+                pipelineName={selectedPipeline ? pipelineDisplayName(selectedPipeline) : ""}
+              />
+              <div>
+                <p className="mb-2 text-[11px] uppercase tracking-wide text-text-3">Production Quality</p>
+                <ProductionQualityTable score={selectedTelemetry?.score ?? null} />
+              </div>
+            </div>
           </section>
 
           <EvaluationTrendsPanel pipelineId={selectedPipelineId} />

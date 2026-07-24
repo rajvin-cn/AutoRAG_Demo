@@ -21,7 +21,7 @@ export function ObserverKPIGrid({ kpis }: ObserverKPIGridProps) {
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
       <KPICard title="Active Pipelines" value={kpis.activePipelines} icon={Boxes} />
       <KPICard
-        title="Avg Unified Score"
+        title="Fleet Quality"
         value={kpis.avgUnifiedScore === null ? "—" : kpis.avgUnifiedScore.toFixed(2)}
         icon={Gauge}
         valueClassName={kpis.avgUnifiedScore === null ? undefined : scoreColorClasses(kpis.avgUnifiedScore).split(" ")[0]}

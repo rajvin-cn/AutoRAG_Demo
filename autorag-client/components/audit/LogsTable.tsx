@@ -131,7 +131,7 @@ const EVENT_TYPE_STYLES: Record<string, string> = {
   pii_redacted: "text-cyan-700 bg-cyan-50",
 };
 
-function EventTypeBadge({ eventType }: { eventType: string }) {
+export function EventTypeBadge({ eventType }: { eventType: string }) {
   const classes = EVENT_TYPE_STYLES[eventType] ?? "text-sky-700 bg-sky-50";
   return (
     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${classes}`}>

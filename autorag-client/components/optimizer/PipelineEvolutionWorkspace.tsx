@@ -4,10 +4,13 @@ import { useEffect, useState } from "react";
 
 import { usePipelines } from "@/hooks/use-pipelines";
 import { usePipelineVersions } from "@/hooks/use-pipeline-versions";
+import { useDeployment } from "@/hooks/use-deployment";
 import { pipelineDisplayName } from "@/lib/format";
 import type { PipelineVersionSummary } from "@/types";
 import { OptimizationTimeline } from "@/components/optimizer/OptimizationTimeline";
 import { VersionHistoryTable } from "@/components/optimizer/VersionHistoryTable";
+import { VersionTrendCharts } from "@/components/optimizer/VersionTrendCharts";
+import { DeploymentHistory } from "@/components/deployment/DeploymentHistory";
 
 /**
  * Pipeline Evolution (20-Jul-2026, Apply Improvement feature) -- the
@@ -27,6 +30,8 @@ export function PipelineEvolutionWorkspace() {
 
   const pipeline = pipelines.find((p) => p.id === selectedId) ?? null;
   const { versions, isLoading, error, refetch } = usePipelineVersions(selectedId);
+  const { history: deployments, isLoading: deploymentsLoading, error: deploymentsError, refetch: refetchDeployments } =
+    useDeployment(selectedId);
 
   return (
     <div className="space-y-6">
@@ -88,6 +93,9 @@ export function PipelineEvolutionWorkspace() {
           <Section title="Timeline">
             <OptimizationTimeline versions={versions} currentVersion={pipeline.current_version} />
           </Section>
+          <Section title="Performance Trend">
+            <VersionTrendCharts versions={versions} />
+          </Section>
           <Section title="Version Details">
             <VersionHistoryTable
               pipelineId={pipeline.id}
@@ -97,6 +105,21 @@ export function PipelineEvolutionWorkspace() {
             />
           </Section>
         </>
+      )}
+
+      {/* Deployment History -- real GET /deploy/history data, already used on
+          the Deployment Center page; independent of version count above (a
+          pipeline can have deployments regardless of how many versions it
+          has applied). 25-Jul-2026 capability-first polish pass. */}
+      {pipeline && (
+        <Section title="Deployment History">
+          <DeploymentHistory
+            deployments={deployments}
+            isLoading={deploymentsLoading}
+            error={deploymentsError}
+            onRetry={refetchDeployments}
+          />
+        </Section>
       )}
     </div>
   );

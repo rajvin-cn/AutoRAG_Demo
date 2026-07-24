@@ -16,6 +16,7 @@ import { CostLatencyPanel } from "@/components/evaluation/CostLatencyPanel";
 import { BlueGreenBar } from "@/components/deployment/BlueGreenBar";
 import { DeployActionButtons } from "@/components/deployment/DeployActionButtons";
 import { DeploymentHistory } from "@/components/deployment/DeploymentHistory";
+import { CurrentVsCandidate } from "@/components/deployment/CurrentVsCandidate";
 import type { ScoreResult } from "@/types";
 
 /**
@@ -33,6 +34,11 @@ export function DeploymentCenter() {
 
   const pipeline = pipelines.find((p) => p.id === selectedId) ?? null;
   const { current, history, isLoading: deployLoading, error: deployError, refetch } = useDeployment(selectedId);
+  // Real "current production" deployment -- the most recent one with
+  // status "promoted" in the real history list (newest-first per
+  // DeploymentHistory.tsx). No run_id exists on Deployment, so only its
+  // unified_score_at_deploy snapshot is usable for comparison.
+  const currentProductionDeployment = history.find((d) => d.status === "promoted") ?? null;
 
   const [score, setScore] = useState<ScoreResult | null>(null);
   useEffect(() => {
@@ -110,6 +116,8 @@ export function DeploymentCenter() {
               {score && <CostLatencyPanel score={score} />}
             </CardContent>
           </Card>
+
+          {score && <CurrentVsCandidate currentDeployment={currentProductionDeployment} candidateScore={score} />}
 
           {/* Blue/Green status + actions */}
           <Card>
