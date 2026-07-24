@@ -15,7 +15,7 @@
 - All environment-specific values must come from environment variables or config files.
 - Use a single config module/service that validates all required env vars at startup.
 - Fail fast on missing or invalid configuration — do not silently use defaults for critical values.
-- Maintain .env.example with every required variable documented (no real values).
+- Real, pre-filled `.env` files are distributed directly by project leads (root + `autorag-server/` + `autorag-client/`) — no `.env.example` template exists or should be created (removed 16-Jul-2026; see `CLAUDE.md`'s Repository Layout and `docs/case-study-large-document-ingestion-16jul2026.md`). Do not reintroduce one.
 
 ### Environment Parity
 
