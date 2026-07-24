@@ -191,14 +191,27 @@ async def evaluator_node(state: GraphState) -> GraphState:
     query_for_eval = state.get("rewritten_query") or state.get("raw_query", "")
 
     # ─────────────────────────────────────────────────────────────────────────
-    # Step 3: Compute 4 original RAGAS metrics (LLM-as-judge)
+    # Step 3: Compute 5 original RAGAS metrics (LLM-as-judge)
     # ─────────────────────────────────────────────────────────────────────────
+    # 24-Jul-2026 (Evaluation Center, Phase 2): batch_eval_service.py seeds
+    # ground_truth/relevant_chunk_ids into variant_config -- the existing
+    # free-form dict field ingestion.py/builder.py already read chunk_strategy
+    # and retrieval params from -- rather than adding a new GraphState field
+    # (graph-state-governance.md Rule 8 would require Architecture Review for
+    # that). A standard POST /evaluate dispatch has no variant_config.ground_truth,
+    # so answer_correctness stays correctly None for those runs, exactly as
+    # before this change.
+    variant_config: dict[str, Any] = state.get("variant_config") or {}
+    seeded_ground_truth: str | None = variant_config.get("ground_truth") or None
+    seeded_relevant_ids: list[str] | None = variant_config.get("relevant_chunk_ids") or None
+
     logger.info("Computing RAGAS metrics", extra={"x_trace_id": x_trace_id})
     try:
         ragas_scores = await ragas_service.compute_ragas(
             query=query_for_eval,
             answer=answer,
             context_chunks=context_texts,
+            ground_truth=seeded_ground_truth,
             x_trace_id=x_trace_id,
             organization_id=_safe_uuid(state.get("organization_id")),
             run_id=_safe_uuid(state.get("run_id")),
@@ -217,7 +230,14 @@ async def evaluator_node(state: GraphState) -> GraphState:
             detail=f"RAGAS evaluation failed: {exc}",
         )
 
-    faithfulness: float = ragas_scores["faithfulness"]
+    # compute_ragas's return type is dict[str, float | None] because
+    # answer_correctness alone can be None (no ground truth) -- faithfulness
+    # is always computed unconditionally (see ragas_service.compute_ragas),
+    # so this narrows the type at the one call site that actually needs a
+    # non-Optional float, rather than loosening every downstream signature.
+    _faithfulness_raw = ragas_scores["faithfulness"]
+    assert _faithfulness_raw is not None, "faithfulness is always computed by compute_ragas"
+    faithfulness: float = _faithfulness_raw
 
     # ─────────────────────────────────────────────────────────────────────────
     # Step 4: Compute 5 extended IR metrics (pure math — no LLM)
@@ -237,21 +257,27 @@ async def evaluator_node(state: GraphState) -> GraphState:
     # pipeline. P0.6-1 (13-Jul-2026): ragas_service now returns None (not a
     # fabricated 0.5) for mrr/ndcg/recall_at_5/recall_at_10 when
     # relevant_ids is None -- see all_ragas_metrics.evaluation_mode below.
-    relevant_ids: list[str] | None = None
-    try:
-        async with AsyncSessionLocal() as gt_db:
-            relevant_ids = await resolve_relevant_ids(
-                vector_service=VectorService(db=gt_db),
-                pipeline_id=state.get("pipeline_id") or "",
-                pipeline_version=state.get("pipeline_version") or "v1",
-                organization_id=state.get("organization_id") or "",
-                query=state.get("raw_query") or "",
+    # 24-Jul-2026: a batch-evaluation golden_question's own
+    # relevant_chunk_ids (curated by a human reviewer, seeded via
+    # variant_config -- see seeded_relevant_ids above) is real ground truth
+    # too and takes priority over the golden-path lookup, which only
+    # recognizes one hardcoded demo document.
+    relevant_ids: list[str] | None = seeded_relevant_ids
+    if relevant_ids is None:
+        try:
+            async with AsyncSessionLocal() as gt_db:
+                relevant_ids = await resolve_relevant_ids(
+                    vector_service=VectorService(db=gt_db),
+                    pipeline_id=state.get("pipeline_id") or "",
+                    pipeline_version=state.get("pipeline_version") or "v1",
+                    organization_id=state.get("organization_id") or "",
+                    query=state.get("raw_query") or "",
+                )
+        except Exception as exc:
+            logger.warning(
+                "ground_truth_lookup_failed",
+                extra={"error": str(exc), "x_trace_id": x_trace_id},
             )
-    except Exception as exc:
-        logger.warning(
-            "ground_truth_lookup_failed",
-            extra={"error": str(exc), "x_trace_id": x_trace_id},
-        )
 
     extended_scores = ragas_service.compute_extended_metrics(
         retrieved_chunks=retrieved_chunks,
@@ -319,8 +345,12 @@ async def evaluator_node(state: GraphState) -> GraphState:
     # substitute recall_at_5 here — that would be exactly the placeholder-into-
     # the-gate-score bug P0.6-1 was written to rule out.
     # ─────────────────────────────────────────────────────────────────────────
-    recall = ragas_scores["context_recall"]
-    quality = ragas_scores["answer_relevancy"]
+    _recall_raw = ragas_scores["context_recall"]
+    _quality_raw = ragas_scores["answer_relevancy"]
+    assert _recall_raw is not None, "context_recall is always computed by compute_ragas"
+    assert _quality_raw is not None, "answer_relevancy is always computed by compute_ragas"
+    recall: float = _recall_raw
+    quality: float = _quality_raw
     cost_usd: float = (state.get("cost_per_query_usd") or 0.0) + total_cost_usd
 
     unified_score = eval_service.compute_unified_score(

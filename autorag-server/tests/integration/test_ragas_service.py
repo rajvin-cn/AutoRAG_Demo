@@ -1,7 +1,7 @@
 """Integration tests for RAGAS evaluation service — D-16.
 
 DoD requirements verified here:
-  ✓ 3 Q&A pairs → 9 metrics returned (all float, all in valid ranges)
+  ✓ 3 Q&A pairs → 10 metrics returned (all float or None, all in valid ranges)
   ✓ Fabricated adversarial answer → passed=False
   ✓ faithfulness < 0.5 → guardrail_blocked=True in evaluator node
   ✓ Good inputs → unified_score > 0.0, approval_required set correctly
@@ -95,15 +95,17 @@ def sample_qa_pairs() -> list[dict[str, Any]]:
 # ─────────────────────────────────────────────────────────────────────────────
 
 class TestRAGASMetrics:
-    """Verify compute_ragas() returns all 4 original RAGAS metrics."""
+    """Verify compute_ragas() returns all 5 original RAGAS metrics."""
 
-    async def test_compute_ragas_returns_all_4_original_metrics(self) -> None:
-        """4 original RAGAS metric keys must always be present."""
+    async def test_compute_ragas_returns_all_5_original_metrics(self) -> None:
+        """5 original RAGAS metric keys must always be present. ground_truth is
+        provided, so answer_correctness needs its own mock response (5th call)."""
         mock_llm = _mock_llm_service_with_responses([
             json.dumps({"claims": ["Paris is the capital"], "verdicts": [1]}),
             json.dumps({"sentences": ["Paris is the capital"], "verdicts": [1]}),
             json.dumps({"score": 0.95, "reasoning": "directly answers the question"}),
             json.dumps({"verdicts": [1, 1]}),
+            json.dumps({"score": 0.9, "reasoning": "matches ground truth"}),
         ])
         service = RAGASService(mock_llm)
 
@@ -115,14 +117,19 @@ class TestRAGASMetrics:
             ground_truth="Paris is the capital of France.",
         )
 
-        assert set(result.keys()) == {"faithfulness", "context_recall", "answer_relevancy", "context_precision"}
+        assert set(result.keys()) == {
+            "faithfulness", "context_recall", "answer_relevancy",
+            "context_precision", "answer_correctness",
+        }
+        assert result["answer_correctness"] == pytest.approx(0.9, abs=0.001)
 
-    async def test_all_9_metrics_returned_for_3_qa_pairs(
+    async def test_all_10_metrics_returned_for_3_qa_pairs(
         self, sample_qa_pairs: list[dict[str, Any]]
     ) -> None:
-        """DoD requirement: 3 Q&A pairs → 9 metrics returned per pair."""
+        """DoD requirement: 3 Q&A pairs → 10 metrics returned per pair."""
         expected_keys = {
             "faithfulness", "context_recall", "answer_relevancy", "context_precision",
+            "answer_correctness",
             "mrr", "ndcg", "recall_at_5", "recall_at_10", "search_latency_ms",
         }
 
@@ -132,6 +139,7 @@ class TestRAGASMetrics:
                 json.dumps({"sentences": ["ground truth sentence"], "verdicts": [1]}),
                 json.dumps({"score": 0.9, "reasoning": "relevant"}),
                 json.dumps({"verdicts": [1, 1]}),
+                json.dumps({"score": 0.9, "reasoning": "matches ground truth"}),
             ])
             ragas_service = RAGASService(mock_llm)
 
@@ -155,11 +163,13 @@ class TestRAGASMetrics:
             )
 
     async def test_all_metric_values_are_valid_floats(self) -> None:
-        """The 4 RAGAS + search_latency_ms must be floats in [0.0, 1.0] (except
-        search_latency_ms). The 4 ground-truth-dependent ranking metrics
-        (mrr/ndcg/recall_at_5/recall_at_10) are None here since this test
-        calls compute_extended_metrics with relevant_ids=None -- P0.6-1
-        (13-Jul-2026) made that genuinely NOT_COLLECTED, not a fabricated 0.5."""
+        """The 4 always-computed RAGAS metrics + search_latency_ms must be floats
+        in [0.0, 1.0] (except search_latency_ms). answer_correctness is None here
+        (no ground_truth passed — no LLM call for it, only 4 mocks needed). The 4
+        ground-truth-dependent ranking metrics (mrr/ndcg/recall_at_5/recall_at_10)
+        are also None since this test calls compute_extended_metrics with
+        relevant_ids=None -- P0.6-1 (13-Jul-2026) made that genuinely
+        NOT_COLLECTED, not a fabricated 0.5."""
         mock_llm = _mock_llm_service_with_responses([
             json.dumps({"claims": ["claim"], "verdicts": [1]}),
             json.dumps({"sentences": ["sentence"], "verdicts": [0]}),
@@ -180,7 +190,11 @@ class TestRAGASMetrics:
             search_latency_ms=200,
         )
 
+        assert ragas["answer_correctness"] is None
+
         for key, value in ragas.items():
+            if key == "answer_correctness":
+                continue
             assert isinstance(value, float), f"{key} must be a float, got {type(value)}"
             assert 0.0 <= value <= 1.0, f"{key}={value} is outside [0.0, 1.0]"
 
@@ -230,6 +244,75 @@ class TestRAGASMetrics:
         )
 
         assert ragas["faithfulness"] == 1.0
+
+    async def test_answer_correctness_none_when_no_ground_truth(self) -> None:
+        """answer_correctness must be None (not 0.0, not a fabricated score) when
+        the caller supplies no real ground_truth — no LLM call should fire for it
+        (only 4 mock responses provided; a 5th unconsumed mock would go unused,
+        but if the guard were broken the mock queue would raise StopIteration)."""
+        mock_llm = _mock_llm_service_with_responses([
+            json.dumps({"claims": ["claim"], "verdicts": [1]}),
+            json.dumps({"sentences": ["sentence"], "verdicts": [1]}),
+            json.dumps({"score": 0.8, "reasoning": "ok"}),
+            json.dumps({"verdicts": [1]}),
+        ])
+        service = RAGASService(mock_llm)
+
+        ragas = await service.compute_ragas(
+            query="What is X?",
+            answer="X is Y.",
+            context_chunks=["X is Y because Z."],
+            x_trace_id="test-trace-005",
+        )
+
+        assert ragas["answer_correctness"] is None
+
+    async def test_answer_correctness_computed_when_ground_truth_provided(self) -> None:
+        """answer_correctness must be a real, LLM-judged float when a real
+        ground_truth is supplied — the 5th mock response is consumed for it."""
+        mock_llm = _mock_llm_service_with_responses([
+            json.dumps({"claims": ["claim"], "verdicts": [1]}),
+            json.dumps({"sentences": ["sentence"], "verdicts": [1]}),
+            json.dumps({"score": 0.8, "reasoning": "ok"}),
+            json.dumps({"verdicts": [1]}),
+            json.dumps({"score": 0.65, "reasoning": "partially correct"}),
+        ])
+        service = RAGASService(mock_llm)
+
+        ragas = await service.compute_ragas(
+            query="What is X?",
+            answer="X is Y.",
+            context_chunks=["X is Y because Z."],
+            x_trace_id="test-trace-006",
+            ground_truth="X is actually W, not Y.",
+        )
+
+        assert ragas["answer_correctness"] == pytest.approx(0.65, abs=0.001)
+
+    async def test_answer_correctness_zero_when_answer_empty(self) -> None:
+        """Empty answer against a real ground_truth must score 0.0, not call the
+        LLM at all for answer_correctness — matches its early-return guard.
+        faithfulness/answer_relevancy also short-circuit on empty answer, but
+        context_recall and context_precision don't depend on `answer` at all
+        (they compare context against the reference/ground_truth), so both
+        still fire real LLM calls — 2 mocks needed, not 1."""
+        service = RAGASService(
+            _mock_llm_service_with_responses([
+                '{"verdicts": [1]}',  # context_recall
+                '{"verdicts": [1]}',  # context_precision
+            ])
+        )
+
+        ragas = await service.compute_ragas(
+            query="What is X?",
+            answer="",
+            context_chunks=["some context"],
+            x_trace_id="test-trace-007",
+            ground_truth="X is Y.",
+        )
+
+        assert ragas["answer_correctness"] == 0.0
+        assert ragas["faithfulness"] == 1.0  # empty answer -> no unsupported claims
 
 
 # ─────────────────────────────────────────────────────────────────────────────

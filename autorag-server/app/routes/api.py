@@ -7,11 +7,13 @@ from app.core.dependencies import get_trace_id
 from app.routes import (
     approve,
     audit_log,
+    batch_evaluations,
     configurator,
     deploy,
     diagnose,
     documents,
     evaluate,
+    evaluation_datasets,
     experiments,
     improve,
     ingest,
@@ -201,4 +203,20 @@ api_router.include_router(
     runs.router,
     prefix="/runs",
     tags=["Runs"],
+)
+
+# ─────────────────────────────────────────────────────────────
+# Evaluation Center Routes (Version 4.1)
+# ─────────────────────────────────────────────────────────────
+
+api_router.include_router(
+    evaluation_datasets.router,
+    prefix="/evaluation-datasets",
+    tags=["Evaluation Datasets"],
+)
+
+api_router.include_router(
+    batch_evaluations.router,
+    prefix="/batch-evaluations",
+    tags=["Batch Evaluations"],
 )

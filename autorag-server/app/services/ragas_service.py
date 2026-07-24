@@ -1,7 +1,10 @@
-"""RAGAS evaluation service — 9 metrics per evaluation run (D-16).
+"""RAGAS evaluation service — 10 metrics per evaluation run (D-16, answer_correctness added
+for the Evaluation Center's golden-question batch runs).
 
 Metrics:
-  Original RAGAS (4): faithfulness, context_recall, answer_relevancy, context_precision
+  Original RAGAS (5): faithfulness, context_recall, answer_relevancy, context_precision,
+                       answer_correctness (None when no real ground_truth is supplied —
+                       never fabricated against a self-referential fallback)
   Extended IR (5):    mrr, ndcg, recall_at_5, recall_at_10, search_latency_ms
 
 Rule 86 compliance: All LLM calls route through LLMService. Cost computed there only.
@@ -122,11 +125,35 @@ verdicts: 1 = useful chunk, 0 = not useful. Length MUST equal number of chunks.\
 """
 )
 
+_ANSWER_CORRECTNESS_PROMPT_V1 = Template(
+    """\
+You are an evaluation system assessing answer correctness. Prompt version: v1.0
+
+Question: {{ query }}
+
+Ground Truth (the known correct answer):
+{{ ground_truth }}
+
+Answer to evaluate:
+{{ answer }}
+
+Task:
+Compare the Answer to the Ground Truth. Judge factual correctness only — wording,
+length, and phrasing differences do not matter if the facts match.
+Do not invent facts not present in either the Answer or the Ground Truth.
+
+Return ONLY valid JSON — no markdown fences, no explanation:
+{"score": 0.85, "reasoning": "one brief sentence"}
+
+score: 0.0 (factually wrong or contradicts ground truth) to 1.0 (factually identical).\
+"""
+)
+
 
 class RAGASService:
-    """Compute all 9 RAGAS metrics for an evaluation run.
+    """Compute all 10 RAGAS metrics for an evaluation run.
 
-    4 original RAGAS metrics use LLMService (LLM-as-judge).
+    5 original RAGAS metrics use LLMService (LLM-as-judge).
     5 extended IR metrics are pure ranking math — no LLM calls.
 
     Rule 86: Cost computed only inside LLMService — never here.
@@ -150,8 +177,8 @@ class RAGASService:
         ground_truth: str | None = None,
         organization_id: uuid.UUID | None = None,
         run_id: uuid.UUID | None = None,
-    ) -> dict[str, float]:
-        """Compute the 4 original RAGAS metrics.
+    ) -> dict[str, float | None]:
+        """Compute the 5 original RAGAS metrics.
 
         Args:
             query: Rewritten user query (must be PII-masked — Rule 70).
@@ -159,9 +186,10 @@ class RAGASService:
             context_chunks: Retrieved context strings (must be PII-masked).
             x_trace_id: Trace ID propagated from API boundary — logged on every call.
             ground_truth: Expected answer for context_recall. Falls back to answer
-                          when not provided (self-consistency evaluation).
+                          when not provided (self-consistency evaluation). Also
+                          gates answer_correctness — see that key's note below.
             organization_id: Passed through to LLMService.call() so each of the
-                          4 judge calls this method makes lands a real row in
+                          judge calls this method makes lands a real row in
                           agent_metrics (12-Jul-2026 — previously every call
                           site in the codebase omitted these IDs, so the table
                           was never actually populated despite being real).
@@ -169,7 +197,12 @@ class RAGASService:
 
         Returns:
             Dict with keys: faithfulness, context_recall, answer_relevancy,
-            context_precision. All values are floats in [0.0, 1.0].
+            context_precision, answer_correctness. All are floats in [0.0, 1.0]
+            except answer_correctness, which is None when no real ground_truth
+            was supplied (comparing against the answer-as-its-own-reference
+            fallback used for context_recall would be circular and always
+            score 1.0 — a fabricated-looking result, not a real measurement;
+            same NOT_COLLECTED discipline as the extended IR metrics, P0.6-1).
 
         Raises:
             EvaluationFailedError: On critical computation failure.
@@ -216,6 +249,16 @@ class RAGASService:
                 organization_id=organization_id,
                 run_id=run_id,
             )
+            answer_correctness: float | None = None
+            if ground_truth:
+                answer_correctness = await self._compute_answer_correctness(
+                    query=query,
+                    answer=answer,
+                    ground_truth=ground_truth,
+                    x_trace_id=x_trace_id,
+                    organization_id=organization_id,
+                    run_id=run_id,
+                )
         except EvaluationFailedError:
             raise
         except Exception as exc:
@@ -227,11 +270,12 @@ class RAGASService:
                 f"RAGAS metric computation failed: {exc}"
             ) from exc
 
-        metrics: dict[str, float] = {
+        metrics: dict[str, float | None] = {
             "faithfulness": faithfulness,
             "context_recall": context_recall,
             "answer_relevancy": answer_relevancy,
             "context_precision": context_precision,
+            "answer_correctness": answer_correctness,
         }
         logger.info(
             "RAGAS metrics computed",
@@ -417,6 +461,39 @@ class RAGASService:
                 sum_precision += hits / k
 
         return round(sum_precision / hits if hits > 0 else 0.0, 4)
+
+    async def _compute_answer_correctness(
+        self,
+        *,
+        query: str,
+        answer: str,
+        ground_truth: str,
+        x_trace_id: str,
+        organization_id: uuid.UUID | None = None,
+        run_id: uuid.UUID | None = None,
+    ) -> float:
+        """Answer Correctness = how factually correct the answer is versus a real ground truth.
+
+        Caller (compute_ragas) only invokes this when a real ground_truth was
+        supplied — never against the answer-as-its-own-reference fallback used
+        for context_recall, which would make this score trivially 1.0.
+        """
+        if not answer.strip() or not ground_truth.strip():
+            return 0.0
+
+        prompt = _ANSWER_CORRECTNESS_PROMPT_V1.render(
+            query=query, answer=answer, ground_truth=ground_truth
+        )
+        response = await self._llm.call(
+            prompt=prompt,
+            x_trace_id=x_trace_id,
+            agent_name="evaluator",
+            organization_id=organization_id,
+            run_id=run_id,
+        )
+        data = self._extract_json(response.content, x_trace_id=x_trace_id)
+        score = float(data.get("score", 0.0))
+        return round(max(0.0, min(1.0, score)), 4)
 
     # ─────────────────────────────────────────────────────────────────────────
     # Private: IR ranking math — no LLM calls

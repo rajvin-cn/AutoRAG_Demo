@@ -21,10 +21,16 @@ from app.models import (
     APPROVED_EVENT_TYPES,
     AuditLog,
     Base,
+    BatchEvaluation,
+    BatchRun,
     Deployment,
     Document,
+    EvaluationConfig,
+    EvaluationDataset,
+    EvaluationDatasetVersion,
     EvaluationRun,
     ExperimentRun,
+    GoldenQuestion,
     Organization,
     Pipeline,
     PipelineVersion,
@@ -44,11 +50,19 @@ ALL_MODELS = [
     ExperimentRun,
     Deployment,
     AuditLog,
+    EvaluationDataset,
+    EvaluationDatasetVersion,
+    GoldenQuestion,
+    EvaluationConfig,
+    BatchRun,
+    BatchEvaluation,
 ]
 
-# 10 tables (was 9 -- `documents` added by the Documents Management feature,
-# test updated 12-Jul-2026 to match; agent_metrics (ADR-006) is a real table
-# too but isn't ORM-mapped through app.models, so it's out of scope here).
+# 16 tables (was 10 -- migration 0017, 24-Jul-2026, added the Evaluation
+# Center's 6 golden-dataset/batch-evaluation tables; test updated to match.
+# agent_metrics (ADR-006) and pipeline_chunks (migration 0016) are real
+# tables too but aren't ORM-mapped through app.models, so they're out of
+# scope here.
 EXPECTED_TABLES = {
     "organizations",
     "users",
@@ -60,14 +74,23 @@ EXPECTED_TABLES = {
     "experiment_runs",
     "deployments",
     "audit_log",
+    "evaluation_datasets",
+    "evaluation_dataset_versions",
+    "golden_questions",
+    "evaluation_configs",
+    "batch_runs",
+    "batch_evaluations",
 }
 
 # Tenant-scoped tables carry organization_id (organizations IS the tenant root).
 ORG_SCOPED_MODELS = [m for m in ALL_MODELS if m is not Organization]
 
 # Only mutable business entities are soft-deletable; append-only / immutable
-# tables (versions, runs, chunks, experiments, deployments, audit_log) are not.
-SOFT_DELETE_MODELS = [Organization, User, Pipeline, Document]
+# tables (versions, runs, chunks, experiments, deployments, audit_log,
+# dataset versions, golden questions, configs, batch runs/evaluations) are
+# not -- EvaluationDataset itself IS soft-deletable (same mutable-container
+# pattern as Pipeline/Document).
+SOFT_DELETE_MODELS = [Organization, User, Pipeline, Document, EvaluationDataset]
 
 
 # ── Base / metadata unification ──────────────────────────────────────────────

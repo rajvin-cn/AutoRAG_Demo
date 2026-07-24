@@ -28,6 +28,38 @@ class PipelineNotFoundError(AutoRAGError):
     """Raised when a pipeline_id does not exist for the given organization."""
 
 
+class EvaluationDatasetNotFoundError(AutoRAGError):
+    """Raised when a dataset/version/golden-question id does not exist for the given organization."""
+
+
+class DatasetVersionNotPublishedError(AutoRAGError):
+    """Raised when a batch run is requested against a dataset version whose
+    lifecycle_status is not 'published' (still draft/under_review/archived)."""
+
+    def __init__(self, version_id: str, lifecycle_status: str) -> None:
+        self.version_id = version_id
+        self.lifecycle_status = lifecycle_status
+        super().__init__(
+            f"Dataset version {version_id} is '{lifecycle_status}', not 'published' "
+            "-- only published versions are selectable for a batch run."
+        )
+
+
+class BatchRunNotFoundError(AutoRAGError):
+    """Raised when a batch_run_id does not exist for the given organization."""
+
+
+class EmptyDatasetVersionError(AutoRAGError):
+    """Raised when start_batch_run is called against a dataset version with
+    zero 'approved' golden questions -- there is nothing to dispatch."""
+
+    def __init__(self, version_id: str) -> None:
+        self.version_id = version_id
+        super().__init__(
+            f"Dataset version {version_id} has no approved golden questions to run."
+        )
+
+
 class EvaluationFailedError(AutoRAGError):
     """Raised when the Evaluator agent cannot complete scoring."""
 
