@@ -110,7 +110,7 @@ Three parallel workstreams: (1) Phase G observability + G-6 quality drift, (2) l
 
 | Commit | Summary |
 |--------|---------|
-| `14b3935` | feat(v3): eliminate all stubs — real JWT auth (ECC P-256 bypass for local), Gemini embed wired, HITL `interrupt()`, experiments prefix bug fixed (`/api/v1/experiments/` dedup), LangGraph `ainvoke()`, playground API, decorators PII fix; 18 files touched |
+| `14b3935` | feat(v3): eliminate all stubs — real JWT auth (bypass for local) [correction, 24-Jul-2026 audit: this entry's original "ECC P-256" description was wrong at the time -- the real, live `auth/dependencies.py` verifies JWTs via HS256 with a symmetric secret, not ECC], Gemini embed wired, HITL `interrupt()`, experiments prefix bug fixed (`/api/v1/experiments/` dedup), LangGraph `ainvoke()`, playground API, decorators PII fix; 18 files touched |
 | `bd35aa5` | fix(local-demo): resolve 3 startup blockers — JWT_SECRET_KEY default, local env auth bypass, org seed in main.py lifespan |
 | `a6b052f` | fix(client): correct 3 api-client URL/field bugs — `/projects` bridge route, `ingestDocument` param (`pipeline_id` not `pipelineId`), experiments prefix dedup |
 | `790465d` | fix(demo): wire PDF upload chain — 5 blockers: Supabase Storage bucket init, chunking adapter import, pgvector table create, embedding batch call, audit log event type; 12 files changed |
