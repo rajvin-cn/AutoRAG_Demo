@@ -598,6 +598,7 @@ class TestEvaluatorNode:
         good_ragas = {
             "faithfulness": 0.9, "context_recall": 0.85,
             "answer_relevancy": 0.88, "context_precision": 0.87,
+            "answer_correctness": None,
         }
         good_extended = {
             "mrr": 0.8, "ndcg": 0.75, "recall_at_5": 0.9,
@@ -657,6 +658,7 @@ class TestEvaluatorNode:
         low_faithfulness_ragas = {
             "faithfulness": 0.3,  # below 0.5 threshold
             "context_recall": 0.8, "answer_relevancy": 0.85, "context_precision": 0.8,
+            "answer_correctness": None,
         }
         good_extended = {
             "mrr": 0.5, "ndcg": 0.5, "recall_at_5": 0.5,
@@ -703,6 +705,7 @@ class TestEvaluatorNode:
         good_ragas = {
             "faithfulness": 0.9, "context_recall": 0.85,
             "answer_relevancy": 0.88, "context_precision": 0.87,
+            "answer_correctness": None,
         }
         good_extended = {
             "mrr": 0.8, "ndcg": 0.75, "recall_at_5": 0.9,
@@ -752,6 +755,7 @@ class TestEvaluatorNode:
         good_ragas = {
             "faithfulness": 0.75, "context_recall": 0.7,
             "answer_relevancy": 0.7, "context_precision": 0.7,
+            "answer_correctness": None,
         }
         good_extended = {
             "mrr": 0.5, "ndcg": 0.5, "recall_at_5": 0.5,
@@ -805,7 +809,10 @@ class TestEvaluatorNode:
             mock_llm.call = AsyncMock(return_value=_make_llm_response("answer"))
             mock_llm_cls.return_value = mock_llm
 
-            good_ragas = {"faithfulness": 0.9, "context_recall": 0.85, "answer_relevancy": 0.88, "context_precision": 0.87}
+            good_ragas = {
+                "faithfulness": 0.9, "context_recall": 0.85, "answer_relevancy": 0.88,
+                "context_precision": 0.87, "answer_correctness": None,
+            }
             good_ext = {"mrr": 0.8, "ndcg": 0.75, "recall_at_5": 0.9, "recall_at_10": 0.95, "search_latency_ms": 500.0}
 
             mock_ragas = MagicMock()

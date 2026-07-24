@@ -131,6 +131,102 @@ class TestComputeUnifiedScore:
 
 
 # ══════════════════════════════════════════════════════════════════════════════
+# Test Class 1b: compute_retrieval_score() — v1.2 Retrieval sub-formula
+# ══════════════════════════════════════════════════════════════════════════════
+
+
+class TestComputeRetrievalScore:
+    """Tests for Retrieval = 0.5*ContextPrecision + 0.5*ContextRecall."""
+
+    @pytest.fixture
+    def service(self) -> EvaluationService:
+        return EvaluationService()
+
+    def test_equal_weight_blend(self, service: EvaluationService) -> None:
+        score = service.compute_retrieval_score(context_precision=0.8, context_recall=0.6)
+        assert score == pytest.approx(0.7, abs=0.0001)
+
+    def test_perfect_inputs(self, service: EvaluationService) -> None:
+        score = service.compute_retrieval_score(context_precision=1.0, context_recall=1.0)
+        assert score == pytest.approx(1.0, abs=0.0001)
+
+    def test_zero_inputs(self, service: EvaluationService) -> None:
+        score = service.compute_retrieval_score(context_precision=0.0, context_recall=0.0)
+        assert score == pytest.approx(0.0, abs=0.0001)
+
+    def test_asymmetric_inputs_averaged_equally(self, service: EvaluationService) -> None:
+        """High precision, low recall (or vice versa) should land at the midpoint —
+        no single metric dominates the blend."""
+        score_a = service.compute_retrieval_score(context_precision=1.0, context_recall=0.0)
+        score_b = service.compute_retrieval_score(context_precision=0.0, context_recall=1.0)
+        assert score_a == pytest.approx(0.5, abs=0.0001)
+        assert score_a == score_b
+
+    def test_rejects_out_of_bounds_precision(self, service: EvaluationService) -> None:
+        with pytest.raises(ValueError, match="context_precision"):
+            service.compute_retrieval_score(context_precision=1.1, context_recall=0.5)
+
+    def test_rejects_out_of_bounds_recall(self, service: EvaluationService) -> None:
+        with pytest.raises(ValueError, match="context_recall"):
+            service.compute_retrieval_score(context_precision=0.5, context_recall=-0.1)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Test Class 1c: compute_quality_score() — v1.2 Quality sub-formula
+# ══════════════════════════════════════════════════════════════════════════════
+
+
+class TestComputeQualityScore:
+    """Tests for Quality = 0.6*AnswerCorrectness + 0.4*AnswerRelevancy,
+    with the answer_correctness=None -> answer_relevancy-only fallback."""
+
+    @pytest.fixture
+    def service(self) -> EvaluationService:
+        return EvaluationService()
+
+    def test_blend_with_ground_truth(self, service: EvaluationService) -> None:
+        score = service.compute_quality_score(answer_relevancy=0.8, answer_correctness=0.9)
+        # 0.6*0.9 + 0.4*0.8 = 0.54 + 0.32 = 0.86
+        assert score == pytest.approx(0.86, abs=0.0001)
+
+    def test_no_ground_truth_falls_back_to_relevancy_alone(
+        self, service: EvaluationService
+    ) -> None:
+        """answer_correctness=None (the common case, no golden-dataset ground
+        truth seeded) must fall back to answer_relevancy alone -- not 0, not a
+        fabricated value."""
+        score = service.compute_quality_score(answer_relevancy=0.75, answer_correctness=None)
+        assert score == pytest.approx(0.75, abs=0.0001)
+
+    def test_perfect_inputs(self, service: EvaluationService) -> None:
+        score = service.compute_quality_score(answer_relevancy=1.0, answer_correctness=1.0)
+        assert score == pytest.approx(1.0, abs=0.0001)
+
+    def test_correctness_weighted_higher_than_relevancy(
+        self, service: EvaluationService
+    ) -> None:
+        """A perfect correctness + zero relevancy should score higher than the
+        reverse -- confirms the 0.6/0.4 weighting, not an accidental 0.5/0.5."""
+        high_correctness = service.compute_quality_score(
+            answer_relevancy=0.0, answer_correctness=1.0
+        )
+        high_relevancy = service.compute_quality_score(
+            answer_relevancy=1.0, answer_correctness=0.0
+        )
+        assert high_correctness > high_relevancy
+        assert high_correctness == pytest.approx(0.6, abs=0.0001)
+        assert high_relevancy == pytest.approx(0.4, abs=0.0001)
+
+    def test_rejects_out_of_bounds_relevancy(self, service: EvaluationService) -> None:
+        with pytest.raises(ValueError, match="answer_relevancy"):
+            service.compute_quality_score(answer_relevancy=1.5, answer_correctness=0.5)
+
+    def test_rejects_out_of_bounds_correctness(self, service: EvaluationService) -> None:
+        with pytest.raises(ValueError, match="answer_correctness"):
+            service.compute_quality_score(answer_relevancy=0.5, answer_correctness=-0.5)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
 # Test Class 2: get_deployment_gate() — 4-Gate Routing Logic
 # ══════════════════════════════════════════════════════════════════════════════
 

@@ -340,18 +340,35 @@ async def evaluator_node(state: GraphState) -> GraphState:
     # ─────────────────────────────────────────────────────────────────────────
     # Step 6: Compute Unified Score
     # Formula: 0.25×Recall + 0.35×Quality + 0.25×Faithfulness − 0.10×L − 0.05×C
-    # "Recall" here is RAGAS context_recall (LLM-judged, always real — see
-    # ragas_scores above), NOT recall_at_5 (the ground-truth-dependent IR
-    # ranking metric, which is None/NOT_COLLECTED in DIAGNOSTIC mode). Do not
-    # substitute recall_at_5 here — that would be exactly the placeholder-into-
-    # the-gate-score bug P0.6-1 was written to rule out.
+    #
+    # "Recall" (24-Jul-2026, v1.2): a blended Retrieval sub-score via
+    # compute_retrieval_score() (ContextPrecision + ContextRecall), not raw
+    # context_recall alone. Still LLM-judged, always real — NOT recall_at_5
+    # (the ground-truth-dependent IR ranking metric, None/NOT_COLLECTED in
+    # DIAGNOSTIC mode). Do not substitute recall_at_5 here — that would be
+    # exactly the placeholder-into-the-gate-score bug P0.6-1 ruled out.
+    #
+    # "Quality" (24-Jul-2026, v1.2): a blend of AnswerCorrectness +
+    # AnswerRelevancy via compute_quality_score() — deliberately excludes
+    # ContextPrecision/ContextRecall (those live in Retrieval above) so no
+    # RAGAS metric is double-counted across the two sub-scores. See
+    # compute_quality_score() for the answer_correctness=None fallback.
+    # Faithfulness remains its own independent top-level term, unchanged.
     # ─────────────────────────────────────────────────────────────────────────
     _recall_raw = ragas_scores["context_recall"]
-    _quality_raw = ragas_scores["answer_relevancy"]
+    _relevancy_raw = ragas_scores["answer_relevancy"]
+    _precision_raw = ragas_scores["context_precision"]
     assert _recall_raw is not None, "context_recall is always computed by compute_ragas"
-    assert _quality_raw is not None, "answer_relevancy is always computed by compute_ragas"
-    recall: float = _recall_raw
-    quality: float = _quality_raw
+    assert _relevancy_raw is not None, "answer_relevancy is always computed by compute_ragas"
+    assert _precision_raw is not None, "context_precision is always computed by compute_ragas"
+    recall: float = eval_service.compute_retrieval_score(
+        context_precision=_precision_raw,
+        context_recall=_recall_raw,
+    )
+    quality: float = eval_service.compute_quality_score(
+        answer_relevancy=_relevancy_raw,
+        answer_correctness=ragas_scores["answer_correctness"],
+    )
     cost_usd: float = (state.get("cost_per_query_usd") or 0.0) + total_cost_usd
 
     unified_score = eval_service.compute_unified_score(

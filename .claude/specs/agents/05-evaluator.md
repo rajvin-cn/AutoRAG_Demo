@@ -37,8 +37,9 @@ class EvaluatorOutput(BaseModel):
     run_id: UUID
     organization_id: UUID
     unified_score: float         # (0.25R + 0.35Q + 0.25F - 0.10L - 0.05C)
-    recall: float
-    quality: float               # answer relevancy
+    recall: float                 # v1.2 (24-Jul-2026): 0.5*ContextPrecision + 0.5*ContextRecall
+    quality: float                # v1.2 (24-Jul-2026): 0.6*AnswerCorrectness + 0.4*AnswerRelevancy
+                                   # (falls back to AnswerRelevancy alone when no ground truth)
     faithfulness: float
     latency_penalty: float
     cost_penalty: float
@@ -53,6 +54,7 @@ class RAGASScores(BaseModel):
     context_recall: float
     faithfulness: float
     answer_relevancy: float
+    answer_correctness: float | None  # None when no ground truth is seeded for the run
 
 class AdversarialResult(BaseModel):
     questions_tested: int        # always 10

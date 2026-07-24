@@ -499,9 +499,13 @@ Add to `observability/alerts/autorag-alerts.yml`:
   severity: critical
 
 - alert: ExpensiveLowQualityPipeline
+  # Metric corrected 24-Jul-2026 (R-051, release audit): autorag_unified_score
+  # never existed anywhere in the codebase; the real, wired metric is
+  # autorag_org_score_avg (set in evaluator.py, labeled by organization_id).
+  # Threshold aligned to the real deployment gate (0.85, CLAUDE.md §9).
   expr: |
-    (autorag_unified_score < 0.75)
-    and (autorag_cost_per_query_usd > 0.01)
+    (autorag_org_score_avg < 0.85)
+    and on() (autorag_cost_per_query_usd > 0.01)
   severity: high
 
 - alert: TokenExplosion

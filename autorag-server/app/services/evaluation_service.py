@@ -40,7 +40,27 @@ _FAITHFULNESS_HARD_BLOCK = 0.5   # non-bypassable (evaluator-standards.md Rule 6
 # 13-Jul-2026) -- persisted alongside every score so a historical run's
 # unified_score can always be explained/reproduced from its stored inputs,
 # even if the formula is later revised.
-UNIFIED_SCORE_FORMULA_VERSION = "v1.0"
+UNIFIED_SCORE_FORMULA_VERSION = "v1.2"
+
+# Retrieval sub-formula weights (24-Jul-2026) -- makes "Recall" a true
+# composite retrieval score instead of raw context_recall alone.
+_RW_PRECISION = 0.5
+_RW_RECALL = 0.5
+
+# Quality sub-formula weights (24-Jul-2026, v1.2) -- blends 2 of the 5
+# original RAGAS metrics into the single "Quality" input the frozen Unified
+# Score formula above expects. History: v1.0 had Quality = answer_relevancy
+# alone. v1.1 blended in context_precision/context_recall/answer_correctness,
+# but that double-counted context_precision/context_recall (they were also
+# the top-level "Recall" input). v1.2 fixes this: Quality is now purely a
+# generation-quality signal (AnswerCorrectness + AnswerRelevancy),
+# Retrieval is now purely a retrieval signal (ContextPrecision +
+# ContextRecall, see compute_retrieval_score() below), and Faithfulness
+# stays its own independent top-level term -- no metric is counted twice.
+# The top-level Unified Score formula and its weights are UNCHANGED (still
+# 0.25R + 0.35Q + 0.25F - 0.10L - 0.05C).
+_QW_CORRECTNESS = 0.6
+_QW_RELEVANCY = 0.4
 
 
 class EvaluationService:
@@ -49,6 +69,95 @@ class EvaluationService:
     Called by the evaluator LangGraph node. Not called directly by API routes —
     routes enqueue evaluation jobs and poll /api/v1/jobs/{id}.
     """
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Public: Retrieval sub-score (24-Jul-2026) — pure computation, no side effects
+    # ─────────────────────────────────────────────────────────────────────────
+
+    def compute_retrieval_score(
+        self,
+        *,
+        context_precision: float,
+        context_recall: float,
+    ) -> float:
+        """Blend context_precision and context_recall into the "Recall" input
+        compute_unified_score() expects (named "Recall" in the frozen top-level
+        formula for historical reasons; represents overall retrieval quality).
+
+        Formula (all inputs 0.0-1.0):
+            Retrieval = 0.5*ContextPrecision + 0.5*ContextRecall
+
+        Both inputs are always real RAGAS metrics (never None) -- unlike
+        answer_correctness, no fallback is needed here.
+        """
+        if not (0.0 <= context_precision <= 1.0):
+            raise ValueError("context_precision must be between 0.0 and 1.0")
+        if not (0.0 <= context_recall <= 1.0):
+            raise ValueError("context_recall must be between 0.0 and 1.0")
+
+        retrieval = round(
+            min(max(_RW_PRECISION * context_precision + _RW_RECALL * context_recall, 0.0), 1.0),
+            4,
+        )
+
+        logger.info(
+            "Retrieval sub-score computed",
+            extra={
+                "retrieval": retrieval,
+                "context_precision": context_precision,
+                "context_recall": context_recall,
+            },
+        )
+        return retrieval
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Public: Quality sub-score (24-Jul-2026) — pure computation, no side effects
+    # ─────────────────────────────────────────────────────────────────────────
+
+    def compute_quality_score(
+        self,
+        *,
+        answer_relevancy: float,
+        answer_correctness: float | None,
+    ) -> float:
+        """Blend answer_correctness and answer_relevancy into the single
+        "Quality" input the frozen Unified Score formula expects.
+
+        Formula (all inputs 0.0-1.0):
+            Quality = 0.6*AnswerCorrectness + 0.4*AnswerRelevancy
+
+        A pure generation-quality signal -- deliberately excludes
+        context_precision/context_recall (those are the "Retrieval" input,
+        see compute_retrieval_score()) so no RAGAS metric is counted twice
+        across the two sub-scores.
+
+        answer_correctness is None whenever a run has no real ground truth
+        (the common case -- see evaluator.py's seeded_ground_truth handling).
+        When None, Quality collapses to answer_relevancy alone (weight 1.0)
+        rather than treating the missing metric as 0 (which would silently
+        penalize every ungrounded run) or substituting a fabricated value.
+        """
+        if not (0.0 <= answer_relevancy <= 1.0):
+            raise ValueError("answer_relevancy must be between 0.0 and 1.0")
+        if answer_correctness is not None and not (0.0 <= answer_correctness <= 1.0):
+            raise ValueError("answer_correctness must be between 0.0 and 1.0 when provided")
+
+        if answer_correctness is None:
+            quality = answer_relevancy
+        else:
+            quality = _QW_CORRECTNESS * answer_correctness + _QW_RELEVANCY * answer_relevancy
+
+        quality = round(min(max(quality, 0.0), 1.0), 4)
+
+        logger.info(
+            "Quality sub-score computed",
+            extra={
+                "quality": quality,
+                "answer_relevancy": answer_relevancy,
+                "answer_correctness": answer_correctness,
+            },
+        )
+        return quality
 
     # ─────────────────────────────────────────────────────────────────────────
     # Public: Unified Score (frozen formula) — pure computation, no side effects
@@ -77,8 +186,10 @@ class EvaluationService:
         get_deployment_gate() to translate the score into routing decisions.
 
         Args:
-            recall: context_recall metric (0.0–1.0).
-            quality: answer_relevancy metric (0.0–1.0).
+            recall: blended Retrieval sub-score (0.0–1.0) — see
+                compute_retrieval_score(), not raw context_recall alone.
+            quality: blended Quality sub-score (0.0–1.0) — see
+                compute_quality_score(), not raw answer_relevancy alone.
             faithfulness: faithfulness metric (0.0–1.0).
             latency_p95_ms: p95 query latency in milliseconds (non-negative).
             cost_usd: estimated cost per query in USD (non-negative).

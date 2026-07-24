@@ -1,6 +1,6 @@
 # AutoRAG Architect — Master AI Engineering Operating Contract
 
-**Version**: v4.0 | **Status**: SOT Aligned | **Updated**: 20-Jul-2026 (IST) — Version 4.0: Apply Improvement / Optimizer feature (API_SPEC.md v1.2) + Immutable Versioned Indexes (DB_SCHEMA.md addendum, migration 0016) — real closed-loop pipeline optimization with genuine per-version vector isolation, no fabricated data. Future roadmap items (previously informally called "V4") are now tracked as Version 5 — see `docs/roadmap/VERSION_5_ROADMAP.md` (the former `docs/v4-product-vision.md` was retired and its content merged into this single consolidated file).
+**Version**: v4.0 (MVP) | **Status**: SOT Aligned | **Updated**: 24-Jul-2026 (IST) — Version 4.0 MVP closeout: 24-Jul-2026 release readiness audit found and closed 2 Critical findings (R-054 multi-tenant authorization, R-051 dead `UnifiedScoreDrop` alert — see `testing/results/24-Jul-2026_Release_Readiness_Audit/`) plus Unified Score formula v1.2 (Recall/Quality sub-formulas revised to eliminate RAGAS metric double-counting — see §9 below and `specs/agents/05-evaluator.md`). Previous entry (20-Jul-2026): Apply Improvement / Optimizer feature (API_SPEC.md v1.2) + Immutable Versioned Indexes (DB_SCHEMA.md addendum, migration 0016) — real closed-loop pipeline optimization with genuine per-version vector isolation, no fabricated data. Future roadmap items (previously informally called "V4") are now tracked as Version 5 — see `docs/roadmap/VERSION_5_ROADMAP.md` (the former `docs/v4-product-vision.md` was retired and its content merged into this single consolidated file).
 
 > This file is the **authoritative governance contract** for AutoRAG Architect.
 > It is read by Claude Code, GitHub Copilot, and all AI coding agents before any implementation.
@@ -459,6 +459,17 @@ A **feature** (vertical slice) is **production-ready** only when it includes all
 Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
         - (0.10 × Latency) - (0.05 × Cost)
 ```
+
+**Recall and Quality sub-formulas (v1.2, 24-Jul-2026)** — the top-level weights above are unchanged and remain the frozen contract; what "Recall" and "Quality" are *made of* was revised to eliminate double-counting RAGAS metrics across sub-scores (`autorag-server/app/services/evaluation_service.py::compute_retrieval_score()` / `compute_quality_score()`, called from `evaluator.py`):
+
+```
+Recall  = 0.5 × ContextPrecision + 0.5 × ContextRecall
+Quality = 0.6 × AnswerCorrectness + 0.4 × AnswerRelevancy
+          (falls back to AnswerRelevancy alone when AnswerCorrectness is
+           unavailable — i.e. no ground truth seeded for the run)
+```
+
+Faithfulness remains its own independent top-level term (RAGAS `faithfulness`, unchanged). No RAGAS metric appears in more than one term.
 
 | Score       | Status          | Action                                                      |
 | ----------- | --------------- | ----------------------------------------------------------- |
