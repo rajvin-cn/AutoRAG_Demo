@@ -34,7 +34,7 @@ Scaffold a new service module following the platform's layered architecture.
    - `services/{name}/models.py` — SQLAlchemy ORM models
    - `services/{name}/exceptions.py` — domain-specific exceptions
    - `services/{name}/constants.py` — enums, status codes, config keys
-3. Create SQLAlchemy models with UUID primary keys and timestamps.
+3. Create SQLAlchemy models with UUID v7 primary keys (Rule 30 -- never serial integers) and timestamps.
 4. Create an Alembic migration for the new tables.
 5. Wire the router into the main FastAPI app.
 6. Add initial unit and API tests.

@@ -43,7 +43,7 @@ Build a production-grade inbound webhook handler for processing external events.
 
 - Validate signatures before any processing — fail fast on invalid payloads.
 - Process events idempotently — handle duplicate deliveries gracefully.
-- Return 200 quickly, process heavy work async (LangGraph worker via Redis queue).
+- Return 200 quickly, process heavy work async (FastAPI `BackgroundTasks`, in-process -- no Redis-backed task queue exists today, see `adr/005-supabase.md`'s R-052/R-050 correction).
 - Log every webhook with event type, source, and processing result.
 - Use dead-letter queues for events that fail repeatedly.
 - Never expose internal errors in webhook responses.
