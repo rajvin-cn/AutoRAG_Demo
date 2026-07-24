@@ -295,7 +295,7 @@ This table shows exactly what runs where and what configuration controls it.
 | | **Local** | **Dev** | **Staging** | **Production** |
 |---|---|---|---|---|
 | **Who runs it** | Every developer on their laptop | Automated CI on `development` branch | Automated CI on `staging` branch | Automated CI on `main` branch |
-| **Database** | Docker PostgreSQL | Supabase PostgreSQL (dev) | Supabase PostgreSQL (staging) | Supabase PostgreSQL (prod) |
+| **Database** | Supabase Cloud (dev tier) by default -- Docker PostgreSQL only via explicit Mode 2 opt-in (SS2) | Supabase PostgreSQL (dev) | Supabase PostgreSQL (staging) | Supabase PostgreSQL (prod) |
 | **Vector DB** | Supabase cloud (dev tier) | Supabase cloud (dev tier) | Supabase cloud (staging) | Supabase cloud (prod) |
 | **Backend runs on** | Docker container (your laptop) | AWS ECS Fargate | AWS ECS Fargate | AWS ECS Fargate |
 | **Frontend runs on** | Docker container (your laptop) | AWS ECS Fargate | AWS ECS Fargate | AWS ECS Fargate |
@@ -395,7 +395,6 @@ You should see all services with status `healthy` or `running`:
 
 ```
 NAME                      STATUS              PORTS
-autorag-postgres-local    healthy             0.0.0.0:5432->5432/tcp
 autorag-redis             healthy             0.0.0.0:6379->6379/tcp
 autorag-redis-exporter    running             0.0.0.0:9121->9121/tcp
 autorag-server            healthy             0.0.0.0:8000->8000/tcp
@@ -403,6 +402,8 @@ autorag-client            healthy             0.0.0.0:3000->3000/tcp
 autorag-prometheus        healthy             0.0.0.0:9090->9090/tcp
 autorag-grafana           healthy             0.0.0.0:3001->3000/tcp
 ```
+
+> This is the default **Cloud mode** output (6 services) -- no `postgres` container, since the backend talks to Supabase Cloud directly. `autorag-postgres-local` only appears if you've explicitly layered in `docker-compose.local.yml` (Mode 2).
 
 If any service shows `starting` wait 30 seconds and run `docker compose ps` again.
 
@@ -428,10 +429,14 @@ The first time you start, run Alembic migrations to create all database tables:
 docker compose exec autorag-server alembic upgrade head
 ```
 
-**What this does**: Runs the 4 migration files in order:
+**What this does**: Runs all migration files in order (17 as of this audit,
+`0001_base.py` through `0017_evaluation_datasets.py` — see
+`autorag-server/migrations/versions/` for the full, current list; this count
+grows over time and should not be hardcoded here). The first four set up the
+foundation:
 - `0001_base.py` — enables pgvector extension
-- `0002_core_schema.py` — creates all 9 tables
-- `0003_indexes.py` — creates all indexes
+- `0002_core_schema.py` — creates the core tables
+- `0003_indexes.py` — creates initial indexes
 - `0004_audit_log_trigger.py` — installs INSERT-ONLY trigger on audit_log
 
 ---
@@ -531,7 +536,8 @@ docker compose exec autorag-server alembic upgrade head
 # Roll back all migrations
 docker compose exec autorag-server alembic downgrade base
 
-# Open a PostgreSQL shell
+# Open a PostgreSQL shell -- Mode 2 (local/offline) ONLY; in default Cloud
+# mode there is no "postgres" service, connect to Supabase directly instead
 docker compose exec postgres psql -U postgres -d autorag
 
 # Open a Redis shell
@@ -575,7 +581,7 @@ docker system prune
 |---|---|---|---|
 | **3000** | Frontend (Next.js) | http://localhost:3000 | Main dashboard UI |
 | **3001** | Grafana | http://localhost:3001 | Observability dashboards |
-| **5432** | PostgreSQL | localhost:5432 | Connect with any DB client |
+| **5432** | PostgreSQL | localhost:5432 | Mode 2 (local/offline) ONLY -- not exposed in default Cloud mode, which has no local postgres container |
 | **6379** | Redis | localhost:6379 | Use redis-cli or Redis Insight |
 | **8000** | Backend (FastAPI) | http://localhost:8000 | API + Swagger at /docs |
 | **9090** | Prometheus | http://localhost:9090 | Metrics queries |
@@ -781,13 +787,15 @@ sqlalchemy.exc.ProgrammingError: relation "organizations" already exists
 ```
 
 **Cause**: Migrations were already run but Alembic's tracking table (`alembic_version`) is out of sync.
-**Fix** (development only — never do this in production):
+**Fix** (development only — never do this in production; Mode 2/local-Postgres example --
+in default Cloud mode, run the equivalent `DROP SCHEMA`/`CREATE SCHEMA` via the Supabase
+dashboard SQL editor instead, since there's no local `postgres` service to exec into):
 ```bash
-# Complete clean slate
-docker compose down -v          # deletes all data
-docker compose up -d postgres   # start only postgres
-docker compose exec postgres psql -U postgres -d autorag -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
-docker compose up -d            # start everything
+# Complete clean slate (Mode 2 -- local Postgres)
+docker compose -f docker-compose.yml -f docker-compose.local.yml down -v          # deletes all data
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d postgres   # start only postgres
+docker compose -f docker-compose.yml -f docker-compose.local.yml exec postgres psql -U postgres -d autorag -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d            # start everything
 docker compose exec autorag-server alembic upgrade head   # re-run migrations
 ```
 
@@ -863,7 +871,10 @@ Yes. The `-v` flag deletes volumes, which includes all database data. Use `docke
 ---
 
 **Q: Can I connect to the PostgreSQL container with a GUI tool like DBeaver or TablePlus?**
-Yes. Use these connection details:
+In default **Cloud mode** there's no local Postgres container to connect to -- use the
+Supabase connection string from your `.env`'s `SUPABASE_DB_URL`/`DATABASE_URL` directly in
+your GUI tool instead. In **Mode 2** (local/offline, `docker-compose.local.yml` layered in),
+yes, connect to the local container:
 - **Host**: `localhost`
 - **Port**: `5432`
 - **Database**: `autorag` (or your `POSTGRES_DB` value)

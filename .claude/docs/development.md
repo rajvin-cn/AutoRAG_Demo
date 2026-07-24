@@ -118,7 +118,10 @@ git checkout -b feature/your-feature-name
 # Stage your changes
 git add .
 
-# Commit (pre-commit hooks run automatically — they check for banned v2.4 terms)
+# Commit -- pre-commit hooks are NOT installed by default (removed as an
+# enforced mechanism 17-May-2026, see MEMORY.md L-002); a .pre-commit-config.yaml
+# exists for opt-in manual use (`uv run pre-commit install`) but a plain
+# `git commit` will not auto-run these checks unless you've installed it yourself
 git commit -m "feat: describe what you did"
 
 # Push to GitHub
@@ -148,9 +151,16 @@ When you save a file in your editor, these hooks fire instantly:
 
 > ⚠️ **First-time setup:** These require pre-commit to be installed (see below).
 
-### Layer 2: Before You Commit (Pre-Commit Hooks)
+### Layer 2: Before You Commit (Pre-Commit Hooks — opt-in, not installed by default)
 
-When you type `git commit`, these checks run automatically and can block the commit if something's wrong:
+> **Correction (24-Jul-2026 audit):** pre-commit hooks were removed as an
+> enforced/automatic mechanism on 17-May-2026 (`MEMORY.md` L-002) -- a plain
+> `git commit` does **not** automatically run these checks today. The
+> `.pre-commit-config.yaml` file still exists in the repo and the hooks below
+> still work correctly if you explicitly opt in (`uv run pre-commit install`),
+> but nobody should assume they're running unless they installed them.
+
+If installed, when you type `git commit`, these checks run and can block the commit if something's wrong:
 
 | Hook | What It Checks | What Happens If It Fails |
 |------|---|---|
@@ -203,8 +213,8 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 | File or Folder | What It Is | When You Should Read It |
 |---------------|-----------|------------------------|
 | [.claude/CLAUDE.md](../CLAUDE.md) | Master governance contract — 18 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
-| [.claude/PLAN.md](../PLAN.md) | 7-phase roadmap (Phase A–G), phase goals, 28-engineer team assignments | At the start of each phase |
-| [.claude/TASK_TRACKER.md](../TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 28 team members. Shows Phase (A-F), Task ID (D-1, D-2), Team, Status, Blockers, Task naming convention | **Every day** — your task status, phase, and current blockers |
+| [.claude/PLAN.md](../PLAN.md) | 8-phase roadmap (Phase A–H), phase goals, 28-engineer team assignments | At the start of each phase |
+| [.claude/TASK_TRACKER.md](../TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 28 team members. Shows Phase (A-H), Task ID (D-1, D-2), Team, Status, Blockers, Task naming convention | **Every day** — your task status, phase, and current blockers |
 | `project_docs/autorag-task-tracker.html` | **Live visual task tracker** — all 122 tasks across phases A–H, sprint boards, team assignments, dependency flow | **Any time** — visual overview of all sprint progress |
 | [.claude/MEMORY.md](../MEMORY.md) | Frozen technical contracts, lessons learned, anti-patterns to avoid | When something feels unclear |
 | [.claude/specs/stack.md](../specs/stack.md) | Complete technology stack with exact versions and rationale | Before adding any new dependency |
@@ -238,7 +248,7 @@ CLAUDE.md  →  adr/  →  rules/  →  specs/  →  docs/  →  PRD documents
 | **Turborepo** | Monorepo | Runs build and lint tasks across frontend + extension in parallel |
 | **Alembic** | Database | Manages database schema changes safely *(like version control for table structures)* |
 | **Playwright** | End-to-End tests | Simulates a real user going through the API endpoints (46 total, live-schema verified) |
-| **pre-commit** | Git | Runs quality checks automatically before any code is committed |
+| **pre-commit** | Git | Opt-in quality checks before commit -- NOT installed by default, run `uv run pre-commit install` to enable |
 
 ## Frontend Pages (Sprint 4 — Team 9)
 
