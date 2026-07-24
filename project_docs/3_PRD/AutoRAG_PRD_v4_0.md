@@ -683,8 +683,8 @@ The Next.js dashboard ships with 19 task-tracked screens across five workflows, 
 | Property | Standard |
 | --- | --- |
 | Framework | Next.js 15 + TypeScript + Tailwind CSS + shadcn/ui |
-| Theme | Light-first (ADR-008) — canvas `#F6F8FC`, dark mode opt-in via `darkMode: 'class'`. `/login` keeps its dark/animated treatment as a documented exception. |
-| Primary accent | `#5B5CE2` Indigo; functional color per closed-loop stage (Rule 25 SOT, `frontend_design.md` §2/§11) |
+| Theme | Light-first (ADR-008) — canvas `#fffdf3`, dark mode opt-in via `darkMode: 'class'`. `/login` keeps its dark/animated treatment as a documented exception. Earth-tone token set per ADR-010 (24-Jul-2026), superseding the earlier indigo palette. |
+| Primary accent | `#c58341` earth-tone Bronze (ADR-010); functional color per closed-loop stage (Rule 25 SOT, `frontend_design.md` §2/§11) |
 | Typography | Inter (UI) + JetBrains Mono (trace IDs, code, score values) |
 | Animation rule | `prefers-reduced-motion` guard mandatory on every CSS animation |
 | Testing | Vitest (unit) + Playwright (E2E) |

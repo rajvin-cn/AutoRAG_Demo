@@ -401,7 +401,7 @@ Walk through every agent in sequence and verify each one ran:
 | 4 | **Compressor** | `compressed_context` in query response is shorter than raw retrieved chunks concatenated |
 | 5 | **Evaluator** | `GET /api/v1/evaluate` returns all 5 metrics: `unified_score`, `faithfulness`, `context_recall`, `answer_relevance`, `adversarial_pass_rate` |
 | 6 | **Observer** | `GET /api/v1/observe` returns `latency_p95_ms`, `cost_per_query_usd`, `token_usage` |
-| 7 | **Diagnoser** | If score < 0.70, `GET /api/v1/diagnose` returns `failure_type` from F-01..F-05 |
+| 7 | **Diagnoser** | If score < 0.70, `GET /api/v1/diagnose` returns `failure_type` from F-01..F-06 (F-06 Quality Drift added via G-6, 10-Jul-2026) |
 | 8 | **Improver** | If diagnoser ran, `GET /api/v1/improve` returns `variant_config` with proposed changes |
 | 9 | **Deployer** | If score >= 0.85, `POST /api/v1/deploy` completes; ECS task ARN returned |
 

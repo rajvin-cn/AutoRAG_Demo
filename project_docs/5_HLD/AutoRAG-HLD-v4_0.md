@@ -364,7 +364,7 @@ Layout (Sidebar 260px + Header)
 
 ### Key Design Standards
 
-- **Theme**: Light-first (ADR-008), canvas `#F6F8FC`; dark mode opt-in; `/login` exempt. Accent: `#5B5CE2` Indigo + functional stage colors (Rule 25 SOT).
+- **Theme**: Light-first (ADR-008), canvas `#fffdf3`; dark mode opt-in; `/login` exempt. Accent: `#c58341` earth-tone Bronze (ADR-010, 24-Jul-2026, supersedes the earlier indigo palette) + functional stage colors (Rule 25 SOT).
 - **Typography**: Inter (UI) + JetBrains Mono (trace IDs, score values).
 - **Animations**: All wrapped with `prefers-reduced-motion` guard.
 - **Full spec**: `.claude/docs/frontend_design.md` (single design system SOT — colors, typography, spacing, components, agent colors)
