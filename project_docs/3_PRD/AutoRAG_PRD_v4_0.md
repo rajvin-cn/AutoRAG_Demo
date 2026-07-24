@@ -533,7 +533,7 @@ The v3.0 loop stopped at F7's approval queue: a human reviewed a diff, and if ap
 
 ## 12.2  Audit Log — 14 Event Types
 
-Event names match `APPROVED_EVENT_TYPES` in `autorag-server/app/models/audit_log.py` verbatim (unchanged in v4.0 — no new event type was needed; Apply Improvement / Optimize / Rollback actions reuse `pipeline_updated`, `eval_started`/`eval_completed`, and `rollback_triggered` as appropriate).
+Event names match `APPROVED_EVENT_TYPES` in `autorag-server/app/models/audit_log.py` verbatim, re-verified directly against the model file and its migrations 25-Jul-2026 (unchanged in v4.0 — no new event type was needed; Apply Improvement / Optimize / Rollback actions reuse `pipeline_updated`, `eval_started`/`eval_completed`, and `rollback_triggered` as appropriate).
 
 | Event Type | Trigger |
 | --- | --- |
@@ -549,8 +549,8 @@ Event names match `APPROVED_EVENT_TYPES` in `autorag-server/app/models/audit_log
 | hitl_approved | POST /approve — decision=approve |
 | hitl_rejected | POST /approve — decision=reject |
 | cost_limit_exceeded | Cost guardrail breach (Rule 86) — enforced per Optimize iteration too |
-| guardrail_blocked | Prompt injection / safety block |
-| pii_redacted | Successful PII redaction — safe metadata only |
+| guardrail_blocked | Prompt injection / safety block (13th type, migration 0007, 03-Jul-2026) |
+| pii_redacted | Successful PII redaction — safe metadata only (14th type, migration 0011, 13-Jul-2026, P0.7-2) |
 
 
 # 13   Monitoring, Observability & LLMOps

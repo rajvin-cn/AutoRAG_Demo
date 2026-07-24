@@ -454,23 +454,30 @@ Masked Document (never PII exposed downstream)
 
 ### Audit Log — INSERT-ONLY
 
-13 event types recorded, never modified or deleted (see `APPROVED_EVENT_TYPES` in
-`autorag-server/app/models/audit_log.py`; 12 original + `guardrail_blocked` added via
-migration 0007, 03-Jul-2026). **(v4.0)** No new event type was required — Apply
-Improvement / Optimize / Rollback actions reuse `eval_completed` and `rollback_triggered`
-as appropriate, each carrying its own `x_trace_id`.
+14 event types recorded, never modified or deleted — verified verbatim against
+`APPROVED_EVENT_TYPES` in `autorag-server/app/models/audit_log.py` and its DB-level
+CHECK constraint (migration 0011) directly, 25-Jul-2026. **(v4.0)** No new event type
+was required — Apply Improvement / Optimize / Rollback actions reuse `eval_completed`
+and `rollback_triggered` as appropriate, each carrying its own `x_trace_id`.
 
 ```sql
 CREATE RULE audit_log_no_update AS ON UPDATE TO audit_log DO INSTEAD NOTHING;
 CREATE RULE audit_log_no_delete AS ON DELETE TO audit_log DO INSTEAD NOTHING;
 ```
 
-Event types (corrected 24-Jul-2026 audit -- this list previously named 14 invented event
-types, e.g. `pipeline_created`/`ingest_started`/`deploy_started`, that don't exist in the
-real `APPROVED_EVENT_TYPES` frozenset): `ingestion_started`, `query_executed`,
-`eval_completed`, `improvement_triggered`, `deployment_approved`, `deployment_rejected`,
-`hitl_approved`, `hitl_rejected`, `rollback_triggered`, `pii_detected`,
-`adversarial_blocked`, `cost_limit_exceeded`, `guardrail_blocked`
+Event types: `pipeline_created`, `pipeline_updated`, `ingest_started`, `ingest_completed`,
+`eval_started`, `eval_completed`, `deploy_started`, `deploy_completed`,
+`rollback_triggered`, `hitl_approved`, `hitl_rejected`, `cost_limit_exceeded`
+(12 original) + `guardrail_blocked` (13th, migration 0007, 03-Jul-2026) + `pii_redacted`
+(14th, migration 0011, 13-Jul-2026, P0.7-2).
+
+> **Correction note (25-Jul-2026)**: an earlier pass this session replaced this same
+> section with a *different*, incorrect 13-name list (`ingestion_started`,
+> `query_executed`, `deployment_approved`, `adversarial_blocked`, `pii_detected`, etc.)
+> believing the original 14-name list was fabricated. That belief was itself wrong —
+> confirmed by reading `app/models/audit_log.py` and `migrations/versions/0011_audit_log_add_pii_redacted.py`
+> directly. The list above is the real one, re-verified against source, not against
+> another document.
 
 ### (v4.0) Version Isolation as a Governance Rule
 

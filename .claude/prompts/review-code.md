@@ -79,7 +79,7 @@ If diff is incomplete, list missing files and stop — do not guess at unshown c
 
 - [ ] **Custom PII masking** called BEFORE any LLM call in ingestion path
 - [ ] **audit_log** — only INSERT operations, never UPDATE or DELETE
-- [ ] **audit_log event_type** — only the 13 approved types used (12 original + `guardrail_blocked`)
+- [ ] **audit_log event_type** — only the 14 approved types used (12 original + `guardrail_blocked` + `pii_redacted`)
 - [ ] **`pipeline_chunks` queries** — every read/write scoped by `organization_id` AND `pipeline_version`, no exceptions (Version 4.0, migration 0016 — see `docs/DB_SCHEMA.md`)
 - [ ] **Unified Score gate** — deploy path checks score ≥ 0.85 before ECS deploy
 - [ ] **Faithfulness gate** — faithfulness < 0.5 must hard-block deployment

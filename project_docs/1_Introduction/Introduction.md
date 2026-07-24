@@ -193,7 +193,7 @@ When a pipeline's score drops, the **Diagnoser** classifies the root cause into 
 
 ### Audit Log: 14 Event Types (INSERT-ONLY)
 
-Every important action is recorded in an **append-only audit log** that can never be modified or deleted. The approved event types (`APPROVED_EVENT_TYPES` in `app/models/audit_log.py`) are:
+Every important action is recorded in an **append-only audit log** that can never be modified or deleted. The approved event types (`APPROVED_EVENT_TYPES` in `app/models/audit_log.py`, re-verified directly against the model + migration files 25-Jul-2026) are:
 
 1. `pipeline_created`
 2. `pipeline_updated`
@@ -207,8 +207,8 @@ Every important action is recorded in an **append-only audit log** that can neve
 10. `hitl_approved`
 11. `hitl_rejected`
 12. `cost_limit_exceeded` — cost guardrail breach (Rule 86)
-13. `guardrail_blocked` — prompt injection / safety block (ai-guardrails.md Rule 4+9)
-14. `pii_redacted` — successful PII redaction evidence, never a block (Rule 70, P0.7-2)
+13. `guardrail_blocked` — prompt injection / safety block (ai-guardrails.md Rule 4+9, added via migration 0007, 03-Jul-2026)
+14. `pii_redacted` — successful PII redaction evidence, never a block (Rule 70, P0.7-2, added via migration 0011, 13-Jul-2026)
 
 ---
 

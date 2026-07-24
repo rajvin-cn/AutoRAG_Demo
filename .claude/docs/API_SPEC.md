@@ -1139,7 +1139,7 @@ retrieval, Cohere rerank, LLM generation, output guardrails.
 **Description**: Fetch immutable audit events, org-scoped.
 
 **Query Parameters**:
-- `event_type` (optional): one of the 13 `APPROVED_EVENT_TYPES` (`app/models/audit_log.py`)
+- `event_type` (optional): one of the 14 `APPROVED_EVENT_TYPES` (`app/models/audit_log.py`)
 - `run_id` (optional): UUID v7
 - `limit` (optional): default 50, max 500
 - `offset` (optional): default 0

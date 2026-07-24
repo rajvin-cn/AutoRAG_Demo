@@ -235,7 +235,7 @@ ECS Fargate deployment tracking with HITL auditability.
 Append-only immutable record. **INSERT-ONLY** — no updates/deletes allowed.
 
 - `id` (UUID v7, PK)
-- `event_type` (13 types: ingestion_started, query_executed, eval_completed, improvement_triggered, deployment_approved, deployment_rejected, hitl_approved, hitl_rejected, rollback_triggered, pii_detected, adversarial_blocked, cost_limit_exceeded, guardrail_blocked — 13th type added migration 0007, 03-Jul-2026, see MEMORY.md L-008; matches `APPROVED_EVENT_TYPES` in `app/models/audit_log.py` and API_SPEC.md's `GET /audit-log`)
+- `event_type` (14 types, verified verbatim against `APPROVED_EVENT_TYPES` in `app/models/audit_log.py`, 25-Jul-2026: pipeline_created, pipeline_updated, ingest_started, ingest_completed, eval_started, eval_completed, deploy_started, deploy_completed, rollback_triggered, hitl_approved, hitl_rejected, cost_limit_exceeded, guardrail_blocked — 13th type, migration 0007, 03-Jul-2026, see MEMORY.md L-008 — and pii_redacted — 14th type, migration 0011, 13-Jul-2026, P0.7-2. Earlier revisions of this doc used a different, incorrect 13-name list that does not exist in the real enum; corrected after checking the model and migration files directly, not another doc.)
 - `payload` (JSONB)
 - `created_at` (TIMESTAMP WITH TIME ZONE)
 

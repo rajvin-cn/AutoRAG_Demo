@@ -122,7 +122,7 @@ After the Diagnoser node, the conditional edge routes to:
 
 - PII must be stripped from `retrieved_chunks` and `generated_answer` before entering this node
 - `x_trace_id` must be propagated to all downstream nodes and the `audit_log`
-- Classification result must be logged to `audit_log` with event_type `eval_completed` (the nearest approved type — see DB_SCHEMA.md for the 13 approved event types)
+- Classification result must be logged to `audit_log` with event_type `eval_completed` (the nearest approved type — see DB_SCHEMA.md for the 14 approved event types)
 - Never mutate `ragas_metrics` or `retrieved_chunks` in this node — read-only
 
 ---
