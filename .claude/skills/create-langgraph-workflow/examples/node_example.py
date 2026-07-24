@@ -1,4 +1,4 @@
-import uuid
+import uuid_utils
 from typing import Dict, Any
 
 
@@ -10,7 +10,8 @@ async def example_agent_node(state: Dict[str, Any]) -> Dict[str, Any]:
     - Explicit X-Trace-ID logging.
     """
     # X-Trace-ID propagated from state; generate one if missing (Rule 86: x_trace_id not trace_id)
-    _trace_id = state.get("x_trace_id", str(uuid.uuid4()))
+    # UUID v7 (time-sortable), not v4 -- Rule 30 mandates UUID v7 for all IDs project-wide
+    _trace_id = state.get("x_trace_id", str(uuid_utils.uuid7()))
 
     # 1. Input Processing
     query = state["query"]

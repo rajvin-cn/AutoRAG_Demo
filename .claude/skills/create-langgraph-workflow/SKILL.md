@@ -29,7 +29,7 @@ Create a production-ready, stateful LangGraph orchestrator for the AutoRAG 9-age
 1. `State` definition (schema-stripped for PII).
 2. `Nodes` (the 9 AutoRAG agents).
 3. `Edges` (conditional logic based on Unified Score thresholds).
-4. `Checkpointer` (PostgreSQL/Redis integration).
+4. `Checkpointer` (`PostgresSaver` -- PostgreSQL only; Redis is cache/job-status, not checkpoint storage).
 
 ## Anti-Patterns
 
