@@ -18,10 +18,12 @@ class SemanticChunker(BaseChunker):
     def __init__(
         self,
         chunk_size: int = 512,
+        chunk_overlap: int = 0,
         encoding_name: str = "cl100k_base",
     ) -> None:
         super().__init__(encoding_name=encoding_name)
         self.chunk_size = chunk_size
+        self.chunk_overlap = chunk_overlap
 
     async def chunk(
         self,
@@ -70,8 +72,23 @@ class SemanticChunker(BaseChunker):
                     )
                 )
                 chunk_index += 1
-                buffer = [sentence]
-                buffer_tokens = sent_tokens
+
+                # Carry the trailing chunk_overlap tokens' worth of sentences
+                # into the next buffer instead of starting empty (25-Jul-2026
+                # fix -- mirrors HierarchicalChunker._create_children's
+                # identical overlap-window pattern). 0 (default) preserves
+                # the prior no-overlap behavior exactly.
+                overlap_sentences: list[str] = []
+                overlap_tokens = 0
+                for s in reversed(buffer):
+                    t = self.count_tokens(s)
+                    if overlap_tokens + t <= self.chunk_overlap:
+                        overlap_sentences.insert(0, s)
+                        overlap_tokens += t
+                    else:
+                        break
+                buffer = [*overlap_sentences, sentence]
+                buffer_tokens = overlap_tokens + sent_tokens
             else:
                 buffer.append(sentence)
                 buffer_tokens += sent_tokens

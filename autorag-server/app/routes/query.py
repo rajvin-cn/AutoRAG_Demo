@@ -15,6 +15,7 @@ from app.core.database import AsyncSessionLocal, get_db
 from app.core.dependencies import get_organization_id, get_trace_id
 from app.core.state import format_pipeline_version
 from app.repositories.pipeline_repository import PipelineRepository
+from app.services.pipeline_service import PipelineService
 
 logger = structlog.get_logger(__name__)
 
@@ -50,6 +51,23 @@ async def query_pipeline(
             "request_id": trace_id,
         }
     pipeline_version = format_pipeline_version(pipeline.current_version)
+
+    # 25-Jul-2026 fix: this endpoint previously never read the pipeline's
+    # config_snapshot at all -- top_k was hardcoded to 5, retrieval always
+    # ran full hybrid+rerank, and no LLM override (temperature/provider/
+    # max_tokens) ever reached llm_svc.call(). Same real read path builder.py
+    # already uses for the LangGraph evaluation flow (PipelineService.
+    # get_active_config() -> pipeline_versions.config_snapshot for
+    # current_version). None (never a fabricated default) when the pipeline
+    # has no config yet -- every vc.get() below already has a safe default.
+    async with AsyncSessionLocal() as config_db:
+        vc = await PipelineService(config_db).get_active_config(
+            pipeline_id=pipeline_id,
+            organization_id=organization_id,
+        ) or {}
+    retrieval_mode = str(vc.get("retrieval_mode", "hybrid"))
+    reranker_enabled = bool(vc.get("reranker_enabled", True))
+    query_top_k = int(vc.get("top_k", 5))
 
     # 1. Input guardrails — PII mask + injection detection
     try:
@@ -113,6 +131,7 @@ async def query_pipeline(
                 version=pipeline_version,
                 organization_id=organization_id,
                 x_trace_id=trace_id,
+                mode=retrieval_mode,
             )
     except Exception as exc:
         logger.error("retrieval_failed", extra={"error": str(exc), "x_trace_id": trace_id})
@@ -123,19 +142,24 @@ async def query_pipeline(
             "request_id": trace_id,
         }
 
-    # 3. Cross-encoder reranking (Cohere Rerank v3)
-    try:
-        from app.services.rerank_service import RerankService
+    # 3. Cross-encoder reranking (Cohere Rerank v3) -- skippable via
+    # reranker_enabled (25-Jul-2026, Configurator wiring); default True
+    # preserves prior unconditional-rerank behavior exactly.
+    if reranker_enabled:
+        try:
+            from app.services.rerank_service import RerankService
 
-        reranked = await RerankService().rerank(
-            query=masked_query,
-            chunks=chunks,
-            top_k=5,
-            x_trace_id=trace_id,
-        )
-    except Exception as exc:
-        logger.warning("rerank_failed", extra={"error": str(exc), "x_trace_id": trace_id})
-        reranked = chunks[:5]
+            reranked = await RerankService().rerank(
+                query=masked_query,
+                chunks=chunks,
+                top_k=query_top_k,
+                x_trace_id=trace_id,
+            )
+        except Exception as exc:
+            logger.warning("rerank_failed", extra={"error": str(exc), "x_trace_id": trace_id})
+            reranked = chunks[:query_top_k]
+    else:
+        reranked = chunks[:query_top_k]
 
     # 4. Compress context + LLM generation
     try:
@@ -151,6 +175,9 @@ async def query_pipeline(
             prompt=f"Answer the question using only the context below.\n\nContext:\n{context}\n\nQuestion: {masked_query}\n\nAnswer:",
             x_trace_id=trace_id,
             organization_id=uuid.UUID(organization_id),
+            max_tokens=vc.get("max_tokens"),
+            temperature=vc.get("temperature"),
+            preferred_provider=vc.get("llm_provider"),
         )
         answer = llm_response.content
     except Exception as exc:

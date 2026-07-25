@@ -108,10 +108,25 @@ export const apiClient = {
   /** PATCH /pipelines/{id} — the only transition exposed: draft -> pending.
    * Fired by the Configurator wizard's step 6 ("Launch Pipeline") once a
    * draft pipeline (created after step 1) is ready to leave draft state. */
-  finalizePipeline: (pipelineId: string): Promise<Pipeline> =>
+  /**
+   * chunkStrategy/variantConfig (25-Jul-2026, Configurator wiring): the
+   * wizard's real chunking/retrieval/generation settings, made in steps 3-5
+   * -- after the draft pipeline already exists from step 1->2. Backend
+   * creates a real v2 with these applied (v1's pipeline_versions row is
+   * immutable) rather than silently discarding them into config_yaml.
+   */
+  finalizePipeline: (
+    pipelineId: string,
+    chunkStrategy?: ChunkStrategy,
+    variantConfig?: Record<string, unknown>,
+  ): Promise<Pipeline> =>
     apiFetch(`/api/v1/pipelines/${pipelineId}`, {
       method: "PATCH",
-      body: JSON.stringify({ status: "pending" }),
+      body: JSON.stringify({
+        status: "pending",
+        ...(chunkStrategy ? { chunk_strategy: chunkStrategy } : {}),
+        ...(variantConfig ? { variant_config: variantConfig } : {}),
+      }),
     }),
 
   /** GET /pipelines?project_id= — unwraps the paginated `{ pipelines, ... }` envelope. */

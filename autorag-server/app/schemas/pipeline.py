@@ -33,9 +33,17 @@ class PipelineFinalizeRequest(BaseModel):
     Configurator wizard's step 6 ("Launch Pipeline") completes. All other
     status transitions (running/ready/failed/decommissioned) are driven
     internally by the 9-agent loop, never via this client-facing route.
+
+    chunk_strategy/variant_config (25-Jul-2026, Configurator wiring): the
+    wizard's real chunking/retrieval/generation choices, made in steps 3-5 --
+    AFTER the draft pipeline (and its v1) already exist from step 1->2.
+    Optional: omitting both preserves the pipeline's existing config exactly
+    as before this field existed.
     """
 
     status: Literal["pending"]
+    chunk_strategy: Literal["semantic", "hierarchical", "late"] | None = None
+    variant_config: dict | None = None
 
 
 class PipelineResponse(BaseModel):

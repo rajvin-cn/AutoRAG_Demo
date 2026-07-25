@@ -305,3 +305,57 @@ class TestHybridSearch:
                 organization_id="org-a",
                 x_trace_id="unit-test-trace",
             )
+
+    async def test_dense_mode_skips_bm25_entirely(self) -> None:
+        """mode="dense" (25-Jul-2026, Configurator retrieval_mode wiring)
+        must never touch the DB session (bm25_search) or return anything
+        but the dense ranking, unmodified."""
+        mock_session = AsyncMock(spec=AsyncSession)
+        svc = SearchService(db=mock_session)
+
+        mock_vc = MagicMock()
+        mock_vc.similarity_search = AsyncMock(
+            return_value=[_chunk("d-a", 0.95), _chunk("d-b", 0.80)]
+        )
+
+        with patch.dict(sys.modules, {"app.services.vector_service": _mock_vector_service_module(mock_vc)}):
+            results = await svc.hybrid_search(
+                query_text="ECS scaling",
+                query_embedding=[0.1] * 768,
+                pipeline_id="pipe1",
+                version="v1",
+                organization_id="org-a",
+                x_trace_id="unit-test-trace",
+                mode="dense",
+            )
+
+        assert [r["chunk_id"] for r in results] == ["d-a", "d-b"]
+        mock_session.execute.assert_not_called()
+
+    async def test_default_mode_is_still_hybrid(self) -> None:
+        """mode's default must be byte-for-byte the prior (pre-mode-param)
+        behavior -- every existing caller omits it."""
+        mock_session = AsyncMock(spec=AsyncSession)
+
+        bm25_result = MagicMock()
+        bm25_result.fetchall.return_value = _make_rows(("b-c", 4.0))
+        mock_session.execute = AsyncMock(return_value=bm25_result)
+
+        svc = SearchService(db=mock_session)
+
+        mock_vc = MagicMock()
+        mock_vc.similarity_search = AsyncMock(return_value=[_chunk("d-a", 0.95)])
+
+        with patch.dict(sys.modules, {"app.services.vector_service": _mock_vector_service_module(mock_vc)}):
+            results = await svc.hybrid_search(
+                query_text="ECS scaling",
+                query_embedding=[0.1] * 768,
+                pipeline_id="pipe1",
+                version="v1",
+                organization_id="org-a",
+                x_trace_id="unit-test-trace",
+            )
+
+        mock_session.execute.assert_called_once()
+        all_ids = {r["chunk_id"] for r in results}
+        assert "d-a" in all_ids and "b-c" in all_ids

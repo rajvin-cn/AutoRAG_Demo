@@ -261,3 +261,143 @@ async def test_cache_write_failure_still_returns_api_result() -> None:
 
     assert result.content == "RAG combines retrieval with generation."
     assert result.cost_usd > 0.0
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# temperature (25-Jul-2026, Configurator wiring) -- cache key + payload
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+@pytest.mark.asyncio
+async def test_temperature_omitted_uses_prior_cache_key_format() -> None:
+    """Not passing temperature must produce the exact same cache key as
+    before this parameter existed -- existing cache entries stay valid."""
+    redis_mock = AsyncMock()
+    redis_mock.get.return_value = _CACHED_PAYLOAD
+
+    with (
+        patch("app.services.llm_service.get_settings", return_value=_make_settings()),
+        patch("app.services.llm_service._get_redis", return_value=redis_mock),
+        patch("app.metrics.CACHE_HITS") as mock_hits,
+        patch("app.metrics.CACHE_LATENCY") as mock_lat,
+        patch("app.metrics.CACHE_MISSES"),
+    ):
+        mock_hits.labels.return_value.inc = MagicMock()
+        mock_lat.labels.return_value.observe = MagicMock()
+
+        svc = LLMService()
+        await svc._call_provider(
+            prompt=PROMPT,
+            x_trace_id=TRACE,
+            model_name=MODEL,
+            provider_label=PROVIDER,
+            api_key="test-key",
+            base_url=BASE_URL,
+            max_tokens=256,
+        )
+
+    redis_mock.get.assert_awaited_once_with(CACHE_KEY)
+
+
+@pytest.mark.asyncio
+async def test_different_temperatures_do_not_share_cache_entry() -> None:
+    """Two calls with the same model+prompt but different temperature must
+    look up DIFFERENT cache keys -- they are not interchangeable responses."""
+    redis_mock = AsyncMock()
+    redis_mock.get.return_value = None  # force miss so we can inspect the key used
+
+    http_response = _mock_httpx_response()
+    httpx_client = AsyncMock()
+    httpx_client.__aenter__ = AsyncMock(return_value=httpx_client)
+    httpx_client.__aexit__ = AsyncMock(return_value=False)
+    httpx_client.post = AsyncMock(return_value=http_response)
+
+    with (
+        patch("app.services.llm_service.get_settings", return_value=_make_settings()),
+        patch("app.services.llm_service._get_redis", return_value=redis_mock),
+        patch("httpx.AsyncClient", return_value=httpx_client),
+        patch("app.metrics.CACHE_HITS"),
+        patch("app.metrics.CACHE_LATENCY") as mock_lat,
+        patch("app.metrics.CACHE_MISSES") as mock_misses,
+    ):
+        mock_lat.labels.return_value.observe = MagicMock()
+        mock_misses.labels.return_value.inc = MagicMock()
+
+        svc = LLMService()
+        await svc._call_provider(
+            prompt=PROMPT, x_trace_id=TRACE, model_name=MODEL, provider_label=PROVIDER,
+            api_key="test-key", base_url=BASE_URL, max_tokens=256, temperature=0.1,
+        )
+        await svc._call_provider(
+            prompt=PROMPT, x_trace_id=TRACE, model_name=MODEL, provider_label=PROVIDER,
+            api_key="test-key", base_url=BASE_URL, max_tokens=256, temperature=0.9,
+        )
+
+    keys_looked_up = [call.args[0] for call in redis_mock.get.await_args_list]
+    assert len(set(keys_looked_up)) == 2, "different temperatures collided on the same cache key"
+    assert CACHE_KEY not in keys_looked_up, "temperature-aware key must differ from the no-temperature key"
+
+
+@pytest.mark.asyncio
+async def test_temperature_included_in_outbound_payload() -> None:
+    redis_mock = AsyncMock()
+    redis_mock.get.return_value = None
+
+    http_response = _mock_httpx_response()
+    httpx_client = AsyncMock()
+    httpx_client.__aenter__ = AsyncMock(return_value=httpx_client)
+    httpx_client.__aexit__ = AsyncMock(return_value=False)
+    httpx_client.post = AsyncMock(return_value=http_response)
+
+    with (
+        patch("app.services.llm_service.get_settings", return_value=_make_settings()),
+        patch("app.services.llm_service._get_redis", return_value=redis_mock),
+        patch("httpx.AsyncClient", return_value=httpx_client),
+        patch("app.metrics.CACHE_HITS"),
+        patch("app.metrics.CACHE_LATENCY") as mock_lat,
+        patch("app.metrics.CACHE_MISSES") as mock_misses,
+    ):
+        mock_lat.labels.return_value.observe = MagicMock()
+        mock_misses.labels.return_value.inc = MagicMock()
+
+        svc = LLMService()
+        await svc._call_provider(
+            prompt=PROMPT, x_trace_id=TRACE, model_name=MODEL, provider_label=PROVIDER,
+            api_key="test-key", base_url=BASE_URL, max_tokens=256, temperature=0.42,
+        )
+
+    sent_payload = httpx_client.post.call_args.kwargs["json"]
+    assert sent_payload["temperature"] == 0.42
+
+
+@pytest.mark.asyncio
+async def test_temperature_omitted_has_no_payload_key() -> None:
+    """Prior behavior preserved exactly: no temperature key at all when unset."""
+    redis_mock = AsyncMock()
+    redis_mock.get.return_value = None
+
+    http_response = _mock_httpx_response()
+    httpx_client = AsyncMock()
+    httpx_client.__aenter__ = AsyncMock(return_value=httpx_client)
+    httpx_client.__aexit__ = AsyncMock(return_value=False)
+    httpx_client.post = AsyncMock(return_value=http_response)
+
+    with (
+        patch("app.services.llm_service.get_settings", return_value=_make_settings()),
+        patch("app.services.llm_service._get_redis", return_value=redis_mock),
+        patch("httpx.AsyncClient", return_value=httpx_client),
+        patch("app.metrics.CACHE_HITS"),
+        patch("app.metrics.CACHE_LATENCY") as mock_lat,
+        patch("app.metrics.CACHE_MISSES") as mock_misses,
+    ):
+        mock_lat.labels.return_value.observe = MagicMock()
+        mock_misses.labels.return_value.inc = MagicMock()
+
+        svc = LLMService()
+        await svc._call_provider(
+            prompt=PROMPT, x_trace_id=TRACE, model_name=MODEL, provider_label=PROVIDER,
+            api_key="test-key", base_url=BASE_URL, max_tokens=256,
+        )
+
+    sent_payload = httpx_client.post.call_args.kwargs["json"]
+    assert "temperature" not in sent_payload

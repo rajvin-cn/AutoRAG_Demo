@@ -119,6 +119,31 @@ async def create_pipeline_config(
     }
     config_yaml = yaml.dump(config, default_flow_style=False)
 
+    # 25-Jul-2026 fix: previously only chunk_strategy reached the pipeline's
+    # v1 config_snapshot (via PipelineService.create()'s own default) -- every
+    # other wizard setting below was baked into config_yaml only, which
+    # nothing at ingestion/retrieval/generation time ever reads back. This is
+    # exactly what GraphState.variant_config / get_active_config() already
+    # know how to consume (see ingestion.py/builder.py's vc.get(...) reads).
+    # min_unified_score (step5) is deliberately excluded -- CLAUDE.md Forbidden
+    # Pattern #2 forbids a configurable bypass of the >= 0.85 deployment gate.
+    # "hybrid+hyde" maps to the existing hyde_enabled flag builder.py already
+    # reads (bool(vc.get("hyde_enabled", False))) -- retrieval_mode itself
+    # only distinguishes dense vs hybrid at the SearchService.hybrid_search()
+    # level; HyDE is a separate, already-real mechanism layered on top.
+    variant_config = {
+        "chunk_size": body.step2.chunk_size,
+        "chunk_overlap": body.step2.chunk_overlap,
+        "retrieval_mode": "dense" if body.step3.retrieval_mode == "dense" else "hybrid",
+        "hyde_enabled": body.step3.retrieval_mode == "hybrid+hyde",
+        "top_k": body.step3.top_k,
+        "reranker_enabled": True,
+        "reranker": body.step3.reranker,
+        "llm_provider": body.step4.llm_provider,
+        "temperature": body.step4.temperature,
+        "max_tokens": body.step4.max_tokens,
+    }
+
     svc = PipelineService(db)
     pipeline = await svc.create(
         name=body.step1.name,
@@ -126,6 +151,7 @@ async def create_pipeline_config(
         organization_id=organization_id,
         x_trace_id=trace_id,
         chunk_strategy=body.step2.chunk_strategy,
+        variant_config=variant_config,
     )
 
     logger.info(

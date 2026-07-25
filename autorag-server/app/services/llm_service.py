@@ -158,6 +158,7 @@ class LLMService:
         base_url: str,
         max_tokens: int,
         agent_name: str = "unknown",
+        temperature: float | None = None,
     ) -> LLMResponse:
         """Make a single HTTP call to an OpenAI-compatible chat completions endpoint.
 
@@ -173,10 +174,18 @@ class LLMService:
         redis = _get_redis()
 
         # ── Redis cache lookup ─────────────────────────────────────────────
+        # temperature is part of the cache key (25-Jul-2026 fix, Configurator
+        # wiring) -- two requests for the same model+prompt at different
+        # temperatures are NOT interchangeable and must not share a cached
+        # response. Omitted (None) hashes identically to the prior key format,
+        # so existing cache entries for calls that never set temperature stay
+        # valid.
         cache_key = (
             "llm:"
             + hashlib.sha256(
-                f"{model_name}:{prompt}".encode("utf-8")
+                f"{model_name}:{temperature}:{prompt}".encode("utf-8")
+                if temperature is not None
+                else f"{model_name}:{prompt}".encode("utf-8")
             ).hexdigest()
         )
         cache_start = int(time.monotonic() * 1000)
@@ -222,6 +231,8 @@ class LLMService:
             "messages": [{"role": "user", "content": prompt}],
             "max_tokens": max_tokens,
         }
+        if temperature is not None:
+            payload["temperature"] = temperature
         headers = {
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
@@ -303,6 +314,8 @@ class LLMService:
         run_id: uuid.UUID | None = None,
         agent_name: str = "unknown",
         max_tokens: int | None = None,
+        temperature: float | None = None,
+        preferred_provider: str | None = None,
     ) -> LLMResponse:
         """Call LLM with automatic failover. Raises LLMProviderError if all fail.
 
@@ -310,6 +323,13 @@ class LLMService:
           1. Prompt injection guard -- raises GuardrailViolation if detected
           2. Redis cache check (inside _call_provider)
           3. Provider failover loop -- Gemini Flash 3.5 -> KiMi K2.6 -> Gemini 3.5
+
+        preferred_provider (25-Jul-2026, Configurator wiring): when set and
+        present in the resolved chain, that provider is tried FIRST -- the
+        other providers stay in the chain as real fallback, never removed.
+        The Gemini->KiMi->Gemini failover order is a reliability contract
+        (CLAUDE.md stack table), not something a pipeline config may weaken;
+        this only changes which provider gets first attempt.
         """
         # ── 1. Injection guard (ai-guardrails.md Rule 4) ──────────────────
         # Must run BEFORE any provider attempt -- fail closed (Rule 13).
@@ -352,6 +372,12 @@ class LLMService:
         # (resolve_chat_provider_chain(), app/core/config.py).
         providers: list[tuple[str, ProviderEndpoint]] = resolve_chat_provider_chain(settings)
 
+        if preferred_provider is not None:
+            preferred = [p for p in providers if p[0] == preferred_provider]
+            rest = [p for p in providers if p[0] != preferred_provider]
+            if preferred:
+                providers = preferred + rest
+
         last_failed_provider: str | None = None
         last_error_detail: str = "no providers attempted"
 
@@ -373,6 +399,7 @@ class LLMService:
                     base_url=endpoint.base_url,
                     max_tokens=tokens,
                     agent_name=agent_name,
+                    temperature=temperature,
                 )
 
                 # Prometheus success metrics (Rule 86 -- Prometheus export)

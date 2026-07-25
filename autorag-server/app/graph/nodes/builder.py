@@ -75,6 +75,8 @@ async def builder_node(state: GraphState) -> GraphState:
     vc = variant_config or {}
     top_k: int = int(vc.get("top_k", 5))
     hyde_enabled: bool = bool(vc.get("hyde_enabled", False))
+    retrieval_mode: str = str(vc.get("retrieval_mode", "hybrid"))
+    reranker_enabled: bool = bool(vc.get("reranker_enabled", True))
 
     logger.info(
         "builder_node_started",
@@ -241,15 +243,21 @@ async def builder_node(state: GraphState) -> GraphState:
             dense_top_k=int(vc.get("dense_top_k", 20)),
             bm25_top_k=int(vc.get("bm25_top_k", 20)),
             fused_top_k=int(vc.get("fused_top_k", 20)),
+            mode=retrieval_mode,
         )
 
     # 4c. Cross-encoder rerank (Cohere Rerank v3 primary, BGE-Reranker fallback)
-    reranked = await _rerank_svc.rerank(
-        query=query_text,
-        chunks=fused_chunks,
-        top_k=top_k,
-        x_trace_id=x_trace_id,
-    )
+    # -- skippable via reranker_enabled (25-Jul-2026, Configurator wiring);
+    # default True preserves prior unconditional-rerank behavior exactly.
+    if reranker_enabled:
+        reranked = await _rerank_svc.rerank(
+            query=query_text,
+            chunks=fused_chunks,
+            top_k=top_k,
+            x_trace_id=x_trace_id,
+        )
+    else:
+        reranked = fused_chunks[:top_k]
 
     # 4d. Optional HyDE: generate hypothetical doc, embed, re-run retrieval, merge
     hyde_document: str | None = None

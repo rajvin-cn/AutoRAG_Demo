@@ -162,6 +162,8 @@ async def finalize_pipeline(
             pipeline_id=pipeline_id,
             organization_id=organization_id,
             x_trace_id=trace_id,
+            chunk_strategy=body.chunk_strategy,
+            variant_config=body.variant_config,
         )
     except PipelineNotFoundError as exc:
         return {

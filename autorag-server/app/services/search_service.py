@@ -167,12 +167,20 @@ class SearchService(BaseService):
         dense_top_k: int = 20,
         bm25_top_k: int = 20,
         fused_top_k: int = 20,
+        mode: str = "hybrid",
     ) -> list[dict[str, Any]]:
         """Run full 3-stage retrieval pipeline.
 
         Step 1: Dense (pgvector cosine)  → top 20
         Step 2: BM25 keyword              → top 20
         Step 3: RRF fusion (k=60)         → top 20
+
+        mode="dense" (25-Jul-2026, Configurator retrieval_mode wiring) skips
+        BM25 + RRF entirely and returns the dense-only ranking directly --
+        for pipelines explicitly configured for pure dense retrieval. Any
+        other value (including the default) runs the full hybrid pipeline;
+        this was previously the only path, so mode="hybrid" is byte-for-byte
+        the prior behavior.
 
         fused_top_k defaults to dense_top_k/bm25_top_k (20), not the final
         answer size -- fusion's job is to pass a generous candidate pool
@@ -198,6 +206,18 @@ class SearchService(BaseService):
             organization_id=organization_id,
             top_k=dense_top_k,
         )
+
+        if mode == "dense":
+            logger.info(
+                "dense-only search complete",
+                extra={
+                    "x_trace_id": x_trace_id,
+                    "pipeline_id": pipeline_id,
+                    "version": version,
+                    "dense_count": len(dense),
+                },
+            )
+            return dense[:fused_top_k]
 
         bm25 = await self.bm25_search(
             query_text=query_text,

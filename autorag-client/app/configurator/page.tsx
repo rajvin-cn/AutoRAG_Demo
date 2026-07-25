@@ -62,7 +62,7 @@ function ConfiguratorWizard() {
   const [form, setForm] = useState({
     name: "", description: "", chunkStrategy: "semantic", topK: 5, chunkSize: 512, chunkOverlap: 64,
     retrievalMode: "hybrid", rerankEnabled: true, hydeEnabled: false, maxTokens: 4096,
-    llm: "gemini-flash-3.5", faithfulnessGate: 0.85, temperature: 0.1, sources: [] as string[],
+    llm: "gemini-flash-3.5", temperature: 0.1, sources: [] as string[],
   });
   const [launching, setLaunching] = useState(false);
   const [launchError, setLaunchError] = useState<string | null>(null);
@@ -154,7 +154,27 @@ function ConfiguratorWizard() {
     setLaunching(true);
     setLaunchError(null);
     try {
-      await apiClient.finalizePipeline(pipelineId);
+      // 25-Jul-2026 fix: previously finalizePipeline() only ever sent
+      // {status:"pending"} -- every setting from steps 3-5 below was
+      // collected in `form` and displayed in the review above, then
+      // silently discarded. retrievalMode's UI id "hyde" maps to the
+      // backend's "hybrid+hyde" (also folds in the separate hydeEnabled
+      // toggle -- either one turning HyDE on is real user intent).
+      // min_unified_score/PII are deliberately NOT included here -- see the
+      // step 1 comment on why those two are not wizard-configurable.
+      const backendRetrievalMode = form.retrievalMode === "dense" ? "dense" : "hybrid";
+      const hydeEnabled = form.hydeEnabled || form.retrievalMode === "hyde";
+      await apiClient.finalizePipeline(pipelineId, form.chunkStrategy as ChunkStrategy, {
+        chunk_size: form.chunkSize,
+        chunk_overlap: form.chunkOverlap,
+        retrieval_mode: backendRetrievalMode,
+        hyde_enabled: hydeEnabled,
+        top_k: form.topK,
+        reranker_enabled: form.rerankEnabled,
+        llm_provider: form.llm,
+        temperature: form.temperature,
+        max_tokens: form.maxTokens,
+      });
       toast({
         variant: "success",
         title: "Pipeline created",
@@ -270,19 +290,18 @@ function ConfiguratorWizard() {
                   Briefly describe what documents this pipeline will answer questions from.
                 </p>
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
-                <div>
-                  <label style={label}>Unified Score Gate</label>
-                  <select style={input} value={form.faithfulnessGate} onChange={(e) => set("faithfulnessGate", +e.target.value)}>
-                    <option value={0.85}>0.85 (Production)</option>
-                    <option value={0.70}>0.70 (Development)</option>
-                  </select>
-                </div>
-                <div>
-                  <label style={label}>PII Masking</label>
-                  <select style={input}>
-                    <option>Enabled (Required)</option>
-                  </select>
+              <div>
+                {/* Not a select: PII masking is mandatory, platform-wide,
+                    non-configurable (CLAUDE.md Forbidden Pattern #3) -- this
+                    is a status confirmation, never an input. Unified Score
+                    Gate removed 25-Jul-2026: it rendered as a configurable
+                    select but nothing ever read the value -- and wiring it
+                    for real would mean building a bypass of the >= 0.85
+                    deployment gate, which Forbidden Pattern #2 prohibits
+                    outright. */}
+                <label style={label}>PII Masking</label>
+                <div style={{ ...input, display: "flex", alignItems: "center", color: "var(--text-2)" }}>
+                  Enabled (Required)
                 </div>
               </div>
             </div>
@@ -306,7 +325,6 @@ function ConfiguratorWizard() {
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 14px", padding: "10px 16px", borderRadius: 10, background: "rgba(15,23,42,0.03)", border: "1px solid hsl(var(--border))" }}>
                 {[
                   { k: "Pipeline", v: form.name.trim() || "Untitled" },
-                  { k: "Score Gate", v: `≥ ${form.faithfulnessGate}` },
                   { k: "PII", v: "Enabled" },
                   { k: "Chunking", v: CHUNK_STRATEGIES.find((s) => s.id === form.chunkStrategy)?.label ?? "Default" },
                 ].map(({ k, v }, i, arr) => (
@@ -539,13 +557,14 @@ function ConfiguratorWizard() {
                 { label: "Pipeline Name",    value: form.name || "—"               },
                 { label: "Chunk Strategy",   value: form.chunkStrategy             },
                 { label: "Chunk Size",       value: `${form.chunkSize} tokens`     },
+                { label: "Chunk Overlap",    value: `${form.chunkOverlap} tokens`  },
                 { label: "Retrieval Mode",   value: form.retrievalMode             },
                 { label: "Top-K",            value: String(form.topK)              },
                 { label: "Cohere Rerank",    value: form.rerankEnabled ? "On" : "Off" },
                 { label: "HyDE",             value: form.hydeEnabled ? "On" : "Off"   },
                 { label: "LLM",              value: form.llm                       },
+                { label: "Temperature",      value: String(form.temperature)       },
                 { label: "Max Tokens",       value: String(form.maxTokens)         },
-                { label: "Score Gate",       value: `>= ${form.faithfulnessGate}`  },
               ].map(({ label: lbl, value }) => (
                 <div key={lbl} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid hsl(var(--border))" }}>
                   <span style={{ fontSize: 13, color: "var(--text-3)" }}>{lbl}</span>
@@ -652,7 +671,6 @@ function ConfiguratorWizard() {
                 { k: "Chunking",      v: step >= 3 ? (CHUNK_STRATEGIES.find((s) => s.id === form.chunkStrategy)?.label ?? "Default") : "Default" },
                 { k: "Retrieval",     v: step >= 4 ? (RETRIEVAL_MODES.find((m) => m.id === form.retrievalMode)?.label ?? "Default") : "Default" },
                 { k: "LLM",           v: step >= 5 ? (LLM_OPTIONS.find((l) => l.id === form.llm)?.label ?? "Default") : "Default" },
-                { k: "Score Gate",    v: `≥ ${form.faithfulnessGate}` },
               ].map(({ k, v }) => (
                 <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "7px 0", borderBottom: "1px solid hsl(var(--border))" }}>
                   <span style={{ fontSize: 12, color: "var(--text-3)" }}>{k}</span>
@@ -685,8 +703,12 @@ function ConfiguratorWizard() {
                 ))}
               </div>
               <div style={card}>
+                {/* Fixed platform constant, not pipeline-configurable (CLAUDE.md
+                    Forbidden Pattern #2 -- the >= 0.85 gate is non-bypassable).
+                    Hardcoded, not read from form state -- there is no field
+                    that could ever change this value. */}
                 <div style={{ ...head, fontSize: 14, color: "var(--text-1)", marginBottom: 10 }}>Unified Score Gate</div>
-                <div style={{ ...mono, fontSize: 28, fontWeight: 700, color: "#10B981", marginBottom: 4 }}>≥ {form.faithfulnessGate}</div>
+                <div style={{ ...mono, fontSize: 28, fontWeight: 700, color: "#10B981", marginBottom: 4 }}>≥ 0.85</div>
                 <div style={{ fontSize: 12, color: "var(--text-3)" }}>Pipeline must pass to deploy automatically. Score = 0.25R + 0.35Q + 0.25F − 0.10L − 0.05C</div>
               </div>
             </>

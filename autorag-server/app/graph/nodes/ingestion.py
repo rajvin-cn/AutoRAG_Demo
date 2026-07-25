@@ -85,18 +85,30 @@ def _build_chunker(
     """Return the chunker for the requested strategy with variant overrides applied."""
     vc = variant_config or {}
     chunk_size = int(vc.get("chunk_size", 1024))
+    # Sentinel default (not 0): distinguishes "chunk_overlap not set" (fall
+    # back to each chunker's own prior default) from an explicit user choice
+    # of 0 (no overlap) -- `vc.get("chunk_overlap", 0) or 32` would silently
+    # discard an intentional 0.
+    _overlap_unset = object()
+    raw_overlap = vc.get("chunk_overlap", _overlap_unset)
+    chunk_overlap = int(raw_overlap) if raw_overlap is not _overlap_unset else None
     if strategy == "hierarchical":
         return HierarchicalChunker(
             chunk_size=chunk_size,
             child_chunk_size=int(vc.get("child_chunk_size", 128)),
+            child_overlap=chunk_overlap if chunk_overlap is not None else 32,
         )
     if strategy == "late":
+        # No chunk_overlap parameter: LateChunker splits on embedding-similarity
+        # boundary shifts, not a fixed sliding window -- "overlap" doesn't map
+        # onto that algorithm the way it does for semantic/hierarchical, so this
+        # is a real, honest limitation rather than a fabricated no-op parameter.
         return LateChunker(
             embedder=_LateChunkEmbedder(),
             chunk_size=chunk_size,
             similarity_threshold=float(vc.get("late_similarity_threshold", 0.5)),
         )
-    return SemanticChunker(chunk_size=chunk_size)
+    return SemanticChunker(chunk_size=chunk_size, chunk_overlap=chunk_overlap if chunk_overlap is not None else 0)
 
 
 def _get_supabase_client() -> Client:

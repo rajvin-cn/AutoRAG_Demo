@@ -100,6 +100,61 @@ class TestSemanticChunker:
 
 
 # ──────────────────────────────────────────────────────────────
+# Semantic — chunk_overlap (25-Jul-2026, Configurator wiring)
+# ──────────────────────────────────────────────────────────────
+
+
+class TestSemanticChunkerOverlap:
+    @pytest.mark.asyncio
+    async def test_default_zero_overlap_is_unchanged_behavior(self) -> None:
+        """chunk_overlap=0 (the default) must produce byte-identical output
+        to a chunker built before this parameter existed."""
+        page = _make_page(
+            "Sentence one here. Sentence two here. "
+            "Sentence three here. Sentence four here. "
+            "Sentence five here. Sentence six here."
+        )
+        no_overlap = SemanticChunker(chunk_size=10, chunk_overlap=0)
+        results = await no_overlap.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
+        # No sentence should repeat across chunk boundaries.
+        seen: set[str] = set()
+        for r in results:
+            for sent in r.chunk_text.split(". "):
+                assert sent not in seen, f"'{sent}' repeated with chunk_overlap=0"
+                seen.add(sent)
+
+    @pytest.mark.asyncio
+    async def test_overlap_repeats_trailing_sentence_in_next_chunk(self) -> None:
+        page = _make_page(
+            "Sentence one here. Sentence two here. "
+            "Sentence three here. Sentence four here. "
+            "Sentence five here. Sentence six here."
+        )
+        chunker = SemanticChunker(chunk_size=10, chunk_overlap=4)
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
+        assert len(results) >= 2
+        # The last sentence of chunk N should reappear at the start of chunk N+1.
+        for i in range(len(results) - 1):
+            last_sentence_of_current = results[i].chunk_text.split(". ")[-1].rstrip(".")
+            assert results[i + 1].chunk_text.startswith(last_sentence_of_current), (
+                f"chunk {i + 1} does not carry overlap from chunk {i}"
+            )
+
+    @pytest.mark.asyncio
+    async def test_overlap_never_exceeds_configured_budget(self) -> None:
+        page = _make_page(
+            "Sentence one here. Sentence two here. "
+            "Sentence three here. Sentence four here. "
+            "Sentence five here. Sentence six here."
+        )
+        chunker = SemanticChunker(chunk_size=10, chunk_overlap=4)
+        results = await chunker.chunk(page.content, _meta(page), x_trace_id=TRACE_ID)
+        # Overlap window itself must respect the chunk_overlap token budget.
+        for r in results:
+            assert r.token_count <= chunker.chunk_size + chunker.chunk_overlap
+
+
+# ──────────────────────────────────────────────────────────────
 # Hierarchical Chunker
 # ──────────────────────────────────────────────────────────────
 

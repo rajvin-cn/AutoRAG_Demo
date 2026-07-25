@@ -47,6 +47,7 @@ class PipelineService(BaseService):
         chunk_strategy: str | None = None,
         embedding_model: str = "gemini-embedding-2",
         status: str | None = None,
+        variant_config: dict | None = None,
     ) -> dict:
         """Create a new pipeline row and log a pipeline_created audit event.
 
@@ -61,6 +62,19 @@ class PipelineService(BaseService):
                 Configurator wizard creates the pipeline in 'draft' right after
                 step 1. Omitted, the column's own server_default ('pending')
                 applies, preserving prior behavior for any other caller.
+            variant_config: Structured retrieval/chunking/generation settings
+                from the Configurator wizard (chunk_size, chunk_overlap,
+                retrieval_mode, top_k, reranker_enabled, llm_provider,
+                temperature, max_tokens) -- 25-Jul-2026 fix. Previously these
+                were only ever baked into the write-only config_yaml blob and
+                never reached v1's config_snapshot, so get_active_config()
+                (below) had nothing but chunk_strategy/embedding_model to seed
+                GraphState.variant_config with at ingestion/retrieval/
+                generation time -- every wizard setting past chunk_strategy
+                was silently discarded. None of the fields here are fabricated
+                defaults: they're exactly what the wizard's own Pydantic
+                schema (ConfiguratorRequest, routes/configurator.py) declares
+                and the user submitted.
 
         Returns:
             Dict representation of the created Pipeline.
@@ -102,6 +116,11 @@ class PipelineService(BaseService):
         # integration test failure, UniqueViolationError on
         # uq_pipeline_versions_vector_table).
         vector_table_name = f"pipeline_chunks:{pipeline.id}:v1"
+        config_snapshot: dict | None = None
+        if chunk_strategy or variant_config:
+            config_snapshot = {"chunk_strategy": chunk_strategy, "embedding_model": embedding_model}
+            if variant_config:
+                config_snapshot.update(variant_config)
         await self._version_repo.create(
             pipeline_id=pipeline.id,
             organization_id=org_uuid,
@@ -109,9 +128,7 @@ class PipelineService(BaseService):
             vector_table_name=vector_table_name,
             chunk_strategy=chunk_strategy or "semantic",
             embedding_model=embedding_model,
-            config_snapshot={"chunk_strategy": chunk_strategy, "embedding_model": embedding_model}
-            if chunk_strategy
-            else None,
+            config_snapshot=config_snapshot,
         )
 
         await self._audit.insert(
@@ -171,6 +188,8 @@ class PipelineService(BaseService):
         pipeline_id: str,
         organization_id: str,
         x_trace_id: str,
+        chunk_strategy: str | None = None,
+        variant_config: dict | None = None,
     ) -> dict:
         """Transition a pipeline out of 'draft' once the Configurator wizard
         completes (step 6, "Launch Pipeline"). The only status this ever
@@ -181,6 +200,24 @@ class PipelineService(BaseService):
             pipeline_id: Target pipeline UUID string.
             organization_id: Tenant UUID string -- access control.
             x_trace_id: Request correlation ID.
+            chunk_strategy: Real value from wizard step 3, if it differs from
+                what was set when the draft pipeline was created back at step
+                1->2 (the draft is created before the user ever reaches step
+                3, so this is often the first time the real choice is known).
+            variant_config: Structured retrieval/chunking/generation settings
+                collected across wizard steps 3-5 (25-Jul-2026 fix). v1's
+                pipeline_versions row was already created back at step 1->2
+                with only chunk_strategy/embedding_model -- pipeline_versions
+                rows are immutable after creation by design (see
+                PipelineVersionRepository's module docstring), so this can't
+                retroactively edit v1. Instead, when either argument is real
+                (non-None), this creates a real v2 via the same version-bump
+                mechanism the apply-improvement/optimizer loop already uses
+                (create_version(), see its own history-fix comment) and
+                points current_version at it -- so get_active_config() (used
+                by every real read path: ingestion.py/builder.py/query.py)
+                resolves the pipeline's ACTUAL configured settings, not v1's
+                near-empty snapshot.
 
         Returns:
             Dict representation of the updated pipeline.
@@ -195,6 +232,34 @@ class PipelineService(BaseService):
         if pipeline is None:
             raise PipelineNotFoundError(
                 f"Pipeline {pipeline_id} not found in org {organization_id}."
+            )
+
+        if chunk_strategy or variant_config:
+            new_version = pipeline.current_version + 1
+            vector_table_name = f"pipeline_chunks:{pipeline_id}:v{new_version}"
+            resolved_chunk_strategy = chunk_strategy or pipeline.chunk_strategy or "semantic"
+
+            config_snapshot: dict = {
+                "chunk_strategy": resolved_chunk_strategy,
+                "embedding_model": pipeline.embedding_model,
+            }
+            if variant_config:
+                config_snapshot.update(variant_config)
+
+            await self._repo.update_current_version(
+                pipeline_id=pip_uuid,
+                organization_id=org_uuid,
+                current_version=new_version,
+                chunk_strategy=chunk_strategy,
+            )
+            await self._version_repo.create(
+                pipeline_id=pip_uuid,
+                organization_id=org_uuid,
+                version_number=new_version,
+                vector_table_name=vector_table_name,
+                chunk_strategy=resolved_chunk_strategy,
+                embedding_model=pipeline.embedding_model,
+                config_snapshot=config_snapshot,
             )
 
         await self._repo.update_status(
