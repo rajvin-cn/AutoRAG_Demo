@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { X, CheckCircle2, Key } from "lucide-react";
+import Link from "next/link";
+import { X, CheckCircle2, Key, ArrowRight } from "lucide-react";
 
 /* ─── SIGN IN MODAL ───
  * The other modals previously here (Solutions/Docs/About/Contact) were
@@ -88,6 +89,17 @@ export function SignInModal({ isOpen, onClose, onOpenSandbox }: SignInModalProps
                 >
                   Sign In
                 </button>
+              </div>
+
+              <div className="pt-2 text-center">
+                <Link
+                  href="/login"
+                  onClick={onClose}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-indigo-600 transition-colors"
+                >
+                  <span>Have a real AutoRAG account? Sign in at /login</span>
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
               </div>
             </>
           )}
