@@ -3,7 +3,6 @@
 import { useState, useEffect, useRef } from "react";
 import {
   MessageSquare,
-  Sparkles,
   Send,
   X,
   Upload,
@@ -23,6 +22,7 @@ import {
   ArrowUpRight,
   BarChart2,
 } from "lucide-react";
+import { AutoRagIcon } from "./AutoRagIcon";
 
 type DatasetId = "enterprise" | "legal" | "soc2" | "healthcare";
 
@@ -353,9 +353,7 @@ console.log(answer.citations);`,
         {/* Header */}
         <div className="p-4 sm:p-5 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-orange-500/20 font-bold">
-              <Sparkles className="w-5 h-5" />
-            </div>
+            <AutoRagIcon size={44} thinking={isProcessing} />
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base sm:text-lg font-black text-white tracking-tight">AutoRAG Interactive Marketing Assistant</h3>

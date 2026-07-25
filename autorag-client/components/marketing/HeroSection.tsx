@@ -1,7 +1,8 @@
 "use client";
 
-import { ArrowRight, Play, ShieldCheck, Sparkles, Cpu, Layers, MessageSquare } from "lucide-react";
+import { ArrowRight, Play, ShieldCheck, Sparkles, Cpu, Layers } from "lucide-react";
 import { AgentOrchestratorWheel } from "./AgentOrchestratorWheel";
+import { AutoRagIcon } from "./chatbot/AutoRagIcon";
 
 interface HeroSectionProps {
   onOpenSandbox: () => void;
@@ -60,7 +61,7 @@ export function HeroSection({ onOpenSandbox, onOpenChat }: HeroSectionProps) {
                 onClick={onOpenChat}
                 className="w-full sm:w-auto flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-semibold text-amber-300 border border-amber-400/30 hover:border-amber-400/60 hover:bg-white/5 rounded-xl transition-all"
               >
-                <MessageSquare className="w-4 h-4 text-amber-400" />
+                <AutoRagIcon size={20} />
                 <span>Try Marketing AI Chat</span>
               </button>
             </div>

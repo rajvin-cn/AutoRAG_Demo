@@ -18,8 +18,8 @@ import { ContactSection } from "@/components/marketing/ContactSection";
 import { Footer } from "@/components/marketing/Footer";
 import { RagSimulatorModal } from "@/components/marketing/RagSimulatorModal";
 import { ScrollToTop } from "@/components/marketing/ScrollToTop";
-import { MarketingChatWidget } from "@/components/marketing/MarketingChatWidget";
-import { MarketingChatLauncher } from "@/components/marketing/MarketingChatLauncher";
+import { MarketingChatWidget } from "@/components/marketing/chatbot/MarketingChatWidget";
+import { MarketingChatLauncher } from "@/components/marketing/chatbot/MarketingChatLauncher";
 
 export default function MarketingHomePage() {
   const [simulatorOpen, setSimulatorOpen] = useState(false);
