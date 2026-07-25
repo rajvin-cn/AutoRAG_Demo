@@ -20,6 +20,7 @@ import {
   Zap,
   CheckCircle2,
   Send,
+  MessageSquare,
 } from "lucide-react";
 import { SignInModal } from "./NavModals";
 
@@ -39,9 +40,10 @@ const SOLUTIONS_ITEMS = [
 
 interface NavbarProps {
   onOpenSandbox: () => void;
+  onOpenChat: () => void;
 }
 
-export function Navbar({ onOpenSandbox }: NavbarProps) {
+export function Navbar({ onOpenSandbox, onOpenChat }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -335,6 +337,14 @@ export function Navbar({ onOpenSandbox }: NavbarProps) {
             {/* Right Side */}
             <div className="hidden sm:flex items-center gap-3">
               <button
+                onClick={onOpenChat}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded-full transition-all duration-200 cursor-pointer"
+              >
+                <MessageSquare className="w-3.5 h-3.5" />
+                <span>Try AI Chat</span>
+              </button>
+
+              <button
                 onClick={() => setSignInModalOpen(true)}
                 className="px-4 py-2 text-xs font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-all duration-200 cursor-pointer"
               >
@@ -363,6 +373,13 @@ export function Navbar({ onOpenSandbox }: NavbarProps) {
           {/* Mobile Drawer */}
           {mobileMenuOpen && (
             <div className="lg:hidden mt-3 p-5 rounded-3xl bg-white border border-slate-200 shadow-2xl flex flex-col gap-3 animate-fade-in-marketing">
+              <button
+                onClick={() => { setMobileMenuOpen(false); onOpenChat(); }}
+                className="px-3 py-2 text-left text-sm font-extrabold text-orange-600 bg-orange-50 hover:bg-orange-100 rounded-xl transition-colors flex items-center gap-2"
+              >
+                <MessageSquare className="w-4 h-4" />
+                <span>Try AI Chat</span>
+              </button>
               <button onClick={() => scrollToSection("features")} className="px-3 py-2 text-left text-sm font-extrabold text-slate-800 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors flex items-center justify-between">
                 <span>Features</span>
                 <ChevronDown className="w-4 h-4 text-slate-400" />

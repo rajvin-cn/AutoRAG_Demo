@@ -1,13 +1,14 @@
 "use client";
 
-import { ArrowRight, Play, ShieldCheck, Sparkles, Cpu, Layers } from "lucide-react";
+import { ArrowRight, Play, ShieldCheck, Sparkles, Cpu, Layers, MessageSquare } from "lucide-react";
 import { AgentOrchestratorWheel } from "./AgentOrchestratorWheel";
 
 interface HeroSectionProps {
   onOpenSandbox: () => void;
+  onOpenChat: () => void;
 }
 
-export function HeroSection({ onOpenSandbox }: HeroSectionProps) {
+export function HeroSection({ onOpenSandbox, onOpenChat }: HeroSectionProps) {
   return (
     <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden bg-dark-mesh">
       <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[800px] h-[450px] bg-gradient-to-tr from-orange-500/10 via-amber-500/10 to-orange-600/10 blur-3xl rounded-full pointer-events-none -z-10 animate-float-glow" />
@@ -53,6 +54,14 @@ export function HeroSection({ onOpenSandbox }: HeroSectionProps) {
               >
                 <Play className="w-4 h-4 text-amber-400 fill-amber-400" />
                 <span>See a Pipeline Run</span>
+              </button>
+
+              <button
+                onClick={onOpenChat}
+                className="w-full sm:w-auto flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-semibold text-amber-300 border border-amber-400/30 hover:border-amber-400/60 hover:bg-white/5 rounded-xl transition-all"
+              >
+                <MessageSquare className="w-4 h-4 text-amber-400" />
+                <span>Try Marketing AI Chat</span>
               </button>
             </div>
 

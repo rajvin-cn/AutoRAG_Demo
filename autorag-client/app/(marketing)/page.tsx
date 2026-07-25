@@ -18,16 +18,24 @@ import { ContactSection } from "@/components/marketing/ContactSection";
 import { Footer } from "@/components/marketing/Footer";
 import { RagSimulatorModal } from "@/components/marketing/RagSimulatorModal";
 import { ScrollToTop } from "@/components/marketing/ScrollToTop";
+import { MarketingChatWidget } from "@/components/marketing/MarketingChatWidget";
+import { MarketingChatLauncher } from "@/components/marketing/MarketingChatLauncher";
 
 export default function MarketingHomePage() {
   const [simulatorOpen, setSimulatorOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+
+  const handleOpenBookDemo = () => {
+    setChatOpen(false);
+    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-orange-500 selection:text-white">
-      <Navbar onOpenSandbox={() => setSimulatorOpen(true)} />
+      <Navbar onOpenSandbox={() => setSimulatorOpen(true)} onOpenChat={() => setChatOpen(true)} />
 
       <main>
-        <HeroSection onOpenSandbox={() => setSimulatorOpen(true)} />
+        <HeroSection onOpenSandbox={() => setSimulatorOpen(true)} onOpenChat={() => setChatOpen(true)} />
         <SolutionsSection />
         <ArchitectureSection />
         <AgentsSection />
@@ -45,6 +53,8 @@ export default function MarketingHomePage() {
       <Footer />
 
       <RagSimulatorModal isOpen={simulatorOpen} onClose={() => setSimulatorOpen(false)} />
+      <MarketingChatWidget isOpen={chatOpen} onClose={() => setChatOpen(false)} onOpenBookDemo={handleOpenBookDemo} />
+      <MarketingChatLauncher onClick={() => setChatOpen(true)} />
       <ScrollToTop />
     </div>
   );
