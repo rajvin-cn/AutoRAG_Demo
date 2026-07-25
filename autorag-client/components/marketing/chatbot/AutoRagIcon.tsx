@@ -78,9 +78,12 @@ export function AutoRagIcon({
       )}
 
       {showGreeting && (
-        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-52 px-3.5 py-2.5 rounded-2xl bg-white text-slate-900 text-xs font-semibold text-center leading-snug break-words shadow-xl animate-fade-in-up">
+        // Anchored to the icon's right edge, not centered: the launcher sits
+        // close to the viewport's right edge (bottom-6 right-6), so a
+        // centered bubble would push its right half off-screen and clip.
+        <div className="absolute bottom-full right-0 mb-3 w-52 max-w-[70vw] px-3.5 py-2.5 rounded-2xl bg-white text-slate-900 text-xs font-semibold text-center leading-snug break-words shadow-xl animate-fade-in-up">
           {greetingText}
-          <span className="absolute top-full left-1/2 -translate-x-1/2 w-3 h-3 bg-white rotate-45 -mt-1.5" />
+          <span className="absolute top-full right-5 w-3 h-3 bg-white rotate-45 -mt-1.5" />
         </div>
       )}
     </div>

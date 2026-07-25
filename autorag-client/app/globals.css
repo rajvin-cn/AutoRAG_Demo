@@ -544,6 +544,14 @@ body {
   animation: spinSlow 30s linear infinite;
 }
 
+@keyframes reverseSpin {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+.animate-reverse-spin {
+  animation: reverseSpin 24s linear infinite;
+}
+
 /* Subtle vertical floating effect */
 @keyframes floatSlow {
   0%, 100% { transform: translateY(0px); }
