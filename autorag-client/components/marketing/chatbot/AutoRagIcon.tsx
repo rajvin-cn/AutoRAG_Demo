@@ -19,14 +19,18 @@ export function AutoRagIcon({
   thinking = false,
   showNotificationBadge = false,
   showGreeting = false,
-  greetingText = "Hi, I'm AIRA — your AutoRAG assistant",
+  greetingText = "Hi, I'm AIRA — your AI assistant",
   className = "",
 }: AutoRagIconProps) {
   return (
-    <div
-      className={`relative inline-flex shrink-0 overflow-visible transition-transform duration-200 ease-out hover:scale-[1.03] hover:-translate-y-0.5 active:scale-[0.96] ${className}`}
-      style={{ width: size, height: size }}
-    >
+    // Icon and greeting label share one centered flex column, anchored as a
+    // single unit, so the icon is never off-center relative to the (wider)
+    // label below it -- and both stay fully on-screen together.
+    <div className={`inline-flex flex-col items-center gap-2 ${className}`}>
+      <div
+        className="relative shrink-0 transition-transform duration-200 ease-out hover:scale-[1.03] hover:-translate-y-0.5 active:scale-[0.96]"
+        style={{ width: size, height: size }}
+      >
       <svg
         width={size}
         height={size}
@@ -73,17 +77,14 @@ export function AutoRagIcon({
         {thinking && <circle cx="32" cy="25" r="14" fill="none" stroke="white" strokeOpacity="0.5" strokeWidth="1.5" className="animate-ping" />}
       </svg>
 
-      {showNotificationBadge && (
-        <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-orange-500 border-2 border-slate-950 animate-pulse" />
-      )}
+        {showNotificationBadge && (
+          <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-orange-500 border-2 border-slate-950 animate-pulse" />
+        )}
+      </div>
 
       {showGreeting && (
-        // Anchored to the icon's right edge, not centered: the launcher sits
-        // close to the viewport's right edge (bottom-6 right-6), so a
-        // centered bubble would push its right half off-screen and clip.
-        <div className="absolute bottom-full right-0 mb-3 w-52 max-w-[70vw] px-3.5 py-2.5 rounded-2xl bg-white text-slate-900 text-xs font-semibold text-center leading-snug break-words shadow-xl animate-fade-in-up">
+        <div className="w-36 max-w-[55vw] px-2.5 py-1.5 rounded-xl bg-slate-900/85 backdrop-blur-sm text-[11px] font-semibold text-white text-center leading-snug break-words shadow-lg animate-fade-in-up">
           {greetingText}
-          <span className="absolute top-full right-5 w-3 h-3 bg-white rotate-45 -mt-1.5" />
         </div>
       )}
     </div>

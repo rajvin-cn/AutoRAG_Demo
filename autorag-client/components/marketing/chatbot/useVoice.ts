@@ -31,6 +31,10 @@ function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
+// Indian-English female voice names shipped by common browser/OS voice
+// packs (Windows SAPI, Chrome/Android, macOS/iOS all ship at least one).
+const INDIAN_FEMALE_VOICE_NAME_HINTS = ["heera", "veena", "priya", "google हिन्दी", "raveena", "aditi"];
+
 const FEMALE_VOICE_NAME_HINTS = [
   "female",
   "zira",
@@ -48,8 +52,13 @@ function pickFemaleVoice(): SpeechSynthesisVoice | null {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
   const voices = window.speechSynthesis.getVoices();
   if (voices.length === 0) return null;
+
+  // Prefer a named Indian-English female voice, then any en-IN voice, then
+  // any generically-named female voice, then any English voice at all.
+  const indianNamed = voices.find((v) => INDIAN_FEMALE_VOICE_NAME_HINTS.some((hint) => v.name.toLowerCase().includes(hint)));
+  const indianLocale = voices.find((v) => v.lang.toLowerCase() === "en-in");
   const female = voices.find((v) => FEMALE_VOICE_NAME_HINTS.some((hint) => v.name.toLowerCase().includes(hint)));
-  return female ?? voices.find((v) => v.lang.startsWith("en")) ?? voices[0];
+  return indianNamed ?? indianLocale ?? female ?? voices.find((v) => v.lang.startsWith("en")) ?? voices[0];
 }
 
 /**
@@ -101,7 +110,7 @@ export function useVoice() {
     const recognition = new Ctor();
     recognition.continuous = false;
     recognition.interimResults = true;
-    recognition.lang = "en-US";
+    recognition.lang = "en-IN";
     recognition.onresult = (event) => {
       let transcript = "";
       for (let i = event.resultIndex; i < event.results.length; i++) {

@@ -167,16 +167,16 @@ export function AgentOrchestratorWheel() {
       {/* 9 outer agent node cards, perfectly centered on their radial position */}
       {AGENTS_DATA.map((ag, idx) => {
         const angle = (idx * (360 / agentCount) - 90) * (Math.PI / 180);
-        const radius = 180;
-        const x = Math.cos(angle) * radius;
-        const y = Math.sin(angle) * radius;
+        const radiusPct = (180 / 500) * 100; // radius as % of the 500-unit viewBox, so cards scale with the container instead of using fixed pixels (which overlapped whenever the rendered wheel was narrower than 500px)
+        const xPct = Math.cos(angle) * radiusPct;
+        const yPct = Math.sin(angle) * radiusPct;
         const isActive = activeAgentIndex === idx;
 
         return (
           <motion.div
             key={ag.id}
-            className="absolute left-1/2 top-1/2 z-30 cursor-pointer"
-            style={{ transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))` }}
+            className="absolute z-30 cursor-pointer"
+            style={{ left: `calc(50% + ${xPct}%)`, top: `calc(50% + ${yPct}%)`, transform: "translate(-50%, -50%)" }}
             whileHover={{ scale: 1.12, zIndex: 50 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => {
