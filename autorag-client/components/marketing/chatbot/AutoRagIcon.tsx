@@ -4,18 +4,27 @@ interface AutoRagIconProps {
   size?: number;
   thinking?: boolean;
   showNotificationBadge?: boolean;
+  showGreeting?: boolean;
+  greetingText?: string;
   className?: string;
 }
 
 /**
- * Squircle-framed AutoRAG assistant mark: gradient chat bubble containing a
- * small "A"-shaped neural graph (User Prompt -> Retrieval Core -> AI Model),
- * used for the chatbot header, its launcher button, and the Hero CTA.
+ * Squircle-framed AutoRAG assistant avatar: a stylized human bust
+ * (illustrated, not a photo) on the same gradient canvas/interaction
+ * pattern used everywhere else (chatbot header, launcher, Hero CTA).
  */
-export function AutoRagIcon({ size = 44, thinking = false, showNotificationBadge = false, className = "" }: AutoRagIconProps) {
+export function AutoRagIcon({
+  size = 44,
+  thinking = false,
+  showNotificationBadge = false,
+  showGreeting = false,
+  greetingText = "Hi, I'm AIRA — your AutoRAG assistant",
+  className = "",
+}: AutoRagIconProps) {
   return (
     <div
-      className={`relative inline-flex shrink-0 transition-transform duration-200 ease-out hover:scale-[1.03] hover:-translate-y-0.5 active:scale-[0.96] ${className}`}
+      className={`relative inline-flex shrink-0 overflow-visible transition-transform duration-200 ease-out hover:scale-[1.03] hover:-translate-y-0.5 active:scale-[0.96] ${className}`}
       style={{ width: size, height: size }}
     >
       <svg
@@ -30,36 +39,49 @@ export function AutoRagIcon({ size = 44, thinking = false, showNotificationBadge
             <stop offset="0%" stopColor="#FFB347" />
             <stop offset="100%" stopColor="#F97316" />
           </linearGradient>
+          <clipPath id="autorag-icon-clip">
+            <rect x="1" y="1" width="62" height="62" rx="19" />
+          </clipPath>
         </defs>
 
         {/* Squircle canvas */}
         <rect x="1" y="1" width="62" height="62" rx="19" fill="url(#autorag-icon-grad)" />
 
-        {/* Geometric chat bubble, lower-left tail */}
-        <path
-          d="M14 20 h36 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 H24 l-8 7 v-7 h-2 a4 4 0 0 1 -4 -4 v-16 a4 4 0 0 1 4 -4 Z"
-          fill="none"
-          stroke="white"
-          strokeWidth="2.75"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
+        {/* Stylized human bust avatar, clipped to the squircle */}
+        <g clipPath="url(#autorag-icon-clip)">
+          {/* Shoulders, tapering into a visible neck rather than a floating head */}
+          <ellipse cx="32" cy="64" rx="17" ry="14" fill="white" fillOpacity="0.95" />
+          <path d="M27 34 L26 42 Q32 46 38 42 L37 34 Z" fill="white" fillOpacity="0.95" />
 
-        {/* "A"-shaped neural graph: User Prompt -> Retrieval Core -> AI Model */}
-        <line x1="32" y1="24" x2="24" y2="36" stroke="white" strokeWidth="1.5" strokeOpacity="0.85" />
-        <line x1="32" y1="24" x2="40" y2="36" stroke="white" strokeWidth="1.5" strokeOpacity="0.85" />
-        <line x1="27" y1="31.5" x2="37" y2="31.5" stroke="white" strokeWidth="1.5" strokeOpacity="0.85" />
+          {/* Head */}
+          <circle cx="32" cy="25" r="10" fill="white" fillOpacity="0.95" className={thinking ? "animate-pulse" : ""} />
+          {/* Hairline, for a human (not android) silhouette */}
+          <path d="M22.3 23 A9.7 9.7 0 0 1 41.7 23 Q37 18 32 18 Q27 18 22.3 23 Z" fill="#3B2A1E" fillOpacity="0.85" />
 
-        <circle cx="24" cy="36" r="2.4" fill="white" />
-        <circle cx="40" cy="36" r="2.4" fill="white" />
-        <circle cx="32" cy="24" r="2.6" fill="white" className={thinking ? "animate-ping" : ""} />
+          {/* Face: eyes + a calm smile */}
+          <circle cx="28" cy="25" r="1.3" fill="#F97316" />
+          <circle cx="36" cy="25" r="1.3" fill="#F97316" />
+          <path d="M27.5 30 q4.5 3.5 9 0" fill="none" stroke="#F97316" strokeWidth="1.4" strokeLinecap="round" />
+        </g>
 
-        {/* Central intelligence sparkle */}
-        <path d="M32 18.5 l1.1 2.7 2.7 1.1 -2.7 1.1 -1.1 2.7 -1.1 -2.7 -2.7 -1.1 2.7 -1.1 Z" fill="white" />
+        {/* Futuristic HUD ring + orbiting sensor nodes around the head */}
+        <circle cx="32" cy="25" r="15" fill="none" stroke="#FDE7CE" strokeOpacity="0.65" strokeWidth="1" strokeDasharray="1.5 3" className={thinking ? "animate-spin-slow" : ""} />
+        <circle cx="47" cy="25" r="1.6" fill="#FDE7CE" fillOpacity="0.9" />
+        <circle cx="17" cy="25" r="1.2" fill="#FDE7CE" fillOpacity="0.7" />
+
+        {/* Thinking indicator ring around the head */}
+        {thinking && <circle cx="32" cy="25" r="14" fill="none" stroke="white" strokeOpacity="0.5" strokeWidth="1.5" className="animate-ping" />}
       </svg>
 
       {showNotificationBadge && (
         <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-orange-500 border-2 border-slate-950 animate-pulse" />
+      )}
+
+      {showGreeting && (
+        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-52 px-3.5 py-2.5 rounded-2xl bg-white text-slate-900 text-xs font-semibold text-center leading-snug break-words shadow-xl animate-fade-in-up">
+          {greetingText}
+          <span className="absolute top-full left-1/2 -translate-x-1/2 w-3 h-3 bg-white rotate-45 -mt-1.5" />
+        </div>
       )}
     </div>
   );

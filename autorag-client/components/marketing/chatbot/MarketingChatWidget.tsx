@@ -21,8 +21,13 @@ import {
   FileCheck,
   ArrowUpRight,
   BarChart2,
+  Volume2,
+  VolumeX,
+  Mic,
+  MicOff,
 } from "lucide-react";
 import { AutoRagIcon } from "./AutoRagIcon";
+import { useVoice } from "./useVoice";
 
 type DatasetId = "enterprise" | "legal" | "soc2" | "healthcare";
 
@@ -124,6 +129,18 @@ export function MarketingChatWidget({ isOpen, onClose, onOpenBookDemo }: Marketi
   const [downloadedMsgId, setDownloadedMsgId] = useState<string | null>(null);
 
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const {
+    voiceEnabled,
+    setVoiceEnabled,
+    speakingMsgId,
+    speak,
+    stopSpeaking,
+    isListening,
+    startListening,
+    stopListening,
+    voiceSupported,
+    micSupported,
+  } = useVoice();
 
   useEffect(() => {
     if (isOpen && messages.length === 0) {
@@ -262,6 +279,7 @@ export function MarketingChatWidget({ isOpen, onClose, onOpenBookDemo }: Marketi
       );
 
       setIsProcessing(false);
+      if (voiceEnabled) speak(generatedAnswer.text, aiMsgId);
     }, 1400);
   };
 
@@ -368,6 +386,20 @@ console.log(answer.citations);`,
           </div>
 
           <div className="flex items-center gap-2">
+            {voiceSupported && (
+              <button
+                onClick={() => {
+                  if (voiceEnabled) stopSpeaking();
+                  setVoiceEnabled(!voiceEnabled);
+                }}
+                className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition-colors cursor-pointer"
+                title={voiceEnabled ? "Mute voice replies" : "Enable voice replies"}
+                aria-label={voiceEnabled ? "Mute voice replies" : "Enable voice replies"}
+              >
+                {voiceEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+              </button>
+            )}
+
             {onOpenBookDemo && (
               <button
                 onClick={() => {
@@ -741,6 +773,15 @@ console.log(answer.citations);`,
                             <button onClick={() => handleDownloadResponse(msg)} className="p-1.5 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer" title="Download Markdown">
                               {downloadedMsgId === msg.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Download className="w-3.5 h-3.5" />}
                             </button>
+                            {voiceSupported && (
+                              <button
+                                onClick={() => (speakingMsgId === msg.id ? stopSpeaking() : speak(msg.text, msg.id))}
+                                className={`p-1.5 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer ${speakingMsgId === msg.id ? "text-orange-400 bg-orange-500/10" : ""}`}
+                                title={speakingMsgId === msg.id ? "Stop reading aloud" : "Read answer aloud"}
+                              >
+                                {speakingMsgId === msg.id ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+                              </button>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -893,6 +934,20 @@ console.log(answer.citations);`,
                   disabled={isProcessing}
                   className="flex-1 bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500 transition-colors"
                 />
+                {micSupported && (
+                  <button
+                    type="button"
+                    onClick={() => (isListening ? stopListening() : startListening((transcript) => setInputQuery(transcript)))}
+                    disabled={isProcessing}
+                    className={`p-3 rounded-2xl border transition-all flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-50 ${
+                      isListening ? "bg-rose-500/20 border-rose-500/50 text-rose-400 animate-pulse" : "bg-slate-900 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700"
+                    }`}
+                    title={isListening ? "Stop listening" : "Ask by voice"}
+                    aria-label={isListening ? "Stop listening" : "Ask by voice"}
+                  >
+                    {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                  </button>
+                )}
                 <button
                   type="submit"
                   disabled={isProcessing || !inputQuery.trim()}
