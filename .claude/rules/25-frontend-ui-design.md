@@ -57,8 +57,11 @@ CLAUDE.md's precedence order (`CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD 
    24-Jul-2026 — supersedes the prior dark-first rule) — `darkMode: 'class'` in `tailwind.config.ts`,
    wired to a real toggle (`next-themes`, `ThemeToggle` in `DashboardTopbar`) as of ADR-010; dark
    mode is the opt-in, not the other way around.
-   Exception: the `/login` screen keeps its existing dark/animated treatment as a deliberate,
-   documented exception (`frontend_design.md` §16) — do not flip it without a separate decision.
+   Exceptions (deliberate, documented — do not flip either without a separate decision):
+   - the `/login` screen keeps its existing dark/animated treatment (`frontend_design.md` §16)
+   - the public landing page's **Hero**, **Architecture**, and **Stats/Analytics** sections
+     (`app/(marketing)/`) use a dark navy canvas (`frontend_design.md` §20); every other
+     landing-page section (Features, TechStack, Security, Pricing) stays light
 3. **Mobile-first** — build for phone width first, scale up with `sm:`/`md:`/`lg:`/`xl:` breakpoints.
 4. **Tailwind spacing scale only** — never arbitrary pixel values (`p-[13px]` forbidden); always multiples of 4px via Tailwind tokens (`p-1`…`p-8`…).
 5. **Brand accent** — `text-orange-500` / `font-bold` for "AutoRAG Architect" wherever it appears (footer, headers, decks) — see `rules/coding-standards.md` Rule 25 brand block for the exact pattern. Never gray, never unbolded.

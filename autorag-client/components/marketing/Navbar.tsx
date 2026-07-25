@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import {
   Sparkles,
@@ -9,36 +8,34 @@ import {
   Menu,
   X,
   ChevronDown,
+  Search,
+  FileText,
   Headphones,
   Building2,
   Stethoscope,
   Scale,
   Code2,
-  Users,
-  Terminal,
-  Box,
-  BookOpen,
-  TrendingUp,
   Layers,
   ShieldCheck,
   Zap,
   CheckCircle2,
+  Send,
 } from "lucide-react";
-import { SolutionsModal, DocsModal, AboutModal, ContactModal } from "./NavModals";
-import { DOMAIN_VERTICALS } from "@/lib/marketing-data";
+import { SignInModal } from "./NavModals";
 
-const domainIconMap: Record<string, React.ReactNode> = {
-  Headphones: <Headphones className="w-4 h-4 text-indigo-600" />,
-  Building2: <Building2 className="w-4 h-4 text-blue-600" />,
-  Stethoscope: <Stethoscope className="w-4 h-4 text-emerald-600" />,
-  Users: <Users className="w-4 h-4 text-amber-600" />,
-  Terminal: <Terminal className="w-4 h-4 text-rose-600" />,
-  Scale: <Scale className="w-4 h-4 text-purple-600" />,
-  Box: <Box className="w-4 h-4 text-cyan-600" />,
-  BookOpen: <BookOpen className="w-4 h-4 text-teal-600" />,
-  TrendingUp: <TrendingUp className="w-4 h-4 text-orange-600" />,
-  Code2: <Code2 className="w-4 h-4 text-slate-600" />,
-};
+// Solutions dropdown labels are ported verbatim (explicit product decision, not
+// derived from lib/marketing-data.ts) — Solutions is now a real page section
+// (SolutionsSection, id="solutions") rather than a modal, so every item just
+// scrolls there; the section's own tab state handles which industry shows.
+const SOLUTIONS_ITEMS = [
+  { label: "Enterprise Search", icon: <Search className="w-4 h-4 text-indigo-600" /> },
+  { label: "Documentation QA", icon: <FileText className="w-4 h-4 text-blue-600" /> },
+  { label: "Customer Support", icon: <Headphones className="w-4 h-4 text-emerald-600" /> },
+  { label: "Financial Services", icon: <Building2 className="w-4 h-4 text-amber-600" /> },
+  { label: "Healthcare & Clinical", icon: <Stethoscope className="w-4 h-4 text-rose-600" /> },
+  { label: "Legal Tech", icon: <Scale className="w-4 h-4 text-purple-600" /> },
+  { label: "Developer Copilot", icon: <Code2 className="w-4 h-4 text-cyan-600" /> },
+];
 
 interface NavbarProps {
   onOpenSandbox: () => void;
@@ -49,18 +46,13 @@ export function Navbar({ onOpenSandbox }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<string>("features");
-
-  const [solutionsModalOpen, setSolutionsModalOpen] = useState(false);
-  const [solutionsInitialTab, setSolutionsInitialTab] = useState(DOMAIN_VERTICALS[0].id);
-  const [docsModalOpen, setDocsModalOpen] = useState(false);
-  const [aboutModalOpen, setAboutModalOpen] = useState(false);
-  const [contactModalOpen, setContactModalOpen] = useState(false);
+  const [signInModalOpen, setSignInModalOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
 
-      const sections = ["architecture", "agents", "features", "techstack", "security", "pricing"];
+      const sections = ["solutions", "architecture", "agents", "features", "analytics", "docs", "techstack", "security", "about", "pricing", "contact"];
       const scrollPosition = window.scrollY + 100;
 
       for (const section of sections) {
@@ -85,13 +77,6 @@ export function Navbar({ onOpenSandbox }: NavbarProps) {
     setMobileMenuOpen(false);
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleOpenSolution = (tabId: string) => {
-    setActiveDropdown(null);
-    setMobileMenuOpen(false);
-    setSolutionsInitialTab(tabId);
-    setSolutionsModalOpen(true);
   };
 
   return (
@@ -134,6 +119,7 @@ export function Navbar({ onOpenSandbox }: NavbarProps) {
 
             {/* Center Nav */}
             <nav className="hidden lg:flex items-center gap-1">
+              {/* --- FEATURES DROPDOWN --- */}
               <div className="relative" onMouseEnter={() => setActiveDropdown("features")} onMouseLeave={() => setActiveDropdown(null)}>
                 <button
                   onClick={() => scrollToSection("features")}
@@ -151,33 +137,78 @@ export function Navbar({ onOpenSandbox }: NavbarProps) {
                 </button>
 
                 {activeDropdown === "features" && (
-                  <div className="absolute top-full left-0 w-64 pt-2 animate-fade-in">
+                  <div className="absolute top-full left-0 w-64 pt-2 animate-fade-in-marketing">
                     <div className="bg-white rounded-2xl shadow-xl border border-slate-200/90 p-2 space-y-1">
-                      {[
-                        { id: "agents", icon: <Zap className="w-3.5 h-3.5" />, iconWrap: "bg-orange-100 text-orange-600 group-hover:bg-orange-500 group-hover:text-white", label: "9-Agent Loop", desc: "LangGraph orchestration" },
-                        { id: "features", icon: <Layers className="w-3.5 h-3.5" />, iconWrap: "bg-indigo-100 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white", label: "Hybrid Retrieval", desc: "Dense + BM25 + rerank" },
-                        { id: "features", icon: <CheckCircle2 className="w-3.5 h-3.5" />, iconWrap: "bg-emerald-100 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white", label: "Evaluation", desc: "Unified Score gate" },
-                        { id: "security", icon: <ShieldCheck className="w-3.5 h-3.5" />, iconWrap: "bg-amber-100 text-amber-600 group-hover:bg-amber-600 group-hover:text-white", label: "Security & Governance", desc: "PII masking, audit trail" },
-                      ].map((item) => (
-                        <button
-                          key={item.label}
-                          onClick={() => scrollToSection(item.id)}
-                          className="w-full text-left p-2.5 rounded-xl hover:bg-orange-50/80 transition-colors flex items-center gap-2.5 group cursor-pointer"
-                        >
-                          <div className={`p-1.5 rounded-lg transition-colors ${item.iconWrap}`}>
-                            {item.icon}
-                          </div>
-                          <div>
-                            <div className="text-xs font-extrabold text-slate-900">{item.label}</div>
-                            <div className="text-[10px] text-slate-500">{item.desc}</div>
-                          </div>
-                        </button>
-                      ))}
+                      <button
+                        onClick={() => scrollToSection("agents")}
+                        className="w-full text-left p-2.5 rounded-xl hover:bg-orange-50/80 transition-colors flex items-center gap-2.5 group cursor-pointer"
+                      >
+                        <div className="p-1.5 rounded-lg bg-orange-100 text-orange-600 group-hover:bg-orange-500 group-hover:text-white transition-colors">
+                          <Zap className="w-3.5 h-3.5" />
+                        </div>
+                        <div>
+                          <div className="text-xs font-extrabold text-slate-900 group-hover:text-orange-600 transition-colors">Autonomous Agents</div>
+                          <div className="text-[10px] text-slate-500">9 specialized pipeline agents</div>
+                        </div>
+                      </button>
+
+                      <button
+                        onClick={() => scrollToSection("features")}
+                        className="w-full text-left p-2.5 rounded-xl hover:bg-orange-50/80 transition-colors flex items-center gap-2.5 group cursor-pointer"
+                      >
+                        <div className="p-1.5 rounded-lg bg-indigo-100 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                          <Layers className="w-3.5 h-3.5" />
+                        </div>
+                        <div>
+                          <div className="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 transition-colors">Hybrid Retrieval</div>
+                          <div className="text-[10px] text-slate-500">BM25 + Multi-vector dense index</div>
+                        </div>
+                      </button>
+
+                      <button
+                        onClick={() => scrollToSection("features")}
+                        className="w-full text-left p-2.5 rounded-xl hover:bg-orange-50/80 transition-colors flex items-center gap-2.5 group cursor-pointer"
+                      >
+                        <div className="p-1.5 rounded-lg bg-emerald-100 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                        </div>
+                        <div>
+                          <div className="text-xs font-extrabold text-slate-900 group-hover:text-emerald-600 transition-colors">Evaluation</div>
+                          <div className="text-[10px] text-slate-500">Continuous CRAG hallucination scoring</div>
+                        </div>
+                      </button>
+
+                      <button
+                        onClick={() => scrollToSection("pricing")}
+                        className="w-full text-left p-2.5 rounded-xl hover:bg-orange-50/80 transition-colors flex items-center gap-2.5 group cursor-pointer"
+                      >
+                        <div className="p-1.5 rounded-lg bg-purple-100 text-purple-600 group-hover:bg-purple-600 group-hover:text-white transition-colors">
+                          <Send className="w-3.5 h-3.5" />
+                        </div>
+                        <div>
+                          <div className="text-xs font-extrabold text-slate-900 group-hover:text-purple-600 transition-colors">Deployment</div>
+                          <div className="text-[10px] text-slate-500">Private Cloud, On-Prem &amp; Managed</div>
+                        </div>
+                      </button>
+
+                      <button
+                        onClick={() => scrollToSection("security")}
+                        className="w-full text-left p-2.5 rounded-xl hover:bg-orange-50/80 transition-colors flex items-center gap-2.5 group cursor-pointer"
+                      >
+                        <div className="p-1.5 rounded-lg bg-amber-100 text-amber-600 group-hover:bg-amber-600 group-hover:text-white transition-colors">
+                          <ShieldCheck className="w-3.5 h-3.5" />
+                        </div>
+                        <div>
+                          <div className="text-xs font-extrabold text-slate-900 group-hover:text-amber-600 transition-colors">Security &amp; Governance</div>
+                          <div className="text-[10px] text-slate-500">SOC2 Type II, HIPAA &amp; RBAC</div>
+                        </div>
+                      </button>
                     </div>
                   </div>
                 )}
               </div>
 
+              {/* --- ARCHITECTURE DROPDOWN --- */}
               <div className="relative" onMouseEnter={() => setActiveDropdown("architecture")} onMouseLeave={() => setActiveDropdown(null)}>
                 <button
                   onClick={() => scrollToSection("architecture")}
@@ -187,31 +218,94 @@ export function Navbar({ onOpenSandbox }: NavbarProps) {
                 >
                   <span>Architecture</span>
                   <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${activeDropdown === "architecture" ? "rotate-180 text-orange-500" : ""}`} />
+                  <span
+                    className={`absolute bottom-0 left-3 right-3 h-0.5 bg-gradient-to-r from-orange-500 to-amber-500 transition-all duration-200 rounded-full ${
+                      ["architecture", "techstack"].includes(activeSection) ? "opacity-100 scale-x-100" : "opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100"
+                    }`}
+                  />
                 </button>
+
+                {activeDropdown === "architecture" && (
+                  <div className="absolute top-full left-0 w-64 pt-2 animate-fade-in-marketing">
+                    <div className="bg-white rounded-2xl shadow-xl border border-slate-200/90 p-2 space-y-1">
+                      <button
+                        onClick={() => scrollToSection("architecture")}
+                        className="w-full text-left p-2.5 rounded-xl hover:bg-orange-50/80 transition-colors flex items-center gap-2.5 group cursor-pointer"
+                      >
+                        <div className="p-1.5 rounded-lg bg-indigo-100 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                          <Layers className="w-3.5 h-3.5" />
+                        </div>
+                        <div>
+                          <div className="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 transition-colors">Platform Architecture</div>
+                          <div className="text-[10px] text-slate-500">End-to-end data flow map</div>
+                        </div>
+                      </button>
+
+                      <button
+                        onClick={() => scrollToSection("agents")}
+                        className="w-full text-left p-2.5 rounded-xl hover:bg-orange-50/80 transition-colors flex items-center gap-2.5 group cursor-pointer"
+                      >
+                        <div className="p-1.5 rounded-lg bg-orange-100 text-orange-600 group-hover:bg-orange-500 group-hover:text-white transition-colors">
+                          <Zap className="w-3.5 h-3.5" />
+                        </div>
+                        <div>
+                          <div className="text-xs font-extrabold text-slate-900 group-hover:text-orange-600 transition-colors">9-Agent Orchestrator</div>
+                          <div className="text-[10px] text-slate-500">Parallel agent DAG execution</div>
+                        </div>
+                      </button>
+
+                      <button
+                        onClick={() => scrollToSection("architecture")}
+                        className="w-full text-left p-2.5 rounded-xl hover:bg-orange-50/80 transition-colors flex items-center gap-2.5 group cursor-pointer"
+                      >
+                        <div className="p-1.5 rounded-lg bg-emerald-100 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                        </div>
+                        <div>
+                          <div className="text-xs font-extrabold text-slate-900 group-hover:text-emerald-600 transition-colors">Continuous Improvement</div>
+                          <div className="text-[10px] text-slate-500">Auto-tuning feedback loops</div>
+                        </div>
+                      </button>
+
+                      <button
+                        onClick={() => scrollToSection("techstack")}
+                        className="w-full text-left p-2.5 rounded-xl hover:bg-orange-50/80 transition-colors flex items-center gap-2.5 group cursor-pointer"
+                      >
+                        <div className="p-1.5 rounded-lg bg-blue-100 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                          <Code2 className="w-3.5 h-3.5" />
+                        </div>
+                        <div>
+                          <div className="text-xs font-extrabold text-slate-900 group-hover:text-blue-600 transition-colors">Technology Stack</div>
+                          <div className="text-[10px] text-slate-500">Vector stores &amp; cloud connectors</div>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
+              {/* --- SOLUTIONS DROPDOWN --- */}
               <div className="relative" onMouseEnter={() => setActiveDropdown("solutions")} onMouseLeave={() => setActiveDropdown(null)}>
                 <button
-                  onClick={() => handleOpenSolution(DOMAIN_VERTICALS[0].id)}
+                  onClick={() => scrollToSection("solutions")}
                   className="px-3 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition-all duration-200 flex items-center gap-1 cursor-pointer relative group"
                 >
-                  <span>Domains</span>
+                  <span>Solutions</span>
                   <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${activeDropdown === "solutions" ? "rotate-180 text-orange-500" : ""}`} />
+                  <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-gradient-to-r from-orange-500 to-amber-500 transition-all duration-200 rounded-full opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100" />
                 </button>
 
                 {activeDropdown === "solutions" && (
-                  <div className="absolute top-full left-0 w-72 pt-2 animate-fade-in">
-                    <div className="bg-white rounded-2xl shadow-xl border border-slate-200/90 p-2 space-y-1 max-h-96 overflow-y-auto">
-                      <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
-                        10 Domains in the Test Corpus
-                      </div>
-                      {DOMAIN_VERTICALS.map((d) => (
+                  <div className="absolute top-full left-0 w-72 pt-2 animate-fade-in-marketing">
+                    <div className="bg-white rounded-2xl shadow-xl border border-slate-200/90 p-2 space-y-1">
+                      <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">Industry Use Cases</div>
+                      {SOLUTIONS_ITEMS.map((item) => (
                         <button
-                          key={d.id}
-                          onClick={() => handleOpenSolution(d.id)}
+                          key={item.label}
+                          onClick={() => scrollToSection("solutions")}
                           className="w-full text-left p-2 rounded-xl hover:bg-orange-50/80 transition-colors flex items-center gap-2.5 text-xs font-extrabold text-slate-800 hover:text-orange-600 cursor-pointer"
                         >
-                          {domainIconMap[d.icon]} {d.label}
+                          {item.icon} {item.label}
                         </button>
                       ))}
                     </div>
@@ -219,25 +313,33 @@ export function Navbar({ onOpenSandbox }: NavbarProps) {
                 )}
               </div>
 
-              <button onClick={() => setDocsModalOpen(true)} className="px-3 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition-all duration-200">
-                Documentation
+              {/* --- DOCUMENTATION LINK --- */}
+              <button onClick={() => scrollToSection("docs")} className="px-3 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition-all duration-200 flex items-center gap-1 cursor-pointer relative group">
+                <span>Documentation</span>
+                <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-gradient-to-r from-orange-500 to-amber-500 transition-all duration-200 rounded-full opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100" />
               </button>
-              <button onClick={() => setAboutModalOpen(true)} className="px-3 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition-all duration-200">
-                About
+
+              {/* --- ABOUT LINK --- */}
+              <button onClick={() => scrollToSection("about")} className="px-3 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition-all duration-200 flex items-center gap-1 cursor-pointer relative group">
+                <span>About</span>
+                <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-gradient-to-r from-orange-500 to-amber-500 transition-all duration-200 rounded-full opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100" />
               </button>
-              <button onClick={() => setContactModalOpen(true)} className="px-3 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition-all duration-200">
-                Contact
+
+              {/* --- CONTACT LINK --- */}
+              <button onClick={() => scrollToSection("contact")} className="px-3 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition-all duration-200 flex items-center gap-1 cursor-pointer relative group">
+                <span>Contact</span>
+                <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-gradient-to-r from-orange-500 to-amber-500 transition-all duration-200 rounded-full opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100" />
               </button>
             </nav>
 
             {/* Right Side */}
             <div className="hidden sm:flex items-center gap-3">
-              <Link
-                href="/login"
-                className="px-4 py-2 text-xs font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-all duration-200"
+              <button
+                onClick={() => setSignInModalOpen(true)}
+                className="px-4 py-2 text-xs font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-all duration-200 cursor-pointer"
               >
                 Sign In
-              </Link>
+              </button>
 
               <button
                 onClick={onOpenSandbox}
@@ -260,36 +362,38 @@ export function Navbar({ onOpenSandbox }: NavbarProps) {
 
           {/* Mobile Drawer */}
           {mobileMenuOpen && (
-            <div className="lg:hidden mt-3 p-5 rounded-3xl bg-white border border-slate-200 shadow-2xl flex flex-col gap-3 animate-fade-in">
-              <button onClick={() => scrollToSection("features")} className="px-3 py-2 text-left text-sm font-extrabold text-slate-800 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors">
-                Features
+            <div className="lg:hidden mt-3 p-5 rounded-3xl bg-white border border-slate-200 shadow-2xl flex flex-col gap-3 animate-fade-in-marketing">
+              <button onClick={() => scrollToSection("features")} className="px-3 py-2 text-left text-sm font-extrabold text-slate-800 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors flex items-center justify-between">
+                <span>Features</span>
+                <ChevronDown className="w-4 h-4 text-slate-400" />
               </button>
-              <button onClick={() => scrollToSection("architecture")} className="px-3 py-2 text-left text-sm font-extrabold text-slate-800 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors">
-                Architecture
+              <button onClick={() => scrollToSection("architecture")} className="px-3 py-2 text-left text-sm font-extrabold text-slate-800 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors flex items-center justify-between">
+                <span>Architecture</span>
+                <ChevronDown className="w-4 h-4 text-slate-400" />
               </button>
-              <button onClick={() => handleOpenSolution(DOMAIN_VERTICALS[0].id)} className="px-3 py-2 text-left text-sm font-extrabold text-slate-800 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors">
-                Domains
+              <button onClick={() => scrollToSection("solutions")} className="px-3 py-2 text-left text-sm font-extrabold text-slate-800 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors flex items-center justify-between">
+                <span>Solutions</span>
+                <ChevronDown className="w-4 h-4 text-slate-400" />
               </button>
-              <button onClick={() => { setMobileMenuOpen(false); setDocsModalOpen(true); }} className="px-3 py-2 text-left text-sm font-extrabold text-slate-800 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors">
+              <button onClick={() => scrollToSection("docs")} className="px-3 py-2 text-left text-sm font-extrabold text-slate-800 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors">
                 Documentation
               </button>
-              <button onClick={() => { setMobileMenuOpen(false); setAboutModalOpen(true); }} className="px-3 py-2 text-left text-sm font-extrabold text-slate-800 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors">
+              <button onClick={() => scrollToSection("about")} className="px-3 py-2 text-left text-sm font-extrabold text-slate-800 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors">
                 About
               </button>
-              <button onClick={() => { setMobileMenuOpen(false); setContactModalOpen(true); }} className="px-3 py-2 text-left text-sm font-extrabold text-slate-800 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors">
+              <button onClick={() => scrollToSection("contact")} className="px-3 py-2 text-left text-sm font-extrabold text-slate-800 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors">
                 Contact
               </button>
 
               <div className="my-1 border-t border-slate-200" />
 
               <div className="flex flex-col gap-2 pt-1">
-                <Link
-                  href="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full py-2.5 px-4 text-xs font-bold text-slate-800 border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors text-center"
+                <button
+                  onClick={() => { setMobileMenuOpen(false); setSignInModalOpen(true); }}
+                  className="w-full py-2.5 px-4 text-xs font-bold text-slate-800 border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors"
                 >
                   Sign In
-                </Link>
+                </button>
                 <button
                   onClick={() => { setMobileMenuOpen(false); onOpenSandbox(); }}
                   className="w-full py-3 px-4 text-xs font-extrabold text-white bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 rounded-xl flex items-center justify-center gap-2 shadow-md shadow-orange-500/20"
@@ -303,10 +407,7 @@ export function Navbar({ onOpenSandbox }: NavbarProps) {
         </div>
       </header>
 
-      <SolutionsModal isOpen={solutionsModalOpen} onClose={() => setSolutionsModalOpen(false)} initialTab={solutionsInitialTab} />
-      <DocsModal isOpen={docsModalOpen} onClose={() => setDocsModalOpen(false)} />
-      <AboutModal isOpen={aboutModalOpen} onClose={() => setAboutModalOpen(false)} />
-      <ContactModal isOpen={contactModalOpen} onClose={() => setContactModalOpen(false)} />
+      <SignInModal isOpen={signInModalOpen} onClose={() => setSignInModalOpen(false)} onOpenSandbox={onOpenSandbox} />
     </>
   );
 }

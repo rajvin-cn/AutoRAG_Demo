@@ -3,42 +3,49 @@
 import { useState } from "react";
 import { Navbar } from "@/components/marketing/Navbar";
 import { HeroSection } from "@/components/marketing/HeroSection";
+import { SolutionsSection } from "@/components/marketing/SolutionsSection";
 import { ArchitectureSection } from "@/components/marketing/ArchitectureSection";
 import { AgentsSection } from "@/components/marketing/AgentsSection";
 import { FeaturesSection } from "@/components/marketing/FeaturesSection";
 import { StatsSection } from "@/components/marketing/StatsSection";
+import { DocsSection } from "@/components/marketing/DocsSection";
 import { ScreensShowcase } from "@/components/marketing/ScreensShowcase";
 import { TechStackSection } from "@/components/marketing/TechStackSection";
 import { SecuritySection } from "@/components/marketing/SecuritySection";
+import { AboutSection } from "@/components/marketing/AboutSection";
 import { PricingSection } from "@/components/marketing/PricingSection";
+import { ContactSection } from "@/components/marketing/ContactSection";
 import { Footer } from "@/components/marketing/Footer";
 import { RagSimulatorModal } from "@/components/marketing/RagSimulatorModal";
-import { ContactModal } from "@/components/marketing/NavModals";
+import { ScrollToTop } from "@/components/marketing/ScrollToTop";
 
 export default function MarketingHomePage() {
   const [simulatorOpen, setSimulatorOpen] = useState(false);
-  const [contactOpen, setContactOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-indigo-500 selection:text-white">
+    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-orange-500 selection:text-white">
       <Navbar onOpenSandbox={() => setSimulatorOpen(true)} />
 
       <main>
         <HeroSection onOpenSandbox={() => setSimulatorOpen(true)} />
+        <SolutionsSection />
         <ArchitectureSection />
         <AgentsSection />
         <FeaturesSection />
         <StatsSection />
+        <DocsSection />
         <ScreensShowcase />
         <TechStackSection />
         <SecuritySection />
-        <PricingSection onOpenContact={() => setContactOpen(true)} />
+        <AboutSection />
+        <PricingSection onOpenSandbox={() => setSimulatorOpen(true)} />
+        <ContactSection />
       </main>
 
       <Footer />
 
       <RagSimulatorModal isOpen={simulatorOpen} onClose={() => setSimulatorOpen(false)} />
-      <ContactModal isOpen={contactOpen} onClose={() => setContactOpen(false)} />
+      <ScrollToTop />
     </div>
   );
 }

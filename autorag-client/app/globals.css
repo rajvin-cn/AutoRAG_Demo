@@ -490,8 +490,76 @@ body {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.animate-fade-in {
+/* Renamed from .animate-fade-in 25-Jul-2026 — that name collided with the
+   dashboard's own @keyframes fade-in rule above (line ~381); cascade order
+   meant this definition silently won everywhere, including dashboard
+   components that expected the 300ms/translateY(8px) version. See
+   components/evaluation/, components/dashboard/KPICard.tsx, etc. for the
+   (correct, untouched) dashboard usage of the original .animate-fade-in. */
+.animate-fade-in-marketing {
   animation: marketingFadeIn 0.15s ease-out;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   Landing page dark-canvas exception (Hero / Architecture / Stats-Analytics)
+   .claude/docs/frontend_design.md — Landing Page Dark Exception section.
+   Same documented-exception pattern as /login (§16) — additive only.
+   ══════════════════════════════════════════════════════════════ */
+.bg-dark-mesh {
+  background-color: #0f172a;
+  background-image: radial-gradient(ellipse at 50% 0%, #1e293b 0%, #080d1a 70%);
+}
+
+.dark-surface-card {
+  background: #11182c;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px -12px rgba(245, 158, 11, 0.12), 0 2px 8px -2px rgba(0, 0, 0, 0.4);
+}
+
+.text-dark-body {
+  color: #d5d8e2;
+}
+
+/* Golden blinking border & glow — active orchestrator node */
+@keyframes pulseGold {
+  0%, 100% {
+    border-color: rgba(245, 158, 11, 0.95);
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
+  }
+  50% {
+    border-color: rgba(251, 191, 36, 0.4);
+    box-shadow: 0 0 6px rgba(245, 158, 11, 0.15);
+  }
+}
+.animate-pulse-gold {
+  animation: pulseGold 2s ease-in-out infinite;
+}
+
+/* Smooth 30s slow rotation — orbital ring */
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-spin-slow {
+  animation: spinSlow 30s linear infinite;
+}
+
+/* Subtle vertical floating effect */
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+.animate-float-slow {
+  animation: floatSlow 5s ease-in-out infinite;
+}
+
+/* Smooth fade-in-up transition */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* ── prefers-reduced-motion guard (Rule 25 mandatory) ────── */

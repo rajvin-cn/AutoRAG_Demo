@@ -589,6 +589,50 @@ Display format: `0.92` (2 decimal places), monospace font, `text-4xl font-bold t
 
 ---
 
+## 20. Landing Page — Deliberate Dark Exception
+
+Three sections of the public landing page (`app/(marketing)/`) — **Hero**, **Architecture**, and
+**Stats/Analytics** — use a dark navy canvas instead of the site's default light-first design
+(Rule 25, ADR-008/ADR-010). This is a second, equally explicit exception to the same class as the
+Login screen (§16): do not flip these three sections to light without a separate documented
+decision, and do not extend the dark canvas to any other landing-page section (Features, TechStack,
+Security, Pricing stay light — they are "clean/spacious surfaces for analytics and specifications"
+per the section's own design brief) without one either.
+
+### Palette (dark sections only)
+
+| Token | Value | Use |
+|-------|-------|-----|
+| `.bg-dark-mesh` | `#0F172A` base, radial spotlight to `#080D1A` | Section canvas |
+| `.dark-surface-card` | `#11182C` fill, `rgba(255,255,255,0.08)` border, soft amber glow | Cards on dark canvas |
+| `.text-dark-body` | `#D5D8E2` | Body text on dark canvas |
+| Brand accent | `#F97316` (orange) / `#F59E0B`–`#FBBF24` (amber/gold) | CTAs, active states, glows |
+| Functional | `#38BDF8` (sky, data flow) / `#10B981` (emerald, live/success) | Metric/status accents |
+
+### AgentOrchestratorWheel Spec (`components/marketing/AgentOrchestratorWheel.tsx`)
+
+- 9 agents positioned on a 175px-radius ring via `Math.cos`/`Math.sin`, `360/9` degree spacing —
+  fed from the real `AGENTS_DATA` (`lib/marketing-data.ts`), not a separate hardcoded list.
+- Center "Active Orchestrator" node: 160px circle, `animate-pulse-gold` border, auto-rotates the
+  active agent every 5s, click-to-select overrides the auto-rotation target.
+- Per-agent icons reuse the same icon-mapping pattern as `AgentsSection.tsx` (keyed by
+  `AgentInfo.iconName`) — no second/duplicate icon map.
+- Card states: inactive — `border-slate-800`, `bg-[#0f172a]/90`, 75% opacity; active —
+  `border-amber-400`, glow shadow, `scale-[1.06]`, `animate-pulse-gold`.
+
+### Animation timing reference (landing page dark sections)
+
+| Animation | Duration | Easing | Class |
+|-----------|----------|--------|-------|
+| `pulseGold` | 2s | ease-in-out | `.animate-pulse-gold` |
+| `spinSlow` | 30s | linear | `.animate-spin-slow` |
+| `floatSlow` | 5s | ease-in-out | `.animate-float-slow` |
+| `fadeInUp` | 0.6s | cubic-bezier(0.16,1,0.3,1) | `.animate-fade-in-up` |
+
+All four respect the global `prefers-reduced-motion` guard in `app/globals.css`.
+
+---
+
 ## Appendix A — Reference Wireframes (verbatim, source design brief 12-Jul-2026)
 
 These are the literal ASCII layouts the "AutoRAG Intelligence Control Center" concept was specified

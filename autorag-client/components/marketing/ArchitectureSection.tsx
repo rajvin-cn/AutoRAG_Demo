@@ -16,21 +16,22 @@ import {
   TrendingUp,
   Cpu,
 } from "lucide-react";
+import { PipelineFlowAnimation } from "./PipelineFlowAnimation";
 
 const stepIconMap: Record<string, React.ReactNode> = {
-  Database: <Database className="w-5 h-5 text-blue-600" />,
-  Search: <Search className="w-5 h-5 text-purple-600" />,
-  Sliders: <Sliders className="w-5 h-5 text-indigo-600" />,
-  CheckCircle2: <CheckCircle2 className="w-5 h-5 text-emerald-600" />,
-  Send: <Send className="w-5 h-5 text-orange-600" />,
-  Activity: <Activity className="w-5 h-5 text-teal-600" />,
+  Database: <Database className="w-5 h-5 text-blue-400" />,
+  Search: <Search className="w-5 h-5 text-purple-400" />,
+  Sliders: <Sliders className="w-5 h-5 text-indigo-400" />,
+  CheckCircle2: <CheckCircle2 className="w-5 h-5 text-emerald-400" />,
+  Send: <Send className="w-5 h-5 text-orange-400" />,
+  Activity: <Activity className="w-5 h-5 text-teal-400" />,
 };
 
 const LOOP_AGENTS = [
-  { name: "Observer", role: "Watches production latency, cost & quality trend", icon: <Eye className="w-5 h-5 text-blue-600" /> },
-  { name: "Diagnoser", role: "Classifies failures into 6 root-cause types (F-01–F-06)", icon: <Stethoscope className="w-5 h-5 text-purple-600" /> },
-  { name: "Improver", role: "Generates a candidate config targeting a higher Unified Score", icon: <TrendingUp className="w-5 h-5 text-emerald-600" /> },
-  { name: "Deployer", role: "Blue/Green canary promotion or rollback", icon: <RefreshCw className="w-5 h-5 text-orange-600" /> },
+  { name: "Observer", role: "Watches production latency, cost & quality trend", icon: <Eye className="w-5 h-5 text-blue-400" /> },
+  { name: "Diagnoser", role: "Classifies failures into 6 root-cause types (F-01–F-06)", icon: <Stethoscope className="w-5 h-5 text-purple-400" /> },
+  { name: "Improver", role: "Generates a candidate config targeting a higher Unified Score", icon: <TrendingUp className="w-5 h-5 text-emerald-400" /> },
+  { name: "Deployer", role: "Blue/Green canary promotion or rollback", icon: <RefreshCw className="w-5 h-5 text-orange-400" /> },
 ];
 
 export function ArchitectureSection() {
@@ -39,19 +40,21 @@ export function ArchitectureSection() {
   const selectedStep = WORKFLOW_STAGES.find((s) => s.id === activeStepId) ?? WORKFLOW_STAGES[1];
 
   return (
-    <section id="architecture" className="py-24 bg-light-mesh relative overflow-hidden border-y border-slate-200/80">
+    <section id="architecture" className="py-24 bg-dark-mesh relative overflow-hidden border-y border-white/5">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-indigo-600 shadow-sm">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-amber-400/20 text-xs font-bold text-amber-400 shadow-sm">
             <Cpu className="w-3.5 h-3.5" />
             <span>Closed-Loop Pipeline</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight text-balance">
             Platform <br />
-            <span className="text-gradient-brand">Architecture & Self-Improvement Loop</span>
+            <span className="bg-gradient-to-r from-orange-400 via-amber-400 to-orange-500 bg-clip-text text-transparent">
+              Architecture &amp; Self-Improvement Loop
+            </span>
           </h2>
-          <p className="text-slate-600 font-medium text-base sm:text-lg">
+          <p className="text-dark-body font-medium text-base sm:text-lg">
             An end-to-end LangGraph state machine. Production telemetry automatically triggers the
             Diagnoser and Improver to propose better configurations — no human intervention required
             unless the score lands in the human-approval band.
@@ -59,7 +62,7 @@ export function ArchitectureSection() {
         </div>
 
         {/* 6-Stage Interactive Stepper Workflow */}
-        <div className="mb-12">
+        <div className="mb-8">
           <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
             {WORKFLOW_STAGES.map((st) => {
               const isActive = st.id === activeStepId;
@@ -69,22 +72,22 @@ export function ArchitectureSection() {
                   onClick={() => setActiveStepId(st.id)}
                   className={`p-4 rounded-2xl border text-left transition-all relative flex flex-col justify-between ${
                     isActive
-                      ? "bg-white border-indigo-500 ring-2 ring-indigo-500/20 shadow-md"
-                      : "bg-white/70 hover:bg-white border-slate-200/80"
+                      ? "dark-surface-card border-amber-400/60 ring-2 ring-amber-400/20"
+                      : "bg-white/[0.02] hover:bg-white/[0.04] border-white/5"
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3">
-                      <span className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 font-extrabold text-xs flex items-center justify-center border border-indigo-100">
+                      <span className="w-7 h-7 rounded-lg bg-amber-400/10 text-amber-400 font-extrabold text-xs flex items-center justify-center border border-amber-400/20">
                         0{st.stepNumber}
                       </span>
                       {stepIconMap[st.icon]}
                     </div>
-                    <h3 className="text-xs font-bold text-slate-900 line-clamp-1">{st.name}</h3>
-                    <p className="text-[11px] text-slate-500 font-medium mt-0.5 line-clamp-1">{st.subtitle}</p>
+                    <h3 className="text-xs font-bold text-white line-clamp-1">{st.name}</h3>
+                    <p className="text-[11px] text-slate-400 font-medium mt-0.5 line-clamp-1">{st.subtitle}</p>
                   </div>
 
-                  <div className="mt-3 pt-2 border-t border-slate-100 text-[10px] font-mono text-indigo-600 font-bold flex items-center gap-1">
+                  <div className="mt-3 pt-2 border-t border-white/5 text-[10px] font-mono text-amber-400 font-bold flex items-center gap-1">
                     <span>Inspect</span>
                     <ArrowRight className="w-3 h-3" />
                   </div>
@@ -94,45 +97,50 @@ export function ArchitectureSection() {
           </div>
         </div>
 
+        {/* Live Traveling Pipeline Flow */}
+        <div className="mb-12">
+          <PipelineFlowAnimation />
+        </div>
+
         {/* Active Stage Detail Panel */}
-        <div className="glass-panel-light rounded-2xl p-6 sm:p-8 border border-slate-200/90 shadow-xl bg-white mb-16">
+        <div className="dark-surface-card rounded-2xl p-6 sm:p-8 mb-16">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-5">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md">
+                <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-md">
                   {stepIconMap[selectedStep.icon]}
                 </div>
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
                     Stage {selectedStep.stepNumber} of {WORKFLOW_STAGES.length}
                   </span>
-                  <h3 className="text-2xl font-extrabold text-slate-900">{selectedStep.name}</h3>
+                  <h3 className="text-2xl font-extrabold text-white">{selectedStep.name}</h3>
                 </div>
               </div>
 
-              <p className="text-slate-600 text-sm leading-relaxed font-medium">{selectedStep.description}</p>
+              <p className="text-dark-body text-sm leading-relaxed font-medium">{selectedStep.description}</p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                  <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block mb-2">
+                <div className="p-4 rounded-xl bg-white/[0.03] border border-white/5">
+                  <span className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-2">
                     Input
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {selectedStep.inputTypes.map((inp) => (
-                      <span key={inp} className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-700">
+                      <span key={inp} className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-slate-300">
                         {inp}
                       </span>
                     ))}
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                  <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block mb-2">
+                <div className="p-4 rounded-xl bg-white/[0.03] border border-white/5">
+                  <span className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-2">
                     Output
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {selectedStep.outputArtifacts.map((art) => (
-                      <span key={art} className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/60">
+                      <span key={art} className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-amber-400/10 text-amber-300 border border-amber-400/20">
                         {art}
                       </span>
                     ))}
@@ -141,14 +149,14 @@ export function ArchitectureSection() {
               </div>
             </div>
 
-            <div className="bg-slate-900 rounded-2xl p-6 text-slate-100 space-y-4 flex flex-col justify-between shadow-lg">
+            <div className="bg-black/30 border border-white/10 rounded-2xl p-6 text-slate-100 space-y-4 flex flex-col justify-between">
               <div>
                 <span className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block mb-3">
                   Stage Metrics
                 </span>
                 <div className="space-y-3">
                   {selectedStep.keyMetrics.map((km) => (
-                    <div key={km.label} className="flex items-center justify-between p-3 rounded-xl bg-slate-800/80 border border-slate-700">
+                    <div key={km.label} className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
                       <span className="text-xs text-slate-300 font-medium">{km.label}</span>
                       <span className="text-sm font-extrabold text-emerald-400 font-mono">{km.value}</span>
                     </div>
@@ -156,11 +164,11 @@ export function ArchitectureSection() {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-800">
+              <div className="pt-4 border-t border-white/10">
                 <span className="text-xs text-slate-400 block mb-1.5 font-medium">Active Agents</span>
                 <div className="flex flex-wrap gap-1.5">
                   {selectedStep.activeAgents.map((ag) => (
-                    <span key={ag} className="text-[11px] font-bold px-2.5 py-1 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                    <span key={ag} className="text-[11px] font-bold px-2.5 py-1 rounded-md bg-amber-400/10 text-amber-300 border border-amber-400/20">
                       {ag}
                     </span>
                   ))}
