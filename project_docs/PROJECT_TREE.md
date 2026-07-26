@@ -1045,7 +1045,7 @@ testing/
 |   `-- 5 PNGs (directly in results/, not a subfolder): demo-reset-pipelines, shell-check-configurator,
 |                shell-check-dashboard, shell-check-diagnose, sidebar-gap-fix
 |
-`-- test-corpus/                  <- Real documents for ingestion testing, by industry vertical
+`-- corpus/                  <- Real documents for ingestion testing, by industry vertical
     |-- README.md                 <- corpus inventory + suggested test queries per domain
     |-- customer_support/
     |-- finance/

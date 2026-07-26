@@ -8,7 +8,7 @@ import path from "node:path";
  */
 
 const PDF_PATH =
-  "C:\\00_AI_Architect\\19_AI_Product Engineering\\Batch_2.0\\PROJECT-6-AutoRAG-Architect\\testing\\test-corpus\\research_education\\attention-is-all-you-need.pdf";
+  "C:\\00_AI_Architect\\19_AI_Product Engineering\\Batch_2.0\\PROJECT-6-AutoRAG-Architect\\testing\\corpus\\research_education\\attention-is-all-you-need.pdf";
 
 const SHOT_DIR = path.join(
   "C:\\00_AI_Architect\\19_AI_Product Engineering\\Batch_2.0\\PROJECT-6-AutoRAG-Architect\\testing\\results\\e2e-screenshots",

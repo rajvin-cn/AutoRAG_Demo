@@ -304,7 +304,7 @@ If all 8 steps matched their expected result, the core system is working — eve
 
 | Size | Example fixture | What happens |
 |---|---|---|
-| **Small** (1-3 pages, under ~10KB) | Any file in `testing/test-corpus/*/` (22 available, spanning finance/legal/HR/technical/healthcare domains) | Safe. Produces a handful of chunks, well under one embedding batch — no risk of hitting a rate limit. |
+| **Small** (1-3 pages, under ~10KB) | Any file in `testing/corpus/*/` (22 available, spanning finance/legal/HR/technical/healthcare domains) | Safe. Produces a handful of chunks, well under one embedding batch — no risk of hitting a rate limit. |
 | **Small-medium** (11 pages, ~220KB) | `testing/attention-is-all-you-need.pdf` — **the recommended default for all testing in this guide** | Safe, extensively verified. Produces 11 chunks, exactly one embedding API call. This is what every step-by-step instruction in this guide assumes unless stated otherwise. |
 | **Large** (100+ pages, `testing/cil-annual-report-2025.pdf` is 113 pages/19MB) | **Do not upload this for routine testing.** | **Confirmed to fail** — Google AI Studio's free-tier embedding rate limit gets tripped by the burst of 6-12+ back-to-back embedding batch calls a document this size requires (small documents only ever need 1 call, so they never trigger this). This is a known, external, already-investigated limitation — see [Known Issues](#known-issues) and `.claude/docs/case-study-large-document-ingestion-16jul2026.md` for the full root-cause writeup — **not** something to re-report. |
 
@@ -648,7 +648,7 @@ Signature:
 <a name="results-to-date-26-jul-2026-session"></a>
 ## Results To Date (26-Jul-2026 session) — Full Report
 
-Merged in full from `testing/results/UAT_26JUL2026_RESULTS.md` (that file is gitignored — this is the complete, canonical copy for anyone without local access to it). A full 15-test UAT pass (real backend, real Gemini/Groq LLM calls, real `Ardenmoor_Annual_Report_FY2025.pdf` test document, no mocking) found and fixed 2 real defects blocking the golden path — both verified end-to-end afterward, not just patched. Institutional-memory entry: `.claude/MEMORY.md` L-015.
+Merged in full from `testing/results/UAT_26JUL2026_RESULTS.md` (that file is gitignored — this is the complete, canonical copy for anyone without local access to it). A full 15-test UAT pass (real backend, real Gemini/Groq LLM calls, real `Ardenmoor_Annual_Report_FY2025.pdf` test document, no mocking) found and fixed 2 real defects blocking the golden path — both verified end-to-end afterward, not just patched. Institutional-memory entry: `.claude/MEMORY.md` L-016.
 
 #### Executive Summary
 
