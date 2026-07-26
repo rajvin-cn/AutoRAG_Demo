@@ -222,10 +222,10 @@ Every important action is recorded in an **append-only audit log** that can neve
 | **LLM Routing** | Configurable provider chain (`CHAT_PROVIDER_ORDER`) | Default: Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5, routed through EURI unless provider-specific env vars are set |
 | **Embeddings** | Gemini Embedding 2 | Production standard; 768-dim; high quality |
 | **Reranking** | Cohere Rerank v3 | Cross-encoder; highest ROI retrieval improvement |
-| **Database** | Supabase PostgreSQL | Operational DB + audit log + LangGraph checkpoints |
+| **Database** | Supabase PostgreSQL | Operational DB + audit log + golden datasets + batch evaluations. **Corrected 26-Jul-2026**: no LangGraph `checkpoints` table exists — confirmed via a direct query against the live database; checkpoint persistence is not yet wired |
 | **Vector Store** | Supabase Vector (pgvector) | HNSW indexing; shared `pipeline_chunks` table, versioned partitions (v4.0, migration 0016) |
 | **Object Storage** | Supabase Storage | Raw documents, chunks, ML artifacts |
-| **Cache & Queue** | Redis | LangGraph checkpoint cache; response/job-status caching. "Task queue" is the target production topology, not yet implemented — current async dispatch is FastAPI `BackgroundTasks` in-process (corrected 24-Jul-2026, R-052/R-050) |
+| **Cache & Queue** | Redis | Cache, rate limiting, short-lived coordination/locks only. "Task queue" and "checkpoint cache" both describe target production topology, not current reality — current async dispatch is FastAPI `BackgroundTasks` in-process, and no checkpoint table exists to cache (corrected 24-Jul-2026, R-052/R-050; re-confirmed 26-Jul-2026 — `.claude/MEMORY.md` L-015) |
 | **Deployment** | AWS ECS Fargate | Serverless containers; blue/green strategy; auto-rollback |
 | **Monitoring** | Prometheus + Grafana | Full observability; 2 dashboards (overview + 8-panel AIOps); SLO tracking |
 | **PII Protection** | Custom PII Detection & Masking | Built-in; no third-party risk; mandatory at boundary |

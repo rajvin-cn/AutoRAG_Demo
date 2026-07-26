@@ -36,6 +36,24 @@
 > unverified, not assumed passing. Docker is **optional** as of the 16-Jul-2026 resolution
 > (CLAUDE.md environment matrix) — this session ran fully against Supabase Cloud with no Docker
 > containers; Terminal 1's `docker compose up -d` below is not a hard requirement.
+>
+> **26-Jul-2026 — critical port correction**: every command in this document (Prerequisites and
+> Layer 4) starts the backend with no `--port` flag, which defaults to **8000**, and every `curl`
+> example targets `localhost:8000`. This is a real, live-confirmed misconfiguration: this project's
+> actual `autorag-client/.env` sets `NEXT_PUBLIC_API_URL=http://localhost:8001` — the frontend
+> expects the backend on **8001**, not 8000. Following this document's commands as written starts a
+> backend the frontend cannot reach. Start the backend with `uv run uvicorn app.main:app --reload
+> --port 8001` and use `:8001` in every curl example below instead of `:8000`.
+>
+> **26-Jul-2026 — schema corrections**: (1) migration head is now **0019**, not 0013/0016 as stated
+> in various places below (confirmed via `alembic current` this session — see
+> `verification/AutoRAG Local Environment Reset Guide.md`); (2) Layer 10's claim of a real
+> `optimization_runs` table is wrong — a live `information_schema.tables` query found no such table
+> anywhere in the database; (3) the real schema also includes an entire golden-dataset/batch-
+> evaluation subsystem this checklist never mentions: `evaluation_datasets`,
+> `evaluation_dataset_versions`, `golden_questions`, `evaluation_configs`, `batch_runs`,
+> `batch_evaluations`; (4) Redis's confirmed real role is cache/rate-limiting/coordination only —
+> not a checkpoint store (no `checkpoints` table exists either) and not a job queue.
 
 ---
 
@@ -52,7 +70,7 @@
 | [7 — Observability](#layer-7) | Prometheus · Grafana · logs | All 10 metrics exist |
 | [8 — MLflow](#layer-8) | Experiment metrics logged | 6 required metrics present |
 | [9 — Playwright E2E](#layer-9) | Full browser flow specs | Both specs green |
-| [10 — Database Integrity](#layer-10) | Alembic head · tables · triggers | 0013 at head |
+| [10 — Database Integrity](#layer-10) | Alembic head · tables · triggers | 0019 at head (corrected 26-Jul-2026) |
 | [Definition of Done](#dod) | The one sentence that matters | — |
 | [After All Layers Pass](#after) | Path to staging | — |
 | [Common Failures](#failures) | Troubleshooting table | — |
@@ -581,7 +599,7 @@ npx playwright install chromium
 <a name="layer-10"></a>
 ## Layer 10 — Database Integrity 🗄️
 
-**What this layer does:** Confirms all 16 Alembic migrations have been applied, all core tables exist in Supabase (including the v4.0 `pipeline_chunks` and `optimization_runs` additions), the audit log cannot be tampered with (UPDATE/DELETE trigger is active), and the vector table was created for your test pipeline. If anything here is off, data from the 9-agent loop in Layer 5 may not have actually persisted.
+**What this layer does:** Confirms all 19 Alembic migrations have been applied (corrected 26-Jul-2026 — was 16), all core tables exist in Supabase (including the v4.0 `pipeline_chunks` addition — **not** `optimization_runs`, which does not exist, confirmed via a live schema query), the audit log cannot be tampered with (UPDATE/DELETE trigger is active), and the vector table was created for your test pipeline. If anything here is off, data from the 9-agent loop in Layer 5 may not have actually persisted.
 
 ```bash
 cd autorag-server

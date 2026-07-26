@@ -197,7 +197,7 @@ Kubernetes, multi-tenant billing, Memory/Router agents, mobile app, public third
 | Week 5 | Deployer agent, Blue/Green ECS, auto-rollback, approval notifications |
 | Week 6 | Golden dataset calibration, full API validation, Grafana dashboards |
 | Week 7 | Load testing, security review, stakeholder demo, Phase 1 sign-off (26-Jun-2026) |
-| Post-MVP | Version 4.0: `pipelines.active_config` + `pipeline_versions` fixes, `optimization_runs` table (migration 0016), `OptimizerService`, Apply Improvement + Optimize + Rollback endpoints, frontend timeline/diff UI (delivered 20-Jul-2026) |
+| Post-MVP | Version 4.0: `pipelines.active_config` + `pipeline_versions` fixes, shared `pipeline_chunks` table (migration 0016 — **corrected 26-Jul-2026**: this migration adds `pipeline_chunks`, not an `optimization_runs` table; a live schema query confirmed no `optimization_runs` table exists anywhere in the database), `OptimizerService`, Apply Improvement + Optimize + Rollback endpoints, frontend timeline/diff UI (delivered 20-Jul-2026) |
 
 ---
 

@@ -158,6 +158,19 @@ Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 6/
 
 - v4.0 documentation is consistent across all 6 documents (Introduction, BRD, PRD, Architecture, HLD, LLD)
 - All glossaries use the same terminology (searchable across files)
-- Every v4.0 fact (endpoint count, migration number, service names) verified directly against the live codebase before being written — not inferred or copy-pasted from the v3.0 baseline
 - All markdown files are Git-friendly and support side-by-side diffs
 - Sprint execution materials (per-team starter kits) removed 17-Jul-2026 — project complete; task tracker lives in `.claude/TASK_TRACKER.md`, not here
+
+> **Corrected 26-Jul-2026**: this section previously claimed "every v4.0 fact verified directly
+> against the live codebase before being written — not inferred or copy-pasted." A full line-by-line
+> re-read of all 6 documents this session found that claim to be false in two concrete ways: (1) an
+> `optimization_runs` database table was described as real and shipped in all 6 documents — a live
+> `information_schema.tables` query against the actual Supabase database found no such table exists;
+> (2) a LangGraph `checkpoints` table and Redis-backed checkpoint storage were described as real —
+> a direct query returned `UndefinedTableError`, and Redis's confirmed real role is cache/rate-
+> limiting/coordination only (`.claude/MEMORY.md` L-015). Both have now been corrected across all 6
+> documents with inline notes. The entire golden-dataset/batch-evaluation subsystem
+> (`evaluation_datasets`, `evaluation_dataset_versions`, `golden_questions`, `evaluation_configs`,
+> `batch_runs`, `batch_evaluations`, `agent_metrics`) was also missing from every document's data
+> model section and has been added. Treat this correction itself as the more trustworthy claim —
+> it was made against a live schema query, not restated confidence.
