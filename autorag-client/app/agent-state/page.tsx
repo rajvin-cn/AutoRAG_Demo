@@ -2,7 +2,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { AdvancedFeaturePlaceholder } from "@/components/ui/advanced-feature-placeholder";
 
 // AgentStatePageClient (components/agent-state/) preserved untouched for
-// future real wiring — see testing/results/DEFERRED_BACKEND_WIRING.md. Real
+// future real wiring — see evaluation/results/DEFERRED_BACKEND_WIRING.md. Real
 // per-agent execution state already lives in Pipeline Progress's node_trace.
 export default function AgentStatePage() {
   return (

@@ -1,6 +1,6 @@
 """P0.5-4 — closed-loop branch proof via controlled backend fixtures.
 
-The live golden-path rerun (testing/results/P0_5_GOLDEN_PATH_EVIDENCE_12JUL2026.md)
+The live golden-path rerun (evaluation/results/P0_5_GOLDEN_PATH_EVIDENCE_12JUL2026.md)
 scored 0.8489 on a real query against the real Attention paper and correctly routed to
 HITL approval, NOT into the Observer -> Diagnoser -> Improver retry loop -- that's the
 correct, valid outcome for a real run that legitimately scores well. Per the plan's own

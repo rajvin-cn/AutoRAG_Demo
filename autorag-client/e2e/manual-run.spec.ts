@@ -4,14 +4,14 @@ import path from "node:path";
 /**
  * Manual end-to-end verification (Redesign browser test — not part of CI suite).
  * Drives the real backend: login -> dashboard -> configurator -> upload PDF -> evaluate.
- * Screenshots saved to testing/results/e2e-screenshots/.
+ * Screenshots saved to evaluation/results/e2e-screenshots/.
  */
 
 const PDF_PATH =
-  "C:\\00_AI_Architect\\19_AI_Product Engineering\\Batch_2.0\\PROJECT-6-AutoRAG-Architect\\testing\\corpus\\research_education\\attention-is-all-you-need.pdf";
+  "C:\\00_AI_Architect\\19_AI_Product Engineering\\Batch_2.0\\PROJECT-6-AutoRAG-Architect\\evaluation\\corpus\\research_education\\attention-is-all-you-need.pdf";
 
 const SHOT_DIR = path.join(
-  "C:\\00_AI_Architect\\19_AI_Product Engineering\\Batch_2.0\\PROJECT-6-AutoRAG-Architect\\testing\\results\\e2e-screenshots",
+  "C:\\00_AI_Architect\\19_AI_Product Engineering\\Batch_2.0\\PROJECT-6-AutoRAG-Architect\\evaluation\\results\\e2e-screenshots",
 );
 
 test.setTimeout(6 * 60 * 1000); // real LLM evaluation can take minutes

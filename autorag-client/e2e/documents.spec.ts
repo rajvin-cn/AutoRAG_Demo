@@ -175,7 +175,7 @@ async function mockBackend(page: Page) {
   // URL -> PDF bytes) without a live backend. A hand-built minimal PDF isn't
   // valid enough for PDF.js's parser, so reuse the project's real test fixture.
   const realPdfBytes = readFileSync(
-    path.join(__dirname, "..", "..", "testing", "corpus", "research_education", "attention-is-all-you-need.pdf"),
+    path.join(__dirname, "..", "..", "evaluation", "corpus", "research_education", "attention-is-all-you-need.pdf"),
   );
   await page.route(/\/api\/v1\/documents\/doc-1\/download$/, (route) =>
     route.fulfill({ contentType: "application/pdf", body: realPdfBytes }),

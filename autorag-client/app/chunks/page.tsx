@@ -2,7 +2,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { AdvancedFeaturePlaceholder } from "@/components/ui/advanced-feature-placeholder";
 
 // ChunkExplorerPageClient (components/chunks/) preserved untouched for future
-// real wiring — see testing/results/DEFERRED_BACKEND_WIRING.md.
+// real wiring — see evaluation/results/DEFERRED_BACKEND_WIRING.md.
 export default function ChunksPage() {
   return (
     <AppShell title="Chunk Explorer">

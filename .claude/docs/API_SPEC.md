@@ -14,7 +14,7 @@ scoping. `get_organization_id()` (`app/core/dependencies.py`) now derives
 `organization_id` exclusively from the verified Supabase JWT via
 `Depends(get_current_user)` — the header value has zero effect on which
 organization's data a request can read or write. This closes a real
-BOLA/IDOR vulnerability (R-054, `testing/results/24-Jul-2026_Release_Readiness_Audit/`):
+BOLA/IDOR vulnerability (R-054, `evaluation/results/24-Jul-2026_Release_Readiness_Audit/`):
 previously, changing the header to a different organization's UUID returned
 that organization's real data. No route signature, request shape, or
 response shape changed — this is authorization *semantics* only, which is
@@ -111,7 +111,7 @@ routes → services → repositories layering (Rule 10):
 
 v1.0 was written before multi-tenant `organization_id` scoping and the simplified
 Pipeline data model landed. A full contract audit
-(`testing/results/SESSION_HISTORY.md`'s 11-Jul-2026 entry) found the backend had
+(`evaluation/results/SESSION_HISTORY.md`'s 11-Jul-2026 entry) found the backend had
 drifted from v1.0 on most endpoints while the frontend was built correctly
 against it. This revision corrects the drift — backend and frontend now both
 match this document, live-verified against the running service. Summary of

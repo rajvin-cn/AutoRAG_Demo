@@ -47,7 +47,7 @@ The product must visually communicate the closed loop it actually runs:
   on detection. No continuous glow, no particles, no decorative motion outside the login screen (§16)
 - Brand accent for the wordmark stays **orange-500** (`#F97316`) regardless of theme — unaffected by
   the light/dark flip, see §13
-- Every metric shown in a built screen must map to a real backend source (see `testing/results/METRICS_WIRING_MATRIX.md`)
+- Every metric shown in a built screen must map to a real backend source (see `evaluation/results/METRICS_WIRING_MATRIX.md`)
   — if data isn't available, render `Unavailable` / `Not collected`, never `0` or a fabricated value
 
 ---
@@ -295,7 +295,7 @@ wonder which pipeline or run they're inspecting.
 ```
 
 **Data sources** (all real, once the Part A/A.1/B backend work lands — see
-`testing/results/METRICS_WIRING_MATRIX.md`): Score/latency/cost from `evaluation_runs` (via
+`evaluation/results/METRICS_WIRING_MATRIX.md`): Score/latency/cost from `evaluation_runs` (via
 `GET /score/{run_id}` and `GET /runs/{run_id}/metrics`); Recall@5 is real for the golden-path demo
 document (ground-truth wired per Part A.1) — for any other pipeline, omit this field rather than
 show the unmeasured placeholder.
@@ -1115,7 +1115,7 @@ $0.43             ↓ 8.2% vs previous run        COST BREAKDOWN
 ```
 
 > Note: the original brief cited `execution_trace.cost_usd` as the Level 3 source — corrected per
-> `testing/results/METRICS_WIRING_MATRIX.md`: `execution_trace` is never persisted; the real source
+> `evaluation/results/METRICS_WIRING_MATRIX.md`: `execution_trace` is never persisted; the real source
 > for per-agent cost/token/provider breakdowns is the `agent_metrics` table.
 
 ### Animation moments

@@ -49,7 +49,7 @@ PROJECT-6-AutoRAG-Architect/
 |-- .python-version               <- Python version pin (3.11)
 |-- architecture/                 <- Human-facing architecture entry point (links into .claude/); NOT authoritative
 |-- mydocs/                       <- [GITIGNORED] local-only PRD/architecture drafts, videos, prompt notes
-`-- testing/                      <- E2E screenshots, audit reports, 10-vertical test document corpus; see Section 10
+`-- evaluation/                   <- Golden datasets, E2E test fixtures, verification evidence (tracked); see Section 10
 ```
 
 ---
@@ -1024,14 +1024,39 @@ scripts/
 
 ## 10. Testing & Test Data
 
-Root-level `testing/` folder — E2E screenshots, audit reports, and the multi-vertical document
-corpus used to exercise real ingestion/evaluation (not to be confused with `autorag-server/tests/`
-or `autorag-client/e2e/`, which hold the actual test code).
+Root-level `evaluation/` folder — golden datasets, E2E test fixtures, and verification evidence,
+all **tracked in git** (consolidated 26-Jul-2026 from a previously-separate gitignored `testing/`
+folder at the user's explicit request — see `.claude/MEMORY.md` L-017/L-018 for the full history
+and the tracked-vs-gitignored tradeoff that decision accepted). Not to be confused with
+`autorag-server/tests/` or `autorag-client/e2e/`, which hold the actual test code.
 
 ```
-testing/
+evaluation/
 |
-|-- results/                      <- Living verification reports + E2E run evidence (all gitignored)
+|-- generators/
+|   `-- export_dataset.py         <- golden dataset generation script
+|
+|-- golden_datasets/
+|   |-- benchmark_registry.json
+|   |-- ardenmoor/                <- metadata, schema, generated CSV/JSON, coverage report, source PDF
+|   `-- autorag_docs/             <- same structure
+|
+|-- corpus/                       <- Real documents for ingestion testing, by industry vertical
+|   |-- README.md                     <- corpus inventory + suggested test queries per domain
+|   |-- customer_support/
+|   |-- finance/
+|   |-- healthcare/
+|   |-- hr/
+|   |-- it_operations/
+|   |-- legal/
+|   |-- product/
+|   |-- research_education/           <- incl. attention-is-all-you-need.pdf (used by e2e/manual-run.spec.ts,
+|   |                                     e2e/closed-loop.spec.ts, e2e/documents.spec.ts)
+|   |-- sales_marketing/
+|   `-- technical/
+|
+|-- results/                      <- Living verification reports + E2E run evidence (tracked)
+|   |-- 24-Jul-2026_Release_Readiness_Audit/RELEASE_READINESS_AUDIT.md
 |   |-- MVP_FINAL_READINESS_CHECKLIST.md    <- 50-item MVP acceptance scoring, 13-Jul-2026 (historical snapshot -- superseded by ../../project_docs/MVP_VALIDATION_TASK.md v4.1, 26-Jul-2026, the current QA handbook)
 |   |-- METRICS_WIRING_MATRIX.md            <- per-metric real/wired status (current)
 |   |-- HISTORICAL_REPORT_COVERAGE_MATRIX.md <- historical-vs-current metric comparison (current)
@@ -1039,24 +1064,11 @@ testing/
 |   |-- PART_H_COMPLETION_REPORT.md         <- Part H completion evidence
 |   |-- DEFERRED_BACKEND_WIRING.md          <- P1/deferred pages, not wired for MVP
 |   |-- SESSION_HISTORY.md                  <- consolidated 10/11/12-Jul-2026 session archive
-|   |-- MANUAL_TEST_LOG_17JUL2026.md        <- 17-Jul-2026 live MVP validation session, raw evidence
-|   |-- pipeline-report.html
-|   |-- pipeline-report.pdf
-|   `-- 5 PNGs (directly in results/, not a subfolder): demo-reset-pipelines, shell-check-configurator,
-|                shell-check-dashboard, shell-check-diagnose, sidebar-gap-fix
+|   |-- UAT_26JUL2026_RESULTS.md            <- 26-Jul-2026 15-test UAT pass, merged into MVP_VALIDATION_TASK.md v4.1
+|   `-- MANUAL_TEST_LOG_17JUL2026.md        <- 17-Jul-2026 live MVP validation session, raw evidence
 |
-`-- corpus/                  <- Real documents for ingestion testing, by industry vertical
-    |-- README.md                 <- corpus inventory + suggested test queries per domain
-    |-- customer_support/
-    |-- finance/
-    |-- healthcare/
-    |-- hr/
-    |-- it_operations/
-    |-- legal/
-    |-- product/
-    |-- research_education/       <- incl. attention-is-all-you-need.pdf (used by e2e/manual-run.spec.ts + e2e/documents.spec.ts)
-    |-- sales_marketing/
-    `-- technical/
+|-- cil-annual-report-2025.pdf    <- loose fixture, used by manual API smoke tests
+`-- SESSION_REPORT_CASTROL_113PAGE_19JUL2026.md  <- historical session report
 ```
 
 ---
@@ -1158,9 +1170,9 @@ F-10 is picked up, at which point the scaffold gets recreated from scratch.
 | Team members | 28 (10 teams) |
 | Completed tasks | 107/108 Phase A-G tasks -- G-7 OPEN; plus Version 4.0 delivered 20-Jul-2026 as separate post-MVP work |
 
-> **Known gaps as of 17-Jul-2026** (see `testing/results/SESSION_HISTORY.md`'s 11/12-Jul-2026 entries
+> **Known gaps as of 17-Jul-2026** (see `evaluation/results/SESSION_HISTORY.md`'s 11/12-Jul-2026 entries
 > for detail; current status: `project_docs/MVP_VALIDATION_TASK.md` v4.1, 26-Jul-2026 -- the
-> 13-Jul-2026 `testing/results/MVP_FINAL_READINESS_CHECKLIST.md` is now a frozen historical
+> 13-Jul-2026 `evaluation/results/MVP_FINAL_READINESS_CHECKLIST.md` is now a frozen historical
 > snapshot, superseded): the PDF preview
 > panel (`components/documents/PreviewPanel.tsx`) crashes under Next.js 15's webpack bundler due to
 > an unresolved react-pdf/pdfjs-dist incompatibility, isolated to that one panel and tracked via
@@ -1220,7 +1232,7 @@ infrastructure.md, setup.md, troubleshooting.md, v4-product-vision.md) -- added;
 files removed from .claude/docs/ same session (DESIGN_2_DASHBOARD_EXPERIMENT.md,
 PART_H_MISSION_CONTROL_DESIGN_BRIEF.md, MCP.md, LOADOUT.md, SKILLS.md, DOC-TEMPLATES.md) --
 removed from this tree too; embedding_service.py/llm_service.py descriptions updated to reflect
-the provider-agnostic architecture (no longer exclusively EURI-routed); testing/results/ section
+the provider-agnostic architecture (no longer exclusively EURI-routed); evaluation/results/ section
 corrected -- e2e-screenshots/ subfolder does not exist (5 PNGs sit directly in results/, not a
 subfolder as previously claimed), MANUAL_TEST_LOG_17JUL2026.md and PART_H_COMPLETION_REPORT.md
 added; project_docs/ section was missing 3 real tracked files entirely (MVP_VALIDATION_TASK.md,

@@ -2,7 +2,7 @@
 
 # AutoRAG MVP Validation Guide — QA Handbook
 
-**Version**: v4.1 | **Status**: Official QA Handbook | **Updated**: 26-Jul-2026 (IST) — a full 15-test UAT pass found and fixed 2 real defects (P0 pipeline-creation crash, P1 corrupted-upload evaluation cascade — added to Regression Checklist below) and one real, confirmed inaccuracy in this guide's own Golden Path Step 2 (see that step for correction). Full evidence: `testing/results/UAT_26JUL2026_RESULTS.md` (gitignored).
+**Version**: v4.1 | **Status**: Official QA Handbook | **Updated**: 26-Jul-2026 (IST) — a full 15-test UAT pass found and fixed 2 real defects (P0 pipeline-creation crash, P1 corrupted-upload evaluation cascade — added to Regression Checklist below) and one real, confirmed inaccuracy in this guide's own Golden Path Step 2 (see that step for correction). Full evidence: `evaluation/results/UAT_26JUL2026_RESULTS.md` (gitignored).
 **Audience**: Any individual team member testing the platform.
 **Report Issues To**: Mahesh Kumar (Project Lead)
 
@@ -108,7 +108,7 @@ Before starting anything else, confirm:
 - [ ] Backend starts successfully
 - [ ] Frontend starts successfully
 - [ ] Health endpoint returns OK
-- [ ] Required test documents available (`testing/attention-is-all-you-need.pdf` at minimum)
+- [ ] Required test documents available (`evaluation/corpus/research_education/attention-is-all-you-need.pdf` at minimum)
 - [ ] Browser cache cleared (recommended — stale cached JS can mask real fixes or fake real bugs)
 
 [↑ Back to top](#top)
@@ -286,7 +286,7 @@ Follow these steps **exactly, in order**. Each step tells you what to click, wha
 1. **Open** `/configurator` in your browser.
 2. **Create a pipeline**: name it anything **unique** (do not reuse a name from a prior test run — see the P0 regression note below), choose **semantic chunking** as the strategy, click Continue. You'll advance to Step 2 ("Document Sources") in the same wizard — **correction, 26-Jul-2026**: the URL does **not** update with a `pipeline_id` at this point (confirmed in `app/configurator/page.tsx` — it only ever reads `pipeline_id` from the URL, never writes it back after creation); this is a known, real gap, not something you did wrong. Note the pipeline's name from the Configuration Summary panel on the right instead — you'll need it to find the pipeline later.
 3. **Upload directly from Step 2 of the wizard** (the Document Sources screen you're already on) rather than navigating to a separate `/documents?pipeline_id=` URL — there is currently no reliable way to construct that URL manually since step 2 didn't put the ID there. If you need the Documents page later, find your pipeline by name from `/pipelines` first.
-4. **Upload** `testing/attention-is-all-you-need.pdf` (11 pages — see [Document Size Guidance](#document-size-guidance) below for why this specific file, not a bigger one).
+4. **Upload** `evaluation/corpus/research_education/attention-is-all-you-need.pdf` (11 pages — see [Document Size Guidance](#document-size-guidance) below for why this specific file, not a bigger one).
 5. **Wait** for the document's status to change to **indexed** on the Documents or Knowledge Base page. For an 11-page document this should take under a minute — if it's stuck on "processing"/"uploaded" for several minutes, that's worth investigating, not waiting out.
 6. **Open** `/retrieve`, type exactly: `How does multi-head attention work in the Transformer?`, submit.
    - **Expect**: 5 retrieved chunks, each with a real page number and a score, plus a `Recall@5` value displayed (not blank, not stuck loading).
@@ -304,9 +304,9 @@ If all 8 steps matched their expected result, the core system is working — eve
 
 | Size | Example fixture | What happens |
 |---|---|---|
-| **Small** (1-3 pages, under ~10KB) | Any file in `testing/corpus/*/` (22 available, spanning finance/legal/HR/technical/healthcare domains) | Safe. Produces a handful of chunks, well under one embedding batch — no risk of hitting a rate limit. |
-| **Small-medium** (11 pages, ~220KB) | `testing/attention-is-all-you-need.pdf` — **the recommended default for all testing in this guide** | Safe, extensively verified. Produces 11 chunks, exactly one embedding API call. This is what every step-by-step instruction in this guide assumes unless stated otherwise. |
-| **Large** (100+ pages, `testing/cil-annual-report-2025.pdf` is 113 pages/19MB) | **Do not upload this for routine testing.** | **Confirmed to fail** — Google AI Studio's free-tier embedding rate limit gets tripped by the burst of 6-12+ back-to-back embedding batch calls a document this size requires (small documents only ever need 1 call, so they never trigger this). This is a known, external, already-investigated limitation — see [Known Issues](#known-issues) and `.claude/docs/case-study-large-document-ingestion-16jul2026.md` for the full root-cause writeup — **not** something to re-report. |
+| **Small** (1-3 pages, under ~10KB) | Any file in `evaluation/corpus/*/` (22 available, spanning finance/legal/HR/technical/healthcare domains) | Safe. Produces a handful of chunks, well under one embedding batch — no risk of hitting a rate limit. |
+| **Small-medium** (11 pages, ~220KB) | `evaluation/corpus/research_education/attention-is-all-you-need.pdf` — **the recommended default for all testing in this guide** | Safe, extensively verified. Produces 11 chunks, exactly one embedding API call. This is what every step-by-step instruction in this guide assumes unless stated otherwise. |
+| **Large** (100+ pages, `evaluation/cil-annual-report-2025.pdf` is 113 pages/19MB) | **Do not upload this for routine testing.** | **Confirmed to fail** — Google AI Studio's free-tier embedding rate limit gets tripped by the burst of 6-12+ back-to-back embedding batch calls a document this size requires (small documents only ever need 1 call, so they never trigger this). This is a known, external, already-investigated limitation — see [Known Issues](#known-issues) and `.claude/docs/case-study-large-document-ingestion-16jul2026.md` for the full root-cause writeup — **not** something to re-report. |
 
 **If you specifically need to test large-document behavior**: expect it to fail on the embedding step with a `429`/quota error, and that failure itself is the currently-correct, expected behavior — confirm the error is clean (a real error message, not a silent hang or a crash) rather than expecting the upload to succeed.
 
@@ -538,9 +538,9 @@ Keep reports and their supporting files organized and easy to find later:
 
 ```
 QA_Report_<YourName>_<YYYY-MM-DD>.pdf   e.g. QA_Report_Priya_2026-07-17.pdf
-testing/results/screenshots/            (gitignored — safe for scratch work)
-testing/results/logs/
-testing/results/videos/                 (optional, for hard-to-describe bugs)
+evaluation/results/screenshots/            (gitignored — safe for scratch work)
+evaluation/results/logs/
+evaluation/results/videos/                 (optional, for hard-to-describe bugs)
 ```
 
 <a name="evidence-required"></a>
@@ -558,7 +558,7 @@ Every bug report must include **all** of the following — "it's broken" alone w
 - Severity (see table below)
 - Reproducible (Yes/No)
 
-Send to **Mahesh Kumar**. Rough notes/screenshots can also go in `testing/results/` (gitignored, safe for scratch work).
+Send to **Mahesh Kumar**. Rough notes/screenshots can also go in `evaluation/results/` (gitignored, safe for scratch work).
 
 <a name="bug-severity-guide"></a>
 ### Bug Severity Guide
@@ -598,7 +598,7 @@ Overall                ✅ / ❌ / 🚧 / ⬜
 
 **Don't repeatedly report these** — they're already known and tracked. Only report if the actual behavior changes significantly from what's described here (e.g. a totally different error message, or it now happens on a small document too).
 
-- **Large documents (100+ pages)** fail due to Google AI Studio free-tier embedding quota exhaustion (`429`). Stick to the 11-page `testing/attention-is-all-you-need.pdf` for now.
+- **Large documents (100+ pages)** fail due to Google AI Studio free-tier embedding quota exhaustion (`429`). Stick to the 11-page `evaluation/corpus/research_education/attention-is-all-you-need.pdf` for now.
 - **Retrieval latency (~10–13 seconds)** — see [Performance Checklist](#6-performance-checklist), already tracked.
 - **Deploy/Rollback** — genuinely unverified territory as of this guide's last update; test it, but treat findings as new information, not a regression.
 - **Grafana/MLflow** are not expected to be running in local mode — no data there is normal, not a bug.
@@ -648,7 +648,7 @@ Signature:
 <a name="results-to-date-26-jul-2026-session"></a>
 ## Results To Date (26-Jul-2026 session) — Full Report
 
-Merged in full from `testing/results/UAT_26JUL2026_RESULTS.md` (that file is gitignored — this is the complete, canonical copy for anyone without local access to it). A full 15-test UAT pass (real backend, real Gemini/Groq LLM calls, real `Ardenmoor_Annual_Report_FY2025.pdf` test document, no mocking) found and fixed 2 real defects blocking the golden path — both verified end-to-end afterward, not just patched. Institutional-memory entry: `.claude/MEMORY.md` L-016.
+Merged in full from `evaluation/results/UAT_26JUL2026_RESULTS.md` (that file is gitignored — this is the complete, canonical copy for anyone without local access to it). A full 15-test UAT pass (real backend, real Gemini/Groq LLM calls, real `Ardenmoor_Annual_Report_FY2025.pdf` test document, no mocking) found and fixed 2 real defects blocking the golden path — both verified end-to-end afterward, not just patched. Institutional-memory entry: `.claude/MEMORY.md` L-016.
 
 #### Executive Summary
 
@@ -810,6 +810,6 @@ A full validation pass already ran against this session's fixes — real evidenc
 | Prompt injection (2 variants) | Both blocked |
 | UI validation (console errors, all pages) | **Not done — needs a human browser pass** |
 
-Full raw evidence: `testing/results/MANUAL_TEST_LOG_17JUL2026.md` (gitignored). Running record of all results to date, including this session's: [`END_TO_END_TEST_CHECKLIST.md`](./END_TO_END_TEST_CHECKLIST.md).
+Full raw evidence: `evaluation/results/MANUAL_TEST_LOG_17JUL2026.md` (gitignored). Running record of all results to date, including this session's: [`END_TO_END_TEST_CHECKLIST.md`](./END_TO_END_TEST_CHECKLIST.md).
 
 [↑ Back to top](#top)

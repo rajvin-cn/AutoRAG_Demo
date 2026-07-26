@@ -5,7 +5,7 @@
 # OpenAPI schema and diffs it against the committed version. A non-zero diff
 # means a backend route/schema changed without regenerating frontend types —
 # exactly the failure mode that caused the v1.0 -> v1.1 API_SPEC.md drift
-# (see testing/results/full_api_contract_audit_11jul2026.md).
+# (see evaluation/results/full_api_contract_audit_11jul2026.md).
 #
 # Requires the backend running locally (ENVIRONMENT=local) at API_BASE_URL.
 # Run manually:  bash scripts/check-api-contract.sh

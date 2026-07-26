@@ -5,7 +5,7 @@
 // - 46 endpoints, tech stack: README.md
 // - Unified Score formula + thresholds: .claude/CLAUDE.md §9 / rules/coding-standards.md
 // - F-01..F-06 failure taxonomy: .claude/rules/workflow-contracts.md Rule 8
-// - 10 domain verticals: testing/corpus/ (real, committed test corpora)
+// - 10 domain verticals: evaluation/corpus/ (real, committed test corpora)
 //
 // No fabricated customer names, testimonials, or live pricing are included.
 

@@ -219,9 +219,9 @@ temp/
 
 scratch/
 
-# Local testing workspace — synthetic test corpus and manual test notes
-# Not committed: large binary test docs, personal test runs, local QA notes
-testing/
+# testing/ removed 26-Jul-2026 — its contents (corpus, results, fixture PDFs) were
+# consolidated into evaluation/ (tracked) at the user's explicit request. See
+# .claude/MEMORY.md L-017/L-018 for the tracked-vs-gitignored history.
 
 # Local media/debug storage
 mediaStorage/

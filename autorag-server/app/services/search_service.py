@@ -192,7 +192,7 @@ class SearchService(BaseService):
         candidate count exceeds 10 -- live-confirmed 17-Jul-2026: an
         11-chunk document lost 1 of 3 ground-truth chunks to this cutoff
         (Recall@5 0.667 instead of a possible 1.0), see
-        testing/results/MANUAL_TEST_LOG_17JUL2026.md Phase 11.
+        evaluation/results/MANUAL_TEST_LOG_17JUL2026.md Phase 11.
 
         Returns list of dicts ready for GraphState.retrieved_chunks.
         """

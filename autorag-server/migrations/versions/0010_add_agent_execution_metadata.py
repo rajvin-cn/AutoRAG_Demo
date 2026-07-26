@@ -8,7 +8,7 @@ Node-level execution status/timing (GraphState.execution_trace), Observer's
 trend/alert signals, the Improver's full 3-variant candidate set, and
 adversarial per-question failure detail are all genuinely computed during a
 run today but discarded once the request returns -- confirmed via
-testing/results/METRICS_WIRING_MATRIX.md. One JSONB column instead of four,
+evaluation/results/METRICS_WIRING_MATRIX.md. One JSONB column instead of four,
 to avoid schema bloat and avoid conflating with ragas_metrics/failure_taxonomy
 (both already semantically committed columns).
 """

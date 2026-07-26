@@ -22,7 +22,7 @@
 - Improver Agent blocked: `CostGuardrail.check()` returns exceeded before generating variants
 - (No live `/cost` dashboard page exists — Cost Analytics was removed from
   primary nav 12-Jul-2026 for fabricating its entire dataset; use the Grafana
-  cost panels above instead — see `testing/results/DEFERRED_BACKEND_WIRING.md`)
+  cost panels above instead — see `evaluation/results/DEFERRED_BACKEND_WIRING.md`)
 
 ---
 

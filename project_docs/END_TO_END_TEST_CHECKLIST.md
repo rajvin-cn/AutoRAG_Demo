@@ -31,7 +31,7 @@
 > **17-Jul-2026 — session status appended**: a live validation pass ran most of Layers 1, 2, 4
 > (partial), 5 (partial), 6, 7 (metrics only, no Grafana), 10 against the running local stack —
 > see the ✅/⚠️/❌ annotations inline below and the roll-up in the Summary Checklist. Full detail
-> and raw evidence in `testing/results/MANUAL_TEST_LOG_17JUL2026.md`. Layers 3 (routes, needs a
+> and raw evidence in `evaluation/results/MANUAL_TEST_LOG_17JUL2026.md`. Layers 3 (routes, needs a
 > browser), 8 (MLflow — not running this session), 9 (Playwright — not run) remain genuinely
 > unverified, not assumed passing. Docker is **optional** as of the 16-Jul-2026 resolution
 > (CLAUDE.md environment matrix) — this session ran fully against Supabase Cloud with no Docker
@@ -589,7 +589,7 @@ uv run alembic current
 # Expected: 0016 (head) -- as of 21-Jul-2026. History: 0014 was head as of 17-Jul-2026
 # (added 'pending_approval' to ck_evaluation_runs_status, fixing evaluation runs that
 # hung permanently in 'pending' for HITL-band scores -- see
-# testing/results/MANUAL_TEST_LOG_17JUL2026.md). 0015 links experiment_runs to their
+# evaluation/results/MANUAL_TEST_LOG_17JUL2026.md). 0015 links experiment_runs to their
 # evaluation result. 0016_pipeline_chunks_shared_table.py (v4.0) introduces the shared,
 # versioned pipeline_chunks table -- Immutable Versioned Indexes.
 # If `alembic current`/`upgrade` fails with ModuleNotFoundError: No module named 'app',
@@ -642,7 +642,7 @@ Print this and check off each layer before declaring the project verified.
 
 > **17-Jul-2026 session status**: boxes below marked `[x]` were verified with real evidence
 > during a live local session (backend `:8000`, frontend `:3000`, Supabase Cloud, no Docker) —
-> see `testing/results/MANUAL_TEST_LOG_17JUL2026.md` for raw output. Boxes marked `[ ]` were
+> see `evaluation/results/MANUAL_TEST_LOG_17JUL2026.md` for raw output. Boxes marked `[ ]` were
 > **not run this session** — not assumed passing, not inferred from code. Anyone continuing this
 > checklist should re-verify `[x]` items if meaningfully more time has passed or the branch has
 > moved, and must independently complete every `[ ]` item.

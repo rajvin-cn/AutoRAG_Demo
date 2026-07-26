@@ -3,7 +3,7 @@
 Added 12-Jul-2026 (Part B.0). `agent_metrics` (ADR-006) already captures real
 provider/token/cost/latency per LLM call, linked by run_id — nothing exposed
 it via any route until now. Cheapest real win in the whole MVP plan: zero new
-persistence, just a query + route. See testing/results/METRICS_WIRING_MATRIX.md.
+persistence, just a query + route. See evaluation/results/METRICS_WIRING_MATRIX.md.
 """
 
 from __future__ import annotations
