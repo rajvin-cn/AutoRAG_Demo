@@ -24,6 +24,11 @@ Date:
 | Security Checklist (`MVP_VALIDATION_TASK.md` §7) | ☐ PASS ☐ FAIL |
 | Performance Checklist (`MVP_VALIDATION_TASK.md` §6) | ☐ PASS ☐ FAIL |
 
+## Fixes in This Release
+
+- **Configurator refresh-persistence bug** (26-Jul-2026, RESOLVED) — mid-wizard browser refresh no longer loses progress; fixed via `sessionStorage`, verified by an automated regression test. Full write-up: `.claude/docs/CHANGELOG.md` [26-Jul-2026].
+- **Dashboard onboarding auto-skip bug** (26-Jul-2026, RESOLVED) — fresh logins no longer skip the Configurator due to the auto-seeded demo pipeline.
+
 ## Known Issues
 
 _(List any open, accepted-risk items — e.g. current V4.1/V5 backlog items from `MVP_VALIDATION_TASK.md`'s Known Issues section. An open issue here does not automatically block sign-off; note whether it does.)_
