@@ -16,6 +16,14 @@ import { computeDashboardKpis } from "@/lib/kpi";
 import { DEPLOY_GATE } from "@/lib/score";
 import { apiClient } from "@/services/api-client";
 
+// autorag-server/app/main.py:86-99 seeds this fixed-UUID pipeline on every
+// local-mode backend startup so ConfiguratorWizard.listProjects() always has
+// a usable ID. It isn't something the current user created, so it must not
+// count toward "has this user built their first pipeline" -- otherwise every
+// fresh local login sees hasPipeline: true and the journey CTA skips straight
+// to Upload Documents, bypassing the 6-step Configurator entirely.
+const SEEDED_DEMO_PIPELINE_ID = "01960000-0000-7000-8000-000000000001";
+
 /**
  * Home / Welcome dashboard (Redesign Phase 2).
  * One hero, one guided journey, live vitals, then the working panels.
@@ -23,6 +31,14 @@ import { apiClient } from "@/services/api-client";
  */
 export function DashboardView() {
   const { pipelines, isLoading, error, refetch } = usePipelines();
+  // Excludes the auto-seeded "Local Demo Pipeline" (see SEEDED_DEMO_PIPELINE_ID
+  // above) from every dashboard computation and list -- it isn't a pipeline the
+  // current user created, so it must never count toward their journey progress,
+  // KPIs, or pipeline table, especially during a live demo.
+  const realPipelines = useMemo(
+    () => pipelines.filter((p) => p.id !== SEEDED_DEMO_PIPELINE_ID),
+    [pipelines],
+  );
   const [documentCount, setDocumentCount] = useState<number | null>(null);
   const [pipelineFilter, setPipelineFilter] = useState<"5" | "10" | "all">("5");
 
@@ -42,15 +58,15 @@ export function DashboardView() {
     };
   }, []);
 
-  const kpis = useMemo(() => computeDashboardKpis(pipelines), [pipelines]);
+  const kpis = useMemo(() => computeDashboardKpis(realPipelines), [realPipelines]);
 
   // Dashboard defaults to the 5 most recently touched pipelines so a fleet of
   // 20+ pipelines doesn't push the rest of the page off-screen -- the filter
   // dropdown lets the user expand to 10 or all without leaving the page.
   // Real `updated_at` sort, no fabrication, just a display-count cap.
   const sortedPipelines = useMemo(
-    () => [...pipelines].sort((a, b) => b.updated_at.localeCompare(a.updated_at)),
-    [pipelines],
+    () => [...realPipelines].sort((a, b) => b.updated_at.localeCompare(a.updated_at)),
+    [realPipelines],
   );
   const recentPipelines = useMemo(
     () => (pipelineFilter === "all" ? sortedPipelines : sortedPipelines.slice(0, Number(pipelineFilter))),
@@ -93,15 +109,15 @@ export function DashboardView() {
   // Most recent evaluation timestamp across all pipelines -- real data for
   // the hero's "Last Evaluation" chip, never fabricated.
   const lastEvalAt = useMemo(() => {
-    const timestamps = pipelines
+    const timestamps = realPipelines
       .map((p) => p.latest_run?.finished_at)
       .filter((t): t is string => Boolean(t));
     return timestamps.length > 0 ? timestamps.sort().at(-1)! : null;
-  }, [pipelines]);
+  }, [realPipelines]);
 
   const progress: JourneyProgress = useMemo(
     () => ({
-      hasPipeline: pipelines.length > 0,
+      hasPipeline: realPipelines.length > 0,
       hasDocuments: (documentCount ?? 0) > 0,
       // Requires a real, non-null score -- not just a run record's existence.
       // A `latest_run` can be non-null while still `running`, or `failed`/
@@ -109,14 +125,14 @@ export function DashboardView() {
       // `unified_score: null`, types/index.ts:97-101). Matching the KPI
       // row's own truth condition here (lib/kpi.ts) prevents this step from
       // showing "complete" while Avg Unified Score reads "--" (13-Jul-2026 fix).
-      hasEvaluation: pipelines.some((p) => p.latest_run !== null && p.latest_run.unified_score !== null),
-      hasBlockedEvaluation: pipelines.some(
+      hasEvaluation: realPipelines.some((p) => p.latest_run !== null && p.latest_run.unified_score !== null),
+      hasBlockedEvaluation: realPipelines.some(
         (p) =>
           p.latest_run !== null &&
           p.latest_run.unified_score === null &&
           (p.latest_run.status === "failed" || p.latest_run.status === "blocked"),
       ),
-      hasDeployment: pipelines.some(
+      hasDeployment: realPipelines.some(
         (p) =>
           p.status === "ready" &&
           p.latest_run !== null &&
@@ -124,7 +140,7 @@ export function DashboardView() {
           p.latest_run.unified_score >= DEPLOY_GATE,
       ),
     }),
-    [pipelines, documentCount],
+    [realPipelines, documentCount],
   );
 
   return (
@@ -135,7 +151,7 @@ export function DashboardView() {
       <WelcomeHero
         progress={progress}
         lastEvalAt={lastEvalAt}
-        pipelineCount={isLoading ? null : pipelines.length}
+        pipelineCount={isLoading ? null : realPipelines.length}
         documentCount={documentCount}
       />
 
@@ -188,8 +204,8 @@ export function DashboardView() {
           <h2 className="text-lg font-extrabold tracking-tight text-stone-900">Needs attention</h2>
         </div>
         <div className="flex flex-col gap-3">
-          <HITLApprovalQueue pipelines={pipelines} onActionComplete={refetch} />
-          <NeedsAttention pipelines={pipelines} isLoading={isLoading} />
+          <HITLApprovalQueue pipelines={realPipelines} onActionComplete={refetch} />
+          <NeedsAttention pipelines={realPipelines} isLoading={isLoading} />
         </div>
       </section>
 
@@ -203,7 +219,7 @@ export function DashboardView() {
             <p className="mt-0.5 text-xs font-medium text-stone-500">
               {pipelineFilter === "all"
                 ? "Every pipeline with its latest evaluation score"
-                : `Showing ${recentPipelines.length} of ${pipelines.length}, most recently updated first`}
+                : `Showing ${recentPipelines.length} of ${realPipelines.length}, most recently updated first`}
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -218,7 +234,7 @@ export function DashboardView() {
             >
               <option value="5">Recent 5</option>
               <option value="10">Recent 10</option>
-              <option value="all">All ({pipelines.length})</option>
+              <option value="all">All ({realPipelines.length})</option>
             </select>
             <Link href="/pipelines" className="text-xs font-bold text-orange-600 hover:text-orange-700">
               Full history →

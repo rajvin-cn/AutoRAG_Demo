@@ -229,9 +229,14 @@ function BatchRunsTab({ pipelineId }: { pipelineId: string }) {
   const [runs, setRuns] = useState<BatchRun[]>([]);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [datasetsLoaded, setDatasetsLoaded] = useState(false);
 
   useEffect(() => {
-    apiClient.listDatasets().then(setDatasets).catch(() => setDatasets([]));
+    apiClient
+      .listDatasets()
+      .then(setDatasets)
+      .catch(() => setDatasets([]))
+      .finally(() => setDatasetsLoaded(true));
   }, []);
 
   useEffect(() => {
@@ -299,64 +304,96 @@ function BatchRunsTab({ pipelineId }: { pipelineId: string }) {
             {error}
           </div>
         )}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <select
-            value={datasetId}
-            onChange={(e) => {
-              setDatasetId(e.target.value);
-              setVersionId("");
-            }}
-            aria-label="Dataset"
-            className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground"
-          >
-            <option value="">Select dataset…</option>
-            {datasets.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-          <select
-            value={versionId}
-            onChange={(e) => setVersionId(e.target.value)}
-            aria-label="Dataset version"
-            disabled={!datasetId}
-            className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground disabled:opacity-50"
-          >
-            <option value="">Select published version…</option>
-            {publishedVersions.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.version_label}
-              </option>
-            ))}
-          </select>
-          <select
-            value={configId}
-            onChange={(e) => setConfigId(e.target.value)}
-            aria-label="Evaluation config (optional)"
-            className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground"
-          >
-            <option value="">Default config</option>
-            {configs.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        {datasetId && publishedVersions.length === 0 && (
-          <p className="mt-2 text-xs text-amber-500">
-            This dataset has no published version yet — publish one from the Datasets page first.
-          </p>
+        {datasetsLoaded && datasets.length === 0 ? (
+          <div className="rounded-lg border border-dashed border-border bg-card px-4 py-6 text-center">
+            <p className="text-xs font-semibold text-foreground">No Evaluation Datasets found.</p>
+            <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-text-3">
+              Batch Evaluation runs a pipeline against every question in a published Golden
+              Dataset — create one or import questions from a CSV/JSON/JSONL file to get started.
+            </p>
+            <div className="mt-3 flex justify-center gap-2">
+              <Link
+                href="/datasets"
+                className="rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-white transition-colors motion-safe:duration-200 hover:bg-amber-600"
+              >
+                Create Dataset
+              </Link>
+              <Link
+                href="/datasets"
+                className="rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground transition-colors motion-safe:duration-200 hover:bg-surface-subtle"
+              >
+                Import Dataset
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <select
+                value={datasetId}
+                onChange={(e) => {
+                  setDatasetId(e.target.value);
+                  setVersionId("");
+                }}
+                aria-label="Dataset"
+                className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground"
+              >
+                <option value="">Select dataset…</option>
+                {datasets.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={versionId}
+                onChange={(e) => setVersionId(e.target.value)}
+                aria-label="Dataset version"
+                disabled={!datasetId}
+                className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground disabled:opacity-50"
+              >
+                <option value="">Select published version…</option>
+                {publishedVersions.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.version_label}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={configId}
+                onChange={(e) => setConfigId(e.target.value)}
+                aria-label="Evaluation config (optional)"
+                className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground"
+              >
+                <option value="">Default config</option>
+                {configs.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {datasetId && publishedVersions.length === 0 && (
+              <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">
+                <span>
+                  This dataset has no published version. Publish a version before running Batch
+                  Evaluation.
+                </span>
+                <Link href="/datasets" className="font-semibold underline underline-offset-2 hover:text-amber-800">
+                  Go to Dataset
+                </Link>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={handleStart}
+              disabled={starting || !versionId}
+              className="mt-3 flex items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-500/15 px-4 py-2 text-xs font-semibold text-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {starting ? "Starting…" : "Start Batch Run"}
+            </button>
+          </>
         )}
-        <button
-          type="button"
-          onClick={handleStart}
-          disabled={starting || !versionId}
-          className="mt-3 flex items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-500/15 px-4 py-2 text-xs font-semibold text-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {starting ? "Starting…" : "Start Batch Run"}
-        </button>
       </SectionCard>
 
       <SectionCard title="Batch Run Queue" description="All batch runs for this pipeline">
