@@ -134,11 +134,12 @@ Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
 ┌─────────────────────────────────────────────────────────────────┐
 │ Layer 5 — Data & Compute                                        │
 │ ├─ Supabase PostgreSQL (configs, scores, audit log,             │
-│ │    (v4.0) optimization_runs)                                   │
+│ │    golden datasets, batch evaluations)                        │
 │ ├─ (v4.0) Supabase Vector — shared, versioned pipeline_chunks   │
 │ │    table (migration 0016), replacing 1-table-per-version      │
 │ ├─ Supabase Storage (raw docs, chunks)                          │
-│ ├─ Redis (LangGraph checkpoints)                                │
+│ ├─ Redis (cache, rate limiting, coordination — NOT checkpoints, │
+│ │    see correction below and §04)                               │
 │ ├─ ECS Fargate (container execution)                            │
 │ └─ Configurable provider chain (Gemini / KiMi / Gemini 3.5)     │
 └─────────────────────────────────────────────────────────────────┘
@@ -151,7 +152,7 @@ Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
 | Component | Technology | Responsibility | Deployment |
 | --- | --- | --- | --- |
 | API Service | FastAPI (Python 3.11) | 46 endpoints; auth; dispatch to LangGraph and (v4.0) OptimizerService | 3–10 ECS tasks (auto-scaling) |
-| LangGraph Engine | LangGraph + Redis | 9-node state machine; conditional edges; checkpoints — unchanged topology in v4.0 | In-process within the API service (FastAPI BackgroundTasks) |
+| LangGraph Engine | LangGraph | 9-node state machine; conditional edges — unchanged topology in v4.0. **Corrected 26-Jul-2026**: checkpointing (`PostgresSaver`) is not actually wired — a live query found no `checkpoints` table in the database | In-process within the API service (FastAPI BackgroundTasks) |
 | **(v4.0) OptimizerService** | **Python, services layer** | **`apply_and_evaluate()`, `optimize()`, `rollback()` — repeated whole-graph dispatch via the existing `ingestion` entry point** | **In-process within the API service, same as the standard `/evaluate` dispatch path (`app/services/optimizer_service.py`)** |
 | Query Rewriter | Python + configured provider | Rewrite ambiguous queries | LangGraph node — <50ms |
 | Ingestion Agent | Python + pypdf | Load + classify + chunk (3 strategies) + PII scan; **(v4.0)** writes to shared `pipeline_chunks` table | LangGraph node |
@@ -163,10 +164,12 @@ Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
 | Improver Agent | Python + LangGraph | 3–5 variants; approval gate; **(v4.0)** candidates now directly consumable by `POST /apply-improvement` | LangGraph node |
 | Deployer Agent | Python + AWS ECS | ECS task definition update; health check; rollback | LangGraph node |
 | Dashboard | Next.js 15 + Tailwind | 37+ page UI; real-time score cards; **(v4.0)** `/evolution` timeline + version history + rollback UI | 3–8 ECS tasks; CloudFront |
-| Supabase | PostgreSQL 15 | Core tables; audit_log; LangGraph checkpoints; **(v4.0)** `optimization_runs` | Multi-AZ managed service |
+| Supabase | PostgreSQL 15 | Core tables; audit_log; golden datasets (`evaluation_datasets`/`evaluation_dataset_versions`/`golden_questions`); batch evaluations. **Corrected 26-Jul-2026**: no `checkpoints` or `optimization_runs` table exists in the live schema — see the correction note below §04 | Multi-AZ managed service |
 | Supabase Vector | pgvector (HNSW) | Vector similarity search; **(v4.0)** single shared, version-partitioned `pipeline_chunks` table | Managed within PostgreSQL |
 | Supabase Storage | Cloud Object Store | Raw docs + chunks + ML artifacts; **(v4.0)** persist indefinitely, re-read on every Apply Improvement rebuild — no re-upload needed | Unlimited scale; managed |
-| Redis | Redis 7 | LangGraph checkpoint store; session state | AWS ElastiCache (cache.t3.medium) |
+| Redis | Redis 7 | Cache, rate limiting, short-lived coordination/locks — **not** a checkpoint store, **not** a job queue (confirmed `.claude/MEMORY.md` L-015; also see the existing 24-Jul-2026 correction at the top of this document) | AWS ElastiCache (cache.t3.medium) |
+
+> **Corrected 26-Jul-2026**: this document previously stated `optimization_runs` and a LangGraph `checkpoints` table as shipped v4.0 database objects in multiple places below (§05 sequence diagram, §07/§08 resilience notes, data-flow table). A live `information_schema.tables` query against the real Supabase database (during a full environment reset — see `verification/AutoRAG Local Environment Reset Guide.md`) found neither table exists. Treat every remaining mention of `optimization_runs` or LangGraph checkpoint persistence in this document as an aspirational/target design, not a shipped fact, until a migration actually adds them.
 | AWS ECR | Docker Registry | Container images; immutable SHA tags | Centralized image repo |
 | ECS Fargate | Serverless Containers | Container execution; no node management | Staging + Production tasks |
 
@@ -299,10 +302,10 @@ Improvement over Dense only: +0.10–0.20 on Retrieval score
 
 | Store | Purpose | v4.0 Implementation |
 | --- | --- | --- |
-| Database | Configs, scores, audit_log, checkpoints, **(v4.0)** `optimization_runs` | Supabase PostgreSQL 15 |
+| Database | Configs, scores, audit_log, golden datasets, batch evaluations — **not** checkpoints or `optimization_runs` (neither table exists, confirmed 26-Jul-2026) | Supabase PostgreSQL 15 |
 | Vector Store | Embeddings; similarity search | **(v4.0, changed)** Supabase Vector (pgvector, HNSW) — single shared `pipeline_chunks` table, not one table per pipeline version |
 | File Storage | Raw docs, chunks, ML artifacts | Supabase Storage |
-| Cache | LangGraph checkpoints; session state | Redis 7 (AWS ElastiCache) |
+| Cache | Cache, rate limiting, coordination/locks — **not** LangGraph checkpoints (confirmed 26-Jul-2026) | Redis 7 (AWS ElastiCache) |
 | Experiment Tracking | Hyperparameters, metrics history | MLflow + Supabase Storage backend |
 
 ### Supabase Vector Schema — Before vs. After v4.0
@@ -613,7 +616,7 @@ If all fail: escalate error
 | **Database** | Supabase PostgreSQL 15 | Managed; UUID v7 PKs; audit log support |
 | **Vectors** | Supabase Vector (pgvector) | HNSW indexing; 768-dim embeddings; **(v4.0)** shared, versioned `pipeline_chunks` table |
 | **File Storage** | Supabase Storage | Managed; unified with DB |
-| **Cache** | Redis 7 | LangGraph checkpoints; session state |
+| **Cache** | Redis 7 | Cache, rate limiting, coordination/locks — not checkpoints (confirmed 26-Jul-2026) |
 | **Primary LLM** | Gemini Flash 3.5 | Fast, cost-efficient, production-grade — first in the configurable provider chain |
 | **Fallback LLM** | KiMi K2.6 | Independent provider; different rate limits |
 | **Embeddings** | Gemini Embedding 2 | 768-dim; production-standard; frozen contract |

@@ -272,9 +272,9 @@ LangGraph replaces ad-hoc task chains. Each agent is a node. Transitions are exp
 
 **Short-term (LangGraph state)** — LangGraph state object; lives for the duration of one pipeline run; passed between nodes.
 
-**Short-term (Redis)** — LangGraph checkpoint metadata; TTL 24h; cleared after deploy or rollback.
+**Short-term (Redis)** — **Corrected 26-Jul-2026**: Redis's real, confirmed role in this codebase is cache, rate limiting, and short-lived coordination/locks only — NOT LangGraph checkpoint storage and NOT a background job queue (`.claude/MEMORY.md` L-015 documents that a `RedisQueueDepthHigh` alert was removed specifically because no code writes to a Redis-backed queue; ingestion/evaluation dispatch runs through FastAPI's in-process `BackgroundTasks`).
 
-**Long-term (Supabase PostgreSQL)** — Pipeline configs, scores, audit log, experiment history, **(v4.0)** `optimization_runs` history; full state checkpoints.
+**Long-term (Supabase PostgreSQL)** — Pipeline configs, scores, audit log, experiment history. **Corrected 26-Jul-2026**: a live `information_schema.tables` query against the real database found no `checkpoints` table and no `optimization_runs` table — LangGraph checkpoint persistence (`PostgresSaver`, per `rules/60-agents.md`) and a dedicated Optimize-iteration history table are both **not yet actually wired**, despite being described elsewhere as shipped. Real tables confirmed to exist: `pipelines`, `pipeline_versions`, `pipeline_chunks`, `documents`, `retrieval_chunks`, `evaluation_runs`, `batch_runs`, `batch_evaluations`, `evaluation_datasets`, `evaluation_dataset_versions`, `golden_questions`, `evaluation_configs`, `deployments`, `experiment_runs`, `agent_metrics`, `audit_log`, `organizations`, `users`, `alembic_version`.
 
 **Vector store (Supabase pgvector)** — **(v4.0, changed)** a single shared `pipeline_chunks` table, partitioned by `pipeline_version` + `organization_id`, replacing the earlier one-table-per-pipeline-version physical isolation model — see §10.2.
 
@@ -418,8 +418,8 @@ The v3.0 loop stopped at F7's approval queue: a human reviewed a diff, and if ap
 | MLflow | Experiment artifact versioning and metric tracking | P1 | MLFLOW_TRACKING_URI |
 | Supabase Storage | Object storage — raw docs + chunks | P1 | SUPABASE_URL, SUPABASE_KEY |
 | Supabase Vector (pgvector) | Vector database — HNSW; **(v4.0)** single shared `pipeline_chunks` table partitioned by version, not one table per pipeline version | P1 | SUPABASE_URL, SUPABASE_DB_URL |
-| Supabase PostgreSQL | Configs, eval results, audit_log, LangGraph checkpoints, **(v4.0)** `optimization_runs` | P1 | SUPABASE_DB_URL |
-| Redis | LangGraph checkpoint store + session coordination | P1 | REDIS_URL |
+| Supabase PostgreSQL | Configs, eval results, audit_log — **corrected 26-Jul-2026**: no `checkpoints` or `optimization_runs` table exists in the live schema; see §10.1 note | P1 | SUPABASE_DB_URL |
+| Redis | Cache, rate limiting, short-lived coordination/locks — **not** a checkpoint store or job queue (`.claude/MEMORY.md` L-015) | P1 | REDIS_URL |
 | AWS ECR | Container registry — immutable SHA tags | P1 | AWS credentials |
 | AWS ECS Fargate | Serverless container execution — staging + production | P1 | AWS credentials |
 | AWS CloudWatch | Logs and basic metrics in Phase 1 | P1 | AWS credentials |
@@ -434,11 +434,13 @@ The v3.0 loop stopped at F7's approval queue: a human reviewed a diff, and if ap
 
 | Store | Purpose | Development | Production |
 | --- | --- | --- | --- |
-| Supabase PostgreSQL 15 | Configs, eval results, audit_log, LangGraph checkpoints, **(v4.0)** optimization run history | Docker container (local mirror) | Supabase managed PostgreSQL |
+| Supabase PostgreSQL 15 | Configs, eval results, audit_log, golden datasets/batch evaluations. **Corrected 26-Jul-2026**: no `checkpoints` or `optimization_runs` table exists yet — see the note below | Docker container (local mirror) | Supabase managed PostgreSQL |
 | Supabase Vector (pgvector) | Vector embeddings — **(v4.0)** single shared `pipeline_chunks` table, partitioned by `pipeline_version` + `organization_id` | Docker container + connection string | Supabase managed (768-dim, HNSW index) |
 | Supabase Storage | Raw documents + chunks + ML artifacts + pipeline snapshots | Docker container | Supabase managed object storage |
 | MLflow | Experiment artifacts, parameter history | Docker container | ECS task + Supabase Storage backend |
-| Redis | LangGraph checkpoint + session state | Docker container (redis:7-alpine) | AWS ElastiCache (cache.t3.medium) |
+| Redis | Cache, rate limiting, short-lived coordination/locks only — **not** LangGraph checkpoint storage, **not** a job queue | Docker container (redis:7-alpine) | AWS ElastiCache (cache.t3.medium) |
+
+> **Corrected 26-Jul-2026**: a live `information_schema.tables` query against the real Supabase database (run during a full environment reset, see `verification/AutoRAG Local Environment Reset Guide.md`) found no `checkpoints` table and no `optimization_runs` table. LangGraph checkpoint persistence and dedicated Optimize-iteration history are described in earlier sections of this document as shipped v4.0 capabilities — they are **not yet actually present** in the live schema and should be treated as a documented gap, not a shipped feature, until a migration adds them.
 
 
 ## 10.2  Key Database Tables
@@ -456,7 +458,6 @@ The v3.0 loop stopped at F7's approval queue: a human reviewed a diff, and if ap
 | pipelines | YAML config snapshot; embedding_model; chunk_strategy; current_version; **(v4.0)** `active_config` (JSONB) — the configuration actually read back at runtime by Ingestion/Builder, fixed as part of the v4.0 `create_version()` bug fix |
 | pipeline_versions | Immutable per-version snapshots (one row per applied/deployed pipeline version) — **(v4.0)** now reliably inserted on every `create_version()` call (previously a real bug: rows were never inserted before v4.0) |
 | **pipeline_chunks (v4.0, migration 0016)** | **Shared, versioned vector store — every chunk row scoped by `pipeline_version` + `organization_id`; replaces the old one-physical-table-per-pipeline-version isolation model** |
-| **optimization_runs (v4.0)** | **One row per Apply Improvement / Optimize iteration — links candidate config, resulting score, and iteration number for the bounded optimize loop** |
 | evaluation_runs | Each eval run — Unified Score + RAGAS scores + adversarial_pass; status; started_at; finished_at |
 | experiment_runs | MLflow-linked improvement variants — parent_run_id, variant_diff, score_delta |
 | retrieval_chunks | Legacy chunk-level metadata table — source_uri, chunk_strategy, page_number (pre-v4.0; distinct from `pipeline_chunks`) |
@@ -465,6 +466,14 @@ The v3.0 loop stopped at F7's approval queue: a human reviewed a diff, and if ap
 | audit_log | Append-only — INSERT-ONLY — 14 event types — no UPDATE/DELETE ever |
 | organizations | Multi-tenant root — every other table scopes to `organization_id` |
 | users | User accounts |
+| **evaluation_datasets, evaluation_dataset_versions, golden_questions** | **Added 26-Jul-2026 (real, previously undocumented in this section) — the Evaluation Center's database-backed golden-dataset system: a dataset has versioned snapshots, each holding curated `golden_questions` (question, reference answer, expected context, category, difficulty). Distinct and disconnected from the separate file-based golden datasets at `verification/golden_datasets/` — the two are not synced (see `.claude/docs/roadmap/VERSION_5_ROADMAP.md` §16 for the planned V5 sync).** |
+| **batch_runs, batch_evaluations** | **Added 26-Jul-2026 (real, previously undocumented) — a `batch_run` header row per golden-dataset evaluation run against a pipeline, with one `batch_evaluations` row per question, each linking to its own `evaluation_runs` row and carrying its own `error_message`/`error_type`/`failed_at` on failure (V4 fast-follow, 26-Jul-2026).** |
+| **evaluation_configs** | **Added 26-Jul-2026 (real, previously undocumented) — named judge/retrieval configuration presets (judge_provider, judge_model, temperature, top_k, reranker, embedding_model) reusable across batch runs.** |
+| **agent_metrics** | **Added 26-Jul-2026 (real, previously undocumented) — per-LLM-call cost/latency/token rows (Rule 86), organization-scoped.** |
+
+> **Removed 26-Jul-2026**: an earlier version of this table listed `optimization_runs` as a real v4.0 table ("one row per Apply Improvement / Optimize iteration"). A live `information_schema.tables` query against the real database found no such table — it does not exist. Treat any claim of a dedicated Optimize-iteration history table as aspirational, not shipped, until a migration actually adds it.
+>
+> **Also note**: a `checkpoints` table (for LangGraph `PostgresSaver` persistence, described in `rules/60-agents.md` as "wired in P6-2") was queried directly and does not exist either (`UndefinedTableError`). In-flight LangGraph checkpointing should be treated as not yet wired, contrary to what other governance docs state.
 
 
 ## 10.3  Data Privacy

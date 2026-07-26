@@ -257,15 +257,16 @@ Each layer is independent; changes in one layer don't require changes in others.
 │  │   active_config JSONB)       │  │ • SHARED table, all      │  │
 │  │ • pipeline_versions (v4.0:   │  │   pipelines + versions   │  │
 │  │   now reliably inserted)     │  │ • Partitioned by         │  │
-│  │ • (v4.0) optimization_runs   │  │   pipeline_version +     │  │
-│  │ • evaluation_runs             │  │   organization_id        │  │
-│  │ • experiment_runs             │  │ • 768-dim, HNSW index    │  │
-│  │ • retrieval_chunks (legacy),  │  │   ix_pipeline_chunks_    │  │
-│  │   documents                   │  │   embedding               │  │
-│  │ • deployments                │  │ • Fast similarity search │  │
-│  │ • audit_log (append-only)    │  │                          │  │
-│  │ • organizations, users        │  │ Query: cosine similarity │  │
-│  │ • LangGraph checkpoints       │  │ Response: top-k chunks   │  │
+│  │ • golden datasets +           │  │   pipeline_version +     │  │
+│  │   batch evaluations (real,    │  │   organization_id        │  │
+│  │   see correction below)       │  │ • 768-dim, HNSW index    │  │
+│  │ • evaluation_runs             │  │   ix_pipeline_chunks_    │  │
+│  │ • experiment_runs             │  │   embedding               │  │
+│  │ • retrieval_chunks (legacy),  │  │                          │  │
+│  │   documents                   │  │ • Fast similarity search │  │
+│  │ • deployments                │  │                          │  │
+│  │ • audit_log (append-only)    │  │ Query: cosine similarity │  │
+│  │ • organizations, users        │  │ Response: top-k chunks   │  │
 │  │                              │  │                          │  │
 │  │ Multi-AZ; managed backups    │  │ Indexed for speed        │  │
 │  └──────────────────────────────┘  └──────────────────────────┘  │
@@ -274,9 +275,9 @@ Each layer is independent; changes in one layer don't require changes in others.
 │  │  Supabase Storage            │  │  Redis 7                 │  │
 │  │  (Managed File Storage)       │  │  (AWS ElastiCache)       │  │
 │  │                              │  │                          │  │
-│  │ • Raw documents (PDF, DOCX)  │  │ • LangGraph checkpoints  │  │
-│  │ • Processed chunks (text)     │  │ • Session state          │  │
-│  │ • ML artifacts (models)       │  │ • Task queue metadata    │  │
+│  │ • Raw documents (PDF, DOCX)  │  │ • Cache, rate limiting   │  │
+│  │ • Processed chunks (text)     │  │ • Coordination/locks     │  │
+│  │ • ML artifacts (models)       │  │ • Session state          │  │
 │  │ • Pipeline snapshots          │  │ • Cache (TTL-based)      │  │
 │  │ • (v4.0) re-read on every     │  │                          │  │
 │  │   Apply Improvement rebuild — │  │                          │  │
@@ -331,7 +332,9 @@ Each layer is independent; changes in one layer don't require changes in others.
 └────────────────────────────────────────────────────────────────────┘
 ```
 
-> **Correction (24-Jul-2026, R-052/R-050)**: every "Redis task queue" / "task coordination" reference in the diagram above (and the "Redis queue for scaling" / "Task queue metadata" mentions later in this document) describes target production topology — a separate ECS worker service consuming a real Redis-backed queue. The current implementation dispatches async work (ingestion, evaluation) via FastAPI's in-process `BackgroundTasks`; no Redis queue or separate worker process exists yet anywhere in the codebase (confirmed while removing a dead `RedisQueueDepthHigh` alert that monitored a Redis key nothing ever wrote to). Redis today handles LangGraph checkpoint caching, LLM/embedding response caching, and job-status lookups only. Building the real queue + worker split is a Version 5 candidate, not current architecture.
+> **Correction (24-Jul-2026, R-052/R-050)**: every "Redis task queue" / "task coordination" reference in the diagram above (and the "Redis queue for scaling" / "Task queue metadata" mentions later in this document) describes target production topology — a separate ECS worker service consuming a real Redis-backed queue. The current implementation dispatches async work (ingestion, evaluation) via FastAPI's in-process `BackgroundTasks`; no Redis queue or separate worker process exists yet anywhere in the codebase (confirmed while removing a dead `RedisQueueDepthHigh` alert that monitored a Redis key nothing ever wrote to). Redis today handles LLM/embedding response caching and job-status lookups only. Building the real queue + worker split is a Version 5 candidate, not current architecture.
+>
+> **Correction (26-Jul-2026)**: this document previously also described Redis as handling "LangGraph checkpoint caching," and separately described a real `optimization_runs` database table. Both are wrong as stated: a live `information_schema.tables` query against the real Supabase database (during a full environment reset, see `verification/AutoRAG Local Environment Reset Guide.md`) found no `checkpoints` table and no `optimization_runs` table anywhere in the schema. LangGraph checkpoint persistence (`PostgresSaver`) and Optimize-iteration history are not yet actually wired, despite being described in several places in this document as shipped. Redis's confirmed real role in this codebase is cache, rate limiting, and short-lived coordination/locks only (`.claude/MEMORY.md` L-015). The real database also includes an entire golden-dataset/batch-evaluation subsystem this document never mentions: `evaluation_datasets`, `evaluation_dataset_versions`, `golden_questions`, `evaluation_configs`, `batch_runs`, `batch_evaluations`, `agent_metrics`.
 
 ---
 
@@ -643,11 +646,11 @@ Supabase (PostgreSQL, Vector, Storage)
 | Failure Scenario | Detection | Recovery |
 | --- | --- | --- |
 | **LLM Provider Down** | Timeout after 3s | Failover to next provider in chain |
-| **Database Unavailable** | Connection timeout | Automatic retry; cached checkpoints in Redis |
-| **ECS Task Crash** | Health check fails | Fargate auto-restart; state resumable from checkpoint |
+| **Database Unavailable** | Connection timeout | Automatic retry |
+| **ECS Task Crash** | Health check fails | Fargate auto-restart; **corrected 26-Jul-2026**: "resumable from checkpoint" describes target behavior — no LangGraph `checkpoints` table exists in the live database (confirmed via direct query), so in-flight checkpoint resume is not yet actually wired |
 | **Reranker Timeout** | Timeout after 10s | Skip reranking; use dense retrieval only |
 | **Bad Deployment** | Error rate > 1% in canary | Auto-rollback to Blue (10-minute window) |
-| **(v4.0) Optimize loop interrupted mid-run** | Process restart | Resumable at iteration boundary — each `optimization_runs` row commits before the next iteration begins; no re-running completed iterations |
+| **(v4.0) Optimize loop interrupted mid-run** | Process restart | **Corrected 26-Jul-2026**: describes target behavior only — no `optimization_runs` table exists in the live database (confirmed via direct query), so this resumability is not yet actually implemented |
 | **(v4.0) Applied version underperforms** | User reviews resulting score on `/evolution` | `POST /pipelines/{id}/rollback` reverts to a prior version's config |
 
 ---

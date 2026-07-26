@@ -66,7 +66,7 @@ Maps every architectural component to the LLD section where its implementation i
 
 | Component | LLD Section |
 | --- | --- |
-| Supabase PostgreSQL (core tables + v4.0 `optimization_runs`) | §3 |
+| Supabase PostgreSQL (core tables, golden datasets, batch evaluations — see corrected §3, no `optimization_runs` table) | §3 |
 | **(v4.0) Supabase Vector — shared `pipeline_chunks` table** | **§4** |
 | **46 REST API endpoints (was 38 — v4.0 added apply-improvement, versions, optimize, rollback)** | **§5** |
 | LangGraph GraphState + PostgresSaver | §6 |
@@ -90,12 +90,29 @@ Maps every architectural component to the LLD section where its implementation i
 > SQL below is the original planning-stage schema and does **not** match the implemented database.
 > Real table names, columns, and constraints diverged during development. The **real, frozen
 > schema** is `.claude/docs/DB_SCHEMA.md`, implemented via the SQLAlchemy models in
-> `autorag-server/app/models/`: `pipelines` (v4.0: + `active_config` JSONB), `pipeline_versions`
-> (v4.0: `create_version()` bug fixed — rows are now reliably inserted), `evaluation_runs`,
-> `experiment_runs`, `retrieval_chunks`, `documents`, `deployments`, `audit_log`, `organizations`,
-> `users`, plus **(v4.0, new) `optimization_runs`** — one row per Apply Improvement / Optimize
-> iteration, linking candidate config, resulting score, and iteration number. Do not code against
-> the SQL in this section — it remains historical design intent only.
+> `autorag-server/app/models/`.
+>
+> **Corrected 26-Jul-2026** — confirmed via a live `information_schema.tables` query against the
+> real Supabase database (during a full environment reset, see
+> `verification/AutoRAG Local Environment Reset Guide.md`), the complete real table list is:
+> `pipelines` (v4.0: + `active_config` JSONB), `pipeline_versions` (v4.0: `create_version()` bug
+> fixed — rows are now reliably inserted), **`pipeline_chunks`** (v4.0, migration 0016 — the shared,
+> version-partitioned vector store; previously missing from this list), `retrieval_chunks` (legacy,
+> distinct from `pipeline_chunks`), `evaluation_runs`, `experiment_runs`, `documents`, `deployments`,
+> `audit_log`, `organizations`, `users`, `alembic_version`, and the Evaluation Center's golden-dataset
+> tables (also previously missing from this list): `evaluation_datasets`, `evaluation_dataset_versions`,
+> `golden_questions`, `evaluation_configs`, `batch_runs`, `batch_evaluations`, `agent_metrics`.
+>
+> **`optimization_runs` does not exist** — removed from this list. An earlier version of this
+> document claimed it as a real, new v4.0 table ("one row per Apply Improvement / Optimize
+> iteration"); the live query found no such table. Treat every other mention of `optimization_runs`
+> in this document as aspirational design intent, not a shipped fact. Similarly, a LangGraph
+> `checkpoints` table (§6, `PostgresSaver`) was queried directly and does not exist either — in-flight
+> checkpointing should be treated as not yet wired.
+>
+> Migration count: 19 real migrations as of 26-Jul-2026 (`alembic current` → `0019`, head), not 16.
+>
+> Do not code against the SQL in this section — it remains historical design intent only.
 
 ### 3.1 Standards
 
