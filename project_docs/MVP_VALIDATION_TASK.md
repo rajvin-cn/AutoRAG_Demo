@@ -651,6 +651,90 @@ Overall Result:          [ ] PASS   [ ] FAIL
 Signature:
 ```
 
+### AI-Assisted Pre-Release Summary (26-Jul-2026, session 3)
+
+Complements the blank tester template above — a synthesized release-readiness summary from this session's full validation cycle (E2E lifecycle, live `metric_averages` verification, retrieval-quality root cause, UAT findings closure, Observer audit). Not a substitute for a human tester's own sign-off above; a starting point for one.
+
+**System Status**
+
+| Component | Status |
+|---|---|
+| Backend | ✅ Healthy (`http://localhost:8001`) |
+| Frontend | ✅ Healthy (`http://localhost:3000`) |
+| Redis | ✅ Healthy |
+| Git Repository | ✅ Clean working tree |
+| Branch | ✅ All changes committed and pushed (`7bcc621`) |
+
+**Successfully Validated — Platform**
+
+- ✅ End-to-end ingestion workflow
+- ✅ Retrieval pipeline (default configuration requires quality tuning for faithfulness)
+- ✅ Evaluation workflow
+- ✅ Observer workflow (functionally validated; audit-integrity issue identified, documented, and deferred to V4.1 with no production rollback impact)
+- ✅ Diagnoser workflow (functional/page-load validation completed; deep architecture audit deferred)
+- ✅ Improver workflow (functional/page-load validation completed; deep architecture audit deferred)
+- ✅ Experiments
+- ✅ Deployment workflow
+- ✅ Audit logging (known Observer audit-record issue documented as a V4.1 maintenance item)
+
+**Successfully Validated — Evaluation**
+
+- ✅ Live PostgreSQL verification of `metric_averages` (independent raw-SQL cross-check, exact match)
+- ✅ Judge reasoning persisted correctly (`ragas_metrics.reasoning`, real production text)
+- ✅ Production evaluation results verified
+- ✅ Deployment quality gate functioning correctly
+- ✅ Faithfulness gate correctly blocks unsafe deployment
+
+**Successfully Validated — Testing**
+
+- ✅ Golden-path lifecycle validated
+- ✅ Manual UAT completed
+- ✅ E2E lifecycle completed
+- ✅ Documentation updated
+- ✅ Validation evidence captured
+
+**Known Quality Observations** (quality improvements, not implementation defects)
+
+- Retrieval quality requires tuning before production deployment — the default (system-default) pipeline produces high Answer Correctness and Answer Relevancy but low Faithfulness. The deployment gate correctly prevents promotion; this demonstrates the intended safety mechanism, not a bug (full root-cause trace in session 3's results section above).
+
+**Known Issues (Accepted)**
+
+- *V4.1 hotfix*: Observer audit-integrity issue — false `rollback_triggered` audit events can be emitted during pre-deployment evaluation runs. No production rollback occurs. Logged as a V4.1 backlog item (`.claude/docs/roadmap/VERSION_5_ROADMAP.md` §17/§V5-06).
+- *Deferred*: Configurator refresh persistence (attempted fix reverted — confirmed not to resolve the symptom, needs dedicated debugging); Runtime tracking; deep Diagnoser audit; deep Improver audit; MLflow architecture audit (all V5 — `VERSION_5_ROADMAP.md` §18).
+
+**Security — Action Required**
+
+OpenRouter API key rotation remains unconfirmed. If the key exposed during development has not yet been rotated, it should be treated as compromised and replaced before any public demonstration or production use.
+
+**Recommended Demo Flow**
+
+Login → Configurator (Create Pipeline) → Upload `verification/corpus/research_education/attention-is-all-you-need.pdf` → Retrieval → Evaluation → Datasets (Batch Evaluation) → Observer → Diagnoser → Improver → Deployment → Audit Log.
+
+**Documentation Status** — synchronized with this validated MVP state: `MVP_VALIDATION_TASK.md` (this file), `.claude/MEMORY.md`, `.claude/docs/roadmap/VERSION_5_ROADMAP.md` (gitignored, local).
+
+**Release Assessment**
+
+| Area | Status |
+|---|---|
+| Backend | ✅ |
+| Frontend | ✅ |
+| Database | ✅ |
+| Retrieval | ✅ (quality tuning recommended before production deployment) |
+| Evaluation | ✅ |
+| Deployment | ✅ |
+| Observability | ✅ (Observer audit-integrity issue tracked for V4.1; no functional or deployment impact) |
+| Documentation | ✅ |
+| Demo Readiness | ✅ |
+
+**Final Release Statement**
+
+AutoRAG V4 MVP is ready for manual testing and demonstration. The release candidate has been validated through end-to-end functional testing, live database verification, evaluation metric validation, deployment gate verification, and documentation review. The remaining items are well understood and documented:
+
+- **V4.1 maintenance**: Observer audit-integrity fix and Configurator refresh persistence.
+- **Quality tuning**: improve retrieval configuration to increase faithfulness before production deployment.
+- **V5 roadmap**: runtime tracking, advanced autonomous-agent audits (Observer/Diagnoser/Improver), MLflow enhancements, and additional observability features.
+- **Operational action**: confirm that the previously exposed OpenRouter API key has been rotated before any external demonstration or production use.
+
 [↑ Back to top](#top)
 
 ---
