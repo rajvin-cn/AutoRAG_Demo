@@ -5,8 +5,18 @@ against a pipeline, one real LangGraph run each, reusing
 evaluation_dispatch.run_and_persist_evaluation (the exact function
 POST /evaluate and OptimizerService.apply_and_evaluate already use) --
 never reimplements retrieval+generation+scoring. Rule 86 cost/latency
-guardrails are inherited for free through that reuse; this service adds no
-separate rate-limiting or cooldown mechanism of its own.
+guardrails are inherited for free through that reuse.
+
+Rate-limit pacing (V4 MVP, 26-Jul-2026): a fixed SAMPLE_COOLDOWN sleep
+between each question's dispatch, sized for a free-tier judge provider
+(e.g. Groq llama-3.1-8b-instant, 6,000 TPM) -- without it, N questions in a
+batch fire N judge-LLM bursts back-to-back and 429 well before the batch
+finishes. This is deliberately NOT a retry-on-429 mechanism: LLMService.call()
+already has real multi-provider failover (Gemini -> KiMi -> Gemini) as its
+resilience story, and duplicating a bespoke retry loop here would work
+against that, not with it -- pacing prevents the 429 in the first place
+rather than reacting to one. Version 5: provider-aware adaptive pacing (see
+VERSION_5_ROADMAP.md) instead of this fixed constant.
 
 Per-question ground truth flows through GraphState.variant_config (see
 app/graph/nodes/evaluator.py's 24-Jul-2026 change) -- no new GraphState
@@ -16,17 +26,20 @@ ingestion.py/builder.py read chunk_strategy/retrieval params from.
 
 from __future__ import annotations
 
+import asyncio
 import uuid
 from datetime import UTC, datetime
 
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.database import AsyncSessionLocal
 from app.core.exceptions import (
     BatchRunNotFoundError,
     DatasetVersionNotPublishedError,
     EmptyDatasetVersionError,
+    EvaluationFailedError,
 )
 from app.core.state import initial_state
 from app.models.batch_evaluation import BatchEvaluation, BatchRun
@@ -39,6 +52,30 @@ from app.repositories.evaluation_repository import EvaluationRepository
 from app.services.evaluation_dispatch import run_and_persist_evaluation
 
 logger = structlog.get_logger(__name__)
+
+# Error classification (V4, 26-Jul-2026) -- a real, user-visible reason for a
+# failed question, not just "failed". Pattern-matched against the exception's
+# own str() rather than isinstance checks against provider-specific exception
+# classes, since LLMProviderError's message already embeds the underlying
+# httpx status/error text (see LLMService.call()'s "All LLM providers
+# exhausted..." message) and this needs to classify across whichever provider
+# actually failed, not one specific SDK's exception hierarchy.
+def _classify_error(exc: Exception) -> tuple[str, str]:
+    """Returns (error_type, user_message). Falls through to a generic
+    classification rather than raising -- this runs inside an already-caught
+    exception handler and must never itself fail."""
+    text = str(exc).lower()
+    if "429" in text or "rate limit" in text or "rate_limit" in text:
+        return "RATE_LIMIT", "Rate limit exceeded on the judge provider."
+    if "timeout" in text or isinstance(exc, TimeoutError):
+        return "TIMEOUT", "Judge provider timed out."
+    if "connection" in text or isinstance(exc, ConnectionError):
+        return "CONNECTION_ERROR", "Network connection to the judge provider was lost."
+    if "auth" in text or "401" in text or "403" in text or "api key" in text:
+        return "AUTHENTICATION_ERROR", "Judge provider rejected the API credentials."
+    if isinstance(exc, EvaluationFailedError):
+        return "EVALUATION_FAILED", str(exc) or "Evaluation failed."
+    return "UNKNOWN", str(exc) or "Unexpected evaluation error."
 
 
 def _build_variant_config(
@@ -172,8 +209,9 @@ class BatchEvalService:
             pending_rows = await batch_repo.list_pending_or_failed(
                 batch_run_id=batch_run_id, organization_id=organization_id
             )
+            sample_cooldown = get_settings().batch_eval_sample_cooldown_seconds
 
-            for row in pending_rows:
+            for i, row in enumerate(pending_rows):
                 await self._dispatch_one_question(
                     row=row,
                     config=config,
@@ -186,6 +224,10 @@ class BatchEvalService:
                     eval_repo=eval_repo,
                     session=session,
                 )
+                # Rate-limit pacing (V4 MVP) -- skip after the last question,
+                # nothing left to protect against a burst.
+                if i < len(pending_rows) - 1 and sample_cooldown > 0:
+                    await asyncio.sleep(sample_cooldown)
 
             remaining = await batch_repo.list_pending_or_failed(
                 batch_run_id=batch_run_id, organization_id=organization_id
@@ -224,7 +266,10 @@ class BatchEvalService:
             )
             if question is None:
                 await batch_repo.mark_failed(
-                    batch_evaluation_id=row.id, organization_id=organization_id
+                    batch_evaluation_id=row.id,
+                    organization_id=organization_id,
+                    error_message="Golden question was deleted or is no longer accessible.",
+                    error_type="QUESTION_NOT_FOUND",
                 )
                 await session.commit()
                 return
@@ -267,15 +312,30 @@ class BatchEvalService:
                 )
             else:
                 await batch_repo.mark_failed(
-                    batch_evaluation_id=row.id, organization_id=organization_id
+                    batch_evaluation_id=row.id,
+                    organization_id=organization_id,
+                    error_message="Evaluation did not produce a result — the pipeline run "
+                    "failed before completion.",
+                    error_type="EVALUATION_INCOMPLETE",
                 )
             await session.commit()
         except Exception as exc:
+            error_type, error_message = _classify_error(exc)
             logger.error(
                 "batch_evaluation.question_dispatch_failed",
-                extra={"batch_evaluation_id": str(row.id), "error": str(exc), "x_trace_id": x_trace_id},
+                extra={
+                    "batch_evaluation_id": str(row.id),
+                    "error": str(exc),
+                    "error_type": error_type,
+                    "x_trace_id": x_trace_id,
+                },
             )
-            await batch_repo.mark_failed(batch_evaluation_id=row.id, organization_id=organization_id)
+            await batch_repo.mark_failed(
+                batch_evaluation_id=row.id,
+                organization_id=organization_id,
+                error_message=error_message,
+                error_type=error_type,
+            )
             await session.commit()
 
     async def prepare_resume(self, *, batch_run_id: str, organization_id: str) -> BatchRun:

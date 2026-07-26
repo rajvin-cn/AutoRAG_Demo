@@ -65,6 +65,11 @@ def _batch_evaluation_out(row: BatchEvaluation, eval_run: EvaluationRun | None =
         "faithfulness": float(eval_run.faithfulness)
         if eval_run and eval_run.faithfulness is not None
         else None,
+        # V4 (26-Jul-2026): real failure reason, null for rows created before
+        # this change or rows that never failed.
+        "error_message": row.error_message,
+        "error_type": row.error_type,
+        "failed_at": row.failed_at.isoformat() if row.failed_at else None,
         "created_at": row.created_at.isoformat(),
         "updated_at": row.updated_at.isoformat(),
     }

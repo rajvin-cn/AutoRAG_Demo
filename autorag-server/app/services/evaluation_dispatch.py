@@ -24,6 +24,42 @@ from app.repositories.evaluation_repository import EvaluationRepository
 
 logger = structlog.get_logger(__name__)
 
+# Matches app/routes/retrieve.py's RetrievedChunkOut.preview truncation --
+# same PII-safety discipline (never the full raw chunk text), reused here
+# so /retrieve and evaluation_runs.agent_execution_metadata stay consistent.
+_CHUNK_PREVIEW_LEN = 240
+
+
+def build_retrieved_context_preview(final_state: GraphState) -> list[dict] | None:
+    """Safe, truncated preview of what was actually retrieved for this run.
+
+    V4 fast-follow (26-Jul-2026): final_state["retrieved_chunks"] was always
+    computed by builder.py but discarded before persistence -- every
+    evaluation_runs row's "Retrieved Context" was permanently unavailable.
+    Mirrors RetrievedChunkOut's exact field mapping (retrieve.py) so the two
+    surfaces render identically; skips the document_id DB lookup that route
+    does (an extra query not worth adding to this background persist path --
+    source_uri is shown as-is instead)."""
+    chunks = final_state.get("retrieved_chunks")
+    if not chunks:
+        return None
+    preview = []
+    for rank, c in enumerate(chunks, start=1):
+        text = c.get("chunk_text") or ""
+        preview.append(
+            {
+                "chunk_id": c.get("chunk_id"),
+                "rank": rank,
+                "retrieval_score": c.get("retrieval_score"),
+                "rerank_score": c.get("score"),
+                "source_uri": c.get("source_uri"),
+                "page_number": c.get("page_number"),
+                "chunk_strategy": c.get("chunk_strategy"),
+                "preview": text[:_CHUNK_PREVIEW_LEN],
+            }
+        )
+    return preview
+
 
 def build_failure_taxonomy(final_state: GraphState, *, blocked: bool) -> dict | None:
     """Build the value persisted to evaluation_runs.failure_taxonomy.
@@ -113,6 +149,14 @@ async def run_and_persist_evaluation(state: GraphState, app_state: object) -> No
         agent_execution_metadata: dict = {
             "node_trace": final_state.get("execution_trace") or [],
         }
+        # V4 fast-follow (26-Jul-2026): both real GraphState values, previously
+        # computed then discarded before persistence -- see
+        # build_retrieved_context_preview()'s docstring above.
+        retrieved_context_preview = build_retrieved_context_preview(final_state)
+        if retrieved_context_preview is not None:
+            agent_execution_metadata["retrieved_context_preview"] = retrieved_context_preview
+        if final_state.get("generated_answer"):
+            agent_execution_metadata["generated_answer"] = final_state["generated_answer"]
         # P0.6-3 (13-Jul-2026): recall/quality inputs and the full score
         # provenance trail (formula version, weights, penalty factors) --
         # threaded through ragas_metrics by evaluator.py (Step 6) since

@@ -149,6 +149,22 @@ class Settings(BaseSettings):
     llm_max_tokens: int = 2048
 
     # ─────────────────────────────────────────────────────────────
+    # Batch evaluation rate-limit pacing (V4 MVP, 26-Jul-2026) -- scoped to
+    # BatchEvalService's sequential per-question dispatch loop only, never
+    # the shared LLMService.call() used by every agent/single-query path.
+    # Free-tier judge providers (e.g. Groq llama-3.1-8b-instant, 6,000 TPM)
+    # 429 under back-to-back RAGAS judge calls without pacing -- these
+    # defaults mirror a proven reference implementation's constants.
+    # Version 5: replace fixed values with provider-aware adaptive pacing
+    # (see VERSION_5_ROADMAP.md).
+    # ─────────────────────────────────────────────────────────────
+    batch_eval_sample_cooldown_seconds: float = 25.0
+    batch_eval_retry_wait_seconds: float = 65.0
+    batch_eval_max_retries: int = 1
+    batch_eval_max_context_chunks: int = 2
+    batch_eval_max_context_chars: int = 400
+
+    # ─────────────────────────────────────────────────────────────
     # Direct provider bypass (opt-in, 17-Jul-2026) -- set *_base_url to call a
     # provider's real API directly instead of routing through EURI. Empty (the
     # default) preserves existing EURI behavior exactly. No model ID is ever

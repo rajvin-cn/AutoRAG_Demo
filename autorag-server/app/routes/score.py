@@ -91,6 +91,14 @@ async def get_score(
         # Full evidence trail for unified_score — explains "why X" from
         # persisted data alone, no GraphState dependency (P0.6-3).
         "score_provenance": (run.agent_execution_metadata or {}).get("score_provenance"),
+        # V4 fast-follow (26-Jul-2026): real GraphState values that were always
+        # computed but previously discarded before persistence -- null for
+        # rows created before this change. See evaluation_dispatch.py's
+        # build_retrieved_context_preview() docstring.
+        "retrieved_context_preview": (run.agent_execution_metadata or {}).get(
+            "retrieved_context_preview"
+        ),
+        "generated_answer": (run.agent_execution_metadata or {}).get("generated_answer"),
         # Per-field provenance classification the UI must render explicitly
         # (P0.6-3) — never silently treat NOT_COLLECTED as a measured 0/0.5.
         "value_types": {

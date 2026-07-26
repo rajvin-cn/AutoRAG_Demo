@@ -34,6 +34,9 @@ class BatchEvaluationResponse(BaseModel):
     review_status: str  # unreviewed | approved | rejected | corrected
     unified_score: float | None = None
     faithfulness: float | None = None
+    error_message: str | None = None
+    error_type: str | None = None
+    failed_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
 

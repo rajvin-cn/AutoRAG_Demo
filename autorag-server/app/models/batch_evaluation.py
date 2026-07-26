@@ -121,6 +121,11 @@ class BatchEvaluation(Base):
     reviewer_notes: Mapped[str | None] = mapped_column(Text(), nullable=True)
     corrected_answer: Mapped[str | None] = mapped_column(Text(), nullable=True)
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Failure reason (V4, 26-Jul-2026) -- previously mark_failed() persisted
+    # no error information at all; the real cause was logged then lost.
+    error_message: Mapped[str | None] = mapped_column(Text(), nullable=True)
+    error_type: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    failed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

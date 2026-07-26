@@ -253,6 +253,25 @@ export interface ScoreResult {
   // NOT_COLLECTED), never silently treat a missing value as 0. Optional for
   // the same pre-P0.6-row/test-fixture reason as node_trace.
   value_types?: Record<string, ValueType>;
+  // V4 fast-follow (26-Jul-2026): real GraphState values that were always
+  // computed but previously discarded before persistence -- null for rows
+  // created before this change. See evaluation_dispatch.py's
+  // build_retrieved_context_preview() docstring.
+  retrieved_context_preview?: RetrievedContextPreviewChunk[] | null;
+  generated_answer?: string | null;
+}
+
+/** Safe, truncated preview of a retrieved chunk (evaluation_dispatch.py's
+ * build_retrieved_context_preview(), mirrors RetrievedChunkOut's shape). */
+export interface RetrievedContextPreviewChunk {
+  chunk_id: string | null;
+  rank: number;
+  retrieval_score: number | null;
+  rerank_score: number | null;
+  source_uri: string | null;
+  page_number: number | null;
+  chunk_strategy: "semantic" | "hierarchical" | "late" | null;
+  preview: string;
 }
 
 /** MEASURED/DERIVED/ESTIMATED/NOT_COLLECTED provenance discipline (P0.6-3). */
@@ -1025,6 +1044,11 @@ export interface BatchEvaluation {
   review_status: ResultReviewStatus;
   unified_score: number | null;
   faithfulness: number | null;
+  // V4 (26-Jul-2026): real failure reason -- null for rows created before
+  // this change or rows that never failed. See migration 0019.
+  error_message?: string | null;
+  error_type?: string | null;
+  failed_at?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -1035,6 +1059,17 @@ export interface BatchRunSummary {
     counts_by_status: Partial<Record<BatchEvaluationStatus, number>>;
     average_unified_score: number | null;
     low_score_count: number;
+    // V4 (26-Jul-2026): per-metric averages across the batch -- optional so
+    // pre-this-change callers/fixtures don't need updating. null per key
+    // when no row in the batch has that metric (e.g. answer_correctness
+    // with no ground truth seeded anywhere).
+    metric_averages?: {
+      faithfulness: number | null;
+      context_recall: number | null;
+      answer_relevancy: number | null;
+      context_precision: number | null;
+      answer_correctness: number | null;
+    };
   };
   worst_scoring: BatchEvaluation[];
 }

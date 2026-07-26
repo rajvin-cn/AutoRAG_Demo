@@ -208,7 +208,7 @@ async def evaluator_node(state: GraphState) -> GraphState:
 
     logger.info("Computing RAGAS metrics", extra={"x_trace_id": x_trace_id})
     try:
-        ragas_scores = await ragas_service.compute_ragas(
+        ragas_scores, ragas_reasoning = await ragas_service.compute_ragas(
             query=query_for_eval,
             answer=answer,
             context_chunks=context_texts,
@@ -309,6 +309,12 @@ async def evaluator_node(state: GraphState) -> GraphState:
         "recall_at_5_measured": relevant_ids is not None,
         "evaluation_mode": "FULL" if relevant_ids is not None else "DIAGNOSTIC",
     }
+    # Judge reasoning (V4 fast-follow, 26-Jul-2026) -- only added when at
+    # least one real reasoning string exists, to avoid a noisy empty key on
+    # every run (e.g. runs with no ground truth never get answer_correctness
+    # reasoning).
+    if ragas_reasoning:
+        all_ragas_metrics["reasoning"] = ragas_reasoning
 
     # ─────────────────────────────────────────────────────────────────────────
     # Step 5: Run adversarial hallucination benchmark (10 questions)

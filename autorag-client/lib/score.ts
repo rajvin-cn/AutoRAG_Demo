@@ -88,3 +88,115 @@ export function scoreBandLabel(score: number): string {
       return "Needs Improvement";
   }
 }
+
+// ─────────────────────────────────────────────────────────────────────────
+// Evaluation Results V4 (26-Jul-2026) — rule-based Insights/Recommendations/
+// Conclusion. Deliberately deterministic (threshold comparisons against real
+// computed averages), not LLM-generated — avoids an extra judge call for
+// content that's honestly derivable from data already on hand. See
+// VERSION_5_ROADMAP.md for the AI-generated, confidence-scored V5 upgrade.
+// ─────────────────────────────────────────────────────────────────────────
+
+export type RagasMetricKey =
+  | "faithfulness"
+  | "context_recall"
+  | "answer_relevancy"
+  | "context_precision"
+  | "answer_correctness";
+
+export type MetricAverages = Record<RagasMetricKey, number | null>;
+
+/** One-line description + label per metric — real, static, no LLM needed.
+ * Powers the Overall Metrics row's tooltip/description (V4 spec item 2). */
+export const METRIC_INFO: Record<RagasMetricKey, { label: string; description: string }> = {
+  faithfulness: {
+    label: "Faithfulness",
+    description: "Measures whether the answer is supported by retrieved context.",
+  },
+  context_recall: {
+    label: "Context Recall",
+    description: "Measures whether retrieval fetched everything the answer needed.",
+  },
+  answer_relevancy: {
+    label: "Answer Relevancy",
+    description: "Measures how directly the answer addresses the question asked.",
+  },
+  context_precision: {
+    label: "Context Precision",
+    description: "Measures whether the most useful chunks were ranked first.",
+  },
+  answer_correctness: {
+    label: "Answer Correctness",
+    description: "Measures factual correctness against a known ground-truth answer.",
+  },
+};
+
+export interface DerivedInsights {
+  strengths: string[];
+  weaknesses: string[];
+}
+
+/** Threshold-based strengths/weaknesses from real metric averages. Reuses
+ * this module's own DEPLOY_GATE/HITL_LOWER bands for consistency with every
+ * other score-quality judgment elsewhere in the app, rather than inventing
+ * new, unrelated thresholds. */
+export function deriveInsights(metricAverages: Partial<MetricAverages>): DerivedInsights {
+  const strengths: string[] = [];
+  const weaknesses: string[] = [];
+  for (const key of Object.keys(METRIC_INFO) as RagasMetricKey[]) {
+    const value = metricAverages[key];
+    if (value === null || value === undefined) continue;
+    const { label } = METRIC_INFO[key];
+    if (value >= DEPLOY_GATE) {
+      strengths.push(`Excellent ${label.toLowerCase()} (${formatScorePercent(value)})`);
+    } else if (value < HITL_LOWER) {
+      weaknesses.push(`${label} could improve (${formatScorePercent(value)})`);
+    }
+  }
+  return { strengths, weaknesses };
+}
+
+/** One real, generic suggestion per below-threshold metric — explicitly
+ * general guidance, not a numeric expected-impact estimate (that needs
+ * historical trend data this app doesn't collect yet — real V5 scope). */
+export function deriveRecommendations(
+  metricAverages: Partial<MetricAverages>,
+  latencyP95Ms?: number | null,
+): string[] {
+  const recs: string[] = [];
+  if ((metricAverages.context_recall ?? 1) < HITL_LOWER) {
+    recs.push("Increase Top-K to retrieve more candidate chunks.");
+  }
+  if ((metricAverages.context_precision ?? 1) < HITL_LOWER) {
+    recs.push("Review reranking configuration — top-ranked chunks aren't the most useful ones.");
+  }
+  if ((metricAverages.faithfulness ?? 1) < HITL_LOWER) {
+    recs.push("Review retrieved context — generated answers aren't staying grounded in it.");
+  }
+  if ((metricAverages.answer_correctness ?? 1) < HITL_LOWER) {
+    recs.push("Review prompt instructions — answers are diverging from ground truth.");
+  }
+  if (latencyP95Ms !== null && latencyP95Ms !== undefined && latencyP95Ms > 3000) {
+    recs.push("Enable context compression to reduce latency.");
+  }
+  return recs;
+}
+
+/** One templated paragraph combining the verdict + top strength/weakness —
+ * composition of already-derived real values, not a separate generation
+ * step (V4 spec item 8, "Evaluation Conclusion"). */
+export function buildConclusion(
+  averageUnifiedScore: number | null,
+  insights: DerivedInsights,
+): string {
+  if (averageUnifiedScore === null) {
+    return "No completed evaluations yet — run this dataset to see a conclusion here.";
+  }
+  const band = scoreBandLabel(averageUnifiedScore);
+  const strength = insights.strengths[0];
+  const weakness = insights.weaknesses[0];
+  const parts = [`Overall assessment: ${band} (${formatScorePercent(averageUnifiedScore)}).`];
+  if (strength) parts.push(strength + ".");
+  if (weakness) parts.push(weakness + ".");
+  return parts.join(" ");
+}

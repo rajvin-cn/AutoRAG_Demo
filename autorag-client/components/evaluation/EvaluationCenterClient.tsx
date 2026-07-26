@@ -26,11 +26,24 @@ import type {
   PipelineVersionSummary,
 } from "@/types";
 
+import Link from "next/link";
+
 import { SectionCard } from "@/components/ui/section-card";
+import { StatCard } from "@/components/ui/stat-card";
 import { EvaluationDashboard } from "@/components/evaluation/EvaluationDashboard";
 import { EvaluationKpiStrip } from "@/components/evaluation/EvaluationKpiStrip";
 import { ResultDetailDrawer } from "@/components/evaluation/golden/ResultDetailDrawer";
 import { VersionHistoryTable } from "@/components/optimizer/VersionHistoryTable";
+import {
+  METRIC_INFO,
+  buildConclusion,
+  deriveInsights,
+  deriveRecommendations,
+  formatScorePercent,
+  scoreBandLabel,
+  scoreColorClasses,
+  type RagasMetricKey,
+} from "@/lib/score";
 
 type CenterTab =
   | "overview"
@@ -447,6 +460,8 @@ function ResultsTab({ pipelineId }: { pipelineId: string }) {
   const [summary, setSummary] = useState<BatchRunSummary | null>(null);
   const [results, setResults] = useState<BatchEvaluation[]>([]);
   const [drawerId, setDrawerId] = useState<string | null>(null);
+  const [rerunning, setRerunning] = useState(false);
+  const [showLowScoringOnly, setShowLowScoringOnly] = useState(false);
 
   useEffect(() => {
     if (!pipelineId) return;
@@ -464,6 +479,51 @@ function ResultsTab({ pipelineId }: { pipelineId: string }) {
     apiClient.getBatchRun(selectedRunId).then(setSummary).catch(() => setSummary(null));
     apiClient.listBatchRunResults(selectedRunId).then(setResults).catch(() => setResults([]));
   }, [selectedRunId]);
+
+  const selectedRun = runs.find((r) => r.id === selectedRunId) ?? summary?.batch_run ?? null;
+  const metricAverages = summary?.summary.metric_averages;
+  const insights = metricAverages ? deriveInsights(metricAverages) : { strengths: [], weaknesses: [] };
+  const recommendations = metricAverages ? deriveRecommendations(metricAverages) : [];
+  const conclusion = buildConclusion(summary?.summary.average_unified_score ?? null, insights);
+
+  const durationLabel = (() => {
+    if (!selectedRun?.started_at || !selectedRun?.completed_at) return "—";
+    const ms = new Date(selectedRun.completed_at).getTime() - new Date(selectedRun.started_at).getTime();
+    const minutes = Math.floor(ms / 60_000);
+    const seconds = Math.round((ms % 60_000) / 1000);
+    return `${minutes}m ${seconds}s`;
+  })();
+
+  const handleExport = async (format: "csv" | "json") => {
+    if (!selectedRunId) return;
+    const blob = await apiClient.exportBatchRun(selectedRunId, format);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `batch-run-${selectedRunId.slice(0, 8)}.${format}`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleRunAgain = async () => {
+    if (!selectedRun) return;
+    setRerunning(true);
+    try {
+      const newRun = await apiClient.startBatchRun({
+        dataset_version_id: selectedRun.dataset_version_id,
+        pipeline_id: selectedRun.pipeline_id,
+        config_id: selectedRun.config_id ?? undefined,
+      });
+      setRuns((prev) => [newRun, ...prev]);
+      setSelectedRunId(newRun.id);
+    } finally {
+      setRerunning(false);
+    }
+  };
+
+  const visibleResults = showLowScoringOnly
+    ? results.filter((r) => r.unified_score !== null && r.unified_score < 0.7)
+    : results;
 
   return (
     <div className="space-y-4">
@@ -486,35 +546,179 @@ function ResultsTab({ pipelineId }: { pipelineId: string }) {
           </select>
         }
       >
+        {!summary && <p className="text-xs text-text-3">Select a completed batch run above.</p>}
+
         {summary && (
-          <div className="mb-3 flex items-center gap-4 text-xs text-text-3">
-            <span>
-              Average Unified Score:{" "}
-              <strong className="text-foreground">
-                {summary.summary.average_unified_score !== null
-                  ? summary.summary.average_unified_score.toFixed(3)
-                  : "—"}
-              </strong>
-            </span>
-            <span>{summary.summary.low_score_count} below 0.70</span>
+          <div className="space-y-5">
+            {/* 1. Evaluation Summary header */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <StatCard label="Pipeline" value={selectedRun?.pipeline_id.slice(0, 8) ?? "—"} />
+              <StatCard label="Questions" value={results.length} />
+              <StatCard label="Duration" value={durationLabel} />
+              <StatCard
+                label="Overall Score"
+                value={formatScorePercent(summary.summary.average_unified_score)}
+                className={
+                  summary.summary.average_unified_score !== null
+                    ? scoreColorClasses(summary.summary.average_unified_score)
+                    : undefined
+                }
+              />
+            </div>
+            {summary.summary.average_unified_score !== null && (
+              <p className="text-xs font-semibold text-foreground">
+                {scoreBandLabel(summary.summary.average_unified_score)}
+              </p>
+            )}
+
+            {/* 2. Overall Metrics */}
+            {metricAverages && (
+              <div>
+                <h3 className="eyebrow mb-2">Overall Metrics</h3>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                  {(Object.keys(METRIC_INFO) as RagasMetricKey[]).map((key) => {
+                    const value = metricAverages[key];
+                    return (
+                      <div
+                        key={key}
+                        title={METRIC_INFO[key].description}
+                        className="rounded-lg border border-border bg-card px-3 py-2"
+                      >
+                        <div className="eyebrow mb-1">{METRIC_INFO[key].label}</div>
+                        <div className="font-mono text-lg font-bold text-foreground">
+                          {value !== null ? value.toFixed(2) : "—"}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* 3. Executive Insights */}
+            {(insights.strengths.length > 0 || insights.weaknesses.length > 0) && (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs">
+                  <div className="mb-1 font-semibold text-emerald-700">Strengths</div>
+                  {insights.strengths.length === 0 && <p className="text-emerald-700/70">None yet</p>}
+                  {insights.strengths.map((s) => (
+                    <p key={s} className="text-emerald-700">
+                      ✓ {s}
+                    </p>
+                  ))}
+                </div>
+                <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs">
+                  <div className="mb-1 font-semibold text-amber-700">Weaknesses</div>
+                  {insights.weaknesses.length === 0 && <p className="text-amber-700/70">None found</p>}
+                  {insights.weaknesses.map((w) => (
+                    <p key={w} className="text-amber-700">
+                      ⚠ {w}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* 4. Per Question Analysis */}
+            <div>
+              <div className="mb-2 flex items-center justify-between">
+                <h3 className="eyebrow">Per Question Analysis</h3>
+                <label className="flex items-center gap-1.5 text-[11px] text-text-3">
+                  <input
+                    type="checkbox"
+                    checked={showLowScoringOnly}
+                    onChange={(e) => setShowLowScoringOnly(e.target.checked)}
+                  />
+                  Low-scoring only (&lt; 0.70)
+                </label>
+              </div>
+              {visibleResults.length === 0 && (
+                <p className="text-xs text-text-3">No results match this filter.</p>
+              )}
+              <div className="space-y-1">
+                {visibleResults.map((r) => (
+                  <button
+                    key={r.id}
+                    onClick={() => setDrawerId(r.id)}
+                    className="flex w-full items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-left text-xs hover:bg-accent/5"
+                  >
+                    <span className="font-mono text-text-3">{r.golden_question_id.slice(0, 8)}</span>
+                    <StatusBadge status={r.status} />
+                    {r.status === "failed" && r.error_message ? (
+                      <span className="max-w-xs truncate text-rose-600">{r.error_message}</span>
+                    ) : (
+                      <span className="font-mono text-foreground">
+                        {r.unified_score !== null ? r.unified_score.toFixed(3) : "—"}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 5. Recommendations */}
+            {recommendations.length > 0 && (
+              <div>
+                <h3 className="eyebrow mb-2">Recommendations</h3>
+                <ul className="space-y-1 text-xs text-text-2">
+                  {recommendations.map((r) => (
+                    <li key={r}>• {r}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* 6. Evaluation Conclusion */}
+            <div className="rounded-lg border border-border bg-accent/5 px-3 py-2 text-xs text-text-2">
+              {conclusion}
+            </div>
+
+            {/* 7. Next Steps / Quick Actions */}
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setShowLowScoringOnly(true)}
+                className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-2 hover:bg-accent/5"
+              >
+                Review Low-Scoring Questions
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleExport("csv")}
+                className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-2 hover:bg-accent/5"
+              >
+                Export CSV
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleExport("json")}
+                className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-2 hover:bg-accent/5"
+              >
+                Export JSON
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleRunAgain()}
+                disabled={rerunning}
+                className="rounded-lg border border-amber-400/40 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-700 disabled:opacity-50"
+              >
+                {rerunning ? "Starting…" : "Run Again"}
+              </button>
+              <Link
+                href="/experiments"
+                className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-2 hover:bg-accent/5"
+              >
+                Compare Pipeline Versions
+              </Link>
+              <Link
+                href="/deploy"
+                className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-2 hover:bg-accent/5"
+              >
+                Deploy Pipeline
+              </Link>
+            </div>
           </div>
         )}
-        {results.length === 0 && <p className="text-xs text-text-3">No results for this run.</p>}
-        <div className="space-y-1">
-          {results.map((r) => (
-            <button
-              key={r.id}
-              onClick={() => setDrawerId(r.id)}
-              className="flex w-full items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-left text-xs hover:bg-accent/5"
-            >
-              <span className="font-mono text-text-3">{r.golden_question_id.slice(0, 8)}</span>
-              <StatusBadge status={r.status} />
-              <span className="font-mono text-foreground">
-                {r.unified_score !== null ? r.unified_score.toFixed(3) : "—"}
-              </span>
-            </button>
-          ))}
-        </div>
       </SectionCard>
 
       <ResultDetailDrawer batchEvaluationId={drawerId} onClose={() => setDrawerId(null)} />

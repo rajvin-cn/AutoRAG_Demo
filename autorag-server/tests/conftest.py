@@ -29,6 +29,11 @@ os.environ.setdefault(
     "JWT_SECRET_KEY",
     "test-jwt-secret-key-minimum-32-characters-for-testing-only",
 )
+# V4 rate-limit pacing (26-Jul-2026): BatchEvalService.dispatch_batch_run
+# sleeps BATCH_EVAL_SAMPLE_COOLDOWN_SECONDS (default 25s) between questions
+# to avoid a free-tier judge provider 429ing -- zeroed here so tests that
+# dispatch multiple batch_evaluations rows don't take minutes to run.
+os.environ.setdefault("BATCH_EVAL_SAMPLE_COOLDOWN_SECONDS", "0")
 
 from app.core.database import get_db  # noqa: E402
 from app.main import app  # noqa: E402

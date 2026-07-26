@@ -24,6 +24,7 @@ from typing import Any
 
 from jinja2 import Template
 
+from app.core.config import get_settings
 from app.core.exceptions import EvaluationFailedError
 from app.services.llm_service import LLMService
 
@@ -177,7 +178,7 @@ class RAGASService:
         ground_truth: str | None = None,
         organization_id: uuid.UUID | None = None,
         run_id: uuid.UUID | None = None,
-    ) -> dict[str, float | None]:
+    ) -> tuple[dict[str, float | None], dict[str, str]]:
         """Compute the 5 original RAGAS metrics.
 
         Args:
@@ -196,18 +197,36 @@ class RAGASService:
             run_id: See organization_id.
 
         Returns:
-            Dict with keys: faithfulness, context_recall, answer_relevancy,
+            Tuple of (metrics, reasoning).
+            metrics: Dict with keys: faithfulness, context_recall, answer_relevancy,
             context_precision, answer_correctness. All are floats in [0.0, 1.0]
             except answer_correctness, which is None when no real ground_truth
             was supplied (comparing against the answer-as-its-own-reference
             fallback used for context_recall would be circular and always
             score 1.0 — a fabricated-looking result, not a real measurement;
             same NOT_COLLECTED discipline as the extended IR metrics, P0.6-1).
+            reasoning: Dict with up to two keys (answer_relevancy,
+            answer_correctness) holding the judge LLM's one-sentence
+            explanation for that score — empty dict when neither is available
+            (V4 fast-follow, 26-Jul-2026). The caller is responsible for
+            merging this into its own ragas_metrics blob.
 
         Raises:
             EvaluationFailedError: On critical computation failure.
         """
-        context = "\n\n".join(context_chunks) if context_chunks else ""
+        # Context optimization (V4 MVP, 26-Jul-2026): cap chunk count and
+        # per-chunk length before building any judge prompt -- an untruncated
+        # 3-chunk context can exceed 7,500 chars and blow a free-tier judge's
+        # per-minute token budget in a single call. Only affects what the
+        # RAGAS judge sees, never the real generated answer or the chunks
+        # persisted for "Retrieved Context" display (evaluation_dispatch.py's
+        # build_retrieved_context_preview uses the untruncated originals).
+        settings = get_settings()
+        truncated_chunks = [
+            chunk[: settings.batch_eval_max_context_chars]
+            for chunk in context_chunks[: settings.batch_eval_max_context_chunks]
+        ]
+        context = "\n\n".join(truncated_chunks) if truncated_chunks else ""
         reference = ground_truth if ground_truth else answer
 
         logger.info(
@@ -234,7 +253,7 @@ class RAGASService:
                 organization_id=organization_id,
                 run_id=run_id,
             )
-            answer_relevancy = await self._compute_answer_relevancy(
+            answer_relevancy, answer_relevancy_reasoning = await self._compute_answer_relevancy(
                 query=query,
                 answer=answer,
                 x_trace_id=x_trace_id,
@@ -243,15 +262,16 @@ class RAGASService:
             )
             context_precision = await self._compute_context_precision(
                 query=query,
-                context_chunks=context_chunks,
+                context_chunks=truncated_chunks,
                 reference=reference,
                 x_trace_id=x_trace_id,
                 organization_id=organization_id,
                 run_id=run_id,
             )
             answer_correctness: float | None = None
+            answer_correctness_reasoning: str | None = None
             if ground_truth:
-                answer_correctness = await self._compute_answer_correctness(
+                answer_correctness, answer_correctness_reasoning = await self._compute_answer_correctness(
                     query=query,
                     answer=answer,
                     ground_truth=ground_truth,
@@ -277,11 +297,24 @@ class RAGASService:
             "context_precision": context_precision,
             "answer_correctness": answer_correctness,
         }
+        # Judge reasoning (V4 fast-follow, 26-Jul-2026) -- only answer_relevancy
+        # and answer_correctness are single-score-with-reasoning judge calls;
+        # faithfulness/context_recall/context_precision are per-chunk verdict
+        # lists with no natural single reasoning string, so they're omitted
+        # here rather than fabricated. Returned separately (not merged into
+        # `metrics`) so this method's return type stays dict[str, float | None]
+        # -- the caller (evaluator.py) merges it into its own dict[str, Any]
+        # ragas_metrics blob, where the reasoning key already belongs.
+        reasoning: dict[str, str] = {}
+        if answer_relevancy_reasoning:
+            reasoning["answer_relevancy"] = answer_relevancy_reasoning
+        if answer_correctness_reasoning:
+            reasoning["answer_correctness"] = answer_correctness_reasoning
         logger.info(
             "RAGAS metrics computed",
             extra={"x_trace_id": x_trace_id, "metrics": metrics},
         )
-        return metrics
+        return metrics, reasoning
 
     # ─────────────────────────────────────────────────────────────────────────
     # Public: 5 extended IR metrics (pure ranking math — no LLM)
@@ -402,10 +435,15 @@ class RAGASService:
         x_trace_id: str,
         organization_id: uuid.UUID | None = None,
         run_id: uuid.UUID | None = None,
-    ) -> float:
-        """Answer Relevancy = how directly the answer addresses the question (0.0–1.0)."""
+    ) -> tuple[float, str | None]:
+        """Answer Relevancy = how directly the answer addresses the question (0.0–1.0).
+
+        Returns (score, reasoning) -- the judge's one-sentence reasoning was
+        previously parsed then discarded; now threaded through to
+        compute_ragas()'s "reasoning" key so it can be persisted and shown
+        in the UI as "Judge Reason" (V4 fast-follow, 26-Jul-2026)."""
         if not answer.strip() or not query.strip():
-            return 0.0
+            return 0.0, None
 
         prompt = _ANSWER_RELEVANCY_PROMPT_V1.render(query=query, answer=answer)
         response = await self._llm.call(
@@ -417,7 +455,8 @@ class RAGASService:
         )
         data = self._extract_json(response.content, x_trace_id=x_trace_id)
         score = float(data.get("score", 0.0))
-        return round(max(0.0, min(1.0, score)), 4)
+        reasoning = data.get("reasoning")
+        return round(max(0.0, min(1.0, score)), 4), (str(reasoning) if reasoning else None)
 
     async def _compute_context_precision(
         self,
@@ -471,15 +510,18 @@ class RAGASService:
         x_trace_id: str,
         organization_id: uuid.UUID | None = None,
         run_id: uuid.UUID | None = None,
-    ) -> float:
+    ) -> tuple[float, str | None]:
         """Answer Correctness = how factually correct the answer is versus a real ground truth.
 
         Caller (compute_ragas) only invokes this when a real ground_truth was
         supplied — never against the answer-as-its-own-reference fallback used
         for context_recall, which would make this score trivially 1.0.
+
+        Returns (score, reasoning) -- see _compute_answer_relevancy's docstring
+        for why reasoning is now threaded through (V4 fast-follow, 26-Jul-2026).
         """
         if not answer.strip() or not ground_truth.strip():
-            return 0.0
+            return 0.0, None
 
         prompt = _ANSWER_CORRECTNESS_PROMPT_V1.render(
             query=query, answer=answer, ground_truth=ground_truth
@@ -493,7 +535,8 @@ class RAGASService:
         )
         data = self._extract_json(response.content, x_trace_id=x_trace_id)
         score = float(data.get("score", 0.0))
-        return round(max(0.0, min(1.0, score)), 4)
+        reasoning = data.get("reasoning")
+        return round(max(0.0, min(1.0, score)), 4), (str(reasoning) if reasoning else None)
 
     # ─────────────────────────────────────────────────────────────────────────
     # Private: IR ranking math — no LLM calls

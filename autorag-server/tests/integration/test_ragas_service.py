@@ -109,7 +109,7 @@ class TestRAGASMetrics:
         ])
         service = RAGASService(mock_llm)
 
-        result = await service.compute_ragas(
+        result, reasoning = await service.compute_ragas(
             query="What is the capital of France?",
             answer="The capital of France is Paris.",
             context_chunks=["France's capital is Paris.", "Paris is a major city."],
@@ -122,6 +122,8 @@ class TestRAGASMetrics:
             "context_precision", "answer_correctness",
         }
         assert result["answer_correctness"] == pytest.approx(0.9, abs=0.001)
+        assert reasoning["answer_relevancy"] == "directly answers the question"
+        assert reasoning["answer_correctness"] == "matches ground truth"
 
     async def test_all_10_metrics_returned_for_3_qa_pairs(
         self, sample_qa_pairs: list[dict[str, Any]]
@@ -143,7 +145,7 @@ class TestRAGASMetrics:
             ])
             ragas_service = RAGASService(mock_llm)
 
-            ragas = await ragas_service.compute_ragas(
+            ragas, _reasoning = await ragas_service.compute_ragas(
                 query=pair["query"],
                 answer=pair["answer"],
                 context_chunks=pair["context_chunks"],
@@ -178,7 +180,7 @@ class TestRAGASMetrics:
         ])
         service = RAGASService(mock_llm)
 
-        ragas = await service.compute_ragas(
+        ragas, _reasoning = await service.compute_ragas(
             query="test query",
             answer="test answer",
             context_chunks=["chunk 1", "chunk 2", "chunk 3"],
@@ -215,7 +217,7 @@ class TestRAGASMetrics:
             )
         )
 
-        ragas = await service.compute_ragas(
+        ragas, _reasoning = await service.compute_ragas(
             query="What is X?",
             answer="X is Y.",
             context_chunks=[],  # empty context
@@ -236,7 +238,7 @@ class TestRAGASMetrics:
             )
         )
 
-        ragas = await service.compute_ragas(
+        ragas, _reasoning = await service.compute_ragas(
             query="What is X?",
             answer="",  # empty answer
             context_chunks=["some context"],
@@ -258,7 +260,7 @@ class TestRAGASMetrics:
         ])
         service = RAGASService(mock_llm)
 
-        ragas = await service.compute_ragas(
+        ragas, _reasoning = await service.compute_ragas(
             query="What is X?",
             answer="X is Y.",
             context_chunks=["X is Y because Z."],
@@ -279,7 +281,7 @@ class TestRAGASMetrics:
         ])
         service = RAGASService(mock_llm)
 
-        ragas = await service.compute_ragas(
+        ragas, _reasoning = await service.compute_ragas(
             query="What is X?",
             answer="X is Y.",
             context_chunks=["X is Y because Z."],
@@ -303,7 +305,7 @@ class TestRAGASMetrics:
             ])
         )
 
-        ragas = await service.compute_ragas(
+        ragas, _reasoning = await service.compute_ragas(
             query="What is X?",
             answer="",
             context_chunks=["some context"],
@@ -683,7 +685,7 @@ class TestEvaluatorNode:
             mock_llm_cls.return_value = mock_llm
 
             mock_ragas = MagicMock()
-            mock_ragas.compute_ragas = AsyncMock(return_value=good_ragas)
+            mock_ragas.compute_ragas = AsyncMock(return_value=(good_ragas, {}))
             mock_ragas.compute_extended_metrics = MagicMock(return_value=good_extended)
             mock_ragas_cls.return_value = mock_ragas
 
@@ -743,7 +745,7 @@ class TestEvaluatorNode:
             mock_llm_cls.return_value = mock_llm
 
             mock_ragas = MagicMock()
-            mock_ragas.compute_ragas = AsyncMock(return_value=low_faithfulness_ragas)
+            mock_ragas.compute_ragas = AsyncMock(return_value=(low_faithfulness_ragas, {}))
             mock_ragas.compute_extended_metrics = MagicMock(return_value=good_extended)
             mock_ragas_cls.return_value = mock_ragas
 
@@ -794,7 +796,7 @@ class TestEvaluatorNode:
             mock_llm_cls.return_value = mock_llm
 
             mock_ragas = MagicMock()
-            mock_ragas.compute_ragas = AsyncMock(return_value=good_ragas)
+            mock_ragas.compute_ragas = AsyncMock(return_value=(good_ragas, {}))
             mock_ragas.compute_extended_metrics = MagicMock(return_value=good_extended)
             mock_ragas_cls.return_value = mock_ragas
 
@@ -840,7 +842,7 @@ class TestEvaluatorNode:
             mock_llm_cls.return_value = mock_llm
 
             mock_ragas = MagicMock()
-            mock_ragas.compute_ragas = AsyncMock(return_value=good_ragas)
+            mock_ragas.compute_ragas = AsyncMock(return_value=(good_ragas, {}))
             mock_ragas.compute_extended_metrics = MagicMock(return_value=good_extended)
             mock_ragas_cls.return_value = mock_ragas
 
@@ -882,7 +884,7 @@ class TestEvaluatorNode:
             good_ext = {"mrr": 0.8, "ndcg": 0.75, "recall_at_5": 0.9, "recall_at_10": 0.95, "search_latency_ms": 500.0}
 
             mock_ragas = MagicMock()
-            mock_ragas.compute_ragas = AsyncMock(return_value=good_ragas)
+            mock_ragas.compute_ragas = AsyncMock(return_value=(good_ragas, {}))
             mock_ragas.compute_extended_metrics = MagicMock(return_value=good_ext)
             mock_ragas_cls.return_value = mock_ragas
 

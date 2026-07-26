@@ -12,7 +12,7 @@ import uuid
 from collections.abc import Sequence
 from datetime import UTC, datetime
 
-from sqlalchemy import func, select, update
+from sqlalchemy import Float, cast, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.batch_evaluation import BatchEvaluation, BatchRun
@@ -218,15 +218,32 @@ class BatchEvaluationRepository:
         await self._session.execute(stmt)
 
     async def mark_failed(
-        self, *, batch_evaluation_id: uuid.UUID, organization_id: uuid.UUID
+        self,
+        *,
+        batch_evaluation_id: uuid.UUID,
+        organization_id: uuid.UUID,
+        error_message: str | None = None,
+        error_type: str | None = None,
     ) -> None:
+        """V4 (26-Jul-2026): error_message/error_type are optional so existing
+        call sites that genuinely have no exception to report (e.g. the
+        golden question itself was deleted mid-run) still work -- but every
+        real dispatch-failure call site now passes a real message, never a
+        fabricated one."""
+        now = datetime.now(UTC)
+        values: dict = {"status": "failed", "updated_at": now}
+        if error_message is not None:
+            values["error_message"] = error_message
+            values["failed_at"] = now
+        if error_type is not None:
+            values["error_type"] = error_type
         stmt = (
             update(BatchEvaluation)
             .where(
                 BatchEvaluation.id == batch_evaluation_id,
                 BatchEvaluation.organization_id == organization_id,
             )
-            .values(status="failed", updated_at=datetime.now(UTC))
+            .values(**values)
         )
         await self._session.execute(stmt)
 
@@ -334,10 +351,45 @@ class BatchEvaluationRepository:
         score_result = await self._session.execute(score_stmt)
         avg_score, low_score_count = score_result.one_or_none() or (None, 0)
 
+        # V4 (26-Jul-2026): per-metric averages across the batch, extracted
+        # from EvaluationRun.ragas_metrics (JSONB) -- powers the Evaluation
+        # Results page's "Overall Metrics" row. Rows with no ragas_metrics key
+        # for a given metric (e.g. answer_correctness with no ground truth)
+        # are excluded from that metric's average by avg()'s NULL handling,
+        # not silently counted as 0.
+        metric_keys = [
+            "faithfulness",
+            "context_recall",
+            "answer_relevancy",
+            "context_precision",
+            "answer_correctness",
+        ]
+        metrics_stmt = (
+            select(
+                *[
+                    func.avg(cast(EvaluationRun.ragas_metrics[key].astext, Float)).label(key)
+                    for key in metric_keys
+                ]
+            )
+            .select_from(BatchEvaluation)
+            .join(EvaluationRun, EvaluationRun.id == BatchEvaluation.evaluation_run_id)
+            .where(
+                BatchEvaluation.batch_run_id == batch_run_id,
+                BatchEvaluation.organization_id == organization_id,
+            )
+        )
+        metrics_result = await self._session.execute(metrics_stmt)
+        metrics_row = metrics_result.one_or_none()
+        metric_averages: dict[str, float | None] = {
+            key: (float(value) if value is not None else None)
+            for key, value in zip(metric_keys, metrics_row or (None,) * len(metric_keys), strict=True)
+        }
+
         return {
             "counts_by_status": counts_by_status,
             "average_unified_score": float(avg_score) if avg_score is not None else None,
             "low_score_count": low_score_count or 0,
+            "metric_averages": metric_averages,
         }
 
     async def get_worst_scoring(
