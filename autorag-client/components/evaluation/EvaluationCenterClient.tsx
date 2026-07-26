@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
-  Gauge,
+  type Gauge,
   LayoutDashboard,
   PlayCircle,
   ListChecks,
@@ -26,7 +26,6 @@ import type {
   PipelineVersionSummary,
 } from "@/types";
 
-import { PageHeader } from "@/components/ui/page-header";
 import { SectionCard } from "@/components/ui/section-card";
 import { EvaluationDashboard } from "@/components/evaluation/EvaluationDashboard";
 import { EvaluationKpiStrip } from "@/components/evaluation/EvaluationKpiStrip";
@@ -86,28 +85,24 @@ export function EvaluationCenterClient() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="Quality"
-        icon={Gauge}
-        title="Evaluation Center"
-        description="Run single questions or full golden-dataset benchmarks, monitor batch runs live, and review results against the deployment gate."
-        actions={
-          pipelines.length > 0 ? (
-            <select
-              value={pipelineId}
-              onChange={(e) => setPipelineId(e.target.value)}
-              aria-label="Pipeline"
-              className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground"
-            >
-              {pipelines.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          ) : undefined
-        }
-      />
+      {/* Title/description now come from the shared page hero (AppShell) --
+          keep just the pipeline selector here (26-Jul-2026). */}
+      {pipelines.length > 0 && (
+        <div className="flex justify-end">
+          <select
+            value={pipelineId}
+            onChange={(e) => setPipelineId(e.target.value)}
+            aria-label="Pipeline"
+            className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground"
+          >
+            {pipelines.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       {pipelineId && <EvaluationKpiStrip pipelineId={pipelineId} />}
 
@@ -345,7 +340,7 @@ function BatchRunsTab({ pipelineId }: { pipelineId: string }) {
           type="button"
           onClick={handleStart}
           disabled={starting || !versionId}
-          className="mt-3 flex items-center gap-2 rounded-lg border border-indigo-400/40 bg-indigo-500/15 px-4 py-2 text-xs font-semibold text-indigo-300 disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-3 flex items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-500/15 px-4 py-2 text-xs font-semibold text-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {starting ? "Starting…" : "Start Batch Run"}
         </button>
@@ -368,7 +363,7 @@ function BatchRunsTab({ pipelineId }: { pipelineId: string }) {
                   </button>
                 )}
                 {r.status === "failed" && (
-                  <button onClick={() => handleResume(r.id)} className="font-semibold text-indigo-300 hover:underline">
+                  <button onClick={() => handleResume(r.id)} className="font-semibold text-amber-700 hover:underline">
                     Resume
                   </button>
                 )}
@@ -717,7 +712,7 @@ function SettingsTab({ pipelineId }: { pipelineId: string }) {
           type="button"
           onClick={handleCreate}
           disabled={creating || !name.trim()}
-          className="rounded-lg border border-indigo-400/40 bg-indigo-500/15 px-3 py-2 text-xs font-semibold text-indigo-300 disabled:opacity-50"
+          className="rounded-lg border border-amber-400/40 bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-700 disabled:opacity-50"
         >
           {creating ? "Saving…" : "Create Config"}
         </button>

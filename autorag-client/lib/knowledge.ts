@@ -33,6 +33,10 @@ export interface KnowledgeStats {
   /** Sum of source file bytes across all listed documents. */
   storageBytes: number;
   collections: number;
+  /** Most recent document upload timestamp, or null if there are none yet —
+   * the closest real signal to "last indexed" (no dedicated indexed_at field
+   * exists on any endpoint, so this is not fabricated as one). */
+  lastUploadedAt: string | null;
 }
 
 /** §32.8 Collections — one row per distinct category, aggregated across its docs. */
@@ -41,9 +45,23 @@ export interface Collection {
   documentCount: number;
   chunkCount: number;
   indexedChunks: number;
+  /** Sum of source file bytes across the collection's documents. */
+  storageBytes: number;
+  /** Most recent document upload in this collection. */
+  lastUpdatedAt: string;
   /** Rolled-up health across the collection's documents. */
   status: IndexHealthStatus;
 }
+
+/** Honest, non-alarming labels for IndexHealthStatus — "critical" in the type
+ * still means "at least one real failure," but the UI never uses the raw
+ * word "Critical" (reads as an outage) for what's usually 1-2 documents
+ * needing reprocessing. */
+export const STATUS_LABEL: Record<IndexHealthStatus, string> = {
+  healthy: "Healthy",
+  warning: "Warning",
+  critical: "Needs Attention",
+};
 
 /** §32.13 Index Health status ladder. */
 export type IndexHealthStatus = "healthy" | "warning" | "critical";
@@ -86,6 +104,10 @@ export function computeKnowledgeStats(
     retrievalReadiness: totalChunks === 0 ? 0 : indexedChunks / totalChunks,
     storageBytes: sum(documents, (d) => d.file_size),
     collections: deriveCollections(details).length,
+    lastUploadedAt:
+      documents.length === 0
+        ? null
+        : documents.reduce((latest, d) => (d.uploaded_at > latest ? d.uploaded_at : latest), documents[0].uploaded_at),
   };
 }
 
@@ -109,6 +131,8 @@ export function deriveCollections(details: DocumentDetail[]): Collection[] {
       documentCount: docs.length,
       chunkCount: sum(docs, (d) => d.chunk_count),
       indexedChunks: sum(docs, (d) => d.indexed_chunks),
+      storageBytes: sum(docs, (d) => d.file_size),
+      lastUpdatedAt: docs.reduce((latest, d) => (d.uploaded_at > latest ? d.uploaded_at : latest), docs[0].uploaded_at),
       status: rollUpStatus(docs),
     }))
     .sort((a, b) => b.documentCount - a.documentCount || a.name.localeCompare(b.name));

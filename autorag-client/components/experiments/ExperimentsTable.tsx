@@ -1,6 +1,6 @@
 "use client";
 
-import { scoreColorClasses } from "@/lib/score";
+import { scoreColorClasses, formatScorePercent } from "@/lib/score";
 import type { ExperimentRecord, ExperimentStatus } from "@/lib/experiments";
 
 interface Props {
@@ -72,7 +72,7 @@ export function ExperimentsTable({ records, selectedIds, onToggle }: Props) {
                   <span
                     className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold ${scoreColorClasses(rec.unifiedScore)}`}
                   >
-                    {rec.unifiedScore.toFixed(3)}
+                    {formatScorePercent(rec.unifiedScore)}
                   </span>
                 ) : (
                   <span className="text-neutral-600">—</span>

@@ -40,18 +40,12 @@ export default function RetrievePage() {
   };
 
   return (
-    <AppShell mode="builder" hideHeaderBar>
+    <AppShell
+      mode="builder"
+      title="Retrieval Explorer"
+      description="Inspect every stage of the retrieval pipeline — from query rewrite to final context delivery."
+    >
       <div className="p-4 md:p-6">
-        {/* Header */}
-        <div className="mb-6 md:mb-8">
-          <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2">
-            Retrieval Explorer
-          </h1>
-          <p className="text-sm md:text-base text-text-3">
-            Inspect every stage of the retrieval pipeline — from query rewrite to final context delivery
-          </p>
-        </div>
-
         {/* Main Content */}
         <div className="grid grid-cols-1 gap-6">
           {/* Query Panel */}

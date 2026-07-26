@@ -32,7 +32,7 @@ export default function SummaryCards({ documents, isLoading }: SummaryCardsProps
   const failed = documents.filter((d) => d.status === "failed").length;
 
   const cards = [
-    { label: "Total Documents", value: total, icon: Files, iconColor: "#3B82F6" },
+    { label: "Total Documents", value: total, icon: Files, iconColor: "#0EA5E9" },
     { label: "Processing", value: processing, icon: Clock, iconColor: "#F59E0B" },
     { label: "Indexed", value: indexed, icon: CheckCircle, iconColor: "#10B981" },
     { label: "Failed", value: failed, icon: XCircle, iconColor: "#F43F5E" },

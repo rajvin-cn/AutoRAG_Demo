@@ -2,11 +2,15 @@
 
 import { usePathname } from "next/navigation";
 
-import { NAV_ITEMS, isActive } from "@/lib/nav";
+import { NAV_SECTIONS, isActive } from "@/lib/nav";
+import { PageHero } from "@/components/layout/PageHero";
 
-function getCrumb(pathname: string): string {
-  const item = NAV_ITEMS.find((i) => isActive(pathname, i));
-  return item?.label ?? "Home";
+function getCrumb(pathname: string): { label: string; category?: string } {
+  for (const section of NAV_SECTIONS) {
+    const item = section.items.find((i) => isActive(pathname, i));
+    if (item) return { label: item.label, category: section.label };
+  }
+  return { label: "Home" };
 }
 
 interface PageHeaderBarProps {
@@ -15,25 +19,22 @@ interface PageHeaderBarProps {
 }
 
 /**
- * Page-header layer (20-Jul-2026, per direct product review: "layers 1 and
- * 2 are merged" -- the app-level nav and the per-page title/description
- * used to live in the same 62px bar). This is the second of three distinct
- * layers now: DashboardTopbar (global, page-agnostic) -> PageHeaderBar
- * (this -- changes per page) -> page content. No breadcrumb, no platform
- * metadata here -- metadata belongs on the Dashboard hero, not every page.
- * Falls back to the nav-derived label when a page doesn't pass its own
- * title (same fallback AppShell always had via DashboardTopbar).
+ * Page-header layer (26-Jul-2026, site_design reference rollout: swapped
+ * the plain light title bar for the shared dark-gradient PageHero, matching
+ * DarkGradientTitleCard.tsx / EnterprisePlatformLayout.tsx across every
+ * page). Still the second of three distinct layers: DashboardTopbar
+ * (global, page-agnostic, stays light) -> PageHeaderBar (this) -> page
+ * content. Falls back to the nav-derived label/category when a page
+ * doesn't pass its own title.
  */
 export function PageHeaderBar({ title, description }: PageHeaderBarProps) {
   const pathname = usePathname();
-  const resolvedTitle = title ?? getCrumb(pathname);
+  const crumb = getCrumb(pathname);
+  const resolvedTitle = title ?? crumb.label;
 
   return (
-    <div className="border-b border-border bg-sidebar-2 px-8 pb-6 pt-8">
-      <h1 className="font-head text-4xl font-bold leading-tight text-foreground">{resolvedTitle}</h1>
-      {description && (
-        <p className="mt-3 max-w-2xl text-base leading-relaxed text-text-3">{description}</p>
-      )}
+    <div className="bg-ws-1 px-8 pb-2 pt-6">
+      <PageHero title={resolvedTitle} description={description} category={crumb.category} />
     </div>
   );
 }

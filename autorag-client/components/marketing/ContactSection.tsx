@@ -82,11 +82,11 @@ export function ContactSection() {
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-xs text-slate-400 space-y-2">
-              <div className="font-bold text-white">Enterprise SLA Guarantees:</div>
+              <div className="font-bold text-white">Enterprise SLA:</div>
               <ul className="space-y-1 list-disc list-inside text-slate-300">
-                <li>99.99% Uptime Guarantee with multi-region failover</li>
-                <li>Sub-15ms P99 retrieval latency SLA</li>
-                <li>Zero data training opt-out &amp; SOC2 Type II readiness</li>
+                <li>Multi-region blue/green failover architecture</li>
+                <li>Deployment-specific latency SLA, benchmarked against your workload</li>
+                <li>Your data is never used for model training, on a SOC 2-aligned architecture</li>
               </ul>
             </div>
           </div>
@@ -172,6 +172,9 @@ export function ContactSection() {
                       <option value="Healthcare & Clinical">Healthcare &amp; Clinical</option>
                       <option value="Legal Tech">Legal Tech</option>
                       <option value="Developer Copilot">Developer Copilot</option>
+                      <option value="Insurance">Insurance</option>
+                      <option value="Manufacturing & Supply Chain">Manufacturing &amp; Supply Chain</option>
+                      <option value="HR & People Operations">HR &amp; People Operations</option>
                     </select>
                   </div>
                 </div>

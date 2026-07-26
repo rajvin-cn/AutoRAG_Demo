@@ -244,7 +244,7 @@ export function ImportExportTab({
                 type="button"
                 onClick={handleImport}
                 disabled={!mapping.question || importing}
-                className="rounded-lg border border-indigo-400/40 bg-indigo-500/15 px-4 py-2 text-xs font-semibold text-indigo-300 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg border border-amber-400/40 bg-amber-500/15 px-4 py-2 text-xs font-semibold text-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {importing ? "Importing…" : `Import ${rows.length} question(s)`}
               </button>

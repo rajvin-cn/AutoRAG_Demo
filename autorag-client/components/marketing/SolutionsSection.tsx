@@ -11,176 +11,204 @@ import {
   Code2,
   CheckCircle2,
   ArrowRight,
-  Copy,
-  Check,
   Sparkles,
   Shield,
+  Umbrella,
+  Factory,
+  Users,
+  Plug,
+  Server,
+  Quote,
 } from "lucide-react";
+
+type SolutionTag = "Knowledge-Intensive" | "Operational" | "Regulated";
 
 interface Solution {
   id: string;
   name: string;
   icon: React.ReactNode;
+  tag: SolutionTag;
   tagline: string;
-  metrics: string;
-  highlights: string[];
-  sampleCode: string;
+  useCases: string[];
+  architecture: string;
+  connectors: string[];
+  sampleQuery: string;
+  deployment: string;
 }
+
+const TAG_STYLES: Record<SolutionTag, string> = {
+  "Knowledge-Intensive": "bg-indigo-500/20 text-indigo-300 border-indigo-500/30",
+  Operational: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+  Regulated: "bg-amber-500/20 text-amber-300 border-amber-500/30",
+};
 
 const SOLUTIONS: Solution[] = [
   {
     id: "search",
     name: "Enterprise Search",
     icon: <Search className="w-5 h-5 text-indigo-500" />,
+    tag: "Knowledge-Intensive",
     tagline: "Unified semantic search across Confluence, Google Drive, Slack, and Notion.",
-    metrics: "99.4% Precision @ K=5",
-    highlights: [
-      "Cross-repository vector indexing with automated schema mapping",
-      "ACL & Role-Based Access Enforcement (Google Workspace, SAML SSO)",
-      "Sub-50ms Hybrid BM25 + Dense Re-ranking with Cross-Encoder",
+    useCases: [
+      "Cross-repository semantic search across docs, wikis, and drives",
+      "Federated Q&A across previously siloed knowledge bases",
+      "Permission-aware result filtering by role and department",
     ],
-    sampleCode: `// AutoRAG Enterprise Search API
-import { AutoRAG } from '@autorag/sdk';
-
-const autorag = new AutoRAG({ apiKey: process.env.AUTORAG_KEY });
-
-const results = await autorag.search({
-  query: "Q3 SOC2 Audit Remediation Policy",
-  filters: { department: "Security", year: 2026 },
-  hybridAlpha: 0.7, // 70% dense vector, 30% keyword
-  maxResults: 5
-});
-
-console.log(results.documents);`,
+    architecture: "Hybrid BM25 + dense retrieval with cross-encoder reranking across every connected source.",
+    connectors: ["Confluence", "Google Drive", "SharePoint", "Slack"],
+    sampleQuery: "What's our current Q3 SOC2 audit remediation policy?",
+    deployment: "Managed Cloud or Private VPC",
   },
   {
     id: "qa",
     name: "Documentation QA",
     icon: <FileText className="w-5 h-5 text-blue-500" />,
-    tagline: "Self-correcting, hallucination-free QA for internal specs & developer docs.",
-    metrics: "0.00% Unverified Hallucinations",
-    highlights: [
-      "Automated CRAG (Corrective RAG) validation loop",
-      "Exact line-number source citations with deep links",
-      "Auto-sync with GitHub / GitLab & OpenAPI 3.1 definitions",
+    tag: "Knowledge-Intensive",
+    tagline: "Self-correcting QA for internal specs and developer documentation.",
+    useCases: [
+      "Internal engineering spec Q&A with exact source citations",
+      "Developer onboarding assistant grounded in real docs",
+      "API reference lookup synced to OpenAPI definitions",
     ],
-    sampleCode: `// Documentation QA Agent Query
-const answer = await autorag.qa.ask({
-  question: "How do we handle rate-limiting backoff in v2 APIs?",
-  strictCitations: true,
-  repositories: ["docs-api-v2", "developer-portal"]
-});
-
-console.log(\`Answer: \${answer.text}\`);
-console.log(\`Sources: \${answer.citations.map(c => c.url).join(', ')}\`);`,
+    architecture: "Adversarial-tested retrieval with mandatory citations and a faithfulness hard-block gate.",
+    connectors: ["GitHub", "GitLab", "OpenAPI / Swagger", "Notion"],
+    sampleQuery: "How do we handle rate-limiting backoff in the v2 API?",
+    deployment: "Self-Hosted or Managed Cloud",
   },
   {
     id: "support",
     name: "Customer Support",
     icon: <Headphones className="w-5 h-5 text-emerald-500" />,
-    tagline: "Autonomous Level-2 support agents with direct ticket resolution capabilities.",
-    metrics: "78% First Contact Resolution",
-    highlights: [
-      "Zendesk, Jira, Salesforce & Intercom bi-directional sync",
-      "Multi-turn conversation memory with semantic state compression",
-      "Human-in-the-loop escalation triggers on low confidence (<0.85)",
+    tag: "Operational",
+    tagline: "Agent-assist retrieval with confidence-gated human escalation.",
+    useCases: [
+      "Tier-1/2 ticket resolution drafting from the knowledge base",
+      "Live agent-assist lookup during a support conversation",
+      "Automatic escalation to a human on low-confidence answers",
     ],
-    sampleCode: `// Auto-routing Support Escalation
-const resolution = await autorag.agents.support.resolveTicket({
-  ticketId: "TICK-8849",
-  customerTier: "Enterprise",
-  autoEscalateThreshold: 0.85
-});
-
-if (resolution.escalated) {
-  console.log("Ticket routed to Tier-3 Security Engineer");
-}`,
+    architecture: "Multi-turn conversational retrieval with a confidence threshold gating human-in-the-loop escalation.",
+    connectors: ["Zendesk", "Intercom", "Salesforce", "Jira"],
+    sampleQuery: "Why was my refund declined on order #48213?",
+    deployment: "Managed Cloud",
   },
   {
     id: "financial",
     name: "Financial Services",
     icon: <Building2 className="w-5 h-5 text-amber-500" />,
-    tagline: "Audit-ready compliance analysis across SEC filings, M&A docs, and quarterly reports.",
-    metrics: "100% Data Sovereignty",
-    highlights: [
-      "FINRA & SEC regulatory compliance verification",
-      "VPC Air-Gapped deployment option with private embeddings",
-      "Table-aware vector chunking preserving financial statement alignment",
+    tag: "Regulated",
+    tagline: "Compliance-aware analysis across filings, risk reports, and deal documents.",
+    useCases: [
+      "SEC filing (10-K / 10-Q) analysis and summarization",
+      "M&A due-diligence document review",
+      "Internal risk-report synthesis for compliance teams",
     ],
-    sampleCode: `// Financial Statement Extraction
-const auditReport = await autorag.financial.analyze({
-  documentUrl: "s3://finance/sec-10k-2025.pdf",
-  extractMetrics: ["EBITDA", "CapEx", "Liabilities"],
-  auditTrail: true
-});`,
+    architecture: "Table-aware chunking that preserves financial statement structure, with a VPC air-gap deployment option.",
+    connectors: ["S3 Document Vaults", "SharePoint", "Internal Data Rooms"],
+    sampleQuery: "Summarize the liabilities section of the FY25 10-K.",
+    deployment: "VPC Air-Gapped",
   },
   {
     id: "healthcare",
     name: "Healthcare & Clinical",
     icon: <Stethoscope className="w-5 h-5 text-rose-500" />,
-    tagline: "HIPAA-compliant medical research & patient record semantic intelligence.",
-    metrics: "HIPAA-Ready Architecture",
-    highlights: [
-      "Automatic PII / PHI redaction prior to vector embedding",
-      "PubMed & PubMed Central grounding with MeSH ontology expansion",
-      "Clinical trial eligibility matching algorithm",
+    tag: "Regulated",
+    tagline: "PHI-masked medical research and clinical knowledge retrieval.",
+    useCases: [
+      "Clinical literature research assistant",
+      "De-identified patient record semantic search",
+      "Clinical trial eligibility matching",
     ],
-    sampleCode: `// HIPAA PHI Redacted Retrieval
-const clinicalData = await autorag.healthcare.query({
-  query: "Patient protocol #409 exclusion criteria",
-  maskPHI: true,
-  complianceTier: "HIPAA_STRICT"
-});`,
+    architecture: "Automatic PII/PHI masking at ingest — before any content reaches an LLM.",
+    connectors: ["PubMed", "Internal EHR Exports", "Clinical Trial Registries"],
+    sampleQuery: "What are the exclusion criteria for protocol #409?",
+    deployment: "HIPAA-Ready VPC",
   },
   {
     id: "legal",
     name: "Legal Tech",
     icon: <Scale className="w-5 h-5 text-purple-500" />,
-    tagline: "Contract clause comparison, risk scoring, and precedent discovery.",
-    metrics: "10x Faster Due Diligence",
-    highlights: [
-      "Multi-document clause comparison matrix",
-      "Risk severity auto-flagging based on corporate playbook",
-      "Verifiable statutory reference citations with jurisdiction filtering",
+    tag: "Regulated",
+    tagline: "Contract clause comparison, risk flagging, and precedent discovery.",
+    useCases: [
+      "Contract clause comparison across a full document set",
+      "Precedent and statutory reference discovery",
+      "Risk flagging against a standard corporate playbook",
     ],
-    sampleCode: `// Contract Clause Risk Analyzer
-const riskAssessment = await autorag.legal.auditContract({
-  contractFile: "msa_vendor_agreement.docx",
-  standardPolicy: "standard_corporate_terms_v4",
-  riskTolerance: "conservative"
-});`,
+    architecture: "Multi-document comparison retrieval with jurisdiction-filtered citation grounding.",
+    connectors: ["iManage", "NetDocuments", "SharePoint"],
+    sampleQuery: "Flag any indemnification clauses that deviate from our standard MSA.",
+    deployment: "Private VPC",
   },
   {
     id: "developer",
     name: "Developer Copilot",
     icon: <Code2 className="w-5 h-5 text-cyan-500" />,
-    tagline: "Context-aware code snippet retrieval and automated API client generation.",
-    metrics: "420ms Time-to-First-Token",
-    highlights: [
-      "AST-aware code chunking for Tree-sitter supported languages",
-      "IDE extensions for VS Code, JetBrains, and Cursor",
-      "Automated regression check on retrieved code samples",
+    tag: "Operational",
+    tagline: "Context-aware code retrieval and codebase-grounded Q&A.",
+    useCases: [
+      "In-IDE code context retrieval while you type",
+      "Codebase-aware Q&A for faster onboarding",
+      "Automated API client snippet generation",
     ],
-    sampleCode: `// Developer Copilot Context Provider
-const codeContext = await autorag.copilot.getContext({
-  currentFile: "src/controllers/auth.ts",
-  cursorLine: 142,
-  language: "typescript"
-});`,
+    architecture: "AST-aware code chunking (Tree-sitter) that preserves function and class structure.",
+    connectors: ["GitHub", "GitLab", "VS Code", "JetBrains"],
+    sampleQuery: "Where is refresh-token rotation handled in this codebase?",
+    deployment: "Self-Hosted",
+  },
+  {
+    id: "insurance",
+    name: "Insurance",
+    icon: <Umbrella className="w-5 h-5 text-teal-500" />,
+    tag: "Regulated",
+    tagline: "Policy interpretation, claims triage, and underwriting guideline lookup.",
+    useCases: [
+      "Policy wording interpretation for adjusters",
+      "Claims triage assistance at intake",
+      "Underwriting guideline lookup against the current rate manual",
+    ],
+    architecture: "Clause-level citation grounding cross-referenced against state-specific regulatory riders.",
+    connectors: ["Policy Admin Systems", "Claims Management Platforms"],
+    sampleQuery: "Is water damage covered under policy POL-2026-88431 in California?",
+    deployment: "Private VPC",
+  },
+  {
+    id: "manufacturing",
+    name: "Manufacturing & Supply Chain",
+    icon: <Factory className="w-5 h-5 text-orange-500" />,
+    tag: "Operational",
+    tagline: "Equipment manuals and supplier specs, searchable on the shop floor.",
+    useCases: [
+      "Equipment manual troubleshooting at the machine",
+      "Multi-supplier spec sheet comparison",
+      "SOP lookup for shop-floor operators",
+    ],
+    architecture: "Diagram-aware chunking that preserves exploded-view part references.",
+    connectors: ["PLM Systems", "Supplier Portals", "Internal Wikis"],
+    sampleQuery: "What does error code E-402 mean on CNC-MILL-014?",
+    deployment: "On-Prem or Edge-Capable",
+  },
+  {
+    id: "hr",
+    name: "HR & People Operations",
+    icon: <Users className="w-5 h-5 text-fuchsia-500" />,
+    tag: "Operational",
+    tagline: "Policy, benefits, and onboarding Q&A grounded in the real handbook.",
+    useCases: [
+      "Employee handbook Q&A for common policy questions",
+      "Benefits and leave-policy lookup by locale",
+      "Self-serve onboarding assistant for new hires",
+    ],
+    architecture: "Locale-aware answers pinned to the currently effective handbook version, not stale copies.",
+    connectors: ["Workday", "BambooHR", "Internal Wikis"],
+    sampleQuery: "How many parental leave days do I get in the UK?",
+    deployment: "Managed Cloud",
   },
 ];
 
 export function SolutionsSection() {
   const [activeTab, setActiveTab] = useState("search");
-  const [copiedCode, setCopiedCode] = useState(false);
 
   const currentSolution = SOLUTIONS.find((s) => s.id === activeTab) ?? SOLUTIONS[0];
-
-  const handleCopyCode = (code: string) => {
-    navigator.clipboard.writeText(code);
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 2000);
-  };
 
   return (
     <section id="solutions" className="py-24 bg-slate-950 relative border-t border-slate-800">
@@ -197,7 +225,7 @@ export function SolutionsSection() {
             Tailored RAG Solutions for Every Industry
           </h2>
           <p className="text-slate-400 text-base sm:text-lg font-medium">
-            Explore domain-specific autonomous pipeline architectures pre-tuned for high precision, compliance, and enterprise throughput.
+            Explore 10 domain-specific pipeline architectures — each with its own connectors, retrieval emphasis, and recommended deployment model.
           </p>
         </div>
 
@@ -228,9 +256,9 @@ export function SolutionsSection() {
                       <div className="text-sm font-extrabold tracking-tight text-white group-hover:text-orange-400 transition-colors">
                         {sol.name}
                       </div>
-                      <div className="text-xs text-slate-400 line-clamp-1 font-medium">
-                        {sol.metrics}
-                      </div>
+                      <span className={`inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-wider border ${TAG_STYLES[sol.tag]}`}>
+                        {sol.tag}
+                      </span>
                     </div>
                   </div>
                   <ArrowRight className={`w-4 h-4 transition-transform duration-200 ${
@@ -250,8 +278,8 @@ export function SolutionsSection() {
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="text-2xl font-black text-white">{currentSolution.name}</h3>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                      {currentSolution.metrics}
+                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold border ${TAG_STYLES[currentSolution.tag]}`}>
+                      {currentSolution.tag}
                     </span>
                   </div>
                   <p className="text-xs text-slate-400 font-medium mt-0.5">
@@ -261,63 +289,72 @@ export function SolutionsSection() {
               </div>
             </div>
 
+            {/* Typical Use Cases */}
             <div className="space-y-3">
               <h4 className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider">
-                Key Architectural Advantages
+                Typical Use Cases
               </h4>
               <div className="grid grid-cols-1 gap-2.5">
-                {currentSolution.highlights.map((hl) => (
-                  <div key={hl} className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs font-medium text-slate-200">
+                {currentSolution.useCases.map((uc) => (
+                  <div key={uc} className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs font-medium text-slate-200">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
-                    <span>{hl}</span>
+                    <span>{uc}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs font-mono font-bold text-slate-400">
-                <span className="flex items-center gap-1.5">
-                  <Code2 className="w-4 h-4 text-orange-400" />
-                  Integration Code Snippet
-                </span>
-                <button
-                  onClick={() => handleCopyCode(currentSolution.sampleCode)}
-                  className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  {copiedCode ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="text-emerald-400">Copied!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5 text-slate-400" />
-                      <span>Copy Code</span>
-                    </>
-                  )}
-                </button>
+            {/* Architecture + Connectors */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-2">
+                <h4 className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <Code2 className="w-3.5 h-3.5 text-orange-400" /> Architecture
+                </h4>
+                <p className="text-xs text-slate-300 font-medium leading-relaxed">{currentSolution.architecture}</p>
               </div>
+              <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-2.5">
+                <h4 className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <Plug className="w-3.5 h-3.5 text-orange-400" /> Connectors
+                </h4>
+                <div className="flex flex-wrap gap-1.5">
+                  {currentSolution.connectors.map((c) => (
+                    <span key={c} className="text-[11px] font-bold px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700 text-slate-300">
+                      {c}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
 
-              <div className="bg-[#0f172a] rounded-2xl p-4 border border-slate-800 font-mono text-xs text-slate-300 overflow-x-auto shadow-inner">
-                <pre><code>{currentSolution.sampleCode}</code></pre>
+            {/* Sample Query */}
+            <div className="space-y-2">
+              <h4 className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                <Quote className="w-3.5 h-3.5 text-orange-400" /> Sample Query
+              </h4>
+              <div className="bg-[#0f172a] rounded-2xl p-4 border border-slate-800 shadow-inner">
+                <p className="text-sm text-slate-200 font-medium italic">&quot;{currentSolution.sampleQuery}&quot;</p>
               </div>
             </div>
 
             <div className="pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-3">
               <div className="flex items-center gap-2">
-                <Shield className="w-4 h-4 text-indigo-400" />
-                <span>Includes Automated Hallucination Guardrails &amp; OpenTelemetry Monitoring</span>
+                <Server className="w-4 h-4 text-indigo-400 shrink-0" />
+                <span>Recommended Deployment: <strong className="text-slate-200">{currentSolution.deployment}</strong></span>
               </div>
               <a
                 href="#contact"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs transition-colors cursor-pointer shrink-0"
               >
                 <span>Deploy {currentSolution.name}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
             </div>
           </div>
+        </div>
+
+        <div className="flex items-center justify-center gap-2 text-[11px] font-medium text-slate-500">
+          <Shield className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+          <span>Every solution includes automated hallucination guardrails and OpenTelemetry-based observability.</span>
         </div>
       </div>
     </section>

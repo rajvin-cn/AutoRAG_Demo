@@ -87,7 +87,7 @@ function ChunkCard({ chunk, rank }: { chunk: RetrievedChunk; rank: number }) {
 
   return (
     <div
-      className={`bg-accent/5 border-2 ${primaryScore !== null ? getScoreBorderColor(primaryScore) : 'border-border'} rounded-xl p-4 transition-all motion-safe:hover:border-blue-400`}
+      className={`bg-accent/5 border-2 ${primaryScore !== null ? getScoreBorderColor(primaryScore) : 'border-border'} rounded-xl p-4 transition-all motion-safe:hover:border-amber-400`}
     >
       {/* Header */}
       <div className="flex items-start justify-between mb-3">

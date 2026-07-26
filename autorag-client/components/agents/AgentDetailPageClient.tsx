@@ -43,6 +43,8 @@ export function AgentDetailPageClient({ agentId }: Props) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      {/* Title/description now come from the shared page hero (AppShell) --
+          keep just the agent's identity badge + one-line context here. */}
       <header style={{ display: "flex", alignItems: "center", gap: 14 }}>
         <div style={{
           width: 44, height: 44, borderRadius: 12, flexShrink: 0,
@@ -50,14 +52,9 @@ export function AgentDetailPageClient({ agentId }: Props) {
           background: `${meta.color}18`, border: `1px solid ${meta.color}40`,
           fontSize: 16, fontWeight: 800, color: meta.color,
         }}>{meta.num}</div>
-        <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--text-1)", marginBottom: 2 }}>
-            {meta.label} Agent
-          </h1>
-          <p style={{ fontSize: 13, color: "var(--text-3)" }}>
-            Cross-run execution history by agent
-          </p>
-        </div>
+        <p style={{ fontSize: 13, color: "var(--text-3)" }}>
+          {meta.label} Agent — cross-run execution history
+        </p>
       </header>
 
       <div style={CARD}>

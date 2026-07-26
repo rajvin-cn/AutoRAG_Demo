@@ -157,11 +157,6 @@ export function AgentOrchestratorWheel() {
         <div className="text-[7.5px] font-black tracking-widest text-amber-400 uppercase">ACTIVE ORCHESTRATOR</div>
         <div className="text-xs font-black text-white truncate max-w-[120px] mt-0.5">{activeAgent.name}</div>
         <div className="text-[8.5px] text-amber-200/90 font-mono mt-0.5 font-semibold truncate max-w-[120px]">{activeAgent.shortDesc}</div>
-
-        <div className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-500/60 text-emerald-300 text-[8.5px] font-mono font-bold shadow-xs">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span>{activeAgent.category}</span>
-        </div>
       </motion.div>
 
       {/* 9 outer agent node cards, perfectly centered on their radial position */}

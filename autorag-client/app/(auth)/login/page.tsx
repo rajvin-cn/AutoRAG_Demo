@@ -87,7 +87,7 @@ function Checkbox({ checked, onChange, label }: { checked: boolean; onChange: ()
         onClick={onChange}
         className={[
           "flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors duration-150",
-          checked ? "border-indigo-600 bg-indigo-600" : "border-slate-300 bg-white hover:border-slate-400",
+          checked ? "border-amber-500 bg-amber-500" : "border-slate-300 bg-white hover:border-slate-400",
         ].join(" ")}
       >
         {checked && (
@@ -174,7 +174,7 @@ export default function LoginPage() {
           <div className="mt-8 grid grid-cols-4 gap-4">
             {STATS.map((s) => (
               <div key={s.label} className="rounded-xl border border-slate-200/80 bg-white/70 p-3">
-                <s.icon className="h-4 w-4 text-indigo-600" aria-hidden="true" />
+                <s.icon className="h-4 w-4 text-amber-600" aria-hidden="true" />
                 <p className="mt-1.5 text-xl font-bold text-slate-900">{s.value}</p>
                 <p className="mt-0.5 text-[10px] leading-tight text-slate-500">{s.label}</p>
               </div>
@@ -190,7 +190,7 @@ export default function LoginPage() {
               {NINE_AGENTS.map((a) => (
                 <span
                   key={a.label}
-                  className="flex items-center gap-1.5 rounded-full border border-indigo-200/70 bg-indigo-50/80 px-2.5 py-1 text-[11px] font-medium text-indigo-700"
+                  className="flex items-center gap-1.5 rounded-full border border-amber-200/70 bg-amber-50/80 px-2.5 py-1 text-[11px] font-medium text-amber-700"
                 >
                   <a.icon className="h-3 w-3" aria-hidden="true" />
                   {a.label}
@@ -214,7 +214,7 @@ export default function LoginPage() {
         <div className="glass-panel-light w-full overflow-hidden rounded-2xl border border-slate-200/90 shadow-xl">
           <div
             className="h-1 w-full"
-            style={{ background: "linear-gradient(90deg,#F97316,#4F46E5)" }}
+            style={{ background: "linear-gradient(90deg,#F97316,#F59E0B)" }}
             aria-hidden="true"
           />
           <div className="p-8">
@@ -251,7 +251,7 @@ export default function LoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@company.com"
-                    className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-400 outline-none transition-all duration-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-400 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
                   />
                 </div>
               </div>
@@ -262,7 +262,7 @@ export default function LoginPage() {
                   <label htmlFor="password" className="block text-[11px] font-semibold uppercase tracking-widest text-slate-500">
                     Password
                   </label>
-                  <button type="button" className="text-[11px] text-indigo-600 transition-colors hover:text-indigo-700">
+                  <button type="button" className="text-[11px] text-amber-600 transition-colors hover:text-amber-700">
                     Forgot?
                   </button>
                 </div>
@@ -275,7 +275,7 @@ export default function LoginPage() {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-9 pr-10 text-sm text-slate-900 placeholder-slate-400 outline-none transition-all duration-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-9 pr-10 text-sm text-slate-900 placeholder-slate-400 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
                   />
                   <button
                     type="button"
@@ -299,7 +299,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-bold text-white shadow-md shadow-indigo-600/20 transition-all duration-150 hover:from-blue-500 hover:to-indigo-500 hover:shadow-lg hover:shadow-indigo-500/30 disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-lg bg-gradient-to-r from-orange-500 to-amber-500 py-2.5 text-sm font-bold text-white shadow-md shadow-amber-500/20 transition-all duration-150 hover:from-orange-600 hover:to-amber-600 hover:shadow-lg hover:shadow-amber-500/30 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
                   <span className="flex items-center justify-center gap-2">
@@ -333,7 +333,7 @@ export default function LoginPage() {
 
             <p className="mt-5 text-center text-[13px] text-slate-500">
               Don&apos;t have an account?{" "}
-              <a href="#" className="font-medium text-indigo-600 transition-colors hover:text-indigo-700">
+              <a href="#" className="font-medium text-amber-600 transition-colors hover:text-amber-700">
                 Request Access
               </a>
             </p>

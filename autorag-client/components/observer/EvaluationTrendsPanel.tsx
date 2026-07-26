@@ -105,7 +105,7 @@ export function EvaluationTrendsPanel({ pipelineId }: EvaluationTrendsPanelProps
                 <XAxis dataKey="label" stroke="var(--text-3)" tick={{ fontSize: 10, fill: "var(--text-3)" }} />
                 <YAxis domain={[0, 1]} stroke="var(--text-3)" tick={{ fontSize: 10, fill: "var(--text-3)" }} />
                 <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Bar dataKey="average_score" fill="#6366F1" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="average_score" fill="#F59E0B" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

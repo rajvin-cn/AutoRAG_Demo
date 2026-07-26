@@ -5,10 +5,8 @@ import {
   MessageSquare,
   Send,
   X,
-  Upload,
   FileText,
   CheckCircle2,
-  ShieldCheck,
   RefreshCw,
   Copy,
   Check,
@@ -28,8 +26,7 @@ import {
 } from "lucide-react";
 import { AutoRagIcon } from "./AutoRagIcon";
 import { useVoice } from "./useVoice";
-
-type DatasetId = "enterprise" | "legal" | "soc2" | "healthcare";
+import { apiClient } from "@/services/api-client";
 
 interface MarketingChatWidgetProps {
   isOpen: boolean;
@@ -76,49 +73,28 @@ interface ChatMessage {
     headers: string[];
     rows: string[][];
   };
-  sampleDocumentUsed?: string;
 }
 
-const DEMO_DATASETS: { id: DatasetId; name: string; icon: string; docsCount: string }[] = [
-  { id: "enterprise", name: "Enterprise Docs & Confluence", icon: "🏢", docsCount: "1,420 Docs" },
-  { id: "legal", name: "Legal MSA & Vendor Contracts", icon: "⚖️", docsCount: "380 Agreements" },
-  { id: "soc2", name: "SOC2 & Security Compliance", icon: "🛡️", docsCount: "210 Policies" },
-  { id: "healthcare", name: "HIPAA & Clinical Research", icon: "🩺", docsCount: "950 Protocols" },
-];
-
-const EXAMPLE_PROMPTS: { title: string; category: string; dataset: DatasetId; prompt: string }[] = [
+const EXAMPLE_PROMPTS: { title: string; prompt: string }[] = [
   {
-    title: "Summarize SOC2 Remediation Policy",
-    category: "Security & Compliance",
-    dataset: "soc2",
-    prompt: "What are our mandatory zero-trust encryption requirements for data at rest and in transit?",
+    title: "How does AutoRAG's retrieval pipeline work?",
+    prompt: "Walk me through how AutoRAG's retrieval pipeline works, from a query coming in to an answer coming out.",
   },
   {
-    title: "Compare Vendor Termination Clauses",
-    category: "Legal Agreements",
-    dataset: "legal",
-    prompt: "Compare the termination notice period and liability caps in our standard Enterprise MSA vs Vendor Template.",
+    title: "What is the Unified Score deployment gate?",
+    prompt: "What is the Unified Score deployment gate, and what happens when a pipeline doesn't meet it?",
   },
   {
-    title: "Extract API Backoff Strategy",
-    category: "Developer Specs",
-    dataset: "enterprise",
-    prompt: "How does our platform handle rate limiting, exponential backoff, and gateway timeout fallbacks?",
+    title: "How does chunking work?",
+    prompt: "What chunking strategies does AutoRAG support, and when would I use each one?",
   },
   {
-    title: "Check Patient Data Anonymization",
-    category: "Healthcare Protocols",
-    dataset: "healthcare",
-    prompt: "Summarize the HIPAA PHI masking criteria applied before streaming vector embeddings.",
+    title: "How is PII handled?",
+    prompt: "How does AutoRAG handle PII during ingestion?",
   },
 ];
 
 export function MarketingChatWidget({ isOpen, onClose, onOpenBookDemo }: MarketingChatWidgetProps) {
-  const [selectedDataset, setSelectedDataset] = useState<DatasetId | "custom">("enterprise");
-  const [uploadedFile, setUploadedFile] = useState<{ name: string; size: string; status: "uploading" | "ready" } | null>(null);
-  const [uploadProgress, setUploadProgress] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-
   const [inputQuery, setInputQuery] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -165,34 +141,7 @@ export function MarketingChatWidget({ isOpen, onClose, onOpenBookDemo }: Marketi
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isProcessing]);
 
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    const files = e.dataTransfer.files;
-    if (files.length > 0) {
-      simulateFileUpload(files[0].name);
-    }
-  };
-
-  const simulateFileUpload = (filename: string) => {
-    setSelectedDataset("custom");
-    setUploadedFile({ name: filename, size: "2.4 MB", status: "uploading" });
-    setUploadProgress(10);
-
-    let current = 10;
-    const interval = setInterval(() => {
-      current += 25;
-      if (current >= 100) {
-        clearInterval(interval);
-        setUploadProgress(100);
-        setUploadedFile({ name: filename, size: "2.4 MB", status: "ready" });
-      } else {
-        setUploadProgress(current);
-      }
-    }, 250);
-  };
-
-  const handleSendQuery = (customPrompt?: string) => {
+  const handleSendQuery = async (customPrompt?: string) => {
     const queryToRun = customPrompt || inputQuery;
     if (!queryToRun.trim() || isProcessing) return;
 
@@ -256,46 +205,54 @@ export function MarketingChatWidget({ isOpen, onClose, onOpenBookDemo }: Marketi
       );
     }, 1050);
 
-    setTimeout(() => {
-      const generatedAnswer = generateMarketingAnswer(queryToRun, selectedDataset, uploadedFile?.name);
+    // Minimum pacing so the illustrative retrieval-step animation above
+    // doesn't flash by instantly on a fast reply; the real answer text
+    // comes from the AIRA backend endpoint, everything else stays fake.
+    const minDelay = new Promise<void>((resolve) => setTimeout(resolve, 1400));
 
-      setMessages((prev) =>
-        prev.map((m) =>
-          m.id === aiMsgId
-            ? {
-                ...m,
-                isStreaming: false,
-                text: generatedAnswer.text,
-                retrievalSteps: m.retrievalSteps?.map((s) => ({ ...s, status: "completed" as const })),
-                citations: generatedAnswer.citations,
-                evaluation: generatedAnswer.evaluation,
-                tableData: generatedAnswer.tableData,
-                codeSnippet: generatedAnswer.codeSnippet,
-                followUpQuestions: generatedAnswer.followUpQuestions,
-                sampleDocumentUsed: uploadedFile?.name || `${selectedDataset.toUpperCase()}_Knowledge_Base_v4.2`,
-              }
-            : m
-        )
-      );
+    let replyText: string;
+    try {
+      const [apiResult] = await Promise.all([apiClient.marketingChat(queryToRun), minDelay]);
+      replyText = apiResult.reply;
+    } catch {
+      replyText =
+        "I'm having trouble reaching the AutoRAG assistant service right now. Please try again in a moment, or use the contact form below to reach the team directly.";
+    }
 
-      setIsProcessing(false);
-      if (voiceEnabled) speak(generatedAnswer.text, aiMsgId);
-    }, 1400);
+    const decorations = getFakeDecorations();
+
+    setMessages((prev) =>
+      prev.map((m) =>
+        m.id === aiMsgId
+          ? {
+              ...m,
+              isStreaming: false,
+              text: replyText,
+              retrievalSteps: m.retrievalSteps?.map((s) => ({ ...s, status: "completed" as const })),
+              citations: decorations.citations,
+              evaluation: decorations.evaluation,
+              tableData: decorations.tableData,
+              codeSnippet: decorations.codeSnippet,
+              followUpQuestions: decorations.followUpQuestions,
+            }
+          : m
+      )
+    );
+
+    setIsProcessing(false);
+    if (voiceEnabled) speak(replyText, aiMsgId);
   };
 
-  const generateMarketingAnswer = (query: string, dataset: string, customDocName?: string) => {
-    const docName = customDocName || `${dataset.charAt(0).toUpperCase() + dataset.slice(1)}_Policy_Manual_2026.pdf`;
-
+  // Everything below is illustrative UI decoration (citations, RAGAS-style
+  // scorecard, sample SDK snippet) -- the answer text itself is real
+  // (fetched via apiClient.marketingChat above); these stay fake since
+  // there's no real document corpus behind this public marketing widget.
+  const getFakeDecorations = () => {
     return {
-      text:
-        `Based on verified analysis of **${docName}** (Section 4.2 & Appendix C):\n\n` +
-        `1. **Zero-Trust Encryption**: All data at rest must use AES-256 with KMS automated key rotation every 90 days. Data in transit mandates TLS 1.3 with PFS (Perfect Forward Secrecy).\n` +
-        `2. **Access Controls & Audit**: Role-Based Access Control (RBAC) and SAML 2.0 / Okta SSO are strictly required. Every vector query emits OpenTelemetry spans for full SOC2 auditability.\n` +
-        `3. **Failover & SLA**: Systems maintain a 99.99% uptime guarantee with sub-15ms P99 retrieval latency SLAs.`,
       citations: [
         {
           id: "cit-1",
-          documentName: docName,
+          documentName: "AutoRAG_Security_Policy_2026.pdf",
           sourceType: "PDF Document",
           pageNumber: 14,
           relevanceScore: 99.4,
@@ -304,7 +261,7 @@ export function MarketingChatWidget({ isOpen, onClose, onOpenBookDemo }: Marketi
         },
         {
           id: "cit-2",
-          documentName: `${dataset.toUpperCase()}_Security_SLA_Sheet.docx`,
+          documentName: "AutoRAG_Security_SLA_Sheet.docx",
           sourceType: "Compliance Doc",
           pageNumber: 3,
           relevanceScore: 98.2,
@@ -329,7 +286,7 @@ export function MarketingChatWidget({ isOpen, onClose, onOpenBookDemo }: Marketi
         language: "typescript",
         code: `// Verified SDK Citation Verification Loop
 const answer = await autorag.query({
-  query: "${query.replace(/"/g, "")}",
+  query: "What are our data retention requirements?",
   strictCitations: true,
   minFaithfulness: 0.98
 });
@@ -423,125 +380,26 @@ console.log(answer.citations);`,
         <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden bg-slate-950/50">
           {/* Left Sidebar */}
           <div className="hidden lg:flex lg:col-span-4 border-r border-slate-800 bg-slate-950/80 p-4 flex-col space-y-5 overflow-y-auto">
-            <div className="p-3 rounded-2xl bg-slate-900 border border-slate-800 space-y-1 text-xs">
-              <div className="flex items-center justify-between font-mono font-bold text-orange-400">
-                <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4" />
-                  Marketing UI (Safe Demo)
-                </span>
-                <span className="text-[10px] text-slate-500">Public</span>
-              </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
-                Demonstrates AI retrieval understanding, source grounding, and quality metrics without exposing internal backend architecture.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">Select Demo Dataset</label>
-              <div className="space-y-1.5">
-                {DEMO_DATASETS.map((ds) => (
-                  <button
-                    key={ds.id}
-                    onClick={() => {
-                      setSelectedDataset(ds.id);
-                      setUploadedFile(null);
-                    }}
-                    className={`w-full p-3 rounded-xl text-left text-xs transition-all flex items-center justify-between border cursor-pointer ${
-                      selectedDataset === ds.id && !uploadedFile
-                        ? "bg-slate-900 border-orange-500/60 text-white font-bold shadow-sm"
-                        : "bg-slate-900/40 border-slate-800/80 text-slate-400 hover:text-slate-200 hover:bg-slate-900/80"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-base">{ds.icon}</span>
-                      <span>{ds.name}</span>
-                    </div>
-                    <span className="text-[10px] font-mono text-slate-500">{ds.docsCount}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">Or Test Your Sample Document</label>
-              <div
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsDragging(true);
-                }}
-                onDragLeave={() => setIsDragging(false)}
-                onDrop={handleDrop}
-                className={`p-4 rounded-2xl border-2 border-dashed transition-all text-center space-y-2 cursor-pointer ${
-                  isDragging ? "border-orange-500 bg-orange-500/10" : uploadedFile ? "border-emerald-500/50 bg-emerald-500/5" : "border-slate-800 bg-slate-900/50 hover:border-slate-700"
-                }`}
-              >
-                {uploadedFile ? (
-                  <div className="space-y-2 text-xs">
-                    <div className="flex items-center justify-center gap-2 text-emerald-400 font-bold">
-                      <FileCheck className="w-5 h-5" />
-                      <span className="truncate max-w-[180px]">{uploadedFile.name}</span>
-                    </div>
-                    {uploadedFile.status === "uploading" ? (
-                      <div className="space-y-1">
-                        <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                          <div className="bg-orange-500 h-1.5 rounded-full transition-all duration-300" style={{ width: `${uploadProgress}%` }} />
-                        </div>
-                        <div className="text-[10px] font-mono text-slate-400">Parsing &amp; Chunking Vector Indices... {uploadProgress}%</div>
-                      </div>
-                    ) : (
-                      <div className="text-[10px] font-mono text-slate-400 flex items-center justify-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Ready for Marketing Q&amp;A</span>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <>
-                    <Upload className="w-6 h-6 text-slate-500 mx-auto" />
-                    <div className="text-xs font-bold text-slate-300">Drag &amp; Drop PDF or Docx</div>
-                    <p className="text-[10px] text-slate-500 font-medium">Max 10MB &bull; Simulated in browser memory</p>
-                    <label className="inline-block mt-1 px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold transition-colors cursor-pointer">
-                      <span>Browse File</span>
-                      <input
-                        type="file"
-                        accept=".pdf,.docx,.txt"
-                        className="hidden"
-                        onChange={(e) => {
-                          if (e.target.files && e.target.files[0]) {
-                            simulateFileUpload(e.target.files[0].name);
-                          }
-                        }}
-                      />
-                    </label>
-                  </>
-                )}
-              </div>
-            </div>
-
             <div className="space-y-2 flex-1">
-              <label className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">Suggested Marketing Prompts</label>
+              <label className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">Suggested Questions</label>
               <div className="space-y-2">
                 {EXAMPLE_PROMPTS.map((p) => (
                   <button
                     key={p.title}
-                    onClick={() => {
-                      setSelectedDataset(p.dataset);
-                      handleSendQuery(p.prompt);
-                    }}
+                    onClick={() => handleSendQuery(p.prompt)}
                     className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800/80 hover:border-orange-500/50 text-left transition-all group cursor-pointer space-y-1"
                   >
                     <div className="text-xs font-bold text-white group-hover:text-orange-400 transition-colors flex items-center justify-between">
                       <span>{p.title}</span>
                       <ChevronRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-orange-400" />
                     </div>
-                    <div className="text-[10px] text-slate-500 line-clamp-1">{p.prompt}</div>
                   </button>
                 ))}
               </div>
             </div>
 
             <div className="p-3 rounded-2xl bg-orange-500/10 border border-orange-500/20 text-xs text-orange-300 flex items-center justify-between">
-              <span className="font-bold">Need Custom VPC Setup?</span>
+              <span className="font-bold">Need a Custom Setup?</span>
               <button
                 onClick={() => {
                   onClose();
@@ -964,10 +822,7 @@ console.log(answer.citations);`,
                 </button>
               </form>
 
-              <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 px-1">
-                <span>
-                  Dataset: <strong className="text-slate-300">{uploadedFile ? uploadedFile.name : selectedDataset.toUpperCase()}</strong>
-                </span>
+              <div className="flex items-center justify-end text-[10px] font-mono text-slate-500 px-1">
                 <span>Press Enter to submit &bull; Marketing Showcase Mode</span>
               </div>
             </div>

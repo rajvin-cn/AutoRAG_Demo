@@ -134,7 +134,7 @@ export default function MetadataDrawer({
                       <Badge variant="outline">No PII found</Badge>
                     ) : (
                       <div className="space-y-1">
-                        <Badge variant="outline" className="border-violet-200 bg-violet-50 text-violet-700">
+                        <Badge variant="outline" className="border-stone-200 bg-stone-100 text-stone-700">
                           Redacted · {document.pii_redaction_count} total
                         </Badge>
                         <ul className="text-xs text-muted-foreground">

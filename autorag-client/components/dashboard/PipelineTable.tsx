@@ -77,12 +77,12 @@ export function PipelineTable({ pipelines, isLoading, error, onRetry }: Pipeline
     return (
       <Panel>
         <div className="p-8 text-center" role="alert">
-          <p className="text-sm text-status-error">Failed to load pipelines: {error.message}</p>
+          <p className="text-sm font-medium text-rose-600">Failed to load pipelines: {error.message}</p>
           {onRetry && (
             <button
               type="button"
               onClick={onRetry}
-              className="mt-3 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-foreground hover:bg-accent-light"
+              className="mt-3 rounded-xl bg-amber-500 px-3.5 py-1.5 text-sm font-bold text-white hover:bg-amber-600"
             >
               Retry
             </button>
@@ -97,7 +97,7 @@ export function PipelineTable({ pipelines, isLoading, error, onRetry }: Pipeline
       <Panel>
         <div className="space-y-2 p-4" aria-busy="true" aria-label="Loading pipelines">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-10 animate-pulse rounded-md bg-accent/5" />
+            <div key={i} className="h-10 animate-pulse rounded-xl bg-stone-100" />
           ))}
         </div>
       </Panel>
@@ -106,20 +106,20 @@ export function PipelineTable({ pipelines, isLoading, error, onRetry }: Pipeline
 
   return (
     <Panel>
-      <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 border-b border-stone-100 p-4 sm:flex-row sm:items-center">
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Filter pipelines…"
           aria-label="Filter pipelines by name"
-          className="w-full rounded-md border border-border bg-accent/5 px-3 py-2 text-sm text-foreground placeholder:text-text-3 focus:border-indigo-400 focus:outline-none sm:max-w-xs"
+          className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-amber-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/15 sm:max-w-xs"
         />
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as PipelineStatus | "all")}
           aria-label="Filter by status"
-          className="rounded-md border border-border bg-accent/5 px-3 py-2 text-sm text-foreground focus:border-indigo-400 focus:outline-none"
+          className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm font-semibold text-stone-900 focus:border-amber-500 focus:outline-none"
         >
           {STATUS_FILTERS.map((s) => (
             <option key={s} value={s}>
@@ -130,15 +130,15 @@ export function PipelineTable({ pipelines, isLoading, error, onRetry }: Pipeline
       </div>
 
       {rows.length === 0 ? (
-        <div className="p-10 text-center text-sm text-text-3">
+        <div className="p-10 text-center text-sm font-medium text-stone-500">
           No pipelines match your filters. Create one in the{" "}
-          <span className="text-accent">Configurator</span> to get started.
+          <span className="font-bold text-orange-600">Configurator</span> to get started.
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="bg-accent/5 text-xs font-bold uppercase tracking-wide text-text-2">
-              <tr className="border-b border-border">
+            <thead className="bg-stone-100/70 text-[10px] font-bold uppercase tracking-wider text-stone-600">
+              <tr className="border-b border-stone-200">
                 <Th label="Pipeline" active={sortKey === "name"} dir={sortDir} onSort={() => toggleSort("name")} />
                 <Th label="Status" active={sortKey === "status"} dir={sortDir} onSort={() => toggleSort("status")} />
                 <Th label="Unified Score" active={sortKey === "score"} dir={sortDir} onSort={() => toggleSort("score")} />
@@ -146,17 +146,17 @@ export function PipelineTable({ pipelines, isLoading, error, onRetry }: Pipeline
                 <Th label="Last Run" active={sortKey === "lastRun"} dir={sortDir} onSort={() => toggleSort("lastRun")} />
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-stone-100">
               {rows.map((p) => (
-                <tr key={p.id} className="border-b border-border hover:bg-accent/5">
+                <tr key={p.id} className="transition-colors hover:bg-amber-50/30">
                   <td className="px-4 py-3">
-                    <p className="font-bold text-foreground">{p.name || `Pipeline ${p.id.slice(0, 8)}`}</p>
-                    <p className="text-xs font-medium text-text-3">v{p.current_version}</p>
+                    <p className="font-bold text-stone-900">{p.name || `Pipeline ${p.id.slice(0, 8)}`}</p>
+                    <p className="text-xs font-medium text-stone-400">v{p.current_version}</p>
                   </td>
                   <td className="px-4 py-3"><PipelineStatusBadge status={p.status} /></td>
                   <td className="px-4 py-3"><ScoreCell pipeline={p} /></td>
-                  <td className="px-4 py-3 font-mono text-xs font-semibold text-accent">{p.current_version}</td>
-                  <td className="px-4 py-3 text-xs font-medium text-text-3">{relativeTime(p.latest_run?.finished_at)}</td>
+                  <td className="px-4 py-3 font-mono text-xs font-bold text-amber-600">{p.current_version}</td>
+                  <td className="px-4 py-3 text-xs font-medium text-stone-500">{relativeTime(p.latest_run?.finished_at)}</td>
                 </tr>
               ))}
             </tbody>
@@ -174,8 +174,8 @@ function ScoreCell({ pipeline }: { pipeline: PipelineWithRun }) {
   if (isHardBlock(run.faithfulness_score)) {
     return (
       <span className="inline-flex items-center gap-2">
-        <span className="rounded px-2 py-0.5 text-sm font-semibold text-rose-400">{formatScore(run.unified_score)}</span>
-        <span className="rounded bg-[rgba(244,63,94,0.12)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-rose-400 ring-1 ring-inset ring-rose-500/30">Hard Block</span>
+        <span className="rounded px-2 py-0.5 text-sm font-bold text-rose-600">{formatScore(run.unified_score)}</span>
+        <span className="rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold uppercase text-rose-700 ring-1 ring-inset ring-rose-200">Hard Block</span>
       </span>
     );
   }
@@ -183,18 +183,18 @@ function ScoreCell({ pipeline }: { pipeline: PipelineWithRun }) {
   // unified_score is null when the run failed before Evaluator ever ran --
   // no color band is meaningful for a score that doesn't exist.
   if (run.unified_score === null) {
-    return <span className="text-text-3">{formatScore(run.unified_score)}</span>;
+    return <span className="text-stone-400">{formatScore(run.unified_score)}</span>;
   }
 
   return (
-    <span className={`inline-flex rounded px-2 py-0.5 text-sm font-semibold ${scoreColorClasses(run.unified_score)}`}>
+    <span className={`inline-flex rounded px-2 py-0.5 text-sm font-bold ${scoreColorClasses(run.unified_score)}`}>
       {formatScore(run.unified_score)}
     </span>
   );
 }
 
 function Panel({ children }: { children: React.ReactNode }) {
-  return <div className="d2-card overflow-hidden">{children}</div>;
+  return <div className="overflow-hidden rounded-3xl border border-stone-200/90 bg-white shadow-[0_2px_12px_rgba(0,0,0,0.03)]">{children}</div>;
 }
 
 interface ThProps {

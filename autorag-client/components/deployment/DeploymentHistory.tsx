@@ -85,7 +85,7 @@ export function DeploymentHistory({ deployments, isLoading, error, onRetry }: De
           <tbody>
             {deployments.map((d) => (
               <tr key={d.id} className="border-b border-border/60 hover:bg-accent/5">
-                <td className="px-4 py-3 font-mono text-xs text-sky-600">{d.id.slice(0, 8)}</td>
+                <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{d.id.slice(0, 8)}</td>
                 <td className="px-4 py-3">
                   <DeploymentStatusBadge status={d.status} />
                 </td>

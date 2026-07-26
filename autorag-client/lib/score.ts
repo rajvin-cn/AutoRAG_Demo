@@ -68,3 +68,23 @@ export function formatScore(score: number | null | undefined): string {
   if (score === null || score === undefined || Number.isNaN(score)) return "—";
   return score.toFixed(2);
 }
+
+/** Format a 0–1 score as a whole-number percentage — "0.590" tells most
+ * users nothing; "59%" does. */
+export function formatScorePercent(score: number | null | undefined): string {
+  if (score === null || score === undefined || Number.isNaN(score)) return "—";
+  return `${Math.round(score * 100)}%`;
+}
+
+/** Short, honest label for a score band — never a bare number with no
+ * context for what it means against the real deployment gates above. */
+export function scoreBandLabel(score: number): string {
+  switch (scoreBand(score)) {
+    case "deploy":
+      return "Deploy Ready";
+    case "hitl":
+      return "Needs Review";
+    case "retry":
+      return "Needs Improvement";
+  }
+}

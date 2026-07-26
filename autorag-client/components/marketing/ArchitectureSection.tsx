@@ -11,12 +11,36 @@ import {
   Activity,
   RefreshCw,
   ArrowRight,
+  ArrowDown,
   Eye,
   Stethoscope,
   TrendingUp,
   Cpu,
+  MessageCircleQuestion,
+  SlidersHorizontal,
+  Layers,
+  ListFilter,
+  Sparkles,
+  Minimize2,
+  BrainCircuit,
+  CornerDownLeft,
 } from "lucide-react";
 import { PipelineFlowAnimation } from "./PipelineFlowAnimation";
+
+// The literal, signature request-path diagram — one arrow-connected step per
+// real sub-stage inside WORKFLOW_STAGES' "Retrieval" and "Generation" entries
+// (Query Rewriter -> hybrid dense+BM25 -> cross-encoder rerank -> optional
+// HyDE -> context compression -> LLM), not a separate/fabricated pipeline.
+const REQUEST_FLOW = [
+  { label: "User Query", icon: <MessageCircleQuestion className="w-4 h-4" /> },
+  { label: "Query Rewriter", icon: <SlidersHorizontal className="w-4 h-4" /> },
+  { label: "Hybrid Retrieval (BM25 + Dense)", icon: <Layers className="w-4 h-4" /> },
+  { label: "Cross-Encoder Rerank", icon: <ListFilter className="w-4 h-4" /> },
+  { label: "HyDE Expansion (optional)", icon: <Sparkles className="w-4 h-4" /> },
+  { label: "Context Compression", icon: <Minimize2 className="w-4 h-4" /> },
+  { label: "LLM Generation", icon: <BrainCircuit className="w-4 h-4" /> },
+  { label: "Grounded Answer", icon: <CheckCircle2 className="w-4 h-4" /> },
+];
 
 const stepIconMap: Record<string, React.ReactNode> = {
   Database: <Database className="w-5 h-5 text-blue-400" />,
@@ -59,6 +83,29 @@ export function ArchitectureSection() {
             Diagnoser and Improver to propose better configurations — no human intervention required
             unless the score lands in the human-approval band.
           </p>
+        </div>
+
+        {/* Signature request-path flow diagram */}
+        <div className="mb-12 dark-surface-card rounded-2xl p-6 sm:p-8">
+          <h3 className="text-xs font-mono font-bold text-amber-400 uppercase tracking-wider mb-5 text-center">
+            One Request, Start to Finish
+          </h3>
+          <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-center gap-y-2 gap-x-1">
+            {REQUEST_FLOW.map((step, idx) => (
+              <div key={step.label} className="flex flex-col lg:flex-row items-center gap-2 w-full lg:w-auto">
+                <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-slate-200 w-full lg:w-auto justify-center">
+                  <span className="text-amber-400 shrink-0">{step.icon}</span>
+                  <span className="text-[11px] font-bold text-center leading-tight">{step.label}</span>
+                </div>
+                {idx < REQUEST_FLOW.length - 1 && (
+                  <>
+                    <ArrowDown className="lg:hidden w-4 h-4 text-slate-600 shrink-0" />
+                    <ArrowRight className="hidden lg:block w-4 h-4 text-slate-600 shrink-0" />
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* 6-Stage Interactive Stepper Workflow */}
@@ -179,7 +226,7 @@ export function ArchitectureSection() {
         </div>
 
         {/* Continuous Self-Improvement Loop */}
-        <div className="bg-gradient-to-br from-indigo-900 via-slate-900 to-purple-950 rounded-3xl p-8 sm:p-12 text-white shadow-2xl relative overflow-hidden border border-indigo-500/30">
+        <div id="continuous-improvement" className="scroll-mt-24 bg-gradient-to-br from-indigo-900 via-slate-900 to-purple-950 rounded-3xl p-8 sm:p-12 text-white shadow-2xl relative overflow-hidden border border-indigo-500/30">
           <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 blur-3xl rounded-full pointer-events-none" />
 
           <div className="text-center max-w-2xl mx-auto space-y-3 mb-10">
@@ -194,24 +241,33 @@ export function ArchitectureSection() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 relative">
+          <div className="flex flex-col lg:flex-row lg:items-stretch gap-4 relative">
             {LOOP_AGENTS.map((ag, idx) => (
-              <div
-                key={ag.name}
-                className="bg-slate-800/80 backdrop-blur-md rounded-2xl p-5 border border-slate-700/80 flex flex-col justify-between hover:border-indigo-400 transition-all shadow-md group"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="w-10 h-10 rounded-xl bg-slate-700/80 flex items-center justify-center">{ag.icon}</div>
-                    <span className="text-xs font-mono text-slate-400 font-bold">Step 0{idx + 1}</span>
+              <div key={ag.name} className="flex flex-col lg:flex-row items-center gap-4 flex-1">
+                <div className="bg-slate-800/80 backdrop-blur-md rounded-2xl p-5 border border-slate-700/80 flex flex-col justify-between hover:border-indigo-400 transition-all shadow-md group w-full h-full">
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="w-10 h-10 rounded-xl bg-slate-700/80 flex items-center justify-center">{ag.icon}</div>
+                      <span className="text-xs font-mono text-slate-400 font-bold">Step 0{idx + 1}</span>
+                    </div>
+                    <h4 className="text-lg font-bold text-white mb-1 group-hover:text-indigo-300 transition-colors">
+                      {ag.name}
+                    </h4>
+                    <p className="text-xs text-slate-300 font-medium leading-relaxed">{ag.role}</p>
                   </div>
-                  <h4 className="text-lg font-bold text-white mb-1 group-hover:text-indigo-300 transition-colors">
-                    {ag.name}
-                  </h4>
-                  <p className="text-xs text-slate-300 font-medium leading-relaxed">{ag.role}</p>
                 </div>
+                {idx < LOOP_AGENTS.length - 1 && (
+                  <>
+                    <ArrowDown className="lg:hidden w-4 h-4 text-indigo-400 shrink-0" />
+                    <ArrowRight className="hidden lg:block w-4 h-4 text-indigo-400 shrink-0" />
+                  </>
+                )}
               </div>
             ))}
+            <div className="flex items-center justify-center gap-2 text-[11px] font-mono font-bold text-indigo-300 lg:flex-col lg:justify-center px-2">
+              <CornerDownLeft className="w-4 h-4 shrink-0" />
+              <span>Loops back to Ingestion</span>
+            </div>
           </div>
         </div>
       </div>

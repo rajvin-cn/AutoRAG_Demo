@@ -17,7 +17,6 @@ import {
   TestTube2,
   HelpCircle,
   LineChart,
-  Zap,
   ListChecks,
   type LucideIcon,
 } from "lucide-react";
@@ -35,15 +34,15 @@ export interface NavSection {
 }
 
 /**
- * Product-area navigation (24-Jul-2026 IA redesign, Phase 1 of 3 — see
- * MEMORY.md "Navigation Contract" feedback). Groups by product area (Core /
- * Pipeline Studio / Knowledge / Retrieval / Evaluation / Optimization /
- * Deployment / Platform) instead of the prior lifecycle-stage grouping —
- * clearer for an enterprise audience navigating by function. Flat,
- * always-expanded sections at the data level; the sidebar's own render mode
- * (25-Jul-2026) now supports a desktop icon-rail collapse, persisted via
- * localStorage in hooks/use-sidebar-collapsed.ts — that's a rendering
- * concern in components/layout/sidebar.tsx, not a change to this data.
+ * Product-area navigation (26-Jul-2026 lifecycle-order IA pass — supersedes
+ * the 24-Jul-2026 Phase 1 grouping; same 8 sections, reordered/renamed to
+ * mirror the AutoRAG lifecycle end-to-end so the sidebar tells the product's
+ * story: Dashboard -> Build Pipeline -> Prepare Knowledge -> Test Retrieval
+ * -> Evaluate -> Optimize -> Deploy -> Operate. Flat, always-expanded
+ * sections at the data level; the sidebar's own render mode (25-Jul-2026)
+ * supports a desktop icon-rail collapse, persisted via localStorage in
+ * hooks/use-sidebar-collapsed.ts — that's a rendering concern in
+ * components/layout/sidebar.tsx, not a change to this data.
  *
  * **Navigation is a contract with the user**: a page appears here ONLY when
  * it is backed by production-ready APIs and live data. This is Phase 1 —
@@ -74,43 +73,50 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
+    // 26-Jul-2026: item order swapped (Documents before Knowledge Base) to
+    // match the actual workflow -- ingest documents first, then inspect
+    // what got indexed. Section position/label unchanged.
     label: "Knowledge",
     items: [
-      { label: "Knowledge Base", href: "/knowledge",  icon: Database, match: "/knowledge"  },
       { label: "Documents",      href: "/documents",  icon: FileText, match: "/documents"   },
+      { label: "Knowledge Base", href: "/knowledge",  icon: Database, match: "/knowledge"  },
     ],
   },
   {
     label: "Retrieval",
     items: [
       { label: "Retrieval Explorer", href: "/retrieve",   icon: Search,       match: "/retrieve"   },
-      { label: "Playground",         href: "/playground", icon: FlaskConical, match: "/playground" },
+      { label: "Query Playground",   href: "/playground", icon: FlaskConical, match: "/playground" },
     ],
   },
   {
-    // Evaluate (quick single-question) and Evaluation Center (datasets,
-    // batch runs, comparisons, monitoring, review) serve different
-    // workflows and both stay — see Evaluation Center's own "Run
-    // Evaluation" tab, which reuses the same single-question flow inline.
+    // 26-Jul-2026: "Evaluate" removed from the sidebar -- app/evaluate/page.tsx
+    // is a pure redirect() to /evaluation?tab=run (Redesign Phase 3), not a
+    // distinct workflow. The prior comment here claiming they "both stay"
+    // was stale/contradicted by the actual page. The /evaluate route itself
+    // is untouched (still resolves for old deep links), just not listed here.
     label: "Evaluation",
     items: [
-      { label: "Evaluate",          href: "/evaluate",    icon: Zap,        match: "/evaluate"    },
       { label: "Evaluation Center", href: "/evaluation",  icon: Gauge,      match: "/evaluation"  },
       { label: "Golden Datasets",   href: "/datasets",    icon: ListChecks, match: "/datasets"    },
       { label: "Experiments",       href: "/experiments", icon: TestTube2,  match: "/experiments" },
     ],
   },
   {
-    // Observer/Diagnoser/Improver plus Pipeline Evolution are the real
+    // Observer/Diagnoser/Improver plus Evolution History are the real
     // closed optimization loop (Observer detects -> Diagnoser explains ->
-    // Improver recommends -> apply from Improver -> Pipeline Evolution shows
-    // the resulting version history + rollback).
+    // Improver recommends -> apply from Improver -> Evolution History shows
+    // the resulting version history + rollback). 26-Jul-2026: "Autonomous
+    // Optimization" -> "Optimization" (shorter; the individual pages already
+    // communicate the autonomous aspect) and "Pipeline Evolution" -> "Evolution
+    // History" (reads as history/workspace, not a standalone agent, consistent
+    // with Observer/Diagnoser/Improver).
     label: "Optimization",
     items: [
-      { label: "Observer",           href: "/observe",   icon: Activity,    match: "/observe"   },
-      { label: "Diagnoser",          href: "/diagnose",  icon: Microscope,  match: "/diagnose"  },
-      { label: "Improver",           href: "/improve",   icon: TrendingUp,  match: "/improve"   },
-      { label: "Pipeline Evolution", href: "/evolution", icon: LineChart,   match: "/evolution" },
+      { label: "Observer",         href: "/observe",   icon: Activity,    match: "/observe"   },
+      { label: "Diagnoser",        href: "/diagnose",  icon: Microscope,  match: "/diagnose"  },
+      { label: "Improver",         href: "/improve",   icon: TrendingUp,  match: "/improve"   },
+      { label: "Evolution History", href: "/evolution", icon: LineChart,   match: "/evolution" },
     ],
   },
   {
@@ -123,11 +129,13 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    label: "Platform",
+    // 26-Jul-2026: "Platform" -> "System" (per direct product review) --
+    // same items, clearer label for a section that's just health/settings/help.
+    label: "System",
     items: [
       { label: "System Health", href: "/health",           icon: HeartPulse, match: "/health"   },
       { label: "Settings",      href: "/settings/profile", icon: Settings,   match: "/settings" },
-      { label: "Help & Docs",   href: "/help",             icon: HelpCircle, match: "/help"     },
+      { label: "Documentation", href: "/help",             icon: HelpCircle, match: "/help"     },
     ],
   },
 ];

@@ -1,6 +1,44 @@
 "use client";
 
-import { Compass, Rocket, ShieldCheck, Zap } from "lucide-react";
+import { Compass, Zap, ShieldCheck, Gauge, Lock } from "lucide-react";
+
+const PILLARS = [
+  {
+    title: "Autonomous Optimization",
+    icon: Zap,
+    iconColor: "text-orange-400 bg-orange-500/10 border-orange-500/20",
+    description:
+      "A closed Observer to Diagnoser to Improver loop continuously watches production quality and proposes better pipeline configurations, no manual retuning required.",
+  },
+  {
+    title: "Corrective Retrieval",
+    icon: ShieldCheck,
+    iconColor: "text-indigo-400 bg-indigo-500/10 border-indigo-500/20",
+    description:
+      "Every answer passes through a 3-layer evaluation stack, Unified Score, RAGAS diagnostics, and a 10-question adversarial benchmark, before it's trusted.",
+  },
+  {
+    title: "Enterprise Performance",
+    icon: Gauge,
+    iconColor: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+    description:
+      "A 4-stage hybrid retrieval pipeline (BM25 keyword search, dense vector search, cross-encoder reranking, optional HyDE expansion) tuned for both recall and latency.",
+  },
+  {
+    title: "Enterprise Governance",
+    icon: Lock,
+    iconColor: "text-amber-400 bg-amber-500/10 border-amber-500/20",
+    description:
+      "SOC 2-aligned architecture, document-level RBAC, immutable versioned indexes, and an insert-only audit log behind every deployment decision.",
+  },
+];
+
+const PLATFORM_HIGHLIGHTS = [
+  { value: "9", label: "Autonomous AI Agents" },
+  { value: "4", label: "Retrieval Pipeline Stages" },
+  { value: "20+", label: "Evaluation Metrics" },
+  { value: "Enterprise", label: "Deployment Ready" },
+];
 
 export function AboutSection() {
   return (
@@ -19,55 +57,31 @@ export function AboutSection() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="p-8 rounded-3xl bg-slate-900/80 border border-slate-800/90 space-y-4 hover:border-slate-700 transition-all">
-            <div className="w-12 h-12 rounded-2xl bg-orange-500/10 border border-orange-500/20 text-orange-400 flex items-center justify-center">
-              <Zap className="w-6 h-6" />
-            </div>
-            <h3 className="text-xl font-bold text-white">Autonomous Self-Tuning</h3>
-            <p className="text-xs text-slate-400 leading-relaxed font-medium">
-              Rather than guessing chunk sizes or vector top-K parameters, AutoRAG deploys multi-agent reinforcement learning loops that evaluate and re-weight retrieval topology live in production.
-            </p>
-          </div>
-
-          <div className="p-8 rounded-3xl bg-slate-900/80 border border-slate-800/90 space-y-4 hover:border-slate-700 transition-all">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
-            <h3 className="text-xl font-bold text-white">Zero-Hallucination CRAG</h3>
-            <p className="text-xs text-slate-400 leading-relaxed font-medium">
-              Our Corrective RAG engine evaluates context relevance before generation occurs, guaranteeing exact document citations and eliminating unverified model assertions.
-            </p>
-          </div>
-
-          <div className="p-8 rounded-3xl bg-slate-900/80 border border-slate-800/90 space-y-4 hover:border-slate-700 transition-all">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
-              <Rocket className="w-6 h-6" />
-            </div>
-            <h3 className="text-xl font-bold text-white">Sub-20ms Engine Speed</h3>
-            <p className="text-xs text-slate-400 leading-relaxed font-medium">
-              Built on Rust vector primitives and speculative caching, AutoRAG delivers ultra-fast retrieval latency without sacrificing precision or data privacy.
-            </p>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {PILLARS.map((p) => {
+            const Icon = p.icon;
+            return (
+              <div
+                key={p.title}
+                className="p-7 rounded-3xl bg-slate-900/80 border border-slate-800/90 space-y-4 hover:border-slate-700 transition-all"
+              >
+                <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center ${p.iconColor}`}>
+                  <Icon className="w-6 h-6" />
+                </div>
+                <h3 className="text-lg font-bold text-white">{p.title}</h3>
+                <p className="text-xs text-slate-400 leading-relaxed font-medium">{p.description}</p>
+              </div>
+            );
+          })}
         </div>
 
         <div className="p-8 rounded-3xl bg-slate-900 border border-slate-800 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
-          <div className="space-y-1">
-            <div className="text-3xl sm:text-4xl font-black text-white font-mono">10B+</div>
-            <div className="text-xs font-bold text-slate-400">Monthly Vector Queries</div>
-          </div>
-          <div className="space-y-1">
-            <div className="text-3xl sm:text-4xl font-black text-white font-mono">99.8%</div>
-            <div className="text-xs font-bold text-slate-400">Benchmark Accuracy</div>
-          </div>
-          <div className="space-y-1">
-            <div className="text-3xl sm:text-4xl font-black text-white font-mono">SOC2 &amp; HIPAA</div>
-            <div className="text-xs font-bold text-slate-400">Readiness-Aligned Governance</div>
-          </div>
-          <div className="space-y-1">
-            <div className="text-3xl sm:text-4xl font-black text-white font-mono">14ms</div>
-            <div className="text-xs font-bold text-slate-400">Median Query Latency</div>
-          </div>
+          {PLATFORM_HIGHLIGHTS.map((h) => (
+            <div key={h.label} className="space-y-1">
+              <div className="text-3xl sm:text-4xl font-black text-white font-mono">{h.value}</div>
+              <div className="text-xs font-bold text-slate-400">{h.label}</div>
+            </div>
+          ))}
         </div>
       </div>
     </section>

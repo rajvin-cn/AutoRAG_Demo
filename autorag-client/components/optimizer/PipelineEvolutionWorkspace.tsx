@@ -35,14 +35,6 @@ export function PipelineEvolutionWorkspace() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold text-foreground">Pipeline Evolution</h1>
-        <p className="mt-1 text-sm text-text-3">
-          Real version history for every applied Improver recommendation — score, recall,
-          latency, and cost per version, with a one-click rollback to any earlier version.
-        </p>
-      </header>
-
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <label htmlFor="evolution-pipeline-select" className="text-xs font-medium text-text-3">
           Pipeline

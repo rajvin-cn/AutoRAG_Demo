@@ -122,7 +122,7 @@ export default function DocumentsPageClient() {
           value={activePipelineId}
           onChange={(e) => setActivePipelineId(e.target.value)}
           disabled={pipelinesLoading}
-          className="min-w-0 flex-1 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+          className="min-w-0 flex-1 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-400"
         >
           {pipelines.length === 0 && <option value="">No pipelines yet — create one first</option>}
           {pipelines.map((p) => (

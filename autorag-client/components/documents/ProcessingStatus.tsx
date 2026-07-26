@@ -128,7 +128,7 @@ export default function ProcessingStatus({
           </p>
           <button
             onClick={() => refetch()}
-            className="text-sm text-blue-500 hover:underline"
+            className="text-sm text-amber-600 hover:underline"
           >
             Retry
           </button>

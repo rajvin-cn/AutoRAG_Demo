@@ -83,10 +83,10 @@ export function EvaluationKpiStrip({ pipelineId }: EvaluationKpiStripProps) {
 
   return (
     <div className="grid grid-cols-2 gap-4 pb-6 sm:grid-cols-3 xl:grid-cols-6">
-      <StatCard label="Unified Score"  value={v(formatScore(unifiedScore))} icon={Gauge}       iconColor="#3B82F6" />
+      <StatCard label="Unified Score"  value={v(formatScore(unifiedScore))} icon={Gauge}       iconColor="#F59E0B" />
       <StatCard label="Faithfulness"   value={v(formatScore(faithfulness))} icon={ShieldCheck} iconColor="#10B981" />
-      <StatCard label="Recall"         value={v(formatScore(score?.recall ?? null))} icon={Target} iconColor="#8B5CF6" />
-      <StatCard label="Latency (p95)"  value={v(latencyLabel)}              icon={Timer}       iconColor="#F59E0B" />
+      <StatCard label="Recall"         value={v(formatScore(score?.recall ?? null))} icon={Target} iconColor="#EA580C" />
+      <StatCard label="Latency (p95)"  value={v(latencyLabel)}              icon={Timer}       iconColor="#0EA5E9" />
       <StatCard label="Batch Runs"     value={v(batchCount ?? "—")}         icon={ListChecks}  iconColor="#06B6D4" />
       <StatCard label="Deployment Gate" value={v(gateLabel)}                icon={Rocket}      iconColor={gateColor} />
     </div>

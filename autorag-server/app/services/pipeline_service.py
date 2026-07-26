@@ -12,9 +12,10 @@ from __future__ import annotations
 import uuid
 
 import structlog
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import PipelineNotFoundError
+from app.core.exceptions import PipelineNameExistsError, PipelineNotFoundError
 from app.models.pipeline import Pipeline
 from app.repositories.audit_log_repository import AuditLogRepository
 from app.repositories.evaluation_repository import EvaluationRepository
@@ -85,14 +86,26 @@ class PipelineService(BaseService):
         org_uuid = uuid.UUID(organization_id)
 
         extra_kwargs = {"status": status} if status is not None else {}
-        pipeline = await self._repo.create(
-            organization_id=org_uuid,
-            name=name,
-            config_yaml=config_yaml,
-            chunk_strategy=chunk_strategy,
-            embedding_model=embedding_model,
-            **extra_kwargs,
-        )
+        try:
+            pipeline = await self._repo.create(
+                organization_id=org_uuid,
+                name=name,
+                config_yaml=config_yaml,
+                chunk_strategy=chunk_strategy,
+                embedding_model=embedding_model,
+                **extra_kwargs,
+            )
+        except IntegrityError as exc:
+            # 26-Jul-2026 fix: uq_pipelines_org_name violations previously
+            # propagated as an unhandled IntegrityError, crashing the request
+            # before any HTTP response was sent -- the browser saw a bare
+            # "Failed to fetch" with no actionable detail. Roll back so the
+            # session stays usable, then raise a clean domain error the route
+            # can turn into a real {"status":"error",...} response.
+            await self.db.rollback()
+            if "uq_pipelines_org_name" in str(exc.orig):
+                raise PipelineNameExistsError(name) from exc
+            raise
 
         # 20-Jul-2026 fix: no pipeline_versions row was ever inserted at
         # creation time, so a freshly created pipeline had current_version=1
@@ -285,7 +298,7 @@ class PipelineService(BaseService):
         limit: int = 50,
         offset: int = 0,
     ) -> list[dict]:
-        """List active pipelines for an org.
+        """List active pipelines for an org, each with its latest_run attached.
 
         Args:
             organization_id: Tenant filter -- mandatory.
@@ -294,16 +307,41 @@ class PipelineService(BaseService):
             offset: Pagination offset.
 
         Returns:
-            List of pipeline dicts ordered by created_at DESC.
+            List of pipeline dicts ordered by created_at DESC. Each dict
+            includes a `latest_run` key (same shape as GET /pipelines/{id}'s
+            latest_run, or None) -- added 26-Jul-2026 so the frontend can stop
+            fanning out one GET /pipelines/{id} per row (see
+            EvaluationRepository.list_latest_by_pipeline_ids for why).
         """
         limit = min(limit, 200)
+        org_uuid = uuid.UUID(organization_id)
         pipelines = await self._repo.list_by_org(
-            organization_id=uuid.UUID(organization_id),
+            organization_id=org_uuid,
             status=status,
             limit=limit,
             offset=offset,
         )
-        return [_pipeline_to_dict(p) for p in pipelines]
+        latest_runs = await self._eval_repo.list_latest_by_pipeline_ids(
+            pipeline_ids=[p.id for p in pipelines],
+            organization_id=org_uuid,
+        )
+        results = []
+        for p in pipelines:
+            item = _pipeline_to_dict(p)
+            run = latest_runs.get(p.id)
+            item["latest_run"] = (
+                {
+                    "id": str(run.run_id),
+                    "unified_score": float(run.unified_score) if run.unified_score is not None else None,
+                    "faithfulness_score": float(run.faithfulness) if run.faithfulness is not None else None,
+                    "status": run.status,
+                    "finished_at": run.updated_at.isoformat() if run.status in ("completed", "blocked") else None,
+                }
+                if run is not None
+                else None
+            )
+            results.append(item)
+        return results
 
     async def create_version(
         self,

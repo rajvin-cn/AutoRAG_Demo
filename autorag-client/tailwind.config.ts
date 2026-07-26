@@ -12,41 +12,46 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        /* ── Brand (blue/indigo/orange, 25-Jul-2026 — matches the public
-           landing page's palette; supersedes ADR-010's earth-tone scheme
-           across the whole authenticated app per explicit direction) ── */
-        brand: "#F97316",       // AutoRAG Architect wordmark (Rule 25) — unchanged; already the landing page's orange
-        "brand-1": "#4F46E5",   // primary indigo accent
-        "brand-2": "#7C3AED",   // secondary purple accent
+        /* ── Brand (warm stone/amber/orange, 26-Jul-2026 — supersedes the
+           25-Jul-2026 blue/indigo reskin per explicit direction; page-by-page
+           retheme starting with /dashboard. Same token roles, warm hues. ── */
+        brand: "#F97316",       // AutoRAG Architect wordmark (Rule 25) — unchanged
+        "brand-1": "#F59E0B",   // primary amber accent (was indigo)
+        "brand-2": "#EA580C",   // secondary deep-orange accent (was purple)
 
-        /* ── Slate/indigo/orange palette — full scale, structurally mirrors
-           the retired earth-tone scale (5 families, 100-900 ramps) so every
-           token below keeps the same role, just a different hue. ── */
+        /* ── Stone/amber palette — full scale, structurally mirrors the
+           retired earth-tone scale (5 families, 100-900 ramps) so every
+           token below keeps the same role, just a different hue. Only
+           light_bronze's DEFAULT/300/400 are exercised by any component
+           today (dashboard hover-link accents) -- those three are retuned
+           to warm hues; the remaining unused shades in this block keep
+           their prior placeholder values until a page that uses them is
+           reskinned. ── */
         tea_green:    { DEFAULT: "#c7d2fe", 100: "#1e1b4b", 200: "#312e81", 300: "#4338ca", 400: "#6366f1", 500: "#c7d2fe", 600: "#d9e0fe", 700: "#e5e9fe", 800: "#eef0ff", 900: "#f7f8ff" },
         beige:        { DEFAULT: "#e0e7ff", 100: "#1e1b4b", 200: "#3730a3", 300: "#4f46e5", 400: "#818cf8", 500: "#e0e7ff", 600: "#e8edfe", 700: "#f0f2ff", 800: "#f5f7ff", 900: "#fafbff" },
         cornsilk:     { DEFAULT: "#f8fafc", 100: "#0f172a", 200: "#1e293b", 300: "#475569", 400: "#94a3b8", 500: "#f8fafc", 600: "#f9fbfd", 700: "#fbfcfe", 800: "#fdfdfe", 900: "#ffffff" },
         papaya_whip:  { DEFAULT: "#eef2ff", 100: "#1e1b4b", 200: "#3730a3", 300: "#6366f1", 400: "#a5b4fc", 500: "#eef2ff", 600: "#f1f4ff", 700: "#f5f7ff", 800: "#f9faff", 900: "#fdfdff" },
-        light_bronze: { DEFAULT: "#818cf8", 100: "#1e1b4b", 200: "#312e81", 300: "#4338ca", 400: "#4f46e5", 500: "#818cf8", 600: "#a5b4fc", 700: "#c7d2fe", 800: "#e0e7ff", 900: "#eef0ff" },
+        light_bronze: { DEFAULT: "#F59E0B", 100: "#1e1b4b", 200: "#312e81", 300: "#D97706", 400: "#C2410C", 500: "#818cf8", 600: "#a5b4fc", 700: "#c7d2fe", 800: "#e0e7ff", 900: "#eef0ff" },
 
         /* ── Sidebar surface (light, default) ── */
         sidebar: {
-          0: "#f1f5f9",
-          1: "#f1f5f9",
-          2: "#f8fafc",
+          0: "#F5F1EA",
+          1: "#F5F1EA",
+          2: "#FAF8F5",
         },
 
         /* ── Workspace surface (light, default) ── */
         ws: {
-          0: "#f8fafc",
+          0: "#FAF8F5",
           1: "#ffffff",
-          2: "#f8fafc",
-          3: "#eef2ff",
+          2: "#F5F1EA",
+          3: "#FDF3E7",
         },
 
         /* ── Text hierarchy ── */
-        "text-1": "#0f172a",
-        "text-2": "#334155",
-        "text-3": "#64748b",
+        "text-1": "#1C1917",
+        "text-2": "#44403C",
+        "text-3": "#57534E",
 
         /* ── Status — kept independent of the brand palette (functional signals, Rule 25) ── */
         status: {
@@ -71,22 +76,22 @@ const config: Config = {
           deployer:  "#10B981",
         },
 
-        /* ── Workspace surface tokens (light, default — 25-Jul-2026 reskin) ── */
+        /* ── Workspace surface tokens (light, default — 26-Jul-2026 warm reskin) ── */
         accent: {
-          DEFAULT: "#4f46e5",   // indigo-600
-          light:   "#818cf8",   // indigo-400
-          border:  "#c7d2fe",   // indigo-200
+          DEFAULT: "#F59E0B",   // amber-500
+          light:   "#FBBF24",   // amber-400
+          border:  "#FDE68A",   // amber-200
         },
         bg: {
-          main:        "#f8fafc",   // slate-50
-          sidebar:     "#f1f5f9",   // slate-100
+          main:        "#FAF8F5",   // warm stone canvas
+          sidebar:     "#F5F1EA",   // warm stone-100
           card:        "#ffffff",
-          "card-hover":"#f8fafc",   // slate-50
+          "card-hover":"#FAF8F5",
           input:       "#ffffff",
         },
         line: {
-          DEFAULT: "#e2e8f0",   // slate-200
-          accent:  "#c7d2fe",   // indigo-200
+          DEFAULT: "#E7E5E4",   // stone-200
+          accent:  "#FDE68A",   // amber-200
         },
 
         /* ── shadcn/ui neutral aliases — CSS-var-driven (ADR-010) ──
@@ -107,13 +112,21 @@ const config: Config = {
       },
 
       fontFamily: {
-        /* Typography spec (Doc 04): three families, three jobs */
-        head: ["var(--font-space-grotesk)", "sans-serif"], // H3+ only
-        sans: ["var(--font-inter)",         "system-ui", "sans-serif"],  // all UI/body
+        /* Typography spec (26-Jul-2026 warm retheme, user-provided) -- Plus
+           Jakarta Sans is the primary body & display font: all UI elements,
+           headings, status indicators, buttons, card content, and analytics
+           data. Monospace stays system-mono (JetBrains Mono) for technical
+           metadata/hashes/IDs/JSON. Playfair Display (editorial/landing-page
+           accent) is not yet wired -- add when a landing-page page is reskinned. */
+        head: ["var(--font-plus-jakarta)", "system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        sans: ["var(--font-plus-jakarta)", "system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
         mono: ["var(--font-jetbrains-mono)","monospace"],  // all numbers/data
         /* SOT aliases */
-        heading: ["var(--font-space-grotesk)", "sans-serif"],
-        body:    ["var(--font-inter)", "system-ui", "sans-serif"],
+        heading: ["var(--font-plus-jakarta)", "system-ui", "sans-serif"],
+        body:    ["var(--font-plus-jakarta)", "system-ui", "sans-serif"],
+        /* Retained for any not-yet-retheme'd screens still using font-space-grotesk / font-inter directly. */
+        "space-grotesk": ["var(--font-space-grotesk)", "sans-serif"],
+        inter: ["var(--font-inter)", "system-ui", "sans-serif"],
       },
 
       fontSize: {
@@ -143,7 +156,7 @@ const config: Config = {
       },
 
       borderColor: {
-        DEFAULT: "#e2e8f0",
+        DEFAULT: "#E7E5E4",
       },
 
       transitionDuration: {

@@ -36,13 +36,7 @@ export function AuditLogsTable() {
 
   return (
     <div className="space-y-6">
-      <header className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Audit Logs</h1>
-          <p className="mt-1 text-sm text-text-3">
-            Immutable, INSERT-ONLY event history for pipeline lifecycle, deployment, and safety actions.
-          </p>
-        </div>
+      <div className="flex justify-end">
         <button
           type="button"
           onClick={refetch}
@@ -51,7 +45,7 @@ export function AuditLogsTable() {
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
           Refresh
         </button>
-      </header>
+      </div>
 
       <AuditKpiStrip />
 

@@ -281,6 +281,15 @@ class Settings(BaseSettings):
     )
 
     # ─────────────────────────────────────────────────────────────
+    # Marketing chat rate limit — public, unauthenticated endpoint
+    # (app/routes/marketing.py), per-IP requests/minute
+    # ─────────────────────────────────────────────────────────────
+
+    marketing_chat_rate_limit_per_minute: int = Field(
+        10, validation_alias="marketing_chat_rate_limit_per_minute"
+    )
+
+    # ─────────────────────────────────────────────────────────────
     # Token Budgets — Rule 86 (env vars override token_budgets.yaml)
     # ─────────────────────────────────────────────────────────────
 

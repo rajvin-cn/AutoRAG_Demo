@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import { NAV_SECTIONS, isActive } from "@/lib/nav";
+import { AutoRagLogo, AutoRagLogoMark } from "@/components/brand/AutoRagLogo";
 import { cn } from "@/lib/utils";
 import { apiClient } from "@/services/api-client";
 
@@ -58,50 +58,34 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
   }, []);
 
   return (
-    // 24-Jul-2026 (ADR-010 earth-tone re-theme): sidebar/active-nav/section
-    // pills all read the theme CSS vars (bg-sidebar-1, bg-accent/15, bg-card)
-    // instead of hardcoded hex, so both light (default) and dark (opt-in)
-    // resolve correctly. Single accent color (orange) reserved for branding
-    // only -- blue is used exclusively for the active nav item's border,
-    // nowhere else, per "don't add more colors."
+    // 26-Jul-2026 (site_design reference rollout): dark gradient chrome,
+    // matching EnterprisePlatformLayout.tsx exactly -- stone-950->stone-900
+    // gradient, orange-600 filled active state (not the prior border-left
+    // accent), stone-400 section labels/icons. The workspace canvas (main
+    // content area, cards) stays warm-light -- only this chrome is dark.
     <aside
       aria-label="Primary navigation"
       className={cn(
-        "sticky top-0 flex h-screen flex-col overflow-y-auto border-r border-border",
-        "bg-sidebar-1 [scrollbar-width:none] transition-[width] motion-safe:duration-250",
-        collapsed ? "w-[76px]" : "w-[280px]",
+        "sticky top-0 flex h-screen flex-col overflow-y-auto border-r border-stone-800 shadow-xl",
+        "bg-gradient-to-b from-stone-950 via-stone-900 to-stone-950 text-stone-100 [scrollbar-width:none] transition-[width] motion-safe:duration-250",
+        collapsed ? "w-[76px]" : "w-[212px]",
         mobileOpen ? "fixed z-40" : "",
       )}
     >
-      {/* ── Brand — single accent color (orange), rest neutral ───── */}
-      <div className="flex shrink-0 items-center gap-1 border-b border-border px-3 py-3">
+      {/* ── Brand ─────────────────────────────────────────────── */}
+      <div className="flex shrink-0 items-center gap-1 border-b border-stone-800/80 px-3 py-3">
         <Link href="/dashboard" onClick={onNavigate} className="min-w-0 flex-1 overflow-hidden">
           {collapsed ? (
-            <Image
-              src="/AutoRAG_logo.png"
-              alt="AutoRAG Architect"
-              width={1536}
-              height={1024}
-              className="h-8 w-8 object-cover object-[50%_28%]"
-              priority
-            />
+            <AutoRagLogoMark size={32} />
           ) : (
             <>
-              {/* 20-Jul-2026 review: "increase logo size ~10%". A true +10% off the
-                  prior 204px would overflow the sidebar's available width at the
-                  original px-4 padding -- reduced the container to px-3 (216px
-                  available) instead of letting the logo clip. */}
-              <Image
-                src="/AutoRAG_logo.png"
-                alt="AutoRAG Architect"
-                width={1536}
-                height={1024}
-                className="h-auto w-full object-contain object-left"
-                priority
-              />
-              <span className="-mt-2 flex flex-col leading-tight">
-                <span className="text-[11px] font-medium text-text-3">Enterprise AI Platform</span>
-                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-text-3/70">Version 3.0</span>
+              {/* 26-Jul-2026: swapped the static /AutoRAG_logo.png (baked-in dark
+                  navy "Auto" text) for the theme-aware AutoRagLogo component --
+                  the PNG went invisible once the sidebar reverted to dark chrome. */}
+              <AutoRagLogo size="sm" variant="dark" showTagline={false} />
+              <span className="-mt-1 flex flex-col leading-tight">
+                <span className="text-[11px] font-medium text-stone-400">Enterprise AI Platform</span>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-stone-500">Version 3.0</span>
               </span>
             </>
           )}
@@ -112,7 +96,7 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
             onClick={onToggleCollapse}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="hidden shrink-0 rounded-md p-1.5 text-text-3 transition-colors motion-safe:duration-150 hover:bg-sidebar-2 hover:text-foreground md:flex"
+            className="hidden shrink-0 rounded-lg border border-stone-800 bg-stone-900 p-1.5 text-stone-400 transition-colors motion-safe:duration-150 hover:bg-stone-800 hover:text-white md:flex"
           >
             {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
           </button>
@@ -122,22 +106,22 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
       {/* ── Nav sections ──────────────────────────────────────── */}
       <nav className="flex flex-1 flex-col gap-1 px-3.5 py-3">
         {NAV_SECTIONS.map((section, i) => {
-          const isPinnedBottom = section.label === "Platform";
+          const isPinnedBottom = section.label === "System";
 
           return (
             <div
               key={section.label}
               className={cn(
                 "flex flex-col",
-                i > 0 && !isPinnedBottom && "mt-2 border-t border-border pt-2",
-                isPinnedBottom && "mt-auto border-t border-border pt-3",
+                i > 0 && !isPinnedBottom && "mt-2 border-t border-stone-800 pt-2",
+                isPinnedBottom && "mt-auto border-t border-stone-800 pt-3",
               )}
             >
               {/* Section label -- plain caps + tracking, no boxed pill
                   (25-Jul-2026 tightened grouping pass); hidden entirely
                   when collapsed, leaving just the divider above. */}
               {!collapsed && (
-                <span className="mb-1.5 inline-block w-fit px-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-text-3">
+                <span className="mb-1.5 inline-block w-fit px-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-stone-400">
                   {section.label}
                 </span>
               )}
@@ -154,15 +138,15 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
                         aria-current={active ? "page" : undefined}
                         title={collapsed ? item.label : undefined}
                         className={cn(
-                          "group flex h-11 items-center gap-2.5 rounded-lg border-l-[3px] pl-2.5 pr-3 text-sm transition-colors motion-safe:duration-150",
+                          "group flex h-11 items-center gap-2.5 rounded-xl px-2.5 text-sm transition-all motion-safe:duration-150",
                           collapsed && "justify-center px-0",
                           active
-                            ? "border-blue-500 bg-accent/15 font-semibold text-foreground"
-                            : "border-transparent font-[450] text-text-2 hover:bg-sidebar-2",
+                            ? "bg-orange-600 font-bold text-white shadow-lg shadow-orange-600/30"
+                            : "font-[450] text-stone-400 hover:bg-stone-900/90 hover:text-stone-100",
                         )}
                       >
                         <Icon
-                          className={cn("h-5 w-5 shrink-0", active ? "text-foreground" : "text-muted-foreground")}
+                          className={cn("h-5 w-5 shrink-0", active ? "text-white" : "text-stone-400")}
                           aria-hidden="true"
                         />
                         {!collapsed && <span className="truncate">{item.label}</span>}
@@ -184,34 +168,36 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
           3-col grid, and a half-rendered version of it would be worse than
           nothing. */}
       {!collapsed && (
-      <div className="shrink-0 border-t border-border px-4 py-3">
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-text-3">Platform Status</span>
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold">
-            <span
-              className={cn(
-                "h-1.5 w-1.5 rounded-full",
-                platformStatus === "healthy" ? "bg-emerald-500" : platformStatus === "down" ? "bg-rose-500" : "bg-slate-500",
-              )}
-              aria-hidden="true"
-            />
-            <span className={platformStatus === "healthy" ? "text-emerald-400" : platformStatus === "down" ? "text-rose-400" : "text-text-3"}>
-              {platformStatus === "healthy" ? "Healthy" : platformStatus === "down" ? "Down" : "—"}
+      <div className="shrink-0 border-t border-stone-800 bg-stone-900/50 px-3 py-3">
+        <div className="rounded-xl border border-stone-800 bg-stone-900 p-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-stone-400">Platform Status</span>
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold">
+              <span
+                className={cn(
+                  "h-1.5 w-1.5 rounded-full",
+                  platformStatus === "healthy" ? "bg-emerald-500" : platformStatus === "down" ? "bg-rose-500 animate-pulse" : "bg-stone-500",
+                )}
+                aria-hidden="true"
+              />
+              <span className={platformStatus === "healthy" ? "text-emerald-400" : platformStatus === "down" ? "text-rose-400" : "text-stone-400"}>
+                {platformStatus === "healthy" ? "Healthy" : platformStatus === "down" ? "Down" : "—"}
+              </span>
             </span>
-          </span>
+          </div>
         </div>
-        <div className="mt-2.5 grid grid-cols-3 gap-2 text-center">
+        <div className="mt-2 grid grid-cols-3 gap-1 rounded-lg border border-stone-800 bg-stone-900/80 p-1.5 text-center text-[10px]">
           <div>
-            <div className="font-mono text-[13px] font-bold text-foreground">v3.0</div>
-            <div className="text-[9.5px] font-medium uppercase tracking-wide text-text-3">Version</div>
+            <span className="block text-stone-500">Version</span>
+            <span className="font-mono text-[13px] font-bold text-stone-200">v3.0</span>
           </div>
           <div>
-            <div className="font-mono text-[13px] font-bold text-foreground">9</div>
-            <div className="text-[9.5px] font-medium uppercase tracking-wide text-text-3">Agents</div>
+            <span className="block text-stone-500">Agents</span>
+            <span className="font-mono text-[13px] font-bold text-orange-400">9</span>
           </div>
           <div>
-            <div className="font-mono text-[13px] font-bold tabular-nums text-foreground">{pipelineCount === null ? "—" : pipelineCount}</div>
-            <div className="text-[9.5px] font-medium uppercase tracking-wide text-text-3">Pipelines</div>
+            <span className="block text-stone-500">Pipelines</span>
+            <span className="font-mono text-[13px] font-bold tabular-nums text-emerald-400">{pipelineCount === null ? "—" : pipelineCount}</span>
           </div>
         </div>
       </div>

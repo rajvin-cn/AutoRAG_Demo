@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
-import { FlaskConical, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 
 import { apiClient } from "@/services/api-client";
 import { usePipelines } from "@/hooks/use-pipelines";
@@ -23,7 +23,6 @@ import {
 import type { ExperimentRecord } from "@/lib/experiments";
 import type { ExperimentApiRecord } from "@/types";
 
-import { PageHeader } from "@/components/ui/page-header";
 
 import { ExperimentSummaryCards } from "./ExperimentSummaryCards";
 import { ExperimentsTable } from "./ExperimentsTable";
@@ -104,26 +103,18 @@ export function ExperimentsPageClient() {
 
   return (
     <div className="space-y-6 p-6">
-      {/* Page header -- was a page-local block still on the old dark
-          text-neutral-100/500 palette from before the app-wide theme reskin,
-          inconsistent with its own reskinned child components below
-          (25-Jul-2026 fix). Now the same shared PageHeader every other
-          reskinned page uses. */}
-      <PageHeader
-        icon={FlaskConical}
-        title="Experiments"
-        description="Track, compare, and promote pipeline evaluation runs."
-        actions={
-          <button
-            onClick={refetchAll}
-            disabled={loading}
-            className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-text-2 transition-colors motion-safe:duration-150 hover:bg-sidebar-2 disabled:opacity-40"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-            Refresh
-          </button>
-        }
-      />
+      {/* Title/description now come from the shared page hero (AppShell) --
+          keep just the Refresh action here (26-Jul-2026). */}
+      <div className="flex justify-end">
+        <button
+          onClick={refetchAll}
+          disabled={loading}
+          className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-text-2 transition-colors motion-safe:duration-150 hover:bg-sidebar-2 disabled:opacity-40"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+          Refresh
+        </button>
+      </div>
 
       {/* Error banner */}
       {(error || experimentsError) && (

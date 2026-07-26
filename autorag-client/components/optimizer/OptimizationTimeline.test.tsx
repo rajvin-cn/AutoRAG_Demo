@@ -37,8 +37,8 @@ describe("OptimizationTimeline", () => {
         currentVersion={2}
       />,
     );
-    expect(screen.getByText("0.720")).toBeInTheDocument();
-    expect(screen.getByText("0.870")).toBeInTheDocument();
+    expect(screen.getByText("72%")).toBeInTheDocument();
+    expect(screen.getByText("87%")).toBeInTheDocument();
   });
 
   it("never fabricates a score for a version that hasn't been evaluated yet", () => {

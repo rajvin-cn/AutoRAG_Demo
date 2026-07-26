@@ -6,22 +6,17 @@
  */
 
 import { Suspense } from "react";
-import { Files } from "lucide-react";
 import DocumentsPageClient from "@/components/documents/DocumentsPageClient";
 import { AppShell } from "@/components/layout/AppShell";
-import { PageHeader } from "@/components/ui/page-header";
 
 export default function DocumentsPage() {
   return (
-    <AppShell title="Documents" mode="builder" hideHeaderBar>
+    <AppShell
+      title="Upload Documents"
+      description="Drop a PDF, DOCX or TXT below — the Ingestion agent parses it, masks PII, chunks it, and embeds it into your pipeline automatically."
+      mode="builder"
+    >
       <div className="flex flex-col gap-6">
-        <PageHeader
-          eyebrow="Build"
-          icon={Files}
-          title="Upload Documents"
-          description="Drop a PDF, DOCX or TXT below — the Ingestion agent parses it, masks PII, chunks it, and embeds it into your pipeline automatically."
-        />
-
         {/* Client Component with Suspense boundary */}
         <Suspense fallback={<DocumentsLoadingSkeleton />}>
           <DocumentsPageClient />

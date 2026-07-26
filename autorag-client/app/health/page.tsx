@@ -8,7 +8,10 @@ import { SystemHealthPageClient } from "@/components/health/SystemHealthPageClie
  */
 export default function HealthPage() {
   return (
-    <AppShell title="System Health" hideHeaderBar>
+    <AppShell
+      title="System Health"
+      description="Live platform health from the FastAPI /health probe. Auto-refreshes every 15s."
+    >
       <SystemHealthPageClient />
     </AppShell>
   );

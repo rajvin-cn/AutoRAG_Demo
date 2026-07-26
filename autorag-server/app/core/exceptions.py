@@ -28,6 +28,24 @@ class PipelineNotFoundError(AutoRAGError):
     """Raised when a pipeline_id does not exist for the given organization."""
 
 
+class PipelineNameExistsError(AutoRAGError):
+    """Raised when creating a pipeline whose name already exists for the org.
+
+    26-Jul-2026 fix (P0 UAT finding): the `uq_pipelines_org_name` unique
+    constraint previously surfaced as an unhandled asyncpg.UniqueViolationError
+    -> sqlalchemy.exc.IntegrityError, which crashed the request without a clean
+    HTTP response. The browser observed this as a bare "TypeError: Failed to
+    fetch" / net::ERR_FAILED with no useful detail -- confirmed via a live
+    repro correlating browser-side fetch exception timestamps against the
+    backend's own traceback log. This exception lets the route return the
+    standard {"status":"error",...} envelope instead.
+    """
+
+    def __init__(self, name: str) -> None:
+        self.name = name
+        super().__init__(f"A pipeline named '{name}' already exists in this organization.")
+
+
 class EvaluationDatasetNotFoundError(AutoRAGError):
     """Raised when a dataset/version/golden-question id does not exist for the given organization."""
 

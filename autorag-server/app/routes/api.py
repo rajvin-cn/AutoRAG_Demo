@@ -18,6 +18,7 @@ from app.routes import (
     improve,
     ingest,
     jobs,
+    marketing,
     observe,
     pipelines,
     projects,
@@ -84,6 +85,16 @@ async def api_health(trace_id: str = Depends(get_trace_id)) -> JSONResponse:
     }
     return JSONResponse(content=body, status_code=status_code)
 
+
+# ─────────────────────────────────────────────────────────────
+# Public Marketing Routes (no auth, no organization scoping)
+# ─────────────────────────────────────────────────────────────
+
+api_router.include_router(
+    marketing.router,
+    prefix="/marketing",
+    tags=["Marketing"],
+)
 
 # ─────────────────────────────────────────────────────────────
 # Core Platform Routes

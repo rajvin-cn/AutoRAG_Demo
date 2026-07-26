@@ -70,7 +70,7 @@ export function AuditKpiStrip() {
 
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-      <StatCard label="Total Events"  value={v(state.total)}       icon={ScrollText}  iconColor="#3B82F6" />
+      <StatCard label="Total Events"  value={v(state.total)}       icon={ScrollText}  iconColor="#0EA5E9" />
       <StatCard label="Security"      value={v(state.security)}    icon={ShieldAlert} iconColor="#F43F5E" />
       <StatCard label="Deployments"   value={v(state.deployments)} icon={Rocket}      iconColor="#10B981" />
       <StatCard label="Rollbacks"     value={v(state.rollbacks)}   icon={RotateCcw}   iconColor="#F59E0B" />
@@ -78,7 +78,7 @@ export function AuditKpiStrip() {
         label="Most Recent"
         value={loading || !state.mostRecent ? "—" : relativeTime(state.mostRecent)}
         icon={Clock}
-        iconColor="#8B5CF6"
+        iconColor="#EA580C"
       />
     </div>
   );

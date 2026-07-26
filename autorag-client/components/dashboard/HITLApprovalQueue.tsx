@@ -49,10 +49,10 @@ export function HITLApprovalQueue({ pipelines, onActionComplete }: HITLApprovalQ
   // was a near-empty ~180px box; the message now lives inline in the header row).
   if (pending.length === 0) {
     return (
-      <section className="d2-card flex min-h-[76px] items-center gap-3 px-4 py-3">
-        <h2 className="shrink-0 text-sm font-semibold text-foreground">HITL Approval Queue</h2>
-        <span className="shrink-0 rounded-full bg-[rgba(15,23,42,0.04)] px-2 py-0.5 text-xs font-semibold text-text-3">0</span>
-        <span className="truncate text-xs text-text-3">
+      <section className="flex min-h-[76px] items-center gap-3 rounded-2xl border border-stone-200/90 bg-white px-4 py-3 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
+        <h2 className="shrink-0 text-sm font-bold text-stone-900">HITL Approval Queue</h2>
+        <span className="shrink-0 rounded-full bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-500">0</span>
+        <span className="truncate text-xs font-medium text-stone-500">
           No runs awaiting approval &middot; borderline evaluations (0.70&ndash;0.84) will appear here
         </span>
       </section>
@@ -60,46 +60,46 @@ export function HITLApprovalQueue({ pipelines, onActionComplete }: HITLApprovalQ
   }
 
   return (
-    <section className="d2-card overflow-hidden">
+    <section className="overflow-hidden rounded-2xl border-t-4 border-t-amber-500 border-x border-b border-stone-200/90 bg-white shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex w-full items-center gap-2 px-4 py-3 text-left hover:bg-accent/5"
+        className="flex w-full items-center gap-2 px-5 py-3.5 text-left hover:bg-amber-50/40"
       >
-        <Chevron className="h-4 w-4 text-text-3" aria-hidden="true" />
-        <h2 className="text-sm font-semibold text-foreground">HITL Approval Queue</h2>
-        <span className="ml-2 rounded-full bg-status-warning/20 px-2 py-0.5 text-xs font-semibold text-status-warning">
+        <Chevron className="h-4 w-4 text-stone-400" aria-hidden="true" />
+        <h2 className="text-sm font-bold text-stone-900">HITL Approval Queue</h2>
+        <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">
           {pending.length}
         </span>
       </button>
 
       {open && (
-        <div className="border-t border-border">
+        <div className="border-t border-stone-100">
           {error && (
-            <p className="px-4 pt-3 text-xs text-status-error" role="alert">
+            <p className="px-5 pt-3 text-xs font-medium text-rose-600" role="alert">
               {error}
             </p>
           )}
 
-          <ul className="divide-y divide-[rgba(15,23,42,0.1)]">
+          <ul className="divide-y divide-stone-100">
             {pending.map((p) => {
               const run = p.latest_run!;
               const busy = actingId === run.id;
               return (
-                <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <li key={p.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-foreground">
+                    <p className="truncate text-sm font-bold text-stone-900">
                       {pipelineDisplayName(p)}
                     </p>
-                    <p className="text-xs text-text-3">
-                      Run <span className="font-mono text-accent">{run.id.slice(0, 8)}</span>
+                    <p className="text-xs font-medium text-stone-500">
+                      Run <span className="font-mono font-bold text-amber-600">{run.id.slice(0, 8)}</span>
                     </p>
                   </div>
 
                   {/* Non-null by construction: `pending` is filtered via isHitlPending(),
                       which now requires unified_score !== null. */}
-                  <span className={`rounded px-2 py-0.5 text-sm font-semibold ${scoreColorClasses(run.unified_score!)}`}>
+                  <span className={`rounded px-2 py-0.5 text-sm font-bold ${scoreColorClasses(run.unified_score!)}`}>
                     {formatScore(run.unified_score)}
                   </span>
 
@@ -108,7 +108,7 @@ export function HITLApprovalQueue({ pipelines, onActionComplete }: HITLApprovalQ
                       type="button"
                       disabled={busy}
                       onClick={() => act(run.id, "approve")}
-                      className="inline-flex items-center gap-1 rounded-md bg-status-success/15 px-3 py-1.5 text-xs font-semibold text-green-700 hover:bg-status-success/25 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-extrabold text-white transition-colors hover:bg-amber-600 disabled:opacity-50"
                     >
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
                       Approve
@@ -117,7 +117,7 @@ export function HITLApprovalQueue({ pipelines, onActionComplete }: HITLApprovalQ
                       type="button"
                       disabled={busy}
                       onClick={() => act(run.id, "reject")}
-                      className="inline-flex items-center gap-1 rounded-md bg-status-error/15 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-status-error/25 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-extrabold text-rose-700 transition-colors hover:bg-rose-100 disabled:opacity-50"
                     >
                       <X className="h-3.5 w-3.5" aria-hidden="true" />
                       Reject

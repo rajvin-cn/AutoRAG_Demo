@@ -9,7 +9,7 @@
 import { Activity, Boxes, Coins, Gauge, ShieldAlert, Timer } from "lucide-react";
 
 import { KPICard } from "@/components/dashboard/KPICard";
-import { scoreColorClasses } from "@/lib/score";
+import { scoreColorClasses, formatScorePercent } from "@/lib/score";
 import { formatCost, formatLatencyMs, type ObserverKPIs } from "@/lib/observer";
 
 interface ObserverKPIGridProps {
@@ -22,7 +22,7 @@ export function ObserverKPIGrid({ kpis }: ObserverKPIGridProps) {
       <KPICard title="Active Pipelines" value={kpis.activePipelines} icon={Boxes} />
       <KPICard
         title="Fleet Quality"
-        value={kpis.avgUnifiedScore === null ? "—" : kpis.avgUnifiedScore.toFixed(2)}
+        value={formatScorePercent(kpis.avgUnifiedScore)}
         icon={Gauge}
         valueClassName={kpis.avgUnifiedScore === null ? undefined : scoreColorClasses(kpis.avgUnifiedScore).split(" ")[0]}
       />

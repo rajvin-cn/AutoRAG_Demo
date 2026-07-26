@@ -75,7 +75,7 @@ export function MetricsDashboard({ data }: Props) {
               labelStyle={TOOLTIP_LABEL_STYLE}
             />
             <ReferenceLine y={3000} stroke="#ef4444" strokeDasharray="4 4" label={{ value: "3s SLA", fill: "#ef4444", fontSize: 10 }} />
-            <Bar dataKey="latency_ms" fill="#3b82f6" radius={[3, 3, 0, 0]} />
+            <Bar dataKey="latency_ms" fill="#0EA5E9" radius={[3, 3, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>

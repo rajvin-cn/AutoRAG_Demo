@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Rocket, CheckCircle, XCircle } from "lucide-react";
 import type { ExperimentRecord } from "@/lib/experiments";
 import { DEPLOY_GATE } from "@/lib/experiments";
+import { formatScorePercent } from "@/lib/score";
 
 interface Props {
   selected: ExperimentRecord[];
@@ -54,7 +55,7 @@ export function PromotionPanel({ selected, onPromote }: Props) {
                 {rec.pipelineName} v{rec.version}
               </span>
               <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs text-emerald-700">
-                {rec.unifiedScore?.toFixed(3)}
+                {formatScorePercent(rec.unifiedScore)}
               </span>
             </div>
             <button
@@ -74,7 +75,7 @@ export function PromotionPanel({ selected, onPromote }: Props) {
             if (!rec) return null;
             return (
               <li key={`done-${id}`} className="flex items-center gap-3 px-4 py-3">
-                <CheckCircle className="h-4 w-4 text-violet-600" />
+                <CheckCircle className="h-4 w-4 text-amber-600" />
                 <span className="text-sm text-text-3">
                   {rec.pipelineName} v{rec.version} — promoted
                 </span>
@@ -87,7 +88,7 @@ export function PromotionPanel({ selected, onPromote }: Props) {
             <XCircle className="h-4 w-4 text-rose-500" />
             <span className="text-sm text-text-3">
               {rec.pipelineName} v{rec.version} — score{" "}
-              <span className="text-rose-500">{rec.unifiedScore?.toFixed(3) ?? "n/a"}</span> below gate
+              <span className="text-rose-500">{formatScorePercent(rec.unifiedScore)}</span> below gate
             </span>
           </li>
         ))}

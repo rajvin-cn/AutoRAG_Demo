@@ -12,7 +12,6 @@ import type {
   QuestionReviewStatus,
 } from "@/types";
 
-import { PageHeader } from "@/components/ui/page-header";
 import { SectionCard } from "@/components/ui/section-card";
 import { ImportExportTab } from "@/components/datasets/ImportExportTab";
 
@@ -72,13 +71,6 @@ export function DatasetsPageClient() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="Evaluation Center"
-        icon={Database}
-        title="Evaluation Datasets"
-        description="Curated, versioned golden-question benchmarks — run the same questions against every pipeline version for an objective comparison."
-      />
-
       {error && (
         <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {error}
@@ -96,13 +88,13 @@ export function DatasetsPageClient() {
               onKeyDown={(e) => e.key === "Enter" && handleCreate()}
               placeholder="New dataset name…"
               aria-label="New dataset name"
-              className="flex-1 rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-indigo-500/30"
+              className="flex-1 rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-amber-500/30"
             />
             <button
               type="button"
               onClick={handleCreate}
               disabled={creating || !newName.trim()}
-              className="flex items-center gap-1 rounded-lg border border-indigo-400/40 bg-indigo-500/15 px-3 py-2 text-xs font-semibold text-indigo-300 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add
             </button>
@@ -129,11 +121,11 @@ export function DatasetsPageClient() {
               onClick={() => setSelectedId(d.id)}
               className={`flex w-full items-center gap-3 rounded-lg border px-3 py-3 text-left ${
                 d.id === selectedId
-                  ? "border-indigo-400/40 bg-indigo-500/10"
+                  ? "border-amber-400/40 bg-amber-500/10"
                   : "border-border bg-card hover:bg-accent/5"
               }`}
             >
-              <Database className="h-4 w-4 shrink-0 text-indigo-300" aria-hidden="true" />
+              <Database className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-semibold text-foreground">{d.name}</div>
                 <div className="truncate text-[11px] text-text-3">
@@ -321,7 +313,7 @@ function DatasetDetail({ dataset }: { dataset: EvaluationDataset }) {
               <button
                 type="button"
                 onClick={() => handleSetLifecycle("published")}
-                className="font-semibold text-indigo-300 hover:underline"
+                className="font-semibold text-amber-700 hover:underline"
               >
                 Mark published
               </button>
@@ -378,7 +370,7 @@ function DatasetDetail({ dataset }: { dataset: EvaluationDataset }) {
                 value={newQuestion}
                 onChange={(e) => setNewQuestion(e.target.value)}
                 placeholder="New golden question…"
-                className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-indigo-500/30"
+                className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-amber-500/30"
               />
               <div className="flex gap-2">
                 <input
@@ -386,13 +378,13 @@ function DatasetDetail({ dataset }: { dataset: EvaluationDataset }) {
                   value={newAnswer}
                   onChange={(e) => setNewAnswer(e.target.value)}
                   placeholder="Reference answer (optional — feeds answer_correctness + recall metrics)"
-                  className="flex-1 rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-indigo-500/30"
+                  className="flex-1 rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-amber-500/30"
                 />
                 <button
                   type="button"
                   onClick={handleAddQuestion}
                   disabled={!newQuestion.trim()}
-                  className="flex items-center gap-1 rounded-lg border border-indigo-400/40 bg-indigo-500/15 px-3 py-2 text-xs font-semibold text-indigo-300 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add
                 </button>
@@ -457,7 +449,7 @@ function DatasetDetail({ dataset }: { dataset: EvaluationDataset }) {
                 key={v.id}
                 className={`flex items-center gap-3 rounded-lg border px-3 py-2 text-xs ${
                   v.id === selectedVersionId
-                    ? "border-indigo-400/40 bg-indigo-500/10"
+                    ? "border-amber-400/40 bg-amber-500/10"
                     : "border-border bg-card"
                 }`}
               >

@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { Play, FlaskConical, Loader2 } from "lucide-react";
 import { apiClient } from "@/services/api-client";
-import type { RetrievalResult } from "@/types";
+import { usePipelines } from "@/hooks/use-pipelines";
+import { pipelineDisplayName } from "@/lib/format";
+import type { RetrievalResult, QueryAnswerResult } from "@/types";
 
 /* Light theme (13-Jul-2026 contrast correction) -- was a dark-gradient card
    left over from the pre-ADR-008 dark shell, unreadable against the light
@@ -21,26 +23,46 @@ const CARD: React.CSSProperties = {
  * `as unknown as RawQueryResponse` and read `unified_score`/`faithfulness`/
  * `cost_usd`/`provider`/`answer` fields that no real backend route has ever
  * returned -- unified_score/faithfulness/cost/provider always silently
- * fell back to fabricated defaults (0, "N/A", "gemini-flash-3.5"). This now
- * uses the real POST /api/v1/retrieve response directly: retrieval-only,
- * no answer generation, no score -- honest about what a retrieval sandbox
- * actually is.
+ * fell back to fabricated defaults (0, "N/A", "gemini-flash-3.5"). This used
+ * the real POST /api/v1/retrieve response directly: retrieval-only, no
+ * answer generation, no score.
+ *
+ * 26-Jul-2026: retrieval-only made this page functionally identical to the
+ * Retrieval Explorer, with no real distinction (direct product review).
+ * Now also calls the real GET /api/v1/query generation endpoint, so this
+ * page genuinely tests the full pipeline (retrieve -> rerank -> generate) a
+ * real end user would hit -- still honest: no unified_score/faithfulness
+ * here either, since that requires a real Evaluator run, not this endpoint.
  */
 export function PlaygroundPageClient() {
+  const { pipelines, isLoading: pipelinesLoading } = usePipelines();
   const [query, setQuery] = useState("");
   const [pipelineId, setPipelineId] = useState("");
   const [topK, setTopK] = useState(5);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<RetrievalResult | null>(null);
+  // 26-Jul-2026: this page previously ran the exact same retrieval-only call
+  // as the Retrieval Explorer, with no real distinction between the two
+  // pages. Query Playground now also calls the real GET /api/v1/query
+  // generation endpoint (retrieve -> rerank -> LLM answer, prompt-constrained
+  // to the provided context) so it genuinely tests the full pipeline an end
+  // user would experience, not just retrieval -- that's the actual
+  // difference from the Retrieval Explorer. A generation failure doesn't
+  // blank out the retrieval result that already succeeded.
+  const [answer, setAnswer] = useState<QueryAnswerResult | null>(null);
+  const [answerError, setAnswerError] = useState<string | null>(null);
+  const [answerLoading, setAnswerLoading] = useState(false);
 
   const handleRun = async () => {
     if (!query.trim() || !pipelineId.trim()) {
-      setError("Both a query and a pipeline ID are required.");
+      setError("A query and a pipeline selection are both required.");
       return;
     }
     setLoading(true);
     setError(null);
+    setAnswer(null);
+    setAnswerError(null);
     try {
       const data = await apiClient.queryRetrieval({
         pipeline_id: pipelineId.trim(),
@@ -50,22 +72,24 @@ export function PlaygroundPageClient() {
       setResult(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Query failed");
-    } finally {
       setLoading(false);
+      return;
+    }
+    setLoading(false);
+
+    setAnswerLoading(true);
+    try {
+      const answerData = await apiClient.queryAnswer({ pipeline_id: pipelineId.trim(), query: query.trim() });
+      setAnswer(answerData);
+    } catch (err) {
+      setAnswerError(err instanceof Error ? err.message : "Answer generation failed");
+    } finally {
+      setAnswerLoading(false);
     }
   };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-      <header>
-        {/* Was rgba(15,23,42,0.06) (near-white) on the light canvas -- effectively invisible
-            after the light-theme migration (13-Jul-2026 readability fix). */}
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: "var(--text-1)", marginBottom: 4 }}>Pipeline Playground</h1>
-        <p style={{ fontSize: 13, color: "var(--text-3)" }}>
-          Sandbox environment — test queries against your pipeline without affecting production.
-          No Unified Score gate enforced.
-        </p>
-      </header>
 
       {/* Sandbox banner */}
       <div style={{
@@ -100,17 +124,26 @@ export function PlaygroundPageClient() {
             />
           </div>
           <div>
-            <label style={{ display: "block", fontSize: 11, color: "var(--text-3)", marginBottom: 6 }}>Pipeline ID</label>
-            <input
+            <label style={{ display: "block", fontSize: 11, color: "var(--text-3)", marginBottom: 6 }}>Pipeline</label>
+            <select
               value={pipelineId}
               onChange={(e) => setPipelineId(e.target.value)}
-              placeholder="optional"
+              disabled={pipelinesLoading}
               style={{
                 width: "100%", padding: "9px 12px",
                 background: "rgba(15,23,42,0.04)", border: "1px solid hsl(var(--border))",
                 borderRadius: 8, color: "var(--text-1)", fontSize: 13,
               }}
-            />
+            >
+              <option value="">
+                {pipelinesLoading ? "Loading pipelines…" : pipelines.length === 0 ? "No pipelines" : "Select a pipeline…"}
+              </option>
+              {pipelines.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {pipelineDisplayName(p)}
+                </option>
+              ))}
+            </select>
           </div>
           <div>
             <label style={{ display: "block", fontSize: 11, color: "var(--text-3)", marginBottom: 6 }}>Top-K</label>
@@ -154,12 +187,53 @@ export function PlaygroundPageClient() {
         </div>
       )}
 
-      {/* Result — real retrieval-only data (POST /api/v1/retrieve never
-          generates an answer or a score; that's /query + /evaluate's job). */}
+      {/* Answer — real generation via GET /api/v1/query. This is what
+          actually distinguishes Query Playground from the Retrieval
+          Explorer: it runs the full retrieve -> rerank -> generate pipeline
+          a real end user would hit, not just retrieval. */}
+      {(answerLoading || answer || answerError) && (
+        <div style={CARD}>
+          <h3 style={{ fontSize: 12, fontWeight: 700, color: "#FBBF24", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>
+            Answer
+          </h3>
+          {answerLoading && (
+            <div style={{ fontSize: 13, color: "var(--text-3)", display: "flex", alignItems: "center", gap: 8 }}>
+              <Loader2 style={{ width: 14, height: 14, animation: "spin 1s linear infinite" }} /> Generating answer…
+            </div>
+          )}
+          {answerError && !answerLoading && (
+            <div style={{ fontSize: 13, color: "#B42318" }}>{answerError}</div>
+          )}
+          {answer && !answerLoading && (
+            <>
+              <p style={{ fontSize: 14, color: "var(--text-1)", lineHeight: 1.6, marginBottom: 12, whiteSpace: "pre-wrap" }}>
+                {answer.answer}
+              </p>
+              <div style={{ fontSize: 11, color: "var(--text-3)", display: "flex", gap: 14, flexWrap: "wrap" }}>
+                <span>{answer.retrieval_count} chunk{answer.retrieval_count === 1 ? "" : "s"} used</span>
+                <span>{answer.latency_ms}ms</span>
+                {answer.citations.length > 0 && (
+                  <span>
+                    Sources:{" "}
+                    {Array.from(new Set(answer.citations.map((c) => c.page).filter((p): p is number => p !== null)))
+                      .sort((a, b) => a - b)
+                      .map((p) => `p.${p}`)
+                      .join(", ")}
+                  </span>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* Retrieval detail — real retrieval-only data from POST /api/v1/retrieve,
+          shown alongside the generated answer above so users can inspect
+          exactly what context produced it. */}
       {result ? (
         <div style={CARD}>
           <h3 style={{ fontSize: 12, fontWeight: 700, color: "#FBBF24", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 16 }}>
-            Retrieval Result
+            Retrieved Context
           </h3>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 16 }}>
@@ -200,7 +274,26 @@ export function PlaygroundPageClient() {
       ) : !loading && (
         <div style={{ ...CARD, textAlign: "center", padding: 40 }}>
           <FlaskConical style={{ width: 32, height: 32, color: "var(--text-3)", margin: "0 auto 12px" }} />
-          <div style={{ fontSize: 14, color: "var(--text-3)" }}>Enter a query and click Run to test your pipeline</div>
+          <div style={{ fontSize: 14, color: "var(--text-3)", marginBottom: 14 }}>
+            Enter a query and click Run to test your pipeline
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8 }}>
+            {["What was the company's revenue in FY2025?", "Summarize the chairman's message.", "What are the major risk factors?"].map(
+              (example) => (
+                <button
+                  key={example}
+                  type="button"
+                  onClick={() => setQuery(example)}
+                  style={{
+                    padding: "6px 12px", borderRadius: 999, fontSize: 12, color: "var(--text-2)",
+                    background: "rgba(15,23,42,0.04)", border: "1px solid hsl(var(--border))", cursor: "pointer",
+                  }}
+                >
+                  {example}
+                </button>
+              ),
+            )}
+          </div>
         </div>
       )}
     </div>

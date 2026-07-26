@@ -59,17 +59,17 @@ export function NeedsAttention({ pipelines, isLoading }: NeedsAttentionProps) {
 
   if (loading) {
     return (
-      <div className="d2-card flex min-h-[76px] items-center px-4 py-3">
-        <p className="text-xs text-text-3">Checking pipeline health…</p>
+      <div className="flex min-h-[76px] items-center rounded-2xl border border-stone-200/90 bg-white px-4 py-3 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
+        <p className="text-xs font-medium text-stone-500">Checking pipeline health…</p>
       </div>
     );
   }
 
   if (alerts.length === 0) {
     return (
-      <div className="d2-card flex min-h-[76px] items-center gap-3 px-4 py-3">
-        <CheckCircle2 className="h-4 w-4 shrink-0 text-green-500" aria-hidden="true" />
-        <p className="text-xs text-text-3">
+      <div className="flex min-h-[76px] items-center gap-2.5 rounded-2xl border border-emerald-200/80 bg-emerald-50/80 px-4 py-3">
+        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+        <p className="text-xs font-medium leading-snug text-emerald-900">
           All monitored pipelines within thresholds — no quality, faithfulness, or latency breaches.
         </p>
       </div>
@@ -77,21 +77,21 @@ export function NeedsAttention({ pipelines, isLoading }: NeedsAttentionProps) {
   }
 
   return (
-    <div className="d2-card px-4 py-3">
-      <ul className="divide-y divide-[rgba(15,23,42,0.1)]">
+    <div className="rounded-2xl border border-stone-200/90 bg-white px-4 py-3 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
+      <ul className="divide-y divide-stone-100">
         {alerts.map((alert) => {
           const style = SEVERITY_STYLE[alert.severity];
           return (
             <li key={alert.id} className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0">
               <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${style.dot}`} aria-hidden="true" />
               <div className="min-w-0 flex-1">
-                <p className="text-sm text-foreground">
-                  <span className={`font-medium ${style.text}`}>{alert.category}</span>
-                  <span className="text-text-3"> · {alert.pipelineLabel}</span>
+                <p className="text-sm text-stone-900">
+                  <span className={`font-bold ${style.text}`}>{alert.category}</span>
+                  <span className="text-stone-500"> · {alert.pipelineLabel}</span>
                 </p>
-                <p className="text-xs text-text-3">{alert.message}</p>
+                <p className="text-xs font-medium text-stone-500">{alert.message}</p>
               </div>
-              <Link href="/observe" className="shrink-0 text-xs font-bold text-accent hover:text-light_bronze-300">
+              <Link href="/observe" className="shrink-0 text-xs font-bold text-orange-600 hover:text-orange-700">
                 Diagnose →
               </Link>
             </li>

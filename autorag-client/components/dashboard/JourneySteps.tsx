@@ -59,38 +59,35 @@ const FAILED_LABEL: Record<number, string> = {
  * current -- action genuinely requires human approval, not a permanent
  * step color. */
 const CARD_STATE_CLASSES: Record<StepState, string> = {
-  // Each non-neutral tone is the #182235 base pre-blended with ~5% of its
-  // status color (Tailwind's bg-* utilities all set background-color, so
-  // two of them can't actually layer -- computed as a single hex instead).
-  done:    "bg-ws-2 border-emerald-500/25 hover:border-emerald-500/40",
-  active:  "bg-ws-2 border-blue-500/40 shadow-[0_0_0_1px_rgba(59,130,246,0.15)] hover:border-blue-500/55",
-  pending: "bg-ws-2 border-violet-500/40 shadow-[0_0_0_1px_rgba(139,92,246,0.15)] hover:border-violet-500/55",
-  blocked: "bg-ws-2 border-rose-500/30 hover:border-rose-500/45",
-  todo:    "bg-ws-2 border-border hover:border-border",
+  done:    "bg-white border-t-4 border-t-emerald-500 border-x border-b border-stone-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md",
+  active:  "bg-white border-t-4 border-t-orange-500 border-x border-b border-stone-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md",
+  pending: "bg-white border-t-4 border-t-amber-500 border-x border-b border-stone-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md",
+  blocked: "bg-white border-t-4 border-t-rose-500 border-x border-b border-stone-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md",
+  todo:    "bg-white border-t-4 border-t-stone-200 border-x border-b border-stone-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md",
 };
 
 const BADGE_STATE_CLASSES: Record<StepState, string> = {
-  done: "bg-emerald-500/15 text-emerald-400 ring-1 ring-inset ring-emerald-500/25",
-  active: "bg-blue-500/15 text-blue-300 ring-1 ring-inset ring-blue-500/30",
-  pending: "bg-violet-500/15 text-violet-300 ring-1 ring-inset ring-violet-500/30",
-  blocked: "bg-rose-500/15 text-rose-400 ring-1 ring-inset ring-rose-500/25",
-  todo: "bg-accent/5 text-text-3 ring-1 ring-inset ring-white/10",
+  done: "bg-emerald-100 text-emerald-700",
+  active: "bg-orange-100 text-orange-700",
+  pending: "bg-amber-100 text-amber-800",
+  blocked: "bg-rose-100 text-rose-700",
+  todo: "bg-stone-100 text-stone-600",
 };
 
 const ICON_STATE_CLASSES: Record<StepState, string> = {
-  done: "text-emerald-400",
-  active: "text-blue-400",
-  pending: "text-violet-400",
-  blocked: "text-rose-400",
-  todo: "text-text-3",
+  done: "text-emerald-500",
+  active: "text-orange-500",
+  pending: "text-amber-500",
+  blocked: "text-rose-500",
+  todo: "text-stone-400",
 };
 
-const LABEL_STATE_CLASSES: Record<StepState, string> = {
-  done: "text-emerald-400",
-  active: "text-blue-400",
-  pending: "text-violet-400",
-  blocked: "text-rose-400",
-  todo: "text-text-3",
+const BUTTON_STATE_CLASSES: Record<StepState, string> = {
+  done: "bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200/80",
+  active: "bg-amber-500 hover:bg-amber-600 text-white shadow-xs",
+  pending: "bg-amber-500 hover:bg-amber-600 text-white shadow-xs",
+  blocked: "bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200",
+  todo: "bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200/80",
 };
 
 /** Compact guided 4-step journey — every card shows live completion state,
@@ -100,50 +97,45 @@ export function JourneySteps({ progress }: { progress: JourneyProgress }) {
   const states = STEPS.map((s) => stateFor(s.step, progress));
 
   return (
-    <div className="relative">
-      {/* Connecting progress line — fills as steps complete, sits behind badges */}
-      <div className="pointer-events-none absolute left-0 right-0 top-[27px] hidden h-px bg-white/10 sm:block" aria-hidden="true">
-        <div
-          className="h-full bg-emerald-500/50 transition-all duration-500"
-          style={{ width: `${(states.filter((s) => s === "done").length / (STEPS.length - 1)) * 100}%` }}
-        />
-      </div>
-
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {STEPS.map((s, i) => {
-          const state = states[i];
-          const Icon = s.icon;
-          return (
-            <Link
-              key={s.step}
-              href={s.href}
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {STEPS.map((s, i) => {
+        const state = states[i];
+        const Icon = s.icon;
+        const buttonLabel =
+          state === "done" ? "Review" : state === "pending" ? "Review & Approve" : state === "active" ? "Start now" : state === "blocked" ? "Investigate" : "Open";
+        return (
+          <Link
+            key={s.step}
+            href={s.href}
+            className={cn(
+              "group flex flex-col justify-between gap-3 rounded-2xl p-5 transition-all motion-safe:duration-200",
+              CARD_STATE_CLASSES[state],
+            )}
+          >
+            <div>
+              <div className="mb-3 flex items-center justify-between">
+                <span className={cn("flex h-8 w-8 items-center justify-center rounded-xl text-xs font-black", BADGE_STATE_CLASSES[state])}>
+                  {state === "done" ? <Check className="h-4 w-4" aria-hidden="true" /> : s.step}
+                </span>
+                <Icon className={cn("h-4 w-4", ICON_STATE_CLASSES[state])} aria-hidden="true" />
+              </div>
+              <h3 className="text-sm font-bold text-stone-900">{s.title}</h3>
+              <p className="mt-1 text-xs font-medium leading-relaxed text-stone-500">
+                {state === "done" ? `✓ ${s.doneLabel}` : state === "blocked" ? `⚠ ${FAILED_LABEL[s.step] ?? "Blocked"}` : s.desc}
+              </p>
+            </div>
+            <span
               className={cn(
-                "group relative flex flex-col gap-2 rounded-xl border p-3.5 transition-all motion-safe:duration-200",
-                CARD_STATE_CLASSES[state],
+                "inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-extrabold transition-colors",
+                BUTTON_STATE_CLASSES[state],
               )}
             >
-              <div className="flex items-center justify-between">
-                <span className={cn("flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold", BADGE_STATE_CLASSES[state])}>
-                  {state === "done" ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : s.step}
-                </span>
-                <Icon className={cn("h-3.5 w-3.5", ICON_STATE_CLASSES[state])} aria-hidden="true" />
-              </div>
-              <div>
-                <h3 className="font-head text-[13px] font-bold text-foreground">
-                  {s.title}
-                </h3>
-                <p className="mt-0.5 text-[11px] font-medium leading-snug text-text-3">
-                  {state === "done" ? `✓ ${s.doneLabel}` : state === "blocked" ? `⚠ ${FAILED_LABEL[s.step] ?? "Blocked"}` : s.desc}
-                </p>
-              </div>
-              <span className={cn("mt-auto inline-flex items-center gap-1 text-[11px] font-bold", LABEL_STATE_CLASSES[state])}>
-                {state === "done" ? "Review" : state === "pending" ? "Review & Approve" : state === "active" ? "Start now" : state === "blocked" ? "Investigate" : "Open"}
-                <ArrowRight className="h-3 w-3 transition-transform motion-safe:duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-              </span>
-            </Link>
-          );
-        })}
-      </div>
+              {buttonLabel}
+              <ArrowRight className="h-3.5 w-3.5 transition-transform motion-safe:duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+            </span>
+          </Link>
+        );
+      })}
     </div>
   );
 }

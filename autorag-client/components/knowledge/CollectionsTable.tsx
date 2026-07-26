@@ -7,7 +7,8 @@
  */
 
 import { Card } from "@/components/ui/card";
-import type { Collection, IndexHealthStatus } from "@/lib/knowledge";
+import { formatBytes, STATUS_LABEL, type Collection, type IndexHealthStatus } from "@/lib/knowledge";
+import { relativeTime } from "@/lib/format";
 
 interface CollectionsTableProps {
   collections: Collection[];
@@ -46,6 +47,8 @@ export function CollectionsTable({ collections, selected, onSelect, isLoading }:
             <th scope="col" className="px-4 py-3 font-medium">Docs</th>
             <th scope="col" className="px-4 py-3 font-medium">Chunks</th>
             <th scope="col" className="px-4 py-3 font-medium">Indexed</th>
+            <th scope="col" className="px-4 py-3 font-medium">Storage</th>
+            <th scope="col" className="px-4 py-3 font-medium">Last Updated</th>
             <th scope="col" className="px-4 py-3 font-medium">Status</th>
           </tr>
         </thead>
@@ -66,8 +69,10 @@ export function CollectionsTable({ collections, selected, onSelect, isLoading }:
                 <td className="px-4 py-3 font-mono text-text-2">{c.documentCount}</td>
                 <td className="px-4 py-3 font-mono text-text-2">{c.chunkCount.toLocaleString()}</td>
                 <td className="px-4 py-3 font-mono text-text-2">{c.indexedChunks.toLocaleString()}</td>
-                <td className={`px-4 py-3 text-xs font-medium capitalize ${STATUS_TEXT[c.status]}`}>
-                  {c.status}
+                <td className="px-4 py-3 font-mono text-text-2">{formatBytes(c.storageBytes)}</td>
+                <td className="px-4 py-3 text-text-3">{relativeTime(c.lastUpdatedAt)}</td>
+                <td className={`px-4 py-3 text-xs font-medium ${STATUS_TEXT[c.status]}`}>
+                  {STATUS_LABEL[c.status]}
                 </td>
               </tr>
             );

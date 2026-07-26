@@ -2,35 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ---- Design System Tokens (Blue/Indigo/Orange, 25-Jul-2026)
-   Reskins the whole authenticated app to match the public landing page's
-   palette (components/marketing/), superseding ADR-010's earth-tone scheme
-   per explicit direction. Structure unchanged from ADR-010: light is the
-   default, dark is a real opt-in via the `.dark` class (next-themes,
+/* ---- Design System Tokens (Warm Stone/Amber/Orange, 26-Jul-2026)
+   Retheme starting with /dashboard, page-by-page per explicit direction --
+   supersedes the 25-Jul-2026 blue/indigo reskin. Structure unchanged: light
+   is the default, dark is a real opt-in via the `.dark` class (next-themes,
    ThemeProvider in app/layout.tsx) — only the hue values changed. ---- */
 :root {
   /* Sidebar palette (light chrome) */
-  --sidebar-0: #f1f5f9;
-  --sidebar-1: #f1f5f9;
-  --sidebar-2: #f8fafc;
+  --sidebar-0: #F5F1EA;
+  --sidebar-1: #F5F1EA;
+  --sidebar-2: #FAF8F5;
   /* Workspace palette (light, default) */
-  --ws-0: #f8fafc;
+  --ws-0: #FAF8F5;
   --ws-1: #ffffff;
-  --ws-2: #f8fafc;
-  --ws-3: #eef2ff;
+  --ws-2: #F5F1EA;
+  --ws-3: #FDF3E7;
   /* Brand */
-  --brand-1: #4f46e5;
-  --brand-2: #7c3aed;
+  --brand-1: #F59E0B;
+  --brand-2: #EA580C;
   /* Semantic status — kept independent of the brand palette (functional signals) */
   --ds-success: #10B981;
   --ds-warning: #F59E0B;
   --ds-error:   #EF4444;
   --ds-cyan:    #06B6D4;
   /* Text (dark-on-light workspace) */
-  --text-1: #0f172a;
-  --text-2: #334155;
-  --text-3: #64748b;
-  --text-4: #4f46e5;
+  --text-1: #1C1917;
+  --text-2: #44403C;
+  --text-3: #57534E;
+  --text-4: #F59E0B;
   /* Font */
   --font-head: 'Space Grotesk', sans-serif;
   /* Radius */
@@ -38,25 +37,25 @@
   /* Motion */
   --m-fast: 150ms; --m-normal: 250ms;
   /* shadcn/ui CSS vars — light (default) */
-  --background:       210 40% 98%;
-  --foreground:       222 47% 11%;
+  --background:       40 33% 97%;
+  --foreground:       24 10% 10%;
   --card:             0 0% 100%;
-  --card-foreground:  222 47% 11%;
+  --card-foreground:  24 10% 10%;
   --popover:          0 0% 100%;
-  --popover-foreground: 222 47% 11%;
-  --primary:          243 75% 59%;
-  --primary-foreground: 210 40% 98%;
-  --secondary:        226 100% 97%;
-  --secondary-foreground: 222 47% 11%;
-  --muted:            210 40% 96%;
-  --muted-foreground: 215 16% 47%;
-  --accent:           226 100% 94%;
-  --accent-foreground: 222 47% 11%;
+  --popover-foreground: 24 10% 10%;
+  --primary:          38 92% 50%;
+  --primary-foreground: 0 0% 100%;
+  --secondary:        48 100% 96%;
+  --secondary-foreground: 24 10% 10%;
+  --muted:            60 5% 96%;
+  --muted-foreground: 24 6% 35%;
+  --accent:           48 96% 89%;
+  --accent-foreground: 24 10% 10%;
   --destructive:      0 84% 60%;
   --destructive-foreground: 210 40% 98%;
-  --border:           214 32% 91%;
-  --input:            214 32% 91%;
-  --ring:             243 75% 59%;
+  --border:           20 6% 90%;
+  --input:            20 6% 90%;
+  --ring:             38 92% 50%;
   --radius: 0.5rem;
   color-scheme: light;
 }
@@ -165,13 +164,21 @@ body {
     background: var(--ws-3);
   }
 
-  /* Cards tier — primary/statement card (Glass Card). */
+  /* Cards tier — primary/statement card (Glass Card). 26-Jul-2026: border
+     darkened from a near-invisible hairline to a genuinely visible stone
+     edge, with an amber glow on hover -- "make card borders slightly dark
+     and fancy" (explicit request). */
   .glass-card {
     position: relative;
     background: hsl(var(--card));
-    border: 1px solid hsl(var(--border) / 0.6);
+    border: 1px solid rgba(87, 83, 78, 0.22);
     border-radius: 1.5rem;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .glass-card:hover {
+    border-color: rgba(245, 158, 11, 0.35);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08), 0 16px 32px -12px rgba(245, 158, 11, 0.2);
   }
   /* Accent command-rail on the left edge -- opt-in via .glass-card-rail
      on surfaces that are the primary/command element of a page (e.g. a hero). */
@@ -189,14 +196,14 @@ body {
   /* Cards tier — standard panel card (frontend_design.md §5) */
   .panel-card {
     background: hsl(var(--card));
-    border: 1px solid hsl(var(--border) / 0.6);
+    border: 1px solid rgba(87, 83, 78, 0.22);
     border-radius: 1.25rem;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px -12px rgba(15, 23, 42, 0.12);
     transition: box-shadow 150ms ease, border-color 150ms ease;
   }
   .panel-card:hover {
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08), 0 16px 32px -12px rgba(79, 70, 229, 0.18);
-    border-color: hsl(var(--border));
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08), 0 16px 32px -12px rgba(245, 158, 11, 0.18);
+    border-color: rgba(245, 158, 11, 0.35);
   }
 
   /* KPI tile tier -- recessed below Cards. 4px colored top accent is drawn
@@ -206,13 +213,14 @@ body {
   .kpi-tile {
     position: relative;
     background: var(--ws-2);
-    border: 1px solid hsl(var(--border) / 0.5);
+    border: 1px solid rgba(87, 83, 78, 0.2);
     border-radius: 1rem;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-    transition: box-shadow 150ms ease;
+    transition: box-shadow 150ms ease, border-color 150ms ease;
     overflow: hidden;
   }
   .kpi-tile:hover {
+    border-color: rgba(245, 158, 11, 0.3);
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
   }
 
@@ -251,23 +259,21 @@ body {
   .d2-hero {
     position: relative;
     background-color: hsl(var(--card));
-    background-image: linear-gradient(180deg, rgba(79, 70, 229, 0.10) 0%, transparent 45%), linear-gradient(180deg, var(--sidebar-2), hsl(var(--card)));
-    border: 1px solid hsl(var(--border) / 0.7);
-    border-top-color: rgba(79, 70, 229, 0.28);
+    background-image: linear-gradient(180deg, rgba(245, 158, 11, 0.10) 0%, transparent 45%), linear-gradient(180deg, var(--sidebar-2), hsl(var(--card)));
+    border: 1px solid rgba(87, 83, 78, 0.25);
+    border-top-color: rgba(245, 158, 11, 0.3);
     border-radius: 1.5rem;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px -12px rgba(15, 23, 42, 0.12);
   }
-  .d2-hero::before { content: ""; position: absolute; left: 0; top: 0.75rem; bottom: 0.75rem; width: 4px; border-radius: 9999px; background: var(--brand-1); box-shadow: 0 0 12px 1px rgba(79,70,229,0.4); }
-  /* Borderless, shadow-elevated (25-Jul-2026, strengthened same day) — matches
-     components/ui/card.tsx's Card primitive. Bumped from a barely-visible
-     shadow to a genuinely "floating" one (Dasher's .card-lg reference used a
-     pronounced $box-shadow-xl, not a hairline lift) after the first pass read
-     as no different from the old bordered-flat card against this theme's
-     near-white page background. */
-  .d2-card { background: hsl(var(--card)); border-radius: 1rem; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 32px -10px rgba(15, 23, 42, 0.22); transition: box-shadow 200ms ease; }
-  .d2-card:hover { box-shadow: 0 4px 8px rgba(15, 23, 42, 0.08), 0 26px 48px -14px rgba(79, 70, 229, 0.35); }
-  .d2-kpi-tile { position: relative; background: var(--ws-2); border: 1px solid hsl(var(--border) / 0.5); border-radius: 1rem; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05); transition: box-shadow 150ms ease; overflow: hidden; }
-  .d2-kpi-tile:hover { box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
+  .d2-hero::before { content: ""; position: absolute; left: 0; top: 0.75rem; bottom: 0.75rem; width: 4px; border-radius: 9999px; background: var(--brand-1); box-shadow: 0 0 12px 1px rgba(245,158,11,0.4); }
+  /* 26-Jul-2026: given a genuinely visible stone border + amber glow on
+     hover ("make card borders slightly dark and fancy", explicit request) --
+     was borderless (25-Jul-2026 shadow-only pass), pure shadow alone read as
+     flat against this theme's near-white page background. */
+  .d2-card { background: hsl(var(--card)); border: 1px solid rgba(87, 83, 78, 0.22); border-radius: 1rem; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 32px -10px rgba(15, 23, 42, 0.22); transition: border-color 200ms ease, box-shadow 200ms ease; }
+  .d2-card:hover { border-color: rgba(245, 158, 11, 0.4); box-shadow: 0 4px 8px rgba(15, 23, 42, 0.08), 0 26px 48px -14px rgba(245, 158, 11, 0.35); }
+  .d2-kpi-tile { position: relative; background: var(--ws-2); border: 1px solid rgba(87, 83, 78, 0.2); border-radius: 1rem; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05); transition: border-color 150ms ease, box-shadow 150ms ease; overflow: hidden; }
+  .d2-kpi-tile:hover { border-color: rgba(245, 158, 11, 0.3); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
   .d2-section-rule { display: inline-block; width: 3px; height: 14px; border-radius: 9999px; background: var(--brand-1); }
   .d2-eyebrow { font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; font-weight: 700; color: var(--text-3); }
 }
@@ -294,8 +300,8 @@ body {
 }
 .ds-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(79, 70, 229, 0.30);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 16px 32px -12px rgba(79, 70, 229, 0.18);
+  border-color: rgba(245, 158, 11, 0.30);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 16px 32px -12px rgba(245, 158, 11, 0.18);
 }
 /* Subtle panel within card */
 .ds-panel {
@@ -325,15 +331,15 @@ body {
    the brand palette (same rationale as status colors above). */
 .ai-ring {
   position: absolute; border-radius: 50%;
-  border: 1px solid rgba(79,70,229,0.28);
+  border: 1px solid rgba(245,158,11,0.28);
 }
 .ai-ring-1 { width: 220px; height: 220px; border-style: dashed; animation: spinCW  18s linear infinite; }
 .ai-ring-2 { width: 170px; height: 170px;                       animation: spinCCW 26s linear infinite; }
 .ai-ring-3 { width: 120px; height: 120px; border-color: rgba(6,182,212,0.35); }
 .ai-orb {
   width: 88px; height: 88px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #c7d2fe, #4f46e5 45%, #3730a3 100%);
-  box-shadow: 0 0 40px 6px rgba(55,48,163,0.45), 0 0 90px 20px rgba(79,70,229,0.25);
+  background: radial-gradient(circle at 35% 30%, #fde68a, #f59e0b 45%, #c2410c 100%);
+  box-shadow: 0 0 40px 6px rgba(194,65,12,0.45), 0 0 90px 20px rgba(245,158,11,0.25);
   animation: coreBreathe 3.6s ease-in-out infinite;
   display: flex; align-items: center; justify-content: center;
   z-index: 2; position: relative;
@@ -342,7 +348,7 @@ body {
   position: absolute; width: 5px; height: 5px; border-radius: 50%;
 }
 .ai-p1 { background: #06B6D4; box-shadow: 0 0 8px 2px rgba(6,182,212,0.8);   animation: orbitParticle 6s  linear infinite; }
-.ai-p2 { background: #7C3AED; box-shadow: 0 0 8px 2px rgba(124,58,237,0.8); animation: orbitParticle 8s  linear infinite reverse; }
+.ai-p2 { background: #EA580C; box-shadow: 0 0 8px 2px rgba(234,88,12,0.8); animation: orbitParticle 8s  linear infinite reverse; }
 .ai-p3 { background: #34d399; box-shadow: 0 0 8px 2px rgba(52,211,153,0.8);  animation: orbitParticle 10s linear infinite; }
 
 /* Status pulse dot */
@@ -367,7 +373,7 @@ body {
   background: #10B981; box-shadow: 0 0 0 3px rgba(16,185,129,0.20);
 }
 .pipe-step-current .pipe-dot {
-  background: var(--brand-1); box-shadow: 0 0 0 4px rgba(79,70,229,0.25);
+  background: var(--brand-1); box-shadow: 0 0 0 4px rgba(245,158,11,0.25);
   animation: pulseDot 1.8s ease-out infinite;
 }
 .pipe-step-pending .pipe-dot { background: var(--ws-2); border-color: hsl(var(--border)); }
@@ -461,19 +467,19 @@ body {
 
 .glass-panel-interactive:hover {
   background: #ffffff;
-  border-color: rgba(99, 102, 241, 0.4);
-  box-shadow: 0 12px 32px -8px rgba(99, 102, 241, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+  border-color: rgba(245, 158, 11, 0.4);
+  box-shadow: 0 12px 32px -8px rgba(245, 158, 11, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
   transform: translateY(-2px);
 }
 
 .text-gradient-primary {
-  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 50%, #2563eb 100%);
+  background: linear-gradient(135deg, #f59e0b 0%, #ea580c 50%, #f59e0b 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .text-gradient-brand {
-  background: linear-gradient(135deg, #1d4ed8 0%, #6d28d9 50%, #059669 100%);
+  background: linear-gradient(135deg, #ea580c 0%, #f59e0b 50%, #059669 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }

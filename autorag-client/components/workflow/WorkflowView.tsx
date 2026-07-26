@@ -93,7 +93,7 @@ export function WorkflowView() {
       }}>
         <div style={{
           position: "absolute", top: 0, left: "5%", right: "5%", height: 2,
-          background: "linear-gradient(90deg,transparent,#2563EB,#7C3AED,#06B6D4,transparent)",
+          background: "linear-gradient(90deg,transparent,#F59E0B,#EA580C,#06B6D4,transparent)",
           backgroundSize: "200% 100%",
           animation: "wvTopBar 4s linear infinite",
         }} />
@@ -319,8 +319,8 @@ export function WorkflowView() {
             Loop Rules
           </div>
           {[
-            { label: "Max retries",    value: "3 iterations",             color: "#7C3AED" },
-            { label: "LLM failover",   value: "Gemini → KiMi → Gemini 3.5", color: "#3B82F6" },
+            { label: "Max retries",    value: "3 iterations",             color: "#EA580C" },
+            { label: "LLM failover",   value: "Gemini → KiMi → Gemini 3.5", color: "#0EA5E9" },
             { label: "Hard block",     value: "Faithfulness < 0.50",      color: "#EF4444" },
             { label: "Checkpoint",     value: "PostgresSaver per node",    color: "#06B6D4" },
             { label: "State",          value: "GraphState — 76 fields",   color: "#10B981" },

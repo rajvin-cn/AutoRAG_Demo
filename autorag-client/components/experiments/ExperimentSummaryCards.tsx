@@ -8,6 +8,7 @@
 import { FlaskConical, Play, CheckCircle2, Trophy, Clock } from "lucide-react";
 
 import { StatCard } from "@/components/ui/stat-card";
+import { formatScorePercent } from "@/lib/score";
 import type { ExperimentSummary } from "@/lib/experiments";
 
 interface Props {
@@ -28,7 +29,7 @@ export function ExperimentSummaryCards({ summary, loading }: Props) {
 
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-      <StatCard label="Total Experiments" value={summary.total} icon={FlaskConical} iconColor="#3B82F6" />
+      <StatCard label="Total Experiments" value={summary.total} icon={FlaskConical} iconColor="#0EA5E9" />
       <StatCard
         label="Active"
         value={summary.active}
@@ -45,7 +46,7 @@ export function ExperimentSummaryCards({ summary, loading }: Props) {
       />
       <StatCard
         label="Best Unified Score"
-        value={summary.bestUnifiedScore !== null ? summary.bestUnifiedScore.toFixed(3) : "—"}
+        value={formatScorePercent(summary.bestUnifiedScore)}
         icon={Trophy}
         iconColor="#F59E0B"
         delta={
@@ -58,7 +59,7 @@ export function ExperimentSummaryCards({ summary, loading }: Props) {
         label="Avg Latency"
         value={summary.avgLatencyMs !== null ? `${Math.round(summary.avgLatencyMs)} ms` : "—"}
         icon={Clock}
-        iconColor="#8B5CF6"
+        iconColor="#EA580C"
         delta={{ value: "p95 across scored runs", direction: "up" }}
       />
     </div>

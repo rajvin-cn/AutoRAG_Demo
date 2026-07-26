@@ -177,17 +177,8 @@ export function AgentStatePageClient() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
 
-      {/* Header */}
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-        <div>
-          <h1 style={{ fontSize: 24, fontWeight: 700, color: "var(--text-1)", marginBottom: 4 }}>
-            LangGraph State Viewer
-          </h1>
-          <p style={{ fontSize: 13, color: "var(--text-3)" }}>
-            Live GraphState inspection — 76 fields across 9 agent nodes · Trace:{" "}
-            <code style={{ color: "#7C9DFF", fontSize: 11 }}>018fcf7c-0d73-7e8a-b4f5-5e4f8f3a1b2c</code>
-          </p>
-        </div>
+      {/* Header — title/description now come from the shared page hero (AppShell) */}
+      <header style={{ display: "flex", justifyContent: "flex-end", alignItems: "flex-start" }}>
         <div style={{ display: "flex", gap: 8 }}>
           <div style={{ padding: "6px 12px", borderRadius: 6, background: "#10B98120", border: "1px solid #10B98140", fontSize: 12, color: "#10B981", display: "flex", alignItems: "center", gap: 6 }}>
             <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#10B981" }} />

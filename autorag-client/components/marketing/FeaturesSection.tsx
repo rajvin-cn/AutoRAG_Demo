@@ -1,6 +1,6 @@
 "use client";
 
-import { Layers, Cpu, ShieldCheck, Activity, GitCommit, Lock, CheckCircle2, ArrowUpRight, Zap } from "lucide-react";
+import { Layers, Cpu, ShieldCheck, Activity, GitCommit, Lock, Brain, Rocket, CheckCircle2, ArrowUpRight, Zap } from "lucide-react";
 
 interface Feature {
   id: string;
@@ -16,63 +16,83 @@ interface Feature {
 const FEATURES: Feature[] = [
   {
     id: "hybrid-retrieval",
-    title: "Hybrid Retrieval Engine",
-    category: "RETRIEVAL CORE",
-    description: "Fuses Sparse BM25 keyword matching with Dense Vector embeddings and Cohere cross-encoder reranking for pinpoint context extraction.",
+    title: "Hybrid Retrieval",
+    category: "HYBRID RETRIEVAL",
+    description: "Fuses Sparse BM25 keyword matching with Dense Vector embeddings and cross-encoder reranking for pinpoint context extraction.",
     icon: "Layers",
-    metricLabel: "MRR Score",
-    metricValue: "0.948",
+    metricLabel: "Retrieval Stack",
+    metricValue: "4-Stage Pipeline",
     highlights: ["Multi-Vector Indexing", "Reciprocal Rank Fusion (RRF)", "HyDE Expansion"],
   },
   {
     id: "multi-llm",
-    title: "Multi-LLM Orchestration",
-    category: "MODEL AGNOSTIC",
-    description: "Seamlessly route requests between Gemini 1.5 Pro, Claude 3.5 Sonnet, GPT-4o, and self-hosted Llama 3 based on cost, latency, or compliance.",
+    title: "Multi-Model Orchestration",
+    category: "MULTI-MODEL ORCHESTRATION",
+    description: "Seamlessly route requests across commercial, open-source, private, and on-prem models based on cost, latency, or compliance.",
     icon: "Cpu",
-    metricLabel: "Supported LLMs",
-    metricValue: "20+ Models",
-    highlights: ["Automatic Failover", "Token Cost Routing", "Private VPC LLM Support"],
+    metricLabel: "Failover Chain",
+    metricValue: "3-Provider Chain",
+    highlights: ["Automatic Failover", "Token Cost Routing", "Private VPC Model Support"],
   },
   {
-    id: "eval-engine",
-    title: "Unified Evaluation Engine",
-    category: "ACCURACY GUARANTEE",
-    description: "Continuous automated benchmarking calculating Faithfulness, Context Recall, Answer Relevance, and Hallucination Risk out of the box.",
+    id: "evaluation",
+    title: "AI Quality Evaluation",
+    category: "AI QUALITY EVALUATION",
+    description: "Continuous automated benchmarking across Faithfulness, Context Recall, Answer Relevance, and Hallucination Risk.",
     icon: "ShieldCheck",
-    metricLabel: "Accuracy Guardrail",
-    metricValue: "99.4%",
-    highlights: ["Ragas & TruLens Integration", "Synthetic Gold Dataset Builder", "Real-time Hallucination Blocking"],
+    metricLabel: "Evaluation Metrics",
+    metricValue: "20+ Metrics",
+    highlights: ["RAGAS-Based Scoring", "Adversarial Q&A Benchmark", "Faithfulness Hard-Block Gate"],
   },
   {
     id: "observability",
-    title: "Deep Observability & OTEL",
-    category: "TELEMETRY",
-    description: "Full-stack OpenTelemetry tracing across vector DB lookups, reranking latencies, token consumption, and model response times.",
+    title: "Observability & Monitoring",
+    category: "OBSERVABILITY & MONITORING",
+    description: "Full-stack tracing across vector DB lookups, reranking latencies, token consumption, and model response times.",
     icon: "Activity",
-    metricLabel: "Trace Granularity",
-    metricValue: "1ms Spans",
-    highlights: ["MLflow Experiment Sync", "Prometheus Metrics Export", "Cost-per-Query Heatmaps"],
+    metricLabel: "Telemetry Stack",
+    metricValue: "Prometheus + Grafana",
+    highlights: ["MLflow Experiment Sync", "Prometheus Metrics Export", "Cost-per-Query Tracking"],
   },
   {
     id: "pipeline-versioning",
-    title: "Pipeline Versioning & Rollback",
-    category: "GOVERNANCE",
-    description: "Version every chunking strategy, vector index configuration, and prompt template with instant 1-click git-like rollback capability.",
+    title: "Pipeline Governance",
+    category: "PIPELINE GOVERNANCE",
+    description: "Version every chunking strategy, vector index configuration, and prompt template with git-like version history and rollback.",
     icon: "GitCommit",
-    metricLabel: "Rollback Speed",
-    metricValue: "< 500ms",
-    highlights: ["Diff & Compare Pipeline DAGs", "Canary Rollout Engine", "Audit Trail Compliance"],
+    metricLabel: "Version Control",
+    metricValue: "Immutable Indexes",
+    highlights: ["Compare Pipeline Versions", "Audit Trail Logging", "One-Click Rollback"],
   },
   {
     id: "enterprise-security",
-    title: "Zero-Trust Enterprise Security",
-    category: "COMPLIANCE",
-    description: "SOC 2-ready architecture with document-level Role-Based Access Control (RBAC), automatic PII masking, and end-to-end encryption.",
+    title: "Enterprise Security",
+    category: "ENTERPRISE SECURITY",
+    description: "SOC 2-aligned architecture with document-level Role-Based Access Control, automatic PII masking, and end-to-end encryption.",
     icon: "Lock",
-    metricLabel: "Security Rating",
-    metricValue: "SOC2 Ready",
-    highlights: ["PII Scrubbing at Ingest", "Document RBAC Sync", "Isolated VPC Deployment"],
+    metricLabel: "Security Posture",
+    metricValue: "SOC 2-Aligned",
+    highlights: ["PII Masking at Ingest", "Document-Level RBAC", "Isolated VPC Deployment"],
+  },
+  {
+    id: "autonomous-optimization",
+    title: "Autonomous Optimization",
+    category: "AUTONOMOUS OPTIMIZATION",
+    description: "A closed self-improvement loop that observes production quality, diagnoses root causes, and generates better pipeline variants automatically.",
+    icon: "Brain",
+    metricLabel: "Optimization Loop",
+    metricValue: "9-Agent Loop",
+    highlights: ["Observer to Diagnoser to Improver", "6 Failure-Type Classification", "Continuous Pipeline Evolution"],
+  },
+  {
+    id: "deployment",
+    title: "Blue/Green Deployment",
+    category: "DEPLOYMENT",
+    description: "Zero-downtime blue/green promotion on AWS ECS Fargate with automatic rollback on error-rate or latency regressions.",
+    icon: "Rocket",
+    metricLabel: "Rollback Trigger",
+    metricValue: "Auto-Rollback",
+    highlights: ["Blue/Green Traffic Shifting", "10-Minute Canary Window", "8-Stage CI/CD Gate Chain"],
   },
 ];
 
@@ -83,6 +103,8 @@ const featureIconMap: Record<string, React.ReactNode> = {
   Activity: <Activity className="w-6 h-6 text-purple-500" />,
   GitCommit: <GitCommit className="w-6 h-6 text-emerald-500" />,
   Lock: <Lock className="w-6 h-6 text-rose-500" />,
+  Brain: <Brain className="w-6 h-6 text-fuchsia-500" />,
+  Rocket: <Rocket className="w-6 h-6 text-sky-500" />,
 };
 
 export function FeaturesSection() {
@@ -95,11 +117,13 @@ export function FeaturesSection() {
             <span>Production-Grade Architecture</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
-            Enterprise Features Engineered for <br />
-            <span className="text-gradient-primary">Scale &amp; Zero Hallucinations</span>
+            Enterprise Capabilities for <br />
+            <span className="text-gradient-primary">Reliable AI Systems</span>
           </h2>
           <p className="text-slate-600 font-medium text-base sm:text-lg">
-            From multi-vector hybrid retrieval to document-level access control, AutoRAG delivers the reliability, compliance, and speed required by enterprise engineering teams.
+            AutoRAG combines advanced retrieval, continuous evaluation, observability, governance, and
+            enterprise security into a unified platform for building production-ready Retrieval-Augmented
+            Generation systems.
           </p>
         </div>
 
@@ -107,7 +131,8 @@ export function FeaturesSection() {
           {FEATURES.map((feat) => (
             <div
               key={feat.id}
-              className="group rounded-3xl p-7 flex flex-col justify-between border border-slate-200/90 hover:border-orange-500/70 transition-all duration-300 transform hover:-translate-y-1.5 hover:shadow-2xl bg-white shadow-md cursor-pointer"
+              id={feat.id}
+              className="group rounded-3xl p-7 flex flex-col justify-between border border-slate-200/90 hover:border-orange-500/70 transition-all duration-300 transform hover:-translate-y-1.5 hover:shadow-2xl bg-white shadow-md cursor-pointer scroll-mt-24"
             >
               <div>
                 <div className="flex items-center justify-between mb-5">

@@ -108,7 +108,7 @@ export function EvaluationDashboard() {
             onKeyDown={(e) => e.key === "Enter" && fetchScore(runId)}
             placeholder="Paste a run_id…"
             aria-label="Evaluation run ID"
-            className="flex-1 rounded-lg border border-border bg-card px-4 py-2 text-sm text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+            className="flex-1 rounded-lg border border-border bg-card px-4 py-2 text-sm text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-400"
           />
           <button
             type="button"

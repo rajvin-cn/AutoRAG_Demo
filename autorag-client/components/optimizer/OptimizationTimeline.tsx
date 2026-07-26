@@ -1,5 +1,6 @@
 "use client";
 
+import { formatScorePercent } from "@/lib/score";
 import type { PipelineVersionSummary } from "@/types";
 
 interface OptimizationTimelineProps {
@@ -40,7 +41,7 @@ export function OptimizationTimeline({ versions, currentVersion }: OptimizationT
               )}
             </span>
             <span className={`font-mono text-lg font-bold ${scoreColor(v.unified_score)}`}>
-              {v.unified_score !== null ? v.unified_score.toFixed(3) : "—"}
+              {formatScorePercent(v.unified_score)}
             </span>
             <span className="text-[10px] capitalize text-text-3">{v.chunk_strategy}</span>
           </div>

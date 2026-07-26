@@ -56,7 +56,7 @@ export function QueryPanel({ onExecute, isLoading = false }: QueryPanelProps) {
             id="pipeline"
             value={selectedPipeline}
             onChange={(e) => setSelectedPipeline(e.target.value)}
-            className="w-full bg-accent/5 border border-border rounded-lg px-4 py-2.5 text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+            className="w-full bg-accent/5 border border-border rounded-lg px-4 py-2.5 text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors"
             disabled={isLoading || pipelinesLoading}
           >
             <option value="">
@@ -85,9 +85,27 @@ export function QueryPanel({ onExecute, isLoading = false }: QueryPanelProps) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Enter your query... (e.g., How do I reset my password?)"
             rows={3}
-            className="w-full bg-accent/5 border border-border rounded-lg px-4 py-3 text-foreground placeholder-[#64748B] focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none transition-colors"
+            className="w-full bg-accent/5 border border-border rounded-lg px-4 py-3 text-foreground placeholder-[#64748B] focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none transition-colors"
             disabled={isLoading}
           />
+          {!query && (
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <span className="text-xs text-text-3">Try:</span>
+              {["What was the company's revenue?", "Summarize the risk factors.", "What are the key financial metrics?"].map(
+                (example) => (
+                  <button
+                    key={example}
+                    type="button"
+                    onClick={() => setQuery(example)}
+                    disabled={isLoading}
+                    className="rounded-full border border-border bg-accent/5 px-2.5 py-1 text-[11px] text-text-2 transition-colors hover:bg-accent/10"
+                  >
+                    {example}
+                  </button>
+                ),
+              )}
+            </div>
+          )}
         </div>
 
         {/* Advanced Options */}
@@ -103,7 +121,7 @@ export function QueryPanel({ onExecute, isLoading = false }: QueryPanelProps) {
               max={20}
               value={topK}
               onChange={(e) => setTopK(parseInt(e.target.value) || 5)}
-              className="w-full bg-accent/5 border border-border rounded-lg px-4 py-2.5 text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+              className="w-full bg-accent/5 border border-border rounded-lg px-4 py-2.5 text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors"
               disabled={isLoading}
             />
           </div>

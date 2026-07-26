@@ -7,7 +7,8 @@
  */
 
 import { Card } from "@/components/ui/card";
-import { relativeTime } from "@/lib/format";
+import { relativeTime, displayUser } from "@/lib/format";
+import { formatBytes } from "@/lib/knowledge";
 import type { DocumentDetail } from "@/types";
 
 interface MetadataInspectorProps {
@@ -25,11 +26,18 @@ export function MetadataInspector({ detail }: MetadataInspectorProps) {
         <div className="space-y-4">
           <dl className="grid grid-cols-2 gap-x-6 gap-y-3">
             <Field label="Document" value={detail.file_name} />
-            <Field label="Uploaded By" value={detail.uploaded_by} />
+            <Field label="Uploaded By" value={displayUser(detail.uploaded_by)} />
             <Field label="Uploaded" value={relativeTime(detail.uploaded_at)} />
             <Field label="Type" value={detail.mime_type} />
             <Field label="Status" value={detail.status} />
             <Field label="Chunks" value={`${detail.indexed_chunks}/${detail.chunk_count} indexed`} />
+            <Field label="File Size" value={formatBytes(detail.file_size)} />
+            <Field label="Pages" value={detail.page_count !== null ? detail.page_count.toLocaleString() : "—"} />
+            <Field label="Embedding Status" value={detail.embedding_status} />
+            <Field
+              label="PII Redactions"
+              value={detail.pii_redaction_count > 0 ? `${detail.pii_redaction_count} masked` : "None found"}
+            />
           </dl>
 
           {(detail.tags?.length || detail.categories?.length) && (

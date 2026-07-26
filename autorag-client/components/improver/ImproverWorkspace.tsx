@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 import { usePipelines } from "@/hooks/use-pipelines";
 import { useImprovement } from "@/hooks/use-improvement";
@@ -56,14 +58,6 @@ export function ImproverWorkspace() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold text-foreground">Improver Workspace</h1>
-        <p className="mt-1 text-sm text-text-3">
-          Turns the selected pipeline&apos;s latest failures into an optimized configuration variant,
-          ready to route through Evaluation.
-        </p>
-      </header>
-
       {/* Pipeline selector */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <label htmlFor="improve-pipeline-select" className="text-xs font-medium text-text-3">
@@ -88,7 +82,16 @@ export function ImproverWorkspace() {
       {!pipeline || !current ? (
         <EmptyCard>Select a pipeline to generate an improvement variant.</EmptyCard>
       ) : !runId ? (
-        <EmptyCard>No completed evaluation run for this pipeline yet.</EmptyCard>
+        <EmptyCard>
+          <p>No completed evaluation run for this pipeline yet — Improver needs a real failure to work from.</p>
+          <Link
+            href="/evaluation"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-foreground hover:bg-accent-light"
+          >
+            Open Evaluation Center
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </EmptyCard>
       ) : isLoading ? (
         <div
           aria-label="Loading pipeline metrics"

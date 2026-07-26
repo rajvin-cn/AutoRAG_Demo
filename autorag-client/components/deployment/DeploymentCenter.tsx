@@ -1,15 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Rocket, ShieldCheck } from "lucide-react";
-
-import { PageHeader } from "@/components/ui/page-header";
+import { ShieldCheck } from "lucide-react";
 
 import { usePipelines } from "@/hooks/use-pipelines";
 import { useDeployment } from "@/hooks/use-deployment";
 import { apiClient } from "@/services/api-client";
 import { pipelineDisplayName } from "@/lib/format";
-import { scoreBand, DEPLOY_GATE } from "@/lib/score";
+import { scoreBand, DEPLOY_GATE, formatScorePercent } from "@/lib/score";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UnifiedScoreGauge } from "@/components/evaluation/UnifiedScoreGauge";
 import { CostLatencyPanel } from "@/components/evaluation/CostLatencyPanel";
@@ -61,13 +59,6 @@ export function DeploymentCenter() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="Release"
-        icon={Rocket}
-        title="Approve & Deploy"
-        description="Review the readiness gate, approve HITL runs, and promote with zero-downtime Blue/Green deployment — rollback is one click away."
-      />
-
       {/* Pipeline selector */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <label htmlFor="deploy-pipeline-select" className="eyebrow">
@@ -78,7 +69,7 @@ export function DeploymentCenter() {
           value={selectedId ?? ""}
           onChange={(e) => setSelectedId(e.target.value || null)}
           disabled={pipelinesLoading || pipelines.length === 0}
-          className="w-full max-w-sm rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-blue-500/40 disabled:opacity-50"
+          className="w-full max-w-sm rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-amber-500/40 disabled:opacity-50"
         >
           {pipelines.length === 0 && <option value="">No pipelines available</option>}
           {pipelines.map((p) => (
@@ -88,7 +79,7 @@ export function DeploymentCenter() {
           ))}
         </select>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/5 px-2.5 py-1 text-xs font-medium text-text-3">
-          <ShieldCheck className="h-3.5 w-3.5 text-violet-400" aria-hidden="true" />
+          <ShieldCheck className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
           production
         </span>
       </div>
@@ -164,10 +155,10 @@ function ReadinessBanner({ unifiedScore }: { unifiedScore: number | null }) {
   const label = band === "deploy" ? "Deploy Eligible" : band === "hitl" ? "HITL Approval Required" : "Hard Block";
   const sublabel =
     band === "deploy"
-      ? `Score ${unifiedScore.toFixed(2)} exceeds the ${DEPLOY_GATE} deployment gate.`
+      ? `Score ${formatScorePercent(unifiedScore)} exceeds the ${Math.round(DEPLOY_GATE * 100)}% deployment gate.`
       : band === "hitl"
-      ? `Score ${unifiedScore.toFixed(2)} is in the HITL band (0.70–0.84). Approval token required.`
-      : `Score ${unifiedScore.toFixed(2)} is below 0.70. Diagnoser + Improver loop required.`;
+      ? `Score ${formatScorePercent(unifiedScore)} is in the HITL band (70–84%). Approval token required.`
+      : `Score ${formatScorePercent(unifiedScore)} is below 70%. Diagnoser + Improver loop required.`;
 
   return (
     <div className={`flex items-center justify-between rounded-lg border px-5 py-4 ${containerClass}`}>
@@ -175,7 +166,7 @@ function ReadinessBanner({ unifiedScore }: { unifiedScore: number | null }) {
         <p className={`text-base font-bold ${textClass}`}>{label}</p>
         <p className={`mt-0.5 text-xs opacity-80 ${textClass}`}>{sublabel}</p>
       </div>
-      <span className={`font-mono text-2xl font-bold ${textClass}`}>{unifiedScore.toFixed(3)}</span>
+      <span className={`font-mono text-2xl font-bold ${textClass}`}>{formatScorePercent(unifiedScore)}</span>
     </div>
   );
 }

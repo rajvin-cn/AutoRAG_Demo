@@ -55,7 +55,7 @@ export function UnifiedScoreGauge({ score }: UnifiedScoreGaugeProps) {
       <svg
         viewBox="0 0 200 110"
         role="img"
-        aria-label={`Unified Score gauge: ${score.toFixed(2)}, ${BAND_LABEL[band]}`}
+        aria-label={`Unified Score gauge: ${Math.round(score * 100)}%, ${BAND_LABEL[band]}`}
         className="w-full max-w-[220px]"
       >
         {/* Track (full half-circle) */}
@@ -105,12 +105,12 @@ export function UnifiedScoreGauge({ score }: UnifiedScoreGaugeProps) {
           fill={strokeColor}
           fontFamily="var(--font-jetbrains-mono, monospace)"
         >
-          {score.toFixed(2)}
+          {Math.round(score * 100)}%
         </text>
 
         {/* Scale labels */}
-        <text x={CX - RADIUS + 4} y={CY + 14} fontSize="8" fill="#475569" textAnchor="middle">0</text>
-        <text x={CX + RADIUS - 4} y={CY + 14} fontSize="8" fill="#475569" textAnchor="middle">1</text>
+        <text x={CX - RADIUS + 4} y={CY + 14} fontSize="8" fill="#475569" textAnchor="middle">0%</text>
+        <text x={CX + RADIUS - 4} y={CY + 14} fontSize="8" fill="#475569" textAnchor="middle">100%</text>
       </svg>
 
       <p className="mt-1 text-sm font-semibold" style={{ color: strokeColor }}>

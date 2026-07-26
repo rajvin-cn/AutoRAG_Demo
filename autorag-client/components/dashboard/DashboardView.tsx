@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Activity, ArrowRight, BookOpen, FlaskConical, HeartPulse, type LucideIcon } from "lucide-react";
+import { Activity, ArrowRight, BookOpen, FlaskConical, HeartPulse, TrendingUp, type LucideIcon } from "lucide-react";
 
 import { EvalHistoryChart, type EvalHistoryEntry } from "@/components/evaluation/EvalHistoryChart";
 import { HITLApprovalQueue } from "@/components/dashboard/HITLApprovalQueue";
@@ -142,11 +142,8 @@ export function DashboardView() {
       {/* Guided journey */}
       <section>
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="flex items-center gap-2 font-head text-lg font-bold text-foreground">
-            <span className="d2-section-rule" aria-hidden="true" />
-            Your journey
-          </h2>
-          <span className="text-xs font-medium text-text-3">4 steps from document to deployed pipeline</span>
+          <h2 className="text-lg font-extrabold tracking-tight text-stone-900">Your journey</h2>
+          <span className="text-xs font-medium text-stone-500">4 steps from document to deployed pipeline</span>
         </div>
         <JourneySteps progress={progress} />
       </section>
@@ -154,27 +151,29 @@ export function DashboardView() {
       {/* Live vitals + trend */}
       <section>
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="flex items-center gap-2 font-head text-lg font-bold text-foreground">
-            <span className="d2-section-rule" aria-hidden="true" />
-            Platform vitals
-          </h2>
-          <Link href="/observe" className="text-xs font-bold text-accent hover:text-light_bronze-300">
+          <h2 className="text-lg font-extrabold tracking-tight text-stone-900">Platform vitals</h2>
+          <Link href="/observe" className="text-xs font-bold text-orange-600 hover:text-orange-700">
             Full observability →
           </Link>
         </div>
         <KpiRow kpis={kpis} isLoading={isLoading} />
-        <div className="d2-card mt-4 px-6 py-5">
-          <div className="mb-3 flex items-baseline justify-between">
-            <div>
-              <h3 className="text-sm font-semibold text-foreground">Unified Score Trend</h3>
-              <p className="text-xs text-text-3">
-                {sortedPipelines[0]
-                  ? `Most recently active pipeline: ${sortedPipelines[0].name || sortedPipelines[0].id.slice(0, 8)}`
-                  : "No pipelines yet"}
-              </p>
+        <div className="mt-4 rounded-3xl border border-stone-200/90 bg-white px-6 py-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+          <div className="mb-4 flex items-center justify-between border-b border-stone-100 pb-3">
+            <div className="flex items-center gap-2">
+              <span className="rounded-xl border border-amber-200/80 bg-amber-50 p-2 text-amber-600">
+                <TrendingUp className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className="text-sm font-bold text-stone-900">Unified Score Trend</h3>
+                <p className="text-[11px] font-medium text-stone-500">
+                  {sortedPipelines[0]
+                    ? `Most recently active pipeline: ${sortedPipelines[0].name || sortedPipelines[0].id.slice(0, 8)}`
+                    : "No pipelines yet"}
+                </p>
+              </div>
             </div>
             {sortedPipelines[0] && (
-              <Link href="/evaluation" className="text-xs font-bold text-accent hover:text-light_bronze-300">
+              <Link href="/evaluation" className="text-xs font-bold text-orange-600 hover:text-orange-700">
                 Full evaluation history →
               </Link>
             )}
@@ -186,10 +185,7 @@ export function DashboardView() {
       {/* Needs attention — approvals waiting + real threshold-breach alerts */}
       <section>
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="flex items-center gap-2 font-head text-lg font-bold text-foreground">
-            <span className="d2-section-rule" aria-hidden="true" />
-            Needs attention
-          </h2>
+          <h2 className="text-lg font-extrabold tracking-tight text-stone-900">Needs attention</h2>
         </div>
         <div className="flex flex-col gap-3">
           <HITLApprovalQueue pipelines={pipelines} onActionComplete={refetch} />
@@ -197,17 +193,14 @@ export function DashboardView() {
         </div>
       </section>
 
-      {/* Pipelines -- inline d2-card wrapper instead of the shared SectionCard
-          component (also used by /evaluate) to keep this Design 2 experiment
-          strictly isolated to /dashboard. */}
-      <section className="d2-card px-6 py-5">
+      {/* Pipelines */}
+      <section className="rounded-3xl border border-stone-200/90 bg-white px-6 py-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="flex items-center gap-2 font-head text-lg font-bold text-foreground">
-              <span className="d2-section-rule" aria-hidden="true" />
+            <h2 className="text-lg font-extrabold tracking-tight text-stone-900">
               {pipelineFilter === "all" ? "All Pipelines" : "Recent Pipelines"}
             </h2>
-            <p className="mt-0.5 text-xs font-medium text-text-2">
+            <p className="mt-0.5 text-xs font-medium text-stone-500">
               {pipelineFilter === "all"
                 ? "Every pipeline with its latest evaluation score"
                 : `Showing ${recentPipelines.length} of ${pipelines.length}, most recently updated first`}
@@ -221,13 +214,13 @@ export function DashboardView() {
               id="pipeline-filter"
               value={pipelineFilter}
               onChange={(e) => setPipelineFilter(e.target.value as "5" | "10" | "all")}
-              className="rounded-md border border-border bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-foreground outline-none focus:border-accent"
+              className="rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-bold text-stone-900 shadow-2xs outline-none focus:border-amber-500"
             >
               <option value="5">Recent 5</option>
               <option value="10">Recent 10</option>
               <option value="all">All ({pipelines.length})</option>
             </select>
-            <Link href="/pipelines" className="text-xs font-bold text-accent hover:text-light_bronze-300">
+            <Link href="/pipelines" className="text-xs font-bold text-orange-600 hover:text-orange-700">
               Full history →
             </Link>
           </div>
@@ -239,30 +232,27 @@ export function DashboardView() {
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         {(
           [
-            { label: "Observer",       href: "/observe",     desc: "Latency, cost, and SLO trend monitoring", icon: Activity, color: "#06B6D4" },
-            { label: "Knowledge Base", href: "/knowledge",   desc: "Search and browse your indexed corpus",   icon: BookOpen, color: "#5B5CE2" },
-            { label: "Experiments",    href: "/experiments", desc: "Compare evaluation runs side by side",    icon: FlaskConical, color: "#8B5CF6" },
-            { label: "System Health",  href: "/health",      desc: "Live service and dependency status",      icon: HeartPulse, color: "#10B981" },
-          ] satisfies Array<{ label: string; href: string; desc: string; icon: LucideIcon; color: string }>
+            { label: "Observer",       href: "/observe",     desc: "Latency, cost, and SLO trend monitoring", icon: Activity, accent: "border-t-orange-500", chip: "bg-orange-100 text-orange-600" },
+            { label: "Knowledge Base", href: "/knowledge",   desc: "Search and browse your indexed corpus",   icon: BookOpen, accent: "border-t-indigo-500", chip: "bg-indigo-100 text-indigo-600" },
+            { label: "Experiments",    href: "/experiments", desc: "Compare evaluation runs side by side",    icon: FlaskConical, accent: "border-t-emerald-500", chip: "bg-emerald-100 text-emerald-600" },
+            { label: "System Health",  href: "/health",      desc: "Live service and dependency status",      icon: HeartPulse, accent: "border-t-amber-500", chip: "bg-amber-100 text-amber-700" },
+          ] satisfies Array<{ label: string; href: string; desc: string; icon: LucideIcon; accent: string; chip: string }>
         ).map((s) => (
           <Link
             key={s.href}
             href={s.href}
-            className="group d2-card flex flex-col gap-3 px-4 py-4"
+            className={`group flex flex-col justify-between gap-3 rounded-2xl border-t-2 ${s.accent} border-x border-b border-stone-200/90 bg-white px-4 py-4 shadow-[0_2px_8px_rgba(0,0,0,0.02)] transition-all hover:shadow-md`}
           >
-            <span
-              className="flex h-9 w-9 items-center justify-center rounded-lg"
-              style={{ backgroundColor: `${s.color}33` }}
-            >
-              <s.icon className="h-4 w-4" style={{ color: s.color }} aria-hidden="true" />
-            </span>
             <div>
-              <div className="text-[13px] font-bold text-foreground">{s.label}</div>
-              <div className="mt-0.5 text-[11px] font-medium leading-relaxed text-text-2">{s.desc}</div>
+              <span className={`mb-3 flex h-10 w-10 items-center justify-center rounded-xl ${s.chip}`}>
+                <s.icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div className="text-base font-bold text-stone-900">{s.label}</div>
+              <div className="mt-0.5 text-xs font-medium leading-relaxed text-stone-500">{s.desc}</div>
             </div>
-            <span className="mt-auto inline-flex items-center gap-1 text-[11px] font-bold text-accent">
+            <span className="mt-auto inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-stone-100 px-3 py-2 text-xs font-extrabold text-stone-800 transition-colors group-hover:bg-stone-200">
               Open
-              <ArrowRight className="h-3 w-3 transition-transform motion-safe:duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
+              <ArrowRight className="h-3.5 w-3.5 transition-transform motion-safe:duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
             </span>
           </Link>
         ))}

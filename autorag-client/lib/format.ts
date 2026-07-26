@@ -13,6 +13,20 @@ export function pipelineDisplayName(
   return `${base} · v${pipeline.current_version}`;
 }
 
+// The only user this local-dev environment ever seeds (backend's own seed
+// row: id 00000000-...-000000000001, full_name "Local Dev User") — a real,
+// known mapping, not a guess. Any other UUID (a real multi-user deployment)
+// falls back to the raw ID since there's no user-lookup endpoint to resolve
+// it against.
+const KNOWN_USERS: Record<string, string> = {
+  "00000000-0000-0000-0000-000000000001": "Local Dev User",
+};
+
+/** Resolve a user ID to a display name where actually known — never a guess. */
+export function displayUser(userId: string): string {
+  return KNOWN_USERS[userId] ?? userId;
+}
+
 /** Compact relative time, e.g. "3m ago" / "2h ago" / "5d ago". */
 export function relativeTime(iso: string | null | undefined, now: number = Date.now()): string {
   if (!iso) return "—";

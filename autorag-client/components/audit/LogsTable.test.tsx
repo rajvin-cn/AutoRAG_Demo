@@ -35,7 +35,7 @@ describe("LogsTable", () => {
 
   it("renders event rows with event type badge and truncated ids", () => {
     render(<LogsTable items={[EVENT]} />);
-    expect(screen.getByText("deploy_completed")).toBeInTheDocument();
+    expect(screen.getByText("Deploy Completed")).toBeInTheDocument();
     expect(screen.getByTitle(EVENT.run_id!)).toHaveTextContent("018fcf7c");
     expect(screen.getByTitle(EVENT.x_trace_id!)).toHaveTextContent("018fcf7c");
   });
@@ -43,7 +43,7 @@ describe("LogsTable", () => {
   it("expands a row to show the raw payload on click", () => {
     render(<LogsTable items={[EVENT]} />);
     expect(screen.queryByText(/"pipeline_id"/)).not.toBeInTheDocument();
-    fireEvent.click(screen.getByText("deploy_completed").closest("tr")!);
+    fireEvent.click(screen.getByText("Deploy Completed").closest("tr")!);
     expect(screen.getByText(/"pipeline_id"/)).toBeInTheDocument();
   });
 });

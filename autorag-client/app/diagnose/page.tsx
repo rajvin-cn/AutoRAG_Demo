@@ -8,7 +8,10 @@ import { DiagnoserWorkspace } from "@/components/diagnoser/DiagnoserWorkspace";
  */
 export default function DiagnosePage() {
   return (
-    <AppShell title="Diagnoser Workspace" hideHeaderBar>
+    <AppShell
+      title="Diagnoser Workspace"
+      description="Failure classification, root cause, and recommended fixes for the selected pipeline's latest evaluation run."
+    >
       <DiagnoserWorkspace />
     </AppShell>
   );

@@ -157,7 +157,7 @@ export default function DocumentsTable({
     return (
       <Badge
         variant="outline"
-        className="border-violet-200 bg-violet-50 text-xs text-violet-700"
+        className="border-stone-200 bg-stone-100 text-xs text-stone-700"
         title={Object.entries(doc.pii_counts_by_type)
           .map(([type, count]) => `${type}: ${count}`)
           .join(", ")}

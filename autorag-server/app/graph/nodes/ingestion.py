@@ -215,100 +215,157 @@ async def ingestion_node(state: GraphState) -> GraphState:
             f"/{_STORAGE_BUCKET}/{storage_path}"
         )
 
-        # Download raw bytes (blocking SDK call -> thread)
-        raw_bytes: bytes = await asyncio.to_thread(
-            sb.storage.from_(_STORAGE_BUCKET).download,
-            storage_path,
-        )
-
-        # 17-Jul-2026 fix: parser.parse() runs synchronous, blocking OCR HTTP
-        # calls (image_processor.process_image_ocr uses httpx.Client, not
-        # AsyncClient) for any image-only PDF pages. Calling it directly here
-        # (unlike the correctly-threaded Storage download two lines above)
-        # froze this process's single event loop for the full OCR duration
-        # (12s+ observed for a 2-image-page document). Live-confirmed via a
-        # reproducible failure: every real upload of a real multi-page PDF
-        # through this code path hit an EURI embeddings 500 immediately after
-        # OCR ran, while an isolated script calling the same parser+embed
-        # calls with no concurrent event loop succeeded every time -- pointing
-        # at event-loop starvation corrupting in-flight keep-alive connections
-        # to the same EURI host, not a genuine EURI-side fault.
-        pages = await asyncio.to_thread(_parser.parse, raw_bytes, filename)
-
-        # Per-document ingestion evidence (migration 0012, P0.7 follow-up,
-        # 13-Jul-2026) -- persisted to this file's real Document row below,
-        # separate from pii_counts_by_type's run-wide aggregate above.
-        file_char_count = 0
-        file_pii_count = 0
-        file_pii_counts_by_type: dict[str, int] = {}
-
-        for page in pages:
-            # parser.py already ran the canonical PII engine (P0.7-1) on this
-            # page's text and recorded real per-type counts in
-            # masking_metadata -- page["text"] is already masked, so no
-            # second mask_pii() call here (would be a redundant idempotent
-            # no-op, not a real re-detection).
-            masked_text: str = page["text"]
-            page_redaction_counts: dict[str, int] = (
-                page.get("masking_metadata") or {}
-            ).get("redaction_counts") or {}
-            if page_redaction_counts:
-                pii_masked_count += 1
-                for pii_type, count in page_redaction_counts.items():
-                    pii_counts_by_type[pii_type] = pii_counts_by_type.get(pii_type, 0) + count
-                    file_pii_counts_by_type[pii_type] = file_pii_counts_by_type.get(pii_type, 0) + count
-                    file_pii_count += count
-            file_char_count += len(masked_text)
-
-            metadata = {
-                "source_uri": source_uri,
-                "page_number": page["page_number"],
-                "organization_id": organization_id,
-            }
-            page_chunks: list[ChunkResult] = await chunker.chunk(
-                masked_text, metadata, x_trace_id
-            )
-            # 17-Jul-2026 fix: an empty (or whitespace-only) chunk_text reaching
-            # Builder's embed_batch() causes a genuine upstream rejection --
-            # EURI's gateway wraps Google's Gemini embedding API, which returns
-            # "EmbedContentRequest.content contains an empty Part" for empty
-            # input, and EURI's own gateway mangles that into a bare 500 rather
-            # than passing through a real 400. Live-confirmed via response-body
-            # logging: this, not an EURI outage, was the actual cause of every
-            # "transient" embeddings 500 seen this session -- retrying a
-            # deterministic empty-content rejection always fails identically.
-            # An empty chunk carries zero retrieval value anyway, so drop it
-            # here rather than trying to embed it.
-            for c in page_chunks:
-                if not c.chunk_text.strip():
-                    logger.warning(
-                        "ingestion_empty_chunk_dropped",
-                        extra={
-                            "x_trace_id": x_trace_id,
-                            "page_number": page["page_number"],
-                            "chunk_id": c.chunk_id,
-                        },
+        # 26-Jul-2026 fix (P1 UAT finding): this node re-lists and re-parses
+        # every file under the pipeline's storage prefix on every graph run
+        # (both fresh ingestion AND evaluation, which re-invokes the full
+        # graph from this same entry point). A single corrupted upload
+        # (confirmed live: a non-PDF file with a .pdf extension) previously
+        # raised out of this loop entirely, aborting ingestion/evaluation for
+        # the WHOLE pipeline -- a healthy pipeline's evaluation failed purely
+        # because one unrelated document was bad. This is per-document error
+        # ISOLATION (skip this file, keep processing the rest), not a retry
+        # loop -- graph-state-governance.md Rule 4 forbids inline retries of
+        # the *same* operation, not skipping a distinct failed input and
+        # continuing. Two parts: (a) skip files already known to be bad from
+        # a prior run without re-parsing them, (b) contain a failure in THIS
+        # run to just that file, marking it failed with a real reason instead
+        # of letting the exception propagate.
+        existing_doc = None
+        try:
+            async with AsyncSessionLocal() as status_db:
+                existing_doc = (
+                    await status_db.execute(
+                        select(Document.id, Document.status).where(
+                            Document.pipeline_id == uuid.UUID(pipeline_id),
+                            Document.organization_id == uuid.UUID(organization_id),
+                            Document.storage_path == storage_path,
+                            Document.deleted_at.is_(None),
+                        )
                     )
-                    continue
-                all_chunks.append(c.model_dump())
+                ).first()
+        except Exception:
+            existing_doc = None
+        if existing_doc is not None and existing_doc.status == "failed":
+            logger.warning(
+                "ingestion_skipping_known_failed_document",
+                extra={"x_trace_id": x_trace_id, "file_name": filename},
+            )
+            continue
+
+        try:
+            # Download raw bytes (blocking SDK call -> thread)
+            raw_bytes: bytes = await asyncio.to_thread(
+                sb.storage.from_(_STORAGE_BUCKET).download,
+                storage_path,
+            )
+
+            # 17-Jul-2026 fix: parser.parse() runs synchronous, blocking OCR
+            # HTTP calls (image_processor.process_image_ocr uses httpx.Client,
+            # not AsyncClient) for any image-only PDF pages. Calling it
+            # directly here (unlike the correctly-threaded Storage download
+            # two lines above) froze this process's single event loop for the
+            # full OCR duration (12s+ observed for a 2-image-page document).
+            # Live-confirmed via a reproducible failure: every real upload of
+            # a real multi-page PDF through this code path hit an EURI
+            # embeddings 500 immediately after OCR ran, while an isolated
+            # script calling the same parser+embed calls with no concurrent
+            # event loop succeeded every time -- pointing at event-loop
+            # starvation corrupting in-flight keep-alive connections to the
+            # same EURI host, not a genuine EURI-side fault.
+            pages = await asyncio.to_thread(_parser.parse, raw_bytes, filename)
+
+            # Per-document ingestion evidence (migration 0012, P0.7 follow-up,
+            # 13-Jul-2026) -- persisted to this file's real Document row
+            # below, separate from pii_counts_by_type's run-wide aggregate.
+            file_char_count = 0
+            file_pii_count = 0
+            file_pii_counts_by_type: dict[str, int] = {}
+            file_chunks: list[dict[str, Any]] = []
+
+            for page in pages:
+                # parser.py already ran the canonical PII engine (P0.7-1) on
+                # this page's text and recorded real per-type counts in
+                # masking_metadata -- page["text"] is already masked, so no
+                # second mask_pii() call here (would be a redundant idempotent
+                # no-op, not a real re-detection).
+                masked_text: str = page["text"]
+                page_redaction_counts: dict[str, int] = (
+                    page.get("masking_metadata") or {}
+                ).get("redaction_counts") or {}
+                if page_redaction_counts:
+                    pii_masked_count += 1
+                    for pii_type, count in page_redaction_counts.items():
+                        pii_counts_by_type[pii_type] = pii_counts_by_type.get(pii_type, 0) + count
+                        file_pii_counts_by_type[pii_type] = file_pii_counts_by_type.get(pii_type, 0) + count
+                        file_pii_count += count
+                file_char_count += len(masked_text)
+
+                metadata = {
+                    "source_uri": source_uri,
+                    "page_number": page["page_number"],
+                    "organization_id": organization_id,
+                }
+                page_chunks: list[ChunkResult] = await chunker.chunk(
+                    masked_text, metadata, x_trace_id
+                )
+                # 17-Jul-2026 fix: an empty (or whitespace-only) chunk_text
+                # reaching Builder's embed_batch() causes a genuine upstream
+                # rejection -- EURI's gateway wraps Google's Gemini embedding
+                # API, which returns "EmbedContentRequest.content contains an
+                # empty Part" for empty input, and EURI's own gateway mangles
+                # that into a bare 500 rather than passing through a real 400.
+                # Live-confirmed via response-body logging: this, not an EURI
+                # outage, was the actual cause of every "transient" embeddings
+                # 500 seen this session -- retrying a deterministic
+                # empty-content rejection always fails identically. An empty
+                # chunk carries zero retrieval value anyway, so drop it here
+                # rather than trying to embed it.
+                for c in page_chunks:
+                    if not c.chunk_text.strip():
+                        logger.warning(
+                            "ingestion_empty_chunk_dropped",
+                            extra={
+                                "x_trace_id": x_trace_id,
+                                "page_number": page["page_number"],
+                                "chunk_id": c.chunk_id,
+                            },
+                        )
+                        continue
+                    file_chunks.append(c.model_dump())
+        except Exception as file_exc:
+            logger.error(
+                "ingestion_file_failed",
+                extra={"x_trace_id": x_trace_id, "file_name": filename, "error": str(file_exc)},
+            )
+            if existing_doc is not None:
+                try:
+                    async with AsyncSessionLocal() as fail_db:
+                        await DocumentRepository(fail_db).update_status(
+                            document_id=existing_doc.id,
+                            organization_id=uuid.UUID(organization_id),
+                            status="failed",
+                            error_message=str(file_exc)[:2000],
+                        )
+                        await fail_db.commit()
+                except Exception as mark_exc:
+                    logger.error(
+                        "ingestion_mark_failed_persist_failed",
+                        extra={"x_trace_id": x_trace_id, "file_name": filename, "error": str(mark_exc)},
+                    )
+            continue
+
+        all_chunks.extend(file_chunks)
 
         # Persist this file's real ingestion evidence to its Document row
-        # (migration 0012) -- matched by storage_path, the same value used
-        # to build source_uri above, so this is a real derivation, not a
-        # guess. Best-effort: an unmatched/orphaned storage file (no
-        # Document row) must not fail the whole ingestion run.
-        try:
-            async with AsyncSessionLocal() as doc_db:
-                doc_stmt = select(Document.id).where(
-                    Document.pipeline_id == uuid.UUID(pipeline_id),
-                    Document.organization_id == uuid.UUID(organization_id),
-                    Document.storage_path == storage_path,
-                    Document.deleted_at.is_(None),
-                )
-                doc_row = (await doc_db.execute(doc_stmt)).first()
-                if doc_row is not None:
+        # (migration 0012) -- reuses the Document row already looked up above
+        # (existing_doc), rather than re-querying it a second time. Best-
+        # effort: an unmatched/orphaned storage file (no Document row) must
+        # not fail the whole ingestion run.
+        if existing_doc is not None:
+            try:
+                async with AsyncSessionLocal() as doc_db:
                     await DocumentRepository(doc_db).update_ingestion_evidence(
-                        document_id=doc_row.id,
+                        document_id=existing_doc.id,
                         organization_id=uuid.UUID(organization_id),
                         page_count=len(pages),
                         char_count=file_char_count,
@@ -316,11 +373,11 @@ async def ingestion_node(state: GraphState) -> GraphState:
                         pii_counts_by_type=file_pii_counts_by_type,
                     )
                     await doc_db.commit()
-        except Exception as doc_exc:
-            logger.warning(
-                "ingestion_document_evidence_persist_failed",
-                extra={"error": str(doc_exc), "filename": filename, "x_trace_id": x_trace_id},
-            )
+            except Exception as doc_exc:
+                logger.warning(
+                    "ingestion_document_evidence_persist_failed",
+                    extra={"error": str(doc_exc), "file_name": filename, "x_trace_id": x_trace_id},
+                )
 
     # total_tokens is still computed and logged in the execution_trace below
     # (Rule 86 observability) -- see module docstring note (16-Jul-2026) for
@@ -409,7 +466,7 @@ def _trace_entry(
     latency_ms: int,
     status: str,
     retry_count: int,
-    **extra: Any,
+    **extra: Any,  # noqa: ANN401
 ) -> dict[str, Any]:
     return {
         "node": "ingestion",

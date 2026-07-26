@@ -52,10 +52,12 @@ import type {
   PaginatedProjects,
   Pipeline,
   PipelineDetail,
+  PipelineWithRun,
   ProcessingStatusResponse,
   Project,
   RetrievalRequest,
   RetrievalResult,
+  QueryAnswerResult,
   RunMetricsResponse,
   ScoreResult,
   SystemHealth,
@@ -130,7 +132,7 @@ export const apiClient = {
     }),
 
   /** GET /pipelines?project_id= — unwraps the paginated `{ pipelines, ... }` envelope. */
-  listPipelines: async (projectId?: string): Promise<Pipeline[]> => {
+  listPipelines: async (projectId?: string): Promise<PipelineWithRun[]> => {
     const qs = projectId ? `?project_id=${encodeURIComponent(projectId)}` : "";
     const data = await apiFetch<PaginatedPipelines>(`/api/v1/pipelines${qs}`);
     return data.pipelines;
@@ -344,6 +346,17 @@ export const apiClient = {
    */
   queryRetrieval: (request: RetrievalRequest): Promise<RetrievalResult> =>
     apiFetch("/api/v1/retrieve", { method: "POST", body: JSON.stringify(request) }),
+
+  /**
+   * GET /query — production RAG generation (retrieve -> rerank -> LLM
+   * generation with a "use only the provided context" prompt constraint).
+   * Returns a real grounded answer + real page citations + real latency.
+   * No confidence score, faithfulness, or "chunks used vs ignored" field
+   * exists on this response — those require a real Evaluator run
+   * (Unified Score/RAGAS), never fabricate them client-side.
+   */
+  queryAnswer: (params: { pipeline_id: string; query: string }): Promise<QueryAnswerResult> =>
+    apiFetch(`/api/v1/query?${new URLSearchParams(params).toString()}`),
 
   // ── Documents Management (F-17; Chapter 31) ───────────────────────────────────
   /**
@@ -667,4 +680,14 @@ export const apiClient = {
    * latency is measured by the caller (use-system-health), not here.
    */
   getSystemHealth: (): Promise<SystemHealth> => apiFetch("/health"),
+
+  /**
+   * POST /api/v1/marketing/chat — public, unauthenticated AIRA assistant on
+   * the marketing site. Product Q&A only (no pipeline/document access).
+   */
+  marketingChat: (message: string): Promise<{ reply: string }> =>
+    apiFetch("/api/v1/marketing/chat", {
+      method: "POST",
+      body: JSON.stringify({ message }),
+    }),
 };

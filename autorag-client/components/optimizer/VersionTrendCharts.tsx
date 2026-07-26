@@ -25,7 +25,7 @@ interface MetricSpec {
 }
 
 const METRICS: MetricSpec[] = [
-  { key: "unified_score", label: "Unified Score", color: "#7c3aed", domain: [0, 1], format: (v) => v.toFixed(2) },
+  { key: "unified_score", label: "Unified Score", color: "#F59E0B", domain: [0, 1], format: (v) => v.toFixed(2) },
   { key: "recall", label: "Recall", color: "#06b6d4", domain: [0, 1], format: (v) => v.toFixed(2) },
   { key: "latency_p95_ms", label: "Latency (p95)", color: "#f59e0b", format: (v) => `${(v / 1000).toFixed(1)}s` },
   { key: "cost_usd", label: "Cost / Query", color: "#10b981", format: (v) => `$${v.toFixed(4)}` },

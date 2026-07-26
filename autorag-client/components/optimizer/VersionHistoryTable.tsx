@@ -2,6 +2,7 @@
 
 import type { PipelineVersionSummary } from "@/types";
 import { RollbackButton } from "@/components/optimizer/RollbackButton";
+import { formatScorePercent } from "@/lib/score";
 
 interface VersionHistoryTableProps {
   pipelineId: string;
@@ -55,7 +56,7 @@ export function VersionHistoryTable({
                   )}
                 </td>
                 <td className="px-4 py-3 font-mono font-semibold text-foreground">
-                  {v.unified_score !== null ? v.unified_score.toFixed(3) : "—"}
+                  {formatScorePercent(v.unified_score)}
                 </td>
                 <td className="px-4 py-3 font-mono text-text-3">
                   {v.score_delta !== null

@@ -95,7 +95,7 @@ function StageCard({ stage }: { stage: RetrievalStage }) {
 
   return (
     <div
-      className={`bg-accent/5 border-2 ${getStatusColor()} rounded-xl p-4 transition-all motion-safe:hover:border-blue-400`}
+      className={`bg-accent/5 border-2 ${getStatusColor()} rounded-xl p-4 transition-all motion-safe:hover:border-amber-400`}
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3 flex-1">

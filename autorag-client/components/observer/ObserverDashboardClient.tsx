@@ -92,14 +92,6 @@ export function ObserverDashboardClient() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold text-foreground">Observer Dashboard</h1>
-        <p className="mt-1 text-sm text-text-3">
-          Production quality, latency, and cost across monitored pipelines — the first stage of the
-          autonomous improvement loop. Observe only; never modifies pipelines.
-        </p>
-      </header>
-
       {error ? (
         <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/5 p-6 text-sm text-red-600">
           Unable to load pipelines: {error.message}

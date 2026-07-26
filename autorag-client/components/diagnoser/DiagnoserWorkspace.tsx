@@ -36,14 +36,6 @@ export function DiagnoserWorkspace() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold text-foreground">Diagnoser Workspace</h1>
-        <p className="mt-1 text-sm text-text-3">
-          Failure classification, root cause, and recommended fixes for the selected pipeline&apos;s
-          latest evaluation run.
-        </p>
-      </header>
-
       {/* Pipeline selector */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <label htmlFor="diagnose-pipeline-select" className="text-xs font-medium text-text-3">
@@ -72,8 +64,18 @@ export function DiagnoserWorkspace() {
           Select a pipeline to view its diagnosis.
         </div>
       ) : !runId ? (
-        <div className="rounded-xl border border-border bg-card p-10 text-center text-sm text-text-3">
-          No completed evaluation run for this pipeline yet.
+        <div className="rounded-xl border border-border bg-card p-10 text-center">
+          <p className="text-sm text-text-3">
+            No completed evaluation run for this pipeline yet — Diagnoser needs a real failure to
+            analyze.
+          </p>
+          <Link
+            href="/evaluation"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-foreground hover:bg-accent-light"
+          >
+            Open Evaluation Center
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
         </div>
       ) : (
         <>

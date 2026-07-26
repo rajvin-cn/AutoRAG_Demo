@@ -141,23 +141,44 @@ async def builder_node(state: GraphState) -> GraphState:
     # columns, not the vector table directly, so a fully-successful ingestion
     # still showed "uploaded" / 0 chunks forever (live-confirmed: 11 real rows
     # in the vector table, documents.chunk_count stuck at 0). Group by
-    # source_uri (== documents.storage_path, the same correlation
-    # ingestion.py's update_ingestion_evidence already uses) since one
-    # pipeline's vector table holds chunks from every document uploaded to it,
-    # not just one. Best-effort: an unmatched source_uri (orphaned upload)
-    # must not fail the whole builder run.
+    # storage_path (== documents.storage_path) since one pipeline's vector
+    # table holds chunks from every document uploaded to it, not just one.
+    # Best-effort: an unmatched storage_path (orphaned upload) must not fail
+    # the whole builder run.
+    #
+    # 26-Jul-2026 fix: the grouping above compared chunks_by_source keys
+    # (populated from c.source_uri) directly against Document.storage_path --
+    # but ingestion.py's source_uri is the FULL public Storage URL
+    # (f"{supabase_url}/storage/v1/object/public/{bucket}/{storage_path}"),
+    # never the bare relative storage_path Document.storage_path actually
+    # holds. That equality never matched, doc_row was always None, and the
+    # per-document status update was silently skipped every single run (the
+    # try/except's "must not fail the whole run" swallowed it as success) --
+    # live-confirmed: builder_chunks_upserted logged 113/113 chunks written,
+    # yet GET /api/v1/documents/{id} kept reporting status="uploaded",
+    # chunk_count=0, embedding_status="pending" indefinitely, which is what
+    # permanently blocks the Configurator's "Continue" gate (hasIndexedDocument
+    # requires status === "indexed"). Strip the known public-URL prefix back
+    # down to the relative storage_path before grouping so the lookup below
+    # actually matches.
+    _public_url_prefix = (
+        f"{settings.supabase_url}/storage/v1/object/public/{_STORAGE_BUCKET}/"
+    )
     if pipeline_id and organization_id:
         chunks_by_source: dict[str, int] = {}
         for c in chunks:
-            chunks_by_source[c.source_uri] = chunks_by_source.get(c.source_uri, 0) + 1
+            storage_path = c.source_uri
+            if storage_path.startswith(_public_url_prefix):
+                storage_path = storage_path[len(_public_url_prefix):]
+            chunks_by_source[storage_path] = chunks_by_source.get(storage_path, 0) + 1
         try:
             async with AsyncSessionLocal() as doc_db:
                 doc_repo = DocumentRepository(doc_db)
-                for source_uri, count in chunks_by_source.items():
+                for storage_path, count in chunks_by_source.items():
                     doc_stmt = select(Document.id).where(
                         Document.pipeline_id == uuid.UUID(pipeline_id),
                         Document.organization_id == uuid.UUID(organization_id),
-                        Document.storage_path == source_uri,
+                        Document.storage_path == storage_path,
                         Document.deleted_at.is_(None),
                     )
                     doc_row = (await doc_db.execute(doc_stmt)).first()

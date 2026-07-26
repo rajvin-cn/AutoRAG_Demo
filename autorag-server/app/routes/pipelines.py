@@ -11,7 +11,7 @@ from app.auth.dependencies import get_current_user
 from app.auth.schemas import AuthenticatedUser
 from app.core.database import get_db
 from app.core.dependencies import get_organization_id, get_trace_id
-from app.core.exceptions import PipelineNotFoundError
+from app.core.exceptions import PipelineNameExistsError, PipelineNotFoundError
 from app.repositories.evaluation_repository import EvaluationRepository
 from app.repositories.pipeline_repository import PipelineRepository
 from app.schemas.optimize import (
@@ -45,14 +45,22 @@ async def create_pipeline(
     matches every other route's tenancy pattern (API_SPEC.md v1.1).
     """
     svc = PipelineService(db)
-    pipeline = await svc.create(
-        name=body.name,
-        config_yaml=body.config_yaml,
-        organization_id=organization_id,
-        x_trace_id=trace_id,
-        chunk_strategy=body.chunk_strategy,
-        status=body.status,
-    )
+    try:
+        pipeline = await svc.create(
+            name=body.name,
+            config_yaml=body.config_yaml,
+            organization_id=organization_id,
+            x_trace_id=trace_id,
+            chunk_strategy=body.chunk_strategy,
+            status=body.status,
+        )
+    except PipelineNameExistsError as exc:
+        return {
+            "status": "error",
+            "data": None,
+            "error": {"code": "PIPELINE_NAME_EXISTS", "message": str(exc)},
+            "request_id": trace_id,
+        }
     return {"status": "ok", "data": pipeline, "error": None, "request_id": trace_id}
 
 

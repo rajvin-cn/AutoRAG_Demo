@@ -41,8 +41,8 @@ type Tab = "help" | "developer" | "governance";
 // ─────────────────────────────────────────────────────────────────────────────
 
 const GETTING_STARTED = [
-  { route: "/configurator", label: "Create Your First Pipeline", desc: "Use the 6-step Pipeline Configurator to set up sources, chunking, retrieval, and generation.", icon: GitBranch, color: "#A78BFA" },
-  { route: "/documents", label: "Upload Documents", desc: "Upload PDFs, DOCX, TXT, Markdown, HTML, or CSV files for a pipeline to ingest.", icon: Upload, color: "#3B82F6" },
+  { route: "/configurator", label: "Create Your First Pipeline", desc: "Use the 6-step Pipeline Configurator to set up sources, chunking, retrieval, and generation.", icon: GitBranch, color: "#EA580C" },
+  { route: "/documents", label: "Upload Documents", desc: "Upload PDFs, DOCX, TXT, Markdown, HTML, or CSV files for a pipeline to ingest.", icon: Upload, color: "#0EA5E9" },
   { route: "/evaluate", label: "Run Your First Evaluation", desc: "Ask a question against your pipeline and see the Unified Score, Recall, Faithfulness, and Quality metrics.", icon: FlaskConical, color: "#10B981" },
   { route: "/deploy", label: "Deploy Your Pipeline", desc: "Deploy automatically once your score clears the gate, or approve manually through Human-in-the-Loop review.", icon: Deploy, color: "#F97316" },
 ];
@@ -97,35 +97,34 @@ const PLATFORM_GUIDES: {
   {
     section: "Core",
     items: [
-      { route: "/dashboard", label: "Dashboard", icon: LayoutDashboard, color: "#60A5FA", doThis: "Land here first — see every pipeline's status, pending approvals, and platform health at a glance.", check: "Pipeline cards show real status badges: Draft, Running, Ready, Failed, or Archived." },
+      { route: "/dashboard", label: "Dashboard", icon: LayoutDashboard, color: "#0EA5E9", doThis: "Land here first — see every pipeline's status, pending approvals, and platform health at a glance.", check: "Pipeline cards show real status badges: Draft, Running, Ready, Failed, or Archived." },
     ],
   },
   {
     section: "Pipeline Studio",
     items: [
-      { route: "/configurator", label: "Pipeline Studio", icon: Wrench, color: "#A78BFA", doThis: "Walk through the 6 steps — Identity, Sources, Chunking, Retrieval, Generation, Launch.", check: "After Launch, the new pipeline shows on Dashboard with status Draft, then Running as ingestion starts." },
-      { route: "/pipelines", label: "Pipeline History", icon: GitBranch, color: "#A78BFA", doThis: "Browse every past pipeline version and its outcome.", check: "Each version lists its Unified Score and deployment status." },
+      { route: "/configurator", label: "Pipeline Studio", icon: Wrench, color: "#EA580C", doThis: "Walk through the 6 steps — Identity, Sources, Chunking, Retrieval, Generation, Launch.", check: "After Launch, the new pipeline shows on Dashboard with status Draft, then Running as ingestion starts." },
+      { route: "/pipelines", label: "Pipeline History", icon: GitBranch, color: "#EA580C", doThis: "Browse every past pipeline version and its outcome.", check: "Each version lists its Unified Score and deployment status." },
     ],
   },
   {
     section: "Knowledge",
     items: [
-      { route: "/knowledge", label: "Knowledge Base", icon: BookOpen, color: "#8B5CF6", doThis: "Check the Health tab for a unified view of storage, index status, collection health, and failed documents — retry a failed document right from there.", check: "The Health tab's status badge reads Healthy, Warning, or Critical, matching the real indexed/failed document counts." },
-      { route: "/documents", label: "Documents", icon: FolderOpen, color: "#3B82F6", doThis: "Pick a pipeline, then upload or manage its source files.", check: "Each file's status moves to Indexed. A Failed row is clickable and shows the exact error." },
+      { route: "/knowledge", label: "Knowledge Base", icon: BookOpen, color: "#EA580C", doThis: "Check the Health tab for a unified view of storage, index status, collection health, and failed documents — retry a failed document right from there.", check: "The Health tab's status badge reads Healthy, Warning, or Critical, matching the real indexed/failed document counts." },
+      { route: "/documents", label: "Documents", icon: FolderOpen, color: "#0EA5E9", doThis: "Pick a pipeline, then upload or manage its source files.", check: "Each file's status moves to Indexed. A Failed row is clickable and shows the exact error." },
     ],
   },
   {
     section: "Retrieval",
     items: [
       { route: "/retrieve", label: "Retrieval Explorer", icon: Search, color: "#06B6D4", doThis: "Type a test query against a pipeline before running a full evaluation, to see which chunks come back.", check: "A ranked list of retrieved chunks appears with relevance scores." },
-      { route: "/playground", label: "Playground", icon: FlaskConical, color: "#10B981", doThis: "Freeform space to try queries and prompt variations against a pipeline without starting a formal evaluation run.", check: "Responses stream back with the provider and latency shown." },
+      { route: "/playground", label: "Query Playground", icon: FlaskConical, color: "#10B981", doThis: "Freeform space to try queries and prompt variations against a pipeline without starting a formal evaluation run.", check: "Responses stream back with the provider and latency shown." },
     ],
   },
   {
     section: "Evaluation",
     items: [
-      { route: "/evaluate", label: "Evaluate", icon: FlaskConical, color: "#F59E0B", doThis: "Quick, ad hoc evaluation of a single question against a pipeline — the fastest way to sanity-check a change.", check: "You see a real Unified Score, Recall, Faithfulness, and Quality breakdown for that one question." },
-      { route: "/evaluation", label: "Evaluation Center", icon: Gauge, color: "#F59E0B", doThis: "The full workspace: Run Evaluation (same single-question flow as /evaluate), Batch Runs, Live Monitor, Results, Failed Questions (with human review), Compare Runs, and Settings for reusable evaluation configs.", check: "The Overview tab's recent-runs list and per-pipeline leaderboard populate with real batch run history, not placeholders." },
+      { route: "/evaluation", label: "Evaluation Center", icon: Gauge, color: "#F59E0B", doThis: "The full workspace: Run Evaluation (quick, ad hoc single-question sanity-check), Batch Runs, Live Monitor, Results, Failed Questions (with human review), Compare Runs, and Settings for reusable evaluation configs.", check: "The Overview tab's recent-runs list and per-pipeline leaderboard populate with real batch run history, not placeholders." },
       { route: "/datasets", label: "Golden Datasets", icon: ListChecks, color: "#F59E0B", doThis: "Create a versioned set of golden questions (with reference answers, so Answer Correctness and Recall get fully measured, not just diagnostic), then run it as a batch against a pipeline. Use the Import/Export tab to bulk-load questions from CSV/JSON/JSONL or export a version as CSV/JSON/XLSX.", check: "A dataset version must be marked Published before it's selectable for a batch run — draft versions are rejected with a clear error." },
       { route: "/experiments", label: "Experiments", icon: FlaskConical, color: "#10B981", doThis: "Track evaluation runs and configurations across a pipeline's history in one place.", check: "Summary cards show real totals — active, completed, and best Unified Score." },
     ],
@@ -136,7 +135,7 @@ const PLATFORM_GUIDES: {
       { route: "/observe", label: "Observer", icon: Activity, color: "#F59E0B", doThis: "Monitor production latency, cost, and quality trends over time, across runs — including the Evaluation Trends panel sourced from real batch-run history.", check: "Charts populate with real run history, not placeholder data." },
       { route: "/diagnose", label: "Diagnoser", icon: Stethoscope, color: "#EF4444", doThis: "Open this when a run scores low or hard-blocks, to see the specific root cause. The Failed Question Analysis panel drills into a batch run's worst-scoring questions.", check: "A specific failure type and remediation hint is shown — not a generic \"failed\" message." },
       { route: "/improve", label: "Improver", icon: Wand2, color: "#EC4899", doThis: "Compare hyperparameter/configuration variants for a pipeline side-by-side.", check: "A recommended variant is highlighted along with its projected score improvement." },
-      { route: "/evolution", label: "Pipeline Evolution", icon: GitBranch, color: "#EC4899", doThis: "See the full version history of applied improvements and roll back to an earlier version if a change made things worse.", check: "Each version lists the real score it achieved, and rollback is a single click." },
+      { route: "/evolution", label: "Evolution History", icon: GitBranch, color: "#EC4899", doThis: "See the full version history of applied improvements and roll back to an earlier version if a change made things worse.", check: "Each version lists the real score it achieved, and rollback is a single click." },
     ],
   },
   {
@@ -147,7 +146,7 @@ const PLATFORM_GUIDES: {
     ],
   },
   {
-    section: "Platform",
+    section: "System",
     items: [
       { route: "/health", label: "System Health", icon: Activity, color: "#34D399", doThis: "Check overall platform uptime, API latency, and active alerts.", check: "An overall status badge reads Healthy, Degraded, or Down." },
       { route: "/settings/profile", label: "Settings", icon: Wrench, color: "var(--text-3)", doThis: "Manage your profile, organization, and integration settings.", check: "Changes save immediately and persist on reload." },
@@ -161,7 +160,7 @@ const FILE_TYPES = ["PDF", "DOCX", "TXT", "Markdown", "HTML", "CSV"];
 
 const TROUBLESHOOTING = [
   {
-    title: "Upload Problems", icon: Upload, color: "#3B82F6",
+    title: "Upload Problems", icon: Upload, color: "#0EA5E9",
     items: ["File upload failed", "Unsupported file format", "OCR issues on scanned pages"],
   },
   {
@@ -214,10 +213,10 @@ const FAQS = [
 // ─────────────────────────────────────────────────────────────────────────────
 
 const DEVELOPER_TOOLS = [
-  { label: "API Documentation (Swagger)", desc: "REST API reference.", href: "http://localhost:8000/docs", icon: Code2, color: "#60A5FA" },
+  { label: "API Documentation (Swagger)", desc: "REST API reference.", href: "http://localhost:8000/docs", icon: Code2, color: "#0EA5E9" },
   { label: "API Health", desc: "Platform health endpoint.", href: "http://localhost:8000/health", icon: Activity, color: "#34D399" },
   { label: "Database (Supabase)", desc: "Postgres + Vector + Storage dashboard.", href: "https://app.supabase.com", icon: Layers, color: "#3ECF8E" },
-  { label: "GitHub Repository", desc: "Source code and issue tracking.", href: "https://github.com", icon: Github, color: "#A78BFA" },
+  { label: "GitHub Repository", desc: "Source code and issue tracking.", href: "https://github.com", icon: Github, color: "#EA580C" },
 ];
 
 // 19-Jul-2026: /workflow, /agent-state, and /security were removed from here --
@@ -312,17 +311,6 @@ export function HelpPageClient() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-
-      {/* Header */}
-      <header>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: "var(--text-1)", marginBottom: 4 }}>
-          Help &amp; Documentation
-        </h1>
-        <p style={{ fontSize: 14, color: "var(--text-3)" }}>
-          AutoRAG Architect v3.0 — Enterprise Autonomous RAG Platform. Learn how to build, evaluate,
-          improve, and deploy RAG pipelines.
-        </p>
-      </header>
 
       {/* Tabs */}
       <div style={{ display: "flex", gap: 8, borderBottom: "1px solid hsl(var(--border))" }}>
@@ -518,7 +506,7 @@ export function HelpPageClient() {
               {FAQS.map(({ q, a }) => (
                 <div key={q} style={{ borderBottom: "1px solid hsl(var(--border))", paddingBottom: 16 }}>
                   <div style={{ display: "flex", gap: 10, marginBottom: 6 }}>
-                    <HelpCircle style={{ width: 15, height: 15, color: "#60A5FA", flexShrink: 0, marginTop: 1 }} />
+                    <HelpCircle style={{ width: 15, height: 15, color: "#0EA5E9", flexShrink: 0, marginTop: 1 }} />
                     <span style={{ fontSize: 14, fontWeight: 600, color: "var(--text-1)" }}>{q}</span>
                   </div>
                   <p style={{ fontSize: 13, color: "var(--text-3)", lineHeight: 1.6, marginLeft: 25 }}>{a}</p>
@@ -549,11 +537,11 @@ export function HelpPageClient() {
             <h2 style={SECTION_TITLE}>📞 Support</h2>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <Users style={{ width: 15, height: 15, color: "#60A5FA" }} />
+                <Users style={{ width: 15, height: 15, color: "#0EA5E9" }} />
                 <span style={{ fontSize: 13, color: "var(--text-2)" }}>Engineering Team — internal Slack/Teams</span>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <GitPullRequest style={{ width: 15, height: 15, color: "#A78BFA" }} />
+                <GitPullRequest style={{ width: 15, height: 15, color: "#EA580C" }} />
                 <span style={{ fontSize: 13, color: "var(--text-2)" }}>Report an Issue — GitHub Issues</span>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>

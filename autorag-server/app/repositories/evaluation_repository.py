@@ -20,8 +20,9 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Any, cast
 
-from sqlalchemy import CursorResult, select, update
+from sqlalchemy import CursorResult, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.models.evaluation_run import EvaluationRun
 
@@ -224,6 +225,58 @@ class EvaluationRepository:
 
         result = await self._session.execute(stmt)
         return result.scalars().all()
+
+    async def list_latest_by_pipeline_ids(
+        self,
+        *,
+        pipeline_ids: Sequence[uuid.UUID],
+        organization_id: uuid.UUID,
+    ) -> dict[uuid.UUID, EvaluationRun]:
+        """Fetch each pipeline's single most-recent evaluation_run in ONE query.
+
+        26-Jul-2026 fix (P0 UAT finding): PipelineService.list_by_org() previously
+        had no way to attach latest_run to the list response, forcing the frontend
+        (hooks/use-pipelines.ts) into an N+1 fan-out -- one GET /pipelines/{id}
+        request per pipeline, fired concurrently via Promise.all. Confirmed via
+        live testing that at ~20 pipelines this burst (21 simultaneous requests
+        from a single page load) was large enough to intermittently overwhelm the
+        local backend regardless of frontend dev/production build -- a genuine
+        request-volume defect, not a dev-server artifact. This method lets the
+        list endpoint return latest_run inline, eliminating the fan-out entirely.
+
+        Uses a ROW_NUMBER() window function partitioned by pipeline_id so this
+        stays a single query regardless of how many evaluation runs each
+        pipeline has accumulated.
+
+        Returns:
+            Dict mapping pipeline_id -> its latest EvaluationRun. Pipelines with
+            no runs yet are simply absent from the dict (caller treats that as
+            latest_run=None, same as the existing single-pipeline GET route).
+        """
+        if not pipeline_ids:
+            return {}
+
+        row_number = (
+            func.row_number()
+            .over(
+                partition_by=EvaluationRun.pipeline_id,
+                order_by=EvaluationRun.created_at.desc(),
+            )
+            .label("rn")
+        )
+        subq = (
+            select(EvaluationRun, row_number)
+            .where(
+                EvaluationRun.pipeline_id.in_(pipeline_ids),
+                EvaluationRun.organization_id == organization_id,
+            )
+            .subquery()
+        )
+        latest_run_alias = aliased(EvaluationRun, subq)
+        stmt = select(latest_run_alias).where(subq.c.rn == 1)
+        result = await self._session.execute(stmt)
+        runs = result.scalars().all()
+        return {run.pipeline_id: run for run in runs}
 
     async def list_by_org(
         self,

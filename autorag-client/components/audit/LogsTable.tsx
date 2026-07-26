@@ -131,11 +131,21 @@ const EVENT_TYPE_STYLES: Record<string, string> = {
   pii_redacted: "text-cyan-700 bg-cyan-50",
 };
 
+/** "pipeline_created" -> "Pipeline Created" -- same real event_type value,
+ * just readable. No new taxonomy invented; the 14 approved event types
+ * (app/models/audit_log.py) are unchanged. */
+function formatEventType(eventType: string): string {
+  return eventType
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
 export function EventTypeBadge({ eventType }: { eventType: string }) {
   const classes = EVENT_TYPE_STYLES[eventType] ?? "text-sky-700 bg-sky-50";
   return (
     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${classes}`}>
-      {eventType}
+      {formatEventType(eventType)}
     </span>
   );
 }

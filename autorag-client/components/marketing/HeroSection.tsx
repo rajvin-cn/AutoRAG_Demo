@@ -82,8 +82,12 @@ export function HeroSection({ onOpenSandbox, onOpenChat }: HeroSectionProps) {
             </div>
           </div>
 
-          {/* Orbital 9-agent orchestrator — hero visual centerpiece */}
-          <div>
+          {/* Orbital 9-agent orchestrator — hero visual centerpiece. self-start:
+              the grid's items-center was vertically centering this column
+              against the (taller) text column, pushing the wheel down far
+              enough that its bottom nodes got cut off by the section's
+              overflow-hidden edge -- pin it to the top of the row instead. */}
+          <div className="self-start -mt-6 sm:-mt-10">
             <AgentOrchestratorWheel />
           </div>
         </div>

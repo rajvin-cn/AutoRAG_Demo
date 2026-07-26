@@ -22,7 +22,7 @@ export function PageHeader({ eyebrow, title, description, actions, icon: Icon }:
       <div className="flex items-start gap-4">
         {Icon && (
           <div className="mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl surface-subtle">
-            <Icon className="h-6 w-6 text-blue-600" />
+            <Icon className="h-6 w-6 text-amber-600" />
           </div>
         )}
         <div>

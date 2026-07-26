@@ -30,13 +30,15 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { BookOpen, Layers, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { Layers, Sparkles, FileText } from "lucide-react";
 
 import { apiClient } from "@/services/api-client";
 import { usePipelines } from "@/hooks/use-pipelines";
-import { PageHeader } from "@/components/ui/page-header";
 import { SemanticSearch } from "@/components/knowledge/SemanticSearch";
 import { ChunkResultList } from "@/components/knowledge/ChunkResultList";
+import { AiSummaryPanel } from "@/components/knowledge/AiSummaryPanel";
+import { RetrievalPipeline } from "@/components/retrieval/RetrievalPipeline";
 import { SummaryCards } from "@/components/knowledge/SummaryCards";
 import { CollectionsTable } from "@/components/knowledge/CollectionsTable";
 import { IndexHealthCard } from "@/components/knowledge/IndexHealthCard";
@@ -50,14 +52,17 @@ import {
   computeIndexHealth,
   deriveCollections,
   statusDistribution,
+  STATUS_LABEL,
+  type IndexHealth,
 } from "@/lib/knowledge";
-import type { Document, DocumentDetail, RetrievedChunk } from "@/types";
+import { relativeTime } from "@/lib/format";
+import type { Document, DocumentDetail, RetrievedChunk, RetrievalStage } from "@/types";
 
-type Tab = "health" | "documents" | "search";
+type Tab = "overview" | "collections" | "documents" | "search" | "metadata" | "health";
 
 export function KnowledgeBasePageClient() {
   const { pipelines } = usePipelines();
-  const [tab, setTab] = useState<Tab>("health");
+  const [tab, setTab] = useState<Tab>("overview");
 
   // ── Documents + details (real, N+1 — see file header) ──────────────────────
   const [documents, setDocuments] = useState<Document[]>([]);
@@ -98,10 +103,23 @@ export function KnowledgeBasePageClient() {
   // ── Semantic search (real POST /retrieve) ─────────────────────────────────────
   const [pipelineId, setPipelineId] = useState<string | null>(null);
   const [chunks, setChunks] = useState<RetrievedChunk[]>([]);
+  const [stages, setStages] = useState<RetrievalStage[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState<Error | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
   const [lastQuery, setLastQuery] = useState("");
+
+  // 26-Jul-2026 fix: pipelineId started at null with nothing to ever set it,
+  // but the <select> below has no empty placeholder option -- it visually
+  // renders the first pipeline as selected while pipelineId stays null, so
+  // canSearch (Boolean(pipelineId)) never passed and Search stayed disabled
+  // even after typing a query. Auto-select the first pipeline once the list
+  // loads, matching what the dropdown already visually shows.
+  useEffect(() => {
+    if (!pipelineId && pipelines.length > 0) {
+      setPipelineId(pipelines[0].id);
+    }
+  }, [pipelines, pipelineId]);
 
   async function runSearch(query: string) {
     if (!pipelineId) return;
@@ -111,6 +129,7 @@ export function KnowledgeBasePageClient() {
     try {
       const result = await apiClient.queryRetrieval({ pipeline_id: pipelineId, query });
       setChunks(result.retrieved_chunks);
+      setStages(result.stages);
       setHasSearched(true);
     } catch (err) {
       setSearchError(err instanceof Error ? err : new Error("Search failed"));
@@ -121,21 +140,15 @@ export function KnowledgeBasePageClient() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="Retrieve"
-        icon={BookOpen}
-        title="Knowledge Base"
-        description="Real document, chunk, and embedding stats — plus semantic search over a pipeline's indexed knowledge."
-      />
-
-      <SummaryCards stats={stats} isLoading={docsLoading} />
-
-      <div className="flex gap-1 border-b border-border text-xs">
+      <div className="flex flex-wrap gap-1 border-b border-border text-xs">
         {(
           [
-            ["health", "Health"],
+            ["overview", "Overview"],
+            ["collections", "Collections"],
             ["documents", "Documents"],
             ["search", "Semantic Search"],
+            ["metadata", "Metadata"],
+            ["health", "Index Health"],
           ] as [Tab, string][]
         ).map(([key, label]) => (
           <button
@@ -150,64 +163,53 @@ export function KnowledgeBasePageClient() {
         ))}
       </div>
 
-      {tab === "health" && (
+      {tab === "overview" && (
         <div className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <div className="lg:col-span-2">
-              <CollectionsTable
-                collections={collections}
-                selected={selectedCollection}
-                onSelect={setSelectedCollection}
-                isLoading={docsLoading}
-              />
-            </div>
-            <IndexHealthCard health={health} />
-          </div>
-
-          <FailedDocumentsPanel documents={documents} onRetried={loadDocuments} />
-
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <StorageAnalytics storageBytes={stats.storageBytes} distribution={distribution} />
-            <NotYetAvailableCard
-              title="Chunking"
-              icon={Layers}
-              reason="chunk-strategy distribution isn't captured at ingestion time yet"
-            />
-            <NotYetAvailableCard
-              title="Embeddings"
-              icon={Sparkles}
-              reason="per-document embedding cost/time analytics aren't rolled up yet — see the Documents tab for per-document embedding status"
-            />
+          <SummaryCards stats={stats} isLoading={docsLoading} />
+          <KnowledgeHealthWidget
+            health={health}
+            collections={collections.length}
+            documents={documents.length}
+            lastUploadedAt={stats.lastUploadedAt}
+          />
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setTab("search")}
+              className="rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent-light"
+            >
+              Search Knowledge
+            </button>
+            <Link
+              href="/documents"
+              className="rounded-md border border-border bg-accent/5 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent/10"
+            >
+              Upload Documents
+            </Link>
+            <button
+              type="button"
+              onClick={() => setTab("collections")}
+              className="rounded-md border border-border bg-accent/5 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent/10"
+            >
+              Manage Collections
+            </button>
           </div>
         </div>
       )}
 
+      {tab === "collections" && (
+        <CollectionsTable
+          collections={collections}
+          selected={selectedCollection}
+          onSelect={setSelectedCollection}
+          isLoading={docsLoading}
+        />
+      )}
+
       {tab === "documents" && (
         <div className="space-y-4">
-          {collectionDetails.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {collectionDetails.map((d) => (
-                <button
-                  key={d.id}
-                  type="button"
-                  onClick={() => setSelectedDetail(d)}
-                  className={`truncate rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                    selectedDetail?.id === d.id
-                      ? "border-accent bg-accent/5 text-blue-400"
-                      : "border-border bg-card text-text-3 hover:bg-accent/5"
-                  }`}
-                  title={d.file_name}
-                >
-                  {d.file_name}
-                </button>
-              ))}
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <MetadataInspector detail={selectedDetail} />
-            <EmbeddingViewer detail={selectedDetail} />
-          </div>
+          <DocumentPicker documents={collectionDetails} selected={selectedDetail} onSelect={setSelectedDetail} />
+          <EmbeddingViewer detail={selectedDetail} />
         </div>
       )}
 
@@ -223,15 +225,143 @@ export function KnowledgeBasePageClient() {
             onSearch={runSearch}
             isSearching={isSearching}
           />
+          {hasSearched && !isSearching && !searchError && <RetrievalPipeline stages={stages} />}
           <ChunkResultList
             chunks={chunks}
             isLoading={isSearching}
             error={searchError}
             hasSearched={hasSearched}
             onRetry={() => runSearch(lastQuery)}
+            documentsSearched={details.filter((d) => d.project_id === pipelineId && d.status === "indexed").length}
+            chunksSearched={details
+              .filter((d) => d.project_id === pipelineId && d.status === "indexed")
+              .reduce((sum, d) => sum + (d.chunk_count ?? 0), 0)}
+            query={lastQuery}
+            onViewMetadata={(documentId) => {
+              const detail = details.find((d) => d.id === documentId);
+              if (detail) setSelectedDetail(detail);
+              setTab("metadata");
+            }}
+          />
+          <AiSummaryPanel
+            pipelineId={pipelineId}
+            query={lastQuery}
+            hasSearched={hasSearched}
+            hasResults={chunks.length > 0}
           />
         </section>
       )}
+
+      {tab === "metadata" && (
+        <div className="space-y-4">
+          <DocumentPicker documents={collectionDetails} selected={selectedDetail} onSelect={setSelectedDetail} />
+          <MetadataInspector detail={selectedDetail} />
+        </div>
+      )}
+
+      {tab === "health" && (
+        <div className="space-y-4">
+          <IndexHealthCard health={health} />
+          <FailedDocumentsPanel documents={documents} onRetried={loadDocuments} />
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <StorageAnalytics storageBytes={stats.storageBytes} distribution={distribution} />
+            <NotYetAvailableCard
+              title="Chunking"
+              icon={Layers}
+              reason="chunk-strategy distribution isn't captured at ingestion time yet"
+            />
+            <NotYetAvailableCard
+              title="Embeddings"
+              icon={Sparkles}
+              reason="per-document embedding cost/time analytics aren't rolled up yet — see the Documents tab for per-document embedding status"
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Overview's at-a-glance health strip — reuses the same computeIndexHealth
+ * result already shown in full on the Index Health tab, plus real platform
+ * constants (embedding model, vector store are fixed infra facts, not
+ * per-document data that could be wrong). No fabricated metrics. */
+function KnowledgeHealthWidget({
+  health,
+  collections,
+  documents,
+  lastUploadedAt,
+}: {
+  health: IndexHealth;
+  collections: number;
+  documents: number;
+  lastUploadedAt: string | null;
+}) {
+  const dotColor =
+    health.status === "healthy" ? "bg-green-400" : health.status === "warning" ? "bg-amber-400" : "bg-red-400";
+  const textColor =
+    health.status === "healthy" ? "text-green-400" : health.status === "warning" ? "text-amber-400" : "text-red-500";
+
+  const fields: { label: string; value: string }[] = [
+    { label: "Last Indexed", value: relativeTime(lastUploadedAt) },
+    { label: "Embedding Model", value: "Gemini Embedding 2" },
+    { label: "Vector Store", value: "Supabase pgvector" },
+    { label: "Collections", value: collections.toLocaleString() },
+    { label: "Documents", value: documents.toLocaleString() },
+  ];
+
+  return (
+    <div className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
+      <div className="mb-3 flex items-center justify-between">
+        <h3 className="text-sm font-semibold text-foreground">Knowledge Health</h3>
+        <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${textColor}`}>
+          <span className={`h-2 w-2 rounded-full ${dotColor}`} aria-hidden="true" />
+          {STATUS_LABEL[health.status]}
+        </span>
+      </div>
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-2.5 sm:grid-cols-5">
+        {fields.map((f) => (
+          <div key={f.label}>
+            <dt className="text-[11px] text-text-3">{f.label}</dt>
+            <dd className="text-xs font-medium text-foreground">{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+/** Shared document-chip picker — used by both the Documents and Metadata tabs
+ * so selecting a document in one persists (same `selectedDetail` state) when
+ * switching to the other. */
+function DocumentPicker({
+  documents,
+  selected,
+  onSelect,
+}: {
+  documents: DocumentDetail[];
+  selected: DocumentDetail | null;
+  onSelect: (detail: DocumentDetail) => void;
+}) {
+  if (documents.length === 0) return null;
+  return (
+    <div className="flex flex-wrap gap-2">
+      {documents.map((d) => (
+        <button
+          key={d.id}
+          type="button"
+          onClick={() => onSelect(d)}
+          className={`inline-flex items-center gap-1.5 truncate rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+            selected?.id === d.id
+              ? "border-accent bg-accent/5 text-accent"
+              : "border-border bg-card text-text-3 hover:bg-accent/5"
+          }`}
+          title={d.file_name}
+        >
+          <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {d.file_name}
+        </button>
+      ))}
     </div>
   );
 }

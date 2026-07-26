@@ -316,6 +316,72 @@ class TestRAGASMetrics:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# Tests: Judge Reliability (EV-07, 26-Jul-2026 — malformed-JSON retry behavior)
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestJudgeReliability:
+    """Verify _call_and_extract_verdicts()'s bounded retry (max_attempts=2) on an
+    unparseable judge-LLM response — the mechanism behind the 19-Jul-2026 fix
+    documented in ragas_service.py (a real flaky-response incident, not
+    hypothetical). No test previously exercised this retry path directly."""
+
+    async def test_retries_once_on_malformed_json_then_succeeds(self) -> None:
+        mock_llm = _mock_llm_service_with_responses([
+            "not valid json at all",       # attempt 1 -- malformed
+            '{"verdicts": [1, 0]}',        # attempt 2 -- valid
+        ])
+        service = RAGASService(mock_llm)
+
+        verdicts = await service._call_and_extract_verdicts(
+            prompt="irrelevant for this test",
+            x_trace_id="test-retry-001",
+            organization_id=None,
+            run_id=None,
+        )
+
+        assert verdicts == [1, 0]
+        assert mock_llm.call.await_count == 2
+
+    async def test_gives_up_after_max_attempts_and_returns_empty(self) -> None:
+        mock_llm = _mock_llm_service_with_responses([
+            "still not json",
+            "also not json",
+        ])
+        service = RAGASService(mock_llm)
+
+        verdicts = await service._call_and_extract_verdicts(
+            prompt="irrelevant for this test",
+            x_trace_id="test-retry-002",
+            organization_id=None,
+            run_id=None,
+        )
+
+        assert verdicts == []
+        # Exactly max_attempts calls -- no infinite retry loop.
+        assert mock_llm.call.await_count == 2
+
+    async def test_faithfulness_zero_when_judge_never_returns_parseable_json(self) -> None:
+        """A persistently malformed judge response must not crash the run --
+        faithfulness degrades to 0.0 (treated as unsupported), matching the
+        "empty verdicts list" branch in _compute_faithfulness. Tested directly
+        against _compute_faithfulness (not the full compute_ragas fan-out) so
+        the mock queue only needs to cover this one metric's own retry."""
+        service = RAGASService(
+            _mock_llm_service_with_responses(["garbage", "still garbage"])
+        )
+
+        faithfulness = await service._compute_faithfulness(
+            answer="X is Y.",
+            context="some real context",
+            x_trace_id="test-retry-003",
+            organization_id=None,
+            run_id=None,
+        )
+
+        assert faithfulness == 0.0
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # Tests: Extended IR Metrics (pure math — no LLM)
 # ─────────────────────────────────────────────────────────────────────────────
 

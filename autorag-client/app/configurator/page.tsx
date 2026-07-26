@@ -5,12 +5,11 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { AppShell } from "@/components/layout/AppShell";
-import { PageHeader } from "@/components/ui/page-header";
 import UploadPanel from "@/components/documents/UploadPanel";
 import { apiClient } from "@/services/api-client";
 import { toast } from "@/hooks/use-toast";
 import type { ChunkStrategy, DocumentStatus } from "@/types";
-import { Check, ChevronRight, Link2, Database, Cpu, Sliders, Rocket, FileText, Globe, Wand2, Loader2, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { Check, ChevronRight, Link2, Database, Cpu, Sliders, Rocket, FileText, Globe, Loader2, CheckCircle2, XCircle, Clock } from "lucide-react";
 
 /* ── shared styles — theme-aware (ADR-010) ─────────────── */
 const card: React.CSSProperties = {
@@ -191,7 +190,7 @@ function ConfiguratorWizard() {
 
   if (resuming) {
     return (
-      <AppShell title="Configurator" mode="builder" hideHeaderBar>
+      <AppShell title="Pipeline Studio" mode="builder">
         <div style={{ ...card, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, color: "var(--text-3)" }}>
           <Loader2 style={{ width: 18, height: 18 }} className="motion-safe:animate-spin" />
           Loading your pipeline…
@@ -202,7 +201,7 @@ function ConfiguratorWizard() {
 
   if (resumeError) {
     return (
-      <AppShell title="Configurator" mode="builder" hideHeaderBar>
+      <AppShell title="Pipeline Studio" mode="builder">
         <div style={{ ...card, color: "#FB7185" }}>
           Couldn&apos;t load that pipeline: {resumeError}.{" "}
           <Link href="/configurator" style={{ color: "var(--brand-1)", fontWeight: 600 }}>Start a new one</Link> instead.
@@ -212,18 +211,15 @@ function ConfiguratorWizard() {
   }
 
   return (
-    <AppShell title="Configurator" mode="builder" hideHeaderBar>
-      <PageHeader
-        eyebrow="Build"
-        icon={Wand2}
-        title={resumePipelineId ? "Finish Pipeline Setup" : "Create a Pipeline"}
-        description={
-          resumePipelineId
-            ? "Your documents are uploaded — review chunking and retrieval, then launch the 9-agent loop."
-            : "Six quick steps: name it, point it at your documents, pick chunking and retrieval, then launch — the 9-agent loop takes it from there."
-        }
-      />
-
+    <AppShell
+      title={resumePipelineId ? "Finish Pipeline Setup" : "Create a Pipeline"}
+      description={
+        resumePipelineId
+          ? "Your documents are uploaded — review chunking and retrieval, then launch the 9-agent loop."
+          : "Six quick steps: name it, point it at your documents, pick chunking and retrieval, then launch — the 9-agent loop takes it from there."
+      }
+      mode="builder"
+    >
       {/* Step Progress */}
       <div style={card}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
@@ -244,7 +240,7 @@ function ConfiguratorWizard() {
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
                   <div style={{
                     width: 38, height: 38, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
-                    background: done ? "#10B981" : active ? "linear-gradient(135deg,#2563EB,#7C3AED)" : "hsl(var(--muted))",
+                    background: done ? "#10B981" : active ? "linear-gradient(135deg,#F59E0B,#EA580C)" : "hsl(var(--muted))",
                     border: active ? "none" : done ? "none" : "1px solid hsl(var(--border))",
                     cursor: done ? "pointer" : "default",
                     boxShadow: active ? "0 4px 12px rgba(37,99,235,0.35)" : "none",
@@ -312,8 +308,22 @@ function ConfiguratorWizard() {
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
                 <h2 style={{ ...head, fontSize: 22, color: "var(--text-1)", margin: "0 0 4px" }}>Document Sources</h2>
-                <p style={{ fontSize: 14, color: "var(--text-3)", margin: 0 }}>
+                <p style={{ fontSize: 14, color: "var(--text-3)", margin: "0 0 4px" }}>
                   Add sources the Ingestion Agent will parse, PII-mask, chunk, and embed.
+                </p>
+                {/* 26-Jul-2026: each pipeline embeds into its own isolated vector
+                    partition (Immutable Versioned Indexes) -- a document uploaded
+                    to one pipeline is not searchable from another, so this can't
+                    be a "pick from existing" step. State that plainly instead of
+                    building a picker that would silently return zero results for
+                    documents from other pipelines. */}
+                <p style={{ fontSize: 12, color: "var(--text-3)", margin: 0 }}>
+                  Documents uploaded here belong to <strong>this pipeline only</strong>. To browse or manage
+                  documents across all pipelines, see the{" "}
+                  <Link href="/documents" style={{ color: "var(--accent, #F97316)", textDecoration: "underline" }}>
+                    Documents
+                  </Link>{" "}
+                  page.
                 </p>
               </div>
 
@@ -583,7 +593,7 @@ function ConfiguratorWizard() {
                   marginTop: 8, padding: "13px", borderRadius: 10, border: "none",
                   cursor: launching ? "not-allowed" : "pointer",
                   opacity: launching ? 0.7 : 1,
-                  background: "linear-gradient(135deg,#2563EB,#7C3AED)", color: "var(--text-1)", fontSize: 15, fontWeight: 700,
+                  background: "linear-gradient(135deg,#F59E0B,#EA580C)", color: "#ffffff", fontSize: 15, fontWeight: 700,
                   boxShadow: "0 8px 24px -8px rgba(37,99,235,0.6)",
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                 }}
@@ -618,7 +628,7 @@ function ConfiguratorWizard() {
                 disabled={continueBlocked}
                 style={{
                   display: "flex", alignItems: "center", gap: 6, padding: "10px 22px", borderRadius: 8, border: "none",
-                  background: "linear-gradient(135deg,#2563EB,#4F46E5)", color: "var(--text-1)", fontSize: 14, fontWeight: 700,
+                  background: "linear-gradient(135deg,#F59E0B,#EA580C)", color: "#ffffff", fontSize: 14, fontWeight: 700,
                   cursor: continueBlocked ? "not-allowed" : "pointer",
                   opacity: continueBlocked ? 0.55 : 1,
                   boxShadow: continueBlocked ? "none" : "0 6px 18px -6px rgba(37,99,235,0.55)",

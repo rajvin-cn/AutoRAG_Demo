@@ -35,7 +35,7 @@ export function AdvancedFeaturePlaceholder({ feature, relatedScreens }: Advanced
               <a
                 key={s.href}
                 href={s.href}
-                className="rounded-lg border border-border bg-accent/5 px-3 py-1.5 font-medium text-blue-400 hover:bg-accent/5"
+                className="rounded-lg border border-border bg-accent/5 px-3 py-1.5 font-medium text-amber-600 hover:bg-accent/5"
               >
                 {s.label} →
               </a>

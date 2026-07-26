@@ -78,9 +78,9 @@ export function EvalHistoryChart({ history }: EvalHistoryChartProps) {
           type="monotone"
           dataKey="unified_score"
           name="Unified Score"
-          stroke="#7c3aed"
+          stroke="#F59E0B"
           strokeWidth={2}
-          dot={{ r: 3, fill: "#7c3aed" }}
+          dot={{ r: 3, fill: "#F59E0B" }}
           activeDot={{ r: 5 }}
         />
         <Line

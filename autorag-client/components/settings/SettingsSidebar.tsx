@@ -6,18 +6,22 @@ import {
   User,
   Building2,
   Bell,
-  KeyRound,
-  Users,
   Palette,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+// 26-Jul-2026, per direct product review: Members and API Keys have no real
+// backend (no team/RBAC endpoint, no key-management endpoint) -- both
+// already avoid fabricated data (AdvancedFeaturePlaceholder, see
+// MembersPanel.tsx/ApiKeysPanel.tsx's own dated comments), but showing an
+// empty placeholder tab in the nav still invites "why doesn't this work?"
+// confusion. Hidden from the sidebar until real backends exist, same
+// precedent as /chunks and /embeddings (VERSION_5_ROADMAP.md §4) -- the
+// routes themselves are untouched, so a direct link still resolves.
 const SETTINGS_TABS = [
   { tab: "profile",       label: "Profile",        icon: User },
   { tab: "organization",  label: "Organization",   icon: Building2 },
-  { tab: "members",       label: "Members",        icon: Users },
   { tab: "notifications", label: "Notifications",  icon: Bell },
-  { tab: "api-keys",      label: "API Keys",       icon: KeyRound },
   { tab: "theme",         label: "Theme",          icon: Palette },
 ];
 

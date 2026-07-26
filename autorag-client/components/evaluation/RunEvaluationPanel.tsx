@@ -96,7 +96,7 @@ export function RunEvaluationPanel({ onScoreLoaded }: RunEvaluationPanelProps) {
           value={pipelineId}
           onChange={(e) => setPipelineId(e.target.value)}
           disabled={busy || pipelinesLoading}
-          className="min-w-0 flex-1 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+          className="min-w-0 flex-1 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-400"
         >
           {pipelines.length === 0 && <option value="">No pipelines yet — create one first</option>}
           {pipelines.map((p) => (
@@ -117,14 +117,14 @@ export function RunEvaluationPanel({ onScoreLoaded }: RunEvaluationPanelProps) {
           onChange={(e) => setQuery(e.target.value)}
           disabled={busy}
           placeholder="Leave blank to use the golden-path demo question (attention-is-all-you-need.pdf only)"
-          className="min-w-0 flex-1 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+          className="min-w-0 flex-1 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-400"
         />
         <button
           type="button"
           onClick={() => void runEvaluation()}
           disabled={busy || !pipelineId}
           aria-busy={busy}
-          className="flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-foreground transition-colors motion-safe:duration-150 hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2 text-sm font-semibold text-white transition-colors motion-safe:duration-150 hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy ? <RefreshCw className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
           {busy ? "Evaluating…" : "Run Evaluation"}

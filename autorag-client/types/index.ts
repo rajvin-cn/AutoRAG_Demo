@@ -132,8 +132,11 @@ export interface Paginated {
   offset: number;
 }
 
+/** 26-Jul-2026: GET /pipelines now includes latest_run per row (batch-fetched
+ * server-side via one query), so the frontend no longer needs to fan out a
+ * GET /pipelines/{id} per pipeline just to display it -- see hooks/use-pipelines.ts. */
 export interface PaginatedPipelines extends Paginated {
-  pipelines: Pipeline[];
+  pipelines: PipelineWithRun[];
 }
 
 export interface PaginatedProjects extends Paginated {
@@ -605,6 +608,22 @@ export interface RetrievalResult {
   stages: RetrievalStage[];
   total_latency_ms: number;
   x_trace_id: string;
+}
+
+/** GET /api/v1/query response — a real LLM-generated grounded answer, never
+ * a confidence score, faithfulness, or "chunks used" breakdown (those need
+ * a real Evaluator run and don't exist on this endpoint). */
+export interface QueryAnswerCitation {
+  source: string;
+  page: number | null;
+}
+
+export interface QueryAnswerResult {
+  answer: string;
+  citations: QueryAnswerCitation[];
+  retrieval_count: number;
+  latency_ms: number;
+  pipeline_id: string;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
