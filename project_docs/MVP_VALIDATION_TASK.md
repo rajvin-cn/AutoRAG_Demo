@@ -6,7 +6,10 @@
 **Audience**: Any individual team member testing the platform.
 **Report Issues To**: Mahesh Kumar (Project Lead)
 
-> Deep 10-layer technical QA reference (ruff/mypy/Playwright/Prometheus/MLflow): [`END_TO_END_TEST_CHECKLIST.md`](./END_TO_END_TEST_CHECKLIST.md) — also holds the running record of results to date.
+> **Three documents, three jobs — don't confuse them:**
+> - [`MVP_35_VALIDATION_TESTS.md`](./MVP_35_VALIDATION_TESTS.md) — **what to test.** The MVP-01...MVP-35 execution sheet: test name, expected result, priority, pass/fail. No setup steps, no explanations.
+> - **This document** — **how to test.** Setup, launch modes, provider validation, the full Golden Path with click-by-click steps, functional/security/performance/regression checklists, bug reporting, release sign-off.
+> - [`END_TO_END_TEST_CHECKLIST.md`](./END_TO_END_TEST_CHECKLIST.md) — **how to verify technically.** SQL queries, curl/API payloads, exact Prometheus metric names, Alembic migration checks, MLflow — for engineers/DevOps, not a first-time tester. Also holds the running record of results to date.
 
 ---
 

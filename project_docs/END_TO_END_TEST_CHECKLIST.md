@@ -9,6 +9,11 @@
 > ⚠️ Run every layer in order. Do not skip layers. A green CI pipeline does not replace
 > manual end-to-end verification of the 9-agent loop and adversarial benchmark.
 
+> **Looking for the manual QA guide instead?** This document is engineering-only — SQL, curl,
+> Prometheus, MLflow, migrations. For tester workflows, the Golden Path, regression testing, bug
+> reporting, and release sign-off, see [`MVP_VALIDATION_TASK.md`](./MVP_VALIDATION_TASK.md). For
+> the concise MVP-01...MVP-35 execution sheet, see [`MVP_35_VALIDATION_TESTS.md`](./MVP_35_VALIDATION_TESTS.md).
+
 > **17-Jul-2026 — corrected against live codebase**: this checklist was originally written
 > 05-Jul-2026 against an earlier project state. Absolute counts below (Alembic head, table count,
 > Prometheus metric count) are now corrected to current values (migration head **0014** — bumped

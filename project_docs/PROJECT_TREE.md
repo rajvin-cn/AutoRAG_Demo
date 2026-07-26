@@ -1096,10 +1096,13 @@ project_docs/
 |-- README.md
 |-- PROJECT_TREE.md               <- THIS FILE
 |-- ROLLBACK_STRATEGY.md          <- Per-task + per-team rollback commands, emergency ECS rollback steps
-|-- MVP_VALIDATION_TASK.md        <- Official testing guide for individual testers (setup, run-through, known issues, bug reporting)
-|-- END_TO_END_TEST_CHECKLIST.md  <- Deep 10-layer technical QA reference + running record of results to date
+|-- MVP_VALIDATION_TASK.md        <- Official testing guide for individual testers (setup, run-through, known issues, bug reporting) -- HOW to test
+|-- MVP_35_VALIDATION_TESTS.md    <- (added 26-Jul-2026) Concise MVP-01..MVP-35 execution sheet -- WHAT to test
+|-- END_TO_END_TEST_CHECKLIST.md  <- Deep 10-layer technical QA reference + running record of results to date -- HOW to verify technically
 |-- Git_Branching_Strategy_and_Team_Workflow_Guide.md <- Branch rules, PR process, maintenance-phase exception note
 |-- autorag-task-tracker.html     <- Live visual task tracker -- 107/108 Phase A-G tasks, sprint boards, dependency flow
+|-- testing/
+|   `-- RELEASE_SIGNOFF.md        <- (added 26-Jul-2026) One-page release sign-off record, attached to every release
 |-- 1_Introduction/
 |   `-- Introduction.md           <- v4.0
 |-- 2_BRD/
