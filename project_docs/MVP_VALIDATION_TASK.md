@@ -2,7 +2,7 @@
 
 # AutoRAG MVP Validation Guide — QA Handbook
 
-**Version**: v4.0 | **Status**: Official QA Handbook | **Updated**: 17-Jul-2026 (IST)
+**Version**: v4.1 | **Status**: Official QA Handbook | **Updated**: 26-Jul-2026 (IST) — a full 15-test UAT pass found and fixed 2 real defects (P0 pipeline-creation crash, P1 corrupted-upload evaluation cascade — added to Regression Checklist below) and one real, confirmed inaccuracy in this guide's own Golden Path Step 2 (see that step for correction). Full evidence: `testing/results/UAT_26JUL2026_RESULTS.md` (gitignored).
 **Audience**: Any individual team member testing the platform.
 **Report Issues To**: Mahesh Kumar (Project Lead)
 
@@ -57,6 +57,7 @@
   - [Data Integrity Checklist](#data-integrity-checklist)
   - [Every Page — Browser DevTools Check](#devtools-checklist)
   - [Deeper Coverage](#deeper-coverage)
+    - [Improvement Loop](#improvement-loop)
 - [6. Performance Checklist](#6-performance-checklist)
 - [7. Security Checklist](#7-security-checklist)
 - [8. Browser Compatibility Checklist](#8-browser-compatibility-checklist)
@@ -67,7 +68,8 @@
 - [11. Final Validation — Summary](#11-final-validation)
 - [12. Known Issues](#known-issues)
 - [13. Release Readiness — Sign-off](#13-release-readiness)
-- [Results To Date](#results-to-date-17-jul-2026-session)
+- [Results To Date — 26-Jul-2026](#results-to-date-26-jul-2026-session)
+- [Results To Date — 17-Jul-2026](#results-to-date-17-jul-2026-session)
 
 ---
 
@@ -282,8 +284,8 @@ cd autorag-client && npm run dev
 Follow these steps **exactly, in order**. Each step tells you what to click, what to wait for, and what a correct result looks like — if any step doesn't match, stop and report it before continuing.
 
 1. **Open** `/configurator` in your browser.
-2. **Create a pipeline**: name it anything, choose **semantic chunking** as the strategy, complete the wizard. You should land on a pipeline with a real `pipeline_id` in the URL.
-3. **Open** `/documents?pipeline_id=<your-id>` (same ID from step 2).
+2. **Create a pipeline**: name it anything **unique** (do not reuse a name from a prior test run — see the P0 regression note below), choose **semantic chunking** as the strategy, click Continue. You'll advance to Step 2 ("Document Sources") in the same wizard — **correction, 26-Jul-2026**: the URL does **not** update with a `pipeline_id` at this point (confirmed in `app/configurator/page.tsx` — it only ever reads `pipeline_id` from the URL, never writes it back after creation); this is a known, real gap, not something you did wrong. Note the pipeline's name from the Configuration Summary panel on the right instead — you'll need it to find the pipeline later.
+3. **Upload directly from Step 2 of the wizard** (the Document Sources screen you're already on) rather than navigating to a separate `/documents?pipeline_id=` URL — there is currently no reliable way to construct that URL manually since step 2 didn't put the ID there. If you need the Documents page later, find your pipeline by name from `/pipelines` first.
 4. **Upload** `testing/attention-is-all-you-need.pdf` (11 pages — see [Document Size Guidance](#document-size-guidance) below for why this specific file, not a bigger one).
 5. **Wait** for the document's status to change to **indexed** on the Documents or Knowledge Base page. For an 11-page document this should take under a minute — if it's stuck on "processing"/"uploaded" for several minutes, that's worth investigating, not waiting out.
 6. **Open** `/retrieve`, type exactly: `How does multi-head attention work in the Transformer?`, submit.
@@ -369,6 +371,44 @@ Click through: Dashboard, Configurator, Documents, Retrieval, Evaluation, Observ
 
 **Agents**: Observer, Diagnoser, Improver, Deployment, Rollback — click through each; note anything that 404s or errors.
 
+<a name="improvement-loop"></a>
+**Improvement Loop** (added 26-Jul-2026 — confirmed real via direct code read, not a facade: `improver_node` outputs a real structured `variant_config`, `OptimizerService.prepare_apply_improvement()` calls `PipelineService.create_version()` to create a genuine new pipeline version, and `run_apply_improvement_background()` does a real rebuild + re-evaluation. This is an autonomous-capable loop, not text-only recommendations):
+
+| # | Test | Steps | Expected |
+|---|---|---|---|
+| 1 | Low score triggers a real diagnosis | Evaluate a pipeline that scores below 0.85 (0.70–0.84 lands in "HITL Required" — a normal band, not an error) | `/diagnose` shows a real failure-type classification (one of F-01..F-06) with root-cause detail, not a placeholder |
+| 2 | Improver proposes a relevant fix | Open `/improve` for that diagnosed run | A real `variant_config` diff (e.g. `retrieval_mode`/`top_k`/`reranker_enabled` changes) relevant to the diagnosed failure type — not a generic/unrelated suggestion |
+| 3 | Apply creates a real new version | Click **Apply** on the proposed improvement (`ApplyImprovementButton`) | A new pipeline version appears — check `/pipelines/{id}/versions` or the `/evolution` page's Version History table. The original version is untouched, not overwritten. |
+| 4 | Real rebuild + re-evaluation | Wait for the apply to complete | The new version gets its own real chunks (Immutable Versioned Indexes — Version 4.0) and its own real evaluation score, not a copy of the old one |
+| 5 | Version history is real | Open `/evolution`, select the pipeline | `VersionHistoryTable` shows every version with real score/recall/latency/cost/timestamp per row — `—` for anything not yet measured, never a fabricated number |
+| 6 | Rollback works | Click Rollback on an earlier version from `/evolution` | The pipeline's active version pointer flips back — this is a real config-pointer change, not a data-destructive operation (old version's chunks remain intact per Immutable Versioned Indexes) |
+| 7 | Bounded autonomous loop (optional, longer-running) | Trigger `POST /pipelines/{id}/optimize` (via Swagger if no UI trigger exists yet) | Runs multiple evaluate→apply→re-evaluate cycles automatically, and **must** stop on one of: `target_reached`, `blocked_faithfulness`, `hitl_required`, `no_improvement`, or `max_iterations_reached` — never loops forever |
+
+**Note on "Approve/Reject"**: there is currently no separate explicit Reject action — clicking **Apply** is the approval; simply not clicking it is the (implicit) rejection. If you expected a distinct Reject button and don't find one, that's expected current behavior, not a bug to report.
+
+**Extended checks, if you have time** (verified against the real schema, not assumed field names):
+
+| # | Test | What to actually check | Real caveat |
+|---|---|---|---|
+| 8 | Version integrity | Each new version's `config_snapshot` (real JSON, on `PipelineVersion`) differs from its predecessor only in the intended parameters (e.g. `retrieval_k`, `chunk_size`) | There is no literal `parent_id` field — a version's lineage is implicit: same `pipeline_id`, sequential `version_number`. Don't expect a "Parent: v4" label anywhere; the sequencing itself is the lineage. |
+| 9 | Stop-condition coverage | Where feasible, exercise conditions that would trigger each of the 5 real stop reasons (`target_reached`, `blocked_faithfulness`, `hitl_required`, `no_improvement`, `max_iterations_reached`) via `POST /pipelines/{id}/optimize` | **Real gap, not yet fixed**: these reasons are currently written only to structured backend logs (`logger.info(..., reason=stop_reason)`) — there is no DB column or API/UI field surfacing which reason stopped a given loop run. Check backend logs, not the UI, to confirm the right reason fired. |
+| 10 | Metric history across a multi-iteration loop | Run `/optimize` for a few iterations, then check `/evolution`'s Version History table | Each iteration that applies a candidate creates its own real `PipelineVersion` + evaluation row — the "iteration history" *is* the version list, not a separate log you'd view elsewhere |
+| 11 | Configuration diff is scoped | Compare two consecutive versions' `config_snapshot` JSON directly (via `GET /pipelines/{id}/versions` or DB access) | Confirm only the fields the Improver actually intended to change differ — embedding model and LLM provider should stay constant unless the diagnosis specifically implicated them |
+
+**MVP framing** (confirmed, not aspirational): this is a real autonomous pipeline-optimization loop — it generates variant configs, creates genuine new versions, rebuilds, and re-evaluates automatically. Human approval governs **deployment** (the existing 0.70–0.84 HITL band), not the optimization/apply step itself. Present it in documentation and demos as autonomous optimization with human-governed deployment, not as an "AI suggests, human applies" recommendation tool — the latter would understate what's actually built.
+
+**Improvement Loop Checklist** (use the [status legend](#quick-reference) — ✅ ❌ 🚧 ⬜):
+
+- [ ] Low-scoring evaluation produces a real Diagnoser classification (F-01..F-06), not a placeholder
+- [ ] Improver's proposed `variant_config` is relevant to the diagnosed failure type, not generic
+- [ ] Clicking Apply creates a genuinely new `PipelineVersion` row — original version untouched
+- [ ] The new version gets its own real rebuilt chunks and its own real evaluation score
+- [ ] `/evolution`'s Version History table shows every version with real per-row metrics (`—` for unmeasured, never fabricated)
+- [ ] Rollback flips the active version pointer without destroying any version's chunks
+- [ ] `POST /pipelines/{id}/optimize` runs multiple iterations and terminates on a real stop condition (never loops forever)
+- [ ] Two consecutive versions' `config_snapshot` differ only in the fields the diagnosis actually implicated (embedding model / LLM provider stay constant unless specifically flagged)
+- [ ] Stop reason for a given `/optimize` run is confirmable in backend logs (not yet exposed in the UI/API — expected gap, not a bug)
+
 **Database** (if you have DB access): confirm documents/chunks/embeddings/evaluation_runs/audit_log/agent_metrics all reflect what you just did.
 
 **APIs**: `ingest`, `query`, `evaluate`, `observe`, `diagnose`, `improve`, `deploy` should all return 200 or a clean validation error, never a raw 500.
@@ -435,6 +475,8 @@ Confirm these previously-fixed issues (17-Jul-2026 session — see [Results To D
 - [ ] Two evaluations run back-to-back on the same pipeline both complete (no hang)
 - [ ] `pending_approval` evaluation status saves correctly, no infinite pending
 - [ ] **(24-Jul-2026, R-054)** Sending a request with a fabricated/different `X-Organization-ID` header no longer changes which organization's data is returned — tenant scope must come from the logged-in session only. If any endpoint's response changes based on that header alone, that's a critical security regression — report immediately.
+- [ ] **(26-Jul-2026, P0)** Creating a pipeline with a name that's already used by another pipeline in your org fails with a clean, readable error ("A pipeline named '\<name\>' already exists...") — not a raw "Failed to fetch" / blank browser error. If you see the bare browser error again, the fix has regressed.
+- [ ] **(26-Jul-2026, P1)** Upload one corrupted/unparseable file (e.g. rename a `.txt` file to `.pdf`) alongside a real, valid document in the same pipeline, then run Evaluation. The evaluation should still complete using the valid document — it must not fail for the whole pipeline just because one unrelated document is bad. If Evaluation now fails whenever *any* document in the pipeline is bad, that's a regression.
 
 [↑ Back to top](#top)
 
@@ -540,6 +582,8 @@ Overall                ✅ / ❌ / 🚧 / ⬜
 - **Retrieval latency (~10–13 seconds)** — see [Performance Checklist](#6-performance-checklist), already tracked.
 - **Deploy/Rollback** — genuinely unverified territory as of this guide's last update; test it, but treat findings as new information, not a regression.
 - **Grafana/MLflow** are not expected to be running in local mode — no data there is normal, not a bug.
+- **Configurator loses all progress on browser refresh** (26-Jul-2026, confirmed real, P2/UX, not yet fixed) — if you refresh mid-wizard, it resets to a blank Step 1 even though the pipeline was already created server-side. Don't refresh mid-Configurator; if you do, find your pipeline by name on `/pipelines` and re-enter through there instead of trying to resume the wizard.
+- **A failed document upload doesn't show its error reason in the Documents page UI yet** (26-Jul-2026, confirmed real, minor) — the document is correctly marked failed on the backend, but the UI doesn't surface *why* without checking backend logs. Not a functional blocker, just missing detail.
 
 [↑ Back to top](#top)
 
@@ -576,6 +620,29 @@ Total Bugs Found:
 Overall Result:          [ ] PASS   [ ] FAIL
 Signature:
 ```
+
+[↑ Back to top](#top)
+
+---
+
+<a name="results-to-date-26-jul-2026-session"></a>
+## Results To Date (26-Jul-2026 session)
+
+A full 15-test UAT pass (real backend, real Gemini/Groq LLM calls, real test document, no mocking) found and fixed 2 real defects blocking the golden path — both verified end-to-end afterward, not just patched:
+
+| Area | Result |
+|---|---|
+| Pipeline creation (P0) | Was crashing intermittently with a bare "Failed to fetch" — root cause: an unhandled duplicate-name database constraint violation. **Fixed and verified** — now returns a clean error message on a genuine name collision, succeeds normally otherwise. |
+| Corrupted-upload evaluation cascade (P1) | One bad document could abort Evaluation for the entire pipeline. **Fixed and verified** — a corrupted file is now isolated per-document; the rest of the pipeline evaluates normally. |
+| `usePipelines()` N+1 request pattern | Real, independently-verified scalability fix (one batched query replacing per-pipeline detail fetches) — not itself the cause of either defect above, kept as a genuine improvement. |
+| Golden path (Create → Upload → Evaluate) | **Full pass, real Unified Score produced** (0.735, "HITL Approval Required" — correct band, not fabricated) for the first time this session, after both fixes landed. |
+| RAGAS metrics (Faithfulness, Answer Relevance, Context Recall, Context Precision) | All real, measured values (1.000 / 1.000 / 1.000 / 0.887 on the verification run) — see full report for the complete metric table. |
+| Backend tests | 33/33 pass on `test_ragas_service.py` (3 new judge-retry tests added), 15/15 pass on ingestion tests (2 new error-isolation tests added). Ruff/mypy clean. |
+| Frontend tests | 224/224 pass. Typecheck/lint clean. |
+| Configurator refresh-persistence | **Confirmed real, not yet fixed** (P2/UX) — see Known Issues. |
+| Corrupted-upload UI visibility | **Confirmed real, not yet fixed** (minor) — failure is correctly isolated server-side but not yet surfaced in the Documents page UI — see Known Issues. |
+
+Full root-cause chronology (including 5 disproven hypotheses tested with real evidence before finding the actual cause) and the complete 15-test matrix: `testing/results/UAT_26JUL2026_RESULTS.md` (gitignored). Institutional-memory entry: `.claude/MEMORY.md` L-015.
 
 [↑ Back to top](#top)
 
