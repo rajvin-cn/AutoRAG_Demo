@@ -52,16 +52,58 @@ const LLM_OPTIONS = [
   { id: "gemini-3.5",       label: "Gemini 3.5",        badge: "Emergency",cost: "$0.00035/1K tk" },
 ];
 
+const DEFAULT_FORM = {
+  name: "", description: "", chunkStrategy: "semantic", topK: 5, chunkSize: 512, chunkOverlap: 64,
+  retrievalMode: "hybrid", rerankEnabled: true, hydeEnabled: false, maxTokens: 4096,
+  llm: "gemini-flash-3.5", temperature: 0.1, sources: [] as string[],
+};
+
+// 26-Jul-2026 (session 4) fix for the known refresh-persistence gap (see the
+// reverted attempt's comment in goToStep2 below): a plain mid-wizard browser
+// refresh previously lost step/form/pipelineId entirely (pure useState, no
+// persistence). sessionStorage is a simpler, independent fix that sidesteps
+// the useSearchParams()/Suspense hydration-timing bug the URL-param approach
+// hit -- it's read synchronously in each field's lazy useState initializer,
+// which only runs on the client after Suspense has already resolved (this
+// component is always rendered inside <Suspense>, see the page export below).
+const DRAFT_STORAGE_KEY = "autorag_configurator_draft_v1";
+
+type SavedDraft = { step: number; form: typeof DEFAULT_FORM; pipelineId: string | null };
+
+function loadSavedDraft(): SavedDraft | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(DRAFT_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as SavedDraft) : null;
+  } catch {
+    return null;
+  }
+}
+
+function clearSavedDraft() {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+  } catch {
+    // best-effort only -- a failed clear just means a stale draft lingers
+  }
+}
+
 function ConfiguratorWizard() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const resumePipelineId = searchParams.get("pipeline_id");
 
-  const [step, setStep] = useState(resumePipelineId ? 3 : 1);
-  const [form, setForm] = useState({
-    name: "", description: "", chunkStrategy: "semantic", topK: 5, chunkSize: 512, chunkOverlap: 64,
-    retrievalMode: "hybrid", rerankEnabled: true, hydeEnabled: false, maxTokens: 4096,
-    llm: "gemini-flash-3.5", temperature: 0.1, sources: [] as string[],
+  // Explicit ?pipeline_id= navigation (e.g. a link from /documents) always
+  // wins over a lingering sessionStorage draft -- it's a more specific signal
+  // of user intent than "whatever was open in this tab before."
+  const [step, setStep] = useState(() => {
+    if (resumePipelineId) return 3;
+    return loadSavedDraft()?.step ?? 1;
+  });
+  const [form, setForm] = useState(() => {
+    if (resumePipelineId) return DEFAULT_FORM;
+    return loadSavedDraft()?.form ?? DEFAULT_FORM;
   });
   const [launching, setLaunching] = useState(false);
   const [launchError, setLaunchError] = useState<string | null>(null);
@@ -70,9 +112,27 @@ function ConfiguratorWizard() {
   // so step 2's document upload has a real pipeline_id from the start --
   // previously it only existed at step 6, so uploading at step 2 sent users
   // to /documents with no pipeline to attach to (see PLAN.md Section 11).
-  const [pipelineId, setPipelineId] = useState<string | null>(resumePipelineId);
+  const [pipelineId, setPipelineId] = useState<string | null>(() => {
+    if (resumePipelineId) return resumePipelineId;
+    return loadSavedDraft()?.pipelineId ?? null;
+  });
   const [creatingDraft, setCreatingDraft] = useState(false);
   const [draftError, setDraftError] = useState<string | null>(null);
+
+  // Persist on every change so a mid-wizard refresh (no ?pipeline_id= link
+  // involved) actually resumes instead of dropping back to a blank step 1.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      window.sessionStorage.setItem(
+        DRAFT_STORAGE_KEY,
+        JSON.stringify({ step, form, pipelineId } satisfies SavedDraft),
+      );
+    } catch {
+      // best-effort only -- e.g. sessionStorage disabled/full; wizard still
+      // works for the current tab session, it just won't survive a refresh
+    }
+  }, [step, form, pipelineId]);
 
   // Documents page links here as /configurator?pipeline_id=<id> once a draft
   // pipeline already has documents uploaded (16-Jul-2026) -- resume straight
@@ -137,20 +197,16 @@ function ConfiguratorWizard() {
         status: "draft",
       });
       setPipelineId(pipeline.id);
-      // 26-Jul-2026 (session 3): attempted a one-line partial fix here
-      // (router.replace to write pipeline_id into the URL) for the known
-      // refresh-persistence gap -- live-verified via Playwright that it does
-      // NOT actually resolve the issue: the URL correctly retains
-      // ?pipeline_id=... after a hard refresh, but the wizard still renders a
-      // fully blank Step 1 (Configuration Summary shows "Pipeline --", no
-      // resumeError banner, no loading state). This means
-      // useState(resumePipelineId ? 3 : 1) is evaluating resumePipelineId as
-      // falsy at first render despite the URL being correct -- a second,
-      // deeper bug (likely a useSearchParams()/Suspense hydration-timing
-      // interaction) beyond the one originally diagnosed. Reverted rather
-      // than ship a change that doesn't fix the user-visible symptom -- see
-      // the Known Issues entry in MVP_VALIDATION_TASK.md, still open,
-      // deferred to a dedicated debugging session (V5 resume-draft system).
+      // 26-Jul-2026 (session 3): an earlier attempted fix here (router.replace
+      // to write pipeline_id into the URL) was reverted -- live-verified via
+      // Playwright that the URL correctly retained ?pipeline_id=... after a
+      // hard refresh, but the wizard still rendered a blank Step 1, meaning
+      // useState(resumePipelineId ? 3 : 1) evaluated resumePipelineId as
+      // falsy at first render despite the URL being correct (a
+      // useSearchParams()/Suspense hydration-timing issue). RESOLVED
+      // (26-Jul-2026, session 4) by sessionStorage persistence instead --
+      // see loadSavedDraft()/DRAFT_STORAGE_KEY above, which sidesteps the
+      // URL-timing bug entirely by not depending on useSearchParams() at all.
       setStep(2);
     } catch (err) {
       setDraftError(err instanceof Error ? err.message : "Failed to create pipeline");
@@ -193,6 +249,7 @@ function ConfiguratorWizard() {
         title: "Pipeline created",
         description: `"${form.name.trim() || "Untitled pipeline"}" is ready — upload documents to start ingestion.`,
       });
+      clearSavedDraft();
       router.push(`/pipelines/${pipelineId}/history`);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Failed to launch pipeline";

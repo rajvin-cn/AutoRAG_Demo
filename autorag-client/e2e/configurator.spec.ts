@@ -131,3 +131,30 @@ test("walks all six steps and launches a pipeline", async ({ page }) => {
   // Successful launch redirects to the new pipeline's history page.
   await expect(page).toHaveURL(/\/pipelines\/pipe-new-000001\/history/, { timeout: 10_000 });
 });
+
+/**
+ * Regression test for the fixed refresh-persistence bug (26-Jul-2026, session
+ * 4): a mid-wizard browser refresh previously lost step/form state entirely
+ * (pure useState, no persistence) -- the wizard silently dropped back to a
+ * blank Step 1. Fixed via sessionStorage in app/configurator/page.tsx
+ * (loadSavedDraft/DRAFT_STORAGE_KEY).
+ */
+test("resumes step and form state after a mid-wizard browser refresh", async ({ page }) => {
+  await addDemoSession(page);
+  await mockBackend(page);
+  await page.goto("/configurator");
+
+  await expect(page.getByRole("heading", { name: "Pipeline Identity" })).toBeVisible();
+  await page.getByPlaceholder("e.g. NEET-UG-Support-v1").fill("Refresh-Persistence-Test");
+  await page.getByRole("button", { name: /^continue$/i }).click();
+  await expect(page.getByRole("heading", { name: "Document Sources" })).toBeVisible();
+  await page.getByRole("button", { name: /^continue$/i }).click();
+  await expect(page.getByRole("heading", { name: "Chunking Strategy" })).toBeVisible();
+
+  await page.reload();
+
+  // Before the fix, this would render "Pipeline Identity" with an empty name
+  // field instead -- both assertions fail on the pre-fix code.
+  await expect(page.getByRole("heading", { name: "Chunking Strategy" })).toBeVisible();
+  await expect(page.getByText("Refresh-Persistence-Test")).toBeVisible();
+});
