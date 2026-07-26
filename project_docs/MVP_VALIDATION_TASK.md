@@ -2,7 +2,7 @@
 
 # AutoRAG MVP Validation Guide — QA Handbook
 
-**Version**: v4.1 | **Status**: Official QA Handbook | **Updated**: 26-Jul-2026 (IST) — a full 15-test UAT pass found and fixed 2 real defects (P0 pipeline-creation crash, P1 corrupted-upload evaluation cascade — added to Regression Checklist below) and one real, confirmed inaccuracy in this guide's own Golden Path Step 2 (see that step for correction). Full evidence: `evaluation/results/UAT_26JUL2026_RESULTS.md` (gitignored).
+**Version**: v4.1 | **Status**: Official QA Handbook | **Updated**: 26-Jul-2026 (IST) — a full 15-test UAT pass found and fixed 2 real defects (P0 pipeline-creation crash, P1 corrupted-upload evaluation cascade — added to Regression Checklist below) and one real, confirmed inaccuracy in this guide's own Golden Path Step 2 (see that step for correction). Full evidence: `evaluation/results/UAT_26JUL2026_RESULTS.md` (tracked in git as of 26-Jul-2026 — see `.claude/MEMORY.md` L-018).
 **Audience**: Any individual team member testing the platform.
 **Report Issues To**: Mahesh Kumar (Project Lead)
 
@@ -538,10 +538,16 @@ Keep reports and their supporting files organized and easy to find later:
 
 ```
 QA_Report_<YourName>_<YYYY-MM-DD>.pdf   e.g. QA_Report_Priya_2026-07-17.pdf
-evaluation/results/screenshots/            (gitignored — safe for scratch work)
-evaluation/results/logs/
-evaluation/results/videos/                 (optional, for hard-to-describe bugs)
+evaluation/results/<YYYY-MM-DD>_<your-name>/screenshots/   (tracked — see note below)
+evaluation/results/<YYYY-MM-DD>_<your-name>/logs/
+evaluation/results/<YYYY-MM-DD>_<your-name>/videos/        (optional, for hard-to-describe bugs)
 ```
+
+> **`evaluation/` is tracked in git as of 26-Jul-2026** (it was a gitignored `testing/` folder
+> before that — see `.claude/MEMORY.md` L-018). Anything you put under `evaluation/results/` will
+> get committed if someone runs `git add`. Use a dated subfolder (as above) so your evidence stays
+> organized and easy to review; keep raw dumps and large videos in your own local scratch space
+> instead if they're not meant to be shared.
 
 <a name="evidence-required"></a>
 ### Evidence Required
@@ -558,7 +564,7 @@ Every bug report must include **all** of the following — "it's broken" alone w
 - Severity (see table below)
 - Reproducible (Yes/No)
 
-Send to **Mahesh Kumar**. Rough notes/screenshots can also go in `evaluation/results/` (gitignored, safe for scratch work).
+Send to **Mahesh Kumar**. Rough notes/screenshots can also go in a dated subfolder under `evaluation/results/` (tracked in git — see the note in Report Naming Convention above).
 
 <a name="bug-severity-guide"></a>
 ### Bug Severity Guide
@@ -648,7 +654,7 @@ Signature:
 <a name="results-to-date-26-jul-2026-session"></a>
 ## Results To Date (26-Jul-2026 session) — Full Report
 
-Merged in full from `evaluation/results/UAT_26JUL2026_RESULTS.md` (that file is gitignored — this is the complete, canonical copy for anyone without local access to it). A full 15-test UAT pass (real backend, real Gemini/Groq LLM calls, real `Ardenmoor_Annual_Report_FY2025.pdf` test document, no mocking) found and fixed 2 real defects blocking the golden path — both verified end-to-end afterward, not just patched. Institutional-memory entry: `.claude/MEMORY.md` L-016.
+Merged in full from `evaluation/results/UAT_26JUL2026_RESULTS.md` (tracked in git — this section remains the canonical copy for convenience). A full 15-test UAT pass (real backend, real Gemini/Groq LLM calls, real `Ardenmoor_Annual_Report_FY2025.pdf` test document, no mocking) found and fixed 2 real defects blocking the golden path — both verified end-to-end afterward, not just patched. Institutional-memory entry: `.claude/MEMORY.md` L-016.
 
 #### Executive Summary
 
