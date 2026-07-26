@@ -413,11 +413,14 @@ for retrieval") does not trigger any of the steps below automatically:
    ↓
 4. Pipeline Ready
    ↓
-   (optional — a separate, manual workflow, not a continuation of ingestion)
+   (optional — a separate, user-managed workflow, not a continuation of ingestion)
    ↓
 5. User creates a Golden Dataset in the Evaluation Center
-   ├─ Adds Golden Questions: question text, reference answer, expected context
-   └─ POST /evaluation-datasets/questions (no auto-generation — a human authors every question)
+   ├─ Adds Golden Questions one at a time via a form, OR
+   ├─ Bulk-imports questions from a CSV/JSON/JSONL file (client loops
+   │  the same single-question endpoint per row — no bulk backend route)
+   └─ POST /evaluation-datasets/questions (no auto-generation — every
+      question is human-supplied, whether typed or imported)
    ↓
 6. User publishes the dataset version (lifecycle_status = published)
    ↓
