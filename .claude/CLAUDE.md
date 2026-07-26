@@ -212,7 +212,8 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 ├── Makefile                ← make lint / test / format / setup / sync-check
 ├── docker-compose.yml      ← Cloud mode (default): backend uses Supabase Cloud
 ├── docker-compose.local.yml ← Local-mode override: adds local Postgres
-├── .env                    ← real, filled-in root env file — leads distribute directly, git-ignored, no template exists (removed 16-Jul-2026)
+├── .env.example            ← self-serve template for individual local testing (reintroduced 17-Jul-2026, commit `f3de0d9`, verified against `app/core/config.py`'s `Settings`)
+├── .env                    ← real, filled-in root env file — leads distribute directly for shared dev/staging/production work, git-ignored
 │
 ├── autorag-server/                ← FastAPI + LangGraph workers (Python 3.11)
 │   └── .env                ← real, filled-in backend env file — leads distribute directly, git-ignored
@@ -279,7 +280,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 
 - Shared TypeScript types live in `autorag-client/types/` — no duplicated DTOs across frontend and extension
 - OpenAPI-generated autorag-client types preferred over hand-written interface files
-- Environment variables distributed as real, pre-filled `.env` files by project leads (no `.env.example` templates — removed 16-Jul-2026)
+- Environment variables for shared dev/staging/production work are distributed as real, pre-filled `.env` files by project leads; a self-serve root `.env.example` template also exists for individual local testing (reintroduced 17-Jul-2026, commit `f3de0d9`)
 - Services must be independently testable with no cross-package runtime dependencies
 - One domain per package; no cross-domain imports without an explicit adapter
 
@@ -288,10 +289,11 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 ## 5. Quick Start
 
 ```bash
-# 1. Get your real, pre-filled .env file directly from the project leads
-# — do not create your own; no .env.example template exists (removed 16-Jul-2026,
-# see docs/case-study-large-document-ingestion-16jul2026.md). Place it at repo
-# root as .env, and copy the same file into autorag-server/ and autorag-client/.
+# 1. Shared dev/staging/production work: get your real, pre-filled .env file
+# directly from the project leads. Place it at repo root as .env, and copy the
+# same file into autorag-server/ and autorag-client/.
+# Individual local testing: copy .env.example to .env and self-serve your own
+# free Supabase project + API keys instead (no lead needed).
 
 # 2. Install all dependencies
 make setup                    # uv sync --all-groups + npm install

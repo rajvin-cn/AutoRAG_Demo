@@ -40,7 +40,8 @@ PROJECT-6-AutoRAG-Architect/
 |-- package.json                  <- Node.js workspace root (frontend + extension)
 |-- package-lock.json             <- Locked Node.js dependency tree
 |-- turbo.json                    <- Turborepo parallel task config
-|-- .env                          <- Real, filled-in root env file — no template exists, get from lead (removed 16-Jul-2026)
+|-- .env.example                  <- Self-serve template for individual local testing (reintroduced 17-Jul-2026)
+|-- .env                          <- Real, filled-in root env file, get from lead for shared work
 |-- .gitignore                    <- Blocks .env, secrets, build artifacts, project-guides/
 |-- .gitattributes                <- Consistent line endings (Windows/Mac/Linux)
 |-- .npmrc                        <- npm registry config
@@ -72,7 +73,7 @@ autorag-server/
 |-- ruff_addition.toml            <- Extra ruff rules (supplements pyproject.toml)
 |-- migrations_init.sql           <- Raw SQL baseline (Supabase bootstrap reference)
 |-- test_mlflow_manual.py         <- Manual MLflow connectivity smoke test
-`-- .env                          <- Real, filled-in backend env file — no template exists, get from lead (removed 16-Jul-2026)
+`-- .env                          <- Real, filled-in backend env file — no separate template, get from lead or copy root .env.example
 |
 |-- config/                       <- Runtime YAML config (loaded at startup by config_loader.py)
 |   |-- model_pricing.yaml        <- Provider pricing rates (Rule 86: never hardcode in Python)
@@ -341,7 +342,7 @@ autorag-client/
 |-- vitest.setup.ts               <- Test setup (mocks, globals)
 |-- middleware.ts                 <- Next.js middleware (auth guard + route protection)
 |-- components.json               <- shadcn/ui component config
-`-- .env                          <- Real, filled-in frontend env file — no template exists, get from lead (removed 16-Jul-2026)
+`-- .env                          <- Real, filled-in frontend env file — no separate template, get from lead or copy root .env.example
 |
 |-- app/                          <- Next.js 15 App Router
 |   |-- layout.tsx                <- Root layout (Tailwind, dark mode, providers)

@@ -16,7 +16,9 @@ services:
   # Infrastructure tier
   # ─────────────────────────────────────────────────────────────────────────
 
-  # Redis — async task queue + LangGraph checkpoint cache (genuinely local in both modes)
+  # Redis — cache + rate limiting + short-lived coordination (genuinely local in both modes;
+  # NOT a task queue and NOT a LangGraph checkpoint store — no checkpoints table exists,
+  # see .claude/MEMORY.md L-015/L-020)
   redis:
     image: redis:7-alpine
     container_name: autorag-redis

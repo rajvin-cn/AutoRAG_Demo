@@ -127,7 +127,7 @@ Before starting anything else, confirm:
    git pull origin development
    ```
    If you already have local changes, `git status` first — don't pull over uncommitted work.
-2. Create your own `.env` file at the repo root and fill in your own credentials (see [Creating Your Own Test Environment](#creating-your-own-test-environment) below — every value is self-serve, no lead needed at this stage). **No `.env.example` template exists** (removed 16-Jul-2026 — see `.claude/docs/case-study-large-document-ingestion-16jul2026.md`); create the file from scratch using the variable names referenced throughout this section (`SUPABASE_URL`, `GEMINI_API_KEY`, `GROQ_API_KEY`, etc.), or ask your lead for the real, pre-filled file if you'd rather not self-serve.
+2. Copy the root [`.env.example`](../.env.example) template to `.env` and fill in your own credentials (see [Creating Your Own Test Environment](#creating-your-own-test-environment) below — every value is self-serve, no lead needed at this stage), or ask your lead for the real, pre-filled file if you'd rather not self-serve.
    Copy the same filled-in file into `autorag-server/.env` and `autorag-client/.env` too.
 3. `make setup` (installs everything — `uv sync --all-groups` + `npm install`).
 

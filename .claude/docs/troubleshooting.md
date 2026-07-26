@@ -87,11 +87,11 @@ uv sync --all-groups
 
 ### 🔴 Backend starts but immediately crashes with "SUPABASE_URL not set"
 
-**Cause:** Your `.env` file is missing. There is no `.env.example` template to fill in yourself
-(removed 16-Jul-2026) — real, pre-filled `.env` files are distributed directly by the project
-leads (root + `autorag-server/` + `autorag-client/`).
-**Fix:** Get your real `.env` file from Mahesh Kumar or Bhavesh Patel and place copies at the
-repo root, `autorag-server/`, and `autorag-client/`. Do not create your own or reuse an old EURI-era
+**Cause:** Your `.env` file is missing. For shared dev/staging/production work, real, pre-filled
+`.env` files are distributed directly by the project lead (root + `autorag-server/` +
+`autorag-client/`). For individual local testing, copy the root `.env.example` template instead.
+**Fix:** Get your real `.env` file from Mahesh Kumar and place copies at the
+repo root, `autorag-server/`, and `autorag-client/`. Do not reuse an old EURI-era
 file — EURI was fully replaced by the Gemini/KiMi/Cohere stack (17-Jul-2026 provider migration);
 there should be no `EURI_*` variables in a current `.env` file.
 

@@ -67,8 +67,9 @@ autorag-client/
 └── package.json             # Dependencies
 ```
 
-> No `.env.example` template exists in this repo (removed 16-Jul-2026) — real, pre-filled
-> `.env` files are distributed directly by project leads. See root [CLAUDE.md](../.claude/CLAUDE.md) §5.
+> For shared dev/staging/production work, real, pre-filled `.env` files are distributed directly
+> by project leads. For individual local testing, copy the root [`.env.example`](../.env.example)
+> template instead. See root [CLAUDE.md](../.claude/CLAUDE.md) §5.
 
 ## Key Files & Folders
 

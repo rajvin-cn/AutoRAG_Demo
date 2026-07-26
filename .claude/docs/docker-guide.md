@@ -704,7 +704,7 @@ docker compose logs autorag-server
 ```
 
 **Common causes**:
-- Missing `.env` file — get the real, pre-filled file directly from your lead (Mahesh Kumar); no template exists to copy
+- Missing `.env` file — get the real, pre-filled file directly from your lead (Mahesh Kumar), or copy the self-serve root `.env.example` template if testing individually
 - Bad DATABASE_URL — check the format: `postgresql+asyncpg://user:password@postgres:5432/autorag`
 - Import error in Python code — read the traceback in the logs
 
