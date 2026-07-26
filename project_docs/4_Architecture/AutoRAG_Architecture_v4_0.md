@@ -436,6 +436,22 @@ Try: Gemini 3.5 (last resort)
 
 **Faithfulness < 0.5 = non-negotiable hard block** (regardless of Unified Score, and regardless of whether the score came from a standard evaluation or an Optimizer iteration — v4.0)
 
+### Evaluation Modes (clarified 26-Jul-2026)
+
+The 3-Layer stack above scores a single generated answer — how that answer gets triggered differs by mode:
+
+**1. Single Evaluation** (`POST /evaluate`)
+- Works on any ad-hoc query
+- No Golden Dataset required
+- Used by the Playground UI and quick pipeline validation
+
+**2. Batch Evaluation** (`POST /batch-evaluations`)
+- Runs against a manually created, published Golden Dataset (`evaluation_datasets` / `evaluation_dataset_versions` / `golden_questions`)
+- Computes aggregate metrics across every question in the dataset version
+- Fails fast if the dataset version isn't published or has no published questions
+
+Golden Dataset creation itself is a separate, manual workflow (Evaluation Center CRUD) — it does not happen automatically during document ingestion, and the platform does not enforce that a dataset's questions correspond to a given pipeline's documents. Full detail: PRD §8.9.
+
 ---
 
 ## 10. Security & Governance Architecture

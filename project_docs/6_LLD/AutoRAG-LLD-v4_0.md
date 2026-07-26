@@ -112,6 +112,16 @@ Maps every architectural component to the LLD section where its implementation i
 >
 > Migration count: 19 real migrations as of 26-Jul-2026 (`alembic current` → `0019`, head), not 16.
 >
+> **Golden Dataset implementation note (26-Jul-2026)** — verified against `app/services/evaluation/`:
+> Golden datasets are created manually — no generator service exists; every `golden_questions` row
+> is authored via `POST /evaluation-datasets/questions`. `/evaluate` performs single-query
+> evaluation without requiring any dataset. Batch evaluation (`POST /batch-evaluations` →
+> `BatchEvalService.start_batch_run()`) requires a published `dataset_version_id` with at least one
+> published question. `reference_document_id` on a `golden_questions` row is optional metadata only
+> and is never used to enforce pipeline/document linkage — the backend will run a batch evaluation
+> against any pipeline regardless of whether its documents match the dataset's content. Full
+> narrative: PRD §8.9.
+>
 > Do not code against the SQL in this section — it remains historical design intent only.
 
 ### 3.1 Standards

@@ -399,6 +399,35 @@ Layout (Sidebar 260px + Header)
 5. Document ready for retrieval
 ```
 
+### Scenario: Creating a Golden Dataset for Batch Evaluation (Optional, clarified 26-Jul-2026)
+
+Ingestion (above) and Golden Dataset creation are independent workflows — step 5 ("Document ready
+for retrieval") does not trigger any of the steps below automatically:
+
+```
+1. Upload Document
+   ↓
+2. Chunking
+   ↓
+3. Embeddings
+   ↓
+4. Pipeline Ready
+   ↓
+   (optional — a separate, manual workflow, not a continuation of ingestion)
+   ↓
+5. User creates a Golden Dataset in the Evaluation Center
+   ├─ Adds Golden Questions: question text, reference answer, expected context
+   └─ POST /evaluation-datasets/questions (no auto-generation — a human authors every question)
+   ↓
+6. User publishes the dataset version (lifecycle_status = published)
+   ↓
+7. Batch Evaluation becomes runnable against this dataset + a chosen pipeline
+```
+
+The platform does not check that the dataset's questions relate to the pipeline's actual documents
+— that alignment is the user's responsibility. Single Evaluation (`/evaluate`, next scenario) never
+requires any of the above.
+
 ### Scenario: User Asks a Question
 
 ```

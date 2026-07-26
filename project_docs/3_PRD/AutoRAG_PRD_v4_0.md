@@ -175,7 +175,7 @@ AutoRAG v4.0 is the only platform offering a complete closed-loop cycle: Build �
 | --- | --- | --- | --- |
 | Neha Sharma — ML Engineer | Series B Fintech — builds compliance knowledge assistant | 3 days per iteration; no objective quality metric | Unified Score on every run; Diagnoser tells her which failure type; Observer alerts before users notice; **v4.0**: Apply Improvement removes the manual re-implementation step entirely |
 | Priya Iyer — Enterprise Lead | Healthcare SaaS — 400 doctors use the system | Needs every change formally reviewed; audit trail; guaranteed rollback | Mandatory Gate approval mode; 14-event audit_log; one-click rollback on ECS Fargate; **v4.0**: real pipeline-version rollback (`POST /pipelines/{id}/rollback`), distinct from ECS-level rollback, gives a documented reversible trail of every applied configuration |
-| Rohan Mehta — Data Scientist | Research org — benchmarks embedding models and chunking | No labeling budget; spreadsheet tracker breaks down at scale | Synthetic Q&A eliminates labeling; Experiment Tracker with MLflow; side-by-side score comparison; **v4.0**: real version history (`GET /pipelines/{id}/versions`) gives a queryable, server-backed experiment trail |
+| Rohan Mehta — Data Scientist | Research org — benchmarks embedding models and chunking | No labeling budget; spreadsheet tracker breaks down at scale | Evaluation Center's Golden Dataset workflow replaces his spreadsheet tracker with versioned, published datasets; Experiment Tracker with MLflow; side-by-side score comparison; **v4.0**: real version history (`GET /pipelines/{id}/versions`) gives a queryable, server-backed experiment trail. **Corrected 26-Jul-2026**: question authoring is still manual in the current MVP — see §8.9; automatic AI-generated Q&A (which would directly solve his labeling-budget pain) is a Version 5 roadmap item, not shipped |
 | Siddharth Rao — Indie Developer | Solo SaaS founder — legal document assistant | Needs working endpoint fast; no Kubernetes knowledge | `docker compose up` in dev; 6-question Configurator; ECS Fargate for production; Observer monitors after launch |
 
 
@@ -243,7 +243,7 @@ Start → Ingestion (load docs) → Query Rewriter (clarify questions) → Build
 | Query Rewriter | Rewrite ambiguous or poorly formed user queries before embedding | Improves retrieval precision immediately | P1 |
 | Builder | Embed chunks; create Supabase Vector table; configure retrieval | Hybrid retrieval + Cross-encoder Reranker + HyDE; **(v4.0)** reads `chunk_strategy` from `GraphState.variant_config`, which Apply Improvement now populates directly | P1 |
 | Context Compressor | Compress retrieved context before LLM call | Directly fixes Context Overflow failure type | P1 |
-| Evaluator | Generate 50 Q&A; score pipeline; compute Unified Score | + RAGAS layer + 10 adversarial Q + judge reasoning | P1 |
+| Evaluator | Score pipeline against a single ad-hoc query or every question in a user-created Golden Dataset; compute Unified Score | + RAGAS layer + 10 adversarial Q + judge reasoning. **Corrected 26-Jul-2026**: the Evaluator does not generate its own Q&A — see §8.9 | P1 |
 | Observer | Monitor score trends, query success rate, cost vs quality | Unchanged | P1 |
 | Diagnoser | Classify failures into 6 types (incl. F-06 Quality Drift); generate recommendations | + RAGAS signals + judge reasoning as richer input | P1 |
 | Improver | Generate 3–5 variants; test; submit best for approval | **(v4.0)** candidates generated here are now directly *applyable* via `POST /pipelines/{id}/apply-improvement` — no separate re-implementation step | P1 |
@@ -371,6 +371,47 @@ The v3.0 loop stopped at F7's approval queue: a human reviewed a diff, and if ap
 **Why this required a new DB architecture**: applying a candidate configuration means rebuilding the vector index. Doing that safely — without any risk of one version's rebuild overwriting another version's rows — required the Immutable Versioned Indexes architecture (migration 0016, §10.2), not just new API routes.
 
 **Why this is not a new LangGraph agent**: `OptimizerService` (`app/services/optimizer_service.py`) is a services-layer component that re-dispatches the existing, unmodified 9-agent graph. See §7.2.
+
+
+## 8.9  Golden Dataset & Evaluation Workflow — Clarification (26-Jul-2026)
+
+**Correction context**: earlier sections of this document (§7.2's Evaluator row, §4's Rohan Mehta persona) described the Evaluator as auto-generating Q&A pairs ("Generate 50 Q&A," "Synthetic Q&A eliminates labeling"). A live code review found no such generator exists anywhere in `app/services/` — this subsection replaces those claims with the current MVP's real, verified behavior.
+
+**1. Pipeline ingestion and Golden Dataset creation are two independent workflows.** Uploading a document never automatically creates a Golden Dataset, generates evaluation questions, or links the pipeline to one:
+
+Upload Document → OCR / Parsing → Chunking → Embeddings → Vector Store → Pipeline Ready
+
+Ingestion produces document metadata, chunks, embeddings, and a retrieval index — nothing evaluation-related.
+
+**2. A Golden Dataset is a separate, user-managed evaluation asset**, created through the Evaluation Center (`evaluation_datasets` / `evaluation_dataset_versions` / `golden_questions` tables, §10.2) — a human types or pastes each question, reference answer, and expected context via `POST /evaluation-datasets/questions`. It is stored independently from any pipeline.
+
+**3. Two evaluation modes exist, and only one needs a Golden Dataset:**
+
+*Single Evaluation* — quick, ad-hoc testing of any pipeline (used by Playground and `/evaluate`):
+
+User Query → Retriever → LLM → Evaluation Metrics
+
+No Golden Dataset required; works on any uploaded document. (One narrow exception: leaving the query blank auto-fills a fixed demo question only if the pipeline's chunks come from the bundled "Attention Is All You Need" sample PDF — any other document returns a validation error asking for a query.)
+
+*Batch Evaluation* — benchmarking a pipeline against many reference questions:
+
+Pipeline + Published Golden Dataset → Batch Evaluation → Aggregate Metrics (Recall, Faithfulness, Precision, Correctness, Unified Score)
+
+Requires an existing Golden Dataset version with `lifecycle_status = published` and at least one published question.
+
+**4. Relationship between a pipeline and a Golden Dataset**: a Golden Dataset is logically associated with the document(s) used to build a pipeline, but the current MVP does not enforce this relationship automatically. `reference_document_id` on a golden question is optional metadata only — the backend does not validate that a dataset's questions correspond to the documents actually ingested into the pipeline being evaluated. For meaningful batch results, users should select or create a Golden Dataset that represents the same knowledge contained in the pipeline's documents; picking a mismatched dataset will run without error but score poorly.
+
+**5. Recommended user workflow:**
+
+Create Pipeline → Upload Documents → OCR → Chunking → Embeddings → Pipeline Ready → *(optional)* Create/Import Golden Dataset → Publish Dataset → Single Evaluation **or** Batch Evaluation
+
+Golden Dataset creation is optional for normal querying and Single Evaluation, and recommended (but still manual) for benchmark-grade Batch Evaluation.
+
+**6. Future Enhancement (Not Included in MVP) — Automatic AI-Assisted Golden Dataset Generation.** Status: planned for Version 5 (see `.claude/docs/roadmap/VERSION_5_ROADMAP.md`), not implemented today. Possible future workflow: Upload Document → LLM Generates Candidate Questions → Human Reviews/Edits → Publish Golden Dataset. Current MVP: Golden Dataset creation is 100% manual.
+
+**7. Naming collision to be aware of**: §14.2 below also uses the term "Golden Dataset" for an unrelated concept — an 11-document *test-coverage matrix* used to validate the platform itself before launch, not a runtime evaluation asset a pipeline user creates. See the note at the top of §14.2.
+
+**8. `verification/golden_datasets/`** (an "Ardenmoor" fictional-company set and an "AutoRAG docs" set) is a third, separate thing again — offline JSON/CSV fixtures used only by manual/CI verification scripts. No FastAPI route or service loads these files; they are not selectable from the product UI and are disconnected from the `evaluation_datasets` system described above (§10.2 already flags this; not synced, per `VERSION_5_ROADMAP.md` §16).
 
 
 # 09   API & Integration Requirements
@@ -627,6 +668,11 @@ MLflow logs `cost_per_query_usd`, `latency_p95_ms`, `unified_score`, `total_toke
 
 ## 14.2  Golden Dataset — 11 Documents
 
+> **Naming note (26-Jul-2026)**: "Golden Dataset" here means an 11-document, per-domain
+> *test-coverage matrix* used to validate the platform's own release readiness — it is unrelated
+> to the runtime, user-created Golden Datasets (questions + reference answers) described in §8.9
+> and stored in `evaluation_datasets`/`golden_questions`. The two share a name but not a system.
+
 | Domain | Document Type | Min Score | Notes |
 | --- | --- | --- | --- |
 | Financial Services | Policy & compliance PDF (250 pages) | 0.85 | Faithfulness-heavy profile |
@@ -854,7 +900,7 @@ Blockers: raised by Wednesday EOD in #autorag-eng — Engineering Lead unblocks 
 
 **Gemini Embedding 2**: Google's model that converts text into numerical vectors (768 dimensions) for similarity search. Frozen contract — embedding model changes require separate Architecture Approval.
 
-**Golden Dataset**: A curated set of 11 documents across different domains used to validate that the pipeline meets quality standards before launch.
+**Golden Dataset**: Overloaded term, two distinct meanings in this document. (1) *Runtime evaluation asset* (§8.9): a user-created, manually authored set of questions + reference answers + expected context, stored in `evaluation_datasets`/`evaluation_dataset_versions`/`golden_questions`, published and run against a pipeline via Batch Evaluation. Not auto-generated, not automatically linked to any pipeline. (2) *Test-coverage matrix* (§14.2): an unrelated 11-document, per-domain set used to validate the platform's own release readiness before launch.
 
 **Graph State**: The data structure passed between LangGraph agents. All orchestration happens through this state object. Unchanged in v4.0 — Apply Improvement reuses the existing `variant_config` field via a new population source, not a new field.
 
