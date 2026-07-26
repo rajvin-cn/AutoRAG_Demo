@@ -142,9 +142,21 @@ test("Full 10-phase UAT lifecycle", async ({ page }) => {
     fs.writeFileSync(badFilePath, "not a real pdf");
     const fileInput = page.locator('input[type="file"]').first();
     await fileInput.setInputFiles(badFilePath);
-    await page.waitForTimeout(4000);
-    const bodyText = await page.locator("body").innerText();
-    const sawError = /error|failed|invalid/i.test(bodyText);
+    // 26-Jul-2026 (session 3): a flat 4s wait was live-confirmed too short --
+    // the backend takes ~3-6s to actually mark the document status="failed"
+    // (verified directly via GET /documents/{id} polling outside this test),
+    // and ProcessingStatus.tsx's own refetchInterval is 5s, so the UI
+    // realistically needs ~10-15s to reflect it. Poll up to 30s instead of a
+    // fixed 4s guess, same discipline as phase 3's real-upload poll loop.
+    let sawError = false;
+    for (let i = 0; i < 6; i++) {
+      const bodyText = await page.locator("body").innerText();
+      if (/error|failed|invalid/i.test(bodyText)) {
+        sawError = true;
+        break;
+      }
+      await page.waitForTimeout(5000);
+    }
     await page.screenshot({ path: path.join(SHOT_DIR, "uat-03b-corrupted-upload.png"), fullPage: true });
     record("3b — Corrupted file handling", sawError ? "PASS" : "PARTIAL", `Corrupted file upload attempted. Error/failed state visible: ${sawError}.`);
   } catch (e) {
@@ -176,10 +188,18 @@ test("Full 10-phase UAT lifecycle", async ({ page }) => {
     await page.screenshot({ path: path.join(SHOT_DIR, "uat-04-knowledge-overview.png"), fullPage: true });
 
     // Semantic Search tab
+    // 26-Jul-2026 (session 3): /ask a question|search/i.first() previously
+    // matched the persistent top-bar QuickSearch input ("Search pages and
+    // pipelines...", rendered before page content in DOM order) instead of
+    // SemanticSearch.tsx's own "Ask a question about your documents..." box
+    // -- live-confirmed via screenshot: the query landed in the top-bar's
+    // "No matches for ..." dropdown while the real Semantic Search panel
+    // stayed empty/unsubmitted. Match the exact Knowledge Base placeholder
+    // text only, which is unique to that one component.
     const searchTab = page.getByRole("button", { name: /semantic search/i });
     await searchTab.click({ force: true });
     await page.waitForTimeout(1000);
-    const queryBox = page.getByPlaceholder(/ask a question|search/i).first();
+    const queryBox = page.getByPlaceholder("Ask a question about your documents…");
     await queryBox.fill("What mechanism does the Transformer use instead of recurrence?");
     const searchBtn = page.getByRole("button", { name: /^search$/i });
     await searchBtn.click({ force: true });

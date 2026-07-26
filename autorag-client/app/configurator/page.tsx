@@ -137,6 +137,20 @@ function ConfiguratorWizard() {
         status: "draft",
       });
       setPipelineId(pipeline.id);
+      // 26-Jul-2026 (session 3): attempted a one-line partial fix here
+      // (router.replace to write pipeline_id into the URL) for the known
+      // refresh-persistence gap -- live-verified via Playwright that it does
+      // NOT actually resolve the issue: the URL correctly retains
+      // ?pipeline_id=... after a hard refresh, but the wizard still renders a
+      // fully blank Step 1 (Configuration Summary shows "Pipeline --", no
+      // resumeError banner, no loading state). This means
+      // useState(resumePipelineId ? 3 : 1) is evaluating resumePipelineId as
+      // falsy at first render despite the URL being correct -- a second,
+      // deeper bug (likely a useSearchParams()/Suspense hydration-timing
+      // interaction) beyond the one originally diagnosed. Reverted rather
+      // than ship a change that doesn't fix the user-visible symptom -- see
+      // the Known Issues entry in MVP_VALIDATION_TASK.md, still open,
+      // deferred to a dedicated debugging session (V5 resume-draft system).
       setStep(2);
     } catch (err) {
       setDraftError(err instanceof Error ? err.message : "Failed to create pipeline");
