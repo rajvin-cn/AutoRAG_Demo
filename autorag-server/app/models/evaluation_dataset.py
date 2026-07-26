@@ -139,6 +139,7 @@ class GoldenQuestion(Base):
         ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False
     )
     question: Mapped[str] = mapped_column(Text(), nullable=False)
+    purpose: Mapped[str | None] = mapped_column(Text(), nullable=True)
     reference_answer: Mapped[str | None] = mapped_column(Text(), nullable=True)
     expected_context: Mapped[str | None] = mapped_column(Text(), nullable=True)
     reference_document_id: Mapped[uuid.UUID | None] = mapped_column(

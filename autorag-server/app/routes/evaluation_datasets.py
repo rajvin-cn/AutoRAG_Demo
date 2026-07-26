@@ -69,6 +69,7 @@ def _question_out(q: GoldenQuestion) -> dict:
         "id": str(q.id),
         "dataset_version_id": str(q.dataset_version_id),
         "question": q.question,
+        "purpose": q.purpose,
         "reference_answer": q.reference_answer,
         "expected_context": q.expected_context,
         "reference_document_id": str(q.reference_document_id) if q.reference_document_id else None,

@@ -961,6 +961,7 @@ export interface GoldenQuestion {
   id: string;
   dataset_version_id: string;
   question: string;
+  purpose: string | null;
   reference_answer: string | null;
   expected_context: string | null;
   reference_document_id: string | null;

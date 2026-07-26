@@ -19,6 +19,7 @@ function makeQuestion(overrides: Partial<GoldenQuestion> = {}): GoldenQuestion {
     id: "q-1",
     dataset_version_id: "v-1",
     question: "What is the dividend policy?",
+    purpose: null,
     reference_answer: "30% payout ratio.",
     expected_context: null,
     reference_document_id: null,

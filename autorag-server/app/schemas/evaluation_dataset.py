@@ -46,6 +46,7 @@ class DatasetVersionStatusUpdateRequest(BaseModel):
 class GoldenQuestionCreateRequest(BaseModel):
     dataset_version_id: str
     question: str
+    purpose: str | None = None
     reference_answer: str | None = None
     expected_context: str | None = None
     reference_document_id: str | None = None
@@ -59,6 +60,7 @@ class GoldenQuestionCreateRequest(BaseModel):
 
 class GoldenQuestionUpdateRequest(BaseModel):
     question: str | None = None
+    purpose: str | None = None
     reference_answer: str | None = None
     expected_context: str | None = None
     reference_document_id: str | None = None
@@ -79,6 +81,7 @@ class GoldenQuestionResponse(BaseModel):
     id: str
     dataset_version_id: str
     question: str
+    purpose: str | None
     reference_answer: str | None
     expected_context: str | None
     reference_document_id: str | None

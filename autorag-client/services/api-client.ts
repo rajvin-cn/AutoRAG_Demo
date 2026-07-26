@@ -507,6 +507,7 @@ export const apiClient = {
   createGoldenQuestion: (body: {
     dataset_version_id: string;
     question: string;
+    purpose?: string;
     reference_answer?: string;
     expected_context?: string;
     reference_document_id?: string;
@@ -549,6 +550,7 @@ export const apiClient = {
     questionId: string,
     updates: Partial<{
       question: string;
+      purpose: string;
       reference_answer: string;
       expected_context: string;
       category: string;
