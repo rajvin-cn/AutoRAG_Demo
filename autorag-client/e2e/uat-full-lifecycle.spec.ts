@@ -10,12 +10,18 @@ import fs from "node:fs";
  * a full results report, not a hard stop on the first broken assertion.
  */
 
+// 26-Jul-2026 (session 2): the original testing/Ardenmoor_Annual_Report_FY2025.pdf
+// and testing/results/ paths do not exist in this checkout (testing/ was never
+// created here) -- redirected to the real corpus PDF and the real, existing
+// verification/ output directory used throughout this session (evaluation/
+// was itself renamed to verification/ later in this same session -- see
+// .claude/MEMORY.md for the reorg record).
 const PDF_PATH =
-  "C:\\00_AI_Architect\\19_AI_Product Engineering\\Batch_2.0\\PROJECT-6-AutoRAG-Architect\\testing\\Ardenmoor_Annual_Report_FY2025.pdf";
+  "C:\\00_AI_Architect\\19_AI_Product Engineering\\Batch_2.0\\PROJECT-6-AutoRAG-Architect\\verification\\corpus\\research_education\\attention-is-all-you-need.pdf";
 const SHOT_DIR =
-  "C:\\00_AI_Architect\\19_AI_Product Engineering\\Batch_2.0\\PROJECT-6-AutoRAG-Architect\\testing\\results\\e2e-screenshots";
+  "C:\\00_AI_Architect\\19_AI_Product Engineering\\Batch_2.0\\PROJECT-6-AutoRAG-Architect\\verification\\e2e\\screenshots\\lifecycle";
 const RESULTS_PATH =
-  "C:\\00_AI_Architect\\19_AI_Product Engineering\\Batch_2.0\\PROJECT-6-AutoRAG-Architect\\testing\\results\\UAT_26JUL2026_15TEST_RESULTS.md";
+  "C:\\00_AI_Architect\\19_AI_Product Engineering\\Batch_2.0\\PROJECT-6-AutoRAG-Architect\\verification\\releases\\v4.0\\uat\\UAT_26JUL2026_v2_FULL_LIFECYCLE_RESULTS.md";
 
 fs.mkdirSync(SHOT_DIR, { recursive: true });
 
@@ -43,6 +49,15 @@ test("Full 10-phase UAT lifecycle", async ({ page }) => {
   // crashing, but a real user also wouldn't reuse an identical name run
   // after run, so the test itself needed a unique name to be realistic).
   const pipelineName = `UAT Ardenmoor Pipeline ${Date.now()}`;
+  // Exact-match escape for the unique name above -- phases 5/6/7 previously
+  // matched the loose substring /uat ardenmoor/i, which (per the project's
+  // e2e-testing-guidelines.md, added 26-Jul-2026 after this exact class of
+  // bug) silently picks up ANY earlier run's leftover "UAT Ardenmoor
+  // Pipeline" from the shared dev DB, not necessarily this run's. The name
+  // above is already unique (timestamped) -- matching the FULL name instead
+  // of a shared substring makes selection self-contained.
+  const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const exactPipelineNameRe = new RegExp(`^${escapeRegExp(pipelineName)}$`, "i");
 
   // ── Phase 1: Platform Startup ────────────────────────────────────
   try {
@@ -165,7 +180,7 @@ test("Full 10-phase UAT lifecycle", async ({ page }) => {
     await searchTab.click({ force: true });
     await page.waitForTimeout(1000);
     const queryBox = page.getByPlaceholder(/ask a question|search/i).first();
-    await queryBox.fill("What was the company's revenue?");
+    await queryBox.fill("What mechanism does the Transformer use instead of recurrence?");
     const searchBtn = page.getByRole("button", { name: /^search$/i });
     await searchBtn.click({ force: true });
     await page.waitForTimeout(6000);
@@ -183,10 +198,10 @@ test("Full 10-phase UAT lifecycle", async ({ page }) => {
     await page.waitForTimeout(1000);
     const pipelineSelect = page.locator("select").first();
     const options = await pipelineSelect.locator("option").allTextContents();
-    const uatOption = options.find((o) => /uat ardenmoor/i.test(o));
+    const uatOption = options.find((o) => exactPipelineNameRe.test(o));
     if (uatOption) await pipelineSelect.selectOption({ label: uatOption });
     const queryBox = page.getByPlaceholder(/query/i).first();
-    await queryBox.fill("What was the company's revenue?");
+    await queryBox.fill("What mechanism does the Transformer use instead of recurrence?");
     const runBtn = page.getByRole("button", { name: /run retrieval/i });
     await runBtn.click({ force: true });
     await page.waitForTimeout(6000);
@@ -204,10 +219,10 @@ test("Full 10-phase UAT lifecycle", async ({ page }) => {
     await page.waitForTimeout(1000);
     const pipelineSelect = page.locator("select").first();
     const options = await pipelineSelect.locator("option").allTextContents();
-    const uatOption = options.find((o) => /uat ardenmoor/i.test(o));
+    const uatOption = options.find((o) => exactPipelineNameRe.test(o));
     if (uatOption) await pipelineSelect.selectOption({ label: uatOption });
     const queryBox = page.getByPlaceholder(/question|query/i).first();
-    await queryBox.fill("What was the company's revenue?");
+    await queryBox.fill("What mechanism does the Transformer use instead of recurrence?");
     const runBtn = page.getByRole("button", { name: /^run$/i });
     await runBtn.click({ force: true });
     await page.waitForTimeout(15_000);
@@ -229,10 +244,10 @@ test("Full 10-phase UAT lifecycle", async ({ page }) => {
     // same pattern as Phases 5/6.
     const evalPipelineSelect = page.locator("#eval-pipeline");
     const evalOptions = await evalPipelineSelect.locator("option").allTextContents();
-    const evalUatOption = evalOptions.find((o) => /uat ardenmoor/i.test(o));
+    const evalUatOption = evalOptions.find((o) => exactPipelineNameRe.test(o));
     if (evalUatOption) await evalPipelineSelect.selectOption({ label: evalUatOption });
     const queryInput = page.getByLabel(/query/i).first();
-    await queryInput.fill("What was the company's revenue in FY2025?");
+    await queryInput.fill("What mechanism does the Transformer use instead of recurrence and convolutions?");
     // getByRole("button", {name: /run evaluation/i}) ambiguously matches
     // BOTH the "Run Evaluation" tab-nav button and the real submit button
     // inside RunEvaluationPanel.tsx -- .last() targets the actual submit

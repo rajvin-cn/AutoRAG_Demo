@@ -1024,14 +1024,16 @@ scripts/
 
 ## 10. Testing & Test Data
 
-Root-level `evaluation/` folder — golden datasets, E2E test fixtures, and verification evidence,
-all **tracked in git** (consolidated 26-Jul-2026 from a previously-separate gitignored `testing/`
-folder at the user's explicit request — see `.claude/MEMORY.md` L-017/L-018 for the full history
-and the tracked-vs-gitignored tradeoff that decision accepted). Not to be confused with
-`autorag-server/tests/` or `autorag-client/e2e/`, which hold the actual test code.
+Root-level `verification/` folder — golden datasets, E2E test fixtures, and verification evidence,
+all **tracked in git**. Originally consolidated 26-Jul-2026 from a previously-separate gitignored
+`testing/` folder at the user's explicit request (see `.claude/MEMORY.md` L-017/L-018), then
+**renamed from `evaluation/` to `verification/` later the same day** and reorganized into a
+release-centric layout per a repo-organization review (see `.claude/MEMORY.md` for the reorg
+record). Not to be confused with `autorag-server/tests/` or `autorag-client/e2e/`, which hold the
+actual test code.
 
 ```
-evaluation/
+verification/
 |
 |-- generators/
 |   `-- export_dataset.py         <- golden dataset generation script
@@ -1055,20 +1057,31 @@ evaluation/
 |   |-- sales_marketing/
 |   `-- technical/
 |
-|-- results/                      <- Living verification reports + E2E run evidence (tracked)
-|   |-- 24-Jul-2026_Release_Readiness_Audit/RELEASE_READINESS_AUDIT.md
-|   |-- MVP_FINAL_READINESS_CHECKLIST.md    <- 50-item MVP acceptance scoring, 13-Jul-2026 (historical snapshot -- superseded by ../../project_docs/MVP_VALIDATION_TASK.md v4.1, 26-Jul-2026, the current QA handbook)
-|   |-- METRICS_WIRING_MATRIX.md            <- per-metric real/wired status (current)
-|   |-- HISTORICAL_REPORT_COVERAGE_MATRIX.md <- historical-vs-current metric comparison (current)
-|   |-- PART_G_RUNTIME_EVIDENCE_LOG.md      <- Part G raw runtime evidence (current)
-|   |-- PART_H_COMPLETION_REPORT.md         <- Part H completion evidence
-|   |-- DEFERRED_BACKEND_WIRING.md          <- P1/deferred pages, not wired for MVP
-|   |-- SESSION_HISTORY.md                  <- consolidated 10/11/12-Jul-2026 session archive
-|   |-- UAT_26JUL2026_RESULTS.md            <- 26-Jul-2026 15-test UAT pass, merged into MVP_VALIDATION_TASK.md v4.1
-|   `-- MANUAL_TEST_LOG_17JUL2026.md        <- 17-Jul-2026 live MVP validation session, raw evidence
+|-- artifacts/                    <- Large generated/loose fixtures, kept out of the docs folders
+|   `-- cil-annual-report-2025.pdf    <- 113-page/19MB fixture, used by manual API smoke tests
 |
-|-- cil-annual-report-2025.pdf    <- loose fixture, used by manual API smoke tests
-`-- SESSION_REPORT_CASTROL_113PAGE_19JUL2026.md  <- historical session report
+|-- e2e/screenshots/              <- Playwright run evidence, by run
+|   |-- lifecycle/                    <- uat-full-lifecycle.spec.ts screenshots
+|   `-- v4-verification/              <- earlier ad-hoc verification screenshots
+|
+`-- releases/v4.0/                <- Release-scoped reports (add releases/v4.1/, v5.0/, etc. as they ship)
+    |-- readiness/
+    |   |-- MVP_FINAL_READINESS_CHECKLIST.md   <- 50-item MVP acceptance scoring, 13-Jul-2026 (historical snapshot -- superseded by ../../../../project_docs/MVP_VALIDATION_TASK.md, the current QA handbook)
+    |   `-- MANUAL_TEST_LOG_17JUL2026.md       <- 17-Jul-2026 live MVP validation session, raw evidence
+    |-- uat/
+    |   |-- UAT_26JUL2026_v1_RESULTS.md               <- 26-Jul-2026 15-test UAT pass, merged into MVP_VALIDATION_TASK.md
+    |   `-- UAT_26JUL2026_v2_FULL_LIFECYCLE_RESULTS.md <- 26-Jul-2026 session 2, full 10-phase autonomous-loop lifecycle
+    |-- audit/
+    |   |-- RELEASE_READINESS_AUDIT.md
+    |   |-- METRICS_WIRING_MATRIX.md            <- per-metric real/wired status
+    |   |-- HISTORICAL_REPORT_COVERAGE_MATRIX.md <- historical-vs-current metric comparison
+    |   `-- DEFERRED_BACKEND_WIRING.md          <- P1/deferred pages, not wired for MVP
+    |-- evidence/
+    |   `-- PART_G_RUNTIME_EVIDENCE_LOG.md      <- Part G raw runtime evidence
+    `-- reports/
+        |-- PART_H_COMPLETION_REPORT.md         <- Part H completion evidence
+        |-- SESSION_HISTORY.md                  <- consolidated 10/11/12-Jul-2026 session archive
+        `-- SESSION_REPORT_CASTROL_113PAGE_19JUL2026.md  <- historical session report
 ```
 
 ---
@@ -1170,9 +1183,9 @@ F-10 is picked up, at which point the scaffold gets recreated from scratch.
 | Team members | 28 (10 teams) |
 | Completed tasks | 107/108 Phase A-G tasks -- G-7 OPEN; plus Version 4.0 delivered 20-Jul-2026 as separate post-MVP work |
 
-> **Known gaps as of 17-Jul-2026** (see `evaluation/results/SESSION_HISTORY.md`'s 11/12-Jul-2026 entries
+> **Known gaps as of 17-Jul-2026** (see `verification/releases/v4.0/reports/SESSION_HISTORY.md`'s 11/12-Jul-2026 entries
 > for detail; current status: `project_docs/MVP_VALIDATION_TASK.md` v4.1, 26-Jul-2026 -- the
-> 13-Jul-2026 `evaluation/results/MVP_FINAL_READINESS_CHECKLIST.md` is now a frozen historical
+> 13-Jul-2026 `verification/releases/v4.0/readiness/MVP_FINAL_READINESS_CHECKLIST.md` is now a frozen historical
 > snapshot, superseded): the PDF preview
 > panel (`components/documents/PreviewPanel.tsx`) crashes under Next.js 15's webpack bundler due to
 > an unresolved react-pdf/pdfjs-dist incompatibility, isolated to that one panel and tracked via
@@ -1232,7 +1245,7 @@ infrastructure.md, setup.md, troubleshooting.md, v4-product-vision.md) -- added;
 files removed from .claude/docs/ same session (DESIGN_2_DASHBOARD_EXPERIMENT.md,
 PART_H_MISSION_CONTROL_DESIGN_BRIEF.md, MCP.md, LOADOUT.md, SKILLS.md, DOC-TEMPLATES.md) --
 removed from this tree too; embedding_service.py/llm_service.py descriptions updated to reflect
-the provider-agnostic architecture (no longer exclusively EURI-routed); evaluation/results/ section
+the provider-agnostic architecture (no longer exclusively EURI-routed); verification/releases/v4.0/ section
 corrected -- e2e-screenshots/ subfolder does not exist (5 PNGs sit directly in results/, not a
 subfolder as previously claimed), MANUAL_TEST_LOG_17JUL2026.md and PART_H_COMPLETION_REPORT.md
 added; project_docs/ section was missing 3 real tracked files entirely (MVP_VALIDATION_TASK.md,

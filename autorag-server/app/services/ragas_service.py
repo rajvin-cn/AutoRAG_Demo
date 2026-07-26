@@ -336,7 +336,7 @@ class RAGASService:
                           genuinely NOT_COLLECTED — P0.6-1 (13-Jul-2026) removed
                           the previous silent 0.5 "neutral" fallback, which let a
                           fabricated mid-point value pass as a real measurement
-                          (evaluation/results/METRICS_WIRING_MATRIX.md).
+                          (verification/releases/v4.0/audit/METRICS_WIRING_MATRIX.md).
             search_latency_ms: Retrieval timing in ms — passed through from GraphState.
                                 Always a real measurement, never a placeholder.
 

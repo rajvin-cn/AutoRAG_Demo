@@ -464,7 +464,7 @@ export interface paths {
          *
          *     Used by PreviewPanel.tsx (react-pdf fetches the file directly from the
          *     redirect target). Was previously missing entirely -- Preview crashed on
-         *     every real document (evaluation/results/session_completion_report_12jul2026.md).
+         *     every real document (verification/releases/v4.0/session_completion_report_12jul2026.md).
          */
         get: operations["download_document_api_v1_documents__document_id__download_get"];
         put?: never;

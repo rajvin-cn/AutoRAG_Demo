@@ -1,6 +1,6 @@
 """Document management routes -- Rule 10: thin routes, all logic in DocumentService.
 
-Closes the gap identified in evaluation/results/full_api_contract_audit_11jul2026.md
+Closes the gap identified in verification/releases/v4.0/full_api_contract_audit_11jul2026.md
 Severity 1 #1 -- 10 frontend apiClient methods, zero backend implementation.
 """
 
@@ -127,7 +127,7 @@ async def download_document(
 
     Used by PreviewPanel.tsx (react-pdf fetches the file directly from the
     redirect target). Was previously missing entirely -- Preview crashed on
-    every real document (evaluation/results/session_completion_report_12jul2026.md).
+    every real document (verification/releases/v4.0/session_completion_report_12jul2026.md).
     """
     svc = DocumentService(db)
     url = await svc.get_download_url(document_id=document_id, organization_id=organization_id)

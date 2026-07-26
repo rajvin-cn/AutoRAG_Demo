@@ -8,7 +8,7 @@
 ## [24-Jul-2026] -- Release readiness audit remediation + Unified Score v1.2
 
 **2 commits, Version 4.0 MVP closeout.** A 36-section evidence-based release readiness audit
-(`evaluation/results/24-Jul-2026_Release_Readiness_Audit/`, local-only, gitignored) found 2
+(`verification/releases/v4.0/audit/`, local-only, gitignored) found 2
 Critical findings plus 3 related High/Medium findings; both threads below close them, then a
 separate formula revision (requested independently in the same session) fixes a metric
 double-counting issue in the Unified Score.
@@ -29,7 +29,7 @@ and live sanity checks, not just code inspection.
 architecture (Groq primary chat, Gemini direct fallback + embeddings, EURI preserved as
 default/fallback), (2) a live, evidence-driven MVP validation pass against the running local
 stack found and fixed 7 real bugs, not just documented them. Full raw evidence in
-`evaluation/results/MANUAL_TEST_LOG_17JUL2026.md` (gitignored). Continuation of
+`verification/releases/v4.0/readiness/MANUAL_TEST_LOG_17JUL2026.md` (gitignored). Continuation of
 `case-study-large-document-ingestion-16jul2026.md`'s recommended next step.
 
 **Why the provider migration happened**: EURI (the unified gateway that was, until today, the
@@ -141,7 +141,7 @@ End-to-end 9-agent mock run (local environment, no real LLM calls, seed=42) on V
 | Deployer | BLOCKED — awaiting HITL approval from Mahesh Kumar |
 | Total pipeline latency | 2,730ms |
 
-Results saved to `evaluation/results/SESSION_HISTORY.md`'s 10-Jul-2026 entry and `evaluation/results/pipeline-report.html` + `pipeline-report.pdf`.  
+Results saved to `verification/releases/v4.0/reports/SESSION_HISTORY.md`'s 10-Jul-2026 entry and `verification/releases/v4.0/pipeline-report.html` + `pipeline-report.pdf`.  
 `evaluation/` is tracked in git (consolidated from a formerly-gitignored `testing/` folder, 26-Jul-2026 — see `.claude/MEMORY.md` L-018).
 
 ---

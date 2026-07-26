@@ -84,7 +84,7 @@ const QUICK_START_STEPS = [
  * 24-Jul-2026 nav restructuring — "Navigation is a contract with the user"),
  * each with a real "what to do" and "what to check" — not just a one-line
  * blurb. Deliberately excludes pages still hidden from nav for showing
- * fabricated data with no real backend (see evaluation/results/DEFERRED_BACKEND_
+ * fabricated data with no real backend (see verification/releases/v4.0/DEFERRED_BACKEND_
  * WIRING.md) — Agent Hub, Agent State, Workflow, Chunk Explorer, Embedding
  * Explorer, AI Chat, Cost Analytics, Security, Infrastructure, Prompt Studio.
  * Guiding users to those would point them at an honest "not connected in
@@ -220,7 +220,7 @@ const DEVELOPER_TOOLS = [
 ];
 
 // 19-Jul-2026: /workflow, /agent-state, and /security were removed from here --
-// all three are on the 11-page deferred-fabrication list (evaluation/results/
+// all three are on the 11-page deferred-fabrication list (verification/releases/v4.0/
 // DEFERRED_BACKEND_WIRING.md): hidden from primary nav because they render
 // hardcoded/Math.random() data with no real backend, showing an honest
 // "not connected in this build" placeholder if visited directly. Pointing

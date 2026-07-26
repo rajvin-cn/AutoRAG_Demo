@@ -14,7 +14,7 @@ path was never a representable terminal status until this migration), and
 0010 (adds agent_execution_metadata JSONB -- node-level status/timing,
 Observer signals, Improver's full variant candidate set, and adversarial
 per-question failure detail, all previously computed then discarded --
-see evaluation/results/METRICS_WIRING_MATRIX.md).
+see verification/releases/v4.0/audit/METRICS_WIRING_MATRIX.md).
 """
 
 from __future__ import annotations

@@ -48,7 +48,7 @@ from app.services import guardrail_enforcement  # noqa: E402
 # not an AutoRAG bug); NullPool opens a fresh connection per checkout and closes
 # it on release, so no connection ever survives across a test/loop boundary
 # (13-Jul-2026 fix, found while live-verifying real-DB integration tests on
-# Windows/Python 3.14 -- see evaluation/results/MVP_FINAL_READINESS_CHECKLIST.md).
+# Windows/Python 3.14 -- see verification/releases/v4.0/readiness/MVP_FINAL_READINESS_CHECKLIST.md).
 _test_engine = create_async_engine(
     os.environ["DATABASE_URL"], poolclass=NullPool, pool_pre_ping=True
 )

@@ -15,7 +15,7 @@ LangGraph's StateGraph(GraphState) only tracks declared TypedDict fields as
 merge channels; nodes were returning these as undeclared keys (with
 `# type: ignore[typeddict-item]`), which were silently dropped during
 inter-node state merging and never reached evaluate.py's persistence layer.
-See evaluation/results/METRICS_WIRING_MATRIX.md. Central persistence path is
+See verification/releases/v4.0/audit/METRICS_WIRING_MATRIX.md. Central persistence path is
 preserved -- these are real GraphState fields, not a new per-node DB write
 path: Agent Nodes -> GraphState -> evaluate.py orchestration persistence ->
 EvaluationRun.agent_execution_metadata -> Repository -> API -> Frontend.

@@ -12,7 +12,7 @@ interface AdvancedFeaturePlaceholderProps {
  * These routes previously rendered fully fabricated dashboards (Math.random() latency/cost,
  * hardcoded fake collections/embeddings/agent runs) — real numbers were never available for this
  * class of page, so nothing here is faked instead. Real data these pages implied is already
- * surfaced correctly elsewhere — see `relatedScreens` and evaluation/results/DEFERRED_BACKEND_WIRING.md.
+ * surfaced correctly elsewhere — see `relatedScreens` and verification/releases/v4.0/audit/DEFERRED_BACKEND_WIRING.md.
  * The routes and their original mock components are preserved untouched for future real wiring.
  */
 export function AdvancedFeaturePlaceholder({ feature, relatedScreens }: AdvancedFeaturePlaceholderProps) {

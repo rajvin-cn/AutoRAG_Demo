@@ -132,7 +132,7 @@ async def ingest_documents(
 
     # Upload files to Supabase Storage, then persist a Document row per file
     # (previously nothing was persisted -- GET /documents had nothing to list;
-    # see evaluation/results/full_api_contract_audit_11jul2026.md Severity 1 #1).
+    # see verification/releases/v4.0/full_api_contract_audit_11jul2026.md Severity 1 #1).
     doc_svc = DocumentService(db)
     document_ids: list[str] = []
     try:

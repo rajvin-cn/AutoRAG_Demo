@@ -32,7 +32,7 @@ evaluation/
 
 ### `results/` — evidence archive
 
-The 9 `.md` files directly under `results/` (`SESSION_HISTORY.md`, `UAT_26JUL2026_RESULTS.md`,
+The 9 `.md` files directly under `results/` (`SESSION_HISTORY.md`, `UAT_26JUL2026_v1_RESULTS.md`,
 `MVP_FINAL_READINESS_CHECKLIST.md`, `MANUAL_TEST_LOG_17JUL2026.md`, `METRICS_WIRING_MATRIX.md`,
 `DEFERRED_BACKEND_WIRING.md`, `PART_G_RUNTIME_EVIDENCE_LOG.md`, `PART_H_COMPLETION_REPORT.md`,
 `HISTORICAL_REPORT_COVERAGE_MATRIX.md`) are referenced by 40+ files across `.claude/`,

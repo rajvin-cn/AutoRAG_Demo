@@ -239,7 +239,7 @@ But it did not unblock this specific document today; the burst volume a
 retry can ride out. Large-document ingestion via the full UI/API flow
 **remains unverified** until the rate-limit window clears or an alternative
 embedding provider/key is available. Full detail:
-`evaluation/results/MANUAL_TEST_LOG_17JUL2026.md` (gitignored), Phase
+`verification/releases/v4.0/readiness/MANUAL_TEST_LOG_17JUL2026.md` (gitignored), Phase
 "End-to-End Smoke Test".
 
 ### Why 11 pages works but 113+ pages doesn't
@@ -252,7 +252,7 @@ This isn't arbitrary — it's a direct consequence of two settings with no pacin
   self._embed(batch, ...))` — **zero delay between batches**, confirmed by direct code read, not
   assumed.
 
-`evaluation/corpus/research_education/attention-is-all-you-need.pdf` (11 pages) produces 11 chunks — under the 100-chunk batch
+`verification/corpus/research_education/attention-is-all-you-need.pdf` (11 pages) produces 11 chunks — under the 100-chunk batch
 size, so ingestion makes exactly **one** embedding API call, period. There is no way for a single
 request to trip a per-minute rate limit.
 
@@ -350,5 +350,5 @@ trustworthy for this specific verification workflow on this machine.
   ingestion via the full UI/API flow remains unverified** until the quota
   resets or an alternative embedding provider/key is available — this is
   now the actual, correctly-scoped open item, not "None" as previously
-  stated. Full detail: `evaluation/results/MANUAL_TEST_LOG_17JUL2026.md`
+  stated. Full detail: `verification/releases/v4.0/readiness/MANUAL_TEST_LOG_17JUL2026.md`
   (gitignored) Phase "End-to-End Smoke Test".

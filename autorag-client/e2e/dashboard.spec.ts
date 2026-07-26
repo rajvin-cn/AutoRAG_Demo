@@ -17,7 +17,7 @@ function envelope(data: unknown) {
 // Matches the real Pipeline shape (types/index.ts) -- no project_id/version/
 // scoring_weights/approval_mode/retrieval_config; those never existed
 // server-side and were removed from the frontend type in the 11-Jul-2026
-// contract-drift fix (see evaluation/results/full_api_contract_audit_11jul2026.md).
+// contract-drift fix (see verification/releases/v4.0/full_api_contract_audit_11jul2026.md).
 const PIPELINE = {
   id: "pipe-1",
   organization_id: "00000000-0000-0000-0000-000000000001",
