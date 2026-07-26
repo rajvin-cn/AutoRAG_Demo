@@ -2,7 +2,7 @@
 
 # AutoRAG MVP Validation Guide — QA Handbook
 
-**Version**: v4.2 | **Status**: Official QA Handbook | **Updated**: 26-Jul-2026 (IST), session 2 — full 10-phase autonomous-loop lifecycle re-verified end-to-end (ingestion → retrieval → evaluation → Observer/Diagnoser/Improver/Experiments/Evolution → Deploy → Audit) against a freshly-created, self-contained pipeline, plus a live-database verification of the `metric_averages` batch-run aggregation (added in the prior session's Evaluation Results V4 work) against real Postgres. Full evidence: `verification/releases/v4.0/uat/UAT_26JUL2026_v2_FULL_LIFECYCLE_RESULTS.md`. Earlier same-day session: a full 15-test UAT pass found and fixed 2 real defects (P0 pipeline-creation crash, P1 corrupted-upload evaluation cascade — added to Regression Checklist below) and one real, confirmed inaccuracy in this guide's own Golden Path Step 2 (see that step for correction). Full evidence: `verification/releases/v4.0/uat/UAT_26JUL2026_v1_RESULTS.md` (tracked in git as of 26-Jul-2026 — see `.claude/MEMORY.md` L-018).
+**Version**: v4.2 | **Status**: Official QA Handbook | **Updated**: 26-Jul-2026 (IST), session 2 — full 10-phase autonomous-loop lifecycle re-verified end-to-end (ingestion → retrieval → evaluation → Observer/Diagnoser/Improver/Experiments/Evolution → Deploy → Audit) against a freshly-created, self-contained pipeline, plus a live-database verification of the `metric_averages` batch-run aggregation (added in the prior session's Evaluation Results V4 work) against real Postgres. Full evidence: `verification/releases/v4.0/uat/UAT_26JUL2026_v2_RESULTS.md`. Earlier same-day session: a full 15-test UAT pass found and fixed 2 real defects (P0 pipeline-creation crash, P1 corrupted-upload evaluation cascade — added to Regression Checklist below) and one real, confirmed inaccuracy in this guide's own Golden Path Step 2 (see that step for correction). Full evidence: `verification/releases/v4.0/uat/UAT_26JUL2026_v1_RESULTS.md` (tracked in git as of 26-Jul-2026 — see `.claude/MEMORY.md` L-018).
 **Audience**: Any individual team member testing the platform.
 **Report Issues To**: Mahesh Kumar (Project Lead)
 
@@ -664,7 +664,7 @@ This session closed out the remaining pre-release checklist from the Evaluation 
 
 #### Full lifecycle run — 20 of 21 phases PASS/PARTIAL, 1 known non-blocking FAIL
 
-Real backend (port 8001), real frontend, real Supabase Postgres, real Gemini/Groq LLM calls, no mocking. Full raw results: `verification/releases/v4.0/uat/UAT_26JUL2026_v2_FULL_LIFECYCLE_RESULTS.md`.
+Real backend (port 8001), real frontend, real Supabase Postgres, real Gemini/Groq LLM calls, no mocking. Full raw results: `verification/releases/v4.0/uat/UAT_26JUL2026_v2_RESULTS.md`.
 
 | Phase | Status | Notes |
 |---|---|---|

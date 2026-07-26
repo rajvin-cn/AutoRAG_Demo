@@ -1070,7 +1070,7 @@ verification/
     |   `-- MANUAL_TEST_LOG_17JUL2026.md       <- 17-Jul-2026 live MVP validation session, raw evidence
     |-- uat/
     |   |-- UAT_26JUL2026_v1_RESULTS.md               <- 26-Jul-2026 15-test UAT pass, merged into MVP_VALIDATION_TASK.md
-    |   `-- UAT_26JUL2026_v2_FULL_LIFECYCLE_RESULTS.md <- 26-Jul-2026 session 2, full 10-phase autonomous-loop lifecycle
+    |   `-- UAT_26JUL2026_v2_RESULTS.md <- 26-Jul-2026 session 2, full 10-phase autonomous-loop lifecycle
     |-- audit/
     |   |-- RELEASE_READINESS_AUDIT.md
     |   |-- METRICS_WIRING_MATRIX.md            <- per-metric real/wired status

@@ -21,7 +21,7 @@ const PDF_PATH =
 const SHOT_DIR =
   "C:\\00_AI_Architect\\19_AI_Product Engineering\\Batch_2.0\\PROJECT-6-AutoRAG-Architect\\verification\\e2e\\screenshots\\lifecycle";
 const RESULTS_PATH =
-  "C:\\00_AI_Architect\\19_AI_Product Engineering\\Batch_2.0\\PROJECT-6-AutoRAG-Architect\\verification\\releases\\v4.0\\uat\\UAT_26JUL2026_v2_FULL_LIFECYCLE_RESULTS.md";
+  "C:\\00_AI_Architect\\19_AI_Product Engineering\\Batch_2.0\\PROJECT-6-AutoRAG-Architect\\verification\\releases\\v4.0\\uat\\UAT_26JUL2026_v2_RESULTS.md";
 
 fs.mkdirSync(SHOT_DIR, { recursive: true });
 
