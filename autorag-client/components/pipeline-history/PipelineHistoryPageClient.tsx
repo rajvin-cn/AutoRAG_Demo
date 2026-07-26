@@ -30,10 +30,38 @@ interface PipelineHistoryPageClientProps {
 }
 
 export function PipelineHistoryPageClient({ pipelineId }: PipelineHistoryPageClientProps) {
-  const { data: detail, isLoading: detailLoading, error: detailError } = useQuery({
+  const {
+    data: detail,
+    isLoading: detailLoading,
+    error: detailError,
+    refetch: refetchDetail,
+  } = useQuery({
     queryKey: ["pipeline-detail", pipelineId],
     queryFn: () => apiClient.getPipeline(pipelineId),
+    // 26-Jul-2026: Launch/Retry dispatch a real background re-index (~15-30s
+    // for a real document) and leave the pipeline in status "running" for
+    // its duration -- without polling here, a user landing on this page
+    // right after Launch would see a static, stale status forever until a
+    // manual browser refresh. Stops polling once the pipeline reaches a
+    // terminal status (ready/failed/anything else) so this doesn't poll
+    // indefinitely for pipelines that were never re-indexing to begin with.
+    refetchInterval: (query) => (query.state.data?.pipeline.status === "running" ? 3000 : false),
   });
+
+  const [retrying, setRetrying] = useState(false);
+  const [retryError, setRetryError] = useState<string | null>(null);
+  const handleRetryIndexing = async () => {
+    setRetrying(true);
+    setRetryError(null);
+    try {
+      await apiClient.retryIndexing(pipelineId);
+      await refetchDetail();
+    } catch (err) {
+      setRetryError(err instanceof Error ? err.message : "Failed to retry indexing");
+    } finally {
+      setRetrying(false);
+    }
+  };
 
   const versions = useMemo((): PipelineWithRun[] => {
     if (!detail) return [];
@@ -93,6 +121,42 @@ export function PipelineHistoryPageClient({ pipelineId }: PipelineHistoryPageCli
           View full audit trail →
         </Link>
       </header>
+
+      {detail?.pipeline.status === "running" && (
+        <div
+          role="status"
+          className="flex items-center gap-2 rounded-xl border border-cyan-500/30 bg-cyan-500/5 px-4 py-3 text-sm text-cyan-600"
+        >
+          <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-500" aria-hidden="true" />
+          Re-indexing documents into version {detail.pipeline.current_version} — this can take up to
+          a minute for real documents. This page updates automatically.
+        </div>
+      )}
+
+      {detail?.pipeline.status === "failed" && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-500/30 bg-red-500/5 px-4 py-3 text-sm text-red-600"
+        >
+          <span>
+            Indexing failed for version {detail.pipeline.current_version}. Check the Documents page
+            for the specific error, or retry below.
+          </span>
+          <button
+            type="button"
+            onClick={() => void handleRetryIndexing()}
+            disabled={retrying}
+            className="shrink-0 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {retrying ? "Retrying…" : "Retry Indexing"}
+          </button>
+        </div>
+      )}
+      {retryError && (
+        <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/5 p-3 text-xs text-red-600">
+          {retryError}
+        </div>
+      )}
 
       <VersionTimeline versions={versions} currentId={pipelineId} />
 

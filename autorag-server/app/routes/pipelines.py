@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 
+import structlog
 from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -12,6 +13,8 @@ from app.auth.schemas import AuthenticatedUser
 from app.core.database import get_db
 from app.core.dependencies import get_organization_id, get_trace_id
 from app.core.exceptions import PipelineNameExistsError, PipelineNotFoundError
+from app.core.state import GraphState, format_pipeline_version, initial_state
+from app.repositories.document_repository import DocumentRepository
 from app.repositories.evaluation_repository import EvaluationRepository
 from app.repositories.pipeline_repository import PipelineRepository
 from app.schemas.optimize import (
@@ -27,6 +30,8 @@ from app.services.optimizer_service import (
     run_apply_improvement_background,
 )
 from app.services.pipeline_service import PipelineService
+
+logger = structlog.get_logger(__name__)
 
 router = APIRouter()
 
@@ -155,6 +160,7 @@ async def get_pipeline(
 async def finalize_pipeline(
     pipeline_id: str,
     body: PipelineFinalizeRequest,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     current_user: AuthenticatedUser = Depends(get_current_user),
     organization_id: str = Depends(get_organization_id),
@@ -163,6 +169,21 @@ async def finalize_pipeline(
     """Transition a pipeline out of 'draft' -- fired by the Configurator
     wizard's step 6 ("Launch Pipeline"). body.status is schema-restricted
     to the single literal 'pending'; no other transition is exposed here.
+
+    26-Jul-2026 fix (live-verified P0): finalize_draft() bumps to a new
+    pipeline_version (v1 -> v2) whenever chunk_strategy/variant_config is
+    real -- but pipeline_chunks rows are strictly version-scoped (migration
+    0016), and nothing previously re-indexed the pipeline's already-uploaded
+    documents into that new version's partition. Direct DB proof: after a
+    real Configurator run, `pipeline_chunks` had 113 rows under v1 and ZERO
+    under v2 (the new "current" version) -- every retrieval against a
+    freshly-launched pipeline silently found nothing, regardless of the
+    document's real content. OptimizerService.apply_and_evaluate() already
+    avoids this exact trap for Apply Improvement by re-dispatching
+    ingestion_node/builder_node under the new version string
+    (optimizer_service.py's create_version() + initial_state(pipeline_version=
+    new_version) pattern) -- this reuses that same, already-proven mechanism
+    here instead of inventing a new one.
     """
     svc = PipelineService(db)
     try:
@@ -180,7 +201,183 @@ async def finalize_pipeline(
             "error": {"code": "PIPELINE_NOT_FOUND", "message": str(exc)},
             "request_id": trace_id,
         }
+
+    # Only finalize_draft's own version-bump condition -- mirrors it exactly
+    # so this never fires for a no-op finalize (both fields omitted).
+    if body.chunk_strategy or body.variant_config:
+        from app.main import app  # avoid circular import at module load
+
+        # 26-Jul-2026 (session 5): the rebuild dispatched below takes ~15-30s
+        # for a real document. Previously the pipeline stayed "pending" the
+        # whole time with zero signal -- a user (or demo audience) querying
+        # immediately after Launch could hit an honest "still indexing" empty
+        # result and mistake it for the just-fixed P0 bug recurring. "running"
+        # already exists in the status CHECK constraint and is what Apply
+        # Improvement uses for the same "rebuild in progress" meaning
+        # (optimizer_service.py's create_version()) -- reusing it here means
+        # the existing PipelineStatusBadge (autorag-client) renders a live
+        # "Running" pill with zero frontend component changes needed.
+        pipeline_repo = PipelineRepository(db)
+        await pipeline_repo.update_status(
+            pipeline_id=uuid.UUID(pipeline_id),
+            organization_id=uuid.UUID(organization_id),
+            status="running",
+        )
+        await db.commit()
+        pipeline["status"] = "running"
+
+        doc_repo = DocumentRepository(db)
+        documents, _total = await doc_repo.list_by_org(
+            organization_id=uuid.UUID(organization_id), limit=1000
+        )
+        document_ids = [str(d.id) for d in documents if str(d.pipeline_id) == pipeline_id]
+
+        new_pipeline_version = format_pipeline_version(pipeline["current_version"])
+        rebuild_run_id = str(uuid.uuid4())
+        rebuild_state = initial_state(
+            run_id=rebuild_run_id,
+            pipeline_id=pipeline_id,
+            organization_id=organization_id,
+            x_trace_id=trace_id,
+            user_id=current_user.user_id,
+            session_id=str(uuid.uuid4()),
+            raw_query="",
+            pipeline_version=new_pipeline_version,
+        )
+        background_tasks.add_task(
+            _run_relaunch_reindex,
+            rebuild_state,
+            app.state,
+            document_ids,
+            organization_id,
+            pipeline_id,
+        )
+
     return {"status": "ok", "data": pipeline, "error": None, "request_id": trace_id}
+
+
+async def _run_relaunch_reindex(
+    state: GraphState,
+    app_state: object,
+    document_ids: list[str],
+    organization_id: str,
+    pipeline_id: str,
+) -> None:
+    """Background task: run the shared ingestion+builder re-index
+    (`ingest.py`'s `_run_ingestion_workflow`), then flip the PIPELINE's own
+    status to ready/failed -- `_run_ingestion_workflow` itself is shared with
+    the original step-2 draft upload flow, where the pipeline is intentionally
+    left in "draft" status regardless of per-document outcome, so this wraps
+    it rather than changing its behavior for that other caller.
+
+    Failure detection is best-effort and document-status-driven, matching
+    Rule 85 (no swallowed exceptions): `_run_ingestion_workflow` already marks
+    every document in this batch "failed" with a real `error_message` on any
+    exception (existing 17-Jul-2026 fix) -- this just checks that outcome and
+    mirrors it onto the pipeline so the UI has one place to show "did this
+    work," without needing a new pipelines.error_message column/migration.
+    """
+    from app.core.database import AsyncSessionLocal
+    from app.repositories.document_repository import DocumentRepository
+    from app.repositories.pipeline_repository import PipelineRepository
+    from app.routes.ingest import _run_ingestion_workflow
+
+    final_status = "failed"
+    try:
+        await _run_ingestion_workflow(state, app_state, document_ids, organization_id)
+        async with AsyncSessionLocal() as session:
+            doc_repo = DocumentRepository(session)
+            documents, _total = await doc_repo.list_by_org(
+                organization_id=uuid.UUID(organization_id), limit=1000
+            )
+            pipeline_docs = [d for d in documents if str(d.pipeline_id) == pipeline_id]
+            final_status = "failed" if any(d.status == "failed" for d in pipeline_docs) else "ready"
+    except Exception:
+        logger.exception(
+            "relaunch_reindex_unexpected_failure",
+            extra={"pipeline_id": pipeline_id, "x_trace_id": state.get("x_trace_id", "")},
+        )
+    finally:
+        async with AsyncSessionLocal() as session:
+            pipeline_repo = PipelineRepository(session)
+            await pipeline_repo.update_status(
+                pipeline_id=uuid.UUID(pipeline_id),
+                organization_id=uuid.UUID(organization_id),
+                status=final_status,
+            )
+            await session.commit()
+
+
+@router.post("/{pipeline_id}/retry-indexing")
+async def retry_indexing(
+    pipeline_id: str,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    organization_id: str = Depends(get_organization_id),
+    trace_id: str = Depends(get_trace_id),
+) -> dict:
+    """Re-dispatch the same re-index used by Launch, for the pipeline's
+    CURRENT version (no new version created) -- for recovering a pipeline
+    left in status='failed' by `_run_relaunch_reindex` above, e.g. after a
+    transient embedding-provider error. Only valid from 'failed'; anything
+    else is almost certainly a stale double-click rather than a real retry.
+    """
+    from app.main import app  # avoid circular import at module load
+
+    svc = PipelineService(db)
+    try:
+        pipeline = await svc.get_by_id(pipeline_id=pipeline_id, organization_id=organization_id)
+    except PipelineNotFoundError as exc:
+        return {
+            "status": "error",
+            "data": None,
+            "error": {"code": "PIPELINE_NOT_FOUND", "message": str(exc)},
+            "request_id": trace_id,
+        }
+    if pipeline["status"] != "failed":
+        return {
+            "status": "error",
+            "data": None,
+            "error": {
+                "code": "PIPELINE_NOT_FAILED",
+                "message": f"Retry is only valid for a failed pipeline (current status: {pipeline['status']}).",
+            },
+            "request_id": trace_id,
+        }
+
+    pipeline_repo = PipelineRepository(db)
+    await pipeline_repo.update_status(
+        pipeline_id=uuid.UUID(pipeline_id), organization_id=uuid.UUID(organization_id), status="running"
+    )
+    await db.commit()
+
+    doc_repo = DocumentRepository(db)
+    documents, _total = await doc_repo.list_by_org(
+        organization_id=uuid.UUID(organization_id), limit=1000
+    )
+    document_ids = [str(d.id) for d in documents if str(d.pipeline_id) == pipeline_id]
+
+    retry_state = initial_state(
+        run_id=str(uuid.uuid4()),
+        pipeline_id=pipeline_id,
+        organization_id=organization_id,
+        x_trace_id=trace_id,
+        user_id=current_user.user_id,
+        session_id=str(uuid.uuid4()),
+        raw_query="",
+        pipeline_version=format_pipeline_version(pipeline["current_version"]),
+    )
+    background_tasks.add_task(
+        _run_relaunch_reindex, retry_state, app.state, document_ids, organization_id, pipeline_id
+    )
+
+    return {
+        "status": "ok",
+        "data": {"pipeline_id": pipeline_id, "status": "running"},
+        "error": None,
+        "request_id": trace_id,
+    }
 
 
 @router.post("/{pipeline_id}/versions")
@@ -406,12 +603,27 @@ async def delete_pipeline(
     organization_id: str = Depends(get_organization_id),
     trace_id: str = Depends(get_trace_id),
 ) -> dict:
-    """Soft-delete a pipeline (sets deleted_at; never hard-deletes)."""
+    """Soft-delete a pipeline (sets deleted_at; never hard-deletes).
+
+    26-Jul-2026: cascades to the pipeline's own documents (see
+    DocumentRepository.soft_delete_by_pipeline) so they stop appearing on the
+    standalone Documents page -- previously nothing cascaded here at all.
+    evaluation_runs/batch_runs are deliberately left untouched: they have no
+    deleted_at column and are permanent historical records by existing
+    design (same philosophy as audit_log), and pipeline_chunks cleanup
+    remains the already-documented separate future job
+    (PipelineRepository.soft_delete's own docstring).
+    """
     from app.repositories.pipeline_repository import PipelineRepository
 
     repo = PipelineRepository(db)
+    doc_repo = DocumentRepository(db)
     try:
         await repo.soft_delete(
+            pipeline_id=uuid.UUID(pipeline_id),
+            organization_id=uuid.UUID(organization_id),
+        )
+        documents_deleted = await doc_repo.soft_delete_by_pipeline(
             pipeline_id=uuid.UUID(pipeline_id),
             organization_id=uuid.UUID(organization_id),
         )
@@ -425,7 +637,7 @@ async def delete_pipeline(
         }
     return {
         "status": "ok",
-        "data": {"pipeline_id": pipeline_id, "deleted": True},
+        "data": {"pipeline_id": pipeline_id, "deleted": True, "documents_deleted": documents_deleted},
         "error": None,
         "request_id": trace_id,
     }

@@ -170,6 +170,42 @@ class DocumentRepository:
         if result.rowcount == 0:
             raise ValueError(f"Document {document_id} not found or already deleted.")
 
+    async def soft_delete_by_pipeline(
+        self,
+        *,
+        pipeline_id: uuid.UUID,
+        organization_id: uuid.UUID,
+    ) -> int:
+        """Cascade soft-delete every document belonging to a pipeline.
+
+        26-Jul-2026: called from the pipeline delete route so a deleted
+        pipeline's documents stop appearing on the standalone Documents page
+        (which lists org-wide, not gated by whether a document's pipeline is
+        still active) -- previously nothing cascaded here, so a "deleted"
+        pipeline's documents lingered as if nothing happened. Reuses the
+        exact same `deleted_at` mechanism/filtering as single-document
+        soft_delete -- no new column, no migration.
+
+        A single bulk UPDATE, not a loop over soft_delete() -- there is no
+        per-document business logic to run here (unlike bulk_update_status,
+        which may need per-row status transition validation later), and zero
+        matching documents is a legitimate, silent no-op (a pipeline may have
+        no uploads yet), not an error.
+
+        Returns the number of documents actually soft-deleted.
+        """
+        stmt = (
+            update(Document)
+            .where(
+                Document.pipeline_id == pipeline_id,
+                Document.organization_id == organization_id,
+                Document.deleted_at.is_(None),
+            )
+            .values(deleted_at=datetime.now(UTC), updated_at=datetime.now(UTC))
+        )
+        result = cast("CursorResult[Any]", await self._session.execute(stmt))
+        return result.rowcount
+
     async def bulk_update_status(
         self,
         *,

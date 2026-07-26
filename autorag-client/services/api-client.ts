@@ -254,6 +254,12 @@ export const apiClient = {
       body: JSON.stringify({ version_number: versionNumber }),
     }),
 
+  /** POST /pipelines/{id}/retry-indexing — 26-Jul-2026: re-dispatches the
+   * same re-index Launch uses, for the pipeline's CURRENT version, only
+   * valid when status is "failed". */
+  retryIndexing: (pipelineId: string): Promise<{ pipeline_id: string; status: string }> =>
+    apiFetch(`/api/v1/pipelines/${pipelineId}/retry-indexing`, { method: "POST" }),
+
   // ── Diagnoser (Part E rewiring, 12-Jul-2026) ─────────────────────────────────
   /** GET /diagnose/{run_id} — real failure classification, was never called by the frontend before. */
   getDiagnosis: (runId: string): Promise<DiagnosisResponse> =>
