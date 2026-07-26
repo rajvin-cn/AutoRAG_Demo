@@ -91,12 +91,12 @@ Nine core agents coordinated via **LangGraph**:
 | -------------------------- | ------------------------------------------------------------------------- |
 | **Cloud**                  | Amazon Web Services (AWS) — ECS Fargate, ECR, ALB, WAF, Secrets Manager  |
 | **API**                    | FastAPI (Python 3.11)                                                     |
-| **Agent Orchestration**    | LangGraph + Redis                                                         |
+| **Agent Orchestration**    | LangGraph — async dispatch is FastAPI `BackgroundTasks` in-process, not Redis-backed (corrected 26-Jul-2026, see L-015/L-020) |
 | **LLMOps**                 | Grafana                                                                   |
 | **Relational DB**          | Supabase PostgreSQL (managed)                                             |
 | **Vector DB**              | Supabase Vector — pgvector extension                                      |
 | **Object Storage**         | Supabase Storage                                                          |
-| **Cache / Queue**          | Redis (ElastiCache or self-hosted)                                        |
+| **Cache / Queue**          | Redis (ElastiCache or self-hosted) — cache, rate limiting, coordination/locks only; **not** a task queue, **not** a checkpoint store (corrected 26-Jul-2026, see L-015/L-020) |
 | **Primary LLM**            | Gemini Flash 3.5 (primary) → KiMi K2.6 (fallback) → Gemini 3.5 — the **default** chain when no provider-specific env vars are set. As of 17-Jul-2026 the chain is fully provider-agnostic and configurable per environment via `CHAT_PROVIDER_ORDER` (`app/core/config.py`'s `resolve_chat_provider_chain()`) — e.g. this session ran `groq,gemini` for testing (Groq primary, Gemini direct fallback) — without changing the ADR-approved default. See `.claude/docs/CHANGELOG.md`'s 17-Jul-2026 entry. |
 | **Embeddings**             | Gemini Embedding 2                                                        |
 | **Reranking**              | Cohere Rerank v3 → BGE-Reranker (fallback)                               |
@@ -213,7 +213,7 @@ Validated defaults to use unless a specific experiment overrides:
 | HNSW ef_construct             | 200         | Build-time accuracy vs. speed                     |
 | HNSW ef_search                | 128         | Query-time accuracy                               |
 | Redis default TTL             | 3600s       | Override per key family with documented rationale |
-| LangGraph checkpoint interval | Every node  | Use `PostgresSaver` — never skip                  |
+| LangGraph checkpoint interval | Every node  | Use `PostgresSaver` — **corrected 26-Jul-2026**: not yet actually wired; a live query against the real database found no `checkpoints` table exists. Treat as target design, not a working default, until a migration adds it. |
 
 ---
 

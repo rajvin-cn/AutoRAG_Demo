@@ -67,7 +67,7 @@ flowchart TB
   subgraph aws["AWS Private Subnets"]
     ECS_API[ECS Fargate: FastAPI]
     ECS_WF[ECS Fargate: LangGraph Workers]
-    REDIS[(Redis: Task Queue + Cache)]
+    REDIS[(Redis: Cache + Rate Limiting -- target queue topology not yet built, see MEMORY.md L-015)]
     SM[AWS Secrets Manager]
     PROM[Prometheus]
     GRAF[Grafana]
@@ -109,14 +109,14 @@ flowchart TB
 | Layer                      | Technology                                                              | Rationale                                        |
 | -------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------ |
 | Backend                    | Python 3.11, FastAPI, Uvicorn                                           | Async-first API, standard typing                 |
-| Agent Orchestration        | LangGraph + Redis                                                       | Deterministic state machine + async workers      |
+| Agent Orchestration        | LangGraph                                                               | Deterministic state machine; async dispatch is FastAPI `BackgroundTasks` in-process, not a Redis-backed worker pool (corrected 26-Jul-2026, see MEMORY.md L-015) |
 | LLMOps                     | Grafana                                                                 | LLM performance dashboards + pipeline monitoring |
 | Frontend                   | Next.js 15 + TypeScript + Tailwind CSS, App Router                      | Dashboard + server components                    |
 | IDE Extension (F-10, backlog) | VS Code (TypeScript)                                                 | Developer productivity surface — deferred, see `docs/roadmap/VERSION_5_ROADMAP.md` |
 | Relational Database        | Supabase PostgreSQL                                                     | Managed PostgreSQL — operational SoR             |
 | Vector Database            | Supabase Vector (pgvector)                                              | Shared `pipeline_chunks` table, versioned partitions (Version 4.0)                     |
 | Object Storage             | Supabase Storage                                                        | Doc ingestion + pipeline snapshots               |
-| Cache / Queue              | Redis                                                                   | Async task queue + LangGraph checkpoint cache    |
+| Cache / Queue              | Redis                                                                   | Cache, rate limiting, short-lived coordination/locks — **not** a task queue and **not** a LangGraph checkpoint store (corrected 26-Jul-2026: no `checkpoints` table exists in the live database, confirmed via direct query; see MEMORY.md L-015/L-020) |
 | Primary LLM                | Gemini Flash 3.5 (primary) → KiMi K2.6 (fallback) → Gemini 3.5        | Failover chain — the **default** when no provider-specific env vars are set; fully configurable per environment via `CHAT_PROVIDER_ORDER` since 17-Jul-2026 (`resolve_chat_provider_chain()` in `app/core/config.py`) |
 | Embeddings                 | Gemini Embedding 2                                                      | Production embedding standard                    |
 | Reranking                  | Cohere Rerank v3 → BGE-Reranker (fallback)                              | Cross-encoder retrieval filter                   |
@@ -306,7 +306,10 @@ docker compose up -d          # Redis only by default (Supabase Cloud direct, no
                                # docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
 
 # 5. Start autorag-server
-cd autorag-server && uv run uvicorn app.main:app --reload
+# Note (corrected 26-Jul-2026): autorag-client/.env sets NEXT_PUBLIC_API_URL to
+# port 8001, not the uvicorn default of 8000 -- always pass --port 8001 or the
+# frontend cannot reach the backend. Confirmed repeatedly via live testing.
+cd autorag-server && uv run uvicorn app.main:app --reload --port 8001
 
 # 6. Start autorag-client (new terminal)
 npm run dev --workspace=autorag-client
@@ -315,8 +318,8 @@ npm run dev --workspace=autorag-client
 | URL                             | Purpose            |
 | ------------------------------- | ------------------ |
 | http://localhost:3000           | Next.js Dashboard  |
-| http://localhost:8000/docs      | FastAPI Swagger UI |
-| http://localhost:8000/health    | Health check       |
+| http://localhost:8001/docs      | FastAPI Swagger UI |
+| http://localhost:8001/health    | Health check       |
 | https://app.supabase.com | Supabase Dashboard (Vector + DB + Storage) |
 
 ### Environment Matrix
@@ -350,7 +353,7 @@ npm run dev --workspace=autorag-client
 | `npm run typecheck`                        | Run `tsc --noEmit` across all TypeScript packages                        |
 | `make lint`                                | Run ruff + mypy (autorag-server) and ESLint (autorag-client)                          |
 | `make test`                                | Run pytest (autorag-server, real Supabase PostgreSQL + Supabase Vector)         |
-| `docker compose up -d`                     | Start PostgreSQL, Redis locally (Supabase Vector accessed via connection string)                                  |
+| `docker compose up -d redis`                | Start Redis locally (default, since 16-Jul-2026 — database is Supabase Cloud via connection string, not local Postgres; unscoped `docker compose up -d` starts the full 6-service stack instead, see §5 above) |
 | `cd autorag-server && uv run alembic upgrade head`   | Apply all pending DB migrations                        |
 | `cd autorag-server && uv run alembic downgrade base` | Roll back all migrations (use for clean-slate testing) |
 | `terraform fmt && terraform validate`      | Format and validate infrastructure before PR                             |
@@ -533,7 +536,7 @@ Auto-rollback if within 10-minute canary window:
 | 18 Coding Rules (full detail)                | [rules/coding-standards.md](rules/coding-standards.md) |
 | PRD v4.0                                     | [project_docs/3_PRD/AutoRAG_PRD_v4_0.md](../project_docs/3_PRD/AutoRAG_PRD_v4_0.md) |
 | Architecture v4.0                            | [project_docs/4_Architecture/AutoRAG_Architecture_v4_0.md](../project_docs/4_Architecture/AutoRAG_Architecture_v4_0.md) |
-| Team Assignments                             | `project_docs/Project_Team_Allocation-1.pdf` (internal) |
+| Team Assignments                             | `.claude/TASK_TRACKER.md` — **corrected 26-Jul-2026**: `project_docs/Project_Team_Allocation-1.pdf` does not exist anywhere in this repo (confirmed via a full filesystem search); it was likely an external, never-committed document. `TASK_TRACKER.md` is the real, current source for team/task assignments. |
 
 ---
 
