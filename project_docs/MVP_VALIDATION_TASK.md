@@ -409,6 +409,15 @@ Click through: Dashboard, Configurator, Documents, Retrieval, Evaluation, Observ
 - [ ] Two consecutive versions' `config_snapshot` differ only in the fields the diagnosis actually implicated (embedding model / LLM provider stay constant unless specifically flagged)
 - [ ] Stop reason for a given `/optimize` run is confirmable in backend logs (not yet exposed in the UI/API — expected gap, not a bug)
 
+**Improvement Loop — Pass Criteria** (all must hold for the loop to be considered working):
+
+- ✅ Variant created — `improver_node` outputs a real, relevant `variant_config`
+- ✅ New pipeline version created — a genuine `PipelineVersion` row, not a text suggestion
+- ✅ Rebuild completed — the new version gets its own real chunks
+- ✅ New evaluation completed — the new version gets its own real score
+- ✅ Version history updated — `/evolution` reflects every version with real metrics
+- ✅ Optimization stopped for a valid reason — one of the 5 real stop conditions, never an infinite loop
+
 **Database** (if you have DB access): confirm documents/chunks/embeddings/evaluation_runs/audit_log/agent_metrics all reflect what you just did.
 
 **APIs**: `ingest`, `query`, `evaluate`, `observe`, `diagnose`, `improve`, `deploy` should all return 200 or a clean validation error, never a raw 500.
@@ -434,6 +443,17 @@ Record actual numbers, not just "felt slow" — this is what makes a performance
 - [ ] Total Pipeline Time: _______
 
 Retrieval currently runs ~10-13 seconds — that's a known, already-tracked issue (see [Known Issues](#known-issues)), not something you need to re-report. Record it anyway; only flag it if your number is dramatically worse (30s+, timeouts).
+
+**Latency policy note** (confirmed from `evaluation_service.py`, not assumed): the Unified Score uses a **capped** latency penalty (`min(latency_p95_ms / 3000, 1.0)`) — any p95 ≥3,000ms receives the same maximum penalty whether it's 3,001ms or 100,000ms. This is a scoring factor only. The actual `<3s` operational SLO is enforced separately, during deployment's canary-window auto-rollback, not during evaluation. **Seeing a high-latency run still land in a normal score band (HITL or even Deploy Eligible) is correct behavior, not a bug — don't report it as one.**
+
+**Telemetry checklist** (added 26-Jul-2026 — a confirmed real gap, tracked separately, not something to keep re-reporting once seen once):
+
+- [ ] `LLM Provider` populated in the Cost & Latency panel (not "Unknown")
+- [ ] `Total Tokens` populated (not blank)
+- [ ] Cost is calculated and non-zero for a run that made real LLM calls
+- [ ] Latency is recorded (should already be populated — this one is expected to pass)
+
+If Provider/Total Tokens show blank/unknown, that's the already-known gap — note it once, don't file a duplicate report per test run.
 
 [↑ Back to top](#top)
 

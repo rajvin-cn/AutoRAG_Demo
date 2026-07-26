@@ -1032,7 +1032,7 @@ or `autorag-client/e2e/`, which hold the actual test code).
 testing/
 |
 |-- results/                      <- Living verification reports + E2E run evidence (all gitignored)
-|   |-- MVP_FINAL_READINESS_CHECKLIST.md    <- authoritative 50-item MVP acceptance scoring (current)
+|   |-- MVP_FINAL_READINESS_CHECKLIST.md    <- 50-item MVP acceptance scoring, 13-Jul-2026 (historical snapshot -- superseded by ../../project_docs/MVP_VALIDATION_TASK.md v4.1, 26-Jul-2026, the current QA handbook)
 |   |-- METRICS_WIRING_MATRIX.md            <- per-metric real/wired status (current)
 |   |-- HISTORICAL_REPORT_COVERAGE_MATRIX.md <- historical-vs-current metric comparison (current)
 |   |-- PART_G_RUNTIME_EVIDENCE_LOG.md      <- Part G raw runtime evidence (current)
@@ -1159,7 +1159,9 @@ F-10 is picked up, at which point the scaffold gets recreated from scratch.
 | Completed tasks | 107/108 Phase A-G tasks -- G-7 OPEN; plus Version 4.0 delivered 20-Jul-2026 as separate post-MVP work |
 
 > **Known gaps as of 17-Jul-2026** (see `testing/results/SESSION_HISTORY.md`'s 11/12-Jul-2026 entries
-> for detail; current status: `testing/results/MVP_FINAL_READINESS_CHECKLIST.md`): the PDF preview
+> for detail; current status: `project_docs/MVP_VALIDATION_TASK.md` v4.1, 26-Jul-2026 -- the
+> 13-Jul-2026 `testing/results/MVP_FINAL_READINESS_CHECKLIST.md` is now a frozen historical
+> snapshot, superseded): the PDF preview
 > panel (`components/documents/PreviewPanel.tsx`) crashes under Next.js 15's webpack bundler due to
 > an unresolved react-pdf/pdfjs-dist incompatibility, isolated to that one panel and tracked via
 > `test.fixme()` in `e2e/documents.spec.ts`; and task **G-7** — a jailbreak/injection red-team
