@@ -433,4 +433,27 @@ Phase G starts after Phase F is 100% complete. **Gate cleared 05-Jul-2026.**
 
 ---
 
-**Last Updated**: 20-Jul-2026 (IST) | Phase D 38/38 (100%) ✅; Phase E 17/17 (100%) ✅ COMPLETE; Phase F 21/21 (100%) ✅ Sprint 6 ALL DONE; Phase G 6/7 (86%) — **G-7 jailbreak/injection red-team dataset still OPEN** (Team 8 / Gopinadh Bapatla); Phase H (Version 4.0) 13/13 (100%) ✅ COMPLETE — all backend integration tests executed and passing against the real dev DB; post-ship frontend fabrication audit found and fixed 2 real issues (H-13). **Overall: 121/122 tasks — 1 OPEN (G-7).** Post-ship note (24-Jul-2026, not a new task row): a 36-section release readiness audit found and closed 2 Critical findings within this Phase H / Version 4.0 scope (R-054 multi-tenant auth, R-051 dead alert) plus a Unified Score formula v1.2 revision — see CLAUDE.md header and MEMORY.md's 24-Jul-2026 changelog entry for full detail. Second post-ship note (26-Jul-2026, not a new task row): a full 15-test UAT pass found and fixed 2 real defects within this same scope (P0 pipeline-creation crash via an unhandled unique-constraint violation; P1 a single corrupted document upload cascading into a full Evaluation failure for the whole pipeline) plus a genuine `usePipelines()` N+1 request-fan-out fix — see CLAUDE.md header and MEMORY.md L-016 for full detail.
+## Phase I -- Post-Demo Follow-ups (found 26-Jul-2026, solo-maintenance backlog)
+
+> **Context**: found during a live, evidence-based manual MVP validation session (create pipeline →
+> upload → launch → retrieve → delete), the same session that fixed the P0 empty-retrieval-after-
+> Launch regression, added pipeline lifecycle states, and added the pipeline-delete document
+> cascade (all three shipped, commit `02958fb`). These are the real remaining gaps found along the
+> way, not yet actioned. Unassigned — no team/lead determined yet.
+
+| Task ID | Task | Status | Notes |
+|---------|------|--------|-------|
+| **I-1** | Document single-row delete has no confirmation dialog (`DocumentsTable.tsx:359`) — bulk delete a few lines away does the right thing with an `AlertDialog`. A stray misclick permanently (from the user's perspective) removes a document. | ⬜ OPEN | Small, low-risk UX fix — bring single-row delete in line with the existing bulk-delete confirmation pattern |
+| **I-2** | Evaluation Dataset delete is fully implemented on the backend (`DELETE /evaluation_datasets/{id}`, soft-delete) but never wired into the UI — `apiClient.deleteDataset` exists and is never called from `DatasetsPageClient.tsx` | ⬜ OPEN | Frontend-only: add to overflow menu, confirmation dialog, call existing API, refresh list |
+| **I-3** | Query latency ~28-34s (real, live-measured this session) — dense search / BM25 / reranker / LLM generation stages not yet profiled to find the actual bottleneck | ⬜ OPEN | No longer a correctness issue (P0 retrieval bug fixed same session) — pure performance work |
+| **I-4** | `pipeline_chunks` cleanup job for deleted pipelines — already documented as deferred in `PipelineRepository.soft_delete`'s own docstring, reconfirmed during this session's delete-cascade fix (I-nothing-new, just re-flagging so it doesn't get lost) | ⬜ OPEN | Background job scope, not urgent — invisible to any UI today |
+| **I-5** | Multi-document ingestion (5 PDFs, mixed PDF+DOCX+TXT) never live-tested against the Launch re-index fix — inferred safe from `ingestion_node`'s file/type-agnostic re-listing behavior, but not proven live | ⬜ OPEN | Quick live test once picked up; would close the last unverified edge case from the P0 fix's own review |
+| **I-6** | 21 pre-existing `ruff` findings elsewhere in the codebase (e.g. `app/utils/decorators.py`), surfaced by a full `ruff check app/` run during this session — unrelated to any of today's changes, all touched files individually clean | ⬜ OPEN | Pre-existing technical debt, not introduced this session |
+
+Sample Demo Assets integration (one-click Ardenmoor/AutoRAG-docs import) and the first-run "Getting
+Started" wizard are **not** duplicated here — already logged as Version 5 items in
+`.claude/docs/roadmap/VERSION_5_ROADMAP.md` §9 (gitignored, private roadmap).
+
+---
+
+**Last Updated**: 26-Jul-2026 (IST) | Phase D 38/38 (100%) ✅; Phase E 17/17 (100%) ✅ COMPLETE; Phase F 21/21 (100%) ✅ Sprint 6 ALL DONE; Phase G 6/7 (86%) — **G-7 jailbreak/injection red-team dataset still OPEN** (Team 8 / Gopinadh Bapatla); Phase H (Version 4.0) 13/13 (100%) ✅ COMPLETE; Phase I (post-demo follow-ups) 0/6 — all OPEN, found 26-Jul-2026, unassigned. **Overall: 121/128 tracked tasks — 7 OPEN (G-7 + I-1..I-6).** Post-ship note (24-Jul-2026, not a new task row): a 36-section release readiness audit found and closed 2 Critical findings within Phase H / Version 4.0 scope (R-054 multi-tenant auth, R-051 dead alert) plus a Unified Score formula v1.2 revision — see CLAUDE.md header and MEMORY.md's 24-Jul-2026 changelog entry for full detail. Second post-ship note (26-Jul-2026, not a new task row): a full 15-test UAT pass found and fixed 2 real defects within this same scope (P0 pipeline-creation crash via an unhandled unique-constraint violation; P1 a single corrupted document upload cascading into a full Evaluation failure for the whole pipeline) plus a genuine `usePipelines()` N+1 request-fan-out fix — see CLAUDE.md header and MEMORY.md L-016 for full detail. Third post-ship note (26-Jul-2026, session 5, this is a new tracked row — Phase I above): a live manual MVP validation found and fixed a P0 regression (empty retrieval after Launch, golden path broken end-to-end), added pipeline lifecycle states, and added a pipeline-delete document cascade — see CLAUDE.md header and this file's Phase I section for full detail.

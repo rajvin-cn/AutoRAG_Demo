@@ -5,6 +5,43 @@
 
 ---
 
+## [26-Jul-2026, session 5] -- REGRESSION FIX: empty retrieval after Launch + pipeline lifecycle + delete cascade
+
+**Classification: regression fix, not enhancement.** A live, evidence-based manual MVP validation
+(create pipeline → upload → launch → retrieve → delete, walked through exactly as a first-time user
+would) found that the platform's own documented golden path was broken end-to-end: `create pipeline
+→ upload document → launch → ask a question` returned "there is no information available" on every
+single pipeline created through the real Configurator wizard, regardless of document content. This
+is the core product loop — not a peripheral feature — so it's tagged as a regression restoring
+documented behavior, not new functionality, for release-history/audit purposes.
+
+**Root cause**: `PipelineService.finalize_draft()` bumps the pipeline to a new `pipeline_version` on
+Launch (to persist Steps 3-5's real chunking/retrieval/generation settings) but never re-indexed the
+pipeline's already-uploaded documents into that new version's partition. `pipeline_chunks` rows are
+strictly version-scoped (migration 0016) and retrieval always queries the pipeline's *current*
+version — so every freshly-launched pipeline retrieved from a permanently empty partition. Live DB
+proof: `pipeline_chunks` had 113 rows under v1 and zero under v2 (the new "current" version).
+
+**Fix**: reuses the exact same `ingestion_node`/`builder_node` re-index mechanism
+`OptimizerService.apply_and_evaluate()` already uses correctly for Apply Improvement — that flow
+never had this bug because it already re-dispatches ingestion under the new version string.
+Finalize's Launch path just wasn't doing the same thing.
+
+**Shipped alongside** (found during the same validation pass): pipeline lifecycle states
+(`running`/`ready`/`failed` — the pipeline previously sat in a static "pending" for the ~15-30s
+re-index with zero signal, indistinguishable from broken) plus a retry-indexing recovery path; and a
+pipeline-delete document cascade (a soft-deleted pipeline's documents previously kept appearing on
+the standalone Documents page as if nothing happened).
+
+Commit `02958fb`. Full root-cause chronology, live evidence chain (DB counts before/after, retrieval
+API responses before/after, real `/query` answers before/after), and verification detail: see the
+commit message itself and `.claude/TASK_TRACKER.md`'s new Phase I (follow-ups found during the same
+session: query latency ~28-34s now the next performance target, document delete confirmation dialog,
+Evaluation Dataset delete UI wiring — none of these are new regressions, pre-existing gaps found
+along the way).
+
+---
+
 ## [26-Jul-2026] -- Demo-readiness pass: Configurator refresh fix, onboarding/dashboard corrections, docs accuracy audit
 
 **Featured fix — Configurator Refresh Persistence (P0, MVP usability, RESOLVED)**
