@@ -150,9 +150,10 @@ Required thresholds:
 | 0.70–0.84 | requires human approval |
 | < 0.70 | retry/improvement required |
 
-Hard blockers:
-- faithfulness < 0.5
-- adversarial_pass_rate < 1.0
+Hard blockers (thresholds in `config/production/slo.yaml`'s `deployment_gate`,
+raised 30-Jul-2026, see [ADR-011](../adr/011-frozen-value-governance-update.md)):
+- faithfulness < 0.70 (was 0.5)
+- adversarial_pass_rate < 0.999 (was 1.0 — practically unchanged at the current 10-question benchmark size)
 
 Reason:
 Prevents unsafe autonomous deployments.
@@ -170,7 +171,7 @@ added 12-Jul-2026 per G-6 / Plan v4):
 |------|---------|
 | F-01 | Retrieval Miss — retrieved_chunks empty or all low-score |
 | F-02 | Context Overflow — token_count exceeds budget |
-| F-03 | Hallucination — faithfulness < 0.5 |
+| F-03 | Hallucination — faithfulness below slo.yaml's hard floor (0.70) |
 | F-04 | Answer Incomplete — low unified_score but faithfulness OK |
 | F-05 | Latency Spike — latency_p95_ms > 3000ms |
 | F-06 | Quality Drift — sustained multi-run score decline |

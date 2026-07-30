@@ -7,8 +7,8 @@ Evaluation layers (executed in order):
   4. Unified Score    — weighted formula gate (>= 0.85 for autonomous deploy)
 
 Hard blocks (non-bypassable — evaluator-standards.md Rule 6 + Rule 7):
-  - faithfulness < 0.5      → guardrail_blocked = True, guardrail_block_reason = "hallucination"
-  - adversarial_pass_rate < 1.0 → guardrail_blocked = True, guardrail_block_reason = "hallucination"
+  - faithfulness below deployment_gate.faithfulness_hard_floor (slo.yaml) → guardrail_blocked = True, guardrail_block_reason = "hallucination"
+  - adversarial_pass_rate below deployment_gate.adversarial_pass_rate (slo.yaml) → guardrail_blocked = True, guardrail_block_reason = "hallucination"
 
 HITL gate (evaluator-standards.md Rule 4):
   - 0.70 <= unified_score < 0.85 → approval_required = True

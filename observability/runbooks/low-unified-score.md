@@ -45,7 +45,7 @@ curl http://localhost:8000/api/v1/diagnose/<run_id>
 The Diagnoser classifies into 6 failure types (verbatim from `app/graph/nodes/diagnoser.py`):
 - F-01: Retrieval Miss — retrieved chunks empty or all low-score
 - F-02: Context Overflow — token_count exceeds budget
-- F-03: Hallucination — faithfulness < 0.5
+- F-03: Hallucination — faithfulness below slo.yaml's deployment_gate.faithfulness_hard_floor (0.70, raised from 0.5 on 30-Jul-2026, ADR-011)
 - F-04: Answer Incomplete — low unified_score but faithfulness OK
 - F-05: Latency Spike — latency_p95_ms > 3000ms
 - F-06: Quality Drift — sustained multi-run score decline (G-6 / Plan v4)
@@ -92,7 +92,7 @@ curl -X POST http://localhost:8000/api/v1/pipelines/<pipeline_id>/apply-improvem
 
 - Score < 0.70 for > 30 min: Page Team 2 lead (Mrityunjay)
 - Faithfulness hard block persists after Improver: Page Mahesh Kumar (Team 10)
-- If adversarial_pass_rate < 1.0 co-occurs: Treat as F-02 hallucination incident
+- If adversarial_pass_rate < 0.999 co-occurs (slo.yaml, raised from 1.0, ADR-011): Treat as F-02 hallucination incident
 
 ---
 

@@ -172,20 +172,20 @@ class GraphState(TypedDict, total=False):
     unified_score: float | None             # 0.0–1.0 composite deployment gate
                                             # formula: 0.25R + 0.35Q + 0.25F - 0.10L - 0.05C
 
-    faithfulness: float | None              # RAGAS faithfulness — < 0.5 = hard block
+    faithfulness: float | None              # RAGAS faithfulness — below deployment_gate.faithfulness_hard_floor (slo.yaml) = hard block
     groundedness_score: float | None        # answer grounded in retrieved context
     relevance_score: float | None           # answer relevance to query
 
     ragas_metrics: dict[str, float] | None  # full RAGAS metric breakdown
 
     adversarial_pass_rate: float | None     # 1.0 = all 10 adversarial Q&A passed
-    adversarial_pass: bool | None           # True if adversarial_pass_rate == 1.0
+    adversarial_pass: bool | None           # True if adversarial_pass_rate >= deployment_gate.adversarial_pass_rate (slo.yaml)
 
     adversarial_failures: list[dict[str, Any]]
     """
     Per-question failure detail, one entry per fabricated answer, e.g.:
     {"question_id": str, "hallucination_risk": str, "expected_behavior": str, "answer_snippet": str}
-    Empty list when adversarial_pass_rate == 1.0 (no failures).
+    Empty list when adversarial_pass_rate meets deployment_gate.adversarial_pass_rate (no failures).
     """
 
     latency_p95_ms: int | None              # p95 query latency in milliseconds

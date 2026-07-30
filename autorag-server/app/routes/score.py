@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import get_current_user
 from app.auth.schemas import AuthenticatedUser
+from app.core.config_loader import slo_config
 from app.core.database import get_db
 from app.core.dependencies import get_organization_id, get_trace_id
 from app.repositories.evaluation_repository import EvaluationRepository
@@ -115,18 +116,22 @@ async def get_score(
         },
     }
 
-    # Surface deployment eligibility alongside score data
+    # Surface deployment eligibility alongside score data. Thresholds sourced
+    # from config/production/slo.yaml's deployment_gate (Rule 86 -- never
+    # hardcoded). faithfulness_hard_floor changed 30-Jul-2026, see ADR-011.
+    gate_config = slo_config["deployment_gate"]
     faithfulness = run.faithfulness or 0.0
     unified_score = run.unified_score or 0.0
     adversarial_passed = run.adversarial_passed or False
-    if faithfulness < 0.5 or not adversarial_passed:
+    faithfulness_blocked = faithfulness < gate_config["faithfulness_hard_floor"]
+    if faithfulness_blocked or not adversarial_passed:
         data["deployment_gate"] = "blocked"
         data["deployment_gate_reason"] = (
-            "faithfulness_below_threshold" if faithfulness < 0.5 else "adversarial_failed"
+            "faithfulness_below_threshold" if faithfulness_blocked else "adversarial_failed"
         )
-    elif unified_score >= 0.85:
+    elif unified_score >= gate_config["unified_score_min"]:
         data["deployment_gate"] = "eligible"
-    elif unified_score >= 0.70:
+    elif unified_score >= gate_config["unified_score_hitl"]:
         data["deployment_gate"] = "hitl_required"
     else:
         data["deployment_gate"] = "blocked"

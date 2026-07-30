@@ -5,6 +5,59 @@
 
 ---
 
+## [30-Jul-2026] -- Observability restructure + deployment-gate threshold governance update (ADR-011)
+
+**Two separate, related pieces of work.**
+
+**1. Development environment / observability restructure.** Replaced the old 5-mode dev-environment
+structure (Mode 1/1B/2/3/4, inconsistent 8001/8000 backend port split) with 2 modes: Mode 1 —
+Development (native frontend+backend, Docker infra only) and Mode 2 — Production Simulation (fully
+Dockerized). Both standardize the backend on port 8000. Added MLflow as a first-class local service
+in both modes (`docker-compose.dev.yml` new file, `docker-compose.yml` additive `mlflow` service) —
+the backend already had a real MLflow client that had nothing listening locally until now. Exported
+5 RAGAS sub-metrics (Faithfulness, Context Precision, Context Recall, Answer Relevancy, Recall@5) to
+Prometheus alongside a correctly-named `autorag_unified_score` Gauge (`autorag_org_score_avg` kept as
+a deprecated same-value alias for one release). Added a matching 5-panel Grafana row and 3 new
+alert rules (`FaithfulnessBelowTarget`, `FaithfulnessCritical`, `RecallAt5BelowTarget`). Rewrote
+`observability/README.md` to document all of this plus a real metric inventory and architecture
+diagram. Added `GET /api/v1/health` probes for Prometheus/Grafana/MLflow (optional, non-gating) and
+wired a new System Health service-status table + Settings "Environment & Infrastructure" section in
+the frontend, both sourced from real backend probes (no fabricated status, per CLAUDE.md Forbidden
+Pattern #2).
+
+**2. Deployment-gate threshold governance update — [ADR-011](../adr/011-frozen-value-governance-update.md).**
+Raised two frozen, non-bypassable deployment-gate values from ADR-004:
+
+| Threshold | Old | New |
+|---|---|---|
+| Faithfulness hard floor | 0.50 | **0.70** |
+| Adversarial pass rate | 1.0 (100%) | **0.999** (99.9%; practically unchanged at the current 10-question benchmark size) |
+
+Both now live in `config/production/slo.yaml`'s `deployment_gate` — the real source of truth, per
+Rule 86. A codebase audit found the old values independently hardcoded in 10 separate enforcement
+points (`app/core/workflow.py`, `app/services/evaluation_service.py`, `app/services/deployment_service.py`,
+`app/graph/nodes/deployer.py`, `app/routes/score.py`, `app/models/evaluation_run.py`,
+`app/services/optimizer_service.py`, `app/services/evaluation_dispatch.py`, plus two unwired guardrail
+modules and a `Settings` default) — none reading from the YAML config despite Rule 86's mandate. This
+change wires all 8 live enforcement points to `app.core.config_loader.slo_config`, closing that
+pre-existing violation as a side effect of the value change. Governance docs updated to match:
+`CLAUDE.md` §9, `rules/{ai-safety,workflow-contracts,ai-guardrails,evaluator-standards,deployment-policies}.md`,
+`specs/agents/{05-evaluator,07-diagnoser}.md`, `docs/{AGENTS,API_SPEC,ARCHITECTURE,DB_SCHEMA,guardrails-v4-roadmap}.md`,
+`security/guardrails/{README,policies/hallucination-policy}.md`, `prompts/review-code.md`.
+
+Separately (same review), `slo_targets.recall_at_5` lowered 0.85→0.80 and `pipeline_build_time_s`
+raised 300s→600s — both alert-only, no governance-doc citations, no ADR required.
+
+**Known finding, not fixed in this pass**: `app/guardrails/middleware/guardrail_pipeline.py`
+(`GuardrailPipeline`) — a more complete guardrail implementation including jailbreak/retrieval-
+poisoning detection and the `GUARDRAIL_INJECTION_BLOCKS` Prometheus counter — has zero callers
+anywhere in the live route/LangGraph-node path. It is dead code as of this audit. The regex-only
+`guardrail_service.py::prompt_injection_guard()` path (wired into `llm_service.py`) is what actually
+runs in production. Either wire `GuardrailPipeline` in or remove it as a duplicate — tracked as a
+real, scoped follow-up.
+
+---
+
 ## [26-Jul-2026, session 5] -- REGRESSION FIX: empty retrieval after Launch + pipeline lifecycle + delete cascade
 
 **Classification: regression fix, not enhancement.** A live, evidence-based manual MVP validation

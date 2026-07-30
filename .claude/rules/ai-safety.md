@@ -6,7 +6,7 @@
 
 # AutoRAG Engineering Provenance
 
-**Status**: v3.0 SOT Aligned | **Updated**: 10-Jul-2026 (IST)
+**Status**: v3.0 SOT Aligned | **Updated**: 30-Jul-2026 (IST) — Faithfulness gate value updated, see [ADR-011](../adr/011-frozen-value-governance-update.md)
 
 ---
 
@@ -31,8 +31,8 @@ All pipeline runs must traverse the full evaluation chain:
 
 ## 2. Hard Safety Rules
 
-- **Faithfulness Gate**: `Faithfulness < 0.5` blocks deployment (non-bypassable).
-- **Adversarial Block**: Any fabricated answer to an unanswerable question = **Hallucination failure**.
+- **Faithfulness Gate**: `Faithfulness` below `deployment_gate.faithfulness_hard_floor` (`config/production/slo.yaml`, 0.70 as of 30-Jul-2026 — raised from 0.50, see [ADR-011](../adr/011-frozen-value-governance-update.md)) blocks deployment (non-bypassable).
+- **Adversarial Block**: Pass rate below `deployment_gate.adversarial_pass_rate` (slo.yaml, 0.999 as of 30-Jul-2026 — raised from 1.0; a single fabricated answer still fails at the current 10-question benchmark size) = **Hallucination failure**.
 - **Model Governance**: Upgrades (models/embeddings) are strictly **Mandatory Gate** changes.
 - **Local Mode**: If `inference_mode: local`, all cloud LLM suggestions are hard-blocked.
 

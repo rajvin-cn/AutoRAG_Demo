@@ -18,6 +18,7 @@ import uuid
 
 import structlog
 
+from app.core.config_loader import slo_config
 from app.core.database import AsyncSessionLocal
 from app.core.state import GraphState
 from app.repositories.evaluation_repository import EvaluationRepository
@@ -207,7 +208,9 @@ async def run_and_persist_evaluation(state: GraphState, app_state: object) -> No
                     cost_usd=(score_provenance or {}).get("cost_usd_input"),
                     ragas_metrics=final_state.get("ragas_metrics"),
                     adversarial_passed=(
-                        adversarial_pass_rate == 1.0 if adversarial_pass_rate is not None else None
+                        adversarial_pass_rate >= slo_config["deployment_gate"]["adversarial_pass_rate"]
+                        if adversarial_pass_rate is not None
+                        else None
                     ),
                     status=run_status,
                     failure_taxonomy=build_failure_taxonomy(final_state, blocked=blocked),

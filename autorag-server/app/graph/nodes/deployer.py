@@ -29,6 +29,7 @@ from datetime import UTC, datetime
 from typing import Any, Literal
 
 from app.core.config import settings
+from app.core.config_loader import slo_config
 from app.core.database import AsyncSessionLocal
 from app.core.state import GraphState
 from app.repositories.audit_log_repository import AuditLogRepository
@@ -59,7 +60,12 @@ async def deployer_node(state: GraphState) -> GraphState:
     approval_token: str | None = state.get("approval_token")
     baseline_score: float = float(state.get("unified_score") or 0.0)
     faithfulness: float = float(state.get("faithfulness") or 0.0)
-    adversarial_passed: bool = bool(state.get("adversarial_pass_rate") == 1.0)
+    # Threshold sourced from slo.yaml's deployment_gate.adversarial_pass_rate
+    # (Rule 86 -- never hardcoded), not a literal == 1.0 check. See ADR-011.
+    adversarial_passed: bool = bool(
+        (state.get("adversarial_pass_rate") or 0.0)
+        >= slo_config["deployment_gate"]["adversarial_pass_rate"]
+    )
 
     logger.info(
         "deployer_node_started",

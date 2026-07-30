@@ -6,8 +6,10 @@ Deploy Eligibility Gate (D-18 -- CLAUDE.md section 9):
     unified_score >= 0.85  -> autonomous deploy eligible
     0.70 <= score < 0.85   -> HITL required (approval_token mandatory)
     score < 0.70           -> hard block (Diagnoser + Improver loop triggered)
-  Hard blockers (non-bypassable, override HITL):
-    faithfulness < 0.5     -> ALWAYS blocked, regardless of total score or approval
+  Hard blockers (non-bypassable, override HITL), sourced from
+  config/production/slo.yaml's deployment_gate (Rule 86 -- never hardcoded;
+  values changed 30-Jul-2026, see ADR-011):
+    faithfulness < faithfulness_hard_floor -> ALWAYS blocked, regardless of total score or approval
     adversarial_passed == False -> ALWAYS blocked
 
 Architecture: routes -> DeploymentService -> DeploymentRepository (Rule 10).
@@ -20,6 +22,7 @@ import uuid
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config_loader import slo_config
 from app.core.exceptions import DeploymentBlockedError, PipelineNotFoundError
 from app.models.deployment import Deployment
 from app.repositories.audit_log_repository import AuditLogRepository
@@ -30,10 +33,11 @@ from app.services.base import BaseService
 
 logger = structlog.get_logger(__name__)
 
-# Gate thresholds -- sourced from CLAUDE.md section 9
-_SCORE_DEPLOY_THRESHOLD = 0.85
-_SCORE_HITL_THRESHOLD = 0.70
-_FAITHFULNESS_HARD_BLOCK = 0.50
+# Gate thresholds -- sourced from config/production/slo.yaml's deployment_gate
+# (Rule 86 -- never hardcoded). See ADR-011 for the 30-Jul-2026 change.
+_SCORE_DEPLOY_THRESHOLD = slo_config["deployment_gate"]["unified_score_min"]
+_SCORE_HITL_THRESHOLD = slo_config["deployment_gate"]["unified_score_hitl"]
+_FAITHFULNESS_HARD_BLOCK = slo_config["deployment_gate"]["faithfulness_hard_floor"]
 
 
 def _serialize_deployment(deployment: Deployment) -> dict:
@@ -88,7 +92,7 @@ class DeploymentService(BaseService):
 
         Args:
             unified_score: Weighted composite score (0.0 -- 1.0).
-            faithfulness: Faithfulness component. < 0.5 = hard block.
+            faithfulness: Faithfulness component. Below deployment_gate.faithfulness_hard_floor (slo.yaml) = hard block.
             adversarial_passed: True only when all 10 adversarial Q&A pass.
             approval_token: Required when score is in HITL zone (0.70 -- 0.84).
 

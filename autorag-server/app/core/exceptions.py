@@ -6,7 +6,7 @@ class AutoRAGError(Exception):
 
 
 class DeploymentBlockedError(AutoRAGError):
-    """Raised when Unified Score < 0.85 or faithfulness < 0.5 blocks deployment."""
+    """Raised when Unified Score < 0.85 or faithfulness below deployment_gate.faithfulness_hard_floor (slo.yaml) blocks deployment."""
 
     def __init__(self, reason: str, score: float = 0.0) -> None:
         self.reason = reason

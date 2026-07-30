@@ -179,7 +179,7 @@ async def deploy_pipeline(
     """Trigger a Blue/Green ECS Fargate deployment for a completed evaluation run.
 
     Gate check order (non-bypassable per CLAUDE.md section 9):
-      1. faithfulness >= 0.5  (hard block -- overrides everything including HITL)
+      1. faithfulness >= deployment_gate.faithfulness_hard_floor (slo.yaml)  (hard block -- overrides everything including HITL)
       2. adversarial_passed == True  (hard block)
       3. unified_score >= 0.85  (autonomous)  OR  score in [0.70, 0.85) + approval_token  (HITL)
       4. score < 0.70  (hard block -- Improver loop required)

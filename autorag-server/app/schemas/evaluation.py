@@ -35,7 +35,7 @@ class ScoreResponse(BaseModel):
     unified_score: float  # gate: >= 0.85 for deploy
     recall: float  # >= 0.85 required
     quality: float
-    faithfulness: float  # < 0.5 = hard block
+    faithfulness: float  # below slo.yaml's deployment_gate.faithfulness_hard_floor = hard block
     latency_p95_ms: float  # < 3000 required
     cost_usd: float
     adversarial_passed: bool  # must be True — 10/10

@@ -1,6 +1,6 @@
 # AutoRAG Architect — ADR Index
 
-**Updated**: 21-Jul-2026 | ADR-008 and ADR-009 added — frontend theme decisions
+**Updated**: 30-Jul-2026 | ADR-011 added — Faithfulness/adversarial threshold governance update (amends ADR-004)
 
 > Full ADR files: [.claude/adr/](../.claude/adr/)
 
@@ -50,7 +50,7 @@
 ## ADR-004 — Unified Score as Deployment Quality Gate
 
 **File**: [.claude/adr/004-unified-score.md](../.claude/adr/004-unified-score.md)
-**Status**: ✅ Accepted
+**Status**: ✅ Accepted, partially amended by ADR-011 (30-Jul-2026)
 **Decision**: All deployments gated on a weighted composite Unified Score.
 
 ```
@@ -63,12 +63,12 @@ Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
 | ≥ 0.85 | Auto deploy |
 | 0.70–0.84 | Human approval required (SendGrid + WhatsApp) |
 | < 0.70 | Hard block — Diagnoser + Improver loop triggered |
-| Faithfulness < 0.50 | Hard block regardless of total score — non-bypassable |
+| Faithfulness < 0.70 | Hard block regardless of total score — non-bypassable (raised from 0.50, see ADR-011) |
 
 **Constraints**:
 - Gate is non-bypassable — no API parameter, env flag, or emergency override can skip it
-- Enforced in three independent places: `GuardrailPipeline`, `EvaluationService`, `deploy.yml`
-- Adversarial gate (100% pass rate on 10 unanswerable questions) is a separate hard block
+- Enforced across the live deployment/evaluation/routing code paths, sourced from `config/production/slo.yaml` (see ADR-011 for the 30-Jul-2026 centralization). `GuardrailPipeline` is a separate, currently unwired module — not part of the live enforcement path.
+- Adversarial gate (99.9% pass rate on 10 unanswerable questions, raised from 100%, see ADR-011) is a separate hard block
 
 ---
 
@@ -135,6 +135,19 @@ Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
 **Status**: ⚠️ Not accepted (verified 20-Jul-2026 deep audit)
 **Decision**: Records that a prior draft status of "Proposed — awaiting Project Leads sign-off" for reverting to dark-first was corrected during a governance audit — Rule 25 documents light-first (ADR-008) as the real, current default, and no sign-off ever reversed that.
 **Why it exists**: Prevents a stale "Proposed" status from being mistaken for a live, pending decision by a future reader or AI agent.
+
+---
+
+## ADR-011 — Raise Faithfulness Hard Floor and Adversarial Pass Rate Thresholds
+
+**File**: [.claude/adr/011-frozen-value-governance-update.md](../.claude/adr/011-frozen-value-governance-update.md)
+**Status**: ✅ Accepted — Mahesh Kumar, 30-Jul-2026
+**Decision**: Raise two frozen deployment-gate values from ADR-004: Faithfulness hard floor 0.50 → 0.70, adversarial pass rate 1.0 → 0.999. Both sourced from `config/production/slo.yaml`, now genuinely enforced there — a codebase audit found the old values independently hardcoded in 10 separate places, none reading from the config file despite Rule 86's mandate; this change also centralizes enforcement as a side effect.
+**Why**: 0.50 faithfulness permitted a materially higher hallucination rate than acceptable for production enterprise RAG; a literal 100% adversarial pass rate has zero tolerance for benchmark-level noise. Triggered by a review during the 30-Jul-2026 observability restructure (MLflow + RAGAS-to-Prometheus work).
+**Constraints**:
+- Practically unchanged at the current 10-question adversarial benchmark size (9/10 still fails, 10/10 still passes) — the fractional threshold becomes meaningful once the suite grows
+- Unified Score formula, its weights, and the 0.85/0.70 deploy/HITL bands are unchanged
+- `GuardrailPipeline` remains confirmed unwired into any live route/node — a separate, pre-existing finding, not addressed by this ADR
 
 ---
 

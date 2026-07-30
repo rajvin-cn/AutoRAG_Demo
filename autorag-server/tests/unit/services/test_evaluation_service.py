@@ -239,7 +239,7 @@ class TestDeploymentGate:
         return EvaluationService()
 
     def test_gate_deploy_when_score_above_085(self, service: EvaluationService) -> None:
-        """Gate: deploy — score ≥ 0.85, faithfulness ≥ 0.5, adversarial pass."""
+        """Gate: deploy — score ≥ 0.85, faithfulness ≥ 0.70 (ADR-011), adversarial pass."""
         gate, approval_required = service.get_deployment_gate(
             unified_score=0.90,
             faithfulness=0.78,
@@ -254,7 +254,7 @@ class TestDeploymentGate:
         """Gate: hitl — 0.70 ≤ score < 0.85, requires human approval."""
         gate, approval_required = service.get_deployment_gate(
             unified_score=0.78,
-            faithfulness=0.65,
+            faithfulness=0.75,  # above the 0.70 hard floor (ADR-011) so this test exercises the HITL gate, not the hard block
             adversarial_pass_rate=1.0,
         )
         assert gate == "hitl"
@@ -264,7 +264,7 @@ class TestDeploymentGate:
         """Gate: retry — score < 0.70, triggers Diagnoser → Improver loop."""
         gate, approval_required = service.get_deployment_gate(
             unified_score=0.62,
-            faithfulness=0.58,
+            faithfulness=0.75,  # above the 0.70 hard floor (ADR-011) so this test exercises the retry gate, not the hard block
             adversarial_pass_rate=1.0,
         )
         assert gate == "retry"
@@ -273,7 +273,7 @@ class TestDeploymentGate:
     def test_gate_hard_block_when_faithfulness_below_05(
         self, service: EvaluationService
     ) -> None:
-        """Gate: hard_block — faithfulness < 0.5 is non-bypassable."""
+        """Gate: hard_block — faithfulness below the 0.70 hard floor (ADR-011) is non-bypassable."""
         gate, approval_required = service.get_deployment_gate(
             unified_score=0.92,  # high score doesn't override
             faithfulness=0.42,
@@ -310,7 +310,7 @@ class TestDeploymentGate:
         """Edge case — score = 0.85 exactly qualifies for deploy."""
         gate, approval_required = service.get_deployment_gate(
             unified_score=0.85,
-            faithfulness=0.50,  # exactly at threshold
+            faithfulness=0.70,  # exactly at the hard floor (0.70, ADR-011) — not below it
             adversarial_pass_rate=1.0,
         )
         assert gate == "deploy"
@@ -320,7 +320,7 @@ class TestDeploymentGate:
         """Edge case — score = 0.70 exactly qualifies for hitl."""
         gate, approval_required = service.get_deployment_gate(
             unified_score=0.70,
-            faithfulness=0.60,
+            faithfulness=0.75,  # above the 0.70 hard floor (ADR-011) so this test exercises the HITL gate, not the hard block
             adversarial_pass_rate=1.0,
         )
         assert gate == "hitl"

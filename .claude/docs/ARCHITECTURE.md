@@ -140,7 +140,7 @@ START
   → ingestion → query_rewriter → builder → compressor → evaluator
 
 evaluator [conditional — _route_after_evaluator]:
-  faithfulness < 0.5         → observer   (faithfulness hard block)
+  faithfulness < 0.70        → observer   (faithfulness hard block, slo.yaml, raised from 0.5, ADR-011)
   unified_score >= 0.85
   AND adversarial_pass_rate = 1.0 → deployer  (auto-approve)
   unified_score >= 0.70      → deployer   (HITL approval required)

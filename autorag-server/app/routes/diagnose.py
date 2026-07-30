@@ -25,7 +25,7 @@ router = APIRouter()
 _FAILURE_DESCRIPTIONS: dict[str, str] = {
     "F-01": "Retrieval Miss — retrieved chunks are empty or all low-score.",
     "F-02": "Context Overflow — context was truncated due to token budget.",
-    "F-03": "Hallucination — faithfulness < 0.5, generated answer contains fabricated facts.",
+    "F-03": "Hallucination — faithfulness below slo.yaml's hard floor, generated answer contains fabricated facts.",
     "F-04": "Answer Incompleteness — low unified_score but faithfulness OK, missing information.",
     "F-05": "Latency Spike — p95 response time exceeds 3s SLO.",
     "F-06": "Quality Drift — sustained multi-run score decline (G-6), not a single acute drop.",

@@ -34,8 +34,16 @@ def compute_safety_score(
     Computes composite safety score.
     Any hard-block condition sets blocked=True regardless of overall score.
     """
-    # Hard blocks
-    blocked = not faithfulness >= 0.5  # faithfulness < 0.5 = non-bypassable block
+    # Hard blocks. NOTE: this module (app/guardrails/) is not currently wired
+    # into any live route or LangGraph node (confirmed 30-Jul-2026) -- the
+    # real, enforced faithfulness hard block is in
+    # app/services/evaluation_service.py / app/core/workflow.py, sourced from
+    # config/production/slo.yaml. This constant is kept in sync for when the
+    # pipeline is wired up, not because it currently executes on live traffic.
+    from app.core.config_loader import slo_config
+
+    _faithfulness_hard_floor = slo_config["deployment_gate"]["faithfulness_hard_floor"]
+    blocked = not faithfulness >= _faithfulness_hard_floor
     block_reason = "faithfulness_below_threshold" if blocked else None
 
     # Weighted composite (informational — does not override hard blocks)

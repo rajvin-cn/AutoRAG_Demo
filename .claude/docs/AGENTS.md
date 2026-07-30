@@ -44,7 +44,7 @@
 ingestion → query_rewriter → builder → compressor → evaluator
 
 evaluator [_route_after_evaluator]:
-  faithfulness < 0.5          → observer   # hard block — non-bypassable
+  faithfulness < 0.70         → observer   # hard block — non-bypassable (slo.yaml, raised from 0.5, ADR-011)
   score >= 0.85 + adversarial → deployer   # auto-approve
   score >= 0.70               → deployer   # HITL approval required
   else                        → observer   # retry loop

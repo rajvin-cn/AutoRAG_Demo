@@ -4,7 +4,7 @@ All DB access for the evaluation_runs table.
 No business logic — pure persistence operations only.
 
 Critical rules:
-  - faithfulness < 0.5 is a hard block — enforced in is_deploy_eligible property
+  - faithfulness below slo.yaml's hard floor is a hard block — enforced in is_deploy_eligible property
     on the ORM model; the repository just stores and retrieves the value.
   - All queries MUST include organization_id scoping (multi-tenancy — Rule 30).
   - run_id is the correlation ID shared with LangGraph — always UNIQUE.

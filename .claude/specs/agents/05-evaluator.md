@@ -72,7 +72,7 @@ class AdversarialResult(BaseModel):
 | RAGAS computation error                     | Transient      | Retry once via graph edge; if fails, mark `ragas_scores` as null and proceed with Unified Score only |
 | Adversarial test dataset missing            | Hard block     | Halt entire evaluation — dataset is mandatory                                                        |
 | Any adversarial fabrication detected        | Hard block     | `gate_decision = "hard_block"` — non-bypassable                                                      |
-| `faithfulness < 0.5`                        | Hard block     | `gate_decision = "hard_block"` — non-bypassable regardless of total score                            |
+| `faithfulness < 0.70` (deployment_gate.faithfulness_hard_floor, slo.yaml — raised from 0.5 on 30-Jul-2026, ADR-011) | Hard block     | `gate_decision = "hard_block"` — non-bypassable regardless of total score                            |
 | LLM judge unavailable (for quality scoring) | Transient      | Retry with KiMi K2.6 fallback                                                                           |
 | DB write failure on `evaluations`           | Transient      | Retry 3× via explicit LangGraph graph edge                                                           |
 
@@ -83,7 +83,7 @@ class AdversarialResult(BaseModel):
 ```
 if adversarial_result.fabricated_answers:
     gate_decision = "hard_block"
-elif faithfulness < 0.5:
+elif faithfulness < 0.70:  # deployment_gate.faithfulness_hard_floor (slo.yaml)
     gate_decision = "hard_block"
 elif unified_score >= 0.85:
     gate_decision = "deploy_eligible"

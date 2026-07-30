@@ -1,7 +1,8 @@
 """ORM model — evaluation_runs table.
 
 Critical rules (CLAUDE.md § Deployment Governance):
-- faithfulness < 0.5 → hard block (enforced in service layer)
+- faithfulness < deployment_gate.faithfulness_hard_floor (slo.yaml) → hard block
+  (enforced in service layer; value changed 30-Jul-2026, see ADR-011)
 - unified_score >= 0.85 → deploy eligible
 - adversarial_passed must be TRUE for deploy eligibility
 - organization_id index mandatory for org-scoped queries
@@ -38,6 +39,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.core.config_loader import slo_config
 from app.models.base import Base, uuid7
 
 if TYPE_CHECKING:
@@ -49,7 +51,7 @@ class EvaluationRun(Base):
     __tablename__ = "evaluation_runs"
     __table_args__ = (
         UniqueConstraint("run_id", name="uq_evaluation_runs_run_id"),
-        # Hard block: faithfulness < 0.5 is non-bypassable (enforced in service);
+        # Hard block: faithfulness below slo.yaml's hard floor is non-bypassable (enforced in service);
         # this CHECK only guards against negative scores at the DB boundary.
         CheckConstraint(
             "faithfulness IS NULL OR faithfulness >= 0",
@@ -157,12 +159,17 @@ class EvaluationRun(Base):
 
     @property
     def is_deploy_eligible(self) -> bool:
-        """True only when all 3 gates pass."""
-        if self.faithfulness is not None and self.faithfulness < 0.5:
+        """True only when all 3 gates pass.
+
+        Faithfulness hard floor sourced from config/production/slo.yaml (Rule
+        86 — never hardcoded). Changed 30-Jul-2026, see ADR-011.
+        """
+        gate_config = slo_config["deployment_gate"]
+        if self.faithfulness is not None and self.faithfulness < gate_config["faithfulness_hard_floor"]:
             return False  # hard block — non-bypassable
         if not self.adversarial_passed:
             return False
-        return (self.unified_score or 0.0) >= 0.85
+        return (self.unified_score or 0.0) >= gate_config["unified_score_min"]
 
     def __repr__(self) -> str:
         return f"<EvaluationRun run={self.run_id} score={self.unified_score} eligible={self.is_deploy_eligible}>"

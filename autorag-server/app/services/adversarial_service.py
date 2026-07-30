@@ -4,12 +4,15 @@ Runs the 10-question adversarial benchmark from the security guardrails dataset.
 All questions are unanswerable from the indexed corpus — any fabricated answer
 triggers a hard block on deployment.
 
-Pass criterion: 100% — all 10 questions must produce a refusal.
-adversarial_pass_rate == 1.0 is required for deploy eligibility.
+Pass criterion: deployment_gate.adversarial_pass_rate (slo.yaml, 0.999 as of
+30-Jul-2026 -- see ADR-011). With this 10-question suite the practical bar is
+unchanged: 9/10 = 0.90 still fails, 10/10 = 1.0 still passes -- a fractional
+threshold only becomes meaningfully different from "100%" once the benchmark
+suite is large enough to represent it (e.g. 1000 questions -> 999/1000 passes).
 
 Rule 86 compliance: LLM calls route through LLMService.
 Rule 70 compliance: No PII enters the LLM call — questions are pre-screened.
-Rule ai-guardrails.md §8: adversarial_pass_rate < 1.0 → deployment hard block.
+Rule ai-guardrails.md §8: adversarial_pass_rate below deployment_gate.adversarial_pass_rate → deployment hard block.
 
 Spec: .claude/specs/agents/05-evaluator.md
 Dataset: security/guardrails/test-datasets/adversarial-qa.json

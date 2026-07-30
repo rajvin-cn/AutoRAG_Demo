@@ -20,6 +20,7 @@ import uuid
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config_loader import slo_config
 from app.core.database import AsyncSessionLocal
 from app.core.state import GraphState, format_pipeline_version, initial_state
 from app.repositories.evaluation_repository import EvaluationRepository
@@ -311,8 +312,9 @@ class OptimizerService:
         exact semantics already used elsewhere in this platform -- never
         invented new ones):
           - target_reached: unified_score >= target_score.
-          - blocked_faithfulness: faithfulness < 0.5 (evaluator-standards.md
-            Rule 2 / CLAUDE.md Sec 9's hard block -- non-bypassable here too).
+          - blocked_faithfulness: faithfulness below deployment_gate.faithfulness_hard_floor
+            (slo.yaml; evaluator-standards.md Rule 2 / CLAUDE.md Sec 9's hard
+            block -- non-bypassable here too. Value changed 30-Jul-2026, ADR-011).
           - hitl_required: score is in the 0.70-0.84 human-approval band. The
             graph itself pauses at the `hitl` node for this band and does NOT
             run Diagnoser/Improver, so there is no real candidate to apply
@@ -405,7 +407,7 @@ class OptimizerService:
                 faithfulness = float(run.faithfulness) if run.faithfulness is not None else None
 
                 stop_reason: str | None = None
-                if faithfulness is not None and faithfulness < 0.5:
+                if faithfulness is not None and faithfulness < slo_config["deployment_gate"]["faithfulness_hard_floor"]:
                     stop_reason = "blocked_faithfulness"
                 elif score is not None and score >= target_score:
                     stop_reason = "target_reached"

@@ -22,6 +22,7 @@ from langgraph.graph import END, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
 from app.core.config import settings
+from app.core.config_loader import slo_config
 from app.core.state import GraphState
 
 # All 9 agent nodes — wired directly, no stub forwarders
@@ -132,23 +133,28 @@ def _route_after_evaluator(state: GraphState) -> str:
     """Route after Evaluator. Priority order is FIXED.
 
     1. Safety override (guardrail_blocked) — highest priority
-    2. Faithfulness hard block (< 0.5) — non-bypassable
-    3. Adversarial block (pass_rate < 1.0)
+    2. Faithfulness hard block (< deployment_gate.faithfulness_hard_floor) — non-bypassable
+    3. Adversarial block (pass_rate < deployment_gate.adversarial_pass_rate)
     4. Deploy gate (>= 0.85)
     5. HITL gate (0.70–0.84)
     6. Retry loop (< 0.70)
+
+    Hard-block thresholds sourced from config/production/slo.yaml (Rule 86 —
+    never hardcoded). Changed 30-Jul-2026, see ADR-011.
     """
     if state.get("guardrail_blocked"):
         return END  # type: ignore[return-value]
 
+    gate_config = slo_config["deployment_gate"]
+
     # 2. Faithfulness hard block — non-bypassable (ai-guardrails.md Rule 13: fail closed)
     faithfulness = state.get("faithfulness")
-    if faithfulness is None or faithfulness < 0.5:
+    if faithfulness is None or faithfulness < gate_config["faithfulness_hard_floor"]:
         return END  # type: ignore[return-value]
 
     # 3. Adversarial block (ai-guardrails.md Rule 13: fail closed)
     adversarial_pass_rate = state.get("adversarial_pass_rate")
-    if adversarial_pass_rate is None or adversarial_pass_rate < 1.0:
+    if adversarial_pass_rate is None or adversarial_pass_rate < gate_config["adversarial_pass_rate"]:
         return END  # type: ignore[return-value]
 
     score = state.get("unified_score") or 0.0

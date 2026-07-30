@@ -1,7 +1,12 @@
 ﻿# ADR-004: Weighted Unified Score as Deployment Gate
 
-**Status**: Accepted | **Date**: 05-Jul-2026
+**Status**: Accepted, partially amended by [ADR-011](011-frozen-value-governance-update.md) | **Date**: 05-Jul-2026
 **Deciders**: Mahesh Kumar
+
+> **30-Jul-2026**: the Faithfulness hard-block threshold (0.5 → 0.70) and the
+> adversarial pass rate threshold (1.0 → 0.999) below are superseded by
+> [ADR-011](011-frozen-value-governance-update.md). The Unified Score formula,
+> its weights, and the 0.85/0.70 deploy/HITL bands are unchanged.
 
 ## Decision
 
@@ -24,8 +29,8 @@ Threshold: **>= 0.85** for automatic promotion. Below 0.70 = hard block.
 
 ## Consequences
 
-- **Faithfulness < 0.5 is a hard block regardless of total score** — non-bypassable; prevents hallucination reaching production
-- **Adversarial pass rate < 1.0 is a hard block** — 100% pass rate required on the 10-question unanswerable benchmark; a single fabricated answer = deployment blocked
+- **Faithfulness below `deployment_gate.faithfulness_hard_floor` (slo.yaml) is a hard block regardless of total score** — non-bypassable; prevents hallucination reaching production. Value raised from 0.5 to 0.70 on 30-Jul-2026, see [ADR-011](011-frozen-value-governance-update.md).
+- **Adversarial pass rate below `deployment_gate.adversarial_pass_rate` (slo.yaml) is a hard block** — value raised from 1.0 (100%) to 0.999 on 30-Jul-2026, see [ADR-011](011-frozen-value-governance-update.md); a single fabricated answer still = deployment blocked at the current 10-question benchmark size
 - Score is computed by the Evaluator agent on every pipeline run and stored in the `evaluation_runs` table
 - Changes to weights or thresholds require an ADR revision and Architect approval (High risk tier)
 - MLflow tracks every score component per variant run for experiment comparison
@@ -33,6 +38,7 @@ Threshold: **>= 0.85** for automatic promotion. Below 0.70 = hard block.
 
 ## See Also
 
+- [ADR-011](011-frozen-value-governance-update.md) — 30-Jul-2026 threshold amendment (Faithfulness hard floor, adversarial pass rate)
 - [rules/50-rag-system.md](../rules/50-rag-system.md) — evaluation stack enforcement
 - [rules/80-testing-quality.md](../rules/80-testing-quality.md) — KPI targets (Recall@5 >= 0.85, Faithfulness >= 0.80)
 - [rules/86-cost-latency-monitoring.md](../rules/86-cost-latency-monitoring.md) — cost/latency penalty factors; CostGuardrail enforcement

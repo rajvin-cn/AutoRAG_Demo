@@ -28,17 +28,59 @@ groups:
       - alert: UnifiedScoreDrop
         # Fixed 24-Jul-2026 (R-051, release audit, Critical): previously
         # queried autorag_unified_score, a metric that never existed in this
-        # codebase -- this alert could never fire. autorag_org_score_avg is
-        # now genuinely set on every real evaluation run (evaluator.py), and
-        # is labeled by organization_id, so this fires per-org.
-        expr: autorag_org_score_avg < 0.85
+        # codebase -- this alert could never fire. autorag_org_score_avg was
+        # made to genuinely set on every real evaluation run (evaluator.py).
+        #
+        # Updated 30-Jul-2026 (observability restructure): autorag_org_score_avg
+        # is now itself a deprecated alias -- app/metrics.py added the
+        # correctly-named autorag_unified_score (per-pipeline, not an
+        # "average") as the primary metric. Switched this alert to the new
+        # name; autorag_org_score_avg is kept as a same-value alias for one
+        # release only and should not gain new consumers.
+        expr: autorag_unified_score < 0.85
         for: 5m
         labels:
           severity: warning
           team: ml-platform
         annotations:
-          summary: "Unified Score dropped below SLO target (0.85) for org {{ $labels.organization_id }}"
+          summary: "Unified Score dropped below SLO target (0.85) for pipeline {{ $labels.pipeline_id }}"
           description: "Current score: {{ $value }}. Below deployment gate. Diagnoser + Improver loop may be needed."
+
+      - alert: FaithfulnessBelowTarget
+        # Added 30-Jul-2026 (observability restructure) -- Faithfulness now
+        # reaches Prometheus (app/metrics.py FAITHFULNESS gauge, set in
+        # evaluator.py). This is a warning tier only, distinct from the
+        # non-bypassable deployment-time hard block enforced in
+        # evaluation_service.py (see rules/ai-safety.md) -- that block cannot
+        # be overridden even if this alert is silenced.
+        expr: autorag_faithfulness < 0.75
+        for: 5m
+        labels:
+          severity: warning
+          team: ml-platform
+        annotations:
+          summary: "Faithfulness below production target (0.75) for pipeline {{ $labels.pipeline_id }}"
+          description: "Current faithfulness: {{ $value }}. See runbooks/ai-quality-regression.md."
+
+      - alert: FaithfulnessCritical
+        expr: autorag_faithfulness < 0.70
+        for: 2m
+        labels:
+          severity: critical
+          team: ml-platform
+        annotations:
+          summary: "Faithfulness critically low for pipeline {{ $labels.pipeline_id }}"
+          description: "Current faithfulness: {{ $value }}. Approaching the non-bypassable deployment hard block. See runbooks/ai-quality-regression.md."
+
+      - alert: RecallAt5BelowTarget
+        expr: autorag_recall_at_5 < 0.80
+        for: 10m
+        labels:
+          severity: warning
+          team: ml-platform
+        annotations:
+          summary: "Retrieval Recall@5 below target (0.80) for pipeline {{ $labels.pipeline_id }}"
+          description: "Current Recall@5: {{ $value }}. Alert-only per config/production/slo.yaml -- not a rollback trigger."
 
       # RedisQueueDepthHigh removed 24-Jul-2026 (R-052/R-050, release audit):
       # this alert queried redis_list_length{key="autorag:task:queue"}, but no
@@ -81,8 +123,9 @@ groups:
 
       - alert: ExpensiveLowQualityPipeline
         # Fixed 24-Jul-2026 (R-051) -- same metric-name correction as UnifiedScoreDrop above.
+        # Updated 30-Jul-2026 -- switched to autorag_unified_score, same reason as UnifiedScoreDrop above.
         expr: |
-          (autorag_org_score_avg < 0.85)
+          (autorag_unified_score < 0.85)
           and on() (autorag_cost_per_query_usd > 0.01)
         for: 5m
         labels:

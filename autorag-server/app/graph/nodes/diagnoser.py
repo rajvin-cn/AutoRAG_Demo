@@ -7,7 +7,7 @@ Rule 86: cost fields appended to execution_trace via LLMService only.
 Failure taxonomy (workflow-contracts.md Rule 8):
   F-01  Retrieval Miss     — retrieved_chunks empty or all low-score
   F-02  Context Overflow   — token_count exceeds budget
-  F-03  Hallucination      — faithfulness < 0.5
+  F-03  Hallucination      — faithfulness below slo.yaml's deployment_gate.faithfulness_hard_floor
   F-04  Answer Incomplete  — low unified_score but faithfulness OK
   F-05  Latency Spike      — latency_p95_ms > 3000ms
   F-06  Quality Drift      — sustained multi-run score decline (G-6 / Plan v4)
@@ -59,7 +59,7 @@ PIPELINE METRICS:
 FAILURE TAXONOMY:
 F-01 = Retrieval Miss (empty or irrelevant chunks retrieved)
 F-02 = Context Overflow (context was truncated due to token budget)
-F-03 = Hallucination (faithfulness < 0.5, LLM invented facts)
+F-03 = Hallucination (faithfulness below slo.yaml's deployment_gate.faithfulness_hard_floor, LLM invented facts)
 F-04 = Answer Incomplete (low quality but grounded — missing information)
 F-05 = Latency Spike (response time > 3s p95)
 F-06 = Quality Drift (sustained gradual decline across multiple runs — NOT a single acute drop)

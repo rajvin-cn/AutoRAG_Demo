@@ -55,7 +55,7 @@ _ORG_UNKNOWN = "unknown"
 class GuardrailPipeline:
     """
     Orchestrates all 3 guardrail layers.
-    Raises GuardrailBlockedError on hard blocks (injection, jailbreak, faithfulness < 0.5).
+    Raises GuardrailBlockedError on hard blocks (injection, jailbreak, faithfulness below the slo.yaml hard floor).
 
     Args:
         llm_service: Optional LLMService used to construct RAGASService for hallucination
@@ -147,7 +147,7 @@ class GuardrailPipeline:
     ) -> str:
         """
         Layer 3: PII masking → hallucination scoring → moderation → citation validation.
-        Returns safe answer. Raises GuardrailBlockedError if faithfulness < 0.5 or unsafe.
+        Returns safe answer. Raises GuardrailBlockedError if faithfulness below the slo.yaml hard floor or unsafe.
         Emits Prometheus counters for output block events.
         """
         # Re-mask PII in generated output (LLM may echo masked tokens or reconstruct PII)
@@ -155,7 +155,7 @@ class GuardrailPipeline:
         if clean_answer != answer:
             GUARDRAIL_PII_DETECTIONS.labels(organization_id=organization_id).inc()
 
-        # Hallucination scoring — hard block if faithfulness < 0.5
+        # Hallucination scoring — hard block if faithfulness below the slo.yaml hard floor
         hall_score = await score_hallucination(
             clean_answer, context_chunks, trace_id, ragas_service=self._ragas_service
         )

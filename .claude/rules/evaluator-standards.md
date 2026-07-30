@@ -65,11 +65,13 @@ Predictable orchestration semantics.
 
 # Rule 3 — Deployment Thresholds
 
-Autonomous deployment allowed ONLY when:
+Autonomous deployment allowed ONLY when (faithfulness/adversarial thresholds
+sourced from config/production/slo.yaml's deployment_gate, raised 30-Jul-2026,
+see ADR-011):
 
 - unified_score >= 0.85
-- faithfulness >= 0.50
-- adversarial_pass_rate == 1.0
+- faithfulness >= 0.70 (was 0.50)
+- adversarial_pass_rate >= 0.999 (was 1.0)
 
 If ANY condition fails:
 - deployment MUST stop
@@ -115,7 +117,8 @@ Low-quality outputs must never deploy.
 
 If:
 
-faithfulness < 0.50
+faithfulness < 0.70 (deployment_gate.faithfulness_hard_floor, slo.yaml —
+raised from 0.50 on 30-Jul-2026, see ADR-011)
 
 Then:
 - deployment blocked
@@ -131,7 +134,9 @@ Hallucination prevention is mandatory.
 
 If:
 
-adversarial_pass_rate < 1.0
+adversarial_pass_rate < 0.999 (deployment_gate.adversarial_pass_rate, slo.yaml
+— raised from 1.0 on 30-Jul-2026, see ADR-011; practically unchanged at the
+current 10-question benchmark size)
 
 Then:
 - deployment blocked

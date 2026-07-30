@@ -2,8 +2,10 @@
 
 Rule 86 mandatory: Every evaluation run logs 11 MLflow metrics + 1 param.
 Rule 50: Unified Score formula is frozen — 0.25R + 0.35Q + 0.25F - 0.10L - 0.05C.
-Rule evaluator-standards.md §3: Faithfulness < 0.5 and adversarial_pass_rate < 1.0
-  are hard deployment blocks. No override possible.
+Rule evaluator-standards.md §3: Faithfulness below deployment_gate.faithfulness_hard_floor
+  and adversarial_pass_rate below deployment_gate.adversarial_pass_rate (both in
+  config/production/slo.yaml) are hard deployment blocks. No override possible.
+  Values changed 30-Jul-2026 -- see ADR-011 (.claude/adr/011-frozen-value-governance-update.md).
 
 D-15 + D-16 merged:
   - compute_unified_score(): pure math, input validation, no side effects
@@ -20,6 +22,7 @@ from typing import Any
 import mlflow
 
 from app.core.config import settings
+from app.core.config_loader import slo_config
 from app.core.exceptions import EvaluationFailedError
 
 logger = logging.getLogger(__name__)
@@ -34,7 +37,6 @@ _W_COST = 0.05
 
 # Normalization reference points for penalty factors
 _LATENCY_MAX_MS = 3_000.0   # 3 s = maximum acceptable p95 latency (SLO target)
-_FAITHFULNESS_HARD_BLOCK = 0.5   # non-bypassable (evaluator-standards.md Rule 6)
 
 # Bump whenever _W_* weights or the normalization formula change (P0.6-3,
 # 13-Jul-2026) -- persisted alongside every score so a historical run's
@@ -312,14 +314,16 @@ class EvaluationService:
     ) -> tuple[str, bool]:
         """Determine deployment gate from evaluation results.
 
-        4 gates (CLAUDE.md §9 + evaluator-standards.md §3–5):
-            deploy      — score ≥ 0.85, faithfulness ≥ 0.5, adversarial pass
+        4 gates (CLAUDE.md §9 + evaluator-standards.md §3–5), thresholds sourced
+        from config/production/slo.yaml's deployment_gate (Rule 86 — never
+        hardcoded; see ADR-011 for the 30-Jul-2026 threshold change):
+            deploy      — score ≥ 0.85, faithfulness ≥ hard floor, adversarial pass
             hitl        — 0.70 ≤ score < 0.85, requires human approval
             retry       — score < 0.70, triggers Diagnoser → Improver loop
-            hard_block  — faithfulness < 0.5 OR adversarial_pass_rate < 1.0
+            hard_block  — faithfulness < hard floor OR adversarial_pass_rate < gate
 
-        Hard blocks have highest precedence. A score of 0.95 with
-        faithfulness 0.42 → hard_block, not deploy. Non-bypassable.
+        Hard blocks have highest precedence. A score of 0.95 with faithfulness
+        below the hard floor → hard_block, not deploy. Non-bypassable.
 
         Args:
             unified_score: Weighted composite score from compute_unified_score().
@@ -331,10 +335,12 @@ class EvaluationService:
               gate_name: "deploy" | "hitl" | "retry" | "hard_block"
               approval_required: True only for the "hitl" gate.
         """
+        gate_config = slo_config["deployment_gate"]
+
         # Hard blocks take precedence (evaluator-standards.md §6, §7)
-        if faithfulness < _FAITHFULNESS_HARD_BLOCK:
+        if faithfulness < gate_config["faithfulness_hard_floor"]:
             return ("hard_block", False)
-        if adversarial_pass_rate < 1.0:
+        if adversarial_pass_rate < gate_config["adversarial_pass_rate"]:
             return ("hard_block", False)
 
         # Standard routing gates
@@ -384,7 +390,7 @@ class EvaluationService:
 
         Args:
             unified_score: Weighted composite gate score.
-            faithfulness: RAGAS faithfulness (hard block < 0.5).
+            faithfulness: RAGAS faithfulness (hard block below deployment_gate.faithfulness_hard_floor, slo.yaml).
             context_recall: RAGAS context recall.
             mrr: Mean Reciprocal Rank, or None if NOT_COLLECTED.
             ndcg: nDCG@10, or None if NOT_COLLECTED.

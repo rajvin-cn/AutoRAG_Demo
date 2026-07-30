@@ -1,11 +1,18 @@
 """
 Hallucination Scorer — AutoRAG v3.0
 Computes faithfulness score (0.0–1.0) between LLM output and retrieved context.
-Faithfulness < 0.5 is a hard deployment block — non-bypassable.
+Faithfulness below the deployment_gate.faithfulness_hard_floor (slo.yaml) is a
+hard deployment block — non-bypassable. Changed 30-Jul-2026, see ADR-011.
 
 Integrates with RAGASService._compute_faithfulness (LLM-as-judge).
 Requires an injected RAGASService; falls back to neutral score (0.5) when unavailable
 so the guardrail does not hard-block every response when RAGASService is not wired.
+
+NOTE: this module (app/guardrails/) is not currently wired into any live
+route or LangGraph node (confirmed 30-Jul-2026) -- the real, enforced
+faithfulness hard block is in app/services/evaluation_service.py /
+app/core/workflow.py. FAITHFULNESS_HARD_BLOCK below is kept in sync with
+slo.yaml for when this pipeline is wired up.
 """
 
 from __future__ import annotations
@@ -14,13 +21,15 @@ import logging
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from app.core.config_loader import slo_config
+
 if TYPE_CHECKING:
     from app.services.ragas_service import RAGASService
 
 logger = logging.getLogger(__name__)
 
-# Hard block threshold — must match CLAUDE.md §9 deployment gate
-FAITHFULNESS_HARD_BLOCK = 0.5
+# Hard block threshold — sourced from config/production/slo.yaml (Rule 86)
+FAITHFULNESS_HARD_BLOCK = slo_config["deployment_gate"]["faithfulness_hard_floor"]
 
 # Neutral fallback when RAGASService is not injected; sits at the boundary (not blocking)
 _FALLBACK_FAITHFULNESS = 0.5

@@ -17,7 +17,7 @@ Any pipeline run where the LLM generates an answer with faithfulness below 0.5 i
 
 This rule is enforced in three independent places:
 1. `autorag-server/app/guardrails/output/hallucination_scorer.py`, via `score_hallucination()` — runtime check on the live query path, invoked from `app/guardrails/middleware/guardrail_pipeline.py`'s output guard stage
-2. `autorag-server/app/graph/nodes/evaluator.py` — the pipeline evaluation run gate. Computes `faithfulness` directly from `RAGASService` (not via `hallucination_scorer.py` — that module backs the query-time guardrail path only) and sets `guardrail_blocked=True, guardrail_block_reason="hallucination"` when `faithfulness < 0.5`
+2. `autorag-server/app/graph/nodes/evaluator.py` — the pipeline evaluation run gate. Computes `faithfulness` directly from `RAGASService` (not via `hallucination_scorer.py` — that module backs the query-time guardrail path only) and sets `guardrail_blocked=True, guardrail_block_reason="hallucination"` when `faithfulness` is below `deployment_gate.faithfulness_hard_floor` (`config/production/slo.yaml`, 0.70 as of 30-Jul-2026 — raised from 0.5, see `.claude/adr/011-frozen-value-governance-update.md`)
 3. `.github/workflows/deploy.yml` — CI/CD Unified Score gate. **Currently `.github/workflows/deploy.yml.disabled`** (renamed 16-Jul-2026 pending a real ECS worker service — see `.claude/docs/DEPLOYMENT.md`); until restored, this enforcement point does not run in CI. The evaluator's `guardrail_blocked` output (point 2) is the only currently-active gate before a pipeline reaches `deploy_status`
 
 ---

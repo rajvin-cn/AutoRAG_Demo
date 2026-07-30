@@ -6,24 +6,28 @@
 # Environment-specific overrides: set env vars (MAX_QUERY_COST_USD etc.) which take
 # precedence over these defaults per Rule 86 cost-budget env var table.
 
-version: "1.0"
-updated: "2026-07-10"
+version: "1.1"
+updated: "2026-07-30"
 
 # ── Deployment Gate ────────────────────────────────────────────────────────────
+# faithfulness_hard_floor and adversarial_pass_rate changed 30-Jul-2026 --
+# ADR-011 (governance decision, not a routine config tweak; see
+# .claude/adr/011-frozen-value-governance-update.md for rationale and the
+# 5 rule files updated alongside it). Previous values: 0.50 / 1.0.
 deployment_gate:
   unified_score_min: 0.85         # Auto-deploy threshold
   unified_score_hitl: 0.70        # HITL required when score falls below this
-  faithfulness_hard_floor: 0.50   # Hard block regardless of total score
-  adversarial_pass_rate: 1.0      # 100% required -- any fabricated answer blocks
+  faithfulness_hard_floor: 0.70   # Hard block regardless of total score (ADR-011)
+  adversarial_pass_rate: 0.999    # Any fabricated answer above this rate blocks (ADR-011)
 
 # ── SLO Targets ───────────────────────────────────────────────────────────────
 slo_targets:
   p95_latency_ms: 3000            # Auto-rollback trigger: > 3s
   error_rate_pct: 0.01            # Auto-rollback trigger: > 1%
   unified_score_drop: 0.10        # Auto-rollback trigger: drop > 0.10 in canary window
-  recall_at_5: 0.85               # Alert only -- not a rollback trigger
-  faithfulness_min: 0.80          # Alert only (production target; hard floor is 0.50 above)
-  pipeline_build_time_s: 300      # 5 min per 1000 docs -- alert only
+  recall_at_5: 0.80               # Alert only -- not a rollback trigger (lowered from 0.85, 30-Jul-2026: ambitious for heterogeneous enterprise documents; 0.85 remains a stretch goal, not a floor)
+  faithfulness_min: 0.80          # Alert only (production target; hard floor is 0.70 above)
+  pipeline_build_time_s: 600      # 10 min per 1000 docs -- alert only (raised from 5 min, 30-Jul-2026: depends heavily on OCR/embedding provider; 5 min was optimistic)
   monthly_availability_pct: 99.5  # Error budget basis -- 3.6 hours / month
 
 # ── Cost Budgets (production defaults; override with env vars per Rule 86) ────

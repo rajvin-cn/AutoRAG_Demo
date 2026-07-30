@@ -74,7 +74,7 @@ routes → services → repositories layering (Rule 10):
   query?}`. Dispatches a bounded autonomous loop in the background:
   evaluate → apply best real candidate → re-evaluate → repeat, until
   `target_score` is reached, `max_iterations` is exhausted, or a real stop
-  condition fires — `blocked_faithfulness` (faithfulness < 0.5, the
+  condition fires — `blocked_faithfulness` (faithfulness < 0.70, slo.yaml's hard floor raised from 0.5 on 30-Jul-2026 (ADR-011), the
   platform's existing non-bypassable hard block), `hitl_required` (score in
   the 0.70–0.84 human-approval band — the graph itself pauses there and
   Optimizer does not bypass that gate), or `no_improvement` (3 consecutive

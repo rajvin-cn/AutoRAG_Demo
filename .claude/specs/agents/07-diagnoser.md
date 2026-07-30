@@ -55,7 +55,7 @@ class DiagnoserOutput(BaseModel):
 | ----------------------- | ------------------------------------------- | ------------------------------------------- |
 | `Retrieval Miss`        | `recall_at_5 < 0.70`                        | Low context precision in RAGAS              |
 | `Context Overflow`      | `tokens_used >= token_budget`               | Answer truncated or incomplete              |
-| `Hallucination`         | `faithfulness < 0.5` OR adversarial failure | Fabricated answer detected                  |
+| `Hallucination`         | `faithfulness < 0.70` (slo.yaml hard floor, raised from 0.5) OR adversarial failure | Fabricated answer detected                  |
 | `Answer Incompleteness` | `answer_relevancy < 0.60`                   | Answer relevancy low despite good retrieval |
 | `Latency Spike`         | `latency_p95_ms > 3000`                     | Cost spike correlating with slow LLM        |
 | `Quality Drift`         | Sustained Unified Score decline across a 5-run rolling window (G-6, `QualityDriftDetector`) | `autorag_quality_drift_detected` Prometheus counter fires |

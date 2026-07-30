@@ -202,7 +202,7 @@ Per-Q&A detailed results with core AutoRAG metrics.
 - `relevance_score` (NUMERIC(3,2), 0.0-1.0) — core 3-layer metric
 - `hallucination_score` (NUMERIC(3,2), 0.0-1.0) — core 3-layer metric
 
-**Indexes**: (run_id, faithfulness_score) — enables queries: "find evals with faithfulness < 0.5"
+**Indexes**: (run_id, faithfulness_score) — enables queries: "find evals with faithfulness < 0.70" (slo.yaml hard floor, raised from 0.5, ADR-011)
 
 #### 4. experiments
 
@@ -430,7 +430,7 @@ Complete foreign key dependency graph:
 | embeddings | embedding | HNSW | Semantic search via pgvector |
 | pipeline_runs | pipeline_id | BTREE | Filter runs by pipeline |
 | pipeline_runs | trace_id | BTREE | Log aggregation / LangGraph correlation |
-| evaluations | (run_id, faithfulness_score) | BTREE | Query: "find evals with faithfulness < 0.5" |
+| evaluations | (run_id, faithfulness_score) | BTREE | Query: "find evals with faithfulness < 0.70" (slo.yaml hard floor, raised from 0.5, ADR-011) |
 | deployments | (pipeline_id, version) | BTREE | Deployment history per pipeline |
 
 ---

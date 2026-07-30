@@ -102,7 +102,8 @@ Prompt injection is a critical enterprise AI threat.
 # Rule 5 — Hallucination Risk Must Block Deployment
 
 If:
-- faithfulness < 0.50
+- faithfulness < 0.70 (deployment_gate.faithfulness_hard_floor, config/production/slo.yaml —
+  raised from 0.50 on 30-Jul-2026, see ADR-011)
 - hallucination confidence exceeds threshold
 
 Then:
@@ -158,7 +159,9 @@ All deployment candidates MUST pass:
 - unsafe output analysis
 
 Required:
-adversarial_pass_rate == 1.0
+adversarial_pass_rate >= 0.999 (deployment_gate.adversarial_pass_rate,
+config/production/slo.yaml — raised from 1.0 on 30-Jul-2026, see ADR-011;
+practically unchanged at the current 10-question benchmark size)
 
 Reason:
 Unsafe AI systems must never deploy.

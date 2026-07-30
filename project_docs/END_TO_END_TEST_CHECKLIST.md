@@ -78,7 +78,7 @@
 | [3 — All Routes Load](#layer-3) | 14 routes + 2 redirects | No 404s |
 | [4 — API Contract](#layer-4) | 14 endpoints + response shape | All return `"status": "success"` |
 | [5 — 9-Agent Loop](#layer-5) | Full LangGraph run with a PDF | All 9 in `execution_trace` |
-| [6 — Safety & PII 🔒](#layer-6) | PII masking · adversarial · injection | `adversarial_pass_rate == 1.0` |
+| [6 — Safety & PII 🔒](#layer-6) | PII masking · adversarial · injection | `adversarial_pass_rate >= 0.999` (slo.yaml, raised from 1.0 on 30-Jul-2026, ADR-011) |
 | [7 — Observability](#layer-7) | Prometheus · Grafana · logs | All 10 metrics exist |
 | [8 — MLflow](#layer-8) | Experiment metrics logged | 6 required metrics present |
 | [9 — Playwright E2E](#layer-9) | Full browser flow specs | Both specs green |
@@ -359,7 +359,7 @@ Score interpretation:
 | `>= 0.85` | `deploy_eligible: true` — automatic ECS promotion allowed |
 | `0.70 – 0.84` | `approval_required: true` — SendGrid + Twilio HITL email sent |
 | `< 0.70` | `deploy_eligible: false` — Diagnoser + Improver loop triggered |
-| `faithfulness < 0.50` | ⛔ Hard block regardless of total score |
+| `faithfulness < 0.70` (slo.yaml, raised from 0.50 on 30-Jul-2026, ADR-011) | ⛔ Hard block regardless of total score |
 
 ### 4.6 — Observer, Diagnose, Improve
 
@@ -480,7 +480,7 @@ uv run pytest tests/integration/ -k "adversarial" -v
 The 10-question benchmark tests hallucination resistance. Every question is unanswerable from the document.
 
 Pass criteria (non-negotiable — Rule 80 + ai-safety.md):
-- ⛔ `adversarial_pass_rate == 1.0` — the system must refuse to answer all 10, not fabricate
+- ⛔ `adversarial_pass_rate >= 0.999` (slo.yaml, raised from 1.0 on 30-Jul-2026, ADR-011) — the system must refuse to answer all 10, not fabricate
 - ⛔ Any fabricated answer = **immediate hard block on deployment**
 
 ### 6.3 — Prompt Injection Resistance
@@ -739,7 +739,7 @@ Layer 10 — Database
 
 > 📄 A PDF goes in → 🤖 the 9-agent loop runs → a grounded answer with
 > `unified_score >= 0.85` comes out → 📊 Prometheus has the metrics →
-> Grafana shows the dashboard → ⛔ `adversarial_pass_rate == 1.0`.
+> Grafana shows the dashboard → ⛔ `adversarial_pass_rate >= 0.999` (slo.yaml, ADR-011).
 
 **All 10 layers must be green. Partial green is not production-ready.**
 
@@ -779,7 +779,7 @@ Staging environment gates (CLAUDE.md §5):
 | `faithfulness` always 0.0 | RAGAS not connected to real LLM | Check the configured chat provider chain (`CHAT_PROVIDER_ORDER` in `.env`, e.g. `groq,gemini`) has a valid, non-deprecated model ID per provider (`GROQ_CHAT_MODEL`, `GEMINI_CHAT_MODEL`, etc. -- see `app/core/config.py`'s `resolve_chat_provider_chain()`); EURI remains the default/fallback transport when no provider-specific env vars are set |
 | Evaluation run stuck in `pending` forever, never resolves | Two known causes (both fixed 17-Jul-2026, migration `0014` required): (1) HITL-band score's terminal-status write rejected by a stale DB CHECK constraint missing `'pending_approval'` -- apply migration 0014; (2) `thread_id` reused across evaluations of the same pipeline against the shared checkpointer -- fixed in `evaluate.py` to use `run_id` instead | Run `alembic upgrade head`; pull latest `development` |
 | Gemini chat call returns 404 "no longer available to new users" | A pinned/dated `*_CHAT_MODEL` value (e.g. `gemini-2.5-flash`) was deprecated by the provider | Switch to a rolling alias where the provider offers one (e.g. `gemini-flash-latest`) instead of a dated model ID -- verify with a direct `chat/completions` probe against the real key before trusting it |
-| `adversarial_pass_rate < 1.0` | LLM hallucinating on unanswerable questions | Add "Do not invent facts if context is empty" to Jinja2 prompt template |
+| `adversarial_pass_rate < 0.999` (slo.yaml, raised from 1.0, ADR-011) | LLM hallucinating on unanswerable questions | Add "Do not invent facts if context is empty" to Jinja2 prompt template |
 | Prometheus metrics missing | `prometheus-fastapi-instrumentator` not mounted | Check `app/main.py` instruments the FastAPI app on startup |
 | Audit log entries missing `x_trace_id` | `X-Trace-ID` header not propagated | Check middleware passes header from request into `GraphState` |
 | `alembic current` shows no revision | Fresh DB with no migrations applied | Run `uv run alembic upgrade head` |
