@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ShieldCheck } from "lucide-react";
+import { ExternalLink, ShieldCheck } from "lucide-react";
 
 import { usePipelines } from "@/hooks/use-pipelines";
 import { useDeployment } from "@/hooks/use-deployment";
 import { apiClient } from "@/services/api-client";
 import { pipelineDisplayName } from "@/lib/format";
-import { scoreBand, DEPLOY_GATE, formatScorePercent } from "@/lib/score";
+import { scoreBand, isHardBlock, DEPLOY_GATE, FAITHFULNESS_HARD_BLOCK, formatScorePercent } from "@/lib/score";
+import { MLFLOW_URL, mlflowExperimentName } from "@/lib/mlflow";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UnifiedScoreGauge } from "@/components/evaluation/UnifiedScoreGauge";
 import { CostLatencyPanel } from "@/components/evaluation/CostLatencyPanel";
@@ -102,9 +103,19 @@ export function DeploymentCenter() {
                 <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-accent/5 p-4">
                   <UnifiedScoreGauge score={pipeline.latest_run?.unified_score ?? 0} />
                 </div>
-                <ReadinessBanner unifiedScore={pipeline.latest_run?.unified_score ?? null} />
+                <ReadinessBanner unifiedScore={pipeline.latest_run?.unified_score ?? null} score={score} />
               </div>
               {score && <CostLatencyPanel score={score} />}
+              <a
+                href={MLFLOW_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`Search this experiment in MLflow: ${mlflowExperimentName(pipeline.id)}`}
+                className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                Open in MLflow
+              </a>
             </CardContent>
           </Card>
 
@@ -134,7 +145,13 @@ export function DeploymentCenter() {
   );
 }
 
-function ReadinessBanner({ unifiedScore }: { unifiedScore: number | null }) {
+function ReadinessBanner({
+  unifiedScore,
+  score,
+}: {
+  unifiedScore: number | null;
+  score: ScoreResult | null;
+}) {
   if (unifiedScore === null) {
     return (
       <div className="flex items-center rounded-lg border border-border bg-accent/5 px-5 py-4">
@@ -143,22 +160,48 @@ function ReadinessBanner({ unifiedScore }: { unifiedScore: number | null }) {
     );
   }
 
-  const band = scoreBand(unifiedScore);
-  const containerClass =
-    band === "deploy"
+  // Hard blocks take precedence over the score band (mirrors
+  // EvaluationService.get_deployment_gate()'s ordering exactly) -- a high
+  // unified_score never overrides a faithfulness/adversarial failure.
+  // `score` can be null briefly while the latest run's scorecard is still
+  // loading; in that case fall back to the score-only band rather than
+  // block the whole banner on a second fetch.
+  const faithfulnessBlocked = score ? isHardBlock(score.faithfulness) : false;
+  const adversarialBlocked = score ? !score.adversarial_passed : false;
+  const hardBlocked = faithfulnessBlocked || adversarialBlocked;
+
+  const band = hardBlocked ? "retry" : scoreBand(unifiedScore); // "retry" styling reused for hard_block below
+  const isHard = hardBlocked;
+  const containerClass = isHard
+    ? "border-status-error/40 bg-status-error/10"
+    : band === "deploy"
       ? "border-status-success/40 bg-status-success/10"
       : band === "hitl"
-      ? "border-status-warning/40 bg-status-warning/10"
-      : "border-status-error/40 bg-status-error/10";
-  const textClass =
-    band === "deploy" ? "text-status-success" : band === "hitl" ? "text-status-warning" : "text-status-error";
-  const label = band === "deploy" ? "Deploy Eligible" : band === "hitl" ? "HITL Approval Required" : "Hard Block";
-  const sublabel =
-    band === "deploy"
+        ? "border-status-warning/40 bg-status-warning/10"
+        : "border-status-error/40 bg-status-error/10";
+  const textClass = isHard
+    ? "text-status-error"
+    : band === "deploy"
+      ? "text-status-success"
+      : band === "hitl"
+        ? "text-status-warning"
+        : "text-status-error";
+  const label = isHard
+    ? "Hard Block"
+    : band === "deploy"
+      ? "Deploy Eligible"
+      : band === "hitl"
+        ? "HITL Approval Required"
+        : "Hard Block";
+  const sublabel = isHard
+    ? faithfulnessBlocked
+      ? `Faithfulness ${formatScorePercent(score!.faithfulness)} is below the ${Math.round(FAITHFULNESS_HARD_BLOCK * 100)}% hard floor — non-bypassable regardless of Unified Score.`
+      : "Failed the adversarial benchmark (fabricated answer detected) — non-bypassable regardless of Unified Score."
+    : band === "deploy"
       ? `Score ${formatScorePercent(unifiedScore)} exceeds the ${Math.round(DEPLOY_GATE * 100)}% deployment gate.`
       : band === "hitl"
-      ? `Score ${formatScorePercent(unifiedScore)} is in the HITL band (70–84%). Approval token required.`
-      : `Score ${formatScorePercent(unifiedScore)} is below 70%. Diagnoser + Improver loop required.`;
+        ? `Score ${formatScorePercent(unifiedScore)} is in the HITL band (70–84%). Approval token required.`
+        : `Score ${formatScorePercent(unifiedScore)} is below 70%. Diagnoser + Improver loop required.`;
 
   return (
     <div className={`flex items-center justify-between rounded-lg border px-5 py-4 ${containerClass}`}>

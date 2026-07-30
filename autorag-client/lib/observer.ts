@@ -199,6 +199,59 @@ export function buildChartData(telemetry: PipelineTelemetry[]): ChartPoint[] {
     }));
 }
 
+// ── AI Quality (RAGAS breakdown) ────────────────────────────────────────────────
+/**
+ * Parsed subset of ScoreResult.ragas_metrics (loosely typed on the wire —
+ * see that field's comment) — only the 5 RAGAS sub-scores now also exported
+ * to Prometheus (app/metrics.py's "AI Quality Metrics" section, 30-Jul-2026).
+ * Any field absent/non-numeric on the raw payload is null, never fabricated.
+ */
+export interface RagasBreakdown {
+  faithfulness: number | null;
+  context_precision: number | null;
+  context_recall: number | null;
+  answer_relevancy: number | null;
+  recall_at_5: number | null;
+}
+
+function numOrNull(v: unknown): number | null {
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+
+/** Safely extract the 5 RAGAS sub-scores from a ScoreResult's loosely-typed ragas_metrics blob. */
+export function parseRagasBreakdown(raw: Record<string, unknown> | null | undefined): RagasBreakdown {
+  return {
+    faithfulness: numOrNull(raw?.faithfulness),
+    context_precision: numOrNull(raw?.context_precision),
+    context_recall: numOrNull(raw?.context_recall),
+    answer_relevancy: numOrNull(raw?.answer_relevancy),
+    recall_at_5: numOrNull(raw?.recall_at_5),
+  };
+}
+
+export interface AIQualityAverages {
+  faithfulness: number | null;
+  context_precision: number | null;
+  context_recall: number | null;
+  answer_relevancy: number | null;
+  recall_at_5: number | null;
+  sampleCount: number;
+}
+
+/** Fleet-wide average of each RAGAS sub-score across scored, monitored pipelines. */
+export function computeAIQualityAverages(telemetry: PipelineTelemetry[]): AIQualityAverages {
+  const scored = telemetry.filter((t): t is PipelineTelemetry & { score: ScoreResult } => t.score !== null);
+  const breakdowns = scored.map((t) => parseRagasBreakdown(t.score.ragas_metrics));
+  return {
+    faithfulness: mean(breakdowns.map((b) => b.faithfulness)),
+    context_precision: mean(breakdowns.map((b) => b.context_precision)),
+    context_recall: mean(breakdowns.map((b) => b.context_recall)),
+    answer_relevancy: mean(breakdowns.map((b) => b.answer_relevancy)),
+    recall_at_5: mean(breakdowns.map((b) => b.recall_at_5)),
+    sampleCount: scored.length,
+  };
+}
+
 // ── Formatting ────────────────────────────────────────────────────────────────
 export function formatCost(usd: number | null): string {
   return usd === null ? "—" : `$${usd.toFixed(4)}`;

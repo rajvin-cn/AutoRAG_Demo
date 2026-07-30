@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Activity, ArrowRight, BookOpen, FlaskConical, HeartPulse, TrendingUp, type LucideIcon } from "lucide-react";
+import { Activity, ArrowRight, BookOpen, FlaskConical, HeartPulse, Rocket, TrendingUp, type LucideIcon } from "lucide-react";
 
 import { EvalHistoryChart, type EvalHistoryEntry } from "@/components/evaluation/EvalHistoryChart";
 import { HITLApprovalQueue } from "@/components/dashboard/HITLApprovalQueue";
@@ -12,6 +12,7 @@ import { NeedsAttention } from "@/components/dashboard/NeedsAttention";
 import { PipelineTable } from "@/components/dashboard/PipelineTable";
 import { WelcomeHero } from "@/components/dashboard/WelcomeHero";
 import { usePipelines } from "@/hooks/use-pipelines";
+import { useDeepHealth } from "@/hooks/use-deep-health";
 import { computeDashboardKpis } from "@/lib/kpi";
 import { DEPLOY_GATE } from "@/lib/score";
 import { apiClient } from "@/services/api-client";
@@ -31,6 +32,7 @@ const SEEDED_DEMO_PIPELINE_ID = "01960000-0000-7000-8000-000000000001";
  */
 export function DashboardView() {
   const { pipelines, isLoading, error, refetch } = usePipelines();
+  const { deepHealth, isLoading: deepHealthLoading } = useDeepHealth();
   // Excludes the auto-seeded "Local Demo Pipeline" (see SEEDED_DEMO_PIPELINE_ID
   // above) from every dashboard computation and list -- it isn't a pipeline the
   // current user created, so it must never count toward their journey progress,
@@ -245,14 +247,26 @@ export function DashboardView() {
       </section>
 
       {/* Deep-dive shortcuts */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
         {(
           [
             { label: "Observer",       href: "/observe",     desc: "Latency, cost, and SLO trend monitoring", icon: Activity, accent: "border-t-orange-500", chip: "bg-orange-100 text-orange-600" },
             { label: "Knowledge Base", href: "/knowledge",   desc: "Search and browse your indexed corpus",   icon: BookOpen, accent: "border-t-indigo-500", chip: "bg-indigo-100 text-indigo-600" },
             { label: "Experiments",    href: "/experiments", desc: "Compare evaluation runs side by side",    icon: FlaskConical, accent: "border-t-emerald-500", chip: "bg-emerald-100 text-emerald-600" },
-            { label: "System Health",  href: "/health",      desc: "Live service and dependency status",      icon: HeartPulse, accent: "border-t-amber-500", chip: "bg-amber-100 text-amber-700" },
-          ] satisfies Array<{ label: string; href: string; desc: string; icon: LucideIcon; accent: string; chip: string }>
+            { label: "Deploy Center",  href: "/deploy",      desc: "Readiness gate, Blue/Green, MLflow",      icon: Rocket, accent: "border-t-sky-500", chip: "bg-sky-100 text-sky-600" },
+            {
+              label: "System Health", href: "/health", desc: "Live service and dependency status", icon: HeartPulse,
+              accent: "border-t-amber-500", chip: "bg-amber-100 text-amber-700",
+              // Real status from GET /api/v1/health (use-deep-health) -- never
+              // faked. Critical-only (database/redis); Prometheus/Grafana/
+              // MLflow are optional dev services and don't drive this pill.
+              status: deepHealthLoading
+                ? null
+                : deepHealth
+                  ? Object.values(deepHealth.checks).every((v) => v === "ok")
+                  : false,
+            },
+          ] satisfies Array<{ label: string; href: string; desc: string; icon: LucideIcon; accent: string; chip: string; status?: boolean | null }>
         ).map((s) => (
           <Link
             key={s.href}
@@ -260,9 +274,21 @@ export function DashboardView() {
             className={`group flex flex-col justify-between gap-3 rounded-2xl border-t-2 ${s.accent} border-x border-b border-stone-200/90 bg-white px-4 py-4 shadow-[0_2px_8px_rgba(0,0,0,0.02)] transition-all hover:shadow-md`}
           >
             <div>
-              <span className={`mb-3 flex h-10 w-10 items-center justify-center rounded-xl ${s.chip}`}>
-                <s.icon className="h-5 w-5" aria-hidden="true" />
-              </span>
+              <div className="mb-3 flex items-center justify-between">
+                <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.chip}`}>
+                  <s.icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                {s.status !== undefined && s.status !== null && (
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      s.status ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"
+                    }`}
+                  >
+                    <span className={`h-1.5 w-1.5 rounded-full ${s.status ? "bg-emerald-500" : "bg-rose-500"}`} />
+                    {s.status ? "Online" : "Degraded"}
+                  </span>
+                )}
+              </div>
               <div className="text-base font-bold text-stone-900">{s.label}</div>
               <div className="mt-0.5 text-xs font-medium leading-relaxed text-stone-500">{s.desc}</div>
             </div>

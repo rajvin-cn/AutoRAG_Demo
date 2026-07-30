@@ -83,7 +83,7 @@ Evaluate the answer on the following dimensions:
 
 Rules:
 - Do not invent facts if the context is empty
-- A score < 0.5 for faithfulness must be flagged as HALLUCINATION_RISK
+- A score < 0.7 for faithfulness must be flagged as HALLUCINATION_RISK
 - Output JSON only
 
 Output format:

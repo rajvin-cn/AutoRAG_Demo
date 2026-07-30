@@ -25,12 +25,14 @@ import { usePipelines } from "@/hooks/use-pipelines";
 import { pipelineDisplayName } from "@/lib/format";
 import {
   buildChartData,
+  computeAIQualityAverages,
   computeObserverKPIs,
   deriveAlerts,
   deriveRecommendations,
   type PipelineTelemetry,
 } from "@/lib/observer";
 import { ObserverKPIGrid } from "./ObserverKPIGrid";
+import { AIQualityPanel } from "./AIQualityPanel";
 import { ObserverCharts } from "./ObserverCharts";
 import { PipelineMonitorTable } from "./PipelineMonitorTable";
 import { AlertCenter } from "./AlertCenter";
@@ -67,6 +69,7 @@ export function ObserverDashboardClient() {
   }, [monitored, scores]);
 
   const kpis = useMemo(() => computeObserverKPIs(telemetry), [telemetry]);
+  const aiQuality = useMemo(() => computeAIQualityAverages(telemetry), [telemetry]);
   const alerts = useMemo(() => deriveAlerts(telemetry), [telemetry]);
   const recommendations = useMemo(() => deriveRecommendations(telemetry), [telemetry]);
   const chartData = useMemo(() => buildChartData(telemetry), [telemetry]);
@@ -108,6 +111,8 @@ export function ObserverDashboardClient() {
           <ObserverStatusPanel alerts={alerts} />
 
           <ObserverKPIGrid kpis={kpis} />
+
+          <AIQualityPanel averages={aiQuality} />
 
           <ObserverCharts data={chartData} />
 

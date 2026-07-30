@@ -32,7 +32,7 @@ describe("PipelineTable", () => {
     expect(chip).toHaveClass("text-emerald-700");
   });
 
-  it("labels a HARD BLOCK when faithfulness < 0.50", () => {
+  it("labels a HARD BLOCK when faithfulness is below the 0.70 hard floor (ADR-011)", () => {
     const pipelines = [
       makePipeline({ name: "Risky", latest_run: makeRun({ unified_score: 0.88, faithfulness_score: 0.4 }) }),
     ];

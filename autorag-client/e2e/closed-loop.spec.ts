@@ -92,7 +92,7 @@ test("login -> upload -> evaluate -> dashboard shows real trace -> real branch o
     await page.waitForTimeout(2000);
     await page.screenshot({ path: path.join(SHOT_DIR, "cl-03-hitl-approved.png"), fullPage: true });
   } else if (/Hard Block/i.test(bannerText)) {
-    // Real hard block (faithfulness < 0.5 or adversarial fail) — verify Diagnoser
+    // Real hard block (faithfulness below the 0.70 slo.yaml hard floor, ADR-011, or adversarial fail) — verify Diagnoser
     // shows the real classification, not a forced/fabricated one.
     await page.goto(`/diagnose?pipeline_id=${pipelineId}`);
     await page.waitForTimeout(1500);

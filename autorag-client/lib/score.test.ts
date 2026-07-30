@@ -40,13 +40,14 @@ describe("scoreColorClasses (light-first palette, frontend_design.md §2/§18)",
 });
 
 describe("isHardBlock", () => {
-  it("blocks when faithfulness < 0.50", () => {
+  it("blocks when faithfulness < 0.70 (slo.yaml hard floor, ADR-011)", () => {
+    expect(isHardBlock(0.69)).toBe(true);
     expect(isHardBlock(0.49)).toBe(true);
     expect(isHardBlock(0)).toBe(true);
   });
 
-  it("does not block at or above 0.50", () => {
-    expect(isHardBlock(0.5)).toBe(false);
+  it("does not block at or above 0.70", () => {
+    expect(isHardBlock(0.7)).toBe(false);
     expect(isHardBlock(0.92)).toBe(false);
   });
 });

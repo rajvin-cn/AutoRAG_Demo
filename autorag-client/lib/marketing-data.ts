@@ -90,7 +90,7 @@ export const AGENTS_DATA: AgentInfo[] = [
       "Unified Score: 0.25×Recall + 0.35×Quality + 0.25×Faithfulness − 0.10×Latency − 0.05×Cost",
       "RAGAS diagnostics: Context Precision, Context Recall, Faithfulness, Answer Relevancy",
       "10-question adversarial Q&A hallucination gate",
-      "Faithfulness < 0.5 is a hard, non-bypassable deployment block",
+      "Faithfulness < 0.70 is a hard, non-bypassable deployment block",
     ],
     modelEngine: "Gemini Flash 3.5",
   },
@@ -392,7 +392,7 @@ export const SECURITY_FEATURES: SecurityFeature[] = [
     description: "No pipeline reaches production without meeting the Unified Score and Faithfulness thresholds.",
     badge: "Quality Gate",
     icon: "ShieldCheck",
-    details: ["Unified Score ≥ 0.85 for auto-deploy", "Faithfulness < 0.5 is a hard block, always", "0.70–0.84 requires human approval"],
+    details: ["Unified Score ≥ 0.85 for auto-deploy", "Faithfulness < 0.70 is a hard block, always", "0.70–0.84 requires human approval"],
   },
   {
     title: "Multi-Tenant Isolation",

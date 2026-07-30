@@ -1,0 +1,63 @@
+"use client";
+
+/**
+ * AI Quality Panel — Observer dashboard (30-Jul-2026 observability restructure).
+ * Fleet-wide average of the 5 RAGAS sub-scores, computed client-side from each
+ * monitored pipeline's latest ScoreResult.ragas_metrics (already fetched by
+ * ObserverDashboardClient's getScore fan-out — no new endpoint). Same data
+ * source as the Prometheus Gauges in app/metrics.py (both trace back to
+ * evaluator.py's RAGASService call), so this panel and the Grafana "AI
+ * Quality" dashboard row should agree.
+ */
+
+import { Card } from "@/components/ui/card";
+import { formatScorePercent } from "@/lib/score";
+import type { AIQualityAverages } from "@/lib/observer";
+
+interface AIQualityPanelProps {
+  averages: AIQualityAverages;
+}
+
+/** Warning-tier thresholds mirror config/production/slo.yaml (alert-only, not deployment gates). */
+const METRICS: { key: keyof Omit<AIQualityAverages, "sampleCount">; label: string; warnBelow: number }[] = [
+  { key: "faithfulness", label: "Faithfulness", warnBelow: 0.75 },
+  { key: "context_precision", label: "Context Precision", warnBelow: 0.75 },
+  { key: "context_recall", label: "Context Recall", warnBelow: 0.75 },
+  { key: "answer_relevancy", label: "Answer Relevancy", warnBelow: 0.8 },
+  { key: "recall_at_5", label: "Retrieval Recall@5", warnBelow: 0.8 },
+];
+
+export function AIQualityPanel({ averages }: AIQualityPanelProps) {
+  return (
+    <Card className="p-5">
+      <div className="mb-4 flex items-center justify-between">
+        <h3 className="text-sm font-semibold text-foreground">AI Quality (RAGAS)</h3>
+        <span className="text-xs text-text-3">
+          {averages.sampleCount === 0
+            ? "No scored runs yet"
+            : `Averaged over ${averages.sampleCount} monitored pipeline${averages.sampleCount === 1 ? "" : "s"}`}
+        </span>
+      </div>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        {METRICS.map(({ key, label, warnBelow }) => {
+          const value = averages[key];
+          const isLow = value !== null && value < warnBelow;
+          return (
+            <div key={key} className="rounded-lg border border-border p-3">
+              <p className="text-xs text-text-3">{label}</p>
+              <p className={`mt-1 text-lg font-semibold ${isLow ? "text-amber-700" : "text-foreground"}`}>
+                {formatScorePercent(value)}
+              </p>
+              {isLow && <p className="mt-0.5 text-[11px] text-amber-700">Below {Math.round(warnBelow * 100)}% target</p>}
+            </div>
+          );
+        })}
+      </div>
+      <p className="mt-4 text-xs text-text-3">
+        Same metrics also exported to Prometheus (
+        <code className="font-mono">autorag_faithfulness</code>, etc.) — see the Grafana AIOps
+        dashboard&apos;s AI Quality row for historical trend.
+      </p>
+    </Card>
+  );
+}

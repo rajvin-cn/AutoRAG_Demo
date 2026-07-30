@@ -1,6 +1,9 @@
 "use client";
 
+import { ExternalLink } from "lucide-react";
+
 import { scoreColorClasses, formatScorePercent } from "@/lib/score";
+import { MLFLOW_URL, mlflowExperimentName } from "@/lib/mlflow";
 import type { ExperimentRecord, ExperimentStatus } from "@/lib/experiments";
 
 interface Props {
@@ -41,6 +44,7 @@ export function ExperimentsTable({ records, selectedIds, onToggle }: Props) {
             <th className="px-4 py-3 text-right">Latency (p95)</th>
             <th className="px-4 py-3 text-right">Cost / query</th>
             <th className="px-4 py-3">Date</th>
+            <th className="px-4 py-3">MLflow</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-neutral-800">
@@ -86,6 +90,18 @@ export function ExperimentsTable({ records, selectedIds, onToggle }: Props) {
               </td>
               <td className="px-4 py-3 text-text-3">
                 {new Date(rec.createdAt).toLocaleDateString()}
+              </td>
+              <td className="px-4 py-3">
+                <a
+                  href={MLFLOW_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`Search this experiment in MLflow: ${mlflowExperimentName(rec.pipelineId)}`}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Open
+                </a>
               </td>
             </tr>
           ))}

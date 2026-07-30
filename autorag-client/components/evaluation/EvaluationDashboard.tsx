@@ -231,7 +231,7 @@ function DeploymentGateBanner({ score, adversarialPassed, faithfulnessBlocked, b
       : "Next: check Diagnose for the root cause — the Improver agent will suggest a better configuration.";
 
   const sublabel = faithfulnessBlocked
-    ? "Faithfulness < 0.5: non-bypassable hard block regardless of total score."
+    ? "Faithfulness < 0.70: non-bypassable hard block regardless of total score."
     : !adversarialPassed
       ? "Adversarial benchmark failed: fabricated answer detected."
       : band === "hitl"

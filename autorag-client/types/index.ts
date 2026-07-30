@@ -233,7 +233,7 @@ export interface ScoreResult {
   // `evaluation_run.faithfulness` is `Numeric(4,3) nullable=True`
   // (app/models/evaluation_run.py), null whenever a run fails before
   // Evaluator's Step 6. Never call .toFixed() without a null check.
-  faithfulness: number | null; // < 0.5 = hard block
+  faithfulness: number | null; // below slo.yaml's deployment_gate.faithfulness_hard_floor (0.70 as of ADR-011) = hard block
   // Nullable (13-Jul-2026 fix): backend column is `int | None`
   // (app/models/evaluation_run.py), passed through score.py with no
   // null-coalescing. A null here must render "Not collected", never a

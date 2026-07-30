@@ -8,7 +8,11 @@ import type { PipelineRunSummary } from "@/types";
 
 export const HITL_LOWER = 0.7; // inclusive lower bound for HITL band
 export const DEPLOY_GATE = 0.85; // >= this is deploy-eligible
-export const FAITHFULNESS_HARD_BLOCK = 0.5; // < this is a non-bypassable hard block
+// Mirrors config/production/slo.yaml's deployment_gate.faithfulness_hard_floor
+// (backend source of truth, Rule 86) -- raised from 0.5 to 0.70 on 30-Jul-2026,
+// see .claude/adr/011-frozen-value-governance-update.md. Keep in sync manually;
+// no shared-constants mechanism exists between this repo's frontend and backend.
+export const FAITHFULNESS_HARD_BLOCK = 0.7; // < this is a non-bypassable hard block
 
 export type ScoreBand = "deploy" | "hitl" | "retry";
 
