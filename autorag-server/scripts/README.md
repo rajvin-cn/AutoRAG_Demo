@@ -36,4 +36,4 @@ Recreates one clean "Local Demo Pipeline" by calling the real running API
 (`POST /pipelines` → `POST /ingest` with the `verification/artifacts/cil-annual-report-2025.pdf`
 fixture → `POST /evaluate` → poll `/jobs/{id}` to completion) — the exact
 same code path a real user's browser session hits. No direct SQL inserts, no
-fabricated scores. Requires `autorag-server` running locally at `:8001`.
+fabricated scores. Requires `autorag-server` running locally at `:8000`.

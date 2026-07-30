@@ -4,7 +4,7 @@
 # Requires: uv (Python), node/npm (TypeScript)
 # Install uv: https://docs.astral.sh/uv/getting-started/installation/
 
-.PHONY: help setup lint format typecheck test clean sync-check verify-contracts dev security check-kits post-merge audit-mechanical audit-semantic demo-reset
+.PHONY: help setup lint format typecheck test clean sync-check verify-contracts dev security check-kits post-merge audit-mechanical audit-semantic demo-reset dev-mode1
 
 help:
 	@echo "AutoRAG Architect v4.0 - Available Targets"
@@ -24,6 +24,9 @@ help:
 	@echo ""
 	@echo "Demo:"
 	@echo "  make demo-reset      Truncate runtime data + reseed one clean demo pipeline (local only)"
+	@echo ""
+	@echo "Observability (Mode 1 — Development):"
+	@echo "  make dev-mode1       Start Redis+Prometheus+Grafana+MLflow for native dev (backend on :8000)"
 	@echo ""
 	@echo "Maintenance:"
 	@echo "  make clean           Remove __pycache__, .mypy_cache, .ruff_cache"
@@ -112,6 +115,19 @@ demo-reset:
 	cd autorag-server && ENVIRONMENT=local uv run python scripts/reset_demo.py
 	@echo "==> Seeding clean demo pipeline via live API"
 	cd autorag-server && uv run python scripts/seed_demo.py
+
+# ── Observability (Mode 1 — Development) ──────────────────────────────────────
+# Starts Redis + Prometheus + Grafana + MLflow ONLY (no autorag-server, no
+# autorag-client, no redis-exporter) for Mode 1 (native app, Docker infra).
+# Prometheus scrapes the NATIVE backend at host.docker.internal:8000/metrics.
+# Redis-exporter isn't included — Redis dashboard panels will show no data
+# (known v1 limitation, see observability/README.md §3).
+dev-mode1:
+	@echo "==> Starting Mode 1 infra: Redis + Prometheus + Grafana + MLflow"
+	docker compose -f docker-compose.dev.yml up -d
+	@echo "==> Prometheus: http://localhost:9090 | Grafana: http://localhost:3001 | MLflow: http://localhost:5000"
+	@echo "==> Now start the backend natively: cd autorag-server && uv run uvicorn app.main:app --reload --port 8000"
+	@echo "==> NOTE: redis-exporter not included — Redis cache panels will be empty in this mode"
 
 # ── Security Scan (local mirror of CI security.yml) ──────────────────────────
 security:

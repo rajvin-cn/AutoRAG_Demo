@@ -94,7 +94,7 @@ The system runs **9 specialized AI agents** in a closed loop that never stops �
 | Layer | Technology | Why |
 |-------|-----------|-----|
 | **Backend API** | Python 3.11 + FastAPI | Async engine running all 9 agents, 46 REST endpoints |
-| **Agent Orchestration** | LangGraph + Redis | Deterministic state machine + async worker queue |
+| **Agent Orchestration** | LangGraph | Deterministic state machine — Redis is cache/rate-limiting only, not a task queue |
 | **Frontend** | Next.js 15 + TypeScript + Tailwind CSS | Dashboard for monitoring pipelines, scores, deployments |
 | **Database + Vector + Storage** | Supabase (PostgreSQL + pgvector + Storage) | One managed platform instead of three separate AWS services |
 | **Primary / Fallback AI** | Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 (default) | Automatic failover chain; fully configurable per environment via `CHAT_PROVIDER_ORDER` (e.g. Groq-primary for local dev) without changing this default — see `.claude/docs/CHANGELOG.md`'s 17-Jul-2026 entry |
@@ -127,50 +127,78 @@ Never create a real `.env` containing production credentials from scratch. Full 
 ### Choose Your Development Mode
 
 > **Here to manually test/QA the app, not develop it?** [`project_docs/MVP_VALIDATION_TASK.md`](project_docs/MVP_VALIDATION_TASK.md)
-> uses these exact same mode names and commands — **Mode 2 is the recommended default for
-> testing**, with Mode 1B called out specifically for any destructive test (bulk-delete,
-> drop-table, reset-DB) so it never runs against the shared Supabase Cloud database. No
-> separate numbering to learn — same 5 modes either way.
+> uses these exact same two mode names and commands.
+
+**Two modes only** (simplified 26-Jul-2026 from an earlier 5-mode structure — see
+[.claude/docs/CHANGELOG.md](.claude/docs/CHANGELOG.md) for the migration rationale):
 
 | If you are... | Use |
 |----------------|-----|
-| A new team member, just want to see it run | **Mode 1 — Full Docker (Cloud Database)** |
-| Developing backend/frontend daily | **Mode 2 — Hybrid** |
-| Building APIs only | **Mode 3 — Backend Only** |
-| Building UI only | **Mode 4 — Frontend Only** |
-| Debugging with many backend restarts (ingestion, OCR, embeddings, migrations) | **Mode 2 or 3, switched to Local PostgreSQL** — or **Mode 1B — Full Docker (Local Database)** |
-| Final verification before opening a PR | Switch back to **Supabase Cloud** (whichever mode you're using) |
+| Doing daily development (backend, frontend, RAG pipeline, agents, evaluation) — **recommended default** | **Mode 1 — Development** |
+| Running end-to-end/integration tests, CI/CD validation, a production-like demo | **Mode 2 — Production Simulation** |
+
+Both modes run the backend on **port 8000** — no more mode-dependent port switching.
+
+#### Mode 1 — Development
+
+| Service | Runtime | Port |
+|---|---|---|
+| Frontend (Next.js) | Native | 3000 |
+| Backend (FastAPI) | Native | 8000 |
+| Redis | Docker | 6379 |
+| Prometheus | Docker | 9090 |
+| Grafana | Docker | 3001 |
+| MLflow | Docker | 5000 |
+| Database | Supabase Cloud (default) | — |
+
+#### Mode 2 — Production Simulation
+
+| Service | Runtime | Port |
+|---|---|---|
+| Frontend (Next.js) | Docker | 3000 |
+| Backend (FastAPI) | Docker | 8000 |
+| Redis | Docker | 6379 |
+| Prometheus | Docker | 9090 |
+| Grafana | Docker | 3001 |
+| MLflow | Docker | 5000 |
+| Database | Supabase Cloud (default) | — |
+| Local PostgreSQL | Docker (explicit opt-in override) | 5432 |
+
+Both modes default to **Supabase Cloud** — same connection pooling, pgvector behavior, RLS,
+and storage integration as staging/production, so nothing drifts between dev and prod. Local
+Postgres is available only as an explicit opt-in (`docker-compose.local.yml`), same as before.
 
 ### What is `uv`?
 
-`uv` is a fast Python package and virtual-environment manager (by Astral) that replaces the usual `pip` + `venv` + `pip-tools` combo with one tool. In this repo it's how `autorag-server`'s Python dependencies get installed and run — `uv venv` creates the virtual environment, `uv sync --all-groups` installs every dependency group (including dev/test tools) from the locked `uv.lock`, and `uv run <command>` runs a command inside that environment without you having to `source .venv/bin/activate` first. You only need it for **native-backend modes** (2 and 3) — Docker modes (1 and 1B) install Python dependencies inside the container image instead, so `uv` never touches your host machine there.
+`uv` is a fast Python package and virtual-environment manager (by Astral) that replaces the usual `pip` + `venv` + `pip-tools` combo with one tool. In this repo it's how `autorag-server`'s Python dependencies get installed and run — `uv venv` creates the virtual environment, `uv sync --all-groups` installs every dependency group (including dev/test tools) from the locked `uv.lock`, and `uv run <command>` runs a command inside that environment without you having to `source .venv/bin/activate` first. You only need it for **Mode 1** (native backend) — Mode 2 installs Python dependencies inside the container image instead, so `uv` never touches your host machine there.
 
 ### What Does Docker Containerize?
 
-Docker Compose packages parts of this stack into containers so they run identically on every machine without manual installs of Python, Node, Redis, etc. It does **not** containerize everything in every mode — how much it takes over depends on which mode you pick:
+Docker Compose packages parts of this stack into containers so they run identically on every machine without manual installs of Python, Node, Redis, etc. It does **not** containerize everything in every mode:
 
-- **Mode 1 / 1B (Full Docker)**: the backend, frontend, Redis, Prometheus, and Grafana all run as containers, built from this repo's Dockerfiles and orchestrated by `docker-compose.yml` (Mode 1B layers `docker-compose.local.yml` on top to add a local `pgvector` Postgres container too).
-- **Mode 2 / 3 (Hybrid / Backend Only)**: Docker runs **only Redis** — the backend (via `uv run uvicorn`) and frontend (via `npm run dev`) run natively on your machine for faster hot-reload, since rebuilding a Docker image on every code change is much slower than a native dev server's file-watcher.
-- **Mode 4 (Frontend Only)**: no Docker at all — just the Next.js dev server, pointed at a backend running elsewhere (your own native backend, a teammate's, or a shared dev deployment).
-- **The database** (Supabase Postgres + pgvector) is never containerized except in Mode 1B's explicit local-Postgres opt-in — every other mode talks to Supabase Cloud over the network, container or not.
+- **Mode 1 (Development)**: Docker runs only the *infra* — Redis, Prometheus, Grafana, MLflow (via `docker-compose.dev.yml`). The backend (via `uv run uvicorn`) and frontend (via `npm run dev`) run natively for faster hot-reload, since rebuilding a Docker image on every code change is much slower than a native dev server's file-watcher.
+- **Mode 2 (Production Simulation)**: everything runs in Docker — backend, frontend, Redis, Prometheus, Grafana, MLflow (via `docker-compose.yml`; layer `docker-compose.local.yml` on top for a local Postgres opt-in).
+- **The database** (Supabase Postgres + pgvector) is never containerized except via the explicit local-Postgres opt-in — every other case talks to Supabase Cloud over the network, container or not.
 
-| Component | Mode 1 (Full Docker, Cloud DB) | Mode 1B (Full Docker, Local DB) | Mode 2 (Hybrid) | Mode 3 (Backend Only) | Mode 4 (Frontend Only) |
-|---|---|---|---|---|---|
-| Backend (FastAPI) | Docker container, port 8000 | Docker container, port 8000 | Native `uv run uvicorn`, port 8001 | Native `uv run uvicorn`, port 8001 | Not running |
-| Frontend (Next.js) | Docker container | Docker container | Native `npm run dev` | Not running | Native `npm run dev` |
-| Database | Supabase Cloud | Local Postgres container | Supabase Cloud (or local via `DATABASE_URL`) | Supabase Cloud (or local via `DATABASE_URL`) | N/A — talks to a running backend only |
-| Redis | Docker container | Docker container | Docker container (`redis` service only) | Docker container (`redis` service only) | Not running |
-| Prometheus / Grafana | Docker container | Docker container | Not running | Not running | Not running |
-| Needs `uv` installed? | No | No | Yes | Yes | No |
-| Needs Docker Desktop? | Yes | Yes | Yes (for Redis) | Yes (for Redis) | No |
+| Component | Mode 1 (Development) | Mode 2 (Production Simulation) |
+|---|---|---|
+| Backend (FastAPI) | Native `uv run uvicorn`, port 8000 | Docker container, port 8000 |
+| Frontend (Next.js) | Native `npm run dev` | Docker container |
+| Redis | Docker container | Docker container |
+| Prometheus | Docker container | Docker container |
+| Grafana | Docker container | Docker container |
+| MLflow | Docker container | Docker container |
+| Database | Supabase Cloud (or local via `DATABASE_URL`) | Supabase Cloud (or local Postgres opt-in) |
+| Needs `uv` installed? | Yes | No |
+| Needs Docker Desktop? | Yes (for infra) | Yes |
 
 ### The Intended Team Workflow
 
 ```
-Clone Repository → Get .env from Lead → Choose Launch Mode → Develop Locally → Run Local Tests
+Clone Repository → Get .env from Lead → Choose Mode 1 or 2 → Develop Locally → Run Local Tests
        │
        ▼
-Need Heavy Debugging? ---- No ----> Run Final Verification (Supabase Cloud) ---> Create PR
+Need Heavy Debugging? ---- No ----> Run Final Verification (Mode 2) ---> Create PR
        │
       Yes
        │
@@ -178,14 +206,39 @@ Need Heavy Debugging? ---- No ----> Run Final Verification (Supabase Cloud) --->
 Switch DATABASE_URL to Local PostgreSQL → Finish Debugging → Switch Back to Supabase Cloud
        │
        ▼
-Run Final Verification → Create PR
+Run Final Verification (Mode 2) → Create PR
 ```
 
-### Mode 1 — Full Docker (Cloud Database) — Recommended for New Developers
+### Mode 1 — Development (Recommended default)
 
-**What runs:** Everything inside Docker except the database — Redis, FastAPI backend, Next.js frontend, Prometheus, Grafana. The backend connects to Supabase Cloud.
+**What runs:** Redis, Prometheus, Grafana, and MLflow in Docker (via `docker-compose.dev.yml`); backend and frontend run natively.
 
-> ⚠️ "Full Docker" does **not** mean the database is local — Postgres itself still lives on Supabase Cloud here. For a fully offline local database, use **Mode 1B** below.
+**What you need:** Docker Desktop + Python 3.11 + `uv` + Node.js 20+
+
+```bash
+# Terminal 1 — infra (Redis + Prometheus + Grafana + MLflow)
+make dev-mode1
+# equivalent to: docker compose -f docker-compose.dev.yml up -d
+
+# Terminal 2 — backend
+cd autorag-server
+uv venv && uv sync --all-groups
+uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+# Terminal 3 — frontend
+npm install
+npm run dev --workspace=autorag-client
+```
+
+> ⚠️ **Debugging with many backend restarts?** Terminal 2's native `uv run uvicorn --reload` talks straight to Supabase Cloud every time it restarts. Point `DATABASE_URL` at a local Postgres instead for the duration of that session (`docker-compose.local.yml`).
+>
+> ℹ️ Prometheus scrapes your native backend directly (`host.docker.internal:8000`) — no redis-exporter is included in Mode 1, so Redis-backed dashboard panels (cache hit/miss) show no data. Use Mode 2 if you need those.
+
+Test at http://localhost:8000/docs (Swagger UI — all 46 endpoints).
+
+### Mode 2 — Production Simulation
+
+**What runs:** Everything inside Docker — Redis, FastAPI backend, Next.js frontend, Prometheus, Grafana, MLflow.
 
 **What you need:** Docker Desktop only.
 
@@ -197,11 +250,7 @@ docker compose up -d        # run in background
 docker compose down         # stop everything
 ```
 
-### Mode 1B — Full Docker (Local Database)
-
-**What runs:** Same as Mode 1, plus a local `pgvector`-enabled Postgres container instead of Supabase Cloud — fully offline, fully disposable.
-
-**Use this instead of Mode 1 when:** you're about to do a debugging session with **many backend restarts**. Repeated restarts against the shared Cloud database's direct connection can exhaust its connection limit for every developer sharing it, not just you (this happened for real on 17-Jul-2026 — see [troubleshooting.md](.claude/docs/troubleshooting.md)).
+For a fully offline local database instead of Supabase Cloud (useful for a debugging session with many backend restarts — repeated restarts against the shared Cloud database's direct connection can exhaust its connection limit for every developer sharing it, not just you; this happened for real on 17-Jul-2026, see [troubleshooting.md](.claude/docs/troubleshooting.md)):
 
 ```bash
 # 📍 PROJECT ROOT
@@ -209,51 +258,7 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
 docker compose exec autorag-server uv run alembic upgrade head   # first run only
 ```
 
-Full decision matrix and the `TooManyConnectionsError` incident: [.claude/docs/docker-guide.md](.claude/docs/docker-guide.md).
-
-### Mode 2 — Hybrid (Docker for Infra + Native Backend + Native Frontend)
-
-**What runs:** Docker handles Redis only — backend and frontend run natively for faster reload.
-
-**What you need:** Docker Desktop + Python 3.11 + `uv` + Node.js 20+
-
-```bash
-# Terminal 1 — infra
-docker compose up -d redis
-
-# Terminal 2 — backend
-cd autorag-server
-uv venv && uv sync --all-groups
-uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8001
-
-# Terminal 3 — frontend
-npm install
-npm run dev --workspace=autorag-client
-```
-
-> ⚠️ **Debugging with many backend restarts?** Terminal 2's native `uv run uvicorn --reload` talks straight to Supabase Cloud every time it restarts. Point `DATABASE_URL` at a local Postgres instead for the duration of that session — see Mode 1B.
->
-> ℹ️ Native/hybrid backend runs on **port 8001** (matches `autorag-client/.env`'s `NEXT_PUBLIC_API_URL`); Docker Compose mode (Mode 1/1B) runs the backend on **port 8000** instead (matches `docker-compose.yml`). Don't run both modes at once against the same port.
-
-### Mode 3 — Backend Only (API Development)
-
-```bash
-docker compose up -d redis
-cd autorag-server
-uv venv && uv sync --all-groups
-uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8001
-```
-
-Test at http://localhost:8001/docs (Swagger UI — all 46 endpoints). Same restart-debugging caveat as Mode 2.
-
-### Mode 4 — Frontend Only (UI Development)
-
-```bash
-npm install
-npm run dev --workspace=autorag-client
-```
-
-Set `NEXT_PUBLIC_API_URL` in `autorag-client/.env.local` to point at your backend (default: `http://localhost:8001` for native/hybrid, `http://localhost:8000` for Docker mode).
+Full decision matrix: [.claude/docs/docker-guide.md](.claude/docs/docker-guide.md).
 
 **Full step-by-step walkthrough, prerequisites detail, and every `.env` variable:** [.claude/docs/setup.md](.claude/docs/setup.md).
 
@@ -266,15 +271,17 @@ Set `NEXT_PUBLIC_API_URL` in `autorag-client/.env.local` to point at your backen
 | URL | What you should see |
 |-----|---------------------|
 | http://localhost:3000 | AutoRAG dashboard (login screen) |
-| http://localhost:8000/docs (Mode 1/1B) or :8001/docs (Mode 2/3) | FastAPI Swagger API docs |
-| http://localhost:8000/health (Mode 1/1B) or :8001/health (Mode 2/3) | `{"status":"healthy"}` JSON |
-| http://localhost:9090 | Prometheus metrics UI — **Mode 1/1B (Full Docker) only** |
-| http://localhost:3001 | Grafana dashboards (login: admin / `GRAFANA_PASSWORD` in .env) — **Mode 1/1B only** |
+| http://localhost:8000/docs | FastAPI Swagger API docs (same port, both modes now) |
+| http://localhost:8000/health | `{"status":"healthy"}` JSON |
+| http://localhost:9090 | Prometheus metrics UI (both modes — `make dev-mode1` in Mode 1, automatic in Mode 2) |
+| http://localhost:3001 | Grafana dashboards (login: admin / `GRAFANA_PASSWORD` in .env) — both modes |
+| http://localhost:5000 | MLflow experiment tracking UI — both modes |
 | https://app.supabase.com | Your Supabase project dashboard |
 
-> In Mode 2/3/4, Docker runs Redis only — Prometheus/Grafana aren't started and nothing should
-> be expected at :9090/:3001 in those modes. That's normal, not a broken setup. Also note the
-> backend port itself differs by mode — see the callout in §4.
+> In Mode 1, Prometheus/Grafana/MLflow only start if you ran `make dev-mode1` — nothing at
+> :9090/:3001/:5000 otherwise is expected, not a broken setup. Mode 1's Prometheus has no
+> redis-exporter, so Redis-backed dashboard panels show no data there (known limitation, see
+> [observability/README.md](observability/README.md) §3).
 
 > 🎉 All working? Your setup is complete. Open [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md) → find your team → pick your task.
 
@@ -295,9 +302,10 @@ PROJECT-6-AutoRAG-Architect/
 ├── architecture/        ← Human-readable architecture index
 ├── scripts/              ← Dev setup, stack-sync check, post-PR update utilities
 ├── project_docs/        ← Formal BRD/PRD/Architecture/HLD/LLD documents + full annotated file tree
-├── docker-compose.yml         ← Cloud mode (default)
-├── docker-compose.local.yml   ← Local-mode override (layer with -f, not standalone)
-└── Makefile              ← make lint / make test / make format
+├── docker-compose.yml         ← Mode 2 (Production Simulation) — full stack, Supabase Cloud default
+├── docker-compose.local.yml   ← Local-Postgres override for Mode 2 (layer with -f, not standalone)
+├── docker-compose.dev.yml     ← Mode 1 (Development) infra — Redis+Prometheus+Grafana+MLflow only
+└── Makefile              ← make lint / make test / make format / make dev-mode1
 ```
 
 Full annotated file-by-file tree: [project_docs/PROJECT_TREE.md](project_docs/PROJECT_TREE.md).

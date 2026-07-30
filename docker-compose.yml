@@ -230,6 +230,39 @@ services:
 
     restart: unless-stopped
 
+  # MLflow — experiment tracking. app/services/mlflow_service.py already
+  # expects http://localhost:5000 (app/core/config.py's mlflow_tracking_uri
+  # default) and has been hardened (fail-fast, 1 retry, 5s timeout) since a
+  # real P0.5 incident where a missing local server caused a 4+ min hang —
+  # this just gives it something real to talk to. SQLite backend store +
+  # local filesystem artifacts: developer-convenience bar, not a production
+  # MLflow deployment (ECS uses a real backend store, see specs/deployment.md).
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.14.1
+    container_name: autorag-mlflow
+
+    ports:
+      - "5000:5000"
+
+    volumes:
+      - mlflow_data:/mlflow
+
+    command: >
+      mlflow server
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --default-artifact-root /mlflow/artifacts
+      --host 0.0.0.0
+      --port 5000
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 15s
+      retries: 3
+
+    restart: unless-stopped
+
 volumes:
   redis_data:
     driver: local
@@ -238,4 +271,7 @@ volumes:
     driver: local
 
   grafana_data:
+    driver: local
+
+  mlflow_data:
     driver: local

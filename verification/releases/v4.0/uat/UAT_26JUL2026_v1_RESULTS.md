@@ -3,6 +3,8 @@
 
 This is the single, consolidated results document for the 26-Jul-2026 UAT session. It supersedes all interim/per-run notes from this session (raw logs retained under `evaluation/results/*.log` and `e2e-screenshots/` for audit purposes only — this file is the source of truth).
 
+> **Correction note (30-Jul-2026):** this document's `:8001` backend port references reflect what was genuinely running during this session — preserved as historical record, not edited. The dev-mode restructuring later standardized the backend on **port 8000** in both development modes; see `README.md`'s "Choose Your Development Mode."
+
 ---
 
 ## 1. Executive Summary

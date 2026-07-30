@@ -1,0 +1,160 @@
+# 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
+# MODE 1 — DEVELOPMENT (native app, Docker infra) — v4.0
+#
+# Standalone infra-only stack for Mode 1 (Development): Redis + Prometheus +
+# Grafana + MLflow, scraping a NATIVELY-running backend on the host
+# (uv run uvicorn app.main:app --reload --port 8000), not a Dockerized one.
+#
+# Deliberately does NOT define autorag-server, autorag-client, or
+# redis-exporter — this is intentionally infra-only. Redis-backed dashboard
+# panels (cache hit/miss) will show no data under this file; that's a known,
+# documented v1 limitation, not a bug — see observability/README.md §3.
+#
+# Start:  make dev-mode1
+# Stop:   docker compose -f docker-compose.dev.yml down
+#
+# Do NOT run this alongside Mode 2 (`docker compose up`) — both stacks bind
+# :9090/:3001/:5000/:6379. Stop Mode 2 first if it's running.
+#
+# See docker-compose.yml for Mode 2 (Production Simulation, fully Dockerized).
+
+services:
+
+  # Redis — same definition as Mode 2's, so behavior is identical between modes.
+  redis:
+    image: redis:7-alpine
+    container_name: autorag-redis-dev
+
+    ports:
+      - "6379:6379"
+
+    volumes:
+      - redis_dev_data:/data
+
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.52.0
+    container_name: autorag-prometheus-dev
+
+    ports:
+      - "9090:9090"
+
+    volumes:
+      - ./observability/prometheus/prometheus.dev.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/alerts/autorag-alerts.yml:/etc/prometheus/autorag-alerts.yml:ro
+      - prometheus_dev_data:/prometheus
+
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=7d"
+      - "--web.enable-lifecycle"
+
+    # No depends_on: autorag-server here (unlike Mode 2's prometheus) — the
+    # backend it scrapes runs natively on the host, not as a container in
+    # this compose project, so Compose has no dependency to express.
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:9090/-/healthy || exit 1"
+        ]
+      interval: 30s
+      timeout: 10s
+      start_period: 15s
+      retries: 3
+
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:10.4.3
+    container_name: autorag-grafana-dev
+
+    ports:
+      - "3001:3000"
+
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-changeme_in_env}  # set GRAFANA_PASSWORD in .env
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SERVER_ROOT_URL: http://localhost:3001
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+
+    volumes:
+      - grafana_dev_data:/var/lib/grafana
+      - ./observability/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./observability/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+    depends_on:
+      prometheus:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:3000/api/health || exit 1"
+        ]
+      interval: 30s
+      timeout: 10s
+      start_period: 20s
+      retries: 3
+
+    restart: unless-stopped
+
+  # MLflow — experiment tracking. app/services/mlflow_service.py already
+  # expects http://localhost:5000 (app/core/config.py's mlflow_tracking_uri
+  # default) and has been hardened (fail-fast, 1 retry, 5s timeout) since a
+  # real P0.5 incident where a missing local server caused a 4+ min hang —
+  # this just gives it something real to talk to. SQLite backend store +
+  # local filesystem artifacts: developer-convenience bar, not a production
+  # MLflow deployment (ECS uses a real backend store, see specs/deployment.md).
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.14.1
+    container_name: autorag-mlflow-dev
+
+    ports:
+      - "5000:5000"
+
+    volumes:
+      - mlflow_dev_data:/mlflow
+
+    command: >
+      mlflow server
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --default-artifact-root /mlflow/artifacts
+      --host 0.0.0.0
+      --port 5000
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 15s
+      retries: 3
+
+    restart: unless-stopped
+
+volumes:
+  redis_dev_data:
+    driver: local
+
+  prometheus_dev_data:
+    driver: local
+
+  grafana_dev_data:
+    driver: local
+
+  mlflow_dev_data:
+    driver: local

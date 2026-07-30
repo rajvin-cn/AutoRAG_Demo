@@ -308,10 +308,12 @@ docker compose up -d          # Redis only by default (Supabase Cloud direct, no
                                # docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
 
 # 5. Start autorag-server
-# Note (corrected 26-Jul-2026): autorag-client/.env sets NEXT_PUBLIC_API_URL to
-# port 8001, not the uvicorn default of 8000 -- always pass --port 8001 or the
-# frontend cannot reach the backend. Confirmed repeatedly via live testing.
-cd autorag-server && uv run uvicorn app.main:app --reload --port 8001
+# Note (corrected 26-Jul-2026, session 6 — 2-mode restructure): both dev
+# modes now standardize on port 8000 (autorag-client/.env's
+# NEXT_PUBLIC_API_URL matches). The earlier 8001/8000 split was retired
+# along with the old 5-mode structure -- see CLAUDE.md's Quick Start below
+# and .claude/docs/CHANGELOG.md for the migration rationale.
+cd autorag-server && uv run uvicorn app.main:app --reload --port 8000
 
 # 6. Start autorag-client (new terminal)
 npm run dev --workspace=autorag-client
@@ -320,8 +322,8 @@ npm run dev --workspace=autorag-client
 | URL                             | Purpose            |
 | ------------------------------- | ------------------ |
 | http://localhost:3000           | Next.js Dashboard  |
-| http://localhost:8001/docs      | FastAPI Swagger UI |
-| http://localhost:8001/health    | Health check       |
+| http://localhost:8000/docs      | FastAPI Swagger UI |
+| http://localhost:8000/health    | Health check       |
 | https://app.supabase.com | Supabase Dashboard (Vector + DB + Storage) |
 
 ### Environment Matrix
@@ -379,7 +381,7 @@ When implementing or modifying this codebase, agents MUST:
 7. **Security Integrity** — never log raw API credentials, LLM prompt templates with secrets, or customer PII. Custom PII masking is mandatory before any LLM call.
 8. **Ship vertical slices** — API route + service + repository + migration + tests in the same change when adding a feature.
 9. **Preserve backward compatibility** — keep OpenAPI synchronized and never break existing endpoint contracts without a version bump.
-10. **Regenerate frontend API types after any backend route/schema change** — run `cd autorag-client && npm run generate:api-types` (requires the backend running locally at `:8001`) and commit the resulting `autorag-client/types/generated-api.ts` diff in the same PR. `make sync-check` runs `scripts/check-api-contract.sh`, which fails the build if this file is stale against the live backend's OpenAPI schema — added 11-Jul-2026 after a full-contract audit found the backend and frontend had silently drifted apart on 21 of 27 endpoints (see `verification/releases/v4.0/reports/SESSION_HISTORY.md`'s 11-Jul-2026 entry and `docs/API_SPEC.md` v1.1 changelog). This is the enforcement mechanism for the monorepo rule below.
+10. **Regenerate frontend API types after any backend route/schema change** — run `cd autorag-client && npm run generate:api-types` (requires the backend running locally at `:8000`) and commit the resulting `autorag-client/types/generated-api.ts` diff in the same PR. `make sync-check` runs `scripts/check-api-contract.sh`, which fails the build if this file is stale against the live backend's OpenAPI schema — added 11-Jul-2026 after a full-contract audit found the backend and frontend had silently drifted apart on 21 of 27 endpoints (see `verification/releases/v4.0/reports/SESSION_HISTORY.md`'s 11-Jul-2026 entry and `docs/API_SPEC.md` v1.1 changelog). This is the enforcement mechanism for the monorepo rule below.
 
 ### AI Coding Assistant Expectations
 

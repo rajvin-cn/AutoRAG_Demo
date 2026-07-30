@@ -6,6 +6,8 @@
 
 **Status legend**: ✅ Pass · ⚠️ Warning · ❌ Fail · ⏳ Deferred · ℹ️ Not Applicable
 
+> **Correction note (30-Jul-2026):** this document's `:8001` backend port references reflect what was genuinely running during this audit — preserved as historical record, not edited. The dev-mode restructuring later standardized the backend on **port 8000** in both development modes; see `README.md`'s "Choose Your Development Mode."
+
 **Scope note**: Part 1 found the Grafana container never started (surface-level `docker ps` check only). Per user instruction, a dedicated **Part 24 — Grafana Deep Verification** has been added to the end of the audit sequence to actually start Grafana and confirm dashboards load/render, rather than relying on that surface finding alone.
 
 ---

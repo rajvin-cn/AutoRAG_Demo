@@ -8,7 +8,7 @@
 # Added: 11-Jul-2026
 
 param(
-  [string]$ApiBaseUrl = "http://localhost:8001"
+  [string]$ApiBaseUrl = "http://localhost:8000"
 )
 
 $root = Split-Path $PSScriptRoot -Parent
@@ -24,7 +24,7 @@ try {
   Invoke-WebRequest -Uri "$ApiBaseUrl/health" -TimeoutSec 5 -UseBasicParsing | Out-Null
 } catch {
   Write-Host "[SKIP] Backend not reachable at $ApiBaseUrl -- start it and re-run:" -ForegroundColor Yellow
-  Write-Host "       cd autorag-server; `$env:ENVIRONMENT='local'; uv run uvicorn app.main:app --port 8001"
+  Write-Host "       cd autorag-server; `$env:ENVIRONMENT='local'; uv run uvicorn app.main:app --port 8000"
   Remove-Item $tmp -Force -ErrorAction SilentlyContinue
   exit 0
 }

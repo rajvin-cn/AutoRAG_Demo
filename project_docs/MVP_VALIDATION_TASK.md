@@ -179,51 +179,24 @@ This is genuinely your own, isolated environment — nothing you do here affects
 <a name="3-launch-modes"></a>
 ## 3. Launch Modes — Pick One
 
-**Same 5 modes as [README.md](../README.md)'s "Choose Your Development Mode," listed here in the same 1 → 4 order — same names, same commands.** For QA testing, use **Mode 2** by default; the others exist for specific situations noted below.
+**Same 2 modes as [README.md](../README.md)'s "Choose Your Development Mode" — same names, same commands.** (Session note: the old 5-mode structure — Mode 1/1B/2/3/4 — was retired in favor of this 2-mode model; the backend port was standardized to 8000 in both modes at the same time.) For QA testing, use **Mode 1** by default; Mode 2 exists for production-parity/full-Docker testing.
 
 | Mode | Runs in Docker | Runs natively | Database | Use it when |
 |---|---|---|---|---|
-| 1 | Redis, backend, frontend, Prometheus, Grafana | — | Supabase Cloud | No Python/Node installed; want it running fast |
-| 1B | Same as Mode 1 | — | Local, throwaway Postgres | Any destructive test (bulk-delete, drop-table, reset-DB) |
-| **✅ 2 — RECOMMENDED** | **Redis only** | **Backend + frontend** | **Supabase Cloud** | **Default — use unless a row above/below applies** |
-| 3 | Redis only | Backend | Supabase Cloud | Testing API endpoints via Swagger, no UI |
-| 4 | — | Frontend | *(needs a running backend elsewhere)* | Frontend-only checks against an already-running backend |
+| **✅ 1 — Development (RECOMMENDED)** | **Redis, Prometheus, Grafana, MLflow** | **Backend + frontend** | **Supabase Cloud** | **Default — fastest reload for day-to-day testing** |
+| 2 — Production Simulation | Everything (frontend, backend, Redis, Prometheus, Grafana, MLflow) | — | Supabase Cloud (local Postgres opt-in override) | Full-Docker/production-parity checks; no Python/Node installed |
 
 ---
 
-### Mode 1 — Full Docker (zero local setup)
+### Mode 1 — Development (recommended default)
 
-**What's running:** Everything — Redis, backend, frontend, Prometheus, Grafana — all inside Docker containers. You don't need Python or Node installed at all, only Docker Desktop. Database is still **Supabase Cloud** (Docker does not make the database local — see Mode 1B for that).
-
-```bash
-docker compose up --build   # first run — builds images (2-3 min)
-docker compose up           # subsequent runs
-docker compose down         # stop everything
-```
-
-Use this only if Mode 2's native backend/frontend setup (Python + `uv`, Node) isn't available on your machine — Mode 2 reloads faster for repeated testing.
-
-### Mode 1B — Full Docker, Local Database (destructive testing only)
-
-**What's running:** Same as Mode 1, but with an added throwaway local Postgres container instead of Supabase Cloud — fully offline, fully disposable.
+**What's running:** Redis, Prometheus, Grafana, and MLflow inside Docker containers (`make dev-mode1`). The backend and frontend run natively on your machine for faster reload. Your actual database is **Supabase Cloud**, set via `DATABASE_URL` in your `.env` — nothing database-related runs on your machine.
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.local.yml up -d redis postgres
-# then point DATABASE_URL in your .env at the local Postgres connection string
-# shown in docker-compose.local.yml, and continue with Terminal 2/3 as in Mode 2
-```
-
-**⚠️ Use this — not Mode 1/2 — for any destructive test.** Your `.env` under Mode 1/2 points at a **real, shared Supabase project** used by every other tester. Bulk-delete, drop-table, or "wipe and reset" tests run there could erase someone else's in-progress work. Mode 1B's database is yours alone to break.
-
-### Mode 2 — Hybrid (recommended default for testing)
-
-**What's running:** Redis inside a Docker container (a small local caching/queue helper — not your database). The backend and frontend run natively on your machine for faster reload. Your actual database is **Supabase Cloud**, set via `DATABASE_URL` in your `.env` — nothing database-related runs on your machine.
-
-```bash
-# Terminal 1 — Redis only
-docker compose up -d redis
+# Terminal 1 — infra (Redis + Prometheus + Grafana + MLflow)
+make dev-mode1
 # No Docker / Windows without Docker: install Memurai instead (https://www.memurai.com/)
-# — it runs automatically as a background service, no command needed.
+# for Redis — it runs automatically as a background service, no command needed.
 
 # Terminal 2 — Backend
 cd autorag-server && uv run uvicorn app.main:app --reload --port 8000
@@ -234,26 +207,27 @@ cd autorag-client && npm run dev
 # once ready, open http://localhost:3000 in your browser
 ```
 
-> **Why `docker compose up -d redis` and not just `docker compose up -d`?** `docker-compose.yml` defines 6 services total (Redis, Prometheus, Grafana, and a second, containerized copy of the backend/frontend). Leaving off `redis` starts all 6 — including a backend/frontend pair that would collide with the ones you're about to start natively in Terminal 2/3. Always keep `redis` at the end of that command.
+Test directly at http://localhost:8000/docs (Swagger UI, all 46 endpoints) if you need to isolate whether a bug is in the API or the UI.
 
-### Mode 3 — Backend Only
+### Mode 2 — Production Simulation
 
-**What's running:** Redis in Docker, backend natively — no frontend process at all.
-
-```bash
-docker compose up -d redis
-cd autorag-server && uv run uvicorn app.main:app --reload --port 8000
-```
-
-Test directly at http://localhost:8000/docs (Swagger UI, all 46 endpoints) — useful for isolating whether a bug is in the API or the UI.
-
-### Mode 4 — Frontend Only
-
-**What's running:** Only the frontend, natively — it needs a backend already reachable somewhere (set `NEXT_PUBLIC_API_URL` in `autorag-client/.env.local` to point at it, default `http://localhost:8000`).
+**What's running:** Everything — Redis, backend, frontend, Prometheus, Grafana, MLflow — all inside Docker containers. You don't need Python or Node installed at all, only Docker Desktop. Database is still **Supabase Cloud** by default (Docker does not make the database local — a throwaway local Postgres is available only as an explicit opt-in override, see below).
 
 ```bash
-cd autorag-client && npm run dev
+docker compose up --build   # first run — builds images (2-3 min)
+docker compose up           # subsequent runs
+docker compose down         # stop everything
 ```
+
+**Local, throwaway database (destructive testing only):**
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
+# points DATABASE_URL at the local Postgres connection string shown in
+# docker-compose.local.yml instead of Supabase Cloud
+```
+
+**⚠️ Use the local-Postgres override — not the default Mode 1/2 Supabase Cloud connection — for any destructive test.** Your `.env` under the default setup points at a **real, shared Supabase project** used by every other tester. Bulk-delete, drop-table, or "wipe and reset" tests run there could erase someone else's in-progress work. The local override's database is yours alone to break.
 
 ### What you don't need to worry about
 
@@ -657,6 +631,8 @@ Signature:
 ### AI-Assisted Pre-Release Summary (26-Jul-2026, session 3)
 
 Complements the blank tester template above — a synthesized release-readiness summary from this session's full validation cycle (E2E lifecycle, live `metric_averages` verification, retrieval-quality root cause, UAT findings closure, Observer audit). Not a substitute for a human tester's own sign-off above; a starting point for one.
+
+> **Correction note (30-Jul-2026):** the native backend port used below (`8001`) reflects what was genuinely running during this 26-Jul-2026 session, preserved as historical record. The dev-mode restructuring later that changed the native backend port standard to `8000` for both development modes — see [README.md](../README.md)'s "Choose Your Development Mode."
 
 **System Status**
 

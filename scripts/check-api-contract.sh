@@ -20,7 +20,7 @@ set -uo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root/autorag-client" || exit 1
 
-API_BASE_URL="${API_BASE_URL:-http://localhost:8001}"
+API_BASE_URL="${API_BASE_URL:-http://localhost:8000}"
 COMMITTED="types/generated-api.ts"
 TMP="$(mktemp)"
 
@@ -29,7 +29,7 @@ echo "========================================================"
 
 if ! curl -s -o /dev/null -m 5 "$API_BASE_URL/health"; then
   echo "[SKIP] Backend not reachable at $API_BASE_URL -- start it and re-run:"
-  echo "       cd autorag-server && ENVIRONMENT=local uv run uvicorn app.main:app --port 8001"
+  echo "       cd autorag-server && ENVIRONMENT=local uv run uvicorn app.main:app --port 8000"
   echo "       (CI: the workflow that runs this check must boot the backend service first)"
   rm -f "$TMP"
   exit 0

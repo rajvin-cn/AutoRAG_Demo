@@ -12,7 +12,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:smoke": "cross-env RUN_FULL_STACK_E2E=1 playwright test manual-run.spec.ts closed-loop.spec.ts",
-    "generate:api-types": "openapi-typescript http://localhost:8001/openapi.json -o types/generated-api.ts"
+    "generate:api-types": "openapi-typescript http://localhost:8000/openapi.json -o types/generated-api.ts"
   },
   "dependencies": {
     "@radix-ui/react-alert-dialog": "^1.1.18",

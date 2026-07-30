@@ -1,0 +1,48 @@
+# prometheus.dev.yml — AutoRAG Architect
+# MODE 1 — DEVELOPMENT CONFIG v4.0 (native app, Docker infra)
+#
+# Used by: docker-compose.dev.yml (prometheus service)
+# Targets: host.docker.internal — reaches the NATIVELY-running backend
+#          (uv run uvicorn app.main:app --reload --port 8000) on the host,
+#          NOT a container. Relies on Docker Desktop's host.docker.internal
+#          DNS resolution (works on Windows/Mac by default).
+#
+# No redis-exporter job — docker-compose.dev.yml doesn't run one (v1
+# limitation, documented not hidden). Redis-backed dashboard panels will
+# show no data under this config; use Mode 2 (prometheus.local.yml) if you
+# need Redis metrics.
+#
+# ⚠️  DO NOT use this file for Mode 2 (Production Simulation) — use
+#     prometheus.local.yml there, which targets the Dockerized backend.
+#
+# Reload without restart:
+#   curl -X POST http://localhost:9090/-/reload
+
+global:
+  scrape_interval: 15s          # how often to scrape targets
+  evaluation_interval: 15s      # how often to evaluate alert rules
+  scrape_timeout: 10s
+
+# Alert rules — same file as Mode 2/staging/production
+rule_files:
+  - "/etc/prometheus/autorag-alerts.yml"
+
+scrape_configs:
+
+  # ── Native FastAPI backend (host.docker.internal reaches the host's :8000) ──
+  - job_name: "autorag-api"
+    static_configs:
+      - targets: ["host.docker.internal:8000"]
+        labels:
+          service: "autorag-api"
+          environment: "dev"
+    metrics_path: "/metrics"
+    scrape_interval: 15s
+
+  # ── Prometheus self-monitoring ────────────────────────────────────────────
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+        labels:
+          service: "prometheus"
+          environment: "dev"

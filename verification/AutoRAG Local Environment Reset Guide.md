@@ -93,8 +93,10 @@ Verify these ports are free:
 
 - 3000
 - 8000
-- 8001
 - 6379
+- 9090 (Prometheus)
+- 3001 (Grafana)
+- 5000 (MLflow)
 
 ---
 
@@ -225,18 +227,18 @@ Leave production buckets unchanged.
 
 # Phase 8 — Restart Services
 
-Start services in order.
+Start services in order (Mode 1 — Development; see [README.md](../README.md)'s "Choose Your Development Mode").
 
-1. Redis
+1. Infra (Redis + Prometheus + Grafana + MLflow)
 
 ```bash
-docker compose up -d redis
+make dev-mode1
 ```
 
 2. Backend
 
 ```bash
-cd autorag-server && uv run uvicorn app.main:app --reload --port 8001
+cd autorag-server && uv run uvicorn app.main:app --reload --port 8000
 ```
 
 3. Frontend

@@ -50,6 +50,13 @@
 > backend the frontend cannot reach. Start the backend with `uv run uvicorn app.main:app --reload
 > --port 8001` and use `:8001` in every curl example below instead of `:8000`.
 >
+> **30-Jul-2026 — superseded by port standardization**: the 8001/8000 split described in the note
+> above no longer exists. The dev-mode restructuring standardized the backend on **port 8000** in
+> both development modes and updated `autorag-client/.env` to match — see [README.md](../README.md)'s
+> "Choose Your Development Mode." This document's original (pre-26-Jul) commands using `:8000` are
+> correct again; the 26-Jul-2026 note above is preserved as historical record of a real, since-fixed
+> misconfiguration, not current guidance.
+>
 > **26-Jul-2026 — schema corrections**: (1) migration head is now **0019**, not 0013/0016 as stated
 > in various places below (confirmed via `alembic current` this session — see
 > `verification/AutoRAG Local Environment Reset Guide.md`); (2) Layer 10's claim of a real
