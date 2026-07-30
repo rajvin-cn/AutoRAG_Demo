@@ -32,7 +32,16 @@ from jinja2 import Template
 from app.core.database import AsyncSessionLocal
 from app.core.exceptions import EvaluationFailedError
 from app.core.state import GraphState
-from app.metrics import ORG_ADVERSARIAL_PASS_RATE, ORG_SCORE_AVG
+from app.metrics import (
+    ANSWER_RELEVANCY,
+    CONTEXT_PRECISION,
+    CONTEXT_RECALL,
+    FAITHFULNESS,
+    ORG_ADVERSARIAL_PASS_RATE,
+    ORG_SCORE_AVG,
+    RECALL_AT_5,
+    UNIFIED_SCORE,
+)
 from app.services.adversarial_service import AdversarialService
 from app.services.evaluation_service import EvaluationService
 from app.services.ground_truth_service import resolve_relevant_ids
@@ -398,6 +407,33 @@ async def evaluator_node(state: GraphState) -> GraphState:
         ORG_ADVERSARIAL_PASS_RATE.labels(organization_id=str(_org_id_for_metric)).set(
             adversarial_pass_rate
         )
+
+        # Observability restructure (26-Jul-2026): real Prometheus exposition
+        # of the Unified Score under its correctly-named metric, plus the 5
+        # RAGAS sub-scores that previously never left GraphState/Postgres/
+        # MLflow -- see app/metrics.py's "AI Quality Metrics" section for the
+        # full rationale (bounded-label design, why run_id/experiment_id are
+        # deliberately excluded as labels).
+        _pipeline_id_for_metric = state.get("pipeline_id")
+        _provider_for_metric = state.get("llm_provider_used") or "unknown"
+        if _pipeline_id_for_metric:
+            _metric_labels = {
+                "organization_id": str(_org_id_for_metric),
+                "pipeline_id": str(_pipeline_id_for_metric),
+                "provider": str(_provider_for_metric),
+            }
+            UNIFIED_SCORE.labels(**_metric_labels).set(unified_score)
+            FAITHFULNESS.labels(**_metric_labels).set(faithfulness)
+            CONTEXT_PRECISION.labels(**_metric_labels).set(_precision_raw)
+            CONTEXT_RECALL.labels(**_metric_labels).set(_recall_raw)
+            ANSWER_RELEVANCY.labels(**_metric_labels).set(_relevancy_raw)
+            # Recall@5 is only ever real when ground-truth relevant_ids exist
+            # (evaluation_mode=FULL) -- never fabricate a 0 for the
+            # diagnostic-mode case, matching extended_scores's own
+            # NOT_COLLECTED semantics (see recall_at_5_measured above).
+            _recall_at_5_for_metric = extended_scores.get("recall_at_5")
+            if _recall_at_5_for_metric is not None:
+                RECALL_AT_5.labels(**_metric_labels).set(_recall_at_5_for_metric)
 
     # P0.6-3 (13-Jul-2026): persisted evidence trail — score.py must be able
     # to explain unified_score from stored data alone, without GraphState.

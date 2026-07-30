@@ -160,8 +160,8 @@ ORG_COST_USD = Counter(
     ["organization_id"],
 )
 
-ORG_SCORE_AVG = Gauge(
-    "autorag_org_score_avg",
+UNIFIED_SCORE = Gauge(
+    "autorag_unified_score",
     # Corrected 24-Jul-2026 (R-051, release audit): previously documented as
     # a "rolling average (last 10 runs)" but was never actually set anywhere
     # in the codebase -- the UnifiedScoreDrop alert queried a *different*,
@@ -170,7 +170,24 @@ ORG_SCORE_AVG = Gauge(
     # compute_unified_score() -- one real value per evaluation run, not a
     # true rolling average (Prometheus's own rate()/avg_over_time() can
     # compute that from this raw series if wanted later).
-    "Most recent Unified Score per organization, set on every real evaluation run",
+    #
+    # Renamed 26-Jul-2026 (observability restructure): the old name
+    # `autorag_org_score_avg` was itself misleading -- it was never an
+    # average, just this same per-run Unified Score value under a name that
+    # implied aggregation. `ORG_SCORE_AVG` kept below as a deprecated alias
+    # (same value, dual .set() in evaluator.py) for one release before
+    # removal, so existing dashboards/alerts referencing the old name don't
+    # silently go dark mid-migration.
+    "Most recent Unified Score per pipeline, set on every real evaluation run",
+    ["organization_id", "pipeline_id", "provider"],
+)
+
+ORG_SCORE_AVG = Gauge(
+    "autorag_org_score_avg",
+    # DEPRECATED 26-Jul-2026, remove after v4.1 -- use UNIFIED_SCORE
+    # (autorag_unified_score) instead. Kept as a same-value alias for one
+    # release so existing dashboards/alerts don't go dark mid-migration.
+    "DEPRECATED -- use autorag_unified_score. Most recent Unified Score per organization.",
     ["organization_id"],
 )
 
@@ -184,6 +201,58 @@ ORG_ADVERSARIAL_PASS_RATE = Gauge(
     # ORG_SCORE_AVG, same pattern.
     "Most recent adversarial Q&A benchmark pass rate per organization, set on every real evaluation run",
     ["organization_id"],
+)
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 5b. AI Quality Metrics — RAGAS sub-scores (observability restructure, 26-Jul-2026)
+# ─────────────────────────────────────────────────────────────────────────────
+# Prior to this, only the aggregate Unified Score reached Prometheus --
+# Faithfulness/Context Precision/Context Recall/Answer Relevancy/Recall@5
+# lived only in GraphState (ephemeral), a Postgres JSONB blob
+# (evaluation_runs.ragas_metrics), and/or MLflow, so Grafana could never
+# answer "is Faithfulness dropping?" These 5 Gauges close that gap.
+#
+# Labels deliberately bounded (organization_id, pipeline_id, provider --
+# small, finite value sets). Deliberately NOT labeled with run_id/
+# experiment_id/deployment_id/query_id/document_id/user_id -- those are
+# effectively unbounded and would create a new time series per unique
+# value, degrading Prometheus performance (label-cardinality anti-pattern).
+# That data stays queryable via Postgres (evaluation_runs) and MLflow,
+# which are built for high-cardinality historical lookups; Prometheus is not.
+#
+# Wired in evaluator.py -- .set() is skipped (not defaulted to 0) whenever a
+# metric is None/uncollected (e.g. Recall@5 with no ground truth), matching
+# this codebase's "never fabricate" discipline.
+
+FAITHFULNESS = Gauge(
+    "autorag_faithfulness",
+    "Most recent Faithfulness score (RAGAS) per pipeline, set on every real evaluation run",
+    ["organization_id", "pipeline_id", "provider"],
+)
+
+CONTEXT_PRECISION = Gauge(
+    "autorag_context_precision",
+    "Most recent Context Precision score (RAGAS) per pipeline, set on every real evaluation run",
+    ["organization_id", "pipeline_id", "provider"],
+)
+
+CONTEXT_RECALL = Gauge(
+    "autorag_context_recall",
+    "Most recent Context Recall score (RAGAS) per pipeline, set on every real evaluation run",
+    ["organization_id", "pipeline_id", "provider"],
+)
+
+ANSWER_RELEVANCY = Gauge(
+    "autorag_answer_relevancy",
+    "Most recent Answer Relevancy score (RAGAS) per pipeline, set on every real evaluation run",
+    ["organization_id", "pipeline_id", "provider"],
+)
+
+RECALL_AT_5 = Gauge(
+    "autorag_recall_at_5",
+    "Most recent Retrieval Recall@5 per pipeline -- only set when real ground-truth "
+    "relevant_ids exist for the query (evaluation_mode=FULL); absent otherwise, never fabricated",
+    ["organization_id", "pipeline_id", "provider"],
 )
 
 # ─────────────────────────────────────────────────────────────────────────────
