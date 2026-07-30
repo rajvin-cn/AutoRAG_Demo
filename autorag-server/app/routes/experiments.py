@@ -128,6 +128,16 @@ async def list_experiments(
                 "quality": float(run.quality) if run.quality is not None else None,
                 "latency_p95_ms": float(run.latency_p95_ms) if run.latency_p95_ms is not None else None,
                 "cost_usd": float(run.cost_usd) if run.cost_usd is not None else None,
+                # Real column as of migration 0020 (31-Jul-2026). This
+                # codebase's provider string (e.g. "gemini-flash-3.5")
+                # already IS the specific model identifier -- no separate
+                # "model" field exists or is fabricated here.
+                "llm_provider_used": run.llm_provider_used,
+                # From ragas_metrics JSONB -- only present when ground-truth
+                # relevant_ids existed for the run (evaluation_mode=FULL);
+                # absent otherwise, never fabricated (matches score.py's
+                # existing recall_at_5_measured discipline).
+                "recall_at_5": (run.ragas_metrics or {}).get("recall_at_5"),
                 "status": run.status,
                 "created_at": (
                     run.created_at.isoformat() if run.created_at else None

@@ -87,6 +87,7 @@ class EvaluationRepository:
         adversarial_passed: bool | None = None,
         status: str | None = None,
         agent_execution_metadata: dict | None = None,
+        llm_provider_used: str | None = None,
     ) -> None:
         """Update score components on an evaluation_run.
 
@@ -125,6 +126,8 @@ class EvaluationRepository:
             values["status"] = status
         if agent_execution_metadata is not None:
             values["agent_execution_metadata"] = agent_execution_metadata
+        if llm_provider_used is not None:
+            values["llm_provider_used"] = llm_provider_used
 
         stmt = (
             update(EvaluationRun)

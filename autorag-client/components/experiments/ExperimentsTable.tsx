@@ -39,8 +39,11 @@ export function ExperimentsTable({ records, selectedIds, onToggle }: Props) {
             </th>
             <th className="px-4 py-3">Pipeline</th>
             <th className="px-4 py-3">Version</th>
+            <th className="px-4 py-3">Provider / Model</th>
             <th className="px-4 py-3">Status</th>
             <th className="px-4 py-3 text-right">Unified Score</th>
+            <th className="px-4 py-3 text-right">Faithfulness</th>
+            <th className="px-4 py-3 text-right">Recall@5</th>
             <th className="px-4 py-3 text-right">Latency (p95)</th>
             <th className="px-4 py-3 text-right">Cost / query</th>
             <th className="px-4 py-3">Date</th>
@@ -64,6 +67,7 @@ export function ExperimentsTable({ records, selectedIds, onToggle }: Props) {
               </td>
               <td className="px-4 py-3 font-medium text-neutral-100">{rec.pipelineName}</td>
               <td className="px-4 py-3 font-mono text-text-2">v{rec.version}</td>
+              <td className="px-4 py-3 font-mono text-xs text-text-2">{rec.provider ?? "—"}</td>
               <td className="px-4 py-3">
                 <span
                   className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-medium ${STATUS_CLASSES[rec.status]}`}
@@ -81,6 +85,12 @@ export function ExperimentsTable({ records, selectedIds, onToggle }: Props) {
                 ) : (
                   <span className="text-neutral-600">—</span>
                 )}
+              </td>
+              <td className="px-4 py-3 text-right font-mono text-text-2">
+                {formatScorePercent(rec.faithfulness)}
+              </td>
+              <td className="px-4 py-3 text-right font-mono text-text-2">
+                {formatScorePercent(rec.recallAt5)}
               </td>
               <td className="px-4 py-3 text-right font-mono text-text-2">
                 {rec.latencyMs !== null ? `${Math.round(rec.latencyMs)} ms` : "—"}

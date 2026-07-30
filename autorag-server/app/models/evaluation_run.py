@@ -106,6 +106,11 @@ class EvaluationRun(Base):
         Integer, nullable=True
     )  # < 3000 required
     cost_usd: Mapped[float | None] = mapped_column(Numeric(10, 6), nullable=True)
+    # Migration 0020 (31-Jul-2026) -- same value already feeding the
+    # Prometheus `provider` label (app/metrics.py); this codebase's provider
+    # string (e.g. "gemini-flash-3.5") already IS the specific model
+    # identifier, not a generic vendor name -- no separate model column.
+    llm_provider_used: Mapped[str | None] = mapped_column(String(50), nullable=True)
 
     # Adversarial gate — must be TRUE for deploy eligibility
     adversarial_passed: Mapped[bool] = mapped_column(
@@ -169,7 +174,7 @@ class EvaluationRun(Base):
             return False  # hard block — non-bypassable
         if not self.adversarial_passed:
             return False
-        return (self.unified_score or 0.0) >= gate_config["unified_score_min"]
+        return bool((self.unified_score or 0.0) >= gate_config["unified_score_min"])
 
     def __repr__(self) -> str:
         return f"<EvaluationRun run={self.run_id} score={self.unified_score} eligible={self.is_deploy_eligible}>"

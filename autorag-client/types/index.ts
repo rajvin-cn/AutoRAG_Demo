@@ -499,6 +499,14 @@ export interface ExperimentApiRecord {
   quality: number | null;
   latency_p95_ms: number | null;
   cost_usd: number | null;
+  // Real column as of migration 0020 (31-Jul-2026) -- this codebase's
+  // provider string (e.g. "gemini-flash-3.5") already IS the specific model
+  // identifier, not a generic vendor name -- there is no separate "model".
+  llm_provider_used: string | null;
+  // From ragas_metrics JSONB -- only present when ground-truth relevant_ids
+  // existed for the run (evaluation_mode=FULL); null otherwise, never
+  // fabricated (mirrors score.py's recall_at_5_measured discipline).
+  recall_at_5: number | null;
   status: string;
   created_at: string | null;
 }
@@ -680,6 +688,10 @@ export interface Deployment {
   deployed_at: string | null;
   promoted_at: string | null;
   rolled_back_at: string | null;
+  // Real column as of migration 0021 (31-Jul-2026) -- was accepted by
+  // POST /deploy/rollback and logged to audit_log, but never persisted or
+  // returned here before.
+  rollback_reason: string | null;
   created_at: string;
 }
 

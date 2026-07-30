@@ -8,6 +8,7 @@ import { useDeployment } from "@/hooks/use-deployment";
 import { apiClient } from "@/services/api-client";
 import { pipelineDisplayName } from "@/lib/format";
 import { scoreBand, isHardBlock, DEPLOY_GATE, FAITHFULNESS_HARD_BLOCK, formatScorePercent } from "@/lib/score";
+import { parseRagasBreakdown } from "@/lib/observer";
 import { MLFLOW_URL, mlflowExperimentName } from "@/lib/mlflow";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UnifiedScoreGauge } from "@/components/evaluation/UnifiedScoreGauge";
@@ -105,6 +106,7 @@ export function DeploymentCenter() {
                 </div>
                 <ReadinessBanner unifiedScore={pipeline.latest_run?.unified_score ?? null} score={score} />
               </div>
+              {score && <QualityGateSummary score={score} />}
               {score && <CostLatencyPanel score={score} />}
               <a
                 href={MLFLOW_URL}
@@ -141,6 +143,51 @@ export function DeploymentCenter() {
           </section>
         </>
       )}
+    </div>
+  );
+}
+
+/**
+ * Quality Gate summary — the individual metrics ReadinessBanner's headline
+ * decision is derived from, laid out side by side so a reviewer can see
+ * *why* without re-deriving it. Reuses the same RAGAS parsing as the
+ * Observer page's AIQualityPanel (lib/observer.ts) — same source data.
+ */
+function QualityGateSummary({ score }: { score: ScoreResult }) {
+  const ragas = parseRagasBreakdown(score.ragas_metrics);
+  const decision = score.unified_score === null
+    ? "No score"
+    : isHardBlock(score.faithfulness) || !score.adversarial_passed
+      ? "Hard Block"
+      : scoreBand(score.unified_score) === "deploy"
+        ? "Deploy Eligible"
+        : scoreBand(score.unified_score) === "hitl"
+          ? "HITL Required"
+          : "Retry Required";
+
+  const rows: { label: string; value: string }[] = [
+    { label: "Unified Score", value: formatScorePercent(score.unified_score) },
+    { label: "Faithfulness", value: formatScorePercent(score.faithfulness) },
+    { label: "Context Precision", value: formatScorePercent(ragas.context_precision) },
+    { label: "Context Recall", value: formatScorePercent(ragas.context_recall) },
+    { label: "Answer Relevancy", value: formatScorePercent(ragas.answer_relevancy) },
+    { label: "Recall@5", value: formatScorePercent(ragas.recall_at_5) },
+  ];
+
+  return (
+    <div className="rounded-lg border border-border bg-accent/5 p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-text-3">Quality Gate Summary</h4>
+        <span className="text-xs font-semibold text-foreground">{decision}</span>
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {rows.map((r) => (
+          <div key={r.label}>
+            <p className="text-[11px] text-text-3">{r.label}</p>
+            <p className="font-mono text-sm font-semibold text-foreground">{r.value}</p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

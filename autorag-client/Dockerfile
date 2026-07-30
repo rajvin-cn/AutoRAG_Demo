@@ -40,6 +40,11 @@ COPY . .
 # Build-time env vars (non-secret NEXT_PUBLIC_* only — never inject secrets here)
 ARG NEXT_PUBLIC_API_URL=http://localhost:8000
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+# Labels the active dev mode for Settings' "Environment & Infrastructure"
+# display -- default "1" matches Mode 1 (native dev, doesn't run this
+# Dockerfile); docker-compose.yml overrides to "2" for Mode 2 builds.
+ARG NEXT_PUBLIC_DEV_MODE=1
+ENV NEXT_PUBLIC_DEV_MODE=$NEXT_PUBLIC_DEV_MODE
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 # Skip ESLint during Docker build to avoid module resolution issues

@@ -121,6 +121,13 @@ services:
 
       args:
         NEXT_PUBLIC_API_URL: http://localhost:8000
+        # Build-time only (Next.js inlines NEXT_PUBLIC_* at `next build`, not
+        # read at runtime like the `environment:` block below) -- labels
+        # which of the 2 documented dev modes this build is, for Settings'
+        # "Active Development Mode" display (31-Jul-2026 gap closure). Not a
+        # 3rd mode -- the frontend code defaults to "1" when unset (Mode 1,
+        # native dev, never runs this Dockerfile).
+        NEXT_PUBLIC_DEV_MODE: "2"
 
     container_name: autorag-client
 

@@ -23,6 +23,7 @@ from sqlalchemy import (
     Index,
     Numeric,
     String,
+    Text,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -87,6 +88,11 @@ class Deployment(Base):
     rolled_back_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+    # Migration 0021 (31-Jul-2026) -- previously accepted by POST
+    # /deploy/rollback and logged to audit_log, but never persisted on this
+    # row (DeploymentRepository.mark_rolled_back's own docstring flagged
+    # this as a "future JSONB column" TODO).
+    rollback_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()

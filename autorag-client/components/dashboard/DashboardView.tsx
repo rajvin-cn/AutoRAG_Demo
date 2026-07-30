@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Activity, ArrowRight, BookOpen, FlaskConical, HeartPulse, Rocket, TrendingUp, type LucideIcon } from "lucide-react";
 
 import { EvalHistoryChart, type EvalHistoryEntry } from "@/components/evaluation/EvalHistoryChart";
+import { AIObservabilityCards } from "@/components/dashboard/AIObservabilityCards";
 import { HITLApprovalQueue } from "@/components/dashboard/HITLApprovalQueue";
 import { JourneySteps, type JourneyProgress } from "@/components/dashboard/JourneySteps";
 import { KpiRow } from "@/components/dashboard/KpiRow";
@@ -16,6 +17,12 @@ import { useDeepHealth } from "@/hooks/use-deep-health";
 import { computeDashboardKpis } from "@/lib/kpi";
 import { DEPLOY_GATE } from "@/lib/score";
 import { apiClient } from "@/services/api-client";
+import type { Deployment, ExperimentApiRecord } from "@/types";
+
+/** Bounds the deployment-history fan-out (mirrors Observer's MAX_MONITORED
+ * pattern) -- one GET /deploy/history call per pipeline, capped so a large
+ * fleet doesn't fire unbounded requests just to populate one summary card. */
+const MAX_DEPLOYMENT_FANOUT = 5;
 
 // autorag-server/app/main.py:86-99 seeds this fixed-UUID pipeline on every
 // local-mode backend startup so ConfiguratorWizard.listProjects() always has
@@ -60,6 +67,29 @@ export function DashboardView() {
     };
   }, []);
 
+  // AI-observability summary cards (31-Jul-2026 gap closure): reuse the same
+  // real GET /experiments the Experiments page uses -- no fleet-wide endpoint
+  // invented for the Dashboard specifically.
+  const [experiments, setExperiments] = useState<ExperimentApiRecord[]>([]);
+  const [experimentsLoading, setExperimentsLoading] = useState(true);
+  useEffect(() => {
+    let mounted = true;
+    apiClient
+      .listExperiments({ limit: 40 })
+      .then((res) => {
+        if (mounted) setExperiments(res.experiments);
+      })
+      .catch(() => {
+        if (mounted) setExperiments([]);
+      })
+      .finally(() => {
+        if (mounted) setExperimentsLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const kpis = useMemo(() => computeDashboardKpis(realPipelines), [realPipelines]);
 
   // Dashboard defaults to the 5 most recently touched pipelines so a fleet of
@@ -74,6 +104,40 @@ export function DashboardView() {
     () => (pipelineFilter === "all" ? sortedPipelines : sortedPipelines.slice(0, Number(pipelineFilter))),
     [sortedPipelines, pipelineFilter],
   );
+
+  // "Recent Deployments" card: no fleet-wide deployment-history endpoint
+  // exists (GET /deploy/history requires a pipeline_id) -- bounded fan-out
+  // across the most-recently-touched pipelines only, same pattern as
+  // Observer's getScore fan-out (MAX_MONITORED).
+  const [deployments, setDeployments] = useState<Deployment[]>([]);
+  const [deploymentsLoading, setDeploymentsLoading] = useState(true);
+  const deploymentFanoutIds = useMemo(
+    () => sortedPipelines.slice(0, MAX_DEPLOYMENT_FANOUT).map((p) => p.id),
+    [sortedPipelines],
+  );
+  useEffect(() => {
+    if (deploymentFanoutIds.length === 0) {
+      setDeployments([]);
+      setDeploymentsLoading(false);
+      return;
+    }
+    let mounted = true;
+    setDeploymentsLoading(true);
+    Promise.all(
+      deploymentFanoutIds.map((id) =>
+        apiClient.getDeploymentHistory(id, 3).catch(() => ({ pipeline_id: id, deployments: [] })),
+      ),
+    )
+      .then((results) => {
+        if (mounted) setDeployments(results.flatMap((r) => r.deployments));
+      })
+      .finally(() => {
+        if (mounted) setDeploymentsLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [deploymentFanoutIds]);
 
   // Unified Score trend for the most-recently-active pipeline. No fleet-wide
   // history endpoint exists (apiClient.getEvaluationHistory is per-pipeline),
@@ -175,6 +239,16 @@ export function DashboardView() {
           </Link>
         </div>
         <KpiRow kpis={kpis} isLoading={isLoading} />
+        <div className="mt-4">
+          <AIObservabilityCards
+            experiments={experiments}
+            experimentsLoading={experimentsLoading}
+            deployments={deployments}
+            deploymentsLoading={deploymentsLoading}
+            deepHealth={deepHealth}
+            deepHealthLoading={deepHealthLoading}
+          />
+        </div>
         <div className="mt-4 rounded-3xl border border-stone-200/90 bg-white px-6 py-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
           <div className="mb-4 flex items-center justify-between border-b border-stone-100 pb-3">
             <div className="flex items-center gap-2">

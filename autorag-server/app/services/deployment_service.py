@@ -62,6 +62,9 @@ def _serialize_deployment(deployment: Deployment) -> dict:
         "rolled_back_at": (
             deployment.rolled_back_at.isoformat() if deployment.rolled_back_at else None
         ),
+        # Migration 0021 (31-Jul-2026) -- previously accepted by the rollback
+        # endpoint and logged to audit_log only, never persisted on this row.
+        "rollback_reason": deployment.rollback_reason,
         "created_at": deployment.created_at.isoformat(),
     }
 

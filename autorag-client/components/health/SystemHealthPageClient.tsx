@@ -38,7 +38,7 @@ export function SystemHealthPageClient() {
   } = useSystemHealth();
 
   const { pipelines, isLoading: pipelinesLoading } = usePipelines();
-  const { deepHealth, isLoading: deepHealthLoading } = useDeepHealth();
+  const { deepHealth, isLoading: deepHealthLoading, lastCheckedAt: deepHealthCheckedAt } = useDeepHealth();
 
   const status = useMemo(() => deriveOverallStatus(isOnline, failStreak), [isOnline, failStreak]);
   const uptime = useMemo(() => sessionUptime(successfulChecks, totalChecks), [successfulChecks, totalChecks]);
@@ -65,7 +65,13 @@ export function SystemHealthPageClient() {
         lastCheckedAt={lastCheckedAt}
       />
 
-      <ServiceStatusTable deepHealth={deepHealth} isLoading={deepHealthLoading} frontendOnline={isOnline} />
+      <ServiceStatusTable
+        deepHealth={deepHealth}
+        isLoading={deepHealthLoading}
+        frontendOnline={isOnline}
+        backendVersion={health?.version ?? null}
+        lastCheckedAt={deepHealthCheckedAt}
+      />
 
       <ApiHealthPanel
         isOnline={isOnline}

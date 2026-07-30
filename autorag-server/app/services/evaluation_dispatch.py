@@ -212,6 +212,7 @@ async def run_and_persist_evaluation(state: GraphState, app_state: object) -> No
                         if adversarial_pass_rate is not None
                         else None
                     ),
+                    llm_provider_used=final_state.get("llm_provider_used"),
                     status=run_status,
                     failure_taxonomy=build_failure_taxonomy(final_state, blocked=blocked),
                     agent_execution_metadata=agent_execution_metadata,

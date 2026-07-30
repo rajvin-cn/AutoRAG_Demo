@@ -230,6 +230,13 @@ export function parseRagasBreakdown(raw: Record<string, unknown> | null | undefi
 }
 
 export interface AIQualityAverages {
+  // Included alongside the RAGAS sub-scores (31-Jul-2026 gap closure) so
+  // this panel groups every AI quality metric in one place, per request.
+  // Computed here from the same `scored` array ObserverKPIGrid's "Fleet
+  // Quality" card already derives its average from (computeObserverKPIs) --
+  // one source computation, shown in two places intentionally (fleet KPI
+  // strip + this grouped breakdown), not two independent computations.
+  unified_score: number | null;
   faithfulness: number | null;
   context_precision: number | null;
   context_recall: number | null;
@@ -238,11 +245,12 @@ export interface AIQualityAverages {
   sampleCount: number;
 }
 
-/** Fleet-wide average of each RAGAS sub-score across scored, monitored pipelines. */
+/** Fleet-wide average of Unified Score + each RAGAS sub-score across scored, monitored pipelines. */
 export function computeAIQualityAverages(telemetry: PipelineTelemetry[]): AIQualityAverages {
   const scored = telemetry.filter((t): t is PipelineTelemetry & { score: ScoreResult } => t.score !== null);
   const breakdowns = scored.map((t) => parseRagasBreakdown(t.score.ragas_metrics));
   return {
+    unified_score: mean(scored.map((t) => t.score.unified_score)),
     faithfulness: mean(breakdowns.map((b) => b.faithfulness)),
     context_precision: mean(breakdowns.map((b) => b.context_precision)),
     context_recall: mean(breakdowns.map((b) => b.context_recall)),

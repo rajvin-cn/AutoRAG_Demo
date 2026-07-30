@@ -20,6 +20,7 @@ interface AIQualityPanelProps {
 
 /** Warning-tier thresholds mirror config/production/slo.yaml (alert-only, not deployment gates). */
 const METRICS: { key: keyof Omit<AIQualityAverages, "sampleCount">; label: string; warnBelow: number }[] = [
+  { key: "unified_score", label: "Unified Score", warnBelow: 0.85 },
   { key: "faithfulness", label: "Faithfulness", warnBelow: 0.75 },
   { key: "context_precision", label: "Context Precision", warnBelow: 0.75 },
   { key: "context_recall", label: "Context Recall", warnBelow: 0.75 },
@@ -38,7 +39,7 @@ export function AIQualityPanel({ averages }: AIQualityPanelProps) {
             : `Averaged over ${averages.sampleCount} monitored pipeline${averages.sampleCount === 1 ? "" : "s"}`}
         </span>
       </div>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         {METRICS.map(({ key, label, warnBelow }) => {
           const value = averages[key];
           const isLow = value !== null && value < warnBelow;

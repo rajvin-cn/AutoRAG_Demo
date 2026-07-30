@@ -69,11 +69,12 @@ async def get_score(
         "faithfulness": float(run.faithfulness) if run.faithfulness is not None else None,
         "latency_p95_ms": run.latency_p95_ms,
         "cost_usd": float(run.cost_usd) if run.cost_usd is not None else None,
-        # Rule 86 alias — evaluation_runs has no per-run token/provider columns yet
+        # Rule 86 alias — evaluation_runs has no per-run token column yet
         # (would require a migration); cost_per_query_usd mirrors cost_usd until then.
         "cost_per_query_usd": float(run.cost_usd) if run.cost_usd is not None else None,
         "total_tokens": None,
-        "llm_provider_used": None,
+        # Real column as of migration 0020 (31-Jul-2026) -- was hardcoded None.
+        "llm_provider_used": run.llm_provider_used,
         "adversarial_passed": run.adversarial_passed,
         "ragas_metrics": ragas_metrics,
         "failure_taxonomy": failure_taxonomy_list,

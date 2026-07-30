@@ -11,6 +11,7 @@
  */
 
 import { scoreBand, DEPLOY_GATE, HITL_LOWER } from "@/lib/score";
+import { parseRagasBreakdown } from "@/lib/observer";
 import type { ExperimentApiRecord, PipelineWithRun, ScoreResult, RunStatus } from "@/types";
 
 // ---------------------------------------------------------------------------
@@ -30,6 +31,10 @@ export interface ExperimentRecord {
   costUsd: number | null;
   faithfulness: number | null;
   recall: number | null;
+  /** This codebase's provider string (e.g. "gemini-flash-3.5") already IS the
+   * specific model identifier -- there is no separate "model" field. */
+  provider: string | null;
+  recallAt5: number | null;
   createdBy: string;
   createdAt: string;
   /** Whether this experiment meets the >= 0.85 deploy gate. */
@@ -88,6 +93,8 @@ export function toExperimentRecord(
     costUsd: score?.cost_per_query_usd ?? null,
     faithfulness: score?.faithfulness ?? null,
     recall: score?.recall ?? null,
+    provider: score?.llm_provider_used ?? null,
+    recallAt5: score ? parseRagasBreakdown(score.ragas_metrics).recall_at_5 : null,
     createdBy: pipeline.created_at ? "Team" : "Unknown",
     createdAt: pipeline.created_at,
     deployEligible: score !== null && score.unified_score !== null && score.unified_score >= DEPLOY_GATE,
@@ -119,6 +126,8 @@ export function fromExperimentApiRecord(
     costUsd: record.cost_usd,
     faithfulness: record.faithfulness,
     recall: record.recall,
+    provider: record.llm_provider_used,
+    recallAt5: record.recall_at_5,
     createdBy: pipeline?.created_at ? "Team" : "Unknown",
     createdAt: record.created_at ?? pipeline?.created_at ?? "",
     deployEligible: record.unified_score !== null && record.unified_score >= DEPLOY_GATE,

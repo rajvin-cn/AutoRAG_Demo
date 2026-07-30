@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+
 import { formatScore, isHardBlock, scoreColorClasses } from "@/lib/score";
 import { relativeTime } from "@/lib/format";
 import type { Deployment, DeploymentStatus } from "@/types";
@@ -84,19 +86,28 @@ export function DeploymentHistory({ deployments, isLoading, error, onRetry }: De
           </thead>
           <tbody>
             {deployments.map((d) => (
-              <tr key={d.id} className="border-b border-border/60 hover:bg-accent/5">
-                <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{d.id.slice(0, 8)}</td>
-                <td className="px-4 py-3">
-                  <DeploymentStatusBadge status={d.status} />
-                </td>
-                <td className="px-4 py-3">
-                  <ScoreCell score={d.unified_score_at_deploy} />
-                </td>
-                <td className="px-4 py-3 text-xs text-text-3">{relativeTime(d.deployed_at)}</td>
-                <td className="px-4 py-3 text-xs text-text-3">
-                  {relativeTime(d.promoted_at ?? d.rolled_back_at)}
-                </td>
-              </tr>
+              <Fragment key={d.id}>
+                <tr className="border-b border-border/60 hover:bg-accent/5">
+                  <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{d.id.slice(0, 8)}</td>
+                  <td className="px-4 py-3">
+                    <DeploymentStatusBadge status={d.status} />
+                  </td>
+                  <td className="px-4 py-3">
+                    <ScoreCell score={d.unified_score_at_deploy} />
+                  </td>
+                  <td className="px-4 py-3 text-xs text-text-3">{relativeTime(d.deployed_at)}</td>
+                  <td className="px-4 py-3 text-xs text-text-3">
+                    {relativeTime(d.promoted_at ?? d.rolled_back_at)}
+                  </td>
+                </tr>
+                {d.status === "rolled_back" && d.rollback_reason && (
+                  <tr className="border-b border-border/60 bg-status-error/5">
+                    <td colSpan={5} className="px-4 py-2 text-xs text-status-error">
+                      <span className="font-medium">Rollback reason:</span> {d.rollback_reason}
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
             ))}
           </tbody>
         </table>

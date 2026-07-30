@@ -1,5 +1,7 @@
 "use client";
 
+import { useState, useEffect } from "react";
+
 import { useDeepHealth } from "@/hooks/use-deep-health";
 import { SettingsCard } from "./SettingsCard";
 import { StatusPill } from "@/components/ui/status-pill";
@@ -26,9 +28,28 @@ const INFRA_ROWS: { label: string; port: string; key: "database" | "redis" | "pr
   { label: "MLflow", port: ":5000", key: "mlflow" },
 ];
 
+const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
+// NEXT_PUBLIC_DEV_MODE is inlined at build time (Dockerfile ARG/ENV,
+// docker-compose.yml args) -- default "1" matches Mode 1 (native dev, never
+// runs the Docker build); Mode 2's image build overrides it to "2". This
+// doesn't add a 3rd mode, it labels which of the 2 documented modes a given
+// running instance is.
+const DEV_MODE = process.env.NEXT_PUBLIC_DEV_MODE === "2" ? "2" : "1";
+const DEV_MODE_LABEL =
+  DEV_MODE === "2" ? "Mode 2 — Production Simulation" : "Mode 1 — Development";
+
 /** /settings/organization — Chapter 26.8 Organization Settings. */
 export function OrganizationPanel() {
   const { deepHealth, isLoading: deepHealthLoading } = useDeepHealth();
+
+  // window.location.origin is the only honest source for "the URL this page
+  // is actually being served from" -- read post-hydration to avoid an SSR
+  // mismatch (server has no window).
+  const [frontendUrl, setFrontendUrl] = useState<string | null>(null);
+  useEffect(() => {
+    setFrontendUrl(window.location.origin);
+  }, []);
 
   const statusFor = (key: (typeof INFRA_ROWS)[number]["key"]): "ok" | "unreachable" | "unknown" => {
     if (!deepHealth) return "unknown";
@@ -99,6 +120,20 @@ export function OrganizationPanel() {
         title="Environment & Infrastructure"
         description="Runtime services this environment connects to — ports are static config, status is live."
       >
+        <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="rounded-lg border px-3 py-2">
+            <p className="text-xs text-muted-foreground">Active Development Mode</p>
+            <p className="mt-0.5 text-sm font-medium">{DEV_MODE_LABEL}</p>
+          </div>
+          <div className="rounded-lg border px-3 py-2">
+            <p className="text-xs text-muted-foreground">Backend URL</p>
+            <p className="mt-0.5 font-mono text-xs font-medium">{BACKEND_URL}</p>
+          </div>
+          <div className="rounded-lg border px-3 py-2">
+            <p className="text-xs text-muted-foreground">Frontend URL</p>
+            <p className="mt-0.5 font-mono text-xs font-medium">{frontendUrl ?? "—"}</p>
+          </div>
+        </div>
         <div className="space-y-2 text-sm">
           {INFRA_ROWS.map((row) => {
             const status = statusFor(row.key);

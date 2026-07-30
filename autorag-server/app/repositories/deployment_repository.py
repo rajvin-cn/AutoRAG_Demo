@@ -144,9 +144,11 @@ class DeploymentRepository:
         organization_id: uuid.UUID,
         rollback_reason: str,
     ) -> None:
-        """Record rolled_back_at and persist rollback_reason in a future JSONB column.
+        """Record rolled_back_at and rollback_reason on the deployment row.
 
-        For now reason is logged via audit_log; this method just timestamps the row.
+        Migration 0021 (31-Jul-2026): reason is also logged via audit_log
+        (caller's responsibility), but now survives on this row too so read
+        paths (deploy history, Deployment Center) can show it.
         """
         stmt = (
             update(Deployment)
@@ -154,7 +156,11 @@ class DeploymentRepository:
                 Deployment.id == deployment_id,
                 Deployment.organization_id == organization_id,
             )
-            .values(status="rolled_back", rolled_back_at=datetime.now(UTC))
+            .values(
+                status="rolled_back",
+                rolled_back_at=datetime.now(UTC),
+                rollback_reason=rollback_reason,
+            )
         )
         await self._session.execute(stmt)
 
