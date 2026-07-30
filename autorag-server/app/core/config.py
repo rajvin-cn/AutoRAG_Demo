@@ -206,7 +206,11 @@ class Settings(BaseSettings):
     # ─────────────────────────────────────────────────────────────
 
     unified_score_gate: float = 0.85
-    faithfulness_block_threshold: float = 0.5
+    # Kept in sync with config/production/slo.yaml's deployment_gate.faithfulness_hard_floor
+    # (Rule 86's real SoT is the YAML, loaded via app.core.config_loader.slo_config
+    # -- this Settings field is a legacy env-overridable duplicate, consumed only
+    # by the currently-unwired app/guardrails/ pipeline). Changed 30-Jul-2026, ADR-011.
+    faithfulness_block_threshold: float = 0.7
     injection_confidence_block: float = 0.9
 
     retrieval_similarity_floor: float = 0.3
@@ -242,6 +246,8 @@ class Settings(BaseSettings):
 
     prometheus_enabled: bool = True
     prometheus_metrics_path: str = "/metrics"
+    prometheus_url: str = "http://localhost:9090"
+    grafana_url: str = "http://localhost:3001"
 
     log_format: Literal["text", "json"] = "text"
     # text = human-readable (local/dev); json = structured (staging/production)

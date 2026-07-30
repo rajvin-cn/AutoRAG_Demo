@@ -24,6 +24,7 @@ import type {
   CreatePipelineRequest,
   DatasetLifecycleStatus,
   DatasetStatistics,
+  DeepHealth,
   DeployRequest,
   DeploymentHistoryResponse,
   DeploymentStatusResponse,
@@ -688,6 +689,21 @@ export const apiClient = {
    * latency is measured by the caller (use-system-health), not here.
    */
   getSystemHealth: (): Promise<SystemHealth> => apiFetch("/health"),
+
+  /**
+   * GET /api/v1/health — deep health check (System Health service table).
+   * Reads the envelope directly rather than via `apiFetch`: the endpoint
+   * legitimately returns HTTP 503 when a critical dependency is down, and
+   * the `data.checks`/`data.optional_checks` payload on that response is
+   * exactly what the UI needs — `apiFetch` would discard it by throwing.
+   */
+  getDeepHealth: async (): Promise<DeepHealth> => {
+    const res = await fetch(`${BASE_URL}/api/v1/health`, {
+      headers: { "X-Trace-ID": crypto.randomUUID(), "X-Organization-ID": DEFAULT_ORG_ID },
+    });
+    const envelope: APIResponse<DeepHealth> = await res.json();
+    return envelope.data;
+  },
 
   /**
    * POST /api/v1/marketing/chat — public, unauthenticated AIRA assistant on

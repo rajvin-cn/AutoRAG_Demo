@@ -1,6 +1,8 @@
 "use client";
 
+import { useDeepHealth } from "@/hooks/use-deep-health";
 import { SettingsCard } from "./SettingsCard";
+import { StatusPill } from "@/components/ui/status-pill";
 
 const ORG = {
   name: "AutoRAG Architect",
@@ -10,8 +12,29 @@ const ORG = {
   region: "ap-south-1",
 };
 
+/**
+ * Runtime services this environment expects to reach — ports are static
+ * config (Mode 1/2 both standardize on these, see README.md's "Choose Your
+ * Development Mode"), status is live from GET /api/v1/health's
+ * checks/optional_checks (use-deep-health), never assumed.
+ */
+const INFRA_ROWS: { label: string; port: string; key: "database" | "redis" | "prometheus" | "grafana" | "mlflow" }[] = [
+  { label: "Database (Supabase)", port: "cloud", key: "database" },
+  { label: "Redis", port: ":6379", key: "redis" },
+  { label: "Prometheus", port: ":9090", key: "prometheus" },
+  { label: "Grafana", port: ":3001", key: "grafana" },
+  { label: "MLflow", port: ":5000", key: "mlflow" },
+];
+
 /** /settings/organization — Chapter 26.8 Organization Settings. */
 export function OrganizationPanel() {
+  const { deepHealth, isLoading: deepHealthLoading } = useDeepHealth();
+
+  const statusFor = (key: (typeof INFRA_ROWS)[number]["key"]): "ok" | "unreachable" | "unknown" => {
+    if (!deepHealth) return "unknown";
+    return (deepHealth.checks[key] ?? deepHealth.optional_checks[key]) ?? "unknown";
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -70,6 +93,33 @@ export function OrganizationPanel() {
               </div>
             </div>
           ))}
+        </div>
+      </SettingsCard>
+      <SettingsCard
+        title="Environment & Infrastructure"
+        description="Runtime services this environment connects to — ports are static config, status is live."
+      >
+        <div className="space-y-2 text-sm">
+          {INFRA_ROWS.map((row) => {
+            const status = statusFor(row.key);
+            return (
+              <div key={row.label} className="flex items-center justify-between rounded-lg border px-3 py-2">
+                <span className="text-muted-foreground">{row.label}</span>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs text-muted-foreground">{row.port}</span>
+                  {deepHealthLoading ? (
+                    <StatusPill status="idle" label="Checking…" />
+                  ) : status === "ok" ? (
+                    <StatusPill status="success" label="Online" />
+                  ) : status === "unreachable" ? (
+                    <StatusPill status="error" label="Unreachable" />
+                  ) : (
+                    <StatusPill status="idle" label="Unknown" />
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </SettingsCard>
     </div>

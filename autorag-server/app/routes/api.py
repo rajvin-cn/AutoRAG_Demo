@@ -39,16 +39,21 @@ api_router = APIRouter()
 @api_router.get("/health", tags=["Operational"], summary="Deep health check")
 async def api_health(trace_id: str = Depends(get_trace_id)) -> JSONResponse:
     """
-    Deep health check — probes DB and Redis connectivity.
-    Returns 200 when all critical dependencies are reachable.
-    Returns 503 when any dependency is unavailable.
+    Deep health check — probes DB and Redis connectivity (critical, gate the
+    overall status) plus Prometheus/Grafana/MLflow (optional dev-observability
+    services — reported for visibility but never flip the overall status to
+    503, since the API itself remains fully functional without them).
+    Returns 200 when all critical dependencies are reachable, 503 otherwise.
     """
+
+    import httpx
 
     from app.core.config import settings
 
     checks: dict[str, str] = {}
+    optional_checks: dict[str, str] = {}
 
-    # DB probe
+    # DB probe (critical)
     try:
         from app.db.session import async_session_factory
 
@@ -58,7 +63,7 @@ async def api_health(trace_id: str = Depends(get_trace_id)) -> JSONResponse:
     except Exception:
         checks["database"] = "unreachable"
 
-    # Redis probe
+    # Redis probe (critical)
     try:
         import redis.asyncio as aioredis
 
@@ -68,6 +73,30 @@ async def api_health(trace_id: str = Depends(get_trace_id)) -> JSONResponse:
         checks["redis"] = "ok"
     except Exception:
         checks["redis"] = "unreachable"
+
+    # Prometheus probe (optional — dev observability)
+    try:
+        async with httpx.AsyncClient(timeout=2.0) as client:
+            resp = await client.get(f"{settings.prometheus_url}/-/healthy")
+        optional_checks["prometheus"] = "ok" if resp.status_code == 200 else "unreachable"
+    except Exception:
+        optional_checks["prometheus"] = "unreachable"
+
+    # Grafana probe (optional — dev observability)
+    try:
+        async with httpx.AsyncClient(timeout=2.0) as client:
+            resp = await client.get(f"{settings.grafana_url}/api/health")
+        optional_checks["grafana"] = "ok" if resp.status_code == 200 else "unreachable"
+    except Exception:
+        optional_checks["grafana"] = "unreachable"
+
+    # MLflow probe (optional — dev observability)
+    try:
+        async with httpx.AsyncClient(timeout=2.0) as client:
+            resp = await client.get(f"{settings.mlflow_tracking_uri}/health")
+        optional_checks["mlflow"] = "ok" if resp.status_code == 200 else "unreachable"
+    except Exception:
+        optional_checks["mlflow"] = "unreachable"
 
     all_ok = all(v == "ok" for v in checks.values())
     status_code = 200 if all_ok else 503
@@ -79,6 +108,7 @@ async def api_health(trace_id: str = Depends(get_trace_id)) -> JSONResponse:
             "version": settings.app_version,
             "environment": settings.environment,
             "checks": checks,
+            "optional_checks": optional_checks,
         },
         "error": None,
         "request_id": trace_id,

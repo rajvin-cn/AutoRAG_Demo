@@ -174,6 +174,22 @@ export interface SystemHealth {
   status: string; // "healthy"
 }
 
+/**
+ * GET /api/v1/health envelope `data` payload — deep health check
+ * (autorag-server/app/routes/api.py::api_health). `checks` (database, redis)
+ * are critical and gate the endpoint's own 200/503 status. `optional_checks`
+ * (prometheus, grafana, mlflow) are dev-observability services reported for
+ * visibility only — their absence never implies the API itself is unhealthy.
+ * Each value is the literal string "ok" or "unreachable", never fabricated.
+ */
+export interface DeepHealth {
+  service: string;
+  version: string;
+  environment: string;
+  checks: Record<string, "ok" | "unreachable">;
+  optional_checks: Record<string, "ok" | "unreachable">;
+}
+
 /** POST /pipelines body — matches app/schemas/pipeline.py PipelineCreateRequest. */
 export interface CreatePipelineRequest {
   name: string;
