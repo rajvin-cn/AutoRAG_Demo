@@ -301,3 +301,8 @@ scripts/audit_history/
 
 # Internal project guides (private — not committed to repo)
 project-guides/
+
+# Superseded version-history docs (v3.0 archive — 6 files already tracked as
+# of this entry; this only prevents NEW files there from being tracked, run
+# `git rm --cached -r project_docs/archive` separately to untrack existing ones)
+project_docs/archive/
