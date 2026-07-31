@@ -1,6 +1,6 @@
 # project_docs — Formal Specifications & Sign-Offs
 
-**Updated**: 21-Jul-2026 | **Version**: v4.0
+**Updated**: 31-Jul-2026 | **Version**: v4.0
 
 This folder contains official project documents — Business Requirements, Product Requirements, Architecture Specs, High-Level Design, and Low-Level Design. These are the formal deliverables for AutoRAG Architect v4.0, which extends the Phase 1 MVP (v3.0, signed off) with real closed-loop Apply Improvement / Optimizer capability and Immutable Versioned Indexes.
 
@@ -51,9 +51,9 @@ project_docs/
 
 ---
 
-## Status — 107/108 Phase A–G tasks DONE, 1 OPEN, plus Version 4.0 delivered as post-MVP work (21-Jul-2026)
+## Status — 107/109 Phase A–G tasks DONE, 2 OPEN, plus Version 4.0 delivered as post-MVP work (31-Jul-2026)
 
-Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 6/7 (86%) — **G-7 open**. **Version 4.0 (Apply Improvement / Optimizer / Immutable Versioned Indexes): delivered 20-Jul-2026**, tracked separately from the Phase A–G task board — see note below.
+Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 6/8 (75%) — **G-7, G-8 open** (G-8 added 31-Jul-2026: review dead-code `GuardrailPipeline`). **Version 4.0 (Apply Improvement / Optimizer / Immutable Versioned Indexes): delivered 20-Jul-2026**, tracked separately from the Phase A–G task board — see note below.
 
 > **Version 4.0 was not part of the original 108-task Phase A–G structure.** It was built afterward
 > as closed-loop optimization work (`OptimizerService`, migration 0016, 4 new API endpoints, the
@@ -65,8 +65,11 @@ Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 6/
 > **Open item — G-7**: `security/guardrails/test-datasets/jailbreak-prompts.json` and
 > `injection-prompts.json` do not exist and were never tracked as a task, despite
 > `.claude/rules/ai-guardrails.md` Rule 8 mandating jailbreak resistance tests. Tracked as task
-> **G-7** (Team 8, `OPEN — BACKLOG`) in `.claude/TASK_TRACKER.md` — this remains the one open
-> Phase A–G task; unrelated to and not blocking Version 4.0.
+> **G-7** (Team 8, `OPEN — BACKLOG`) in `.claude/TASK_TRACKER.md`.
+>
+> **Open item — G-8** (added 31-Jul-2026): review dead-code `GuardrailPipeline`
+> (`app/guardrails/middleware/guardrail_pipeline.py`) — remove, wire in, or replace. Neither G-7
+> nor G-8 blocks Version 4.0.
 
 **Sprint Progress:**
 
@@ -76,10 +79,10 @@ Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 6/
 | Sprint 3 | D | D-5, D-6, D-18 | Document parser, PII masking, deploy gate | ✅ DONE |
 | Sprint 4 | E | E-1 ✅ to E-17 | Closed-loop agents + Dashboard + Auth UI + MLflow | ✅ DONE (17/17) |
 | Sprint 5+6 | F | F-1 to F-21 ✅ | Production hardening + Blue-Green + Observer + Dashboard screens + Launch | ✅ DONE (21/21) |
-| Phase G | G | G-1 to G-7 | Observability & Operational Excellence — SLOs, runbooks, tenant metrics, Grafana AIOps dashboard, quality drift, **G-7 jailbreak/injection red-team dataset (OPEN)** | 6/7 (86%) |
+| Phase G | G | G-1 to G-8 | Observability & Operational Excellence — SLOs, runbooks, tenant metrics, Grafana AIOps dashboard, quality drift, **G-7 jailbreak/injection red-team dataset (OPEN)**, **G-8 dead-code GuardrailPipeline review (OPEN)** | 6/8 (75%) |
 | **Version 4.0** | **Post-MVP** | **`create_version()` bug fixes, migration 0016, `OptimizerService`, apply-improvement/versions/optimize/rollback endpoints, `/evolution` frontend** | **Apply Improvement + Immutable Versioned Indexes + bounded Optimize loop + rollback** | **✅ DELIVERED (20-Jul-2026)** |
 
-**Live tracker:** `project_docs/autorag-task-tracker.html` — 107 done / 108 Phase A–G tasks (Version 4.0 tracked separately, see note above)
+**Live tracker:** `project_docs/autorag-task-tracker.html` — 107 done / 108 Phase A–G tasks per the HTML board (does not yet reflect G-8, added 31-Jul-2026; see `.claude/TASK_TRACKER.md` for the current count). Version 4.0 tracked separately, see note above.
 **Execution board:** [`.claude/TASK_TRACKER.md`](../.claude/TASK_TRACKER.md)
 
 ---

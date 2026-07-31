@@ -6,7 +6,7 @@ Product Requirements Document  ·  v4.0
 
 9-Agent LangGraph Architecture  ·  Advanced Chunking  ·  Supabase Stack  ·  Configurable Provider Chain  ·  ECR + ECS Fargate  ·  Apply Improvement / Optimizer
 
-Version 4.0   |   21-Jul-2026 (line-by-line rewrite against live codebase)   |   CONFIDENTIAL
+Version 4.0   |   21-Jul-2026 (line-by-line rewrite against live codebase; ADR-011 threshold correction applied 31-Jul-2026)   |   CONFIDENTIAL
 
 Euron AI Product Engineering 2.0   |   For Engineering & Product Review
 
@@ -184,7 +184,7 @@ AutoRAG v4.0 is the only platform offering a complete closed-loop cycle: Build �
 | KPI | Target | Measured By | Level |
 | --- | --- | --- | --- |
 | Unified Score — production pipeline | ≥ 0.80 | Evaluator Agent, every run | AI Quality |
-| Retrieval Recall@5 | ≥ 0.85 | Evaluator Agent | AI Quality |
+| Retrieval Recall@5 | ≥ 0.80 (alert-only target, lowered from 0.85 on 30-Jul-2026 — ambitious for heterogeneous enterprise documents; 0.85 remains a stretch goal) | Evaluator Agent | AI Quality |
 | Answer Quality (LLM judge) | ≥ 0.80 | Evaluator Agent | AI Quality |
 | Faithfulness / Hallucination | ≥ 0.80 | LLM judge — groundedness | AI Quality |
 | Adversarial Q&A pass rate | 100% | Evaluator — unanswerable questions | AI Quality |
@@ -365,7 +365,7 @@ The v3.0 loop stopped at F7's approval queue: a human reviewed a diff, and if ap
 | --- | --- | --- |
 | Apply Improvement | `POST /pipelines/{id}/apply-improvement` | Takes an Improver-generated candidate config, applies it via `OptimizerService`, triggers a real index rebuild through the existing graph's `ingestion` entry point, re-evaluates, and returns the honest resulting score (worse scores are reported as worse, never clamped or hidden) |
 | Version History | `GET /pipelines/{id}/versions` | Returns every applied configuration for a pipeline with its own score, in order — backed by real `pipeline_versions` rows (previously never inserted by `create_version()` prior to a v4.0 bug fix) |
-| Bounded Optimize | `POST /pipelines/{id}/optimize` | Runs a governed multi-iteration apply-evaluate loop. Stops on any of 4 conditions: target score reached, faithfulness < 0.5 (hard block, same as deployment gate), 3 consecutive iterations with no improvement, or `max_iterations` reached |
+| Bounded Optimize | `POST /pipelines/{id}/optimize` | Runs a governed multi-iteration apply-evaluate loop. Stops on any of 4 conditions: target score reached, faithfulness < 0.70 (hard block, same as deployment gate; raised from 0.50 via ADR-011, 30-Jul-2026), 3 consecutive iterations with no improvement, or `max_iterations` reached |
 | Rollback | `POST /pipelines/{id}/rollback` | Reverts a pipeline to a previously applied version's configuration |
 
 **Why this required a new DB architecture**: applying a candidate configuration means rebuilding the vector index. Doing that safely — without any risk of one version's rebuild overwriting another version's rows — required the Immutable Versioned Indexes architecture (migration 0016, §10.2), not just new API routes.
@@ -564,9 +564,9 @@ Golden Dataset creation is optional for normal querying and Single Evaluation, a
 
 ## 12.1  Hard Safety Rules
 
-**Faithfulness < 0.5 blocks deployment** — cannot be overridden by config. **(v4.0)** This same block applies mid-optimization: an `/optimize` iteration that produces a faithfulness score below 0.5 halts the loop immediately (one of the 4 documented stop conditions), it does not just skip deployment of that one iteration.
+**Faithfulness < 0.70 blocks deployment** (raised from 0.50 via ADR-011, 30-Jul-2026) — cannot be overridden by config. **(v4.0)** This same block applies mid-optimization: an `/optimize` iteration that produces a faithfulness score below 0.70 halts the loop immediately (one of the 4 documented stop conditions), it does not just skip deployment of that one iteration.
 
-**Adversarial Q&A fabrication = hard block** — any fabricated answer to an unanswerable question flags Hallucination failure.
+**Adversarial Q&A fabrication = hard block** — pass rate must be ≥ 0.999 (raised from 1.0 via ADR-011, 30-Jul-2026; practically unchanged at the current 10-question benchmark size — any single fabricated answer still fails the gate).
 
 **Model upgrades always Mandatory Gate** — Improver cannot auto-deploy; cost ceiling check first.
 
@@ -605,13 +605,25 @@ Event names match `APPROVED_EVENT_TYPES` in `autorag-server/app/models/audit_log
 
 # 13   Monitoring, Observability & LLMOps
 
+> **Added 31-Jul-2026 — Observability restructure (30-Jul-2026)**: the platform standardized on 2
+> development modes (Mode 1 Development / Mode 2 Production Simulation, backend port unified to
+> 8000 in both), added MLflow as a first-class local service in both modes, and exported 5 RAGAS
+> sub-metrics (Faithfulness, Context Precision, Context Recall, Answer Relevancy, Recall@5) to
+> Prometheus/Grafana alongside a correctly-named `autorag_unified_score` Gauge (`autorag_org_score_avg`
+> kept as a deprecated alias). Separately, a real bug (**O-5**) was found and fixed during this
+> session's live Phase B validation: the Grafana datasource provisioning file never pinned
+> `uid: prometheus`, causing both dashboards to show "No data" on every panel despite Prometheus
+> being healthy — caught only via real browser screenshots, not API-level checks. Full detail:
+> `.claude/docs/CHANGELOG.md`'s `[30-Jul-2026]` entry and
+> `verification/releases/v4.0/evidence/OBSERVABILITY_RESTRUCTURE_30JUL2026_VALIDATION.md`.
+
 
 ## 13.1  Observability Stack
 
 | Capability | Implemented (Phase 1 + v4.0) | Phase 2 |
 | --- | --- | --- |
 | Logs | AWS CloudWatch Logs | Loki + Grafana (richer querying) |
-| Metrics | Prometheus + Grafana (2 dashboards: overview + 8-panel AIOps) | OpenTelemetry (richer agent-level spans) |
+| Metrics | Prometheus + Grafana (2 dashboards: overview + 8-panel AIOps; 5 RAGAS sub-metrics + corrected `autorag_unified_score` Gauge as of 30-Jul-2026) | OpenTelemetry (richer agent-level spans) |
 | Tracing | AWS X-Ray | OpenTelemetry (richer agent-level spans) |
 | Errors | Grafana Alerting + CloudWatch Alarms | OpenTelemetry (richer spans) |
 | AI metrics | Observer Agent + Prometheus AI metrics | Extended ML observability |
@@ -709,7 +721,7 @@ The Next.js dashboard ships with 19 task-tracked screens across five workflows, 
 | Evaluation | `/evaluation` | E-11 ✅ | Unified Score gauge + RAGAS metrics + hallucination score |
 | Deployment | `/deploy` | E-12 ✅ | Blue/Green traffic split + Promote/Rollback controls |
 | Audit Logs | `/audit` | E-13 ✅ | Filterable, paginated table + CSV export |
-| Settings | `/settings/*` | E-14 ✅ | Profile, Org, Theme, Notifications, API Keys, Members |
+| Settings | `/settings/*` | E-14 ✅ | Profile, Org, Theme, Notifications — **corrected 26-Jul-2026**: API Keys and Members tabs are hidden pending real backend implementation, not live |
 
 **Sprint 6 — Phase F (8 screens)**
 
@@ -829,7 +841,7 @@ Break-even at 8 enterprise customers. Net Year 1 saving per enterprise customer:
 | Cross-encoder reranker (Cohere) API cost spikes | Low | Medium | BGE-Reranker local fallback; per-pipeline reranker toggle in YAML |
 | Cohere Rerank latency adds > 100ms | Medium | Medium | Cache reranker results for identical queries; local BGE fallback |
 | **(v4.0) Apply Improvement rebuilding the wrong version's index or leaking rows across versions** | Low (structurally mitigated) | High | Every write to `pipeline_chunks` scoped by `organization_id` AND `pipeline_version` — non-negotiable rule; integration tests cover cross-version isolation explicitly |
-| **(v4.0) An `/optimize` loop running away or bypassing the deployment gate** | Low (structurally mitigated) | High | Bounded by 4 explicit, reused stop conditions; faithfulness < 0.5 remains a hard block mid-loop, not just at final deployment |
+| **(v4.0) An `/optimize` loop running away or bypassing the deployment gate** | Low (structurally mitigated) | High | Bounded by 4 explicit, reused stop conditions; faithfulness < 0.70 remains a hard block mid-loop, not just at final deployment (raised from 0.50, ADR-011, 30-Jul-2026) |
 
 
 ## 20.2  Open Questions
@@ -894,7 +906,7 @@ Blockers: raised by Wednesday EOD in #autorag-eng — Engineering Lead unblocks 
 
 **ECR (Elastic Container Registry)**: Amazon's Docker image storage service. We push our Docker images here with unique tags (SHA hashes) so we can roll back to any previous version.
 
-**Faithfulness**: How factually accurate the LLM's answer is based on the retrieved context. A score below 0.5 blocks deployment (non-negotiable), including mid-optimization-loop as of v4.0.
+**Faithfulness**: How factually accurate the LLM's answer is based on the retrieved context. A score below 0.70 blocks deployment (non-negotiable, raised from 0.50 via ADR-011, 30-Jul-2026), including mid-optimization-loop as of v4.0.
 
 **Gemini Flash 3.5**: Google's fast, efficient language model. Our primary LLM for generation, evaluation, and improvement suggestions — first in the default configurable provider chain.
 
@@ -922,7 +934,7 @@ Blockers: raised by Wednesday EOD in #autorag-eng — Engineering Lead unblocks 
 
 **RAGAS**: A library of evaluation metrics (Context Precision, Context Recall, Faithfulness, Answer Relevancy).
 
-**Retrieval Recall@5**: The percentage of relevant documents found in the top-5 results. Target: ≥ 0.85.
+**Retrieval Recall@5**: The percentage of relevant documents found in the top-5 results. Target: ≥ 0.80 (alert-only, lowered from 0.85 on 30-Jul-2026; 0.85 remains a stretch goal).
 
 **Supabase**: A managed database platform built on PostgreSQL. Includes database, vector storage (pgvector), and file storage.
 

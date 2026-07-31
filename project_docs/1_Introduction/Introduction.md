@@ -1,6 +1,6 @@
 # AutoRAG Architect — Introduction & Vision
 
-**Version**: v4.0 | **Status**: Production Ready | **Date**: 21-Jul-2026
+**Version**: v4.0 | **Status**: Release-Ready (MVP) — platform validated end-to-end (Phase B, 31-Jul-2026), pending manual QA sign-off before promotion `development` → `staging` → `main` | **Date**: 31-Jul-2026
 **Platform**: Self-Improving RAG with Autonomous Knowledge Compression, Closed-Loop Optimization & Unified API Gateway
 **Organization**: Euron AI Product Engineering 2.0
 
@@ -28,7 +28,7 @@ Version 4.0 closes the loop the platform's own vision always described: Improver
 | **Apply Improvement** | `POST /pipelines/{id}/apply-improvement` — applies one real Improver candidate, persists a new pipeline version, rebuilds the index, and dispatches re-evaluation in the background. Never fabricates a result — a worse score is reported honestly, not clamped. |
 | **Immutable Versioned Indexes** | A rebuild no longer overwrites the prior version's vectors. Chunks live in a single shared `pipeline_chunks` table (migration 0016), partitioned by `pipeline_version_id` + `organization_id` — replacing the old one-physical-table-per-version design. Every version's vectors remain queryable and comparable. |
 | **Version History** | `GET /pipelines/{id}/versions` — real per-version metrics (unified_score, recall, latency_p95_ms, cost_usd, score_delta) sourced from the evaluation run that produced each version. |
-| **Bounded Autonomous Optimization** | `POST /pipelines/{id}/optimize` — a bounded multi-iteration loop (target score / max iterations / 3-consecutive-no-improvement stop, faithfulness < 0.5 hard block) that repeatedly applies, rebuilds, and re-evaluates without a human in the loop for each step. |
+| **Bounded Autonomous Optimization** | `POST /pipelines/{id}/optimize` — a bounded multi-iteration loop (target score / max iterations / 3-consecutive-no-improvement stop, faithfulness < 0.70 hard block (ADR-011, raised from 0.50 on 30-Jul-2026)) that repeatedly applies, rebuilds, and re-evaluates without a human in the loop for each step. |
 | **Rollback** | `POST /pipelines/{id}/rollback` — points a pipeline back at an earlier version's config. Real and reversible; never touches vector rows directly (each version's rows are already isolated). |
 
 **Architecturally**, this is not a 10th LangGraph agent. `OptimizerService` (`app/services/optimizer_service.py`) sits at the orchestration layer and drives repeated whole-graph dispatches through the existing `ingestion` entry point, reusing the same `variant_config` seeding mechanism Improver's own in-graph retry loop already used. Zero `GraphState` or graph-topology changes — the frozen 9-agent contract is untouched.
@@ -139,7 +139,7 @@ Unified Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
 | **≥ 0.85** | Deploy Eligible | ✅ Automatic ECS promotion; no human approval required |
 | **0.70–0.84** | HITL Required | ⚠️ Manual approval required via email + WhatsApp |
 | **< 0.70** | Hard Block | 🔴 Deployment blocked; Improver loop triggered |
-| **Faithfulness < 0.50** | Hallucination Block | 🛑 Non-bypassable; blocks deployment regardless of total score |
+| **Faithfulness < 0.70** | Hallucination Block | 🛑 Non-bypassable; blocks deployment regardless of total score (raised from 0.50, ADR-011, 30-Jul-2026) |
 
 ### 3-Layer Evaluation Stack
 
@@ -165,7 +165,7 @@ When a pipeline's score drops, the **Diagnoser** classifies the root cause into 
 |-------------|---------|------------|
 | **F-01: Retrieval Miss** | Retrieved chunks empty or all low-score | Swap retrieval strategy; adjust top_k; tune embeddings |
 | **F-02: Context Overflow** | token_count exceeds budget | Use Context Compressor; switch to hierarchical chunking |
-| **F-03: Hallucination** | faithfulness < 0.5 | Tighten Faithfulness threshold; add negative constraints |
+| **F-03: Hallucination** | faithfulness < 0.70 (ADR-011) | Tighten Faithfulness threshold; add negative constraints |
 | **F-04: Answer Incomplete** | Low unified_score but faithfulness OK | Increase prompt verbosity; expand context window |
 | **F-05: Latency Spike** | latency_p95_ms > 3000ms | Reduce vector dimension; enable reranker caching |
 | **F-06: Quality Drift** | Sustained multi-run score decline (not a single acute drop) | Observer flags trend over a 5-run window; triggers Improver loop (added G-6) |
@@ -176,7 +176,7 @@ When a pipeline's score drops, the **Diagnoser** classifies the root cause into 
 
 ### Hard Safety Rules
 
-- **Faithfulness < 0.5** blocks deployment (non-bypassable)
+- **Faithfulness < 0.70** blocks deployment (non-bypassable; raised from 0.50, ADR-011, 30-Jul-2026)
 - **Adversarial Q&A fabrication** = hallucination failure (hard block)
 - **Model upgrades** always require human approval (Mandatory Gate)
 - **PII is masked, not blocked** — canonical PII engine redacts in-line and ingestion continues; a `pii_redacted` audit_log event records safe metadata
@@ -302,7 +302,7 @@ Current Production (Blue)     New Version (Green)
 | **Closed-loop system** | ✅ Build → Evaluate → Diagnose → Improve → **Apply** → Deploy → Monitor → Repeat | ❌ Single tool (eval only, no deployment) |
 | **Autonomous improvement** | ✅ Improver generates variants; Apply Improvement / Optimizer actually applies + rebuilds + re-evaluates them | ❌ Human must manually re-implement variants |
 | **3-layer evaluation** | ✅ Unified Score + RAGAS + Adversarial Q&A | ❌ Single metric (usually RAGAS) |
-| **Hallucination protection** | ✅ Adversarial Q&A + Faithfulness < 0.5 hard block | ⚠️ Partial (some competitors lack adversarial testing) |
+| **Hallucination protection** | ✅ Adversarial Q&A + Faithfulness < 0.70 hard block (ADR-011) | ⚠️ Partial (some competitors lack adversarial testing) |
 | **Unified infrastructure** | ✅ Supabase (one service: DB + Vector + Storage) | ❌ Three separate services (RDS, Qdrant, S3) |
 | **Failure diagnosis** | ✅ 6-failure taxonomy with targeted fixes | ❌ Generic recommendations |
 | **Version isolation** | ✅ Immutable, queryable per-version vector rows (v4.0) | ❌ Rebuild overwrites the prior index |
@@ -349,7 +349,7 @@ Current Production (Blue)     New Version (Green)
 
 **ECS Fargate**: Amazon's serverless container platform. You submit a Docker container; Amazon runs it without requiring you to manage servers.
 
-**Faithfulness**: How factually accurate the LLM's answer is based on the retrieved context. A score below 0.5 blocks deployment (non-negotiable).
+**Faithfulness**: How factually accurate the LLM's answer is based on the retrieved context. A score below 0.70 blocks deployment (non-negotiable; raised from 0.50 via ADR-011, 30-Jul-2026).
 
 **Immutable Versioned Indexes**: v4.0 architecture — chunk vectors for every pipeline version live in one shared `pipeline_chunks` table (migration 0016), scoped by `pipeline_version_id`, so a rebuild never overwrites an earlier version's rows.
 

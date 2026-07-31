@@ -149,7 +149,8 @@ Each layer is independent; changes in one layer don't require changes in others.
 │                                                                    │
 │  All states checked for compliance                               │
 │  X-Trace-ID propagated through all nodes                         │
-│  Checkpoints saved in PostgreSQL + Redis                         │
+│  Checkpoints: target design only -- no `checkpoints` table       │
+│  exists in the live DB (confirmed, see note below)                │
 │                                                                    │
 └────────────────────────────────────────────────────────────────────┘
                             ↕ (v4.0)
@@ -167,7 +168,7 @@ Each layer is independent; changes in one layer don't require changes in others.
 │                                                                    │
 │    optimize(target_score, max_iterations)                         │
 │      → repeats apply_and_evaluate() until one of 4 stop           │
-│        conditions: target reached / faithfulness<0.5 hard         │
+│        conditions: target reached / faithfulness<0.70 hard        │
 │        block / 3-consecutive-no-improvement / max_iterations      │
 │                                                                    │
 │    rollback(pipeline_id, target_version)                          │
@@ -208,7 +209,8 @@ Each layer is independent; changes in one layer don't require changes in others.
 │  ┌─────────────────┐     ┌──────────────────┐                   │
 │  │ Evaluator Agent │     │ Observer Agent   │                   │
 │  │                 │     │                  │                   │
-│  │ • 50 Q&A gen    │     │ • Score trends   │                   │
+│  │ • Score single  │     │ • Score trends   │                   │
+│  │   query/dataset │     │                  │                   │
 │  │ • Unified Score │     │ • Cost tracking  │                   │
 │  │ • RAGAS calc    │     │ • Alerting       │                   │
 │  │ • Adversarial   │     │                  │                   │
@@ -239,7 +241,9 @@ Each layer is independent; changes in one layer don't require changes in others.
 │  │  version rollback, Layer 3.5)    │                            │
 │  └──────────────────────────────────┘                            │
 │                                                                    │
-│  All agents async; state via GraphState; Redis queue for scaling │
+│  All agents async; state via GraphState; async dispatch is       │
+│  in-process FastAPI BackgroundTasks -- Redis queue is target,     │
+│  not yet built (see note below)                                   │
 │  Retries via LangGraph edges (not inline try/except)             │
 │  All logs include X-Trace-ID for distributed tracing             │
 │                                                                    │
@@ -326,12 +330,24 @@ Each layer is independent; changes in one layer don't require changes in others.
 │  │  X-Ray (request tracing — optional)                     │    │
 │  │                                                          │    │
 │  │  Unified Score + RAGAS metrics → Prometheus → Grafana   │    │
+│  │  (30-Jul-2026: 5 RAGAS sub-metrics + corrected           │    │
+│  │   autorag_unified_score Gauge -- see note below)        │    │
 │  │  Alerting: Grafana Alerting + CloudWatch Alarms → SNS   │    │
 │  └──────────────────────────────────────────────────────────┘    │
 │                                                                    │
 └────────────────────────────────────────────────────────────────────┘
 ```
 
+> **Added 31-Jul-2026 — Observability restructure (30-Jul-2026)**: standardized on 2 development
+> modes (backend port unified to 8000 in both), added MLflow as a first-class local service, and
+> exported 5 RAGAS sub-metrics (Faithfulness, Context Precision, Context Recall, Answer Relevancy,
+> Recall@5) to Prometheus/Grafana alongside a correctly-named `autorag_unified_score` Gauge. A real
+> bug (**O-5**) was found and fixed during this session's live Phase B validation: the Grafana
+> datasource provisioning file never pinned `uid: prometheus`, so both dashboards showed "No data"
+> on every panel despite Prometheus being healthy — caught only via real browser screenshots, not
+> API checks. Full detail: `.claude/docs/CHANGELOG.md`'s `[30-Jul-2026]` entry and
+> `verification/releases/v4.0/evidence/OBSERVABILITY_RESTRUCTURE_30JUL2026_VALIDATION.md`.
+>
 > **Correction (24-Jul-2026, R-052/R-050)**: every "Redis task queue" / "task coordination" reference in the diagram above (and the "Redis queue for scaling" / "Task queue metadata" mentions later in this document) describes target production topology — a separate ECS worker service consuming a real Redis-backed queue. The current implementation dispatches async work (ingestion, evaluation) via FastAPI's in-process `BackgroundTasks`; no Redis queue or separate worker process exists yet anywhere in the codebase (confirmed while removing a dead `RedisQueueDepthHigh` alert that monitored a Redis key nothing ever wrote to). Redis today handles LLM/embedding response caching and job-status lookups only. Building the real queue + worker split is a Version 5 candidate, not current architecture.
 >
 > **Correction (26-Jul-2026)**: this document previously also described Redis as handling "LangGraph checkpoint caching," and separately described a real `optimization_runs` database table. Both are wrong as stated: a live `information_schema.tables` query against the real Supabase database (during a full environment reset, see `verification/AutoRAG Local Environment Reset Guide.md`) found no `checkpoints` table and no `optimization_runs` table anywhere in the schema. LangGraph checkpoint persistence (`PostgresSaver`) and Optimize-iteration history are not yet actually wired, despite being described in several places in this document as shipped. Redis's confirmed real role in this codebase is cache, rate limiting, and short-lived coordination/locks only (`.claude/MEMORY.md` L-015). The real database also includes an entire golden-dataset/batch-evaluation subsystem this document never mentions: `evaluation_datasets`, `evaluation_dataset_versions`, `golden_questions`, `evaluation_configs`, `batch_runs`, `batch_evaluations`, `agent_metrics`.
@@ -552,10 +568,12 @@ requires any of the above.
    ┌─────────────────────────────────────────────────────┐
    │ REPEAT:                                              │
    │   run apply_and_evaluate() with next candidate        │
-   │   record an optimization_runs row                     │
+   │   emit eval_started/eval_completed audit_log events   │
+   │   (NOT a dedicated optimization_runs row -- no such   │
+   │   table exists, see note below)                       │
    │   check stop conditions:                               │
    │     (a) score >= target_score?           → STOP (met) │
-   │     (b) faithfulness < 0.5?              → STOP (hard  │
+   │     (b) faithfulness < 0.70?             → STOP (hard  │
    │                                              block)     │
    │     (c) 3 consecutive iterations, no      → STOP (no   │
    │          improvement?                       progress)   │

@@ -110,7 +110,9 @@ Maps every architectural component to the LLD section where its implementation i
 > `checkpoints` table (§6, `PostgresSaver`) was queried directly and does not exist either — in-flight
 > checkpointing should be treated as not yet wired.
 >
-> Migration count: 19 real migrations as of 26-Jul-2026 (`alembic current` → `0019`, head), not 16.
+> Migration count: 21 real migrations as of 31-Jul-2026 (`alembic current` → `0021`, head, confirmed
+> via a full Alembic migration audit — clean linear chain, no branching heads, verified via a real
+> clean-DB apply and full downgrade/re-upgrade round trip on a disposable database), not 16 or 19.
 >
 > **Golden Dataset implementation note (26-Jul-2026)** — verified against `app/services/evaluation/`
 > and `autorag-client/components/datasets/ImportExportTab.tsx`: golden datasets are user-managed,
@@ -130,7 +132,7 @@ Maps every architectural component to the LLD section where its implementation i
 
 - **Primary Keys**: UUID v7 (time-sortable) — never serial integers
 - **Timestamps**: `TIMESTAMP WITH TIME ZONE` (UTC) — always
-- **Migrations**: Alembic — every change requires `upgrade()` + `downgrade()` (16 real migrations as of v4.0, 0001–0016)
+- **Migrations**: Alembic — every change requires `upgrade()` + `downgrade()` (21 real migrations as of 31-Jul-2026, 0001–0021 — see §3's correction note)
 - **Tenancy**: `organization_id` indexed on every table, **including the new `pipeline_chunks` table (v4.0) — non-negotiable per `CLAUDE.md` §6 Forbidden Pattern #4**
 - **Naming**: `snake_case` for all tables and columns
 
@@ -469,8 +471,9 @@ class OptimizerService:
            scoped by organization_id + pipeline_version — never touches prior versions
         5. Read back the resulting unified_score / faithfulness_score from
            the final GraphState
-        6. Insert a pipeline_versions row (via the now-fixed create_version())
-           and an optimization_runs row
+        6. Insert a pipeline_versions row (via the now-fixed create_version());
+           NOT a dedicated optimization_runs row -- no such table exists in the
+           live schema (confirmed via the 31-Jul-2026 Alembic migration audit)
         7. Return the HONEST result — a worse score is reported as worse,
            never clamped or hidden (this was the explicit rejection criterion
            for an earlier UI-only demo approach that was considered and
@@ -490,13 +493,15 @@ class OptimizerService:
         Bounded multi-iteration loop. Stop conditions checked after EVERY
         apply_and_evaluate() call, in this order:
           (a) unified_score >= target_score           -> STOP, reason="target_reached"
-          (b) faithfulness_score < 0.5                -> STOP, reason="faithfulness_hard_block"
-                                                           (same semantics as the deployment gate)
+          (b) faithfulness_score < 0.70               -> STOP, reason="faithfulness_hard_block"
+                                                           (same semantics as the deployment gate;
+                                                            raised from 0.50 via ADR-011, 30-Jul-2026)
           (c) 3 consecutive iterations, no improvement -> STOP, reason="no_improvement_streak"
           (d) iteration_count == max_iterations        -> STOP, reason="max_iterations_reached"
 
-        Resumable at the iteration boundary: each optimization_runs row
-        commits before the next iteration begins.
+        Resumable at the iteration boundary: each pipeline_versions row
+        commits before the next iteration begins (NOT a dedicated
+        optimization_runs row -- no such table exists in the live schema).
         """
         ...
 
@@ -541,11 +546,13 @@ def compute_unified_score(
     Cost penalty: (cost_usd / 1.00).clamp(0, 1) — hard ceiling $1.00
 
     Hard blocks (enforced identically inside Optimizer iterations, v4.0):
-    - If faithfulness_score < 0.5: return 0.0 (non-negotiable)
-    - If adversarial_pass_rate < 1.0: return 0.0 (non-negotiable)
+    - If faithfulness_score < 0.70: return 0.0 (non-negotiable; raised from
+      0.50 via ADR-011, 30-Jul-2026)
+    - If adversarial_pass_rate < 0.999: return 0.0 (non-negotiable; raised
+      from 1.0 via ADR-011, 30-Jul-2026)
     """
 
-    if faithfulness_score < 0.5:
+    if faithfulness_score < 0.70:
         return 0.0
 
     latency_penalty = min(latency_ms / 3000, 1.0)
@@ -824,7 +831,12 @@ provider_switch_total = Counter(
 )
 ```
 
-Grafana dashboards (2 total: overview + 8-panel AIOps) scrape these Prometheus metrics.
+Grafana dashboards (2 total: overview + 8-panel AIOps) scrape these Prometheus metrics. **Added
+31-Jul-2026**: as of the 30-Jul-2026 observability restructure, 5 RAGAS sub-metrics (Faithfulness,
+Context Precision, Context Recall, Answer Relevancy, Recall@5) are also exported, alongside a
+correctly-named `autorag_unified_score` Gauge (`autorag_org_score_avg` kept as a deprecated alias).
+A real Grafana datasource `uid` mismatch bug (O-5) was found and fixed the same session — see
+`.claude/docs/CHANGELOG.md`'s `[30-Jul-2026]` entry.
 
 **Distributed Tracing** — X-Trace-ID propagation through API → LangGraph state → audit_log → CloudWatch → Prometheus → Grafana, including through `OptimizerService` dispatches (v4.0).
 
@@ -1015,7 +1027,7 @@ autorag-client/
 
 **Chunking**: Breaking a long document into smaller pieces.
 
-**Faithfulness**: How factually accurate the LLM's answer is based on the retrieved context. Scores below 0.5 block deployment, including mid-Optimizer-loop (v4.0).
+**Faithfulness**: How factually accurate the LLM's answer is based on the retrieved context. Scores below 0.70 block deployment (raised from 0.50 via ADR-011, 30-Jul-2026), including mid-Optimizer-loop (v4.0).
 
 **Gemini Flash 3.5**: Google's fast language model. Primary LLM in the default configurable provider chain.
 

@@ -1,7 +1,7 @@
 # Rollback Strategy — AutoRAG Architect
 
 **Branch:** development → staging → main
-**Updated:** 24-Jul-2026 (IST) | **Authority:** Project Lead — Mahesh Kumar
+**Updated:** 24-Jul-2026 (IST), incompleteness note extended 31-Jul-2026 | **Authority:** Project Lead — Mahesh Kumar
 
 > **Incompleteness note (21-Jul-2026)**: the Per-Task Quick Reference table below is a chronological
 > commit log that stops at 17-Jul-2026 — it does not yet include the Version 4.0 commits (20-Jul-2026:
@@ -13,6 +13,15 @@
 >
 > **24-Jul-2026 update**: 3 further commits landed since the note above, same solo-maintenance
 > exception — see the new rows at the top of the table below (`ee4e419`, `7f0651c`, `67e69c8`).
+>
+> **31-Jul-2026 update**: many more commits have landed since 24-Jul-2026 under the same
+> solo-maintenance exception — the 26-Jul-2026 UAT pass (P0 pipeline-name crash fix, P1
+> corrupted-upload isolation fix), the 30-Jul-2026 observability restructure + ADR-011 (Faithfulness
+> hard floor 0.50→0.70, adversarial pass rate 1.0→0.999), migrations 0017–0021, and this session's
+> Phase E1 autonomous-improvement-loop fix. None of these rows have been backfilled into the table
+> below. **Do not treat this table as current** — run
+> `git log --oneline development --since=2026-07-25` for anything after `67e69c8`, and see
+> `.claude/docs/CHANGELOG.md` for the narrative version of the same history.
 
 ---
 

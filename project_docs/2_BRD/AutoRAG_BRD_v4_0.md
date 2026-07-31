@@ -3,7 +3,7 @@
 **Version**: BRD v4.0 | **Classification**: CONFIDENTIAL
 **Project**: AutoRAG Architect v4.0
 **Guide**: Euron Consulting
-**Date**: 21-Jul-2026 | **Status**: Draft — pending sign-off
+**Date**: 21-Jul-2026 (content refreshed 31-Jul-2026 — ADR-011 threshold correction) | **Status**: Draft — pending sign-off
 
 > **Supersedes BRD v3.0** (archived at `project_docs/archive/v3.0/2_BRD/AutoRAG_BRD_v3_0.md`).
 > v3.0 was the approved Phase 1 MVP baseline (signed off May 2026). This v4.0 document
@@ -49,7 +49,7 @@
 |-----------|-----------------|--------|
 | Deliver working 9-agent autonomous RAG loop | Unified Score ≥ 0.80 on 11-document golden set | ✅ Delivered |
 | Eliminate manual hyperparameter tuning | Document upload → deployment-eligible pipeline ≤ 4 hours | ✅ Delivered |
-| Establish non-bypassable quality gate | Unified Score ≥ 0.85 + Faithfulness ≥ 0.50 required for every ECS deploy | ✅ Delivered |
+| Establish non-bypassable quality gate | Unified Score ≥ 0.85 + Faithfulness ≥ 0.50 required for every ECS deploy (the 0.50 floor was the value in force at MVP delivery; raised to 0.70 via ADR-011, 30-Jul-2026 — see §7 for current value) | ✅ Delivered |
 | Enable safe Blue/Green deployment | Auto-rollback if error rate > 1% or p95 > 3s within 10-minute canary window | ✅ Delivered |
 | Provide audit-grade compliance trail | PII masked before every LLM call; INSERT-ONLY audit log with 14 event types | ✅ Delivered |
 
@@ -129,7 +129,7 @@ Kubernetes, multi-tenant billing, Memory/Router agents, mobile app, public third
 | ID | Requirement | Priority |
 |----|-------------|---------|
 | BR-01 | A non-technical user must complete pipeline setup through the 6-step Configurator wizard without manual config | Must Have |
-| BR-02 | Unified Score ≥ 0.85 AND Faithfulness ≥ 0.50 required for every production deployment — non-bypassable | Must Have |
+| BR-02 | Unified Score ≥ 0.85 AND Faithfulness ≥ 0.70 required for every production deployment — non-bypassable (raised from 0.50 via ADR-011, 30-Jul-2026) | Must Have |
 | BR-03 | Pipelines scoring 0.70–0.84 must trigger human approval via email + WhatsApp before deployment proceeds | Must Have |
 | BR-04 | All customer documents must have PII masked before any content reaches an external LLM API or vector store | Must Have |
 | BR-05 | All system events must be recorded in an INSERT-ONLY audit log. No event may be modified or deleted. **v4.0**: this extends to every Apply Improvement, Optimize iteration, and Rollback action — each is a distinct, auditable event with its own trace ID | Must Have |
@@ -150,8 +150,8 @@ Kubernetes, multi-tenant billing, Memory/Router agents, mobile app, public third
 | Category | Metric | Phase 1 Target | Version 4.0 Target |
 |---------|--------|----------------|---------------------|
 | AI Quality | Unified Score (production) | ≥ 0.85 | ≥ 0.85 (unchanged — non-bypassable gate) |
-| AI Quality | Faithfulness | ≥ 0.50 (hard block below) | ≥ 0.50 (hard block below, including mid-optimization-loop) |
-| AI Quality | Adversarial Pass Rate | 100% | 100% |
+| AI Quality | Faithfulness | ≥ 0.50 (hard block below, value at MVP delivery) | ≥ 0.70 (hard block below, including mid-optimization-loop; raised from 0.50 via ADR-011, 30-Jul-2026) |
+| AI Quality | Adversarial Pass Rate | 100% (1.0 threshold at MVP delivery) | ≥ 99.9% (threshold formally 0.999 as of ADR-011, 30-Jul-2026 — practically unchanged: a single failure on the 10-question benchmark still fails the gate) |
 | Operational | p95 Query Response Time | < 3 seconds | < 3 seconds |
 | Operational | Pipeline Build Time (1,000 docs) | < 5 minutes | < 5 minutes (rebuild-on-apply uses the same path — no regression) |
 | Business | Time-to-first-pipeline | ≤ 4 hours | ≤ 4 hours |
@@ -182,7 +182,7 @@ Kubernetes, multi-tenant billing, Memory/Router agents, mobile app, public third
 | Supabase pgvector performance at scale | HNSW index (`ix_pipeline_chunks_embedding`) + shared-table version partitioning (v4.0, migration 0016) + Redis cache |
 | PII masking edge cases | Adversarial test suite includes PII edge cases; audit log traceability |
 | **(New, v4.0)** Apply Improvement rebuilding the wrong version's index or leaking rows across versions | Every write to `pipeline_chunks` scoped by `organization_id` AND `pipeline_version_id` — enforced as a non-negotiable rule (`CLAUDE.md` §6 Forbidden Pattern #4); integration tests cover cross-version isolation |
-| **(New, v4.0)** An autonomous `/optimize` loop running away or bypassing the deployment gate | Bounded by explicit, reused stop-routing logic (same semantics as the Improver agent's proven in-graph retry routing); faithfulness < 0.5 remains a hard block mid-loop, not just at final deployment |
+| **(New, v4.0)** An autonomous `/optimize` loop running away or bypassing the deployment gate | Bounded by explicit, reused stop-routing logic (same semantics as the Improver agent's proven in-graph retry routing); faithfulness < 0.70 remains a hard block mid-loop, not just at final deployment (raised from 0.50, ADR-011, 30-Jul-2026) |
 
 ---
 
@@ -221,7 +221,7 @@ Kubernetes, multi-tenant billing, Memory/Router agents, mobile app, public third
 
 **ECS Fargate**: AWS serverless container service (no server management required); runs Docker containers with auto-scaling and health checks.
 
-**Faithfulness**: RAGAS metric measuring whether generated answers are grounded in the retrieved documents (0–1 scale; ≥ 0.50 required for deployment, including mid-optimization-loop as of v4.0).
+**Faithfulness**: RAGAS metric measuring whether generated answers are grounded in the retrieved documents (0–1 scale; ≥ 0.70 required for deployment, including mid-optimization-loop as of v4.0 — raised from 0.50 via ADR-011, 30-Jul-2026).
 
 **Immutable Versioned Indexes** *(v4.0)*: The architecture (migration 0016) that stores every pipeline version's vector chunks in a single shared `pipeline_chunks` table, scoped by `pipeline_version_id` and `organization_id`, so that a rebuild for one version can never overwrite or corrupt another version's data.
 

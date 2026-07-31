@@ -1,6 +1,6 @@
 # AutoRAG Architect -- Complete Project Tree
 
-**Version**: v4.0 | **Updated**: 21-Jul-2026 (IST)
+**Version**: v4.0 | **Updated**: 31-Jul-2026 (IST)
 **Purpose**: Master reference for every file and folder in the repository
 
 > **Note**: `project-guides/` was removed 17-Jul-2026 (project 100% complete; the two
@@ -101,7 +101,12 @@ autorag-server/
 |       |-- 0013_add_draft_status_to_pipelines.py      <- adds 'draft' to pipelines status CHECK constraint
 |       |-- 0014_add_pending_approval_status_to_evaluation_runs.py <- adds 'pending_approval' to evaluation_runs status CHECK constraint
 |       |-- 0015_add_experiment_runs_result_evaluation_run_id.py <- links experiment_runs to their evaluation result
-|       `-- 0016_pipeline_chunks_shared_table.py       <- (v4.0) Immutable Versioned Indexes: shared pipeline_chunks table, partitioned by pipeline_version + organization_id, replaces per-pipeline-version tables
+|       |-- 0016_pipeline_chunks_shared_table.py       <- (v4.0) Immutable Versioned Indexes: shared pipeline_chunks table, partitioned by pipeline_version + organization_id, replaces per-pipeline-version tables
+|       |-- 0017_evaluation_datasets.py                <- Evaluation Center: evaluation_datasets/versions/golden_questions/configs/batch_runs/batch_evaluations
+|       |-- 0018_add_purpose_to_golden_questions.py
+|       |-- 0019_add_failure_reason_to_batch_evaluations.py
+|       |-- 0020_add_llm_provider_used_to_evaluation_runs.py
+|       `-- 0021_add_rollback_reason_to_deployments.py  <- head as of 31-Jul-2026 (confirmed via full Alembic migration audit)
 |
 |-- app/
 |   |-- main.py                   <- FastAPI app entry, lifespan (startup + org seed for local)
@@ -1036,6 +1041,10 @@ actual test code.
 ```
 verification/
 |
+|-- README.md                     <- (v4.0, 31-Jul-2026) directory guide -- TOC, per-folder purpose
+|                                     tables, "back to top" nav; rewritten same session this tree was
+|-- AutoRAG Local Environment Reset Guide.md  <- clean-slate local env reset steps
+|
 |-- qa/                           <- Moved from project_docs/ on 31-Jul-2026 (consolidated with
 |   |                                 releases/ evidence below so procedures and their evidence
 |   |                                 live in one tree, not two -- see .claude/MEMORY.md)
@@ -1051,7 +1060,11 @@ verification/
 |-- golden_datasets/
 |   |-- benchmark_registry.json
 |   |-- ardenmoor/                <- metadata, schema, generated CSV/JSON, coverage report, source PDF
-|   `-- autorag_docs/             <- same structure
+|   |-- autorag_docs/             <- same structure
+|   `-- attention-paper/          <- (NEW, 31-Jul-2026) 17-question set from the real 11-page
+|                                     "Attention Is All You Need" PDF -- deliberately small to
+|                                     minimize embedding-provider quota usage during Phase E1
+|                                     smoke testing; no reports/ or schema/ subfolder yet
 |
 |-- corpus/                       <- Real documents for ingestion testing, by industry vertical
 |   |-- README.md                     <- corpus inventory + suggested test queries per domain
@@ -1068,16 +1081,32 @@ verification/
 |   `-- technical/
 |
 |-- artifacts/                    <- Large generated/loose fixtures, kept out of the docs folders
-|   `-- cil-annual-report-2025.pdf    <- 113-page/19MB fixture, used by manual API smoke tests
+|   |-- cil-annual-report-2025.pdf              <- 113-page/19MB fixture, manual API smoke tests
+|   |-- Ardenmoor_Annual_Report_FY2025.pdf       <- mirrors golden_datasets/ardenmoor/source/
+|   `-- attention-is-all-you-need-Paper.pdf      <- mirrors golden_datasets/attention-paper/source/
 |
 |-- e2e/screenshots/              <- Playwright run evidence, by run
-|   |-- lifecycle/                    <- uat-full-lifecycle.spec.ts screenshots
+|   |-- lifecycle/                    <- uat-full-lifecycle.spec.ts screenshots + corrupted.pdf fixture
 |   `-- v4-verification/              <- earlier ad-hoc verification screenshots
 |
+|-- known-issues/                 <- (NEW, 31-Jul-2026) one file per known limitation, pulled out of
+|   |                                 scattered report prose -- KI-001..KI-004, each with Summary/
+|   |                                 Symptoms/Impact/Root Cause/Workaround/Permanent Fix
+|   |-- README.md                     <- index: ID | Title | Severity | Status | Target
+|   |-- KI-001-EURI-Daily-Quota-Exhaustion.md
+|   |-- KI-002-Direct-Gemini-Rate-Limit-Large-Ingests.md
+|   |-- KI-003-RAGAS-Faithfulness-False-Negative.md
+|   `-- KI-004-Documents-Reprocess-Reliability.md
+|
 `-- releases/v4.0/                <- Release-scoped reports (add releases/v4.1/, v5.0/, etc. as they ship)
+    |-- INDEX.md                  <- (NEW, 31-Jul-2026) navigation guide + recommended reading order
+    |-- MANIFEST.md               <- (NEW, 31-Jul-2026) single source of truth for what shipped --
+    |                                 version, migration head, status, evidence links, known issues,
+    |                                 deferred items, approvals placeholder
     |-- readiness/
     |   |-- MVP_FINAL_READINESS_CHECKLIST.md   <- 50-item MVP acceptance scoring, 13-Jul-2026 (historical snapshot -- superseded by ../../qa/MVP_VALIDATION_TASK.md, the current QA handbook)
-    |   `-- MANUAL_TEST_LOG_17JUL2026.md       <- 17-Jul-2026 live MVP validation session, raw evidence
+    |   |-- MANUAL_TEST_LOG_17JUL2026.md       <- 17-Jul-2026 live MVP validation session, raw evidence
+    |   `-- V4_RELEASE_READINESS_REVIEW_31JUL2026.md  <- go/no-go call: zero release blockers found
     |-- uat/
     |   |-- UAT_26JUL2026_v1_RESULTS.md               <- 26-Jul-2026 15-test UAT pass, merged into MVP_VALIDATION_TASK.md
     |   `-- UAT_26JUL2026_v2_RESULTS.md <- 26-Jul-2026 session 2, full 10-phase autonomous-loop lifecycle
@@ -1087,11 +1116,20 @@ verification/
     |   |-- HISTORICAL_REPORT_COVERAGE_MATRIX.md <- historical-vs-current metric comparison
     |   `-- DEFERRED_BACKEND_WIRING.md          <- P1/deferred pages, not wired for MVP
     |-- evidence/
-    |   `-- PART_G_RUNTIME_EVIDENCE_LOG.md      <- Part G raw runtime evidence
+    |   |-- PART_G_RUNTIME_EVIDENCE_LOG.md      <- Part G raw runtime evidence
+    |   |-- OBSERVABILITY_RESTRUCTURE_30JUL2026_VALIDATION.md  <- 2-mode restructure + RAGAS-to-
+    |   |                                          Prometheus + O-5 Grafana datasource bug evidence
+    |   `-- V4_PHASE_B_BATCH_EVALUATION_ADDENDUM.md  <- (relocated from reports/ 31-Jul-2026 -- raw
+    |                                          benchmark-run proof belongs in evidence, not narrative)
     `-- reports/
         |-- PART_H_COMPLETION_REPORT.md         <- Part H completion evidence
         |-- SESSION_HISTORY.md                  <- consolidated 10/11/12-Jul-2026 session archive
-        `-- SESSION_REPORT_CASTROL_113PAGE_19JUL2026.md  <- historical session report
+        |-- SESSION_REPORT_CASTROL_113PAGE_19JUL2026.md  <- historical session report
+        |-- V4_PHASE_B_VALIDATION_REPORT_31JUL2026.md    <- live Phase B validation: PASS, release ready
+        |-- PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md   <- pipeline_version ownership + OptimizerService
+        |                                          correctness investigation (led to the Phase E1 fix)
+        `-- PHASE_E1_AUTONOMOUS_IMPROVEMENT_LOOP_31JUL2026.md  <- feature-flagged orchestrator handoff
+                                                   to OptimizerService; static verification, live-blockers
 ```
 
 ---
@@ -1183,7 +1221,7 @@ F-10 is picked up, at which point the scaffold gets recreated from scratch.
 | Architectural Decision Records | 10 |
 | Grafana dashboards | 2 (overview + aiops) |
 | Operator runbooks | 5 |
-| Alembic migrations | 16 (0001-0016 -- 0016 = Immutable Versioned Indexes, v4.0) |
+| Alembic migrations | 21 (0001-0021 as of 31-Jul-2026 -- 0016 = Immutable Versioned Indexes; 0017-0021 add the Evaluation Center golden-dataset subsystem + llm_provider_used/rollback_reason columns; confirmed clean linear chain via a full Alembic migration audit, no branching heads) |
 | Frontend pages (routes) | 38 (`page.tsx` count, re-verified 21-Jul-2026 -- was 37, +1 for /evolution) |
 | Frontend component groups | 23 (added `optimizer/`, v4.0) |
 | Unit tests (backend) | 31 files |
@@ -1191,7 +1229,7 @@ F-10 is picked up, at which point the scaffold gets recreated from scratch.
 | E2E tests (frontend) | 6 files (was 5 -- closed-loop.spec.ts found 21-Jul-2026, previously undocumented; __tmp_screenshot.spec.ts, disposable scratch tooling, deleted same session) |
 | Skills (playbooks) | 32 |
 | Team members | 28 (10 teams) |
-| Completed tasks | 107/108 Phase A-G tasks -- G-7 OPEN; plus Version 4.0 delivered 20-Jul-2026 as separate post-MVP work |
+| Completed tasks | 107/108 Phase A-G tasks -- G-7, G-8 OPEN (G-8 added 31-Jul-2026: review dead-code GuardrailPipeline); plus Version 4.0 delivered 20-Jul-2026 and Phase H (13 tasks) as separate post-MVP work -- 121/122 combined Phase A-H total |
 
 > **Known gaps as of 17-Jul-2026** (see `verification/releases/v4.0/reports/SESSION_HISTORY.md`'s 11/12-Jul-2026 entries
 > for detail; current status: `verification/qa/MVP_VALIDATION_TASK.md` v4.1, 26-Jul-2026 -- the
@@ -1209,7 +1247,20 @@ F-10 is picked up, at which point the scaffold gets recreated from scratch.
 
 ---
 
-*Last updated: 24-Jul-2026 (IST) | Version: v4.0*
+*Last updated: 31-Jul-2026 (IST) | Version: v4.0*
+*31-Jul-2026: project_docs/ deep-dive audit, all 12 files read line-by-line. Fixed: migration count
+16->21 (0017-0021 added, confirmed via a full Alembic migration audit run the same session --
+clean linear chain, no branching heads, verified via a real clean-DB apply + full downgrade/
+re-upgrade round trip on a disposable database); Faithfulness hard-floor 0.50->0.70 and adversarial
+pass rate 1.0->0.999 (ADR-011, 30-Jul-2026) corrected across all 6 formal docs, ~25 occurrences;
+Retrieval Recall@5 target 0.85->0.80 alert-only (30-Jul-2026); §10 verification/ tree updated for
+the same-session reorganization (MANIFEST.md, INDEX.md, known-issues/ with KI-001..004, evidence/
+gaining OBSERVABILITY_RESTRUCTURE_30JUL2026_VALIDATION.md + the relocated
+V4_PHASE_B_BATCH_EVALUATION_ADDENDUM.md, reports/ gaining the Phase E1 + Phase B validation
+reports, golden_datasets/ gaining attention-paper/, artifacts/ gaining 2 more mirrored PDFs);
+task-stat line updated to note G-8 (added 31-Jul-2026) alongside G-7. Also added the observability
+restructure + O-5 Grafana bug to the Architecture/HLD/PRD/LLD Observability sections, which
+previously didn't mention it at all despite it being real, committed, validated work.*
 *24-Jul-2026: deep-dive audit against the day's 3 commits (ee4e419 security/observability fixes,
 7f0651c Unified Score v1.2, 67e69c8 doc sync). Fixed: auth/dependencies.py's JWT algorithm claim
 (was "ECC P-256", real code uses HS256); ADR list corrected 9->10 (010-earth-tone-retheme.md was

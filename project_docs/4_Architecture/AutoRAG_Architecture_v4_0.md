@@ -70,7 +70,7 @@ Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
 | **Measure First** | Evaluate quality before deciding to improve. Unified Score always runs — including every Apply Improvement / Optimize iteration (v4.0). |
 | **Stateless Agents** | Each agent is a pure function. State flows through LangGraph GraphState. |
 | **Immutable History** | Audit log records everything. Nothing is deleted or modified. |
-| **Safe by Default** | Faithfulness < 0.5 blocks deployment. Adversarial fabrication blocks. This applies mid-optimization-loop too (v4.0), not just at final deployment. |
+| **Safe by Default** | Faithfulness < 0.70 blocks deployment (raised from 0.50 via ADR-011, 30-Jul-2026). Adversarial fabrication blocks (pass rate ≥ 0.999, raised from 1.0, ADR-011). This applies mid-optimization-loop too (v4.0), not just at final deployment. |
 | **Progressive Disclosure** | Beginners use 6-question Configurator. Experts edit YAML directly. |
 | **Visible Orchestration** | LangGraph graph is explicit and testable. No hidden task chains. |
 | **(v4.0) Version Isolation by Construction** | A rebuild triggered by Apply Improvement must be structurally incapable of touching another pipeline version's data — enforced by scoping every `pipeline_chunks` write to `organization_id` + `pipeline_version`, not by convention. |
@@ -231,12 +231,13 @@ POST /pipelines/{id}/optimize (bounded loop)
   ↓
 Repeat apply_and_evaluate() until:
   (a) target_score reached, OR
-  (b) faithfulness < 0.5 (hard block — same semantics as deployment gate), OR
+  (b) faithfulness < 0.70 (hard block — same semantics as deployment gate; raised from 0.50, ADR-011, 30-Jul-2026), OR
   (c) 3 consecutive iterations with no improvement, OR
   (d) max_iterations reached
   ↓
-Every iteration writes an optimization_runs row + eval_started/eval_completed
-  audit_log events
+Every iteration writes eval_started/eval_completed audit_log events
+  (NOT a dedicated `optimization_runs` row — no such table exists in the live
+  schema, confirmed 26-Jul-2026; see the correction note under §04)
 ```
 
 | Agent | Input | Output | v4.0 Change |
@@ -434,7 +435,7 @@ Try: Gemini 3.5 (last resort)
 | Layer 2 | RAGAS (4 metrics) | Diagnostic: Context Precision, Recall, Faithfulness, Answer Relevancy |
 | Layer 3 | Adversarial Q&A (10 Q) | Hard gate: Fabricated answer to unanswerable question = block |
 
-**Faithfulness < 0.5 = non-negotiable hard block** (regardless of Unified Score, and regardless of whether the score came from a standard evaluation or an Optimizer iteration — v4.0)
+**Faithfulness < 0.70 = non-negotiable hard block** (raised from 0.50 via ADR-011, 30-Jul-2026; regardless of Unified Score, and regardless of whether the score came from a standard evaluation or an Optimizer iteration — v4.0)
 
 ### Evaluation Modes (clarified 26-Jul-2026)
 
@@ -479,9 +480,25 @@ CHECK constraint (migration 0011) directly, 25-Jul-2026. **(v4.0)** No new event
 was required — Apply Improvement / Optimize / Rollback actions reuse `eval_completed`
 and `rollback_triggered` as appropriate, each carrying its own `x_trace_id`.
 
+**Corrected 31-Jul-2026**: the actual mechanism (migration `0004_audit_log_trigger.py`) is a
+`BEFORE UPDATE`/`BEFORE DELETE` trigger calling a PL/pgSQL function that `RAISE EXCEPTION`s with
+SQLSTATE `P0001` — not a silent no-op rule. Verified directly against the migration file during
+the 31-Jul-2026 Alembic migration audit.
+
 ```sql
-CREATE RULE audit_log_no_update AS ON UPDATE TO audit_log DO INSTEAD NOTHING;
-CREATE RULE audit_log_no_delete AS ON DELETE TO audit_log DO INSTEAD NOTHING;
+CREATE FUNCTION block_audit_log_mutation() RETURNS TRIGGER AS $$
+BEGIN
+    RAISE EXCEPTION 'audit_log is INSERT ONLY -- UPDATE and DELETE are permanently prohibited. '
+        'Attempted operation: % on row id=%', TG_OP, COALESCE(OLD.id::text, 'unknown')
+        USING ERRCODE = 'P0001';
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_audit_log_block_update BEFORE UPDATE ON audit_log
+    FOR EACH ROW EXECUTE FUNCTION block_audit_log_mutation();
+CREATE TRIGGER trg_audit_log_block_delete BEFORE DELETE ON audit_log
+    FOR EACH ROW EXECUTE FUNCTION block_audit_log_mutation();
 ```
 
 Event types: `pipeline_created`, `pipeline_updated`, `ingest_started`, `ingest_completed`,
@@ -539,10 +556,22 @@ Auto-Cleanup: Shut down Blue after success
 
 ## 12. Observability & LLMOps
 
+> **Added 31-Jul-2026 — Observability restructure (30-Jul-2026)**: the platform standardized on 2
+> development modes (Mode 1 Development / Mode 2 Production Simulation, backend port unified to
+> 8000 in both), added MLflow as a first-class local service in both modes, and exported 5 RAGAS
+> sub-metrics (Faithfulness, Context Precision, Context Recall, Answer Relevancy, Recall@5) to
+> Prometheus/Grafana alongside a correctly-named `autorag_unified_score` Gauge (`autorag_org_score_avg`
+> kept as a deprecated alias). Separately, a real bug (**O-5**) was found and fixed during this
+> session's live Phase B validation: the Grafana datasource provisioning file never pinned
+> `uid: prometheus`, so both dashboards (`autorag-overview`, `autorag-aiops`) showed "No data" on
+> every panel despite Prometheus itself being healthy — caught only via real browser screenshots,
+> not API-level checks. Full detail: `.claude/docs/CHANGELOG.md`'s `[30-Jul-2026]` entry and
+> `verification/releases/v4.0/evidence/OBSERVABILITY_RESTRUCTURE_30JUL2026_VALIDATION.md`.
+
 ### Full Stack (Implemented)
 
 - **Logs**: AWS CloudWatch (ECS native)
-- **Metrics**: Prometheus → Grafana (2 dashboards: overview + 8-panel AIOps) + CloudWatch basic metrics
+- **Metrics**: Prometheus → Grafana (2 dashboards: overview + 8-panel AIOps) + CloudWatch basic metrics — as of 30-Jul-2026, includes 5 RAGAS sub-metrics and the corrected `autorag_unified_score` Gauge (see note above)
 - **Tracing**: X-Trace-ID propagation through all 9 agent nodes + audit_log, including Optimizer-driven dispatches (v4.0)
 - **Errors**: Grafana Alerting + CloudWatch Alarms (error_rate > 1%, p95 > 3s, score < 0.85)
 - **Alerts**: Grafana Alerting → SNS; Observer Agent reads Prometheus metrics for auto-rollback
@@ -617,7 +646,7 @@ Max attempts: 3
 If all fail: escalate error
 ```
 
-**(v4.0) Optimizer-specific resilience**: an `/optimize` loop is resumable at the iteration boundary — each iteration's `optimization_runs` row is committed before the next iteration begins, so a process restart mid-loop does not require re-running already-completed iterations.
+**(v4.0) Optimizer-specific resilience**: an `/optimize` loop is resumable at the iteration boundary — each iteration's `pipeline_versions` row and `eval_completed` audit event are committed before the next iteration begins, so a process restart mid-loop does not require re-running already-completed iterations. (Corrected 31-Jul-2026: the original claim referenced a dedicated `optimization_runs` row, which does not exist — see §04's correction note.)
 
 ---
 
@@ -684,7 +713,7 @@ The architecture delivered Phase 1 MVP (26 June 2026) on ECS Fargate with zero K
 
 **ECR**: Amazon's Docker image registry. Stores container images with immutable SHA tags for easy rollback.
 
-**Faithfulness**: How factually accurate the LLM's answer is based on the retrieved context. Scores below 0.5 block deployment (non-negotiable), including mid-Optimizer-loop (v4.0).
+**Faithfulness**: How factually accurate the LLM's answer is based on the retrieved context. Scores below 0.70 block deployment (non-negotiable, raised from 0.50 via ADR-011, 30-Jul-2026), including mid-Optimizer-loop (v4.0).
 
 **Gemini Flash 3.5**: Google's fast, efficient language model. Primary LLM for generation, evaluation, and improvement suggestions.
 
@@ -712,7 +741,7 @@ The architecture delivered Phase 1 MVP (26 June 2026) on ECS Fargate with zero K
 
 **RAGAS**: A library of evaluation metrics (Context Precision, Context Recall, Faithfulness, Answer Relevancy) that diagnose retrieval quality.
 
-**Retrieval Recall@5**: The percentage of relevant documents found in the top-5 results. Target: ≥ 0.85.
+**Retrieval Recall@5**: The percentage of relevant documents found in the top-5 results. Target: ≥ 0.80 (alert-only, lowered from 0.85 on 30-Jul-2026; 0.85 remains a stretch goal).
 
 **Semantic Chunking**: Splitting text at natural boundaries where embedding similarity drops. Preserves meaning within chunks. Best for narratives.
 
