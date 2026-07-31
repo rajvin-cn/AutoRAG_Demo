@@ -241,6 +241,20 @@ class Settings(BaseSettings):
     mlflow_experiment_name: str = "autorag-experiments"
 
     # ─────────────────────────────────────────────────────────────
+    # Autonomous Improvement (Phase E1, 31-Jul-2026)
+    # ─────────────────────────────────────────────────────────────
+    # Default False -- preserves today's POST /evaluate behavior exactly.
+    # When true, a plain /evaluate call that lands in the retry zone (score
+    # < 0.70, faithfulness/adversarial gates passed -- i.e. the graph
+    # actually reached Improver) automatically chains into
+    # OptimizerService.run_optimization_loop() as a background task, using
+    # the real versioning path (PipelineService.create_version()) instead of
+    # the removed improver->ingestion in-graph loop. See
+    # verification/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md
+    # for why the graph itself no longer owns this.
+    auto_optimization_enabled: bool = False
+
+    # ─────────────────────────────────────────────────────────────
     # Logging & Metrics
     # ─────────────────────────────────────────────────────────────
 

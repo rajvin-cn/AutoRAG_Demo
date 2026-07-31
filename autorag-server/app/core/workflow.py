@@ -176,8 +176,26 @@ def _route_after_observer(state: GraphState) -> str:
 
 
 def _route_after_improver(state: GraphState) -> str:
-    """After improver generates a variant, loop back to ingestion for re-evaluation."""
-    return "ingestion"
+    """Improver always ends the graph.
+
+    Changed 31-Jul-2026 (Phase E1): this previously looped back to
+    `ingestion` unconditionally to re-run the whole chain against the same
+    GraphState -- but GraphState.pipeline_version is API-boundary read-only
+    for every node (see this file's docstring / graph-state-governance.md
+    Rule 2), so that loop-back silently re-embedded under the SAME version
+    string every retry, overwriting the previous version's pipeline_chunks
+    rows via the ON CONFLICT ... DO UPDATE upsert -- a real violation of
+    CLAUDE.md's Database Isolation rule #6. Root-caused to this edge
+    predating OptimizerService (git history: this edge landed in commit
+    9b1f10d, well before OptimizerService's Version 4 work) and never being
+    reconciled once the newer, correct, real-versioning system existed
+    alongside it. Version lifecycle now belongs entirely to
+    OptimizerService.create_version() / run_optimization_loop(), invoked by
+    the orchestrator (routes/evaluate.py, gated on
+    settings.auto_optimization_enabled), never by a graph node. See
+    verification/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md.
+    """
+    return END  # type: ignore[return-value]
 
 
 def _route_after_deployer(state: GraphState) -> str:
@@ -257,7 +275,7 @@ def build_autorag_graph(
         "improver",
         _route_after_improver,
         {
-            "ingestion": "ingestion",
+            END: END,
         },
     )
 

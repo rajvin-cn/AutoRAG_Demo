@@ -100,7 +100,13 @@ def test_route_observer_ends_above_max_retries() -> None:
 
 # ─── _route_after_improver ───────────────────────────────────────────────────
 
-def test_route_improver_always_loops_to_ingestion() -> None:
-    """After generating a variant, improver always returns to ingestion."""
+def test_route_improver_always_ends_graph() -> None:
+    """Phase E1 (31-Jul-2026): Improver always ends the graph -- version
+    lifecycle and re-evaluation are owned by OptimizerService, invoked by
+    the orchestrator (routes/evaluate.py), never by an in-graph loop-back.
+    Previously asserted a loop back to "ingestion"; that edge silently
+    overwrote pipeline_chunks under the same version string every retry
+    (pipeline_version is API-boundary read-only for all nodes) -- see
+    verification/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md."""
     state = initial_state(**SAMPLE_IDS)
-    assert _route_after_improver(state) == "ingestion"
+    assert _route_after_improver(state) == END

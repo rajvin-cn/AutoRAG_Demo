@@ -10,10 +10,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import get_current_user
 from app.auth.schemas import AuthenticatedUser
-from app.core.database import get_db
+from app.core.config import settings
+from app.core.database import AsyncSessionLocal, get_db
 from app.core.dependencies import get_organization_id, get_trace_id
 from app.core.exceptions import PipelineNotFoundError
-from app.core.state import format_pipeline_version, initial_state
+from app.core.state import GraphState, format_pipeline_version, initial_state
 from app.repositories.evaluation_repository import EvaluationRepository
 from app.schemas.evaluation import EvaluationRequest
 from app.services.evaluation_dispatch import run_and_persist_evaluation
@@ -27,6 +28,80 @@ from app.services.vector_service import VectorService
 logger = structlog.get_logger(__name__)
 
 router = APIRouter()
+
+# Real optimization-loop defaults for the auto-optimize handoff (Phase E1):
+# target_score matches deployment_gate.unified_score_min (the auto-deploy
+# threshold, config/production/slo.yaml) -- there's no point stopping short
+# of what would actually clear the gate. max_iterations mirrors the graph's
+# own existing max_retries=3 ceiling (app/core/state.py) so the autonomous
+# behavior users see stays consistent with what the in-graph loop used to do.
+_AUTO_OPTIMIZE_TARGET_SCORE = 0.85
+_AUTO_OPTIMIZE_MAX_ITERATIONS = 3
+
+
+async def _run_evaluation_and_maybe_optimize(
+    state: GraphState,
+    app_state: object,
+    *,
+    organization_id: str,
+    user_id: str,
+    x_trace_id: str,
+) -> None:
+    """Orchestrator-level wrapper (NOT a graph node, NOT part of
+    evaluation_dispatch.py, which OptimizerService's own internal
+    re-evaluations also call -- hooking the auto-optimize decision there
+    would risk an optimization-loop iteration re-triggering itself).
+
+    After the plain evaluation completes, checks whether it actually
+    reached Improver (real signal: evaluation_runs.failure_taxonomy has a
+    "failure_type" key -- build_failure_taxonomy() in evaluation_dispatch.py
+    only sets this when Diagnoser ran, distinct from a guardrail hard-block
+    or a well-scoring run that never entered the retry loop) and, only if
+    settings.auto_optimization_enabled, chains into
+    OptimizerService.run_optimization_loop() -- the real, already-correct
+    multi-execution versioning path. Default-off; preserves today's
+    POST /evaluate behavior exactly when disabled.
+    """
+    await run_and_persist_evaluation(state, app_state)
+
+    if not settings.auto_optimization_enabled:
+        return
+
+    async with AsyncSessionLocal() as session:
+        run = await EvaluationRepository(session).get_by_run_id(
+            run_id=uuid.UUID(state["run_id"]), organization_id=uuid.UUID(organization_id)
+        )
+    if run is None or run.status != "completed":
+        return
+    taxonomy = run.failure_taxonomy
+    if not isinstance(taxonomy, dict) or "failure_type" not in taxonomy:
+        return  # never reached Improver -- no real candidate to apply
+
+    logger.info(
+        "evaluation.auto_optimize_triggered",
+        extra={
+            "run_id": state["run_id"],
+            "pipeline_id": state["pipeline_id"],
+            "failure_type": taxonomy.get("failure_type"),
+            "x_trace_id": x_trace_id,
+        },
+    )
+
+    from app.services.optimizer_service import (
+        OptimizerService,  # local: avoid import cycle
+    )
+
+    async with AsyncSessionLocal() as opt_session:
+        await OptimizerService(opt_session).run_optimization_loop(
+            pipeline_id=state["pipeline_id"],
+            organization_id=organization_id,
+            user_id=user_id,
+            x_trace_id=x_trace_id,
+            app_state=app_state,
+            target_score=_AUTO_OPTIMIZE_TARGET_SCORE,
+            max_iterations=_AUTO_OPTIMIZE_MAX_ITERATIONS,
+            query=state.get("raw_query"),
+        )
 
 
 @router.post("")
@@ -130,7 +205,14 @@ async def start_evaluation(
         pipeline_version=pipeline_version,
         variant_config=active_config,
     )
-    background_tasks.add_task(run_and_persist_evaluation, state, app.state)
+    background_tasks.add_task(
+        _run_evaluation_and_maybe_optimize,
+        state,
+        app.state,
+        organization_id=organization_id,
+        user_id=current_user.user_id,
+        x_trace_id=trace_id,
+    )
 
     logger.info(
         "evaluation.dispatched",
