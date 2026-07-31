@@ -38,7 +38,7 @@ Full Phase B live validation against the real running system (native backend, Do
 Supabase Cloud, real Groq/Gemini/EURI) -- see
 [`verification/releases/v4.0/reports/V4_PHASE_B_VALIDATION_REPORT_31JUL2026.md`](../../verification/releases/v4.0/reports/V4_PHASE_B_VALIDATION_REPORT_31JUL2026.md)
 and its
-[`V4_PHASE_B_BATCH_EVALUATION_ADDENDUM.md`](../../verification/releases/v4.0/reports/V4_PHASE_B_BATCH_EVALUATION_ADDENDUM.md).
+[`V4_PHASE_B_BATCH_EVALUATION_ADDENDUM.md`](../../verification/releases/v4.0/evidence/V4_PHASE_B_BATCH_EVALUATION_ADDENDUM.md).
 
 **Result: PASS -- AutoRAG Architect v4.0 platform is Release Ready.** The validation demonstrated
 that the platform executes the complete RAG lifecycle, computes quality metrics, enforces deployment

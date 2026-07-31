@@ -1,57 +1,263 @@
-# AutoRAG Architect — `evaluation/` Directory
+# AutoRAG Architect — `verification/` Directory
 
 **Status**: tracked in git (no `.gitignore` rule) — everything here ships in the repo.
-**Updated**: 26-Jul-2026 (IST)
+**Updated**: 31-Jul-2026 (IST)
 
-This directory holds everything related to evaluating AutoRAG pipelines: golden datasets, the
-E2E test document corpus, and verification/evidence reports. It was consolidated 26-Jul-2026 from
-two previously-separate locations — `evaluation/` (golden datasets only, always tracked) and a
-gitignored `testing/` folder (corpus + results, previously local-only) — at the user's explicit
-request to have everything in one place. See `.claude/MEMORY.md` L-017/L-018 for the full decision
-history, including the tracked-vs-gitignored tradeoff that was accepted (PDF fixtures and raw test
-evidence now enter git history; the largest, `cil-annual-report-2025.pdf`, is 19MB).
+This directory holds everything related to evaluating AutoRAG pipelines: golden datasets, the E2E
+test document corpus, and all verification/evidence reports for the v4.0 release. It was
+consolidated 26-Jul-2026 from two previously-separate locations — `evaluation/` (golden datasets
+only, always tracked) and a gitignored `testing/` folder (corpus + results, previously local-only)
+— and renamed `verification/` in the same pass. See `.claude/MEMORY.md` L-017/L-018 for the full
+decision history, including the tracked-vs-gitignored tradeoff that was accepted (PDF fixtures and
+raw test evidence now enter git history; the largest, `cil-annual-report-2025.pdf`, is 19MB). Since
+26-Jul-2026 the flat `results/` folder has also been reorganized into dated, purpose-named
+subfolders under `releases/v4.0/` — see [§4](#4-releasesv40--evidence-archive) below.
 
----
+<a id="toc"></a>
+## Table of Contents
 
-## Layout
-
-```
-evaluation/
-├── generators/
-│   └── export_dataset.py         <- golden dataset generation script
-├── golden_datasets/
-│   ├── benchmark_registry.json
-│   ├── ardenmoor/                <- metadata, schema, generated CSV/JSON, coverage report, source PDF
-│   └── autorag_docs/             <- same structure
-├── corpus/                       <- E2E test fixture documents, 23 docs across 10 domains
-│   └── README.md                 <- corpus inventory + suggested test queries per domain
-├── results/                      <- verification evidence archive (see below)
-├── cil-annual-report-2025.pdf    <- loose fixture, used by manual API smoke tests
-└── SESSION_REPORT_CASTROL_113PAGE_19JUL2026.md   <- historical session report
-```
-
-### `results/` — evidence archive
-
-The 9 `.md` files directly under `results/` (`SESSION_HISTORY.md`, `UAT_26JUL2026_v1_RESULTS.md`,
-`MVP_FINAL_READINESS_CHECKLIST.md`, `MANUAL_TEST_LOG_17JUL2026.md`, `METRICS_WIRING_MATRIX.md`,
-`DEFERRED_BACKEND_WIRING.md`, `PART_G_RUNTIME_EVIDENCE_LOG.md`, `PART_H_COMPLETION_REPORT.md`,
-`HISTORICAL_REPORT_COVERAGE_MATRIX.md`) are referenced by 40+ files across `.claude/`,
-`project_docs/`, `autorag-server/`, and `autorag-client/` — they stay exactly where they are,
-permanently, rather than moving into a dated/archive subfolder.
-
-New runtime evidence (screenshots, raw logs, metrics dumps, videos) from future sessions goes into
-a dated subfolder instead of loose at `results/` root — existing precedent:
-`results/24-Jul-2026_Release_Readiness_Audit/`.
+1. [Root Files](#1-root-files)
+2. [`artifacts/` — Loose Fixture PDFs](#2-artifacts--loose-fixture-pdfs)
+3. [`corpus/` — E2E Test Document Corpus](#3-corpus--e2e-test-document-corpus)
+4. [`releases/v4.0/` — Evidence Archive](#4-releasesv40--evidence-archive)
+5. [`golden_datasets/` — Golden Q&A Datasets](#5-golden_datasets--golden-qa-datasets)
+6. [`qa/` — Manual QA Checklists](#6-qa--manual-qa-checklists)
+7. [`e2e/screenshots/` — Playwright/UAT Screenshots](#7-e2escreenshots--playwrightuat-screenshots)
+8. [`generators/` — Dataset Generation Scripts](#8-generators--dataset-generation-scripts)
+9. [Known Duplication, Deliberately Not Resolved](#9-known-duplication-deliberately-not-resolved)
 
 ---
 
-## Known duplication, deliberately not resolved
+<a id="1-root-files"></a>
+## 1. Root Files
 
-`evaluation/golden_datasets/ardenmoor/source/Ardenmoor_Annual_Report_FY2025.pdf` and the file that
-used to sit at `testing/Ardenmoor_Annual_Report_FY2025.pdf` were byte-identical — the loose copy
-was deleted during the 26-Jul-2026 consolidation since duplication no longer served a
-tracked-vs-gitignored purpose once both would live under the same tracked tree. Similarly,
-`testing/attention-is-all-you-need.pdf` (root) was a byte-identical duplicate of
-`corpus/research_education/attention-is-all-you-need.pdf` — the root copy was deleted, and the
-canonical copy now lives at `evaluation/corpus/research_education/attention-is-all-you-need.pdf`
-(referenced by `autorag-client/e2e/manual-run.spec.ts`, `closed-loop.spec.ts`, `documents.spec.ts`).
+| File | Purpose |
+| --- | --- |
+| `README.md` | This file. |
+| `AutoRAG Local Environment Reset Guide.md` | Step-by-step guide for a full clean-slate local environment reset (kill ports, stop/remove Docker containers, restart Mode 1 infra) — written for repeatable use before live test sessions. |
+
+[↑ Back to top](#toc)
+
+---
+
+<a id="2-artifacts--loose-fixture-pdfs"></a>
+## 2. `artifacts/` — Loose Fixture PDFs
+
+Loose PDF fixtures used directly by manual API smoke tests and ad-hoc live testing (not part of a
+formal golden dataset — see [§5](#5-golden_datasets--golden-qa-datasets) for those).
+
+| File | Used By |
+| --- | --- |
+| `Ardenmoor_Annual_Report_FY2025.pdf` | Source document mirrored into `golden_datasets/ardenmoor/source/` — see [§9](#9-known-duplication-deliberately-not-resolved). |
+| `attention-is-all-you-need-Paper.pdf` | Source document mirrored into `golden_datasets/attention-paper/source/` (31-Jul-2026). |
+| `cil-annual-report-2025.pdf` | 19MB fixture, manual API smoke tests. |
+
+[↑ Back to top](#toc)
+
+---
+
+<a id="3-corpus--e2e-test-document-corpus"></a>
+## 3. `corpus/` — E2E Test Document Corpus
+
+23 documents across 10 domains, used by Playwright E2E specs and manual ingestion testing. Full
+inventory and suggested per-domain test queries: `corpus/README.md`.
+
+| Domain | File Count | Files |
+| --- | --- | --- |
+| `customer_support/` | 1 | `customer_faq.txt` |
+| `finance/` | 3 | `annual_report_summary_2025.txt`, `budget_guidelines_2026.txt`, `expense_policy.txt` |
+| `healthcare/` | 1 | `clinical_guidelines_ai_systems.txt` |
+| `hr/` | 5 | `benefits_guide.txt`, `code_of_conduct.txt`, `employee_handbook.txt`, `leave_policy.txt`, `onboarding_guide.txt` |
+| `it_operations/` | 1 | `incident_report_template.txt` |
+| `legal/` | 3 | `gdpr_compliance_policy.txt`, `nda_template.txt`, `vendor_contract_template.txt` |
+| `product/` | 2 | `prd_autorag_v3.txt`, `release_notes_v3.txt` |
+| `research_education/` | 3 | `attention-is-all-you-need.pdf`, `llm_fundamentals_training_manual.txt`, `rag_systems_research_paper.txt` |
+| `sales_marketing/` | 1 | `sales_playbook.txt` |
+| `technical/` | 5 | `api_specification.txt`, `architecture_guide.txt`, `developer_setup_guide.txt`, `production_runbook.txt`, `sop_data_ingestion.txt` |
+
+`research_education/attention-is-all-you-need.pdf` is the canonical copy referenced by
+`autorag-client/e2e/manual-run.spec.ts`, `closed-loop.spec.ts`, and `documents.spec.ts` — see
+[§9](#9-known-duplication-deliberately-not-resolved).
+
+[↑ Back to top](#toc)
+
+---
+
+<a id="4-releasesv40--evidence-archive"></a>
+## 4. `releases/v4.0/` — Evidence Archive
+
+**Replaces the old flat `results/` folder** referenced by 40+ files across `.claude/`,
+`project_docs/`, `autorag-server/`, and `autorag-client/`. If a stale reference to
+`evaluation/results/<file>.md` or `verification/results/<file>.md` is found anywhere in the repo,
+update it to the correct subfolder below.
+
+Each subfolder answers one distinct question — this is the deciding test for where a new file goes:
+
+| Folder | Question it answers | Contains |
+| --- | --- | --- |
+| `audit/` | **Did we build it correctly?** (independent verification) | Independent audits, compliance reviews, architecture audits, metrics-wiring audits, coverage matrices, deferred-item trackers |
+| `evidence/` | **Show me the proof.** (raw artifacts) | Raw implementation evidence, runtime logs, observability validation, benchmark/batch-run outputs, proof artifacts |
+| `readiness/` | **Are we ready to release?** (go/no-go) | Release readiness checklists, go/no-go reviews, MVP readiness, manual verification logs, deployment readiness |
+| `reports/` | **What happened?** (narrative summary) | Final engineering reports, validation reports, architecture findings, phase-completion reports, autonomous-improvement reports, session summaries |
+| `uat/` | **Did a real user journey work?** (end-to-end pass/fail) | Full UAT test-pass results |
+
+### `audit/`
+
+| File | Purpose |
+| --- | --- |
+| `RELEASE_READINESS_AUDIT.md` | v4.0 release readiness audit — closed 2 Critical findings (multi-tenant authorization, dead alert). |
+| `METRICS_WIRING_MATRIX.md` | Cross-reference of every metric against its backend source (real vs. mock vs. unwired). |
+| `DEFERRED_BACKEND_WIRING.md` | Tracked list of frontend surfaces intentionally deferred pending real backend wiring. |
+| `HISTORICAL_REPORT_COVERAGE_MATRIX.md` | Coverage matrix mapping historical test/audit reports to the features they validated. |
+
+### `evidence/`
+
+| File | Purpose |
+| --- | --- |
+| `PART_G_RUNTIME_EVIDENCE_LOG.md` | Raw runtime evidence log (request IDs, DB rows, log lines) for Part G verification. |
+| `OBSERVABILITY_RESTRUCTURE_30JUL2026_VALIDATION.md` | Validation evidence for the 30-Jul-2026 2-mode observability restructure (MLflow, RAGAS-to-Prometheus, ADR-011 gate thresholds). |
+| `V4_PHASE_B_BATCH_EVALUATION_ADDENDUM.md` | Raw batch-run proof: the 31-question batch evaluation output and the `BATCH_EVAL_SAMPLE_COOLDOWN_SECONDS` 25s→10s tuning evidence (61 real 429s absorbed, 100% completion). Relocated from `reports/` 31-Jul-2026 — a benchmark-output/proof artifact belongs in the evidence taxonomy, not the narrative-summary one. |
+
+### `readiness/`
+
+| File | Purpose |
+| --- | --- |
+| `MVP_FINAL_READINESS_CHECKLIST.md` | Final MVP readiness checklist, referenced across `.claude/` and `project_docs/`. |
+| `MANUAL_TEST_LOG_17JUL2026.md` | Manual verification log from the 17-Jul-2026 session, kept toward the readiness go/no-go call. |
+| `V4_RELEASE_READINESS_REVIEW_31JUL2026.md` | v4.0 release readiness review — explicitly separates platform readiness (proven) from pipeline quality (a separate axis). |
+
+### `reports/`
+
+| File | Purpose |
+| --- | --- |
+| `SESSION_HISTORY.md` | Running session-by-session history log, referenced across `.claude/` and `project_docs/`. |
+| `PART_H_COMPLETION_REPORT.md` | Part H completion report. |
+| `SESSION_REPORT_CASTROL_113PAGE_19JUL2026.md` | Session report for the 113-page Castrol/Ardenmoor document ingestion test (19-Jul-2026). |
+| `V4_PHASE_B_VALIDATION_REPORT_31JUL2026.md` | Phase B live validation report — evaluation/gate/observability machinery proven end-to-end. |
+| `PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md` | Architecture finding: `pipeline_version` API-boundary ownership, `OptimizerService` correctness, legacy status of the in-graph improver→ingestion loop-back. |
+| `PHASE_E1_AUTONOMOUS_IMPROVEMENT_LOOP_31JUL2026.md` | Phase E1 implementation record — feature-flagged orchestrator handoff to `OptimizerService`, static verification results, live-verification blockers. |
+
+### `uat/`
+
+| File | Purpose |
+| --- | --- |
+| `UAT_26JUL2026_v1_RESULTS.md` | Full 15-test UAT pass — found and fixed a P0 (pipeline-name unique-constraint crash) and a P1 (single corrupted upload aborting a whole Evaluation run). |
+| `UAT_26JUL2026_v2_RESULTS.md` | Follow-up UAT pass verifying the v1 fixes. |
+
+[↑ Back to top](#toc)
+
+---
+
+<a id="5-golden_datasets--golden-qa-datasets"></a>
+## 5. `golden_datasets/` — Golden Q&A Datasets
+
+| File/Folder | Purpose |
+| --- | --- |
+| `benchmark_registry.json` | Registry of all golden datasets available for benchmarking. |
+
+### `ardenmoor/`
+
+| Path | Purpose |
+| --- | --- |
+| `README.md` | Dataset overview. |
+| `metadata.json` | Dataset metadata (version, question count, categories). |
+| `schema/golden_dataset.schema.json` | JSON schema all generated questions must satisfy. |
+| `generated/golden_dataset.json`, `golden_dataset.csv`, `golden_dataset_import_ready.json` | Generated question sets in three formats. |
+| `reports/coverage_report.md` | Coverage report (categories/pages covered by the question set). |
+| `source/Ardenmoor_Annual_Report_FY2025.pdf` | Source document — 113-page fixture, the largest golden-dataset source. |
+
+### `autorag_docs/`
+
+| Path | Purpose |
+| --- | --- |
+| `README.md` | Dataset overview. |
+| `metadata.json` | Dataset metadata. |
+| `schema/golden_dataset.schema.json` | JSON schema. |
+| `generated/golden_dataset.json`, `golden_dataset.csv` | Generated question sets. |
+| `reports/coverage_report.md` | Coverage report. |
+
+No `source/` subfolder — built from the AutoRAG project's own documentation rather than a single
+PDF fixture.
+
+### `attention-paper/` (NEW, 31-Jul-2026)
+
+| Path | Purpose |
+| --- | --- |
+| `metadata.json` | Dataset metadata — 17 questions, difficulty breakdown 7 easy / 8 medium / 2 hard, categories: Paper Overview, Architecture, Results, Training. |
+| `generated/golden_dataset.json` | 17 real questions (`ATT-001`–`ATT-017`) built by reading all 11 pages of the source PDF — each with a real `ground_truth_answer`, verbatim `reference_context` quote, and `page_number`. |
+| `source/attention-is-all-you-need-Paper.pdf` | Source document — the real "Attention Is All You Need" paper. |
+
+Deliberately small (11 pages vs. Ardenmoor's 113) — chosen specifically to minimize
+embedding-provider quota usage for Phase E1 autonomous-improvement-loop smoke testing after the
+Ardenmoor fixture exhausted multiple providers' daily quotas during this session's heavy live
+testing. No `reports/` or `schema/` subfolder yet (not generated for this dataset).
+
+[↑ Back to top](#toc)
+
+---
+
+<a id="6-qa--manual-qa-checklists"></a>
+## 6. `qa/` — Manual QA Checklists
+
+Moved in from `project_docs/` during the 26-Jul-2026 consolidation.
+
+| File | Purpose |
+| --- | --- |
+| `END_TO_END_TEST_CHECKLIST.md` | Manual end-to-end test checklist covering the full pipeline lifecycle. |
+| `MVP_35_VALIDATION_TESTS.md` | 35-test MVP validation suite. |
+| `MVP_VALIDATION_TASK.md` | MVP validation task tracker/instructions. |
+
+[↑ Back to top](#toc)
+
+---
+
+<a id="7-e2escreenshots--playwrightuat-screenshots"></a>
+## 7. `e2e/screenshots/` — Playwright/UAT Screenshots
+
+Real screenshots captured during Playwright-driven UAT and v4 verification sessions — not
+placeholders or mockups.
+
+### `lifecycle/`
+
+Full golden-path UAT screenshot sequence (dashboard → pipeline creation → upload → knowledge base
+→ retrieval → playground → evaluation → deploy → observability → settings), plus
+`corrupted.pdf` — the deliberately-malformed upload fixture used to verify per-document error
+isolation (the P1 fix in `UAT_26JUL2026_v1_RESULTS.md`).
+
+### `v4-verification/`
+
+Screenshot sequence for the v4.0 batch-evaluation feature: document upload → dataset creation →
+question added → batch runs tab → results tab.
+
+[↑ Back to top](#toc)
+
+---
+
+<a id="8-generators--dataset-generation-scripts"></a>
+## 8. `generators/` — Dataset Generation Scripts
+
+| File | Purpose |
+| --- | --- |
+| `export_dataset.py` | Golden dataset generation/export script — converts generated question sets between JSON/CSV/import-ready formats. |
+
+[↑ Back to top](#toc)
+
+---
+
+<a id="9-known-duplication-deliberately-not-resolved"></a>
+## 9. Known Duplication, Deliberately Not Resolved
+
+`golden_datasets/ardenmoor/source/Ardenmoor_Annual_Report_FY2025.pdf` and
+`artifacts/Ardenmoor_Annual_Report_FY2025.pdf` are byte-identical copies of the same source PDF —
+kept in both places intentionally: `artifacts/` serves ad-hoc manual smoke tests while
+`golden_datasets/ardenmoor/source/` is the dataset's own self-contained provenance copy. Likewise
+`golden_datasets/attention-paper/source/attention-is-all-you-need-Paper.pdf` duplicates
+`artifacts/attention-is-all-you-need-Paper.pdf` for the same reason.
+
+`corpus/research_education/attention-is-all-you-need.pdf` is a **separate, differently-named**
+file (no hyphens before "Paper", lowercase, no "-Paper" suffix) used specifically by Playwright E2E
+specs (`autorag-client/e2e/manual-run.spec.ts`, `closed-loop.spec.ts`, `documents.spec.ts`) — do
+not consolidate it with the two `attention-is-all-you-need-Paper.pdf` copies above; the E2E specs
+reference this exact corpus path.
+
+[↑ Back to top](#toc)

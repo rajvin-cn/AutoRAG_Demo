@@ -3,7 +3,7 @@
 Companion to [`PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md`](PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md)
 (the investigation that led here) and the base
 [`V4_PHASE_B_VALIDATION_REPORT_31JUL2026.md`](V4_PHASE_B_VALIDATION_REPORT_31JUL2026.md) /
-[`V4_PHASE_B_BATCH_EVALUATION_ADDENDUM.md`](V4_PHASE_B_BATCH_EVALUATION_ADDENDUM.md), which first flagged
+[`V4_PHASE_B_BATCH_EVALUATION_ADDENDUM.md`](../evidence/V4_PHASE_B_BATCH_EVALUATION_ADDENDUM.md), which first flagged
 the improvement loop as "architecturally present, not live-exercised."
 
 ## 1. Executive Summary
