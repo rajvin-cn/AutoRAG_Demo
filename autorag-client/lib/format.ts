@@ -41,3 +41,11 @@ export function relativeTime(iso: string | null | undefined, now: number = Date.
   const days = Math.round(hours / 24);
   return `${days}d ago`;
 }
+
+/** Human-readable latency: milliseconds under 1s, seconds (1 decimal) at or
+ * above 1s -- "38ms" / "1.5s" / "29.8s", never raw unlabeled milliseconds
+ * for anything multi-second (people don't think in ms past ~1000). */
+export function formatLatency(ms: number): string {
+  if (ms < 1000) return `${Math.round(ms)}ms`;
+  return `${(ms / 1000).toFixed(1)}s`;
+}

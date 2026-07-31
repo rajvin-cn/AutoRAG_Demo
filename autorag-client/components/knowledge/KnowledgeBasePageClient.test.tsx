@@ -28,7 +28,7 @@ describe("KnowledgeBasePageClient — 6-tab MVP restructure (26-Jul-2026)", () =
 
     expect(await screen.findByRole("button", { name: "Overview" })).toBeInTheDocument();
     // All 6 tabs are present.
-    for (const label of ["Overview", "Collections", "Documents", "Semantic Search", "Metadata", "Index Health"]) {
+    for (const label of ["Overview", "Collections", "Indexed Documents", "Semantic Search", "Metadata", "Index Health"]) {
       expect(screen.getByRole("button", { name: label })).toBeInTheDocument();
     }
     // Other tabs' content isn't rendered on the default tab.
@@ -44,7 +44,7 @@ describe("KnowledgeBasePageClient — 6-tab MVP restructure (26-Jul-2026)", () =
     expect(screen.getByText("Chunking")).toBeInTheDocument();
     expect(screen.getByText("Embeddings")).toBeInTheDocument();
     // Real data, not fabricated -- both flagged subsections say so explicitly.
-    expect(screen.getAllByText(/Not yet available/).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText(/Coming in a Future Release/).length).toBeGreaterThanOrEqual(2);
   });
 
   it("switches to the Collections tab", async () => {
@@ -59,7 +59,7 @@ describe("KnowledgeBasePageClient — 6-tab MVP restructure (26-Jul-2026)", () =
     render(<KnowledgeBasePageClient />);
     await screen.findByRole("button", { name: "Overview" });
 
-    await userEvent.click(screen.getByRole("button", { name: "Documents" }));
+    await userEvent.click(screen.getByRole("button", { name: "Indexed Documents" }));
     expect(screen.queryByRole("heading", { name: "Index Health" })).not.toBeInTheDocument();
   });
 

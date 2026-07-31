@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/services/api-client";
+import { toast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -99,6 +100,15 @@ export default function DocumentsTable({
     mutationFn: (docId: string) => apiClient.reprocessDocument(docId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["documents"] });
+    },
+    onError: (error: Error) => {
+      // Reprocessing isn't implemented yet (KI-004) -- the backend now returns an
+      // explicit error instead of faking a job_id, so surface it instead of failing silently.
+      toast({
+        variant: "destructive",
+        title: "Reprocess unavailable",
+        description: error.message,
+      });
     },
   });
 

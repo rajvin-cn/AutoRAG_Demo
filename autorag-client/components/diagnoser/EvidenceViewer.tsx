@@ -13,6 +13,7 @@ const LATENCY_GATE_MS = 3000;
 
 interface MetricRow {
   label: string;
+  tooltip: string;
   display: string;
   breach: boolean;
   /** Only set for metrics with a verified runtime gate in diagnoser.py — Recall/Quality
@@ -25,27 +26,31 @@ export function EvidenceViewer({ score }: EvidenceViewerProps) {
   const rows: MetricRow[] = [
     {
       label: "Recall",
-      display: score.recall !== null ? score.recall.toFixed(2) : "Unavailable",
+      tooltip: "Retrieval quality component of the Unified Score (context precision and context recall combined) — not the same as Recall@5.",
+      display: score.recall !== null ? score.recall.toFixed(2) : "Not available",
       breach: false,
       gate: null,
     },
     {
       label: "Quality",
-      display: score.quality !== null ? score.quality.toFixed(2) : "Unavailable",
+      tooltip: "Answer quality component of the Unified Score (answer correctness and relevancy combined).",
+      display: score.quality !== null ? score.quality.toFixed(2) : "Not available",
       breach: false,
       gate: null,
     },
     {
       label: "Faithfulness",
-      display: score.faithfulness !== null ? score.faithfulness.toFixed(2) : "Unavailable",
+      tooltip: "Whether the answer is grounded in the retrieved documents, not invented.",
+      display: score.faithfulness !== null ? score.faithfulness.toFixed(2) : "Not available",
       breach: score.faithfulness !== null && score.faithfulness < FAITHFULNESS_HARD_BLOCK,
       gate: `>= ${FAITHFULNESS_HARD_BLOCK}`,
     },
     {
-      label: "Latency p95",
-      display: score.latency_p95_ms !== null ? `${score.latency_p95_ms}ms` : "Unavailable",
+      label: "Latency (p95)",
+      tooltip: "95th-percentile end-to-end response time for this run.",
+      display: score.latency_p95_ms !== null ? `${(score.latency_p95_ms / 1000).toFixed(1)} sec` : "Not available",
       breach: score.latency_p95_ms !== null && score.latency_p95_ms > LATENCY_GATE_MS,
-      gate: `< ${LATENCY_GATE_MS}ms`,
+      gate: `< ${(LATENCY_GATE_MS / 1000).toFixed(0)} sec`,
     },
   ];
 
@@ -63,10 +68,12 @@ export function EvidenceViewer({ score }: EvidenceViewerProps) {
           <tbody>
             {rows.map((row) => (
               <tr key={row.label} className="border-b border-border/60">
-                <td className="px-4 py-3 text-text-2">{row.label}</td>
+                <td className="px-4 py-3 text-text-2" title={row.tooltip}>
+                  {row.label} ⓘ
+                </td>
                 <td
                   className={`px-4 py-3 font-mono ${
-                    row.display === "Unavailable"
+                    row.display === "Not available"
                       ? "italic text-text-3"
                       : row.breach
                         ? "text-red-500"
@@ -75,7 +82,7 @@ export function EvidenceViewer({ score }: EvidenceViewerProps) {
                 >
                   {row.display}
                 </td>
-                <td className="px-4 py-3 text-xs text-text-3">{row.gate ?? "—"}</td>
+                <td className="px-4 py-3 text-xs text-text-3">{row.gate ?? "Not applicable"}</td>
               </tr>
             ))}
           </tbody>

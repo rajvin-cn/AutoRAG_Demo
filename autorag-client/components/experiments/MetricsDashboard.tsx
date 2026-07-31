@@ -42,8 +42,11 @@ export function MetricsDashboard({ data }: Props) {
     <div className="grid gap-6 md:grid-cols-2">
       {/* Score Trend */}
       <div className="rounded-lg border border-border bg-card p-4">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
+        <p className="text-xs font-semibold uppercase tracking-wide text-text-3">
           Unified Score Trend
+        </p>
+        <p className="mb-3 text-[11px] text-text-3">
+          Shows how overall pipeline quality changes across experiments.
         </p>
         <ResponsiveContainer width="100%" height={180}>
           <LineChart data={data} style={CHART_STYLE}>
@@ -62,8 +65,11 @@ export function MetricsDashboard({ data }: Props) {
 
       {/* Latency Trend */}
       <div className="rounded-lg border border-border bg-card p-4">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
-          Latency p95 (ms)
+        <p className="text-xs font-semibold uppercase tracking-wide text-text-3">
+          Latency (p95)
+        </p>
+        <p className="mb-3 text-[11px] text-text-3">
+          End-to-end response latency for the slowest 5% of requests, in milliseconds.
         </p>
         <ResponsiveContainer width="100%" height={180}>
           <BarChart data={data} style={CHART_STYLE}>
@@ -82,8 +88,11 @@ export function MetricsDashboard({ data }: Props) {
 
       {/* Cost Trend */}
       <div className="rounded-lg border border-border bg-card p-4">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
-          Cost / Query (USD)
+        <p className="text-xs font-semibold uppercase tracking-wide text-text-3">
+          Cost / Query
+        </p>
+        <p className="mb-3 text-[11px] text-text-3">
+          Average model cost per query, in USD.
         </p>
         <ResponsiveContainer width="100%" height={180}>
           <LineChart data={data} style={CHART_STYLE}>
@@ -101,8 +110,11 @@ export function MetricsDashboard({ data }: Props) {
 
       {/* Experiment Frequency (count by version) */}
       <div className="rounded-lg border border-border bg-card p-4">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
+        <p className="text-xs font-semibold uppercase tracking-wide text-text-3">
           Experiment Count by Version
+        </p>
+        <p className="mb-3 text-[11px] text-text-3">
+          Number of experiments executed for each pipeline version.
         </p>
         <ResponsiveContainer width="100%" height={180}>
           <BarChart data={data} style={CHART_STYLE}>

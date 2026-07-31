@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ExternalLink, ShieldCheck } from "lucide-react";
 
 import { usePipelines } from "@/hooks/use-pipelines";
@@ -10,8 +10,11 @@ import { pipelineDisplayName } from "@/lib/format";
 import { scoreBand, isHardBlock, DEPLOY_GATE, FAITHFULNESS_HARD_BLOCK, formatScore, formatScorePercent } from "@/lib/score";
 import { parseRagasBreakdown } from "@/lib/observer";
 import { MLFLOW_URL, mlflowExperimentName } from "@/lib/mlflow";
+import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
+import { deriveDeployInsights } from "@/lib/deploy-insights";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
+import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
 import { UnifiedScoreGauge } from "@/components/evaluation/UnifiedScoreGauge";
 import { CostLatencyPanel } from "@/components/evaluation/CostLatencyPanel";
 import { BlueGreenBar } from "@/components/deployment/BlueGreenBar";
@@ -65,6 +68,10 @@ export function DeploymentCenter() {
   // condensed to a glance-level string rather than duplicating their full
   // rendered detail (direct product review's hero redesign).
   const unifiedScore = pipeline?.latest_run?.unified_score ?? null;
+  const insightsProvider = useMemo(
+    () => new RuleBasedInsightsProvider(deriveDeployInsights(unifiedScore, score)),
+    [unifiedScore, score],
+  );
   let gateDecision = "—";
   if (unifiedScore !== null) {
     const hardBlocked = score ? isHardBlock(score.faithfulness) || !score.adversarial_passed : false;
@@ -77,11 +84,19 @@ export function DeploymentCenter() {
           : "Retry Required";
   }
   const heroMetrics: WorkspaceHeroMetric[] = [
-    { label: "Pipeline", value: pipeline ? pipelineDisplayName(pipeline) : "—" },
-    { label: "Unified Score", value: formatScore(unifiedScore) },
-    { label: "Deployment Gate", value: gateDecision },
-    { label: "Current Status", value: current?.status ?? (pipeline ? "Not Deployed" : "—") },
-    { label: "Deployments", value: pipeline ? history.length : "—" },
+    { label: "Pipeline", value: pipeline ? pipelineDisplayName(pipeline) : "Not selected" },
+    {
+      label: "Unified Score",
+      value: formatScore(unifiedScore),
+      tooltip: "Overall quality score combining retrieval and answer-generation metrics.",
+    },
+    {
+      label: "Deployment Gate",
+      value: gateDecision,
+      tooltip: "Whether this pipeline satisfies all quality, latency, and cost requirements before deployment.",
+    },
+    { label: "Current Status", value: current?.status ?? (pipeline ? "Not Deployed" : "Not selected") },
+    { label: "Deployments", value: pipeline ? history.length : "Not selected" },
   ];
 
   return (
@@ -89,7 +104,7 @@ export function DeploymentCenter() {
       <WorkspaceHero
         category="Deployment"
         title="Approve & Deploy"
-        description="Review the readiness gate, approve HITL runs, and promote with zero-downtime Blue/Green deployment — rollback is one click away."
+        description="Review deployment readiness, approve validated pipeline versions, and deploy safely using Blue/Green deployment with one-click rollback."
         snapshotTitle="Deployment Snapshot"
         snapshotScope={pipeline ? "Selected pipeline" : undefined}
         metrics={heroMetrics}
@@ -132,6 +147,10 @@ export function DeploymentCenter() {
           <Card>
             <CardHeader>
               <CardTitle className="text-sm text-foreground">Deployment Readiness</CardTitle>
+              <p className="mt-0.5 text-xs text-text-3">
+                Whether this pipeline&apos;s latest evaluation run satisfies every quality gate
+                required before it can go to production.
+              </p>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-[220px_1fr]">
@@ -161,6 +180,11 @@ export function DeploymentCenter() {
           <Card>
             <CardHeader>
               <CardTitle className="text-sm text-foreground">Blue/Green Traffic Split</CardTitle>
+              <p className="mt-0.5 text-xs text-text-3">
+                <span title="The current production deployment." className="font-medium">Blue ⓘ</span> is
+                live; <span title="The candidate deployment being promoted or tested." className="font-medium">Green ⓘ</span> receives
+                traffic during a safe, zero-downtime rollout, with one-click rollback if needed.
+              </p>
             </CardHeader>
             <CardContent className="space-y-6">
               <BlueGreenBar status={current?.status} />
@@ -175,6 +199,8 @@ export function DeploymentCenter() {
             </h2>
             <DeploymentHistory deployments={history} isLoading={deployLoading} error={deployError} onRetry={refetch} />
           </section>
+
+          <AIInsightsCard provider={insightsProvider} sources={["Evaluation", "Observer"]} />
         </>
       )}
     </div>
@@ -199,25 +225,32 @@ function QualityGateSummary({ score }: { score: ScoreResult }) {
           ? "HITL Required"
           : "Retry Required";
 
-  const rows: { label: string; value: string }[] = [
-    { label: "Unified Score", value: formatScorePercent(score.unified_score) },
-    { label: "Faithfulness", value: formatScorePercent(score.faithfulness) },
-    { label: "Context Precision", value: formatScorePercent(ragas.context_precision) },
-    { label: "Context Recall", value: formatScorePercent(ragas.context_recall) },
-    { label: "Answer Relevancy", value: formatScorePercent(ragas.answer_relevancy) },
-    { label: "Recall@5", value: formatScorePercent(ragas.recall_at_5) },
+  const rows: { label: string; tooltip: string; value: string }[] = [
+    { label: "Unified Score", tooltip: "Overall quality score combining retrieval and answer-generation metrics.", value: formatScorePercent(score.unified_score) },
+    { label: "Faithfulness", tooltip: "Whether the answer is grounded in the retrieved documents, not invented.", value: formatScorePercent(score.faithfulness) },
+    { label: "Context Precision", tooltip: "Of the retrieved chunks, how many were actually relevant to the question.", value: formatScorePercent(ragas.context_precision) },
+    { label: "Context Recall", tooltip: "Of the relevant chunks available, how many were successfully retrieved.", value: formatScorePercent(ragas.context_recall) },
+    { label: "Answer Relevancy", tooltip: "How directly the generated answer addresses the question asked.", value: formatScorePercent(ragas.answer_relevancy) },
+    { label: "Recall@5", tooltip: "Of the top 5 retrieved results, how many were actually relevant.", value: formatScorePercent(ragas.recall_at_5) },
   ];
 
   return (
     <div className="rounded-lg border border-border bg-accent/5 p-4">
       <div className="mb-3 flex items-center justify-between">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-text-3">Quality Gate Summary</h4>
+        <h4
+          className="text-xs font-semibold uppercase tracking-wide text-text-3"
+          title="Determines whether the pipeline satisfies all quality, latency, and cost requirements before deployment."
+        >
+          Quality Gate Summary ⓘ
+        </h4>
         <span className="text-xs font-semibold text-foreground">{decision}</span>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {rows.map((r) => (
           <div key={r.label}>
-            <p className="text-[11px] text-text-3">{r.label}</p>
+            <p className="text-[11px] text-text-3" title={r.tooltip}>
+              {r.label} ⓘ
+            </p>
             <p className="font-mono text-sm font-semibold text-foreground">{r.value}</p>
           </div>
         ))}
@@ -236,7 +269,9 @@ function ReadinessBanner({
   if (unifiedScore === null) {
     return (
       <div className="flex items-center rounded-lg border border-border bg-accent/5 px-5 py-4">
-        <p className="text-sm text-text-3">No completed evaluation run for this pipeline yet.</p>
+        <p className="text-sm text-text-3">
+          Deployment Gate: Not evaluated — no completed evaluation run for this pipeline yet.
+        </p>
       </div>
     );
   }

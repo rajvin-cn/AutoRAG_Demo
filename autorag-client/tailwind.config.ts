@@ -81,6 +81,7 @@ const config: Config = {
           DEFAULT: "#F59E0B",   // amber-500
           light:   "#FBBF24",   // amber-400
           border:  "#FDE68A",   // amber-200
+          foreground: "hsl(var(--accent-foreground))",
         },
         bg: {
           main:        "#FAF8F5",   // warm stone canvas
@@ -109,6 +110,21 @@ const config: Config = {
         card:               "hsl(var(--card))",
         "card-foreground":  "hsl(var(--card-foreground))",
         border:             "hsl(var(--border))",
+        /* 01-Aug-2026: these six were defined as CSS vars in globals.css but never
+           wired into Tailwind's color palette, so bg-popover/bg-primary/bg-secondary/
+           bg-destructive/border-input/ring-ring silently produced no utility class at
+           all -- root cause of the transparent Select/Dialog dropdown panels found in
+           manual testing (components/ui/select.tsx's SelectContent uses bg-popover). */
+        popover:              "hsl(var(--popover))",
+        "popover-foreground": "hsl(var(--popover-foreground))",
+        primary:              "hsl(var(--primary))",
+        "primary-foreground": "hsl(var(--primary-foreground))",
+        secondary:              "hsl(var(--secondary))",
+        "secondary-foreground": "hsl(var(--secondary-foreground))",
+        destructive:              "hsl(var(--destructive))",
+        "destructive-foreground": "hsl(var(--destructive-foreground))",
+        input: "hsl(var(--input))",
+        ring:  "hsl(var(--ring))",
       },
 
       fontFamily: {

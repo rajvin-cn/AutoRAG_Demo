@@ -6,7 +6,22 @@ import { apiClient } from "@/services/api-client";
 import { usePipelines } from "@/hooks/use-pipelines";
 import { pipelineDisplayName } from "@/lib/format";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
+import { formatLatency } from "@/lib/format";
 import type { RetrievalResult, QueryAnswerResult } from "@/types";
+
+/** Real retrieval strategy identifiers -> a friendlier display label. */
+const STRATEGY_LABELS: Record<string, string> = {
+  hybrid_rrf: "Hybrid Search (RRF)",
+  dense: "Dense Search",
+  bm25: "Keyword Search (BM25)",
+};
+
+/** Clean a source path/URI down to a readable document name. */
+function sourceName(uri: string): string {
+  const parts = uri.split(/[/\\]/);
+  const raw = parts[parts.length - 1] || uri;
+  return raw.replace(/\.[a-zA-Z0-9]+$/, "").replace(/[_-]+/g, " ");
+}
 
 /* Light theme (13-Jul-2026 contrast correction) -- was a dark-gradient card
    left over from the pre-ADR-008 dark shell, unreadable against the light
@@ -95,13 +110,13 @@ export function PlaygroundPageClient() {
   const heroMetrics: WorkspaceHeroMetric[] = result
     ? [
         { label: "Chunks Retrieved", value: result.retrieved_chunks.length },
-        { label: "Latency", value: `${result.total_latency_ms}ms` },
-        { label: "Recall@5", value: result.recall_at_5_measured && result.recall_at_5 !== null ? result.recall_at_5.toFixed(3) : "Not measured" },
+        { label: "Search Time", value: formatLatency(result.total_latency_ms) },
+        { label: "Recall@5", value: result.recall_at_5_measured && result.recall_at_5 !== null ? result.recall_at_5.toFixed(3) : "Not Measured" },
         { label: "Answer Generated", value: answerLoading ? "Generating…" : answer ? "Yes" : answerError ? "Failed" : "—" },
       ]
     : [
         { label: "Chunks Retrieved", value: "—" },
-        { label: "Latency", value: "—" },
+        { label: "Search Time", value: "—" },
         { label: "Recall@5", value: "—" },
         { label: "Answer Generated", value: "—" },
       ];
@@ -234,21 +249,59 @@ export function PlaygroundPageClient() {
           )}
           {answer && !answerLoading && (
             <>
-              <p style={{ fontSize: 14, color: "var(--text-1)", lineHeight: 1.6, marginBottom: 12, whiteSpace: "pre-wrap" }}>
+              <p style={{ fontSize: 14, color: "var(--text-1)", lineHeight: 1.6, whiteSpace: "pre-wrap" }}>
                 {answer.answer}
               </p>
-              <div style={{ fontSize: 11, color: "var(--text-3)", display: "flex", gap: 14, flexWrap: "wrap" }}>
-                <span>{answer.retrieval_count} chunk{answer.retrieval_count === 1 ? "" : "s"} used</span>
-                <span>{answer.latency_ms}ms</span>
+
+              {answer.latency_ms >= 3000 && (
+                <div style={{ marginTop: 14, padding: "10px 12px", borderRadius: 8, background: "rgba(244,63,94,0.08)", border: "1px solid rgba(244,63,94,0.25)", fontSize: 12, color: "#B42318" }}>
+                  ⚠ This query completed in {formatLatency(answer.latency_ms)}, exceeding the 3-second target.
+                  {(() => {
+                    const bottleneck = result ? [...result.stages].sort((a, b) => b.latency_ms - a.latency_ms)[0] : null;
+                    return bottleneck && bottleneck.stage_name === "reranker"
+                      ? " Most of this time is coming from the reranking stage."
+                      : "";
+                  })()}
+                </div>
+              )}
+
+              <div style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid hsl(var(--border))", display: "flex", flexDirection: "column", gap: 12 }}>
+                <div>
+                  <div style={{ fontSize: 10, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 3 }}>Evidence</div>
+                  <div style={{ fontSize: 13, color: "var(--text-1)" }}>
+                    {answer.retrieval_count} supporting chunk{answer.retrieval_count === 1 ? "" : "s"}
+                  </div>
+                </div>
+
                 {answer.citations.length > 0 && (
-                  <span>
-                    Sources:{" "}
-                    {Array.from(new Set(answer.citations.map((c) => c.page).filter((p): p is number => p !== null)))
-                      .sort((a, b) => a - b)
-                      .map((p) => `p.${p}`)
-                      .join(", ")}
-                  </span>
+                  <div>
+                    <div style={{ fontSize: 10, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 3 }}>Sources</div>
+                    {Array.from(
+                      answer.citations.reduce((map, c) => {
+                        const name = sourceName(c.source);
+                        const existing = map.get(name) ?? [];
+                        if (c.page !== null && !existing.includes(c.page)) existing.push(c.page);
+                        map.set(name, existing);
+                        return map;
+                      }, new Map<string, number[]>()),
+                    ).map(([source, pages]) => (
+                      <div key={source} style={{ fontSize: 13, color: "var(--text-1)" }}>
+                        {source}
+                        {pages.length > 0 && (
+                          <span style={{ color: "var(--text-3)" }}>
+                            {" — "}
+                            {pages.sort((a, b) => a - b).map((p) => `Page ${p}`).join(" · ")}
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 )}
+
+                <div>
+                  <div style={{ fontSize: 10, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 3 }}>Generation Time</div>
+                  <div style={{ fontSize: 13, color: "var(--text-1)" }}>{formatLatency(answer.latency_ms)}</div>
+                </div>
               </div>
             </>
           )}
@@ -267,12 +320,12 @@ export function PlaygroundPageClient() {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 16 }}>
             {[
               { label: "Chunks Retrieved", value: String(result.retrieved_chunks.length), color: "#3448C5" },
-              { label: "Latency", value: `${result.total_latency_ms}ms`, color: "#FBBF24" },
+              { label: "Search Time", value: formatLatency(result.total_latency_ms), color: "#FBBF24" },
               {
                 label: "Recall@5",
                 value: result.recall_at_5_measured && result.recall_at_5 !== null
                   ? result.recall_at_5.toFixed(3)
-                  : "NOT_COLLECTED",
+                  : "Not Measured",
                 color: result.recall_at_5_measured ? "#10B981" : "var(--text-3)",
               },
             ].map(({ label, value, color }) => (
@@ -283,11 +336,17 @@ export function PlaygroundPageClient() {
             ))}
           </div>
 
-          {/* Top chunk preview */}
+          {!result.recall_at_5_measured && (
+            <p style={{ fontSize: 11, color: "var(--text-3)", marginTop: -8, marginBottom: 16 }}>
+              Recall@5 is only available for curated golden dataset evaluations — it isn&apos;t measured for ad hoc Playground queries like this one.
+            </p>
+          )}
+
+          {/* Top supporting evidence */}
           {result.retrieved_chunks[0] && (
             <div style={{ padding: 14, borderRadius: 8, background: "rgba(15,23,42,0.04)", border: "1px solid hsl(var(--border))", marginBottom: 12 }}>
               <div style={{ fontSize: 10, color: "var(--text-3)", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.04em" }}>
-                Top Chunk (rank 1{result.retrieved_chunks[0].rerank_score !== null ? `, rerank score ${result.retrieved_chunks[0].rerank_score.toFixed(3)}` : ""})
+                Top Supporting Evidence{result.retrieved_chunks[0].rerank_score !== null ? ` (rerank score ${result.retrieved_chunks[0].rerank_score.toFixed(3)})` : ""}
               </div>
               <p style={{ fontSize: 13, color: "var(--text-1)", margin: 0, lineHeight: 1.6 }}>
                 {result.retrieved_chunks[0].preview}
@@ -296,7 +355,7 @@ export function PlaygroundPageClient() {
           )}
 
           <div style={{ fontSize: 11, color: "var(--text-3)", display: "flex", gap: 14, flexWrap: "wrap" }}>
-            <span><span style={{ color: "var(--text-3)" }}>Strategy:</span> {result.retrieval_strategy}</span>
+            <span><span style={{ color: "var(--text-3)" }}>Retrieval Strategy:</span> {STRATEGY_LABELS[result.retrieval_strategy] ?? result.retrieval_strategy}</span>
           </div>
         </div>
       ) : !loading && (

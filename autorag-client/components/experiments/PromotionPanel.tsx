@@ -61,6 +61,7 @@ export function PromotionPanel({ selected, onPromote }: Props) {
             <button
               onClick={() => handlePromote(rec.id)}
               disabled={promoting === rec.id}
+              title="Promote this experiment's pipeline configuration to production."
               className="flex items-center gap-1.5 rounded bg-orange-600 px-3 py-1.5 text-xs font-medium text-foreground hover:bg-orange-500 disabled:opacity-50 transition-colors"
             >
               <Rocket className="h-3.5 w-3.5" />

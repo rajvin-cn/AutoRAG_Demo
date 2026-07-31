@@ -41,7 +41,7 @@ export function AuditLogsTable() {
       <WorkspaceHero
         category="Deployment"
         title="Audit Logs"
-        description="Immutable, INSERT-ONLY event history for pipeline lifecycle, deployment, and safety actions."
+        description="Review a chronological, immutable history of pipeline lifecycle, deployment, and safety events for troubleshooting, compliance, and traceability."
         snapshotTitle="Activity Summary"
         metrics={auditMetrics}
       />
@@ -65,6 +65,7 @@ export function AuditLogsTable() {
             type="button"
             onClick={() => setView("table")}
             aria-pressed={view === "table"}
+            title="View audit events as a sortable, filterable table."
             className={cn(
               "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors motion-safe:duration-150",
               view === "table" ? "bg-accent/15 text-foreground" : "text-text-3 hover:text-foreground",
@@ -77,6 +78,7 @@ export function AuditLogsTable() {
             type="button"
             onClick={() => setView("timeline")}
             aria-pressed={view === "timeline"}
+            title="Visualize audit events in chronological order to understand the sequence of pipeline activity."
             className={cn(
               "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors motion-safe:duration-150",
               view === "timeline" ? "bg-accent/15 text-foreground" : "text-text-3 hover:text-foreground",

@@ -33,12 +33,18 @@ export function VersionHistoryTable({
         <thead className="text-xs uppercase tracking-wide text-text-3">
           <tr className="border-b border-border">
             <th className="px-4 py-3 font-medium">Version</th>
-            <th className="px-4 py-3 font-medium">Score</th>
-            <th className="px-4 py-3 font-medium">Δ</th>
-            <th className="px-4 py-3 font-medium">Recall</th>
+            <th className="px-4 py-3 font-medium" title="Overall quality score combining retrieval and generation metrics.">
+              Unified Score ⓘ
+            </th>
+            <th className="px-4 py-3 font-medium" title="Change in Unified Score versus the previous version.">
+              Score Change ⓘ
+            </th>
+            <th className="px-4 py-3 font-medium" title="Retrieval quality component of the Unified Score (context precision and context recall combined) — not the same as Recall@5.">
+              Recall ⓘ
+            </th>
             <th className="px-4 py-3 font-medium">Latency (p95)</th>
             <th className="px-4 py-3 font-medium">Cost</th>
-            <th className="px-4 py-3 font-medium">Created</th>
+            <th className="px-4 py-3 font-medium">Created On</th>
             <th className="px-4 py-3 font-medium" />
           </tr>
         </thead>

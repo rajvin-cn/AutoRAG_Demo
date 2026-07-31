@@ -9,6 +9,12 @@ export interface WorkspaceHeroMetric {
    * its workspace so this panel never needs a separate "duplicate stats +
    * link" card below it on the same page. */
   href?: string;
+  /** Optional one-line explanation of what this metric means -- shown as a
+   * native title tooltip plus a small info-mark, for metrics whose name
+   * alone isn't self-explanatory to a first-time viewer (e.g. "Unified
+   * Score", "Deployment Gate"). Never required -- most metric labels are
+   * already self-explanatory and shouldn't get a tooltip just for symmetry. */
+  tooltip?: string;
 }
 
 export interface WorkspaceHeroCta {
@@ -129,7 +135,17 @@ export function WorkspaceHero({
               {metrics.map((m) => {
                 const content = (
                   <>
-                    <dt className="text-[11px] font-medium text-stone-400 group-hover:text-amber-300">{m.label}</dt>
+                    <dt
+                      className="flex items-center gap-1 text-[11px] font-medium text-stone-400 group-hover:text-amber-300"
+                      title={m.tooltip}
+                    >
+                      {m.label}
+                      {m.tooltip && (
+                        <span aria-hidden="true" className="text-stone-500">
+                          ⓘ
+                        </span>
+                      )}
+                    </dt>
                     <dd className="font-mono text-lg font-bold tabular-nums text-white">{m.value}</dd>
                   </>
                 );

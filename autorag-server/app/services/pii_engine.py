@@ -73,7 +73,11 @@ _PATTERNS: Final[list[tuple[str, str, int]]] = [
     ("PASSWORD", r"\b(?:password|passwd|pwd)\s*[=:\s]+\S+", re.IGNORECASE),
     # Generic secrets/keys catch-all — runs after the more specific key patterns above.
     ("PASSWORD", r"\b(?:secret|api[_-]?key|apikey|auth)\s*[=:\s]+[\"']?([A-Za-z0-9_\-]{16,64})[\"']?", re.IGNORECASE),
-    # Credit card: 13-16 digits, optionally grouped with spaces/dashes.
+    # Credit card: 13-16 digits, optionally grouped with spaces/dashes. Matches
+    # are Luhn-validated before being counted as a redaction (see _luhn_valid
+    # below) -- the bare digit-count regex alone false-positives heavily on
+    # academic/technical text (arXiv IDs, citation numbers, benchmark tables,
+    # hyperparameter values concatenated by PDF text extraction).
     ("CREDIT_CARD", r"\b(?:\d[ -]*?){13,16}\b", 0),
     # Street address (number + word(s) + street-type suffix).
     ("ADDRESS", r"\b\d{1,5}\s+\w+\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd)\b", re.IGNORECASE),
@@ -81,13 +85,34 @@ _PATTERNS: Final[list[tuple[str, str, int]]] = [
     ("PHONE", r"\+?1?\s?(?:\(?\d{3}\)?|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}", 0),
     # Phone: international E.164-ish format.
     ("PHONE", r"\+\d{1,3}[-.\s]\d{1,5}[-.\s]\d{3,6}(?:[-.\s]\d{3,6})?", 0),
-    # Phone: plain 10-digit (pii_detector.py's original bare pattern).
-    ("PHONE", r"\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b", 0),
+    # Phone: 10 digits grouped 3-3-4 -- separator between EVERY group is now
+    # mandatory (was optional), so this no longer matches an arbitrary bare
+    # 10-digit run (e.g. a concatenated arXiv ID or table value) with no
+    # phone-like structure at all. Still catches "555-123-4567", "555.123.4567",
+    # "555 123 4567".
+    ("PHONE", r"\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b", 0),
 ]
 
 _COMPILED: Final[list[tuple[str, re.Pattern[str]]]] = [
     (pii_type, re.compile(pattern, flags)) for pii_type, pattern, flags in _PATTERNS
 ]
+
+
+def _luhn_valid(digits: str) -> bool:
+    """Standard Luhn (mod-10) checksum -- every real card number satisfies this;
+    an arbitrary 13-16 digit run (arXiv ID, citation number, concatenated table
+    values) essentially never does by chance. Used to filter CREDIT_CARD regex
+    matches before they're counted/redacted, not to replace the regex."""
+    total = 0
+    parity = len(digits) % 2
+    for i, ch in enumerate(digits):
+        d = int(ch)
+        if i % 2 == parity:
+            d *= 2
+            if d > 9:
+                d -= 9
+        total += d
+    return total % 10 == 0
 
 
 @dataclass(frozen=True)
@@ -125,6 +150,24 @@ def redact(text: str | None) -> PIIRedactionResult:
 
     for pii_type, compiled in _COMPILED:
         token = _REPLACEMENT_TOKENS[pii_type]
+        if pii_type == "CREDIT_CARD":
+            # re.subn's own match count includes every candidate the regex found,
+            # even ones the replacement function declines to redact -- track real
+            # redactions with a closure instead of trusting subn's returned count.
+            valid_count = 0
+
+            def _redact_if_luhn_valid(m: re.Match[str], _token: str = token) -> str:
+                nonlocal valid_count
+                digits = re.sub(r"[ -]", "", m.group(0))
+                if _luhn_valid(digits):
+                    valid_count += 1
+                    return _token
+                return m.group(0)
+
+            result_text = compiled.sub(_redact_if_luhn_valid, result_text)
+            if valid_count:
+                counts[pii_type] = counts.get(pii_type, 0) + valid_count
+            continue
         result_text, n = compiled.subn(token, result_text)
         if n:
             counts[pii_type] = counts.get(pii_type, 0) + n

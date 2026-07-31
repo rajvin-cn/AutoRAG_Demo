@@ -175,7 +175,9 @@ export function ImportExportTab({
         <h3 className="eyebrow mb-2">Import Golden Questions</h3>
         <p className="mb-3 text-xs text-text-3">
           Bulk-create questions in <strong>{versionLabel}</strong> from CSV, JSON, or JSONL. Each row
-          becomes a real question via the same create endpoint the manual form uses.
+          becomes a real question via the same create endpoint the manual form uses. Expected
+          Context isn&apos;t importable through this form yet — only Question and Reference Answer
+          affect answer-quality metrics on imported rows.
         </p>
 
         {error && (

@@ -30,6 +30,7 @@ export function EvaluationQueue({ pipelineId, hasChanges }: EvaluationQueueProps
       <Link
         href={`/evaluate?pipeline_id=${pipelineId}`}
         aria-disabled={!hasChanges}
+        title="Queue the proposed configuration for evaluation to measure its impact before considering deployment."
         tabIndex={hasChanges ? undefined : -1}
         className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium transition-colors motion-safe:transition-colors ${
           hasChanges

@@ -204,12 +204,20 @@ async def reprocess_document(
     organization_id: str = Depends(get_organization_id),
     trace_id: str = Depends(get_trace_id),
 ) -> dict:
-    """Trigger re-chunking and re-embedding for a document."""
+    """Reprocessing (re-chunk/re-embed) is not yet implemented -- see KI-004 and
+    DocumentService.reprocess()'s docstring. Returns an explicit error instead of a
+    fake job_id, since nothing exists to ever advance a document out of the status
+    this used to fake -- a document would show "Validating" forever with no way to
+    recover except deleting and re-uploading it."""
     svc = DocumentService(db)
-    job_id = await svc.reprocess(document_id=body.document_id, organization_id=organization_id)
-    if job_id is None:
+    found = await svc.reprocess(document_id=body.document_id, organization_id=organization_id)
+    if found is None:
         return _error("DOCUMENT_NOT_FOUND", f"Document {body.document_id} not found.", trace_id)
-    return _ok({"job_id": job_id}, trace_id)
+    return _error(
+        "REPROCESS_NOT_IMPLEMENTED",
+        "Reprocessing isn't available in this release. Delete the document and re-upload it instead.",
+        trace_id,
+    )
 
 
 @router.post("/bulk/delete")

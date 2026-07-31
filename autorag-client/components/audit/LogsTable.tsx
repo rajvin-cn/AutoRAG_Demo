@@ -51,7 +51,9 @@ export function LogsTable({ items, isLoading, error, onRetry }: LogsTableProps) 
   if (items.length === 0) {
     return (
       <Panel>
-        <div className="p-10 text-center text-sm text-text-3">No matching audit events.</div>
+        <div className="p-10 text-center text-sm text-text-3">
+          No audit events match the selected filters. Try changing the Event Type or Run ID filters.
+        </div>
       </Panel>
     );
   }
@@ -65,8 +67,12 @@ export function LogsTable({ items, isLoading, error, onRetry }: LogsTableProps) 
               <th className="w-8 px-4 py-3" />
               <th className="px-4 py-3 font-medium">Timestamp</th>
               <th className="px-4 py-3 font-medium">Event Type</th>
-              <th className="px-4 py-3 font-medium">Run ID</th>
-              <th className="px-4 py-3 font-medium">Trace ID</th>
+              <th className="px-4 py-3 font-medium" title="Unique identifier for the pipeline execution or evaluation run this event belongs to.">
+                Run ID ⓘ
+              </th>
+              <th className="px-4 py-3 font-medium" title="Unique identifier used to trace a single request across multiple services, for debugging and observability.">
+                Trace ID ⓘ
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -85,7 +91,10 @@ export function LogsTable({ items, isLoading, error, onRetry }: LogsTableProps) 
                         <ChevronRight className="h-4 w-4" aria-hidden="true" />
                       )}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-xs text-text-3">
+                    <td
+                      className="px-4 py-3 whitespace-nowrap text-xs text-text-3"
+                      title={new Date(event.created_at).toLocaleString()}
+                    >
                       {relativeTime(event.created_at)}
                     </td>
                     <td className="px-4 py-3">

@@ -10,7 +10,10 @@ import { useImprovement } from "@/hooks/use-improvement";
 import { pipelineDisplayName } from "@/lib/format";
 import { formatScore } from "@/lib/score";
 import { deriveProposedConfig, extractConfig } from "@/lib/variant";
+import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
+import { deriveImproverInsights } from "@/lib/improver-insights";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
+import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
 import { CurrentConfiguration } from "@/components/improver/CurrentConfiguration";
 import { RecommendationList } from "@/components/improver/RecommendationList";
 import { ComparisonTable } from "@/components/improver/ComparisonTable";
@@ -57,15 +60,31 @@ export function ImproverWorkspace() {
     () => (current && score ? deriveProposedConfig(current, score.failure_taxonomy) : null),
     [current, score],
   );
+  const insightsProvider = useMemo(
+    () => new RuleBasedInsightsProvider(deriveImproverInsights(score, derived)),
+    [score, derived],
+  );
 
   // Right-panel "Improvement Snapshot" -- single-pipeline drill-down tool
   // (see file header: no backend endpoint persists variants/predictions
   // yet), so metrics reflect the currently selected pipeline only.
   const heroMetrics: WorkspaceHeroMetric[] = [
-    { label: "Pipeline", value: pipeline ? pipelineDisplayName(pipeline) : "—" },
-    { label: "Unified Score", value: score ? formatScore(score.unified_score) : "—" },
-    { label: "Recommended Changes", value: derived ? derived.changedKeys.length : "—" },
-    { label: "Improver Output", value: improvement ? "Ready" : score ? "Pending" : "—" },
+    { label: "Pipeline", value: pipeline ? pipelineDisplayName(pipeline) : "Not selected" },
+    {
+      label: "Unified Score",
+      value: score ? formatScore(score.unified_score) : "Not available",
+      tooltip: "Overall quality score combining retrieval and answer-generation metrics.",
+    },
+    {
+      label: "Recommended Changes",
+      value: derived ? derived.changedKeys.length : "Not available",
+      tooltip: "Number of configuration parameters the Improver proposes changing from the current configuration.",
+    },
+    {
+      label: "Improver Output",
+      value: improvement ? "Ready" : score ? "Pending" : "Not available",
+      tooltip: "Whether a backend-scored improvement recommendation has been generated for this pipeline yet.",
+    },
   ];
 
   return (
@@ -73,7 +92,7 @@ export function ImproverWorkspace() {
       <WorkspaceHero
         category="Optimization"
         title="Improver Workspace"
-        description="Turns the selected pipeline's latest failures into an optimized configuration variant, ready to route through Evaluation."
+        description="Analyze diagnostic results and recommend an optimized pipeline configuration. Proposed changes are evaluated first and are never applied directly to production."
         snapshotTitle="Improvement Snapshot"
         snapshotScope={pipeline ? "Selected pipeline" : undefined}
         metrics={heroMetrics}
@@ -140,7 +159,16 @@ export function ImproverWorkspace() {
             </Section>
           </div>
 
-          <Section id="improve-compare" title="Configuration Comparison">
+          <Section
+            id="improve-compare"
+            title="Configuration Comparison"
+            description="Compare the current pipeline configuration with the Improver's proposed changes."
+          >
+            {derived.changedKeys.length === 0 && (
+              <p className="mb-2 text-xs text-text-3">
+                No configuration changes are proposed for this evaluation run.
+              </p>
+            )}
             <ComparisonTable
               current={current}
               proposed={derived.proposed}
@@ -148,7 +176,11 @@ export function ImproverWorkspace() {
             />
           </Section>
 
-          <Section id="improve-predict" title="Baseline Metrics">
+          <Section
+            id="improve-predict"
+            title="Baseline Metrics"
+            description="Current pipeline performance before any optimization is applied. Predicted improvements become available once the proposed variant is evaluated."
+          >
             <PredictedImprovements score={score} />
           </Section>
 
@@ -161,21 +193,34 @@ export function ImproverWorkspace() {
           <EvaluationQueue pipelineId={pipeline.id} hasChanges={derived.changedKeys.length > 0} />
 
           <BatchRecommendationsPanel pipelineId={pipeline.id} />
+
+          <AIInsightsCard provider={insightsProvider} sources={["Evaluation", "Diagnoser", "Improver"]} />
         </>
       ) : null}
     </div>
   );
 }
 
-function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+function Section({
+  id,
+  title,
+  description,
+  children,
+}: {
+  id: string;
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+}) {
   return (
     <section aria-labelledby={`${id}-heading`}>
       <h2
         id={`${id}-heading`}
-        className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3"
+        className={description ? "text-xs font-semibold uppercase tracking-wide text-text-3" : "mb-3 text-xs font-semibold uppercase tracking-wide text-text-3"}
       >
         {title}
       </h2>
+      {description && <p className="mb-3 text-[11px] normal-case tracking-normal text-text-3">{description}</p>}
       {children}
     </section>
   );

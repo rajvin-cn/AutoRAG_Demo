@@ -47,7 +47,7 @@ test.describe("Knowledge Health reorganization", () => {
 
     // Real gap-closure requirement: no fabricated metrics for capabilities
     // that don't have backend data yet.
-    const notAvailable = page.getByText("Not yet available", { exact: false });
+    const notAvailable = page.getByText("Coming in a Future Release", { exact: false });
     await expect(notAvailable.first()).toBeVisible();
     expect(await notAvailable.count()).toBeGreaterThanOrEqual(2);
   });
@@ -55,7 +55,7 @@ test.describe("Knowledge Health reorganization", () => {
   test("Documents and Semantic Search tabs are reachable", async ({ page }) => {
     await page.goto("/knowledge");
 
-    await page.getByRole("button", { name: "Documents" }).click();
+    await page.getByRole("button", { name: "Indexed Documents" }).click();
     await expect(page.getByText("Index Health")).not.toBeVisible();
 
     await page.getByRole("button", { name: "Semantic Search" }).click();

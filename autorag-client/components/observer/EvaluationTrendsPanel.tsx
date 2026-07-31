@@ -91,7 +91,7 @@ export function EvaluationTrendsPanel({ pipelineId }: EvaluationTrendsPanelProps
 
       {!loading && runs.length === 0 && (
         <p className="rounded-xl border border-border bg-card p-6 text-center text-sm text-text-3">
-          No completed batch evaluation runs for this pipeline yet.
+          Trend charts will appear here after this pipeline has completed evaluation runs.
         </p>
       )}
 

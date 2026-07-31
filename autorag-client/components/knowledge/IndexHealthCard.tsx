@@ -18,17 +18,19 @@ const STATUS_STYLE: Record<IndexHealthStatus, { dot: string; text: string }> = {
   critical: { dot: "bg-red-400", text: "text-red-500" },
 };
 
-/** A real, derived explanation — never a generic "Critical" with no context. */
-function statusExplanation(health: IndexHealth): string | null {
+/** A real, derived explanation — never a generic status word with no context,
+ * including for "healthy," so users know *why* it's considered healthy rather
+ * than just seeing a bare label. */
+function statusExplanation(health: IndexHealth): string {
   if (health.status === "critical") {
     return `${health.failedDocuments} document${health.failedDocuments === 1 ? "" : "s"} failed embedding and need${
       health.failedDocuments === 1 ? "s" : ""
-    } reprocessing.`;
+    } reprocessing. Delete and re-upload the affected file${health.failedDocuments === 1 ? "" : "s"} — reprocessing isn't available in this release.`;
   }
   if (health.status === "warning") {
     return `${health.pendingDocuments} document${health.pendingDocuments === 1 ? "" : "s"} still processing.`;
   }
-  return null;
+  return "All indexed documents completed successfully. No failed indexing jobs detected.";
 }
 
 export function IndexHealthCard({ health }: IndexHealthCardProps) {

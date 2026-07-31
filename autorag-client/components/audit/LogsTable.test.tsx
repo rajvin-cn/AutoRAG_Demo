@@ -30,7 +30,9 @@ describe("LogsTable", () => {
 
   it("shows an empty state when there are no events", () => {
     render(<LogsTable items={[]} />);
-    expect(screen.getByText("No matching audit events.")).toBeInTheDocument();
+    expect(
+      screen.getByText("No audit events match the selected filters. Try changing the Event Type or Run ID filters."),
+    ).toBeInTheDocument();
   });
 
   it("renders event rows with event type badge and truncated ids", () => {

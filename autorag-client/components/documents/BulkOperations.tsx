@@ -13,6 +13,7 @@
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "@/hooks/use-toast";
 import {
   Trash2,
   Archive,
@@ -70,13 +71,22 @@ export default function BulkOperations({
     },
   });
 
-  // Reprocess mutation
+  // Reprocess mutation -- not yet implemented backend-side (KI-004); every
+  // document comes back in `results.failed` with a `reason`, so surface that
+  // instead of silently closing the dialog as if it succeeded.
   const reprocessMutation = useMutation({
     mutationFn: (ids: string[]) => apiClient.bulkReprocessDocuments(ids),
-    onSuccess: () => {
+    onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["documents"] });
       onClearSelection();
       setConfirmAction(null);
+      if (result.status === "failed") {
+        toast({
+          variant: "destructive",
+          title: "Reprocess unavailable",
+          description: result.reason ?? "Reprocessing isn't available in this release.",
+        });
+      }
     },
   });
 

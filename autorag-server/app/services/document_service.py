@@ -177,23 +177,20 @@ class DocumentService(BaseService):
         await self.db.commit()
         return True
 
-    async def reprocess(self, *, document_id: str, organization_id: str) -> str | None:
-        """Reset a document to 'validating' so the ingestion pipeline re-runs. Returns a job_id."""
-        try:
-            await self._repo.update_status(
-                document_id=uuid.UUID(document_id),
-                organization_id=uuid.UUID(organization_id),
-                status="validating",
-                indexed_chunks=0,
-                failed_chunks=0,
-                error_message=None,
-            )
-        except ValueError:
-            return None
-        await self.db.commit()
-        # Actual re-chunk/re-embed dispatch is a future LangGraph hook (Improver-adjacent);
-        # for now this synchronously resets status and returns a trackable job id.
-        return str(uuid.uuid4())
+    async def reprocess(self, *, document_id: str, organization_id: str) -> bool | None:
+        """Reprocessing (re-chunk/re-embed) is not yet implemented -- no LangGraph
+        dispatch exists to actually redo ingestion (KI-004). This used to reset the
+        document's status to 'validating' and return a fake job_id with nothing ever
+        running to advance it, which left documents stuck showing "Validating"
+        forever with no recovery path except deleting and re-uploading.
+
+        Returns None if the document doesn't exist (caller returns 404), otherwise
+        True -- the route always responds with an explicit "not implemented" error
+        rather than a fake success, per the same fail-honest principle already
+        applied elsewhere in this codebase (see NotYetAvailableCard on the frontend).
+        """
+        detail = await self.get_detail(document_id=document_id, organization_id=organization_id)
+        return None if detail is None else True
 
     async def bulk_delete(self, *, document_ids: list[str], organization_id: str) -> dict:
         succeeded, failed = await self._repo.bulk_update_status(
@@ -214,13 +211,15 @@ class DocumentService(BaseService):
         return _bulk_result(document_ids, succeeded, failed)
 
     async def bulk_reprocess(self, *, document_ids: list[str], organization_id: str) -> dict:
-        succeeded, failed = await self._repo.bulk_update_status(
-            document_ids=[uuid.UUID(d) for d in document_ids],
-            organization_id=uuid.UUID(organization_id),
-            status="validating",
+        """Reprocessing is not yet implemented -- see reprocess() docstring (KI-004).
+        Every requested document is reported failed rather than faking progress that
+        will never complete; no DB write happens here at all."""
+        result = _bulk_result(document_ids, succeeded=[], failed=list(document_ids))
+        result["reason"] = (
+            "Reprocessing isn't available in this release. Delete the document and "
+            "re-upload it instead."
         )
-        await self.db.commit()
-        return _bulk_result(document_ids, succeeded, failed)
+        return result
 
     async def export_metadata_csv(self, *, organization_id: str, document_ids: list[str] | None) -> str:
         """Build a CSV string of document metadata for GET /documents/export/metadata."""

@@ -32,6 +32,7 @@ from app.services.ground_truth_service import (
     default_golden_path_question,
     is_golden_path_document,
 )
+from app.services.improvement_result import ImprovementResult, build_improvement_result
 from app.services.pipeline_service import PipelineService
 from app.services.vector_service import VectorService
 
@@ -242,6 +243,15 @@ class OptimizerService:
         )
         return format_pipeline_version(pipeline_row["current_version"])
 
+    async def _current_pipeline_version_number(self, pipeline_id: str, organization_id: str) -> int:
+        """Same lookup as `_current_pipeline_version`, but the raw int
+        (Phase E2, 01-Aug-2026) -- `build_improvement_result()` takes real
+        version numbers, not the "vN" GraphState string."""
+        pipeline_row = await self._pipeline_svc.get_by_id(
+            pipeline_id=pipeline_id, organization_id=organization_id
+        )
+        return int(pipeline_row["current_version"])
+
     async def dispatch_and_await_evaluation(
         self,
         *,
@@ -333,6 +343,17 @@ class OptimizerService:
         last_score: float | None = None
         source_run_id: uuid.UUID | None = None
         pending_candidate: dict | None = None
+        # Phase E2 (01-Aug-2026): baseline is the very first run this loop
+        # dispatches (v1, before any candidate is ever applied) -- tracked so
+        # a final v1-vs-latest comparison can be built once the loop stops,
+        # wiring build_improvement_result() (previously dead code, per the
+        # same-session evidence audit) into the live path. `applied_any`
+        # tracks whether a real v2+ version was ever created -- with no
+        # applied candidate there is nothing to compare against v1.
+        baseline_run_id: uuid.UUID | None = None
+        baseline_version: int | None = None
+        current_version: int | None = None
+        applied_any = False
 
         # `create_version()` (called inside `prepare_apply_improvement`, and by
         # the bare POST /versions route) sets pipeline.status = "running" with
@@ -345,6 +366,41 @@ class OptimizerService:
         # the single reset point for the whole bounded loop; per-iteration
         # calls to run_apply_improvement_background pass
         # reset_pipeline_status=False so they don't flip it back mid-loop.
+        async def _stop(reason: str, *, iteration: int, score: float | None) -> None:
+            """Single exit path for every stop condition -- logs the reason
+            (unchanged behavior) and, if a real v2+ was ever applied, builds
+            and logs the v1-vs-latest comparison via build_improvement_result
+            (Phase E2 wiring, 01-Aug-2026): this was previously computed
+            nowhere at runtime -- see improvement_result.py's own docstring
+            and the same-session evidence audit that found it unreachable."""
+            logger.bind(
+                pipeline_id=pipeline_id, iteration=iteration, score=score, reason=reason,
+            ).info("optimizer.loop_stopped")
+            if not applied_any or baseline_run_id is None or source_run_id is None or baseline_version is None or current_version is None:
+                return
+            result: ImprovementResult | None = await build_improvement_result(
+                self.db,
+                organization_id=organization_id,
+                old_run_id=str(baseline_run_id),
+                new_run_id=str(source_run_id),
+                old_version=baseline_version,
+                new_version=current_version,
+            )
+            if result is None:
+                logger.error(
+                    "optimizer.loop_comparison_missing",
+                    extra={"pipeline_id": pipeline_id, "old_run_id": str(baseline_run_id), "new_run_id": str(source_run_id)},
+                )
+                return
+            logger.bind(
+                pipeline_id=pipeline_id,
+                old_version=result.old_version,
+                new_version=result.new_version,
+                metric_diff=result.metric_diff,
+                recommendation=result.recommendation,
+                stop_reason=reason,
+            ).info("optimizer.loop_comparison")
+
         try:
             for iteration in range(1, max_iterations + 1):
                 if pending_candidate is not None and source_run_id is not None:
@@ -376,6 +432,8 @@ class OptimizerService:
                         reset_pipeline_status=False,
                     )
                     run_id = uuid.UUID(response.job_id)
+                    applied_any = True
+                    current_version = response.new_version
                 else:
                     try:
                         run_id = await self.dispatch_and_await_evaluation(
@@ -392,6 +450,12 @@ class OptimizerService:
                             extra={"pipeline_id": pipeline_id, "iteration": iteration, "error": str(exc)},
                         )
                         break
+                    if baseline_run_id is None:
+                        baseline_run_id = run_id
+                        baseline_version = await self._current_pipeline_version_number(
+                            pipeline_id, organization_id
+                        )
+                        current_version = baseline_version
 
                 run = await self._eval_repo.get_by_run_id(
                     run_id=run_id, organization_id=uuid.UUID(organization_id)
@@ -415,9 +479,8 @@ class OptimizerService:
                     stop_reason = "hitl_required"
 
                 if stop_reason:
-                    logger.bind(
-                        pipeline_id=pipeline_id, iteration=iteration, score=score, reason=stop_reason,
-                    ).info("optimizer.loop_stopped")
+                    source_run_id = run.run_id
+                    await _stop(stop_reason, iteration=iteration, score=score)
                     return
 
                 if last_score is not None and score is not None and (score - last_score) < 0.01:
@@ -425,9 +488,8 @@ class OptimizerService:
                 else:
                     consecutive_no_improvement = 0
                 if consecutive_no_improvement >= 3:
-                    logger.bind(
-                        pipeline_id=pipeline_id, iteration=iteration, score=score, reason="no_improvement",
-                    ).info("optimizer.loop_stopped")
+                    source_run_id = run.run_id
+                    await _stop("no_improvement", iteration=iteration, score=score)
                     return
                 last_score = score
 
@@ -435,17 +497,14 @@ class OptimizerService:
                 candidates = metadata.get("improver_candidates")
                 winner = next((c for c in candidates if c.get("is_winner")), None) if isinstance(candidates, list) else None
                 if winner is None or not isinstance(winner.get("config"), dict):
-                    logger.bind(
-                        pipeline_id=pipeline_id, iteration=iteration, score=score, reason="no_candidates",
-                    ).info("optimizer.loop_stopped")
+                    source_run_id = run.run_id
+                    await _stop("no_candidates", iteration=iteration, score=score)
                     return
 
                 source_run_id = run.run_id
                 pending_candidate = winner
 
-            logger.bind(
-                pipeline_id=pipeline_id, max_iterations=max_iterations, reason="max_iterations_reached",
-            ).info("optimizer.loop_stopped")
+            await _stop("max_iterations_reached", iteration=max_iterations, score=last_score)
         finally:
             try:
                 async with AsyncSessionLocal() as session:

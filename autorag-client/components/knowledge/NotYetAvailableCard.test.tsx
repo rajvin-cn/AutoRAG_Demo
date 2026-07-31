@@ -14,7 +14,7 @@ describe("NotYetAvailableCard", () => {
       />,
     );
     expect(screen.getByText("Chunking")).toBeInTheDocument();
-    expect(screen.getByText(/Not yet available/)).toBeInTheDocument();
+    expect(screen.getByText(/Coming in a Future Release/)).toBeInTheDocument();
     expect(screen.getByText(/chunk-strategy distribution isn't captured/)).toBeInTheDocument();
   });
 });

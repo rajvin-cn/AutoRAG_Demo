@@ -7,7 +7,7 @@ import type { ObserverAlert } from "@/lib/observer";
 describe("AlertCenter", () => {
   it("shows a positive confirmation when there are no alerts", () => {
     render(<AlertCenter alerts={[]} />);
-    expect(screen.getByText(/within thresholds/i)).toBeInTheDocument();
+    expect(screen.getByText(/thresholds have been exceeded/i)).toBeInTheDocument();
   });
 
   it("renders each alert with its category and pipeline", () => {

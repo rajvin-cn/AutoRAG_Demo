@@ -36,11 +36,17 @@ export function PipelineMonitorTable({ telemetry, isLoading }: PipelineMonitorTa
         <thead>
           <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-text-3">
             <th scope="col" className="px-4 py-3 font-medium">Pipeline</th>
-            <th scope="col" className="px-4 py-3 font-medium">Unified Score</th>
-            <th scope="col" className="px-4 py-3 font-medium">Latency p95</th>
+            <th scope="col" className="px-4 py-3 font-medium" title="Overall quality score combining retrieval and answer-generation metrics.">
+              Unified Score ⓘ
+            </th>
+            <th scope="col" className="px-4 py-3 font-medium">Latency (p95)</th>
             <th scope="col" className="px-4 py-3 font-medium">Cost / Query</th>
-            <th scope="col" className="px-4 py-3 font-medium">Provider</th>
-            <th scope="col" className="px-4 py-3 font-medium">Failures</th>
+            <th scope="col" className="px-4 py-3 font-medium" title="The LLM provider that generated the latest run's answers.">
+              Provider ⓘ
+            </th>
+            <th scope="col" className="px-4 py-3 font-medium" title="Failure categories detected in the pipeline's latest evaluation run, if any.">
+              Failures ⓘ
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -58,16 +64,16 @@ export function PipelineMonitorTable({ telemetry, isLoading }: PipelineMonitorTa
                     {formatScore(score.unified_score)}
                   </span>
                 ) : (
-                  <span className="text-text-3">—</span>
+                  <span className="text-text-3">Not available</span>
                 )}
               </td>
               <td className="px-4 py-3 font-mono text-xs text-text-2">
-                {score ? formatLatencyMs(score.latency_p95_ms) : "—"}
+                {score ? formatLatencyMs(score.latency_p95_ms) : "Not available"}
               </td>
               <td className="px-4 py-3 font-mono text-xs text-text-2">
-                {score ? formatCost(score.cost_per_query_usd) : "—"}
+                {score ? formatCost(score.cost_per_query_usd) : "Not available"}
               </td>
-              <td className="px-4 py-3 text-xs text-text-3">{score?.llm_provider_used ?? "—"}</td>
+              <td className="px-4 py-3 text-xs text-text-3">{score?.llm_provider_used ?? "Not available"}</td>
               <td className="px-4 py-3">
                 {score && score.failure_taxonomy.length > 0 ? (
                   <span className="font-mono text-xs text-red-500">{score.failure_taxonomy.join(", ")}</span>

@@ -65,7 +65,8 @@ export function DeploymentHistory({ deployments, isLoading, error, onRetry }: De
     return (
       <Panel>
         <div className="p-10 text-center text-sm text-text-3">
-          No deployments yet for this pipeline.
+          No pipeline versions have been deployed yet. Deployment history will appear here after
+          the first successful deployment.
         </div>
       </Panel>
     );

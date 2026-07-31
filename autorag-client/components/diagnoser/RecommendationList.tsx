@@ -27,7 +27,7 @@ export function RecommendationList({ codes }: RecommendationListProps) {
   if (recognized.length === 0) {
     return (
       <div className="rounded-xl border border-border bg-card p-6 text-sm text-text-3">
-        No recommendations — no active failures for this run.
+        No recommendations are available — this run has no active failures to address.
       </div>
     );
   }

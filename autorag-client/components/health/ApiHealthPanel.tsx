@@ -33,7 +33,7 @@ export function ApiHealthPanel({
 }: ApiHealthPanelProps) {
   return (
     <Card className="p-5">
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-1 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-foreground">API Health</h3>
         <button
           type="button"
@@ -45,43 +45,77 @@ export function ApiHealthPanel({
           Refresh
         </button>
       </div>
+      <p className="mb-4 text-xs text-text-3">
+        Live status of the backend health endpoint used for platform monitoring.
+      </p>
 
-      <div className="flex items-center justify-between rounded-lg border border-border bg-accent/5 p-3">
-        <div className="flex items-center gap-2">
-          <span
-            className={`h-2.5 w-2.5 rounded-full ${isOnline ? "bg-green-400" : "bg-red-400"}`}
-            aria-hidden="true"
-          />
+      <div className="flex items-center justify-between rounded-xl border border-border bg-accent/5 px-4 py-3">
+        <div className="flex items-center gap-2.5">
+          <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+            {isOnline && (
+              <span className="motion-safe:absolute motion-safe:inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+            )}
+            <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${isOnline ? "bg-emerald-500" : "bg-rose-500"}`} />
+          </span>
           <span className="font-mono text-sm text-foreground">GET /health</span>
         </div>
-        <span className={`text-xs font-medium ${isOnline ? "text-green-400" : "text-red-500"}`}>
+        <span
+          className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+            isOnline ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-600" : "border-rose-400/30 bg-rose-500/10 text-rose-600"
+          }`}
+        >
           {isOnline ? "Operational" : "Unavailable"}
         </span>
       </div>
 
-      <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
-        <Metric label="Response Time" value={formatLatency(latencyMs)} />
+      <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Metric label="Response Time" value={formatLatency(latencyMs)} valueClassName="text-violet-600" helper="Live" />
         <Metric
           label="Last Checked"
-          value={lastCheckedAt ? relativeTime(new Date(lastCheckedAt).toISOString()) : "—"}
+          value={lastCheckedAt ? relativeTime(new Date(lastCheckedAt).toISOString()) : "Not available"}
+          valueClassName="text-sky-600"
         />
-        <Metric label="Fail Streak" value={String(failStreak)} danger={failStreak > 0} />
-        <Metric label="Probes" value={String(totalChecks)} />
+        <Metric
+          label="Fail Streak"
+          tooltip="Number of consecutive failed health checks."
+          value={String(failStreak)}
+          valueClassName={failStreak > 0 ? "text-rose-600" : "text-emerald-600"}
+          helper={failStreak > 0 ? undefined : "No failures"}
+        />
+        <Metric
+          label="Probes"
+          tooltip="Total number of health checks run so far, in a rolling window."
+          value={String(totalChecks)}
+          valueClassName="text-emerald-600"
+          helper={totalChecks > 0 ? "All healthy" : undefined}
+        />
       </dl>
 
-      <div className="mt-4">
-        <p className="mb-1.5 text-[11px] uppercase tracking-wide text-text-3">
-          Recent checks ({history.length})
-        </p>
+      <div className="mt-5">
+        <div className="mb-1.5 flex items-center justify-between">
+          <p
+            className="text-[11px] font-semibold uppercase tracking-wide text-text-3"
+            title="A health check request used to verify that a service is operational."
+          >
+            Recent Checks ({history.length}) ⓘ
+          </p>
+          {history.length > 0 && (
+            <span className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-600">
+              {Math.round((history.filter((s) => s.ok).length / history.length) * 100)}% Success
+            </span>
+          )}
+        </div>
         <div className="flex h-8 items-end gap-0.5" role="img" aria-label="Recent health check history">
           {history.length === 0 ? (
             <span className="text-xs text-text-3">Awaiting first probe…</span>
           ) : (
-            history.map((sample) => (
+            history.map((sample, i) => (
               <span
                 key={sample.at}
                 title={`${sample.ok ? "OK" : "Failed"} · ${formatLatency(sample.latencyMs)}`}
-                className={`w-1.5 flex-1 rounded-sm ${sample.ok ? "bg-green-500/70" : "bg-red-500/80"}`}
+                className={`w-1.5 flex-1 rounded-sm ${sample.ok ? "bg-emerald-500/70" : "bg-rose-500/80"} ${
+                  i === history.length - 1 && sample.ok ? "motion-safe:animate-pulse" : ""
+                }`}
                 style={{ height: sample.ok ? barHeight(sample.latencyMs) : "100%" }}
               />
             ))
@@ -99,11 +133,27 @@ function barHeight(latencyMs: number | null): string {
   return `${pct}%`;
 }
 
-function Metric({ label, value, danger }: { label: string; value: string; danger?: boolean }) {
+function Metric({
+  label,
+  value,
+  valueClassName,
+  helper,
+  tooltip,
+}: {
+  label: string;
+  value: string;
+  valueClassName?: string;
+  helper?: string;
+  tooltip?: string;
+}) {
   return (
-    <div>
-      <dt className="text-xs text-text-3">{label}</dt>
-      <dd className={`mt-0.5 font-mono text-sm ${danger ? "text-red-500" : "text-foreground"}`}>{value}</dd>
+    <div className="rounded-xl border border-border bg-accent/5 px-3 py-2.5">
+      <dt className="text-[11px] font-medium text-text-3" title={tooltip}>
+        {label}
+        {tooltip && " ⓘ"}
+      </dt>
+      <dd className={`mt-0.5 font-mono text-xl font-bold ${valueClassName ?? "text-foreground"}`}>{value}</dd>
+      {helper && <p className="mt-0.5 text-[10px] text-text-3">{helper}</p>}
     </div>
   );
 }

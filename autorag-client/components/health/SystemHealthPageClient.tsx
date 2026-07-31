@@ -52,10 +52,26 @@ export function SystemHealthPageClient() {
   // used to render as a separate row below (direct product review's hero
   // redesign: "never duplicate content already shown below").
   const heroMetrics: WorkspaceHeroMetric[] = [
-    { label: "Overall Health", value: STATUS_LABEL[status] },
-    { label: "Session Uptime", value: formatUptime(uptime) },
-    { label: "API Latency", value: formatLatency(latencyMs) },
-    { label: "Active Alerts", value: alerts },
+    {
+      label: "Overall Health",
+      value: STATUS_LABEL[status],
+      tooltip: "The platform's aggregate status, derived from whether the backend is reachable and how many consecutive health checks have failed.",
+    },
+    {
+      label: "Session Uptime",
+      value: formatUptime(uptime),
+      tooltip: "Percentage of health checks that succeeded during this browser session.",
+    },
+    {
+      label: "API Latency",
+      value: formatLatency(latencyMs),
+      tooltip: "Response time of the most recent backend health check.",
+    },
+    {
+      label: "Active Alerts",
+      value: alerts,
+      tooltip: "Number of health conditions currently requiring attention (e.g. the backend being offline or repeatedly failing checks).",
+    },
   ];
 
   return (
@@ -63,7 +79,7 @@ export function SystemHealthPageClient() {
       <WorkspaceHero
         category="System"
         title="System Health"
-        description="Live platform health from the FastAPI /health probe. Auto-refreshes every 15s."
+        description="Monitor the health of the AutoRAG platform and its supporting services. System Health provides real-time status for critical infrastructure, API responsiveness, and service availability. Auto-refreshes every 15 seconds."
         snapshotTitle="System Overview"
         metrics={heroMetrics}
       />

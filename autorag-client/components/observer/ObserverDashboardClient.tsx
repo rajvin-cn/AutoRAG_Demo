@@ -25,6 +25,9 @@ import { usePipelines } from "@/hooks/use-pipelines";
 import { pipelineDisplayName } from "@/lib/format";
 import { formatScorePercent } from "@/lib/score";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
+import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
+import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
+import { deriveObserverInsights } from "@/lib/observer-insights";
 import {
   buildChartData,
   computeAIQualityAverages,
@@ -76,6 +79,10 @@ export function ObserverDashboardClient() {
   const alerts = useMemo(() => deriveAlerts(telemetry), [telemetry]);
   const recommendations = useMemo(() => deriveRecommendations(telemetry), [telemetry]);
   const chartData = useMemo(() => buildChartData(telemetry), [telemetry]);
+  const insightsProvider = useMemo(
+    () => new RuleBasedInsightsProvider(deriveObserverInsights(kpis, alerts)),
+    [kpis, alerts],
+  );
 
   const isLoading = pipelinesLoading || (runIds.length > 0 && scoresLoading);
 
@@ -104,12 +111,12 @@ export function ObserverDashboardClient() {
   const heroMetrics: WorkspaceHeroMetric[] = isLoading
     ? [{ label: "Active Pipelines", value: "—" }]
     : [
-        { label: "Active Pipelines", value: kpis.activePipelines },
-        { label: "Fleet Quality", value: formatScorePercent(kpis.avgUnifiedScore) },
-        { label: "Avg Latency p95", value: formatLatencyMs(kpis.avgLatencyMs) },
-        { label: "Avg Cost / Query", value: formatCost(kpis.avgCostPerQuery) },
-        { label: "Total Tokens", value: kpis.totalTokens.toLocaleString() },
-        { label: "Active Alerts", value: kpis.alertCount },
+        { label: "Active Pipelines", value: kpis.activePipelines, tooltip: "Pipelines with at least one completed evaluation run being monitored." },
+        { label: "Fleet Quality", value: formatScorePercent(kpis.avgUnifiedScore), tooltip: "Average Unified Score across all monitored pipelines' latest runs." },
+        { label: "Avg Latency (p95)", value: formatLatencyMs(kpis.avgLatencyMs), tooltip: "Average 95th-percentile query response time across monitored pipelines." },
+        { label: "Avg Cost / Query", value: formatCost(kpis.avgCostPerQuery), tooltip: "Average model cost per query across monitored pipelines." },
+        { label: "Total Tokens", value: kpis.totalTokens.toLocaleString(), tooltip: "Total LLM tokens consumed across all monitored pipelines' latest runs." },
+        { label: "Active Alerts", value: kpis.alertCount, tooltip: "Pipelines currently exceeding a latency, quality, or cost threshold." },
       ];
 
   return (
@@ -117,7 +124,7 @@ export function ObserverDashboardClient() {
       <WorkspaceHero
         category="Optimization"
         title="Observer Dashboard"
-        description="Production quality, latency, and cost across monitored pipelines — the first stage of the autonomous improvement loop. Observe only; never modifies pipelines."
+        description="Monitor the health, quality, latency, and cost of production pipelines. The Observer detects quality regressions and optimization opportunities but never modifies pipelines directly."
         snapshotTitle="Fleet Overview"
         metrics={heroMetrics}
       />
@@ -142,9 +149,12 @@ export function ObserverDashboardClient() {
           <ObserverCharts data={chartData} />
 
           <section aria-labelledby="obs-monitor">
-            <h2 id="obs-monitor" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
+            <h2 id="obs-monitor" className="text-xs font-semibold uppercase tracking-wide text-text-3">
               Monitored Pipelines
             </h2>
+            <p className="mb-3 text-[11px] text-text-3">
+              Latest production telemetry for each monitored pipeline.
+            </p>
             <PipelineMonitorTable telemetry={telemetry} isLoading={isLoading} />
           </section>
 
@@ -186,6 +196,8 @@ export function ObserverDashboardClient() {
           </section>
 
           <EvaluationTrendsPanel pipelineId={selectedPipelineId} />
+
+          <AIInsightsCard provider={insightsProvider} sources={["Observer"]} />
         </>
       )}
     </div>

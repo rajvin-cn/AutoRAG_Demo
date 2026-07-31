@@ -27,7 +27,7 @@ export function ProductionQualityTable({ score }: ProductionQualityTableProps) {
   if (!score) {
     return (
       <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-text-3">
-        No completed evaluation run for this pipeline yet.
+        Not available — no completed production evaluation run for this pipeline yet.
       </div>
     );
   }
@@ -35,14 +35,14 @@ export function ProductionQualityTable({ score }: ProductionQualityTableProps) {
   const rows: Row[] = [
     {
       metric: "Unified Score",
-      current: formatScore(score.unified_score),
+      current: score.unified_score !== null ? formatScore(score.unified_score) : "Not available",
       target: `≥ ${DEPLOY_GATE}`,
       pass: score.unified_score !== null ? score.unified_score >= DEPLOY_GATE : null,
     },
     {
       metric: "Latency (p95)",
-      current: score.latency_p95_ms !== null ? `${(score.latency_p95_ms / 1000).toFixed(1)}s` : "—",
-      target: `< ${(LATENCY_SLA_MS / 1000).toFixed(0)}s`,
+      current: score.latency_p95_ms !== null ? `${(score.latency_p95_ms / 1000).toFixed(1)} sec` : "Not available",
+      target: `< ${(LATENCY_SLA_MS / 1000).toFixed(0)} sec`,
       pass: score.latency_p95_ms !== null ? score.latency_p95_ms < LATENCY_SLA_MS : null,
     },
   ];

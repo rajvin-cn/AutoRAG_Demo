@@ -62,10 +62,14 @@ export function useEvaluationKpiMetrics(pipelineId: string): { metrics: Workspac
 
   const unifiedScore = detail?.latest_run?.unified_score ?? null;
   const faithfulness = detail?.latest_run?.faithfulness_score ?? null;
-  const latencyLabel = score?.latency_p95_ms != null ? `${(score.latency_p95_ms / 1000).toFixed(1)}s` : "—";
+  const recall = score?.recall ?? null;
+  const latencyLabel = score?.latency_p95_ms != null ? `${(score.latency_p95_ms / 1000).toFixed(1)}s` : null;
 
-  let gateLabel = "—";
-  if (!loading && unifiedScore !== null) {
+  // 01-Aug-2026: distinguish "still loading" from "genuinely no data yet" --
+  // both previously rendered as the same bare "—", which read as a broken
+  // panel rather than an honest "hasn't been evaluated" state (direct review).
+  let gateLabel = "No evaluation yet";
+  if (unifiedScore !== null) {
     if (isHardBlock(faithfulness)) {
       gateLabel = "BLOCKED";
     } else {
@@ -74,17 +78,37 @@ export function useEvaluationKpiMetrics(pipelineId: string): { metrics: Workspac
     }
   }
 
-  const v = (val: string | number) => (loading ? "—" : val);
+  const v = (val: string) => (loading ? "—" : val);
 
   return {
     loading,
     metrics: [
-      { label: "Unified Score", value: v(formatScore(unifiedScore)) },
-      { label: "Faithfulness", value: v(formatScore(faithfulness)) },
-      { label: "Recall", value: v(formatScore(score?.recall ?? null)) },
-      { label: "Latency (p95)", value: v(latencyLabel) },
-      { label: "Batch Runs", value: v(batchCount ?? "—") },
-      { label: "Deployment Gate", value: v(gateLabel) },
+      {
+        label: "Unified Score",
+        value: v(unifiedScore !== null ? formatScore(unifiedScore) : "Not available"),
+        tooltip: "Overall quality score combining retrieval and generation metrics.",
+      },
+      {
+        label: "Faithfulness",
+        value: v(faithfulness !== null ? formatScore(faithfulness) : "Not available"),
+        tooltip: "Whether the answer is grounded in the retrieved documents, not invented.",
+      },
+      {
+        label: "Recall@5",
+        value: v(recall !== null ? formatScore(recall) : "Not measured"),
+        tooltip: "Of the top 5 retrieved results, how many were actually relevant.",
+      },
+      {
+        label: "Latency (p95)",
+        value: v(latencyLabel ?? "Not available"),
+        tooltip: "95th-percentile query response time across recent runs.",
+      },
+      { label: "Batch Runs", value: v(batchCount !== null ? `${batchCount} run${batchCount === 1 ? "" : "s"}` : "0 runs") },
+      {
+        label: "Deployment Gate",
+        value: v(gateLabel),
+        tooltip: "Whether this pipeline meets the evaluation criteria required to deploy.",
+      },
     ],
   };
 }

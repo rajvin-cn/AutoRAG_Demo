@@ -2,6 +2,16 @@
 
 **Version**: v1.0 (MVP) | **Audience**: AI/Data/ML Engineers, Business Analysts | **Status**: Complete Draft
 
+> **Updated 01-Aug-2026** — two platform-wide additions reflected throughout this guide:
+> (1) an **ⓘ tooltip convention** — every domain-specific term across the platform (Unified
+> Score, Recall@5, Batch Run, and dozens more) now has a hover explanation, so you rarely need
+> to leave a screen to look something up; see [Chapter 4](#chapter-4-understanding-the-interface).
+> (2) an **AI
+> Insights panel** at the bottom of five pages — Observer, Diagnoser, Improver, Evaluation
+> Results, and Deployment Center — that turns the page's own numbers into a plain-language
+> Summary, Key Findings, and Recommendations, plus one Next Best Action. It is entirely
+> rule-based (no model call, no external data) — see the callout in each relevant chapter below.
+
 ---
 
 ## Table of Contents
@@ -411,6 +421,14 @@ answer to "is anything broken right now?" — green means all monitored pipeline
 thresholds; anything else means at least one needs attention, and you'll find it faster from the
 [Observer Dashboard](#chapter-21-monitor-a-live-pipeline) than by checking pipelines one by one.
 
+### Tooltips (ⓘ)
+
+Wherever you see a small **ⓘ** mark next to a label — a metric name, a status badge, a form
+field — hover over it for a one- or two-sentence explanation of what it means and why it
+matters. This covers terms like Unified Score, Recall@5, Batch Run, Expected Context, and dozens
+more throughout the platform, so you don't need to keep this guide open at every screen once
+you're familiar with the workflow.
+
 ### Expected Outcome
 
 You can name each sidebar section and know roughly what it's for before opening it.
@@ -419,6 +437,7 @@ You can name each sidebar section and know roughly what it's for before opening 
 
 - [ ] You can locate all eight navigation sections in the sidebar
 - [ ] You understand that the Dashboard links out to detail, rather than duplicating it
+- [ ] You know to hover a **ⓘ** mark whenever a label or metric name isn't self-explanatory
 - [ ] You're ready to begin building in [Part 2](#part-2--build-knowledge)
 
 ### Next Step
@@ -982,6 +1001,15 @@ These aren't abstract numbers — each one points at a specific stage of the
 ([Chapter 8](#chapter-8-configure-a-retrieval-pipeline)); a low Faithfulness points at generation.
 Knowing which one is low tells you where to look before you touch anything.
 
+### AI Insights
+
+Scroll to the bottom of the Results tab and you'll find an **AI Insights** panel. It reads the
+same metrics you just reviewed above and turns them into a short Summary, a handful of Key
+Findings (each tagged ✓ or ⚠), and Recommendations — plus, if any questions scored below the
+deployment threshold, a **Next Best Action** button straight to the Failed Questions tab. It's
+entirely computed from the numbers already on this page (no external model call) — the footer
+says as much: "No LLM used — 100% deterministic."
+
 ### Expected Outcome
 
 You can state, in one sentence, whether this pipeline is deploy-eligible and why — checking your
@@ -991,6 +1019,7 @@ two numbers against the gate table in [Chapter 1's Core Concepts](#core-concepts
 
 - [ ] You can identify your pipeline's weakest metric
 - [ ] You know whether it's currently deploy-eligible, needs approval, or is blocked
+- [ ] You've reviewed the AI Insights panel's Summary and Recommendations at the bottom of the page
 
 ### Next Step
 
@@ -1088,6 +1117,13 @@ flowchart LR
 
 > **Figure 16-1**: [Placeholder — Diagnoser screen showing an assigned failure code with supporting evidence]
 
+### AI Insights
+
+Below the Recommendations and Evidence sections, the **AI Insights** panel restates the primary
+failure code and its diagnosis confidence in plain language, then links straight to the Improver
+Workspace as its Next Best Action — a shortcut to [Chapter 17](#chapter-17-apply-an-improvement)
+if you'd rather skip ahead once you've confirmed the diagnosis makes sense.
+
 ### Expected Outcome
 
 A specific failure code (see the [glossary](#failure-types-f-01f-06)), with evidence pointing at
@@ -1129,6 +1165,12 @@ Act on the Diagnoser's finding, then re-run the evaluation to confirm it actuall
 Every version is kept, not overwritten — so you can always compare the before-and-after Unified
 Score side by side using [Pipeline History](#chapter-9-review-pipeline-history), and roll back to
 the previous version if the change didn't help.
+
+### AI Insights
+
+The **AI Insights** panel at the bottom of this page summarizes how many configuration changes
+are proposed and why, then offers **Queue for Evaluation** as its Next Best Action — the same
+step you're about to take manually in step 4 below.
 
 ### Expected Outcome
 
@@ -1224,6 +1266,13 @@ A gradual rollout with automatic health checks means a bad deployment affects a 
 traffic, briefly, instead of everyone at once — and reverts on its own without anyone needing to
 notice and intervene manually.
 
+### AI Insights
+
+At the bottom of the Deployment Center, the **AI Insights** panel gives you the gate decision in
+one sentence — "recommended for production deployment" or the specific reason it's blocked (a
+hard-blocked Faithfulness score, an adversarial failure, or a HITL approval requirement) — so you
+don't have to cross-reference the Quality Gate Summary table yourself.
+
 ### Expected Outcome
 
 The pipeline shows a "Live" status in the Deployment Center.
@@ -1308,6 +1357,13 @@ flowchart TD
 3. Review its latency, cost, and quality trend.
 
 > **Figure 21-1**: [Placeholder — Observer Dashboard fleet overview with one pipeline's trend charts expanded]
+
+### AI Insights
+
+Scroll to the bottom of the Observer Dashboard for the **AI Insights** panel — a fleet-wide
+summary ("N pipelines monitored, no quality regressions detected" or a count of active alerts),
+with a **Open Diagnoser Workspace** link as its Next Best Action whenever an alert needs
+investigating.
 
 ### Expected Outcome
 

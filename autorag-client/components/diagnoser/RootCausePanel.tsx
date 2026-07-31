@@ -24,7 +24,7 @@ function evidenceLine(code: FailureCode, score: ScoreResult): string {
     case "F-04":
       return `Quality ${score.quality !== null ? score.quality.toFixed(2) : "Unavailable"} (faithfulness ${score.faithfulness !== null ? score.faithfulness.toFixed(2) : "Unavailable"} is OK)`;
     case "F-05":
-      return `Latency p95 ${score.latency_p95_ms !== null ? `${score.latency_p95_ms}ms` : "Unavailable"} > ${LATENCY_GATE_MS}ms SLA`;
+      return `Latency (p95) ${score.latency_p95_ms !== null ? `${(score.latency_p95_ms / 1000).toFixed(1)} sec` : "Unavailable"} > ${(LATENCY_GATE_MS / 1000).toFixed(0)} sec SLA`;
     case "F-06":
       // Quality Drift is a multi-run signal (Observer's 5-run window) — not
       // representable from a single ScoreResult; see /observe for the real trend.
@@ -43,12 +43,14 @@ export function RootCausePanel({ score }: RootCausePanelProps) {
         {score.unified_score !== null ? (
           <UnifiedScoreGauge score={score.unified_score} />
         ) : (
-          <p className="text-sm text-text-3">Not collected</p>
+          <p className="text-sm text-text-3">Not available (no completed evaluation run)</p>
         )}
       </div>
       <div className="rounded-lg border border-border bg-accent/5 p-5">
         {!info || !isFailureCode(primaryCode) ? (
-          <p className="text-sm text-text-3">No primary failure — pipeline passed all gates.</p>
+          <p className="text-sm text-text-3">
+            No root cause could be determined — this pipeline passed all quality gates.
+          </p>
         ) : (
           <>
             <p className="text-xs font-medium uppercase tracking-wide text-text-3">Primary Failure</p>

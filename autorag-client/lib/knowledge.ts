@@ -51,6 +51,10 @@ export interface Collection {
   lastUpdatedAt: string;
   /** Rolled-up health across the collection's documents. */
   status: IndexHealthStatus;
+  /** The actual documents in this collection -- already fetched client-side
+   * (same `details` array used to derive the aggregate stats above), so an
+   * expandable row can list them with no new backend call. */
+  documents: { id: string; file_name: string; status: DocumentDetail["status"] }[];
 }
 
 /** Honest, non-alarming labels for IndexHealthStatus — "critical" in the type
@@ -134,6 +138,7 @@ export function deriveCollections(details: DocumentDetail[]): Collection[] {
       storageBytes: sum(docs, (d) => d.file_size),
       lastUpdatedAt: docs.reduce((latest, d) => (d.uploaded_at > latest ? d.uploaded_at : latest), docs[0].uploaded_at),
       status: rollUpStatus(docs),
+      documents: docs.map((d) => ({ id: d.id, file_name: d.file_name, status: d.status })),
     }))
     .sort((a, b) => b.documentCount - a.documentCount || a.name.localeCompare(b.name));
 }

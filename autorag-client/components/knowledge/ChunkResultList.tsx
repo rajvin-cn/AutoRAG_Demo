@@ -17,7 +17,7 @@
  */
 
 import { useState } from "react";
-import { FileText, SearchX, Copy, Check, ChevronDown, ChevronUp, Info } from "lucide-react";
+import { FileText, SearchX, Copy, Check, ChevronDown, ChevronUp, Info, AlertTriangle } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import type { RetrievedChunk } from "@/types";
@@ -44,12 +44,36 @@ const STOPWORDS = new Set([
   "were", "what", "when", "where", "who", "how", "did", "does", "with", "by",
 ]);
 
-/** Score → relevance label + color, shown as a percentage rather than a raw float. */
-function relevanceMeta(score: number): { pct: number; color: string; label: string } {
+/** Score -> a qualitative label with a plain-language explanation of what that
+ * band actually means, not just a bare adjective -- "Weak match" alone tells
+ * a user something is uncertain but not why; the subtitle tells them how to
+ * interpret it (is this the answer, or just the closest thing found?). The
+ * percentage is kept as a title tooltip for anyone who wants the exact score,
+ * not the primary visible text. */
+function relevanceMeta(score: number): { pct: number; color: string; label: string; subtitle: string } {
   const pct = Math.round(Math.min(Math.max(score, 0), 1) * 100);
-  if (pct >= 75) return { pct, color: "text-green-500", label: "Strong match" };
-  if (pct >= 50) return { pct, color: "text-amber-500", label: "Moderate match" };
-  return { pct, color: "text-text-3", label: "Weak match" };
+  if (pct >= 75) {
+    return {
+      pct,
+      color: "text-green-500",
+      label: "Strong Match",
+      subtitle: "Likely directly answers the question.",
+    };
+  }
+  if (pct >= 50) {
+    return {
+      pct,
+      color: "text-amber-500",
+      label: "Related Match",
+      subtitle: "Discusses the topic, but may not fully answer the question.",
+    };
+  }
+  return {
+    pct,
+    color: "text-text-3",
+    label: "Closest Match",
+    subtitle: "No strong match found — this is the nearest content available.",
+  };
 }
 
 function sourceName(uri: string): string {
@@ -138,8 +162,9 @@ function ResultCard({
           )}
         </div>
         {relevance && (
-          <span className={`shrink-0 font-mono text-xs font-semibold ${relevance.color}`} title={relevance.label}>
-            {relevance.pct}% relevance
+          <span className="shrink-0 text-right" title={`${relevance.pct}% relevance score`}>
+            <span className={`block text-xs font-semibold ${relevance.color}`}>{relevance.label}</span>
+            <span className="block text-[10px] text-text-3">{relevance.subtitle}</span>
           </span>
         )}
       </div>
@@ -240,7 +265,7 @@ export function ChunkResultList({
   if (!hasSearched) {
     return (
       <Card className="p-8 text-center text-sm text-text-3">
-        Run a semantic search to explore matching knowledge chunks.
+        Search your knowledge base to find relevant information from your indexed documents.
       </Card>
     );
   }
@@ -263,13 +288,33 @@ export function ChunkResultList({
     );
   }
 
+  // Low-confidence banner: if even the best-scoring chunk doesn't clear the
+  // "Related Match" threshold (50%), tell the user upfront that no strong
+  // answer was found, rather than letting them discover it card-by-card.
+  const bestScore = Math.max(
+    ...chunks.map((c) => c.rerank_score ?? c.retrieval_score ?? 0),
+  );
+  const lowConfidence = bestScore < 0.5;
+
   return (
-    <ul className="space-y-3">
-      {chunks.map((chunk) => (
-        <li key={chunk.chunk_id}>
-          <ResultCard chunk={chunk} query={query} onViewMetadata={onViewMetadata} />
-        </li>
-      ))}
-    </ul>
+    <div className="space-y-3">
+      {lowConfidence && (
+        <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-700" role="status">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>
+            <strong className="font-semibold">Low confidence retrieval.</strong> No indexed
+            document appears to directly answer this question — the results below are the
+            closest matching content found.
+          </span>
+        </div>
+      )}
+      <ul className="space-y-3">
+        {chunks.map((chunk) => (
+          <li key={chunk.chunk_id}>
+            <ResultCard chunk={chunk} query={query} onViewMetadata={onViewMetadata} />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

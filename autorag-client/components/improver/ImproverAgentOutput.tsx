@@ -22,9 +22,10 @@ export function ImproverAgentOutput({ improvement, pipelineId, onApplied }: Impr
   if (!improvement.candidates || improvement.candidates.length === 0) {
     return (
       <div className="rounded-xl border border-border bg-card p-6 text-center">
-        <p className="text-sm font-semibold text-text-2">NO IMPROVEMENT CANDIDATES</p>
+        <p className="text-sm font-semibold text-text-2">No optimization recommendations available</p>
         <p className="mt-1 text-xs text-text-3">
-          This run did not produce persisted Improver candidates. {improvement.message}
+          No configuration changes are recommended because no evaluation evidence or optimization
+          opportunities were found for the selected run. {improvement.message}
         </p>
       </div>
     );
@@ -37,7 +38,9 @@ export function ImproverAgentOutput({ improvement, pipelineId, onApplied }: Impr
           <tr className="border-b border-border">
             <th className="px-4 py-3 font-medium">Candidate</th>
             <th className="px-4 py-3 font-medium">Estimated Score</th>
-            <th className="px-4 py-3 font-medium">Δ vs. current</th>
+            <th className="px-4 py-3 font-medium" title="Change in estimated score versus the current configuration.">
+              Score Change ⓘ
+            </th>
             <th className="px-4 py-3 font-medium">Chunk Size</th>
             <th className="px-4 py-3 font-medium">k</th>
             <th className="px-4 py-3 font-medium">Selected</th>

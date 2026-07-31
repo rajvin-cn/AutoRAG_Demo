@@ -955,6 +955,10 @@ export interface BulkOperationResponse {
     failed: string[]; // document IDs
   };
   error?: string;
+  /** Present when every document failed for the same reason (e.g. bulk reprocess
+   * is not yet implemented, KI-004) -- a human-readable explanation to surface,
+   * distinct from a per-document error. */
+  reason?: string;
 }
 
 /** CSV metadata export structure. */

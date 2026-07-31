@@ -27,16 +27,20 @@ export function MetadataInspector({ detail }: MetadataInspectorProps) {
           <dl className="grid grid-cols-2 gap-x-6 gap-y-3">
             <Field label="Document" value={detail.file_name} />
             <Field label="Uploaded By" value={displayUser(detail.uploaded_by)} />
-            <Field label="Uploaded" value={relativeTime(detail.uploaded_at)} />
-            <Field label="Type" value={detail.mime_type} />
-            <Field label="Status" value={detail.status} />
-            <Field label="Chunks" value={`${detail.indexed_chunks}/${detail.chunk_count} indexed`} />
+            <Field label="Upload Time" value={relativeTime(detail.uploaded_at)} />
+            <Field label="File Type" value={detail.mime_type} />
+            <Field label="Index Status" value={detail.status} />
+            <Field label="Indexed Chunks" value={`${detail.indexed_chunks}/${detail.chunk_count} indexed`} />
             <Field label="File Size" value={formatBytes(detail.file_size)} />
             <Field label="Pages" value={detail.page_count !== null ? detail.page_count.toLocaleString() : "—"} />
             <Field label="Embedding Status" value={detail.embedding_status} />
             <Field
               label="PII Redactions"
-              value={detail.pii_redaction_count > 0 ? `${detail.pii_redaction_count} masked` : "None found"}
+              value={
+                detail.pii_redaction_count > 0
+                  ? `${detail.pii_redaction_count} masked item${detail.pii_redaction_count === 1 ? "" : "s"} detected`
+                  : "None found"
+              }
             />
           </dl>
 

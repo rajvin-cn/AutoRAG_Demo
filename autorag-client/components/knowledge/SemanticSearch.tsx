@@ -77,7 +77,7 @@ export function SemanticSearch({
       <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="w-full sm:w-56">
           <label htmlFor="kb-pipeline" className="mb-1 block text-label">
-            Search Scope
+            Pipeline
           </label>
           <select
             id="kb-pipeline"
@@ -104,7 +104,7 @@ export function SemanticSearch({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Ask a question about your documents…"
+            placeholder="Ask a question about your indexed knowledge…"
             aria-label="Semantic search query"
             className="w-full rounded-md border border-border bg-accent/5 py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-text-3 focus:border-accent focus:outline-none"
           />
@@ -113,8 +113,9 @@ export function SemanticSearch({
         <button
           type="submit"
           disabled={!canSearch}
-          className="shrink-0 rounded-md bg-accent px-4 py-2 text-sm font-medium text-foreground transition-colors motion-safe:transition-colors hover:bg-accent-light disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-medium text-foreground transition-colors motion-safe:transition-colors hover:bg-accent-light disabled:cursor-not-allowed disabled:opacity-50"
         >
+          {!isSearching && <Search className="h-3.5 w-3.5" aria-hidden="true" />}
           {isSearching ? "Searching…" : "Search"}
         </button>
       </form>
@@ -125,14 +126,15 @@ export function SemanticSearch({
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
           <span className="inline-flex items-center gap-1 text-xs text-text-3">
             <History className="h-3.5 w-3.5" aria-hidden="true" />
-            Recent:
+            Try these queries:
           </span>
           {recentSearches.map((q) => (
             <button
               key={q}
               type="button"
               onClick={() => submitQuery(q)}
-              className="rounded-full border border-border bg-accent/5 px-2.5 py-1 text-xs text-text-2 transition-colors hover:bg-accent/10"
+              title={q}
+              className="max-w-[220px] truncate rounded-full border border-border bg-accent/5 px-2.5 py-1 text-xs text-text-2 transition-colors hover:bg-accent/10"
             >
               {q}
             </button>

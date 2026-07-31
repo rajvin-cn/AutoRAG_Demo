@@ -45,8 +45,12 @@ export function FilterBar({ eventType, runId, onApply }: FilterBarProps) {
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-end sm:gap-4">
       <div className="flex flex-col gap-1">
-        <label htmlFor="audit-event-type" className="text-label">
-          Event Type
+        <label
+          htmlFor="audit-event-type"
+          className="text-label"
+          title="The category of action recorded, e.g. pipeline creation, deployment, or a PII redaction."
+        >
+          Event Type ⓘ
         </label>
         <select
           id="audit-event-type"
@@ -64,8 +68,12 @@ export function FilterBar({ eventType, runId, onApply }: FilterBarProps) {
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="audit-run-id" className="text-label">
-          Run ID
+        <label
+          htmlFor="audit-run-id"
+          className="text-label"
+          title="The unique identifier for a specific pipeline execution or evaluation run."
+        >
+          Run ID ⓘ
         </label>
         <input
           id="audit-run-id"
@@ -82,6 +90,7 @@ export function FilterBar({ eventType, runId, onApply }: FilterBarProps) {
         <button
           type="button"
           onClick={handleApply}
+          title="Apply the selected Event Type and Run ID filters."
           className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-foreground hover:bg-accent-light"
         >
           Apply Filters
@@ -89,6 +98,7 @@ export function FilterBar({ eventType, runId, onApply }: FilterBarProps) {
         <button
           type="button"
           onClick={handleClear}
+          title="Reset all filters and show every audit event."
           className="rounded-md border border-border px-3 py-2 text-sm font-medium text-text-2 hover:bg-accent/5"
         >
           Clear

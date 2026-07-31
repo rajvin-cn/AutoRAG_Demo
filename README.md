@@ -2,7 +2,7 @@
 
 **Project Lead**: Mahesh Kumar
 **Guide**: Sudhanshu Kumar, Euron Consulting
-**Version**: v4.0 | **Status**: SOT Aligned | **Last Updated**: 31-Jul-2026 (IST)
+**Version**: v4.0 | **Status**: SOT Aligned | **Last Updated**: 01-Aug-2026 (IST)
 > 📊 **Project status: 122/130 tasks complete (94%)** — 8 OPEN: G-7 (jailbreak/injection red-team dataset, found 17-Jul-2026), G-8 (GuardrailPipeline dead-code review, found 31-Jul-2026), I-1..I-6 (post-demo follow-ups, found 26-Jul-2026) — see [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
@@ -51,6 +51,12 @@ Imagine you have thousands of company documents (PDFs, reports, manuals). You wa
 
 ## 2. Architecture — At a Glance
 
+> **Feature status legend** (used throughout this README): ✅ **Implemented & Verified** — code
+> exists and has real runtime/test evidence of working · ⚠️ **Implemented, awaiting runtime
+> validation** — code is complete and statically verified, but has not yet been confirmed
+> working end-to-end against live data · 🗓 **Planned** — not yet built, tracked in
+> [`.claude/docs/roadmap/VERSION_5_ROADMAP.md`](.claude/docs/roadmap/VERSION_5_ROADMAP.md).
+
 > 💡 This diagram shows the **end-to-end journey** — from uploading a document to a live AI system running in production.
 
 ```
@@ -84,6 +90,37 @@ User uploads documents
 ```
 
 The system runs **9 specialized AI agents** in a closed loop that never stops — after a pipeline deploys, the agents keep watching and improving it automatically. Full agent-by-agent breakdown, GraphState contract, and the 8-phase execution history: **[.claude/docs/ARCHITECTURE.md](.claude/docs/ARCHITECTURE.md)**.
+
+### Self-Improvement Loop
+
+**⚠️ Status: Implemented and statically verified.** Live end-to-end runtime validation is
+pending — three real attempts (documented in
+[`PHASE_E1_AUTONOMOUS_IMPROVEMENT_LOOP_31JUL2026.md`](verification/releases/v4.0/reports/PHASE_E1_AUTONOMOUS_IMPROVEMENT_LOOP_31JUL2026.md))
+were all blocked by external embedding-provider quota/rate-limit errors before completing one
+full cycle. The v1-vs-v2 comparison logic (`build_improvement_result()`) is fully written but not
+yet wired into the live path — see the roadmap's EPIC-07 entry for the exact gap. Everything
+below describes what the code does, not a confirmed live outcome.
+
+**How "self-improving" actually works (Phase E1, 31-Jul-2026):** a single evaluation run never
+loops back on itself — every LangGraph execution ends after Improver, evaluating exactly one
+immutable pipeline version. Autonomous improvement instead happens *across* two separate,
+independently-dispatched graph executions: if a run reaches Improver and `AUTO_OPTIMIZATION_ENABLED=true`,
+`OptimizerService.run_optimization_loop()` creates a new immutable pipeline version (v2),
+dispatches a fresh evaluation run for it, and compares its score against the original (v1) to
+produce a deployment recommendation — bounded to 3 iterations, with explicit stop conditions
+(`target_reached`, `blocked_faithfulness`, `hitl_required`, `no_candidates`, `no_improvement`,
+`max_iterations_reached`). Off by default. See
+[`verification/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md`](verification/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md)
+for the full before/after and the bug it replaced (an in-graph `improver→ingestion` loop-back
+that silently mutated the same version's chunks instead of creating a new one).
+
+**AI Insights (v4.0, 01-Aug-2026). ✅ Status: Implemented & Verified** — confirmed live via
+Playwright screenshot against real (and honestly-empty) data on both Observer and Deploy this
+session. Five workspaces — Observer, Diagnoser, Improver, Evaluation
+Center (Results tab), and the Deployment Center — now end with a "💡 AI Insights" panel that
+turns the page's own metrics into a plain-language Summary, Key Findings, Recommendations, and
+one Next Best Action. It is entirely rule-based against data the page already fetched — no LLM
+call, no new backend endpoint (`autorag-client/lib/ai-insights.ts`'s `RuleBasedInsightsProvider`).
 
 [↑ Back to Table of Contents](#table-of-contents)
 
@@ -326,6 +363,7 @@ This README covers what the project is and how to run it. Everything else lives 
 | Docker modes (Cloud vs Local database) | [.claude/docs/docker-guide.md](.claude/docs/docker-guide.md) |
 | Daily developer commands, Git workflow, governance files | [.claude/docs/development.md](.claude/docs/development.md) |
 | 9-agent architecture, GraphState, execution phases | [.claude/docs/ARCHITECTURE.md](.claude/docs/ARCHITECTURE.md) |
+| Autonomous improvement loop (v1 vs v2, `OptimizerService`) | [verification/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md](verification/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md) |
 | API endpoint walkthrough (46 endpoints) | [.claude/docs/api.md](.claude/docs/api.md) |
 | Deployment gates, CI/CD, environments, AWS status | [.claude/docs/infrastructure.md](.claude/docs/infrastructure.md) |
 | Something went wrong | [.claude/docs/troubleshooting.md](.claude/docs/troubleshooting.md) |

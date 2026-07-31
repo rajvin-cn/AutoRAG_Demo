@@ -18,7 +18,17 @@ import { AppShell } from '@/components/layout/AppShell';
 import { WorkspaceHero, type WorkspaceHeroMetric } from '@/components/layout/WorkspaceHero';
 import { apiClient } from '@/services/api-client';
 import { formatScorePercent } from '@/lib/score';
+import { formatLatency } from '@/lib/format';
 import type { RetrievalRequest, RetrievalResult } from '@/types';
+
+/** Real retrieval strategy identifiers -> a friendlier display label. Falls
+ * back to the raw identifier for any value not in this map, never inventing
+ * a strategy that wasn't actually returned. */
+const STRATEGY_LABELS: Record<string, string> = {
+  hybrid_rrf: 'Hybrid Search (RRF)',
+  dense: 'Dense Search',
+  bm25: 'Keyword Search (BM25)',
+};
 
 export default function RetrievePage() {
   const [isLoading, setIsLoading] = useState(false);
@@ -50,16 +60,18 @@ export default function RetrievePage() {
   // aggregate.
   const heroMetrics: WorkspaceHeroMetric[] = result
     ? [
-        { label: "Chunks Retrieved", value: result.retrieved_chunks.length },
-        { label: "Latency", value: `${result.total_latency_ms}ms` },
-        { label: "Recall@5", value: result.recall_at_5_measured ? formatScorePercent(result.recall_at_5) : "Not measured" },
-        { label: "Strategy", value: result.retrieval_strategy },
+        { label: "Retrieved Chunks", value: result.retrieved_chunks.length },
+        { label: "Retrieval Strategy", value: STRATEGY_LABELS[result.retrieval_strategy] ?? result.retrieval_strategy },
+        { label: "Total Search Time", value: formatLatency(result.total_latency_ms) },
+        { label: "Performance", value: result.total_latency_ms >= 3000 ? "SLA Exceeded" : "Within SLA" },
+        { label: "Recall@5", value: result.recall_at_5_measured ? formatScorePercent(result.recall_at_5) : "Not Available" },
       ]
     : [
-        { label: "Chunks Retrieved", value: "—" },
-        { label: "Latency", value: "—" },
+        { label: "Retrieved Chunks", value: "—" },
+        { label: "Retrieval Strategy", value: "—" },
+        { label: "Total Search Time", value: "—" },
+        { label: "Performance", value: "—" },
         { label: "Recall@5", value: "—" },
-        { label: "Strategy", value: "—" },
       ];
 
   return (

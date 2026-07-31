@@ -43,6 +43,9 @@ interface ServiceRow {
   detail: string;
   port: string;
   version: string | null;
+  /** Required for the platform to operate vs. observability/local-dev only
+   * (rendered as a badge) -- see the explanatory paragraph below the table. */
+  critical: boolean;
 }
 
 function buildRows(
@@ -51,23 +54,24 @@ function buildRows(
   backendVersion: string | null,
 ): ServiceRow[] {
   const rows: ServiceRow[] = [
-    { label: "Frontend", status: "ok", detail: "This browser session", port: ":3000", version: FRONTEND_VERSION },
+    { label: "Frontend", status: "ok", detail: "This browser session", port: ":3000", version: FRONTEND_VERSION, critical: true },
     {
       label: "Backend (FastAPI)",
       status: frontendOnline ? "ok" : "unreachable",
       detail: "GET /health",
       port: ":8000",
       version: frontendOnline ? backendVersion : null,
+      critical: true,
     },
   ];
 
   if (!deepHealth) {
     rows.push(
-      { label: "Database (Supabase)", status: "unknown", detail: "GET /api/v1/health unreachable", port: "cloud", version: null },
-      { label: "Redis", status: "unknown", detail: "GET /api/v1/health unreachable", port: ":6379", version: null },
-      { label: "Prometheus", status: "unknown", detail: "GET /api/v1/health unreachable", port: ":9090", version: null },
-      { label: "Grafana", status: "unknown", detail: "GET /api/v1/health unreachable", port: ":3001", version: null },
-      { label: "MLflow", status: "unknown", detail: "GET /api/v1/health unreachable", port: ":5000", version: null },
+      { label: "Database (Supabase)", status: "unknown", detail: "GET /api/v1/health unreachable", port: "cloud", version: null, critical: true },
+      { label: "Redis", status: "unknown", detail: "GET /api/v1/health unreachable", port: ":6379", version: null, critical: true },
+      { label: "Prometheus", status: "unknown", detail: "GET /api/v1/health unreachable", port: ":9090", version: null, critical: false },
+      { label: "Grafana", status: "unknown", detail: "GET /api/v1/health unreachable", port: ":3001", version: null, critical: false },
+      { label: "MLflow", status: "unknown", detail: "GET /api/v1/health unreachable", port: ":5000", version: null, critical: false },
     );
     return rows;
   }
@@ -78,6 +82,7 @@ function buildRows(
     detail: "SELECT 1 probe",
     port: "cloud",
     version: null,
+    critical: true,
   });
   rows.push({
     label: "Redis",
@@ -85,6 +90,7 @@ function buildRows(
     detail: "PING probe",
     port: ":6379",
     version: null,
+    critical: true,
   });
   rows.push({
     label: "Prometheus",
@@ -92,6 +98,7 @@ function buildRows(
     detail: "GET /-/healthy (optional)",
     port: ":9090",
     version: null,
+    critical: false,
   });
   rows.push({
     label: "Grafana",
@@ -99,6 +106,7 @@ function buildRows(
     detail: "GET /api/health (optional)",
     port: ":3001",
     version: null,
+    critical: false,
   });
   rows.push({
     label: "MLflow",
@@ -106,6 +114,7 @@ function buildRows(
     detail: "GET /health (optional)",
     port: ":5000",
     version: null,
+    critical: false,
   });
 
   return rows;
@@ -132,6 +141,9 @@ export function ServiceStatusTable({
           <thead className="text-xs uppercase tracking-wide text-text-3">
             <tr className="border-b border-border">
               <th className="py-2 pr-4 font-medium">Service</th>
+              <th className="py-2 pr-4 font-medium" title="Required for the platform to operate vs. used for observability or local development only.">
+                Critical / Optional ⓘ
+              </th>
               <th className="py-2 pr-4 font-medium">Port</th>
               <th className="py-2 pr-4 font-medium">Version</th>
               <th className="py-2 pr-4 font-medium">Status</th>
@@ -144,8 +156,24 @@ export function ServiceStatusTable({
                   <p className="text-sm text-foreground">{row.label}</p>
                   <p className="text-xs text-text-3">{row.detail}</p>
                 </td>
+                <td className="py-2.5 pr-4">
+                  <span
+                    className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                      row.critical
+                        ? "border-rose-400/30 bg-rose-500/10 text-rose-600"
+                        : "border-border bg-accent/5 text-text-3"
+                    }`}
+                    title={
+                      row.critical
+                        ? "Required for the platform to operate correctly."
+                        : "Used for observability and local development. Its absence does not affect core platform functionality."
+                    }
+                  >
+                    {row.critical ? "Critical" : "Optional"}
+                  </span>
+                </td>
                 <td className="py-2.5 pr-4 font-mono text-xs text-text-3">{row.port}</td>
-                <td className="py-2.5 pr-4 font-mono text-xs text-text-3">{row.version ?? "—"}</td>
+                <td className="py-2.5 pr-4 font-mono text-xs text-text-3">{row.version ?? "Not available"}</td>
                 <td className="py-2.5 pr-4">
                   {isLoading ? (
                     <StatusPill status="idle" label="Checking…" />

@@ -91,12 +91,16 @@ export function QuestionCard({
                 <dd className="font-mono text-foreground">{q.id.slice(0, 8)}</dd>
               </div>
               <div>
-                <dt className="text-text-3">Category</dt>
-                <dd className="text-foreground">{q.category ?? "—"}</dd>
+                <dt className="text-text-3" title="A topical grouping used to measure dataset coverage across question types.">
+                  Category ⓘ
+                </dt>
+                <dd className="text-foreground">{q.category ?? "Not set"}</dd>
               </div>
               <div>
-                <dt className="text-text-3">Difficulty</dt>
-                <dd className="text-foreground">{q.difficulty ?? "—"}</dd>
+                <dt className="text-text-3" title="How challenging this question is expected to be for the pipeline to answer correctly.">
+                  Difficulty ⓘ
+                </dt>
+                <dd className="text-foreground">{q.difficulty ?? "Not set"}</dd>
               </div>
               {q.tags && q.tags.length > 0 && (
                 <div className="col-span-2 sm:col-span-3">
@@ -153,24 +157,36 @@ export function QuestionCard({
 
           {/* Expected Retrieval Context */}
           <section>
-            <h4 className="eyebrow mb-1.5">Expected Retrieval Context</h4>
+            <h4
+              className="eyebrow mb-1.5"
+              title="The document chunks that should ideally be retrieved for this question. Used to evaluate retrieval quality (e.g. Recall@5, Context Recall)."
+            >
+              Expected Retrieval Context ⓘ
+            </h4>
+            {!q.reference_document_id &&
+              !q.reference_pages &&
+              (!q.relevant_chunk_ids || q.relevant_chunk_ids.length === 0) && (
+                <p className="mb-1.5 inline-block rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">
+                  Not defined
+                </p>
+              )}
             <dl className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
               <div>
                 <dt className="text-text-3">Source Document</dt>
                 <dd className="truncate text-foreground">
-                  {q.reference_document_id ? (documentName ?? "—") : "—"}
+                  {q.reference_document_id ? (documentName ?? "—") : "Not defined"}
                 </dd>
               </div>
               <div>
                 <dt className="text-text-3">Pages</dt>
-                <dd className="text-foreground">{q.reference_pages ?? "—"}</dd>
+                <dd className="text-foreground">{q.reference_pages ?? "Not defined"}</dd>
               </div>
               <div>
                 <dt className="text-text-3">Chunks</dt>
                 <dd className="text-foreground">
                   {q.relevant_chunk_ids && q.relevant_chunk_ids.length > 0
                     ? `${q.relevant_chunk_ids.length} chunk(s)`
-                    : "—"}
+                    : "Not defined"}
                 </dd>
               </div>
             </dl>
@@ -191,8 +207,11 @@ export function QuestionCard({
           {/* Evaluation Metadata */}
           <section>
             <h4 className="eyebrow mb-1.5">Evaluation Metadata</h4>
-            <p className="text-foreground">
-              Primary Metric: <span className="font-semibold">{q.metric_focus ?? "Not set"}</span>
+            <p
+              className="text-foreground"
+              title="The specific evaluation metric this question is designed to test (e.g. faithfulness, recall)."
+            >
+              Primary Metric ⓘ: <span className="font-semibold">{q.metric_focus ?? "Not set"}</span>
             </p>
           </section>
 

@@ -24,9 +24,12 @@ export function NotYetAvailableCard({ title, icon: Icon, reason }: NotYetAvailab
         <Icon className="h-4 w-4 text-text-3" aria-hidden="true" />
         <h3 className="text-sm font-semibold text-text-2">{title}</h3>
       </div>
-      <p className="rounded-lg border border-dashed border-border bg-accent/5 px-3 py-4 text-center text-xs text-text-3">
-        Not yet available — {reason}
-      </p>
+      <div className="rounded-lg border border-dashed border-border bg-accent/5 px-3 py-4 text-center">
+        <p className="text-[10px] font-semibold uppercase tracking-wide text-text-3">
+          Coming in a Future Release
+        </p>
+        <p className="mt-1 text-xs text-text-3">{reason}</p>
+      </div>
     </Card>
   );
 }

@@ -20,13 +20,18 @@ interface PlatformOverviewProps {
 }
 
 export function PlatformOverview({ health, status, activePipelines, lastCheckedAt }: PlatformOverviewProps) {
-  const rows: { label: string; value: string; className?: string }[] = [
-    { label: "Overall Status", value: STATUS_LABEL[status], className: STATUS_TEXT[status] },
-    { label: "Service", value: health?.service ?? "—" },
-    { label: "Platform Version", value: health?.version ? `v${health.version}` : "—" },
-    { label: "Environment", value: health?.environment ?? "—" },
-    { label: "Active Pipelines", value: activePipelines === null ? "—" : String(activePipelines) },
-    { label: "Last Checked", value: lastCheckedAt ? relativeTime(new Date(lastCheckedAt).toISOString()) : "—" },
+  const rows: { label: string; tooltip?: string; value: string; className?: string }[] = [
+    {
+      label: "Overall Status",
+      tooltip: "Healthy, Warning, or Critical — derived from backend reachability and recent health-check history.",
+      value: STATUS_LABEL[status],
+      className: STATUS_TEXT[status],
+    },
+    { label: "Service", tooltip: "The backend service name reported by the health endpoint.", value: health?.service ?? "Not available" },
+    { label: "Platform Version", value: health?.version ? `v${health.version}` : "Not available" },
+    { label: "Environment", tooltip: "Which deployment environment this backend is running as (local, dev, staging, production).", value: health?.environment ?? "Not available" },
+    { label: "Active Pipelines", tooltip: "Pipelines currently in a ready, usable state.", value: activePipelines === null ? "Not available" : String(activePipelines) },
+    { label: "Last Checked", value: lastCheckedAt ? relativeTime(new Date(lastCheckedAt).toISOString()) : "Not available" },
   ];
 
   return (
@@ -35,7 +40,10 @@ export function PlatformOverview({ health, status, activePipelines, lastCheckedA
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
         {rows.map((row) => (
           <div key={row.label}>
-            <dt className="text-xs font-medium uppercase tracking-wide text-text-3">{row.label}</dt>
+            <dt className="text-xs font-medium uppercase tracking-wide text-text-3" title={row.tooltip}>
+              {row.label}
+              {row.tooltip && " ⓘ"}
+            </dt>
             <dd className={`mt-1 font-mono text-sm ${row.className ?? "text-foreground"}`}>{row.value}</dd>
           </div>
         ))}

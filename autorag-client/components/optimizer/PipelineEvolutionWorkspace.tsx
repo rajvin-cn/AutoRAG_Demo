@@ -41,13 +41,21 @@ export function PipelineEvolutionWorkspace() {
   const attempts = versions.filter((v) => v.score_delta !== null);
   const successes = attempts.filter((v) => (v.score_delta ?? 0) > 0).length;
   const heroMetrics: WorkspaceHeroMetric[] = [
-    { label: "Total Versions", value: pipeline ? versions.length : "—" },
-    { label: "Current Version", value: pipeline?.current_version ?? "—" },
+    {
+      label: "Total Versions",
+      value: pipeline ? versions.length : "Not selected",
+      tooltip: "Each version represents a deployed pipeline configuration created from an approved optimization.",
+    },
+    { label: "Current Version", value: pipeline?.current_version ?? "Not selected" },
     {
       label: "Optimization Success",
-      value: attempts.length > 0 ? `${successes}/${attempts.length} (${Math.round((successes / attempts.length) * 100)}%)` : "—",
+      value:
+        attempts.length > 0
+          ? `${successes}/${attempts.length} (${Math.round((successes / attempts.length) * 100)}%)`
+          : "Not available (no completed optimizations yet)",
+      tooltip: "Percentage of applied improvements that resulted in a better evaluation score after validation.",
     },
-    { label: "Deployments", value: pipeline ? deployments.length : "—" },
+    { label: "Deployments", value: pipeline ? deployments.length : "Not selected" },
   ];
 
   return (
@@ -55,7 +63,7 @@ export function PipelineEvolutionWorkspace() {
       <WorkspaceHero
         category="Optimization"
         title="Evolution History"
-        description="Real version history for every applied Improver recommendation — score, recall, latency, and cost per version, with a one-click rollback to any earlier version."
+        description="View the history of pipeline versions created from approved Improver recommendations. Compare optimization results over time and roll back to a previous version if needed."
         snapshotTitle="Evolution Summary"
         snapshotScope={pipeline ? "Selected pipeline" : undefined}
         metrics={heroMetrics}
@@ -101,9 +109,9 @@ export function PipelineEvolutionWorkspace() {
         </div>
       ) : versions.length <= 1 ? (
         <EmptyCard>
-          {pipelineDisplayName(pipeline)} has no applied-improvement history yet — apply an
-          Improver recommendation from the Improver Workspace to start building a version
-          history.
+          No optimization history is available for {pipelineDisplayName(pipeline)} yet. Apply an
+          approved recommendation from the Improver Workspace, evaluate it, and deploy it to begin
+          building version history.
         </EmptyCard>
       ) : (
         <>
@@ -113,7 +121,10 @@ export function PipelineEvolutionWorkspace() {
           <Section title="Performance Trend">
             <VersionTrendCharts versions={versions} />
           </Section>
-          <Section title="Version Details">
+          <Section
+            title="Version Details"
+            description="Each row is a deployed pipeline version. Roll back to restore a previously deployed version if a newer one performs worse."
+          >
             <VersionHistoryTable
               pipelineId={pipeline.id}
               versions={versions}
@@ -142,10 +153,21 @@ export function PipelineEvolutionWorkspace() {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+}) {
   return (
     <section>
-      <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">{title}</h2>
+      <h2 className={description ? "text-xs font-semibold uppercase tracking-wide text-text-3" : "mb-3 text-xs font-semibold uppercase tracking-wide text-text-3"}>
+        {title}
+      </h2>
+      {description && <p className="mb-3 text-[11px] normal-case tracking-normal text-text-3">{description}</p>}
       {children}
     </section>
   );

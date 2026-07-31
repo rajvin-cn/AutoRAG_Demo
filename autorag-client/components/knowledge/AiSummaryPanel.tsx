@@ -20,6 +20,7 @@ import { Brain, Copy, Check, FileText, Sparkles, AlertTriangle } from "lucide-re
 
 import { Card } from "@/components/ui/card";
 import { apiClient } from "@/services/api-client";
+import { formatLatency } from "@/lib/format";
 import type { QueryAnswerResult } from "@/types";
 
 interface AiSummaryPanelProps {
@@ -61,10 +62,29 @@ export function AiSummaryPanel({ pipelineId, query, hasSearched, hasResults }: A
     setTimeout(() => setCopied(false), 1500);
   }
 
-  const pages = result
-    ? Array.from(new Set(result.citations.map((c) => c.page).filter((p): p is number => p !== null))).sort(
-        (a, b) => a - b,
-      )
+  /** Clean a source path/URI down to a readable document name -- same
+   * approach as ChunkResultList.tsx's sourceName(), kept local since it's a
+   * small pure function and this component has no shared dependency on that
+   * file. */
+  function cleanSourceName(uri: string): string {
+    const parts = uri.split(/[/\\]/);
+    const raw = parts[parts.length - 1] || uri;
+    return raw.replace(/\.[a-zA-Z0-9]+$/, "").replace(/[_-]+/g, " ");
+  }
+
+  // Group real citations by their real source document instead of a flat,
+  // context-free page list -- lets "Sources:" show which document each page
+  // came from, not just a bag of page numbers.
+  const sourceGroups = result
+    ? Array.from(
+        result.citations.reduce((map, c) => {
+          const name = cleanSourceName(c.source);
+          const existing = map.get(name) ?? [];
+          if (c.page !== null && !existing.includes(c.page)) existing.push(c.page);
+          map.set(name, existing);
+          return map;
+        }, new Map<string, number[]>()),
+      ).map(([source, pages]) => ({ source, pages: pages.sort((a, b) => a - b) }))
     : [];
 
   return (
@@ -72,7 +92,7 @@ export function AiSummaryPanel({ pipelineId, query, hasSearched, hasResults }: A
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
           <Brain className="h-4 w-4 text-accent" aria-hidden="true" />
-          AI Knowledge Summary
+          Generated Answer
         </h2>
         {!isGenerating && (
           <button
@@ -83,7 +103,7 @@ export function AiSummaryPanel({ pipelineId, query, hasSearched, hasResults }: A
             className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent-light disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            {result ? "Regenerate Summary" : "Generate AI Summary"}
+            {result ? "Regenerate Answer" : "Generate Answer"}
           </button>
         )}
       </div>
@@ -113,33 +133,38 @@ export function AiSummaryPanel({ pipelineId, query, hasSearched, hasResults }: A
       {result && !isGenerating && !error && (
         <div className="space-y-4">
           <div>
-            <span className="text-[11px] font-medium uppercase tracking-wide text-text-3">Question</span>
+            <span className="text-[11px] font-medium uppercase tracking-wide text-text-3">Query</span>
             <p className="text-sm text-foreground">{askedFor}</p>
           </div>
 
           <div>
-            <span className="text-[11px] font-medium uppercase tracking-wide text-text-3">Summary</span>
+            <span className="text-[11px] font-medium uppercase tracking-wide text-text-3">Answer</span>
             <p className="mt-1 whitespace-pre-wrap text-sm text-text-2">{result.answer}</p>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-medium text-text-3">Sources:</span>
-              {pages.length > 0 ? (
-                pages.map((p) => (
-                  <span
-                    key={p}
-                    className="inline-flex items-center gap-1 rounded-full bg-accent/5 px-2 py-0.5 text-[11px] text-text-2"
-                  >
-                    <FileText className="h-3 w-3" /> Page {p}
-                  </span>
-                ))
+            <div className="flex flex-wrap items-start gap-1.5">
+              <span className="mt-0.5 text-[11px] font-medium text-text-3">Sources:</span>
+              {sourceGroups.length > 0 ? (
+                <div className="flex flex-col gap-1">
+                  {sourceGroups.map(({ source, pages: srcPages }) => (
+                    <div key={source} className="flex flex-wrap items-center gap-1 text-[11px] text-text-2">
+                      <FileText className="h-3 w-3 shrink-0 text-text-3" />
+                      <span className="font-medium">{source}</span>
+                      {srcPages.length > 0 && (
+                        <span className="text-text-3">
+                          — {srcPages.map((p) => `Page ${p}`).join(" · ")}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
               ) : (
                 <span className="text-[11px] text-text-3">
                   {result.retrieval_count} chunk{result.retrieval_count === 1 ? "" : "s"} used
                 </span>
               )}
-              <span className="font-mono text-[11px] text-text-3">· {result.latency_ms}ms</span>
+              <span className="font-mono text-[11px] text-text-3">· {formatLatency(result.latency_ms)}</span>
             </div>
             <button
               type="button"
@@ -147,7 +172,7 @@ export function AiSummaryPanel({ pipelineId, query, hasSearched, hasResults }: A
               className="inline-flex items-center gap-1 text-xs text-text-3 hover:text-foreground"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
-              {copied ? "Copied" : "Copy Summary"}
+              {copied ? "Copied" : "Copy Answer"}
             </button>
           </div>
         </div>

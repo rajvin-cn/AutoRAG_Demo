@@ -38,6 +38,37 @@ import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/Wor
 
 type Tab = "overview" | "questions" | "versions" | "statistics" | "import";
 
+/** Inline label + ⓘ tooltip for domain-specific terms (01-Aug-2026, per
+ * direct review: "every domain-specific label should either be
+ * self-explanatory or have a tooltip"). Same native-title + mark pattern as
+ * WorkspaceHeroMetric/StatCard, reused here as plain inline text. */
+function Info({ tooltip, children }: { tooltip: string; children: string }) {
+  return (
+    <span className="inline-flex items-center gap-1" title={tooltip}>
+      {children}
+      <span aria-hidden="true" className="text-text-3">
+        ⓘ
+      </span>
+    </span>
+  );
+}
+
+/** Visible label for a form field — labels must stay visible after a value
+ * is selected, not rely on placeholder-only text. */
+function FieldLabel({ htmlFor, children }: { htmlFor: string; children: string }) {
+  return (
+    <label htmlFor={htmlFor} className="mb-1 block text-[11px] font-medium text-text-3">
+      {children}
+    </label>
+  );
+}
+
+const LIFECYCLE_INFO: Record<string, string> = {
+  published: "Published — a frozen, immutable version that can be used in evaluations. Publishing a new version never changes a previously published one.",
+  draft: "Draft — a working version that can still be edited before publishing.",
+  archived: "Archived — a historical snapshot, kept for reference but no longer used for new evaluations.",
+};
+
 export function DatasetsPageClient() {
   const [datasets, setDatasets] = useState<EvaluationDataset[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -90,8 +121,8 @@ export function DatasetsPageClient() {
   const heroMetrics: WorkspaceHeroMetric[] = [
     { label: "Total Datasets", value: loading ? "—" : datasets.length },
     { label: "Selected Dataset", value: selected?.name ?? "—" },
-    { label: "Status", value: selected?.status ?? "—" },
-    { label: "Domain", value: selected?.domain ?? "—" },
+    { label: "Dataset Status", value: selected?.status ?? "Not assigned" },
+    { label: "Domain", value: selected?.domain ?? "Not assigned" },
   ];
 
   return (
@@ -99,10 +130,15 @@ export function DatasetsPageClient() {
       <WorkspaceHero
         category="Evaluation"
         title="Golden Datasets"
-        description="A versioned collection of benchmark questions, expected answers, and expected context used to objectively evaluate every pipeline version."
+        description="A versioned collection of benchmark questions, expected answers, and expected context used to objectively evaluate every pipeline version. Golden datasets provide the benchmark used to measure pipeline quality before deployment."
         snapshotTitle="Dataset Summary"
         metrics={heroMetrics}
       />
+
+      <p className="text-xs text-text-3">
+        <span className="font-semibold text-text-2">Typical workflow:</span> Create Dataset → Add
+        Questions → Publish Version → Run Evaluation → Review Results.
+      </p>
 
       {error && (
         <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
@@ -114,7 +150,9 @@ export function DatasetsPageClient() {
         {/* Dataset list */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="eyebrow">Datasets ({datasets.length})</span>
+            <span className="eyebrow">
+              {datasets.length} Dataset{datasets.length === 1 ? "" : "s"}
+            </span>
           </div>
           <div className="flex gap-2">
             <input
@@ -585,31 +623,57 @@ function DatasetDetail({ dataset }: { dataset: EvaluationDataset }) {
                 value={new Date(dataset.updated_at).toLocaleDateString()}
                 icon={Tag}
               />
-              <StatCard label="Pipelines Using" value={pipelinesUsingCount} icon={GitCompare} />
+              <StatCard
+                label="Pipelines Using"
+                tooltip="The number of pipelines currently configured to use this dataset for evaluation."
+                value={pipelinesUsingCount}
+                icon={GitCompare}
+              />
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="rounded-lg border border-border bg-card px-4 py-3">
-                <h4 className="eyebrow mb-2">Coverage</h4>
+                <h4 className="eyebrow mb-2">
+                  <Info tooltip="How complete this dataset is for evaluation — how many questions have an expected answer and expected context.">
+                    Dataset Coverage
+                  </Info>
+                </h4>
                 <dl className="space-y-1 text-xs">
                   <div className="flex justify-between">
-                    <dt className="text-text-3">Expected Answers</dt>
+                    <dt className="text-text-3">
+                      <Info tooltip="The correct answer used to evaluate the quality of the AI-generated response (answer quality).">
+                        Expected Answers
+                      </Info>
+                    </dt>
                     <dd className="font-mono text-foreground">
                       {validation.withAnswer} / {validation.total}
                     </dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-text-3">Expected Context</dt>
+                    <dt className="text-text-3">
+                      <Info tooltip="The document chunks that should ideally be retrieved for this question (retrieval quality, e.g. Recall@5, Context Recall).">
+                        Expected Context
+                      </Info>
+                    </dt>
                     <dd className="font-mono text-foreground">
                       {validation.withContext} / {validation.total}
                     </dd>
                   </div>
                 </dl>
+                {validation.total > 0 && validation.missingContext.length > 0 && (
+                  <p className="mt-2 text-[11px] leading-relaxed text-text-3">
+                    Expected Answer evaluates answer quality; Expected Context evaluates retrieval
+                    quality. Both are needed for a complete picture of pipeline quality.
+                  </p>
+                )}
               </div>
 
               <div className="rounded-lg border border-border bg-card px-4 py-3">
                 <h4 className="eyebrow mb-2 flex items-center gap-1.5">
-                  <ListChecks className="h-3.5 w-3.5" aria-hidden="true" /> Validation
+                  <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Info tooltip="Checks whether the dataset contains all required information to produce reliable evaluation metrics.">
+                    Validation
+                  </Info>
                 </h4>
                 {validation.ready ? (
                   <p className="flex items-center gap-1.5 text-emerald-600">
@@ -618,12 +682,20 @@ function DatasetDetail({ dataset }: { dataset: EvaluationDataset }) {
                 ) : validation.total === 0 ? (
                   <p className="text-text-3">No questions in this version yet.</p>
                 ) : (
-                  <div className="space-y-1 text-text-3">
+                  <div className="space-y-1.5 text-text-3">
                     {validation.missingAnswer.length > 0 && (
-                      <p>{validation.missingAnswer.length} question(s) missing an expected answer</p>
+                      <p>
+                        {validation.missingAnswer.length} question(s) are missing an expected
+                        answer. Expected Answer is required to calculate answer-quality metrics
+                        such as Answer Correctness and Faithfulness.
+                      </p>
                     )}
                     {validation.missingContext.length > 0 && (
-                      <p>{validation.missingContext.length} question(s) missing expected context</p>
+                      <p>
+                        {validation.missingContext.length} question(s) are missing expected
+                        context. Expected Context is required to calculate retrieval metrics such
+                        as Recall@5 and Context Recall.
+                      </p>
                     )}
                   </div>
                 )}
@@ -654,7 +726,8 @@ function DatasetDetail({ dataset }: { dataset: EvaluationDataset }) {
                   type="text"
                   value={newAnswer}
                   onChange={(e) => setNewAnswer(e.target.value)}
-                  placeholder="Reference answer (optional — feeds answer_correctness + recall metrics)"
+                  placeholder="Expected answer (optional — used to evaluate answer quality)"
+                  title="Expected Answer: the correct answer used to evaluate the quality of the AI-generated response."
                   className="flex-1 rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-amber-500/30"
                 />
                 <button
@@ -707,6 +780,7 @@ function DatasetDetail({ dataset }: { dataset: EvaluationDataset }) {
                 onChange={(e) => setMetricFilter(e.target.value)}
                 placeholder="Metric focus"
                 aria-label="Filter by metric focus"
+                title="Metric Focus: the specific evaluation metric this question is designed to test (e.g. faithfulness, recall)."
                 className="w-32 rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-foreground outline-none"
               />
               <select
@@ -813,7 +887,11 @@ function DatasetDetail({ dataset }: { dataset: EvaluationDataset }) {
                   }`}
                 >
                   <span className="w-14 font-mono font-bold text-foreground">{v.version_label}</span>
-                  <span className="w-24 text-text-3">{v.lifecycle_status}</span>
+                  <span className="w-24 text-text-3">
+                    <Info tooltip={LIFECYCLE_INFO[v.lifecycle_status] ?? v.lifecycle_status}>
+                      {v.lifecycle_status}
+                    </Info>
+                  </span>
                   <span className="flex-1 text-text-3">{v.notes ?? "—"}</span>
                   <span className="text-text-3">
                     {v.created_at ? new Date(v.created_at).toLocaleDateString() : ""}
@@ -821,8 +899,8 @@ function DatasetDetail({ dataset }: { dataset: EvaluationDataset }) {
                 </div>
               ))}
               <p className="pt-2 text-[11px] text-text-3">
-                Per Rule 55: publishing a new version never mutates a past version&apos;s questions —
-                each version is an immutable snapshot.
+                Published versions are immutable. Creating a new version never changes previous
+                versions.
               </p>
             </div>
 
@@ -830,34 +908,43 @@ function DatasetDetail({ dataset }: { dataset: EvaluationDataset }) {
               <h4 className="eyebrow mb-2 flex items-center gap-1.5">
                 <GitCompare className="h-3.5 w-3.5" aria-hidden="true" /> Compare Versions
               </h4>
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <select
-                  value={compareA}
-                  onChange={(e) => setCompareA(e.target.value)}
-                  aria-label="Compare version A"
-                  className="rounded-lg border border-border bg-background px-2 py-1.5 text-foreground"
-                >
-                  <option value="">Version A…</option>
-                  {versions.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.version_label}
-                    </option>
-                  ))}
-                </select>
-                <span className="text-text-3">vs</span>
-                <select
-                  value={compareB}
-                  onChange={(e) => setCompareB(e.target.value)}
-                  aria-label="Compare version B"
-                  className="rounded-lg border border-border bg-background px-2 py-1.5 text-foreground"
-                >
-                  <option value="">Version B…</option>
-                  {versions.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.version_label}
-                    </option>
-                  ))}
-                </select>
+              <p className="mb-2 text-[11px] text-text-3">
+                Compare the golden questions between two versions of this dataset.
+              </p>
+              <div className="flex flex-wrap items-end gap-2 text-xs">
+                <div>
+                  <FieldLabel htmlFor="compare-version-a">Version A</FieldLabel>
+                  <select
+                    id="compare-version-a"
+                    value={compareA}
+                    onChange={(e) => setCompareA(e.target.value)}
+                    className="rounded-lg border border-border bg-background px-2 py-1.5 text-foreground"
+                  >
+                    <option value="">Select version…</option>
+                    {versions.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.version_label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <span className="pb-1.5 text-text-3">vs</span>
+                <div>
+                  <FieldLabel htmlFor="compare-version-b">Version B</FieldLabel>
+                  <select
+                    id="compare-version-b"
+                    value={compareB}
+                    onChange={(e) => setCompareB(e.target.value)}
+                    className="rounded-lg border border-border bg-background px-2 py-1.5 text-foreground"
+                  >
+                    <option value="">Select version…</option>
+                    {versions.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.version_label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <button
                   type="button"
                   onClick={handleCompare}
@@ -930,10 +1017,19 @@ function DatasetDetail({ dataset }: { dataset: EvaluationDataset }) {
                     </div>
                   </div>
                   <div className="rounded-lg border border-border bg-card px-3 py-3 text-xs">
-                    <div className="mb-2 text-text-3">Average Expected Context</div>
+                    <div className="mb-2 text-text-3">
+                      <Info tooltip="The average number of expected-context chunks defined per question. Used to evaluate retrieval quality.">
+                        Average Expected Context
+                      </Info>
+                    </div>
                     <div className="font-mono text-lg font-bold text-foreground">
                       {computedStats.avgChunks} chunks
                     </div>
+                    {computedStats.avgChunks === "0" && (
+                      <p className="mt-1 text-[11px] text-text-3">
+                        No expected context has been defined yet.
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -959,18 +1055,22 @@ function DatasetDetail({ dataset }: { dataset: EvaluationDataset }) {
 
                 <div className="rounded-lg border border-border bg-card px-3 py-3 text-xs">
                   <div className="mb-2 flex items-center gap-2 text-text-3">
-                    <Tag className="h-3.5 w-3.5" aria-hidden="true" /> Last Batch Run
+                    <Tag className="h-3.5 w-3.5" aria-hidden="true" /> Last Evaluation
                   </div>
                   {stats.last_batch_run ? (
                     <p className="text-foreground">
-                      Average Unified Score:{" "}
+                      <Info tooltip="Overall quality score combining retrieval and generation metrics.">
+                        Average Unified Score
+                      </Info>
+                      :{" "}
                       {stats.last_batch_run.average_unified_score !== null
                         ? stats.last_batch_run.average_unified_score.toFixed(3)
-                        : "—"}{" "}
-                      · {stats.last_batch_run.low_score_count} question(s) below 0.70
+                        : "Not available"}{" "}
+                      · {stats.last_batch_run.low_score_count} question(s) below the 0.70 deployment
+                      threshold
                     </p>
                   ) : (
-                    <p className="text-text-3">No batch run for this dataset yet.</p>
+                    <p className="text-text-3">No evaluation has been run against this dataset yet.</p>
                   )}
                 </div>
               </>

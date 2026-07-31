@@ -24,6 +24,7 @@ import type { ExperimentRecord } from "@/lib/experiments";
 import type { ExperimentApiRecord } from "@/types";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 import { formatScorePercent } from "@/lib/score";
+import { formatLatency } from "@/lib/format";
 
 import { ExperimentsTable } from "./ExperimentsTable";
 import { ComparisonView } from "./ComparisonView";
@@ -107,11 +108,23 @@ export function ExperimentsPageClient() {
   const heroMetrics: WorkspaceHeroMetric[] = loading
     ? [{ label: "Total Experiments", value: "—" }]
     : [
-        { label: "Total Experiments", value: summary.total },
-        { label: "Active", value: summary.active },
-        { label: "Completed", value: summary.completed },
-        { label: "Best Unified Score", value: formatScorePercent(summary.bestUnifiedScore) },
-        { label: "Avg Latency", value: summary.avgLatencyMs !== null ? `${Math.round(summary.avgLatencyMs)}ms` : "—" },
+        {
+          label: "Total Experiments",
+          value: summary.total,
+          tooltip: "Number of recorded experiments — each a pipeline configuration, model, and retrieval setting that was evaluated.",
+        },
+        { label: "Active", value: summary.active, tooltip: "Experiments whose evaluation is still running." },
+        { label: "Completed", value: summary.completed, tooltip: "Experiments that finished evaluation successfully." },
+        {
+          label: "Best Unified Score",
+          value: formatScorePercent(summary.bestUnifiedScore),
+          tooltip: "The highest overall quality score achieved across all experiments — combines retrieval and answer-generation metrics.",
+        },
+        {
+          label: "Average Latency",
+          value: summary.avgLatencyMs !== null ? formatLatency(summary.avgLatencyMs) : "Not measured",
+          tooltip: "Average end-to-end response time across all experiments.",
+        },
       ];
 
   return (
@@ -119,7 +132,7 @@ export function ExperimentsPageClient() {
       <WorkspaceHero
         category="Evaluation"
         title="Experiments"
-        description="Compare pipeline versions, analyze evaluation metrics, benchmark retrieval quality, and promote the best-performing experiment to production."
+        description="Compare experiments, benchmark retrieval and answer quality, analyze performance metrics, and identify the best-performing pipeline for production deployment."
         snapshotTitle="Experiment Summary"
         metrics={heroMetrics}
       />
@@ -145,13 +158,21 @@ export function ExperimentsPageClient() {
       {/* Experiment table */}
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-foreground">All Experiments</h2>
+          <h2
+            className="text-sm font-semibold text-foreground"
+            title="Experiment: a recorded evaluation of a specific pipeline configuration, model, and retrieval settings. Experiments are compared to identify the best-performing pipeline before deployment."
+          >
+            All Experiments ⓘ
+          </h2>
           {selectedIds.size > 0 && (
             <p className="text-xs text-text-3">
               {selectedIds.size}/2 selected for comparison
             </p>
           )}
         </div>
+        <p className="mb-2 text-xs text-text-3">
+          Select up to two experiments below to compare their metrics side by side.
+        </p>
         <ExperimentsTable
           records={records}
           selectedIds={selectedIds}
@@ -164,13 +185,19 @@ export function ExperimentsPageClient() {
 
       {/* Metrics dashboard */}
       <div>
-        <h2 className="mb-4 text-sm font-semibold text-foreground">Metrics Dashboard</h2>
+        <h2 className="mb-1 text-sm font-semibold text-foreground">Metrics Dashboard</h2>
+        <p className="mb-4 text-xs text-text-3">
+          Visual trends across all experiments — quality, latency, cost, and experiment volume by pipeline version.
+        </p>
         <MetricsDashboard data={chartData} />
       </div>
 
       {/* Promotion queue */}
       <div>
-        <h2 className="mb-2 text-sm font-semibold text-foreground">Promotion Queue</h2>
+        <h2 className="mb-1 text-sm font-semibold text-foreground">Promotion Queue</h2>
+        <p className="mb-2 text-xs text-text-3">
+          Select completed experiments above and promote the best-performing pipeline to production.
+        </p>
         <PromotionPanel selected={selectedRecords} onPromote={handlePromote} />
       </div>
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   type Gauge,
@@ -33,8 +33,11 @@ import { StatCard } from "@/components/ui/stat-card";
 import { EvaluationDashboard } from "@/components/evaluation/EvaluationDashboard";
 import { useEvaluationKpiMetrics } from "@/components/evaluation/EvaluationKpiStrip";
 import { WorkspaceHero } from "@/components/layout/WorkspaceHero";
+import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
 import { ResultDetailDrawer } from "@/components/evaluation/golden/ResultDetailDrawer";
 import { VersionHistoryTable } from "@/components/optimizer/VersionHistoryTable";
+import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
+import { deriveEvaluationInsights } from "@/lib/evaluation-insights";
 import {
   METRIC_INFO,
   buildConclusion,
@@ -74,6 +77,32 @@ const TABS: { key: CenterTab; label: string; icon: typeof Gauge }[] = [
  * single-question dashboard verbatim as one tab among several. */
 const TAB_KEYS = TABS.map((t) => t.key);
 
+// 01-Aug-2026: one short, consistent "what is this page for" sentence per
+// tab, rendered in the same spot every time -- per direct review, some tabs
+// had a description, some didn't, and wording style varied between them.
+const TAB_DESCRIPTIONS: Record<CenterTab, string> = {
+  overview: "View the overall health of your evaluation pipeline, recent activity, and deployment readiness.",
+  run: "Run a single evaluation against the selected pipeline to validate retrieval and answer quality.",
+  batch: "Execute a full golden dataset evaluation against the selected pipeline and monitor queued evaluations.",
+  live: "Monitor the progress of a running batch evaluation in real time.",
+  results: "Review metrics, scores, and detailed results from completed evaluations.",
+  failed: "Investigate the lowest-scoring questions to identify retrieval and answer quality issues.",
+  compare: "Compare evaluation results across different pipeline versions to measure improvements or regressions.",
+  settings: "Create and manage reusable evaluation configurations for future batch evaluations.",
+};
+
+/** Inline label + optional ⓘ tooltip for a form field, e.g. a <select> or
+ * <input> immediately below. Keeps every field labeled (never placeholder-only)
+ * without a new component library. */
+function FieldLabel({ htmlFor, tooltip, children }: { htmlFor: string; tooltip?: string; children: string }) {
+  return (
+    <label htmlFor={htmlFor} className="mb-1 flex items-center gap-1 text-[11px] font-medium text-text-3" title={tooltip}>
+      {children}
+      {tooltip && <span aria-hidden="true">ⓘ</span>}
+    </label>
+  );
+}
+
 export function EvaluationCenterClient() {
   // Deep-link support: /evaluate?tab=run redirects here so the "Evaluate"
   // nav item actually opens the single-question flow instead of always
@@ -104,17 +133,20 @@ export function EvaluationCenterClient() {
       <WorkspaceHero
         category="Evaluation"
         title="Evaluation Center"
-        description="Evaluate retrieval and generation quality using golden datasets, benchmark runs, and RAG metrics before promoting a pipeline to production."
+        description="Evaluate retrieval and answer quality using golden datasets, benchmark runs, and RAG metrics before promoting a pipeline to production."
         snapshotTitle="Evaluation Snapshot"
         metrics={evalMetrics}
       />
 
       {pipelines.length > 0 && (
-        <div className="flex justify-end">
+        <div className="flex items-center justify-end gap-2">
+          <label htmlFor="evaluation-pipeline-select" className="text-xs font-medium text-text-3">
+            Pipeline
+          </label>
           <select
+            id="evaluation-pipeline-select"
             value={pipelineId}
             onChange={(e) => setPipelineId(e.target.value)}
-            aria-label="Pipeline"
             className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground"
           >
             {pipelines.map((p) => (
@@ -140,6 +172,8 @@ export function EvaluationCenterClient() {
           </button>
         ))}
       </div>
+
+      <p className="text-xs text-text-3">{TAB_DESCRIPTIONS[tab]}</p>
 
       {tab === "overview" && <OverviewTab pipelineId={pipelineId} />}
       {tab === "run" && <EvaluationDashboard />}
@@ -176,10 +210,15 @@ function OverviewTab({ pipelineId }: { pipelineId: string }) {
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-      <SectionCard title="Queue Status" description="Batch runs currently queued or in progress">
+      <SectionCard title="Evaluation Queue" description="Jobs currently running or waiting to start">
         {loading && <div className="h-16 motion-safe:animate-pulse rounded-lg bg-accent/5" aria-hidden="true" />}
         {!loading && active.length === 0 && (
-          <p className="text-xs text-text-3">No active batch runs.</p>
+          <div className="py-2">
+            <p className="text-xs text-text-3">No evaluation jobs are currently running.</p>
+            <Link href="/evaluation?tab=run" className="mt-2 inline-block text-xs font-medium text-accent hover:underline">
+              Start Evaluation →
+            </Link>
+          </div>
         )}
         {active.map((r) => (
           <div key={r.id} className="flex items-center justify-between border-b border-border py-2 text-xs last:border-0">
@@ -189,9 +228,16 @@ function OverviewTab({ pipelineId }: { pipelineId: string }) {
         ))}
       </SectionCard>
 
-      <SectionCard title="Recent Batch Runs" description="Most recent runs for this pipeline">
+      <SectionCard title="Recent Batch Runs" description="Completed and past golden-dataset evaluations for this pipeline">
         {!loading && recent.length === 0 && (
-          <p className="text-xs text-text-3">No batch runs yet — start one from the Batch Runs tab.</p>
+          <div className="py-2">
+            <p className="text-xs text-text-3">
+              No evaluation runs have been executed for this pipeline yet.
+            </p>
+            <Link href="/evaluation?tab=batch" className="mt-2 inline-block text-xs font-medium text-accent hover:underline">
+              Start Your First Batch Run →
+            </Link>
+          </div>
         )}
         {recent.map((r) => (
           <div key={r.id} className="flex items-center justify-between border-b border-border py-2 text-xs last:border-0">
@@ -305,7 +351,10 @@ function BatchRunsTab({ pipelineId }: { pipelineId: string }) {
 
   return (
     <div className="space-y-4">
-      <SectionCard title="Start a Batch Run" description="Run every approved golden question in a published dataset version against the selected pipeline">
+      <SectionCard
+        title="Start a Batch Run"
+        description="A Batch Run evaluates every approved golden question in a published dataset version against the selected pipeline in one job."
+      >
         {error && (
           <div role="alert" className="mb-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-xs text-rose-700">
             {error}
@@ -336,49 +385,63 @@ function BatchRunsTab({ pipelineId }: { pipelineId: string }) {
         ) : (
           <>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <select
-                value={datasetId}
-                onChange={(e) => {
-                  setDatasetId(e.target.value);
-                  setVersionId("");
-                }}
-                aria-label="Dataset"
-                className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground"
-              >
-                <option value="">Select dataset…</option>
-                {datasets.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={versionId}
-                onChange={(e) => setVersionId(e.target.value)}
-                aria-label="Dataset version"
-                disabled={!datasetId}
-                className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground disabled:opacity-50"
-              >
-                <option value="">Select published version…</option>
-                {publishedVersions.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.version_label}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={configId}
-                onChange={(e) => setConfigId(e.target.value)}
-                aria-label="Evaluation config (optional)"
-                className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground"
-              >
-                <option value="">Default config</option>
-                {configs.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+              <div>
+                <FieldLabel htmlFor="batch-dataset-select">Golden Dataset</FieldLabel>
+                <select
+                  id="batch-dataset-select"
+                  value={datasetId}
+                  onChange={(e) => {
+                    setDatasetId(e.target.value);
+                    setVersionId("");
+                  }}
+                  className="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground"
+                >
+                  <option value="">Select dataset…</option>
+                  {datasets.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <FieldLabel htmlFor="batch-version-select">Dataset Version</FieldLabel>
+                <select
+                  id="batch-version-select"
+                  value={versionId}
+                  onChange={(e) => setVersionId(e.target.value)}
+                  disabled={!datasetId}
+                  className="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground disabled:opacity-50"
+                >
+                  <option value="">Select published version…</option>
+                  {publishedVersions.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.version_label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <FieldLabel
+                  htmlFor="batch-config-select"
+                  tooltip="A saved set of evaluation parameters (e.g. Top-K, chunk size) that can be reused across batch runs instead of re-entering them each time."
+                >
+                  Evaluation Configuration
+                </FieldLabel>
+                <select
+                  id="batch-config-select"
+                  value={configId}
+                  onChange={(e) => setConfigId(e.target.value)}
+                  className="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground"
+                >
+                  <option value="">Default configuration</option>
+                  {configs.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
             {datasetId && publishedVersions.length === 0 && (
               <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">
@@ -403,8 +466,10 @@ function BatchRunsTab({ pipelineId }: { pipelineId: string }) {
         )}
       </SectionCard>
 
-      <SectionCard title="Batch Run Queue" description="All batch runs for this pipeline">
-        {runs.length === 0 && <p className="text-xs text-text-3">No batch runs yet.</p>}
+      <SectionCard title="Batch Run Queue" description="All batch runs for this pipeline, most recent first">
+        {runs.length === 0 && (
+          <p className="text-xs text-text-3">No batch runs yet. Start one above using a published dataset version.</p>
+        )}
         <div className="space-y-2">
           {runs.map((r) => (
             <div key={r.id} className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-xs">
@@ -464,24 +529,34 @@ function LiveMonitorTab({ pipelineId }: { pipelineId: string }) {
   return (
     <SectionCard
       title="Live Monitor"
-      description="Poll a running batch run's per-question progress"
+      description="Track a running batch evaluation's per-question progress as it completes"
       actions={
-        <select
-          value={selectedRunId}
-          onChange={(e) => setSelectedRunId(e.target.value)}
-          aria-label="Running batch run"
-          className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs text-foreground"
-        >
-          <option value="">Select a running batch run…</option>
-          {runs.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.id.slice(0, 8)}
-            </option>
-          ))}
-        </select>
+        <div>
+          <FieldLabel htmlFor="live-run-select">Running Evaluation</FieldLabel>
+          <select
+            id="live-run-select"
+            value={selectedRunId}
+            onChange={(e) => setSelectedRunId(e.target.value)}
+            className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs text-foreground"
+          >
+            <option value="">Select a running evaluation…</option>
+            {runs.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.id.slice(0, 8)}
+              </option>
+            ))}
+          </select>
+        </div>
       }
     >
-      {!selectedRunId && <p className="text-xs text-text-3">No batch run currently running for this pipeline.</p>}
+      {!selectedRunId && (
+        <div className="py-2">
+          <p className="text-xs text-text-3">No evaluation is currently running for this pipeline.</p>
+          <Link href="/evaluation?tab=batch" className="mt-2 inline-block text-xs font-medium text-accent hover:underline">
+            Start a Batch Evaluation →
+          </Link>
+        </div>
+      )}
       <div className="space-y-1">
         {results.map((r) => (
           <div key={r.id} className="flex items-center justify-between border-b border-border py-1.5 text-xs last:border-0">
@@ -529,6 +604,7 @@ function ResultsTab({ pipelineId }: { pipelineId: string }) {
   const insights = metricAverages ? deriveInsights(metricAverages) : { strengths: [], weaknesses: [] };
   const recommendations = metricAverages ? deriveRecommendations(metricAverages) : [];
   const conclusion = buildConclusion(summary?.summary.average_unified_score ?? null, insights);
+  const insightsProvider = useMemo(() => new RuleBasedInsightsProvider(deriveEvaluationInsights(summary)), [summary]);
 
   const durationLabel = (() => {
     if (!selectedRun?.started_at || !selectedRun?.completed_at) return "—";
@@ -573,24 +649,27 @@ function ResultsTab({ pipelineId }: { pipelineId: string }) {
     <div className="space-y-4">
       <SectionCard
         title="Results"
-        description="Completed batch run results — click a row for detail"
+        description="Review metrics and results from completed evaluations — click a row for detail"
         actions={
-          <select
-            value={selectedRunId}
-            onChange={(e) => setSelectedRunId(e.target.value)}
-            aria-label="Completed batch run"
-            className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs text-foreground"
-          >
-            <option value="">Select a completed batch run…</option>
-            {runs.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.id.slice(0, 8)} — {r.created_at ? new Date(r.created_at).toLocaleDateString() : ""}
-              </option>
-            ))}
-          </select>
+          <div>
+            <FieldLabel htmlFor="results-run-select">Completed Evaluation</FieldLabel>
+            <select
+              id="results-run-select"
+              value={selectedRunId}
+              onChange={(e) => setSelectedRunId(e.target.value)}
+              className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs text-foreground"
+            >
+              <option value="">Select a completed evaluation…</option>
+              {runs.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.id.slice(0, 8)} — {r.created_at ? new Date(r.created_at).toLocaleDateString() : ""}
+                </option>
+              ))}
+            </select>
+          </div>
         }
       >
-        {!summary && <p className="text-xs text-text-3">Select a completed batch run above.</p>}
+        {!summary && <p className="text-xs text-text-3">Select a completed evaluation above to view detailed results.</p>}
 
         {summary && (
           <div className="space-y-5">
@@ -600,7 +679,8 @@ function ResultsTab({ pipelineId }: { pipelineId: string }) {
               <StatCard label="Questions" value={results.length} />
               <StatCard label="Duration" value={durationLabel} />
               <StatCard
-                label="Overall Score"
+                label="Unified Score"
+                tooltip="Overall quality score combining retrieval and generation metrics."
                 value={formatScorePercent(summary.summary.average_unified_score)}
                 className={
                   summary.summary.average_unified_score !== null
@@ -765,6 +845,8 @@ function ResultsTab({ pipelineId }: { pipelineId: string }) {
         )}
       </SectionCard>
 
+      {summary && <AIInsightsCard provider={insightsProvider} sources={["Evaluation"]} />}
+
       <ResultDetailDrawer batchEvaluationId={drawerId} onClose={() => setDrawerId(null)} />
     </div>
   );
@@ -810,21 +892,24 @@ function FailedQuestionsTab({ pipelineId }: { pipelineId: string }) {
   return (
     <SectionCard
       title="Failed Questions"
-      description="Worst-scoring questions from a completed batch run, with a human-review workflow"
+      description="Review the lowest-scoring evaluation questions from a completed run and approve or reject them"
       actions={
-        <select
-          value={selectedRunId}
-          onChange={(e) => setSelectedRunId(e.target.value)}
-          aria-label="Completed batch run"
-          className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs text-foreground"
-        >
-          <option value="">Select a completed batch run…</option>
-          {runs.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.id.slice(0, 8)}
-            </option>
-          ))}
-        </select>
+        <div>
+          <FieldLabel htmlFor="failed-run-select">Completed Evaluation</FieldLabel>
+          <select
+            id="failed-run-select"
+            value={selectedRunId}
+            onChange={(e) => setSelectedRunId(e.target.value)}
+            className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs text-foreground"
+          >
+            <option value="">Select a completed evaluation…</option>
+            {runs.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.id.slice(0, 8)}
+              </option>
+            ))}
+          </select>
+        </div>
       }
     >
       {error && (
@@ -832,8 +917,11 @@ function FailedQuestionsTab({ pipelineId }: { pipelineId: string }) {
           {error}
         </div>
       )}
+      {!summary && <p className="text-xs text-text-3">Select a completed evaluation above to review its lowest-scoring questions.</p>}
       {summary && summary.worst_scoring.length === 0 && (
-        <p className="text-xs text-text-3">No low-scoring questions in this run.</p>
+        <p className="text-xs text-text-3">
+          No failed questions. Questions that fall below your evaluation threshold will appear here.
+        </p>
       )}
       <div className="space-y-2">
         {summary?.worst_scoring.map((r) => (
@@ -889,7 +977,10 @@ function CompareRunsTab({ pipelineId }: { pipelineId: string }) {
   }, [pipelineId]);
 
   return (
-    <SectionCard title="Compare Runs" description="Version history for the selected pipeline — same table as the Evolution page">
+    <SectionCard
+      title="Compare Runs"
+      description="Compare evaluation results across different versions of this pipeline to measure improvements or regressions"
+    >
       <VersionHistoryTable pipelineId={pipelineId} versions={versions} currentVersion={currentVersion} />
     </SectionCard>
   );
@@ -934,45 +1025,79 @@ function SettingsTab({ pipelineId }: { pipelineId: string }) {
   };
 
   return (
-    <SectionCard title="Evaluation Configs" description="Persisted, reusable batch-run configuration — a new row is created rather than editing in place, so past runs stay reproducible">
-      <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-4">
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Config name"
-          className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground placeholder-muted-foreground"
-        />
-        <input
-          value={topK}
-          onChange={(e) => setTopK(e.target.value)}
-          placeholder="top_k"
-          type="number"
-          className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground placeholder-muted-foreground"
-        />
-        <input
-          value={chunkSize}
-          onChange={(e) => setChunkSize(e.target.value)}
-          placeholder="chunk_size"
-          type="number"
-          className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground placeholder-muted-foreground"
-        />
-        <button
-          type="button"
-          onClick={handleCreate}
-          disabled={creating || !name.trim()}
-          className="rounded-lg border border-amber-400/40 bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-700 disabled:opacity-50"
-        >
-          {creating ? "Saving…" : "Create Config"}
-        </button>
+    <SectionCard
+      title="Evaluation Configurations"
+      description="Create reusable evaluation configurations so future batch evaluations can use the same settings. Saving creates a new configuration rather than editing in place, so past runs stay reproducible."
+    >
+      <div className="mb-1 grid grid-cols-1 gap-2 sm:grid-cols-4">
+        <div>
+          <FieldLabel htmlFor="config-name-input">Configuration Name</FieldLabel>
+          <input
+            id="config-name-input"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. High Precision"
+            className="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground placeholder-muted-foreground"
+          />
+        </div>
+        <div>
+          <FieldLabel
+            htmlFor="config-topk-input"
+            tooltip="The number of top-ranked chunks retrieved and passed to the LLM for each question."
+          >
+            Top-K
+          </FieldLabel>
+          <input
+            id="config-topk-input"
+            value={topK}
+            onChange={(e) => setTopK(e.target.value)}
+            placeholder="e.g. 5"
+            type="number"
+            className="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground placeholder-muted-foreground"
+          />
+        </div>
+        <div>
+          <FieldLabel
+            htmlFor="config-chunksize-input"
+            tooltip="The size, in tokens, of each document chunk created during ingestion."
+          >
+            Chunk Size
+          </FieldLabel>
+          <input
+            id="config-chunksize-input"
+            value={chunkSize}
+            onChange={(e) => setChunkSize(e.target.value)}
+            placeholder="e.g. 512"
+            type="number"
+            className="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground placeholder-muted-foreground"
+          />
+        </div>
+        <div className="flex flex-col justify-end">
+          <button
+            type="button"
+            onClick={handleCreate}
+            disabled={creating || !name.trim()}
+            className="rounded-lg border border-amber-400/40 bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-700 disabled:opacity-50"
+          >
+            {creating ? "Saving…" : "Create Configuration"}
+          </button>
+        </div>
       </div>
+      {!name.trim() && (
+        <p className="mb-3 text-[11px] text-text-3">Enter a configuration name to enable creation.</p>
+      )}
 
-      {configs.length === 0 && <p className="text-xs text-text-3">No saved configs yet.</p>}
+      {configs.length === 0 && (
+        <p className="text-xs text-text-3">
+          No saved configurations. Create reusable evaluation settings for future batch evaluations.
+        </p>
+      )}
       <div className="space-y-1">
         {configs.map((c) => (
           <div key={c.id} className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-xs">
             <span className="text-foreground">{c.name}</span>
             <span className="text-text-3">
-              top_k={c.top_k ?? "—"} · chunk_size={c.chunk_size ?? "—"}
+              Top-K={c.top_k ?? "—"} · Chunk Size={c.chunk_size ?? "—"}
             </span>
           </div>
         ))}

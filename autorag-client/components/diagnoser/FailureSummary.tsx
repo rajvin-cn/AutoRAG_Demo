@@ -64,10 +64,10 @@ export function FailureSummary({ score, isLoading, error, onRetry }: FailureSumm
     return (
       <Panel>
         <div className="p-10 text-center">
-          <p className="text-sm font-semibold text-text-2">NO DIAGNOSIS</p>
+          <p className="text-sm font-semibold text-text-2">No diagnosis available</p>
           <p className="mt-1 text-xs text-text-3">
-            This run did not produce persisted diagnosis evidence — it never reached the
-            Evaluator (status: {score.status}).
+            The selected run failed before reaching the evaluation stage (status: {score.status}),
+            so no diagnostic evidence could be generated.
           </p>
         </div>
       </Panel>

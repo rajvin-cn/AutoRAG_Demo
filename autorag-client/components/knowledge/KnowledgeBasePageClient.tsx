@@ -168,7 +168,7 @@ export function KnowledgeBasePageClient() {
           [
             ["overview", "Overview"],
             ["collections", "Collections"],
-            ["documents", "Documents"],
+            ["documents", "Indexed Documents"],
             ["search", "Semantic Search"],
             ["metadata", "Metadata"],
             ["health", "Index Health"],
@@ -188,6 +188,11 @@ export function KnowledgeBasePageClient() {
 
       {tab === "overview" && (
         <div className="space-y-4">
+          <p className="text-xs text-text-3">
+            Explore your indexed knowledge from one place: search it with real questions, upload
+            new documents for ingestion, or browse how existing documents are grouped into
+            collections.
+          </p>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -207,23 +212,35 @@ export function KnowledgeBasePageClient() {
               onClick={() => setTab("collections")}
               className="rounded-md border border-border bg-accent/5 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent/10"
             >
-              Manage Collections
+              Browse Collections
             </button>
           </div>
         </div>
       )}
 
       {tab === "collections" && (
-        <CollectionsTable
-          collections={collections}
-          selected={selectedCollection}
-          onSelect={setSelectedCollection}
-          isLoading={docsLoading}
-        />
+        <div className="space-y-4">
+          <p className="text-xs text-text-3">
+            Documents are grouped automatically based on their assigned categories, so you can
+            browse your knowledge base by topic instead of one long document list. Select a row
+            to see which documents belong to that group and how healthy their indexing is.
+          </p>
+          <CollectionsTable
+            collections={collections}
+            selected={selectedCollection}
+            onSelect={setSelectedCollection}
+            isLoading={docsLoading}
+          />
+        </div>
       )}
 
       {tab === "documents" && (
         <div className="space-y-4">
+          <p className="text-xs text-text-3">
+            Pick a document to confirm what happened to it after upload — its indexing status,
+            page and chunk counts, and the embedding model used — separate from the Documents
+            module, which manages the file itself (upload, delete, archive).
+          </p>
           <DocumentPicker documents={collectionDetails} selected={selectedDetail} onSelect={setSelectedDetail} />
           <EmbeddingViewer detail={selectedDetail} />
         </div>
@@ -234,6 +251,11 @@ export function KnowledgeBasePageClient() {
           <h2 id="kb-search-heading" className="eyebrow">
             Semantic Search
           </h2>
+          <p className="text-xs text-text-3">
+            Ask a real question and see exactly what your pipeline retrieves for it — the actual
+            4-stage retrieval pipeline runs live, so this validates that the vector index is
+            actually working, not just that documents finished uploading.
+          </p>
           <SemanticSearch
             pipelines={pipelines}
             pipelineId={pipelineId}
@@ -270,6 +292,11 @@ export function KnowledgeBasePageClient() {
 
       {tab === "metadata" && (
         <div className="space-y-4">
+          <p className="text-xs text-text-3">
+            Inspect document properties, indexing status, and processing metadata for a specific
+            document — upload details, chunk/embedding progress, file size, and PII redaction
+            counts. Read-only; nothing here can be edited.
+          </p>
           <DocumentPicker documents={collectionDetails} selected={selectedDetail} onSelect={setSelectedDetail} />
           <MetadataInspector detail={selectedDetail} />
         </div>
@@ -277,10 +304,20 @@ export function KnowledgeBasePageClient() {
 
       {tab === "health" && (
         <div className="space-y-4">
+          <p className="text-xs text-text-3">
+            Monitor the health of your knowledge base — indexing status, storage usage, and
+            document processing. If a document fails, this is where you&apos;ll see it and what to
+            do next.
+          </p>
           <IndexHealthCard health={health} />
           <FailedDocumentsPanel documents={documents} onRetried={loadDocuments} />
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <StorageAnalytics storageBytes={stats.storageBytes} distribution={distribution} />
+            <StorageAnalytics
+              storageBytes={stats.storageBytes}
+              documentCount={stats.totalDocuments}
+              chunkCount={stats.totalChunks}
+              distribution={distribution}
+            />
             <NotYetAvailableCard
               title="Chunking"
               icon={Layers}

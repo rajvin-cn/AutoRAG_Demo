@@ -65,17 +65,20 @@ export function OrganizationPanel() {
         </p>
       </div>
 
-      <SettingsCard title="Organization Details">
+      <SettingsCard title="Organization" description="Organization settings are managed by platform administrators.">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
           {[
             { label: "Name",         value: ORG.name },
-            { label: "Organization ID", value: ORG.id },
+            { label: "Organization ID", tooltip: "The unique identifier for your organization, used to scope data across the platform.", value: ORG.id },
             { label: "Subscription", value: ORG.subscription },
-            { label: "Environment",  value: ORG.environment },
-            { label: "Region",       value: ORG.region },
-          ].map(({ label, value }) => (
+            { label: "Environment",  tooltip: "Which deployment environment this workspace is running as (local, dev, staging, production).", value: ORG.environment },
+            { label: "Region",       tooltip: "The cloud region this organization's infrastructure is provisioned in.", value: ORG.region },
+          ].map(({ label, value, tooltip }) => (
             <div key={label}>
-              <dt className="text-muted-foreground">{label}</dt>
+              <dt className="text-muted-foreground" title={tooltip}>
+                {label}
+                {tooltip && " ⓘ"}
+              </dt>
               <dd className="font-medium mt-0.5 font-mono text-xs">{value}</dd>
             </div>
           ))}
@@ -90,26 +93,32 @@ export function OrganizationPanel() {
         </div>
       </SettingsCard>
 
-      <SettingsCard title="AI Provider Stack" description="Active provider configuration (read-only — managed via .env).">
+      <SettingsCard
+        title="AI Provider Stack"
+        description="Provider configuration is managed through environment configuration and cannot be edited from the UI."
+      >
         <div className="space-y-3 text-sm">
           {[
-            { label: "Primary LLM",   value: "Gemini Flash 3.5",   status: "active" },
-            { label: "Fallback LLM",  value: "KiMi K2.6",          status: "standby" },
-            { label: "Embeddings",    value: "Gemini Embedding 2",  status: "active" },
-            { label: "Reranker",      value: "Cohere Rerank v3",    status: "active" },
-          ].map(({ label, value, status }) => (
+            { label: "Primary LLM", tooltip: "Default model used to generate responses.", value: "Gemini Flash 3.5", status: "active" },
+            { label: "Fallback LLM", tooltip: "Automatically used if the primary model is unavailable.", value: "KiMi K2.6", status: "standby" },
+            { label: "Embeddings", tooltip: "Converts documents and queries into vector representations for semantic retrieval.", value: "Gemini Embedding 2", status: "active" },
+            { label: "Reranker", tooltip: "Reorders retrieved results to improve relevance before answer generation.", value: "Cohere Rerank v3", status: "active" },
+          ].map(({ label, value, status, tooltip }) => (
             <div key={label} className="flex items-center justify-between rounded-lg border px-3 py-2">
-              <span className="text-muted-foreground">{label}</span>
+              <span className="text-muted-foreground" title={tooltip}>
+                {label} ⓘ
+              </span>
               <div className="flex items-center gap-2">
                 <span className="font-medium">{value}</span>
                 <span
+                  title={status === "active" ? "Currently serving requests." : "Used automatically only if the active provider fails."}
                   className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
                     status === "active"
                       ? "bg-green-500/10 text-green-600 dark:text-green-400"
                       : "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400"
                   }`}
                 >
-                  {status}
+                  {status === "active" ? "Active" : "Standby"}
                 </span>
               </div>
             </div>

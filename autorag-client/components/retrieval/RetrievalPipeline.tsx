@@ -8,6 +8,7 @@
  */
 
 import { CheckCircle2, Clock, AlertCircle, ChevronRight, MinusCircle } from 'lucide-react';
+import { formatLatency } from '@/lib/format';
 import type { RetrievalStage } from '@/types';
 
 interface RetrievalPipelineProps {
@@ -19,7 +20,7 @@ const STAGE_LABELS: Record<string, string> = {
   embedding: 'Embedding',
   dense_search: 'Dense Search',
   bm25: 'BM25 Search',
-  hybrid_merge: 'Hybrid Merge (RRF)',
+  hybrid_merge: 'Hybrid Search (RRF)',
   reranker: 'Reranker',
 };
 
@@ -87,10 +88,15 @@ function StageCard({ stage }: { stage: RetrievalStage }) {
     }
   };
 
+  // Calibrated against real RAG-stage speed, not raw embedding latency alone --
+  // the old <100ms/<500ms bands made every multi-second stage (Hybrid Merge,
+  // Reranker) read as "red," which meant nothing stood out as the actual
+  // bottleneck. 2s is the boundary because this app's own p95 target is <3s
+  // for the *entire* query, so any single stage past 2s is worth flagging.
   const getLatencyColor = (latency: number) => {
-    if (latency < 100) return 'text-[#10B981]'; // green
-    if (latency < 500) return 'text-[#F59E0B]'; // amber
-    return 'text-[#EF4444]'; // red
+    if (latency < 200) return 'text-[#10B981]'; // green -- fast
+    if (latency < 2000) return 'text-[#F59E0B]'; // amber -- medium
+    return 'text-[#EF4444]'; // red -- bottleneck
   };
 
   return (
@@ -117,7 +123,7 @@ function StageCard({ stage }: { stage: RetrievalStage }) {
           <div className="flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-text-3" />
             <span className={`text-sm font-mono font-semibold ${getLatencyColor(stage.latency_ms)}`}>
-              {stage.latency_ms}ms
+              {formatLatency(stage.latency_ms)}
             </span>
           </div>
         </div>

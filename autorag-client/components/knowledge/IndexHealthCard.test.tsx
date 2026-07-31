@@ -27,6 +27,13 @@ describe("IndexHealthCard", () => {
   it("surfaces a critical status with an honest, non-alarming label and explanation", () => {
     render(<IndexHealthCard health={makeHealth({ status: "critical", failedDocuments: 2, failedChunks: 7 })} />);
     expect(screen.getByText("Needs Attention")).toBeInTheDocument();
-    expect(screen.getByText("2 documents failed embedding and need reprocessing.")).toBeInTheDocument();
+    expect(screen.getByText(/2 documents failed embedding and need reprocessing\./)).toBeInTheDocument();
+  });
+
+  it("explains why a healthy knowledge base is healthy, not just the bare label", () => {
+    render(<IndexHealthCard health={makeHealth()} />);
+    expect(
+      screen.getByText("All indexed documents completed successfully. No failed indexing jobs detected."),
+    ).toBeInTheDocument();
   });
 });

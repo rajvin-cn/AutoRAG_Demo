@@ -13,6 +13,8 @@ import { formatBytes, type StatusSlice } from "@/lib/knowledge";
 
 interface StorageAnalyticsProps {
   storageBytes: number;
+  documentCount: number;
+  chunkCount: number;
   distribution: StatusSlice[];
 }
 
@@ -34,13 +36,25 @@ const STATUS_COLOR: Record<string, string> = {
   archived: "#64748b",
 };
 
-export function StorageAnalytics({ storageBytes, distribution }: StorageAnalyticsProps) {
+export function StorageAnalytics({ storageBytes, documentCount, chunkCount, distribution }: StorageAnalyticsProps) {
   return (
     <Card className="p-5">
-      <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-foreground">Storage Analytics</h3>
-        <span className="font-mono text-sm text-text-2">{formatBytes(storageBytes)}</span>
-      </div>
+      <h3 className="mb-3 text-sm font-semibold text-foreground">Storage Analytics</h3>
+
+      <dl className="mb-4 grid grid-cols-3 gap-3 border-b border-border pb-4">
+        <div>
+          <dt className="text-[11px] text-text-3">Storage Used</dt>
+          <dd className="font-mono text-sm font-semibold text-foreground">{formatBytes(storageBytes)}</dd>
+        </div>
+        <div>
+          <dt className="text-[11px] text-text-3">Documents</dt>
+          <dd className="font-mono text-sm font-semibold text-foreground">{documentCount.toLocaleString()}</dd>
+        </div>
+        <div>
+          <dt className="text-[11px] text-text-3">Chunks</dt>
+          <dd className="font-mono text-sm font-semibold text-foreground">{chunkCount.toLocaleString()}</dd>
+        </div>
+      </dl>
 
       {distribution.length === 0 ? (
         <p className="py-8 text-center text-sm text-text-3">No documents to analyze.</p>

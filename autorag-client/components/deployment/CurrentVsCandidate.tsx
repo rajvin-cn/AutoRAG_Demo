@@ -22,25 +22,26 @@ export function CurrentVsCandidate({ currentDeployment, candidateScore }: Curren
   const candidateUnified = candidateScore.unified_score;
   const delta = currentUnified !== null && candidateUnified !== null ? candidateUnified - currentUnified : null;
 
+  const notDeployed = "Not deployed yet";
   const rows: { label: string; current: string; candidate: string }[] = [
     { label: "Unified Score", current: formatScore(currentUnified), candidate: formatScore(candidateUnified) },
-    { label: "Recall", current: "—", candidate: formatScore(candidateScore.recall) },
-    { label: "Faithfulness", current: "—", candidate: formatScore(candidateScore.faithfulness) },
+    { label: "Recall", current: notDeployed, candidate: formatScore(candidateScore.recall) },
+    { label: "Faithfulness", current: notDeployed, candidate: formatScore(candidateScore.faithfulness) },
     {
       label: "Latency (p95)",
-      current: "—",
-      candidate: candidateScore.latency_p95_ms !== null ? `${(candidateScore.latency_p95_ms / 1000).toFixed(1)}s` : "—",
+      current: notDeployed,
+      candidate: candidateScore.latency_p95_ms !== null ? `${(candidateScore.latency_p95_ms / 1000).toFixed(1)}s` : "Not available",
     },
     {
       label: "Cost / Query",
-      current: "—",
-      candidate: candidateScore.cost_per_query_usd !== null ? `$${candidateScore.cost_per_query_usd.toFixed(4)}` : "—",
+      current: notDeployed,
+      candidate: candidateScore.cost_per_query_usd !== null ? `$${candidateScore.cost_per_query_usd.toFixed(4)}` : "Not available",
     },
   ];
 
   return (
     <div className="rounded-xl border border-border bg-card p-5">
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-1 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-foreground">Current Production vs. Candidate</h3>
         {delta !== null && (
           <span className={`font-mono text-xs font-bold ${delta >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
@@ -49,8 +50,15 @@ export function CurrentVsCandidate({ currentDeployment, candidateScore }: Curren
           </span>
         )}
       </div>
+      <p className="mb-3 text-xs text-text-3">
+        Compare the currently deployed pipeline with the candidate version before approving
+        deployment.
+      </p>
       {!currentDeployment && (
-        <p className="mb-3 text-xs text-text-3">No promoted deployment yet — only the candidate&apos;s real values are shown.</p>
+        <p className="mb-3 text-xs text-text-3">
+          No production deployment exists yet. Candidate metrics will be compared after the first
+          deployment.
+        </p>
       )}
       <table className="w-full text-left text-sm">
         <thead className="text-[10px] uppercase tracking-wide text-text-3">

@@ -87,8 +87,11 @@ export function HeroSection({ onOpenSandbox, onOpenChat }: HeroSectionProps) {
               grid's items-center was vertically centering this column
               against the (taller) text column, pushing it down far enough
               to get cut off by the section's overflow-hidden edge -- pin it
-              to the top of the row instead. */}
-          <div className="self-start -mt-6 sm:-mt-10">
+              to the top of the row instead. No negative top margin here
+              (removed 01-Aug-2026, real bug report: it was pulling the
+              image up into the fixed navbar) -- the section's own
+              pt-24/pt-28 already provides correct navbar clearance. */}
+          <div className="self-start">
             {/* The source PNG has a flat near-black background, while this
                 section uses .bg-dark-mesh (a lighter radial gradient) —
                 without feathering, the image shows as a visible rectangle.

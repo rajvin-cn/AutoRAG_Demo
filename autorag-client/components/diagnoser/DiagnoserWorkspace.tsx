@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
@@ -8,7 +8,10 @@ import { usePipelines } from "@/hooks/use-pipelines";
 import { useDiagnosis } from "@/hooks/use-diagnosis";
 import { pipelineDisplayName } from "@/lib/format";
 import { formatScore } from "@/lib/score";
+import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
+import { deriveDiagnoserInsights } from "@/lib/diagnoser-insights";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
+import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
 import { FailureSummary } from "@/components/diagnoser/FailureSummary";
 import { RootCausePanel } from "@/components/diagnoser/RootCausePanel";
 import { RecommendationList } from "@/components/diagnoser/RecommendationList";
@@ -35,15 +38,31 @@ export function DiagnoserWorkspace() {
   const pipeline = pipelines.find((p) => p.id === selectedId) ?? null;
   const runId = pipeline?.latest_run?.id ?? null;
   const { score, diagnosis, isLoading, error, refetch } = useDiagnosis(runId);
+  const insightsProvider = useMemo(
+    () => new RuleBasedInsightsProvider(deriveDiagnoserInsights(score, diagnosis)),
+    [score, diagnosis],
+  );
 
   // Right-panel "Diagnosis Snapshot" -- this is a single-pipeline drill-down
   // tool with no fleet-wide history endpoint (see file header), so metrics
   // reflect the currently selected pipeline's latest run only.
   const heroMetrics: WorkspaceHeroMetric[] = [
-    { label: "Pipeline", value: pipeline ? pipelineDisplayName(pipeline) : "—" },
-    { label: "Unified Score", value: score ? formatScore(score.unified_score) : "—" },
-    { label: "Failure Types", value: score ? score.failure_taxonomy.length : "—" },
-    { label: "Diagnosis Confidence", value: diagnosis?.confidence != null ? `${Math.round(diagnosis.confidence * 100)}%` : "—" },
+    { label: "Pipeline", value: pipeline ? pipelineDisplayName(pipeline) : "Not selected" },
+    {
+      label: "Unified Score",
+      value: score ? formatScore(score.unified_score) : "Not available",
+      tooltip: "Overall quality score combining retrieval and answer-generation metrics.",
+    },
+    {
+      label: "Failure Types",
+      value: score ? score.failure_taxonomy.length : "Not available",
+      tooltip: "Number of distinct failure categories identified during diagnosis.",
+    },
+    {
+      label: "Diagnosis Confidence",
+      value: diagnosis?.confidence != null ? `${Math.round(diagnosis.confidence * 100)}%` : "Not available",
+      tooltip: "How confident the Diagnoser is in the identified root cause, based on the available evaluation evidence.",
+    },
   ];
 
   return (
@@ -51,7 +70,7 @@ export function DiagnoserWorkspace() {
       <WorkspaceHero
         category="Optimization"
         title="Diagnoser Workspace"
-        description="Failure classification, root cause, and recommended fixes for the selected pipeline's latest evaluation run."
+        description="Analyze failed evaluation runs, identify the most likely root cause, classify failure types, and recommend corrective actions. The Diagnoser provides analysis only — it does not modify pipelines."
         snapshotTitle="Diagnosis Snapshot"
         snapshotScope={pipeline ? "Selected pipeline" : undefined}
         metrics={heroMetrics}
@@ -163,6 +182,8 @@ export function DiagnoserWorkspace() {
                   <EvidenceViewer score={score} />
                 </section>
               </div>
+
+              <AIInsightsCard provider={insightsProvider} sources={["Evaluation", "Diagnoser"]} />
 
               {score.failure_taxonomy.length > 0 && (
                 <div className="flex justify-end">

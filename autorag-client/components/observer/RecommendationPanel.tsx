@@ -26,7 +26,8 @@ export function RecommendationPanel({ recommendations }: RecommendationPanelProp
 
       {recommendations.length === 0 ? (
         <p className="rounded-lg border border-border bg-accent/5 p-4 text-sm text-text-3">
-          No optimization signals — no active failures across monitored pipelines.
+          No quality regressions or optimization opportunities have been detected across
+          monitored pipelines.
         </p>
       ) : (
         <ul className="space-y-3">

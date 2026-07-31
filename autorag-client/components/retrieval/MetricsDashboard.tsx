@@ -11,6 +11,7 @@
  */
 
 import { Clock, Zap, AlertTriangle, Gauge } from 'lucide-react';
+import { formatLatency } from '@/lib/format';
 import type { RetrievalResult, RetrievalStage } from '@/types';
 
 interface MetricsDashboardProps {
@@ -57,14 +58,22 @@ export function MetricsDashboard({ result }: MetricsDashboardProps) {
           </div>
           <div className="flex items-baseline gap-2">
             <span className={`text-metric ${latencyStatus.color}`}>
-              {result.total_latency_ms}
+              {formatLatency(result.total_latency_ms)}
             </span>
-            <span className="text-lg text-text-3">ms</span>
           </div>
           {result.total_latency_ms >= 3000 && (
             <div className="mt-3 flex items-start gap-2 text-xs text-[#EF4444]">
               <AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
-              <p>Latency exceeds the 3000ms SLA threshold.</p>
+              <p>
+                Latency exceeds the 3-second SLA target.
+                {(() => {
+                  const bottleneck = [...result.stages].sort((a, b) => b.latency_ms - a.latency_ms)[0];
+                  const pct = Math.round((bottleneck.latency_ms / result.total_latency_ms) * 100);
+                  return pct >= 50
+                    ? ` ${STAGE_LABELS[bottleneck.stage_name] ?? bottleneck.stage_name} accounts for ${pct}% of total latency — start there.`
+                    : '';
+                })()}
+              </p>
             </div>
           )}
         </div>
@@ -132,8 +141,7 @@ function StageCard({ stage, totalMs }: { stage: RetrievalStage; totalMs: number 
     <div className="bg-accent/5 border border-border rounded-lg p-3 transition-all motion-safe:hover:border-accent">
       <p className="text-xs text-text-3 mb-1">{STAGE_LABELS[stage.stage_name] ?? stage.stage_name}</p>
       <div className="flex items-baseline gap-1 mb-1">
-        <span className={`text-lg font-bold font-mono ${color}`}>{stage.latency_ms}</span>
-        <span className="text-xs text-text-3">ms</span>
+        <span className={`text-lg font-bold font-mono ${color}`}>{formatLatency(stage.latency_ms)}</span>
       </div>
       <div className="flex items-center gap-2">
         <div className="flex-1 h-1.5 bg-accent/5 rounded-full overflow-hidden">

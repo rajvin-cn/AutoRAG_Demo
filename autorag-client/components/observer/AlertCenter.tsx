@@ -29,7 +29,7 @@ export function AlertCenter({ alerts }: AlertCenterProps) {
       {alerts.length === 0 ? (
         <div className="flex items-center gap-2 rounded-lg border border-border bg-accent/5 p-4 text-sm text-green-400">
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-          All monitored pipelines within thresholds.
+          No latency, quality, or cost thresholds have been exceeded.
         </div>
       ) : (
         <ul className="space-y-2.5">
