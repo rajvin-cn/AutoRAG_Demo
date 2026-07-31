@@ -33,7 +33,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **D** | Core Implementation | D-1 to D-38 | After Phase C gates clear |
 | **E** | Integration & Testing | E-1 to E-6+ | After Phase D complete |
 | **F** | Production Readiness & Launch | F-1 to F-21 (+ F-10 Backlog) | After Phase E complete |
-| **G** | Observability & Operational Excellence | G-1 to G-7 | After Phase F complete — Plan v4 enhancements |
+| **G** | Observability & Operational Excellence | G-1 to G-8 | After Phase F complete — Plan v4 enhancements |
 | **H** | Apply Improvement / Autonomous Optimization — Version 4.0 | H-0 to H-13 | Post-MVP, 20-Jul-2026 — solo-maintenance direct-commit, not a team workstream |
 
 ### Sprint Schedule (5 Sprints across Phases D–F)
@@ -89,7 +89,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **D** | Core Implementation | DONE | 100% (38/38 done) | All D tasks ✅ DONE |
 | **E** | Integration & Testing | ✅ COMPLETE | 100% (17/17 done) | All tasks done |
 | **F** | Production Readiness & Launch | ✅ COMPLETE | 100% (21/21 done) | Sprint 6 ALL DONE — F-14..F-21 all ✅ merged 05-Jul-2026; F-10 BACKLOG (VS Code, deferred) |
-| **G** | Observability & Operational Excellence (Plan v4) | 🟡 IN PROGRESS | 86% (6/7 done) | **G-7 OPEN** — jailbreak/injection red-team dataset (Team 8), found 17-Jul-2026 |
+| **G** | Observability & Operational Excellence (Plan v4) | 🟡 IN PROGRESS | 75% (6/8 done) | **G-7 OPEN** — jailbreak/injection red-team dataset (Team 8), found 17-Jul-2026. **G-8 OPEN** — GuardrailPipeline dead-code review, found 31-Jul-2026 |
 | **H** | Apply Improvement / Autonomous Optimization — Version 4.0 | ✅ COMPLETE | 100% (13/13 done, 20-Jul-2026) | All tasks done; solo-maintenance direct-commit, see §Phase H below |
 
 **Phase D Entry Gate**: ✅ ALL CLEAR (09-Jun-2026) — C-8 ✅ C-9a ✅ C-9b ✅ D-2 ✅ C-Final (all 10 teams) ✅ — Phase D ACTIVE
@@ -111,7 +111,7 @@ Example: `D-2` = **Phase D**, **Task 2** (Alembic migrations bootstrap)
 | **9** | Saurabh Kumar | Saurabh Kumar, Manju Yadav | Next.js 15, TypeScript, React, Tailwind CSS, Shadcn/UI, VS Code Extension API | E-4, E-5, E-6, F-7, D-21, D-22, F-10 (backlog) |
 | **10** | Mahesh Kumar | Mahesh Kumar, Bhavesh Patel | Python, FastAPI, PostgreSQL, Redis, GitHub Actions, Supabase | D-1, D-4, D-18, C-6, C-9a, **G-1** ✅ DONE, **G-3** ✅ DONE, **G-4** ✅ DONE |
 
-**Summary**: 10 Teams | 28 Members | 122 Tasks (Phases A-H, incl. Phase G: G-1..G-7, Phase H: H-0..H-13) | A-F: 101/101 DONE | G: 6/7 DONE (G-7 OPEN — Team 8) | H: 13/13 DONE (Version 4.0, solo-maintenance) | Overall: **121/122 — 1 OPEN**
+**Summary**: 10 Teams | 28 Members | 130 Tasks (Phases A-H incl. Phase G: G-1..G-8, Phase H: H-0..H-13, plus Phase I: I-1..I-6) | A-F: 101/101 DONE | G: 6/8 DONE (G-7 Team 8, G-8 unassigned, both OPEN) | H: 13/13 DONE (Version 4.0, solo-maintenance) | I: 0/6 DONE (all OPEN) | Overall: **122/130 — 8 OPEN** (see footer for full detail)
 
 ---
 
@@ -381,7 +381,7 @@ git commit -m "docs(tracker): update D-2 status DONE -- alembic bootstrap comple
 
 ## Phase G -- Observability & Operational Excellence (Plan v4, IN PROGRESS)
 
-> **Context**: Phase G was approved 10-Jul-2026 after an external observability review rated the platform 9.5/10. These 7 tasks (G-7 added 17-Jul-2026) extend the existing Prometheus + Grafana + X-Trace-ID stack without adding new dependencies (ADR-007 remains in force — no Loki, Langfuse, OpenTelemetry, or Tempo). G-4 is already complete (built as M-11 Infrastructure Dashboard, commit `9fc3dbf`).
+> **Context**: Phase G was approved 10-Jul-2026 after an external observability review rated the platform 9.5/10. These 8 tasks (G-7 added 17-Jul-2026, G-8 added 31-Jul-2026) extend the existing Prometheus + Grafana + X-Trace-ID stack without adding new dependencies (ADR-007 remains in force — no Loki, Langfuse, OpenTelemetry, or Tempo). G-4 is already complete (built as M-11 Infrastructure Dashboard, commit `9fc3dbf`).
 
 | Task ID | Task | Team | Lead | Sprint | Status | Branch | Starter Kit | Dependencies |
 |---------|------|------|------|--------|--------|--------|-------------|--------------|
@@ -420,7 +420,7 @@ Phase G starts after Phase F is 100% complete. **Gate cleared 05-Jul-2026.**
 | **H-2** | `GET /pipelines/{id}/versions` — closes the exact gap API_SPEC.md v1.1 already documented as missing | **✅ DONE** | `app/routes/pipelines.py`, `PipelineService.list_versions_with_scores` |
 | **H-3** | Frontend: `ConfigDiffCard`, `ApplyImprovementButton` wired into `ImproverAgentOutput`/`ImproverWorkspace` — real diff, real score before/after, honest regression labeling (never hides a worse result) | **✅ DONE** | `autorag-client/components/improver/` |
 | **H-4** | Frontend: `OptimizationTimeline` + `use-pipeline-versions` hook, mounted on `/dashboard/[id]` below the existing node_trace stage rail | **✅ DONE** | `autorag-client/components/optimizer/`, `autorag-client/hooks/use-pipeline-versions.ts` |
-| **H-5** | `POST /pipelines/{id}/optimize` bounded autonomous loop + `POST /pipelines/{id}/rollback` — real stop conditions only (`target_reached`, `blocked_faithfulness` reusing the platform's existing 0.5 hard block, `hitl_required` respecting the existing HITL gate rather than bypassing it, `no_improvement` reusing the existing `max_retries=3` pattern, `max_iterations_reached`) | **✅ DONE** | `OptimizerService.run_optimization_loop`, `rollback_to_version` |
+| **H-5** | `POST /pipelines/{id}/optimize` bounded autonomous loop + `POST /pipelines/{id}/rollback` — real stop conditions only (`target_reached`, `blocked_faithfulness` reusing the platform's faithfulness hard block (0.50 at the time this was built; raised to 0.70 via ADR-011, 30-Jul-2026), `hitl_required` respecting the existing HITL gate rather than bypassing it, `no_improvement` reusing the existing `max_retries=3` pattern, `max_iterations_reached`) | **✅ DONE** | `OptimizerService.run_optimization_loop`, `rollback_to_version` |
 | **H-6** | Backend integration tests (real Supabase Postgres, no full-pipeline mocking per Rule 80) for H-0/H-1 regression coverage | **✅ DONE** | `tests/integration/test_apply_improvement.py` — 8/8 passing against the real Supabase Cloud dev DB (run 20-Jul-2026 after exporting real `.env` credentials into the shell; found and fixed 2 real bugs along the way, see H-12) |
 | **H-7** | Frontend Vitest tests for the 3 new components | **✅ DONE** | 11 tests, all passing |
 | **H-8** | Governance addenda: DB_SCHEMA.md (reused-table note + known pre-existing pipelines-table staleness flagged), API_SPEC.md v1.1→v1.2 changelog | **✅ DONE** | Round 1 wired 2 existing-but-unused tables with zero migration; round 2 (H-9..H-11 below) added one small real migration for a genuine missing link |

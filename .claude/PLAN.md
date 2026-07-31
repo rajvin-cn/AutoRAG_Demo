@@ -56,7 +56,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 | **Phase D** | Core Implementation — 9-Agent Loop       | ✅ Complete (38/38 done, 100%) |
 | **Phase E** | Integration & Testing                    | ✅ Complete (17/17 done, 100%) |
 | **Phase F** | Production Readiness & Launch            | ✅ Complete (21/21 done, 100%) — Sprint 5: 13/13 DONE; Sprint 6 (F-14–F-21): ALL 8 DONE (PRs #42–#48); PROJECT 100% COMPLETE |
-| **Phase G** | Observability & Operational Excellence   | 🟡 6/7 done (86%) — G-1 SLOs + config_loader, G-2 runbooks (5), G-3 tenant metrics, G-5 Grafana 8-panel dashboard, G-6 quality drift (commit a0d98e8 + ae7b693); authorized by Mahesh Kumar 10-Jul-2026. **G-7 OPEN** — jailbreak/injection red-team dataset (Team 8), found during 17-Jul-2026 security/ docs audit; see `.claude/TASK_TRACKER.md` |
+| **Phase G** | Observability & Operational Excellence   | 🟡 6/8 done (75%) — G-1 SLOs + config_loader, G-2 runbooks (5), G-3 tenant metrics, G-5 Grafana 8-panel dashboard, G-6 quality drift (commit a0d98e8 + ae7b693); authorized by Mahesh Kumar 10-Jul-2026. **G-7 OPEN** — jailbreak/injection red-team dataset (Team 8), found during 17-Jul-2026 security/ docs audit. **G-8 OPEN** (added 31-Jul-2026) — review dead-code `GuardrailPipeline`, remove/wire-in/replace. See `.claude/TASK_TRACKER.md` |
 | **Phase H** | Apply Improvement / Autonomous Optimization — Version 4.0 | ✅ Complete (13/13 done, 100%, 20-Jul-2026) — `OptimizerService` (Apply Improvement, bounded Optimize loop, Rollback), Immutable Versioned Indexes (migration 0016, shared `pipeline_chunks` table), `/evolution` frontend. See `.claude/TASK_TRACKER.md` for the full H-0..H-13 breakdown. |
 
 ```
@@ -363,7 +363,7 @@ The following are explicitly deferred to future phases. Do not implement or desi
 | Metric                   | Target                                    | Gate                                  |
 | ------------------------ | ----------------------------------------- | ------------------------------------- |
 | Unified Score            | `>= 0.85`                                 | Hard deployment block below threshold |
-| Faithfulness             | `>= 0.80`                                 | `< 0.5` = non-bypassable hard block   |
+| Faithfulness             | `>= 0.80`                                 | `< 0.70` = non-bypassable hard block (raised from 0.50 via ADR-011, 30-Jul-2026) |
 | Retrieval Recall@5       | `>= 0.85`                                 | Required for deploy eligibility       |
 | P95 Query Latency        | `< 3s`                                    | Rollback if `p95 > 3s` in canary      |
 | First Streamed Token     | `< 200ms`                                 | PRD target                            |
@@ -378,6 +378,7 @@ The following are explicitly deferred to future phases. Do not implement or desi
 
 | Date       | Note                                                                                                                                                                                                  |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-07-31 | **`.claude/` root + project_docs/ deep-dive audit**: found and fixed 2 stale values the 30-Jul-2026 header entry (line 3) missed — §4 Master Phases table still said "Phase G 6/7 (86%), G-7 OPEN" (real: 6/8 (75%), G-7 and G-8 both open, G-8 added 31-Jul-2026 to review dead-code `GuardrailPipeline`); §12 Success Metrics still said `Faithfulness < 0.5` hard block (real: `< 0.70` per ADR-011, 30-Jul-2026). Both fixed. §5's historical Phase 1 planning checklists (e.g. A5's `Faithfulness < 0.5` exit gate) were deliberately left untouched — per this file's own 24-Jul-2026 scope note, they document the plan as originally drafted, not live status. |
 | 2026-07-26 | **`.claude/` root deep audit + P0/P1 UAT fixes**: full line-by-line re-read of CLAUDE.md, MEMORY.md, PLAN.md, TASK_TRACKER.md — no contradictions found in this file; TASK_TRACKER.md's dangling "MEMORY.md L-015" forward-reference (pointed at an entry that never existed) corrected. Separately, a full 15-test UAT pass found and fixed 2 real defects blocking the golden path (P0 pipeline-creation crash via unhandled unique-constraint violation; P1 corrupted-upload cascading into a full Evaluation failure) — remediation, not new tracked Phase/task work; see MEMORY.md L-016. |
 | 2026-05-16 | Initial PLAN.md created — aligned with PRD v3.0 + CLAUDE.md                                                                                                                                           |
 | 2026-05-16 | Initial PLAN_PHASE.md created — detailed phase checklists and exit gates                                                                                                                              |
