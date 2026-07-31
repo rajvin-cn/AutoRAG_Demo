@@ -1,0 +1,28 @@
+{
+  "dataset_name": "Attention Is All You Need (Transformer paper)",
+  "dataset_id": "attention-paper",
+  "version": "1.0.0",
+  "questions": 17,
+  "difficulty": {
+    "easy": 7,
+    "medium": 8,
+    "hard": 2
+  },
+  "categories": [
+    "Paper Overview",
+    "Architecture",
+    "Results",
+    "Training"
+  ],
+  "source_documents": [
+    "verification/golden_datasets/attention-paper/source/attention-is-all-you-need-Paper.pdf"
+  ],
+  "created_at": "2026-07-31",
+  "updated_at": "2026-07-31",
+  "schema_version": "1.0.0",
+  "data_path": "verification/golden_datasets/attention-paper/generated/golden_dataset.json",
+  "purpose": "Small (11-page) real document for Phase E1 autonomous-improvement-loop smoke testing -- deliberately chosen over the 113-page Ardenmoor fixture to minimize embedding-provider quota usage while verifying orchestration (Observer -> Diagnoser -> Improver -> OptimizerService -> new version -> re-evaluation), not retrieval quality.",
+  "review_status_summary": {
+    "generated": 17
+  }
+}
