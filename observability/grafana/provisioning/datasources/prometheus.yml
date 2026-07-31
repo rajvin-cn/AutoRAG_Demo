@@ -9,6 +9,12 @@ apiVersion: 1
 datasources:
   - name: Prometheus
     type: prometheus
+    uid: prometheus                   # pinned -- both dashboard JSONs hardcode
+                                       # datasource.uid: "prometheus" on every panel;
+                                       # without this, Grafana auto-generates a random
+                                       # uid on each fresh container start and every
+                                       # panel silently shows "No data" (confirmed live,
+                                       # 31-Jul-2026 -- see Phase B validation addendum)
     access: proxy
     url: http://prometheus:9090       # container-to-container DNS (Docker network)
     isDefault: true
