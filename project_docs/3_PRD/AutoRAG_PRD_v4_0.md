@@ -187,7 +187,7 @@ AutoRAG v4.0 is the only platform offering a complete closed-loop cycle: Build �
 | Retrieval Recall@5 | ≥ 0.80 (alert-only target, lowered from 0.85 on 30-Jul-2026 — ambitious for heterogeneous enterprise documents; 0.85 remains a stretch goal) | Evaluator Agent | AI Quality |
 | Answer Quality (LLM judge) | ≥ 0.80 | Evaluator Agent | AI Quality |
 | Faithfulness / Hallucination | ≥ 0.80 | LLM judge — groundedness | AI Quality |
-| Adversarial Q&A pass rate | 100% | Evaluator — unanswerable questions | AI Quality |
+| Adversarial Q&A pass rate | ≥ 99.9% (threshold formally 0.999 as of ADR-011, 30-Jul-2026 — raised from 1.0; practically unchanged: a single fabricated answer on the 10-question benchmark still fails the gate) | Evaluator — unanswerable questions | AI Quality |
 | RAGAS context precision | ≥ 0.80 | RAGAS library | AI Quality |
 | Failure classification accuracy | ≥ 90% | Diagnoser vs 200 known failures | AI Quality |
 | Pipeline build time | < 5 minutes | Builder Agent log | Efficiency |
@@ -801,7 +801,7 @@ Phase 1 deploys to ECR + ECS Fargate — not Kubernetes. This removes 2–3 week
 | W5 (8–14 Jun) | Dashboard MVP | Core screens; Score Card; Observer Dashboard; Approval Queue; Configurator wizard; ECR + ECS staging | M5: Dashboard live on ECS Fargate staging |
 | W6 (15–21 Jun) | Testing + Human Calibration | 80% coverage; golden dataset CI gate; load test; human calibration (150 ratings); security audit | M6: All tests green; human score correlation ≥ 0.85 |
 | W7 (22–28 Jun) | Polish + ECS Production + Launch | Final QA; ECS production deploy; README; OpenAPI docs; stakeholder demo; MVP release | M7: AutoRAG MVP live on ECS production (26-Jun-2026) |
-| **Post-MVP (v4.0, through 20-Jul-2026)** | **Closed-Loop Optimization** | **`create_version()` bug fixes; `pipelines.active_config` + `optimization_runs` migrations; `OptimizerService`; Apply Improvement + Optimize + Rollback + Versions endpoints; `/evolution` frontend (Timeline, Version History, Rollback UI)** | **M8: Apply Improvement live end-to-end; version isolation verified; bounded optimize loop verified against all 4 stop conditions** |
+| **Post-MVP (v4.0, through 20-Jul-2026)** | **Closed-Loop Optimization** | **`create_version()` bug fixes; `pipelines.active_config` + `pipeline_versions` fixes; shared `pipeline_chunks` table (migration 0016 — not an `optimization_runs` table, which does not exist in the live schema, see §10.2); `OptimizerService`; Apply Improvement + Optimize + Rollback + Versions endpoints; `/evolution` frontend (Timeline, Version History, Rollback UI)** | **M8: Apply Improvement live end-to-end; version isolation verified; bounded optimize loop verified against all 4 stop conditions** |
 
 
 # 18   Business Model, Pricing & ROI
@@ -852,7 +852,7 @@ Router Agent trigger — automatic (by document type) or manual (user selects pi
 
 ECS or EKS for Phase 2? Only move to EKS if specific bottleneck is hit — document the trigger condition.
 
-**(v4.0)** Should `optimization_runs` be promoted from a stopgap-style table into the frozen `DB_SCHEMA.md` contract formally, or does it remain an addendum? Tracked as a documentation governance item, not a code change.
+**(v4.0)** Should a dedicated Optimize-iteration history table (tentatively `optimization_runs`) be added via migration and promoted into the frozen `DB_SCHEMA.md` contract? No such table exists in the live schema today (confirmed via `information_schema.tables`, §10.2) — Optimize-iteration history currently lives only in `evaluation_runs` rows. Tracked as an open architecture question, not a documentation governance item.
 
 
 # 21   Engineering Operations

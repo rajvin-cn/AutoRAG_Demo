@@ -410,7 +410,7 @@ autorag-client/
 |   |   |-- AppShell.tsx          <- CSS Grid: sidebar + topbar + workspace
 |   |   |-- DashboardTopbar.tsx   <- 60px topbar: breadcrumb + search + health + user pill
 |   |   |-- Header.tsx            <- Public page header
-|   |   `-- sidebar.tsx           <- 280px nav: brand logo + 6-group nav + 9-agent live card
+|   |   `-- sidebar.tsx           <- 280px nav: brand logo + 8-group nav (19 items) + 9-agent live card
 |   |
 |   |-- ui/                       <- shadcn/ui primitives
 |   |   |-- alert-dialog.tsx
@@ -1160,6 +1160,8 @@ project_docs/
 |   `-- AutoRAG-HLD-v4_0.md
 |-- 6_LLD/
 |   `-- AutoRAG-LLD-v4_0.md
+|-- 7_UserGuide/                  <- (NEW, 31-Jul-2026) End-user guide
+|   `-- AutoRAG_User_Guide_v1_0.md
 `-- archive/v3.0/                 <- (v4.0) Archived, signed-off v3.0 formal docs -- preserved for
                                       audit trail per this project's own versioning convention
     |-- 1_Introduction/Introduction.md

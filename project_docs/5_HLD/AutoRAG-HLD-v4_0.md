@@ -307,12 +307,18 @@ Each layer is independent; changes in one layer don't require changes in others.
 │  ┌──────────────────────────────────────────────────────────┐    │
 │  │      External Services (via configurable provider chain)│    │
 │  │                                                          │    │
+│  │  EURI Gateway (api.euron.one, OpenAI-compatible) —       │    │
+│  │  default transport for chat + embeddings; a per-provider │    │
+│  │  *_BASE_URL env var opts out to call that provider       │    │
+│  │  directly, bypassing EURI                                │    │
+│  │      ↓                                                   │    │
 │  │  Text Generation: Gemini Flash 3.5 (primary)            │    │
 │  │                → KiMi K2.6 (fallback)                   │    │
 │  │                → Gemini 3.5 (last resort)               │    │
 │  │  Configurable per environment via CHAT_PROVIDER_ORDER    │    │
 │  │                                                          │    │
 │  │  Embeddings: Gemini Embedding 2 (768-dim, frozen)       │    │
+│  │              — also routed via EURI by default           │    │
 │  │                                                          │    │
 │  │  Reranking: Cohere Rerank v3 (cross-encoder)           │    │
 │  │             BGE-Reranker local fallback                 │    │

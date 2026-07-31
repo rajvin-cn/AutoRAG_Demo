@@ -30,6 +30,9 @@ project_docs/
 ├── 6_LLD/                   # Low-Level Design (v4.0)
 │   └── AutoRAG-LLD-v4_0.md  ← Current (markdown)
 │
+├── 7_UserGuide/             # End-User Guide (v1.0, added 31-Jul-2026)
+│   └── AutoRAG_User_Guide_v1_0.md  ← Current (markdown)
+│
 └── archive/v3.0/            # Archived v3.0 formal docs (signed off, superseded)
     ├── 1_Introduction/Introduction.md
     ├── 2_BRD/AutoRAG_BRD_v3_0.md

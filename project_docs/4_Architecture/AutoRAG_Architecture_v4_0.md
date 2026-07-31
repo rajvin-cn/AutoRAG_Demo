@@ -141,7 +141,8 @@ Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
 │ ├─ Redis (cache, rate limiting, coordination — NOT checkpoints, │
 │ │    see correction below and §04)                               │
 │ ├─ ECS Fargate (container execution)                            │
-│ └─ Configurable provider chain (Gemini / KiMi / Gemini 3.5)     │
+│ └─ Configurable provider chain, via EURI gateway by default     │
+│      (Gemini / KiMi / Gemini 3.5)                                │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -370,21 +371,27 @@ Isolation model: every read AND every write MUST be scoped by BOTH
 
 ### Configurable Provider Chain
 
-Chat/generation traffic routes through a chain configurable per environment via `CHAT_PROVIDER_ORDER`, resolved by `resolve_chat_provider_chain()` in `app/core/config.py`. Default when unset:
+Chat/generation traffic routes through a chain configurable per environment via `CHAT_PROVIDER_ORDER`, resolved by `resolve_chat_provider_chain()` in `app/core/config.py`. By default, chat and embedding calls transit the **EURI gateway** (`api.euron.one`, OpenAI-compatible), not the providers' own APIs directly; a per-provider `*_BASE_URL` env var is an opt-in bypass that skips EURI and calls the provider directly (`resolve_gemini()` / `resolve_kimi()`). Default when unset:
 
 ```
 User Code
   ↓
 LLMService (app/services/llm_service.py)
-  ├─ Route 1: Text Generation → Gemini Flash 3.5 (primary) → KiMi K2.6 (fallback) → Gemini 3.5 (last resort)
-  ├─ Route 2: Embeddings → Gemini Embedding 2 (768-dim, frozen contract)
+  ├─ Route 1: Text Generation → EURI Gateway (api.euron.one, default transport)
+  │    └─ Gemini Flash 3.5 (primary) → KiMi K2.6 (fallback) → Gemini 3.5 (last resort)
+  ├─ Route 2: Embeddings → EURI Gateway → Gemini Embedding 2 (768-dim, frozen contract)
   └─ Route 3: Reranking → Cohere Rerank v3 (BGE-Reranker local fallback)
+
+  (Direct-provider bypass, opt-in only: setting GEMINI_BASE_URL / KIMI_BASE_URL
+  skips the EURI gateway and calls that provider's own API directly.)
 ```
 
 ### Failover Chain
 
 ```
 Request
+  ↓
+EURI Gateway (default transport; skipped only if a direct *_BASE_URL is set)
   ↓
 Try: Gemini Flash 3.5 (primary)
   ├─ Success → return
@@ -662,6 +669,7 @@ If all fail: escalate error
 | **Vectors** | Supabase Vector (pgvector) | HNSW indexing; 768-dim embeddings; **(v4.0)** shared, versioned `pipeline_chunks` table |
 | **File Storage** | Supabase Storage | Managed; unified with DB |
 | **Cache** | Redis 7 | Cache, rate limiting, coordination/locks — not checkpoints (confirmed 26-Jul-2026) |
+| **LLM Gateway** | EURI (`api.euron.one`, OpenAI-compatible) | Default transport for chat + embeddings; direct-provider bypass is opt-in via `*_BASE_URL` env vars |
 | **Primary LLM** | Gemini Flash 3.5 | Fast, cost-efficient, production-grade — first in the configurable provider chain |
 | **Fallback LLM** | KiMi K2.6 | Independent provider; different rate limits |
 | **Embeddings** | Gemini Embedding 2 | 768-dim; production-standard; frozen contract |

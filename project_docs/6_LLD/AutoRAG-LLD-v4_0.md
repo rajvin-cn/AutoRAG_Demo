@@ -69,7 +69,7 @@ Maps every architectural component to the LLD section where its implementation i
 | Supabase PostgreSQL (core tables, golden datasets, batch evaluations — see corrected §3, no `optimization_runs` table) | §3 |
 | **(v4.0) Supabase Vector — shared `pipeline_chunks` table** | **§4** |
 | **46 REST API endpoints (was 38 — v4.0 added apply-improvement, versions, optimize, rollback)** | **§5** |
-| LangGraph GraphState + PostgresSaver | §6 |
+| LangGraph GraphState + PostgresSaver (checkpointing not yet wired — no `checkpoints` table exists, see §3 correction note) | §6 |
 | All 9 Agent classes | §7 |
 | PipelineService, EvaluationService, SupabaseService, LLMService, **(v4.0) OptimizerService** | §8 |
 | Unified Score formula + RAGAS + Adversarial Q&A | §9 |
