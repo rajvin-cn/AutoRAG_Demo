@@ -24,7 +24,8 @@ subfolders under `releases/v4.0/` — see [§4](#4-releasesv40--evidence-archive
 6. [`qa/` — Manual QA Checklists](#6-qa--manual-qa-checklists)
 7. [`e2e/screenshots/` — Playwright/UAT Screenshots](#7-e2escreenshots--playwrightuat-screenshots)
 8. [`generators/` — Dataset Generation Scripts](#8-generators--dataset-generation-scripts)
-9. [Known Duplication, Deliberately Not Resolved](#9-known-duplication-deliberately-not-resolved)
+9. [`known-issues/` — Known Limitations Index](#9-known-issues--known-limitations-index)
+10. [Known Duplication, Deliberately Not Resolved](#10-known-duplication-deliberately-not-resolved)
 
 ---
 
@@ -85,6 +86,10 @@ inventory and suggested per-domain test queries: `corpus/README.md`.
 
 <a id="4-releasesv40--evidence-archive"></a>
 ## 4. `releases/v4.0/` — Evidence Archive
+
+**Start with [`INDEX.md`](releases/v4.0/INDEX.md)** (navigation guide + recommended reading order)
+and **[`MANIFEST.md`](releases/v4.0/MANIFEST.md)** (single source of truth for what shipped:
+version, migration head, status, known issues, deferred items, approvals) — both added 31-Jul-2026.
 
 **Replaces the old flat `results/` folder** referenced by 40+ files across `.claude/`,
 `project_docs/`, `autorag-server/`, and `autorag-client/`. If a stale reference to
@@ -244,8 +249,30 @@ question added → batch runs tab → results tab.
 
 ---
 
-<a id="9-known-duplication-deliberately-not-resolved"></a>
-## 9. Known Duplication, Deliberately Not Resolved
+<a id="9-known-issues--known-limitations-index"></a>
+## 9. `known-issues/` — Known Limitations Index
+
+Added 31-Jul-2026 — one file per known limitation found during v4.0 verification, pulled out of
+scattered report prose so a reviewer can see every open issue in one place.
+
+| ID | Title | Severity | Status |
+| --- | --- | --- | --- |
+| [KI-001](known-issues/KI-001-EURI-Daily-Quota-Exhaustion.md) | EURI Daily Embedding Quota Exhaustion | Medium | Open |
+| [KI-002](known-issues/KI-002-Direct-Gemini-Rate-Limit-Large-Ingests.md) | Direct-Gemini Free-Tier Rate Limit on Large Ingests | Medium | Open |
+| [KI-003](known-issues/KI-003-RAGAS-Faithfulness-False-Negative.md) | RAGAS Faithfulness False Negative on a Correct Answer | Low | Investigating |
+| [KI-004](known-issues/KI-004-Documents-Reprocess-Reliability.md) | `/documents/reprocess` Reliability | High | Open |
+
+Full index with severity/status/target columns: [`known-issues/README.md`](known-issues/README.md).
+None of these are v4.0 release blockers — see
+[`releases/v4.0/readiness/V4_RELEASE_READINESS_REVIEW_31JUL2026.md`](releases/v4.0/readiness/V4_RELEASE_READINESS_REVIEW_31JUL2026.md)
+for the explicit blocker classification.
+
+[↑ Back to top](#toc)
+
+---
+
+<a id="10-known-duplication-deliberately-not-resolved"></a>
+## 10. Known Duplication, Deliberately Not Resolved
 
 `golden_datasets/ardenmoor/source/Ardenmoor_Annual_Report_FY2025.pdf` and
 `artifacts/Ardenmoor_Annual_Report_FY2025.pdf` are byte-identical copies of the same source PDF —
