@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Wand2, FileText, Gauge, Rocket, ArrowRight, Check, type LucideIcon } from "lucide-react";
+import { Wand2, FileText, Gauge, Rocket, ArrowRight, ChevronRight, Check, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -108,10 +108,20 @@ export function JourneySteps({ progress }: { progress: JourneyProgress }) {
             key={s.step}
             href={s.href}
             className={cn(
-              "group flex flex-col justify-between gap-3 rounded-2xl p-5 transition-all motion-safe:duration-200",
+              "group relative flex flex-col justify-between gap-3 rounded-2xl p-5 transition-all motion-safe:duration-200",
               CARD_STATE_CLASSES[state],
             )}
           >
+            {/* Sequence connector -- purely decorative, positioned outside
+                the grid flow so it can never affect card width/alignment
+                (direct product review: "improve the visual flow" without
+                risking the grid layout itself). */}
+            {i < STEPS.length - 1 && (
+              <ChevronRight
+                className="absolute top-1/2 -right-[22px] hidden h-4 w-4 -translate-y-1/2 text-stone-300 xl:block"
+                aria-hidden="true"
+              />
+            )}
             <div>
               <div className="mb-3 flex items-center justify-between">
                 <span className={cn("flex h-8 w-8 items-center justify-center rounded-xl text-xs font-black", BADGE_STATE_CLASSES[state])}>

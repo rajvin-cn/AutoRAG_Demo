@@ -8,7 +8,9 @@ import { ArrowRight } from "lucide-react";
 import { usePipelines } from "@/hooks/use-pipelines";
 import { useImprovement } from "@/hooks/use-improvement";
 import { pipelineDisplayName } from "@/lib/format";
+import { formatScore } from "@/lib/score";
 import { deriveProposedConfig, extractConfig } from "@/lib/variant";
+import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 import { CurrentConfiguration } from "@/components/improver/CurrentConfiguration";
 import { RecommendationList } from "@/components/improver/RecommendationList";
 import { ComparisonTable } from "@/components/improver/ComparisonTable";
@@ -56,11 +58,30 @@ export function ImproverWorkspace() {
     [current, score],
   );
 
+  // Right-panel "Improvement Snapshot" -- single-pipeline drill-down tool
+  // (see file header: no backend endpoint persists variants/predictions
+  // yet), so metrics reflect the currently selected pipeline only.
+  const heroMetrics: WorkspaceHeroMetric[] = [
+    { label: "Pipeline", value: pipeline ? pipelineDisplayName(pipeline) : "—" },
+    { label: "Unified Score", value: score ? formatScore(score.unified_score) : "—" },
+    { label: "Recommended Changes", value: derived ? derived.changedKeys.length : "—" },
+    { label: "Improver Output", value: improvement ? "Ready" : score ? "Pending" : "—" },
+  ];
+
   return (
     <div className="space-y-6">
+      <WorkspaceHero
+        category="Optimization"
+        title="Improver Workspace"
+        description="Turns the selected pipeline's latest failures into an optimized configuration variant, ready to route through Evaluation."
+        snapshotTitle="Improvement Snapshot"
+        snapshotScope={pipeline ? "Selected pipeline" : undefined}
+        metrics={heroMetrics}
+      />
+
       {/* Pipeline selector */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-        <label htmlFor="improve-pipeline-select" className="text-xs font-medium text-text-3">
+        <label htmlFor="improve-pipeline-select" className="text-label">
           Pipeline
         </label>
         <select

@@ -42,7 +42,7 @@ export function RetrievalPipeline({ stages }: RetrievalPipelineProps) {
 
   return (
     <div className="bg-card border border-border rounded-2xl p-6">
-      <h2 className="text-xl font-semibold text-foreground mb-6">Retrieval Pipeline</h2>
+      <h2 className="text-card-heading text-foreground mb-6">Retrieval Pipeline</h2>
 
       <div className="space-y-3">
         {stages.map((stage, index) => (

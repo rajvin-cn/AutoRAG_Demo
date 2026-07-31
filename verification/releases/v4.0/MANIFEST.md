@@ -39,6 +39,28 @@ copy, whenever a fact below changes before the release is actually cut to `main`
 | Migration Audit | **Completed.** Repository and database are synchronized at revision `0021`. No migration defects block the v4.0 release. Five non-blocking hardening improvements identified and deferred to Version 5 — see `docs/roadmap/VERSION_5_ROADMAP.md` §20 (D-001..D-005). |
 | Pipeline Quality (separate from platform readiness) | Not a release blocker — platform readiness and pipeline/retrieval quality are tracked as two distinct axes; see [`readiness/V4_RELEASE_READINESS_REVIEW_31JUL2026.md`](readiness/V4_RELEASE_READINESS_REVIEW_31JUL2026.md) |
 
+## Demo Readiness (31-Jul-2026)
+
+**Golden path (build → ingest → retrieve → evaluate → deploy-gate → observe): ready.** Live-validated
+end-to-end this session — see Platform Validation above. Grafana dashboards genuinely show live data
+(O-5 fixed); migration chain verified clean; UAT passed twice with 2 real defects found and fixed
+along the way.
+
+**Not release-blocking, safe to demo through:**
+- KI-001–004 (known issues) — provider quota/rate-limit edge cases and one documents-reprocess
+  reliability gap; none sit on the golden path a normal walkthrough exercises
+- G-7, G-8, I-1..I-6 (backlog) — a missing red-team dataset, a dead-code review, small UX polish
+
+**One honest gap — flag before promising it live**: the autonomous self-improvement loop
+(Observer → Diagnoser → Improver → new version → re-evaluate) is implemented and statically verified
+(mypy/ruff/pytest all clean) but has **not been live-exercised end-to-end** — three independent
+provider-quota blockers prevented a full live run this session (see the Autonomous Improvement Loop
+row above). If a demo script calls for showing the system improve itself live, that specific path is
+unproven; every other capability above has been.
+
+**Not yet done (separate question from demo-readiness)**: still on `development`, not promoted to
+`staging`/`main` — a deliberate hold pending manual QA sign-off, not a defect.
+
 ## Evidence
 
 | Category | Document |

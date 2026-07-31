@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Play, BookOpen, Circle, Settings, Bot, Workflow, FileText, Clock, Sparkles, type LucideIcon } from "lucide-react";
+import { Play, BookOpen, Circle, Settings, Bot, Clock, Sparkles, type LucideIcon } from "lucide-react";
 
 import type { JourneyProgress } from "@/components/dashboard/JourneySteps";
 
-/** Where should the primary CTA send the user next? */
-function nextStep(p: JourneyProgress): { href: string; label: string } {
+/** Where should the primary CTA send the user next? Exported so the
+ * Dashboard's "Your Journey" summary card can point at the same next step
+ * without re-deriving separate logic (single source of truth). */
+export function nextStep(p: JourneyProgress): { href: string; label: string } {
   if (!p.hasPipeline) return { href: "/configurator", label: "Start your first pipeline" };
   if (!p.hasDocuments) return { href: "/documents", label: "Upload your first document" };
   if (!p.hasEvaluation) return { href: "/evaluation", label: "Run your first evaluation" };
@@ -53,12 +55,14 @@ export function WelcomeHero({ progress, lastEvalAt, pipelineCount, documentCount
   const cta = nextStep(progress);
   const envLabel = process.env.NODE_ENV === "production" ? "Production" : "Development";
 
+  // Pipeline/document counts now live in the state-summary line above (direct
+  // product review: "reduce visual noise" -- don't say the same real number
+  // twice) -- chips stay for platform badges + the one number without a home
+  // elsewhere yet (last evaluation recency).
   const chips: Chip[] = [
     { icon: Circle, iconClass: "fill-emerald-400 text-emerald-400", label: envLabel },
-    { icon: Settings, iconClass: "text-stone-400", label: "v3.0" },
+    { icon: Settings, iconClass: "text-stone-400", label: "v4.0" },
     { icon: Bot, iconClass: "text-stone-400", label: "9 Agents" },
-    { icon: Workflow, iconClass: "text-stone-400", label: `${pipelineCount === null ? "—" : pipelineCount} Pipelines` },
-    { icon: FileText, iconClass: "text-stone-400", label: `${documentCount === null ? "—" : documentCount} Documents` },
     { icon: Clock, iconClass: "text-stone-400", label: lastEvalAt ? `Last eval ${relativeTime(lastEvalAt)}` : "No evaluations yet" },
   ];
 
@@ -73,8 +77,16 @@ export function WelcomeHero({ progress, lastEvalAt, pipelineCount, documentCount
 
       <div className="relative z-10">
         <h1 className="text-xl font-black tracking-tight text-white sm:text-2xl">AI Operations Center</h1>
+        {/* State summary, not a product description (direct product review:
+            "the hero should summarize today's state, not explain the
+            product") -- every clause is real data already passed in as
+            props, no fabricated counts. */}
         <p className="mt-1 text-xs font-medium text-stone-300">
-          Monitor autonomous RAG pipelines from a unified AI control plane.
+          {pipelineCount === null ? "Loading pipelines…" : `${pipelineCount} pipeline${pipelineCount === 1 ? "" : "s"}`}
+          {" • "}
+          {documentCount === null ? "loading documents…" : `${documentCount} document${documentCount === 1 ? "" : "s"}`}
+          {" • "}
+          {progress.hasDeployment ? "deployments live" : "no successful deployments yet"}
         </p>
       </div>
 

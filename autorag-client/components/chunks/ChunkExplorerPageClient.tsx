@@ -19,7 +19,7 @@ const STRATEGY_META: Record<Strategy, { label: string; color: string; desc: stri
   late:          { label: "Late Chunking", color: "#10B981", desc: "Token-level chunking with late-interaction embeddings for precise control." },
 };
 
-const MOCK_DOC = "AutoRAG Architecture Overview v3.0";
+const MOCK_DOC = "AutoRAG Architecture Overview v4.0";
 
 /* Mock chunks per strategy — each with realistic RAG metadata */
 const CHUNKS: Record<Strategy, Array<{ id: string; text: string; tokens: number; page: number; overlap?: boolean; parent_id?: string }>> = {
@@ -27,11 +27,11 @@ const CHUNKS: Record<Strategy, Array<{ id: string; text: string; tokens: number;
     { id: "sem-001", text: "AutoRAG Architect is a closed-loop autonomous platform that builds, evaluates, observes, diagnoses, improves, and deploys Retrieval-Augmented Generation pipelines with minimal manual intervention.", tokens: 38, page: 1 },
     { id: "sem-002", text: "The 9-agent loop consists of Ingestion, Query Rewriter, Builder, Compressor, Evaluator, Observer, Diagnoser, Improver, and Deployer agents.", tokens: 31, page: 1 },
     { id: "sem-003", text: "The Unified Score gate combines Recall (0.25×), Quality (0.35×), Faithfulness (0.25×), minus Latency (0.10×) and Cost (0.05×) penalties.", tokens: 42, page: 2 },
-    { id: "sem-004", text: "Faithfulness below 0.5 is a hard block regardless of total score — this prevents hallucination from reaching production.", tokens: 28, page: 2 },
+    { id: "sem-004", text: "Faithfulness below 0.70 is a hard block regardless of total score — this prevents hallucination from reaching production.", tokens: 28, page: 2 },
     { id: "sem-005", text: "Supabase provides the unified data platform: PostgreSQL for operational records, pgvector for embeddings, and Storage for document ingestion.", tokens: 35, page: 3 },
   ],
   hierarchical: [
-    { id: "hier-001", text: "AutoRAG Architecture — Executive Summary. This document describes the AutoRAG Architect v3.0 system design, including the 9-agent autonomous loop, LangGraph orchestration, and the Supabase data platform.", tokens: 48, page: 1 },
+    { id: "hier-001", text: "AutoRAG Architecture — Executive Summary. This document describes the AutoRAG Architect v4.0 system design, including the 9-agent autonomous loop, LangGraph orchestration, and the Supabase data platform.", tokens: 48, page: 1 },
     { id: "hier-002", text: "Section 1: 9-Agent Loop Overview. The autonomous RAG loop consists of nine specialized agents operating as stateless LangGraph nodes with full GraphState ownership.", tokens: 35, page: 1, parent_id: "hier-001" },
     { id: "hier-003", text: "1.1 Ingestion Agent: Parses documents, applies PII masking via custom detection functions, chunks using the configured strategy, and uploads to Supabase Storage and Vector.", tokens: 40, page: 1, parent_id: "hier-002" },
     { id: "hier-004", text: "1.2 Evaluator Agent: Computes Unified Score, RAGAS metrics (Context Precision, Recall, Relevancy), and runs the 10-question adversarial benchmark.", tokens: 37, page: 2, parent_id: "hier-002" },

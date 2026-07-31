@@ -193,7 +193,7 @@ export function ImportExportTab({
         )}
 
         {!rows && (
-          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-border bg-[#0F1629] px-4 py-3 text-xs text-text-3 hover:bg-accent/5">
+          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-border surface-subtle px-4 py-3 text-xs text-text-3 hover:bg-accent/5">
             <Upload className="h-4 w-4" aria-hidden="true" />
             Choose a .csv, .json, or .jsonl file…
             <input
@@ -210,7 +210,7 @@ export function ImportExportTab({
         )}
 
         {rows && (
-          <div className="space-y-3 rounded-lg border border-border bg-[#0F1629] p-4">
+          <div className="space-y-3 rounded-lg border border-border surface-subtle p-4">
             <p className="text-xs text-text-3">
               {rows.length} row(s) detected. Map columns to golden-question fields (Question is
               required):

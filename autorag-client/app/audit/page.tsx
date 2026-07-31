@@ -8,10 +8,7 @@ import { AuditLogsTable } from "@/components/audit/AuditLogsTable";
  */
 export default function AuditPage() {
   return (
-    <AppShell
-      title="Audit Logs"
-      description="Immutable, INSERT-ONLY event history for pipeline lifecycle, deployment, and safety actions."
-    >
+    <AppShell hideHeaderBar>
       <AuditLogsTable />
     </AppShell>
   );

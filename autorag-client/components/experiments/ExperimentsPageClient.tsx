@@ -22,9 +22,9 @@ import {
 } from "@/lib/experiments";
 import type { ExperimentRecord } from "@/lib/experiments";
 import type { ExperimentApiRecord } from "@/types";
+import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
+import { formatScorePercent } from "@/lib/score";
 
-
-import { ExperimentSummaryCards } from "./ExperimentSummaryCards";
 import { ExperimentsTable } from "./ExperimentsTable";
 import { ComparisonView } from "./ComparisonView";
 import { MetricsDashboard } from "./MetricsDashboard";
@@ -101,10 +101,29 @@ export function ExperimentsPageClient() {
   const selectedRecords = records.filter((r) => selectedIds.has(r.id));
   const [compA, compB] = selectedRecords;
 
+  // Right-panel "Experiment Summary" -- same real summary() the standalone
+  // ExperimentSummaryCards row used to render below (direct product
+  // review's hero redesign: "never duplicate content already shown below").
+  const heroMetrics: WorkspaceHeroMetric[] = loading
+    ? [{ label: "Total Experiments", value: "—" }]
+    : [
+        { label: "Total Experiments", value: summary.total },
+        { label: "Active", value: summary.active },
+        { label: "Completed", value: summary.completed },
+        { label: "Best Unified Score", value: formatScorePercent(summary.bestUnifiedScore) },
+        { label: "Avg Latency", value: summary.avgLatencyMs !== null ? `${Math.round(summary.avgLatencyMs)}ms` : "—" },
+      ];
+
   return (
     <div className="space-y-6 p-6">
-      {/* Title/description now come from the shared page hero (AppShell) --
-          keep just the Refresh action here (26-Jul-2026). */}
+      <WorkspaceHero
+        category="Evaluation"
+        title="Experiments"
+        description="Compare pipeline versions, analyze evaluation metrics, benchmark retrieval quality, and promote the best-performing experiment to production."
+        snapshotTitle="Experiment Summary"
+        metrics={heroMetrics}
+      />
+
       <div className="flex justify-end">
         <button
           onClick={refetchAll}
@@ -122,9 +141,6 @@ export function ExperimentsPageClient() {
           {error?.message ?? experimentsError?.message}
         </div>
       )}
-
-      {/* Summary cards */}
-      <ExperimentSummaryCards summary={summary} loading={loading} />
 
       {/* Experiment table */}
       <div>

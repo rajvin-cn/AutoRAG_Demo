@@ -69,7 +69,7 @@ export function SignupForm() {
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-status-success/10 text-status-success text-2xl">
           ✓
         </div>
-        <h2 className="text-xl font-semibold text-slate-50">Check your email</h2>
+        <h2 className="text-card-heading text-slate-50">Check your email</h2>
         <p className="text-sm text-text-3">
           We&apos;ve sent a confirmation link to{" "}
           <span className="text-foreground">{form.email}</span>. Click it to activate your account.

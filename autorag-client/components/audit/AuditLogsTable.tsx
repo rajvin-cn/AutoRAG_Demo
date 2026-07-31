@@ -8,9 +8,10 @@ import { cn } from "@/lib/utils";
 import { FilterBar } from "@/components/audit/FilterBar";
 import { LogsTable } from "@/components/audit/LogsTable";
 import { AuditTimeline } from "@/components/audit/AuditTimeline";
-import { AuditKpiStrip } from "@/components/audit/AuditKpiStrip";
+import { useAuditKpiMetrics } from "@/components/audit/AuditKpiStrip";
 import { Pagination } from "@/components/audit/Pagination";
 import { ExportCSVButton } from "@/components/audit/ExportCSVButton";
+import { WorkspaceHero } from "@/components/layout/WorkspaceHero";
 import type { AuditEventType } from "@/types";
 
 /**
@@ -27,6 +28,7 @@ export function AuditLogsTable() {
   const [view, setView] = useState<"table" | "timeline">("table");
 
   const { items, count, pageSize, isLoading, error, refetch } = useAuditLog({ eventType, runId, page });
+  const { metrics: auditMetrics } = useAuditKpiMetrics();
 
   const handleApply = (filters: { eventType: AuditEventType | undefined; runId: string | undefined }) => {
     setEventType(filters.eventType);
@@ -36,6 +38,14 @@ export function AuditLogsTable() {
 
   return (
     <div className="space-y-6">
+      <WorkspaceHero
+        category="Deployment"
+        title="Audit Logs"
+        description="Immutable, INSERT-ONLY event history for pipeline lifecycle, deployment, and safety actions."
+        snapshotTitle="Activity Summary"
+        metrics={auditMetrics}
+      />
+
       <div className="flex justify-end">
         <button
           type="button"
@@ -46,8 +56,6 @@ export function AuditLogsTable() {
           Refresh
         </button>
       </div>
-
-      <AuditKpiStrip />
 
       <FilterBar eventType={eventType} runId={runId} onApply={handleApply} />
 

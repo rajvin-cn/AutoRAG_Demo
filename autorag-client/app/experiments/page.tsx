@@ -8,10 +8,7 @@ import { ExperimentsPageClient } from "@/components/experiments/ExperimentsPageC
  */
 export default function ExperimentsPage() {
   return (
-    <AppShell
-      title="Experiments"
-      description="Compare pipeline versions, analyze evaluation metrics, benchmark retrieval quality, and promote the best-performing experiment to production."
-    >
+    <AppShell hideHeaderBar>
       <ExperimentsPageClient />
     </AppShell>
   );

@@ -17,7 +17,7 @@ export function ApiKeysPanel() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold">API Keys</h2>
+        <h2 className="text-card-heading">API Keys</h2>
         <p className="text-sm text-muted-foreground mt-1">
           Manage provider API keys. Keys are always stored masked.
         </p>

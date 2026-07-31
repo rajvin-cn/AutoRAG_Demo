@@ -137,9 +137,9 @@ const COMPARISON_ROWS: { feature: string; values: [string, string, string, strin
 ];
 
 function ComparisonCell({ value }: { value: string }) {
-  if (value === "yes") return <CheckCircle2 className="w-4 h-4 text-emerald-600 mx-auto" />;
-  if (value === "no") return <XCircle className="w-4 h-4 text-slate-300 mx-auto" />;
-  return <span className="text-xs font-semibold text-slate-700">{value}</span>;
+  if (value === "yes") return <CheckCircle2 className="w-4 h-4 text-emerald-400 mx-auto" />;
+  if (value === "no") return <XCircle className="w-4 h-4 text-slate-700 mx-auto" />;
+  return <span className="text-xs font-semibold text-slate-300">{value}</span>;
 }
 
 interface PricingSectionProps {
@@ -158,24 +158,28 @@ export function PricingSection({ onOpenSandbox }: PricingSectionProps) {
   }
 
   return (
-    <section id="pricing" className="py-24 bg-white relative overflow-hidden">
+    <section id="pricing" className="py-24 bg-dark-mesh relative overflow-hidden border-t border-slate-800">
+      {/* Pricing is a key conversion section — stronger decorative
+          treatment than the surrounding sections, per the "highlight
+          important sections" guidance. */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-tr from-orange-500/8 via-amber-500/8 to-orange-600/8 blur-3xl rounded-full pointer-events-none -z-10" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-xs font-bold uppercase tracking-wider mb-4">
-            <Sparkles className="w-3.5 h-3.5 text-orange-500" /> AutoRAG Architect Pricing
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs font-bold uppercase tracking-wider mb-4">
+            <Sparkles className="w-3.5 h-3.5 text-orange-400" /> AutoRAG Architect Pricing
           </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
+          <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
             Scale Your RAG Stack <span className="text-gradient-primary">Without Hidden Fees</span>
           </h2>
-          <p className="text-base sm:text-lg text-slate-600 font-medium mb-8">
+          <p className="text-base sm:text-lg text-slate-400 font-medium mb-8">
             An accessible entry point for students and developers, clear value for startups, and premium capabilities reserved for business and enterprise customers.
           </p>
 
-          <div className="inline-flex items-center gap-3 bg-slate-100 p-1.5 rounded-full border border-slate-200 shadow-inner">
+          <div className="inline-flex items-center gap-3 bg-slate-800/80 p-1.5 rounded-full border border-slate-700 shadow-inner">
             <button
               onClick={() => setAnnualBilling(false)}
               className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                !annualBilling ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                !annualBilling ? "bg-white text-slate-900 shadow-sm" : "text-slate-400 hover:text-white"
               }`}
             >
               Monthly
@@ -183,7 +187,7 @@ export function PricingSection({ onOpenSandbox }: PricingSectionProps) {
             <button
               onClick={() => setAnnualBilling(true)}
               className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                annualBilling ? "bg-orange-500 text-white shadow-md" : "text-slate-600 hover:text-slate-900"
+                annualBilling ? "bg-orange-500 text-white shadow-md" : "text-slate-400 hover:text-white"
               }`}
             >
               <span>Yearly</span>
@@ -206,7 +210,7 @@ export function PricingSection({ onOpenSandbox }: PricingSectionProps) {
                 className={`p-6 rounded-3xl transition-all duration-300 flex flex-col justify-between relative hover:-translate-y-1 ${
                   plan.popular
                     ? "bg-gradient-to-b from-stone-950 via-amber-950 to-stone-950 text-white shadow-2xl border-2 border-orange-500 scale-105 z-10"
-                    : "bg-white text-slate-900 border border-slate-200/90 shadow-md hover:shadow-xl"
+                    : "bg-slate-800/60 text-white border border-slate-700/90 shadow-md hover:shadow-xl hover:border-slate-600"
                 }`}
               >
                 {plan.popular && (
@@ -216,16 +220,16 @@ export function PricingSection({ onOpenSandbox }: PricingSectionProps) {
                 )}
 
                 <div>
-                  <div className={`text-[10px] font-black uppercase tracking-wider mb-2 ${plan.popular ? "text-orange-400" : "text-slate-400"}`}>
+                  <div className={`text-[10px] font-black uppercase tracking-wider mb-2 ${plan.popular ? "text-orange-400" : "text-slate-500"}`}>
                     {plan.bestFor}
                   </div>
                   <h3 className="text-xl font-black mb-4">{plan.name}</h3>
 
-                  <div className="mb-5 pb-5 border-b border-slate-200/20">
+                  <div className="mb-5 pb-5 border-b border-white/10">
                     <div className="flex items-baseline gap-1">
                       <span className="text-2xl sm:text-3xl font-black tracking-tight">{price}</span>
                       {periodLabel && (
-                        <span className={`text-[11px] font-medium ${plan.popular ? "text-slate-400" : "text-slate-500"}`}>
+                        <span className="text-[11px] font-medium text-slate-400">
                           {periodLabel}
                         </span>
                       )}
@@ -235,13 +239,13 @@ export function PricingSection({ onOpenSandbox }: PricingSectionProps) {
                   <div className="space-y-2.5 mb-6">
                     {plan.included.map((feat) => (
                       <div key={feat} className="flex items-start gap-2 text-[11px] font-semibold leading-tight">
-                        <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${plan.popular ? "text-orange-400" : "text-emerald-600"}`} />
-                        <span className={plan.popular ? "text-slate-200" : "text-slate-700"}>{feat}</span>
+                        <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${plan.popular ? "text-orange-400" : "text-emerald-400"}`} />
+                        <span className={plan.popular ? "text-slate-200" : "text-slate-300"}>{feat}</span>
                       </div>
                     ))}
                     {plan.notIncluded?.map((feat) => (
                       <div key={feat} className="flex items-start gap-2 text-[11px] font-medium leading-tight opacity-60">
-                        <XCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-slate-400" />
+                        <XCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-slate-500" />
                         <span className="text-slate-500 line-through">{feat}</span>
                       </div>
                     ))}
@@ -253,7 +257,7 @@ export function PricingSection({ onOpenSandbox }: PricingSectionProps) {
                   className={`w-full py-3 px-4 rounded-2xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm ${
                     plan.popular
                       ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white hover:opacity-95 shadow-orange-500/30"
-                      : "bg-slate-900 text-white hover:bg-slate-800"
+                      : "bg-white text-slate-900 hover:bg-slate-200"
                   }`}
                 >
                   <span>{plan.ctaText}</span>
@@ -265,9 +269,9 @@ export function PricingSection({ onOpenSandbox }: PricingSectionProps) {
         </div>
 
         {/* Feature comparison table */}
-        <div className="mt-16 overflow-x-auto rounded-3xl border border-slate-200 shadow-sm">
+        <div className="mt-16 overflow-x-auto rounded-3xl border border-slate-800 shadow-sm">
           <table className="w-full min-w-[720px] text-left text-xs">
-            <thead className="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
+            <thead className="bg-slate-800/80 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
               <tr>
                 <th className="p-4">Feature</th>
                 {PLANS.map((p) => (
@@ -275,10 +279,10 @@ export function PricingSection({ onOpenSandbox }: PricingSectionProps) {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-800">
               {COMPARISON_ROWS.map((row) => (
-                <tr key={row.feature} className="hover:bg-slate-50/60 transition-colors">
-                  <td className="p-4 font-semibold text-slate-800">{row.feature}</td>
+                <tr key={row.feature} className="bg-slate-900/60 hover:bg-slate-800/60 transition-colors">
+                  <td className="p-4 font-semibold text-slate-200">{row.feature}</td>
                   {row.values.map((v, i) => (
                     <td key={PLANS[i].id} className="p-4 text-center">
                       <ComparisonCell value={v} />
@@ -291,12 +295,12 @@ export function PricingSection({ onOpenSandbox }: PricingSectionProps) {
         </div>
 
         {/* Academic program */}
-        <div className="mt-8 p-6 rounded-3xl bg-slate-50 border border-slate-200 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="mt-8 p-6 rounded-3xl bg-slate-800/60 border border-slate-700 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <GraduationCap className="w-8 h-8 text-orange-600 shrink-0" />
+            <GraduationCap className="w-8 h-8 text-orange-400 shrink-0" />
             <div>
-              <div className="text-sm font-black text-slate-900">Student &amp; Academic License</div>
-              <p className="text-xs font-medium text-slate-600 mt-0.5">
+              <div className="text-sm font-black text-white">Student &amp; Academic License</div>
+              <p className="text-xs font-medium text-slate-400 mt-0.5">
                 Free for verified students, educators, and research institutions — Community plan features, 12-month academic license, unlimited local deployments.
               </p>
             </div>

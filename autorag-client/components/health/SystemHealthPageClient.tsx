@@ -17,8 +17,8 @@ import { useMemo } from "react";
 import { usePipelines } from "@/hooks/use-pipelines";
 import { useSystemHealth } from "@/hooks/use-system-health";
 import { useDeepHealth } from "@/hooks/use-deep-health";
-import { activeAlerts, deriveOverallStatus, sessionUptime } from "@/lib/health";
-import { HealthSummaryCards } from "./HealthSummaryCards";
+import { activeAlerts, deriveOverallStatus, sessionUptime, STATUS_LABEL, formatLatency, formatUptime } from "@/lib/health";
+import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 import { PlatformOverview } from "./PlatformOverview";
 import { ServiceStatusTable } from "./ServiceStatusTable";
 import { ApiHealthPanel } from "./ApiHealthPanel";
@@ -48,15 +48,31 @@ export function SystemHealthPageClient() {
     ? null
     : pipelines.filter((p) => p.status === "ready").length;
 
+  // Right-panel "System Overview" -- same real values HealthSummaryCards
+  // used to render as a separate row below (direct product review's hero
+  // redesign: "never duplicate content already shown below").
+  const heroMetrics: WorkspaceHeroMetric[] = [
+    { label: "Overall Health", value: STATUS_LABEL[status] },
+    { label: "Session Uptime", value: formatUptime(uptime) },
+    { label: "API Latency", value: formatLatency(latencyMs) },
+    { label: "Active Alerts", value: alerts },
+  ];
+
   return (
     <div className="space-y-6">
+      <WorkspaceHero
+        category="System"
+        title="System Health"
+        description="Live platform health from the FastAPI /health probe. Auto-refreshes every 15s."
+        snapshotTitle="System Overview"
+        metrics={heroMetrics}
+      />
+
       {isInitialLoading && (
         <span className="text-xs text-text-3" aria-live="polite">
           Running first probe…
         </span>
       )}
-
-      <HealthSummaryCards status={status} uptimeRatio={uptime} latencyMs={latencyMs} alerts={alerts} />
 
       <PlatformOverview
         health={health}

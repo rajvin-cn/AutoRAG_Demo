@@ -1,28 +1,20 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { Activity, ArrowRight, BookOpen, FlaskConical, HeartPulse, Rocket, TrendingUp, type LucideIcon } from "lucide-react";
+import { Bot, Circle, Settings, Clock } from "lucide-react";
 
-import { EvalHistoryChart, type EvalHistoryEntry } from "@/components/evaluation/EvalHistoryChart";
-import { AIObservabilityCards } from "@/components/dashboard/AIObservabilityCards";
 import { HITLApprovalQueue } from "@/components/dashboard/HITLApprovalQueue";
-import { JourneySteps, type JourneyProgress } from "@/components/dashboard/JourneySteps";
-import { KpiRow } from "@/components/dashboard/KpiRow";
 import { NeedsAttention } from "@/components/dashboard/NeedsAttention";
-import { PipelineTable } from "@/components/dashboard/PipelineTable";
-import { WelcomeHero } from "@/components/dashboard/WelcomeHero";
+import { nextStep } from "@/components/dashboard/WelcomeHero";
+import type { JourneyProgress } from "@/components/dashboard/JourneySteps";
+import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 import { usePipelines } from "@/hooks/use-pipelines";
 import { useDeepHealth } from "@/hooks/use-deep-health";
+import { relativeTime } from "@/lib/format";
 import { computeDashboardKpis } from "@/lib/kpi";
 import { DEPLOY_GATE } from "@/lib/score";
 import { apiClient } from "@/services/api-client";
-import type { Deployment, ExperimentApiRecord } from "@/types";
-
-/** Bounds the deployment-history fan-out (mirrors Observer's MAX_MONITORED
- * pattern) -- one GET /deploy/history call per pipeline, capped so a large
- * fleet doesn't fire unbounded requests just to populate one summary card. */
-const MAX_DEPLOYMENT_FANOUT = 5;
+import type { ExperimentApiRecord } from "@/types";
 
 // autorag-server/app/main.py:86-99 seeds this fixed-UUID pipeline on every
 // local-mode backend startup so ConfiguratorWizard.listProjects() always has
@@ -33,25 +25,32 @@ const MAX_DEPLOYMENT_FANOUT = 5;
 const SEEDED_DEMO_PIPELINE_ID = "01960000-0000-7000-8000-000000000001";
 
 /**
- * Home / Welcome dashboard (Redesign Phase 2).
- * One hero, one guided journey, live vitals, then the working panels.
- * Deep-dive views (agents, observability, history) live on their own routes.
+ * Home / Welcome dashboard -- executive overview redesign (31-Jul-2026, per
+ * direct product review). Two layers: a WorkspaceHero (identity + primary
+ * action + a real, clickable Platform Snapshot -- first workspace to adopt
+ * the new shared hero, per direct product review: "the current hero leaves
+ * 50-65% empty... redesign all page heroes into one reusable component"),
+ * then "Needs attention" as the one place real detail stays on the
+ * Dashboard, because it's an action queue, not a duplicated workspace view.
+ * Every other section this page used to render (pipeline table, Unified
+ * Score trend, per-metric observability cards, per-workspace link cards)
+ * already lives on its real workspace route and is now reachable from the
+ * hero's own snapshot metrics instead of being duplicated here.
  */
 export function DashboardView() {
-  const { pipelines, isLoading, error, refetch } = usePipelines();
+  const { pipelines, isLoading, refetch } = usePipelines();
   const { deepHealth, isLoading: deepHealthLoading } = useDeepHealth();
   // Excludes the auto-seeded "Local Demo Pipeline" (see SEEDED_DEMO_PIPELINE_ID
-  // above) from every dashboard computation and list -- it isn't a pipeline the
-  // current user created, so it must never count toward their journey progress,
-  // KPIs, or pipeline table, especially during a live demo.
+  // above) from every dashboard computation -- it isn't a pipeline the current
+  // user created, so it must never count toward their journey progress or KPIs.
   const realPipelines = useMemo(
     () => pipelines.filter((p) => p.id !== SEEDED_DEMO_PIPELINE_ID),
     [pipelines],
   );
   const [documentCount, setDocumentCount] = useState<number | null>(null);
-  const [pipelineFilter, setPipelineFilter] = useState<"5" | "10" | "all">("5");
 
-  // Lightweight one-shot documents count for journey step 2.
+  // Lightweight one-shot documents count for the Knowledge snapshot metric +
+  // journey step 2.
   useEffect(() => {
     let mounted = true;
     apiClient
@@ -67,9 +66,10 @@ export function DashboardView() {
     };
   }, []);
 
-  // AI-observability summary cards (31-Jul-2026 gap closure): reuse the same
-  // real GET /experiments the Experiments page uses -- no fleet-wide endpoint
-  // invented for the Dashboard specifically.
+  // Real GET /experiments the Experiments page already uses -- no fleet-wide
+  // endpoint invented for the Dashboard specifically. Only feeds the
+  // Evaluations snapshot metric here now (detailed AI-quality metrics live on
+  // /observe and /evaluation, where the full data already lives).
   const [experiments, setExperiments] = useState<ExperimentApiRecord[]>([]);
   const [experimentsLoading, setExperimentsLoading] = useState(true);
   useEffect(() => {
@@ -92,88 +92,8 @@ export function DashboardView() {
 
   const kpis = useMemo(() => computeDashboardKpis(realPipelines), [realPipelines]);
 
-  // Dashboard defaults to the 5 most recently touched pipelines so a fleet of
-  // 20+ pipelines doesn't push the rest of the page off-screen -- the filter
-  // dropdown lets the user expand to 10 or all without leaving the page.
-  // Real `updated_at` sort, no fabrication, just a display-count cap.
-  const sortedPipelines = useMemo(
-    () => [...realPipelines].sort((a, b) => b.updated_at.localeCompare(a.updated_at)),
-    [realPipelines],
-  );
-  const recentPipelines = useMemo(
-    () => (pipelineFilter === "all" ? sortedPipelines : sortedPipelines.slice(0, Number(pipelineFilter))),
-    [sortedPipelines, pipelineFilter],
-  );
-
-  // "Recent Deployments" card: no fleet-wide deployment-history endpoint
-  // exists (GET /deploy/history requires a pipeline_id) -- bounded fan-out
-  // across the most-recently-touched pipelines only, same pattern as
-  // Observer's getScore fan-out (MAX_MONITORED).
-  const [deployments, setDeployments] = useState<Deployment[]>([]);
-  const [deploymentsLoading, setDeploymentsLoading] = useState(true);
-  const deploymentFanoutIds = useMemo(
-    () => sortedPipelines.slice(0, MAX_DEPLOYMENT_FANOUT).map((p) => p.id),
-    [sortedPipelines],
-  );
-  useEffect(() => {
-    if (deploymentFanoutIds.length === 0) {
-      setDeployments([]);
-      setDeploymentsLoading(false);
-      return;
-    }
-    let mounted = true;
-    setDeploymentsLoading(true);
-    Promise.all(
-      deploymentFanoutIds.map((id) =>
-        apiClient.getDeploymentHistory(id, 3).catch(() => ({ pipeline_id: id, deployments: [] })),
-      ),
-    )
-      .then((results) => {
-        if (mounted) setDeployments(results.flatMap((r) => r.deployments));
-      })
-      .finally(() => {
-        if (mounted) setDeploymentsLoading(false);
-      });
-    return () => {
-      mounted = false;
-    };
-  }, [deploymentFanoutIds]);
-
-  // Unified Score trend for the most-recently-active pipeline. No fleet-wide
-  // history endpoint exists (apiClient.getEvaluationHistory is per-pipeline),
-  // so this mirrors EvaluationDashboard.tsx's exact real-data fetch/transform
-  // rather than aggregating or fabricating a fleet-wide series.
-  const [scoreHistory, setScoreHistory] = useState<EvalHistoryEntry[]>([]);
-  const trendPipelineId = sortedPipelines[0]?.id ?? null;
-  useEffect(() => {
-    if (!trendPipelineId) {
-      setScoreHistory([]);
-      return;
-    }
-    let mounted = true;
-    apiClient
-      .getEvaluationHistory(trendPipelineId)
-      .then((res) => {
-        if (!mounted) return;
-        const items = [...res.items].reverse();
-        setScoreHistory(
-          items
-            .filter((i) => i.unified_score !== null && i.faithfulness !== null)
-            .map((i, idx) => ({
-              label: `Run ${idx + 1}`,
-              unified_score: i.unified_score as number,
-              faithfulness: i.faithfulness as number,
-            })),
-        );
-      })
-      .catch(() => setScoreHistory([]));
-    return () => {
-      mounted = false;
-    };
-  }, [trendPipelineId]);
-
   // Most recent evaluation timestamp across all pipelines -- real data for
-  // the hero's "Last Evaluation" chip, never fabricated.
+  // the hero's "Last eval" chip, never fabricated.
   const lastEvalAt = useMemo(() => {
     const timestamps = realPipelines
       .map((p) => p.latest_run?.finished_at)
@@ -188,9 +108,7 @@ export function DashboardView() {
       // Requires a real, non-null score -- not just a run record's existence.
       // A `latest_run` can be non-null while still `running`, or `failed`/
       // `blocked` before ever reaching the Evaluator (both leave
-      // `unified_score: null`, types/index.ts:97-101). Matching the KPI
-      // row's own truth condition here (lib/kpi.ts) prevents this step from
-      // showing "complete" while Avg Unified Score reads "--" (13-Jul-2026 fix).
+      // `unified_score: null`, types/index.ts:97-101).
       hasEvaluation: realPipelines.some((p) => p.latest_run !== null && p.latest_run.unified_score !== null),
       hasBlockedEvaluation: realPipelines.some(
         (p) =>
@@ -209,72 +127,55 @@ export function DashboardView() {
     [realPipelines, documentCount],
   );
 
+  const journeyCta = nextStep(progress);
+  const observabilityHealthy = deepHealthLoading ? null : deepHealth ? Object.values(deepHealth.checks).every((v) => v === "ok") : false;
+  const envLabel = process.env.NODE_ENV === "production" ? "Production" : "Development";
+
+  // Right-panel "Platform Snapshot" -- matches the Dashboard example in the
+  // hero redesign spec (Active Pipelines, Documents, Evaluations,
+  // Deployments, Pending Approvals, System Health). Each metric doubles as
+  // the entry point into its own workspace, so this replaces the separate
+  // per-workspace link-card grid this page used to render below the hero.
+  const snapshotMetrics: WorkspaceHeroMetric[] = [
+    { label: "Active Pipelines", value: isLoading ? "—" : kpis.activeCount, href: "/pipelines" },
+    { label: "Documents", value: documentCount === null ? "—" : documentCount, href: "/knowledge" },
+    { label: "Evaluations", value: experimentsLoading ? "—" : experiments.length, href: "/evaluation" },
+    { label: "Deployments", value: progress.hasDeployment ? "Live" : "None yet", href: "/deploy" },
+    { label: "Pending Approvals", value: isLoading ? "—" : kpis.pendingHitl, href: "/deploy" },
+    {
+      label: "System Health",
+      value: deepHealthLoading ? "—" : observabilityHealthy ? "Healthy" : "Degraded",
+      href: "/observe",
+    },
+  ];
+
   return (
     // Design 2 is now the app-wide standard (14-Jul-2026) -- the shared
     // AppShell .page-bg already carries the darker canvas, no per-page
     // override needed anymore.
     <div className="flex flex-col gap-8">
-      <WelcomeHero
-        progress={progress}
-        lastEvalAt={lastEvalAt}
-        pipelineCount={isLoading ? null : realPipelines.length}
-        documentCount={documentCount}
+      <WorkspaceHero
+        badge="Self-Improving RAG Systems"
+        category="Core"
+        title="AI Operations Center"
+        description={`${isLoading ? "Loading pipelines…" : `${realPipelines.length} pipeline${realPipelines.length === 1 ? "" : "s"}`} • ${documentCount === null ? "loading documents…" : `${documentCount} document${documentCount === 1 ? "" : "s"}`} • ${progress.hasDeployment ? "deployments live" : "no successful deployments yet"}`}
+        primaryCta={journeyCta}
+        secondaryCta={{ href: "/help", label: "How it Works" }}
+        chips={
+          <>
+            <Chip icon={Circle} iconClass="fill-emerald-400 text-emerald-400" label={envLabel} />
+            <Chip icon={Settings} iconClass="text-stone-400" label="v4.0" />
+            <Chip icon={Bot} iconClass="text-stone-400" label="9 Agents" />
+            <Chip icon={Clock} iconClass="text-stone-400" label={lastEvalAt ? `Last eval ${relativeTime(lastEvalAt)}` : "No evaluations yet"} />
+          </>
+        }
+        snapshotTitle="Platform Snapshot"
+        metrics={snapshotMetrics}
       />
 
-      {/* Guided journey */}
-      <section>
-        <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="text-lg font-extrabold tracking-tight text-stone-900">Your journey</h2>
-          <span className="text-xs font-medium text-stone-500">4 steps from document to deployed pipeline</span>
-        </div>
-        <JourneySteps progress={progress} />
-      </section>
-
-      {/* Live vitals + trend */}
-      <section>
-        <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="text-lg font-extrabold tracking-tight text-stone-900">Platform vitals</h2>
-          <Link href="/observe" className="text-xs font-bold text-orange-600 hover:text-orange-700">
-            Full observability →
-          </Link>
-        </div>
-        <KpiRow kpis={kpis} isLoading={isLoading} />
-        <div className="mt-4">
-          <AIObservabilityCards
-            experiments={experiments}
-            experimentsLoading={experimentsLoading}
-            deployments={deployments}
-            deploymentsLoading={deploymentsLoading}
-            deepHealth={deepHealth}
-            deepHealthLoading={deepHealthLoading}
-          />
-        </div>
-        <div className="mt-4 rounded-3xl border border-stone-200/90 bg-white px-6 py-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-          <div className="mb-4 flex items-center justify-between border-b border-stone-100 pb-3">
-            <div className="flex items-center gap-2">
-              <span className="rounded-xl border border-amber-200/80 bg-amber-50 p-2 text-amber-600">
-                <TrendingUp className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <div>
-                <h3 className="text-sm font-bold text-stone-900">Unified Score Trend</h3>
-                <p className="text-[11px] font-medium text-stone-500">
-                  {sortedPipelines[0]
-                    ? `Most recently active pipeline: ${sortedPipelines[0].name || sortedPipelines[0].id.slice(0, 8)}`
-                    : "No pipelines yet"}
-                </p>
-              </div>
-            </div>
-            {sortedPipelines[0] && (
-              <Link href="/evaluation" className="text-xs font-bold text-orange-600 hover:text-orange-700">
-                Full evaluation history →
-              </Link>
-            )}
-          </div>
-          <EvalHistoryChart history={scoreHistory} />
-        </div>
-      </section>
-
-      {/* Needs attention — approvals waiting + real threshold-breach alerts */}
+      {/* Needs attention — the one place real detail stays on the Dashboard,
+          because it's an action queue ("is attention required?"), not a
+          duplicated workspace view. */}
       <section>
         <div className="mb-3 flex items-baseline justify-between">
           <h2 className="text-lg font-extrabold tracking-tight text-stone-900">Needs attention</h2>
@@ -284,95 +185,15 @@ export function DashboardView() {
           <NeedsAttention pipelines={realPipelines} isLoading={isLoading} />
         </div>
       </section>
-
-      {/* Pipelines */}
-      <section className="rounded-3xl border border-stone-200/90 bg-white px-6 py-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-extrabold tracking-tight text-stone-900">
-              {pipelineFilter === "all" ? "All Pipelines" : "Recent Pipelines"}
-            </h2>
-            <p className="mt-0.5 text-xs font-medium text-stone-500">
-              {pipelineFilter === "all"
-                ? "Every pipeline with its latest evaluation score"
-                : `Showing ${recentPipelines.length} of ${realPipelines.length}, most recently updated first`}
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <label htmlFor="pipeline-filter" className="sr-only">
-              Number of pipelines to show
-            </label>
-            <select
-              id="pipeline-filter"
-              value={pipelineFilter}
-              onChange={(e) => setPipelineFilter(e.target.value as "5" | "10" | "all")}
-              className="rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-bold text-stone-900 shadow-2xs outline-none focus:border-amber-500"
-            >
-              <option value="5">Recent 5</option>
-              <option value="10">Recent 10</option>
-              <option value="all">All ({realPipelines.length})</option>
-            </select>
-            <Link href="/pipelines" className="text-xs font-bold text-orange-600 hover:text-orange-700">
-              Full history →
-            </Link>
-          </div>
-        </div>
-        <PipelineTable pipelines={recentPipelines} isLoading={isLoading} error={error} onRetry={refetch} />
-      </section>
-
-      {/* Deep-dive shortcuts */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
-        {(
-          [
-            { label: "Observer",       href: "/observe",     desc: "Latency, cost, and SLO trend monitoring", icon: Activity, accent: "border-t-orange-500", chip: "bg-orange-100 text-orange-600" },
-            { label: "Knowledge Base", href: "/knowledge",   desc: "Search and browse your indexed corpus",   icon: BookOpen, accent: "border-t-indigo-500", chip: "bg-indigo-100 text-indigo-600" },
-            { label: "Experiments",    href: "/experiments", desc: "Compare evaluation runs side by side",    icon: FlaskConical, accent: "border-t-emerald-500", chip: "bg-emerald-100 text-emerald-600" },
-            { label: "Deploy Center",  href: "/deploy",      desc: "Readiness gate, Blue/Green, MLflow",      icon: Rocket, accent: "border-t-sky-500", chip: "bg-sky-100 text-sky-600" },
-            {
-              label: "System Health", href: "/health", desc: "Live service and dependency status", icon: HeartPulse,
-              accent: "border-t-amber-500", chip: "bg-amber-100 text-amber-700",
-              // Real status from GET /api/v1/health (use-deep-health) -- never
-              // faked. Critical-only (database/redis); Prometheus/Grafana/
-              // MLflow are optional dev services and don't drive this pill.
-              status: deepHealthLoading
-                ? null
-                : deepHealth
-                  ? Object.values(deepHealth.checks).every((v) => v === "ok")
-                  : false,
-            },
-          ] satisfies Array<{ label: string; href: string; desc: string; icon: LucideIcon; accent: string; chip: string; status?: boolean | null }>
-        ).map((s) => (
-          <Link
-            key={s.href}
-            href={s.href}
-            className={`group flex flex-col justify-between gap-3 rounded-2xl border-t-2 ${s.accent} border-x border-b border-stone-200/90 bg-white px-4 py-4 shadow-[0_2px_8px_rgba(0,0,0,0.02)] transition-all hover:shadow-md`}
-          >
-            <div>
-              <div className="mb-3 flex items-center justify-between">
-                <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.chip}`}>
-                  <s.icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                {s.status !== undefined && s.status !== null && (
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                      s.status ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"
-                    }`}
-                  >
-                    <span className={`h-1.5 w-1.5 rounded-full ${s.status ? "bg-emerald-500" : "bg-rose-500"}`} />
-                    {s.status ? "Online" : "Degraded"}
-                  </span>
-                )}
-              </div>
-              <div className="text-base font-bold text-stone-900">{s.label}</div>
-              <div className="mt-0.5 text-xs font-medium leading-relaxed text-stone-500">{s.desc}</div>
-            </div>
-            <span className="mt-auto inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-stone-100 px-3 py-2 text-xs font-extrabold text-stone-800 transition-colors group-hover:bg-stone-200">
-              Open
-              <ArrowRight className="h-3.5 w-3.5 transition-transform motion-safe:duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-            </span>
-          </Link>
-        ))}
-      </div>
     </div>
+  );
+}
+
+function Chip({ icon: Icon, iconClass, label }: { icon: typeof Circle; iconClass: string; label: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-lg border border-stone-800 bg-stone-950/90 px-3 py-1 font-mono text-[11px] font-semibold text-stone-300">
+      <Icon className={`h-3 w-3 shrink-0 ${iconClass}`} aria-hidden="true" />
+      {label}
+    </span>
   );
 }

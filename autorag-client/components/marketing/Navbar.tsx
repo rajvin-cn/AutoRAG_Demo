@@ -26,7 +26,7 @@ import {
   Factory,
   Users,
 } from "lucide-react";
-import { SignInModal } from "./NavModals";
+import Link from "next/link";
 
 // Solutions dropdown labels are ported verbatim (explicit product decision, not
 // derived from lib/marketing-data.ts) — Solutions is now a real page section
@@ -56,7 +56,6 @@ export function Navbar({ onOpenSandbox, onOpenChat }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<string>("features");
-  const [signInModalOpen, setSignInModalOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -89,16 +88,22 @@ export function Navbar({ onOpenSandbox, onOpenChat }: NavbarProps) {
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
+  // The whole landing page is dark now (every section converted), so the
+  // navbar stays glass/dark at every scroll position — `scrolled` only
+  // intensifies the blur/opacity/shadow slightly for a subtle "docked" feel,
+  // it no longer flips to a solid white bar.
+  const navLinkColor = (isCurrentSection: boolean) => (isCurrentSection ? "text-white" : "text-white/70 hover:text-white");
+
   return (
-    <>
       <header
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-          scrolled
-            ? "bg-white/90 backdrop-blur-md border-b border-slate-200/90 shadow-sm py-2"
-            : "bg-white/70 backdrop-blur-sm border-b border-slate-200/50 py-3"
+        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 backdrop-blur-xl border-b-2 ${
+          scrolled ? "bg-slate-950/80 border-white/10 shadow-lg shadow-black/20 py-2" : "bg-white/5 border-white/10 py-4"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-2 sm:px-3 lg:px-4">
+        {/* Brand-accent hairline — sits just under the border for a bit of
+            premium polish rather than a plain flat divider */}
+        <div className="absolute -bottom-px left-0 right-0 h-px bg-gradient-to-r from-transparent via-orange-500/50 to-transparent" />
+        <div className="w-full px-4 sm:px-6">
           <div className="flex items-center justify-between">
             {/* Logo */}
             <a
@@ -107,22 +112,24 @@ export function Navbar({ onOpenSandbox, onOpenChat }: NavbarProps) {
                 e.preventDefault();
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
-              className="flex items-center gap-2 group shrink-0"
+              className="flex items-center gap-2.5 group shrink-0"
             >
               <Image
                 src="/AutoRAG_logo.png"
                 alt=""
                 width={220}
                 height={220}
-                className="w-12 h-12 rounded-xl object-cover object-[50%_28%] shadow-sm ring-1 ring-slate-200 group-hover:ring-orange-300 transition-all duration-300 group-hover:scale-105"
+                className="w-14 h-14 rounded-xl object-cover object-[50%_28%] shadow-sm ring-1 ring-white/20 transition-all duration-300 group-hover:scale-105 group-hover:ring-orange-300/70"
               />
               <div className="flex flex-col">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-extrabold text-xl tracking-tight text-orange-500">AutoRAG</span>
-                  <span className="font-extrabold text-xl tracking-tight text-slate-900">Architect</span>
+                <div className="flex items-center gap-2">
+                  <span className="font-extrabold text-2xl tracking-tight text-orange-500">AutoRAG</span>
+                  <span className="px-1.5 py-0.5 rounded-md text-[9px] font-black tracking-wider border text-white/70 border-white/20 bg-white/5">
+                    v4.0
+                  </span>
                 </div>
-                <span className="text-[10px] font-bold text-slate-500 tracking-wider uppercase">
-                  Autonomous RAG Platform
+                <span className="text-[10px] font-bold tracking-wider uppercase text-white/60">
+                  Enterprise AI Platform
                 </span>
               </div>
             </a>
@@ -133,11 +140,11 @@ export function Navbar({ onOpenSandbox, onOpenChat }: NavbarProps) {
               <div className="relative" onMouseEnter={() => setActiveDropdown("features")} onMouseLeave={() => setActiveDropdown(null)}>
                 <button
                   onClick={() => scrollToSection("features")}
-                  className={`px-3 py-2 text-sm font-bold transition-all duration-200 flex items-center gap-1 cursor-pointer relative group ${
-                    ["features", "agents", "security"].includes(activeSection) ? "text-slate-900" : "text-slate-600 hover:text-slate-900"
-                  }`}
+                  className={`px-3 py-2 text-sm font-bold transition-all duration-200 flex items-center gap-1 cursor-pointer relative group ${navLinkColor(
+                    ["features", "agents", "security"].includes(activeSection)
+                  )}`}
                 >
-                  <span>Features</span>
+                  <span>Platform</span>
                   <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${activeDropdown === "features" ? "rotate-180 text-orange-500" : ""}`} />
                   <span
                     className={`absolute bottom-0 left-3 right-3 h-1 bg-gradient-to-r from-orange-500 to-amber-500 transition-all duration-200 rounded-full ${
@@ -210,7 +217,7 @@ export function Navbar({ onOpenSandbox, onOpenChat }: NavbarProps) {
                         </div>
                         <div>
                           <div className="text-xs font-extrabold text-slate-900 group-hover:text-amber-600 transition-colors">Security &amp; Governance</div>
-                          <div className="text-[10px] text-slate-500">SOC2 Type II, HIPAA &amp; RBAC</div>
+                          <div className="text-[10px] text-slate-500">PII masking, audit trail &amp; multi-tenant isolation</div>
                         </div>
                       </button>
                     </div>
@@ -222,9 +229,9 @@ export function Navbar({ onOpenSandbox, onOpenChat }: NavbarProps) {
               <div className="relative" onMouseEnter={() => setActiveDropdown("architecture")} onMouseLeave={() => setActiveDropdown(null)}>
                 <button
                   onClick={() => scrollToSection("architecture")}
-                  className={`px-3 py-2 text-sm font-bold transition-all duration-200 flex items-center gap-1 cursor-pointer relative group ${
-                    ["architecture", "techstack"].includes(activeSection) ? "text-slate-900" : "text-slate-600 hover:text-slate-900"
-                  }`}
+                  className={`px-3 py-2 text-sm font-bold transition-all duration-200 flex items-center gap-1 cursor-pointer relative group ${navLinkColor(
+                    ["architecture", "techstack"].includes(activeSection)
+                  )}`}
                 >
                   <span>Architecture</span>
                   <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${activeDropdown === "architecture" ? "rotate-180 text-orange-500" : ""}`} />
@@ -298,10 +305,10 @@ export function Navbar({ onOpenSandbox, onOpenChat }: NavbarProps) {
               <div className="relative" onMouseEnter={() => setActiveDropdown("solutions")} onMouseLeave={() => setActiveDropdown(null)}>
                 <button
                   onClick={() => scrollToSection("solutions")}
-                  className="px-3 py-2 text-sm font-bold text-slate-600 hover:text-slate-900 transition-all duration-200 flex items-center gap-1 cursor-pointer relative group"
+                  className={`px-3 py-2 text-sm font-bold transition-all duration-200 flex items-center gap-1 cursor-pointer relative group ${navLinkColor(activeSection === "solutions")}`}
                 >
                   <span>Solutions</span>
-                  <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${activeDropdown === "solutions" ? "rotate-180 text-orange-500" : ""}`} />
+                  <ChevronDown className={`w-4 h-4 text-white/50 transition-transform duration-200 ${activeDropdown === "solutions" ? "rotate-180 text-orange-500" : ""}`} />
                   <span className="absolute bottom-0 left-3 right-3 h-1 bg-gradient-to-r from-orange-500 to-amber-500 transition-all duration-200 rounded-full opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100" />
                 </button>
 
@@ -323,21 +330,21 @@ export function Navbar({ onOpenSandbox, onOpenChat }: NavbarProps) {
                 )}
               </div>
 
-              {/* --- DOCUMENTATION LINK --- */}
-              <button onClick={() => scrollToSection("docs")} className="px-3 py-2 text-sm font-bold text-slate-600 hover:text-slate-900 transition-all duration-200 flex items-center gap-1 cursor-pointer relative group">
-                <span>Documentation</span>
+              {/* --- DOCS LINK --- */}
+              <button onClick={() => scrollToSection("docs")} className={`px-3 py-2 text-sm font-bold transition-all duration-200 flex items-center gap-1 cursor-pointer relative group ${navLinkColor(activeSection === "docs")}`}>
+                <span>Docs</span>
+                <span className="absolute bottom-0 left-3 right-3 h-1 bg-gradient-to-r from-orange-500 to-amber-500 transition-all duration-200 rounded-full opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100" />
+              </button>
+
+              {/* --- PRICING LINK --- */}
+              <button onClick={() => scrollToSection("pricing")} className={`px-3 py-2 text-sm font-bold transition-all duration-200 flex items-center gap-1 cursor-pointer relative group ${navLinkColor(activeSection === "pricing")}`}>
+                <span>Pricing</span>
                 <span className="absolute bottom-0 left-3 right-3 h-1 bg-gradient-to-r from-orange-500 to-amber-500 transition-all duration-200 rounded-full opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100" />
               </button>
 
               {/* --- ABOUT LINK --- */}
-              <button onClick={() => scrollToSection("about")} className="px-3 py-2 text-sm font-bold text-slate-600 hover:text-slate-900 transition-all duration-200 flex items-center gap-1 cursor-pointer relative group">
+              <button onClick={() => scrollToSection("about")} className={`px-3 py-2 text-sm font-bold transition-all duration-200 flex items-center gap-1 cursor-pointer relative group ${navLinkColor(activeSection === "about")}`}>
                 <span>Company</span>
-                <span className="absolute bottom-0 left-3 right-3 h-1 bg-gradient-to-r from-orange-500 to-amber-500 transition-all duration-200 rounded-full opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100" />
-              </button>
-
-              {/* --- CONTACT LINK --- */}
-              <button onClick={() => scrollToSection("contact")} className="px-3 py-2 text-sm font-bold text-slate-600 hover:text-slate-900 transition-all duration-200 flex items-center gap-1 cursor-pointer relative group">
-                <span>Contact</span>
                 <span className="absolute bottom-0 left-3 right-3 h-1 bg-gradient-to-r from-orange-500 to-amber-500 transition-all duration-200 rounded-full opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100" />
               </button>
             </nav>
@@ -346,23 +353,26 @@ export function Navbar({ onOpenSandbox, onOpenChat }: NavbarProps) {
             <div className="hidden sm:flex items-center gap-2">
               <button
                 onClick={onOpenChat}
-                className="flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-2 text-xs font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200 hover:border-orange-300 rounded-full transition-all duration-200 cursor-pointer"
+                className="relative flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-2 text-xs font-bold rounded-full border transition-all duration-200 cursor-pointer text-white bg-white/10 hover:bg-white/15 border-white/20 backdrop-blur-md"
               >
-                <MessageSquare className="w-4 h-4" />
-                <span>Try AI Assistant</span>
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-orange-500" />
+                </span>
+                <span>✨ AI Copilot</span>
               </button>
 
-              <button
-                onClick={() => setSignInModalOpen(true)}
-                className="flex shrink-0 items-center gap-1.5 whitespace-nowrap px-5 py-2 text-sm font-semibold text-slate-700 hover:text-slate-900 hover:underline underline-offset-4 transition-all duration-200 cursor-pointer"
+              <Link
+                href="/login"
+                className="flex shrink-0 items-center gap-1.5 whitespace-nowrap px-5 py-2 text-sm font-semibold hover:underline underline-offset-4 transition-all duration-200 cursor-pointer text-white/90 hover:text-white"
               >
                 <User className="w-4 h-4" />
                 Sign In
-              </button>
+              </Link>
 
               <button
                 onClick={onOpenSandbox}
-                className="group flex shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2 text-sm font-extrabold text-white rounded-full bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-600 hover:to-amber-600 shadow-md shadow-orange-500/20 hover:shadow-lg hover:shadow-orange-500/35 transition-all duration-200"
+                className="group flex shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2 text-sm font-extrabold text-white rounded-full bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-600 hover:to-amber-600 shadow-md shadow-orange-500/30 hover:shadow-xl hover:shadow-orange-500/50 transition-all duration-200"
               >
                 <Sparkles className="w-4 h-4 text-white" />
                 <span>Request Demo</span>
@@ -382,7 +392,7 @@ export function Navbar({ onOpenSandbox, onOpenChat }: NavbarProps) {
 
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
+              className="lg:hidden p-2 rounded-xl bg-white/10 text-white hover:bg-white/20 transition-colors"
               aria-label="Toggle menu"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -397,10 +407,10 @@ export function Navbar({ onOpenSandbox, onOpenChat }: NavbarProps) {
                 className="px-3 py-2 text-left text-sm font-extrabold text-orange-600 bg-orange-50 hover:bg-orange-100 rounded-xl transition-colors flex items-center gap-2"
               >
                 <MessageSquare className="w-4 h-4" />
-                <span>Try AI Assistant</span>
+                <span>✨ AI Copilot</span>
               </button>
               <button onClick={() => scrollToSection("features")} className="px-3 py-2 text-left text-sm font-extrabold text-slate-800 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors flex items-center justify-between">
-                <span>Features</span>
+                <span>Platform</span>
                 <ChevronDown className="w-4 h-4 text-slate-400" />
               </button>
               <button onClick={() => scrollToSection("architecture")} className="px-3 py-2 text-left text-sm font-extrabold text-slate-800 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors flex items-center justify-between">
@@ -412,24 +422,25 @@ export function Navbar({ onOpenSandbox, onOpenChat }: NavbarProps) {
                 <ChevronDown className="w-4 h-4 text-slate-400" />
               </button>
               <button onClick={() => scrollToSection("docs")} className="px-3 py-2 text-left text-sm font-extrabold text-slate-800 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors">
-                Documentation
+                Docs
+              </button>
+              <button onClick={() => scrollToSection("pricing")} className="px-3 py-2 text-left text-sm font-extrabold text-slate-800 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors">
+                Pricing
               </button>
               <button onClick={() => scrollToSection("about")} className="px-3 py-2 text-left text-sm font-extrabold text-slate-800 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors">
                 Company
-              </button>
-              <button onClick={() => scrollToSection("contact")} className="px-3 py-2 text-left text-sm font-extrabold text-slate-800 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors">
-                Contact
               </button>
 
               <div className="my-1 border-t border-slate-200" />
 
               <div className="flex flex-col gap-2 pt-1">
-                <button
-                  onClick={() => { setMobileMenuOpen(false); setSignInModalOpen(true); }}
-                  className="w-full py-2.5 px-4 text-xs font-bold text-slate-800 border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors"
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full py-2.5 px-4 text-center text-xs font-bold text-slate-800 border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors"
                 >
                   Sign In
-                </button>
+                </Link>
                 <button
                   onClick={() => { setMobileMenuOpen(false); onOpenSandbox(); }}
                   className="w-full py-3 px-4 text-xs font-extrabold text-white bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 rounded-xl flex items-center justify-center gap-2 shadow-md shadow-orange-500/20"
@@ -442,8 +453,5 @@ export function Navbar({ onOpenSandbox, onOpenChat }: NavbarProps) {
           )}
         </div>
       </header>
-
-      <SignInModal isOpen={signInModalOpen} onClose={() => setSignInModalOpen(false)} onOpenSandbox={onOpenSandbox} />
-    </>
   );
 }

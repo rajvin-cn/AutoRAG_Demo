@@ -41,9 +41,9 @@ type Tab = "help" | "developer" | "governance";
 // ─────────────────────────────────────────────────────────────────────────────
 
 const GETTING_STARTED = [
-  { route: "/configurator", label: "Create Your First Pipeline", desc: "Use the 6-step Pipeline Configurator to set up sources, chunking, retrieval, and generation.", icon: GitBranch, color: "#EA580C" },
+  { route: "/configurator", label: "Create Your First Pipeline", desc: "Use the 6-step Pipeline Studio wizard to set up sources, chunking, retrieval, and generation.", icon: GitBranch, color: "#EA580C" },
   { route: "/documents", label: "Upload Documents", desc: "Upload PDFs, DOCX, TXT, Markdown, HTML, or CSV files for a pipeline to ingest.", icon: Upload, color: "#0EA5E9" },
-  { route: "/evaluate", label: "Run Your First Evaluation", desc: "Ask a question against your pipeline and see the Unified Score, Recall, Faithfulness, and Quality metrics.", icon: FlaskConical, color: "#10B981" },
+  { route: "/evaluation", label: "Run Your First Evaluation", desc: "Ask a question against your pipeline and see the Unified Score, Recall, Faithfulness, and Quality metrics.", icon: FlaskConical, color: "#10B981" },
   { route: "/deploy", label: "Deploy Your Pipeline", desc: "Deploy automatically once your score clears the gate, or approve manually through Human-in-the-Loop review.", icon: Deploy, color: "#F97316" },
 ];
 
@@ -64,8 +64,8 @@ const QUICK_START_STEPS = [
   },
   {
     step: "3. Run an evaluation",
-    route: "/evaluate",
-    action: "Ask a real question about your documents' content.",
+    route: "/evaluation",
+    action: "From Evaluation Center, ask a real question about your documents' content, or run a full batch against a Golden Dataset.",
     check: "You'll see Unified Score, Recall, Faithfulness, and Quality. Watch the gate result — it will say Deploy Eligible, Human Approval Required, or Hard Block.",
   },
   {
@@ -184,7 +184,7 @@ const FAQS = [
   },
   {
     q: "Why is deployment blocked?",
-    a: "Either the Unified Score is below 0.85 (needs human approval or improvement), or the answer's faithfulness score is below 0.5 — a hard safety rule that blocks deployment no matter how high the other scores are, since it means the answer wasn't well-grounded in your documents.",
+    a: "One of two reasons. If the Unified Score is between 0.70 and 0.84, it needs a human to approve it before it can go live. If it's below 0.70, or if the Faithfulness score is below 0.70 regardless of the Unified Score, deployment is blocked outright and the pipeline needs improvement first — Faithfulness below 0.70 is a hard, non-bypassable rule, since it means the answer wasn't well-grounded in your documents.",
   },
   {
     q: "How do I improve my score?",
@@ -199,8 +199,8 @@ const FAQS = [
     a: "Every document is automatically scanned for personal information (emails, phone numbers, addresses, and more) and masked before it's stored or sent to any AI model — this happens automatically during upload, with no setup required.",
   },
   {
-    q: "What's the difference between Evaluate, Evaluation Center, and Golden Datasets?",
-    a: "Evaluate is a quick, ad hoc check of one question. Evaluation Center is the full workspace for running, monitoring, and reviewing evaluations at scale — including batch runs. Golden Datasets is where you build the reusable, versioned question set that a batch run executes: create questions with reference answers (so metrics like Answer Correctness and Recall are fully measured, not just diagnostic), get them reviewed and approved, publish a version, then run it as a batch from Evaluation Center.",
+    q: "What's the difference between Evaluation Center and Golden Datasets?",
+    a: "Evaluation Center is the full workspace for running, monitoring, and reviewing evaluations — from a quick, ad hoc single-question check to a full batch run at scale. Golden Datasets is where you build the reusable, versioned question set that a batch run executes: create questions with reference answers (so metrics like Answer Correctness and Recall are fully measured, not just diagnostic), get them reviewed and approved, publish a version, then run it as a batch from Evaluation Center.",
   },
   {
     q: "Why can't I start a batch run against my dataset version?",
@@ -590,7 +590,7 @@ export function HelpPageClient() {
       {/* Timestamp footer */}
       <p style={{ fontSize: 11, color: "var(--text-3)", textAlign: "center" }}>
         <Clock style={{ width: 11, height: 11, display: "inline", marginRight: 4, verticalAlign: "-1px" }} />
-        Last updated 24-Jul-2026
+        Last updated 31-Jul-2026
       </p>
     </div>
   );

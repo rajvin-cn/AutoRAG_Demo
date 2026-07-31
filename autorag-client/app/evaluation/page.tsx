@@ -18,10 +18,7 @@ export default function EvaluationPage() {
     // Suspense: EvaluationCenterClient reads `?tab=` via useSearchParams
     // (25-Jul-2026, /evaluate deep-link fix) -- same requirement as
     // app/improve/page.tsx's ImproverWorkspace.
-    <AppShell
-      title="Evaluation Center"
-      description="Evaluate retrieval and generation quality using golden datasets, benchmark runs, and RAG metrics before promoting a pipeline to production."
-    >
+    <AppShell hideHeaderBar>
       <Suspense
         fallback={<div className="h-40 animate-pulse rounded-xl border border-border bg-[rgba(15,23,42,0.06)]" />}
       >

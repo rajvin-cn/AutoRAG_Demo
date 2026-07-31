@@ -31,7 +31,8 @@ import Link from "next/link";
 import { SectionCard } from "@/components/ui/section-card";
 import { StatCard } from "@/components/ui/stat-card";
 import { EvaluationDashboard } from "@/components/evaluation/EvaluationDashboard";
-import { EvaluationKpiStrip } from "@/components/evaluation/EvaluationKpiStrip";
+import { useEvaluationKpiMetrics } from "@/components/evaluation/EvaluationKpiStrip";
+import { WorkspaceHero } from "@/components/layout/WorkspaceHero";
 import { ResultDetailDrawer } from "@/components/evaluation/golden/ResultDetailDrawer";
 import { VersionHistoryTable } from "@/components/optimizer/VersionHistoryTable";
 import {
@@ -96,10 +97,18 @@ export function EvaluationCenterClient() {
       .catch(() => setPipelines([]));
   }, []);
 
+  const { metrics: evalMetrics } = useEvaluationKpiMetrics(pipelineId);
+
   return (
     <div className="space-y-6">
-      {/* Title/description now come from the shared page hero (AppShell) --
-          keep just the pipeline selector here (26-Jul-2026). */}
+      <WorkspaceHero
+        category="Evaluation"
+        title="Evaluation Center"
+        description="Evaluate retrieval and generation quality using golden datasets, benchmark runs, and RAG metrics before promoting a pipeline to production."
+        snapshotTitle="Evaluation Snapshot"
+        metrics={evalMetrics}
+      />
+
       {pipelines.length > 0 && (
         <div className="flex justify-end">
           <select
@@ -116,8 +125,6 @@ export function EvaluationCenterClient() {
           </select>
         </div>
       )}
-
-      {pipelineId && <EvaluationKpiStrip pipelineId={pipelineId} />}
 
       <div className="flex flex-wrap gap-1 border-b border-border text-xs">
         {TABS.map(({ key, label, icon: Icon }) => (

@@ -23,15 +23,18 @@ import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/services/api-client";
 import { usePipelines } from "@/hooks/use-pipelines";
 import { pipelineDisplayName } from "@/lib/format";
+import { formatScorePercent } from "@/lib/score";
+import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 import {
   buildChartData,
   computeAIQualityAverages,
   computeObserverKPIs,
   deriveAlerts,
   deriveRecommendations,
+  formatCost,
+  formatLatencyMs,
   type PipelineTelemetry,
 } from "@/lib/observer";
-import { ObserverKPIGrid } from "./ObserverKPIGrid";
 import { AIQualityPanel } from "./AIQualityPanel";
 import { ObserverCharts } from "./ObserverCharts";
 import { PipelineMonitorTable } from "./PipelineMonitorTable";
@@ -93,8 +96,32 @@ export function ObserverDashboardClient() {
     enabled: Boolean(selectedPipelineId),
   });
 
+  // Right-panel "System Overview" -- same real fleet aggregates
+  // ObserverKPIGrid used to render as a separate row below (direct product
+  // review's hero redesign: "never duplicate content already shown below").
+  // AIQualityPanel's deeper RAGAS breakdown stays in the body -- it's
+  // additional detail, not the same numbers repeated.
+  const heroMetrics: WorkspaceHeroMetric[] = isLoading
+    ? [{ label: "Active Pipelines", value: "—" }]
+    : [
+        { label: "Active Pipelines", value: kpis.activePipelines },
+        { label: "Fleet Quality", value: formatScorePercent(kpis.avgUnifiedScore) },
+        { label: "Avg Latency p95", value: formatLatencyMs(kpis.avgLatencyMs) },
+        { label: "Avg Cost / Query", value: formatCost(kpis.avgCostPerQuery) },
+        { label: "Total Tokens", value: kpis.totalTokens.toLocaleString() },
+        { label: "Active Alerts", value: kpis.alertCount },
+      ];
+
   return (
     <div className="space-y-6">
+      <WorkspaceHero
+        category="Optimization"
+        title="Observer Dashboard"
+        description="Production quality, latency, and cost across monitored pipelines — the first stage of the autonomous improvement loop. Observe only; never modifies pipelines."
+        snapshotTitle="Fleet Overview"
+        metrics={heroMetrics}
+      />
+
       {error ? (
         <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/5 p-6 text-sm text-red-600">
           Unable to load pipelines: {error.message}
@@ -109,8 +136,6 @@ export function ObserverDashboardClient() {
       ) : (
         <>
           <ObserverStatusPanel alerts={alerts} />
-
-          <ObserverKPIGrid kpis={kpis} />
 
           <AIQualityPanel averages={aiQuality} />
 

@@ -133,7 +133,7 @@ export function QuickSearch() {
                   className="flex items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-sm text-foreground transition-colors motion-safe:duration-150 hover:bg-sidebar-2"
                 >
                   <span className="truncate">{p.name || p.id.slice(0, 8)}</span>
-                  <span className="shrink-0 text-[10px] font-medium uppercase text-text-3">{p.status}</span>
+                  <span className="shrink-0 text-caption uppercase">{p.status}</span>
                 </Link>
               ))}
             </div>

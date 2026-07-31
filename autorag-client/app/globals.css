@@ -250,6 +250,64 @@ body {
     color: var(--text-3);
   }
 
+  /* ── Semantic typography scale (frontend_design.md §3 SOT, 31-Jul-2026
+     Phase 2 tokenization -- per direct product review: "formalize into
+     reusable semantic tokens rather than ad hoc font sizes/weights").
+     `.eyebrow` above already implements the Eyebrow row; these eight cover
+     the rest of the documented scale. Font-family is deliberately omitted
+     here -- font-sans/font-head/font-mono already resolve to the correct
+     families via tailwind.config.ts, so these classes only standardize
+     size/weight/line-height/tracking, composed with a font-* class where
+     one isn't already inherited. */
+  .text-display {
+    font-size: 3rem;       /* 48px */
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .text-page-title {
+    font-size: 2rem;       /* 32px */
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .text-section-heading {
+    font-size: 1.5rem;     /* 24px */
+    line-height: 1.33;
+    font-weight: 700;
+  }
+  .text-card-heading {
+    font-size: 1.25rem;    /* 20px */
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .text-body {
+    font-size: 0.875rem;   /* 14px */
+    line-height: 1.6;
+    font-weight: 400;
+  }
+  .text-label {
+    font-size: 0.75rem;    /* 12px */
+    line-height: 1.4;
+    font-weight: 500;
+    color: var(--text-3);
+  }
+  .text-caption {
+    font-size: 0.625rem;   /* 10px */
+    line-height: 1.4;
+    font-weight: 500;
+    color: var(--text-3);
+  }
+  /* Metric/score values -- always monospace + tabular-nums so digits align
+     in columns (frontend_design.md §19 precedent: Unified Score display). */
+  .text-metric {
+    font-family: var(--font-jetbrains-mono, monospace);
+    font-variant-numeric: tabular-nums;
+    font-size: 2.25rem;    /* 36px */
+    line-height: 1.2;
+    font-weight: 700;
+  }
+
   /* ── Aliases: dashboard components already reference these class names
      from the original Design 2 pilot; they now just point at the base
      classes above so nothing needs renaming component-side. ── */

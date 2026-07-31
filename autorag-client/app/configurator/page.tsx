@@ -5,11 +5,12 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { AppShell } from "@/components/layout/AppShell";
-import UploadPanel from "@/components/documents/UploadPanel";
+import { WorkspaceHero } from "@/components/layout/WorkspaceHero";
+import UploadPanel, { ACCEPTED_TYPE_LABELS } from "@/components/documents/UploadPanel";
 import { apiClient } from "@/services/api-client";
 import { toast } from "@/hooks/use-toast";
 import type { ChunkStrategy, DocumentStatus } from "@/types";
-import { Check, ChevronRight, Link2, Database, Cpu, Sliders, Rocket, FileText, Globe, Loader2, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { Check, ChevronRight, Link2, Database, Cpu, Sliders, Rocket, FileText, Globe, Loader2, CheckCircle2, XCircle, Clock, AlertTriangle, ArrowRight } from "lucide-react";
 
 /* ── shared styles — theme-aware (ADR-010) ─────────────── */
 const card: React.CSSProperties = {
@@ -24,6 +25,18 @@ const label: React.CSSProperties = { fontSize: 12, fontWeight: 600, color: "var(
 const input: React.CSSProperties = { width: "100%", padding: "10px 14px", borderRadius: 8, border: "1px solid hsl(var(--border))", fontSize: 14, color: "var(--text-1)", background: "hsl(var(--muted))", outline: "none" };
 const mono: React.CSSProperties = { fontFamily: "var(--font-jetbrains-mono, monospace)", fontVariantNumeric: "tabular-nums" };
 const head: React.CSSProperties = { fontFamily: "var(--font-space-grotesk, sans-serif)", fontWeight: 600 };
+
+/* ── sidebar typography scale (design-polish pass, per direct product
+   review: "users should recognize hierarchy instantly without relying on
+   color alone") — every sidebar section reuses exactly these five tiers
+   instead of ad hoc font sizes, and the same 10px header→content / 16px
+   divider spacing everywhere, so the rhythm is predictable top to bottom. */
+const sbCardTitle: React.CSSProperties = { ...head, fontSize: 14, color: "var(--text-1)" };
+const sbSectionLabel: React.CSSProperties = { ...head, fontSize: 11, fontWeight: 700, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 };
+const sbRowLabel: React.CSSProperties = { fontSize: 12, color: "var(--text-3)" };
+const sbRowValue: React.CSSProperties = { fontSize: 12, fontWeight: 600, color: "var(--text-1)", textAlign: "right" };
+const sbCaption: React.CSSProperties = { fontSize: 12, color: "var(--text-3)", lineHeight: 1.5 };
+const sbDivider: React.CSSProperties = { height: 1, background: "hsl(var(--border))", margin: "16px 0" };
 
 const STEPS = [
   { id: 1, label: "Pipeline",          icon: Database },
@@ -181,6 +194,22 @@ function ConfiguratorWizard() {
   const pipelineDocuments = (documentsQuery.data?.documents ?? []).filter((d) => d.project_id === pipelineId);
   const hasIndexedDocument = pipelineDocuments.some((d) => d.status === "indexed");
 
+  // High-level readiness for the WorkspaceHero's "Pipeline Readiness" panel
+  // (31-Jul-2026 hero rollout) -- same real gating booleans the Pipeline
+  // Setup sidebar below already derives internally for its own detailed
+  // checklist. Kept as a separate, glance-level computation rather than
+  // refactoring the sidebar's existing IIFE, so this addition can't alter
+  // that already-tuned behavior; both read the exact same underlying
+  // step/form/hasIndexedDocument signals, so they can't drift in practice.
+  const readinessStagesDone = [
+    Boolean(form.name.trim()),
+    hasIndexedDocument,
+    step >= 4,
+    step >= 5,
+    step >= 6,
+  ].filter(Boolean).length;
+  const readinessPct = Math.round((readinessStagesDone / 5) * 100);
+
   const set = (k: string, v: unknown) => setForm((f) => ({ ...f, [k]: v }));
 
   async function goToStep2() {
@@ -282,15 +311,24 @@ function ConfiguratorWizard() {
   }
 
   return (
-    <AppShell
-      title={resumePipelineId ? "Finish Pipeline Setup" : "Create a Pipeline"}
-      description={
-        resumePipelineId
-          ? "Your documents are uploaded — review chunking and retrieval, then launch the 9-agent loop."
-          : "Six quick steps: name it, point it at your documents, pick chunking and retrieval, then launch — the 9-agent loop takes it from there."
-      }
-      mode="builder"
-    >
+    <AppShell hideHeaderBar mode="builder">
+      <WorkspaceHero
+        category="Pipeline Studio"
+        title={resumePipelineId ? "Finish Pipeline Setup" : "Create a Pipeline"}
+        description={
+          resumePipelineId
+            ? "Your documents are uploaded — review chunking and retrieval, then launch the 9-agent loop."
+            : "Six quick steps: name it, point it at your documents, pick chunking and retrieval, then launch — the 9-agent loop takes it from there."
+        }
+        snapshotTitle="Pipeline Readiness"
+        metrics={[
+          { label: "Setup Progress", value: `${readinessPct}%` },
+          { label: "Stages Complete", value: `${readinessStagesDone} / 5` },
+          { label: "Current Step", value: STEPS[step - 1]?.label ?? "—" },
+          { label: "Documents Indexed", value: pipelineDocuments.filter((d) => d.status === "indexed").length },
+        ]}
+      />
+
       {/* Step Progress */}
       <div style={card}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
@@ -724,43 +762,214 @@ function ConfiguratorWizard() {
           )}
         </div>
 
-        {/* Right sidebar — 20-Jul-2026: replaced the always-visible 9-agent
-            "Pipeline Preview" list (overloaded new users before they'd even
-            named the pipeline, per direct product review) with a compact,
-            progressively-filling "Configuration Summary" for steps 1-5. The
-            full agent list only appears on Review, where seeing exactly what
-            the launch triggers is actually useful. */}
+        {/* Right sidebar — 31-Jul-2026: replaced the static "Configuration
+            Summary" (a fixed list of platform capabilities that barely
+            changed as the user progressed, per direct product review: "a
+            summary should answer 'what have I configured so far', not 'what
+            features AutoRAG always has'") with a live Pipeline Summary built
+            entirely from state already tracked in this component — no
+            invented cost/storage/time estimates, since nothing in this
+            wizard computes those for real. */}
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          {step < 6 ? (
+          {step < 6 ? (() => {
+            const indexedCount = pipelineDocuments.filter((d) => d.status === "indexed").length;
+            const knowledgeDone = hasIndexedDocument;
+            const chunkingDone = step >= 4;
+            const retrievalDone = step >= 5;
+            const llmDone = step >= 6;
+
+            // Dependency-aware values (per direct product review): a field
+            // that can't be worked on yet says *why* ("Waiting for..." /
+            // "Available after...") instead of the same flat "Not selected"
+            // as a field the user simply hasn't reached.
+            const knowledgeValue =
+              step < 2 || pipelineDocuments.length === 0
+                ? "Not connected"
+                : `${indexedCount}/${pipelineDocuments.length} indexed`;
+            const chunkingValue = !knowledgeDone
+              ? "Waiting for knowledge sources"
+              : step >= 3
+              ? (CHUNK_STRATEGIES.find((s) => s.id === form.chunkStrategy)?.label ?? "—")
+              : "Not selected";
+            const retrievalValue = !chunkingDone
+              ? "Available after chunking"
+              : step >= 4
+              ? (RETRIEVAL_MODES.find((m) => m.id === form.retrievalMode)?.label ?? "—")
+              : "Not selected";
+            const llmValue = !retrievalDone
+              ? "Available after retrieval"
+              : step >= 5
+              ? (LLM_OPTIONS.find((l) => l.id === form.llm)?.label ?? "—")
+              : "Not selected";
+
+            // Action-oriented when incomplete, confirmation-oriented when done
+            // (direct product review: "⚠ Retrieval" doesn't tell the user
+            // what to do; "⚠ Configure retrieval" does).
+            const readiness = [
+              { doneLabel: "Pipeline named", todoLabel: "Name your pipeline", done: Boolean(form.name.trim()) },
+              { doneLabel: "Knowledge connected", todoLabel: "Connect knowledge sources", done: knowledgeDone },
+              { doneLabel: "Chunking configured", todoLabel: "Configure chunking", done: chunkingDone },
+              { doneLabel: "Retrieval configured", todoLabel: "Configure retrieval", done: retrievalDone },
+              { doneLabel: "LLM selected", todoLabel: "Select an LLM", done: llmDone },
+            ];
+            const stagesDone = readiness.filter((r) => r.done).length;
+            const completionPct = Math.round((stagesDone / readiness.length) * 100);
+
+            const nextStep: { text: string; formats?: string[] } =
+              step === 1
+                ? { text: "Name your pipeline, then continue to connect your knowledge sources." }
+                : step === 2
+                ? { text: "Upload at least one document — it must finish indexing before you can continue.", formats: ACCEPTED_TYPE_LABELS }
+                : step === 3
+                ? { text: "Choose how your documents are split into chunks for retrieval." }
+                : step === 4
+                ? { text: "Choose how the pipeline retrieves relevant chunks at query time." }
+                : { text: "Choose the LLM that generates answers, then review and launch." };
+
+            // Compact stage-flow: status derives from the same real booleans
+            // as the readiness checklist above -- "Ready" marks whichever
+            // stage matches the wizard step the user is actually on right
+            // now, not a decorative always-lit diagram. Evaluation can never
+            // be "Complete" pre-launch, so it always reads "After Launch".
+            // Icons reused verbatim from STEPS above (same icon already
+            // means "Knowledge Sources"/"Chunking"/etc. in the top stepper)
+            // rather than a second, driftable icon choice for the same
+            // concept -- consistency across the wizard, not just the sidebar.
+            const flowStages = [
+              { label: "Documents", stepNum: 2, done: knowledgeDone, Icon: FileText },
+              { label: "Chunking", stepNum: 3, done: chunkingDone, Icon: Sliders },
+              { label: "Retrieval", stepNum: 4, done: retrievalDone, Icon: Cpu },
+              { label: "LLM", stepNum: 5, done: llmDone, Icon: Rocket },
+              { label: "Evaluation", stepNum: null, done: false, Icon: Check },
+            ].map((s) => ({
+              ...s,
+              status: s.stepNum === null ? "After Launch" : s.done ? "Complete" : step === s.stepNum ? "Ready" : "Pending",
+              // Color is reserved for meaning, not decoration: green=complete,
+              // amber=the one stage you're on right now, gray=everything else
+              // (pending or not-yet-reachable). Amber never appears twice for
+              // two different meanings in this card.
+              color: s.done ? "#10B981" : s.stepNum !== null && step === s.stepNum ? "#F59E0B" : "var(--text-3)",
+            }));
+
+            return (
             <div style={card}>
-              <div style={{ ...head, fontSize: 14, color: "var(--text-1)", marginBottom: 4 }}>Configuration Summary</div>
-              <p style={{ fontSize: 11.5, color: "var(--text-3)", margin: "0 0 14px" }}>What AutoRAG will do automatically</p>
+              <div style={{ ...sbCardTitle, marginBottom: 10 }}>Pipeline Setup</div>
+              <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 8 }}>
+                <span style={sbCaption}>{stagesDone} of {readiness.length} configuration stages completed</span>
+                <span style={{ ...mono, fontSize: 12.5, fontWeight: 700, color: "#F59E0B" }}>{completionPct}%</span>
+              </div>
+              <div style={{ height: 6, borderRadius: 999, background: "hsl(var(--muted))", overflow: "hidden", marginBottom: 16 }}>
+                <div style={{ height: "100%", width: `${completionPct}%`, background: "linear-gradient(90deg,#F59E0B,#EA580C)", transition: "width 300ms ease" }} />
+              </div>
 
-              <div style={{ ...head, fontSize: 11, fontWeight: 700, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 }}>Platform</div>
-              {["9 Autonomous Agents", "PII Detection", "Hybrid Retrieval", "Unified Score Gate", "Human Approval"].map((item) => (
-                <div key={item} style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 0" }}>
-                  <Check style={{ width: 13, height: 13, color: "#10B981", flexShrink: 0 }} />
-                  <span style={{ fontSize: 12.5, color: "var(--text-2)" }}>{item}</span>
-                </div>
-              ))}
+              {/* Compact pipeline flow — same real completion state as the
+                  checklist below, shown spatially with one icon + status
+                  word per stage. */}
+              <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 16 }}>
+                {flowStages.map((s) => (
+                  <div key={s.label} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <s.Icon style={{ width: 13, height: 13, color: s.color, flexShrink: 0 }} />
+                    <span style={{ fontSize: 12, fontWeight: 600, color: s.status === "Pending" ? "var(--text-3)" : "var(--text-1)", flex: 1 }}>{s.label}</span>
+                    <span style={{ ...mono, fontSize: 10.5, fontWeight: 700, color: s.color, textTransform: "uppercase", letterSpacing: "0.03em" }}>{s.status}</span>
+                  </div>
+                ))}
+              </div>
 
-              <div style={{ height: 1, background: "hsl(var(--border))", margin: "16px 0" }} />
-
-              <div style={{ ...head, fontSize: 11, fontWeight: 700, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 }}>Current Configuration</div>
+              <div style={sbSectionLabel}>Configuration Snapshot</div>
               {[
-                { k: "Pipeline", v: form.name.trim() || "—" },
-                { k: "Chunking",      v: step >= 3 ? (CHUNK_STRATEGIES.find((s) => s.id === form.chunkStrategy)?.label ?? "Default") : "Default" },
-                { k: "Retrieval",     v: step >= 4 ? (RETRIEVAL_MODES.find((m) => m.id === form.retrievalMode)?.label ?? "Default") : "Default" },
-                { k: "LLM",           v: step >= 5 ? (LLM_OPTIONS.find((l) => l.id === form.llm)?.label ?? "Default") : "Default" },
+                { k: "Pipeline", v: form.name.trim() || "Untitled pipeline" },
+                { k: "Knowledge Sources", v: knowledgeValue },
+                { k: "Chunking", v: chunkingValue },
+                { k: "Retrieval", v: retrievalValue },
+                { k: "LLM", v: llmValue },
               ].map(({ k, v }) => (
                 <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "7px 0", borderBottom: "1px solid hsl(var(--border))" }}>
-                  <span style={{ fontSize: 12, color: "var(--text-3)" }}>{k}</span>
-                  <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text-1)", textAlign: "right" }}>{v}</span>
+                  <span style={sbRowLabel}>{k}</span>
+                  <span style={sbRowValue}>{v}</span>
                 </div>
               ))}
+
+              {/* Kept visually quieter than the live snapshot above (direct
+                  product review: "Defaults" implies changeable -- these are
+                  inherent platform behavior, identical for every pipeline,
+                  never a user choice) -- smaller text, no bottom border,
+                  tighter row padding than a real configuration field. */}
+              <div style={{ ...sbSectionLabel, marginTop: 16 }}>Platform Guarantees</div>
+              {[
+                "Unified Score Gate (≥ 0.85)",
+                "Human Approval (0.70–0.84)",
+                "Deployment Lifecycle",
+              ].map((item) => (
+                <div key={item} style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 0" }}>
+                  <Check style={{ width: 11, height: 11, color: "var(--text-3)", flexShrink: 0 }} />
+                  <span style={{ fontSize: 11, color: "var(--text-3)" }}>{item}</span>
+                </div>
+              ))}
+
+              <div style={sbDivider} />
+
+              <div style={sbSectionLabel}>Pipeline Readiness</div>
+              {readiness.map((r) => (
+                <div key={r.doneLabel} style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 0" }}>
+                  {r.done ? (
+                    <Check style={{ width: 13, height: 13, color: "#10B981", flexShrink: 0 }} />
+                  ) : (
+                    // Neutral, not amber -- amber is reserved for "current
+                    // stage" above; an unfinished checklist item isn't a
+                    // warning, just not done yet.
+                    <AlertTriangle style={{ width: 13, height: 13, color: "var(--text-3)", flexShrink: 0 }} />
+                  )}
+                  <span style={{ fontSize: 12.5, color: r.done ? "var(--text-2)" : "var(--text-3)" }}>{r.done ? r.doneLabel : r.todoLabel}</span>
+                </div>
+              ))}
+
+              <div style={sbDivider} />
+
+              <div style={{ ...sbSectionLabel, marginBottom: 8 }}>What&apos;s Next</div>
+              <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                <ArrowRight style={{ width: 13, height: 13, color: "#F59E0B", flexShrink: 0, marginTop: 2 }} />
+                <p style={{ ...sbCaption, margin: 0 }}>{nextStep.text}</p>
+              </div>
+              {nextStep.formats && (
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
+                  {nextStep.formats.map((f) => (
+                    <span key={f} style={{ fontSize: 10.5, fontWeight: 600, color: "var(--text-3)", padding: "3px 8px", borderRadius: 999, background: "hsl(var(--muted))", border: "1px solid hsl(var(--border))" }}>
+                      {f}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
-          ) : (
+            );
+          })() : (
             <>
+              {/* Nice-to-have from the sidebar review: once every stage is
+                  configured, the sidebar evolves from a setup assistant into
+                  a pre-launch checklist -- same real form/pipelineDocuments
+                  state as the Pipeline Setup card above, just framed as
+                  "what you're about to launch" instead of "what's left". */}
+              <div style={card}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
+                  <CheckCircle2 style={{ width: 16, height: 16, color: "#10B981" }} />
+                  <div style={{ ...head, fontSize: 14, color: "var(--text-1)" }}>Pipeline Ready</div>
+                </div>
+                {[
+                  { k: "Pipeline", v: form.name.trim() || "Untitled pipeline" },
+                  { k: "Knowledge Sources", v: `${pipelineDocuments.filter((d) => d.status === "indexed").length} indexed` },
+                  { k: "Chunking", v: CHUNK_STRATEGIES.find((s) => s.id === form.chunkStrategy)?.label ?? "—" },
+                  { k: "Retrieval", v: RETRIEVAL_MODES.find((m) => m.id === form.retrievalMode)?.label ?? "—" },
+                  { k: "LLM", v: LLM_OPTIONS.find((l) => l.id === form.llm)?.label ?? "—" },
+                ].map(({ k, v }) => (
+                  <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid hsl(var(--border))" }}>
+                    <span style={{ fontSize: 12, color: "var(--text-3)" }}>{k}</span>
+                    <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text-1)", textAlign: "right" }}>{v}</span>
+                  </div>
+                ))}
+                <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 0 0" }}>
+                  <span style={{ fontSize: 12, color: "var(--text-3)" }}>Status</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#10B981" }}>Ready for Launch</span>
+                </div>
+              </div>
               <div style={card}>
                 <div style={{ ...head, fontSize: 14, color: "var(--text-1)", marginBottom: 14 }}>Platform Agents</div>
                 {[

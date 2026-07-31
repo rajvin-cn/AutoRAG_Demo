@@ -25,7 +25,8 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="py-24 bg-slate-900 relative border-t border-slate-800">
+    <section id="contact" className="py-24 bg-slate-900 relative overflow-hidden border-t border-slate-800">
+      <div className="absolute bottom-0 right-1/3 w-96 h-96 bg-orange-500/5 blur-3xl rounded-full pointer-events-none -z-10" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-12">
         <div className="text-center max-w-3xl mx-auto space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs font-mono font-bold uppercase tracking-wider">
@@ -84,9 +85,9 @@ export function ContactSection() {
             <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-xs text-slate-400 space-y-2">
               <div className="font-bold text-white">Enterprise SLA:</div>
               <ul className="space-y-1 list-disc list-inside text-slate-300">
-                <li>Multi-region blue/green failover architecture</li>
+                <li>Blue/Green deployment with automatic canary rollback</li>
                 <li>Deployment-specific latency SLA, benchmarked against your workload</li>
-                <li>Your data is never used for model training, on a SOC 2-aligned architecture</li>
+                <li>Your data is never used for model training</li>
               </ul>
             </div>
           </div>

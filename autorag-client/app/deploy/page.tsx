@@ -8,10 +8,7 @@ import { DeploymentCenter } from "@/components/deployment/DeploymentCenter";
  */
 export default function DeployPage() {
   return (
-    <AppShell
-      title="Approve & Deploy"
-      description="Review the readiness gate, approve HITL runs, and promote with zero-downtime Blue/Green deployment — rollback is one click away."
-    >
+    <AppShell hideHeaderBar>
       <DeploymentCenter />
     </AppShell>
   );

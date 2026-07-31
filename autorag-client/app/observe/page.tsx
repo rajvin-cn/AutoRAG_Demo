@@ -8,10 +8,7 @@ import { ObserverDashboardClient } from "@/components/observer/ObserverDashboard
  */
 export default function ObservePage() {
   return (
-    <AppShell
-      title="Observer Dashboard"
-      description="Production quality, latency, and cost across monitored pipelines — the first stage of the autonomous improvement loop. Observe only; never modifies pipelines."
-    >
+    <AppShell hideHeaderBar>
       <ObserverDashboardClient />
     </AppShell>
   );

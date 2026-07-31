@@ -722,10 +722,10 @@ console.log(answer.citations);`,
                 <div className="space-y-1">
                   <h4 className="text-lg font-black text-white flex items-center gap-2">
                     <BarChart2 className="w-5 h-5 text-indigo-400" />
-                    <span>Real-time RAGAS Evaluation Scorecards</span>
+                    <span>RAGAS Evaluation Scorecards</span>
                   </h4>
                   <p className="text-xs text-slate-400 font-medium">
-                    Every marketing query runs through our continuous evaluation engine to verify faithfulness, context precision, and hallucination bounds.
+                    Illustrative example of the RAGAS diagnostics — faithfulness, context precision, hallucination bounds — every AutoRAG pipeline run is scored on.
                   </p>
                 </div>
 

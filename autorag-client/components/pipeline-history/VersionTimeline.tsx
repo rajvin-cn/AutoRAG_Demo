@@ -44,7 +44,7 @@ export function VersionTimeline({ versions, currentId }: VersionTimelineProps) {
                 <p className="mt-2 text-xs capitalize text-text-3">{version.status}</p>
                 <p className="text-[11px] text-text-3">{relativeTime(version.created_at)}</p>
                 {isCurrent && (
-                  <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-accent">Current</p>
+                  <p className="mt-1 text-caption uppercase tracking-wide text-accent">Current</p>
                 )}
               </div>
             </li>

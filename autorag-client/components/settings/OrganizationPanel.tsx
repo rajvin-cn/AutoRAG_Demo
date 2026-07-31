@@ -59,7 +59,7 @@ export function OrganizationPanel() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold">Organization</h2>
+        <h2 className="text-card-heading">Organization</h2>
         <p className="text-sm text-muted-foreground mt-1">
           View and manage your organization configuration.
         </p>

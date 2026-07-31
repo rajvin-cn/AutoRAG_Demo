@@ -22,7 +22,7 @@ const AGENTS = [
     body: "Trims retrieved chunks to fit the LLM window using cross-encoder scoring. TokenGuardrail is called before any context expansion to keep costs predictable." },
   { n: 5, short: "Evaluate", name: "Evaluator Agent",   color: "#F59E0B", dim: "#3A2000", icon: BarChart3,
     headline: "Score · Gate · Route",
-    body: "Computes Unified Score across Recall, Quality, Faithfulness, Latency, and Cost. Score ≥ 0.85 = auto-deploy. 0.70-0.84 = HITL approval. Below 0.70 = Improver loop. Faithfulness < 0.50 = hard block." },
+    body: "Computes Unified Score across Recall, Quality, Faithfulness, Latency, and Cost. Score ≥ 0.85 = auto-deploy. 0.70-0.84 = HITL approval. Below 0.70 = Improver loop. Faithfulness < 0.70 = hard block." },
   { n: 6, short: "Observe",  name: "Observer Agent",    color: "#10B981", dim: "#0A2D1E", icon: Eye,
     headline: "Watch Production",
     body: "Polls Prometheus metrics for p95 latency, cost-per-query, and score drift. If error rate exceeds 1% or p95 crosses 3s in a 10-min canary window, auto-rollback triggers immediately." },
@@ -321,7 +321,7 @@ export function WorkflowView() {
           {[
             { label: "Max retries",    value: "3 iterations",             color: "#EA580C" },
             { label: "LLM failover",   value: "Gemini → KiMi → Gemini 3.5", color: "#0EA5E9" },
-            { label: "Hard block",     value: "Faithfulness < 0.50",      color: "#EF4444" },
+            { label: "Hard block",     value: "Faithfulness < 0.70",      color: "#EF4444" },
             { label: "Checkpoint",     value: "PostgresSaver per node",    color: "#06B6D4" },
             { label: "State",          value: "GraphState — 76 fields",   color: "#10B981" },
           ].map(({ label, value, color }) => (

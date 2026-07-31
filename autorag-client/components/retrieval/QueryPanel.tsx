@@ -41,7 +41,7 @@ export function QueryPanel({ onExecute, isLoading = false }: QueryPanelProps) {
 
   return (
     <div className="bg-card border border-border rounded-2xl p-6">
-      <h2 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+      <h2 className="text-card-heading text-foreground mb-4 flex items-center gap-2">
         <Search className="w-5 h-5 text-accent" />
         Query Input
       </h2>

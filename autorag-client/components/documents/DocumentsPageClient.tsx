@@ -24,8 +24,8 @@ import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/services/api-client";
 import type { DocumentFilters } from "@/types";
 import { usePipelines } from "@/hooks/use-pipelines";
+import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 
-import SummaryCards from "./SummaryCards";
 import UploadPanel from "./UploadPanel";
 import SearchFilters from "./SearchFilters";
 import DocumentsTable from "./DocumentsTable";
@@ -109,9 +109,31 @@ export default function DocumentsPageClient() {
     }));
   };
 
+  // Right-panel "Knowledge Summary" -- same real per-status counts
+  // SummaryCards.tsx used to render as a separate card row (direct product
+  // review's hero redesign: "never duplicate content already shown below").
+  // Counts reflect the current page of results (documents.length), matching
+  // SummaryCards.tsx's original behavior exactly -- not a fleet-wide total,
+  // disclosed honestly via the snapshot footer rather than silently
+  // presented as a corpus-wide figure.
+  const heroMetrics: WorkspaceHeroMetric[] = [
+    { label: "Documents", value: isLoading ? "—" : documents.length },
+    { label: "Processing", value: isLoading ? "—" : documents.filter((d) => ["validating", "chunking", "embedding"].includes(d.status)).length },
+    { label: "Indexed", value: isLoading ? "—" : documents.filter((d) => d.status === "indexed").length },
+    { label: "Failed", value: isLoading ? "—" : documents.filter((d) => d.status === "failed").length },
+  ];
+
   return (
     <>
-      <SummaryCards documents={documents} isLoading={isLoading} />
+      <WorkspaceHero
+        category="Knowledge"
+        title="Documents"
+        description="Drop a PDF, DOCX or TXT below — the Ingestion agent parses it, masks PII, chunks it, and embeds it into your pipeline automatically."
+        snapshotTitle="Document Summary"
+        snapshotScope={isLoading ? undefined : `Showing ${documents.length} of ${totalCount}`}
+        metrics={heroMetrics}
+        snapshotFooter="Status counts apply to the documents currently displayed."
+      />
 
       <div className="panel-card flex flex-wrap items-center gap-3 px-5 py-4">
         <label htmlFor="doc-pipeline" className="eyebrow shrink-0">

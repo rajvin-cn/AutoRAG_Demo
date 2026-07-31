@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { Play } from "lucide-react";
 import {
   LineChart,
   Line,
@@ -7,10 +9,13 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
+  ReferenceArea,
   ReferenceLine,
   ResponsiveContainer,
   Legend,
 } from "recharts";
+
+import { DEPLOY_GATE, FAITHFULNESS_HARD_BLOCK, HITL_LOWER } from "@/lib/score";
 
 export interface EvalHistoryEntry {
   label: string;
@@ -32,9 +37,19 @@ const TOOLTIP_STYLE = {
 
 export function EvalHistoryChart({ history }: EvalHistoryChartProps) {
   if (history.length === 0) {
+    // Guiding, not just stating the gap (direct product review: "enterprise
+    // dashboards should guide") -- links straight to the action that would
+    // populate this chart.
     return (
-      <div className="flex h-48 items-center justify-center rounded-lg border border-border bg-accent/5">
-        <p className="text-sm text-text-3">No evaluation history yet</p>
+      <div className="flex h-48 flex-col items-center justify-center gap-3 rounded-lg border border-border bg-accent/5">
+        <p className="text-sm text-text-3">Run your first evaluation to see the score trend here.</p>
+        <Link
+          href="/evaluation"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-600"
+        >
+          <Play className="h-3.5 w-3.5" aria-hidden="true" />
+          Run Evaluation
+        </Link>
       </div>
     );
   }
@@ -59,19 +74,28 @@ export function EvalHistoryChart({ history }: EvalHistoryChartProps) {
           wrapperStyle={{ fontSize: "11px", color: "var(--text-3)" }}
         />
 
+        {/* Shaded gate bands, real thresholds from lib/score.ts (evaluator-
+            standards.md Rule 2/3/5) -- direct product review: "shade regions
+            ... much easier to understand" than bare lines alone. */}
+        <ReferenceArea y1={0} y2={HITL_LOWER} fill="#ef4444" fillOpacity={0.06} />
+        <ReferenceArea y1={HITL_LOWER} y2={DEPLOY_GATE} fill="#f59e0b" fillOpacity={0.06} />
+        <ReferenceArea y1={DEPLOY_GATE} y2={1} fill="#10b981" fillOpacity={0.06} />
+
         {/* Deployment gate line */}
         <ReferenceLine
-          y={0.85}
+          y={DEPLOY_GATE}
           stroke="#10b981"
           strokeDasharray="4 2"
-          label={{ value: "Gate 0.85", position: "insideTopRight", fontSize: 10, fill: "#10b981" }}
+          label={{ value: "Deploy ≥ 0.85", position: "insideTopRight", fontSize: 10, fill: "#10b981" }}
         />
-        {/* Faithfulness hard-block line */}
+        {/* Faithfulness hard-block line -- FAITHFULNESS_HARD_BLOCK is 0.70
+            per ADR-011 (raised from 0.50 on 30-Jul-2026); this chart was
+            still plotting the pre-ADR-011 value until this fix. */}
         <ReferenceLine
-          y={0.5}
+          y={FAITHFULNESS_HARD_BLOCK}
           stroke="#ef4444"
           strokeDasharray="4 2"
-          label={{ value: "Block 0.50", position: "insideTopRight", fontSize: 10, fill: "#ef4444" }}
+          label={{ value: "Block < 0.70", position: "insideBottomRight", fontSize: 10, fill: "#ef4444" }}
         />
 
         <Line

@@ -1,12 +1,27 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
+import Link from "next/link";
+import { ArrowDown, ArrowUp, ChevronsUpDown, Wand2 } from "lucide-react";
 
 import { PipelineStatusBadge } from "@/components/dashboard/PipelineStatusBadge";
 import { pipelineDisplayName, relativeTime } from "@/lib/format";
-import { formatScore, isHardBlock, scoreColorClasses } from "@/lib/score";
+import { DEPLOY_GATE, HITL_LOWER, formatScore, isHardBlock, scoreColorClasses } from "@/lib/score";
 import type { PipelineStatus, PipelineWithRun } from "@/types";
+
+/** Real, derived from the same run status/score fields the rest of this
+ * table already renders -- no new data source (direct product review:
+ * "instead of just 'Pending', show Next Action"). */
+function nextAction(p: PipelineWithRun): string {
+  const run = p.latest_run;
+  if (!run) return "Upload documents";
+  if (run.status === "running" || run.status === "pending") return "Evaluation running…";
+  if (run.status === "failed" || run.status === "blocked") return "Investigate failure";
+  if (run.unified_score === null) return "Run evaluation";
+  if (run.unified_score >= DEPLOY_GATE) return "Deploy-eligible";
+  if (run.unified_score >= HITL_LOWER) return "Awaiting approval";
+  return "Needs improvement";
+}
 
 type SortKey = "name" | "status" | "score" | "version" | "lastRun";
 type SortDir = "asc" | "desc";
@@ -130,9 +145,21 @@ export function PipelineTable({ pipelines, isLoading, error, onRetry }: Pipeline
       </div>
 
       {rows.length === 0 ? (
-        <div className="p-10 text-center text-sm font-medium text-stone-500">
-          No pipelines match your filters. Create one in the{" "}
-          <span className="font-bold text-orange-600">Configurator</span> to get started.
+        <div className="flex flex-col items-center gap-3 p-10 text-center">
+          <p className="text-sm font-medium text-stone-500">
+            {pipelines.length === 0
+              ? "No pipelines yet — create your first one to get started."
+              : "No pipelines match your filters."}
+          </p>
+          {pipelines.length === 0 && (
+            <Link
+              href="/configurator"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-600"
+            >
+              <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Create Pipeline
+            </Link>
+          )}
         </div>
       ) : (
         <div className="overflow-x-auto">
@@ -144,6 +171,7 @@ export function PipelineTable({ pipelines, isLoading, error, onRetry }: Pipeline
                 <Th label="Unified Score" active={sortKey === "score"} dir={sortDir} onSort={() => toggleSort("score")} />
                 <Th label="Version" active={sortKey === "version"} dir={sortDir} onSort={() => toggleSort("version")} />
                 <Th label="Last Run" active={sortKey === "lastRun"} dir={sortDir} onSort={() => toggleSort("lastRun")} />
+                <th className="px-4 py-3 font-medium">Next Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
@@ -157,6 +185,7 @@ export function PipelineTable({ pipelines, isLoading, error, onRetry }: Pipeline
                   <td className="px-4 py-3"><ScoreCell pipeline={p} /></td>
                   <td className="px-4 py-3 font-mono text-xs font-bold text-amber-600">{p.current_version}</td>
                   <td className="px-4 py-3 text-xs font-medium text-stone-500">{relativeTime(p.latest_run?.finished_at)}</td>
+                  <td className="px-4 py-3 text-xs font-bold text-orange-600">{nextAction(p)}</td>
                 </tr>
               ))}
             </tbody>

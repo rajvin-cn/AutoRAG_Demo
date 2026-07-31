@@ -97,7 +97,7 @@ export function EvaluationDashboard() {
 
       {/* Manual run_id lookup (secondary path) */}
       <details className="group">
-        <summary className="cursor-pointer text-xs font-medium text-text-3 hover:text-foreground">
+        <summary className="cursor-pointer text-label hover:text-foreground">
           Look up a past run by ID…
         </summary>
         <div className="mt-3 flex gap-3">
@@ -245,7 +245,7 @@ function DeploymentGateBanner({ score, adversarialPassed, faithfulnessBlocked, b
       <div>
         <p className={`text-base font-bold ${textClass}`}>{label}</p>
         <p className={`mt-0.5 text-xs ${textClass} opacity-80`}>{sublabel}</p>
-        <p className="mt-1.5 text-xs font-medium text-text-3">{next}</p>
+        <p className="mt-1.5 text-label">{next}</p>
       </div>
       <span className={`font-mono text-3xl font-bold tabular-nums ${textClass}`} aria-label={`Unified Score: ${score.toFixed(3)}`}>
         {score.toFixed(3)}

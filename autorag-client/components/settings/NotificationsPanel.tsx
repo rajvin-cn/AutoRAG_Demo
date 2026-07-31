@@ -65,7 +65,7 @@ export function NotificationsPanel() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold">Notifications</h2>
+        <h2 className="text-card-heading">Notifications</h2>
         <p className="text-sm text-muted-foreground mt-1">
           Configure when and where AutoRAG sends alerts.
         </p>

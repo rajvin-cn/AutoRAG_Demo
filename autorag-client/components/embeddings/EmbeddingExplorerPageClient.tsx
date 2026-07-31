@@ -25,7 +25,7 @@ const MOCK_RESULTS = [
   {
     chunk_id: "ch-0042-02",
     score: 0.941,
-    text: "Faithfulness scores below 0.5 result in a hard deployment block regardless of the overall Unified Score. This is non-bypassable.",
+    text: "Faithfulness scores below 0.70 result in a hard deployment block regardless of the overall Unified Score. This is non-bypassable.",
     source_uri: "docs/deployment-policy.pdf",
     page: 4,
     chunk_strategy: "semantic",

@@ -1,20 +1,21 @@
 "use client";
 
 /**
- * Dashboard AI-observability cards (31-Jul-2026 gap closure): AI Quality,
- * Running Experiments, Observability Status, Recent Evaluations, Recent
- * Deployments. "Active Pipeline" is intentionally not duplicated here --
- * KpiRow's "Active Pipelines" card above already covers it.
+ * Dashboard AI-observability cards: Running Experiments, Observability
+ * Status, Recent Evaluations, Recent Deployments. "AI Quality" moved out to
+ * its own AIQualityPanel (31-Jul-2026 dashboard review: "feels isolated...
+ * make it a proper quality card" -- a single StatCard couldn't fit Unified
+ * Score/Faithfulness/Recall/Latency/Gate). "Active Pipelines" and
+ * "Documents" live in KpiRow above.
  */
 
 import Link from "next/link";
-import { FlaskConical, Gauge, HeartPulse, History, Rocket } from "lucide-react";
+import { FlaskConical, HeartPulse, History, Rocket } from "lucide-react";
 
 import { StatCard } from "@/components/ui/stat-card";
 import { formatScorePercent } from "@/lib/score";
 import { relativeTime } from "@/lib/format";
 import {
-  computeDashboardAIQuality,
   computeObservabilityStatus,
   countRunningExperiments,
   recentDeployments,
@@ -41,27 +42,13 @@ export function AIObservabilityCards({
 }: AIObservabilityCardsProps) {
   const v = (loading: boolean, val: string | number) => (loading ? "—" : val);
 
-  const aiQuality = computeDashboardAIQuality(experiments);
   const runningCount = countRunningExperiments(experiments);
   const obsStatus = computeObservabilityStatus(deepHealth);
   const [latestEval] = recentEvaluations(experiments, 1);
   const [latestDeploy] = recentDeployments(deployments, 1);
 
   return (
-    <div className="grid grid-cols-2 gap-4 xl:grid-cols-5">
-      <Link href="/observe">
-        <StatCard
-          label="AI Quality"
-          value={v(experimentsLoading, formatScorePercent(aiQuality.avgUnifiedScore))}
-          hint={
-            aiQuality.sampleCount === 0
-              ? "No scored runs yet"
-              : `Faithfulness avg ${formatScorePercent(aiQuality.avgFaithfulness)}`
-          }
-          icon={Gauge}
-          iconColor="#10B981"
-        />
-      </Link>
+    <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
       <Link href="/experiments">
         <StatCard
           label="Running Experiments"

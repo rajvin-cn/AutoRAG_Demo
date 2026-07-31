@@ -34,7 +34,7 @@ export function SearchResults({ chunks, rawQuery }: SearchResultsProps) {
   return (
     <div className="bg-card border border-border rounded-2xl p-6">
       <div className="mb-6">
-        <h2 className="text-xl font-semibold text-foreground mb-4">Retrieved Chunks</h2>
+        <h2 className="text-card-heading text-foreground mb-4">Retrieved Chunks</h2>
 
         {/* Query lineage — rewrite is currently a pass-through (see QueryPanel
             tip), so raw/rewritten will always be equal until that's real;

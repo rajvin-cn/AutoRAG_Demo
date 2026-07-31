@@ -21,7 +21,7 @@ export function MetricsDashboard({ result }: MetricsDashboardProps) {
   if (!result) {
     return (
       <div className="bg-card border border-border rounded-2xl p-6">
-        <h2 className="text-xl font-semibold text-foreground mb-4">Performance & Recall</h2>
+        <h2 className="text-card-heading text-foreground mb-4">Performance & Recall</h2>
         <div className="bg-accent/5 border border-border rounded-lg p-8 text-center">
           <Clock className="w-12 h-12 text-text-3 mx-auto mb-3" />
           <p className="text-text-3 text-sm">
@@ -42,7 +42,7 @@ export function MetricsDashboard({ result }: MetricsDashboardProps) {
   return (
     <div className="space-y-4">
       <div className="bg-card border border-border rounded-2xl p-6">
-        <h2 className="text-xl font-semibold text-foreground mb-6 flex items-center gap-2">
+        <h2 className="text-card-heading text-foreground mb-6 flex items-center gap-2">
           <Zap className="w-5 h-5 text-accent" />
           Performance
         </h2>
@@ -56,7 +56,7 @@ export function MetricsDashboard({ result }: MetricsDashboardProps) {
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className={`text-4xl font-bold font-mono ${latencyStatus.color}`}>
+            <span className={`text-metric ${latencyStatus.color}`}>
               {result.total_latency_ms}
             </span>
             <span className="text-lg text-text-3">ms</span>
@@ -79,7 +79,7 @@ export function MetricsDashboard({ result }: MetricsDashboardProps) {
 
       {/* Recall@5 provenance — prominent, not buried in debug JSON */}
       <div className="bg-card border border-border rounded-2xl p-6">
-        <h2 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+        <h2 className="text-card-heading text-foreground mb-4 flex items-center gap-2">
           <Gauge className="w-5 h-5 text-accent" />
           Recall@5
         </h2>

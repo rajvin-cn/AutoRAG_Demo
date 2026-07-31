@@ -379,7 +379,7 @@ export const TECH_STACK: TechStackItem[] = [
   { name: "LangGraph", category: "Agentic & Backend", description: "Deterministic state-machine orchestration for the agent loop.", logoText: "LG", accentColor: "border-purple-300 text-purple-700 bg-purple-50" },
   { name: "Supabase", category: "Databases & Vector", description: "PostgreSQL + Vector + Storage in one managed platform.", logoText: "SUPA", accentColor: "border-teal-300 text-teal-700 bg-teal-50" },
   { name: "pgvector", category: "Databases & Vector", description: "Vector similarity search inside Supabase PostgreSQL.", logoText: "PGV", accentColor: "border-blue-400 text-blue-800 bg-blue-100" },
-  { name: "Redis", category: "Databases & Vector", description: "LangGraph checkpoint cache and response caching.", logoText: "REDIS", accentColor: "border-rose-300 text-rose-700 bg-rose-50" },
+  { name: "Redis", category: "Databases & Vector", description: "Response caching, rate limiting, and coordination.", logoText: "REDIS", accentColor: "border-rose-300 text-rose-700 bg-rose-50" },
   { name: "MLflow", category: "Observability & Cloud", description: "Experiment tracking and hyperparameter history.", logoText: "ML", accentColor: "border-amber-300 text-amber-700 bg-amber-50" },
   { name: "Prometheus", category: "Observability & Cloud", description: "Metrics collection across all 9 agents.", logoText: "PROM", accentColor: "border-orange-300 text-orange-700 bg-orange-50" },
   { name: "Grafana", category: "Observability & Cloud", description: "Overview + AIOps dashboards.", logoText: "GRAF", accentColor: "border-yellow-300 text-yellow-800 bg-yellow-50" },

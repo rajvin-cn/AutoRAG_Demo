@@ -7,10 +7,11 @@ import { usePipelines } from "@/hooks/use-pipelines";
 import { useDeployment } from "@/hooks/use-deployment";
 import { apiClient } from "@/services/api-client";
 import { pipelineDisplayName } from "@/lib/format";
-import { scoreBand, isHardBlock, DEPLOY_GATE, FAITHFULNESS_HARD_BLOCK, formatScorePercent } from "@/lib/score";
+import { scoreBand, isHardBlock, DEPLOY_GATE, FAITHFULNESS_HARD_BLOCK, formatScore, formatScorePercent } from "@/lib/score";
 import { parseRagasBreakdown } from "@/lib/observer";
 import { MLFLOW_URL, mlflowExperimentName } from "@/lib/mlflow";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 import { UnifiedScoreGauge } from "@/components/evaluation/UnifiedScoreGauge";
 import { CostLatencyPanel } from "@/components/evaluation/CostLatencyPanel";
 import { BlueGreenBar } from "@/components/deployment/BlueGreenBar";
@@ -59,8 +60,41 @@ export function DeploymentCenter() {
     };
   }, [pipeline?.latest_run]);
 
+  // Right-panel "Deployment Snapshot" -- same hard-block/gate-band decision
+  // logic ReadinessBanner/QualityGateSummary already compute inline below,
+  // condensed to a glance-level string rather than duplicating their full
+  // rendered detail (direct product review's hero redesign).
+  const unifiedScore = pipeline?.latest_run?.unified_score ?? null;
+  let gateDecision = "—";
+  if (unifiedScore !== null) {
+    const hardBlocked = score ? isHardBlock(score.faithfulness) || !score.adversarial_passed : false;
+    gateDecision = hardBlocked
+      ? "Hard Block"
+      : scoreBand(unifiedScore) === "deploy"
+        ? "Deploy Eligible"
+        : scoreBand(unifiedScore) === "hitl"
+          ? "HITL Required"
+          : "Retry Required";
+  }
+  const heroMetrics: WorkspaceHeroMetric[] = [
+    { label: "Pipeline", value: pipeline ? pipelineDisplayName(pipeline) : "—" },
+    { label: "Unified Score", value: formatScore(unifiedScore) },
+    { label: "Deployment Gate", value: gateDecision },
+    { label: "Current Status", value: current?.status ?? (pipeline ? "Not Deployed" : "—") },
+    { label: "Deployments", value: pipeline ? history.length : "—" },
+  ];
+
   return (
     <div className="space-y-6">
+      <WorkspaceHero
+        category="Deployment"
+        title="Approve & Deploy"
+        description="Review the readiness gate, approve HITL runs, and promote with zero-downtime Blue/Green deployment — rollback is one click away."
+        snapshotTitle="Deployment Snapshot"
+        snapshotScope={pipeline ? "Selected pipeline" : undefined}
+        metrics={heroMetrics}
+      />
+
       {/* Pipeline selector */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <label htmlFor="deploy-pipeline-select" className="eyebrow">
@@ -80,7 +114,7 @@ export function DeploymentCenter() {
             </option>
           ))}
         </select>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/5 px-2.5 py-1 text-xs font-medium text-text-3">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/5 px-2.5 py-1 text-label">
           <ShieldCheck className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
           production
         </span>

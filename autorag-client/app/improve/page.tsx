@@ -11,10 +11,7 @@ import { ImproverWorkspace } from "@/components/improver/ImproverWorkspace";
  */
 export default function ImprovePage() {
   return (
-    <AppShell
-      title="Improver Workspace"
-      description="Turns the selected pipeline's latest failures into an optimized configuration variant, ready to route through Evaluation."
-    >
+    <AppShell hideHeaderBar>
       <Suspense
         fallback={<div className="h-40 animate-pulse rounded-xl border border-border bg-[rgba(15,23,42,0.06)]" />}
       >

@@ -68,11 +68,11 @@ const FEATURES: Feature[] = [
     id: "enterprise-security",
     title: "Enterprise Security",
     category: "ENTERPRISE SECURITY",
-    description: "SOC 2-aligned architecture with document-level Role-Based Access Control, automatic PII masking, and end-to-end encryption.",
+    description: "Automatic PII masking before every LLM call, an immutable insert-only audit log, and multi-tenant isolation enforced on every database query.",
     icon: "Lock",
     metricLabel: "Security Posture",
-    metricValue: "SOC 2-Aligned",
-    highlights: ["PII Masking at Ingest", "Document-Level RBAC", "Isolated VPC Deployment"],
+    metricValue: "PII-Masked & Audited",
+    highlights: ["PII Masking at Ingest", "Multi-Tenant Org Scoping", "Insert-Only Audit Log"],
   },
   {
     id: "autonomous-optimization",
@@ -109,18 +109,20 @@ const featureIconMap: Record<string, React.ReactNode> = {
 
 export function FeaturesSection() {
   return (
-    <section id="features" className="py-24 bg-white relative">
+    <section id="features" className="py-24 bg-slate-950 relative overflow-hidden border-t border-slate-800">
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-orange-500/5 blur-3xl rounded-full pointer-events-none -z-10" />
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-amber-500/5 blur-3xl rounded-full pointer-events-none -z-10" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-xs font-bold text-orange-700">
-            <Zap className="w-3.5 h-3.5 text-orange-500" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-500/10 border border-orange-500/20 text-xs font-bold text-orange-400">
+            <Zap className="w-3.5 h-3.5 text-orange-400" />
             <span>Production-Grade Architecture</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
             Enterprise Capabilities for <br />
             <span className="text-gradient-primary">Reliable AI Systems</span>
           </h2>
-          <p className="text-slate-600 font-medium text-base sm:text-lg">
+          <p className="text-slate-400 font-medium text-base sm:text-lg">
             AutoRAG combines advanced retrieval, continuous evaluation, observability, governance, and
             enterprise security into a unified platform for building production-ready Retrieval-Augmented
             Generation systems.
@@ -132,42 +134,42 @@ export function FeaturesSection() {
             <div
               key={feat.id}
               id={feat.id}
-              className="group rounded-3xl p-7 flex flex-col justify-between border border-slate-200/90 hover:border-orange-500/70 transition-all duration-300 transform hover:-translate-y-1.5 hover:shadow-2xl bg-white shadow-md cursor-pointer scroll-mt-24"
+              className="group rounded-3xl p-7 flex flex-col justify-between border border-slate-800/90 hover:border-orange-500/50 transition-all duration-300 transform hover:-translate-y-1.5 hover:shadow-2xl bg-slate-900/80 shadow-md cursor-pointer scroll-mt-24"
             >
               <div>
                 <div className="flex items-center justify-between mb-5">
-                  <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center border border-slate-200/80 shadow-xs group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
+                  <div className="w-12 h-12 rounded-2xl bg-slate-800/80 flex items-center justify-center border border-slate-700/80 shadow-xs group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
                     {featureIconMap[feat.icon]}
                   </div>
-                  <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 uppercase tracking-wider">
+                  <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 uppercase tracking-wider">
                     {feat.category}
                   </span>
                 </div>
 
-                <h3 className="text-xl font-extrabold text-slate-900 mb-2 group-hover:text-orange-600 transition-colors">
+                <h3 className="text-xl font-extrabold text-white mb-2 group-hover:text-orange-400 transition-colors">
                   {feat.title}
                 </h3>
 
-                <p className="text-xs text-slate-600 leading-relaxed font-medium mb-6">{feat.description}</p>
+                <p className="text-xs text-slate-400 leading-relaxed font-medium mb-6">{feat.description}</p>
 
                 <div className="space-y-2 mb-6">
                   {feat.highlights.map((hl) => (
-                    <div key={hl} className="flex items-center gap-2 text-xs font-bold text-slate-700">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-orange-500 shrink-0" />
+                    <div key={hl} className="flex items-center gap-2 text-xs font-bold text-slate-300">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-orange-400 shrink-0" />
                       <span>{hl}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+              <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
+                  <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
                     {feat.metricLabel}
                   </span>
-                  <span className="text-lg font-black text-orange-600 font-mono">{feat.metricValue}</span>
+                  <span className="text-lg font-black text-orange-400 font-mono">{feat.metricValue}</span>
                 </div>
-                <div className="w-8 h-8 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center group-hover:bg-orange-500 group-hover:text-white transition-colors">
+                <div className="w-8 h-8 rounded-full bg-orange-500/10 text-orange-400 flex items-center justify-center group-hover:bg-orange-500 group-hover:text-white transition-colors">
                   <ArrowUpRight className="w-4 h-4" />
                 </div>
               </div>

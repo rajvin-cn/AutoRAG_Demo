@@ -76,7 +76,7 @@ export function SemanticSearch({
     <Card className="p-4">
       <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="w-full sm:w-56">
-          <label htmlFor="kb-pipeline" className="mb-1 block text-xs font-medium text-text-3">
+          <label htmlFor="kb-pipeline" className="mb-1 block text-label">
             Search Scope
           </label>
           <select

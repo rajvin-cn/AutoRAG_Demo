@@ -7,6 +7,8 @@ import { ArrowRight } from "lucide-react";
 import { usePipelines } from "@/hooks/use-pipelines";
 import { useDiagnosis } from "@/hooks/use-diagnosis";
 import { pipelineDisplayName } from "@/lib/format";
+import { formatScore } from "@/lib/score";
+import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 import { FailureSummary } from "@/components/diagnoser/FailureSummary";
 import { RootCausePanel } from "@/components/diagnoser/RootCausePanel";
 import { RecommendationList } from "@/components/diagnoser/RecommendationList";
@@ -34,11 +36,30 @@ export function DiagnoserWorkspace() {
   const runId = pipeline?.latest_run?.id ?? null;
   const { score, diagnosis, isLoading, error, refetch } = useDiagnosis(runId);
 
+  // Right-panel "Diagnosis Snapshot" -- this is a single-pipeline drill-down
+  // tool with no fleet-wide history endpoint (see file header), so metrics
+  // reflect the currently selected pipeline's latest run only.
+  const heroMetrics: WorkspaceHeroMetric[] = [
+    { label: "Pipeline", value: pipeline ? pipelineDisplayName(pipeline) : "—" },
+    { label: "Unified Score", value: score ? formatScore(score.unified_score) : "—" },
+    { label: "Failure Types", value: score ? score.failure_taxonomy.length : "—" },
+    { label: "Diagnosis Confidence", value: diagnosis?.confidence != null ? `${Math.round(diagnosis.confidence * 100)}%` : "—" },
+  ];
+
   return (
     <div className="space-y-6">
+      <WorkspaceHero
+        category="Optimization"
+        title="Diagnoser Workspace"
+        description="Failure classification, root cause, and recommended fixes for the selected pipeline's latest evaluation run."
+        snapshotTitle="Diagnosis Snapshot"
+        snapshotScope={pipeline ? "Selected pipeline" : undefined}
+        metrics={heroMetrics}
+      />
+
       {/* Pipeline selector */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-        <label htmlFor="diagnose-pipeline-select" className="text-xs font-medium text-text-3">
+        <label htmlFor="diagnose-pipeline-select" className="text-label">
           Pipeline
         </label>
         <select

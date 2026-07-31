@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ScrollText, ShieldAlert, Rocket, RotateCcw, Clock } from "lucide-react";
 
-import { StatCard } from "@/components/ui/stat-card";
 import { apiClient } from "@/services/api-client";
 import { relativeTime } from "@/lib/format";
+import type { WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 
 interface AuditKpiState {
   total: number | null;
@@ -16,14 +15,16 @@ interface AuditKpiState {
 }
 
 /**
- * Real audit KPI strip (25-Jul-2026, capability-first polish pass). Every
- * number is a real `count` from GET /api/v1/audit-log -- five cheap
+ * Real audit KPIs (25-Jul-2026, capability-first polish pass; 31-Jul-2026:
+ * lifted out of a standalone StatCard strip into this hook so the
+ * WorkspaceHero's "Activity Summary" panel is the one place these render).
+ * Every number is a real `count` from GET /api/v1/audit-log -- five cheap
  * `limit: 1` calls (one per category filter) rather than fetching all rows;
  * "Today" was dropped from scope because the real endpoint has no date
  * filter (see FilterBar.tsx), and computing it honestly would mean fetching
  * every row -- "Most Recent" (a real timestamp) is shown instead.
  */
-export function AuditKpiStrip() {
+export function useAuditKpiMetrics(): { metrics: WorkspaceHeroMetric[]; loading: boolean } {
   const [state, setState] = useState<AuditKpiState>({
     total: null,
     security: null,
@@ -68,18 +69,14 @@ export function AuditKpiStrip() {
 
   const v = (val: number | null) => (loading || val === null ? "—" : val);
 
-  return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-      <StatCard label="Total Events"  value={v(state.total)}       icon={ScrollText}  iconColor="#0EA5E9" />
-      <StatCard label="Security"      value={v(state.security)}    icon={ShieldAlert} iconColor="#F43F5E" />
-      <StatCard label="Deployments"   value={v(state.deployments)} icon={Rocket}      iconColor="#10B981" />
-      <StatCard label="Rollbacks"     value={v(state.rollbacks)}   icon={RotateCcw}   iconColor="#F59E0B" />
-      <StatCard
-        label="Most Recent"
-        value={loading || !state.mostRecent ? "—" : relativeTime(state.mostRecent)}
-        icon={Clock}
-        iconColor="#EA580C"
-      />
-    </div>
-  );
+  return {
+    loading,
+    metrics: [
+      { label: "Total Events", value: v(state.total) },
+      { label: "Security", value: v(state.security) },
+      { label: "Deployments", value: v(state.deployments) },
+      { label: "Rollbacks", value: v(state.rollbacks) },
+      { label: "Most Recent", value: loading || !state.mostRecent ? "—" : relativeTime(state.mostRecent) },
+    ],
+  };
 }

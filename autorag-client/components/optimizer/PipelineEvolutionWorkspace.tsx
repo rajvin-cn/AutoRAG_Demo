@@ -6,7 +6,7 @@ import { usePipelines } from "@/hooks/use-pipelines";
 import { usePipelineVersions } from "@/hooks/use-pipeline-versions";
 import { useDeployment } from "@/hooks/use-deployment";
 import { pipelineDisplayName } from "@/lib/format";
-import type { PipelineVersionSummary } from "@/types";
+import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 import { OptimizationTimeline } from "@/components/optimizer/OptimizationTimeline";
 import { VersionHistoryTable } from "@/components/optimizer/VersionHistoryTable";
 import { VersionTrendCharts } from "@/components/optimizer/VersionTrendCharts";
@@ -33,10 +33,36 @@ export function PipelineEvolutionWorkspace() {
   const { history: deployments, isLoading: deploymentsLoading, error: deploymentsError, refetch: refetchDeployments } =
     useDeployment(selectedId);
 
+  // Right-panel "Evolution Summary" -- same real "Optimization Success" stat
+  // that used to render as its own standalone card in the body (direct
+  // product review's hero redesign: "never duplicate content already shown
+  // below"). v1 (never touched by apply-improvement) has no score_delta and
+  // is excluded from the denominator, same as before.
+  const attempts = versions.filter((v) => v.score_delta !== null);
+  const successes = attempts.filter((v) => (v.score_delta ?? 0) > 0).length;
+  const heroMetrics: WorkspaceHeroMetric[] = [
+    { label: "Total Versions", value: pipeline ? versions.length : "—" },
+    { label: "Current Version", value: pipeline?.current_version ?? "—" },
+    {
+      label: "Optimization Success",
+      value: attempts.length > 0 ? `${successes}/${attempts.length} (${Math.round((successes / attempts.length) * 100)}%)` : "—",
+    },
+    { label: "Deployments", value: pipeline ? deployments.length : "—" },
+  ];
+
   return (
     <div className="space-y-6">
+      <WorkspaceHero
+        category="Optimization"
+        title="Evolution History"
+        description="Real version history for every applied Improver recommendation — score, recall, latency, and cost per version, with a one-click rollback to any earlier version."
+        snapshotTitle="Evolution Summary"
+        snapshotScope={pipeline ? "Selected pipeline" : undefined}
+        metrics={heroMetrics}
+      />
+
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-        <label htmlFor="evolution-pipeline-select" className="text-xs font-medium text-text-3">
+        <label htmlFor="evolution-pipeline-select" className="text-label">
           Pipeline
         </label>
         <select
@@ -81,7 +107,6 @@ export function PipelineEvolutionWorkspace() {
         </EmptyCard>
       ) : (
         <>
-          <OptimizationSuccessStat versions={versions} />
           <Section title="Timeline">
             <OptimizationTimeline versions={versions} currentVersion={pipeline.current_version} />
           </Section>
@@ -113,41 +138,6 @@ export function PipelineEvolutionWorkspace() {
           />
         </Section>
       )}
-    </div>
-  );
-}
-
-/**
- * Real "Optimization Success" stat -- derived entirely from the versions
- * already fetched for this pipeline (score_delta on any version produced by
- * an applied Improver recommendation). Scoped to a single pipeline rather
- * than a fleet-wide Dashboard number: no aggregate endpoint exists across
- * all pipelines' experiment_runs yet, and this stat needs zero new backend
- * work by staying here. v1 (never touched by apply-improvement) has no
- * score_delta and is excluded from the denominator -- it was never an
- * "optimization attempt".
- */
-function OptimizationSuccessStat({ versions }: { versions: PipelineVersionSummary[] }) {
-  const attempts = versions.filter((v) => v.score_delta !== null);
-  if (attempts.length === 0) return null;
-  const successes = attempts.filter((v) => (v.score_delta ?? 0) > 0).length;
-  const pct = Math.round((successes / attempts.length) * 100);
-
-  return (
-    <div className="flex items-center gap-4 rounded-xl border border-border bg-card px-5 py-4">
-      <div>
-        <div className="text-[11px] font-semibold uppercase tracking-wide text-text-3">
-          Optimization Success
-        </div>
-        <div className="mt-1 font-mono text-2xl font-bold text-foreground">
-          {successes} / {attempts.length}
-          <span className="ml-2 text-base font-semibold text-emerald-400">{pct}%</span>
-        </div>
-      </div>
-      <p className="max-w-sm text-xs text-text-3">
-        Applied recommendations that improved the score, out of all applied recommendations for
-        this pipeline.
-      </p>
     </div>
   );
 }

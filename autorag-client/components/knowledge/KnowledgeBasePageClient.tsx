@@ -35,11 +35,11 @@ import { Layers, Sparkles, FileText } from "lucide-react";
 
 import { apiClient } from "@/services/api-client";
 import { usePipelines } from "@/hooks/use-pipelines";
+import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 import { SemanticSearch } from "@/components/knowledge/SemanticSearch";
 import { ChunkResultList } from "@/components/knowledge/ChunkResultList";
 import { AiSummaryPanel } from "@/components/knowledge/AiSummaryPanel";
 import { RetrievalPipeline } from "@/components/retrieval/RetrievalPipeline";
-import { SummaryCards } from "@/components/knowledge/SummaryCards";
 import { CollectionsTable } from "@/components/knowledge/CollectionsTable";
 import { IndexHealthCard } from "@/components/knowledge/IndexHealthCard";
 import { FailedDocumentsPanel } from "@/components/knowledge/FailedDocumentsPanel";
@@ -52,8 +52,7 @@ import {
   computeIndexHealth,
   deriveCollections,
   statusDistribution,
-  STATUS_LABEL,
-  type IndexHealth,
+  formatBytes,
 } from "@/lib/knowledge";
 import { relativeTime } from "@/lib/format";
 import type { Document, DocumentDetail, RetrievedChunk, RetrievalStage } from "@/types";
@@ -138,8 +137,32 @@ export function KnowledgeBasePageClient() {
     }
   }
 
+  // Right-panel "Knowledge Summary" -- same real stats() the Overview tab's
+  // SummaryCards + KnowledgeHealthWidget used to render as two separate,
+  // partly-overlapping card rows (direct product review's hero redesign:
+  // "never duplicate content already shown below"). Both are removed from
+  // the Overview tab body below; this is now their one home.
+  const heroMetrics: WorkspaceHeroMetric[] = docsLoading
+    ? [{ label: "Documents", value: "—" }]
+    : [
+        { label: "Documents", value: stats.totalDocuments },
+        { label: "Collections", value: collections.length },
+        { label: "Total Chunks", value: stats.totalChunks.toLocaleString() },
+        { label: "Retrieval Readiness", value: `${Math.round(stats.retrievalReadiness * 100)}%` },
+        { label: "Storage Used", value: formatBytes(stats.storageBytes) },
+        { label: "Last Upload", value: relativeTime(stats.lastUploadedAt) },
+      ];
+
   return (
     <div className="space-y-6">
+      <WorkspaceHero
+        category="Knowledge"
+        title="Knowledge Base"
+        description="Central hub for managing, organizing, and exploring enterprise knowledge. Documents are indexed here after ingestion and become available for semantic retrieval and AI-powered search."
+        snapshotTitle="Knowledge Summary"
+        metrics={heroMetrics}
+      />
+
       <div className="flex flex-wrap gap-1 border-b border-border text-xs">
         {(
           [
@@ -165,13 +188,6 @@ export function KnowledgeBasePageClient() {
 
       {tab === "overview" && (
         <div className="space-y-4">
-          <SummaryCards stats={stats} isLoading={docsLoading} />
-          <KnowledgeHealthWidget
-            health={health}
-            collections={collections.length}
-            documents={documents.length}
-            lastUploadedAt={stats.lastUploadedAt}
-          />
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -278,55 +294,6 @@ export function KnowledgeBasePageClient() {
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-/** Overview's at-a-glance health strip — reuses the same computeIndexHealth
- * result already shown in full on the Index Health tab, plus real platform
- * constants (embedding model, vector store are fixed infra facts, not
- * per-document data that could be wrong). No fabricated metrics. */
-function KnowledgeHealthWidget({
-  health,
-  collections,
-  documents,
-  lastUploadedAt,
-}: {
-  health: IndexHealth;
-  collections: number;
-  documents: number;
-  lastUploadedAt: string | null;
-}) {
-  const dotColor =
-    health.status === "healthy" ? "bg-green-400" : health.status === "warning" ? "bg-amber-400" : "bg-red-400";
-  const textColor =
-    health.status === "healthy" ? "text-green-400" : health.status === "warning" ? "text-amber-400" : "text-red-500";
-
-  const fields: { label: string; value: string }[] = [
-    { label: "Last Indexed", value: relativeTime(lastUploadedAt) },
-    { label: "Embedding Model", value: "Gemini Embedding 2" },
-    { label: "Vector Store", value: "Supabase pgvector" },
-    { label: "Collections", value: collections.toLocaleString() },
-    { label: "Documents", value: documents.toLocaleString() },
-  ];
-
-  return (
-    <div className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-foreground">Knowledge Health</h3>
-        <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${textColor}`}>
-          <span className={`h-2 w-2 rounded-full ${dotColor}`} aria-hidden="true" />
-          {STATUS_LABEL[health.status]}
-        </span>
-      </div>
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-2.5 sm:grid-cols-5">
-        {fields.map((f) => (
-          <div key={f.label}>
-            <dt className="text-[11px] text-text-3">{f.label}</dt>
-            <dd className="text-xs font-medium text-foreground">{f.value}</dd>
-          </div>
-        ))}
-      </dl>
     </div>
   );
 }

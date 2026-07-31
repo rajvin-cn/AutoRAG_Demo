@@ -1,7 +1,7 @@
 "use client";
 
+import Image from "next/image";
 import { ArrowRight, Play, ShieldCheck, Sparkles, Cpu, Layers } from "lucide-react";
-import { AgentOrchestratorWheel } from "./AgentOrchestratorWheel";
 import { AutoRagIcon } from "./chatbot/AutoRagIcon";
 
 interface HeroSectionProps {
@@ -11,7 +11,7 @@ interface HeroSectionProps {
 
 export function HeroSection({ onOpenSandbox, onOpenChat }: HeroSectionProps) {
   return (
-    <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden bg-dark-mesh">
+    <section className="relative pt-24 pb-14 md:pt-28 md:pb-20 overflow-hidden bg-dark-mesh">
       <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[800px] h-[450px] bg-gradient-to-tr from-orange-500/10 via-amber-500/10 to-orange-600/10 blur-3xl rounded-full pointer-events-none -z-10 animate-float-glow" />
       <div className="absolute top-1/3 -left-32 w-96 h-96 bg-amber-500/10 blur-3xl rounded-full pointer-events-none -z-10" />
       <div className="absolute bottom-10 -right-32 w-96 h-96 bg-orange-500/10 blur-3xl rounded-full pointer-events-none -z-10" />
@@ -82,13 +82,26 @@ export function HeroSection({ onOpenSandbox, onOpenChat }: HeroSectionProps) {
             </div>
           </div>
 
-          {/* Orbital 9-agent orchestrator — hero visual centerpiece. self-start:
-              the grid's items-center was vertically centering this column
-              against the (taller) text column, pushing the wheel down far
-              enough that its bottom nodes got cut off by the section's
-              overflow-hidden edge -- pin it to the top of the row instead. */}
+          {/* 9-agent orchestrator visual — static image (animation redesign
+              paused, see AGENT_WHEEL_REDESIGN_NOTES.md). self-start: the
+              grid's items-center was vertically centering this column
+              against the (taller) text column, pushing it down far enough
+              to get cut off by the section's overflow-hidden edge -- pin it
+              to the top of the row instead. */}
           <div className="self-start -mt-6 sm:-mt-10">
-            <AgentOrchestratorWheel />
+            {/* The source PNG has a flat near-black background, while this
+                section uses .bg-dark-mesh (a lighter radial gradient) —
+                without feathering, the image shows as a visible rectangle.
+                Mask fades the image's own edges to transparent so it blends
+                into the mesh instead of showing a hard seam. */}
+            <Image
+              src="/AutoRAG_agentsimage.png"
+              alt="AutoRAG Architect's 9-agent orchestrator — Ingestion, Query Rewriter, Builder, Context Compressor, Evaluator, Observer, Diagnoser, Improver, and Deployer arranged around a central orchestrator hub"
+              width={500}
+              height={500}
+              className="w-full max-w-[500px] mx-auto h-auto [mask-image:radial-gradient(closest-side,black_62%,transparent_100%)] [-webkit-mask-image:radial-gradient(closest-side,black_62%,transparent_100%)]"
+              priority
+            />
           </div>
         </div>
       </div>

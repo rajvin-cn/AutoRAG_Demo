@@ -211,7 +211,8 @@ export function SolutionsSection() {
   const currentSolution = SOLUTIONS.find((s) => s.id === activeTab) ?? SOLUTIONS[0];
 
   return (
-    <section id="solutions" className="py-24 bg-slate-950 relative border-t border-slate-800">
+    <section id="solutions" className="py-24 bg-slate-950 relative overflow-hidden border-t border-slate-800">
+      <div className="absolute top-0 right-1/4 w-96 h-96 bg-amber-500/5 blur-3xl rounded-full pointer-events-none -z-10" />
       <div className="absolute top-1/4 left-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 right-0 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl pointer-events-none" />
 

@@ -45,7 +45,10 @@ const ACCEPTED_TYPES = [
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 
 // Display labels, in the same order as ACCEPTED_TYPES -- keep both in sync.
-const ACCEPTED_TYPE_LABELS = ["PDF", "DOCX", "TXT", "MD"];
+// Exported so other real-data consumers (e.g. the Configurator wizard's
+// Pipeline Summary "What's Next" formats chip row) show the same accepted
+// types instead of a second, driftable hardcoded list.
+export const ACCEPTED_TYPE_LABELS = ["PDF", "DOCX", "TXT", "MD"];
 
 export default function UploadPanel({ onUploadComplete, projectId, pipelinesLoading = false }: UploadPanelProps) {
   const [uploads, setUploads] = useState<UploadProgress[]>([]);

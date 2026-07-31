@@ -17,6 +17,10 @@ function mean(values: Array<number | null>): number | null {
 export interface DashboardAIQuality {
   avgUnifiedScore: number | null;
   avgFaithfulness: number | null;
+  /** Mean of ExperimentApiRecord.recall (RAGAS context recall, measured every run) -- real field, just not previously aggregated here. */
+  avgRecall: number | null;
+  /** Mean of ExperimentApiRecord.latency_p95_ms, ms -- null entries excluded, never treated as 0. */
+  avgLatencyP95Ms: number | null;
   sampleCount: number;
 }
 
@@ -26,6 +30,8 @@ export function computeDashboardAIQuality(experiments: ExperimentApiRecord[]): D
   return {
     avgUnifiedScore: mean(experiments.map((e) => e.unified_score)),
     avgFaithfulness: mean(experiments.map((e) => e.faithfulness)),
+    avgRecall: mean(experiments.map((e) => e.recall)),
+    avgLatencyP95Ms: mean(experiments.map((e) => e.latency_p95_ms)),
     sampleCount: scored.length,
   };
 }

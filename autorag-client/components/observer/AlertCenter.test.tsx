@@ -17,7 +17,7 @@ describe("AlertCenter", () => {
         pipelineLabel: "Support · v1.0",
         severity: "critical",
         category: "Hallucination",
-        message: "Faithfulness 0.40 below 0.5 hard-block gate.",
+        message: "Faithfulness 0.40 below 0.70 hard-block gate.",
       },
     ];
     render(<AlertCenter alerts={alerts} />);

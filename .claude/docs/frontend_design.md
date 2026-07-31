@@ -124,30 +124,58 @@ Color is how the user reads the closed loop at a glance — use consistently, do
 
 Unchanged by the light/dark flip.
 
+**Corrected 31-Jul-2026** (Phase 2 typography tokenization audit): this section
+previously still named Space Grotesk as the heading font, but the real
+implementation moved to Plus Jakarta Sans in the 26-Jul-2026 warm retheme
+(`app/layout.tsx`, `tailwind.config.ts`) and this doc was never updated to
+match — a real doc-vs-code drift, not a stylistic choice. The values below
+now reflect what's actually live.
+
 ```css
-/* Headings */
-font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+/* Headings + Body/UI — both font-head and font-sans resolve to the same
+   family (tailwind.config.ts's `heading`/`body` SOT aliases agree) */
+font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
-/* Body + UI */
-font-family: 'Inter', system-ui, -apple-system, sans-serif;
-
-/* Monospace (metrics, trace IDs, code) */
-font-family: 'JetBrains Mono', 'Fira Code', monospace;
+/* Monospace (metrics, trace IDs, code) — unchanged */
+font-family: 'JetBrains Mono', monospace;
 ```
 
-> Next.js `next/font` must load these. Never link CDN URLs (CSP blocks them).
+> Next.js `next/font` must load these (see `app/layout.tsx`). Never link CDN URLs (CSP blocks them).
+> Space Grotesk (`--font-space-grotesk`) and Inter (`--font-inter`) are still loaded for
+> any not-yet-retheme'd screen that references them directly, but neither is the
+> `font-head`/`font-sans` default anymore — don't reach for them in new code.
 
-| Role | Size | Weight | Tailwind |
-|------|------|--------|---------|
-| Display | 48–64px | 800 | `text-5xl font-extrabold` |
-| Page title | 32px | 700 | `text-3xl font-bold` |
-| Section heading | 24px | 700 | `text-2xl font-bold` |
-| Card heading | 20px | 600 | `text-xl font-semibold` |
-| Body | 14px | 400 | `text-sm` |
-| Label | 11–12px | 500–600 | `text-xs font-medium` |
-| Caption / tag | 10px | 500 | `text-[10px] font-medium` |
-| Eyebrow | 10–11px uppercase | 600 | `text-[10px] uppercase tracking-widest` |
-| Metric / score | 28–48px | 700 | `text-4xl font-bold tabular-nums` |
+| Role | Size | Weight | Tailwind | Semantic class (`app/globals.css`) |
+|------|------|--------|---------|---------|
+| Display | 48px | 800 | `text-5xl font-extrabold` | `.text-display` |
+| Page title | 32px | 700 | `text-3xl font-bold` | `.text-page-title` |
+| Section heading | 24px | 700 | `text-2xl font-bold` | `.text-section-heading` |
+| Card heading | 20px | 600 | `text-xl font-semibold` | `.text-card-heading` |
+| Body | 14px | 400 | `text-sm` | `.text-body` |
+| Label | 12px | 500 | `text-xs font-medium` | `.text-label` |
+| Caption / tag | 10px | 500 | `text-[10px] font-medium` | `.text-caption` |
+| Eyebrow | 10px uppercase, 0.15em tracking | 700 | `text-[10px] uppercase tracking-[0.15em] font-bold` | `.eyebrow` |
+| Metric / score | 36px, mono, tabular-nums | 700 | `text-4xl font-bold font-mono tabular-nums` | `.text-metric` |
+
+The semantic classes are the source of truth going forward — new code should
+reach for `.text-page-title` etc. rather than re-deriving the Tailwind
+combination each time. Font-family is intentionally omitted from each class
+definition since `font-sans`/`font-head`/`font-mono` already resolve
+correctly project-wide.
+
+**Known gap (31-Jul-2026 audit):** several real, repeated ad hoc patterns
+across the app don't cleanly map to any row above and were deliberately left
+unmigrated rather than force-fit (would shift rendered size/weight):
+`text-lg font-semibold` (18px card headings, 8 occurrences), `text-xs
+font-semibold uppercase tracking-wide` (12px/600 labels, ~26 occurrences,
+one weight step above `.text-label`), `font-mono text-3xl font-black
+tabular-nums` (30px/900 metrics, one step below `.text-metric` on both size
+and weight), and `PageHero.tsx`/`WelcomeHero.tsx`'s hero titles (weight 900
+vs. the Page Title role's 700). None of these have accumulated enough
+consistent repetition yet to justify a new named token (e.g. a `-sm`/`-lg`
+variant) per Rule 25's own "don't introduce a new role without proven need"
+discipline — revisit if a future audit finds the same combination recurring
+even more heavily.
 
 ---
 

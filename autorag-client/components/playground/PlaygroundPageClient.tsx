@@ -5,6 +5,7 @@ import { Play, FlaskConical, Loader2 } from "lucide-react";
 import { apiClient } from "@/services/api-client";
 import { usePipelines } from "@/hooks/use-pipelines";
 import { pipelineDisplayName } from "@/lib/format";
+import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 import type { RetrievalResult, QueryAnswerResult } from "@/types";
 
 /* Light theme (13-Jul-2026 contrast correction) -- was a dark-gradient card
@@ -88,8 +89,35 @@ export function PlaygroundPageClient() {
     }
   };
 
+  // Right-panel "Query Snapshot" -- like Retrieval Explorer, this is ad-hoc
+  // testing with no real fleet-wide history endpoint, so metrics reflect the
+  // single most recent test run rather than an invented aggregate.
+  const heroMetrics: WorkspaceHeroMetric[] = result
+    ? [
+        { label: "Chunks Retrieved", value: result.retrieved_chunks.length },
+        { label: "Latency", value: `${result.total_latency_ms}ms` },
+        { label: "Recall@5", value: result.recall_at_5_measured && result.recall_at_5 !== null ? result.recall_at_5.toFixed(3) : "Not measured" },
+        { label: "Answer Generated", value: answerLoading ? "Generating…" : answer ? "Yes" : answerError ? "Failed" : "—" },
+      ]
+    : [
+        { label: "Chunks Retrieved", value: "—" },
+        { label: "Latency", value: "—" },
+        { label: "Recall@5", value: "—" },
+        { label: "Answer Generated", value: "—" },
+      ];
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+
+      <WorkspaceHero
+        category="Retrieval"
+        title="Query Playground"
+        description="Safely test end-to-end RAG responses before deploying your pipeline. Run queries, inspect retrieved context, and review answer quality without affecting production or the Unified Score gate."
+        snapshotTitle="Query Snapshot"
+        snapshotScope={result ? "Last query" : undefined}
+        metrics={heroMetrics}
+        snapshotFooter={result ? undefined : "Run a query below to see live results."}
+      />
 
       {/* Sandbox banner */}
       <div style={{

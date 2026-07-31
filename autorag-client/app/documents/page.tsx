@@ -11,11 +11,7 @@ import { AppShell } from "@/components/layout/AppShell";
 
 export default function DocumentsPage() {
   return (
-    <AppShell
-      title="Upload Documents"
-      description="Drop a PDF, DOCX or TXT below — the Ingestion agent parses it, masks PII, chunks it, and embeds it into your pipeline automatically."
-      mode="builder"
-    >
+    <AppShell hideHeaderBar mode="builder">
       <div className="flex flex-col gap-6">
         {/* Client Component with Suspense boundary */}
         <Suspense fallback={<DocumentsLoadingSkeleton />}>

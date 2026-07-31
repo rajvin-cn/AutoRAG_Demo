@@ -19,19 +19,19 @@ export function ScreensShowcase() {
   const selectedScreen = PLATFORM_SCREENS.find((s) => s.id === activeScreenId) ?? PLATFORM_SCREENS[0];
 
   return (
-    <section id="screens" className="py-24 bg-light-mesh relative border-y border-slate-200">
+    <section id="screens" className="py-24 bg-slate-950 relative border-y border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto space-y-4 mb-14">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-indigo-700 shadow-sm">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-bold text-indigo-400 backdrop-blur-sm">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Platform Screens</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
             One Dashboard, <br />
             <span className="text-gradient-brand">Every Stage of the Loop</span>
           </h2>
-          <p className="text-slate-600 font-medium text-base sm:text-lg">
+          <p className="text-slate-400 font-medium text-base sm:text-lg">
             From configuration to deployment, every agent has a real screen backed by the live API — not a mockup.
           </p>
         </div>
@@ -45,7 +45,7 @@ export function ScreensShowcase() {
                 key={sc.id}
                 onClick={() => setActiveScreenId(sc.id)}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
-                  isActive ? "bg-indigo-600 text-white shadow-md" : "bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80"
+                  isActive ? "bg-indigo-600 text-white shadow-md" : "bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800"
                 }`}
               >
                 {screenIconMap[sc.icon]}
@@ -56,31 +56,31 @@ export function ScreensShowcase() {
         </div>
 
         {/* Screen Showcase Container */}
-        <div className="glass-panel-light rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xl bg-white relative overflow-hidden">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-200/80">
+        <div className="rounded-3xl p-6 sm:p-8 border border-slate-800/90 shadow-2xl bg-slate-900/60 relative overflow-hidden">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-800/80">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center">
                 {screenIconMap[selectedScreen.icon]}
               </div>
               <div>
-                <span className="text-[11px] uppercase tracking-wider font-extrabold text-indigo-600">
+                <span className="text-[11px] uppercase tracking-wider font-extrabold text-indigo-400">
                   {selectedScreen.category}
                 </span>
-                <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">{selectedScreen.title}</h3>
+                <h3 className="text-xl sm:text-2xl font-extrabold text-white">{selectedScreen.title}</h3>
               </div>
             </div>
-            <p className="text-xs text-slate-500 font-medium max-w-md sm:text-right">{selectedScreen.tagline}</p>
+            <p className="text-xs text-slate-400 font-medium max-w-md sm:text-right">{selectedScreen.tagline}</p>
           </div>
 
           {/* Stats Bar */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
             {selectedScreen.mockStats.map((st) => (
-              <div key={st.label} className="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div key={st.label} className="p-4 rounded-xl bg-slate-800/60 border border-slate-700/70">
                 <span className="text-[11px] text-slate-500 font-bold uppercase tracking-wider block mb-1">{st.label}</span>
                 <div className="flex items-baseline justify-between">
-                  <span className="text-xl font-extrabold text-slate-900 font-mono">{st.value}</span>
+                  <span className="text-xl font-extrabold text-white font-mono">{st.value}</span>
                   {st.trend && (
-                    <span className="text-xs font-extrabold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">{st.trend}</span>
+                    <span className="text-xs font-extrabold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">{st.trend}</span>
                   )}
                 </div>
               </div>

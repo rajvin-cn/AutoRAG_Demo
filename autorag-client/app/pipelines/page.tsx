@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { Plus, RefreshCw, AlertCircle, Loader2, Upload, Settings2, Gauge, Rocket, MoreVertical, Trash2, ExternalLink, X, AlertTriangle, Search, FileText } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 import { usePipelines } from "@/hooks/use-pipelines";
 import { apiClient } from "@/services/api-client";
 import { relativeTime } from "@/lib/format";
@@ -70,17 +71,8 @@ function ScoreBadge({ score }: { score: number | null }) {
   return (
     <span className="inline-flex flex-col leading-tight">
       <span className={`text-sm font-mono font-bold ${color}`}>{formatScorePercent(score)}</span>
-      <span className={`text-[10px] font-medium ${color}`}>{scoreBandLabel(score)}</span>
+      <span className={`text-caption ${color}`}>{scoreBandLabel(score)}</span>
     </span>
-  );
-}
-
-function KpiTile({ label, value }: { label: string; value: string | number }) {
-  return (
-    <div className="rounded-xl border border-border bg-white px-4 py-3">
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</div>
-      <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-foreground">{value}</div>
-    </div>
   );
 }
 
@@ -207,25 +199,33 @@ export default function PipelinesPage() {
   const toggleOne = (id: string) =>
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
-  return (
-    <AppShell title="Pipelines" description="Build, monitor and deploy enterprise RAG pipelines.">
-      <div className="space-y-6">
+  // Right-panel "Pipeline Summary" -- same real aggregates the old KpiTile
+  // row below used to render (direct product review's hero redesign: "never
+  // duplicate content already shown below"), now live in the hero instead of
+  // a second copy on the page body. Average Score / Last Deployment stay
+  // "—" when there's no real data yet rather than showing a fabricated 0.
+  const heroMetrics: WorkspaceHeroMetric[] = !isLoading
+    ? [
+        { label: "Total Pipelines", value: pipelines.length },
+        { label: "Healthy", value: healthy },
+        { label: "Production", value: production },
+        { label: "Draft", value: draft },
+        { label: "Avg. Unified Score", value: avgScore !== null ? `${Math.round(avgScore * 100)}%` : "—" },
+        { label: "Last Deployment", value: lastDeploymentAt ? relativeTime(lastDeploymentAt) : "—" },
+      ]
+    : [{ label: "Total Pipelines", value: "—" }];
 
-        {/* KPI row -- real counts/aggregates, replacing the old three-item
-            mini-stats strip (per direct product review: "answers only 'what
-            pipelines do I have', not whether they're healthy or in
-            production"). Average Score / Last Deployment are omitted (—)
-            when there's no real data yet rather than showing a fabricated 0. */}
-        {!isLoading && pipelines.length > 0 && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
-            <KpiTile label="Pipelines" value={pipelines.length} />
-            <KpiTile label="Healthy" value={healthy} />
-            <KpiTile label="Production" value={production} />
-            <KpiTile label="Draft" value={draft} />
-            <KpiTile label="Avg. Unified Score" value={avgScore !== null ? `${Math.round(avgScore * 100)}%` : "—"} />
-            <KpiTile label="Last Deployment" value={lastDeploymentAt ? relativeTime(lastDeploymentAt) : "—"} />
-          </div>
-        )}
+  return (
+    <AppShell hideHeaderBar>
+      <div className="space-y-6">
+        <WorkspaceHero
+          category="Pipeline Studio"
+          title="Pipelines"
+          description="Build, monitor and deploy enterprise RAG pipelines."
+          primaryCta={{ href: "/configurator", label: "New Pipeline" }}
+          snapshotTitle="Pipeline Summary"
+          metrics={heroMetrics}
+        />
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">

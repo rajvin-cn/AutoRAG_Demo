@@ -35,7 +35,7 @@ export function ThemePanel() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold">Theme</h2>
+        <h2 className="text-card-heading">Theme</h2>
         <p className="text-sm text-muted-foreground mt-1">
           Customize the appearance of the AutoRAG Architect dashboard.
         </p>

@@ -39,7 +39,8 @@ export function DocsSection() {
   }, [search]);
 
   return (
-    <section id="docs" className="py-24 bg-slate-900 relative border-t border-slate-800">
+    <section id="docs" className="py-24 bg-slate-900 relative overflow-hidden border-t border-slate-800">
+      <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-sky-500/5 blur-3xl rounded-full pointer-events-none -z-10" />
       <div className="absolute top-1/3 right-10 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-12">
@@ -246,7 +247,7 @@ Content-Type: application/json
                   <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
                     <div className="text-xs font-mono font-bold text-orange-400">1. Unified Score</div>
                     <p className="text-xs text-slate-300">
-                      0.25×Recall + 0.35×Quality + 0.25×Faithfulness − 0.10×Latency − 0.05×Cost. ≥0.85 auto-deploys, 0.70–0.84 requires human approval, &lt;0.70 is a hard block.
+                      0.25×Recall + 0.35×Quality + 0.25×Faithfulness − 0.10×Latency − 0.05×Cost. ≥0.85 auto-deploys, 0.70–0.84 requires human approval, &lt;0.70 triggers the Diagnoser + Improver retry loop.
                     </p>
                   </div>
 
@@ -260,7 +261,7 @@ Content-Type: application/json
                   <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
                     <div className="text-xs font-mono font-bold text-emerald-400">3. Adversarial</div>
                     <p className="text-xs text-slate-300">
-                      A 10-question unanswerable benchmark. Faithfulness below 0.5 hard-blocks deployment regardless of total score.
+                      A 10-question unanswerable benchmark. Faithfulness below 0.70 hard-blocks deployment regardless of total score — a separate, non-bypassable rule from the Unified Score gate above.
                     </p>
                   </div>
                 </div>

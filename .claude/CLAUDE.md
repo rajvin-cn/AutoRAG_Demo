@@ -80,10 +80,12 @@ flowchart TB
   end
 
   subgraph ai["AI Plane"]
+    EURI[EURI Gateway -- OpenAI-compatible, default transport]
     GEM[Google Gemini Flash 3.5]
     KIMI[KiMi K2.6 fallback]
     GEM_EMB[Gemini Embedding 2]
     COH[Cohere Rerank v3]
+    EURI --> GEM & KIMI & GEM_EMB
   end
 
   subgraph third["Integrations"]
@@ -99,7 +101,7 @@ flowchart TB
   ECS_API --> SB_STG
   ECS_API --> REDIS
   REDIS --> ECS_WF
-  ECS_WF --> GEM & KIMI & GEM_EMB & COH & SB_VEC
+  ECS_WF --> EURI & COH & SB_VEC
   ECS_API --> SG & WA & MLF
   ECS_API --> PROM --> GRAF
 ```
@@ -117,8 +119,9 @@ flowchart TB
 | Vector Database            | Supabase Vector (pgvector)                                              | Shared `pipeline_chunks` table, versioned partitions (Version 4.0)                     |
 | Object Storage             | Supabase Storage                                                        | Doc ingestion + pipeline snapshots               |
 | Cache / Queue              | Redis                                                                   | Cache, rate limiting, short-lived coordination/locks — **not** a task queue and **not** a LangGraph checkpoint store (corrected 26-Jul-2026: no `checkpoints` table exists in the live database, confirmed via direct query; see MEMORY.md L-015/L-020) |
-| Primary LLM                | Gemini Flash 3.5 (primary) → KiMi K2.6 (fallback) → Gemini 3.5        | Failover chain — the **default** when no provider-specific env vars are set; fully configurable per environment via `CHAT_PROVIDER_ORDER` since 17-Jul-2026 (`resolve_chat_provider_chain()` in `app/core/config.py`) |
-| Embeddings                 | Gemini Embedding 2                                                      | Production embedding standard                    |
+| LLM Gateway                | **EURI** (`api.euron.one`, OpenAI-compatible) — default transport for every chat/embedding call unless a provider-specific `*_BASE_URL` override is explicitly set (`app/core/config.py`'s `resolve_gemini()`/`resolve_kimi()`) | Single-key routing for the failover chain below; corrected 31-Jul-2026 — this row and the architecture diagram previously omitted EURI entirely, implying direct Google/KiMi calls. `EURI_API_KEY` (or the legacy `GEMINI_API_KEY`/`KIMI_API_KEY` fallback) is the one credential that matters in this mode; a real, paid tier is required in production (see `KI-001` — free-tier EURI has a 100k-token/day embedding quota) |
+| Primary LLM                | **Code default** (`Settings.chat_provider_order`): Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5, all via EURI. **Currently active in the real, shared `.env`** (confirmed 31-Jul-2026): `CHAT_PROVIDER_ORDER=groq,gemini,kimi` — Groq direct (`llama-3.3-70b-versatile`) primary, Gemini via a direct-Google bypass (`GEMINI_BASE_URL` set) second, EURI-routed KiMi third. This override dates to 18-Jul-2026, when EURI's free-tier daily quota (100k tokens) was exhausted mid-session (`KI-001`) — the team moved Groq to primary and bypassed EURI for Gemini rather than wait for the next day's reset. Both orderings are valid, fully-supported configurations; which one is live is a `.env` fact, not a code fact — check `CHAT_PROVIDER_ORDER` in the actual environment before assuming either. | Failover chain, resolved by `CHAT_PROVIDER_ORDER` (`resolve_chat_provider_chain()` in `app/core/config.py`, since 17-Jul-2026); the direct-provider bypass (skip EURI, call Gemini/KiMi/Groq APIs directly) is opt-in via `*_BASE_URL` env vars, also added 17-Jul-2026 |
+| Embeddings                 | Gemini Embedding 2, routed via EURI by default                          | Production embedding standard; frozen at 768 dimensions regardless of transport |
 | Reranking                  | Cohere Rerank v3 → BGE-Reranker (fallback)                              | Cross-encoder retrieval filter                   |
 | PII Masking                | Custom PII Detection & Masking Functions                                | Mandatory at ingestion boundary                  |
 | Experiment Tracking        | MLflow                                                                  | Hyperparameter + score history                   |

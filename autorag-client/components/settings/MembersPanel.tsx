@@ -16,7 +16,7 @@ export function MembersPanel() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold">Members</h2>
+        <h2 className="text-card-heading">Members</h2>
         <p className="text-sm text-muted-foreground mt-1">
           Manage team members, roles, and access control.
         </p>

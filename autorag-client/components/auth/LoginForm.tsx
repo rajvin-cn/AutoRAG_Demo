@@ -50,7 +50,7 @@ export function LoginForm() {
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
       {/* Header */}
       <div className="space-y-1">
-        <h2 className="text-xl font-semibold text-slate-50">Welcome back</h2>
+        <h2 className="text-card-heading text-slate-50">Welcome back</h2>
         <p className="text-sm text-text-3">
           Sign in to access your RAG pipelines and evaluation runs.
         </p>
@@ -89,7 +89,7 @@ export function LoginForm() {
 
       {/* Email */}
       <div className="space-y-1.5">
-        <label htmlFor="login-email" className="block text-xs font-medium text-text-3 uppercase tracking-wide">
+        <label htmlFor="login-email" className="block text-label uppercase tracking-wide">
           Email address
         </label>
         <input
@@ -107,7 +107,7 @@ export function LoginForm() {
       {/* Password */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <label htmlFor="login-password" className="block text-xs font-medium text-text-3 uppercase tracking-wide">
+          <label htmlFor="login-password" className="block text-label uppercase tracking-wide">
             Password
           </label>
           <Link

@@ -364,7 +364,7 @@ export function PipelineRunView({ pipelineId }: { pipelineId: string }) {
         <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
           <div className="mb-6 flex items-baseline justify-between">
             <div>
-              <h2 className="text-xl font-semibold text-foreground">{pipelineDisplayName(pipeline)}</h2>
+              <h2 className="text-card-heading text-foreground">{pipelineDisplayName(pipeline)}</h2>
               <p className="mt-0.5 font-mono text-xs text-text-3">Run {runId}</p>
             </div>
             <span

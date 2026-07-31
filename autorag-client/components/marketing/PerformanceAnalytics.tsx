@@ -15,7 +15,21 @@ import {
   CartesianGrid,
   Legend,
 } from "recharts";
-import { Activity, Zap, TrendingUp, ShieldCheck, Clock, ArrowDownRight, ArrowUpRight, Play, Pause } from "lucide-react";
+import { Activity, Zap, TrendingUp, ShieldCheck, Clock, ArrowDownRight, ArrowUpRight, Play, Pause, CheckCircle2 } from "lucide-react";
+import { AGENTS_DATA } from "@/lib/marketing-data";
+
+// Illustrative activity log — each line is derived from a real agent's real
+// responsibility (see AGENTS_DATA / .claude/CLAUDE.md), not invented
+// capabilities. Ticks alongside the simulator, same honesty boundary as the
+// rest of this component (illustrative, not live telemetry).
+const ACTIVITY_EVENTS = [
+  "Query Rewriter clarified an ambiguous query",
+  "Builder selected hybrid dense + BM25 retrieval",
+  "Context Compressor trimmed context to token budget",
+  "Evaluator computed Unified Score + RAGAS metrics",
+  "Observer checked latency against the 5-run drift window",
+  "Improver generated a candidate configuration variant",
+];
 
 // Illustrative benchmark data (simulated, not live production telemetry) —
 // ported verbatim from the provided design source, including the live-tick
@@ -68,10 +82,23 @@ export function PerformanceAnalytics() {
   const [timeHorizon, setTimeHorizon] = useState<"60s" | "24h" | "7d" | "30d">("60s");
   const [isLiveStreaming, setIsLiveStreaming] = useState<boolean>(true);
   const [chartData, setChartData] = useState<ChartPoint[]>(historicalData["60s"]);
+  const [activeEventIndex, setActiveEventIndex] = useState(0);
+  const [activeAgentIndex, setActiveAgentIndex] = useState(0);
 
   useEffect(() => {
     setChartData(historicalData[timeHorizon]);
   }, [timeHorizon]);
+
+  // Cycles the activity log + the highlighted agent in the status row —
+  // purely illustrative UI motion, tied to the same simulator disclosure
+  // as the rest of this component.
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setActiveEventIndex((i) => (i + 1) % ACTIVITY_EVENTS.length);
+      setActiveAgentIndex((i) => (i + 1) % AGENTS_DATA.length);
+    }, 2500);
+    return () => clearInterval(interval);
+  }, []);
 
   // Live streaming tick generator for '60s' mode
   useEffect(() => {
@@ -116,7 +143,7 @@ export function PerformanceAnalytics() {
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-400 text-xs font-mono font-bold mb-2">
             <Activity className="w-3.5 h-3.5 animate-pulse" />
-            <span>REAL-TIME PERFORMANCE ENGINE</span>
+            <span>PERFORMANCE SIMULATOR</span>
           </div>
           <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center gap-2">
             <span>RAG Query Analytics</span>
@@ -125,7 +152,7 @@ export function PerformanceAnalytics() {
             </span>
           </h3>
           <p className="text-xs text-slate-400 font-medium mt-1">
-            Continuous autonomous benchmarking against standard naive RAG pipelines.
+            Illustrative benchmark vs. a standard naive RAG pipeline — simulated for demonstration, not live production telemetry.
           </p>
         </div>
 
@@ -159,6 +186,25 @@ export function PerformanceAnalytics() {
             ))}
           </div>
         </div>
+      </div>
+
+      {/* Agent Status Row — the real 9-agent loop, cycling highlight shows
+          one agent "active" at a time (illustrative motion, not a live
+          execution trace). */}
+      <div className="flex flex-wrap items-center gap-2 py-4 relative z-10">
+        {AGENTS_DATA.map((agent, i) => (
+          <div
+            key={agent.id}
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors ${
+              i === activeAgentIndex
+                ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                : "bg-slate-900/60 border-slate-800 text-slate-500"
+            }`}
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${i === activeAgentIndex ? "bg-emerald-400 animate-pulse" : "bg-slate-600"}`} />
+            <span>{agent.name.replace(" Agent", "")}</span>
+          </div>
+        ))}
       </div>
 
       {/* KPI Summary Row */}
@@ -335,13 +381,32 @@ export function PerformanceAnalytics() {
         </ResponsiveContainer>
       </div>
 
-      <div className="mt-6 pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-2 relative z-10">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="font-mono">Autonomous Optimization Loop: Active (6 Auto-Tuning Agents Operating)</span>
+      <div className="mt-6 pt-4 border-t border-slate-800/80 relative z-10">
+        <div className="flex items-center gap-2 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+          <Activity className="w-3 h-3" />
+          <span>Agent Activity (illustrative)</span>
         </div>
-        <div className="font-mono text-slate-400">
-          Source: AutoRAG Evaluation Benchmark v3.2
+        <div className="h-5 overflow-hidden relative">
+          {ACTIVITY_EVENTS.map((event, i) => (
+            <div
+              key={event}
+              className={`absolute inset-0 flex items-center gap-2 text-xs font-mono text-slate-300 transition-all duration-500 ${
+                i === activeEventIndex ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2"
+              }`}
+            >
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <span>{event}</span>
+            </div>
+          ))}
+        </div>
+        <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-2 mt-3 pt-3 border-t border-slate-800/60">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="font-mono">Autonomous Optimization Loop: Active (9-Agent LangGraph Orchestration)</span>
+          </div>
+          <div className="font-mono text-slate-500">
+            Illustrative Simulator — not live production telemetry
+          </div>
         </div>
       </div>
     </div>

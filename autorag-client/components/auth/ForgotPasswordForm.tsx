@@ -32,7 +32,7 @@ export function ForgotPasswordForm() {
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent/10 text-accent-light text-2xl">
           ✉
         </div>
-        <h2 className="text-xl font-semibold text-slate-50">Check your email</h2>
+        <h2 className="text-card-heading text-slate-50">Check your email</h2>
         <p className="text-sm text-text-3">
           If <span className="text-foreground">{email}</span> is registered, a password reset link
           has been sent. Check your inbox.

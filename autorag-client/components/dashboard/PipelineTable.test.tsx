@@ -18,9 +18,20 @@ describe("PipelineTable", () => {
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
-  it("shows an empty state when there are no pipelines", () => {
+  it("shows a true-empty state with a Create Pipeline CTA when there are no pipelines at all", () => {
     render(<PipelineTable pipelines={[]} />);
+    expect(screen.getByText(/No pipelines yet/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Create Pipeline/i })).toHaveAttribute("href", "/configurator");
+  });
+
+  it("shows a distinct message when filters exclude every real pipeline", () => {
+    const pipelines = [makePipeline({ name: "Alpha" })];
+    render(<PipelineTable pipelines={pipelines} />);
+    fireEvent.change(screen.getByLabelText("Filter pipelines by name"), {
+      target: { value: "no-such-pipeline" },
+    });
     expect(screen.getByText(/No pipelines match your filters/i)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Create Pipeline/i })).not.toBeInTheDocument();
   });
 
   it("renders the score with a colour chip", () => {

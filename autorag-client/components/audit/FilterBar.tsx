@@ -45,7 +45,7 @@ export function FilterBar({ eventType, runId, onApply }: FilterBarProps) {
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-end sm:gap-4">
       <div className="flex flex-col gap-1">
-        <label htmlFor="audit-event-type" className="text-xs font-medium text-text-3">
+        <label htmlFor="audit-event-type" className="text-label">
           Event Type
         </label>
         <select
@@ -64,7 +64,7 @@ export function FilterBar({ eventType, runId, onApply }: FilterBarProps) {
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="audit-run-id" className="text-xs font-medium text-text-3">
+        <label htmlFor="audit-run-id" className="text-label">
           Run ID
         </label>
         <input

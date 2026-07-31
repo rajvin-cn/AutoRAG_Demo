@@ -85,7 +85,7 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
               <AutoRagLogo size="sm" variant="dark" showTagline={false} />
               <span className="-mt-1 flex flex-col leading-tight">
                 <span className="text-[11px] font-medium text-stone-400">Enterprise AI Platform</span>
-                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-stone-500">Version 3.0</span>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-stone-500">Version 4.0</span>
               </span>
             </>
           )}
@@ -189,7 +189,7 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
         <div className="mt-2 grid grid-cols-3 gap-1 rounded-lg border border-stone-800 bg-stone-900/80 p-1.5 text-center text-[10px]">
           <div>
             <span className="block text-stone-500">Version</span>
-            <span className="font-mono text-[13px] font-bold text-stone-200">v3.0</span>
+            <span className="font-mono text-[13px] font-bold text-stone-200">v4.0</span>
           </div>
           <div>
             <span className="block text-stone-500">Agents</span>

@@ -220,7 +220,7 @@ export function SecurityPageClient() {
             <Shield style={{ width: 32, height: 32, color: "#10B981", margin: "0 auto 10px" }} />
             <div style={{ fontSize: 14, fontWeight: 700, color: "#10B981", marginBottom: 6 }}>No guardrail blocks in last 7 days</div>
             <div style={{ fontSize: 12, color: "var(--text-3)" }}>
-              Guardrails monitor: faithfulness &lt; 0.5, injection detection, PII leakage, unsafe outputs.
+              Guardrails monitor: faithfulness &lt; 0.70, injection detection, PII leakage, unsafe outputs.
               All systems green — guardrail_blocked = False across all recent runs.
             </div>
           </div>

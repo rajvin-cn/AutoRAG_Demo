@@ -34,6 +34,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ImportExportTab } from "@/components/datasets/ImportExportTab";
 import { QuestionCard } from "@/components/datasets/QuestionCard";
 import { ResultDetailDrawer } from "@/components/evaluation/golden/ResultDetailDrawer";
+import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 
 type Tab = "overview" | "questions" | "versions" | "statistics" | "import";
 
@@ -81,16 +82,27 @@ export function DatasetsPageClient() {
 
   const selected = datasets.find((d) => d.id === selectedId) ?? null;
 
+  // Right-panel "Dataset Summary" -- real, page-level data only (dataset
+  // count + the currently selected dataset's own fields). Per-question
+  // coverage/validation stats live one level down inside DatasetDetail and
+  // aren't lifted up here to avoid a bigger state-lifting refactor; they
+  // stay exactly where they already are, in the body below.
+  const heroMetrics: WorkspaceHeroMetric[] = [
+    { label: "Total Datasets", value: loading ? "—" : datasets.length },
+    { label: "Selected Dataset", value: selected?.name ?? "—" },
+    { label: "Status", value: selected?.status ?? "—" },
+    { label: "Domain", value: selected?.domain ?? "—" },
+  ];
+
   return (
     <div className="space-y-6">
-      {/* Hero / intro */}
-      <div className="rounded-2xl border border-stone-200/90 bg-white px-6 py-5">
-        <h2 className="font-head text-sm font-bold text-foreground">Evaluation Dataset</h2>
-        <p className="mt-1 max-w-2xl text-xs leading-relaxed text-text-3">
-          A versioned collection of benchmark questions, expected answers, and expected context
-          used to objectively evaluate every pipeline version.
-        </p>
-      </div>
+      <WorkspaceHero
+        category="Evaluation"
+        title="Golden Datasets"
+        description="A versioned collection of benchmark questions, expected answers, and expected context used to objectively evaluate every pipeline version."
+        snapshotTitle="Dataset Summary"
+        metrics={heroMetrics}
+      />
 
       {error && (
         <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">

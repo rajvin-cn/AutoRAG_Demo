@@ -73,7 +73,7 @@ export function ProfilePanel() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold">Profile</h2>
+        <h2 className="text-card-heading">Profile</h2>
         <p className="text-sm text-muted-foreground mt-1">
           Manage your personal account details and preferences.
         </p>
