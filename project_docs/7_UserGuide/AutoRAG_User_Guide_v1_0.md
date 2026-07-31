@@ -233,42 +233,55 @@ flowchart TD
 ---
 
 # Chapter 2: Getting Started
+Objective
 
-### Objective
+Sign in to AutoRAG Architect so you can begin using the platform. You have two ways to get started:
 
-Sign in to AutoRAG Architect so you can begin the tutorial. You have two ways in: the
-**Demo Workspace**, which requires nothing from you, or your **own account**, which you create
-once and reuse.
+Explore Demo Workspace – No account required; the fastest way to learn the platform.
+Sign in with your account – For your own workspace and saved projects.
 
-This chapter covers the Demo Workspace, since it's the fastest way to start this guide.
+This guide uses the Demo Workspace because it provides the quickest path through the tutorial.
 
-### When to Use the Demo Workspace
+When to Use the Demo Workspace
 
 Use the Demo Workspace if you want to:
 
-- Learn how AutoRAG works
-- Follow the exercises in this guide
-- Evaluate the platform before setting up your own workspace
-- Practice building and evaluating a RAG pipeline without any setup
-
-### Before You Begin
+Learn how AutoRAG Architect works.
+Follow the exercises in this User Guide.
+Evaluate the platform before creating your own workspace.
+Practice building and evaluating a Retrieval-Augmented Generation (RAG) pipeline without creating an account.
+Before You Begin
 
 No account is required.
 
-This guide's two sample resources — the Attention paper and its Golden Dataset — are
-referenced in every chapter from here on. You'll upload the paper yourself in
-[Chapter 7](#chapter-7-upload-and-process-a-document) and import the Golden Dataset in
-[Chapter 12](#chapter-12-import-a-golden-dataset); nothing is preloaded for you.
+Throughout this guide, you will work with two sample resources:
 
-### Procedure
+Attention Is All You Need research paper
+Attention Paper Golden Dataset
 
-1. Open the AutoRAG Architect landing page.
-2. Select **Sign In** in the top navigation.
-   **Expected result**: The sign-in page opens.
-3. Select **Explore Demo Workspace**.
-   **Expected result**: A brief loading state appears while your Demo Workspace is prepared.
-4. Wait for the workspace to load.
-   **Expected result**: The Dashboard is displayed.
+These resources are not preloaded into the Demo Workspace. You will upload the research paper in Chapter 7 and import the Golden Dataset in Chapter 12 as part of the guided workflow.
+
+Procedure
+Open the AutoRAG Architect landing page.
+Expected Result: The landing page is displayed.
+Select Sign In from the top navigation.
+Expected Result: The Sign In page opens.
+Select Explore Demo Workspace.
+Expected Result: A brief loading screen appears while your Demo Workspace is prepared.
+Wait for the workspace to load.
+Expected Result: The Dashboard is displayed and you are ready to begin building your first project.
+Expected Outcome
+
+You have successfully entered the Demo Workspace and are ready to begin the AutoRAG Architect tutorial.
+
+Validation Checklist
+✓ Landing page opened successfully.
+✓ Sign In page displayed.
+✓ Demo Workspace loaded without errors.
+✓ Dashboard is visible and ready for use.
+Next Step
+
+Continue to Chapter 3: Dashboard Overview to become familiar with the AutoRAG Architect interface before creating your first Knowledge Base.
 
 > **Figure 2-1**: [Placeholder — Sign-in page with "Explore Demo Workspace" highlighted]
 
