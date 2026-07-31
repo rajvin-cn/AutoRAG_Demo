@@ -39,6 +39,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import type { Document, DocumentStatus } from "@/types";
 import MetadataDrawer from "./MetadataDrawer";
 import dynamic from "next/dynamic";
@@ -83,6 +93,7 @@ export default function DocumentsTable({
   const queryClient = useQueryClient();
   const [previewDocId, setPreviewDocId] = useState<string | null>(null);
   const [metadataDocId, setMetadataDocId] = useState<string | null>(null);
+  const [deleteConfirmDoc, setDeleteConfirmDoc] = useState<Document | null>(null);
 
   const reprocessMutation = useMutation({
     mutationFn: (docId: string) => apiClient.reprocessDocument(docId),
@@ -95,6 +106,7 @@ export default function DocumentsTable({
     mutationFn: (docId: string) => apiClient.deleteDocument(docId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["documents"] });
+      setDeleteConfirmDoc(null);
     },
   });
 
@@ -356,8 +368,9 @@ export default function DocumentsTable({
                         Archive
                       </DropdownMenuItem>
                       <DropdownMenuItem
-                        onClick={() => deleteMutation.mutate(doc.id)}
+                        onClick={() => setDeleteConfirmDoc(doc)}
                         className="text-red-500"
+                        data-testid="delete-button"
                       >
                         <Trash2 className="h-4 w-4 mr-2" />
                         Delete
@@ -388,6 +401,35 @@ export default function DocumentsTable({
           onClose={() => setMetadataDocId(null)}
         />
       )}
+
+      {/* Delete Confirmation — mirrors BulkOperations.tsx's AlertDialog pattern (I-1) */}
+      <AlertDialog
+        open={deleteConfirmDoc !== null}
+        onOpenChange={(open) => !open && setDeleteConfirmDoc(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <Trash2 className="h-5 w-5 text-red-500" />
+              Delete Document
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete &ldquo;{deleteConfirmDoc?.file_name}&rdquo;? This
+              action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteMutation.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteConfirmDoc && deleteMutation.mutate(deleteConfirmDoc.id)}
+              disabled={deleteMutation.isPending}
+              className="bg-red-500 hover:bg-red-600"
+            >
+              {deleteMutation.isPending ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
