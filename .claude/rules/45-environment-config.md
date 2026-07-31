@@ -1,12 +1,12 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v3.0 ENGINEERING SYSTEM 🚀
+## 🚀 v4.0 ENGINEERING SYSTEM 🚀
 
 ---
 
 # AutoRAG Engineering Provenance
 
-**Status**: v3.0 SOT Aligned | **Updated**: 10-Jul-2026 (IST)
+**Status**: v4.0 SOT Aligned | **Updated**: 10-Jul-2026 (IST)
 
 ---
 
@@ -41,3 +41,19 @@
 - Hardcode API keys, tokens, passwords, or URLs anywhere in source code.
 - Use different config loading patterns across services in the same project.
 - Commit .env files or any file listed in .gitignore.
+
+### Canonical Policy Values (added 31-Jul-2026, after ADR-011 doc-drift audit)
+
+Every policy value — threshold, timeout, limit, score, or deployment rule — must be defined in
+exactly one canonical source (e.g. `config/production/slo.yaml`, `lib/score.ts`,
+`config/model_pricing.yaml`). Narrative documents (rules, specs, the User Guide, README files)
+may **explain** the policy in prose, but must never **redefine** the number independently.
+
+**Why**: this project's own history shows how the drift happens — when ADR-011 raised the
+Faithfulness hard floor from 0.50 to 0.70, every narrative doc that explained *why* the value
+changed was updated, but two terse one-line rule summaries (`rules/50-rag-system.md`,
+`rules/coding-standards.md`) that just *stated* the old value with no surrounding "why" were
+missed, and kept contradicting the ADR for a full session before being caught in a manual audit.
+
+**How to apply**: when a threshold changes, grep the repo for the literal old value (not just the
+file you think owns it) before considering the change complete.

@@ -1,12 +1,12 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
-## 🚀 v3.0 ENGINEERING SYSTEM 🚀
+## 🚀 v4.0 ENGINEERING SYSTEM 🚀
 
 ---
 
 # AutoRAG Engineering Provenance
 
-**Status**: v3.0 SOT Aligned | **Updated**: 30-Jul-2026 (IST) — Faithfulness gate value updated, see [ADR-011](../adr/011-frozen-value-governance-update.md)
+**Status**: v4.0 SOT Aligned | **Updated**: 30-Jul-2026 (IST) — Faithfulness gate value updated, see [ADR-011](../adr/011-frozen-value-governance-update.md)
 
 ---
 
