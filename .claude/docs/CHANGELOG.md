@@ -5,6 +5,54 @@
 
 ---
 
+## [31-Jul-2026] -- v4.0 Phase B end-to-end validation: PASS, release ready
+
+Full Phase B live validation against the real running system (native backend, Docker infra, real
+Supabase Cloud, real Groq/Gemini/EURI) -- see
+[`verification/releases/v4.0/reports/V4_PHASE_B_VALIDATION_REPORT_31JUL2026.md`](../../verification/releases/v4.0/reports/V4_PHASE_B_VALIDATION_REPORT_31JUL2026.md)
+and its
+[`V4_PHASE_B_BATCH_EVALUATION_ADDENDUM.md`](../../verification/releases/v4.0/reports/V4_PHASE_B_BATCH_EVALUATION_ADDENDUM.md).
+
+**Result: PASS -- AutoRAG Architect v4.0 platform is Release Ready.** The validation demonstrated
+that the platform executes the complete RAG lifecycle, computes quality metrics, enforces deployment
+gates, exports observability metrics, and remains resilient under provider rate limiting. The
+batch evaluation's measured average Unified Score (0.528) is an evaluation result for the current
+pipeline configuration under test, not a platform defect -- it becomes input to future
+Diagnoser/Improver iterations, not a release blocker. Deployment gate correctly kept all 5
+low-scoring runs (of 31) out of production eligibility, exactly as designed.
+
+**Critical finding, fixed live during validation:** migrations 0020 (`evaluation_runs.llm_provider_used`)
+and 0021 (`deployments.rollback_reason`) -- both from the 30-Jul-2026 PR3 work below -- had been
+deliberately left unapplied to the shared Supabase Cloud DB pending this validation pass, per the
+Phase A->B->C->D sequencing. This created a real circular dependency (Phase C gated on Phase B,
+Phase B blocked without Phase C) once discovered live: every evaluation write silently failed and
+rolled back inside a background task. Applied with explicit sign-off, verified via a real smoke test,
+then the full batch. Both migrations are now live on the shared DB (Phase C satisfied ahead of
+schedule).
+
+**O-5, found and fixed the same session:** both Grafana dashboards (`autorag-aiops`, `autorag-overview`)
+showed "No data" on every panel due to an unpinned datasource `uid` in
+`observability/grafana/provisioning/datasources/prometheus.yml` -- Prometheus itself was fully
+healthy throughout, only caught by screenshotting the actual rendered UI (Playwright), not by
+API-level metric checks alone. Fixed with a single pinned `uid: prometheus` field, verified live via
+before/after screenshots.
+
+**Batch evaluation summary:** 31/31 questions completed (100%), 27m6s runtime, 61 real provider 429s
+all absorbed by the Gemini/EURI failover chain with zero question failures. 10-second batch-eval
+cooldown (`BATCH_EVAL_SAMPLE_COOLDOWN_SECONDS`, down from the 25s code default) validated for this
+workload -- recommendation is to keep it, since completion rate (the metric that matters) was 100%.
+
+**Also fixed:** I-1 (single-document delete confirmation dialog, `DocumentsTable.tsx`), matching the
+existing bulk-delete `AlertDialog` pattern.
+
+**Carried forward, non-blocking:** O-1..O-4 (three dead Prometheus counters --
+`autorag_agent_tokens_total`, `autorag_provider_rate_limit_total`, `autorag_provider_timeout_total`
+-- plus a `provider="unknown"` label gap on the 5 RAGAS gauges), and the autonomous self-improvement
+loop (Observer->Diagnoser->Improver->new version->A/B compare) remains architecturally present but
+not live-exercised end-to-end -- explicitly not claimed as a validated v4 capability.
+
+---
+
 ## [30-Jul-2026] -- Observability restructure + deployment-gate threshold governance update (ADR-011)
 
 **Two separate, related pieces of work.**
