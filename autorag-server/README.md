@@ -27,7 +27,7 @@ This folder contains the Python backend API and the 9-agent autonomous orchestra
 ## Quick Start
 
 **I want to...**
-- Run the backend locally → `docker compose up` (see [project root README](../README.md#4-quick-start))
+- Run the backend locally → see [project root README](../README.md#4-quick-start)'s "Choose Your Development Mode" (Mode 1: native `uv run uvicorn`; Mode 2: `docker compose up`)
 - Understand the 9-agent loop → Read [docs/ARCHITECTURE.md](../.claude/docs/ARCHITECTURE.md)
 - Add a new API endpoint → Check [Rules/Rule 10](../.claude/rules/10-backend-fastapi.md) + read `routes/` examples
 - Debug a failing agent → See [.claude/specs/agents/](../.claude/specs/agents/)
@@ -51,8 +51,9 @@ autorag-server/
 │   │   └── ...
 │   │
 │   ├── services/            # Business logic (RAG, scoring, LLM)
-│   │   ├── llm_service.py   # Unified LLM provider (Gemini/KiMi/Cohere)
-│   │   ├── rag_service.py   # Retrieval, evaluation, improvement
+│   │   ├── llm_service.py   # Unified LLM provider (Gemini/KiMi/Groq failover)
+│   │   ├── evaluation_service.py  # Unified Score + deployment gate
+│   │   ├── deployment_service.py  # Blue/Green deploy + rollback
 │   │   └── ...
 │   │
 │   ├── graph/               # LangGraph nodes (backward-compat shims)
@@ -73,8 +74,8 @@ autorag-server/
 │   └── integration/         # Real Supabase + Supabase Vector
 │
 ├── pyproject.toml           # Python dependencies (uv sync)
-├── .env.example             # Required vars (API keys, DB URL, etc.)
-└── .env.dev.example         # Dev-specific defaults
+└── .env.example             # Required vars (API keys, DB URL, etc.) — added 31-Jul-2026,
+                              #   scoped subset of the root .env.example
 ```
 
 ## Key Files & Folders
@@ -85,7 +86,7 @@ autorag-server/
 | `app/core/state.py` | GraphState ← import this for node implementations (authoritative) |
 | `app/core/workflow.py` | LangGraph graph definition with all 9 nodes and edges |
 | `app/services/llm_service.py` | Unified LLM interface (routes to Gemini, KiMi, Cohere via failover) |
-| `app/routes/` | All 14 REST endpoints that power the dashboard |
+| `app/routes/` | All 46 REST endpoints that power the dashboard |
 | `migrations/` | Alembic migrations (always paired with `.upgrade()` and `.downgrade()`) |
 | `tests/integration/` | Real Supabase PostgreSQL + pgvector tests (critical for RAG validation) |
 
@@ -93,19 +94,23 @@ autorag-server/
 
 1. **Setup environment**
    ```bash
-    uv sync                           # Install Python dependencies
-   cp .env.example .env              # Edit with your API keys (get values from lead)
+   uv sync --all-groups              # Install Python dependencies
+   cp .env.example .env              # Edit with your API keys (or copy the root .env.example
+                                      # if you're setting up all 3 locations at once)
    ```
 
-2. **Start local database & cache**
+2. **Start infra** (Mode 1 — Development, recommended; from repo root)
    ```bash
-   docker compose up -d              # PostgreSQL + Redis (from repo root)
-   uv run alembic upgrade head       # Apply all migrations
+   make dev-mode1                    # Redis + Prometheus + Grafana + MLflow
+   uv run alembic upgrade head       # Apply all migrations against Supabase Cloud
    ```
+   Database is **Supabase Cloud by default** — no local Postgres container runs
+   unless you explicitly opt into `docker-compose.local.yml` (see root README's
+   "Choose Your Development Mode").
 
 3. **Run the API**
    ```bash
-   uv run uvicorn app.main:app --reload   # http://localhost:8000
+   uv run uvicorn app.main:app --reload --port 8000   # http://localhost:8000
    ```
 
 4. **Check health**

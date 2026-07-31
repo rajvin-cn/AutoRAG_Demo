@@ -64,12 +64,14 @@ autorag-client/
 ├── __tests__/, test-utils/  # Vitest component tests + shared fixtures
 ├── e2e/                     # Playwright specs (see playwright.config.ts)
 │
-└── package.json             # Dependencies
+├── package.json             # Dependencies
+└── .env.example             # Frontend-scoped env template (added 31-Jul-2026)
 ```
 
 > For shared dev/staging/production work, real, pre-filled `.env` files are distributed directly
-> by project leads. For individual local testing, copy the root [`.env.example`](../.env.example)
-> template instead. See root [CLAUDE.md](../.claude/CLAUDE.md) §5.
+> by project leads. For individual local testing, copy this folder's own
+> [`.env.example`](.env.example) (added 31-Jul-2026, a frontend-scoped subset of the root
+> [`.env.example`](../.env.example)) instead. See root [CLAUDE.md](../.claude/CLAUDE.md) §5.
 
 ## Key Files & Folders
 
@@ -89,8 +91,9 @@ autorag-client/
    ```bash
    npm install                           # Install packages
    ```
-   Then copy the real, pre-filled `.env` file distributed by the project leads into
-   `autorag-client/.env` (no template to `cp` from — see [CLAUDE.md](../.claude/CLAUDE.md) §5).
+   Then either copy the real, pre-filled `.env` file distributed by the project leads into
+   `autorag-client/.env`, or `cp .env.example .env` for individual local testing
+   (see [CLAUDE.md](../.claude/CLAUDE.md) §5).
 
 2. **Start dev server**
    ```bash

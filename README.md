@@ -2,8 +2,8 @@
 
 **Project Lead**: Mahesh Kumar
 **Guide**: Sudhanshu Kumar, Euron Consulting
-**Version**: v4.0 | **Status**: SOT Aligned | **Last Updated**: 20-Jul-2026 (IST)
-> 📊 **Project status: 121/122 tasks complete (99%)** — 1 OPEN: G-7 (jailbreak/injection red-team dataset, found 17-Jul-2026) — see [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
+**Version**: v4.0 | **Status**: SOT Aligned | **Last Updated**: 31-Jul-2026 (IST)
+> 📊 **Project status: 122/130 tasks complete (94%)** — 8 OPEN: G-7 (jailbreak/injection red-team dataset, found 17-Jul-2026), G-8 (GuardrailPipeline dead-code review, found 31-Jul-2026), I-1..I-6 (post-demo follow-ups, found 26-Jul-2026) — see [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green?logo=fastapi)
@@ -129,7 +129,7 @@ Never create a real `.env` containing production credentials from scratch. Full 
 > **Here to manually test/QA the app, not develop it?** [`project_docs/MVP_VALIDATION_TASK.md`](project_docs/MVP_VALIDATION_TASK.md)
 > uses these exact same two mode names and commands.
 
-**Two modes only** (simplified 26-Jul-2026 from an earlier 5-mode structure — see
+**Two modes only** (simplified 30-Jul-2026 from an earlier 5-mode structure — see
 [.claude/docs/CHANGELOG.md](.claude/docs/CHANGELOG.md) for the migration rationale):
 
 | If you are... | Use |
