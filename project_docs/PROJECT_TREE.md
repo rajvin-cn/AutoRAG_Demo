@@ -1036,6 +1036,15 @@ actual test code.
 ```
 verification/
 |
+|-- qa/                           <- Moved from project_docs/ on 31-Jul-2026 (consolidated with
+|   |                                 releases/ evidence below so procedures and their evidence
+|   |                                 live in one tree, not two -- see .claude/MEMORY.md)
+|   |-- MVP_VALIDATION_TASK.md        <- Official testing guide for individual testers (setup,
+|   |                                     run-through, known issues, bug reporting) -- HOW to test
+|   |-- MVP_35_VALIDATION_TESTS.md    <- Concise MVP-01..MVP-35 execution sheet -- WHAT to test
+|   `-- END_TO_END_TEST_CHECKLIST.md  <- Deep 10-layer technical QA reference + running record of
+|                                         results to date -- HOW to verify technically
+|
 |-- generators/
 |   `-- export_dataset.py         <- golden dataset generation script
 |
@@ -1067,7 +1076,7 @@ verification/
 |
 `-- releases/v4.0/                <- Release-scoped reports (add releases/v4.1/, v5.0/, etc. as they ship)
     |-- readiness/
-    |   |-- MVP_FINAL_READINESS_CHECKLIST.md   <- 50-item MVP acceptance scoring, 13-Jul-2026 (historical snapshot -- superseded by ../../../../project_docs/MVP_VALIDATION_TASK.md, the current QA handbook)
+    |   |-- MVP_FINAL_READINESS_CHECKLIST.md   <- 50-item MVP acceptance scoring, 13-Jul-2026 (historical snapshot -- superseded by ../../qa/MVP_VALIDATION_TASK.md, the current QA handbook)
     |   `-- MANUAL_TEST_LOG_17JUL2026.md       <- 17-Jul-2026 live MVP validation session, raw evidence
     |-- uat/
     |   |-- UAT_26JUL2026_v1_RESULTS.md               <- 26-Jul-2026 15-test UAT pass, merged into MVP_VALIDATION_TASK.md
@@ -1097,9 +1106,6 @@ project_docs/
 |-- README.md
 |-- PROJECT_TREE.md               <- THIS FILE
 |-- ROLLBACK_STRATEGY.md          <- Per-task + per-team rollback commands, emergency ECS rollback steps
-|-- MVP_VALIDATION_TASK.md        <- Official testing guide for individual testers (setup, run-through, known issues, bug reporting) -- HOW to test
-|-- MVP_35_VALIDATION_TESTS.md    <- (added 26-Jul-2026) Concise MVP-01..MVP-35 execution sheet -- WHAT to test
-|-- END_TO_END_TEST_CHECKLIST.md  <- Deep 10-layer technical QA reference + running record of results to date -- HOW to verify technically
 |-- Git_Branching_Strategy_and_Team_Workflow_Guide.md <- Branch rules, PR process, maintenance-phase exception note
 |-- autorag-task-tracker.html     <- Live visual task tracker -- 107/108 Phase A-G tasks, sprint boards, dependency flow
 |-- testing/
@@ -1188,7 +1194,7 @@ F-10 is picked up, at which point the scaffold gets recreated from scratch.
 | Completed tasks | 107/108 Phase A-G tasks -- G-7 OPEN; plus Version 4.0 delivered 20-Jul-2026 as separate post-MVP work |
 
 > **Known gaps as of 17-Jul-2026** (see `verification/releases/v4.0/reports/SESSION_HISTORY.md`'s 11/12-Jul-2026 entries
-> for detail; current status: `project_docs/MVP_VALIDATION_TASK.md` v4.1, 26-Jul-2026 -- the
+> for detail; current status: `verification/qa/MVP_VALIDATION_TASK.md` v4.1, 26-Jul-2026 -- the
 > 13-Jul-2026 `verification/releases/v4.0/readiness/MVP_FINAL_READINESS_CHECKLIST.md` is now a frozen historical
 > snapshot, superseded): the PDF preview
 > panel (`components/documents/PreviewPanel.tsx`) crashes under Next.js 15's webpack bundler due to

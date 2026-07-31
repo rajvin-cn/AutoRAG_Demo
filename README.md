@@ -118,7 +118,7 @@ Full stack detail + rationale: [Architecture Decision Records](.claude/adr/). De
 
 Two paths, depending on what you're doing:
 - **Shared dev/staging/production work**: get your real `.env` file directly from your lead (Mahesh Kumar) — these credentials are lead-managed, not self-serve. Place it at the repo root as `.env`, and copy the same file into `autorag-server/` and `autorag-client/`.
-- **Individual local testing**: copy the real [`.env.example`](.env.example) template at the repo root to `.env` and self-serve your own free Supabase project + free Gemini/Groq API keys (~15 minutes, no lead needed) — see [`project_docs/MVP_VALIDATION_TASK.md`](project_docs/MVP_VALIDATION_TASK.md), "Creating Your Own Test Environment," for the exact steps.
+- **Individual local testing**: copy the real [`.env.example`](.env.example) template at the repo root to `.env` and self-serve your own free Supabase project + free Gemini/Groq API keys (~15 minutes, no lead needed) — see [`verification/qa/MVP_VALIDATION_TASK.md`](verification/qa/MVP_VALIDATION_TASK.md), "Creating Your Own Test Environment," for the exact steps.
 
 Never create a real `.env` containing production credentials from scratch. Full environment variable reference: [.claude/docs/setup.md](.claude/docs/setup.md).
 
@@ -126,7 +126,7 @@ Never create a real `.env` containing production credentials from scratch. Full 
 
 ### Choose Your Development Mode
 
-> **Here to manually test/QA the app, not develop it?** [`project_docs/MVP_VALIDATION_TASK.md`](project_docs/MVP_VALIDATION_TASK.md)
+> **Here to manually test/QA the app, not develop it?** [`verification/qa/MVP_VALIDATION_TASK.md`](verification/qa/MVP_VALIDATION_TASK.md)
 > uses these exact same two mode names and commands.
 
 **Two modes only** (simplified 30-Jul-2026 from an earlier 5-mode structure — see
@@ -302,6 +302,8 @@ PROJECT-6-AutoRAG-Architect/
 ├── architecture/        ← Human-readable architecture index
 ├── scripts/              ← Dev setup, stack-sync check, post-PR update utilities
 ├── project_docs/        ← Formal BRD/PRD/Architecture/HLD/LLD documents + full annotated file tree
+├── verification/        ← QA docs (qa/ — what/how/technical-verify to test), release evidence,
+│                            audit findings, and readiness reviews (releases/v4.0/)
 ├── docker-compose.yml         ← Mode 2 (Production Simulation) — full stack, Supabase Cloud default
 ├── docker-compose.local.yml   ← Local-Postgres override for Mode 2 (layer with -f, not standalone)
 ├── docker-compose.dev.yml     ← Mode 1 (Development) infra — Redis+Prometheus+Grafana+MLflow only

@@ -1,7 +1,7 @@
 # AutoRAG MVP — Final Acceptance Scoring (Final Closure Pass, 13-Jul-2026)
 
 > **Historical acceptance snapshot — frozen, not the current source of truth.**
-> Superseded by `project_docs/MVP_VALIDATION_TASK.md` (AutoRAG MVP Validation
+> Superseded by `verification/qa/MVP_VALIDATION_TASK.md` (AutoRAG MVP Validation
 > Guide v4.1, 26-Jul-2026), which is the current QA handbook and includes the
 > latest UAT results merged in full. This document remains valuable as the
 > historical record of *why* the MVP was accepted at the 13-Jul-2026 point in

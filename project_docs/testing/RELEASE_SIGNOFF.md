@@ -19,10 +19,10 @@ Date:
 
 | Area | Result |
 |---|---|
-| 35 MVP Tests (`MVP_35_VALIDATION_TESTS.md`) — all 13 P0 pass | ☐ PASS ☐ FAIL |
-| Regression Checklist (`MVP_VALIDATION_TASK.md` §9) | ☐ PASS ☐ FAIL |
-| Security Checklist (`MVP_VALIDATION_TASK.md` §7) | ☐ PASS ☐ FAIL |
-| Performance Checklist (`MVP_VALIDATION_TASK.md` §6) | ☐ PASS ☐ FAIL |
+| 35 MVP Tests (`verification/qa/MVP_35_VALIDATION_TESTS.md`) — all 13 P0 pass | ☐ PASS ☐ FAIL |
+| Regression Checklist (`verification/qa/MVP_VALIDATION_TASK.md` §9) | ☐ PASS ☐ FAIL |
+| Security Checklist (`verification/qa/MVP_VALIDATION_TASK.md` §7) | ☐ PASS ☐ FAIL |
+| Performance Checklist (`verification/qa/MVP_VALIDATION_TASK.md` §6) | ☐ PASS ☐ FAIL |
 
 ## Fixes in This Release
 
@@ -31,7 +31,7 @@ Date:
 
 ## Known Issues
 
-_(List any open, accepted-risk items — e.g. current V4.1/V5 backlog items from `MVP_VALIDATION_TASK.md`'s Known Issues section. An open issue here does not automatically block sign-off; note whether it does.)_
+_(List any open, accepted-risk items — e.g. current V4.1/V5 backlog items from `verification/qa/MVP_VALIDATION_TASK.md`'s Known Issues section, or `verification/releases/v4.0/readiness/V4_RELEASE_READINESS_REVIEW_31JUL2026.md`'s classification. An open issue here does not automatically block sign-off; note whether it does.)_
 
 -
 

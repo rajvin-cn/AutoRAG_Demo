@@ -213,7 +213,7 @@ Do **not** delete:
 - Configuration tables (`organizations`, `users`, `alembic_version`)
 - **`audit_log`** — **corrected, 26-Jul-2026**: this table is explicitly governed as INSERT-ONLY, never deleted (`CLAUDE.md` §10, `rules/30-database-postgres.md`, `ai-guardrails.md` Rule 6/14 — "Safety Events Must Be Preserved"). This is a hard project rule independent of "is this a shared database," confirmed and deliberately upheld during the 26-Jul-2026 reset (269 rows left fully intact). If old audit entries are undesirable for a demo, filter the Audit page by pipeline/timestamp instead of deleting history — a proper date/pipeline/environment-tag filter is logged as a V5 item, not solved by deletion.
 
-> **Note**: this Supabase project is shared across every tester (see `project_docs/MVP_VALIDATION_TASK.md`'s Launch Modes section) — a full wipe affects everyone's data, not just this session's. List exact row counts per table and get explicit confirmation before deleting anything here.
+> **Note**: this Supabase project is shared across every tester (see `verification/qa/MVP_VALIDATION_TASK.md`'s Launch Modes section) — a full wipe affects everyone's data, not just this session's. List exact row counts per table and get explicit confirmation before deleting anything here.
 
 ---
 
@@ -268,7 +268,7 @@ Supabase
 
 - connected
 
-> **Corrected, 26-Jul-2026**: Prometheus/Grafana are only expected to answer in Mode 1/1B (full Docker). Phase 8 above starts the backend/frontend natively with only Redis in Docker (Mode 2) — in that setup, nothing listens on Prometheus's port, and that's expected, not a failure (see `project_docs/MVP_VALIDATION_TASK.md`'s "What you don't need to worry about"). Only check Prometheus/Grafana reachability if you deliberately ran Phase 8 under Mode 1/1B instead.
+> **Corrected, 26-Jul-2026**: Prometheus/Grafana are only expected to answer in Mode 1/1B (full Docker). Phase 8 above starts the backend/frontend natively with only Redis in Docker (Mode 2) — in that setup, nothing listens on Prometheus's port, and that's expected, not a failure (see `verification/qa/MVP_VALIDATION_TASK.md`'s "What you don't need to worry about"). Only check Prometheus/Grafana reachability if you deliberately ran Phase 8 under Mode 1/1B instead.
 
 ---
 
