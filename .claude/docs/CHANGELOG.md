@@ -5,6 +5,33 @@
 
 ---
 
+## [31-Jul-2026] -- Phase E1: closed the autonomous improvement loop's versioning bug
+
+Found and fixed a real Database Isolation violation (rule #6): `_route_after_improver()` in
+`app/core/workflow.py` unconditionally looped the graph back to `ingestion` after Improver ran, but
+`GraphState.pipeline_version` is documented API-boundary read-only for all nodes -- the loop-back
+silently overwrote each retry's chunks under the same version string via the `ON CONFLICT ... DO UPDATE`
+upsert. A first fix (Improver creates the version, loops back in-graph) was built, then reverted after
+static review caught the ownership-contract violation before any live run -- see
+[`PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md`](../../verification/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md).
+
+Investigation found `OptimizerService.run_optimization_loop()` already implements the correct,
+real, multi-execution versioned loop (invoked via `POST /pipelines/{id}/optimize`) -- the in-graph
+loop-back predates that service (git history) and was never reconciled once it existed. Final fix:
+`_route_after_improver` now returns `END` unconditionally (real bug fix, not flag-gated); a new
+`auto_optimization_enabled` setting (default `False`) gates a new orchestrator-level hook in
+`app/routes/evaluate.py` that chains a plain `/evaluate` call into `OptimizerService.run_optimization_loop`
+when a run lands in the retry zone, preserving today's "automatic retry" user experience once enabled.
+See [`PHASE_E1_AUTONOMOUS_IMPROVEMENT_LOOP_31JUL2026.md`](../../verification/releases/v4.0/reports/PHASE_E1_AUTONOMOUS_IMPROVEMENT_LOOP_31JUL2026.md)
+for the full implementation record and static verification (mypy/ruff/pytest/graph-compile all clean).
+
+**Live end-to-end verification remains blocked** -- three real, distinct infrastructure issues found
+across three genuine attempts: EURI's daily embedding quota exhausted (a direct consequence of this
+same session's own earlier real batch testing), a fresh direct-Gemini key hitting Google's free-tier
+rate limit on a full-document ingest with no inter-batch pacing, and `POST /documents/reprocess`
+confirmed not reliably re-dispatching real work (a separate, pre-existing bug, logged as a new backlog
+item, not a Phase E1 regression). Not yet marked complete -- implemented and statically verified only.
+
 ## [31-Jul-2026] -- v4.0 Phase B end-to-end validation: PASS, release ready
 
 Full Phase B live validation against the real running system (native backend, Docker infra, real
