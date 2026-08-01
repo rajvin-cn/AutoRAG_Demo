@@ -791,7 +791,7 @@ Governance, rules, specs, and memory for the entire project.
 |-- settings.local.json           <- [GITIGNORED] Local-only Claude Code personal overrides
 |-- V4-PLAN.md                    <- [GITIGNORED] Version 5 private roadmap (guardrails/observability/ingestion scope; renamed from informal "V4" 20-Jul-2026, filename kept)
 |
-|-- adr/                          <- 10 Architectural Decision Records
+|-- adr/                          <- 11 Architectural Decision Records
 |   |-- 001-langgraph.md          <- Why LangGraph
 |   |-- 002-gemini.md             <- Why Gemini (Flash 3.5 primary + KiMi K2.6 fallback)
 |   |-- 003-fargate.md            <- Why ECS Fargate for Phase 1
@@ -801,7 +801,8 @@ Governance, rules, specs, and memory for the entire project.
 |   |-- 007-observability-stack.md <- Prometheus + Grafana observability stack decision (G-5)
 |   |-- 008-light-first-theme.md  <- Frontend theme flip: dark-first -> light-first (12-Jul-2026)
 |   |-- 009-dark-first-theme-reversal.md <- unaccepted draft; a dark-first reversal found unilaterally implemented in code, superseded by 010
-|   `-- 010-earth-tone-retheme.md <- Earth-tone token implementation, brought codebase back in line with Rule 25 (24-Jul-2026)
+|   |-- 010-earth-tone-retheme.md <- Earth-tone token implementation, brought codebase back in line with Rule 25 (24-Jul-2026)
+|   `-- 011-frozen-value-governance-update.md <- Faithfulness hard floor 0.50->0.70, adversarial pass rate 1.0->0.999 (30-Jul-2026)
 |
 |-- rules/                        <- 18 CODING STANDARDS
 |   |-- 00-global-architect.md
@@ -1248,7 +1249,7 @@ F-10 is picked up, at which point the scaffold gets recreated from scratch.
 | Agent failure types | 6 (F-01 to F-06; F-06 = quality drift added G-6) |
 | API routes | 46 total (was 38 -- v4.0 added apply-improvement, versions, optimize, rollback), 15 route files |
 | Coding rules | 18 (numbered 00-99) |
-| Architectural Decision Records | 10 |
+| Architectural Decision Records | 11 (added ADR-011, 30-Jul-2026 -- Faithfulness/adversarial threshold governance) |
 | Grafana dashboards | 2 (overview + aiops) |
 | Operator runbooks | 5 |
 | Alembic migrations | 22 (0001-0022 as of 02-Aug-2026 -- 0016 = Immutable Versioned Indexes; 0017-0021 add the Evaluation Center golden-dataset subsystem + llm_provider_used/rollback_reason columns; 0022 widens evaluation_runs' score/cost column precision, closing SEC-001 (deployment-authorization bypass, see .claude/specs/unified-score.md §13.21); confirmed clean linear chain via a full Alembic migration audit, no branching heads) |

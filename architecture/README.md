@@ -1,6 +1,6 @@
 # 🏛️ AutoRAG Architect — Architecture Reference
 
-**Version**: v3.0 | **Updated**: 05-Jul-2026  
+**Version**: v4.0 | **Updated**: 02-Aug-2026 (deep-dive audit against live codebase)  
 **For**: Human architects, leads, and reviewers  
 **AI agents**: Use `.claude/` directly — that is the authoritative source  
 **New joiners**: Start with [.claude/docs/setup.md](../.claude/docs/setup.md)
@@ -68,19 +68,30 @@ See [adr-index.md](adr-index.md) for a summary of all decisions.
 | [ADR-003](../.claude/adr/003-fargate.md) | AWS ECS Fargate for container hosting | ✅ Accepted |
 | [ADR-004](../.claude/adr/004-unified-score.md) | Unified Score as deployment quality gate | ✅ Accepted |
 | [ADR-005](../.claude/adr/005-supabase.md) | Supabase as unified data platform (PostgreSQL + Vector + Storage) | ✅ Accepted |
+| [ADR-006](../.claude/adr/006-agent-metrics-table.md) | `agent_metrics` table approved (Rule 86 cost/latency tracking) | ✅ Accepted |
+| [ADR-007](../.claude/adr/007-observability-stack.md) | Prometheus + Grafana as the observability stack | ✅ Accepted |
+| [ADR-008](../.claude/adr/008-light-first-theme.md) | Frontend theme: dark-first → light-first | ✅ Accepted |
+| [ADR-009](../.claude/adr/009-dark-first-theme-reversal.md) | Dark-first reversal draft | ❌ Not accepted — superseded by ADR-010 |
+| [ADR-010](../.claude/adr/010-earth-tone-retheme.md) | Earth-tone token implementation (brought codebase back in line with ADR-008/Rule 25) | ✅ Accepted |
+| [ADR-011](../.claude/adr/011-frozen-value-governance-update.md) | Faithfulness hard floor 0.50→0.70, adversarial pass rate 1.0→0.999 | ✅ Accepted |
 
 ---
 
 ## 🗺️ System Overview
 
 ```
-Clients (Next.js Dashboard, VS Code Extension)
-         │
+Clients (Next.js Dashboard)
+         │  (VS Code Extension scaffold removed 17-Jul-2026 -- F-10 backlog, zero real
+         │   functionality had been built; see .claude/docs/roadmap/VERSION_5_ROADMAP.md §8)
     ALB + WAF (AWS Edge)
          │
     ECS Fargate: FastAPI ──► Supabase PostgreSQL  (pipeline configs, audit log)
          │                ──► Supabase Storage    (raw docs, pipeline snapshots)
-         │                ──► Redis               (task queue + LangGraph cache)
+         │                ──► Redis               (cache, rate limiting, short-lived
+         │                                          coordination/locks only -- NOT a task
+         │                                          queue and NOT a LangGraph checkpoint
+         │                                          store; async dispatch is in-process
+         │                                          FastAPI BackgroundTasks)
          │
     ECS Fargate: LangGraph Workers
          │
@@ -119,7 +130,7 @@ User Query
 [LLM Generation]
     ↓
 [Layer 3 — Output Guardrails]       autorag-server/app/guardrails/output/
-    ├── Hallucination scoring        hallucination_scorer.py  ← hard block if < 0.5
+    ├── Hallucination scoring        hallucination_scorer.py  ← hard block if < 0.70 (ADR-011)
     ├── Output moderation            moderation.py
     └── Citation validation          citation_validator.py
     ↓
@@ -147,15 +158,16 @@ Response to Client
 ## 🔁 CI/CD Gate Chain (8 Stages)
 
 ```
-🔴 lint.yml        Stage 1:  ruff + mypy + ESLint + TypeScript
-🔴 security.yml    Stage 1:  gitleaks + bandit + pip-audit     (parallel with lint)
-🟠 test.yml        Stage 2:  pytest (unit) + Vitest
-                   Stage 3:  Integration (real Supabase PostgreSQL + Vector)
-🟡 infra.yml       Stage 4:  terraform validate + plan
-🟢 deploy.yml      Stage 5:  Docker Build → ECR push
-                   Stage 6:  ECS Staging deploy
-                   Stage 7:  Smoke test (/health + /api/v1/experiments)
-                   Stage 8:  Manual approval gate → ECS Production Blue/Green
+🔴 lint.yml           Stage 1:  ruff + mypy + ESLint + TypeScript
+🔴 security.yml       Stage 1:  gitleaks + bandit + pip-audit     (parallel with lint)
+🟠 test.yml           Stage 2:  pytest (unit) + Vitest
+                      Stage 3:  Integration (real Supabase PostgreSQL + Vector)
+🟢 docker-build.yml   Stage 4:  Docker image build validation
+🟡 infra.yml          Stage 4:  terraform validate + plan          (parallel with docker-build)
+⚪ deploy.yml.disabled  Stages 5-8:  ECS Staging → Smoke test → Manual approval → ECS Production
+                        Blue/Green -- intentionally inert (renamed 16-Jul-2026, pending a real
+                        ECS worker-image; see the file's own header comment). These 4 stages do
+                        not currently run in CI.
 ```
 
 **Rollback**: auto-triggered in 10-minute canary window if `error_rate > 1%` or `p95 > 3s` or `Unified Score drop > 0.10`
@@ -167,10 +179,10 @@ Response to Client
 | Metric | Threshold | Enforcement |
 |--------|-----------|-------------|
 | Unified Score (production deploy gate) | ≥ 0.85 | ECS deploy blocked below |
-| Faithfulness (hard block) | ≥ 0.50 | Non-bypassable — any score below blocks deploy AND response |
-| Retrieval Recall@5 | ≥ 0.85 | Evaluator node gate |
+| Faithfulness (hard block) | ≥ 0.70 (raised from 0.50, ADR-011) | Non-bypassable — any score below blocks deploy AND response |
+| Retrieval Recall@5 | ≥ 0.80 (lowered from 0.85, 30-Jul-2026) | Evaluator node gate (alert-only, not a rollback trigger) |
 | p95 Query Response Time | < 3s | Auto-rollback trigger |
-| Adversarial Pass Rate | 100% | All 10 unanswerable questions must return non-answer |
+| Adversarial Pass Rate | ≥ 99.9% (raised from 1.0/100%, ADR-011) | All 10 unanswerable questions must return non-answer |
 | Auto-rollback triggers | error_rate > 1% OR p95 > 3s | Deployer Agent canary monitor |
 | LangGraph edge coverage | ≥ 90% | CI test gate |
 

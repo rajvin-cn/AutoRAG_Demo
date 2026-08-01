@@ -15,7 +15,7 @@
 **Constraints**:
 - All agent nodes must be `async def` and stateless — all state lives in `GraphState`
 - Retry logic must be explicit graph edges — no inline `try/except` retry loops inside nodes
-- Celery has been **removed** — Redis is used directly for async task dispatch to LangGraph workers
+- Celery has been **removed** — async dispatch (ingestion, evaluation) runs via FastAPI's in-process `BackgroundTasks`, not a Redis-backed queue; Redis's confirmed real role is cache, rate limiting, and short-lived coordination/locks only (a separate Redis-backed worker queue remains a Version 5 candidate, not current architecture)
 
 ---
 
@@ -138,6 +138,19 @@ Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
 
 ---
 
+## ADR-010 — Earth-Tone Retheme (Supersedes ADR-009)
+
+**File**: [.claude/adr/010-earth-tone-retheme.md](../.claude/adr/010-earth-tone-retheme.md)
+**Status**: ✅ Accepted — Mahesh Kumar, 24-Jul-2026
+**Decision**: Implement the earth-tone token set (Bronze `#c58341` primary accent, `#fffdf3` canvas) as the real, current design system, bringing the codebase back into alignment with ADR-008's light-first decision after an unaccepted dark-first reversal (ADR-009) had been found unilaterally implemented in code.
+**Why**: ADR-009 documented that the dark-first reversal was never actually approved, but the frontend had drifted to implement it anyway; ADR-010 is the corrective retheme that restores the accepted ADR-008 direction with a refined, warmer token palette.
+**Constraints**:
+- Supersedes the earlier indigo palette referenced in pre-24-Jul-2026 docs
+- `frontend_design.md` §2/§11 is the single design-token source of truth going forward
+- `/login`'s dark/animated treatment remains the one documented exception (unchanged from ADR-008)
+
+---
+
 ## ADR-011 — Raise Faithfulness Hard Floor and Adversarial Pass Rate Thresholds
 
 **File**: [.claude/adr/011-frozen-value-governance-update.md](../.claude/adr/011-frozen-value-governance-update.md)
@@ -163,5 +176,5 @@ Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
 | OpenAI Embeddings (1536-dim) | Gemini Embedding 2 (768-dim) | Production embedding standard |
 | Presidio (PII) | Custom PII Detection & Masking Functions | No external dependency; full control over masking rules |
 | pnpm | npm workspaces | Simplified monorepo tooling |
-| SQS | Redis (task queue) | Redis already present; SQS overhead eliminated |
+| SQS | FastAPI in-process `BackgroundTasks` | No separate queue infra needed at current scale; Redis is cache/rate-limiting only, not a task queue (a real Redis-backed queue is a Version 5 candidate) |
 | requirements.txt / requirements-dev.txt | pyproject.toml + uv.lock | Modern Python packaging (uv) |
