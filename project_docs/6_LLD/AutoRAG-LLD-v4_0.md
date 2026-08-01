@@ -1072,7 +1072,7 @@ autorag-client/
 
 **Agent**: A specialized node in the LangGraph workflow that performs one part of the RAG pipeline.
 
-**AI Insights** *(Phase E2)*: A client-side-only panel (`lib/ai-insights.ts`'s `AIInsightsProvider` interface, implemented by `RuleBasedInsightsProvider`) that summarizes a page's own already-fetched data into a plain-language status, findings, and recommendations. Deterministic and synchronous — no LLM call, no new API endpoint. Rendered on the Observer, Diagnoser, Improver, Evaluation Results, and Deploy pages via a shared `AIInsightsCard` component.
+**AI Insights** *(Phase E2, extended through 02-Aug-2026)*: A client-side-only panel (`lib/ai-insights.ts`'s `AIInsightsProvider` interface, implemented by `RuleBasedInsightsProvider`) that summarizes a page's own already-fetched data into a plain-language status, findings, and recommendations. Deterministic and synchronous — no LLM call, no new API endpoint. Rendered via a shared `AIInsightsCard` component on 11 screens as of 02-Aug-2026: Observer, Diagnoser, Improver, Evaluation Results, Evaluation Dashboard, Deploy, Pipeline Evolution, Experiments, Audit Logs, Dashboard, and Query Playground.
 
 **Apply Improvement** *(v4.0)*: Directly applying an Improver candidate config via `OptimizerService.apply_and_evaluate()`.
 
