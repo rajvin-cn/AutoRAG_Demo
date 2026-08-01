@@ -8,7 +8,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { QueryPanel } from '@/components/retrieval/QueryPanel';
 import { RetrievalPipeline } from '@/components/retrieval/RetrievalPipeline';
 import { SearchResults } from '@/components/retrieval/SearchResults';
@@ -16,6 +16,9 @@ import { MetricsDashboard } from '@/components/retrieval/MetricsDashboard';
 import { DebugPanel } from '@/components/retrieval/DebugPanel';
 import { AppShell } from '@/components/layout/AppShell';
 import { WorkspaceHero, type WorkspaceHeroMetric } from '@/components/layout/WorkspaceHero';
+import { AIInsightsCard } from '@/components/shared/AIInsightsCard';
+import { RuleBasedInsightsProvider } from '@/lib/ai-insights';
+import { deriveRetrievalInsights } from '@/lib/retrieval-insights';
 import { apiClient } from '@/services/api-client';
 import { formatScorePercent } from '@/lib/score';
 import { formatLatency } from '@/lib/format';
@@ -34,6 +37,10 @@ export default function RetrievePage() {
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<RetrievalResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const insightsProvider = useMemo(
+    () => new RuleBasedInsightsProvider(deriveRetrievalInsights(result)),
+    [result],
+  );
 
   const handleExecuteRetrieval = async (request: RetrievalRequest) => {
     setIsLoading(true);
@@ -105,6 +112,9 @@ export default function RetrievePage() {
             <>
               {/* Retrieval Pipeline Visualization */}
               <RetrievalPipeline stages={result.stages} />
+
+              {/* AI Insights — plain-language summary of the pipeline run above */}
+              <AIInsightsCard provider={insightsProvider} sources={["Retrieval"]} />
 
               {/* Search Results */}
               <SearchResults chunks={result.retrieved_chunks} rawQuery={result.raw_query} />
