@@ -13,6 +13,7 @@ import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
 import { deriveDiagnoserInsights } from "@/lib/diagnoser-insights";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
+import { PipelineJourneyStepper } from "@/components/shared/PipelineJourneyStepper";
 import { FailureSummary } from "@/components/diagnoser/FailureSummary";
 import { PrimaryFailureTable } from "@/components/diagnoser/PrimaryFailureTable";
 import { RootCausePanel } from "@/components/diagnoser/RootCausePanel";
@@ -156,6 +157,23 @@ export function DiagnoserWorkspace() {
 
           {score && (
             <>
+              {/* Pipeline Journey (EPIC-04b/09, 02-Aug-2026) -- Document/Retrieval/
+                  Evaluation are done because a diagnosis exists only for a
+                  completed evaluation run; Improver/v2/Compare/Deploy stay
+                  pending -- this page can't observe whether the user visited them. */}
+              <PipelineJourneyStepper
+                steps={[
+                  { label: "Document", done: true },
+                  { label: "Retrieval", done: true },
+                  { label: "Evaluation", done: true },
+                  { label: "Diagnoser", done: true, current: true },
+                  { label: "Improver", done: false },
+                  { label: "v2", done: false },
+                  { label: "Compare", done: false },
+                  { label: "Deploy", done: false },
+                ]}
+              />
+
               {/* 1. AI Diagnosis executive summary */}
               <AIInsightsCard provider={insightsProvider} sources={["Evaluation", "Diagnoser"]} />
 

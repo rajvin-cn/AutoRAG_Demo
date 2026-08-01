@@ -11,6 +11,7 @@ import type { ScoreResult } from "@/types";
 
 import { SectionCard } from "@/components/ui/section-card";
 import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
+import { PipelineJourneyStepper } from "@/components/shared/PipelineJourneyStepper";
 import { ExportReportButton } from "@/components/evaluation/ExportReportButton";
 import { GeneratedAnswerCard } from "@/components/evaluation/GeneratedAnswerCard";
 import { UnifiedScoreGauge } from "@/components/evaluation/UnifiedScoreGauge";
@@ -164,6 +165,26 @@ export function EvaluationDashboard() {
 
       {score && !loading && score.unified_score !== null && band && (
         <div className="animate-fade-in space-y-6">
+          {/* Pipeline Journey (EPIC-04b/09, 02-Aug-2026): Document/Retrieval are
+              marked done because a completed evaluation run necessarily means
+              both already happened for this run -- not fabricated, just an
+              honest inference from the fact that `score` exists at all.
+              Diagnoser/Improver/v2/Compare/Deploy are never marked done here --
+              this page has no way to know whether the user has visited those
+              yet, so they stay pending rather than guessing. */}
+          <PipelineJourneyStepper
+            steps={[
+              { label: "Document", done: true },
+              { label: "Retrieval", done: true },
+              { label: "Evaluation", done: true, current: true },
+              { label: "Diagnoser", done: false },
+              { label: "Improver", done: false },
+              { label: "v2", done: false },
+              { label: "Compare", done: false },
+              { label: "Deploy", done: false },
+            ]}
+          />
+
           <div className="flex justify-end">
             <ExportReportButton
               score={score}
