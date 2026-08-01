@@ -53,7 +53,7 @@ npm audit --workspace=autorag-client      # checks frontend packages
 #  had zero real dependencies; recreate this line if the workspace returns)
 
 # ── Run everything (mirrors CI security.yml) ─────────────────────────
-make security                       # (after Makefile target is added)
+make security                       # runs bandit + gitleaks (root Makefile)
 ```
 
 ---

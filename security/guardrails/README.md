@@ -45,7 +45,7 @@ Response to Client
 | -------- | ----------------------- | ----------- | ------------------------------------------- |
 | P0       | Prompt injection        | Yes (≥ 0.9) | `autorag-server/app/guardrails/input/prompt_injection.py` |
 | P0       | PII masking             | Implicit    | `autorag-server/app/guardrails/input/pii_detector.py`     |
-| P0       | Hallucination scoring   | Yes (< 0.5) | `autorag-server/app/guardrails/output/hallucination_scorer.py` |
+| P0       | Hallucination scoring   | Yes (< 0.70, raised from 0.50, ADR-011) | `autorag-server/app/guardrails/output/hallucination_scorer.py` |
 | P1       | Retrieval poisoning     | Yes         | `autorag-server/app/guardrails/retrieval/poisoning_detector.py` |
 | P1       | Jailbreak detection     | Yes (≥ 0.9) | `autorag-server/app/guardrails/input/jailbreak_detector.py` |
 | P1       | Output moderation       | Yes         | `autorag-server/app/guardrails/output/moderation.py` |

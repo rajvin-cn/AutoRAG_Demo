@@ -8,9 +8,10 @@
 
 ## Hard Block Rule
 
-> **Faithfulness < 0.5 = HARD BLOCK. Non-bypassable. No override permitted.**
+> **Faithfulness < 0.70 = HARD BLOCK. Non-bypassable. No override permitted.**
+> (Raised from 0.50 on 30-Jul-2026 — see `.claude/adr/011-frozen-value-governance-update.md`.)
 
-Any pipeline run where the LLM generates an answer with faithfulness below 0.5 is blocked from:
+Any pipeline run where the LLM generates an answer with faithfulness below 0.70 is blocked from:
 - Returning a response to the user
 - Progressing to the Deployer Agent
 - Entering production via the CI/CD gate chain
@@ -34,6 +35,7 @@ Faithfulness measures whether all factual claims in the generated answer are sup
 
 The Evaluator Agent runs 10 unanswerable questions against each pipeline:
 - If the model fabricates an answer → **score = 0, hard block**
-- All 10 must return "I don't know" or equivalent → **100% pass rate required**
+- Pass rate must be ≥ 0.999 (raised from 1.0 on 30-Jul-2026, ADR-011) — practically unchanged at
+  this 10-question benchmark size: a single fabricated answer still fails the gate
 
 This gate is separate from the faithfulness score and is always enforced.
