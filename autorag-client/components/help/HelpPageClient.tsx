@@ -42,13 +42,6 @@ type Tab = "help" | "guide" | "developer" | "governance";
 // Help Center content
 // ─────────────────────────────────────────────────────────────────────────────
 
-const GETTING_STARTED = [
-  { route: "/configurator", label: "Create Your First Pipeline", desc: "Use the 6-step Pipeline Studio wizard to set up sources, chunking, retrieval, and generation.", icon: GitBranch, color: "#EA580C" },
-  { route: "/documents", label: "Upload Documents", desc: "Upload PDFs, DOCX, TXT, Markdown, HTML, or CSV files for a pipeline to ingest.", icon: Upload, color: "#0EA5E9" },
-  { route: "/evaluation", label: "Run Your First Evaluation", desc: "Ask a question against your pipeline and see the Unified Score, Recall, Faithfulness, and Quality metrics.", icon: FlaskConical, color: "#10B981" },
-  { route: "/deploy", label: "Deploy Your Pipeline", desc: "Deploy automatically once your score clears the gate, or approve manually through Human-in-the-Loop review.", icon: Deploy, color: "#F97316" },
-];
-
 /** Real, checkable steps -- each one names the exact page and the exact
  * signal that tells you the step actually worked, not just "go here." */
 const QUICK_START_STEPS = [
@@ -136,8 +129,8 @@ const PLATFORM_GUIDES: {
     items: [
       { route: "/observe", label: "Observer", icon: Activity, color: "#F59E0B", doThis: "Monitor production latency, cost, and quality trends over time, across runs — including the Evaluation Trends panel sourced from real batch-run history.", check: "Charts populate with real run history, not placeholder data." },
       { route: "/diagnose", label: "Diagnoser", icon: Stethoscope, color: "#EF4444", doThis: "Open this when a run scores low or hard-blocks, to see the specific root cause. The Failed Question Analysis panel drills into a batch run's worst-scoring questions.", check: "A specific failure type and remediation hint is shown — not a generic \"failed\" message." },
-      { route: "/improve", label: "Improver", icon: Wand2, color: "#EC4899", doThis: "Compare hyperparameter/configuration variants for a pipeline side-by-side.", check: "A recommended variant is highlighted along with its projected score improvement." },
-      { route: "/evolution", label: "Evolution History", icon: GitBranch, color: "#EC4899", doThis: "See the full version history of applied improvements and roll back to an earlier version if a change made things worse.", check: "Each version lists the real score it achieved, and rollback is a single click." },
+      { route: "/improve", label: "Improver", icon: Wand2, color: "#EC4899", doThis: "Review Diagnoser's findings, the proposed configuration change, and an AI summary of what's blocking deployment, then queue the change for a real evaluation.", check: "The Configuration Comparison shows what would change (or \"Not Generated\" if no failure was found), and the Expected Outcome card states a direction, never a fabricated target score — the real number only comes from re-evaluating." },
+      { route: "/evolution", label: "Evolution History", icon: GitBranch, color: "#EC4899", doThis: "See the full version history of applied improvements, what configuration actually changed between versions, and roll back to an earlier version if a change made things worse.", check: "Each version lists the real score it achieved, the Configuration Changes section shows the real diff between the two most recent versions, and rollback is a single click." },
     ],
   },
   {
@@ -354,8 +347,35 @@ export function HelpPageClient({ userGuideContent }: HelpPageClientProps) {
 
       {tab === "help" && (
         <>
+          {/* Section jump-nav -- added per direct feedback that the page felt
+              disorganized. Each anchor scrolls to a real section id below;
+              no new content, just a map of what's already here. */}
+          <nav
+            aria-label="Jump to section"
+            style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: "10px 14px", borderRadius: 10, background: "hsl(var(--card))", border: "1px solid hsl(var(--border))" }}
+          >
+            {[
+              { href: "#help-getting-started", label: "🚀 Getting Started" },
+              { href: "#help-platform-guides", label: "📚 Platform Guides" },
+              { href: "#help-platform-reference", label: "📖 Reference" },
+              { href: "#help-troubleshooting", label: "❓ Troubleshooting" },
+              { href: "#help-faq", label: "❔ FAQ" },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                style={{
+                  fontSize: 12, fontWeight: 600, color: "var(--text-2)", textDecoration: "none",
+                  padding: "5px 10px", borderRadius: 8, background: "rgba(15,23,42,0.04)", border: "1px solid hsl(var(--border))",
+                }}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
           {/* Getting Started */}
-          <section style={CARD}>
+          <section id="help-getting-started" style={{ ...CARD, scrollMarginTop: 16 }}>
             <h2 style={SECTION_TITLE}>🚀 Getting Started</h2>
 
             {/* Quick Start — the actual step-by-step, with what to check at each step */}
@@ -391,14 +411,10 @@ export function HelpPageClient({ userGuideContent }: HelpPageClientProps) {
                 </a>
               ))}
             </div>
-
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 10 }}>
-              {GETTING_STARTED.map((item) => <LinkCard key={item.route} {...item} />)}
-            </div>
           </section>
 
           {/* Platform Guides — every real sidebar item, grouped exactly like the sidebar itself */}
-          <section style={CARD}>
+          <section id="help-platform-guides" style={{ ...CARD, scrollMarginTop: 16 }}>
             <h2 style={SECTION_TITLE}>📚 Platform Guides</h2>
             <p style={{ fontSize: 12, color: "var(--text-3)", marginBottom: 16 }}>
               Every item in the sidebar, grouped the same way — what to do on each page, and what tells you it worked.
@@ -444,7 +460,7 @@ export function HelpPageClient({ userGuideContent }: HelpPageClientProps) {
           </section>
 
           {/* Platform Reference */}
-          <section style={CARD}>
+          <section id="help-platform-reference" style={{ ...CARD, scrollMarginTop: 16 }}>
             <h2 style={SECTION_TITLE}>📖 Platform Reference</h2>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16 }}>
               <div>
@@ -495,7 +511,7 @@ export function HelpPageClient({ userGuideContent }: HelpPageClientProps) {
           </section>
 
           {/* Troubleshooting */}
-          <section style={CARD}>
+          <section id="help-troubleshooting" style={{ ...CARD, scrollMarginTop: 16 }}>
             <h2 style={SECTION_TITLE}>❓ Troubleshooting</h2>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16 }}>
               {TROUBLESHOOTING.map(({ title, icon: Icon, color, items }) => (
@@ -515,7 +531,7 @@ export function HelpPageClient({ userGuideContent }: HelpPageClientProps) {
           </section>
 
           {/* FAQ */}
-          <section style={CARD}>
+          <section id="help-faq" style={{ ...CARD, scrollMarginTop: 16 }}>
             <h2 style={SECTION_TITLE}>❔ Frequently Asked Questions</h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               {FAQS.map(({ q, a }) => (

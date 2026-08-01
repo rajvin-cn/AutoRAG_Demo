@@ -694,3 +694,30 @@ body {
 .user-guide-prose th, .user-guide-prose td { border: 1px solid hsl(var(--border)); padding: 0.4rem 0.6rem; text-align: left; }
 .user-guide-prose th { background: rgba(15, 23, 42, 0.04); font-weight: 600; color: var(--text-1); }
 .user-guide-prose hr { border: none; border-top: 1px solid hsl(var(--border)); margin: 1.25rem 0; }
+
+/* ── Global thin scrollbar (02-Aug-2026, live-testing feedback: "the
+   default browser scrollbar feels out of place") -- applied app-wide via
+   `*`, not just one page, so every scrollable panel (sidebar, tables,
+   modals, the User Guide viewer) gets the same subtle treatment instead of
+   the OS-default thick bar. Firefox via scrollbar-width/-color; WebKit
+   (Chrome/Edge/Safari) via ::-webkit-scrollbar. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 113, 108, 0.4) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(120, 113, 108, 0.4);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(120, 113, 108, 0.65);
+}

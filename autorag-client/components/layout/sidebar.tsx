@@ -67,7 +67,7 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
       aria-label="Primary navigation"
       className={cn(
         "sticky top-0 flex h-screen flex-col overflow-y-auto border-r border-stone-800 shadow-xl",
-        "bg-gradient-to-b from-stone-950 via-stone-900 to-stone-950 text-stone-100 [scrollbar-width:none] transition-[width] motion-safe:duration-250",
+        "bg-gradient-to-b from-stone-950 via-stone-900 to-stone-950 text-stone-100 transition-[width] motion-safe:duration-250",
         collapsed ? "w-[76px]" : "w-[196px]",
         mobileOpen ? "fixed z-40" : "",
       )}
