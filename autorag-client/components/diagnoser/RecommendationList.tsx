@@ -17,7 +17,7 @@ interface RecommendationListProps {
  * endpoint today. One recommendation per code (not a fabricated multi-item
  * list with invented confidence/impact scores — those aren't computed anywhere).
  */
-const RECOMMENDATIONS: Record<FailureCode, string> = {
+export const RECOMMENDATIONS: Record<FailureCode, string> = {
   "F-01": "Switch from dense-only to hybrid retrieval (BM25 + dense) and lower similarity threshold.",
   "F-02": "Reduce chunk_size or reduce top-k retrieval to fit context within token budget.",
   "F-03": "Increase retrieval k-value and apply cross-encoder reranking to surface more relevant context.",
@@ -27,10 +27,15 @@ const RECOMMENDATIONS: Record<FailureCode, string> = {
 };
 
 const PRIORITY_RANK: Record<"High" | "Medium" | "Low", number> = { High: 0, Medium: 1, Low: 2 };
+// Light-first badge convention (ADR-008/010, matches lib/score.ts's
+// scoreColorClasses) -- soft tint background + dark text. Previously a dark
+// bg-*-900 chip with mid-tone *-600 text, which had near-zero contrast in
+// this app's light theme (both dark reds/ambers close in luminance) -- fixed
+// 02-Aug-2026 after a live-testing report the label text was unreadable.
 const PRIORITY_BADGE: Record<"High" | "Medium" | "Low", string> = {
-  High: "bg-red-900/60 text-red-600",
-  Medium: "bg-amber-900/40 text-amber-600",
-  Low: "bg-emerald-900/30 text-emerald-600",
+  High: "bg-red-50 text-red-700",
+  Medium: "bg-amber-50 text-amber-700",
+  Low: "bg-emerald-50 text-emerald-700",
 };
 
 export function RecommendationList({ codes, pipelineId }: RecommendationListProps) {

@@ -163,7 +163,7 @@ export function RAGASMetrics({ metrics }: RAGASMetricsProps) {
                   <Info className="h-3.5 w-3.5 text-text-3" aria-hidden="true" />
                 </span>
                 {blocked && (
-                  <span className="rounded-full bg-red-900/60 px-2 py-0.5 text-[10px] font-bold text-red-600">
+                  <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-700">
                     HARD BLOCK
                   </span>
                 )}

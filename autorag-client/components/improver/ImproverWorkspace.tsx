@@ -8,7 +8,7 @@ import { ArrowRight } from "lucide-react";
 import { usePipelines } from "@/hooks/use-pipelines";
 import { useImprovement } from "@/hooks/use-improvement";
 import { pipelineDisplayName } from "@/lib/format";
-import { formatScore } from "@/lib/score";
+import { formatScore, inferPrimaryFailureCode } from "@/lib/score";
 import { deriveProposedConfig, extractConfig } from "@/lib/variant";
 import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
 import { deriveImproverInsights } from "@/lib/improver-insights";
@@ -56,9 +56,22 @@ export function ImproverWorkspace() {
   const { score, improvement, isLoading, error, refetch } = useImprovement(runId);
 
   const current = useMemo(() => (pipeline ? extractConfig(pipeline) : null), [pipeline]);
+  // Same fallback as DiagnoserWorkspace's effectiveCodes (02-Aug-2026 fix):
+  // score.failure_taxonomy is empty on runs that hard-blocked before
+  // workflow.py's routing fix (or where Diagnoser genuinely hasn't run yet),
+  // which previously made this page say "No recommendations" / "No
+  // configuration changes" right after Evaluation and Diagnoser both showed
+  // a real hard block -- a live-testing report flagged the contradiction.
+  // Fall back to the same metrics-based inference every other consumer uses.
+  const effectiveCodes = useMemo(() => {
+    if (!score) return [];
+    if (score.failure_taxonomy.length > 0) return score.failure_taxonomy;
+    const inferred = inferPrimaryFailureCode(score);
+    return inferred ? [inferred] : [];
+  }, [score]);
   const derived = useMemo(
-    () => (current && score ? deriveProposedConfig(current, score.failure_taxonomy) : null),
-    [current, score],
+    () => (current && score ? deriveProposedConfig(current, effectiveCodes) : null),
+    [current, score, effectiveCodes],
   );
   const insightsProvider = useMemo(
     () => new RuleBasedInsightsProvider(deriveImproverInsights(score, derived)),

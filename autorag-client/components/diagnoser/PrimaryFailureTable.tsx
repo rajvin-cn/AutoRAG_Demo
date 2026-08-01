@@ -18,10 +18,13 @@ interface PrimaryFailureTableProps {
   confidence: number | null;
 }
 
+// Light-first badge convention (ADR-008/010) -- see RecommendationList.tsx's
+// PRIORITY_BADGE for the same 02-Aug-2026 contrast fix (dark bg-*-900 chip +
+// mid-tone *-600 text was unreadable in this app's light theme).
 const SEVERITY_BADGE: Record<string, string> = {
-  Critical: "bg-red-900/60 text-red-600",
-  Moderate: "bg-amber-900/40 text-amber-600",
-  Low: "bg-emerald-900/30 text-emerald-600",
+  Critical: "bg-red-50 text-red-700",
+  Moderate: "bg-amber-50 text-amber-700",
+  Low: "bg-emerald-50 text-emerald-700",
 };
 
 export function PrimaryFailureTable({ code, confidence }: PrimaryFailureTableProps) {

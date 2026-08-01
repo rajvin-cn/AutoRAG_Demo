@@ -11,6 +11,7 @@ import type { ScoreResult } from "@/types";
 
 import { SectionCard } from "@/components/ui/section-card";
 import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
+import { ExportReportButton } from "@/components/evaluation/ExportReportButton";
 import { GeneratedAnswerCard } from "@/components/evaluation/GeneratedAnswerCard";
 import { UnifiedScoreGauge } from "@/components/evaluation/UnifiedScoreGauge";
 import { RAGASMetrics, extractRAGASMetrics } from "@/components/evaluation/RAGASMetrics";
@@ -163,6 +164,14 @@ export function EvaluationDashboard() {
 
       {score && !loading && score.unified_score !== null && band && (
         <div className="animate-fade-in space-y-6">
+          <div className="flex justify-end">
+            <ExportReportButton
+              score={score}
+              question={submittedQuery}
+              pipelineName={`Pipeline ${score.pipeline_id.slice(0, 8)}`}
+            />
+          </div>
+
           {/* Story order (per 02-Aug-2026 UX review): Answer -> Insights ->
               Decision -> Metrics, so a user knows "did I pass, why, what next"
               within 5 seconds, before scrolling into raw numbers. */}
