@@ -140,7 +140,7 @@ export function AIInsightsCard({ provider, sources }: AIInsightsCardProps) {
                     )}
                     <Link
                       href={insight.nextAction.href}
-                      className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-accent-light"
+                      className="next-action-glow ml-auto inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-accent-light"
                     >
                       {insight.nextAction.label}
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

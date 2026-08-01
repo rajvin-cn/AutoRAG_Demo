@@ -71,13 +71,17 @@ def test_initial_state_retry_defaults() -> None:
 
 
 def test_route_after_evaluator_faithfulness_hard_block() -> None:
-    """[AC-7.5] faithfulness < 0.5 must return END regardless of unified_score."""
+    """[AC-7.5] faithfulness below the hard floor blocks DEPLOYMENT regardless of
+    unified_score, but (fixed 02-Aug-2026) routes through observer -> diagnoser for
+    failure classification rather than ending with no diagnosis. Deployment
+    eligibility itself is enforced independently by
+    DeploymentService.verify_deployment_gates(), not by this routing decision."""
     state = initial_state(**SAMPLE_IDS)
     state["faithfulness"] = 0.3
     state["unified_score"] = 0.90  # would normally deploy — faithfulness overrides
     state["adversarial_pass_rate"] = 1.0
     state["guardrail_blocked"] = False
-    assert _route_after_evaluator(state) == END
+    assert _route_after_evaluator(state) == "observer"
 
 
 def test_route_after_evaluator_guardrail_blocked() -> None:
@@ -139,17 +143,20 @@ def test_route_after_observer_reads_max_retries_from_state() -> None:
 
 
 def test_route_after_evaluator_fails_closed_when_faithfulness_missing() -> None:
-    """[AC-D8.4] _route_after_evaluator returns END when faithfulness is None (fail-closed).
+    """[AC-D8.4] _route_after_evaluator fails closed (never deploys/hitl) when
+    faithfulness is None. (Fixed 02-Aug-2026): routes through observer -> diagnoser
+    instead of END, matching the fix for the explicit hard-block case above -- a run
+    that never got a faithfulness score still deserves a diagnosis, and deployment
+    remains blocked independently via DeploymentService.verify_deployment_gates().
 
-    ai-guardrails.md Rule 13: safety systems must fail closed.
-    An evaluator that crashes before writing faithfulness must not allow deployment.
+    ai-guardrails.md Rule 13: safety systems must fail closed on the DEPLOY decision.
     """
     state = initial_state(**SAMPLE_IDS)
     state["guardrail_blocked"] = False
     state["unified_score"] = 0.95
     state["adversarial_pass_rate"] = 1.0
     # faithfulness deliberately left as None (evaluator crashed before writing it)
-    assert _route_after_evaluator(state) == END
+    assert _route_after_evaluator(state) == "observer"
 
 
 def test_route_after_observer_treats_max_retries_zero_as_no_retries() -> None:

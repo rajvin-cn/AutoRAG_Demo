@@ -1,3 +1,4 @@
+import { metricsIndicateFailure } from "@/lib/score";
 import { FAILURE_CODE_INFO, isFailureCode } from "@/types";
 import type { ScoreResult } from "@/types";
 
@@ -77,6 +78,20 @@ export function FailureSummary({ score, isLoading, error, onRetry }: FailureSumm
   const codes = score.failure_taxonomy;
 
   if (codes.length === 0) {
+    if (metricsIndicateFailure(score)) {
+      return (
+        <Panel>
+          <div className="p-10 text-center">
+            <p className="text-sm font-semibold text-status-error">Evaluation failed</p>
+            <p className="mt-1 text-xs text-text-3">
+              This run did not pass the deployment gate, but no failure code was recorded for it
+              (it predates Diagnoser classification, or Diagnoser has not run for it yet). See the
+              Root Cause panel below for the inferred failure type.
+            </p>
+          </div>
+        </Panel>
+      );
+    }
     return (
       <Panel>
         <div className="p-10 text-center text-sm text-status-success">

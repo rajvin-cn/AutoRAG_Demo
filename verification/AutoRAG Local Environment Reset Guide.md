@@ -1,5 +1,17 @@
 # AutoRAG Local Environment Reset Guide
 
+> **Updated 02-Aug-2026**: the shared Supabase Cloud dev database is now on Alembic migration
+> `0022` (`0022_widen_evaluation_run_score_precision.py`, closing **SEC-001** — widened
+> `evaluation_runs.unified_score`/`recall`/`quality`/`faithfulness` from `Numeric(4,3)` to
+> `Numeric(5,4)` and `cost_usd` from `Numeric(10,6)` to `Numeric(12,8)`). This is a schema change,
+> not runtime data, so it survives every phase of this guide unaffected — but any backend process
+> still running from *before* this migration was applied is running stale ORM code against the old
+> narrower columns and must be restarted (Phase 1) before a fresh manual test, not just left running.
+> A related frontend fix (**P0-3**, `VersionComparison.tsx`/`PipelineHistoryPageClient.tsx` now
+> consume the real `GET /pipelines/{id}/versions` endpoint instead of fabricating data) also
+> requires a fresh `npm run dev` (Phase 8) to pick up, not just a browser refresh, since it changed
+> client-side data-fetching logic. Full record: `.claude/specs/unified-score.md` §13.21 (gitignored).
+
 ## Purpose
 
 Reset the local AutoRAG development environment to a completely clean state before performing a fresh MVP manual test or demonstration.

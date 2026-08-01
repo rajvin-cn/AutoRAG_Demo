@@ -1,7 +1,7 @@
 "use client";
 
 import { UnifiedScoreGauge } from "@/components/evaluation/UnifiedScoreGauge";
-import { FAITHFULNESS_HARD_BLOCK } from "@/lib/score";
+import { FAITHFULNESS_HARD_BLOCK, inferPrimaryFailureCode } from "@/lib/score";
 import { FAILURE_CODE_INFO, isFailureCode } from "@/types";
 import type { FailureCode, ScoreResult } from "@/types";
 
@@ -32,10 +32,14 @@ function evidenceLine(code: FailureCode, score: ScoreResult): string {
   }
 }
 
-/** Primary failure code (first in `failure_taxonomy`) + the real metric behind it. */
+/** Primary failure code (first in `failure_taxonomy`, or inferred from raw metrics as a fallback
+ * via `lib/score.ts::inferPrimaryFailureCode()` — see its docstring for why the fallback exists). */
 export function RootCausePanel({ score }: RootCausePanelProps) {
-  const primaryCode = score.failure_taxonomy[0];
-  const info = primaryCode && isFailureCode(primaryCode) ? FAILURE_CODE_INFO[primaryCode] : null;
+  const persistedCode = score.failure_taxonomy[0];
+  const primaryCode =
+    persistedCode && isFailureCode(persistedCode) ? persistedCode : inferPrimaryFailureCode(score);
+  const inferred = primaryCode !== null && primaryCode !== persistedCode;
+  const info = primaryCode ? FAILURE_CODE_INFO[primaryCode] : null;
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[220px_1fr]">
@@ -47,7 +51,7 @@ export function RootCausePanel({ score }: RootCausePanelProps) {
         )}
       </div>
       <div className="rounded-lg border border-border bg-accent/5 p-5">
-        {!info || !isFailureCode(primaryCode) ? (
+        {!info || !primaryCode ? (
           <p className="text-sm text-text-3">
             No root cause could be determined — this pipeline passed all quality gates.
           </p>
@@ -59,6 +63,12 @@ export function RootCausePanel({ score }: RootCausePanelProps) {
             </p>
             <p className="mt-2 text-sm text-text-3">{info.description}</p>
             <p className="mt-3 font-mono text-xs text-text-3">{evidenceLine(primaryCode, score)}</p>
+            {inferred && (
+              <p className="mt-2 text-xs italic text-text-3">
+                Inferred from unified_score/faithfulness/adversarial_passed — this run predates
+                Diagnoser classification (or Diagnoser has not run yet for it).
+              </p>
+            )}
           </>
         )}
       </div>

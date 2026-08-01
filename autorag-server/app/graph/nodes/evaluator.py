@@ -549,6 +549,13 @@ async def evaluator_node(state: GraphState) -> GraphState:
             "approval_required": False,
             "execution_trace": [*existing_trace, trace_entry],
             "adversarial_failures": adversarial_result.get("failures", []),
+            # 02-Aug-2026 fix: this branch previously omitted both fields, so every
+            # faithfulness/adversarial hard-blocked run persisted latency_p95_ms=NULL
+            # and llm_provider_used=NULL despite both being real and already computed
+            # above (answer_llm_response.provider, node_start) -- the success path and
+            # _blocked_state() already include them; this was the one branch that didn't.
+            "latency_p95_ms": node_latency_ms,
+            "llm_provider_used": llm_provider_used,  # type: ignore[typeddict-item]
         }
 
     logger.info(

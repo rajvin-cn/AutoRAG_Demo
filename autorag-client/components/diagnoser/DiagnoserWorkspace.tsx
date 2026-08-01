@@ -7,7 +7,7 @@ import { ArrowRight } from "lucide-react";
 import { usePipelines } from "@/hooks/use-pipelines";
 import { useDiagnosis } from "@/hooks/use-diagnosis";
 import { pipelineDisplayName } from "@/lib/format";
-import { formatScore } from "@/lib/score";
+import { formatScore, inferPrimaryFailureCode } from "@/lib/score";
 import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
 import { deriveDiagnoserInsights } from "@/lib/diagnoser-insights";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
@@ -43,6 +43,19 @@ export function DiagnoserWorkspace() {
     [score, diagnosis],
   );
 
+  // 02-Aug-2026 fix: `score.failure_taxonomy` is empty for any run that hard-blocked
+  // before workflow.py's routing fix (or where Diagnoser genuinely hasn't run yet),
+  // which previously left RecommendationList/hero-metric consumers showing "no
+  // failures" for a run that actually failed. Fall back to the same metrics-based
+  // inference RootCausePanel/AI Insights already use, so every consumer on this page
+  // agrees with each other.
+  const effectiveCodes = useMemo(() => {
+    if (!score) return [];
+    if (score.failure_taxonomy.length > 0) return score.failure_taxonomy;
+    const inferred = inferPrimaryFailureCode(score);
+    return inferred ? [inferred] : [];
+  }, [score]);
+
   // Right-panel "Diagnosis Snapshot" -- this is a single-pipeline drill-down
   // tool with no fleet-wide history endpoint (see file header), so metrics
   // reflect the currently selected pipeline's latest run only.
@@ -55,7 +68,7 @@ export function DiagnoserWorkspace() {
     },
     {
       label: "Failure Types",
-      value: score ? score.failure_taxonomy.length : "Not available",
+      value: score ? effectiveCodes.length : "Not available",
       tooltip: "Number of distinct failure categories identified during diagnosis.",
     },
     {
@@ -161,7 +174,7 @@ export function DiagnoserWorkspace() {
                 </section>
               )}
 
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
                 <section aria-labelledby="diagnose-recs-heading">
                   <h2
                     id="diagnose-recs-heading"
@@ -169,7 +182,7 @@ export function DiagnoserWorkspace() {
                   >
                     Recommendations
                   </h2>
-                  <RecommendationList codes={score.failure_taxonomy} />
+                  <RecommendationList codes={effectiveCodes} />
                 </section>
 
                 <section aria-labelledby="diagnose-evidence-heading">
@@ -183,19 +196,11 @@ export function DiagnoserWorkspace() {
                 </section>
               </div>
 
+              {/* "Send to Improver" was a standalone duplicate of AI Insights' own
+                  Next Best Action button below (both linked to /improve) -- removed
+                  02-Aug-2026, also fixed a real visual overlap with the floating
+                  ScrollToTop button in this exact corner. */}
               <AIInsightsCard provider={insightsProvider} sources={["Evaluation", "Diagnoser"]} />
-
-              {score.failure_taxonomy.length > 0 && (
-                <div className="flex justify-end">
-                  <Link
-                    href={`/improve?pipeline_id=${pipeline.id}`}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-medium text-foreground hover:bg-accent-light"
-                  >
-                    Send to Improver
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-                </div>
-              )}
             </>
           )}
         </>

@@ -1,3 +1,4 @@
+import { inferPrimaryFailureCode, metricsIndicateFailure } from "@/lib/score";
 import { FAILURE_CODE_INFO, isFailureCode } from "@/types";
 import type { DiagnosisResponse, ScoreResult } from "@/types";
 import type { AIInsight, AIInsightFinding } from "@/lib/ai-insights";
@@ -15,7 +16,15 @@ export function deriveDiagnoserInsights(
   if (!score || score.unified_score === null) return null;
 
   const codes = score.failure_taxonomy.filter(isFailureCode);
-  if (codes.length === 0) {
+  const inferredCode = codes.length === 0 ? inferPrimaryFailureCode(score) : null;
+
+  // 02-Aug-2026 fix: an empty failure_taxonomy on a run whose raw metrics
+  // show a hard block (e.g. faithfulness < 0.70) previously rendered a false
+  // "healthy" verdict here too -- this run predates workflow.py's routing
+  // fix (Diagnoser never ran on a hard block, see .claude/specs/unified-score.md
+  // §13.21), or Diagnoser genuinely hasn't run for it yet. Fall back to the
+  // same metrics-based inference RootCausePanel.tsx/FailureSummary.tsx use.
+  if (codes.length === 0 && !metricsIndicateFailure(score)) {
     return {
       status: "healthy",
       summary: "No failures detected — this pipeline's latest run passed all quality gates.",
@@ -24,7 +33,8 @@ export function deriveDiagnoserInsights(
     };
   }
 
-  const primaryCode = codes[0];
+  const primaryCode = codes[0] ?? inferredCode;
+  if (!primaryCode) return null;
   const primaryInfo = FAILURE_CODE_INFO[primaryCode];
 
   const findings: AIInsightFinding[] = [
@@ -35,6 +45,12 @@ export function deriveDiagnoserInsights(
   }
   if (diagnosis?.confidence != null) {
     findings.push({ text: `Diagnosis confidence: ${Math.round(diagnosis.confidence * 100)}%.`, tone: "positive" });
+  }
+  if (codes.length === 0 && inferredCode) {
+    findings.push({
+      text: "Inferred from unified_score/faithfulness/adversarial_passed — Diagnoser has not classified this run.",
+      tone: "warning",
+    });
   }
 
   const recommendations: string[] = [];
@@ -49,7 +65,7 @@ export function deriveDiagnoserInsights(
     nextAction: {
       label: "Open Improver Workspace",
       description: "Generate a proposed configuration to address this failure.",
-      href: "/improve",
+      href: `/improve?pipeline_id=${score.pipeline_id}`,
     },
   };
 }

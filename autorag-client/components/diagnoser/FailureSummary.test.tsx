@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { FailureSummary } from "@/components/diagnoser/FailureSummary";
 import type { ScoreResult } from "@/types";
 
-function makeScore(failure_taxonomy: string[]): ScoreResult {
+function makeScore(failure_taxonomy: string[], overrides: Partial<ScoreResult> = {}): ScoreResult {
   return {
     run_id: "018fcf7c-0d73-7e8a-b4f5-5e4f8f3a1b2c",
     pipeline_id: "pipe-001",
@@ -20,6 +20,7 @@ function makeScore(failure_taxonomy: string[]): ScoreResult {
     cost_per_query_usd: 0.002,
     total_tokens: 1500,
     llm_provider_used: "gemini-flash-3.5",
+    ...overrides,
   };
 }
 
@@ -37,9 +38,15 @@ describe("FailureSummary", () => {
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
-  it("shows a healthy empty state when failure_taxonomy is empty", () => {
-    render(<FailureSummary score={makeScore([])} />);
+  it("shows a healthy empty state when failure_taxonomy is empty and metrics genuinely pass", () => {
+    render(<FailureSummary score={makeScore([], { faithfulness: 0.85, unified_score: 0.9 })} />);
     expect(screen.getByText("No failures detected — pipeline is healthy.")).toBeInTheDocument();
+  });
+
+  it("never shows healthy when failure_taxonomy is empty but faithfulness is hard-blocked (02-Aug-2026 fix)", () => {
+    render(<FailureSummary score={makeScore([], { faithfulness: 0.25, unified_score: 0.33 })} />);
+    expect(screen.queryByText("No failures detected — pipeline is healthy.")).not.toBeInTheDocument();
+    expect(screen.getByText("Evaluation failed")).toBeInTheDocument();
   });
 
   it("renders a badge per recognized failure code", () => {

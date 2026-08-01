@@ -771,52 +771,118 @@ Before running a formal evaluation, sanity-check the pipeline with a few real qu
 Retrieval Explorer — this catches obvious problems early, without needing the full Golden
 Dataset yet.
 
+### Retrieval Explorer ≠ LLM Answer (corrected 02-Aug-2026)
+
+**The Retrieval Explorer is a debugger for retrieval only — it never calls the LLM.** It shows
+you *how* AutoRAG found candidate context; it does not generate an answer. Verified directly
+against `components/retrieval/RetrievalPipeline.tsx`, whose own header comment states the pipeline
+"stops there — no answer generation, no evaluation." The full RAG pipeline has three distinct
+stages, and this chapter covers only the first:
+
+```
+RETRIEVAL (this chapter — Retrieval Explorer)
+  User Question -> Query Rewrite (optional) -> Embedding -> Hybrid Search (RRF)
+    -> Reranker -> Top-K Chunks
+  |
+  | Retrieval Explorer ends here
+  v
+INFERENCE (Chapter 11 — Query Playground, or an Evaluation run)
+  Context + Question -> LLM Generation -> Generated Answer
+  v
+EVALUATION (Chapter 13 — Run an Evaluation)
+  Correctness, Answer Relevancy, Faithfulness, Context Precision, Context Recall,
+  Citation Accuracy, Latency, Cost -> Quality Score -> Unified Score -> Deploy / HITL / Improve
+```
+
+So: **Retrieval Explorer answers "did we retrieve the right information?"** The Query Playground
+and Evaluation pages answer "did the LLM produce a good answer from that information?" Together
+they diagnose the two halves of the pipeline separately, rather than mixing retrieval bugs and
+generation bugs into one opaque "the answer was wrong" symptom.
+
 ### What AutoRAG Does Behind the Scenes
 
 ```mermaid
 sequenceDiagram
     participant You
     participant QueryRewriter as Query Rewriter
-    participant Retriever
-    participant Compressor as Context Compressor
-    participant LLM
+    participant Embed as Embedding
+    participant Hybrid as Hybrid Search (RRF)
+    participant Rerank as Reranker
     You->>QueryRewriter: Ask a question
-    QueryRewriter->>Retriever: Clarified question
-    Retriever->>Compressor: Retrieved chunks
-    Compressor->>LLM: Compressed context
-    LLM-->>You: Grounded answer
+    QueryRewriter->>Embed: Clarified query (or pass-through, if already clear)
+    Embed->>Hybrid: Query vector
+    Hybrid->>Rerank: Candidate chunks (dense + BM25, fused)
+    Rerank-->>You: Top-K ranked chunks (no LLM call yet)
 ```
+
+### Reading Each Stage Card
+
+The Retrieval Pipeline panel shows one card per real stage (`components/retrieval/RetrievalPipeline.tsx`),
+each with its own latency:
+
+| Stage | What it does | If you see `Not run for this request` |
+|---|---|---|
+| **Query Rewrite** | Rewrites an ambiguous query into a clearer one before embedding (e.g. "Revenue" → "financial performance, EBITDA, net income, cash flow") | Your query was already clear enough — query rewrite is currently a pass-through, this is normal, not a failure |
+| **Embedding** | Converts your question into a vector for similarity search | — |
+| **Hybrid Search (RRF)** | Runs semantic (vector) search *and* keyword (BM25) search in parallel, then merges the two rankings via Reciprocal Rank Fusion | — |
+| **Reranker** | A cross-encoder re-scores every candidate chunk against your exact question and reorders them — this is why the final order can differ from the raw retrieval order | — |
+
+**Chunk scores**: each retrieved chunk shows both a `retrieval_score` (from Hybrid Search — how
+relevant the search engine thought it was) and a `rerank_score` (from the reranker — how relevant
+the cross-encoder believes it is for *this specific question*). These can disagree — a chunk with
+a mediocre `retrieval_score` but a strong `rerank_score` will still rank near the top, and vice
+versa; that's the reranker doing its job, not an inconsistency.
+
+**Recall@5: `NOT COLLECTED` is correct, not a failure.** Recall@5 can only be computed by comparing
+retrieved chunks against a curated set of *expected* correct chunks for that exact question — data
+that only exists inside a published Golden Dataset (`evaluation_datasets`/`golden_questions`, see
+[Chapter 12](#chapter-12-import-a-golden-dataset)). An ad-hoc Retrieval Explorer question has no
+such ground truth, so the platform honestly reports `NOT COLLECTED` rather than fabricating a
+number — this is the same "never fabricate a metric with no data behind it" discipline used
+throughout AutoRAG. The panel's `evaluation_mode: DIAGNOSTIC` field marks this explicitly as an
+ad-hoc test, distinct from a real Golden Dataset evaluation run.
+
+**Performance note**: the Reranker stage is frequently the slowest — if `COHERE_API_KEY` isn't
+configured in your environment, retrieval falls back to a local BGE cross-encoder
+(`BAAI/bge-reranker-base`) running on CPU, which is meaningfully slower than Cohere's hosted,
+GPU-backed rerank API. A multi-second Reranker stage in that case reflects the fallback path, not
+a defect — see [Chapter 21](#chapter-21-monitor-a-live-pipeline) if you want to track this over
+time via Observer.
 
 ### Procedure
 
 1. Open **Retrieval Explorer** in the sidebar.
 2. Select your pipeline.
-3. Ask a question drawn from the paper, for example: *"What is multi-head attention?"*
-4. Review the answer and the source chunks it cites.
+3. Ask a question drawn from your document, for example: *"What is multi-head attention?"*
+4. Review the per-stage timing breakdown, the ranked chunks, and each chunk's `retrieval_score` /
+   `rerank_score`.
 
-> **Figure 10-1**: [Placeholder — Retrieval Explorer with a question asked and cited source chunks visible]
+> **Figure 10-1**: [Placeholder — Retrieval Explorer with a question asked and ranked source chunks visible]
 
 ### Expected Outcome
 
-A relevant answer, with visible citations pointing to specific chunks/pages in the Attention
-paper.
+Relevant chunks returned and ranked, with a visible per-stage latency breakdown. No generated
+answer appears on this page — that's expected (see the diagram above), not a missing feature.
 
 ### Validation Checklist
 
-- [ ] The answer is topically relevant to the question
-- [ ] At least one cited source chunk is shown
-- [ ] The cited chunk actually contains the information used in the answer
+- [ ] The top-ranked chunk(s) are topically relevant to the question
+- [ ] The per-stage timing breakdown is visible (Rewrite / Embedding / Hybrid Search / Reranker)
+- [ ] You understand why `Recall@5` shows `NOT COLLECTED` for this ad-hoc query
+- [ ] You know the Retrieval Explorer will never show a generated answer — that's Chapter 11 or Evaluation
 
 ### Common Issues
 
 | Symptom | Cause | Resolution |
 |---|---|---|
-| Answer is generic or off-topic | Retrieval mode may not fit your question style | Revisit the [Decision Point](#decision-point-which-retrieval-mode) in Chapter 8 |
-| No source chunks cited | The pipeline found nothing above its relevance threshold | Try a more specific question, or confirm the document processed successfully in [Chapter 7](#chapter-7-upload-and-process-a-document) |
+| No relevant chunks returned | Retrieval mode may not fit your question style, or the document didn't index cleanly | Revisit the [Decision Point](#decision-point-which-retrieval-mode) in Chapter 8, or confirm the document processed successfully in [Chapter 7](#chapter-7-upload-and-process-a-document) |
+| No chunks returned at all | The pipeline found nothing above its relevance threshold | Try a more specific question |
+| Reranker stage takes 10+ seconds | Local BGE fallback (no `COHERE_API_KEY` configured) running cross-encoder inference on CPU | Expected without a Cohere key; first query after backend restart is also slower (one-time model download) |
+| Total latency far above the 3s SLA target | The 3s p95 target assumes the hosted Cohere reranker path, not the local CPU fallback | Configure `COHERE_API_KEY` for production-representative latency numbers |
 
 ### Next Step
 
-Continue to [Chapter 11: Explore Answers in the Query Playground](#chapter-11-explore-answers-in-the-query-playground).
+Continue to [Chapter 11: Explore Answers in the Query Playground](#chapter-11-explore-answers-in-the-query-playground) — that's where the LLM actually generates an answer from these retrieved chunks.
 
 [⬆ Back to Top](#table-of-contents)
 

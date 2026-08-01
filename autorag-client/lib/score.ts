@@ -4,7 +4,7 @@
  * (no React) so they are cheaply unit-testable — the highest bug-risk area (Dev Notes).
  */
 
-import type { PipelineRunSummary } from "@/types";
+import type { FailureCode, PipelineRunSummary, ScoreResult } from "@/types";
 
 export const HITL_LOWER = 0.7; // inclusive lower bound for HITL band
 export const DEPLOY_GATE = 0.85; // >= this is deploy-eligible
@@ -65,6 +65,36 @@ export function isHitlPending(
 ): boolean {
   if (!run || run.unified_score === null) return false;
   return run.unified_score >= HITL_LOWER && run.unified_score < DEPLOY_GATE;
+}
+
+/**
+ * True when the raw metrics indicate a real evaluation failure even though
+ * `failure_taxonomy` is empty on the run. Before 02-Aug-2026, a faithfulness/
+ * adversarial hard-block routed the LangGraph straight to END, so Diagnoser
+ * never ran and never wrote a failure code — leaving old rows (and any run
+ * where Diagnoser genuinely hasn't executed yet) looking indistinguishable
+ * from a real pass. Fixed at the routing level (workflow.py) for new runs;
+ * this is the read-side fallback for runs that predate that fix.
+ */
+export function metricsIndicateFailure(score: ScoreResult): boolean {
+  if (score.unified_score === null) return false;
+  if (score.faithfulness !== null && score.faithfulness < FAITHFULNESS_HARD_BLOCK) return true;
+  if (!score.adversarial_passed) return true;
+  return score.unified_score < HITL_LOWER;
+}
+
+/**
+ * Infers the same failure code Diagnoser itself would have classified, from
+ * the raw metrics alone — never fabricates a code the metrics don't support,
+ * and returns null when the run is a genuine pass or sits in the HITL band
+ * (HITL is "needs approval," not "failed").
+ */
+export function inferPrimaryFailureCode(score: ScoreResult): FailureCode | null {
+  if (!metricsIndicateFailure(score)) return null;
+  if (score.faithfulness !== null && score.faithfulness < FAITHFULNESS_HARD_BLOCK) return "F-03";
+  if (!score.adversarial_passed) return "F-03";
+  // Below HITL band but faithfulness/adversarial were fine -- low quality/recall, not hallucination.
+  return "F-04";
 }
 
 /** Format a 0–1 score as a 2-dp value, or an em dash when absent. */

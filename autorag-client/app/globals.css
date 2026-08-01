@@ -542,6 +542,21 @@ body {
   -webkit-text-fill-color: transparent;
 }
 
+@keyframes nextActionGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(197, 131, 65, 0.55); }
+  50% { box-shadow: 0 0 14px 4px rgba(197, 131, 65, 0.55); }
+}
+/* AI Insights "Next Best Action" CTA (02-Aug-2026) -- draws the eye to the
+   single recommended next step without relying on Tailwind's motion-safe:
+   variant, since this is a plain animation property, not a `animate-*`
+   utility. Guarded per Rule 25: no animation at all when the user has
+   requested reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .next-action-glow {
+    animation: nextActionGlow 1.8s ease-in-out infinite;
+  }
+}
+
 @keyframes floatGlow {
   0%, 100% { transform: translateY(0px) scale(1); opacity: 0.6; }
   50% { transform: translateY(-10px) scale(1.05); opacity: 0.85; }

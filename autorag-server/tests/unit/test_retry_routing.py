@@ -64,11 +64,24 @@ def test_route_evaluator_score_below_70_goes_to_observer() -> None:
     assert _route_after_evaluator(state) == "observer"
 
 
-def test_route_evaluator_adversarial_fail_goes_to_end() -> None:
-    """adversarial_pass_rate < 1.0 → END regardless of score."""
+def test_route_evaluator_adversarial_fail_goes_to_observer() -> None:
+    """adversarial_pass_rate below the gate blocks deployment regardless of score, but
+    (fixed 02-Aug-2026) routes through observer -> diagnoser for failure classification
+    instead of ending the graph with no diagnosis. Deployment stays non-bypassable --
+    enforced independently by DeploymentService.verify_deployment_gates()."""
     state = _base()
     state["unified_score"] = 0.92    # would normally deploy
     state["adversarial_pass_rate"] = 0.8   # failed 2/10 adversarial Q&A
+    assert _route_after_evaluator(state) == "observer"
+
+
+def test_route_evaluator_real_safety_guardrail_still_goes_to_end() -> None:
+    """A genuine safety block (not the "hallucination" reuse of guardrail_blocked)
+    must still fail closed with no diagnosis -- ai-guardrails.md Rule 7/10."""
+    state = _base()
+    state["unified_score"] = 0.92
+    state["guardrail_blocked"] = True
+    state["guardrail_block_reason"] = "prompt_injection"
     assert _route_after_evaluator(state) == END
 
 

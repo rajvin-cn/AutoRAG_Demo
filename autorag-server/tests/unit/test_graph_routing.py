@@ -59,28 +59,59 @@ class TestRouteAfterEvaluation:
         }
         assert route_after_evaluation(state) == "observer"
 
-    def test_faithfulness_hard_block_routes_to_end(self) -> None:
-        """Faithfulness < 0.5 is a non-bypassable hard block -> END, not the retry loop."""
+    def test_faithfulness_hard_block_routes_to_observer(self) -> None:
+        """Faithfulness < hard floor is a non-bypassable DEPLOYMENT block, but (fixed
+        02-Aug-2026) still routes through observer -> diagnoser -> improver so the
+        failure gets classified instead of leaving failure_taxonomy permanently empty.
+        Deployment eligibility is enforced independently by
+        DeploymentService.verify_deployment_gates(), not by this routing decision."""
         state: GraphState = {
             "unified_score": 0.95,
             "faithfulness": 0.40,
             "adversarial_pass_rate": 1.0,
         }
+        assert route_after_evaluation(state) == "observer"
+
+    def test_faithfulness_hard_block_via_guardrail_blocked_routes_to_observer(self) -> None:
+        """The real code path: evaluator_node sets guardrail_blocked=True +
+        guardrail_block_reason="hallucination" for a faithfulness/adversarial hard
+        block -- this must route through observer, not END, unlike a real safety block."""
+        state: GraphState = {
+            "unified_score": 0.33,
+            "faithfulness": 0.25,
+            "adversarial_pass_rate": 1.0,
+            "guardrail_blocked": True,
+            "guardrail_block_reason": "hallucination",
+        }
+        assert route_after_evaluation(state) == "observer"
+
+    def test_real_safety_guardrail_block_routes_to_end(self) -> None:
+        """A genuine safety block (prompt injection, unsafe output, policy violation,
+        PII) must still fail closed with no diagnosis -- ai-guardrails.md Rule 7/10."""
+        state: GraphState = {
+            "unified_score": 0.90,
+            "faithfulness": 0.85,
+            "adversarial_pass_rate": 1.0,
+            "guardrail_blocked": True,
+            "guardrail_block_reason": "prompt_injection",
+        }
         assert route_after_evaluation(state) == END
 
-    def test_adversarial_fail_routes_to_end(self) -> None:
-        """adversarial_pass_rate < 1.0 blocks deployment regardless of score -> END."""
+    def test_adversarial_fail_routes_to_observer(self) -> None:
+        """adversarial_pass_rate below the gate blocks deployment regardless of score,
+        but (fixed 02-Aug-2026) still routes through observer for diagnosis."""
         state: GraphState = {
             "unified_score": 0.90,
             "faithfulness": 0.85,
             "adversarial_pass_rate": 0.9,
         }
-        assert route_after_evaluation(state) == END
+        assert route_after_evaluation(state) == "observer"
 
-    def test_missing_state_fields_default_to_end(self) -> None:
-        """Empty state -- faithfulness/pass_rate default to None -> hard block -> END."""
+    def test_missing_state_fields_default_to_observer(self) -> None:
+        """Empty state -- faithfulness/pass_rate default to None -> hard block, but
+        (fixed 02-Aug-2026) routes through observer, not END."""
         state: GraphState = {}
-        assert route_after_evaluation(state) == END
+        assert route_after_evaluation(state) == "observer"
 
 
 class TestRouteAfterDeployment:

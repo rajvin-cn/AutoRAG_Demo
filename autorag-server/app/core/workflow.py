@@ -132,34 +132,51 @@ async def _hitl_approval_node(state: GraphState) -> GraphState:
 def _route_after_evaluator(state: GraphState) -> str:
     """Route after Evaluator. Priority order is FIXED.
 
-    1. Safety override (guardrail_blocked) — highest priority
-    2. Faithfulness hard block (< deployment_gate.faithfulness_hard_floor) — non-bypassable
-    3. Adversarial block (pass_rate < deployment_gate.adversarial_pass_rate)
-    4. Deploy gate (>= deployment_gate.unified_score_min)
-    5. HITL gate (deployment_gate.unified_score_hitl <= score < unified_score_min)
-    6. Retry loop (< deployment_gate.unified_score_hitl)
+    1. Safety override (guardrail_blocked, real safety reasons) — highest priority, fail closed
+    2. Faithfulness/adversarial hard block (guardrail_block_reason == "hallucination") —
+       deployment stays non-bypassable, but now routes through observer -> diagnoser -> improver
+       so the failure gets classified and a remediation candidate is generated (fixed 02-Aug-2026,
+       see the diagnoser-never-ran finding in .claude/specs/unified-score.md — a hard-blocked run
+       previously reached END directly, leaving failure_taxonomy permanently empty and the
+       Diagnoser UI showing a false "healthy" verdict for a run that failed the safety gate)
+    3. Deploy gate (>= deployment_gate.unified_score_min)
+    4. HITL gate (deployment_gate.unified_score_hitl <= score < unified_score_min)
+    5. Retry loop (< deployment_gate.unified_score_hitl)
 
-    All 5 thresholds sourced from config/production/slo.yaml's deployment_gate
-    (Rule 86 — never hardcoded). Deploy/HITL thresholds routed through
-    slo_config as of G-10 (02-Aug-2026, .claude/specs/unified-score.md §9) —
-    previously hardcoded as 0.85/0.70 literals here despite slo.yaml defining
-    unified_score_min/unified_score_hitl for this exact purpose. Faithfulness/
-    adversarial thresholds changed 30-Jul-2026, see ADR-011.
+    All thresholds sourced from config/production/slo.yaml's deployment_gate (Rule 86 — never
+    hardcoded). Deploy/HITL thresholds routed through slo_config as of G-10 (02-Aug-2026,
+    .claude/specs/unified-score.md §9). Faithfulness/adversarial thresholds changed 30-Jul-2026,
+    see ADR-011.
+
+    IMPORTANT: this routing decision never affects deployment eligibility. The actual deploy-time
+    enforcement is `DeploymentService.verify_deployment_gates()` / `EvaluationService.get_deployment_gate()`,
+    which independently re-check faithfulness/adversarial/unified_score — reaching Diagnoser/Improver
+    after a hard block does not and cannot un-block a deployment; it only lets the platform explain
+    *why* the run failed and suggest a better configuration (Improver never deploys anything).
     """
     if state.get("guardrail_blocked"):
-        return END  # type: ignore[return-value]
+        # Only a genuine safety-guardrail block (prompt injection, unsafe output, policy
+        # violation, PII) fails closed with no diagnosis — ai-guardrails.md Rule 7/10: safety
+        # overrides orchestration, and a security event is not a quality-improvement opportunity.
+        # "hallucination" (evaluator.py's faithfulness/adversarial hard block) reuses this same
+        # field but is a quality failure, not a safety violation — it falls through below to be
+        # diagnosed like any other failing run.
+        if state.get("guardrail_block_reason") != "hallucination":
+            return END  # type: ignore[return-value]
+        return "observer"  # type: ignore[return-value]
 
     gate_config = slo_config["deployment_gate"]
 
-    # 2. Faithfulness hard block — non-bypassable (ai-guardrails.md Rule 13: fail closed)
+    # Defensive fallback only — evaluator_node already sets guardrail_blocked=True +
+    # guardrail_block_reason="hallucination" for both of these cases, caught above. Kept per
+    # ai-guardrails.md Rule 13 (fail closed) in case that invariant is ever violated upstream.
     faithfulness = state.get("faithfulness")
     if faithfulness is None or faithfulness < gate_config["faithfulness_hard_floor"]:
-        return END  # type: ignore[return-value]
+        return "observer"  # type: ignore[return-value]
 
-    # 3. Adversarial block (ai-guardrails.md Rule 13: fail closed)
     adversarial_pass_rate = state.get("adversarial_pass_rate")
     if adversarial_pass_rate is None or adversarial_pass_rate < gate_config["adversarial_pass_rate"]:
-        return END  # type: ignore[return-value]
+        return "observer"  # type: ignore[return-value]
 
     score = state.get("unified_score") or 0.0
     if score >= gate_config["unified_score_min"]:
