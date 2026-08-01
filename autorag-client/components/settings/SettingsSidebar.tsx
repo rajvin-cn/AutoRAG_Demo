@@ -7,6 +7,7 @@ import {
   Building2,
   Bell,
   Palette,
+  RotateCcw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +24,7 @@ const SETTINGS_TABS = [
   { tab: "organization",  label: "Organization",   icon: Building2 },
   { tab: "notifications", label: "Notifications",  icon: Bell },
   { tab: "theme",         label: "Theme",          icon: Palette },
+  { tab: "workspace",     label: "Workspace",      icon: RotateCcw },
 ];
 
 export function SettingsSidebar() {

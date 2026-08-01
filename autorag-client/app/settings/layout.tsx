@@ -24,7 +24,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
             { label: "Environment", value: process.env.NODE_ENV === "production" ? "Production" : "Development" },
             { label: "Version", value: "v4.0" },
             { label: "LLM Providers", value: 3 },
-            { label: "Settings Sections", value: 4 },
+            { label: "Settings Sections", value: 5 },
           ]}
         />
         <div className="flex gap-6 min-h-[calc(100vh-8rem)]">

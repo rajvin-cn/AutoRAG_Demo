@@ -5,6 +5,7 @@ import { NotificationsPanel } from "@/components/settings/NotificationsPanel";
 import { ApiKeysPanel } from "@/components/settings/ApiKeysPanel";
 import { MembersPanel } from "@/components/settings/MembersPanel";
 import { ThemePanel } from "@/components/settings/ThemePanel";
+import { WorkspacePanel } from "@/components/settings/WorkspacePanel";
 
 const TAB_COMPONENTS: Record<string, React.ComponentType> = {
   profile: ProfilePanel,
@@ -13,6 +14,7 @@ const TAB_COMPONENTS: Record<string, React.ComponentType> = {
   "api-keys": ApiKeysPanel,
   members: MembersPanel,
   theme: ThemePanel,
+  workspace: WorkspacePanel,
 };
 
 interface Props {
@@ -21,7 +23,7 @@ interface Props {
 
 /**
  * /settings/[tab] — dynamic settings panel router (E-14).
- * Valid tabs: profile | organization | notifications | api-keys | members | theme
+ * Valid tabs: profile | organization | notifications | api-keys | members | theme | workspace
  */
 export default async function SettingsTabPage({ params }: Props) {
   const { tab } = await params;
