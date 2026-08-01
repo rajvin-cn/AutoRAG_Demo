@@ -6,6 +6,7 @@
 
 import { isHitlPending } from "@/lib/score";
 import type { PipelineWithRun } from "@/types";
+import type { JourneyProgress } from "@/components/dashboard/JourneySteps";
 
 export interface DashboardKpis {
   activeCount: number;
@@ -50,4 +51,34 @@ export function computeDashboardKpis(
     evaluationsToday,
     pendingHitl,
   };
+}
+
+/**
+ * "What should I do next?" dashboard summary (EPIC-09, 02-Aug-2026 review).
+ * One real sentence synthesized from the same journey/alert data already on
+ * the page -- replaces the mechanical "1 pipeline - loading documents..."
+ * subtitle. Never invents a status; alertCount comes from NeedsAttention's
+ * own real deriveAlerts() output, passed in by the caller.
+ */
+export function deriveDashboardSummary(
+  progress: JourneyProgress,
+  documentCount: number | null,
+  alertCount: number,
+): string {
+  if (!progress.hasPipeline) {
+    return "Create your first pipeline to get started -- it takes about 2 minutes.";
+  }
+  if (documentCount === 0) {
+    return "Your pipeline is ready. Upload documents next so it has something to retrieve from.";
+  }
+  if (!progress.hasEvaluation && !progress.hasBlockedEvaluation) {
+    return "Documents are indexed. Run an evaluation next to measure retrieval and answer quality.";
+  }
+  if (alertCount > 0) {
+    return `${alertCount} pipeline${alertCount === 1 ? "" : "s"} require${alertCount === 1 ? "s" : ""} attention -- see Needs Attention below for the specific reason and recommended action.`;
+  }
+  if (!progress.hasDeployment) {
+    return "Evaluation looks healthy. Review the Deployment Decision on Approve & Deploy when you're ready to go live.";
+  }
+  return "All monitored pipelines are healthy and deployed. Create another pipeline or review Observer for production trends.";
 }

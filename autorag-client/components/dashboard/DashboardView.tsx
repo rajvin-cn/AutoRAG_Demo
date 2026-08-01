@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Bot, Circle, Settings, Clock } from "lucide-react";
 
 import { HITLApprovalQueue } from "@/components/dashboard/HITLApprovalQueue";
@@ -8,10 +9,14 @@ import { NeedsAttention } from "@/components/dashboard/NeedsAttention";
 import { nextStep } from "@/components/dashboard/WelcomeHero";
 import type { JourneyProgress } from "@/components/dashboard/JourneySteps";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
+import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
+import type { AIInsight } from "@/lib/ai-insights";
+import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
 import { usePipelines } from "@/hooks/use-pipelines";
 import { useDeepHealth } from "@/hooks/use-deep-health";
 import { relativeTime } from "@/lib/format";
-import { computeDashboardKpis } from "@/lib/kpi";
+import { computeDashboardKpis, deriveDashboardSummary } from "@/lib/kpi";
+import { deriveAlerts, type PipelineTelemetry } from "@/lib/observer";
 import { DEPLOY_GATE } from "@/lib/score";
 import { apiClient } from "@/services/api-client";
 import type { ExperimentApiRecord } from "@/types";
@@ -127,9 +132,49 @@ export function DashboardView() {
     [realPipelines, documentCount],
   );
 
+  // Same real score fan-out NeedsAttention.tsx uses -- react-query dedupes
+  // this identical queryKey, so this doesn't double-fetch. Needed here only
+  // to get a real alert count for the "what should I do next" summary below.
+  const monitoredForAlerts = useMemo(() => realPipelines.slice(0, 40), [realPipelines]);
+  const alertRunIds = useMemo(
+    () => monitoredForAlerts.map((p) => p.latest_run?.id).filter((id): id is string => Boolean(id)),
+    [monitoredForAlerts],
+  );
+  const { data: alertScores = [] } = useQuery({
+    queryKey: ["dashboard-needs-attention-scores", alertRunIds],
+    queryFn: () => Promise.all(alertRunIds.map((id) => apiClient.getScore(id))),
+    enabled: alertRunIds.length > 0,
+  });
+  const alertTelemetry = useMemo<PipelineTelemetry[]>(() => {
+    const byRun = new Map(alertScores.map((s) => [s.run_id, s]));
+    return monitoredForAlerts.map((pipeline) => ({
+      pipeline,
+      score: pipeline.latest_run ? byRun.get(pipeline.latest_run.id) ?? null : null,
+    }));
+  }, [monitoredForAlerts, alertScores]);
+  const alertCount = useMemo(() => deriveAlerts(alertTelemetry).length, [alertTelemetry]);
+
   const journeyCta = nextStep(progress);
   const observabilityHealthy = deepHealthLoading ? null : deepHealth ? Object.values(deepHealth.checks).every((v) => v === "ok") : false;
   const envLabel = process.env.NODE_ENV === "production" ? "Production" : "Development";
+
+  const dashboardInsight: AIInsight | null = useMemo(
+    () =>
+      isLoading
+        ? null
+        : {
+            status: alertCount > 0 ? "warning" : progress.hasDeployment ? "healthy" : "info",
+            summary: deriveDashboardSummary(progress, documentCount, alertCount),
+            findings: [],
+            recommendations: [],
+            nextAction: { label: journeyCta.label, href: journeyCta.href },
+          },
+    [isLoading, alertCount, progress, documentCount, journeyCta],
+  );
+  const dashboardInsightsProvider = useMemo(
+    () => new RuleBasedInsightsProvider(dashboardInsight),
+    [dashboardInsight],
+  );
 
   // Right-panel "Platform Snapshot" -- matches the Dashboard example in the
   // hero redesign spec (Active Pipelines, Documents, Evaluations,
@@ -172,6 +217,13 @@ export function DashboardView() {
         snapshotTitle="Platform Snapshot"
         metrics={snapshotMetrics}
       />
+
+      {/* AI Platform Summary -- answers "what should I do next?" in one
+          sentence (02-Aug-2026 review), synthesized from the same real
+          journey/alert data the rest of the page already computes. */}
+      {dashboardInsight && (
+        <AIInsightsCard provider={dashboardInsightsProvider} sources={["Pipelines", "Observer"]} />
+      )}
 
       {/* Needs attention — the one place real detail stays on the Dashboard,
           because it's an action queue ("is attention required?"), not a

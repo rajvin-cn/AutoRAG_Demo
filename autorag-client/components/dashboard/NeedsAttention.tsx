@@ -57,6 +57,29 @@ export function NeedsAttention({ pipelines, isLoading }: NeedsAttentionProps) {
   const alerts = useMemo(() => deriveAlerts(telemetry), [telemetry]);
   const loading = isLoading || (runIds.length > 0 && scoresLoading);
 
+  // Merge per-condition alerts into one card per pipeline (02-Aug-2026 review:
+  // a single failing run previously showed as 2+ separate rows -- e.g.
+  // "Hallucination" and "Unified Score Drop" for the same run are one story,
+  // not two). Groups deriveAlerts' real output by pipelineLabel; nothing here
+  // fabricates a new alert type. Computed before the early returns below so
+  // this hook always runs in the same order (Rules of Hooks).
+  const grouped = useMemo(() => {
+    const byPipeline = new Map<string, typeof alerts>();
+    for (const alert of alerts) {
+      const existing = byPipeline.get(alert.pipelineLabel) ?? [];
+      existing.push(alert);
+      byPipeline.set(alert.pipelineLabel, existing);
+    }
+    const rank: Record<AlertSeverity, number> = { critical: 0, warning: 1, info: 2 };
+    return Array.from(byPipeline.entries())
+      .map(([pipelineLabel, group]) => ({
+        pipelineLabel,
+        primary: [...group].sort((a, b) => rank[a.severity] - rank[b.severity])[0],
+        all: group,
+      }))
+      .sort((a, b) => rank[a.primary.severity] - rank[b.primary.severity]);
+  }, [alerts]);
+
   if (loading) {
     return (
       <div className="flex min-h-[76px] items-center rounded-2xl border border-stone-200/90 bg-white px-4 py-3 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
@@ -79,17 +102,26 @@ export function NeedsAttention({ pipelines, isLoading }: NeedsAttentionProps) {
   return (
     <div className="rounded-2xl border border-stone-200/90 bg-white px-4 py-3 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
       <ul className="divide-y divide-stone-100">
-        {alerts.map((alert) => {
-          const style = SEVERITY_STYLE[alert.severity];
+        {grouped.map(({ pipelineLabel, primary, all }) => {
+          const style = SEVERITY_STYLE[primary.severity];
+          const others = all.filter((a) => a.id !== primary.id);
           return (
-            <li key={alert.id} className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0">
+            <li key={pipelineLabel} className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0">
               <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${style.dot}`} aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm text-stone-900">
-                  <span className={`font-bold ${style.text}`}>{alert.category}</span>
-                  <span className="text-stone-500"> · {alert.pipelineLabel}</span>
+                  <span className={`font-bold ${style.text}`}>{primary.category}</span>
+                  <span className="text-stone-500"> · {pipelineLabel}</span>
+                  {others.length > 0 && (
+                    <span className="text-stone-400"> (+{others.length} more)</span>
+                  )}
                 </p>
-                <p className="text-xs font-medium text-stone-500">{alert.message}</p>
+                <p className="text-xs font-medium text-stone-500">{primary.message}</p>
+                {others.length > 0 && (
+                  <p className="mt-0.5 text-[11px] text-stone-400">
+                    Also: {others.map((o) => o.category).join(", ")}
+                  </p>
+                )}
               </div>
               <Link href="/observe" className="shrink-0 text-xs font-bold text-orange-600 hover:text-orange-700">
                 Diagnose →
