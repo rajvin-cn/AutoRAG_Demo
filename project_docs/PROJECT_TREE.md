@@ -724,9 +724,10 @@ Terraform for AWS provisioning. Region: `ap-south-1`.
 infra/
 |
 |-- README.md
-|-- main.tf                       <- Root module (provider + backend config)
-|-- variables.tf
-|-- outputs.tf
+|-- main.tf                       <- Root module -- provider + S3 backend config, composes all 5
+|                                     modules (vpc/ecr/alb/iam_core/ecs_fargate), AND all variable
+|                                     declarations inline (no separate variables.tf/outputs.tf at
+|                                     this level -- everything lives in this one file)
 |
 |-- bootstrap/                    <- One-time account setup (S3 state + DynamoDB lock)
 |   |-- main.tf
