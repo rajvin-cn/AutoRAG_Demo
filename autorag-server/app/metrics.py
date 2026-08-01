@@ -255,6 +255,18 @@ RECALL_AT_5 = Gauge(
     ["organization_id", "pipeline_id", "provider"],
 )
 
+# G-8 (02-Aug-2026): Citation Accuracy -- a real, independent, informational
+# metric (product decision: live signal, not folded into Quality/Unified
+# Score/deployment gating -- see .claude/specs/unified-score.md §11). Always
+# real (never NOT_COLLECTED), unlike Recall@5 above.
+CITATION_ACCURACY = Gauge(
+    "autorag_citation_coverage",
+    "Most recent Citation Accuracy (keyword-coverage heuristic, citation_validator.py) "
+    "per pipeline, set on every real evaluation run. Informational only -- does not "
+    "affect Unified Score, Quality, or deployment gating.",
+    ["organization_id", "pipeline_id", "provider"],
+)
+
 # ─────────────────────────────────────────────────────────────────────────────
 # 6. Guardrail Security Metrics (V3 output-layer stubs fix)
 # ─────────────────────────────────────────────────────────────────────────────

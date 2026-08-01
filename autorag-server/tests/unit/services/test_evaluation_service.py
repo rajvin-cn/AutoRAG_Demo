@@ -416,6 +416,9 @@ _SAMPLE_KWARGS: dict[str, object] = {
     "latency_p95_ms": 1500.0,
     "total_tokens": 512,
     "llm_provider": "gemini-flash-3.5",
+    # G-8 (02-Aug-2026): 12th metric, always real, never None -- see
+    # .claude/specs/unified-score.md §11.
+    "citation_coverage": 0.93,
 }
 
 _MANDATORY_METRICS = {
@@ -430,6 +433,7 @@ _MANDATORY_METRICS = {
     "cost_per_query_usd",
     "latency_p95_ms",
     "total_tokens",
+    "citation_coverage",
 }
 
 
@@ -437,8 +441,9 @@ class TestMLflowTelemetry:
     """Tests for log_to_mlflow() — Rule 86 §6 compliance.
 
     Patches `mlflow` at the evaluation_service module level so no real
-    MLflow server is needed. Tests verify the exact 11 metrics + 1 param
-    contract defined in Rule 86 §6.
+    MLflow server is needed. Tests verify the exact 12 metrics + 2 param
+    contract defined in Rule 86 §6 (12th metric, citation_coverage, added
+    G-8, 02-Aug-2026).
     """
 
     @pytest.fixture
@@ -446,10 +451,10 @@ class TestMLflowTelemetry:
         return EvaluationService()
 
     @pytest.mark.asyncio
-    async def test_logs_all_11_mandatory_metrics(
+    async def test_logs_all_12_mandatory_metrics(
         self, service: EvaluationService
     ) -> None:
-        """Rule 86 §6: exactly 11 log_metric() calls, one per mandatory key."""
+        """Rule 86 §6: exactly 12 log_metric() calls, one per mandatory key."""
         with patch(_MLFLOW_MODULE) as mock_mlflow:
             mock_mlflow.start_run.return_value.__enter__ = MagicMock(return_value=None)
             mock_mlflow.start_run.return_value.__exit__ = MagicMock(return_value=False)
@@ -523,7 +528,7 @@ class TestMLflowTelemetry:
         mock_mlflow.start_run.assert_called_once_with(run_name="pipeline-v2-eval")
 
     @pytest.mark.asyncio
-    async def test_log_metric_count_is_exactly_11(
+    async def test_log_metric_count_is_exactly_12(
         self, service: EvaluationService
     ) -> None:
         """Guard against accidental metric additions or omissions."""
@@ -533,8 +538,8 @@ class TestMLflowTelemetry:
 
             await service.log_to_mlflow(**_SAMPLE_KWARGS)
 
-        assert mock_mlflow.log_metric.call_count == 11, (
-            f"Expected exactly 11 log_metric calls, got {mock_mlflow.log_metric.call_count}"
+        assert mock_mlflow.log_metric.call_count == 12, (
+            f"Expected exactly 12 log_metric calls, got {mock_mlflow.log_metric.call_count}"
         )
 
     @pytest.mark.asyncio
@@ -567,6 +572,7 @@ class TestMLflowTelemetry:
             "cost_per_query_usd",
             "latency_p95_ms",
             "total_tokens",
+            "citation_coverage",
         }
         logged_params = dict(c.args for c in mock_mlflow.log_param.call_args_list)
         assert logged_params["evaluation_mode"] == "DIAGNOSTIC"

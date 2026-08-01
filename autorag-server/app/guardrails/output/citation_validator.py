@@ -1,12 +1,22 @@
 """
 Citation Validator — AutoRAG v3.0
 Verifies that factual claims in the generated answer can be traced to a retrieved chunk.
-Supports the faithfulness gate — unsupported citations are flagged as potential hallucinations.
 
 Approach: lightweight keyword-presence check (no LLM call — Rule 86 cost stays in llm_service.py).
 For each answer sentence (>20 chars), checks whether its leading 3 words appear in any chunk text.
 Coverage >= 0.8 is treated as fully cited. This is a heuristic, not semantic entailment.
 Phase 2 can upgrade to LLM-based claim extraction when cost/latency budget allows.
+
+Wiring status (G-8, 02-Aug-2026, .claude/specs/unified-score.md §11): called directly from
+app/graph/nodes/evaluator.py as an independent, informational metric ("Citation Accuracy") --
+persisted in ragas_metrics, exposed via GET /api/v1/score/{run_id}, exported to Prometheus
+(autorag_citation_coverage) and MLflow. Does NOT feed the faithfulness gate, Quality, Unified
+Score, or any deployment decision -- a prior version of this docstring claimed it "supports the
+faithfulness gate," which was never true even before this file was reachable (see MEMORY.md /
+.claude/adr history on GuardrailPipeline dead-code review). Previously reachable only through the
+dead GuardrailPipeline.run_output_guards() class, which is not used here specifically because that
+method also runs PII re-masking, hallucination-based hard blocking, and output moderation -- side
+effects a purely informational metric must not introduce.
 """
 
 from __future__ import annotations
@@ -39,7 +49,8 @@ async def validate_citations(
 
     Splits the answer on '.' and checks whether the first 3 words of each substantive
     sentence appear in at least one chunk. Returns coverage fraction and uncited sentences.
-    Result is informational — does not block on its own; feeds hallucination_scorer context.
+    Result is informational only — never blocks, never affects Unified Score, Quality, or
+    the deployment gate (G-8, 02-Aug-2026, .claude/specs/unified-score.md §11).
     """
     if not generated_answer.strip() or not context_chunks:
         logger.debug("Citation validation skipped (empty input)", extra={"trace_id": trace_id})

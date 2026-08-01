@@ -5,6 +5,43 @@
 
 ---
 
+## [02-Aug-2026] -- G-8: Citation Accuracy wired in as a real, informational metric
+
+Product decision: is Citation Accuracy part of the MVP evaluation model? Answer: **yes, wired in as a
+real runtime metric, but explicitly informational only** — it does not affect the Unified Score
+formula, deployment thresholds, or gating in this change. `citation_validator.py::validate_citations()`
+existed as a fully-implemented but unreachable function (only ever called from the dead
+`GuardrailPipeline.run_output_guards()` class, which is never instantiated in the live request path —
+see G-8's original 31-Jul-2026 finding). Wired directly into `app/graph/nodes/evaluator.py` instead of
+via `GuardrailPipeline`, deliberately: that class also runs PII re-masking, hallucination-based hard
+blocking, and output moderation, side effects that would have introduced new blocking behavior this
+change explicitly excludes.
+
+Delivered: computed for every evaluation (`ragas_metrics.citation_coverage` / `.citation_all_cited`),
+persisted in the existing `ragas_metrics` JSONB blob (no new DB column/migration), returned verbatim
+through `GET /api/v1/score/{run_id}` (the route already passes the whole blob through), displayed as a
+new card in the Evaluation Results page's RAGAS metrics grid (`RAGASMetrics.tsx`), exported to
+Prometheus (`autorag_citation_coverage` gauge) and MLflow (12th `log_metric`, up from 11 -- the
+"exactly 11 metrics" regression test was intentionally updated to 12, not bypassed).
+
+Verified: a new integration test dispatches the identical scenario twice with identical mocked
+RAGAS/adversarial/cost inputs, varying only citation quality (well-cited vs. a deliberately fabricated,
+uncited sentence) — proving `citation_coverage` differs sharply between the two runs while
+`unified_score`, `guardrail_blocked`, and `approval_required` stay effectively identical. 7 new unit
+tests cover `citation_validator.py` directly (previously zero coverage existed for this module). Full
+suite: 554 passed (up from 546), same 2 pre-existing unrelated failures. A full `mypy app/` sweep (not
+just the directly-touched files) caught one real missed call site from the G-9 session
+(`hallucination_scorer.py` still called `_compute_faithfulness()` expecting a plain `float` after G-9
+changed its return type to `tuple[float, float]`) — fixed in this commit; a gap in G-9's own
+verification, since that session only mypy-checked its 4 directly-touched files rather than the whole
+tree.
+
+Not done in this change, per explicit scope: Citation Accuracy does not influence Quality, Unified
+Score, or any deployment gate. A future change may incorporate it into scoring once production evidence
+justifies it — tracked as a Version 5 candidate if pursued.
+
+Full implementation record: `.claude/specs/unified-score.md` (gitignored, personal reference only).
+
 ## [02-Aug-2026] -- G-10 + G-9: Unified Score gate governance and cost-accounting fixes
 
 A read-only 01-Aug-2026 runtime audit of the Evaluation & Unified Score system (formula confirmed

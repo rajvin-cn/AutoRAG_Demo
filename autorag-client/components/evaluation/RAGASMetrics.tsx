@@ -7,6 +7,9 @@ export interface RAGASMetricValues {
   answer_relevance: number;
   context_recall: number;
   context_precision: number;
+  /** G-8 (02-Aug-2026): independent, informational metric — never a deployment
+   * gate input. See .claude/specs/unified-score.md §11. */
+  citation_accuracy: number;
 }
 
 interface RAGASMetricsProps {
@@ -25,6 +28,10 @@ const METRIC_SPECS: MetricSpec[] = [
   { key: "answer_relevance", label: "Answer Relevance", target: 0.8 },
   { key: "context_recall", label: "Context Recall", target: 0.85 },
   { key: "context_precision", label: "Context Precision", target: 0.8 },
+  // G-8 (02-Aug-2026): no hardBlockBelow — informational only, never gates
+  // deployment. Target (0.8) mirrors citation_validator.py's own internal
+  // "fully cited" threshold, shown here for reference only.
+  { key: "citation_accuracy", label: "Citation Accuracy", target: 0.8 },
 ];
 
 export function RAGASMetrics({ metrics }: RAGASMetricsProps) {
@@ -122,6 +129,9 @@ export function extractRAGASMetrics(
       _numField(ragas, "answer_relevance") || _numField(ragas, "answer_relevancy"),
     context_recall: _numField(ragas, "context_recall"),
     context_precision: _numField(ragas, "context_precision"),
+    // G-8 (02-Aug-2026): backend field is "citation_coverage" (see
+    // app/graph/nodes/evaluator.py / .claude/specs/unified-score.md §11).
+    citation_accuracy: _numField(ragas, "citation_coverage"),
   };
 }
 

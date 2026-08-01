@@ -810,6 +810,84 @@ class TestEvaluatorNode:
             expected_total_cost, abs=1e-9
         )
 
+    async def test_citation_accuracy_is_computed_but_does_not_affect_score_or_gate(
+        self,
+    ) -> None:
+        """G-8 (02-Aug-2026): Citation Accuracy must be a real, present metric in
+        ragas_metrics, but must NOT influence unified_score or the deployment
+        gate. Proven by running the identical scenario twice with identical
+        mocked RAGAS/adversarial/cost values, varying ONLY the answer/chunks
+        pairing so citation_coverage differs sharply between runs (well-cited
+        vs. deliberately fabricated/uncited) -- if citation_coverage leaked
+        into compute_unified_score() or get_deployment_gate() anywhere, the two
+        runs' unified_score/gate would differ; this test asserts they do not."""
+        from app.graph.nodes.evaluator import evaluator_node
+
+        good_ragas = {
+            "faithfulness": 0.95, "context_recall": 0.9,
+            "answer_relevancy": 0.9, "context_precision": 0.9,
+            "answer_correctness": None,
+        }
+        good_extended = {
+            "mrr": 0.9, "ndcg": 0.9, "recall_at_5": 0.9,
+            "recall_at_10": 0.9, "search_latency_ms": 300.0,
+        }
+
+        async def _run(answer: str, chunks: list[dict[str, Any]]) -> dict[str, Any]:
+            state = self._make_state(generated_answer=answer, retrieved_chunks=chunks)
+            with (
+                patch("app.graph.nodes.evaluator.LLMService") as mock_llm_cls,
+                patch("app.graph.nodes.evaluator.RAGASService") as mock_ragas_cls,
+                patch("app.graph.nodes.evaluator.AdversarialService") as mock_adv_cls,
+            ):
+                mock_llm = MagicMock()
+                mock_llm.call = AsyncMock(return_value=_make_llm_response(answer))
+                mock_llm_cls.return_value = mock_llm
+
+                mock_ragas = MagicMock()
+                mock_ragas.compute_ragas = AsyncMock(return_value=(good_ragas, {}, 0.001))
+                mock_ragas.compute_extended_metrics = MagicMock(return_value=good_extended)
+                mock_ragas_cls.return_value = mock_ragas
+
+                mock_adv = MagicMock()
+                mock_adv.run_benchmark = AsyncMock(
+                    return_value={"pass_rate": 1.0, "passed": True, "failures": [], "cost_usd": 0.001}
+                )
+                mock_adv_cls.return_value = mock_adv
+
+                # Real EvaluationService -- need the real gate decision to prove
+                # it's unaffected by citation_coverage.
+                return await evaluator_node(state)
+
+        well_cited_result = await _run(
+            "RAG stands for Retrieval-Augmented Generation and improves accuracy.",
+            [{"id": "c1", "content": "RAG stands for Retrieval-Augmented Generation."}],
+        )
+        poorly_cited_result = await _run(
+            "Zebra migration patterns in the Serengeti follow strict seasonal cycles.",
+            [{"id": "c1", "content": "RAG stands for Retrieval-Augmented Generation."}],
+        )
+
+        # Citation Accuracy is real, present, and correctly differentiates the
+        # two scenarios -- proving the metric itself works.
+        assert well_cited_result["ragas_metrics"]["citation_coverage"] == 1.0
+        assert well_cited_result["ragas_metrics"]["citation_all_cited"] is True
+        assert poorly_cited_result["ragas_metrics"]["citation_coverage"] < 1.0
+        assert poorly_cited_result["ragas_metrics"]["citation_all_cited"] is False
+
+        # Yet unified_score and the gate decision are effectively IDENTICAL
+        # between the two runs -- proving citation_coverage has zero influence
+        # on either, despite the sharp difference in citation quality above.
+        # (abs=0.0005 tolerance absorbs only real-wall-clock latency-penalty
+        # jitter between the two separate dispatches, nothing citation-related
+        # -- both dispatches use identical mocked recall/quality/faithfulness/
+        # cost inputs, so any larger drift would indicate a real leak.)
+        assert well_cited_result["unified_score"] == pytest.approx(
+            poorly_cited_result["unified_score"], abs=0.0005
+        )
+        assert well_cited_result["guardrail_blocked"] == poorly_cited_result["guardrail_blocked"]
+        assert well_cited_result["approval_required"] == poorly_cited_result["approval_required"]
+
     async def test_guardrail_blocked_when_faithfulness_below_threshold(self) -> None:
         """DoD: faithfulness < 0.5 → guardrail_blocked=True (hard block)."""
         from app.graph.nodes.evaluator import evaluator_node

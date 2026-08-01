@@ -71,7 +71,12 @@ async def score_hallucination(
         ]
         context = "\n\n".join(t for t in chunk_texts if t)
         try:
-            faithfulness = await ragas_service._compute_faithfulness(
+            # G-9 (02-Aug-2026): _compute_faithfulness() now returns
+            # (faithfulness, cost_usd) -- cost intentionally discarded here,
+            # since this dead-code guardrail path is not currently part of
+            # any cost-accounted evaluation dispatch (see
+            # .claude/specs/unified-score.md §9/§11).
+            faithfulness, _cost_usd = await ragas_service._compute_faithfulness(
                 answer=generated_answer,
                 context=context,
                 x_trace_id=trace_id,

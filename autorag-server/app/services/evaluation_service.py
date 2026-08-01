@@ -1,6 +1,8 @@
 """Business logic for evaluation runs — Unified Score, RAGAS, Adversarial gate.
 
-Rule 86 mandatory: Every evaluation run logs 11 MLflow metrics + 1 param.
+Rule 86 mandatory: Every evaluation run logs 12 MLflow metrics + 2 params (12th metric,
+  citation_coverage, added 02-Aug-2026 -- G-8, independent/informational only, see
+  .claude/specs/unified-score.md §11).
 Rule 50: Unified Score formula is frozen — 0.25R + 0.35Q + 0.25F - 0.10L - 0.05C.
 Rule evaluator-standards.md §3: Faithfulness below deployment_gate.faithfulness_hard_floor
   and adversarial_pass_rate below deployment_gate.adversarial_pass_rate (both in
@@ -374,15 +376,21 @@ class EvaluationService:
         latency_p95_ms: float,
         total_tokens: int,
         llm_provider: str,
+        citation_coverage: float,
         evaluation_mode: str = "FULL",
         run_name: str | None = None,
     ) -> None:
-        """Open one MLflow run and log up to 11 metrics + 2 params (Rule 86 §6).
+        """Open one MLflow run and log up to 12 metrics + 2 params (Rule 86 §6).
 
-        11 metrics (log_metric) when evaluation_mode="FULL":
+        12 metrics (log_metric) when evaluation_mode="FULL":
             unified_score, faithfulness, context_recall, mrr, ndcg,
             recall_at_5, recall_at_10, search_latency_ms,
-            cost_per_query_usd, latency_p95_ms, total_tokens
+            cost_per_query_usd, latency_p95_ms, total_tokens, citation_coverage
+
+        citation_coverage (G-8, 02-Aug-2026) is always real, never None -- an
+        independent, informational metric that does NOT feed
+        compute_unified_score() or get_deployment_gate() (see
+        .claude/specs/unified-score.md §11).
 
         In DIAGNOSTIC mode (P0.6-1, 13-Jul-2026: no curated ground truth for
         this pipeline/document), mrr/ndcg/recall_at_5/recall_at_10 are None —
@@ -406,6 +414,8 @@ class EvaluationService:
             latency_p95_ms: p95 end-to-end query latency in ms.
             total_tokens: Total tokens consumed in this evaluation run.
             llm_provider: Provider used (gemini-flash-3.5 | kimi-k2.6 | gemini-3.5).
+            citation_coverage: Fraction of answer sentences with chunk keyword
+                evidence (citation_validator.py). Always real, never None.
             evaluation_mode: "FULL" (ground truth available) or "DIAGNOSTIC".
             run_name: Optional MLflow run name for human readability.
         """
@@ -422,6 +432,7 @@ class EvaluationService:
                 mlflow.log_metric("cost_per_query_usd", cost_per_query_usd)
                 mlflow.log_metric("latency_p95_ms", latency_p95_ms)
                 mlflow.log_metric("total_tokens", float(total_tokens))
+                mlflow.log_metric("citation_coverage", citation_coverage)
 
                 # Ground-truth-dependent ranking metrics — only when measured
                 for name, value in (

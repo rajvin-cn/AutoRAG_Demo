@@ -32,8 +32,10 @@ from jinja2 import Template
 from app.core.database import AsyncSessionLocal
 from app.core.exceptions import EvaluationFailedError
 from app.core.state import GraphState
+from app.guardrails.output.citation_validator import validate_citations
 from app.metrics import (
     ANSWER_RELEVANCY,
+    CITATION_ACCURACY,
     CONTEXT_PRECISION,
     CONTEXT_RECALL,
     FAITHFULNESS,
@@ -299,6 +301,18 @@ async def evaluator_node(state: GraphState) -> GraphState:
         search_latency_ms=retrieval_latency_ms,
     )
 
+    # G-8 (02-Aug-2026): Citation Accuracy -- a real, independent, informational
+    # metric (product decision: wire it in as a live signal, but do NOT let it
+    # affect Unified Score, deployment gating, or any threshold -- see
+    # .claude/specs/unified-score.md §11). Calls validate_citations() directly
+    # rather than instantiating the (dead) GuardrailPipeline class, which would
+    # also run PII re-masking, hallucination-based hard blocking, and output
+    # moderation -- side effects that would conflict with "not a deployment
+    # gate." No LLM call (Rule 86 cost stays untouched); a lightweight
+    # keyword-coverage heuristic (see citation_validator.py's own docstring for
+    # the exact algorithm and its limitations).
+    citation_result = await validate_citations(answer, retrieved_chunks, x_trace_id)
+
     # Merge all 9 metrics into a single dict. `recall_at_5_measured` records
     # provenance: True only when real ground truth was resolved (Part A.1,
     # golden-path demo document). P0.6-1 (13-Jul-2026): when False,
@@ -321,6 +335,10 @@ async def evaluator_node(state: GraphState) -> GraphState:
         **extended_scores,
         "recall_at_5_measured": relevant_ids is not None,
         "evaluation_mode": "FULL" if relevant_ids is not None else "DIAGNOSTIC",
+        # G-8 (02-Aug-2026): independent, informational metric -- never used
+        # by compute_unified_score() or get_deployment_gate(). See note above.
+        "citation_coverage": citation_result.citation_coverage,
+        "citation_all_cited": citation_result.all_cited,
     }
     # Judge reasoning (V4 fast-follow, 26-Jul-2026) -- only added when at
     # least one real reasoning string exists, to avoid a noisy empty key on
@@ -465,6 +483,9 @@ async def evaluator_node(state: GraphState) -> GraphState:
             _recall_at_5_for_metric = extended_scores.get("recall_at_5")
             if _recall_at_5_for_metric is not None:
                 RECALL_AT_5.labels(**_metric_labels).set(_recall_at_5_for_metric)
+            # G-8 (02-Aug-2026): Citation Accuracy is always real (never
+            # None), so unlike Recall@5 there is no NOT_COLLECTED case to skip.
+            CITATION_ACCURACY.labels(**_metric_labels).set(citation_result.citation_coverage)
 
     # P0.6-3 (13-Jul-2026): persisted evidence trail — score.py must be able
     # to explain unified_score from stored data alone, without GraphState.
@@ -560,6 +581,8 @@ async def evaluator_node(state: GraphState) -> GraphState:
         total_tokens=total_tokens,
         evaluation_mode=all_ragas_metrics["evaluation_mode"],
         llm_provider=llm_provider_used,
+        # G-8 (02-Aug-2026): always real, never None -- see .claude/specs/unified-score.md §11.
+        citation_coverage=citation_result.citation_coverage,
         run_name=f"eval-{state.get('run_id', 'unknown')[:8]}",
     )
 

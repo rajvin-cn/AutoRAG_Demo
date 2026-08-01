@@ -173,7 +173,12 @@ class GuardrailPipeline:
             GUARDRAIL_OUTPUT_BLOCKS.labels(block_reason="unsafe_output").inc()
             raise GuardrailBlockedError("unsafe_output", trace_id=trace_id)
 
-        # Citation validation (informational — does not block; feeds downstream scoring)
+        # Citation validation (informational — does not block). Note (G-8, 02-Aug-2026):
+        # this class (GuardrailPipeline) is still not instantiated anywhere in the live
+        # request path (see G-8 in TASK_TRACKER.md) -- Citation Accuracy is wired into
+        # production separately, called directly from app/graph/nodes/evaluator.py, not
+        # through this method. The call below is kept for whenever GuardrailPipeline
+        # itself is wired in (G-8's still-open GuardrailPipeline dead-code decision).
         await validate_citations(clean_answer, context_chunks, trace_id)
 
         return clean_answer
