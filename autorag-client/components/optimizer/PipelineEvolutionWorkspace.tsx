@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { usePipelines } from "@/hooks/use-pipelines";
 import { usePipelineVersions } from "@/hooks/use-pipeline-versions";
@@ -11,6 +11,46 @@ import { OptimizationTimeline } from "@/components/optimizer/OptimizationTimelin
 import { VersionHistoryTable } from "@/components/optimizer/VersionHistoryTable";
 import { VersionTrendCharts } from "@/components/optimizer/VersionTrendCharts";
 import { DeploymentHistory } from "@/components/deployment/DeploymentHistory";
+import { VersionComparison } from "@/components/pipeline-history/VersionComparison";
+import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
+import { PipelineJourneyStepper } from "@/components/shared/PipelineJourneyStepper";
+import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
+import type { AIInsight } from "@/lib/ai-insights";
+import { formatScorePercent } from "@/lib/score";
+import type { PipelineVersionSummary } from "@/types";
+
+/** "AI Evolution Summary" (EPIC-09, 02-Aug-2026 review) -- derived purely
+ * from the same real version-history data this page already renders, never
+ * a fabricated prediction. */
+function deriveEvolutionInsights(versions: PipelineVersionSummary[], currentVersion: number): AIInsight | null {
+  if (versions.length <= 1) return null;
+  const sorted = [...versions].sort((a, b) => b.version_number - a.version_number);
+  const [latest, previous] = sorted;
+  const attempts = versions.filter((v) => v.score_delta !== null);
+  const successes = attempts.filter((v) => (v.score_delta ?? 0) > 0).length;
+
+  if (!previous || latest.unified_score === null || previous.unified_score === null) {
+    return {
+      status: "info",
+      summary: `This pipeline has evolved from v${previous?.version_number ?? "1"} to v${currentVersion}. No completed evaluation exists yet for the latest version, so improvement effectiveness cannot be measured.`,
+      findings: [],
+      recommendations: [`Evaluate v${currentVersion} to measure whether it improved on the previous version.`],
+    };
+  }
+
+  const delta = latest.unified_score - previous.unified_score;
+  const improved = delta > 0.001;
+  return {
+    status: improved ? "healthy" : delta < -0.001 ? "warning" : "info",
+    summary: improved
+      ? `v${latest.version_number} improved on v${previous.version_number} by ${formatScorePercent(Math.abs(delta))}. ${successes}/${attempts.length} applied optimizations have improved score so far.`
+      : delta < -0.001
+        ? `v${latest.version_number} regressed vs v${previous.version_number} by ${formatScorePercent(Math.abs(delta))}. Consider rolling back or re-running the Improver.`
+        : `v${latest.version_number} scores within 0.1% of v${previous.version_number} -- no meaningful quality difference.`,
+    findings: [],
+    recommendations: improved ? [] : [`Review v${latest.version_number}'s configuration changes below, or roll back to v${previous.version_number}.`],
+  };
+}
 
 /**
  * Pipeline Evolution (20-Jul-2026, Apply Improvement feature) -- the
@@ -40,6 +80,12 @@ export function PipelineEvolutionWorkspace() {
   // is excluded from the denominator, same as before.
   const attempts = versions.filter((v) => v.score_delta !== null);
   const successes = attempts.filter((v) => (v.score_delta ?? 0) > 0).length;
+  const insightsProvider = useMemo(
+    () => new RuleBasedInsightsProvider(pipeline ? deriveEvolutionInsights(versions, pipeline.current_version) : null),
+    [versions, pipeline],
+  );
+  const sortedVersions = [...versions].sort((a, b) => b.version_number - a.version_number);
+  const [latestVersion, previousVersion] = sortedVersions;
   const heroMetrics: WorkspaceHeroMetric[] = [
     {
       label: "Total Versions",
@@ -89,6 +135,23 @@ export function PipelineEvolutionWorkspace() {
         </select>
       </div>
 
+      {pipeline && versions.length > 1 && (
+        <>
+          <AIInsightsCard provider={insightsProvider} sources={["Evolution History"]} />
+          <PipelineJourneyStepper
+            steps={[
+              { label: "Evaluation", done: true },
+              { label: "Diagnoser", done: true },
+              { label: "Improver", done: true },
+              { label: `Version Created (v${pipeline.current_version})`, done: true, current: true },
+              { label: "Evaluation", done: false },
+              { label: "Compare", done: false },
+              { label: "Deploy", done: false },
+            ]}
+          />
+        </>
+      )}
+
       {!pipeline ? (
         <EmptyCard>Select a pipeline to view its version history.</EmptyCard>
       ) : isLoading ? (
@@ -118,6 +181,14 @@ export function PipelineEvolutionWorkspace() {
           <Section title="Timeline">
             <OptimizationTimeline versions={versions} currentVersion={pipeline.current_version} />
           </Section>
+          {latestVersion && previousVersion && (
+            <Section
+              title="Configuration Changes"
+              description={`What changed between v${previousVersion.version_number} and v${latestVersion.version_number} (the two most recent versions).`}
+            >
+              <VersionComparison versionA={previousVersion} versionB={latestVersion} />
+            </Section>
+          )}
           <Section title="Performance Trend">
             <VersionTrendCharts versions={versions} />
           </Section>
