@@ -1104,44 +1104,48 @@ two numbers against the gate table in [Chapter 1's Core Concepts](#core-concepts
 
 ### Objective
 
-An Experiment compares two pipeline configurations side by side, using the same Golden Dataset —
-useful when you want to prove that a change actually helped, rather than assuming it did based
-on eyeballing two separate evaluation runs.
+An **Experiment** is a recorded evaluation of a specific pipeline configuration, model, and
+retrieval setting — every evaluation you complete (Chapter 13) automatically becomes one. This
+chapter compares two of them side by side, so you can prove a change actually helped rather than
+eyeballing two separate evaluation runs.
 
 ### When to Use Experiments vs. a Single Evaluation
 
 | Use... | When... |
 |---|---|
 | Evaluation ([Chapter 13](#chapter-13-run-an-evaluation)) | You want to score one pipeline |
-| Experiments | You want to compare two configurations of the same pipeline head-to-head |
+| Experiments | You want to compare two already-completed evaluations head-to-head |
 
 ### Procedure
 
-1. Open **Experiments** in the sidebar.
-2. Select **New Experiment**.
-3. Choose your evaluated pipeline as the baseline.
-4. Choose a second configuration to compare against — for example, the same pipeline with
-   Hybrid retrieval instead of Dense.
-5. Select **Run Comparison**.
-   **Expected result**: A side-by-side scorecard shows both configurations' Unified Score,
-   Faithfulness, and per-metric breakdown.
+1. Open **Experiments** in the sidebar. Every completed evaluation from Chapter 13 already
+   appears as a row in **All Experiments** — there is no separate step to create one.
+2. In the table, select the checkbox for two experiments you want to compare (a counter shows
+   "X/2 selected for comparison"; a third selection is not allowed until you deselect one).
+   **Expected result**: A comparison view renders automatically below the table once exactly two
+   are selected, showing both experiments' Unified Score, Faithfulness, and per-metric breakdown
+   side by side — no separate "compare" button to press.
+3. Scroll down to the **Metrics Dashboard** for trend charts across every experiment (quality,
+   latency, cost, volume by pipeline version), and the **Promotion Queue** for experiments that
+   are ready to move toward deployment.
 
-> **Figure 15-1**: [Placeholder — Experiment comparison screen with two configurations shown side by side]
+> **Figure 15-1**: [Placeholder — Experiments table with two rows checked and the comparison view rendered below]
 
 ### Why This Matters
 
 This is how you turn a Decision Point (like the retrieval mode choice from
 [Chapter 8](#chapter-8-configure-a-retrieval-pipeline)) into an evidence-based decision instead of
-a guess.
+a guess — using evaluations you already ran, not a separate test you have to set up.
 
 ### Expected Outcome
 
-A clear, side-by-side comparison identifying which configuration scored higher and on which
-specific metric.
+A clear, side-by-side comparison identifying which of your two selected experiments scored
+higher, and on which specific metric.
 
 ### Validation Checklist
 
-- [ ] Both configurations show completed results
+- [ ] At least two completed experiments exist (from Chapter 13's evaluations)
+- [ ] Selecting two of them renders the comparison view automatically
 - [ ] You can identify which one scored higher, and on which metric
 
 ### Next Step
@@ -1235,13 +1239,13 @@ the previous version if the change didn't help.
 
 ### AI Insights
 
-The **AI Improvement Summary** at the top of this page connects the story across pages: what
-Evaluation found, what Diagnoser classified, and what change is being proposed here, in one
-sentence — followed by a Pipeline Journey strip showing where you are in the loop. If no failure
-was found for this run, the Configuration Comparison section says so explicitly ("Not Generated")
-rather than repeating the current configuration as if something had changed. Below that, the
-panel offers **Queue for Evaluation** as its Next Best Action — the same step you're about to
-take manually in step 4 below.
+The **AI Insights** panel at the top of this page (an exception to its usual bottom-of-page
+placement on other screens, so the story reads before the raw configuration cards) connects
+Evaluation's verdict, Diagnoser's classification, and the change proposed here into one sentence
+— followed by a pipeline journey strip showing where you are in the loop. Below that, the panel
+offers **Queue for Evaluation** as its recommended next action — the same step you're about to
+take manually in step 4 below (the primary button there reads **Generate Pipeline v{N+1} &
+Evaluate**; same action, worded to match what it actually does).
 
 ### Expected Outcome
 
@@ -1273,15 +1277,21 @@ current one — which diagnosis led to which improvement, at every step.
 
 1. Open **Evolution History** in the sidebar.
 2. Select your pipeline.
-3. Review the timeline: each entry shows the failure type diagnosed and the improvement applied
-   in response.
+3. Review the **AI Insights** panel at the top of the page — a one-sentence synthesis of how many
+   versions the pipeline has been through and what's changed — and the pipeline journey strip
+   beneath it showing where this pipeline currently sits in the build → evaluate → deploy loop.
+4. Review the timeline: each entry shows the failure type diagnosed and the improvement applied
+   in response. Below the timeline, the **Configuration Changes** section diffs exactly which
+   fields changed between the two most recent versions.
 
 > **Figure 18-1**: [Placeholder — Evolution History timeline showing version 1 -> diagnosis -> version 2]
 
 ### Why This Matters
 
 This is your audit trail for *why* the pipeline looks the way it does — useful when explaining a
-configuration choice to a teammate or reviewer without having to remember it from memory.
+configuration choice to a teammate or reviewer without having to remember it from memory. The
+Configuration Changes diff means you never have to guess which fields moved between your two
+most recent versions — it's shown explicitly, not just implied by the diagnosis text.
 
 ### Expected Outcome
 
@@ -1322,27 +1332,31 @@ flowchart LR
 
 ### Procedure
 
-1. Open **Deployment Center** in the sidebar.
+1. Open **Deployment Center** in the sidebar — the page itself is titled **Approve & Deploy**.
 2. Select the pipeline version that passed evaluation.
-3. Review the gate decision shown on screen (Deploy Eligible / Needs Approval / Blocked).
-4. If eligible, select **Deploy**. If approval is required, select **Request Approval** instead.
-   **Expected result**: A rollout status appears, ending in either "Live" or an automatic
-   rollback notice.
+3. Review the gate decision shown in the Quality Gate Summary (**Deploy Eligible** / **HITL
+   Required** / **Hard Block**).
+4. If the gate allows it, enter the Evaluation run ID and the immutable ECS task ARN for the
+   version you're deploying. If the gate is **HITL Required**, also paste the approval token
+   obtained through your organization's own approval process — there's no in-app "request
+   approval" workflow; the token is issued outside AutoRAG and pasted in here.
+5. Select **Deploy**. **Expected result**: A Blue/Green rollout status appears; once health checks
+   pass, use **Promote** to complete the cutover, or **Rollback** if something looks wrong.
 
-> **Figure 19-1**: [Placeholder — Deployment Center showing the gate decision and a "Deploy" button]
+> **Figure 19-1**: [Placeholder — Approve & Deploy screen showing the gate decision and the Deploy/Promote/Rollback controls]
 
 ### Why This Matters
 
-A gradual rollout with automatic health checks means a bad deployment affects a small slice of
-traffic, briefly, instead of everyone at once — and reverts on its own without anyone needing to
-notice and intervene manually.
+A gradual Blue/Green rollout means a bad deployment only ever affects the canary slice, and you
+choose when to promote it to full traffic — or roll it back — rather than an all-or-nothing
+cutover.
 
 ### AI Insights
 
-At the bottom of the Deployment Center, the **AI Insights** panel gives you the gate decision in
-one sentence — "recommended for production deployment" or the specific reason it's blocked (a
-hard-blocked Faithfulness score, an adversarial failure, or a HITL approval requirement) — so you
-don't have to cross-reference the Quality Gate Summary table yourself.
+The **AI Insights** panel on this page gives you the gate decision in one sentence —
+"recommended for production deployment" or the specific reason it's blocked (a hard-blocked
+Faithfulness score, an adversarial failure, or a HITL approval requirement) — so you don't have
+to cross-reference the Quality Gate Summary table yourself.
 
 ### Expected Outcome
 
@@ -1372,26 +1386,31 @@ approvals, and rollbacks — for accountability and compliance.
 ### Procedure
 
 1. Open **Audit Logs** in the sidebar.
-2. Filter by event type or date if needed.
-3. Locate the deployment you performed in Chapter 19.
+2. Filter by event type or run ID if needed.
+3. Locate the deployment you performed in Chapter 19. Each row shows a **Severity** badge
+   (derived automatically from the event type) and a plain-language description of what happened,
+   not just the raw event type code.
 
-> **Figure 20-1**: [Placeholder — Audit Logs screen with a deployment event expanded, showing who approved it and when]
+> **Figure 20-1**: [Placeholder — Audit Logs screen with a deployment event expanded, showing its severity, timestamp, and description]
 
 ### Why This Matters
 
 Every entry here is permanent — it can never be edited or deleted, including by an
-administrator. This gives you (and any compliance reviewer) a trustworthy record of exactly who
-approved and deployed a given pipeline version, and when.
+administrator. This gives you (and any compliance reviewer) a trustworthy record of exactly
+*what* happened to a given pipeline version and *when*. Note that AutoRAG does not yet have a
+per-user identity system — an entry records the HITL approval token used and the organization,
+not a named reviewer — so "who approved it" isn't something this screen (or the platform) can
+answer today.
 
 ### Expected Outcome
 
-You can find the specific deployment event from Chapter 19, with its timestamp and approver
+You can find the specific deployment event from Chapter 19, with its timestamp and severity
 visible.
 
 ### Validation Checklist
 
 - [ ] Your Chapter 19 deployment appears as an entry
-- [ ] The entry shows a timestamp and the action taken
+- [ ] The entry shows a timestamp, a Severity badge, and a plain-language description
 
 ### Next Step
 
@@ -1511,7 +1530,10 @@ any of them.
 ### Procedure
 
 1. Open **Settings** in the sidebar.
-2. Review the available tabs: Profile, Organization, Notifications, and Theme.
+2. Review the available tabs: Profile, Organization, Notifications, Theme, and Workspace. (Team
+   member management and API key management exist as routes but are intentionally hidden from
+   this nav until their backends are real — showing an empty placeholder tab was judged worse
+   than not showing one at all.)
 
 > **Figure 23-1**: [Placeholder — Settings screen with the tab list visible]
 
@@ -1540,18 +1562,21 @@ Know where to go for in-app reference material when you need something this guid
 
 ### Procedure
 
-1. Open **Documentation** in the sidebar.
-2. Browse the available reference material.
+1. Open **Help & Learning** in the sidebar.
+2. Browse the four tabs: **Help Center** (getting-started steps, platform guides, troubleshooting,
+   FAQ), **User Guide** (this document, rendered in-app), **Developer Portal**, and **Architecture
+   & Governance**.
 
-> **Figure 24-1**: [Placeholder — Documentation/Help screen with the reference topic list visible]
+> **Figure 24-1**: [Placeholder — Help & Learning screen with the four tabs visible]
 
 ### Expected Outcome
 
-You know where in-app help lives, separate from this guide.
+You know where in-app help lives, separate from this guide — and that this guide itself is one of
+the four tabs, not a separate document you have to go find.
 
 ### Validation Checklist
 
-- [ ] You can locate the Documentation page
+- [ ] You can locate the Help & Learning page and its four tabs
 
 ### Next Step
 
@@ -1613,7 +1638,7 @@ Every sidebar section and screen, and where each is covered in this guide.
 | Deployment | Audit Logs | [Chapter 20](#chapter-20-review-audit-logs) |
 | System | System Health | [Chapter 22](#chapter-22-check-system-health) |
 | System | Settings | [Chapter 23](#chapter-23-configure-settings) |
-| System | Documentation | [Chapter 24](#chapter-24-find-help-and-documentation) |
+| System | Help & Learning | [Chapter 24](#chapter-24-find-help-and-documentation) |
 
 [⬆ Back to Top](#table-of-contents)
 
