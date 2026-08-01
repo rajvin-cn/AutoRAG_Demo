@@ -155,7 +155,13 @@ export function Callout({ tone, children }: { tone: "positive" | "warning" | "cr
 export function KeyValueRow({ label, value }: { label: string; value: string }) {
   return (
     <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8, paddingVertical: 3 }}>
-      <Text style={[styles.caption, { textTransform: "uppercase", letterSpacing: 0.5, flexShrink: 0, width: 90 }]}>{label}</Text>
+      {/* Percentage-based split (not a fixed px width) so this row scales
+       * correctly whether it's in a full-width block (Evaluation Report) or
+       * a half-width column (Comparison Report's side-by-side blocks) --
+       * a fixed 90px label column looked fine full-width but wrapped badly
+       * ("STRATE-GY") once the same component was reused in a narrower
+       * column (02-Aug-2026, caught during Comparison Report verification). */}
+      <Text style={[styles.caption, { textTransform: "uppercase", letterSpacing: 0.5, flexBasis: "50%", flexShrink: 0 }]}>{label}</Text>
       <Text style={[styles.body, { fontWeight: 700, color: PDF_COLORS.ink, textAlign: "right", flex: 1 }]}>{value}</Text>
     </View>
   );

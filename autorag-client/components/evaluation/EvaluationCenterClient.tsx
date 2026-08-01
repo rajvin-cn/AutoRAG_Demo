@@ -36,6 +36,7 @@ import { WorkspaceHero } from "@/components/layout/WorkspaceHero";
 import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
 import { ResultDetailDrawer } from "@/components/evaluation/golden/ResultDetailDrawer";
 import { VersionHistoryTable } from "@/components/optimizer/VersionHistoryTable";
+import { ExportComparisonReportButton } from "@/components/evaluation/ExportComparisonReportButton";
 import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
 import { deriveEvaluationInsights } from "@/lib/evaluation-insights";
 import {
@@ -969,6 +970,7 @@ function FailedQuestionsTab({ pipelineId }: { pipelineId: string }) {
 function CompareRunsTab({ pipelineId }: { pipelineId: string }) {
   const [versions, setVersions] = useState<PipelineVersionSummary[]>([]);
   const [currentVersion, setCurrentVersion] = useState(1);
+  const [pipelineName, setPipelineName] = useState("Pipeline");
 
   useEffect(() => {
     if (!pipelineId) return;
@@ -978,14 +980,28 @@ function CompareRunsTab({ pipelineId }: { pipelineId: string }) {
       .catch(() => setVersions([]));
     apiClient
       .getPipeline(pipelineId)
-      .then((detail) => setCurrentVersion(detail.pipeline.current_version ?? 1))
+      .then((detail) => {
+        setCurrentVersion(detail.pipeline.current_version ?? 1);
+        setPipelineName(detail.pipeline.name ?? "Pipeline");
+      })
       .catch(() => {});
   }, [pipelineId]);
+
+  // Comparison Report export (PDF Phase 3) -- compares the two most recent
+  // versions by version_number, the simplest honest default with no
+  // arbitrary picker UI yet. Needs at least 2 versions to mean anything.
+  const sortedVersions = [...versions].sort((a, b) => b.version_number - a.version_number);
+  const [latest, previous] = sortedVersions;
 
   return (
     <SectionCard
       title="Run Comparison"
       description="Compare evaluation results across different versions of this pipeline to measure improvements or regressions"
+      actions={
+        latest && previous ? (
+          <ExportComparisonReportButton pipelineName={pipelineName} versionA={previous} versionB={latest} />
+        ) : undefined
+      }
     >
       <VersionHistoryTable pipelineId={pipelineId} versions={versions} currentVersion={currentVersion} />
     </SectionCard>
