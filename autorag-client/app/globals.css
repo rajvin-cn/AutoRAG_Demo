@@ -674,3 +674,23 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ── User Guide markdown rendering (02-Aug-2026) ── no Tailwind typography
+   plugin installed, so react-markdown's plain elements get minimal manual
+   styling here rather than pulling in a whole new plugin for one page. */
+.user-guide-prose h1 { font-size: 1.75rem; font-weight: 700; margin: 1.5rem 0 0.75rem; color: var(--text-1); }
+.user-guide-prose h2 { font-size: 1.375rem; font-weight: 700; margin: 1.5rem 0 0.5rem; color: var(--text-1); border-bottom: 1px solid hsl(var(--border)); padding-bottom: 0.25rem; }
+.user-guide-prose h3 { font-size: 1.125rem; font-weight: 600; margin: 1.25rem 0 0.5rem; color: var(--text-1); }
+.user-guide-prose h4 { font-size: 1rem; font-weight: 600; margin: 1rem 0 0.4rem; color: var(--text-1); }
+.user-guide-prose p { font-size: 0.875rem; line-height: 1.7; margin: 0.5rem 0; color: var(--text-2); }
+.user-guide-prose ul, .user-guide-prose ol { margin: 0.5rem 0 0.5rem 1.25rem; font-size: 0.875rem; line-height: 1.7; color: var(--text-2); }
+.user-guide-prose li { margin: 0.15rem 0; }
+.user-guide-prose a { color: #F97316; text-decoration: underline; }
+.user-guide-prose code { font-family: var(--font-jetbrains-mono, monospace); font-size: 0.8em; background: rgba(15, 23, 42, 0.06); border-radius: 4px; padding: 0.1em 0.35em; }
+.user-guide-prose pre { background: rgba(15, 23, 42, 0.06); border-radius: 8px; padding: 0.75rem 1rem; overflow-x: auto; margin: 0.75rem 0; }
+.user-guide-prose pre code { background: none; padding: 0; }
+.user-guide-prose blockquote { border-left: 3px solid #F97316; padding-left: 0.75rem; margin: 0.75rem 0; color: var(--text-3); }
+.user-guide-prose table { border-collapse: collapse; width: 100%; font-size: 0.8125rem; margin: 0.75rem 0; }
+.user-guide-prose th, .user-guide-prose td { border: 1px solid hsl(var(--border)); padding: 0.4rem 0.6rem; text-align: left; }
+.user-guide-prose th { background: rgba(15, 23, 42, 0.04); font-weight: 600; color: var(--text-1); }
+.user-guide-prose hr { border: none; border-top: 1px solid hsl(var(--border)); margin: 1.25rem 0; }

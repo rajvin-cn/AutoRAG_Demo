@@ -19,8 +19,9 @@ import {
   Activity, Stethoscope, Wand2, Shield, ExternalLink, HelpCircle,
   FileText, Layers, Gauge, ListChecks, AlertTriangle, XCircle,
   Clock, Code2, GitPullRequest, Lock, BarChart3,
-  MessageCircle, Github, Mail, Users,
+  MessageCircle, Github, Mail, Users, BookMarked,
 } from "lucide-react";
+import { UserGuideViewer } from "@/components/help/UserGuideViewer";
 
 const CARD: React.CSSProperties = {
   background: "hsl(var(--card))",
@@ -34,7 +35,7 @@ const SECTION_TITLE: React.CSSProperties = {
   textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 16,
 };
 
-type Tab = "help" | "developer" | "governance";
+type Tab = "help" | "guide" | "developer" | "governance";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Help Center content
@@ -302,11 +303,19 @@ function ExternalLinkCard({ label, href, icon: Icon, color }: {
 
 const TAB_META: Record<Tab, { label: string; icon: React.ComponentType<{ style?: React.CSSProperties }> }> = {
   help: { label: "Help Center", icon: HelpCircle },
+  guide: { label: "User Guide", icon: BookMarked },
   developer: { label: "Developer Portal", icon: Code2 },
   governance: { label: "Architecture & Governance", icon: FileText },
 };
 
-export function HelpPageClient() {
+interface HelpPageClientProps {
+  /** Real content of project_docs/7_UserGuide/AutoRAG_User_Guide_v1_0.md,
+   * read server-side by app/help/page.tsx -- null if the file couldn't be
+   * read (never fabricated). */
+  userGuideContent: string | null;
+}
+
+export function HelpPageClient({ userGuideContent }: HelpPageClientProps) {
   const [tab, setTab] = useState<Tab>("help");
 
   return (
@@ -516,6 +525,8 @@ export function HelpPageClient() {
           </section>
         </>
       )}
+
+      {tab === "guide" && <UserGuideViewer content={userGuideContent} />}
 
       {tab === "developer" && (
         <>
