@@ -106,7 +106,8 @@ autorag-server/
 |       |-- 0018_add_purpose_to_golden_questions.py
 |       |-- 0019_add_failure_reason_to_batch_evaluations.py
 |       |-- 0020_add_llm_provider_used_to_evaluation_runs.py
-|       `-- 0021_add_rollback_reason_to_deployments.py  <- head as of 31-Jul-2026 (confirmed via full Alembic migration audit)
+|       |-- 0021_add_rollback_reason_to_deployments.py  <- 31-Jul-2026
+|       `-- 0022_widen_evaluation_run_score_precision.py <- (SEC-001 fix, 02-Aug-2026) widens evaluation_runs' unified_score/recall/quality/faithfulness Numeric(4,3)->Numeric(5,4) and cost_usd Numeric(10,6)->Numeric(12,8) -- head as of 02-Aug-2026
 |
 |-- app/
 |   |-- main.py                   <- FastAPI app entry, lifespan (startup + org seed for local)
@@ -375,7 +376,7 @@ autorag-client/
 |   |                                (PipelineRunView.tsx, 429 lines) -- flagged missing by a
 |   |                                12-Jul-2026 audit, built same day, re-verified present 17-Jul-2026
 |   |-- datasets/page.tsx         <- Dataset management
-|   |-- deploy/page.tsx           <- E-12: Blue/Green deployment control
+|   |-- deploy/page.tsx           <- E-12: "Approve & Deploy" (page title) -- Blue/Green deployment control
 |   |-- diagnose/page.tsx         <- Diagnoser workspace
 |   |-- documents/page.tsx        <- F-17: document management
 |   |-- embeddings/page.tsx       <- Embedding explorer
@@ -384,7 +385,7 @@ autorag-client/
 |   |-- evolution/page.tsx        <- (v4.0) Pipeline Evolution: PipelineEvolutionWorkspace.tsx -- OptimizationTimeline, VersionHistoryTable, RollbackButton (untracked by formal task ID)
 |   |-- experiments/page.tsx      <- F-16: MLflow experiment comparison
 |   |-- health/page.tsx           <- F-19: system health dashboard
-|   |-- help/page.tsx             <- Help & documentation
+|   |-- help/page.tsx             <- "Help & Learning" (sidebar label) -- 4 tabs: Help Center, User Guide (renders project_docs/7_UserGuide in-app), Developer Portal, Architecture & Governance
 |   |-- improve/page.tsx          <- F-15: Improver workspace
 |   |-- infrastructure/page.tsx   <- Infrastructure status
 |   |-- knowledge/page.tsx        <- F-18: knowledge base browser
@@ -399,7 +400,7 @@ autorag-client/
 |   |-- settings/
 |   |   |-- layout.tsx            <- Settings sidebar nav
 |   |   |-- page.tsx              <- Redirects to /settings/profile
-|   |   `-- [tab]/page.tsx        <- E-14: profile/organization/notifications/api-keys/members/theme
+|   |   `-- [tab]/page.tsx        <- E-14: 5 visible tabs (profile/organization/notifications/theme/workspace) -- api-keys and members routes exist but are hidden from SettingsSidebar.tsx pending real backends (26-Jul-2026)
 |   |-- workflow/page.tsx         <- 9-agent cycling spotlight animation
 |   `-- api/
 |       |-- auth/logout/route.ts  <- Server-side logout handler
@@ -407,10 +408,18 @@ autorag-client/
 |
 |-- components/                   <- Reusable React components
 |   |-- layout/
-|   |   |-- AppShell.tsx          <- CSS Grid: sidebar + topbar + workspace
-|   |   |-- DashboardTopbar.tsx   <- 60px topbar: breadcrumb + search + health + user pill
+|   |   |-- AppShell.tsx          <- CSS Grid: 196px sidebar (76px collapsed) + topbar + workspace
+|   |   |-- DashboardTopbar.tsx   <- 64px topbar: current-page label + search + health + user pill
+|   |   |-- PageHeaderBar.tsx     <- Per-page title/description bar under the topbar
+|   |   |-- PageHero.tsx          <- Legacy hero variant (superseded by WorkspaceHero.tsx on most pages)
+|   |   |-- WorkspaceHero.tsx     <- Category/title/description hero + Platform Snapshot metrics panel
+|   |   |-- QuickSearch.tsx       <- Topbar "Search pages and pipelines..." command palette
 |   |   |-- Header.tsx            <- Public page header
-|   |   `-- sidebar.tsx           <- 280px nav: brand logo + 8-group nav (19 items) + 9-agent live card
+|   |   `-- sidebar.tsx           <- 196px dark-chrome nav (76px collapsed, icon-rail); 8-group nav + Platform Status footer card
+|   |
+|   |-- shared/                   <- (EPIC-09, 02-Aug-2026) Cross-page components
+|   |   |-- AIInsightsCard.tsx    <- Deterministic "AI Insights" panel, used on 11 pages (see PRD §15.1)
+|   |   `-- PipelineJourneyStepper.tsx <- "Where am I in the loop" step strip, used on 4+ pages
 |   |
 |   |-- ui/                       <- shadcn/ui primitives
 |   |   |-- alert-dialog.tsx
@@ -640,18 +649,36 @@ autorag-client/
 |-- lib/                          <- Data helpers and utilities
 |   |-- charts.ts                 <- Chart data transforms
 |   |-- experiments.ts            <- Experiment data layer (F-16)
-|   |-- format.ts                 <- Date/number formatters
+|   |-- format.ts                 <- Date/number formatters (incl. formatLatency())
 |   |-- health.ts                 <- Health check data helpers
 |   |-- knowledge.ts              <- Knowledge base helpers
-|   |-- kpi.ts                    <- KPI computation
-|   |-- nav.ts                    <- Navigation config (all routes + icons)
+|   |-- kpi.ts                    <- KPI computation (incl. deriveDashboardSummary())
+|   |-- nav.ts                    <- Navigation config (all routes + icons) -- single source of truth, also read by PageHeaderBar.tsx and DashboardTopbar.tsx
 |   |-- observer.ts               <- Observer metrics helpers
 |   |-- pipeline-history.ts       <- Version history helpers
-|   |-- score.ts                  <- Unified Score display helpers
+|   |-- score.ts                  <- Unified Score display helpers (scoreBand, isHardBlock, inferPrimaryFailureCode)
 |   |-- supabase.ts               <- Supabase client singleton
 |   |-- utils.ts                  <- General utilities (cn, format, etc.)
 |   |-- variant.ts                <- Improver variant helpers
-|   `-- wizard.ts                 <- Configurator wizard state helpers
+|   |-- wizard.ts                 <- Configurator wizard state helpers
+|   |-- ai-insights.ts            <- (EPIC-09) AIInsightsProvider interface + RuleBasedInsightsProvider -- deterministic, no LLM
+|   |-- deploy-insights.ts        <- deriveDeployInsights() -- feeds Approve & Deploy's AI Insights card
+|   |-- diagnoser-insights.ts     <- deriveDiagnoserInsights()
+|   |-- improver-insights.ts      <- deriveImproverInsights()
+|   |-- observer-insights.ts      <- deriveObserverInsights()
+|   |-- evaluation-insights.ts    <- deriveEvaluationInsights()
+|   |-- audit-insights.ts         <- deriveAuditInsights()
+|   |-- retrieval-insights.ts     <- Retrieval Explorer's AI summary derivation
+|   `-- pdf/                      <- (EPIC-09) @react-pdf/renderer framework, reused across 5 report types
+|       |-- theme.ts              <- Shared colors/typography tokens for every PDF
+|       |-- layout.tsx            <- Shared page/section/KeyValueRow primitives
+|       |-- charts.tsx            <- Chart-to-PDF rendering helpers
+|       |-- integrity.ts          <- Report content-integrity helpers
+|       |-- EvaluationReportDocument.tsx
+|       |-- ComparisonReportDocument.tsx
+|       |-- BenchmarkReportDocument.tsx
+|       |-- ValidationReportDocument.tsx
+|       `-- AuditReportDocument.tsx
 |
 |-- services/
 |   `-- api-client.ts             <- Typed API client (all backend calls centralised here)
@@ -865,7 +892,7 @@ Governance, rules, specs, and memory for the entire project.
 |   |-- review.md
 |   `-- standup.md
 |
-|-- skills/                       <- 26 reusable development playbooks
+|-- skills/                       <- 32 reusable development playbooks
 |   |-- create-adversarial-eval/SKILL.md
 |   |-- create-agent/             <- SKILL.md + checklists/ + examples/ + prompts/ + templates/
 |   |-- create-analytics-metric/SKILL.md
@@ -1225,7 +1252,7 @@ F-10 is picked up, at which point the scaffold gets recreated from scratch.
 | Operator runbooks | 5 |
 | Alembic migrations | 22 (0001-0022 as of 02-Aug-2026 -- 0016 = Immutable Versioned Indexes; 0017-0021 add the Evaluation Center golden-dataset subsystem + llm_provider_used/rollback_reason columns; 0022 widens evaluation_runs' score/cost column precision, closing SEC-001 (deployment-authorization bypass, see .claude/specs/unified-score.md §13.21); confirmed clean linear chain via a full Alembic migration audit, no branching heads) |
 | Frontend pages (routes) | 38 (`page.tsx` count, re-verified 21-Jul-2026 -- was 37, +1 for /evolution) |
-| Frontend component groups | 23 (added `optimizer/`, v4.0) |
+| Frontend component groups | 24 (added `optimizer/`, v4.0; `shared/`, EPIC-09 02-Aug-2026) |
 | Unit tests (backend) | 31 files |
 | Integration tests (backend) | 11 files |
 | E2E tests (frontend) | 6 files (was 5 -- closed-loop.spec.ts found 21-Jul-2026, previously undocumented; __tmp_screenshot.spec.ts, disposable scratch tooling, deleted same session) |
