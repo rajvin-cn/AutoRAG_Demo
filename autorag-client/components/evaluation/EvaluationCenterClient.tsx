@@ -37,6 +37,7 @@ import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
 import { ResultDetailDrawer } from "@/components/evaluation/golden/ResultDetailDrawer";
 import { VersionHistoryTable } from "@/components/optimizer/VersionHistoryTable";
 import { ExportComparisonReportButton } from "@/components/evaluation/ExportComparisonReportButton";
+import { ExportBenchmarkReportButton } from "@/components/evaluation/ExportBenchmarkReportButton";
 import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
 import { deriveEvaluationInsights } from "@/lib/evaluation-insights";
 import {
@@ -827,6 +828,16 @@ function ResultsTab({ pipelineId }: { pipelineId: string }) {
               >
                 Export JSON
               </button>
+              {summary && selectedRun && (
+                <ExportBenchmarkReportButton
+                  pipelineName={`Pipeline ${pipelineId.slice(0, 8)}`}
+                  batchRun={selectedRun}
+                  summary={summary}
+                  results={results}
+                  conclusion={conclusion}
+                  recommendations={recommendations}
+                />
+              )}
               <button
                 type="button"
                 onClick={() => void handleRunAgain()}
