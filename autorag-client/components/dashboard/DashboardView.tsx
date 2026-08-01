@@ -203,7 +203,7 @@ export function DashboardView() {
         badge="Self-Improving RAG Systems"
         category="Core"
         title="AI Operations Center"
-        description={`${isLoading ? "Loading pipelines…" : `${realPipelines.length} pipeline${realPipelines.length === 1 ? "" : "s"}`} • ${documentCount === null ? "loading documents…" : `${documentCount} document${documentCount === 1 ? "" : "s"}`} • ${progress.hasDeployment ? "deployments live" : "no successful deployments yet"}`}
+        description="Your command center for building, evaluating, and deploying self-improving RAG pipelines — track pipeline health, pending approvals, and production readiness at a glance."
         primaryCta={journeyCta}
         secondaryCta={{ href: "/help", label: "How it Works" }}
         chips={

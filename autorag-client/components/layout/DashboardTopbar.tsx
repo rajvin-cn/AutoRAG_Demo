@@ -1,14 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, LogOut, ChevronDown, Play } from "lucide-react";
 import { useState } from "react";
 
 import { useHealth } from "@/hooks/use-health";
 import { cn } from "@/lib/utils";
+import { NAV_SECTIONS, isActive } from "@/lib/nav";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { QuickSearch } from "@/components/layout/QuickSearch";
+
+/** Same lookup PageHeaderBar.tsx uses for its breadcrumb -- duplicated here
+ * (small, pure, no shared state) rather than imported, since the two
+ * components render this differently and don't otherwise share a module. */
+function currentPageLabel(pathname: string): string | null {
+  for (const section of NAV_SECTIONS) {
+    const item = section.items.find((i) => isActive(pathname, i));
+    if (item) return item.label;
+  }
+  return null;
+}
 
 interface DashboardTopbarProps {
   onMenuClick?: () => void;
@@ -28,6 +40,8 @@ interface DashboardTopbarProps {
 export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
   const { healthy } = useHealth();
   const router = useRouter();
+  const pathname = usePathname();
+  const pageLabel = currentPageLabel(pathname);
   const [dropOpen, setDropOpen] = useState(false);
 
   async function handleLogout() {
@@ -36,7 +50,7 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 bg-sidebar-2 shadow-[0_2px_8px_rgba(15,23,42,0.08)] px-6">
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-border bg-[#F8F9FB] shadow-[0_1px_2px_rgba(15,23,42,0.04)] px-6">
       <div className="flex min-w-0 shrink-0 items-center gap-2.5">
         <button
           type="button"
@@ -46,13 +60,23 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
         >
           <Menu className="h-5 w-5" />
         </button>
-        <span className="font-head text-sm font-bold tracking-tight text-foreground">AutoRAG</span>
+        {/* 02-Aug-2026 (topbar review): the sidebar already carries the
+            AutoRAG brand -- repeating it here added no value and looked
+            disconnected from the rest of the shell. Shows the current
+            page's real nav label instead, giving this space contextual
+            value ("where am I") rather than duplicate branding. */}
+        {pageLabel && (
+          <span className="truncate font-head text-sm font-semibold tracking-tight text-foreground">
+            {pageLabel}
+          </span>
+        )}
       </div>
 
       <QuickSearch />
 
       <div className="flex shrink-0 items-center gap-3">
-        {/* Backend health */}
+        {/* Backend health -- labeled with the real environment, not just a
+            bare status word (02-Aug-2026 review). */}
         <div
           className={cn(
             "flex items-center gap-1.5 rounded-lg border px-2.5 py-1",
@@ -66,7 +90,9 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
             className={cn("h-1.5 w-1.5 rounded-full", healthy ? "bg-emerald-500" : "bg-red-500")}
             aria-hidden="true"
           />
-          <span className="text-xs font-semibold">{healthy ? "Online" : "Offline"}</span>
+          <span className="text-xs font-semibold">
+            {process.env.NODE_ENV === "production" ? "Production" : "Development"} &middot; {healthy ? "Online" : "Offline"}
+          </span>
         </div>
 
         <ThemeToggle />
@@ -77,7 +103,7 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
           className="flex h-[42px] items-center gap-1.5 rounded-xl bg-orange-500 px-4 text-xs font-bold text-foreground shadow-[0_1px_3px_rgba(15,23,42,0.15)] transition-colors motion-safe:duration-150 hover:bg-orange-600"
         >
           <Play className="h-3.5 w-3.5" aria-hidden="true" />
-          New Pipeline
+          Create Pipeline
         </Link>
 
         {/* User menu */}

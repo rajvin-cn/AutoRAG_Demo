@@ -68,7 +68,7 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
       className={cn(
         "sticky top-0 flex h-screen flex-col overflow-y-auto border-r border-stone-800 shadow-xl",
         "bg-gradient-to-b from-stone-950 via-stone-900 to-stone-950 text-stone-100 [scrollbar-width:none] transition-[width] motion-safe:duration-250",
-        collapsed ? "w-[76px]" : "w-[224px]",
+        collapsed ? "w-[76px]" : "w-[196px]",
         mobileOpen ? "fixed z-40" : "",
       )}
     >
@@ -113,20 +113,32 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
               key={section.label}
               className={cn(
                 "flex flex-col",
-                i > 0 && !isPinnedBottom && "mt-2 border-t border-stone-800 pt-2",
-                isPinnedBottom && "mt-auto border-t border-stone-800 pt-3",
+                i > 0 && !isPinnedBottom && "mt-1 border-t border-stone-800 pt-1.5",
+                isPinnedBottom && "mt-auto border-t border-stone-800 pt-2",
               )}
             >
-              {/* Section label -- plain caps + tracking, no boxed pill
-                  (25-Jul-2026 tightened grouping pass); hidden entirely
-                  when collapsed, leaving just the divider above. */}
+              {/* Section label -- TEMPORARY embossed pill for MVP usability
+                  testing (02-Aug-2026, explicit user decision): raised
+                  visibility so testers can scan section groupings quickly
+                  during demos. A soft frosted overlay (translucent white on
+                  the dark chrome) -- a solid near-white fill read as too
+                  bright/jarring; this is lighter than the surrounding chrome
+                  so it still stands out, without glaring. Backlog item
+                  UX-012: revert to plain typography (no background/border,
+                  just uppercase caps + tracking, the 25-Jul-2026 style this
+                  replaced) once MVP testing concludes -- see
+                  VERSION_5_ROADMAP.md. Hidden entirely when collapsed,
+                  leaving just the divider above. */}
               {!collapsed && (
-                <span className="mb-1.5 inline-block w-fit px-1 text-[10.5px] font-bold uppercase tracking-[0.08em] text-stone-400">
+                <span
+                  className="mb-1 inline-flex h-6 w-fit items-center rounded-lg border px-2.5 text-[10.5px] font-bold uppercase tracking-[0.08em]"
+                  style={{ background: "rgba(255,255,255,0.08)", borderColor: "rgba(255,255,255,0.14)", color: "#E7E5E4" }}
+                >
                   {section.label}
                 </span>
               )}
 
-              <ul className="flex flex-col gap-0.5">
+              <ul className="flex flex-col gap-px">
                 {section.items.map((item) => {
                   const active = isActive(pathname, item);
                   const Icon = item.icon;
@@ -138,7 +150,7 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
                         aria-current={active ? "page" : undefined}
                         title={collapsed ? item.label : undefined}
                         className={cn(
-                          "group flex h-11 items-center gap-2.5 rounded-xl px-2.5 text-sm transition-all motion-safe:duration-150",
+                          "group flex h-9 items-center gap-2.5 rounded-xl px-2.5 text-sm transition-all motion-safe:duration-150",
                           collapsed && "justify-center px-0",
                           active
                             ? "bg-orange-600 font-bold text-white shadow-lg shadow-orange-600/30"
