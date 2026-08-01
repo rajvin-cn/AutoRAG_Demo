@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
@@ -28,12 +28,6 @@ interface SidebarProps {
  */
 export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCollapse }: SidebarProps) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  // /help's three sidebar entries (Help & Learning, Developer Portal,
-  // Architecture & Governance) all resolve isActive()'s pathname check to
-  // true simultaneously -- distinguish them by the real ?tab= query param
-  // HelpPageClient.tsx reads on mount, defaulting to "help" when absent.
-  const currentHelpTab = pathname === "/help" ? (searchParams.get("tab") ?? "help") : null;
 
   // Real active-pipeline count for the footer widget — deliberately using
   // the raw listPipelines() call rather than the usePipelines() hook, which
@@ -134,12 +128,7 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
 
               <ul className="flex flex-col gap-0.5">
                 {section.items.map((item) => {
-                  const itemHelpTab = item.href.startsWith("/help")
-                    ? new URLSearchParams(item.href.split("?")[1] ?? "").get("tab") ?? "help"
-                    : null;
-                  const active = itemHelpTab !== null
-                    ? currentHelpTab === itemHelpTab
-                    : isActive(pathname, item);
+                  const active = isActive(pathname, item);
                   const Icon = item.icon;
                   return (
                     <li key={item.href}>

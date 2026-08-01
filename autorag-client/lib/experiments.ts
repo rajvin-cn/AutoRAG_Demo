@@ -55,6 +55,11 @@ export interface ComparisonRow {
   a: string;
   b: string;
   winner: "a" | "b" | "tie";
+  /** RAGAS Evaluation Metrics measure answer/retrieval quality (Faithfulness,
+   * Recall); Platform Metrics measure operational/deployment readiness
+   * (Unified Score, Latency, Cost, Deploy Eligible) -- explicit grouping per
+   * the 02-Aug-2026 RAGAS-vs-Platform naming consistency review. */
+  group: "ragas" | "platform";
 }
 
 export interface MetricsChartPoint {
@@ -224,34 +229,39 @@ export function buildComparisonRows(a: ExperimentRecord, b: ExperimentRecord): C
 
   return [
     {
-      metric: "Unified Score",
-      a: fmtScore(a.unifiedScore),
-      b: fmtScore(b.unifiedScore),
-      winner: winner(a.unifiedScore, b.unifiedScore, true),
-    },
-    {
       metric: "Faithfulness",
       a: fmtScore(a.faithfulness),
       b: fmtScore(b.faithfulness),
       winner: winner(a.faithfulness, b.faithfulness, true),
+      group: "ragas",
     },
     {
       metric: "Recall",
       a: fmtScore(a.recall),
       b: fmtScore(b.recall),
       winner: winner(a.recall, b.recall, true),
+      group: "ragas",
+    },
+    {
+      metric: "Unified Score",
+      a: fmtScore(a.unifiedScore),
+      b: fmtScore(b.unifiedScore),
+      winner: winner(a.unifiedScore, b.unifiedScore, true),
+      group: "platform",
     },
     {
       metric: "Latency (p95)",
       a: fmtMs(a.latencyMs),
       b: fmtMs(b.latencyMs),
       winner: winner(a.latencyMs, b.latencyMs, false),
+      group: "platform",
     },
     {
       metric: "Cost / query",
       a: fmtUsd(a.costUsd),
       b: fmtUsd(b.costUsd),
       winner: winner(a.costUsd, b.costUsd, false),
+      group: "platform",
     },
     {
       metric: "Deploy Eligible",
@@ -263,6 +273,7 @@ export function buildComparisonRows(a: ExperimentRecord, b: ExperimentRecord): C
           : a.deployEligible
           ? "a"
           : "b",
+      group: "platform",
     },
   ];
 }

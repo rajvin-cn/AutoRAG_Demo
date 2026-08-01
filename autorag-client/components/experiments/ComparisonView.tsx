@@ -17,8 +17,24 @@ function Cell({ value, side, winner }: { value: string; side: "a" | "b"; winner:
   );
 }
 
+function GroupRows({ rows }: { rows: ComparisonRow[] }) {
+  return (
+    <>
+      {rows.map((row) => (
+        <tr key={row.metric} className="bg-accent/5 hover:bg-accent/5">
+          <td className="px-4 py-3 font-medium text-text-2">{row.metric}</td>
+          <Cell value={row.a} side="a" winner={row.winner} />
+          <Cell value={row.b} side="b" winner={row.winner} />
+        </tr>
+      ))}
+    </>
+  );
+}
+
 export function ComparisonView({ a, b }: Props) {
   const rows: ComparisonRow[] = buildComparisonRows(a, b);
+  const ragasRows = rows.filter((r) => r.group === "ragas");
+  const platformRows = rows.filter((r) => r.group === "platform");
 
   return (
     <div className="rounded-lg border border-border">
@@ -43,13 +59,18 @@ export function ComparisonView({ a, b }: Props) {
             </tr>
           </thead>
           <tbody className="divide-y divide-neutral-800">
-            {rows.map((row) => (
-              <tr key={row.metric} className="bg-accent/5 hover:bg-accent/5">
-                <td className="px-4 py-3 font-medium text-text-2">{row.metric}</td>
-                <Cell value={row.a} side="a" winner={row.winner} />
-                <Cell value={row.b} side="b" winner={row.winner} />
-              </tr>
-            ))}
+            <tr>
+              <td colSpan={3} className="bg-card px-4 py-2 text-[11px] font-bold uppercase tracking-wide text-text-3">
+                RAGAS Evaluation Metrics
+              </td>
+            </tr>
+            <GroupRows rows={ragasRows} />
+            <tr>
+              <td colSpan={3} className="bg-card px-4 py-2 text-[11px] font-bold uppercase tracking-wide text-text-3">
+                Platform Metrics
+              </td>
+            </tr>
+            <GroupRows rows={platformRows} />
           </tbody>
         </table>
       </div>
