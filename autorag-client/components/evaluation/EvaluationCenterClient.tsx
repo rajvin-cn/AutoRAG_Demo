@@ -59,14 +59,20 @@ type CenterTab =
   | "compare"
   | "settings";
 
+// Ordered by the user's real workflow (02-Aug-2026 UX review), not by feature
+// grouping: Run -> see outcome (Results) -> understand failure (Failure
+// Analysis) -> compare improvements -> benchmark (Batch) -> monitor -> configure.
+// Previously feature-grouped (Run, Batch, Live, Results, Failed, Compare,
+// Settings), which made "what do I do after Run Evaluation?" unanswerable
+// without skipping over two unrelated tabs first.
 const TABS: { key: CenterTab; label: string; icon: typeof Gauge }[] = [
   { key: "overview", label: "Overview", icon: LayoutDashboard },
   { key: "run", label: "Run Evaluation", icon: PlayCircle },
+  { key: "results", label: "Evaluation Results", icon: Table2 },
+  { key: "failed", label: "Failure Analysis", icon: AlertTriangle },
+  { key: "compare", label: "Run Comparison", icon: GitCompare },
   { key: "batch", label: "Batch Runs", icon: ListChecks },
-  { key: "live", label: "Live Monitor", icon: Activity },
-  { key: "results", label: "Results", icon: Table2 },
-  { key: "failed", label: "Failed Questions", icon: AlertTriangle },
-  { key: "compare", label: "Compare Runs", icon: GitCompare },
+  { key: "live", label: "Live Monitoring", icon: Activity },
   { key: "settings", label: "Settings", icon: Settings2 },
 ];
 
@@ -528,7 +534,7 @@ function LiveMonitorTab({ pipelineId }: { pipelineId: string }) {
 
   return (
     <SectionCard
-      title="Live Monitor"
+      title="Live Monitoring"
       description="Track a running batch evaluation's per-question progress as it completes"
       actions={
         <div>
@@ -648,7 +654,7 @@ function ResultsTab({ pipelineId }: { pipelineId: string }) {
   return (
     <div className="space-y-4">
       <SectionCard
-        title="Results"
+        title="Evaluation Results"
         description="Review metrics and results from completed evaluations — click a row for detail"
         actions={
           <div>
@@ -891,7 +897,7 @@ function FailedQuestionsTab({ pipelineId }: { pipelineId: string }) {
 
   return (
     <SectionCard
-      title="Failed Questions"
+      title="Failure Analysis"
       description="Review the lowest-scoring evaluation questions from a completed run and approve or reject them"
       actions={
         <div>
@@ -978,7 +984,7 @@ function CompareRunsTab({ pipelineId }: { pipelineId: string }) {
 
   return (
     <SectionCard
-      title="Compare Runs"
+      title="Run Comparison"
       description="Compare evaluation results across different versions of this pipeline to measure improvements or regressions"
     >
       <VersionHistoryTable pipelineId={pipelineId} versions={versions} currentVersion={currentVersion} />
