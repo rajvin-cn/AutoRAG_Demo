@@ -302,6 +302,10 @@ scripts/audit_history/
 # Internal project guides (private — not committed to repo)
 project-guides/
 
+# Unified Score audit/spec (personal reference only — not committed to repo,
+# 02-Aug-2026, per explicit user instruction)
+.claude/specs/unified-score.md
+
 # Superseded version-history docs (v3.0 archive — 6 files already tracked as
 # of this entry; this only prevents NEW files there from being tracked, run
 # `git rm --cached -r project_docs/archive` separately to untrack existing ones)

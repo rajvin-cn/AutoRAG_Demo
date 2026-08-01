@@ -282,8 +282,9 @@ async def builder_node(state: GraphState) -> GraphState:
 
     # 4d. Optional HyDE: generate hypothetical doc, embed, re-run retrieval, merge
     hyde_document: str | None = None
+    hyde_cost_usd = 0.0
     if hyde_enabled and query_text:
-        hyde_document, reranked = await _run_hyde(
+        hyde_document, reranked, hyde_cost_usd = await _run_hyde(
             state=state,
             query_text=query_text,
             pipeline_id=pipeline_id,
@@ -333,6 +334,11 @@ async def builder_node(state: GraphState) -> GraphState:
             retrieved_count=len(retrieved_chunks_serialized),
             retrieval_strategy=retrieval_strategy,
             chunks_embedded=len(embedded),
+            # G-9 (02-Aug-2026): HyDE's real LLM cost, previously silently
+            # dropped -- see .claude/specs/unified-score.md §9. 0.0 when HyDE
+            # didn't fire (embedding cost is intentionally excluded, see §9's
+            # policy table -- this field is HyDE-only).
+            cost_usd=hyde_cost_usd,
         )],
     }
 
@@ -348,8 +354,14 @@ async def _run_hyde(
     top_k: int,
     vc: dict[str, Any],
     base_reranked: list[Any],
-) -> tuple[str, list[Any]]:
-    """Generate a hypothetical document, embed it, re-run hybrid search, and merge results."""
+) -> tuple[str, list[Any], float]:
+    """Generate a hypothetical document, embed it, re-run hybrid search, and merge results.
+
+    Returns (hyp_doc, merged_chunks, cost_usd) -- G-9 (02-Aug-2026): this LLM call's
+    cost was previously silently dropped (no execution_trace entry, no
+    organization_id/run_id passed to LLMService.call() so it never even landed an
+    agent_metrics row). Both fixed here -- see .claude/specs/unified-score.md §9.
+    """
     from app.services.llm_service import LLMService  # lazy import avoids circular dep
 
     llm = LLMService()
@@ -358,7 +370,13 @@ async def _run_hyde(
         f"Question: {query_text}\n"
         "Passage:"
     )
-    hyde_response = await llm.call(hyde_prompt, x_trace_id=x_trace_id)
+    hyde_response = await llm.call(
+        hyde_prompt,
+        x_trace_id=x_trace_id,
+        agent_name="builder",
+        organization_id=uuid.UUID(organization_id) if organization_id else None,
+        run_id=uuid.UUID(state.get("run_id")) if state.get("run_id") else None,
+    )
     hyp_doc: str = hyde_response.content
 
     hyp_embedding = await EmbeddingService().embed_query(hyp_doc, x_trace_id=x_trace_id)
@@ -386,7 +404,7 @@ async def _run_hyde(
         top_k=top_k,
         x_trace_id=x_trace_id,
     )
-    return hyp_doc, merged_reranked
+    return hyp_doc, merged_reranked, hyde_response.cost_usd
 
 
 def _trace_entry(

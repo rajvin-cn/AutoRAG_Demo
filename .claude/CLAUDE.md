@@ -194,7 +194,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | Third-Party Integrations         | [specs/integrations.md](specs/integrations.md)             |
 | Deployment & Operations          | [specs/deployment.md](specs/deployment.md)                 |
 | Frontend App                     | [specs/frontend.md](specs/frontend.md)                                 |
-| **Unified Score & Evaluation (code-verified)** | [specs/unified-score.md](specs/unified-score.md) — 01-Aug-2026 runtime audit: exact formula/metric implementations, cost-accounting gap (G-9), hardcoded-threshold gap (G-10), pre-implementation impact analyses |
+| **Unified Score & Evaluation (code-verified)** | `specs/unified-score.md` — **gitignored, personal reference only (02-Aug-2026)**, not present in fresh clones. 01-Aug-2026 runtime audit: exact formula/metric implementations, cost-accounting fix (G-9), hardcoded-threshold fix (G-10), full implementation/verification record. |
 | **Frontend Design System** | [docs/frontend_design.md](docs/frontend_design.md) — color tokens, typography, components, animation, agent colors, screen map (SOT for all UI screens) |
 | **Agent Interface Contracts**    | [specs/agents/](specs/agents/) — one file per agent        |
 | **E2E Testing Guidelines**       | [docs/e2e-testing-guidelines.md](docs/e2e-testing-guidelines.md) — REQUIRED reading before writing any new Playwright spec: every test must be self-contained (create fresh pipelines/datasets, reference by captured ID, never by list position or display name) |

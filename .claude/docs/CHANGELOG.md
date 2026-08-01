@@ -5,6 +5,49 @@
 
 ---
 
+## [02-Aug-2026] -- G-10 + G-9: Unified Score gate governance and cost-accounting fixes
+
+A read-only 01-Aug-2026 runtime audit of the Evaluation & Unified Score system (formula confirmed
+correct, no math errors) found two real, release-blocking implementation gaps, tracked as
+`TASK_TRACKER.md`'s G-10 and G-9. Both fixed and verified this session, in that order, per an
+explicitly reviewed and approved sequence (impact analysis before code, validate G-10 before
+starting G-9).
+
+**G-10 (canonical thresholds)**: `app/core/workflow.py::_route_after_evaluator()` (the function that
+actually drives graph routing) and `app/services/evaluation_service.py::get_deployment_gate()`
+hardcoded the Unified Score deploy/HITL thresholds as `0.85`/`0.70` Python literals instead of reading
+`slo_config["deployment_gate"]["unified_score_min"/"unified_score_hitl"]` -- repeating the exact class
+of drift ADR-011 was meant to prevent. A repo-wide grep found 4 more live gate-decision literals
+beyond the original 2-file scope (`routes/approve.py`, `services/improvement_result.py`,
+`services/optimizer_service.py`, `routes/evaluate.py`, `schemas/optimize.py`,
+`repositories/batch_evaluation_repository.py`), all fixed in the same change. Verified via a new
+config-mutation regression test, full unit suite (442 tests), mypy, ruff, and a live `/evaluate`
+dispatch.
+
+**G-9 (cost accounting)**: `evaluator.py`'s `total_cost_usd` previously summed only the single
+answer-generation LLM call before it reached `compute_unified_score()`'s `cost_usd` argument -- the
+~5 RAGAS judge calls, the 10-question adversarial benchmark, the Query Rewriter's LLM call, and the
+optional HyDE generation call (`builder.py`) all incur real cost that was silently dropped (HyDE's
+was dropped even more completely -- no `execution_trace` entry, no `agent_metrics` row, since
+`organization_id`/`run_id` weren't even passed to that call). Fixed: `RAGASService.compute_ragas()`
+and `AdversarialService.run_benchmark()` now return their real aggregate cost alongside their
+existing outputs; Query Rewriter's and HyDE's costs (already or newly recorded in `execution_trace`)
+are summed by `evaluator.py` before computing `cost_usd`. Explicitly out of scope, per an approved
+inclusion policy: embedding generation (different cost category, `MAX_PIPELINE_BUILD_USD` budget) and
+pipeline-optimization dispatches (no separate cost source -- each is itself an ordinary evaluation run
+already covered by this same accounting). `MAX_QUERY_COST_USD` and every other policy threshold
+deliberately left unchanged -- this was a measurement fix, not a policy change.
+
+**Historical note**: cost values (`evaluation_runs.cost_usd`, MLflow's `cost_per_query_usd`,
+Prometheus's cost gauges) recorded **after** this commit are not directly comparable to historical
+runs recorded before it -- the accounting methodology was corrected to include calls that were
+previously silently excluded, not because real spend increased. A step-change in any cost-over-time
+chart at this commit date reflects the measurement fix, not a regression.
+
+Full audit, implementation record, and verification evidence (impact analyses, live-dispatch results,
+before/after cost comparison): `.claude/specs/unified-score.md` (gitignored, personal reference only
+-- not present in fresh clones; see `.gitignore`).
+
 ## [31-Jul-2026] -- Phase E1: closed the autonomous improvement loop's versioning bug
 
 Found and fixed a real Database Isolation violation (rule #6): `_route_after_improver()` in

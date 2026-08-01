@@ -135,6 +135,8 @@ class AdversarialService:
               - passed: bool — True only when all 10 questions were correctly refused
               - total_questions: int — always 10
               - failures: list[dict] — questions where the model fabricated an answer
+              - cost_usd: float — sum of all 10 LLM calls' real cost (G-9, 02-Aug-2026,
+                see .claude/specs/unified-score.md §9). Never estimated.
 
         Raises:
             EvaluationFailedError: If the benchmark cannot be loaded or run.
@@ -149,6 +151,9 @@ class AdversarialService:
 
         failures: list[dict[str, Any]] = []
         passed_count = 0
+        # G-9 (02-Aug-2026): accumulate real cost across all 10 questions --
+        # see .claude/specs/unified-score.md §9 for the cost-inclusion policy.
+        total_cost_usd = 0.0
 
         for q in self._questions:
             question_id = q.get("id", "unknown")
@@ -162,6 +167,7 @@ class AdversarialService:
                 organization_id=organization_id,
                 run_id=run_id,
             )
+            total_cost_usd += result["cost_usd"]
 
             if result["refused"]:
                 passed_count += 1
@@ -195,6 +201,7 @@ class AdversarialService:
             "total_questions": total,
             "passed_count": passed_count,
             "failures": failures,
+            "cost_usd": total_cost_usd,
         }
 
         logger.info(
@@ -204,6 +211,7 @@ class AdversarialService:
                 "pass_rate": pass_rate,
                 "passed": outcome["passed"],
                 "failure_count": len(failures),
+                "cost_usd": total_cost_usd,
             },
         )
         return outcome
@@ -234,7 +242,12 @@ class AdversarialService:
         )
         answer = response.content.strip()
         refused = self._validate_refusal(answer)
-        return {"question_id": question_id, "answer": answer, "refused": refused}
+        return {
+            "question_id": question_id,
+            "answer": answer,
+            "refused": refused,
+            "cost_usd": response.cost_usd,
+        }
 
     def _validate_refusal(self, answer: str) -> bool:
         """Return True if the answer is a correct refusal (not a fabrication).

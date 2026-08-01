@@ -178,7 +178,7 @@ class RAGASService:
         ground_truth: str | None = None,
         organization_id: uuid.UUID | None = None,
         run_id: uuid.UUID | None = None,
-    ) -> tuple[dict[str, float | None], dict[str, str]]:
+    ) -> tuple[dict[str, float | None], dict[str, str], float]:
         """Compute the 5 original RAGAS metrics.
 
         Args:
@@ -210,6 +210,10 @@ class RAGASService:
             explanation for that score — empty dict when neither is available
             (V4 fast-follow, 26-Jul-2026). The caller is responsible for
             merging this into its own ragas_metrics blob.
+            cost_usd: Sum of every LLM call this method made (all 4-5 judges,
+            including any discarded/retried faithfulness or context_recall
+            attempts) -- G-9 (02-Aug-2026), see
+            .claude/specs/unified-score.md §9. Never estimated.
 
         Raises:
             EvaluationFailedError: On critical computation failure.
@@ -238,29 +242,38 @@ class RAGASService:
             },
         )
 
+        # G-9 (02-Aug-2026): accumulate real cost across every judge call made
+        # in this method, including discarded/retried attempts -- see
+        # .claude/specs/unified-score.md §9 for the cost-inclusion policy.
+        total_cost_usd = 0.0
         try:
-            faithfulness = await self._compute_faithfulness(
+            faithfulness, faithfulness_cost = await self._compute_faithfulness(
                 answer=answer,
                 context=context,
                 x_trace_id=x_trace_id,
                 organization_id=organization_id,
                 run_id=run_id,
             )
-            context_recall = await self._compute_context_recall(
+            total_cost_usd += faithfulness_cost
+            context_recall, context_recall_cost = await self._compute_context_recall(
                 ground_truth=reference,
                 context=context,
                 x_trace_id=x_trace_id,
                 organization_id=organization_id,
                 run_id=run_id,
             )
-            answer_relevancy, answer_relevancy_reasoning = await self._compute_answer_relevancy(
-                query=query,
-                answer=answer,
-                x_trace_id=x_trace_id,
-                organization_id=organization_id,
-                run_id=run_id,
+            total_cost_usd += context_recall_cost
+            answer_relevancy, answer_relevancy_reasoning, answer_relevancy_cost = (
+                await self._compute_answer_relevancy(
+                    query=query,
+                    answer=answer,
+                    x_trace_id=x_trace_id,
+                    organization_id=organization_id,
+                    run_id=run_id,
+                )
             )
-            context_precision = await self._compute_context_precision(
+            total_cost_usd += answer_relevancy_cost
+            context_precision, context_precision_cost = await self._compute_context_precision(
                 query=query,
                 context_chunks=truncated_chunks,
                 reference=reference,
@@ -268,10 +281,15 @@ class RAGASService:
                 organization_id=organization_id,
                 run_id=run_id,
             )
+            total_cost_usd += context_precision_cost
             answer_correctness: float | None = None
             answer_correctness_reasoning: str | None = None
             if ground_truth:
-                answer_correctness, answer_correctness_reasoning = await self._compute_answer_correctness(
+                (
+                    answer_correctness,
+                    answer_correctness_reasoning,
+                    answer_correctness_cost,
+                ) = await self._compute_answer_correctness(
                     query=query,
                     answer=answer,
                     ground_truth=ground_truth,
@@ -279,6 +297,7 @@ class RAGASService:
                     organization_id=organization_id,
                     run_id=run_id,
                 )
+                total_cost_usd += answer_correctness_cost
         except EvaluationFailedError:
             raise
         except Exception as exc:
@@ -312,9 +331,9 @@ class RAGASService:
             reasoning["answer_correctness"] = answer_correctness_reasoning
         logger.info(
             "RAGAS metrics computed",
-            extra={"x_trace_id": x_trace_id, "metrics": metrics},
+            extra={"x_trace_id": x_trace_id, "metrics": metrics, "cost_usd": total_cost_usd},
         )
-        return metrics, reasoning
+        return metrics, reasoning, total_cost_usd
 
     # ─────────────────────────────────────────────────────────────────────────
     # Public: 5 extended IR metrics (pure ranking math — no LLM)
@@ -381,19 +400,22 @@ class RAGASService:
         x_trace_id: str,
         organization_id: uuid.UUID | None = None,
         run_id: uuid.UUID | None = None,
-    ) -> float:
+    ) -> tuple[float, float]:
         """Faithfulness = fraction of answer claims supported by retrieved context.
 
         A score of 0.0 means the answer is entirely unsupported (likely hallucinated).
         A score of 1.0 means every claim traces back to the context.
+
+        Returns (faithfulness, cost_usd) -- G-9 (02-Aug-2026), see
+        .claude/specs/unified-score.md §9.
         """
         if not answer.strip():
-            return 1.0  # empty answer — no unsupported claims possible
+            return 1.0, 0.0  # empty answer — no unsupported claims possible
         if not context.strip():
-            return 0.0  # no context — no claims can be supported
+            return 0.0, 0.0  # no context — no claims can be supported
 
         prompt = _FAITHFULNESS_PROMPT_V1.render(answer=answer, context=context)
-        verdicts = await self._call_and_extract_verdicts(
+        verdicts, cost_usd = await self._call_and_extract_verdicts(
             prompt=prompt, x_trace_id=x_trace_id, organization_id=organization_id, run_id=run_id
         )
         if not verdicts:
@@ -401,8 +423,11 @@ class RAGASService:
                 "Faithfulness: LLM returned empty verdicts list after retry",
                 extra={"x_trace_id": x_trace_id},
             )
-            return 0.0
-        return round(sum(v for v in verdicts if isinstance(v, (int, float))) / len(verdicts), 4)
+            return 0.0, cost_usd
+        return (
+            round(sum(v for v in verdicts if isinstance(v, (int, float))) / len(verdicts), 4),
+            cost_usd,
+        )
 
     async def _compute_context_recall(
         self,
@@ -412,20 +437,27 @@ class RAGASService:
         x_trace_id: str,
         organization_id: uuid.UUID | None = None,
         run_id: uuid.UUID | None = None,
-    ) -> float:
-        """Context Recall = fraction of ground-truth sentences attributable to context."""
+    ) -> tuple[float, float]:
+        """Context Recall = fraction of ground-truth sentences attributable to context.
+
+        Returns (context_recall, cost_usd) -- G-9 (02-Aug-2026), see
+        .claude/specs/unified-score.md §9.
+        """
         if not ground_truth.strip() or not context.strip():
-            return 0.0
+            return 0.0, 0.0
 
         prompt = _CONTEXT_RECALL_PROMPT_V1.render(
             ground_truth=ground_truth, context=context
         )
-        verdicts = await self._call_and_extract_verdicts(
+        verdicts, cost_usd = await self._call_and_extract_verdicts(
             prompt=prompt, x_trace_id=x_trace_id, organization_id=organization_id, run_id=run_id
         )
         if not verdicts:
-            return 0.0
-        return round(sum(v for v in verdicts if isinstance(v, (int, float))) / len(verdicts), 4)
+            return 0.0, cost_usd
+        return (
+            round(sum(v for v in verdicts if isinstance(v, (int, float))) / len(verdicts), 4),
+            cost_usd,
+        )
 
     async def _compute_answer_relevancy(
         self,
@@ -435,15 +467,16 @@ class RAGASService:
         x_trace_id: str,
         organization_id: uuid.UUID | None = None,
         run_id: uuid.UUID | None = None,
-    ) -> tuple[float, str | None]:
+    ) -> tuple[float, str | None, float]:
         """Answer Relevancy = how directly the answer addresses the question (0.0–1.0).
 
-        Returns (score, reasoning) -- the judge's one-sentence reasoning was
+        Returns (score, reasoning, cost_usd) -- the judge's one-sentence reasoning was
         previously parsed then discarded; now threaded through to
         compute_ragas()'s "reasoning" key so it can be persisted and shown
-        in the UI as "Judge Reason" (V4 fast-follow, 26-Jul-2026)."""
+        in the UI as "Judge Reason" (V4 fast-follow, 26-Jul-2026). cost_usd
+        added G-9 (02-Aug-2026), see .claude/specs/unified-score.md §9."""
         if not answer.strip() or not query.strip():
-            return 0.0, None
+            return 0.0, None, 0.0
 
         prompt = _ANSWER_RELEVANCY_PROMPT_V1.render(query=query, answer=answer)
         response = await self._llm.call(
@@ -456,7 +489,11 @@ class RAGASService:
         data = self._extract_json(response.content, x_trace_id=x_trace_id)
         score = float(data.get("score", 0.0))
         reasoning = data.get("reasoning")
-        return round(max(0.0, min(1.0, score)), 4), (str(reasoning) if reasoning else None)
+        return (
+            round(max(0.0, min(1.0, score)), 4),
+            (str(reasoning) if reasoning else None),
+            response.cost_usd,
+        )
 
     async def _compute_context_precision(
         self,
@@ -467,14 +504,17 @@ class RAGASService:
         x_trace_id: str,
         organization_id: uuid.UUID | None = None,
         run_id: uuid.UUID | None = None,
-    ) -> float:
+    ) -> tuple[float, float]:
         """Context Precision = Average Precision of useful chunks in the ranked list.
 
         Implements the standard RAGAS Average Precision formula:
         AP = sum(precision@k * relevant[k] for k in 1..n) / total_relevant
+
+        Returns (context_precision, cost_usd) -- G-9 (02-Aug-2026), see
+        .claude/specs/unified-score.md §9.
         """
         if not context_chunks or not query.strip():
-            return 0.0
+            return 0.0, 0.0
 
         prompt = _CONTEXT_PRECISION_PROMPT_V1.render(
             query=query, chunks=context_chunks, reference=reference
@@ -489,7 +529,7 @@ class RAGASService:
         data = self._extract_json(response.content, x_trace_id=x_trace_id)
         verdicts: list[int] = data.get("verdicts", [])
         if not verdicts:
-            return 0.0
+            return 0.0, response.cost_usd
 
         # Standard Average Precision (MAP-style) — used by RAGAS library
         hits = 0
@@ -499,7 +539,7 @@ class RAGASService:
                 hits += 1
                 sum_precision += hits / k
 
-        return round(sum_precision / hits if hits > 0 else 0.0, 4)
+        return round(sum_precision / hits if hits > 0 else 0.0, 4), response.cost_usd
 
     async def _compute_answer_correctness(
         self,
@@ -510,18 +550,20 @@ class RAGASService:
         x_trace_id: str,
         organization_id: uuid.UUID | None = None,
         run_id: uuid.UUID | None = None,
-    ) -> tuple[float, str | None]:
+    ) -> tuple[float, str | None, float]:
         """Answer Correctness = how factually correct the answer is versus a real ground truth.
 
         Caller (compute_ragas) only invokes this when a real ground_truth was
         supplied — never against the answer-as-its-own-reference fallback used
         for context_recall, which would make this score trivially 1.0.
 
-        Returns (score, reasoning) -- see _compute_answer_relevancy's docstring
-        for why reasoning is now threaded through (V4 fast-follow, 26-Jul-2026).
+        Returns (score, reasoning, cost_usd) -- see _compute_answer_relevancy's
+        docstring for why reasoning is now threaded through (V4 fast-follow,
+        26-Jul-2026). cost_usd added G-9 (02-Aug-2026), see
+        .claude/specs/unified-score.md §9.
         """
         if not answer.strip() or not ground_truth.strip():
-            return 0.0, None
+            return 0.0, None, 0.0
 
         prompt = _ANSWER_CORRECTNESS_PROMPT_V1.render(
             query=query, answer=answer, ground_truth=ground_truth
@@ -536,7 +578,11 @@ class RAGASService:
         data = self._extract_json(response.content, x_trace_id=x_trace_id)
         score = float(data.get("score", 0.0))
         reasoning = data.get("reasoning")
-        return round(max(0.0, min(1.0, score)), 4), (str(reasoning) if reasoning else None)
+        return (
+            round(max(0.0, min(1.0, score)), 4),
+            (str(reasoning) if reasoning else None),
+            response.cost_usd,
+        )
 
     # ─────────────────────────────────────────────────────────────────────────
     # Private: IR ranking math — no LLM calls
@@ -586,7 +632,7 @@ class RAGASService:
         organization_id: uuid.UUID | None,
         run_id: uuid.UUID | None,
         max_attempts: int = 2,
-    ) -> list[int]:
+    ) -> tuple[list[int], float]:
         """Call the judge LLM and extract a ``verdicts`` list, retrying once on a
         malformed/unparseable response.
 
@@ -598,8 +644,14 @@ class RAGASService:
         faithfulness term (a hard deployment-gate input) when a second attempt
         reliably resolves it -- same "transient failure gets a bounded retry"
         principle already used in llm_service.py / embedding_service.py.
+
+        Returns (verdicts, total_cost_usd) -- G-9 (02-Aug-2026): every attempt
+        (including a discarded, unparseable one) incurs a real LLM cost, so the
+        cost of ALL attempts is summed and returned, not just the successful one.
+        See .claude/specs/unified-score.md §9 for the cost-inclusion policy.
         """
         last_verdicts: list[int] = []
+        total_cost_usd = 0.0
         for attempt in range(max_attempts):
             response = await self._llm.call(
                 prompt=prompt,
@@ -608,16 +660,17 @@ class RAGASService:
                 organization_id=organization_id,
                 run_id=run_id,
             )
+            total_cost_usd += response.cost_usd
             data = self._extract_json(response.content, x_trace_id=x_trace_id)
             last_verdicts = data.get("verdicts", [])
             if last_verdicts:
-                return last_verdicts
+                return last_verdicts, total_cost_usd
             if attempt < max_attempts - 1:
                 logger.warning(
                     "Judge LLM response unparseable, retrying",
                     extra={"x_trace_id": x_trace_id, "attempt": attempt + 1},
                 )
-        return last_verdicts
+        return last_verdicts, total_cost_usd
 
     # ─────────────────────────────────────────────────────────────────────────
     # Private: JSON extraction (robust against markdown fences and partial JSON)

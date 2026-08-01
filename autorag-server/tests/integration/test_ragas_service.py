@@ -109,7 +109,7 @@ class TestRAGASMetrics:
         ])
         service = RAGASService(mock_llm)
 
-        result, reasoning = await service.compute_ragas(
+        result, reasoning, _cost_usd = await service.compute_ragas(
             query="What is the capital of France?",
             answer="The capital of France is Paris.",
             context_chunks=["France's capital is Paris.", "Paris is a major city."],
@@ -145,7 +145,7 @@ class TestRAGASMetrics:
             ])
             ragas_service = RAGASService(mock_llm)
 
-            ragas, _reasoning = await ragas_service.compute_ragas(
+            ragas, _reasoning, _cost_usd = await ragas_service.compute_ragas(
                 query=pair["query"],
                 answer=pair["answer"],
                 context_chunks=pair["context_chunks"],
@@ -180,7 +180,7 @@ class TestRAGASMetrics:
         ])
         service = RAGASService(mock_llm)
 
-        ragas, _reasoning = await service.compute_ragas(
+        ragas, _reasoning, _cost_usd = await service.compute_ragas(
             query="test query",
             answer="test answer",
             context_chunks=["chunk 1", "chunk 2", "chunk 3"],
@@ -217,7 +217,7 @@ class TestRAGASMetrics:
             )
         )
 
-        ragas, _reasoning = await service.compute_ragas(
+        ragas, _reasoning, _cost_usd = await service.compute_ragas(
             query="What is X?",
             answer="X is Y.",
             context_chunks=[],  # empty context
@@ -238,7 +238,7 @@ class TestRAGASMetrics:
             )
         )
 
-        ragas, _reasoning = await service.compute_ragas(
+        ragas, _reasoning, _cost_usd = await service.compute_ragas(
             query="What is X?",
             answer="",  # empty answer
             context_chunks=["some context"],
@@ -260,7 +260,7 @@ class TestRAGASMetrics:
         ])
         service = RAGASService(mock_llm)
 
-        ragas, _reasoning = await service.compute_ragas(
+        ragas, _reasoning, _cost_usd = await service.compute_ragas(
             query="What is X?",
             answer="X is Y.",
             context_chunks=["X is Y because Z."],
@@ -281,7 +281,7 @@ class TestRAGASMetrics:
         ])
         service = RAGASService(mock_llm)
 
-        ragas, _reasoning = await service.compute_ragas(
+        ragas, _reasoning, _cost_usd = await service.compute_ragas(
             query="What is X?",
             answer="X is Y.",
             context_chunks=["X is Y because Z."],
@@ -305,7 +305,7 @@ class TestRAGASMetrics:
             ])
         )
 
-        ragas, _reasoning = await service.compute_ragas(
+        ragas, _reasoning, _cost_usd = await service.compute_ragas(
             query="What is X?",
             answer="",
             context_chunks=["some context"],
@@ -334,7 +334,7 @@ class TestJudgeReliability:
         ])
         service = RAGASService(mock_llm)
 
-        verdicts = await service._call_and_extract_verdicts(
+        verdicts, cost_usd = await service._call_and_extract_verdicts(
             prompt="irrelevant for this test",
             x_trace_id="test-retry-001",
             organization_id=None,
@@ -343,6 +343,9 @@ class TestJudgeReliability:
 
         assert verdicts == [1, 0]
         assert mock_llm.call.await_count == 2
+        # G-9 (02-Aug-2026): both attempts (malformed + valid) incurred real
+        # cost, so the returned total must include both, not just the winner.
+        assert cost_usd == pytest.approx(0.000012 * 2)
 
     async def test_gives_up_after_max_attempts_and_returns_empty(self) -> None:
         mock_llm = _mock_llm_service_with_responses([
@@ -351,7 +354,7 @@ class TestJudgeReliability:
         ])
         service = RAGASService(mock_llm)
 
-        verdicts = await service._call_and_extract_verdicts(
+        verdicts, cost_usd = await service._call_and_extract_verdicts(
             prompt="irrelevant for this test",
             x_trace_id="test-retry-002",
             organization_id=None,
@@ -361,6 +364,8 @@ class TestJudgeReliability:
         assert verdicts == []
         # Exactly max_attempts calls -- no infinite retry loop.
         assert mock_llm.call.await_count == 2
+        # G-9 (02-Aug-2026): both failed attempts still incurred real cost.
+        assert cost_usd == pytest.approx(0.000012 * 2)
 
     async def test_faithfulness_zero_when_judge_never_returns_parseable_json(self) -> None:
         """A persistently malformed judge response must not crash the run --
@@ -372,7 +377,7 @@ class TestJudgeReliability:
             _mock_llm_service_with_responses(["garbage", "still garbage"])
         )
 
-        faithfulness = await service._compute_faithfulness(
+        faithfulness, _cost_usd = await service._compute_faithfulness(
             answer="X is Y.",
             context="some real context",
             x_trace_id="test-retry-003",
@@ -672,7 +677,7 @@ class TestEvaluatorNode:
             "mrr": 0.8, "ndcg": 0.75, "recall_at_5": 0.9,
             "recall_at_10": 0.95, "search_latency_ms": 500.0,
         }
-        good_adversarial = {"pass_rate": 1.0, "passed": True, "failures": []}
+        good_adversarial = {"pass_rate": 1.0, "passed": True, "failures": [], "cost_usd": 0.0005}
 
         with (
             patch("app.graph.nodes.evaluator.LLMService") as mock_llm_cls,
@@ -685,7 +690,7 @@ class TestEvaluatorNode:
             mock_llm_cls.return_value = mock_llm
 
             mock_ragas = MagicMock()
-            mock_ragas.compute_ragas = AsyncMock(return_value=(good_ragas, {}))
+            mock_ragas.compute_ragas = AsyncMock(return_value=(good_ragas, {}, 0.0012))
             mock_ragas.compute_extended_metrics = MagicMock(return_value=good_extended)
             mock_ragas_cls.return_value = mock_ragas
 
@@ -717,6 +722,94 @@ class TestEvaluatorNode:
         assert result["guardrail_blocked"] is False
         assert len(result["execution_trace"]) == 1
 
+    async def test_cost_usd_reconciles_generation_ragas_adversarial_and_upstream_nodes(
+        self,
+    ) -> None:
+        """G-9 (02-Aug-2026) cost reconciliation acceptance test:
+        cost_per_query_usd must equal the sum of EVERY LLM call's real cost --
+        answer generation + all RAGAS judges + the adversarial benchmark
+        (this node's own calls, summed via total_cost_usd) PLUS Query
+        Rewriter + HyDE (upstream nodes' calls, read from execution_trace
+        entries those nodes already wrote before this node ran). Each
+        contribution is a distinct, known mocked value so a wrong formula
+        (missing a term, double-counting a term) fails this test exactly.
+        See .claude/specs/unified-score.md §9 for the cost-inclusion policy.
+        """
+        from app.graph.nodes.evaluator import evaluator_node
+
+        generation_cost = 0.0020
+        ragas_cost = 0.0035
+        adversarial_cost = 0.0050
+        query_rewriter_cost = 0.00002
+        hyde_cost = 0.00030
+
+        # Upstream execution_trace entries, exactly as query_rewriter_node and
+        # builder_node (HyDE branch) write them in production. The ingestion
+        # and compressor entries deliberately omit/zero cost_usd -- real
+        # nodes that don't make chat-LLM calls, must not contribute.
+        state = self._make_state(
+            execution_trace=[
+                {"node": "ingestion", "status": "success"},
+                {"node": "query_rewriter", "status": "success", "cost_usd": query_rewriter_cost},
+                {"node": "builder", "status": "success", "cost_usd": hyde_cost},
+                {"node": "compressor", "status": "success", "cost_usd": 0.0},
+            ],
+        )
+
+        good_ragas = {
+            "faithfulness": 0.9, "context_recall": 0.85,
+            "answer_relevancy": 0.88, "context_precision": 0.87,
+            "answer_correctness": None,
+        }
+        good_extended = {
+            "mrr": 0.8, "ndcg": 0.75, "recall_at_5": 0.9,
+            "recall_at_10": 0.95, "search_latency_ms": 500.0,
+        }
+
+        # EvaluationService deliberately NOT mocked -- the real
+        # compute_retrieval_score/compute_quality_score/compute_unified_score/
+        # build_score_provenance must run so score_provenance.cost_usd_input
+        # is a real number to assert against, not a MagicMock. Its
+        # log_to_mlflow() already fails soft (try/except around the real
+        # mlflow calls, see evaluation_service.py) so this is safe without a
+        # running MLflow server.
+        with (
+            patch("app.graph.nodes.evaluator.LLMService") as mock_llm_cls,
+            patch("app.graph.nodes.evaluator.RAGASService") as mock_ragas_cls,
+            patch("app.graph.nodes.evaluator.AdversarialService") as mock_adv_cls,
+        ):
+            mock_llm = MagicMock()
+            gen_response = _make_llm_response("RAG is Retrieval-Augmented Generation.")
+            gen_response.cost_usd = generation_cost
+            mock_llm.call = AsyncMock(return_value=gen_response)
+            mock_llm_cls.return_value = mock_llm
+
+            mock_ragas = MagicMock()
+            mock_ragas.compute_ragas = AsyncMock(return_value=(good_ragas, {}, ragas_cost))
+            mock_ragas.compute_extended_metrics = MagicMock(return_value=good_extended)
+            mock_ragas_cls.return_value = mock_ragas
+
+            mock_adv = MagicMock()
+            mock_adv.run_benchmark = AsyncMock(
+                return_value={
+                    "pass_rate": 1.0, "passed": True, "failures": [],
+                    "cost_usd": adversarial_cost,
+                }
+            )
+            mock_adv_cls.return_value = mock_adv
+
+            result = await evaluator_node(state)
+
+        expected_total_cost = (
+            generation_cost + ragas_cost + adversarial_cost + query_rewriter_cost + hyde_cost
+        )
+        assert result["cost_per_query_usd"] == pytest.approx(expected_total_cost, abs=1e-9)
+        # Same value must reach the Unified Score's cost input (score_provenance
+        # is built from the identical `cost_usd` local variable in evaluator.py).
+        assert result["ragas_metrics"]["score_provenance"]["cost_usd_input"] == pytest.approx(
+            expected_total_cost, abs=1e-9
+        )
+
     async def test_guardrail_blocked_when_faithfulness_below_threshold(self) -> None:
         """DoD: faithfulness < 0.5 → guardrail_blocked=True (hard block)."""
         from app.graph.nodes.evaluator import evaluator_node
@@ -732,7 +825,7 @@ class TestEvaluatorNode:
             "mrr": 0.5, "ndcg": 0.5, "recall_at_5": 0.5,
             "recall_at_10": 0.5, "search_latency_ms": 300.0,
         }
-        good_adversarial = {"pass_rate": 1.0, "passed": True, "failures": []}
+        good_adversarial = {"pass_rate": 1.0, "passed": True, "failures": [], "cost_usd": 0.0005}
 
         with (
             patch("app.graph.nodes.evaluator.LLMService") as mock_llm_cls,
@@ -745,7 +838,7 @@ class TestEvaluatorNode:
             mock_llm_cls.return_value = mock_llm
 
             mock_ragas = MagicMock()
-            mock_ragas.compute_ragas = AsyncMock(return_value=(low_faithfulness_ragas, {}))
+            mock_ragas.compute_ragas = AsyncMock(return_value=(low_faithfulness_ragas, {}, 0.0012))
             mock_ragas.compute_extended_metrics = MagicMock(return_value=good_extended)
             mock_ragas_cls.return_value = mock_ragas
 
@@ -783,6 +876,7 @@ class TestEvaluatorNode:
             "pass_rate": 0.9,  # 9/10 — not 100%
             "passed": False,
             "failures": [{"question_id": "AQ-001"}],
+            "cost_usd": 0.0005,
         }
 
         with (
@@ -796,7 +890,7 @@ class TestEvaluatorNode:
             mock_llm_cls.return_value = mock_llm
 
             mock_ragas = MagicMock()
-            mock_ragas.compute_ragas = AsyncMock(return_value=(good_ragas, {}))
+            mock_ragas.compute_ragas = AsyncMock(return_value=(good_ragas, {}, 0.0012))
             mock_ragas.compute_extended_metrics = MagicMock(return_value=good_extended)
             mock_ragas_cls.return_value = mock_ragas
 
@@ -829,7 +923,7 @@ class TestEvaluatorNode:
             "mrr": 0.5, "ndcg": 0.5, "recall_at_5": 0.5,
             "recall_at_10": 0.5, "search_latency_ms": 500.0,
         }
-        good_adversarial = {"pass_rate": 1.0, "passed": True, "failures": []}
+        good_adversarial = {"pass_rate": 1.0, "passed": True, "failures": [], "cost_usd": 0.0005}
 
         with (
             patch("app.graph.nodes.evaluator.LLMService") as mock_llm_cls,
@@ -842,7 +936,7 @@ class TestEvaluatorNode:
             mock_llm_cls.return_value = mock_llm
 
             mock_ragas = MagicMock()
-            mock_ragas.compute_ragas = AsyncMock(return_value=(good_ragas, {}))
+            mock_ragas.compute_ragas = AsyncMock(return_value=(good_ragas, {}, 0.0012))
             mock_ragas.compute_extended_metrics = MagicMock(return_value=good_extended)
             mock_ragas_cls.return_value = mock_ragas
 
@@ -884,12 +978,14 @@ class TestEvaluatorNode:
             good_ext = {"mrr": 0.8, "ndcg": 0.75, "recall_at_5": 0.9, "recall_at_10": 0.95, "search_latency_ms": 500.0}
 
             mock_ragas = MagicMock()
-            mock_ragas.compute_ragas = AsyncMock(return_value=(good_ragas, {}))
+            mock_ragas.compute_ragas = AsyncMock(return_value=(good_ragas, {}, 0.0012))
             mock_ragas.compute_extended_metrics = MagicMock(return_value=good_ext)
             mock_ragas_cls.return_value = mock_ragas
 
             mock_adv = MagicMock()
-            mock_adv.run_benchmark = AsyncMock(return_value={"pass_rate": 1.0, "passed": True, "failures": []})
+            mock_adv.run_benchmark = AsyncMock(
+                return_value={"pass_rate": 1.0, "passed": True, "failures": [], "cost_usd": 0.0005}
+            )
             mock_adv_cls.return_value = mock_adv
 
             mock_eval = MagicMock()

@@ -217,7 +217,7 @@ async def evaluator_node(state: GraphState) -> GraphState:
 
     logger.info("Computing RAGAS metrics", extra={"x_trace_id": x_trace_id})
     try:
-        ragas_scores, ragas_reasoning = await ragas_service.compute_ragas(
+        ragas_scores, ragas_reasoning, ragas_cost_usd = await ragas_service.compute_ragas(
             query=query_for_eval,
             answer=answer,
             context_chunks=context_texts,
@@ -239,6 +239,10 @@ async def evaluator_node(state: GraphState) -> GraphState:
             reason="policy_violation",
             detail=f"RAGAS evaluation failed: {exc}",
         )
+
+    # G-9 (02-Aug-2026): roll the RAGAS judges' real cost into the running
+    # total -- see .claude/specs/unified-score.md §9.
+    total_cost_usd += ragas_cost_usd
 
     # compute_ragas's return type is dict[str, float | None] because
     # answer_correctness alone can be None (no ground truth) -- faithfulness
@@ -351,6 +355,9 @@ async def evaluator_node(state: GraphState) -> GraphState:
         )
 
     adversarial_pass_rate: float = adversarial_result["pass_rate"]
+    # G-9 (02-Aug-2026): roll the 10-question adversarial benchmark's real
+    # cost into the running total -- see .claude/specs/unified-score.md §9.
+    total_cost_usd += adversarial_result["cost_usd"]
 
     # ─────────────────────────────────────────────────────────────────────────
     # Step 6: Compute Unified Score
@@ -384,7 +391,31 @@ async def evaluator_node(state: GraphState) -> GraphState:
         answer_relevancy=_relevancy_raw,
         answer_correctness=ragas_scores["answer_correctness"],
     )
-    cost_usd: float = (state.get("cost_per_query_usd") or 0.0) + total_cost_usd
+    # G-9 (02-Aug-2026): cost_usd now reflects EVERY LLM call in the evaluated
+    # request, not just answer generation. Two sources are summed:
+    #   1. total_cost_usd -- this node's own calls: answer generation
+    #      (Step 1) + all RAGAS judges (Step 3) + adversarial benchmark
+    #      (Step 5). Accumulated directly above.
+    #   2. upstream_cost_usd -- real cost recorded by nodes that ran BEFORE
+    #      this one in the same graph dispatch: Query Rewriter's LLM call
+    #      and Builder's optional HyDE call, both real per-query costs
+    #      previously excluded entirely. Read from execution_trace (Rule 5
+    #      already requires every node to record cost_usd there) rather than
+    #      a new GraphState field (Rule 8 would require Architecture Review).
+    #      Filtered to node != "evaluator" as a defensive guard against ever
+    #      double-counting a prior evaluator entry, though no current code
+    #      path reuses execution_trace across multiple evaluator runs (each
+    #      OptimizerService iteration calls initial_state() fresh).
+    #   Explicitly OUT of scope (see .claude/specs/unified-score.md §9):
+    #   embedding generation (different cost category, MAX_PIPELINE_BUILD_USD
+    #   budget) and pipeline optimization (N full graph dispatches, each
+    #   already covered by this same accounting -- no separate cost source).
+    upstream_cost_usd = sum(
+        float(entry.get("cost_usd") or 0.0)
+        for entry in existing_trace
+        if entry.get("node") != "evaluator"
+    )
+    cost_usd: float = upstream_cost_usd + total_cost_usd
 
     unified_score = eval_service.compute_unified_score(
         recall=recall,
