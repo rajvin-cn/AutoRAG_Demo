@@ -56,7 +56,7 @@ AutoRAG Architect is NOT:
 flowchart TB
   subgraph clients["Clients"]
     WEB[Next.js Dashboard]
-    VSC[VS Code Extension]
+    VSC[VS Code Extension -- backlog/F-10, scaffold removed 17-Jul-2026, zero functionality built]
   end
 
   subgraph edge["Edge"]
@@ -65,9 +65,9 @@ flowchart TB
   end
 
   subgraph aws["AWS Private Subnets"]
-    ECS_API[ECS Fargate: FastAPI]
-    ECS_WF[ECS Fargate: LangGraph Workers]
-    REDIS[(Redis: Cache + Rate Limiting -- target queue topology not yet built, see MEMORY.md L-015)]
+    ECS_API[ECS Fargate: FastAPI -- LangGraph runs in-process here today via BackgroundTasks]
+    ECS_WF[ECS Fargate: LangGraph Workers -- target only, NOT yet built; see MEMORY.md L-015]
+    REDIS[(Redis: Cache + Rate Limiting -- NOT a task queue, NOT a LangGraph checkpoint store)]
     SM[AWS Secrets Manager]
     PROM[Prometheus]
     GRAF[Grafana]
@@ -95,13 +95,13 @@ flowchart TB
   end
 
   WEB --> ALB
-  VSC --> ALB
+  VSC -.-> ALB
   ALB --> WAF --> ECS_API
   ECS_API --> SB_DB
   ECS_API --> SB_STG
   ECS_API --> REDIS
-  REDIS --> ECS_WF
-  ECS_WF --> EURI & COH & SB_VEC
+  ECS_API --> EURI & COH & SB_VEC
+  REDIS -.-> ECS_WF
   ECS_API --> SG & WA & MLF
   ECS_API --> PROM --> GRAF
 ```
@@ -169,7 +169,7 @@ Source precedence: **CLAUDE.md > adr/ > rules/ > specs/ > docs/ > PRD docx**
 | Path                        | Purpose                                                            |
 | --------------------------- | ------------------------------------------------------------------ |
 | `CLAUDE.md`                 | **This file** — master governance contract                         |
-| `adr/`                      | Architectural Decision Records (10) — technology choices with rationale |
+| `adr/`                      | Architectural Decision Records (11, incl. ADR-011, 30-Jul-2026) — technology choices with rationale |
 | `rules/`                    | Numbered engineering policies (00–99)                              |
 | `rules/coding-standards.md` | Full 18-rule enforcement specification                             |
 | `specs/`                    | Deep technical implementation SoT                                  |
