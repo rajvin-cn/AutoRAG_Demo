@@ -173,10 +173,10 @@ Mirrors `autorag-server/config/production/slo.yaml` (the real, loaded-at-startup
 
 | Metric               | Warning | Hard Block (non-bypassable) |
 | --------------------- | ------- | ---------------------------- |
-| Faithfulness           | < 0.75  | **< 0.50** — see [ADR-011](../.claude/adr/011-frozen-value-governance-update.md) if changed since this was written |
+| Faithfulness           | < 0.75  | **< 0.70** (raised from 0.50, [ADR-011](../.claude/adr/011-frozen-value-governance-update.md), 30-Jul-2026) |
 | Unified Score          | < 0.90  | < 0.70 (HITL required); < deployment gate below auto-blocks deploy |
 | Retrieval Recall@5     | < 0.85  | *(alert-only — not a rollback trigger)* |
-| Adversarial pass rate  | —       | **< 1.0** (any fabricated answer on the 10-question benchmark) |
+| Adversarial pass rate  | —       | **< 0.999** (raised from 1.0, ADR-011, 30-Jul-2026 — practically unchanged: any fabricated answer on the 10-question benchmark still fails) |
 
 > **Redis queue depth was removed** (R-052/R-050, 24-Jul-2026 release audit) and stays removed: no code in this repository writes to a Redis-backed task queue key. Async work (ingestion, evaluation) dispatches via FastAPI's in-process `BackgroundTasks`, not a queue. Redis here is cache/rate-limiting only — see `alerts/autorag-alerts.yml`'s removal comment for the full history.
 >

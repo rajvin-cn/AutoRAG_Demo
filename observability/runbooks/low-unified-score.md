@@ -68,7 +68,7 @@ grep "embedding_model" autorag-server/.env.dev
 |-------|--------|
 | 0.70–0.84 | HITL required. Notify Mahesh Kumar via SendGrid + Twilio for manual approval |
 | < 0.70 | Hard block. Trigger Improver Agent to generate variant_config |
-| Faithfulness < 0.50 | Hard block regardless of score. Do not override. |
+| Faithfulness < 0.70 | Hard block regardless of score (raised from 0.50, ADR-011, 30-Jul-2026). Do not override. |
 
 ### Trigger Improver Agent
 The Improver runs automatically as part of the graph's retry loop

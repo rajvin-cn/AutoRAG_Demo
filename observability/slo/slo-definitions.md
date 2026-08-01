@@ -1,7 +1,7 @@
 # AutoRAG Architect — SLO Definitions
 
 **Owner**: Team 6 (DevOps / Platform)
-**Updated**: 05-Jul-2026
+**Updated**: 02-Aug-2026 — re-synced against `autorag-server/config/production/slo.yaml` (ADR-011, 30-Jul-2026 threshold changes)
 
 ---
 
@@ -12,10 +12,10 @@
 | p95 query response latency   | < 3000ms  | 5-minute rolling   | ✅ Yes           |
 | API error rate (5xx)         | < 1%      | 5-minute rolling   | ✅ Yes           |
 | Unified Score (production)   | >= 0.85   | Per pipeline run   | ✅ Yes (drop > 0.10) |
-| Faithfulness (per eval)      | >= 0.5    | Per eval run       | ✅ Hard block    |
-| Pipeline build time          | < 5 min   | Per 1,000 docs     | ❌ Alert only    |
-| Retrieval Recall@5           | >= 0.85   | Per eval run       | ❌ Alert only    |
-| Adversarial pass rate        | 100%      | Per eval run       | ✅ Hard block    |
+| Faithfulness (per eval)      | >= 0.70 (raised from 0.5, ADR-011) | Per eval run | ✅ Hard block |
+| Pipeline build time          | < 10 min (raised from 5 min, 30-Jul-2026) | Per 1,000 docs | ❌ Alert only |
+| Retrieval Recall@5           | >= 0.80 (lowered from 0.85, 30-Jul-2026) | Per eval run | ❌ Alert only |
+| Adversarial pass rate        | >= 99.9% (0.999 threshold, raised from 1.0, ADR-011 -- practically unchanged: any fabricated answer on the 10-question benchmark still fails) | Per eval run | ✅ Hard block |
 
 ---
 
