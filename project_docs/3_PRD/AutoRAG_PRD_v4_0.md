@@ -761,7 +761,7 @@ The Next.js dashboard ships with 19 task-tracked screens across five workflows, 
 | Evaluation | `/evaluation` | E-11 ✅ | Unified Score gauge + RAGAS metrics + hallucination score |
 | Deployment | `/deploy` | E-12 ✅ | Blue/Green traffic split + Promote/Rollback controls |
 | Audit Logs | `/audit` | E-13 ✅ | Filterable, paginated table + CSV export |
-| Settings | `/settings/*` | E-14 ✅ | Profile, Org, Theme, Notifications — **corrected 26-Jul-2026**: API Keys and Members tabs are hidden pending real backend implementation, not live |
+| Settings | `/settings/*` | E-14 ✅ | Profile, Organization, Notifications, Theme, Workspace — **corrected 26-Jul-2026**: API Keys and Members tabs are hidden pending real backend implementation, not live |
 
 **Sprint 6 — Phase F (8 screens)**
 
@@ -782,7 +782,7 @@ The Next.js dashboard ships with 19 task-tracked screens across five workflows, 
 | --- | --- | --- |
 | Pipeline Evolution | `/evolution` | `PipelineEvolutionWorkspace.tsx` — hosts `OptimizationTimeline.tsx` (visual per-iteration timeline of an Optimize run), `VersionHistoryTable.tsx` (queryable table backed by `GET /pipelines/{id}/versions`), and `RollbackButton.tsx` (wired to `POST /pipelines/{id}/rollback`) |
 
-**(Phase E2, 01-Aug-2026) AI Insights panel** — a shared component (`components/shared/AIInsightsCard.tsx`, backed by `lib/ai-insights.ts`'s `RuleBasedInsightsProvider`) added to the bottom of five existing screens: Observer Dashboard, Diagnoser Workspace, Improver Workspace, Evaluation Center's Results tab, and Deployment Center. Not a new screen — no new route. Renders a Summary, Key Findings, Recommendations, and one Next Best Action, computed entirely client-side from data the page already fetched. Explicitly no LLM call and no new backend endpoint — the card's own footer states "No LLM used — 100% deterministic" as a permanent disclosure. Architected behind an `AIInsightsProvider` interface so a future Version 5 LLM-backed provider could be substituted without changing the card or its callers.
+**AI Insights panel** — a shared component (`components/shared/AIInsightsCard.tsx`, backed by `lib/ai-insights.ts`'s `RuleBasedInsightsProvider`) first added in Phase E2 (01-Aug-2026) to five screens, then extended over the same EPIC-09 redesign pass to a total of **11 screens as of 02-Aug-2026** (re-verified directly against every `<AIInsightsCard provider=...>` call site in the codebase): Observer Dashboard, Diagnoser Workspace, Improver Workspace (placed at the top of the page here, not the bottom — a deliberate exception so the narrative reads before the raw configuration cards), Evaluation Center's Results tab, Evaluation Dashboard, Deployment Center ("Approve & Deploy"), Pipeline Evolution, Experiments, Audit Logs, Dashboard, and Query Playground. Not a new screen on any of these — no new route. Renders a Summary, Key Findings, Recommendations, and one Next Best Action, computed entirely client-side from data the page already fetched. Explicitly no LLM call and no new backend endpoint — the card's own footer states "No LLM used — 100% deterministic" as a permanent disclosure. Architected behind an `AIInsightsProvider` interface so a future Version 5 LLM-backed provider could be substituted without changing the card or its callers.
 
 > **Backlog (post-launch)**: Social Login (OAuth), Billing page — not in scope. **(Phase E2)** A
 > unified "Pipeline Lifecycle" tab (EPIC-07) and an auto-generated Executive PDF Validation
@@ -941,7 +941,7 @@ Blockers: raised by Wednesday EOD in #autorag-eng — Engineering Lead unblocks 
 
 **Adversarial Q&A**: A set of 10 unanswerable questions used to test if the pipeline hallucinates (invents answers). If the pipeline fabricates an answer to any unanswerable question, it is blocked from deployment.
 
-**AI Insights** *(Phase E2)*: A shared UI panel on five workspaces (Observer, Diagnoser, Improver, Evaluation Results, Deploy) that summarizes the page's own already-fetched metrics into plain language — Summary, Key Findings, Recommendations, Next Best Action. Deterministic and rule-based; no LLM call.
+**AI Insights** *(Phase E2, extended through 02-Aug-2026)*: A shared UI panel on 11 screens (Observer, Diagnoser, Improver, Evaluation Results, Evaluation Dashboard, Deploy, Pipeline Evolution, Experiments, Audit Logs, Dashboard, Query Playground) that summarizes the page's own already-fetched metrics into plain language — Summary, Key Findings, Recommendations, Next Best Action. Deterministic and rule-based; no LLM call.
 
 **Apply Improvement** *(v4.0)*: Directly applying an Improver agent's recommended configuration to a pipeline — rebuilding the index and re-evaluating via `OptimizerService`, without manual developer re-implementation. `POST /pipelines/{id}/apply-improvement`.
 

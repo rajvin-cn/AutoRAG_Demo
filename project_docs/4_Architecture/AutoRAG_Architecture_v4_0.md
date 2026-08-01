@@ -26,8 +26,11 @@ Version 4.0 · 21-Jul-2026 · Derived from PRD v4.0
 > pipeline completed but stopped at the `blocked_faithfulness` condition before ever creating a
 > v2 — correct behavior, but it means the full v1→v2→compare→recommend cycle remains statically
 > verified and unit-tested, not yet proven end-to-end against live data. Also added: an **AI
-> Insights** panel (§03, Layer 1) on five dashboard screens — deterministic, client-side, no LLM
-> call, no new backend endpoint.
+> Insights** panel (§03, Layer 1), initially on five dashboard screens and extended over the same
+> EPIC-09 redesign pass to 11 screens as of 02-Aug-2026 (Observer, Diagnoser, Improver, Evaluation
+> Results, Evaluation Dashboard, Deploy, Pipeline Evolution, Experiments, Audit Logs, Dashboard,
+> Query Playground — re-verified directly against every call site in the codebase) —
+> deterministic, client-side, no LLM call, no new backend endpoint.
 
 ---
 
@@ -101,8 +104,10 @@ Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
 │ ├─ Observer Dashboard (trends, alerts)                          │
 │ ├─ (v4.0) Pipeline Evolution (/evolution — Timeline, Versions,  │
 │ │         Rollback)                                              │
-│ └─ (Phase E2) AI Insights panel — Observer, Diagnoser, Improver, │
-│           Evaluation Results, Deploy; client-side, no LLM call   │
+│ └─ AI Insights panel — 11 screens as of 02-Aug-2026 (Observer,  │
+│           Diagnoser, Improver, Evaluation, Deploy, Evolution,    │
+│           Experiments, Audit Logs, Dashboard, Playground);       │
+│           client-side, no LLM call                               │
 └─────────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────┐
@@ -725,7 +730,7 @@ The architecture delivered Phase 1 MVP (26 June 2026) on ECS Fargate with zero K
 
 **Adversarial Q&A**: A set of 10 unanswerable questions used to test if the pipeline hallucinates (invents answers). Essential for safety validation.
 
-**AI Insights** *(Phase E2)*: A shared dashboard component on five screens (Observer, Diagnoser, Improver, Evaluation Results, Deploy) that derives a Summary, Key Findings, Recommendations, and one Next Best Action entirely client-side from data the page already fetched. Deterministic; no LLM call, no new backend endpoint.
+**AI Insights** *(Phase E2, extended through 02-Aug-2026)*: A shared dashboard component on 11 screens (Observer, Diagnoser, Improver, Evaluation Results, Evaluation Dashboard, Deploy, Pipeline Evolution, Experiments, Audit Logs, Dashboard, Query Playground) that derives a Summary, Key Findings, Recommendations, and one Next Best Action entirely client-side from data the page already fetched. Deterministic; no LLM call, no new backend endpoint.
 
 **Apply Improvement** *(v4.0)*: Directly applying an Improver agent's recommended configuration via `OptimizerService` — rebuilds the index and re-evaluates without manual re-implementation.
 
