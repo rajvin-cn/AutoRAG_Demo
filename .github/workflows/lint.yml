@@ -89,7 +89,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
-          cache-dependency-path: autorag-client/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install Frontend Dependencies
         run: |
