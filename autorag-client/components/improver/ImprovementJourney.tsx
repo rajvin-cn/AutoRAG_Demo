@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { PipelineJourneyStepper } from "@/components/shared/PipelineJourneyStepper";
 
 interface ImprovementJourneyProps {
   currentVersion: number;
@@ -18,6 +18,11 @@ interface ImprovementJourneyProps {
  * Compare flow the user's review asked for. Step completion is derived from
  * real state already on the page (score, derived config, improvement) --
  * never a fabricated "in progress" status for steps this page can't observe.
+ *
+ * Thin wrapper around the shared PipelineJourneyStepper (EPIC-09, generalized
+ * the same day so Evolution History/Approve & Deploy/Experiments -- which
+ * independently asked for the same stepper -- reuse one component instead of
+ * four near-duplicates.
  */
 export function ImprovementJourney({
   currentVersion,
@@ -26,30 +31,16 @@ export function ImprovementJourney({
   hasSuggestions,
   hasGeneratedVariant,
 }: ImprovementJourneyProps) {
-  const steps = [
-    { label: `Pipeline v${currentVersion}`, done: true },
-    { label: "Diagnoser Findings", done: hasEvaluation && hasFindings },
-    { label: "Improver Suggestions", done: hasSuggestions },
-    { label: `Generate v${currentVersion + 1}`, done: hasGeneratedVariant },
-    { label: "Run Evaluation", done: false },
-    { label: `Compare v${currentVersion} vs v${currentVersion + 1}`, done: false },
-  ];
-
   return (
-    <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border bg-card p-4 text-xs">
-      {steps.map((step, i) => (
-        <div key={step.label} className="flex items-center gap-1">
-          <div
-            className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium ${
-              step.done ? "bg-emerald-50 text-emerald-700" : "bg-accent/5 text-text-3"
-            }`}
-          >
-            {step.done ? <Check className="h-3 w-3" aria-hidden="true" /> : <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />}
-            {step.label}
-          </div>
-          {i < steps.length - 1 && <span className="px-0.5 text-text-3">&rarr;</span>}
-        </div>
-      ))}
-    </div>
+    <PipelineJourneyStepper
+      steps={[
+        { label: `Pipeline v${currentVersion}`, done: true },
+        { label: "Diagnoser Findings", done: hasEvaluation && hasFindings },
+        { label: "Improver Suggestions", done: hasSuggestions, current: true },
+        { label: `Generate v${currentVersion + 1}`, done: hasGeneratedVariant },
+        { label: "Run Evaluation", done: false },
+        { label: `Compare v${currentVersion} vs v${currentVersion + 1}`, done: false },
+      ]}
+    />
   );
 }
