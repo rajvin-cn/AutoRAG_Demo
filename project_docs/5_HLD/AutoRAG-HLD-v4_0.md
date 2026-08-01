@@ -13,8 +13,10 @@
 > Optimization" below). A live runtime-validation attempt against a real pipeline completed but
 > stopped at `blocked_faithfulness` before ever applying a candidate — correct per the loop's own
 > rules, but the full v1→v2→compare→recommend cycle remains statically verified, not yet
-> runtime-proven end-to-end. Also added: an **AI Insights** panel on five dashboard screens
-> (Layer 1) — deterministic, client-side, no LLM call.
+> runtime-proven end-to-end. Also added: an **AI Insights** panel (Layer 1), initially on five
+> dashboard screens and extended over the same EPIC-09 redesign pass to 11 screens as of
+> 02-Aug-2026 (re-verified directly against every call site in the codebase) — deterministic,
+> client-side, no LLM call.
 
 ---
 
@@ -52,9 +54,10 @@ Each layer is independent; changes in one layer don't require changes in others.
 │  │     - OptimizationTimeline.tsx                          │         │
 │  │     - VersionHistoryTable.tsx                            │         │
 │  │     - RollbackButton.tsx                                 │         │
-│  │ • (Phase E2) AI Insights panel — Observer, Diagnoser,    │         │
-│  │     Improver, Evaluation Results, Deploy; client-side,   │         │
-│  │     no LLM call, no new backend endpoint                 │         │
+│  │ • AI Insights panel — 11 screens as of 02-Aug-2026        │         │
+│  │     (Observer, Diagnoser, Improver, Evaluation, Deploy,   │         │
+│  │     Evolution, Experiments, Audit Logs, Dashboard,        │         │
+│  │     Playground); client-side, no LLM call                │         │
 │  └────────────────────────┬───────────────────────────────┘         │
 └───────────────────────────┼───────────────────────────────────────┘
                             │ HTTPS + JSON
@@ -735,7 +738,7 @@ Supabase (PostgreSQL, Vector, Storage)
 
 # Glossary of Technical Terms
 
-**AI Insights** *(Phase E2)*: A shared dashboard component on five screens (Observer, Diagnoser, Improver, Evaluation Results, Deploy) that derives a Summary, Key Findings, Recommendations, and one Next Best Action entirely client-side from data the page already fetched. Deterministic; no LLM call, no new backend endpoint.
+**AI Insights** *(Phase E2, extended through 02-Aug-2026)*: A shared dashboard component on 11 screens (Observer, Diagnoser, Improver, Evaluation Results, Evaluation Dashboard, Deploy, Pipeline Evolution, Experiments, Audit Logs, Dashboard, Query Playground) that derives a Summary, Key Findings, Recommendations, and one Next Best Action entirely client-side from data the page already fetched. Deterministic; no LLM call, no new backend endpoint.
 
 **Apply Improvement** *(v4.0)*: Directly applying an Improver agent's recommended configuration via `OptimizerService` — rebuilds the index and re-evaluates without manual re-implementation.
 
