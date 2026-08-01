@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Play, RefreshCw } from "lucide-react";
 
 import { usePipelines } from "@/hooks/use-pipelines";
@@ -23,16 +24,25 @@ interface RunEvaluationPanelProps {
  */
 export function RunEvaluationPanel({ onScoreLoaded }: RunEvaluationPanelProps) {
   const { pipelines, isLoading: pipelinesLoading } = usePipelines();
+  const searchParams = useSearchParams();
+  const prefillPipelineId = searchParams.get("pipeline_id");
+  const prefillQuery = searchParams.get("prefill_query");
   const [pipelineId, setPipelineId] = useState("");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(prefillQuery ?? "");
   const [phase, setPhase] = useState<"idle" | "starting" | "polling" | "error">("idle");
   const [message, setMessage] = useState<string | null>(null);
   const pollCount = useRef(0);
 
-  // Default to the first pipeline once loaded.
+  // Default to the deep-linked pipeline (e.g. from Query Playground's "Run
+  // Full Evaluation" quick action) if valid, else the first pipeline once loaded.
   useEffect(() => {
-    if (!pipelineId && pipelines.length > 0) setPipelineId(pipelines[0].id);
-  }, [pipelines, pipelineId]);
+    if (pipelineId) return;
+    if (prefillPipelineId && pipelines.some((p) => p.id === prefillPipelineId)) {
+      setPipelineId(prefillPipelineId);
+    } else if (pipelines.length > 0) {
+      setPipelineId(pipelines[0].id);
+    }
+  }, [pipelines, pipelineId, prefillPipelineId]);
 
   async function runEvaluation() {
     if (!pipelineId) return;

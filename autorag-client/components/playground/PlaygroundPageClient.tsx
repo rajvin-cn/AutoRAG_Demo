@@ -1,13 +1,41 @@
 "use client";
 
-import { useState } from "react";
-import { Play, FlaskConical, Loader2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Play, FlaskConical, Loader2, ArrowRight, Search } from "lucide-react";
 import { apiClient } from "@/services/api-client";
 import { usePipelines } from "@/hooks/use-pipelines";
 import { pipelineDisplayName } from "@/lib/format";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 import { formatLatency } from "@/lib/format";
+import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
+import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
+import { deriveRetrievalInsights } from "@/lib/retrieval-insights";
+import { RetrievalPipeline } from "@/components/retrieval/RetrievalPipeline";
+import { SearchResults } from "@/components/retrieval/SearchResults";
 import type { RetrievalResult, QueryAnswerResult } from "@/types";
+
+const RECENT_QUERIES_KEY = "autorag.playground.recentQueries";
+
+function loadRecentQueries(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(RECENT_QUERIES_KEY);
+    return raw ? (JSON.parse(raw) as string[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRecentQuery(query: string, current: string[]): string[] {
+  const next = [query, ...current.filter((q) => q !== query)].slice(0, 5);
+  try {
+    window.localStorage.setItem(RECENT_QUERIES_KEY, JSON.stringify(next));
+  } catch {
+    // localStorage unavailable (private browsing, quota) -- non-critical.
+  }
+  return next;
+}
 
 /** Real retrieval strategy identifiers -> a friendlier display label. */
 const STRATEGY_LABELS: Record<string, string> = {
@@ -69,6 +97,16 @@ export function PlaygroundPageClient() {
   const [answer, setAnswer] = useState<QueryAnswerResult | null>(null);
   const [answerError, setAnswerError] = useState<string | null>(null);
   const [answerLoading, setAnswerLoading] = useState(false);
+  const [recentQueries, setRecentQueries] = useState<string[]>([]);
+
+  useEffect(() => {
+    setRecentQueries(loadRecentQueries());
+  }, []);
+
+  const insightsProvider = useMemo(
+    () => new RuleBasedInsightsProvider(deriveRetrievalInsights(result)),
+    [result],
+  );
 
   const handleRun = async () => {
     if (!query.trim() || !pipelineId.trim()) {
@@ -86,6 +124,7 @@ export function PlaygroundPageClient() {
         top_k: topK,
       });
       setResult(data);
+      setRecentQueries(saveRecentQuery(query.trim(), recentQueries));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Query failed");
       setLoading(false);
@@ -142,7 +181,8 @@ export function PlaygroundPageClient() {
       }}>
         <FlaskConical style={{ width: 14, height: 14, color: "#F59E0B", flexShrink: 0 }} />
         <span style={{ fontSize: 12, color: "#F59E0B" }}>
-          Sandbox mode — queries run against a dev pipeline snapshot and do not affect production data, deployments, or evaluation history.
+          Sandbox mode — doesn&apos;t change production, doesn&apos;t create an evaluation run, doesn&apos;t affect the
+          Unified Score, doesn&apos;t trigger deployment. Safe for experimentation.
         </span>
       </div>
 
@@ -221,6 +261,26 @@ export function PlaygroundPageClient() {
             }
           </button>
         </div>
+        {recentQueries.length > 0 && (
+          <div style={{ marginTop: 12, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+            <span style={{ fontSize: 11, color: "var(--text-3)" }}>Recent:</span>
+            {recentQueries.map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => setQuery(q)}
+                title={q}
+                style={{
+                  maxWidth: 220, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+                  padding: "4px 10px", borderRadius: 999, fontSize: 11, color: "var(--text-2)",
+                  background: "rgba(15,23,42,0.04)", border: "1px solid hsl(var(--border))", cursor: "pointer",
+                }}
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Error banner */}
@@ -312,57 +372,84 @@ export function PlaygroundPageClient() {
           shown alongside the generated answer above so users can inspect
           exactly what context produced it. */}
       {result ? (
-        <div style={CARD}>
-          <h3 style={{ fontSize: 12, fontWeight: 700, color: "#FBBF24", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 16 }}>
-            Retrieved Context
-          </h3>
+        <>
+          {/* AI Insights — reuses the exact same rule-based derivation as
+              Retrieval Explorer (lib/retrieval-insights.ts), since this page's
+              `result` is the same RetrievalResult shape. */}
+          <AIInsightsCard provider={insightsProvider} sources={["Retrieval"]} />
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 16 }}>
-            {[
-              { label: "Chunks Retrieved", value: String(result.retrieved_chunks.length), color: "#3448C5" },
-              { label: "Search Time", value: formatLatency(result.total_latency_ms), color: "#FBBF24" },
-              {
-                label: "Recall@5",
-                value: result.recall_at_5_measured && result.recall_at_5 !== null
-                  ? result.recall_at_5.toFixed(3)
-                  : "Not Measured",
-                color: result.recall_at_5_measured ? "#10B981" : "var(--text-3)",
-              },
-            ].map(({ label, value, color }) => (
-              <div key={label} style={{ padding: "8px 10px", borderRadius: 6, background: "rgba(15,23,42,0.04)", border: "1px solid hsl(var(--border))", textAlign: "center" }}>
-                <div style={{ fontSize: 9, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 3 }}>{label}</div>
-                <div style={{ fontSize: 14, fontWeight: 700, color }}>{value}</div>
-              </div>
-            ))}
+          <div style={CARD}>
+            <h3 style={{ fontSize: 12, fontWeight: 700, color: "#FBBF24", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 16 }}>
+              Performance
+            </h3>
+            <RetrievalPipeline stages={result.stages} />
           </div>
 
-          {!result.recall_at_5_measured && (
-            <p style={{ fontSize: 11, color: "var(--text-3)", marginTop: -8, marginBottom: 16 }}>
-              Recall@5 is only available for curated golden dataset evaluations — it isn&apos;t measured for ad hoc Playground queries like this one.
-            </p>
-          )}
+          <div style={CARD}>
+            <h3 style={{ fontSize: 12, fontWeight: 700, color: "#FBBF24", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 16 }}>
+              Retrieved Context
+            </h3>
 
-          {/* Top supporting evidence */}
-          {result.retrieved_chunks[0] && (
-            <div style={{ padding: 14, borderRadius: 8, background: "rgba(15,23,42,0.04)", border: "1px solid hsl(var(--border))", marginBottom: 12 }}>
-              <div style={{ fontSize: 10, color: "var(--text-3)", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.04em" }}>
-                Top Supporting Evidence{result.retrieved_chunks[0].rerank_score !== null ? ` (rerank score ${result.retrieved_chunks[0].rerank_score.toFixed(3)})` : ""}
-              </div>
-              <p style={{ fontSize: 13, color: "var(--text-1)", margin: 0, lineHeight: 1.6 }}>
-                {result.retrieved_chunks[0].preview}
-              </p>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 16 }}>
+              {[
+                { label: "Chunks Retrieved", value: String(result.retrieved_chunks.length), color: "#3448C5" },
+                { label: "Search Time", value: formatLatency(result.total_latency_ms), color: "#FBBF24" },
+                {
+                  label: "Recall@5",
+                  value: result.recall_at_5_measured && result.recall_at_5 !== null
+                    ? result.recall_at_5.toFixed(3)
+                    : "Not Measured",
+                  color: result.recall_at_5_measured ? "#10B981" : "var(--text-3)",
+                },
+              ].map(({ label, value, color }) => (
+                <div key={label} style={{ padding: "8px 10px", borderRadius: 6, background: "rgba(15,23,42,0.04)", border: "1px solid hsl(var(--border))", textAlign: "center" }}>
+                  <div style={{ fontSize: 9, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 3 }}>{label}</div>
+                  <div style={{ fontSize: 14, fontWeight: 700, color }}>{value}</div>
+                </div>
+              ))}
             </div>
-          )}
 
-          <div style={{ fontSize: 11, color: "var(--text-3)", display: "flex", gap: 14, flexWrap: "wrap" }}>
-            <span><span style={{ color: "var(--text-3)" }}>Retrieval Strategy:</span> {STRATEGY_LABELS[result.retrieval_strategy] ?? result.retrieval_strategy}</span>
+            {!result.recall_at_5_measured && (
+              <p style={{ fontSize: 11, color: "var(--text-3)", marginTop: -8, marginBottom: 16 }}>
+                Recall@5 is only available for curated golden dataset evaluations — it isn&apos;t measured for ad hoc Playground queries like this one.
+              </p>
+            )}
+
+            <div style={{ fontSize: 11, color: "var(--text-3)", marginBottom: 12 }}>
+              <span style={{ color: "var(--text-3)" }}>Retrieval Strategy:</span> {STRATEGY_LABELS[result.retrieval_strategy] ?? result.retrieval_strategy}
+            </div>
           </div>
-        </div>
+
+          <SearchResults chunks={result.retrieved_chunks} rawQuery={result.raw_query} />
+
+          {/* Quick Actions */}
+          <div style={{ ...CARD, display: "flex", flexWrap: "wrap", gap: 10 }}>
+            <Link
+              href="/retrieve"
+              style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 14px", borderRadius: 8, fontSize: 13, fontWeight: 600, color: "var(--text-2)", background: "rgba(15,23,42,0.04)", border: "1px solid hsl(var(--border))", textDecoration: "none" }}
+            >
+              <Search style={{ width: 13, height: 13 }} aria-hidden />
+              Open Retrieval Explorer
+            </Link>
+            <Link
+              href={`/evaluation?pipeline_id=${pipelineId}&prefill_query=${encodeURIComponent(query)}`}
+              style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 14px", borderRadius: 8, fontSize: 13, fontWeight: 600, color: "hsl(var(--card))", background: "#5B5CE2", border: "1px solid transparent", textDecoration: "none" }}
+            >
+              Run Full Evaluation
+              <ArrowRight style={{ width: 13, height: 13 }} aria-hidden />
+            </Link>
+          </div>
+        </>
       ) : !loading && (
         <div style={{ ...CARD, textAlign: "center", padding: 40 }}>
           <FlaskConical style={{ width: 32, height: 32, color: "var(--text-3)", margin: "0 auto 12px" }} />
-          <div style={{ fontSize: 14, color: "var(--text-3)", marginBottom: 14 }}>
-            Enter a query and click Run to test your pipeline
+          <div style={{ fontSize: 15, fontWeight: 600, color: "var(--text-1)", marginBottom: 6 }}>
+            Welcome to Query Playground
+          </div>
+          <div style={{ fontSize: 13, color: "var(--text-3)", marginBottom: 14, maxWidth: 480, marginLeft: "auto", marginRight: "auto", lineHeight: 1.6 }}>
+            Use this sandbox to test how your pipeline retrieves information and generates answers
+            before running a formal evaluation. Enter a question, review the retrieved chunks,
+            inspect the generated answer, and if you&apos;re satisfied, run a full evaluation.
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8 }}>
             {["What was the company's revenue in FY2025?", "Summarize the chairman's message.", "What are the major risk factors?"].map(
