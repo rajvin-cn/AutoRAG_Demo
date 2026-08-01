@@ -19,12 +19,16 @@ import {
   fromExperimentApiRecord,
   computeExperimentSummary,
   buildMetricsChartData,
+  deriveExperimentInsights,
 } from "@/lib/experiments";
 import type { ExperimentRecord } from "@/lib/experiments";
 import type { ExperimentApiRecord } from "@/types";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 import { formatScorePercent } from "@/lib/score";
 import { formatLatency } from "@/lib/format";
+import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
+import { PipelineJourneyStepper } from "@/components/shared/PipelineJourneyStepper";
+import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
 
 import { ExperimentsTable } from "./ExperimentsTable";
 import { ComparisonView } from "./ComparisonView";
@@ -77,6 +81,10 @@ export function ExperimentsPageClient() {
   const loading = pipelinesLoading || experimentsLoading;
   const summary = useMemo(() => computeExperimentSummary(records), [records]);
   const chartData = useMemo(() => buildMetricsChartData(records), [records]);
+  const insightsProvider = useMemo(
+    () => new RuleBasedInsightsProvider(deriveExperimentInsights(records, summary)),
+    [records, summary],
+  );
 
   const toggleSelect = (id: string) => {
     setSelectedIds((prev) => {
@@ -136,6 +144,22 @@ export function ExperimentsPageClient() {
         snapshotTitle="Experiment Summary"
         metrics={heroMetrics}
       />
+
+      {!loading && summary.total > 0 && (
+        <>
+          <AIInsightsCard provider={insightsProvider} sources={["Experiments"]} />
+          <PipelineJourneyStepper
+            steps={[
+              { label: "Evaluation", done: true },
+              { label: "Diagnoser", done: true },
+              { label: "Improver", done: true },
+              { label: "Experiments", done: true, current: true },
+              { label: "Compare Results", done: selectedIds.size === 2 },
+              { label: "Approve & Deploy", done: false },
+            ]}
+          />
+        </>
+      )}
 
       <div className="flex justify-end">
         <button

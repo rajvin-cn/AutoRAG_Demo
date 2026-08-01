@@ -10,8 +10,9 @@
  * built directly from the real /experiments list.
  */
 
-import { scoreBand, DEPLOY_GATE, HITL_LOWER } from "@/lib/score";
+import { scoreBand, DEPLOY_GATE, HITL_LOWER, formatScorePercent } from "@/lib/score";
 import { parseRagasBreakdown } from "@/lib/observer";
+import type { AIInsight } from "@/lib/ai-insights";
 import type { ExperimentApiRecord, PipelineWithRun, ScoreResult, RunStatus } from "@/types";
 
 // ---------------------------------------------------------------------------
@@ -159,6 +160,39 @@ export function computeExperimentSummary(records: ExperimentRecord[]): Experimen
     completed: completed.length,
     bestUnifiedScore,
     avgLatencyMs,
+  };
+}
+
+/** "AI Experiment Summary" / Winner Analysis (EPIC-09, 02-Aug-2026) --
+ * derived purely from real ExperimentRecord data already computed above,
+ * never a fabricated confidence score. */
+export function deriveExperimentInsights(records: ExperimentRecord[], summary: ExperimentSummary): AIInsight | null {
+  if (summary.total === 0) return null;
+
+  const scored = records.filter((r) => r.unifiedScore !== null);
+  const best = scored.length > 0
+    ? scored.reduce((a, b) => ((b.unifiedScore ?? 0) > (a.unifiedScore ?? 0) ? b : a))
+    : null;
+
+  if (!best || best.unifiedScore === null) {
+    return {
+      status: "info",
+      summary: `${summary.total} experiment${summary.total === 1 ? "" : "s"} recorded; none have a completed score yet.`,
+      findings: [],
+      recommendations: ["Run an evaluation on an experiment to measure its Unified Score."],
+    };
+  }
+
+  const deployReady = best.unifiedScore >= DEPLOY_GATE;
+  return {
+    status: deployReady ? "healthy" : best.unifiedScore >= HITL_LOWER ? "warning" : "critical",
+    summary: deployReady
+      ? `Best experiment: ${best.pipelineName} v${best.version} at ${formatScorePercent(best.unifiedScore)} -- deployment-ready.`
+      : `Best experiment: ${best.pipelineName} v${best.version} at ${formatScorePercent(best.unifiedScore)} -- no experiment is deployment-ready yet (requires >= ${Math.round(DEPLOY_GATE * 100)}%).`,
+    findings: [],
+    recommendations: deployReady
+      ? [`Promote ${best.pipelineName} v${best.version} from the Promotion Queue below.`]
+      : ["Generate a new pipeline variant via the Improver Workspace before promoting."],
   };
 }
 
