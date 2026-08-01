@@ -102,7 +102,7 @@ Nine core agents coordinated via **LangGraph**:
 | **Reranking**              | Cohere Rerank v3 → BGE-Reranker (fallback)                               |
 | **PII Masking**            | Custom PII Detection & Masking Functions                                  |
 | **Web UI**                 | Next.js 15 App Router + TypeScript + Tailwind CSS                         |
-| **IDE**                    | VS Code Extension (TypeScript)                                            |
+| **IDE**                    | VS Code Extension (TypeScript) — F-10, backlog; scaffold removed 17-Jul-2026, zero functionality built (see §1) |
 | **Experiment Tracking**    | MLflow                                                                    |
 | **Notifications**          | SendGrid (email) + WhatsApp (Wati/Twilio)                                |
 | **Monitoring**             | Prometheus + Grafana                                                      |
@@ -160,6 +160,7 @@ Technology decisions and their rationale live in dedicated ADR files:
 | [008-light-first-theme.md](adr/008-light-first-theme.md) | Frontend theme flipped light-first (was dark-first) — ✅ Accepted 12-Jul-2026 |
 | [009-dark-first-theme-reversal.md](adr/009-dark-first-theme-reversal.md) | Dark-first reversal proposal — **not accepted**, never carried into the governing rule file; superseded by 010 |
 | [010-earth-tone-retheme.md](adr/010-earth-tone-retheme.md) | Earth-tone palette adopted as the platform's light-first token source (implements ADR-008, closes ADR-009) — ✅ Accepted, Mahesh Kumar, 24-Jul-2026 |
+| [011-frozen-value-governance-update.md](adr/011-frozen-value-governance-update.md) | Faithfulness hard floor 0.50→0.70, adversarial pass rate 1.0→0.999 (amends ADR-004) — ✅ Accepted, Mahesh Kumar, 30-Jul-2026 |
 
 Add new ADRs to `adr/` when making significant technology or architecture changes.
 
@@ -447,7 +448,7 @@ Key structure decisions made during Week 1 setup — record here so they are not
 | `.claude/specs/` and `.claude/adr/` stay inside `.claude/` | AI agents auto-load from `.claude/` — moving these would break path resolution |
 | `/architecture/` added as human-facing mirror | Gives leads/reviewers a clean entry point without cluttering `.claude/` |
 | `/security/` added for scanning configs | Separates security policy from code; runs in dedicated `security.yml` CI workflow |
-| CI/CD split into 5 workflow files | `lint.yml`, `test.yml`, `security.yml`, `deploy.yml`, `infra.yml` — easier to debug failures |
+| CI/CD split into 6 workflow files | `lint.yml`, `test.yml`, `security.yml`, `docker-build.yml`, `infra.yml`, `deploy.yml.disabled` (intentionally inert, see its own header) — easier to debug failures |
 | `.env` files lead-managed | Team never creates own Supabase/LLM accounts — one shared instance per environment |
 | `packages/shared-types/` is the schema layer | Do NOT create `shared/schemas/` — DTOs are generated from `.claude/specs/api/` into `packages/shared-types/` |
 | `.ruff_cache/` and `.mypy_cache/` deleted on sight | Both are in `.gitignore`, auto-regenerate on next run — never commit |
