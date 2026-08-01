@@ -21,6 +21,7 @@ import { PredictedImprovements } from "@/components/improver/PredictedImprovemen
 import { EvaluationQueue } from "@/components/improver/EvaluationQueue";
 import { ImproverAgentOutput } from "@/components/improver/ImproverAgentOutput";
 import { BatchRecommendationsPanel } from "@/components/improver/BatchRecommendationsPanel";
+import { ImprovementJourney } from "@/components/improver/ImprovementJourney";
 
 /**
  * Client-side Improver Workspace (F-15; Chapter 29): pipeline selector, current
@@ -163,6 +164,19 @@ export function ImproverWorkspace() {
         </div>
       ) : score && derived ? (
         <>
+          {/* AI Improvement Summary -- moved to the top of the story (02-Aug-2026
+              review): connects Evaluation's verdict + Diagnoser's finding +
+              Improver's proposal into one narrative before the raw config cards. */}
+          <AIInsightsCard provider={insightsProvider} sources={["Evaluation", "Diagnoser", "Improver"]} />
+
+          <ImprovementJourney
+            currentVersion={pipeline.current_version}
+            hasEvaluation={score.unified_score !== null}
+            hasFindings={effectiveCodes.length > 0}
+            hasSuggestions={derived.changedKeys.length > 0}
+            hasGeneratedVariant={Boolean(improvement)}
+          />
+
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Section id="improve-current" title="Current Configuration">
               <CurrentConfiguration version={String(pipeline.current_version)} config={current} score={score} />
@@ -194,20 +208,28 @@ export function ImproverWorkspace() {
             title="Baseline Metrics"
             description="Current pipeline performance before any optimization is applied. Predicted improvements become available once the proposed variant is evaluated."
           >
-            <PredictedImprovements score={score} />
+            <PredictedImprovements score={score} hasProposedChanges={derived.changedKeys.length > 0} />
           </Section>
 
-          {improvement && (
-            <Section id="improve-agent-output" title="Improver Agent Output (real, backend-scored)">
+          <Section id="improve-agent-output" title="Improver Agent Output (real, backend-scored)">
+            {improvement ? (
               <ImproverAgentOutput improvement={improvement} pipelineId={pipeline.id} onApplied={refetch} />
-            </Section>
-          )}
+            ) : (
+              <p className="rounded-xl border border-border bg-card p-6 text-sm text-text-3">
+                The Improver agent has not yet generated an optimized pipeline for this evaluation run.
+                The recommendations above are derived client-side from Diagnoser&apos;s findings; a
+                backend-scored candidate will appear here once the Improver agent completes.
+              </p>
+            )}
+          </Section>
 
-          <EvaluationQueue pipelineId={pipeline.id} hasChanges={derived.changedKeys.length > 0} />
+          <EvaluationQueue
+            pipelineId={pipeline.id}
+            hasChanges={derived.changedKeys.length > 0}
+            currentVersion={pipeline.current_version}
+          />
 
           <BatchRecommendationsPanel pipelineId={pipeline.id} />
-
-          <AIInsightsCard provider={insightsProvider} sources={["Evaluation", "Diagnoser", "Improver"]} />
         </>
       ) : null}
     </div>

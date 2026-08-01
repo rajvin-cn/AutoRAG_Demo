@@ -4,6 +4,9 @@ import { ArrowRight } from "lucide-react";
 interface EvaluationQueueProps {
   pipelineId: string;
   hasChanges: boolean;
+  /** Current pipeline version -- the CTA states the resulting version
+   * (v{N+1}) instead of a vague "queue" verb (02-Aug-2026 review). */
+  currentVersion: number;
 }
 
 /**
@@ -16,7 +19,7 @@ interface EvaluationQueueProps {
  * than a server-side queue (mirrors the Diagnoser's "Send to Improver" deep-link
  * pattern).
  */
-export function EvaluationQueue({ pipelineId, hasChanges }: EvaluationQueueProps) {
+export function EvaluationQueue({ pipelineId, hasChanges, currentVersion }: EvaluationQueueProps) {
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
       <div>
@@ -38,7 +41,7 @@ export function EvaluationQueue({ pipelineId, hasChanges }: EvaluationQueueProps
             : "pointer-events-none bg-accent/5 text-text-3"
         }`}
       >
-        Queue for Evaluation
+        {hasChanges ? `Generate Pipeline v${currentVersion + 1} & Evaluate` : "Queue for Evaluation"}
         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
       </Link>
     </div>

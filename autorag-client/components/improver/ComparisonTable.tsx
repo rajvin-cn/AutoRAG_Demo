@@ -12,9 +12,16 @@ interface ComparisonTableProps {
 /**
  * §29.10 Configuration Comparison — current vs proposed, side by side.
  * Only modified rows are highlighted (spec: "Highlight only modified values").
+ *
+ * When zero fields changed (`changedKeys.length === 0`), the Proposed column
+ * previously repeated the current value verbatim -- reading as "nothing
+ * happened" (02-Aug-2026 live-testing review). It now says "Not Generated" /
+ * "Requires validation" instead, since there genuinely is no proposed value
+ * to show, and repeating the current number silently implied there was.
  */
 export function ComparisonTable({ current, proposed, changedKeys }: ComparisonTableProps) {
   const changed = new Set(changedKeys);
+  const noneProposed = changedKeys.length === 0;
 
   return (
     <div className="overflow-x-auto rounded-xl border border-border bg-card">
@@ -45,6 +52,10 @@ export function ComparisonTable({ current, proposed, changedKeys }: ComparisonTa
                     <span className="inline-flex items-center gap-1.5 font-semibold text-amber-400">
                       <ArrowRight className="h-3 w-3" aria-hidden="true" />
                       {formatConfigValue(field.key, proposed[field.key])}
+                    </span>
+                  ) : noneProposed ? (
+                    <span className="text-text-3" title="Requires validation -- no automatic configuration was generated for this run.">
+                      Not Generated
                     </span>
                   ) : (
                     <span className="text-gray-300">
