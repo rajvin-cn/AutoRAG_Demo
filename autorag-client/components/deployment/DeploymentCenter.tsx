@@ -21,6 +21,7 @@ import { BlueGreenBar } from "@/components/deployment/BlueGreenBar";
 import { DeployActionButtons } from "@/components/deployment/DeployActionButtons";
 import { DeploymentHistory } from "@/components/deployment/DeploymentHistory";
 import { CurrentVsCandidate } from "@/components/deployment/CurrentVsCandidate";
+import { ExportValidationReportButton } from "@/components/deployment/ExportValidationReportButton";
 import type { ScoreResult } from "@/types";
 
 /**
@@ -194,9 +195,19 @@ export function DeploymentCenter() {
 
           {/* Deployment history */}
           <section aria-labelledby="deploy-history-heading">
-            <h2 id="deploy-history-heading" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
-              Deployment History
-            </h2>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 id="deploy-history-heading" className="text-xs font-semibold uppercase tracking-wide text-text-3">
+                Deployment History
+              </h2>
+              {score && (
+                <ExportValidationReportButton
+                  pipelineName={pipelineDisplayName(pipeline)}
+                  score={score}
+                  currentProductionDeployment={currentProductionDeployment}
+                  history={history}
+                />
+              )}
+            </div>
             <DeploymentHistory deployments={history} isLoading={deployLoading} error={deployError} onRetry={refetch} />
           </section>
 
