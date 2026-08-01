@@ -13,6 +13,7 @@
  */
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   GitBranch, Upload, FlaskConical, Rocket as Deploy,
   LayoutDashboard, Wrench, FolderOpen, BookOpen, Search,
@@ -315,8 +316,13 @@ interface HelpPageClientProps {
   userGuideContent: string | null;
 }
 
+const VALID_TABS: Tab[] = ["help", "guide", "developer", "governance"];
+
 export function HelpPageClient({ userGuideContent }: HelpPageClientProps) {
-  const [tab, setTab] = useState<Tab>("help");
+  const searchParams = useSearchParams();
+  const requestedTab = searchParams.get("tab");
+  const initialTab: Tab = VALID_TABS.includes(requestedTab as Tab) ? (requestedTab as Tab) : "help";
+  const [tab, setTab] = useState<Tab>(initialTab);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>

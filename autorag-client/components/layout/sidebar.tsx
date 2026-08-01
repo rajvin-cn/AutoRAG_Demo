@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
@@ -28,6 +28,12 @@ interface SidebarProps {
  */
 export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCollapse }: SidebarProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  // /help's three sidebar entries (Help & Learning, Developer Portal,
+  // Architecture & Governance) all resolve isActive()'s pathname check to
+  // true simultaneously -- distinguish them by the real ?tab= query param
+  // HelpPageClient.tsx reads on mount, defaulting to "help" when absent.
+  const currentHelpTab = pathname === "/help" ? (searchParams.get("tab") ?? "help") : null;
 
   // Real active-pipeline count for the footer widget — deliberately using
   // the raw listPipelines() call rather than the usePipelines() hook, which
@@ -68,7 +74,7 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
       className={cn(
         "sticky top-0 flex h-screen flex-col overflow-y-auto border-r border-stone-800 shadow-xl",
         "bg-gradient-to-b from-stone-950 via-stone-900 to-stone-950 text-stone-100 [scrollbar-width:none] transition-[width] motion-safe:duration-250",
-        collapsed ? "w-[76px]" : "w-[212px]",
+        collapsed ? "w-[76px]" : "w-[224px]",
         mobileOpen ? "fixed z-40" : "",
       )}
     >
@@ -121,14 +127,19 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
                   (25-Jul-2026 tightened grouping pass); hidden entirely
                   when collapsed, leaving just the divider above. */}
               {!collapsed && (
-                <span className="mb-1.5 inline-block w-fit px-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-stone-400">
+                <span className="mb-1.5 inline-block w-fit px-1 text-[10.5px] font-bold uppercase tracking-[0.08em] text-stone-400">
                   {section.label}
                 </span>
               )}
 
               <ul className="flex flex-col gap-0.5">
                 {section.items.map((item) => {
-                  const active = isActive(pathname, item);
+                  const itemHelpTab = item.href.startsWith("/help")
+                    ? new URLSearchParams(item.href.split("?")[1] ?? "").get("tab") ?? "help"
+                    : null;
+                  const active = itemHelpTab !== null
+                    ? currentHelpTab === itemHelpTab
+                    : isActive(pathname, item);
                   const Icon = item.icon;
                   return (
                     <li key={item.href}>

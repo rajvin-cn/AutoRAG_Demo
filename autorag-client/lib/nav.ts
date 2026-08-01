@@ -18,6 +18,8 @@ import {
   HelpCircle,
   LineChart,
   ListChecks,
+  Code2,
+  Landmark,
   type LucideIcon,
 } from "lucide-react";
 
@@ -133,9 +135,28 @@ export const NAV_SECTIONS: NavSection[] = [
     // same items, clearer label for a section that's just health/settings/help.
     label: "System",
     items: [
-      { label: "System Health", href: "/health",           icon: HeartPulse, match: "/health"   },
-      { label: "Settings",      href: "/settings/profile", icon: Settings,   match: "/settings" },
-      { label: "Documentation", href: "/help",             icon: HelpCircle, match: "/help"     },
+      { label: "System Health",  href: "/health",           icon: HeartPulse, match: "/health"   },
+      { label: "Settings",       href: "/settings/profile", icon: Settings,   match: "/settings" },
+      { label: "Help & Learning", href: "/help",            icon: HelpCircle, match: "/help"     },
+    ],
+  },
+  // 02-Aug-2026 (sidebar IA review): Developer Portal and Architecture &
+  // Governance pulled out of Help's tabs into their own top-level sections --
+  // reference/administration surfaces, not day-to-day pipeline operations,
+  // mirroring how Azure/AWS/Datadog separate docs-as-you-use-it from
+  // docs-as-reference. Both still route into HelpPageClient.tsx (no new
+  // page exists yet), now via a real ?tab= query param HelpPageClient reads
+  // on mount to preselect the right tab -- a real deep link, not a dead one.
+  {
+    label: "Developer Portal",
+    items: [
+      { label: "Developer Portal", href: "/help?tab=developer", icon: Code2, match: "/help" },
+    ],
+  },
+  {
+    label: "Architecture & Governance",
+    items: [
+      { label: "Architecture & Governance", href: "/help?tab=governance", icon: Landmark, match: "/help" },
     ],
   },
 ];
