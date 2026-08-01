@@ -10,7 +10,7 @@
  * a pipeline with no completed run contributes no score.
  */
 
-import { DEPLOY_GATE, FAITHFULNESS_HARD_BLOCK, HITL_LOWER } from "@/lib/score";
+import { DEPLOY_GATE, FAITHFULNESS_HARD_BLOCK, HITL_LOWER, inferPrimaryFailureCode } from "@/lib/score";
 import { FAILURE_CODE_INFO, isFailureCode } from "@/types";
 import type { FailureCode, PipelineWithRun, ScoreResult } from "@/types";
 
@@ -152,20 +152,32 @@ export interface ObserverRecommendation {
   text: string;
 }
 
-/** Derive informational recommendations from each run's failure_taxonomy. */
+/**
+ * Derive informational recommendations from each run's failure_taxonomy --
+ * falling back to the same metrics-based inference (inferPrimaryFailureCode)
+ * that DiagnoserWorkspace/ImproverWorkspace already use when failure_taxonomy
+ * is empty (runs that hard-blocked before workflow.py's routing fix, or where
+ * Diagnoser genuinely hasn't run yet). Before this fix, a pipeline could show
+ * a critical alert (deriveAlerts reads score.faithfulness/unified_score
+ * directly) while Recommendations said "no regressions" in the same render --
+ * a real contradiction flagged in a live-testing review, same bug class as
+ * the Diagnoser/Improver false-healthy fixes earlier this session.
+ */
 export function deriveRecommendations(telemetry: PipelineTelemetry[]): ObserverRecommendation[] {
   const recs: ObserverRecommendation[] = [];
   for (const { pipeline, score } of telemetry) {
     if (!score) continue;
     const label = pipelineLabel(pipeline);
-    for (const raw of score.failure_taxonomy) {
-      if (!isFailureCode(raw)) continue;
+    const persisted = score.failure_taxonomy.filter(isFailureCode);
+    const inferred = inferPrimaryFailureCode(score);
+    const codes = persisted.length > 0 ? persisted : inferred ? [inferred] : [];
+    for (const code of codes) {
       recs.push({
-        id: `${pipeline.id}-${raw}`,
+        id: `${pipeline.id}-${code}`,
         pipelineLabel: label,
-        code: raw,
-        codeLabel: FAILURE_CODE_INFO[raw].label,
-        text: RECOMMENDATION_TEXT[raw],
+        code,
+        codeLabel: FAILURE_CODE_INFO[code].label,
+        text: RECOMMENDATION_TEXT[code],
       });
     }
   }

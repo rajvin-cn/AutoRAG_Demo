@@ -31,12 +31,12 @@ const METRICS: { key: keyof Omit<AIQualityAverages, "sampleCount">; label: strin
 export function AIQualityPanel({ averages }: AIQualityPanelProps) {
   return (
     <Card className="p-5">
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-1 flex items-center justify-between">
         <h3
           className="text-sm font-semibold text-foreground"
           title="RAGAS is a framework for evaluating retrieval and answer quality using metrics such as Faithfulness, Context Precision, Context Recall, and Answer Relevancy."
         >
-          AI Quality (RAGAS) ⓘ
+          RAGAS Quality Metrics ⓘ
         </h3>
         <span className="text-xs text-text-3">
           {averages.sampleCount === 0
@@ -44,19 +44,27 @@ export function AIQualityPanel({ averages }: AIQualityPanelProps) {
             : `Averaged over ${averages.sampleCount} monitored pipeline${averages.sampleCount === 1 ? "" : "s"}`}
         </span>
       </div>
+      <p className="mb-3 text-[11px] text-text-3">
+        Average quality metrics across all monitored production pipelines&apos; latest evaluation runs.
+      </p>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         {METRICS.map(({ key, label, warnBelow, tooltip }) => {
           const value = averages[key];
           const isLow = value !== null && value < warnBelow;
+          const unavailableReason =
+            key === "recall_at_5"
+              ? "Not available — Recall@5 is only measured for curated golden-dataset evaluations, not ad hoc production runs."
+              : "Not available — no completed production evaluation run has this metric yet.";
           return (
             <div key={key} className="rounded-lg border border-border p-3">
               <p className="text-xs text-text-3" title={tooltip}>
                 {label} ⓘ
               </p>
-              <p className={`mt-1 text-lg font-semibold ${isLow ? "text-amber-700" : "text-foreground"}`}>
+              <p className={`mt-1 text-lg font-semibold ${isLow ? "text-amber-700" : "text-foreground"}`} title={value === null ? unavailableReason : undefined}>
                 {value !== null ? formatScorePercent(value) : "Not available"}
               </p>
               {isLow && <p className="mt-0.5 text-[11px] text-amber-700">Below {Math.round(warnBelow * 100)}% target</p>}
+              {value === null && <p className="mt-0.5 text-[11px] text-text-3">{unavailableReason}</p>}
             </div>
           );
         })}

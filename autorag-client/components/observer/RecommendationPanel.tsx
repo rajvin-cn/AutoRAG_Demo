@@ -2,8 +2,11 @@
 
 /**
  * Recommendation Engine — Chapter 27.15. Informational only; the Observer never
- * modifies pipelines. Recommendations are DERIVED from each run's failure_taxonomy
- * (lib/observer deriveRecommendations), linking out to the Diagnoser for detail.
+ * modifies pipelines. Recommendations are DERIVED from each run's failure_taxonomy,
+ * falling back to the same metrics-based inference Diagnoser/Improver use when
+ * that field is empty on a hard-blocked run (lib/observer deriveRecommendations,
+ * fixed 02-Aug-2026 to stop contradicting AlertCenter on the same telemetry),
+ * linking out to the Diagnoser for detail.
  */
 
 import Link from "next/link";

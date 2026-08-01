@@ -38,6 +38,7 @@ import {
   formatLatencyMs,
   type PipelineTelemetry,
 } from "@/lib/observer";
+import { PipelineJourneyStepper } from "@/components/shared/PipelineJourneyStepper";
 import { AIQualityPanel } from "./AIQualityPanel";
 import { ObserverCharts } from "./ObserverCharts";
 import { PipelineMonitorTable } from "./PipelineMonitorTable";
@@ -142,6 +143,21 @@ export function ObserverDashboardClient() {
         </div>
       ) : (
         <>
+          {/* AI Operations Summary -- top of the story (matches the Improver
+              Workspace pattern), so a viewer knows fleet health before
+              scrolling into individual panels. */}
+          <AIInsightsCard provider={insightsProvider} sources={["Observer"]} />
+
+          <PipelineJourneyStepper
+            steps={[
+              { label: "Deploy", done: true },
+              { label: "Observer", done: true, current: true },
+              { label: "Diagnoser", done: false },
+              { label: "Improver", done: false },
+              { label: "v+1", done: false },
+            ]}
+          />
+
           <ObserverStatusPanel alerts={alerts} />
 
           <AIQualityPanel averages={aiQuality} />
@@ -196,8 +212,6 @@ export function ObserverDashboardClient() {
           </section>
 
           <EvaluationTrendsPanel pipelineId={selectedPipelineId} />
-
-          <AIInsightsCard provider={insightsProvider} sources={["Observer"]} />
         </>
       )}
     </div>

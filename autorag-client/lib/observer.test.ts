@@ -103,6 +103,15 @@ describe("deriveRecommendations", () => {
     const recs = deriveRecommendations([makeTelemetry({ score: { failure_taxonomy: ["F-99"] } })]);
     expect(recs).toHaveLength(0);
   });
+
+  it("falls back to metrics-based inference when failure_taxonomy is empty on a hard-blocked run", () => {
+    // 02-Aug-2026 fix: previously this returned zero recommendations even
+    // though deriveAlerts (same telemetry) raises a critical Hallucination
+    // alert -- a real contradiction a live-testing review flagged.
+    const recs = deriveRecommendations([makeTelemetry({ score: { faithfulness: 0.4, failure_taxonomy: [] } })]);
+    expect(recs).toHaveLength(1);
+    expect(recs[0].code).toBe("F-03");
+  });
 });
 
 describe("buildChartData / pipelineLabel", () => {
