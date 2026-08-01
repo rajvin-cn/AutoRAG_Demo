@@ -20,10 +20,10 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 | Pillar             | Outcome                                                                                                |
 | ------------------ | ------------------------------------------------------------------------------------------------------ |
-| **Trust & Safety** | Custom PII Detection & Masking; adversarial unanswerable test suites; `Faithfulness < 0.5` hard block |
+| **Trust & Safety** | Custom PII Detection & Masking; adversarial unanswerable test suites; `Faithfulness < 0.70` hard block (raised from 0.50, ADR-011) |
 | **Correctness**    | Hybrid dense/keyword retrieval; RAGAS metrics; MRR and context precision tracking                      |
 | **Operability**    | ECS Fargate dashboards; Prometheus + Grafana alerts; automated ALB target group rollback               |
-| **Reach**          | Next.js 15 Dashboard & Configurator; VS Code Productivity Extension                                    |
+| **Reach**          | Next.js 15 Dashboard & Configurator; VS Code Productivity Extension (F-10, backlog — scaffold removed 17-Jul-2026, not yet delivered) |
 
 ---
 
@@ -33,7 +33,7 @@ Deliver a **governed**, **observable**, **self-improving** RAG platform where de
 
 | Team    | Lead                    | Focus Area                                                                                    |
 | ------- | ----------------------- | --------------------------------------------------------------------------------------------- |
-| Team 1  | Ashish Singh            | VPC infrastructure, ECS Fargate cluster, IAM execution roles, Redis worker orchestration       |
+| Team 1  | Ashish Singh            | VPC infrastructure, ECS Fargate cluster, IAM execution roles, Redis cache/rate-limiting config |
 | Team 2  | Mrityunjay              | 3-Layer Evaluator (Unified Score, RAGAS, Adversarial)                                         |
 | Team 3  | Vansh                   | Query Rewriter, Improver support, LLM Service wrapper (E-15 ✅), CostGuardrail/TokenGuardrail wiring (E-16 ✅/E-17 ✅) |
 | Team 4  | Vanishree               | LangGraph state machine, typed state transitions, PostgreSQL checkpointing                    |
@@ -364,7 +364,7 @@ The following are explicitly deferred to future phases. Do not implement or desi
 | ------------------------ | ----------------------------------------- | ------------------------------------- |
 | Unified Score            | `>= 0.85`                                 | Hard deployment block below threshold |
 | Faithfulness             | `>= 0.80`                                 | `< 0.70` = non-bypassable hard block (raised from 0.50 via ADR-011, 30-Jul-2026) |
-| Retrieval Recall@5       | `>= 0.85`                                 | Required for deploy eligibility       |
+| Retrieval Recall@5       | `>= 0.80` (lowered from 0.85, 30-Jul-2026) | Alert-only — not a deploy gate       |
 | P95 Query Latency        | `< 3s`                                    | Rollback if `p95 > 3s` in canary      |
 | First Streamed Token     | `< 200ms`                                 | PRD target                            |
 | ECS Availability         | `>= 99.5%`                                | Phase 1 SLO                           |
