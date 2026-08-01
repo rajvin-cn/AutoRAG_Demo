@@ -114,13 +114,16 @@ produce a deployment recommendation — bounded to 3 iterations, with explicit s
 for the full before/after and the bug it replaced (an in-graph `improver→ingestion` loop-back
 that silently mutated the same version's chunks instead of creating a new one).
 
-**AI Insights (v4.0, 01-Aug-2026). ✅ Status: Implemented & Verified** — confirmed live via
+**AI Insights (v4.0, extended through 02-Aug-2026). ✅ Status: Implemented & Verified** — confirmed live via
 Playwright screenshot against real (and honestly-empty) data on both Observer and Deploy this
-session. Five workspaces — Observer, Diagnoser, Improver, Evaluation
-Center (Results tab), and the Deployment Center — now end with a "💡 AI Insights" panel that
-turns the page's own metrics into a plain-language Summary, Key Findings, Recommendations, and
-one Next Best Action. It is entirely rule-based against data the page already fetched — no LLM
-call, no new backend endpoint (`autorag-client/lib/ai-insights.ts`'s `RuleBasedInsightsProvider`).
+session. Originally five workspaces (Observer, Diagnoser, Improver, Evaluation Center's Results
+tab, Deployment Center), extended over the same EPIC-09 redesign pass to 11 screens as of
+02-Aug-2026 (re-verified directly against every call site in the codebase: also Evaluation
+Dashboard, Pipeline Evolution, Experiments, Audit Logs, Dashboard, and Query Playground) — each
+ends with a "💡 AI Insights" panel that turns the page's own metrics into a plain-language
+Summary, Key Findings, Recommendations, and one Next Best Action. It is entirely rule-based
+against data the page already fetched — no LLM call, no new backend endpoint
+(`autorag-client/lib/ai-insights.ts`'s `RuleBasedInsightsProvider`).
 
 [↑ Back to Table of Contents](#table-of-contents)
 

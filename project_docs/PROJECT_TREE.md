@@ -954,7 +954,8 @@ observability/
 |-- README.md
 |
 |-- prometheus/
-|   |-- prometheus.local.yml      <- Local dev config (Docker targets)
+|   |-- prometheus.local.yml      <- Mode 2 (Production Simulation) config -- docker-compose.yml
+|   |-- prometheus.dev.yml        <- Mode 1 (Development) config -- docker-compose.dev.yml, scrapes the native backend at host.docker.internal:8000
 |   |-- prometheus.yml            <- ECS production config
 |   `-- prometheus.yml.example    <- ECS production template (safe to commit)
 |

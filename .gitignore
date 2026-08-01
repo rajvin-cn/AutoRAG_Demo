@@ -2,7 +2,7 @@
 #                     AutoRAG Architect — Root .gitignore
 # ════════════════════════════════════════════════════════════════════════
 #
-# Version: v3.1
+# Version: v4.0
 #
 # PURPOSE
 # -----------------------------------------------------------------------------
@@ -66,9 +66,6 @@
 .env
 .env.*
 !.env.example
-!.env.dev.example
-!.env.staging.example
-!.env.prod.example
 
 # Additional framework-specific env files
 .env.local
