@@ -11,7 +11,10 @@ const POLL_MS = 3_000;
 const MAX_POLLS = 100; // ~5 minutes
 
 interface RunEvaluationPanelProps {
-  onScoreLoaded: (runId: string, score: ScoreResult) => void;
+  /** `submittedQuery` is null when the field was left blank (backend fills in
+   * the golden-path demo question in that case) -- callers should not assume
+   * a non-null question. */
+  onScoreLoaded: (runId: string, score: ScoreResult, submittedQuery: string | null) => void;
 }
 
 /**
@@ -35,6 +38,7 @@ export function RunEvaluationPanel({ onScoreLoaded }: RunEvaluationPanelProps) {
     if (!pipelineId) return;
     setPhase("starting");
     setMessage("Dispatching evaluation to the 9-agent loop…");
+    const submittedQuery = query.trim() || null;
     try {
       const { run_id, job_id } = await apiClient.startEvaluation(pipelineId, query.trim());
       setPhase("polling");
@@ -65,7 +69,7 @@ export function RunEvaluationPanel({ onScoreLoaded }: RunEvaluationPanelProps) {
               ? "Score is 0.70–0.84 — awaiting human approval before deployment."
               : null,
           );
-          onScoreLoaded(run_id, score);
+          onScoreLoaded(run_id, score, submittedQuery);
           return;
         }
         if (job?.status === "failed") {

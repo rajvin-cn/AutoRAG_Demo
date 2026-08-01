@@ -1,13 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { RefreshCw, Search } from "lucide-react";
 
 import { apiClient } from "@/services/api-client";
 import { isHardBlock, scoreBand, DEPLOY_GATE } from "@/lib/score";
+import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
+import { deriveSingleEvalInsights } from "@/lib/evaluation-insights";
 import type { ScoreResult } from "@/types";
 
 import { SectionCard } from "@/components/ui/section-card";
+import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
+import { GeneratedAnswerCard } from "@/components/evaluation/GeneratedAnswerCard";
 import { UnifiedScoreGauge } from "@/components/evaluation/UnifiedScoreGauge";
 import { RAGASMetrics, extractRAGASMetrics } from "@/components/evaluation/RAGASMetrics";
 import { HallucinationScore } from "@/components/evaluation/HallucinationScore";
@@ -20,8 +24,13 @@ import { ScoreProvenance } from "@/components/evaluation/ScoreProvenance";
 export function EvaluationDashboard() {
   const [runId, setRunId] = useState("");
   const [score, setScore] = useState<ScoreResult | null>(null);
+  const [submittedQuery, setSubmittedQuery] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const insightsProvider = useMemo(
+    () => new RuleBasedInsightsProvider(deriveSingleEvalInsights(score)),
+    [score],
+  );
 
   // Real evaluation history for the currently-loaded pipeline (replaces the
   // previous hardcoded MOCK_HISTORY — 12-Jul-2026 "no mock data" directive).
@@ -35,6 +44,7 @@ export function EvaluationDashboard() {
     try {
       const result = await apiClient.getScore(trimmed);
       setScore(result);
+      setSubmittedQuery(null); // manual run_id lookup -- original question unknown
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load evaluation results");
     } finally {
@@ -88,9 +98,10 @@ export function EvaluationDashboard() {
     <div className="space-y-6">
       {/* One-click run — no run_id needed */}
       <RunEvaluationPanel
-        onScoreLoaded={(id, result) => {
+        onScoreLoaded={(id, result, query) => {
           setRunId(id);
           setScore(result);
+          setSubmittedQuery(query);
           setError(null);
         }}
       />
@@ -159,6 +170,10 @@ export function EvaluationDashboard() {
             band={band}
           />
 
+          <GeneratedAnswerCard question={submittedQuery} score={score} />
+
+          <AIInsightsCard provider={insightsProvider} sources={["Evaluation"]} />
+
           <ScoreProvenance score={score} />
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[240px_1fr]">
@@ -167,20 +182,33 @@ export function EvaluationDashboard() {
               <UnifiedScoreGauge score={score.unified_score} />
             </SectionCard>
             <section aria-labelledby="ragas-heading">
-              <h2 id="ragas-heading" className="eyebrow mb-3">RAGAS Metrics</h2>
+              <h2 id="ragas-heading" className="eyebrow mb-1">RAGAS Evaluation Metrics</h2>
+              <p className="mb-3 text-[11px] leading-snug text-text-3">
+                These metrics evaluate the quality of the generated answer using the RAGAS
+                (Retrieval-Augmented Generation Assessment) framework, and feed into the Quality
+                and Recall components of the Unified Score below.
+              </p>
               {ragas && <RAGASMetrics metrics={ragas} />}
             </section>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <section aria-labelledby="hallucination-heading">
-              <h2 id="hallucination-heading" className="eyebrow mb-3">Adversarial Safety</h2>
-              <HallucinationScore passed={score.adversarial_passed} failureTaxonomy={score.failure_taxonomy} />
-            </section>
-            <section aria-labelledby="cost-heading">
-              <h2 id="cost-heading" className="eyebrow mb-3">Cost &amp; Latency (Rule 86)</h2>
-              <CostLatencyPanel score={score} />
-            </section>
+          <div>
+            <h2 className="eyebrow mb-1">Platform Metrics</h2>
+            <p className="mb-3 text-[11px] leading-snug text-text-3">
+              AutoRAG-specific operational and safety metrics — distinct from RAGAS, these
+              contribute the Latency/Cost penalty terms to the Unified Score and gate deployment
+              independently of answer quality.
+            </p>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <section aria-labelledby="hallucination-heading">
+                <h3 id="hallucination-heading" className="eyebrow mb-3">Adversarial Safety</h3>
+                <HallucinationScore passed={score.adversarial_passed} failureTaxonomy={score.failure_taxonomy} />
+              </section>
+              <section aria-labelledby="cost-heading">
+                <h3 id="cost-heading" className="eyebrow mb-3">Cost &amp; Latency (Rule 86)</h3>
+                <CostLatencyPanel score={score} />
+              </section>
+            </div>
           </div>
         </div>
       )}

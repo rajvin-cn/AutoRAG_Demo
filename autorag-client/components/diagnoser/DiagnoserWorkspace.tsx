@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 
 import { usePipelines } from "@/hooks/use-pipelines";
@@ -29,11 +30,21 @@ import { FailedQuestionAnalysisPanel } from "@/components/diagnoser/FailedQuesti
  */
 export function DiagnoserWorkspace() {
   const { pipelines, isLoading: pipelinesLoading } = usePipelines();
+  const searchParams = useSearchParams();
+  const requestedPipelineId = searchParams.get("pipeline_id");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
+  // EPIC-02 (02-Aug-2026): Evaluation's AI Insights "Open Diagnoser" next-action
+  // deep-links here as /diagnose?pipeline_id=<id> -- same pattern already used by
+  // the Configurator wizard -> Documents page handoff (DocumentsPageClient.tsx).
   useEffect(() => {
-    if (!selectedId && pipelines.length > 0) setSelectedId(pipelines[0].id);
-  }, [pipelines, selectedId]);
+    if (selectedId || pipelines.length === 0) return;
+    if (requestedPipelineId && pipelines.some((p) => p.id === requestedPipelineId)) {
+      setSelectedId(requestedPipelineId);
+    } else {
+      setSelectedId(pipelines[0].id);
+    }
+  }, [pipelines, selectedId, requestedPipelineId]);
 
   const pipeline = pipelines.find((p) => p.id === selectedId) ?? null;
   const runId = pipeline?.latest_run?.id ?? null;
