@@ -62,11 +62,40 @@ export function GeneratedAnswerCard({ question, score }: GeneratedAnswerCardProp
       )}
 
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-text-3">Answer</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-text-3">Generated Answer</p>
+          {score.llm_provider_used && (
+            <p className="text-[11px] text-text-3">Generated using {score.llm_provider_used}</p>
+          )}
+        </div>
         <p className="mt-1 whitespace-pre-wrap rounded-lg border border-border bg-accent/5 px-3 py-2.5 text-sm text-foreground">
           {answer}
         </p>
       </div>
+
+      {context && context.length > 0 && (
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-text-3">Sources Used</p>
+          <div className="mt-1 flex flex-wrap gap-1.5">
+            {Array.from(
+              new Set(
+                context
+                  .filter((c) => c.page_number !== null)
+                  .map((c) => c.page_number as number),
+              ),
+            )
+              .sort((a, b) => a - b)
+              .map((page) => (
+                <span
+                  key={page}
+                  className="rounded-full border border-border bg-card px-2 py-0.5 text-[11px] text-text-2"
+                >
+                  Page {page}
+                </span>
+              ))}
+          </div>
+        </div>
+      )}
 
       {context && context.length > 0 && (
         <div>

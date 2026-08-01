@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { RefreshCw, Search } from "lucide-react";
 
 import { apiClient } from "@/services/api-client";
-import { isHardBlock, scoreBand, DEPLOY_GATE } from "@/lib/score";
+import { isHardBlock, scoreBand } from "@/lib/score";
 import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
 import { deriveSingleEvalInsights } from "@/lib/evaluation-insights";
 import type { ScoreResult } from "@/types";
@@ -163,16 +163,20 @@ export function EvaluationDashboard() {
 
       {score && !loading && score.unified_score !== null && band && (
         <div className="animate-fade-in space-y-6">
+          {/* Story order (per 02-Aug-2026 UX review): Answer -> Insights ->
+              Decision -> Metrics, so a user knows "did I pass, why, what next"
+              within 5 seconds, before scrolling into raw numbers. */}
+          <GeneratedAnswerCard question={submittedQuery} score={score} />
+
+          <AIInsightsCard provider={insightsProvider} sources={["Evaluation"]} />
+
           <DeploymentGateBanner
             score={score.unified_score}
+            faithfulness={score.faithfulness}
             adversarialPassed={score.adversarial_passed}
             faithfulnessBlocked={faithfulnessBlocked}
             band={band}
           />
-
-          <GeneratedAnswerCard question={submittedQuery} score={score} />
-
-          <AIInsightsCard provider={insightsProvider} sources={["Evaluation"]} />
 
           <ScoreProvenance score={score} />
 
@@ -235,14 +239,20 @@ export function EvaluationDashboard() {
 
 interface DeploymentGateBannerProps {
   score: number;
+  faithfulness: number | null;
   adversarialPassed: boolean;
   faithfulnessBlocked: boolean;
   band: ReturnType<typeof scoreBand>;
 }
 
-function DeploymentGateBanner({ score, adversarialPassed, faithfulnessBlocked, band }: DeploymentGateBannerProps) {
+/** Deployment Decision card (renamed + restructured 02-Aug-2026 per UX review) --
+ * explicit Reason/Required/Policy/Impact rows when blocked, instead of a single
+ * terse "Hard Block" label, so the deployment verdict is self-explanatory without
+ * needing to cross-reference the metric cards below. */
+function DeploymentGateBanner({ score, faithfulness, adversarialPassed, faithfulnessBlocked, band }: DeploymentGateBannerProps) {
   const eligible = band === "deploy" && adversarialPassed && !faithfulnessBlocked;
   const hitl = band === "hitl" && adversarialPassed && !faithfulnessBlocked;
+  const blocked = !eligible && !hitl;
 
   const containerClass = eligible
     ? "border-emerald-200 bg-emerald-50"
@@ -251,33 +261,57 @@ function DeploymentGateBanner({ score, adversarialPassed, faithfulnessBlocked, b
       : "border-rose-200 bg-rose-50";
   const textClass = eligible ? "text-emerald-700" : hitl ? "text-amber-700" : "text-rose-700";
 
-  const label = eligible ? "Deploy Eligible" : hitl ? "HITL Approval Required" : "Hard Block — Deployment Not Allowed";
+  const label = eligible ? "Deploy Eligible" : hitl ? "HITL Approval Required" : "Hard Block";
   const next = eligible
     ? "Next: go to Deploy (Step 4) — this pipeline can promote automatically."
     : hitl
       ? "Next: go to Deploy (Step 4) and approve or reject this run."
-      : "Next: check Diagnose for the root cause — the Improver agent will suggest a better configuration.";
+      : "Next: check Diagnoser for the root cause — the Improver agent will suggest a better configuration.";
 
-  const sublabel = faithfulnessBlocked
-    ? "Faithfulness < 0.70: non-bypassable hard block regardless of total score."
+  const reason = faithfulnessBlocked
+    ? `Faithfulness (${faithfulness !== null ? faithfulness.toFixed(2) : "0.00"})`
     : !adversarialPassed
-      ? "Adversarial benchmark failed: fabricated answer detected."
+      ? "Adversarial benchmark failure"
       : band === "hitl"
-        ? `Score ${score.toFixed(2)} is in the HITL band (0.70 – 0.84).`
-        : band === "retry"
-          ? `Score ${score.toFixed(2)} is below 0.70.`
-          : `Score ${score.toFixed(2)} exceeds the ${DEPLOY_GATE} deployment gate.`;
+        ? `Score ${score.toFixed(2)} is in the HITL band (0.70 – 0.84)`
+        : `Score ${score.toFixed(2)} is below 0.70`;
+  const required = faithfulnessBlocked ? "≥ 0.70" : !adversarialPassed ? "100% pass (no fabricated answers)" : "≥ 0.70";
 
   return (
-    <div role="status" aria-live="polite" className={`flex items-center justify-between gap-4 rounded-xl border px-5 py-4 ${containerClass}`}>
-      <div>
-        <p className={`text-base font-bold ${textClass}`}>{label}</p>
-        <p className={`mt-0.5 text-xs ${textClass} opacity-80`}>{sublabel}</p>
-        <p className="mt-1.5 text-label">{next}</p>
+    <div role="status" aria-live="polite" className={`rounded-xl border px-5 py-4 ${containerClass}`}>
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-text-3">Deployment Decision</p>
+          <p className={`mt-0.5 text-base font-bold ${textClass}`}>{label}</p>
+        </div>
+        <span className={`font-mono text-3xl font-bold tabular-nums ${textClass}`} aria-label={`Unified Score: ${score.toFixed(3)}`}>
+          {score.toFixed(3)}
+        </span>
       </div>
-      <span className={`font-mono text-3xl font-bold tabular-nums ${textClass}`} aria-label={`Unified Score: ${score.toFixed(3)}`}>
-        {score.toFixed(3)}
-      </span>
+
+      {blocked ? (
+        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-black/5 pt-3 text-xs sm:grid-cols-4">
+          <div>
+            <dt className="text-[10px] uppercase tracking-wide text-text-3">Reason</dt>
+            <dd className={`font-semibold ${textClass}`}>{reason}</dd>
+          </div>
+          <div>
+            <dt className="text-[10px] uppercase tracking-wide text-text-3">Required</dt>
+            <dd className="font-semibold text-foreground">{required}</dd>
+          </div>
+          <div>
+            <dt className="text-[10px] uppercase tracking-wide text-text-3">Policy</dt>
+            <dd className="text-text-2">This rule cannot be bypassed.</dd>
+          </div>
+          <div>
+            <dt className="text-[10px] uppercase tracking-wide text-text-3">Impact</dt>
+            <dd className="text-text-2">Pipeline cannot be deployed.</dd>
+          </div>
+        </dl>
+      ) : (
+        <p className={`mt-1.5 text-xs ${textClass} opacity-80`}>{reason}</p>
+      )}
+      <p className="mt-1.5 text-label">{next}</p>
     </div>
   );
 }

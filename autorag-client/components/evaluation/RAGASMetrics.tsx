@@ -195,7 +195,8 @@ export function RAGASMetrics({ metrics }: RAGASMetricsProps) {
               />
             </div>
 
-            <p className="mt-2 text-[11px] leading-snug text-text-2">
+            <p className="mt-2 text-[10px] font-semibold uppercase tracking-wide text-text-3">Why?</p>
+            <p className="mt-0.5 text-[11px] leading-snug text-text-2">
               {spec.reason(value, blocked, belowTarget)}
             </p>
           </div>
