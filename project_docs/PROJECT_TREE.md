@@ -1223,7 +1223,7 @@ F-10 is picked up, at which point the scaffold gets recreated from scratch.
 | Architectural Decision Records | 10 |
 | Grafana dashboards | 2 (overview + aiops) |
 | Operator runbooks | 5 |
-| Alembic migrations | 21 (0001-0021 as of 31-Jul-2026 -- 0016 = Immutable Versioned Indexes; 0017-0021 add the Evaluation Center golden-dataset subsystem + llm_provider_used/rollback_reason columns; confirmed clean linear chain via a full Alembic migration audit, no branching heads) |
+| Alembic migrations | 22 (0001-0022 as of 02-Aug-2026 -- 0016 = Immutable Versioned Indexes; 0017-0021 add the Evaluation Center golden-dataset subsystem + llm_provider_used/rollback_reason columns; 0022 widens evaluation_runs' score/cost column precision, closing SEC-001 (deployment-authorization bypass, see .claude/specs/unified-score.md §13.21); confirmed clean linear chain via a full Alembic migration audit, no branching heads) |
 | Frontend pages (routes) | 38 (`page.tsx` count, re-verified 21-Jul-2026 -- was 37, +1 for /evolution) |
 | Frontend component groups | 23 (added `optimizer/`, v4.0) |
 | Unit tests (backend) | 31 files |
@@ -1231,7 +1231,7 @@ F-10 is picked up, at which point the scaffold gets recreated from scratch.
 | E2E tests (frontend) | 6 files (was 5 -- closed-loop.spec.ts found 21-Jul-2026, previously undocumented; __tmp_screenshot.spec.ts, disposable scratch tooling, deleted same session) |
 | Skills (playbooks) | 32 |
 | Team members | 28 (10 teams) |
-| Completed tasks | 107/108 Phase A-G tasks -- G-7, G-8 OPEN (G-8 added 31-Jul-2026: review dead-code GuardrailPipeline); plus Version 4.0 delivered 20-Jul-2026 and Phase H (13 tasks) as separate post-MVP work -- 121/122 combined Phase A-H total |
+| Completed tasks | 107/108 Phase A-G tasks as of 31-Jul-2026 (G-7, G-8 OPEN); **updated 02-Aug-2026: G-8 done (Citation Accuracy wired in) -- G-7 (jailbreak/injection red-team dataset) is now the sole open Phase A-G item**; plus Version 4.0 delivered 20-Jul-2026 and Phase H (13 tasks) as separate post-MVP work -- 123/132 combined total as of 02-Aug-2026 (see `.claude/TASK_TRACKER.md` for the authoritative current count) |
 
 > **Known gaps as of 17-Jul-2026** (see `verification/releases/v4.0/reports/SESSION_HISTORY.md`'s 11/12-Jul-2026 entries
 > for detail; current status: `verification/qa/MVP_VALIDATION_TASK.md` v4.1, 26-Jul-2026 -- the

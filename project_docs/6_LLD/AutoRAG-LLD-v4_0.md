@@ -122,9 +122,15 @@ Maps every architectural component to the LLD section where its implementation i
 > `checkpoints` table (§6, `PostgresSaver`) was queried directly and does not exist either — in-flight
 > checkpointing should be treated as not yet wired.
 >
-> Migration count: 21 real migrations as of 31-Jul-2026 (`alembic current` → `0021`, head, confirmed
-> via a full Alembic migration audit — clean linear chain, no branching heads, verified via a real
-> clean-DB apply and full downgrade/re-upgrade round trip on a disposable database), not 16 or 19.
+> Migration count: 22 real migrations as of 02-Aug-2026 (`alembic current` → `0022`, head — was 21/`0021`
+> as of 31-Jul-2026; `0022_widen_evaluation_run_score_precision.py` widens `evaluation_runs`'
+> `unified_score`/`recall`/`quality`/`faithfulness` from `Numeric(4,3)` to `Numeric(5,4)` and `cost_usd`
+> from `Numeric(10,6)` to `Numeric(12,8)`, closing **SEC-001** — a deployment-authorization bypass where
+> Postgres silently rounded a computed score like `0.8495` to `0.850` on persistence, letting
+> `DeploymentService.deploy()`'s reload-from-DB path authorize a run as "autonomous" that the graph's own
+> fresh-value routing had correctly required HITL approval for. Applied to the shared Supabase Cloud dev
+> database the same day; full record: `.claude/specs/unified-score.md` §13.21 (gitignored, personal
+> reference)), not 16 or 19.
 >
 > **Golden Dataset implementation note (26-Jul-2026)** — verified against `app/services/evaluation/`
 > and `autorag-client/components/datasets/ImportExportTab.tsx`: golden datasets are user-managed,
@@ -144,7 +150,7 @@ Maps every architectural component to the LLD section where its implementation i
 
 - **Primary Keys**: UUID v7 (time-sortable) — never serial integers
 - **Timestamps**: `TIMESTAMP WITH TIME ZONE` (UTC) — always
-- **Migrations**: Alembic — every change requires `upgrade()` + `downgrade()` (21 real migrations as of 31-Jul-2026, 0001–0021 — see §3's correction note)
+- **Migrations**: Alembic — every change requires `upgrade()` + `downgrade()` (22 real migrations as of 02-Aug-2026, 0001–0022 — see §3's correction note)
 - **Tenancy**: `organization_id` indexed on every table, **including the new `pipeline_chunks` table (v4.0) — non-negotiable per `CLAUDE.md` §6 Forbidden Pattern #4**
 - **Naming**: `snake_case` for all tables and columns
 
@@ -275,15 +281,32 @@ class CreateVersionResponse(BaseModel):
 
 **`GET /pipelines/{pipeline_id}/versions`** *(v4.0, NEW)*
 
+> **Corrected 02-Aug-2026** — the shape below was planning-stage and drifted from the real
+> Pydantic/TypeScript contract. Verified against `autorag-client/types/index.ts`'s
+> `PipelineVersionSummary`/`PipelineVersionsResponse` (the real source of truth, since the backend
+> route returns this shape verbatim): the field is `version_number` (int), not `pipeline_version`
+> (str); there is no `faithfulness` field; real per-version metrics (`recall`, `latency_p95_ms`,
+> `cost_usd`, `score_delta`) plus `chunk_strategy`/`embedding_model`/`vector_table_name` are also
+> returned. This mismatch was the root cause of a real frontend bug (**P0-3**, fixed 02-Aug-2026):
+> `VersionComparison.tsx` never consumed this real shape at all — it was fed a fabricated
+> `PipelineWithRun` object instead, diffing hardcoded defaults that matched neither this nor the
+> real config_snapshot. Full record: `.claude/specs/unified-score.md` §13.21.8.
+
 ```python
 class PipelineVersionSummary(BaseModel):
-    pipeline_version: str
-    config_snapshot: dict
+    version_number: int
+    chunk_strategy: str
+    embedding_model: str
+    config_snapshot: dict | None
     unified_score: float | None
-    faithfulness: float | None
-    created_at: datetime
+    recall: float | None
+    latency_p95_ms: int | None
+    cost_usd: float | None
+    score_delta: float | None
+    vector_table_name: str
+    created_at: datetime | None
 
-class VersionHistoryResponse(BaseModel):
+class PipelineVersionsResponse(BaseModel):
     pipeline_id: UUID
     versions: list[PipelineVersionSummary]
 ```

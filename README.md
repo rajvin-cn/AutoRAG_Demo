@@ -3,7 +3,7 @@
 **Project Lead**: Mahesh Kumar
 **Guide**: Sudhanshu Kumar, Euron Consulting
 **Version**: v4.0 | **Status**: SOT Aligned | **Last Updated**: 01-Aug-2026 (IST)
-> 📊 **Project status: 122/130 tasks complete (94%)** — 8 OPEN: G-7 (jailbreak/injection red-team dataset, found 17-Jul-2026), G-8 (GuardrailPipeline dead-code review, found 31-Jul-2026), I-1..I-6 (post-demo follow-ups, found 26-Jul-2026) — see [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md)
+> 📊 **Project status: 123/132 tasks complete (93%)** — 7 OPEN: G-7 (jailbreak/injection red-team dataset, found 17-Jul-2026), I-1..I-6 (post-demo follow-ups, found 26-Jul-2026) — see [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md). G-8/G-9/G-10 (Citation Accuracy, cost accounting, canonical thresholds) plus two release blockers found in a follow-up Persistence Integrity Audit — **SEC-001** (deployment-authorization bypass, migration `0022`) and **P0-3** (Version Comparison fabricated-config bug) — were all found and fixed 02-Aug-2026; not counted in the 132 (technical-debt/correctness fixes, not new tracked features).
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green?logo=fastapi)

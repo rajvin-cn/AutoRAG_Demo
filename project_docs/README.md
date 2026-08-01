@@ -56,7 +56,7 @@ project_docs/
 
 ## Status — 107/109 Phase A–G tasks DONE, 2 OPEN, plus Version 4.0 delivered as post-MVP work (31-Jul-2026)
 
-Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 6/8 (75%) — **G-7, G-8 open** (G-8 added 31-Jul-2026: review dead-code `GuardrailPipeline`). **Version 4.0 (Apply Improvement / Optimizer / Immutable Versioned Indexes): delivered 20-Jul-2026**, tracked separately from the Phase A–G task board — see note below.
+Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 9/10 (90%) — **G-7 open** (jailbreak/injection red-team dataset); **G-8 done** 02-Aug-2026 (Citation Accuracy wired in as an informational metric — see `.claude/TASK_TRACKER.md`). **Version 4.0 (Apply Improvement / Optimizer / Immutable Versioned Indexes): delivered 20-Jul-2026**, tracked separately from the Phase A–G task board — see note below.
 
 > **Version 4.0 was not part of the original 108-task Phase A–G structure.** It was built afterward
 > as closed-loop optimization work (`OptimizerService`, migration 0016, 4 new API endpoints, the
