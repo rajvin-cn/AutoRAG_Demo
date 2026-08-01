@@ -14,10 +14,15 @@ import { deriveDiagnoserInsights } from "@/lib/diagnoser-insights";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
 import { FailureSummary } from "@/components/diagnoser/FailureSummary";
+import { PrimaryFailureTable } from "@/components/diagnoser/PrimaryFailureTable";
 import { RootCausePanel } from "@/components/diagnoser/RootCausePanel";
+import { ComponentStatusTable } from "@/components/diagnoser/ComponentStatusTable";
 import { RecommendationList } from "@/components/diagnoser/RecommendationList";
 import { EvidenceViewer } from "@/components/diagnoser/EvidenceViewer";
+import { RecommendedWorkflow } from "@/components/diagnoser/RecommendedWorkflow";
+import { SuccessCriteriaTable } from "@/components/diagnoser/SuccessCriteriaTable";
 import { FailedQuestionAnalysisPanel } from "@/components/diagnoser/FailedQuestionAnalysisPanel";
+import { isFailureCode } from "@/types";
 
 /**
  * Client-side Diagnoser Workspace (F-14; Chapter 28): pipeline selector, failure
@@ -143,75 +148,83 @@ export function DiagnoserWorkspace() {
         </div>
       ) : (
         <>
+          {/* EPIC-03 (02-Aug-2026): 8-section story order -- "what failed? why?
+              which component? what next?" -- instead of repeating raw metrics
+              the Evaluation page already showed. FailureSummary's badges stay
+              first as the at-a-glance status strip. */}
           <FailureSummary score={score} isLoading={isLoading} error={error} onRetry={refetch} />
 
           {score && (
             <>
-              <section aria-labelledby="diagnose-rootcause-heading">
-                <h2
-                  id="diagnose-rootcause-heading"
-                  className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3"
-                >
-                  Root Cause
-                </h2>
-                <RootCausePanel score={score} />
-              </section>
+              {/* 1. AI Diagnosis executive summary */}
+              <AIInsightsCard provider={insightsProvider} sources={["Evaluation", "Diagnoser"]} />
 
-              {diagnosis?.root_cause_analysis && (
-                <section aria-labelledby="diagnose-verdict-heading">
-                  <h2
-                    id="diagnose-verdict-heading"
-                    className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3"
-                  >
-                    Diagnoser Verdict
+              {/* 2. Primary Failure */}
+              {effectiveCodes[0] && isFailureCode(effectiveCodes[0]) && (
+                <section aria-labelledby="diagnose-primary-heading">
+                  <h2 id="diagnose-primary-heading" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
+                    Primary Failure
                   </h2>
-                  <div className="rounded-lg border border-border bg-accent/5 p-5 space-y-3">
-                    {diagnosis.confidence !== null && (
-                      <p className="text-xs text-text-3">
-                        Confidence:{" "}
-                        <span className="font-mono font-medium text-foreground">
-                          {(diagnosis.confidence * 100).toFixed(0)}%
-                        </span>
-                      </p>
-                    )}
-                    <p className="text-sm text-foreground">{diagnosis.root_cause_analysis}</p>
-                    {diagnosis.remediation_hint && (
-                      <p className="text-sm text-text-3">
-                        <span className="font-medium text-foreground">Remediation: </span>
-                        {diagnosis.remediation_hint}
-                      </p>
-                    )}
-                  </div>
+                  <PrimaryFailureTable code={effectiveCodes[0]} confidence={diagnosis?.confidence ?? null} />
                 </section>
               )}
 
-              <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-                <section aria-labelledby="diagnose-recs-heading">
-                  <h2
-                    id="diagnose-recs-heading"
-                    className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3"
-                  >
-                    Recommendations
-                  </h2>
-                  <RecommendationList codes={effectiveCodes} />
-                </section>
+              {/* 3. Root Cause Analysis */}
+              <section aria-labelledby="diagnose-rootcause-heading">
+                <h2 id="diagnose-rootcause-heading" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
+                  Root Cause Analysis
+                </h2>
+                <div className="space-y-4">
+                  <RootCausePanel score={score} />
+                  <ComponentStatusTable score={score} />
+                  {diagnosis?.root_cause_analysis && (
+                    <div className="rounded-lg border border-border bg-accent/5 p-5 space-y-2">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-text-3">Diagnoser Verdict</p>
+                      <p className="text-sm text-foreground">{diagnosis.root_cause_analysis}</p>
+                      {diagnosis.remediation_hint && (
+                        <p className="text-sm text-text-3">
+                          <span className="font-medium text-foreground">Remediation: </span>
+                          {diagnosis.remediation_hint}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </section>
 
-                <section aria-labelledby="diagnose-evidence-heading">
-                  <h2
-                    id="diagnose-evidence-heading"
-                    className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3"
-                  >
-                    Evidence
-                  </h2>
-                  <EvidenceViewer score={score} />
-                </section>
-              </div>
+              {/* 4. Evidence */}
+              <section aria-labelledby="diagnose-evidence-heading">
+                <h2 id="diagnose-evidence-heading" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
+                  Evidence
+                </h2>
+                <EvidenceViewer score={score} />
+              </section>
 
-              {/* "Send to Improver" was a standalone duplicate of AI Insights' own
-                  Next Best Action button below (both linked to /improve) -- removed
-                  02-Aug-2026, also fixed a real visual overlap with the floating
-                  ScrollToTop button in this exact corner. */}
-              <AIInsightsCard provider={insightsProvider} sources={["Evaluation", "Diagnoser"]} />
+              {/* 5 & 6. Recommendations (prioritized) */}
+              <section aria-labelledby="diagnose-recs-heading">
+                <h2 id="diagnose-recs-heading" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
+                  Recommended Actions
+                </h2>
+                <RecommendationList codes={effectiveCodes} pipelineId={pipeline?.id} />
+              </section>
+
+              {/* 7. Recommended Workflow */}
+              {pipeline && (
+                <section aria-labelledby="diagnose-workflow-heading">
+                  <h2 id="diagnose-workflow-heading" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
+                    Recommended Workflow
+                  </h2>
+                  <RecommendedWorkflow pipelineId={pipeline.id} />
+                </section>
+              )}
+
+              {/* 8. Success Criteria */}
+              <section aria-labelledby="diagnose-success-heading">
+                <h2 id="diagnose-success-heading" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
+                  Success Criteria
+                </h2>
+                <SuccessCriteriaTable score={score} />
+              </section>
             </>
           )}
         </>

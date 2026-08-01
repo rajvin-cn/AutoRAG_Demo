@@ -793,7 +793,10 @@ export type FailureCode = "F-01" | "F-02" | "F-03" | "F-04" | "F-05" | "F-06";
 export const FAILURE_CODE_INFO: Record<FailureCode, { label: string; description: string }> = {
   "F-01": { label: "Retrieval Miss", description: "Retrieved chunks were empty or all low-relevance." },
   "F-02": { label: "Context Overflow", description: "Compressed context exceeded the token budget." },
-  "F-03": { label: "Hallucination", description: "Faithfulness fell below the safety threshold." },
+  // Renamed from "Hallucination" 02-Aug-2026 per UX review -- enterprise users
+  // dislike the term; the F-03 code remains for engineers, this label is the
+  // human-readable one shown throughout the Diagnoser/Evaluation UI.
+  "F-03": { label: "Unsupported Answer", description: "Faithfulness fell below the safety threshold." },
   "F-04": { label: "Answer Incomplete", description: "Low answer quality despite grounded retrieval." },
   "F-05": { label: "Latency Spike", description: "p95 response latency exceeded the 3s SLA." },
   "F-06": { label: "Quality Drift", description: "Sustained multi-run score decline (not a single acute drop)." },

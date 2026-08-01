@@ -51,7 +51,7 @@ describe("FailureSummary", () => {
 
   it("renders a badge per recognized failure code", () => {
     render(<FailureSummary score={makeScore(["F-03", "F-05"])} />);
-    expect(screen.getByText("Hallucination")).toBeInTheDocument();
+    expect(screen.getByText("Unsupported Answer")).toBeInTheDocument();
     expect(screen.getByText("Latency Spike")).toBeInTheDocument();
   });
 

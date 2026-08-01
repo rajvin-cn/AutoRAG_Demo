@@ -234,3 +234,22 @@ export function buildConclusion(
   if (weakness) parts.push(weakness + ".");
   return parts.join(" ");
 }
+
+/**
+ * Failure-code severity/priority (EPIC-03, 02-Aug-2026) -- a rule-based
+ * classification, not backend-computed data. F-03 (Hallucination) and F-01
+ * (Retrieval Miss) are rated Critical/High because they directly cause
+ * deployment hard-blocks or empty answers; F-05 (Latency) is Low because it
+ * never blocks deployment on its own. Mirrors the existing "F-03 = critical
+ * status" treatment already used in lib/diagnoser-insights.ts, now shared
+ * across the Primary Failure table and the Recommendations priority column
+ * so the two never disagree on how serious a given code is.
+ */
+export const FAILURE_SEVERITY: Record<FailureCode, { severity: "Critical" | "Moderate" | "Low"; priority: "High" | "Medium" | "Low"; impact: string }> = {
+  "F-01": { severity: "Critical", priority: "High", impact: "No relevant context reaches the LLM — answers are ungrounded or empty." },
+  "F-02": { severity: "Moderate", priority: "Medium", impact: "Context is truncated — the answer may miss information that was retrieved but didn't fit." },
+  "F-03": { severity: "Critical", priority: "High", impact: "Deployment blocked (non-bypassable) — the answer may contain hallucinated claims." },
+  "F-04": { severity: "Moderate", priority: "Medium", impact: "Answer is grounded but incomplete — usable, but below the quality bar." },
+  "F-05": { severity: "Low", priority: "Low", impact: "Slower responses, but does not affect answer correctness or block deployment." },
+  "F-06": { severity: "Moderate", priority: "Medium", impact: "Quality trending down across runs — not yet a single acute failure." },
+};
