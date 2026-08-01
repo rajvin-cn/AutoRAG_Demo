@@ -4,6 +4,7 @@ import { Fragment, useState } from "react";
 import { Check, ChevronDown, ChevronRight, Copy } from "lucide-react";
 
 import { relativeTime } from "@/lib/format";
+import { auditCategory, auditSeverity, describeAuditEvent, SEVERITY_BADGE_CLASSES } from "@/lib/audit-insights";
 import type { AuditEvent } from "@/types";
 
 interface LogsTableProps {
@@ -66,7 +67,13 @@ export function LogsTable({ items, isLoading, error, onRetry }: LogsTableProps) 
             <tr className="border-b border-border">
               <th className="w-8 px-4 py-3" />
               <th className="px-4 py-3 font-medium">Timestamp</th>
+              <th className="px-4 py-3 font-medium" title="Derived from the event type -- not a separate stored field.">
+                Severity ⓘ
+              </th>
               <th className="px-4 py-3 font-medium">Event Type</th>
+              <th className="px-4 py-3 font-medium" title="Grouping derived from the event type: Pipeline, Ingestion, Evaluation, Deployment, or Security.">
+                Category ⓘ
+              </th>
               <th className="px-4 py-3 font-medium" title="Unique identifier for the pipeline execution or evaluation run this event belongs to.">
                 Run ID ⓘ
               </th>
@@ -98,8 +105,12 @@ export function LogsTable({ items, isLoading, error, onRetry }: LogsTableProps) 
                       {relativeTime(event.created_at)}
                     </td>
                     <td className="px-4 py-3">
+                      <SeverityBadge eventType={event.event_type} />
+                    </td>
+                    <td className="px-4 py-3">
                       <EventTypeBadge eventType={event.event_type} />
                     </td>
+                    <td className="px-4 py-3 text-xs text-text-3">{auditCategory(event.event_type)}</td>
                     <td className="px-4 py-3">
                       <CopyableId value={event.run_id} />
                     </td>
@@ -109,7 +120,14 @@ export function LogsTable({ items, isLoading, error, onRetry }: LogsTableProps) 
                   </tr>
                   {expanded && (
                     <tr className="border-b border-border/60 bg-accent/5/50">
-                      <td colSpan={5} className="px-4 py-3">
+                      <td colSpan={6} className="px-4 py-3">
+                        <p className="mb-2 text-sm text-foreground">{describeAuditEvent(event)}</p>
+                        <div className="mb-2 flex flex-wrap gap-4 text-[11px] text-text-3">
+                          <span>
+                            <span className="font-semibold text-text-2">Full timestamp:</span> {new Date(event.created_at).toLocaleString()}
+                          </span>
+                        </div>
+                        <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-text-3">Raw Payload</p>
                         <pre className="max-h-64 overflow-auto rounded-md bg-white/5 p-3 font-mono text-xs text-text-2">
                           {JSON.stringify(event.payload, null, 2)}
                         </pre>
@@ -148,6 +166,15 @@ function formatEventType(eventType: string): string {
     .split("_")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
+}
+
+export function SeverityBadge({ eventType }: { eventType: string }) {
+  const severity = auditSeverity(eventType);
+  return (
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${SEVERITY_BADGE_CLASSES[severity]}`}>
+      {severity}
+    </span>
+  );
 }
 
 export function EventTypeBadge({ eventType }: { eventType: string }) {

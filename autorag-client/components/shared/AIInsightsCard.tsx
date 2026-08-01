@@ -30,9 +30,9 @@ const STATUS_CHIP: Record<AIInsightStatus, { label: string; className: string; d
  * if a v5 LLM-backed provider is ever plugged in, per VERSION_5_ROADMAP.md
  * item 25 -- the card and its props stay the same either way.
  *
- * Deliberately used on only 5 pages (Observer, Diagnoser, Improver,
- * Evaluation Results, Deploy) -- pages where the underlying data already
- * aggregates enough signal for a summary to add value.
+ * Deliberately used only where the underlying data already aggregates
+ * enough signal for a summary to add value (Observer, Diagnoser, Improver,
+ * Evaluation Results, Deploy, Retrieval Explorer, Audit Logs, and growing).
  */
 export function AIInsightsCard({ provider, sources }: AIInsightsCardProps) {
   const [expanded, setExpanded] = useState(true);

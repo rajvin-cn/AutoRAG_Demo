@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { RefreshCw, List, GitCommitHorizontal } from "lucide-react";
 
 import { useAuditLog } from "@/hooks/use-audit-log";
@@ -11,7 +11,12 @@ import { AuditTimeline } from "@/components/audit/AuditTimeline";
 import { useAuditKpiMetrics } from "@/components/audit/AuditKpiStrip";
 import { Pagination } from "@/components/audit/Pagination";
 import { ExportCSVButton } from "@/components/audit/ExportCSVButton";
+import { ExportJSONButton } from "@/components/audit/ExportJSONButton";
+import { ExportAuditPDFButton } from "@/components/audit/ExportAuditPDFButton";
 import { WorkspaceHero } from "@/components/layout/WorkspaceHero";
+import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
+import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
+import { deriveAuditInsights } from "@/lib/audit-insights";
 import type { AuditEventType } from "@/types";
 
 /**
@@ -29,6 +34,7 @@ export function AuditLogsTable() {
 
   const { items, count, pageSize, isLoading, error, refetch } = useAuditLog({ eventType, runId, page });
   const { metrics: auditMetrics } = useAuditKpiMetrics();
+  const insightsProvider = useMemo(() => new RuleBasedInsightsProvider(deriveAuditInsights(items)), [items]);
 
   const handleApply = (filters: { eventType: AuditEventType | undefined; runId: string | undefined }) => {
     setEventType(filters.eventType);
@@ -42,9 +48,11 @@ export function AuditLogsTable() {
         category="Deployment"
         title="Audit Logs"
         description="Review a chronological, immutable history of pipeline lifecycle, deployment, and safety events for troubleshooting, compliance, and traceability."
-        snapshotTitle="Activity Summary"
+        snapshotTitle="Audit Summary"
         metrics={auditMetrics}
       />
+
+      <AIInsightsCard provider={insightsProvider} sources={["Audit Log"]} />
 
       <div className="flex justify-end">
         <button
@@ -88,7 +96,11 @@ export function AuditLogsTable() {
             Timeline
           </button>
         </div>
-        <ExportCSVButton items={items} />
+        <div className="flex gap-2">
+          <ExportCSVButton items={items} />
+          <ExportJSONButton items={items} />
+          <ExportAuditPDFButton items={items} />
+        </div>
       </div>
 
       {view === "table" ? (
