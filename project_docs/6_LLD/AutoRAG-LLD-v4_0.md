@@ -9,6 +9,18 @@
 > `autorag-server/app/routes/pipelines.py`, `app/services/optimizer_service.py`, `app/core/state.py`,
 > and migration `0016_pipeline_chunks_shared_table.py`.
 
+> **(Phase E2, 01-Aug-2026) Comparison wiring completed; live proof still pending.** `build_improvement_result()`
+> (`app/services/improvement_result.py`) — a typed v1-vs-v2 comparison producing `ImprovementResult{old_version,
+> new_version, old_run_id, new_run_id, metric_diff, recommendation}` — existed fully implemented but was never
+> called from anywhere (confirmed dead code via repo-wide grep). §8's `optimize()` design below is updated to show
+> the fix: a single `_stop()` exit path now calls `build_improvement_result()` whenever the loop stops after at
+> least one applied candidate. Verified by `mypy`/`ruff` (clean) and the full `test_apply_improvement.py` (9/9) +
+> `test_retry_routing.py` (8/8) suites against a real local Postgres. A live runtime attempt against the real dev
+> server (pipeline `Phase-E1-Attention-SmokeTest`) stopped at `blocked_faithfulness` (Faithfulness 0.50, below the
+> 0.70 hard floor) before a v2 was ever created — correct behavior per the loop's own safety rules, but it means
+> the full v1-to-v2 `build_improvement_result()` code path is statically verified, not yet runtime-proven
+> end-to-end. Also adds the AI Insights panel (client-side only, no new API surface — see Glossary).
+
 ---
 
 ## Table of Contents
@@ -502,6 +514,23 @@ class OptimizerService:
         Resumable at the iteration boundary: each pipeline_versions row
         commits before the next iteration begins (NOT a dedicated
         optimization_runs row -- no such table exists in the live schema).
+
+        (Phase E2, 01-Aug-2026) All 4 stop conditions above now funnel through
+        a single internal `_stop(reason, iteration, score)` exit path instead
+        of 4 separate inline `return` statements. `_stop()` tracks the FIRST
+        dispatched evaluation as the baseline (baseline_run_id, baseline_version)
+        and the most recently applied candidate's version (current_version) as
+        the loop runs. On exit, if at least one candidate was actually applied
+        (applied_any=True), `_stop()` calls
+        `build_improvement_result(db, organization_id, old_run_id=baseline_run_id,
+        new_run_id=source_run_id, old_version=baseline_version,
+        new_version=current_version)` and logs the resulting
+        `ImprovementResult.metric_diff` / `.recommendation` alongside the stop
+        reason (`optimizer.loop_comparison` log event). If no candidate was ever
+        applied (e.g. immediate `blocked_faithfulness` on iteration 1), `_stop()`
+        returns without a comparison — there is nothing to compare yet. This
+        closes the gap where `build_improvement_result()` was fully implemented
+        but never invoked by any caller.
         """
         ...
 
@@ -901,7 +930,8 @@ autorag-server/
 │   │   ├── llm_service.py       # Cost recording (Rule 86 SOT)
 │   │   ├── ecs_service.py
 │   │   ├── observer_service.py
-│   │   ├── optimizer_service.py # (v4.0, NEW) apply_and_evaluate(), optimize(), rollback()
+│   │   ├── optimizer_service.py # (v4.0, NEW) apply_and_evaluate(), optimize(), rollback(); (Phase E2) optimize()'s _stop() now calls build_improvement_result()
+│   │   ├── improvement_result.py # (Phase E2) build_improvement_result() — typed v1-vs-v2 comparison, wired 01-Aug-2026
 │   │   ├── cost_guardrail.py
 │   │   └── token_guardrail.py
 │   │
@@ -1019,7 +1049,11 @@ autorag-client/
 
 **Agent**: A specialized node in the LangGraph workflow that performs one part of the RAG pipeline.
 
+**AI Insights** *(Phase E2)*: A client-side-only panel (`lib/ai-insights.ts`'s `AIInsightsProvider` interface, implemented by `RuleBasedInsightsProvider`) that summarizes a page's own already-fetched data into a plain-language status, findings, and recommendations. Deterministic and synchronous — no LLM call, no new API endpoint. Rendered on the Observer, Diagnoser, Improver, Evaluation Results, and Deploy pages via a shared `AIInsightsCard` component.
+
 **Apply Improvement** *(v4.0)*: Directly applying an Improver candidate config via `OptimizerService.apply_and_evaluate()`.
+
+**ImprovementResult** *(Phase E2)*: `app/services/improvement_result.py`'s typed v1-vs-v2 comparison output (`old_version`, `new_version`, `old_run_id`, `new_run_id`, `metric_diff`, `recommendation`). Built by `build_improvement_result()`, now called from `OptimizerService.optimize()`'s `_stop()` exit path whenever the loop stops after applying at least one candidate.
 
 **Audit Log**: A permanent append-only record of all important actions.
 
@@ -1061,6 +1095,6 @@ autorag-client/
 
 **X-Trace-ID**: A unique identifier that travels with a request end-to-end, including through OptimizerService dispatches (v4.0).
 
-AutoRAG  |  LLD v4.0  |  Euron AI Product Engineering 2.0  |  21-Jul-2026
+AutoRAG  |  LLD v4.0  |  Euron AI Product Engineering 2.0  |  21-Jul-2026 (Phase E2 wiring + AI Insights added 01-Aug-2026)
 
 CONFIDENTIAL — For Engineering & Product Review

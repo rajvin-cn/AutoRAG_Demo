@@ -16,6 +16,18 @@ Version 4.0 · 21-Jul-2026 · Derived from PRD v4.0
 > Adds the real Version 4.0 Optimizer service layer and Immutable Versioned Indexes
 > architecture, verified against `autorag-server/app/services/optimizer_service.py` and
 > migration `0016_pipeline_chunks_shared_table.py`.
+>
+> **Updated 01-Aug-2026 (Phase E2)**: `OptimizerService.run_optimization_loop()`'s
+> `build_improvement_result()` comparison (§05) was fully implemented but never invoked anywhere
+> in the codebase (confirmed dead code via a full evidence audit) — now wired into the loop's
+> single exit path, so a real v1-vs-v2 `metric_diff` + `recommendation` is computed and logged
+> once a candidate is applied. Verified via `mypy`, `ruff`, and the existing integration/unit
+> suites against a real local Postgres instance. A live runtime-validation attempt against a real
+> pipeline completed but stopped at the `blocked_faithfulness` condition before ever creating a
+> v2 — correct behavior, but it means the full v1→v2→compare→recommend cycle remains statically
+> verified and unit-tested, not yet proven end-to-end against live data. Also added: an **AI
+> Insights** panel (§03, Layer 1) on five dashboard screens — deterministic, client-side, no LLM
+> call, no new backend endpoint.
 
 ---
 
@@ -87,8 +99,10 @@ Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
 │ ├─ Pipeline Configurator (6-question wizard)                    │
 │ ├─ Approval Queue (human review)                                │
 │ ├─ Observer Dashboard (trends, alerts)                          │
-│ └─ (v4.0) Pipeline Evolution (/evolution — Timeline, Versions,  │
-│           Rollback)                                              │
+│ ├─ (v4.0) Pipeline Evolution (/evolution — Timeline, Versions,  │
+│ │         Rollback)                                              │
+│ └─ (Phase E2) AI Insights panel — Observer, Diagnoser, Improver, │
+│           Evaluation Results, Deploy; client-side, no LLM call   │
 └─────────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────┐
@@ -239,6 +253,12 @@ Repeat apply_and_evaluate() until:
 Every iteration writes eval_started/eval_completed audit_log events
   (NOT a dedicated `optimization_runs` row — no such table exists in the live
   schema, confirmed 26-Jul-2026; see the correction note under §04)
+  ↓
+(Phase E2, 01-Aug-2026) Once ANY candidate has been applied, every stop point
+  calls build_improvement_result() -- compares the baseline run (v1) against
+  the latest run, logs {metric_diff, recommendation} as `optimizer.loop_comparison`.
+  Previously implemented but never called (dead code) -- now wired into the
+  loop's single exit path. No new table or endpoint added; log-event only.
 ```
 
 | Agent | Input | Output | v4.0 Change |
@@ -705,6 +725,8 @@ The architecture delivered Phase 1 MVP (26 June 2026) on ECS Fargate with zero K
 
 **Adversarial Q&A**: A set of 10 unanswerable questions used to test if the pipeline hallucinates (invents answers). Essential for safety validation.
 
+**AI Insights** *(Phase E2)*: A shared dashboard component on five screens (Observer, Diagnoser, Improver, Evaluation Results, Deploy) that derives a Summary, Key Findings, Recommendations, and one Next Best Action entirely client-side from data the page already fetched. Deterministic; no LLM call, no new backend endpoint.
+
 **Apply Improvement** *(v4.0)*: Directly applying an Improver agent's recommended configuration via `OptimizerService` — rebuilds the index and re-evaluates without manual re-implementation.
 
 **Audit Log**: A permanent, append-only record of every action. Nothing can be modified or deleted—only appended.
@@ -761,6 +783,6 @@ The architecture delivered Phase 1 MVP (26 June 2026) on ECS Fargate with zero K
 
 **X-Trace-ID**: A unique identifier that travels with a request from API → LangGraph → logs → metrics, including through OptimizerService dispatches (v4.0).
 
-AutoRAG  |  Architecture v4.0  |  Euron AI Product Engineering 2.0  |  21-Jul-2026
+AutoRAG  |  Architecture v4.0  |  Euron AI Product Engineering 2.0  |  21-Jul-2026 (Phase E2 update 01-Aug-2026)
 
 CONFIDENTIAL — For Engineering & Product Review

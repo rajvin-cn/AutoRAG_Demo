@@ -6,6 +6,15 @@
 > Adds the real Version 4.0 Optimizer service layer and Immutable Versioned Indexes, verified
 > against `autorag-server/app/services/optimizer_service.py` and migration
 > `0016_pipeline_chunks_shared_table.py`.
+>
+> **Updated 01-Aug-2026 (Phase E2)**: the Optimizer loop's `build_improvement_result()`
+> comparison was fully implemented but never invoked anywhere (dead code, confirmed via a full
+> evidence audit) — now wired into the loop's stop path (see "Scenario: Bounded Autonomous
+> Optimization" below). A live runtime-validation attempt against a real pipeline completed but
+> stopped at `blocked_faithfulness` before ever applying a candidate — correct per the loop's own
+> rules, but the full v1→v2→compare→recommend cycle remains statically verified, not yet
+> runtime-proven end-to-end. Also added: an **AI Insights** panel on five dashboard screens
+> (Layer 1) — deterministic, client-side, no LLM call.
 
 ---
 
@@ -43,6 +52,9 @@ Each layer is independent; changes in one layer don't require changes in others.
 │  │     - OptimizationTimeline.tsx                          │         │
 │  │     - VersionHistoryTable.tsx                            │         │
 │  │     - RollbackButton.tsx                                 │         │
+│  │ • (Phase E2) AI Insights panel — Observer, Diagnoser,    │         │
+│  │     Improver, Evaluation Results, Deploy; client-side,   │         │
+│  │     no LLM call, no new backend endpoint                 │         │
 │  └────────────────────────┬───────────────────────────────┘         │
 └───────────────────────────┼───────────────────────────────────────┘
                             │ HTTPS + JSON
@@ -589,6 +601,16 @@ requires any of the above.
 3. Every iteration emits its own eval_started / eval_completed
    audit_log events + CostGuardrail / TokenGuardrail checks
    ↓
+3.5. (Phase E2, 01-Aug-2026) At the stop point, IF at least one
+   candidate was applied (baseline v1 exists + a v2+ was created):
+   build_improvement_result() compares baseline vs. latest run,
+   logs {metric_diff, recommendation} as `optimizer.loop_comparison`.
+   Previously implemented but never called anywhere (dead code,
+   found via evidence audit) -- now wired into this single exit path.
+   A live attempt this session stopped at blocked_faithfulness before
+   ever applying a candidate, so this path is unit-tested and
+   statically verified but not yet exercised against a real v2.
+   ↓
 4. Final response: iteration count, stop reason, best version found
    ↓
 5. User reviews full run on /evolution's OptimizationTimeline;
@@ -713,6 +735,8 @@ Supabase (PostgreSQL, Vector, Storage)
 
 # Glossary of Technical Terms
 
+**AI Insights** *(Phase E2)*: A shared dashboard component on five screens (Observer, Diagnoser, Improver, Evaluation Results, Deploy) that derives a Summary, Key Findings, Recommendations, and one Next Best Action entirely client-side from data the page already fetched. Deterministic; no LLM call, no new backend endpoint.
+
 **Apply Improvement** *(v4.0)*: Directly applying an Improver agent's recommended configuration via `OptimizerService` — rebuilds the index and re-evaluates without manual re-implementation.
 
 **Audit Log**: Append-only record of every action. Can only be read or written to—never modified or deleted.
@@ -757,6 +781,6 @@ Supabase (PostgreSQL, Vector, Storage)
 
 **X-Trace-ID**: Unique identifier following a request from API → LangGraph → logs → metrics, including through Optimizer dispatches (v4.0).
 
-AutoRAG  |  HLD v4.0  |  Euron AI Product Engineering 2.0  |  21-Jul-2026
+AutoRAG  |  HLD v4.0  |  Euron AI Product Engineering 2.0  |  21-Jul-2026 (Phase E2 update 01-Aug-2026)
 
 CONFIDENTIAL — For Engineering & Product Review

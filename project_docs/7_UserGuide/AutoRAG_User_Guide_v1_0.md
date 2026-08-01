@@ -49,6 +49,7 @@
   - [Chapter 24: Find Help and Documentation](#chapter-24-find-help-and-documentation)
   - [Chapter 25: Troubleshooting](#chapter-25-troubleshooting)
 - [Appendix A: Navigation Reference](#appendix-a-navigation-reference)
+- [Appendix B: Understanding the Autonomous Improvement Loop](#appendix-b-understanding-the-autonomous-improvement-loop)
 
 ---
 
@@ -1543,5 +1544,101 @@ Every sidebar section and screen, and where each is covered in this guide.
 | System | System Health | [Chapter 22](#chapter-22-check-system-health) |
 | System | Settings | [Chapter 23](#chapter-23-configure-settings) |
 | System | Documentation | [Chapter 24](#chapter-24-find-help-and-documentation) |
+
+[⬆ Back to Top](#table-of-contents)
+
+---
+
+# Appendix B: Understanding the Autonomous Improvement Loop
+
+This is a conceptual guide, not a step-by-step procedure — it exists to explain the story behind
+what you did in [Part 5 — Improve](#part-5--improve), not to introduce a new screen. If you
+followed Chapters 16–18 with the Attention paper, you already walked through a version of this
+loop yourself.
+
+> **Note on the numbers below**: the example in this appendix is **illustrative**, not a real
+> AutoRAG run. Treat every score as a placeholder standing in for whatever your own pipeline
+> produces — do not expect to see exactly 0.61 → 0.82 on your own data.
+
+### What the loop actually does
+
+When a pipeline scores too low to deploy, AutoRAG doesn't just report the failure — it tries to
+fix it automatically, evaluate the fix, and tell you whether the fix actually helped, without
+you having to manually re-run anything:
+
+```mermaid
+flowchart TD
+    A[Evaluate Pipeline v1] --> B{Deploy-eligible?}
+    B -->|Yes| Z[Done -- no loop needed]
+    B -->|No, and safe to retry| C[Observer]
+    C --> D[Diagnoser: find root cause]
+    D --> E[Improver: propose a fix]
+    E --> F[Create immutable Pipeline v2]
+    F --> G[Automatically evaluate v2]
+    G --> H[Compare v1 vs v2]
+    H --> I[Deployment recommendation]
+```
+
+### Illustrative example
+
+**Before optimization — Pipeline v1**
+
+| Metric | Value |
+|---|---|
+| Unified Score | 0.61 |
+| Faithfulness | 0.84 |
+| Context Recall | 0.58 |
+| Deployment Decision | ❌ Not Ready |
+
+**What AutoRAG detected**
+
+- **Observer**: flagged low retrieval recall.
+- **Diagnoser**: root cause — chunk size too large, Top-K too small, reranker disabled.
+- **Improver**: generated Pipeline v2 with chunk size 1200 → 800, Top-K 5 → 10, reranker
+  disabled → enabled.
+
+**After automatic re-evaluation — Pipeline v2**
+
+| Metric | v1 | v2 |
+|---|---|---|
+| Unified Score | 0.61 | 0.82 |
+| Faithfulness | 0.84 | 0.88 |
+| Context Recall | 0.58 | 0.79 |
+
+**Deployment recommendation**: Deploy Pipeline v2 — improved quality, better retrieval, no
+regression on any metric.
+
+### When the loop does NOT run
+
+The autonomous loop is not triggered for every evaluation — only when all of the following are
+true:
+
+- Unified Score falls below the retry threshold (below 0.85, per the gate table in
+  [Chapter 1's Core Concepts](#core-concepts)).
+- Faithfulness still meets the minimum safety threshold (0.70) — a Faithfulness failure is a hard
+  block, and AutoRAG does **not** attempt to auto-fix a hallucinating pipeline; it stops and
+  requires a person to look at it.
+- Automatic optimization is enabled for your environment.
+
+If any of these aren't true, AutoRAG ends the evaluation without creating a new pipeline
+version. If you evaluate a pipeline and never see a v2 appear, this is almost always why — check
+[Chapter 14's gate table](#core-concepts) first to see which condition your run actually hit.
+
+### How do I know it worked?
+
+Rather than guessing, check these exact pages for real evidence:
+
+| Evidence | Where to look |
+|---|---|
+| Pipeline v2 was created | [Evolution History](#chapter-18-review-evolution-history) |
+| v2 was evaluated | [Evaluation Center](#chapter-14-read-the-evaluation-results) |
+| v1 vs v2 comparison | [Evolution History](#chapter-18-review-evolution-history) |
+| Why the loop made the changes it did | [Diagnoser](#chapter-16-understand-why-a-pipeline-underperforms) and [Improver](#chapter-17-apply-an-improvement) |
+| Deployment recommendation | [Deployment Center](#chapter-19-deploy-a-pipeline) |
+
+If any of these show nothing, the loop either hasn't run yet for that pipeline, or stopped early
+for one of the reasons above — not a bug.
+
+[⬆ Back to Top](#table-of-contents)
 
 [⬆ Back to Top](#table-of-contents)

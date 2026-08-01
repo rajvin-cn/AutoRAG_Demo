@@ -6,7 +6,7 @@ Product Requirements Document  ·  v4.0
 
 9-Agent LangGraph Architecture  ·  Advanced Chunking  ·  Supabase Stack  ·  Configurable Provider Chain  ·  ECR + ECS Fargate  ·  Apply Improvement / Optimizer
 
-Version 4.0   |   21-Jul-2026 (line-by-line rewrite against live codebase; ADR-011 threshold correction applied 31-Jul-2026)   |   CONFIDENTIAL
+Version 4.0   |   21-Jul-2026 (line-by-line rewrite against live codebase; ADR-011 threshold correction applied 31-Jul-2026; Phase E2 wiring + AI Insights added 01-Aug-2026)   |   CONFIDENTIAL
 
 Euron AI Product Engineering 2.0   |   For Engineering & Product Review
 
@@ -18,6 +18,22 @@ CONFIDENTIAL  ·  © 2026 Euron AI Product Engineering  ·  All Rights Reserved
 > `autorag-server/app/services/optimizer_service.py`, migration `0016_pipeline_chunks_shared_table.py`,
 > and the real `/evolution` frontend page. Every v3.0 section is retained; changes are marked
 > **(v4.0)** inline rather than silently rewritten, so reviewers can see exactly what's new.
+>
+> **Updated 01-Aug-2026 (Phase E2)**: two further real, shipped additions, marked **(Phase E2)**
+> inline below. (1) `OptimizerService.run_optimization_loop()`'s `build_improvement_result()`
+> v1-vs-v2 comparison was fully implemented but never called anywhere (confirmed dead code via a
+> full evidence audit) — it is now wired into the loop's stop path, so a real comparison +
+> recommendation is computed and logged once a candidate is applied. (2) An **AI Insights**
+> panel — deterministic, rule-based, no LLM call — was added to five workspaces (Observer,
+> Diagnoser, Improver, Evaluation Results, Deploy), see §15.1. A live runtime-validation attempt
+> against a real pipeline this same session completed successfully but stopped at
+> `blocked_faithfulness` (Unified Score 0.481, Faithfulness 0.50) before ever reaching the
+> apply-candidate step — correct behavior per the loop's own stop conditions, but it means a real
+> v1-created→v2-created→compared cycle is still **statically verified, not yet runtime-proven**
+> end to end. See §8.8's Phase E2 subsection for full detail. The Pipeline Lifecycle page and
+> Executive PDF Validation Report proposed alongside this work were evaluated and explicitly
+> deferred to Version 4.1 (EPIC-07, `.claude/docs/roadmap/VERSION_5_ROADMAP.md` — gitignored,
+> not committed) — not implemented in this document's v4.0 scope.
 
 # Table of Contents
 
@@ -371,6 +387,30 @@ The v3.0 loop stopped at F7's approval queue: a human reviewed a diff, and if ap
 **Why this required a new DB architecture**: applying a candidate configuration means rebuilding the vector index. Doing that safely — without any risk of one version's rebuild overwriting another version's rows — required the Immutable Versioned Indexes architecture (migration 0016, §10.2), not just new API routes.
 
 **Why this is not a new LangGraph agent**: `OptimizerService` (`app/services/optimizer_service.py`) is a services-layer component that re-dispatches the existing, unmodified 9-agent graph. See §7.2.
+
+**(Phase E2, 01-Aug-2026) Comparison wiring completed, live proof still pending.** A same-session
+evidence audit of `OptimizerService.run_optimization_loop()` found every architectural claim in
+this section held up under direct code inspection (graph topology, `pipeline_versions`
+immutability, the `AUTO_OPTIMIZATION_ENABLED` gate, same-graph-builder re-dispatch) — but found
+`build_improvement_result()` (the typed v1-vs-v2 `metric_diff` + `recommendation` object,
+`app/services/improvement_result.py`) was fully implemented and never called anywhere in the
+codebase. This has been fixed: the loop now tracks its baseline run (v1) and, once at least one
+candidate has been applied, builds and logs the comparison at every stop point
+(`optimizer.loop_comparison` log event) — closing the gap without adding a new endpoint, table,
+or UI. Verified via `mypy`, `ruff`, and the existing `test_apply_improvement.py` /
+`test_retry_routing.py` suites (9 + 8 tests) run against a real local Postgres instance, all
+passing.
+
+A live runtime-validation attempt was made the same session (`POST
+/pipelines/{id}/optimize` against a real pipeline with real Gemini/EURI API calls). It completed
+without error or timeout, but stopped at the `blocked_faithfulness` condition (Unified Score
+0.481, Faithfulness 0.50 — genuinely below the 0.70 hard floor) before ever applying a candidate,
+so no v2 was created on this attempt. This is the loop working *correctly* — Faithfulness is a
+non-bypassable hard block even mid-loop (§12.1) — but it means the full v1-created →
+Diagnoser/Improver → v2-created → v2-evaluated → compared → recommendation cycle remains
+**statically verified and unit-tested, but not yet proven end-to-end against real production
+data**. Do not treat Apply Improvement / Optimize as fully live-validated until a future attempt
+completes past this point with a real v2 row.
 
 
 ## 8.9  Golden Dataset & Evaluation Workflow — Clarification (26-Jul-2026)
@@ -742,7 +782,12 @@ The Next.js dashboard ships with 19 task-tracked screens across five workflows, 
 | --- | --- | --- |
 | Pipeline Evolution | `/evolution` | `PipelineEvolutionWorkspace.tsx` — hosts `OptimizationTimeline.tsx` (visual per-iteration timeline of an Optimize run), `VersionHistoryTable.tsx` (queryable table backed by `GET /pipelines/{id}/versions`), and `RollbackButton.tsx` (wired to `POST /pipelines/{id}/rollback`) |
 
-> **Backlog (post-launch)**: Social Login (OAuth), Billing page — not in scope.
+**(Phase E2, 01-Aug-2026) AI Insights panel** — a shared component (`components/shared/AIInsightsCard.tsx`, backed by `lib/ai-insights.ts`'s `RuleBasedInsightsProvider`) added to the bottom of five existing screens: Observer Dashboard, Diagnoser Workspace, Improver Workspace, Evaluation Center's Results tab, and Deployment Center. Not a new screen — no new route. Renders a Summary, Key Findings, Recommendations, and one Next Best Action, computed entirely client-side from data the page already fetched. Explicitly no LLM call and no new backend endpoint — the card's own footer states "No LLM used — 100% deterministic" as a permanent disclosure. Architected behind an `AIInsightsProvider` interface so a future Version 5 LLM-backed provider could be substituted without changing the card or its callers.
+
+> **Backlog (post-launch)**: Social Login (OAuth), Billing page — not in scope. **(Phase E2)** A
+> unified "Pipeline Lifecycle" tab (EPIC-07) and an auto-generated Executive PDF Validation
+> Report were designed in detail this session and explicitly deferred to Version 4.1 — see
+> `.claude/docs/roadmap/VERSION_5_ROADMAP.md` (gitignored) for the full spec.
 
 
 ### 15.2  Design System Summary
@@ -896,6 +941,8 @@ Blockers: raised by Wednesday EOD in #autorag-eng — Engineering Lead unblocks 
 
 **Adversarial Q&A**: A set of 10 unanswerable questions used to test if the pipeline hallucinates (invents answers). If the pipeline fabricates an answer to any unanswerable question, it is blocked from deployment.
 
+**AI Insights** *(Phase E2)*: A shared UI panel on five workspaces (Observer, Diagnoser, Improver, Evaluation Results, Deploy) that summarizes the page's own already-fetched metrics into plain language — Summary, Key Findings, Recommendations, Next Best Action. Deterministic and rule-based; no LLM call.
+
 **Apply Improvement** *(v4.0)*: Directly applying an Improver agent's recommended configuration to a pipeline — rebuilding the index and re-evaluating via `OptimizerService`, without manual developer re-implementation. `POST /pipelines/{id}/apply-improvement`.
 
 **Audit Log**: A permanent, append-only record of all important actions. Changes to the audit log are forbidden — it's only possible to add new entries, never to modify or delete existing ones.
@@ -948,6 +995,6 @@ Blockers: raised by Wednesday EOD in #autorag-eng — Engineering Lead unblocks 
 
 **Vector Database**: A database optimized for storing and searching numerical vectors (embeddings).
 
-AutoRAG  |  PRD v4.0  |  Euron AI Product Engineering 2.0  |  21-Jul-2026
+AutoRAG  |  PRD v4.0  |  Euron AI Product Engineering 2.0  |  21-Jul-2026 (Phase E2 update 01-Aug-2026)
 
 CONFIDENTIAL — For Engineering & Product Review
