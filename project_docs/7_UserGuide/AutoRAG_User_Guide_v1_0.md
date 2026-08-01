@@ -1235,9 +1235,13 @@ the previous version if the change didn't help.
 
 ### AI Insights
 
-The **AI Insights** panel at the bottom of this page summarizes how many configuration changes
-are proposed and why, then offers **Queue for Evaluation** as its Next Best Action — the same
-step you're about to take manually in step 4 below.
+The **AI Improvement Summary** at the top of this page connects the story across pages: what
+Evaluation found, what Diagnoser classified, and what change is being proposed here, in one
+sentence — followed by a Pipeline Journey strip showing where you are in the loop. If no failure
+was found for this run, the Configuration Comparison section says so explicitly ("Not Generated")
+rather than repeating the current configuration as if something had changed. Below that, the
+panel offers **Queue for Evaluation** as its Next Best Action — the same step you're about to
+take manually in step 4 below.
 
 ### Expected Outcome
 

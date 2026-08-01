@@ -153,7 +153,7 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
                           "group flex h-9 items-center gap-2.5 rounded-xl px-2.5 text-sm transition-all motion-safe:duration-150",
                           collapsed && "justify-center px-0",
                           active
-                            ? "bg-orange-600 font-bold text-white shadow-lg shadow-orange-600/30"
+                            ? "sidebar-active-pulse bg-orange-600 font-bold text-white shadow-lg shadow-orange-600/30"
                             : "font-[450] text-stone-400 hover:bg-stone-900/90 hover:text-stone-100",
                         )}
                       >
