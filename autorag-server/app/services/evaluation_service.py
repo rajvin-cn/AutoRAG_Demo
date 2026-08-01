@@ -314,12 +314,16 @@ class EvaluationService:
     ) -> tuple[str, bool]:
         """Determine deployment gate from evaluation results.
 
-        4 gates (CLAUDE.md §9 + evaluator-standards.md §3–5), thresholds sourced
-        from config/production/slo.yaml's deployment_gate (Rule 86 — never
-        hardcoded; see ADR-011 for the 30-Jul-2026 threshold change):
-            deploy      — score ≥ 0.85, faithfulness ≥ hard floor, adversarial pass
-            hitl        — 0.70 ≤ score < 0.85, requires human approval
-            retry       — score < 0.70, triggers Diagnoser → Improver loop
+        4 gates (CLAUDE.md §9 + evaluator-standards.md §3–5), all 4 thresholds
+        sourced from config/production/slo.yaml's deployment_gate (Rule 86 —
+        never hardcoded). unified_score_min/unified_score_hitl routed through
+        slo_config as of G-10 (02-Aug-2026, .claude/specs/unified-score.md §9)
+        — previously hardcoded as 0.85/0.70 literals despite slo.yaml already
+        defining these exact keys. faithfulness_hard_floor/adversarial_pass_rate
+        changed 30-Jul-2026, see ADR-011:
+            deploy      — score ≥ unified_score_min (0.85), faithfulness ≥ hard floor, adversarial pass
+            hitl        — unified_score_hitl ≤ score < unified_score_min (0.70–0.84), requires human approval
+            retry       — score < unified_score_hitl (0.70), triggers Diagnoser → Improver loop
             hard_block  — faithfulness < hard floor OR adversarial_pass_rate < gate
 
         Hard blocks have highest precedence. A score of 0.95 with faithfulness
@@ -343,10 +347,11 @@ class EvaluationService:
         if adversarial_pass_rate < gate_config["adversarial_pass_rate"]:
             return ("hard_block", False)
 
-        # Standard routing gates
-        if unified_score >= 0.85:
+        # Standard routing gates (G-10, 02-Aug-2026: read from slo_config instead
+        # of hardcoded 0.85/0.70 — see .claude/specs/unified-score.md §9)
+        if unified_score >= gate_config["unified_score_min"]:
             return ("deploy", False)
-        if 0.70 <= unified_score < 0.85:
+        if gate_config["unified_score_hitl"] <= unified_score < gate_config["unified_score_min"]:
             return ("hitl", True)
         return ("retry", False)
 

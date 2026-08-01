@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from sqlalchemy import Float, cast, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config_loader import slo_config
 from app.models.batch_evaluation import BatchEvaluation, BatchRun
 from app.models.evaluation_dataset import EvaluationDatasetVersion
 from app.models.evaluation_run import EvaluationRun
@@ -336,10 +337,13 @@ class BatchEvaluationRepository:
         result = await self._session.execute(stmt)
         counts_by_status: dict[str, int] = dict(result.tuples().all())
 
+        # G-10 (02-Aug-2026): threshold read from slo_config instead of a
+        # hardcoded 0.70 literal -- see .claude/specs/unified-score.md §9.
+        _low_score_floor = slo_config["deployment_gate"]["unified_score_hitl"]
         score_stmt = (
             select(
                 func.avg(EvaluationRun.unified_score),
-                func.count(EvaluationRun.id).filter(EvaluationRun.unified_score < 0.70),
+                func.count(EvaluationRun.id).filter(EvaluationRun.unified_score < _low_score_floor),
             )
             .select_from(BatchEvaluation)
             .join(EvaluationRun, EvaluationRun.id == BatchEvaluation.evaluation_run_id)

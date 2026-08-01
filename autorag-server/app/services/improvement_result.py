@@ -18,6 +18,7 @@ from dataclasses import dataclass
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config_loader import slo_config
 from app.models.evaluation_run import EvaluationRun
 from app.repositories.evaluation_repository import EvaluationRepository
 
@@ -53,7 +54,9 @@ def _recommend(*, old_score: float | None, new_run: EvaluationRun) -> str:
     new_score = float(new_run.unified_score) if new_run.unified_score is not None else None
     if new_score is None:
         return "reject"
-    if new_score >= 0.70:
+    # G-10 (02-Aug-2026): read from slo_config instead of a hardcoded 0.70
+    # literal -- see .claude/specs/unified-score.md §9.
+    if new_score >= slo_config["deployment_gate"]["unified_score_hitl"]:
         return "hitl_required"
     if old_score is not None and new_score <= old_score:
         return "no_improvement"

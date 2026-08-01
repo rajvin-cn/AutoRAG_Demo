@@ -475,7 +475,14 @@ class OptimizerService:
                     stop_reason = "blocked_faithfulness"
                 elif score is not None and score >= target_score:
                     stop_reason = "target_reached"
-                elif score is not None and 0.70 <= score < 0.85:
+                elif (
+                    score is not None
+                    # G-10 (02-Aug-2026): read from slo_config instead of hardcoded
+                    # 0.70/0.85 literals -- see .claude/specs/unified-score.md §9.
+                    and slo_config["deployment_gate"]["unified_score_hitl"]
+                    <= score
+                    < slo_config["deployment_gate"]["unified_score_min"]
+                ):
                     stop_reason = "hitl_required"
 
                 if stop_reason:

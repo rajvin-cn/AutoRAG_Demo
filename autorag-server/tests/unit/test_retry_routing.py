@@ -72,6 +72,30 @@ def test_route_evaluator_adversarial_fail_goes_to_end() -> None:
     assert _route_after_evaluator(state) == END
 
 
+def test_route_evaluator_reads_thresholds_from_slo_config(monkeypatch) -> None:
+    """G-10 (02-Aug-2026): unified_score_min/unified_score_hitl must actually
+    propagate from slo_config, not be shadowed by hardcoded literals. This is
+    the regression test for .claude/specs/unified-score.md's G-10 finding --
+    prior to this fix, changing slo_config here would have had zero effect on
+    _route_after_evaluator's routing decision."""
+    import app.core.workflow as workflow_module
+
+    patched_gate = dict(workflow_module.slo_config["deployment_gate"])
+    patched_gate["unified_score_min"] = 0.90
+    patched_gate["unified_score_hitl"] = 0.80
+    monkeypatch.setitem(workflow_module.slo_config, "deployment_gate", patched_gate)
+
+    state = _base()
+    state["unified_score"] = 0.87  # below the patched 0.90 deploy floor
+    assert _route_after_evaluator(state) == "hitl"
+
+    state["unified_score"] = 0.75  # below the patched 0.80 hitl floor
+    assert _route_after_evaluator(state) == "observer"
+
+    state["unified_score"] = 0.92  # above the patched 0.90 deploy floor
+    assert _route_after_evaluator(state) == "deployer"
+
+
 # ─── _route_after_observer — retry termination ───────────────────────────────
 
 def test_route_observer_goes_to_diagnoser_when_retries_remain() -> None:

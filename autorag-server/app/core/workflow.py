@@ -135,12 +135,16 @@ def _route_after_evaluator(state: GraphState) -> str:
     1. Safety override (guardrail_blocked) — highest priority
     2. Faithfulness hard block (< deployment_gate.faithfulness_hard_floor) — non-bypassable
     3. Adversarial block (pass_rate < deployment_gate.adversarial_pass_rate)
-    4. Deploy gate (>= 0.85)
-    5. HITL gate (0.70–0.84)
-    6. Retry loop (< 0.70)
+    4. Deploy gate (>= deployment_gate.unified_score_min)
+    5. HITL gate (deployment_gate.unified_score_hitl <= score < unified_score_min)
+    6. Retry loop (< deployment_gate.unified_score_hitl)
 
-    Hard-block thresholds sourced from config/production/slo.yaml (Rule 86 —
-    never hardcoded). Changed 30-Jul-2026, see ADR-011.
+    All 5 thresholds sourced from config/production/slo.yaml's deployment_gate
+    (Rule 86 — never hardcoded). Deploy/HITL thresholds routed through
+    slo_config as of G-10 (02-Aug-2026, .claude/specs/unified-score.md §9) —
+    previously hardcoded as 0.85/0.70 literals here despite slo.yaml defining
+    unified_score_min/unified_score_hitl for this exact purpose. Faithfulness/
+    adversarial thresholds changed 30-Jul-2026, see ADR-011.
     """
     if state.get("guardrail_blocked"):
         return END  # type: ignore[return-value]
@@ -158,9 +162,9 @@ def _route_after_evaluator(state: GraphState) -> str:
         return END  # type: ignore[return-value]
 
     score = state.get("unified_score") or 0.0
-    if score >= 0.85:
+    if score >= gate_config["unified_score_min"]:
         return "deployer"
-    if score >= 0.70:
+    if score >= gate_config["unified_score_hitl"]:
         return "hitl"  # human approval required (SendGrid + Twilio — task F-8)
     return "observer"  # retry loop: observer → diagnoser → improver → ingestion
 

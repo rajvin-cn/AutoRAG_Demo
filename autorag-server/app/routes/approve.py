@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import get_current_user
 from app.auth.schemas import AuthenticatedUser
+from app.core.config_loader import slo_config
 from app.core.database import get_db
 from app.core.dependencies import get_organization_id, get_trace_id
 from app.repositories.audit_log_repository import AuditLogRepository
@@ -55,25 +56,29 @@ async def submit_approval(
             "request_id": trace_id,
         }
 
-    # Verify the run is actually in the HITL range before accepting approval
+    # Verify the run is actually in the HITL range before accepting approval.
+    # Thresholds sourced from slo.yaml (G-10, 02-Aug-2026 — previously hardcoded
+    # 0.85/0.70 here despite slo.yaml defining these exact keys; see
+    # .claude/specs/unified-score.md §9).
+    gate_config = slo_config["deployment_gate"]
     unified_score = run.unified_score or 0.0
-    if unified_score >= 0.85:
+    if unified_score >= gate_config["unified_score_min"]:
         return {
             "status": "error",
             "data": None,
             "error": {
                 "code": "HITL_NOT_REQUIRED",
-                "message": f"Score {unified_score:.3f} >= 0.85; autonomous deploy eligible.",
+                "message": f"Score {unified_score:.3f} >= {gate_config['unified_score_min']}; autonomous deploy eligible.",
             },
             "request_id": trace_id,
         }
-    if unified_score < 0.70:
+    if unified_score < gate_config["unified_score_hitl"]:
         return {
             "status": "error",
             "data": None,
             "error": {
                 "code": "SCORE_TOO_LOW",
-                "message": f"Score {unified_score:.3f} < 0.70; deploy blocked. Run Diagnoser.",
+                "message": f"Score {unified_score:.3f} < {gate_config['unified_score_hitl']}; deploy blocked. Run Diagnoser.",
             },
             "request_id": trace_id,
         }

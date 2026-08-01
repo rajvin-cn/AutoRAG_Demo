@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth.dependencies import get_current_user
 from app.auth.schemas import AuthenticatedUser
 from app.core.config import settings
+from app.core.config_loader import slo_config
 from app.core.database import AsyncSessionLocal, get_db
 from app.core.dependencies import get_organization_id, get_trace_id
 from app.core.exceptions import PipelineNotFoundError
@@ -32,10 +33,13 @@ router = APIRouter()
 # Real optimization-loop defaults for the auto-optimize handoff (Phase E1):
 # target_score matches deployment_gate.unified_score_min (the auto-deploy
 # threshold, config/production/slo.yaml) -- there's no point stopping short
-# of what would actually clear the gate. max_iterations mirrors the graph's
-# own existing max_retries=3 ceiling (app/core/state.py) so the autonomous
-# behavior users see stays consistent with what the in-graph loop used to do.
-_AUTO_OPTIMIZE_TARGET_SCORE = 0.85
+# of what would actually clear the gate. Read from slo_config as of G-10
+# (02-Aug-2026) instead of a hardcoded 0.85 literal, so this can never drift
+# from the real threshold -- see .claude/specs/unified-score.md §9.
+# max_iterations mirrors the graph's own existing max_retries=3 ceiling
+# (app/core/state.py) so the autonomous behavior users see stays consistent
+# with what the in-graph loop used to do.
+_AUTO_OPTIMIZE_TARGET_SCORE = slo_config["deployment_gate"]["unified_score_min"]
 _AUTO_OPTIMIZE_MAX_ITERATIONS = 3
 
 

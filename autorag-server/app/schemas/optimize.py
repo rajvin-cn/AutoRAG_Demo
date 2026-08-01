@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pydantic import BaseModel
 
+from app.core.config_loader import slo_config
+
 
 class ApplyImprovementRequest(BaseModel):
     """POST /api/v1/pipelines/{id}/apply-improvement — body.
@@ -41,7 +43,11 @@ class OptimizeRequest(BaseModel):
     exact stop semantics.
     """
 
-    target_score: float = 0.85
+    # Default mirrors deployment_gate.unified_score_min (slo.yaml) -- read from
+    # slo_config as of G-10 (02-Aug-2026) instead of a hardcoded 0.85 literal,
+    # so this can never drift from the real auto-deploy threshold. Still
+    # caller-overridable per request. See .claude/specs/unified-score.md §9.
+    target_score: float = slo_config["deployment_gate"]["unified_score_min"]
     max_iterations: int = 5
     query: str | None = None
 
