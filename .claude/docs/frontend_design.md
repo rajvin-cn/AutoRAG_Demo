@@ -149,13 +149,30 @@ font-family: 'JetBrains Mono', monospace;
 |------|------|--------|---------|---------|
 | Display | 48px | 800 | `text-5xl font-extrabold` | `.text-display` |
 | Page title | 32px | 700 | `text-3xl font-bold` | `.text-page-title` |
-| Section heading | 24px | 700 | `text-2xl font-bold` | `.text-section-heading` |
+| Section heading | 24px | 600 | `text-2xl font-semibold` | `.text-section-heading` |
 | Card heading | 20px | 600 | `text-xl font-semibold` | `.text-card-heading` |
+| Subheading | 16px | 600 | `text-base font-semibold` | `.text-subheading` |
 | Body | 14px | 400 | `text-sm` | `.text-body` |
+| Button | 15px | 600 | `text-[15px] font-semibold` | `.text-button` |
 | Label | 12px | 500 | `text-xs font-medium` | `.text-label` |
 | Caption / tag | 10px | 500 | `text-[10px] font-medium` | `.text-caption` |
 | Eyebrow | 10px uppercase, 0.15em tracking | 700 | `text-[10px] uppercase tracking-[0.15em] font-bold` | `.eyebrow` |
 | Metric / score | 36px, mono, tabular-nums | 700 | `text-4xl font-bold font-mono tabular-nums` | `.text-metric` |
+
+**02-Aug-2026 revision** (live-testing review of the Evaluation Queue screen, rated 7.5/10:
+"feels small and low-contrast... hard to immediately see what's important," proposing an app-wide
+scale): two real gaps closed -- **Subheading** (16px/600) and **Button** (15px/600) didn't exist as
+named tokens despite being asked for by name, so they're added here. **Section heading**'s weight
+was lowered 700 -> 600 per the same request (a single-property change, `.text-section-heading` had
+only 1 real usage in the codebase at the time, so this carries essentially no regression risk).
+
+**Deliberately NOT changed**: the review also proposed Body 14px->15px, Label 12px->14px, and
+Caption 10px->13px. These three are broad, app-wide size bumps (not weight-only), and `.text-label`/
+`.text-caption` in particular are load-bearing for dozens of tight badges, table headers, and
+metric-card labels across the app where an extra 2-4px could break wrapping or visual density in
+ways that need a real visual QA pass across every affected screen to catch -- exactly the kind of
+"looks close but isn't verified" risk this doc's own "Known gap" note above already warns against
+migrating into. Revisit with a dedicated visual-regression pass before changing these three.
 
 The semantic classes are the source of truth going forward — new code should
 reach for `.text-page-title` etc. rather than re-deriving the Tailwind
