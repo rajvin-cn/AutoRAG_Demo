@@ -22,6 +22,7 @@ import { DeployActionButtons } from "@/components/deployment/DeployActionButtons
 import { DeploymentHistory } from "@/components/deployment/DeploymentHistory";
 import { CurrentVsCandidate } from "@/components/deployment/CurrentVsCandidate";
 import { ExportValidationReportButton } from "@/components/deployment/ExportValidationReportButton";
+import { PipelineJourneyStepper } from "@/components/shared/PipelineJourneyStepper";
 import type { ScoreResult } from "@/types";
 
 /**
@@ -144,6 +145,54 @@ export function DeploymentCenter() {
         </Card>
       ) : (
         <>
+          {/* AI Deployment Recommendation -- moved to the top of the story
+              (matches Improver/Observer pattern), so the verdict is visible
+              before scrolling into individual gate cards. */}
+          <AIInsightsCard provider={insightsProvider} sources={["Evaluation", "Observer"]} />
+
+          <PipelineJourneyStepper
+            steps={[
+              { label: "Retrieval", done: true },
+              { label: "Evaluation", done: unifiedScore !== null },
+              { label: "Diagnoser", done: false },
+              { label: "Improver", done: false },
+              { label: "Evolution History", done: false },
+              { label: "Approve & Deploy", done: false, current: true },
+              { label: "Observer", done: false },
+            ]}
+          />
+
+          {score && (isHardBlock(score.faithfulness) || !score.adversarial_passed) && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-sm text-foreground">Deployment Risk</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="rounded-lg border border-rose-200 bg-rose-50 p-4">
+                  <p className="text-sm font-bold text-rose-700">High</p>
+                  <dl className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3 text-xs">
+                    <div>
+                      <dt className="text-text-3">Reason</dt>
+                      <dd className="mt-0.5 font-medium text-foreground">
+                        {isHardBlock(score.faithfulness) ? "Critical faithfulness failure" : "Adversarial benchmark failure"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-text-3">Potential Impact</dt>
+                      <dd className="mt-0.5 font-medium text-foreground">
+                        {isHardBlock(score.faithfulness) ? "Hallucinated responses in production" : "Fabricated answers reaching end users"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-text-3">Mitigation</dt>
+                      <dd className="mt-0.5 font-medium text-foreground">Improve retrieval/grounding and re-evaluate before deploying.</dd>
+                    </div>
+                  </dl>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           {/* Deployment Readiness */}
           <Card>
             <CardHeader>
@@ -210,8 +259,6 @@ export function DeploymentCenter() {
             </div>
             <DeploymentHistory deployments={history} isLoading={deployLoading} error={deployError} onRetry={refetch} />
           </section>
-
-          <AIInsightsCard provider={insightsProvider} sources={["Evaluation", "Observer"]} />
         </>
       )}
     </div>
