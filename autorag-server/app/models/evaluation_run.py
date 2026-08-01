@@ -94,18 +94,26 @@ class EvaluationRun(Base):
 
     # Unified Score components — Rule 50 formula:
     # 0.25*recall + 0.35*quality + 0.25*faithfulness - 0.10*latency - 0.05*cost
-    unified_score: Mapped[float | None] = mapped_column(Numeric(4, 3), nullable=True)
+    # SEC-001 (02-Aug-2026): widened Numeric(4,3)->Numeric(5,4) and
+    # Numeric(10,6)->Numeric(12,8) to match evaluation_service.py's real
+    # round(...,4)/round(...,8) precision exactly. Previously a computed
+    # 0.8495 was rounded to 0.850 on persistence, and DeploymentService.deploy()
+    # re-read that truncated value, letting a HITL-required run authorize as
+    # "autonomous" with no approval_token check. See
+    # .claude/specs/unified-score.md §13.21.1 (SEC-001) for the full
+    # empirically-verified root-cause chain and boundary test matrix.
+    unified_score: Mapped[float | None] = mapped_column(Numeric(5, 4), nullable=True)
     recall: Mapped[float | None] = mapped_column(
-        Numeric(4, 3), nullable=True
+        Numeric(5, 4), nullable=True
     )  # >= 0.85 required
-    quality: Mapped[float | None] = mapped_column(Numeric(4, 3), nullable=True)
+    quality: Mapped[float | None] = mapped_column(Numeric(5, 4), nullable=True)
     faithfulness: Mapped[float | None] = mapped_column(
-        Numeric(4, 3), nullable=True
+        Numeric(5, 4), nullable=True
     )  # < 0.5 = hard block
     latency_p95_ms: Mapped[int | None] = mapped_column(
         Integer, nullable=True
     )  # < 3000 required
-    cost_usd: Mapped[float | None] = mapped_column(Numeric(10, 6), nullable=True)
+    cost_usd: Mapped[float | None] = mapped_column(Numeric(12, 8), nullable=True)
     # Migration 0020 (31-Jul-2026) -- same value already feeding the
     # Prometheus `provider` label (app/metrics.py); this codebase's provider
     # string (e.g. "gemini-flash-3.5") already IS the specific model

@@ -1,21 +1,24 @@
 "use client";
 
 /**
- * Configuration Comparison — Chapter 34.9. Diffs the real, persisted config of
- * two selected versions; only changed rows are highlighted. Fields the frozen
- * Pipeline schema does not carry (prompt, temperature, embedding model) are not
- * shown — no fabrication.
+ * Configuration Comparison — Chapter 34.9. Diffs the real, persisted
+ * config_snapshot of two selected versions (GET /pipelines/{id}/versions);
+ * only changed rows are highlighted. Fields absent from a version's
+ * config_snapshot render as "—", never a fabricated default (P0-3 fix,
+ * 02-Aug-2026, unified-score.md section 13.19/13.21 -- versionA/versionB
+ * previously carried PipelineWithRun, comparing hardcoded constants that
+ * matched no real persisted config key).
  */
 
 import { ArrowRight } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { diffConfigs, extractConfigView } from "@/lib/pipeline-history";
-import type { PipelineWithRun } from "@/types";
+import type { PipelineVersionSummary } from "@/types";
 
 interface VersionComparisonProps {
-  versionA: PipelineWithRun | null;
-  versionB: PipelineWithRun | null;
+  versionA: PipelineVersionSummary | null;
+  versionB: PipelineVersionSummary | null;
 }
 
 export function VersionComparison({ versionA, versionB }: VersionComparisonProps) {
@@ -27,7 +30,7 @@ export function VersionComparison({ versionA, versionB }: VersionComparisonProps
     );
   }
 
-  if (versionA.id === versionB.id) {
+  if (versionA.version_number === versionB.version_number) {
     return (
       <Card className="p-8 text-center text-sm text-text-3">
         Pick two different versions to see a comparison.
@@ -50,8 +53,8 @@ export function VersionComparison({ versionA, versionB }: VersionComparisonProps
         <thead>
           <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-text-3">
             <th scope="col" className="px-4 py-3 font-medium">Field</th>
-            <th scope="col" className="px-4 py-3 font-medium">v{versionA.current_version}</th>
-            <th scope="col" className="px-4 py-3 font-medium">v{versionB.current_version}</th>
+            <th scope="col" className="px-4 py-3 font-medium">v{versionA.version_number}</th>
+            <th scope="col" className="px-4 py-3 font-medium">v{versionB.version_number}</th>
           </tr>
         </thead>
         <tbody>

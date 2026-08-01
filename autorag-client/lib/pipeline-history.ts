@@ -1,67 +1,90 @@
 /**
  * Pipeline Version History derivation (F-20) — pure, React-free, unit-testable.
  *
- * GET /pipelines/{id}/versions now exists (20-Jul-2026, Apply Improvement
- * feature — see apiClient.listPipelineVersions / hooks/use-pipeline-versions.ts
- * for the real per-version rows: unified_score, recall, latency_p95_ms,
- * cost_usd, vector_table_name). PipelineHistoryPageClient has not yet been
- * migrated to consume that endpoint, so this module still treats a pipeline's
- * own `current_version` as its only known version — no fabricated
- * sibling-version data — pending that migration.
+ * P0-3 fix (02-Aug-2026, unified-score.md section 13.19/13.21): previously
+ * this module wrapped a single PipelineWithRun into a synthetic "versions"
+ * array and diffed hardcoded RETRIEVAL_DEFAULTS/GLOBAL_SCORE_WEIGHTS
+ * constants that don't even correspond to any real persisted config key
+ * (compare improver.py's real variant_config shape: chunk_size,
+ * child_chunk_size, overlap, k_value, rerank_top_k, prompt_template_version
+ * -- never dense_weight/hybrid_ratio/reranker_enabled/retrieval_k). Now
+ * consumes the real GET /pipelines/{id}/versions rows
+ * (PipelineVersionSummary, apiClient.listPipelineVersions /
+ * hooks/use-pipeline-versions.ts) and diffs each version's real, persisted
+ * config_snapshot. A field absent from config_snapshot (e.g. v1, created
+ * before any apply-improvement flow existed) renders as "—", never a
+ * fabricated default.
  */
 
-import type { PipelineWithRun } from "@/types";
+import type { PipelineVersionSummary } from "@/types";
 
-/** Newest-first by current_version (int), created_at breaks ties. */
-export function sortVersionsDesc(pipelines: PipelineWithRun[]): PipelineWithRun[] {
-  return [...pipelines].sort((a, b) => {
-    const byVersion = b.current_version - a.current_version;
+/** Newest-first by version_number (int), created_at breaks ties. */
+export function sortVersionsDesc(
+  versions: PipelineVersionSummary[]
+): PipelineVersionSummary[] {
+  return [...versions].sort((a, b) => {
+    const byVersion = b.version_number - a.version_number;
     if (byVersion !== 0) return byVersion;
-    return b.created_at.localeCompare(a.created_at);
+    return (b.created_at ?? "").localeCompare(a.created_at ?? "");
   });
 }
 
 // ── Config comparison ─────────────────────────────────────────────────────────
 export interface PipelineConfigView {
   chunk_strategy: string;
-  dense_weight: number;
-  hybrid_ratio: number;
-  reranker_enabled: boolean;
-  retrieval_k: number;
-  weight_recall: number;
-  weight_quality: number;
-  weight_faithfulness: number;
+  embedding_model: string;
+  chunk_size: number | null;
+  child_chunk_size: number | null;
+  overlap: number | null;
+  k_value: number | null;
+  rerank_top_k: number | null;
+  prompt_template_version: string | null;
 }
 
 export type ConfigKey = keyof PipelineConfigView;
 
 export const CONFIG_FIELDS: { key: ConfigKey; label: string }[] = [
   { key: "chunk_strategy", label: "Chunk Strategy" },
-  { key: "dense_weight", label: "Dense Weight" },
-  { key: "hybrid_ratio", label: "Hybrid Ratio" },
-  { key: "reranker_enabled", label: "Reranker" },
-  { key: "retrieval_k", label: "Retrieval K" },
-  { key: "weight_recall", label: "Weight · Recall" },
-  { key: "weight_quality", label: "Weight · Quality" },
-  { key: "weight_faithfulness", label: "Weight · Faithfulness" },
+  { key: "embedding_model", label: "Embedding Model" },
+  { key: "chunk_size", label: "Chunk Size" },
+  { key: "child_chunk_size", label: "Child Chunk Size" },
+  { key: "overlap", label: "Overlap" },
+  { key: "k_value", label: "Retrieval K" },
+  { key: "rerank_top_k", label: "Rerank Top K" },
+  { key: "prompt_template_version", label: "Prompt Template" },
 ];
 
-const RETRIEVAL_DEFAULTS = { dense_weight: 0.5, hybrid_ratio: 0.5, reranker_enabled: true, retrieval_k: 5 };
+function numField(snapshot: Record<string, unknown> | null, key: string): number | null {
+  const value = snapshot?.[key];
+  return typeof value === "number" ? value : null;
+}
+
+function strField(
+  snapshot: Record<string, unknown> | null,
+  key: string
+): string | null {
+  const value = snapshot?.[key];
+  return typeof value === "string" ? value : null;
+}
 
 /**
- * The Unified Score weights are a single global formula (CLAUDE.md §9), not
- * per-pipeline configurable — these are the fixed constants, not a fallback.
+ * Flatten a version's real, persisted config_snapshot into the comparable
+ * view (never throws, never fabricates -- missing keys become null/"—").
+ * chunk_strategy/embedding_model fall back to the version's own top-level
+ * columns (always populated, see migration 0015) if absent from the
+ * snapshot itself.
  */
-const GLOBAL_SCORE_WEIGHTS = { recall: 0.25, quality: 0.35, faithfulness: 0.25 };
-
-/** Flatten a pipeline's real config into the comparable view (never throws). */
-export function extractConfigView(pipeline: PipelineWithRun): PipelineConfigView {
+export function extractConfigView(version: PipelineVersionSummary): PipelineConfigView {
+  const snapshot = version.config_snapshot;
   return {
-    chunk_strategy: pipeline.chunk_strategy ?? "semantic",
-    ...RETRIEVAL_DEFAULTS,
-    weight_recall: GLOBAL_SCORE_WEIGHTS.recall,
-    weight_quality: GLOBAL_SCORE_WEIGHTS.quality,
-    weight_faithfulness: GLOBAL_SCORE_WEIGHTS.faithfulness,
+    chunk_strategy: strField(snapshot, "chunk_strategy") ?? version.chunk_strategy,
+    embedding_model: strField(snapshot, "embedding_model") ?? version.embedding_model,
+    chunk_size: numField(snapshot, "chunk_size"),
+    child_chunk_size: numField(snapshot, "child_chunk_size"),
+    overlap: numField(snapshot, "overlap"),
+    k_value: numField(snapshot, "k_value"),
+    rerank_top_k: numField(snapshot, "rerank_top_k"),
+    prompt_template_version: strField(snapshot, "prompt_template_version"),
   };
 }
 
@@ -84,9 +107,10 @@ export function diffConfigs(a: PipelineConfigView, b: PipelineConfigView): Confi
   }));
 }
 
-export function formatConfigValue(key: ConfigKey, value: PipelineConfigView[ConfigKey]): string {
-  if (typeof value === "boolean") return value ? "Enabled" : "Disabled";
-  if (key === "retrieval_k") return String(value);
-  if (typeof value === "number") return value.toFixed(2);
+export function formatConfigValue(
+  key: ConfigKey,
+  value: PipelineConfigView[ConfigKey]
+): string {
+  if (value === null) return "—";
   return String(value);
 }

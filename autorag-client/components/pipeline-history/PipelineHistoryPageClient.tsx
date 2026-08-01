@@ -3,11 +3,14 @@
 /**
  * Pipeline Version History — client container (Chapter 34).
  *
- * GET /pipelines/{id}/versions now exists (added with the 20-Jul-2026 Apply
- * Improvement feature), but this component has not been migrated to consume
- * it yet — it still shows the single pipeline itself (current_version)
- * rather than the real version list, so nothing here is fabricated, just
- * not yet wired to the newer endpoint. See lib/pipeline-history.ts.
+ * P0-3 fix (02-Aug-2026, unified-score.md section 13.19/13.21): now consumes
+ * the real GET /pipelines/{id}/versions endpoint via usePipelineVersions()
+ * instead of wrapping the single current pipeline into a synthetic
+ * 1-element "versions" array. That synthetic array meant compareIds could
+ * never hold two real IDs, so VersionComparison's second slot was always
+ * null in the live UI -- the fabricated-config-defaults bug it rendered
+ * (see git history on VersionComparison.tsx / lib/pipeline-history.ts) was
+ * unreachable until this real multi-version wiring landed.
  * Deployment History (§34.12) is the real E-12 endpoint, rendered via the reused
  * DeploymentHistory component. Restore (§34.13), Change Log reasons (§34.10),
  * and AI Improvement History (§34.14) are omitted — no backing endpoints.
@@ -19,8 +22,8 @@ import Link from "next/link";
 
 import { apiClient } from "@/services/api-client";
 import { sortVersionsDesc } from "@/lib/pipeline-history";
+import { usePipelineVersions } from "@/hooks/use-pipeline-versions";
 import { DeploymentHistory } from "@/components/deployment/DeploymentHistory";
-import type { PipelineWithRun } from "@/types";
 import { VersionTimeline } from "./VersionTimeline";
 import { VersionTable } from "./VersionTable";
 import { VersionComparison } from "./VersionComparison";
@@ -63,11 +66,13 @@ export function PipelineHistoryPageClient({ pipelineId }: PipelineHistoryPageCli
     }
   };
 
-  const versions = useMemo((): PipelineWithRun[] => {
-    if (!detail) return [];
-    return sortVersionsDesc([{ ...detail.pipeline, latest_run: detail.latest_run }]);
-  }, [detail]);
-  const versionsLoading = detailLoading;
+  const {
+    versions: rawVersions,
+    isLoading: versionsLoading,
+    error: versionsError,
+  } = usePipelineVersions(pipelineId);
+  const versions = useMemo(() => sortVersionsDesc(rawVersions), [rawVersions]);
+  const currentVersionNumber = detail?.pipeline.current_version ?? null;
 
   // Deployment history (real E-12 endpoint).
   const {
@@ -81,23 +86,23 @@ export function PipelineHistoryPageClient({ pipelineId }: PipelineHistoryPageCli
   });
 
   // Compare selection — seed with the two newest versions once they load.
-  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [compareVersionNumbers, setCompareVersionNumbers] = useState<number[]>([]);
   useEffect(() => {
-    if (compareIds.length === 0 && versions.length > 0) {
-      setCompareIds(versions.slice(0, 2).map((v) => v.id));
+    if (compareVersionNumbers.length === 0 && versions.length > 0) {
+      setCompareVersionNumbers(versions.slice(0, 2).map((v) => v.version_number));
     }
-  }, [versions, compareIds.length]);
+  }, [versions, compareVersionNumbers.length]);
 
-  const toggleCompare = (id: string) => {
-    setCompareIds((prev) => {
-      if (prev.includes(id)) return prev.filter((x) => x !== id);
+  const toggleCompare = (versionNumber: number) => {
+    setCompareVersionNumbers((prev) => {
+      if (prev.includes(versionNumber)) return prev.filter((x) => x !== versionNumber);
       if (prev.length >= 2) return prev;
-      return [...prev, id];
+      return [...prev, versionNumber];
     });
   };
 
-  const versionA = versions.find((v) => v.id === compareIds[0]) ?? null;
-  const versionB = versions.find((v) => v.id === compareIds[1]) ?? null;
+  const versionA = versions.find((v) => v.version_number === compareVersionNumbers[0]) ?? null;
+  const versionB = versions.find((v) => v.version_number === compareVersionNumbers[1]) ?? null;
 
   if (detailError) {
     return (
@@ -158,7 +163,13 @@ export function PipelineHistoryPageClient({ pipelineId }: PipelineHistoryPageCli
         </div>
       )}
 
-      <VersionTimeline versions={versions} currentId={pipelineId} />
+      {versionsError && (
+        <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/5 p-3 text-xs text-red-600">
+          Unable to load version history: {versionsError.message}
+        </div>
+      )}
+
+      <VersionTimeline versions={versions} currentVersionNumber={currentVersionNumber} />
 
       <section aria-labelledby="ph-inventory">
         <h2 id="ph-inventory" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
@@ -166,8 +177,8 @@ export function PipelineHistoryPageClient({ pipelineId }: PipelineHistoryPageCli
         </h2>
         <VersionTable
           versions={versions}
-          currentId={pipelineId}
-          compareIds={compareIds}
+          currentVersionNumber={currentVersionNumber}
+          compareVersionNumbers={compareVersionNumbers}
           onToggleCompare={toggleCompare}
           isLoading={detailLoading || versionsLoading}
         />

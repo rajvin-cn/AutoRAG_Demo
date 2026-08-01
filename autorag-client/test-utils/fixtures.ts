@@ -1,6 +1,11 @@
 /** Test fixtures for dashboard components/hooks. Not collected by Vitest. */
 
-import type { PipelineRunSummary, PipelineWithRun, RunStatus } from "@/types";
+import type {
+  PipelineRunSummary,
+  PipelineVersionSummary,
+  PipelineWithRun,
+  RunStatus,
+} from "@/types";
 
 let counter = 0;
 
@@ -30,6 +35,36 @@ export function makePipeline(overrides: Partial<PipelineWithRun> = {}): Pipeline
     created_at: "2026-06-01T00:00:00Z",
     updated_at: "2026-06-20T10:00:00Z",
     latest_run: makeRun(),
+    ...overrides,
+  };
+}
+
+/** GET /pipelines/{id}/versions row -- real config_snapshot, never fabricated. */
+export function makePipelineVersion(
+  overrides: Partial<PipelineVersionSummary> = {}
+): PipelineVersionSummary {
+  counter += 1;
+  return {
+    version_number: counter,
+    chunk_strategy: "semantic",
+    embedding_model: "gemini-embedding-2",
+    config_snapshot: {
+      chunk_strategy: "semantic",
+      embedding_model: "gemini-embedding-2",
+      chunk_size: 512,
+      child_chunk_size: 128,
+      overlap: 64,
+      k_value: 10,
+      rerank_top_k: 5,
+      prompt_template_version: "v1",
+    },
+    unified_score: null,
+    recall: null,
+    latency_p95_ms: null,
+    cost_usd: null,
+    score_delta: null,
+    vector_table_name: `pipeline_chunks_v${counter}`,
+    created_at: "2026-06-01T00:00:00Z",
     ...overrides,
   };
 }

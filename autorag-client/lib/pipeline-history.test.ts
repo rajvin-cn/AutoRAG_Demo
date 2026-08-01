@@ -5,22 +5,22 @@ import {
   extractConfigView,
   sortVersionsDesc,
 } from "@/lib/pipeline-history";
-import { makePipeline } from "@/test-utils/fixtures";
+import { makePipelineVersion } from "@/test-utils/fixtures";
 
 describe("sortVersionsDesc", () => {
   it("returns newest version first", () => {
     const versions = [
-      makePipeline({ current_version: 1 }),
-      makePipeline({ current_version: 3 }),
-      makePipeline({ current_version: 2 }),
+      makePipelineVersion({ version_number: 1 }),
+      makePipelineVersion({ version_number: 3 }),
+      makePipelineVersion({ version_number: 2 }),
     ];
-    expect(sortVersionsDesc(versions).map((v) => v.current_version)).toEqual([3, 2, 1]);
+    expect(sortVersionsDesc(versions).map((v) => v.version_number)).toEqual([3, 2, 1]);
   });
 
   it("breaks version ties by created_at (newest first) and does not mutate input", () => {
     const input = [
-      makePipeline({ current_version: 1, created_at: "2026-06-01T00:00:00Z" }),
-      makePipeline({ current_version: 1, created_at: "2026-06-05T00:00:00Z" }),
+      makePipelineVersion({ version_number: 1, created_at: "2026-06-01T00:00:00Z" }),
+      makePipelineVersion({ version_number: 1, created_at: "2026-06-05T00:00:00Z" }),
     ];
     const sorted = sortVersionsDesc(input);
     expect(sorted[0].created_at).toBe("2026-06-05T00:00:00Z");
@@ -29,30 +29,56 @@ describe("sortVersionsDesc", () => {
 });
 
 describe("extractConfigView", () => {
-  it("reads chunk_strategy off the pipeline; retrieval knobs use the global defaults", () => {
-    const view = extractConfigView(makePipeline({ chunk_strategy: "hierarchical" }));
-    expect(view).toMatchObject({
+  it("reads real config_snapshot fields, not fabricated defaults", () => {
+    const view = extractConfigView(
+      makePipelineVersion({
+        chunk_strategy: "hierarchical",
+        config_snapshot: {
+          chunk_strategy: "hierarchical",
+          embedding_model: "gemini-embedding-2",
+          chunk_size: 400,
+          child_chunk_size: 100,
+          overlap: 50,
+          k_value: 8,
+          rerank_top_k: 4,
+          prompt_template_version: "v2",
+        },
+      })
+    );
+    expect(view).toEqual({
       chunk_strategy: "hierarchical",
-      dense_weight: 0.5,
-      hybrid_ratio: 0.5,
-      reranker_enabled: true,
-      retrieval_k: 5,
-      weight_recall: 0.25,
-      weight_quality: 0.35,
-      weight_faithfulness: 0.25,
+      embedding_model: "gemini-embedding-2",
+      chunk_size: 400,
+      child_chunk_size: 100,
+      overlap: 50,
+      k_value: 8,
+      rerank_top_k: 4,
+      prompt_template_version: "v2",
     });
   });
 
-  it("falls back to semantic when chunk_strategy is null", () => {
-    const view = extractConfigView(makePipeline({ chunk_strategy: null }));
+  it("falls back to the version's own chunk_strategy/embedding_model when config_snapshot is null", () => {
+    const view = extractConfigView(
+      makePipelineVersion({ chunk_strategy: "semantic", embedding_model: "gemini-embedding-2", config_snapshot: null })
+    );
     expect(view.chunk_strategy).toBe("semantic");
+    expect(view.embedding_model).toBe("gemini-embedding-2");
+    expect(view.chunk_size).toBeNull();
+  });
+
+  it("never fabricates a value for a key absent from config_snapshot", () => {
+    const view = extractConfigView(
+      makePipelineVersion({ config_snapshot: { chunk_strategy: "semantic" } })
+    );
+    expect(view.k_value).toBeNull();
+    expect(view.rerank_top_k).toBeNull();
   });
 });
 
 describe("diffConfigs", () => {
   it("flags only the changed fields", () => {
-    const a = extractConfigView(makePipeline({ chunk_strategy: "semantic" }));
-    const b = extractConfigView(makePipeline({ chunk_strategy: "hierarchical" }));
+    const a = extractConfigView(makePipelineVersion({ chunk_strategy: "semantic", config_snapshot: { chunk_strategy: "semantic" } }));
+    const b = extractConfigView(makePipelineVersion({ chunk_strategy: "hierarchical", config_snapshot: { chunk_strategy: "hierarchical" } }));
     const rows = diffConfigs(a, b);
 
     const changed = rows.filter((r) => r.changed).map((r) => r.key);
@@ -63,15 +89,13 @@ describe("diffConfigs", () => {
   });
 
   it("reports no changes for identical configs", () => {
-    const view = extractConfigView(makePipeline());
+    const view = extractConfigView(makePipelineVersion());
     expect(diffConfigs(view, view).every((r) => !r.changed)).toBe(true);
   });
 
-  it("formats booleans and ratios readably", () => {
-    const view = extractConfigView(makePipeline());
+  it("formats a missing config field as an em dash, never a fabricated number", () => {
+    const view = extractConfigView(makePipelineVersion({ config_snapshot: { chunk_strategy: "semantic" } }));
     const rows = diffConfigs(view, view);
-    const rerank = rows.find((r) => r.key === "reranker_enabled");
-    expect(rerank?.aValue).toBe("Enabled");
-    expect(rows.find((r) => r.key === "hybrid_ratio")?.aValue).toBe("0.50");
+    expect(rows.find((r) => r.key === "k_value")?.aValue).toBe("—");
   });
 });

@@ -5,6 +5,51 @@
 
 ---
 
+## [02-Aug-2026] -- SEC-001 + P0-3: two release blockers found and fixed (Persistence Integrity Audit)
+
+A follow-up Persistence Integrity Audit to G-8/G-9/G-10 (does every runtime artifact survive
+Generated -> Persisted -> Reloaded -> Displayed unchanged?) found two release-blocking defects, both
+now fixed and regression-tested. Full technical record: `.claude/specs/unified-score.md` section
+13.21 (gitignored, personal reference).
+
+**SEC-001 [P0] — Deployment authorization bypass due to Unified Score precision mismatch.**
+`evaluation_runs.unified_score`/`recall`/`quality`/`faithfulness` were `Numeric(4,3)` while
+`evaluation_service.py` computes `round(...,4)` (and `cost_usd` was `Numeric(10,6)` vs. a real
+`round(...,8)`). Postgres silently rounded on insert — a computed `0.8495` (correctly routed to HITL
+by the graph's fresh in-memory value) persisted as `0.850`, and `DeploymentService.deploy()` (the
+real `POST /api/v1/deploy/{run_id}` route) re-read that truncated value, where `0.850 >= 0.85`
+returns `"autonomous"` without ever checking `approval_token`. Empirically confirmed against a real
+local Postgres: 4 of 6 boundary values (`0.6995, 0.6996, 0.8495, 0.8496`) diverged between the
+evaluation-time and reload-time gate decisions before the fix. **Fix**: migration `0022` widened the
+affected columns to `Numeric(5,4)`/`Numeric(12,8)`, matching Python's real rounding precision
+exactly. 12 new regression tests (`tests/integration/test_sec001_precision.py`) cover all 6 boundary
+values across both a pure round-trip-precision assertion and a direct evaluation-gate-vs-reload-gate
+comparison. Full suite: 566 passed (2 pre-existing unrelated failures unchanged: a stale Redis-cached
+LLM classification, a stale pre-ADR-011 threshold assertion), 1 skipped. Not yet applied to the
+shared Supabase Cloud dev/staging/production databases (lead action, `alembic upgrade head`,
+reversible and additive-only).
+
+**P0-3 — `VersionComparison.tsx` fabricated-config-defaults bug.** Two-layered root cause:
+`PipelineHistoryPageClient.tsx` never called the real `GET /pipelines/{id}/versions` endpoint,
+wrapping the current pipeline into a synthetic 1-element array — so the comparison panel's second
+slot was always `null` in the live UI. Underneath, `lib/pipeline-history.ts::extractConfigView()`
+diffed hardcoded `RETRIEVAL_DEFAULTS`/`GLOBAL_SCORE_WEIGHTS` constants that don't correspond to any
+real persisted config key (the real `variant_config`/`config_snapshot` shape is `chunk_size`,
+`child_chunk_size`, `overlap`, `k_value`, `rerank_top_k`, `prompt_template_version` —
+`improver.py::_DEFAULT_CONFIG`). **Fix**: wired the page to the existing `usePipelineVersions()`
+hook; rewrote `extractConfigView()` to read each version's real `config_snapshot`, rendering `"—"`
+for any key absent from a version's snapshot instead of a fabricated default; migrated
+`VersionTable.tsx`/`VersionTimeline.tsx` from `PipelineWithRun` to the real `PipelineVersionSummary`,
+keyed by `version_number` (the endpoint returns no per-version row `id`). `tsc --noEmit` clean,
+`eslint` clean, `vitest` 12/12 passed.
+
+Files: `app/models/evaluation_run.py`, `migrations/versions/0022_widen_evaluation_run_score_precision.py`,
+`tests/integration/test_sec001_precision.py`, `components/pipeline-history/PipelineHistoryPageClient.tsx`,
+`VersionComparison.tsx`, `VersionTable.tsx`, `VersionTimeline.tsx`, `lib/pipeline-history.ts`,
+`test-utils/fixtures.ts`, `lib/pipeline-history.test.ts`, `VersionComparison.test.tsx`.
+
+---
+
 ## [02-Aug-2026] -- G-8: Citation Accuracy wired in as a real, informational metric
 
 Product decision: is Citation Accuracy part of the MVP evaluation model? Answer: **yes, wired in as a
