@@ -13,6 +13,19 @@ raw test evidence now enter git history; the largest, `cil-annual-report-2025.pd
 26-Jul-2026 the flat `results/` folder has also been reorganized into dated, purpose-named
 subfolders under `releases/v4.0/` — see [§4](#4-releasesv40--evidence-archive) below.
 
+> **Phase naming governance (added 03-Aug-2026, MVP closure)**: from this point onward, the official
+> project phase model is the Task Tracker Phases (A–I) defined in `.claude/TASK_TRACKER.md` —
+> currently at Phase I (MVP closure / post-demo follow-ups). No new documentation should introduce
+> another phase-lettering or phase-numbering scheme (no new "Phase B", "Phase E1", "Part G", etc.).
+> New reports should use a date + descriptive name (`2026-08-05-grafana-validation.md`) or a
+> type-prefixed name (`BUG-Improver-Loop.md`, `INVESTIGATION-Grafana-Datasource.md`,
+> `DESIGN-RAG-Evaluator.md`) instead. Historical documents under `releases/v4.0/` that use older,
+> report-scoped phase labels (the v4.0
+> stabilization sequence's own Phase A–D, "Phase E1", "Part G/H") are **not renamed** — they are
+> frozen, dated records of what was true when written, consistent with this project's own
+> never-rewrite-history convention. Those labels are scoped to their one report only and don't
+> collide with the real A–I system in practice.
+
 <a id="toc"></a>
 ## Table of Contents
 

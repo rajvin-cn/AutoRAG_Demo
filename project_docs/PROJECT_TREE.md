@@ -8,6 +8,17 @@
 > first). `mydocs/` remains gitignored (private, on disk only).
 > This file lives in `project_docs/PROJECT_TREE.md` and is version-controlled.
 
+> **Phase Naming Policy (added 03-Aug-2026, MVP closure)**: the Task Tracker Phases (A–I) defined
+> in `.claude/TASK_TRACKER.md` are the sole official project phase model, used consistently across
+> `TASK_TRACKER.md`, `PLAN.md`, `autorag-task-tracker.html`, and all future documentation. Historical
+> documents under `verification/releases/v4.0/` may contain earlier, report-scoped phase labels
+> (e.g. the v4.0 stabilization sequence's own Phase A–D, "Phase E1", "Part G/H") that were valid
+> when those documents were written — they are preserved unchanged for historical accuracy, per
+> this project's never-rewrite-history convention, and don't collide with the real A–I system in
+> practice (each is scoped to its one report). New documents must not introduce another phase
+> naming/lettering system — use a date + descriptive name or a type prefix instead (e.g.
+> `2026-08-05-grafana-validation.md`, `BUG-Improver-Loop.md`, `INVESTIGATION-Grafana-Datasource.md`).
+
 ---
 
 ## Table of Contents
