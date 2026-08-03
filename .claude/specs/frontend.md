@@ -32,17 +32,19 @@ This document details the architecture, design themes, and routing configuration
 
 ## 1. Project Organization (`/autorag-client/`)
 
-The frontend application uses the **Next.js 15 App Router** structure:
+The frontend application uses the **Next.js 15 App Router** structure. The tree below is
+illustrative, not exhaustive — the real app has ~38 routes and 24 component groups; for the
+complete, file-by-file current structure see `project_docs/PROJECT_TREE.md` §3, not this spec:
 
 ```
 autorag-client/
 ├── app/
 │   ├── layout.tsx         # Global HTML wrapper, metadata, HSL-base theme
 │   ├── page.tsx           # Premium landing page and quick-status overview
-│   ├── configurator/      # Configurator panel (build new RAG pipelines)
+│   ├── configurator/      # Pipeline Studio wizard (6-step, build new RAG pipelines)
 │   └── dashboard/         # Observability dashboard (charts, agent logs)
-├── components/            # Reusable UI elements (cards, loaders, charts)
-├── lib/                   # API clients, fetch helpers, MLflow state utilities
+├── components/            # Reusable UI elements (per-page component groups + shared/)
+├── lib/                   # API clients, fetch helpers, AI Insights derivation, PDF reports
 ├── types/                 # TypeScript type definitions for API responses
 └── package.json           # Node.js dependencies
 ```
@@ -55,9 +57,9 @@ autorag-client/
 
 An interactive control panel designed for administrators to orchestrate and configure pipelines:
 
-- **Chunking Strategy Configurator**: Drag-and-drop selector to set Chunk Sizes, overlap tokens, and choose between Semantic, Hierarchical, or Late Chunking.
-- **Embedding Model Configurator**: Selector for primary models (`gemini-embedding-2`) and fallbacks.
-- **Unified Score Weight Slider**: Dynamic sliders allowing authorized admins to adjust weights for Retrieval, Quality, Faithfulness, Latency, and Cost.
+- **Chunking Strategy Selector**: 6-step wizard control to set chunk sizes, overlap tokens, and choose between Semantic, Hierarchical, or Late Chunking.
+- **Embedding Model Selector**: Selector for primary models (`gemini-embedding-2`) and fallbacks.
+- **No Unified Score weight configuration exists** — removed from the wizard 25-Jul-2026 (it rendered as a configurable control but nothing ever read the value). The 0.25/0.35/0.25/0.10/0.05 weights are a non-negotiable frozen contract; a real per-tenant weight slider would mean building a bypass of the >= 0.85 deployment gate, which CLAUDE.md's Forbidden Pattern #2 prohibits outright. Do not re-add this control.
 
 ### The Agent Observability Dashboard (`/dashboard`)
 
