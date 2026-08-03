@@ -59,7 +59,8 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 │   ├── 007-observability-stack.md # Prometheus+Grafana retained; OTel/Tempo deferred to Phase 2
 │   ├── 008-light-first-theme.md   # Frontend flipped light-first (was dark-first)
 │   ├── 009-dark-first-theme-reversal.md # Not accepted -- superseded by 010
-│   └── 010-earth-tone-retheme.md  # Earth-tone palette adopted as light-first token source
+│   ├── 010-earth-tone-retheme.md  # Earth-tone palette adopted as light-first token source
+│   └── 011-frozen-value-governance-update.md # Faithfulness hard floor 0.50->0.70, adversarial pass rate 1.0->0.999
 │
 ├── rules/                   # 18 CODING STANDARDS (REQUIRED)
 │   ├── 00-global-architect.md        # Rule 0: Clean architecture
@@ -105,7 +106,7 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 │   ├── create-langgraph-workflow/
 │   ├── create-migration/
 │   ├── debug-langgraph/
-│   └── ... (30+ skills)
+│   └── ... (32 skills)
 │
 ├── hooks/                   # GIT HOOKS (Pre-commit, post-edit)
 │   ├── lint-on-edit.ps1     # Auto-lint on file save
@@ -114,6 +115,11 @@ This folder contains AutoRAG's governance, rules, and architectural guidance for
 ├── scripts/                 # UTILITY SCRIPTS
 │   ├── post-edit-check.sh
 │   └── post-edit-check.ps1
+│
+├── memory/                  # INSTITUTIONAL MEMORY (distinct from root MEMORY.md)
+│   ├── MEMORY.md            # Index of per-session memory files
+│   ├── active_contributors.md
+│   └── ... (per-session learning files)
 │
 └── settings.json            # Claude Code project config
 ```
