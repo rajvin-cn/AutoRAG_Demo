@@ -265,7 +265,8 @@ actually emitted or enforced · **E** missing entirely, no code path computes it
 
 Moved from "code exists" to "runtime evidence" for every metric in this matrix. Full detail:
 `verification/releases/v4.0/evidence/PART_G_RUNTIME_EVIDENCE_LOG.md` and the scored 50-item
-`verification/releases/v4.0/readiness/MVP_FINAL_READINESS_CHECKLIST.md`. Headline: found and fixed 2 real infrastructure
+acceptance checklist (previously `MVP_FINAL_READINESS_CHECKLIST.md`, removed 03-Aug-2026 as a
+superseded historical snapshot — see `verification/qa/MVP_VALIDATION_TASK.md`). Headline: found and fixed 2 real infrastructure
 bugs (Postgres credential mismatch blocking every real-DB test; a Windows/asyncpg cross-event-loop
 connection-reuse bug) that had been silently preventing ANY live-DB verification in this sandbox
 until now — backend went from 424→492 passing tests as a direct result. Real live evidence captured

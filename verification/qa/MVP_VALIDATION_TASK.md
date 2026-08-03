@@ -729,7 +729,7 @@ This session closed out the remaining pre-release checklist from the Evaluation 
 
 #### Full lifecycle run — 20 of 21 phases PASS/PARTIAL, 1 known non-blocking FAIL
 
-Real backend (port 8001), real frontend, real Supabase Postgres, real Gemini/Groq LLM calls, no mocking. Full raw results: `verification/releases/v4.0/uat/UAT_26JUL2026_v2_RESULTS.md`.
+Real backend (port 8001), real frontend, real Supabase Postgres, real Gemini/Groq LLM calls, no mocking. Full phase-by-phase results are the table below (raw results file removed 03-Aug-2026 as superseded, dated evidence — this table is the canonical copy).
 
 | Phase | Status | Notes |
 |---|---|---|
@@ -807,7 +807,7 @@ Pulled the real `retrieved_context_preview` for the two faithfulness=0.0 runs di
 <a name="results-to-date-26-jul-2026-session"></a>
 ## Results To Date (26-Jul-2026 session) — Full Report
 
-Merged in full from `verification/releases/v4.0/uat/UAT_26JUL2026_v1_RESULTS.md` (tracked in git — this section remains the canonical copy for convenience). A full 15-test UAT pass (real backend, real Gemini/Groq LLM calls, real `Ardenmoor_Annual_Report_FY2025.pdf` test document, no mocking) found and fixed 2 real defects blocking the golden path — both verified end-to-end afterward, not just patched. Institutional-memory entry: `.claude/MEMORY.md` L-016.
+Merged in full from `UAT_26JUL2026_v1_RESULTS.md` (removed 03-Aug-2026 as superseded, dated evidence — this section remains the canonical copy). A full 15-test UAT pass (real backend, real Gemini/Groq LLM calls, real `Ardenmoor_Annual_Report_FY2025.pdf` test document, no mocking) found and fixed 2 real defects blocking the golden path — both verified end-to-end afterward, not just patched. Institutional-memory entry: `.claude/MEMORY.md` L-016.
 
 #### Executive Summary
 

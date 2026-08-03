@@ -127,7 +127,6 @@ Each subfolder answers one distinct question — this is the deciding test for w
 
 | File | Purpose |
 | --- | --- |
-| `MVP_FINAL_READINESS_CHECKLIST.md` | Final MVP readiness checklist, referenced across `.claude/` and `project_docs/`. |
 | `MANUAL_TEST_LOG_17JUL2026.md` | Manual verification log from the 17-Jul-2026 session, kept toward the readiness go/no-go call. |
 | `V4_RELEASE_READINESS_REVIEW_31JUL2026.md` | v4.0 release readiness review — explicitly separates platform readiness (proven) from pipeline quality (a separate axis). |
 
@@ -146,8 +145,9 @@ Each subfolder answers one distinct question — this is the deciding test for w
 
 | File | Purpose |
 | --- | --- |
-| `UAT_26JUL2026_v1_RESULTS.md` | Full 15-test UAT pass — found and fixed a P0 (pipeline-name unique-constraint crash) and a P1 (single corrupted upload aborting a whole Evaluation run). |
-| `UAT_26JUL2026_v2_RESULTS.md` | Follow-up UAT pass verifying the v1 fixes. |
+*(The 26-Jul-2026 UAT result files previously listed here were removed 03-Aug-2026 as superseded,
+dated evidence — their full content is preserved in `verification/qa/MVP_VALIDATION_TASK.md`'s
+"Results To Date" sections.)*
 
 [↑ Back to top](#toc)
 
@@ -227,7 +227,7 @@ placeholders or mockups.
 Full golden-path UAT screenshot sequence (dashboard → pipeline creation → upload → knowledge base
 → retrieval → playground → evaluation → deploy → observability → settings), plus
 `corrupted.pdf` — the deliberately-malformed upload fixture used to verify per-document error
-isolation (the P1 fix in `UAT_26JUL2026_v1_RESULTS.md`).
+isolation (the P1 fix, see `verification/qa/MVP_VALIDATION_TASK.md`).
 
 ### `v4-verification/`
 

@@ -1139,12 +1139,11 @@ verification/
     |                                 version, migration head, status, evidence links, known issues,
     |                                 deferred items, approvals placeholder
     |-- readiness/
-    |   |-- MVP_FINAL_READINESS_CHECKLIST.md   <- 50-item MVP acceptance scoring, 13-Jul-2026 (historical snapshot -- superseded by ../../qa/MVP_VALIDATION_TASK.md, the current QA handbook)
     |   |-- MANUAL_TEST_LOG_17JUL2026.md       <- 17-Jul-2026 live MVP validation session, raw evidence
     |   `-- V4_RELEASE_READINESS_REVIEW_31JUL2026.md  <- go/no-go call: zero release blockers found
     |-- uat/
-    |   |-- UAT_26JUL2026_v1_RESULTS.md               <- 26-Jul-2026 15-test UAT pass, merged into MVP_VALIDATION_TASK.md
-    |   `-- UAT_26JUL2026_v2_RESULTS.md <- 26-Jul-2026 session 2, full 10-phase autonomous-loop lifecycle
+    |   `-- (empty as of 03-Aug-2026 -- the 26-Jul-2026 v1/v2 UAT result files were removed as
+    |       superseded, dated evidence; both fully merged into verification/qa/MVP_VALIDATION_TASK.md)
     |-- audit/
     |   |-- RELEASE_READINESS_AUDIT.md
     |   |-- METRICS_WIRING_MATRIX.md            <- per-metric real/wired status
@@ -1270,8 +1269,8 @@ F-10 is picked up, at which point the scaffold gets recreated from scratch.
 
 > **Known gaps as of 17-Jul-2026** (see `verification/releases/v4.0/reports/SESSION_HISTORY.md`'s 11/12-Jul-2026 entries
 > for detail; current status: `verification/qa/MVP_VALIDATION_TASK.md` v4.1, 26-Jul-2026 -- the
-> 13-Jul-2026 `verification/releases/v4.0/readiness/MVP_FINAL_READINESS_CHECKLIST.md` is now a frozen historical
-> snapshot, superseded): the PDF preview
+> 13-Jul-2026 `MVP_FINAL_READINESS_CHECKLIST.md` scoring snapshot this note originally cross-
+> referenced was removed 03-Aug-2026 as superseded, redundant history): the PDF preview
 > panel (`components/documents/PreviewPanel.tsx`) crashes under Next.js 15's webpack bundler due to
 > an unresolved react-pdf/pdfjs-dist incompatibility, isolated to that one panel and tracked via
 > `test.fixme()` in `e2e/documents.spec.ts`; and task **G-7** — a jailbreak/injection red-team

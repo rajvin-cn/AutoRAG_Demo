@@ -1,9 +1,9 @@
 # Part G — MVP Runtime Proof: Evidence Log (13-Jul-2026)
 
 Running log of real evidence gathered during Part G execution, written incrementally so
-findings survive even if the session is interrupted before the final
-`MVP_FINAL_READINESS_CHECKLIST.md` (G.9) is produced. This is the raw evidence; G.9 scores
-the 50-item checklist against it.
+findings survive even if the session is interrupted before the final scoring pass (G.9,
+originally `MVP_FINAL_READINESS_CHECKLIST.md`, removed 03-Aug-2026 as a superseded historical
+snapshot) is produced. This is the raw evidence; G.9 scored the 50-item checklist against it.
 
 > **Correction note (30-Jul-2026):** this document's `:8001` backend port references reflect what was genuinely running during this session — preserved as historical record, not edited. The dev-mode restructuring later standardized the backend on **port 8000** in both development modes; see `README.md`'s "Choose Your Development Mode."
 

@@ -34,7 +34,7 @@ copy, whenever a fact below changes before the release is actually cut to `main`
 | --- | --- |
 | Release Status | **Not released** — sitting on `development`, explicit hold per user instruction pending manual QA |
 | Platform Validation | **PASS** — see [`reports/V4_PHASE_B_VALIDATION_REPORT_31JUL2026.md`](reports/V4_PHASE_B_VALIDATION_REPORT_31JUL2026.md); ingestion/retrieval/evaluation/deployment-gate/observability proven live end-to-end |
-| UAT Status | **PASS** (2 passes) — see [`uat/UAT_26JUL2026_v1_RESULTS.md`](uat/UAT_26JUL2026_v1_RESULTS.md) and `v2` follow-up; 2 real defects found and fixed (P0 pipeline-name crash, P1 corrupted-upload cascade) |
+| UAT Status | **PASS** (2 passes, 26-Jul-2026) — dated raw results removed 03-Aug-2026 (content merged into `verification/qa/MVP_VALIDATION_TASK.md`); 2 real defects found and fixed (P0 pipeline-name crash, P1 corrupted-upload cascade) |
 | Autonomous Improvement Loop | **Implemented, statically verified, live-verification blocked** — see [`reports/PHASE_E1_AUTONOMOUS_IMPROVEMENT_LOOP_31JUL2026.md`](reports/PHASE_E1_AUTONOMOUS_IMPROVEMENT_LOOP_31JUL2026.md) |
 | Migration Audit | **Completed.** Repository and database are synchronized at revision `0021`. No migration defects block the v4.0 release. Five non-blocking hardening improvements identified and deferred to Version 5 — see `docs/roadmap/VERSION_5_ROADMAP.md` §20 (D-001..D-005). |
 | Pipeline Quality (separate from platform readiness) | Not a release blocker — platform readiness and pipeline/retrieval quality are tracked as two distinct axes; see [`readiness/V4_RELEASE_READINESS_REVIEW_31JUL2026.md`](readiness/V4_RELEASE_READINESS_REVIEW_31JUL2026.md) |

@@ -144,7 +144,9 @@ redactions** persisted for real this time — closely matching the historical re
 (11 pages, ~32,761 chars, 8 PII masked), with the small variance expected from parser/detector
 version drift since the historical report was generated, not a regression.
 
-Full scored 50-item acceptance result: `verification/releases/v4.0/readiness/MVP_FINAL_READINESS_CHECKLIST.md`.
+Full scored 50-item acceptance result: previously `MVP_FINAL_READINESS_CHECKLIST.md`, removed
+03-Aug-2026 as a superseded historical snapshot — see `verification/qa/MVP_VALIDATION_TASK.md` for
+current status.
 Declaration: **MVP NOT READY** — real closed-loop mechanics (hard-block gate, retry ceiling, cost
 guardrail audit trail, agent-level cost metrics) are now genuinely proven live with zero product
 defects found, but a real LLM provider daily quota exhaustion stopped verification partway through,

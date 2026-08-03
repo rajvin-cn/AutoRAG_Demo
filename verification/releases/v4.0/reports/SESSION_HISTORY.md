@@ -6,7 +6,9 @@ report files (`e2e_browser_test_11jul2026.md`, `full_api_contract_audit_11jul202
 `P0_5_GOLDEN_PATH_EVIDENCE_12JUL2026.md`) into one chronological narrative — each contained a
 point-in-time report that has since been superseded by later fixes, but the evidence and bug
 trail has lasting institutional value. Current status lives in
-`verification/releases/v4.0/readiness/MVP_FINAL_READINESS_CHECKLIST.md`; this file is the "how we got here" record.
+`verification/qa/MVP_VALIDATION_TASK.md` (the 13-Jul-2026 MVP_FINAL_READINESS_CHECKLIST.md scoring
+snapshot this line originally cited was removed 03-Aug-2026 as superseded); this file is the "how we
+got here" record.
 
 ---
 
@@ -114,8 +116,9 @@ code paths, no node/routing mocks:
 This is real, dated evidence that the full closed loop — both the pass branch and the
 Observer→Diagnoser→Improver→retry failure branch — has been proven working end-to-end at least
 once, on 12-Jul-2026, before the Part G session's LLM quota exhaustion (13-Jul-2026) prevented a
-fresh live re-run. See `verification/releases/v4.0/readiness/MVP_FINAL_READINESS_CHECKLIST.md` items #45/#46 for how
-this evidence is weighed against the current declaration.
+fresh live re-run. (This paragraph originally cited items #45/#46 of `MVP_FINAL_READINESS_CHECKLIST.md`,
+removed 03-Aug-2026 as a superseded historical snapshot — see `verification/qa/MVP_VALIDATION_TASK.md`
+for the current declaration.)
 
 Also fixed this date: `GET /score/{run_id}` returned a JSONB dict into a field the frontend typed
 as `string[]`; `GET /diagnose/{run_id}` and `GET /improve/{run_id}` both read classification data
