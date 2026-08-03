@@ -34,6 +34,21 @@ What this script does, in order:
        seed (app/main.py) should have re-created exactly one pipeline,
        "Local Demo Pipeline", with zero documents/evaluations/deployments.
 
+"Clean for testing" does not mean "empty database". A correct clean slate has
+every RUNTIME_TABLES_DELETE_ORDER table at 0, while PRESERVE_TABLES and the
+one auto-seeded pipeline are deliberately non-zero:
+    - pipelines = 1 -- the auto-seeded "Local Demo Pipeline" (app/main.py
+      re-creates this on every startup if missing; it's required seed data,
+      not leftover test data).
+    - audit_log > 0 -- INSERT-ONLY compliance history (CLAUDE.md Sec 10),
+      never touched by any reset.
+    - users/organizations > 0 -- auth/tenancy state, not test data; this
+      Supabase project is shared across every tester.
+    - alembic_version = 1 -- the applied schema migration marker.
+Once you run the manual test flow (Phase 12), the runtime tables above will
+populate with real numbers reflecting what you actually did -- this script
+never asserts or expects a specific count in advance.
+
 Usage (run from autorag-server/, since this imports app.core.*):
     # Safe by default: reports what Phase 6/7 WOULD delete, deletes nothing.
     cd autorag-server && uv run python ../scripts/project_reset.py
