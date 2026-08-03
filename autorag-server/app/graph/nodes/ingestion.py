@@ -379,6 +379,35 @@ async def ingestion_node(state: GraphState) -> GraphState:
                     extra={"error": str(doc_exc), "file_name": filename, "x_trace_id": x_trace_id},
                 )
 
+        # I-5 fix (03-Aug-2026, live-confirmed during a real multi-document
+        # ingestion test): a document that parses successfully but yields
+        # zero usable chunks (empty file, image-only content with no OCR
+        # text, whitespace-only) never raises an exception -- so it skips
+        # the "failed" path above -- and never contributes a chunk to
+        # builder.py's chunks_by_source grouping either, so it never reaches
+        # the "indexed" path there. It silently stayed at "uploaded" forever
+        # with no error_message, indistinguishable from "still processing."
+        # Mark it explicitly failed with a real, specific reason instead.
+        if existing_doc is not None and not file_chunks:
+            try:
+                async with AsyncSessionLocal() as empty_db:
+                    await DocumentRepository(empty_db).update_status(
+                        document_id=existing_doc.id,
+                        organization_id=uuid.UUID(organization_id),
+                        status="failed",
+                        error_message="No extractable text content found in this document.",
+                    )
+                    await empty_db.commit()
+                logger.warning(
+                    "ingestion_zero_chunks_marked_failed",
+                    extra={"x_trace_id": x_trace_id, "file_name": filename, "page_count": len(pages)},
+                )
+            except Exception as empty_exc:
+                logger.warning(
+                    "ingestion_zero_chunks_mark_failed_persist_failed",
+                    extra={"error": str(empty_exc), "file_name": filename, "x_trace_id": x_trace_id},
+                )
+
     # total_tokens is still computed and logged in the execution_trace below
     # (Rule 86 observability) -- see module docstring note (16-Jul-2026) for
     # why this is no longer used as an ingestion-time gate.

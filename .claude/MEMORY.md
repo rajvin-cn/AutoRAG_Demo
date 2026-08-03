@@ -420,6 +420,15 @@ Patterns discovered to cause failures — do not repeat:
 
 ---
 
+### L-022: Docker became available mid-session -- turned 3 "implemented, pending verification" items into 3 real, live-verified closures, and live-testing itself found a real bug (03-Aug-2026)
+
+**Context:** I-3 (query latency), I-4 (pipeline chunk cleanup), and I-5 (multi-document ingestion) were all implemented and lint/type-clean, but explicitly marked pending because this session's environment had no Docker/local database reachable. Mid-session, Docker Desktop was started successfully and a full local stack (Postgres via `docker-compose.local.yml`, Redis, and the already-running dev Grafana/Prometheus/MLflow containers) came up.
+**What live verification revealed that static implementation couldn't:** (1) I-3's real per-stage latency breakdown showed reranking at ~88% of total query time (13.8s of 15.7s) -- traced to `RerankService` falling back to BGE-Reranker (Cohere unconfigured by design) and cold-loading `BAAI/bge-reranker-base` from Hugging Face on first use in the process; this is very likely the dominant explanation for the project's previously-observed, never-fully-explained 28-34s query latency. (2) I-5's real 5-document mixed-type upload (2 PDF, 2 DOCX, 1 TXT) found a genuine bug no amount of code review had caught: a document that parses successfully but yields zero usable chunks (an image-only DOCX with no extractable text) fell through both status-update paths -- it never raised an exception (the "mark as failed" path in `ingestion.py`) and never contributed a chunk to `builder.py`'s per-document status-update grouping (the "mark as indexed" path) -- so it stayed at `status="uploaded"` forever, indistinguishable from "still processing," with zero user-facing signal that anything was wrong.
+**Resolution:** Fixed in `app/graph/nodes/ingestion.py` -- after the existing per-file parse/chunk loop, a document contributing zero chunks is now explicitly marked `failed` with a real, specific error message. Reproduced the bug live (re-uploaded the same file), applied the fix, restarted the server, and re-verified live that the same input now correctly reaches `failed` status with the message persisted in the database.
+**Prevention:** "Implemented and unit/lint/type clean" and "verified" are genuinely different claims -- this session was careful to track that distinction explicitly in `TASK_TRACKER.md` rather than call implementation complete, and the distinction paid off: live verification surfaced a real user-facing bug (silently-stuck documents) and a real, previously-mysterious performance root cause that no amount of additional code reading would have found. When an environment blocker lifts mid-session, re-attempt the live verification rather than leaving already-implemented work in the "pending" state it was stuck in for an unrelated reason.
+
+---
+
 ### L-007: Next.js 15 Frontend Tooling — ESLint flat config + case-sensitive renames (20-Jun-2026)
 
 **Context:** Implementing E-4 (Next.js dashboard) — first real frontend feature with the full DoD gate (`npm run typecheck && npm run lint && npm test`).

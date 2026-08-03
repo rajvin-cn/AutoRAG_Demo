@@ -1,0 +1,13 @@
+AutoRAG Architect — I-5 Multi-Document Ingestion Live Test
+
+This plain-text file is one of five documents (2 PDF, 2 DOCX, 1 TXT) uploaded
+together to a single pipeline to verify multi-document, mixed-type ingestion
+against the Launch re-index fix, per TASK_TRACKER.md's I-5.
+
+Key facts for retrieval testing:
+- The AutoRAG Unified Score formula is: 0.25 x Recall + 0.35 x Quality +
+  0.25 x Faithfulness - 0.10 x Latency - 0.05 x Cost.
+- The deployment gate requires a Unified Score of at least 0.85 for automatic
+  deployment, and at least 0.70 for human-in-the-loop review.
+- Faithfulness below 0.70 is a non-bypassable hard block regardless of the
+  overall Unified Score.
