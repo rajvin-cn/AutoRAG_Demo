@@ -65,26 +65,54 @@ def build_retrieved_context_preview(final_state: GraphState) -> list[dict] | Non
 def build_failure_taxonomy(final_state: GraphState, *, blocked: bool) -> dict | None:
     """Build the value persisted to evaluation_runs.failure_taxonomy.
 
-    Two mutually-exclusive shapes (guardrail_blocked short-circuits before
-    Diagnoser ever runs -- app/core/workflow.py's _route_after_evaluator):
-      - Guardrail hard block (blocked=True): {"error_type": ...} -- pre-existing.
-      - Diagnoser actually ran (blocked=False, retry loop reached it at least
-        once): the real classification -- GET /diagnose/{run_id} (app/routes/
-        diagnose.py) reads exactly this shape. Previously never persisted here,
-        so that route always returned null diagnosis data for every real run
-        (Part E, 12-Jul-2026 fix).
+    03-Aug-2026 fix: blocked=True no longer means "Diagnoser never ran." Since
+    the 02-Aug-2026 routing fix (app/core/workflow.py's _route_after_evaluator),
+    a hallucination/faithfulness hard block routes through
+    observer -> diagnoser -> improver before this function runs, so
+    final_state["failure_type"] can genuinely be populated even when
+    blocked=True. The previous version returned bare {"error_type": ...} in
+    that branch unconditionally, silently discarding a real classification
+    Diagnoser had already computed (confirmed live: F-03, confidence 0.97,
+    real remediation_hint/root_cause_analysis, all present in GraphState but
+    never written to this column) -- GET /diagnose and GET /score both read
+    this exact column, so the UI fell back to an inferred guess and reported
+    "Diagnoser has not classified this run" for a run it actually had.
+
+    Only a genuine safety-guardrail block (prompt injection, unsafe content,
+    PII, etc. -- guardrail_block_reason != "hallucination") still short-
+    circuits before Diagnoser ever runs (ai-guardrails.md Rule 7/10); for
+    those, final_state["failure_type"] is genuinely absent and this correctly
+    falls back to error_type-only, exactly as before.
+
+    Three possible shapes now:
+      - Hard block WITH a real Diagnoser classification (hallucination case):
+        {"error_type": ..., "failure_type": ..., "confidence": ...,
+         "remediation_hint": ..., "root_cause_analysis": ...} -- both pieces
+        of information persisted; they answer different questions (why
+        deployment was blocked vs. what the root cause is).
+      - Hard block with NO Diagnoser classification (genuine safety block):
+        {"error_type": ...} -- unchanged, pre-existing behavior.
+      - Not blocked, Diagnoser ran (retry loop reached it at least once): the
+        real classification alone -- GET /diagnose/{run_id} (app/routes/
+        diagnose.py) reads exactly this shape (Part E, 12-Jul-2026 fix).
       - Neither (a well-scoring run that never entered the retry loop): None.
     """
-    if blocked:
-        return {"error_type": final_state.get("guardrail_block_reason") or "guardrail_blocked"}
+    classification: dict | None = None
     if final_state.get("failure_type") is not None:
-        return {
+        classification = {
             "failure_type": final_state.get("failure_type"),
             "confidence": final_state.get("confidence"),
             "remediation_hint": final_state.get("remediation_hint"),
             "root_cause_analysis": final_state.get("root_cause_analysis"),
         }
-    return None
+
+    if blocked:
+        taxonomy = {"error_type": final_state.get("guardrail_block_reason") or "guardrail_blocked"}
+        if classification is not None:
+            taxonomy.update(classification)
+        return taxonomy
+
+    return classification
 
 
 async def run_and_persist_evaluation(state: GraphState, app_state: object) -> None:
