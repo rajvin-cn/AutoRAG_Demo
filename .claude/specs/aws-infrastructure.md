@@ -10,7 +10,7 @@
 
 ---
 
-# AWS Infrastructure Architecture — AutoRAG Architect v3.0
+# AWS Infrastructure Architecture — AutoRAG Architect v4.0
 
 This document outlines the cloud infrastructure architecture for **AutoRAG Architect** targeting **AWS ECS Fargate**. Database, vector, and storage are provided by **Supabase** (external managed service).
 
@@ -25,8 +25,9 @@ graph TD
     WAF -->|Route /api/*| ECS_API[ECS Fargate: FastAPI Service]
 
     subgraph VPC [Private AWS VPC]
-        ECS_API -->|Queue Jobs| Redis[(Redis: Task Queue + Cache)]
-        Redis --> ECS_WF[ECS Fargate: LangGraph Workers]
+        ECS_API -->|Cache + Rate Limit| Redis[(Redis: Cache + Rate Limiting -- NOT a task queue)]
+        Redis -.->|target, not yet built| ECS_WF[ECS Fargate: LangGraph Workers -- target only]
+        ECS_API -.->|LangGraph runs in-process here today| ECS_WF
         ECS_API --> PROM[Prometheus]
         PROM --> GRAF[Grafana]
     end
@@ -39,7 +40,7 @@ graph TD
 
     ECS_API --> SB_DB
     ECS_API --> SB_STG
-    ECS_WF --> SB_VEC
+    ECS_API --> SB_VEC
 
     ECR[Amazon ECR] -->|Deploy Images| ECS_API
     SM[AWS Secrets Manager] -->|API Keys at startup| ECS_API
@@ -77,7 +78,9 @@ Supabase is accessed over HTTPS from ECS tasks. Connection strings are stored in
 
 ### Cache / Queue: Redis
 
-- **Purpose**: LangGraph checkpoint state caching, LLM/embedding response caching, job-status lookups
+- **Purpose**: Cache, rate limiting, short-lived coordination/locks — LLM/embedding response caching
+  and job-status lookups are real; LangGraph checkpoint state caching is **not** (no `checkpoints`
+  table exists in the live database — see `.claude/MEMORY.md` L-015/L-020)
 - **Options**: ElastiCache Redis (production) or self-hosted Redis (dev/staging)
 - **No RDS, No Supabase Vector (pgvector), No ElastiCache for vector/DB** — those are handled by Supabase
 - **Correction (24-Jul-2026)**: "Async task queue for LangGraph workers" (implying a real Redis-backed queue feeding a separate ECS worker service) describes target production topology, not the current implementation — async work (ingestion, evaluation) currently runs via FastAPI's in-process `BackgroundTasks`, no Redis queue or separate worker service exists yet. See `adr/005-supabase.md`'s correction note for the full investigation (R-052/R-050). Building the real queue + worker split is a Version 5 candidate.

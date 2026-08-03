@@ -10,13 +10,22 @@
 
 ---
 
-# Database Schema & Models — AutoRAG Architect v3.0
+# Database Schema & Models — AutoRAG Architect v4.0
 
 This document specifies the schema definitions and vector indexing conventions for **Supabase PostgreSQL** (Operational System of Record) and **Supabase Vector / pgvector** (Vector Database).
 
 ---
 
 ## 1. Supabase PostgreSQL Schema (Relational System of Record)
+
+> **Status note**: the table definitions immediately below (`pipeline_runs`, `evaluations`,
+> `audit_log` with `action`/`actor`/`timestamp` columns) are the **original planning-stage schema**
+> and do not match the real, implemented tables — e.g. the real evaluation table is
+> `evaluation_runs`, and the real `audit_log` columns are `event_type`, `run_id`,
+> `organization_id`, `payload`, `trace_id`, `created_at` (see `autorag-server/app/models/`). The
+> real, frozen schema is `.claude/docs/DB_SCHEMA.md`, implemented via the SQLAlchemy models in
+> `autorag-server/app/models/`. Do not code against the SQL below — it is historical design intent
+> only, kept for the ER-diagram shape, not the literal column names.
 
 All transactional, operational, and auditing data is stored in **Supabase PostgreSQL** (managed PostgreSQL).
 
@@ -138,7 +147,7 @@ Governs retention, archival, deletion, and GDPR compliance for all data stores i
 | `pipeline_runs` rows       | Supabase PostgreSQL                               | 1 year active; export to Parquet after | Automated monthly job          | Infra team  |
 | `evaluations` rows         | Supabase PostgreSQL                               | 2 years — needed for score trend analysis | Automated annual job        | Eval team   |
 | `audit_log` rows           | Supabase PostgreSQL                               | **Permanent — never deleted**          | INSERT ONLY; no archival       | Platform    |
-| LangGraph checkpoints      | Supabase PostgreSQL `checkpoints`                 | Deleted 7 days after pipeline run completes | Automated cleanup job     | Agent team  |
+| LangGraph checkpoints      | Supabase PostgreSQL `checkpoints` (target — **not real**: no `checkpoints` table exists in the live database, see `.claude/MEMORY.md` L-015/L-020) | Deleted 7 days after pipeline run completes (target, not yet implemented) | Automated cleanup job (target, not yet implemented) | Agent team  |
 | MLflow experiment runs     | MLflow server                                     | 1 year; pruned if score < 0.50         | Manual pruning gate            | Eval team   |
 | Prometheus metrics         | Prometheus TSDB                                   | 15 days (default retention)            | Prometheus config              | Infra team  |
 
