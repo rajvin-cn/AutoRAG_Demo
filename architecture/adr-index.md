@@ -15,7 +15,7 @@
 **Constraints**:
 - All agent nodes must be `async def` and stateless — all state lives in `GraphState`
 - Retry logic must be explicit graph edges — no inline `try/except` retry loops inside nodes
-- Celery has been **removed** — async dispatch (ingestion, evaluation) runs via FastAPI's in-process `BackgroundTasks`, not a Redis-backed queue; Redis's confirmed real role is cache, rate limiting, and short-lived coordination/locks only (a separate Redis-backed worker queue remains a Version 5 candidate, not current architecture)
+- Celery has been **removed** — async dispatch (ingestion, evaluation) runs via FastAPI's in-process `BackgroundTasks`, not a Redis-backed queue; Redis's confirmed real role is cache, rate limiting, and short-lived coordination/locks only (a separate Redis-backed worker queue remains a future consideration, not current architecture)
 
 ---
 
@@ -176,5 +176,5 @@ Score = (0.25 × Recall) + (0.35 × Quality) + (0.25 × Faithfulness)
 | OpenAI Embeddings (1536-dim) | Gemini Embedding 2 (768-dim) | Production embedding standard |
 | Presidio (PII) | Custom PII Detection & Masking Functions | No external dependency; full control over masking rules |
 | pnpm | npm workspaces | Simplified monorepo tooling |
-| SQS | FastAPI in-process `BackgroundTasks` | No separate queue infra needed at current scale; Redis is cache/rate-limiting only, not a task queue (a real Redis-backed queue is a Version 5 candidate) |
+| SQS | FastAPI in-process `BackgroundTasks` | No separate queue infra needed at current scale; Redis is cache/rate-limiting only, not a task queue (a real Redis-backed queue remains a future consideration) |
 | requirements.txt / requirements-dev.txt | pyproject.toml + uv.lock | Modern Python packaging (uv) |

@@ -67,8 +67,7 @@ export async function middleware(request: NextRequest) {
   // Demo team bypass — cookie set directly by app/(auth)/login/page.tsx's
   // own demo-mode auth flow (deliberate, documented there; not the real
   // components/auth/LoginForm.tsx, which is unused — see that page's
-  // top-of-file comment and .claude/docs/roadmap/VERSION_5_ROADMAP.md for
-  // the planned consolidation).
+  // top-of-file comment for the planned consolidation).
   const isDemoSession = request.cookies.get("autorag-demo-session")?.value === "1";
   const isAuthed = !!user || isDemoSession;
 

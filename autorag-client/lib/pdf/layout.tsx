@@ -1,10 +1,9 @@
 /**
  * Enterprise Evaluation PDF Report -- shared layout primitives (header/footer,
- * section heading, callout boxes). See theme.ts for the token rationale and
- * .claude/docs/roadmap/VERSION_5_ROADMAP.md §26.1 for the full report spec.
+ * section heading, callout boxes). See theme.ts for the token rationale.
  * Kept deliberately small: this is the first phase (Evaluation Report only)
  * of a report system four pages will eventually share (Comparison, Benchmark,
- * Validation reports come later, per the roadmap's phased build).
+ * Validation reports come later, per the phased build).
  */
 
 import { StyleSheet, Text, View } from "@react-pdf/renderer";

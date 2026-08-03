@@ -126,9 +126,8 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
                   so it still stands out, without glaring. Backlog item
                   UX-012: revert to plain typography (no background/border,
                   just uppercase caps + tracking, the 25-Jul-2026 style this
-                  replaced) once MVP testing concludes -- see
-                  VERSION_5_ROADMAP.md. Hidden entirely when collapsed,
-                  leaving just the divider above. */}
+                  replaced) once MVP testing concludes. Hidden entirely when
+                  collapsed, leaving just the divider above. */}
               {!collapsed && (
                 <span
                   className="mb-1 inline-flex h-6 w-fit items-center rounded-lg border px-2.5 text-[10.5px] font-bold uppercase tracking-[0.08em]"

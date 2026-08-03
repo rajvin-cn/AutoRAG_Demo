@@ -157,7 +157,7 @@ function ConfiguratorWizard() {
   // pipeline already has documents uploaded (16-Jul-2026) -- resume straight
   // into step 3 using the wizard's existing Back/Continue navigation, rather
   // than re-creating a pipeline or requiring a separate full "resume draft"
-  // system (deferred to Version 5 -- docs/roadmap/VERSION_5_ROADMAP.md §2). Chunking/retrieval/
+  // system (deferred to a future release). Chunking/retrieval/
   // generation are already set to real defaults from creation; this just lets
   // the user see and adjust them before finishing.
   const [resuming, setResuming] = useState(Boolean(resumePipelineId));

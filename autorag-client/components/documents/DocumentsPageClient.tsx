@@ -71,7 +71,7 @@ export default function DocumentsPageClient() {
   // /configurator?pipeline_id=<id> -- reusing its existing Back/Continue
   // navigation through Retrieval/Generation/Review, rather than skipping
   // straight to launch (would hide those steps from the user) or requiring
-  // a full "resume draft" system (deferred to Version 5 -- docs/roadmap/VERSION_5_ROADMAP.md §2).
+  // a full "resume draft" system (deferred to a future release).
   const activePipeline = pipelines.find((p) => p.id === activePipelineId);
   const [filters, setFilters] = useState<DocumentFilters>({
     page: 1,

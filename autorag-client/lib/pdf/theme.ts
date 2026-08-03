@@ -1,7 +1,6 @@
 /**
  * Enterprise Evaluation PDF Report -- shared design tokens (EPIC-07 PDF scope,
- * pulled into v4.0 MVP 02-Aug-2026, see .claude/docs/roadmap/VERSION_5_ROADMAP.md
- * §26.1). Mirrors the app's own 3-semantic-color discipline (lib/score.ts's
+ * pulled into v4.0 MVP 02-Aug-2026). Mirrors the app's own 3-semantic-color discipline (lib/score.ts's
  * deploy/hitl/retry bands) rather than inventing a separate report palette --
  * a reader who already knows the app's green/amber/red meaning shouldn't have
  * to relearn it in the PDF.

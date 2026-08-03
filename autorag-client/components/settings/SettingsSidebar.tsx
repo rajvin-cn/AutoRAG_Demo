@@ -17,8 +17,8 @@ import { cn } from "@/lib/utils";
 // MembersPanel.tsx/ApiKeysPanel.tsx's own dated comments), but showing an
 // empty placeholder tab in the nav still invites "why doesn't this work?"
 // confusion. Hidden from the sidebar until real backends exist, same
-// precedent as /chunks and /embeddings (VERSION_5_ROADMAP.md §4) -- the
-// routes themselves are untouched, so a direct link still resolves.
+// precedent as /chunks and /embeddings -- the routes themselves are
+// untouched, so a direct link still resolves.
 const SETTINGS_TABS = [
   { tab: "profile",       label: "Profile",        icon: User },
   { tab: "organization",  label: "Organization",   icon: Building2 },

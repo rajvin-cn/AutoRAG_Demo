@@ -127,8 +127,8 @@ export function scoreBandLabel(score: number): string {
 // Evaluation Results V4 (26-Jul-2026) — rule-based Insights/Recommendations/
 // Conclusion. Deliberately deterministic (threshold comparisons against real
 // computed averages), not LLM-generated — avoids an extra judge call for
-// content that's honestly derivable from data already on hand. See
-// VERSION_5_ROADMAP.md for the AI-generated, confidence-scored V5 upgrade.
+// content that's honestly derivable from data already on hand. An
+// AI-generated, confidence-scored upgrade remains a future consideration.
 // ─────────────────────────────────────────────────────────────────────────
 
 export type RagasMetricKey =

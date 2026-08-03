@@ -29,8 +29,8 @@ interface QuestionCardProps {
  * the existing precedent in components/audit/LogsTable.tsx -- no accordion
  * dependency added). Every expanded section renders only real, persisted
  * GoldenQuestion/BatchEvaluation fields -- no fabricated "Chunk Strategy",
- * "Generated Answer", or "Retrieved Chunks" text (see Version 5 backlog in
- * VERSION_5_ROADMAP.md for why those aren't here yet).
+ * "Generated Answer", or "Retrieved Chunks" text (backlogged for a future
+ * release).
  */
 export function QuestionCard({
   question: q,

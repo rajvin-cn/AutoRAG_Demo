@@ -69,8 +69,7 @@ live-measured 28–34s queries and read the stage breakdown. Two open questions 
 1. **Which stage(s) actually dominate the 28–34s?** The instrumentation can answer this in one
    real API call, but that call hasn't been made as part of this review.
 2. **`stages` covers retrieval only, not LLM generation.** If the true bottleneck is generation
-   time (a plausible cause given free-tier/rate-limited providers — see
-   `docs/roadmap/VERSION_5_ROADMAP.md` §13.2 on Groq's TPM ceiling), the existing instrumentation
+   time (a plausible cause given free-tier/rate-limited providers and Groq's TPM ceiling), the existing instrumentation
    alone won't show it; the generation step's own latency (already captured per Rule 86 as
    `latency_ms` on each LLM call in `execution_trace`) would need to be cross-referenced instead.
 
@@ -116,18 +115,17 @@ In sequence, per the agreed Phase A → B → C → D structure:
    `deployments.rollback_reason`) to the shared Supabase Cloud database, verify the new columns
    populate on a real evaluation run and a real rollback, run a post-migration smoke test.
 5. **Phase D — Release** (only after Phase C passes): freeze the release branch, create the
-   release tag, publish release notes, archive G-7/G-8/I-2/I-4/I-6 into the v5 backlog
-   (`docs/roadmap/VERSION_5_ROADMAP.md`) if they remain non-blocking at that point.
+   release tag, publish release notes, archive G-7/G-8/I-2/I-4/I-6 into the future-release backlog
+   if they remain non-blocking at that point.
 
-## 7. Deferred Items for v5
+## 7. Deferred Items for a Future Release
 
-Formally moved to `docs/roadmap/VERSION_5_ROADMAP.md`'s backlog at Phase D, not before (kept in
+Formally moved to the future-release backlog at Phase D, not before (kept in
 `.claude/TASK_TRACKER.md` as open items until then, so they remain visible during Phases B–C):
 
 - **G-7** — Jailbreak/injection red-team dataset (Team 8 / Gopinadh Bapatla)
-- **G-8** — `GuardrailPipeline` dead-code review: remove, wire in, or replace (Unassigned) — see
-  `docs/roadmap/VERSION_5_ROADMAP.md` §19's P0 Security Gateway theme, which already scopes this
-  as part of that future work, not a standalone cleanup task
+- **G-8** — `GuardrailPipeline` dead-code review: remove, wire in, or replace (Unassigned) — scoped
+  as part of a future Security Gateway theme, not a standalone cleanup task
 - **I-2** — Wire existing Golden Dataset delete API into the UI
 - **I-4** — `pipeline_chunks` cleanup job for deleted pipelines
 - **I-6** — 21 pre-existing `ruff` findings, unrelated to recent work

@@ -5,9 +5,8 @@
  * deployment (if any), and deployment history. Never fabricates a metric --
  * "Not collected" for anything null on the underlying ScoreResult/Deployment.
  *
- * Enterprise redesign pass (03-Aug-2026, per user-supplied design review --
- * .claude/docs/roadmap/VERSION_5_ROADMAP.md §26.2): the original report
- * scored 8.8/10 but jumped straight into the score with no pipeline
+ * Enterprise redesign pass (03-Aug-2026, per user-supplied design review):
+ * the original report scored 8.8/10 but jumped straight into the score with no pipeline
  * identity, no visible score-formula breakdown, no deployment-policy
  * reminder, no actionable recommendations, and a bare "no production
  * deployment" cell. Every addition below reuses real, already-persisted

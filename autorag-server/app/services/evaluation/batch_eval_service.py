@@ -15,8 +15,8 @@ finishes. This is deliberately NOT a retry-on-429 mechanism: LLMService.call()
 already has real multi-provider failover (Gemini -> KiMi -> Gemini) as its
 resilience story, and duplicating a bespoke retry loop here would work
 against that, not with it -- pacing prevents the 429 in the first place
-rather than reacting to one. Version 5: provider-aware adaptive pacing (see
-VERSION_5_ROADMAP.md) instead of this fixed constant.
+rather than reacting to one. Provider-aware adaptive pacing instead of this
+fixed constant remains a future consideration.
 
 Per-question ground truth flows through GraphState.variant_config (see
 app/graph/nodes/evaluator.py's 24-Jul-2026 change) -- no new GraphState

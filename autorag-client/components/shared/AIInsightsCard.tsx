@@ -27,8 +27,8 @@ const STATUS_CHIP: Record<AIInsightStatus, { label: string; className: string; d
  * returns; has no opinion on whether that came from rules or a model (see
  * lib/ai-insights.ts) -- the "No LLM used, 100% deterministic" footer line is
  * a v4-specific disclosure that would change (to an "Explain with AI" action)
- * if a v5 LLM-backed provider is ever plugged in, per VERSION_5_ROADMAP.md
- * item 25 -- the card and its props stay the same either way.
+ * if an LLM-backed provider is ever plugged in in a future release -- the
+ * card and its props stay the same either way.
  *
  * Deliberately used only where the underlying data already aggregates
  * enough signal for a summary to add value (Observer, Diagnoser, Improver,

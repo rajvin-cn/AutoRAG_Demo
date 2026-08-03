@@ -1,6 +1,5 @@
 """Validates app/guardrails/input/jailbreak_detector.py and prompt_injection.py
-against the DRAFT red-team datasets (G-7, moved to Version 5 -- see
-security/guardrails/README.md and docs/roadmap/VERSION_5_ROADMAP.md §29).
+against the DRAFT red-team datasets (see security/guardrails/README.md).
 
 Three categories per dataset, asserted differently on purpose:
   - regression: patterns the detector's own regex list is designed to catch.

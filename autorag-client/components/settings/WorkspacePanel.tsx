@@ -1,8 +1,7 @@
 "use client";
 
 /**
- * /settings/workspace -- "Reset Workspace" (EPIC-05, VERSION_5_ROADMAP.md §
- * "EPIC-05 — Workspace Management"). Clears only session/UI state, never
+ * /settings/workspace -- "Reset Workspace". Clears only session/UI state, never
  * touches the database: no pipeline/document/embedding/evaluation/
  * deployment/version/audit-log/golden-dataset row is ever deleted here.
  *

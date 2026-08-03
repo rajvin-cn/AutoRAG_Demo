@@ -4,7 +4,7 @@
 | --- | --- |
 | Severity | Medium |
 | Status | Open |
-| Target Release | v5 backlog (see `docs/roadmap/VERSION_5_ROADMAP.md` §13) |
+| Target Release | Future release backlog |
 | Owner | Unassigned |
 
 ## Summary

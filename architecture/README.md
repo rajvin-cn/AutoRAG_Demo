@@ -82,7 +82,7 @@ See [adr-index.md](adr-index.md) for a summary of all decisions.
 ```
 Clients (Next.js Dashboard)
          │  (VS Code Extension scaffold removed 17-Jul-2026 -- F-10 backlog, zero real
-         │   functionality had been built; see .claude/docs/roadmap/VERSION_5_ROADMAP.md §8)
+         │   functionality had been built)
     ALB + WAF (AWS Edge)
          │
     ECS Fargate: FastAPI ──► Supabase PostgreSQL  (pipeline configs, audit log)

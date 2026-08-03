@@ -1,8 +1,7 @@
 /**
  * Native vector charts for the PDF report -- built with @react-pdf/renderer's
  * <Svg>/<Path>/<Rect> primitives so the output is real vector graphics (never
- * a screenshot), per the user's explicit requirement in
- * .claude/docs/roadmap/VERSION_5_ROADMAP.md §26.1.
+ * a screenshot), per the user's explicit requirement.
  */
 
 import { Circle, G, Line, Path, Polygon, Rect, Svg, Text as SvgText } from "@react-pdf/renderer";

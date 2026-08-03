@@ -1,7 +1,6 @@
 /**
  * Enterprise Evaluation Report (PDF) -- primary template of the PDF Export
- * epic (.claude/docs/roadmap/VERSION_5_ROADMAP.md §26.1, pulled into v4.0
- * MVP 02-Aug-2026). Renders directly from a real ScoreResult -- the same
+ * epic (pulled into v4.0 MVP 02-Aug-2026). Renders directly from a real ScoreResult -- the same
  * object EvaluationDashboard.tsx already displays -- so the report can never
  * drift from what the screen shows. No LLM call, no fabricated data: every
  * field either reads straight off ScoreResult or is derived with the same

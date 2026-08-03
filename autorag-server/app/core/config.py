@@ -155,8 +155,8 @@ class Settings(BaseSettings):
     # Free-tier judge providers (e.g. Groq llama-3.1-8b-instant, 6,000 TPM)
     # 429 under back-to-back RAGAS judge calls without pacing -- these
     # defaults mirror a proven reference implementation's constants.
-    # Version 5: replace fixed values with provider-aware adaptive pacing
-    # (see VERSION_5_ROADMAP.md).
+    # Future release: replace fixed values with provider-aware adaptive
+    # pacing.
     # ─────────────────────────────────────────────────────────────
     batch_eval_sample_cooldown_seconds: float = 25.0
     batch_eval_retry_wait_seconds: float = 65.0

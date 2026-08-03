@@ -1,8 +1,7 @@
 "use client";
 
 /**
- * "Export Evaluation Report" -- primary PDF export entry point (EPIC-07 PDF
- * scope, .claude/docs/roadmap/VERSION_5_ROADMAP.md §26.1). Renders the report
+ * "Export Evaluation Report" -- primary PDF export entry point. Renders the report
  * client-side with @react-pdf/renderer (`pdf(...).toBlob()`) and triggers a
  * browser download -- no backend endpoint needed since every field the report
  * uses is already present on the ScoreResult already loaded into the page.

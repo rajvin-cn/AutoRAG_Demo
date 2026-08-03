@@ -2,8 +2,8 @@
 
 **Project Lead**: Mahesh Kumar
 **Guide**: Sudhanshu Kumar, Euron Consulting
-**Version**: v4.0 | **Status**: SOT Aligned | **Last Updated**: 01-Aug-2026 (IST)
-> 📊 **Project status: 123/132 tasks complete (93%)** — 7 OPEN: G-7 (jailbreak/injection red-team dataset, found 17-Jul-2026), I-1..I-6 (post-demo follow-ups, found 26-Jul-2026) — see [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md). G-8/G-9/G-10 (Citation Accuracy, cost accounting, canonical thresholds) plus two release blockers found in a follow-up Persistence Integrity Audit — **SEC-001** (deployment-authorization bypass, migration `0022`) and **P0-3** (Version Comparison fabricated-config bug) — were all found and fixed 02-Aug-2026; not counted in the 132 (technical-debt/correctness fixes, not new tracked features).
+**Version**: v4.0 (MVP) | **Status**: SOT Aligned | **Last Updated**: 03-Aug-2026 (IST)
+> 📊 **Project status: 129/129 tasks complete (100%) — MVP complete** — see [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md) for the full phase-by-phase breakdown. Two release blockers found in a follow-up Persistence Integrity Audit — **SEC-001** (deployment-authorization bypass, migration `0022`) and **P0-3** (Version Comparison fabricated-config bug) — were found and fixed 02-Aug-2026 (technical-debt/correctness fixes, not new tracked features, not counted in the 129).
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green?logo=fastapi)
@@ -54,8 +54,8 @@ Imagine you have thousands of company documents (PDFs, reports, manuals). You wa
 > **Feature status legend** (used throughout this README): ✅ **Implemented & Verified** — code
 > exists and has real runtime/test evidence of working · ⚠️ **Implemented, awaiting runtime
 > validation** — code is complete and statically verified, but has not yet been confirmed
-> working end-to-end against live data · 🗓 **Planned** — not yet built, tracked in
-> [`.claude/docs/roadmap/VERSION_5_ROADMAP.md`](.claude/docs/roadmap/VERSION_5_ROADMAP.md).
+> working end-to-end against live data · 🗓 **Planned** — not yet built, backlogged for a
+> future release.
 
 > 💡 This diagram shows the **end-to-end journey** — from uploading a document to a live AI system running in production.
 
@@ -98,7 +98,7 @@ pending — three real attempts (documented in
 [`PHASE_E1_AUTONOMOUS_IMPROVEMENT_LOOP_31JUL2026.md`](verification/releases/v4.0/reports/PHASE_E1_AUTONOMOUS_IMPROVEMENT_LOOP_31JUL2026.md))
 were all blocked by external embedding-provider quota/rate-limit errors before completing one
 full cycle. The v1-vs-v2 comparison logic (`build_improvement_result()`) is fully written but not
-yet wired into the live path — see the roadmap's EPIC-07 entry for the exact gap. Everything
+yet wired into the live path. Everything
 below describes what the code does, not a confirmed live outcome.
 
 **How "self-improving" actually works (Phase E1, 31-Jul-2026):** a single evaluation run never

@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * "Export Comparison Report" -- PDF Phase 3 (VERSION_5_ROADMAP.md §26.1),
- * built once against the shared lib/pdf/ framework. Compares the current
+ * "Export Comparison Report" -- PDF Phase 3, built once against the shared
+ * lib/pdf/ framework. Compares the current
  * pipeline version against the immediately preceding one (the simplest,
  * honest default -- no arbitrary version-picker UI yet).
  */

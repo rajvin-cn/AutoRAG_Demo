@@ -1,6 +1,6 @@
 "use client";
 
-/** "Export Benchmark Report" -- PDF Phase 3, part 2 (VERSION_5_ROADMAP.md §26.1). */
+/** "Export Benchmark Report" -- PDF Phase 3, part 2. */
 
 import { useState } from "react";
 import { pdf } from "@react-pdf/renderer";
