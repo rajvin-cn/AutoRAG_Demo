@@ -54,9 +54,9 @@ project_docs/
 
 ---
 
-## Status — 107/109 Phase A–G tasks DONE, 2 OPEN, plus Version 4.0 delivered as post-MVP work (31-Jul-2026)
+## Status — 123/132 tasks DONE across Phases A–I, 7 OPEN (corrected 03-Aug-2026, see `.claude/TASK_TRACKER.md`)
 
-Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 9/10 (90%) — **G-7 open** (jailbreak/injection red-team dataset); **G-8 done** 02-Aug-2026 (Citation Accuracy wired in as an informational metric — see `.claude/TASK_TRACKER.md`). **Version 4.0 (Apply Improvement / Optimizer / Immutable Versioned Indexes): delivered 20-Jul-2026**, tracked separately from the Phase A–G task board — see note below.
+Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 9/10 (90%) — **G-7 open** (jailbreak/injection red-team dataset); **G-8, G-9, G-10 done 02-Aug-2026** (Citation Accuracy metric, Unified Score cost-accounting fix, hardcoded-threshold-to-slo_config fix — see `.claude/TASK_TRACKER.md`). Phase H (Apply Improvement / Optimizer / Immutable Versioned Indexes): 13/13 (100%), delivered 20-Jul-2026. **Phase I** (post-demo follow-ups, solo-maintenance backlog, found 26-Jul-2026): 0/6 (0%) — all open.
 
 > **Version 4.0 was not part of the original 108-task Phase A–G structure.** It was built afterward
 > as closed-loop optimization work (`OptimizerService`, migration 0016, 4 new API endpoints, the
@@ -82,10 +82,11 @@ Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 9/
 | Sprint 3 | D | D-5, D-6, D-18 | Document parser, PII masking, deploy gate | ✅ DONE |
 | Sprint 4 | E | E-1 ✅ to E-17 | Closed-loop agents + Dashboard + Auth UI + MLflow | ✅ DONE (17/17) |
 | Sprint 5+6 | F | F-1 to F-21 ✅ | Production hardening + Blue-Green + Observer + Dashboard screens + Launch | ✅ DONE (21/21) |
-| Phase G | G | G-1 to G-8 | Observability & Operational Excellence — SLOs, runbooks, tenant metrics, Grafana AIOps dashboard, quality drift, **G-7 jailbreak/injection red-team dataset (OPEN)**, **G-8 dead-code GuardrailPipeline review (OPEN)** | 6/8 (75%) |
-| **Version 4.0** | **Post-MVP** | **`create_version()` bug fixes, migration 0016, `OptimizerService`, apply-improvement/versions/optimize/rollback endpoints, `/evolution` frontend** | **Apply Improvement + Immutable Versioned Indexes + bounded Optimize loop + rollback** | **✅ DELIVERED (20-Jul-2026)** |
+| Phase G | G | G-1 to G-10 | Observability & Operational Excellence — SLOs, runbooks, tenant metrics, Grafana AIOps dashboard, quality drift, Citation Accuracy metric (G-8), cost-accounting fix (G-9), hardcoded-threshold fix (G-10). **G-7 jailbreak/injection red-team dataset still OPEN** | 9/10 (90%) |
+| **Version 4.0** | **Post-MVP (Phase H)** | **`create_version()` bug fixes, migration 0016, `OptimizerService`, apply-improvement/versions/optimize/rollback endpoints, `/evolution` frontend** | **Apply Improvement + Immutable Versioned Indexes + bounded Optimize loop + rollback** | **✅ DELIVERED (20-Jul-2026), 13/13 (100%)** |
+| Phase I | I | I-1 to I-6 | Post-demo follow-ups (solo-maintenance backlog, found 26-Jul-2026) — see `.claude/TASK_TRACKER.md` §Phase I | 0/6 (0%) — all OPEN |
 
-**Live tracker:** `project_docs/autorag-task-tracker.html` — 107 done / 108 Phase A–G tasks per the HTML board (does not yet reflect G-8, added 31-Jul-2026; see `.claude/TASK_TRACKER.md` for the current count). Version 4.0 tracked separately, see note above.
+**Live tracker:** `project_docs/autorag-task-tracker.html` — verify its own task counts against `.claude/TASK_TRACKER.md` before trusting them; that file is the real-time source of truth (currently 123/132, 7 open). Version 4.0/Phase H tracked as its own phase there, see note above.
 **Execution board:** [`.claude/TASK_TRACKER.md`](../.claude/TASK_TRACKER.md)
 
 ---
