@@ -5,6 +5,20 @@
 
 ---
 
+## [03-Aug-2026] -- MVP (v4.0) closure: Phase I completed and live-verified; Phase G finalized at 9 tasks
+
+Phase I (post-demo follow-ups, I-1 through I-6) is now fully complete — all six items were not
+just implemented but live-verified against a real running stack (I-3's query-latency instrumentation,
+I-4's pipeline chunk cleanup job, and I-5's multi-document ingestion path all executed for real,
+each surfacing and fixing one genuine bug along the way: two detector false negatives and a
+document status-tracking gap).
+
+During MVP closure, the originally proposed G-7 security red-team dataset was re-scoped out of
+the MVP and moved to future roadmap planning. The MVP scope was finalized with nine Phase G tasks
+(G-1 through G-6, G-8 through G-10), all complete.
+
+This is considered the MVP (v4.0) closure point: Phases A through I are complete.
+
 ## [02-Aug-2026] -- SEC-001 + P0-3: two release blockers found and fixed (Persistence Integrity Audit)
 
 A follow-up Persistence Integrity Audit to G-8/G-9/G-10 (does every runtime artifact survive

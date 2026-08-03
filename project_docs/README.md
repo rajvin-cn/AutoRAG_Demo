@@ -54,9 +54,9 @@ project_docs/
 
 ---
 
-## Status — 123/132 tasks DONE across Phases A–I, 7 OPEN (corrected 03-Aug-2026, see `.claude/TASK_TRACKER.md`)
+## Status — 129/129 tasks DONE across Phases A–I — MVP complete (updated 03-Aug-2026, see `.claude/TASK_TRACKER.md`)
 
-Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 9/10 (90%) — **G-7 open** (jailbreak/injection red-team dataset); **G-8, G-9, G-10 done 02-Aug-2026** (Citation Accuracy metric, Unified Score cost-accounting fix, hardcoded-threshold-to-slo_config fix — see `.claude/TASK_TRACKER.md`). Phase H (Apply Improvement / Optimizer / Immutable Versioned Indexes): 13/13 (100%), delivered 20-Jul-2026. **Phase I** (post-demo follow-ups, solo-maintenance backlog, found 26-Jul-2026): 0/6 (0%) — all open.
+Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 9/9 (100%) — **G-8, G-9, G-10 done 02-Aug-2026** (Citation Accuracy metric, Unified Score cost-accounting fix, hardcoded-threshold-to-slo_config fix — see `.claude/TASK_TRACKER.md`). Phase H (Apply Improvement / Optimizer / Immutable Versioned Indexes): 13/13 (100%), delivered 20-Jul-2026. **Phase I** (post-demo follow-ups, found 26-Jul-2026): 6/6 (100%) — all done, live-verified against a real running stack 03-Aug-2026.
 
 > **Version 4.0 was not part of the original 108-task Phase A–G structure.** It was built afterward
 > as closed-loop optimization work (`OptimizerService`, migration 0016, 4 new API endpoints, the
@@ -64,15 +64,6 @@ Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 9/
 > in `Git_Branching_Strategy_and_Team_Workflow_Guide.md`. The task tracker HTML board and
 > `.claude/TASK_TRACKER.md` reflect Phase A–G history accurately; they were not retroactively
 > rewritten to claim Version 4.0 as part of that structure.
->
-> **Open item — G-7**: `security/guardrails/test-datasets/jailbreak-prompts.json` and
-> `injection-prompts.json` do not exist and were never tracked as a task, despite
-> `.claude/rules/ai-guardrails.md` Rule 8 mandating jailbreak resistance tests. Tracked as task
-> **G-7** (Team 8, `OPEN — BACKLOG`) in `.claude/TASK_TRACKER.md`.
->
-> **Open item — G-8** (added 31-Jul-2026): review dead-code `GuardrailPipeline`
-> (`app/guardrails/middleware/guardrail_pipeline.py`) — remove, wire in, or replace. Neither G-7
-> nor G-8 blocks Version 4.0.
 
 **Sprint Progress:**
 
@@ -82,11 +73,11 @@ Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 9/
 | Sprint 3 | D | D-5, D-6, D-18 | Document parser, PII masking, deploy gate | ✅ DONE |
 | Sprint 4 | E | E-1 ✅ to E-17 | Closed-loop agents + Dashboard + Auth UI + MLflow | ✅ DONE (17/17) |
 | Sprint 5+6 | F | F-1 to F-21 ✅ | Production hardening + Blue-Green + Observer + Dashboard screens + Launch | ✅ DONE (21/21) |
-| Phase G | G | G-1 to G-10 | Observability & Operational Excellence — SLOs, runbooks, tenant metrics, Grafana AIOps dashboard, quality drift, Citation Accuracy metric (G-8), cost-accounting fix (G-9), hardcoded-threshold fix (G-10). **G-7 jailbreak/injection red-team dataset still OPEN** | 9/10 (90%) |
+| Phase G | G | G-1 to G-6, G-8 to G-10 | Observability & Operational Excellence — SLOs, runbooks, tenant metrics, Grafana AIOps dashboard, quality drift, Citation Accuracy metric (G-8), cost-accounting fix (G-9), hardcoded-threshold fix (G-10) | ✅ DONE (9/9) |
 | **Version 4.0** | **Post-MVP (Phase H)** | **`create_version()` bug fixes, migration 0016, `OptimizerService`, apply-improvement/versions/optimize/rollback endpoints, `/evolution` frontend** | **Apply Improvement + Immutable Versioned Indexes + bounded Optimize loop + rollback** | **✅ DELIVERED (20-Jul-2026), 13/13 (100%)** |
-| Phase I | I | I-1 to I-6 | Post-demo follow-ups (solo-maintenance backlog, found 26-Jul-2026) — see `.claude/TASK_TRACKER.md` §Phase I | 0/6 (0%) — all OPEN |
+| Phase I | I | I-1 to I-6 | Post-demo follow-ups (found 26-Jul-2026) — see `.claude/TASK_TRACKER.md` §Phase I | ✅ DONE (6/6) |
 
-**Live tracker:** `project_docs/autorag-task-tracker.html` — verify its own task counts against `.claude/TASK_TRACKER.md` before trusting them; that file is the real-time source of truth (currently 123/132, 7 open). Version 4.0/Phase H tracked as its own phase there, see note above.
+**Live tracker:** `project_docs/autorag-task-tracker.html` — verify its own task counts against `.claude/TASK_TRACKER.md` before trusting them; that file is the real-time source of truth (currently 129/129, MVP complete). Version 4.0/Phase H tracked as its own phase there, see note above.
 **Execution board:** [`.claude/TASK_TRACKER.md`](../.claude/TASK_TRACKER.md)
 
 ---

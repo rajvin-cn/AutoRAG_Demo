@@ -796,7 +796,7 @@ Governance, rules, specs, and memory for the entire project.
 |
 |-- CLAUDE.md                     <- MASTER CONTRACT (read before writing any code)
 |-- PLAN.md                       <- 8-phase roadmap + 28-engineer team matrix (Phase A-H)
-|-- TASK_TRACKER.md               <- Unified execution board -- 123/132 DONE (Phases A-I combined, corrected 03-Aug-2026), 7 OPEN (G-7 + all 6 Phase I items). See TASK_TRACKER.md's own header and Section 5 Summary line for the current authoritative count -- do not hardcode this figure elsewhere without re-checking it first
+|-- TASK_TRACKER.md               <- Unified execution board -- 129/129 DONE (Phases A-I combined, MVP complete 03-Aug-2026). See TASK_TRACKER.md's own header and Section 5 Summary line for the current authoritative count -- do not hardcode this figure elsewhere without re-checking it first
 |-- MEMORY.md                     <- Institutional memory index
 |-- README.md                     <- .claude/ navigation guide
 |-- settings.json                 <- Claude Code hooks + permissions config
@@ -1018,9 +1018,9 @@ security/
     |   |-- hallucination-policy.md
     |   `-- compliance-policy.md
     `-- test-datasets/
-        `-- adversarial-qa.json   <- 10 unanswerable questions (SEALED) -- the ONLY committed
-                                     dataset; jailbreak-prompts.json / injection-prompts.json do
-                                     NOT exist -- open gap, tracked as task G-7 (found 17-Jul-2026)
+        |-- adversarial-qa.json   <- 10 unanswerable questions (SEALED) -- hallucination gate
+        |-- jailbreak-prompts.json    <- DRAFT (03-Aug-2026), pending dedicated security review
+        `-- injection-prompts.json   <- DRAFT (03-Aug-2026), pending dedicated security review
 ```
 
 ---
@@ -1276,7 +1276,7 @@ F-10 is picked up, at which point the scaffold gets recreated from scratch.
 | E2E tests (frontend) | 6 files (was 5 -- closed-loop.spec.ts found 21-Jul-2026, previously undocumented; __tmp_screenshot.spec.ts, disposable scratch tooling, deleted same session) |
 | Skills (playbooks) | 32 |
 | Team members | 28 (10 teams) |
-| Completed tasks | 107/108 Phase A-G tasks as of 31-Jul-2026 (G-7, G-8 OPEN); **updated 02-Aug-2026: G-8 done (Citation Accuracy wired in) -- G-7 (jailbreak/injection red-team dataset) is now the sole open Phase A-G item**; plus Version 4.0 delivered 20-Jul-2026 and Phase H (13 tasks) as separate post-MVP work -- 123/132 combined total as of 02-Aug-2026 (see `.claude/TASK_TRACKER.md` for the authoritative current count) |
+| Completed tasks | 129/129 combined total as of 03-Aug-2026 -- MVP (v4.0) complete: Phases A-I all DONE (see `.claude/TASK_TRACKER.md` for the authoritative current count) |
 
 > **Known gaps as of 17-Jul-2026** (see `verification/releases/v4.0/reports/SESSION_HISTORY.md`'s 11/12-Jul-2026 entries
 > for detail; current status: `verification/qa/MVP_VALIDATION_TASK.md` v4.1, 26-Jul-2026 -- the

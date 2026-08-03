@@ -13,9 +13,9 @@ This guide explains how code moves between branches and how team members collabo
 
 > **Maintenance-phase note (added 17-Jul-2026, task counts corrected 03-Aug-2026):** the PR-based
 > flow below is the default, required process and remains fully in effect for any active multi-team
-> feature work — including if/when V4 development begins. The Phase A–I combined total now stands
-> at 123/132 tasks done, 7 OPEN (G-7, plus all 6 Phase I items), per `.claude/TASK_TRACKER.md` — the
-> real-time source of truth; do not trust any older figure hardcoded elsewhere. The project is in
+> feature work. The Phase A–I combined total now stands at 129/129 tasks done (100%) — MVP
+> complete — per `.claude/TASK_TRACKER.md`, the real-time source of truth; do not trust any older
+> figure hardcoded elsewhere. The project is in
 > MVP-validation/handover mode, **solo maintenance work** (bug fixes found during validation
 > testing, documentation updates, config corrections) has been committing directly to
 > `development` rather than going through individual feature branches + PRs — there's no second

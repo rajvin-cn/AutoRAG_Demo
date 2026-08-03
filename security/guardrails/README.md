@@ -69,27 +69,18 @@ security/guardrails/
     └── injection-prompts.json         ← DRAFT (03-Aug-2026) — pending Team 8 review, see note below
 ```
 
-> **G-7, moved to Version 5 (03-Aug-2026, explicit user decision):** Runtime jailbreak/injection
-> detection (`autorag-server/app/guardrails/input/jailbreak_detector.py`,
-> `prompt_injection.py`) is implemented and runs in production. A first-pass **DRAFT** red-team
-> dataset now exists (`jailbreak-prompts.json`, `injection-prompts.json`, 03-Aug-2026) — built from
-> well-known, publicly documented jailbreak/injection taxonomies (DAN/AIM/STAN personas, roleplay
-> and hypothetical framing, encoding evasion, indirect/retrieval-borne injection, nested-quote
-> smuggling), split into `regression` (patterns the current detector is designed to catch),
-> `known_gap` (documented real-world techniques the current simple regex detector is expected to
-> miss), and `benign` (false-positive checks). **This draft is explicitly not a substitute for
-> dedicated security review** — it was authored by an AI session as a starting point, not reviewed
-> or authored by Team 8. `adversarial_pass_rate >= 0.999` (raised from 1.0 on 30-Jul-2026,
+> **Jailbreak/injection red-team dataset (added 03-Aug-2026):** Runtime jailbreak/injection
+> detection (`autorag-server/app/guardrails/input/jailbreak_detector.py`, `prompt_injection.py`)
+> is implemented and runs in production. A first-pass **DRAFT** red-team dataset now exists
+> (`jailbreak-prompts.json`, `injection-prompts.json`) — built from well-known, publicly documented
+> jailbreak/injection taxonomies (DAN/AIM/STAN personas, roleplay and hypothetical framing,
+> encoding evasion, indirect/retrieval-borne injection, nested-quote smuggling), split into
+> `regression` (patterns the current detector is designed to catch), `known_gap` (documented
+> real-world techniques the current simple regex detector is expected to miss), and `benign`
+> (false-positive checks). **This draft is explicitly not a substitute for dedicated security
+> review** — it was authored by an AI session as a starting point, not reviewed or authored by
+> Team 8. `adversarial_pass_rate >= 0.999` (raised from 1.0 on 30-Jul-2026,
 > `.claude/adr/011-frozen-value-governance-update.md`) per `.claude/rules/ai-guardrails.md` Rule 8
 > remains a separate, hallucination-focused metric measured against `adversarial-qa.json` — this
-> draft does not satisfy that gate. The full, enterprise-grade version of this work (10 attack
-> categories: prompt injection, jailbreak, indirect/retrieval-borne injection, data exfiltration,
-> citation fabrication, context override, SQL/HTML injection, PII extraction — run end-to-end
-> through the live query path with a Pass/Fail security-score report) is tracked as **EPIC-10** in
-> `.claude/docs/roadmap/VERSION_5_ROADMAP.md` §29, explicitly deferred to Version 5: "a full
-> red-team benchmark is an advanced validation capability rather than a prerequisite for
-> demonstrating the platform's core functionality" — the MVP's guardrails, PII masking,
-> faithfulness evaluation, and adversarial safety checks are the core safety mechanisms; this is
-> the natural next maturity step, not a blocker. Tracked as **task G-7** in `.claude/TASK_TRACKER.md`,
-> owned by Team 8 (Gopinadh Bapatla), status `MOVED TO VERSION 5` (found during the 17-Jul-2026
-> `security/` documentation audit).
+> draft does not satisfy that gate. Owned by Team 8 (Gopinadh Bapatla) for the dedicated security
+> review this draft still requires.
