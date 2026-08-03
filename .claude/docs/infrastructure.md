@@ -47,7 +47,7 @@ Unified Score = (0.25 × Recall)          [Can it find relevant documents?]
 
 ### The Hallucination Kill Switch
 
-If **Faithfulness score < 0.5** — meaning the AI is making things up that aren't in your documents — deployment is **permanently blocked**. This overrides everything:
+If **Faithfulness score < 0.70** (raised from 0.50, ADR-011, 30-Jul-2026) — meaning the AI is making things up that aren't in your documents — deployment is **permanently blocked**. This overrides everything:
 - Total score can be 0.99, doesn't matter
 - Scores between 0.70–0.84 (normally need approval) become auto-blocked
 - No exceptions, no overrides
@@ -57,7 +57,7 @@ If **Faithfulness score < 0.5** — meaning the AI is making things up that aren
 
 | Metric | What It Measures | Good ≥ | Example |
 |--------|-----------------|--------|---------|
-| **Recall@5** | Out of top 5 chunks, how many are relevant? | 0.85 | 4.25 / 5 chunks matched the question |
+| **Recall@5** | Out of top 5 chunks, how many are relevant? | 0.80 (alert-only, lowered from 0.85 on 30-Jul-2026) | 4 / 5 chunks matched the question |
 | **Quality** | Is the answer clear, complete, and useful? | 0.80 | "Yes, here's the process with 3 examples" vs "maybe" |
 | **Faithfulness** | Does the answer stick to the documents? | 0.80 | Answers facts from docs, not inventions |
 | **Latency** | How fast is the response? (measured in seconds) | < 3s | User waits ~2 seconds before getting an answer |
@@ -78,6 +78,13 @@ The system monitors the live pipeline for **10 minutes** after every deployment 
 ## CI/CD Pipeline — Automated Quality Control
 
 **CI/CD** = Continuous Integration / Continuous Deployment. Every time you push code to GitHub, an automated pipeline runs **8 checks in sequence**. Code only reaches production if it passes all of them. **Total time: ~15 minutes**.
+
+> **Live status note (added 03-Aug-2026)**: only Stages 1-4 below currently run automatically
+> (`lint.yml`, `test.yml`, `security.yml`, `docker-build.yml`). Stages 5-8 are defined in
+> `.github/workflows/deploy.yml.disabled` — intentionally inert (16-Jul-2026) pending an ECS
+> worker-image and CodeDeploy AppSpec fix (see that file's own header). Treat the pipeline below as
+> target design; the "Which Branches Trigger Which Stages" table further down is aspirational for
+> Stages 4-8.
 
 ### The 8-Stage Pipeline
 

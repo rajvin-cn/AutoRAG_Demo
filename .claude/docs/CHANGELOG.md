@@ -1,6 +1,6 @@
 # AutoRAG Architect — Changelog
 
-**Project:** AutoRAG Architect v3.0 | **Branch:** development
+**Project:** AutoRAG Architect v4.0 | **Branch:** development
 **Format:** Newest first | Each entry = one merge session
 
 ---
