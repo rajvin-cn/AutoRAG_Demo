@@ -2,7 +2,7 @@
 
 **Scope**: presentation and evidence-surface work only, across the 10 core MVP pages, as bounded by
 the user's explicit stop instruction. Does not close any 50-item checklist item by redesign alone —
-see `evaluation/results/MVP_FINAL_READINESS_CHECKLIST.md` for the authoritative acceptance status
+see `verification/releases/v4.0/readiness/MVP_FINAL_READINESS_CHECKLIST.md` for the authoritative acceptance status
 (**MVP CONDITIONALLY READY**, unchanged by this pass).
 
 ## Execution-state semantic audit (done first, as requested)

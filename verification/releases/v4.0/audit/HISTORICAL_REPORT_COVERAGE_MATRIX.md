@@ -100,7 +100,7 @@ ingestion and live query paths, a `pii_redacted` audit_log event (migration 0011
 safe evidence of every redaction, and the PRD/spec's "PII halts ingestion" language — never actually
 implemented — was corrected to match the real DETECT → MASK → AUDIT → CONTINUE runtime behavior.
 90 new/updated tests, all passing; mypy/ruff/ESLint clean. Full detail:
-`evaluation/results/METRICS_WIRING_MATRIX.md`'s "P0.7 Closure" section.
+`verification/releases/v4.0/audit/METRICS_WIRING_MATRIX.md`'s "P0.7 Closure" section.
 
 **Not yet done** (same class of gap as the embedding_service tests above — a real live-DB
 connection this sandbox doesn't have, not a design gap): `tests/integration/test_audit_log.py`'s
@@ -124,7 +124,7 @@ Also found and fixed, as a side effect of wiring `/retrieve`: a fully orphaned d
 independently-broken `PlaygroundPageClient.tsx` that read `unified_score`/`faithfulness`/`cost_usd`/
 `provider`/`answer` fields via an unsafe type-cast from a response that never had them, always
 silently showing fabricated `"N/A"`/`$0.0000`/`"gemini-flash-3.5"` defaults. Full detail:
-`evaluation/results/METRICS_WIRING_MATRIX.md`'s "MVP Metric Surface Consolidation" section.
+`verification/releases/v4.0/audit/METRICS_WIRING_MATRIX.md`'s "MVP Metric Surface Consolidation" section.
 
 11 new backend tests (`test_retrieve_route.py`, `test_ingestion_document_evidence.py`), all passing.
 Full regression sweep: 425/435 backend unit tests pass (10 pre-existing `test_embedding_service.py`
@@ -138,13 +138,13 @@ hardcoded the pre-P0.7-2 count of 13 — updated to 14 and renamed.
 The historical report's numbers were never re-validated against a genuinely live local stack until
 this pass — the local Postgres connection was broken (credential mismatch) for every prior session,
 so all "unit-tested" claims in this matrix were real but never end-to-end-verified. This pass fixed
-that (see `evaluation/results/PART_G_RUNTIME_EVIDENCE_LOG.md`) and re-ran a real ingestion of the exact
+that (see `verification/releases/v4.0/evidence/PART_G_RUNTIME_EVIDENCE_LOG.md`) and re-ran a real ingestion of the exact
 same golden-path document (`attention-is-all-you-need.pdf`): **11 pages, 32,663 chars, 9 PII
 redactions** persisted for real this time — closely matching the historical report's known values
 (11 pages, ~32,761 chars, 8 PII masked), with the small variance expected from parser/detector
 version drift since the historical report was generated, not a regression.
 
-Full scored 50-item acceptance result: `evaluation/results/MVP_FINAL_READINESS_CHECKLIST.md`.
+Full scored 50-item acceptance result: `verification/releases/v4.0/readiness/MVP_FINAL_READINESS_CHECKLIST.md`.
 Declaration: **MVP NOT READY** — real closed-loop mechanics (hard-block gate, retry ceiling, cost
 guardrail audit trail, agent-level cost metrics) are now genuinely proven live with zero product
 defects found, but a real LLM provider daily quota exhaustion stopped verification partway through,

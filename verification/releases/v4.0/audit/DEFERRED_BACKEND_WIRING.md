@@ -32,7 +32,7 @@ MVP metrics table below.
 ## MVP metrics — where they really live now
 
 Per the 12-Jul-2026 scope decision, hiding these pages does not mean the underlying metrics stopped
-being tracked. See `evaluation/results/HISTORICAL_REPORT_COVERAGE_MATRIX.md` for the full
+being tracked. See `verification/releases/v4.0/audit/HISTORICAL_REPORT_COVERAGE_MATRIX.md` for the full
 MEASURED/DERIVED/ESTIMATED/NOT_COLLECTED classification of every metric below.
 
 | Area | Metrics | Real UI location |

@@ -3,7 +3,7 @@
 **Date**: 12-Jul-2026 (original static trace) · **Updated**: 13-Jul-2026 (P0.6 Metric Integrity
 Closure, P0.7 Unified PII Boundary, MVP Metric Surface Consolidation) | **Method**: static code
 trace (Agent Node → GraphState → DB → Prometheus → Observer → API → Frontend), later live-verified
-for the golden path in `evaluation/results/HISTORICAL_REPORT_COVERAGE_MATRIX.md`.
+for the golden path in `verification/releases/v4.0/audit/HISTORICAL_REPORT_COVERAGE_MATRIX.md`.
 
 ## MVP Metric Surface Consolidation (13-Jul-2026) — Retrieve / Observer / Documents / Audit Log
 
@@ -264,8 +264,8 @@ actually emitted or enforced · **E** missing entirely, no code path computes it
 ## Part G — MVP Runtime Proof (13-Jul-2026)
 
 Moved from "code exists" to "runtime evidence" for every metric in this matrix. Full detail:
-`evaluation/results/PART_G_RUNTIME_EVIDENCE_LOG.md` and the scored 50-item
-`evaluation/results/MVP_FINAL_READINESS_CHECKLIST.md`. Headline: found and fixed 2 real infrastructure
+`verification/releases/v4.0/evidence/PART_G_RUNTIME_EVIDENCE_LOG.md` and the scored 50-item
+`verification/releases/v4.0/readiness/MVP_FINAL_READINESS_CHECKLIST.md`. Headline: found and fixed 2 real infrastructure
 bugs (Postgres credential mismatch blocking every real-DB test; a Windows/asyncpg cross-event-loop
 connection-reuse bug) that had been silently preventing ANY live-DB verification in this sandbox
 until now — backend went from 424→492 passing tests as a direct result. Real live evidence captured
