@@ -221,8 +221,7 @@ Moved in from `project_docs/` during the 26-Jul-2026 consolidation.
 
 | File | Purpose |
 | --- | --- |
-| `END_TO_END_TEST_CHECKLIST.md` | Manual end-to-end test checklist covering the full pipeline lifecycle. |
-| `MVP_VALIDATION_TASK.md` | MVP validation task tracker/instructions, including the embedded MVP-01..MVP-35 test IDs (merged 03-Aug-2026 from the former standalone `MVP_35_VALIDATION_TESTS.md`). |
+| `MVP_VALIDATION_TASK.md` | Single, official QA Handbook (v5.0) — tester-facing MVP validation guide with the embedded MVP-01..MVP-35 test IDs, plus Section 14's engineering-level end-to-end technical checklist. Merged 03-Aug-2026 from the former standalone `MVP_35_VALIDATION_TESTS.md` and `END_TO_END_TEST_CHECKLIST.md`. |
 
 [↑ Back to top](#toc)
 

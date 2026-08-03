@@ -26,8 +26,17 @@ Path, Functional Checklist, Deeper Coverage, and Release Readiness sections (eac
 column or inline tag) rather than living in a separate file. The standalone file was deleted and
 all cross-references (`project_docs/PROJECT_TREE.md`, `project_docs/testing/RELEASE_SIGNOFF.md`,
 `verification/README.md`, `verification/qa/END_TO_END_TEST_CHECKLIST.md`) repointed to the merged
-guide. `verification/qa/END_TO_END_TEST_CHECKLIST.md` remains the separate "how to verify
-technically" document — this is now a two-document system, not three.
+guide.
+
+Later the same day, per further explicit user request, `verification/qa/END_TO_END_TEST_CHECKLIST.md`
+(the standalone engineering-level "how to verify technically" document — SQL, curl, Prometheus,
+Alembic migrations, MLflow, 10-layer checklist) was also merged into `MVP_VALIDATION_TASK.md`, as
+new Section 14 (Technical Verification). This was a requirements-traceability consolidation, not a
+content reduction: a new "MVP Test Coverage Mapping" table was added mapping all 35 original
+MVP-01...MVP-35 test IDs to their exact checklist location, including two tests (MVP-22/23, Golden
+Dataset management) that had no prior checklist home. `verification/qa/` now has one single QA
+document (`MVP_VALIDATION_TASK.md`, v5.0) instead of three; all cross-references
+(`project_docs/PROJECT_TREE.md`, `verification/README.md`) repointed accordingly.
 
 ## [02-Aug-2026] -- SEC-001 + P0-3: two release blockers found and fixed (Persistence Integrity Audit)
 

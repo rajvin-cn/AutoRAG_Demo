@@ -1089,12 +1089,13 @@ verification/
 |-- qa/                           <- Moved from project_docs/ on 31-Jul-2026 (consolidated with
 |   |                                 releases/ evidence below so procedures and their evidence
 |   |                                 live in one tree, not two -- see .claude/MEMORY.md)
-|   |-- MVP_VALIDATION_TASK.md        <- Official testing guide for individual testers -- setup,
-|   |                                     run-through, known issues, bug reporting, and the embedded
-|   |                                     MVP-01..MVP-35 test IDs (merged in 03-Aug-2026 from the
-|   |                                     former standalone MVP_35_VALIDATION_TESTS.md)
-|   `-- END_TO_END_TEST_CHECKLIST.md  <- Deep 10-layer technical QA reference + running record of
-|                                         results to date -- HOW to verify technically
+|   `-- MVP_VALIDATION_TASK.md        <- Single, official QA Handbook (v5.0) -- setup, run-through,
+|                                         known issues, bug reporting, the embedded MVP-01..MVP-35
+|                                         test IDs + Coverage Mapping table, and Section 14's deep
+|                                         10-layer technical QA reference (SQL/curl/Prometheus/
+|                                         MLflow/migrations). Merged 03-Aug-2026 from the former
+|                                         standalone MVP_35_VALIDATION_TESTS.md and
+|                                         END_TO_END_TEST_CHECKLIST.md -- both files removed
 |
 |-- generators/
 |   `-- export_dataset.py         <- golden dataset generation script
