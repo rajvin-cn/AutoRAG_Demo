@@ -25,9 +25,11 @@
    - `initial_state()` factory: `from app.core.state import initial_state`
    - Nodes must NEVER store mutable state outside `GraphState`
 
-3. **Persistence**: `PostgresSaver` for in-flight state checkpointing (wired in P6-2).
-   - Every node completion saves `GraphState` to Supabase PostgreSQL `checkpoints` table
-   - Enables crash recovery and mid-run resume
+3. **Persistence**: `PostgresSaver` for in-flight state checkpointing.
+   - **Corrected 26-Jul-2026**: not yet actually wired — a live query against the real database
+     found no `checkpoints` table exists. Crash recovery and mid-run resume are the target design,
+     not current behavior. See `.claude/MEMORY.md` L-015/L-020. Do not assume a checkpoint exists
+     when implementing retry/resume logic.
 
 4. **Node Pattern**: Every agent node must follow:
    ```python
@@ -43,12 +45,19 @@
    - Must log `x_trace_id` in every structured log line
    - Must mask PII before any write to `GraphState` or Supabase
 
-5. **Loop Logic**: The autonomous improvement cycle must follow explicit edges:
-   ```
-   observer → diagnoser → improver → ingestion (loop)
-   ```
-   - `_route_after_observer()` in `app/core/workflow.py` controls retry vs END
-   - Maximum 3 retries (`retry_count >= 3` → END)
+5. **Loop Logic**: **Corrected (Phase E1, 31-Jul-2026)** — the graph no longer loops back from
+   `improver` to `ingestion`. A prior `improver → ingestion` in-graph loop-back was found to
+   silently overwrite each retry's `pipeline_chunks` under the same version string, since
+   `pipeline_version` is API-boundary read-only for every node. `_route_after_improver` now ends
+   the graph unconditionally (`improver → END`); autonomous re-optimization instead happens
+   *across* separate, independently-dispatched graph executions, driven by
+   `OptimizerService.run_optimization_loop()` (services layer, not a graph edge) when
+   `auto_optimization_enabled=true`. See
+   `verification/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md` for the full
+   before/after.
+   - `_route_after_observer()` in `app/core/workflow.py` controls the pre-deployment retry vs END
+     routing within a single graph run.
+   - Maximum 3 retries (`retry_count >= 3` → END) within that single run.
 
 6. **Failover**: Mandatory LLM chain (reflected in `state.llm_provider_used`):
    ```

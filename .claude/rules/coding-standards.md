@@ -252,10 +252,13 @@ Enforces:
 
 Enforces:
 
-- Orchestration: LangGraph state machine (explicit DAG + checkpoints).
+- Orchestration: LangGraph state machine (explicit DAG). Checkpointing (`PostgresSaver`) is the
+  target design, not yet wired — no `checkpoints` table exists in the live database (see
+  `.claude/MEMORY.md` L-015/L-020).
 - Agent Roles: 9 specialized agents (Query Rewriter to Context Compressor).
 - Tool Calls: Validated against Pydantic schemas before execution.
-- Failure Recovery: Resume from last checkpoint on node failure.
+- Failure Recovery: Target design is resume-from-last-checkpoint on node failure — not yet
+  possible until `PostgresSaver` is actually wired (see above).
 - Streaming: Real-time progress sent to UI via LangGraph streaming.
 
 ---
