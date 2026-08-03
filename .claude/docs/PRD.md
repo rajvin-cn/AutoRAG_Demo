@@ -10,7 +10,7 @@
 
 ---
 
-# Product Requirements Document — AutoRAG v3.0
+# Product Requirements Document — AutoRAG v4.0
 
 ## Product Name
 
@@ -39,7 +39,7 @@ RAG systems suffer from manual, iterative tuning across 5 independent technical 
 
 - **Unified Score**: ≥ 0.85.
 - **Faithfulness**: ≥ 0.80.
-- **Adversarial Pass**: 100%.
+- **Adversarial Pass**: ≥ 99.9% (raised from 100%/1.0, ADR-011 — practically unchanged at the current 10-question benchmark size).
 - **Build Time**: < 5 minutes for 1,000 docs.
 - **Query p95**: < 3 seconds.
 
@@ -53,6 +53,7 @@ RAG systems suffer from manual, iterative tuning across 5 independent technical 
 | **D**   | Core Implementation — 9-Agent Loop           | Implement 9 agents, vector DB, retrieval, evaluation     | ✅ 100% (38/38) |
 | **E**   | Integration & Testing                        | E2E testing, security, performance, UAT                  | ✅ 100% (17/17) |
 | **F**   | Production Readiness & Launch                | ECS Fargate, blue/green, monitoring, go-live            | ✅ 100% (21/21) |
-| **G**   | Observability & Operational Excellence       | SLOs, runbooks, tenant metrics, quality drift            | 🟡 86% (6/7) — G-7 OPEN |
+| **G**   | Observability & Operational Excellence       | SLOs, runbooks, tenant metrics, quality drift, citation accuracy, cost/threshold fixes | 🟡 90% (9/10) — G-7 OPEN |
 | **H**   | Apply Improvement / Optimizer — Version 4.0  | Immutable Versioned Indexes, closed-loop optimization     | ✅ 100% (13/13) |
+| **I**   | Post-Demo Follow-ups (solo-maintenance backlog) | Found 26-Jul-2026 — see TASK_TRACKER.md §Phase I         | 🟡 0% (0/6) — all OPEN |
 

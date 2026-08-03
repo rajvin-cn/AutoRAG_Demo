@@ -1,7 +1,7 @@
 # Agent Cost & Latency Monitoring Implementation Guide
 
 **Version:** 1.1
-**Status:** Mandatory Implementation Guide — AutoRAG v3.0 Aligned
+**Status:** Mandatory Implementation Guide — AutoRAG v4.0 Aligned
 **Owner:** Team 1 (Observer Agent + Grafana) | Team 3 (LLM Service + MLflow) | Team 2 (Evaluator)
 **Date:** June 2026
 **Supersedes:** v1.0 draft
