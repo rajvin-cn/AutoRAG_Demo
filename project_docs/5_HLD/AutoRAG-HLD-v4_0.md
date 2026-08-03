@@ -46,7 +46,7 @@ Each layer is independent; changes in one layer don't require changes in others.
 │                     LAYER 1: PRESENTATION                          │
 │                                                                    │
 │  ┌──────────────────────────────────────────────────────┐         │
-│  │  Next.js Dashboard (37+ pages)                        │         │
+│  │  Next.js Dashboard (38 pages)                          │         │
 │  │                                                        │         │
 │  │ • Score Cards  • Configurator  • Approval Queue        │         │
 │  │ • Observer View                                        │         │

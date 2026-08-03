@@ -362,11 +362,16 @@ class RollbackResponse(BaseModel):
 
 The central data structure passed between all agents. **Schema unchanged in v4.0** — `variant_config` already existed as a GraphState field (used by Improver's own in-graph retry loop); v4.0 adds a new *population source* for it (Apply Improvement), not a new field.
 
+> **Corrected 03-Aug-2026**: the real `GraphState` (`autorag-server/app/core/state.py:41`) is a
+> `TypedDict(total=False)`, not a Pydantic `BaseModel` — confirmed by direct source inspection.
+> The class body below is illustrative of the field shape only; do not copy the base class or the
+> `pydantic` import into real code.
+
 ```python
 from typing import Optional, List, Dict, Any
-from pydantic import BaseModel
+from typing_extensions import TypedDict
 
-class GraphState(BaseModel):
+class GraphState(TypedDict, total=False):
     # Pipeline metadata
     pipeline_id: UUID
     organization_id: UUID
