@@ -18,6 +18,14 @@ This document details the CI/CD deployment pipeline, operational constraints, an
 
 ## 1. CI/CD Deployment Flow (GitHub Actions)
 
+> **Live status note**: Stages 1-4 below run automatically on every push
+> (`.github/workflows/lint.yml`, `security.yml`, `test.yml`, `docker-build.yml`). Stages 5-8
+> (ECR push, ECS staging deploy, smoke test, manual approval, production rollout) are defined in
+> `.github/workflows/deploy.yml.disabled` — intentionally renamed to `.disabled` (16-Jul-2026) and
+> currently inert pending a real ECS worker-image/service and a CodeDeploy AppSpec fix (see that
+> file's own header comments for both blockers). Treat the 8-stage chain below as the target
+> design; only the first 4 stages currently execute for real.
+
 Every commit pushed to the repository undergoes a rigorous, 8-stage quality chain:
 
 ```

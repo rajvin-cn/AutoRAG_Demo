@@ -204,9 +204,10 @@ synthetic data if fewer runs exist.
 ### 5. Deploy Pipeline (`POST /api/v1/deploy/{run_id}`)
 
 Body: `{ "task_arn": "arn:aws:ecs:...", "approval_token": "optional, required for HITL band" }`.
-Gate check order (non-bypassable, `CLAUDE.md` §9): faithfulness >= 0.5 hard
-block first (overrides everything, including HITL) → adversarial_passed hard
-block → unified_score >= 0.85 autonomous OR [0.70, 0.85) + approval_token
+Gate check order (non-bypassable, `CLAUDE.md` §9): faithfulness >= 0.70 (raised
+from 0.50, ADR-011, 30-Jul-2026) hard block first (overrides everything,
+including HITL) → adversarial_pass_rate >= 0.999 (raised from 1.0, ADR-011)
+hard block → unified_score >= 0.85 autonomous OR [0.70, 0.85) + approval_token
 HITL → < 0.70 hard block. On any gate failure, returns 422 with
 `DeploymentBlockedError` details, not the generic `error` wrapper shape.
 

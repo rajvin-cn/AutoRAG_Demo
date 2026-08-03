@@ -10,7 +10,7 @@
 
 ---
 
-# Third-Party Integrations — AutoRAG Architect v3.0
+# Third-Party Integrations — AutoRAG Architect v4.0
 
 This document details the configuration, credentials, and failover boundaries for external service integrations.
 
@@ -79,7 +79,9 @@ autorag_{pipeline_id}_{version}   # historical only — no longer created
 
 ### Prometheus + Grafana
 
-- **Prometheus**: Scrapes metrics from FastAPI and LangGraph workers — latency, error rate, queue depth, LLM inference time
+- **Prometheus**: Scrapes metrics from the FastAPI service (LangGraph runs in-process here, not a
+  separate worker service today — see `adr/005-supabase.md`'s correction note) — latency, error
+  rate, LLM inference time. No queue-depth metric exists; Redis is not a task queue.
 - **Grafana**: Dashboards for both LLMOps (model performance, token usage, score trends) and system observability (CPU, memory, throughput)
 - **Scope**: Application-level LLMOps monitoring + system observability (CPU, memory, throughput)
 
