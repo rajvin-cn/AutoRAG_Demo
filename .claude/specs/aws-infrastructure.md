@@ -83,7 +83,7 @@ Supabase is accessed over HTTPS from ECS tasks. Connection strings are stored in
   table exists in the live database — see `.claude/MEMORY.md` L-015/L-020)
 - **Options**: ElastiCache Redis (production) or self-hosted Redis (dev/staging)
 - **No RDS, No Supabase Vector (pgvector), No ElastiCache for vector/DB** — those are handled by Supabase
-- **Correction (24-Jul-2026)**: "Async task queue for LangGraph workers" (implying a real Redis-backed queue feeding a separate ECS worker service) describes target production topology, not the current implementation — async work (ingestion, evaluation) currently runs via FastAPI's in-process `BackgroundTasks`, no Redis queue or separate worker service exists yet. See `adr/005-supabase.md`'s correction note for the full investigation (R-052/R-050). Building the real queue + worker split is a Version 5 candidate.
+- **Correction (24-Jul-2026)**: "Async task queue for LangGraph workers" (implying a real Redis-backed queue feeding a separate ECS worker service) describes target production topology, not the current implementation — async work (ingestion, evaluation) currently runs via FastAPI's in-process `BackgroundTasks`, no Redis queue or separate worker service exists yet. See `adr/005-supabase.md`'s correction note for the full investigation (R-052/R-050). Building the real queue + worker split remains a future consideration.
 
 ### Monitoring: Prometheus + Grafana
 

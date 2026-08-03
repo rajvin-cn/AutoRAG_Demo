@@ -128,7 +128,7 @@ Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
 │ └─ Streaming UI updates                                         │
 └─────────────────────────────────────────────────────────────────┘
 
-> **Correction (24-Jul-2026, R-052/R-050)**: "Redis task queue" above describes the target production topology (a separate ECS worker service consuming a real Redis-backed queue). The current implementation dispatches async work (ingestion, evaluation) via FastAPI's in-process `BackgroundTasks` — no Redis queue or separate worker process exists yet anywhere in the codebase. Redis today is used only for LangGraph checkpoint caching, LLM/embedding response caching, and job-status lookups. Building the real queue + worker split is tracked as a Version 5 candidate (see `.claude/docs/roadmap/VERSION_5_ROADMAP.md`), not current architecture.
+> **Correction (24-Jul-2026, R-052/R-050)**: "Redis task queue" above describes the target production topology (a separate ECS worker service consuming a real Redis-backed queue). The current implementation dispatches async work (ingestion, evaluation) via FastAPI's in-process `BackgroundTasks` — no Redis queue or separate worker process exists yet anywhere in the codebase. Redis today is used only for LangGraph checkpoint caching, LLM/embedding response caching, and job-status lookups. Building the real queue + worker split remains a future consideration, not current architecture.
 
                               ↕  (v4.0: OptimizerService re-dispatches
                                   this layer repeatedly, from outside)

@@ -17,7 +17,7 @@
 > nodes currently run in-process inside `autorag-api` via FastAPI `BackgroundTasks`, with
 > no separate worker service or Redis-backed task queue (see `docs/DEPLOYMENT.md`'s
 > correction and `adr/005-supabase.md`'s R-052/R-050 note). Building a real `autorag-worker`
-> service is Version 5 scope, not something to deploy against the current codebase.
+> service is future scope, not something to deploy against the current codebase.
 
 ## Purpose
 

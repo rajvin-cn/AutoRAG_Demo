@@ -28,7 +28,7 @@ Raise both frozen values:
 
 Both live in `config/production/slo.yaml` (single source of truth, Rule 86). All 8 live enforcement points now read from `app.core.config_loader.slo_config["deployment_gate"]` at call time instead of hardcoding the value — see the Consequences section below for the full file list.
 
-**Practical note on the adversarial threshold**: the current adversarial benchmark is 10 questions, so the pass rate is quantized to multiples of 0.1. A 0.999 threshold is behaviorally identical to the old 1.0 threshold at this suite size — 9/10 (0.90) still fails, 10/10 (1.0) still passes. The threshold change becomes practically meaningful once the benchmark suite grows large enough to represent a fractional rate (e.g. 999/1000). This was flagged explicitly during review and the decision was made anyway, on the basis that the config should already reflect the target policy ahead of the benchmark suite's growth (tracked in `docs/roadmap/VERSION_5_ROADMAP.md`).
+**Practical note on the adversarial threshold**: the current adversarial benchmark is 10 questions, so the pass rate is quantized to multiples of 0.1. A 0.999 threshold is behaviorally identical to the old 1.0 threshold at this suite size — 9/10 (0.90) still fails, 10/10 (1.0) still passes. The threshold change becomes practically meaningful once the benchmark suite grows large enough to represent a fractional rate (e.g. 999/1000). This was flagged explicitly during review and the decision was made anyway, on the basis that the config should already reflect the target policy ahead of the benchmark suite's future growth.
 
 ## Rationale
 

@@ -801,7 +801,6 @@ Governance, rules, specs, and memory for the entire project.
 |-- README.md                     <- .claude/ navigation guide
 |-- settings.json                 <- Claude Code hooks + permissions config
 |-- settings.local.json           <- [GITIGNORED] Local-only Claude Code personal overrides
-|-- V4-PLAN.md                    <- [GITIGNORED] Version 5 private roadmap (guardrails/observability/ingestion scope; renamed from informal "V4" 20-Jul-2026, filename kept)
 |
 |-- adr/                          <- 11 Architectural Decision Records
 |   |-- 001-langgraph.md          <- Why LangGraph
@@ -884,11 +883,7 @@ Governance, rules, specs, and memory for the entire project.
 |   |-- docker-guide.md
 |   |-- engineering-workflow.md
 |   |-- frontend_design.md        <- Frontend Design System SOT (Chapters 10-34)
-|   |-- guardrails-v4-roadmap.md  <- [GITIGNORED] V5 guardrail items reference (private; filename kept, content renumbered)
 |   |-- infrastructure.md         <- CI/CD gates, AWS status
-|   |-- observability-v4-roadmap.md <- [GITIGNORED] V5 observability gaps reference (private; filename kept, content renumbered)
-|   |-- roadmap/
-|   |   `-- VERSION_5_ROADMAP.md  <- [GITIGNORED] Single consolidated Version 5 roadmap (private) -- supersedes the former v4-product-vision.md (retired 20-Jul-2026)
 |   |-- setup.md                  <- Onboarding + full env-var reference
 |   |-- test-data-requirements.md
 |   `-- troubleshooting.md        <- Known issues + fixes
@@ -1224,9 +1219,8 @@ project_docs/
 `vscode-extension/` was a scaffold-only placeholder (package.json, tsconfig.json,
 one hello-world `placeholder.ts` stub) for task F-10, which is `BACKLOG` status
 in `.claude/TASK_TRACKER.md` — deferred until after MVP, not started. It was
-removed since the folder held zero real functionality; the full plan is
-preserved in `.claude/docs/roadmap/VERSION_5_ROADMAP.md` §8 for whenever
-F-10 is picked up, at which point the scaffold gets recreated from scratch.
+removed since the folder held zero real functionality; the scaffold gets
+recreated from scratch whenever F-10 is picked up.
 
 ---
 

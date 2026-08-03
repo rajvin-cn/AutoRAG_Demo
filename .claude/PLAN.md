@@ -342,12 +342,9 @@ The following are explicitly deferred to future phases. Do not implement or desi
 - Multi-cloud failover (AWS-native only in Phase 1)
 - Real-time collaborative pipeline editing (single-user configurator)
 - Autonomous IAM policy mutation by agents
-- **Pipeline-centric UX redesign (post-MVP "Version 5" — renamed 20-Jul-2026;
+- **Pipeline-centric UX redesign (post-MVP, backlogged for a future release;
   "Version 4.0" is now the real, shipped Apply Improvement + Immutable
-  Versioned Indexes release)** — full details in
-  [docs/roadmap/VERSION_5_ROADMAP.md](docs/roadmap/VERSION_5_ROADMAP.md) §2
-  (the former `docs/v4-product-vision.md` was retired and merged into this
-  single consolidated Version 5 document). Summary: 16-Jul-2026,
+  Versioned Indexes release)**. Summary: 16-Jul-2026,
   fixing a real Configurator bug (document upload had no `pipeline_id` to attach
   to until step 6) surfaced a broader IA problem — "Documents" duplicated as both
   wizard step 2 and a global sidebar page. The minimal fix (create the pipeline
@@ -388,7 +385,7 @@ The following are explicitly deferred to future phases. Do not implement or desi
 | 2026-07-17 | **Deep audit + V4 privacy cleanup**: root `.claude/` files (CLAUDE.md, MEMORY.md, PLAN.md) reviewed and updated for today's live MVP validation session (EURI-independent provider migration, 7 real bugs found+fixed, migration 0013->0014); MEMORY.md L-009/L-010 added. All V4 planning docs (`V4-PLAN.md`, `v4-product-vision.md`, `guardrails-v4-roadmap.md`, `observability-v4-roadmap.md`) confirmed/made gitignored and untracked from git — V3 MVP is the final handover deliverable, V4 is personal future planning (date unknown), never part of the handover. |
 | 2026-06-29 | **Deep Audit**: D-5 (Document Parser) ✅ DONE, D-6 (PII Masking) ✅ DONE (PR #29 merged); Phase D updated 79%->86% (25/29). |
 | 2026-07-04 | **E-14 DONE**: Settings UI merged (PR merged by Mahesheuron); /settings/* (6 tabs: Profile, Org, Notifications, API Keys, Members, Theme); 11 files; SettingsSidebar + 6 panels. Phase E: 16/17->17/17 (100%) COMPLETE. Overall: 83/92 (90%). |
-| 2026-07-16 | **Configurator upload-sequencing fix**: pipeline now created immediately after wizard step 1 in a new `draft` status (`ck_pipelines_status` extended), so step 2's document upload has a real pipeline to attach to instead of failing. Full lifecycle management (Resume/Delete Draft, richer states, dashboard draft UI) explicitly deferred to post-MVP "Version 5" (renamed 20-Jul-2026, was "v4") per §11 Out of Scope — user-approved minimal-scope decision to protect MVP stability. |
+| 2026-07-16 | **Configurator upload-sequencing fix**: pipeline now created immediately after wizard step 1 in a new `draft` status (`ck_pipelines_status` extended), so step 2's document upload has a real pipeline to attach to instead of failing. Full lifecycle management (Resume/Delete Draft, richer states, dashboard draft UI) explicitly deferred to a future release per §11 Out of Scope — user-approved minimal-scope decision to protect MVP stability. |
 | 2026-07-02 | **Deep Audit**: Phase D=100% (29/29); Phase E corrected from 100% to 13/17 (E-11..E-14 PENDING); F-12 ✅ status updated to IMMEDIATE (ADR-006 approved); PLAN.md v3.4. |
 | 2026-06-23 | **D-7/D-8/D-9/E-1/E-2/E-5 DONE**: LangGraph GraphState (36 fields) + PostgreSQL checkpointing + retry routing edges merged (PR #9); Diagnoser + Improver agents merged (PRs #11, #12); Configurator wizard (6-step UI) merged (PR #8). Phase D: 12/29 tasks (41%). Phase E: 5/17 tasks (29%). Phase F: 2/13 tasks (15%). |
 | 2026-06-23 | **D-4 DONE**: audit_log GET /api/v1/audit-log implemented (org scoping, event_type/run_id filters, pagination); double-prefix bug in api.py fixed; 9 integration tests (repo + API layer) covering all acceptance criteria merged to `development`. Phase D: 10/29 tasks complete (34%). |

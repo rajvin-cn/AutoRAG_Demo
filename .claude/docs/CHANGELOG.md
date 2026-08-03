@@ -97,7 +97,7 @@ tree.
 
 Not done in this change, per explicit scope: Citation Accuracy does not influence Quality, Unified
 Score, or any deployment gate. A future change may incorporate it into scoring once production evidence
-justifies it — tracked as a Version 5 candidate if pursued.
+justifies it, if pursued.
 
 Full implementation record: `.claude/specs/unified-score.md` (gitignored, personal reference only).
 
