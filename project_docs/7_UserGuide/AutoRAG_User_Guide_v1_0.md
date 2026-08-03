@@ -7,10 +7,14 @@
 > Score, Recall@5, Batch Run, and dozens more) now has a hover explanation, so you rarely need
 > to leave a screen to look something up; see [Chapter 4](#chapter-4-understanding-the-interface).
 > (2) an **AI
-> Insights panel** at the bottom of five pages — Observer, Diagnoser, Improver, Evaluation
-> Results, and Deployment Center — that turns the page's own numbers into a plain-language
-> Summary, Key Findings, and Recommendations, plus one Next Best Action. It is entirely
-> rule-based (no model call, no external data) — see the callout in each relevant chapter below.
+> Insights panel** — first added to five pages, then extended over the same EPIC-09 redesign pass
+> to 11 screens as of 02-Aug-2026: Observer, Diagnoser, Improver, Evaluation Results, Evaluation
+> Dashboard, Deployment Center, Pipeline Evolution, Experiments, Audit Logs, Dashboard, and Query
+> Playground — that turns the page's own numbers into a plain-language Summary, Key Findings, and
+> Recommendations, plus one Next Best Action. It is entirely rule-based (no model call, no external
+> data) — see the callout in each relevant chapter below (this guide's walkthrough covers the
+> panel explicitly on six of the eleven: Observer, Diagnoser, Improver, Evaluation Results,
+> Evolution History, and Deploy).
 
 ---
 
