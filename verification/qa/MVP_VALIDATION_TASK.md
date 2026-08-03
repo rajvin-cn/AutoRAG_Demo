@@ -2,13 +2,17 @@
 
 # AutoRAG MVP Validation Guide — QA Handbook
 
-**Version**: v4.2 | **Status**: Official QA Handbook | **Updated**: 26-Jul-2026 (IST), session 2 — full 10-phase autonomous-loop lifecycle re-verified end-to-end (ingestion → retrieval → evaluation → Observer/Diagnoser/Improver/Experiments/Evolution → Deploy → Audit) against a freshly-created, self-contained pipeline, plus a live-database verification of the `metric_averages` batch-run aggregation (added in the prior session's Evaluation Results V4 work) against real Postgres. Full evidence: `verification/releases/v4.0/uat/UAT_26JUL2026_v2_RESULTS.md`. Earlier same-day session: a full 15-test UAT pass found and fixed 2 real defects (P0 pipeline-creation crash, P1 corrupted-upload evaluation cascade — added to Regression Checklist below) and one real, confirmed inaccuracy in this guide's own Golden Path Step 2 (see that step for correction). Full evidence: `verification/releases/v4.0/uat/UAT_26JUL2026_v1_RESULTS.md` (tracked in git as of 26-Jul-2026 — see `.claude/MEMORY.md` L-018).
+**Version**: v4.3 | **Status**: Official QA Handbook | **Updated**: 03-Aug-2026 (IST) — merged in the former standalone `MVP_35_VALIDATION_TESTS.md` quick-reference sheet: the MVP-01...MVP-35 test IDs are now embedded directly into this guide's existing checklists (Pre-Test Checklist, Golden Path, Functional Checklist, Deeper Coverage, Release Readiness) instead of living in a separate file. Previous entry (26-Jul-2026, session 2) — full 10-phase autonomous-loop lifecycle re-verified end-to-end (ingestion → retrieval → evaluation → Observer/Diagnoser/Improver/Experiments/Evolution → Deploy → Audit) against a freshly-created, self-contained pipeline, plus a live-database verification of the `metric_averages` batch-run aggregation (added in the prior session's Evaluation Results V4 work) against real Postgres. Full evidence: `verification/releases/v4.0/uat/UAT_26JUL2026_v2_RESULTS.md`. Earlier same-day session: a full 15-test UAT pass found and fixed 2 real defects (P0 pipeline-creation crash, P1 corrupted-upload evaluation cascade — added to Regression Checklist below) and one real, confirmed inaccuracy in this guide's own Golden Path Step 2 (see that step for correction). Full evidence: `verification/releases/v4.0/uat/UAT_26JUL2026_v1_RESULTS.md` (tracked in git as of 26-Jul-2026 — see `.claude/MEMORY.md` L-018).
 **Audience**: Any individual team member testing the platform.
 **Report Issues To**: Mahesh Kumar (Project Lead)
 
-> **Three documents, three jobs — don't confuse them:**
-> - [`MVP_35_VALIDATION_TESTS.md`](./MVP_35_VALIDATION_TESTS.md) — **what to test.** The MVP-01...MVP-35 execution sheet: test name, expected result, priority, pass/fail. No setup steps, no explanations.
-> - **This document** — **how to test.** Setup, launch modes, provider validation, the full Golden Path with click-by-click steps, functional/security/performance/regression checklists, bug reporting, release sign-off.
+> **Two documents, two jobs — don't confuse them:**
+> - **This document** — **what to test and how.** The MVP-01...MVP-35 test IDs are embedded directly
+>   into the checklists below (see the **ID** column on each table) alongside setup, launch modes,
+>   provider validation, the full Golden Path with click-by-click steps, functional/security/
+>   performance/regression checklists, bug reporting, and release sign-off. (Merged 03-Aug-2026 from
+>   the former standalone `MVP_35_VALIDATION_TESTS.md` quick-reference sheet — see
+>   `.claude/docs/CHANGELOG.md` for the merge note.)
 > - [`END_TO_END_TEST_CHECKLIST.md`](./END_TO_END_TEST_CHECKLIST.md) — **how to verify technically.** SQL queries, curl/API payloads, exact Prometheus metric names, Alembic migration checks, MLflow — for engineers/DevOps, not a first-time tester. Also holds the running record of results to date.
 
 ---
@@ -112,7 +116,7 @@ Before starting anything else, confirm:
 - [ ] No uncommitted local changes (`git status` clean, or you know exactly what's there and why)
 - [ ] Backend starts successfully
 - [ ] Frontend starts successfully
-- [ ] Health endpoint returns OK
+- [ ] Health endpoint returns OK (MVP-34)
 - [ ] Required test documents available (`verification/corpus/research_education/attention-is-all-you-need.pdf` at minimum)
 - [ ] Browser cache cleared (recommended — stale cached JS can mask real fixes or fake real bugs)
 
@@ -258,7 +262,7 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
 **Code quality** — `cd autorag-server && uv run ruff check app && uv run mypy app && uv run pytest`, then `cd autorag-client && npm run typecheck && npm run lint && npm test`. All should be clean.
 
 <a name="golden-path"></a>
-### Golden Path (do this first — quick-start; everything after it is deeper coverage)
+### Golden Path (MVP-35 — End-to-End Flow; do this first — quick-start; everything after it is deeper coverage)
 
 Follow these steps **exactly, in order**. Each step tells you what to click, what to wait for, and what a correct result looks like — if any step doesn't match, stop and report it before continuing.
 
@@ -294,21 +298,21 @@ If all 8 steps matched their expected result, the core system is working — eve
 
 Use the [status legend](#quick-reference) (✅ ❌ 🚧 ⬜) for each item, not just pass/fail.
 
-| Item | Expected result |
-|---|---|
-| Login | Redirects to dashboard; no console error |
-| Logout | Returns to login screen; session actually cleared (refresh doesn't restore it) |
-| Session persistence | Refresh the page while logged in — stays logged in, no forced re-login |
-| Pipeline creation | Pipeline saved; status = Draft/Created; visible on Dashboard; no console error |
-| Pipeline editing | Change persists after refresh; reflected immediately in the UI |
-| Pipeline deletion | Pipeline disappears from Dashboard; its resources are cleaned up, not orphaned |
-| Document upload | Status progresses uploaded → processing → indexed; chunk_count populates |
-| Retrieval | Returns real chunks with page numbers and scores; `Recall@5` displayed |
-| Generation | Answer cites real pages; never fabricates when context is empty |
-| Evaluation | Real `unified_score`/`faithfulness` values; completes without hanging |
-| Dashboard metrics | Numbers match what you just did (not stale/zero when data exists) |
-| Audit logs | An entry appears for each action you just took |
-| Settings page | Loads without error; changes save and persist after refresh |
+| ID | Item | Expected result |
+|---|---|---|
+| MVP-01 | Login | Redirects to dashboard; no console error |
+| — | Logout | Returns to login screen; session actually cleared (refresh doesn't restore it) |
+| — | Session persistence | Refresh the page while logged in — stays logged in, no forced re-login |
+| MVP-04 | Pipeline creation | Pipeline saved; status = Draft/Created; visible on Dashboard; no console error |
+| MVP-05 | Pipeline editing | Change persists after refresh; reflected immediately in the UI |
+| — | Pipeline deletion | Pipeline disappears from Dashboard; its resources are cleaned up, not orphaned |
+| MVP-07, MVP-08, MVP-09, MVP-10 | Document upload | Status progresses uploaded → processing → indexed; chunk_count populates |
+| MVP-13, MVP-14, MVP-15 | Retrieval | Returns real chunks with page numbers and scores; `Recall@5` displayed |
+| MVP-16 | Generation | Answer cites real pages; never fabricates when context is empty |
+| MVP-18, MVP-19, MVP-20, MVP-21 | Evaluation | Real `unified_score`/`faithfulness` values; completes without hanging |
+| MVP-02, MVP-06 | Dashboard metrics | Numbers match what you just did (not stale/zero when data exists); pipeline appears on Dashboard |
+| MVP-32 | Audit logs | An entry appears for each action you just took |
+| MVP-33 | Settings page | Loads without error; changes save and persist after refresh |
 
 <a name="data-integrity-checklist"></a>
 ### Data Integrity Checklist
@@ -325,7 +329,7 @@ Use the [status legend](#quick-reference) (✅ ❌ 🚧 ⬜) for each item, not 
 <a name="devtools-checklist"></a>
 ### Every Page — Browser DevTools Check
 
-Click through: Dashboard, Configurator, Documents, Retrieval, Evaluation, Observer, Diagnose, Improve, Deploy, Audit, Settings, Health.
+Click through: Dashboard, Configurator, Documents, Retrieval, Evaluation, Observer, Diagnose, Improve, Deploy, Audit, Settings, Health (MVP-03 — Navigation: sidebar opens every major page).
 
 **For every page, verify with DevTools open** (F12 → Console + Network tabs):
 
@@ -340,15 +344,19 @@ Click through: Dashboard, Configurator, Documents, Retrieval, Evaluation, Observ
 <a name="deeper-coverage"></a>
 ### Deeper Coverage
 
-**Uploads**: try PDF, DOCX, TXT — each should update status, chunk_count, and metadata correctly.
+**Uploads** (MVP-07, MVP-08, MVP-09, MVP-10): try PDF, DOCX, TXT — each should update status, chunk_count, and metadata correctly.
 
 **Processing chain**: parsing → PII masking → chunking → embeddings → vector insertion — all should complete for a normal-sized document.
 
-**Retrieval internals**: dense search, BM25, fusion, reranking, context compression should all visibly contribute (check the Retrieval Explorer's stage breakdown).
+**Knowledge Base** (MVP-11, MVP-12): Documents List shows uploaded documents; Document Details displays metadata correctly.
 
-**Generation**: answer should cite real pages and never fabricate — test one answerable and one unanswerable question.
+**Retrieval internals** (MVP-13, MVP-14, MVP-15): dense search, BM25, fusion, reranking, context compression should all visibly contribute (check the Retrieval Explorer's stage breakdown).
 
-**Agents**: Observer, Diagnoser, Improver, Deployment, Rollback — click through each; note anything that 404s or errors.
+**Generation** (MVP-16, MVP-17): answer should cite real pages and never fabricate — test one answerable and one unanswerable question; confirm streaming response has no errors.
+
+**Golden Datasets** (MVP-22, MVP-23): creating a dataset saves it; running a dataset executes its questions successfully.
+
+**Agents**: Observer (MVP-24, MVP-25 — production observation metrics collected, retrieval statistics visible), Diagnoser (MVP-26, MVP-27 — failure taxonomy generated, root cause view displayed), Improver (MVP-28, MVP-29 — recommendations produced, variant comparison shown), Deployment (MVP-30, MVP-31 — deployment succeeds, new version recorded), Rollback — click through each; note anything that 404s or errors.
 
 <a name="improvement-loop"></a>
 **Improvement Loop** (added 26-Jul-2026 — confirmed real via direct code read, not a facade: `improver_node` outputs a real structured `variant_config`, `OptimizerService.prepare_apply_improvement()` calls `PipelineService.create_version()` to create a genuine new pipeline version, and `run_apply_improvement_background()` does a real rebuild + re-evaluation. This is an autonomous-capable loop, not text-only recommendations):
@@ -601,11 +609,24 @@ Overall                ✅ / ❌ / 🚧 / ⬜
 
 Complete this section only after all checklists above are done.
 
+**Test Coverage Summary** (MVP-01...MVP-35, by priority)
+
+| Priority | Count |
+|---|---|
+| P0 (Release Blocking) | 13 |
+| P1 (Important) | 17 |
+| P2 (Nice to Have) | 5 |
+| **Total** | **35** |
+
 **Release Readiness**
 
-- [ ] All test cases executed
+- [ ] All 35 test cases executed (MVP-01...MVP-35)
+- [ ] All 13 P0 tests pass
 - [ ] No Critical bugs open
 - [ ] No High severity bugs open
+- [ ] End-to-end lifecycle (MVP-35, the Golden Path) completes successfully
+- [ ] Evaluation produces valid RAGAS metrics and a Unified Score
+- [ ] Deployment and audit logging complete without errors
 - [ ] Screenshots attached
 - [ ] Logs attached
 - [ ] Performance recorded

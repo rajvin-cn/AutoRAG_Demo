@@ -19,7 +19,7 @@ Date:
 
 | Area | Result |
 |---|---|
-| 35 MVP Tests (`verification/qa/MVP_35_VALIDATION_TESTS.md`) — all 13 P0 pass | ☐ PASS ☐ FAIL |
+| 35 MVP Tests (`verification/qa/MVP_VALIDATION_TASK.md` §13, Test Coverage Summary) — all 13 P0 pass | ☐ PASS ☐ FAIL |
 | Regression Checklist (`verification/qa/MVP_VALIDATION_TASK.md` §9) | ☐ PASS ☐ FAIL |
 | Security Checklist (`verification/qa/MVP_VALIDATION_TASK.md` §7) | ☐ PASS ☐ FAIL |
 | Performance Checklist (`verification/qa/MVP_VALIDATION_TASK.md` §6) | ☐ PASS ☐ FAIL |

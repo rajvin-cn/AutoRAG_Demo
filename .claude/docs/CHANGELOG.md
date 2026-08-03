@@ -19,6 +19,16 @@ the MVP and moved to future roadmap planning. The MVP scope was finalized with n
 
 This is considered the MVP (v4.0) closure point: Phases A through I are complete.
 
+Separately, per explicit user request, `verification/qa/MVP_35_VALIDATION_TESTS.md` (the standalone
+MVP-01...MVP-35 quick-reference sheet) was merged into `verification/qa/MVP_VALIDATION_TASK.md` —
+the 35 test IDs are now embedded directly into that guide's existing Pre-Test Checklist, Golden
+Path, Functional Checklist, Deeper Coverage, and Release Readiness sections (each with an **ID**
+column or inline tag) rather than living in a separate file. The standalone file was deleted and
+all cross-references (`project_docs/PROJECT_TREE.md`, `project_docs/testing/RELEASE_SIGNOFF.md`,
+`verification/README.md`, `verification/qa/END_TO_END_TEST_CHECKLIST.md`) repointed to the merged
+guide. `verification/qa/END_TO_END_TEST_CHECKLIST.md` remains the separate "how to verify
+technically" document — this is now a two-document system, not three.
+
 ## [02-Aug-2026] -- SEC-001 + P0-3: two release blockers found and fixed (Persistence Integrity Audit)
 
 A follow-up Persistence Integrity Audit to G-8/G-9/G-10 (does every runtime artifact survive
