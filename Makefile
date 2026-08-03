@@ -108,13 +108,13 @@ test:
 # ── Demo Reset ───────────────────────────────────────────────────────────────
 # Truncates runtime tables (pipelines, documents, evaluation runs, etc.) and
 # reseeds one clean demo pipeline through the real running API. Preserves
-# users, organizations, audit_log, and schema. See autorag-server/scripts/README.md.
+# users, organizations, audit_log, and schema. See scripts/README.md.
 # Requires: autorag-server running locally at :8000 (for the seed step).
 demo-reset:
 	@echo "==> Resetting demo data (local only)"
-	cd autorag-server && ENVIRONMENT=local uv run python scripts/reset_demo.py
+	cd autorag-server && ENVIRONMENT=local uv run python ../scripts/reset_demo.py
 	@echo "==> Seeding clean demo pipeline via live API"
-	cd autorag-server && uv run python scripts/seed_demo.py
+	cd autorag-server && uv run python ../scripts/seed_demo.py
 
 # ── Observability (Mode 1 — Development) ──────────────────────────────────────
 # Starts Redis + Prometheus + Grafana + MLflow ONLY (no autorag-server, no

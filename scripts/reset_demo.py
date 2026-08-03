@@ -11,10 +11,10 @@ table).
 Never touches: organizations, users, alembic_version, audit_log (unless
 --include-audit-log is passed and confirmed).
 
-Usage:
-    ENVIRONMENT=local uv run python scripts/reset_demo.py
-    uv run python scripts/reset_demo.py --force              # non-local env
-    uv run python scripts/reset_demo.py --include-audit-log  # also wipe audit_log
+Usage (run from autorag-server/, since this imports app.core.*):
+    cd autorag-server && ENVIRONMENT=local uv run python ../scripts/reset_demo.py
+    cd autorag-server && uv run python ../scripts/reset_demo.py --force              # non-local env
+    cd autorag-server && uv run python ../scripts/reset_demo.py --include-audit-log  # also wipe audit_log
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ import asyncio
 import sys
 
 from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncConnection
 
 from app.core.config import settings
 from app.core.database import AsyncSessionLocal, engine
@@ -41,7 +42,7 @@ RUNTIME_TABLES = [
 ]
 
 
-async def _row_counts(conn, tables: list[str]) -> dict[str, int]:
+async def _row_counts(conn: AsyncConnection, tables: list[str]) -> dict[str, int]:
     counts: dict[str, int] = {}
     for table in tables:
         result = await conn.execute(text(f"SELECT count(*) FROM {table}"))  # noqa: S608 -- table names are the fixed RUNTIME_TABLES list, not user input

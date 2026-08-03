@@ -8,10 +8,10 @@ always the intended second step). This script is that job. Safe to run
 repeatedly: a pipeline whose chunks were already purged simply deletes 0
 rows on a re-run.
 
-Usage:
-    uv run python scripts/cleanup_deleted_pipeline_chunks.py --dry-run
-    uv run python scripts/cleanup_deleted_pipeline_chunks.py
-    uv run python scripts/cleanup_deleted_pipeline_chunks.py --organization-id <uuid>
+Usage (run from autorag-server/, since this imports app.core.*):
+    cd autorag-server && uv run python ../scripts/cleanup_deleted_pipeline_chunks.py --dry-run
+    cd autorag-server && uv run python ../scripts/cleanup_deleted_pipeline_chunks.py
+    cd autorag-server && uv run python ../scripts/cleanup_deleted_pipeline_chunks.py --organization-id <uuid>
 """
 
 from __future__ import annotations

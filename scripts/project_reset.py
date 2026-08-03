@@ -1,0 +1,524 @@
+"""Full local environment reset -- automates every phase of
+"verification/AutoRAG Local Environment Reset Guide.md" (Phases 1-11).
+
+Phase 12 (the manual MVP demo click-through: Login -> Configurator ->
+Upload -> Retrieval -> Evaluation -> ... -> Audit Log) is a human UI
+walkthrough and is only printed as a checklist at the end, not automated.
+
+What this script does, in order:
+    1. Report which AutoRAG-related ports are currently in use (informational
+       only -- this script never kills an arbitrary process; stop anything
+       listed yourself first if you want a truly clean Phase 1).
+    2. Stop and remove every local Docker container.
+    3. Prune unused Docker networks/volumes (skipped with --skip-docker-prune).
+    4. Full "docker system prune" -- opt-in only, via --full-docker-reset.
+    5. Report the tracked verification/ subfolders that must never be
+       touched (corpus/, golden_datasets/, releases/) -- informational only,
+       this script does not delete local files.
+    6. Wipe Supabase runtime data (pipelines, documents, chunks, evaluation
+       runs, golden datasets, deployments, ...) while preserving
+       audit_log/users/organizations/alembic_version. DRY RUN by default --
+       pass --yes to actually delete. This project's Supabase instance is
+       shared across every tester (see verification/qa/MVP_VALIDATION_TASK.md's
+       Launch Modes section), so this step requires an explicit --yes.
+    7. Delete every orphaned file from the Supabase Storage "documents"
+       bucket. Same --yes gate as Phase 6.
+    8. Restart the local stack: `docker compose -f docker-compose.dev.yml
+       up -d` for Redis/Prometheus/Grafana/MLflow, then launch the backend
+       and frontend dev servers (Windows: each in its own new console
+       window; other platforms: the exact commands are printed instead,
+       since reliably backgrounding a dev server cross-platform from one
+       script is not worth the complexity here).
+    9. Poll backend/frontend/Prometheus/Grafana/MLflow health endpoints.
+    10-11. Re-query Supabase to confirm a clean slate: the app's own startup
+       seed (app/main.py) should have re-created exactly one pipeline,
+       "Local Demo Pipeline", with zero documents/evaluations/deployments.
+
+Usage (run from autorag-server/, since this imports app.core.*):
+    # Safe by default: reports what Phase 6/7 WOULD delete, deletes nothing.
+    cd autorag-server && uv run python ../scripts/project_reset.py
+
+    # Actually wipe Supabase runtime data + Storage, then restart everything.
+    cd autorag-server && uv run python ../scripts/project_reset.py --yes
+
+    # Skip Docker teardown/restart entirely (e.g. Docker Desktop not running).
+    cd autorag-server && uv run python ../scripts/project_reset.py --yes --skip-docker --skip-restart
+
+    # Full destructive Docker reset (removes images/build cache too).
+    cd autorag-server && uv run python ../scripts/project_reset.py --yes --full-docker-reset
+
+Guardrails (same convention as scripts/reset_demo.py):
+    - Refuses to run unless ENVIRONMENT=local, or --force is passed.
+    - Phase 6/7 (the only genuinely destructive, Supabase-affecting steps)
+      require --yes; without it, they run in dry-run/report-only mode.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import logging
+import socket
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any, cast
+
+import httpx
+from sqlalchemy import text
+from sqlalchemy.engine import CursorResult
+
+from app.core.config import settings
+from app.core.database import AsyncSessionLocal, engine
+
+# app/core/database.py sets echo=True for every local-environment connection
+# (useful while developing the app itself) -- this script is a CLI report
+# tool, not the app, so keep its own output readable by silencing SQL echo.
+logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
+
+# ---------------------------------------------------------------------------
+# Constants -- kept in one place so the script stays easy to keep in sync
+# with the guide it automates.
+# ---------------------------------------------------------------------------
+
+# Phase 1: ports the guide asks you to verify are free before starting.
+PORTS_TO_CHECK: dict[int, str] = {
+    3000: "Frontend (Next.js)",
+    8000: "Backend (FastAPI)",
+    6379: "Redis",
+    9090: "Prometheus",
+    3001: "Grafana",
+    5000: "MLflow",
+}
+
+# Phase 5: tracked verification/ assets that must never be treated as
+# throwaway runtime state (test fixtures, golden datasets, UAT reports).
+PROTECTED_VERIFICATION_DIRS = (
+    "verification/corpus",
+    "verification/golden_datasets",
+    "verification/releases",
+)
+
+# Phase 6: every runtime table the Reset Guide's "Reset Authorization"
+# section lists, in child-to-parent order so foreign-key constraints never
+# block a DELETE (no reliance on ON DELETE CASCADE being present on every
+# relationship -- explicit order is safer to reason about and to keep this
+# script correct if a future migration changes a cascade rule).
+RUNTIME_TABLES_DELETE_ORDER: list[str] = [
+    "retrieval_chunks",
+    "pipeline_chunks",
+    "agent_metrics",
+    "batch_evaluations",
+    "batch_runs",
+    "golden_questions",
+    "evaluation_dataset_versions",
+    "evaluation_configs",
+    "experiment_runs",
+    "deployments",
+    "documents",
+    "evaluation_runs",
+    "pipeline_versions",
+    "evaluation_datasets",
+    "pipelines",
+]
+
+# Phase 6: must survive every reset, no exceptions -- audit_log is
+# INSERT-ONLY governance (CLAUDE.md Sec 10, rules/30-database-postgres.md,
+# ai-guardrails.md Rule 6/14); users/organizations/alembic_version are
+# auth/tenancy/schema state, never runtime test data.
+PRESERVE_TABLES: list[str] = ["audit_log", "users", "organizations", "alembic_version"]
+
+# Phase 7: the one real Supabase Storage bucket this project uploads to
+# (see app/graph/nodes/ingestion.py's _STORAGE_BUCKET).
+STORAGE_BUCKET = "documents"
+
+REPO_ROOT = Path(__file__).resolve().parents[1]  # scripts/project_reset.py -> repo root
+
+
+def _print_header(title: str) -> None:
+    print(f"\n{'=' * 70}\n{title}\n{'=' * 70}")
+
+
+# ---------------------------------------------------------------------------
+# Phase 1 -- Stop All Local Processes (report only, never kills a process)
+# ---------------------------------------------------------------------------
+
+
+def phase_1_check_local_ports() -> None:
+    _print_header("Phase 1 -- Local Process / Port Check")
+    any_in_use = False
+    for port, label in PORTS_TO_CHECK.items():
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            sock.settimeout(0.5)
+            in_use = sock.connect_ex(("127.0.0.1", port)) == 0
+        status = "[IN USE]" if in_use else "[FREE]"
+        print(f"  {status} :{port} -- {label}")
+        any_in_use = any_in_use or in_use
+
+    if any_in_use:
+        print(
+            "[INFO] One or more ports are in use. This script does not kill "
+            "arbitrary processes -- stop anything you don't expect running "
+            "on these ports yourself before continuing, per the guide."
+        )
+    else:
+        print("[OK] No AutoRAG-related ports are currently in use.")
+
+
+# ---------------------------------------------------------------------------
+# Phases 2-4 -- Docker container / network / volume cleanup
+# ---------------------------------------------------------------------------
+
+
+def _docker(args: list[str]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["docker", *args], capture_output=True, text=True, check=False)
+
+
+def phase_2_stop_and_remove_containers() -> None:
+    _print_header("Phase 2 -- Stop and Remove All Docker Containers")
+
+    running = _docker(["ps", "-q"]).stdout.split()
+    if running:
+        _docker(["stop", *running])
+        print(f"[DONE] Stopped {len(running)} running container(s).")
+    else:
+        print("[SKIP] No running containers to stop.")
+
+    all_containers = _docker(["ps", "-aq"]).stdout.split()
+    if all_containers:
+        _docker(["rm", *all_containers])
+        print(f"[DONE] Removed {len(all_containers)} container(s).")
+    else:
+        print("[SKIP] No containers to remove.")
+
+    remaining = _docker(["ps", "-aq"]).stdout.split()
+    print("[OK] No containers remain." if not remaining else f"[WARN] {len(remaining)} container(s) still present.")
+
+
+def phase_3_prune_networks_and_volumes(skip: bool) -> None:
+    _print_header("Phase 3 -- Optional Docker Cleanup (networks/volumes)")
+    if skip:
+        print("[SKIP] --skip-docker-prune passed.")
+        return
+    _docker(["network", "prune", "-f"])
+    _docker(["volume", "prune", "-f"])
+    print("[DONE] Pruned unused Docker networks and volumes.")
+    print("[INFO] Images were not touched -- pass --full-docker-reset for that.")
+
+
+def phase_4_full_docker_reset(enabled: bool) -> None:
+    _print_header("Phase 4 -- Full Docker Reset (optional, destructive)")
+    if not enabled:
+        print("[SKIP] Not requested (pass --full-docker-reset to run this).")
+        return
+    _docker(["system", "prune", "-a", "--volumes", "-f"])
+    print("[DONE] Removed containers, networks, unused images, build cache, and unused volumes.")
+
+
+# ---------------------------------------------------------------------------
+# Phase 5 -- Local Runtime Cleanup (informational -- no fixed cache paths
+# are tracked in this project, so nothing is deleted automatically here)
+# ---------------------------------------------------------------------------
+
+
+def phase_5_local_runtime_cleanup_notice() -> None:
+    _print_header("Phase 5 -- Local Runtime Cleanup")
+    print(
+        "[INFO] This project has no fixed local cache/log directory to "
+        "sweep automatically. If your own working copy has accumulated "
+        "temporary evaluation artifacts, logs, or generated reports "
+        "outside version control, remove them by hand."
+    )
+    print("[INFO] Never delete these tracked directories:")
+    for rel_dir in PROTECTED_VERIFICATION_DIRS:
+        print(f"    - {rel_dir}/")
+
+
+# ---------------------------------------------------------------------------
+# Phase 6 -- Supabase runtime-data wipe
+# ---------------------------------------------------------------------------
+
+
+async def _row_counts(tables: list[str]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    async with engine.connect() as conn:
+        for table in tables:
+            result = await conn.execute(text(f"SELECT count(*) FROM {table}"))  # noqa: S608 -- fixed table list, not user input
+            counts[table] = result.scalar_one()
+    return counts
+
+
+async def phase_6_supabase_cleanup(dry_run: bool) -> None:
+    _print_header("Phase 6 -- Supabase Cleanup")
+
+    before = await _row_counts(RUNTIME_TABLES_DELETE_ORDER + PRESERVE_TABLES)
+    print("[INFO] Current row counts:")
+    for table, count in before.items():
+        tag = "(preserved)" if table in PRESERVE_TABLES else ""
+        print(f"    {table}: {count} {tag}")
+
+    if dry_run:
+        print(
+            "\n[DRY-RUN] Nothing deleted. Re-run with --yes to actually wipe "
+            "the runtime tables above (audit_log/users/organizations/"
+            "alembic_version are never touched, with or without --yes)."
+        )
+        return
+
+    print("\n[INFO] Deleting runtime tables (child-to-parent order)...")
+    async with AsyncSessionLocal() as session:
+        for table in RUNTIME_TABLES_DELETE_ORDER:
+            result = cast(
+                "CursorResult[Any]",
+                await session.execute(text(f"DELETE FROM {table}")),  # noqa: S608 -- fixed table list, not user input
+            )
+            print(f"    {table}: deleted {result.rowcount}")
+        await session.commit()
+
+    after = await _row_counts(RUNTIME_TABLES_DELETE_ORDER + PRESERVE_TABLES)
+    print("\n[INFO] Verification:")
+    mismatches = 0
+    for table, count in after.items():
+        if table in PRESERVE_TABLES:
+            ok = count == before[table]
+            print(f"    {table}: {count} (expected unchanged) [{'OK' if ok else 'MISMATCH'}]")
+        else:
+            ok = count == 0
+            print(f"    {table}: {count} (expected 0) [{'OK' if ok else 'MISMATCH'}]")
+        mismatches += 0 if ok else 1
+
+    print("[DONE] Supabase runtime data wiped." if mismatches == 0 else f"[WARN] {mismatches} table(s) did not match expectations.")
+
+
+# ---------------------------------------------------------------------------
+# Phase 7 -- Supabase Storage cleanup
+# ---------------------------------------------------------------------------
+
+
+async def _list_storage_files(client: httpx.AsyncClient, base_url: str, headers: dict[str, str]) -> list[str]:
+    """Recursively walk the Storage bucket and return every real file path
+    (Supabase's list API returns folders as entries with id=None)."""
+    files: list[str] = []
+
+    async def walk(prefix: str) -> None:
+        resp = await client.post(
+            f"{base_url}/storage/v1/object/list/{STORAGE_BUCKET}",
+            headers=headers,
+            json={"limit": 1000, "prefix": prefix},
+        )
+        resp.raise_for_status()
+        for item in resp.json():
+            name = item.get("name")
+            full_path = f"{prefix}{name}" if prefix else name
+            if item.get("id") is None:
+                await walk(full_path + "/")
+            else:
+                files.append(full_path)
+
+    await walk("")
+    return files
+
+
+async def phase_7_storage_cleanup(dry_run: bool) -> None:
+    _print_header("Phase 7 -- Storage Cleanup")
+
+    if not settings.supabase_url or not settings.supabase_service_role_key:
+        print("[SKIP] SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not configured.")
+        return
+
+    headers = {
+        "Authorization": f"Bearer {settings.supabase_service_role_key}",
+        "apikey": settings.supabase_service_role_key,
+    }
+    async with httpx.AsyncClient(timeout=30) as client:
+        files = await _list_storage_files(client, settings.supabase_url.rstrip("/"), headers)
+        print(f"[INFO] {len(files)} file(s) found in the '{STORAGE_BUCKET}' bucket.")
+
+        if not files:
+            print("[SKIP] Nothing to delete.")
+            return
+        if dry_run:
+            for f in files:
+                print(f"    would delete: {f}")
+            print("[DRY-RUN] Nothing deleted. Re-run with --yes to delete these files.")
+            return
+
+        resp = await client.request(
+            "DELETE",
+            f"{settings.supabase_url.rstrip('/')}/storage/v1/object/{STORAGE_BUCKET}",
+            headers=headers,
+            json={"prefixes": files},
+        )
+        resp.raise_for_status()
+
+        remaining = await _list_storage_files(client, settings.supabase_url.rstrip("/"), headers)
+        print(f"[DONE] Deleted {len(files)} file(s). {len(remaining)} remain (expected 0).")
+
+
+# ---------------------------------------------------------------------------
+# Phase 8 -- Restart Services
+# ---------------------------------------------------------------------------
+
+
+def phase_8_restart_services(skip: bool) -> None:
+    _print_header("Phase 8 -- Restart Services")
+    if skip:
+        print("[SKIP] --skip-restart passed.")
+        return
+
+    compose_file = REPO_ROOT / "docker-compose.dev.yml"
+    print("[INFO] Starting infra (Redis + Prometheus + Grafana + MLflow)...")
+    result = subprocess.run(
+        ["docker", "compose", "-f", str(compose_file), "up", "-d"],
+        cwd=REPO_ROOT,
+        check=False,
+    )
+    if result.returncode != 0:
+        print("[WARN] docker compose up -d exited non-zero -- check Docker Desktop is running.")
+    else:
+        print("[DONE] Infra containers started.")
+
+    backend_cmd = ["uv", "run", "uvicorn", "app.main:app", "--reload", "--port", "8000"]
+    frontend_cmd = ["npm", "run", "dev"]
+
+    if sys.platform == "win32":
+        subprocess.Popen(
+            backend_cmd,
+            cwd=REPO_ROOT / "autorag-server",
+            creationflags=subprocess.CREATE_NEW_CONSOLE,
+        )
+        subprocess.Popen(
+            frontend_cmd,
+            cwd=REPO_ROOT / "autorag-client",
+            creationflags=subprocess.CREATE_NEW_CONSOLE,
+        )
+        print("[DONE] Backend and frontend launched, each in its own console window.")
+    else:
+        print("[INFO] Start these manually in two separate terminals:")
+        print(f"    (cd autorag-server && {' '.join(backend_cmd)})")
+        print(f"    (cd autorag-client && {' '.join(frontend_cmd)})")
+
+
+# ---------------------------------------------------------------------------
+# Phase 9 -- Health Verification
+# ---------------------------------------------------------------------------
+
+
+async def phase_9_health_verification(wait_seconds: int) -> None:
+    _print_header("Phase 9 -- Health Verification")
+    print(f"[INFO] Waiting {wait_seconds}s for services to finish starting...")
+    await asyncio.sleep(wait_seconds)
+
+    checks = {
+        "Backend /health": "http://localhost:8000/health",
+        "Backend /api/v1/health": "http://localhost:8000/api/v1/health",
+        "Frontend": "http://localhost:3000",
+        "Prometheus": "http://localhost:9090/-/healthy",
+        "Grafana": "http://localhost:3001",
+        "MLflow": "http://localhost:5000",
+    }
+    async with httpx.AsyncClient(timeout=5, follow_redirects=True) as client:
+        for label, url in checks.items():
+            try:
+                resp = await client.get(url)
+                status = "[OK]" if resp.status_code < 400 else "[FAIL]"
+                print(f"    {status} {label}: HTTP {resp.status_code}")
+            except httpx.HTTPError as exc:
+                print(f"    [FAIL] {label}: {exc}")
+
+
+# ---------------------------------------------------------------------------
+# Phases 10-11 -- Database Verification + Manual Demo Prep
+# ---------------------------------------------------------------------------
+
+
+async def phase_10_11_verify_clean_state() -> None:
+    _print_header("Phase 10-11 -- Database Verification + Demo Prep")
+    counts = await _row_counts(RUNTIME_TABLES_DELETE_ORDER + PRESERVE_TABLES)
+    for table, count in counts.items():
+        print(f"    {table}: {count}")
+
+    async with engine.connect() as conn:
+        result = await conn.execute(text("SELECT id, name, status FROM pipelines LIMIT 5"))
+        rows = result.fetchall()
+
+    if counts["pipelines"] == 1 and rows and rows[0][1] == "Local Demo Pipeline":
+        print(f"[OK] Auto-seeded pipeline present: {rows[0][1]} ({rows[0][0]}), status={rows[0][2]}")
+    elif counts["pipelines"] == 0:
+        print("[INFO] No pipelines yet -- the backend seeds one on its next startup.")
+    else:
+        print(f"[WARN] Expected exactly the auto-seeded pipeline; found {counts['pipelines']} pipeline(s).")
+
+
+def phase_12_print_manual_demo_flow() -> None:
+    _print_header("Phase 12 -- Manual MVP Demo Flow (not automated)")
+    steps = [
+        "Login", "Configurator", "Verify clean pipeline", "Upload "
+        "verification/corpus/research_education/attention-is-all-you-need.pdf",
+        "Wait for ingestion", "Retrieval", "Evaluation", "Batch Evaluation",
+        "Observer", "Diagnoser", "Improver", "Experiments", "Deployment",
+        "Audit Log",
+    ]
+    for i, step in enumerate(steps, start=1):
+        print(f"    {i}. {step}")
+
+
+# ---------------------------------------------------------------------------
+# Orchestration
+# ---------------------------------------------------------------------------
+
+
+async def run_reset(args: argparse.Namespace) -> None:
+    phase_1_check_local_ports()
+
+    if not args.skip_docker:
+        phase_2_stop_and_remove_containers()
+        phase_3_prune_networks_and_volumes(args.skip_docker_prune)
+        phase_4_full_docker_reset(args.full_docker_reset)
+    else:
+        _print_header("Phases 2-4 -- Docker Cleanup")
+        print("[SKIP] --skip-docker passed.")
+
+    phase_5_local_runtime_cleanup_notice()
+
+    await phase_6_supabase_cleanup(dry_run=not args.yes)
+    await phase_7_storage_cleanup(dry_run=not args.yes)
+
+    if not args.yes:
+        print(
+            "\n[INFO] Phase 6/7 ran in dry-run mode. Re-run with --yes to "
+            "actually delete Supabase runtime data and Storage files."
+        )
+
+    phase_8_restart_services(args.skip_restart)
+    if not args.skip_restart:
+        await phase_9_health_verification(args.health_wait_seconds)
+        await phase_10_11_verify_clean_state()
+
+    phase_12_print_manual_demo_flow()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--yes", action="store_true", help="Actually delete Supabase runtime data + Storage files (default: dry-run/report only).")
+    parser.add_argument("--force", action="store_true", help="Allow running outside ENVIRONMENT=local.")
+    parser.add_argument("--skip-docker", action="store_true", help="Skip Phases 2-4 (Docker container/network/volume cleanup).")
+    parser.add_argument("--skip-docker-prune", action="store_true", help="Skip Phase 3's network/volume prune.")
+    parser.add_argument("--full-docker-reset", action="store_true", help="Also run Phase 4 (docker system prune -a --volumes -f). Destructive.")
+    parser.add_argument("--skip-restart", action="store_true", help="Skip Phase 8 (restarting infra/backend/frontend) and Phase 9-11 (health/DB verification).")
+    parser.add_argument("--health-wait-seconds", type=int, default=20, help="Seconds to wait after Phase 8 before running Phase 9 health checks (default: 20).")
+    args = parser.parse_args()
+
+    if not settings.is_local and not args.force:
+        print(f"[ERROR] Refusing to run against ENVIRONMENT={settings.environment!r}. Pass --force to override.")
+        sys.exit(1)
+
+    asyncio.run(run_reset(args))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:  # noqa: BLE001 -- top-level CLI error boundary
+        print(f"[ERROR] {exc}")
+        sys.exit(1)

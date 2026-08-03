@@ -8,8 +8,8 @@ session hits (POST /pipelines -> POST /ingest -> POST /evaluate -> poll
 Requires autorag-server to be running locally (uv run uvicorn app.main:app
 --port 8000) and reachable at API_BASE_URL.
 
-Usage:
-    uv run python scripts/seed_demo.py
+Usage (run from autorag-server/, since this imports app.core.*):
+    cd autorag-server && uv run python ../scripts/seed_demo.py
 """
 
 from __future__ import annotations
@@ -85,7 +85,7 @@ async def seed_demo() -> None:
         job = resp.json()["data"]
         run_id, job_id = job["run_id"], job["job_id"]
 
-        for attempt in range(MAX_POLLS):
+        for _attempt in range(MAX_POLLS):
             resp = await client.get(f"/api/v1/jobs/{job_id}", headers=_headers())
             resp.raise_for_status()
             status = resp.json()["data"]["status"]
