@@ -12,6 +12,20 @@ const STAGE_LABELS: Record<string, string> = {
   reranker: "Reranker",
 };
 
+// Plain-language gloss for each technical stage name, so a non-technical
+// reader can understand a finding without knowing what "RRF" or "BM25"
+// mean -- direct user feedback that the Key Findings list read as "a bit
+// technical." The technical label above is kept alongside it, not replaced,
+// since engineers reading the same page still need the precise stage name.
+const STAGE_PLAIN_DESCRIPTIONS: Record<string, string> = {
+  rewrite: "rephrasing your question",
+  embedding: "converting your question into a searchable form",
+  dense_search: "meaning-based search",
+  bm25: "keyword search",
+  hybrid_merge: "combines keyword and semantic search",
+  reranker: "re-ordering results by relevance",
+};
+
 /**
  * Retrieval Explorer's AI Insights (EPIC-01, 02-Aug-2026) -- summarizes the
  * real per-stage timing breakdown, chunk scores, and Recall@5 provenance
@@ -40,12 +54,19 @@ export function deriveRetrievalInsights(result: RetrievalResult | null): AIInsig
   if (chunkCount === 0) {
     findings.push({ text: "No chunks were retrieved for this query.", tone: "warning" });
   } else {
-    findings.push({ text: `Retrieved ${chunkCount} chunk${chunkCount === 1 ? "" : "s"}.`, tone: "positive" });
+    findings.push({
+      text: `Retrieved the top ${chunkCount} most relevant document section${chunkCount === 1 ? "" : "s"} for this query.`,
+      tone: "positive",
+    });
   }
 
   if (bottleneck && bottleneckShare >= 40) {
+    const stageLabel = STAGE_LABELS[bottleneck.stage_name] ?? bottleneck.stage_name;
+    const stagePlain = STAGE_PLAIN_DESCRIPTIONS[bottleneck.stage_name];
     findings.push({
-      text: `${STAGE_LABELS[bottleneck.stage_name] ?? bottleneck.stage_name} is the bottleneck — ${bottleneckShare}% of total latency.`,
+      text: stagePlain
+        ? `${stageLabel} (${stagePlain}) took ${bottleneckShare}% of the total retrieval time. This is the primary contributor to search latency.`
+        : `${stageLabel} took ${bottleneckShare}% of the total retrieval time. This is the primary contributor to search latency.`,
       tone: slaExceeded ? "warning" : "positive",
     });
   }
@@ -59,10 +80,17 @@ export function deriveRetrievalInsights(result: RetrievalResult | null): AIInsig
     findings.push({ text: "Reranking did not run for this query.", tone: "warning" });
   }
 
+  // Not "linked to a Golden Dataset" -- that's a different feature
+  // (evaluation_datasets/golden_questions, used for batch evaluation).
+  // Recall@5 is gated by app/services/ground_truth_service.py's
+  // resolve_relevant_ids(), a hardcoded check against one specific
+  // golden-path demo document + a fixed set of recognized questions --
+  // creating a Golden Dataset would not change this result, so this
+  // finding must not imply that it would.
   findings.push({
     text: result.recall_at_5_measured
       ? `Recall@5 measured: ${result.recall_at_5 !== null ? result.recall_at_5.toFixed(2) : "n/a"}.`
-      : "Recall@5 not measured — no curated ground truth exists for this query (diagnostic mode).",
+      : "Recall@5 unavailable. Retrieval accuracy scoring is currently supported only for the built-in golden-path demo and is not yet available for general pipelines.",
     tone: result.recall_at_5_measured ? "positive" : "warning",
   });
 
@@ -80,16 +108,28 @@ export function deriveRetrievalInsights(result: RetrievalResult | null): AIInsig
     );
   }
 
+  // Category-prefixed so a first-time reader can tell at a glance whether a
+  // recommendation is about speed (Performance), answer correctness
+  // (Quality), or a search-input problem (Search) -- direct feedback that a
+  // flat bullet list left users unsure which recommendation to act on
+  // first or why.
   const recommendations: string[] = [];
   if (slaExceeded && bottleneck?.stage_name === "reranker") {
-    recommendations.push("Configure a hosted Cohere API key to replace the slower local BGE fallback.");
+    recommendations.push(
+      "Performance: Configure a hosted Cohere API key to replace the slower local BGE fallback reranker.",
+    );
   } else if (slaExceeded) {
-    recommendations.push(`Investigate the ${STAGE_LABELS[bottleneck?.stage_name ?? ""] ?? "slowest"} stage first.`);
+    const stageLabel = STAGE_LABELS[bottleneck?.stage_name ?? ""] ?? "slowest";
+    recommendations.push(
+      `Performance: ${stageLabel} contributed the most to retrieval latency — review this stage if you want to improve search speed.`,
+    );
   }
   if (chunkCount === 0) {
-    recommendations.push("Try a more specific query, or confirm the document processed successfully.");
+    recommendations.push("Search: Try a more specific query, or confirm the document processed successfully.");
   }
-  recommendations.push("Run a Single Evaluation on this question to see if the LLM produces a faithful answer from this retrieved context.");
+  recommendations.push(
+    "Quality: Run a Single Evaluation to verify the generated answer is accurate, faithful, and supported by the retrieved document sections.",
+  );
 
   return {
     status,
@@ -98,7 +138,7 @@ export function deriveRetrievalInsights(result: RetrievalResult | null): AIInsig
     recommendations,
     nextAction: {
       label: "Run Single Evaluation",
-      description: "See whether the LLM generates a faithful, grounded answer from this retrieved context.",
+      description: "Run a Single Evaluation using this query to verify the AI's answer is supported by the retrieved document context.",
       href: "/evaluation",
     },
   };

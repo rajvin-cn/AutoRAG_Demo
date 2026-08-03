@@ -117,7 +117,7 @@ export default function RetrievePage() {
               <AIInsightsCard provider={insightsProvider} sources={["Retrieval"]} />
 
               {/* Search Results */}
-              <SearchResults chunks={result.retrieved_chunks} rawQuery={result.raw_query} />
+              <SearchResults chunks={result.retrieved_chunks} rawQuery={result.raw_query} retrievalStrategy={result.retrieval_strategy} />
 
               {/* Metrics Dashboard */}
               <MetricsDashboard result={result} />

@@ -60,9 +60,9 @@ describe("deriveRetrievalInsights", () => {
     expect(insight?.summary).toMatch(/no relevant chunks/i);
   });
 
-  it("reports Recall@5 not measured for diagnostic mode", () => {
+  it("reports Recall@5 unavailable for diagnostic mode", () => {
     const insight = deriveRetrievalInsights(makeResult());
-    expect(insight?.findings.some((f) => f.text.includes("not measured"))).toBe(true);
+    expect(insight?.findings.some((f) => f.text.includes("Recall@5 unavailable"))).toBe(true);
   });
 
   it("reports Recall@5 measured when ground truth exists", () => {
