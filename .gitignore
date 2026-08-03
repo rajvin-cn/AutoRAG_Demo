@@ -307,3 +307,7 @@ project-guides/
 # of this entry; this only prevents NEW files there from being tracked, run
 # `git rm --cached -r project_docs/archive` separately to untrack existing ones)
 project_docs/archive/
+
+# Local environment reset guide (personal reference — not committed,
+# 03-Aug-2026, per explicit user instruction)
+verification/AutoRAG Local Environment Reset Guide.md
