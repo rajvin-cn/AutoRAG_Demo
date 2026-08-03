@@ -792,11 +792,20 @@ function ConfiguratorWizard() {
               step < 2 || pipelineDocuments.length === 0
                 ? "Not connected"
                 : `${indexedCount}/${pipelineDocuments.length} indexed`;
+            // A default chunk_strategy is already applied during ingestion
+            // (see app/main.py / the create-pipeline POST -- form.chunkStrategy
+            // defaults to "semantic" and is real, already-effective backend
+            // state, not an unset field) -- so once a document is indexed,
+            // this must say what's actually in effect, not "Not selected".
+            // Direct user feedback: showing "Not selected" next to an
+            // already-indexed document ("1/1 indexed") reads as a
+            // contradiction -- "if chunking isn't selected, how do I
+            // already have chunks?"
             const chunkingValue = !knowledgeDone
               ? "Waiting for knowledge sources"
               : step >= 3
               ? (CHUNK_STRATEGIES.find((s) => s.id === form.chunkStrategy)?.label ?? "—")
-              : "Not selected";
+              : `${CHUNK_STRATEGIES.find((s) => s.id === form.chunkStrategy)?.label ?? "Semantic"} (Default)`;
             const retrievalValue = !chunkingDone
               ? "Available after chunking"
               : step >= 4
@@ -821,11 +830,18 @@ function ConfiguratorWizard() {
             const stagesDone = readiness.filter((r) => r.done).length;
             const completionPct = Math.round((stagesDone / readiness.length) * 100);
 
+            // step === 2's message must check hasIndexedDocument, not just
+            // the step number -- direct user feedback: the sidebar shows
+            // "1/1 indexed" the moment a document finishes, but this text
+            // kept saying "it must finish indexing" regardless, contradicting
+            // the sidebar's own status one panel over.
             const nextStep: { text: string; formats?: string[] } =
               step === 1
                 ? { text: "Name your pipeline, then continue to connect your knowledge sources." }
                 : step === 2
-                ? { text: "Upload at least one document — it must finish indexing before you can continue.", formats: ACCEPTED_TYPE_LABELS }
+                ? hasIndexedDocument
+                  ? { text: "Your document has been indexed. Click Continue to configure chunking." }
+                  : { text: "Upload at least one document — it must finish indexing before you can continue.", formats: ACCEPTED_TYPE_LABELS }
                 : step === 3
                 ? { text: "Choose how your documents are split into chunks for retrieval." }
                 : step === 4
@@ -868,7 +884,11 @@ function ConfiguratorWizard() {
                 },
                 {
                   k: "Chunking", v: chunkingValue, done: chunkingDone,
-                  help: !knowledgeDone ? "Available after connecting documents." : "Choose a chunking strategy.",
+                  help: !knowledgeDone
+                    ? "Available after connecting documents."
+                    : step < 3
+                    ? "Document indexed using the default strategy. Select another strategy if you want to re-index this pipeline on launch."
+                    : "Choose a chunking strategy.",
                 },
                 {
                   k: "Retrieval", v: retrievalValue, done: retrievalDone,
