@@ -68,7 +68,7 @@ AutoRAG v4.0 is a production-ready architecture for a 9-agent autonomous RAG qua
 **The 6-Layer Stack (v4.0 adds Layer 3.5):**
 
 ```
-Layer 1: Next.js Dashboard (37+ pages, including /evolution)
+Layer 1: Next.js Dashboard (38 pages, incl. /evolution — re-verified 21-Jul-2026, was 37)
 Layer 2: FastAPI API (46 REST endpoints — was 38 through v3.0/MVP)
 Layer 3: LangGraph + Redis (checkpoint cache; async dispatch is in-process via FastAPI BackgroundTasks, see note below)
 Layer 3.5 (v4.0): OptimizerService — orchestration-layer, drives repeated Layer 3 dispatches
@@ -183,7 +183,7 @@ Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
 | Diagnoser Agent | Python + LLM | 6-type classification (incl. F-06 Quality Drift) + RAGAS signal interpretation | LangGraph node |
 | Improver Agent | Python + LangGraph | 3–5 variants; approval gate; **(v4.0)** candidates now directly consumable by `POST /apply-improvement` | LangGraph node |
 | Deployer Agent | Python + AWS ECS | ECS task definition update; health check; rollback | LangGraph node |
-| Dashboard | Next.js 15 + Tailwind | 37+ page UI; real-time score cards; **(v4.0)** `/evolution` timeline + version history + rollback UI | 3–8 ECS tasks; CloudFront |
+| Dashboard | Next.js 15 + Tailwind | 38-page UI; real-time score cards; **(v4.0)** `/evolution` timeline + version history + rollback UI | 3–8 ECS tasks; CloudFront |
 | Supabase | PostgreSQL 15 | Core tables; audit_log; golden datasets (`evaluation_datasets`/`evaluation_dataset_versions`/`golden_questions`); batch evaluations. **Corrected 26-Jul-2026**: no `checkpoints` or `optimization_runs` table exists in the live schema — see the correction note below §04 | Multi-AZ managed service |
 | Supabase Vector | pgvector (HNSW) | Vector similarity search; **(v4.0)** single shared, version-partitioned `pipeline_chunks` table | Managed within PostgreSQL |
 | Supabase Storage | Cloud Object Store | Raw docs + chunks + ML artifacts; **(v4.0)** persist indefinitely, re-read on every Apply Improvement rebuild — no re-upload needed | Unlimited scale; managed |
