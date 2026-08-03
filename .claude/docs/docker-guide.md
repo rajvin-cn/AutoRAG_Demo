@@ -429,8 +429,8 @@ The first time you start, run Alembic migrations to create all database tables:
 docker compose exec autorag-server alembic upgrade head
 ```
 
-**What this does**: Runs all migration files in order (17 as of this audit,
-`0001_base.py` through `0017_evaluation_datasets.py` — see
+**What this does**: Runs all migration files in order (22 as of this audit,
+`0001_base.py` through `0022_widen_evaluation_run_score_precision.py` — see
 `autorag-server/migrations/versions/` for the full, current list; this count
 grows over time and should not be hardcoded here). The first four set up the
 foundation:
@@ -653,7 +653,7 @@ Your FastAPI app uses it (e.g. settings.DATABASE_URL)
 
 ### Adding a new environment variable
 
-1. Add the real value to your `.env` (ask your lead if it's a shared secret — no `.env.example` template exists to document it separately)
+1. Add the real value to your `.env` (ask your lead if it's a shared secret; the root `.env.example` template also documents the full variable set for individual local testing — keep it in sync when adding new required config)
 2. Reference it in `autorag-server/app/core/config.py` using pydantic-settings
 3. Never hardcode the actual value anywhere in the codebase
 4. Tell your lead so they can add it to every other team member's `.env`

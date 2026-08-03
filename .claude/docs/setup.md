@@ -131,11 +131,14 @@ cd PROJECT-6-AutoRAG-Architect
 
 > 💡 An **environment file** (`.env`) is a private text file that holds secret values like API keys. It is never committed to Git — it stays only on your machine.
 
-No `.env.example` template exists — this project's secrets policy is that
-team leads distribute the real, pre-filled `.env` file directly to each team
-member. **Do not create your own from scratch.** Ask your lead for the file,
-then place it at the repo root as `.env` and copy the same file into
-`autorag-server/.env` and `autorag-client/.env`.
+This project's primary secrets policy is that team leads distribute the real,
+pre-filled `.env` file directly to each team member for shared dev/staging/
+production work — place it at the repo root as `.env` and copy the same file
+into `autorag-server/.env` and `autorag-client/.env`. A self-serve root
+`.env.example` template also exists (reintroduced 17-Jul-2026, commit
+`f3de0d9`, kept in sync with `app/core/config.py`'s `Settings`) for individual
+local testing with your own free Supabase project + API keys — copy it to
+`.env` if you don't have a lead-provided file yet.
 
 Your real `.env` will look like this (values below are illustrative — get
 the actual values from your lead, never invent your own):
@@ -168,7 +171,7 @@ SUPABASE_DB_URL=postgresql://postgres:your-password@db.your-project-id.supabase.
 # ── Database (Supabase Cloud — same DB Docker Cloud mode uses by default) ─
 DATABASE_URL=postgresql+asyncpg://postgres:your-password@db.your-project-id.supabase.co:5432/postgres
 
-# ── Cache & Task Queue ──────────────────────────────────────────
+# ── Cache & Rate Limiting (not a task queue) ─────────────────────
 REDIS_URL=redis://localhost:6379
 
 # ── Safety Settings ───────────────────────────────────────────────

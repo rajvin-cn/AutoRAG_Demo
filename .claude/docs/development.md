@@ -213,9 +213,9 @@ bash scripts/check-stack-sync.sh    # Mac/Linux
 | File or Folder | What It Is | When You Should Read It |
 |---------------|-----------|------------------------|
 | [.claude/CLAUDE.md](../CLAUDE.md) | Master governance contract — 18 coding rules, forbidden patterns, definitions of done | **Before writing any code** |
-| [.claude/PLAN.md](../PLAN.md) | 8-phase roadmap (Phase A–H), phase goals, 28-engineer team assignments | At the start of each phase |
-| [.claude/TASK_TRACKER.md](../TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 28 team members. Shows Phase (A-H), Task ID (D-1, D-2), Team, Status, Blockers, Task naming convention | **Every day** — your task status, phase, and current blockers |
-| `project_docs/autorag-task-tracker.html` | **Live visual task tracker** — all 122 tasks across phases A–H, sprint boards, team assignments, dependency flow | **Any time** — visual overview of all sprint progress |
+| [.claude/PLAN.md](../PLAN.md) | 8-phase roadmap (Phase A–H) + Phase I follow-ups, phase goals, 28-engineer team assignments | At the start of each phase |
+| [.claude/TASK_TRACKER.md](../TASK_TRACKER.md) | **Unified execution board** — single source of truth for all 28 team members. Shows Phase (A-I), Task ID (D-1, D-2), Team, Status, Blockers, Task naming convention | **Every day** — your task status, phase, and current blockers |
+| `project_docs/autorag-task-tracker.html` | **Live visual task tracker** — all 132 tasks across phases A–I, sprint boards, team assignments, dependency flow (corrected 03-Aug-2026, was 122) | **Any time** — visual overview of all sprint progress |
 | [.claude/MEMORY.md](../MEMORY.md) | Frozen technical contracts, lessons learned, anti-patterns to avoid | When something feels unclear |
 | [.claude/specs/stack.md](../specs/stack.md) | Complete technology stack with exact versions and rationale | Before adding any new dependency |
 | [.claude/specs/database.md](../specs/database.md) | All 10 database table definitions, naming rules, index strategy | Before any database work |

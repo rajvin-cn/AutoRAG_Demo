@@ -19,7 +19,7 @@ All responses follow this standard format — every single endpoint, every time:
 
 ```json
 {
-  "status": "success",
+  "status": "ok",
   "data": { "...the actual result goes here..." },
   "error": null,
   "request_id": "a unique ID for this specific request"
