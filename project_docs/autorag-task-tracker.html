@@ -476,22 +476,22 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="kpi-card green phase-active">
       <div class="kpi-label">Current Phase</div>
       <div class="kpi-value green" style="font-size:18px;letter-spacing:0;">1 OPEN 🔓</div>
-      <div class="kpi-sub">Phase G 6/8 (G-7, G-8 OPEN) · Sprint 5 ✅ 13/13 · Sprint 6 ✅ 8/8 · G-Sprint 6/8 · 107/109 tasks done</div>
+      <div class="kpi-sub">Phase G 9/10 (G-7 OPEN) · Phase H ✅ 13/13 · Phase I 0/6 OPEN · 123/132 tasks done (corrected 03-Aug-2026)</div>
     </div>
     <div class="kpi-card slate">
       <div class="kpi-label">Total Tasks</div>
-      <div class="kpi-value slate">109</div>
-      <div class="kpi-sub">Phases A – G</div>
+      <div class="kpi-value slate">132</div>
+      <div class="kpi-sub">Phases A – I</div>
     </div>
     <div class="kpi-card green">
       <div class="kpi-label">Completed</div>
-      <div class="kpi-value green">107</div>
-      <div class="kpi-sub">99% of total</div>
+      <div class="kpi-value green">123</div>
+      <div class="kpi-sub">93% of total</div>
     </div>
     <div class="kpi-card blue">
       <div class="kpi-label">In Progress</div>
       <div class="kpi-value blue">0</div>
-      <div class="kpi-sub">2 OPEN (G-7 Team 8, G-8 unassigned) — backlog</div>
+      <div class="kpi-sub">7 OPEN (G-7 Team 8; I-1..I-6 unassigned) — backlog</div>
     </div>
     <div class="kpi-card green">
       <div class="kpi-label">Blockers</div>
@@ -559,14 +559,26 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         </div>
         <div class="pt-row">
           <div class="pt-label">Phase G</div>
-          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="86"></div></div>
-          <div class="pt-pct progress">86%</div>
-          <div class="pt-badge progress">6/7</div>
+          <div class="pt-track"><div class="pt-fill pt-fill-progress" data-pct="90"></div></div>
+          <div class="pt-pct progress">90%</div>
+          <div class="pt-badge progress">9/10</div>
+        </div>
+        <div class="pt-row">
+          <div class="pt-label">Phase H</div>
+          <div class="pt-track"><div class="pt-fill pt-fill-done" data-pct="100"></div></div>
+          <div class="pt-pct done">100%</div>
+          <div class="pt-badge done">DONE</div>
+        </div>
+        <div class="pt-row">
+          <div class="pt-label">Phase I</div>
+          <div class="pt-track"><div class="pt-fill pt-fill-idle" data-pct="0"></div></div>
+          <div class="pt-pct idle">0%</div>
+          <div class="pt-badge notstarted">0/6</div>
         </div>
       </div>
       <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
         <span style="font-size:12px;color:var(--text3)">Overall completion</span>
-        <span style="font-size:20px;font-weight:800;color:var(--green)">98% (107/109)</span>
+        <span style="font-size:20px;font-weight:800;color:var(--green)">93% (123/132)</span>
       </div>
     </div>
 
@@ -954,6 +966,75 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
             <span class="sprint-task-id s0-id">F-19 ✅</span>
             <span class="sprint-task-id s0-id">F-20 ✅</span>
             <span class="sprint-task-id s0-id">F-21 ✅</span>
+          </div></td>
+        </tr>
+
+        <!-- Phase G — Observability & Operational Excellence -->
+        <tr>
+          <td class="spt-phase">
+            <div class="spt-phase-pill" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;">Phase G</div>
+            <div style="font-size:10px;color:#d97706;font-weight:600;margin-top:6px;">9/10</div>
+          </td>
+          <td class="spt-sprint">📡 Plan v4<br/><span style="font-size:10px;color:#d97706;font-weight:700;">🟡 9/10</span></td>
+          <td class="spt-desc">SLOs, runbooks, tenant metrics, AI Ops Grafana dashboard, quality drift (G-1..G-6, G-4/G-6 DONE 10-Jul-2026); Citation Accuracy metric (G-8), cost-accounting fix (G-9), hardcoded-threshold fix (G-10) — all 3 done 02-Aug-2026. <strong>G-7</strong> (jailbreak/injection red-team dataset) remains OPEN.</td>
+          <td><span class="badge badge-progress">IN PROGRESS</span></td>
+          <td><div class="spt-tasks">
+            <span class="sprint-task-id s0-id">G-1✅</span>
+            <span class="sprint-task-id s0-id">G-2✅</span>
+            <span class="sprint-task-id s0-id">G-3✅</span>
+            <span class="sprint-task-id s0-id">G-4✅</span>
+            <span class="sprint-task-id s0-id">G-5✅</span>
+            <span class="sprint-task-id s0-id">G-6✅</span>
+            <span class="sprint-task-id s1-id">G-7(open)</span>
+            <span class="sprint-task-id s0-id">G-8✅</span>
+            <span class="sprint-task-id s0-id">G-9✅</span>
+            <span class="sprint-task-id s0-id">G-10✅</span>
+          </div></td>
+        </tr>
+
+        <!-- Phase H — Apply Improvement / Optimizer (Version 4.0) -->
+        <tr>
+          <td class="spt-phase">
+            <div class="spt-phase-pill" style="background:#dbeafe;color:#1d4ed8;border:1px solid #bfdbfe;">Phase H</div>
+            <div style="font-size:10px;color:#16a34a;font-weight:600;margin-top:6px;">✅ Done</div>
+          </td>
+          <td class="spt-sprint">🔁 Version 4.0<br/><span style="font-size:10px;color:#16a34a;font-weight:700;">✅ 13/13</span></td>
+          <td class="spt-desc">Apply Improvement / Autonomous Optimization — closed the loop from Improver recommendation to real applied+re-evaluated result. Immutable Versioned Indexes (migration 0016, shared <code>pipeline_chunks</code> table), <code>OptimizerService</code>, bounded <code>/optimize</code> loop, rollback, <code>/evolution</code> frontend. Delivered 20-Jul-2026 under the solo-maintenance direct-commit exception (see <code>Git_Branching_Strategy_and_Team_Workflow_Guide.md</code>).</td>
+          <td><span class="badge badge-done">DONE</span></td>
+          <td><div class="spt-tasks">
+            <span class="sprint-task-id s0-id">H-0✅</span>
+            <span class="sprint-task-id s0-id">H-1✅</span>
+            <span class="sprint-task-id s0-id">H-2✅</span>
+            <span class="sprint-task-id s0-id">H-3✅</span>
+            <span class="sprint-task-id s0-id">H-4✅</span>
+            <span class="sprint-task-id s0-id">H-5✅</span>
+            <span class="sprint-task-id s0-id">H-6✅</span>
+            <span class="sprint-task-id s0-id">H-7✅</span>
+            <span class="sprint-task-id s0-id">H-8✅</span>
+            <span class="sprint-task-id s0-id">H-9✅</span>
+            <span class="sprint-task-id s0-id">H-10✅</span>
+            <span class="sprint-task-id s0-id">H-11✅</span>
+            <span class="sprint-task-id s0-id">H-12✅</span>
+            <span class="sprint-task-id s0-id">H-13✅</span>
+          </div></td>
+        </tr>
+
+        <!-- Phase I — Post-Demo Follow-ups -->
+        <tr>
+          <td class="spt-phase">
+            <div class="spt-phase-pill" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">Phase I</div>
+            <div style="font-size:10px;color:#64748b;font-weight:600;margin-top:6px;">0/6</div>
+          </td>
+          <td class="spt-sprint">🗂️ Backlog<br/><span style="font-size:10px;color:#64748b;font-weight:700;">⬜ 0/6</span></td>
+          <td class="spt-desc">Post-demo follow-ups found 26-Jul-2026 during a live manual MVP validation session (same session that fixed the P0 empty-retrieval-after-Launch regression). Solo-maintenance backlog, unassigned — no team/lead determined yet.</td>
+          <td><span class="badge badge-notstarted">NOT STARTED</span></td>
+          <td><div class="spt-tasks">
+            <span class="sprint-task-id s1-id">I-1(open)</span>
+            <span class="sprint-task-id s1-id">I-2(open)</span>
+            <span class="sprint-task-id s1-id">I-3(open)</span>
+            <span class="sprint-task-id s1-id">I-4(open)</span>
+            <span class="sprint-task-id s1-id">I-5(open)</span>
+            <span class="sprint-task-id s1-id">I-6(open)</span>
           </div></td>
         </tr>
 
@@ -1544,10 +1625,10 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
     <div class="phase-header" onclick="tog('pg')">
       <div class="phase-pill pill-green">G</div>
       <div class="phase-title"><h3>Phase G — Observability &amp; Operational Excellence</h3><p>Plan v4: SLOs, runbooks, tenant metrics, AI Ops Grafana dashboard, quality drift detection — extends the existing Prometheus + Grafana + X-Trace-ID stack, no new dependencies (ADR-007)</p></div>
-      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#1d4ed8;font-weight:600">6 / 8</span><span class="phase-toggle">▼</span></div>
+      <div class="phase-meta"><span class="badge badge-progress">IN PROGRESS</span><span style="font-size:11px;color:#1d4ed8;font-weight:600">9 / 10</span><span class="phase-toggle">▼</span></div>
     </div>
     <div class="phase-body">
-      <div class="phase-note"><strong>6/8 (75%) as of 31-Jul-2026 — Phase G two tasks OPEN:</strong> approved after an external observability review rated the platform 9.5/10. G-4 was already complete (built as M-11 Infrastructure Dashboard, commit <code>9fc3dbf</code>) before the phase formally opened. G-6 (Quality Drift) authorized by Mahesh Kumar 10-Jul-2026. <strong>G-7</strong> (jailbreak/injection red-team dataset) found OPEN during a 17-Jul-2026 security/ documentation audit — ai-guardrails.md Rule 8 requires jailbreak resistance tests, but no dataset has ever been committed; the runtime detector runs in production with zero test coverage. <strong>G-8</strong> (added 31-Jul-2026) — review dead-code <code>GuardrailPipeline</code> (app/guardrails/middleware/guardrail_pipeline.py): remove, wire in, or replace.</div>
+      <div class="phase-note"><strong>9/10 (90%) as of 02-Aug-2026 — Phase G one task OPEN:</strong> approved after an external observability review rated the platform 9.5/10. G-4 was already complete (built as M-11 Infrastructure Dashboard, commit <code>9fc3dbf</code>) before the phase formally opened. G-6 (Quality Drift) authorized by Mahesh Kumar 10-Jul-2026. <strong>G-8, G-9, G-10 all done 02-Aug-2026</strong> — Citation Accuracy wired in as an informational-only metric, Unified Score cost-accounting fix, and hardcoded gate-threshold-to-<code>slo_config</code> fix (found during a 01-Aug-2026 read-only evaluation audit). <strong>G-7</strong> (jailbreak/injection red-team dataset) remains OPEN — found during a 17-Jul-2026 security/ documentation audit; ai-guardrails.md Rule 8 requires jailbreak resistance tests, but no dataset has ever been committed and the runtime detector runs in production with zero test coverage.</div>
       <table class="task-table"><thead><tr><th>ID</th><th>Description</th><th>Branch</th><th>Lead</th><th>Team</th><th>Depends On</th><th>Status</th></tr></thead><tbody>
         <tr><td class="t-id">G-1</td><td class="t-name">Centralized SLO YAML (config/production/slo.yaml) + Python config loader (app/core/config_loader.py)</td><td class="t-branch">-- (development)</td><td class="t-lead">Mahesh Kumar</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">F complete</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">G-2</td><td class="t-name">5 operator runbooks in observability/runbooks/ (high-latency, low-score, cost-breach, pii-incident, rollback)</td><td class="t-branch">-- (development)</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">G-1</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
@@ -1555,8 +1636,58 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td class="t-id">G-4</td><td class="t-name">Platform Health Score UI on /infrastructure page</td><td class="t-branch">9fc3dbf (development)</td><td class="t-lead">Mahesh Kumar</td><td class="t-team">Team 10</td><td><div class="deps"><span class="dep-tag">F-19</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">G-5</td><td class="t-name">AI Operations Grafana dashboard (observability/grafana/dashboards/autorag-aiops.json) -- 8 panels: cost/latency/score/provider/cache/tokens/budget/adversarial</td><td class="t-branch">-- (development)</td><td class="t-lead">Ashish Singh</td><td class="t-team">Team 1</td><td><div class="deps"><span class="dep-tag">G-3</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td class="t-id">G-6</td><td class="t-name">Quality drift detection in Observer -- 5-run window + F-06 failure type in Diagnoser (authorized by Mahesh Kumar 10-Jul-2026)</td><td class="t-branch">ae7b693 (development)</td><td class="t-lead">Vanishree</td><td class="t-team">Team 4</td><td><div class="deps"><span class="dep-tag">G-5</span></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td class="t-id">G-7</td><td class="t-name">Curated jailbreak/injection red-team dataset (security/guardrails/test-datasets/jailbreak-prompts.json, injection-prompts.json) to validate app/guardrails/input/jailbreak_detector.py -- found during 17-Jul-2026 security/ docs audit</td><td class="t-branch">--</td><td class="t-lead">Gopinadh Bapatla</td><td class="t-team">Team 8</td><td><div class="deps"><span class="dep-tag">None</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
-        <tr><td class="t-id">G-8</td><td class="t-name">Review dead-code GuardrailPipeline (app/guardrails/middleware/guardrail_pipeline.py) -- remove, wire in, or replace -- found during 31-Jul-2026 release readiness review</td><td class="t-branch">--</td><td class="t-lead">Unassigned</td><td class="t-team">Team 8</td><td><div class="deps"><span class="dep-tag">None</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr class="tr-atrisk"><td class="t-id">G-7</td><td class="t-name">Curated jailbreak/injection red-team dataset (security/guardrails/test-datasets/jailbreak-prompts.json, injection-prompts.json) to validate app/guardrails/input/jailbreak_detector.py -- found during 17-Jul-2026 security/ docs audit</td><td class="t-branch">--</td><td class="t-lead">Gopinadh Bapatla</td><td class="t-team">Team 8</td><td><div class="deps"><span class="dep-tag">None</span></div></td><td><span class="badge badge-pending">PENDING</span></td></tr>
+        <tr><td class="t-id">G-8</td><td class="t-name">Citation Accuracy decision -- wired in as a real, informational-only metric (does not affect Unified Score/gating); citation_validator.py now called directly from evaluator.py, bypassing the dead GuardrailPipeline class which remains uninstantiated</td><td class="t-branch">-- (development, uncommitted)</td><td class="t-lead">Claude (session)</td><td class="t-team">Unscheduled</td><td><div class="deps"><span class="dep-tag">None</span></div></td><td><span class="badge badge-done">DONE (02-Aug-2026)</span></td></tr>
+        <tr><td class="t-id">G-9</td><td class="t-name">[P0 release blocker] Unified Score cost accounting fixed -- total_cost_usd now includes RAGAS judge calls, adversarial benchmark, Query Rewriter, and HyDE (previously silently dropped); live-verified cost $0.00025&rarr;$0.00096, score 0.4062&rarr;0.4027 (fully explained by cost-penalty delta)</td><td class="t-branch">-- (development, uncommitted)</td><td class="t-lead">Claude (session)</td><td class="t-team">Unscheduled</td><td><div class="deps"><span class="dep-tag">G-10</span></div></td><td><span class="badge badge-done">DONE (02-Aug-2026)</span></td></tr>
+        <tr><td class="t-id">G-10</td><td class="t-name">[P1 release blocker] Hardcoded 0.85/0.70 gate thresholds routed through slo_config across 8 files (workflow.py, evaluation_service.py, approve.py, improvement_result.py, optimizer_service.py, evaluate.py, optimize.py schema, batch_evaluation_repository.py) -- zero remaining runtime gate literals confirmed via repo-wide grep</td><td class="t-branch">-- (development, uncommitted)</td><td class="t-lead">Claude (session)</td><td class="t-team">Unscheduled</td><td><div class="deps"><span class="dep-tag">None</span></div></td><td><span class="badge badge-done">DONE (02-Aug-2026)</span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <!-- PHASE H -->
+  <div class="phase-section" id="ph">
+    <div class="phase-header" onclick="tog('ph')">
+      <div class="phase-pill pill-blue">H</div>
+      <div class="phase-title"><h3>Phase H — Apply Improvement / Autonomous Optimization (Version 4.0)</h3><p>Closed-loop optimization: Improver recommendations become directly applyable, rebuild + re-evaluate via a new OptimizerService, Immutable Versioned Indexes for safe repeated rebuilds. Delivered 20-Jul-2026 under the solo-maintenance direct-commit exception.</p></div>
+      <div class="phase-meta"><span class="badge badge-done">DONE</span><span style="font-size:11px;color:#16a34a;font-weight:600">13 / 13</span><span class="phase-toggle">▼</span></div>
+    </div>
+    <div class="phase-body">
+      <div class="phase-note"><strong>13/13 (100%) — delivered 20-Jul-2026, solo-maintenance direct-commit</strong> (see <code>Git_Branching_Strategy_and_Team_Workflow_Guide.md</code>'s maintenance-phase exception note): no second contributor to review against at the time, so this shipped as direct commits to <code>development</code> rather than feature branches + PRs -- consistent with, not an exception to, the branching policy. Full detail: <code>.claude/TASK_TRACKER.md</code> §Phase H.</div>
+      <table class="task-table"><thead><tr><th>ID</th><th>Description</th><th>Status</th></tr></thead><tbody>
+        <tr><td class="t-id">H-0</td><td class="t-name">Foundation fixes: PipelineService.create_version()'s 2 real bugs (version never persisted, config never synced), pipeline_versions rows now actually inserted, initial_state() gets a variant_config kwarg</td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">H-1</td><td class="t-name">POST /pipelines/{id}/apply-improvement + OptimizerService.prepare_apply_improvement -- reuses the previously-unused experiment_runs table instead of a new migration</td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">H-2</td><td class="t-name">GET /pipelines/{id}/versions -- closes the exact gap API_SPEC.md v1.1 already documented as missing</td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">H-3</td><td class="t-name">Frontend: ConfigDiffCard, ApplyImprovementButton wired into ImproverWorkspace -- real diff, real score before/after, honest regression labeling</td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">H-4</td><td class="t-name">Frontend: OptimizationTimeline + use-pipeline-versions hook, mounted on /dashboard/[id]</td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">H-5</td><td class="t-name">POST /pipelines/{id}/optimize bounded autonomous loop + POST /pipelines/{id}/rollback -- real stop conditions only (target_reached, blocked_faithfulness, hitl_required, no_improvement, max_iterations_reached)</td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">H-6</td><td class="t-name">Backend integration tests (real Supabase Postgres, no full-pipeline mocking) for H-0/H-1 regression coverage -- 8/8 passing</td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">H-7</td><td class="t-name">Frontend Vitest tests for the 3 new components -- 11 tests, all passing</td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">H-8</td><td class="t-name">Governance addenda: DB_SCHEMA.md (reused-table note), API_SPEC.md v1.1&rarr;v1.2 changelog</td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">H-9</td><td class="t-name">Real per-version metrics: migration 0015 adds experiment_runs.result_evaluation_run_id -- the missing link for real recall/latency_p95_ms/cost_usd per version</td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">H-10</td><td class="t-name">Dedicated Pipeline Evolution page (/evolution) -- pipeline selector, real OptimizationTimeline, VersionHistoryTable, RollbackButton wired to the real rollback endpoint</td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">H-11</td><td class="t-name">Sidebar IA restructure: Observer/Diagnoser/Improver regrouped under "AI Optimization" alongside the new Pipeline Evolution nav entry; Configurator&rarr;Pipeline Studio, Evaluation&rarr;Evaluation Center, Deployments&rarr;Deployment Center label renames</td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">H-12</td><td class="t-name">Immutable Versioned Indexes -- replaced per-version physical table convention with a single shared pipeline_chunks table (migration 0016), logically partitioned by pipeline_version; rebuild now writes real isolated rows, rollback is a true zero-cost config-pointer flip</td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td class="t-id">H-13</td><td class="t-name">Frontend fabrication audit (full sweep of all 34 page.tsx routes) -- found and fixed 2 real "no fabrication" violations (settings/api-keys + settings/members hardcoded demo arrays, now honest placeholders)</td><td><span class="badge badge-done">DONE</span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <!-- PHASE I -->
+  <div class="phase-section" id="pi">
+    <div class="phase-header" onclick="tog('pi')">
+      <div class="phase-pill pill-gray">I</div>
+      <div class="phase-title"><h3>Phase I — Post-Demo Follow-ups</h3><p>Found 26-Jul-2026 during a live, evidence-based manual MVP validation session. Solo-maintenance backlog, unassigned -- no team/lead determined yet.</p></div>
+      <div class="phase-meta"><span class="badge badge-notstarted">NOT STARTED</span><span style="font-size:11px;color:#64748b;font-weight:600">0 / 6</span><span class="phase-toggle">▼</span></div>
+    </div>
+    <div class="phase-body">
+      <div class="phase-note"><strong>0/6 (0%) -- all OPEN, found 26-Jul-2026:</strong> found during the same session that fixed the P0 empty-retrieval-after-Launch regression, added pipeline lifecycle states, and added the pipeline-delete document cascade (all three shipped, commit <code>02958fb</code>). These are the real remaining gaps found along the way, not yet actioned.</div>
+      <table class="task-table"><thead><tr><th>ID</th><th>Description</th><th>Status</th></tr></thead><tbody>
+        <tr><td class="t-id">I-1</td><td class="t-name">Document single-row delete has no confirmation dialog (DocumentsTable.tsx) -- bulk delete a few lines away does the right thing with an AlertDialog</td><td><span class="badge badge-pending">OPEN</span></td></tr>
+        <tr><td class="t-id">I-2</td><td class="t-name">Evaluation Dataset delete is fully implemented on the backend but never wired into the UI -- apiClient.deleteDataset exists and is never called from DatasetsPageClient.tsx</td><td><span class="badge badge-pending">OPEN</span></td></tr>
+        <tr><td class="t-id">I-3</td><td class="t-name">Query latency ~28-34s (real, live-measured) -- dense search / BM25 / reranker / LLM generation stages not yet profiled to find the actual bottleneck</td><td><span class="badge badge-pending">OPEN</span></td></tr>
+        <tr><td class="t-id">I-4</td><td class="t-name">pipeline_chunks cleanup job for deleted pipelines -- already documented as deferred in PipelineRepository.soft_delete's own docstring</td><td><span class="badge badge-pending">OPEN</span></td></tr>
+        <tr><td class="t-id">I-5</td><td class="t-name">Multi-document ingestion (5 PDFs, mixed PDF+DOCX+TXT) never live-tested against the Launch re-index fix -- inferred safe, not proven live</td><td><span class="badge badge-pending">OPEN</span></td></tr>
+        <tr><td class="t-id">I-6</td><td class="t-name">21 pre-existing ruff findings elsewhere in the codebase, surfaced by a full ruff check app/ run -- unrelated to any tracked change, all touched files individually clean</td><td><span class="badge badge-pending">OPEN</span></td></tr>
       </tbody></table>
     </div>
   </div>
@@ -1573,8 +1704,10 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
         <tr><td><strong>D</strong></td><td>Core Implementation + Audit Fixes</td><td>38</td><td>38</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td><strong>E</strong></td><td>Integration &amp; Testing</td><td>17</td><td>17</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
         <tr><td><strong>F</strong></td><td>Production Launch</td><td>21</td><td>21</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
-        <tr><td><strong>G</strong></td><td>Observability &amp; Operational Excellence</td><td>8</td><td>6</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="75"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
-        <tr><td><strong>Total</strong></td><td></td><td><strong>109</strong></td><td><strong>107</strong></td><td><div class="mini-track" style="min-width:120px"><div class="mini-fill mini-progress" data-pct="98"></div></div></td><td><strong style="color:var(--blue)">98% complete — 107/109 tasks done. Phase G (G-1..G-6) closed 10-Jul-2026; G-7 (jailbreak/injection red-team dataset) found OPEN 17-Jul-2026; G-8 (dead-code GuardrailPipeline review) found OPEN 31-Jul-2026. F-10 BACKLOG (deferred).</strong></td></tr>
+        <tr><td><strong>G</strong></td><td>Observability &amp; Operational Excellence</td><td>10</td><td>9</td><td><div class="mini-track"><div class="mini-fill mini-progress" data-pct="90"></div></div></td><td><span class="badge badge-progress">IN PROGRESS</span></td></tr>
+        <tr><td><strong>H</strong></td><td>Apply Improvement / Optimizer (Version 4.0)</td><td>13</td><td>13</td><td><div class="mini-track"><div class="mini-fill mini-done" data-pct="100"></div></div></td><td><span class="badge badge-done">DONE</span></td></tr>
+        <tr><td><strong>I</strong></td><td>Post-Demo Follow-ups</td><td>6</td><td>0</td><td><div class="mini-track"><div class="mini-fill mini-idle" data-pct="0"></div></div></td><td><span class="badge badge-notstarted">NOT STARTED</span></td></tr>
+        <tr><td><strong>Total</strong></td><td></td><td><strong>132</strong></td><td><strong>123</strong></td><td><div class="mini-track" style="min-width:120px"><div class="mini-fill mini-progress" data-pct="93"></div></div></td><td><strong style="color:var(--blue)">93% complete — 123/132 tasks done (corrected 03-Aug-2026). Phase G (G-1..G-6) closed 10-Jul-2026; G-8/G-9/G-10 closed 02-Aug-2026; G-7 (jailbreak/injection red-team dataset) remains OPEN. Phase H (Version 4.0) 13/13 DONE 20-Jul-2026. Phase I (post-demo follow-ups, I-1..I-6) all OPEN, found 26-Jul-2026, unassigned. F-10 BACKLOG (deferred).</strong></td></tr>
       </tbody>
     </table>
   </div>
