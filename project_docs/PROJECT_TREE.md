@@ -785,7 +785,7 @@ Governance, rules, specs, and memory for the entire project.
 |
 |-- CLAUDE.md                     <- MASTER CONTRACT (read before writing any code)
 |-- PLAN.md                       <- 8-phase roadmap + 28-engineer team matrix (Phase A-H)
-|-- TASK_TRACKER.md               <- Unified execution board -- 121/122 DONE (Phases A-H combined, incl. Phase H/Version 4.0's 13 tasks), G-7 OPEN. 107/108 is the Phase A-G-only subtotal (see the HTML tracker and README.md's "Version 4.0 delivered as separate post-MVP work" framing) -- both figures are correct for their stated scope; TASK_TRACKER.md's own header and Section 5 Summary line state 121/122 as the combined total
+|-- TASK_TRACKER.md               <- Unified execution board -- 123/132 DONE (Phases A-I combined, corrected 03-Aug-2026), 7 OPEN (G-7 + all 6 Phase I items). See TASK_TRACKER.md's own header and Section 5 Summary line for the current authoritative count -- do not hardcode this figure elsewhere without re-checking it first
 |-- MEMORY.md                     <- Institutional memory index
 |-- README.md                     <- .claude/ navigation guide
 |-- settings.json                 <- Claude Code hooks + permissions config
@@ -857,9 +857,14 @@ Governance, rules, specs, and memory for the entire project.
 |   |-- AGENT_COST_AND_LATENCY_GUIDE.md  <- Rule 86 full implementation guide
 |   |-- API_SPEC.md               <- 46-endpoint REST contract, 14 core detailed [FROZEN CONTRACT]
 |   |-- ARCHITECTURE.md
+|   |-- bedrock-feasibility-assessment.md <- Dated proposal note (19-Jul-2026): would AWS Bedrock be
+|   |                                 a self-contained addition for chat/generation only -- no decision made
 |   |-- CHANGELOG.md              <- Session-by-session commit history
 |   |-- DB_SCHEMA.md              <- Database schema [FROZEN CONTRACT]
 |   |-- DEPLOYMENT.md
+|   |-- e2e-testing-guidelines.md <- REQUIRED reading before writing any Playwright spec -- every
+|   |                                 test must be self-contained (fresh pipelines/datasets, ID-based
+|   |                                 references, never list position or display name)
 |   |-- GRAPH_STATE.md            <- GraphState schema + ownership map [FROZEN CONTRACT]
 |   |-- PRD.md
 |   |-- api.md                    <- Plain-English 46-endpoint walkthrough (onboarding layer over API_SPEC.md)
