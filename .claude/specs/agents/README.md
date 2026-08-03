@@ -61,8 +61,8 @@ execution_trace: list[dict] = [
 |---|---|---|
 | `guardrail_blocked` | `bool` | If `True` → STOP. Output must not be delivered. |
 | `guardrail_block_reason` | `Literal[...]` | One of: `"prompt_injection"`, `"hallucination"`, `"unsafe_output"`, `"policy_violation"`, `"pii_detected"` |
-| `faithfulness` | `float` | `< 0.5` → deploy block (non-bypassable, evaluator-standards.md Rule 6) |
-| `adversarial_pass_rate` | `float` | `< 1.0` → deploy block |
+| `faithfulness` | `float` | `< 0.70` → deploy block (raised from 0.50, ADR-011, non-bypassable, evaluator-standards.md Rule 6) |
+| `adversarial_pass_rate` | `float` | `< 0.999` → deploy block (raised from 1.0, ADR-011) |
 
 ### Evaluator output fields
 

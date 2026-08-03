@@ -79,7 +79,7 @@ class DiagnoserOutput(BaseModel):
 | Structured log (INFO) | Classification complete       | `failure_type`, `confidence`, `x_trace_id`                         |
 | Structured log (WARN) | Low confidence classification | `failure_type`, `confidence`, `fallback_reason`, `x_trace_id`      |
 | MLflow tag            | Every run                     | `failure_type`, `confidence`                                       |
-| PostgreSQL write      | Every run                     | `pipeline_runs.failure_type`, `pipeline_runs.diagnosis_confidence` |
+| PostgreSQL write      | Every run                     | `evaluation_runs.failure_taxonomy` (JSONB — corrected 03-Aug-2026; no `pipeline_runs` table or `diagnosis_confidence` column exists, see `app/routes/diagnose.py`) |
 
 ---
 
@@ -90,7 +90,7 @@ class DiagnoserOutput(BaseModel):
 - Gemini 3.5 (last resort)
 - Observer output (`MetricsSnapshot`)
 - Evaluator output (`EvaluatorOutput`) — optional but improves classification accuracy
-- PostgreSQL `pipeline_runs` table (writes `failure_type`)
+- PostgreSQL `evaluation_runs` table (writes `failure_taxonomy` JSONB — real column, corrected 03-Aug-2026; no `pipeline_runs` table exists)
 - Improver agent (triggered when `trigger_improver = True`)
 
 ## Rule 86 — Cost & Latency

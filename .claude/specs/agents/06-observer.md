@@ -140,7 +140,7 @@ High efficiency score = best quality-per-dollar. Use this to guide Improver vari
 - Prometheus (primary metrics source — see §Prometheus Metrics above) + Grafana dashboards (ADR-007)
 - AWS CloudWatch (ECS container/infra-level logs only, not AI quality metrics)
 - MLflow (score history)
-- PostgreSQL `evaluations` table (score trend calculation)
+- PostgreSQL `evaluation_runs` table (score trend calculation — real table name, corrected 03-Aug-2026)
 - Webhook dispatcher (for outbound events)
 - Diagnoser agent (triggered when `trigger_diagnoser = True`)
 - `app/services/cost_guardrail.py` — `CostGuardrail` (Rule 86)

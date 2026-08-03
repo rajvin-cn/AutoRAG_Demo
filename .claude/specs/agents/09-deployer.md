@@ -53,6 +53,14 @@ class CanaryMetrics(BaseModel):
 
 ---
 
+> **Live status note (added 03-Aug-2026)**: `DeploymentService` (`app/services/deployment_service.py`)
+> implements the `blue_green` status/canary-window data model described below at the service
+> layer (real `deployments` table rows, real promote/rollback methods). The actual AWS ALB
+> target-group weight-shift and ECS Fargate task calls are not wired — real ECS staging deploy is
+> Stage 6 of the CI/CD chain, currently defined in `.github/workflows/deploy.yml.disabled`
+> (inert, see `specs/deployment.md`'s live status note). Treat the procedure below as the target
+> design that the service layer already models; the infra calls it would drive are not live yet.
+
 ## Deployment Procedure
 
 1. Push new ECS task definition with immutable SHA image tag
@@ -95,7 +103,7 @@ class CanaryMetrics(BaseModel):
 | `agent.health_degraded` webhook | Rollback triggered                 | `pipeline_id`, `rollback_reason`, `canary_metrics`, `x_trace_id` |
 | Structured log (INFO)           | Each ALB weight shift              | `blue_weight`, `green_weight`, `x_trace_id`                      |
 | Structured log (WARN)           | Canary threshold breach            | `metric`, `value`, `threshold`, `x_trace_id`                     |
-| `audit_log` INSERT              | Every weight shift + final outcome | `action`, `actor`, `payload`, `timestamp`                        |
+| `audit_log` INSERT              | Every weight shift + final outcome | `event_type`, `run_id`, `organization_id`, `payload`, `created_at` (real column names — corrected 03-Aug-2026, not `action`/`actor`/`timestamp`; see `docs/DB_SCHEMA.md` addendum) |
 
 ---
 

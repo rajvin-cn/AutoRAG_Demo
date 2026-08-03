@@ -6,7 +6,7 @@
 
 ## Responsibility
 
-Execute the full 3-Layer Evaluation stack: (1) Unified Score calculation, (2) RAGAS component metrics, (3) Adversarial Q&A hallucination test. Write results to the `evaluations` table. Trigger the deployment gate decision.
+Execute the full 3-Layer Evaluation stack: (1) Unified Score calculation, (2) RAGAS component metrics, (3) Adversarial Q&A hallucination test. Write results to the `evaluation_runs` table (real table name — corrected 03-Aug-2026; not `evaluations`, see `docs/DB_SCHEMA.md`'s addendum). Trigger the deployment gate decision.
 
 ---
 
@@ -74,7 +74,7 @@ class AdversarialResult(BaseModel):
 | Any adversarial fabrication detected        | Hard block     | `gate_decision = "hard_block"` — non-bypassable                                                      |
 | `faithfulness < 0.70` (deployment_gate.faithfulness_hard_floor, slo.yaml — raised from 0.5 on 30-Jul-2026, ADR-011) | Hard block     | `gate_decision = "hard_block"` — non-bypassable regardless of total score                            |
 | LLM judge unavailable (for quality scoring) | Transient      | Retry with KiMi K2.6 fallback                                                                           |
-| DB write failure on `evaluations`           | Transient      | Retry 3× via explicit LangGraph graph edge                                                           |
+| DB write failure on `evaluation_runs`       | Transient      | Retry 3× via explicit LangGraph graph edge                                                           |
 
 ---
 
@@ -111,5 +111,5 @@ else:
 - RAGAS library (`ragas` Python package)
 - Adversarial Q&A fixture file (sealed — path: `autorag-server/tests/fixtures/adversarial_qa.json`)
 - LLM judge for quality scoring (Gemini Flash 3.5 primary -> KiMi K2.6 fallback)
-- PostgreSQL `evaluations` table
+- PostgreSQL `evaluation_runs` table
 - MLflow tracking server

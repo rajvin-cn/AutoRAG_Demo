@@ -95,7 +95,7 @@ class PipelineVariant(BaseModel):
 | Structured log (INFO) | Each variant scored  | `variant_id`, `unified_score`, `score_delta`, `x_trace_id`          |
 | Structured log (INFO) | Improvement complete | `variants_generated`, `best_variant.unified_score`, `x_trace_id`    |
 | MLflow experiment run | Each variant         | Full `PipelineConfig` + all score components                        |
-| PostgreSQL write      | Best variant         | `pipeline_runs.best_variant_id`, `pipeline_runs.best_variant_score` |
+| PostgreSQL write      | Best variant         | via `app/routes/improve.py`'s response payload (`variant_id`, `mlflow_run_id` per candidate) — corrected 03-Aug-2026; no `pipeline_runs` table or `best_variant_id`/`best_variant_score` columns exist |
 
 ---
 
