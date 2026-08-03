@@ -111,7 +111,7 @@ async def builder_node(state: GraphState) -> GraphState:
         batch = chunks[i : i + _EMBED_BATCH_SIZE]
         texts = [c.chunk_text for c in batch]
         embeddings = await _embedding_svc.embed_batch(texts, x_trace_id=x_trace_id)
-        for chunk, emb in zip(batch, embeddings):
+        for chunk, emb in zip(batch, embeddings, strict=True):
             embedded.append(EmbeddedChunk.from_chunk_result(chunk, emb))
 
     # 3. Upsert to pgvector
@@ -414,7 +414,7 @@ def _trace_entry(
     latency_ms: int,
     status: str,
     retry_count: int,
-    **extra: Any,
+    **extra: Any,  # noqa: ANN401 -- execution_trace carries heterogeneous fields (cost_usd, provider, chunks_indexed, ...)
 ) -> dict[str, Any]:
     return {
         "node": "builder",

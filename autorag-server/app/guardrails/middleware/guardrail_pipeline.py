@@ -62,10 +62,12 @@ class GuardrailPipeline:
                      scoring. When None, hallucination scorer uses a neutral fallback (0.5).
     """
 
-    def __init__(self, llm_service: "LLMService | None" = None) -> None:
-        self._ragas_service: "RAGASService | None" = None
+    def __init__(self, llm_service: LLMService | None = None) -> None:
+        self._ragas_service: RAGASService | None = None
         if llm_service is not None:
-            from app.services.ragas_service import RAGASService  # lazy import avoids cycles
+            from app.services.ragas_service import (
+                RAGASService,  # lazy import avoids cycles
+            )
 
             self._ragas_service = RAGASService(llm_service)
 

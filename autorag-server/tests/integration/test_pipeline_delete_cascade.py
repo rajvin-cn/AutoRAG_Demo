@@ -10,10 +10,14 @@ called from the DELETE /pipelines/{id} route.
 
 Deliberately NOT covered here (see the design proposal this fix came from):
 evaluation_runs/batch_runs have no deleted_at column and are permanent
-historical records by existing design; pipeline_chunks cleanup remains a
-separate, already-documented future job. Pipeline restore/undelete is not
+historical records by existing design. Pipeline restore/undelete is not
 tested because no such endpoint exists anywhere in the codebase -- confirmed
 via a full repo search before writing this file.
+
+pipeline_chunks/retrieval_chunks cleanup (previously "a separate,
+already-documented future job") now exists -- see
+PipelineCleanupService (app/services/pipeline_cleanup_service.py) and its
+own coverage in test_pipeline_chunk_cleanup.py (I-4, 03-Aug-2026).
 """
 
 from __future__ import annotations

@@ -11,7 +11,9 @@ See:
 
 from __future__ import annotations
 
+import datetime as _dt
 import logging
+import uuid as _uuid
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING, Any
@@ -45,9 +47,6 @@ logger = logging.getLogger(__name__)
 # HITL approval gate — pauses the graph until a reviewer approves via
 # POST /api/v1/approve/{run_id}
 # ──────────────────────────────────────────────────────────────────────────────
-
-import datetime as _dt
-import uuid as _uuid
 
 
 async def _hitl_approval_node(state: GraphState) -> GraphState:

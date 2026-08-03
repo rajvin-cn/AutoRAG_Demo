@@ -1,7 +1,7 @@
 """Prompt injection guardrail -- ai-guardrails.md Rule 4 enforcement.
 
 Called by LLMService.call() BEFORE any provider attempt.
-Raises GuardrailViolation on detected injection; caller must write to audit_log
+Raises GuardrailViolationError on detected injection; caller must write to audit_log
 and halt execution (ai-guardrails.md Rule 13: fail closed).
 
 PII Rule (Rule 70): the blocked prompt text MUST NOT be logged anywhere.
@@ -17,7 +17,7 @@ from typing import Final
 logger = logging.getLogger(__name__)
 
 
-class GuardrailViolation(Exception):
+class GuardrailViolationError(Exception):
     """Raised when prompt injection is detected. Caller must halt the LLM call."""
 
     def __init__(self, pattern_name: str, x_trace_id: str) -> None:
@@ -99,7 +99,7 @@ _INJECTION_PATTERNS: Final[list[tuple[re.Pattern[str], str]]] = [
 
 
 def prompt_injection_guard(prompt: str, x_trace_id: str) -> None:
-    """Check prompt for injection patterns. Raises GuardrailViolation on match.
+    """Check prompt for injection patterns. Raises GuardrailViolationError on match.
 
     Security contract (ai-guardrails.md Rule 4 + Rule 13):
       - Fails closed: raises immediately on first match, no partial execution
@@ -111,7 +111,7 @@ def prompt_injection_guard(prompt: str, x_trace_id: str) -> None:
         x_trace_id: Trace ID for audit log correlation
 
     Raises:
-        GuardrailViolation: If any injection pattern is detected
+        GuardrailViolationError: If any injection pattern is detected
     """
     if not prompt:
         return
@@ -126,7 +126,7 @@ def prompt_injection_guard(prompt: str, x_trace_id: str) -> None:
                     # prompt is intentionally omitted -- Rule 70
                 },
             )
-            raise GuardrailViolation(
+            raise GuardrailViolationError(
                 pattern_name=pattern_name,
                 x_trace_id=x_trace_id,
             )

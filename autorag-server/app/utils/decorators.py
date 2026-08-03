@@ -1,11 +1,15 @@
 # Security Decorator Layer (autorag-server/utils/decorators.py)
 
+from __future__ import annotations
+
 import functools
+from collections.abc import Awaitable, Callable
+from typing import Any
 
 from app.services.pii_service import mask_pii
 
 
-def security_masker(func):  # type: ignore[no-untyped-def]
+def security_masker(func: Callable[..., Awaitable[Any]]) -> Callable[..., Awaitable[Any]]:
     """
     Decorator that masks PII in all string arguments before calling the wrapped function.
 

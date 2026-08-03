@@ -47,7 +47,7 @@ async def score_hallucination(
     generated_answer: str,
     context_chunks: list[dict],
     trace_id: str,
-    ragas_service: "RAGASService | None" = None,
+    ragas_service: RAGASService | None = None,
 ) -> HallucinationScore:
     """
     Computes faithfulness score using RAGASService._compute_faithfulness (LLM-as-judge).

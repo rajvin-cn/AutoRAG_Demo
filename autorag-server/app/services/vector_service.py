@@ -19,9 +19,9 @@ HNSW index: m=16, ef_construction=200, ef_search=128
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, cast
 
-from sqlalchemy import text
+from sqlalchemy import CursorResult, text
 
 from app.services.base import BaseService
 
@@ -183,6 +183,39 @@ class VectorService(BaseService):
             }
             for row in rows
         ]
+
+    async def delete_pipeline_chunks(
+        self,
+        pipeline_id: str,
+        organization_id: str,
+    ) -> int:
+        """Delete every chunk (all versions) for a pipeline from pipeline_chunks.
+
+        I-4 (03-Aug-2026): powers PipelineChunkCleanupService. Deliberately
+        scoped by (organization_id, pipeline_id) rather than also requiring
+        pipeline_version -- this purges *every* version's rows for a pipeline
+        that has been soft-deleted in its entirety, not a single version's
+        rebuild (which is what the pipeline_version-scoped queries above
+        exist to protect against). Returns the number of rows deleted.
+        """
+        result = cast(
+            "CursorResult[Any]",
+            await self.db.execute(
+                text(f"""
+                    DELETE FROM {_TABLE}
+                    WHERE organization_id = :organization_id
+                      AND pipeline_id = :pipeline_id
+                """),
+                {"organization_id": organization_id, "pipeline_id": pipeline_id},
+            ),
+        )
+        await self.db.commit()
+        deleted = result.rowcount or 0
+        logger.info(
+            "pipeline_chunks_purged",
+            extra={"pipeline_id": pipeline_id, "organization_id": organization_id, "deleted": deleted},
+        )
+        return deleted
 
     async def list_all_chunks(
         self,

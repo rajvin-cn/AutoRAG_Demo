@@ -115,13 +115,23 @@ async def query_pipeline(
         masked_query = query  # proceed without masking on guardrail init failure
 
     # 2. Embed query + hybrid retrieval (dense + BM25 via SearchService)
+    # I-3 (03-Aug-2026): this endpoint previously measured only one aggregate
+    # latency_ms for the whole request -- with real, live-measured end-to-end
+    # latency at 28-34s and no way to tell which stage (embedding, hybrid
+    # search, rerank, or LLM generation) was the actual bottleneck. Each
+    # stage is now timed independently and both logged (structured,
+    # x_trace_id-tagged, per Rule 85) and returned in the response so the
+    # Playground/Retrieval Explorer can eventually surface it too.
+    embed_start = time.monotonic()
     try:
         from app.services.embedding_service import EmbeddingService
         from app.services.search_service import SearchService
 
         embedding_svc = EmbeddingService()
         query_embedding = await embedding_svc.embed_query(masked_query, x_trace_id=trace_id)
+        embedding_ms = int((time.monotonic() - embed_start) * 1000)
 
+        retrieval_start = time.monotonic()
         async with AsyncSessionLocal() as db:
             search_svc = SearchService(db=db)
             chunks = await search_svc.hybrid_search(
@@ -133,6 +143,7 @@ async def query_pipeline(
                 x_trace_id=trace_id,
                 mode=retrieval_mode,
             )
+        retrieval_ms = int((time.monotonic() - retrieval_start) * 1000)
     except Exception as exc:
         logger.error("retrieval_failed", extra={"error": str(exc), "x_trace_id": trace_id})
         return {
@@ -145,6 +156,7 @@ async def query_pipeline(
     # 3. Cross-encoder reranking (Cohere Rerank v3) -- skippable via
     # reranker_enabled (25-Jul-2026, Configurator wiring); default True
     # preserves prior unconditional-rerank behavior exactly.
+    rerank_start = time.monotonic()
     if reranker_enabled:
         try:
             from app.services.rerank_service import RerankService
@@ -160,8 +172,10 @@ async def query_pipeline(
             reranked = chunks[:query_top_k]
     else:
         reranked = chunks[:query_top_k]
+    rerank_ms = int((time.monotonic() - rerank_start) * 1000)
 
     # 4. Compress context + LLM generation
+    generation_start = time.monotonic()
     try:
         from app.services.llm_service import LLMService
 
@@ -188,8 +202,19 @@ async def query_pipeline(
             "error": {"code": "GENERATION_FAILED", "message": "LLM generation failed."},
             "request_id": trace_id,
         }
+    generation_ms = int((time.monotonic() - generation_start) * 1000)
 
     latency_ms = int((time.monotonic() - t0) * 1000)
+    latency_breakdown = {
+        "embedding_ms": embedding_ms,
+        "retrieval_ms": retrieval_ms,
+        "rerank_ms": rerank_ms,
+        "generation_ms": generation_ms,
+    }
+    logger.info(
+        "query_latency_breakdown",
+        extra={"x_trace_id": trace_id, "total_ms": latency_ms, **latency_breakdown},
+    )
     citations = [
         {"source": c.get("source_uri", ""), "page": c.get("page_number")}
         for c in reranked
@@ -202,6 +227,7 @@ async def query_pipeline(
             "citations": citations,
             "retrieval_count": len(reranked),
             "latency_ms": latency_ms,
+            "latency_breakdown": latency_breakdown,
             "pipeline_id": pipeline_id,
         },
         "error": None,

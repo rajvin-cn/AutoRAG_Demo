@@ -229,7 +229,7 @@ async def deployer_node(state: GraphState) -> GraphState:
 # ── AWS helpers (all wrapped in asyncio.to_thread -- boto3 is synchronous) ─────
 
 
-async def _get_current_task_def_arn(ecs: Any) -> str:
+async def _get_current_task_def_arn(ecs: Any) -> str:  # noqa: ANN401 -- boto3 client, no service-specific stub package installed (boto3-stubs is dependency-only, not the per-service mypy_boto3_ecs extra)
     """Return the active task definition ARN from the ECS service."""
     resp = await asyncio.to_thread(
         ecs.describe_services,
@@ -240,7 +240,7 @@ async def _get_current_task_def_arn(ecs: Any) -> str:
     return str(service["taskDefinition"])
 
 
-async def _register_task_definition(ecs: Any, current_td_arn: str, new_image_uri: str) -> str:
+async def _register_task_definition(ecs: Any, current_td_arn: str, new_image_uri: str) -> str:  # noqa: ANN401 -- boto3 client, see _get_current_task_def_arn
     """Clone the current task definition with the new ECR image URI."""
     # Describe the current to clone all settings
     current = await asyncio.to_thread(
@@ -268,7 +268,7 @@ async def _register_task_definition(ecs: Any, current_td_arn: str, new_image_uri
     return str(resp["taskDefinition"]["taskDefinitionArn"])
 
 
-async def _update_ecs_service(ecs: Any, task_def_arn: str) -> None:
+async def _update_ecs_service(ecs: Any, task_def_arn: str) -> None:  # noqa: ANN401 -- boto3 client, see _get_current_task_def_arn
     """Update the ECS service to use the specified task definition."""
     await asyncio.to_thread(
         ecs.update_service,
@@ -279,7 +279,7 @@ async def _update_ecs_service(ecs: Any, task_def_arn: str) -> None:
     )
 
 
-async def _set_alb_weights(elbv2: Any, *, blue_weight: int, green_weight: int) -> None:
+async def _set_alb_weights(elbv2: Any, *, blue_weight: int, green_weight: int) -> None:  # noqa: ANN401 -- boto3 client, see _get_current_task_def_arn
     """Modify the ALB listener rule to split traffic between Blue and Green target groups."""
     if not settings.alb_listener_arn:
         return  # Skip in local/dev where ALB is not configured
@@ -338,7 +338,7 @@ async def _set_alb_weights(elbv2: Any, *, blue_weight: int, green_weight: int) -
 
 async def _monitor_canary(
     *,
-    cloudwatch: Any,
+    cloudwatch: Any,  # noqa: ANN401 -- boto3 client, see _get_current_task_def_arn
     x_trace_id: str,
     baseline_score: float,
     canary_window_minutes: int,
@@ -392,7 +392,7 @@ async def _monitor_canary(
 
 
 async def _get_cloudwatch_metric(
-    cloudwatch: Any,
+    cloudwatch: Any,  # noqa: ANN401 -- boto3 client, see _get_current_task_def_arn
     *,
     metric_name: str,
     namespace: str,
@@ -451,7 +451,7 @@ def _trace_entry(
     latency_ms: int,
     status: str,
     retry_count: int,
-    **extra: Any,
+    **extra: Any,  # noqa: ANN401 -- execution_trace carries heterogeneous fields (rollback_reason, active_task_arn, ...)
 ) -> dict[str, Any]:
     return {
         "node": "deployer",

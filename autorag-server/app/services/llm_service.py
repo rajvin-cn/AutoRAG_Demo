@@ -41,7 +41,10 @@ from app.metrics import (
 )
 from app.repositories.agent_metrics_repository import AgentMetricsRepository
 from app.repositories.audit_log_repository import AuditLogRepository
-from app.services.guardrail_service import GuardrailViolation, prompt_injection_guard
+from app.services.guardrail_service import (
+    GuardrailViolationError,
+    prompt_injection_guard,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -183,9 +186,9 @@ class LLMService:
         cache_key = (
             "llm:"
             + hashlib.sha256(
-                f"{model_name}:{temperature}:{prompt}".encode("utf-8")
+                f"{model_name}:{temperature}:{prompt}".encode()
                 if temperature is not None
-                else f"{model_name}:{prompt}".encode("utf-8")
+                else f"{model_name}:{prompt}".encode()
             ).hexdigest()
         )
         cache_start = int(time.monotonic() * 1000)
@@ -320,7 +323,7 @@ class LLMService:
         """Call LLM with automatic failover. Raises LLMProviderError if all fail.
 
         Execution order (all three are REQUIRED before any network call):
-          1. Prompt injection guard -- raises GuardrailViolation if detected
+          1. Prompt injection guard -- raises GuardrailViolationError if detected
           2. Redis cache check (inside _call_provider)
           3. Provider failover loop -- Gemini Flash 3.5 -> KiMi K2.6 -> Gemini 3.5
 
@@ -333,10 +336,10 @@ class LLMService:
         """
         # ── 1. Injection guard (ai-guardrails.md Rule 4) ──────────────────
         # Must run BEFORE any provider attempt -- fail closed (Rule 13).
-        # GuardrailViolation is re-raised after logging to audit_log.
+        # GuardrailViolationError is re-raised after logging to audit_log.
         try:
             prompt_injection_guard(prompt, x_trace_id)
-        except GuardrailViolation as gv:
+        except GuardrailViolationError as gv:
             # guardrail_service already emits a structured warning log.
             # Also write a durable audit record -- guardrail_blocked added as the
             # 13th approved event type in migration 0007 (03-Jul-2026).

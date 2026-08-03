@@ -227,6 +227,26 @@ class PipelineRepository:
         result = await self._session.execute(stmt)
         return result.scalar_one_or_none()
 
+    async def list_soft_deleted(
+        self,
+        *,
+        organization_id: uuid.UUID | None = None,
+    ) -> Sequence[Pipeline]:
+        """List soft-deleted pipelines (deleted_at IS NOT NULL).
+
+        I-4 (03-Aug-2026): powers PipelineChunkCleanupService — the deferred
+        cleanup job soft_delete()'s own docstring flags as a separate job.
+        organization_id is optional here (unlike every other read above) so
+        a single scheduled maintenance run can sweep all tenants; callers
+        that operate within one tenant's request context should always pass
+        it, per Rule 30.
+        """
+        stmt = select(Pipeline).where(Pipeline.deleted_at.is_not(None))
+        if organization_id is not None:
+            stmt = stmt.where(Pipeline.organization_id == organization_id)
+        result = await self._session.execute(stmt)
+        return result.scalars().all()
+
     async def list_by_org(
         self,
         *,
