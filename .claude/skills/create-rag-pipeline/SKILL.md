@@ -35,7 +35,7 @@ Build or extend an AutoRAG pipeline component following the v3.0 separation of c
 
 ## Quality rules
 
-- Enforce `Faithfulness < 0.5` blocks deployment.
+- Enforce `Faithfulness < 0.70` (raised from 0.5, ADR-011) blocks deployment.
 - Store embeddings in Supabase Vector (pgvector) with `chunk_strategy` in payload.
-- All in-flight state goes into the LangGraph checkpoint store in PostgreSQL.
+- LangGraph checkpointing to PostgreSQL is not yet wired (no `checkpoints` table exists — MEMORY.md L-015/L-020); design new state fields with future checkpoint compatibility in mind, but do not assume a live checkpoint store today.
 - Keep prompt templates in `/prompts` folder, not inline.

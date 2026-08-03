@@ -18,15 +18,15 @@ Troubleshoot issues in the 9-agent state machine and persistence layer.
 
 ## Troubleshooting Steps
 
-1. **State Inspection**: Use `graph.get_state(config)` to verify the payload at the failing node.
-2. **Checkpoint Check**: Verify the `checkpoints` table in PostgreSQL has a record for the current `thread_id`.
+1. **State Inspection**: Use `graph.get_state(config)` to verify the payload at the failing node — requires an active in-memory checkpointer for the current process; there is no persistent one to query after the process exits (see next point).
+2. **Checkpoint Check**: `PostgresSaver` checkpointing is not yet wired (corrected 03-Aug-2026) — no `checkpoints` table exists in the live database (MEMORY.md L-015/L-020). Use `execution_trace` on the relevant `evaluation_runs` row for post-hoc debugging instead.
 3. **Edge Validation**: Confirm the conditional edge logic is receiving the expected `Unified Score` or `failure_type`.
 4. **PII Leakage**: Check logs for unmasked PII that should have been stripped at the node boundary.
 
 ## Tools
 
-- **LangGraph SDK**: `get_state`, `get_state_history`.
-- **PostgreSQL**: `SELECT * FROM checkpoints WHERE thread_id = ...`
+- **LangGraph SDK**: `get_state`, `get_state_history` (in-process/in-memory only today, not backed by a persistent checkpoint store).
+- **PostgreSQL**: no `checkpoints` table to query — inspect `evaluation_runs.execution_trace` (JSONB) instead.
 
 ## Rule 86 — Debugging Cost & Latency
 

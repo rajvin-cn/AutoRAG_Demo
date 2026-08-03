@@ -33,7 +33,7 @@ Implement the AutoRAG **Diagnoser Agent** (Agent 7 in the 9-agent loop). This ag
 | ---- | -------------------- | -------------------------------------------------------------- |
 | F-01 | Retrieval Miss       | Relevant information not in retrieved chunks (Recall@5 < 0.85) |
 | F-02 | Context Overflow     | Relevant chunks truncated before LLM call (token budget hit)  |
-| F-03 | Hallucination        | Answer contains facts absent from context (Faithfulness < 0.5) |
+| F-03 | Hallucination        | Answer contains facts absent from context (Faithfulness < 0.70, raised from 0.5, ADR-011) |
 | F-04 | Answer Incompleteness| Answer is correct but misses key details (Quality score < 0.7) |
 | F-05 | Latency Spike        | Valid output but p95 response > 3s                            |
 | F-06 | Quality Drift        | Sustained Unified Score decline across a 5-run rolling window (added G-6, 10-Jul-2026) |

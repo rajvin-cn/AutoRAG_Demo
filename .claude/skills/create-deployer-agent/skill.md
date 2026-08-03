@@ -32,8 +32,8 @@ Implement the AutoRAG **Deployer Agent** (Agent 9 in the 9-agent loop). This age
 | Gate                     | Threshold        | Enforcement                          |
 | ------------------------ | ---------------- | ------------------------------------ |
 | Unified Score            | >= 0.85          | Hard block — non-bypassable          |
-| Faithfulness             | >= 0.5           | Hard block — non-bypassable          |
-| Adversarial Pass Rate    | 100%             | Hard block — fabricated answer = fail|
+| Faithfulness             | >= 0.70 (raised from 0.5, ADR-011) | Hard block — non-bypassable |
+| Adversarial Pass Rate    | >= 99.9% (raised from 100%, ADR-011) | Hard block — fabricated answer = fail |
 | Manual Approval          | Named signoff    | Mahesh Kumar / Lead DevOps       |
 | Docker image tag         | Immutable SHA    | No `latest` tags allowed in ECS      |
 
@@ -134,7 +134,7 @@ async def deployer_node(state: GraphState) -> GraphState:
         active_arn = state["green_task_arn"]
 
     if deploy_status == "rolled_back":
-        # rollback_triggered is one of the 13 real APPROVED_EVENT_TYPES
+        # rollback_triggered is one of the 14 real APPROVED_EVENT_TYPES
         await audit_log.insert(
             event_type="rollback_triggered",
             run_id=state["run_id"],

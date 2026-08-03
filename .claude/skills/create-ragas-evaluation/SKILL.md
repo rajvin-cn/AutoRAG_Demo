@@ -25,7 +25,7 @@ Implement the secondary diagnostic layer using the RAGAS framework.
 ## Requirements
 
 - **Async Execution**: Must run as an async task within the Evaluator node's own execution -- dispatched via FastAPI `BackgroundTasks` in-process, not a Redis-backed worker queue (no such queue exists today, see `adr/005-supabase.md`'s R-052/R-050 correction).
-- **Persistence**: Store raw RAGAS scores in the `evaluations` table (JSONB).
+- **Persistence**: Store raw RAGAS scores in the `evaluation_runs` table (`ragas_metrics` JSONB column — real table name, corrected 03-Aug-2026; not `evaluations`).
 
 ## Anti-Patterns
 

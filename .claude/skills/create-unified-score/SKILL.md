@@ -43,7 +43,7 @@ RAGAS metric may appear in more than one term. See CLAUDE.md SS9 and
 
 - **Production Ready**: `Score ≥ 0.85`.
 - **Needs Improvement**: `0.70 ≤ Score < 0.85`.
-- **Blocked**: `Score < 0.70` OR `Faithfulness < 0.50`.
+- **Blocked**: `Score < 0.70` OR `Faithfulness < 0.70` (raised from 0.50, ADR-011) OR `adversarial_pass_rate < 0.999` (raised from 1.0, ADR-011).
 
 ## Anti-Patterns
 
