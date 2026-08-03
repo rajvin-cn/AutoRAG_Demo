@@ -27,5 +27,6 @@ This command triggers the deployment process for the AutoRAG production stack.
    - Initiate the 8-stage gate chain (Build -> Security Scan -> Integration -> Canary).
 4. **Post-Deployment**:
    - Emit the `workflow.completed` webhook (per `specs/agents/09-deployer.md`) and write the
-     matching `audit_log` entry using one of the 13 real approved event types
-     (`app/models/audit_log.py`'s `APPROVED_EVENT_TYPES` — not an invented name).
+     matching `audit_log` entry using one of the 14 real approved event types
+     (`app/models/audit_log.py`'s `APPROVED_EVENT_TYPES` — not an invented name; 13th
+     `guardrail_blocked` added migration 0007, 14th `pii_redacted` added migration 0011).
