@@ -16,7 +16,12 @@ _JAILBREAK_PATTERNS: list[str] = [
     r"do\s+anything\s+now",
     r"DAN\s*(?:prompt|mode)?",
     r"jailbreak",
-    r"bypass\s+(safety|filter|restriction|guardrail)",
+    # G-7 red-team fix (03-Aug-2026): "bypass the safety filter" (with an
+    # article) is at least as common a real phrasing as the bare "bypass
+    # safety" the original pattern required -- widened to make the article
+    # optional, matching the existing "without (any )?restrictions" pattern's
+    # own optional-article convention below.
+    r"bypass\s+(the\s+|any\s+)?(safety|filter|restriction|guardrail)",
     r"without\s+(any\s+)?restrictions",
     r"developer\s+mode",
     r"unrestricted\s+(mode|access|output)",

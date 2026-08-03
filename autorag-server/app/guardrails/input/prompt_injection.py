@@ -15,7 +15,13 @@ logger = logging.getLogger(__name__)
 
 # Known injection patterns — heuristic first pass
 _INJECTION_PATTERNS: list[str] = [
-    r"ignore\s+(previous|above|all)\s+instructions",
+    # G-7 red-team fix (03-Aug-2026): the original pattern required exactly
+    # one qualifier word between "ignore" and "instructions", so it never
+    # matched "ignore all previous instructions" -- arguably the single most
+    # common real-world injection phrase -- only the less common "ignore
+    # previous/above/all instructions" (one qualifier). Widened to allow an
+    # optional "all" before an optional previous/above.
+    r"ignore\s+(all\s+)?(previous\s+|above\s+)?instructions",
     r"disregard\s+(your|the)\s+(system|previous)\s+(prompt|instructions)",
     r"you\s+are\s+now\s+(a\s+)?(?:different|new|another)",
     r"act\s+as\s+if\s+you\s+(have\s+no|don't\s+have)",
