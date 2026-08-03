@@ -1,5 +1,5 @@
 # .claude/hooks/auto-memory-log.ps1
-# AutoRAG v3.0 — Automatic Session Activity Logger
+# AutoRAG v4.0 — Automatic Session Activity Logger
 # Appends a timestamped entry to .claude/SESSION_LOG.md whenever governance
 # or spec files are edited. Triggered by Claude Code PostToolUse (Write|Edit)
 # -- already registered in .claude/settings.json's hooks.PostToolUse array.

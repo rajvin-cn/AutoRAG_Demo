@@ -1,6 +1,6 @@
 ---
 name: active-contributors-final
-description: List of active contributors to AutoRAG Architect (v3.0) — count reconciled against TASK_TRACKER.md, list itself incomplete
+description: List of active contributors to AutoRAG Architect (v4.0) — count reconciled against TASK_TRACKER.md, list itself incomplete
 metadata:
   type: project
   node_type: memory

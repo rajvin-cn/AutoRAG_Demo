@@ -1,5 +1,5 @@
 # .claude/hooks/lint-on-edit.ps1
-# AutoRAG v3.0 — Post-Edit Quality Hook
+# AutoRAG v4.0 — Post-Edit Quality Hook
 # Runs ruff + mypy (backend), ESLint (frontend), and prettier on recently modified files.
 # Triggered by Claude Code PostToolUse (Write|Edit matcher in .claude/settings.json).
 
