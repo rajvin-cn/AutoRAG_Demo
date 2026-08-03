@@ -14,7 +14,7 @@ scoping. `get_organization_id()` (`app/core/dependencies.py`) now derives
 `organization_id` exclusively from the verified Supabase JWT via
 `Depends(get_current_user)` — the header value has zero effect on which
 organization's data a request can read or write. This closes a real
-BOLA/IDOR vulnerability (R-054, `verification/releases/v4.0/audit/`):
+BOLA/IDOR vulnerability (R-054, `verification/qa/MVP_VALIDATION_TASK.md` Section 18):
 previously, changing the header to a different organization's UUID returned
 that organization's real data. No route signature, request shape, or
 response shape changed — this is authorization *semantics* only, which is

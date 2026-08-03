@@ -144,7 +144,7 @@ async def run_and_persist_evaluation(state: GraphState, app_state: object) -> No
         # Node-level status/timing, Observer signals, Improver's full
         # candidate set, and adversarial per-question failures were all
         # computed by the graph but previously discarded here — see
-        # verification/releases/v4.0/audit/METRICS_WIRING_MATRIX.md. Only include a key when
+        # verification/qa/MVP_VALIDATION_TASK.md's Section 17 (Metrics Wiring Matrix). Only include a key when
         # the corresponding node actually ran and produced it (e.g. a run
         # blocked before Improver has no improver_candidates).
         agent_execution_metadata: dict = {

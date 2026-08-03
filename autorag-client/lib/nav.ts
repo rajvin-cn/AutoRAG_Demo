@@ -47,7 +47,7 @@ export interface NavSection {
  * **Navigation is a contract with the user**: a page appears here ONLY when
  * it is backed by production-ready APIs and live data. This is Phase 1 —
  * real pages only. Still excluded (fabricated, no real backend — hardcoded/
- * Math.random() data, see verification/releases/v4.0/audit/DEFERRED_BACKEND_WIRING.md):
+ * Math.random() data, see verification/qa/MVP_VALIDATION_TASK.md's Section 15 (Deferred Backend Wiring Matrix)):
  * Agent Hub, Agent State, Workflow, Chunk Explorer, Embeddings, AI Chat,
  * Cost Analytics, Security, Infrastructure, Prompt Studio. Each direct URL
  * still renders its existing page for future real wiring — Phase 2 makes

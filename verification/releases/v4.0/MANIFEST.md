@@ -69,7 +69,7 @@ unproven; every other capability above has been.
 | Architecture Findings | [`reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md`](reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md) |
 | Runtime Evidence | [`evidence/PART_G_RUNTIME_EVIDENCE_LOG.md`](evidence/PART_G_RUNTIME_EVIDENCE_LOG.md), [`evidence/V4_PHASE_B_BATCH_EVALUATION_ADDENDUM.md`](evidence/V4_PHASE_B_BATCH_EVALUATION_ADDENDUM.md) |
 | Observability Validation | [`evidence/OBSERVABILITY_RESTRUCTURE_30JUL2026_VALIDATION.md`](evidence/OBSERVABILITY_RESTRUCTURE_30JUL2026_VALIDATION.md) |
-| Audit | [`audit/RELEASE_READINESS_AUDIT.md`](audit/RELEASE_READINESS_AUDIT.md), [`audit/METRICS_WIRING_MATRIX.md`](audit/METRICS_WIRING_MATRIX.md) |
+| Audit | [`verification/qa/MVP_VALIDATION_TASK.md`](../../qa/MVP_VALIDATION_TASK.md) Sections 17–18 (merged 03-Aug-2026 from the former standalone `audit/METRICS_WIRING_MATRIX.md`/`audit/RELEASE_READINESS_AUDIT.md`) |
 
 ## Known Issues
 
@@ -84,7 +84,7 @@ See [`known-issues/README.md`](known-issues/README.md) for the full index. Summa
 
 ## Deferred Items
 
-Tracked in [`audit/DEFERRED_BACKEND_WIRING.md`](audit/DEFERRED_BACKEND_WIRING.md) and an internal
+Tracked in [`verification/qa/MVP_VALIDATION_TASK.md`](../../qa/MVP_VALIDATION_TASK.md) Section 15 (merged 03-Aug-2026 from the former standalone `audit/DEFERRED_BACKEND_WIRING.md`) and an internal
 future-release backlog. Highlights carried from the readiness review:
 G-7, G-8 (guardrails backlog), I-2/I-4/I-6 (moved to future-release backlog per
 `readiness/V4_RELEASE_READINESS_REVIEW_31JUL2026.md`), and D-001..D-005 (migration audit

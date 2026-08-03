@@ -385,7 +385,7 @@ all 4 formal design docs plus BRD/Introduction/README.
 ## [24-Jul-2026] -- Release readiness audit remediation + Unified Score v1.2
 
 **2 commits, Version 4.0 MVP closeout.** A 36-section evidence-based release readiness audit
-(`verification/releases/v4.0/audit/`, local-only, gitignored) found 2
+(now merged into `verification/qa/MVP_VALIDATION_TASK.md` Section 18, was local-only/gitignored at the time) found 2
 Critical findings plus 3 related High/Medium findings; both threads below close them, then a
 separate formula revision (requested independently in the same session) fixes a metric
 double-counting issue in the Unified Score.
