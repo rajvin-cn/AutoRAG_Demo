@@ -10,7 +10,7 @@
 
 ---
 
-# System Architecture — AutoRAG v3.0
+# System Architecture — AutoRAG v4.0
 
 > **New to the project?** Start with the Plain-English Overview below. The
 > technical sections after it (GraphState, LangGraph edge routing,
@@ -69,11 +69,11 @@ Before the loop begins, a user goes through a **6-step setup wizard** (called th
 
 ## 5-Layer Platform Model
 
-1. **Layer 1 — Dashboard**: Next.js 15 (`autorag-client/`) — 30+ screens (Sprint 4 + Sprint 6 + Phase G), Tailwind + shadcn/ui
+1. **Layer 1 — Dashboard**: Next.js 15 (`autorag-client/`) — ~38 routes (Sprint 4 + Sprint 6 + Phase G/H), Tailwind + shadcn/ui
 2. **Layer 2 — API Service**: FastAPI, 46 REST endpoints, live-schema verified (`autorag-server/app/routes/` + 4 app-level/instrumentator routes — see `specs/api-design.md` §1)
-3. **Layer 3 — Task Queue**: Redis + LangGraph state machine (`autorag-server/app/core/workflow.py`)
+3. **Layer 3 — Orchestration**: LangGraph state machine, running in-process inside the FastAPI service via `BackgroundTasks` (`autorag-server/app/core/workflow.py`) — corrected 03-Aug-2026, Redis is **not** a task queue here; no separate worker service exists (see MEMORY.md L-015)
 4. **Layer 4 — Agents**: 9 Python agent nodes (`autorag-server/app/graph/nodes/`)
-5. **Layer 5 — Data Layer**: Supabase PostgreSQL (metadata + LangGraph checkpoints), Supabase Vector/pgvector (embeddings), Supabase Storage (raw docs)
+5. **Layer 5 — Data Layer**: Supabase PostgreSQL (metadata; no LangGraph checkpoint table exists — corrected 03-Aug-2026, see MEMORY.md L-015/L-020), Supabase Vector/pgvector (embeddings), Supabase Storage (raw docs)
 
 ---
 
@@ -109,8 +109,8 @@ from app.core.state import GraphState, initial_state
 | Field | Type | Governance Rule |
 |---|---|---|
 | `guardrail_blocked` | `bool` | If `True` → all nodes STOP (ai-guardrails.md Rule 1) |
-| `faithfulness` | `float` | `< 0.5` = hard deploy block (evaluator-standards.md Rule 6) |
-| `adversarial_pass_rate` | `float` | `< 1.0` = deploy block (evaluator-standards.md Rule 7) |
+| `faithfulness` | `float` | `< 0.70` = hard deploy block (raised from 0.50, ADR-011; evaluator-standards.md Rule 6) |
+| `adversarial_pass_rate` | `float` | `< 0.999` = deploy block (raised from 1.0, ADR-011; evaluator-standards.md Rule 7) |
 | `approval_required` | `bool` | `True` when `0.70 <= unified_score < 0.85` |
 
 ---
@@ -142,7 +142,7 @@ START
 evaluator [conditional — _route_after_evaluator]:
   faithfulness < 0.70        → observer   (faithfulness hard block, slo.yaml, raised from 0.5, ADR-011)
   unified_score >= 0.85
-  AND adversarial_pass_rate = 1.0 → deployer  (auto-approve)
+  AND adversarial_pass_rate >= 0.999 → deployer  (auto-approve, raised from 1.0, ADR-011)
   unified_score >= 0.70      → deployer   (HITL approval required)
   else                       → observer   (retry / improve loop)
 
@@ -153,7 +153,13 @@ observer [conditional — _route_after_observer]:
 diagnoser → improver
 
 improver [conditional — _route_after_improver]:
-  always                     → ingestion  (loop back for re-evaluation)
+  always                     → END  (corrected 03-Aug-2026, Phase E1 fix, 31-Jul-2026: no
+                                     longer loops back to ingestion in-graph — see
+                                     verification/releases/v4.0/reports/PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md.
+                                     Autonomous re-optimization now happens across separate,
+                                     independently-dispatched graph runs driven by
+                                     OptimizerService.run_optimization_loop(), gated by
+                                     auto_optimization_enabled, not an in-graph edge.)
 
 deployer → END
 ```
@@ -164,7 +170,10 @@ deployer → END
 
 ### Checkpointing
 
-`PostgresSaver` (wired — D-7/D-8/D-9, Jun 2026):
+**Not yet wired** (corrected 03-Aug-2026) — `PostgresSaver` checkpointing was originally
+targeted for D-7/D-8/D-9 (Jun 2026), but no `checkpoints` table exists in the live database
+(confirmed via direct `information_schema.tables` query, see MEMORY.md L-015/L-020). Treat the
+snippet below as target design, not a currently-running configuration:
 ```python
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 autorag_workflow = build_autorag_graph().compile(checkpointer=checkpointer)
@@ -176,16 +185,18 @@ autorag_workflow = build_autorag_graph().compile(checkpointer=checkpointer)
 
 1. **Build Flow**: `ingestion` → `query_rewriter` → `builder`
 2. **Evaluation Flow**: `compressor` → `evaluator` → (score gate) → `deployer` or `observer`
-3. **Improvement Loop**: `observer` → `diagnoser` → `improver` → `ingestion` (loop)
+3. **Improvement Loop**: `observer` → `diagnoser` → `improver` → END (in-graph loop-back removed
+   Phase E1, 31-Jul-2026; re-optimization now happens via separate dispatches from
+   `OptimizerService.run_optimization_loop()`, not a graph edge — see Edge Routing above)
 4. **Query Flow**: API → `query_rewriter` → `builder` → `compressor` → `evaluator`
 
 ---
 
 ## Deployment Topology
 
-| Environment | Compute | Database | Vector | Queue |
+| Environment | Compute | Database | Vector | Redis (cache/rate-limit, not a queue) |
 |---|---|---|---|---|
-| Local | Docker Compose (7 services) | Docker PostgreSQL | Supabase Vector (dev tier) | Docker Redis |
+| Local | Docker Compose (Redis only by default, Supabase Cloud direct — see CLAUDE.md §5) | Supabase PostgreSQL (dev tier) | Supabase Vector (dev tier) | Docker Redis |
 | Dev | Docker Compose | Supabase PostgreSQL (dev) | Supabase Vector (dev) | Docker Redis |
 | Staging | AWS ECS Fargate | Supabase PostgreSQL (staging) | Supabase Vector (staging) | AWS ElastiCache |
 | Production | AWS ECS Fargate | Supabase PostgreSQL (prod) | Supabase Vector (prod) | AWS ElastiCache |
@@ -200,7 +211,7 @@ Score = 0.25×Recall + 0.35×Quality + 0.25×Faithfulness - 0.10×Latency - 0.05
 >= 0.85  → autonomous deploy (deploy_approved=True)
 0.70–0.84 → HITL required   (approval_required=True)
 < 0.70   → retry loop       (observer → diagnoser → improver)
-< 0.5 faithfulness → hard block (non-bypassable, any score)
+< 0.70 faithfulness → hard block (raised from 0.50, ADR-011; non-bypassable, any score)
 ```
 
 Config field: `autorag-server/app/core/config.py` → `unified_score_gate` (default `0.85`)
@@ -219,12 +230,13 @@ The project is structured in **8 phases** (A–H) executed sequentially:
 | **Phase D** | Core Implementation — 9-Agent Loop | Implement all 9 agents, vector DB isolation, retrieval pipeline, evaluation metrics | ✅ Complete (38/38 tasks) |
 | **Phase E** | Integration & Testing | End-to-end testing, security validation, performance tuning, UAT completion | ✅ Complete (17/17 tasks) |
 | **Phase F** | Production Readiness & Launch | ECS Fargate deployment, blue/green strategy, monitoring/alerts, go-live checklist | ✅ Complete (21/21 tasks) |
-| **Phase G** | Observability & Operational Excellence | SLOs + config_loader, 5 runbooks, tenant metrics, 8-panel Grafana dashboard, quality drift | 🟡 6/7 (86%) — **G-7 (jailbreak/injection red-team dataset, Team 8) still OPEN** |
+| **Phase G** | Observability & Operational Excellence | SLOs + config_loader, 5 runbooks, tenant metrics, 8-panel Grafana dashboard, quality drift, Citation Accuracy, cost-accounting fix, hardcoded-threshold fix | 🟡 9/10 (90%) — **G-7 (jailbreak/injection red-team dataset, Team 8) still OPEN**; G-8/G-9/G-10 done 02-Aug-2026 |
 | **Phase H** | Apply Improvement / Autonomous Optimization — Version 4.0 | Immutable Versioned Indexes + closed-loop pipeline optimization endpoints | ✅ Complete (13/13 tasks, 20-Jul-2026) |
+| **Phase I** | Post-Demo Follow-ups (solo-maintenance backlog) | Found 26-Jul-2026; see TASK_TRACKER.md §Phase I | 🟡 0/6 (0%) — all OPEN |
 
 > 💡 **Sequential execution with parallel team work:** Each phase gates the next. Within a phase, all 10 teams work in parallel on their components. See [.claude/TASK_TRACKER.md](../TASK_TRACKER.md) for detailed task breakdown and team assignments.
 
-**121/122 tasks done — 1 OPEN (G-7).** See [TASK_TRACKER.md](../TASK_TRACKER.md) for full history and per-team acceptance criteria (the per-team starter kits that guided Phase A-G work are no longer needed now that those phases are done, and were removed 17-Jul-2026).
+**123/132 tasks done — 7 OPEN (G-7 + Phase I's 6 items), corrected 03-Aug-2026.** See [TASK_TRACKER.md](../TASK_TRACKER.md) for full history and per-team acceptance criteria (the per-team starter kits that guided Phase A-G work are no longer needed now that those phases are done, and were removed 17-Jul-2026).
 
 ## See Also
 

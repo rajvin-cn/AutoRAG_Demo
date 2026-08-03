@@ -264,6 +264,11 @@ Purpose: enables distributed tracing, checkpoint replay, incident forensics, obs
 
 ## Checkpoint Compatibility Requirements
 
+> **Live status note (added 03-Aug-2026)**: no `checkpoints` table exists in the live database
+> (confirmed via direct query, see MEMORY.md L-015/L-020) — `PostgresSaver` checkpointing is not
+> yet wired. Treat this section as target design that any future checkpoint implementation must
+> conform to, not a description of current runtime behavior.
+
 **Checkpointing occurs BEFORE:**
 - Diagnoser execution (failure classification)
 - HITL approval gate (state must be preserved for reviewer)
