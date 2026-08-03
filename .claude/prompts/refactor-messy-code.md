@@ -140,8 +140,8 @@ These must work identically before and after any refactor:
 - `audit_log` only ever receives INSERT — no UPDATE or DELETE
 - `audit_log` event_type is one of the 14 approved types (12 original + `guardrail_blocked`, migration 0007 + `pii_redacted`, migration 0011)
 - Unified Score gate (≥ 0.85) still enforced before ECS deploy
-- Faithfulness gate (< 0.5 = block) still enforced in EvaluationService
-- Adversarial gate (pass_rate < 1.0 = block) still enforced
+- Faithfulness gate (< 0.70 = block, raised from 0.50, ADR-011) still enforced in EvaluationService
+- Adversarial gate (pass_rate < 0.999 = block, raised from 1.0, ADR-011) still enforced
 - `pipeline_chunks` reads/writes still scoped by `organization_id` + `pipeline_version` (Version 4.0, migration 0016)
 - LLM failover chain: Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5 still intact
 
@@ -183,7 +183,7 @@ Risks
 - <what could break and why>
 
 Skill Used
-- .claude/prompts/refactor-messy-code.md (AutoRAG v3.0)
+- .claude/prompts/refactor-messy-code.md (AutoRAG v4.0)
 ```
 
 After implementation, append:

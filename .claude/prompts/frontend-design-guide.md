@@ -10,7 +10,7 @@
 
 ---
 
-# Frontend Design Guide — AutoRAG Architect v3.0
+# Frontend Design Guide — AutoRAG Architect v4.0
 
 UI/UX standards for the AutoRAG Architect dashboard and configurator. All frontend work must follow these rules.
 

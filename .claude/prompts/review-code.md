@@ -84,7 +84,7 @@ If diff is incomplete, list missing files and stop — do not guess at unshown c
 - [ ] **Unified Score gate** — deploy path checks score ≥ 0.85 before ECS deploy
 - [ ] **Faithfulness gate** — faithfulness below `deployment_gate.faithfulness_hard_floor` (slo.yaml, 0.70 as of ADR-011) must hard-block deployment
 - [ ] **Adversarial gate** — adversarial_pass_rate below `deployment_gate.adversarial_pass_rate` (slo.yaml, 0.999 as of ADR-011) must hard-block deployment
-- [ ] **LangGraph state** — PII fields excluded from PostgresSaver checkpoint
+- [ ] **LangGraph state** — PII fields excluded before any future PostgresSaver checkpoint write (not yet wired as of 03-Aug-2026 — no `checkpoints` table exists; this checklist item is still worth keeping so PII exclusion is designed in from the start whenever checkpointing lands)
 - [ ] **Embedding dimensions** — never mix different embedding dimensions in same Supabase Vector table
 - [ ] **Kubernetes references** — must NOT appear in Phase 1 code (ECS Fargate only)
 - [ ] **Prometheus/Grafana** — must be wired for every new service/metric (approved Phase 1 stack, ADR-007); OpenTelemetry/Tempo is deferred to Phase 2 and must NOT appear yet
@@ -107,7 +107,7 @@ If diff is incomplete, list missing files and stop — do not guess at unshown c
 
 - [ ] Agent node is `async def` — no sync execution
 - [ ] Agent is stateless at node level — all state via `GraphState`
-- [ ] PII stripped from `GraphState` before `PostgresSaver` checkpoint write
+- [ ] PII stripped from `GraphState` before any future `PostgresSaver` checkpoint write (not yet wired — see LangGraph state note above)
 - [ ] `X-Trace-ID` logged inside every agent node
 - [ ] LLM failover chain implemented: Gemini Flash 3.5 → KiMi K2.6 → Gemini 3.5
 - [ ] Gemini Flash 3.5 used for fast ops (rewrite, compress, variants)
@@ -180,7 +180,7 @@ Checklist Summary
 - Tests: PASS | FAIL
 
 Skill Used
-- code-review/review-code.md (AutoRAG v3.0)
+- code-review/review-code.md (AutoRAG v4.0)
 ```
 
 Each issue must include:
@@ -199,7 +199,7 @@ Each issue must include:
 | P3 (DB + Ingestion)     | UUID v7 PKs, Alembic migrations, Custom PII, audit_log INSERT-ONLY |
 | P4 (Supabase Vector (pgvector) + Retrieval) | Collection naming, HNSW config, no dimension mixing                  |
 | P5 (Evaluation)         | Unified Score formula, faithfulness gate, adversarial gate           |
-| P6 (LangGraph)          | Stateless nodes, PostgresSaver, conditional edges, PII stripped      |
+| P6 (LangGraph)          | Stateless nodes, conditional edges, PII stripped (PostgresSaver checkpointing not yet wired) |
 | P7 (Frontend)           | Light theme by default (ADR-008/ADR-010), TypeScript, no hardcoded URLs |
 | P8 (Agents)             | Diagnoser 6 failure types (F-01..F-06), Improver 3-tier approval     |
 | P9 (Notifications)      | No PII in webhook payloads, HMAC signing                             |

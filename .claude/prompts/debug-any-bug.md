@@ -114,8 +114,11 @@ pytest autorag-server/tests/unit/graph/nodes/test_evaluator.py -xvs
 # Check GraphState field types
 python -c "from app.core.state import GraphState; print(GraphState.schema_json(indent=2))"
 
-# Check PostgresSaver checkpoint
-SELECT * FROM checkpoints WHERE thread_id = '<run_id>' ORDER BY created_at DESC LIMIT 5;
+# PostgresSaver checkpointing is not yet wired (corrected 03-Aug-2026) -- no
+# `checkpoints` table exists in the live database (MEMORY.md L-015/L-020), so
+# this query will fail with "relation does not exist". Do not run it; if you
+# need to inspect a specific run's state, use `execution_trace` on the
+# evaluation_runs row instead.
 ```
 
 Common causes:
@@ -260,7 +263,7 @@ AutoRAG Safety Check
 - Did fix touch score/faithfulness/adversarial gates? Yes | No → confirm gates still fire
 
 Skill Used
-- .claude/prompts/debug-any-bug.md (AutoRAG v3.0)
+- .claude/prompts/debug-any-bug.md (AutoRAG v4.0)
 
 Follow-up
 - Run review-code.md if security-sensitive path was touched
