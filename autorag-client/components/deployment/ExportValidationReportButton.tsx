@@ -6,21 +6,26 @@ import { useState } from "react";
 import { pdf } from "@react-pdf/renderer";
 import { FileDown, Loader2 } from "lucide-react";
 
-import type { Deployment, ScoreResult } from "@/types";
+import type { Deployment, PipelineVersionSummary, PipelineWithRun, ScoreResult } from "@/types";
 import { ValidationReportDocument } from "@/lib/pdf/ValidationReportDocument";
 
 interface ExportValidationReportButtonProps {
-  pipelineName: string;
+  pipeline: PipelineWithRun;
   score: ScoreResult;
   currentProductionDeployment: Deployment | null;
   history: Deployment[];
+  /** The version matching pipeline.current_version, if loaded -- powers the
+   * report's Configuration Snapshot section. Null renders that section
+   * absent rather than fabricating config values. */
+  versionConfig: PipelineVersionSummary | null;
 }
 
 export function ExportValidationReportButton({
-  pipelineName,
+  pipeline,
   score,
   currentProductionDeployment,
   history,
+  versionConfig,
 }: ExportValidationReportButtonProps) {
   const [generating, setGenerating] = useState(false);
 
@@ -29,16 +34,17 @@ export function ExportValidationReportButton({
     try {
       const blob = await pdf(
         <ValidationReportDocument
-          pipelineName={pipelineName}
+          pipeline={pipeline}
           score={score}
           currentProductionDeployment={currentProductionDeployment}
           history={history}
+          versionConfig={versionConfig}
         />,
       ).toBlob();
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `AutoRAG-Validation-Report-${pipelineName.replace(/\s+/g, "_")}-${score.run_id.slice(0, 8)}.pdf`;
+      link.download = `AutoRAG-Validation-Report-${pipeline.name.replace(/\s+/g, "_")}-${score.run_id.slice(0, 8)}.pdf`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

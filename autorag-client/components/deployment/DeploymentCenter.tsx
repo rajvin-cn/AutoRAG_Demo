@@ -5,6 +5,7 @@ import { ExternalLink, ShieldCheck } from "lucide-react";
 
 import { usePipelines } from "@/hooks/use-pipelines";
 import { useDeployment } from "@/hooks/use-deployment";
+import { usePipelineVersions } from "@/hooks/use-pipeline-versions";
 import { apiClient } from "@/services/api-client";
 import { pipelineDisplayName } from "@/lib/format";
 import { scoreBand, isHardBlock, DEPLOY_GATE, FAITHFULNESS_HARD_BLOCK, formatScore, formatScorePercent } from "@/lib/score";
@@ -45,6 +46,13 @@ export function DeploymentCenter() {
   // DeploymentHistory.tsx). No run_id exists on Deployment, so only its
   // unified_score_at_deploy snapshot is usable for comparison.
   const currentProductionDeployment = history.find((d) => d.status === "promoted") ?? null;
+
+  // Powers the Validation Report's Configuration Snapshot section -- the
+  // version row matching the pipeline's current_version, if it has loaded.
+  const { versions: pipelineVersions } = usePipelineVersions(selectedId);
+  const versionConfig = pipeline
+    ? (pipelineVersions.find((v) => v.version_number === pipeline.current_version) ?? null)
+    : null;
 
   const [score, setScore] = useState<ScoreResult | null>(null);
   useEffect(() => {
@@ -250,10 +258,11 @@ export function DeploymentCenter() {
               </h2>
               {score && (
                 <ExportValidationReportButton
-                  pipelineName={pipelineDisplayName(pipeline)}
+                  pipeline={pipeline}
                   score={score}
                   currentProductionDeployment={currentProductionDeployment}
                   history={history}
+                  versionConfig={versionConfig}
                 />
               )}
             </div>

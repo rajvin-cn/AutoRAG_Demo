@@ -15,6 +15,7 @@ import {
   ChevronsUpDown,
   Download,
   Search,
+  Trash2,
 } from "lucide-react";
 
 import { apiClient } from "@/services/api-client";
@@ -31,6 +32,16 @@ import type {
 import { SectionCard } from "@/components/ui/section-card";
 import { StatCard } from "@/components/ui/stat-card";
 import { EmptyState } from "@/components/ui/empty-state";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { ImportExportTab } from "@/components/datasets/ImportExportTab";
 import { QuestionCard } from "@/components/datasets/QuestionCard";
 import { ResultDetailDrawer } from "@/components/evaluation/golden/ResultDetailDrawer";
@@ -76,6 +87,8 @@ export function DatasetsPageClient() {
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
+  const [deleteConfirmDataset, setDeleteConfirmDataset] = useState<EvaluationDataset | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -108,6 +121,21 @@ export function DatasetsPageClient() {
       setError(err instanceof Error ? err.message : "Failed to create dataset");
     } finally {
       setCreating(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deleteConfirmDataset) return;
+    setDeleting(true);
+    try {
+      await apiClient.deleteDataset(deleteConfirmDataset.id);
+      if (selectedId === deleteConfirmDataset.id) setSelectedId(null);
+      setDeleteConfirmDataset(null);
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete dataset");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -191,23 +219,37 @@ export function DatasetsPageClient() {
           )}
 
           {datasets.map((d) => (
-            <button
+            <div
               key={d.id}
-              onClick={() => setSelectedId(d.id)}
-              className={`flex w-full items-center gap-3 rounded-lg border px-3 py-3 text-left ${
+              className={`group flex w-full items-center gap-2 rounded-lg border px-3 py-3 ${
                 d.id === selectedId
                   ? "border-amber-400/40 bg-amber-500/10"
                   : "border-border bg-card hover:bg-accent/5"
               }`}
             >
-              <Database className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-semibold text-foreground">{d.name}</div>
-                <div className="truncate text-[11px] text-text-3">
-                  {d.domain ?? "No domain"} · {d.status}
+              <button
+                type="button"
+                onClick={() => setSelectedId(d.id)}
+                className="flex min-w-0 flex-1 items-center gap-3 text-left"
+              >
+                <Database className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-semibold text-foreground">{d.name}</div>
+                  <div className="truncate text-[11px] text-text-3">
+                    {d.domain ?? "No domain"} · {d.status}
+                  </div>
                 </div>
-              </div>
-            </button>
+              </button>
+              <button
+                type="button"
+                onClick={() => setDeleteConfirmDataset(d)}
+                aria-label={`Delete ${d.name}`}
+                data-testid="delete-dataset-button"
+                className="shrink-0 rounded-lg p-1.5 text-text-3 opacity-0 transition-opacity hover:bg-rose-50 hover:text-rose-600 group-hover:opacity-100 focus-visible:opacity-100"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
           ))}
         </div>
 
@@ -224,6 +266,34 @@ export function DatasetsPageClient() {
           )
         )}
       </div>
+
+      <AlertDialog
+        open={deleteConfirmDataset !== null}
+        onOpenChange={(open) => !open && setDeleteConfirmDataset(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <Trash2 className="h-5 w-5 text-red-500" />
+              Delete Dataset
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete &ldquo;{deleteConfirmDataset?.name}&rdquo;? This
+              removes all its versions and golden questions. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              disabled={deleting}
+              className="bg-red-500 hover:bg-red-600"
+            >
+              {deleting ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
