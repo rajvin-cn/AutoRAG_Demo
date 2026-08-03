@@ -464,7 +464,7 @@ RLS policies protect data in multi-tenant environment:
 - HNSW indexes automatically supported (PostgreSQL 14+ feature)
 - Supabase Storage bucket names referenced in documents.storage_bucket must be created in Supabase Console
 - auth_user_id references Supabase Auth.users(id) — configure JWT policies in Supabase Auth settings
-- LangGraph PostgreSQL checkpoints stored in **separate schema** (not business tables) — native LangGraph PostgreSQL saver handles this
+- LangGraph PostgreSQL checkpoints: **not yet wired** (corrected 03-Aug-2026) — no `checkpoints` table or separate schema exists in the live database, confirmed via direct query; see MEMORY.md L-015/L-020. Target design only, pending `PostgresSaver` integration.
 - Full-text search available via PostgreSQL tsvector (future enhancement, not implemented in v1.0)
 - Row-level security configured via Supabase RLS editor (UI) or SQL policies in migrations
 
@@ -496,7 +496,7 @@ This schema is **v1.0 Frozen Contract** — changes require explicit approval.
 - **Primary Keys**: UUID v7 only (time-sortable, no collisions)
 - **Timestamps**: All timestamps are `TIMESTAMP WITH TIME ZONE` (UTC)
 - **Audit Log**: `INSERT-ONLY` table. No updates/deletes allowed (constraint enforced at DB or app level)
-- **LangGraph Checkpoints**: Stored in separate schema via native LangGraph PostgreSQL saver (not in business tables)
+- **LangGraph Checkpoints**: Not yet wired (corrected 03-Aug-2026) — no checkpoint table exists yet; see the Supabase Configuration Notes correction above
 - **All new tables use UUID v7**: Mandatory across platform tables
 - **Embedding dimension frozen at vector(768)**: Gemini Embedding 2 outputs 768 dimensions. Never change without Architecture Approval.
 - **Embedding model frozen to 'gemini-embedding-2'**: Constraint enforced via CHECK; changing model requires new table + migration

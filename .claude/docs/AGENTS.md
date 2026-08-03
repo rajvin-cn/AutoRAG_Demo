@@ -22,7 +22,7 @@
 
 ---
 
-## Agent Inventory (v3.0)
+## Agent Inventory (v4.0)
 
 | LangGraph node name | Agent | Type | Team | Role |
 |---|---|---|---|---|
@@ -53,7 +53,10 @@ observer [_route_after_observer]:
   retry_count >= 3            → END
   else                        → diagnoser
 
-diagnoser → improver → ingestion   # improvement loop
+diagnoser → improver → END   # corrected 03-Aug-2026 -- Phase E1 fix (31-Jul-2026) removed the
+                              # in-graph loop-back to ingestion. Re-optimization now runs via
+                              # separate dispatches from OptimizerService.run_optimization_loop(),
+                              # gated by auto_optimization_enabled, not a graph edge.
 
 deployer → END
 ```
@@ -104,8 +107,8 @@ Reflected in `GraphState.llm_provider_used` after generation.
 
 | Check | Source field | Threshold | Action |
 |---|---|---|---|
-| Faithfulness hard block | `faithfulness` | `< 0.5` | Deploy blocked — `_route_after_evaluator` → observer |
-| Adversarial block | `adversarial_pass_rate` | `< 1.0` | Deploy blocked |
+| Faithfulness hard block | `faithfulness` | `< 0.70` (raised from 0.50, ADR-011) | Deploy blocked — `_route_after_evaluator` → observer |
+| Adversarial block | `adversarial_pass_rate` | `< 0.999` (raised from 1.0, ADR-011) | Deploy blocked |
 | Guardrail block | `guardrail_blocked` | `True` | All output stops immediately |
 | Max retry | `retry_count` | `>= 3` | `observer` routes to END |
 

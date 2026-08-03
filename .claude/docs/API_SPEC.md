@@ -227,7 +227,7 @@ Used in: `/api/v1/deploy/{run_id}`, deployment monitoring.
 
 ```json
 {
-  "status": "success",
+  "status": "ok",
   "data": { ... },
   "error": null,
   "request_id": "018fcf7c-0d73-7e8a-b4f5-5e4f8f3a1b2c"
