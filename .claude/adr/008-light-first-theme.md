@@ -1,9 +1,14 @@
 # ADR-008: Frontend Theme — Light-First (Flip from Dark-First)
 
-**Status**: Accepted — Mahesh Kumar, 12-Jul-2026 | **Date**: 12-Jul-2026
+**Status**: Accepted — Mahesh Kumar, 12-Jul-2026, **color palette below superseded by [ADR-010](010-earth-tone-retheme.md)** | **Date**: 12-Jul-2026
 **Proposer**: Mahesh Kumar
 **Deciders**: Mahesh Kumar
 **Affects**: Frontend design system — `.claude/docs/frontend_design.md`, `.claude/rules/25-frontend-ui-design.md`, `autorag-client/tailwind.config.ts`, all `autorag-client/` components
+
+> **24-Jul-2026**: the light-first *decision* below (flip from dark-first, `/login` exception,
+> brand accent unaffected) remains accepted and current. The specific Indigo `#5B5CE2` token set
+> was replaced by [ADR-010](010-earth-tone-retheme.md)'s earth-tone palette (Bronze `#c58341`
+> primary accent) — see that ADR for the real, current color values.
 
 ---
 

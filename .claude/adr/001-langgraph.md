@@ -17,9 +17,9 @@ Use LangGraph as the deterministic state machine orchestrator for all 9 agents i
 
 ## Consequences
 
-- All agent nodes must be stateless `async def` functions — state lives in `GraphState` (TypedDict) only; see `autorag-server/app/core/state.py`
+- All agent nodes must be stateless `async def` functions — state lives in `GraphState` (a Pydantic `BaseModel`) only; see `autorag-server/app/core/state.py`
 - New agents must be added as graph nodes with explicit edges; no implicit next-step logic inside node code
-- Adds LangGraph as a mandatory dependency; Redis is used directly for background task queuing (no Celery)
+- Adds LangGraph as a mandatory dependency; Celery is not used. Async dispatch is FastAPI's in-process `BackgroundTasks` — **corrected 26-Jul-2026**: Redis is not used as a task queue (cache/rate-limiting/coordination only; see `.claude/MEMORY.md` L-015/L-020). `PostgresSaver` checkpointing described above as the rationale for choosing LangGraph is a real LangGraph capability, but is **not yet actually wired** in this codebase — no `checkpoints` table exists in the live database.
 
 ## See Also
 

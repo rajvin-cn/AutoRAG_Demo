@@ -20,6 +20,11 @@ Use AWS ECS Fargate (serverless containers) for all backend and LangGraph worker
 - Container images must use immutable SHA tags in ECR — no `latest` tags in task definitions
 - Secrets must come from AWS Secrets Manager injected at task launch — never baked into task definition YAML
 - EKS migration becomes eligible only if compute/memory saturation sustained over 30 days at scale
+- **Corrected 26-Jul-2026**: the "FastAPI service and LangGraph worker tasks" isolation described in
+  the rationale above was the original Phase 1 target topology; the real, current deployment runs
+  LangGraph in-process inside the single FastAPI ECS service via `BackgroundTasks` — a separate
+  LangGraph worker ECS task does not exist yet (see `.claude/MEMORY.md` L-015). This does not change
+  the Fargate-over-Kubernetes decision itself, only the task-topology detail.
 
 ## See Also
 

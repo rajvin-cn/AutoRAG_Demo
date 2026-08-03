@@ -40,7 +40,7 @@ Threshold: **>= 0.85** for automatic promotion. Below 0.70 = hard block.
 
 - [ADR-011](011-frozen-value-governance-update.md) — 30-Jul-2026 threshold amendment (Faithfulness hard floor, adversarial pass rate)
 - [rules/50-rag-system.md](../rules/50-rag-system.md) — evaluation stack enforcement
-- [rules/80-testing-quality.md](../rules/80-testing-quality.md) — KPI targets (Recall@5 >= 0.85, Faithfulness >= 0.80)
+- [rules/80-testing-quality.md](../rules/80-testing-quality.md) — KPI targets (Recall@5 >= 0.80, alert-only, lowered from 0.85 on 30-Jul-2026; Faithfulness >= 0.80 production alert target)
 - [rules/86-cost-latency-monitoring.md](../rules/86-cost-latency-monitoring.md) — cost/latency penalty factors; CostGuardrail enforcement
 - [rules/evaluator-standards.md](../rules/evaluator-standards.md) — full evaluator governance (adversarial gate, HITL band, retry routing)
 - [specs/api-design.md](../specs/api-design.md) — `/api/v1/score/{run_id}` endpoint
