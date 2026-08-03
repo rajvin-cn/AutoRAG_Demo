@@ -17,6 +17,62 @@
 
 ---
 
+<a name="mvp-test-coverage-mapping"></a>
+## MVP Test Coverage Mapping
+
+The original 35 MVP validation test IDs (`MVP-01`...`MVP-35`) remain the **authoritative test
+cases** — this handbook is the operational guide testers actually follow to execute them. Rather
+than maintaining two independent checklists that would drift apart over time, each MVP test ID has
+been mapped to the specific checklist item in this guide that verifies it. This is a requirements
+traceability exercise, not a reduction in coverage: every one of the 35 tests below has an explicit
+home, including tests that previously had no checklist coverage at all (Golden Dataset management,
+MVP-22/MVP-23, is a new addition to Deeper Coverage — see below).
+
+| ID | Test | Priority | Mapped To |
+|---|---|---|---|
+| MVP-01 | Login | P0 | [Functional Checklist](#functional-checklist) — Login |
+| MVP-02 | Dashboard loads | P0 | [Functional Checklist](#functional-checklist) — Dashboard metrics |
+| MVP-03 | Navigation | P1 | [DevTools Checklist](#devtools-checklist) — page-by-page click-through |
+| MVP-04 | Create Pipeline | P0 | [Functional Checklist](#functional-checklist) — Pipeline creation |
+| MVP-05 | Configure Retrieval | P0 | [Functional Checklist](#functional-checklist) — Pipeline editing |
+| MVP-06 | Pipeline appears on Dashboard | P1 | [Functional Checklist](#functional-checklist) — Dashboard metrics |
+| MVP-07 | Upload PDF | P0 | [Functional Checklist](#functional-checklist) — Document upload; [Deeper Coverage](#deeper-coverage) — Uploads |
+| MVP-08 | OCR / Parsing | P0 | [Functional Checklist](#functional-checklist) — Document upload; [Deeper Coverage](#deeper-coverage) — Uploads |
+| MVP-09 | Chunk Generation | P0 | [Functional Checklist](#functional-checklist) — Document upload; [Deeper Coverage](#deeper-coverage) — Uploads |
+| MVP-10 | Embeddings | P0 | [Functional Checklist](#functional-checklist) — Document upload; [Deeper Coverage](#deeper-coverage) — Uploads |
+| MVP-11 | Documents List | P1 | [Deeper Coverage](#deeper-coverage) — Knowledge Base |
+| MVP-12 | Document Details | P1 | [Deeper Coverage](#deeper-coverage) — Knowledge Base |
+| MVP-13 | Ask Question (Retrieval) | P0 | [Functional Checklist](#functional-checklist) — Retrieval; [Deeper Coverage](#deeper-coverage) — Retrieval internals |
+| MVP-14 | Similarity Ranking | P1 | [Functional Checklist](#functional-checklist) — Retrieval; [Deeper Coverage](#deeper-coverage) — Retrieval internals |
+| MVP-15 | Source References | P1 | [Functional Checklist](#functional-checklist) — Retrieval; [Deeper Coverage](#deeper-coverage) — Retrieval internals |
+| MVP-16 | Generate Answer | P0 | [Functional Checklist](#functional-checklist) — Generation; [Deeper Coverage](#deeper-coverage) — Generation |
+| MVP-17 | Streaming Response | P2 | [Deeper Coverage](#deeper-coverage) — Generation |
+| MVP-18 | Run Evaluation | P0 | [Functional Checklist](#functional-checklist) — Evaluation |
+| MVP-19 | RAGAS Metrics | P0 | [Functional Checklist](#functional-checklist) — Evaluation |
+| MVP-20 | Unified Score | P0 | [Functional Checklist](#functional-checklist) — Evaluation |
+| MVP-21 | Evaluation History | P1 | [Functional Checklist](#functional-checklist) — Evaluation |
+| MVP-22 | Golden Dataset Management (create dataset) | P1 | [Deeper Coverage](#deeper-coverage) — Golden Datasets |
+| MVP-23 | Batch Evaluation Dataset Verification (run dataset) | P1 | [Deeper Coverage](#deeper-coverage) — Golden Datasets |
+| MVP-24 | Production Observation | P1 | [Deeper Coverage](#deeper-coverage) — Agents (Observer) |
+| MVP-25 | Retrieval Monitoring | P1 | [Deeper Coverage](#deeper-coverage) — Agents (Observer) |
+| MVP-26 | Failure Classification | P1 | [Deeper Coverage](#deeper-coverage) — Agents (Diagnoser) |
+| MVP-27 | Root Cause View | P1 | [Deeper Coverage](#deeper-coverage) — Agents (Diagnoser) |
+| MVP-28 | Generate Improvements | P1 | [Deeper Coverage](#deeper-coverage) — Agents (Improver) |
+| MVP-29 | Compare Variants | P2 | [Deeper Coverage](#deeper-coverage) — Agents (Improver) |
+| MVP-30 | Deploy Pipeline | P0 | [Deeper Coverage](#deeper-coverage) — Agents (Deployment) |
+| MVP-31 | Version History | P1 | [Deeper Coverage](#deeper-coverage) — Agents (Deployment) |
+| MVP-32 | Audit Log | P1 | [Functional Checklist](#functional-checklist) — Audit logs |
+| MVP-33 | Settings | P2 | [Functional Checklist](#functional-checklist) — Settings page |
+| MVP-34 | Health Check | P0 | [1. Pre-Test Checklist](#1-pre-test-checklist) — Health endpoint returns OK |
+| MVP-35 | End-to-End Flow (full lifecycle) | P0 | [Golden Path](#golden-path) — the entire 8-step sequence |
+
+**Coverage total**: 35/35 MVP tests mapped (13 P0, 17 P1, 5 P2) — see [Section 13, Test Coverage
+Summary](#13-release-readiness) for the same breakdown at sign-off time. This handbook is now the
+single, primary operational guide for executing MVP validation, while preserving full traceability
+to all 35 original MVP tests — a consolidation, not a reduction in testing.
+
+---
+
 <a name="quick-reference"></a>
 ## Quick Reference — Read This First
 
@@ -49,6 +105,7 @@
 
 ## Table of Contents
 
+- [MVP Test Coverage Mapping](#mvp-test-coverage-mapping)
 - [Quick Reference — Read This First](#quick-reference)
 - [Before You Start](#before-you-start)
 - [Testing Rules](#testing-rules)
