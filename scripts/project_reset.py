@@ -1,5 +1,5 @@
 """Full local environment reset -- automates every phase of
-"verification/AutoRAG Local Environment Reset Guide.md" (Phases 1-11).
+".personal/AutoRAG Local Environment Reset Guide.md" (Phases 1-11).
 
 Phase 12 (the manual MVP demo click-through: Login -> Configurator ->
 Upload -> Retrieval -> Evaluation -> ... -> Audit Log) is a human UI

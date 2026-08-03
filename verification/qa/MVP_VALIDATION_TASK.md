@@ -877,7 +877,7 @@ frontend and backend are wired together, distinct from the tester-facing section
 >
 > **26-Jul-2026 — schema corrections**: (1) migration head is now **0019**, not 0013/0016 as stated
 > in various places below (confirmed via `alembic current` this session — see
-> `verification/AutoRAG Local Environment Reset Guide.md`); (2) Layer 10's claim of a real
+> `.personal/AutoRAG Local Environment Reset Guide.md`); (2) Layer 10's claim of a real
 > `optimization_runs` table is wrong — a live `information_schema.tables` query found no such table
 > anywhere in the database; (3) the real schema also includes an entire golden-dataset/batch-
 > evaluation subsystem this checklist never mentions: `evaluation_datasets`,

@@ -308,6 +308,9 @@ project-guides/
 # `git rm --cached -r project_docs/archive` separately to untrack existing ones)
 project_docs/archive/
 
-# Local environment reset guide (personal reference — not committed,
-# 03-Aug-2026, per explicit user instruction)
-verification/AutoRAG Local Environment Reset Guide.md
+# Personal workspace -- runbooks, notes, scratch files, one-off scripts that
+# are the user's own tooling, not shared project infrastructure. Distinct
+# from scripts/ (tracked, CI/pre-commit/Makefile depend on it). Added
+# 03-Aug-2026: moved "AutoRAG Local Environment Reset Guide.md" here from
+# verification/ (previously ignored by exact filename at that path).
+.personal/

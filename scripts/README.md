@@ -39,7 +39,7 @@ scripts/
 ├── check-api-contract.ps1              # PowerShell: Same for Windows
 ├── check-alert-metrics.py              # Python: Fail if a Prometheus alert references a metric not declared in app/metrics.py (R-051 CI safeguard, 24-Jul-2026)
 ├── post_pr_update.py                   # Python: post-PR auto-update (stdlib only)
-├── project_reset.py                    # Python: full local env reset -- see verification/AutoRAG Local Environment Reset Guide.md (backend-only import, run via ../scripts/)
+├── project_reset.py                    # Python: full local env reset -- see .personal/AutoRAG Local Environment Reset Guide.md (backend-only import, run via ../scripts/)
 ├── reset_demo.py                       # Python: truncate runtime tables to a clean demo state (backend-only import, run via ../scripts/)
 ├── seed_demo.py                        # Python: recreate one clean demo pipeline via the real running API (backend-only import, run via ../scripts/)
 ├── cleanup_deleted_pipeline_chunks.py  # Python: purge pipeline_chunks/retrieval_chunks for soft-deleted pipelines (backend-only import, run via ../scripts/)
@@ -65,7 +65,7 @@ scripts/
 
 ## Full environment reset
 
-Automates every phase of `verification/AutoRAG Local Environment Reset Guide.md`
+Automates every phase of `.personal/AutoRAG Local Environment Reset Guide.md`
 (Phases 1-11 -- Phase 12, the manual MVP demo click-through, is printed as a
 checklist only). Broader than the demo reset below: also tears down/restarts
 Docker, wipes the golden-dataset/batch-evaluation tables `reset_demo.py`

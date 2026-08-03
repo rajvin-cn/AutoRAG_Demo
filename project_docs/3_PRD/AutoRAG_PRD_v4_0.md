@@ -522,7 +522,7 @@ Golden Dataset creation is optional for normal querying and Single Evaluation, a
 | MLflow | Experiment artifacts, parameter history | Docker container | ECS task + Supabase Storage backend |
 | Redis | Cache, rate limiting, short-lived coordination/locks only — **not** LangGraph checkpoint storage, **not** a job queue | Docker container (redis:7-alpine) | AWS ElastiCache (cache.t3.medium) |
 
-> **Corrected 26-Jul-2026**: a live `information_schema.tables` query against the real Supabase database (run during a full environment reset, see `verification/AutoRAG Local Environment Reset Guide.md`) found no `checkpoints` table and no `optimization_runs` table. LangGraph checkpoint persistence and dedicated Optimize-iteration history are described in earlier sections of this document as shipped v4.0 capabilities — they are **not yet actually present** in the live schema and should be treated as a documented gap, not a shipped feature, until a migration adds them.
+> **Corrected 26-Jul-2026**: a live `information_schema.tables` query against the real Supabase database (run during a full environment reset, see `.personal/AutoRAG Local Environment Reset Guide.md`) found no `checkpoints` table and no `optimization_runs` table. LangGraph checkpoint persistence and dedicated Optimize-iteration history are described in earlier sections of this document as shipped v4.0 capabilities — they are **not yet actually present** in the live schema and should be treated as a documented gap, not a shipped feature, until a migration adds them.
 
 
 ## 10.2  Key Database Tables

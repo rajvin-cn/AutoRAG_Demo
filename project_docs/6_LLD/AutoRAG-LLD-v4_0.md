@@ -106,7 +106,7 @@ Maps every architectural component to the LLD section where its implementation i
 >
 > **Corrected 26-Jul-2026** — confirmed via a live `information_schema.tables` query against the
 > real Supabase database (during a full environment reset, see
-> `verification/AutoRAG Local Environment Reset Guide.md`), the complete real table list is:
+> `.personal/AutoRAG Local Environment Reset Guide.md`), the complete real table list is:
 > `pipelines` (v4.0: + `active_config` JSONB), `pipeline_versions` (v4.0: `create_version()` bug
 > fixed — rows are now reliably inserted), **`pipeline_chunks`** (v4.0, migration 0016 — the shared,
 > version-partitioned vector store; previously missing from this list), `retrieval_chunks` (legacy,
