@@ -1,36 +1,31 @@
 # ADR-013: Canonical Pipeline Configuration Schema
 
-**Status**: Accepted — approved conceptually (07-Aug-2026), implementation starting per the rollout plan below | **Date**: 07-Aug-2026
-**Deciders**: Mahesh Kumar / Bhavesh Patel (approved with three additions incorporated: field ownership table §1b, three-state Active/Experimental/Planned classification §1a, and the governance rule §1c)
+**Status**: Accepted — approved with verified findings incorporated (07-Aug-2026); implementation resumes per the corrected rollout plan below | **Date**: 07-Aug-2026
+**Deciders**: Mahesh Kumar / Bhavesh Patel (approved 07-Aug-2026; a follow-up live-configuration trace the same day materially corrected this ADR's Context and canonical field list — see "Revision History" at the bottom)
 
 ## Context
 
-A functional audit of the Improver Workspace (07-Aug-2026, code-verified, not assumed) found that the frontend Configurator and backend Improver operate on **two non-overlapping configuration schemas**, not two implementations of the same one:
+A functional audit of the Improver Workspace (07-Aug-2026) found the frontend Configurator and backend Improver appeared to operate on two non-overlapping configuration schemas. A follow-up trace of the **live** configuration lifecycle (Configurator UI → API payload → backend persistence → runtime consumption, every hop file/line verified) corrected that picture substantially — the real situation is healthier than the initial audit suggested:
 
-| Backend `_VARIANT_PLAYBOOK` (`app/graph/nodes/improver.py`) | Frontend `deriveProposedConfig` (`lib/variant.ts`) |
-|---|---|
-| `chunk_size` | `chunk_strategy` *(only field shared by name)* |
-| `overlap` | `dense_weight` |
-| `child_chunk_size` | `hybrid_ratio` |
-| `k_value` | `reranker_enabled` |
-| `rerank_top_k` | `retrieval_k` |
-| `embedding_model` | |
-| `prompt_template_version` | |
+- **The live Configurator (`app/configurator/page.tsx`) is real, and every field it collects is genuinely persisted and genuinely consumed at runtime.** Traced end-to-end: UI field → `variant_config` payload key → `PATCH /pipelines/{id}` → `PipelineService.finalize_draft()` → `config_snapshot` → `get_active_config()` → real reads in `ingestion.py`/`builder.py`/`query.py`. Nine fields confirmed Active this way: `chunk_strategy`, `chunk_size`, `chunk_overlap`, `top_k`, `retrieval_mode`, `hyde_enabled`, `reranker_enabled`, `llm_provider`, `temperature`, `max_tokens`.
+- **`lib/wizard.ts` (which defines `dense_weight`/`hybrid_ratio` as part of a `RetrievalConfig` type) is dead code.** Confirmed via import trace: the only file that imports it is its own test file. The real Configurator page never imports it and has its own, separate, real `form` state.
+- **`dense_weight`/`hybrid_ratio` exist nowhere in the backend at all** (zero grep matches across `autorag-server/app`) **and appear in no live, rendered UI either** (only in the dead `lib/wizard.ts` and in the Improver Workspace's separate client-derived preview, `lib/variant.ts`). They are legacy/dead artifacts, not a live product surface that needs graceful deprecation.
+- **`reranker_enabled` was initially misclassified as non-functional** — corrected during the same trace: `app/graph/nodes/builder.py:79,273` and `app/routes/query.py:69,157,160` both read `variant_config.get("reranker_enabled", True)` and genuinely skip the reranking stage when `False`. The narrower real bug is that `app/routes/configurator.py:140` hardcodes `True` in one specific derived-config helper, discarding the wizard's real selection in that one path.
+- **The real gap is not "no shared schema" — it's naming drift on 2 of 9 real, active fields**, plus a handful of fields each producer proposes/collects that the other doesn't yet (incomplete overlap, not conflict):
 
-Deeper investigation found this is not a naming mismatch — it's a real persistence gap:
+| Concept | Configurator's real name | Improver's real name |
+|---|---|---|
+| Retrieval count | `top_k` | `k_value` |
+| Chunk overlap | `chunk_overlap` | `overlap` |
 
-- **`dense_weight` and `hybrid_ratio` exist nowhere in the backend at all.** A full-repo grep of `autorag-server/app` for both terms returns zero matches — no model field, no route, no service reads or writes them. They are pure Configurator-wizard client state with no backend counterpart and **no effect on real retrieval behavior today**.
-- **`reranker_enabled`'s only backend occurrence is a hardcoded `True`** in `app/routes/configurator.py:140` — not a real per-pipeline read/write of the wizard's selected value.
-- The real `Pipeline` database row has no `retrieval_config` column — `extractConfig()` (`lib/variant.ts:74-79`) has to default `dense_weight`/`hybrid_ratio`/`reranker_enabled`/`retrieval_k` to `RETRIEVAL_DEFAULTS` on every read, because there is nowhere real to read them from.
-- Conversely, the real backend Improver's `chunk_size`/`k_value`/`rerank_top_k`/`embedding_model`/`prompt_template_version` knobs have **no dedicated "current value" surfaced anywhere on the Improver Workspace page** for a user to compare against.
+`PipelineService.create_version()` (`pipeline_service.py:346-425`, the Improver's apply-path) already partially reconciles the first: `config.get("k_value") or config.get("top_k")` both write into the real, dedicated `retrieval_k` column. The second (`chunk_overlap`/`overlap`) is not yet reconciled — a real, small, verified bug: `create_version()` reads `config.get("overlap")` into the dedicated `chunk_overlap` column, so a Configurator-originated config (which writes the key as `chunk_overlap`) would not populate that column correctly if it ever flowed through this specific method.
 
-**What already exists and is real** (this is the foundation this ADR builds on, not a from-scratch design):
+**What already exists and is real** (the foundation this ADR builds on, not a from-scratch design):
 
 - `pipeline_versions` (`app/repositories/pipeline_version_repository.py:29-59`) already has real, typed, persisted columns: `chunk_strategy`, `embedding_model`, `chunk_size`, `chunk_overlap`, `retrieval_k`, plus a flexible `config_snapshot` JSONB catch-all column.
-- `PipelineService.create_version()` (`pipeline_service.py:346-425`) already partially reconciles the two naming schemes: it accepts the Improver's `config.get("k_value") or config.get("top_k")` and writes it into the real `retrieval_k` column — i.e., the persistence layer already anticipates one canonical name (`retrieval_k`) for a knob two different producers name differently.
-- `config_snapshot` is genuinely written on every version today (`pipeline_service.py:132-144, 424`), just with an ad-hoc, undefined key set (`{"chunk_strategy", "embedding_model"}` plus whatever `variant_config` happens to contain) — there is no schema validating what belongs in it.
+- `config_snapshot` is genuinely written on every version today (`pipeline_service.py:132-144, 255-258, 424`), just with an ad-hoc, undefined key set — there is no schema validating what belongs in it.
 
-This ADR proposes making that JSONB column's contents an actual defined schema, rather than inventing new database infrastructure.
+This ADR proposes making that JSONB column's contents an actual defined, versioned schema — using the **real, verified runtime field names** as canonical, not inventing new ones.
 
 ## Decision
 
@@ -41,125 +36,139 @@ PipelineConfiguration
 ├── chunking
 │   ├── chunk_strategy: str            (existing dedicated column, unchanged)
 │   ├── chunk_size: int                (existing dedicated column, unchanged)
-│   ├── chunk_overlap: int             (existing dedicated column, unchanged — renamed from "overlap" in improver.py's config dict)
-│   └── child_chunk_size: int | null   (new key in config_snapshot -- hierarchical chunking only)
+│   ├── chunk_overlap: int             (existing dedicated column -- canonical name; Improver's "overlap" is the one being normalized away, see §2 Naming Drift)
+│   └── child_chunk_size: int | null   (config_snapshot only -- hierarchical chunking)
 ├── retrieval
-│   ├── retrieval_k: int               (existing dedicated column, unchanged — canonical name for Improver's "k_value"/"top_k")
-│   ├── rerank_top_k: int              (new key in config_snapshot)
-│   ├── reranker_enabled: bool         (new key in config_snapshot -- REPLACES the hardcoded True in configurator.py)
-│   ├── dense_weight: float | null     (new key in config_snapshot -- see Deprecation below)
-│   └── hybrid_ratio: float | null     (new key in config_snapshot -- see Deprecation below)
+│   ├── retrieval_k: int               (existing dedicated column -- canonical name; Configurator's "top_k" and Improver's "k_value" both normalize to this, see §2)
+│   ├── retrieval_mode: "dense" | "hybrid"  (config_snapshot -- real, Configurator-only today)
+│   ├── hyde_enabled: bool             (config_snapshot -- real, Configurator-only today)
+│   ├── reranker_enabled: bool         (config_snapshot -- real; Configurator collects it, configurator.py:140's hardcoded True is the one real bug to fix)
+│   └── rerank_top_k: int | null       (config_snapshot -- Experimental, Improver-only today)
 ├── embeddings
 │   └── embedding_model: str           (existing dedicated column, unchanged)
 ├── generation
-│   ├── prompt_template_version: str   (new key in config_snapshot)
-│   └── llm_provider_order: str | null (optional override of CHAT_PROVIDER_ORDER -- Configurator already wires preferred_provider per ADR context; not new capability, just formalized here)
+│   ├── llm_provider: str | null       (config_snapshot -- real, Configurator-only today; maps to LLMService's preferred_provider)
+│   ├── temperature: float | null      (config_snapshot -- real, Configurator-only today)
+│   ├── max_tokens: int | null         (config_snapshot -- real, Configurator-only today)
+│   └── prompt_template_version: str | null  (config_snapshot -- Experimental, Improver-only today)
 ├── evaluation (ADR-012 integration point)
-│   └── judge_provider_order: str | null (optional override of JUDGE_PROVIDER_ORDER)
+│   └── judge_provider_order: str | null (config_snapshot -- Experimental; ADR-012's real JUDGE_PROVIDER_ORDER exists as a global env var, not yet a per-pipeline override)
 └── metadata
-    ├── schema_version: "1.0"          (new, mandatory -- see Migration below)
-    └── source: "configurator" | "improver" | "manual"  (new -- which producer wrote this version, for audit/debugging)
+    ├── schema_version: "1.0"          (mandatory -- see Migration below)
+    └── source: "configurator" | "improver" | "manual"  (which producer wrote this version)
 ```
 
-`chunk_strategy`, `chunk_size`, `chunk_overlap`, `retrieval_k`, `embedding_model` stay exactly where they are today (real, typed `pipeline_versions` columns) — this ADR does not touch them. Every other field lives inside `config_snapshot`, now with a **defined, versioned key set** instead of an ad-hoc union.
+`dense_weight` and `hybrid_ratio` are **not present in this schema at all** — see §2.
 
-### 1a. Field status — every field is Active, Experimental, or Planned, never unlabeled
+### 1a. Field status, with runtime + owner (revised, verified 07-Aug-2026)
 
-Per review: not every field is equal, and a product should never present a control users reasonably expect to have an effect when it doesn't. Every field in the canonical schema carries one of three states:
+- **Active** — persisted, consumed by at least one real runtime component, reproduced in Compare/Deploy.
+- **Experimental** — persisted, not yet consumed anywhere (or consumed only partially). Visible in Compare/version history (the value is real and stored) but should not be presented as equivalent to an Active field in any configuration UI.
+- **Deprecated** — a legacy/dead artifact, never part of the canonical schema. Must not reappear in any future field addition without a new, explicit ADR.
 
-- **Active** — persisted, consumed by at least one runtime component, and reproduced in Compare/Deploy. Safe to expose in the Configurator UI as a real, functioning control.
-- **Experimental** — persisted, but not yet consumed by any runtime component (or consumed by only one of several places it should be). Visible in Compare/version history (honest — the value is real and stored) but should be clearly marked in the Configurator UI as not yet affecting behavior, not silently presented as equivalent to an Active field.
-- **Planned** — not persisted, not consumed anywhere. **Must not appear in the Configurator UI at all** until it graduates to at least Experimental.
-
-| Field | Status | Consumed by |
-|---|---|---|
-| `chunk_strategy` | Active | `ingestion_node`/`compressor.py` |
-| `chunk_size` | Active | `compressor.py`'s `_compress_chunks()` token budget |
-| `chunk_overlap` | Active | chunking logic (builder/ingestion) |
-| `child_chunk_size` | Experimental | Only meaningful for hierarchical chunking; not yet read by a runtime consumer independent of `chunk_size` |
-| `retrieval_k` | Active | `SearchService`/`BuilderService`'s real top-k retrieval call |
-| `rerank_top_k` | Experimental | Persisted once widened `_VARIANT_PLAYBOOK` proposes it (§4); `RerankService` needs to actually read it from `config_snapshot` rather than a fixed default — real wiring work, not just a schema addition |
-| `reranker_enabled` | Experimental | Same — `RerankService`'s Cohere/BGE fallback selection needs to read this instead of always attempting rerank |
-| `embedding_model` | Active | `resolve_gemini()`/embedding pipeline |
-| `prompt_template_version` | Experimental | Persisted by Improver's `_VARIANT_PLAYBOOK` today, but `evaluator.py`'s generation prompt doesn't yet branch on this value — currently always the same template regardless |
-| `llm_provider_order` | Experimental | Configurator's existing `preferred_provider` wiring is real (ADR context) but not yet expressed as this canonical field name |
-| `judge_provider_order` | Experimental | ADR-012's real `JUDGE_PROVIDER_ORDER` exists as a global env var, not yet a per-pipeline override read from `config_snapshot` |
-| `dense_weight` | **Planned** | Nothing — remove from Configurator UI now (see below) |
-| `hybrid_ratio` | **Planned** | Nothing — remove from Configurator UI now (see below) |
+| Field | Status | Runtime? | Owner | Verified at |
+|---|---|---|---|---|
+| `chunk_strategy` | Active | Yes | Configurator + Improver | `ingestion.py` |
+| `chunk_size` | Active | Yes | Configurator + Improver | `ingestion.py:87` |
+| `chunk_overlap` | Active | Yes | Configurator + Improver | `ingestion.py:93` |
+| `retrieval_k` | Active | Yes | Shared (Configurator's `top_k` + Improver's `k_value`, both normalize here) | `builder.py:76`, `query.py:70` |
+| `retrieval_mode` | Active | Yes | Configurator | `builder.py:78`, `query.py:68` |
+| `hyde_enabled` | Active | Yes | Configurator | `builder.py:77` |
+| `reranker_enabled` | Active | Yes | Configurator | `builder.py:79,273`, `query.py:69,157,160` |
+| `rerank_top_k` | Experimental | Partial | Improver | Persisted by `_VARIANT_PLAYBOOK`; `RerankService` doesn't read it from `config_snapshot` yet |
+| `embedding_model` | Active | Yes | Configurator + Improver | `resolve_gemini()`/embedding pipeline |
+| `llm_provider` | Active | Yes | Configurator | `query.py:194` (`preferred_provider`) |
+| `temperature` | Active | Yes | Configurator | `query.py:193` |
+| `max_tokens` | Active | Yes | Configurator | `query.py:192` |
+| `prompt_template_version` | Experimental | Partial | Improver | Persisted by `_VARIANT_PLAYBOOK`; `evaluator.py`'s generation prompt doesn't branch on it yet |
+| `judge_provider_order` | Experimental | Partial | — | ADR-012's real env var exists; no per-pipeline override yet |
+| `dense_weight` | **Deprecated** | No | None | Dead code only (`lib/wizard.ts`) — never live |
+| `hybrid_ratio` | **Deprecated** | No | None | Dead code only (`lib/wizard.ts`) — never live |
 
 ### 1b. Ownership — which subsystem reads/writes each section
 
 | Section | Owner (writes) | Also reads |
 |---|---|---|
 | Chunking | Configurator, Improver | Compare, Deploy |
-| Retrieval | Configurator, Improver | Compare, Deploy |
+| Retrieval | Configurator (all Active fields), Improver (`rerank_top_k`, Experimental) | Compare, Deploy |
 | Embeddings | Configurator, Improver | Compare, Deploy |
-| Generation | Configurator | Improver (reads only, per §4's widening), Compare, Deploy |
-| Evaluation | Configurator | Compare, Deploy |
+| Generation | Configurator (all Active fields), Improver (`prompt_template_version`, Experimental) | Compare, Deploy |
+| Evaluation | — (not yet written by any producer; Experimental) | Compare, Deploy |
 | Metadata | Whichever subsystem creates the version (`source` field records which) | All |
 
 ### 1c. Governance rule for future fields
 
-Per review, this becomes a standing rule for any future addition to the canonical schema, not just this ADR's initial field set:
+> A field may only be added to the canonical `PipelineConfiguration` schema at **Active** status if it satisfies all three conditions: (1) it is persisted in `config_snapshot` or a dedicated column, (2) it is consumed by at least one real runtime component, and (3) it is reproduced in Compare and Deploy. A field satisfying only (1) is **Experimental**. `dense_weight`/`hybrid_ratio` are the standing example of what happens without this rule — a field must never be re-added as Active on the strength of a UI mockup alone.
 
-> A field may only be added to the canonical `PipelineConfiguration` schema at **Active** status if it satisfies all three conditions: (1) it is persisted in `config_snapshot` or a dedicated column, (2) it is consumed by at least one real runtime component, and (3) it is reproduced in Compare and Deploy. A field satisfying only (1) is **Experimental**. A field satisfying none is **Planned** and must not appear in any user-facing configuration UI.
+### 2. Naming drift — action item, not a design decision
 
-### 2. `dense_weight` / `hybrid_ratio` — Planned, remove from Configurator UI now
+Two real, active concepts have two names in the wild today. This ADR normalizes both to the Configurator's/dedicated-column's existing name (not inventing a third name):
 
-Kept in the canonical schema as `null`-able Planned fields (not deleted from the type, so a future ADR has a defined home to graduate them into) but, per review, **actively removed from the Configurator wizard's UI** in this ADR's rollout (not just relabeled) — a product should never present controls that imply an effect they don't have. Recommendation stands: **do not build real backend wiring for them in this ADR's scope** — hybrid dense/sparse weighting is a genuine retrieval-algorithm capability (`RerankService`/`SearchService` would need to actually consume these weights, which they don't today), not a config-plumbing fix. Flagged as a separate, future ADR ("Hybrid Retrieval Weight Tuning") if the product wants this control surfaced again, at which point it re-enters the UI as Experimental at minimum.
+| Canonical name | Retire | Where retired |
+|---|---|---|
+| `retrieval_k` | `top_k` (Configurator payload key), `k_value` (Improver's internal dict key) | `_VARIANT_PLAYBOOK`'s delta keys renamed to `retrieval_k`; Configurator's API payload key renamed `top_k` → `retrieval_k` (additive — see API Changes) |
+| `chunk_overlap` | `overlap` (Improver's internal dict key) | `_VARIANT_PLAYBOOK`'s delta keys renamed to `chunk_overlap`; fixes the real `create_version()` column-population bug found during the trace (§Context) as a side effect |
 
-### 3. Frontend: one config type, sourced from the real schema
+### 3. `dense_weight` / `hybrid_ratio` — Deprecated, not part of the canonical schema
 
-`lib/variant.ts`'s `PipelineConfig` interface is replaced by a single `PipelineConfiguration` TypeScript type mirroring the canonical schema above 1:1 (generated from the backend's Pydantic model where possible, matching CLAUDE.md §6 instruction 10's existing OpenAPI-type-generation discipline). `extractConfig()` reads the real `config_snapshot` (now always present and schema-conformant post-migration) instead of defaulting to `RETRIEVAL_DEFAULTS`.
+Not included in `PipelineConfiguration` at all (§1) — no `null`-able placeholder, no migration path assumed. They were never live product surface (dead code only), so there is nothing to gracefully deprecate in the UI — `lib/wizard.ts` can be deleted outright as unreachable code whenever convenient (low priority, does no active harm sitting unused). If hybrid dense/sparse weighting is wanted as a real feature later, it re-enters via a new, explicit ADR ("Hybrid Retrieval Weight Tuning") that also specifies how `RerankService`/`SearchService` will actually consume it — not a re-add to this schema.
 
-### 4. Improver: widen `_VARIANT_PLAYBOOK`'s scope, don't replace it
+### 4. Frontend: one config type, sourced from the real schema
 
-`_VARIANT_PLAYBOOK` (`improver.py:50-76`) already generates real, deterministic deltas — this ADR does not propose making it LLM-driven (per review: "I would not make this LLM-driven for MVP," agreed). It's extended to optionally propose deltas on the newly-canonical `reranker_enabled`/`rerank_top_k` fields where a failure code's remediation logically implies them (e.g. F-01 retrieval-miss already suggests "apply cross-encoder reranking" in its `remediation_hint` text today — the playbook currently can't actually propose that as a config delta because `reranker_enabled` isn't a knob it knows about).
+`lib/variant.ts`'s `PipelineConfig` interface (the Improver Workspace's client-side preview) is replaced by a single `PipelineConfiguration` TypeScript type mirroring §1 1:1 (generated from the backend's Pydantic model, CLAUDE.md §6 instruction 10). This is the type the real, live Configurator's fields should have been compared against all along — `extractConfig()`'s `RETRIEVAL_DEFAULTS` fallback (defaulting fields that were never real, per the dead-code finding) is removed entirely, not just relabeled.
 
-### 5. Frontend Configurator: writes the canonical schema, not ad-hoc fields
+### 5. Improver: widen `_VARIANT_PLAYBOOK`, rename its keys, don't replace its logic
 
-The Configurator wizard's save step writes a full `config_snapshot` conforming to the schema above (`schema_version: "1.0"`, `source: "configurator"`) instead of today's implicit `{"chunk_strategy", "embedding_model"}` pair. The wizard's `dense_weight`/`hybrid_ratio` UI controls (sliders/inputs) are removed in this same step, per §2 and the review's explicit instruction — not hidden behind a flag, not relabeled, actually removed until a future ADR graduates them to at least Experimental.
+`_VARIANT_PLAYBOOK` (`improver.py:50-76`) stays fully deterministic (no LLM, per review — "enterprise software," agreed). Two changes: (a) rename `k_value`→`retrieval_k`, `overlap`→`chunk_overlap` per §2; (b) optionally propose deltas on `reranker_enabled` where a failure code's existing `remediation_hint` text already implies it (e.g. F-01's hint already says "apply cross-encoder reranking" but the playbook has no knob for it today).
 
-### 6. Compare / Deploy: read one schema, not two
+### 6. Frontend Configurator: writes the canonical schema
 
-`VersionComparison.tsx`'s existing `extractConfigView()` (already reads real `config_snapshot`, per this session's earlier P0-3 fix precedent) needs no structural change — it already diffs whatever is in `config_snapshot`. Once every writer conforms to the canonical schema, its diff output becomes complete and consistent across every version, regardless of whether that version was created by the Configurator or applied from an Improver candidate.
+The Configurator wizard's save step (`app/configurator/page.tsx`'s launch handler) writes a full `config_snapshot` conforming to §1 (`schema_version: "1.0"`, `source: "configurator"`) instead of today's ad-hoc union. The `top_k` payload key is renamed `retrieval_k` per §2. `configurator.py:140`'s hardcoded `reranker_enabled: True` is fixed to pass the wizard's real selection through.
+
+### 7. Compare / Deploy: read one schema, not two
+
+`VersionComparison.tsx`'s existing `extractConfigView()` (already reads real `config_snapshot`) needs no structural change — it already diffs whatever is in `config_snapshot`. Once every writer conforms to the canonical schema and naming, its diff output becomes complete and consistent regardless of whether a version came from the Configurator or an applied Improver candidate.
 
 ## Database Changes
 
-**None required.** `config_snapshot` (JSONB) and all five dedicated columns already exist on `pipeline_versions` (confirmed via `pipeline_version_repository.py`). This is a **contract change, not a schema migration** — no Alembic migration, no new column, no frozen-contract violation (`DB_SCHEMA.md` untouched).
+**None required.** `config_snapshot` (JSONB) and all five dedicated columns already exist on `pipeline_versions`. This is a **contract change, not a schema migration** — no Alembic migration, no frozen-contract violation (`DB_SCHEMA.md` untouched).
 
 ## API Changes
 
-- `POST /pipelines/{id}` (create) and `POST /pipelines/{id}/apply-improvement`: both already accept a `config`/`variant_config` dict passed straight into `config_snapshot` — no route signature change, only a stricter, documented shape for what that dict should contain going forward.
-- `GET /improve/{run_id}`: candidate `config` payloads should conform to the same canonical shape once `_VARIANT_PLAYBOOK` is widened (Decision §4) — additive, backward compatible (existing consumers reading `chunk_size`/`k_value`/etc. keep working; new keys are additive).
-- No version bump needed (Rule 35) — purely additive fields, no existing field renamed or removed. (`overlap` → `chunk_overlap` in the Improver's internal delta dict is the one rename, and it's backend-internal — the persisted column has always been named `chunk_overlap`, so this actually *removes* an existing naming inconsistency rather than introducing one.)
+- `PATCH /pipelines/{id}` (Configurator finalize) and `POST /pipelines/{id}/apply-improvement`: both already accept a `variant_config`/`config` dict passed straight into `config_snapshot` — no route signature change. The one payload-shape change: the Configurator's `finalizePipeline()` client call renames its `top_k` key to `retrieval_k` (§2) — additive/renamed field, not a removed one; `variant_config` is an untyped `dict` at the route layer (`PipelineFinalizeRequest.variant_config: dict | None`), so this needs no backend schema version bump, only a frontend + `_VARIANT_PLAYBOOK` key-name update on the same day to avoid a window where the two disagree.
+- `GET /improve/{run_id}`: candidate `config` payloads conform to the same canonical shape once `_VARIANT_PLAYBOOK` is renamed (§5) — additive, backward compatible.
+- No version bump needed (Rule 35) — the `chunk_overlap`/`retrieval_k` renames are backend/payload-internal key names, not renamed *response* fields any external consumer reads by the old name today (confirmed: `create_version()` already accepts both `k_value` and `top_k` defensively, so a rename doesn't break that call site either).
 
 ## Migration Strategy — backward compatible, zero downtime
 
-1. **Add `schema_version` handling defensively first**: every reader (`extractConfig()`, `VersionComparison.tsx`, `_VARIANT_PLAYBOOK` consumers) treats a missing/absent `schema_version` key as `"0"` (today's ad-hoc, undefined shape) and falls back to current defensive-default behavior exactly as it does today. No historical `pipeline_versions` row needs a backfill — old rows simply keep reading as "legacy shape" forever, honestly, never silently reinterpreted.
-2. **New writers (Configurator save, Improver apply) start writing `schema_version: "1.0"` conformant snapshots** — this is the only behavior change, and it's purely additive (new versions only; no UPDATE to historical rows).
-3. **Frontend types/generated-api.ts regenerated** once the backend Pydantic model for the canonical schema exists (CLAUDE.md §6 instruction 10).
-4. **No backfill migration, no downtime, no breaking change** — this is deliberately structured so implementation can proceed in the same additive, reversible style as ADR-012 (new capability, old behavior preserved for anything that doesn't opt into the new shape).
+1. **`schema_version` handled defensively first**: every reader treats a missing/absent `schema_version` key as legacy shape and falls back to today's defensive-default behavior exactly as now. No historical `pipeline_versions` row needs a backfill.
+2. **New writers (Configurator save, Improver apply) start writing `schema_version: "1.0"` conformant snapshots with the renamed, canonical keys** — additive, new versions only.
+3. **`types/generated-api.ts` regenerated** once the backend Pydantic model exists (CLAUDE.md §6 instruction 10).
+4. **No backfill migration, no downtime, no breaking change** — same additive, reversible discipline as ADR-012.
 
-## Rollout Plan
+## Rollout Plan (revised 07-Aug-2026 after the live-configuration trace)
 
-1. Define the canonical `PipelineConfiguration` Pydantic model (backend) + regenerate the matching TypeScript type.
-2. Update `PipelineService.create_version()`/pipeline-creation path to write `schema_version: "1.0"` conformant `config_snapshot`.
-3. Update the Configurator wizard's save step to write the full canonical shape (including real `reranker_enabled`/`rerank_top_k`, replacing the `configurator.py:140` hardcoded `True`).
-4. Widen `_VARIANT_PLAYBOOK` to propose deltas on the newly-canonical retrieval fields where a failure code's existing remediation text already implies them.
-5. Replace `lib/variant.ts`'s `deriveProposedConfig()` fallback role: once real backend `config_snapshot` data exists for a pipeline, `ImproverWorkspace.tsx` renders directly from `GET /improve/{run_id}`'s real candidates against the real current `config_snapshot` — `deriveProposedConfig()` only fires when a pipeline has no schema-conformant config yet (a genuine legacy/offline fallback, not a competing system).
-6. Live-verify: create a pipeline via Configurator, run an evaluation, apply an Improver candidate, confirm Compare shows one coherent, complete diff — not two disagreeing systems.
+1. ✅ **Done** — Define the canonical `PipelineConfiguration` Pydantic model (`app/schemas/pipeline_configuration.py`), with the verified Active/Experimental/Deprecated status per field.
+2. Fix the naming drift (§2): rename `_VARIANT_PLAYBOOK`'s `k_value`→`retrieval_k`, `overlap`→`chunk_overlap`; rename the Configurator's payload key `top_k`→`retrieval_k`; fix `create_version()`'s `config.get("overlap")` read.
+3. Wire canonical `config_snapshot` writes: Configurator's finalize step + `create_version()` both write `schema_version: "1.0"`-conformant snapshots using the real field names from §1 — including fixing `configurator.py:140`'s hardcoded `reranker_enabled: True`.
+4. Widen `_VARIANT_PLAYBOOK` to optionally propose `reranker_enabled` deltas where a failure code's remediation already implies it (§5).
+5. Frontend: replace `lib/variant.ts`'s `PipelineConfig` with the generated canonical type; `ImproverWorkspace.tsx` renders from real `GET /improve/{run_id}` + real current `config_snapshot`, not a client-side re-derivation.
+6. Live-verify: create a pipeline via Configurator, run an evaluation, apply an Improver candidate, confirm Compare shows one coherent, complete diff.
 
-Each step ships and is verified independently, same discipline as ADR-012's rollout — no big-bang cutover.
+Each step ships and is verified independently — no big-bang cutover.
 
 ## Consequences
 
-- **Resolves the audit's core finding**: one canonical source of truth for pipeline configuration, read by Configurator, Improver, Compare, and Deploy alike — no duplicate business logic, no silent schema drift six months from now.
-- **`dense_weight`/`hybrid_ratio` stay non-functional** until a separate, explicit ADR wires them into real retrieval logic — this ADR only stops the schema *pretending* they're already real; it doesn't pretend to fix hybrid-weight tuning itself (out of scope, flagged honestly).
-- **Improver Workspace UI redesign stays paused** until this ADR is accepted and at least rollout steps 1-4 are live — per explicit instruction, no UI workaround ships in the meantime.
-- Widening `_VARIANT_PLAYBOOK` (§4) is the one piece of real new backend logic this ADR requires, beyond schema/persistence work — everything else is making existing real capability consistently reachable, not adding new intelligence.
+- **The situation is materially better than the initial audit suggested**: one real, live, functioning architecture (Configurator → `variant_config` → `config_snapshot` → runtime), one confirmed-dead frontend artifact safe to delete later, two real naming inconsistencies that are straightforward renames, and a small number of genuinely Experimental/partial fields — not three competing configuration models.
+- `dense_weight`/`hybrid_ratio` are Deprecated outright, not deferred with a placeholder — they were never real product surface.
+- Improver Workspace UI redesign stays paused until rollout steps 2-4 land, per standing instruction.
+
+## Revision History
+
+- **07-Aug-2026 (original)**: Drafted from the Improver Workspace audit's finding of "two non-overlapping schemas." Proposed `dense_weight`/`hybrid_ratio` as Planned (kept, hidden from UI). Classified `reranker_enabled` as Experimental.
+- **07-Aug-2026 (this revision)**: A live-configuration trace (Configurator UI → payload → backend → runtime, every hop verified) found: (1) the real Configurator page is fully functional across 9 fields, not partially fake; (2) `lib/wizard.ts` (source of `dense_weight`/`hybrid_ratio`) is dead code, never rendered; (3) `reranker_enabled` is genuinely Active, not Experimental — the original audit's classification was wrong; (4) the real gap is naming drift on 2 fields (`retrieval_k`/`top_k`/`k_value`, `chunk_overlap`/`overlap`), not a missing shared architecture. Canonical field list, status table, and rollout plan updated to match verified reality; `dense_weight`/`hybrid_ratio` reclassified Deprecated (removed from the schema entirely, not kept as hidden Planned fields).
 
 ## See Also
 
 - [ADR-012](012-ai-component-configuration.md) — same additive, backward-compatible, "old behavior preserved by default" rollout discipline this ADR follows
-- `autorag-server/app/services/pipeline_service.py`, `app/repositories/pipeline_version_repository.py`, `app/graph/nodes/improver.py`, `autorag-client/lib/variant.ts`, `autorag-client/components/improver/ImproverWorkspace.tsx` — files this ADR's rollout will touch
+- `autorag-server/app/services/pipeline_service.py`, `app/repositories/pipeline_version_repository.py`, `app/graph/nodes/improver.py`, `app/graph/nodes/builder.py`, `app/routes/query.py`, `app/routes/configurator.py`, `autorag-client/app/configurator/page.tsx`, `autorag-client/lib/variant.ts`, `autorag-client/components/improver/ImproverWorkspace.tsx` — files this ADR's rollout touches

@@ -1,4 +1,5 @@
-"""Canonical Pipeline Configuration schema (ADR-013, 07-Aug-2026).
+"""Canonical Pipeline Configuration schema (ADR-013, 07-Aug-2026, revised
+same day after a live-configuration trace -- see ADR-013's Revision History).
 
 Single source of truth for pipeline configuration, persisted into the
 already-real `pipeline_versions.config_snapshot` JSONB column (no DB
@@ -7,13 +8,16 @@ Improver, Compare, and Deploy all read/write this shape instead of each
 maintaining an independent, drifting config model.
 
 Field status discipline (ADR-013 governance rule, §1c): every field is
-Active, Experimental, or Planned. A field may only be Active if it (1) is
+Active, Experimental, or Deprecated. A field may only be Active if it (1) is
 persisted here, (2) is consumed by at least one real runtime component, and
 (3) is reproduced in Compare/Deploy. Satisfying only (1) is Experimental.
-Satisfying none is Planned -- Planned fields must never appear in a
-user-facing configuration UI (ADR-013 §1a/§2 -- dense_weight/hybrid_ratio
-are the current Planned fields, removed from the Configurator wizard's UI
-as part of this same rollout).
+`dense_weight`/`hybrid_ratio` are the standing Deprecated example -- traced
+to `autorag-client/lib/wizard.ts`, confirmed dead code (only its own test
+file imports it; the real Configurator page never does), never real product
+surface. They are not fields on this model at all -- not kept as hidden
+placeholders. A future "Hybrid Retrieval Weight Tuning" ADR would introduce
+them fresh, with real RerankService/SearchService consumption specified,
+not just re-add them here.
 
 Backward compatibility: `schema_version` is the only mandatory metadata
 field. Any `config_snapshot` written before this schema existed has no
@@ -35,32 +39,42 @@ SCHEMA_VERSION: Literal["1.0"] = "1.0"
 class ChunkingConfig(BaseModel):
     """Owner: Configurator + Improver (ADR-013 §1b)."""
 
-    chunk_strategy: str = "semantic"  # Active -- ingestion_node/compressor.py
-    chunk_size: int = 512  # Active -- compressor.py's _compress_chunks() token budget
-    chunk_overlap: int = 64  # Active -- chunking logic (builder/ingestion)
+    chunk_strategy: str = "semantic"  # Active -- ingestion.py
+    chunk_size: int = 512  # Active -- ingestion.py:87
+    # Active -- canonical name (ingestion.py:93); Improver's internal delta
+    # dict previously used "overlap" -- ADR-013 §2 naming-drift fix.
+    chunk_overlap: int = 64
     # Experimental -- only meaningful for hierarchical chunking; not yet read
     # by a runtime consumer independent of chunk_size.
     child_chunk_size: int | None = None
 
 
 class RetrievalConfig(BaseModel):
-    """Owner: Configurator + Improver (ADR-013 §1b).
+    """Owner: Configurator (all Active fields) + Improver (`rerank_top_k`,
+    Experimental) -- ADR-013 §1b.
 
-    dense_weight/hybrid_ratio are deliberately NOT fields here -- ADR-013
-    §2 classifies them Planned (zero backend consumers, confirmed via a
-    full-repo grep) and removes them from the Configurator UI in this same
-    rollout. They re-enter this model only if a future "Hybrid Retrieval
-    Weight Tuning" ADR actually wires them into RerankService/SearchService.
+    dense_weight/hybrid_ratio are deliberately NOT fields here -- see this
+    module's docstring. They were never real product surface.
     """
 
-    retrieval_k: int = 10  # Active -- SearchService/BuilderService's real top-k retrieval call
-    # Experimental -- persisted once the widened _VARIANT_PLAYBOOK proposes
-    # it (ADR-013 §4); RerankService needs to actually read this from
-    # config_snapshot rather than a fixed default before it can be Active.
+    # Active -- canonical name (builder.py:76, query.py:70); Configurator's
+    # real payload key was "top_k" and Improver's internal dict key was
+    # "k_value" -- both normalize here (ADR-013 §2).
+    retrieval_k: int = 10
+    # Active -- Configurator-only today (builder.py:78, query.py:68).
+    retrieval_mode: Literal["dense", "hybrid"] = "hybrid"
+    # Active -- Configurator-only today (builder.py:77).
+    hyde_enabled: bool = False
+    # Active -- verified 07-Aug-2026 via full-repo grep: builder.py:79,273
+    # and query.py:69,157,160 both read variant_config.get("reranker_enabled",
+    # True) and genuinely skip the reranking stage when False. The narrower
+    # real bug (fixed in this rollout) is app/routes/configurator.py:140
+    # hardcoding True in one derived-config helper, discarding the wizard's
+    # real selection there specifically.
+    reranker_enabled: bool = True
+    # Experimental -- persisted by Improver's _VARIANT_PLAYBOOK today;
+    # RerankService doesn't read this from config_snapshot yet.
     rerank_top_k: int | None = None
-    # Experimental -- same: RerankService's Cohere/BGE fallback selection
-    # needs to read this instead of always attempting rerank.
-    reranker_enabled: bool | None = None
 
 
 class EmbeddingsConfig(BaseModel):
@@ -70,18 +84,22 @@ class EmbeddingsConfig(BaseModel):
 
 
 class GenerationConfig(BaseModel):
-    """Owner: Configurator; Improver reads only (ADR-013 §1b/§4)."""
+    """Owner: Configurator (all Active fields) + Improver (`prompt_template_version`,
+    Experimental) -- ADR-013 §1b."""
 
+    # Active -- Configurator-only today (query.py:194, as preferred_provider).
+    llm_provider: str | None = None
+    # Active -- Configurator-only today (query.py:193).
+    temperature: float | None = None
+    # Active -- Configurator-only today (query.py:192).
+    max_tokens: int | None = None
     # Experimental -- persisted by Improver's _VARIANT_PLAYBOOK today, but
-    # evaluator.py's generation prompt doesn't yet branch on this value.
+    # evaluator.py's generation prompt doesn't branch on this value yet.
     prompt_template_version: str | None = None
-    # Experimental -- Configurator's existing preferred_provider wiring is
-    # real, not yet expressed under this canonical field name.
-    llm_provider_order: str | None = None
 
 
 class EvaluationConfig(BaseModel):
-    """Owner: Configurator (ADR-013 §1b)."""
+    """Owner: none yet -- Experimental (ADR-013 §1b)."""
 
     # Experimental -- ADR-012's real JUDGE_PROVIDER_ORDER exists as a global
     # env var today, not yet a per-pipeline override read from here.

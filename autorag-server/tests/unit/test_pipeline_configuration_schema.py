@@ -33,14 +33,32 @@ def test_default_configuration_matches_real_dedicated_column_defaults() -> None:
     assert config.embeddings.embedding_model == "gemini-embedding-2"
 
 
-def test_planned_fields_are_not_present_on_retrieval_config() -> None:
-    """dense_weight/hybrid_ratio are ADR-013 §2's Planned fields -- confirmed
-    absent from RetrievalConfig entirely (not just unset), since a Planned
-    field must not appear anywhere a real config could be mistaken for
-    persisting it."""
+def test_deprecated_fields_are_not_present_on_retrieval_config() -> None:
+    """dense_weight/hybrid_ratio are ADR-013's Deprecated fields -- traced to
+    dead code (lib/wizard.ts, never imported by the real Configurator page)
+    and confirmed absent from RetrievalConfig entirely, not just unset."""
     config = PipelineConfiguration()
     assert not hasattr(config.retrieval, "dense_weight")
     assert not hasattr(config.retrieval, "hybrid_ratio")
+
+
+def test_active_retrieval_fields_verified_07_aug_trace() -> None:
+    """retrieval_mode/hyde_enabled/reranker_enabled -- all Active per the
+    07-Aug-2026 live-configuration trace (builder.py/query.py real reads),
+    not Experimental as the original (pre-trace) audit assumed."""
+    config = PipelineConfiguration()
+    assert config.retrieval.retrieval_mode == "hybrid"
+    assert config.retrieval.hyde_enabled is False
+    assert config.retrieval.reranker_enabled is True
+
+
+def test_active_generation_fields_verified_07_aug_trace() -> None:
+    """llm_provider/temperature/max_tokens -- all Active, Configurator-only
+    today (query.py:192-194), added to GenerationConfig after the trace."""
+    config = PipelineConfiguration()
+    assert config.generation.llm_provider is None  # no default -- real value comes from the wizard
+    assert config.generation.temperature is None
+    assert config.generation.max_tokens is None
 
 
 def test_is_legacy_snapshot_true_for_none() -> None:
