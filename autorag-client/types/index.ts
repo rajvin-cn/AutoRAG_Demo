@@ -377,6 +377,18 @@ export interface ImproverCandidate {
   score_delta: number;
   selected: boolean;
   mlflow_run_id: string | null;
+  /** Step 3 (ADR-013, 07-Aug-2026): real, deterministic explanation text
+   * improver_node computed -- null only for a run persisted before this
+   * field existed, never fabricated client-side. */
+  reason: string | null;
+  /** Qualitative only -- e.g. "Higher latency and cost from retrieving more
+   * chunks." Never a fabricated precise number (no "+180ms"): nothing in
+   * this codebase benchmarks a latency/cost delta for a hypothetical
+   * config change. */
+  trade_offs: string[] | null;
+  /** The canonical field names this candidate's delta actually touched --
+   * drives which rows the Current/Proposed diff highlights. */
+  changed_fields: string[] | null;
 }
 
 export interface ImprovementResponse {
@@ -384,6 +396,10 @@ export interface ImprovementResponse {
   pipeline_id: string;
   status: string;
   current_score: number | null;
+  /** Step 3: the pipeline's real, live active config (PipelineConfiguration,
+   * ADR-013) -- what a fresh run would actually use right now. Null only
+   * when the pipeline genuinely has no config_snapshot yet. */
+  current_config: Record<string, unknown> | null;
   variant_id: string | null;
   variant_config: Record<string, unknown> | null;
   improvement_attempt: number;

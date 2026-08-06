@@ -13,6 +13,7 @@ from app.auth.schemas import AuthenticatedUser
 from app.core.database import get_db
 from app.core.dependencies import get_organization_id, get_trace_id
 from app.repositories.evaluation_repository import EvaluationRepository
+from app.services.pipeline_service import PipelineService
 
 logger = structlog.get_logger(__name__)
 
@@ -67,6 +68,15 @@ async def get_improvement(
     # score_type is "estimated" not "measured": the Improver's per-candidate
     # unified_score is a deterministic heuristic (_SCORE_DELTA_ESTIMATES), not
     # a live re-evaluation of that config — see METRICS_WIRING_MATRIX.md.
+    #
+    # reason/trade_offs/changed_fields (Step 3, ADR-013, 07-Aug-2026): real,
+    # deterministic text improver_node already computed and persisted in
+    # improver_candidates -- surfaced here rather than the frontend
+    # re-deriving its own guess at why a candidate was proposed
+    # (lib/variant.ts's deriveProposedConfig(), now demoted to an offline
+    # fallback only -- see ImproverWorkspace.tsx). .get() with no fabricated
+    # default: an older persisted run (before this field existed) correctly
+    # returns None here, not an invented reason.
     candidates_out = (
         [
             {
@@ -77,11 +87,24 @@ async def get_improvement(
                 "score_delta": c.get("score_delta"),
                 "selected": bool(c.get("is_winner")),
                 "mlflow_run_id": c.get("mlflow_run_id"),
+                "reason": c.get("reason"),
+                "trade_offs": c.get("trade_offs"),
+                "changed_fields": c.get("changed_fields"),
             }
             for c in candidates
         ]
         if candidates is not None
         else None
+    )
+
+    # current_config (Step 3): the pipeline's real, live active config --
+    # what a fresh run would actually use right now -- so the UI can diff
+    # each candidate against real current values instead of re-deriving its
+    # own guess. None (never fabricated) if the pipeline genuinely has no
+    # config_snapshot yet (e.g. never finalized past the Configurator draft).
+    current_config = await PipelineService(db).get_active_config(
+        pipeline_id=str(run.pipeline_id),
+        organization_id=organization_id,
     )
 
     return {
@@ -91,6 +114,7 @@ async def get_improvement(
             "pipeline_id": str(run.pipeline_id),
             "status": run.status,
             "current_score": float(run.unified_score) if run.unified_score is not None else None,
+            "current_config": current_config,
             "variant_id": variant_id,
             "variant_config": variant_config,
             "improvement_attempt": improvement_attempt,

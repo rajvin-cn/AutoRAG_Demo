@@ -177,30 +177,52 @@ export function ImproverWorkspace() {
             hasGeneratedVariant={Boolean(improvement)}
           />
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <Section id="improve-current" title="Current Configuration">
-              <CurrentConfiguration version={String(pipeline.current_version)} config={current} score={score} />
-            </Section>
-            <Section id="improve-recs" title="Recommended Changes">
-              <RecommendationList recommendations={derived.recommendations} />
-            </Section>
-          </div>
+          <Section id="improve-current" title="Current Configuration">
+            <CurrentConfiguration version={String(pipeline.current_version)} config={current} score={score} />
+          </Section>
 
-          <Section
-            id="improve-compare"
-            title="Configuration Comparison"
-            description="Compare the current pipeline configuration with the Improver's proposed changes."
-          >
-            {derived.changedKeys.length === 0 && (
-              <p className="mb-2 text-xs text-text-3">
-                No configuration changes are proposed for this evaluation run.
-              </p>
+          {/* Step 3 (ADR-013, 07-Aug-2026): the Improver Agent's real,
+              backend-scored candidates are now the PRIMARY recommendation
+              view -- each shows real Current -> Proposed values, a real
+              reason, and a real (qualitative-only, never fabricated)
+              trade-off, all sourced from GET /improve/{run_id}. The
+              client-side derivation below (lib/variant.ts) is now shown
+              ONLY as an offline fallback when the backend genuinely has no
+              candidates yet -- it no longer competes with real data on the
+              same page. */}
+          <Section id="improve-agent-output" title="Recommended Changes">
+            {improvement?.candidates && improvement.candidates.length > 0 ? (
+              <ImproverAgentOutput improvement={improvement} pipelineId={pipeline.id} onApplied={refetch} />
+            ) : (
+              <>
+                <p className="mb-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm text-text-2">
+                  The Improver agent has not yet generated a backend-scored candidate for this
+                  evaluation run. The recommendations below are an offline, client-side estimate
+                  derived from Diagnoser&apos;s findings — not a backend-scored candidate, and not
+                  applicable via the Apply button above.
+                </p>
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                  <Section id="improve-recs-fallback" title="Client-Side Estimate">
+                    <RecommendationList recommendations={derived.recommendations} />
+                  </Section>
+                  <Section
+                    id="improve-compare-fallback"
+                    title="Configuration Comparison (offline estimate)"
+                  >
+                    {derived.changedKeys.length === 0 && (
+                      <p className="mb-2 text-xs text-text-3">
+                        No configuration changes are proposed for this evaluation run.
+                      </p>
+                    )}
+                    <ComparisonTable
+                      current={current}
+                      proposed={derived.proposed}
+                      changedKeys={derived.changedKeys}
+                    />
+                  </Section>
+                </div>
+              </>
             )}
-            <ComparisonTable
-              current={current}
-              proposed={derived.proposed}
-              changedKeys={derived.changedKeys}
-            />
           </Section>
 
           <Section
@@ -209,18 +231,6 @@ export function ImproverWorkspace() {
             description="Current pipeline performance before any optimization is applied. Predicted improvements become available once the proposed variant is evaluated."
           >
             <PredictedImprovements score={score} hasProposedChanges={derived.changedKeys.length > 0} />
-          </Section>
-
-          <Section id="improve-agent-output" title="Improver Agent Output (real, backend-scored)">
-            {improvement ? (
-              <ImproverAgentOutput improvement={improvement} pipelineId={pipeline.id} onApplied={refetch} />
-            ) : (
-              <p className="rounded-xl border border-border bg-card p-6 text-sm text-text-3">
-                The Improver agent has not yet generated an optimized pipeline for this evaluation run.
-                The recommendations above are derived client-side from Diagnoser&apos;s findings; a
-                backend-scored candidate will appear here once the Improver agent completes.
-              </p>
-            )}
           </Section>
 
           <EvaluationQueue

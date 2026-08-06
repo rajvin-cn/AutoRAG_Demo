@@ -135,6 +135,87 @@ _SCORE_DELTA_ESTIMATES: dict[str, list[float]] = {
     "F-05": [0.08, 0.06, 0.07],
 }
 
+# Step 3 (07-Aug-2026): human-readable rationale for each variant, matching
+# the literal delta applied above -- real, deterministic text describing WHY
+# this specific variant was proposed, not a fabricated explanation. Threaded
+# through to GET /improve/{run_id} so the UI can show "Reason" per candidate
+# instead of just a bare config diff.
+_VARIANT_RATIONALE: dict[str, list[str]] = {
+    "F-01": [
+        "Increase retrieval_k to surface more candidate chunks.",
+        "Switch to hierarchical chunking for better structural context.",
+        "Increase retrieval_k and overlap to reduce missed chunk boundaries.",
+    ],
+    "F-02": [
+        "Reduce retrieval_k and add reranking to shrink context while keeping the most relevant chunks.",
+        "Reduce retrieval_k and chunk_size to fit within the token budget.",
+        "Moderately reduce retrieval_k and chunk_size, and add reranking.",
+    ],
+    "F-03": [
+        "Use a stricter grounding prompt and reduce chunk size for tighter, more verifiable context.",
+        "Reduce chunk size and add overlap to improve context precision.",
+        "Combine a stricter grounding prompt with smaller, overlapping chunks.",
+    ],
+    "F-04": [
+        "Increase chunk size and overlap to capture more context per chunk.",
+        "Retrieve more chunks and increase chunk size to close context gaps.",
+        "Substantially increase chunk size and retrieval_k.",
+    ],
+    "F-05": [
+        "Reduce retrieval_k and reranking scope to cut latency.",
+        "Reduce retrieval_k to cut retrieval and LLM input processing time.",
+        "Reduce reranking scope and retrieval_k.",
+    ],
+}
+
+# Step 3: qualitative, deterministic trade-off text per canonical field and
+# direction of change -- NEVER a fabricated precise number (e.g. "+180ms").
+# Nothing in this codebase benchmarks or predicts a latency/cost delta for a
+# hypothetical config change, so any numeric trade-off would be invented,
+# not measured. This describes the real, known operational trade-off of the
+# knob itself, honestly qualitative.
+_KNOWN_TRADEOFFS: dict[str, dict[str, str]] = {
+    "retrieval_k": {
+        "increase": "Higher latency and cost from retrieving more chunks.",
+        "decrease": "Risk of missing relevant context.",
+    },
+    "chunk_size": {
+        "increase": "Higher token cost per query.",
+        "decrease": "Risk of losing surrounding context within a chunk.",
+    },
+    "chunk_overlap": {
+        "increase": "Slightly higher token cost from redundant content across chunks.",
+        "decrease": "Risk of losing context at chunk boundaries.",
+    },
+    "rerank_top_k": {
+        "increase": "Higher reranking latency.",
+        "decrease": "Reranker has fewer candidates to choose from.",
+    },
+    "chunk_strategy": {
+        "change": "Requires a full pipeline re-index.",
+    },
+    "prompt_template_version": {
+        "change": "Different generation behavior -- validate against other failure types before relying on it.",
+    },
+}
+
+
+def _describe_trade_offs(delta: dict[str, Any]) -> list[str]:
+    """Real, deterministic trade-off text for each field this delta touches --
+    derived from _KNOWN_TRADEOFFS, never a fabricated numeric prediction."""
+    trade_offs: list[str] = []
+    for key, val in delta.items():
+        table = _KNOWN_TRADEOFFS.get(key)
+        if table is None:
+            continue
+        if isinstance(val, (int, float)):
+            direction = "increase" if val > 0 else "decrease" if val < 0 else None
+        else:
+            direction = "change"
+        if direction and direction in table:
+            trade_offs.append(table[direction])
+    return trade_offs
+
 
 def _safe_uuid(value: str | None) -> uuid.UUID | None:
     """Parse a GraphState string ID into a UUID, or None if absent/invalid.
@@ -306,6 +387,7 @@ async def improver_node(state: GraphState) -> GraphState:
 
     playbook = _VARIANT_PLAYBOOK.get(failure_type, _VARIANT_PLAYBOOK["F-01"])
     score_deltas = _SCORE_DELTA_ESTIMATES.get(failure_type, _SCORE_DELTA_ESTIMATES["F-01"])
+    rationales = _VARIANT_RATIONALE.get(failure_type, _VARIANT_RATIONALE["F-01"])
 
     variants: list[dict[str, Any]] = []
     for i, delta in enumerate(playbook):
@@ -331,6 +413,11 @@ async def improver_node(state: GraphState) -> GraphState:
                 "unified_score": estimated_score,
                 "score_delta": score_delta,
                 "mlflow_run_id": mlflow_run_id,
+                # Step 3 (07-Aug-2026): real, deterministic explanation text
+                # threaded through to GET /improve/{run_id} -- never fabricated.
+                "reason": rationales[i] if i < len(rationales) else None,
+                "trade_offs": _describe_trade_offs(delta),
+                "changed_fields": sorted(delta.keys()),
             }
         )
 
