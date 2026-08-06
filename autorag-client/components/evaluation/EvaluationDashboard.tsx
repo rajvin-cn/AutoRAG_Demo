@@ -20,6 +20,7 @@ import { HallucinationScore } from "@/components/evaluation/HallucinationScore";
 import { EvalHistoryChart } from "@/components/evaluation/EvalHistoryChart";
 import type { EvalHistoryEntry } from "@/components/evaluation/EvalHistoryChart";
 import { CostLatencyPanel } from "@/components/evaluation/CostLatencyPanel";
+import { EvaluationEngineCard } from "@/components/evaluation/EvaluationEngineCard";
 import { RunEvaluationPanel } from "@/components/evaluation/RunEvaluationPanel";
 import { ScoreProvenance } from "@/components/evaluation/ScoreProvenance";
 
@@ -37,6 +38,34 @@ export function EvaluationDashboard() {
   // Real evaluation history for the currently-loaded pipeline (replaces the
   // previous hardcoded MOCK_HISTORY — 12-Jul-2026 "no mock data" directive).
   const [history, setHistory] = useState<EvalHistoryEntry[]>([]);
+
+  // ADR-012 follow-up (06-Aug-2026): the pipeline's real embedding_model,
+  // for EvaluationEngineCard's Embedding row. ScoreResult itself carries no
+  // embedding/reranker fields (pipeline-level config, not per-run data), so
+  // this is a second, small fetch keyed off score.pipeline_id -- same
+  // pattern as the history fetch just above. Reranker has no equivalent
+  // stored field anywhere (it's a runtime Cohere/BGE fallback decision, not
+  // a persisted pipeline setting) so there is nothing to fetch for it.
+  const [embeddingModel, setEmbeddingModel] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!score?.pipeline_id) {
+      setEmbeddingModel(null);
+      return;
+    }
+    let mounted = true;
+    apiClient
+      .getPipeline(score.pipeline_id)
+      .then((res) => {
+        if (mounted) setEmbeddingModel(res.pipeline.embedding_model ?? null);
+      })
+      .catch(() => {
+        if (mounted) setEmbeddingModel(null);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [score?.pipeline_id]);
 
   const fetchScore = useCallback(async (id: string) => {
     const trimmed = id.trim();
@@ -241,6 +270,10 @@ export function EvaluationDashboard() {
               <section aria-labelledby="cost-heading">
                 <h3 id="cost-heading" className="eyebrow mb-3">Cost &amp; Latency (Rule 86)</h3>
                 <CostLatencyPanel score={score} />
+              </section>
+              <section aria-labelledby="engine-heading">
+                <h3 id="engine-heading" className="eyebrow mb-3">Evaluation Engine</h3>
+                <EvaluationEngineCard score={score} embeddingModel={embeddingModel} />
               </section>
             </div>
           </div>

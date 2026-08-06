@@ -17,7 +17,7 @@ import pathlib
 import time
 import uuid
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 import redis.asyncio as aioredis
@@ -28,6 +28,7 @@ from app.core.config import (
     get_settings,
     resolve_chat_provider_chain,
     resolve_gemini,
+    resolve_judge_provider_chain,
 )
 from app.core.database import AsyncSessionLocal
 from app.metrics import (
@@ -319,6 +320,7 @@ class LLMService:
         max_tokens: int | None = None,
         temperature: float | None = None,
         preferred_provider: str | None = None,
+        chain: Literal["chat", "judge"] = "chat",
     ) -> LLMResponse:
         """Call LLM with automatic failover. Raises LLMProviderError if all fail.
 
@@ -333,6 +335,16 @@ class LLMService:
         The Gemini->KiMi->Gemini failover order is a reliability contract
         (CLAUDE.md stack table), not something a pipeline config may weaken;
         this only changes which provider gets first attempt.
+
+        chain (ADR-012, 03-Aug-2026): "chat" (default) resolves via
+        resolve_chat_provider_chain() -- used for answer generation.
+        "judge" resolves via resolve_judge_provider_chain() -- used for
+        RAGAS LLM-as-judge calls (ragas_service.py). When JUDGE_PROVIDER_ORDER
+        is unset, the judge chain is identical to the chat chain, so passing
+        chain="judge" is a no-op today; it only diverges once an operator
+        opts in via JUDGE_PROVIDER_ORDER. This is the one behavioral fork
+        ADR-012 introduces -- everything else in this method (cost, cache,
+        Prometheus, injection guard) is shared and unchanged.
         """
         # ── 1. Injection guard (ai-guardrails.md Rule 4) ──────────────────
         # Must run BEFORE any provider attempt -- fail closed (Rule 13).
@@ -370,10 +382,16 @@ class LLMService:
         settings = get_settings()
         tokens = max_tokens or settings.llm_max_tokens
 
-        # Ordered chat failover chain, built from CHAT_PROVIDER_ORDER -- each
-        # slot resolves independently to EURI or a direct provider endpoint
-        # (resolve_chat_provider_chain(), app/core/config.py).
-        providers: list[tuple[str, ProviderEndpoint]] = resolve_chat_provider_chain(settings)
+        # Ordered failover chain, built from CHAT_PROVIDER_ORDER (or
+        # JUDGE_PROVIDER_ORDER when chain="judge" -- ADR-012) -- each slot
+        # resolves independently to EURI or a direct provider endpoint
+        # (resolve_chat_provider_chain() / resolve_judge_provider_chain(),
+        # app/core/config.py).
+        providers: list[tuple[str, ProviderEndpoint]] = (
+            resolve_judge_provider_chain(settings)
+            if chain == "judge"
+            else resolve_chat_provider_chain(settings)
+        )
 
         if preferred_provider is not None:
             preferred = [p for p in providers if p[0] == preferred_provider]

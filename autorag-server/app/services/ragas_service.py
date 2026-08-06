@@ -20,15 +20,92 @@ import logging
 import math
 import re
 import uuid
+from dataclasses import dataclass, field
 from typing import Any
 
 from jinja2 import Template
 
 from app.core.config import get_settings
 from app.core.exceptions import EvaluationFailedError
-from app.services.llm_service import LLMService
+from app.services.llm_service import LLMResponse, LLMService
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass
+class _JudgeCallStats:
+    """Accumulates real runtime metadata across every LLM-judge call made by
+    one compute_ragas() invocation (ADR-012, 03-Aug-2026; extended per
+    review feedback the same day with success/failure/fallback tracking).
+
+    provider_label is captured from the FIRST call only -- with a single
+    deterministic JUDGE_PROVIDER_ORDER chain, every call in one run resolves
+    to the same provider/model unless a mid-run failover happens (a real,
+    if rare, possibility flagged in ADR-012's Consequences section). Use
+    fallback_used (below) to detect when that actually happened, rather than
+    assuming provider_label alone represents every call.
+
+    "Success" here means the LLM responded AND returned usable output (a
+    non-empty verdicts list, in the one place this codebase currently
+    retries on unparseable output -- _call_and_extract_verdicts). The three
+    single-score judge calls (_compute_answer_relevancy/_context_precision/
+    _answer_correctness) have no retry-on-unparseable logic today, so every
+    response they receive is recorded as success=True -- this is an honest
+    reflection of current behavior, not a claim that those calls can never
+    fail to parse. A call that fails at the LLMService.call() level (every
+    provider in the chain exhausted) never reaches record() at all -- it
+    raises LLMProviderError, which propagates out of compute_ragas() as
+    EvaluationFailedError; there is no "some judge calls silently failed,
+    evaluation continued anyway" path in this codebase.
+
+    latency_ms and total_tokens are summed across every attempt, including
+    discarded/retried ones (matches the existing cost-accumulation policy —
+    G-9, 02-Aug-2026, .claude/specs/unified-score.md §9).
+    """
+
+    provider_label: str | None = field(default=None)
+    total_latency_ms: int = field(default=0)
+    total_tokens: int = field(default=0)
+    total_calls: int = field(default=0)
+    successful_calls: int = field(default=0)
+    failed_calls: int = field(default=0)
+    _distinct_providers: set[str] = field(default_factory=set)
+
+    def record(self, response: LLMResponse, *, success: bool = True) -> None:
+        if self.provider_label is None:
+            self.provider_label = response.provider
+        self._distinct_providers.add(response.provider)
+        self.total_latency_ms += response.latency_ms
+        self.total_tokens += response.total_tokens
+        self.total_calls += 1
+        if success:
+            self.successful_calls += 1
+        else:
+            self.failed_calls += 1
+
+    @property
+    def fallback_used(self) -> bool:
+        """True when this run's judge calls did not all resolve to the same
+        provider -- i.e. a mid-run failover genuinely happened (see
+        provider_label's docstring note above)."""
+        return len(self._distinct_providers) > 1
+
+
+def _split_provider_label(label: str | None) -> tuple[str | None, str | None]:
+    """Split a provider label ("openrouter:meta-llama/llama-3.3-70b-instruct" or
+    the historical bare EURI alias "gemini-flash-3.5") into (provider, model).
+
+    Matches the label convention resolve_chat_provider_chain()/
+    resolve_judge_provider_chain() already use (app/core/config.py):
+    direct-provider entries are "{family}:{real_model_id}"; EURI-routed
+    entries are the bare alias string with no family prefix.
+    """
+    if label is None:
+        return None, None
+    if ":" in label:
+        provider, model = label.split(":", 1)
+        return provider, model
+    return "euri", label
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Prompt Templates — v1.0
@@ -178,7 +255,7 @@ class RAGASService:
         ground_truth: str | None = None,
         organization_id: uuid.UUID | None = None,
         run_id: uuid.UUID | None = None,
-    ) -> tuple[dict[str, float | None], dict[str, str], float]:
+    ) -> tuple[dict[str, float | None], dict[str, str], float, dict[str, Any]]:
         """Compute the 5 original RAGAS metrics.
 
         Args:
@@ -214,6 +291,14 @@ class RAGASService:
             including any discarded/retried faithfulness or context_recall
             attempts) -- G-9 (02-Aug-2026), see
             .claude/specs/unified-score.md §9. Never estimated.
+            judge_metadata: (ADR-012, 03-Aug-2026) Real runtime judge info --
+            judge_provider, judge_model (split from the first judge call's
+            provider label -- see _split_provider_label()), judge_latency_ms
+            and judge_tokens (summed across every judge call this method
+            made, including discarded/retried attempts, same policy as
+            cost_usd above). Empty dict if zero judge calls were made (e.g.
+            an empty answer short-circuits every _compute_* method before
+            any LLM call happens) -- never fabricated.
 
         Raises:
             EvaluationFailedError: On critical computation failure.
@@ -246,6 +331,9 @@ class RAGASService:
         # in this method, including discarded/retried attempts -- see
         # .claude/specs/unified-score.md §9 for the cost-inclusion policy.
         total_cost_usd = 0.0
+        # ADR-012 (03-Aug-2026): shared accumulator across every judge call
+        # this method makes -- see _JudgeCallStats' docstring.
+        judge_stats = _JudgeCallStats()
         try:
             faithfulness, faithfulness_cost = await self._compute_faithfulness(
                 answer=answer,
@@ -253,6 +341,7 @@ class RAGASService:
                 x_trace_id=x_trace_id,
                 organization_id=organization_id,
                 run_id=run_id,
+                judge_stats=judge_stats,
             )
             total_cost_usd += faithfulness_cost
             context_recall, context_recall_cost = await self._compute_context_recall(
@@ -261,6 +350,7 @@ class RAGASService:
                 x_trace_id=x_trace_id,
                 organization_id=organization_id,
                 run_id=run_id,
+                judge_stats=judge_stats,
             )
             total_cost_usd += context_recall_cost
             answer_relevancy, answer_relevancy_reasoning, answer_relevancy_cost = (
@@ -270,6 +360,7 @@ class RAGASService:
                     x_trace_id=x_trace_id,
                     organization_id=organization_id,
                     run_id=run_id,
+                    judge_stats=judge_stats,
                 )
             )
             total_cost_usd += answer_relevancy_cost
@@ -280,6 +371,7 @@ class RAGASService:
                 x_trace_id=x_trace_id,
                 organization_id=organization_id,
                 run_id=run_id,
+                judge_stats=judge_stats,
             )
             total_cost_usd += context_precision_cost
             answer_correctness: float | None = None
@@ -296,6 +388,7 @@ class RAGASService:
                     x_trace_id=x_trace_id,
                     organization_id=organization_id,
                     run_id=run_id,
+                    judge_stats=judge_stats,
                 )
                 total_cost_usd += answer_correctness_cost
         except EvaluationFailedError:
@@ -329,11 +422,54 @@ class RAGASService:
             reasoning["answer_relevancy"] = answer_relevancy_reasoning
         if answer_correctness_reasoning:
             reasoning["answer_correctness"] = answer_correctness_reasoning
+        # ADR-012 (03-Aug-2026): real runtime judge metadata, never fabricated --
+        # empty dict when zero judge calls were actually made (e.g. every
+        # _compute_* short-circuited on empty inputs before any LLM call).
+        judge_provider, judge_model = _split_provider_label(judge_stats.provider_label)
+        judge_metadata: dict[str, Any] = {}
+        if judge_provider is not None:
+            judge_metadata = {
+                "judge_provider": judge_provider,
+                "judge_model": judge_model,
+                "judge_latency_ms": judge_stats.total_latency_ms,
+                "judge_tokens": judge_stats.total_tokens,
+                "judge_cost_usd": round(total_cost_usd, 8),
+                "judge_total_calls": judge_stats.total_calls,
+                # Added per review feedback (03-Aug-2026) -- see
+                # _JudgeCallStats' docstring for exactly what "success"/
+                # "fallback" mean given this codebase's real retry/failover
+                # behavior.
+                "judge_successful_calls": judge_stats.successful_calls,
+                "judge_failed_calls": judge_stats.failed_calls,
+                "judge_fallback_used": judge_stats.fallback_used,
+                # 06-Aug-2026 fix: resolve_judge_provider_chain() returns
+                # resolved labels ("openrouter:meta-llama/...", but bare
+                # EURI aliases like "gemini-flash-3.5" for gemini/kimi) --
+                # mixing full model IDs and bare aliases in the same list
+                # is not the clean family-name list ["openrouter", "gemini",
+                # "kimi"] this field is documented to be (ADR-012 review).
+                # The real configured order (judge_provider_order, falling
+                # back to chat_provider_order exactly like
+                # resolve_judge_provider_chain() itself does) is the honest
+                # source for plain family names.
+                "judge_provider_chain": [
+                    n.strip()
+                    for n in (settings.judge_provider_order or settings.chat_provider_order).split(",")
+                    if n.strip()
+                ],
+            }
+
         logger.info(
             "RAGAS metrics computed",
-            extra={"x_trace_id": x_trace_id, "metrics": metrics, "cost_usd": total_cost_usd},
+            extra={
+                "x_trace_id": x_trace_id,
+                "metrics": metrics,
+                "cost_usd": total_cost_usd,
+                "judge_provider": judge_provider,
+                "judge_model": judge_model,
+            },
         )
-        return metrics, reasoning, total_cost_usd
+        return metrics, reasoning, total_cost_usd, judge_metadata
 
     # ─────────────────────────────────────────────────────────────────────────
     # Public: 5 extended IR metrics (pure ranking math — no LLM)
@@ -400,6 +536,7 @@ class RAGASService:
         x_trace_id: str,
         organization_id: uuid.UUID | None = None,
         run_id: uuid.UUID | None = None,
+        judge_stats: _JudgeCallStats | None = None,
     ) -> tuple[float, float]:
         """Faithfulness = fraction of answer claims supported by retrieved context.
 
@@ -416,7 +553,11 @@ class RAGASService:
 
         prompt = _FAITHFULNESS_PROMPT_V1.render(answer=answer, context=context)
         verdicts, cost_usd = await self._call_and_extract_verdicts(
-            prompt=prompt, x_trace_id=x_trace_id, organization_id=organization_id, run_id=run_id
+            prompt=prompt,
+            x_trace_id=x_trace_id,
+            organization_id=organization_id,
+            run_id=run_id,
+            judge_stats=judge_stats,
         )
         if not verdicts:
             logger.warning(
@@ -437,6 +578,7 @@ class RAGASService:
         x_trace_id: str,
         organization_id: uuid.UUID | None = None,
         run_id: uuid.UUID | None = None,
+        judge_stats: _JudgeCallStats | None = None,
     ) -> tuple[float, float]:
         """Context Recall = fraction of ground-truth sentences attributable to context.
 
@@ -450,7 +592,11 @@ class RAGASService:
             ground_truth=ground_truth, context=context
         )
         verdicts, cost_usd = await self._call_and_extract_verdicts(
-            prompt=prompt, x_trace_id=x_trace_id, organization_id=organization_id, run_id=run_id
+            prompt=prompt,
+            x_trace_id=x_trace_id,
+            organization_id=organization_id,
+            run_id=run_id,
+            judge_stats=judge_stats,
         )
         if not verdicts:
             return 0.0, cost_usd
@@ -467,6 +613,7 @@ class RAGASService:
         x_trace_id: str,
         organization_id: uuid.UUID | None = None,
         run_id: uuid.UUID | None = None,
+        judge_stats: _JudgeCallStats | None = None,
     ) -> tuple[float, str | None, float]:
         """Answer Relevancy = how directly the answer addresses the question (0.0–1.0).
 
@@ -485,7 +632,10 @@ class RAGASService:
             agent_name="evaluator",
             organization_id=organization_id,
             run_id=run_id,
+            chain="judge",
         )
+        if judge_stats is not None:
+            judge_stats.record(response)
         data = self._extract_json(response.content, x_trace_id=x_trace_id)
         score = float(data.get("score", 0.0))
         reasoning = data.get("reasoning")
@@ -504,6 +654,7 @@ class RAGASService:
         x_trace_id: str,
         organization_id: uuid.UUID | None = None,
         run_id: uuid.UUID | None = None,
+        judge_stats: _JudgeCallStats | None = None,
     ) -> tuple[float, float]:
         """Context Precision = Average Precision of useful chunks in the ranked list.
 
@@ -525,7 +676,10 @@ class RAGASService:
             agent_name="evaluator",
             organization_id=organization_id,
             run_id=run_id,
+            chain="judge",
         )
+        if judge_stats is not None:
+            judge_stats.record(response)
         data = self._extract_json(response.content, x_trace_id=x_trace_id)
         verdicts: list[int] = data.get("verdicts", [])
         if not verdicts:
@@ -550,6 +704,7 @@ class RAGASService:
         x_trace_id: str,
         organization_id: uuid.UUID | None = None,
         run_id: uuid.UUID | None = None,
+        judge_stats: _JudgeCallStats | None = None,
     ) -> tuple[float, str | None, float]:
         """Answer Correctness = how factually correct the answer is versus a real ground truth.
 
@@ -574,7 +729,10 @@ class RAGASService:
             agent_name="evaluator",
             organization_id=organization_id,
             run_id=run_id,
+            chain="judge",
         )
+        if judge_stats is not None:
+            judge_stats.record(response)
         data = self._extract_json(response.content, x_trace_id=x_trace_id)
         score = float(data.get("score", 0.0))
         reasoning = data.get("reasoning")
@@ -632,6 +790,7 @@ class RAGASService:
         organization_id: uuid.UUID | None,
         run_id: uuid.UUID | None,
         max_attempts: int = 2,
+        judge_stats: _JudgeCallStats | None = None,
     ) -> tuple[list[int], float]:
         """Call the judge LLM and extract a ``verdicts`` list, retrying once on a
         malformed/unparseable response.
@@ -659,10 +818,13 @@ class RAGASService:
                 agent_name="evaluator",
                 organization_id=organization_id,
                 run_id=run_id,
+                chain="judge",
             )
             total_cost_usd += response.cost_usd
             data = self._extract_json(response.content, x_trace_id=x_trace_id)
             last_verdicts = data.get("verdicts", [])
+            if judge_stats is not None:
+                judge_stats.record(response, success=bool(last_verdicts))
             if last_verdicts:
                 return last_verdicts, total_cost_usd
             if attempt < max_attempts - 1:

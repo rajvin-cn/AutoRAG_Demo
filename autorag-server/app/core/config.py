@@ -161,8 +161,19 @@ class Settings(BaseSettings):
     batch_eval_sample_cooldown_seconds: float = 25.0
     batch_eval_retry_wait_seconds: float = 65.0
     batch_eval_max_retries: int = 1
-    batch_eval_max_context_chunks: int = 2
-    batch_eval_max_context_chars: int = 400
+    # P0 fix (06-Aug-2026): these used to be a second, much smaller truncation
+    # layer (2 chunks x 400 chars = 800 char cap) applied on top of
+    # evaluator.py's context_texts -- which itself now comes from
+    # compressed_context (already correctly sized to settings.max_prompt_tokens
+    # by compressor.py's real token budget). A second, tiny cap on top of
+    # already-token-budgeted input was the actual bug (systematically biased
+    # Faithfulness/Context Recall toward 0 -- see evaluator.py's Step 2
+    # comment for the full root-cause trace), not a tuning knob. These are
+    # now a generous defensive ceiling only -- large enough to never bind in
+    # normal operation, guarding solely against a pathological unbounded
+    # input reaching the judge prompt.
+    batch_eval_max_context_chunks: int = 20
+    batch_eval_max_context_chars: int = 4000
 
     # ─────────────────────────────────────────────────────────────
     # Direct provider bypass (opt-in, 17-Jul-2026) -- set *_base_url to call a
@@ -192,6 +203,23 @@ class Settings(BaseSettings):
     # role: primary alias, then last-resort alias) -- see
     # resolve_chat_provider_chain()'s occurrence-tracking for why.
     chat_provider_order: str = "gemini,kimi,gemini"
+
+    # ─────────────────────────────────────────────────────────────
+    # LLM Judge (ADR-012, 03-Aug-2026) -- decoupled from the Generation
+    # chain above. Empty judge_provider_order (the default) means "no judge
+    # chain configured yet" -- resolve_judge_provider_chain() falls back to
+    # resolve_chat_provider_chain() verbatim in that case, reproducing
+    # today's exact behavior (judge shares the Generation pool) with zero
+    # code changes required in any environment that doesn't opt in.
+    # ─────────────────────────────────────────────────────────────
+
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
+    openrouter_api_key_llm_judge: str = ""
+    judge_model: str = "meta-llama/llama-3.3-70b-instruct"
+
+    # Comma-separated judge failover chain, family names from {"openrouter",
+    # "gemini", "kimi", "groq"}. Empty by default -- see docstring above.
+    judge_provider_order: str = ""
 
     # ─────────────────────────────────────────────────────────────
     # Embeddings
@@ -388,6 +416,26 @@ class Settings(BaseSettings):
             )
         if not requested:
             raise ValueError("CHAT_PROVIDER_ORDER must not be empty.")
+
+        # ADR-012: judge_provider_order is optional -- empty means "fall back
+        # to the chat chain" (see resolve_judge_provider_chain()). Only
+        # validate its contents when the operator has actually opted in.
+        if self.judge_provider_order:
+            judge_known = {"gemini", "kimi", "groq", "openrouter"}
+            judge_requested = [
+                n.strip() for n in self.judge_provider_order.split(",") if n.strip()
+            ]
+            judge_unknown = [n for n in judge_requested if n not in judge_known]
+            if judge_unknown:
+                raise ValueError(
+                    f"JUDGE_PROVIDER_ORDER has unknown provider(s) {judge_unknown} "
+                    f"-- must only contain: {', '.join(sorted(judge_known))}"
+                )
+            if "openrouter" in judge_requested and not self.openrouter_api_key_llm_judge:
+                raise ValueError(
+                    "JUDGE_PROVIDER_ORDER includes 'openrouter' but "
+                    "OPENROUTER_API_KEY_LLM_JUDGE is empty."
+                )
         return self
 
     @model_validator(mode="after")
@@ -565,5 +613,64 @@ def resolve_chat_provider_chain(settings: Settings) -> list[tuple[str, ProviderE
             label = f"{name}:{endpoint.chat_model}"
         else:
             label = endpoint.chat_model  # exact historical EURI alias string
+        chain.append((label, endpoint))
+    return chain
+
+
+def resolve_openrouter(settings: Settings) -> ProviderEndpoint:
+    """Resolve the OpenRouter provider slot (ADR-012 -- judge chain only).
+
+    OpenRouter is one adapter among several, not the foundation of the judge
+    chain -- see ADR-012 "Provider adapter model." Always direct (no EURI
+    equivalent), matching Groq's pattern above.
+    """
+    return ProviderEndpoint(
+        base_url=settings.openrouter_base_url,
+        api_key=settings.openrouter_api_key_llm_judge,
+        chat_model=settings.judge_model,
+        embedding_model="",
+        is_direct=True,
+    )
+
+
+_JUDGE_RESOLVERS: dict[str, Any] = {
+    **_CHAT_RESOLVERS,
+    "openrouter": resolve_openrouter,
+}
+
+
+def resolve_judge_provider_chain(settings: Settings) -> list[tuple[str, ProviderEndpoint]]:
+    """Build the ordered LLM Judge failover chain (ADR-012, 03-Aug-2026).
+
+    If JUDGE_PROVIDER_ORDER is unset (the default), returns
+    resolve_chat_provider_chain(settings) verbatim -- the judge shares the
+    Generation pool exactly as it did before this function existed. This is
+    the "zero behavior change unless explicitly opted in" guarantee ADR-012
+    requires for backward compatibility.
+
+    When JUDGE_PROVIDER_ORDER is set, builds an independent chain the same
+    way resolve_chat_provider_chain() does, using _JUDGE_RESOLVERS (adds
+    "openrouter" to the three chat-chain resolvers).
+    """
+    if not settings.judge_provider_order:
+        return resolve_chat_provider_chain(settings)
+
+    names = [n.strip() for n in settings.judge_provider_order.split(",") if n.strip()]
+    chain: list[tuple[str, ProviderEndpoint]] = []
+    gemini_seen = 0
+    for name in names:
+        if name == "gemini":
+            euri_alias = (
+                settings.llm_primary_model if gemini_seen == 0 else settings.llm_last_resort_model
+            )
+            endpoint = resolve_gemini(settings, euri_chat_model=euri_alias)
+            gemini_seen += 1
+        else:
+            endpoint = _JUDGE_RESOLVERS[name](settings)
+
+        if endpoint.is_direct:
+            label = f"{name}:{endpoint.chat_model}"
+        else:
+            label = endpoint.chat_model
         chain.append((label, endpoint))
     return chain

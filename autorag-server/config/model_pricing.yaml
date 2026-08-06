@@ -17,3 +17,8 @@ cost_per_token_usd:
   # 61 of 62 total tokens on a 1-word reply -- blended estimate, not a live
   # rate card entry; verify before trusting cost totals for budget decisions.
   "gemini:gemini-flash-latest": 0.000000075
+  # ADR-012 (03-Aug-2026): LLM Judge default, routed via OpenRouter.
+  # Blended estimate matching OpenRouter's published Llama 3.3 70B rate at
+  # time of writing -- verify against OpenRouter's live pricing page before
+  # trusting judge cost totals for budget/guardrail decisions.
+  "openrouter:meta-llama/llama-3.3-70b-instruct": 0.000000120

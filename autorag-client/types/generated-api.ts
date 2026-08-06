@@ -13,13 +13,37 @@ export interface paths {
         };
         /**
          * Deep health check
-         * @description Deep health check — probes DB and Redis connectivity.
-         *     Returns 200 when all critical dependencies are reachable.
-         *     Returns 503 when any dependency is unavailable.
+         * @description Deep health check — probes DB and Redis connectivity (critical, gate the
+         *     overall status) plus Prometheus/Grafana/MLflow (optional dev-observability
+         *     services — reported for visibility but never flip the overall status to
+         *     503, since the API itself remains fully functional without them).
+         *     Returns 200 when all critical dependencies are reachable, 503 otherwise.
          */
         get: operations["api_health_api_v1_health_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/marketing/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Marketing Chat
+         * @description Public marketing-site chat. No auth, no organization scoping, no
+         *     pipeline/document access -- general product Q&A only, rate-limited and
+         *     cost-capped since it's reachable by any visitor.
+         */
+        post: operations["marketing_chat_api_v1_marketing_chat_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -73,6 +97,15 @@ export interface paths {
         /**
          * Delete Pipeline
          * @description Soft-delete a pipeline (sets deleted_at; never hard-deletes).
+         *
+         *     26-Jul-2026: cascades to the pipeline's own documents (see
+         *     DocumentRepository.soft_delete_by_pipeline) so they stop appearing on the
+         *     standalone Documents page -- previously nothing cascaded here at all.
+         *     evaluation_runs/batch_runs are deliberately left untouched: they have no
+         *     deleted_at column and are permanent historical records by existing
+         *     design (same philosophy as audit_log), and pipeline_chunks cleanup
+         *     remains the already-documented separate future job
+         *     (PipelineRepository.soft_delete's own docstring).
          */
         delete: operations["delete_pipeline_api_v1_pipelines__pipeline_id__delete"];
         options?: never;
@@ -82,8 +115,47 @@ export interface paths {
          * @description Transition a pipeline out of 'draft' -- fired by the Configurator
          *     wizard's step 6 ("Launch Pipeline"). body.status is schema-restricted
          *     to the single literal 'pending'; no other transition is exposed here.
+         *
+         *     26-Jul-2026 fix (live-verified P0): finalize_draft() bumps to a new
+         *     pipeline_version (v1 -> v2) whenever chunk_strategy/variant_config is
+         *     real -- but pipeline_chunks rows are strictly version-scoped (migration
+         *     0016), and nothing previously re-indexed the pipeline's already-uploaded
+         *     documents into that new version's partition. Direct DB proof: after a
+         *     real Configurator run, `pipeline_chunks` had 113 rows under v1 and ZERO
+         *     under v2 (the new "current" version) -- every retrieval against a
+         *     freshly-launched pipeline silently found nothing, regardless of the
+         *     document's real content. OptimizerService.apply_and_evaluate() already
+         *     avoids this exact trap for Apply Improvement by re-dispatching
+         *     ingestion_node/builder_node under the new version string
+         *     (optimizer_service.py's create_version() + initial_state(pipeline_version=
+         *     new_version) pattern) -- this reuses that same, already-proven mechanism
+         *     here instead of inventing a new one.
          */
         patch: operations["finalize_pipeline_api_v1_pipelines__pipeline_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/pipelines/{pipeline_id}/retry-indexing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry Indexing
+         * @description Re-dispatch the same re-index used by Launch, for the pipeline's
+         *     CURRENT version (no new version created) -- for recovering a pipeline
+         *     left in status='failed' by `_run_relaunch_reindex` above, e.g. after a
+         *     transient embedding-provider error. Only valid from 'failed'; anything
+         *     else is almost certainly a stale double-click rather than a real retry.
+         */
+        post: operations["retry_indexing_api_v1_pipelines__pipeline_id__retry_indexing_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/pipelines/{pipeline_id}/versions": {
@@ -506,7 +578,11 @@ export interface paths {
         put?: never;
         /**
          * Reprocess Document
-         * @description Trigger re-chunking and re-embedding for a document.
+         * @description Reprocessing (re-chunk/re-embed) is not yet implemented -- see KI-004 and
+         *     DocumentService.reprocess()'s docstring. Returns an explicit error instead of a
+         *     fake job_id, since nothing exists to ever advance a document out of the status
+         *     this used to fake -- a document would show "Validating" forever with no way to
+         *     recover except deleting and re-uploading it.
          */
         post: operations["reprocess_document_api_v1_documents_reprocess_post"];
         delete?: never;
@@ -720,7 +796,7 @@ export interface paths {
          * @description Trigger a Blue/Green ECS Fargate deployment for a completed evaluation run.
          *
          *     Gate check order (non-bypassable per CLAUDE.md section 9):
-         *       1. faithfulness >= 0.5  (hard block -- overrides everything including HITL)
+         *       1. faithfulness >= deployment_gate.faithfulness_hard_floor (slo.yaml)  (hard block -- overrides everything including HITL)
          *       2. adversarial_passed == True  (hard block)
          *       3. unified_score >= 0.85  (autonomous)  OR  score in [0.70, 0.85) + approval_token  (HITL)
          *       4. score < 0.70  (hard block -- Improver loop required)
@@ -813,7 +889,7 @@ export interface paths {
         };
         /**
          * Get Diagnosis
-         * @description Returns failure root-cause classification (F-01..F-05), confidence, and
+         * @description Returns failure root-cause classification (F-01..F-06), confidence, and
          *     remediation hints for a completed evaluation run.
          *     If the run has not yet reached the Diagnoser node, failure_type will be null.
          */
@@ -887,6 +963,346 @@ export interface paths {
          *     list as "no data available", matching the "Unavailable", not "0" UI rule.
          */
         get: operations["get_run_metrics_api_v1_runs__run_id__metrics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/evaluation-datasets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Datasets */
+        get: operations["list_datasets_api_v1_evaluation_datasets_get"];
+        put?: never;
+        /** Create Dataset */
+        post: operations["create_dataset_api_v1_evaluation_datasets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/evaluation-datasets/{dataset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Dataset */
+        get: operations["get_dataset_api_v1_evaluation_datasets__dataset_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Dataset */
+        delete: operations["delete_dataset_api_v1_evaluation_datasets__dataset_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/evaluation-datasets/{dataset_id}/statistics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Dataset Statistics */
+        get: operations["get_dataset_statistics_api_v1_evaluation_datasets__dataset_id__statistics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/evaluation-datasets/{dataset_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive Dataset */
+        post: operations["archive_dataset_api_v1_evaluation_datasets__dataset_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/evaluation-datasets/{dataset_id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Versions */
+        get: operations["list_versions_api_v1_evaluation_datasets__dataset_id__versions_get"];
+        put?: never;
+        /**
+         * Publish Version
+         * @description Creates a new, immutable version (default: clones the latest
+         *     version's questions). The version starts 'draft' -- a separate call to
+         *     the status endpoint below moves it to 'published' once reviewed.
+         */
+        post: operations["publish_version_api_v1_evaluation_datasets__dataset_id__versions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/evaluation-datasets/versions/{version_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Version Status */
+        patch: operations["update_version_status_api_v1_evaluation_datasets_versions__version_id__status_patch"];
+        trace?: never;
+    };
+    "/api/v1/evaluation-datasets/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Question */
+        post: operations["create_question_api_v1_evaluation_datasets_questions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/evaluation-datasets/versions/{version_id}/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Questions */
+        get: operations["list_questions_api_v1_evaluation_datasets_versions__version_id__questions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/evaluation-datasets/questions/{question_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Question */
+        patch: operations["update_question_api_v1_evaluation_datasets_questions__question_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/evaluation-datasets/questions/{question_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review Question */
+        post: operations["review_question_api_v1_evaluation_datasets_questions__question_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/evaluation-datasets/configs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Configs */
+        get: operations["list_configs_api_v1_evaluation_datasets_configs_get"];
+        put?: never;
+        /** Create Config */
+        post: operations["create_config_api_v1_evaluation_datasets_configs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/batch-evaluations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Batch Runs */
+        get: operations["list_batch_runs_api_v1_batch_evaluations_get"];
+        put?: never;
+        /** Start Batch Run */
+        post: operations["start_batch_run_api_v1_batch_evaluations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/batch-evaluations/{batch_run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Batch Run */
+        get: operations["get_batch_run_api_v1_batch_evaluations__batch_run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/batch-evaluations/{batch_run_id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Batch Run Results
+         * @description Live Monitor / Results tab data source -- per-question status.
+         */
+        get: operations["list_batch_run_results_api_v1_batch_evaluations__batch_run_id__results_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/batch-evaluations/results/{batch_evaluation_id}/detail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Result Detail
+         * @description Result Detail inspector -- only returns genuinely-persisted data
+         *     (ragas_metrics, agent_execution_metadata) -- no fabricated sections.
+         */
+        get: operations["get_result_detail_api_v1_batch_evaluations_results__batch_evaluation_id__detail_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/batch-evaluations/{batch_run_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume Batch Run */
+        post: operations["resume_batch_run_api_v1_batch_evaluations__batch_run_id__resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/batch-evaluations/{batch_run_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Batch Run */
+        post: operations["cancel_batch_run_api_v1_batch_evaluations__batch_run_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/batch-evaluations/results/{batch_evaluation_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review Result */
+        post: operations["review_result_api_v1_batch_evaluations_results__batch_evaluation_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/batch-evaluations/{batch_run_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Batch Run */
+        get: operations["export_batch_run_api_v1_batch_evaluations__batch_run_id__export_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1027,6 +1443,15 @@ export interface components {
              */
             reviewer_note: string;
         };
+        /** BatchEvaluationReviewRequest */
+        BatchEvaluationReviewRequest: {
+            /** Review Status */
+            review_status: string;
+            /** Reviewer Notes */
+            reviewer_notes?: string | null;
+            /** Corrected Answer */
+            corrected_answer?: string | null;
+        };
         /** Body_ingest_documents_api_v1_ingest_post */
         Body_ingest_documents_api_v1_ingest_post: {
             /** Files */
@@ -1163,6 +1588,32 @@ export interface components {
              */
             auto_deploy: boolean;
         };
+        /** DatasetCreateRequest */
+        DatasetCreateRequest: {
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
+            /** Domain */
+            domain?: string | null;
+            /** Tags */
+            tags?: string[] | null;
+        };
+        /** DatasetVersionCreateRequest */
+        DatasetVersionCreateRequest: {
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Copy From Latest
+             * @default true
+             */
+            copy_from_latest: boolean;
+        };
+        /** DatasetVersionStatusUpdateRequest */
+        DatasetVersionStatusUpdateRequest: {
+            /** Lifecycle Status */
+            lifecycle_status: string;
+        };
         /**
          * DeployRequest
          * @description POST /api/v1/deploy/{run_id} -- request body.
@@ -1197,6 +1648,29 @@ export interface components {
             /** Categories */
             categories?: string[] | null;
         };
+        /** EvaluationConfigCreateRequest */
+        EvaluationConfigCreateRequest: {
+            /** Name */
+            name: string;
+            /** Pipeline Id */
+            pipeline_id?: string | null;
+            /** Retriever Strategy */
+            retriever_strategy?: string | null;
+            /** Reranker */
+            reranker?: string | null;
+            /** Embedding Model */
+            embedding_model?: string | null;
+            /** Top K */
+            top_k?: number | null;
+            /** Chunk Size */
+            chunk_size?: number | null;
+            /** Judge Provider */
+            judge_provider?: string | null;
+            /** Judge Model */
+            judge_model?: string | null;
+            /** Temperature */
+            temperature?: number | null;
+        };
         /**
          * EvaluationRequest
          * @description POST /api/v1/evaluate — body.
@@ -1226,10 +1700,74 @@ export interface components {
             /** Query */
             query?: string | null;
         };
+        /** GoldenQuestionCreateRequest */
+        GoldenQuestionCreateRequest: {
+            /** Dataset Version Id */
+            dataset_version_id: string;
+            /** Question */
+            question: string;
+            /** Purpose */
+            purpose?: string | null;
+            /** Reference Answer */
+            reference_answer?: string | null;
+            /** Expected Context */
+            expected_context?: string | null;
+            /** Reference Document Id */
+            reference_document_id?: string | null;
+            /** Reference Pages */
+            reference_pages?: string | null;
+            /** Relevant Chunk Ids */
+            relevant_chunk_ids?: string[] | null;
+            /** Category */
+            category?: string | null;
+            /** Difficulty */
+            difficulty?: string | null;
+            /** Metric Focus */
+            metric_focus?: string | null;
+            /** Tags */
+            tags?: string[] | null;
+        };
+        /** GoldenQuestionReviewRequest */
+        GoldenQuestionReviewRequest: {
+            /** Review Status */
+            review_status: string;
+            /** Reviewer Notes */
+            reviewer_notes?: string | null;
+        };
+        /** GoldenQuestionUpdateRequest */
+        GoldenQuestionUpdateRequest: {
+            /** Question */
+            question?: string | null;
+            /** Purpose */
+            purpose?: string | null;
+            /** Reference Answer */
+            reference_answer?: string | null;
+            /** Expected Context */
+            expected_context?: string | null;
+            /** Reference Document Id */
+            reference_document_id?: string | null;
+            /** Reference Pages */
+            reference_pages?: string | null;
+            /** Relevant Chunk Ids */
+            relevant_chunk_ids?: string[] | null;
+            /** Category */
+            category?: string | null;
+            /** Difficulty */
+            difficulty?: string | null;
+            /** Metric Focus */
+            metric_focus?: string | null;
+            /** Tags */
+            tags?: string[] | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** MarketingChatRequest */
+        MarketingChatRequest: {
+            /** Message */
+            message: string;
         };
         /**
          * OptimizeRequest
@@ -1281,6 +1819,12 @@ export interface components {
          *     Configurator wizard's step 6 ("Launch Pipeline") completes. All other
          *     status transitions (running/ready/failed/decommissioned) are driven
          *     internally by the 9-agent loop, never via this client-facing route.
+         *
+         *     chunk_strategy/variant_config (25-Jul-2026, Configurator wiring): the
+         *     wizard's real chunking/retrieval/generation choices, made in steps 3-5 --
+         *     AFTER the draft pipeline (and its v1) already exist from step 1->2.
+         *     Optional: omitting both preserves the pipeline's existing config exactly
+         *     as before this field existed.
          */
         PipelineFinalizeRequest: {
             /**
@@ -1288,6 +1832,12 @@ export interface components {
              * @constant
              */
             status: "pending";
+            /** Chunk Strategy */
+            chunk_strategy?: ("semantic" | "hierarchical" | "late") | null;
+            /** Variant Config */
+            variant_config?: {
+                [key: string]: unknown;
+            } | null;
         };
         /**
          * PromoteRequest
@@ -1316,6 +1866,15 @@ export interface components {
              * @default 5
              */
             top_k: number;
+        };
+        /** StartBatchRunRequest */
+        StartBatchRunRequest: {
+            /** Dataset Version Id */
+            dataset_version_id: string;
+            /** Pipeline Id */
+            pipeline_id: string;
+            /** Config Id */
+            config_id?: string | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -1388,6 +1947,43 @@ export interface operations {
             };
         };
     };
+    marketing_chat_api_v1_marketing_chat_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-trace-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketingChatRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_pipelines_api_v1_pipelines_get: {
         parameters: {
             query?: {
@@ -1395,9 +1991,8 @@ export interface operations {
                 limit?: number;
                 offset?: number;
             };
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path?: never;
@@ -1430,9 +2025,8 @@ export interface operations {
     create_pipeline_api_v1_pipelines_post: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path?: never;
@@ -1469,9 +2063,8 @@ export interface operations {
     get_pipeline_api_v1_pipelines__pipeline_id__get: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path: {
@@ -1506,9 +2099,8 @@ export interface operations {
     delete_pipeline_api_v1_pipelines__pipeline_id__delete: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path: {
@@ -1543,9 +2135,8 @@ export interface operations {
     finalize_pipeline_api_v1_pipelines__pipeline_id__patch: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path: {
@@ -1581,12 +2172,47 @@ export interface operations {
             };
         };
     };
+    retry_indexing_api_v1_pipelines__pipeline_id__retry_indexing_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path: {
+                pipeline_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_pipeline_versions_api_v1_pipelines__pipeline_id__versions_get: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path: {
@@ -1621,9 +2247,8 @@ export interface operations {
     create_pipeline_version_api_v1_pipelines__pipeline_id__versions_post: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path: {
@@ -1658,9 +2283,8 @@ export interface operations {
     apply_improvement_api_v1_pipelines__pipeline_id__apply_improvement_post: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path: {
@@ -1699,9 +2323,8 @@ export interface operations {
     optimize_pipeline_api_v1_pipelines__pipeline_id__optimize_post: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path: {
@@ -1740,9 +2363,8 @@ export interface operations {
     rollback_pipeline_api_v1_pipelines__pipeline_id__rollback_post: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path: {
@@ -1785,8 +2407,8 @@ export interface operations {
                 status?: string | null;
                 limit?: number;
             };
-            header: {
-                "x-organization-id": string;
+            header?: {
+                authorization?: string | null;
                 "x-trace-id"?: string;
             };
             path?: never;
@@ -1819,9 +2441,8 @@ export interface operations {
     start_evaluation_api_v1_evaluate_post: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path?: never;
@@ -1862,9 +2483,8 @@ export interface operations {
                 limit?: number;
                 offset?: number;
             };
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path?: never;
@@ -1902,9 +2522,9 @@ export interface operations {
                 limit?: number;
                 offset?: number;
             };
-            header: {
+            header?: {
                 "x-trace-id"?: string;
-                "x-organization-id": string;
+                authorization?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -1943,9 +2563,9 @@ export interface operations {
                 limit?: number;
                 offset?: number;
             };
-            header: {
+            header?: {
                 "x-trace-id"?: string;
-                "x-organization-id": string;
+                authorization?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -1977,9 +2597,8 @@ export interface operations {
     create_pipeline_config_api_v1_configurator_post: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path?: never;
@@ -2019,9 +2638,8 @@ export interface operations {
                 /** @description Target pipeline UUID */
                 pipeline_id: string;
             };
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path?: never;
@@ -2068,9 +2686,8 @@ export interface operations {
                 page?: number;
                 page_size?: number;
             };
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path?: never;
@@ -2106,9 +2723,8 @@ export interface operations {
                 /** @description Comma-separated document IDs */
                 ids?: string | null;
             };
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path?: never;
@@ -2139,9 +2755,8 @@ export interface operations {
     get_document_api_v1_documents__document_id__get: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path: {
@@ -2176,9 +2791,8 @@ export interface operations {
     update_document_api_v1_documents__document_id__put: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path: {
@@ -2217,9 +2831,8 @@ export interface operations {
     delete_document_api_v1_documents__document_id__delete: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path: {
@@ -2254,9 +2867,8 @@ export interface operations {
     download_document_api_v1_documents__document_id__download_get: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path: {
@@ -2289,9 +2901,8 @@ export interface operations {
     get_document_status_api_v1_documents__document_id__status_get: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path: {
@@ -2326,9 +2937,8 @@ export interface operations {
     reprocess_document_api_v1_documents_reprocess_post: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path?: never;
@@ -2365,9 +2975,8 @@ export interface operations {
     bulk_delete_documents_api_v1_documents_bulk_delete_post: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path?: never;
@@ -2404,9 +3013,8 @@ export interface operations {
     bulk_archive_documents_api_v1_documents_bulk_archive_post: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path?: never;
@@ -2443,9 +3051,8 @@ export interface operations {
     bulk_reprocess_documents_api_v1_documents_bulk_reprocess_post: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path?: never;
@@ -2485,9 +3092,8 @@ export interface operations {
                 query: string;
                 pipeline_id: string;
             };
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path?: never;
@@ -2520,9 +3126,8 @@ export interface operations {
     retrieve_api_v1_retrieve_post: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path?: never;
@@ -2559,9 +3164,9 @@ export interface operations {
     rollback_deployment_api_v1_deploy_rollback_post: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 "x-trace-id"?: string;
-                "x-organization-id": string;
+                authorization?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2595,9 +3200,9 @@ export interface operations {
     promote_deployment_api_v1_deploy_promote_post: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 "x-trace-id"?: string;
-                "x-organization-id": string;
+                authorization?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2635,9 +3240,9 @@ export interface operations {
                 limit?: number;
                 offset?: number;
             };
-            header: {
+            header?: {
                 "x-trace-id"?: string;
-                "x-organization-id": string;
+                authorization?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2669,9 +3274,9 @@ export interface operations {
             query: {
                 pipeline_id: string;
             };
-            header: {
+            header?: {
                 "x-trace-id"?: string;
-                "x-organization-id": string;
+                authorization?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2701,9 +3306,9 @@ export interface operations {
     deploy_pipeline_api_v1_deploy__run_id__post: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 "x-trace-id"?: string;
-                "x-organization-id": string;
+                authorization?: string | null;
             };
             path: {
                 run_id: string;
@@ -2739,9 +3344,8 @@ export interface operations {
     get_job_status_api_v1_jobs__job_id__get: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path: {
@@ -2776,9 +3380,8 @@ export interface operations {
     submit_approval_api_v1_hitl_approve_post: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path?: never;
@@ -2815,9 +3418,8 @@ export interface operations {
     get_score_api_v1_score__run_id__get: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path: {
@@ -2852,9 +3454,8 @@ export interface operations {
     get_diagnosis_api_v1_diagnose__run_id__get: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path: {
@@ -2889,9 +3490,8 @@ export interface operations {
     get_improvement_api_v1_improve__run_id__get: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path: {
@@ -2929,9 +3529,8 @@ export interface operations {
                 /** @description Pipeline UUID */
                 pipeline_id: string;
             };
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path?: never;
@@ -2964,9 +3563,8 @@ export interface operations {
     get_run_metrics_api_v1_runs__run_id__metrics_get: {
         parameters: {
             query?: never;
-            header: {
+            header?: {
                 authorization?: string | null;
-                "x-organization-id": string;
                 "x-trace-id"?: string;
             };
             path: {
@@ -2985,6 +3583,911 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_datasets_api_v1_evaluation_datasets_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_dataset_api_v1_evaluation_datasets_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DatasetCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_dataset_api_v1_evaluation_datasets__dataset_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_dataset_api_v1_evaluation_datasets__dataset_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_dataset_statistics_api_v1_evaluation_datasets__dataset_id__statistics_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_dataset_api_v1_evaluation_datasets__dataset_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_versions_api_v1_evaluation_datasets__dataset_id__versions_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_version_api_v1_evaluation_datasets__dataset_id__versions_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DatasetVersionCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_version_status_api_v1_evaluation_datasets_versions__version_id__status_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DatasetVersionStatusUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_question_api_v1_evaluation_datasets_questions_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoldenQuestionCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_questions_api_v1_evaluation_datasets_versions__version_id__questions_get: {
+        parameters: {
+            query?: {
+                review_status?: string | null;
+                category?: string | null;
+                difficulty?: string | null;
+                metric_focus?: string | null;
+                search?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_question_api_v1_evaluation_datasets_questions__question_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoldenQuestionUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_question_api_v1_evaluation_datasets_questions__question_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoldenQuestionReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_configs_api_v1_evaluation_datasets_configs_get: {
+        parameters: {
+            query?: {
+                pipeline_id?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_config_api_v1_evaluation_datasets_configs_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvaluationConfigCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_batch_runs_api_v1_batch_evaluations_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+                pipeline_id?: string | null;
+                status?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_batch_run_api_v1_batch_evaluations_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartBatchRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_batch_run_api_v1_batch_evaluations__batch_run_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path: {
+                batch_run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_batch_run_results_api_v1_batch_evaluations__batch_run_id__results_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+                review_status?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path: {
+                batch_run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_result_detail_api_v1_batch_evaluations_results__batch_evaluation_id__detail_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path: {
+                batch_evaluation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_batch_run_api_v1_batch_evaluations__batch_run_id__resume_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path: {
+                batch_run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_batch_run_api_v1_batch_evaluations__batch_run_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path: {
+                batch_run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_result_api_v1_batch_evaluations_results__batch_evaluation_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path: {
+                batch_evaluation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchEvaluationReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_batch_run_api_v1_batch_evaluations__batch_run_id__export_get: {
+        parameters: {
+            query?: {
+                format?: string;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-trace-id"?: string;
+            };
+            path: {
+                batch_run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
