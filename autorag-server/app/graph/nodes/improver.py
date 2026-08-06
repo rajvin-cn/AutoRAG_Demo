@@ -11,7 +11,7 @@ import logging
 import time
 import uuid
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, TypeVar
 
 from app.core.exceptions import CostLimitExceeded, TokenLimitExceeded
 from app.core.state import GraphState
@@ -27,19 +27,27 @@ from app.services.mlflow_service import (
 )
 from app.services.token_guardrail import TokenBudgetType, TokenGuardrail
 
+_T = TypeVar("_T")
+
 _cost_guardrail = CostGuardrail()
 _token_guardrail = TokenGuardrail()
 _mlflow_service = MLflowService()
 
 logger = logging.getLogger(__name__)
 
-# Baseline config used when state carries no existing variant_config
+# Baseline config used when state carries no existing variant_config.
+# ADR-013 §2 naming normalization (07-Aug-2026): "overlap"/"k_value" renamed
+# to the canonical "chunk_overlap"/"retrieval_k" -- these are the real names
+# the live Configurator (app/configurator/page.tsx) and PipelineConfiguration
+# (app/schemas/pipeline_configuration.py) already use. See _cfg_get() below
+# for the backward-compat read of any pre-existing variant_config still
+# using the old keys.
 _DEFAULT_CONFIG: dict[str, Any] = {
     "chunk_strategy": "semantic",
     "chunk_size": 512,
     "child_chunk_size": 128,
-    "overlap": 64,
-    "k_value": 10,
+    "chunk_overlap": 64,
+    "retrieval_k": 10,
     "rerank_top_k": 5,
     "embedding_model": "gemini-embedding-2",
     "prompt_template_version": "v1",
@@ -47,33 +55,76 @@ _DEFAULT_CONFIG: dict[str, Any] = {
 
 # Per-failure-type config deltas — generates exactly 3 variants each.
 # Numeric values are ADDED to the base; strings REPLACE the base value.
+# Canonical key names (ADR-013 §2) -- see _DEFAULT_CONFIG's comment above.
 _VARIANT_PLAYBOOK: dict[str, list[dict[str, Any]]] = {
     "F-01": [
-        {"k_value": 5, "chunk_size": -50},
+        {"retrieval_k": 5, "chunk_size": -50},
         {"chunk_strategy": "hierarchical", "chunk_size": -100},
-        {"k_value": 10, "overlap": 32},
+        {"retrieval_k": 10, "chunk_overlap": 32},
     ],
     "F-02": [
-        {"k_value": -3, "rerank_top_k": 2},
-        {"k_value": -5, "chunk_size": -100},
-        {"k_value": -2, "rerank_top_k": 3, "chunk_size": -50},
+        {"retrieval_k": -3, "rerank_top_k": 2},
+        {"retrieval_k": -5, "chunk_size": -100},
+        {"retrieval_k": -2, "rerank_top_k": 3, "chunk_size": -50},
     ],
     "F-03": [
         {"prompt_template_version": "v2", "chunk_size": -50},
-        {"chunk_size": -100, "overlap": 16},
-        {"prompt_template_version": "v2", "chunk_size": -150, "overlap": 16},
+        {"chunk_size": -100, "chunk_overlap": 16},
+        {"prompt_template_version": "v2", "chunk_size": -150, "chunk_overlap": 16},
     ],
     "F-04": [
-        {"chunk_size": 200, "overlap": 50},
-        {"k_value": 3, "chunk_size": 100},
-        {"chunk_size": 300, "overlap": 100, "k_value": 2},
+        {"chunk_size": 200, "chunk_overlap": 50},
+        {"retrieval_k": 3, "chunk_size": 100},
+        {"chunk_size": 300, "chunk_overlap": 100, "retrieval_k": 2},
     ],
     "F-05": [
-        {"rerank_top_k": -2, "k_value": -3},
-        {"k_value": -5},
-        {"rerank_top_k": -3, "k_value": -2},
+        {"rerank_top_k": -2, "retrieval_k": -3},
+        {"retrieval_k": -5},
+        {"rerank_top_k": -3, "retrieval_k": -2},
     ],
 }
+
+
+def _cfg_get(
+    config: dict[str, Any], canonical_key: str, *legacy_keys: str, default: _T
+) -> Any | _T:  # noqa: ANN401 -- genuinely generic: config values are int|str|bool
+    """Read a config value by its canonical key (ADR-013 §2), falling back to
+    legacy key names for backward compatibility with variant_config/
+    config_snapshot values persisted before the rename. New writers only
+    ever emit the canonical key -- this is a read-side compatibility layer
+    only, never written back under the legacy name."""
+    if canonical_key in config:
+        return config[canonical_key]
+    for key in legacy_keys:
+        if key in config:
+            return config[key]
+    return default
+
+
+_RENAMED_KEYS: dict[str, tuple[str, ...]] = {
+    "retrieval_k": ("k_value", "top_k"),
+    "chunk_overlap": ("overlap",),
+}
+
+
+def _normalize_config_keys(config: dict[str, Any]) -> dict[str, Any]:
+    """Collapse any legacy key names (ADR-013 §2) onto their canonical name
+    before _apply_delta() ever runs. Without this, a delta that adds
+    "retrieval_k" to a base config that still has "k_value" would leave BOTH
+    keys present -- the stale legacy value and the new canonical one --
+    instead of one consistent value. Legacy keys are removed once their
+    value has been moved to the canonical key; a config already using
+    canonical names is returned unchanged."""
+    result = dict(config)
+    for canonical, legacy_keys in _RENAMED_KEYS.items():
+        if canonical not in result:
+            for legacy in legacy_keys:
+                if legacy in result:
+                    result[canonical] = result[legacy]
+                    break
+        for legacy in legacy_keys:
+            result.pop(legacy, None)
+    return result
 
 # Deterministic score-delta estimates per failure type (one per variant).
 _SCORE_DELTA_ESTIMATES: dict[str, list[float]] = {
@@ -136,12 +187,17 @@ def _log_to_mlflow(
         score_delta=score_delta,
         failure_type=failure_type,
     )
+    # PipelineRunParams' own field names (overlap/k_value) are MLflow-specific
+    # telemetry, unrelated to ADR-013's canonical config_snapshot naming --
+    # left as-is (renaming would touch historical MLflow experiment param
+    # names, a separate, out-of-scope concern). _cfg_get() reads the
+    # canonical key first, falling back to the pre-rename legacy key.
     params = PipelineRunParams(
         chunk_strategy=str(config.get("chunk_strategy", "semantic")),
         chunk_size=int(config.get("chunk_size", 512)),
         child_chunk_size=int(config.get("child_chunk_size", 128)),
-        overlap=int(config.get("overlap", 64)),
-        k_value=int(config.get("k_value", 10)),
+        overlap=int(_cfg_get(config, "chunk_overlap", "overlap", default=64)),
+        k_value=int(_cfg_get(config, "retrieval_k", "k_value", "top_k", default=10)),
         rerank_top_k=int(config.get("rerank_top_k", 5)),
         embedding_model=str(config.get("embedding_model", "gemini-embedding-2")),
         prompt_template_version=str(config.get("prompt_template_version", "v1")),
@@ -165,12 +221,18 @@ async def improver_node(state: GraphState) -> GraphState:
     failure_type: str = state.get("failure_type") or "F-01"
     current_score: float = state.get("unified_score") or 0.0
 
-    base_config: dict[str, Any] = dict(state.get("variant_config") or _DEFAULT_CONFIG)
+    # ADR-013 §2: normalize any legacy key names (from a variant_config
+    # persisted before the rename) onto their canonical names before any
+    # delta is applied -- see _normalize_config_keys()'s docstring for why
+    # this must happen here, not just at individual read sites.
+    base_config: dict[str, Any] = _normalize_config_keys(
+        dict(state.get("variant_config") or _DEFAULT_CONFIG)
+    )
 
     # ── E-17: TokenGuardrail — check before expanding chunk_size / context ───
     # P0.6-2 (13-Jul-2026): a breach now actually blocks the run (Rule 86) --
     # previously this silently clamped chunk_size down and continued.
-    proposed_prompt_tokens: int = base_config.get("chunk_size", 512) * base_config.get("k_value", 10)
+    proposed_prompt_tokens: int = base_config.get("chunk_size", 512) * base_config.get("retrieval_k", 10)
     token_check = _token_guardrail.check(
         requested_tokens=proposed_prompt_tokens,
         budget_type=TokenBudgetType.PROMPT,

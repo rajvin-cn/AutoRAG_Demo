@@ -419,8 +419,20 @@ class PipelineService(BaseService):
             chunk_strategy=new_chunk_strategy or pipeline.chunk_strategy or "semantic",
             embedding_model=new_embedding_model or pipeline.embedding_model,
             chunk_size=config.get("chunk_size") if config else None,
-            chunk_overlap=config.get("overlap") if config else None,
-            retrieval_k=config.get("k_value") or config.get("top_k") if config else None,
+            # ADR-013 §2 naming normalization (07-Aug-2026): "chunk_overlap"/
+            # "retrieval_k" are the canonical names (matching the live
+            # Configurator's real payload and app/schemas/pipeline_configuration.py).
+            # "overlap"/"k_value"/"top_k" are read as legacy fallbacks only --
+            # this was a real bug found during the ADR-013 trace: this method
+            # previously read ONLY "overlap", so a Configurator-originated
+            # config (which always wrote the key as "chunk_overlap") would
+            # never populate this dedicated column correctly.
+            chunk_overlap=(config.get("chunk_overlap") or config.get("overlap")) if config else None,
+            retrieval_k=(
+                config.get("retrieval_k") or config.get("k_value") or config.get("top_k")
+            )
+            if config
+            else None,
             config_snapshot=config or None,
         )
 

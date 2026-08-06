@@ -26,7 +26,7 @@ SAMPLE_IDS = {
     "session_id": "01900000-0000-7000-8000-000000000006",
 }
 
-_BASE_CONFIG = {"k_value": 10, "chunk_size": 512}
+_BASE_CONFIG = {"retrieval_k": 10, "chunk_size": 512}
 
 
 # -- Playbook structure tests (synchronous, no I/O) ---------------------------
@@ -45,8 +45,8 @@ def test_each_failure_type_has_three_variants() -> None:
 
 def test_apply_delta_adds_numeric_values() -> None:
     """Numeric deltas are added to the base value."""
-    result = _apply_delta({"k_value": 10}, {"k_value": 5})
-    assert result["k_value"] == 15
+    result = _apply_delta({"retrieval_k": 10}, {"retrieval_k": 5})
+    assert result["retrieval_k"] == 15
 
 
 def test_apply_delta_replaces_string_values() -> None:
@@ -57,29 +57,29 @@ def test_apply_delta_replaces_string_values() -> None:
 
 def test_apply_delta_clamps_numeric_to_minimum_1() -> None:
     """Negative delta that would reduce below 1 is clamped to 1."""
-    result = _apply_delta({"k_value": 2}, {"k_value": -10})
-    assert result["k_value"] == 1
+    result = _apply_delta({"retrieval_k": 2}, {"retrieval_k": -10})
+    assert result["retrieval_k"] == 1
 
 
 def test_apply_delta_preserves_untouched_keys() -> None:
     """Keys not in the delta are carried forward unchanged."""
-    result = _apply_delta({"k_value": 10, "overlap": 64}, {"k_value": 5})
-    assert result["overlap"] == 64
+    result = _apply_delta({"retrieval_k": 10, "chunk_overlap": 64}, {"retrieval_k": 5})
+    assert result["chunk_overlap"] == 64
 
 
-def test_f01_increases_k_value() -> None:
-    """F-01 (retrieval failure): at least one variant increases k_value."""
+def test_f01_increases_retrieval_k() -> None:
+    """F-01 (retrieval failure): at least one variant increases retrieval_k."""
     deltas = _VARIANT_PLAYBOOK["F-01"]
     k_variants = [_apply_delta(_BASE_CONFIG, d) for d in deltas]
-    assert any(v.get("k_value", 10) > _BASE_CONFIG["k_value"] for v in k_variants)
+    assert any(v.get("retrieval_k", 10) > _BASE_CONFIG["retrieval_k"] for v in k_variants)
 
 
 def test_f02_decreases_k_or_chunk_size() -> None:
-    """F-02 (hallucination): at least one variant reduces k_value or chunk_size."""
+    """F-02 (hallucination): at least one variant reduces retrieval_k or chunk_size."""
     deltas = _VARIANT_PLAYBOOK["F-02"]
     variants = [_apply_delta(_BASE_CONFIG, d) for d in deltas]
     assert any(
-        v.get("k_value", 10) < _BASE_CONFIG["k_value"]
+        v.get("retrieval_k", 10) < _BASE_CONFIG["retrieval_k"]
         or v.get("chunk_size", 512) < _BASE_CONFIG["chunk_size"]
         for v in variants
     )
@@ -93,11 +93,11 @@ def test_f04_increases_chunk_size() -> None:
 
 
 def test_f05_decreases_k_or_chunk_size() -> None:
-    """F-05 (prompt injection): at least one variant reduces k_value or chunk_size."""
+    """F-05 (prompt injection): at least one variant reduces retrieval_k or chunk_size."""
     deltas = _VARIANT_PLAYBOOK["F-05"]
     variants = [_apply_delta(_BASE_CONFIG, d) for d in deltas]
     assert any(
-        v.get("k_value", 10) < _BASE_CONFIG["k_value"]
+        v.get("retrieval_k", 10) < _BASE_CONFIG["retrieval_k"]
         or v.get("chunk_size", 512) < _BASE_CONFIG["chunk_size"]
         for v in variants
     )

@@ -67,7 +67,9 @@ async def query_pipeline(
         ) or {}
     retrieval_mode = str(vc.get("retrieval_mode", "hybrid"))
     reranker_enabled = bool(vc.get("reranker_enabled", True))
-    query_top_k = int(vc.get("top_k", 5))
+    # ADR-013 §2 naming normalization (07-Aug-2026): "retrieval_k" canonical,
+    # "top_k" read as a legacy fallback only -- see builder.py's identical fix.
+    query_top_k = int(vc.get("retrieval_k") or vc.get("top_k") or 5)
 
     # 1. Input guardrails — PII mask + injection detection
     try:

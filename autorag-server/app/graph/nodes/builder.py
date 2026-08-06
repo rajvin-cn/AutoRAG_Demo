@@ -73,7 +73,11 @@ async def builder_node(state: GraphState) -> GraphState:
 
     variant_config: dict[str, Any] | None = state.get("variant_config")
     vc = variant_config or {}
-    top_k: int = int(vc.get("top_k", 5))
+    # ADR-013 §2 naming normalization (07-Aug-2026): "retrieval_k" is the
+    # canonical key (matches the live Configurator's real payload and
+    # app/schemas/pipeline_configuration.py); "top_k" is read as a legacy
+    # fallback only, for any variant_config persisted before the rename.
+    top_k: int = int(vc.get("retrieval_k") or vc.get("top_k") or 5)
     hyde_enabled: bool = bool(vc.get("hyde_enabled", False))
     retrieval_mode: str = str(vc.get("retrieval_mode", "hybrid"))
     reranker_enabled: bool = bool(vc.get("reranker_enabled", True))

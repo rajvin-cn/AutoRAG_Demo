@@ -273,7 +273,10 @@ function ConfiguratorWizard() {
         chunk_overlap: form.chunkOverlap,
         retrieval_mode: backendRetrievalMode,
         hyde_enabled: hydeEnabled,
-        top_k: form.topK,
+        // ADR-013 §2 naming normalization (07-Aug-2026): "retrieval_k" is
+        // the canonical key -- builder.py/query.py read it with a "top_k"
+        // legacy fallback during the transition, so this rename is safe.
+        retrieval_k: form.topK,
         reranker_enabled: form.rerankEnabled,
         llm_provider: form.llm,
         temperature: form.temperature,
