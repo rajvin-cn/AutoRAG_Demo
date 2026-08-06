@@ -9,7 +9,7 @@ import { usePipelines } from "@/hooks/use-pipelines";
 import { useImprovement } from "@/hooks/use-improvement";
 import { pipelineDisplayName } from "@/lib/format";
 import { formatScore, inferPrimaryFailureCode } from "@/lib/score";
-import { deriveProposedConfig, extractConfig } from "@/lib/variant";
+import { deriveProposedConfig, toEstimateBaseConfig } from "@/lib/variant";
 import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
 import { deriveImproverInsights } from "@/lib/improver-insights";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
@@ -56,7 +56,15 @@ export function ImproverWorkspace() {
   const runId = pipeline?.latest_run?.id ?? null;
   const { score, improvement, isLoading, error, refetch } = useImprovement(runId);
 
-  const current = useMemo(() => (pipeline ? extractConfig(pipeline) : null), [pipeline]);
+  // ADR-013 Step 4 (07-Aug-2026): baseline for the offline-estimate fallback
+  // only (deriveProposedConfig() below) -- reads the pipeline's real
+  // current_config when available (same source CurrentConfiguration now
+  // displays directly), never fabricated defaults for a value that's
+  // genuinely known.
+  const current = useMemo(
+    () => (pipeline ? toEstimateBaseConfig(improvement?.current_config ?? null) : null),
+    [pipeline, improvement],
+  );
   // Same fallback as DiagnoserWorkspace's effectiveCodes (02-Aug-2026 fix):
   // score.failure_taxonomy is empty on runs that hard-blocked before
   // workflow.py's routing fix (or where Diagnoser genuinely hasn't run yet),
@@ -178,7 +186,16 @@ export function ImproverWorkspace() {
           />
 
           <Section id="improve-current" title="Current Configuration">
-            <CurrentConfiguration version={String(pipeline.current_version)} config={current} score={score} />
+            {/* ADR-013 Step 4 (07-Aug-2026): reads the real backend
+                current_config (already fetched by useImprovement() for
+                ImproverAgentOutput below) instead of the client-side
+                extractConfig(pipeline) derivation, which hardcoded 4 of 5
+                displayed fields regardless of the pipeline's actual config. */}
+            <CurrentConfiguration
+              version={String(pipeline.current_version)}
+              config={improvement?.current_config ?? null}
+              score={score}
+            />
           </Section>
 
           {/* Step 3 (ADR-013, 07-Aug-2026): the Improver Agent's real,

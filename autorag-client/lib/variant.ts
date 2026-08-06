@@ -1,85 +1,90 @@
 /**
  * Improver variant derivation (F-15) — pure, React-free, cheaply unit-testable.
  *
- * `GET /api/v1/improve/{run_id}` is real (autorag-server/app/routes/improve.py)
- * and returns 3 real backend-scored candidates (Part A/E, 12-Jul-2026) — but
- * their config schema (chunk_size, k_value, rerank_top_k, embedding_model,
- * prompt_template_version — autorag-server/app/graph/nodes/improver.py
- * `_DEFAULT_CONFIG`) does not overlap at all with what this file/the
- * Configurator wizard models (chunk_strategy, dense_weight, hybrid_ratio,
- * reranker_enabled, retrieval_k). Reconciling the two would mean either the
- * Configurator persisting a genuinely different config shape or the real
- * Improver being changed to optimize retrieval knobs instead of chunking/
- * embedding ones — a real product decision, not a wiring fix. Until that's
- * resolved, this file continues to derive a single *proposed* pipeline
- * variant deterministically from the persisted `failure_taxonomy` (F-01..F-06),
- * tuning only the config knobs a pipeline actually carries. The real 3-candidate
- * backend output is shown separately (ImproverAgentOutput component) rather
- * than forced into this schema.
+ * ADR-013 Step 4 (07-Aug-2026): the schema mismatch this file's header used
+ * to describe as "a real product decision, not a wiring fix" is resolved --
+ * ADR-013 defined the canonical `PipelineConfiguration` schema
+ * (autorag-server/app/schemas/pipeline_configuration.py) that both the real
+ * Configurator and the real Improver now write to. `CurrentConfiguration.tsx`
+ * was rewired to read that real, canonical config directly
+ * (`ImprovementResponse.current_config`) instead of this file's
+ * `extractConfig()` derivation, which is why `extractConfig()`/
+ * `RETRIEVAL_DEFAULTS` were removed below -- they hardcoded 4 of 5 displayed
+ * fields regardless of the pipeline's actual persisted config, which is a
+ * more serious problem than staleness once a real source existed to read
+ * instead. `dense_weight`/`hybrid_ratio` are also removed -- Deprecated per
+ * ADR-013 §1 (traced to the dead `lib/wizard.ts`, never real product
+ * surface).
  *
- * Tuned config knobs here:
- *
- *   - chunk_strategy        (top-level Pipeline field)
- *   - retrieval_config.dense_weight
- *   - retrieval_config.hybrid_ratio
- *   - retrieval_config.reranker_enabled
- *   - retrieval_config.retrieval_k
- *
- * These are the real keys the Configurator wizard persists (see lib/wizard.ts
- * `RetrievalConfig`). We do NOT invent chunk_size / overlap / compression knobs
- * that no pipeline stores, and we do NOT predict numeric scores — nothing in the
- * platform computes them (CLAUDE.md Forbidden Pattern #2, Rule 50).
+ * What remains here: `deriveProposedConfig()`, the offline, client-side
+ * *estimate* shown in `ImproverWorkspace.tsx` only when the real backend
+ * genuinely has no candidates yet for the current run (explicitly labeled
+ * as an estimate, never presented as the real Improver output) -- see
+ * `ImproverAgentOutput.tsx` for the real, backend-scored primary path. We do
+ * NOT predict numeric scores here — nothing in the platform computes them
+ * for this offline path (CLAUDE.md Forbidden Pattern #2, Rule 50).
  *
  * The per-code transforms mirror the verbatim remediation hints in
  * autorag-server/app/graph/nodes/diagnoser.py `_rule_based_classify()`.
  */
 
 import { FAILURE_CODE_INFO, isFailureCode } from "@/types";
-import type { FailureCode, Pipeline } from "@/types";
+import type { FailureCode } from "@/types";
 
-/** The tunable subset of pipeline configuration, normalized for diffing. */
+/** The tunable subset of pipeline configuration, normalized for diffing --
+ * canonical field names only (ADR-013 §1/§2). */
 export interface PipelineConfig {
   chunk_strategy: string;
-  dense_weight: number;
-  hybrid_ratio: number;
   reranker_enabled: boolean;
   retrieval_k: number;
 }
 
 export type ConfigKey = keyof PipelineConfig;
 
-/** Ordered field metadata driving both the Current config panel and the diff table. */
+/** Ordered field metadata driving the offline-estimate diff table. */
 export const CONFIG_FIELDS: { key: ConfigKey; label: string }[] = [
   { key: "chunk_strategy", label: "Chunk Strategy" },
-  { key: "dense_weight", label: "Dense Weight" },
-  { key: "hybrid_ratio", label: "Hybrid Ratio" },
   { key: "reranker_enabled", label: "Reranker" },
   { key: "retrieval_k", label: "Retrieval K" },
 ];
 
-/** Defaults mirror lib/wizard.ts `initialWizardState().retrieval`. */
-const RETRIEVAL_DEFAULTS = {
-  dense_weight: 0.5,
-  hybrid_ratio: 0.5,
+/** Only used when a pipeline's real current_config genuinely has no value
+ * for a field yet -- the offline estimate still needs *some* starting
+ * point to apply its deterministic transforms to. Never shown to the user
+ * as "the current configuration" (CurrentConfiguration.tsx reads
+ * current_config directly and shows "Not available" for a missing field
+ * instead). */
+const ESTIMATE_FALLBACKS: PipelineConfig = {
+  chunk_strategy: "semantic",
   reranker_enabled: true,
-  retrieval_k: 5,
-} as const;
+  retrieval_k: 10,
+};
 
 /**
- * Read a normalized PipelineConfig off a real Pipeline object (never throws).
- * The backend Pipeline row has no `retrieval_config` column — only
- * `chunk_strategy` is persisted — so the retrieval knobs always start at
- * RETRIEVAL_DEFAULTS until a real per-pipeline config store exists.
+ * Build the offline-estimate baseline from the pipeline's real, canonical
+ * current_config (ADR-013, `GET /improve/{run_id}`'s `current_config`) when
+ * available, falling back to ESTIMATE_FALLBACKS only for a field genuinely
+ * absent. Feeds deriveProposedConfig() below -- never displayed as the real
+ * current configuration itself.
  */
-export function extractConfig(pipeline: Pipeline): PipelineConfig {
+export function toEstimateBaseConfig(currentConfig: Record<string, unknown> | null): PipelineConfig {
   return {
-    chunk_strategy: pipeline.chunk_strategy ?? "semantic",
-    ...RETRIEVAL_DEFAULTS,
+    chunk_strategy:
+      typeof currentConfig?.chunk_strategy === "string"
+        ? currentConfig.chunk_strategy
+        : ESTIMATE_FALLBACKS.chunk_strategy,
+    reranker_enabled:
+      typeof currentConfig?.reranker_enabled === "boolean"
+        ? currentConfig.reranker_enabled
+        : ESTIMATE_FALLBACKS.reranker_enabled,
+    retrieval_k:
+      typeof currentConfig?.retrieval_k === "number"
+        ? currentConfig.retrieval_k
+        : ESTIMATE_FALLBACKS.retrieval_k,
   };
 }
 
-// ── Bounds (mirror wizard validation: hybrid/dense 0..1, retrieval_k 1..50 int) ──
-const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
+// ── Bounds (mirror wizard validation: retrieval_k 1..50 int) ──
 const clampK = (v: number): number => Math.min(50, Math.max(1, Math.round(v)));
 
 type Transform = (config: PipelineConfig) => PipelineConfig;
@@ -88,8 +93,8 @@ type Transform = (config: PipelineConfig) => PipelineConfig;
 const FIX: Record<FailureCode, { rationale: string; apply: Transform }> = {
   "F-01": {
     rationale:
-      "Retrieval miss — shift toward hybrid (BM25 + dense) and enable reranking so relevant chunks surface.",
-    apply: (c) => ({ ...c, hybrid_ratio: clamp01(Math.max(c.hybrid_ratio, 0.6)), reranker_enabled: true }),
+      "Retrieval miss — raise retrieval_k and enable reranking so relevant chunks surface.",
+    apply: (c) => ({ ...c, retrieval_k: clampK(c.retrieval_k + 3), reranker_enabled: true }),
   },
   "F-02": {
     rationale:
@@ -165,10 +170,8 @@ export function deriveProposedConfig(
   return { proposed, changedKeys, recommendations };
 }
 
-/** Human-friendly rendering of a single config value (used by the panels + diff table). */
-export function formatConfigValue(key: ConfigKey, value: PipelineConfig[ConfigKey]): string {
+/** Human-friendly rendering of a single config value (used by the diff table). */
+export function formatConfigValue(_key: ConfigKey, value: PipelineConfig[ConfigKey]): string {
   if (typeof value === "boolean") return value ? "Enabled" : "Disabled";
-  if (key === "retrieval_k") return String(value);
-  if (typeof value === "number") return value.toFixed(2);
   return String(value);
 }

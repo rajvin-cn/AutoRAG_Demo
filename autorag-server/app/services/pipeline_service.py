@@ -22,6 +22,7 @@ from app.repositories.evaluation_repository import EvaluationRepository
 from app.repositories.experiment_run_repository import ExperimentRunRepository
 from app.repositories.pipeline_repository import PipelineRepository
 from app.repositories.pipeline_version_repository import PipelineVersionRepository
+from app.schemas.pipeline_configuration import PipelineConfiguration
 from app.services.base import BaseService
 
 logger = structlog.get_logger(__name__)
@@ -493,7 +494,14 @@ class PipelineService(BaseService):
             organization_id=org_uuid,
             version_number=pipeline.current_version,
         )
-        return version.config_snapshot if version else None
+        # ADR-013 Step 4 (07-Aug-2026): normalize legacy flat key names
+        # (k_value/top_k/overlap -> retrieval_k/chunk_overlap) before
+        # returning -- this pipeline's current_version may have been created
+        # before the SS2 naming-drift fix shipped. Every consumer of this
+        # method (GET /improve/{run_id}'s current_config, ingestion/builder/
+        # query's variant_config reads) now sees guaranteed-canonical keys
+        # regardless of when the version was created.
+        return PipelineConfiguration.normalize_snapshot(version.config_snapshot) if version else None
 
     async def rollback_to_version(
         self,
@@ -607,7 +615,11 @@ class PipelineService(BaseService):
                 "version_number": v.version_number,
                 "chunk_strategy": v.chunk_strategy,
                 "embedding_model": v.embedding_model,
-                "config_snapshot": v.config_snapshot,
+                # ADR-013 Step 4: normalized the same way as
+                # get_active_config() above -- Compare (lib/pipeline-history.ts)
+                # reads this across a pipeline's whole version history, which
+                # may span both pre- and post-naming-fix versions.
+                "config_snapshot": PipelineConfiguration.normalize_snapshot(v.config_snapshot),
                 "unified_score": unified_score,
                 "recall": float(eval_run.recall) if eval_run and eval_run.recall is not None else None,
                 "latency_p95_ms": eval_run.latency_p95_ms if eval_run else None,

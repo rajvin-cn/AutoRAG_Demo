@@ -130,6 +130,19 @@ class PipelineConfiguration(BaseModel):
     generation: GenerationConfig = Field(default_factory=GenerationConfig)
     evaluation: EvaluationConfig = Field(default_factory=EvaluationConfig)
 
+    @staticmethod
+    def normalize_snapshot(config_snapshot: dict | None) -> dict | None:
+        """ADR-013 Step 4: the ONE place legacy flat-key normalization
+        happens -- see the module-level `normalize_snapshot()` below for the
+        implementation. Exposed here too so callers write
+        `PipelineConfiguration.normalize_snapshot(...)`, keeping
+        normalization part of the schema's own contract rather than a
+        free-floating helper. Every consumer of a persisted config_snapshot
+        (PipelineService.get_active_config(), .list_versions_with_scores(),
+        app/graph/nodes/improver.py's improver_node()) calls this -- there is
+        no second implementation anywhere else in the codebase."""
+        return normalize_snapshot(config_snapshot)
+
 
 def is_legacy_snapshot(config_snapshot: dict | None) -> bool:
     """True when a config_snapshot predates ADR-013 (no schema_version key) --
@@ -139,3 +152,44 @@ def is_legacy_snapshot(config_snapshot: dict | None) -> bool:
         return True
     metadata = config_snapshot.get("metadata")
     return not (isinstance(metadata, dict) and metadata.get("schema_version") == SCHEMA_VERSION)
+
+
+# ADR-013 Step 4 (07-Aug-2026): every real writer today (Configurator's
+# finalize_draft(), create_version(), Improver's _VARIANT_PLAYBOOK) persists
+# a FLAT dict (chunk_strategy/chunk_size/chunk_overlap/retrieval_k/... at the
+# top level), not the nested {chunking:{...}, retrieval:{...}} shape above --
+# migrating every writer AND every reader (lib/pipeline-history.ts,
+# lib/variant.ts, ImproverAgentOutput.tsx's changed_fields lookups all expect
+# flat keys) to the nested shape is out of scope here. What Step 4 actually
+# needs is the ADR-013 §2 naming-drift fix (retrieval_k/chunk_overlap vs.
+# k_value/top_k/overlap) applied in exactly ONE place instead of three
+# (previously: app/graph/nodes/improver.py's _cfg_get()/_normalize_config_keys(),
+# duplicated nowhere else -- Compare and CurrentConfiguration had NO
+# normalization at all, which was the real Step 4 regression this closes).
+RENAMED_KEYS: dict[str, tuple[str, ...]] = {
+    "retrieval_k": ("k_value", "top_k"),
+    "chunk_overlap": ("overlap",),
+}
+
+
+def normalize_snapshot(config_snapshot: dict | None) -> dict | None:
+    """Collapse any legacy flat key names (ADR-013 SS2) onto their canonical
+    name. `None` passes through unchanged (never fabricates a default config
+    for a pipeline/version that genuinely has none persisted yet). A
+    snapshot already using canonical names is returned with the same values,
+    new dict. The single normalization implementation for every consumer --
+    PipelineService.get_active_config(), PipelineService.list_versions_with_scores(),
+    and app/graph/nodes/improver.py's improver_node() all call this instead
+    of maintaining their own copy."""
+    if config_snapshot is None:
+        return None
+    result = dict(config_snapshot)
+    for canonical, legacy_keys in RENAMED_KEYS.items():
+        if canonical not in result:
+            for legacy in legacy_keys:
+                if legacy in result:
+                    result[canonical] = result[legacy]
+                    break
+        for legacy in legacy_keys:
+            result.pop(legacy, None)
+    return result

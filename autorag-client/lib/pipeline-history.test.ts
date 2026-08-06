@@ -38,9 +38,15 @@ describe("extractConfigView", () => {
           embedding_model: "gemini-embedding-2",
           chunk_size: 400,
           child_chunk_size: 100,
-          overlap: 50,
-          k_value: 8,
+          chunk_overlap: 50,
+          retrieval_k: 8,
+          retrieval_mode: "hybrid",
+          hyde_enabled: false,
+          reranker_enabled: true,
           rerank_top_k: 4,
+          llm_provider: "groq",
+          temperature: 0.2,
+          max_tokens: 1024,
           prompt_template_version: "v2",
         },
       })
@@ -50,9 +56,15 @@ describe("extractConfigView", () => {
       embedding_model: "gemini-embedding-2",
       chunk_size: 400,
       child_chunk_size: 100,
-      overlap: 50,
-      k_value: 8,
+      chunk_overlap: 50,
+      retrieval_k: 8,
+      retrieval_mode: "hybrid",
+      hyde_enabled: false,
+      reranker_enabled: true,
       rerank_top_k: 4,
+      llm_provider: "groq",
+      temperature: 0.2,
+      max_tokens: 1024,
       prompt_template_version: "v2",
     });
   });
@@ -70,7 +82,7 @@ describe("extractConfigView", () => {
     const view = extractConfigView(
       makePipelineVersion({ config_snapshot: { chunk_strategy: "semantic" } })
     );
-    expect(view.k_value).toBeNull();
+    expect(view.retrieval_k).toBeNull();
     expect(view.rerank_top_k).toBeNull();
   });
 });
@@ -96,6 +108,6 @@ describe("diffConfigs", () => {
   it("formats a missing config field as an em dash, never a fabricated number", () => {
     const view = extractConfigView(makePipelineVersion({ config_snapshot: { chunk_strategy: "semantic" } }));
     const rows = diffConfigs(view, view);
-    expect(rows.find((r) => r.key === "k_value")?.aValue).toBe("—");
+    expect(rows.find((r) => r.key === "retrieval_k")?.aValue).toBe("—");
   });
 });

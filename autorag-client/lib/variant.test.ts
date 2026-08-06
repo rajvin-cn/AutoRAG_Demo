@@ -3,34 +3,35 @@ import { describe, expect, it } from "vitest";
 import {
   CONFIG_FIELDS,
   deriveProposedConfig,
-  extractConfig,
   formatConfigValue,
+  toEstimateBaseConfig,
   type PipelineConfig,
 } from "@/lib/variant";
-import { makePipeline } from "@/test-utils/fixtures";
 
 const BASE: PipelineConfig = {
   chunk_strategy: "semantic",
-  dense_weight: 0.5,
-  hybrid_ratio: 0.5,
   reranker_enabled: true,
   retrieval_k: 5,
 };
 
-describe("extractConfig", () => {
-  it("uses wizard defaults for retrieval knobs (no per-pipeline retrieval_config on the backend)", () => {
-    const config = extractConfig(makePipeline({ chunk_strategy: "semantic" }));
-    expect(config).toEqual(BASE);
+describe("toEstimateBaseConfig", () => {
+  it("uses documented fallbacks when current_config is null", () => {
+    const config = toEstimateBaseConfig(null);
+    expect(config).toEqual({ chunk_strategy: "semantic", reranker_enabled: true, retrieval_k: 10 });
   });
 
-  it("reads the real persisted chunk_strategy", () => {
-    const config = extractConfig(makePipeline({ chunk_strategy: "hierarchical" }));
-    expect(config).toEqual({ ...BASE, chunk_strategy: "hierarchical" });
+  it("reads real values from current_config when present", () => {
+    const config = toEstimateBaseConfig({
+      chunk_strategy: "hierarchical",
+      reranker_enabled: false,
+      retrieval_k: 8,
+    });
+    expect(config).toEqual({ chunk_strategy: "hierarchical", reranker_enabled: false, retrieval_k: 8 });
   });
 
-  it("falls back to semantic when chunk_strategy is null", () => {
-    const config = extractConfig(makePipeline({ chunk_strategy: null }));
-    expect(config.chunk_strategy).toBe("semantic");
+  it("falls back per-field, not all-or-nothing, when current_config is partial", () => {
+    const config = toEstimateBaseConfig({ retrieval_k: 7 });
+    expect(config).toEqual({ chunk_strategy: "semantic", reranker_enabled: true, retrieval_k: 7 });
   });
 });
 
@@ -48,12 +49,12 @@ describe("deriveProposedConfig", () => {
     expect(result.recommendations).toEqual([]);
   });
 
-  it("F-01 shifts toward hybrid and forces the reranker on", () => {
-    const start: PipelineConfig = { ...BASE, hybrid_ratio: 0.3, reranker_enabled: false };
+  it("F-01 raises retrieval_k and forces the reranker on", () => {
+    const start: PipelineConfig = { ...BASE, retrieval_k: 5, reranker_enabled: false };
     const { proposed, changedKeys } = deriveProposedConfig(start, ["F-01"]);
-    expect(proposed.hybrid_ratio).toBe(0.6);
+    expect(proposed.retrieval_k).toBe(8);
     expect(proposed.reranker_enabled).toBe(true);
-    expect(changedKeys).toEqual(["hybrid_ratio", "reranker_enabled"]);
+    expect(changedKeys).toEqual(["reranker_enabled", "retrieval_k"]);
   });
 
   it("F-02 lowers retrieval_k to fit the token budget", () => {
@@ -90,16 +91,15 @@ describe("deriveProposedConfig", () => {
   it("attaches a label and rationale to every recommendation", () => {
     const { recommendations } = deriveProposedConfig(BASE, ["F-01"]);
     expect(recommendations[0].label).toBe("Retrieval Miss");
-    expect(recommendations[0].rationale).toMatch(/hybrid/i);
+    expect(recommendations[0].rationale).toMatch(/retrieval_k/i);
   });
 });
 
 describe("formatConfigValue", () => {
-  it("renders booleans, integers, ratios, and strings distinctly", () => {
+  it("renders booleans, integers, and strings distinctly", () => {
     expect(formatConfigValue("reranker_enabled", true)).toBe("Enabled");
     expect(formatConfigValue("reranker_enabled", false)).toBe("Disabled");
     expect(formatConfigValue("retrieval_k", 5)).toBe("5");
-    expect(formatConfigValue("hybrid_ratio", 0.5)).toBe("0.50");
     expect(formatConfigValue("chunk_strategy", "semantic")).toBe("semantic");
   });
 });
@@ -108,9 +108,7 @@ describe("CONFIG_FIELDS", () => {
   it("covers every key of PipelineConfig exactly once", () => {
     const keys = CONFIG_FIELDS.map((f) => f.key).sort();
     expect(keys).toEqual(
-      (["chunk_strategy", "dense_weight", "hybrid_ratio", "reranker_enabled", "retrieval_k"] as const)
-        .slice()
-        .sort(),
+      (["chunk_strategy", "reranker_enabled", "retrieval_k"] as const).slice().sort(),
     );
   });
 });

@@ -6,23 +6,21 @@ import type { PipelineConfig } from "@/lib/variant";
 
 const CURRENT: PipelineConfig = {
   chunk_strategy: "semantic",
-  dense_weight: 0.5,
-  hybrid_ratio: 0.5,
   reranker_enabled: false,
   retrieval_k: 5,
 };
 
 const PROPOSED: PipelineConfig = {
   ...CURRENT,
-  hybrid_ratio: 0.6,
   reranker_enabled: true,
+  retrieval_k: 8,
 };
 
 describe("ComparisonTable", () => {
   it("renders a row per config field with current and proposed values", () => {
     render(<ComparisonTable current={CURRENT} proposed={PROPOSED} changedKeys={[]} />);
     const rows = screen.getAllByRole("row").slice(1); // drop header
-    expect(rows).toHaveLength(5);
+    expect(rows).toHaveLength(3);
   });
 
   it("highlights only the changed rows", () => {
@@ -30,7 +28,7 @@ describe("ComparisonTable", () => {
       <ComparisonTable
         current={CURRENT}
         proposed={PROPOSED}
-        changedKeys={["hybrid_ratio", "reranker_enabled"]}
+        changedKeys={["reranker_enabled", "retrieval_k"]}
       />,
     );
 

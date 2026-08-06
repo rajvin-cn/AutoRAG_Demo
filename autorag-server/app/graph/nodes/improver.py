@@ -11,10 +11,11 @@ import logging
 import time
 import uuid
 from datetime import UTC, datetime
-from typing import Any, TypeVar
+from typing import Any
 
 from app.core.exceptions import CostLimitExceeded, TokenLimitExceeded
 from app.core.state import GraphState
+from app.schemas.pipeline_configuration import PipelineConfiguration
 from app.services.cost_guardrail import CostBudgetType, CostGuardrail
 from app.services.guardrail_enforcement import (
     enforce_cost_guardrail,
@@ -26,8 +27,6 @@ from app.services.mlflow_service import (
     PipelineRunParams,
 )
 from app.services.token_guardrail import TokenBudgetType, TokenGuardrail
-
-_T = TypeVar("_T")
 
 _cost_guardrail = CostGuardrail()
 _token_guardrail = TokenGuardrail()
@@ -84,47 +83,6 @@ _VARIANT_PLAYBOOK: dict[str, list[dict[str, Any]]] = {
     ],
 }
 
-
-def _cfg_get(
-    config: dict[str, Any], canonical_key: str, *legacy_keys: str, default: _T
-) -> Any | _T:  # noqa: ANN401 -- genuinely generic: config values are int|str|bool
-    """Read a config value by its canonical key (ADR-013 §2), falling back to
-    legacy key names for backward compatibility with variant_config/
-    config_snapshot values persisted before the rename. New writers only
-    ever emit the canonical key -- this is a read-side compatibility layer
-    only, never written back under the legacy name."""
-    if canonical_key in config:
-        return config[canonical_key]
-    for key in legacy_keys:
-        if key in config:
-            return config[key]
-    return default
-
-
-_RENAMED_KEYS: dict[str, tuple[str, ...]] = {
-    "retrieval_k": ("k_value", "top_k"),
-    "chunk_overlap": ("overlap",),
-}
-
-
-def _normalize_config_keys(config: dict[str, Any]) -> dict[str, Any]:
-    """Collapse any legacy key names (ADR-013 §2) onto their canonical name
-    before _apply_delta() ever runs. Without this, a delta that adds
-    "retrieval_k" to a base config that still has "k_value" would leave BOTH
-    keys present -- the stale legacy value and the new canonical one --
-    instead of one consistent value. Legacy keys are removed once their
-    value has been moved to the canonical key; a config already using
-    canonical names is returned unchanged."""
-    result = dict(config)
-    for canonical, legacy_keys in _RENAMED_KEYS.items():
-        if canonical not in result:
-            for legacy in legacy_keys:
-                if legacy in result:
-                    result[canonical] = result[legacy]
-                    break
-        for legacy in legacy_keys:
-            result.pop(legacy, None)
-    return result
 
 # Deterministic score-delta estimates per failure type (one per variant).
 _SCORE_DELTA_ESTIMATES: dict[str, list[float]] = {
@@ -271,14 +229,19 @@ def _log_to_mlflow(
     # PipelineRunParams' own field names (overlap/k_value) are MLflow-specific
     # telemetry, unrelated to ADR-013's canonical config_snapshot naming --
     # left as-is (renaming would touch historical MLflow experiment param
-    # names, a separate, out-of-scope concern). _cfg_get() reads the
-    # canonical key first, falling back to the pre-rename legacy key.
+    # names, a separate, out-of-scope concern). `config` here is always
+    # `_apply_delta(base_config, delta)`'s output (see improver_node() below)
+    # -- base_config is already normalized via PipelineConfiguration.
+    # normalize_snapshot() before any delta is applied, and every delta in
+    # _VARIANT_PLAYBOOK only ever adds canonical keys -- so a plain .get() on
+    # the canonical key alone is safe here (ADR-013 Step 4: normalization
+    # happens in exactly one place, not re-implemented at each read site).
     params = PipelineRunParams(
         chunk_strategy=str(config.get("chunk_strategy", "semantic")),
         chunk_size=int(config.get("chunk_size", 512)),
         child_chunk_size=int(config.get("child_chunk_size", 128)),
-        overlap=int(_cfg_get(config, "chunk_overlap", "overlap", default=64)),
-        k_value=int(_cfg_get(config, "retrieval_k", "k_value", "top_k", default=10)),
+        overlap=int(config.get("chunk_overlap", 64)),
+        k_value=int(config.get("retrieval_k", 10)),
         rerank_top_k=int(config.get("rerank_top_k", 5)),
         embedding_model=str(config.get("embedding_model", "gemini-embedding-2")),
         prompt_template_version=str(config.get("prompt_template_version", "v1")),
@@ -302,13 +265,15 @@ async def improver_node(state: GraphState) -> GraphState:
     failure_type: str = state.get("failure_type") or "F-01"
     current_score: float = state.get("unified_score") or 0.0
 
-    # ADR-013 §2: normalize any legacy key names (from a variant_config
-    # persisted before the rename) onto their canonical names before any
-    # delta is applied -- see _normalize_config_keys()'s docstring for why
-    # this must happen here, not just at individual read sites.
-    base_config: dict[str, Any] = _normalize_config_keys(
-        dict(state.get("variant_config") or _DEFAULT_CONFIG)
-    )
+    # ADR-013 Step 4 (07-Aug-2026): normalize any legacy key names (from a
+    # variant_config persisted before the SS2 rename) onto their canonical
+    # names before any delta is applied, via the ONE shared normalizer
+    # (PipelineConfiguration.normalize_snapshot()) every other real
+    # config_snapshot consumer also calls -- PipelineService.get_active_config()
+    # and .list_versions_with_scores(). Previously this node kept its own
+    # private copy of the same rename table.
+    raw_config: dict[str, Any] = dict(state.get("variant_config") or _DEFAULT_CONFIG)
+    base_config: dict[str, Any] = PipelineConfiguration.normalize_snapshot(raw_config) or raw_config
 
     # ── E-17: TokenGuardrail — check before expanding chunk_size / context ───
     # P0.6-2 (13-Jul-2026): a breach now actually blocks the run (Rule 86) --
