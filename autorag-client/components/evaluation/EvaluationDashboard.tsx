@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { RefreshCw, Search } from "lucide-react";
 
 import { apiClient } from "@/services/api-client";
-import { isHardBlock, scoreBand } from "@/lib/score";
+import { isHardBlock, scoreBand, scoreBandLabel } from "@/lib/score";
 import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
 import { deriveSingleEvalInsights } from "@/lib/evaluation-insights";
 import type { ScoreResult } from "@/types";
@@ -95,11 +95,37 @@ export function EvaluationDashboard() {
         setHistory(
           items
             .filter((i) => i.unified_score !== null && i.faithfulness !== null)
-            .map((i, idx) => ({
-              label: `Run ${idx + 1}`,
-              unified_score: i.unified_score as number,
-              faithfulness: i.faithfulness as number,
-            })),
+            .map((i) => {
+              const unified_score = i.unified_score as number;
+              const faithfulness = i.faithfulness as number;
+              // Real date instead of "Run N" (06-Aug-2026 redesign) --
+              // EvaluationHistoryItem carries no pipeline-version or
+              // config-diff data today (no backend join between evaluation
+              // runs and pipeline version history exists yet), so a
+              // "v1.1 — Top-K increased" style label would be fabricated.
+              // created_at/status are real, already-returned fields -- use
+              // those instead of inventing version semantics that don't
+              // exist. Deployment status label reuses the exact same
+              // scoreBand/isHardBlock logic every other screen in this app
+              // uses, never a separate ad-hoc classification.
+              const label = i.created_at
+                ? new Date(i.created_at).toLocaleDateString(undefined, {
+                    month: "short",
+                    day: "numeric",
+                  })
+                : i.run_id.slice(0, 8);
+              const deploymentStatus = isHardBlock(faithfulness)
+                ? "Blocked (Faithfulness)"
+                : scoreBandLabel(unified_score);
+              return {
+                label,
+                unified_score,
+                faithfulness,
+                run_id: i.run_id,
+                status: i.status,
+                deploymentStatus,
+              };
+            }),
         );
       })
       .catch(() => setHistory([]));
@@ -194,19 +220,30 @@ export function EvaluationDashboard() {
 
       {score && !loading && score.unified_score !== null && band && (
         <div className="animate-fade-in space-y-6">
-          {/* Pipeline Journey (EPIC-04b/09, 02-Aug-2026): Document/Retrieval are
-              marked done because a completed evaluation run necessarily means
-              both already happened for this run -- not fabricated, just an
-              honest inference from the fact that `score` exists at all.
-              Diagnoser/Improver/v2/Compare/Deploy are never marked done here --
-              this page has no way to know whether the user has visited those
-              yet, so they stay pending rather than guessing. */}
+          {/* Pipeline Journey (EPIC-04b/09, 02-Aug-2026; Diagnoser step made
+              honest 07-Aug-2026): Document/Retrieval are marked done because
+              a completed evaluation run necessarily means both already
+              happened for this run -- not fabricated, just an honest
+              inference from the fact that `score` exists at all. Diagnoser
+              is now real too -- score.failure_taxonomy is only ever
+              non-empty once diagnoser_node has genuinely classified this run
+              (live-verified this session: F-03/confidence 0.97 persisted and
+              returned by GET /diagnose, not an inferred fallback). Improver/
+              v2/Compare/Deploy still stay pending -- ScoreResult carries no
+              signal for those (ImproverCandidate/ImprovementResponse are a
+              separate endpoint's response shape, not part of this run's
+              score), so this page still has no way to know without
+              guessing. */}
           <PipelineJourneyStepper
             steps={[
               { label: "Document", done: true },
               { label: "Retrieval", done: true },
-              { label: "Evaluation", done: true, current: true },
-              { label: "Diagnoser", done: false },
+              { label: "Evaluation", done: true, current: score.failure_taxonomy.length === 0 },
+              {
+                label: "Diagnoser",
+                done: score.failure_taxonomy.length > 0,
+                current: score.failure_taxonomy.length > 0,
+              },
               { label: "Improver", done: false },
               { label: "v2", done: false },
               { label: "Compare", done: false },

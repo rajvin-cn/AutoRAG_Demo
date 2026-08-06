@@ -21,6 +21,12 @@ export interface EvalHistoryEntry {
   label: string;
   unified_score: number;
   faithfulness: number;
+  run_id: string;
+  status: string;
+  /** Real deployment-band label (scoreBand/isHardBlock), not a fabricated
+   * "what changed" annotation -- see EvaluationDashboard.tsx's history
+   * mapping for why this chart doesn't show pipeline-version deltas. */
+  deploymentStatus: string;
 }
 
 interface EvalHistoryChartProps {
@@ -34,6 +40,37 @@ const TOOLTIP_STYLE = {
   fontSize: "12px",
   color: "var(--text-1)",
 };
+
+/** Real per-point detail (date, run ID, deployment status) instead of just
+ * the two line values -- directly answers "what happened at this point"
+ * without inventing config-change annotations the backend doesn't track
+ * yet (see EvalHistoryEntry's docstring). */
+function HistoryTooltip({
+  active,
+  payload,
+}: {
+  active?: boolean;
+  payload?: Array<{ payload: EvalHistoryEntry }>;
+}) {
+  if (!active || !payload?.length) return null;
+  const entry = payload[0].payload;
+  return (
+    <div
+      className="rounded-md border border-border bg-card px-3 py-2 text-xs shadow-md"
+      style={{ color: "var(--text-1)" }}
+    >
+      <p className="font-semibold">{entry.label}</p>
+      <p className="text-text-3">Run {entry.run_id.slice(0, 8)}</p>
+      <p className="mt-1">
+        Unified Score: <span className="font-medium">{entry.unified_score.toFixed(2)}</span>
+      </p>
+      <p>
+        Faithfulness: <span className="font-medium">{entry.faithfulness.toFixed(2)}</span>
+      </p>
+      <p className="mt-1 font-medium">{entry.deploymentStatus}</p>
+    </div>
+  );
+}
 
 export function EvalHistoryChart({ history }: EvalHistoryChartProps) {
   if (history.length === 0) {
@@ -69,7 +106,7 @@ export function EvalHistoryChart({ history }: EvalHistoryChartProps) {
           tick={{ fontSize: 11, fill: "var(--text-3)" }}
           tickFormatter={(v: number) => v.toFixed(1)}
         />
-        <Tooltip contentStyle={TOOLTIP_STYLE} />
+        <Tooltip contentStyle={TOOLTIP_STYLE} content={<HistoryTooltip />} />
         <Legend
           wrapperStyle={{ fontSize: "11px", color: "var(--text-3)" }}
         />

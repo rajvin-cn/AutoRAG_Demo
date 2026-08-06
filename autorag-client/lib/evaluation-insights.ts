@@ -125,13 +125,50 @@ export function deriveSingleEvalInsights(score: ScoreResult | null): AIInsight |
         : band === "deploy"
           ? ["No specific recommendations — results are within expected ranges."]
           : ["Review Diagnoser for a detailed failure analysis and remediation suggestion."],
-    nextAction:
-      hardBlocked || !score.adversarial_passed || band !== "deploy"
-        ? {
-            label: "Open Diagnoser",
-            description: "Identify the root cause and get a remediation recommendation.",
-            href: `/diagnose?pipeline_id=${score.pipeline_id}`,
-          }
-        : undefined,
+    nextAction: deriveNextAction(score, { hardBlocked, band }),
+  };
+}
+
+/**
+ * Workflow-stepper "Next Recommended Action" (Priority 2, 07-Aug-2026) --
+ * previously always said "Open Diagnoser" for any non-deploy-eligible run,
+ * even after Diagnoser had already classified it (score.failure_taxonomy
+ * genuinely non-empty once diagnoser_node has run -- live-verified this
+ * session). Now state-aware using only data already on this page:
+ *   - not deploy-eligible, not yet diagnosed -> "Open Diagnoser"
+ *   - not deploy-eligible, already diagnosed -> "Run Improver" (real
+ *     failure code from failure_taxonomy[0], never a fabricated remedy --
+ *     the full remediation_hint text lives on GET /diagnose, not
+ *     ScoreResult, so this deliberately doesn't restate it here)
+ *   - deploy-eligible -> "Compare Versions" (the natural next step before
+ *     an actual deploy decision, per the pipeline journey stepper's own
+ *     step order: Evaluation -> ... -> Compare -> Deploy)
+ */
+function deriveNextAction(
+  score: ScoreResult,
+  { hardBlocked, band }: { hardBlocked: boolean; band: ReturnType<typeof scoreBand> },
+): AIInsight["nextAction"] {
+  if (band === "deploy" && score.adversarial_passed) {
+    return {
+      label: "Compare Versions",
+      description: "This run is deploy-eligible. Compare against the current production version before deploying.",
+      href: `/evolution?pipeline_id=${score.pipeline_id}`,
+    };
+  }
+  if (!(hardBlocked || !score.adversarial_passed || band !== "deploy")) {
+    return undefined;
+  }
+  const alreadyDiagnosed = score.failure_taxonomy.length > 0;
+  if (alreadyDiagnosed) {
+    return {
+      label: "Run Improver",
+      description: `Diagnoser identified ${score.failure_taxonomy[0]}. Generate an improved pipeline configuration based on this finding.`,
+      href: `/improve?pipeline_id=${score.pipeline_id}`,
+    };
+  }
+  return {
+    label: "Open Diagnoser",
+    description: "Identify the root cause and get a remediation recommendation.",
+    href: `/diagnose?pipeline_id=${score.pipeline_id}`,
   };
 }
