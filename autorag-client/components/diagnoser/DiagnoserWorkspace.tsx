@@ -174,25 +174,35 @@ export function DiagnoserWorkspace() {
                 ]}
               />
 
-              {/* 1. AI Diagnosis executive summary */}
-              <AIInsightsCard provider={insightsProvider} sources={["Evaluation", "Diagnoser"]} />
+              {/* Priority 4 reorg (07-Aug-2026): consolidated from the prior
+                  8-section order into the 5 sections a reader actually scans
+                  for -- "what happened, why, what's the proof, what do I do,
+                  how will I know it worked." No component removed or data
+                  changed, only regrouped under clearer headings; Primary
+                  Failure + Root Cause Analysis merge (a failure code and its
+                  root cause are one story, not two), as do Recommended
+                  Actions + Recommended Workflow (the workflow IS how you
+                  act on the recommendations). */}
 
-              {/* 2. Primary Failure */}
-              {effectiveCodes[0] && isFailureCode(effectiveCodes[0]) && (
-                <section aria-labelledby="diagnose-primary-heading">
-                  <h2 id="diagnose-primary-heading" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
-                    Primary Failure
-                  </h2>
-                  <PrimaryFailureTable code={effectiveCodes[0]} confidence={diagnosis?.confidence ?? null} />
-                </section>
-              )}
+              {/* 1. Executive Summary */}
+              <section aria-labelledby="diagnose-summary-heading">
+                <h2 id="diagnose-summary-heading" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
+                  Executive Summary
+                </h2>
+                <AIInsightsCard provider={insightsProvider} sources={["Evaluation", "Diagnoser"]} />
+              </section>
 
-              {/* 3. Root Cause Analysis */}
+              {/* 2. Root Cause -- primary failure classification + component
+                  breakdown + the Diagnoser's own real verdict text, all one
+                  story now instead of two separate sections. */}
               <section aria-labelledby="diagnose-rootcause-heading">
                 <h2 id="diagnose-rootcause-heading" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
-                  Root Cause Analysis
+                  Root Cause
                 </h2>
                 <div className="space-y-4">
+                  {effectiveCodes[0] && isFailureCode(effectiveCodes[0]) && (
+                    <PrimaryFailureTable code={effectiveCodes[0]} confidence={diagnosis?.confidence ?? null} />
+                  )}
                   <RootCausePanel score={score} />
                   <ComponentStatusTable score={score} />
                   {diagnosis?.root_cause_analysis && (
@@ -210,7 +220,7 @@ export function DiagnoserWorkspace() {
                 </div>
               </section>
 
-              {/* 4. Evidence */}
+              {/* 3. Evidence */}
               <section aria-labelledby="diagnose-evidence-heading">
                 <h2 id="diagnose-evidence-heading" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
                   Evidence
@@ -218,25 +228,21 @@ export function DiagnoserWorkspace() {
                 <EvidenceViewer score={score} />
               </section>
 
-              {/* 5 & 6. Recommendations (prioritized) */}
+              {/* 4. Recommended Actions -- prioritized recommendations plus
+                  the concrete workflow to execute them, merged (the workflow
+                  is how a user acts on the recommendations above it, not a
+                  separate concern). */}
               <section aria-labelledby="diagnose-recs-heading">
                 <h2 id="diagnose-recs-heading" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
                   Recommended Actions
                 </h2>
-                <RecommendationList codes={effectiveCodes} pipelineId={pipeline?.id} />
+                <div className="space-y-4">
+                  <RecommendationList codes={effectiveCodes} pipelineId={pipeline?.id} />
+                  {pipeline && <RecommendedWorkflow pipelineId={pipeline.id} />}
+                </div>
               </section>
 
-              {/* 7. Recommended Workflow */}
-              {pipeline && (
-                <section aria-labelledby="diagnose-workflow-heading">
-                  <h2 id="diagnose-workflow-heading" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
-                    Recommended Workflow
-                  </h2>
-                  <RecommendedWorkflow pipelineId={pipeline.id} />
-                </section>
-              )}
-
-              {/* 8. Success Criteria */}
+              {/* 5. Success Criteria */}
               <section aria-labelledby="diagnose-success-heading">
                 <h2 id="diagnose-success-heading" className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-3">
                   Success Criteria
