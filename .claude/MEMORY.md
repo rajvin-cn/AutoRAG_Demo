@@ -8,7 +8,7 @@
 
 **Project Lead**: Mahesh Kumar
 **Project Guide**: Sudhanshu Kumar, Euron Consulting
-**Status**: v4.0 SOT Aligned | **Updated**: 03-Aug-2026 (IST)
+**Status**: v4.0 SOT Aligned | **Updated**: 07-Aug-2026 (IST)
 
 ---
 
@@ -420,6 +420,15 @@ Patterns discovered to cause failures — do not repeat:
 
 ---
 
+### L-023: ADR-012 (Independent Judge) + P0 evaluator-context fix + ADR-013 Steps 1-3 (canonical config), all live-verified with real browser sessions before commit (06/07-Aug-2026)
+
+**Context:** Manual golden-path testing found the RAGAS judge shared the exact same `CHAT_PROVIDER_ORDER` chain as answer generation with zero separate observability -- fixed via ADR-012 (`resolve_judge_provider_chain()`, `LLMService.call(chain=...)`, `_JudgeCallStats`). While live-verifying that fix through the real UI, a separate P0 was found: the judge was scoring against a hard-truncated 2-chunk/400-char reconstruction while Generation used the Compressor's full `compressed_context` -- fixed via `build_ragas_context_texts()`, re-verified live on the same query/pipeline (Faithfulness 0.00->1.00, Unified Score 0.34->0.71, deployment status `blocked`->`pending_approval`). Separately, an Improver Workspace audit found two competing, non-overlapping configuration schemas (client-derived `lib/variant.ts` vs. real backend `variant_config`) -- an initial audit draft misclassified `reranker_enabled` as Experimental and `POST /api/v1/configurator` as live; a live-configuration trace (UI -> payload -> backend -> runtime, every hop) corrected both before any code was written, and ADR-013 was revised in place rather than implemented against the wrong premise.
+**Approach:** Each ADR-013 step shipped and was verified independently -- Step 1 (canonical `PipelineConfiguration` Pydantic schema, no DB migration), Step 2 (naming normalization `k_value`->`retrieval_k`, `overlap`->`chunk_overlap`, via a read-time alias fallback (`_cfg_get()`) so old persisted configs keep working -- not a breaking rename), Step 3 (Improver Workspace UI rewritten as a pure renderer of real `GET /improve/{run_id}` data, with the previous client-side `deriveProposedConfig()` demoted to an explicitly-labeled offline fallback).
+**Live verification method, both times:** rather than trust `tsc`/`eslint`/`ruff`/`mypy` alone, logged into the actual running stack (real backend, real cloud Supabase) via the same demo-bypass login the repo's own full-stack Playwright specs (`manual-run.spec.ts`, `closed-loop.spec.ts`) use, and drove to the real page. Step 3's live pass found the code correctly falling back to "Reason not available for this run" for a pre-existing evaluation run persisted before the new fields existed -- proving the no-fabrication design worked, not a bug. It also incidentally found a genuinely pre-existing, out-of-scope issue (`CurrentConfiguration.tsx` still rendering the Deprecated `dense_weight`/`hybrid_ratio` fields) -- logged as ADR-013 Step 4 scope rather than folded into the Step 3 commit.
+**Prevention:** When an audit's own conclusions get corrected mid-flight (twice, here), update the ADR *before* writing more code rather than patching around a wrong premise -- ADR-013 carries an explicit Revision History section recording exactly what changed and why, so a future reader isn't misled by the original draft's now-wrong classification. A one-off Playwright script driving the real demo-login flow (no `chromium-cli` available in this Windows environment) is a legitimate, low-cost substitute for a permanent E2E spec when the goal is a single verification pass, not durable CI coverage -- write it to the scratchpad, run it, delete it, keep only the evidence in the commit message/ADR.
+
+---
+
 ### L-022: Docker became available mid-session -- turned 3 "implemented, pending verification" items into 3 real, live-verified closures, and live-testing itself found a real bug (03-Aug-2026)
 
 **Context:** I-3 (query latency), I-4 (pipeline chunk cleanup), and I-5 (multi-document ingestion) were all implemented and lint/type-clean, but explicitly marked pending because this session's environment had no Docker/local database reachable. Mid-session, Docker Desktop was started successfully and a full local stack (Postgres via `docker-compose.local.yml`, Redis, and the already-running dev Grafana/Prometheus/MLflow containers) came up.
@@ -475,6 +484,7 @@ Key structure decisions made during Week 1 setup — record here so they are not
 
 | Date       | Note                                                                                                                                                                  |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-08-07 | **ADR-012 (Independent Judge) + P0 evaluator-context fix + ADR-013 Steps 1-3 (canonical pipeline configuration)**: L-023 added -- full narrative and prevention notes. Commits `f40c7e9`/`d9b5ae1` (ADR-012 + P0 fix), `a304507`/`94365c1` (ADR-013 Step 1 + revision), `bebd0c5` (Step 2), `5d3b8dc` (Step 3), `997dcb1` (ADR-013 rollout-plan update). All pushed to `development`. ADR-013 Step 4 (Compare + `CurrentConfiguration.tsx` canonical-fields-only cleanup) scoped, not started.                                                     |
 | 2026-05-16 | Initial MEMORY.md restructured to align with PRD v3.0 + CLAUDE.md                                                                                                     |
 | 2026-05-17 | Separated ADRs into `adr/` folder; restructured as operational memory system; added Frozen Contracts, Known Good Defaults, Anti-Patterns, Incident Learnings template |
 | 2026-05-26 | Added repo structure decisions; updated stack: UV replaces pip; split CI/CD; added architecture/, security/ folders; env files lead-managed |
