@@ -149,13 +149,19 @@ The Configurator wizard's save step (`app/configurator/page.tsx`'s launch handle
 ## Rollout Plan (revised 07-Aug-2026 after the live-configuration trace)
 
 1. ✅ **Done** — Define the canonical `PipelineConfiguration` Pydantic model (`app/schemas/pipeline_configuration.py`), with the verified Active/Experimental/Deprecated status per field.
-2. Fix the naming drift (§2): rename `_VARIANT_PLAYBOOK`'s `k_value`→`retrieval_k`, `overlap`→`chunk_overlap`; rename the Configurator's payload key `top_k`→`retrieval_k`; fix `create_version()`'s `config.get("overlap")` read.
-3. Wire canonical `config_snapshot` writes: Configurator's finalize step + `create_version()` both write `schema_version: "1.0"`-conformant snapshots using the real field names from §1 — including fixing `configurator.py:140`'s hardcoded `reranker_enabled: True`.
-4. Widen `_VARIANT_PLAYBOOK` to optionally propose `reranker_enabled` deltas where a failure code's remediation already implies it (§5).
-5. Frontend: replace `lib/variant.ts`'s `PipelineConfig` with the generated canonical type; `ImproverWorkspace.tsx` renders from real `GET /improve/{run_id}` + real current `config_snapshot`, not a client-side re-derivation.
-6. Live-verify: create a pipeline via Configurator, run an evaluation, apply an Improver candidate, confirm Compare shows one coherent, complete diff.
+2. ✅ **Done** (commit `bebd0c5`) — Fixed the naming drift (§2): renamed `_VARIANT_PLAYBOOK`'s `k_value`→`retrieval_k`, `overlap`→`chunk_overlap`; renamed the Configurator's payload key `top_k`→`retrieval_k`; fixed `create_version()`'s legacy-key read. Backward-compatible via `_cfg_get()`/`_normalize_config_keys()` alias fallback — old persisted configs still resolve correctly, no breaking change.
+3. ✅ **Done**, partial — `create_version()` writes canonical keys (part of Step 2, commit `bebd0c5`). **Not done**: Configurator's finalize step still needs its own canonical-write audit, and `configurator.py:140`'s hardcoded `reranker_enabled: True` is unfixed (lower priority — confirmed 07-Aug-2026 the whole `POST /api/v1/configurator` route is dead code, never called by the real frontend page, so this no longer blocks anything real; cleanup only).
+4. **Not done** — Widen `_VARIANT_PLAYBOOK` to optionally propose `reranker_enabled` deltas where a failure code's remediation already implies it (§5). Deferred, no user request yet.
+5. ✅ **Done** (commit `5d3b8dc`, 07-Aug-2026) — Frontend: `ImproverAgentOutput.tsx` rewritten as a card-per-candidate renderer sourced entirely from real `GET /improve/{run_id}` (`reason`/`trade_offs`/`changed_fields`/`current_config`, all real backend-computed, never fabricated); `ImproverWorkspace.tsx` restructured so this is the primary recommendation view — `lib/variant.ts`'s `deriveProposedConfig()` now renders only as an explicitly-labeled offline fallback when the backend genuinely has no candidates yet. Live-verified against the real running stack (real backend, real cloud Supabase, a real hard-blocked evaluation run): 3 real candidates rendered as primary, honest "Reason/trade-off not available for this run" shown correctly for pre-existing data (no retrofit), zero console errors. `tsc`/`eslint`/`ruff`/`mypy` all clean.
+6. **Not done** — Live-verify the full loop: create a pipeline via Configurator, run an evaluation, apply an Improver candidate, confirm Compare shows one coherent, complete diff. Blocked on Step 4 below (Compare doesn't yet read the canonical schema).
 
 Each step ships and is verified independently — no big-bang cutover.
+
+### Step 4 (next, not started) — Compare + Current Configuration cleanup
+
+Scoped 07-Aug-2026, after Step 3 shipped:
+- **Compare**: read only canonical `PipelineConfiguration` fields; remove any remaining client-side translation logic; show real configuration diffs.
+- **Current Configuration** (`CurrentConfiguration.tsx`): remove the legacy-only `dense_weight`/`hybrid_ratio` fields flagged Deprecated in §1 (found still rendering live during Step 3's verification pass — not a Step 3 regression, pre-existing); show only canonical fields (`retrieval_k`, `retrieval_mode`, `chunk_size`, `chunk_overlap`, `hyde_enabled`, `reranker_enabled`, `embedding_model`, `llm_provider`, `temperature`, `max_tokens`). No placeholders, no dead fields.
 
 ## Consequences
 
@@ -167,6 +173,7 @@ Each step ships and is verified independently — no big-bang cutover.
 
 - **07-Aug-2026 (original)**: Drafted from the Improver Workspace audit's finding of "two non-overlapping schemas." Proposed `dense_weight`/`hybrid_ratio` as Planned (kept, hidden from UI). Classified `reranker_enabled` as Experimental.
 - **07-Aug-2026 (this revision)**: A live-configuration trace (Configurator UI → payload → backend → runtime, every hop verified) found: (1) the real Configurator page is fully functional across 9 fields, not partially fake; (2) `lib/wizard.ts` (source of `dense_weight`/`hybrid_ratio`) is dead code, never rendered; (3) `reranker_enabled` is genuinely Active, not Experimental — the original audit's classification was wrong; (4) the real gap is naming drift on 2 fields (`retrieval_k`/`top_k`/`k_value`, `chunk_overlap`/`overlap`), not a missing shared architecture. Canonical field list, status table, and rollout plan updated to match verified reality; `dense_weight`/`hybrid_ratio` reclassified Deprecated (removed from the schema entirely, not kept as hidden Planned fields).
+- **07-Aug-2026 (Step 3 shipped, commit `5d3b8dc`)**: Improver Workspace is now a backend-authoritative renderer — `GET /improve/{run_id}` returns real `reason`/`trade_offs`/`changed_fields`/`current_config`, and the frontend's client-side derivation (`lib/variant.ts`) is demoted from co-primary to an explicitly-labeled offline fallback. Live browser verification against the real running stack found one pre-existing, out-of-scope issue (not a Step 3 regression): `CurrentConfiguration.tsx` still renders the Deprecated `dense_weight`/`hybrid_ratio` fields — scoped into Step 4 below rather than folded into the Step 3 commit.
 
 ## See Also
 
