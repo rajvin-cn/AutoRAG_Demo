@@ -93,6 +93,54 @@ def _safe_uuid(value: str | None) -> uuid.UUID | None:
         return None
 
 
+def build_ragas_context_texts(state: GraphState) -> list[str]:
+    """Build the context strings passed to RagasService.compute_ragas().
+
+    P0 fix (06-Aug-2026, live-diagnosed via ADR-012 verification). Root
+    cause: this used to rebuild context_texts from state["retrieved_chunks"]
+    independently of what Generation actually saw, and
+    ragas_service.compute_ragas() then further truncated that to the top 2
+    chunks x 400 chars (batch_eval_max_context_chunks/chars) -- so the
+    judge's real view of "context" could be as little as 800 chars drawn
+    from 2 of N retrieved chunks, while Generation's prompt used
+    compressed_context (built by compressor.py from the FULL token budget,
+    settings.max_prompt_tokens -- thousands of tokens, all chunks that fit).
+    This violated the evaluator's core invariant (evidence judged must
+    match evidence the generator actually used) and systematically biased
+    Faithfulness/Context Recall toward 0 on any answer whose supporting
+    detail lived past chunk #2 or character #400 -- confirmed live: a real
+    5-source financial-metrics answer scored Faithfulness=0.0 purely from
+    this truncation, not a real hallucination (judge telemetry from
+    ADR-012 showed judge_failed_calls=0 -- the judge parsed real JSON
+    correctly, it just had almost no context to judge against).
+
+    Fix: split compressed_context (the exact string Generation's prompt
+    used -- "\\n\\n".join(...) of the compressor's token-budget-selected
+    chunks, compressor.py:167) back into chunk-sized pieces on that same
+    "\\n\\n" delimiter. compute_ragas()'s own truncation limits were also
+    raised (config.py) since the input here is already properly sized to
+    an LLM prompt budget -- a second, much smaller cap on top was the
+    actual bug, not a tuning knob to adjust.
+
+    Falls back to the old retrieved_chunks-based reconstruction only when
+    compressed_context is empty (e.g. the "no chunks retrieved" path,
+    compressor.py:117-122) -- never silently evaluates against nothing
+    when real retrieved_chunks exist.
+    """
+    compressed_context_for_eval: str = state.get("compressed_context") or ""
+    if compressed_context_for_eval:
+        return [part for part in compressed_context_for_eval.split("\n\n") if part.strip()]
+
+    # `chunk_text` is the real field name written by builder.py -- `content`/
+    # `text`/`page_content` are defensive fallbacks only (P0.5, 12-Jul-2026).
+    retrieved_chunks: list[dict[str, Any]] = list(state.get("retrieved_chunks", []))
+    return [
+        str(c.get("chunk_text") or c.get("content") or c.get("text") or c.get("page_content") or "")
+        for c in retrieved_chunks
+        if c.get("chunk_text") or c.get("content") or c.get("text") or c.get("page_content")
+    ]
+
+
 async def evaluator_node(state: GraphState) -> GraphState:
     """Run the 3-layer evaluation stack and update GraphState.
 
@@ -187,19 +235,13 @@ async def evaluator_node(state: GraphState) -> GraphState:
     )
 
     # ─────────────────────────────────────────────────────────────────────────
-    # Step 2: Build context strings from retrieved chunks
+    # Step 2: Build context strings for RAGAS -- see build_ragas_context_texts()
     # ─────────────────────────────────────────────────────────────────────────
-    # `chunk_text` is the real field name written by builder.py -- `content`/
-    # `text`/`page_content` are defensive fallbacks only (P0.5, 12-Jul-2026: this
-    # mismatch previously made context_texts silently empty on every real run,
-    # driving faithfulness/context_recall/context_precision to a hard 0.0
-    # regardless of actual retrieval quality -- see compressor.py's identical fix).
+    context_texts = build_ragas_context_texts(state)
+    # Still needed below (deployment-gate context preview, citation
+    # validation) -- unrelated to the RAGAS truncation fix above, kept as
+    # the real retrieved_chunks list (not the compressed/truncated version).
     retrieved_chunks: list[dict[str, Any]] = list(state.get("retrieved_chunks", []))
-    context_texts: list[str] = [
-        str(c.get("chunk_text") or c.get("content") or c.get("text") or c.get("page_content") or "")
-        for c in retrieved_chunks
-        if c.get("chunk_text") or c.get("content") or c.get("text") or c.get("page_content")
-    ]
     query_for_eval = state.get("rewritten_query") or state.get("raw_query", "")
 
     # ─────────────────────────────────────────────────────────────────────────
@@ -219,7 +261,7 @@ async def evaluator_node(state: GraphState) -> GraphState:
 
     logger.info("Computing RAGAS metrics", extra={"x_trace_id": x_trace_id})
     try:
-        ragas_scores, ragas_reasoning, ragas_cost_usd = await ragas_service.compute_ragas(
+        ragas_scores, ragas_reasoning, ragas_cost_usd, judge_metadata = await ragas_service.compute_ragas(
             query=query_for_eval,
             answer=answer,
             context_chunks=context_texts,
@@ -346,6 +388,12 @@ async def evaluator_node(state: GraphState) -> GraphState:
     # reasoning).
     if ragas_reasoning:
         all_ragas_metrics["reasoning"] = ragas_reasoning
+    # ADR-012 (03-Aug-2026): real runtime LLM Judge metadata -- judge_provider/
+    # judge_model/judge_latency_ms/judge_tokens/judge_cost_usd/judge_total_calls,
+    # or omitted entirely when zero judge calls were made (never fabricated —
+    # see ragas_service.compute_ragas()'s judge_metadata docstring).
+    if judge_metadata:
+        all_ragas_metrics.update(judge_metadata)
 
     # ─────────────────────────────────────────────────────────────────────────
     # Step 5: Run adversarial hallucination benchmark (10 questions)
