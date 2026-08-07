@@ -3833,7 +3833,7 @@ This elevates the severity beyond "dashboard shows no data" (annoying but visibl
 
 | Risk ID | Description | Severity | Status |
 |---|---|---|---|
-| R-051 | `UnifiedScoreDrop` production alert can never fire — queries a non-existent metric | **Critical** | Open — highest-priority fix in this entire audit; silently defeats a core safety mechanism |
+| R-051 | `UnifiedScoreDrop` production alert can never fire — queries a non-existent metric | **Critical** | ✅ **Closed 24-Jul-2026** — per CLAUDE.md's Version 4.0 MVP closeout entry, this dead alert was fixed the same day this finding was raised (alongside R-054 below) |
 | R-052 | `RedisQueueDepthHigh` alert can never fire — same exporter config gap as R-050 | High | Open — same fix as R-050 closes both |
 
 **Recommended fix, in priority order**: (1) Fix `UnifiedScoreDrop` immediately — either point it at `autorag_org_score_avg` with proper label handling, or add a real dedicated non-org-scoped gauge if a global alert is wanted. (2) Add the `redis_list_length`-producing exporter flag, fixing both R-050 and R-052 in one change. (3) Add the missing `autorag_adversarial_pass_rate` metric if adversarial-gate alerting is a real requirement (currently no alert references it, only the Grafana panel from the prior finding, so this is lower urgency than the two broken alerts).
@@ -3911,7 +3911,7 @@ This function returns the **client-supplied** `X-Organization-ID` header verbati
 
 | Risk ID | Description | Severity | Status |
 |---|---|---|---|
-| R-054 | `get_organization_id()` trusts a client-supplied header with zero validation against the authenticated JWT's real `organization_id` — a real, exploitable cross-tenant data access vulnerability (BOLA/IDOR) | **Critical** | Open — **highest-priority finding in the entire audit**, must be fixed before any multi-tenant production use |
+| R-054 | `get_organization_id()` trusts a client-supplied header with zero validation against the authenticated JWT's real `organization_id` — a real, exploitable cross-tenant data access vulnerability (BOLA/IDOR) | **Critical** | ✅ **Closed 24-Jul-2026** — per CLAUDE.md's Version 4.0 MVP closeout entry, this was fixed the same day this finding was raised |
 
 **Recommended fix**: Replace `get_organization_id()`'s header-trust logic with either (a) deriving `organization_id` directly from `current_user.organization_id` (the verified JWT claim) and removing the header dependency entirely, or (b) if the header must remain for legitimate reasons (e.g., admin cross-org access), explicitly validate `x_organization_id == current_user.organization_id` unless the user's `role` grants cross-org privileges, raising `403 Forbidden` on mismatch. Option (a) is simpler and closes the gap completely.
 
