@@ -3,7 +3,7 @@
 **Project Lead**: Mahesh Kumar
 **Guide**: Sudhanshu Kumar, Euron Consulting
 **Version**: v4.0 (MVP) | **Status**: SOT Aligned | **Last Updated**: 07-Aug-2026 (IST)
-> 📊 **Project status: 129/129 tasks complete (100%) — MVP complete** — see [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md) for the full phase-by-phase breakdown. Two release blockers found in a follow-up Persistence Integrity Audit — **SEC-001** (deployment-authorization bypass, migration `0022`) and **P0-3** (Version Comparison fabricated-config bug) — were found and fixed 02-Aug-2026 (technical-debt/correctness fixes, not new tracked features, not counted in the 129).
+> 📊 **Project status: 129/129 tasks complete (100%) — MVP complete** — see [`.claude/TASK_TRACKER.md`](.claude/TASK_TRACKER.md) for the full phase-by-phase breakdown. Two release blockers found in a follow-up Persistence Integrity Audit — **SEC-001** (deployment-authorization bypass, migration `0022`) and **P0-3** (Version Comparison fabricated-config bug) — were found and fixed 02-Aug-2026 (technical-debt/correctness fixes, not new tracked features, not counted in the 129). **07-Aug-2026**: two further post-lock bug fixes — **ADR-012** (RAGAS LLM Judge decoupled from Generation's provider chain, plus a P0 fix so the judge scores the same context Generation actually used) and **ADR-013** (canonical `PipelineConfiguration` schema, fixing a Configurator/Improver/Compare field-naming drift) — see [`.claude/adr/`](.claude/adr/).
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green?logo=fastapi)
