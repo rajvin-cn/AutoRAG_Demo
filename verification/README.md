@@ -1,7 +1,7 @@
 # AutoRAG Architect — `verification/` Directory
 
 **Status**: tracked in git (no `.gitignore` rule) — everything here ships in the repo.
-**Updated**: 31-Jul-2026 (IST)
+**Updated**: 31-Jul-2026 (IST), refreshed 07-Aug-2026 (KI-003 likely root cause found, see §9)
 
 This directory holds everything related to evaluating AutoRAG pipelines: golden datasets, the E2E
 test document corpus, and all verification/evidence reports for the v4.0 release. It was
@@ -270,7 +270,7 @@ scattered report prose so a reviewer can see every open issue in one place.
 | --- | --- | --- | --- |
 | [KI-001](known-issues/KI-001-EURI-Daily-Quota-Exhaustion.md) | EURI Daily Embedding Quota Exhaustion | Medium | Open |
 | [KI-002](known-issues/KI-002-Direct-Gemini-Rate-Limit-Large-Ingests.md) | Direct-Gemini Free-Tier Rate Limit on Large Ingests | Medium | Open |
-| [KI-003](known-issues/KI-003-RAGAS-Faithfulness-False-Negative.md) | RAGAS Faithfulness False Negative on a Correct Answer | Low | Investigating |
+| [KI-003](known-issues/KI-003-RAGAS-Faithfulness-False-Negative.md) | RAGAS Faithfulness False Negative on a Correct Answer | Low | Investigating — likely root cause fixed 07-Aug-2026 (ADR-012) |
 | [KI-004](known-issues/KI-004-Documents-Reprocess-Reliability.md) | `/documents/reprocess` Reliability | High | Open |
 
 Full index with severity/status/target columns: [`known-issues/README.md`](known-issues/README.md).

@@ -3,9 +3,21 @@
 | Field | Value |
 | --- | --- |
 | Severity | Low |
-| Status | Investigating |
+| Status | Investigating — likely root cause found and fixed 07-Aug-2026, not yet re-verified against ATT-014 specifically |
 | Target Release | TBD |
 | Owner | Unassigned |
+
+> **Update (07-Aug-2026, ADR-012)**: a P0 evaluator bug was found and fixed the same class of
+> symptom this issue describes — the RAGAS judge was scoring a hard-truncated context subset (top 2
+> retrieved chunks × 400 characters) instead of the Compressor's full `compressed_context`, so a
+> genuinely well-supported claim could score unfaithful simply because its supporting detail lived
+> past chunk #2 or past character 400. This directly matches the "Root Cause" hypothesis below
+> ("the retrieved context for this question didn't contain an explicit statement supporting the
+> numeric complexity claims") — the context the judge actually saw was a truncated preview, not the
+> real retrieved context. Live re-verification on a different query/pipeline showed Faithfulness
+> 0.00→1.00 after the fix. **This is a strong candidate root cause, not a confirmed one for
+> ATT-014 specifically** — no one has re-run ATT-014 against the fixed evaluator yet. Re-running it
+> is the next step before closing this issue; do not mark RESOLVED on this note alone.
 
 ## Summary
 
