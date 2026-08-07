@@ -27,7 +27,13 @@ API_BASE_URL = os.environ.get("API_BASE_URL", "http://localhost:8000")
 ORGANIZATION_ID = os.environ.get("DEFAULT_ORG_ID", "00000000-0000-0000-0000-000000000001")
 
 # Same real fixture used throughout manual verification this session.
-DEMO_PDF_PATH = Path(__file__).resolve().parents[2] / "testing" / "cil-annual-report-2025.pdf"
+# Corrected 07-Aug-2026: this previously pointed at parents[2]/"testing"/... --
+# both wrong (parents[2] resolves one level ABOVE the repo root, and the
+# "testing" folder was renamed to "evaluation" then "verification" on
+# 26-Jul-2026, see .gitignore) -- so this script has been unable to find its
+# own fixture since that rename. Repo root is parents[1]; the real fixture
+# lives at verification/artifacts/ (see scripts/README.md).
+DEMO_PDF_PATH = Path(__file__).resolve().parents[1] / "verification" / "artifacts" / "cil-annual-report-2025.pdf"
 
 POLL_INTERVAL_S = 3
 MAX_POLLS = 100  # ~5 minutes, matches RunEvaluationPanel.tsx's client-side cap
