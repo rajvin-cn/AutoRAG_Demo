@@ -103,7 +103,7 @@ verification are two different checks, and only one of them would have caught th
 |---|---|---|
 | I-1 | Single-document delete confirmation dialog | ✅ Fixed (`37ace72`) |
 | O-5 | Grafana datasource UID mismatch | ✅ Fixed (`e10239b`) |
-| O-1 | `autorag_agent_tokens_total` defined but never incremented | 🔴 Open — confirmed independently on both dashboards post-fix |
+| O-1 | `autorag_agent_tokens_total` defined but never incremented | 🔴 Open — confirmed independently on both dashboards post-fix — **✅ Fixed 07-Aug-2026**, see `project_docs/4_Architecture/AutoRAG_Architecture_v4_0.md` §12 (`LLMService` now increments it next to `autorag_agent_cost_usd_total`/`autorag_agent_latency_ms`) |
 | O-2 | `autorag_provider_rate_limit_total` never incremented | 🔴 Open |
 | O-3 | `autorag_provider_timeout_total` never incremented | 🔴 Open |
 | O-4 | RAGAS gauge `provider="unknown"` label gap | 🔴 Open |
