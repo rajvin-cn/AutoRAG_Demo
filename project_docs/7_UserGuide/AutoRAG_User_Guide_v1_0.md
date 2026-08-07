@@ -1739,8 +1739,9 @@ regression on any metric.
 The autonomous loop is not triggered for every evaluation — only when all of the following are
 true:
 
-- Unified Score falls below the retry threshold (below 0.85, per the gate table in
-  [Chapter 1's Core Concepts](#core-concepts)).
+- Unified Score falls below the retry threshold (below 0.70, per the gate table in
+  [Chapter 1's Core Concepts](#core-concepts) — 0.70–0.84 routes to human approval instead,
+  not the autonomous loop).
 - Faithfulness still meets the minimum safety threshold (0.70) — a Faithfulness failure is a hard
   block, and AutoRAG does **not** attempt to auto-fix a hallucinating pipeline; it stops and
   requires a person to look at it.
@@ -1764,7 +1765,5 @@ Rather than guessing, check these exact pages for real evidence:
 
 If any of these show nothing, the loop either hasn't run yet for that pipeline, or stopped early
 for one of the reasons above — not a bug.
-
-[⬆ Back to Top](#table-of-contents)
 
 [⬆ Back to Top](#table-of-contents)
