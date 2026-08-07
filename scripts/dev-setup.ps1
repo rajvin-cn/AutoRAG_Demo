@@ -15,13 +15,15 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
   exit 1
 }
 
-# No .env.example template exists (removed 16-Jul-2026) -- team leads
-# (Mahesh Kumar) distribute the real, pre-filled .env file directly.
-# This script cannot create one for you; it can only verify it's present.
+# For shared dev/staging/production work, team leads (Mahesh Kumar) distribute
+# the real, pre-filled .env file directly. For individual local testing, copy
+# the root .env.example (reintroduced 17-Jul-2026) to .env yourself instead --
+# see .env.example itself for field-by-field guidance. This script cannot
+# create one for you; it can only verify it's present.
 $missingEnv = $false
 foreach ($f in @(".env", "autorag-server/.env", "autorag-client/.env")) {
   if (-not (Test-Path $f)) {
-    Write-Warning "Missing: $f — get the real file from your lead, do not create your own."
+    Write-Warning "Missing: $f — get the real file from your lead, or copy .env.example for individual local testing."
     $missingEnv = $true
   }
 }
