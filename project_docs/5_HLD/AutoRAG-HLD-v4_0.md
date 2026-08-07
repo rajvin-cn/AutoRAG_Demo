@@ -1,6 +1,6 @@
 # AutoRAG High-Level Design (HLD) — v4.0
 
-**Version**: 4.0 | **Platform**: v4.0 | **Date**: 21-Jul-2026 (line-by-line rewrite against live codebase)
+**Version**: 4.0 | **Platform**: v4.0 | **Date**: 21-Jul-2026 (line-by-line rewrite against live codebase; updated 01-Aug-2026 Phase E2; updated 07-Aug-2026 ADR-012/013)
 
 > **Supersedes HLD v3.3** (archived at `project_docs/archive/v3.0/5_HLD/AutoRAG-HLD-v3_0.md`).
 > Adds the real Version 4.0 Optimizer service layer and Immutable Versioned Indexes, verified
@@ -17,6 +17,17 @@
 > dashboard screens and extended over the same EPIC-09 redesign pass to 11 screens as of
 > 02-Aug-2026 (re-verified directly against every call site in the codebase) — deterministic,
 > client-side, no LLM call.
+>
+> **Updated 07-Aug-2026 (post-lock bug fixes)**: **ADR-012** gave the Evaluator's RAGAS LLM Judge
+> its own provider chain (`resolve_judge_provider_chain()`, `JUDGE_PROVIDER_ORDER`, falls back to
+> the Generation chain verbatim when unset), separate `_JudgeCallStats` persisted into the existing
+> `ragas_metrics` JSONB column, and fixed a P0 defect where the judge scored a truncated 2-chunk/
+> 400-char context subset instead of the same `compressed_context` Generation used
+> (`build_ragas_context_texts()`) — live-verified before→after on one query: Faithfulness
+> 0.00→1.00, Unified Score 0.34→0.71. **ADR-013** added a canonical `PipelineConfiguration` schema
+> closing a field-naming drift between the Configurator, Improver, and Compare surfaces. Neither
+> changed `GraphState`, graph topology, or the database schema. See the Layer 4 Evaluator box and
+> External Services block below, and Glossary.
 
 ---
 
@@ -229,8 +240,10 @@ Each layer is independent; changes in one layer don't require changes in others.
 │  │ • Unified Score │     │ • Cost tracking  │                   │
 │  │ • RAGAS calc    │     │ • Alerting       │                   │
 │  │ • Adversarial   │     │                  │                   │
-│  │                 │     │ (continuous)     │                   │
-│  │ (~5–8 min)      │     └──────────────────┘                   │
+│  │ • Judge chain    │     │ (continuous)     │                   │
+│  │   separate from  │     └──────────────────┘                   │
+│  │   Gen (ADR-012)  │                                             │
+│  │ (~5–8 min)      │                                             │
 │  └─────────────────┘                                             │
 │                                                                    │
 │  ┌─────────────────┐     ┌──────────────────┐                   │
@@ -340,6 +353,12 @@ Each layer is independent; changes in one layer don't require changes in others.
 │  │                                                          │    │
 │  │  Automatic failover if primary unavailable —             │    │
 │  │  exercised identically by Layer 3.5 dispatches (v4.0)    │    │
+│  │                                                          │    │
+│  │  (ADR-012, 07-Aug-2026) LLM Judge (RAGAS scoring):        │    │
+│  │  OpenRouter/Llama 3.3 70B Instruct (primary)             │    │
+│  │              → Gemini / KiMi (fallback)                  │    │
+│  │  Independent JUDGE_PROVIDER_ORDER chain — falls back to   │    │
+│  │  the chat chain above verbatim when unset                │    │
 │  └──────────────────────────────────────────────────────────┘    │
 │                                                                    │
 │  ┌──────────────────────────────────────────────────────────┐    │
@@ -766,6 +785,10 @@ Supabase (PostgreSQL, Vector, Storage)
 
 **Latency**: Time from request to response. We penalize >3s to avoid user frustration.
 
+**LLM Judge** *(ADR-012, 07-Aug-2026)*: The RAGAS scorer's own provider chain, decoupled from Generation's (`resolve_judge_provider_chain()`, default OpenRouter/Llama 3.3 70B Instruct). Paired with a P0 fix making the judge score the same `compressed_context` Generation used, not a previously-truncated subset.
+
+**Canonical Pipeline Configuration** *(ADR-013, 07-Aug-2026)*: The single `PipelineConfiguration` schema and `normalize_snapshot()` method shared by the Configurator, Improver, and Compare surfaces, replacing three previously-independent, drifting field-naming implementations.
+
 **Layer**: A logical grouping of components. The HLD uses 5 layers plus a new v4.0 Optimizer layer: Presentation, API, Orchestration, Optimizer, Agent, Data.
 
 **Multi-AZ**: Multiple Availability Zones. Data automatically replicated across geographic regions for disaster recovery.
@@ -784,6 +807,6 @@ Supabase (PostgreSQL, Vector, Storage)
 
 **X-Trace-ID**: Unique identifier following a request from API → LangGraph → logs → metrics, including through Optimizer dispatches (v4.0).
 
-AutoRAG  |  HLD v4.0  |  Euron AI Product Engineering 2.0  |  21-Jul-2026 (Phase E2 update 01-Aug-2026)
+AutoRAG  |  HLD v4.0  |  Euron AI Product Engineering 2.0  |  21-Jul-2026 (Phase E2 update 01-Aug-2026; ADR-012/013 post-lock update 07-Aug-2026)
 
 CONFIDENTIAL — For Engineering & Product Review
