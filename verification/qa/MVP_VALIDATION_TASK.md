@@ -238,7 +238,7 @@ Supabase's free tier is one project per account — it can't be shared across ev
    ```bash
    uv run alembic upgrade head
    ```
-   This creates all core tables (16 migrations as of 21-Jul-2026, including the v4.0 Immutable Versioned Indexes migration) against your own fresh project. If you hit `ModuleNotFoundError: No module named 'app'`, see the Known gotchas note under Launch Modes below.
+   This creates all core tables (22 migrations as of 07-Aug-2026, including the v4.0 Immutable Versioned Indexes migration and the 02-Aug-2026 SEC-001 precision fix) against your own fresh project. If you hit `ModuleNotFoundError: No module named 'app'`, see the Known gotchas note under Launch Modes below.
 
 **B. Gemini (chat fallback + all embeddings)**
 
@@ -612,8 +612,9 @@ verification/releases/v4.0/<YYYY-MM-DD>_<your-name>/logs/
 verification/releases/v4.0/<YYYY-MM-DD>_<your-name>/videos/        (optional, for hard-to-describe bugs)
 ```
 
-> **`evaluation/` is tracked in git as of 26-Jul-2026** (it was a gitignored `testing/` folder
-> before that — see `.claude/MEMORY.md` L-018). Anything you put under `verification/releases/v4.0/` will
+> **`verification/` is tracked in git as of 26-Jul-2026** (it was a gitignored `testing/` folder
+> before that, briefly renamed `evaluation/` in the same consolidation pass before settling on
+> `verification/` — see `.claude/MEMORY.md` L-018). Anything you put under `verification/releases/v4.0/` will
 > get committed if someone runs `git add`. Use a dated subfolder (as above) so your evidence stays
 > organized and easy to review; keep raw dumps and large videos in your own local scratch space
 > instead if they're not meant to be shared.
@@ -680,7 +681,8 @@ Overall                ✅ / ❌ / 🚧 / ⬜
 - **Configurator loses all progress on browser refresh** — **RESOLVED (26-Jul-2026, session 4)**, see Finding 1 below for the full fix. Historical record, kept for context: it was originally confirmed real (P2/UX) on 26-Jul-2026; a first fix attempt that session (`router.replace()` to write pipeline ID into the URL) was live-verified to NOT resolve the symptom, pointing to a second `useSearchParams()`/`Suspense` hydration-timing bug, and was reverted. The eventual fix used `sessionStorage` instead, sidestepping that timing issue entirely.
 - **A failed document upload doesn't show its error reason in the Documents page UI yet** (26-Jul-2026, confirmed real, minor) — the document is correctly marked failed on the backend, but the UI doesn't surface *why* without checking backend logs. Not a functional blocker, just missing detail.
 - **Observer emits false `rollback_triggered` audit events during pre-deployment evaluation runs** (26-Jul-2026, session 3 — confirmed real via live `audit_log` query, High priority / Audit Integrity, not a release blocker) — `observer_node()` is invoked from both the pre-deployment evaluation retry loop (`unified_score < 0.70`) and genuine post-deployment monitoring, with no way to distinguish which. It applies its rollback-trigger threshold (`latency_p95_ms > 3000` or `error_rate > 1%`) unconditionally either way. `DeploymentService.rollback()` safely no-ops when no promoted deployment exists (no real infrastructure action, no data loss), but Observer still writes a `rollback_triggered` audit_log entry and sets `deploy_status="rolled_back"` regardless — misleading the audit trail. Confirmed via 9 real historical `rollback_triggered` events (13/20/24-Jul-2026), all with latency in the normal 7,000-11,500ms range for this project, not a real incident. **Deployment safety is unaffected; only audit-record accuracy is.** Full finding, root cause, and recommended fix (explicit `GraphState.execution_context`) logged internally — deferred to a V4.1 hotfix since the fix touches the frozen GraphState contract (Rule 8 requires architecture review) and this was found at the end of an MVP stabilization cycle.
-- **Default (untuned) pipeline configuration produces `Faithfulness = 0.0` despite high Answer Correctness/Relevancy** (26-Jul-2026, session 2 — confirmed real, pipeline-quality observation, not a release blocker). Both questions in the live `metric_averages` verification batch run scored `answer_correctness: 0.90` and `answer_relevancy: 0.925` — the model's answers were correct and relevant — but `faithfulness: 0.0`, meaning the judge determined the answer wasn't sufficiently grounded in the retrieved context. A good answer is not the same as a grounded one, and the deployment gate correctly hard-blocked as designed: `Faithfulness < 0.5` is non-bypassable regardless of how good the other metrics look. Confirmed via the DB that the affected pipeline has `chunk_strategy: null` and `config_yaml: null` — it ran on 100% system defaults, never explicitly tuned. Candidate root causes to investigate (not yet root-caused, listed as hypotheses): retrieval top-K, chunk size/overlap, reranker effectiveness (this environment uses the local BGE fallback, not Cohere, since `COHERE_API_KEY` is empty by design), context compression removing key evidence, or prompt grounding. **This is a strong demonstration of the platform working as intended** — the non-bypassable faithfulness gate caught an ungrounded pipeline and refused to deploy it, rather than silently shipping a plausible-sounding but unsupported answer. Record as a quality-tuning backlog item, not a defect.
+- **Default (untuned) pipeline configuration produces `Faithfulness = 0.0` despite high Answer Correctness/Relevancy** (26-Jul-2026, session 2 — confirmed real, pipeline-quality observation, not a release blocker). Both questions in the live `metric_averages` verification batch run scored `answer_correctness: 0.90` and `answer_relevancy: 0.925` — the model's answers were correct and relevant — but `faithfulness: 0.0`, meaning the judge determined the answer wasn't sufficiently grounded in the retrieved context. A good answer is not the same as a grounded one, and the deployment gate correctly hard-blocked as designed: `Faithfulness < 0.5` is non-bypassable regardless of how good the other metrics look (raised to 0.70 via ADR-011, 30-Jul-2026 — the 0.5 figure here reflects the threshold in force on 26-Jul-2026, kept as historical record). Confirmed via the DB that the affected pipeline has `chunk_strategy: null` and `config_yaml: null` — it ran on 100% system defaults, never explicitly tuned. Candidate root causes to investigate (not yet root-caused, listed as hypotheses): retrieval top-K, chunk size/overlap, reranker effectiveness (this environment uses the local BGE fallback, not Cohere, since `COHERE_API_KEY` is empty by design), context compression removing key evidence, or prompt grounding. **This is a strong demonstration of the platform working as intended** — the non-bypassable faithfulness gate caught an ungrounded pipeline and refused to deploy it, rather than silently shipping a plausible-sounding but unsupported answer. Record as a quality-tuning backlog item, not a defect.
+  > **Update (07-Aug-2026, ADR-012)**: a P0 evaluator bug matching this exact symptom class was found and fixed — the RAGAS judge was scoring a hard-truncated context subset (top 2 chunks × 400 characters) instead of the Compressor's full `compressed_context`, so a genuinely well-grounded answer could score `Faithfulness = 0.0` simply because its supporting evidence lived past that truncation point. This directly matches the "context compression removing key evidence" hypothesis listed above. Live re-verification on a different query showed Faithfulness 0.00→1.00 after the fix. **Not confirmed as the root cause of this specific 26-Jul-2026 finding** — no one has re-run this exact batch against the fixed evaluator — but it is the leading candidate; re-testing is the next step before closing this item. See `verification/known-issues/KI-003-RAGAS-Faithfulness-False-Negative.md` for the parallel finding this connects to.
 
 [↑ Back to top](#top)
 
@@ -884,6 +886,18 @@ frontend and backend are wired together, distinct from the tester-facing section
 > `evaluation_dataset_versions`, `golden_questions`, `evaluation_configs`, `batch_runs`,
 > `batch_evaluations`; (4) Redis's confirmed real role is cache/rate-limiting/coordination only —
 > not a checkpoint store (no `checkpoints` table exists either) and not a job queue.
+>
+> **07-Aug-2026 — migration head refresh + post-lock bug fixes**: migration head is now **0022**,
+> not 0019 as stated above (0017–0021 added the Evaluation Center golden-dataset subsystem plus
+> `llm_provider_used`/`rollback_reason` columns; 0022, 02-Aug-2026, widened `evaluation_runs`'
+> score/cost column precision, closing SEC-001 — see Layer 10 below for the full history). Separately,
+> two post-MVP-lock bug fixes landed the same day: **ADR-012** decoupled the RAGAS LLM Judge's
+> provider chain from Generation's and fixed a P0 defect where the judge scored a truncated context
+> subset instead of the Compressor's real `compressed_context` (see the Known Issues connection
+> above and `verification/known-issues/KI-003-RAGAS-Faithfulness-False-Negative.md`); **ADR-013**
+> added a canonical `PipelineConfiguration` schema, closing a field-naming drift between the
+> Configurator, Improver, and Compare surfaces. Neither required a new migration or `GraphState`
+> change — this checklist's Layer 4/5/6 curated-route scope is otherwise unaffected.
 
 ### Quick Navigation
 
@@ -1429,17 +1443,23 @@ npx playwright install chromium
 <a name="layer-10"></a>
 ### Layer 10 — Database Integrity 🗄️
 
-**What this layer does:** Confirms all 19 Alembic migrations have been applied (corrected 26-Jul-2026 — was 16), all core tables exist in Supabase (including the v4.0 `pipeline_chunks` addition — **not** `optimization_runs`, which does not exist, confirmed via a live schema query), the audit log cannot be tampered with (UPDATE/DELETE trigger is active), and the vector table was created for your test pipeline. If anything here is off, data from the 9-agent loop in Layer 5 may not have actually persisted.
+**What this layer does:** Confirms all 22 Alembic migrations have been applied (corrected 07-Aug-2026 — was 19 as of 26-Jul-2026), all core tables exist in Supabase (including the v4.0 `pipeline_chunks` addition — **not** `optimization_runs`, which does not exist, confirmed via a live schema query), the audit log cannot be tampered with (UPDATE/DELETE trigger is active), and the vector table was created for your test pipeline. If anything here is off, data from the 9-agent loop in Layer 5 may not have actually persisted.
 
 ```bash
 cd autorag-server
 uv run alembic current
-# Expected: 0016 (head) -- as of 21-Jul-2026. History: 0014 was head as of 17-Jul-2026
+# Expected: 0022 (head) -- as of 02-Aug-2026. History: 0014 was head as of 17-Jul-2026
 # (added 'pending_approval' to ck_evaluation_runs_status, fixing evaluation runs that
 # hung permanently in 'pending' for HITL-band scores -- see
 # verification/releases/v4.0/readiness/MANUAL_TEST_LOG_17JUL2026.md). 0015 links experiment_runs to their
 # evaluation result. 0016_pipeline_chunks_shared_table.py (v4.0) introduces the shared,
-# versioned pipeline_chunks table -- Immutable Versioned Indexes.
+# versioned pipeline_chunks table -- Immutable Versioned Indexes. 0017-0021 add the
+# Evaluation Center golden-dataset subsystem (evaluation_datasets/versions/golden_questions/
+# configs/batch_runs/batch_evaluations) plus llm_provider_used and rollback_reason columns.
+# 0022_widen_evaluation_run_score_precision.py (02-Aug-2026) widens evaluation_runs' score/cost
+# columns to match Python's real rounding precision, closing SEC-001 (a deployment-authorization
+# bypass -- see .claude/specs/unified-score.md §13.21, gitignored personal reference). Neither
+# ADR-012 nor ADR-013 (07-Aug-2026) required a new migration -- head remains 0022.
 # If `alembic current`/`upgrade` fails with ModuleNotFoundError: No module named 'app',
 # run with PYTHONPATH set: PYTHONPATH="$(pwd)" uv run alembic upgrade head
 ```
@@ -1476,7 +1496,7 @@ WHERE pipeline_id = '<pipeline-id>'
 GROUP BY pipeline_version, organization_id;
 ```
 
-✅ **Pass bar**: 0016 at head, all core tables + agent_metrics + pipeline_chunks exist, audit_log trigger blocks UPDATE/DELETE, pipeline_chunks has rows scoped correctly for the test pipeline.
+✅ **Pass bar**: 0022 at head, all core tables + agent_metrics + pipeline_chunks exist, audit_log trigger blocks UPDATE/DELETE, pipeline_chunks has rows scoped correctly for the test pipeline.
 
 > 🏆 **Achieved:** The database is fully migrated, schema is correct, and all data from the agent loop is persisted safely. Audit trail is tamper-proof.
 
