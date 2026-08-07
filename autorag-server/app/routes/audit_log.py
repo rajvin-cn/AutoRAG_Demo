@@ -78,6 +78,17 @@ async def list_audit_log(
         limit=limit,
         offset=offset,
     )
+    # Real total matching row count, independent of limit/offset -- added
+    # 07-Aug-2026 (found live: callers using limit=1 to cheaply probe a
+    # category's total, e.g. AuditKpiStrip.tsx, were silently reading
+    # len(entries) instead, always 0 or 1). "count" below is kept exactly
+    # as-is (this page's row count) for the existing paginated-table
+    # consumer (use-audit-log.ts) -- additive, not a breaking change.
+    total_count = await repo.count_by_org(
+        organization_id=org_uuid,
+        event_type=event_type,
+        run_id=run_uuid,
+    )
 
     return {
         "status": "ok",
@@ -97,6 +108,7 @@ async def list_audit_log(
             "limit": limit,
             "offset": offset,
             "count": len(entries),
+            "total_count": total_count,
         },
         "error": None,
         "request_id": trace_id,

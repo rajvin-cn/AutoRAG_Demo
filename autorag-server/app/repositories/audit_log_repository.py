@@ -24,7 +24,7 @@ from __future__ import annotations
 import uuid
 from collections.abc import Sequence
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.audit_log import APPROVED_EVENT_TYPES, AuditLog
@@ -144,6 +144,38 @@ class AuditLogRepository:
 
         result = await self._session.execute(stmt)
         return result.scalars().all()
+
+    async def count_by_org(
+        self,
+        *,
+        organization_id: uuid.UUID,
+        event_type: str | None = None,
+        run_id: uuid.UUID | None = None,
+    ) -> int:
+        """Real total matching row count for the same filters as list_by_org(),
+        independent of any limit/offset -- fixes a real bug (found live,
+        07-Aug-2026) where AuditKpiStrip.tsx's hero KPI tiles called
+        list_by_org(limit=1) and read `count`, which is really `len(entries)`
+        (see the route's own "count": len(entries)) -- always 0 or 1
+        regardless of how many rows actually match, silently undercounting
+        every real KPI (Total Events, Rollbacks, Security Events, etc.) on
+        the Audit Logs page. This is the real total the frontend needed.
+        """
+        stmt = select(func.count()).select_from(AuditLog).where(
+            AuditLog.organization_id == organization_id
+        )
+        if event_type is not None:
+            if event_type not in APPROVED_EVENT_TYPES:
+                raise ValueError(
+                    f"Invalid event_type filter '{event_type}'. "
+                    f"Must be one of: {sorted(APPROVED_EVENT_TYPES)}"
+                )
+            stmt = stmt.where(AuditLog.event_type == event_type)
+        if run_id is not None:
+            stmt = stmt.where(AuditLog.run_id == run_id)
+
+        result = await self._session.execute(stmt)
+        return result.scalar_one()
 
     async def list_by_run_id(
         self,

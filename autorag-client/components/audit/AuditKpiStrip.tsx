@@ -20,11 +20,17 @@ interface AuditKpiState {
  * Real audit KPIs (25-Jul-2026, capability-first polish pass; 31-Jul-2026:
  * lifted out of a standalone StatCard strip into this hook so the
  * WorkspaceHero's "Activity Summary" panel is the one place these render).
- * Every number is a real `count` from GET /api/v1/audit-log -- six cheap
- * `limit: 1` calls (one per category filter) rather than fetching all rows;
- * "Today" was dropped from scope because the real endpoint has no date
+ * Every number is a real `total_count` from GET /api/v1/audit-log -- six
+ * cheap `limit: 1` calls (one per category filter) rather than fetching all
+ * rows; "Today" was dropped from scope because the real endpoint has no date
  * filter (see FilterBar.tsx), and computing it honestly would mean fetching
  * every row -- "Most Recent" (a real timestamp) is shown instead.
+ *
+ * 07-Aug-2026 fix: this previously read `.count`, which the backend defines
+ * as `len(entries)` (this page's row count) -- with `limit: 1` that's always
+ * 0 or 1, so every KPI here silently undercounted real data (found live:
+ * "Total Events: 1" against a real 25-row table). `total_count` is a real
+ * `COUNT(*)` from the backend, independent of `limit`.
  */
 export function useAuditKpiMetrics(): { metrics: WorkspaceHeroMetric[]; loading: boolean } {
   const [state, setState] = useState<AuditKpiState>({
@@ -53,12 +59,12 @@ export function useAuditKpiMetrics(): { metrics: WorkspaceHeroMetric[]; loading:
       .then(([all, guardrail, pii, deployments, rollbacks, costLimit]) => {
         if (!mounted) return;
         setState({
-          total: all.count,
-          security: guardrail.count + pii.count,
-          deployments: deployments.count,
-          rollbacks: rollbacks.count,
-          piiRedactions: pii.count,
-          policyViolations: costLimit.count,
+          total: all.total_count,
+          security: guardrail.total_count + pii.total_count,
+          deployments: deployments.total_count,
+          rollbacks: rollbacks.total_count,
+          piiRedactions: pii.total_count,
+          policyViolations: costLimit.total_count,
           mostRecent: all.items[0]?.created_at ?? null,
         });
       })

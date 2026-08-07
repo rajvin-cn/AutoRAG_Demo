@@ -786,7 +786,15 @@ export interface AuditLogListResponse {
   items: AuditEvent[];
   limit: number;
   offset: number;
+  /** Number of items in THIS page (bounded by `limit`) -- NOT a true total.
+   * Correct for driving "X-Y of total_count" pagination text alongside
+   * total_count below; wrong for a `limit: 1` cheap-probe total (found
+   * live, 07-Aug-2026, see AuditKpiStrip.tsx). */
   count: number;
+  /** Real total matching row count across all pages, independent of
+   * limit/offset (added 07-Aug-2026). Use this for any KPI/summary number,
+   * never `count`. */
+  total_count: number;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
