@@ -958,10 +958,10 @@ this does.
 
 1. Open **Golden Datasets** in the sidebar.
 2. Select **Import Dataset**.
-3. Choose the sample file: the Attention Paper Golden Dataset (16 questions).
+3. Choose the sample file: the Attention Paper Golden Dataset (17 questions).
 4. Map columns as prompted (see Common Issues below — one mapping needs your attention).
 5. Select **Import**.
-   **Expected result**: 16 questions appear in the dataset, each with a category, difficulty,
+   **Expected result**: 17 questions appear in the dataset, each with a category, difficulty,
    and reference answer.
 
 > **Figure 12-1**: [Placeholder — Import dialog with the column-mapping step shown, `ground_truth_answer` being mapped to `reference_answer`]
@@ -981,11 +981,11 @@ whether a change helped.
 
 ### Expected Outcome
 
-16 questions imported and visible in the dataset, each correctly mapped to a reference answer.
+17 questions imported and visible in the dataset, each correctly mapped to a reference answer.
 
 ### Validation Checklist
 
-- [ ] Dataset shows 16 questions
+- [ ] Dataset shows 17 questions
 - [ ] Each question displays a non-empty reference answer
 - [ ] No required fields show as unmapped
 
@@ -1001,7 +1001,7 @@ Continue to [Chapter 13: Run an Evaluation](#chapter-13-run-an-evaluation).
 
 ### Objective
 
-Score your pipeline against all 16 questions at once, producing the Unified Score and
+Score your pipeline against all 17 questions at once, producing the Unified Score and
 Faithfulness numbers introduced in [Chapter 1](#core-concepts).
 
 ### What AutoRAG Does Behind the Scenes
@@ -1010,7 +1010,7 @@ This is the **Evaluator** agent's 3-layer evaluation stack:
 
 ```mermaid
 flowchart TD
-    A[16 Golden Questions] --> B[Unified Score]
+    A[17 Golden Questions] --> B[Unified Score]
     A --> C[RAGAS Metrics]
     A --> D[Adversarial Testing]
     B --> E{Deployment Gate}
@@ -1023,10 +1023,10 @@ flowchart TD
 1. Open **Evaluation Center** in the sidebar.
 2. Select your pipeline and the Attention Paper Golden Dataset.
 3. Select **Run Evaluation**.
-   **Expected result**: A progress indicator runs through all 16 questions, then displays a
+   **Expected result**: A progress indicator runs through all 17 questions, then displays a
    results summary.
 
-> **Figure 13-1**: [Placeholder — Evaluation progress screen, 9 of 16 questions complete]
+> **Figure 13-1**: [Placeholder — Evaluation progress screen, 9 of 17 questions complete]
 
 ### Expected Outcome
 
@@ -1036,7 +1036,7 @@ A completed evaluation run with a Unified Score, a Faithfulness score, and per-q
 
 - [ ] Evaluation status reads "Completed," not "Failed"
 - [ ] A Unified Score and Faithfulness score are both displayed
-- [ ] All 16 questions show individual results
+- [ ] All 17 questions show individual results
 
 ### Common Issues
 
