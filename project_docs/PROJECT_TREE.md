@@ -1,5 +1,7 @@
 # AutoRAG Architect -- Complete Project Tree
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Version**: v4.0 | **Updated**: 31-Jul-2026 (IST), refreshed 07-Aug-2026 (ADR-012/013 file additions)
 **Purpose**: Master reference for every file and folder in the repository
 

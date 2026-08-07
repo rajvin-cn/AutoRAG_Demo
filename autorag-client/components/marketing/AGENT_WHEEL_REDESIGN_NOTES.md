@@ -1,5 +1,7 @@
 # AgentOrchestratorWheel Redesign Notes (paused, 31-Jul-2026)
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Status**: Deferred — landing page is using a static image in place of the live animation for now.
 Current animated component untouched at `AgentOrchestratorWheel.tsx`. This file captures the
 feedback so it isn't lost.

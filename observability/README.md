@@ -1,5 +1,7 @@
 # 📊 AutoRAG Architect — Observability
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Owner**: Team 6 (DevOps / Platform)
 **Stack**: Prometheus + Grafana + MLflow + AWS CloudWatch
 **Status**: v4.0 | **Updated**: 30-Jul-2026 (observability restructure — see [ADR-007](../.claude/adr/007-observability-stack.md) and [CLAUDE.md's changelog header](../.claude/CLAUDE.md))

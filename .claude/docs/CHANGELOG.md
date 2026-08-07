@@ -1,5 +1,7 @@
 # AutoRAG Architect — Changelog
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Project:** AutoRAG Architect v4.0 | **Branch:** development
 **Format:** Newest first | Each entry = one merge session
 

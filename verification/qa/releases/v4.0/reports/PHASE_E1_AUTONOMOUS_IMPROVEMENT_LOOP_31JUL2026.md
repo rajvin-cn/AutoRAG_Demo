@@ -1,5 +1,7 @@
 # Phase E1 — Autonomous Improvement Loop: Implementation & Static Verification (31-Jul-2026)
 
+*File created by Mahesh Kumar, Project Lead.*
+
 Companion to [`PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md`](PHASE_E1_ARCHITECTURE_FINDING_31JUL2026.md)
 (the investigation that led here) and the base
 [`V4_PHASE_B_VALIDATION_REPORT_31JUL2026.md`](V4_PHASE_B_VALIDATION_REPORT_31JUL2026.md) /

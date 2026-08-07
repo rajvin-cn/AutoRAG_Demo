@@ -1,5 +1,7 @@
 # KI-003 — RAGAS Faithfulness False Negative on a Correct Answer
 
+*File created by Mahesh Kumar, Project Lead.*
+
 | Field | Value |
 | --- | --- |
 | Severity | Low |

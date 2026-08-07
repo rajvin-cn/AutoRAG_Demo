@@ -1,5 +1,7 @@
 # 🔧 scripts — Bootstrap & Utility Scripts
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Version**: v4.0 | **Updated**: 21-Jul-2026  
 **Owner**: All Teams (shared development utilities)
 

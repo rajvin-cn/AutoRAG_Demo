@@ -1,5 +1,7 @@
 # Case Study: Large Document Ingestion Failure — Investigation & Resolution
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Date**: 16-Jul-2026
 **Reported by**: Mahesh Kumar (via manual testing)
 **Severity**: P1 — blocked a core capability (ingesting real-world-sized documents)

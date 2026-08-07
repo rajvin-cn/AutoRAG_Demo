@@ -1,4 +1,6 @@
-﻿# API Specification v1.2 Frozen Contract
+# API Specification v1.2 Frozen Contract
+
+*File created by Mahesh Kumar, Project Lead.*
 
 **Approved: 29-May-2026 (IST)** | **Updated: 20-Jul-2026 (IST) — v1.2**
 **Architecture: AutoRAG Architect v4.0**

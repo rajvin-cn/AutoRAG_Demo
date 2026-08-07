@@ -1,5 +1,7 @@
 # Part H — Completion Report (13-Jul-2026)
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Scope**: presentation and evidence-surface work only, across the 10 core MVP pages, as bounded by
 the user's explicit stop instruction. Does not close any 50-item checklist item by redesign alone —
 see `verification/qa/MVP_TEST_CASES.md` for the current acceptance status (the 13-Jul-2026

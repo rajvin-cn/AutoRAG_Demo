@@ -1,5 +1,7 @@
 # GraphState v1.0 Frozen Contract
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Approved: 29-May-2026 (IST)**
 **Architecture: AutoRAG Architect v3.0**
 

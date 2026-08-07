@@ -1,5 +1,7 @@
 # AutoRAG Architect — SLO Definitions
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Owner**: Team 6 (DevOps / Platform)
 **Updated**: 02-Aug-2026 — re-synced against `autorag-server/config/production/slo.yaml` (ADR-011, 30-Jul-2026 threshold changes)
 

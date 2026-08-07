@@ -1,5 +1,7 @@
 # Agent Interface Specifications
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Authoritative GraphState**: `autorag-server/app/core/state.py`
 **Authoritative workflow**: `autorag-server/app/core/workflow.py`
 **Node implementations**: `autorag-server/app/graph/nodes/<agent>.py`

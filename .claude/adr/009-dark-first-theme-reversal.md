@@ -1,5 +1,7 @@
 # ADR-009: Frontend Theme — Dark-First (Reversal of ADR-008)
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Status**: **Not accepted** (verified 20-Jul-2026 deep audit) — `.claude/rules/25-frontend-ui-design.md`
 still documents light-first (ADR-008) as the active platform default, with only `/login`'s
 pre-existing dark/animated treatment kept as a documented exception. This ADR's broader

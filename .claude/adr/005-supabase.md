@@ -1,5 +1,7 @@
 # ADR-005: Supabase as Unified Data Platform
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Status**: Accepted | **Date**: 29-May-2026
 **Proposer**: Mahesh Kumar
 **Deciders**: Mahesh Kumar

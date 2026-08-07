@@ -1,5 +1,7 @@
 # AutoRAG Architect — Test Corpus
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Date**: 06-Jul-2026 (created) | moved under `evaluation/` 26-Jul-2026, then `evaluation/` itself
 renamed to `verification/` 26-Jul-2026 in the same consolidation pass (see `verification/README.md`)
 **Purpose**: End-to-end AutoRAG workflow testing — ingest -> chunk -> embed -> retrieve -> evaluate

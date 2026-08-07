@@ -1,5 +1,7 @@
 # AutoRAG Architect — Introduction & Vision
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Version**: v4.0 | **Status**: Release-Ready (MVP) — platform validated end-to-end (Phase B, 31-Jul-2026); MVP feature-locked 31-Jul-2026 (see `.claude/MEMORY.md`) — remaining work is manual-testing bug fixes only | **Date**: 31-Jul-2026, updated 07-Aug-2026
 **Platform**: Self-Improving RAG with Autonomous Knowledge Compression, Closed-Loop Optimization & Unified API Gateway
 **Organization**: Euron AI Product Engineering 2.0

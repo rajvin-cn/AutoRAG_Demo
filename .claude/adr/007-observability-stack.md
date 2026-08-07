@@ -1,5 +1,7 @@
 # ADR-007: Observability Stack — Tool Selection and Rejections
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Status**: Accepted — Mahesh Kumar, 09-Jul-2026 | **Date**: 09-Jul-2026
 **Proposer**: Mahesh Kumar (Architecture Review Session)
 **Deciders**: Mahesh Kumar

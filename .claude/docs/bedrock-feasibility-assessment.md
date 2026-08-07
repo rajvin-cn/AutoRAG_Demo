@@ -1,5 +1,7 @@
 # Should we add AWS Bedrock (Claude) as an LLM provider?
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Status**: For review — no decision made yet, no code written
 **Date**: 19-Jul-2026
 **Why this exists**: We're hitting a hard daily quota on the EURI gateway (confirmed

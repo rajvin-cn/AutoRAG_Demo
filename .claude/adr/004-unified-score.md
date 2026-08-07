@@ -1,4 +1,6 @@
-﻿# ADR-004: Weighted Unified Score as Deployment Gate
+# ADR-004: Weighted Unified Score as Deployment Gate
+
+*File created by Mahesh Kumar, Project Lead.*
 
 **Status**: Accepted, partially amended by [ADR-011](011-frozen-value-governance-update.md) | **Date**: 05-Jul-2026
 **Deciders**: Mahesh Kumar

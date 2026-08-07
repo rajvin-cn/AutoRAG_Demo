@@ -1,5 +1,7 @@
 # project_docs — Formal Specifications & Sign-Offs
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Updated**: 31-Jul-2026, refreshed 07-Aug-2026 | **Version**: v4.0
 
 This folder contains official project documents — Business Requirements, Product Requirements, Architecture Specs, High-Level Design, and Low-Level Design. These are the formal deliverables for AutoRAG Architect v4.0, which extends the Phase 1 MVP (v3.0, signed off) with real closed-loop Apply Improvement / Optimizer capability and Immutable Versioned Indexes.

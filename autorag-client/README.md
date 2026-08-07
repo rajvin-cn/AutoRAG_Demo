@@ -1,5 +1,7 @@
 # 🎨 autorag-client — Next.js 15 Dashboard Frontend
 
+*File created by Mahesh Kumar, Project Lead.*
+
 This folder contains the React UI dashboard for AutoRAG — where users configure pipelines, monitor runs, and approve deployments.
 
 ## 📋 Table of Contents

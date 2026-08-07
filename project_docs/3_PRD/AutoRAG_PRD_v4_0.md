@@ -1,5 +1,7 @@
 # AutoRAG
 
+*File created by Mahesh Kumar, Project Lead.*
+
 Self-Improving RAG Platform with Closed-Loop Autonomous Optimization & Unified API Gateway
 
 Product Requirements Document  ·  v4.0

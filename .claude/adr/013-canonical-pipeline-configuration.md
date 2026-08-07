@@ -1,5 +1,7 @@
 # ADR-013: Canonical Pipeline Configuration Schema
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Status**: Accepted — approved with verified findings incorporated (07-Aug-2026); implementation resumes per the corrected rollout plan below | **Date**: 07-Aug-2026
 **Deciders**: Mahesh Kumar / Bhavesh Patel (approved 07-Aug-2026; a follow-up live-configuration trace the same day materially corrected this ADR's Context and canonical field list — see "Revision History" at the bottom)
 

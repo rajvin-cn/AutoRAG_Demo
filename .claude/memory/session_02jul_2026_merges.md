@@ -1,5 +1,7 @@
 # Session: 02-Jul-2026 — Branch Merges
 
+*File created by Mahesh Kumar, Project Lead.*
+
 ## What Merged
 
 | Branch | Task | Owner | Key Deliverable |

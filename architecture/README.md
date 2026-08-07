@@ -1,5 +1,7 @@
 # 🏛️ AutoRAG Architect — Architecture Reference
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Version**: v4.0 | **Updated**: 02-Aug-2026 (deep-dive audit against live codebase)  
 **For**: Human architects, leads, and reviewers  
 **AI agents**: Use `.claude/` directly — that is the authoritative source  

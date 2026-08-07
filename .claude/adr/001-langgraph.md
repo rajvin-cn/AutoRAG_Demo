@@ -1,4 +1,6 @@
-﻿# ADR-001: LangGraph for Agent Orchestration
+# ADR-001: LangGraph for Agent Orchestration
+
+*File created by Mahesh Kumar, Project Lead.*
 
 **Status**: Accepted | **Date**: 05-Jul-2026
 **Proposer**: Mahesh Kumar

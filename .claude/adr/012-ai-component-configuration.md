@@ -1,5 +1,7 @@
 # ADR-012: AI Component Configuration — Decoupled LLM Judge Provider/Model
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Status**: Accepted — implemented, unit-tested, and live-verified end-to-end (06-Aug-2026) | **Date**: 03-Aug-2026
 **Deciders**: Mahesh Kumar / Bhavesh Patel (implementation approved incrementally during review; live verification confirmed via a real UI-triggered evaluation on 06-Aug-2026 — `judge_provider: "openrouter"`, `judge_model: "meta-llama/llama-3.3-70b-instruct"`, Evaluation Engine card rendering correctly)
 **Amends**: None directly, but changes the *scope* of `CHAT_PROVIDER_ORDER` (introduced 17-Jul-2026, `app/core/config.py`'s `resolve_chat_provider_chain()`) from "the one chat chain" to "the Generation chain specifically."

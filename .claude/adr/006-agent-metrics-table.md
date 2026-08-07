@@ -1,5 +1,7 @@
 # ADR-006: `agent_metrics` Table for Per-Node Cost & Latency Tracking
 
+*File created by Vishal Prasad. Project Lead: Mahesh Kumar.*
+
 **Status**: Approved — Mahesh Kumar, 02-Jul-2026 | **Date**: 05-Jul-2026
 **Proposer**: Team 5
 **Deciders**: Mahesh Kumar (Architecture) — Security Review required for RLS

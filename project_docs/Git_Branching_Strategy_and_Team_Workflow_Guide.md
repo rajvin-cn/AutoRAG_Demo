@@ -1,5 +1,7 @@
 # Git Branching Strategy & Team Workflow Guide
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Project:** AutoRAG Architect
 **Audience:** All Contributors
 **Version:** v4.0 | **Updated:** 21-Jul-2026 (IST)

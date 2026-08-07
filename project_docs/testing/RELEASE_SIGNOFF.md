@@ -1,5 +1,7 @@
 # AutoRAG — Release Sign-Off
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Version**: v1.0 | **Added**: 26-Jul-2026
 
 > One page, attached to every release. Fill in and sign before promoting a build.

@@ -1,5 +1,7 @@
 # Rollback Strategy — AutoRAG Architect
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Branch:** development → staging → main
 **Updated:** 24-Jul-2026 (IST), incompleteness note extended 31-Jul-2026, 07-Aug-2026 | **Authority:** Project Lead — Mahesh Kumar
 

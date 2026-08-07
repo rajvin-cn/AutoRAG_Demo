@@ -1,5 +1,7 @@
 # AutoRAG Architect — Dependency Policy
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Version**: v4.0 | **Updated**: 21-Jul-2026
 **Owner**: Team 10 (Mahesh Kumar)
 **Enforcement**: CI via `pip-audit` in `security.yml` (corrected 07-Aug-2026: `npm audit` is not currently a CI job — `security.yml` has exactly 3 jobs, gitleaks/bandit/pip-audit; frontend dependency scanning is a manual/local-only step until wired into CI)

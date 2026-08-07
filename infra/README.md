@@ -1,5 +1,7 @@
 # 🏗️ AutoRAG Architect — Infrastructure (Terraform)
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Owner**: Team 10 (DevOps Lead)  
 **Stack**: AWS ECS Fargate + ECR + ALB + WAF + Secrets Manager  
 **Region**: `ap-south-1` (primary)  

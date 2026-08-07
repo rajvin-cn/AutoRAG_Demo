@@ -1,5 +1,7 @@
 # ADR-008: Frontend Theme — Light-First (Flip from Dark-First)
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Status**: Accepted — Mahesh Kumar, 12-Jul-2026, **color palette below superseded by [ADR-010](010-earth-tone-retheme.md)** | **Date**: 12-Jul-2026
 **Proposer**: Mahesh Kumar
 **Deciders**: Mahesh Kumar

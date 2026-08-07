@@ -1,5 +1,7 @@
 # AutoRAG Architect — ADR Index
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Updated**: 07-Aug-2026 | ADR-012 (LLM Judge decoupling) and ADR-013 (canonical `PipelineConfiguration` schema) added — corrected 07-Aug-2026, this index had stopped at ADR-011 despite 2 more real, accepted ADRs existing on disk
 
 > Full ADR files: [.claude/adr/](../.claude/adr/)

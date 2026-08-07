@@ -1,5 +1,7 @@
 # AutoRAG Architect — Frontend Design System Reference
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Version**: v3.0
 **Status**: Active SOT
 **Updated**: 24-Jul-2026 (IST)

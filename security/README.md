@@ -1,5 +1,7 @@
 # 🔒 AutoRAG Architect — Security & Scanning
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Version**: v4.0 | **Updated**: 07-Aug-2026 (corrected jailbreak/injection dataset status — see below)  
 **Owner**: Team 8 (Compliance / Security)
 

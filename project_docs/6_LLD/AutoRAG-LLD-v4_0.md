@@ -1,5 +1,7 @@
 # AutoRAG Low-Level Design (LLD) — v4.0
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Version**: 4.0 | **Platform**: v4.0 | **Date**: 21-Jul-2026 (line-by-line rewrite against live codebase — Sections 3, 5, 16, 17 remain flagged as planning-stage/drifted per the v3.0 audit, redirect notes updated for v4.0 facts)
 
 > **Supersedes LLD v3.3** (archived at `project_docs/archive/v3.0/6_LLD/AutoRAG-LLD-v3_0.md`).

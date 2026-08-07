@@ -1,5 +1,7 @@
 # v4.0 Phase B — Batch Evaluation Addendum (31-Jul-2026)
 
+*File created by Mahesh Kumar, Project Lead.*
+
 Companion to [`V4_PHASE_B_VALIDATION_REPORT_31JUL2026.md`](V4_PHASE_B_VALIDATION_REPORT_31JUL2026.md), which
 was written while this batch was still running. Per agreed convention, that report is left unedited as
 an accurate snapshot of the system at the time it was written; this addendum captures what happened once

@@ -1,5 +1,7 @@
 # AutoRAG Graph State Governance Rules
 
+*File created by Mahesh Kumar, Project Lead.*
+
 Version: v1.0
 Status: FROZEN CONTRACT
 Approved: 29-May-2026 (IST)

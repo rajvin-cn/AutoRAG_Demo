@@ -1,5 +1,7 @@
 # Manual Test Log — 17-Jul-2026
 
+*File created by Mahesh Kumar, Project Lead.*
+
 Living log, updated as tests are actually run (not a pre-written report). Stack: Groq (chat) →
 Gemini direct (fallback + embeddings) → BGE local (rerank), Supabase Cloud, no Docker (Memurai
 for Redis).

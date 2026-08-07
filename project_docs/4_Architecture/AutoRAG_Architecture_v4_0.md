@@ -1,5 +1,7 @@
 # AutoRAG
 
+*File created by Mahesh Kumar, Project Lead.*
+
 ## Enterprise Architecture Design Document
 
 Version 4.0 · 21-Jul-2026 · Derived from PRD v4.0

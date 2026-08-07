@@ -1,5 +1,7 @@
 # 🤖 .claude/ — AI Engineering Operating System
 
+*File created by Mahesh Kumar, Project Lead.*
+
 This folder contains AutoRAG's governance, rules, and architectural guidance for AI development.
 
 > **This is where AI coding agents and engineering teams go to find the rules, specifications, and decisions that guide development.**

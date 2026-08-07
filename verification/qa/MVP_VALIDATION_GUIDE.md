@@ -1,5 +1,7 @@
 # 📘 AutoRAG MVP Validation Guide v2.0
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Audience**: Any team member — no engineering background required.
 **Estimated time**: 60–90 minutes.
 **Goal**: Confirm the platform actually works end to end, and write down what you found.

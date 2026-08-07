@@ -1,5 +1,7 @@
 # Benchmark: autorag_docs
 
+*File created by Mahesh Kumar, Project Lead.*
+
 ## Purpose
 
 Golden-dataset benchmark for evaluating AutoRAG's own retrieval and generation pipeline

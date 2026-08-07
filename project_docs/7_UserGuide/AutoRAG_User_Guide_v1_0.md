@@ -1,5 +1,7 @@
 # AutoRAG Architect — End-User Guide
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Version**: v1.0 (MVP) | **Audience**: AI/Data/ML Engineers, Business Analysts | **Status**: Complete Draft
 
 > **Updated 01-Aug-2026** — two platform-wide additions reflected throughout this guide:

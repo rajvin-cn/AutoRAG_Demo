@@ -1,5 +1,7 @@
 # KI-002 — Direct-Gemini Free-Tier Rate Limit on Large Ingests
 
+*File created by Mahesh Kumar, Project Lead.*
+
 | Field | Value |
 | --- | --- |
 | Severity | Medium |

@@ -1,5 +1,7 @@
 # ADR-011: Raise Faithfulness Hard Floor and Adversarial Pass Rate Thresholds
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Status**: Accepted | **Date**: 30-Jul-2026
 **Deciders**: Mahesh Kumar (approved via explicit governance-decision request, not a routine config tweak)
 **Amends**: [ADR-004](004-unified-score.md)'s Consequences section (Faithfulness < 0.5 / adversarial pass rate < 1.0 hard-block values)

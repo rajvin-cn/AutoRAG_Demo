@@ -1,5 +1,7 @@
 # ⚙️ autorag-server — FastAPI Backend + LangGraph Orchestration
 
+*File created by Mahesh Kumar, Project Lead.*
+
 This folder contains the Python backend API and the 9-agent autonomous orchestration loop that powers AutoRAG.
 
 ## 📋 Table of Contents

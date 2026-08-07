@@ -1,5 +1,7 @@
 # Observability Restructure + ADR-011 — Validation Evidence (30-Jul-2026)
 
+*File created by Mahesh Kumar, Project Lead.*
+
 Real evidence for the 30-Jul-2026 observability restructure (2-mode dev environment,
 MLflow, RAGAS metrics to Prometheus/Grafana) and the ADR-011 deployment-gate threshold
 update. Every claim below cites a real command output — nothing here is asserted without

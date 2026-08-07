@@ -1,5 +1,7 @@
 # Part G — MVP Runtime Proof: Evidence Log (13-Jul-2026)
 
+*File created by Mahesh Kumar, Project Lead.*
+
 Running log of real evidence gathered during Part G execution, written incrementally so
 findings survive even if the session is interrupted before the final scoring pass (G.9,
 originally `MVP_FINAL_READINESS_CHECKLIST.md`, removed 03-Aug-2026 as a superseded historical

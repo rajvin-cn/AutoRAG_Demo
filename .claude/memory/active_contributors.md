@@ -9,6 +9,8 @@ metadata:
 
 # Active Contributors — AutoRAG Architect v3.0
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Status**: COUNT CORRECTED, LIST INCOMPLETE | **Updated**: 16-Jul-2026 (IST)
 **Total Active Contributors**: 28 engineers (per `TASK_TRACKER.md`'s "10 Teams | 28 Members" summary line — the actual SOT per [[feedback_sot]])
 

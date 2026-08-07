@@ -1,5 +1,7 @@
 # AutoRAG Architect v4.0 — Release Readiness Review (31-Jul-2026)
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Status**: Phase A of the v4.0 stabilization sequence (Phase A: Code Freeze Candidate → Phase B:
 Full Validation → Phase C: Deployment Readiness → Phase D: Release). This document is Phase A's
 deliverable — it does not itself authorize tagging a release. See "Required Actions Before

@@ -1,5 +1,7 @@
 # 📗 AutoRAG MVP — Expected Results Reference
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Purpose**: what "correct" looks like for each workflow, so a tester can tell a real pass from a
 real fail without guessing. Companion to `MVP_VALIDATION_GUIDE.md` — read that for the step-by-step
 walkthrough; use this to check what you saw against what's expected. Chapter numbers below match

@@ -2,6 +2,8 @@
 
 # AutoRAG MVP Validation — Historical Appendix
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Status**: Archived reference material — dated audit snapshots and point-in-time results, not
 current guidance. If you're looking for how to run MVP validation today, you want
 [`MVP_VALIDATION_TASK.md`](MVP_VALIDATION_TASK.md) (Sections 1-14) or the beginner-friendly

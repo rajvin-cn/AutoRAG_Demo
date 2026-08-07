@@ -1,5 +1,7 @@
 # AutoRAG High-Level Design (HLD) — v4.0
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Version**: 4.0 | **Platform**: v4.0 | **Date**: 21-Jul-2026 (line-by-line rewrite against live codebase; updated 01-Aug-2026 Phase E2; updated 07-Aug-2026 ADR-012/013)
 
 > **Supersedes HLD v3.3** (archived at `project_docs/archive/v3.0/5_HLD/AutoRAG-HLD-v3_0.md`).

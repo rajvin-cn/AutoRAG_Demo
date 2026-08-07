@@ -1,5 +1,7 @@
 # Session Report — 113-Page Document Ingestion & Evaluation Testing (19-Jul-2026)
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Date**: 19-Jul-2026 (IST), ~21:30–23:15
 **Test document**: `cil-annual-report-2025.pdf` (Castrol India Annual Report 2025 — 115 pages, 19MB, scanned + text-mixed PDF)
 **Goal**: Live-test large-document ingestion end-to-end, diagnose a recurring EURI/LLM quota issue, decide whether to invest in a paid LLM provider (AWS Bedrock) or fix the free-tier setup, and fix any real bugs found along the way.

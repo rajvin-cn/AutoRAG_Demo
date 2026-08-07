@@ -1,5 +1,7 @@
 # E2E Testing Guidelines — `autorag-client/e2e/`
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Status**: REQUIRED reading before writing any new Playwright spec in this project.
 **Added**: 26-Jul-2026, after a real failure during V4 MVP verification.
 

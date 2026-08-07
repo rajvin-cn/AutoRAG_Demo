@@ -1,5 +1,7 @@
 # Known Issues Index
 
+*File created by Mahesh Kumar, Project Lead.*
+
 One file per known limitation found during v4.0 verification — pulled out of scattered report
 prose so a reviewer can see every open issue in one place without opening every report.
 

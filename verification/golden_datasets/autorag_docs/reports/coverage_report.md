@@ -1,5 +1,7 @@
 # AutoRAG Documentation — Coverage Report
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Dataset ID**: `autorag_docs`
 **Generated from**: `verification/golden_datasets/autorag_docs/generated/golden_dataset.json`
 **Total questions**: 20

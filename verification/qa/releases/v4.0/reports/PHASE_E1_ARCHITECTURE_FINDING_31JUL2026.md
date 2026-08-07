@@ -1,5 +1,7 @@
 # Architecture Finding — The LangGraph Improvement Loop Predates OptimizerService and Is Not the Authoritative Versioning Path
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Status**: Investigation only. No code changes made as a result of this document. Written per explicit
 instruction before any further Phase E1 implementation is attempted.
 

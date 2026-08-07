@@ -2,6 +2,8 @@
 
 # AutoRAG MVP Validation — Engineering Reference
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Version**: v7.0 | **Updated**: 07-Aug-2026 (IST)
 **Audience**: Engineers/DevOps needing SQL-level, API-level, or metric-level verification —
 QA/first-time testers, see below.

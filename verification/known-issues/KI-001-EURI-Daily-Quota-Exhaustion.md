@@ -1,5 +1,7 @@
 # KI-001 — EURI Daily Embedding Quota Exhaustion
 
+*File created by Mahesh Kumar, Project Lead.*
+
 | Field | Value |
 | --- | --- |
 | Severity | Medium |

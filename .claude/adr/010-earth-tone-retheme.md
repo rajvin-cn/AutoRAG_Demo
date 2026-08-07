@@ -1,5 +1,7 @@
 # ADR-010: Frontend Theme — Earth-Tone Palette (Implements ADR-008, Closes ADR-009)
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Status**: Accepted — Mahesh Kumar (session authorization), 24-Jul-2026 | **Date**: 24-Jul-2026
 **Proposer**: Session AI (user-supplied palette)
 **Deciders**: Mahesh Kumar

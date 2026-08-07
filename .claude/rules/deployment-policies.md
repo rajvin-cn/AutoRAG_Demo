@@ -1,5 +1,7 @@
 # AutoRAG Deployment Policies
 
+*File created by Mahesh Kumar, Project Lead.*
+
 Version: v1.0
 Status: REQUIRED
 Applies To:

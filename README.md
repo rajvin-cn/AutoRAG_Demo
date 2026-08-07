@@ -1,5 +1,7 @@
 # 🤖 AutoRAG Architect — Self-Improving AI Document Search Platform
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Project Lead**: Mahesh Kumar
 **Guide**: Sudhanshu Kumar, Euron Consulting
 **Version**: v4.0 (MVP) | **Status**: SOT Aligned | **Last Updated**: 07-Aug-2026 (IST)

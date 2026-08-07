@@ -1,5 +1,7 @@
 # Agent 2: Query Rewriter
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Status**: Spec | **Phase**: D-7 | **Team**: Team 3
 
 ---

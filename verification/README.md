@@ -1,5 +1,7 @@
 # AutoRAG Architect — `verification/` Directory
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Status**: tracked in git (no `.gitignore` rule) — everything here ships in the repo.
 **Updated**: 31-Jul-2026 (IST), refreshed 07-Aug-2026 (KI-003 likely root cause found, see §9)
 

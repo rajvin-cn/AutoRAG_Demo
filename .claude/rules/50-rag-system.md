@@ -1,5 +1,7 @@
 # 🛡️ AutoRAG ARCHITECT: 9-AGENT LOOP 🛡️
 
+*File created by Mahesh Kumar, Project Lead.*
+
 ## 🚀 v4.0 ENGINEERING SYSTEM 🚀
 
 ---

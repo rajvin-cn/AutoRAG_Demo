@@ -1,5 +1,7 @@
 # v4.0 Release Manifest
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Purpose**: single source of truth for what shipped in v4.0 — the answer to "what exactly are we
 signing off on?" during an audit or an incident review. Update this file, don't create a v4.0.1
 copy, whenever a fact below changes before the release is actually cut to `main`.

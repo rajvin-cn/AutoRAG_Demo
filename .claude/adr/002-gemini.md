@@ -1,5 +1,7 @@
 # ADR-002: Gemini Flash 3.5 as Primary LLM with KiMi K2.6 Fallback
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Status**: Accepted | **Date**: 05-Jul-2026
 **Deciders**: Mahesh Kumar
 

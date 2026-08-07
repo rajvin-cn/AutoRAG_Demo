@@ -1,5 +1,7 @@
 # AutoRAG Architect — Business Requirements Document
 
+*File created by Mahesh Kumar, Project Lead.*
+
 **Version**: BRD v4.0 | **Classification**: CONFIDENTIAL
 **Project**: AutoRAG Architect v4.0
 **Guide**: Euron Consulting
