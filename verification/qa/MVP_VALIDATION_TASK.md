@@ -3784,10 +3784,10 @@ Part #23 confirmed the 2 dashboard JSON files exist but deferred content verific
 
 | # | Dashboard | Panel | Query | Problem |
 |---|---|---|---|---|
-| 1 | `autorag-overview.json:205` | "Unified Score" | `autorag_unified_score` | **Metric doesn't exist.** Zero matches in `app/metrics.py`. The real metric is `autorag_org_score_avg` (a `Gauge` requiring an `organization_id` label — `metrics.py:163-167`) |
-| 2 | `autorag-overview.json:556` | "Model Efficiency Score" | `autorag_unified_score / (...)` | Same broken reference, compounding into a derived panel that will also show no data |
-| 3 | `autorag-aiops.json:121` | "Unified Score Trend" | `autorag_unified_score` | Same broken metric name, third occurrence |
-| 4 | `autorag-aiops.json:298` | "Adversarial Pass Rate" | `autorag_adversarial_pass_rate` | **Metric doesn't exist.** Zero matches in `app/metrics.py` — no adversarial pass-rate gauge/counter was ever registered |
+| 1 | `autorag-overview.json:205` | "Unified Score" | `autorag_unified_score` | **Metric doesn't exist (as of 24-Jul-2026).** Zero matches in `app/metrics.py`. The real metric is `autorag_org_score_avg` (a `Gauge` requiring an `organization_id` label — `metrics.py:163-167`). **✅ Fixed 30-Jul-2026** — the observability restructure (see CLAUDE.md's 30-Jul-2026 entry) added a correctly-named `autorag_unified_score`, keeping `autorag_org_score_avg` as a deprecated alias |
+| 2 | `autorag-overview.json:556` | "Model Efficiency Score" | `autorag_unified_score / (...)` | Same broken reference, compounding into a derived panel that will also show no data. **✅ Fixed 30-Jul-2026**, see row 1 |
+| 3 | `autorag-aiops.json:121` | "Unified Score Trend" | `autorag_unified_score` | Same broken metric name, third occurrence. **✅ Fixed 30-Jul-2026**, see row 1 |
+| 4 | `autorag-aiops.json:298` | "Adversarial Pass Rate" | `autorag_adversarial_pass_rate` | **Metric doesn't exist.** Zero matches in `app/metrics.py` — no adversarial pass-rate gauge/counter was ever registered. Not addressed by the 30-Jul-2026 restructure (which added RAGAS sub-metrics + `autorag_unified_score`, not an adversarial-rate gauge) — still open as of this file's last audit |
 | 5 | `autorag-overview.json:265` | "Redis Queue Depth" | `redis_list_length{key="autorag:task:queue"}` | **Exporter not configured to produce this.** `docker-compose.yml`'s `redis-exporter` service only sets `REDIS_ADDR` — no `--check-keys`/`--check-single-keys` flag, which `redis_exporter` requires to export named-key metrics like list length |
 
 **What's genuinely correct** (verified, not assumed): every other panel checked — p95/p50/p99 latency, error rate, request rate by status code, agent cost by provider, token consumption, provider failover events, cache hit/miss ratio, budget utilization — queries a real metric name confirmed present in `metrics.py` (`autorag_agent_cost_usd_total`, `autorag_agent_latency_ms_bucket`, `autorag_provider_switch_total`, `autorag_provider_failures_total`, `autorag_cache_hits_total`/`misses_total`, `autorag_agent_tokens_total`, `autorag_cost_per_query_usd`), or a real Instrumentator-provided standard metric (`http_request_duration_seconds_bucket`, `http_requests_total`).
@@ -3796,7 +3796,7 @@ Part #23 confirmed the 2 dashboard JSON files exist but deferred content verific
 
 | Risk ID | Description | Severity | Status |
 |---|---|---|---|
-| R-049 | 3 Grafana panels across 2 dashboards query non-existent Prometheus metrics — will show "No data" live | **High** | Open — real, fixable, concrete defect |
+| R-049 | 3 Grafana panels across 2 dashboards query non-existent Prometheus metrics — will show "No data" live | **High** | 🟡 Partially fixed 30-Jul-2026 — the 3 Unified Score panels now resolve against the real `autorag_unified_score` metric added that day; the sibling "Adversarial Pass Rate" panel (row 4 above) remains open, no adversarial-rate gauge exists |
 | R-050 | "Redis Queue Depth" panel queries a metric the redis-exporter isn't configured to produce | Medium | Open — either add `--check-single-keys=autorag:task:queue` to the exporter config, or remove/replace the panel |
 
 **Recommended fix**: (1) Update the "Unified Score" panels to query `autorag_org_score_avg{organization_id="..."}` or add a new dedicated metric if org-scoping isn't wanted on that panel. (2) Either implement a real `autorag_adversarial_pass_rate` gauge (updated by the evaluator/adversarial service) or remove that panel until one exists. (3) Add the missing `--check-single-keys` flag to `redis-exporter`'s command/environment in `docker-compose.yml`, or replace the panel with a metric the exporter already produces (e.g., `redis_connected_clients`).
