@@ -1,6 +1,6 @@
 # project_docs — Formal Specifications & Sign-Offs
 
-**Updated**: 31-Jul-2026 | **Version**: v4.0
+**Updated**: 31-Jul-2026, refreshed 07-Aug-2026 | **Version**: v4.0
 
 This folder contains official project documents — Business Requirements, Product Requirements, Architecture Specs, High-Level Design, and Low-Level Design. These are the formal deliverables for AutoRAG Architect v4.0, which extends the Phase 1 MVP (v3.0, signed off) with real closed-loop Apply Improvement / Optimizer capability and Immutable Versioned Indexes.
 
@@ -86,11 +86,21 @@ Phase D: 38/38 (100%). Phase E: 17/17 (100%). Phase F: 21/21 (100%). Phase G: 9/
 
 | File | Purpose | Updated |
 |------|---------|---------|
-| `2_BRD/AutoRAG_BRD_v4_0.md` | Business requirements, objectives, success metrics, risks — includes v4.0 Apply Improvement business requirements (BR-12–BR-14) | 21-Jul-2026 |
-| `3_PRD/AutoRAG_PRD_v4_0.md` | Feature specs (incl. new F8 — Apply Improvement & Optimizer), KPIs, success metrics | 21-Jul-2026 |
-| `4_Architecture/AutoRAG_Architecture_v4_0.md` | System design, components, data flows — new OptimizerService layer, Immutable Versioned Indexes | 21-Jul-2026 |
-| `5_HLD/AutoRAG-HLD-v4_0.md` | Layers, architecture diagrams, data flow — new Layer 3.5 (Optimizer) | 21-Jul-2026 |
-| `6_LLD/AutoRAG-LLD-v4_0.md` | Database schemas, API contracts, algorithms — real `pipeline_chunks` schema, `OptimizerService` class design | 21-Jul-2026 |
+| `1_Introduction/Introduction.md` | Platform overview, vision, glossary | 31-Jul-2026, ADR-012/013 note added 07-Aug-2026 |
+| `2_BRD/AutoRAG_BRD_v4_0.md` | Business requirements, objectives, success metrics, risks — includes v4.0 Apply Improvement business requirements (BR-12–BR-14) | 21-Jul-2026, post-lock bug-fix objectives added 07-Aug-2026 |
+| `3_PRD/AutoRAG_PRD_v4_0.md` | Feature specs (incl. new F8 — Apply Improvement & Optimizer), KPIs, success metrics | 21-Jul-2026, ADR-012/013 detail added 07-Aug-2026 |
+| `4_Architecture/AutoRAG_Architecture_v4_0.md` | System design, components, data flows — new OptimizerService layer, Immutable Versioned Indexes | 21-Jul-2026, new §08a LLM Judge Architecture added 07-Aug-2026 |
+| `5_HLD/AutoRAG-HLD-v4_0.md` | Layers, architecture diagrams, data flow — new Layer 3.5 (Optimizer) | 21-Jul-2026, Judge chain added to Layer 4/External Services 07-Aug-2026 |
+| `6_LLD/AutoRAG-LLD-v4_0.md` | Database schemas, API contracts, algorithms — real `pipeline_chunks` schema, `OptimizerService` class design | 21-Jul-2026, new §12a LLM Judge Provider Chain added 07-Aug-2026 |
+| `7_UserGuide/AutoRAG_User_Guide_v1_0.md` | Task-oriented 25-chapter end-user walkthrough | 31-Jul-2026, Ch.14 "Who Scored This Run" (LLM Judge) added 07-Aug-2026 |
+
+> **07-Aug-2026 post-lock note**: two bug-fix ADRs landed after the 31-Jul-2026 MVP feature lock
+> (`.claude/MEMORY.md`) — **ADR-012** (LLM Judge decoupled from Generation's provider chain, plus a
+> P0 fix ensuring the judge scores the same context Generation used) and **ADR-013** (canonical
+> `PipelineConfiguration` schema, fixing a Configurator/Improver/Compare field-naming drift). Both
+> are in-scope as "manual-testing bug fixes"; neither required a new migration, `GraphState` field,
+> or graph-topology change. All 7 formal documents above were updated the same day to reflect them
+> — see each file's own updated banner for full detail and live-verification evidence.
 
 ## Document Versions
 
