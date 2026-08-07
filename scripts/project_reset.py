@@ -647,6 +647,44 @@ def _demo_headers() -> dict[str, str]:
     }
 
 
+DEMO_PIPELINE_NAME = "Local Demo Pipeline"
+
+
+async def _get_or_create_demo_pipeline(client: httpx.AsyncClient) -> str:
+    """Create the demo pipeline, or reuse it if one already exists with this
+    exact name. Corrected 07-Aug-2026, live-discovered: every fresh backend
+    start (app/main.py) auto-seeds a pipeline named exactly "Local Demo
+    Pipeline" -- so on a cold Phase 8 restart, Phase 6's DB wipe followed by
+    Phase 11's own POST /pipelines with that same name hits the real,
+    intentional uq_pipelines_org_name constraint (PipelineNameExistsError,
+    app/routes/pipelines.py). That route returns HTTP 200 with
+    {"status":"error","data":null,...} rather than raising, so the previous
+    naive `resp.json()["data"]["id"]` crashed with "'NoneType' object is
+    not subscriptable" on every cold reset run. Now detected explicitly and
+    the existing (auto-seeded) pipeline is looked up and reused instead."""
+    resp = await client.post(
+        "/api/v1/pipelines",
+        headers=_demo_headers(),
+        json={"name": DEMO_PIPELINE_NAME, "chunk_strategy": "semantic"},
+    )
+    resp.raise_for_status()
+    body = resp.json()
+
+    if body.get("status") == "error":
+        error_code = (body.get("error") or {}).get("code")
+        if error_code != "PIPELINE_NAME_EXISTS":
+            raise RuntimeError(f"Failed to create demo pipeline: {body.get('error')}")
+        list_resp = await client.get("/api/v1/pipelines", headers=_demo_headers(), params={"limit": 50})
+        list_resp.raise_for_status()
+        pipelines = list_resp.json()["data"]["pipelines"]
+        match = next((p for p in pipelines if p["name"] == DEMO_PIPELINE_NAME), None)
+        if match is None:
+            raise RuntimeError("PIPELINE_NAME_EXISTS but no matching pipeline found via list -- inconsistent state.")
+        return str(match["id"])
+
+    return str(body["data"]["id"])
+
+
 async def phase_11_seed_demo_pipeline() -> None:
     _print_header("Phase 11 -- Seed Demo Pipeline (live API)")
 
@@ -655,16 +693,9 @@ async def phase_11_seed_demo_pipeline() -> None:
         return
 
     async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=60.0) as client:
-        print("[1/3] Creating demo pipeline...")
-        resp = await client.post(
-            "/api/v1/pipelines",
-            headers=_demo_headers(),
-            json={"name": "Local Demo Pipeline", "chunk_strategy": "semantic"},
-        )
-        resp.raise_for_status()
-        pipeline = resp.json()["data"]
-        pipeline_id = pipeline["id"]
-        print(f"      Pipeline created: {pipeline_id}")
+        print("[1/3] Creating (or reusing) demo pipeline...")
+        pipeline_id = await _get_or_create_demo_pipeline(client)
+        print(f"      Pipeline ready: {pipeline_id}")
 
         print("[2/3] Uploading demo document (cil-annual-report-2025.pdf)...")
         with DEMO_PDF_PATH.open("rb") as f:
