@@ -950,12 +950,13 @@ Governance, rules, specs, and memory for the entire project.
 |   |-- post-edit-check.ps1       <- Verify edits don't break linting (Windows)
 |   `-- post-edit-check.sh        <- Verify edits don't break linting (Mac/Linux)
 |
-`-- memory/                       <- Institutional memory files
-    |-- MEMORY.md                 <- Index (loaded every session)
+`-- memory/                       <- Institutional memory files -- no index file exists (corrected
+    |                                07-Aug-2026: previously claimed a MEMORY.md index here; a
+    |                                real `ls` found none -- browse the 3 files directly); distinct
+    |                                from the root .claude/MEMORY.md, which IS loaded every session
     |-- active_contributors.md    <- 28 contributors, roles, teams
     |-- session_02jul_2026_merges.md
-    |-- teams_and_members.md
-    `-- [+ session memory files]  <- Per-session learnings indexed in MEMORY.md
+    `-- teams_and_members.md
 ```
 
 ---
@@ -1092,13 +1093,16 @@ verification/
 |-- qa/                           <- Moved from project_docs/ on 31-Jul-2026 (consolidated with
 |   |                                 releases/ evidence below so procedures and their evidence
 |   |                                 live in one tree, not two -- see .claude/MEMORY.md)
-|   `-- MVP_VALIDATION_TASK.md        <- Single, official QA Handbook (v5.0) -- setup, run-through,
+|   `-- MVP_VALIDATION_TASK.md        <- Single, official QA Handbook (v6.0) -- setup, run-through,
 |                                         known issues, bug reporting, the embedded MVP-01..MVP-35
 |                                         test IDs + Coverage Mapping table, and Section 14's deep
 |                                         10-layer technical QA reference (SQL/curl/Prometheus/
 |                                         MLflow/migrations). Merged 03-Aug-2026 from the former
 |                                         standalone MVP_35_VALIDATION_TESTS.md and
-|                                         END_TO_END_TEST_CHECKLIST.md -- both files removed
+|                                         END_TO_END_TEST_CHECKLIST.md -- both files removed.
+|                                         Also carries Sections 15-18 (archived pre-MVP audit
+|                                         reports, merged 03-Aug-2026 from the former
+|                                         verification/releases/v4.0/audit/ folder, now removed)
 |
 |-- generators/
 |   `-- export_dataset.py         <- golden dataset generation script
@@ -1190,7 +1194,7 @@ project_docs/
 |-- PROJECT_TREE.md               <- THIS FILE
 |-- ROLLBACK_STRATEGY.md          <- Per-task + per-team rollback commands, emergency ECS rollback steps
 |-- Git_Branching_Strategy_and_Team_Workflow_Guide.md <- Branch rules, PR process, maintenance-phase exception note
-|-- autorag-task-tracker.html     <- Live visual task tracker -- 107/108 Phase A-G tasks, sprint boards, dependency flow
+|-- autorag-task-tracker.html     <- Live visual task tracker -- 129/129 Phase A-I tasks (MVP complete, verify against .claude/TASK_TRACKER.md before trusting), sprint boards, dependency flow
 |-- testing/
 |   `-- RELEASE_SIGNOFF.md        <- (added 26-Jul-2026) One-page release sign-off record, attached to every release
 |-- 1_Introduction/
@@ -1278,7 +1282,7 @@ recreated from scratch whenever F-10 is picked up.
 | Completed tasks | 129/129 combined total as of 03-Aug-2026 -- MVP (v4.0) complete: Phases A-I all DONE (see `.claude/TASK_TRACKER.md` for the authoritative current count) |
 
 > **Known gaps as of 17-Jul-2026** (see `verification/releases/v4.0/reports/SESSION_HISTORY.md`'s 11/12-Jul-2026 entries
-> for detail; current status: `verification/qa/MVP_VALIDATION_TASK.md` v4.1, 26-Jul-2026 -- the
+> for detail; current status: `verification/qa/MVP_VALIDATION_TASK.md` v6.0, 07-Aug-2026 -- the
 > 13-Jul-2026 `MVP_FINAL_READINESS_CHECKLIST.md` scoring snapshot this note originally cross-
 > referenced was removed 03-Aug-2026 as superseded, redundant history): the PDF preview
 > panel (`components/documents/PreviewPanel.tsx`) crashes under Next.js 15's webpack bundler due to
