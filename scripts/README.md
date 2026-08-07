@@ -161,7 +161,7 @@ python scripts/post_pr_update.py --pass 8   # CHANGELOG.md + ROLLBACK_STRATEGY.m
 - **Then run dev-setup** — installs deps and wires pre-commit hooks
 - **Never commit `.env`** — blocked by `.gitignore`; the root [`.env.example`](../.env.example) template (placeholder values only, reintroduced 17-Jul-2026) is the one `.env*` file that's safe to commit
 - **Docker must be running** — Redis, backend, frontend, Prometheus, and Grafana run via `docker-compose.yml` (Cloud mode default — the database is Supabase Cloud, not a local container; see [docker-guide.md](../.claude/docs/docker-guide.md) for the local-database opt-in)
-- **`check-stack-sync` runs in CI** — banned v2.4 terms (Presidio, GPT-4o, `pnpm`, `boto3`, `qdrant_client`, `openai` import, `trace_id` field name) will block your PR
+- **`check-stack-sync` runs as a pre-commit hook** (`.pre-commit-config.yaml`'s `stack-sync-check`, `always_run: true`) and via `make sync-check` — banned v2.4 terms (Presidio, GPT-4o, `pnpm`, `boto3`, `qdrant_client`, `openai` import, `trace_id` field name) will block your commit. Corrected 07-Aug-2026: this previously said "runs in CI," but no GitHub Actions workflow (`lint.yml`/`test.yml`/`security.yml`) actually invokes it — only `check-alert-metrics.py` (a separate script) is wired into `lint.yml`
 
 ## What `check-stack-sync` Detects
 
