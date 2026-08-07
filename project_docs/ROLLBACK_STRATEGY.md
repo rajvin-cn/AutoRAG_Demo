@@ -1,7 +1,7 @@
 # Rollback Strategy — AutoRAG Architect
 
 **Branch:** development → staging → main
-**Updated:** 24-Jul-2026 (IST), incompleteness note extended 31-Jul-2026 | **Authority:** Project Lead — Mahesh Kumar
+**Updated:** 24-Jul-2026 (IST), incompleteness note extended 31-Jul-2026, 07-Aug-2026 | **Authority:** Project Lead — Mahesh Kumar
 
 > **Incompleteness note (21-Jul-2026)**: the Per-Task Quick Reference table below is a chronological
 > commit log that stops at 17-Jul-2026 — it does not yet include the Version 4.0 commits (20-Jul-2026:
@@ -22,6 +22,13 @@
 > below. **Do not treat this table as current** — run
 > `git log --oneline development --since=2026-07-25` for anything after `67e69c8`, and see
 > `.claude/docs/CHANGELOG.md` for the narrative version of the same history.
+>
+> **07-Aug-2026 update**: more commits have landed under the same solo-maintenance exception since
+> 31-Jul-2026, including ADR-012 (LLM Judge provider-chain decoupling + P0 RAGAS context-truncation
+> fix) and ADR-013 (canonical `PipelineConfiguration` schema). Neither touched the database schema
+> (no new migration) or `GraphState`, so a revert of either is a plain code revert with no
+> `alembic downgrade` step required — but as with every row above, find the real SHA via
+> `git log --oneline development --since=2026-08-01` before relying on this table.
 
 ---
 
