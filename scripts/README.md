@@ -39,10 +39,7 @@ scripts/
 ├── check-api-contract.ps1              # PowerShell: Same for Windows
 ├── check-alert-metrics.py              # Python: Fail if a Prometheus alert references a metric not declared in app/metrics.py (R-051 CI safeguard, 24-Jul-2026)
 ├── post_pr_update.py                   # Python: post-PR auto-update (stdlib only)
-├── project_reset.py                    # Python: full local env reset -- see .personal/AutoRAG Local Environment Reset Guide.md (backend-only import, run via ../scripts/)
-├── reset_demo.py                       # Python: truncate runtime tables to a clean demo state (backend-only import, run via ../scripts/)
-├── seed_demo.py                        # Python: recreate one clean demo pipeline via the real running API (backend-only import, run via ../scripts/)
-├── cleanup_deleted_pipeline_chunks.py  # Python: purge pipeline_chunks/retrieval_chunks for soft-deleted pipelines (backend-only import, run via ../scripts/)
+├── project_reset.py                    # Python: `reset` (full local env reset -- see .personal/AutoRAG Local Environment Reset Guide.md) + `purge-chunks` (soft-deleted pipeline chunk cleanup) subcommands. Merged 07-Aug-2026 -- absorbed reset_demo.py, seed_demo.py, and cleanup_deleted_pipeline_chunks.py into one file (backend-only import, run via ../scripts/)
 ├── audit_history/                      # Generated: JSON snapshots from post_pr_update.py runs (gitignored)
 └── LINK_REPORT.txt                     # Generated: broken internal link report (gitignored)
 ```
@@ -59,29 +56,36 @@ scripts/
 | `check-api-contract.ps1` | Same for Windows | Windows |
 | `check-alert-metrics.py` | Fail if a Prometheus alert references a metric not declared in `app/metrics.py` | All (Python) |
 | `post_pr_update.py` | 9-pass post-PR sync: task status, stale refs, link validation, misplaced files, HTML tracker, report, OCR/encoding fix, CHANGELOG/ROLLBACK_STRATEGY sync, deep content audit | All |
-| `project_reset.py` | Full local environment reset (Docker, Supabase runtime data + Storage, service restart, health checks) -- see [Full environment reset](#full-environment-reset) below | All (Python, backend env) |
-| `reset_demo.py` + `seed_demo.py` | Reset + reseed one clean demo pipeline without a full environment reset -- see [Demo reset](#demo-reset) below | All (Python, backend env) |
-| `cleanup_deleted_pipeline_chunks.py` | Purge `pipeline_chunks`/`retrieval_chunks` rows for already-soft-deleted pipelines | All (Python, backend env) |
+| `project_reset.py reset` | Full local environment reset (Docker, Supabase runtime data + Storage, service restart, health checks) + reseed one clean demo pipeline via the live API -- see [Full environment reset](#full-environment-reset) below | All (Python, backend env) |
+| `project_reset.py purge-chunks` | Purge `pipeline_chunks`/`retrieval_chunks` rows for already-soft-deleted pipelines, without a full reset | All (Python, backend env) |
 
 ## Full environment reset
 
 Automates every phase of `.personal/AutoRAG Local Environment Reset Guide.md`
 (Phases 1-11 -- Phase 12, the manual MVP demo click-through, is printed as a
-checklist only). Broader than the demo reset below: also tears down/restarts
-Docker, wipes the golden-dataset/batch-evaluation tables `reset_demo.py`
-doesn't touch, cleans Supabase Storage, and verifies health after restart.
+checklist only). Merged 07-Aug-2026: what used to be three separate scripts
+(`reset_demo.py`, `seed_demo.py`, `cleanup_deleted_pipeline_chunks.py`) are
+now the `reset` and `purge-chunks` subcommands of this one file. Tears
+down/restarts Docker, wipes every runtime table (pipelines through
+golden-dataset/batch-evaluation tables), cleans Supabase Storage, verifies
+health after restart, and reseeds one clean "Local Demo Pipeline" via the
+real running API.
 
 ```bash
 cd autorag-server
-uv run python ../scripts/project_reset.py              # dry-run: reports only, deletes nothing
-uv run python ../scripts/project_reset.py --yes         # actually wipe Supabase + Storage, then restart
+uv run python ../scripts/project_reset.py                # dry-run: reports only, deletes/seeds nothing
+uv run python ../scripts/project_reset.py --yes           # wipe Supabase + Storage, restart, then reseed
+uv run python ../scripts/project_reset.py purge-chunks    # targeted: soft-deleted pipelines only, any environment
 ```
 
-Dry-run by default for the Supabase/Storage steps (`--yes` required to
-delete) since this project's Supabase instance is shared across every
-tester; never touches `audit_log`/`users`/`organizations`/`alembic_version`.
-Refuses to run unless `ENVIRONMENT=local`, or `--force` is passed. See
-`--help` for the full flag list.
+`reset` is the default subcommand (bare `project_reset.py [flags]` still
+works). Dry-run by default for the Supabase/Storage/seed steps (`--yes`
+required to delete) since this project's Supabase instance is shared across
+every tester; never touches `audit_log`/`users`/`organizations`/
+`alembic_version`. Refuses to run unless `ENVIRONMENT=local`, or `--force`
+is passed. `purge-chunks` has no such restriction -- it only ever touches
+already-soft-deleted pipelines' orphaned chunk rows, never active data. See
+`--help` (and `purge-chunks --help`) for the full flag list.
 
 ## Demo reset
 
@@ -92,34 +96,15 @@ or the audit trail — for a clean MVP demo without rebuilding the database.
 make demo-reset
 ```
 
-or manually:
-
-```bash
-cd autorag-server
-ENVIRONMENT=local uv run python ../scripts/reset_demo.py
-uv run python ../scripts/seed_demo.py
-```
-
-**What `reset_demo.py` does:**
-- Truncates the 9 runtime tables: `pipelines`, `pipeline_versions`,
-  `documents`, `evaluation_runs`, `retrieval_chunks`, `experiment_runs`,
-  `deployments`, `agent_metrics`, `pipeline_chunks` (Version 4.0's shared
-  vector-chunk table, migration 0016).
-- Drops any leftover legacy pgvector table from before Version 4.0
-  (`autorag_{pipeline_id}_{version}`), discovered via an
-  `information_schema` sweep.
-- **Never touches**: `organizations`, `users`, `alembic_version`,
-  `audit_log` (audit_log is INSERT-only compliance history — pass
-  `--include-audit-log` with a typed `yes` confirmation to also clear it).
-- Refuses to run unless `ENVIRONMENT=local`, or `--force` is passed —
-  a hard guard against ever pointing this at staging/production.
-
-**What `seed_demo.py` does:**
-Recreates one clean "Local Demo Pipeline" by calling the real running API
-(`POST /pipelines` → `POST /ingest` with the `verification/artifacts/cil-annual-report-2025.pdf`
+which runs `project_reset.py reset --yes` — deletes every row in every
+runtime table while preserving `organizations`/`users`/`alembic_version`/
+`audit_log` (the last is INSERT-only compliance history, never cleared by
+this or any reset) — then, once the restarted backend is healthy, recreates
+one clean "Local Demo Pipeline" by calling the real running API (`POST /pipelines` →
+`POST /ingest` with the `verification/artifacts/cil-annual-report-2025.pdf`
 fixture → `POST /evaluate` → poll `/jobs/{id}` to completion) — the exact
 same code path a real user's browser session hits. No direct SQL inserts, no
-fabricated scores. Requires `autorag-server` running locally at `:8000`.
+fabricated scores.
 
 ## Getting Started
 

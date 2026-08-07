@@ -1,11 +1,24 @@
 """Full local environment reset -- automates every phase of
-".personal/AutoRAG Local Environment Reset Guide.md" (Phases 1-11).
+".personal/AutoRAG Local Environment Reset Guide.md" (Phases 1-11), and
+folds in the 3 scripts this was previously split across (merged 07-Aug-2026):
+    - reset_demo.py (Phase 6's table wipe was already a superset of its 9-table list)
+    - seed_demo.py (now Phase 11: actually seeds a live demo pipeline via the real API)
+    - cleanup_deleted_pipeline_chunks.py (now the `purge-chunks` subcommand)
 
 Phase 12 (the manual MVP demo click-through: Login -> Configurator ->
 Upload -> Retrieval -> Evaluation -> ... -> Audit Log) is a human UI
 walkthrough and is only printed as a checklist at the end, not automated.
 
-What this script does, in order:
+Subcommands:
+    reset (default)  Full 12-phase environment reset -- see below.
+    purge-chunks      Targeted maintenance: purge pipeline_chunks/retrieval_chunks
+                       for already-soft-deleted pipelines only. Safe in any
+                       environment (never touches an active pipeline's data) --
+                       does NOT require ENVIRONMENT=local/--force. Independent
+                       of `reset`; run it on its own for routine cleanup
+                       without a full environment wipe.
+
+What `reset` does, in order (always the full sequence -- no partial/light mode):
     1. Report which AutoRAG-related ports are currently in use (informational
        only -- this script never kills an arbitrary process; stop anything
        listed yourself first if you want a truly clean Phase 1).
@@ -30,16 +43,21 @@ What this script does, in order:
        since reliably backgrounding a dev server cross-platform from one
        script is not worth the complexity here).
     9. Poll backend/frontend/Prometheus/Grafana/MLflow health endpoints.
-    10-11. Re-query Supabase to confirm a clean slate: the app's own startup
-       seed (app/main.py) should have re-created exactly one pipeline,
-       "Local Demo Pipeline", with zero documents/evaluations/deployments.
+    10. Re-query Supabase to confirm a clean slate: every runtime table at 0
+        except the preserved ones.
+    11. Seed one real demo pipeline via the live API (POST /pipelines ->
+        POST /ingest with the verification/artifacts/cil-annual-report-2025.pdf
+        fixture -> POST /evaluate -> poll /jobs/{id} to completion). Every
+        value ends up in the database via the exact same code path a real
+        user's browser session hits -- no direct SQL inserts, no fabricated
+        scores. Skipped automatically if --skip-restart was passed (no live
+        backend to call) or if --yes was not passed (nothing was wiped, so
+        seeding would just add a second demo pipeline next to whatever is
+        already there).
 
 "Clean for testing" does not mean "empty database". A correct clean slate has
-every RUNTIME_TABLES_DELETE_ORDER table at 0, while PRESERVE_TABLES and the
-one auto-seeded pipeline are deliberately non-zero:
-    - pipelines = 1 -- the auto-seeded "Local Demo Pipeline" (app/main.py
-      re-creates this on every startup if missing; it's required seed data,
-      not leftover test data).
+every RUNTIME_TABLES_DELETE_ORDER table at 0 before Phase 11 reseeds one
+pipeline, while PRESERVE_TABLES stay deliberately non-zero:
     - audit_log > 0 -- INSERT-ONLY compliance history (CLAUDE.md Sec 10),
       never touched by any reset.
     - users/organizations > 0 -- auth/tenancy state, not test data; this
@@ -47,25 +65,37 @@ one auto-seeded pipeline are deliberately non-zero:
     - alembic_version = 1 -- the applied schema migration marker.
 Once you run the manual test flow (Phase 12), the runtime tables above will
 populate with real numbers reflecting what you actually did -- this script
-never asserts or expects a specific count in advance.
+never asserts or expects a specific count in advance beyond Phase 11's own
+one seeded pipeline.
 
 Usage (run from autorag-server/, since this imports app.core.*):
-    # Safe by default: reports what Phase 6/7 WOULD delete, deletes nothing.
+    # Safe by default: reports what Phase 6/7 WOULD delete, deletes nothing,
+    # skips Phase 11 seeding (nothing to seed into if nothing was wiped).
     cd autorag-server && uv run python ../scripts/project_reset.py
 
-    # Actually wipe Supabase runtime data + Storage, then restart everything.
+    # Actually wipe Supabase runtime data + Storage, restart everything, and
+    # seed one real demo pipeline via the live API.
     cd autorag-server && uv run python ../scripts/project_reset.py --yes
 
     # Skip Docker teardown/restart entirely (e.g. Docker Desktop not running).
+    # Phase 11 seeding is skipped too (no backend to call).
     cd autorag-server && uv run python ../scripts/project_reset.py --yes --skip-docker --skip-restart
 
     # Full destructive Docker reset (removes images/build cache too).
     cd autorag-server && uv run python ../scripts/project_reset.py --yes --full-docker-reset
 
-Guardrails (same convention as scripts/reset_demo.py):
-    - Refuses to run unless ENVIRONMENT=local, or --force is passed.
+    # Targeted maintenance instead of a full reset: purge chunks for
+    # already-soft-deleted pipelines only (safe in any environment).
+    cd autorag-server && uv run python ../scripts/project_reset.py purge-chunks --dry-run
+    cd autorag-server && uv run python ../scripts/project_reset.py purge-chunks
+    cd autorag-server && uv run python ../scripts/project_reset.py purge-chunks --organization-id <uuid>
+
+Guardrails:
+    - `reset` refuses to run unless ENVIRONMENT=local, or --force is passed.
     - Phase 6/7 (the only genuinely destructive, Supabase-affecting steps)
       require --yes; without it, they run in dry-run/report-only mode.
+    - `purge-chunks` has no environment restriction -- it only ever touches
+      already-soft-deleted pipelines' orphaned chunk rows, never active data.
 """
 
 from __future__ import annotations
@@ -76,15 +106,26 @@ import logging
 import socket
 import subprocess
 import sys
+import time
+import uuid
 from pathlib import Path
 from typing import Any, cast
 
-import httpx
-from sqlalchemy import text
-from sqlalchemy.engine import CursorResult
+# Bootstrap sys.path so `from app.core...` resolves regardless of cwd.
+# Corrected 07-Aug-2026: `python ../scripts/project_reset.py` puts THIS
+# script's own directory (scripts/) on sys.path[0], never the caller's cwd --
+# so the documented `cd autorag-server && uv run python ../scripts/...`
+# invocation always raised ModuleNotFoundError: No module named 'app' before
+# this fix, regardless of cwd. Verified live.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "autorag-server"))
 
-from app.core.config import settings
-from app.core.database import AsyncSessionLocal, engine
+import httpx  # noqa: E402
+from sqlalchemy import text  # noqa: E402
+from sqlalchemy.engine import CursorResult  # noqa: E402
+
+from app.core.config import settings  # noqa: E402
+from app.core.database import AsyncSessionLocal, engine  # noqa: E402
+from app.services.pipeline_cleanup_service import PipelineCleanupService  # noqa: E402
 
 # app/core/database.py sets echo=True for every local-environment connection
 # (useful while developing the app itself) -- this script is a CLI report
@@ -148,6 +189,13 @@ PRESERVE_TABLES: list[str] = ["audit_log", "users", "organizations", "alembic_ve
 STORAGE_BUCKET = "documents"
 
 REPO_ROOT = Path(__file__).resolve().parents[1]  # scripts/project_reset.py -> repo root
+
+# Phase 11: seed-via-live-API config (merged from seed_demo.py, 07-Aug-2026).
+API_BASE_URL = "http://localhost:8000"
+DEMO_ORGANIZATION_ID = "00000000-0000-0000-0000-000000000001"
+DEMO_PDF_PATH = REPO_ROOT / "verification" / "artifacts" / "cil-annual-report-2025.pdf"
+DEMO_POLL_INTERVAL_S = 3
+DEMO_MAX_POLLS = 100  # ~5 minutes, matches RunEvaluationPanel.tsx's client-side cap
 
 
 def _print_header(title: str) -> None:
@@ -443,26 +491,101 @@ async def phase_9_health_verification(wait_seconds: int) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Phases 10-11 -- Database Verification + Manual Demo Prep
+# Phase 10 -- Database Verification
 # ---------------------------------------------------------------------------
 
 
-async def phase_10_11_verify_clean_state() -> None:
-    _print_header("Phase 10-11 -- Database Verification + Demo Prep")
+async def phase_10_verify_clean_state() -> None:
+    _print_header("Phase 10 -- Database Verification")
     counts = await _row_counts(RUNTIME_TABLES_DELETE_ORDER + PRESERVE_TABLES)
     for table, count in counts.items():
         print(f"    {table}: {count}")
 
-    async with engine.connect() as conn:
-        result = await conn.execute(text("SELECT id, name, status FROM pipelines LIMIT 5"))
-        rows = result.fetchall()
 
-    if counts["pipelines"] == 1 and rows and rows[0][1] == "Local Demo Pipeline":
-        print(f"[OK] Auto-seeded pipeline present: {rows[0][1]} ({rows[0][0]}), status={rows[0][2]}")
-    elif counts["pipelines"] == 0:
-        print("[INFO] No pipelines yet -- the backend seeds one on its next startup.")
-    else:
-        print(f"[WARN] Expected exactly the auto-seeded pipeline; found {counts['pipelines']} pipeline(s).")
+# ---------------------------------------------------------------------------
+# Phase 11 -- Seed one real demo pipeline via the live API
+# (merged from seed_demo.py, 07-Aug-2026)
+# ---------------------------------------------------------------------------
+
+
+def _demo_headers() -> dict[str, str]:
+    return {
+        "X-Trace-ID": str(uuid.uuid4()),
+        "X-Organization-ID": DEMO_ORGANIZATION_ID,
+    }
+
+
+async def phase_11_seed_demo_pipeline() -> None:
+    _print_header("Phase 11 -- Seed Demo Pipeline (live API)")
+
+    if not DEMO_PDF_PATH.exists():
+        print(f"[ERROR] Demo fixture not found: {DEMO_PDF_PATH}")
+        return
+
+    async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=60.0) as client:
+        print("[1/3] Creating demo pipeline...")
+        resp = await client.post(
+            "/api/v1/pipelines",
+            headers=_demo_headers(),
+            json={"name": "Local Demo Pipeline", "chunk_strategy": "semantic"},
+        )
+        resp.raise_for_status()
+        pipeline = resp.json()["data"]
+        pipeline_id = pipeline["id"]
+        print(f"      Pipeline created: {pipeline_id}")
+
+        print("[2/3] Uploading demo document (cil-annual-report-2025.pdf)...")
+        with DEMO_PDF_PATH.open("rb") as f:
+            files = {"files": (DEMO_PDF_PATH.name, f, "application/pdf")}
+            resp = await client.post(
+                f"/api/v1/ingest?pipeline_id={pipeline_id}",
+                headers=_demo_headers(),
+                files=files,
+            )
+        resp.raise_for_status()
+        print("      Document ingested.")
+
+        print("[3/3] Running evaluation...")
+        resp = await client.post(
+            "/api/v1/evaluate",
+            headers=_demo_headers(),
+            json={
+                "pipeline_id": pipeline_id,
+                "query": "What are the key financial highlights described in this document?",
+            },
+        )
+        resp.raise_for_status()
+        job = resp.json()["data"]
+        run_id, job_id = job["run_id"], job["job_id"]
+
+        status = "unknown"
+        for _attempt in range(DEMO_MAX_POLLS):
+            resp = await client.get(f"/api/v1/jobs/{job_id}", headers=_demo_headers())
+            resp.raise_for_status()
+            status = resp.json()["data"]["status"]
+            if status in ("completed", "blocked", "pending_approval"):
+                break
+            if status == "failed":
+                print("[ERROR] Evaluation failed -- pipeline created but unscored.")
+                return
+            time.sleep(DEMO_POLL_INTERVAL_S)
+        else:
+            print("[ERROR] Evaluation timed out after 5 minutes.")
+            return
+
+        resp = await client.get(f"/api/v1/score/{run_id}", headers=_demo_headers())
+        resp.raise_for_status()
+        score = resp.json()["data"]
+
+    print("\n[DONE] Demo pipeline seeded:")
+    print(f"  Pipeline ID:    {pipeline_id}")
+    print(f"  Unified Score:  {score.get('unified_score')}")
+    print(f"  Status:         {status}")
+
+
+# ---------------------------------------------------------------------------
+# Phase 12 -- Manual MVP Demo Flow (not automated)
+# ---------------------------------------------------------------------------
 
 
 def phase_12_print_manual_demo_flow() -> None:
@@ -476,6 +599,40 @@ def phase_12_print_manual_demo_flow() -> None:
     ]
     for i, step in enumerate(steps, start=1):
         print(f"    {i}. {step}")
+
+
+# ---------------------------------------------------------------------------
+# purge-chunks subcommand -- merged from cleanup_deleted_pipeline_chunks.py
+# (07-Aug-2026). Independent of the `reset` phases above: targeted
+# maintenance for already-soft-deleted pipelines only, safe in any
+# environment.
+# ---------------------------------------------------------------------------
+
+
+async def run_purge_chunks(organization_id: uuid.UUID | None, dry_run: bool) -> None:
+    async with AsyncSessionLocal() as db:
+        service = PipelineCleanupService(db)
+        summary = await service.purge_deleted_pipelines(
+            organization_id=organization_id,
+            dry_run=dry_run,
+        )
+
+    if summary.pipelines_processed == 0:
+        print("[INFO] No soft-deleted pipelines found. Nothing to purge.")
+        return
+
+    label = "[DRY-RUN]" if dry_run else "[DONE]"
+    for r in summary.results:
+        print(
+            f"{label} {r.pipeline_name} ({r.pipeline_id}): "
+            f"vector_rows={r.vector_rows_deleted} metadata_rows={r.metadata_rows_deleted}"
+        )
+    print(
+        f"{label} {summary.pipelines_processed} pipeline(s) processed -- "
+        f"{summary.total_vector_rows_deleted} vector row(s), "
+        f"{summary.total_metadata_rows_deleted} metadata row(s)"
+        + (" would be deleted." if dry_run else " deleted.")
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -508,21 +665,44 @@ async def run_reset(args: argparse.Namespace) -> None:
     phase_8_restart_services(args.skip_restart)
     if not args.skip_restart:
         await phase_9_health_verification(args.health_wait_seconds)
-        await phase_10_11_verify_clean_state()
+        await phase_10_verify_clean_state()
+        if args.yes:
+            await phase_11_seed_demo_pipeline()
+        else:
+            print("\n[SKIP] Phase 11 (seed demo pipeline) -- nothing was wiped (pass --yes) so nothing to reseed into.")
 
     phase_12_print_manual_demo_flow()
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--yes", action="store_true", help="Actually delete Supabase runtime data + Storage files (default: dry-run/report only).")
-    parser.add_argument("--force", action="store_true", help="Allow running outside ENVIRONMENT=local.")
-    parser.add_argument("--skip-docker", action="store_true", help="Skip Phases 2-4 (Docker container/network/volume cleanup).")
-    parser.add_argument("--skip-docker-prune", action="store_true", help="Skip Phase 3's network/volume prune.")
-    parser.add_argument("--full-docker-reset", action="store_true", help="Also run Phase 4 (docker system prune -a --volumes -f). Destructive.")
-    parser.add_argument("--skip-restart", action="store_true", help="Skip Phase 8 (restarting infra/backend/frontend) and Phase 9-11 (health/DB verification).")
-    parser.add_argument("--health-wait-seconds", type=int, default=20, help="Seconds to wait after Phase 8 before running Phase 9 health checks (default: 20).")
-    args = parser.parse_args()
+    subparsers = parser.add_subparsers(dest="command")
+
+    reset_parser = subparsers.add_parser("reset", help="Full 12-phase environment reset (default).")
+    reset_parser.add_argument("--yes", action="store_true", help="Actually delete Supabase runtime data + Storage files, then reseed one demo pipeline (default: dry-run/report only).")
+    reset_parser.add_argument("--force", action="store_true", help="Allow running outside ENVIRONMENT=local.")
+    reset_parser.add_argument("--skip-docker", action="store_true", help="Skip Phases 2-4 (Docker container/network/volume cleanup).")
+    reset_parser.add_argument("--skip-docker-prune", action="store_true", help="Skip Phase 3's network/volume prune.")
+    reset_parser.add_argument("--full-docker-reset", action="store_true", help="Also run Phase 4 (docker system prune -a --volumes -f). Destructive.")
+    reset_parser.add_argument("--skip-restart", action="store_true", help="Skip Phase 8 (restarting infra/backend/frontend), Phase 9-10 (health/DB verification), and Phase 11 (demo seeding, which needs a live backend).")
+    reset_parser.add_argument("--health-wait-seconds", type=int, default=20, help="Seconds to wait after Phase 8 before running Phase 9 health checks (default: 20).")
+
+    purge_parser = subparsers.add_parser("purge-chunks", help="Purge pipeline_chunks/retrieval_chunks for already-soft-deleted pipelines only. Safe in any environment.")
+    purge_parser.add_argument("--organization-id", type=str, default=None, help="Restrict cleanup to one organization (default: all organizations).")
+    purge_parser.add_argument("--dry-run", action="store_true", help="Report what would be deleted without deleting anything.")
+
+    # Backward compatibility: no subcommand given -> behave as `reset` with
+    # whatever flags were passed directly (matches every documented
+    # pre-merge invocation, e.g. `project_reset.py --yes`).
+    argv = sys.argv[1:]
+    if not argv or argv[0] not in ("reset", "purge-chunks", "-h", "--help"):
+        argv = ["reset", *argv]
+    args = parser.parse_args(argv)
+
+    if args.command == "purge-chunks":
+        org_id = uuid.UUID(args.organization_id) if args.organization_id else None
+        asyncio.run(run_purge_chunks(org_id, args.dry_run))
+        return
 
     if not settings.is_local and not args.force:
         print(f"[ERROR] Refusing to run against ENVIRONMENT={settings.environment!r}. Pass --force to override.")

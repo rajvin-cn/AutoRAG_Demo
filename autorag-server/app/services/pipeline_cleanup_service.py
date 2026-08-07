@@ -9,9 +9,10 @@ indefinitely with no cleanup path. This service is that path.
 
 Not a LangGraph node (Rule 60) -- there is no orchestration state involved,
 just a straightforward maintenance sweep, invoked via
-scripts/cleanup_deleted_pipeline_chunks.py (manually today; a natural
-target for a future scheduled job once one exists -- this project has no
-Redis-backed task queue, see CLAUDE.md's Cache/Queue row).
+`scripts/project_reset.py purge-chunks` (merged 07-Aug-2026 from the former
+standalone scripts/cleanup_deleted_pipeline_chunks.py; manually today; a
+natural target for a future scheduled job once one exists -- this project
+has no Redis-backed task queue, see CLAUDE.md's Cache/Queue row).
 
 Every pipeline processed is soft-deleted already (Pipeline.deleted_at IS NOT
 NULL) -- this job never touches an active pipeline's data. Idempotent: a
