@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { Suspense } from "react";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { WorkspaceHero } from "@/components/layout/WorkspaceHero";
@@ -39,7 +40,14 @@ export default async function HelpPage() {
             { label: "LLM Providers", value: 3 },
           ]}
         />
-        <HelpPageClient userGuideContent={userGuideContent} />
+        {/* 07-Aug-2026 real-build-verification fix: HelpPageClient calls
+            useSearchParams() internally with no Suspense boundary above it --
+            `next dev` never surfaces this, but a real `next build` fails
+            outright. Same fix already applied elsewhere (configurator,
+            evaluation, improve, documents) -- this page was simply missed. */}
+        <Suspense fallback={null}>
+          <HelpPageClient userGuideContent={userGuideContent} />
+        </Suspense>
       </div>
     </AppShell>
   );
