@@ -1686,6 +1686,15 @@ loop yourself.
 > AutoRAG run. Treat every score as a placeholder standing in for whatever your own pipeline
 > produces — do not expect to see exactly 0.61 → 0.82 on your own data.
 
+> **Execution Model Clarification (added 07-Aug-2026, live-verified)**: this loop is a closed-loop
+> optimization *lifecycle*, not a continuously running background process. The first half —
+> Retrieval → Generation → Evaluation → Observer → Diagnoser → Improver — happens automatically
+> within a single evaluation run, confirmed live via a real evaluation's `node_trace`. The second
+> half (Create Pipeline v2, automatic re-evaluation, Compare, deployment recommendation) only
+> happens when `auto_optimization_enabled` is true for your environment — see "When the loop does
+> NOT run" below. Neither half runs on a timer or watches production traffic in the background;
+> each run is triggered by an evaluation you (or the API) start.
+
 ### What the loop actually does
 
 When a pipeline scores too low to deploy, AutoRAG doesn't just report the failure — it tries to

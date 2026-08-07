@@ -89,17 +89,22 @@ User uploads documents
               ⏪ Instant Rollback       🔬 Observer keeps watching
 ```
 
-The system runs **9 specialized AI agents** in a closed loop that never stops — after a pipeline deploys, the agents keep watching and improving it automatically. Full agent-by-agent breakdown, GraphState contract, and the 8-phase execution history: **[.claude/docs/ARCHITECTURE.md](.claude/docs/ARCHITECTURE.md)**.
+The system runs **9 specialized AI agents** through a closed-loop optimization *lifecycle* — not a background process that never stops. Each evaluation automatically runs Retrieval → Generation → Evaluation → Observer → Diagnoser → Improver in one execution; deploying, re-optimizing, and the next cycle are each triggered separately, not by a daemon watching production traffic. See [Self-Improvement Loop](#self-improvement-loop) below for the precise, live-verified breakdown. Full agent-by-agent breakdown, GraphState contract, and the 8-phase execution history: **[.claude/docs/ARCHITECTURE.md](.claude/docs/ARCHITECTURE.md)**.
 
 ### Self-Improvement Loop
 
-**⚠️ Status: Implemented and statically verified.** Live end-to-end runtime validation is
-pending — three real attempts (documented in
+**✅ Status (updated 07-Aug-2026): the single-execution half is now live-verified.** A real
+evaluation run this session produced a real `node_trace` showing Retrieval → Generation →
+Evaluation (RAGAS + LLM Judge + Unified Score) → Observer → Diagnoser → Improver all completing
+with `status: success` — Improver generating a real `variant_id`, Diagnoser correctly classifying
+`failure_taxonomy: ["F-05"]`. **The cross-execution half (OptimizerService creating v2, dispatching
+a second evaluation, and comparing v1 vs v2) remains not yet live-verified** — three real attempts
+on 31-Jul-2026 (documented in
 [`PHASE_E1_AUTONOMOUS_IMPROVEMENT_LOOP_31JUL2026.md`](verification/releases/v4.0/reports/PHASE_E1_AUTONOMOUS_IMPROVEMENT_LOOP_31JUL2026.md))
-were all blocked by external embedding-provider quota/rate-limit errors before completing one
-full cycle. The v1-vs-v2 comparison logic (`build_improvement_result()`) is fully written but not
-yet wired into the live path. Everything
-below describes what the code does, not a confirmed live outcome.
+were all blocked by external embedding-provider quota/rate-limit errors before completing one full
+cycle, and the v1-vs-v2 comparison logic (`build_improvement_result()`) is fully written but not
+yet wired into the live path. Everything about that second half describes what the code does, not
+a confirmed live outcome.
 
 **How "self-improving" actually works (Phase E1, 31-Jul-2026):** a single evaluation run never
 loops back on itself — every LangGraph execution ends after Improver, evaluating exactly one
