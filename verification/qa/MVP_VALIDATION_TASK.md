@@ -196,11 +196,50 @@ Before starting anything else, confirm:
 - [ ] Latest `development` branch pulled
 - [ ] Correct `.env` configured
 - [ ] No uncommitted local changes (`git status` clean, or you know exactly what's there and why)
+- [ ] Environment reset to a clean, known state — `cd autorag-server && ENVIRONMENT=local uv run python ../scripts/project_reset.py reset --yes` (see [Environment Reset](#environment-reset) below; **do not** run `seed-demo` here — MVP validation always starts from an empty environment, not a pre-populated one)
 - [ ] Backend starts successfully
 - [ ] Frontend starts successfully
 - [ ] Health endpoint returns OK (MVP-34)
-- [ ] Required test documents available (`verification/corpus/research_education/attention-is-all-you-need.pdf` at minimum)
+- [ ] Required test documents available (`verification/artifacts/Ardenmoor_Annual_Report_FY2025.pdf` for the manual create-pipeline-and-upload step below; `verification/corpus/research_education/attention-is-all-you-need.pdf` as a smaller alternate fixture)
 - [ ] Browser cache cleared (recommended — stale cached JS can mask real fixes or fake real bugs)
+
+<a name="environment-reset"></a>
+### Environment Reset (added 07-Aug-2026, live-verified this session)
+
+| I want to... | Command |
+|---|---|
+| Start manual MVP validation | `project_reset.py reset --yes` |
+| Prepare a customer demo | `project_reset.py seed-demo` |
+| Clean orphaned pipeline chunks | `project_reset.py purge-chunks` |
+
+`scripts/project_reset.py` is the official environment management tool — three independent
+subcommands, one file:
+
+```bash
+cd autorag-server
+ENVIRONMENT=local uv run python ../scripts/project_reset.py reset --yes    # MVP validation: clean only, stops there
+ENVIRONMENT=local uv run python ../scripts/project_reset.py seed-demo      # Demos only: NOT part of MVP validation
+uv run python ../scripts/project_reset.py purge-chunks                    # Maintenance: soft-deleted pipeline chunks only
+```
+
+**`reset --yes` is the command for every MVP validation cycle.** It reuses already-healthy backend/
+frontend instead of relaunching them, wipes every runtime table (pipelines, documents, chunks,
+evaluations, experiments, pipeline versions, ...) while preserving `audit_log`/`users`/
+`organizations`/`alembic_version`, cleans orphaned Supabase Storage files, restarts what's missing,
+and polls real readiness endpoints (no fixed sleep) until backend and frontend are both confirmed
+healthy — then **stops**. It does **not** create a pipeline, upload a document, run ingestion, or
+run evaluation. Result: an empty environment, ready for you to perform the 12 manual steps in the
+[Golden Path](#golden-path) below yourself.
+
+`seed-demo` is a **separate, independent workflow** for demos/presentations/smoke-testing only —
+it creates a pipeline, uploads the real Ardenmoor fixture, ingests it, and runs a real evaluation
+automatically. **Never run it as part of MVP validation** — doing so would mean you're validating
+against a pipeline this script created for you, not one you created yourself through the UI, which
+defeats the purpose of manually validating the create → upload → ingest → evaluate journey.
+
+Live-verified this session (two consecutive `reset --yes` runs): clean DB/Storage wipe both times,
+zero duplicate backend/frontend processes, existing healthy services correctly reused rather than
+relaunched. Full verification record: `.claude/MEMORY.md` (07-Aug-2026 entry).
 
 [↑ Back to top](#top)
 

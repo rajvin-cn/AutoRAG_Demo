@@ -1,8 +1,8 @@
 """Full local environment reset -- automates every phase of
-".personal/AutoRAG Local Environment Reset Guide.md" (Phases 1-11), and
+".personal/AutoRAG Local Environment Reset Guide.md" (Phases 1-10 + 12), and
 folds in the 3 scripts this was previously split across (merged 07-Aug-2026):
     - reset_demo.py (Phase 6's table wipe was already a superset of its 9-table list)
-    - seed_demo.py (now Phase 11: actually seeds a live demo pipeline via the real API)
+    - seed_demo.py (now the standalone `seed-demo` subcommand -- see below)
     - cleanup_deleted_pipeline_chunks.py (now the `purge-chunks` subcommand)
 
 Phase 12 (the manual MVP demo click-through: Login -> Configurator ->
@@ -10,13 +10,44 @@ Upload -> Retrieval -> Evaluation -> ... -> Audit Log) is a human UI
 walkthrough and is only printed as a checklist at the end, not automated.
 
 Subcommands:
-    reset (default)  Full 12-phase environment reset -- see below.
+    reset (default)  Clean environment ONLY -- Phases 1-10 below, then the
+                      Phase 12 manual-testing checklist. Does NOT seed any
+                      data. This is the standard command before every MVP
+                      validation cycle: empty environment -> you manually
+                      create a pipeline, upload a document, run evaluation,
+                      validate every screen.
+    seed-demo         Prepare a demo-ready environment: ensure backend/
+                      frontend are up (reusing already-healthy instances,
+                      same as reset's Phase 8/9), then create/reuse one demo
+                      pipeline, upload the Ardenmoor annual report fixture,
+                      run evaluation, and wait for it to complete. Run this
+                      standalone before a demo -- it does NOT wipe anything
+                      first; run `reset --yes` first if you want a clean
+                      slate underneath it. If evaluation fails (e.g. a live
+                      LLM provider quota/rate-limit issue -- a runtime
+                      dependency problem, not a defect in this script), it
+                      reports the failure clearly and exits 0 -- pipeline
+                      creation and document ingestion having succeeded is
+                      not itself a failure worth a non-zero exit code.
     purge-chunks      Targeted maintenance: purge pipeline_chunks/retrieval_chunks
                        for already-soft-deleted pipelines only. Safe in any
                        environment (never touches an active pipeline's data) --
                        does NOT require ENVIRONMENT=local/--force. Independent
                        of `reset`; run it on its own for routine cleanup
                        without a full environment wipe.
+
+Corrected 07-Aug-2026 (architecture split, post-live-verification): `reset`
+used to also seed a demo pipeline as its own Phase 11. Live verification
+found and fixed 3 real reliability bugs in the combined flow first (Windows
+process-launch crash, duplicate backend/frontend processes on re-run, a
+pipeline-name collision with the app's own startup auto-seed) -- see git
+history for the individual fixes. Once `reset` itself was proven reliable
+(two consecutive `reset --yes` runs: clean DB/Storage wipe both times, zero
+duplicate processes, existing healthy services correctly reused), seeding
+was split out into its own `seed-demo` subcommand so `reset` has one job
+(clean environment) and `seed-demo` has a different one (demo-ready
+environment) -- matching how they're actually used: `reset` before every
+MVP validation cycle, `seed-demo` only before a demo.
 
 What `reset` does, in order (always the full sequence -- no partial/light mode):
     1. Report which AutoRAG-related ports are currently in use (informational
@@ -38,58 +69,48 @@ What `reset` does, in order (always the full sequence -- no partial/light mode):
        bucket. Same --yes gate as Phase 6.
     8. Restart the local stack: `docker compose -f docker-compose.dev.yml
        up -d` for Redis/Prometheus/Grafana/MLflow, then launch the backend
-       and frontend dev servers (Windows: each in its own new console
-       window; other platforms: the exact commands are printed instead,
-       since reliably backgrounding a dev server cross-platform from one
-       script is not worth the complexity here).
-    9. Poll the backend's real readiness endpoint (/api/v1/health -- checks
-       DB + Redis, not just process-alive) every 2s until it succeeds or
-       --health-wait-seconds elapses (default 90s), then report
-       frontend/Prometheus/Grafana/MLflow status too. Corrected 07-Aug-2026,
-       live-discovered: a fixed sleep before this could fire Phase 11 against
-       a backend that was still cold-starting, since ML/DB-pool startup time
-       genuinely varies run to run.
+       and frontend dev servers -- but only if they aren't already running
+       AND healthy (corrected 07-Aug-2026, live-discovered: used to launch
+       blindly every run, spawning duplicate processes that fought over the
+       same port). Windows: each in its own new console window; other
+       platforms: the exact commands are printed instead.
+    9. Poll the backend's AND frontend's real readiness endpoints every 2s,
+       concurrently, until both succeed or --health-wait-seconds elapses
+       (default 150s), then report Prometheus/Grafana/MLflow status too.
+       Corrected 07-Aug-2026, live-discovered: a fixed sleep before this
+       could report "ready" against a backend that was still cold-starting,
+       since ML/DB-pool startup time genuinely varies run to run (measured
+       range this session: ~4s when reused, ~85-97s on a genuinely cold boot).
     10. Re-query Supabase to confirm a clean slate: every runtime table at 0
         except the preserved ones.
-    11. Seed one real demo pipeline via the live API (POST /pipelines ->
-        POST /ingest with the verification/artifacts/cil-annual-report-2025.pdf
-        fixture -> POST /evaluate -> poll /jobs/{id} to completion). Every
-        value ends up in the database via the exact same code path a real
-        user's browser session hits -- no direct SQL inserts, no fabricated
-        scores. Skipped if --skip-restart was passed, if --yes was not
-        passed (nothing was wiped, so seeding would just add a second demo
-        pipeline next to whatever is already there), or if Phase 9's
-        readiness check timed out (never fires against a backend that isn't
-        confirmed ready).
 
 "Clean for testing" does not mean "empty database". A correct clean slate has
-every RUNTIME_TABLES_DELETE_ORDER table at 0 before Phase 11 reseeds one
-pipeline, while PRESERVE_TABLES stay deliberately non-zero:
+every RUNTIME_TABLES_DELETE_ORDER table at 0, while PRESERVE_TABLES stay
+deliberately non-zero:
     - audit_log > 0 -- INSERT-ONLY compliance history (CLAUDE.md Sec 10),
       never touched by any reset.
     - users/organizations > 0 -- auth/tenancy state, not test data; this
       Supabase project is shared across every tester.
     - alembic_version = 1 -- the applied schema migration marker.
-Once you run the manual test flow (Phase 12), the runtime tables above will
-populate with real numbers reflecting what you actually did -- this script
-never asserts or expects a specific count in advance beyond Phase 11's own
-one seeded pipeline.
+Once you run the manual test flow (Phase 12) or `seed-demo`, the runtime
+tables above will populate with real numbers reflecting what you actually
+did -- this script never asserts or expects a specific count in advance.
 
 Usage (run from autorag-server/, since this imports app.core.*):
-    # Safe by default: reports what Phase 6/7 WOULD delete, deletes nothing,
-    # skips Phase 11 seeding (nothing to seed into if nothing was wiped).
+    # Safe by default: reports what Phase 6/7 WOULD delete, deletes nothing.
     cd autorag-server && uv run python ../scripts/project_reset.py
 
-    # Actually wipe Supabase runtime data + Storage, restart everything, and
-    # seed one real demo pipeline via the live API.
+    # Actually wipe Supabase runtime data + Storage and restart everything.
     cd autorag-server && uv run python ../scripts/project_reset.py --yes
 
     # Skip Docker teardown/restart entirely (e.g. Docker Desktop not running).
-    # Phase 11 seeding is skipped too (no backend to call).
     cd autorag-server && uv run python ../scripts/project_reset.py --yes --skip-docker --skip-restart
 
     # Full destructive Docker reset (removes images/build cache too).
     cd autorag-server && uv run python ../scripts/project_reset.py --yes --full-docker-reset
+
+    # Prepare a demo-ready environment (run reset --yes first for a clean slate).
+    cd autorag-server && uv run python ../scripts/project_reset.py seed-demo
 
     # Targeted maintenance instead of a full reset: purge chunks for
     # already-soft-deleted pipelines only (safe in any environment).
@@ -98,7 +119,8 @@ Usage (run from autorag-server/, since this imports app.core.*):
     cd autorag-server && uv run python ../scripts/project_reset.py purge-chunks --organization-id <uuid>
 
 Guardrails:
-    - `reset` refuses to run unless ENVIRONMENT=local, or --force is passed.
+    - `reset` and `seed-demo` both refuse to run unless ENVIRONMENT=local,
+      or --force is passed.
     - Phase 6/7 (the only genuinely destructive, Supabase-affecting steps)
       require --yes; without it, they run in dry-run/report-only mode.
     - `purge-chunks` has no environment restriction -- it only ever touches
@@ -207,10 +229,13 @@ BACKEND_READY_URL = "http://localhost:8000/api/v1/health"
 FRONTEND_URL = "http://localhost:3000"
 BACKEND_READY_POLL_INTERVAL_S = 2.0
 
-# Phase 11: seed-via-live-API config (merged from seed_demo.py, 07-Aug-2026).
+# seed-demo: seed-via-live-API config (merged from seed_demo.py, 07-Aug-2026;
+# split into its own subcommand from `reset`'s former Phase 11 the same day).
 API_BASE_URL = "http://localhost:8000"
 DEMO_ORGANIZATION_ID = "00000000-0000-0000-0000-000000000001"
-DEMO_PDF_PATH = REPO_ROOT / "verification" / "artifacts" / "cil-annual-report-2025.pdf"
+DEMO_PIPELINE_NAME = "Ardenmoor Demo Pipeline"
+DEMO_PDF_PATH = REPO_ROOT / "verification" / "artifacts" / "Ardenmoor_Annual_Report_FY2025.pdf"
+DEMO_QUERY = "Where is Ardenmoor headquartered?"
 DEMO_POLL_INTERVAL_S = 3
 DEMO_MAX_POLLS = 100  # ~5 minutes, matches RunEvaluationPanel.tsx's client-side cap
 
@@ -480,34 +505,15 @@ async def _is_frontend_healthy() -> bool:
     return await _probe_healthy(FRONTEND_URL)
 
 
-async def phase_8_restart_services(skip: bool) -> None:
-    _print_header("Phase 8 -- Restart Services")
-    if skip:
-        print("[SKIP] --skip-restart passed.")
-        return
-
-    compose_file = REPO_ROOT / "docker-compose.dev.yml"
-    print("[INFO] Starting infra (Redis + Prometheus + Grafana + MLflow)...")
-    result = subprocess.run(
-        ["docker", "compose", "-f", str(compose_file), "up", "-d"],
-        cwd=REPO_ROOT,
-        check=False,
-    )
-    if result.returncode != 0:
-        print("[WARN] docker compose up -d exited non-zero -- check Docker Desktop is running.")
-    else:
-        print("[DONE] Infra containers started.")
-
+async def _launch_if_not_healthy() -> None:
+    """Check-before-launch for backend and frontend independently -- shared
+    by `reset`'s Phase 8 and `seed-demo`. Corrected 07-Aug-2026,
+    live-discovered: this used to launch blindly every time, even when
+    already running and healthy, spawning duplicate uvicorn/npm processes
+    fighting over the same port."""
     backend_cmd = ["uv", "run", "uvicorn", "app.main:app", "--reload", "--port", "8000"]
     frontend_cmd = ["npm", "run", "dev"]
 
-    # Corrected 07-Aug-2026 (live-discovered, idempotency run #2): Phase 8
-    # used to blindly launch a new backend/frontend every run, even when
-    # Phase 1 had already reported those ports in use -- this spawned
-    # duplicate uvicorn/npm processes fighting over the same port, which
-    # made Phase 9's readiness check unreliable. Check-before-launch for
-    # each service independently; only start what isn't already up AND
-    # healthy.
     targets = (
         ("Backend", backend_cmd, REPO_ROOT / "autorag-server", _is_backend_healthy),
         ("Frontend", frontend_cmd, REPO_ROOT / "autorag-client", _is_frontend_healthy),
@@ -540,6 +546,27 @@ async def phase_8_restart_services(skip: bool) -> None:
             print(f"[DONE] {label} launched in its own console window.")
         except OSError as exc:
             print(f"[WARN] Failed to launch {label} ({exc}) -- start it manually: (cd {cwd.name} && {' '.join(cmd)})")
+
+
+async def phase_8_restart_services(skip: bool) -> None:
+    _print_header("Phase 8 -- Restart Services")
+    if skip:
+        print("[SKIP] --skip-restart passed.")
+        return
+
+    compose_file = REPO_ROOT / "docker-compose.dev.yml"
+    print("[INFO] Starting infra (Redis + Prometheus + Grafana + MLflow)...")
+    result = subprocess.run(
+        ["docker", "compose", "-f", str(compose_file), "up", "-d"],
+        cwd=REPO_ROOT,
+        check=False,
+    )
+    if result.returncode != 0:
+        print("[WARN] docker compose up -d exited non-zero -- check Docker Desktop is running.")
+    else:
+        print("[DONE] Infra containers started.")
+
+    await _launch_if_not_healthy()
 
 
 # ---------------------------------------------------------------------------
@@ -635,8 +662,9 @@ async def phase_10_verify_clean_state() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Phase 11 -- Seed one real demo pipeline via the live API
-# (merged from seed_demo.py, 07-Aug-2026)
+# seed-demo -- prepare a demo-ready environment via the live API
+# (merged from seed_demo.py, 07-Aug-2026; split out from `reset`'s former
+# Phase 11 into its own subcommand the same day -- see module docstring)
 # ---------------------------------------------------------------------------
 
 
@@ -647,21 +675,19 @@ def _demo_headers() -> dict[str, str]:
     }
 
 
-DEMO_PIPELINE_NAME = "Local Demo Pipeline"
-
-
 async def _get_or_create_demo_pipeline(client: httpx.AsyncClient) -> str:
     """Create the demo pipeline, or reuse it if one already exists with this
     exact name. Corrected 07-Aug-2026, live-discovered: every fresh backend
     start (app/main.py) auto-seeds a pipeline named exactly "Local Demo
-    Pipeline" -- so on a cold Phase 8 restart, Phase 6's DB wipe followed by
-    Phase 11's own POST /pipelines with that same name hits the real,
+    Pipeline" -- a *different* name than DEMO_PIPELINE_NAME here, chosen
+    specifically to avoid this collision, but the same real,
     intentional uq_pipelines_org_name constraint (PipelineNameExistsError,
-    app/routes/pipelines.py). That route returns HTTP 200 with
-    {"status":"error","data":null,...} rather than raising, so the previous
-    naive `resp.json()["data"]["id"]` crashed with "'NoneType' object is
-    not subscriptable" on every cold reset run. Now detected explicitly and
-    the existing (auto-seeded) pipeline is looked up and reused instead."""
+    app/routes/pipelines.py) still applies on any second `seed-demo` run
+    against a pipeline seed-demo itself already created. That route returns
+    HTTP 200 with {"status":"error","data":null,...} rather than raising, so
+    a naive `resp.json()["data"]["id"]` would crash with "'NoneType' object
+    is not subscriptable" on every second run. Detected explicitly here and
+    the existing pipeline is looked up and reused instead."""
     resp = await client.post(
         "/api/v1/pipelines",
         headers=_demo_headers(),
@@ -685,9 +711,14 @@ async def _get_or_create_demo_pipeline(client: httpx.AsyncClient) -> str:
     return str(body["data"]["id"])
 
 
-async def phase_11_seed_demo_pipeline() -> None:
-    _print_header("Phase 11 -- Seed Demo Pipeline (live API)")
-
+async def _seed_demo_pipeline() -> None:
+    """Create/reuse the demo pipeline, upload the Ardenmoor fixture, run a
+    real evaluation, and wait for it to complete. If evaluation fails or
+    times out, that's reported clearly and this function returns normally
+    (does not raise) -- per the `seed-demo` contract: a runtime dependency
+    failure (e.g. LLM provider quota) during the LAST step should not be
+    treated the same as this command itself failing, since pipeline
+    creation and document ingestion already succeeded by that point."""
     if not DEMO_PDF_PATH.exists():
         print(f"[ERROR] Demo fixture not found: {DEMO_PDF_PATH}")
         return
@@ -697,7 +728,7 @@ async def phase_11_seed_demo_pipeline() -> None:
         pipeline_id = await _get_or_create_demo_pipeline(client)
         print(f"      Pipeline ready: {pipeline_id}")
 
-        print("[2/3] Uploading demo document (cil-annual-report-2025.pdf)...")
+        print(f"[2/3] Uploading demo document ({DEMO_PDF_PATH.name})...")
         with DEMO_PDF_PATH.open("rb") as f:
             files = {"files": (DEMO_PDF_PATH.name, f, "application/pdf")}
             resp = await client.post(
@@ -712,10 +743,7 @@ async def phase_11_seed_demo_pipeline() -> None:
         resp = await client.post(
             "/api/v1/evaluate",
             headers=_demo_headers(),
-            json={
-                "pipeline_id": pipeline_id,
-                "query": "What are the key financial highlights described in this document?",
-            },
+            json={"pipeline_id": pipeline_id, "query": DEMO_QUERY},
         )
         resp.raise_for_status()
         job = resp.json()["data"]
@@ -729,7 +757,12 @@ async def phase_11_seed_demo_pipeline() -> None:
             if status in ("completed", "blocked", "pending_approval"):
                 break
             if status == "failed":
-                print("[ERROR] Evaluation failed -- pipeline created but unscored.")
+                print(
+                    "[ERROR] Evaluation failed -- pipeline created and document ingested "
+                    "successfully, but evaluation did not complete (check the backend log "
+                    "for the real cause, e.g. an LLM provider quota/rate-limit issue -- a "
+                    "runtime dependency problem, not a defect in this script)."
+                )
                 return
             time.sleep(DEMO_POLL_INTERVAL_S)
         else:
@@ -744,6 +777,35 @@ async def phase_11_seed_demo_pipeline() -> None:
     print(f"  Pipeline ID:    {pipeline_id}")
     print(f"  Unified Score:  {score.get('unified_score')}")
     print(f"  Status:         {status}")
+
+
+async def run_seed_demo(args: argparse.Namespace) -> None:
+    """Ensure infra + backend + frontend are up (reusing already-healthy
+    instances, same logic `reset`'s Phase 8/9 use), then seed the demo
+    pipeline. Standalone -- does not wipe any existing data first; run
+    `reset --yes` beforehand for a guaranteed-clean slate underneath it."""
+    _print_header("seed-demo -- Prepare Demo-Ready Environment")
+
+    compose_file = REPO_ROOT / "docker-compose.dev.yml"
+    print("[INFO] Ensuring infra is up (Redis + Prometheus + Grafana + MLflow)...")
+    result = subprocess.run(
+        ["docker", "compose", "-f", str(compose_file), "up", "-d"],
+        cwd=REPO_ROOT,
+        check=False,
+    )
+    if result.returncode != 0:
+        print("[WARN] docker compose up -d exited non-zero -- check Docker Desktop is running.")
+
+    await _launch_if_not_healthy()
+
+    print(f"[INFO] Waiting for the backend to be ready (up to {args.health_wait_seconds}s)...")
+    backend_ready = await _wait_for_backend_ready(args.health_wait_seconds)
+    if not backend_ready:
+        print(f"[ERROR] Backend never became ready within {args.health_wait_seconds}s -- cannot seed. Check the backend's console window for errors.")
+        return
+    print("[OK] Backend ready.")
+
+    await _seed_demo_pipeline()
 
 
 # ---------------------------------------------------------------------------
@@ -827,19 +889,8 @@ async def run_reset(args: argparse.Namespace) -> None:
 
     await phase_8_restart_services(args.skip_restart)
     if not args.skip_restart:
-        backend_ready = await phase_9_health_verification(args.health_wait_seconds)
+        await phase_9_health_verification(args.health_wait_seconds)
         await phase_10_verify_clean_state()
-        if not args.yes:
-            print("\n[SKIP] Phase 11 (seed demo pipeline) -- nothing was wiped (pass --yes) so nothing to reseed into.")
-        elif not backend_ready:
-            print(
-                "\n[SKIP] Phase 11 (seed demo pipeline) -- backend never became ready "
-                f"(Phase 9 timed out after {args.health_wait_seconds}s). Start the backend "
-                "manually and re-run with --skip-docker --skip-docker-prune to retry seeding "
-                "without another full teardown, or increase --health-wait-seconds."
-            )
-        else:
-            await phase_11_seed_demo_pipeline()
 
     phase_12_print_manual_demo_flow()
 
@@ -848,14 +899,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     subparsers = parser.add_subparsers(dest="command")
 
-    reset_parser = subparsers.add_parser("reset", help="Full 12-phase environment reset (default).")
-    reset_parser.add_argument("--yes", action="store_true", help="Actually delete Supabase runtime data + Storage files, then reseed one demo pipeline (default: dry-run/report only).")
+    reset_parser = subparsers.add_parser("reset", help="Clean environment ONLY -- no demo seeding (default). See `seed-demo` for that.")
+    reset_parser.add_argument("--yes", action="store_true", help="Actually delete Supabase runtime data + Storage files (default: dry-run/report only).")
     reset_parser.add_argument("--force", action="store_true", help="Allow running outside ENVIRONMENT=local.")
     reset_parser.add_argument("--skip-docker", action="store_true", help="Skip Phases 2-4 (Docker container/network/volume cleanup).")
     reset_parser.add_argument("--skip-docker-prune", action="store_true", help="Skip Phase 3's network/volume prune.")
     reset_parser.add_argument("--full-docker-reset", action="store_true", help="Also run Phase 4 (docker system prune -a --volumes -f). Destructive.")
-    reset_parser.add_argument("--skip-restart", action="store_true", help="Skip Phase 8 (restarting infra/backend/frontend), Phase 9-10 (health/DB verification), and Phase 11 (demo seeding, which needs a live backend).")
-    reset_parser.add_argument("--health-wait-seconds", type=int, default=150, help="Max seconds Phase 9 polls the backend's real readiness endpoint before giving up (default: 150; polls every 2s, returns as soon as ready -- corrected 07-Aug-2026, was a blind fixed sleep before this. Raised from an initial 90s after a live genuinely-cold boot measured ~97s).")
+    reset_parser.add_argument("--skip-restart", action="store_true", help="Skip Phase 8 (restarting infra/backend/frontend) and Phase 9-10 (health/DB verification).")
+    reset_parser.add_argument("--health-wait-seconds", type=int, default=150, help="Max seconds Phase 9 polls the backend/frontend's real readiness endpoints before giving up (default: 150; polls every 2s, returns as soon as ready).")
+
+    seed_parser = subparsers.add_parser("seed-demo", help="Prepare a demo-ready environment: create/reuse a pipeline, upload Ardenmoor, run evaluation. Does not wipe anything first.")
+    seed_parser.add_argument("--force", action="store_true", help="Allow running outside ENVIRONMENT=local.")
+    seed_parser.add_argument("--health-wait-seconds", type=int, default=150, help="Max seconds to wait for the backend to be ready before giving up (default: 150).")
 
     purge_parser = subparsers.add_parser("purge-chunks", help="Purge pipeline_chunks/retrieval_chunks for already-soft-deleted pipelines only. Safe in any environment.")
     purge_parser.add_argument("--organization-id", type=str, default=None, help="Restrict cleanup to one organization (default: all organizations).")
@@ -865,7 +920,7 @@ def main() -> None:
     # whatever flags were passed directly (matches every documented
     # pre-merge invocation, e.g. `project_reset.py --yes`).
     argv = sys.argv[1:]
-    if not argv or argv[0] not in ("reset", "purge-chunks", "-h", "--help"):
+    if not argv or argv[0] not in ("reset", "seed-demo", "purge-chunks", "-h", "--help"):
         argv = ["reset", *argv]
     args = parser.parse_args(argv)
 
@@ -877,6 +932,10 @@ def main() -> None:
     if not settings.is_local and not args.force:
         print(f"[ERROR] Refusing to run against ENVIRONMENT={settings.environment!r}. Pass --force to override.")
         sys.exit(1)
+
+    if args.command == "seed-demo":
+        asyncio.run(run_seed_demo(args))
+        return
 
     asyncio.run(run_reset(args))
 

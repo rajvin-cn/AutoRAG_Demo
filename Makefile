@@ -4,7 +4,7 @@
 # Requires: uv (Python), node/npm (TypeScript)
 # Install uv: https://docs.astral.sh/uv/getting-started/installation/
 
-.PHONY: help setup lint format typecheck test clean sync-check verify-contracts dev security check-kits post-merge audit-mechanical audit-semantic demo-reset dev-mode1
+.PHONY: help setup lint format typecheck test clean sync-check verify-contracts dev security check-kits post-merge audit-mechanical audit-semantic demo-reset reset dev-mode1
 
 help:
 	@echo "AutoRAG Architect v4.0 - Available Targets"
@@ -22,8 +22,9 @@ help:
 	@echo "  make typecheck       Run mypy (autorag-server) and tsc --noEmit (autorag-client)"
 	@echo "  make test            Run pytest (autorag-server)"
 	@echo ""
-	@echo "Demo:"
-	@echo "  make demo-reset      Truncate runtime data + reseed one clean demo pipeline (local only)"
+	@echo "Environment:"
+	@echo "  make reset           Clean environment only, no seeding -- standard command before MVP validation (local only)"
+	@echo "  make demo-reset      Clean environment + seed one demo-ready pipeline (Ardenmoor fixture) -- for demos only (local only)"
 	@echo ""
 	@echo "Observability (Mode 1 — Development):"
 	@echo "  make dev-mode1       Start Redis+Prometheus+Grafana+MLflow for native dev (backend on :8000)"
@@ -105,16 +106,22 @@ typecheck-autorag-client:
 test:
 	cd autorag-server && uv run pytest -q
 
-# ── Demo Reset ───────────────────────────────────────────────────────────────
-# Merged 07-Aug-2026: reset_demo.py + seed_demo.py were folded into
-# project_reset.py's Phase 6 (table wipe, already a superset) + Phase 11
-# (reseed one clean demo pipeline through the real running API). Preserves
-# users, organizations, audit_log, and schema. See scripts/README.md.
-# Requires Docker + autorag-server/frontend able to start locally (Phase 8-9
-# restart them for you before Phase 11 seeds).
-demo-reset:
-	@echo "==> Full local reset + reseed one clean demo pipeline (local only)"
+# ── Environment Reset ─────────────────────────────────────────────────────────
+# Merged 07-Aug-2026: reset_demo.py + seed_demo.py + cleanup_deleted_pipeline_chunks.py
+# were folded into project_reset.py's `reset`/`seed-demo`/`purge-chunks`
+# subcommands. `reset` alone (clean environment only -- stops after health
+# checks, no seeding) is the standard command before every MVP validation
+# cycle. `demo-reset` chains `reset --yes` + `seed-demo` for when you want a
+# fully demo-ready environment instead. Preserves users, organizations,
+# audit_log, and schema either way. See scripts/README.md.
+# Requires Docker + autorag-server/frontend able to start locally.
+reset:
+	@echo "==> Clean environment only -- no demo seeding (local only)"
 	cd autorag-server && ENVIRONMENT=local uv run python ../scripts/project_reset.py reset --yes
+
+demo-reset: reset
+	@echo "==> Seeding demo-ready environment (Ardenmoor fixture, local only)"
+	cd autorag-server && ENVIRONMENT=local uv run python ../scripts/project_reset.py seed-demo
 
 # ── Observability (Mode 1 — Development) ──────────────────────────────────────
 # Starts Redis + Prometheus + Grafana + MLflow ONLY (no autorag-server, no
