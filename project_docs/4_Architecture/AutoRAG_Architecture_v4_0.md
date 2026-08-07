@@ -91,7 +91,12 @@ AutoRAG v4.0 is a production-ready architecture for a 9-agent autonomous RAG qua
 > `auto_optimization_enabled` invocation), not chained into that same graph execution and not run by
 > a background daemon. Deployment itself is score-gated, not uniformly manual: **Unified Score ≥
 > 0.85 is eligible for automatic deployment**, **0.70–0.84 requires HITL approval**, and **< 0.70 is
-> hard-blocked** and routes to the Improve/re-evaluate path instead.
+> hard-blocked** and routes to the Improve/re-evaluate path instead. **Production Monitoring is not
+> a continuously running daemon in this MVP** — Observer executes only when an evaluation is
+> triggered (see the corrected Observer Agent row in §04's agent table, "on-demand only," not
+> "scheduled"); continuous monitoring of live production traffic would require an external
+> scheduling or event mechanism this deployment does not yet have (no Redis-backed task queue, per
+> Rule 60/§10).
 
 **The 6-Layer Stack (v4.0 adds Layer 3.5):**
 
@@ -207,7 +212,7 @@ Layer 5: Supabase (Database, Vector, Storage) + ECS Fargate (compute)
 | Builder Agent | Python + configured provider + Supabase Vector | Embed + index; hybrid retrieval + reranker + HyDE; **(v4.0)** reads `chunk_strategy` from `GraphState.variant_config`, now populated directly by Apply Improvement | LangGraph node |
 | Context Compressor | Python + configured provider | Compress retrieved context before LLM | LangGraph node — <100ms |
 | Evaluator Agent | Python + RAGAS | 3-layer eval: Unified Score + RAGAS + Adversarial | LangGraph node |
-| Observer Agent | Python + PostgreSQL | Score trends; alerts; cost vs quality | LangGraph node (scheduled + on-demand) |
+| Observer Agent | Python + PostgreSQL | Score trends; alerts; cost vs quality | LangGraph node — **on-demand only** (corrected 07-Aug-2026: not "scheduled" — no background daemon or task queue exists in this deployment to run it on a schedule; it executes only as a step within a triggered evaluation) |
 | Diagnoser Agent | Python + LLM | 6-type classification (incl. F-06 Quality Drift) + RAGAS signal interpretation | LangGraph node |
 | Improver Agent | Python + LangGraph | 3–5 variants; approval gate; **(v4.0)** candidates now directly consumable by `POST /apply-improvement` | LangGraph node |
 | Deployer Agent | Python + AWS ECS | ECS task definition update; health check; rollback | LangGraph node |

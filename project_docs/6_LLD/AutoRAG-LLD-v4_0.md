@@ -83,7 +83,11 @@ invocation, §1.3's Scope), not chained into that same graph execution and not r
 daemon (no Redis-backed task queue exists in this deployment, per Rule 60/§10). Deployment is
 score-gated, per the Unified Score Gate (`config/production/slo.yaml`, ADR-011): **≥ 0.85** is
 eligible for automatic deployment, **0.70–0.84** requires HITL approval, **< 0.70** is hard-blocked
-and routes to the Improve/re-evaluate path instead.
+and routes to the Improve/re-evaluate path instead. **Production Monitoring is not a continuously
+running daemon in this MVP** — Observer executes only when an evaluation is triggered (the Observer
+row in `4_Architecture/AutoRAG_Architecture_v4_0.md` §04's agent table is "on-demand only," not
+"scheduled"); continuous monitoring of live production traffic would require an external scheduling
+or event mechanism this deployment does not yet have.
 
 ### 1.4 Source Documents
 

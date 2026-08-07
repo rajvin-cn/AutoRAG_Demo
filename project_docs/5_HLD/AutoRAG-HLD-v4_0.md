@@ -58,7 +58,10 @@ Each layer is independent; changes in one layer don't require changes in others.
 > Optimizer Layer's explicit `auto_optimization_enabled` invocation), not chained into that same
 > graph execution and not run by a background daemon. Deployment itself is score-gated: Unified
 > Score ≥ 0.85 is eligible for automatic deployment, 0.70–0.84 requires HITL approval, and < 0.70
-> is hard-blocked and routes to the Improve/re-evaluate path instead.
+> is hard-blocked and routes to the Improve/re-evaluate path instead. **Production Monitoring is
+> not a continuously running daemon in this MVP** — Observer executes only when an evaluation is
+> triggered; continuous monitoring of live production traffic would require an external scheduling
+> or event mechanism this deployment does not yet have (no Redis-backed task queue).
 
 ---
 
