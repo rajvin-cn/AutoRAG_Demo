@@ -440,30 +440,44 @@ async def phase_7_storage_cleanup(dry_run: bool) -> None:
 # ---------------------------------------------------------------------------
 
 
+async def _probe_healthy(url: str, *, attempts: int = 3, timeout: float = 10.0, delay: float = 1.5) -> bool:
+    """Retrying health probe -- corrected 07-Aug-2026, live-discovered: a
+    single 3s-timeout attempt against /api/v1/health (a real DB+Redis
+    dependency check, not a trivial liveness ping) produced a false
+    negative under load right after Phase 6/7's heavy DB activity, which
+    made Phase 8 wrongly conclude the backend wasn't running and launch a
+    duplicate on top of the real one (confirmed live via netstat -- two
+    LISTENING processes on :8000). A single flaky attempt must never be
+    trusted to justify spawning a second process, which is expensive to
+    undo once it happens."""
+    for attempt in range(attempts):
+        try:
+            async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
+                resp = await client.get(url)
+                if resp.status_code < 400:
+                    return True
+        except httpx.HTTPError:
+            pass
+        if attempt < attempts - 1:
+            await asyncio.sleep(delay)
+    return False
+
+
 async def _is_backend_healthy() -> bool:
-    """Single-shot check (not a poll loop): is a backend already listening
-    AND actually healthy right now? Real dependency check (DB + Redis), not
-    just a port-open probe -- a process merely bound to :8000 but still mid
-    dependency-init should not count as "already running", or Phase 8 would
-    wrongly skip launching a real one."""
-    try:
-        async with httpx.AsyncClient(timeout=3) as client:
-            resp = await client.get(BACKEND_READY_URL)
-            return resp.status_code < 400
-    except httpx.HTTPError:
-        return False
+    """Is a backend already listening AND actually healthy right now? Real
+    dependency check (DB + Redis) via 3 retrying attempts (see
+    _probe_healthy), not just a port-open probe or a single flaky request
+    -- a process merely bound to :8000 but still mid dependency-init should
+    not count as "already running", or Phase 8 would wrongly skip launching
+    a real one."""
+    return await _probe_healthy(BACKEND_READY_URL)
 
 
 async def _is_frontend_healthy() -> bool:
-    """Single-shot check: is something already serving on :3000? Next.js
-    dev has no dedicated health JSON, so any non-error HTTP response counts
-    -- matches the same criterion Phase 9's own frontend check already uses."""
-    try:
-        async with httpx.AsyncClient(timeout=3, follow_redirects=True) as client:
-            resp = await client.get(FRONTEND_URL)
-            return resp.status_code < 400
-    except httpx.HTTPError:
-        return False
+    """Is something already serving on :3000? Next.js dev has no dedicated
+    health JSON, so any non-error HTTP response counts -- matches the same
+    criterion Phase 9's own frontend check already uses."""
+    return await _probe_healthy(FRONTEND_URL)
 
 
 async def phase_8_restart_services(skip: bool) -> None:
