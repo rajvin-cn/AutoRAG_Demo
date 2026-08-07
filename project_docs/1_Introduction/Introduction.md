@@ -1,11 +1,13 @@
 # AutoRAG Architect — Introduction & Vision
 
-**Version**: v4.0 | **Status**: Release-Ready (MVP) — platform validated end-to-end (Phase B, 31-Jul-2026), pending manual QA sign-off before promotion `development` → `staging` → `main` | **Date**: 31-Jul-2026
+**Version**: v4.0 | **Status**: Release-Ready (MVP) — platform validated end-to-end (Phase B, 31-Jul-2026); MVP feature-locked 31-Jul-2026 (see `.claude/MEMORY.md`) — remaining work is manual-testing bug fixes only | **Date**: 31-Jul-2026, updated 07-Aug-2026
 **Platform**: Self-Improving RAG with Autonomous Knowledge Compression, Closed-Loop Optimization & Unified API Gateway
 **Organization**: Euron AI Product Engineering 2.0
 
 > **Supersedes v3.0** (archived at `project_docs/archive/v3.0/1_Introduction/Introduction.md`).
 > v3.0 is frozen for historical/audit reference only — do not treat it as current.
+
+> **Post-lock update (07-Aug-2026)**: two bug-fix ADRs landed after the 31-Jul-2026 feature lock, within the "manual-testing bug fixes only" scope: **[ADR-012](../4_Architecture/AutoRAG_Architecture_v4_0.md)** decoupled the RAGAS LLM Judge from the Generation provider chain (`JUDGE_PROVIDER_ORDER`, defaults to OpenRouter/Llama 3.3 70B) and fixed a P0 evaluator bug where the judge scored against a truncated 2-chunk/400-char context subset instead of the Compressor's actual `compressed_context` — live-verified Faithfulness 0.00→1.00 on the same query. **[ADR-013](../4_Architecture/AutoRAG_Architecture_v4_0.md)** introduced a canonical `PipelineConfiguration` schema, closing a field-naming drift (`k_value`/`overlap` vs. `retrieval_k`/`chunk_overlap`) between the Configurator, Improver, and Compare surfaces. Neither changed `GraphState` or the database schema. Full detail: `.claude/adr/012-ai-component-configuration.md`, `.claude/adr/013-canonical-pipeline-configuration.md`.
 
 ---
 
