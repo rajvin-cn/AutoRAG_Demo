@@ -179,6 +179,19 @@ Never create a real `.env` containing production credentials from scratch. Full 
 
 Both modes run the backend on **port 8000** — no more mode-dependent port switching.
 
+**TL;DR — the one command each mode needs, once `.env` is in place** (full prerequisites and
+step-by-step below):
+
+```bash
+# Mode 1 — Development (3 terminals: infra, backend, frontend)
+make dev-mode1                                                    # Terminal 1
+cd autorag-server && uv run uvicorn app.main:app --reload --port 8000   # Terminal 2
+npm run dev --workspace=autorag-client                            # Terminal 3
+
+# Mode 2 — Production Simulation (1 command, everything in Docker)
+docker compose up --build
+```
+
 #### Mode 1 — Development
 
 | Service | Runtime | Port |
@@ -222,7 +235,7 @@ Docker Compose packages parts of this stack into containers so they run identica
 
 | Component | Mode 1 (Development) | Mode 2 (Production Simulation) |
 |---|---|---|
-| Backend (FastAPI) | Native `uv run uvicorn`, port 8000 | Docker container, port 8000 |
+| Backend (FastAPI) | Native `uv run uvicorn`, reaches infra at `localhost:*` | Docker container, reaches infra at its **service name** (`redis`, `mlflow`, etc.) over the Compose network, port 8000 |
 | Frontend (Next.js) | Native `npm run dev` | Docker container |
 | Redis | Docker container | Docker container |
 | Prometheus | Docker container | Docker container |
@@ -231,6 +244,16 @@ Docker Compose packages parts of this stack into containers so they run identica
 | Database | Supabase Cloud (or local via `DATABASE_URL`) | Supabase Cloud (or local Postgres opt-in) |
 | Needs `uv` installed? | Yes | No |
 | Needs Docker Desktop? | Yes (for infra) | Yes |
+
+> ℹ️ **Why the hostname column above matters**: `localhost` means something different depending on
+> where the backend is running. Mode 1's backend is native, so `.env`'s `REDIS_URL`/
+> `MLFLOW_TRACKING_URI` correctly point at `localhost:6379`/`localhost:5000` (Docker's own port
+> mapping makes that reachable). Mode 2's backend runs *inside* a container, where `localhost`
+> means the container's own loopback — not a sibling container. `docker-compose.yml` overrides
+> both `REDIS_URL` (→ `redis://redis:6379/0`) and `MLFLOW_TRACKING_URI` (→ `http://mlflow:5000`)
+> for exactly this reason. If you ever add a new infra dependency to Mode 2, it needs the same
+> service-name override — a real instance of exactly this gap shipped for MLflow and was fixed
+> 07-Aug-2026 (see [.claude/docs/CHANGELOG.md](.claude/docs/CHANGELOG.md)).
 
 ### The Intended Team Workflow
 
@@ -289,6 +312,12 @@ docker compose up           # subsequent runs — instant
 docker compose up -d        # run in background
 docker compose down         # stop everything
 ```
+
+> ℹ️ The backend container reaches Redis and MLflow via their Compose **service names**
+> (`redis://redis:6379`, `http://mlflow:5000`), not `localhost` — `docker-compose.yml` overrides
+> both explicitly, so this works out of the box. If a real evaluation or Improver run doesn't show
+> up in the MLflow UI (http://localhost:5000) after using this mode, that override is the first
+> thing to check.
 
 For a fully offline local database instead of Supabase Cloud (useful for a debugging session with many backend restarts — repeated restarts against the shared Cloud database's direct connection can exhaust its connection limit for every developer sharing it, not just you; this happened for real on 17-Jul-2026, see [troubleshooting.md](.claude/docs/troubleshooting.md)):
 

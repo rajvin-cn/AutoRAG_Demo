@@ -5,6 +5,52 @@
 
 ---
 
+## [07-Aug-2026] -- ADR-012/013 architecture work; full observability-stack audit + 3 real fixes; MVP-OBS-01 added
+
+ADR-012 (LLM Judge decoupled from Generation, plus a P0 evaluation-correctness fix) and ADR-013
+(canonical `PipelineConfiguration` schema, naming-drift fix, backend-authoritative Improver UI,
+Compare/Current-Configuration normalization) both shipped and were live-verified this session --
+full detail in CLAUDE.md's header and `.claude/MEMORY.md` L-023. Separately, a full 18-route
+manual regression sweep found and fixed a real Audit Logs KPI bug (`GET /api/v1/audit-log`'s
+`count` field was the current page's row count, not a true total -- new `total_count`, additive,
+non-breaking).
+
+A dedicated, read-only observability-stack audit (metrics instrumentation, Prometheus, Grafana,
+MLflow, Observer, Evaluation, Diagnoser, Improver, Deployment, System Health, Mode 1/Mode 2)
+found two real, fixed issues:
+
+- **Mode 2 (Docker) could not reach MLflow.** `docker-compose.yml`'s `autorag-server` service
+  overrode `REDIS_URL` for the container network (`redis://redis:6379/0`) but had no equivalent
+  override for `MLFLOW_TRACKING_URI` -- the `.env`/`config.py` default (`http://localhost:5000`)
+  is correct for Mode 1's native backend but means "this container's own loopback" inside Mode
+  2's containerized backend, so every MLflow log call silently failed to connect (caught and
+  retried per Rule 86, no crash -- but zero runs ever reached MLflow's UI in Mode 2). Verified
+  this was a genuine gap, not documented intent, before fixing: no ADR, doc, or comment anywhere
+  described a manual-override expectation, unlike Mode 1's genuinely-documented `redis-exporter`
+  limitation. Fixed with one line, same pattern as `REDIS_URL`: `MLFLOW_TRACKING_URI:
+  http://mlflow:5000`.
+- **`autorag_agent_tokens` (Prometheus) was declared but never instrumented**, leaving two
+  Grafana panels ("Token Usage by Agent," "Token Consumption Rate") permanently empty. The
+  underlying data (`prompt_tokens`/`completion_tokens`) was already computed per real LLM call
+  (Rule 86) right where `AGENT_COST`/`AGENT_LATENCY` are correctly incremented -- this was a
+  genuine wiring gap, not a missing capability, so it was instrumented rather than deleted.
+
+`README.md`'s Mode 1/Mode 2 section was clarified with a TL;DR quick-start block and an explicit
+note on why `localhost` behaves differently for a native vs. containerized backend, cross-referencing
+this fix. `verification/qa/MVP_VALIDATION_TASK.md` gained a new required task, **MVP-OBS-01 --
+Observability & Metrics Validation**, formalizing re-verification of this audit's findings (with
+one gap explicitly flagged for that task to close: the Mode 2 MLflow fix was verified via a
+standalone instance + direct function call, not yet a full `docker compose up` run, since the
+session's real backend dev process was independently found stuck -- unrelated to any of these
+fixes, unresolvable via any available process-management tool, flagged as a developer-environment
+anomaly rather than a product bug).
+
+Commits: `f40c7e9`/`d9b5ae1` (ADR-012 + P0), `a304507`/`94365c1`/`bebd0c5`/`5d3b8dc`/`8b36a33`
+(ADR-013 Steps 1-4), `7920fe0` (Audit Logs `total_count`), `43ded4e` (Mode 2 MLflow fix),
+`aac5e7b` (`autorag_agent_tokens`), `04b7228` (MVP-OBS-01).
+
+---
+
 ## [03-Aug-2026] -- MVP (v4.0) closure: Phase I completed and live-verified; Phase G finalized at 9 tasks
 
 Phase I (post-demo follow-ups, I-1 through I-6) is now fully complete — all six items were not
