@@ -217,8 +217,9 @@ temp/
 scratch/
 
 # testing/ removed 26-Jul-2026 — its contents (corpus, results, fixture PDFs) were
-# consolidated into evaluation/ (tracked) at the user's explicit request. See
-# .claude/MEMORY.md L-017/L-018 for the tracked-vs-gitignored history.
+# consolidated into evaluation/ (tracked), which was itself renamed verification/
+# in that same pass — see verification/README.md and .claude/MEMORY.md L-017/L-018
+# for the tracked-vs-gitignored + naming history.
 
 # Local media/debug storage
 mediaStorage/
