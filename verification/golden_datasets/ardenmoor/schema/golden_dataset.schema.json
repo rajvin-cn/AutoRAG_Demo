@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "AutoRAG Golden Dataset — ardenmoor package",
-  "description": "Schema for one benchmark question in the ardenmoor golden dataset package (30 questions, 24-Jul-2026). Corpus: evaluation/golden_datasets/ardenmoor/source/Ardenmoor_Annual_Report_FY2025.pdf, a fictional 113-page test annual report for a non-existent company (Ardenmoor Industries Corporation, NYSE: ARDX), used for manual ingestion testing and the MVP demo. This package is one of several under evaluation/golden_datasets/ — see evaluation/golden_datasets/benchmark_registry.json for the full list.",
+  "description": "Schema for one benchmark question in the ardenmoor golden dataset package (30 questions, 24-Jul-2026). Corpus: verification/golden_datasets/ardenmoor/source/Ardenmoor_Annual_Report_FY2025.pdf, a fictional 113-page test annual report for a non-existent company (Ardenmoor Industries Corporation, NYSE: ARDX), used for manual ingestion testing and the MVP demo. This package is one of several under verification/golden_datasets/ — see verification/golden_datasets/benchmark_registry.json for the full list.",
   "type": "object",
   "required": [
     "id",

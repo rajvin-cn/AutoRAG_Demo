@@ -30,8 +30,8 @@
   "created_at": "2026-07-24",
   "updated_at": "2026-07-24",
   "schema_version": "1.0.0",
-  "schema_path": "evaluation/golden_datasets/autorag_docs/schema/golden_dataset.schema.json",
-  "data_path": "evaluation/golden_datasets/autorag_docs/generated/golden_dataset.json",
+  "schema_path": "verification/golden_datasets/autorag_docs/schema/golden_dataset.schema.json",
+  "data_path": "verification/golden_datasets/autorag_docs/generated/golden_dataset.json",
   "review_status_summary": {
     "generated": 20
   }

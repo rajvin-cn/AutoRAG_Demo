@@ -1,7 +1,7 @@
 # Ardenmoor Annual Report FY2025 — Coverage Report
 
 **Dataset ID**: `ardenmoor`
-**Generated from**: `evaluation/golden_datasets/ardenmoor/generated/golden_dataset.json`
+**Generated from**: `verification/golden_datasets/ardenmoor/generated/golden_dataset.json`
 **Total questions**: 30
 
 ## Category Distribution

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "AutoRAG Golden Dataset — autorag_docs package",
-  "description": "Schema for one benchmark question in the autorag_docs golden dataset package (20 questions, grounded in AutoRAG's own project documentation). See evaluation/golden_datasets/autorag_docs/metadata.json for dataset-level metadata and evaluation/golden_datasets/autorag_docs/reports/coverage_report.md for the coverage report. This package is one of several under evaluation/golden_datasets/ — see evaluation/golden_datasets/benchmark_registry.json for the full list.",
+  "description": "Schema for one benchmark question in the autorag_docs golden dataset package (20 questions, grounded in AutoRAG's own project documentation). See verification/golden_datasets/autorag_docs/metadata.json for dataset-level metadata and verification/golden_datasets/autorag_docs/reports/coverage_report.md for the coverage report. This package is one of several under verification/golden_datasets/ — see verification/golden_datasets/benchmark_registry.json for the full list.",
   "type": "object",
   "required": [
     "id",

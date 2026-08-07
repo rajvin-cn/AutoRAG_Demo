@@ -1,7 +1,7 @@
 # AutoRAG Documentation — Coverage Report
 
 **Dataset ID**: `autorag_docs`
-**Generated from**: `evaluation/golden_datasets/autorag_docs/generated/golden_dataset.json`
+**Generated from**: `verification/golden_datasets/autorag_docs/generated/golden_dataset.json`
 **Total questions**: 20
 
 ## Category Distribution
