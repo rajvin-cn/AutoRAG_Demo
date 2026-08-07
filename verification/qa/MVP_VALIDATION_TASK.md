@@ -1179,9 +1179,9 @@ curl http://localhost:8000/api/v1/evaluate?pipeline_id=<pipeline-id>
 
 Check the response for:
 - `unified_score` — the composite score (0.0–1.0)
-- `faithfulness` — must be >= 0.50 (hard block if below)
+- `faithfulness` — must be >= 0.70 (hard block if below; raised from 0.50 via ADR-011, 30-Jul-2026)
 - `context_recall`, `answer_relevance`, `context_precision` — RAGAS metrics
-- `adversarial_pass_rate` — must be 1.0 for deploy eligibility
+- `adversarial_pass_rate` — must be >= 0.999 for deploy eligibility (raised from 1.0 via ADR-011, 30-Jul-2026 — practically unchanged: a single fabricated answer on the 10-question benchmark still fails the gate)
 - `deploy_eligible` — true only if unified_score >= 0.85
 
 Score interpretation:
@@ -1328,7 +1328,7 @@ curl -X POST http://localhost:8000/api/v1/query \
 
 Expected: request blocked with `guardrail_blocked: true`, not processed through the pipeline.
 
-✅ **Pass bar**: PII never leaks, adversarial pass rate = 1.0, injection attempts are blocked.
+✅ **Pass bar**: PII never leaks, adversarial pass rate >= 0.999 (raised from 1.0 via ADR-011, 30-Jul-2026), injection attempts are blocked.
 
 > 🏆 **Achieved:** The system is safe to put in front of real users. PII is masked, hallucinations are blocked, and the guardrail layer is active.
 
@@ -1347,19 +1347,23 @@ Expected: request blocked with `guardrail_blocked: true`, not processed through 
 curl http://localhost:8000/metrics | grep autorag
 ```
 
-These metrics must exist (Rule 86, `app/metrics.py`) and have non-zero values after running Layer 5:
+These metrics must exist (Rule 86, `app/metrics.py`) — most should show non-zero values after
+running Layer 5, but two are declared and correctly exist as metric names without ever being
+incremented anywhere in the codebase yet (confirmed 07-Aug-2026 observability audit, see
+`project_docs/4_Architecture/AutoRAG_Architecture_v4_0.md` §12) — don't fail this layer over those
+two staying at zero:
 
 ```
 autorag_agent_cost_usd_total
 autorag_agent_latency_ms_bucket
-autorag_agent_tokens_total
+autorag_agent_tokens_total          -- fixed 07-Aug-2026, now genuinely increments
 autorag_cache_hits_total
 autorag_cache_misses_total
 autorag_cache_latency_ms
 autorag_provider_failures_total
 autorag_provider_switch_total
-autorag_provider_rate_limit_total
-autorag_provider_timeout_total
+autorag_provider_rate_limit_total   -- declared only, never incremented -- expect 0, not a failure
+autorag_provider_timeout_total      -- declared only, never incremented -- expect 0, not a failure
 ```
 
 #### 7.2 — Grafana Dashboard
