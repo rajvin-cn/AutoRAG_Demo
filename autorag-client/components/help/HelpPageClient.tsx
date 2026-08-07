@@ -1,7 +1,10 @@
 "use client";
 
 /**
- * Help & Documentation — redesigned 19-Jul-2026 to separate audiences that were
+ * Help & Documentation (07-Aug-2026: standardized on this name everywhere --
+ * the sidebar nav previously said "Help & Learning" while this page's own
+ * title/hero said "Help & Documentation," a real click-through label
+ * mismatch) — redesigned 19-Jul-2026 to separate audiences that were
  * previously mixed on one page (product users vs. engineers/contributors).
  * Reviewer feedback: "This page currently looks like an internal engineering
  * wiki, not product help... two different audiences." Structure:
@@ -19,21 +22,29 @@ import {
   LayoutDashboard, Wrench, FolderOpen, BookOpen, Search,
   Activity, Stethoscope, Wand2, Shield, ExternalLink, HelpCircle,
   FileText, Layers, Gauge, ListChecks, AlertTriangle, XCircle,
-  Clock, Code2, GitPullRequest, Lock, BarChart3,
+  Clock, Code2, GitPullRequest, Lock, BarChart3, ChevronDown,
   MessageCircle, Github, Mail, Users, BookMarked,
 } from "lucide-react";
 import { UserGuideViewer } from "@/components/help/UserGuideViewer";
 
+// 07-Aug-2026 professional-polish pass: added a subtle shadow so sections
+// read as raised cards (matching the rest of the redesigned app's card
+// treatment) rather than flat bordered boxes -- direct feedback that the
+// page "looks boring and disorganized."
 const CARD: React.CSSProperties = {
   background: "hsl(var(--card))",
   border: "1px solid hsl(var(--border))",
   borderRadius: 12,
   padding: 20,
+  boxShadow: "0 1px 2px rgba(15,23,42,0.03), 0 4px 12px -6px rgba(15,23,42,0.06)",
 };
 
+// 07-Aug-2026: previously 14px all-caps amber -- an eyebrow-label treatment
+// applied to a real section H2, which read as loud/unbalanced next to the
+// rest of the redesigned app's neutral-ink section headings. Sized/colored
+// to match .text-section-heading (frontend_design.md SOT), sentence case.
 const SECTION_TITLE: React.CSSProperties = {
-  fontSize: 14, fontWeight: 700, color: "#FBBF24",
-  textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 16,
+  fontSize: 20, fontWeight: 600, color: "var(--text-1)", marginBottom: 16,
 };
 
 type Tab = "help" | "guide" | "developer" | "governance";
@@ -317,6 +328,28 @@ export function HelpPageClient({ userGuideContent }: HelpPageClientProps) {
   const initialTab: Tab = VALID_TABS.includes(requestedTab as Tab) ? (requestedTab as Tab) : "help";
   const [tab, setTab] = useState<Tab>(initialTab);
 
+  // Real client-side search across the actual content already on this page
+  // (Redesign Phase 6, 07-Aug-2026) -- no external search index, just a
+  // case-insensitive filter over the same static arrays every section
+  // already renders from. Narrows Quick Start / Platform Guides /
+  // Troubleshooting / FAQ in place rather than hiding sections outright, so
+  // "no matches" is always an honest, visible state.
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const matches = (...fields: string[]) => q === "" || fields.some((f) => f.toLowerCase().includes(q));
+
+  // Small, static arrays -- filtered directly on every render rather than
+  // memoized; no real perf need, and it sidesteps churning `matches`'s
+  // identity through a dependency array for no benefit.
+  const filteredQuickStart = QUICK_START_STEPS.filter((s) => matches(s.step, s.action, s.check));
+  const filteredGuides = PLATFORM_GUIDES.map((section) => ({
+    ...section,
+    items: section.items.filter((i) => matches(i.label, i.doThis, i.check)),
+  })).filter((section) => section.items.length > 0);
+  const filteredFaqs = FAQS.filter((f) => matches(f.q, f.a));
+  const filteredTroubleshooting = TROUBLESHOOTING.filter((t) => matches(t.title, ...t.items));
+  const [openFaq, setOpenFaq] = useState<string | null>(null);
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
 
@@ -347,6 +380,25 @@ export function HelpPageClient({ userGuideContent }: HelpPageClientProps) {
 
       {tab === "help" && (
         <>
+          {/* Search Documentation -- real client-side filter over the content
+              below, not an external search index (Redesign Phase 6,
+              07-Aug-2026). */}
+          <div style={{ position: "relative" }}>
+            <Search style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", width: 15, height: 15, color: "var(--text-3)" }} aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search documentation… (e.g. &quot;deploy&quot;, &quot;unified score&quot;, &quot;upload failed&quot;)"
+              aria-label="Search documentation"
+              style={{
+                width: "100%", padding: "12px 14px 12px 38px", borderRadius: 10,
+                border: "1px solid hsl(var(--border))", background: "hsl(var(--card))",
+                fontSize: 13, color: "var(--text-1)", outline: "none",
+              }}
+            />
+          </div>
+
           {/* Section jump-nav -- added per direct feedback that the page felt
               disorganized. Each anchor scrolls to a real section id below;
               no new content, just a map of what's already here. */}
@@ -380,7 +432,10 @@ export function HelpPageClient({ userGuideContent }: HelpPageClientProps) {
 
             {/* Quick Start — the actual step-by-step, with what to check at each step */}
             <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 20 }}>
-              {QUICK_START_STEPS.map(({ step, route, action, check }) => (
+              {q !== "" && filteredQuickStart.length === 0 && (
+                <p style={{ fontSize: 12, color: "var(--text-3)" }}>No Quick Start steps match &quot;{query}&quot;.</p>
+              )}
+              {filteredQuickStart.map(({ step, route, action, check }) => (
                 <a
                   key={step}
                   href={route}
@@ -420,17 +475,29 @@ export function HelpPageClient({ userGuideContent }: HelpPageClientProps) {
               Every item in the sidebar, grouped the same way — what to do on each page, and what tells you it worked.
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-              {PLATFORM_GUIDES.map(({ section, items }) => (
+              {q !== "" && filteredGuides.length === 0 && (
+                <p style={{ fontSize: 12, color: "var(--text-3)" }}>No pages match &quot;{query}&quot;.</p>
+              )}
+              {filteredGuides.map(({ section, items }) => (
                 <div key={section}>
                   <div style={{ ...SECTION_TITLE, fontSize: 11, color: "var(--text-3)", marginBottom: 10 }}>{section}</div>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 10 }}>
-                    {items.map(({ route, label, icon: Icon, color, doThis, check }) => (
+                  {/* Divided list, not a card grid (07-Aug-2026: the previous
+                      auto-fill(minmax(300px,1fr)) grid packed a different
+                      card count per row depending on viewport width, and
+                      each card's height varied with its description length
+                      -- adjacent cards in the same row rarely lined up,
+                      reading as "boxy gaps." A single-column list with row
+                      dividers has no row-packing to go ragged and reads
+                      cleaner for reference content besides. */}
+                  <div style={{ borderRadius: 8, border: "1px solid hsl(var(--border))", overflow: "hidden" }}>
+                    {items.map(({ route, label, icon: Icon, color, doThis, check }, i) => (
                       <a
                         key={route}
                         href={route}
                         style={{
-                          display: "flex", gap: 12, padding: "12px 14px", borderRadius: 8,
-                          background: "hsl(var(--card))", border: "1px solid hsl(var(--border))",
+                          display: "flex", gap: 12, padding: "12px 14px",
+                          background: "hsl(var(--card))",
+                          borderTop: i === 0 ? "none" : "1px solid hsl(var(--border))",
                           textDecoration: "none",
                         }}
                       >
@@ -441,7 +508,7 @@ export function HelpPageClient({ userGuideContent }: HelpPageClientProps) {
                         }}>
                           <Icon style={{ width: 15, height: 15, color }} />
                         </div>
-                        <div>
+                        <div style={{ minWidth: 0, flex: 1 }}>
                           <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-1)", marginBottom: 3 }}>
                             {label}
                             <span style={{ fontSize: 11, color: "var(--text-3)", marginLeft: 8, fontWeight: 400 }}>{route}</span>
@@ -514,7 +581,10 @@ export function HelpPageClient({ userGuideContent }: HelpPageClientProps) {
           <section id="help-troubleshooting" style={{ ...CARD, scrollMarginTop: 16 }}>
             <h2 style={SECTION_TITLE}>❓ Troubleshooting</h2>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16 }}>
-              {TROUBLESHOOTING.map(({ title, icon: Icon, color, items }) => (
+              {q !== "" && filteredTroubleshooting.length === 0 && (
+                <p style={{ fontSize: 12, color: "var(--text-3)", gridColumn: "1 / -1" }}>No topics match &quot;{query}&quot;.</p>
+              )}
+              {filteredTroubleshooting.map(({ title, icon: Icon, color, items }) => (
                 <div key={title}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                     <Icon style={{ width: 14, height: 14, color }} />
@@ -533,16 +603,42 @@ export function HelpPageClient({ userGuideContent }: HelpPageClientProps) {
           {/* FAQ */}
           <section id="help-faq" style={{ ...CARD, scrollMarginTop: 16 }}>
             <h2 style={SECTION_TITLE}>❔ Frequently Asked Questions</h2>
-            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              {FAQS.map(({ q, a }) => (
-                <div key={q} style={{ borderBottom: "1px solid hsl(var(--border))", paddingBottom: 16 }}>
-                  <div style={{ display: "flex", gap: 10, marginBottom: 6 }}>
-                    <HelpCircle style={{ width: 15, height: 15, color: "#0EA5E9", flexShrink: 0, marginTop: 1 }} />
-                    <span style={{ fontSize: 14, fontWeight: 600, color: "var(--text-1)" }}>{q}</span>
+            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              {q !== "" && filteredFaqs.length === 0 && (
+                <p style={{ fontSize: 12, color: "var(--text-3)" }}>No questions match &quot;{query}&quot;.</p>
+              )}
+              {/* Accordion, not always-open paragraphs (Redesign Phase 6,
+                  07-Aug-2026) -- same 7 real questions/answers, collapsed by
+                  default so the page doesn't render all 7 full answers at
+                  once. */}
+              {filteredFaqs.map(({ q: question, a }) => {
+                const isOpen = openFaq === question;
+                return (
+                  <div key={question} style={{ borderBottom: "1px solid hsl(var(--border))" }}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? null : question)}
+                      aria-expanded={isOpen}
+                      style={{
+                        width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10,
+                        padding: "12px 0", background: "transparent", border: "none", cursor: "pointer", textAlign: "left",
+                      }}
+                    >
+                      <span style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+                        <HelpCircle style={{ width: 15, height: 15, color: "#0EA5E9", flexShrink: 0, marginTop: 1 }} aria-hidden="true" />
+                        <span style={{ fontSize: 14, fontWeight: 600, color: "var(--text-1)" }}>{question}</span>
+                      </span>
+                      <ChevronDown
+                        style={{ width: 15, height: 15, color: "var(--text-3)", flexShrink: 0, transform: isOpen ? "rotate(180deg)" : "none", transition: "transform 150ms" }}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    {isOpen && (
+                      <p style={{ fontSize: 13, color: "var(--text-3)", lineHeight: 1.6, margin: "0 0 14px 25px" }}>{a}</p>
+                    )}
                   </div>
-                  <p style={{ fontSize: 13, color: "var(--text-3)", lineHeight: 1.6, marginLeft: 25 }}>{a}</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         </>

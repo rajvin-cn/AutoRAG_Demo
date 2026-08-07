@@ -135,7 +135,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: "System Health",  href: "/health",           icon: HeartPulse, match: "/health"   },
       { label: "Settings",       href: "/settings/profile", icon: Settings,   match: "/settings" },
-      { label: "Help & Learning", href: "/help",            icon: HelpCircle, match: "/help"     },
+      { label: "Help & Documentation", href: "/help",       icon: HelpCircle, match: "/help"     },
     ],
   },
 ];

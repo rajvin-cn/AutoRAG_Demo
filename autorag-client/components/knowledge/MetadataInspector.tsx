@@ -7,7 +7,7 @@
  */
 
 import { Card } from "@/components/ui/card";
-import { relativeTime, displayUser } from "@/lib/format";
+import { formatExactTimestamp, displayUser } from "@/lib/format";
 import { formatBytes } from "@/lib/knowledge";
 import type { DocumentDetail } from "@/types";
 
@@ -27,7 +27,7 @@ export function MetadataInspector({ detail }: MetadataInspectorProps) {
           <dl className="grid grid-cols-2 gap-x-6 gap-y-3">
             <Field label="Document" value={detail.file_name} />
             <Field label="Uploaded By" value={displayUser(detail.uploaded_by)} />
-            <Field label="Upload Time" value={relativeTime(detail.uploaded_at)} />
+            <Field label="Upload Time" value={formatExactTimestamp(detail.uploaded_at)} />
             <Field label="File Type" value={detail.mime_type} />
             <Field label="Index Status" value={detail.status} />
             <Field label="Indexed Chunks" value={`${detail.indexed_chunks}/${detail.chunk_count} indexed`} />

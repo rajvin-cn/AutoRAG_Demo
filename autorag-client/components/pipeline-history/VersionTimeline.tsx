@@ -9,7 +9,7 @@
  */
 
 import { Card } from "@/components/ui/card";
-import { relativeTime } from "@/lib/format";
+import { Timestamp } from "@/components/ui/timestamp";
 import { formatScore, scoreColorClasses } from "@/lib/score";
 import type { PipelineVersionSummary } from "@/types";
 
@@ -44,7 +44,7 @@ export function VersionTimeline({ versions, currentVersionNumber }: VersionTimel
                   )}
                 </div>
                 <p className="text-[11px] text-text-3">
-                  {version.created_at ? relativeTime(version.created_at) : "—"}
+                  <Timestamp iso={version.created_at} />
                 </p>
                 {isCurrent && (
                   <p className="mt-1 text-caption uppercase tracking-wide text-accent">Current</p>

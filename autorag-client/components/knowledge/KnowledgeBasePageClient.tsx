@@ -30,12 +30,12 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
-import { Layers, Sparkles, FileText } from "lucide-react";
+import { Layers, Sparkles, FileText, LayoutDashboard, FolderOpen, Search, Tag, HeartPulse } from "lucide-react";
 
 import { apiClient } from "@/services/api-client";
 import { usePipelines } from "@/hooks/use-pipelines";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
+import { Tabs } from "@/components/ui/tabs";
 import { SemanticSearch } from "@/components/knowledge/SemanticSearch";
 import { ChunkResultList } from "@/components/knowledge/ChunkResultList";
 import { AiSummaryPanel } from "@/components/knowledge/AiSummaryPanel";
@@ -52,7 +52,6 @@ import {
   computeIndexHealth,
   deriveCollections,
   statusDistribution,
-  formatBytes,
 } from "@/lib/knowledge";
 import { relativeTime } from "@/lib/format";
 import type { Document, DocumentDetail, RetrievedChunk, RetrievalStage } from "@/types";
@@ -142,79 +141,71 @@ export function KnowledgeBasePageClient() {
   // partly-overlapping card rows (direct product review's hero redesign:
   // "never duplicate content already shown below"). Both are removed from
   // the Overview tab body below; this is now their one home.
+  // Real Indexed/Processing/Failed document breakdown (computeIndexHealth,
+  // already backing the Health tab's IndexHealthCard below) replaces the
+  // previous flat "Documents" total -- answers "is my knowledge base
+  // healthy?" at a glance instead of just "how many documents exist"
+  // (Redesign Phase 4, 07-Aug-2026).
   const heroMetrics: WorkspaceHeroMetric[] = docsLoading
     ? [{ label: "Documents", value: "—" }]
     : [
-        { label: "Documents", value: stats.totalDocuments },
-        { label: "Collections", value: collections.length },
+        { label: "Indexed", value: health.indexedDocuments },
+        { label: "Processing", value: health.pendingDocuments },
+        { label: "Failed", value: health.failedDocuments },
         { label: "Total Chunks", value: stats.totalChunks.toLocaleString() },
         { label: "Retrieval Readiness", value: `${Math.round(stats.retrievalReadiness * 100)}%` },
-        { label: "Storage Used", value: formatBytes(stats.storageBytes) },
         { label: "Last Upload", value: relativeTime(stats.lastUploadedAt) },
       ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <WorkspaceHero
         category="Knowledge"
         title="Knowledge Base"
-        description="Central hub for managing, organizing, and exploring enterprise knowledge. Documents are indexed here after ingestion and become available for semantic retrieval and AI-powered search."
+        description="Manage documents, search indexed knowledge, and monitor retrieval readiness."
+        primaryCta={{ href: "/documents", label: "Upload Documents" }}
+        chips={
+          <>
+            <button
+              type="button"
+              onClick={() => setTab("search")}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-700 bg-stone-800/90 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-stone-700/90"
+            >
+              <Search className="h-3 w-3" aria-hidden="true" />
+              Search
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("collections")}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-700 bg-stone-800/90 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-stone-700/90"
+            >
+              <FolderOpen className="h-3 w-3" aria-hidden="true" />
+              Collections
+            </button>
+          </>
+        }
         snapshotTitle="Knowledge Summary"
         metrics={heroMetrics}
       />
 
-      <div className="flex flex-wrap gap-1 border-b border-border text-xs">
-        {(
-          [
-            ["overview", "Overview"],
-            ["collections", "Collections"],
-            ["documents", "Indexed Documents"],
-            ["search", "Semantic Search"],
-            ["metadata", "Metadata"],
-            ["health", "Index Health"],
-          ] as [Tab, string][]
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            onClick={() => setTab(key)}
-            className={`border-b-[3px] px-3 py-2 transition-colors motion-safe:duration-150 ${
-              tab === key ? "border-accent font-bold text-foreground" : "border-transparent font-medium text-text-3 hover:text-foreground"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        tabs={[
+          { key: "overview", label: "Overview", icon: LayoutDashboard },
+          { key: "collections", label: "Collections", icon: FolderOpen, status: docsLoading ? undefined : `${collections.length}` },
+          { key: "documents", label: "Indexed Documents", icon: FileText, status: docsLoading ? undefined : `${stats.indexedDocuments}` },
+          { key: "search", label: "Semantic Search", icon: Search },
+          { key: "metadata", label: "Metadata", icon: Tag },
+          { key: "health", label: "Index Health", icon: HeartPulse, status: docsLoading ? undefined : health.status },
+        ]}
+        active={tab}
+        onChange={setTab}
+      />
 
       {tab === "overview" && (
         <div className="space-y-4">
-          <p className="text-xs text-text-3">
-            Explore your indexed knowledge from one place: search it with real questions, upload
-            new documents for ingestion, or browse how existing documents are grouped into
-            collections.
+          <p className="text-body text-text-3">
+            Documents are grouped into collections and become searchable once indexed.
           </p>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => setTab("search")}
-              className="rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent-light"
-            >
-              Search Knowledge
-            </button>
-            <Link
-              href="/documents"
-              className="rounded-md border border-border bg-accent/5 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent/10"
-            >
-              Upload Documents
-            </Link>
-            <button
-              type="button"
-              onClick={() => setTab("collections")}
-              className="rounded-md border border-border bg-accent/5 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent/10"
-            >
-              Browse Collections
-            </button>
-          </div>
         </div>
       )}
 

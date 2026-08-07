@@ -173,17 +173,20 @@ export function PlaygroundPageClient() {
         snapshotFooter={result ? undefined : "Run a query below to see live results."}
       />
 
-      {/* Sandbox banner */}
-      <div style={{
-        padding: "10px 16px", borderRadius: 8,
-        background: "rgba(245,158,11,0.06)", border: "1px solid rgba(245,158,11,0.20)",
-        display: "flex", alignItems: "center", gap: 8,
-      }}>
-        <FlaskConical style={{ width: 14, height: 14, color: "#F59E0B", flexShrink: 0 }} />
-        <span style={{ fontSize: 12, color: "#F59E0B" }}>
-          Sandbox mode — doesn&apos;t change production, doesn&apos;t create an evaluation run, doesn&apos;t affect the
-          Unified Score, doesn&apos;t trigger deployment. Safe for experimentation.
+      {/* Sandbox status badges (Redesign Phase 4, 07-Aug-2026) -- replaces a
+          single verbose sentence with the same information as compact,
+          scannable chips per direct review. */}
+      <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-amber-700">
+          <FlaskConical className="h-3 w-3" aria-hidden="true" />
+          Sandbox
         </span>
+        {["No Deployment", "No Unified Score", "No Production Changes"].map((label) => (
+          <span key={label} className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-text-3">
+            <span className="text-emerald-600" aria-hidden="true">✓</span>
+            {label}
+          </span>
+        ))}
       </div>
 
       {/* Config panel */}
@@ -441,15 +444,21 @@ export function PlaygroundPageClient() {
           </div>
         </>
       ) : !loading && (
-        <div style={{ ...CARD, textAlign: "center", padding: 40 }}>
-          <FlaskConical style={{ width: 32, height: 32, color: "var(--text-3)", margin: "0 auto 12px" }} />
-          <div style={{ fontSize: 15, fontWeight: 600, color: "var(--text-1)", marginBottom: 6 }}>
-            Welcome to Query Playground
+        <div style={{ ...CARD, textAlign: "center", padding: 32 }}>
+          {/* Workflow strip replaces the previous long paragraph (Redesign
+              Phase 4, 07-Aug-2026) -- shows the real flow this page runs
+              (retrieve -> answer -> optionally evaluate), not an aspirational
+              step ("LLM Review") this page doesn't actually perform. */}
+          <div className="mb-4 flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-semibold text-text-3">
+            {["Question", "Retrieval", "Generated Answer", "Run Evaluation"].map((step, i, arr) => (
+              <span key={step} className="flex items-center gap-1.5">
+                <span className="rounded-full border border-border bg-accent/5 px-2.5 py-1">{step}</span>
+                {i < arr.length - 1 && <ArrowRight className="h-3 w-3" aria-hidden="true" />}
+              </span>
+            ))}
           </div>
-          <div style={{ fontSize: 13, color: "var(--text-3)", marginBottom: 14, maxWidth: 480, marginLeft: "auto", marginRight: "auto", lineHeight: 1.6 }}>
-            Use this sandbox to test how your pipeline retrieves information and generates answers
-            before running a formal evaluation. Enter a question, review the retrieved chunks,
-            inspect the generated answer, and if you&apos;re satisfied, run a full evaluation.
+          <div style={{ fontSize: 13, color: "var(--text-3)", marginBottom: 14 }}>
+            Test retrieval and generation in a safe sandbox before running a formal evaluation.
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8 }}>
             {["What was the company's revenue in FY2025?", "Summarize the chairman's message.", "What are the major risk factors?"].map(

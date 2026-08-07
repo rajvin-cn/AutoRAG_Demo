@@ -10,6 +10,8 @@ import { nextStep } from "@/components/dashboard/WelcomeHero";
 import type { JourneyProgress } from "@/components/dashboard/JourneySteps";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
+import { PipelineJourneyStepper } from "@/components/shared/PipelineJourneyStepper";
+import { StatusPill } from "@/components/ui/status-pill";
 import type { AIInsight } from "@/lib/ai-insights";
 import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
 import { usePipelines } from "@/hooks/use-pipelines";
@@ -218,12 +220,41 @@ export function DashboardView() {
         metrics={snapshotMetrics}
       />
 
+      {/* Platform Health strip (Redesign Phase 4, 07-Aug-2026) -- one real
+          status word plus the real operational counts already computed
+          above, so "is the platform healthy / what needs attention" is
+          answerable without reading the AI Summary sentence below it. */}
+      <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card px-5 py-3">
+        <StatusPill
+          status={observabilityHealthy === null ? "idle" : observabilityHealthy && alertCount === 0 ? "success" : alertCount > 0 ? "warning" : "error"}
+          label={observabilityHealthy === null ? "Checking…" : observabilityHealthy && alertCount === 0 ? "Platform Healthy" : `${alertCount} Pipeline${alertCount === 1 ? "" : "s"} Need Attention`}
+        />
+        <span className="text-xs text-text-3">
+          <span className="font-mono font-bold text-foreground">{isLoading ? "—" : kpis.activeCount}</span> ready ·{" "}
+          <span className="font-mono font-bold text-foreground">{isLoading ? "—" : kpis.pendingHitl}</span> pending approval ·{" "}
+          <span className="font-mono font-bold text-foreground">{isLoading ? "—" : kpis.evaluationsToday}</span> evaluations today
+        </span>
+      </div>
+
       {/* AI Platform Summary -- answers "what should I do next?" in one
           sentence (02-Aug-2026 review), synthesized from the same real
           journey/alert data the rest of the page already computes. */}
       {dashboardInsight && (
         <AIInsightsCard provider={dashboardInsightsProvider} sources={["Pipelines", "Observer"]} />
       )}
+
+      {/* Pipeline Lifecycle -- real completion state from the same `progress`
+          flags the journey CTA above already derives (never a fabricated
+          "in progress" step this page can't observe). */}
+      <PipelineJourneyStepper
+        steps={[
+          { label: "Create", done: progress.hasPipeline, current: !progress.hasPipeline },
+          { label: "Upload", done: progress.hasDocuments, current: progress.hasPipeline && !progress.hasDocuments },
+          { label: "Evaluate", done: progress.hasEvaluation, current: progress.hasDocuments && !progress.hasEvaluation },
+          { label: "Deploy", done: progress.hasDeployment, current: progress.hasEvaluation && !progress.hasDeployment },
+          { label: "Monitor", done: false, current: progress.hasDeployment },
+        ]}
+      />
 
       {/* Needs attention — the one place real detail stays on the Dashboard,
           because it's an action queue ("is attention required?"), not a

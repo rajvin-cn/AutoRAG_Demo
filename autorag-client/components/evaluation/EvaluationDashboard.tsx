@@ -9,7 +9,10 @@ import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
 import { deriveSingleEvalInsights } from "@/lib/evaluation-insights";
 import type { ScoreResult } from "@/types";
 
+import { History } from "lucide-react";
 import { SectionCard } from "@/components/ui/section-card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { WorkflowPageShell } from "@/components/layout/WorkflowPageShell";
 import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
 import { PipelineJourneyStepper } from "@/components/shared/PipelineJourneyStepper";
 import { ExportReportButton } from "@/components/evaluation/ExportReportButton";
@@ -152,7 +155,16 @@ export function EvaluationDashboard() {
     // "Run Evaluation" tab, directly below that component's single shared
     // PageHeader ("Evaluation Center"). A second nested header here duplicated
     // it (25-Jul-2026 fix, per external review feedback).
-    <div className="space-y-6">
+    <WorkflowPageShell
+      purpose="Test one question against your pipeline and inspect retrieval quality before running a full batch evaluation."
+      benefits={[
+        { label: "Retrieval Quality" },
+        { label: "Answer Quality" },
+        { label: "Faithfulness" },
+        { label: "Context Recall" },
+        { label: "Unified Score" },
+      ]}
+    >
       {/* One-click run — no run_id needed */}
       <RunEvaluationPanel
         onScoreLoaded={(id, result, query) => {
@@ -323,13 +335,15 @@ export function EvaluationDashboard() {
           {score?.pipeline_id ? (
             <EvalHistoryChart history={history} />
           ) : (
-            <p className="py-8 text-center text-sm text-text-3">
-              Run an evaluation above to see this pipeline&apos;s real score history.
-            </p>
+            <EmptyState
+              icon={History}
+              title="No Evaluations Yet"
+              description="Run your first evaluation above to establish a quality baseline for this pipeline."
+            />
           )}
         </div>
       </section>
-    </div>
+    </WorkflowPageShell>
   );
 }
 

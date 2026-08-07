@@ -30,9 +30,14 @@ import Link from "next/link";
 
 import { SectionCard } from "@/components/ui/section-card";
 import { StatCard } from "@/components/ui/stat-card";
+import { Tabs } from "@/components/ui/tabs";
+import { EmptyState } from "@/components/ui/empty-state";
+import { StatusPill } from "@/components/ui/status-pill";
 import { EvaluationDashboard } from "@/components/evaluation/EvaluationDashboard";
 import { useEvaluationKpiMetrics } from "@/components/evaluation/EvaluationKpiStrip";
 import { WorkspaceHero } from "@/components/layout/WorkspaceHero";
+import { PipelineContextBar } from "@/components/layout/PipelineContextBar";
+import { WorkflowPageShell } from "@/components/layout/WorkflowPageShell";
 import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
 import { ResultDetailDrawer } from "@/components/evaluation/golden/ResultDetailDrawer";
 import { VersionHistoryTable } from "@/components/optimizer/VersionHistoryTable";
@@ -134,10 +139,17 @@ export function EvaluationCenterClient() {
       .catch(() => setPipelines([]));
   }, []);
 
-  const { metrics: evalMetrics } = useEvaluationKpiMetrics(pipelineId);
+  const { metrics: evalMetrics, detail, batchCount } = useEvaluationKpiMetrics(pipelineId);
+
+  // Real, already-loaded status text per tab -- never a fabricated count.
+  // Only tabs backed by data this shell has already fetched get a status
+  // line; every other tab renders its icon + label alone.
+  const tabStatus: Partial<Record<CenterTab, string>> = {
+    batch: batchCount !== null ? `${batchCount} run${batchCount === 1 ? "" : "s"}` : undefined,
+  };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <WorkspaceHero
         category="Evaluation"
         title="Evaluation Center"
@@ -146,42 +158,27 @@ export function EvaluationCenterClient() {
         metrics={evalMetrics}
       />
 
-      {pipelines.length > 0 && (
-        <div className="flex items-center justify-end gap-2">
-          <label htmlFor="evaluation-pipeline-select" className="text-xs font-medium text-text-3">
-            Pipeline
-          </label>
-          <select
-            id="evaluation-pipeline-select"
-            value={pipelineId}
-            onChange={(e) => setPipelineId(e.target.value)}
-            className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground"
-          >
-            {pipelines.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </div>
+      <PipelineContextBar
+        pipelines={pipelines}
+        selectedId={pipelineId}
+        onSelect={setPipelineId}
+        pipeline={detail?.pipeline ?? null}
+        documentCount={null}
+      />
+
+      <Tabs
+        tabs={TABS.map((t) => ({ ...t, status: tabStatus[t.key] }))}
+        active={tab}
+        onChange={setTab}
+      />
+
+      {/* Transitional: Phase 2 replaces this with each tab's own WorkflowPageShell
+          purpose line (never duplicated elsewhere on that tab). Kept here only for
+          the tabs not yet migrated, so removing the old tab bar doesn't silently
+          drop way-finding text before its replacement lands. */}
+      {!["batch", "failed", "compare", "live"].includes(tab) && (
+        <p className="text-body text-text-3">{TAB_DESCRIPTIONS[tab]}</p>
       )}
-
-      <div className="flex flex-wrap gap-1 border-b border-border text-xs">
-        {TABS.map(({ key, label, icon: Icon }) => (
-          <button
-            key={key}
-            onClick={() => setTab(key)}
-            className={`flex items-center gap-1.5 border-b-[3px] px-3 py-2 transition-colors motion-safe:duration-150 ${
-              tab === key ? "border-accent font-bold text-foreground" : "border-transparent font-medium text-text-3 hover:text-foreground"
-            }`}
-          >
-            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <p className="text-xs text-text-3">{TAB_DESCRIPTIONS[tab]}</p>
 
       {tab === "overview" && <OverviewTab pipelineId={pipelineId} />}
       {tab === "run" && <EvaluationDashboard />}
@@ -358,38 +355,31 @@ function BatchRunsTab({ pipelineId }: { pipelineId: string }) {
   };
 
   return (
-    <div className="space-y-4">
-      <SectionCard
-        title="Start a Batch Run"
-        description="A Batch Run evaluates every approved golden question in a published dataset version against the selected pipeline in one job."
-      >
+    <WorkflowPageShell
+      purpose="Evaluate an entire Golden Dataset against the selected pipeline and measure quality, retrieval performance, latency, cost, and Unified Score."
+      benefits={[
+        { label: "Unified Score" },
+        { label: "RAGAS Metrics" },
+        { label: "LLM Judge Analysis" },
+        { label: "Retrieval Diagnostics" },
+        { label: "Deployment Readiness" },
+      ]}
+    >
+      <SectionCard title="Start a Batch Run">
         {error && (
           <div role="alert" className="mb-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-xs text-rose-700">
             {error}
           </div>
         )}
         {datasetsLoaded && datasets.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-border bg-card px-4 py-6 text-center">
-            <p className="text-xs font-semibold text-foreground">No Evaluation Datasets found.</p>
-            <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-text-3">
-              Batch Evaluation runs a pipeline against every question in a published Golden
-              Dataset — create one or import questions from a CSV/JSON/JSONL file to get started.
-            </p>
-            <div className="mt-3 flex justify-center gap-2">
-              <Link
-                href="/datasets"
-                className="rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-white transition-colors motion-safe:duration-200 hover:bg-amber-600"
-              >
-                Create Dataset
-              </Link>
-              <Link
-                href="/datasets"
-                className="rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground transition-colors motion-safe:duration-200 hover:bg-surface-subtle"
-              >
-                Import Dataset
-              </Link>
-            </div>
-          </div>
+          <EmptyState
+            icon={ListChecks}
+            title="No Golden Dataset Available"
+            description="Batch Evaluation requires a published Golden Dataset."
+            whatYoullGet={["Unified Score", "RAGAS Metrics", "Retrieval Diagnostics", "Deployment Readiness"]}
+            cta={{ label: "Create Dataset", href: "/datasets" }}
+            secondaryCta={{ label: "Import Dataset", href: "/datasets" }}
+          />
         ) : (
           <>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -474,9 +464,14 @@ function BatchRunsTab({ pipelineId }: { pipelineId: string }) {
         )}
       </SectionCard>
 
-      <SectionCard title="Batch Run Queue" description="All batch runs for this pipeline, most recent first">
+      <SectionCard title="Batch Run History" description="Every Batch Evaluation for this pipeline appears here.">
         {runs.length === 0 && (
-          <p className="text-xs text-text-3">No batch runs yet. Start one above using a published dataset version.</p>
+          <EmptyState
+            icon={ListChecks}
+            title="No Batch Evaluations Yet"
+            description="Create or publish a Golden Dataset, then run your first Batch Evaluation to establish a quality baseline."
+            cta={{ label: "Create Dataset", href: "/datasets" }}
+          />
         )}
         <div className="space-y-2">
           {runs.map((r) => (
@@ -502,7 +497,7 @@ function BatchRunsTab({ pipelineId }: { pipelineId: string }) {
           ))}
         </div>
       </SectionCard>
-    </div>
+    </WorkflowPageShell>
   );
 }
 
@@ -534,46 +529,64 @@ function LiveMonitorTab({ pipelineId }: { pipelineId: string }) {
     return () => clearInterval(interval);
   }, [selectedRunId]);
 
+  const completed = results.filter((r) => r.status === "completed").length;
+  const remaining = results.length - completed;
+
   return (
-    <SectionCard
-      title="Live Monitoring"
-      description="Track a running batch evaluation's per-question progress as it completes"
-      actions={
-        <div>
-          <FieldLabel htmlFor="live-run-select">Running Evaluation</FieldLabel>
-          <select
-            id="live-run-select"
-            value={selectedRunId}
-            onChange={(e) => setSelectedRunId(e.target.value)}
-            className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs text-foreground"
-          >
-            <option value="">Select a running evaluation…</option>
-            {runs.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.id.slice(0, 8)}
-              </option>
-            ))}
-          </select>
-        </div>
-      }
-    >
-      {!selectedRunId && (
-        <div className="py-2">
-          <p className="text-xs text-text-3">No evaluation is currently running for this pipeline.</p>
-          <Link href="/evaluation?tab=batch" className="mt-2 inline-block text-xs font-medium text-accent hover:underline">
-            Start a Batch Evaluation →
-          </Link>
-        </div>
-      )}
-      <div className="space-y-1">
-        {results.map((r) => (
-          <div key={r.id} className="flex items-center justify-between border-b border-border py-1.5 text-xs last:border-0">
-            <span className="font-mono text-text-3">{r.golden_question_id.slice(0, 8)}</span>
-            <StatusBadge status={r.status} />
+    <WorkflowPageShell purpose="Track evaluation progress in real time and monitor pipeline execution, question completion, and failures.">
+      <SectionCard
+        title="Monitoring Overview"
+        actions={
+          runs.length > 0 && (
+            <div>
+              <FieldLabel htmlFor="live-run-select">Running Evaluation</FieldLabel>
+              <select
+                id="live-run-select"
+                value={selectedRunId}
+                onChange={(e) => setSelectedRunId(e.target.value)}
+                className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs text-foreground"
+              >
+                <option value="">Select a running evaluation…</option>
+                {runs.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.id.slice(0, 8)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )
+        }
+      >
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <StatCard label="Running Jobs" value={String(runs.length)} />
+          <StatCard label="Questions Completed" value={selectedRunId ? String(completed) : "—"} />
+          <StatCard label="Questions Remaining" value={selectedRunId ? String(remaining) : "—"} />
+          <div className="flex items-center">
+            <StatusPill status={selectedRunId ? "running" : "idle"} label={selectedRunId ? "Running" : "Idle"} />
           </div>
-        ))}
-      </div>
-    </SectionCard>
+        </div>
+      </SectionCard>
+
+      <SectionCard title="Live Progress">
+        {!selectedRunId ? (
+          <EmptyState
+            icon={Activity}
+            title="No Batch Evaluation Running"
+            description="Start a Batch Evaluation to monitor progress in real time."
+            cta={{ label: "Start Batch Evaluation", href: "/evaluation?tab=batch" }}
+          />
+        ) : (
+          <div className="space-y-1">
+            {results.map((r) => (
+              <div key={r.id} className="flex items-center justify-between border-b border-border py-1.5 text-xs last:border-0">
+                <span className="font-mono text-text-3">{r.golden_question_id.slice(0, 8)}</span>
+                <StatusBadge status={r.status} />
+              </div>
+            ))}
+          </div>
+        )}
+      </SectionCard>
+    </WorkflowPageShell>
   );
 }
 
@@ -907,10 +920,40 @@ function FailedQuestionsTab({ pipelineId }: { pipelineId: string }) {
     }
   };
 
+  const totalQuestions = summary
+    ? Object.values(summary.summary.counts_by_status).reduce((sum, n) => sum + (n ?? 0), 0)
+    : null;
+  const worstQuestion = summary?.worst_scoring[0];
+
   return (
+    <WorkflowPageShell
+      purpose="Identify why evaluation questions failed and understand whether the issue comes from retrieval, grounding, or answer generation."
+      benefits={[
+        { label: "Find retrieval failures" },
+        { label: "Detect hallucinations" },
+        { label: "Identify poor context" },
+        { label: "Prioritize fixes" },
+      ]}
+      contextSummary={
+        summary && (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            <StatCard label="Questions" value={totalQuestions ?? "—"} />
+            <StatCard label="Failures" value={summary.summary.low_score_count} />
+            <StatCard
+              label="Avg Score"
+              value={summary.summary.average_unified_score !== null ? summary.summary.average_unified_score.toFixed(2) : "—"}
+            />
+            <StatCard
+              label="Faithfulness"
+              value={summary.summary.metric_averages?.faithfulness != null ? summary.summary.metric_averages.faithfulness.toFixed(2) : "—"}
+            />
+            <StatCard label="Worst Question" value={worstQuestion ? worstQuestion.golden_question_id.slice(0, 8) : "—"} />
+          </div>
+        )
+      }
+    >
     <SectionCard
-      title="Failure Analysis"
-      description="Review the lowest-scoring evaluation questions from a completed run and approve or reject them"
+      title="Failed Questions"
       actions={
         <div>
           <FieldLabel htmlFor="failed-run-select">Completed Evaluation</FieldLabel>
@@ -935,9 +978,16 @@ function FailedQuestionsTab({ pipelineId }: { pipelineId: string }) {
           {error}
         </div>
       )}
-      {!summary && <p className="text-xs text-text-3">Select a completed evaluation above to review its lowest-scoring questions.</p>}
+      {!summary && (
+        <EmptyState
+          icon={AlertTriangle}
+          title="No Evaluation Selected"
+          description="Failure Analysis requires a completed evaluation run."
+          whatYoullGet={["Review lowest-scoring questions", "Inspect retrieved evidence", "Identify root causes"]}
+        />
+      )}
       {summary && summary.worst_scoring.length === 0 && (
-        <p className="text-xs text-text-3">
+        <p className="text-body text-text-3">
           No failed questions. Questions that fall below your evaluation threshold will appear here.
         </p>
       )}
@@ -971,6 +1021,7 @@ function FailedQuestionsTab({ pipelineId }: { pipelineId: string }) {
 
       <ResultDetailDrawer batchEvaluationId={drawerId} onClose={() => setDrawerId(null)} />
     </SectionCard>
+    </WorkflowPageShell>
   );
 }
 
@@ -1005,17 +1056,55 @@ function CompareRunsTab({ pipelineId }: { pipelineId: string }) {
   const [latest, previous] = sortedVersions;
 
   return (
-    <SectionCard
-      title="Run Comparison"
-      description="Compare evaluation results across different versions of this pipeline to measure improvements or regressions"
-      actions={
-        latest && previous ? (
-          <ExportComparisonReportButton pipelineName={pipelineName} versionA={previous} versionB={latest} />
-        ) : undefined
+    <WorkflowPageShell
+      purpose="Verify improvements between pipeline versions before deployment."
+      benefits={[
+        { label: "Measure quality improvements" },
+        { label: "Detect regressions" },
+        { label: "Compare Unified Scores" },
+        { label: "Select the best version" },
+      ]}
+      contextSummary={
+        latest && (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <StatCard label="Current Version" value={`v${currentVersion}`} />
+            <StatCard label="Latest Score" value={latest.unified_score !== null ? latest.unified_score.toFixed(2) : "—"} />
+            <StatCard
+              label="Improvement"
+              value={
+                previous && latest.unified_score !== null && previous.unified_score !== null
+                  ? (latest.unified_score - previous.unified_score >= 0 ? "+" : "") +
+                    (latest.unified_score - previous.unified_score).toFixed(2)
+                  : "—"
+              }
+            />
+            <StatCard label="Versions Tracked" value={versions.length} />
+          </div>
+        )
       }
     >
-      <VersionHistoryTable pipelineId={pipelineId} versions={versions} currentVersion={currentVersion} />
-    </SectionCard>
+      <SectionCard
+        title="Run Comparison"
+        actions={
+          latest && previous ? (
+            <ExportComparisonReportButton pipelineName={pipelineName} versionA={previous} versionB={latest} />
+          ) : undefined
+        }
+      >
+        {versions.length === 0 ? (
+          <EmptyState
+            icon={GitCompare}
+            title="No Pipeline Versions Available"
+            description="Version Comparison becomes available after creating a new pipeline version through the Improver or manual configuration changes."
+            whatYoullGet={["Compare Unified Score", "Compare RAGAS metrics", "View regressions"]}
+            cta={{ label: "Open Improver Workspace", href: "/improve" }}
+            secondaryCta={{ label: "View Pipeline History", href: `/pipelines/${pipelineId}/history` }}
+          />
+        ) : (
+          <VersionHistoryTable pipelineId={pipelineId} versions={versions} currentVersion={currentVersion} />
+        )}
+      </SectionCard>
+    </WorkflowPageShell>
   );
 }
 
@@ -1058,10 +1147,16 @@ function SettingsTab({ pipelineId }: { pipelineId: string }) {
   };
 
   return (
-    <SectionCard
-      title="Evaluation Configurations"
-      description="Create reusable evaluation configurations so future batch evaluations can use the same settings. Saving creates a new configuration rather than editing in place, so past runs stay reproducible."
+    <WorkflowPageShell
+      purpose="Create reusable evaluation profiles to standardize Batch Evaluations and keep experiments reproducible."
+      benefits={[
+        { label: "Standardize evaluations" },
+        { label: "Ensure reproducibility" },
+        { label: "Reuse settings" },
+        { label: "Compare pipelines consistently" },
+      ]}
     >
+      <SectionCard title="Configuration Builder">
       <div className="mb-1 grid grid-cols-1 gap-2 sm:grid-cols-4">
         <div>
           <FieldLabel htmlFor="config-name-input">Configuration Name</FieldLabel>
@@ -1117,24 +1212,41 @@ function SettingsTab({ pipelineId }: { pipelineId: string }) {
         </div>
       </div>
       {!name.trim() && (
-        <p className="mb-3 text-[11px] text-text-3">Enter a configuration name to enable creation.</p>
+        <p className="mb-3 text-label">Enter a configuration name to enable creation.</p>
       )}
+      </SectionCard>
 
-      {configs.length === 0 && (
-        <p className="text-xs text-text-3">
-          No saved configurations. Create reusable evaluation settings for future batch evaluations.
-        </p>
-      )}
-      <div className="space-y-1">
-        {configs.map((c) => (
-          <div key={c.id} className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-xs">
-            <span className="text-foreground">{c.name}</span>
-            <span className="text-text-3">
-              Top-K={c.top_k ?? "—"} · Chunk Size={c.chunk_size ?? "—"}
-            </span>
+      <SectionCard title="What a Configuration Includes">
+        <ul className="grid grid-cols-2 gap-x-6 gap-y-1 text-body text-text-3 sm:grid-cols-3">
+          <li>• Retrieval parameters (Top-K)</li>
+          <li>• Chunking settings</li>
+          <li>• Retriever strategy</li>
+          <li>• Reranker</li>
+          <li>• Embedding model</li>
+          <li>• LLM Judge settings</li>
+        </ul>
+      </SectionCard>
+
+      <SectionCard title="Saved Configurations" description="Reuse the same evaluation parameters across multiple Batch Evaluations.">
+        {configs.length === 0 ? (
+          <EmptyState
+            icon={Settings2}
+            title="No Configurations Available Yet"
+            description="Create your first configuration to establish a reusable evaluation standard."
+          />
+        ) : (
+          <div className="space-y-1">
+            {configs.map((c) => (
+              <div key={c.id} className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-xs">
+                <span className="text-foreground">{c.name}</span>
+                <span className="text-text-3">
+                  Top-K={c.top_k ?? "—"} · Chunk Size={c.chunk_size ?? "—"}
+                </span>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-    </SectionCard>
+        )}
+      </SectionCard>
+    </WorkflowPageShell>
   );
 }

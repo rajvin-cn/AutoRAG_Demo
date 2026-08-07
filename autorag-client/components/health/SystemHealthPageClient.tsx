@@ -79,7 +79,7 @@ export function SystemHealthPageClient() {
       <WorkspaceHero
         category="System"
         title="System Health"
-        description="Monitor the health of the AutoRAG platform and its supporting services. System Health provides real-time status for critical infrastructure, API responsiveness, and service availability. Auto-refreshes every 15 seconds."
+        description="Real-time status for infrastructure, API responsiveness, and service availability. Auto-refreshes every 15 seconds."
         snapshotTitle="System Overview"
         metrics={heroMetrics}
       />

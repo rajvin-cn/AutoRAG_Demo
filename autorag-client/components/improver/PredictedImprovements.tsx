@@ -61,7 +61,7 @@ export function PredictedImprovements({ score, hasProposedChanges }: PredictedIm
               </div>
             ))}
           </div>
-          <p className="mt-3 text-[11px] text-text-3">
+          <p className="mt-3 text-body text-text-3">
             Prediction only, not yet evaluated — direction, not a numeric target. Nothing in this
             platform predicts an exact post-optimization score for an unbuilt variant.
           </p>

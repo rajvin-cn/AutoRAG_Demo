@@ -119,7 +119,7 @@ export function RAGASMetrics({ metrics }: RAGASMetricsProps) {
                 </span>
               </div>
               <p className="mt-2 text-lg font-semibold text-text-3">Not available</p>
-              <p className="mt-1 text-[11px] leading-snug text-text-3">
+              <p className="mt-1 text-body leading-snug text-text-3">
                 No ground-truth reference answer was seeded for this run — Answer Correctness can
                 only be measured against a known-correct answer.
               </p>
@@ -196,7 +196,7 @@ export function RAGASMetrics({ metrics }: RAGASMetricsProps) {
             </div>
 
             <p className="mt-2 text-[10px] font-semibold uppercase tracking-wide text-text-3">Why?</p>
-            <p className="mt-0.5 text-[11px] leading-snug text-text-2">
+            <p className="mt-0.5 text-body leading-snug text-text-2">
               {spec.reason(value, blocked, belowTarget)}
             </p>
           </div>

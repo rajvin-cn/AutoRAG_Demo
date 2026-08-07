@@ -64,7 +64,7 @@ export function IngestionEvidence({ document, documentsLoading, entry }: Ingesti
         </div>
       )}
       {!document && !documentsLoading && (
-        <p className="mt-2 text-[11px] italic text-muted-foreground">
+        <p className="mt-2 text-body italic text-muted-foreground">
           No matching document evidence found for this run.
         </p>
       )}

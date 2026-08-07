@@ -24,6 +24,7 @@ import {
 import type { ExperimentRecord } from "@/lib/experiments";
 import type { ExperimentApiRecord } from "@/types";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
+import { WorkflowPageShell } from "@/components/layout/WorkflowPageShell";
 import { formatScorePercent } from "@/lib/score";
 import { formatLatency } from "@/lib/format";
 import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
@@ -140,10 +141,19 @@ export function ExperimentsPageClient() {
       <WorkspaceHero
         category="Evaluation"
         title="Experiments"
-        description="Compare experiments, benchmark retrieval and answer quality, analyze performance metrics, and identify the best-performing pipeline for production deployment."
+        description="Compare pipeline configurations and identify the best-performing version for production."
         snapshotTitle="Experiment Summary"
         metrics={heroMetrics}
       />
+
+      <WorkflowPageShell
+        purpose="Track evaluation runs across configurations, then promote the best-performing pipeline to production."
+        benefits={[
+          { label: "Compare configurations" },
+          { label: "Benchmark quality and cost" },
+          { label: "Identify the best version" },
+        ]}
+      >
 
       {!loading && summary.total > 0 && (
         <>
@@ -224,6 +234,7 @@ export function ExperimentsPageClient() {
         </p>
         <PromotionPanel selected={selectedRecords} onPromote={handlePromote} />
       </div>
+      </WorkflowPageShell>
     </div>
   );
 }

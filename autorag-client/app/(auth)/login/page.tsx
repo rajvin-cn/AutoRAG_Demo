@@ -167,7 +167,7 @@ export default function LoginPage() {
             Your Pipelines, <br />
             <span className="text-gradient-primary">Watched Around the Clock</span>
           </h1>
-          <p className="mt-2 max-w-md text-[13px] leading-relaxed text-stone-300">
+          <p className="mt-2 max-w-md text-body leading-relaxed text-stone-300">
             Monitor, evaluate, improve, and deploy Retrieval-Augmented Generation pipelines with
             autonomous AI agents.
           </p>

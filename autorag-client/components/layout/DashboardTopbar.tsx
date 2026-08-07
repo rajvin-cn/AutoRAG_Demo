@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, LogOut, ChevronDown, Play } from "lucide-react";
+import { Menu, LogOut, ChevronDown, Play, User } from "lucide-react";
 import { useState } from "react";
 
 import { useHealth } from "@/hooks/use-health";
@@ -117,12 +117,20 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
               dropOpen ? "bg-accent/15" : "bg-accent/5 hover:bg-accent/15",
             )}
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-light_bronze-400 to-light_bronze-300 text-[10px] font-bold text-foreground">
-              MK
+            {/* 07-Aug-2026 audit fix: previously hardcoded "Mahesh Kumar" /
+                "Platform Admin" / "MK" initials on every page for every user
+                -- AutoRAG has no per-user identity system yet (confirmed: no
+                auth hook, no /me endpoint, login.tsx is demo-credential-only
+                with nothing stored client-side; see Chapter 20 of the User
+                Guide, which already documents this gap for Audit Logs). A
+                generic account icon + the real, non-fabricated org name
+                replaces the fake person until real per-user identity exists. */}
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-light_bronze-400 to-light_bronze-300 text-foreground">
+              <User className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <span className="hidden text-left sm:block">
-              <span className="block text-xs font-semibold leading-tight text-foreground">Mahesh Kumar</span>
-              <span className="block text-[10px] leading-tight text-text-3">Platform Admin</span>
+              <span className="block text-xs font-semibold leading-tight text-foreground">AutoRAG Architect</span>
+              <span className="block text-[10px] leading-tight text-text-3">Demo Workspace</span>
             </span>
             <ChevronDown
               className={cn("h-3.5 w-3.5 text-text-3 transition-transform motion-safe:duration-200", dropOpen && "rotate-180")}
@@ -133,8 +141,8 @@ export function DashboardTopbar({ onMenuClick }: DashboardTopbarProps) {
           {dropOpen && (
             <div className="absolute right-0 top-[calc(100%+6px)] z-50 min-w-[200px] rounded-xl border border-border bg-card p-2 shadow-xl">
               <div className="mb-1 border-b border-border px-3 pb-2.5 pt-2">
-                <div className="text-[13px] font-semibold text-foreground">Mahesh Kumar</div>
-                <div className="text-[11px] text-text-3">Platform Admin</div>
+                <div className="text-body font-semibold text-foreground">AutoRAG Architect</div>
+                <div className="text-label text-text-3">Demo Workspace</div>
               </div>
               <button
                 type="button"

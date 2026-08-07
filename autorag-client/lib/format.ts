@@ -27,7 +27,13 @@ export function displayUser(userId: string): string {
   return KNOWN_USERS[userId] ?? userId;
 }
 
-/** Compact relative time, e.g. "3m ago" / "2h ago" / "5d ago". */
+/** Relative time, e.g. "39 min ago" / "2 hrs ago" / "3 days ago" (Redesign
+ * Phase 5, 07-Aug-2026, per direct review: multiple same-day evaluations,
+ * deployments, and rollbacks need to be operationally distinguishable, not
+ * just dated). This is the one canonical relative-time formatter -- callers
+ * needing the exact timestamp too should pair this with
+ * `formatExactTimestamp()` or use the shared `<Timestamp>` component
+ * (components/ui/timestamp.tsx) instead of hand-rolling `toLocaleString()`. */
 export function relativeTime(iso: string | null | undefined, now: number = Date.now()): string {
   if (!iso) return "—";
   const then = new Date(iso).getTime();
@@ -35,11 +41,30 @@ export function relativeTime(iso: string | null | undefined, now: number = Date.
   const seconds = Math.max(0, Math.round((now - then) / 1000));
   if (seconds < 60) return `${seconds}s ago`;
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 60) return `${minutes} min ago`;
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return `${hours} hr${hours === 1 ? "" : "s"} ago`;
   const days = Math.round(hours / 24);
-  return `${days}d ago`;
+  return `${days} day${days === 1 ? "" : "s"} ago`;
+}
+
+/** Full, unambiguous timestamp in the viewer's local timezone (browser
+ * default `Intl` behavior -- no explicit `timeZone` override), e.g.
+ * "Aug 7, 2026, 2:34 PM". The canonical exact-time counterpart to
+ * `relativeTime()` -- use this for tooltips, audit/compliance displays, and
+ * anywhere a date-only string previously hid the time a same-day event
+ * happened at. */
+export function formatExactTimestamp(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 }
 
 /** Human-readable latency: milliseconds under 1s, seconds (1 decimal) at or

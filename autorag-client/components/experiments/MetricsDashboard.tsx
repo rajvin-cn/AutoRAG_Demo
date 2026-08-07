@@ -45,7 +45,7 @@ export function MetricsDashboard({ data }: Props) {
         <p className="text-xs font-semibold uppercase tracking-wide text-text-3">
           Unified Score Trend
         </p>
-        <p className="mb-3 text-[11px] text-text-3">
+        <p className="mb-3 text-body text-text-3">
           Shows how overall pipeline quality changes across experiments.
         </p>
         <ResponsiveContainer width="100%" height={180}>
@@ -68,7 +68,7 @@ export function MetricsDashboard({ data }: Props) {
         <p className="text-xs font-semibold uppercase tracking-wide text-text-3">
           Latency (p95)
         </p>
-        <p className="mb-3 text-[11px] text-text-3">
+        <p className="mb-3 text-body text-text-3">
           End-to-end response latency for the slowest 5% of requests, in milliseconds.
         </p>
         <ResponsiveContainer width="100%" height={180}>
@@ -91,7 +91,7 @@ export function MetricsDashboard({ data }: Props) {
         <p className="text-xs font-semibold uppercase tracking-wide text-text-3">
           Cost / Query
         </p>
-        <p className="mb-3 text-[11px] text-text-3">
+        <p className="mb-3 text-body text-text-3">
           Average model cost per query, in USD.
         </p>
         <ResponsiveContainer width="100%" height={180}>
@@ -113,7 +113,7 @@ export function MetricsDashboard({ data }: Props) {
         <p className="text-xs font-semibold uppercase tracking-wide text-text-3">
           Experiment Count by Version
         </p>
-        <p className="mb-3 text-[11px] text-text-3">
+        <p className="mb-3 text-body text-text-3">
           Number of experiments executed for each pipeline version.
         </p>
         <ResponsiveContainer width="100%" height={180}>

@@ -35,9 +35,11 @@ interface AppShellProps {
  * collapse, widened 240px -> 280px same day per readability feedback;
  * 26-Jul-2026 narrowed to 212px per explicit request during the site_design
  * reference rollout; 02-Aug-2026 narrowed again to 196px per live-testing
- * feedback -- kept in sync with sidebar.tsx's own width class, which
- * previously mismatched this grid column and left a visible gap). 196px
- * sidebar (76px when collapsed, localStorage-
+ * feedback; 07-Aug-2026 widened to 216px after "Help & Learning" was
+ * standardized to "Help & Documentation" (lib/nav.ts) -- the longer real
+ * label was truncating at 196px -- kept in sync with sidebar.tsx's own width
+ * class, which previously mismatched this grid column and left a visible
+ * gap). 216px sidebar (76px when collapsed, localStorage-
  * persisted -- see
  * use-sidebar-collapsed.ts) + a page-agnostic 64px topbar + a per-page
  * PageHeaderBar + workspace. The topbar's own 1px bottom border is the
@@ -52,7 +54,7 @@ export function AppShell({ title, description, children, mode = "operations", hi
   const { collapsed, toggle } = useSidebarCollapsed();
 
   return (
-    <div className={`grid min-h-screen grid-cols-1 ${collapsed ? "md:grid-cols-[76px_1fr]" : "md:grid-cols-[196px_1fr]"}`}>
+    <div className={`grid min-h-screen grid-cols-1 ${collapsed ? "md:grid-cols-[76px_1fr]" : "md:grid-cols-[216px_1fr]"}`}>
       {/* Sidebar — hidden on mobile unless opened */}
       <div className={mobileNavOpen ? "block" : "hidden md:block"}>
         <Sidebar

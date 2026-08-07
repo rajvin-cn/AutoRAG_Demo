@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { SearchX } from "lucide-react";
 
 import { usePipelines } from "@/hooks/use-pipelines";
 import { useDiagnosis } from "@/hooks/use-diagnosis";
@@ -13,6 +12,7 @@ import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
 import { deriveDiagnoserInsights } from "@/lib/diagnoser-insights";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
+import { EmptyState } from "@/components/ui/empty-state";
 import { PipelineJourneyStepper } from "@/components/shared/PipelineJourneyStepper";
 import { FailureSummary } from "@/components/diagnoser/FailureSummary";
 import { PrimaryFailureTable } from "@/components/diagnoser/PrimaryFailureTable";
@@ -80,17 +80,17 @@ export function DiagnoserWorkspace() {
     { label: "Pipeline", value: pipeline ? pipelineDisplayName(pipeline) : "Not selected" },
     {
       label: "Unified Score",
-      value: score ? formatScore(score.unified_score) : "Not available",
+      value: score ? formatScore(score.unified_score) : "—",
       tooltip: "Overall quality score combining retrieval and answer-generation metrics.",
     },
     {
       label: "Failure Types",
-      value: score ? effectiveCodes.length : "Not available",
+      value: score ? effectiveCodes.length : "—",
       tooltip: "Number of distinct failure categories identified during diagnosis.",
     },
     {
       label: "Diagnosis Confidence",
-      value: diagnosis?.confidence != null ? `${Math.round(diagnosis.confidence * 100)}%` : "Not available",
+      value: diagnosis?.confidence != null ? `${Math.round(diagnosis.confidence * 100)}%` : "—",
       tooltip: "How confident the Diagnoser is in the identified root cause, based on the available evaluation evidence.",
     },
   ];
@@ -100,7 +100,7 @@ export function DiagnoserWorkspace() {
       <WorkspaceHero
         category="Optimization"
         title="Diagnoser Workspace"
-        description="Analyze failed evaluation runs, identify the most likely root cause, classify failure types, and recommend corrective actions. The Diagnoser provides analysis only — it does not modify pipelines."
+        description="Identify root causes, classify failure types, and recommend improvements for low-scoring evaluations."
         snapshotTitle="Diagnosis Snapshot"
         snapshotScope={pipeline ? "Selected pipeline" : undefined}
         metrics={heroMetrics}
@@ -134,18 +134,14 @@ export function DiagnoserWorkspace() {
           Select a pipeline to view its diagnosis.
         </div>
       ) : !runId ? (
-        <div className="rounded-xl border border-border bg-card p-10 text-center">
-          <p className="text-sm text-text-3">
-            No completed evaluation run for this pipeline yet — Diagnoser needs a real failure to
-            analyze.
-          </p>
-          <Link
-            href="/evaluation"
-            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-foreground hover:bg-accent-light"
-          >
-            Open Evaluation Center
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
+        <div className="rounded-xl border border-border bg-card p-10">
+          <EmptyState
+            icon={SearchX}
+            title="Waiting for Diagnosis Data"
+            description="No completed evaluation data is available for this pipeline. The Diagnoser analyzes failed or low-scoring evaluation runs."
+            whatYoullGet={["Classify failure types", "Identify root causes", "Recommend improvements"]}
+            cta={{ label: "Run Evaluation", href: "/evaluation" }}
+          />
         </div>
       ) : (
         <>

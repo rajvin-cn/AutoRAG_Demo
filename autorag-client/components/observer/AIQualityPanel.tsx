@@ -29,9 +29,30 @@ const METRICS: { key: keyof Omit<AIQualityAverages, "sampleCount">; label: strin
 ];
 
 export function AIQualityPanel({ averages }: AIQualityPanelProps) {
+  // Explain the missing prerequisite once, not per-card (Redesign Phase 4,
+  // 07-Aug-2026, per direct review: "six large empty cards with identical
+  // messages"). Individual cards collapse to a muted "—" once this banner
+  // has already said why.
+  if (averages.sampleCount === 0) {
+    return (
+      <Card className="p-5">
+        <h3 className="mb-3 text-sm font-semibold text-foreground">Production Quality Metrics</h3>
+        <div className="flex flex-col items-center gap-2 py-6 text-center">
+          <p className="text-sm text-foreground">No production evaluation data available yet.</p>
+          <p className="max-w-sm text-xs text-text-3">
+            Run an evaluation and deploy a pipeline to begin monitoring production quality.
+          </p>
+          <a href="/evaluation" className="mt-1 rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-600">
+            Run Evaluation
+          </a>
+        </div>
+      </Card>
+    );
+  }
+
   return (
     <Card className="p-5">
-      <div className="mb-1 flex items-center justify-between">
+      <div className="mb-3 flex items-center justify-between">
         <h3
           className="text-sm font-semibold text-foreground"
           title="RAGAS is a framework for evaluating retrieval and answer quality using metrics such as Faithfulness, Context Precision, Context Recall, and Answer Relevancy."
@@ -39,32 +60,29 @@ export function AIQualityPanel({ averages }: AIQualityPanelProps) {
           RAGAS Quality Metrics ⓘ
         </h3>
         <span className="text-xs text-text-3">
-          {averages.sampleCount === 0
-            ? "Not available — no completed production evaluation runs yet"
-            : `Averaged over ${averages.sampleCount} monitored pipeline${averages.sampleCount === 1 ? "" : "s"}`}
+          Averaged over {averages.sampleCount} monitored pipeline{averages.sampleCount === 1 ? "" : "s"}
         </span>
       </div>
-      <p className="mb-3 text-[11px] text-text-3">
-        Average quality metrics across all monitored production pipelines&apos; latest evaluation runs.
-      </p>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         {METRICS.map(({ key, label, warnBelow, tooltip }) => {
           const value = averages[key];
           const isLow = value !== null && value < warnBelow;
           const unavailableReason =
             key === "recall_at_5"
-              ? "Not available — Recall@5 is only measured for curated golden-dataset evaluations, not ad hoc production runs."
-              : "Not available — no completed production evaluation run has this metric yet.";
+              ? "Recall@5 is only measured for curated golden-dataset evaluations, not ad hoc production runs."
+              : "No completed production evaluation run has this metric yet.";
           return (
             <div key={key} className="rounded-lg border border-border p-3">
               <p className="text-xs text-text-3" title={tooltip}>
                 {label} ⓘ
               </p>
-              <p className={`mt-1 text-lg font-semibold ${isLow ? "text-amber-700" : "text-foreground"}`} title={value === null ? unavailableReason : undefined}>
-                {value !== null ? formatScorePercent(value) : "Not available"}
+              <p
+                className={`mt-1 text-lg font-semibold ${isLow ? "text-amber-700" : value === null ? "text-text-3" : "text-foreground"}`}
+                title={value === null ? unavailableReason : undefined}
+              >
+                {value !== null ? formatScorePercent(value) : "—"}
               </p>
               {isLow && <p className="mt-0.5 text-[11px] text-amber-700">Below {Math.round(warnBelow * 100)}% target</p>}
-              {value === null && <p className="mt-0.5 text-[11px] text-text-3">{unavailableReason}</p>}
             </div>
           );
         })}

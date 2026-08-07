@@ -16,6 +16,8 @@ import {
   Download,
   Search,
   Trash2,
+  LayoutDashboard,
+  BarChart3,
 } from "lucide-react";
 
 import { apiClient } from "@/services/api-client";
@@ -46,6 +48,7 @@ import { ImportExportTab } from "@/components/datasets/ImportExportTab";
 import { QuestionCard } from "@/components/datasets/QuestionCard";
 import { ResultDetailDrawer } from "@/components/evaluation/golden/ResultDetailDrawer";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
+import { Tabs } from "@/components/ui/tabs";
 
 type Tab = "overview" | "questions" | "versions" | "statistics" | "import";
 
@@ -656,28 +659,24 @@ function DatasetDetail({ dataset }: { dataset: EvaluationDataset }) {
           </div>
         )}
 
-        {/* Tabs */}
-        <div className="mb-4 flex gap-1 border-b border-border text-xs">
-          {(
-            [
-              ["overview", "Overview"],
-              ["questions", "Golden Questions"],
-              ["versions", "Versions"],
-              ["statistics", "Statistics"],
-              ["import", "Import / Export"],
-            ] as [Tab, string][]
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              onClick={() => setTab(key)}
-              className={`border-b-[3px] px-3 py-2 transition-colors motion-safe:duration-150 ${
-                tab === key ? "border-accent font-bold text-foreground" : "border-transparent font-medium text-text-3 hover:text-foreground"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        {/* Tabs — migrated to the shared Tabs primitive (07-Aug-2026 audit
+            fix: this was the one remaining page still on the pre-redesign
+            border-b-[3px] tab bar after Evaluation Center/Knowledge Base
+            moved to this component). Golden Questions carries a real count
+            badge from the same `questions` array the Overview tab's StatCard
+            already reads below -- never a fabricated number. */}
+        <Tabs
+          className="mb-4"
+          tabs={[
+            { key: "overview", label: "Overview", icon: LayoutDashboard },
+            { key: "questions", label: "Golden Questions", icon: ClipboardList, status: `${questions.length}` },
+            { key: "versions", label: "Versions", icon: History },
+            { key: "statistics", label: "Statistics", icon: BarChart3 },
+            { key: "import", label: "Import / Export", icon: Download },
+          ]}
+          active={tab}
+          onChange={setTab}
+        />
 
         {tab === "overview" && (
           <div className="space-y-4">
@@ -731,7 +730,7 @@ function DatasetDetail({ dataset }: { dataset: EvaluationDataset }) {
                   </div>
                 </dl>
                 {validation.total > 0 && validation.missingContext.length > 0 && (
-                  <p className="mt-2 text-[11px] leading-relaxed text-text-3">
+                  <p className="mt-2 text-body leading-relaxed text-text-3">
                     Expected Answer evaluates answer quality; Expected Context evaluates retrieval
                     quality. Both are needed for a complete picture of pipeline quality.
                   </p>

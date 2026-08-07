@@ -1,10 +1,11 @@
 "use client";
 
-import { Fragment, useState } from "react";
-import { Check, ChevronDown, ChevronRight, Copy } from "lucide-react";
+import { useState } from "react";
+import { Check, Copy } from "lucide-react";
 
-import { relativeTime } from "@/lib/format";
 import { auditCategory, auditSeverity, describeAuditEvent, SEVERITY_BADGE_CLASSES } from "@/lib/audit-insights";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { Timestamp } from "@/components/ui/timestamp";
 import type { AuditEvent } from "@/types";
 
 interface LogsTableProps {
@@ -14,9 +15,12 @@ interface LogsTableProps {
   onRetry?: () => void;
 }
 
-/** Newest-first audit event table (Chapter 25 — Audit Events Table). */
+/** Newest-first audit event table (Chapter 25 — Audit Events Table). Row click
+ * opens a slide-out Details drawer (Redesign Phase 3, 07-Aug-2026) instead of
+ * expanding in place -- same real payload/fields, just presented as a proper
+ * investigation panel rather than an inline row. */
 export function LogsTable({ items, isLoading, error, onRetry }: LogsTableProps) {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<AuditEvent | null>(null);
 
   if (error) {
     return (
@@ -65,7 +69,6 @@ export function LogsTable({ items, isLoading, error, onRetry }: LogsTableProps) 
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead className="text-xs uppercase tracking-wide text-text-3">
             <tr className="border-b border-border">
-              <th className="w-8 px-4 py-3" />
               <th className="px-4 py-3 font-medium">Timestamp</th>
               <th className="px-4 py-3 font-medium" title="Derived from the event type -- not a separate stored field.">
                 Severity ⓘ
@@ -83,63 +86,74 @@ export function LogsTable({ items, isLoading, error, onRetry }: LogsTableProps) 
             </tr>
           </thead>
           <tbody>
-            {items.map((event) => {
-              const expanded = expandedId === event.id;
-              return (
-                <Fragment key={event.id}>
-                  <tr
-                    className="cursor-pointer border-b border-border/60 hover:bg-accent/5"
-                    onClick={() => setExpandedId(expanded ? null : event.id)}
-                  >
-                    <td className="px-4 py-3 text-text-3">
-                      {expanded ? (
-                        <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                      ) : (
-                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                      )}
-                    </td>
-                    <td
-                      className="px-4 py-3 whitespace-nowrap text-xs text-text-3"
-                      title={new Date(event.created_at).toLocaleString()}
-                    >
-                      {relativeTime(event.created_at)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <SeverityBadge eventType={event.event_type} />
-                    </td>
-                    <td className="px-4 py-3">
-                      <EventTypeBadge eventType={event.event_type} />
-                    </td>
-                    <td className="px-4 py-3 text-xs text-text-3">{auditCategory(event.event_type)}</td>
-                    <td className="px-4 py-3">
-                      <CopyableId value={event.run_id} />
-                    </td>
-                    <td className="px-4 py-3">
-                      <CopyableId value={event.x_trace_id} />
-                    </td>
-                  </tr>
-                  {expanded && (
-                    <tr className="border-b border-border/60 bg-accent/5/50">
-                      <td colSpan={6} className="px-4 py-3">
-                        <p className="mb-2 text-sm text-foreground">{describeAuditEvent(event)}</p>
-                        <div className="mb-2 flex flex-wrap gap-4 text-[11px] text-text-3">
-                          <span>
-                            <span className="font-semibold text-text-2">Full timestamp:</span> {new Date(event.created_at).toLocaleString()}
-                          </span>
-                        </div>
-                        <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-text-3">Raw Payload</p>
-                        <pre className="max-h-64 overflow-auto rounded-md bg-white/5 p-3 font-mono text-xs text-text-2">
-                          {JSON.stringify(event.payload, null, 2)}
-                        </pre>
-                      </td>
-                    </tr>
-                  )}
-                </Fragment>
-              );
-            })}
+            {items.map((event) => (
+              <tr
+                key={event.id}
+                className="cursor-pointer border-b border-border/60 hover:bg-accent/5"
+                onClick={() => setSelected(event)}
+              >
+                <td className="px-4 py-3 whitespace-nowrap font-mono text-xs text-text-3">
+                  {/* Audit pages always show the precise timestamp, not just
+                      relative time (07-Aug-2026 timestamp-standardization
+                      pass) -- distinguishing same-day events is the whole
+                      point of an audit trail. */}
+                  <Timestamp iso={event.created_at} mode="precise" />
+                </td>
+                <td className="px-4 py-3">
+                  <SeverityBadge eventType={event.event_type} />
+                </td>
+                <td className="px-4 py-3">
+                  <EventTypeBadge eventType={event.event_type} />
+                </td>
+                <td className="px-4 py-3 text-xs text-text-3">{auditCategory(event.event_type)}</td>
+                <td className="px-4 py-3">
+                  <CopyableId value={event.run_id} />
+                </td>
+                <td className="px-4 py-3">
+                  <CopyableId value={event.x_trace_id} />
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
+
+      <Sheet open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
+        <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+          {selected && (
+            <>
+              <SheetHeader>
+                <SheetTitle>
+                  <EventTypeBadge eventType={selected.event_type} />
+                </SheetTitle>
+                <SheetDescription>{describeAuditEvent(selected)}</SheetDescription>
+              </SheetHeader>
+              <div className="mt-4 space-y-3 text-sm">
+                <DrawerField label="Timestamp" value={<Timestamp iso={selected.created_at} mode="precise" />} />
+                <DrawerField label="Severity" value={<SeverityBadge eventType={selected.event_type} />} />
+                <DrawerField label="Category" value={auditCategory(selected.event_type)} />
+                <DrawerField label="Run ID" value={<CopyableId value={selected.run_id} />} />
+                <DrawerField label="Trace ID" value={<CopyableId value={selected.x_trace_id} />} />
+                {selected.run_id && (
+                  <a
+                    href="/evaluation?tab=results"
+                    className="inline-block text-xs font-semibold text-accent hover:underline"
+                    title="The Results tab does not yet support deep-linking to a specific run_id -- copy the Run ID above and search there."
+                  >
+                    Open Evaluation Results →
+                  </a>
+                )}
+                <div>
+                  <p className="mb-1 text-label">Raw Payload</p>
+                  <pre className="max-h-64 overflow-auto rounded-md bg-accent/5 p-3 font-mono text-xs text-text-2">
+                    {JSON.stringify(selected.payload, null, 2)}
+                  </pre>
+                </div>
+              </div>
+            </>
+          )}
+        </SheetContent>
+      </Sheet>
     </Panel>
   );
 }
@@ -218,4 +232,13 @@ function CopyableId({ value }: { value: string | null }) {
 
 function Panel({ children }: { children: React.ReactNode }) {
   return <div className="overflow-hidden rounded-xl border border-border bg-card">{children}</div>;
+}
+
+function DrawerField({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between border-b border-border/60 pb-2">
+      <span className="text-label">{label}</span>
+      <span className="font-medium text-foreground">{value}</span>
+    </div>
+  );
 }

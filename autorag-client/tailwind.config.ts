@@ -145,20 +145,16 @@ const config: Config = {
         inter: ["var(--font-inter)", "system-ui", "sans-serif"],
       },
 
-      fontSize: {
-        /* Doc 04 type scale — 6 steps */
-        display: ["3.5rem",  { lineHeight: "1.1",  fontWeight: "700", letterSpacing: "-0.01em" }], // 56px
-        h1:      ["2.625rem",{ lineHeight: "1.1",  fontWeight: "700", letterSpacing: "-0.01em" }], // 42px
-        h2:      ["2rem",    { lineHeight: "1.3",  fontWeight: "700" }], // 32px
-        h3:      ["1.5rem",  { lineHeight: "1.3",  fontWeight: "600" }], // 24px
-        body:    ["1rem",    { lineHeight: "1.55", fontWeight: "400" }], // 16px
-        caption: ["0.8125rem",{ lineHeight: "1.55",fontWeight: "400" }], // 13px
-        /* Legacy aliases kept for existing components */
-        "body-lg":  ["1rem",     { lineHeight: "1.5rem", fontWeight: "400" }],
-        "body-sm":  ["0.875rem", { lineHeight: "1.25rem",fontWeight: "400" }],
-        tiny:       ["0.6875rem",{ lineHeight: "1rem",   fontWeight: "400" }],
-        kpi:        ["1.875rem", { lineHeight: "1",      fontWeight: "600" }], // 30px mono KPI
-      },
+      /* fontSize scale removed 07-Aug-2026 (Redesign Phase 0): this "Doc 04, 6-step"
+       * scale (h1=42px, h2=32px, body=16px, caption=13px...) was a second, competing
+       * type system that had drifted out of sync with the real SOT (frontend_design.md
+       * §3 / app/globals.css's .text-page-title/.text-body/.text-label/.text-caption
+       * classes, which use different pixel values under different names). It was also
+       * dead code -- components reference raw Tailwind classes (text-3xl, text-sm) or
+       * the globals.css semantic classes, never text-h1/text-caption/text-kpi from
+       * this config. Two undocumented, unreconciled scales was worse than falling back
+       * to Tailwind's own default fontSize scale; use the globals.css .text-* classes
+       * for anything that needs the real, current type scale. */
 
       borderRadius: {
         sm: "8px",

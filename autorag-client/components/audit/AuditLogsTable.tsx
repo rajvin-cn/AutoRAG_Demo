@@ -14,6 +14,7 @@ import { ExportCSVButton } from "@/components/audit/ExportCSVButton";
 import { ExportJSONButton } from "@/components/audit/ExportJSONButton";
 import { ExportAuditPDFButton } from "@/components/audit/ExportAuditPDFButton";
 import { WorkspaceHero } from "@/components/layout/WorkspaceHero";
+import { StatCard } from "@/components/ui/stat-card";
 import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
 import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
 import { deriveAuditInsights } from "@/lib/audit-insights";
@@ -43,14 +44,24 @@ export function AuditLogsTable() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <WorkspaceHero
         category="Deployment"
         title="Audit Logs"
-        description="Review a chronological, immutable history of pipeline lifecycle, deployment, and safety events for troubleshooting, compliance, and traceability."
+        description="Enterprise compliance & operational history."
         snapshotTitle="Audit Summary"
         metrics={auditMetrics}
       />
+
+      {/* Denser operational KPI row (Redesign Phase 3, 07-Aug-2026) -- same real
+          numbers as WorkspaceHero's snapshot panel, surfaced again here as
+          scannable cards above the investigation workflow itself, since the
+          hero's own panel is easy to miss once the user scrolls into filters. */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        {auditMetrics.map((m) => (
+          <StatCard key={m.label} label={m.label} value={m.value} tooltip={m.tooltip} />
+        ))}
+      </div>
 
       <AIInsightsCard provider={insightsProvider} sources={["Audit Log"]} />
 

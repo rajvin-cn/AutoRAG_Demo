@@ -118,7 +118,7 @@ export function NeedsAttention({ pipelines, isLoading }: NeedsAttentionProps) {
                 </p>
                 <p className="text-xs font-medium text-stone-500">{primary.message}</p>
                 {others.length > 0 && (
-                  <p className="mt-0.5 text-[11px] text-stone-400">
+                  <p className="mt-0.5 text-body text-stone-400">
                     Also: {others.map((o) => o.category).join(", ")}
                   </p>
                 )}

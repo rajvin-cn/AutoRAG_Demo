@@ -1,7 +1,7 @@
 "use client";
 
-import { relativeTime } from "@/lib/format";
 import { EventTypeBadge } from "@/components/audit/LogsTable";
+import { Timestamp } from "@/components/ui/timestamp";
 import type { AuditEvent } from "@/types";
 
 interface AuditTimelineProps {
@@ -46,7 +46,7 @@ export function AuditTimeline({ items, isLoading, error }: AuditTimelineProps) {
           />
           <div className="flex flex-wrap items-center gap-2">
             <EventTypeBadge eventType={event.event_type} />
-            <span className="text-xs text-text-3">{relativeTime(event.created_at)}</span>
+            <Timestamp iso={event.created_at} mode="precise" className="font-mono text-xs text-text-3" />
           </div>
           {event.run_id && (
             <p className="mt-1 font-mono text-xs text-text-3">run {event.run_id.slice(0, 8)}</p>

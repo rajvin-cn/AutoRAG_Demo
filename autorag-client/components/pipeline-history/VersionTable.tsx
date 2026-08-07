@@ -13,7 +13,7 @@
  */
 
 import { Card } from "@/components/ui/card";
-import { relativeTime } from "@/lib/format";
+import { Timestamp } from "@/components/ui/timestamp";
 import { formatScore, scoreColorClasses } from "@/lib/score";
 import type { PipelineVersionSummary } from "@/types";
 
@@ -91,7 +91,7 @@ export function VersionTable({
                   )}
                 </td>
                 <td className="px-4 py-3 text-xs text-text-3">
-                  {version.created_at ? relativeTime(version.created_at) : "—"}
+                  <Timestamp iso={version.created_at} />
                 </td>
               </tr>
             );

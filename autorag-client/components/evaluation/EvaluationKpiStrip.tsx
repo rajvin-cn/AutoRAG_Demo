@@ -17,7 +17,9 @@ import type { PipelineDetail, ScoreResult } from "@/types";
  * recall/latency_p95_ms, GET /evaluation/batch-runs for a real count. No
  * fabricated numbers, no illustrative placeholders.
  */
-export function useEvaluationKpiMetrics(pipelineId: string): { metrics: WorkspaceHeroMetric[]; loading: boolean } {
+export function useEvaluationKpiMetrics(
+  pipelineId: string,
+): { metrics: WorkspaceHeroMetric[]; loading: boolean; detail: PipelineDetail | null; batchCount: number | null } {
   const [detail, setDetail] = useState<PipelineDetail | null>(null);
   const [score, setScore] = useState<ScoreResult | null>(null);
   const [batchCount, setBatchCount] = useState<number | null>(null);
@@ -82,6 +84,8 @@ export function useEvaluationKpiMetrics(pipelineId: string): { metrics: Workspac
 
   return {
     loading,
+    detail,
+    batchCount,
     metrics: [
       {
         label: "Unified Score",

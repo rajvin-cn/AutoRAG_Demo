@@ -267,6 +267,11 @@ export default function PipelinesPage() {
               <option value="failed">Deploy Failed</option>
             </select>
           </div>
+          {/* "New Pipeline" lives once, in the hero's primaryCta above --
+              this toolbar previously duplicated it (Redesign Phase 4,
+              07-Aug-2026, per direct review: "two primary buttons on the
+              same screen"). Refresh is the one real toolbar-level action
+              left. */}
           <div className="flex items-center gap-3 shrink-0">
             <button
               onClick={refetch}
@@ -276,13 +281,6 @@ export default function PipelinesPage() {
               <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
               Refresh
             </button>
-            <Link
-              href="/configurator"
-              className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-foreground bg-accent hover:bg-accent-light rounded-lg transition-all shadow-lg shadow-accent/20 hover:shadow-accent/40"
-            >
-              <Plus className="w-4 h-4" />
-              New Pipeline
-            </Link>
           </div>
         </div>
 

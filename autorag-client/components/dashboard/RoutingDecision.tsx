@@ -112,7 +112,7 @@ export function RoutingDecision({ score }: RoutingDecisionProps) {
         <p className="text-sm font-bold" style={{ color: meta.color }}>
           {hasHardGateBlock ? "HARD BLOCK — DEPLOYMENT NOT ALLOWED" : meta.label}
         </p>
-        <p className="mt-0.5 text-[11px] text-text-3">
+        <p className="mt-0.5 text-body text-text-3">
           Source: Evaluator → Observer → Routing Policy
         </p>
       </div>

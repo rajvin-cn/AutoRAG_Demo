@@ -1433,6 +1433,14 @@ per-user identity system — an entry records the HITL approval token used and t
 not a named reviewer — so "who approved it" isn't something this screen (or the platform) can
 answer today.
 
+> **Updated 07-Aug-2026**: clicking a row now opens a slide-out Details panel (rather than
+> expanding the row in place) with the same Timestamp/Severity/Category/Run ID/Trace ID/raw
+> payload, plus a link into the related Evaluation Results tab when a Run ID is present. Every
+> timestamp on this screen — in the row and in the Details panel — now always shows the full,
+> exact date and time, not just a relative "X ago" value; audit and compliance records need to
+> distinguish same-day events (two evaluations, or a rollback shortly after a deploy), where a
+> bare "2 hrs ago" isn't enough to tell them apart.
+
 ### Expected Outcome
 
 You can find the specific deployment event from Chapter 19, with its timestamp and severity
@@ -1593,12 +1601,18 @@ Know where to go for in-app reference material when you need something this guid
 
 ### Procedure
 
-1. Open **Help & Learning** in the sidebar.
+1. Open **Help & Documentation** in the sidebar.
 2. Browse the four tabs: **Help Center** (getting-started steps, platform guides, troubleshooting,
    FAQ), **User Guide** (this document, rendered in-app), **Developer Portal**, and **Architecture
    & Governance**.
 
-> **Figure 24-1**: [Placeholder — Help & Learning screen with the four tabs visible]
+> **Figure 24-1**: [Placeholder — Help & Documentation screen with the four tabs visible]
+
+> **Updated 07-Aug-2026**: the Help Center tab now has a real search box at the top —
+> type a term (e.g. "deploy", "unified score", "upload failed") to filter the Quick Start
+> steps, Platform Guides, Troubleshooting topics, and FAQ down to matching entries, instead
+> of scrolling the full page. The FAQ section is also now a collapsible accordion — questions
+> are collapsed by default and expand on click, rather than showing all seven answers at once.
 
 ### Expected Outcome
 
@@ -1607,7 +1621,7 @@ the four tabs, not a separate document you have to go find.
 
 ### Validation Checklist
 
-- [ ] You can locate the Help & Learning page and its four tabs
+- [ ] You can locate the Help & Documentation page and its four tabs
 
 ### Next Step
 
@@ -1669,7 +1683,7 @@ Every sidebar section and screen, and where each is covered in this guide.
 | Deployment | Audit Logs | [Chapter 20](#chapter-20-review-audit-logs) |
 | System | System Health | [Chapter 22](#chapter-22-check-system-health) |
 | System | Settings | [Chapter 23](#chapter-23-configure-settings) |
-| System | Help & Learning | [Chapter 24](#chapter-24-find-help-and-documentation) |
+| System | Help & Documentation | [Chapter 24](#chapter-24-find-help-and-documentation) |
 
 [⬆ Back to Top](#table-of-contents)
 

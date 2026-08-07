@@ -54,6 +54,12 @@ interface WorkspaceHeroProps {
  * identity + actions, right side is a real, page-specific data snapshot that
  * never duplicates the detail already rendered below it on the same page.
  *
+ * Height reduced ~35-40% (Redesign Phase 4, 07-Aug-2026, per repeated direct
+ * review across 8+ pages: "hero occupies 35-40% of the screen for ~15 words").
+ * Full width kept unchanged -- only vertical padding/gaps and the metrics
+ * grid density were tightened; title/body still use the same SOT type-scale
+ * tokens (`.text-page-title`/`.text-body`) rather than shrinking type size.
+ *
  * Rollout is intentionally partial (Dashboard, Pipelines, Documents first) --
  * see docs/roadmap or the PR description for the remaining workspaces.
  */
@@ -71,67 +77,60 @@ export function WorkspaceHero({
   snapshotFooter,
 }: WorkspaceHeroProps) {
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-amber-500/30 bg-gradient-to-r from-stone-950 via-stone-900 to-amber-950 p-6 text-white shadow-2xl sm:p-8">
-      <div className="pointer-events-none absolute right-0 top-0 h-96 w-96 rounded-full bg-amber-500/15 blur-3xl" aria-hidden="true" />
+    <div className="relative overflow-hidden rounded-3xl border border-amber-500/30 bg-gradient-to-r from-stone-950 via-stone-900 to-amber-950 p-4 text-white shadow-2xl sm:p-5">
+      <div className="pointer-events-none absolute right-0 top-0 h-72 w-72 rounded-full bg-amber-500/15 blur-3xl" aria-hidden="true" />
 
-      <div className="relative z-10 grid grid-cols-1 gap-6 lg:grid-cols-5 lg:gap-8">
+      <div className="relative z-10 grid grid-cols-1 gap-4 lg:grid-cols-5 lg:items-center lg:gap-6">
         {/* Left 60% — identity + actions */}
-        <div className="flex flex-col justify-between gap-5 lg:col-span-3">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/20 px-3 py-1 text-xs font-bold text-amber-300">
-              <Sparkles className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+        <div className="flex flex-col justify-center gap-3 lg:col-span-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
+              <Sparkles className="h-3 w-3 text-amber-400" aria-hidden="true" />
               <span>{badge ?? "AutoRAG Enterprise Platform"}</span>
             </div>
+            {category && <span className="eyebrow text-amber-400">{category}</span>}
+          </div>
 
-            <div>
-              {category && (
-                <div className="eyebrow text-amber-400">{category}</div>
+          {/* Page Title role (frontend_design.md §3 SOT: 32px/700) -- every
+              WorkspaceHero across all 19 workspaces shares this exact
+              size/weight, via one token instead of a per-instance mix. */}
+          <h1 className="text-page-title font-head text-white">{title}</h1>
+
+          {/* Body role (SOT: 14px/400/1.6 line-height). */}
+          {description && <p className="text-body text-stone-300">{description}</p>}
+
+          {(primaryCta || secondaryCta || chips) && (
+            <div className="flex flex-wrap items-center gap-3">
+              {primaryCta && (
+                <a
+                  href={primaryCta.href}
+                  className="inline-flex h-9 items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 px-3.5 text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition-all hover:from-orange-600 hover:to-amber-600"
+                >
+                  {primaryCta.label}
+                </a>
               )}
-              {/* Page Title role (frontend_design.md §3 SOT: 32px/700) --
-                  every WorkspaceHero across all 19 workspaces shares this
-                  exact size/weight now, via one token instead of a
-                  per-instance text-2xl/sm:text-4xl mix. */}
-              <h1 className="text-page-title font-head text-white">{title}</h1>
+              {secondaryCta && (
+                <a
+                  href={secondaryCta.href}
+                  className="inline-flex h-9 items-center gap-2 rounded-xl border border-stone-700 bg-stone-800/90 px-3 text-sm font-bold text-white transition-colors hover:bg-stone-700/90"
+                >
+                  {secondaryCta.label}
+                </a>
+              )}
+              {chips && <div className="flex flex-wrap items-center gap-1.5">{chips}</div>}
             </div>
-
-            {/* Body role (SOT: 14px/400/1.6 line-height). */}
-            {description && <p className="text-body text-stone-300">{description}</p>}
-          </div>
-
-          <div className="space-y-3">
-            {(primaryCta || secondaryCta) && (
-              <div className="flex flex-wrap items-center gap-3">
-                {primaryCta && (
-                  <a
-                    href={primaryCta.href}
-                    className="inline-flex h-[42px] items-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 px-4 text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition-all hover:from-orange-600 hover:to-amber-600"
-                  >
-                    {primaryCta.label}
-                  </a>
-                )}
-                {secondaryCta && (
-                  <a
-                    href={secondaryCta.href}
-                    className="inline-flex h-[42px] items-center gap-2 rounded-2xl border border-stone-700 bg-stone-800/90 px-3.5 text-sm font-bold text-white transition-colors hover:bg-stone-700/90"
-                  >
-                    {secondaryCta.label}
-                  </a>
-                )}
-              </div>
-            )}
-            {chips && <div className="flex flex-wrap items-center gap-1.5">{chips}</div>}
-          </div>
+          )}
         </div>
 
         {/* Right 40% — live, page-specific snapshot. Never empty, never a
             second dashboard: 3-6 real metrics only. */}
         <div className="lg:col-span-2">
-          <div className="h-full rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm">
-            <div className="mb-3 flex items-baseline justify-between gap-2">
+          <div className="h-full rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-sm">
+            <div className="mb-2 flex items-baseline justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-amber-300">{snapshotTitle}</span>
               {snapshotScope && <span className="text-[11px] font-medium text-stone-400">{snapshotScope}</span>}
             </div>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
               {metrics.map((m) => {
                 const content = (
                   <>
@@ -159,7 +158,7 @@ export function WorkspaceHero({
               })}
             </dl>
             {snapshotFooter && (
-              <p className="mt-4 border-t border-white/10 pt-3 text-[11px] font-medium text-stone-400">{snapshotFooter}</p>
+              <p className="mt-2 border-t border-white/10 pt-2 text-[11px] font-medium text-stone-400">{snapshotFooter}</p>
             )}
           </div>
         </div>

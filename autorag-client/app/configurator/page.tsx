@@ -10,7 +10,7 @@ import UploadPanel, { ACCEPTED_TYPE_LABELS } from "@/components/documents/Upload
 import { apiClient } from "@/services/api-client";
 import { toast } from "@/hooks/use-toast";
 import type { ChunkStrategy, DocumentStatus } from "@/types";
-import { Check, ChevronRight, Link2, Database, Cpu, Sliders, Rocket, FileText, Globe, Loader2, CheckCircle2, XCircle, Clock, ArrowRight } from "lucide-react";
+import { Check, ChevronRight, Link2, Database, Cpu, Sliders, Rocket, FileText, Globe, Loader2, CheckCircle2, XCircle, Clock, ArrowRight, Folder, Scissors, Search, Shield, Lock } from "lucide-react";
 
 /* ── shared styles — theme-aware (ADR-010) ─────────────── */
 const card: React.CSSProperties = {
@@ -18,7 +18,7 @@ const card: React.CSSProperties = {
   // theme: this page runs in Builder Mode, see AppShell mode="builder").
   background: "hsl(var(--card))",
   border: "1px solid hsl(var(--border))",
-  borderRadius: 20, padding: "28px 32px",
+  borderRadius: 20, padding: "16px 20px",
   boxShadow: "0 1px 3px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.4)",
 };
 // Right-column sidebar cards (02-Aug-2026): identical shape to `card`, but a
@@ -39,10 +39,10 @@ const head: React.CSSProperties = { fontFamily: "var(--font-space-grotesk, sans-
    divider spacing everywhere, so the rhythm is predictable top to bottom. */
 const sbCardTitle: React.CSSProperties = { ...head, fontSize: 14, color: "var(--text-1)" };
 const sbSectionLabel: React.CSSProperties = { ...head, fontSize: 11, fontWeight: 700, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 };
-const sbRowLabel: React.CSSProperties = { fontSize: 12, color: "var(--text-3)" };
-const sbRowValue: React.CSSProperties = { fontSize: 12, fontWeight: 600, color: "var(--text-1)", textAlign: "right" };
+// No baked-in margin -- for inline labels (Pipeline Progress / Status / Reason)
+// where the caller controls spacing itself, unlike sbSectionLabel's block use.
+const sbSectionLabel0: React.CSSProperties = { ...sbSectionLabel, marginBottom: 0 };
 const sbCaption: React.CSSProperties = { fontSize: 12, color: "var(--text-3)", lineHeight: 1.5 };
-const sbDivider: React.CSSProperties = { height: 1, background: "hsl(var(--border))", margin: "16px 0" };
 
 const STEPS = [
   { id: 1, label: "Pipeline",          icon: Database },
@@ -340,13 +340,27 @@ function ConfiguratorWizard() {
 
       {/* Step Progress */}
       <div style={card}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
           <span style={{ fontSize: 12.5, fontWeight: 600, color: "var(--text-3)" }}>
             Step {step} of {STEPS.length} <span style={{ color: "var(--text-2)" }}>·</span> Estimated time: 2 minutes
           </span>
           <span style={{ ...mono, fontSize: 12.5, fontWeight: 700, color: "var(--brand-1)" }}>
             {Math.round((step / STEPS.length) * 100)}% Complete
           </span>
+        </div>
+        {/* Linear progress track (07-Aug-2026 typography/hierarchy polish) --
+            the step circles below already show discrete stage completion;
+            this adds the continuous "how far along am I" read the spec
+            asked for, driven by the same real step/STEPS.length ratio. */}
+        <div style={{ height: 4, borderRadius: 999, background: "hsl(var(--muted))", marginBottom: 18, overflow: "hidden" }}>
+          <div
+            style={{
+              height: "100%",
+              width: `${Math.round((step / STEPS.length) * 100)}%`,
+              background: "linear-gradient(90deg,#F59E0B,#EA580C)",
+              transition: "width 200ms ease",
+            }}
+          />
         </div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           {STEPS.map((s, i) => {
@@ -381,7 +395,9 @@ function ConfiguratorWizard() {
       </div>
 
       {/* Step Content */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 300px", gap: 24, alignItems: "stretch" }}>
+      {/* 60:40 Pipeline Identity / Pipeline Setup split (07-Aug-2026
+          live-feedback pass, superseding the earlier fixed-300px sidebar). */}
+      <div style={{ display: "grid", gridTemplateColumns: "3fr 2fr", gap: 24, alignItems: "stretch" }}>
         <div style={card}>
           {/* STEP 1 — Pipeline Identity */}
           {step === 1 && (
@@ -723,7 +739,7 @@ function ConfiguratorWizard() {
           )}
 
           {/* Navigation */}
-          <div style={{ display: "flex", justifyContent: "space-between", marginTop: 28 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", marginTop: 18 }}>
             <button
               onClick={() => setStep((s) => Math.max(1, s - 1))}
               disabled={step === 1}
@@ -780,7 +796,7 @@ function ConfiguratorWizard() {
             invented cost/storage/time estimates, since nothing in this
             wizard computes those for real. */}
         <div style={{ display: "flex", flexDirection: "column", gap: 16, position: "sticky", top: 24, alignSelf: "start" }}>
-          {step < 6 ? (() => {
+          {(() => {
             const indexedCount = pipelineDocuments.filter((d) => d.status === "indexed").length;
             const knowledgeDone = hasIndexedDocument;
             const chunkingDone = step >= 4;
@@ -849,154 +865,156 @@ function ConfiguratorWizard() {
                 ? { text: "Choose how your documents are split into chunks for retrieval." }
                 : step === 4
                 ? { text: "Choose how the pipeline retrieves relevant chunks at query time." }
-                : { text: "Choose the LLM that generates answers, then review and launch." };
+                : step === 5
+                ? { text: "Choose the LLM that generates answers, then review and launch." }
+                : { text: "Review your configuration, then launch the 9-agent loop." };
+
+            // Enterprise Pipeline Status Panel (Redesign Phase 5, 07-Aug-2026,
+            // per direct review: the previous version repeated a full
+            // explanatory sentence under every incomplete row, "Not
+            // available"-style verbosity, and grew taller as more rows
+            // gained help text. Rebuilt as a compact status checklist --
+            // icon + label + status badge only, one body/label/badge size
+            // throughout, roughly fixed height regardless of step -- same
+            // real readiness/nextStep/form state computed above, no new
+            // fields invented.
+            const rows: { k: string; icon: typeof Folder; v: string; done: boolean; badge: string; badgeTone: "done" | "needsInput" | "notConnected" | "pending" }[] = [
+              { k: "Pipeline", icon: Folder, v: form.name.trim() || "Untitled Pipeline", done: Boolean(form.name.trim()), badge: form.name.trim() ? "Ready" : "Needs Input", badgeTone: form.name.trim() ? "done" : "needsInput" },
+              { k: "Knowledge Sources", icon: Database, v: knowledgeValue, done: knowledgeDone, badge: knowledgeDone ? "Connected" : "Not Connected", badgeTone: knowledgeDone ? "done" : "notConnected" },
+              { k: "Chunking", icon: Scissors, v: chunkingValue, done: chunkingDone, badge: chunkingDone ? "Configured" : "Pending", badgeTone: chunkingDone ? "done" : "pending" },
+              { k: "Retrieval", icon: Search, v: retrievalValue, done: retrievalDone, badge: retrievalDone ? "Configured" : "Pending", badgeTone: retrievalDone ? "done" : "pending" },
+              { k: "LLM", icon: Cpu, v: llmValue, done: llmDone, badge: llmDone ? "Configured" : "Pending", badgeTone: llmDone ? "done" : "pending" },
+            ];
+            const BADGE_STYLE: Record<string, React.CSSProperties> = {
+              done: { background: "#ECFDF5", color: "#047857", border: "1px solid #A7F3D0" },
+              needsInput: { background: "#EEF2FF", color: "#4338CA", border: "1px solid #C7D2FE" },
+              notConnected: { background: "#FEF2F2", color: "#B91C1C", border: "1px solid #FECACA" },
+              pending: { background: "#FFFBEB", color: "#B45309", border: "1px solid #FDE68A" },
+            };
+            // Same disabled/onClick logic as the bottom Continue button
+            // (kept in sync deliberately -- this is the same real action,
+            // surfaced a second time as the sidebar's "Next Best Action").
+            const continueBlocked =
+              creatingDraft || (step === 1 && !form.name.trim()) || (step === 2 && !hasIndexedDocument);
 
             return (
-            <div style={sidebarCard}>
-              <div style={{ ...sbCardTitle, marginBottom: 10 }}>Pipeline Setup</div>
-              <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 8 }}>
-                <span style={sbCaption}>{stagesDone} of {readiness.length} configuration stages completed</span>
-                <span style={{ ...mono, fontSize: 12.5, fontWeight: 700, color: "#F59E0B" }}>{completionPct}%</span>
-              </div>
-              <div style={{ height: 6, borderRadius: 999, background: "hsl(var(--muted))", overflow: "hidden", marginBottom: 16 }}>
-                <div style={{ height: "100%", width: `${completionPct}%`, background: "linear-gradient(90deg,#F59E0B,#EA580C)", transition: "width 300ms ease" }} />
-              </div>
-
-              {/* Per-stage status now lives only here — the icon-list "flow"
-                  view previously above this duplicated the exact same
-                  Pending/Ready/Complete state as these row values (e.g.
-                  "Waiting for knowledge sources" already says "pending" in
-                  prose), just in a second visual format. One table, not two,
-                  per direct feedback that the sidebar carried "a lot of
-                  empty space" relative to short steps -- most of that was
-                  duplicated content, not actually necessary height. */}
-              {/* Renamed from "Configuration Snapshot" (direct feedback:
-                  "Snapshot" doesn't tell users what they're looking at) and
-                  given a per-row status glyph -- derived from the exact same
-                  done/waiting booleans already driving the values below, not
-                  a second source of truth. */}
-              <div style={sbSectionLabel}>Current Pipeline Configuration</div>
-              {[
-                {
-                  k: "Pipeline", v: form.name.trim() || "Untitled pipeline", done: Boolean(form.name.trim()),
-                  help: "Give your pipeline a unique name.",
-                },
-                {
-                  k: "Knowledge Sources", v: knowledgeValue, done: knowledgeDone,
-                  help: "Connect one or more data sources.",
-                },
-                {
-                  k: "Chunking", v: chunkingValue, done: chunkingDone,
-                  help: !knowledgeDone
-                    ? "Available after connecting documents."
-                    : step < 3
-                    ? "Document indexed using the default strategy. Select another strategy if you want to re-index this pipeline on launch."
-                    : "Choose a chunking strategy.",
-                },
-                {
-                  k: "Retrieval", v: retrievalValue, done: retrievalDone,
-                  help: !chunkingDone ? "Available after chunking is configured." : "Choose a retrieval mode.",
-                },
-                {
-                  k: "LLM", v: llmValue, done: llmDone,
-                  help: !retrievalDone ? "Available after retrieval is configured." : "Select an LLM.",
-                },
-                // Per-row helper text teaches what each stage means and what
-                // unblocks it -- only shown while incomplete (direct
-                // feedback: rows that are already done need the value shown,
-                // not a second sentence re-confirming it).
-              ].map(({ k, v, done, help }) => (
-                <div key={k} style={{ display: "flex", flexDirection: "column", gap: 2, padding: "7px 0", borderBottom: "1px solid hsl(var(--border))" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span style={{ ...sbRowLabel, display: "flex", alignItems: "center", gap: 6 }}>
-                      <span aria-hidden="true">{done ? "✅" : v.startsWith("Waiting") || v.startsWith("Available after") ? "⏳" : "⚪"}</span>
-                      {k}
-                    </span>
-                    <span style={sbRowValue}>{v}</span>
-                  </div>
-                  {!done && <p style={{ fontSize: 10.5, color: "var(--text-3)", margin: "0 0 0 18px" }}>{help}</p>}
+            <div style={{ ...sidebarCard, display: "flex", flexDirection: "column", gap: 12 }}>
+              {/* Pipeline Progress */}
+              <div>
+                <div style={{ ...sbCardTitle, marginBottom: 10 }}>Pipeline Setup</div>
+                <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 6 }}>
+                  <span style={sbSectionLabel0}>Pipeline Progress</span>
+                  <span style={{ ...mono, fontSize: 12.5, fontWeight: 700, color: "#F59E0B" }}>{completionPct}%</span>
                 </div>
-              ))}
-
-              {/* Reframed from a flat "Platform Guarantees" bullet list into
-                  the actual 3-tier gate policy (real thresholds, CLAUDE.md
-                  section 9 / config/production/slo.yaml -- not invented copy)
-                  so it explains *what happens* at each score band instead of
-                  just naming that gates exist. */}
-              <div style={{ ...sbSectionLabel, marginTop: 14 }}>Enterprise Deployment Policy</div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 5, marginTop: 4 }}>
-                {[
-                  { label: "Unified Score ≥ 0.85", detail: "Automatic deployment" },
-                  { label: "Unified Score 0.70–0.84", detail: "Human approval required" },
-                  { label: "Faithfulness < 0.70", detail: "Hard block" },
-                ].map((row) => (
-                  <div key={row.label} style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-                    <Check style={{ width: 11, height: 11, color: "var(--text-3)", flexShrink: 0, position: "relative", top: 1 }} />
-                    <span style={{ fontSize: 11, color: "var(--text-2)", fontWeight: 600 }}>{row.label}</span>
-                    <span style={{ fontSize: 11, color: "var(--text-3)" }}>&mdash; {row.detail}</span>
-                  </div>
-                ))}
+                <div style={{ height: 6, borderRadius: 999, background: "hsl(var(--muted))", overflow: "hidden" }}>
+                  <div style={{ height: "100%", width: `${completionPct}%`, background: "linear-gradient(90deg,#F59E0B,#EA580C)", transition: "width 300ms ease" }} />
+                </div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 6 }}>
+                  <span style={sbCaption}>{stagesDone} / {readiness.length} Completed</span>
+                  <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, color: "var(--text-3)" }}>
+                    <Clock style={{ width: 11, height: 11 }} aria-hidden="true" />
+                    Est. 3–5 min
+                  </span>
+                </div>
               </div>
 
-              <div style={sbDivider} />
-
-              <div style={{ ...sbSectionLabel, marginBottom: 8 }}>{"🤖"} Next Best Action</div>
-              <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
-                <ArrowRight style={{ width: 13, height: 13, color: "#F59E0B", flexShrink: 0, marginTop: 2 }} />
-                <p style={{ ...sbCaption, margin: 0 }}>{nextStep.text}</p>
-              </div>
-              {nextStep.formats && (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
-                  {nextStep.formats.map((f) => (
-                    <span key={f} style={{ fontSize: 10.5, fontWeight: 600, color: "var(--text-3)", padding: "3px 8px", borderRadius: 999, background: "hsl(var(--muted))", border: "1px solid hsl(var(--border))" }}>
-                      {f}
-                    </span>
+              {/* Configuration Status — compact rows: icon, title, badge only */}
+              <div>
+                <div style={{ ...sbSectionLabel, marginBottom: 8 }}>Configuration Status</div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  {rows.map(({ k, icon: Icon, done, badge, badgeTone }) => (
+                    <div key={k} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "6px 8px", borderRadius: 8, background: "hsl(var(--card))", border: "1px solid hsl(var(--border))" }}>
+                      <span style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+                        <Icon style={{ width: 13, height: 13, color: done ? "#10B981" : "var(--text-3)", flexShrink: 0 }} aria-hidden="true" />
+                        <span style={{ fontSize: 12.5, fontWeight: 600, color: "var(--text-1)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{k}</span>
+                      </span>
+                      <span style={{ ...BADGE_STYLE[badgeTone], fontSize: 10.5, fontWeight: 700, padding: "3px 8px", borderRadius: 999, flexShrink: 0 }}>
+                        {badge}
+                      </span>
+                    </div>
                   ))}
                 </div>
-              )}
+              </div>
 
-              {/* Status footer -- same stagesDone/readiness.length already
-                  driving the progress bar at the top of this card, just
-                  spelling out the real consequence (can't evaluate a draft)
-                  instead of only the raw count. No new state, no invented
-                  copy. */}
-              <p style={{ fontSize: 11, color: "var(--text-3)", margin: 0, marginTop: 12, paddingTop: 12, borderTop: "1px solid hsl(var(--border))", lineHeight: 1.6 }}>
-                <span style={{ fontWeight: 700, color: "var(--text-2)" }}>Pipeline Status: Draft.</span>{" "}
-                {stagesDone < readiness.length
-                  ? "This pipeline cannot be evaluated until all required configuration stages are complete."
-                  : "All configuration stages are complete — continue to review and launch."}
-              </p>
-            </div>
-            );
-          })() : (
-            <>
-              {/* Nice-to-have from the sidebar review: once every stage is
-                  configured, the sidebar evolves from a setup assistant into
-                  a pre-launch checklist -- same real form/pipelineDocuments
-                  state as the Pipeline Setup card above, just framed as
-                  "what you're about to launch" instead of "what's left". */}
-              <div style={sidebarCard}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
-                  <CheckCircle2 style={{ width: 16, height: 16, color: "#10B981" }} />
-                  <div style={{ ...head, fontSize: 14, color: "var(--text-1)" }}>Pipeline Ready</div>
+              {/* Deployment Rules — compact chip grid replacing the previous
+                  vertical checklist (real thresholds, CLAUDE.md §9 /
+                  config/production/slo.yaml -- not invented copy). */}
+              <div>
+                <div style={{ ...sbSectionLabel, marginBottom: 8, display: "flex", alignItems: "center", gap: 5 }}>
+                  <Shield style={{ width: 11, height: 11 }} aria-hidden="true" />
+                  Deployment Rules
                 </div>
-                {[
-                  { k: "Pipeline", v: form.name.trim() || "Untitled pipeline" },
-                  { k: "Knowledge Sources", v: `${pipelineDocuments.filter((d) => d.status === "indexed").length} indexed` },
-                  { k: "Chunking", v: CHUNK_STRATEGIES.find((s) => s.id === form.chunkStrategy)?.label ?? "—" },
-                  { k: "Retrieval", v: RETRIEVAL_MODES.find((m) => m.id === form.retrievalMode)?.label ?? "—" },
-                  { k: "LLM", v: LLM_OPTIONS.find((l) => l.id === form.llm)?.label ?? "—" },
-                ].map(({ k, v }) => (
-                  <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid hsl(var(--border))" }}>
-                    <span style={{ fontSize: 12, color: "var(--text-3)" }}>{k}</span>
-                    <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text-1)", textAlign: "right" }}>{v}</span>
-                  </div>
-                ))}
-                <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 0 0" }}>
-                  <span style={{ fontSize: 12, color: "var(--text-3)" }}>Status</span>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: "#10B981" }}>Ready for Launch</span>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+                  {[
+                    { label: "≥ 0.85", detail: "Auto Deploy", tone: "done" as const },
+                    { label: "0.70–0.84", detail: "Human Review", tone: "pending" as const },
+                    { label: "< 0.70", detail: "Blocked", tone: "notConnected" as const },
+                    { label: "Faithfulness < 0.70", detail: "Always Block", tone: "notConnected" as const },
+                  ].map((chip) => (
+                    <div key={chip.detail} style={{ ...BADGE_STYLE[chip.tone], borderRadius: 8, padding: "6px 8px", display: "flex", flexDirection: "column", gap: 1 }}>
+                      <span style={{ fontSize: 11, fontWeight: 700 }}>{chip.label}</span>
+                      <span style={{ fontSize: 10, fontWeight: 600, opacity: 0.85 }}>{chip.detail}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
+
+              {/* Next Best Action — one sentence + the same real Continue
+                  action as the bottom nav button. */}
+              <div>
+                <div style={{ ...sbSectionLabel, marginBottom: 8 }}>Next Best Action</div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                  <p style={{ fontSize: 12, color: "var(--text-2)", margin: 0, lineHeight: 1.4 }}>{nextStep.text}</p>
+                  {step < 6 && (
+                    <button
+                      onClick={() => void (step === 1 ? goToStep2() : setStep((s) => Math.min(6, s + 1)))}
+                      disabled={continueBlocked}
+                      style={{
+                        display: "flex", alignItems: "center", gap: 4, padding: "7px 12px", borderRadius: 8, border: "none",
+                        background: "linear-gradient(135deg,#F59E0B,#EA580C)", color: "#ffffff", fontSize: 12, fontWeight: 700,
+                        cursor: continueBlocked ? "not-allowed" : "pointer", opacity: continueBlocked ? 0.5 : 1, flexShrink: 0,
+                      }}
+                    >
+                      Continue
+                      <ArrowRight style={{ width: 11, height: 11 }} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Current Status — Status / Reason, two columns */}
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, paddingTop: 12, borderTop: "1px solid hsl(var(--border))" }}>
+                <div>
+                  <div style={sbSectionLabel0}>Status</div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 3 }}>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: "var(--text-1)" }}>Draft</span>
+                    {stagesDone < readiness.length && (
+                      <span style={{ ...BADGE_STYLE.notConnected, display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10, fontWeight: 700, padding: "2px 6px", borderRadius: 999 }}>
+                        <Lock style={{ width: 9, height: 9 }} aria-hidden="true" />
+                        Evaluation Locked
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div style={{ textAlign: "right" }}>
+                  <div style={sbSectionLabel0}>Reason</div>
+                  <p style={{ fontSize: 11.5, color: "var(--text-3)", margin: "3px 0 0" }}>
+                    {stagesDone < readiness.length ? "Configuration incomplete" : "Ready to launch"}
+                  </p>
+                </div>
+              </div>
+            </div>
+            );
+          })()}
+          {/* Configuration Status above now stays mounted across every step,
+              including 6 (07-Aug-2026 live-feedback fix: it previously
+              disappeared entirely at step 6, replaced by a "Pipeline Ready"
+              card that duplicated the same 5 fields without badges -- removed
+              as redundant now that the real panel is always visible). Only
+              the launch-specific Platform Agents preview and the fixed
+              Unified Score Gate constant are step-6-only additions. */}
+          {step === 6 && (
+            <>
               <div style={sidebarCard}>
                 <div style={{ ...head, fontSize: 14, color: "var(--text-1)", marginBottom: 14 }}>Platform Agents</div>
                 {[

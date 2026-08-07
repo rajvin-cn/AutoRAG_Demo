@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 
 import { apiClient } from "@/services/api-client";
 import { extractRAGASMetrics, RAGASMetrics } from "@/components/evaluation/RAGASMetrics";
+import { Timestamp } from "@/components/ui/timestamp";
 import type { ResultDetail, RetrievedContextPreviewChunk } from "@/types";
 
 interface ResultDetailDrawerProps {
@@ -111,7 +112,7 @@ export function ResultDetailDrawer({ batchEvaluationId, onClose }: ResultDetailD
                 <p className="mt-1 text-xs text-rose-700">{detail.error_message}</p>
                 {detail.failed_at && (
                   <p className="mt-1 text-[11px] text-rose-500">
-                    Occurred at {new Date(detail.failed_at).toLocaleString()}
+                    Occurred at <Timestamp iso={detail.failed_at} mode="precise" />
                   </p>
                 )}
               </div>

@@ -50,6 +50,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Timestamp } from "@/components/ui/timestamp";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { Document, DocumentStatus } from "@/types";
 import MetadataDrawer from "./MetadataDrawer";
 import dynamic from "next/dynamic";
@@ -195,14 +197,6 @@ export default function DocumentsTable({
     return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
-
   const getFileTypeIcon = (_mimeType: string) => {
     // All files use FileText icon for consistency
     return <FileText className="h-4 w-4 text-muted-foreground" />;
@@ -270,12 +264,13 @@ export default function DocumentsTable({
 
   if (documents.length === 0) {
     return (
-      <div className="text-center py-12 border-2 border-dashed rounded-lg">
-        <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-        <h3 className="text-lg font-semibold mb-2">No documents uploaded</h3>
-        <p className="text-muted-foreground">
-          Get started by uploading your first document above
-        </p>
+      <div className="rounded-lg border-2 border-dashed border-border">
+        <EmptyState
+          icon={FileText}
+          title="No Documents Uploaded"
+          description="Upload your first document above — the Ingestion agent parses it, masks PII, chunks it, and embeds it into this pipeline automatically."
+          whatYoullGet={["PDF, DOCX, TXT support", "Automatic PII masking", "Real-time indexing status"]}
+        />
       </div>
     );
   }
@@ -337,7 +332,9 @@ export default function DocumentsTable({
                     : "Other"}
                 </TableCell>
                 <TableCell>{formatFileSize(doc.file_size)}</TableCell>
-                <TableCell>{formatDate(doc.uploaded_at)}</TableCell>
+                <TableCell className="font-mono">
+                  <Timestamp iso={doc.uploaded_at} />
+                </TableCell>
                 <TableCell>{getStatusBadge(doc.status)}</TableCell>
                 <TableCell>{getPiiBadge(doc)}</TableCell>
                 <TableCell className="text-right">

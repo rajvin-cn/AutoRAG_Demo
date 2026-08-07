@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 
 import { formatScore, isHardBlock, scoreColorClasses } from "@/lib/score";
-import { relativeTime } from "@/lib/format";
+import { Timestamp } from "@/components/ui/timestamp";
 import type { Deployment, DeploymentStatus } from "@/types";
 
 interface DeploymentHistoryProps {
@@ -96,9 +96,15 @@ export function DeploymentHistory({ deployments, isLoading, error, onRetry }: De
                   <td className="px-4 py-3">
                     <ScoreCell score={d.unified_score_at_deploy} />
                   </td>
-                  <td className="px-4 py-3 text-xs text-text-3">{relativeTime(d.deployed_at)}</td>
-                  <td className="px-4 py-3 text-xs text-text-3">
-                    {relativeTime(d.promoted_at ?? d.rolled_back_at)}
+                  {/* Deployment history is compliance-adjacent -- precise
+                      time (not just relative) so a deploy and a same-day
+                      rollback are distinguishable (07-Aug-2026 timestamp
+                      standardization). */}
+                  <td className="px-4 py-3 font-mono text-xs text-text-3">
+                    <Timestamp iso={d.deployed_at} mode="precise" />
+                  </td>
+                  <td className="px-4 py-3 font-mono text-xs text-text-3">
+                    <Timestamp iso={d.promoted_at ?? d.rolled_back_at} mode="precise" />
                   </td>
                 </tr>
                 {d.status === "rolled_back" && d.rollback_reason && (

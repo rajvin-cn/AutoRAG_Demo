@@ -2,8 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
 import { usePipelines } from "@/hooks/use-pipelines";
 import { useImprovement } from "@/hooks/use-improvement";
@@ -14,6 +13,7 @@ import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
 import { deriveImproverInsights } from "@/lib/improver-insights";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
 import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
+import { EmptyState } from "@/components/ui/empty-state";
 import { CurrentConfiguration } from "@/components/improver/CurrentConfiguration";
 import { RecommendationList } from "@/components/improver/RecommendationList";
 import { ComparisonTable } from "@/components/improver/ComparisonTable";
@@ -94,17 +94,17 @@ export function ImproverWorkspace() {
     { label: "Pipeline", value: pipeline ? pipelineDisplayName(pipeline) : "Not selected" },
     {
       label: "Unified Score",
-      value: score ? formatScore(score.unified_score) : "Not available",
+      value: score ? formatScore(score.unified_score) : "—",
       tooltip: "Overall quality score combining retrieval and answer-generation metrics.",
     },
     {
       label: "Recommended Changes",
-      value: derived ? derived.changedKeys.length : "Not available",
+      value: derived ? derived.changedKeys.length : "—",
       tooltip: "Number of configuration parameters the Improver proposes changing from the current configuration.",
     },
     {
-      label: "Improver Output",
-      value: improvement ? "Ready" : score ? "Pending" : "Not available",
+      label: "Optimization Status",
+      value: improvement ? "Ready" : score ? "Pending" : "Idle",
       tooltip: "Whether a backend-scored improvement recommendation has been generated for this pipeline yet.",
     },
   ];
@@ -114,7 +114,7 @@ export function ImproverWorkspace() {
       <WorkspaceHero
         category="Optimization"
         title="Improver Workspace"
-        description="Analyze diagnostic results and recommend an optimized pipeline configuration. Proposed changes are evaluated first and are never applied directly to production."
+        description="Generate safe pipeline improvements from Diagnoser findings. Every recommendation is evaluated before deployment and never changes production directly."
         snapshotTitle="Improvement Snapshot"
         snapshotScope={pipeline ? "Selected pipeline" : undefined}
         metrics={heroMetrics}
@@ -144,16 +144,15 @@ export function ImproverWorkspace() {
       {!pipeline || !current ? (
         <EmptyCard>Select a pipeline to generate an improvement variant.</EmptyCard>
       ) : !runId ? (
-        <EmptyCard>
-          <p>No completed evaluation run for this pipeline yet — Improver needs a real failure to work from.</p>
-          <Link
-            href="/evaluation"
-            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-foreground hover:bg-accent-light"
-          >
-            Open Evaluation Center
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
-        </EmptyCard>
+        <div className="rounded-xl border border-border bg-card p-10">
+          <EmptyState
+            icon={Sparkles}
+            title="No Optimization Opportunities Available Yet"
+            description="Complete an evaluation first. If Diagnoser identifies a quality issue, the Improver will generate candidate improvements automatically."
+            whatYoullGet={["Recommend configuration changes", "Generate an optimized candidate", "Explain expected impact"]}
+            cta={{ label: "Run Evaluation", href: "/evaluation" }}
+          />
+        </div>
       ) : isLoading ? (
         <div
           aria-label="Loading pipeline metrics"
@@ -282,7 +281,7 @@ function Section({
       >
         {title}
       </h2>
-      {description && <p className="mb-3 text-[11px] normal-case tracking-normal text-text-3">{description}</p>}
+      {description && <p className="mb-3 text-body normal-case tracking-normal text-text-3">{description}</p>}
       {children}
     </section>
   );

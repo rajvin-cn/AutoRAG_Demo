@@ -149,9 +149,9 @@ describe("DocumentsTable Component", () => {
       { wrapper }
     );
 
-    expect(screen.getByText("No documents uploaded")).toBeInTheDocument();
+    expect(screen.getByText("No Documents Uploaded")).toBeInTheDocument();
     expect(
-      screen.getByText("Get started by uploading your first document above")
+      screen.getByText(/Upload your first document above/)
     ).toBeInTheDocument();
   });
 

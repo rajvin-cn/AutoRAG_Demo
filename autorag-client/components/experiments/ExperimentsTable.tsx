@@ -1,10 +1,12 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, FlaskConical } from "lucide-react";
 
 import { scoreColorClasses, formatScorePercent } from "@/lib/score";
 import { MLFLOW_URL, mlflowExperimentName } from "@/lib/mlflow";
 import { formatLatency } from "@/lib/format";
+import { Timestamp } from "@/components/ui/timestamp";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { ExperimentRecord, ExperimentStatus } from "@/lib/experiments";
 
 const STATUS_INFO: Record<ExperimentStatus, string> = {
@@ -32,8 +34,14 @@ const STATUS_CLASSES: Record<ExperimentStatus, string> = {
 export function ExperimentsTable({ records, selectedIds, onToggle }: Props) {
   if (records.length === 0) {
     return (
-      <div className="flex h-32 items-center justify-center rounded-lg border border-border text-text-3">
-        No experiment runs found for this pipeline.
+      <div className="rounded-lg border border-border">
+        <EmptyState
+          icon={FlaskConical}
+          title="No Experiments Yet"
+          description="Run an evaluation to record your first experiment for this pipeline."
+          whatYoullGet={["Compare configurations", "Benchmark quality and cost", "Identify the best version"]}
+          cta={{ label: "Run Evaluation", href: "/evaluation" }}
+        />
       </div>
     );
   }
@@ -144,8 +152,8 @@ export function ExperimentsTable({ records, selectedIds, onToggle }: Props) {
                 <td className="px-4 py-3 text-right font-mono text-text-2">
                   {rec.costUsd !== null ? `$${rec.costUsd.toFixed(4)} / query` : "Not available"}
                 </td>
-                <td className="px-4 py-3 text-text-3">
-                  {new Date(rec.createdAt).toLocaleDateString()}
+                <td className="px-4 py-3 font-mono text-text-3">
+                  <Timestamp iso={rec.createdAt} />
                 </td>
                 <td className="px-4 py-3">
                   <a

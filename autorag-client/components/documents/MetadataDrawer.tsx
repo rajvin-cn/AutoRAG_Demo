@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Timestamp } from "@/components/ui/timestamp";
 
 interface MetadataDrawerProps {
   documentId: string;
@@ -237,11 +238,15 @@ export default function MetadataDrawer({
               <dl className="space-y-2 text-sm">
                 <div>
                   <dt className="text-muted-foreground">Uploaded At</dt>
-                  <dd>{new Date(document?.uploaded_at || "").toLocaleString()}</dd>
+                  <dd className="font-mono">
+                    <Timestamp iso={document?.uploaded_at} mode="precise" />
+                  </dd>
                 </div>
                 <div>
                   <dt className="text-muted-foreground">Created At</dt>
-                  <dd>{new Date(document?.created_at || "").toLocaleString()}</dd>
+                  <dd className="font-mono">
+                    <Timestamp iso={document?.created_at} mode="precise" />
+                  </dd>
                 </div>
               </dl>
             </div>

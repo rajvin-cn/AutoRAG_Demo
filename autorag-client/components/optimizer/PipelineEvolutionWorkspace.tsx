@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { GitBranch } from "lucide-react";
 
 import { usePipelines } from "@/hooks/use-pipelines";
 import { usePipelineVersions } from "@/hooks/use-pipeline-versions";
 import { useDeployment } from "@/hooks/use-deployment";
 import { pipelineDisplayName } from "@/lib/format";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
+import { WorkflowPageShell } from "@/components/layout/WorkflowPageShell";
+import { EmptyState } from "@/components/ui/empty-state";
 import { OptimizationTimeline } from "@/components/optimizer/OptimizationTimeline";
 import { VersionHistoryTable } from "@/components/optimizer/VersionHistoryTable";
 import { VersionTrendCharts } from "@/components/optimizer/VersionTrendCharts";
@@ -109,11 +112,20 @@ export function PipelineEvolutionWorkspace() {
       <WorkspaceHero
         category="Optimization"
         title="Evolution History"
-        description="View the history of pipeline versions created from approved Improver recommendations. Compare optimization results over time and roll back to a previous version if needed."
+        description="Compare optimization results across versions and roll back if a newer one underperforms."
         snapshotTitle="Evolution Summary"
         snapshotScope={pipeline ? "Selected pipeline" : undefined}
         metrics={heroMetrics}
       />
+
+      <WorkflowPageShell
+        purpose="See how each approved Improver recommendation changed this pipeline's real-world performance."
+        benefits={[
+          { label: "Compare versions" },
+          { label: "Track score trends" },
+          { label: "Roll back safely" },
+        ]}
+      >
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <label htmlFor="evolution-pipeline-select" className="text-label">
@@ -153,7 +165,9 @@ export function PipelineEvolutionWorkspace() {
       )}
 
       {!pipeline ? (
-        <EmptyCard>Select a pipeline to view its version history.</EmptyCard>
+        <div className="rounded-xl border border-border bg-card">
+          <EmptyState icon={GitBranch} title="No Pipeline Selected" description="Select a pipeline above to view its version history." />
+        </div>
       ) : isLoading ? (
         <div
           aria-label="Loading version history"
@@ -171,11 +185,15 @@ export function PipelineEvolutionWorkspace() {
           </button>
         </div>
       ) : versions.length <= 1 ? (
-        <EmptyCard>
-          No optimization history is available for {pipelineDisplayName(pipeline)} yet. Apply an
-          approved recommendation from the Improver Workspace, evaluate it, and deploy it to begin
-          building version history.
-        </EmptyCard>
+        <div className="rounded-xl border border-border bg-card">
+          <EmptyState
+            icon={GitBranch}
+            title="No Optimization History Yet"
+            description={`No version history is available for ${pipelineDisplayName(pipeline)} yet.`}
+            whatYoullGet={["Compare configuration changes", "Track score trends", "Roll back safely"]}
+            cta={{ label: "Open Improver Workspace", href: "/improve" }}
+          />
+        </div>
       ) : (
         <>
           <Section title="Timeline">
@@ -220,6 +238,7 @@ export function PipelineEvolutionWorkspace() {
           />
         </Section>
       )}
+      </WorkflowPageShell>
     </div>
   );
 }
@@ -238,16 +257,8 @@ function Section({
       <h2 className={description ? "text-xs font-semibold uppercase tracking-wide text-text-3" : "mb-3 text-xs font-semibold uppercase tracking-wide text-text-3"}>
         {title}
       </h2>
-      {description && <p className="mb-3 text-[11px] normal-case tracking-normal text-text-3">{description}</p>}
+      {description && <p className="mb-3 text-body normal-case tracking-normal text-text-3">{description}</p>}
       {children}
     </section>
-  );
-}
-
-function EmptyCard({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="rounded-xl border border-border bg-card p-10 text-center text-sm text-text-3">
-      {children}
-    </div>
   );
 }

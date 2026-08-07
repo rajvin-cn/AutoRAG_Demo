@@ -26,10 +26,14 @@ describe("KnowledgeBasePageClient — 6-tab MVP restructure (26-Jul-2026)", () =
   it("defaults to the Overview tab", async () => {
     render(<KnowledgeBasePageClient />);
 
-    expect(await screen.findByRole("button", { name: "Overview" })).toBeInTheDocument();
+    expect(await screen.findByRole("tab", { name: "Overview" })).toBeInTheDocument();
     // All 6 tabs are present.
+    // Tab accessible names may carry a real status suffix now (e.g. "Indexed
+    // Documents 0", "Index Health healthy") -- match by prefix rather than
+    // exact string, since that status text is intentional real data, not
+    // something to hide from the accessibility tree.
     for (const label of ["Overview", "Collections", "Indexed Documents", "Semantic Search", "Metadata", "Index Health"]) {
-      expect(screen.getByRole("button", { name: label })).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: new RegExp(`^${label}`) })).toBeInTheDocument();
     }
     // Other tabs' content isn't rendered on the default tab.
     expect(screen.queryByRole("heading", { name: "Index Health" })).not.toBeInTheDocument();
@@ -37,9 +41,9 @@ describe("KnowledgeBasePageClient — 6-tab MVP restructure (26-Jul-2026)", () =
 
   it("switches to the Index Health tab and groups Index/Storage together, with honest Not-yet-available for Chunking/Embeddings", async () => {
     render(<KnowledgeBasePageClient />);
-    await screen.findByRole("button", { name: "Overview" });
+    await screen.findByRole("tab", { name: "Overview" });
 
-    await userEvent.click(screen.getByRole("button", { name: "Index Health" }));
+    await userEvent.click(screen.getByRole("tab", { name: /^Index Health/ }));
     expect(screen.getByRole("heading", { name: "Index Health" })).toBeInTheDocument();
     expect(screen.getByText("Chunking")).toBeInTheDocument();
     expect(screen.getByText("Embeddings")).toBeInTheDocument();
@@ -49,33 +53,33 @@ describe("KnowledgeBasePageClient — 6-tab MVP restructure (26-Jul-2026)", () =
 
   it("switches to the Collections tab", async () => {
     render(<KnowledgeBasePageClient />);
-    await screen.findByRole("button", { name: "Overview" });
+    await screen.findByRole("tab", { name: "Overview" });
 
-    await userEvent.click(screen.getByRole("button", { name: "Collections" }));
+    await userEvent.click(screen.getByRole("tab", { name: /^Collections/ }));
     expect(screen.queryByRole("heading", { name: "Index Health" })).not.toBeInTheDocument();
   });
 
   it("switches to the Documents tab and shows the embedding inspector area", async () => {
     render(<KnowledgeBasePageClient />);
-    await screen.findByRole("button", { name: "Overview" });
+    await screen.findByRole("tab", { name: "Overview" });
 
-    await userEvent.click(screen.getByRole("button", { name: "Indexed Documents" }));
+    await userEvent.click(screen.getByRole("tab", { name: /^Indexed Documents/ }));
     expect(screen.queryByRole("heading", { name: "Index Health" })).not.toBeInTheDocument();
   });
 
   it("switches to the Metadata tab", async () => {
     render(<KnowledgeBasePageClient />);
-    await screen.findByRole("button", { name: "Overview" });
+    await screen.findByRole("tab", { name: "Overview" });
 
-    await userEvent.click(screen.getByRole("button", { name: "Metadata" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Metadata" }));
     expect(screen.queryByRole("heading", { name: "Index Health" })).not.toBeInTheDocument();
   });
 
   it("switches to the Semantic Search tab and renders the search form", async () => {
     render(<KnowledgeBasePageClient />);
-    await screen.findByRole("button", { name: "Overview" });
+    await screen.findByRole("tab", { name: "Overview" });
 
-    await userEvent.click(screen.getByRole("button", { name: "Semantic Search" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Semantic Search" }));
     expect(screen.getByRole("heading", { name: "Semantic Search" })).toBeInTheDocument();
   });
 });

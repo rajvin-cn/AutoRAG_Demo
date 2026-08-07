@@ -30,12 +30,12 @@ export function CurrentVsCandidate({ currentDeployment, candidateScore }: Curren
     {
       label: "Latency (p95)",
       current: notDeployed,
-      candidate: candidateScore.latency_p95_ms !== null ? `${(candidateScore.latency_p95_ms / 1000).toFixed(1)}s` : "Not available",
+      candidate: candidateScore.latency_p95_ms !== null ? `${(candidateScore.latency_p95_ms / 1000).toFixed(1)}s` : "—",
     },
     {
       label: "Cost / Query",
       current: notDeployed,
-      candidate: candidateScore.cost_per_query_usd !== null ? `$${candidateScore.cost_per_query_usd.toFixed(4)}` : "Not available",
+      candidate: candidateScore.cost_per_query_usd !== null ? `$${candidateScore.cost_per_query_usd.toFixed(4)}` : "—",
     },
   ];
 

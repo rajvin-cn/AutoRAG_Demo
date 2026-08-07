@@ -68,7 +68,7 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
       className={cn(
         "sticky top-0 flex h-screen flex-col overflow-y-auto border-r border-stone-800 shadow-xl",
         "bg-gradient-to-b from-stone-950 via-stone-900 to-stone-950 text-stone-100 transition-[width] motion-safe:duration-250",
-        collapsed ? "w-[76px]" : "w-[196px]",
+        collapsed ? "w-[76px]" : "w-[216px]",
         mobileOpen ? "fixed z-40" : "",
       )}
     >
@@ -113,25 +113,32 @@ export function Sidebar({ mobileOpen, onNavigate, collapsed = false, onToggleCol
               key={section.label}
               className={cn(
                 "flex flex-col",
-                i > 0 && !isPinnedBottom && "mt-1 border-t border-stone-800 pt-1.5",
-                isPinnedBottom && "mt-auto border-t border-stone-800 pt-2",
+                i > 0 && !isPinnedBottom && "mt-2.5 border-t border-stone-800 pt-2.5",
+                isPinnedBottom && "mt-auto border-t border-stone-800 pt-2.5",
               )}
             >
-              {/* Section label -- TEMPORARY embossed pill for MVP usability
-                  testing (02-Aug-2026, explicit user decision): raised
-                  visibility so testers can scan section groupings quickly
-                  during demos. A soft frosted overlay (translucent white on
-                  the dark chrome) -- a solid near-white fill read as too
-                  bright/jarring; this is lighter than the surrounding chrome
-                  so it still stands out, without glaring. Backlog item
-                  UX-012: revert to plain typography (no background/border,
-                  just uppercase caps + tracking, the 25-Jul-2026 style this
-                  replaced) once MVP testing concludes. Hidden entirely when
-                  collapsed, leaving just the divider above. */}
+              {/* Section label -- capsule/pill category header (Redesign
+                  Phase 5, 07-Aug-2026, per direct review). Formalized as the
+                  permanent design: a prior comment here marked this pattern
+                  "temporary MVP testing, backlog UX-012 to revert to plain
+                  typography" (02-Aug-2026) -- this request explicitly asks
+                  for the pill treatment refined and standardized instead, so
+                  that reversion plan is superseded, not applicable anymore.
+                  Non-interactive by design (a <span>, never a button/link) --
+                  a visual separator only. Low-emphasis frosted overlay
+                  (translucent white on the dark chrome), not a colored
+                  badge, matching the "Linear/Vercel/GitHub enterprise" not
+                  "consumer badge" direction. No separate light-theme variant:
+                  the sidebar always renders on the dark chrome regardless of
+                  the app's light/dark toggle (AppShell's own documented
+                  contract -- "global nav stays dark either way, only the
+                  workspace canvas differs"), so there is no light-mode
+                  rendering path for this element to diverge on. Hidden
+                  entirely when collapsed, leaving just the divider above. */}
               {!collapsed && (
                 <span
-                  className="mb-1 inline-flex h-6 w-fit items-center rounded-lg border px-2.5 text-[10.5px] font-bold uppercase tracking-[0.08em]"
-                  style={{ background: "rgba(255,255,255,0.08)", borderColor: "rgba(255,255,255,0.14)", color: "#E7E5E4" }}
+                  className="mb-1.5 inline-flex h-7 w-fit items-center rounded-xl border px-3 text-[12px] font-bold uppercase tracking-[0.1em]"
+                  style={{ background: "rgba(255,255,255,0.16)", borderColor: "rgba(255,255,255,0.22)", color: "#F5F5F4" }}
                 >
                   {section.label}
                 </span>

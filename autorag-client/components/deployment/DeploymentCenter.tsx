@@ -15,6 +15,8 @@ import { RuleBasedInsightsProvider } from "@/lib/ai-insights";
 import { deriveDeployInsights } from "@/lib/deploy-insights";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { WorkspaceHero, type WorkspaceHeroMetric } from "@/components/layout/WorkspaceHero";
+import { WorkflowPageShell } from "@/components/layout/WorkflowPageShell";
+import { EmptyState } from "@/components/ui/empty-state";
 import { AIInsightsCard } from "@/components/shared/AIInsightsCard";
 import { UnifiedScoreGauge } from "@/components/evaluation/UnifiedScoreGauge";
 import { CostLatencyPanel } from "@/components/evaluation/CostLatencyPanel";
@@ -120,35 +122,47 @@ export function DeploymentCenter() {
         metrics={heroMetrics}
       />
 
-      {/* Pipeline selector */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-        <label htmlFor="deploy-pipeline-select" className="eyebrow">
-          Pipeline
-        </label>
-        <select
-          id="deploy-pipeline-select"
-          value={selectedId ?? ""}
-          onChange={(e) => setSelectedId(e.target.value || null)}
-          disabled={pipelinesLoading || pipelines.length === 0}
-          className="w-full max-w-sm rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-amber-500/40 disabled:opacity-50"
-        >
-          {pipelines.length === 0 && <option value="">No pipelines available</option>}
-          {pipelines.map((p) => (
-            <option key={p.id} value={p.id}>
-              {pipelineDisplayName(p)}
-            </option>
-          ))}
-        </select>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/5 px-2.5 py-1 text-label">
-          <ShieldCheck className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
-          production
-        </span>
-      </div>
-
+      <WorkflowPageShell
+        purpose="Verify readiness and promote a validated pipeline to production with Blue/Green rollout and one-click rollback."
+        benefits={[
+          { label: "Deployment gate check" },
+          { label: "Blue/Green traffic split" },
+          { label: "One-click rollback" },
+          { label: "Immutable deployment history" },
+        ]}
+        actions={
+          <div className="flex items-center gap-3">
+            <select
+              id="deploy-pipeline-select"
+              aria-label="Pipeline"
+              value={selectedId ?? ""}
+              onChange={(e) => setSelectedId(e.target.value || null)}
+              disabled={pipelinesLoading || pipelines.length === 0}
+              className="w-full max-w-sm rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-amber-500/40 disabled:opacity-50"
+            >
+              {pipelines.length === 0 && <option value="">No pipelines available</option>}
+              {pipelines.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {pipelineDisplayName(p)}
+                </option>
+              ))}
+            </select>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/5 px-2.5 py-1 text-label">
+              <ShieldCheck className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+              production
+            </span>
+          </div>
+        }
+      >
       {!pipeline ? (
         <Card>
-          <CardContent className="p-10 text-center text-sm text-text-3">
-            Select a pipeline to view its deployment status.
+          <CardContent>
+            <EmptyState
+              icon={ShieldCheck}
+              title="No Pipeline Selected"
+              description="Select a pipeline above to review its deployment readiness and history."
+              whatYoullGet={["Deployment gate status", "Blue/Green traffic controls", "Deployment history"]}
+            />
           </CardContent>
         </Card>
       ) : (
@@ -270,6 +284,7 @@ export function DeploymentCenter() {
           </section>
         </>
       )}
+      </WorkflowPageShell>
     </div>
   );
 }
