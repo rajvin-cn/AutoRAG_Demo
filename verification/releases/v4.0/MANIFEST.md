@@ -12,7 +12,7 @@ copy, whenever a fact below changes before the release is actually cut to `main`
 | --- | --- |
 | Version | 4.0 (MVP) — see `.claude/CLAUDE.md` header for the versioning note (package manifests still read `3.0.0`; see [Known Issues](../../known-issues/README.md)) |
 | Branch | `development` (not yet promoted to `staging`/`main` — see Status below) |
-| Latest commit at time of writing | `47f3151` — "docs: relocate Phase B evaluation addendum to evidence taxonomy" (31-Jul-2026) |
+| Latest commit at time of writing | `47f3151` — "docs: relocate Phase B evaluation addendum to evidence taxonomy" (31-Jul-2026); post-lock bug-fix commits have landed since — ADR-012 (LLM Judge decoupling + P0 RAGAS context-truncation fix) and ADR-013 (canonical PipelineConfiguration schema), both 07-Aug-2026 — see `.claude/adr/012-ai-component-configuration.md` / `013-canonical-pipeline-configuration.md` for the real SHAs |
 | Release Date | Not yet cut — `development` only, pending manual QA sign-off per `project_docs/Git_Branching_Strategy_and_Team_Workflow_Guide.md` |
 | Build Number | N/A — no CI build number scheme exists yet; tracked by commit SHA |
 
@@ -22,7 +22,7 @@ copy, whenever a fact below changes before the release is actually cut to `main`
 | --- | --- |
 | Backend package version | `3.0.0` (`autorag-server/pyproject.toml`) |
 | Frontend package version | `3.0.0` (`autorag-client/package.json`) |
-| Database migration head | `0021` — `add_rollback_reason_to_deployments` (`autorag-server/migrations/versions/`) |
+| Database migration head | `0022` — `widen_evaluation_run_score_precision` (SEC-001 fix, 02-Aug-2026; `autorag-server/migrations/versions/`) — ADR-012/013 (07-Aug-2026) required no new migration |
 | Backend Docker image | Built from `autorag-server/Dockerfile` — no registry tag yet (ECS Fargate deploy is Phase 1, not yet exercised for this release) |
 | Frontend Docker image | Built from `autorag-client/Dockerfile` — no registry tag yet |
 | Primary LLM chain | Groq (primary) → Gemini Flash 3.5 → KiMi K2.6 (`CHAT_PROVIDER_ORDER`, `app/core/config.py`) |
@@ -79,7 +79,7 @@ See [`known-issues/README.md`](known-issues/README.md) for the full index. Summa
 | --- | --- | --- | --- |
 | KI-001 | EURI Daily Embedding Quota Exhaustion | Medium | Open |
 | KI-002 | Direct-Gemini Free-Tier Rate Limit on Large Ingests | Medium | Open |
-| KI-003 | RAGAS Faithfulness False Negative on Correct Answers | Low | Investigating |
+| KI-003 | RAGAS Faithfulness False Negative on Correct Answers | Low | Investigating — likely root cause fixed 07-Aug-2026 (ADR-012), pending re-verification |
 | KI-004 | `/documents/reprocess` Reliability | High | Open |
 
 ## Deferred Items
