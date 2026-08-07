@@ -16,13 +16,15 @@ if ! command -v uv >/dev/null 2>&1; then
   exit 1
 fi
 
-# No .env.example template exists (removed 16-Jul-2026) -- team leads
-# (Mahesh Kumar) distribute the real, pre-filled .env file directly.
-# This script cannot create one for you; it can only verify it's present.
+# For shared dev/staging/production work, team leads (Mahesh Kumar) distribute
+# the real, pre-filled .env file directly. For individual local testing, copy
+# the root .env.example (reintroduced 17-Jul-2026) to .env yourself instead --
+# see .env.example itself for field-by-field guidance. This script cannot
+# create one for you; it can only verify it's present.
 MISSING_ENV=0
 for f in .env autorag-server/.env autorag-client/.env; do
   if [ ! -f "$f" ]; then
-    echo "Missing: $f — get the real file from your lead, do not create your own." >&2
+    echo "Missing: $f — get the real file from your lead, or copy .env.example for individual local testing." >&2
     MISSING_ENV=1
   fi
 done
