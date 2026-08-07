@@ -55,6 +55,13 @@ scrape_configs:
   # ─────────────────────────────────────────────────────────────────────────────
   # LangGraph Workers — background agent execution tasks
   # Exposes: agent node timing, retry counts, queue wait time
+  #
+  # NOT YET BUILT (corrected 07-Aug-2026): this is a target-only placeholder,
+  # not a real deployed service. LangGraph currently runs IN-PROCESS on the
+  # FastAPI backend via BackgroundTasks (see CLAUDE.md's architecture diagram
+  # -- "ECS Fargate: LangGraph Workers -- target only, NOT yet built"; also
+  # .claude/MEMORY.md L-015). Leave this job commented out or remove it until
+  # a real separate worker service actually exists to scrape.
   # ─────────────────────────────────────────────────────────────────────────────
   - job_name: "autorag-langgraph-workers"
     scrape_interval: 15s

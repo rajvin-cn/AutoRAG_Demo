@@ -210,7 +210,7 @@ Every metric actually defined in `app/metrics.py`, grouped by category (not all 
 | Agent cost & latency (Rule 86) | `autorag_agent_cost_usd_total`, `autorag_agent_latency_ms`, `autorag_agent_tokens_total` |
 | Cache | `autorag_cache_hits_total`, `autorag_cache_misses_total`, `autorag_cache_latency_ms` |
 | Provider health | `autorag_provider_failures_total`, `autorag_provider_switch_total`, `autorag_provider_rate_limit_total`, `autorag_provider_timeout_total` |
-| Organization/tenant | `autorag_org_documents_total`, `autorag_org_queries_total`, `autorag_org_pipelines_total`, `autorag_org_cost_usd_total`, `autorag_org_adversarial_pass_rate` |
+| Organization/tenant | `autorag_org_documents_total`, `autorag_org_queries_total`, `autorag_org_pipelines_total`, `autorag_org_cost_usd_total`, `autorag_adversarial_pass_rate` (org-scoped via its `organization_id` label — corrected 07-Aug-2026, real metric name has no `org_` prefix despite the Python variable being named `ORG_ADVERSARIAL_PASS_RATE`, `app/metrics.py:194-195`) |
 | AI Quality (§5) | `autorag_unified_score`, `autorag_faithfulness`, `autorag_context_precision`, `autorag_context_recall`, `autorag_answer_relevancy`, `autorag_recall_at_5` |
 | Guardrails (security) | `autorag_guardrail_pii_detections_total`, `autorag_guardrail_injection_blocks_total`, `autorag_guardrail_jailbreak_blocks_total`, `autorag_guardrail_output_blocks_total` |
 

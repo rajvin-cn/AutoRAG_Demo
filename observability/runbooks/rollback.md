@@ -73,8 +73,10 @@ aws ecs update-service \
 ```bash
 aws ecs wait services-stable \
   --cluster autorag-production \
-  --services autorag-api autorag-workers
+  --services autorag-api
 ```
+(Corrected 07-Aug-2026: dropped `autorag-workers` from this command — see the note under
+"Rollback for LangGraph Workers" below.)
 
 ### Step 4 — Verify health
 ```bash
@@ -92,7 +94,14 @@ curl -X POST https://api.autorag-architect.com/api/v1/retrieve \
 
 ## Rollback for LangGraph Workers
 
-If workers (not API) need rollback:
+**Not applicable today (corrected 07-Aug-2026).** No separate `autorag-workers` ECS service exists
+— LangGraph runs in-process on the `autorag-api` service via FastAPI `BackgroundTasks` (see
+CLAUDE.md's architecture diagram: "ECS Fargate: LangGraph Workers -- target only, NOT yet built";
+`.claude/MEMORY.md` L-015). Rolling back `autorag-api` (Step 1-3 above) is currently the complete
+rollback procedure. This section is a placeholder for when a real separate worker service is built
+— the command below is the intended shape for that future service, kept here as a template, not a
+runnable procedure today:
+
 ```bash
 aws ecs update-service \
   --cluster autorag-production \

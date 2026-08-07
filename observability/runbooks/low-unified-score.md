@@ -18,7 +18,7 @@
 
 - Grafana: Unified Score panel shows red (< 0.85) for current pipeline
 - HITL approval queue has entries awaiting review (score 0.70–0.84)
-- Deployer Agent blocked — logs show `deploy_status: blocked_low_score`
+- `GET /api/v1/score/{run_id}` shows `deployment_gate: "blocked"`, `deployment_gate_reason: "score_below_threshold"` (corrected 07-Aug-2026 — `app/routes/score.py:129-139`; the previous `deploy_status: blocked_low_score` string does not exist anywhere in this codebase)
 - MLflow experiment run shows `unified_score < 0.85` for recent run
 
 ---
@@ -31,11 +31,11 @@ Check RAGAS sub-metrics in MLflow or `/api/v1/evaluate/{run_id}`:
 
 | Metric | Min Target | If Below |
 |--------|-----------|----------|
-| Faithfulness | 0.50 (hard floor) | Hard block — see faithfulness section |
+| Faithfulness | 0.70 (hard floor, raised from 0.50, ADR-011) | Hard block — see faithfulness section |
 | Answer Relevancy | 0.80 | Retrieval or generation issue |
 | Context Recall | 0.80 | Chunking or embedding issue |
 | Context Precision | 0.75 | Reranking issue |
-| Recall@5 | 0.85 | Dense/hybrid search issue |
+| Recall@5 | 0.80 (lowered from 0.85, 30-Jul-2026, alert-only) | Dense/hybrid search issue |
 
 ### Step 2 — Run Diagnoser Agent
 ```bash
@@ -92,7 +92,7 @@ curl -X POST http://localhost:8000/api/v1/pipelines/<pipeline_id>/apply-improvem
 
 - Score < 0.70 for > 30 min: Page Team 2 lead (Mrityunjay)
 - Faithfulness hard block persists after Improver: Page Mahesh Kumar (Team 10)
-- If adversarial_pass_rate < 0.999 co-occurs (slo.yaml, raised from 1.0, ADR-011): Treat as F-02 hallucination incident
+- If adversarial_pass_rate < 0.999 co-occurs (slo.yaml, raised from 1.0, ADR-011): Treat as F-03 hallucination incident (corrected 07-Aug-2026 — F-02 is Context Overflow in the real taxonomy, not Hallucination; see Step 2's own table above)
 
 ---
 
