@@ -1,6 +1,6 @@
 # 🔒 AutoRAG Architect — Security & Scanning
 
-**Version**: v4.0 | **Updated**: 21-Jul-2026  
+**Version**: v4.0 | **Updated**: 07-Aug-2026 (corrected jailbreak/injection dataset status — see below)  
 **Owner**: Team 8 (Compliance / Security)
 
 > This folder contains security scanning configs, dependency policies, and AI safety guardrails.
@@ -28,7 +28,7 @@
 | `dependency-policy.md` | Policy doc | Rules for adding new packages |
 | `guardrails/` | **Folder** | AI safety governance, policies, adversarial test datasets |
 | `guardrails/policies/` | Policy files | PII masking, hallucination, compliance rules |
-| `guardrails/test-datasets/` | Test data | Adversarial Q&A (10-question hallucination gate) — jailbreak/injection red-team datasets are open gap **G-7** (`.claude/TASK_TRACKER.md`), see `guardrails/README.md` |
+| `guardrails/test-datasets/` | Test data | Adversarial Q&A (10-question hallucination gate) — plus DRAFT jailbreak/injection red-team datasets (added 03-Aug-2026, pending Team 8 review), see `guardrails/README.md` |
 
 ---
 
@@ -64,10 +64,11 @@ All checks run automatically via `.github/workflows/security.yml`:
 - On every push and pull request
 - On a daily schedule at 02:00 UTC (catches new CVEs in existing dependencies)
 
-**Severity thresholds:**
+**Severity thresholds (corrected 07-Aug-2026, verified against the real `.github/workflows/security.yml`):**
 - Gitleaks: any secret found = **block** (no threshold — zero tolerance)
-- Bandit: HIGH severity = **block**; MEDIUM = **warning**
-- pip-audit / npm audit: HIGH or CRITICAL CVE = **block**
+- Bandit: `--severity-level medium --confidence-level medium`, no `continue-on-error` — blocks on **any** MEDIUM-or-higher finding at MEDIUM-or-higher confidence. Previously documented as "HIGH = block, MEDIUM = warning" — no such two-tier split exists in the real CI config
+- pip-audit: no severity flag and no `continue-on-error` on this step — Bandit's own default behavior means it blocks on **any** known CVE, not just HIGH/CRITICAL as previously documented. A real, current implication: a code-level audit this session found 16 known CVEs across 9 backend packages (`verification/qa/MVP_VALIDATION_TASK.md` Part #36) — if that count is accurate, this CI job is very likely failing on every run today, not selectively gating on severity
+- **npm audit does not run in CI at all** — `security.yml` has exactly 3 jobs (gitleaks, bandit, pip-audit); frontend dependency scanning is a local-only command (see "Running Locally" above), not part of the automated pipeline. Previously implied to run automatically alongside the others — corrected
 
 ---
 
@@ -86,7 +87,7 @@ The `guardrails/` folder contains governance policies and test datasets for the 
 | Folder | Purpose |
 |--------|---------|
 | `guardrails/policies/` | Enforce PII masking, hallucination detection, compliance rules |
-| `guardrails/test-datasets/` | Adversarial Q&A (10 unanswerable questions) — the only committed dataset today; jailbreak/injection prompt datasets are open gap **G-7** (`.claude/TASK_TRACKER.md`), see `guardrails/README.md` |
+| `guardrails/test-datasets/` | Adversarial Q&A (10 unanswerable questions) — plus DRAFT jailbreak/injection red-team datasets (`jailbreak-prompts.json`, `injection-prompts.json`, added 03-Aug-2026, pending Team 8 review, explicitly not a substitute for dedicated security review), see `guardrails/README.md` |
 
 **Implementation**: The 3-layer runtime pipeline is in `autorag-server/app/guardrails/`:
 - **Input layer**: PII detection + masking, prompt injection detection

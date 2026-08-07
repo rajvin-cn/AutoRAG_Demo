@@ -5,10 +5,15 @@
 # Run locally: cd autorag-server && uv run bandit -r app -c ../security/bandit.yaml
 # CI: runs in .github/workflows/security.yml
 
-# ── Severity thresholds ───────────────────────────────────────────────
-# HIGH severity   → CI fails (blocks merge)
-# MEDIUM severity → CI warns (does not block, must be reviewed)
-# LOW severity    → ignored in CI (informational only)
+# ── Severity thresholds (corrected 07-Aug-2026) ────────────────────────
+# The real CI invocation (.github/workflows/security.yml) runs:
+#   bandit -r autorag-server/app -c security/bandit.yaml \
+#     --severity-level medium --confidence-level medium
+# with no continue-on-error. Bandit's real exit-code behavior at this
+# setting is non-zero (blocks merge) on ANY finding at MEDIUM severity AND
+# MEDIUM confidence or higher -- there is no separate "MEDIUM = warn only"
+# tier. This previously documented a HIGH-fails/MEDIUM-warns/LOW-ignored
+# three-tier split that does not exist in the real CI config.
 
 # ── Scan targets ──────────────────────────────────────────────────────
 # Run against: autorag-server/app/
@@ -60,8 +65,9 @@ skips:
 # B608 — hardcoded_sql_expressions: SQL injection
 # B611 — django_rawsql_used (not Django, but flag anyway)
 
-# All other rules run at their default severity levels.
-# HIGH = fail CI. MEDIUM = warn. LOW = log only.
+# All other rules run at their default severity levels; see the corrected
+# note at the top of this file for the real MEDIUM-or-higher CI-blocking
+# behavior (not a HIGH-only fail threshold).
 #
 # Note: B105 (hardcoded_password_string) and B106 (hardcoded_password_funcarg) were
 # the rules that originally caught the D-20 audit finding (jwt_secret_key defaulted

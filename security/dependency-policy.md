@@ -2,7 +2,7 @@
 
 **Version**: v4.0 | **Updated**: 21-Jul-2026
 **Owner**: Team 10 (Mahesh Kumar)
-**Enforcement**: CI via `pip-audit` + `npm audit` in `security.yml`
+**Enforcement**: CI via `pip-audit` in `security.yml` (corrected 07-Aug-2026: `npm audit` is not currently a CI job — `security.yml` has exactly 3 jobs, gitleaks/bandit/pip-audit; frontend dependency scanning is a manual/local-only step until wired into CI)
 
 ---
 
@@ -73,7 +73,7 @@ When adding a package, your PR description must answer:
 
 | When | What |
 |------|------|
-| Every push/PR | `pip-audit` + `npm audit` runs in CI (`security.yml`) |
+| Every push/PR | `pip-audit` runs in CI (`security.yml`) — `npm audit` is local-only, not wired into CI (corrected 07-Aug-2026) |
 | Daily at 02:00 UTC | CI re-runs against existing deps (catches new CVEs) |
 | Before each Phase gate | Manual full audit + license check by Team 10 |
 | Before production launch | `pip audit --fix` dry-run reviewed by lead |

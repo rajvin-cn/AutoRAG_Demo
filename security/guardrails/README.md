@@ -61,7 +61,7 @@ security/guardrails/
 ├── README.md                          ← this file
 ├── policies/
 │   ├── pii-policy.md                  ← PII detection, masking, enforcement points
-│   ├── hallucination-policy.md        ← Faithfulness hard block (< 0.5), adversarial gate
+│   ├── hallucination-policy.md        ← Faithfulness hard block (< 0.70, raised from 0.50, ADR-011), adversarial gate
 │   └── compliance-policy.md           ← Audit log, SOC2 readiness, data residency
 └── test-datasets/
     ├── adversarial-qa.json            ← 10 unanswerable questions (hallucination gate)
@@ -76,8 +76,11 @@ security/guardrails/
 > jailbreak/injection taxonomies (DAN/AIM/STAN personas, roleplay and hypothetical framing,
 > encoding evasion, indirect/retrieval-borne injection, nested-quote smuggling), split into
 > `regression` (patterns the current detector is designed to catch), `known_gap` (documented
-> real-world techniques the current simple regex detector is expected to miss), and `benign`
-> (false-positive checks). **This draft is explicitly not a substitute for dedicated security
+> real-world techniques the current simple regex detector is expected to miss), `benign`
+> (false-positive checks against unrelated queries), and `false_positive_gap` (corrected 07-Aug-2026 —
+> a 4th real category both files actually use, e.g. `JB-013`/`JB-014`/`PI-013`: legitimate queries the
+> current keyword-only detector is documented to incorrectly flag, found running the dataset for real
+> on 03-Aug-2026). **This draft is explicitly not a substitute for dedicated security
 > review** — it was authored by an AI session as a starting point, not reviewed or authored by
 > Team 8. `adversarial_pass_rate >= 0.999` (raised from 1.0 on 30-Jul-2026,
 > `.claude/adr/011-frozen-value-governance-update.md`) per `.claude/rules/ai-guardrails.md` Rule 8
