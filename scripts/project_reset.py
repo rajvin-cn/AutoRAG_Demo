@@ -198,6 +198,15 @@ STORAGE_BUCKET = "documents"
 
 REPO_ROOT = Path(__file__).resolve().parents[1]  # scripts/project_reset.py -> repo root
 
+# Phase 8/9: backend/frontend readiness -- corrected 07-Aug-2026, both
+# live-discovered bugs. BACKEND_READY_URL checks real dependencies (DB +
+# Redis), not just process-alive, so it doubles as the "is it already
+# running AND actually healthy" check Phase 8 needs before deciding whether
+# to launch a new instance.
+BACKEND_READY_URL = "http://localhost:8000/api/v1/health"
+FRONTEND_URL = "http://localhost:3000"
+BACKEND_READY_POLL_INTERVAL_S = 2.0
+
 # Phase 11: seed-via-live-API config (merged from seed_demo.py, 07-Aug-2026).
 API_BASE_URL = "http://localhost:8000"
 DEMO_ORGANIZATION_ID = "00000000-0000-0000-0000-000000000001"
@@ -431,7 +440,33 @@ async def phase_7_storage_cleanup(dry_run: bool) -> None:
 # ---------------------------------------------------------------------------
 
 
-def phase_8_restart_services(skip: bool) -> None:
+async def _is_backend_healthy() -> bool:
+    """Single-shot check (not a poll loop): is a backend already listening
+    AND actually healthy right now? Real dependency check (DB + Redis), not
+    just a port-open probe -- a process merely bound to :8000 but still mid
+    dependency-init should not count as "already running", or Phase 8 would
+    wrongly skip launching a real one."""
+    try:
+        async with httpx.AsyncClient(timeout=3) as client:
+            resp = await client.get(BACKEND_READY_URL)
+            return resp.status_code < 400
+    except httpx.HTTPError:
+        return False
+
+
+async def _is_frontend_healthy() -> bool:
+    """Single-shot check: is something already serving on :3000? Next.js
+    dev has no dedicated health JSON, so any non-error HTTP response counts
+    -- matches the same criterion Phase 9's own frontend check already uses."""
+    try:
+        async with httpx.AsyncClient(timeout=3, follow_redirects=True) as client:
+            resp = await client.get(FRONTEND_URL)
+            return resp.status_code < 400
+    except httpx.HTTPError:
+        return False
+
+
+async def phase_8_restart_services(skip: bool) -> None:
     _print_header("Phase 8 -- Restart Services")
     if skip:
         print("[SKIP] --skip-restart passed.")
@@ -452,42 +487,50 @@ def phase_8_restart_services(skip: bool) -> None:
     backend_cmd = ["uv", "run", "uvicorn", "app.main:app", "--reload", "--port", "8000"]
     frontend_cmd = ["npm", "run", "dev"]
 
-    if sys.platform == "win32":
+    # Corrected 07-Aug-2026 (live-discovered, idempotency run #2): Phase 8
+    # used to blindly launch a new backend/frontend every run, even when
+    # Phase 1 had already reported those ports in use -- this spawned
+    # duplicate uvicorn/npm processes fighting over the same port, which
+    # made Phase 9's readiness check unreliable. Check-before-launch for
+    # each service independently; only start what isn't already up AND
+    # healthy.
+    targets = (
+        ("Backend", backend_cmd, REPO_ROOT / "autorag-server", _is_backend_healthy),
+        ("Frontend", frontend_cmd, REPO_ROOT / "autorag-client", _is_frontend_healthy),
+    )
+    for label, cmd, cwd, is_healthy in targets:
+        if await is_healthy():
+            print(f"[SKIP] {label} already running and healthy -- reusing existing process, not launching another.")
+            continue
+
+        if sys.platform != "win32":
+            print(f"[INFO] Start {label} manually: (cd {cwd.name} && {' '.join(cmd)})")
+            continue
+
         # Corrected 07-Aug-2026 (live-discovered): bare Popen(["npm", ...]) /
         # Popen(["uv", ...]) raised WinError 2 ("cannot find the file
         # specified") on every real Windows run -- subprocess.Popen does not
         # resolve PATHEXT shims (npm.CMD in particular) the way a shell does,
         # unlike POSIX exec. shutil.which() performs the same PATHEXT-aware
         # lookup a shell would and gives Popen a real, launchable path.
-        for label, cmd, cwd in (
-            ("Backend", backend_cmd, REPO_ROOT / "autorag-server"),
-            ("Frontend", frontend_cmd, REPO_ROOT / "autorag-client"),
-        ):
-            resolved = shutil.which(cmd[0])
-            if resolved is None:
-                print(f"[WARN] Could not resolve '{cmd[0]}' on PATH -- start {label} manually: (cd {cwd.name} && {' '.join(cmd)})")
-                continue
-            try:
-                subprocess.Popen(
-                    [resolved, *cmd[1:]],
-                    cwd=cwd,
-                    creationflags=subprocess.CREATE_NEW_CONSOLE,
-                )
-                print(f"[DONE] {label} launched in its own console window.")
-            except OSError as exc:
-                print(f"[WARN] Failed to launch {label} ({exc}) -- start it manually: (cd {cwd.name} && {' '.join(cmd)})")
-    else:
-        print("[INFO] Start these manually in two separate terminals:")
-        print(f"    (cd autorag-server && {' '.join(backend_cmd)})")
-        print(f"    (cd autorag-client && {' '.join(frontend_cmd)})")
+        resolved = shutil.which(cmd[0])
+        if resolved is None:
+            print(f"[WARN] Could not resolve '{cmd[0]}' on PATH -- start {label} manually: (cd {cwd.name} && {' '.join(cmd)})")
+            continue
+        try:
+            subprocess.Popen(
+                [resolved, *cmd[1:]],
+                cwd=cwd,
+                creationflags=subprocess.CREATE_NEW_CONSOLE,
+            )
+            print(f"[DONE] {label} launched in its own console window.")
+        except OSError as exc:
+            print(f"[WARN] Failed to launch {label} ({exc}) -- start it manually: (cd {cwd.name} && {' '.join(cmd)})")
 
 
 # ---------------------------------------------------------------------------
 # Phase 9 -- Health Verification
 # ---------------------------------------------------------------------------
-
-BACKEND_READY_URL = "http://localhost:8000/api/v1/health"
-BACKEND_READY_POLL_INTERVAL_S = 2.0
 
 
 async def _wait_for_backend_ready(timeout_seconds: int) -> bool:
@@ -511,24 +554,44 @@ async def _wait_for_backend_ready(timeout_seconds: int) -> bool:
     return False
 
 
+async def _wait_for_frontend_ready(timeout_seconds: int) -> bool:
+    """Same polling pattern as _wait_for_backend_ready, for the frontend."""
+    deadline = time.monotonic() + timeout_seconds
+    async with httpx.AsyncClient(timeout=5, follow_redirects=True) as client:
+        while time.monotonic() < deadline:
+            try:
+                resp = await client.get(FRONTEND_URL)
+                if resp.status_code < 400:
+                    return True
+            except httpx.HTTPError:
+                pass
+            await asyncio.sleep(BACKEND_READY_POLL_INTERVAL_S)
+    return False
+
+
 async def phase_9_health_verification(ready_timeout_seconds: int) -> bool:
     """Returns True once the backend is confirmed ready, False on timeout.
     The return value gates Phase 11 -- demo seeding must not fire against a
     backend that never became ready."""
     _print_header("Phase 9 -- Health Verification")
-    print(f"[INFO] Polling {BACKEND_READY_URL} every {BACKEND_READY_POLL_INTERVAL_S}s (up to {ready_timeout_seconds}s) until the backend is ready...")
+    print(
+        f"[INFO] Polling {BACKEND_READY_URL} and {FRONTEND_URL} every "
+        f"{BACKEND_READY_POLL_INTERVAL_S}s (up to {ready_timeout_seconds}s each, concurrently) "
+        "until both are ready..."
+    )
     start = time.monotonic()
-    backend_ready = await _wait_for_backend_ready(ready_timeout_seconds)
+    backend_ready, frontend_ready = await asyncio.gather(
+        _wait_for_backend_ready(ready_timeout_seconds),
+        _wait_for_frontend_ready(ready_timeout_seconds),
+    )
     elapsed = time.monotonic() - start
-    if backend_ready:
-        print(f"    [OK] Backend ready after {elapsed:.1f}s.")
-    else:
-        print(f"    [FAIL] Backend did not become ready within {ready_timeout_seconds}s.")
+    print(f"    {'[OK]' if backend_ready else '[FAIL]'} Backend {'ready' if backend_ready else 'not ready'} after {elapsed:.1f}s.")
+    print(f"    {'[OK]' if frontend_ready else '[FAIL]'} Frontend {'ready' if frontend_ready else 'not ready'} after {elapsed:.1f}s.")
 
     checks = {
         "Backend /health": "http://localhost:8000/health",
         "Backend /api/v1/health": BACKEND_READY_URL,
-        "Frontend": "http://localhost:3000",
+        "Frontend": FRONTEND_URL,
         "Prometheus": "http://localhost:9090/-/healthy",
         "Grafana": "http://localhost:3001",
         "MLflow": "http://localhost:5000",
@@ -717,7 +780,7 @@ async def run_reset(args: argparse.Namespace) -> None:
             "actually delete Supabase runtime data and Storage files."
         )
 
-    phase_8_restart_services(args.skip_restart)
+    await phase_8_restart_services(args.skip_restart)
     if not args.skip_restart:
         backend_ready = await phase_9_health_verification(args.health_wait_seconds)
         await phase_10_verify_clean_state()
